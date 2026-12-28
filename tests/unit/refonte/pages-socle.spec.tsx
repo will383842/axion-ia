@@ -80,6 +80,7 @@ describe("interrupteur des pages", () => {
       "landing-annonce",
       "retrouvez",
       "espace-ressources",
+      "espace-client",
       "verifier-attestation",
       "questionnaire-client",
       "desabonnement",

@@ -39,6 +39,7 @@ export async function telechargerPiecesFacturationOpcoAction(input: {
 
   const f = await chargerPiecesFacturation(parsed.data.factureId);
   if (f === null) return { error: "Facture introuvable" };
+  if (f.refusPerimetre !== null) return { error: f.refusPerimetre };
   if (f.avoirDeId !== null) return { error: "Un avoir n'a pas de pièces de facturation OPCO." };
 
   const circuitDeLaFacture =
@@ -60,9 +61,9 @@ export async function telechargerPiecesFacturationOpcoAction(input: {
   let emargement: { buffer: Buffer; mention: string } | null = null;
   try {
     // Relecture A8c (RGPD) : le tirage couvre TOUTE la session ; sur une facture
-    // par inscription, il exposerait les signatures des autres entreprises.
+    // par inscription, ou en inter-entreprises, il exposerait les signatures des autres.
     const tirage =
-      f.perimetreStagiaireId === null
+      f.perimetreStagiaires === null
         ? await rendreTirageEmargementAJour(f.session.id)
         : { ok: false as const };
     if (tirage.ok) emargement = { buffer: tirage.buffer, mention: tirage.mention };

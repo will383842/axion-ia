@@ -417,8 +417,13 @@ const FICHIERS_PERMIS = [
     "session.ts",
   ].map((f) => `${SERVICES}acces/${f}`),
   ...CREATEURS,
+  // L7, en LECTURE : « Mon compte » relit l'adresse invitée ; le téléchargement relit le rôle avant de servir.
+  `${SERVICES}lecture/compte.ts`,
+  `${SERVICES}pieces/servir.ts`,
   // Le libellé d'un bloquant : supprimer une fiche ou une personne qui a eu un accès est refusé.
   `${DOSSIER}suppression-manuelle.ts`,
+  // Une rencontre ne se montre qu’au membre qui y est invité : relit son accès.
+  `${SERVICES}lecture/rencontres.ts`,
   // Le NOM du gabarit d'e-mail « espace-client-lien », pas la table.
   "src/lib/email/templates/espace-client-acces.tsx",
   "src/lib/email/templates/espace-client-noms.ts",

@@ -11,6 +11,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 const h = vi.hoisted(() => ({
   findUniqueOrThrow: vi.fn(),
+  findUnique: vi.fn(),
   updateMany: vi.fn(),
   log: vi.fn(),
 }));
@@ -19,6 +20,8 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     dossierFinancement: {
       findUniqueOrThrow: (...a: unknown[]) => h.findUniqueOrThrow(...a),
+      // Lecture du recalcul des parts : dossier sans session, rien à recalculer.
+      findUnique: (...a: unknown[]) => h.findUnique(...a),
       updateMany: (...a: unknown[]) => h.updateMany(...a),
     },
   },
@@ -40,6 +43,7 @@ vi.mock("@/server/partners-sync/producteurs/facturation", () => ({
 }));
 
 import { enregistrerDepotDossierAction, transitionnerDossierAction } from "./facturation-hub";
+import { AVERTISSEMENT_PARTS_NON_RECALCULEES } from "@/server/qualiopi/financements/dossier-financement";
 import { requireHabilitation } from "@/server/actions/qualiopi/_guards";
 
 const DOSSIER = "11111111-1111-4111-8111-111111111111";
@@ -47,6 +51,7 @@ const DOSSIER = "11111111-1111-4111-8111-111111111111";
 beforeEach(() => {
   vi.clearAllMocks();
   h.updateMany.mockResolvedValue({ count: 1 });
+  h.findUnique.mockResolvedValue(null);
   // Le 4 octobre 2026 à 23 h 30 à Paris (21 h 30 UTC) : le 5 est encore demain.
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date("2026-10-04T21:30:00.000Z"));
@@ -166,6 +171,20 @@ describe("transitionnerDossierAction — date de l'accord écrit", () => {
     const log = h.log.mock.calls[0]?.[0] as { changes: Record<string, unknown> };
     expect(log.changes["accordEcritLe"]).toBe("2026-09-30");
   });
+
+  it.each(["accord_recu", "refuse"])(
+    "« %s » dont le recalcul échoue : statut écrit, avertissement à l'écran et au journal",
+    async (vers) => {
+      const journal = vi.spyOn(console, "error").mockImplementation(() => undefined);
+      h.findUnique.mockRejectedValue(new Error("verrou non obtenu"));
+      h.findUniqueOrThrow.mockResolvedValue({ statut: "envoye" });
+      expect(await transitionnerDossierAction({ dossierId: DOSSIER, vers })).toEqual({
+        data: { statut: vers, avertissement: AVERTISSEMENT_PARTS_NON_RECALCULEES },
+      });
+      expect(h.log.mock.calls[0]?.[0]).toMatchObject({ changes: { vers, partsAJour: false } });
+      journal.mockRestore();
+    },
+  );
 
   it("accordEcritLe impossible (13e mois, 31 février) → message clair, aucune écriture", async () => {
     for (const accordEcritLe of ["2026-13-01", "2026-02-31"]) {

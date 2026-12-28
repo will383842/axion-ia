@@ -12,6 +12,7 @@ vi.mock("next-intl/middleware", () => ({ default: () => () => undefined }));
 
 import { poserEnTetesDeSecurite } from "@/proxy";
 import { cspCorpsEmail } from "@/lib/email/apercu-lecteur";
+import { entetesTelechargement } from "@/features/dossier-client/documents/telecharger";
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -64,6 +65,28 @@ describe("poserEnTetesDeSecurite sur la lecture plein écran", () => {
       "/fr/zzz/emails/lecture/envoye%2F" + ID, // %2F : un seul segment, la route reçoit une source inconnue
     ]) {
       expect(entetes(c).get("Content-Security-Policy")).not.toContain("sandbox;");
+    }
+  });
+});
+
+describe("poserEnTetesDeSecurite sur une pièce de l'espace client", () => {
+  it("la CSP du téléchargement, jamais celle du site, et les en-têtes de l'espace", () => {
+    const h = entetes(`/fr/espace-client/pieces/document_projet/${ID}`);
+    expect(h.get("Content-Security-Policy")).toBe("default-src 'none'; sandbox");
+    expect(h.get("Content-Security-Policy")).toBe(
+      entetesTelechargement("x.pdf", 1)["Content-Security-Policy"],
+    );
+    expect(h.get("X-Content-Type-Options")).toBe("nosniff");
+    expect(h.get("Cache-Control")).toBe("private, no-store");
+    expect(h.get("X-Robots-Tag")).toBe("noindex, nofollow");
+    expect(h.get("Referrer-Policy")).toBe("no-referrer");
+  });
+
+  it("les pages de l'espace gardent la CSP du site", () => {
+    for (const c of ["", "/documents", "/pieces"]) {
+      expect(entetes(`/fr/espace-client${c}`).get("Content-Security-Policy")).not.toContain(
+        "sandbox",
+      );
     }
   });
 });

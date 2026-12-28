@@ -65,7 +65,9 @@ import {
   CHEMIN_DEMANDER,
   COOKIE_SESSION as COOKIE_ESPACE_CLIENT,
   ENTETES_ESPACE_CLIENT,
+  CSP_PIECE,
   estEspaceClient,
+  estPieceEspaceClient,
   exigeSessionEspaceClient,
 } from "./server/espace-client/routes";
 // Tour France IA — interrupteur et porte d'aperçu, modules PURS (Web Crypto seulement).
@@ -144,6 +146,9 @@ export function poserEnTetesDeSecurite(req: NextRequest, response: Response, non
   if (estEspaceClient(req.nextUrl.pathname)) {
     for (const [cle, valeur] of Object.entries(ENTETES_ESPACE_CLIENT)) {
       response.headers.set(cle, valeur);
+    }
+    if (estPieceEspaceClient(req.nextUrl.pathname)) {
+      response.headers.set("Content-Security-Policy", CSP_PIECE);
     }
   }
   // Permissions-Policy minimaliste : on bloque les capabilities qu'on n'utilise

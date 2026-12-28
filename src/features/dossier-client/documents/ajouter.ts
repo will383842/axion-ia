@@ -77,6 +77,8 @@ export const MESSAGES_DOCUMENT = {
     "recommence, notez l'heure, elle permettra d'en trouver la cause.",
   projetEtranger: "Ce projet n'appartient pas à ce client.",
   dateIllisible: "La date d'envoi n'est pas reconnue. Choisissez-la dans le calendrier.",
+  dateAVenir:
+    "La date d'envoi est dans le futur. Le client verrait ce document dès maintenant : ajoutez-le le jour de l'envoi.",
 } as const;
 
 function messageFormatRefuse(nom: string): string {
@@ -145,11 +147,14 @@ export function aujourdhuiAParis(maintenant: Date = new Date()): string {
 
 function dateDEnvoi(e: EntreeDocument): Date | null {
   if (e.cote !== "envoye_au_client") return null;
-  const texte = (e.envoyeLe ?? "").trim() || aujourdhuiAParis(e.maintenant);
+  const aujourdhui = aujourdhuiAParis(e.maintenant);
+  const texte = (e.envoyeLe ?? "").trim() || aujourdhui;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(texte)) throw new ErreurDocument(MESSAGES_DOCUMENT.dateIllisible);
   const d = new Date(`${texte}T00:00:00.000Z`);
   if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== texte)
     throw new ErreurDocument(MESSAGES_DOCUMENT.dateIllisible);
+  // Un document « envoyé » se montre au client dès son ajout, quelle que soit sa date.
+  if (texte > aujourdhui) throw new ErreurDocument(MESSAGES_DOCUMENT.dateAVenir);
   return d;
 }
 

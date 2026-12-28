@@ -10,6 +10,7 @@ import {
   refusPassageInter,
   refusRetourIntra,
   retenirSession,
+  retenirSessionDeLaPlace,
   verrouillerInscription,
   verrouillerSession,
   type PayeurPlace,
@@ -33,7 +34,12 @@ function fausseTx(p: {
   pieces?: unknown[];
   places?: unknown[];
   client?: { siren: string | null; siret: string | null };
-  session?: { clientId: string | null };
+  session?: { clientId: string | null; interEntreprises?: boolean };
+  conventions?: unknown[];
+  /** Ce que la place est, pour savoir si une convention la nomme. */
+  place?: unknown;
+  /** absorbée → absorbante */
+  fusions?: Readonly<Record<string, string>>;
 }) {
   const journal: string[] = [];
   const lire = (nom: string, valeur: unknown) => async () => {
@@ -46,9 +52,24 @@ function fausseTx(p: {
       return [];
     },
     factureFormation: { findMany: lire("factures", p.factures ?? []) },
-    documentGenere: { findMany: lire("pieces", p.pieces ?? []) },
+    documentGenere: {
+      findMany: async (a: { where: { type?: { in: string[] } } }) => {
+        const nom = a.where.type?.in.includes("convention") ? "conventions" : "pieces";
+        journal.push(nom);
+        return p[nom] ?? [];
+      },
+    },
+    clientFusion: {
+      findFirst: async (a: { where: { absorbeId: string; defaiteLe: null } }) => {
+        const absorbantId = p.fusions?.[a.where.absorbeId];
+        return absorbantId === undefined ? null : { absorbantId };
+      },
+    },
     client: { findUnique: lire("client", p.client ?? null) },
-    enrollment: { findMany: lire("places", p.places ?? []), findUnique: lire("place", null) },
+    enrollment: {
+      findMany: lire("places", p.places ?? []),
+      findUnique: lire("place", p.place ?? null),
+    },
     trainingSession: { findUnique: lire("session", p.session ?? null) },
   };
   return { tx: tx as unknown as Tx, journal };
@@ -126,6 +147,110 @@ describe("refusChangementEmployeur", () => {
   });
 });
 
+describe("session intra : l'employeur est l'entreprise de la session, ou vide", () => {
+  const intra = { clientId: "a", interEntreprises: false };
+  const vers = (apres: string | null, avant: string | null = null, p = {}) =>
+    changer({ session: intra, ...p }, avant, apres);
+
+  it("un autre employeur est refusé, avec quoi faire", async () => {
+    expect(await vers("b")).toMatch(/intra-entreprise.*Choisissez l'entreprise de la session/);
+    expect(await vers("b", "a")).toMatch(/intra-entreprise/);
+  });
+
+  it("l'entreprise de la session, ou aucun employeur : permis", async () => {
+    expect(await vers("a")).toBeNull();
+    expect(await vers(null, "a")).toBeNull();
+    // Sans entreprise de session, il n'y a rien à contredire.
+    expect(await vers("b", null, { session: { ...intra, clientId: null } })).toBeNull();
+  });
+
+  it("une donnée ancienne incohérente ne bloque ni les autres champs, ni sa correction", async () => {
+    expect(await vers("b", "b")).toBeNull();
+    expect(await vers("a", "b")).toBeNull();
+    expect(await vers(null, "b")).toBeNull();
+    expect(await vers("c", "b")).toMatch(/intra-entreprise/);
+  });
+
+  it("deux fiches fusionnées sont la même entreprise, une boucle ne bloque pas", async () => {
+    expect(await vers("b", null, { fusions: { a: "b" } })).toBeNull();
+    expect(await vers("c", null, { fusions: { a: "b", b: "c" } })).toBeNull();
+    expect(await vers("b", null, { fusions: { a: "c" } })).toMatch(/intra-entreprise/);
+    expect(await vers("d", null, { fusions: { a: "b", b: "a" } })).toMatch(/intra-entreprise/);
+  });
+
+  it("en inter, n'importe quel employeur", async () => {
+    const session = { clientId: "a", interEntreprises: true };
+    expect(await vers("b", null, { session })).toBeNull();
+    expect(await vers("b", "a", { session })).toBeNull();
+  });
+});
+
+describe("une convention émise ne fige que ceux qu'elle nomme", () => {
+  const JOUR = (n: number) => new Date(Date.UTC(2027, 0, n));
+  const session = { clientId: "a", interEntreprises: true };
+  const place = { createdAt: JOUR(10), trainee: { nom: "Essaï", prenom: "Alix" } };
+  const convention = (stagiairesNommes?: unknown, jour = 20, plus = {}) => ({
+    createdAt: JOUR(jour),
+    metadata: { renderData: { data: { stagiairesNommes, ...plus } } },
+  });
+  const vers = (conventions: unknown[], avant: string | null = "a", apres: string | null = "b") =>
+    changer({ session, place, conventions }, avant, apres);
+
+  it.each<[string | null, string | null]>([
+    ["a", "b"],
+    ["b", "a"],
+    ["b", null],
+    [null, "b"],
+  ])("nommé, %s vers %s : refusé", async (avant, apres) => {
+    expect(await vers([convention(["ESSAÏ Alix (Comptable)"])], avant, apres)).toMatch(
+      /convention.*nomme ce participant/,
+    );
+  });
+
+  it("en intra, la place revient à l'entreprise de la session, ou se vide, malgré la convention", async () => {
+    const intra = { session: { ...session, interEntreprises: false }, place };
+    const conventions = [convention(["ESSAÏ Alix"])];
+    expect(await changer({ ...intra, conventions }, "b", "a")).toBeNull();
+    expect(await changer({ ...intra, conventions }, "b", null)).toBeNull();
+    expect(await changer({ ...intra, conventions }, "a", "b")).toMatch(/intra-entreprise/);
+    const pieces = [{ metadata: {} }];
+    expect(await changer({ ...intra, conventions, pieces }, "b", "a")).toMatch(/attestation/);
+  });
+
+  it("nommé, même si la convention est datée d'avant l'inscription (réinscrit)", async () => {
+    expect(await vers([convention(["essai  alix"], 1)])).toMatch(/convention/);
+  });
+
+  it("non nommé : permis, que l'inscription soit antérieure ou non", async () => {
+    for (const jour of [1, 20]) {
+      expect(await vers([convention(["ESSAÏ Alixe", "AUTRE Alix (x)"], jour)])).toBeNull();
+      expect(await vers([convention([], jour)])).toBeNull();
+    }
+  });
+
+  it("liste absente : seule compte la convention créée après l'inscription", async () => {
+    for (const metadata of [null, {}, { renderData: null }, convention("texte").metadata]) {
+      expect(await vers([{ createdAt: JOUR(9), metadata }])).toBeNull();
+      expect(await vers([{ createdAt: JOUR(10), metadata }])).toMatch(/convention/);
+      expect(await vers([{ createdAt: JOUR(20), metadata }])).toMatch(/convention/);
+    }
+  });
+
+  it("renseigner l'entreprise de la session ne retire rien à personne", async () => {
+    expect(await vers([convention(["ESSAÏ Alix"])], null, "a")).toBeNull();
+  });
+
+  it("un spécimen ne compte pas, sous ses deux formes ; la vraie convention à côté, si", async () => {
+    const vraie = convention(["ESSAÏ Alix"]);
+    const specimens = [
+      { createdAt: JOUR(20), metadata: { specimen: true } },
+      convention(["ESSAÏ Alix"], 20, { estSpecimen: true }),
+    ];
+    expect(await vers(specimens)).toBeNull();
+    expect(await vers([...specimens, vraie])).toMatch(/convention/);
+  });
+});
+
 describe("depuis « aucun employeur », une pièce du stagiaire existe", () => {
   const vers = (p: Parameters<typeof fausseTx>[0]) =>
     changer({ pieces: [{ metadata: {} }], ...p }, null, "b");
@@ -146,7 +271,12 @@ describe("depuis « aucun employeur », une pièce du stagiaire existe", () => {
 });
 
 describe("refusRetourIntra", () => {
-  const place = (statut: string) => ({ id: "e", statut, traineeId: "t" });
+  const place = (statut: string, clientId: string | null = null) => ({
+    id: "e",
+    statut,
+    traineeId: "t",
+    clientId,
+  });
   const factures = [{ ...FACTURE, enrollmentId: "e" }];
 
   it("sans client de session : refus dès qu'une place compte, permis sinon", async () => {
@@ -168,6 +298,14 @@ describe("refusRetourIntra", () => {
     );
   });
 
+  it("une place d'une fiche fusionnée avec celle de la session est déjà la sienne", async () => {
+    const places = [place("planifiee", "ancienne")];
+    const pour = (fusions: Record<string, string>) =>
+      refusRetourIntra(fausseTx({ places, fusions }).tx, "s", "a");
+    expect(await pour({ ancienne: "a" })).toBeNull();
+    expect(await pour({ ancienne: "b" })).toMatch(/^1 place/);
+  });
+
   it("une sortie ne compte qu'avec une facture ou une pièce", async () => {
     const pour = (p: Parameters<typeof fausseTx>[0]) => refusRetourIntra(fausseTx(p).tx, "s", "a");
     expect(await pour({ places: [place("exclu")] })).toBeNull();
@@ -178,7 +316,7 @@ describe("refusRetourIntra", () => {
 });
 
 describe("refusRetourIntra : une facture éteinte d'une place sortie ne compte plus", () => {
-  const places = [{ id: "e", statut: "abandon", traineeId: "t" }];
+  const places = [{ id: "e", statut: "abandon", traineeId: "t", clientId: null }];
   const avec = (avoir: { gesteCommercial?: boolean; montantHtCents: number }) =>
     refusRetourIntra(
       fausseTx({
@@ -292,6 +430,13 @@ describe("le verrou est posé AVANT la lecture", () => {
     expect(journal).toHaveLength(2);
     expect(journal[0]).toMatch(new RegExp(`"${table}".*${force}$`));
     expect(journal[1]).toBe(lecture);
+  });
+
+  it("avant un changement d'employeur : la session de la place, sans toucher à la place", async () => {
+    const { tx, journal } = fausseTx({ place: { sessionId: "s" } });
+    expect(await retenirSessionDeLaPlace(tx, "e")).toEqual({ sessionId: "s" });
+    expect(journal).toEqual(["place", expect.stringMatching(/"training_sessions".*FOR SHARE$/)]);
+    expect(await retenirSessionDeLaPlace(fausseTx({}).tx, "e")).toBeNull();
   });
 
   it("les places de la session, avant de les lire", async () => {

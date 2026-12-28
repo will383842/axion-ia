@@ -17,6 +17,7 @@ export default function Sommaire({ ctx, entree }: ProprietesGabarit) {
   return (
     <>
       <Hero
+        c={ctx.c}
         page={page}
         entree={entree}
         visuel={

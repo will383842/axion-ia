@@ -60,6 +60,12 @@ export async function preparerTransmissionRemboursementOpco(
     return { statut: "sans_objet" };
   }
 
+  if (f.refusPerimetre !== null) {
+    // L'encaissement ne lit pas ce résultat : sans cette ligne, l'abandon serait muet.
+    console.warn(`[transmission-remboursement-opco] ${f.id} : ${f.refusPerimetre}`);
+    return { statut: "impossible", motif: f.refusPerimetre };
+  }
+
   // Jamais deux fois : un e-mail déjà garé ou déjà parti pour cette facture.
   const [garees, parties] = await Promise.all([
     prisma.emailOutbox.count({

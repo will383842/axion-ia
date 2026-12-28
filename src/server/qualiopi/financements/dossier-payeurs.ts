@@ -405,6 +405,48 @@ function agreger(
 }
 
 /**
+ * Ce qu'il reste à répartir quand des parts sont déjà ENGAGÉES (facture vivante) : le total des
+ * parts, engagées et nouvelles, ne dépasse jamais le prix de la session.
+ *
+ * `prixIntraCents` : le prix d'une session intra ; ce qui le dépasse est retiré à l'entreprise.
+ * `null` en inter, où le prix est la somme des places, donc des `lignes`.
+ *
+ * Une part engagée se retire du même payeur (en intra, il n'y en a qu'un par type). Ce qu'elle a de
+ * trop se retire des autres, le financeur d'abord : la part due par une AUTRE entreprise ne baisse
+ * qu'en dernier.
+ */
+export function plafonnerParts(
+  lignes: ReadonlyArray<LignePayeur>,
+  engagees: ReadonlyArray<LignePayeur>,
+  prixIntraCents: number | null,
+): LignePayeur[] {
+  const parts = lignes.map((l) => ({ ...l }));
+  const financeurs = parts.filter((p) => estFinanceur(p.payeurType));
+  const autres = parts.filter((p) => !estFinanceur(p.payeurType));
+  /** Retire `montant` des `cibles`, dans l'ordre, et rend ce qui n'a pas pu l'être. */
+  const retirer = (montant: number, cibles: LignePayeur[]): number =>
+    cibles.reduce((reste, c) => {
+      const pris = Math.min(reste, c.montantAttenduCents);
+      c.montantAttenduCents -= pris;
+      return reste - pris;
+    }, montant);
+
+  if (prixIntraCents !== null) {
+    const total = parts.reduce((n, p) => n + p.montantAttenduCents, 0);
+    retirer(Math.max(0, total - prixIntraCents), [...autres, ...financeurs]);
+  }
+  const enTrop = engagees.reduce((n, e) => {
+    const memePayeur = parts.filter(
+      (p) =>
+        p.payeurType === e.payeurType && (prixIntraCents !== null || p.payeurNom === e.payeurNom),
+    );
+    return n + retirer(e.montantAttenduCents, memePayeur);
+  }, 0);
+  retirer(enTrop, [...financeurs, ...autres]);
+  return parts.filter((p) => p.montantAttenduCents > 0);
+}
+
+/**
  * Montant réellement DEMANDÉ à un financeur, dérivé des créances.
  *
  * Ne compte que les payeurs qui versent à l'organisme. L'entreprise et le

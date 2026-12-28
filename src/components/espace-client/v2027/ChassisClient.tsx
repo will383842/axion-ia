@@ -42,9 +42,8 @@ export function ChassisClient({
   const marque = (page: PageEspace) =>
     page === courant ? { "aria-current": sousPage ? ("true" as const) : ("page" as const) } : {};
   const page = (
-    // La clé propre à l'espace client sera posée dans `pages.ts` avec la première route.
     <Chassis
-      cle="espace-ressources"
+      cle="espace-client"
       libelle="Espace client"
       classe="sh-cli"
       large

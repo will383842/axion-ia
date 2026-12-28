@@ -109,10 +109,20 @@ const aSignerEtape = (total: number): AccueilProps["prochaineEtape"] => ({
   autres: { total, href: "/exemple/a-faire" },
 });
 
+const dates: AccueilProps["prochainesDates"] = [
+  { cle: "1", date: "Du 18 au 19 janvier 2027", texte: "Formations IA, N°\u00a0SES-EXEMPLE-0001" },
+  { cle: "2", date: "25 janvier 2027", texte: "Rencontre avec l’équipe Axion-IA.com" },
+  {
+    cle: "3",
+    date: "Du 29 septembre au 2 octobre 2027",
+    texte: "Mise en place de l’IA, N°\u00a0SES-EXEMPLE-0002",
+  },
+];
+
 const accueil = (p: Partial<AccueilProps>): ReactElement => (
   <Accueil
     cadre={cadre()}
-    prenom="Prénom"
+    prenom="Prénom N."
     prochaineEtape={null}
     ouvertes={[]}
     terminees={[]}
@@ -131,6 +141,7 @@ const convention: DocumentClient = {
   titreAvecArticle: "la convention de formation",
   prestation: "Formations IA",
   date: "2 janv. 2027",
+  format: "PDF",
   etat: "signee",
   hrefLecture: "/exemple/lire",
   hrefTelechargement: "/exemple/telecharger",
@@ -170,12 +181,21 @@ const rapport: DocumentClient = {
   date: "15 déc. 2026",
   etat: "nouveau",
 };
+const { date: _date, ...sansDate } = sansEtat;
+const compteRendu: DocumentClient = {
+  ...sansDate,
+  cle: "compte-rendu",
+  famille: "livrables",
+  titre: "Compte rendu du 21 janvier 2027",
+  titreAvecArticle: "le compte rendu du 21 janvier 2027",
+  format: "Word",
+};
 const attestations: DocumentClient = {
   ...convention,
   cle: "attestations",
   famille: "attestations",
-  titre: "Attestations de fin de formation",
-  titreAvecArticle: "les attestations de fin de formation",
+  titre: "Certificat de réalisation",
+  titreAvecArticle: "le certificat de réalisation",
   etat: "nouveau",
 };
 
@@ -190,7 +210,7 @@ const prestationFormation: PrestationProps = {
     { nom: "Accord", etat: "faite", texte: "Convention signée le 4 janvier 2027" },
     { nom: "Préparation", etat: "en_cours", aFaire: true },
     { nom: "Formation", etat: "a_venir", texte: DATES },
-    { nom: "Attestations", etat: "a_venir" },
+    { nom: "Certificats de réalisation", etat: "a_venir" },
   ],
   tache: {
     titre: "Envoyer la liste des participants",
@@ -199,7 +219,7 @@ const prestationFormation: PrestationProps = {
   },
   ensuite: [
     "Chaque participant reçoit son accès à l’espace stagiaire.",
-    "Après la formation, les attestations arrivent dans vos documents.",
+    "Après la formation, les certificats de réalisation arrivent dans vos documents.",
   ],
   contact: { nom: "Prénom N.", initiales: "PN" },
   documents: [convention, programme],
@@ -214,11 +234,11 @@ export const formationTerminee = (p: Partial<PrestationProps> = {}): ReactElemen
       { nom: "Accord", etat: "faite", texte: "Convention signée le 4 janvier 2027" },
       { nom: "Préparation", etat: "faite", texte: "Liste confirmée le 8 janvier 2027" },
       { nom: "Formation", etat: "faite", texte: DATES },
-      { nom: "Attestations", etat: "faite", texte: "Remises le 20 janvier 2027" },
+      { nom: "Certificats de réalisation", etat: "faite", texte: "Remis le 20 janvier 2027" },
     ]}
     documentsFinaux={[attestations, facture]}
     restitution={{
-      presencePct: { effectif: 8, valeur: 96.4 },
+      presence: "Formation réalisée",
       satisfactionSur5: { effectif: 7, valeur: 4.57 },
     }}
     {...p}
@@ -245,7 +265,7 @@ const aSigner: DocumentsProps["aSigner"] = [
     cle: "convention",
     titre: "Convention de formation",
     prestation: "Formations IA",
-    signataire: "Prénom N.",
+    lienEnvoye: true,
     actionRenvoi: (
       <BoutonAction picto="send" large>
         Renvoyer le lien
@@ -289,6 +309,7 @@ const compte = (p: Partial<CompteProps>): ReactElement => (
     profil={{ nom: "Prénom Nom", email: "prenom.nom@example.org" }}
     personnes={[vous, collegue, invite]}
     inviterHref="/exemple/compte?feuille=inviter"
+    demanderLienHref="/exemple/demander"
     actionDeconnexion={
       <BoutonAction allure="contour" large>
         Me déconnecter
@@ -296,6 +317,18 @@ const compte = (p: Partial<CompteProps>): ReactElement => (
     }
     actionDeconnexionPartout={<BoutonAction allure="texte">Me déconnecter partout</BoutonAction>}
     {...p}
+  />
+);
+const { gererHref: _gerer, ...vousSansGestion } = vous;
+/** Ce que la page de V1 rend : ni liste des personnes, ni invitation. */
+const compteV1 = (role: RoleEspace): ReactElement => (
+  <Compte
+    cadre={cadre(role)}
+    adresseEntreprise={null}
+    profil={{ nom: "Prénom Nom", email: "prenom.nom@example.org" }}
+    demanderLienHref="/exemple/demander"
+    actionDeconnexion={<BoutonAction allure="contour">Me déconnecter</BoutonAction>}
+    actionDeconnexionPartout={<BoutonAction allure="texte">Partout</BoutonAction>}
   />
 );
 const feuilleInviter = (erreurEmail?: string): FeuilleCompte => ({
@@ -318,6 +351,14 @@ export const ETATS: Readonly<Record<string, ReactElement>> = {
     ouvertes: [formation, journee, site],
     terminees: [audit],
   }),
+  "accueil-dates": accueil({
+    cadre: cadre("responsable", 1),
+    prochaineEtape: aSignerEtape(2),
+    prochainesDates: dates,
+    ouvertes: [formation, journee],
+  }),
+  "accueil-dates-sans-etape": accueil({ prochainesDates: dates, ouvertes: [formation] }),
+  "accueil-dates-sans-prestation": accueil({ prochainesDates: dates.slice(1, 2) }),
   "accueil-a-jour": accueil({
     prochaineEtape: {
       etat: "a_jour",
@@ -331,6 +372,16 @@ export const ETATS: Readonly<Record<string, ReactElement>> = {
     cadre: cadre("responsable", 1),
     prochaineEtape: aSignerEtape(3),
     ouvertes: [formation, journee, miseEnPlace, site, { ...site, cle: "site-2" }],
+    terminees: [audit],
+  }),
+  "accueil-toutes": accueil({
+    toutes: true,
+    prochaineEtape: { etat: "a_venir", titre: "Du 18 au 19 janvier 2027", texte: "Formations IA" },
+    ouvertes: [formation, journee, miseEnPlace, site, { ...site, cle: "site-2" }],
+  }),
+  "accueil-tronque": accueil({
+    tronque: true,
+    ouvertes: [{ ...formation, numero: "" }, journee, miseEnPlace, site, { ...site, cle: "s" }],
     terminees: [audit],
   }),
   "accueil-terminees": accueil({
@@ -360,9 +411,14 @@ export const ETATS: Readonly<Record<string, ReactElement>> = {
   "prestation-formation-terminee": formationTerminee(),
   "prestation-formation-sous-seuil": formationTerminee({
     restitution: {
-      presencePct: { effectif: 4, valeur: 73 },
+      presence: "Formation réalisée",
       satisfactionSur5: { effectif: 4, valeur: 2.75 },
     },
+  }),
+  "prestation-compte-rendu": <Prestation {...prestationFormation} documents={[compteRendu]} />,
+  "prestation-comptes-rendus-finaux": formationTerminee({
+    documentsFinaux: [compteRendu],
+    documents: [],
   }),
   "prestation-journee": (
     <Prestation
@@ -421,6 +477,18 @@ export const ETATS: Readonly<Record<string, ReactElement>> = {
       ]}
     />
   ),
+  "prestation-v1": (
+    <Prestation
+      cadre={cadre()}
+      type="formation"
+      libelle="Formations IA"
+      numero=""
+      statut="en_cours"
+      etapes={[]}
+      documents={[]}
+      tronque
+    />
+  ),
   "prestation-coaching": (
     <Prestation
       {...sansTache}
@@ -438,12 +506,28 @@ export const ETATS: Readonly<Record<string, ReactElement>> = {
     documents: [facture, devis, conventionASigner, programme, rapport],
   }),
   "documents-rien-a-signer": documents({}),
+  "documents-livrables": documents({
+    documents: [compteRendu, { ...compteRendu, cle: "cr-2", format: "PDF" }],
+    filtre: "livrables",
+  }),
   "documents-formation-rh": documents({
     cadre: cadre("formation_rh", 1),
     aSigner,
     documents: [conventionASigner, programme, rapport],
     familles: familles.filter((f) => f.famille !== "devis" && f.famille !== "factures"),
   }),
+  "documents-tronque": documents({ tronque: true }),
+  "documents-tronque-filtre-vide": documents({
+    tronque: true,
+    documents: [],
+    filtre: "factures",
+  }),
+  "documents-sans-lien": documents({
+    cadre: cadre("responsable", 1),
+    aSigner: [{ cle: "c", titre: "Convention de formation", lienEnvoye: false }],
+    documents: [conventionASigner],
+  }),
+  "documents-lecteur": documents({ cadre: cadre("lecteur"), documents: [], familles: [] }),
   "documents-filtre-vide": documents({ documents: [], filtre: "factures" }),
   "documents-aucun-document": documents({ documents: [], aucunDocument: true }),
   "documents-contact-parti": documents({
@@ -468,6 +552,7 @@ export const ETATS: Readonly<Record<string, ReactElement>> = {
         titreAvecArticle: "la facture FAC-EXEMPLE-0004",
         prestation: "Formations IA",
         date: "4 janv. 2027",
+        format: "PDF",
         etat: "facture_opco",
       },
     ],
@@ -476,6 +561,8 @@ export const ETATS: Readonly<Record<string, ReactElement>> = {
     <DocumentSigne cadre={cadre()} texte="Votre convention signée est dans vos documents." />
   ),
   "compte-responsable": compte({}),
+  "compte-v1": compteV1("responsable"),
+  "compte-lecture-seule": compte({ personnes: [vousSansGestion] }),
   "compte-lecteur": compte({ cadre: cadre("lecteur") }),
   "compte-qui-peut": compte({ droitsOuverts: true }),
   "compte-inviter": compte({ feuille: feuilleInviter() }),

@@ -28,19 +28,19 @@ export async function QualiopiFinancingFaq() {
   // Décision Will : le n° de certificat n'est JAMAIS affiché publiquement (cf.
   // public-identity.ts:69). On garde la mention de marque obligatoire, sans le n°.
   const certPhrase = isFr
-    ? `Oui. Axion-IA est un organisme de formation certifié Qualiopi. ${formatMentionMarqueQualiopi(id.categoriesCertifiees)}`
-    : `Yes. Axion-IA is a Qualiopi-certified training provider. ${formatMentionMarqueQualiopi(id.categoriesCertifiees)}`;
+    ? `Oui. Axion-IA.com est un organisme de formation certifié Qualiopi. ${formatMentionMarqueQualiopi(id.categoriesCertifiees)}`
+    : `Yes. Axion-IA.com is a Qualiopi-certified training provider. ${formatMentionMarqueQualiopi(id.categoriesCertifiees)}`;
 
   const items = isFr
     ? [
         {
-          question: "Les formations Axion-IA sont-elles certifiées Qualiopi ?",
+          question: "Les formations Axion-IA.com sont-elles certifiées Qualiopi ?",
           answer: certPhrase,
         },
         {
           question: "Les formations sont-elles finançables (OPCO, France Travail) ?",
           answer:
-            "Oui. La certification Qualiopi rend les formations Axion-IA finançables par les OPCO ; selon le dispositif et l'éligibilité, elles peuvent aussi être mobilisées via France Travail (AIF — Aide Individuelle à la Formation) ou le plan de développement des compétences de l'entreprise. Nous fournissons les pièces nécessaires : devis, convention, programme détaillé, certificat de réalisation.",
+            "Oui. La certification Qualiopi rend les formations Axion-IA.com finançables par les OPCO ; selon le dispositif et l'éligibilité, elles peuvent aussi être mobilisées via France Travail (AIF — Aide Individuelle à la Formation) ou le plan de développement des compétences de l'entreprise. Nous fournissons les pièces nécessaires : devis, convention, programme détaillé, certificat de réalisation.",
         },
         {
           question: "Comment monter le dossier de prise en charge ?",
@@ -49,11 +49,11 @@ export async function QualiopiFinancingFaq() {
         },
       ]
     : [
-        { question: "Are Axion-IA trainings Qualiopi-certified?", answer: certPhrase },
+        { question: "Are Axion-IA.com trainings Qualiopi-certified?", answer: certPhrase },
         {
           question: "Are the trainings fundable (OPCO, France Travail)?",
           answer:
-            "Yes. Qualiopi certification makes Axion-IA trainings fundable by OPCOs; depending on the scheme and eligibility, they may also be mobilised via France Travail (AIF) or the employer's skills-development plan. We provide the required documents: quote, agreement, detailed programme, completion certificate.",
+            "Yes. Qualiopi certification makes Axion-IA.com trainings fundable by OPCOs; depending on the scheme and eligibility, they may also be mobilised via France Travail (AIF) or the employer's skills-development plan. We provide the required documents: quote, agreement, detailed programme, completion certificate.",
         },
         {
           question: "How do we set up the funding request?",

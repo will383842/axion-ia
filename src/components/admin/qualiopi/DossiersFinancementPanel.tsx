@@ -23,6 +23,8 @@ import {
   transitionnerDossierAction,
 } from "@/server/actions/qualiopi/facturation-hub";
 import { useConfirmation } from "@/components/admin/ui/useConfirmation";
+import { NotesDossierFinancement } from "@/components/admin/qualiopi/NotesDossierFinancement";
+import type { PartDossier } from "@/server/qualiopi/financements/parts-dossier";
 
 type DossierStatut =
   "a_monter" | "envoye" | "accord_recu" | "refuse" | "facture" | "paiement_recu" | "clos";
@@ -43,6 +45,10 @@ export interface DossierItem {
   depotFaitLe?: string | null;
   /** Date écrite sur l'accord du financeur, AAAA-MM-JJ. */
   accordEcritLe?: string | null;
+  /** Notes du dossier (console seulement), texte brut. */
+  notes?: string | null;
+  /** Qui doit quoi sur ce dossier. */
+  parts?: PartDossier[];
 }
 
 export interface ClientOption {
@@ -121,6 +127,8 @@ export function DossiersFinancementPanel({
   const [error, setError] = useState<string | null>(null);
   const { demander, dialogue } = useConfirmation();
   const [success, setSuccess] = useState<string | null>(null);
+  // La décision est enregistrée, mais les parts du dossier n'ont pas suivi.
+  const [avertissement, setAvertissement] = useState<string | null>(null);
 
   // Création
   const [showCreate, setShowCreate] = useState(false);
@@ -139,6 +147,7 @@ export function DossiersFinancementPanel({
   function reset() {
     setError(null);
     setSuccess(null);
+    setAvertissement(null);
   }
 
   function handleCreate() {
@@ -190,6 +199,7 @@ export function DossiersFinancementPanel({
         return;
       }
       setSuccess(`Dossier → ${STATUT_LABELS[res.data.statut] ?? res.data.statut}.`);
+      setAvertissement(res.data.avertissement ?? null);
       setAccordFor(null);
       setAccordMontantEur("");
       setAccordEcritLe("");
@@ -388,6 +398,27 @@ export function DossiersFinancementPanel({
                   </span>
                 </div>
 
+                {d.parts && d.parts.length > 0 && (
+                  <ul
+                    aria-label="Parts du dossier"
+                    className="mt-[var(--space-admin-2)] space-y-[var(--space-admin-1)] text-[length:var(--text-admin-sm)]"
+                  >
+                    {d.parts.map((p) => (
+                      <li key={p.id}>
+                        {`${p.payeur} : ${eur(p.montantCents)} HT`}
+                        <span className="text-[color:var(--color-admin-fg-muted)]">
+                          {p.factureCents === null
+                            ? " · non facturée"
+                            : p.factureCents === p.montantCents
+                              ? " · déjà facturée"
+                              : ` · déjà facturée pour ${eur(p.factureCents)} HT`}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <NotesDossierFinancement notes={d.notes} />
+
                 {canWrite && nexts.length > 0 && (
                   <div className="mt-[var(--space-admin-2)] flex flex-wrap items-center gap-[var(--space-admin-2)]">
                     {nexts.map((vers) => (
@@ -488,6 +519,14 @@ export function DossiersFinancementPanel({
           className="mt-[var(--space-admin-3)] text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-success)]"
         >
           {success}
+        </p>
+      )}
+      {avertissement && (
+        <p
+          role="alert"
+          className="mt-[var(--space-admin-3)] text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-warning-fg)]"
+        >
+          {avertissement}
         </p>
       )}
     </div>

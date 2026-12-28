@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
   findUniqueOrThrow: vi.fn(),
+  findUnique: vi.fn(),
   updateMany: vi.fn(),
   log: vi.fn(),
 }));
@@ -18,7 +19,7 @@ vi.mock("@/lib/prisma", () => ({
       findUniqueOrThrow: (...a: unknown[]) => h.findUniqueOrThrow(...a),
       updateMany: (...a: unknown[]) => h.updateMany(...a),
       // Reventilation (best-effort) : dossier introuvable → rien.
-      findUnique: async () => null,
+      findUnique: (...a: unknown[]) => h.findUnique(...a),
     },
   },
 }));
@@ -36,6 +37,7 @@ vi.mock("@/server/partners-sync/producteurs/facturation", () => ({
 }));
 
 import { enregistrerAccordEcritAction } from "./facturation-hub";
+import { AVERTISSEMENT_PARTS_NON_RECALCULEES } from "@/server/qualiopi/financements/dossier-financement";
 import { requireHabilitation } from "@/server/actions/qualiopi/_guards";
 
 const DOSSIER = "11111111-1111-4111-8111-111111111111";
@@ -47,6 +49,7 @@ function donnees(i: number): Record<string, unknown> {
 beforeEach(() => {
   vi.clearAllMocks();
   h.updateMany.mockResolvedValue({ count: 1 });
+  h.findUnique.mockResolvedValue(null);
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date("2026-10-04T10:00:00.000Z"));
 });
@@ -70,7 +73,12 @@ describe("enregistrerAccordEcritAction", () => {
     expect(h.log).toHaveBeenCalledWith(
       expect.objectContaining({
         action: "facturation.dossier.accord_ecrit_saisi",
-        changes: { accordEcritLe: "2026-10-01", transitions: [], trainingSessionId: "s-1" },
+        changes: {
+          accordEcritLe: "2026-10-01",
+          transitions: [],
+          trainingSessionId: "s-1",
+          partsAJour: true,
+        },
       }),
     );
   });
@@ -90,6 +98,36 @@ describe("enregistrerAccordEcritAction", () => {
       statut: "accord_recu",
       accordEcritLe: new Date("2026-10-01T00:00:00.000Z"),
     });
+  });
+
+  it("recalcul des parts impossible : l'accord reste acté, l'écran et le journal le disent", async () => {
+    const journal = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    h.findUnique.mockRejectedValue(new Error("verrou non obtenu"));
+    // À monter, dépôt saisi : deux transitions, la seconde seule recalcule.
+    h.findUniqueOrThrow
+      .mockResolvedValueOnce({
+        statut: "a_monter",
+        depotFaitLe: new Date("2026-09-20"),
+        trainingSessionId: "s-1",
+      })
+      .mockResolvedValueOnce({ statut: "a_monter" })
+      .mockResolvedValueOnce({ statut: "envoye" });
+    const r = await enregistrerAccordEcritAction({
+      dossierId: DOSSIER,
+      accordEcritLe: "2026-10-01",
+    });
+    expect(r).toEqual({
+      data: { dossierId: DOSSIER, avertissement: AVERTISSEMENT_PARTS_NON_RECALCULEES },
+    });
+    expect(h.log).toHaveBeenCalledWith(
+      expect.objectContaining({
+        changes: expect.objectContaining({
+          transitions: ["envoye", "accord_recu"],
+          partsAJour: false,
+        }),
+      }),
+    );
+    journal.mockRestore();
   });
 
   it("à monter sans dépôt : refus, rien n'est écrit", async () => {
