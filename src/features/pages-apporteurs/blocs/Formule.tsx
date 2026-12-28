@@ -2,7 +2,7 @@
 import { PictoTrait } from "@/components/pages-2027/socle/PictoTrait";
 
 import type { ChiffresPages } from "../chiffres";
-import { conditions, formuleCourte, formuleLongue } from "../formules";
+import { ETIQUETTES_FORMULE, conditions, formuleCourte, formuleLongue } from "../formules";
 
 export function Formule({ forme, c }: { forme: "longue" | "courte"; c: ChiffresPages }) {
   return (
@@ -13,11 +13,13 @@ export function Formule({ forme, c }: { forme: "longue" | "courte"; c: ChiffresP
           <p className="aa-ticket">
             <PictoTrait nom="calendrier" classe="aa-ticket-ic" />
             <b>{c.commission}&nbsp;HT</b>
+            <span>{ETIQUETTES_FORMULE[0]}</span>
           </p>
-          <span className="aa-plus">+</span>
+          <span className="aa-filet" />
           <p className="aa-ticket aa-ticket--taux">
             <PictoTrait nom="courbe" classe="aa-ticket-ic" />
             <b>{c.taux}</b>
+            <span>{ETIQUETTES_FORMULE[1]}</span>
           </p>
         </div>
       ) : null}
