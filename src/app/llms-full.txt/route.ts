@@ -43,7 +43,7 @@ import {
   remplacerJetons,
 } from "@/content/journee-ia-commun";
 import { CAS_CONCRETS_AFFICHES } from "@/content/preuves-sociales";
-import { collapsePriceProseDuplicates, resolvePriceTokens } from "@/content/pricing-tokens";
+import { resoudreJetonsPublics } from "@/content/pricing-tokens";
 import { QUESTIONS_REFERENCE } from "@/content/questions-reference";
 import {
   APPORTEURS_QUESTIONS_LLMS,
@@ -138,7 +138,7 @@ export async function GET() {
 
   // `FAQ_GLOBAL` et `CASE_STUDIES` sont de la PROSE STOCKÉE : leurs montants sont écrits en
   // jetons `{{price:…}}`, résolus au rendu depuis `pricing.ts` (cf. `pricing-tokens.ts`).
-  const renderFr = (s: string) => collapsePriceProseDuplicates(resolvePriceTokens(s, "fr"));
+  const renderFr = (s: string) => resoudreJetonsPublics(s);
 
   // La FAQ partagée (`transversal.ts`) : ses RÉPONSES ne sont plus recopiées ici. Elles portent
   // des affirmations que le code ne prouve pas (chiffres de résultat, délais, frais), et les
