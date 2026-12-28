@@ -8,6 +8,10 @@ import {
 
 export type AvancementChallenge = LigneAvancement | "indisponible";
 
+/** Vrai si la prime se lit, est validée ou réglée, et n'est ni annulée ni en vérification. */
+export const primeTient = (a: AvancementChallenge | null): boolean =>
+  a !== null && a !== "indisponible" && (a.prime?.etat === "validee" || a.prime?.etat === "versee");
+
 /** Par identifiant de challenge, les données de CET apporteur, à l'instant de la page. */
 export async function lireAvancements(
   apporteurId: string,

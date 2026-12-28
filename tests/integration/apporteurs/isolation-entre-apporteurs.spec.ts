@@ -94,6 +94,12 @@ const env = vi.hoisted(() => {
 });
 
 vi.mock("server-only", () => ({}));
+// Lot 5-G2 : le module des récompenses en nature est fermé par une constante ; un seul cas l'ouvre.
+const nature = vi.hoisted(() => ({ ouverte: false }));
+vi.mock("@/features/apporteurs-reseau/interrupteur-challenges-nature", () => ({
+  CIRCUIT_DE_PAIEMENT_DES_LOTS_PRET: false,
+  challengesNatureActifs: () => nature.ouverte,
+}));
 
 const h = vi.hoisted(() => ({
   appelsR2: [] as string[],
@@ -2885,7 +2891,12 @@ describe("page d'accueil V10 à paliers allumés (lot 5-E5) : deux apporteurs, u
     await prisma.client.deleteMany({ where: { id: { in: clientsCrees } } });
   });
 
-  it("chacun voit sa Journée et son accord à donner, rien de l'autre", async () => {
+  // Les lots sont en ajout seul (déclencheur) : rien à nettoyer sur cette base jetable.
+  afterAll(() => {
+    nature.ouverte = false;
+  });
+
+  it("chacun voit sa Journée, son accord à donner et son lot, rien de l'autre", async () => {
     const moi = await semer("accueil-moi");
     const autre = await semer("accueil-autre");
     const reglement =
@@ -3020,6 +3031,46 @@ describe("page d'accueil V10 à paliers allumés (lot 5-E5) : deux apporteurs, u
       });
     }
 
+    // Lot 5-G2 : une prime validée par apporteur, réglée par un lot à son nom.
+    nature.ouverte = true;
+    for (const a of [moi, autre]) {
+      const commission = await prisma.commissionApporteur.update({
+        where: {
+          id: (
+            await prisma.commissionApporteur.findFirstOrThrow({
+              where: { apporteurId: a.id, factureId: { in: miennes } },
+              select: { id: true },
+            })
+          ).id,
+        },
+        data: { montantCents: 11100 },
+        select: { id: true },
+      });
+      const prime = await prisma.challengePrime.create({
+        data: {
+          challengeId: challenge.id,
+          apporteurId: a.id,
+          statut: "validee",
+          commissionId: commission.id,
+          montantHtCents: 11100,
+          palierRang: 1,
+          atteintLe: new Date("2026-12-03"),
+          nbJournees: 2,
+          preuves: [],
+        },
+        select: { id: true },
+      });
+      await prisma.challengeRemiseLot.create({
+        data: {
+          primeId: prime.id,
+          palierRang: 1,
+          typeRecompense: "coffret",
+          libelle: `Lot-Accueil-${a.marque}`,
+          valeurHtCents: 11100,
+        },
+      });
+    }
+
     const { default: Page } = await import("@/app/apporteur/dossier/[id]/[jeton]/page");
     const { renderToStaticMarkup } = await import("react-dom/server");
     for (const [a, b] of [
@@ -3036,6 +3087,8 @@ describe("page d'accueil V10 à paliers allumés (lot 5-E5) : deux apporteurs, u
       expect(carte).toContain("Accepter le règlement");
       expect(html).not.toContain(noms.get(b.id)!);
       expect(html).not.toContain(b.id);
+      expect(carte).toContain(`Lot-Accueil-${a.marque}`);
+      expect(html).not.toContain(`Lot-Accueil-${b.marque}`);
     }
   });
 });
