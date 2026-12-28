@@ -10,7 +10,6 @@ export const TEXTES_JOURNEE_IA = {
   titre: "La Journée IA",
   intro: "Ce que vous pouvez faire connaître, en bref.",
   bref: {
-    titre: "En bref",
     ou: "Une journée dans les locaux de l’organisation.",
     deroule: DEROULE_JOURNEE_IA,
     detail: "Le déroulé en détail",
@@ -30,7 +29,6 @@ export const TEXTES_JOURNEE_IA = {
     charges: "Charges de personnel plus légères",
   },
   presenter: {
-    titre: "La présenter",
     questionsTitre: "Trois questions à poser",
     questions: [
       {

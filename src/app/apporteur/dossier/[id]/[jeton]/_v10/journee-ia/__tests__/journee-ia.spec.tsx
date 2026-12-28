@@ -124,8 +124,20 @@ describe("onglet « La Journée IA »", () => {
     expect(html).toContain('href="/apporteur/dossier/a-1/jeton-a/supports"');
   });
 
+  it("le nom de la marque ne se coupe pas hors du message", async () => {
+    const html = (await rendre("a-1", "jeton-a"))!.replace(
+      /<p data-message-journee-ia=""[^>]*>[^<]*<\/p>/,
+      "",
+    );
+    const noms = html.match(/Axion-IA\.com/g)!.length;
+    expect(noms).toBeGreaterThan(2);
+    expect(html.match(/<span class="whitespace-nowrap">Axion-IA\.com<\/span>/g)).toHaveLength(noms);
+  });
+
   it("aucune condition de l'offre ni mot interdit à l'écran", async () => {
-    const texte = (await rendre("a-1", "jeton-a"))!.replace(/<[^>]+>/g, " ");
+    const texte = (await rendre("a-1", "jeton-a"))!
+      .replace(/<span class="whitespace-nowrap">(Axion-IA\.com)<\/span>/g, "$1")
+      .replace(/<[^>]+>/g, " ");
     const sansRenvoi = texte
       .replace(TEXTES_JOURNEE_IA.presenter.renvoi, "")
       .replace(/https?:\/\/\S+/g, "");

@@ -25,11 +25,40 @@ function Chevron() {
   );
 }
 
-export function Pli({ titre, children }: { titre: string; children: ReactNode }) {
+/** Le nom de la marque ne se coupe jamais en fin de ligne. */
+export function SansCoupure({ texte }: { texte: string }) {
+  return texte.split(/(Axion-IA\.com)/).map((bout, i) =>
+    i % 2 === 1 ? (
+      <span key={i} className="whitespace-nowrap">
+        {bout}
+      </span>
+    ) : (
+      bout
+    ),
+  );
+}
+
+export function Pli({
+  titre,
+  icone,
+  children,
+}: {
+  titre: string;
+  /** Décorative : le sens est dans le titre. */
+  icone?: ReactNode;
+  children: ReactNode;
+}) {
   return (
     <details className="group">
       <summary className={RESUME}>
-        {titre}
+        {icone ? (
+          <span className="flex min-w-0 items-center gap-3">
+            {icone}
+            <span className="min-w-0">{titre}</span>
+          </span>
+        ) : (
+          titre
+        )}
         <Chevron />
       </summary>
       <div className="pt-3">{children}</div>
@@ -40,16 +69,18 @@ export function Pli({ titre, children }: { titre: string; children: ReactNode })
 /** Une question ou une réponse : le mot court se voit, la phrase entière s'ouvre. */
 export function Bulle({
   fond,
+  icone,
   court,
   children,
 }: {
   fond: Fond;
+  icone: ReactNode;
   court: string;
   children: ReactNode;
 }) {
   return (
     <Bloc fond={fond} className="justify-center">
-      <Pli titre={court}>
+      <Pli titre={court} icone={icone}>
         <p>{children}</p>
       </Pli>
     </Bloc>

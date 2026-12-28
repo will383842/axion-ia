@@ -23,7 +23,7 @@ import { Icone, type NomIcone } from "../icones";
 import { VUE_JOURNEE_IA } from "./lien";
 import { Moments } from "./Moments";
 import { Trace } from "./Trace";
-import { Bulle, Pli } from "./Replis";
+import { Bulle, Pli, SansCoupure } from "./Replis";
 import { TEXTES_JOURNEE_IA as T } from "./textes";
 
 const H2 = "mt-2 text-[22px] leading-tight font-extrabold";
@@ -37,6 +37,11 @@ const GAINS = [
 ] as const;
 
 const FONDS_QUESTIONS = ["pechevif", "jaune", "vertdoux"] as const;
+const ICONES_QUESTIONS = [
+  <Trace key="revient" nom="revient" className="shrink-0" />,
+  <Icone key="journee" nom="journee" taille={26} className="shrink-0" />,
+  <Icone key="bouee" nom="bouee" taille={26} className="shrink-0" />,
+];
 
 type Support = { libelle: string; icone: NomIcone; href: string };
 
@@ -118,7 +123,11 @@ export async function VueJourneeIaV10(
         <Mosaique>
           {T.presenter.questions.map((q, i) => (
             <Case key={q.court} largeur={4}>
-              <Bulle fond={FONDS_QUESTIONS[i] ?? "jaune"} court={q.court}>
+              <Bulle
+                fond={FONDS_QUESTIONS[i] ?? "jaune"}
+                icone={ICONES_QUESTIONS[i]}
+                court={q.court}
+              >
                 {q.question}
               </Bulle>
             </Case>
@@ -129,8 +138,12 @@ export async function VueJourneeIaV10(
         <Mosaique>
           {T.presenter.reponses.map((r) => (
             <Case key={r.court} largeur={6}>
-              <Bulle fond="sable" court={r.court}>
-                {r.question} {r.reponse}
+              <Bulle
+                fond="sable"
+                icone={<Trace nom="bulle" className="shrink-0" />}
+                court={r.court}
+              >
+                {r.question} <SansCoupure texte={r.reponse} />
               </Bulle>
             </Case>
           ))}
@@ -139,8 +152,15 @@ export async function VueJourneeIaV10(
         <Mosaique>
           <Case largeur={6}>
             <Bloc fond="encre">
-              <h2>{T.presenter.renvoiTitre}</h2>
-              <p>{T.presenter.renvoi}</p>
+              <span className="text-ink grid size-[48px] place-items-center rounded-full bg-[var(--color-pep-safran)]">
+                <Trace nom="page" />
+              </span>
+              <h2>
+                <SansCoupure texte={T.presenter.renvoiTitre} />
+              </h2>
+              <p>
+                <SansCoupure texte={T.presenter.renvoi} />
+              </p>
               <a
                 className="mt-auto inline-flex min-h-[48px] items-center self-start font-bold text-[var(--color-pep-safran)] underline underline-offset-4"
                 href={page}
