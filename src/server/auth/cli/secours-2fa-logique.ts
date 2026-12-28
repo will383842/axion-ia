@@ -118,7 +118,12 @@ export async function appliquer(
     await db.$transaction(async (tx) => {
       await tx.adminUser.update({
         where: { id: compte.id },
-        data: { twoFactorEnabled: false, twoFactorVerified: false, twoFactorSecret: null },
+        data: {
+          twoFactorEnabled: false,
+          twoFactorVerified: false,
+          twoFactorSecret: null,
+          sessionVersion: { increment: 1 },
+        },
       });
       await tx.activityLog.create({
         data: {

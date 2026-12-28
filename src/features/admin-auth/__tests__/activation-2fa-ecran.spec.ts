@@ -27,11 +27,16 @@ const h = vi.hoisted(() => ({
 }));
 
 vi.mock("@/lib/prisma", () => ({ prisma: h.prisma }));
-vi.mock("@/auth", () => ({
-  auth: vi.fn(async () => ({ user: { id: "admin-1" } })),
-  signIn: vi.fn(),
-  signOut: vi.fn(),
-}));
+vi.mock("@/auth", () => {
+  const auth = vi.fn(async () => ({ user: { id: "admin-1" } }));
+  return {
+    auth,
+    authActivation: auth,
+    unstable_update: vi.fn(),
+    signIn: vi.fn(),
+    signOut: vi.fn(),
+  };
+});
 vi.mock("@/lib/auth-password", () => ({ verifyPasswordSafe: vi.fn(async () => true) }));
 vi.mock("@/lib/rate-limit", () => ({
   checkRateLimit: h.limite,

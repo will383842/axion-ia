@@ -8,7 +8,9 @@
 
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { signIn, signOut, auth } from "@/auth";
+import { signIn, signOut, auth, authActivation, unstable_update } from "@/auth";
+import { demanderReconduite } from "@/lib/auth-reconduite";
+import { oublierCompteAdmin } from "@/lib/auth-jeton-admin";
 import { prisma } from "@/lib/prisma";
 import QRCode from "qrcode";
 import { generate2FASecret, otpauthUri } from "@/lib/auth-2fa";
@@ -235,7 +237,7 @@ export type Setup2FAStartState =
   | { ok: false; error: string; dejaActive?: boolean };
 
 export async function setup2FAStartAction(): Promise<Setup2FAStartState> {
-  const session = await auth();
+  const session = await authActivation();
   if (!session?.user?.id) return { ok: false, error: "Session expirée." };
   const adminUserId = session.user.id;
 
@@ -296,6 +298,18 @@ export async function setup2FAStartAction(): Promise<Setup2FAStartState> {
   return { ok: true, secret: result.secret, otpauthUrl, qrSvg };
 }
 
+/** La version vient d'augmenter : réémet le jeton de la session courante. */
+async function reconduireSession(adminUserId: string): Promise<void> {
+  try {
+    oublierCompteAdmin(adminUserId);
+    await demanderReconduite(adminUserId);
+    await unstable_update({});
+  } catch (err) {
+    // Sans effet sur le changement fait : il faudra seulement se reconnecter.
+    console.error(`[session] reconduite : ${err instanceof Error ? err.name : "?"}`);
+  }
+}
+
 // ============================================================
 // setup2FAConfirmAction — valide le 1er code TOTP et active 2FA
 // ============================================================
@@ -307,7 +321,7 @@ export async function setup2FAConfirmAction(
   _prev: Setup2FAConfirmState,
   formData: FormData,
 ): Promise<Setup2FAConfirmState> {
-  const session = await auth();
+  const session = await authActivation();
   if (!session?.user?.id) return { ok: false, error: "Session expirée." };
 
   // 10 essais par 15 minutes et par compte, comptés avant toute lecture du
@@ -364,6 +378,7 @@ export async function setup2FAConfirmAction(
         data: {
           twoFactorEnabled: true,
           twoFactorVerified: true,
+          sessionVersion: { increment: 1 },
           ...(verification.aReecrire ? { twoFactorSecret: verification.aReecrire } : {}),
         },
       });
@@ -383,6 +398,7 @@ export async function setup2FAConfirmAction(
     return { ok: false, error: "Activation impossible pour le moment. Réessayez plus tard." };
   }
   if (!active) return { ok: false, error: MSG_ETAT_MODIFIE };
+  await reconduireSession(adminUserId);
 
   return { ok: true, codes: codes.map(formaterCodeSecours) };
 }
@@ -495,7 +511,12 @@ export async function changerTelephone2FAAction(
               twoFactorEnabled: true,
               twoFactorSecret: v.compte.twoFactorSecret,
             },
-            data: { twoFactorEnabled: false, twoFactorVerified: false, twoFactorSecret: null },
+            data: {
+              twoFactorEnabled: false,
+              twoFactorVerified: false,
+              twoFactorSecret: null,
+              sessionVersion: { increment: 1 },
+            },
           });
           if (ecrit.count === 0) return "etat";
           await invaliderCodesSecours(tx, v.adminUserId, maintenant);
@@ -513,6 +534,7 @@ export async function changerTelephone2FAAction(
   if (fait === "code") return { ok: false, error: "Code incorrect ou déjà utilisé." };
   if (fait === "etat") return { ok: false, error: MSG_ETAT_MODIFIE };
 
+  oublierCompteAdmin(v.adminUserId);
   await prisma.activityLog.create({
     data: { adminUserId: v.adminUserId, action: "auth.2fa.disabled", ipAddress: v.ip },
   });

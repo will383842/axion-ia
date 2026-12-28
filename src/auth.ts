@@ -7,10 +7,10 @@
 // Securite :
 // - Hash argon2id (memoryCost 19456, timeCost 2 — OWASP 2024)
 // - Rate limit 5 tentatives / 15 min / IP via Redis sliding window
-// - 2FA TOTP obligatoire pour super_admin et admin (skippable pour editor/reader)
+// - 2FA TOTP : par compte ; obligatoire pour super_admin et admin si ADMIN_2FA_OBLIGATOIRE=true
 // - Rejette les comptes status='suspended'
 
-import NextAuth, { type DefaultSession } from "next-auth";
+import NextAuth, { type DefaultSession, type Session } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { authConfig } from "./auth.config";
 import { prisma } from "./lib/prisma";
@@ -42,20 +42,16 @@ declare module "next-auth" {
     user: {
       id: string;
       role: AdminRole;
+      activation2FARequise?: boolean;
     } & DefaultSession["user"];
   }
   interface User {
     role: AdminRole;
+    sessionVersion?: number;
   }
 }
 
-// Reserved for re-enforcing role-based 2FA on privileged accounts (ANSSI
-// hardening). Currently 2FA is opt-in per user (`twoFactorEnabled` flag) to
-// allow first-login bootstrap. To re-enforce, restore in the requires2FA
-// expression below: `|| _ROLES_REQUIRING_2FA.has(user.role)`.
-const _ROLES_REQUIRING_2FA: ReadonlySet<AdminRole> = new Set(["super_admin", "admin"]);
-
-export const { handlers, auth, signIn, signOut } = NextAuth({
+const nextAuth = NextAuth({
   ...authConfig,
   callbacks: {
     ...authConfig.callbacks,
@@ -160,15 +156,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           return refuser(codeEchecMotDePasse(user), user?.id ?? null);
         }
 
-        // 5. Verify 2FA if enabled (bootstrap window: super_admin/admin can
-        //    log in without 2FA on first sign-in, must enable via /2fa/setup
-        //    afterwards which then makes 2FA mandatory).
-        // Sprint Notif Infra fix 2026-05-27 — Will a explicitement demandé de
-        // désactiver l'enforcement 2FA basée sur le rôle. La 2FA reste opt-in
-        // par utilisateur via le flag `twoFactorEnabled` (qui peut être activé
-        // manuellement par chaque admin via /2fa/setup). Le set
-        // `_ROLES_REQUIRING_2FA` reste défini comme documentation au cas où
-        // l'enforcement role-based serait à ré-activer plus tard.
+        // 5. Verify 2FA if enabled. L'obligation par rôle (ADMIN_2FA_OBLIGATOIRE,
+        //    éteinte par défaut) s'applique APRÈS la connexion : la session est
+        //    alors limitée à l'activation (cf. `auth()` plus bas).
         const requires2FA = user.twoFactorEnabled;
         // Secret encore en clair (antérieur au chiffrement au repos) : réécrit
         // chiffré avec la mise à jour de connexion ci-dessous.
@@ -220,8 +210,25 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           email: user.email,
           name: user.name,
           role: user.role,
+          sessionVersion: user.sessionVersion,
         };
       },
     }),
   ],
 });
+
+export const { handlers, signIn, signOut, unstable_update } = nextAuth;
+
+/**
+ * La session de tout le site. Une session qui doit d'abord activer la double
+ * authentification n'en est pas une : pages, actions et routes la refusent.
+ */
+export async function auth(): Promise<Session | null> {
+  const session = await authActivation();
+  return session?.user?.activation2FARequise ? null : session;
+}
+
+/** La session, même restreinte : réservée à l'écran d'activation. */
+export async function authActivation(): Promise<Session | null> {
+  return nextAuth.auth();
+}

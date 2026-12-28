@@ -10,10 +10,17 @@
  * ancien rôle — dont la lecture des échanges clients (décision A2), que
  * `exigerAccesEchanges` et `gardeLectureEchanges` décident sur ce rôle.
  *
+ * Version de session : un jeton dont la version diffère de celle du compte est
+ * refusé (jeton sans version = 0). Voir `auth-reconduite.ts`.
+ *
  * Module Node (Prisma) : jamais importé par la config Edge (`auth.config.ts`).
  */
 
 import { prisma } from "./prisma";
+import { reconduiteDemandee } from "./auth-reconduite";
+
+/** Rôles tenus à la double authentification quand `ADMIN_2FA_OBLIGATOIRE=true`. */
+const ROLES_2FA_OBLIGATOIRE: ReadonlySet<string> = new Set(["super_admin", "admin"]);
 
 /** Borne de révocation : un changement de statut ou de rôle vaut sous 60 s. */
 export const CACHE_COMPTE_ADMIN_MS = 60_000;
@@ -21,11 +28,18 @@ export const CACHE_COMPTE_ADMIN_MS = 60_000;
 interface CompteLu {
   readonly status: string;
   readonly role: string;
+  readonly sessionVersion: number;
+  readonly deuxFacteurs: boolean;
   readonly lu: number;
 }
 
 // Map de module : survit aux requêtes du runtime Node, bornée par les redémarrages.
 const cache = new Map<string, CompteLu>();
+
+/** Oublie un compte : à appeler après un changement qui doit valoir tout de suite. */
+export function oublierCompteAdmin(id: string): void {
+  cache.delete(id);
+}
 
 /** Vide le cache (tests). */
 export function oublierCacheAdmin(): void {
@@ -37,25 +51,37 @@ async function lireCompte(id: string, maintenant: number): Promise<CompteLu | nu
   if (enCache && maintenant - enCache.lu < CACHE_COMPTE_ADMIN_MS) return enCache;
   const ligne = await prisma.adminUser.findUnique({
     where: { id },
-    select: { status: true, role: true },
+    select: { status: true, role: true, sessionVersion: true, twoFactorEnabled: true },
   });
   if (!ligne) {
     cache.delete(id);
     return null;
   }
-  const lu: CompteLu = { status: ligne.status, role: ligne.role, lu: maintenant };
+  const lu: CompteLu = {
+    status: ligne.status,
+    role: ligne.role,
+    sessionVersion: ligne.sessionVersion ?? 0,
+    deuxFacteurs: ligne.twoFactorEnabled === true,
+    lu: maintenant,
+  };
   cache.set(id, lu);
   return lu;
 }
 
 /**
  * Le callback `jwt` : copie l'identifiant à la connexion, puis relit statut
- * ET rôle. Rend `null` si le compte n'est plus actif.
+ * ET rôle. Rend `null` si le compte n'est plus actif ou si la version a changé.
  */
 export async function rafraichirJetonAdmin<T extends Record<string, unknown>>(
   entree: {
     readonly token: T;
-    readonly user?: { readonly id?: string | undefined; readonly role?: unknown } | undefined;
+    readonly user?:
+      | {
+          readonly id?: string | undefined;
+          readonly role?: unknown;
+          readonly sessionVersion?: unknown;
+        }
+      | undefined;
   },
   maintenant: number = Date.now(),
 ): Promise<T | null> {
@@ -63,11 +89,24 @@ export async function rafraichirJetonAdmin<T extends Record<string, unknown>>(
   if (entree.user) {
     token["id"] = entree.user.id;
     token["role"] = entree.user.role;
+    token["versionSession"] = entree.user.sessionVersion ?? 0;
   }
   const id = typeof token["id"] === "string" ? token["id"] : null;
   if (!id) return entree.token;
-  const compte = await lireCompte(id, maintenant);
+  const version = typeof token["versionSession"] === "number" ? token["versionSession"] : 0;
+  let compte = await lireCompte(id, maintenant);
+  if (compte && compte.sessionVersion !== version) {
+    // Le cache peut être en retard sur un jeton tout juste émis : relire.
+    cache.delete(id);
+    compte = await lireCompte(id, maintenant);
+  }
   if (!compte || compte.status !== "active") return null;
+  if (compte.sessionVersion !== version && !(await reconduiteDemandee(id))) return null;
+  token["versionSession"] = compte.sessionVersion;
   token["role"] = compte.role;
+  token["activation2FARequise"] =
+    process.env["ADMIN_2FA_OBLIGATOIRE"] === "true" &&
+    ROLES_2FA_OBLIGATOIRE.has(compte.role) &&
+    !compte.deuxFacteurs;
   return entree.token;
 }

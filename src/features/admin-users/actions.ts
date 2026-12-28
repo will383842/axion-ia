@@ -17,7 +17,9 @@
 import { z } from "zod";
 import { ROLES_ADMIN } from "@/server/auth/habilitations";
 import { revalidatePath } from "next/cache";
-import { auth } from "@/auth";
+import { auth, unstable_update } from "@/auth";
+import { demanderReconduite } from "@/lib/auth-reconduite";
+import { oublierCompteAdmin } from "@/lib/auth-jeton-admin";
 import { prisma } from "@/lib/prisma";
 import { getClientIp } from "@/lib/client-ip";
 import { hashPassword } from "@/lib/auth-password";
@@ -253,6 +255,22 @@ export async function updateAdminUserAction(
   return { ok: true };
 }
 
+/**
+ * Les sessions du compte visé tombent. S'il s'agit de l'appelant, sa session
+ * courante est réémise.
+ */
+async function apresChangementDeSession(appelantId: string, cibleId: string): Promise<void> {
+  oublierCompteAdmin(cibleId);
+  if (appelantId !== cibleId) return;
+  try {
+    await demanderReconduite(appelantId);
+    await unstable_update({});
+  } catch (err) {
+    // Sans effet sur le changement fait : il faudra seulement se reconnecter.
+    console.error(`[session] reconduite : ${err instanceof Error ? err.name : "?"}`);
+  }
+}
+
 // ============================================================
 // reset 2FA cross-user (super_admin only)
 // ============================================================
@@ -290,6 +308,7 @@ export async function reset2FACrossUserAction(
     adresseIp: ip,
   });
   if (!resultat.ok) return resultat;
+  await apresChangementDeSession(session.userId, parsed.data.id);
   revalidatePath(adminPath("fr", "users"));
   return { ok: true };
 }
@@ -328,6 +347,7 @@ export async function resetPasswordCrossUserAction(
     adresseIp: await getClientIp(),
   });
   if (!resultat.ok) return resultat;
+  await apresChangementDeSession(session.userId, parsed.data.id);
   revalidatePath(adminPath("fr", "users"));
   return { ok: true };
 }

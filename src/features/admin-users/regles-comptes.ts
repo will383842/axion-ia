@@ -177,7 +177,12 @@ export async function appliquerReinitialisation2FA(
     }
     const ecrit = await tx.adminUser.updateMany({
       where: { id: demande.cibleId },
-      data: { twoFactorEnabled: false, twoFactorVerified: false, twoFactorSecret: null },
+      data: {
+        twoFactorEnabled: false,
+        twoFactorVerified: false,
+        twoFactorSecret: null,
+        sessionVersion: { increment: 1 },
+      },
     });
     if (ecrit.count === 0) return { ok: false, error: MSG_COMPTE_INTROUVABLE };
     await tx.activityLog.create({
@@ -217,7 +222,7 @@ export async function appliquerReinitialisationMotDePasse(
     }
     const ecrit = await tx.adminUser.updateMany({
       where: { id: demande.cibleId },
-      data: { passwordHash: demande.passwordHash },
+      data: { passwordHash: demande.passwordHash, sessionVersion: { increment: 1 } },
     });
     if (ecrit.count === 0) return { ok: false, error: MSG_COMPTE_INTROUVABLE };
     await tx.activityLog.create({

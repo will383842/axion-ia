@@ -42,7 +42,9 @@ import { ID_BANNIERE_CONSENTEMENT } from "@/lib/analytics/surface-console";
 import localFont from "next/font/local";
 import { redirect, notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
-import { auth, signOut } from "@/auth";
+import { auth, authActivation, signOut } from "@/auth";
+import { headers } from "next/headers";
+import { destinationSansSession } from "@/lib/garde-console-sans-session";
 import type { Locale } from "@/i18n/routing";
 import {
   AdminSessionExpiryWarning,
@@ -349,6 +351,21 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
         retourHref={`/${locale}/${adminPrefix}/login`}
       />
     );
+  }
+
+  // Sans session utilisable : le proxy ne relit pas le compte, on tranche ici.
+  if (!session?.user) {
+    let chemin: string | null = null;
+    try {
+      chemin = (await headers()).get("x-pathname");
+    } catch {
+      chemin = null; // hors d'une requête
+    }
+    if (chemin !== null) {
+      const restreinte = Boolean((await authActivation())?.user);
+      const destination = destinationSansSession(chemin, `/fr/${expectedPrefix}`, restreinte);
+      if (destination) redirect(destination);
+    }
   }
 
   const showSidebar = Boolean(session?.user);

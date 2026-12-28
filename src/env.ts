@@ -32,6 +32,13 @@ export const env = createEnv({
         }
       }),
     AUTH_URL: z.string().url().optional(),
+    // Console : double authentification exigée des super_admin et admin. Absent = non.
+    ADMIN_2FA_OBLIGATOIRE: z.enum(["true", "false"]).optional(),
+    // Console : durée maximale de session en heures. Absent = 30 jours.
+    ADMIN_SESSION_MAX_HEURES: z
+      .string()
+      .regex(/^[1-9]\d*$/)
+      .optional(),
 
     // Segment d'URL de l'admin (cf. src/lib/admin-path.ts ; fallback dev
     // `admin-dev-x7k2n9`). Optionnel.
@@ -920,6 +927,8 @@ export const env = createEnv({
     NEXT_PUBLIC_CHATBOT_PAGES: z.string().optional(),
   },
   runtimeEnv: {
+    ADMIN_2FA_OBLIGATOIRE: process.env.ADMIN_2FA_OBLIGATOIRE,
+    ADMIN_SESSION_MAX_HEURES: process.env.ADMIN_SESSION_MAX_HEURES,
     SEO_EQUIPE_PLAFOND_PASSAGE_USD: process.env.SEO_EQUIPE_PLAFOND_PASSAGE_USD,
     SEO_EQUIPE_PLAFOND_JOUR_USD: process.env.SEO_EQUIPE_PLAFOND_JOUR_USD,
     SEO_EQUIPE_PLAFOND_SEMAINE_USD: process.env.SEO_EQUIPE_PLAFOND_SEMAINE_USD,

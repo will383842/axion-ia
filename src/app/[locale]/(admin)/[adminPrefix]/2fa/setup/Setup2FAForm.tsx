@@ -1,14 +1,11 @@
 "use client";
-// use-client: useActionState hook pour bind setup2FAConfirmAction Server Action au form.
+// use-client: formulaire du code ; son état vient de ZoneActivation.
 
-import { useActionState, useEffect, useRef } from "react";
-import { setup2FAConfirmAction, type Setup2FAConfirmState } from "@/features/admin-auth/actions";
-import { CodesSecours } from "./CodesSecours";
-
-const initialState: Setup2FAConfirmState = { ok: false, error: "" };
+import { useEffect, useRef } from "react";
+import { useActivation } from "./ZoneActivation";
 
 export function Setup2FAForm() {
-  const [state, formAction, pending] = useActionState(setup2FAConfirmAction, initialState);
+  const { state, formAction, pending } = useActivation();
   const erreurRef = useRef<HTMLParagraphElement>(null);
   // Le focus va sur le message d'erreur, pour qu'un lecteur d'écran le lise.
   useEffect(() => {
@@ -35,14 +32,7 @@ export function Setup2FAForm() {
           disabled={pending}
         />
       </div>
-      {state.ok ? (
-        <>
-          <p role="status" aria-live="polite" className="admin-alert admin-alert-success">
-            2FA activée avec succès. Vous serez requis(e) à chaque connexion.
-          </p>
-          <CodesSecours codes={state.codes} />
-        </>
-      ) : state.error ? (
+      {!state.ok && state.error ? (
         <p
           id="code-erreur"
           ref={erreurRef}
@@ -56,11 +46,7 @@ export function Setup2FAForm() {
       {/* Cf. LoginForm : `.admin-button` s'ajuste à son contenu depuis la
           refonte UI 2026-08-01, la pleine largeur est ici voulue. Modificateur
           maison et non `w-full`, inopérant face aux classes hors couche. */}
-      <button
-        type="submit"
-        disabled={pending || state.ok}
-        className="admin-button admin-button-block"
-      >
+      <button type="submit" disabled={pending} className="admin-button admin-button-block">
         {pending ? "Vérification…" : "Activer 2FA"}
       </button>
     </form>

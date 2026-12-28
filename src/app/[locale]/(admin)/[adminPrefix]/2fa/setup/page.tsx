@@ -6,9 +6,9 @@
 //    à la main. Le secret en attente est réutilisé à la réouverture.
 // 3. User entre le 1er code TOTP → setup2FAConfirmAction valide + active.
 
-import { auth } from "@/auth";
+import { auth, authActivation } from "@/auth";
 import { redirect } from "next/navigation";
-import { setup2FAStartAction } from "@/features/admin-auth/actions";
+import { setup2FAStartAction, signOutAction } from "@/features/admin-auth/actions";
 import { Setup2FAV2 } from "./_v2/Setup2FAV2";
 
 export const dynamic = "force-dynamic";
@@ -19,12 +19,24 @@ interface PageProps {
 
 export default async function AdminSetup2FAPage({ params }: PageProps) {
   const { adminPrefix } = await params;
-  const session = await auth();
+  // Session ordinaire, ou session limitée à cet écran (`auth()` la refuse).
+  const session = (await auth()) ?? (await authActivation());
   if (!session?.user) {
     redirect(`/fr/${adminPrefix}/login`);
   }
 
   const start = await setup2FAStartAction();
 
-  return <Setup2FAV2 start={start} />;
+  return (
+    <>
+      <Setup2FAV2 start={start} />
+      {session.user.activation2FARequise ? (
+        <form action={signOutAction} className="mx-auto mt-[var(--space-admin-5)] w-fit">
+          <button type="submit" className="admin-button">
+            Se déconnecter
+          </button>
+        </form>
+      ) : null}
+    </>
+  );
 }
