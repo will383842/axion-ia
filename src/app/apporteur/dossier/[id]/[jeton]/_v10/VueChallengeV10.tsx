@@ -142,7 +142,7 @@ function Challenge({
           ? [T.fini(jourEnLettres(finPrevue, true)), "neutre"]
           : aVenir || c?.moment === "a_venir"
             ? [T.aVenir, "neutre"]
-            : [T.enCours, "safran"];
+            : [T.enCours, "neutre"];
   const fond: FondTete = enregistree || fini || vue.suspendu ? "encre" : "safran";
   const taille = rang === 0 ? "geant" : "chiffre";
   const mots = vue.titre.trim().split(" ");
@@ -190,6 +190,7 @@ function Challenge({
               )}
             </p>
           ) : null}
+          {cases > 0 && m ? <p className="font-bold">{m.hero.pour.pastille}</p> : null}
           {cases > 0 ? (
             <ol aria-hidden="true" className="grid max-w-md grid-cols-5 gap-2" data-cases="">
               {Array.from({ length: cases }, (_, i) => (
