@@ -49,6 +49,7 @@
  * dans une transaction. Rien n'est recopié.
  */
 
+import { envoiAutomatiquePermis } from "@/lib/careers/antispam-non-verifie";
 import { prisma } from "@/lib/prisma";
 import { decryptPii } from "@/lib/pii-crypto";
 import { remplirModele } from "@/content/recrutement/modeles-reponse";
@@ -214,6 +215,7 @@ export function critereEligible(
     submittedAt: { lte: new Date(maintenant.getTime() - AGE_MIN_JOURS * 86_400_000) },
     ...(idsTunnel.length > 0 ? { id: { notIn: [...idsTunnel] } } : {}),
     AND: [
+      envoiAutomatiquePermis(),
       {
         OR: [
           { offer: null },
