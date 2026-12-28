@@ -2,14 +2,22 @@
  * Envoi au CRM des COMPLÉMENTS d'entreprise validés en console (« Compléter »). ÉTEINT par défaut.
  *
  * Un complément (une ligne de `presentation_complements`) = un envoi ; les colonnes d'envoi de la
- * ligne tiennent le suivi. `complement_ref` = la ligne, clé d'idempotence stable `site-rc:<id>`.
+ * ligne tiennent le suivi. `complement_ref` = la ligne, clé d'idempotence `site-rc:<id>`.
+ *
+ * AUCUN `siret` dans le corps : le CRM ne cherche alors que par lui, sans repli, et le site ne sait
+ * pas si celui d'une présentation est celui d'une fiche de l'annuaire du CRM. Conséquence : ce qui
+ * décrit un établissement (`resteAuSite`) ne part pas ; la ligne attend et la console la signale.
+ *
+ * `entreprise_inconnue` et `fiche_a_la_corbeille` sont mémorisés par le CRM : jusqu'à deux nouveaux
+ * essais, espacés, chacun avec une clé neuve (`site-rc:<id>:2`, puis `:3`). La ligne reste acquittée
+ * (l'apporteur lit la même chose pour tout 200) ; `resultat` porte le numéro de l'essai.
  *
  * Ne part qu'une ligne « valide », non effacée, dont la présentation, le contrat et la personne
  * sont revérifiés AU MOMENT d'envoyer. Plusieurs valeurs validées du même type sur une entreprise :
  * la plus récente seulement. Aucun nom de personne : liste fermée de types, valeur renormalisée.
  *
- * Corps figé : `emis_le` est écrit avant le premier essai, et l'empreinte du corps est gardée dans
- * `resultat` tant que le CRM n'a pas répondu. Un corps qui ne se reconstruit plus à l'octet près
+ * Corps figé : `emis_le` est écrit avant le premier essai, et l'empreinte du corps (suivie du numéro
+ * de l'essai à partir du 2) est gardée dans `resultat` tant que le CRM n'a pas répondu. Un corps qui ne se reconstruit plus à l'octet près
  * n'est pas envoyé (ligne figée, alerte).
  *
  * Ne lève JAMAIS. Journal et alertes : compteurs et codes seulement, jamais une valeur, un
@@ -21,7 +29,9 @@
 import { createHmac } from "node:crypto";
 
 import {
+  lireSansFiche,
   normaliserComplement,
+  resteAuSite,
   type TypeComplement,
 } from "@/features/apporteurs-reseau/completer/regles";
 import { idsApporteursHorsEssai } from "@/features/apporteurs-reseau/dossiers-essai-lecture";
@@ -46,6 +56,13 @@ export const ATTENTE_COURTE_MS = 60_000;
 export const ATTENTE_LONGUE_MS = 24 * 60 * 60 * 1000;
 /** 500 reçus de suite avant d'abandonner la ligne. */
 export const ESSAIS_500_MAX = 8;
+/** Attente avant le 2e, puis le 3e essai après « entreprise inconnue » ou « fiche à la corbeille ». */
+export const ATTENTES_SANS_FICHE_MS = [7 * ATTENTE_LONGUE_MS, 30 * ATTENTE_LONGUE_MS] as const;
+/** `resultat` d'une ligne qui peut encore être réessayée avec une clé neuve. */
+const A_REESSAYER = ["", ":2"].flatMap((n) => [
+  `entreprise_inconnue${n}`,
+  `fiche_a_la_corbeille${n}`,
+]);
 /** Marque posée par une demande d'effacement (`ERASED_PLACEHOLDER` de `rgpd-erase.ts`). */
 const EFFACE = "[erased-rgpd-art17]";
 const PAGE = 500;
@@ -74,6 +91,7 @@ interface Ligne {
   type: string;
   valeur: string | null;
   emisLe: Date | null;
+  acquitteLe: Date | null;
   dernierEssaiLe: Date | null;
   dernierCode: string | null;
   resultat: string | null;
@@ -102,13 +120,24 @@ const SELECTION = {
   type: true,
   valeur: true,
   emisLe: true,
+  acquitteLe: true,
   dernierEssaiLe: true,
   dernierCode: true,
   resultat: true,
   essais: true,
 } as const;
 
-/** Validées, non effacées, ni acquittées ni figées. Avec `seule` : cette ligne uniquement. */
+/** Numéro de la clé du prochain appel (1 à 3), lu dans `resultat`. */
+function essaiDeCle(resultat: string | null): number {
+  const fini = lireSansFiche(resultat);
+  if (fini) return fini.essai + 1;
+  return Number(/^corps:[0-9a-f]+:(\d)$/.exec(resultat ?? "")?.[1] ?? 1);
+}
+
+/**
+ * Validées, non effacées, non figées, et : pas encore acquittées, à réessayer avec une clé neuve, ou
+ * dont le nouvel essai est en cours. Avec `seule` : cette ligne uniquement.
+ */
 async function aEnvoyer(seule?: string): Promise<Ligne[]> {
   const lignes: Ligne[] = [];
   for (let apres: string | null = null; ;) {
@@ -116,8 +145,12 @@ async function aEnvoyer(seule?: string): Promise<Ligne[]> {
       where: {
         statut: "valide",
         valeur: { not: null },
-        acquitteLe: null,
         refuseLe: null,
+        OR: [
+          { acquitteLe: null },
+          { resultat: { startsWith: "corps:" } },
+          { resultat: { in: A_REESSAYER } },
+        ],
         ...(apres ? { id: { gt: apres } } : seule ? { id: seule } : {}),
       },
       select: SELECTION,
@@ -147,6 +180,8 @@ async function photosConnues(ids: string[]): Promise<Map<string, Date>> {
 function mure(l: Ligne, photo: Date, maintenant: Date): boolean {
   if (!l.dernierEssaiLe) return true;
   const age = maintenant.getTime() - l.dernierEssaiLe.getTime();
+  const sansFiche = lireSansFiche(l.resultat);
+  if (sansFiche) return age >= (ATTENTES_SANS_FICHE_MS[sansFiche.essai - 1] ?? Infinity);
   const synchroDepuis = photo.getTime() > l.dernierEssaiLe.getTime();
   if (l.dernierCode === null || l.dernierCode === "429") return age >= ATTENTE_COURTE_MS;
   if (l.dernierCode === "422_inconnu") return synchroDepuis || age >= ATTENTE_LONGUE_MS;
@@ -168,6 +203,7 @@ async function plusRecentes(sirens: string[]): Promise<Set<string>> {
     where: { presentationId: { in: presentations.map((p) => p.id) } },
     select: { presentationId: true, siret: true },
   });
+  const sirenDe = new Map(presentations.map((p) => [p.id, p.siren]));
   const parId = new Map([
     ...presentations.map((p) => [p.id, p.siren] as const),
     ...etablissements.map((e) => [e.presentationId, e.siret] as const),
@@ -202,7 +238,10 @@ async function plusRecentes(sirens: string[]): Promise<Set<string>> {
   const gagnantes = new Map<string, string>();
   for (const v of validees) {
     if (!v.acquitteLe && !envoyables.has(v.presentationId)) continue;
-    const cle = `${parId.get(v.presentationId)}|${v.type}`;
+    // La page LinkedIn est celle de l'entreprise ; le reste, celui de l'établissement présenté.
+    const cible =
+      v.type === "page_linkedin" ? sirenDe.get(v.presentationId) : parId.get(v.presentationId);
+    const cle = `${cible}|${v.type}`;
     if (!gagnantes.has(cle)) gagnantes.set(cle, v.id);
   }
   return new Set(gagnantes.values());
@@ -220,7 +259,7 @@ function empreinteDuCorps(texte: string): string {
 }
 
 /** Le corps envoyé, ou `null` si la valeur ne se lit pas ou n'est plus acceptée. */
-function construire(l: Ligne, siren: string, siret: string | null, emisLe: Date) {
+function construire(l: Ligne, siren: string, emisLe: Date) {
   let valeur: string | null = null;
   try {
     valeur = decryptPii(l.valeur);
@@ -234,15 +273,15 @@ function construire(l: Ligne, siren: string, siret: string | null, emisLe: Date)
     apporteur_ref: `site:apporteur:${l.apporteurId}`,
     complement_ref: `site:complement:${l.id}`,
     emis_le: emisLe.toISOString(),
-    ...(siret && /^\d{14}$/.test(siret) && siret.startsWith(siren) ? { siret } : {}),
     siren,
     complements: [{ type: c.type satisfies TypeComplement, valeur: c.valeur }],
   });
   return { texte, empreinte: empreinteDuCorps(texte) };
 }
 
-async function noter(id: string, data: Record<string, unknown>): Promise<void> {
-  await prisma.presentationComplement.updateMany({ where: { id, acquitteLe: null }, data });
+/** `essais` : n'écrit que si aucun autre passage n'a repris la ligne depuis. */
+async function noter(id: string, essais: number, data: Record<string, unknown>): Promise<void> {
+  await prisma.presentationComplement.updateMany({ where: { id, essais }, data });
 }
 
 /**
@@ -277,11 +316,17 @@ async function preparer(
   const photos = await photosConnues(ids);
   const ecartes = await lireEcartes(ids);
   const horsEssai = await idsApporteursHorsEssai(ids);
+  const etablissements = await prisma.presentationEtablissement.findMany({
+    where: { presentationId: { in: lignes.map((l) => l.presentationId) } },
+    select: { presentationId: true },
+  });
+  const avecEtablissement = new Set(etablissements.map((e) => e.presentationId));
   const retenues = lignes.filter((l) => {
     const p = ouvertes.get(l.presentationId);
     const photo = photos.get(l.apporteurId);
     return (
       p?.apporteurId === l.apporteurId &&
+      !resteAuSite(l.type, avecEtablissement.has(l.presentationId)) &&
       photo !== undefined &&
       !ecartes.has(l.apporteurId) &&
       horsEssai.has(l.apporteurId) &&
@@ -292,12 +337,6 @@ async function preparer(
 
   const sirens = [...new Set(retenues.map((l) => ouvertes.get(l.presentationId)!.siren))];
   const gagnantes = await plusRecentes(sirens);
-  const etablissements = await prisma.presentationEtablissement.findMany({
-    where: { presentationId: { in: retenues.map((l) => l.presentationId) } },
-    select: { presentationId: true, siret: true },
-  });
-  const sirets = new Map(etablissements.map((e) => [e.presentationId, e.siret]));
-
   const prets: Pret[] = [];
   // Les jamais essayées d'abord, puis le dernier essai le plus ancien.
   retenues.sort(
@@ -309,17 +348,12 @@ async function preparer(
     if (prets.length >= PLAFOND_COMPLEMENTS) break;
     if (!gagnantes.has(ligne.id)) continue;
     const emisLe = ligne.emisLe ?? maintenant;
-    const corps = construire(
-      ligne,
-      ouvertes.get(ligne.presentationId)!.siren,
-      sirets.get(ligne.presentationId) ?? null,
-      emisLe,
-    );
-    const fige = ligne.resultat?.startsWith("corps:") ? ligne.resultat : null;
+    const corps = construire(ligne, ouvertes.get(ligne.presentationId)!.siren, emisLe);
+    const fige = /^corps:[0-9a-f]+/.exec(ligne.resultat ?? "")?.[0] ?? null;
     if (!corps || (fige && fige !== corps.empreinte)) {
       if (bilan) {
         bilan.anomalies += 1;
-        await noter(ligne.id, {
+        await noter(ligne.id, ligne.essais, {
           refuseLe: maintenant,
           resultat: null,
           dernierCode: corps ? "corps_change" : "valeur_refusee",
@@ -343,14 +377,17 @@ async function reserver(pret: Pret, maintenant: Date): Promise<boolean> {
       id: lu.id,
       statut: "valide",
       valeur: lu.valeur,
-      acquitteLe: null,
+      acquitteLe: lu.acquitteLe,
       refuseLe: null,
       dernierEssaiLe: lu.dernierEssaiLe,
       essais: lu.essais,
     },
     data: {
       emisLe: pret.emisLe,
-      resultat: pret.empreinte,
+      resultat:
+        essaiDeCle(lu.resultat) > 1
+          ? `${pret.empreinte}:${essaiDeCle(lu.resultat)}`
+          : pret.empreinte,
       dernierCode: null,
       dernierEssaiLe: maintenant,
       essais: { increment: 1 },
@@ -360,6 +397,7 @@ async function reserver(pret: Pret, maintenant: Date): Promise<boolean> {
 }
 
 async function envoyer(config: ConfigReseau, pret: Pret): Promise<Issue> {
+  const essai = essaiDeCle(pret.ligne.resultat);
   try {
     const reponse = await fetch(config.url, {
       method: "POST",
@@ -370,7 +408,7 @@ async function envoyer(config: ConfigReseau, pret: Pret): Promise<Issue> {
         ...entetesReseau({
           secret: config.secret,
           kid: config.kid,
-          cle: `site-rc:${pret.ligne.id}`,
+          cle: `site-rc:${pret.ligne.id}${essai > 1 ? `:${essai}` : ""}`,
           corps: pret.texte,
           maintenant: new Date(),
           chemin: CHEMIN_RESEAU_COMPLEMENT,
@@ -424,7 +462,6 @@ async function signatureRefusee(maintenant: Date): Promise<boolean> {
   const ligne = await prisma.presentationComplement.findFirst({
     where: {
       statut: "valide",
-      acquitteLe: null,
       dernierCode: "401",
       dernierEssaiLe: { gt: new Date(maintenant.getTime() - ATTENTE_LONGUE_MS) },
     },
@@ -455,28 +492,35 @@ async function passer(maintenant: Date, bilan: BilanComplements): Promise<void> 
 
     const issue = await envoyer(config, pret);
     bilan.envoyes += 1;
-    const { id, dernierCode } = pret.ligne;
+    const { id, dernierCode, resultat } = pret.ligne;
+    const essais = pret.ligne.essais + 1;
 
     if (issue.genre === "acquitte") {
-      await noter(id, { acquitteLe: new Date(), resultat: issue.resultat, dernierCode: "200" });
+      const essai = essaiDeCle(resultat);
+      const numero = essai > 1 && lireSansFiche(issue.resultat) ? `:${essai}` : "";
+      await noter(id, essais, {
+        acquitteLe: new Date(),
+        resultat: `${issue.resultat}${numero}`,
+        dernierCode: "200",
+      });
       bilan.acquittes += 1;
     } else if (issue.genre === "fige") {
-      await noter(id, { refuseLe: new Date(), dernierCode: issue.code, resultat: null });
+      await noter(id, essais, { refuseLe: new Date(), dernierCode: issue.code, resultat: null });
       bilan.refus += 1;
     } else if (issue.genre === "attente") {
-      await noter(id, { dernierCode: issue.code });
+      await noter(id, essais, { dernierCode: issue.code });
       bilan.attentes += 1;
     } else if (issue.genre === "erreur_500") {
       const suite = Number(/^500:(\d+)$/.exec(dernierCode ?? "")?.[1] ?? 0) + 1;
       const abandon = suite >= ESSAIS_500_MAX;
-      await noter(id, {
+      await noter(id, essais, {
         dernierCode: `500:${suite}`,
         ...(abandon ? { refuseLe: new Date(), resultat: null } : {}),
       });
       if (abandon) bilan.refus += 1;
     } else {
       // La suite des 500 survit à un arrêt du canal, sauf 401 : `signatureRefusee` doit le voir.
-      await noter(id, {
+      await noter(id, essais, {
         dernierCode:
           issue.code !== "401" && dernierCode?.startsWith("500:") ? dernierCode : issue.code,
       });

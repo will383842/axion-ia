@@ -19,6 +19,7 @@ vi.hoisted(() => {
     throw new Error("REFUS : ce test ne tourne que sur une base jetable.");
   process.env["PII_ENCRYPTION_KEY"] ||= "0123456789abcdef".repeat(4);
   process.env["EMAIL_HASH_SECRET"] ||= "secret-jetable-de-test-0123456789abcdef";
+  process.env["APPORTEUR_COMPLETER_ENABLED"] = "true";
   process.env["APPORTEUR_COMPLETER_ENVOI_ENABLED"] = "true";
   process.env["CRM_SYNC_ENABLED"] = "true";
   process.env["CRM_SYNC_RESEAU_ENABLED"] = "true";
@@ -29,6 +30,7 @@ vi.hoisted(() => {
 });
 vi.mock("server-only", () => ({}));
 
+import { lireComplementsNonTransmis } from "@/features/apporteurs-reseau/completer/complements";
 import { prisma } from "@/lib/prisma";
 import { encryptPii } from "@/lib/pii-crypto";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
@@ -36,6 +38,7 @@ import { balayerComplementsReseau } from "@/server/crm-sync/reseau-complement";
 
 const essai = randomUUID().slice(0, 8);
 const corps: string[] = [];
+const cles: string[] = [];
 let presentationId: string;
 let apporteurId: string;
 
@@ -55,7 +58,10 @@ const complement = (type: string, valeur: string) =>
 beforeAll(async () => {
   vi.stubGlobal("fetch", async (_url: string, init: RequestInit) => {
     const c = String(init.body);
-    if (c.includes(apporteurId)) corps.push(c);
+    if (c.includes(apporteurId)) {
+      corps.push(c);
+      cles.push((init.headers as Record<string, string>)["Idempotency-Key"]!);
+    }
     return new Response(JSON.stringify({ ok: true, resultat: "entreprise_inconnue" }), {
       status: 200,
     });
@@ -116,5 +122,33 @@ describe("envoi des compléments sur PostgreSQL", () => {
     corps.length = 0;
     await balayerComplementsReseau(new Date());
     expect(corps).toHaveLength(0);
+  });
+
+  it("fiche inconnue : nouvel essai 7 jours après, clé neuve, toujours acquittée", async () => {
+    const l = await complement("page_linkedin", "https://www.linkedin.com/company/exemple");
+    cles.length = 0;
+    const t = Date.now();
+    await balayerComplementsReseau(new Date(t));
+    await balayerComplementsReseau(new Date(t + 8 * 24 * 60 * 60 * 1000));
+    // La ligne « code_postal » déjà acquittée et inconnue repart aussi.
+    expect(cles.filter((c) => c.startsWith(`site-rc:${l.id}`))).toEqual([
+      `site-rc:${l.id}`,
+      `site-rc:${l.id}:2`,
+    ]);
+    const lue = await prisma.presentationComplement.findUniqueOrThrow({ where: { id: l.id } });
+    expect(lue.resultat).toBe("entreprise_inconnue:2");
+    expect(lue.acquitteLe).not.toBeNull();
+  });
+
+  it("établissement : l'adresse reste au site et se lit dans la console", async () => {
+    await prisma.presentationEtablissement.create({
+      data: { presentationId, siret: "98765432100011" },
+    });
+    const l = await complement("adresse", "12 rue des Fleurs");
+    corps.length = 0;
+    await balayerComplementsReseau(new Date());
+    expect(corps.filter((c) => c.includes(l.id))).toHaveLength(0);
+    const lues = await lireComplementsNonTransmis();
+    expect(lues.find((c) => c.id === l.id)).toMatchObject({ motif: "etablissement" });
   });
 });

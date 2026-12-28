@@ -23,6 +23,24 @@ export const LIBELLE_TYPE_COMPLEMENT: Record<TypeComplement, string> = {
   page_linkedin: "Page LinkedIn de l'entreprise",
 };
 
+/**
+ * L'adresse, le code postal, la ville et le téléphone décrivent un ÉTABLISSEMENT : jamais rabattus
+ * sur le siren. Tant que le site ne sait pas si l'établissement présenté est celui d'une fiche du CRM,
+ * ils ne partent pas. La page LinkedIn est celle de l'entreprise.
+ */
+export const resteAuSite = (type: string, aUnEtablissement: boolean): boolean =>
+  aUnEtablissement && type !== "page_linkedin";
+
+/** « Aucune fiche » mémorisé par le CRM : motif et numéro de l'essai (`motif`, `motif:2`, `motif:3`). */
+export function lireSansFiche(
+  resultat: string | null,
+): { motif: "entreprise_inconnue" | "fiche_a_la_corbeille"; essai: number } | null {
+  const m = /^(entreprise_inconnue|fiche_a_la_corbeille)(?::([23]))?$/.exec(resultat ?? "");
+  return m
+    ? { motif: m[1] as "entreprise_inconnue" | "fiche_a_la_corbeille", essai: Number(m[2] ?? 1) }
+    : null;
+}
+
 export type Complement =
   { ok: true; type: TypeComplement; valeur: string } | { ok: false; message: string };
 

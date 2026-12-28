@@ -13,13 +13,16 @@ const h = vi.hoisted(() => ({
   role: { valeur: "admin" as string },
   nomVerrouille: { valeur: "enc:Exemple" },
   compte: vi.fn(),
+  presentations: vi.fn(async (): Promise<unknown[]> => []),
+  etablissements: vi.fn(async (): Promise<unknown[]> => []),
 }));
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/prisma", () => {
   const prisma = {
     apporteurReseau: { findFirst: h.apporteur },
-    presentationEntreprise: { findFirst: h.presentation, findMany: async () => [] },
+    presentationEntreprise: { findFirst: h.presentation, findMany: h.presentations },
+    presentationEtablissement: { findMany: h.etablissements },
     presentationComplement: {
       create: h.create,
       findFirst: h.attente,
@@ -50,7 +53,11 @@ vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 
 import { refuserComplementAction, validerComplementAction } from "../actions";
-import { lireComplementsATraiter, proposerComplement } from "../complements";
+import {
+  lireComplementsATraiter,
+  lireComplementsNonTransmis,
+  proposerComplement,
+} from "../complements";
 
 const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
 const ENTREE = { apporteurId: ID, presentationId: ID, type: "ville", valeur: "Grenoble" };
@@ -242,5 +249,42 @@ describe("rien ne part", () => {
       expect(readFileSync(`${dossier}/${f}`, "utf8"), f).not.toMatch(
         /fetch\(|crm-sync|server\/queue|lib\/email/,
       );
+  });
+});
+
+describe("validés que le CRM n'a pas rangés", () => {
+  const ligne = (id: string, x: object) => ({
+    id,
+    presentationId: "p1",
+    type: "ville",
+    valeur: "enc:Grenoble",
+    acquitteLe: null,
+    resultat: null,
+    ...x,
+  });
+
+  it("établissement gardé et fiche introuvable montrés ; le reste non", async () => {
+    h.findMany.mockResolvedValue([
+      ligne("garde", {}),
+      ligne("linkedin", { type: "page_linkedin" }),
+      ligne("inconnue", { acquitteLe: new Date(), resultat: "entreprise_inconnue:3" }),
+      ligne("rangee", {
+        acquitteLe: new Date(),
+        resultat: "entreprise_rapprochee:1_rempli_0_proposee",
+      }),
+    ]);
+    h.presentations.mockResolvedValue([{ id: "p1", denomination: "Test", siren: "123456789" }]);
+    h.etablissements.mockResolvedValue([{ presentationId: "p1" }]);
+    const lues = await lireComplementsNonTransmis();
+    expect(lues.map((l) => [l.id, l.motif, l.abandon])).toEqual([
+      ["garde", "etablissement", false],
+      ["inconnue", "entreprise_inconnue", true],
+    ]);
+  });
+
+  it("éteint : aucune lecture", async () => {
+    vi.stubEnv("APPORTEUR_COMPLETER_ENABLED", "");
+    await expect(lireComplementsNonTransmis()).resolves.toEqual([]);
+    expect(h.findMany).not.toHaveBeenCalled();
   });
 });

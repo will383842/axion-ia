@@ -8,7 +8,13 @@ import { decryptPii, encryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 
 import { completerActif } from "../interrupteur-completer";
-import { normaliserComplement, TYPES_COMPLEMENT, type TypeComplement } from "./regles";
+import {
+  lireSansFiche,
+  normaliserComplement,
+  resteAuSite,
+  TYPES_COMPLEMENT,
+  type TypeComplement,
+} from "./regles";
 
 export type ResultatComplement = { ok: true } | { ok: false; message: string };
 
@@ -237,6 +243,90 @@ export async function lireComplementsATraiter(): Promise<ComplementsATraiter> {
     return { lignes: lisibles, illisibles };
   } catch (e) {
     if (absente(e)) return rien;
+    throw e;
+  }
+}
+
+export interface ComplementNonTransmis {
+  id: string;
+  entreprise: string;
+  siren: string;
+  type: TypeComplement;
+  /** `null` : valeur illisible. */
+  valeur: string | null;
+  motif: "etablissement" | "entreprise_inconnue" | "fiche_a_la_corbeille";
+  /** Le CRM n'a pas trouvé la fiche au dernier des trois essais : plus rien ne partira. */
+  abandon: boolean;
+}
+
+/**
+ * Les compléments validés que le CRM n'a pas rangés dans une fiche : ceux d'un établissement, qui ne
+ * partent pas, et ceux dont le CRM n'a pas trouvé la fiche. La console les montre.
+ */
+export async function lireComplementsNonTransmis(): Promise<ComplementNonTransmis[]> {
+  if (!completerActif()) return [];
+  try {
+    const lignes = await prisma.presentationComplement.findMany({
+      where: {
+        statut: "valide",
+        valeur: { not: null },
+        OR: [
+          { acquitteLe: null },
+          { resultat: { startsWith: "entreprise_inconnue" } },
+          { resultat: { startsWith: "fiche_a_la_corbeille" } },
+          // Nouvel essai en cours.
+          { resultat: { startsWith: "corps:" } },
+        ],
+      },
+      orderBy: [{ decideLe: "desc" }, { id: "desc" }],
+      select: {
+        id: true,
+        presentationId: true,
+        type: true,
+        valeur: true,
+        acquitteLe: true,
+        resultat: true,
+      },
+    });
+    if (lignes.length === 0) return [];
+    const ids = lignes.map((l) => l.presentationId);
+    const [presentations, etablissements] = await Promise.all([
+      prisma.presentationEntreprise.findMany({
+        where: { id: { in: ids } },
+        select: { id: true, denomination: true, siren: true },
+      }),
+      prisma.presentationEtablissement.findMany({
+        where: { presentationId: { in: ids } },
+        select: { presentationId: true },
+      }),
+    ]);
+    const parId = new Map(presentations.map((p) => [p.id, p]));
+    const avecEtablissement = new Set(etablissements.map((e) => e.presentationId));
+    return lignes.flatMap((l): ComplementNonTransmis[] => {
+      const p = parId.get(l.presentationId);
+      const type = TYPES_COMPLEMENT.find((t) => t === l.type);
+      if (!p || !type) return [];
+      const sansFiche = lireSansFiche(l.resultat);
+      const motif =
+        sansFiche?.motif ??
+        (!l.acquitteLe && resteAuSite(type, avecEtablissement.has(l.presentationId))
+          ? "etablissement"
+          : null);
+      if (!motif) return [];
+      return [
+        {
+          id: l.id,
+          entreprise: p.denomination,
+          siren: p.siren,
+          type,
+          valeur: dechiffrer(l.valeur),
+          motif,
+          abandon: sansFiche?.essai === 3,
+        },
+      ];
+    });
+  } catch (e) {
+    if (absente(e)) return [];
     throw e;
   }
 }

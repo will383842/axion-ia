@@ -22,6 +22,7 @@ const h = vi.hoisted(() => {
     const f = filtre as Record<string, unknown>;
     if ("not" in f) return !egal(valeur, f["not"]);
     if ("in" in f) return (f["in"] as unknown[]).includes(valeur);
+    if ("startsWith" in f) return String(valeur ?? "").startsWith(f["startsWith"] as string);
     if ("gt" in f) return (valeur as string) > (f["gt"] as string);
     return correspond(valeur as Ligne, f);
   }
@@ -98,6 +99,7 @@ vi.mock("@/features/apporteurs-reseau/dossiers-essai-lecture", () => ({
 }));
 
 import {
+  ATTENTES_SANS_FICHE_MS,
   balayerComplementsReseau,
   ESSAIS_500_MAX,
   PLAFOND_COMPLEMENTS,
@@ -221,14 +223,12 @@ describe("interrupteurs", () => {
 describe("le corps et la signature", () => {
   it("corps exact, clé stable, signature, aucune personne", async () => {
     cas(1);
-    h.etat.etablissements.push({ presentationId: presId(1), siret: "10000000100011" });
     await passage();
     expect(fetchMock.mock.calls[0]![0]).toBe(`${BASE}reseau-complement-entreprise`);
     expect(corps(0)).toEqual({
       apporteur_ref: `site:apporteur:${appId(1)}`,
       complement_ref: `site:complement:${id(1)}`,
       emis_le: T0.toISOString(),
-      siret: "10000000100011",
       siren: "100000001",
       complements: [{ type: "code_postal", valeur: "38000" }],
     });
@@ -267,7 +267,7 @@ describe("le corps et la signature", () => {
     cas(1);
     fetchMock.mockImplementationOnce(async () => statut(503));
     await passage();
-    h.etat.etablissements.push({ presentationId: presId(1), siret: "10000000100011" });
+    ligne()["valeur"] = "chiffre:69000";
     await passage(10 * MINUTE);
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(ligne()).toMatchObject({ dernierCode: "corps_change" });
@@ -429,18 +429,6 @@ describe("chaque réponse du tableau", () => {
     expect(h.alerte).not.toHaveBeenCalled();
   });
 
-  it.each(["entreprise_inconnue", "fiche_a_la_corbeille"])(
-    "200 %s : noté, jamais renvoyé",
-    async (resultat) => {
-      cas(1);
-      fetchMock.mockImplementationOnce(async () => ok(resultat));
-      await passage();
-      await passage(3 * JOUR);
-      expect(fetchMock).toHaveBeenCalledTimes(1);
-      expect(ligne()["resultat"]).toBe(resultat);
-    },
-  );
-
   it("200 illisible ou délai dépassé : même corps plus tard", async () => {
     cas(1);
     fetchMock.mockImplementationOnce(async () => new Response("<html>", { status: 200 }));
@@ -530,17 +518,6 @@ describe("relecture 10C4-A", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("deux établissements d'une même entreprise : chacun sa valeur", async () => {
-    cas(1);
-    cas(2, { complement: recente, presentation: { siren: "100000001" } });
-    h.etat.etablissements.push(
-      { presentationId: presId(1), siret: "10000000100011" },
-      { presentationId: presId(2), siret: "10000000100029" },
-    );
-    await passage(2 * MINUTE);
-    expect(fetchMock).toHaveBeenCalledTimes(2);
-  });
-
   it("contrat résilié pendant le passage : la suivante ne part pas", async () => {
     cas(1);
     cas(2);
@@ -579,5 +556,118 @@ describe("réponse 200 : reçu ou rien", () => {
         ),
     );
     expect((await passage()).acquittes).toBe(1);
+  });
+});
+
+const etablir = (n: number, siret: string) =>
+  h.etat.etablissements.push({ presentationId: presId(n), siret });
+const LINKEDIN = {
+  type: "page_linkedin",
+  valeur: "chiffre:https://www.linkedin.com/company/exemple",
+};
+
+describe("siret : jamais sans savoir que la fiche est celle du CRM", () => {
+  it("page LinkedIn d'un établissement : part avec le siren seul", async () => {
+    cas(1, { complement: LINKEDIN });
+    etablir(1, "10000000100011");
+    await passage();
+    expect(corps(0)["siren"]).toBe("100000001");
+    expect(corps(0)).not.toHaveProperty("siret");
+  });
+
+  it.each([
+    ["adresse", "12 rue des Fleurs"],
+    ["code_postal", "38000"],
+    ["ville", "Grenoble"],
+    ["telephone", "+33476000000"],
+  ])("%s d'un établissement : jamais rabattu sur le siren, gardé", async (type, valeur) => {
+    cas(1, { complement: { type, valeur: `chiffre:${valeur}` } });
+    etablir(1, "10000000100011");
+    await passage();
+    await passage(60 * JOUR);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(ligne()).toMatchObject({
+      statut: "valide",
+      valeur: `chiffre:${valeur}`,
+      acquitteLe: null,
+      refuseLe: null,
+    });
+  });
+
+  it("page LinkedIn de deux établissements : la plus récente seulement", async () => {
+    cas(1, { complement: LINKEDIN });
+    cas(2, {
+      complement: { ...LINKEDIN, decideLe: new Date(T0.getTime() + MINUTE) },
+      presentation: { siren: "100000001" },
+    });
+    etablir(1, "10000000100011");
+    etablir(2, "10000000100029");
+    await passage(2 * MINUTE);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(corps(0)["complement_ref"]).toBe(`site:complement:${id(2)}`);
+  });
+});
+
+describe("entreprise inconnue ou fiche à la corbeille : nouvel essai avec une clé neuve", () => {
+  const [UN, DEUX] = ATTENTES_SANS_FICHE_MS;
+  const cles = () => fetchMock.mock.calls.map((_, i) => entetes(i)["Idempotency-Key"]);
+
+  it.each(["entreprise_inconnue", "fiche_a_la_corbeille"])(
+    "%s : essais 2 puis 3, espacés, puis plus rien",
+    async (motif) => {
+      cas(1);
+      fetchMock.mockImplementation(async () => ok(motif));
+      await passage();
+      await passage(UN - 1);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      await passage(UN);
+      expect(ligne()).toMatchObject({
+        resultat: `${motif}:2`,
+        acquitteLe: new Date(T0.getTime() + UN),
+      });
+      await passage(UN + DEUX - 1);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      await passage(UN + DEUX);
+      await passage(UN + DEUX + 365 * JOUR);
+      expect(cles()).toEqual([`site-rc:${id(1)}`, `site-rc:${id(1)}:2`, `site-rc:${id(1)}:3`]);
+      expect(ligne()["resultat"]).toBe(`${motif}:3`);
+    },
+  );
+
+  it.each([404, 422, 429, 500, 503, "delai"])(
+    "pendant le 2e essai, %s : même clé, même corps ; l'apporteur lit toujours « reçu »",
+    async (panne) => {
+      cas(1);
+      fetchMock.mockImplementationOnce(async () => ok("entreprise_inconnue"));
+      await passage();
+      fetchMock.mockImplementationOnce(async () => {
+        if (panne === "delai") throw Object.assign(new Error("x"), { name: "TimeoutError" });
+        return panne === 422 ? json(422, { erreur: "apporteur_inconnu" }) : statut(panne as number);
+      });
+      await passage(UN);
+      expect(ligne()["acquitteLe"]).toEqual(T0);
+      await passage(UN + 2 * JOUR);
+      expect(cles()).toEqual([`site-rc:${id(1)}`, `site-rc:${id(1)}:2`, `site-rc:${id(1)}:2`]);
+      expect(corpsBrut(2)).toBe(corpsBrut(1));
+      expect(ligne()["resultat"]).toBe("entreprise_rapprochee:1_rempli_0_proposee");
+    },
+  );
+
+  it("401 pendant un 2e essai : tout le canal attend 24 h", async () => {
+    cas(1);
+    fetchMock.mockImplementationOnce(async () => ok("entreprise_inconnue"));
+    await passage();
+    fetchMock.mockImplementationOnce(async () => statut(401));
+    await passage(UN);
+    cas(2);
+    await passage(UN + 10 * MINUTE);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("rapprochée : jamais réessayée", async () => {
+    cas(1);
+    await passage();
+    await passage(365 * JOUR);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });
