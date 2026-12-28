@@ -5,6 +5,8 @@
  * écrit dans une ville ou une adresse ne se détecte pas : la validation en console reste le dernier filtre.
  */
 
+import { luhnValid } from "@/lib/siret";
+
 export const TYPES_COMPLEMENT = [
   "telephone",
   "adresse",
@@ -24,12 +26,23 @@ export const LIBELLE_TYPE_COMPLEMENT: Record<TypeComplement, string> = {
 };
 
 /**
- * L'adresse, le code postal, la ville et le téléphone décrivent un ÉTABLISSEMENT : jamais rabattus
- * sur le siren. Tant que le site ne sait pas si l'établissement présenté est celui d'une fiche du CRM,
- * ils ne partent pas. La page LinkedIn est celle de l'entreprise.
+ * L'adresse, le code postal, la ville et le téléphone décrivent un ÉTABLISSEMENT : quand la
+ * présentation en a un, ils partent avec SON siret (le CRM ne cherche alors que lui), jamais rabattus
+ * sur le siren. La page LinkedIn est celle de l'entreprise. `siretPresente` : `undefined` = aucune
+ * ligne d'établissement.
+ *
+ * Rend le siret à joindre ; `undefined` : aucun (siren seul) ; `null` : établissement invalide ou
+ * d'une autre entreprise, la ligne reste au site.
  */
-export const resteAuSite = (type: string, aUnEtablissement: boolean): boolean =>
-  aUnEtablissement && type !== "page_linkedin";
+export function siretDuComplement(
+  type: string,
+  siretPresente: string | undefined,
+  siren: string,
+): string | null | undefined {
+  if (type === "page_linkedin" || siretPresente === undefined) return undefined;
+  const valide = /^\d{14}$/.test(siretPresente) && luhnValid(siretPresente);
+  return valide && siretPresente.startsWith(siren) ? siretPresente : null;
+}
 
 /** Seule réponse du CRM qui dit que la valeur est rangée dans une fiche. */
 export const estRange = (resultat: string | null): boolean =>

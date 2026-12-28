@@ -4,9 +4,10 @@
  * Un complément (une ligne de `presentation_complements`) = un envoi ; les colonnes d'envoi de la
  * ligne tiennent le suivi. `complement_ref` = la ligne, clé d'idempotence `site-rc:<id>`.
  *
- * AUCUN `siret` dans le corps : le CRM ne cherche alors que par lui, sans repli, et le site ne sait
- * pas si celui d'une présentation est celui d'une fiche de l'annuaire du CRM. Conséquence : ce qui
- * décrit un établissement (`resteAuSite`) ne part pas ; la ligne attend et la console la signale.
+ * `siret` : joint, juste après `siren`, quand le complément décrit l'établissement présenté (téléphone,
+ * adresse, code postal, ville). Le CRM ne cherche alors que cet établissement, sans repli : s'il ne
+ * l'a pas, il répond `entreprise_inconnue` et n'écrit rien. Jamais pour la page LinkedIn, ni sans
+ * établissement. Établissement invalide ou d'une autre entreprise : rien ne part, la console le montre.
  *
  * `entreprise_inconnue` et `fiche_a_la_corbeille` sont mémorisés par le CRM : jusqu'à deux nouveaux
  * essais, espacés, chacun avec une clé neuve (`site-rc:<id>:2`, puis `:3`). `resultat` porte le numéro
@@ -25,7 +26,7 @@
  * n'est pas envoyé (ligne figée, alerte).
  *
  * Ne lève JAMAIS. Journal et alertes : compteurs et codes seulement, jamais une valeur, un
- * identifiant ni le secret.
+ * identifiant (SIRET compris) ni le secret.
  *
  * ⚠️ Destiné au WORKER : aucun `server-only`, même indirect.
  */
@@ -36,7 +37,7 @@ import {
   estRange,
   lireSansFiche,
   normaliserComplement,
-  resteAuSite,
+  siretDuComplement,
   type TypeComplement,
 } from "@/features/apporteurs-reseau/completer/regles";
 import { idsApporteursHorsEssai } from "@/features/apporteurs-reseau/dossiers-essai-lecture";
@@ -300,10 +301,7 @@ async function plusRecentes(sirens: string[]): Promise<Set<string>> {
     select: { presentationId: true, siret: true },
   });
   const sirenDe = new Map(presentations.map((p) => [p.id, p.siren]));
-  const parId = new Map([
-    ...presentations.map((p) => [p.id, p.siren] as const),
-    ...etablissements.map((e) => [e.presentationId, e.siret] as const),
-  ]);
+  const siretDe = new Map(etablissements.map((e) => [e.presentationId, e.siret]));
   const ouvertes = await prisma.presentationEntreprise.findMany({
     where: {
       siren: { in: sirens },
@@ -345,10 +343,12 @@ async function plusRecentes(sirens: string[]): Promise<Set<string>> {
       (v.refuseLe || !envoyables.has(v.presentationId))
     )
       continue;
-    // La page LinkedIn est celle de l'entreprise ; le reste, celui de l'établissement présenté.
-    const cible =
-      v.type === "page_linkedin" ? sirenDe.get(v.presentationId) : parId.get(v.presentationId);
-    const cle = `${cible}|${v.type}`;
+    // La page LinkedIn est celle de l'entreprise ; le reste, celui de l'établissement présenté. Une
+    // valeur d'un établissement invalide ne partira jamais : elle ne retient aucune autre.
+    const siren = sirenDe.get(v.presentationId)!;
+    const siret = siretDuComplement(v.type, siretDe.get(v.presentationId), siren);
+    if (siret === null) continue;
+    const cle = `${siren}|${siret ?? ""}|${v.type}`;
     if (!gagnantes.has(cle)) gagnantes.set(cle, v.id);
   }
   return new Set(gagnantes.values());
@@ -366,7 +366,7 @@ function empreinteDuCorps(texte: string): string {
 }
 
 /** Le corps envoyé, ou `null` si la valeur ne se lit pas ou n'est plus acceptée. */
-function construire(l: Ligne, siren: string, emisLe: Date) {
+function construire(l: Ligne, siren: string, siret: string | undefined, emisLe: Date) {
   let valeur: string | null = null;
   try {
     valeur = decryptPii(l.valeur);
@@ -381,6 +381,7 @@ function construire(l: Ligne, siren: string, emisLe: Date) {
     complement_ref: `site:complement:${l.id}`,
     emis_le: emisLe.toISOString(),
     siren,
+    ...(siret ? { siret } : {}),
     complements: [{ type: c.type satisfies TypeComplement, valeur: c.valeur }],
   });
   return { texte, empreinte: empreinteDuCorps(texte) };
@@ -427,15 +428,15 @@ async function preparer(
   const horsEssai = await idsApporteursHorsEssai(ids);
   const etablissements = await prisma.presentationEtablissement.findMany({
     where: { presentationId: { in: lignes.map((l) => l.presentationId) } },
-    select: { presentationId: true },
+    select: { presentationId: true, siret: true },
   });
-  const avecEtablissement = new Set(etablissements.map((e) => e.presentationId));
+  const siretDe = new Map(etablissements.map((e) => [e.presentationId, e.siret]));
   const retenues = lignes.filter((l) => {
     const p = ouvertes.get(l.presentationId);
     const photo = photos.get(l.apporteurId);
     return (
       p?.apporteurId === l.apporteurId &&
-      !resteAuSite(l.type, avecEtablissement.has(l.presentationId)) &&
+      siretDuComplement(l.type, siretDe.get(l.presentationId), p.siren) !== null &&
       photo !== undefined &&
       horsEssai.has(l.apporteurId) &&
       mure(l, photo, maintenant)
@@ -456,7 +457,9 @@ async function preparer(
     if (prets.length >= PLAFOND_COMPLEMENTS) break;
     if (!gagnantes.has(ligne.id)) continue;
     const emisLe = ligne.emisLe ?? maintenant;
-    const corps = construire(ligne, ouvertes.get(ligne.presentationId)!.siren, emisLe);
+    const { siren } = ouvertes.get(ligne.presentationId)!;
+    const siret = siretDuComplement(ligne.type, siretDe.get(ligne.presentationId), siren);
+    const corps = construire(ligne, siren, siret ?? undefined, emisLe);
     const fige = /^corps:[0-9a-f]+/.exec(ligne.resultat ?? "")?.[0] ?? null;
     if (!corps || (fige && fige !== corps.empreinte)) {
       if (bilan) {
