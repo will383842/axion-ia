@@ -11,7 +11,7 @@ export function TransparenceIaAuteur() {
   return (
     <Container className="py-6">
       <p className="border-border bg-paper text-fg-muted rounded-lg border px-4 py-3 text-[14px]">
-        <strong className="text-fg">Transparence IA</strong> — Les articles que Williams Jullin
+        <strong className="text-fg">Transparence IA</strong>&nbsp;: les articles que Williams Jullin
         signe sur Axion-IA.com sont rédigés avec l&apos;aide de l&apos;IA, puis contrôlés
         automatiquement avant publication, sans relecture humaine systématique.{" "}
         <Link
