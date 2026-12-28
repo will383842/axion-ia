@@ -1,9 +1,10 @@
 {
   "slug": "secteurs-apporteur-d-affaires",
-  "titre": "Dans quel secteur connaissez-vous des dirigeants ?",
+  "titre": "Apporteur d'affaires : dans quel secteur démarrer ?",
   "description": "Industrie, transport, vigne, cabinets : partez du milieu que vous connaissez pour choisir les questions à poser à un dirigeant.",
   "h1": "Dans quel secteur connaissez-vous des dirigeants ?",
   "h1Accent": "secteur",
+  "accroche": "Vous avez beaucoup de relations sans savoir quel secteur viser : partez du métier dont vous comprenez les journées.",
   "reponse": "Choisissez le milieu où vous avez travaillé, acheté ou rendu service. Chaque page de métier propose des questions à poser et des exemples types à montrer.",
   "fil": "Par secteur d'activité",
   "misAJour": "2026-12-27",
@@ -207,6 +208,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Un secteur choisi, et ensuite ?",
+    "accent": "ensuite",
+    "espace": "Atelier, cabinet ou mairie : votre espace réunit les structures que vous déclarez, quel que soit leur milieu.",
+    "pageWeb": "Montrez à un dirigeant de votre milieu une page à votre nom, plus simple qu'un long discours sur l'IA.",
+    "carte": "Dans une réunion de filière ou d'association, la carte à imprimer donne une raison simple de reprendre contact."
+  },
   "liens": [
     {
       "type": "page",

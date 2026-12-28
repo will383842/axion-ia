@@ -3,20 +3,21 @@
  * forme `{"etat": …}`. Lu À CHAQUE REQUÊTE, côté serveur. Clé absente ou valeur inconnue = éteint. Base
  * illisible = fermé aussi ; seul `lireInterrupteur` le distingue, pour dire l'échec au lieu d'un 404. `essai` ne vaut que pour les fiches de test interne.
  *
- * Rien ici ne l'allume : la bascule viendra avec la console, sur décision du dirigeant.
+ * Lecture seule : ce module n'écrit rien. Le seul écrivain est `bascule.ts`, derrière la carte « Espace
+ * client » de l'écran Interrupteurs de la console.
  */
 import { prisma } from "@/lib/prisma";
 
 export const CLE_ESPACE_CLIENT = "espace_client.actif";
 
-const ETATS = ["eteint", "essai", "ouvert"] as const;
-export type EtatEspaceClient = (typeof ETATS)[number];
+export const ETATS_ESPACE_CLIENT = ["eteint", "essai", "ouvert"] as const;
+export type EtatEspaceClient = (typeof ETATS_ESPACE_CLIENT)[number];
 
 /** PURE. Tout ce qui n'est pas reconnu vaut `eteint`. */
 export function etatDepuisReglage(valeur: unknown): EtatEspaceClient {
   if (valeur === null || typeof valeur !== "object" || Array.isArray(valeur)) return "eteint";
   const etat = (valeur as { etat?: unknown }).etat;
-  return ETATS.find((e) => e === etat) ?? "eteint";
+  return ETATS_ESPACE_CLIENT.find((e) => e === etat) ?? "eteint";
 }
 
 /** PURE. L'espace de cette fiche est-il ouvert ? */

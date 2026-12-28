@@ -1,4 +1,4 @@
-/** Les aperçus dessinés (plan envie-2027, lot B). Le bloc `Vitrine` qui les pose arrive avec la trame (lot C). */
+/** Les aperçus dessinés (plan envie-2027, lot B) et le bloc `Vitrine` qui les pose (lot C). */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -9,7 +9,14 @@ import { ApercuEspace } from "../apercus/ApercuEspace";
 import { ApercuPageWeb } from "../apercus/ApercuPageWeb";
 import { Montage } from "../apercus/Montage";
 import { MARQUE, MENTION_EXEMPLE, MOTS_DES_APERCUS, motsDesApercus } from "../apercus/mots";
-import { RACINE } from "./essais";
+import { Vitrine } from "../blocs/Vitrine";
+import { chiffresPages } from "../chiffres";
+import { developper } from "../jetons";
+import { REGISTRE } from "../registre";
+import { FAMILLES, pageSchema } from "../types";
+import { RACINE, contenusPresents } from "./essais";
+
+const lireBrut = (slug: string) => contenusPresents().find((e) => e.slug === slug)!.brut;
 
 /** Les dessins se contrôlent carte allumée ; l'état éteint a son propre fichier (`apercu-carte-eteinte`). */
 vi.mock("../apercus/mots", async (original) => ({
@@ -40,6 +47,23 @@ const tous = renderToStaticMarkup(
     ))}
   </>,
 );
+
+describe("bloc Vitrine", () => {
+  it.each(FAMILLES)(
+    "famille %s : trois images nommées, leurs légendes, ni promesse ni délai",
+    (f) => {
+      const slug = REGISTRE.find((e) => e.famille === f)!.slug;
+      const page = developper(pageSchema.parse(lireBrut(slug)), chiffresPages(true));
+      const html = renderToStaticMarkup(<Vitrine page={page} depuis="essai" />);
+      expect(html.match(/<figure [^>]*role="img"/g)).toHaveLength(3);
+      for (const [, id] of html.matchAll(/aria-labelledby="(vitrine-(?:espace|page|carte))"/g))
+        expect(html).toContain(`id="${id}"`);
+      for (const m of MOTS_DES_APERCUS) expect(lu(html)).toContain(m);
+      expect(lu(html)).not.toMatch(/offert|classement|\d+\s*jours/i);
+      expect(html).toContain("?depuis=essai-vitrine");
+    },
+  );
+});
 
 describe("aperçus", () => {
   it("trois images nommées par une légende présente, au dessin caché", () => {

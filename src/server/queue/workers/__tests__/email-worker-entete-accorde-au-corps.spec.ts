@@ -205,9 +205,8 @@ describe.each(["ancienne", "v2027"] as const)("châssis %s", (chassis) => {
       expect(texte).not.toMatch(/(^|\n)\s*(Bonjour|Hello)\b/);
       expect(html).not.toContain('data-bloc="signature"');
       expect(texte).not.toContain(EMAIL_SIGNATURE.fullName);
-      // La ligne « répondez » : tenue par l'ancien châssis (celui qui envoie). Le châssis 2027,
-      // éteint, l'écrit encore dans `ChassisV2027.tsx` — signalé, hors des fichiers de ce lot.
-      if (chassis === "ancienne") expect(texte).not.toContain("Répondez simplement à cet e-mail");
+      // Une alerte à l'équipe ne demande pas de répondre, dans aucun des deux châssis.
+      expect(texte).not.toContain("Répondez simplement à cet e-mail");
     },
   );
 });

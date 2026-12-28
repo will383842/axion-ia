@@ -10,4 +10,4 @@
  *
  * Seule dans son module : les tests la remplacent. La règle est dans `perimetre-espace-client.ts`.
  */
-export const INFORMATION_STAGIAIRES_DEPUIS: Date | null = null;
+export const INFORMATION_STAGIAIRES_DEPUIS: Date | null = new Date("2026-12-29");

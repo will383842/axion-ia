@@ -370,10 +370,11 @@ export default async function ApplicationDetailPage({ params }: PageProps) {
           <dd>
             {a.hasCv ? (
               // Pas de <Link> : le préchargement écrirait un faux accès au CV à chaque ouverture de la fiche.
+              // Pas de `download` : le texte d'un refus de l'antivirus ne s'afficherait pas. La route
+              // impose déjà le téléchargement.
               <a
                 href={`/fr/${adminPrefix}/contacts/candidatures/${a.id}/cv`}
                 className="admin-link"
-                download
               >
                 Télécharger {a.cvOriginalName ?? ""}
               </a>
@@ -671,27 +672,35 @@ function PhotoCandidat({
 }): React.ReactElement {
   if (mimeType && TYPES_AFFICHABLES.has(mimeType)) {
     return (
-      <Link href={href} className="inline-block">
-        {/* `next/image` est écarté : la route est authentifiée et hors
+      <>
+        {/* Pas de <Link> : préchargé, il lancerait la route (contrôle, journal d'accès) sans clic. */}
+        <a href={href} className="inline-block">
+          {/* `next/image` est écarté : la route est authentifiée et hors
             web-root, l'optimiseur ne peut pas la lire. Dimensions fixées pour
             ne provoquer aucun décalage de mise en page au chargement. */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={href}
-          alt={`Photo de candidature${nomOriginal ? ` (${nomOriginal})` : ""}`}
-          width={96}
-          height={96}
-          className="h-24 w-24 rounded-[var(--radius-admin-sm)] object-cover"
-        />
-      </Link>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={href}
+            alt={`Photo de candidature${nomOriginal ? ` (${nomOriginal})` : ""}`}
+            width={96}
+            height={96}
+            className="h-24 w-24 rounded-[var(--radius-admin-sm)] object-cover"
+          />
+        </a>
+        <p className="admin-meta-small">
+          <a href={href} target="_blank" rel="noreferrer" className="admin-link">
+            Ouvrir la photo
+          </a>
+        </p>
+      </>
     );
   }
 
   return (
     <>
-      <Link href={href} className="admin-link">
+      <a href={href} className="admin-link">
         Télécharger {nomOriginal ?? "la photo"}
-      </Link>
+      </a>
       <p className="admin-meta-small">
         Format non affichable dans le navigateur{mimeType ? ` (${mimeType})` : ""} — souvent une
         photo iPhone au format HEIC.

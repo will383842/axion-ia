@@ -1,9 +1,10 @@
 {
   "slug": "recommander-la-journee-ia-entreprise-de-nettoyage",
-  "titre": "Présenter La Journée IA à une entreprise de nettoyage",
+  "titre": "Apporteur d'affaires : La Journée IA et le nettoyage",
   "description": "Factures bloquées, rejets sur les marchés publics, échéances oubliées, renforts mal répartis : de quoi parler de La Journée IA à un dirigeant de la propreté.",
   "h1": "Présenter La Journée IA à une entreprise de nettoyage",
   "h1Accent": "nettoyage",
+  "accroche": "Vous fréquentez des dirigeants de la propreté débordés par les absences : ne laissez pas ces conversations sans suite.",
   "reponse": "Parlez-lui de ce qui freine après le passage des agents : la facture, le contrat, l'organisation des absences. S'il veut en savoir plus, présentez-le à Axion-IA.com, qui mène la suite.",
   "chapo": "Une société de propreté travaille sur des sites dispersés, chez des clients qui ont chacun leurs exigences. Le bureau recolle les morceaux le soir.",
   "fil": "Auprès d'une entreprise de propreté",
@@ -306,6 +307,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Et après le passage des agents ?",
+    "accent": "agents",
+    "espace": "Factures, contrats, plannings : le sujet a pris ? Déclarez la société de nettoyage depuis votre espace personnel.",
+    "pageWeb": "Le gérant toujours sur la route consulte votre page web depuis son téléphone et vous écrit de là.",
+    "carte": "Une carte à imprimer passe facilement de la main à la main à l'entrée d'un chantier de nettoyage."
+  },
   "challenges": {
     "intertitre": "Un challenge dans le monde de la propreté ?",
     "accent": "propreté",

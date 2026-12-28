@@ -1,10 +1,11 @@
 {
   "slug": "salarie-apporteur-d-affaires",
   "misAJour": "2026-12-27",
-  "titre": "Un salarié peut-il être apporteur d'affaires ?",
+  "titre": "Salarié : peut-on être apporteur d'affaires ?",
   "description": "Garder son emploi et recommander La Journée IA : contrat de travail à relire, SIREN actif, et ce que vous ne pouvez pas présenter chez Axion-IA.com.",
   "h1": "Un salarié peut-il être apporteur d'affaires ?",
   "h1Accent": "salarié",
+  "accroche": "Vous voulez une activité à côté sans gêner votre employeur : commencez par relire votre contrat de travail.",
   "reponse": "Cela dépend d'abord de votre contrat de travail, à relire avant toute démarche. Du côté d'Axion-IA.com, un SIREN actif est demandé pour signer.",
   "chapo": "Que vous occupiez un poste commercial ou non, la question est la même : garder son emploi et ajouter une activité indépendante.",
   "fil": "Salarié et apport d'affaires",
@@ -250,6 +251,13 @@
       }
     }
   ],
+  "vitrine": {
+    "intertitre": "Comment rester clair avec votre emploi ?",
+    "accent": "clair",
+    "espace": "Seules des entreprises étrangères à votre poste ont leur place dans l'espace où vous déclarez vos contacts personnels.",
+    "pageWeb": "Hors de vos heures de travail, partagez votre page avec des relations qui ne relèvent pas de votre employeur.",
+    "carte": "Réservez la carte à imprimer à votre cercle privé, jamais aux clients que vous rencontrez pour votre poste."
+  },
   "premierClient": {
     "intertitre": "Comment trouver un client en dehors du travail ?",
     "accent": "en dehors du travail",

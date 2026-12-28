@@ -22,7 +22,7 @@ vi.mock("@/auth", () => ({ auth: m.auth }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), revalidateTag: m.revalTag }));
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 vi.mock("@/lib/indexnow", () => ({ pingIndexNow: vi.fn() }));
-vi.mock("@/server/careers/cv-storage", () => ({ readCv: vi.fn(), deleteCv: vi.fn() }));
+vi.mock("@/server/careers/cv-storage", () => ({ lireCvVerifie: vi.fn(), deleteCv: vi.fn() }));
 vi.mock("@/server/reviews/photo-storage", () => ({
   storeReviewPhotoPublic: vi.fn(),
   deleteReviewPhotoPublic: vi.fn(),

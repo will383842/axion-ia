@@ -20,7 +20,6 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
-import { estFichierPhotoDuFondateur } from "@/content/galerie/photos-fondateur";
 import { GET } from "./route";
 
 const CLE = "QUALIOPI_CERTIFICATION_OBTENUE";
@@ -74,14 +73,12 @@ describe("🔴 sitemap images — la page de certification suit le drapeau", () 
   });
 });
 
-describe("photos du fondateur : tous droits réservés", () => {
-  it("aucun portrait ne porte de licence, les autres images gardent la leur", async () => {
-    const blocs = (await (await GET()).text()).split("<image:image>").slice(1);
-    const loc = (b: string) => /<image:loc>([^<]+)/.exec(b)?.[1] ?? "";
-    const portraits = blocs.filter((b) => estFichierPhotoDuFondateur(loc(b)));
-    // IMAGES-145 : a-propos, equipe/williams et les 4 portraits de la presse.
-    expect(portraits).toHaveLength(6);
-    expect(portraits.filter((b) => b.includes("<image:license>"))).toEqual([]);
-    expect(blocs.some((b) => b.includes("<image:license>"))).toBe(true);
+describe("seule l'adresse de chaque image est déclarée", () => {
+  it("ni titre, ni légende, ni licence (balises dépréciées par Google)", async () => {
+    const xml = await (await GET()).text();
+    const blocs = xml.split("<image:image>").slice(1);
+    expect(blocs.length).toBeGreaterThan(20);
+    for (const b of blocs) expect(b).toMatch(/^\s*<image:loc>[^<]+<\/image:loc>\s*<\/image:image>/);
+    expect(xml).not.toMatch(/<image:(title|caption|license)>/);
   });
 });

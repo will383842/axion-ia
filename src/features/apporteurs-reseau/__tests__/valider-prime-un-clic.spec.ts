@@ -745,7 +745,13 @@ describe("adresse ou domaine en commun avec un client : vérifié et écrit par 
 describe("validerPrimeAction : ce que le formulaire envoie arrive au contrôle", () => {
   const envoyer = async (champs: Record<string, string>) => {
     const fd = new FormData();
-    for (const [k, v] of Object.entries({ id: PRIME, challengeId: CH, ...champs })) fd.set(k, v);
+    for (const [k, v] of Object.entries({
+      id: PRIME,
+      challengeId: CH,
+      montant: "200000",
+      ...champs,
+    }))
+      fd.set(k, v);
     return validerPrimeAction(fd).then(
       () => "",
       (e: Error) => e.message,

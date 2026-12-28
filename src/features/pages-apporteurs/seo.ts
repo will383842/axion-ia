@@ -6,6 +6,7 @@ import { buildBreadcrumbNode } from "@/lib/seo/breadcrumb-node";
 import { SITE_URL } from "@/lib/site-url";
 
 import { cheminPage } from "./liens";
+import { entreeParSlug } from "./registre";
 import type { EntreeRegistre, PageApporteur } from "./types";
 
 export const AUTEUR = { nom: "Williams Jullin", chemin: "/fr/equipe/williams" } as const;
@@ -32,8 +33,11 @@ export async function metadonnees(page: PageApporteur, apercu: boolean): Promise
     description: page.description,
     seulementFr: true,
   });
+  // Un article partout, sauf les sommaires qui ne sont que des listes.
+  const article = entreeParSlug(page.slug)?.famille !== "sommaire";
   return {
     ...meta,
+    ...(article && meta.openGraph ? { openGraph: { ...meta.openGraph, type: "article" } } : {}),
     title: { absolute: page.titre },
     description: page.description,
     ...(apercu ? { robots: { index: false, follow: false } } : {}),
@@ -52,6 +56,7 @@ export function donneesStructurees(
       ...buildBreadcrumbNode(
         filAriane(page).map((n) => ({ name: n.nom, url: `${SITE_URL}${n.href}` })),
       ),
+      "@id": `${url}#breadcrumb`,
     },
     {
       "@context": "https://schema.org",
@@ -63,7 +68,16 @@ export function donneesStructurees(
       inLanguage: "fr-FR",
       // Aucune date sans vraie date de publication (F.12).
       ...(page.publieLe ? { datePublished: page.publieLe, dateModified: page.misAJour } : {}),
-      author: { "@type": "Person", name: AUTEUR.nom, url: `${SITE_URL}${AUTEUR.chemin}` },
+      isPartOf: { "@type": "WebSite", "@id": `${SITE_URL}/#website` },
+      breadcrumb: { "@id": `${url}#breadcrumb` },
+      about: { "@type": "Thing", name: "Apport d'affaires" },
+      spatialCoverage: { "@type": "Country", name: "France" },
+      author: {
+        "@type": "Person",
+        "@id": `${SITE_URL}${AUTEUR.chemin}#person`,
+        name: AUTEUR.nom,
+        url: `${SITE_URL}${AUTEUR.chemin}`,
+      },
       publisher: {
         "@type": "Organization",
         "@id": `${SITE_URL}/#organization`,
