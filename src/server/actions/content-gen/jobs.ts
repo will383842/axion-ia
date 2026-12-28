@@ -178,6 +178,8 @@ export interface JobRow {
   readonly durationMs: number | null;
   readonly errorMessage: string | null;
   readonly createdAt: Date;
+  /** Fin, sinon début, de la dernière exécution : ce qui place un vieux job dans « échecs récents ». */
+  readonly dernierEssaiAt: Date | null;
 }
 
 export interface JobsListResult {
@@ -252,6 +254,7 @@ export async function listJobs(filters: JobsListFilters = {}): Promise<JobsListR
       durationMs: r.durationMs,
       errorMessage: r.errorMessage,
       createdAt: r.createdAt,
+      dernierEssaiAt: r.completedAt ?? r.startedAt,
     })),
   };
 }

@@ -6,9 +6,11 @@ const { findFirst, create, findMany } = vi.hoisted(() => ({
   findMany: vi.fn(),
 }));
 const { updateMany } = vi.hoisted(() => ({ updateMany: vi.fn() }));
+const { alertesLues, alerteMaj } = vi.hoisted(() => ({ alertesLues: vi.fn(), alerteMaj: vi.fn() }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     emailLog: { findFirst, create, findMany, updateMany },
+    alerteSysteme: { findMany: alertesLues, update: alerteMaj },
     // Aucun e-mail écrit à la main ici (`rebond-email-manuel.spec.ts` les couvre).
     emailManuel: {
       findFirst: async () => null,
@@ -144,5 +146,42 @@ describe("défaut 1b — lever le blocage", () => {
         error: "Blocage levé par u-1 le 2026-12-04T10:00:00.000Z",
       },
     });
+  });
+});
+
+describe("lever le blocage ferme l'alerte de rebond de cette adresse", () => {
+  const alerte = { id: "al", message: "Refusé.", metadata: { a: 1 } };
+
+  it("ferme, date le message (un nouveau rebond doit pouvoir rouvrir) et écrit le motif", async () => {
+    updateMany.mockResolvedValue({ count: 1 });
+    findFirst.mockResolvedValue(null);
+    alertesLues.mockResolvedValue([alerte]);
+    await leverBlocageAdresse({ adresse: "a@mort.fr", parUserId: "u" });
+    expect(alertesLues.mock.calls[0]![0].where).toMatchObject({
+      code: "email_rebond_dur",
+      resolue: false,
+      cibleId: expect.stringMatching(/^[0-9a-f-]{36}$/),
+    });
+    const { data } = alerteMaj.mock.calls[0]![0];
+    expect(data.resolue).toBe(true);
+    expect(data.message).toMatch(/^Refusé\. Blocage levé le /);
+    expect(data.metadata).toMatchObject({ a: 1, motifResolution: expect.any(String) });
+  });
+
+  it("aucune ligne levée, ou nouveau rebond arrivé entre-temps : l'alerte reste", async () => {
+    alertesLues.mockResolvedValue([alerte]);
+    updateMany.mockResolvedValue({ count: 0 });
+    await leverBlocageAdresse({ adresse: "a@mort.fr", parUserId: "u" });
+    updateMany.mockResolvedValue({ count: 1 });
+    findFirst.mockResolvedValue({ bouncedAt: new Date() });
+    await leverBlocageAdresse({ adresse: "a@mort.fr", parUserId: "u" });
+    expect(alerteMaj).not.toHaveBeenCalled();
+  });
+
+  it("alerte illisible : la levée réussit quand même", async () => {
+    updateMany.mockResolvedValue({ count: 2 });
+    findFirst.mockResolvedValue(null);
+    alertesLues.mockRejectedValue(new Error("base"));
+    expect(await leverBlocageAdresse({ adresse: "a@mort.fr", parUserId: "u" })).toBe(2);
   });
 });

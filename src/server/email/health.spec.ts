@@ -120,6 +120,8 @@ import {
 } from "./health";
 import { SEUIL_ECHECS_CONSECUTIFS, SERIE_VIDE } from "./serie-echecs";
 import { normaliserCibleId } from "@/lib/alertes/cible-id";
+import { hashEmailForLookup } from "@/lib/security/email-hash";
+import { cibleIdAlerteDepuisEmpreinte } from "@/server/rgpd/constantes";
 import { MOTIF_ISSUE_INCONNUE, MOTIF_REDIS_INDISPONIBLE } from "@/lib/email/reponse-manuelle-etat";
 
 /**
@@ -271,6 +273,69 @@ describe("verifierSanteEmails — les rebonds", () => {
 
     expect(r.alertesLevees).not.toContain("emails_rebonds");
     expect(r.detectionRebondsDebranchee).toBe(true);
+  });
+});
+
+/**
+ * L'alerte « N rejeté(s) sur 24 h » restait ouverte des semaines. Elle se ferme quand la période est
+ * passée, à condition que chaque rebond qu'elle résumait soit suivi par sa propre alerte.
+ */
+describe("verifierSanteEmails — l'alerte « rejetés sur 24 h » après sa période", () => {
+  const ADRESSE = "a@exemple.fr";
+  const cible = cibleIdAlerteDepuisEmpreinte(hashEmailForLookup(ADRESSE)!);
+  const poser = (code: string, cibleId?: string) =>
+    alertes.set(code, {
+      id: code,
+      code,
+      message: "Texte.",
+      resolue: false,
+      createdAt: new Date(T.getTime() - 5 * 86_400_000),
+      ...(cibleId ? { cibleId } : {}),
+    } as Alerte);
+  const rebonds = (lignes: object[]) =>
+    findManyMock.mockImplementation(async (a: { where: { status?: string } }) =>
+      a.where.status === "bounced" ? lignes : [],
+    );
+
+  it("se ferme si chaque rebond dur a son alerte, avec un message daté", async () => {
+    compteurs(0, 0, 0);
+    poser("emails_rebonds");
+    poser("email_rebond_dur", cible);
+    rebonds([{ recipient: ADRESSE, bounceType: "hard" }]);
+    const r = await verifierSanteEmails(T);
+    expect(r.alertesResolues).toContain("emails_rebonds");
+    expect(alertes.get("emails_rebonds")).toMatchObject({ resolue: true });
+    expect(alertes.get("emails_rebonds")?.message).toMatch(/^Texte\. Rétabli le /);
+    expect(alertes.get("email_rebond_dur")?.resolue).toBe(false);
+  });
+
+  it.each([
+    ["un rebond temporaire n'a pas d'alerte à lui", [{ recipient: ADRESSE, bounceType: "soft" }]],
+    ["un rebond dur est sans alerte", [{ recipient: "b@exemple.fr", bounceType: "hard" }]],
+  ])("reste ouverte : %s", async (_nom, lignes) => {
+    compteurs(0, 0, 0);
+    poser("emails_rebonds");
+    poser("email_rebond_dur", cible);
+    rebonds(lignes);
+    await verifierSanteEmails(T);
+    expect(alertes.get("emails_rebonds")?.resolue).toBe(false);
+  });
+
+  it("reste ouverte si la lecture des rebonds échoue, ou si la détection est débranchée", async () => {
+    compteurs(0, 0, 0);
+    poser("emails_rebonds");
+    findManyMock.mockImplementation(async (a: { where: { status?: string } }) => {
+      if (a.where.status === "bounced") throw new Error("base");
+      return [];
+    });
+    await verifierSanteEmails(T);
+    expect(alertes.get("emails_rebonds")?.resolue).toBe(false);
+
+    delete process.env["ZEPTOMAIL_WEBHOOK_KEY"];
+    compteurs(0, 0, 0);
+    rebonds([]);
+    await verifierSanteEmails(T);
+    expect(alertes.get("emails_rebonds")?.resolue).toBe(false);
   });
 });
 

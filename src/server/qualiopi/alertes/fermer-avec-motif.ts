@@ -1,0 +1,35 @@
+import { prisma } from "@/lib/prisma";
+import { CLE_MOTIF, enObjet } from "@/lib/alertes/motif-fermeture";
+
+/**
+ * Ferme des alertes en écrivant pourquoi. Une seule commande pour celles sans métadonnées (le cas
+ * courant) ; une par alerte pour les autres, dont les métadonnées sont conservées.
+ */
+export async function fermerAvecMotif(
+  alertes: ReadonlyArray<{ readonly id: string; readonly metadata?: unknown }>,
+  motif: string,
+): Promise<number> {
+  const resolueAt = new Date();
+  const nues = alertes.filter((a) => Object.keys(enObjet(a.metadata)).length === 0);
+  let fermees = 0;
+  if (nues.length > 0) {
+    const { count } = await prisma.alerteSysteme.updateMany({
+      where: { id: { in: nues.map((a) => a.id) }, resolue: false },
+      data: { resolue: true, resolueAt, metadata: { [CLE_MOTIF]: motif } },
+    });
+    fermees += count;
+  }
+  for (const a of alertes) {
+    if (nues.includes(a)) continue;
+    await prisma.alerteSysteme.update({
+      where: { id: a.id },
+      data: {
+        resolue: true,
+        resolueAt,
+        metadata: { ...enObjet(a.metadata), [CLE_MOTIF]: motif } as never,
+      },
+    });
+    fermees += 1;
+  }
+  return fermees;
+}

@@ -68,6 +68,9 @@ import {
   type EtatTacheOutbox,
 } from "./outbox-en-cours";
 import { marquerAnnule } from "./email-log";
+import { BOUNCE_TYPE_LEVE } from "./domaine-d-envoi";
+import { hashEmailForLookup } from "@/lib/security/email-hash";
+import { cibleIdAlerteDepuisEmpreinte } from "@/server/rgpd/constantes";
 import type { EmailManuelSignale, ReponseSignalee } from "./veille-reponses-en-cours";
 import { capturerException, capturerMessage } from "@/lib/observability/sentry-capture";
 import { clausesMotifDouteux, horsIssueDouteuse } from "./motif-issue-inconnue";
@@ -658,6 +661,21 @@ export async function verifierSanteEmails(maintenant: Date = new Date()): Promis
       `Un rebond dur répété sur un même domaine abîme la réputation d'envoi : le traiter.`;
     await leverAlerte("emails_rebonds", titre, message, resultat.rebondsRecents);
     resultat.alertesLevees.push("emails_rebonds");
+  } else if (resultat.rebondsRecents === 0) {
+    // La période du résumé est passée. Il se ferme si rien de ce qu'il annonçait ne reste sans suivi.
+    try {
+      if (
+        (await rebondsResumesTousSuivis()) &&
+        (await refermerAlertesRetablies("emails_rebonds", maintenant))
+      ) {
+        resultat.alertesResolues.push("emails_rebonds");
+      }
+    } catch (e) {
+      console.error(
+        "[email-sante] fermeture du résumé des rebonds impossible :",
+        e instanceof Error ? e.name : "inconnue",
+      );
+    }
   }
 
   // ── Lot 3 (2026-09-02) — le statut « approuvé » n'a aucun écran ─────────
@@ -1286,6 +1304,46 @@ async function interrompuesNonAnnoncees(): Promise<Annonce[]> {
     );
     return [];
   }
+}
+
+/** Au-delà, la liste est peut-être incomplète : on ne ferme rien. */
+const PLAFOND_REBONDS_RELUS = 500;
+
+/**
+ * Chaque rebond couvert par le résumé « rejetés sur 24 h » a-t-il son propre suivi ? Un rebond dur
+ * porte une alerte par adresse (`email_rebond_dur`), qui reste ouverte ; un blocage levé a été traité.
+ * Un rebond temporaire n'a pas d'alerte à lui : le résumé est alors le seul signal, il reste. Peut lever.
+ */
+async function rebondsResumesTousSuivis(): Promise<boolean> {
+  const ouvertes = await prisma.alerteSysteme.findMany({
+    where: { code: "emails_rebonds", resolue: false },
+    select: { createdAt: true },
+  });
+  if (ouvertes.length === 0) return true;
+  const debut = Math.min(...ouvertes.map((a) => a.createdAt.getTime()));
+  const rebonds = await prisma.emailLog.findMany({
+    where: {
+      status: EmailLogStatus.bounced,
+      bouncedAt: { gte: new Date(debut - FENETRE_REBONDS_H * 3600_000) },
+    },
+    select: { recipient: true, bounceType: true },
+    take: PLAFOND_REBONDS_RELUS,
+  });
+  if (rebonds.length >= PLAFOND_REBONDS_RELUS) return false;
+  const cibles = new Set<string>();
+  for (const r of rebonds) {
+    if (r.bounceType === BOUNCE_TYPE_LEVE) continue;
+    const empreinte = r.bounceType === "hard" ? hashEmailForLookup(r.recipient) : null;
+    if (empreinte === null) return false;
+    cibles.add(cibleIdAlerteDepuisEmpreinte(empreinte));
+  }
+  if (cibles.size === 0) return true;
+  const suivies = await prisma.alerteSysteme.findMany({
+    where: { code: "email_rebond_dur", cibleId: { in: [...cibles] } },
+    select: { cibleId: true },
+  });
+  const connues = new Set(suivies.map((a) => a.cibleId));
+  return [...cibles].every((c) => connues.has(c));
 }
 
 /**
