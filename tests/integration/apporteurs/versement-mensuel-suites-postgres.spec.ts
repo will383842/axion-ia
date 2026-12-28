@@ -293,7 +293,7 @@ describe.skipIf(!jetable)("versement mensuel : alertes, relevé, espace, sur Pos
 
   async function prime(
     apporteurId: string,
-    e: { reglement: string; annee: string; payeLe: string; cents: number },
+    e: { reglement: string; annee: string; payeLe: string; cents: number; publieLe?: string },
   ) {
     const challengeId = randomUUID();
     const primeId = randomUUID();
@@ -310,7 +310,7 @@ describe.skipIf(!jetable)("versement mensuel : alertes, relevé, espace, sur Pos
         primeHtCents: e.cents,
         reglement: e.reglement,
         statut: "publie",
-        publieAt: new Date("2026-11-30"),
+        publieAt: new Date(e.publieLe ?? "2026-11-30"),
       },
     });
     await prisma.challengePrime.create({
@@ -393,6 +393,58 @@ describe.skipIf(!jetable)("versement mensuel : alertes, relevé, espace, sur Pos
       (x) => x.apporteurId === a,
     )!;
     expect(p.totalGroupeCents).toBe(140_000);
+  });
+
+  it("prime 2027 validée après son mois : dans la liste tant que sa date le permet, sinon à part", async () => {
+    const reglement = "Chaque niveau atteint est versé au plus tard le 10 juin 2027.";
+    const a = await apporteur("2.13");
+    // Payée le 05/01, mais le challenge finit le 31/01 : son mois est janvier, jamais plus tôt.
+    await prime(a, { reglement, annee: "2027-01", payeLe: "2027-01-05", cents: 10_000 });
+    await facturer(a, "2027-03-03");
+    const lu = async (jour: string) => {
+      const l = await M.lireVersementDuMois(le(jour));
+      return {
+        liste: l.personnes.find((p) => p.apporteurId === a)?.totalGroupeCents ?? 0,
+        aPart: l.aPart.filter((x) => x.piece.apporteurId === a).length,
+      };
+    };
+    expect(await lu("2027-03-04")).toEqual({ liste: 10_000, aPart: 0 });
+    // Le 10/04 est la date de sa facture : la liste d'avril la porte encore, celle de mai plus.
+    expect(await lu("2027-04-02")).toEqual({ liste: 10_000, aPart: 0 });
+    expect(await lu("2027-05-04")).toEqual({ liste: 0, aPart: 1 });
+  });
+
+  it("prime due un autre mois que le paiement : l'espace ne dit pas « vos clients ont fini de payer »", async () => {
+    const p = {
+      reglement: "Chaque niveau atteint est versé au plus tard le 10 juin 2027.",
+      annee: "2027-01",
+      payeLe: "2027-01-20",
+      cents: 10_000,
+      publieLe: "2027-02-10",
+    };
+    const a = await apporteur("2.13");
+    const b = await apporteur("2.13");
+    await prime(a, p);
+    await prime(b, p);
+    await commission(b, "2027-02-11", 4_000);
+    await facturer(a, "2027-02-12");
+    await facturer(b, "2027-02-12");
+    expect((await espace(a, "2027-02-13")).versementMensuel!.resume).toEqual([
+      expect.stringMatching(/^Prime due en février : 100,00 € HT\./),
+    ]);
+    expect((await espace(b, "2027-02-13")).versementMensuel!.resume).toEqual([
+      expect.stringMatching(/^Commissions et primes dues en février : 140,00 € HT\./),
+    ]);
+    // La liste compte le même mois : rien à virer en février, tout en mars.
+    const lu = async (jour: string) => {
+      const l = await M.lireVersementDuMois(le(jour));
+      return {
+        liste: l.personnes.find((x) => x.apporteurId === a)?.totalGroupeCents ?? 0,
+        aPart: l.aPart.filter((x) => x.piece.apporteurId === a).length,
+      };
+    };
+    expect(await lu("2027-02-13")).toEqual({ liste: 0, aPart: 0 });
+    expect(await lu("2027-03-02")).toEqual({ liste: 10_000, aPart: 0 });
   });
 
   it("reprise en attente : le relevé le dit, sans la déduire", async () => {
