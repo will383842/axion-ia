@@ -57,6 +57,7 @@ import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { ipVisiteurOuNull } from "@/lib/client-ip";
 import {
   AVERTISSEMENT_ENVOIS_AUTRE_DEMANDE,
+  exporterEmailsNonRanges,
   exporterReponsesEnvoyees,
   exporterReponsesRecues,
 } from "@/lib/rgpd-echanges";
@@ -758,6 +759,34 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   // d'une autre demande ne sont pas cherchables (les reçus le sont, par empreinte).
   avertissements.push(AVERTISSEMENT_ENVOIS_AUTRE_DEMANDE);
 
+  // Lot « e-mails non rangés » (2026-12-28) — ses messages que nous gardons sans les avoir rattachés à une
+  // fiche, par l'empreinte de l'expéditeur. Lignes mises à l'écart comprises : elles sont toujours détenues.
+  const emailsNonRanges = exporterEmailsNonRanges(
+    lookupHash
+      ? await ouAvertir(
+          "emailsNonRanges",
+          prisma.emailNonRange.findMany({
+            where: { fromEmailHash: lookupHash },
+            orderBy: { recuLe: "desc" },
+            select: {
+              recuLe: true,
+              dossier: true,
+              adresseChiffree: true,
+              nomChiffre: true,
+              objetChiffre: true,
+              extraitChiffre: true,
+              categorie: true,
+              destinataire: true,
+              aPieceJointe: true,
+              traiteLe: true,
+              ecarteLe: true,
+            },
+          }),
+        )
+      : [],
+  );
+  avertissements.push(...emailsNonRanges.avertissements);
+
   return NextResponse.json({
     ok: true,
     exportedAt: new Date().toISOString(),
@@ -815,6 +844,8 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     reponsesRecues: reponsesRecues.reponses,
     /** Les réponses que nous vous avons envoyées depuis la console : date, objet, texte, état. */
     reponsesEnvoyees: reponsesEnvoyees.reponses,
+    /** Vos messages reçus dans notre boîte et pas encore rattachés à un dossier : date, objet, court extrait. */
+    emailsNonRanges: emailsNonRanges.emails,
     candidatures: candidatures.candidatures,
     /** Demandes de tournage de podcast deposees via le formulaire public. */
     podcast: podcast.demandes,
