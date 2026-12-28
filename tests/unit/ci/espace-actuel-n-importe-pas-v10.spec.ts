@@ -15,6 +15,8 @@ const AIGUILLAGE = new Set([
   ...["EspaceCadre.tsx", "page.tsx", "not-found.tsx"].map((f) => `${J}/${f}`),
   ...[
     "aide",
+    // Lot 2-H4c : l'écran « Challenge » du nouvel espace, derrière `espaceV10Pour`.
+    "challenge",
     "commissions",
     "demandes",
     "documents",
@@ -47,7 +49,8 @@ const APERCU_CONSOLE = "src/components/admin/apporteurs/challenges/EncartApercu.
  */
 const EXCEPTIONS = new Set([
   ...["lecture", "VosChallenges"].map((c) => `${APERCU_CONSOLE}|challenge/${c}`),
-  `${J}/challenge/page.tsx|challenge/SectionPresenterUnContact`,
+  // Lot 2-H4c : la même page lit aussi les challenges de la personne, pour le nouvel espace seulement.
+  ...["SectionPresenterUnContact", "lecture"].map((c) => `${J}/challenge/page.tsx|challenge/${c}`),
 ]);
 
 /** Les cibles dans `_v10` (chemin relatif à `_v10`) importées par la source d'un fichier. */
@@ -87,8 +90,8 @@ describe("l'espace actuel n'importe pas _v10", () => {
     expect(FICHIERS.flatMap((f) => fautes(f, lire(f)))).toEqual([]);
   }, 60_000);
 
-  it("la liste compte 16 fichiers, et chacun importe encore _v10", () => {
-    expect(AIGUILLAGE.size).toBe(16);
+  it("la liste compte 17 fichiers, et chacun importe encore _v10", () => {
+    expect(AIGUILLAGE.size).toBe(17);
     for (const f of AIGUILLAGE) expect(ciblesV10(f, lire(f)).length, f).toBeGreaterThan(0);
   });
 
