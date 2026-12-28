@@ -30,7 +30,7 @@ export default async function AdminSetup2FAPage({ params }: PageProps) {
   return (
     <>
       <Setup2FAV2 start={start} />
-      {session.user.activation2FARequise ? (
+      {process.env["ADMIN_2FA_OBLIGATOIRE"] === "true" ? (
         <form action={signOutAction} className="mx-auto mt-[var(--space-admin-5)] w-fit">
           <button type="submit" className="admin-button">
             Se déconnecter

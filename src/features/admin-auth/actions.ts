@@ -341,7 +341,7 @@ export async function setup2FAConfirmAction(
 
   const user = await prisma.adminUser.findUnique({
     where: { id: session.user.id },
-    select: { twoFactorSecret: true, twoFactorEnabled: true, status: true },
+    select: { passwordHash: true, twoFactorSecret: true, twoFactorEnabled: true, status: true },
   });
   if (!user || user.status !== "active") return { ok: false, error: "Utilisateur introuvable." };
   if (!user.twoFactorSecret)
@@ -350,6 +350,10 @@ export async function setup2FAConfirmAction(
       error: "Ouvrez d'abord la page d'activation pour obtenir votre code QR, puis réessayez.",
     };
   if (user.twoFactorEnabled) return { ok: false, error: "2FA déjà activée." };
+  const motDePasse = String(formData.get("password") ?? "");
+  if (!(await verifyPasswordSafe(user.passwordHash, motDePasse))) {
+    return { ok: false, error: "Mot de passe incorrect." };
+  }
 
   const verification = verifierCode2FAStocke(
     session.user.id,
@@ -374,6 +378,7 @@ export async function setup2FAConfirmAction(
           status: "active",
           twoFactorEnabled: false,
           twoFactorSecret: user.twoFactorSecret,
+          sessionVersion: session.user.versionSession ?? 0,
         },
         data: {
           twoFactorEnabled: true,

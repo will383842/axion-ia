@@ -99,6 +99,12 @@ describe("version de session", () => {
     await demanderReconduite("autre");
     expect(await rafraichirJetonAdmin({ token: jeton() }, T0)).toBeNull();
   });
+
+  it("la reconduite ne vaut que pour la version suivante", async () => {
+    h.compte = compte({ sessionVersion: 2 });
+    await demanderReconduite("u1");
+    expect(await rafraichirJetonAdmin({ token: jeton({ versionSession: 0 }) }, T0)).toBeNull();
+  });
 });
 
 describe("ce qui augmente la version", () => {
@@ -166,13 +172,19 @@ describe("double authentification obligatoire", () => {
   }
   const base = "/fr/console-essai";
 
-  it("drapeau allumé : seul l'écran d'activation répond", async () => {
+  it("drapeau allumé : hors connexion, seul l'écran d'activation répond", async () => {
     vi.stubEnv("ADMIN_2FA_OBLIGATOIRE", "true");
     const cible = `https://exemple.invalid${base}/2fa/setup`;
     expect(await autoriser(`${base}/2fa/setup`, true)).toBe(true);
-    for (const chemin of [base, `${base}/users`, `${base}/login`, `${base}/2fa/setup/x`]) {
+    for (const chemin of [base, `${base}/users`, `${base}/2fa/setup/x`]) {
       expect(await autoriser(chemin, true)).toBe(cible);
     }
+  });
+
+  it("drapeau allumé : une session restreinte et périmée atteint la page de connexion", async () => {
+    vi.stubEnv("ADMIN_2FA_OBLIGATOIRE", "true");
+    // Le proxy ne relit pas le compte : le cookie dit encore « restreinte ».
+    expect(await autoriser(`${base}/login`, true)).toBe(true);
   });
 
   it("drapeau éteint : aucune redirection, même avec un ancien jeton restreint", async () => {
@@ -219,5 +231,55 @@ describe("durée de session", () => {
   it("la variable la borne", async () => {
     vi.stubEnv("ADMIN_SESSION_MAX_HEURES", "12");
     expect(await duree()).toBe(12 * 3600);
+  });
+});
+
+describe("durée maximale depuis la connexion", () => {
+  const H = 3600 * 1000;
+  const connecter = () =>
+    rafraichirJetonAdmin(
+      { token: {} as Record<string, unknown>, user: { id: "u1", role: "admin" } },
+      T0,
+    );
+
+  it("la date de connexion entre dans le jeton et ne bouge plus", async () => {
+    const t = await connecter();
+    expect(t?.["connecteLe"]).toBe(T0);
+    const relu = await rafraichirJetonAdmin({ token: t! }, T0 + 5 * H);
+    expect(relu?.["connecteLe"]).toBe(T0);
+  });
+
+  it("au-delà de la durée, le jeton est refusé même s'il a servi entre-temps", async () => {
+    vi.stubEnv("ADMIN_SESSION_MAX_HEURES", "12");
+    const t = await connecter();
+    expect(await rafraichirJetonAdmin({ token: t! }, T0 + 11 * H)).not.toBeNull();
+    expect(await rafraichirJetonAdmin({ token: t! }, T0 + 12 * H + 1)).toBeNull();
+  });
+
+  it("un ancien jeton sans date est accepté, la date posée à la première relecture", async () => {
+    vi.stubEnv("ADMIN_SESSION_MAX_HEURES", "12");
+    const t = await rafraichirJetonAdmin({ token: jeton() }, T0);
+    expect(t?.["connecteLe"]).toBe(T0);
+  });
+
+  it("le proxy pose aussi la date, pour qu'elle reste dans le cookie", async () => {
+    vi.resetModules();
+    const { authConfig } = await import("@/auth.config");
+    const t = await authConfig.callbacks.jwt({ token: { id: "u1" } } as never);
+    expect(typeof (t as Record<string, unknown>)["connecteLe"]).toBe("number");
+  });
+
+  it("sans la variable, aucune durée maximale", async () => {
+    const t = await connecter();
+    expect(await rafraichirJetonAdmin({ token: t! }, T0 + 10_000 * H)).not.toBeNull();
+  });
+
+  it("au-delà de 720 heures, la valeur est ignorée", async () => {
+    vi.stubEnv("ADMIN_SESSION_MAX_HEURES", "721");
+    vi.resetModules();
+    const { authConfig } = await import("@/auth.config");
+    expect(authConfig.session.maxAge).toBe(30 * 24 * 3600);
+    const t = await connecter();
+    expect(await rafraichirJetonAdmin({ token: t! }, T0 + 10_000 * H)).not.toBeNull();
   });
 });

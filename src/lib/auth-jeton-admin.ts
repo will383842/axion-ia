@@ -13,11 +13,16 @@
  * Version de session : un jeton dont la version diffère de celle du compte est
  * refusé (jeton sans version = 0). Voir `auth-reconduite.ts`.
  *
+ * Durée maximale : `connecteLe` est écrit à la connexion ; au-delà de
+ * `ADMIN_SESSION_MAX_HEURES`, le jeton est refusé. Un jeton sans date est
+ * accepté et daté à sa première relecture.
+ *
  * Module Node (Prisma) : jamais importé par la config Edge (`auth.config.ts`).
  */
 
 import { prisma } from "./prisma";
 import { reconduiteDemandee } from "./auth-reconduite";
+import { heuresSessionMax } from "./duree-session-admin";
 
 /** Rôles tenus à la double authentification quand `ADMIN_2FA_OBLIGATOIRE=true`. */
 const ROLES_2FA_OBLIGATOIRE: ReadonlySet<string> = new Set(["super_admin", "admin"]);
@@ -91,9 +96,15 @@ export async function rafraichirJetonAdmin<T extends Record<string, unknown>>(
     token["id"] = entree.user.id;
     token["role"] = entree.user.role;
     token["versionSession"] = entree.user.sessionVersion ?? 0;
+    token["connecteLe"] = maintenant;
   }
   const id = typeof token["id"] === "string" ? token["id"] : null;
   if (!id) return entree.token;
+  if (typeof token["connecteLe"] !== "number") token["connecteLe"] = maintenant;
+  const heures = heuresSessionMax();
+  if (heures !== null && maintenant - (token["connecteLe"] as number) > heures * 3_600_000) {
+    return null;
+  }
   const version = typeof token["versionSession"] === "number" ? token["versionSession"] : 0;
   let compte = await lireCompte(id, maintenant);
   if (compte && compte.sessionVersion !== version) {
@@ -102,7 +113,12 @@ export async function rafraichirJetonAdmin<T extends Record<string, unknown>>(
     compte = await lireCompte(id, maintenant);
   }
   if (!compte || compte.status !== "active") return null;
-  if (compte.sessionVersion !== version && !(await reconduiteDemandee(id))) return null;
+  if (
+    compte.sessionVersion !== version &&
+    !(compte.sessionVersion === version + 1 && (await reconduiteDemandee(id)))
+  ) {
+    return null;
+  }
   token["versionSession"] = compte.sessionVersion;
   token["role"] = compte.role;
   token["activation2FARequise"] =

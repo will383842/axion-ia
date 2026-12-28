@@ -1,5 +1,5 @@
 "use client";
-// use-client: formulaire du code ; son état vient de ZoneActivation.
+// use-client: formulaire du mot de passe et du code ; son état vient de ZoneActivation.
 
 import { useEffect, useRef } from "react";
 import { useActivation } from "./ZoneActivation";
@@ -13,6 +13,20 @@ export function Setup2FAForm() {
   }, [state]);
   return (
     <form action={formAction} className="admin-form">
+      <div className="admin-field">
+        <label htmlFor="password" className="admin-label">
+          Votre mot de passe actuel
+        </label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          required
+          autoComplete="current-password"
+          className="admin-input"
+          disabled={pending}
+        />
+      </div>
       <div className="admin-field">
         <label htmlFor="code" className="admin-label">
           Code à 6 chiffres affiché par l&apos;application

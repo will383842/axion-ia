@@ -34,10 +34,13 @@ export const env = createEnv({
     AUTH_URL: z.string().url().optional(),
     // Console : double authentification exigée des super_admin et admin. Absent = non.
     ADMIN_2FA_OBLIGATOIRE: z.enum(["true", "false"]).optional(),
-    // Console : durée maximale de session en heures. Absent = 30 jours.
+    // Console : durée maximale depuis la connexion, en heures (1 à 720). Absent :
+    // 30 jours d'inactivité, comme avant. Valeur mal écrite : refusée par cette
+    // validation ; là où elle n'est pas jouée, elle est ignorée.
     ADMIN_SESSION_MAX_HEURES: z
       .string()
       .regex(/^[1-9]\d*$/)
+      .refine((v) => Number(v) <= 720, "720 heures au plus.")
       .optional(),
 
     // Segment d'URL de l'admin (cf. src/lib/admin-path.ts ; fallback dev

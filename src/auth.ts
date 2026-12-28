@@ -43,6 +43,7 @@ declare module "next-auth" {
       id: string;
       role: AdminRole;
       activation2FARequise?: boolean;
+      versionSession?: number;
     } & DefaultSession["user"];
   }
   interface User {

@@ -20,6 +20,7 @@ import { revalidatePath } from "next/cache";
 import { auth, unstable_update } from "@/auth";
 import { demanderReconduite } from "@/lib/auth-reconduite";
 import { oublierCompteAdmin } from "@/lib/auth-jeton-admin";
+import { refusIdentiteAppelant } from "@/features/admin-auth/verifier-identite";
 import { prisma } from "@/lib/prisma";
 import { getClientIp } from "@/lib/client-ip";
 import { hashPassword } from "@/lib/auth-password";
@@ -46,7 +47,7 @@ async function requireSuperAdmin() {
   });
   if (!compte) throw new Error("unauthorized");
   if (compte.role !== "super_admin" || compte.status !== "active") throw new Error("forbidden");
-  return { userId: session.user.id, role };
+  return { userId: session.user.id, role, version: session.user.versionSession ?? 0 };
 }
 async function requireAdminRead() {
   const session = await auth();
@@ -301,11 +302,16 @@ export async function reset2FACrossUserAction(
 
   const parsed = reset2FASchema.safeParse({ id: formData.get("id") });
   if (!parsed.success) return { ok: false, error: "ID invalide." };
+  if (parsed.data.id === session.userId) {
+    const refus = await refusIdentiteAppelant(session.userId, formData);
+    if (refus) return { ok: false, error: refus };
+  }
 
   const resultat = await appliquerReinitialisation2FA(prisma, {
     appelantId: session.userId,
     cibleId: parsed.data.id,
     adresseIp: ip,
+    versionAppelant: session.version,
   });
   if (!resultat.ok) return resultat;
   await apresChangementDeSession(session.userId, parsed.data.id);
@@ -338,6 +344,10 @@ export async function resetPasswordCrossUserAction(
     newPassword: formData.get("newPassword"),
   });
   if (!parsed.success) return { ok: false, error: "Champs invalides." };
+  if (parsed.data.id === session.userId) {
+    const refus = await refusIdentiteAppelant(session.userId, formData);
+    if (refus) return { ok: false, error: refus };
+  }
 
   const passwordHash = await hashPassword(parsed.data.newPassword);
   const resultat = await appliquerReinitialisationMotDePasse(prisma, {
@@ -345,6 +355,7 @@ export async function resetPasswordCrossUserAction(
     cibleId: parsed.data.id,
     passwordHash,
     adresseIp: await getClientIp(),
+    versionAppelant: session.version,
   });
   if (!resultat.ok) return resultat;
   await apresChangementDeSession(session.userId, parsed.data.id);

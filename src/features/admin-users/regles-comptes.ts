@@ -164,7 +164,14 @@ export interface DemandeActionSurCompte {
   appelantId: string;
   cibleId: string;
   adresseIp?: string | null;
+  /** Sur son propre compte : n'écrire que si la version est celle de la session. */
+  versionAppelant?: number | undefined;
 }
+
+const cibleAttendue = (d: DemandeActionSurCompte) =>
+  d.cibleId === d.appelantId && d.versionAppelant !== undefined
+    ? { id: d.cibleId, sessionVersion: d.versionAppelant }
+    : { id: d.cibleId };
 
 /** Réinitialisation de la double authentification d'un autre compte. */
 export async function appliquerReinitialisation2FA(
@@ -176,7 +183,7 @@ export async function appliquerReinitialisation2FA(
       return { ok: false, error: MSG_SUPER_ADMIN_SEUL };
     }
     const ecrit = await tx.adminUser.updateMany({
-      where: { id: demande.cibleId },
+      where: cibleAttendue(demande),
       data: {
         twoFactorEnabled: false,
         twoFactorVerified: false,
@@ -221,7 +228,7 @@ export async function appliquerReinitialisationMotDePasse(
       return { ok: false, error: MSG_SUPER_ADMIN_SEUL };
     }
     const ecrit = await tx.adminUser.updateMany({
-      where: { id: demande.cibleId },
+      where: cibleAttendue(demande),
       data: { passwordHash: demande.passwordHash, sessionVersion: { increment: 1 } },
     });
     if (ecrit.count === 0) return { ok: false, error: MSG_COMPTE_INTROUVABLE };
