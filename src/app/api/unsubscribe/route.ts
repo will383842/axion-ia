@@ -129,10 +129,15 @@ async function desabonnerPuisRediriger(
   const result = await retirerConsentement(token);
   // Le cookie est consommé dans tous les cas : le jeton ne reste pas dans le navigateur.
   if (result.ok) {
+    // La page ne peut plus lire le jeton : on lui dit seulement de quelle sorte il était.
+    const objet = estJetonOpposition(token) ? "&objet=opposition" : "";
     return effacerCookie(
       sansTrace(
         NextResponse.redirect(
-          pageDesabonnement(locale, `status=ok&already=${result.alreadyUnsubscribed ? "1" : "0"}`),
+          pageDesabonnement(
+            locale,
+            `status=ok&already=${result.alreadyUnsubscribed ? "1" : "0"}${objet}`,
+          ),
           { status: 303 },
         ),
       ),
