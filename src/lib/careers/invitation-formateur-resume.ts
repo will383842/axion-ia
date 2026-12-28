@@ -21,6 +21,8 @@ function jour(d: Date): string {
 const LIBELLE_MOTIF_ATTENTE: Readonly<Record<string, string>> = {
   opposition:
     "En attente : la personne s'est opposée aux sollicitations, aucune invitation ne part.",
+  "antispam-non-verifie":
+    "En attente : anti-spam non vérifié. Consignez une note au journal pour laisser partir l'invitation.",
   "siret-ferme":
     "En attente : l'entreprise indiquée au formulaire est fermée au registre, aucune invitation ne part.",
   "registre-muet":

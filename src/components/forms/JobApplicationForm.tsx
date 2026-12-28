@@ -24,12 +24,7 @@ import { Check, FileUp, ImageUp, X } from "lucide-react";
 import { submitJobApplicationAction } from "@/features/job-application/actions";
 import { useTurnstileToken } from "@/components/forms/TurnstileWidget";
 import { HoneypotField } from "@/components/forms/HoneypotField";
-import {
-  AIDE_ANTI_SPAM_EN,
-  AIDE_ANTI_SPAM_FR,
-  NON_PARTIE_EN,
-  NON_PARTIE_FR,
-} from "@/components/forms/aide-anti-spam";
+import { AIDE_ANTI_SPAM_EN, AIDE_ANTI_SPAM_FR } from "@/components/forms/aide-anti-spam";
 import { domaineEmailInexistant, memeDomaineEmail } from "@/lib/forms/domaine-email-inexistant";
 import { isStaleServerActionError } from "@/lib/forms/form-errors";
 import { nouvelIdentifiantEnvoi } from "@/lib/forms/identifiant-envoi";
@@ -206,11 +201,9 @@ export function JobApplicationForm({
       fd.set("consentVivier", consentVivier ? "true" : "false");
       // APRÈS la lecture des champs : ils sont désactivés pendant l'attente, et
       // un champ désactivé n'entre pas dans un `FormData`.
+      // Sans jeton au bout de l'attente, la candidature part quand même : le serveur
+      // l'enregistre et la marque « anti-spam non vérifié ».
       const jeton = await attendreJeton();
-      if (jeton === null) {
-        setError(isFr ? NON_PARTIE_FR + AIDE_ANTI_SPAM_FR : NON_PARTIE_EN + AIDE_ANTI_SPAM_EN);
-        return;
-      }
       if (jeton) fd.set("cf-turnstile-response", jeton);
 
       const result = await submitJobApplicationAction({ ok: false, error: "" }, fd);

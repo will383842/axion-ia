@@ -122,6 +122,24 @@ describe("formatNotification", () => {
     expect(text).toContain("contacts/candidatures/app\\_1");
   });
 
+  it.each(["JOB_APPLICATION_RECEIVED", "VIDEO_EDITOR_APPLICATION_RECEIVED"] as const)(
+    "%s : « anti-spam non vérifié » est dit, et seulement dans ce cas",
+    (category) => {
+      const payload = {
+        applicationId: "app_1",
+        contactName: "Ali",
+        contactEmail: "a@x.fr",
+        offerTitle: "Monteur",
+        hasCv: false,
+        locale: "fr" as const,
+      };
+      const texte = (p: typeof payload & { antispamNonVerifie?: true }) =>
+        formatNotification({ category, payload: p }, "info").text;
+      expect(texte({ ...payload, antispamNonVerifie: true })).toContain("non vérifié");
+      expect(texte(payload)).not.toContain("non vérifié");
+    },
+  );
+
   it("candidature monteur : les réponses aux questions de l'offre (prix) ne sont PAS rendues", () => {
     const { text } = formatNotification(
       {

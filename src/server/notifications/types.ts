@@ -188,6 +188,8 @@ export type NotificationEvent =
         hasCv: boolean;
         hasPhoto?: boolean;
         locale: "fr" | "en";
+        /** Vérification anti-spam non aboutie : candidature à relire. */
+        antispamNonVerifie?: true;
       };
     }
   | {

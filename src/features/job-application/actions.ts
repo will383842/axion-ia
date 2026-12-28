@@ -59,6 +59,12 @@ import {
   lireEtatsFormateurs,
 } from "@/server/qualiopi/formateurs-independants/etats-entree";
 import { lienSuppressionCandidature } from "@/server/careers/lien-suppression-candidature";
+import { consignerEvenement } from "@/features/admin-job-applications/journal";
+import {
+  EVENEMENT_MARQUE,
+  MARQUE_ANTISPAM,
+  RESUME_ANTISPAM_NON_VERIFIE,
+} from "@/lib/careers/antispam-non-verifie";
 
 /**
  * Version v2 (lot L4) — FERME, décidée au plan §2.3. Elle recouvre DEUX textes
@@ -72,7 +78,19 @@ import { lienSuppressionCandidature } from "@/server/careers/lien-suppression-ca
 const CONSENT_VERSION = "careers-v2-2026-08-13";
 
 export type JobApplicationState =
-  { ok: true; applicationId: string } | { ok: false; error: string };
+  | {
+      ok: true;
+      applicationId: string;
+      /** Présent si la vérification anti-spam n'a pas abouti : aucun e-mail automatique ne suivra. */
+      antispamNonVerifie?: true;
+    }
+  | { ok: false; error: string };
+
+const recue = (applicationId: string, verifie: boolean): JobApplicationState => ({
+  ok: true,
+  applicationId,
+  ...(verifie ? {} : { antispamNonVerifie: true }),
+});
 
 const opt = (max: number) =>
   z.preprocess((v) => (v === "" || v == null ? undefined : v), z.string().max(max).optional());
@@ -207,15 +225,11 @@ export async function submitJobApplicationAction(
     return { ok: true, applicationId: "" };
   }
 
-  // 3. Turnstile
+  // 3. Turnstile, souple (décision du 28/12/2026, même principe que le formulaire de contact) :
+  // une vraie personne n'est jamais bloquée. Sans vérification, la candidature est enregistrée et
+  // marquée, sous une limite de fréquence propre, sans e-mail automatique vers l'adresse saisie.
   const turnstileToken = formData.get("cf-turnstile-response") as string | null;
-  if (!(await verifyTurnstile(turnstileToken, ip))) {
-    return {
-      ok: false,
-      error:
-        "La vérification anti-spam n'a pas été acceptée. Votre saisie est gardée : patientez quelques secondes, puis renvoyez. Si cela recommence, désactivez votre bloqueur de publicité ou votre VPN pour ce site.",
-    };
-  }
+  const verifie = await verifyTurnstile(turnstileToken, ip).catch(() => false);
 
   // 4. Consentement RGPD obligatoire
   const consent = formData.get("consent") === "true" || formData.get("consent") === "on";
@@ -264,9 +278,12 @@ export async function submitJobApplicationAction(
   const identite = identiteDeLEnvoi(formData);
   if (identite) {
     const deja = await prisma.jobApplication
-      .findUnique({ where: { id: identite }, select: { id: true } })
+      .findUnique({
+        where: { id: identite },
+        select: { id: true, events: { where: EVENEMENT_MARQUE, select: { id: true }, take: 1 } },
+      })
       .catch(() => null);
-    if (deja) return { ok: true, applicationId: deja.id };
+    if (deja) return recue(deja.id, !deja.events?.length);
   }
 
   // ── 6. L'OFFRE CIBLE, OU LE POSTE VISÉ ────────────────────────────────────
@@ -432,15 +449,16 @@ export async function submitJobApplicationAction(
   // 8 par heure : très au-dessus d'un usage humain (postuler à plusieurs offres
   // d'affilée reste confortable), très en dessous de ce qui rendrait le spam
   // rentable une fois le captcha franchi.
-  const accepted = await checkRateLimit(`job-application:accepted:${ip}`, {
-    limit: 8,
-    windowSec: 3600,
-  });
+  //
+  // Un envoi non vérifié a son propre compteur.
+  const accepted = verifie
+    ? await checkRateLimit(`job-application:accepted:${ip}`, { limit: 8, windowSec: 3600 })
+    : await checkRateLimit(`job-application:non-verifie:${ip}`, { limit: 3, windowSec: 3600 });
   if (!accepted.allowed)
     return {
       ok: false,
       error:
-        "Vous avez déjà envoyé plusieurs candidatures dans l'heure. Réessayez plus tard — ou écrivez-nous à contact@axion-ia.com.",
+        "Plusieurs candidatures ont déjà été envoyées dans l'heure depuis cette connexion. Votre saisie est gardée : réessayez plus tard — ou écrivez-nous à contact@axion-ia.com.",
     };
 
   // 7quater. Écriture disque, maintenant qu'aucun refus ne peut plus survenir
@@ -480,7 +498,7 @@ export async function submitJobApplicationAction(
 
   let app: { id: string; submittedAt: Date };
   try {
-    app = await prisma.jobApplication.create({
+    const creation = {
       data: {
         ...(identite ? { id: identite } : {}),
         // `null` pour une spontanée : la colonne est nullable depuis la
@@ -542,14 +560,33 @@ export async function submitJobApplicationAction(
         landingPath: provenance.landingPath,
         ...(Object.keys(answers).length > 0 ? { answers: answers as Prisma.InputJsonValue } : {}),
       },
-    });
+    } satisfies Prisma.JobApplicationCreateArgs;
+    // Non vérifiée : la candidature et sa marque, ensemble ou pas du tout.
+    app = verifie
+      ? await prisma.jobApplication.create(creation)
+      : await prisma.$transaction(async (tx) => {
+          const creee = await tx.jobApplication.create(creation);
+          await consignerEvenement(
+            {
+              applicationId: creee.id,
+              type: "note",
+              authorId: null,
+              authorName: "Formulaire de candidature",
+              occurredAt: creee.submittedAt,
+              summary: RESUME_ANTISPAM_NON_VERIFIE,
+              meta: MARQUE_ANTISPAM,
+            },
+            tx,
+          );
+          return creee;
+        });
   } catch (err) {
     // Le même envoi, arrivé deux fois en même temps : l'autre l'a enregistré.
     // Les fichiers de CET essai-ci ne sont référencés par rien.
     if (identite && (err as { code?: unknown } | null)?.code === "P2002") {
       await deleteCv(cvStoragePath);
       await deleteCv(photoStoragePath);
-      return { ok: true, applicationId: identite };
+      return recue(identite, verifie);
     }
     Sentry.captureException(err, {
       tags: { action: "submitJobApplicationAction", locale },
@@ -603,7 +640,12 @@ export async function submitJobApplicationAction(
     // 9. Telegram (offres vidéo freelance : montage et
     // tournage) — catégorie séparée : salon 🎬 dédié, pas mélangée aux autres
     // candidatures.
-    await notify({
+    // Non vérifiée : l'alerte le dit, et leur nombre est plafonné (la console les montre toutes).
+    const alerter =
+      verifie ||
+      (await checkRateLimit("job-application:alerte-antispam", { limit: 10, windowSec: 3600 }))
+        .allowed;
+    const alerte: Parameters<typeof notify>[0] = {
       category:
         offer && isVideoFreelanceOffer(offer.slug)
           ? "VIDEO_EDITOR_APPLICATION_RECEIVED"
@@ -626,9 +668,17 @@ export async function submitJobApplicationAction(
         hasCv: Boolean(cvStoragePath),
         hasPhoto: Boolean(photoStoragePath),
         locale,
+        ...(verifie ? {} : { antispamNonVerifie: true as const }),
       },
       dedupKey: app.id,
-    }).catch(signaler);
+    };
+    if (alerter) await notify(alerte).catch(signaler);
+
+    // Non vérifiée : l'adresse saisie peut être celle d'un tiers, aucun e-mail automatique.
+    if (!verifie) {
+      revalidatePath(adminPath("fr", "contacts/candidatures"));
+      return recue(app.id, false);
+    }
 
     // 10. Accusé de réception au candidat.
     // 🔴 Gabarit DÉDIÉ depuis le 2026-08-13. Avant, on réutilisait
@@ -695,7 +745,7 @@ export async function submitJobApplicationAction(
   } catch (err) {
     signaler(err);
   }
-  return { ok: true, applicationId: app.id };
+  return recue(app.id, verifie);
 }
 
 /** Fenêtre pendant laquelle un second dépôt identique ne redonne pas d'accusé. */

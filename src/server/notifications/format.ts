@@ -475,6 +475,7 @@ function formatBody(event: NotificationEvent): string {
         // « Vidéaste freelance (F/H) » suffit à distinguer les deux offres : la
         // suite du titre (après le tiret long) est l'accroche de l'annonce.
         formatKV("Offre", p.offerTitle.split(" — ")[0]),
+        p.antispamNonVerifie ? formatKV("Anti-spam", "non vérifié") : null,
         formatKV("Voir en console", lienConsole(`contacts/candidatures/${p.applicationId}`)),
       ]
         .filter((v): v is string => v !== null)
@@ -489,6 +490,7 @@ function formatBody(event: NotificationEvent): string {
         p.city ? formatKV("Ville", p.city) : null,
         formatKV("CV", p.hasCv ? "joint ✅" : "non fourni"),
         p.hasPhoto ? formatKV("Photo", "jointe ✅") : null,
+        p.antispamNonVerifie ? formatKV("Anti-spam", "non vérifié") : null,
         formatKV("Voir en console", lienConsole(`contacts/candidatures/${p.applicationId}`)),
       ]
         .filter((v): v is string => v !== null)

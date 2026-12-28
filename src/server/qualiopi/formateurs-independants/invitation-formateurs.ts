@@ -26,6 +26,7 @@
 
 import { createHash } from "node:crypto";
 
+import { envoiAutomatiquePermis } from "@/lib/careers/antispam-non-verifie";
 import { FENETRE_ENVOI_PAR_DEFAUT, type RegleCampagne } from "@/lib/relances/campagne";
 import { prisma } from "@/lib/prisma";
 import type { DeclarationCampagne, FaitsCampagne } from "@/server/relances/registre-campagnes";
@@ -194,6 +195,7 @@ export async function passerInvitationsFormateurs(
       invitationFormateurAt: null,
       rattrapageAt: null,
       clotureSansSuiteAt: null,
+      AND: [envoiAutomatiquePermis()],
     },
     orderBy: { submittedAt: "asc" },
     take: 200,

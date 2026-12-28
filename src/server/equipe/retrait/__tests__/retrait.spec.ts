@@ -195,10 +195,17 @@ describe("lien de retrait : jeton", () => {
     expect(m.tm.updateMany).not.toHaveBeenCalled();
   });
 
-  it("Turnstile et limites sont exigés avant toute lecture", async () => {
-    m.turnstile.mockResolvedValue(false);
-    expect(await retirerParLien(entree())).toEqual({ ok: false, motif: "turnstile" });
-    m.turnstile.mockResolvedValue(true);
+  it.each([
+    ["absente", () => m.turnstile.mockResolvedValue(false), null],
+    ["refusée", () => m.turnstile.mockResolvedValue(false), "perime"],
+    ["en panne", () => m.turnstile.mockRejectedValue(new Error("x")), "ok"],
+  ])("🔴 vérification anti-spam %s : le retrait est fait", async (_nom, preparer, turnstile) => {
+    preparer();
+    expect(await retirerParLien(entree({ turnstile }))).toEqual({ ok: true, portee: "total" });
+    expect(m.tm.updateMany).toHaveBeenCalled();
+  });
+
+  it("les limites sont exigées avant toute lecture", async () => {
     m.rate.mockResolvedValue({ allowed: false });
     expect(await retirerParLien(entree())).toEqual({ ok: false, motif: "limite" });
     expect(m.tm.findUnique).not.toHaveBeenCalled();

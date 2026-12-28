@@ -29,6 +29,7 @@ import { getClientIp } from "@/lib/client-ip";
 import { peutOuvrirDossierCandidat } from "@/server/auth/habilitations";
 import { decryptPii } from "@/lib/pii-crypto";
 import { VIDEO_EDITOR_OFFER_SLUG } from "@/lib/careers/video-editor-offer";
+import { EVENEMENT_MARQUE } from "@/lib/careers/antispam-non-verifie";
 import { whereCandidatureFormateurFreelance } from "@/lib/careers/formateur-freelance-filtre";
 import type { JobApplicationStatus, Prisma } from "../../../prisma/generated/client";
 import { STATUTS_CANDIDATURE } from "@/content/recrutement/statuts";
@@ -140,6 +141,8 @@ export interface JobApplicationListItem {
   status: JobApplicationStatus;
   hasCv: boolean;
   needsAttention: boolean;
+  /** Vérification anti-spam non aboutie au dépôt. */
+  antispamNonVerifie?: boolean;
   submittedAt: Date;
 }
 
@@ -294,6 +297,7 @@ export async function listApplications(
     needsAttention: true,
     favoriAt: true,
     submittedAt: true,
+    events: { where: EVENEMENT_MARQUE, select: { id: true }, take: 1 },
   } as const;
 
   // ── DEUX CHEMINS, ET LE SECOND N'EST PAS UN LUXE ──────────────────────────
@@ -385,6 +389,7 @@ export async function listApplications(
     hasCv: ouvert ? Boolean(r.cvStoragePath) : false,
     needsAttention: r.needsAttention,
     favori: ouvert ? r.favoriAt != null : null,
+    antispamNonVerifie: (r.events?.length ?? 0) > 0,
     submittedAt: r.submittedAt,
   }));
 

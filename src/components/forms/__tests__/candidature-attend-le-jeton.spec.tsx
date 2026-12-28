@@ -73,10 +73,7 @@ const FORMULAIRES = [
   [
     "formateur indépendant",
     () => (
-      <FormulaireFormateurFreelance
-        offerId="11111111-1111-4111-8111-111111111111"
-        invitationAuto={false}
-      />
+      <FormulaireFormateurFreelance offerId="11111111-1111-4111-8111-111111111111" invitationAuto />
     ),
   ],
 ] as const;
@@ -105,24 +102,20 @@ describe.each(FORMULAIRES)("%s", (_nom, monter) => {
     expect(fd.get("firstName")).toBe("Prénom d'essai");
   });
 
-  it("sans jeton : rien ne part, la case à cocher RESTE, la saisie aussi, la consigne est claire", async () => {
-    const { prenom, form } = await remplirEtEnvoyer();
-    await avancer(9000);
+  it("🔴 sans jeton après l'attente : la candidature part quand même, et l'écran la dit reçue", async () => {
+    action.mockResolvedValue({ ok: true, applicationId: "ref", antispamNonVerifie: true });
+    await remplirEtEnvoyer();
+    await avancer(7000);
     expect(action).not.toHaveBeenCalled();
-    expect(remove).not.toHaveBeenCalled();
-    expect(rendus).toHaveLength(1);
-    const alerte = screen.getByRole("alert").textContent!;
-    expect(alerte).toMatch(/pas encore partie/);
-    expect(alerte).toMatch(/bloqueur/);
-    expect(alerte).toMatch(/rechargez/);
-    expect(prenom.value).toBe("Prénom d'essai");
-    // Le candidat coche enfin la case, et renvoie.
-    act(() => rendus[0]!.callback("jeton-de-la-case"));
-    fireEvent.submit(form);
-    await avancer(200);
-    expect((action.mock.calls[0]![1] as FormData).get("cf-turnstile-response")).toBe(
-      "jeton-de-la-case",
-    );
+    await avancer(2000);
+    expect(action).toHaveBeenCalledTimes(1);
+    const fd = action.mock.calls[0]![1] as FormData;
+    expect(fd.has("cf-turnstile-response")).toBe(false);
+    expect(fd.get("firstName")).toBe("Prénom d'essai");
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.getByRole("status").textContent).toMatch(/bien reçu/);
+    // Aucun e-mail automatique ne suivra : l'écran n'en promet pas.
+    expect(screen.getByRole("status").textContent).not.toMatch(/dans quelques minutes/);
   });
 
   it("une coupure pendant l'envoi jette le jeton, qui a pu être consommé", async () => {
@@ -156,28 +149,16 @@ describe.each(FORMULAIRES)("%s", (_nom, monter) => {
     expect(ids[2]).not.toBe(ids[0]);
   });
 
-  it("script bloqué puis débloqué : le renvoi réinjecte le script, sans recharger la page", async () => {
+  it("🔴 script bloqué : un seul clic suffit, sans consigne à suivre", async () => {
     delete window.turnstile;
-    const { form } = await remplirEtEnvoyer();
+    await remplirEtEnvoyer();
     act(() => void balise()!.dispatchEvent(new Event("error")));
     await avancer(200);
     // L'attente en cours a pu réinjecter le script elle-même : on le fait échouer aussi.
     act(() => void balise()?.dispatchEvent(new Event("error")));
     await avancer(9000);
-    expect(screen.getByRole("alert").textContent).toMatch(/bloqueur/);
-    expect(action).not.toHaveBeenCalled();
-
-    fireEvent.submit(form);
-    await avancer(100);
-    expect(balise()).not.toBeNull();
-    window.turnstile = api();
-    act(() => void balise()!.dispatchEvent(new Event("load")));
-    await avancer(100);
-    act(() => rendus[0]!.callback("jeton-apres-deblocage"));
-    await avancer(200);
-    expect((action.mock.calls[0]![1] as FormData).get("cf-turnstile-response")).toBe(
-      "jeton-apres-deblocage",
-    );
+    expect(action).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 });
 
