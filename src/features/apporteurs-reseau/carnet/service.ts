@@ -321,5 +321,7 @@ export async function effacerCarnet(apporteurId: string): Promise<boolean> {
   if (!carnetActif() || !FORME_UUID.test(apporteurId)) return false;
   await tracer(apporteurId, "tout_efface", {});
   await viderListeEtCarnet({ apporteurId });
+  // Une seconde fois : une personne ajoutée pendant l'effacement est effacée aussi.
+  await viderListeEtCarnet({ apporteurId });
   return true;
 }

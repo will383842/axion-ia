@@ -280,6 +280,22 @@ describe("relecture 5393-A", () => {
       }),
     ).toBe(0);
   }, 60_000);
+
+  it("aucune personne ne survit à « Tout effacer » fait en même temps", async () => {
+    for (let i = 0; i < 100; i++) {
+      const x = randomUUID();
+      const liste = cree(await ajouterEntreprise(x, { entreprise: "Une" }));
+      const ajout = new Promise((r) => setTimeout(r, i % 4)).then(() =>
+        ajouterPersonne(x, liste, { nom: "N" }),
+      );
+      await Promise.all([ajout, effacerCarnet(x)]);
+      expect(
+        await prisma.apporteurListeInterlocuteur.count({
+          where: { apporteurId: x, effaceLe: null },
+        }),
+      ).toBe(0);
+    }
+  }, 60_000);
 });
 
 describe("interrupteur éteint", () => {
