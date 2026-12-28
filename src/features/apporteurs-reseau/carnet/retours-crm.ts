@@ -37,6 +37,7 @@ export interface PersonneTransmise {
     readonly id: string;
     readonly apporteurId: string;
     readonly interlocuteurId: string | null;
+    readonly creeLe: Date;
   } | null;
   /** L'adresse en clair, seulement si elle correspond à l'empreinte envoyée par le CRM. */
   readonly adresse: string | null;
@@ -58,7 +59,7 @@ export async function trouverPersonneTransmise(
 ): Promise<PersonneTransmise> {
   const transmission = await prisma.apporteurTransmission.findUnique({
     where: { id: transmissionId },
-    select: { id: true, apporteurId: true, interlocuteurId: true },
+    select: { id: true, apporteurId: true, interlocuteurId: true, creeLe: true },
   });
   if (!empreinte) return { transmission, adresse: null };
 
@@ -100,12 +101,17 @@ interface FicheLiee {
 /**
  * Les AUTRES fiches de la même personne, chez tous les apporteurs : même nom, à la même adresse ou au
  * même numéro (règle du CRM). Une adresse ou un numéro partagés ne relient jamais deux noms ; nom de la
- * personne inconnu, ou prénom noté d'un seul côté : aucune (doute).
+ * personne inconnu, ou prénom noté d'un seul côté : aucune (doute). Fiche modifiée depuis l'envoi : elle
+ * peut porter quelqu'un d'autre que la personne transmise, aucune non plus.
  */
 async function autresFichesDeLaPersonne(p: PersonneTransmise): Promise<FicheLiee[]> {
   const designee = p.transmission?.interlocuteurId
     ? await prisma.apporteurListeInterlocuteur.findFirst({
-        where: { id: p.transmission.interlocuteurId, effaceLe: null },
+        where: {
+          id: p.transmission.interlocuteurId,
+          effaceLe: null,
+          modifieLe: { lte: p.transmission.creeLe },
+        },
         select: { id: true, nom: true, prenom: true, phoneHash: true },
       })
     : null;
@@ -160,7 +166,7 @@ export async function bloquerPersonneTransmise(p: PersonneTransmise): Promise<bo
   // La première date reste : un rejeu ne la déplace pas.
   const aBloquer = await prisma.apporteurListeInterlocuteur.findMany({
     where: { OR: cles, bloqueLe: null, effaceLe: null },
-    select: { id: true, apporteurId: true },
+    select: { id: true, apporteurId: true, modifieLe: true },
   });
   // Aucune fiche modifiée sans trace, chez quelque apporteur que ce soit.
   for (const f of aBloquer) {
@@ -168,11 +174,17 @@ export async function bloquerPersonneTransmise(p: PersonneTransmise): Promise<bo
       await tracer(f.apporteurId, "opposition_crm", { personneId: f.id });
     }
   }
-  const r = await prisma.apporteurListeInterlocuteur.updateMany({
-    where: { id: { in: aBloquer.map((f) => f.id) }, bloqueLe: null, effaceLe: null },
-    data: { bloqueLe: new Date() },
-  });
-  return t !== null || r.count > 0;
+  // `modifieLe` ne dit que les saisies de l'apporteur : le blocage ne le déplace pas.
+  const bloqueLe = new Date();
+  let bloquees = 0;
+  for (const { id, modifieLe } of aBloquer) {
+    const r = await prisma.apporteurListeInterlocuteur.updateMany({
+      where: { id, bloqueLe: null, effaceLe: null },
+      data: { bloqueLe, modifieLe },
+    });
+    bloquees += r.count;
+  }
+  return t !== null || bloquees > 0;
 }
 
 /** `false` : rien du carnet ne correspond. Chaque étape se rejoue sans effet de plus. */
