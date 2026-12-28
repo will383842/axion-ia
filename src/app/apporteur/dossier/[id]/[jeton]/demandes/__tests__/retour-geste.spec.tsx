@@ -17,12 +17,9 @@ const AUTRE = "1f1c2b3a-4d5e-4f60-8a7b-1c2d3e4f5a6b";
 const html = (n: React.ReactNode) => renderToStaticMarkup(n).replace(/&#x27;/g, "'");
 
 describe("adresse de retour", () => {
-  it("porte un code fermé et la demande ; propre après un succès", () => {
+  it("porte un code fermé, et la demande quand il y en a une", () => {
     expect(adresseRetourDemandes(ID, "jeton", { code: "geste_refuse", demandeId: DEMANDE })).toBe(
       `/apporteur/dossier/${ID}/jeton/demandes?geste=geste_refuse&demande=${DEMANDE}#demande-${DEMANDE}`,
-    );
-    expect(adresseRetourDemandes(ID, "jeton", { code: null, demandeId: DEMANDE })).toBe(
-      `/apporteur/dossier/${ID}/jeton/demandes#demande-${DEMANDE}`,
     );
     expect(adresseRetourDemandes(ID, "jeton", { code: "rappel_echec" })).toBe(
       `/apporteur/dossier/${ID}/jeton/demandes?geste=rappel_echec#retour-rappel`,

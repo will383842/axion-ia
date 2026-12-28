@@ -70,7 +70,6 @@ async function dossierSigne(fd: FormData) {
  * e-mails d'appel allumés pour un apporteur qui a une demande d'appel.
  */
 async function dossierAutorise(fd: FormData) {
-  if (!(await debitAutorise())) return null;
   const dossier = await dossierSigne(fd);
   if (!dossier) return null;
   if (await interrupteurEquipeActif(CLES_EQUIPE.gardeDemandes)) return dossier;
@@ -124,15 +123,17 @@ async function prendreDemandeAction(fd: FormData): Promise<ResultatGarde> {
 
 async function rappelAction(fd: FormData): Promise<ResultatGarde> {
   try {
+    if (!(await debitAutorise())) return refus(T.refus, "technique");
+    // Lien faux ou rappel éteint : la case n'est pas proposée, réponse neutre (code vide).
     const dossier = await dossierAutorise(fd);
     if (!dossier) return refus(T.refus);
     // Case non cochée = le navigateur n'envoie rien : décocher supprime le choix.
     const actif = fd.get("rappel") === "1";
     const ok = await choisirRappelGarde(dossier.id, actif);
     revalidatePath(PAGE, "page");
-    return ok ? { ok: true } : refus(T.refus);
+    return ok ? { ok: true } : refus(T.refus, "technique");
   } catch {
-    return refus(T.refus);
+    return refus(T.refus, "technique");
   }
 }
 
@@ -158,6 +159,7 @@ export async function formulaireGarde(fd: FormData): Promise<void> {
 /** Pour la case de rappel de la page des demandes : dit si le choix est enregistré. */
 export async function formulaireRappelGarde(fd: FormData): Promise<void> {
   const r = await rappelAction(fd);
+  if (!r.ok && !r.code) return;
   const adresse = adresseRetourDemandes(texte(fd, "id", 100), texte(fd, "jeton", 100), {
     code: r.ok ? "rappel_enregistre" : "rappel_echec",
   });

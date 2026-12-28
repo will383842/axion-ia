@@ -126,7 +126,9 @@ function Carte({
       <h2 className="font-serif text-[22px] font-medium">{entreprise}</h2>
       <p className="text-fg-soft mt-1 text-[16px]">{T.recue(jourLong(d.creeAt), hhmm(d.creeAt))}</p>
       <BlocRappel d={d} etat={etat} maintenant={maintenant} />
-      <RefusGeste lu={resultat} demandeId={d.id} />
+      {aucunAppelNote ? (
+        <RefusGeste lu={resultat} demandeId={d.id} essaiNote={!!d.essaiAt} />
+      ) : null}
       {aucunAppelNote ? (
         <BoutonRappel
           id={id}

@@ -66,6 +66,7 @@ export const TEXTES_DEMANDES = {
   // Retour d'un geste (`?geste=`) : une phrase par code de la liste fermée.
   gestes: {
     geste_refuse: "Votre geste n'a pas été enregistré. Réessayez dans un instant.",
+    essai_refuse: "Votre geste n'a pas été enregistré. Réessayez dans un instant.",
     geste_indisponible: "Cette fonction n'est pas disponible.",
     geste_emprunt: "Cette action doit être faite par l'apporteur lui-même.",
     rappel_enregistre: "Votre choix est enregistré.",

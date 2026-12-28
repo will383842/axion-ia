@@ -3,6 +3,7 @@
 
 export const CODES_GESTE = [
   "geste_refuse",
+  "essai_refuse",
   "geste_indisponible",
   "geste_emprunt",
   "rappel_enregistre",
@@ -23,14 +24,11 @@ export const ANCRE_RETOUR_RAPPEL = "retour-rappel";
 export function adresseRetourDemandes(
   id: string,
   jeton: string,
-  geste: { code: CodeGeste | null; demandeId?: string },
+  geste: { code: CodeGeste; demandeId?: string },
 ): string | null {
   if (!SEGMENT.test(id) || !SEGMENT.test(jeton)) return null;
   const demandeId = geste.demandeId && UUID.test(geste.demandeId) ? geste.demandeId : null;
-  const params = [
-    geste.code ? `geste=${geste.code}` : null,
-    geste.code && demandeId ? `demande=${demandeId}` : null,
-  ].filter(Boolean);
-  const ancre = demandeId ? `#demande-${demandeId}` : geste.code ? `#${ANCRE_RETOUR_RAPPEL}` : "";
-  return `/apporteur/dossier/${id}/${jeton}/demandes${params.length ? `?${params.join("&")}` : ""}${ancre}`;
+  const demande = demandeId ? `&demande=${demandeId}` : "";
+  const ancre = demandeId ? `demande-${demandeId}` : ANCRE_RETOUR_RAPPEL;
+  return `/apporteur/dossier/${id}/${jeton}/demandes?geste=${geste.code}${demande}#${ancre}`;
 }

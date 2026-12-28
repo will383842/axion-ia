@@ -249,7 +249,7 @@ describe("formulaires de la page : jamais de refus muet", () => {
     h.debit.mockResolvedValue({ allowed: false });
     await formulaireRappelPersonne(fd());
     await formulaireEssaiPersonne(fd());
-    expect(h.rediriger.mock.calls).toEqual([[refus("geste_refuse")], [refus("geste_refuse")]]);
+    expect(h.rediriger.mock.calls).toEqual([[refus("geste_refuse")], [refus("essai_refuse")]]);
   });
 
   it("réglage éteint : la phrase « pas disponible »", async () => {
@@ -258,8 +258,9 @@ describe("formulaires de la page : jamais de refus muet", () => {
     expect(h.rediriger).toHaveBeenCalledWith(refus("geste_indisponible"));
   });
 
-  it("succès : retour à une adresse propre, sans ancien message", async () => {
+  it("succès : aucune redirection, la carte dit le reste", async () => {
     await formulaireRappelPersonne(fd());
-    expect(h.rediriger).toHaveBeenCalledWith(`${PAGE}#demande-${DEMANDE}`);
+    await formulaireEssaiPersonne(fd());
+    expect(h.rediriger).not.toHaveBeenCalled();
   });
 });

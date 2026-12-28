@@ -6,9 +6,19 @@ import { TEXTES_DEMANDES as T } from "./textes-demandes";
 type GesteLu = { demandeId: string; geste?: CodeGeste } | null;
 
 /** Dans la carte d'une demande : le refus du dernier geste sur CETTE demande, sinon rien. */
-export function RefusGeste({ lu, demandeId }: { lu: GesteLu; demandeId: string }) {
-  const code = lu?.geste;
-  if (!code || !lu.demandeId || lu.demandeId.toLowerCase() !== demandeId.toLowerCase()) return null;
+export function RefusGeste({
+  lu,
+  demandeId,
+  essaiNote = false,
+}: {
+  lu: GesteLu;
+  demandeId: string;
+  /** L'essai est noté : un ancien refus de « J'ai essayé » ne s'affiche plus. */
+  essaiNote?: boolean;
+}) {
+  const code = essaiNote && lu?.geste === "essai_refuse" ? undefined : lu?.geste;
+  if (!code || !lu?.demandeId || lu.demandeId.toLowerCase() !== demandeId.toLowerCase())
+    return null;
   return (
     <p role="alert" className="bg-sand text-fg mt-3 rounded-2xl p-4 text-[18px] font-bold">
       {T.gestes[code]}
