@@ -138,7 +138,9 @@ describe("route des guides apporteurs", () => {
     const element = await r.default(props(SUJET));
     const { PageApporteurs } = await import("@/features/pages-apporteurs/gabarits/Page");
     const html = renderToStaticMarkup(await PageApporteurs(element.props));
-    expect(html).not.toMatch(/<footer|<main|mentions-legales/);
+    // Les données structurées citent la page de licence de l'image (mentions légales) : seul le HTML visible compte.
+    const visible = html.replace(/<script type="application\/ld\+json">.*?<\/script>/gs, "");
+    expect(visible).not.toMatch(/<footer|<main|mentions-legales/);
     // Aucune mise en page intermédiaire : la seule est celle de `[locale]`, qui porte en-tête et pied.
     const app = join(process.cwd(), "src/app/[locale]");
     for (const d of [
