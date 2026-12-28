@@ -92,7 +92,7 @@ async function apporteur(nom: string): Promise<string> {
 /** Une entreprise et une personne dans le carnet de cet apporteur. */
 async function contact(
   apporteurId: string,
-  saisie: { nom: string; email?: string; telephone?: string },
+  saisie: { nom: string; prenom?: string; email?: string; telephone?: string },
 ): Promise<string> {
   const e = await ajouterEntreprise(apporteurId, {
     entreprise: `Atelier ${randomUUID().slice(0, 8)}`,
@@ -444,6 +444,70 @@ describe("l'envoi", () => {
     expect(envois).toHaveLength(1);
     expect((await lignes(meme))[0]).toMatchObject(close);
     expect((await lignes(collegue))[0]).toMatchObject({ dernierCode: "queued" });
+  });
+
+  const bloquer = (id: string) =>
+    prisma.apporteurListeInterlocuteur.update({ where: { id }, data: { bloqueLe: new Date() } });
+
+  it("effacement EXÉCUTÉ par l'adresse : l'autre fiche, au seul numéro, ne part pas ensuite", async () => {
+    const email = `exec-${essai}@exemple.test`;
+    const telephone = numero(3);
+    await contact(b, { nom: "Exécutée", email, telephone });
+    const p = await contact(a, { nom: "Exécutée", telephone });
+    const collegue = await contact(a, { nom: "Voisine", telephone });
+    await transmettreContact(a, p, true);
+    await transmettreContact(a, collegue, true);
+    await registre(email, { effacementDemandeLe: new Date() });
+    await viderListeEtCarnet({ emailHash: hashEmailForLookup(email)! });
+    await passer();
+    expect((await lignes(p))[0]).toMatchObject(close);
+    expect((await lignes(collegue))[0]).toMatchObject({ dernierCode: "queued" });
+    // Datée seulement : la saisie de l'autre apporteur reste.
+    const autre = await prisma.apporteurListeInterlocuteur.findUniqueOrThrow({ where: { id: p } });
+    expect(autre).toMatchObject({ effaceLe: null });
+    expect(decryptPii(autre.nom)).toBe("Exécutée");
+  });
+
+  it.each([
+    ["d'un bloc", { nom: "Jean Dupond" }],
+    ["inversé", { nom: "Jean", prenom: "Dupond" }],
+    ["initiale", { nom: "Dupond", prenom: "J." }],
+  ])("nom noté %s, même numéro : retenue, copies gardées", async (cas, saisie) => {
+    const telephone = numero(cas.length % 10);
+    const p = await contact(a, { ...saisie, telephone });
+    await transmettreContact(a, p, true);
+    const [avant] = await lignes(p);
+    await bloquer(await contact(b, { nom: "Dupond", prenom: "Jean", telephone }));
+    await passer();
+    expect(envois).toHaveLength(0);
+    expect((await lignes(p))[0]).toMatchObject({ ...close, chargeChiffree: avant!.chargeChiffree });
+  });
+
+  it("adresse corrigée après le geste, la nouvelle est au registre : rien ne part", async () => {
+    const neuve = `neuve-${essai}@exemple.test`;
+    const p = await contact(a, { nom: "Corrigée", email: `vieille-${essai}@exemple.test` });
+    await transmettreContact(a, p, true);
+    await modifierPersonne(a, p, { nom: "Corrigée", email: neuve });
+    await registre(neuve);
+    await passer();
+    expect(envois).toHaveLength(0);
+  });
+
+  it("une fiche au nom illisible au même numéro n'arrête pas le passage", async () => {
+    const telephone = numero(4);
+    const abimee = await contact(b, { nom: "Abîmée", telephone });
+    const { nom } = await prisma.apporteurListeInterlocuteur.findUniqueOrThrow({
+      where: { id: abimee },
+    });
+    const ecrire = (v: string | null) =>
+      prisma.apporteurListeInterlocuteur.update({ where: { id: abimee }, data: { nom: v } });
+    await ecrire(nom!.slice(0, -4) + (nom!.endsWith("0000") ? "1111" : "0000"));
+    const p = await contact(a, { nom: "Saine", telephone });
+    await transmettreContact(a, p, true);
+    const bilan = await passer();
+    await ecrire(nom);
+    expect(bilan.arret).toBeNull();
+    expect((await lignes(p))[0]).toMatchObject({ etat: "envoyee", dernierCode: "queued" });
   });
 
   it("contrat terminé : close pour de bon, copie gardée ; une autre continue de partir", async () => {

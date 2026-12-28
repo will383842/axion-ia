@@ -349,8 +349,14 @@ export async function reserverEnvoi(
  * Close : le CRM l'a reçue, ou elle ne doit plus partir (opposition). Dans les deux cas l'apporteur
  * lit le même « Transmis le » : un refus ne se montre jamais.
  */
-export async function marquerEnvoyee(id: string, code: string, maintenant: Date): Promise<void> {
-  const oppose = code === RETENUE || code === "opposee";
+export async function marquerEnvoyee(
+  id: string,
+  code: string,
+  maintenant: Date,
+  /** Personne seulement rapprochée (numéro, nom) : la copie se garde, elle n'a peut-être rien demandé. */
+  garderCopie = false,
+): Promise<void> {
+  const oppose = !garderCopie && (code === RETENUE || code === "opposee");
   await prisma.apporteurTransmission.updateMany({
     where: { id, etat: "a_envoyer", effaceLe: null },
     data: {

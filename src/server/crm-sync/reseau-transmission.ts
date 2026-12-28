@@ -156,8 +156,10 @@ async function passer(maintenant: Date, bilan: BilanTransmissions): Promise<void
       bilan.terminees += 1;
       continue;
     }
-    if (prise === "bloquee" || (await personneRetenue(corps))) {
-      await marquerEnvoyee(ligne.id, RETENUE, new Date());
+    const retenue =
+      prise === "bloquee" ? "certaine" : await personneRetenue(corps, ligne.interlocuteurId);
+    if (retenue) {
+      await marquerEnvoyee(ligne.id, RETENUE, new Date(), retenue === "rapprochee");
       bilan.retenues += 1;
       continue;
     }
@@ -189,7 +191,7 @@ async function passer(maintenant: Date, bilan: BilanTransmissions): Promise<void
       kind: "reseau_refus",
       nature: "transmission_apporteur_absent",
       count: signales,
-      detail: `contacts transmis en attente depuis plus de 3 jours (apporteur inconnu ou inactif au CRM) : ${signales}`,
+      detail: `apporteurs inconnus ou inactifs au CRM, contacts en attente depuis plus de 3 jours : ${signales}`,
     });
   }
 }
