@@ -26,6 +26,7 @@ import { lienOnglet, type ContexteEspace } from "../_vues/contexte";
 import { Carte } from "./blocs/Carte";
 import { EtatErreur } from "./blocs/EtatErreur";
 import { EtatVide } from "./blocs/EtatVide";
+import { annuaireOuvert } from "./entreprises/lire-onglets";
 import { OngletsEntreprises } from "./entreprises/OngletsEntreprises";
 import { TEXTES_ENTREPRISES as T } from "./textes-v10/entreprises";
 
@@ -277,8 +278,11 @@ export function VueDemandesV10({
   refus = null,
   resultat = null,
   messageDisponible = true,
+  avecCarnet = false,
 }: {
   dossier: DossierVue;
+  /** « Mon carnet » ouvert pour lui (`carnetOuvertPour`), calculé par la page. */
+  avecCarnet?: boolean;
   /** `null` : la lecture a échoué (état d'erreur avec « Réessayer »). */
   demandes: DemandeEspace[] | null;
   maintenant: Date;
@@ -306,7 +310,13 @@ export function VueDemandesV10({
       titre={T.demandesTitre}
     >
       <div className="mt-4 space-y-6">
-        <OngletsEntreprises contexte={contexte} actif="demandes" avecDemandes />
+        <OngletsEntreprises
+          contexte={contexte}
+          actif="demandes"
+          avecDemandes
+          avecTrouver={annuaireOuvert(dossier)}
+          avecCarnet={avecCarnet}
+        />
         <EncartAvenantAppel etat={encartAppel} base={contexte.base} corps18 />
         {demandes === null ? null : <EntetesDemandes demandes={demandes} maintenant={maintenant} />}
         {demandes?.some((d) => d.garde) ? (

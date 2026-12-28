@@ -10,6 +10,7 @@ const h = vi.hoisted(() => ({
   lectures: vi.fn(),
   calcul: vi.fn(async (..._a: unknown[]) => "disponible" as string),
   zsets: new Map<string, Map<string, number>>(),
+  valeurs: new Map<string, { v: string; fin: number }>(),
   panneMemoire: false,
   debit: { allowed: true, panne: false },
   debits: [] as { cle: string; limit: number; surPanne?: string }[],
@@ -63,6 +64,13 @@ vi.mock("@/lib/redis", () => {
             ops.push(() => (ensemble(c).has(m) ? 0 : (ensemble(c).set(m, t), 1))),
           zcard: (c: string) => ops.push(() => ensemble(c).size),
           pexpire: () => ops.push(() => 1),
+          set: (c: string, v: string, _px: string, ms: number, nx: string) =>
+            ops.push(() => {
+              if (nx === "NX" && (h.valeurs.get(c)?.fin ?? 0) > Date.now()) return null;
+              h.valeurs.set(c, { v, fin: Date.now() + ms });
+              return "OK";
+            }),
+          get: (c: string) => ops.push(() => h.valeurs.get(c)?.v ?? null),
           exec: async () => {
             if (h.panneMemoire) throw new Error("coupé");
             return ops.map((op) => [null, op()]);
@@ -108,6 +116,7 @@ beforeEach(() => {
   h.panneMemoire = false;
   h.debit = { allowed: true, panne: false };
   h.zsets.clear();
+  h.valeurs.clear();
   h.debits.length = 0;
   h.jourPlein = false;
   h.duree.mockClear();
@@ -191,6 +200,7 @@ describe("chaque essai est neuf", () => {
       string,
       string
     >[];
+    for (const e of entetes) expect(e["Content-Type"]).toBe("application/json");
     expect(entetes.map((e) => e["X-Espace-Timestamp"])).toEqual(instants);
     expect(new Set(entetes.map((e) => e["X-Espace-Nonce"])).size).toBe(6);
     expect(new Set(entetes.map((e) => e["X-Espace-Signature"])).size).toBe(6);
@@ -386,5 +396,50 @@ describe("plafonds", () => {
   it("mémoire partagée coupée : refus", async () => {
     h.panneMemoire = true;
     expect(await rechercherEntreprises("a", demande)).toEqual({ etat: "indisponible" });
+  });
+});
+
+describe("suivi dans le temps", () => {
+  const dispo = async (id: string) => {
+    const r = await lireFicheEntreprise(id, SIRET);
+    return r.etat === "ok" ? r.fiche.disponibilite : r.etat;
+  };
+  beforeEach(() => {
+    crm = repondre(200, { ...FICHE, siren: SIRET.slice(0, 9), siret: SIRET });
+    vi.useFakeTimers({ toFake: ["Date"] });
+  });
+
+  it("la réponse montrée ne change pas avant 24 h, même relue, puis se met à jour", async () => {
+    const debut = Date.now();
+    expect(await dispo("a")).toBe("disponible");
+    h.calcul.mockResolvedValue("non_disponible");
+    for (const heures of [1, 12, 23.9]) {
+      vi.setSystemTime(debut + heures * 3_600_000);
+      expect(await dispo("a")).toBe("disponible");
+    }
+    vi.setSystemTime(debut + 24.1 * 3_600_000);
+    expect(await dispo("a")).toBe("non_disponible");
+  });
+
+  it("« Déjà à vous » est toujours à jour ; un autre apporteur n'en est pas touché", async () => {
+    expect(await dispo("a")).toBe("disponible");
+    h.calcul.mockImplementation(async (id: unknown) =>
+      id === "a" ? "deja_a_vous" : "non_disponible",
+    );
+    expect(await dispo("a")).toBe("deja_a_vous");
+    expect(await dispo("b")).toBe("non_disponible");
+  });
+
+  it("mémoire abîmée : rien n'est montré, jamais la réponse fraîche", async () => {
+    await dispo("a");
+    for (const [cle, x] of h.valeurs) h.valeurs.set(cle, { ...x, v: "abîmée" });
+    h.calcul.mockResolvedValue("non_disponible");
+    expect(await dispo("a")).toBe("indisponible");
+  });
+
+  it("aucun numéro dans la mémoire", async () => {
+    await dispo("a");
+    expect([...h.valeurs.keys()]).toHaveLength(1);
+    expect([...h.valeurs.keys()].join()).not.toContain(SIRET.slice(0, 9));
   });
 });
