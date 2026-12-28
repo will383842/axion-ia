@@ -172,7 +172,7 @@ export async function BlocFacturesRecues({
               <p className={PETIT}>
                 {f.statut === "a_controler"
                   ? `Facture n° ${f.numero} reçue le ${jour(f.recueLe)}, à contrôler.`
-                  : `Facture conforme (${f.reference}). À virer avant le ${f.echeanceLe ? jour(virerAuPlusTard(f.echeanceLe)) : "?"} : voir « ${versementMensuelActif() ? "Versement du mois" : "Virements à faire"} ».`}
+                  : `Facture conforme (${f.reference}). À virer avant le ${f.echeanceLe ? jour(virerAuPlusTard(f.echeanceLe)) : "?"} : voir ${versementMensuelActif() ? "le versement du mois" : "« Virements à faire »"}.`}
               </p>
               <p className={PETIT}>
                 Datée du {jour(f.dateFacture)} · {euros(f.totalHtCents)} HT ·{" "}

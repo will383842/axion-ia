@@ -258,7 +258,7 @@ async function annoncerReductionAvantVirement(
   const reste = (await lireVirementsAFaire().catch(() => [])).find((v) => v.numero === facture);
   const nouveau = reste
     ? ` Nouveau montant à virer : ${euros(reste.totalCents)} (il remplace celui déjà annoncé).`
-    : ` Le montant à virer a changé : relisez « ${versementMensuelActif() ? "Versement du mois" : "Virements à faire"} » avant de virer.`;
+    : ` Le montant à virer a changé : relisez ${versementMensuelActif() ? "le versement du mois" : "« Virements à faire »"} avant de virer.`;
   await alerteInterne({
     jobId: `apporteur-avoir-partiel-${numero}`,
     code: "apporteur_avoir_partiel_a_envoyer",

@@ -29,4 +29,20 @@ describe("VueEnsemble — tunnels sans questionnaire", () => {
     }
     expect(ligne("Questionnaire nu")).not.toContain("onglet");
   });
+
+  it.each([true, false])("« Tunnel apporteurs » ouvert au rôle : %s", (avecApporteurs) => {
+    const html = renderToStaticMarkup(
+      VueEnsemble({
+        synthese: agregerTunnels([]),
+        jours: 30,
+        lignes: 0,
+        tronquee: false,
+        adminPrefix: "x",
+        avecApporteurs,
+      }),
+    );
+    expect(html).toContain("Recrutement d&#x27;apporteurs");
+    expect(html.includes('href="/fr/x/tunnels/apporteurs"')).toBe(avecApporteurs);
+    expect(html.includes("non mesuré ici")).toBe(!avecApporteurs);
+  });
 });

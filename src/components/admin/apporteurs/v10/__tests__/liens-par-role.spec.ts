@@ -21,7 +21,8 @@ const lire = (f: string) => readFileSync(join(CONSOLE, f), "utf8");
 
 /** Les droits réels des pages, relus par le parcours des six rôles. */
 const refusee = (role: string, chemin: string): boolean => {
-  if (chemin === "/imprimes/trame-apporteur") return !peutVoirLesAppels(role);
+  if (chemin === "/imprimes/trame-apporteur")
+    return !peutVoirLesAppels(role) || !peutOuvrirRubriqueApporteurs(role);
   if (chemin === "/apporteurs/documents" || chemin === "/apporteurs/modeles-emails")
     return !peutEngager(role, "contresigner");
   if (chemin === "/apporteurs/challenges") return false;

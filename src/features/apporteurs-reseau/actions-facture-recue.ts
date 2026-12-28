@@ -139,8 +139,8 @@ export async function declarerConformeAction(
       saisieEtControleParLaMemePersonne: r.memePersonne === true,
     });
     rafraichir();
-    const liste = versementMensuelActif() ? "Versement du mois" : "Virements à faire";
-    return { etat: "ok", message: `Facture conforme : elle est dans « ${liste} ».` };
+    const liste = versementMensuelActif() ? "le versement du mois" : "« Virements à faire »";
+    return { etat: "ok", message: `Facture conforme : elle est dans ${liste}.` };
   } catch (err) {
     return technique(err, "apporteurs-facture-recue-conforme");
   }
