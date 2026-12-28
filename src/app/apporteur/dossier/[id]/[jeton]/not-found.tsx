@@ -8,6 +8,9 @@ import { espaceV10Actif } from "@/features/apporteurs-reseau/design-v10/interrup
 import { LienMalForme } from "./_v10/acces/EcranAcces";
 import { Coquille, EcranInvalide } from "./Coquille";
 
+/** Marque le document d'erreur pour le message sans JavaScript (`MessageSansScript`). */
+export const metadata = { other: { "axion-lien-introuvable": "1" } };
+
 export default function DossierIntrouvable() {
   if (espaceV10Actif()) return <LienMalForme />;
   return (

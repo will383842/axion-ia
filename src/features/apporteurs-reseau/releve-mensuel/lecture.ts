@@ -10,6 +10,7 @@
  * (le worker l'atteint par `tsx`).
  */
 import { PREFIXES_GEL_RECOMPTE } from "../challenge-regles";
+import { lireEcheancesRecues } from "../facture-recue-lecture";
 import { explicationsDesPrimes, facturesClientDesLignes } from "../prime-challenge";
 import { prisma } from "@/lib/prisma";
 
@@ -154,6 +155,12 @@ export async function lireEntreeReleve(
   ]);
   const parFacture = new Map(factures.map((f) => [f.id, f]));
 
+  // Factures reçues de la personne : son numéro et l'échéance fixée au contrôle.
+  const recues = await lireEcheancesRecues(
+    brutes.flatMap((c) => (c.autofactureNumero ? [c.autofactureNumero] : [])),
+    true,
+  );
+
   const commissions: CommissionLue[] = brutes.map((c) => {
     const f = parFacture.get(c.factureId);
     return {
@@ -182,6 +189,9 @@ export async function lireEntreeReleve(
       majAt: c.majAt,
       regleAppliquee: c.regleAppliquee,
       versionContrat: c.versionContrat,
+      ...(c.autofactureNumero && recues.has(c.autofactureNumero)
+        ? { recue: recues.get(c.autofactureNumero)! }
+        : {}),
       ...(primes.has(c.id) ? { prime: primes.get(c.id)! } : {}),
     };
   });

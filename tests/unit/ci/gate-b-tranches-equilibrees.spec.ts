@@ -38,6 +38,11 @@
  * `refonte/glossaire` de T4 en T5, `refonte/faq-aiact` de T2 en T5. Les valeurs ci-dessous viennent de ces trois
  * runs et d'un simulateur (T3 réelle connue sur un seul run), à confirmer sur les premières CI.
  *
+ * RECALAGE (2026-12-27, SIX tranches) sur les runs 52159805233, 52158054981 et 52158049803 : étape « Playwright
+ * suite » (« N passed »), moyenne : T1 578 s, T2 540 s, T3 590 s, T4 600 s, T5 484 s ; les groupes de chaque tranche
+ * sont remis à l'échelle sur ce total (le détail par fichier n'est pas dans les journaux). Charges prévues de T1 à T6 :
+ * 494, 485, 508, 496, 485 et 492 s, à confirmer sur les premières CI.
+ *
  * Sources PLUS ANCIENNES des durées (net = durée du job − ~150 s de mise en place, soit services, checkout,
  * install, Playwright, build restauré) :
  *  - durée des anciens jobs « Gate B · tranche N (6 en tout) » : `gh run view` / API jobs, runs de
@@ -64,58 +69,58 @@ const RACINE = "/home/runner/work/axion-ia/axion-ia/tests/e2e/";
  * garde vérifie le filtre et la charge estimée du groupe, pas chaque spec. Durées ESTIMÉES.
  */
 const GROUPES: { nom: string; fichier: string; secondes: number }[] = [
-  { nom: "le reste (a11y-admin, gabarits, i18n…)", fichier: "a11y-admin.spec.ts", secondes: 359 },
+  { nom: "le reste (a11y-admin, gabarits, i18n…)", fichier: "a11y-admin.spec.ts", secondes: 349 },
   {
     nom: "apporteurs-ui/12-, 15-, 16-, 17- hors console, 18-",
     fichier: "apporteurs-ui/15-console-commissions.spec.ts",
-    secondes: 235,
+    secondes: 229,
   },
   {
     nom: "refonte/[a-g] hors faq-aiact, glossaire et guide-ia",
     fichier: "refonte/audit.spec.ts",
-    secondes: 349,
+    secondes: 391,
   },
   {
     nom: "apporteurs-ui/27- et 31- (même verrou)",
     fichier: "apporteurs-ui/27-demandes-depuis-page.spec.ts",
-    secondes: 133,
+    secondes: 149,
   },
   {
     nom: "flows/, equipe-*, qualiopi/ sauf public-routes",
     fichier: "flows/admin-auth.spec.ts",
-    secondes: 187,
+    secondes: 213,
   },
   {
     nom: "apporteurs-ui/ 00 à 14 (hors 12) et 19",
     fichier: "apporteurs-ui/03-rdv-validation.spec.ts",
-    secondes: 127,
+    secondes: 145,
   },
-  { nom: "score-ia-pme, smoke, sprint-a", fichier: "smoke.spec.ts", secondes: 24 },
-  { nom: "visibilite*", fichier: "visibilite-console.spec.ts", secondes: 180 },
-  { nom: "refonte/ hors [a-g]", fichier: "refonte/presse.spec.ts", secondes: 237 },
-  { nom: "qualiopi/public-routes", fichier: "qualiopi/public-routes.spec.ts", secondes: 219 },
+  { nom: "score-ia-pme, smoke, sprint-a", fichier: "smoke.spec.ts", secondes: 27 },
+  { nom: "visibilite*", fichier: "visibilite-console.spec.ts", secondes: 205 },
+  { nom: "refonte/ hors [a-g]", fichier: "refonte/presse.spec.ts", secondes: 259 },
+  { nom: "qualiopi/public-routes", fichier: "qualiopi/public-routes.spec.ts", secondes: 240 },
   {
     nom: "apporteurs-ui/29-parcours-appel-gestes",
     fichier: "apporteurs-ui/29-parcours-appel-gestes.spec.ts",
-    secondes: 92,
+    secondes: 101,
   },
   {
     nom: "apporteurs-ui/17-console-*",
     fichier: "apporteurs-ui/17-console-toutes-les-pages.spec.ts",
-    secondes: 138,
+    secondes: 124,
   },
   {
     nom: "apporteurs-ui/20- à 39- sauf 27, 31 et 29-gestes",
     fichier: "apporteurs-ui/29-parcours-appel-offre.spec.ts",
-    secondes: 186,
+    secondes: 167,
   },
-  { nom: "refonte/glossaire", fichier: "refonte/glossaire-ressources.spec.ts", secondes: 70 },
-  { nom: "refonte/faq-aiact", fichier: "refonte/faq-aiact.spec.ts", secondes: 50 },
-  { nom: "refonte/guide-ia", fichier: "refonte/guide-ia.spec.ts", secondes: 14 },
+  { nom: "refonte/glossaire", fichier: "refonte/glossaire-ressources.spec.ts", secondes: 63 },
+  { nom: "refonte/faq-aiact", fichier: "refonte/faq-aiact.spec.ts", secondes: 45 },
+  { nom: "refonte/guide-ia", fichier: "refonte/guide-ia.spec.ts", secondes: 13 },
   {
     nom: "visite-ui (en parallèle des parcours sous verrou)",
     fichier: "visite-ui-console-apporteurs.spec.ts",
-    secondes: 82,
+    secondes: 73,
   },
 ];
 
@@ -140,7 +145,7 @@ function charges() {
   return c;
 }
 
-describe("Gate B : les cinq tranches ont une charge estimée proche", () => {
+describe("Gate B : les six tranches ont une charge estimée proche", () => {
   it("chaque groupe mesuré tombe dans UNE tranche", () => {
     for (const g of GROUPES) expect(tranchesDe(g.fichier), g.nom).toHaveLength(1);
   });

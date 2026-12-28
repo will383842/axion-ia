@@ -11,7 +11,7 @@ import {
   type RoleEspaceClient,
 } from "@/server/qualiopi/espace-client/acces-membre";
 
-import { tracerAcces } from "./journal";
+import { acteurConsole, tracerAcces } from "./journal";
 import { creerLien, envoyerOuEteindre, refusDeLien, type Remise } from "./liens";
 import {
   effacementDemande,
@@ -71,12 +71,9 @@ export async function retirerPuisRecreer(
 ): Promise<MembreComplet> {
   const { ancienId, ...data } = e;
   if (ancienId !== null) {
-    await retirerMembresEspaceClient(tx, { clientId: e.clientId, id: ancienId }, "retrait");
-    await tracerAcces(tx, {
-      action: "membre_retire",
-      clientId: e.clientId,
-      membreId: ancienId,
-    });
+    // Ce retrait écrit lui-même sa trace.
+    const vise = { clientId: e.clientId, id: ancienId };
+    await retirerMembresEspaceClient(tx, vise, "retrait", e.invitePar);
   }
   return tx.espaceClientMembre.create({ data, select: SELECT_MEMBRE });
 }
@@ -149,11 +146,13 @@ export async function inviterMembre(e: {
       ancienId: ancien?.id ?? null,
     });
     const jeton = await creerLien(tx, membre.id, "invitation");
-    await tracerAcces(tx, {
-      action: "membre_invite",
+    const trace = {
       clientId: e.clientId,
       membreId: membre.id,
-    });
+      acteur: acteurConsole(e.invitePar),
+    };
+    await tracerAcces(tx, { ...trace, action: "membre_invite", role: e.role });
+    await tracerAcces(tx, { ...trace, action: "lien_envoye" });
     const ancienRole = ancien?.role ?? null;
     return { ok: true, membre, jeton, adresse: adresse.email, ancienRole } as const;
   });

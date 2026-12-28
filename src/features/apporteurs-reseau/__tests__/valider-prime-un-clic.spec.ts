@@ -124,7 +124,12 @@ vi.mock("../contrat-primes", () => ({
   contratCouvreLesPrimes: (v: string | null) => v === "2.8",
 }));
 vi.mock("../siret-apporteur", () => ({ siretDe: vi.fn(async () => h.siret) }));
-vi.mock("../challenge-constat", () => ({ recompterPrime: vi.fn(async () => h.recompte) }));
+vi.mock("../challenge-constat", () => ({
+  recompterPrime: vi.fn(async () => h.recompte),
+  // Lot 5-D5 : relu avant et sous le verrou, niveaux allumés ; aucune autre prime ici.
+  journeesTenuesAilleurs: async () => new Map(),
+  verrouDesVentes: async () => undefined,
+}));
 vi.mock("../origine-vente", () => ({ preuveEcarteeSousVerrou: async () => h.venteRetiree }));
 vi.mock("../challenge-controle-comptage", () => ({
   controlerComptage: vi.fn(async () => h.controle),
@@ -344,7 +349,13 @@ describe("validerPrime : un clic, une commission", () => {
     process.env.APPORTEUR_CHALLENGES_PALIERS_ENABLED = "true";
     expect(await validerPrime(PRIME, true)).toMatchObject({ ok: false, code: "technique" });
     expect(h.commissions).toHaveLength(0);
-    delete process.env.APPORTEUR_CHALLENGES_PALIERS_ENABLED;
+    // Même réglage, vente non retirée : la prime se valide. Le refus vient donc bien de l'origine.
+    h.venteRetiree = false;
+    expect(await validerPrime(PRIME, true)).toEqual({ ok: true });
+  });
+
+  it("vente retirée, niveaux éteints : l'origine n'est pas regardée", async () => {
+    h.venteRetiree = true;
     expect(await validerPrime(PRIME, true)).toEqual({ ok: true });
   });
 

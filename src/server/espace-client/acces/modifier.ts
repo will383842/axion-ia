@@ -24,7 +24,7 @@ import {
   type RaisonDeDoute,
 } from "./confirmation-adresse";
 import { retirerPuisRecreer } from "./inviter";
-import { tracerAcces } from "./journal";
+import { acteurConsole, tracerAcces } from "./journal";
 import { creerLien, envoyerOuEteindre, refusDeLien, type Remise } from "./liens";
 import {
   effacementDemande,
@@ -73,6 +73,10 @@ interface Vise {
   readonly clientId: string;
   readonly membreId: string;
 }
+/** Le compte de la console qui fait le geste : le journal le garde. */
+interface Geste extends Vise {
+  readonly acteurId: string;
+}
 
 /** Le membre sous verrou, s'il a encore accès à CETTE fiche. */
 async function membreVivant(tx: Tx, e: Vise): Promise<MembreComplet | Refus> {
@@ -101,7 +105,7 @@ async function adresseInvitee(tx: Tx, membreId: string, empreinte: string): Prom
 
 /** Le rôle se relit à chaque requête : l'effet est immédiat, sans fermer la connexion. */
 export async function changerRole(
-  e: Vise & { readonly role: string },
+  e: Geste & { readonly role: string },
 ): Promise<{ readonly ok: true; readonly change: boolean } | Refus> {
   const role = ROLES_ESPACE_CLIENT.find((r): r is RoleEspaceClient => r === e.role);
   if (!role) return non("role_inconnu");
@@ -120,6 +124,8 @@ export async function changerRole(
       action: "role_change",
       clientId: e.clientId,
       membreId: membre.id,
+      acteur: acteurConsole(e.acteurId),
+      role,
     });
     return { ok: true, change: true } as const;
   });
@@ -133,7 +139,7 @@ async function refusDEnvoi(tx: Tx, membre: MembreComplet): Promise<RefusModifica
   return ficheOuvrable(membre.client) ? null : "fiche_sans_espace";
 }
 
-export async function renvoyerLien(e: Vise): Promise<({ readonly ok: true } & Remise) | Refus> {
+export async function renvoyerLien(e: Geste): Promise<({ readonly ok: true } & Remise) | Refus> {
   const cree = await prisma.$transaction(async (tx) => {
     const membre = await membreVivant(tx, e);
     if (estRefus(membre)) return membre;
@@ -158,6 +164,7 @@ export async function renvoyerLien(e: Vise): Promise<({ readonly ok: true } & Re
       action: "lien_envoye",
       clientId: e.clientId,
       membreId: membre.id,
+      acteur: acteurConsole(e.acteurId),
     });
     return { ok: true, membre, jeton, adresse } as const;
   });
@@ -229,14 +236,8 @@ async function refermerSiEffacementDemande(
   const portees = await empreintesDeLaPersonne(prisma, contactId);
   if (!(await effacementDemande(prisma, [membre.emailHash, ...portees]))) return false;
   const vise = { clientId: membre.clientId, id: membre.id };
-  await prisma.$transaction(async (tx) => {
-    await retirerMembresEspaceClient(tx, vise, "effacement");
-    await tracerAcces(tx, {
-      action: "membre_retire",
-      clientId: membre.clientId,
-      membreId: membre.id,
-    });
-  });
+  // Personne n'a demandé ce retrait à la console : il se trace au nom du système.
+  await prisma.$transaction((tx) => retirerMembresEspaceClient(tx, vise, "effacement"));
   return true;
 }
 
@@ -250,13 +251,12 @@ async function refermerSiEffacementDemande(
  * retiré reste retiré : la page affichée était périmée, un collègue vient de le couper.
  */
 export async function changerAdresse(
-  e: Vise & {
+  e: Geste & {
     readonly email: string;
     /** La seconde saisie, exigée si l'adresse est nouvelle pour cette personne. */
     readonly emailRepete: string;
     readonly inviter: boolean;
     readonly rouvrir: boolean;
-    readonly acteurId: string;
     /** Le sceau rendu par un premier essai, si l'administrateur a coché « j'ai vérifié ». */
     readonly confirmation: string | null;
   },
@@ -363,12 +363,16 @@ export async function changerAdresse(
       invitePar: e.acteurId,
       ancienId: vivant ? ancien.id : null,
     });
-    await tracerAcces(tx, {
-      action: "adresse_changee",
+    const trace = {
       clientId: e.clientId,
       membreId: membre.id,
-    });
+      acteur: acteurConsole(e.acteurId),
+    };
+    // Rouvrir donne un accès à quelqu'un qui n'en avait plus : le journal doit le dire, avec le rôle.
+    if (!vivant) await tracerAcces(tx, { ...trace, action: "membre_invite", role });
+    await tracerAcces(tx, { ...trace, action: "adresse_changee" });
     const jeton = inviter ? await creerLien(tx, membre.id, "invitation", maintenant) : null;
+    if (jeton !== null) await tracerAcces(tx, { ...trace, action: "lien_envoye" });
     return { ok: true, membre, contactId, jeton } as const;
   });
   if (!fait.ok) return fait;

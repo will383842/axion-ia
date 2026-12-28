@@ -15,6 +15,8 @@ const h = vi.hoisted(() => ({
   examen: [] as unknown[],
   nonCouvertes: null as string[] | null,
   attente: null as string | null,
+  prime: false,
+  palier: "",
 }));
 
 vi.mock("@/server/auth/garde-page", () => ({
@@ -128,6 +130,15 @@ vi.mock("@/features/apporteurs-reseau/commissions", () => ({
         prestationRealiseePar: null,
         litigeDepuis: null,
         litigeMotif: null,
+        ...(h.prime
+          ? {
+              activite: "prime_challenge",
+              palier: h.palier,
+              parrainage: false,
+              autofactureNumero: null,
+              prestationRealiseeAt: null,
+            }
+          : {}),
       },
     ];
   },
@@ -154,6 +165,8 @@ beforeEach(() => {
   h.gel = false;
   h.examen = [];
   h.attente = null;
+  h.prime = false;
+  h.palier = "challenge:22222222-2222-4222-8222-222222222222";
 });
 
 describe("page des commissions", () => {
@@ -206,6 +219,31 @@ describe("page des commissions", () => {
     expect(virements).toBeGreaterThan(attribuer);
     expect(nom).toBeGreaterThan(virements);
     expect(html).toContain("Voir la demande");
+  });
+
+  it.each([
+    ["admin", false],
+    ["super_admin", true],
+  ])("prime de challenge, rôle %s : aucune décision ici, un lien vers sa page", async (r, sup) => {
+    h.prime = true;
+    const html = await rendre(r);
+    expect(html).not.toContain("Réduire ou annuler");
+    expect(html).not.toContain("Marquer la prestation réalisée");
+    expect(html.includes("Suspendre la commission")).toBe(sup);
+    expect(html).toContain("/apporteurs/challenges/22222222-2222-4222-8222-222222222222/primes");
+  });
+
+  it("commission de test de 1 € (même activité, sans challenge) : elle se réduit et s'annule ici", async () => {
+    h.prime = true;
+    h.palier = "TEST 1 €";
+    const html = await rendre("admin");
+    expect(html).toContain("Réduire ou annuler");
+    expect(html).not.toContain("page des primes");
+  });
+
+  it("prime de challenge, rôle sans décision d'argent : aucun lien vers la page des primes", async () => {
+    h.prime = true;
+    expect(await rendre("secretaire")).not.toContain("/primes");
   });
 
   it("le journal est atteignable pour tous les rôles", async () => {

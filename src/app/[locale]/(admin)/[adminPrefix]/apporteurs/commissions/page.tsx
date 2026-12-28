@@ -25,6 +25,7 @@ import {
   RealiserForm,
   SuspendreForm,
 } from "@/components/admin/apporteurs/commissions/DecisionsCommission";
+import { estFactureRecue } from "@/features/apporteurs-reseau/facture-recue-regles";
 import { MOTIF_FACTURE_APPORTEUR } from "@/features/apporteurs-reseau/contrat-primes-reglement";
 import {
   etatHorsGrille,
@@ -58,6 +59,7 @@ import {
   FORFAIT_JOURNEE_FORMATION_V2_CENTS,
   libellePalierFormation,
 } from "@/features/apporteurs-reseau/regles";
+import { primesSurFactureActives } from "@/features/apporteurs-reseau/interrupteur-primes-sur-facture";
 import { CommandeAAttribuer } from "@/components/admin/apporteurs/CommandeAAttribuer";
 import { lireCommandesAAttribuer } from "@/features/apporteurs-reseau/commandes-a-attribuer";
 import { relanceAttributionDue } from "@/features/apporteurs-reseau/etablissement-presentation";
@@ -76,6 +78,10 @@ import { cleDeFile } from "@/server/admin/apporteurs-compteurs-a-traiter";
 import { BlocCommissionTest } from "@/components/admin/apporteurs/commissions/BlocCommissionTest";
 import { lirePayesViaTelegram } from "@/features/apporteurs-reseau/paiement-telegram/suivi";
 import { erreurNeutre } from "@/features/apporteurs-reseau/nom-erreur-neutre";
+import {
+  challengeIdDuPalier,
+  estPrimeADecider,
+} from "@/features/apporteurs-reseau/prime-challenge";
 import { lireApporteursSignes } from "@/features/apporteurs-reseau/commission-test";
 import { commissionTestActive } from "@/features/apporteurs-reseau/interrupteur-commission-test";
 import { OngletsCommissions } from "@/components/admin/apporteurs/v10/argent/OngletsCommissions";
@@ -158,12 +164,14 @@ function Echeances({
   emission,
   maintenant,
   paiementIntegral,
+  echeanceFigee,
 }: {
   emission: Date;
   maintenant: Date;
   paiementIntegral?: Date | null;
+  echeanceFigee?: Date | null;
 }) {
-  const e = etatEcheances(emission, maintenant, paiementIntegral);
+  const e = etatEcheances(emission, maintenant, paiementIntegral, echeanceFigee);
   return (
     <p className="text-[length:var(--text-admin-sm)]">
       <span style={e.objectifDepasse ? { color: "var(--color-admin-warning)" } : undefined}>
@@ -187,7 +195,8 @@ function Echeances({
  * seul est montré, jamais un lien qui aboutit à un refus.
  */
 function LienPdf({ numero, base, actif }: { numero: string; base: string; actif: boolean }) {
-  if (!actif) return <span>{numero}</span>;
+  // Une facture REÇUE n'a pas de PDF de notre série : la référence seule.
+  if (!actif || estFactureRecue(numero)) return <span>{numero}</span>;
   return (
     <a
       href={`${base}/autofacture?numero=${encodeURIComponent(numero)}`}
@@ -234,6 +243,7 @@ export default async function CommissionsApporteursPage({ params, searchParams }
   const acces = await gardePage("apporteurs_consultation", `/fr/${adminPrefix}/login`);
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
   const peutPayer = peutEngager(acces.role, "facturer");
+  const peutDeciderPrime = peutEngager(acces.role, "valider_prime");
   const aAttribuer = await lireCommandesAAttribuer();
   const sp = await searchParams;
   const base = `/fr/${adminPrefix}/apporteurs/commissions`;
@@ -271,6 +281,11 @@ export default async function CommissionsApporteursPage({ params, searchParams }
   const enrichis = await enrichirVirements(virements, maintenant);
   const controleFin4 = changementIbanActif();
   const annee = maintenant.getUTCFullYear();
+  // Chargé seulement interrupteur allumé : éteint, la page est celle d'avant.
+  const BlocFacturesRecues = primesSurFactureActives()
+    ? (await import("@/components/admin/apporteurs/commissions/BlocFacturesRecues"))
+        .BlocFacturesRecues
+    : null;
   // Outil d'essai : super administrateur seul ET interrupteur allumé (éteint par défaut).
   const apporteursDeTest =
     commissionTestActive() && peutEngager(acces.role, "valider_prime")
@@ -390,6 +405,8 @@ export default async function CommissionsApporteursPage({ params, searchParams }
         </AdminBloc>
       ) : null}
 
+      {BlocFacturesRecues ? <BlocFacturesRecues base={base} peutFacturer={peutPayer} /> : null}
+
       <AdminBloc
         teinte="terracotta"
         titre={`Virements à faire (${virements.length} · ${euros(virements.reduce((t, v) => t + v.totalCents, 0))})`}
@@ -435,11 +452,16 @@ export default async function CommissionsApporteursPage({ params, searchParams }
                   montant={euros(v.totalCents)}
                   attenduCents={v.totalCents}
                   echeance={dateFr(
-                    etatEcheances(v.emissionAt, maintenant, v.paiementIntegralAt).echeance,
+                    etatEcheances(v.emissionAt, maintenant, v.paiementIntegralAt, v.echeanceFigee)
+                      .echeance,
                   )}
                   echeanceDepassee={
-                    etatEcheances(v.emissionAt, maintenant, v.paiementIntegralAt).echeanceDepassee
+                    etatEcheances(v.emissionAt, maintenant, v.paiementIntegralAt, v.echeanceFigee)
+                      .echeanceDepassee
                   }
+                  {...(v.numeroPersonne
+                    ? { origineEcheance: `facture n° ${v.numeroPersonne} de la personne` }
+                    : {})}
                   siren={v.siren}
                   fin4Exigee={controleFin4 || e?.precedentFin4 != null}
                   compteFin4={e?.compteFin4 ?? null}
@@ -467,6 +489,7 @@ export default async function CommissionsApporteursPage({ params, searchParams }
                       emission={v.emissionAt}
                       maintenant={maintenant}
                       paiementIntegral={v.paiementIntegralAt}
+                      echeanceFigee={v.echeanceFigee ?? null}
                     />
                     <AttenteExamen x={enExamenParNumero.get(v.numero)} base={base} />
                     {gel ? (
@@ -541,7 +564,11 @@ export default async function CommissionsApporteursPage({ params, searchParams }
             const actif = STATUTS_ACTIFS.includes(c.statut);
             const formation = c.activite === "formation";
             const qualifiable = c.statut === "a_qualifier" && !c.parrainage && peutPayer;
-            const realisable = peutPayer && actif && !c.prestationRealiseeAt;
+            // Une prime se décide depuis sa page ; ici, seule la suspension reste, au super administrateur.
+            const prime = estPrimeADecider(c);
+            const suspendable = !prime || peutDeciderPrime;
+            const challengeId = prime ? challengeIdDuPalier(c.palier) : null;
+            const realisable = peutPayer && actif && !prime && !c.prestationRealiseeAt;
             // Pied de carte, dans un ordre fixe : 1. action principale de l'état, 2. secondaires,
             // 3. « Autres décisions » (volet repliable). Mêmes conditions qu'avant la refonte.
             const paliersAutres =
@@ -555,15 +582,26 @@ export default async function CommissionsApporteursPage({ params, searchParams }
               qualifiable && realisable ? (
                 <RealiserForm key="realiser" id={c.id} jour={jour} principal={false} />
               ) : null,
-              peutPayer && actif && c.prestationRealiseeAt && !c.autofactureNumero ? (
+              peutPayer && actif && !prime && c.prestationRealiseeAt && !c.autofactureNumero ? (
                 <AnnulerRealisationForm key="annuler" id={c.id} />
               ) : null,
-              peutPayer && c.litigeDepuis ? <LeverSuspensionForm key="lever" id={c.id} /> : null,
-              peutPayer && actif && !c.litigeDepuis ? (
+              peutPayer && suspendable && c.litigeDepuis ? (
+                <LeverSuspensionForm key="lever" id={c.id} />
+              ) : null,
+              peutPayer && suspendable && actif && !c.litigeDepuis ? (
                 <SuspendreForm key="suspendre" id={c.id} />
               ) : null,
-              peutPayer && !c.autofactureNumero && !c.parrainage && actif ? (
+              peutPayer && !prime && !c.autofactureNumero && !c.parrainage && actif ? (
                 <AjusterForm key="ajuster" id={c.id} />
+              ) : null,
+              prime && actif && challengeId && peutPayer ? (
+                <Link
+                  key="primes"
+                  href={`/fr/${adminPrefix}/apporteurs/challenges/${challengeId}/primes`}
+                  className="text-[length:var(--text-admin-sm)] underline"
+                >
+                  Voir cette prime sur la page des primes
+                </Link>
               ) : null,
             ].filter((x) => x !== null);
             const autres = qualifiable

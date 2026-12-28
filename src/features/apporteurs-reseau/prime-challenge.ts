@@ -25,7 +25,28 @@ export function estPrimeChallenge(c: { activite: string }): boolean {
   return c.activite === ACTIVITE_PRIME_CHALLENGE;
 }
 
+export const PALIER_COMMISSION_TEST = "TEST 1 €";
+
+/** Prime décidée sur sa page ; la commission de test de 1 € porte la même activité, sans challenge. */
+export function estPrimeADecider(c: { activite: string; palier: string | null }): boolean {
+  return estPrimeChallenge(c) && c.palier !== PALIER_COMMISSION_TEST;
+}
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export const MESSAGE_PRIME_SUR_SA_PAGE =
+  "Une prime de challenge se décide depuis la page des primes du challenge.";
+export const MESSAGE_PRIME_SUSPENSION =
+  "Sur une prime de challenge, seul un super administrateur peut suspendre ou lever la suspension.";
+
+/** La commission visée par un geste de la console est-elle une prime ? Lue en base, jamais crue du formulaire. */
+export async function estCommissionDePrime(id: string): Promise<boolean> {
+  const c = await prisma.commissionApporteur.findUnique({
+    where: { id },
+    select: { activite: true, palier: true },
+  });
+  return !!c && estPrimeADecider(c);
+}
 
 /** Identifiant du challenge porté par le palier `challenge:<id>` ; `null` si le palier n'a pas cette forme. */
 export function challengeIdDuPalier(palier: string | null | undefined): string | null {

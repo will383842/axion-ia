@@ -6,6 +6,10 @@ import { auth } from "@/auth";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { LIBELLE_ROLE } from "@/server/auth/garde-page";
 import {
+  peutAgirSurLesApporteurs,
+  peutOuvrirRubriqueApporteurs,
+} from "@/server/auth/habilitations";
+import {
   AdminPageShell,
   AdminPageHeader,
   AdminTable,
@@ -61,19 +65,21 @@ export default async function Page({
   const session = await auth();
   if (!session?.user) redirect(`/fr/${adminPrefix}/login`);
   const role = (session.user as { role?: string }).role;
-  if (role !== "super_admin" && role !== "admin" && role !== "editor") {
+  // Même droit que la rubrique « Apporteurs d'affaires » : les noms y sont.
+  if (!peutOuvrirRubriqueApporteurs(role)) {
     // Un rôle de la console sans accès à cet écran : un refus NOMMÉ, avec un titre lisible,
-    // plutôt qu'une page sans titre. Les droits ne changent pas. Tout autre rôle : 404 comme avant.
-    if (role === "responsable_qualite" || role === "secretaire" || role === "reader") {
+    // plutôt qu'une page sans titre. Tout autre rôle : 404.
+    if (role === "editor" || role === "reader") {
       return (
         <AccesRefuse
-          motif={`Les cartes de visite des apporteurs sont réservées aux administrateurs et aux rédacteurs ; votre rôle (${LIBELLE_ROLE[role]}) n'y a pas accès.`}
+          motif={`La rubrique « Apporteurs d'affaires » n'est pas ouverte à votre rôle (${LIBELLE_ROLE[role]}).`}
           retourHref={`/${locale}/${adminPrefix}`}
         />
       );
     }
     notFound();
   }
+  const peutCouper = peutAgirSurLesApporteurs(role);
   // Le message d'erreur n'est lu qu'APRÈS le contrôle des droits : un compte sans droit ne voit que AccesRefuse.
   const erreur = messageErreurQr((await searchParams)?.erreur);
   const lignes = await listerCartesApporteurs();
@@ -93,14 +99,18 @@ export default async function Page({
           columns={COLONNES}
           rows={lignes}
           getRowId={(r) => r.code}
-          rowAction={(r) => (
-            <form action={basculerCarteApporteurAction}>
-              <input type="hidden" name="code" value={r.code} />
-              <button type="submit" className="admin-link">
-                {r.desactive ? "Réactiver" : "Désactiver"}
-              </button>
-            </form>
-          )}
+          {...(peutCouper
+            ? {
+                rowAction: (r: LigneCarteApporteur) => (
+                  <form action={basculerCarteApporteurAction}>
+                    <input type="hidden" name="code" value={r.code} />
+                    <button type="submit" className="admin-link">
+                      {r.desactive ? "Réactiver" : "Désactiver"}
+                    </button>
+                  </form>
+                ),
+              }
+            : {})}
         />
       )}
     </AdminPageShell>

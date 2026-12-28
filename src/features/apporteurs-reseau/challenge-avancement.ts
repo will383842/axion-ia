@@ -10,6 +10,7 @@
  */
 import { prisma } from "@/lib/prisma";
 
+import { acceptationSuffisante } from "./acceptation-reglement";
 import {
   lireVentes,
   niveauxPubliesIntacts,
@@ -21,6 +22,7 @@ import {
   attenteApresRapport,
   challengeConstatable,
   estPrimeRetablie,
+  fenetreDeLaPrime,
   jourParisDe,
   reglementExclutToutDecompte,
   type StatutChallenge,
@@ -421,9 +423,14 @@ async function calculer(
       produit: true,
       produitsEligibles: true,
       prixNetMinimumCents: true,
+      dureeIndividuelleJours: true,
+      departAuPlusTotLe: true,
+      entrantsDepuis: true,
+      entrantsJusquAu: true,
       critere: true,
       affiche: true,
       reglementSha256: true,
+      acceptationRequise: true,
     },
   });
   if (!c) return { etat: "absent" };
@@ -456,10 +463,28 @@ async function calculer(
   // Une prime rétablie par une personne se recompte comme à la validation.
   const enBase = await prisma.challengePrime.findFirst({
     where: { challengeId: c.id, apporteurId },
-    select: { motif: true },
+    select: {
+      motif: true,
+      creeePar: true,
+      preuves: true,
+      fenetreDebutLe: true,
+      fenetreFinLe: true,
+      fenetrePaiementJusquAu: true,
+    },
   });
+  // Sa fenêtre enregistrée et, créée à la main, ses seules pièces : comme au constat et au clic.
+  const propres = {
+    fenetreEnregistree: enBase ? fenetreDeLaPrime(enBase) : null,
+    ...(enBase?.creeePar
+      ? {
+          pieces: (Array.isArray(enBase.preuves) ? enBase.preuves : []).map((p) =>
+            String((p as { numero?: unknown }).numero),
+          ),
+        }
+      : {}),
+  };
   const recompte = await recompterPrime(
-    { ...c, seuil: paliers[0]!.seuil },
+    { ...c, seuil: paliers[0]!.seuil, ...propres },
     apporteurId,
     estPrimeRetablie(enBase?.motif),
     () => ventesUneSeuleFois(maintenant),
@@ -496,11 +521,14 @@ async function calculer(
   const jours = (aDater ? await joursPrets(c.reglement, preuves, aujourdhui) : []).map((j, i) =>
     contestees.has(preuves[i]!.factureCleId ?? preuves[i]!.factureId) ? null : j,
   );
+  // « Valider » refuse tant que l'accord demandé par le règlement manque : aucune date ne se promet.
+  const accordDonne = !aDater || (await acceptationSuffisante(c, apporteurId));
   const delaiJours = aDater ? await delaiVersementJours() : DELAI_VERSEMENT_JOURS_DEFAUT;
   const marches = etats.map(({ p, etat, verseeLe }): MarcheAvancement => {
     const dater =
       etat !== "neutre" &&
       !verseeLe &&
+      accordDonne &&
       // Le montant est « en tout » : une part suspendue empêche aussi de dater le niveau du dessus.
       !argent.retenue &&
       couverts.some((x) => x.palier.marche === p.marche);

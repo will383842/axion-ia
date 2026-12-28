@@ -2725,6 +2725,13 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
       "les sessions sont révoquées ; la ligne ne porte que l'empreinte d'un jeton et des dates",
   },
   {
+    modele: "EspaceClientJournal",
+    motif:
+      "journal en ajout seul, preuve de qui a eu accès : le retrait y ajoute une ligne `effacement`. Il ne " +
+      "porte que des identifiants, jamais de nom, d'adresse ni d'IP ; la personne visée est pseudonymisée. " +
+      "Rien ne le purge : la durée de garde reste à décider (lot L11a).",
+  },
+  {
     // Photos d'équipe (A0-01) : une photo est une donnée sur une personne ; décision de Will : aucune purge.
     modele: "TeamMemberPhoto",
     motif:
@@ -3073,11 +3080,6 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
     modele: "ChallengeDecisionJournee",
     motif:
       "table sans écrivain : décision motivée sur le calcul d'une prime, conservée avec elle (art. L.123-22 du code de commerce).",
-  },
-  {
-    modele: "ApporteurFactureRecue",
-    motif:
-      "table sans écrivain : facture reçue d'un apporteur, pièce comptable à conserver dix ans (art. L.123-22 du code de commerce).",
   },
   {
     // Espace client entreprise (ADR 0086, lot L2) : aucun code ne crée d'accès. Le lot qui invite (L4)
@@ -4261,6 +4263,49 @@ export async function eraseReseauApporteurForEmail(
   // Annonces de challenge (fiche A1) : « on ne purge pas les personnes ». La ligne ne porte ni nom ni adresse (un
   // identifiant et l'issue d'un envoi) : elle est GARDÉE, comme les primes. Elle est aussi la barrière « une seule
   // fois » : la supprimer ne retirerait aucune donnée personnelle et rouvrirait un envoi. Aucune écriture ici.
+  // Factures reçues (lot 4-F1) : une facture conforme ou retirée est une pièce comptable, gardée dix ans. Refusée
+  // ou pas encore contrôlée : fichier et motif vidés, et les fichiers notés au journal pour suppression à la main.
+  // Sans commission, aucune facture ne peut exister : rien n'est lu.
+  if (a._count.commissions > 0)
+    try {
+      const sansValeur = {
+        apporteurId: a.id,
+        statut: { in: ["a_controler", "refusee"] },
+      };
+      const lues = await prisma.apporteurFactureRecue.findMany({
+        where: { ...sansValeur, cleR2: { not: null } },
+        select: { cleR2: true },
+      });
+      // Les fichiers déposés sans ligne (saisie refusée après le dépôt) sont notés au journal : réunis ici.
+      const sansLigne = await prisma.activityLog.findMany({
+        where: {
+          action: "prime.facture_fichier_sans_ligne",
+          targetType: "apporteur",
+          targetId: a.id,
+        },
+        select: { changes: true },
+      });
+      const fichiers = [
+        ...lues.map((f) => f.cleR2),
+        ...sansLigne.flatMap((l) => (l.changes as { fichiers?: string[] } | null)?.fichiers ?? []),
+      ];
+      if (fichiers.length > 0) {
+        await prisma.activityLog.create({
+          data: {
+            action: "prime.facture_fichiers_a_supprimer",
+            targetType: "apporteur",
+            targetId: a.id,
+            changes: { fichiers },
+          },
+        });
+        await prisma.apporteurFactureRecue.updateMany({
+          where: sansValeur,
+          data: { cleR2: null, motif: null },
+        });
+      }
+    } catch (err) {
+      if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
+    }
   await prisma.pieceApporteurContenu.deleteMany({ where: { piece: { apporteurId: a.id } } });
   await prisma.pieceApporteur.updateMany({
     where: { apporteurId: a.id },

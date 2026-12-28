@@ -1,0 +1,162 @@
+// La carte d'UN challenge (lots 5-E5 et 5-E6) : la règle publiée, puis ce qui est déjà arrivé à cet apporteur.
+// Chaque montant est un total « en tout » lu tel quel : rien n'est additionné, promis ni déduit ici. Une marche
+// non atteinte reste neutre, quelle que soit sa distance. « Prime enregistrée » : seulement quand la prime
+// existe, et UNE fois, au niveau le plus haut. Aucun montant sans ses conditions. La date interne « validable à
+// partir de » n'est jamais montrée.
+import { phrasesDeLEncart } from "@/features/apporteurs-reseau/challenge-encart";
+import type { MarcheAvancement } from "@/features/apporteurs-reseau/challenge-avancement";
+import {
+  jourEnLettres,
+  jourParisDe,
+  montantEnLettres,
+  periodeEnLettres,
+} from "@/features/apporteurs-reseau/challenge-regles";
+
+import { LienInerte } from "../../_vues/LienInerte";
+import { lienDocument, type ContexteEspace } from "../../_vues/contexte";
+import { Carte } from "../blocs/Carte";
+import { premierDuMois, TEXTES_CHALLENGE_V10 as T } from "../textes-v10/challenge";
+import type { ChallengeVu } from "./lecture";
+import { RelevePersonnel } from "./RelevePersonnel";
+
+const LIEN =
+  "text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] items-center gap-2 text-[18px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid";
+
+const enJour = (j: string) => jourEnLettres(j, true);
+
+/** Ce que dit un niveau : le plus haut porte la prime et sa date ; les autres, leur seul virement. */
+function mention(m: MarcheAvancement, plusHaut: boolean, aujourdhui: string) {
+  if (m.verseeLe)
+    return {
+      titre: plusHaut ? T.primeEnregistree : T.niveauAtteint,
+      date: T.versee(enJour(m.verseeLe)),
+    };
+  if (!plusHaut) return { titre: T.niveauAtteint, date: null };
+  return {
+    titre: T.primeEnregistree,
+    date:
+      m.verseeAuPlusTard && m.verseeAuPlusTard >= aujourdhui
+        ? T.aVerser(enJour(m.verseeAuPlusTard))
+        : null,
+  };
+}
+
+export function CarteChallengeV10({ c, contexte }: { c: ChallengeVu; contexte: ContexteEspace }) {
+  const { vue, paliers, acceptation, aAccepter } = c;
+  const indisponible = c.avancement === "indisponible";
+  const ligne = c.avancement === "indisponible" ? null : c.avancement;
+  const atteintes = new Map(
+    (ligne?.marches ?? []).filter((m) => m.etat !== "neutre").map((m) => [m.marche, m]),
+  );
+  const plusHaut = Math.max(0, ...atteintes.keys());
+  // Étapes passées : seuls les niveaux atteints sont montrés.
+  const montres =
+    ligne?.typeLigne === "etapes_passees"
+      ? (paliers?.filter((p) => atteintes.has(p.marche)) ?? null)
+      : paliers;
+  const phrases = phrasesDeLEncart(vue);
+  // Arrêté : seules comptent les ventes jusqu'à l'arrêt, la période écrite s'y arrête aussi.
+  const finLe = c.arreteLe ?? vue.finLe;
+  const titre = `titre-challenge-${vue.id}`;
+  const href = lienDocument(contexte, `/challenge/reglement/${vue.id}`);
+  const moment = c.arreteLe
+    ? T.arrete(enJour(c.arreteLe))
+    : c.moment === "fini"
+      ? T.fini(enJour(vue.finLe))
+      : c.moment === "a_venir"
+        ? T.aVenir
+        : T.enCours;
+  const lien = (texte: string) =>
+    href ? (
+      <a href={href} className={LIEN}>
+        {texte} →
+      </a>
+    ) : (
+      <p className="py-2 text-[18px] font-bold">
+        <LienInerte texte={texte} />
+      </p>
+    );
+  return (
+    <Carte>
+      <section aria-labelledby={titre} data-challenge={vue.id}>
+        <p className="text-fg-soft text-[18px]">{moment}</p>
+        <h3 id={titre} className="text-fg text-[22px] leading-tight font-extrabold">
+          {vue.titre}
+        </h3>
+        {montres ? (
+          <>
+            <p className="text-fg-soft mt-2 text-[18px]">
+              {T.periode(periodeEnLettres(vue.debutLe, finLe))}
+            </p>
+            <ol className="mt-3 grid gap-2">
+              {montres.map((p) => {
+                const atteinte = atteintes.get(p.marche) ?? null;
+                const dit = atteinte
+                  ? mention(atteinte, p.marche === plusHaut, c.aujourdhui)
+                  : null;
+                return (
+                  <li
+                    key={p.marche}
+                    data-marche={
+                      atteinte ? (atteinte.verseeLe ? "versee" : "enregistree") : "neutre"
+                    }
+                    className={`rounded-xl border p-3 text-[18px] ${atteinte ? "border-success text-fg border-2" : "border-border text-fg-soft"}`}
+                  >
+                    <span>{T.palier(p.seuil, montantEnLettres(p.montantHtCents))}</span>
+                    {dit ? (
+                      <span className="block font-bold">
+                        ✓ {dit.titre}
+                        {dit.date ? <span className="block font-normal">{dit.date}</span> : null}
+                      </span>
+                    ) : null}
+                  </li>
+                );
+              })}
+            </ol>
+            <p className="text-fg-soft mt-2 text-[18px] leading-relaxed">
+              {T.conditions(vue.paiementJusquAu ? enJour(vue.paiementJusquAu) : null)}
+              {vue.nonCumulAuReglement ? ` ${T.nonCumul}` : null}
+            </p>
+          </>
+        ) : (
+          <p className="text-fg mt-2 text-[18px] leading-relaxed">
+            {premierDuMois(phrases.principale)}
+          </p>
+        )}
+        <p className="text-fg-soft mt-2 text-[18px]">
+          {aAccepter ? T.rassuranceAccord : phrases.rassurance}
+        </p>
+        {ligne?.cumulMention && !vue.nonCumulAuReglement ? (
+          <p className="text-fg-soft mt-2 text-[18px]">{T.cumul}</p>
+        ) : null}
+        {ligne && ligne.totalEnregistreHtCents !== null ? (
+          <p className="text-fg mt-3 text-[18px] font-bold">
+            {T.total(montantEnLettres(ligne.totalEnregistreHtCents))}
+          </p>
+        ) : null}
+        {ligne?.prime?.etat === "non_retenue" ? (
+          <p className="text-fg mt-3 text-[18px] font-bold">{T.refusee}</p>
+        ) : null}
+        {ligne?.prime?.etat === "en_verification" ? (
+          <p className="text-fg mt-3 text-[18px] font-bold">{T.enVerification}</p>
+        ) : null}
+        {indisponible ? <p className="text-fg mt-3 text-[18px]">{T.indisponible}</p> : null}
+        {ligne && c.moment !== "a_venir" ? (
+          <RelevePersonnel
+            lignes={ligne.releve.lignes}
+            nombre={ligne.releve.nombre}
+            debutLe={vue.debutLe}
+            finLe={finLe}
+          />
+        ) : null}
+        {acceptation.demandee && acceptation.accepteLe ? (
+          <p className="text-fg-soft mt-3 text-[18px]">
+            {T.accepte(enJour(jourParisDe(acceptation.accepteLe)))}
+          </p>
+        ) : null}
+        {aAccepter ? <p className="text-fg mt-3 text-[18px]">{T.accordDemande}</p> : null}
+        <div className="mt-2">{lien(aAccepter ? T.accepter : T.lireReglement)}</div>
+      </section>
+    </Carte>
+  );
+}

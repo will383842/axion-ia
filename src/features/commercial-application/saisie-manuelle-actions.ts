@@ -40,6 +40,7 @@ import { revalidatePath } from "next/cache";
 import * as Sentry from "@sentry/nextjs";
 
 import { auth } from "@/auth";
+import { peutOuvrirRubriqueApporteurs } from "@/server/auth/habilitations";
 import { prisma } from "@/lib/prisma";
 import { SubmissionSource, SubmissionType } from "../../../prisma/generated/client";
 import { encryptPii, decryptPii } from "@/lib/pii-crypto";
@@ -65,7 +66,11 @@ async function exigerSessionEcriture(): Promise<string> {
   const session = await auth();
   if (!session?.user?.id) throw new Error("unauthorized");
   const role = (session.user as { role?: string }).role;
-  if (!ROLES_ECRITURE.includes(role as (typeof ROLES_ECRITURE)[number])) {
+  // Écrire ET ouvrir la rubrique « Apporteurs d'affaires ».
+  if (
+    !ROLES_ECRITURE.includes(role as (typeof ROLES_ECRITURE)[number]) ||
+    !peutOuvrirRubriqueApporteurs(role)
+  ) {
     throw new Error("forbidden");
   }
   return session.user.id;

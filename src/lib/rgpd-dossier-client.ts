@@ -329,11 +329,6 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
       "décision à la main sur une Journée d'un challenge : table créée avant sa mise en service, rien n'y est écrit.",
   },
   {
-    modele: "ApporteurFactureRecue",
-    motif:
-      "facture reçue d'un apporteur : table créée avant sa mise en service, rien n'y est écrit.",
-  },
-  {
     modele: "PresentationComplement",
     motif:
       "complément proposé sur une entreprise : rendu par l'export du réseau d'apporteurs, qui le déchiffre.",
@@ -373,6 +368,13 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
       "sessions de l'espace client (dates et empreinte du jeton, sans adresse IP ni navigateur) : " +
       "l'espace n'est pas ouvert, aucune session n'existe à ce jour.",
   },
+  {
+    modele: "EspaceClientJournal",
+    motif:
+      "journal des accès à l'espace client (action, date, rôle, motif de retrait, identifiants ; sans nom, " +
+      "adresse ni IP) : rendu avec vos accès, sans l'identifiant de la personne qui a fait le geste. " +
+      "L'espace n'est pas ouvert, aucun accès n'est donné à ce jour.",
+  },
 ];
 
 /**
@@ -392,8 +394,6 @@ export const MODELES_IBAN_HORS_NOTICE_JUSQU_AU_LOT_8: ReadonlyArray<string> = [
 const MODELES_CHALLENGES_HORS_NOTICE: ReadonlyArray<string> = [
   // M-CH2 : à retirer avec leur export (lot 5-D12).
   "ChallengeDecisionJournee",
-  // Lot 4-F1 : à retirer avec son export.
-  "ApporteurFactureRecue",
   // « Compléter » : éteint ; à retirer d'ici à l'allumage de `APPORTEUR_COMPLETER_ENABLED`.
   "PresentationComplement",
   // « Ma liste » et carnet : éteints ; à retirer d'ici à l'allumage de `APPORTEUR_CARNET_ENABLED`.
@@ -404,6 +404,7 @@ const MODELES_CHALLENGES_HORS_NOTICE: ReadonlyArray<string> = [
   "EspaceClientMembre",
   "EspaceClientLien",
   "EspaceClientSession",
+  "EspaceClientJournal",
 ];
 
 /** Le texte de la notice, pour `notice.excludedTables` de l'export. */
@@ -533,8 +534,8 @@ export interface ExportDossierClient {
     readonly ficheLien: string;
   }>;
   /**
-   * Ses accès à l'espace client de son entreprise (ADR 0086) : rôle et dates. Ni jeton, ni empreinte, ni
-   * l'identifiant de la personne qui l'a invitée.
+   * Ses accès à l'espace client de son entreprise (ADR 0086) : rôle, dates et journal. Ni jeton, ni
+   * empreinte, ni l'identifiant de la personne qui l'a invitée ou qui a fait un geste sur son accès.
    */
   readonly accesEspaceClient: ReadonlyArray<{
     readonly entreprise: string;
@@ -550,6 +551,14 @@ export interface ExportDossierClient {
       readonly ouverteLe: Date;
       readonly derniereUtilisationLe: Date | null;
       readonly fermeeLe: Date | null;
+    }>;
+    readonly journal: ReadonlyArray<{
+      readonly le: Date;
+      readonly action: string;
+      readonly motif: string | null;
+      readonly role: string | null;
+      /** `membre`, `console`, `systeme` ou `public` : jamais qui. */
+      readonly parQui: string;
     }>;
   }>;
   readonly avertissements: readonly string[];
@@ -904,6 +913,22 @@ export async function exporterDossierClientPour(email: string): Promise<ExportDo
             select: { membreId: true, creeLe: true, lastUsedAt: true, revokedAt: true },
             orderBy: { creeLe: "asc" },
           });
+    // Les lignes de SES accès seulement : ce qu'elle a fait sur l'accès d'un autre n'est pas rendu.
+    const journalEspace =
+      accesEspace.length === 0
+        ? []
+        : await prisma.espaceClientJournal.findMany({
+            where: desAcces,
+            select: {
+              membreId: true,
+              action: true,
+              motif: true,
+              role: true,
+              acteurType: true,
+              creeLe: true,
+            },
+            orderBy: [{ creeLe: "asc" }, { id: "asc" }],
+          });
 
     const siens = new Set(contactIds);
     // « Elle l'a dit » exige un locuteur VALIDÉ (plan §3.15 : « ses citations
@@ -1078,6 +1103,15 @@ export async function exporterDossierClientPour(email: string): Promise<ExportDo
             ouverteLe: x.creeLe,
             derniereUtilisationLe: x.lastUsedAt,
             fermeeLe: x.revokedAt,
+          })),
+        journal: journalEspace
+          .filter((j) => j.membreId === m.id)
+          .map((j) => ({
+            le: j.creeLe,
+            action: j.action,
+            motif: j.motif,
+            role: j.role,
+            parQui: j.acteurType,
           })),
       })),
       avertissements,

@@ -1,20 +1,20 @@
 /**
- * Page région v2027 (`/fr/implantations/[region]`) : composant SERVEUR, aucun JavaScript client, aucune carte
- * (la carte unique est celle du hub). Source : maquette maquette-implantations-region.html (Bretagne). Les textes
- * locaux viennent de `journee-ia-locale` (déjà testés). Aucun cas client inventé : seuls des exemples de tâches,
- * présentés comme tels. Région d'outre-mer : aucun prix. Aucune ville non citable (Grenoble) dans les listes
- * principales ; la liste complète des communes de la région reste entière (maillage).
+ * Page région v2027 (`/fr/implantations/[region]`) : composant SERVEUR. Source : maquette
+ * maquette-implantations-region.html (Bretagne) ; harmonie avec le hub et la page département. Les textes locaux
+ * viennent de `journee-ia-locale` (déjà testés). Aucun cas client inventé : seuls des exemples de tâches, présentés
+ * comme tels. Région d'outre-mer : aucun prix. « Votre ville » : même règle que l'ancienne page
+ * (`villesPrincipalesIndexees`), jamais une page non indexée ; la liste complète des communes reste entière (maillage).
+ * Fonds : `.im-alt` alterne ivoire et sable sur les sections réellement rendues (feuille `implantations.css`).
  */
-
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { Faq } from "@/components/pages-2027/socle/Faq";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
-import { getRegion } from "@/content/regions";
+import { REGIONS, getRegion } from "@/content/regions";
 import { getVillesByRegion } from "@/content/villes";
-import { estCitableDansLeMaillage } from "@/content/villes/villes-indexees";
+import { villesPrincipalesIndexees } from "@/content/villes/principales-region";
 import {
   aVille,
   codeDepartement,
@@ -26,15 +26,27 @@ import {
   paragrapheHeroRegion,
   paragrapheRegion,
 } from "@/content/villes/journee-ia-locale";
+import { nomDepartementAffiche } from "@/lib/equipe/zone-departement";
 import { fmtPopulation } from "@/lib/intl";
+import { CollaborateursProches } from "@/components/equipe/CollaborateursProches";
 import { DonneesRegionOutreMer } from "@/components/local/DonneesRegionOutreMer";
 import { SignaturePageLocale } from "@/components/local/SignaturePageLocale";
 import { SourceChiffre } from "@/components/local/SourceChiffre";
 import { sourcePopulationRegion } from "@/content/sources-locales";
+import { avecEspacesInsecables } from "@/lib/cas-concrets/typographie";
 
-import { AppelFinal, BandeauPrix, Feuille, Fil, LienFleche, adresse } from "./commun";
+import {
+  AppelFinal,
+  BandeauPrix,
+  Feuille,
+  Fil,
+  LienFleche,
+  LienJourneeIa,
+  adresse,
+} from "./commun";
 import { NB_VILLES_REGION, TACHES_EXEMPLES } from "./contenu-2027";
 import { jsonLdRegion } from "./jsonld-2027";
+import { CarteLocale, HerosLocal, PlaqueDepartements, avecAccent } from "./PiecesLocales";
 
 export function CorpsRegion2027({ slug }: { slug: string }) {
   const region = getRegion(slug);
@@ -42,9 +54,7 @@ export function CorpsRegion2027({ slug }: { slug: string }) {
   const outreMer = estOutreMer(region.slug);
   const villes = getVillesByRegion(region.slug);
   const parPopulation = [...villes].sort((a, b) => b.population - a.population);
-  const principales = parPopulation
-    .filter((v) => estCitableDansLeMaillage(v.slug))
-    .slice(0, NB_VILLES_REGION);
+  const principales = villesPrincipalesIndexees(villes, NB_VILLES_REGION);
   const departements = new Set(villes.map((v) => codeDepartement(v)));
   const parDepartement = new Map<string, typeof villes>();
   for (const v of parPopulation) {
@@ -61,140 +71,226 @@ export function CorpsRegion2027({ slug }: { slug: string }) {
     { nom: "Implantations", href: "/implantations" },
     { nom: region.nameFr, href: `/implantations/${region.slug}` },
   ];
-  const noms = principales.slice(0, 3).map((v) => v.nameFr);
+  const noms = parPopulation.slice(0, 3).map((v) => v.nameFr);
   return (
     <CadrePage2027 cle="region">
       <Feuille />
       <JsonLd graphe={jsonLdRegion(region)} />
-      <div className="im-pg">
-        <Section fond="peche" etiquette="hero-heading">
-          <Fil items={fil} />
+      <div className="im-pg im-loc">
+        <HerosLocal
+          fil={<Fil items={fil} />}
+          visuel={<PlaqueDepartements codes={region.departements} />}
+        >
           <p className="im-chip">{`Implantations · ${region.nameFr}`}</p>
-          <Titre niveau={1} id="hero-heading" texte={h1Region(region)} />
+          <Titre niveau={1} id="hero-heading" texte={avecAccent(h1Region(region), en)} />
           <p className="im-appui">{paragrapheHeroRegion(region)}</p>
           <div className="im-actions">
             <BoutonAppel depuis={`region-${region.slug}-haut`} micro />
           </div>
-        </Section>
+        </HerosLocal>
 
-        <Section etiquette="chiffres-titre">
-          <h2 id="chiffres-titre" className="im-h2">{`La Journée IA ${en}`}</h2>
-          <div data-en-bref>
-            <p className="im-appui">
-              {paragrapheRegion(region, {
-                communes: villes.length,
-                departements: departements.size,
-                principales: noms,
-              })}
-            </p>
-          </div>
-          <ul className="im-chiffres">
-            <li>
-              <strong>{region.departements.length}</strong>
-              <span>département{region.departements.length > 1 ? "s" : ""}</span>
-            </li>
-            <li>
-              <strong>{fmtPopulation(region.population, "fr")}</strong>
-              <span>habitants</span>
-            </li>
-            {villes.length > 0 ? (
+        <div className="im-alt">
+          <Section etiquette="chiffres-titre">
+            <Titre
+              niveau={2}
+              large
+              id="chiffres-titre"
+              texte={{ avant: "La Journée IA ", accent: en }}
+            />
+            <div data-en-bref>
+              <p className="im-appui">
+                {paragrapheRegion(region, {
+                  communes: villes.length,
+                  departements: departements.size,
+                  principales: noms,
+                })}
+              </p>
+            </div>
+            <ul className="im-chiffres">
               <li>
-                <strong>{fmtPopulation(villes.length, "fr")}</strong>
-                <span>communes de plus de 5 000 habitants</span>
+                <strong>{region.departements.length}</strong>
+                <span>département{region.departements.length > 1 ? "s" : ""}</span>
               </li>
-            ) : null}
-          </ul>
-          <SourceChiffre source={sourcePopulationRegion(region.slug)} className="p27-micro" />
-          <LienFleche href="/journee-ia">Voir le déroulé complet de la Journée IA</LienFleche>
-        </Section>
-
-        {outreMer ? (
-          <Section fond="sable" etiquette="local-titre">
-            <h2 id="local-titre" className="im-h2">{`Les entreprises ${en}, en chiffres`}</h2>
-            <DonneesRegionOutreMer slug={region.slug} classeTexte="im-appui" />
+              <li>
+                <strong>{fmtPopulation(region.population, "fr")}</strong>
+                <span>habitants</span>
+              </li>
+              {villes.length > 0 ? (
+                <li>
+                  <strong>{fmtPopulation(villes.length, "fr")}</strong>
+                  <span>communes de plus de 5 000 habitants</span>
+                </li>
+              ) : null}
+            </ul>
+            <SourceChiffre source={sourcePopulationRegion(region.slug)} className="p27-micro" />
+            <LienJourneeIa slug={region.slug} rang={0} />
           </Section>
-        ) : null}
 
-        {principales.length > 0 ? (
-          <Section fond="sable" etiquette="villes-titre">
-            <Titre niveau={2} id="villes-titre" texte="Votre ville" />
-            <ul className="im-villes">
-              {principales.map((v) => (
-                <li key={v.slug}>
+          {outreMer ? (
+            <Section etiquette="local-titre">
+              <Titre
+                niveau={2}
+                large
+                id="local-titre"
+                texte={{ avant: `Les entreprises ${en}, `, accent: "en chiffres" }}
+              />
+              <DonneesRegionOutreMer slug={region.slug} classeTexte="im-appui" />
+            </Section>
+          ) : null}
+        </div>
+
+        <CarteLocale
+          lieu={en}
+          nom={region.nameFr}
+          geo={region.geo}
+          regionSlug={region.slug}
+          genre="region"
+        />
+
+        <div className="im-alt">
+          {principales.length > 0 ? (
+            <Section etiquette="villes-titre">
+              <Titre niveau={2} id="villes-titre" texte={{ avant: "Votre ", accent: "ville" }} />
+              <ul className="im-villes">
+                {principales.map((v) => (
+                  <li key={v.slug}>
+                    <a
+                      href={adresse(`/implantations/${region.slug}/${v.slug}`)}
+                      data-cta-tracking="region_ville_principale"
+                      data-source-ville={v.slug}
+                    >
+                      {`La Journée IA ${aVille(v.nameFr)}`}
+                      <span>{libelleDepartement(v)}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </Section>
+          ) : null}
+
+          {groupes.length > 0 ? (
+            <Section etiquette="communes-titre">
+              <Titre
+                niveau={2}
+                large
+                id="communes-titre"
+                texte={{
+                  avant: "Toutes les ",
+                  accent: "communes",
+                  apres: " de plus de 5\u00a0000 habitants",
+                }}
+              />
+              <div className="im-deps" {...(groupes.length === 1 ? { "data-seul": "" } : {})}>
+                {groupes.map(([code, liste]) => (
+                  <details key={code} className="im-dep">
+                    <summary>
+                      {libelleDepartement(liste[0]!)}{" "}
+                      <span>{`${liste.length} commune${liste.length > 1 ? "s" : ""}`}</span>
+                    </summary>
+                    <ul className="im-communes">
+                      {liste.map((v) => (
+                        <li key={v.slug}>
+                          <a href={adresse(`/implantations/${region.slug}/${v.slug}`)}>
+                            {v.nameFr}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                ))}
+              </div>
+            </Section>
+          ) : null}
+
+          {/* Chaque département de la région a sa page de collaborateurs, toujours publique (comme l'ancienne page). */}
+          <Section etiquette="departements-titre">
+            <Titre
+              niveau={2}
+              large
+              id="departements-titre"
+              texte={{ avant: "Les collaborateurs, par ", accent: "département" }}
+            />
+            <ul className="im-plaques">
+              {region.departements.map((c) => (
+                <li key={c}>
                   <a
-                    href={adresse(`/implantations/${region.slug}/${v.slug}`)}
-                    aria-label={`La Journée IA ${aVille(v.nameFr)}`}
+                    href={adresse(`/implantations/${region.slug}/departement/${c.toLowerCase()}`)}
+                    data-cta-tracking="region_departement"
                   >
-                    {v.nameFr}
-                    <span>{libelleDepartement(v)}</span>
+                    <i aria-hidden="true">{c}</i>
+                    {nomDepartementAffiche(c)}
                   </a>
                 </li>
               ))}
             </ul>
           </Section>
-        ) : null}
 
-        {groupes.length > 0 ? (
-          <Section etiquette="communes-titre">
+          <CollaborateursProches regionSlug={region.slug} />
+
+          <Section etiquette="matin-titre">
             <Titre
               niveau={2}
-              id="communes-titre"
-              texte="Toutes les communes de plus de 5 000 habitants"
+              id="matin-titre"
+              texte={{ avant: "Ce que nous regardons ", accent: "le matin" }}
             />
-            {groupes.map(([code, liste]) => (
-              <details key={code} className="im-dep">
-                <summary>{libelleDepartement(liste[0]!)}</summary>
-                <ul className="im-communes">
-                  {liste.map((v) => (
-                    <li key={v.slug}>
-                      <a href={adresse(`/implantations/${region.slug}/${v.slug}`)}>{v.nameFr}</a>
-                    </li>
-                  ))}
-                </ul>
-              </details>
-            ))}
+            <p className="im-appui">
+              Quelques exemples. Nous partons de vos tâches, selon votre activité.
+            </p>
+            <ul className="im-taches">
+              {TACHES_EXEMPLES.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ul>
           </Section>
-        ) : null}
 
-        <Section fond="sable" etiquette="matin-titre">
-          <Titre niveau={2} id="matin-titre" texte="Ce que nous regardons le matin" />
-          <p className="im-appui">
-            Exemples de tâches, selon votre activité. La vôtre est la vôtre.
-          </p>
-          <ul className="im-taches">
-            {TACHES_EXEMPLES.map((t) => (
-              <li key={t}>{t}</li>
-            ))}
-          </ul>
-        </Section>
+          <Section etiquette="prix-titre">
+            <h2 id="prix-titre" className="im-sr">
+              Le prix de la Journée IA {en}
+            </h2>
+            <BandeauPrix outreMer={outreMer} />
+          </Section>
 
-        <Section etiquette="prix-titre">
-          <h2 id="prix-titre" className="im-sr">
-            Le prix de la Journée IA {en}
-          </h2>
-          <BandeauPrix outreMer={outreMer} />
-        </Section>
+          <Section etiquette="faq-titre">
+            <div className="im-faq-g">
+              <Titre
+                niveau={2}
+                id="faq-titre"
+                texte={{ avant: "Questions sur la Journée IA ", accent: en }}
+              />
+              <Faq id="faq-region" questions={avecEspacesInsecables(faq)} />
+            </div>
+            <LienJourneeIa slug={region.slug} rang={1} />
+          </Section>
 
-        <Section fond="sable" etiquette="faq-titre">
-          <Titre niveau={2} id="faq-titre" texte={`Questions sur la Journée IA ${en}`} />
-          <Faq id="faq-region" questions={faq} />
-        </Section>
+          <Section etiquette="regions-titre">
+            <Titre
+              niveau={2}
+              id="regions-titre"
+              texte={{ avant: "Les autres ", accent: "régions" }}
+            />
+            <ul className="im-villes" data-regions>
+              {REGIONS.filter((x) => x.slug !== region.slug).map((x) => (
+                <li key={x.slug}>
+                  <a href={adresse(`/implantations/${x.slug}`)}>{x.nameFr}</a>
+                </li>
+              ))}
+            </ul>
+            <LienFleche href="/implantations">Toutes les régions</LienFleche>
+          </Section>
+        </div>
 
-        <Section etiquette="regions-titre">
-          <h2 id="regions-titre" className="im-h2">
-            Les autres régions
-          </h2>
-          <LienFleche href="/implantations">Toutes les régions</LienFleche>
-        </Section>
-
-        <Section fond="mocha" etiquette="appel-titre">
+        <Section fond="mocha" etiquette="appel-titre" appelFinal>
           <AppelFinal
-            titre={`Une journée chez vous, ${en} : parlons-en ?`}
+            titre={{
+              avant: `Une journée chez vous, ${en}\u00a0: `,
+              accent: "parlons-en",
+              apres: "\u00a0?",
+            }}
             depuis={`region-${region.slug}-bas`}
             titreId="appel-titre"
           />
         </Section>
-        <SignaturePageLocale className="p27-micro" />
+        <SignaturePageLocale className="p27-micro im-signature" />
       </div>
     </CadrePage2027>
   );

@@ -41,7 +41,7 @@ import { ajouterDocumentFormAction } from "../actions";
 
 const MO = 1024 * 1024;
 
-function formulaire(taille: number): FormData {
+function formulaire(taille: number, cote: string | null = "interne"): FormData {
   const fichier = {
     name: "gros.pdf",
     size: taille,
@@ -53,7 +53,7 @@ function formulaire(taille: number): FormData {
   const champs: Record<string, unknown> = {
     clientId: "11111111-1111-4111-8111-111111111111",
     projetId: "22222222-2222-4222-8222-222222222222",
-    cote: "interne",
+    cote,
     nature: "deviner",
     titre: "",
     envoyeLe: "",
@@ -86,4 +86,14 @@ describe("l'action vérifie la taille avant de lire le fichier", () => {
     expect(etat.lus).toBe(1);
     expect(retour).not.toContain("la limite est de 15 Mo");
   }, 60_000);
+
+  it.each([null, "", "client"])(
+    "groupe absent ou inconnu (%s) : refusé, jamais classé « envoyé au client »",
+    async (cote) => {
+      const retour = await messageDeRetour(formulaire(2 * MO, cote));
+      expect(retour).toContain("Un champ du formulaire n'est pas reconnu");
+      expect(etat.lus).toBe(0);
+    },
+    60_000,
+  );
 });

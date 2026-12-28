@@ -76,6 +76,7 @@ export async function entrerParLien(
       action: "connexion",
       clientId: membre.clientId,
       membreId: membre.id,
+      acteur: { type: "membre", id: membre.id },
     });
     return session;
   });

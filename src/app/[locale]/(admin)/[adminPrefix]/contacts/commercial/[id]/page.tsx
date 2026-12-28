@@ -6,6 +6,7 @@
 // et l'email récap interne, et le retour ramène au bon listing.
 
 import { auth } from "@/auth";
+import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { markInboxRead } from "@/features/admin-inbox/reads";
 import { SubmissionDetailContent } from "../../../submissions/_v2/SubmissionDetailContent";
 import { gardePage } from "@/server/auth/garde-page";
@@ -21,16 +22,9 @@ export default async function ContactsCommercialDetailPage({ params, searchParam
   const { adminPrefix, id } = await params;
   // Résultat de l'invitation apporteur, posé par la redirection de l'action.
   const { invitation } = await searchParams;
-  // 🔑 On appelle la garde pour son EFFET : sans session, elle redirige vers la
-  // connexion. C'est ce que cette page doit garantir par elle-même — le proxy
-  // ne peut pas être la seule couche (contournement du 2026-09-05).
-  //
-  // ⚠️ Pas de `<AccesRefuse>` ici, et ce n'est pas un oubli : en consultation,
-  //    le seul refus possible est « rôle non reconnu », que le layout admin
-  //    intercepte DÉJÀ avant de rendre ses enfants. La branche serait morte, et
-  //    elle coûtait 1,64 kB gz au cliquet de bundle sur les 29 pages de ce lot
-  //    (mesuré par Gate B) — `AccesRefuse` tire `next/link` et une icône.
-  await gardePage("consultation", `/fr/${adminPrefix}/login`);
+  // Même droit que la rubrique « Apporteurs d'affaires » : la garde passe avant toute lecture.
+  const acces = await gardePage("apporteurs_consultation", `/fr/${adminPrefix}/login`);
+  if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
 
   // Boîte de réception : ouvrir la fiche vaut lecture (best-effort, ne throw pas).
   const session = await auth();

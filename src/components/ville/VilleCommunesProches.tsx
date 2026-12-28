@@ -17,6 +17,7 @@ import { LienSimple } from "@/components/nav/LienSimple";
 import type { Ville } from "@/content/villes";
 import type { VerticaleSlug } from "@/components/services/types";
 import { getNearbyVilles } from "@/lib/geo";
+import { deVille } from "@/content/villes/page-de-reference";
 import { VILLES_INDEXEES } from "@/content/villes/villes-indexees";
 import { fmtPopulation } from "@/lib/intl";
 import { SITE_URL } from "@/lib/seo";
@@ -128,7 +129,7 @@ export async function VilleCommunesProches(props: VilleCommunesProchesProps) {
             id={headingId}
             className="text-fg text-xl leading-tight font-semibold tracking-tight sm:text-2xl"
           >
-            {isFr ? `Communes proches de ${ville.nameFr}` : `Cities near ${ville.nameFr}`}
+            {isFr ? `Communes proches ${deVille(ville.nameFr)}` : `Cities near ${ville.nameFr}`}
           </h2>
           <p className="text-fg-soft mt-3 max-w-2xl text-base leading-relaxed">
             {isFr

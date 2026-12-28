@@ -24,9 +24,30 @@
  */
 
 import { prisma } from "@/lib/prisma";
+import type { Prisma } from "../../../../prisma/generated/client";
 
 export function cleVerrouFactureSession(sessionId: string): string {
   return `facture_session:${sessionId}`;
+}
+
+/**
+ * Le MÊME verrou, en mode PARTAGÉ, jusqu'à la fin de `tx` : pour une écriture qui exige seulement
+ * qu'aucune facture GLOBALE ne soit en cours d'émission (facture d'une place, passage en inter).
+ * Deux places d'une même session se facturent donc en même temps ; une émission globale, elle,
+ * exclut les deux et réciproquement. `false` = une émission est en cours.
+ *
+ * Ce n'est pas le verrou de ligne de la session : l'émission globale ne tourne pas toujours dans une
+ * transaction, et l'y mettre changerait le sort d'un rattachement de créance en échec. Jamais
+ * bloquant, donc jamais d'interblocage avec les verrous de ligne.
+ */
+export async function retenirFacturationSession(
+  tx: Prisma.TransactionClient,
+  sessionId: string,
+): Promise<boolean> {
+  const cle = cleVerrouFactureSession(sessionId);
+  const lignes = await tx.$queryRaw<Array<{ acquis: boolean }>>`
+    SELECT pg_try_advisory_xact_lock_shared(hashtext(${cle})) AS acquis`;
+  return lignes[0]?.acquis === true;
 }
 
 export type IssueVerrou<T> = { acquis: true; valeur: T } | { acquis: false };

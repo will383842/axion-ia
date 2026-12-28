@@ -201,7 +201,6 @@ describe("les tables du dossier client suivent la personne", () => {
     const TABLES_SANS_ECRIVAIN: readonly TableSansEcrivain[] = [
       // M-CH2 (2026-12-26) : idem ; lot 5-D12 (acceptations : écrites depuis le lot 5-E1 ; lots remis : lot 5-G1 ; « présenté par » a son export et son effacement : lot 5-F1).
       { modele: "ChallengeDecisionJournee", table: "challenges_decisions_journees" },
-      { modele: "ApporteurFactureRecue", table: "apporteur_factures_recues" },
       // « Ma liste » et carnet : export et effacement réels depuis le lot 10-D4, plus d'exception.
     ];
     expect(sansEcrivain.map((m) => m[1]).sort()).toEqual(

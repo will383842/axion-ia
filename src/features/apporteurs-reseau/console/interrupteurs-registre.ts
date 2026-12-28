@@ -258,6 +258,13 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     conteneur: "site-et-worker",
   },
   {
+    nom: "APPORTEUR_PRIMES_SUR_FACTURE_ENABLED",
+    libelle: "Challenges : primes payées sur la facture de la personne",
+    effet: "Les factures reçues des apporteurs peuvent être enregistrées, contrôlées puis virées.",
+    risque: "argent",
+    conteneur: "site-et-worker",
+  },
+  {
     nom: "APPORTEUR_CHALLENGES_COOPTATION_ENABLED",
     libelle: "Challenges : présenter un contact",
     effet: "Lien personnel et suivi des contacts présentés par un apporteur.",
