@@ -19,6 +19,7 @@ import { PAGES_404_SANS_JETON } from "@/server/site-explorer/raisons-hors-index"
 import {
   appliquerInterrupteurs,
   CLE_PAGE_SANS_ANCIENNE_VERSION,
+  estEspaceClient,
   REGLAGES_PAGES_PRIVEES,
 } from "@/server/site-explorer/route-enumerator";
 
@@ -126,7 +127,9 @@ describe("pages privées qui répondent 404 exprès", () => {
         .replace(/if \(.*stub\.invalid.*\) notFound\(\);/g, "");
       return /notFound\(\)|exigerEspaceOuvert\w*\(/.test(source);
     });
-    const parReglage = privees.filter((p) => REGLAGES_PAGES_PRIVEES.some((g) => g.concerne(p)));
+    const parReglage = privees.filter(
+      (p) => estEspaceClient(p) || REGLAGES_PAGES_PRIVEES.some((g) => g.concerne(p)),
+    );
     expect(parReglage.length).toBeGreaterThan(7);
     expect(expres.sort()).toEqual([...PAGES_404_SANS_JETON, ...parReglage].sort());
   });

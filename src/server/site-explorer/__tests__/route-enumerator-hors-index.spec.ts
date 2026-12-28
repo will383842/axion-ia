@@ -14,7 +14,11 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     imageAssetTranslation: { findMany: (a: unknown) => imagesFindMany(a) },
     pressReleaseTranslation: { findMany: (a: unknown) => presseFindMany(a) },
-    setting: { findMany: () => reglages() },
+    setting: {
+      findMany: () => reglages(),
+      findUnique: async ({ where }: { where: { key: string } }) =>
+        ((await reglages()) as Array<{ key: string }>).find((l) => l.key === where.key) ?? null,
+    },
   },
 }));
 

@@ -52,7 +52,7 @@ import { PRESS_RELEASES } from "@/content/press";
 import { communiqueRetire, SLUGS_RETIRES } from "@/lib/presse/communiques-retires";
 import { communiqueIndexable } from "@/server/press/indexabilite";
 import { avisPubliesStrict } from "@/server/reviews/presence";
-import { CLE_ESPACE_CLIENT, etatDepuisReglage } from "@/server/espace-client/interrupteur";
+import { lireInterrupteur } from "@/server/espace-client/interrupteur";
 import {
   etatsDepuisLignes,
   lireDrapeauEnvoi,
@@ -640,17 +640,16 @@ export const CLE_PAGE_SANS_ANCIENNE_VERSION: Readonly<Record<string, PageRefonte
 
 const CLE_DOSSIER_EN_LIGNE = `${PREFIXE_CLES_FORMATEURS}dossier_en_ligne`;
 
-/** Pages privées qu'un réglage de la console éteint : réglage éteint ou absent, elles répondent 404 exprès. */
+/** L'espace client a son propre lecteur (`lireInterrupteur`) : sa clé ne se cite pas hors de son module. */
+export const estEspaceClient = (pathPattern: string): boolean =>
+  /^\/fr\/espace-client(?:\/|$)/.test(pathPattern);
+
+/** Autres pages privées qu'un réglage de la console éteint : réglage éteint ou absent, elles répondent 404 exprès. */
 export const REGLAGES_PAGES_PRIVEES: ReadonlyArray<{
   readonly cle: string;
   readonly concerne: (pathPattern: string) => boolean;
   readonly eteint: (valeur: unknown) => boolean;
 }> = [
-  {
-    cle: CLE_ESPACE_CLIENT,
-    concerne: (p) => /^\/fr\/espace-client(?:\/|$)/.test(p),
-    eteint: (v) => etatDepuisReglage(v) === "eteint",
-  },
   {
     cle: cleInterrupteurQualiopi(LOT_PEDAGOGIE),
     concerne: (p) => p === "/fr/portail/mon-espace/supports",
@@ -670,20 +669,26 @@ export const REGLAGES_PAGES_PRIVEES: ReadonlyArray<{
 /** Adresses éteintes par ces réglages. Base en panne : aucune, une panne n'éteint pas une page. */
 async function pagesPriveesEteintes(routes: EnumeratedRoute[]): Promise<string[]> {
   const chemins = [...new Set(routes.map((r) => r.pathPattern))];
+  const espace = chemins.filter(estEspaceClient);
+  // « illisible » n'est pas « éteint » : une panne ne ferme rien ici non plus.
+  const espaceEteint = espace.length > 0 && (await lireInterrupteur()) === "eteint" ? espace : [];
   const reglages = REGLAGES_PAGES_PRIVEES.filter((g) => chemins.some(g.concerne));
-  if (reglages.length === 0) return [];
+  if (reglages.length === 0) return espaceEteint;
   try {
     const lignes = await prisma.setting.findMany({
       where: { key: { in: reglages.map((g) => g.cle) } },
       select: { key: true, value: true },
     });
     const valeurs = new Map<string, unknown>(lignes.map((l) => [l.key, l.value]));
-    return reglages
-      .filter((g) => g.eteint(valeurs.get(g.cle)))
-      .flatMap((g) => chemins.filter(g.concerne));
+    return [
+      ...espaceEteint,
+      ...reglages
+        .filter((g) => g.eteint(valeurs.get(g.cle)))
+        .flatMap((g) => chemins.filter(g.concerne)),
+    ];
   } catch (e) {
     console.warn("[route-enumerator] réglages illisibles :", (e as Error).message);
-    return [];
+    return espaceEteint;
   }
 }
 
