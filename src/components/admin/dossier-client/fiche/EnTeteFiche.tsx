@@ -50,6 +50,7 @@ const SANS_BLEU = {
   "--color-admin-bloc-bleu-border": "var(--color-admin-bloc-terracotta-border)",
   "--color-admin-bloc-bleu-accent": "var(--color-admin-bloc-terracotta-accent)",
   "--color-admin-bloc-bleu-title": "var(--color-admin-bloc-terracotta-title)",
+  "--color-admin-ring": "var(--color-admin-accent)",
   "--color-admin-info": "var(--color-admin-solid-neutral)",
   "--color-admin-info-soft": "var(--color-admin-neutral-soft)",
 } as React.CSSProperties;

@@ -60,11 +60,13 @@ export const documentsRemisAutrement = (
 export const documentsASigner: DocumentsASigner = (pieces) =>
   pieces.filter((p) => p.signature?.etat === "a_signer");
 
-/** Des dates connues, toutes après aujourd'hui à Paris. Libellé d'écran seulement : rien n'est écrit. */
+/** Ni pause ni séance entamée, et des dates toutes après aujourd'hui à Paris. Libellé d'écran seulement. */
 function pasCommencee(p: PrestationVue, maintenant: Date): boolean {
-  const dates = [...p.sessions, ...p.missions]
-    .filter((x) => x.statut !== "annulee" && x.statut !== "reportee")
-    .map((x) => dayKeyInParis(x.dateDebut));
+  const retenues = [...p.sessions, ...p.missions].filter(
+    (x) => x.statut !== "annulee" && x.statut !== "reportee",
+  );
+  if (p.etape === "en_pause" || retenues.some((x) => x.statut !== "planifiee")) return false;
+  const dates = retenues.map((x) => dayKeyInParis(x.dateDebut));
   // Un coaching n'a pas de date : rien ne prouve qu'il n'a pas commencé.
   if (dates.length === 0 || p.contratsCoaching.length > 0) return false;
   const jour = dayKeyInParis(maintenant);

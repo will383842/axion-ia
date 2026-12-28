@@ -291,6 +291,7 @@ describe("Fiche client : aucune teinte bleue sous la console, nom entier", () =>
       );
     }
     expect(source).toContain('"--color-admin-info": "var(--color-admin-solid-neutral)"');
+    expect(source).toContain('"--color-admin-ring": "var(--color-admin-accent)"');
     expect(source).toContain("style={SANS_BLEU}");
   });
 
