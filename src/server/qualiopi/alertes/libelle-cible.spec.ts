@@ -79,6 +79,12 @@ describe("texteCible — module pur, et il ne rend JAMAIS un UUID", () => {
     expect(texteCible("ModeleInconnu", "abc123", new Map())).toBe("ModeleInconnu (non retrouvée)");
   });
 
+  it("e-mail rebondi : la cible est l'empreinte d'une adresse, il n'y a rien à « retrouver »", () => {
+    const t = texteCible("EmailLog", SESSION, new Map());
+    expect(t).toBe("Adresse e-mail");
+    expect(texteCible("EmailLog", null, new Map())).toBe("Adresse e-mail");
+  });
+
   it("sans cible du tout : null, et l'écran n'affiche pas la ligne", () => {
     expect(texteCible(null, null, new Map())).toBeNull();
     expect(texteCible("", SESSION, new Map())).toBeNull();

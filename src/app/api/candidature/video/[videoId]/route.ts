@@ -3,6 +3,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { VIDEO_MORCEAU_OCTETS } from "@/lib/careers/videos";
+import { capturerException } from "@/lib/observability/sentry-capture";
 import { ecrireMorceau, supprimerVideo } from "@/server/careers/videos-candidat";
 
 import { candidatureDuJeton, videoDuCandidat } from "../_autorisation";
@@ -28,10 +29,23 @@ export async function PUT(req: NextRequest, { params }: Contexte): Promise<NextR
   if (octets.length === 0 || octets.length > VIDEO_MORCEAU_OCTETS) {
     return NextResponse.json({ ok: false, error: "Morceau invalide." }, { status: 422 });
   }
-  const r = await ecrireMorceau(v, i, octets);
+  const r = await ecrireMorceau(v, i, octets).catch((e: unknown) => {
+    // Disque plein ou indisponible : à dire au candidat ET à signaler.
+    capturerException(e, { tags: { action: "ecrireMorceau" } });
+    return null;
+  });
+  if (!r) {
+    return NextResponse.json(
+      { ok: false, error: "Notre serveur n'a pas pu enregistrer la vidéo." },
+      { status: 500 },
+    );
+  }
   if (!r.ok) {
     return NextResponse.json(
-      { ok: false, error: `Morceau refusé (${r.raison}).` },
+      {
+        ok: false,
+        error: `Cet envoi ne peut pas continuer (${r.raison}). Retirez la vidéo de la liste, puis recommencez.`,
+      },
       { status: 409 },
     );
   }

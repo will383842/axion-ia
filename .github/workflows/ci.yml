@@ -1719,7 +1719,9 @@ jobs:
     # 90 min et la somme des plafonds d'étapes (30 + 15 min jadis) ne valent plus : l'étape Playwright
     # est ramenée à 22 min et le parcours 19 à 8 min, soit < 35 min avec le build et l'installation.
     # Lot C3 : l'étape Playwright monte à 28 min (à l'époque quatre tranches, cinq aujourd'hui) ; le plafond du job suit : 45 min.
-    timeout-minutes: 45
+    # 45 -> 55 : la récupération du code est bornée (3 min + reprise 5 min). Tranche la plus chargée :
+    # 5 + 28 + 8 + 8 = 49 min de bornes, plus ~2,5 min de mise en place. Aucune borne de test ne change.
+    timeout-minutes: 55
     strategy:
       # Une tranche rouge n'annule pas les autres : une PR cassée rend TOUS ses
       # tests E2E rouges en une seule passe (même doctrine que Gate A).
@@ -1841,7 +1843,19 @@ jobs:
       NEXT_PUBLIC_SITE_URL: "https://axion-ia.com"
       NEXT_PUBLIC_APP_ENV: "production"
     steps:
-      - uses: actions/checkout@v6
+      # Checkout resté figé 42 min (run 52270015434) : tentative bornée, puis reprise dans le job.
+      - name: Checkout
+        id: code
+        uses: actions/checkout@v6
+        timeout-minutes: 3
+        continue-on-error: true
+      - name: Checkout (reprise)
+        if: steps.code.outcome != 'success'
+        uses: actions/checkout@v6
+        timeout-minutes: 5
+      - name: Bon commit
+        run: |
+          test "$(git rev-parse HEAD)" = "${GITHUB_SHA}" || { echo "::error::Le code récupéré n'est pas le commit du run."; exit 1; }
       # ═══════════════════════════════════════════════════════════════════
       # 🔵 2026-10-17 (lot 8 CI, P6) — LA LIBÉRATION DU DISQUE SE FAIT PENDANT
       # L'INSTALLATION, PAS À LA PLACE D'ELLE.

@@ -13,6 +13,11 @@ export const VIDEO_OCTETS_MAX = 200 * 1024 * 1024; // 200 Mo
  */
 export const VIDEO_MORCEAU_OCTETS = 4 * 1024 * 1024;
 
+/** Un envoi sans nouveau morceau depuis ce délai est dit « interrompu » (4 Mo à 200 kbit/s : 170 s). */
+export const VIDEO_SILENCE_MS = 3 * 60_000;
+/** Un envoi inachevé, sans nouveau morceau depuis ce délai, est effacé à l'annonce suivante. */
+export const VIDEO_PERIMEE_MS = 60 * 60_000;
+
 export const VIDEO_EXTENSIONS = [".mp4", ".mov", ".m4v", ".webm"] as const;
 export const VIDEO_ACCEPT = "video/mp4,video/quicktime,video/webm,.mp4,.mov,.m4v,.webm";
 
@@ -32,6 +37,8 @@ export function nombreDeMorceaux(taille: number): number {
  * Le format RÉEL d'après les premiers octets — jamais d'après le nom ni le type
  * déclaré par le navigateur, que n'importe qui choisit.
  *  · MP4 / MOV / M4V : « ftyp » aux octets 4 à 7 (famille ISO BMFF) ;
+ *  · MOV sans « ftyp » : la norme QuickTime rend cet en-tête facultatif, le
+ *    fichier commence alors directement par un de ses blocs (« moov », « mdat »…) ;
  *  · WebM / Matroska : signature EBML 1A 45 DF A3.
  * `null` : ce n'est pas une vidéo que nous acceptons.
  */
@@ -49,6 +56,14 @@ export function formatReel(
     return marque === "qt  " ? "video/quicktime" : "video/mp4";
   }
   if (
+    debut.length >= 12 &&
+    ["moov", "mdat", "wide", "free", "skip"].includes(
+      String.fromCharCode(debut[4]!, debut[5]!, debut[6]!, debut[7]!),
+    )
+  ) {
+    return "video/quicktime";
+  }
+  if (
     debut.length >= 4 &&
     debut[0] === 0x1a &&
     debut[1] === 0x45 &&
@@ -58,6 +73,17 @@ export function formatReel(
     return "video/webm";
   }
   return null;
+}
+
+/** La taille d'un fichier, par tranche : assez pour mesurer, trop vague pour le reconnaître. */
+export function trancheDeTaille(octets: number): string {
+  const mo = octets / (1024 * 1024);
+  if (mo < 50) return "moins de 50 Mo";
+  if (mo < 100) return "50 à 100 Mo";
+  if (mo <= 200) return "100 à 200 Mo";
+  if (mo <= 500) return "200 à 500 Mo";
+  if (mo <= 1024) return "500 Mo à 1 Go";
+  return "plus de 1 Go";
 }
 
 /** Nom affiché, nettoyé (jamais utilisé comme chemin disque). */

@@ -32,6 +32,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { bilanContresignature } from "@/server/qualiopi/emargement/contresignatures-manquantes";
+import { SESSION_REELLE } from "@/server/qualiopi/essai/perimetre";
 import { appelleUneAction, type EtatEtape } from "./etat-echeance";
 import {
   construireParcours,
@@ -323,6 +324,8 @@ export async function prochainesEcheances(options?: {
       cible !== undefined
         ? { id: { in: [...cible] } }
         : {
+            // Un essai ne presse personne ; il reste visible par le balayage ciblé.
+            ...SESSION_REELLE,
             OR: [
               { statut: { in: ["planifiee", "en_cours"] } },
               { statut: "realisee", dateFin: { gte: bornePassee } },
