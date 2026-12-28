@@ -289,6 +289,26 @@ describe("échéance d'une facture reçue en retard", () => {
     }
   });
 
+  it("clients payés sur deux mois : les DEUX factures partent de la régularisation", async () => {
+    // Une facture par mois payé : la seconde sort au passage suivant, elle aussi retardée.
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2027-03-20T10:00:00Z") });
+    try {
+      const a = await semerApporteur();
+      await prisma.apporteurReseau.update({ where: { id: a }, data: { adresse: null } });
+      await semerPayee(a, { payeeIlYA: 70 });
+      await semerPayee(a, { payeeIlYA: 40 });
+      expect(await facturerApporteur(a, new Date())).toMatchObject({ ok: false });
+      await prisma.apporteurReseau.update({
+        where: { id: a },
+        data: { adresse: "1 rue de l'Essai, 75001 Paris" },
+      });
+      const dates = [(await emettre(a)).piece.echeanceAt, (await emettre(a)).piece.echeanceAt];
+      expect(dates.map(jour)).toEqual(["2027-04-19", "2027-04-19"]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("contrat 2.13 : le 10 du mois qui suit la réception, pas 30 jours ni le paiement", async () => {
     const a = await semerApporteur();
     await prisma.apporteurReseau.update({
@@ -303,6 +323,7 @@ describe("échéance d'une facture reçue en retard", () => {
     expect(jour(e.virement.echeanceFigee)).toBe(dix);
     expect(e.virement).not.toHaveProperty("echeanceDuContrat");
     expect(jour(vus.pdf.at(-1))).toBe(dix);
+    expect(vus.courriels.at(-1)).toContain(`"echeance":"${dateFr(e.piece.echeanceAt!)}"`);
     expect(JSON.stringify(e.espace)).toContain(e.piece.echeanceAt!.toISOString());
   });
 

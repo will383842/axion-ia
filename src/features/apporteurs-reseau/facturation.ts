@@ -444,6 +444,8 @@ export async function facturerApporteur(
     if (dues.length === 0) return { ok: false, message: "Aucune commission due à facturer." };
     compensation = true;
   }
+  // Une information manquante retarde TOUS les mois, pas seulement celui que cette facture porte.
+  const toutesDues = dues;
   // Une facture par mois de paiement du client : les autres mois partent au passage suivant. Jamais
   // si la séparation faisait jouer la compensation : tout reste alors sur la même pièce.
   if (!compensation) {
@@ -492,7 +494,7 @@ export async function facturerApporteur(
     };
   }
 
-  const attente = await mettreEnAttenteSiIncomplet(apporteurId, dues, maintenant);
+  const attente = await mettreEnAttenteSiIncomplet(apporteurId, toutesDues, maintenant);
   if (attente) return { ok: false, message: attente };
 
   // Lue UNE fois, avant la réservation des numéros et les PDF : contrat illisible = rien n'est émis.
