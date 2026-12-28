@@ -52,6 +52,8 @@ import { AdminEmptyState } from "@/components/admin/ui/AdminEmptyState";
 import { AdminStatCard } from "@/components/admin/ui/AdminStatCard";
 import { RelancerSignatureButton } from "@/components/admin/qualiopi/RelancerSignatureButton";
 import { ContresignerLotButton } from "@/components/admin/qualiopi/ContresignerLotButton";
+import { getOrganismeIdentite } from "@/server/qualiopi/documents/organisme";
+import { mentionContresignatureLot } from "@/server/qualiopi/documents/signature/mention-contresignature";
 import { estContresignable } from "@/server/qualiopi/documents/signature/contresignables";
 import { peutSignerPourOrganisme } from "@/server/qualiopi/documents/signature/garde-engagement";
 import { RelancerQuestionnaireButton } from "@/components/admin/qualiopi/RelancerQuestionnaireButton";
@@ -147,6 +149,22 @@ export default async function ATraiterPage({ params }: PageProps) {
       // Horodatages en attente depuis plus de 24 h — lecture seule ; `null` = illisible (dit).
       listerHorodatagesEnRetard().catch(() => null),
     ]);
+
+  // Ce que seul l'organisme doit encore signer, et la mention unique lue avant le lot.
+  const aContresigner = peutSignerPourOrganisme(role)
+    ? signatures.filter(
+        (s) =>
+          s.statutSignature === "partielle" &&
+          estContresignable(
+            s.type,
+            s.signatures.map((sig) => sig.partie),
+          ),
+      )
+    : [];
+  const mentionLot =
+    aContresigner.length === 0
+      ? null
+      : mentionContresignatureLot(aContresigner, (await getOrganismeIdentite()).raisonSociale);
 
   // On ne montre ici que ce qui PRESSE : echeance depassee, encore rattrapable
   // ou deja hors delai. Les etapes « a faire » d'une session de decembre n'ont
@@ -475,18 +493,7 @@ export default async function ATraiterPage({ params }: PageProps) {
           {/* S6a (i) — ce qu'il ne reste qu'à l'organisme de signer, d'un geste. */}
           {peutSignerPourOrganisme(role) && (
             <div className="mb-[var(--space-admin-4)]">
-              <ContresignerLotButton
-                ids={signatures
-                  .filter(
-                    (s) =>
-                      s.statutSignature === "partielle" &&
-                      estContresignable(
-                        s.type,
-                        s.signatures.map((sig) => sig.partie),
-                      ),
-                  )
-                  .map((s) => s.id)}
-              />
+              <ContresignerLotButton ids={aContresigner.map((s) => s.id)} mention={mentionLot} />
             </div>
           )}
           <ul className={liste}>

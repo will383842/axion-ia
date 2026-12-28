@@ -5,6 +5,9 @@
 // cartes ; les commissions de « Terminées » sont lues telles qu'enregistrées, jamais recalculées.
 // Vue administrateur : même rendu, sans feuille ni formulaire.
 
+import { cookies } from "next/headers";
+
+import { lireMesComplements } from "@/features/apporteurs-reseau/completer/complements";
 import {
   lireDeclarationsDe,
   type DeclarationVue,
@@ -20,13 +23,17 @@ import { EspaceCadre } from "../EspaceCadre";
 import { lignesComment } from "../textes-comment";
 import { lienOnglet, type ContexteEspace } from "../_vues/contexte";
 import { EtatVide } from "./blocs/EtatVide";
+import { VueCarnet } from "./carnet/VueCarnet";
 import { BandeResume, filtreDepuis, grouperDeclarations } from "./entreprises/BandeResume";
+import { CompleterEntreprise } from "./entreprises/CompleterEntreprise";
 import { FeuilleDeclaration } from "./entreprises/FeuilleDeclaration";
 import { lireOnglets } from "./entreprises/lire-onglets";
 import { ListeGroupee } from "./entreprises/ListeGroupee";
 import { OngletsEntreprises } from "./entreprises/OngletsEntreprises";
 import { VerifierEntreprise } from "./entreprises/VerifierEntreprise";
+import { TEXTES_CARNET } from "./textes-v10/carnet";
 import { TEXTES_ENTREPRISES as T } from "./textes-v10/entreprises";
+import { COOKIE_COMPLEMENT, lireRetourComplement } from "./entreprises/textes-completer";
 
 export async function VueEntreprisesV10({
   dossier,
@@ -35,6 +42,8 @@ export async function VueEntreprisesV10({
   etat,
   liensReservation,
   verification,
+  vue,
+  carnet,
 }: {
   dossier: DossierVue;
   contexte: ContexteEspace;
@@ -48,9 +57,35 @@ export async function VueEntreprisesV10({
   ) => Promise<ReadonlyMap<string, string>>;
   /** `?verification=` brut : la réponse de « Vérifier une entreprise » (bloc montré interrupteur allumé). */
   verification?: string | undefined;
+  /** `?vue=carnet` ouvre « Mon carnet » (interrupteur allumé, apporteur lui-même). */
+  vue?: string | undefined;
+  /** `?carnet=` brut : la réponse d'un geste du carnet. */
+  carnet?: string | undefined;
 }): Promise<React.JSX.Element> {
+  const onglets = await lireOnglets(dossier, contexte);
+  const montrerCarnet = vue === "carnet" && onglets.avecCarnet;
   const declarations = await lireDeclarationsDe(dossier.id);
-  const { avecDemandes, avecTrouver } = await lireOnglets(dossier);
+  if (montrerCarnet && contexte.mode === "apporteur")
+    return (
+      <EspaceCadre
+        actif="entreprises"
+        base={contexte.base}
+        id={dossier.id}
+        jeton={contexte.jeton}
+        prenom={dossier.prenom}
+        titre={TEXTES_CARNET.titre}
+      >
+        <div className="mt-4 space-y-6">
+          <OngletsEntreprises contexte={contexte} actif="carnet" {...onglets} />
+          {await VueCarnet({
+            id: dossier.id,
+            jeton: contexte.jeton,
+            base: contexte.base,
+            reponse: carnet,
+          })}
+        </div>
+      </EspaceCadre>
+    );
   const liens = liensReservation ? await liensReservation(declarations) : undefined;
   const groupes = grouperDeclarations(declarations);
   const filtre = filtreDepuis(etat);
@@ -73,6 +108,27 @@ export async function VueEntreprisesV10({
   const commissions =
     idsTerminees.length > 0 ? await lireCommissionsDesPresentations(idsTerminees) : new Map();
 
+  // « Compléter » : `null` interrupteur éteint (aucune lecture) ; jamais en console.
+  const complements = contexte.mode === "apporteur" ? await lireMesComplements(dossier.id) : null;
+  const retour = complements
+    ? lireRetourComplement((await cookies()).get(COOKIE_COMPLEMENT)?.value)
+    : null;
+  const completer =
+    complements && contexte.mode === "apporteur"
+      ? (presentation: string) => {
+          const propositions = complements.get(presentation);
+          return propositions ? (
+            <CompleterEntreprise
+              id={dossier.id}
+              jeton={contexte.jeton}
+              presentation={presentation}
+              propositions={propositions}
+              retour={retour?.presentation === presentation ? retour : null}
+            />
+          ) : null;
+        }
+      : undefined;
+
   return (
     <EspaceCadre
       actif="entreprises"
@@ -83,12 +139,7 @@ export async function VueEntreprisesV10({
       titre={T.titre}
     >
       <div className="mt-4 space-y-6">
-        <OngletsEntreprises
-          contexte={contexte}
-          actif="declarations"
-          avecDemandes={avecDemandes}
-          avecTrouver={avecTrouver}
-        />
+        <OngletsEntreprises contexte={contexte} actif="declarations" {...onglets} />
 
         {declarations.length === 0 ? (
           <EtatVide icone="entreprises" phrase={T.videPhrase} />
@@ -139,6 +190,8 @@ export async function VueEntreprisesV10({
             contratDepuis2_8={dossier.contratDepuis2_8 ?? false}
             {...(liens ? { liens } : {})}
             prenomApporteur={dossier.prenom}
+            {...(completer ? { completer } : {})}
+            ouverte={retour?.presentation}
           />
         )}
       </div>

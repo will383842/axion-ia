@@ -82,7 +82,7 @@ export async function VueEchanges({
   afficher?: string | undefined;
 }): Promise<React.JSX.Element> {
   const genre = genreDepuis(afficher);
-  const onglets = await lireOnglets(dossier);
+  const onglets = await lireOnglets(dossier, contexte);
   const chemin = cheminEchanges(dossier.id, jeton);
   // Une panne de lecture ne casse pas la page ; rien de la personne ne part au journal.
   const tous = await lireEchanges(dossier.id).catch(() => null);

@@ -138,7 +138,7 @@ const lireEnAttente = cache(async () => {
         // jamais une requête par ligne.
         // Même tri que le moteur de signature (document-signature-service.ts) : déterministe.
         devisPortes: {
-          select: { id: true, statut: true },
+          select: { id: true, numero: true, statut: true },
           orderBy: [{ createdAt: "asc" }, { id: "asc" }],
           take: 2,
         },
@@ -166,6 +166,8 @@ const lireEnAttente = cache(async () => {
     ...p,
     // Pour un devis : id de SA fiche (une seule fiche liée, sinon `null`).
     devisId: p.type === "devis" && p.devisPortes?.length === 1 ? p.devisPortes[0]!.id : null,
+    // Numéro du devis, celui que la mention de signature désigne.
+    numeroDevis: p.type === "devis" ? (p.devisPortes?.[0]?.numero ?? null) : null,
   }));
 });
 

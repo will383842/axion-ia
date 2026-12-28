@@ -72,7 +72,8 @@ export function RepereCollaborateur({
           <dt>
             <span>{avecMarque(r.libelle)}</span>
           </dt>
-          <dd data-origine="personne">
+          {/* `mot` : une valeur en lettres (« Tous ») a sa propre taille, celle des nombres la couperait. */}
+          <dd data-origine="personne" className={/^\d/.test(r.valeur) ? undefined : "mot"}>
             {r.fusee ? (
               <svg viewBox="0 0 20 20" width="48" height="48" aria-hidden="true" focusable="false">
                 <use href="#i-fus" />

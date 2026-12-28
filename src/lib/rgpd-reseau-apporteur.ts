@@ -98,6 +98,10 @@ export interface ExportReseauApporteur {
     }>;
     /** Preuve de sa signature : sans le texte complet du contrat (seulement son empreinte). */
     readonly preuveSignature: PreuveSignatureExport | null;
+    /** « Ma liste » : ses entreprises et ses notes ; absent si la liste est vide. */
+    readonly maListe?: ReadonlyArray<LigneListeExport>;
+    /** Son carnet : entreprise et dates, sans la personne notée ; absent si vide. */
+    readonly carnet?: Awaited<ReturnType<typeof carnetDe>>;
     /** « Compléter » : ses propositions ; absent sans proposition. */
     readonly complementsProposes?: ReadonlyArray<ComplementExport>;
     readonly commissions: ReadonlyArray<{
@@ -303,6 +307,8 @@ export interface ExportReseauApporteur {
   } | null;
   /** Refus de page, avec sa date d'annulation éventuelle. */
   readonly pageRefus: { readonly refuseAt: Date; readonly annuleAt: Date | null } | null;
+  /** La personne notée dans le carnet d'un apporteur ; absent sans fiche. */
+  readonly fichesCarnet?: ReadonlyArray<FicheCarnetExport>;
   /** La personne PRÉSENTÉE à la candidature : qui l'a présentée (origine des données) et quand. */
   readonly presentateurs?: ReadonlyArray<{
     readonly nom: string;
@@ -330,6 +336,134 @@ export interface ExportReseauApporteur {
       readonly confirmeLe: Date | null;
     };
   }>;
+}
+
+/** Une ligne de « Ma liste », retirées comprises (leur note est alors vide). */
+export interface LigneListeExport {
+  readonly entreprise: string;
+  readonly ville: string | null;
+  readonly codePostal: string | null;
+  readonly siren: string | null;
+  readonly siret: string | null;
+  readonly siteWeb: string | null;
+  readonly note: string | null;
+  readonly ajouteeLe: Date;
+  readonly retireeLe: Date | null;
+}
+
+/** La personne inscrite dans le carnet d'un apporteur : ce qui a été saisi sur elle, et par qui. */
+export interface FicheCarnetExport {
+  readonly saisiePar: string | null;
+  readonly entreprise: string | null;
+  readonly prenom: string | null;
+  readonly nom: string | null;
+  readonly fonction: string | null;
+  readonly email: string | null;
+  readonly telephone: string | null;
+  readonly saisieLe: Date;
+  readonly transmissions: ReadonlyArray<{
+    readonly le: Date;
+    readonly etat: string;
+    readonly contenu: string | null;
+  }>;
+}
+
+async function listeDe(apporteurId: string): Promise<LigneListeExport[]> {
+  const lignes = await lireSiPresente(() =>
+    prisma.apporteurListe.findMany({
+      where: { apporteurId, effaceLe: null },
+      orderBy: { creeLe: "asc" },
+    }),
+  );
+  return lignes.map((l) => ({
+    entreprise: l.denomination ?? "",
+    ville: l.ville,
+    codePostal: l.codePostal,
+    siren: l.siren,
+    siret: l.siret,
+    siteWeb: l.siteWeb,
+    note: decryptPii(l.note),
+    ajouteeLe: l.creeLe,
+    retireeLe: l.retireeLe,
+  }));
+}
+
+/**
+ * Son carnet, côté apporteur : quelle entreprise, quand, et s'il a transmis. Comme pour les entreprises
+ * présentées, SANS les coordonnées de la personne notée, qui sont celles d'un tiers.
+ */
+async function carnetDe(
+  apporteurId: string,
+): Promise<Array<{ entreprise: string | null; saisiLe: Date; transmisLe: Date[] }>> {
+  const fiches = await lireSiPresente(() =>
+    prisma.apporteurListeInterlocuteur.findMany({
+      where: { apporteurId, effaceLe: null },
+      orderBy: { creeLe: "asc" },
+      select: { id: true, listeId: true, creeLe: true },
+    }),
+  );
+  if (fiches.length === 0) return [];
+  const lignes = await prisma.apporteurListe.findMany({
+    where: { apporteurId, id: { in: fiches.map((f) => f.listeId) } },
+    select: { id: true, denomination: true },
+  });
+  const transmissions = await lireSiPresente(() =>
+    prisma.apporteurTransmission.findMany({
+      where: { apporteurId, effaceLe: null },
+      select: { interlocuteurId: true, creeLe: true },
+    }),
+  );
+  return fiches.map((f) => ({
+    entreprise: lignes.find((l) => l.id === f.listeId)?.denomination ?? null,
+    saisiLe: f.creeLe,
+    transmisLe: transmissions.filter((t) => t.interlocuteurId === f.id).map((t) => t.creeLe),
+  }));
+}
+
+/** Les fiches de carnet qui portent l'adresse de la personne qui demande ses données. */
+async function fichesDeCarnetSur(empreinte: string): Promise<FicheCarnetExport[]> {
+  const fiches = await lireSiPresente(() =>
+    prisma.apporteurListeInterlocuteur.findMany({
+      where: { emailHash: empreinte, effaceLe: null },
+      orderBy: { creeLe: "asc" },
+    }),
+  );
+  if (fiches.length === 0) return [];
+  const lignes = await prisma.apporteurListe.findMany({
+    where: { id: { in: fiches.map((f) => f.listeId) } },
+    select: { id: true, denomination: true },
+  });
+  const apporteurs = await prisma.apporteurReseau.findMany({
+    where: { id: { in: fiches.map((f) => f.apporteurId) } },
+    select: { id: true, prenom: true, nom: true },
+  });
+  const transmissions = await lireSiPresente(() =>
+    prisma.apporteurTransmission.findMany({
+      where: { interlocuteurId: { in: fiches.map((f) => f.id) }, effaceLe: null },
+      orderBy: { creeLe: "asc" },
+      select: { interlocuteurId: true, creeLe: true, etat: true, chargeChiffree: true },
+    }),
+  );
+  return fiches.map((f) => {
+    const par = apporteurs.find((a) => a.id === f.apporteurId);
+    return {
+      saisiePar: par ? `${decryptPii(par.prenom) ?? ""} ${decryptPii(par.nom) ?? ""}`.trim() : null,
+      entreprise: lignes.find((l) => l.id === f.listeId)?.denomination ?? null,
+      prenom: decryptPii(f.prenom),
+      nom: decryptPii(f.nom),
+      fonction: decryptPii(f.fonction),
+      email: decryptPii(f.emailChiffre),
+      telephone: decryptPii(f.telephoneChiffre),
+      saisieLe: f.creeLe,
+      transmissions: transmissions
+        .filter((t) => t.interlocuteurId === f.id)
+        .map((t) => ({
+          le: t.creeLe,
+          etat: t.etat,
+          contenu: decryptPii(t.chargeChiffree),
+        })),
+    };
+  });
 }
 
 /** « Compléter » : ce qui a été proposé sur une entreprise, sans jamais dire par qui. */
@@ -990,7 +1124,11 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
       )
     : [];
   const presentateurs = await presentateursDe(empreinte, a?.id ?? null);
+  const maListe = a ? await listeDe(a.id) : [];
+  const carnet = a ? await carnetDe(a.id) : [];
+  const fichesCarnet = await fichesDeCarnetSur(empreinte);
   return {
+    ...(fichesCarnet.length > 0 ? { fichesCarnet } : {}),
     presentateurs,
     pageBrouillon: brouillon
       ? {
@@ -1025,6 +1163,8 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
             annuleeLe: x.annuleeAt,
           })),
           contactsPresentes,
+          ...(maListe.length > 0 ? { maListe } : {}),
+          ...(carnet.length > 0 ? { carnet } : {}),
           ...(complementsProposes.length > 0
             ? {
                 complementsProposes: complementsProposes.map((c) => ({

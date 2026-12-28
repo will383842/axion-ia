@@ -90,6 +90,7 @@ vi.mock("@/server/email/code-en-file", () => ({
   scellerCodePourFile: (c: string) => `enc:v2:${Buffer.from(c).toString("base64")}`,
 }));
 
+import { prisma } from "@/lib/prisma";
 import {
   CODE_ESSAIS_MAX,
   MESSAGE_CODE_BLOQUE,
@@ -223,6 +224,35 @@ describe("envoi du code du devis", () => {
     expect(await demander(T0)).toMatchObject({ ok: false, raison: "envoi_impossible" });
     enqueue.mockRejectedValueOnce(new Error("redis"));
     expect(await demander(apres(61_000))).toMatchObject({ ok: false, raison: "envoi_impossible" });
+  });
+});
+
+describe("échec d'envoi : aucun message ne laisse croire que le code est parti", () => {
+  const MESSAGE_ECHEC = "Le code n'a pas pu être envoyé. Réessayez dans quelques minutes.";
+
+  it("envoi en échec, puis nouvel essai immédiat : jamais « envoyé »", async () => {
+    enqueue.mockResolvedValueOnce({ enqueued: false });
+    expect(await demander(T0)).toEqual({
+      ok: false,
+      raison: "envoi_impossible",
+      message: MESSAGE_ECHEC,
+    });
+    const suite = await demander(apres(10_000));
+    expect(suite).toMatchObject({ ok: false, raison: "trop_tot" });
+    expect((suite as { message: string }).message).not.toMatch(/envoyé/);
+  });
+
+  it("base illisible après l'émission : refus, aucune exception, aucun e-mail", async () => {
+    const lecture = vi
+      .spyOn(prisma.documentSignatureCode, "findFirst")
+      .mockResolvedValueOnce(null)
+      .mockRejectedValueOnce(new Error("base"));
+    try {
+      expect(await demander(T0)).toMatchObject({ ok: false, message: MESSAGE_ECHEC });
+      expect(enqueue).not.toHaveBeenCalled();
+    } finally {
+      lecture.mockRestore();
+    }
   });
 });
 

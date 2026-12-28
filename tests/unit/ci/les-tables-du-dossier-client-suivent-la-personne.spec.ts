@@ -202,10 +202,7 @@ describe("les tables du dossier client suivent la personne", () => {
       // M-CH2 (2026-12-26) : idem ; lot 5-D12 (acceptations : écrites depuis le lot 5-E1 ; lots remis : lot 5-G1 ; « présenté par » a son export et son effacement : lot 5-F1).
       { modele: "ChallengeDecisionJournee", table: "challenges_decisions_journees" },
       { modele: "ApporteurFactureRecue", table: "apporteur_factures_recues" },
-      // « Ma liste » et carnet (2026-12-26) : migration seule ; lots 10-D2 et 10-D4.
-      { modele: "ApporteurListe", table: "apporteur_liste" },
-      { modele: "ApporteurListeInterlocuteur", table: "apporteur_liste_interlocuteurs" },
-      { modele: "ApporteurTransmission", table: "apporteur_transmissions" },
+      // « Ma liste » et carnet : export et effacement réels depuis le lot 10-D4, plus d'exception.
     ];
     expect(sansEcrivain.map((m) => m[1]).sort()).toEqual(
       TABLES_SANS_ECRIVAIN.map((t) => t.modele).sort(),

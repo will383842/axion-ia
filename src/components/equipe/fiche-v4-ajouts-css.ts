@@ -43,6 +43,11 @@ export const CSS_FICHE_V4_AJOUTS =
   // Repères : petites illustrations des secteurs (maquette).
   ".fv4 .mp{display:flex;gap:6px}.fv4 .mp svg{width:44px;height:44px;border-radius:50%;background:var(--color-paper);padding:5px}" +
   "@media(min-width:1024px){.fv4 .n2 dd .mp{flex-direction:column;gap:6px}}" +
+  // Valeur en lettres (« Tous ») : le mot, l'unité dessous, puis les illustrations en rang ; jamais coupée dès 320 px.
+  ".fv4 .nums dd.mot{flex-direction:column;gap:10px;max-width:100%;font-size:clamp(2.75rem,1.75rem + 4vw,5.5rem);letter-spacing:-.05em}" +
+  ".fv4 .nums dd.mot small{margin:0;font-size:clamp(1.125rem,1rem + .5vw,1.5rem);line-height:1.15}" +
+  ".fv4 .nums dd.mot .mp{flex-direction:row;gap:6px;margin-top:4px}" +
+  "@media(max-width:374px){.fv4 .nums dd.mot .mp svg{width:32px;height:32px;padding:4px}}" +
   // Carte d'un département : contour, villes en étiquettes.
   ".fv4 .cdep{position:relative;width:100%}.fv4 .cdep-svg{display:block;width:100%;height:auto}" +
   ".fv4 .cdep-forme{fill:var(--s);stroke:var(--d);stroke-width:3;stroke-linejoin:round}" +
@@ -99,6 +104,8 @@ export const CSS_FICHE_V4_AJOUTS =
   ".fv4 .barre-in{display:flex;gap:10px}" +
   ".fv4 .barre-fiche .btn{flex:1;min-height:48px;padding:8px 10px;font-size:.9375rem;white-space:normal}" +
   ".fv4 .barre-fiche .b2{background:var(--d);box-shadow:none}.fv4 .barre-fiche .b1{box-shadow:none}}" +
+  // Bouton plein de la barre : `:where(.fv4 a)` (hors couche) l'emportait sur la classe utilitaire, texte noir sur terracotta (3,05:1).
+  ".fv4 .barre-fiche .bg-terracotta{color:var(--color-mocha-fg)}" +
   // Page d'un collaborateur : la barre n'apparaît qu'après le héros et s'efface sur le bandeau final (CSS seule, 0 JS).
   // `translate` puis `transform` : deux propriétés distinctes, les deux animations s'additionnent.
   ".fv4{timeline-scope:--hero,--fin}.fv4 .hero{view-timeline:--hero}.fv4 #appel{view-timeline:--fin}" +

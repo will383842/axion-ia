@@ -47,8 +47,12 @@ import { CIRCUITS_SIGNATURE_LISTE } from "./parties-requises";
  * 🔑 « doc-v3 » (18/11/2026) : libellé du mandat sans note interne (« procuration spéciale » au
  * lieu de « procuration spéciale (mandat OPCO) »). Le texte « doc-v1 » et le texte « doc-v2 »
  * restent rendables au caractère près (`LIBELLES_FIGES_AVANT_DOC_V3`).
+ *
+ * « doc-v4 » (27/12/2026) : la valeur juridique dit « permet de vérifier l'intégrité » au lieu
+ * de « garantit l'intégrité ». L'attestation est celle de « doc-v3 ». Le texte précédent reste
+ * rendable au caractère près (`MENTION_VALEUR_JURIDIQUE_DOCUMENT_AVANT_V4`).
  */
-export const MENTION_VERSION_DOCUMENT = "doc-v3" as const;
+export const MENTION_VERSION_DOCUMENT = "doc-v4" as const;
 
 /**
  * Numéro de la pièce que chaque version de mention affiche POUR UN DEVIS (`pieceNumero`) :
@@ -64,8 +68,12 @@ export const MENTION_VERSION_DOCUMENT_V1 = "doc-v1" as const;
 /** Version « doc-v2 » du texte affiché. Ne s'écrit plus ; reste rendable. */
 export const MENTION_VERSION_DOCUMENT_V2 = "doc-v2" as const;
 
+/** Version « doc-v3 » du texte affiché. Ne s'écrit plus ; reste rendable. */
+export const MENTION_VERSION_DOCUMENT_V3 = "doc-v3" as const;
+
 export type VersionMentionDocument =
   | typeof MENTION_VERSION_DOCUMENT
+  | typeof MENTION_VERSION_DOCUMENT_V3
   | typeof MENTION_VERSION_DOCUMENT_V2
   | typeof MENTION_VERSION_DOCUMENT_V1;
 
@@ -223,6 +231,8 @@ export function mentionAttestationDocument(
       return mentionAttestationDocumentV1(partie, p);
     case MENTION_VERSION_DOCUMENT_V2:
       return mentionAttestationDocumentV2(partie, p);
+    // « doc-v4 » ne change que la valeur juridique : même attestation que « doc-v3 ».
+    case MENTION_VERSION_DOCUMENT_V3:
     case MENTION_VERSION_DOCUMENT:
       return mentionAttestationDocumentV3(partie, p);
   }
@@ -238,7 +248,18 @@ export function mentionAttestationDocument(
  * pare précisément en disant juste ce que l'on fait.
  */
 export const MENTION_VALEUR_JURIDIQUE_DOCUMENT =
+  "Cette signature électronique vaut signature au sens de l'article 1366 du Code civil : elle identifie son auteur et permet de vérifier l'intégrité de ce qui est signé. Elle est horodatée, scellée par une empreinte cryptographique de la pièce signée, et chaînée à la signature précédente apposée sur cette même pièce.";
+
+/** NE PAS MODIFIER : texte affiché par « doc-v1 », « doc-v2 » et « doc-v3 ». */
+export const MENTION_VALEUR_JURIDIQUE_DOCUMENT_AVANT_V4 =
   "Cette signature électronique vaut signature au sens de l'article 1366 du Code civil : elle identifie son auteur et garantit l'intégrité de ce qui est signé. Elle est horodatée, scellée par une empreinte cryptographique de la pièce signée, et chaînée à la signature précédente apposée sur cette même pièce.";
+
+/** Valeur juridique selon la version demandée. */
+function mentionValeurJuridiqueDocument(version: VersionMentionDocument): string {
+  return version === MENTION_VERSION_DOCUMENT
+    ? MENTION_VALEUR_JURIDIQUE_DOCUMENT
+    : MENTION_VALEUR_JURIDIQUE_DOCUMENT_AVANT_V4;
+}
 
 /**
  * Bloc 2 bis — le plafond probant du canal MAISON, écrit noir sur blanc.
@@ -297,7 +318,7 @@ export function mentionCompleteDocument(
 ): string[] {
   return [
     mentionAttestationDocument(partie, p, version),
-    MENTION_VALEUR_JURIDIQUE_DOCUMENT,
+    mentionValeurJuridiqueDocument(version),
     ...(canalMaison ? [MENTION_PLAFOND_CANAL_MAISON] : []),
     ...(avecCode ? MENTION_CONSENTEMENT_DOCUMENT_CODE : MENTION_CONSENTEMENT_DOCUMENT),
     ...MENTION_RGPD_DOCUMENT,

@@ -44,7 +44,8 @@ const liens = () =>
   h.ecritures
     .filter((e) => e.modele === "presentationContact.updateMany")
     .map((e) => e.arg as { where: unknown; data: Record<string, unknown> });
-const COUPURE = { coupeLe: expect.any(Date), coupeMotif: "effacement RGPD" };
+const MOTIF = "effacement RGPD";
+const COUPURE = { coupeLe: expect.any(Date), coupeMotif: MOTIF };
 
 beforeEach(() => {
   h.ecritures.length = 0;
@@ -58,7 +59,7 @@ describe("effacement", () => {
     const ou = { submissionId: { in: ["s1"] } };
     expect(liens()).toEqual([
       { where: { AND: [ou, { coupeLe: null }] }, data: COUPURE },
-      { where: ou, data: { submissionId: null, presenteId: null } },
+      { where: ou, data: { coupeMotif: MOTIF, submissionId: null, presenteId: null } },
     ]);
   });
 
@@ -76,9 +77,9 @@ describe("effacement", () => {
     const presentee = { OR: [{ presenteId: "f1" }, { submissionId: "s1" }] };
     expect(liens().map((l) => [l.where, l.data])).toEqual([
       [{ AND: [presentee, { coupeLe: null }] }, COUPURE],
-      [presentee, { presenteId: null, submissionId: null }],
+      [presentee, { coupeMotif: MOTIF, presenteId: null, submissionId: null }],
       [{ AND: [{ presentateurId: "f1" }, { coupeLe: null }] }, COUPURE],
-      [{ presentateurId: "f1" }, { presentateurId: null, codeLien: null }],
+      [{ presentateurId: "f1" }, { coupeMotif: MOTIF, presentateurId: null, codeLien: null }],
     ]);
     expect(h.ecritures.some((e) => /presentationContact\.delete/.test(e.modele))).toBe(false);
     // Dossier conservé : son code ne doit plus rien désigner.
@@ -102,7 +103,8 @@ describe("effacement", () => {
     };
     expect(liens()).toEqual([
       { where: { AND: [ou, { coupeLe: null }] }, data: COUPURE },
-      { where: ou, data: {} },
+      // Un lien déjà coupé pour auto-présentation prend AUSSI ce motif : la console ne montre plus le nom.
+      { where: ou, data: { coupeMotif: MOTIF } },
     ]);
     // La carte de visite continue de marcher : rien n'est changé tant que personne n'a décidé.
     expect(h.ecritures.some((e) => e.modele.startsWith("apporteurCarteCode"))).toBe(false);

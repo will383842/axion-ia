@@ -9,6 +9,7 @@ const h = vi.hoisted(() => ({
   declarations: [] as Array<{ id: string; etat: string; denomination: string }>,
   fenetre: true,
   challenges: false,
+  carnet: false,
   listeProps: [] as Array<{ declarations: Array<{ id: string }> }>,
   lireDeclarations: vi.fn(),
   lireDemandes: vi.fn(),
@@ -26,6 +27,9 @@ vi.mock("@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil", () => ({
 }));
 vi.mock("@/features/apporteurs-reseau/declaration-entreprise", () => ({
   lireDeclarationsDe: (...a: unknown[]) => h.lireDeclarations(...a),
+}));
+vi.mock("@/features/apporteurs-reseau/carnet/ouverture", () => ({
+  carnetOuvertPour: vi.fn(async () => h.carnet),
 }));
 vi.mock("@/features/apporteurs-reseau/prestation-presentation", () => ({
   lireCommissionsDesPresentations: vi.fn(async () => new Map()),
@@ -409,5 +413,31 @@ describe("challenges éteints et textes", () => {
     expect(formulesInterdites(tous)).toEqual([]);
     expect(tous).not.toMatch(/[!！]|il vous reste|plus que|encore|jours restants|bravo/i);
     expect(tous).not.toMatch(/Axion-IA(?!\.com)/);
+  });
+});
+
+describe("« Mon carnet » : l'onglet et l'écran suivent le contrat, pas le seul interrupteur", () => {
+  afterEach(() => {
+    h.carnet = false;
+    vi.unstubAllEnvs();
+  });
+
+  it.each([false, true])("ouvert pour lui : %s", async (ouvert) => {
+    vi.stubEnv("APPORTEUR_CARNET_ENABLED", "true");
+    vi.stubEnv("APPORTEUR_ESPACE_V10_ENABLED", "true");
+    h.carnet = ouvert;
+    const params = Promise.resolve({ id: ID, jeton: JETON });
+    const entreprises = renderToStaticMarkup(
+      await EntreprisesPage({ params, searchParams: Promise.resolve({}) }),
+    );
+    const demandes = renderToStaticMarkup(await DemandesPage({ params }));
+    expect(entreprises.includes("?vue=carnet")).toBe(ouvert);
+    expect(demandes.includes("?vue=carnet")).toBe(ouvert);
+    if (!ouvert) {
+      const force = renderToStaticMarkup(
+        await EntreprisesPage({ params, searchParams: Promise.resolve({ vue: "carnet" }) }),
+      );
+      expect(force).not.toContain('id="carnet"');
+    }
   });
 });

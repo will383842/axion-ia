@@ -10,7 +10,7 @@
  * Français, apostrophes JSX échappées.
  */
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 
 import { BoutsEchelle, SigneNote } from "./EchelleNote";
 import {
@@ -18,6 +18,7 @@ import {
   MESSAGE_AMENAGEMENTS_SANS_REPONSE,
   QuestionAmenagementsUtiles,
 } from "./QuestionAmenagementsUtiles";
+import { useErreurChamp } from "./useErreurChamp";
 
 type ActionResult<T> = { data: T } | { error: string };
 
@@ -40,19 +41,18 @@ export function SatisfactionPortailForm({
   const [note, setNote] = useState<number | null>(null);
   const [amenagementsUtiles, setAmenagementsUtiles] = useState<boolean | null>(null);
   const [commentaire, setCommentaire] = useState("");
-  const [isPending, startTransition] = useTransition();
-  const [error, setError] = useState<string | null>(null);
+  const { enCours: isPending, demarrer, signaler, lier, alerte } = useErreurChamp();
   const [success, setSuccess] = useState(false);
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setError(null);
+    signaler();
     if (questionAmenagements && amenagementsUtiles === null) {
-      setError(MESSAGE_AMENAGEMENTS_SANS_REPONSE);
+      signaler(MESSAGE_AMENAGEMENTS_SANS_REPONSE, "amenagements");
       return;
     }
 
-    startTransition(async () => {
+    demarrer(async () => {
       const result = await soumettreSatisfactionAction({
         questionnaireId: questionnaireId,
         reponses: {
@@ -65,7 +65,7 @@ export function SatisfactionPortailForm({
       });
 
       if ("error" in result) {
-        setError(result.error);
+        signaler(result.error);
       } else {
         setSuccess(true);
       }
@@ -112,6 +112,7 @@ export function SatisfactionPortailForm({
           valeur={amenagementsUtiles}
           onChange={setAmenagementsUtiles}
           desactive={isPending}
+          lien={lier("amenagements")}
         />
       )}
 
@@ -135,11 +136,7 @@ export function SatisfactionPortailForm({
         />
       </div>
 
-      {error && (
-        <p role="alert" className="text-sm text-red-600">
-          {error}
-        </p>
-      )}
+      {alerte("text-sm text-red-600")}
 
       <button
         type="submit"

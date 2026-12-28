@@ -9,9 +9,12 @@
  */
 import { revalidatePath } from "next/cache";
 
+import { estMotifRetraitPhotoConsole } from "@/features/apporteurs-reseau/page-equipe-regles";
 import { prisma } from "@/lib/prisma";
 import { idSchema } from "@/lib/equipe/console/schemas";
+import { requireHabilitation } from "@/server/actions/qualiopi/_guards";
 import { exigerAdministrateur, type AdministrateurEquipe } from "@/server/equipe-garde";
+import { retirerPhotoParLaConsole } from "@/server/equipe/photo-auto/circuit";
 
 import type { ResultatAction } from "./collaborateurs";
 
@@ -36,62 +39,40 @@ function rafraichir(apporteurId: string, slug: string): void {
 }
 
 /**
- * « Retirer la photo » : on la retire de l'AFFICHAGE seulement. Le fichier, son chemin, ses adresses, l'accord
- * photo et la nature « vraie photo » restent tels quels ; on remet l'état à « aucune » et on efface la validation
- * (la règle publique ne montre une photo d'apporteur qu'une fois validée, donc elle disparaît du public aussi).
+ * « Retirer la photo » depuis la fiche apporteur : le MÊME geste que « Photos des apporteurs »
+ * (`retirerPhotoParLaConsole`) : motif obligatoire, ligne d'historique, mise à l'écart sans effacement, accord gardé.
  */
 export async function retirerPhotoApporteurAction(input: {
   apporteurId: unknown;
+  motif: unknown;
+  photoVue: unknown;
 }): Promise<ResultatAction> {
-  const admin = await adminOuRefus();
-  if (!admin) return { ok: false, erreur: ERREUR_ACCES };
+  let adminUserId: string;
+  try {
+    adminUserId = (await requireHabilitation("retirer_photo_apporteur")).userId;
+  } catch {
+    return { ok: false, erreur: ERREUR_ACCES };
+  }
   const id = idSchema.safeParse(input?.apporteurId);
   if (!id.success) return { ok: false, erreur: "Identifiant invalide." };
   const apporteurId = id.data;
-  try {
-    const m = await prisma.teamMember.findUnique({
-      where: { apporteurReseauId: apporteurId },
-      select: {
-        id: true,
-        slug: true,
-        photoKind: true,
-        photoUrl256: true,
-        erasureRequestedAt: true,
-      },
-    });
-    if (!m) return { ok: false, erreur: "Aucune page équipe liée à cet apporteur." };
-    if (m.erasureRequestedAt) {
-      return { ok: false, erreur: "Une demande d'effacement est en cours : fiche verrouillée." };
-    }
-    if (m.photoKind !== "reelle" || !m.photoUrl256) {
-      return { ok: false, erreur: "Cette fiche n'a pas de photo à retirer." };
-    }
-    const fait = await prisma.$transaction(async (tx) => {
-      const r = await tx.teamMember.updateMany({
-        where: { id: m.id, photoKind: "reelle", erasureRequestedAt: null },
-        data: { photoEtat: "aucune", photoValideeAt: null, photoValideeParAdminId: null },
-      });
-      if (r.count !== 1) return false;
-      await tx.teamMemberEvent.create({
-        data: { memberId: m.id, action: "photo_masquee", actor: admin.userId },
-      });
-      await tx.activityLog.create({
-        data: {
-          adminUserId: admin.userId,
-          action: "apporteur_reseau.photo_page_equipe_retiree",
-          targetType: "apporteur_reseau",
-          targetId: apporteurId,
-          changes: { membreId: m.id, supprime: false },
-        },
-      });
-      return true;
-    });
-    if (!fait) return { ok: false, erreur: "La fiche a changé entre-temps, rechargez la page." };
-    rafraichir(apporteurId, m.slug);
-    return { ok: true };
-  } catch {
-    return { ok: false, erreur: "Le retrait n'a pas pu être enregistré. Réessayez." };
+  const { motif, photoVue } = input;
+  if (!estMotifRetraitPhotoConsole(motif)) return { ok: false, erreur: "Choisissez un motif." };
+  if (typeof photoVue !== "string" || !photoVue) {
+    return { ok: false, erreur: "La photo a changé entre-temps, rechargez la page." };
   }
+  const r = await retirerPhotoParLaConsole({ apporteurId, motif, adminUserId, photoVue }).catch(
+    () => ({ ok: false as const, erreur: "Le retrait n'a pas pu être enregistré. Réessayez." }),
+  );
+  if (!r.ok) return { ok: false, erreur: r.erreur };
+  try {
+    revalidatePath(`/[locale]/[adminPrefix]/apporteurs/${apporteurId}`, "page");
+    revalidatePath("/[locale]/[adminPrefix]/apporteurs/photos", "page");
+    revalidatePath(`/[locale]/[adminPrefix]/apporteurs/photos/${apporteurId}`, "page");
+  } catch {
+    /* hors contexte Next (tests) : la revalidation est un confort */
+  }
+  return { ok: true };
 }
 
 /**

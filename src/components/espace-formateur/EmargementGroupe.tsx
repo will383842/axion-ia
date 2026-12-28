@@ -51,6 +51,8 @@ export interface DemiJourneeAffichee {
   contresigneeParMoi: boolean;
   /** Texte présenté au STAGIAIRE qui signe sur le poste du formateur. */
   mentions: string[];
+  /** Version de `mentions`, transmise avec la signature du stagiaire. */
+  mentionVersion: string;
   /**
    * Texte présenté au FORMATEUR qui contresigne.
    *
@@ -59,6 +61,8 @@ export interface DemiJourneeAffichee {
    * lisait « J'atteste avoir suivi … ». Un seul champ pour deux signataires.
    */
   mentionsContresignature: string[];
+  /** Version de `mentionsContresignature`, transmise avec la contresignature. */
+  mentionVersionContresignature: string;
   lignes: LigneGroupeAffichee[];
 }
 
@@ -73,6 +77,7 @@ export interface EmargementGroupeProps {
     methode: "canvas" | "confirmation_accessible" | "papier_scanne";
     imageDataUrl?: string;
     nomConfirme?: string;
+    mentionVersionAffichee: string;
   }) => Promise<{ ok: true; signatureId: string } | { ok: false; raison: string; message: string }>;
   contresignerAction: (input: {
     sessionId: string;
@@ -81,6 +86,7 @@ export interface EmargementGroupeProps {
     methode: "canvas" | "confirmation_accessible" | "papier_scanne";
     imageDataUrl?: string;
     nomConfirme?: string;
+    mentionVersionAffichee: string;
   }) => Promise<
     { ok: true; contresignatureId: string } | { ok: false; raison: string; message: string }
   >;
@@ -130,7 +136,8 @@ export function EmargementGroupe({
   const [signataire, setSignataire] = useState<LigneGroupeAffichee | null>(null);
   // La demi-journée dont relève le signataire courant : c'est elle qui porte les
   // mentions à afficher, jamais celles d'une autre.
-  const [mentions, setMentions] = useState<string[]>([]);
+  // Texte ET version ensemble : la version envoyée est celle du texte resté à l'écran.
+  const [mention, setMention] = useState<{ textes: string[]; version: string } | null>(null);
   const [atteste, setAtteste] = useState(false);
   const [mode, setMode] = useState<"trace" | "accessible" | "papier">("trace");
   const [image, setImage] = useState<string | null>(null);
@@ -150,7 +157,7 @@ export function EmargementGroupe({
 
   function fermer() {
     setSignataire(null);
-    setMentions([]);
+    setMention(null);
     setAtteste(false);
     setMode("trace");
     setImage(null);
@@ -184,7 +191,7 @@ export function EmargementGroupe({
   }
 
   function envoyer() {
-    if (signataire === null) return;
+    if (signataire === null || mention === null) return;
     setErreur(null);
     startTransition(async () => {
       const r = await signerAction({
@@ -197,6 +204,7 @@ export function EmargementGroupe({
               ? "papier_scanne"
               : "canvas",
         ...(mode === "accessible" ? { nomConfirme: nom } : { imageDataUrl: image ?? "" }),
+        mentionVersionAffichee: mention.version,
       });
       if (!r.ok) {
         setErreur(r.message);
@@ -291,7 +299,7 @@ export function EmargementGroupe({
                           onClick={() => {
                             fermer();
                             setSignataire(l);
-                            setMentions(d.mentions);
+                            setMention({ textes: d.mentions, version: d.mentionVersion });
                           }}
                           className="efb-t rounded-md bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white"
                         >
@@ -343,7 +351,7 @@ export function EmargementGroupe({
               n'avait jamais vu. L'information RGPD (art. 13) est due au moment
               où l'on collecte le tracé et les empreintes d'IP et de navigateur. */}
           <div className="efb-tp mb-4 flex flex-col gap-2 text-xs text-neutral-700">
-            {mentions.map((m) => (
+            {mention?.textes.map((m) => (
               <p key={m.slice(0, 40)}>{m}</p>
             ))}
           </div>
@@ -552,6 +560,7 @@ function ContresignatureControl({
               ? "papier_scanne"
               : "canvas",
         ...(mode === "accessible" ? { nomConfirme: nom } : { imageDataUrl: image ?? "" }),
+        mentionVersionAffichee: demiJournee.mentionVersionContresignature,
       });
       if (!r.ok) {
         setErreur(r.message);

@@ -278,8 +278,11 @@ export function VueDemandesV10({
   refus = null,
   resultat = null,
   messageDisponible = true,
+  avecCarnet = false,
 }: {
   dossier: DossierVue;
+  /** « Mon carnet » ouvert pour lui (`carnetOuvertPour`), calculé par la page. */
+  avecCarnet?: boolean;
   /** `null` : la lecture a échoué (état d'erreur avec « Réessayer »). */
   demandes: DemandeEspace[] | null;
   maintenant: Date;
@@ -312,6 +315,7 @@ export function VueDemandesV10({
           actif="demandes"
           avecDemandes
           avecTrouver={annuaireOuvert(dossier)}
+          avecCarnet={avecCarnet}
         />
         <EncartAvenantAppel etat={encartAppel} base={contexte.base} corps18 />
         {demandes === null ? null : <EntetesDemandes demandes={demandes} maintenant={maintenant} />}

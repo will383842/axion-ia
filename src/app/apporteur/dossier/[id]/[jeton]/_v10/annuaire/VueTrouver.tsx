@@ -266,7 +266,7 @@ export async function VueTrouver({
   carnet?: Carnet;
 }): Promise<React.JSX.Element> {
   const chemin = cheminTrouver(dossier.id, jeton);
-  const onglets = await lireOnglets(dossier);
+  const onglets = await lireOnglets(dossier, contexte);
   const ancre = ancreResultats(recherche?.page ?? 1);
   // Appelées comme des fonctions : la page rend l'arbre déjà résolu.
   const corps =

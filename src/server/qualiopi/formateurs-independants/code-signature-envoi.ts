@@ -44,10 +44,10 @@ const MESSAGES: Readonly<Record<Raison, string>> = {
   "texte-non-valide": "L'envoi du code n'est pas encore ouvert. Réessayez plus tard.",
   "piece-hors-circuit": "Cette pièce ne se signe pas avec un code.",
   "trop-tot":
-    "Un code vient de vous être envoyé. Patientez deux minutes avant d'en demander un autre.",
+    "Une demande de code vient d'être faite. Patientez deux minutes avant d'en demander un autre.",
   "trop-de-codes":
     "Plusieurs codes ont déjà été demandés en une heure. Réessayez un peu plus tard.",
-  "envoi-impossible": "Le code n'a pas pu vous être envoyé. Réessayez dans un instant.",
+  "envoi-impossible": "Le code n'a pas pu être envoyé. Réessayez dans quelques minutes.",
 };
 
 const refus = (raison: Raison): ResultatCodeSignature => ({

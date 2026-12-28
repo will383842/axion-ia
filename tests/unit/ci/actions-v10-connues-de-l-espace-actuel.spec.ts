@@ -56,6 +56,46 @@ const EXCEPTIONS: readonly { action: string; depuis: string; raison: string }[] 
     depuis: "2026-12-27",
     raison: "« Trouver des entreprises » (lot 10-F3) n'existe que dans le nouvel espace",
   },
+  {
+    action: `${APP}/dossier/[id]/[jeton]/_v10/carnet/actions#ajouterContactAction`,
+    depuis: "2026-12-27",
+    raison: "« Mon carnet » (lot 10-D3) n'existe que dans le nouvel espace",
+  },
+  {
+    action: `${APP}/dossier/[id]/[jeton]/_v10/carnet/actions#modifierEntrepriseAction`,
+    depuis: "2026-12-27",
+    raison: "« Mon carnet » (lot 10-D3) n'existe que dans le nouvel espace",
+  },
+  {
+    action: `${APP}/dossier/[id]/[jeton]/_v10/carnet/actions#ajouterPersonneAction`,
+    depuis: "2026-12-27",
+    raison: "« Mon carnet » (lot 10-D3) n'existe que dans le nouvel espace",
+  },
+  {
+    action: `${APP}/dossier/[id]/[jeton]/_v10/carnet/actions#modifierPersonneAction`,
+    depuis: "2026-12-27",
+    raison: "« Mon carnet » (lot 10-D3) n'existe que dans le nouvel espace",
+  },
+  {
+    action: `${APP}/dossier/[id]/[jeton]/_v10/carnet/actions#effacerPersonneAction`,
+    depuis: "2026-12-27",
+    raison: "« Mon carnet » (lot 10-D3) n'existe que dans le nouvel espace",
+  },
+  {
+    action: `${APP}/dossier/[id]/[jeton]/_v10/carnet/actions#retirerEntrepriseAction`,
+    depuis: "2026-12-27",
+    raison: "« Mon carnet » (lot 10-D3) n'existe que dans le nouvel espace",
+  },
+  {
+    action: `${APP}/dossier/[id]/[jeton]/_v10/carnet/actions#effacerCarnetAction`,
+    depuis: "2026-12-27",
+    raison: "« Mon carnet » (lot 10-D3) n'existe que dans le nouvel espace",
+  },
+  {
+    action: `${APP}/dossier/[id]/[jeton]/_v10/entreprises/completer-action#proposerComplementAction`,
+    depuis: "2026-12-27",
+    raison: "« Compléter une entreprise » (lot 10-C3) n'existe que dans le nouvel espace",
+  },
 ];
 
 const estTest = (f: string) => /\.(spec|test)\.tsx?$/.test(f) || f.includes("/__tests__/");

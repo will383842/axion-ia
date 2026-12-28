@@ -27,6 +27,8 @@ vi.mock("server-only", () => ({}));
 import { prisma } from "@/lib/prisma";
 import {
   lireComplementsATraiter,
+  lireMesComplements,
+  PLAFOND_COMPLEMENTS_PAR_JOUR,
   proposerComplement,
   refuserComplement,
   validerComplement,
@@ -145,6 +147,53 @@ describe("« Compléter » sur PostgreSQL", () => {
     expect(apres.decideParId).toBe(adminId);
     expect(apres.emisLe).toBeNull();
     expect((await lireComplementsATraiter()).lignes.map((c) => c.id)).not.toContain(ville.id);
+  });
+
+  it("espace : chacun ne lit que ses entreprises et ses propositions", async () => {
+    const deA = (await lireMesComplements(a))!;
+    expect([...deA.keys()]).toEqual([entreprise]);
+    expect(
+      deA
+        .get(entreprise)!
+        .map((c) => c.type)
+        .sort(),
+    ).toEqual(["code_postal", "telephone", "ville"].sort());
+    expect([...(await lireMesComplements(b))!.keys()]).toEqual([]);
+  });
+
+  it("plafond du jour : des envois simultanés ne le dépassent pas", async () => {
+    const c = await apporteur("c");
+    const ids = await Promise.all(
+      Array.from({ length: PLAFOND_COMPLEMENTS_PAR_JOUR + 4 }, async (_, i) => {
+        const p = await prisma.presentationEntreprise.create({
+          data: {
+            apporteurId: c,
+            siren: String(200000000 + i),
+            denomination: `Plafond ${essai} ${i}`,
+            personneNom: encryptPii("Camille Exemple")!,
+            personneEmail: encryptPii(`p${i}-${essai}@exemple.test`)!,
+            statut: "reservee",
+            recueAt: new Date(),
+          },
+          select: { id: true },
+        });
+        return p.id;
+      }),
+    );
+    const r = await Promise.all(
+      ids.map((presentationId) =>
+        proposerComplement({
+          apporteurId: c,
+          presentationId,
+          type: "code_postal",
+          valeur: "38000",
+        }),
+      ),
+    );
+    expect(r.filter((x) => x.ok)).toHaveLength(PLAFOND_COMPLEMENTS_PAR_JOUR);
+    expect(await prisma.presentationComplement.count({ where: { apporteurId: c } })).toBe(
+      PLAFOND_COMPLEMENTS_PAR_JOUR,
+    );
   });
 
   it("export : l'auteur voit ses propositions, l'autre apporteur rien, la personne sans l'auteur", async () => {

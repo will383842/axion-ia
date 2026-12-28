@@ -323,7 +323,7 @@ describe("🔴 ce qui est présenté au signataire", () => {
     expect(etat?.mentions.join(" ")).toContain("certificat délivré par un prestataire");
     // « doc-v3 » (L11-S1, libellé du mandat) ; « doc-v1 » et « doc-v2 » sont conservés et testés
     // dans `mentions-document-versions.spec.ts`.
-    expect(MENTION_VERSION_DOCUMENT).toBe("doc-v3");
+    expect(MENTION_VERSION_DOCUMENT).toBe("doc-v4");
   });
 
   it("🔴 dit que le registre est tenu par l'autre partie", async () => {

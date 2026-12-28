@@ -359,6 +359,11 @@ export function baseEnMemoire(initial?: Partial<Etat>) {
     clientContact,
     clientContactAdresse,
     activityLog,
+    // Espace client (ADR 0086) : aucun membre ici ; prouvé sur Postgres (`espace-client-acces.spec.ts`).
+    espaceClientMembre: { findMany: async () => [] },
+    async $queryRaw() {
+      return [];
+    },
     async $executeRaw(gabarit: TemplateStringsArray, ...valeurs: unknown[]) {
       verrous.push(`${gabarit.join("?")}|${valeurs.join(",")}`);
       return 1;

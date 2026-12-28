@@ -215,6 +215,12 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     risque: "argent",
   },
   {
+    nom: "APPORTEUR_CARNET_ENABLED",
+    libelle: "Ma liste et carnet",
+    effet:
+      "Le nouvel espace propose « Ma liste » : la liste personnelle de l'apporteur, que la console ne lit pas.",
+  },
+  {
     nom: "APPORTEUR_COMPLETER_ENABLED",
     libelle: "Compléter une entreprise",
     effet:
@@ -252,11 +258,20 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     nom: "APPORTEUR_CHALLENGES_COOPTATION_ENABLED",
     libelle: "Challenges : présenter un contact",
     effet: "Lien personnel et suivi des contacts présentés par un apporteur.",
+    conteneur: "site-et-worker",
   },
   {
     nom: "APPORTEUR_CHALLENGES_PALIERS_ENABLED",
     libelle: "Challenges : plusieurs niveaux",
     effet: "Les primes suivent le niveau le plus haut atteint, montant en tout et non additionné.",
+    risque: "argent",
+    conteneur: "site-et-worker",
+  },
+  {
+    nom: "APPORTEUR_CHALLENGES_PUBLICATION_PROGRAMMEE_ENABLED",
+    libelle: "Challenges : publication programmée",
+    effet:
+      "Un challenge peut être publié tout seul à la date d'un accord enregistré pour lui, ce règlement et cette date.",
     risque: "argent",
     conteneur: "site-et-worker",
   },

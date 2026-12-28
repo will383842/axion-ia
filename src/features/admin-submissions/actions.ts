@@ -24,6 +24,10 @@ import {
   type LigneTrace,
   type RegleTrace,
 } from "@/server/email-manuel/trace-effacement";
+import {
+  journaliserTraceImpossible,
+  MESSAGE_TRACE_NON_PREPAREE,
+} from "@/server/email-manuel/trace-refus";
 import { getClientIp } from "@/lib/client-ip";
 import { adminPath } from "@/lib/admin-path";
 import { decryptPii } from "@/lib/pii-crypto";
@@ -397,6 +401,21 @@ async function effacerUneSubmission(
       Sentry.captureException(err, { tags: { action: "eraseSubmissionAction", step: "pii" } });
     }
   }
+  // Trace durable, lue AVANT d'effacer : « Demande de la personne » bloque toujours ; les autres
+  // motifs ne bloquent que qui était déjà opposé ou effacé. Avant l'annulation des relances aussi :
+  // un refus ne doit rien avoir touché.
+  let trace: LigneTrace[];
+  try {
+    trace =
+      tracePreparee ??
+      (await preparerTrace(
+        { adresses: [adresseClaire], fiches: [{ entiteType: "Submission", entiteId: id }] },
+        { regle: regleDuMotif(parsed.data.motif), origine: "demande", cibleId: id },
+      ));
+  } catch (err) {
+    journaliserTraceImpossible("demande", err);
+    return { ok: false, error: MESSAGE_TRACE_NON_PREPAREE };
+  }
   if (adresseClaire) {
     try {
       // Import dynamique : le module des relances tire les files BullMQ, que
@@ -412,15 +431,6 @@ async function effacerUneSubmission(
       });
     }
   }
-
-  // Trace durable, lue AVANT d'effacer : « Demande de la personne » bloque toujours ; les autres
-  // motifs ne bloquent que qui était déjà opposé ou effacé.
-  const trace =
-    tracePreparee ??
-    (await preparerTrace(
-      { adresses: [adresseClaire], fiches: [{ entiteType: "Submission", entiteId: id }] },
-      { regle: regleDuMotif(parsed.data.motif), origine: "demande", cibleId: id },
-    ));
 
   // Pièces jointes du formulaire de contact (2026-10-15) : les lignes partent en
   // cascade avec la demande, pas les objets R2. Clés lues AVANT, objets retirés

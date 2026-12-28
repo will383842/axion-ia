@@ -12,6 +12,8 @@ const COMMUN = {
   cle: "verifier-attestation",
   libelle: "Vérification de document",
   feuillesEnPlus: ["ressources-attestation"],
+  // Page publique dont le pied du site est masqué : les mentions légales restent accessibles.
+  pied: "long",
 } as const;
 
 /** Deux zones, comme la scène du châssis : le bloc sort de la colonne de lecture (640 px) et reste centré. */

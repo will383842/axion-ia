@@ -36,6 +36,15 @@ describe("« Compléter » : liste fermée", () => {
     ["adresse", "3 rue Monsieur le Prince, bât. B", "3 rue Monsieur le Prince, bât. B"],
     ["adresse", "10 blvd Voltaire", "10 blvd Voltaire"],
     ["ville", "Saint-M'Hervé", "Saint-M'Hervé"],
+    ["adresse", "12 avenue du Président Wilson", "12 avenue du Président Wilson"],
+    ["adresse", "12/14 rue Haute", "12/14 rue Haute"],
+    ["adresse", "12 rue Haute (bâtiment B)", "12 rue Haute (bâtiment B)"],
+    ["adresse", "CS 40123 38000 Grenoble", "CS 40123 38000 Grenoble"],
+    [
+      "page_linkedin",
+      "https://www.linkedin.com/company/l%27atelier",
+      "https://www.linkedin.com/company/l'atelier",
+    ],
     [
       "page_linkedin",
       "https://fr.linkedin.com/company/societe-exemple/",
@@ -60,6 +69,16 @@ describe("« Compléter » : liste fermée", () => {
     ["page_linkedin", "https://www.linkedin.com/company/.."],
     ["adresse", "Camille Exemple 12 rue Haute"],
     ["adresse", "12 rue Haute, Camille Exemple"],
+    ["adresse", "12 rue Haute - Camille Exemple"],
+    ["adresse", "12 rue Haute (Camille Exemple)"],
+    ["adresse", "12 rue Haute / Camille Exemple"],
+    ["adresse", "12 rue Haute, porte Mme Exemple"],
+    ["adresse", "Résidence M. Exemple, 12 rue Haute"],
+    ["adresse", "12 rue Haute, le président Exemple"],
+    ["adresse", "12 rue Haute 06 - 12 - 34 - 56 - 78"],
+    ["adresse", "12 rue Haute 06,12,34,56,78"],
+    ["adresse", "12 rue Haute +33 6 12 34 56 78"],
+    ["adresse", "12 rue Haute \u041C\u043C\u0435 Exemple"],
     ["adresse", "12 rue Haute chez Exemple"],
     ["adresse", "12 rue Haute, att : Camille"],
     ["adresse", "12 rue Haute, gérant Camille Exemple"],
@@ -76,4 +95,13 @@ describe("« Compléter » : liste fermée", () => {
     ["page_linkedin", "https://www.linkedin.com/company/x?trk=1"],
     ["page_linkedin", "http://www.linkedin.com/company/x"],
   ])("%s : « %s » refusé", (type, brut) => expect(valeur(type, brut)).toBeNull());
+
+  it.each([
+    "https://www.linkedin.com/company/l%27atelier",
+    `https://www.linkedin.com/company/${"é".repeat(60)}`,
+    "https://www.linkedin.com/company/a%26b",
+  ])("« %s » : la valeur rangée passe de nouveau les règles à la validation", (brut) => {
+    const rangee = valeur("page_linkedin", brut)!;
+    expect(valeur("page_linkedin", rangee)).toBe(rangee);
+  });
 });
