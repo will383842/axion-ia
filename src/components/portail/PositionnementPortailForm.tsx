@@ -229,19 +229,19 @@ export function PositionnementPortailForm({
 
   if (success) {
     return (
-      <p className="text-sm text-green-700">
+      <p className="text-success text-sm">
         Merci. Vos réponses nous permettent d&apos;adapter la formation à votre situation.
       </p>
     );
   }
 
   const champ =
-    "w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-gray-500 focus:outline-none";
-  const libelle = "mb-1 block text-sm font-medium text-gray-900";
+    "w-full rounded-md border border-border-field px-3 py-2 text-sm focus:border-terracotta focus:outline-none";
+  const libelle = "mb-1 block text-sm font-medium text-fg";
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
-      <p className="text-sm text-gray-600">
+      <p className="text-fg-soft text-sm">
         Ces questions nous servent à adapter le contenu à votre niveau et à vos besoins. Il n&apos;y
         a pas de bonne ou de mauvaise réponse.
       </p>
@@ -318,8 +318,8 @@ export function PositionnementPortailForm({
           </legend>
           <ul className="mt-2 space-y-3">
             {objectifs.map((objectif, i) => (
-              <li key={objectif} className="rounded-md bg-gray-50 p-3">
-                <p className="mb-2 text-sm text-gray-900">{objectif}</p>
+              <li key={objectif} className="bg-sand rounded-md p-3">
+                <p className="text-fg mb-2 text-sm">{objectif}</p>
                 <div className="flex flex-wrap gap-2">
                   {NIVEAUX.map((n) => (
                     <button
@@ -330,8 +330,8 @@ export function PositionnementPortailForm({
                       aria-pressed={niveaux[i] === n.valeur}
                       className={`rounded-full border px-3 py-1 text-xs transition ${
                         niveaux[i] === n.valeur
-                          ? "border-gray-900 bg-gray-900 text-white"
-                          : "border-gray-300 bg-white text-gray-700 hover:border-gray-500"
+                          ? "border-mocha bg-mocha text-mocha-fg"
+                          : "border-border-field text-fg-soft hover:border-mocha bg-white"
                       }`}
                     >
                       {n.label}
@@ -374,18 +374,18 @@ export function PositionnementPortailForm({
         />
       </div>
 
-      <fieldset className="rounded-md border border-gray-200 p-3" {...lier("besoin")}>
-        <legend className="px-1 text-sm font-medium text-gray-900">
+      <fieldset className="border-border rounded-md border p-3" {...lier("besoin")}>
+        <legend className="text-fg px-1 text-sm font-medium">
           Avez-vous besoin d&apos;un aménagement pour suivre cette formation, en raison d&apos;un
           handicap, d&apos;un problème de santé ou d&apos;une difficulté d&apos;accès ?
         </legend>
-        <p id="pos-besoin-aide" className="mt-1 text-xs text-gray-600">
+        <p id="pos-besoin-aide" className="text-fg-soft mt-1 text-xs">
           Par exemple : accès à la salle, supports agrandis, sous-titrage, pauses supplémentaires.
           Vos attentes sur le contenu ou le niveau se précisent plus haut, dans «
           Qu&apos;attendez-vous concrètement de cette formation ? ».
         </p>
         <div className="mt-2 flex flex-wrap gap-4" aria-describedby="pos-besoin-aide">
-          <label className="flex items-center gap-2 text-sm text-gray-900">
+          <label className="text-fg flex items-center gap-2 text-sm">
             <input
               type="radio"
               name="pos-besoin-adaptation"
@@ -397,7 +397,7 @@ export function PositionnementPortailForm({
             />
             Non, aucun aménagement
           </label>
-          <label className="flex items-center gap-2 text-sm text-gray-900">
+          <label className="text-fg flex items-center gap-2 text-sm">
             <input
               type="radio"
               name="pos-besoin-adaptation"
@@ -444,12 +444,12 @@ export function PositionnementPortailForm({
         )}
       </fieldset>
 
-      {alerte("text-sm text-red-700")}
+      {alerte("text-sm text-error")}
 
       <button
         type="submit"
         disabled={isPending}
-        className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+        className="bg-terracotta rounded-md px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
       >
         {isPending ? "Envoi…" : "Envoyer mes réponses"}
       </button>

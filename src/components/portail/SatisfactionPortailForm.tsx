@@ -74,7 +74,7 @@ export function SatisfactionPortailForm({
 
   if (success) {
     return (
-      <p className="text-sm text-green-700">Merci pour votre retour. Il a bien été enregistré.</p>
+      <p className="text-success text-sm">Merci pour votre retour. Il a bien été enregistré.</p>
     );
   }
 
@@ -82,7 +82,7 @@ export function SatisfactionPortailForm({
     <form onSubmit={handleSubmit} className="space-y-4">
       {/* Note /5 */}
       <div>
-        <p className="mb-2 text-sm text-gray-700">Votre satisfaction globale</p>
+        <p className="text-fg-soft mb-2 text-sm">Votre satisfaction globale</p>
         <div className="note-r flex gap-1">
           {[1, 2, 3, 4, 5].map((v) => (
             <button
@@ -94,9 +94,7 @@ export function SatisfactionPortailForm({
               aria-pressed={note === v}
               className={
                 "h-8 w-8 rounded text-xl transition-colors " +
-                (note !== null && v <= note
-                  ? "text-amber-500"
-                  : "text-border-field hover:text-amber-400")
+                (note !== null && v <= note ? "text-ochre" : "text-border-field hover:text-ochre")
               }
             >
               <SigneNote valeur={v} />
@@ -120,7 +118,7 @@ export function SatisfactionPortailForm({
       <div>
         <label
           htmlFor={`commentaire-${questionnaireId}`}
-          className="mb-1 block text-sm text-gray-700"
+          className="text-fg-soft mb-1 block text-sm"
         >
           Commentaire (facultatif)
         </label>
@@ -131,17 +129,17 @@ export function SatisfactionPortailForm({
           disabled={isPending}
           rows={3}
           maxLength={2000}
-          className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-400 focus:outline-none"
+          className="border-border-field text-fg placeholder-fg-muted focus:border-terracotta w-full rounded-md border px-3 py-2 text-sm focus:outline-none"
           placeholder="Votre avis sur la formation..."
         />
       </div>
 
-      {alerte("text-sm text-red-600")}
+      {alerte("text-sm text-error")}
 
       <button
         type="submit"
         disabled={isPending}
-        className="rounded-md bg-gray-800 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700 disabled:opacity-50"
+        className="bg-terracotta hover:bg-terracotta-deep rounded-md px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
       >
         {isPending ? "Envoi en cours..." : "Envoyer mon évaluation"}
       </button>
