@@ -25,6 +25,7 @@
  *    dans le tunnel (les offres `commercial` y entrent par `invitation-auto`).
  */
 
+import { envoiAutomatiquePermis } from "@/lib/careers/antispam-non-verifie";
 import { capturerException } from "@/lib/observability/sentry-capture";
 
 import { prisma } from "@/lib/prisma";
@@ -170,6 +171,7 @@ export async function proposerAuxSpontaneesCommerciales(
         lte: new Date(maintenant.getTime() - DELAI_SPONTANEE_MS),
       },
       ...(idsTunnel.length > 0 ? { id: { notIn: [...idsTunnel] } } : {}),
+      AND: [envoiAutomatiquePermis()],
       OR: MOTS_COMMERCIAUX.map((m) => ({
         offerTitleSnap: { contains: m, mode: "insensitive" as const },
       })),
