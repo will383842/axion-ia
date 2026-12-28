@@ -105,7 +105,7 @@ const rendre = async (sp: Record<string, string> = {}) =>
     }),
   );
 const cochables = (html: string) =>
-  [...html.matchAll(/<input type="checkbox"[^>]*name="prime" value="([^":]+):10"/g)].map(
+  [...html.matchAll(/<input type="checkbox"[^>]*name="prime" value="([^":]+):10:\d*"/g)].map(
     (m) => m[1],
   );
 

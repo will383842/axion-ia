@@ -7,7 +7,13 @@
  */
 export const MESSAGES_RETOUR = {
   brouillon: "Brouillon enregistré. Rien n'est visible des apporteurs.",
-  publie: "Challenge publié. Son règlement ne peut plus être modifié.",
+  publie:
+    "Challenge publié. Tant qu'aucun apporteur ne l'a vu, vous pouvez encore le modifier ou le dépublier ; ensuite, son règlement ne change plus.",
+  deja_publie: "Ce challenge est publié (par un autre clic ou une autre personne).",
+  deja_suspendu: "Ce challenge est suspendu (par un autre clic ou une autre personne).",
+  deja_repris: "Ce challenge est repris (par un autre clic ou une autre personne).",
+  programmation_a_refaire:
+    "Modification enregistrée. La publication programmée n'aura PAS lieu : l'accord portait sur l'ancien texte. Reprogrammez-la depuis le calendrier.",
   archive: "Challenge archivé.",
   annonce_decidee:
     "Annonce décidée : l'e-mail partira au prochain passage du matin, une seule fois par apporteur.",

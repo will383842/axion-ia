@@ -137,6 +137,7 @@ import {
 import { voiesDesPrimes } from "./primes-contrat-en-vigueur";
 import { versionContratSignee } from "./regles";
 import { siretDe } from "./siret-apporteur";
+import { ventesNonEncaissees } from "./encaissement-des-primes";
 import { erreurNeutre } from "./nom-erreur-neutre";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -195,10 +196,22 @@ export type CodeErreurPrime =
   | "somme_changee"
   | "aucune_correction"
   | "correction_sans_constat"
+  | "montant_change"
+  | "montant_plus_haut"
+  | "paliers_eteints"
+  | "encaissement"
   | "technique";
 
+/** `verseCents` et `attendCents` : la somme écrite est plus basse que celle affichée. */
 export type ResultatPrime =
-  { ok: true; factureRetiree?: true } | { ok: false; code: CodeErreurPrime; message: string };
+  | {
+      ok: true;
+      factureRetiree?: true;
+      verseCents?: number;
+      attendCents?: number;
+      plafondDepasse?: true;
+    }
+  | { ok: false; code: CodeErreurPrime; message: string };
 
 const MESSAGES: Record<CodeErreurPrime, string> = {
   eteint: "La validation des primes est éteinte.",
@@ -280,6 +293,14 @@ const MESSAGES: Record<CodeErreurPrime, string> = {
   correction_sans_constat:
     "La correction est retirée, mais le constat n'a pas pu tourner : relancez-le plus tard.",
   technique: "Validation impossible. Réessayez.",
+  montant_change:
+    "Le montant de cette prime a changé depuis l'affichage : rien n'a été écrit. Rechargez la page, vérifiez la somme, puis validez.",
+  montant_plus_haut:
+    "Cette personne atteint aujourd'hui une somme plus haute que celle affichée : rien n'a été écrit. Relancez le constat ou attendez son prochain passage, rechargez la page, puis validez.",
+  paliers_eteints:
+    "Ce challenge a des niveaux et les niveaux sont éteints sur le serveur : rien n'est validé. Faites-les rallumer.",
+  encaissement:
+    "L'encaissement d'une vente qui fonde cette prime n'est pas enregistré, ou a été rejeté : la prime attend. Enregistrez l'encaissement, puis validez.",
   presentation_coupee:
     "La présentation ne tient plus (lien coupé, personne présentée par elle-même, effacement ou dossier d'essai) : aucune prime de présentation n'est due.",
   presentation_a_verifier:
@@ -445,6 +466,8 @@ export async function validerPrime(
   origineControlee = false,
   lienVerifie = "",
   complementVise?: string | null,
+  /** La somme affichée à côté du bouton (toujours transmise par les formulaires). */
+  montantVu?: number,
 ): Promise<ResultatPrime> {
   const s = await sessionPrime();
   if (!s.ok) return { ok: false, code: s.code, message: MESSAGES[s.code] };
@@ -499,6 +522,15 @@ export async function validerPrime(
 
     // Prime de présentation : les Journées comptées sont celles de la personne PRÉSENTÉE, et ce sont
     // ses contrôles à elle (lot 5-F3). Sans niveaux ni complément.
+    // Niveaux éteints : le calcul ne sait plus compter un challenge à niveaux (ventes et décisions ignorées).
+    if (
+      !paliersActifs &&
+      !prime.presenteId &&
+      (challenge.niveau ?? null) !== null &&
+      challenge.niveau !== "cooptation"
+    )
+      return refus("paliers_eteints");
+
     let presentation: Extract<ControlePresentation, { ok: true }> | null = null;
     if (prime.presenteId) {
       const c = await controlerPresentation(
@@ -673,6 +705,12 @@ export async function validerPrime(
     // La commission garde la version SIGNÉE, comme les autres commissions.
     const versionContrat = versionContratSignee(apporteur.signatureApporteur);
     if (!voie) return refus(versionContrat === null ? "contrat_illisible" : "contrat_primes");
+    // La prime attend comme la commission de la même vente.
+    if (
+      process.env.APPORTEUR_ENCAISSEMENT_REJETE_ENABLED === "true" &&
+      (await ventesNonEncaissees(preuves)).length > 0
+    )
+      return refuserAuControle("encaissement");
     // Vaut aussi pour un complément. Rien n'est lu si le règlement publié ne demande pas d'accord.
     if (!(await acceptationSuffisante(challenge, prime.apporteurId)))
       return refuserAuControle("reglement_non_accepte");
@@ -705,6 +743,34 @@ export async function validerPrime(
     const total = corrige ?? (palier ? palier.montantHtCents : challenge.primeHtCents);
     const montant = complement ? total - (await dejaEngageCents(prisma, prime)) : total;
     if (montant <= 0) return refus("deja_decidee");
+    // La somme affichée : celle que la page a lue sur la prime ou sur son complément.
+    const sommeAffichee = async (db: Pick<Tx, "challengePrime" | "challengePrimeVersement">) => {
+      if (complement) {
+        const v = await db.challengePrimeVersement.findMany({
+          where: { primeId: id, statut: "a_valider" },
+        });
+        return v.find((x) => x.id === complement.id)?.montantHtCents;
+      }
+      const p = await db.challengePrime.findUnique({ where: { id } });
+      return p
+        ? (p.montantCorrigeHtCents ?? p.montantHtCents ?? challenge.primeHtCents)
+        : undefined;
+    };
+    if (montantVu !== undefined) {
+      if ((await sommeAffichee(prisma)) !== montantVu) return refus("montant_change");
+      if (montant > montantVu) return refus("montant_plus_haut");
+    }
+
+    // Jour du dernier rapport : la date de versement promise en dépend (« ou N jours après »).
+    let preuvesEcrites: typeof preuves = recompte.preuves;
+    if (/jours après la remise du dernier rapport/i.test(challenge.reglement)) {
+      const rapports = new Map<number, string>();
+      await controlerRapports({ ...comptage, rapports });
+      preuvesEcrites = recompte.preuves.map((p, i) => {
+        const rapportRemisLe = rapports.get(i);
+        return rapportRemisLe ? { ...p, rapportRemisLe } : p;
+      });
+    }
 
     const vigilance = await statutApresVigilance(prime.apporteurId, montant, new Date());
     const maintenant = new Date();
@@ -755,6 +821,7 @@ export async function validerPrime(
     let sommeChangee = false;
     // Toutes les écritures de versement passent par le même verrou, donc au même niveau d'isolation.
     let coupee = false;
+    let montantPerime = false;
     const ecrit = await sousVerrouPrime(
       id,
       async (tx): Promise<{ commissionId: string; montantCents: number } | null> => {
@@ -801,9 +868,14 @@ export async function validerPrime(
           sommeChangee = true;
           return null;
         }
+        // Constat passé pendant ce clic : la somme affichée ne vaut plus.
+        if (montantVu !== undefined && (await sommeAffichee(tx)) !== montantVu) {
+          montantPerime = true;
+          return null;
+        }
         const recompteEcrit = {
           nbJournees: recompte.nbJournees,
-          preuves: recompte.preuves as unknown as Prisma.InputJsonValue,
+          preuves: preuvesEcrites as unknown as Prisma.InputJsonValue,
         };
         if (complement && palier) {
           if (!relue || relue.statut !== "validee" || !relue.commissionId) return null;
@@ -814,6 +886,10 @@ export async function validerPrime(
           await rangerVersementsAnnules(tx, relue);
           const reste = total - (await dejaEngageCents(tx, relue));
           if (reste <= 0) return null;
+          if (montantVu !== undefined && reste > montantVu) {
+            montantPerime = true;
+            return null;
+          }
           const lignes = await tx.challengePrimeVersement.findMany({ where: { primeId: id } });
           const attendu = lignes.find((v) => v.id === complement.id);
           if (attendu?.statut !== "a_valider") return null;
@@ -918,6 +994,7 @@ export async function validerPrime(
     // « Réessayez » : le clic suivant recompte sans la vente retirée.
     if (origineChangee) return refus("technique");
     if (sommeChangee) return refus("somme_changee");
+    if (montantPerime) return refus("montant_change");
     if (!ecrit)
       return refus(
         coupee ? "presentation_coupee" : compteBaisse ? "compte_baisse" : "deja_decidee",
@@ -961,7 +1038,18 @@ export async function validerPrime(
         });
       }
     }
-    return { ok: true };
+    // Après la validation comme après une correction : une alerte, jamais un refus.
+    const plafondDepasse = await alerterPlafond(
+      { id: prime.id, apporteurId: prime.apporteurId, atteintLe: atteintLeRecompte },
+      total,
+    );
+    return {
+      ok: true,
+      ...(plafondDepasse ? { plafondDepasse: true as const } : {}),
+      ...(montantVu !== undefined && ecrit.montantCents < montantVu
+        ? { verseCents: ecrit.montantCents, attendCents: montantVu - ecrit.montantCents }
+        : {}),
+    };
   } catch (err) {
     if (estDejaDecidee(err)) return refus("deja_decidee");
     if (err instanceof PrixMinimumNonRegle) return refus("prix_minimum");
@@ -1390,10 +1478,16 @@ export async function validerPrimeAction(fd: FormData): Promise<void> {
     texte(fd, "origine") === "on",
     texte(fd, "lien"),
     texte(fd, "versement") || null,
+    // Absent ou illisible : aucune somme n'a été montrée, rien ne s'écrit.
+    /^\d{1,10}$/.test(texte(fd, "montant")) ? Number(texte(fd, "montant")) : -1,
   );
   if (!r.ok) return redirect(`${primesListe(challengeId)}?erreur=${r.code}`);
   revalidatePath(primesListe(challengeId));
-  redirect(`${primesListe(challengeId)}?retour=validee`);
+  const partielle =
+    r.verseCents === undefined ? "" : `&verse=${r.verseCents}&attend=${r.attendCents}`;
+  redirect(
+    `${primesListe(challengeId)}?retour=validee${partielle}${r.plafondDepasse ? "&plafond=1" : ""}`,
+  );
 }
 
 /** Relance le constat d'UN challenge (passage manqué, interrupteur allumé en retard). Rôle le plus élevé seul. */

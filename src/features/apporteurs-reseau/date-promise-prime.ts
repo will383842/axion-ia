@@ -23,6 +23,8 @@ export interface PreuvePayee {
   journees: number;
   jourFacture?: string;
   payeeIntegralementLe: string | null;
+  /** Jour de remise du dernier rapport de ces Journées, écrit sur la prime à la validation. */
+  rapportRemisLe?: string;
 }
 
 const aPlat = (t: string): string => t.replace(/’/g, "'").replace(/\s+/g, " ").toLowerCase();
@@ -51,6 +53,21 @@ export function jourSeuilFacture(preuves: readonly PreuvePayee[], seuil: number)
     if (n >= seuil) return p.jourFacture.slice(0, 10);
   }
   return null;
+}
+
+/** Le dernier rapport NÉCESSAIRE au seuil : ceux des premières Journées datées, dans l'ordre des factures. */
+function dernierRapportDesPreuves(preuves: readonly PreuvePayee[], seuil: number): string | null {
+  const datees = preuves
+    .filter((p): p is PreuvePayee & { rapportRemisLe: string } => !!p.rapportRemisLe)
+    .sort((a, b) => (a.jourFacture ?? "").localeCompare(b.jourFacture ?? ""));
+  let n = 0;
+  let dernier: string | null = null;
+  for (const p of datees) {
+    if (dernier === null || p.rapportRemisLe > dernier) dernier = p.rapportRemisLe;
+    n += p.journees;
+    if (n >= seuil) break;
+  }
+  return dernier;
 }
 
 /**
@@ -83,7 +100,7 @@ export function datePromisePrime(e: {
   const mois = MOIS.indexOf(fixe[2]!) + 1;
   if (mois === 0) return null;
   const ecrite = `${fixe[3]}-${String(mois).padStart(2, "0")}-${fixe[1]!.padStart(2, "0")}`;
-  const apresRapport =
-    e.dernierRapportLe && fixe[4] ? ajouterJours(e.dernierRapportLe, Number(fixe[4])) : null;
+  const rapport = e.dernierRapportLe ?? dernierRapportDesPreuves(e.preuves, e.seuil);
+  const apresRapport = rapport && fixe[4] ? ajouterJours(rapport, Number(fixe[4])) : null;
   return apresRapport && apresRapport > ecrite ? apresRapport : ecrite;
 }
