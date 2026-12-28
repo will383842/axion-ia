@@ -737,8 +737,6 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   "src/features/console-contenus/campagnes/Lancer.tsx",
   "src/features/console-contenus/campagnes/Recap.tsx",
   "src/features/console-contenus/campagnes/Titres.tsx",
-  "src/features/console-contenus/campagnes/__tests__/actions-nouvelle.spec.ts",
-  "src/features/console-contenus/campagnes/__tests__/lancer-actions.spec.ts",
   "src/features/console-contenus/campagnes/__tests__/lire-nouvelle.spec.ts",
   "src/features/console-contenus/campagnes/__tests__/nouvelle-pure.spec.ts",
   "src/features/console-contenus/campagnes/actions.ts",

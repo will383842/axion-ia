@@ -52,7 +52,7 @@ vi.mock("@/lib/prisma", () => {
 });
 vi.mock("../lire-nouvelle", () => ({ lireContexteNouvelle: async () => contexte() }));
 vi.mock("@/server/content-gen/campaigns/lancement", async (reel) => ({
-  ...(await reel<typeof import("@/server/content-gen/campaigns/lancement")>()),
+  ...((await reel()) as object),
   basculerLancement: async (...a: unknown[]) => {
     await ecrire("lancer", ...a);
     if (campagne) campagne = { ...campagne, status: "running" };
