@@ -17,15 +17,29 @@ import { SITE_URL } from "@/lib/site-url";
 import { lireDossierOuAccueil } from "../../lire-dossier-ou-accueil";
 import { BoutonCopier } from "../../ma-page/BoutonCopier";
 import { casReserveSupports } from "../../_vues/cas-reserve-supports";
-import { Carte } from "../blocs/Carte";
-import { BoutonPrincipal } from "../blocs/BoutonPrincipal";
+import { Bloc } from "../blocs/Bloc";
+import { Vitrine } from "../blocs/dessins";
+import { Mosaique, Case } from "../blocs/Mosaique";
 import { CadreV10 } from "../CadreV10";
+import { Icone, type NomIcone } from "../icones";
 import { VUE_JOURNEE_IA } from "./lien";
+import { Moments } from "./Moments";
+import { Bulle, Pli } from "./Replis";
 import { TEXTES_JOURNEE_IA as T } from "./textes";
 
-const H2 = "font-serif text-[26px] leading-tight font-medium";
-const LIEN =
-  "text-terracotta-deep inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4";
+const H2 = "mt-2 text-[22px] leading-tight font-extrabold";
+
+const GAINS = [
+  ["marges", "commissions"],
+  ["chiffre", "activite"],
+  ["productivite", "horloge"],
+  ["rentabilite", "compte"],
+  ["charges", "clients"],
+] as const;
+
+const FONDS_QUESTIONS = ["pechevif", "jaune", "vertdoux"] as const;
+
+type Support = { libelle: string; icone: NomIcone; href: string; onglet?: string };
 
 export async function VueJourneeIaV10(
   id: string,
@@ -53,6 +67,25 @@ export async function VueJourneeIaV10(
     slug === null ? T.message.pagePublique(page) : T.message.maPage(`${site}/equipe/${slug}`),
   );
   const affiche = fiches && (await afficheJourneeIaActive());
+  // Jamais de vignette des fiches ici : elles montrent un prix, et cet écran n'en montre aucun.
+  const supports: Support[] = [
+    { libelle: T.supports.page, icone: "globe", href: page, onglet: "noopener noreferrer" },
+  ];
+  if (affiche)
+    supports.push({
+      libelle: T.supports.affiche,
+      icone: "imprimer",
+      href: `${base}/supports/fiche/${CLE_AFFICHE_JOURNEE_IA}/pdf`,
+      onglet: "noopener",
+    });
+  if (fiches || carteVisiteActive())
+    supports.push({ libelle: T.supports.tous, icone: "carte", href: `${base}/supports` });
+  if (kitReseauxActif())
+    supports.push({
+      libelle: T.supports.kit,
+      icone: "partager",
+      href: `${base}/supports/kit-reseaux`,
+    });
 
   return (
     <CadreV10
@@ -65,89 +98,120 @@ export async function VueJourneeIaV10(
       titre={T.titre}
       sousTitre={T.intro}
     >
-      <div className="mt-6 flex flex-col gap-5">
-        <Carte>
-          <h2 className={H2}>{T.bref.titre}</h2>
-          <p className="mt-3">{T.bref.ou}</p>
-          <p className="mt-2">{T.bref.deroule}</p>
-          <p className="mt-2 font-semibold">{T.bref.but}</p>
-        </Carte>
-        <Carte>
-          <h2 className={H2}>{T.presenter.titre}</h2>
-          <h3 className="mt-3 font-bold">{T.presenter.questionsTitre}</h3>
-          <ol className="mt-2 list-decimal pl-6">
-            {T.presenter.questions.map((q) => (
-              <li key={q} className="mt-1">
-                {q}
-              </li>
-            ))}
-          </ol>
-          <h3 className="mt-4 font-bold">{T.presenter.reponsesTitre}</h3>
-          <dl className="mt-2">
-            {T.presenter.reponses.map((r) => (
-              <div key={r.question} className="mt-2">
-                <dt className="font-semibold">{r.question}</dt>
-                <dd>{r.reponse}</dd>
-              </div>
-            ))}
-          </dl>
-          <p className="border-terracotta mt-4 border-l-4 pl-3">{T.presenter.renvoi}</p>
-        </Carte>
-        <Carte>
-          <h2 className={H2}>{T.qui.titre}</h2>
-          <p className="mt-3">{T.qui.phrase}</p>
-          <p className="mt-2">{T.qui.grande}</p>
-        </Carte>
-        <Carte>
-          <h2 className={H2}>{T.message.titre}</h2>
-          <p className="mt-3">{T.message.aide}</p>
-          <p
-            data-message-journee-ia=""
-            className="border-border bg-bg mt-3 rounded-xl border p-4 text-[18px] leading-relaxed [overflow-wrap:anywhere] whitespace-pre-line"
-          >
-            {message}
-          </p>
-          <BoutonCopier texte={message} libelle={T.message.copier} copie={T.message.copie} />
-        </Carte>
-        <Carte>
-          <h2 className={H2}>{T.supports.titre}</h2>
-          <ul className="mt-2 flex flex-col items-start">
-            <li>
-              <a className={LIEN} href={page} target="_blank" rel="noopener noreferrer">
+      <div className="mt-6 flex flex-col gap-4">
+        <Moments />
+        <Mosaique>
+          <Case>
+            <Bloc fond="peche">
+              <h2>{T.but.titre}</h2>
+              <ul className="grid grid-cols-2 gap-x-3 gap-y-4 text-center min-[1100px]:grid-cols-5">
+                {GAINS.map(([cle, icone]) => (
+                  <li
+                    key={cle}
+                    className="flex flex-col items-center gap-2 leading-tight font-extrabold [overflow-wrap:anywhere] last:col-span-2 min-[1100px]:last:col-span-1"
+                  >
+                    <span className="bg-terracotta text-paper grid size-[52px] shrink-0 place-items-center rounded-full">
+                      <Icone nom={icone} taille={26} />
+                    </span>
+                    {T.but[cle]}
+                  </li>
+                ))}
+              </ul>
+            </Bloc>
+          </Case>
+        </Mosaique>
+
+        <h2 className={H2}>{T.presenter.questionsTitre}</h2>
+        <Mosaique>
+          {T.presenter.questions.map((q, i) => (
+            <Case key={q.court} largeur={4}>
+              <Bulle fond={FONDS_QUESTIONS[i] ?? "jaune"} court={q.court}>
+                {q.question}
+              </Bulle>
+            </Case>
+          ))}
+        </Mosaique>
+
+        <h2 className={H2}>{T.presenter.reponsesTitre}</h2>
+        <Mosaique>
+          {T.presenter.reponses.map((r) => (
+            <Case key={r.court} largeur={6}>
+              <Bulle fond="sable" court={r.court}>
+                {r.question} {r.reponse}
+              </Bulle>
+            </Case>
+          ))}
+        </Mosaique>
+
+        <Mosaique>
+          <Case largeur={6}>
+            <Bloc fond="encre">
+              <h2>{T.presenter.renvoiTitre}</h2>
+              <p>{T.presenter.renvoi}</p>
+              <a
+                className="mt-auto inline-flex min-h-[48px] items-center self-start font-bold text-[var(--color-pep-safran)] underline underline-offset-4"
+                href={page}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 {T.supports.page}
               </a>
-            </li>
-            {affiche ? (
-              <li>
-                <a
-                  className={LIEN}
-                  href={`${base}/supports/fiche/${CLE_AFFICHE_JOURNEE_IA}/pdf`}
-                  target="_blank"
-                  rel="noopener"
+            </Bloc>
+          </Case>
+          <Case largeur={6}>
+            <Bloc fond="terracotta">
+              <h2>{T.message.titre}</h2>
+              <div className="[&>button]:bg-paper [&>button]:border-paper [&>button]:focus-visible:outline-mocha-fg [&>button]:mt-0">
+                <BoutonCopier texte={message} libelle={T.message.copier} copie={T.message.copie} />
+              </div>
+              <Pli titre={T.message.lire}>
+                <p>{T.message.aide}</p>
+                <p
+                  data-message-journee-ia=""
+                  className="bg-paper text-fg mt-3 rounded-2xl p-4 leading-relaxed [overflow-wrap:anywhere] whitespace-pre-line"
                 >
-                  {T.supports.affiche}
-                </a>
-              </li>
-            ) : null}
-            {fiches || carteVisiteActive() ? (
-              <li>
-                <a className={LIEN} href={`${base}/supports`}>
-                  {T.supports.tous}
-                </a>
-              </li>
-            ) : null}
-            {kitReseauxActif() ? (
-              <li>
-                <a className={LIEN} href={`${base}/supports/kit-reseaux`}>
-                  {T.supports.kit}
-                </a>
-              </li>
-            ) : null}
-          </ul>
-        </Carte>
-        <BoutonPrincipal href={`${base}/entreprises#declarer`} className="self-start">
-          {T.declarer}
-        </BoutonPrincipal>
+                  {message}
+                </p>
+              </Pli>
+              <Pli titre={T.qui.titre}>
+                <p>{T.qui.phrase}</p>
+                <p className="mt-2">{T.qui.grande}</p>
+              </Pli>
+            </Bloc>
+          </Case>
+          <Case largeur={8}>
+            <Bloc fond="safran">
+              <h2>{T.supports.titre}</h2>
+              <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-3">
+                {supports.map((x) => (
+                  <li key={x.href} className="flex">
+                    <a
+                      className="bg-paper text-fg focus-visible:outline-mocha flex min-h-[132px] w-full flex-col justify-between gap-3 rounded-2xl p-4 leading-tight font-extrabold [overflow-wrap:anywhere] underline-offset-4 hover:underline"
+                      href={x.href}
+                      {...(x.onglet ? { target: "_blank", rel: x.onglet } : {})}
+                    >
+                      <span className="bg-mocha grid size-[52px] place-items-center rounded-2xl text-[var(--color-pep-safran)]">
+                        <Icone nom={x.icone} taille={28} />
+                      </span>
+                      {x.libelle}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </Bloc>
+          </Case>
+          <Case largeur={4}>
+            <Bloc fond="encre" href={`${base}/entreprises#declarer`} decor={<Vitrine />}>
+              <span className="max-w-[60%] text-[length:var(--sb-carte)] leading-tight font-extrabold">
+                {T.declarer}
+              </span>
+              <span className="text-ink grid size-[48px] place-items-center rounded-full bg-[var(--color-pep-safran)]">
+                <Icone nom="declarer" taille={24} />
+              </span>
+              <span aria-hidden="true" className="min-h-6" />
+            </Bloc>
+          </Case>
+        </Mosaique>
       </div>
     </CadreV10>
   );
