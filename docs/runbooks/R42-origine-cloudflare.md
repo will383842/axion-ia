@@ -6,7 +6,7 @@ Deux workflows **manuels**, réservés au propriétaire du dépôt, sur `main` s
 
 Le secret `HETZNER_HOST` (adresse du serveur) doit exister, ou à défaut la variable de dépôt `VPS_HOST` : aucune
 adresse n'est écrite dans ces workflows. Sans elle, ils s'arrêtent avant toute connexion. `HETZNER_SSH_KEY`,
-`COOLIFY_URL`, `COOLIFY_API_TOKEN`, `COOLIFY_APP_UUID` et `COOLIFY_WORKER_APP_UUID` servent déjà à d'autres workflows.
+`COOLIFY_URL`, `COOLIFY_API_TOKEN`, `COOLIFY_APP_UUID`, `COOLIFY_WORKER_APP_UUID` et les secrets `R2_*` servent déjà à d'autres workflows.
 
 ## `controle-production-lecture.yml`
 
@@ -14,11 +14,22 @@ adresse n'est écrite dans ces workflows. Sans elle, ils s'arrêtent avant toute
 gh workflow run controle-production-lecture.yml
 ```
 
-Sept lignes, rien d'autre : antivirus depuis le site et depuis le worker (oui / non),
+Douze lignes et une note, rien d'autre : antivirus depuis le site et depuis le worker (oui / non),
 `CANDIDATS_REPONSES_RECUES_ENABLED` dans le worker (allumé / éteint), version de Traefik, dossier dynamique surveillé
-(oui / non), noms des points d'entrée, date du dernier passage du miroir des documents.
+(oui / non), noms des points d'entrée, date du dernier passage du miroir des documents, puis :
 
-- « illisible » : pas de réponse. Le run est rouge. Un « non » ou un « éteint » laisse le run vert : lire les lignes.
+- **espaces de copie verrouillés** : `axion-ia-backups-base-immutable` depuis le serveur, avec les clés que la
+  sauvegarde quotidienne lit dans le conteneur du site ; ce même espace et `axion-ia-backups-immutable` depuis le
+  runner, avec les secrets R2 de la CI. « lisible », « refusé » (les clés n'y ont pas droit) ou « injoignable » (pas de
+  réponse, panne, ou espace introuvable à cette adresse). **La lecture ne prouve pas l'écriture** : aucun objet d'essai
+  n'est déposé, il y resterait ;
+- **deux nombres**, lus dans une transaction en lecture seule : sessions de test interne, et inscriptions de test
+  interne dont la session ne l'est pas.
+
+Comment lire :
+
+- « illisible » ou « inconnu » : contrôle impossible. Les autres contrôles ont lieu, puis le run est rouge. Un « non »,
+  un « éteint », un « refusé » ou un « injoignable » laisse le run vert : lire les lignes.
 - La date du miroir est celle de la dernière écriture de son journal. Elle dit qu'il a tourné, pas qu'il a réussi.
 
 ## `origine-cloudflare.yml`

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Contrôle de la production, STRICTEMENT EN LECTURE. Envoyé au serveur derrière `traefik-lecture.sh` par
-# `.github/workflows/controle-production-lecture.yml`. Journal PUBLIC : sept lignes, aucune autre valeur.
-# « illisible » veut dire « pas de réponse » : jamais « non » ni « éteint ». Le script sort alors en échec.
+# Contrôle de la production, STRICTEMENT EN LECTURE. Envoyé au serveur derrière `traefik-lecture.sh` et
+# `r2-lecture.sh` par `.github/workflows/controle-production-lecture.yml`. Journal PUBLIC : dix lignes et une note.
+# « illisible » ou « inconnu » veut dire « pas de réponse » : jamais « non », « éteint » ni 0. Le script sort alors en
+# échec, après avoir joué tous les contrôles.
 # Arguments : <uuid du site> <uuid du worker>.
 set -uo pipefail
 
@@ -10,11 +11,11 @@ WORKER="${2:?}"
 JOURNAL_MIROIR="${RACINE_ESSAI:-}/var/log/documents-mirror.log"
 ILLISIBLES=0
 
-dire() { # <libellé> <réponse, vide = illisible>
+dire() { # <libellé> <réponse, vide = pas de réponse> [mot affiché dans ce cas]
   if [ -n "$2" ]; then
     echo "$1 : $2"
   else
-    echo "$1 : illisible"
+    echo "$1 : ${3:-illisible}"
     ILLISIBLES=$((ILLISIBLES + 1))
   fi
 }
@@ -54,6 +55,29 @@ miroir() {
   done
 }
 
+# Les clés que la sauvegarde quotidienne utilise : `run-r2-backup.sh` les lit dans le conteneur du site. On les y
+# laisse : la demande part de ce conteneur, avec ses propres variables.
+espace_base() {
+  [ -n "$1" ] || return 0
+  r2_lire "$ESPACE_BASE" docker exec "$1"
+}
+
+# Deux nombres, dans une transaction en lecture seule. Même client que les autres workflows : l'adresse de la base
+# reste dans le conteneur, et tout message d'erreur est jeté (il pourrait la contenir).
+# shellcheck disable=SC2016 # du JavaScript : rien à développer ici
+SONDE_BASE='const {PrismaClient}=require("/app/prisma/generated/client");setTimeout(()=>process.exit(1),25000);
+new PrismaClient({log:[]}).$transaction(async(t)=>{await t.$executeRawUnsafe("SET TRANSACTION READ ONLY");
+await t.$executeRawUnsafe("SET LOCAL statement_timeout = 5000");
+return t.$queryRawUnsafe("SELECT (SELECT count(*)::int FROM training_sessions WHERE est_test_interne) AS sessions, "+
+"(SELECT count(*)::int FROM enrollments i JOIN training_sessions s ON s.id = i.session_id "+
+"WHERE i.est_test_interne AND NOT s.est_test_interne) AS inscriptions");},{maxWait:5000,timeout:15000})
+.then(([r])=>{console.log(r.sessions+" "+r.inscriptions);process.exit(0);},()=>process.exit(1));'
+
+tests_internes() {
+  [ -n "$1" ] || return 0
+  docker exec "$1" node -e "$SONDE_BASE" 2>/dev/null </dev/null | grep -xE '[0-9]+ [0-9]+'
+}
+
 CT_SITE="$(conteneur "$SITE")"
 CT_WORKER="$(conteneur "$WORKER")"
 
@@ -64,5 +88,10 @@ dire "Traefik, version" "$(traefik_version)"
 dire "Traefik, dossier dynamique surveillé" "$(traefik_surveille)"
 dire "Traefik, points d'entrée" "$(traefik_points_entree)"
 dire "Miroir des documents, dernier passage" "$(miroir)"
+dire "Espace $ESPACE_BASE, depuis le serveur (clés de la sauvegarde quotidienne)" "$(espace_base "$CT_SITE")" inconnu
+NOMBRES="$(tests_internes "$CT_SITE")"
+dire "Sessions de test interne" "${NOMBRES% *}" inconnu
+dire "Inscriptions de test interne dont la session ne l'est pas" "${NOMBRES#* }" inconnu
+echo "$NOTE_ESPACES"
 
 [ "$ILLISIBLES" -eq 0 ]

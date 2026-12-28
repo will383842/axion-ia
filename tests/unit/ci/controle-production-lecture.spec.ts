@@ -2,15 +2,27 @@
 // commandes « dans le conteneur » et contre un faux antivirus. Dépôt PUBLIC : rien d'autre que les réponses prévues.
 import { execFile } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
+import { createServer as serveurHttp, type IncomingMessage, type Server as Http } from "node:http";
 import { createServer, type Server } from "node:net";
 import type { AddressInfo } from "node:net";
+import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { codeYaml } from "./lire-un-workflow";
 
-const SCRIPTS = ["scripts/vps/traefik-lecture.sh", "scripts/vps/controle-production-lecture.sh"];
+const SCRIPTS = [
+  "scripts/vps/traefik-lecture.sh",
+  "scripts/vps/r2-lecture.sh",
+  "scripts/vps/controle-production-lecture.sh",
+];
+const RUNNER = "scripts/ci/espaces-copie-lecture.sh";
+const BASE = "axion-ia-backups-base-immutable";
+const PIECES = "axion-ia-backups-immutable";
+const NOTE =
+  "Espaces de copie : « lisible » ne prouve que la lecture, pas l'écriture. Aucun objet d'essai n'est déposé.";
+const LISTE = "<ListBucketResult><Contents><Key>SENTINELLE.enc</Key></Contents></ListBucketResult>";
 const WORKFLOW = ".github/workflows/controle-production-lecture.yml";
 const INTERRUPTEUR = "CANDIDATS_REPONSES_RECUES_ENABLED";
 
@@ -18,6 +30,15 @@ let racine = "";
 let antivirus: Server;
 let recu = "";
 let reponse = "PONG\0";
+// Faux espace de copie : note ce qu'il reçoit, rend ce que le test demande.
+let espace: Http;
+let demandes: Pick<IncomingMessage, "method" | "url" | "headers">[] = [];
+let rendu: { statut: number; corps: string };
+const cles = () => ({
+  R2_ENDPOINT: `http://127.0.0.1:${(espace.address() as AddressInfo).port}`,
+  R2_ACCESS_KEY_ID: "SENTINELLEID",
+  R2_SECRET_ACCESS_KEY: "SENTINELLESECRET",
+});
 
 const ARGS = [
   "--ping=true",
@@ -42,11 +63,38 @@ case "$1" in
   exec) shift; c="$1"; shift
     if [ "$c" = coolify-proxy ]; then printf 'Version:      %s\\nGo version:   go1\\n' "$VERSION"; exit 0; fi
     [ "$c" = "$MUET-SENTINELLE" ] && { echo "SENTINELLE erreur" >&2; exit 1; }
-    exec env -i PATH="$PATH" CLAMAV_HOST=127.0.0.1 CLAMAV_PORT="$PORT" \${VALEUR+${INTERRUPTEUR}="$VALEUR"} "$@" ;;
+    [ "$c" = "$SANS_CLES-SENTINELLE" ] && unset R2_SECRET_ACCESS_KEY
+    exec env -i PATH="$PATH" CLAMAV_HOST=127.0.0.1 CLAMAV_PORT="$PORT" BAC="$BAC" BASE_MUETTE="$BASE_MUETTE" \\
+      R2_ENDPOINT="$R2_ENDPOINT" R2_ACCESS_KEY_ID="$R2_ACCESS_KEY_ID" R2_SECRET_ACCESS_KEY="$R2_SECRET_ACCESS_KEY" \\
+      \${VALEUR+${INTERRUPTEUR}="$VALEUR"} "\${@//\\/app\\/prisma/$BAC/prisma}" ;;
 esac
 `,
     { mode: 0o755 },
   );
+  // Faux client Prisma : note chaque ordre reçu dans la transaction, rend les deux nombres.
+  mkdirSync(join(racine, "prisma/generated/client"), { recursive: true });
+  writeFileSync(
+    join(racine, "prisma/generated/client/index.js"),
+    `const { appendFileSync } = require("node:fs");
+const note = (q) => appendFileSync(process.env.BAC + "/sql", q + "\\n");
+exports.PrismaClient = class {
+  async $transaction(f, o) {
+    note("DEBUT " + JSON.stringify(o));
+    if (process.env.BASE_MUETTE) throw new Error("SENTINELLE postgresql://u:p@hote/base");
+    return f({
+      $executeRawUnsafe: async (q) => note(q),
+      $queryRawUnsafe: async (q) => (note(q), [{ sessions: 4, inscriptions: 0 }]),
+    });
+  }
+};
+`,
+  );
+  espace = serveurHttp((q, s) => {
+    demandes.push({ method: q.method, url: q.url, headers: q.headers });
+    s.statusCode = rendu.statut;
+    s.end(rendu.corps);
+  });
+  await new Promise<void>((r) => espace.listen(0, "127.0.0.1", r));
   antivirus = createServer((s) => {
     s.on("error", () => {});
     s.on("data", (d) => {
@@ -58,11 +106,15 @@ esac
 });
 afterAll(() => {
   antivirus.close();
+  espace.close();
   rmSync(racine, { recursive: true, force: true });
 });
 beforeEach(() => {
   recu = "";
   reponse = "PONG\0";
+  demandes = [];
+  rendu = { statut: 200, corps: LISTE };
+  writeFileSync(join(racine, "sql"), "");
   writeFileSync(join(racine, "args"), ARGS.join("\n"));
   writeFileSync(join(racine, "verbes"), "");
   const journal = join(racine, "var/log/documents-mirror.log");
@@ -71,8 +123,11 @@ beforeEach(() => {
   utimesSync(journal, quand, quand);
 });
 
-function jouer(env: Record<string, string> = {}): Promise<{ code: number; sortie: string }> {
-  const code = SCRIPTS.map((f) => readFileSync(f, "utf8")).join("\n");
+function jouer(
+  env: Record<string, string> = {},
+  scripts = SCRIPTS,
+): Promise<{ code: number; sortie: string }> {
+  const code = scripts.map((f) => readFileSync(f, "utf8")).join("\n");
   return new Promise((resolve) => {
     const p = execFile(
       "bash",
@@ -84,6 +139,7 @@ function jouer(env: Record<string, string> = {}): Promise<{ code: number; sortie
           RACINE_ESSAI: racine,
           PORT: String((antivirus.address() as AddressInfo).port),
           VERSION: "3.6.1",
+          ...cles(),
           ...env,
         } as never,
       },
@@ -95,7 +151,7 @@ function jouer(env: Record<string, string> = {}): Promise<{ code: number; sortie
 }
 
 describe("ce que le contrôle affiche", () => {
-  it("tout répond : sept lignes, rien d'autre", async () => {
+  it("tout répond : dix lignes et une note, rien d'autre", async () => {
     const r = await jouer({ VALEUR: "true" });
     expect(r.sortie.trim().split("\n")).toEqual([
       "Antivirus, depuis le site : oui",
@@ -105,6 +161,10 @@ describe("ce que le contrôle affiche", () => {
       "Traefik, dossier dynamique surveillé : oui",
       "Traefik, points d'entrée : http https",
       "Miroir des documents, dernier passage : 2026-12-27T05:17Z",
+      `Espace ${BASE}, depuis le serveur (clés de la sauvegarde quotidienne) : lisible`,
+      "Sessions de test interne : 4",
+      "Inscriptions de test interne dont la session ne l'est pas : 0",
+      NOTE,
     ]);
     expect(r.code).toBe(0);
     expect(recu).toBe("zPING\0zPING\0");
@@ -167,6 +227,174 @@ describe("ce que le contrôle affiche", () => {
   });
 });
 
+/** Signature refaite par la bibliothèque d'AWS, indépendante de celle du script. */
+async function signatureAttendue(q: (typeof demandes)[number]): Promise<string> {
+  const depuis = createRequire(createRequire(import.meta.url).resolve("@aws-sdk/client-s3"));
+  const { SignatureV4 } = createRequire(depuis.resolve("@aws-sdk/signature-v4-multi-region"))(
+    "@smithy/signature-v4",
+  );
+  const { createHash, createHmac } = await import("node:crypto");
+  class Sha256 {
+    private h;
+    constructor(cle?: Uint8Array | string) {
+      this.h = cle === undefined ? createHash("sha256") : createHmac("sha256", cle);
+    }
+    update(d: Uint8Array | string) {
+      this.h.update(d);
+    }
+    async digest() {
+      return new Uint8Array(this.h.digest());
+    }
+  }
+  const url = new URL(q.url!, "http://x");
+  const date = String(q.headers["x-amz-date"]);
+  const signe = await new SignatureV4({
+    service: "s3",
+    region: "auto",
+    uriEscapePath: false,
+    sha256: Sha256,
+    credentials: {
+      accessKeyId: cles().R2_ACCESS_KEY_ID,
+      secretAccessKey: cles().R2_SECRET_ACCESS_KEY,
+    },
+  }).sign(
+    {
+      method: q.method,
+      protocol: "http:",
+      hostname: "127.0.0.1",
+      path: url.pathname,
+      query: Object.fromEntries(url.searchParams),
+      headers: {
+        host: q.headers.host,
+        "x-amz-content-sha256": q.headers["x-amz-content-sha256"],
+      },
+    },
+    {
+      signingDate: new Date(date.replace(/^(....)(..)(..)T(..)(..)(..)Z$/, "$1-$2-$3T$4:$5:$6Z")),
+    },
+  );
+  return signe.headers.authorization;
+}
+
+describe("espaces de copie", () => {
+  const depuisServeur = async (env = {}) => {
+    const r = await jouer(env);
+    expect(r.sortie).not.toContain("SENTINELLE");
+    return { ...r, reponse: /depuis le serveur [^:]*: (.*)/.exec(r.sortie)?.[1] };
+  };
+
+  it("🔴 une seule demande : lister au plus un objet, avec une signature juste", async () => {
+    await jouer();
+    expect(demandes.map((d) => `${d.method} ${d.url}`)).toEqual([
+      `GET /${BASE}?list-type=2&max-keys=1`,
+    ]);
+    expect(demandes[0]!.headers.authorization).toBe(await signatureAttendue(demandes[0]!));
+  });
+
+  it.each([
+    [200, LISTE, "lisible", 0],
+    [200, "<html>SENTINELLE</html>", "inconnu", 1],
+    [403, "<Error><Code>AccessDenied</Code>SENTINELLE</Error>", "refusé", 0],
+    [401, "<Error><Code>Unauthorized</Code></Error>", "refusé", 0],
+    [403, "<html>SENTINELLE</html>", "inconnu", 1],
+    [400, "<Error><Code>InvalidArgument</Code></Error>", "inconnu", 1],
+    [302, "", "inconnu", 1],
+    [404, "<Error><Code>NoSuchBucket</Code></Error>", "injoignable", 0],
+    [503, "", "injoignable", 0],
+  ])("réponse %i « %s » : « %s »", async (statut, corps, attendu, code) => {
+    rendu = { statut, corps };
+    const r = await depuisServeur();
+    expect([r.reponse, r.code]).toEqual([attendu, code]);
+  });
+
+  it("adresse qui ne répond pas : « injoignable »", async () => {
+    expect((await depuisServeur({ R2_ENDPOINT: "http://127.0.0.1:1" })).reponse).toBe(
+      "injoignable",
+    );
+  });
+
+  it.each([
+    ["clé absente", { SANS_CLES: "site" }],
+    ["clé illisible", { R2_ACCESS_KEY_ID: "SENTI\nNELLE" }],
+    ["adresse mal formée", { R2_ENDPOINT: "SENTINELLE" }],
+    ["conteneur du site absent", { ABSENT: "site" }],
+  ])("🔴 %s : « inconnu », sans rien demander, et les autres lignes sortent", async (_n, env) => {
+    const r = await depuisServeur(env);
+    expect([r.reponse, r.code, demandes.length]).toEqual(["inconnu", 1, 0]);
+    expect(r.sortie).toContain("Traefik, version : 3.6.1");
+    expect(r.sortie).toContain(NOTE);
+  });
+
+  it("les clés lues sont celles du script de sauvegarde quotidien", () => {
+    const sauvegarde = readFileSync("scripts/vps/run-r2-backup.sh", "utf8");
+    for (const nom of Object.keys(cles()))
+      expect(sauvegarde).toContain(`-e ${nom}="$(docker exec $APP_CT printenv ${nom})"`);
+  });
+
+  it("depuis le runner : les deux espaces, sans docker", async () => {
+    const r = await jouer({}, ["scripts/vps/r2-lecture.sh", RUNNER]);
+    expect(r.sortie.trim().split("\n")).toEqual([
+      `Espace ${BASE}, depuis le runner (secrets de la CI) : lisible`,
+      `Espace ${PIECES}, depuis le runner (secrets de la CI) : lisible`,
+      NOTE,
+    ]);
+    expect(r.code).toBe(0);
+    expect(demandes.map((d) => `${d.method} ${d.url}`)).toEqual(
+      [BASE, PIECES].map((e) => `GET /${e}?list-type=2&max-keys=1`),
+    );
+    expect(readFileSync(join(racine, "verbes"), "utf8")).toBe("");
+  });
+
+  it("depuis le runner, secrets absents : deux « inconnu », rouge", async () => {
+    const r = await jouer({ R2_SECRET_ACCESS_KEY: "" }, ["scripts/vps/r2-lecture.sh", RUNNER]);
+    expect(r.sortie.match(/ : inconnu$/gm)).toHaveLength(2);
+    expect([r.code, demandes.length]).toEqual([1, 0]);
+    expect(r.sortie).not.toContain("SENTINELLE");
+  });
+});
+
+describe("les deux nombres", () => {
+  it("🔴 une transaction en lecture seule, délai court, une seule lecture", async () => {
+    await jouer();
+    const [debut, ...ordres] = readFileSync(join(racine, "sql"), "utf8").trim().split("\n");
+    expect(debut).toBe('DEBUT {"maxWait":5000,"timeout":15000}');
+    expect(ordres.slice(0, 2)).toEqual([
+      "SET TRANSACTION READ ONLY",
+      "SET LOCAL statement_timeout = 5000",
+    ]);
+    expect(ordres).toHaveLength(3);
+    expect(ordres[2]).toMatch(/^SELECT /);
+    expect(ordres[2]).not.toMatch(/\b(insert|update|delete|truncate|alter|drop|create|for)\b|;/i);
+  });
+
+  it("🔴 tables et colonnes : celles du schéma", async () => {
+    await jouer();
+    const sql = readFileSync(join(racine, "sql"), "utf8");
+    const schema = readFileSync("prisma/schema.prisma", "utf8");
+    const modele = (nom: string) =>
+      new RegExp(`^model ${nom} \\{\\n[\\s\\S]*?^\\}`, "m").exec(schema)![0];
+    for (const [nom, table] of [
+      ["TrainingSession", "training_sessions"],
+      ["Enrollment", "enrollments"],
+    ] as const) {
+      expect(modele(nom)).toContain(`@@map("${table}")`);
+      expect(modele(nom)).toMatch(/estTestInterne\s+Boolean\s.*@map\("est_test_interne"\)/);
+      expect(sql).toContain(`FROM ${table} `);
+    }
+    expect(modele("Enrollment")).toMatch(/sessionId\s+String\s.*@map\("session_id"\)/);
+    expect(sql).toContain("ON s.id = i.session_id");
+  });
+
+  it("🔴 base muette : « inconnu », jamais 0 ni l'adresse, et les autres lignes sortent", async () => {
+    const r = await jouer({ BASE_MUETTE: "1" });
+    expect(r.code).toBe(1);
+    expect(r.sortie).toContain("Sessions de test interne : inconnu");
+    expect(r.sortie).toContain("dont la session ne l'est pas : inconnu");
+    expect(r.sortie).toContain("(clés de la sauvegarde quotidienne) : lisible");
+    expect(r.sortie).not.toMatch(/SENTINELLE|postgresql/);
+  });
+});
+
 describe("workflow", () => {
   const yaml = codeYaml(WORKFLOW);
   it("manuel, réservé au propriétaire, sur main", () => {
@@ -179,11 +407,21 @@ describe("workflow", () => {
     expect(yaml).not.toMatch(/\b\d{1,3}(\.\d{1,3}){3}\b/);
     expect(yaml).toMatch(/if: always\(\)\n\s+run: rm -f ~\/\.ssh\/id_rsa/);
   });
-  it("les deux scripts n'écrivent rien", () => {
-    const code = SCRIPTS.map((f) => readFileSync(f, "utf8"))
+  it("🔴 le contrôle depuis le runner a lieu même si le serveur ne répond pas", () => {
+    const etape = yaml.slice(yaml.indexOf("- name: Lire les espaces de copie depuis le runner"));
+    expect(etape).toMatch(/^.*\n\s+if: \$\{\{ !cancelled\(\) \}\}/);
+    for (const nom of Object.keys(cles()))
+      expect(etape).toContain(`${nom}: \${{ secrets.${nom} }}`);
+    // Les secrets de l'espace ne sont donnés qu'à cette étape, jamais au serveur.
+    expect(yaml.slice(0, yaml.length - etape.length)).not.toContain("R2_");
+    expect(yaml).toContain(`cat ${SCRIPTS.join(" ")} |`);
+  });
+  it("les scripts n'écrivent rien", () => {
+    const code = [...SCRIPTS, RUNNER]
+      .map((f) => readFileSync(f, "utf8"))
       .join("\n")
       .replace(/^\s*#.*$/gm, "")
-      .replace(/^PING='[^']*'$/m, "")
+      .replace(/^(PING|SONDE_R2|SONDE_BASE)='[^']*'$/gm, "")
       .replace(/ # <.*$/gm, "");
     expect(code).not.toMatch(/\b(rm|mv|cp|tee|touch|install|mkdir|restart|stop|kill|run)\b/);
     expect(code.replace(/2?>\/dev\/null/g, "")).not.toMatch(/>\s*["$/\w]/);

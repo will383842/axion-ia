@@ -1,15 +1,21 @@
 name: Contrôle de la production (lecture seule, manuel)
 
-# Sept lignes dans le journal, aucune autre valeur :
+# Douze lignes et une note dans le journal, aucune autre valeur :
 #   · l'antivirus répond-il depuis le site, et depuis le worker (oui / non) ;
 #   · CANDIDATS_REPONSES_RECUES_ENABLED dans le worker (allumé / éteint) ;
 #   · Traefik : version, dossier dynamique surveillé (oui / non), noms des points d'entrée ;
-#   · date de la dernière écriture du journal du miroir des documents.
-# « illisible » = pas de réponse ; le run finit alors en rouge. Un « non » ou un « éteint » laisse le run vert.
+#   · date de la dernière écriture du journal du miroir des documents ;
+#   · espaces de copie verrouillés (lisible / refusé / injoignable) : celui de la base depuis le serveur, avec les clés
+#     de la sauvegarde quotidienne ; les deux depuis le runner, avec les secrets R2 de la CI. On liste au plus un objet
+#     sans montrer son nom, et on n'écrit rien : la lecture ne prouve pas l'écriture ;
+#   · deux nombres lus dans la base, transaction en lecture seule : sessions de test interne, et inscriptions de test
+#     interne dont la session ne l'est pas.
+# « illisible » ou « inconnu » = contrôle impossible : les autres ont lieu, puis le run finit en rouge. Un « non », un
+# « éteint », un « refusé » ou un « injoignable » laisse le run vert : lire les lignes.
 # Rien n'est écrit sur le serveur : le script y est lu sur l'entrée standard, jamais copié.
 #
 # Secrets : HETZNER_SSH_KEY, HETZNER_HOST (à défaut, variable de dépôt VPS_HOST), COOLIFY_APP_UUID,
-# COOLIFY_WORKER_APP_UUID.
+# COOLIFY_WORKER_APP_UUID, R2_ENDPOINT, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY.
 
 on:
   workflow_dispatch:
@@ -49,7 +55,7 @@ jobs:
           done
           status=0
           # shellcheck disable=SC2029 # les deux identifiants, contrôlés ci-dessus, se développent ici
-          cat scripts/vps/traefik-lecture.sh scripts/vps/controle-production-lecture.sh |
+          cat scripts/vps/traefik-lecture.sh scripts/vps/r2-lecture.sh scripts/vps/controle-production-lecture.sh |
             ssh serveur "bash -s -- '$COOLIFY_APP_UUID' '$COOLIFY_WORKER_APP_UUID'" | tee rapport.txt || status=$?
           cat rapport.txt >> "$GITHUB_STEP_SUMMARY"
           [ "$status" -eq 0 ] || { echo "::error::au moins une réponse est illisible, ou le serveur n'a pas répondu."; exit 1; }
@@ -57,3 +63,17 @@ jobs:
       - name: Retirer la clé SSH
         if: always()
         run: rm -f ~/.ssh/id_rsa
+
+      # Après le retrait de la clé, et même si le serveur n'a pas répondu : ce contrôle n'en dépend pas.
+      - name: Lire les espaces de copie depuis le runner
+        if: ${{ !cancelled() }}
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: |
+          set -euo pipefail
+          status=0
+          cat scripts/vps/r2-lecture.sh scripts/ci/espaces-copie-lecture.sh | bash -s | tee espaces.txt || status=$?
+          cat espaces.txt >> "$GITHUB_STEP_SUMMARY"
+          [ "$status" -eq 0 ] || { echo "::error::au moins un espace de copie n'a pas pu être contrôlé."; exit 1; }
