@@ -2125,7 +2125,7 @@ html:has(.p27[data-page="portail"]) {
    feuille) : braise sur fond clair, corail sur fond sombre, pêche claire sur aplat brique. Un trait par ligne.
    Décor seul : image de fond, rien pour les lecteurs d'écran ; la marge basse d'un élément en ligne ne change pas
    la hauteur du titre. Exclus : les titres qui portent déjà leur trait, et les pages apporteurs. */
-.p27 h1 :is(em.p27-acc, em.acc):not(:where([class*="soul"] > *, .gf-sou, .fq-hero--brique *, .cr-hero *, .qb-hero *, [data-page="glossaire"] .gr-hero *, [data-page="ressources"] .gr-hero *, .aa *)),
+.p27 h1 :is(em.p27-acc, em.acc):not(:where([class*="soul"] > *, .gf-sou, .ve-hero *, .fq-hero--brique *, .cr-hero *, .qb-hero *, [data-page="glossaire"] .gr-hero *, [data-page="ressources"] .gr-hero *, .aa *)),
 h1.display-editorial > .italic.text-terracotta {
   background: var(--trait-titre, url("/refonte/traits/d1-braise.svg")) no-repeat 0 100% / 100% 0.22em;
   /* Sans effet sur la hauteur du titre : ignorées en ligne, elles se compensent si le mot est en bloc ; la largeur

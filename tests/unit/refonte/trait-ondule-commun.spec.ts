@@ -38,3 +38,20 @@ describe("trait ondulé sous le mot en italique du titre", () => {
     expect(readFileSync(chemin, "utf8")).toMatch(/<path d='M3 9C25 2 40 13 62 7/);
   });
 });
+
+describe("titres qui portent déjà leur propre décor", () => {
+  it("Visibilité entreprise : le cadre doré de la page exclut le trait commun", () => {
+    const commune = feuilles.find((x) => x.f === "public/refonte/nav-2027.css")!.css;
+    const selecteur = /([^{}]*)\{[^{}]*traits\/d1-braise\.svg/.exec(commune)?.[1] ?? "";
+    expect(
+      /:not\(\s*:where\(([^)]*)\)/
+        .exec(selecteur)?.[1]
+        ?.split(",")
+        .map((s) => s.trim()),
+    ).toContain(".ve-hero *");
+    const page = feuilles.find(
+      (x) => x.f === "public/refonte/pages/visibilite-entreprise.css",
+    )!.css;
+    expect(page).toMatch(/\.ve-hero \.p27-acc::before\s*\{[^}]*(border|background)/);
+  });
+});
