@@ -61,5 +61,5 @@ export function OngletsEntreprises({
       libelle: TEXTES_CARNET.onglet,
       actif: actif === "carnet",
     });
-  return <OngletsSoulignes etiquette={T.etiquetteOnglets} onglets={onglets} passeALaLigne />;
+  return <OngletsSoulignes etiquette={T.etiquetteOnglets} onglets={onglets} />;
 }

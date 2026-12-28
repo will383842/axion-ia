@@ -2,10 +2,10 @@ import type { ReactNode } from "react";
 
 const VARIANTES = {
   brique:
-    "bg-terracotta text-white bg-[linear-gradient(135deg,var(--color-terracotta),var(--color-terracotta)_55%,var(--color-terracotta-deep))] shadow-[0_8px_18px_-8px_var(--color-terracotta)] hover:brightness-105 focus-visible:outline-terracotta",
+    "bg-terracotta text-white bg-[linear-gradient(135deg,var(--color-terracotta-deep),var(--color-terracotta)_60%)] shadow-[0_8px_18px_-8px_var(--color-terracotta)] hover:bg-terracotta-deep hover:bg-none focus-visible:outline-terracotta",
   /** « Déclarer une entreprise » : jaune safran, texte encre (10,3:1). */
   safran:
-    "bg-[var(--color-pep-safran)] text-ink shadow-[0_8px_20px_-8px_var(--color-pep-safran)] hover:brightness-105 focus-visible:outline-paper",
+    "bg-[var(--color-pep-safran)] text-ink shadow-[0_8px_20px_-8px_var(--color-pep-safran)] hover:bg-[var(--color-pep-jaune-clair)] focus-visible:outline-paper",
 } as const;
 
 /** L'action pleine d'une zone : 56 px de haut. Un lien. Serveur. */

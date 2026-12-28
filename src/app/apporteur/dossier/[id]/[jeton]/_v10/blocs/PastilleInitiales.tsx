@@ -8,6 +8,9 @@ const FONDS = [
   "bg-[var(--color-pep-creme-abricot)]",
 ] as const;
 
+const BRIQUE =
+  "bg-terracotta bg-[linear-gradient(135deg,var(--color-terracotta-deep),var(--color-terracotta)_60%)] text-white";
+
 /** Hachage stable (même nom = même couleur, d'un rendu à l'autre). */
 function indice(nom: string): number {
   let h = 0;
@@ -25,14 +28,17 @@ export function initiales(nom: string): string {
 export function PastilleInitiales({
   nom,
   className = "size-10 text-[18px]",
+  brique = false,
 }: {
   nom: string;
+  /** L'apporteur lui-même, sans photo : dégradé brique, initiale blanche (les entreprises gardent les fonds doux). */
+  brique?: boolean;
   className?: string;
 }) {
   return (
     <span
       aria-hidden="true"
-      className={`text-fg inline-flex shrink-0 items-center justify-center rounded-full font-extrabold ${FONDS[indice(nom.trim())]} ${className}`}
+      className={`inline-flex shrink-0 items-center justify-center rounded-full font-extrabold ${brique ? BRIQUE : `text-fg ${FONDS[indice(nom.trim())]}`} ${className}`}
     >
       {initiales(nom)}
     </span>
