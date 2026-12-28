@@ -4,8 +4,9 @@ import { describe, expect, it, vi } from "vitest";
 
 import { ApercuCarte } from "../apercus/ApercuCarte";
 import { Montage } from "../apercus/Montage";
+import { AVANTAGES } from "../avantages";
 import { chiffresPages } from "../chiffres";
-import { ligneParrainage } from "../formules";
+import { ligneParrainage, NOTE_DES_FLYERS } from "../formules";
 import { zones } from "../textes";
 import { temoin } from "./essais";
 
@@ -22,6 +23,12 @@ describe("interrupteurs éteints", () => {
   it("aucune carte dessinée", () => {
     expect(renderToStaticMarkup(<ApercuCarte idLegende="x" />)).toBe("");
     expect(renderToStaticMarkup(<Montage />)).not.toContain("aa-ap--carte");
+  });
+
+  it("ni la note des flyers ni les supports prêts ne promettent la carte", () => {
+    const supports = AVANTAGES["outils-prets"]!.texte(chiffresPages(true));
+    expect(NOTE_DES_FLYERS).not.toContain("carte");
+    expect(supports).not.toContain("carte");
   });
 
   it("ni légende de carte ni ligne de parrainage dans les zones", () => {

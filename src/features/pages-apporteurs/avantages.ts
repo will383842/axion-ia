@@ -2,6 +2,7 @@
  * Les avantages permis (plan 12, B.2), un identifiant et un texte chacun. Une page en choisit quelques-uns.
  * `ecran` : l'avantage dépend d'un écran de l'espace apporteur. Écran non confirmé allumé = avantage ABSENT du HTML.
  */
+import { APERCU_CARTE_AFFICHE } from "./apercus/mots";
 import type { ChiffresPages } from "./chiffres";
 
 export type Ecran = "espace" | "page-a-votre-nom" | "outils";
@@ -58,7 +59,9 @@ export const AVANTAGES: Readonly<Record<string, Avantage>> = {
   "outils-prets": {
     titre: "Des supports prêts",
     texte: fixe(
-      "Des supports à votre nom, à imprimer : fiches de présentation, carte de visite, images.",
+      `Des supports à votre nom, à imprimer : fiches de présentation, ${
+        APERCU_CARTE_AFFICHE ? "carte de visite, " : ""
+      }images.`,
     ),
     ecran: "outils",
   },

@@ -3,6 +3,7 @@ import { Apercu, mot, type ProprietesApercu } from "./Apercu";
 import {
   APERCU_CARTE_AFFICHE,
   MARQUE,
+  MENTION_EXEMPLE,
   NOM_CARTE,
   PASTILLE_CARTE,
   ROLE_CARTE,
@@ -41,6 +42,7 @@ export function ApercuCarte({ idLegende, compact = false }: ProprietesApercu) {
           <p>{PASTILLE_CARTE}</p>
         </div>
       )}
+      {compact ? null : <p className="aa-ap-fictif">{MENTION_EXEMPLE}</p>}
     </Apercu>
   );
 }

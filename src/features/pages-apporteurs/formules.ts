@@ -3,6 +3,7 @@ import { COMMISSION_QUALITATIVE } from "@/content/recrutement/commission-publiqu
 
 import { PARRAINAGE_BPS, PARRAINAGE_MOIS } from "@/features/apporteurs-reseau/regles";
 
+import { APERCU_CARTE_AFFICHE } from "./apercus/mots";
 import type { ChiffresPages } from "./chiffres";
 
 export const PHRASE_SANS_MONTANT = `Une commission sur chaque Journée IA payée, détaillée dans votre contrat.`;
@@ -84,8 +85,9 @@ export const ETAPES_DU_FLYER = [
   "Déclarez l'entreprise qui dit oui",
 ] as const;
 
-export const NOTE_DES_FLYERS =
-  "Modèles au nom d'une personne fictive. Contrat signé, vos fiches et votre carte portent votre nom, prêtes à imprimer.";
+export const NOTE_DES_FLYERS = `Modèles au nom d'une personne fictive. Contrat signé, ${
+  APERCU_CARTE_AFFICHE ? "vos fiches et votre carte portent" : "vos fiches portent"
+} votre nom, prêtes à imprimer.`;
 
 /** Sous le montant d'un palier : la condition fait partie de la phrase. */
 export function textePalier(nombre: number): string {

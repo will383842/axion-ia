@@ -1,6 +1,6 @@
 /** La page web au nom de la personne fictive, dans un téléphone. Initiales à la place d'une photo. */
 import { Apercu, mot, type ProprietesApercu } from "./Apercu";
-import { ECRIRE, PERSONNE_FICTIVE, TITRE_PAGE_WEB } from "./mots";
+import { ECRIRE, MENTION_EXEMPLE, PERSONNE_FICTIVE, TITRE_PAGE_WEB } from "./mots";
 
 export function ApercuPageWeb({ idLegende, compact = false }: ProprietesApercu) {
   return (
@@ -16,6 +16,7 @@ export function ApercuPageWeb({ idLegende, compact = false }: ProprietesApercu) 
         </div>
         <p className="aa-ap-bouton">{mot(compact, ECRIRE)}</p>
       </div>
+      {compact ? null : <p className="aa-ap-fictif">{MENTION_EXEMPLE}</p>}
     </Apercu>
   );
 }

@@ -50,6 +50,15 @@ describe("aperçus", () => {
     expect(lu(tous)).not.toMatch(/offert|classement|\d+\s*jours|€|%/i);
   });
 
+  it("chacun porte la mention d'exemple sous le dessin, sauf en compact", () => {
+    for (const [, Apercu] of APERCUS) {
+      expect(renderToStaticMarkup(<Apercu idLegende="x" />)).toContain(
+        `<p class="aa-ap-fictif">${MENTION_EXEMPLE}</p></div></figure>`,
+      );
+      expect(renderToStaticMarkup(<Apercu compact />)).not.toContain("aa-ap-fictif");
+    }
+  });
+
   it("en compact : des barres, la marque pour seul mot, aucune image nommée", () => {
     for (const [, Apercu] of APERCUS) {
       const html = renderToStaticMarkup(<Apercu compact />);
