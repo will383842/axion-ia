@@ -7,6 +7,7 @@ import type { Job } from "bullmq";
 
 const campaignFindManyMock = vi.fn();
 const campaignUpdateMock = vi.fn();
+const campaignUpdateManyMock = vi.fn();
 const configFindUniqueMock = vi.fn();
 const contentGenJobCreateMock = vi.fn();
 const contentGenJobCountMock = vi.fn();
@@ -27,6 +28,7 @@ vi.mock("@/lib/prisma", () => ({
     coverageCampaign: {
       findMany: (args: unknown) => campaignFindManyMock(args),
       update: (args: unknown) => campaignUpdateMock(args),
+      updateMany: (args: unknown) => campaignUpdateManyMock(args),
     },
     contentGenJob: {
       create: (args: unknown) => contentGenJobCreateMock(args),
@@ -223,6 +225,7 @@ beforeEach(() => {
   cityGenerationOrderFindManyMock.mockResolvedValue([]);
   alertCampaignDoneMock.mockResolvedValue(undefined);
   configFindUniqueMock.mockResolvedValue(null);
+  campaignUpdateManyMock.mockResolvedValue({ count: 1 });
 });
 
 function getProcessor() {
@@ -251,7 +254,7 @@ const charges = () =>
   contentGenJobCreateMock.mock.calls.map(
     (c) => (c[0] as { data: { campaignId: string; inputPayload: Record<string, unknown> } }).data,
   );
-const incrementations = () => campaignUpdateMock.mock.calls.map((c) => c[0]);
+const incrementations = () => campaignUpdateManyMock.mock.calls.map((c) => c[0]);
 
 describe("campagne à titres", () => {
   it("2 par passage : titres 1 et 2, puis 3 ; titre, mot-clé et offre imposés", async () => {
@@ -267,7 +270,7 @@ describe("campagne à titres", () => {
     });
     expect(charges()[0]!.inputPayload["allowKeywordIntent"]).toBe(false);
     expect(incrementations()).toEqual([
-      { where: { id: "titres-1" }, data: { generatedCount: { increment: 2 } } },
+      { where: { id: "titres-1", generatedCount: 0 }, data: { generatedCount: 2 } },
     ]);
 
     contentGenJobCreateMock.mockClear();
@@ -304,7 +307,7 @@ describe("campagne à titres", () => {
     const fn = getProcessor();
     await fn(MOCK_JOB);
     expect(contentGenJobCreateMock).toHaveBeenCalledTimes(1);
-    expect(campaignUpdateMock).not.toHaveBeenCalled();
+    expect(campaignUpdateManyMock).not.toHaveBeenCalled();
 
     contentGenJobCreateMock.mockClear();
     await fn(MOCK_JOB);

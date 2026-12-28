@@ -14,6 +14,7 @@
  * V2 ajoute embedding cosine via KB V4 helpers (Voyage AI dim 1024).
  */
 
+import { levenshteinSimilarity } from "./similarite-titres";
 import { prisma } from "@/lib/prisma";
 import { conditionsHorsRefresh, type ExclusionRefresh } from "../lib/refresh";
 import type { CompanySize, OrganisationType } from "../../../../prisma/generated/client";
@@ -26,6 +27,8 @@ import {
 } from "../dedup/outline-simhash";
 
 export interface DedupGuardInput {
+  /** Titre imposé par une campagne : le même titre est refusé quel que soit le public. */
+  readonly tousPublics?: boolean;
   readonly title: string;
   readonly primaryKeyword?: string;
   readonly topicKeywords?: ReadonlyArray<string>;
@@ -64,37 +67,6 @@ export interface DedupGuardResult {
 }
 
 /**
- * Distance Levenshtein normalisée [0, 1] entre 2 chaînes lowercase.
- * 1 = identique, 0 = totalement différentes.
- */
-export function levenshteinSimilarity(a: string, b: string): number {
-  const sa = a.toLowerCase().trim();
-  const sb = b.toLowerCase().trim();
-  if (sa === sb) return 1;
-  if (sa.length === 0 || sb.length === 0) return 0;
-
-  const m = sa.length;
-  const n = sb.length;
-  // Matrix DP
-  const dp: number[][] = Array.from({ length: m + 1 }, () => new Array<number>(n + 1).fill(0));
-  for (let i = 0; i <= m; i++) dp[i]![0] = i;
-  for (let j = 0; j <= n; j++) dp[0]![j] = j;
-  for (let i = 1; i <= m; i++) {
-    for (let j = 1; j <= n; j++) {
-      const cost = sa[i - 1] === sb[j - 1] ? 0 : 1;
-      dp[i]![j] = Math.min(
-        (dp[i - 1]?.[j] ?? 0) + 1,
-        (dp[i]?.[j - 1] ?? 0) + 1,
-        (dp[i - 1]?.[j - 1] ?? 0) + cost,
-      );
-    }
-  }
-  const distance = dp[m]![n]!;
-  const maxLen = Math.max(m, n);
-  return 1 - distance / maxLen;
-}
-
-/**
  * Génère un topic fingerprint stable depuis une liste de keywords.
  * Tri alphabétique + lowercase + hash via simple djb2.
  */
@@ -110,6 +82,8 @@ export function topicFingerprint(keywords: ReadonlyArray<string>): string {
   }
   return hash.toString(36);
 }
+
+export { levenshteinSimilarity };
 
 const LEVENSHTEIN_THRESHOLD = 0.85;
 const LOOKBACK_LIMIT = 5000;
@@ -158,10 +132,10 @@ export async function checkDedup(input: DedupGuardInput): Promise<DedupGuardResu
         const sameSize = job.targetAudienceSize === (input.targetAudienceSize ?? null);
         const sameOrg =
           job.targetAudienceOrganisation === (input.targetAudienceOrganisation ?? null);
-        if (sameSize && sameOrg) {
+        if (input.tousPublics || (sameSize && sameOrg)) {
           return {
             passed: false,
-            reason: `Title similarity ${(sim * 100).toFixed(0)}% with job ${job.id} (same audience)`,
+            reason: `Title similarity ${(sim * 100).toFixed(0)}% with job ${job.id}${input.tousPublics ? "" : " (same audience)"}`,
             matchedJobId: job.id,
           };
         }

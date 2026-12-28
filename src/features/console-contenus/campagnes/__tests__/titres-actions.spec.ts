@@ -135,11 +135,11 @@ describe("creerBrouillonTitres", () => {
 
   it("zone vide, liste trop longue : rien n'est créé", async () => {
     expect(erreur(await envoyer(creerBrouillonTitres, creation({ titres: " \n " })))).toBe(
-      "Ajoutez au moins un titre.",
+      "Ajoutez au moins un titre. La zone est revenue aux sujets proposés : vérifiez-la avant d'enregistrer.",
     );
     const trop = Array.from({ length: 201 }, () => "a").join("\n");
     expect(erreur(await envoyer(creerBrouillonTitres, creation({ titres: trop })))).toBe(
-      "Liste trop longue : 200 lignes au plus. Rien n'a été enregistré.",
+      "Liste trop longue : 200 lignes au plus. Rien n'a été enregistré. La zone est revenue aux sujets proposés : vérifiez-la avant d'enregistrer.",
     );
     expect(creer).not.toHaveBeenCalled();
   });
@@ -184,5 +184,15 @@ describe("enregistrerTitres", () => {
     majCampagne.mockResolvedValue({ count: 0 });
     expect(erreur(await envoyer(enregistrerTitres, modification(titre(1))))).toMatch(/a changé/);
     expect(journal).not.toHaveBeenCalled();
+  });
+});
+
+describe("appel sans session", () => {
+  it("s'arrête sans redirection (elle révélerait le préfixe de la console)", async () => {
+    session.mockReturnValue(null);
+    await expect(creerBrouillonTitres(creation())).resolves.toBeUndefined();
+    await expect(enregistrerTitres(modification(titre(1)))).resolves.toBeUndefined();
+    expect(creer).not.toHaveBeenCalled();
+    expect(upsert).not.toHaveBeenCalled();
   });
 });

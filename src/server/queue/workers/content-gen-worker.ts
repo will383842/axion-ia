@@ -1108,6 +1108,8 @@ async function processJobInterne(
       const dedup = await checkDedup({
         title,
         excludeJobId: contentGenJobId,
+        // Titre d'une campagne à liste (`offre`) : déjà écrit pour un autre public = déjà écrit.
+        ...(typeof inputPayload["offre"] === "string" ? { tousPublics: true } : {}),
         ...(typeof inputPayload["primaryKeyword"] === "string"
           ? { primaryKeyword: inputPayload["primaryKeyword"] }
           : {}),

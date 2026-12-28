@@ -13,6 +13,7 @@ import {
   poidsBlogFromTitreSeul,
   problemesTitres,
   refusTitres,
+  ressemblancesTitres,
 } from "../titres-campagne";
 
 const titre = (n: number) => `Journée IA : un sujet de travail très concret numéro ${n}`;
@@ -123,5 +124,25 @@ describe("refusTitres (lancement et reprise)", () => {
     ],
   ])("refus : %s", (_n, etat, campagne) => {
     expect(refusTitres(etat, campagne)).toBe(message);
+  });
+});
+
+describe("reprise et ressemblances", () => {
+  it("campagne en pause : le message donne une issue", () => {
+    const c = { durationMode: "fixed", totalTargetCount: 3, status: "paused" };
+    expect(refusTitres({ etat: "invalide" }, c)).toBe(
+      "La liste de titres de cette campagne n'est pas valide et ne se modifie plus : créez une nouvelle campagne avec les titres restants. Rien n'est repris.",
+    );
+  });
+
+  it("deux titres presque identiques : la paire est signalée, sans bloquer", () => {
+    const paire = [
+      "Comment préparer une journée IA dans votre entreprise ?",
+      "Journée IA : les questions à poser avant de réserver une date",
+      "Comment préparer une journée IA dans votre entreprise !!",
+      "Comment préparer une journée IA dans vos entreprises ?",
+    ];
+    expect(ressemblancesTitres(paire).map((r) => [r.ligne, r.avec])).toEqual([[4, 1]]);
+    expect(problemesTitres([paire[0]!, paire[3]!])).toEqual([]);
   });
 });

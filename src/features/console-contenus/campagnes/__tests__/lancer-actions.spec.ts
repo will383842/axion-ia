@@ -439,3 +439,42 @@ describe("confirmerLancement — programmée « démarrer maintenant », panne s
     expect(journal).not.toHaveBeenCalled();
   });
 });
+
+describe("campagne à titres au-dessus du budget : avertissement, case, lancement", () => {
+  const titres = ["Comment préparer une journée IA dans votre entreprise ?"];
+  const preparer = async () => {
+    cleTitres = { value: { version: 1, offre: "Journée IA", titres } };
+    campagne = { ...DRAFT, totalTargetCount: 1, contentTypeWeights: { blog_from_title: 100 } };
+    const base = contexte() as Record<string, unknown>;
+    contexte.mockReturnValue({ ...base, budgetJour: { valeur: 1, brideur: "t" } });
+    const { lireLancement } = await import("../lire-lancer");
+    const { prisma } = await import("@/lib/prisma");
+    const plan = await prisma.$transaction((tx) => lireLancement(ID, new Date(), tx));
+    if (!plan.ok) throw new Error(plan.message);
+    const r = plan.recap;
+    expect(r.avertissement).not.toBeNull();
+    return {
+      r,
+      champs: {
+        rythmeAffiche: String(r.rythmeReel),
+        restantAffiche: String(r.restant),
+        maxAffiche: String(r.coutMaxUsd),
+        titresEmpreinte: r.titresEmpreinte!,
+        montantsAffiches: r.avertissement!.montants,
+      },
+    };
+  };
+
+  it("sans la case : rien n'est lancé", async () => {
+    const { champs } = await preparer();
+    const u = await envoyer(formulaire(champs));
+    expect(erreur(u)).toBeTruthy();
+    expect(ecrire).not.toHaveBeenCalled();
+  });
+
+  it("avec la case : lancée", async () => {
+    const { champs } = await preparer();
+    await envoyer(formulaire({ ...champs, confirmeDepense: "oui" }));
+    expect(ecrire).toHaveBeenCalledTimes(1);
+  });
+});

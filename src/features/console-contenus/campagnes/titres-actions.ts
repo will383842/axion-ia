@@ -5,6 +5,7 @@
 import * as Sentry from "@sentry/nextjs";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { auth } from "@/auth";
 import { prefixeAdminAttendu } from "@/lib/prefixe-admin";
 import { peutEcrire } from "@/server/auth/habilitations";
 import { requireAdmin, type AdminSession } from "@/server/actions/content-gen/_auth";
@@ -33,6 +34,8 @@ import { decouperTitres, listeTropLongue } from "./titres-pure";
 
 const REFUS_ROLE = "Votre rôle ne permet pas cette action.";
 const AUCUN_TITRE = "Ajoutez au moins un titre.";
+const ZONE_REINITIALISEE =
+  "La zone est revenue aux sujets proposés : vérifiez-la avant d'enregistrer.";
 const ID = /^[A-Za-z0-9_-]{10,64}$/;
 
 /** Préfixe et droits : `requireAdmin` (session du journal) ET `peutEcrire`. */
@@ -46,6 +49,8 @@ async function garder(): Promise<{ prefixe: string; admin: AdminSession } | null
   const prefixe = prefixeAdminAttendu();
   if (prefixe === null) return null;
   if (!admin || !peutEcrire(admin.role)) {
+    // Sans session : aucune redirection, elle révélerait le préfixe de la console.
+    if (!(await auth())?.user) return null;
     redirect(lienConsole(prefixe, "campagnes", { erreur: REFUS_ROLE }));
   }
   return { prefixe, admin };
@@ -64,7 +69,8 @@ function versFormulaire(prefixe: string, c: ChampsBruts, erreur: string): never 
     if (v) q.set(k, v);
   }
   for (const f of sur.famille ?? []) q.append("famille", f);
-  q.set("erreur", erreur.slice(0, 300));
+  // La saisie ne voyage pas par l'adresse : le dire, pour qu'on ne valide pas la mauvaise liste.
+  q.set("erreur", `${erreur.slice(0, 200)} ${ZONE_REINITIALISEE}`);
   redirect(`${lienConsole(prefixe, "campagnes")}?${q.toString()}#nouvelle`);
 }
 
@@ -126,7 +132,9 @@ export async function enregistrerTitres(formData: FormData): Promise<void> {
   const titres = decouperTitres(texte(formData, "titres"));
   if (titres.length === 0) versLancer(prefixe, id, { erreur: AUCUN_TITRE });
   const trop = listeTropLongue(titres);
-  if (trop !== null) versLancer(prefixe, id, { erreur: trop });
+  if (trop !== null) {
+    versLancer(prefixe, id, { erreur: `${trop} La zone montre à nouveau la liste enregistrée.` });
+  }
 
   let erreur: string | null;
   try {

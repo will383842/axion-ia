@@ -92,6 +92,19 @@ export function TitresCampagne({ vue, peutLancer }: { vue: VueTitres; peutLancer
           </ul>
         </div>
       ) : null}
+      {vue.ressemblances?.length ? (
+        <div role="status" className="cc-camp-note">
+          <strong>À vérifier.</strong>
+          <ul>
+            {vue.ressemblances.map((r) => (
+              <li key={r.ligne}>
+                Ligne {r.ligne} : ce titre ressemble beaucoup à celui de la ligne {r.avec}. Il
+                risque d&apos;être annulé sans dépense.
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
       <p>
         Coût estimé : {usd(vue.coutEstimeUsd)} pour {n} article{n > 1 ? "s" : ""}.
       </p>

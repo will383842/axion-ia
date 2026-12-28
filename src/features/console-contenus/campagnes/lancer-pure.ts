@@ -18,6 +18,7 @@ import {
   OFFRE_JOURNEE_IA,
   problemesTitres,
   refusTitres,
+  ressemblancesTitres,
   type EtatTitres,
   type ProblemeTitre,
 } from "@/server/content-gen/campaigns/titres-regles";
@@ -56,6 +57,8 @@ export interface VueTitres {
   readonly id: string;
   readonly titres: ReadonlyArray<string>;
   readonly problemes: ReadonlyArray<ProblemeTitre>;
+  /** Paires très proches : à vérifier, sans bloquer. */
+  readonly ressemblances?: ReadonlyArray<{ readonly ligne: number; readonly avec: number }>;
   /** Seul un brouillon se modifie. */
   readonly modifiable: boolean;
   readonly coutEstimeUsd: number;
@@ -102,6 +105,7 @@ function vueTitres(c: CampagneALancer): VueTitres | undefined {
     id: c.id,
     titres,
     problemes: problemesTitres(titres),
+    ressemblances: ressemblancesTitres(titres),
     modifiable: c.status === "draft" && c.archivedAt === null,
     coutEstimeUsd: coutAfficheUsd(titres.length),
   };
