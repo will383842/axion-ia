@@ -14,6 +14,7 @@ import {
 import { LigneCommission } from "../commissions/LigneCommission";
 import {
   argentEnAttente,
+  commissionLue,
   prochainVersement,
   sansDatesSiGel,
 } from "../commissions/prochain-versement";
@@ -117,6 +118,14 @@ describe("versement mensuel allumé : deux factures du même mois, contrat au 10
     expect(t).not.toContain("10 janvier 2027");
     expect(t).not.toContain("Prochain versement");
     expect(t).toContain("Entreprise c0001");
+  });
+
+  it("virements gelés : l'explication d'une prime reste retrouvée par sa ligne", () => {
+    const gelee = { ...deux(), virementsGeles: true as const };
+    const lue = gelee.entreprises[0]!.commissions[0]!;
+    const copie = sansDatesSiGel(gelee).entreprises[0]!.commissions[0]!;
+    expect(copie).not.toBe(lue);
+    expect(commissionLue(copie)).toBe(lue);
   });
 
   it("deux apporteurs : la ligne de l'autre n'entre ni dans le montant ni à l'écran", () => {

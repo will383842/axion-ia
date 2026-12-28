@@ -63,14 +63,23 @@ export function argentEnAttente(vue: EspaceCommissionsVue): boolean {
   );
 }
 
+const originales = new WeakMap<CommissionVue, CommissionVue>();
+
+/** La ligne telle que lue : l'origine et la prime (lot 5-E8) se retrouvent par l'objet de la vue. */
+export const commissionLue = (c: CommissionVue): CommissionVue => originales.get(c) ?? c;
+
 /**
  * Virements gelés (changement de compte) : plus aucune date de versement ni virement annoncé. Les
  * commissions restent. Sans gel, la vue est rendue telle quelle.
  */
 export function sansDatesSiGel(vue: EspaceCommissionsVue): EspaceCommissionsVue {
   if (!vue.virementsGeles) return vue;
-  const sans = (c: CommissionVue): CommissionVue =>
-    c.etat === "versee" ? c : { ...c, versementSansDate: true };
+  const sans = (c: CommissionVue): CommissionVue => {
+    if (c.etat === "versee") return c;
+    const copie: CommissionVue = { ...c, versementSansDate: true };
+    originales.set(copie, c);
+    return copie;
+  };
   return {
     ...vue,
     ...(vue.versementMensuel

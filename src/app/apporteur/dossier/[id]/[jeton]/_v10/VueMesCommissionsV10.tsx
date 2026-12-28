@@ -24,6 +24,7 @@ import {
 } from "./commissions/LigneCommission";
 import {
   argentEnAttente,
+  commissionLue,
   prochainVersement,
   sansDatesSiGel,
   virementsParEcheance,
@@ -112,8 +113,8 @@ export function VueMesCommissionsV10({
           entreprise={l.entreprise}
           contexte={contexte}
           auDix={!!vue.versementMensuel?.auDix}
-          origine={challenges?.origines.get(l.c)}
-          prime={challenges ? (challenges.primes.get(l.c) ?? null) : undefined}
+          origine={challenges?.origines.get(commissionLue(l.c))}
+          prime={challenges ? (challenges.primes.get(commissionLue(l.c)) ?? null) : undefined}
         />
       ))}
     </ul>
