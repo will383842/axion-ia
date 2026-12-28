@@ -8,18 +8,21 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
-import { redis } from "@/lib/redis";
 import { prefixeAdminAttendu } from "@/lib/prefixe-admin";
 import { peutEcrire } from "@/server/auth/habilitations";
+import { pauseCampaign, resumeCampaign } from "@/server/actions/content-gen/coverage";
+import { requireAdmin, type AdminSession } from "@/server/actions/content-gen/_auth";
+import { logActivity } from "@/server/content-gen/shared/activity-log";
 import {
-  launchCampaign,
-  pauseCampaign,
-  resumeCampaign,
-} from "@/server/actions/content-gen/coverage";
+  avecVerrouLancement,
+  basculerLancement,
+  type Tx,
+} from "@/server/content-gen/campaigns/lancement";
 import { createCampaignFromWizard } from "@/server/actions/content-gen/campaign-wizard";
 import { traduireErreurAction } from "@/server/actions/content-gen/_roles";
 import { rafraichirCompteurs } from "../contrat-serveur";
 import { lienCampagneAxion, lienConsole } from "../liens";
+import { campagneDejaCreee, consommerJeton } from "./garde-envoi";
 import { lireContexteNouvelle } from "./lire-nouvelle";
 import {
   assainirChamps,
@@ -51,15 +54,18 @@ async function appliquer(
   const id = formData.get("id");
   if (typeof id !== "string" || id === "") return;
   let erreur: string | undefined;
+  let fait: string | undefined;
   try {
     const r = await action(id);
     if (!r.ok) erreur = r.message ?? "L'action n'a pas abouti.";
+    else fait = r.message;
   } catch (e) {
     erreur = traduireErreurAction(e);
   }
   revalidatePath(page);
   rafraichirCompteurs();
-  redirect(erreur ? lienConsole(prefixe, "campagnes", { erreur: erreur.slice(0, 300) }) : page);
+  if (erreur) redirect(lienConsole(prefixe, "campagnes", { erreur: erreur.slice(0, 300) }));
+  redirect(fait ? lienConsole(prefixe, "campagnes", { fait }) : page);
 }
 
 export async function mettreEnPause(formData: FormData): Promise<void> {
@@ -78,27 +84,6 @@ export async function reprendre(formData: FormData): Promise<void> {
 
 type ModeNouvelle = "lancer" | "brouillon" | "affiner";
 
-const DUREE_JETON_S = 600;
-const FENETRE_DOUBLON_MS = 10 * 60_000;
-
-/**
- * Consomme le jeton du récapitulatif (Redis SET NX, 10 min) : un second envoi du même récapitulatif
- * (double clic, rechargement, « Affiner » répété) est refusé. Redis en panne : refus en mode
- * « lancer », le contrôle de doublon en base suffit pour un brouillon.
- */
-async function consommerJeton(
-  jeton: string | undefined,
-): Promise<"ok" | "absent" | "deja" | "panne"> {
-  if (jeton === undefined || !/^[A-Za-z0-9-]{16,64}$/.test(jeton)) return "absent";
-  try {
-    const r = await redis.set(`f159:jeton:${jeton}`, "1", "EX", DUREE_JETON_S, "NX");
-    return r === "OK" ? "ok" : "deja";
-  } catch {
-    // Redis en panne : un lancement est refusé (jamais deux fois la dépense) ; un brouillon passe.
-    return "panne";
-  }
-}
-
 function versFormulaire(prefixe: string, c: ChampsBruts, erreur: string, recap = false): never {
   // Valeurs recopiées dans l'URL : bornées et revalidées par liste blanche (jamais le brut).
   const sur = assainirChamps(c);
@@ -113,28 +98,6 @@ function versFormulaire(prefixe: string, c: ChampsBruts, erreur: string, recap =
   redirect(`${lienConsole(prefixe, "campagnes")}?${q.toString()}#nouvelle`);
 }
 
-/** Vrai si une campagne de même nom et même début, brouillon/programmée/en cours, date de moins de 10 min. */
-async function campagneDejaCreee(
-  db: Pick<typeof prisma, "coverageCampaign">,
-  inputs: ReadonlyArray<{ name: string; startDate?: string | undefined }>,
-  maintenant: Date,
-): Promise<boolean> {
-  const depuis = new Date(maintenant.getTime() - FENETRE_DOUBLON_MS);
-  for (const i of inputs) {
-    const trouvee = await db.coverageCampaign.findFirst({
-      where: {
-        name: i.name,
-        ...(i.startDate ? { startDate: new Date(i.startDate) } : {}),
-        status: { in: ["draft", "scheduled", "running"] },
-        createdAt: { gte: depuis },
-      },
-      select: { id: true },
-    });
-    if (trouvee) return true;
-  }
-  return false;
-}
-
 interface SortieEcriture {
   erreur?: string | undefined;
   message?: string | undefined;
@@ -143,7 +106,7 @@ interface SortieEcriture {
 
 /** Tout ce qui écrit : sous le verrou global de `creerNouvelle`. */
 async function ecrireNouvelle(
-  tx: Parameters<Parameters<typeof prisma.$transaction>[0]>[0],
+  tx: Tx,
   entrees: EntreesNouvelle,
   planVu: Extract<Plan, { ok: true }>,
   mode: ModeNouvelle,
@@ -151,6 +114,7 @@ async function ecrireNouvelle(
   prefixe: string,
   maintenant: Date,
   ecrites: string[],
+  admin: AdminSession | null,
 ): Promise<SortieEcriture> {
   // Contexte relu SOUS le verrou, dans la transaction : un lancement concurrent a pu consommer le
   // reste du plafond ou du budget depuis le plan montré. Le plan est refait ; s'il est refusé, ou si
@@ -214,8 +178,18 @@ async function ecrireNouvelle(
   const lancees: string[] = [];
   for (const id of ids) {
     try {
-      await launchCampaign(id, "draft");
+      // Déjà sous verrou et déjà contrôlé : le cœur, pas `launchCampaign` (qui reprendrait le
+      // verrou). La garde de rôle de `launchCampaign` est faite par l'appelant (`admin`).
+      if (!admin) throw new Error("forbidden");
+      const bascule = await basculerLancement(id, "draft");
       lancees.push(id);
+      await logActivity({
+        session: admin,
+        action: "content-gen.campaign.launch",
+        targetType: "CoverageCampaign",
+        targetId: id,
+        changes: { recurringSchedule: bascule.recurringSchedule, statut: bascule.statut },
+      });
     } catch (e) {
       const raison = traduireErreurAction(e);
       // Lancement partiel : ce qui est parti est remis en pause, et on le dit.
@@ -260,10 +234,6 @@ async function etatReel(ids: ReadonlyArray<string>): Promise<string> {
   }
 }
 
-// LIMITE CONNUE : le verrou `f159-lancement` et le contrôle de budget ne couvrent QUE ce formulaire.
-// `launchCampaign` et `resumeCampaign` (coverage.ts, assistant complet, boutons Pause / Reprendre)
-// ne prennent pas ce verrou et n'appliquent pas `refusBudget` : trop risqué à modifier dans cette PR
-// (écrans partagés). Le budget du jour reste borné à l'exécution par le plafond de dépense.
 async function creerNouvelle(formData: FormData, mode: ModeNouvelle): Promise<void> {
   const prefixe = prefixeAdminAttendu();
   if (prefixe === null) return;
@@ -285,6 +255,9 @@ async function creerNouvelle(formData: FormData, mode: ModeNouvelle): Promise<vo
   let revoirRecap = false;
   const ecrites: string[] = [];
   try {
+    // Lancer est réservé aux administrateurs (plus étroit que `peutEcrire`) : vérifié avant toute
+    // écriture.
+    const admin = mode === "lancer" ? await requireAdmin() : null;
     const plan = planifierNouvelle(entrees, await lireContexteNouvelle(maintenant), {
       lancer: mode === "lancer",
     });
@@ -299,22 +272,25 @@ async function creerNouvelle(formData: FormData, mode: ModeNouvelle): Promise<vo
     } else {
       // Verrou GLOBAL (deux onglets, deux admins) : doublons, budget et lancements se suivent un par
       // un. Les lectures se font dans la transaction (même connexion que le verrou).
-      const sortie = await prisma.$transaction(
-        async (tx) => {
-          await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('f159-lancement'))`;
-          return ecrireNouvelle(
-            tx,
-            entrees,
-            plan,
-            mode,
-            champs.jeton,
-            prefixe,
-            maintenant,
-            ecrites,
-          );
-        },
-        { timeout: 120_000, maxWait: 15_000 },
-      );
+      let faite: SortieEcriture | undefined;
+      const sortie = await avecVerrouLancement(async (tx) => {
+        faite = await ecrireNouvelle(
+          tx,
+          entrees,
+          plan,
+          mode,
+          champs.jeton,
+          prefixe,
+          maintenant,
+          ecrites,
+          admin,
+        );
+        return faite;
+      }).catch((e: unknown) => {
+        // Les écritures passent hors transaction : si tout est fait et réussi, on le dit.
+        if (faite && !faite.erreur) return faite;
+        throw e;
+      });
       erreur = sortie.erreur;
       message = sortie.message;
       ouvrir = sortie.ouvrir;

@@ -6,6 +6,15 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 
 const authMock = vi.fn();
 const campaignCreateMock = vi.fn();
+const campaignFindFirstMock = vi.fn();
+const campaignFindUniqueMock = vi.fn();
+const contexteMock = vi.fn();
+const transactionMock = vi.fn();
+
+vi.mock("@/lib/redis", () => ({ redis: { set: vi.fn() } }));
+vi.mock("@/features/console-contenus/campagnes/lire-nouvelle", () => ({
+  lireContexteNouvelle: async () => contexteMock(),
+}));
 
 vi.mock("@/auth", () => ({ auth: () => authMock() }));
 vi.mock("@/lib/prisma", () => ({
@@ -13,7 +22,9 @@ vi.mock("@/lib/prisma", () => ({
     coverageCampaign: {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       create: (args: any) => campaignCreateMock(args),
+      findUnique: (args: unknown) => campaignFindUniqueMock(args),
     },
+    $transaction: (fn: (tx: unknown) => Promise<unknown>) => transactionMock(fn),
     activityLog: { create: vi.fn(async () => ({ id: "a1" })) },
   },
 }));
@@ -58,7 +69,22 @@ beforeEach(() => {
     id: "campaign-new",
     status: args.data.status,
   }));
+  campaignFindFirstMock.mockResolvedValue(null);
+  campaignFindUniqueMock.mockResolvedValue({ id: "campaign-new", status: "running" });
+  contexteMock.mockReturnValue({
+    plafondGenerationJour: 1000,
+    dejaUtiliseJour: 0,
+    budgetJour: { valeur: 100_000, brideur: "test" },
+  });
+  transactionMock.mockImplementation(transactionSimulee);
 });
+
+async function transactionSimulee(fn: (tx: unknown) => Promise<unknown>): Promise<unknown> {
+  return fn({
+    $executeRaw: async () => 1,
+    coverageCampaign: { findFirst: (a: unknown) => campaignFindFirstMock(a) },
+  });
+}
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function donnees(): Record<string, any> {
@@ -180,5 +206,59 @@ describe("createCampaignFromWizard — cible totale (F159)", () => {
       createCampaignFromWizard({ ...BASE, action: "draft", totalTargetCount: 10_001 }),
     ).rejects.toThrow();
     expect(campaignCreateMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("createCampaignFromWizard — contrôle au lancement", () => {
+  it("lancement refusé (budget) : aucune création, message avec la voie brouillon", async () => {
+    contexteMock.mockReturnValue({
+      plafondGenerationJour: 1000,
+      dejaUtiliseJour: 0,
+      budgetJour: { valeur: 2, brideur: "test" },
+    });
+    const r = await createCampaignFromWizard({ ...BASE });
+    expect(r.ok).toBe(false);
+    if (!r.ok) {
+      expect(r.message).toMatch(/^Campagne non lancée : Budget du jour/);
+      expect(r.message).toContain("Vous pouvez cliquer « Enregistrer en brouillon ».");
+    }
+    expect(campaignCreateMock).not.toHaveBeenCalled();
+  });
+
+  it("brouillon : aucun verrou", async () => {
+    await createCampaignFromWizard({ ...BASE, action: "draft" });
+    expect(transactionMock).not.toHaveBeenCalled();
+    expect(campaignCreateMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("doublon récent : aucune seconde campagne", async () => {
+    campaignFindFirstMock.mockResolvedValue({ id: "deja" });
+    const r = await createCampaignFromWizard({ ...BASE });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.message).toContain("vient d'être créée");
+    expect(campaignCreateMock).not.toHaveBeenCalled();
+  });
+
+  it("transaction qui expire après la création, puis second envoi : une seule campagne", async () => {
+    const { logActivity } = await import("@/server/content-gen/shared/activity-log");
+    let creee = false;
+    campaignFindFirstMock.mockImplementation(async () => (creee ? { id: "campaign-new" } : null));
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    campaignCreateMock.mockImplementation(async (args: any) => {
+      creee = true;
+      return { id: "campaign-new", status: args.data.status };
+    });
+    transactionMock.mockImplementationOnce(async (fn: (tx: unknown) => Promise<unknown>) => {
+      await transactionSimulee(fn);
+      throw new Error("Transaction already closed");
+    });
+    expect(await createCampaignFromWizard({ ...BASE })).toEqual({
+      ok: true,
+      campaignId: "campaign-new",
+      status: "running",
+    });
+    expect((await createCampaignFromWizard({ ...BASE })).ok).toBe(false);
+    expect(campaignCreateMock).toHaveBeenCalledTimes(1);
+    expect(logActivity).toHaveBeenCalledTimes(1);
   });
 });

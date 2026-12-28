@@ -74,8 +74,21 @@ vi.mock("@/lib/rate-limit", () => ({
     checkRateLimitMock(key, config),
 }));
 
+vi.mock("@/features/console-contenus/campagnes/lire-nouvelle", () => ({
+  lireContexteNouvelle: async () => ({
+    plafondGenerationJour: 1000,
+    dejaUtiliseJour: 0,
+    budgetJour: { valeur: 100_000, brideur: "test" },
+  }),
+}));
+
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    $transaction: async (fn: (tx: unknown) => Promise<unknown>) =>
+      fn({
+        $executeRaw: async () => 1,
+        coverageCampaign: { findUnique: (a: unknown) => campaignFindUniqueMock(a) },
+      }),
     coverageCampaign: {
       findUnique: (args: unknown) => campaignFindUniqueMock(args),
       update: (args: unknown) => campaignUpdateMock(args),

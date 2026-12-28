@@ -164,8 +164,7 @@ export function CoverageDetailV2({ campaign, adminPrefix }: Props): React.ReactE
   async function launch(statutAffiche: "draft" | "scheduled") {
     "use server";
     try {
-      await launchCampaign(id, statutAffiche);
-      return { ok: true as const };
+      return await launchCampaign(id, statutAffiche);
     } catch (e) {
       return { ok: false as const, message: traduireErreurAction(e) };
     }
