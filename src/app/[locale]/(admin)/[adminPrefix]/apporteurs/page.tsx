@@ -38,6 +38,8 @@ import {
 import { ListeContratsSansPreuve } from "@/components/admin/apporteurs/v10/ListeContratsSansPreuve";
 import { FILE_CONTRATS_SANS_PREUVE } from "@/server/admin/apporteurs-contrats-sans-preuve";
 import { lireLignesSansPreuve } from "./_listes/contrats-sans-preuve";
+import { lireLignesAvenantsAEnregistrer } from "./_listes/avenants-a-enregistrer";
+import { FILE_AVENANTS_A_ENREGISTRER } from "@/server/admin/apporteurs-files-oubliees";
 import { lireAvenantsDesApporteurs } from "@/features/apporteurs-reseau/avenant/console";
 import { lirePagesEquipeDesApporteurs } from "@/features/apporteurs-reseau/page-equipe-console";
 import { envoyerInvitationsSelectionFormAction } from "@/server/actions/equipe/page-equipe-invitation-groupee";
@@ -116,6 +118,15 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
   // Filtre de la file « À traiter » : administrateurs seulement (sinon le paramètre est ignoré).
   if (sp.file === FILE_CONTRATS_SANS_PREUVE && peutAgirSurLesApporteurs(acces.role))
     return <ListeContratsSansPreuve base={base} lignes={await lireLignesSansPreuve()} />;
+  if (sp.file === FILE_AVENANTS_A_ENREGISTRER)
+    return (
+      <ListeContratsSansPreuve
+        base={base}
+        lignes={await lireLignesAvenantsAEnregistrer()}
+        titre="Avenants à enregistrer"
+        description="Acceptés par l'apporteur, sans effet tant que vous ne les avez pas enregistrés."
+      />
+    );
   const { parStatut, commissionsDuesCents, retires } = await compterApporteurs();
   const compteStatuts = (statuts: readonly string[]) =>
     statuts.reduce((s, st) => s + (parStatut[st as keyof typeof parStatut] ?? 0), 0);

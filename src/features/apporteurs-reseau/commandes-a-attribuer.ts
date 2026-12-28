@@ -41,7 +41,9 @@ export async function lireCommandesAAttribuer(): Promise<CommandeAAttribuerVue[]
       take: 100,
       select: { factureId: true, siren: true, siret: true, candidats: true, creeAt: true },
     });
-  } catch {
+  } catch (err) {
+    const code = (err as { code?: unknown } | null)?.code;
+    if (code !== "P2021" && code !== "P2022") throw err;
     return []; // table pas encore migrée : rien à attribuer
   }
   if (lignes.length === 0) return [];

@@ -41,6 +41,7 @@ import { modeleAffiche } from "@/features/apporteurs-reseau/challenge-affiche";
 import { challengesConsoleActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-console";
 import { challengesPrimesActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-primes";
 import { AfficheChallenge } from "@/app/apporteur/dossier/[id]/[jeton]/_vues/AfficheChallenge";
+import { lireComplementsAValider } from "@/features/apporteurs-reseau/complements-a-valider";
 import { prisma } from "@/lib/prisma";
 import { MOTIF_REFUS, peutEngager } from "@/server/auth/habilitations";
 import { gardePage } from "@/server/auth/garde-page";
@@ -161,8 +162,11 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
           .catch(() => 0)
       : 0;
   const nbPrimes = lienPrimes
-    ? await prisma.challengePrime
-        .count({ where: { challengeId: c.id, statut: "a_valider" } })
+    ? await Promise.all([
+        prisma.challengePrime.count({ where: { challengeId: c.id, statut: "a_valider" } }),
+        lireComplementsAValider(c.id),
+      ])
+        .then(([primes, complements]) => primes + complements.length)
         .catch(() => 0)
     : 0;
 
