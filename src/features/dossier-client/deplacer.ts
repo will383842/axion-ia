@@ -9,6 +9,8 @@
  * mais le code ne s'en remet pas à elle. Garde :
  * `deplacer-une-rencontre-a-moitie-echoue-en-entier.spec.ts`.
  *
+ * La ligne du rendez-vous est verrouillée en premier (`FOR UPDATE`).
+ *
  * Ce qui change, et pourquoi :
  *   · la rencontre : nouvelle fiche, nouveau projet (facultatif) ;
  *   · ses faits : nouvelle fiche ; ceux d'un PROJET de l'ancienne fiche vont
@@ -40,6 +42,9 @@ export async function deplacerRencontre(
   e: EntreeDeplacer,
 ): Promise<{ faits: number; participants: number }> {
   return db.$transaction(async (tx) => {
+    // AVANT toute lecture, comme « Défaire » : un autre geste sur ce rendez-vous
+    // (déplacement, écriture de ses faits) se termine d'abord, puis on lit.
+    await tx.$queryRaw`SELECT id FROM rencontres WHERE id = ${e.rencontreId}::uuid FOR UPDATE`;
     const r = await tx.rencontre.findUnique({
       where: { id: e.rencontreId },
       select: { id: true, clientId: true, projetId: true, estTestInterne: true },
