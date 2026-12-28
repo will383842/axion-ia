@@ -42,7 +42,16 @@ function mention(m: MarcheAvancement, plusHaut: boolean, aujourdhui: string) {
   };
 }
 
-export function CarteChallengeV10({ c, contexte }: { c: ChallengeVu; contexte: ContexteEspace }) {
+export function CarteChallengeV10({
+  c,
+  contexte,
+  commun = false,
+}: {
+  c: ChallengeVu;
+  contexte: ContexteEspace;
+  /** Les phrases communes à tous les challenges sont déjà écrites au-dessus des cartes. */
+  commun?: boolean;
+}) {
   const { vue, paliers, acceptation, aAccepter } = c;
   const indisponible = c.avancement === "indisponible";
   const ligne = c.avancement === "indisponible" ? null : c.avancement;
@@ -77,12 +86,37 @@ export function CarteChallengeV10({ c, contexte }: { c: ChallengeVu; contexte: C
         ? { ...vue, finLe }
         : vue,
   );
+  // La prime est-elle déjà dite « enregistrée » sur son niveau ? Sinon elle l'est sous les niveaux.
+  const corrigee = !!ligne?.corrigee;
+  const diteSurUnNiveau = !corrigee && !!montres?.some((p) => p.marche === plusHaut);
+  const primeADire =
+    !diteSurUnNiveau &&
+    ligne !== null &&
+    ligne.totalEnregistreHtCents !== null &&
+    ["enregistree", "validee", "versee"].includes(ligne.prime?.etat ?? "");
+  const versement = ligne?.versement;
+  const dateDeLaPrime = sansDate
+    ? null
+    : versement?.verseeLe
+      ? T.versee(enJour(versement.verseeLe))
+      : versement?.verseeAuPlusTard && versement.verseeAuPlusTard >= c.aujourdhui
+        ? T.aVerser(enJour(versement.verseeAuPlusTard))
+        : null;
+  // Avenant refusé avant la publication : dit à la place d'une « vérification » sans fin.
+  const avenant =
+    ligne?.avenantRequis && !vue.suspendu && !c.arreteLe
+      ? c.aujourdhui <= ligne.periode.finLe
+        ? T.avenant(enJour(ligne.periode.finLe))
+        : T.avenantPasse(enJour(ligne.periode.finLe))
+      : null;
   const titre = `titre-challenge-${vue.id}`;
   const href = lienDocument(contexte, `/challenge/reglement/${vue.id}`);
   const moment = c.arreteLe
     ? T.arrete(enJour(c.arreteLe))
     : vue.suspendu
-      ? T.suspendu
+      ? c.suspenduLe
+        ? T.suspenduLe(enJour(c.suspenduLe))
+        : T.suspendu
       : c.moment === "fini"
         ? T.fini(enJour(finPrevue))
         : c.moment === "a_venir"
@@ -128,7 +162,7 @@ export function CarteChallengeV10({ c, contexte }: { c: ChallengeVu; contexte: C
               {montres.map((p) => {
                 const atteinte = atteintes.get(p.marche) ?? null;
                 const dit = atteinte
-                  ? mention(atteinte, p.marche === plusHaut, c.aujourdhui)
+                  ? mention(atteinte, p.marche === plusHaut && !corrigee, c.aujourdhui)
                   : null;
                 return (
                   <li
@@ -154,11 +188,16 @@ export function CarteChallengeV10({ c, contexte }: { c: ChallengeVu; contexte: C
             {/* La phrase de la règle porte déjà ses conditions. */}
             {etapesPassees ? null : (
               <p className="text-fg-soft mt-2 text-[18px] leading-relaxed">
-                {T.conditions(
-                  // « Premiers pas » : la date limite de paiement est propre à chacun, le règlement la dit.
-                  !premiersPas && vue.paiementJusquAu ? enJour(vue.paiementJusquAu) : null,
-                )}
+                {/* « Premiers pas » : la date limite de paiement est propre à chacun, le règlement la dit. */}
+                {commun
+                  ? !premiersPas && vue.paiementJusquAu
+                    ? T.limitePaiement(enJour(vue.paiementJusquAu))
+                    : null
+                  : T.conditions(
+                      !premiersPas && vue.paiementJusquAu ? enJour(vue.paiementJusquAu) : null,
+                    )}
                 {premiersPas ? ` ${T.limiteAuReglement}` : null}
+                {vue.prixMinimum ? ` ${T.prixMinimum}` : null}
                 {vue.nonCumulAuReglement ? ` ${T.nonCumul}` : null}
               </p>
             )}
@@ -168,10 +207,12 @@ export function CarteChallengeV10({ c, contexte }: { c: ChallengeVu; contexte: C
             {premierDuMois(phrases.principale)}
           </p>
         )}
-        <p className="text-fg-soft mt-2 text-[18px]">
-          {aAccepter ? T.rassuranceAccord : phrases.rassurance}
-        </p>
-        {ligne?.cumulMention && !vue.nonCumulAuReglement ? (
+        {commun ? null : (
+          <p className="text-fg-soft mt-2 text-[18px]">
+            {aAccepter ? T.rassuranceAccord : phrases.rassurance}
+          </p>
+        )}
+        {!commun && ligne?.cumulMention && !vue.nonCumulAuReglement ? (
           <p className="text-fg-soft mt-2 text-[18px]">{T.cumul}</p>
         ) : null}
         {lots.map((r, i) => (
@@ -188,10 +229,22 @@ export function CarteChallengeV10({ c, contexte }: { c: ChallengeVu; contexte: C
             {T.total(montantEnLettres(ligne.totalEnregistreHtCents))}
           </p>
         ) : null}
+        {primeADire ? (
+          <p data-prime-dite="" className="text-fg mt-2 text-[18px] font-bold">
+            ✓ {T.primeEnregistree}
+            {dateDeLaPrime ? <span className="block font-normal">{dateDeLaPrime}</span> : null}
+          </p>
+        ) : null}
+        {corrigee ? <p className="text-fg mt-2 text-[18px]">{T.corrigee}</p> : null}
+        {ligne?.suspendue ? (
+          <p className="text-fg mt-2 text-[18px] font-bold">{T.suspendue}</p>
+        ) : null}
+        {ligne?.surSaFacture ? <p className="text-fg mt-2 text-[18px]">{T.surSaFacture}</p> : null}
+        {avenant ? <p className="text-fg mt-3 text-[18px] font-bold">{avenant}</p> : null}
         {ligne?.prime?.etat === "non_retenue" ? (
           <p className="text-fg mt-3 text-[18px] font-bold">{T.refusee}</p>
         ) : null}
-        {ligne?.prime?.etat === "en_verification" ? (
+        {ligne?.prime?.etat === "en_verification" && !avenant ? (
           <p className="text-fg mt-3 text-[18px] font-bold">{T.enVerification}</p>
         ) : null}
         {indisponible ? <p className="text-fg mt-3 text-[18px]">{T.indisponible}</p> : null}

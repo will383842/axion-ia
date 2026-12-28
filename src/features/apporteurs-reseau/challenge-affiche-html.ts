@@ -67,6 +67,18 @@ h2 { font-size: 14pt; margin-bottom: 2.5mm; }
 .pied b { color: var(--blanc); }
 .pied .droite { text-align: right; }
 @media print { .aide { display: none; } html, body { background: #fff; } }
+@media screen and (max-width: 793px) {
+  .page { width: 100%; height: auto; overflow: visible; }
+  .tete, .hero, .corps { padding-left: 4vw; padding-right: 4vw; }
+  .tete, .pied { flex-wrap: wrap; gap: 2mm; }
+  .montant { font-size: 20vw; white-space: normal; }
+  .pour b { white-space: normal; }
+  .dix { grid-template-columns: repeat(5, 1fr); }
+  .etapes, .regles { grid-template-columns: 1fr; }
+  .libre { margin: 0 4vw; }
+  .pied { padding-left: 4vw; padding-right: 4vw; }
+  .pied .droite { text-align: left; }
+}
 `;
 
 /** Document HTML complet. Le texte visible est exactement celui du modèle + les libellés fixes. */

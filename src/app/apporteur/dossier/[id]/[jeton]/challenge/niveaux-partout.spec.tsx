@@ -201,8 +201,9 @@ describe("rendu identique", () => {
     return { vue: await lire(), html: rendus(await lire()) };
   };
 
-  it("réglage éteint : aucune donnée neuve, même avec trois paliers et deux challenges", async () => {
+  it("réglage éteint : aucune donnée neuve pour des challenges à un seul seuil", async () => {
     h.lignes = [ligne("c1", "Janvier fictif", AVEC_PRIX), ligne("c2", "Carte fictive")];
+    h.paliers = [palier("c1", 1, 2, 11_100)];
     const { vue, html } = await avant();
     expect(Object.keys(vue)).not.toEqual(
       expect.arrayContaining(["niveaux", "autres", "prixMinimum"]),
@@ -211,6 +212,22 @@ describe("rendu identique", () => {
     expect(html.encart).not.toContain("Carte fictive");
     expect(JSON.stringify(modeleAffiche(vue))).toContain(UN_SEUL);
   });
+
+  it("réglage éteint, trois niveaux publiés (retour arrière) : rien n'est montré", async () => {
+    vi.stubEnv("APPORTEUR_CHALLENGES_PALIERS_ENABLED", "");
+    expect(await lireEncartChallenge("2027-01-10")).toBeNull();
+    expect((await lireChallenge("c1"))!.aTaire).toBe(true);
+  });
+
+  it.each(["demarrage", "cooptation", "entrants_decembre"])(
+    "réglage éteint, %s : tu aussi, même à un seul seuil",
+    async (niveau) => {
+      vi.stubEnv("APPORTEUR_CHALLENGES_PALIERS_ENABLED", "");
+      h.lignes = [{ ...ligne("c1", "Présentation fictive"), niveau }];
+      h.paliers = [palier("c1", 1, 2, 8_800)];
+      expect(await lireEncartChallenge("2027-01-10")).toBeNull();
+    },
+  );
 
   it("un seul seuil, réglage allumé : même rendu qu'éteint", async () => {
     h.paliers = [palier("c1", 1, 2, 11_100)];

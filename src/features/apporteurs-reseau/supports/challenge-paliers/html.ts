@@ -38,6 +38,15 @@ h2 { font-weight: 800; font-size: 14pt; margin-bottom: 2mm; }
 .pied { margin-top: auto; font-size: 9pt; font-weight: 400; }
 .droite { text-align: right; }
 @media print { .aide { display: none; } }
+@media screen and (max-width: 793px) {
+  .page { width: 100%; min-height: 0; }
+  .bande, .hero, .corps { padding-left: 4vw; padding-right: 4vw; }
+  .bande, .niveau { flex-wrap: wrap; }
+  .niveau b { white-space: normal; }
+  .cond { columns: 1; }
+  .cal { grid-auto-flow: row; }
+  h1 { font-size: 20pt; overflow-wrap: anywhere; }
+}
 `;
 
 export function paliersHtml(

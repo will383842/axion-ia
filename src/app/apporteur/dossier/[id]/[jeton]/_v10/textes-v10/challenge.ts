@@ -51,5 +51,23 @@ export const TEXTES_CHALLENGE_V10 = {
   rassuranceAccord:
     "Participer reste libre : ne pas obtenir la prime ne change rien à votre contrat ni à vos commissions.",
   accordDemande: "Votre accord est demandé avant tout versement.",
+  avenant: (le: string) =>
+    premierDuMois(
+      `Ce challenge s'ouvre si vous acceptez l'avenant, au plus tard le ${le}. Demandez-le-nous.`,
+    ),
+  avenantPasse: (le: string) =>
+    premierDuMois(
+      `Ce challenge ne vous est pas ouvert : aucun accord sur l'avenant au ${le}. Une question ? Écrivez-nous.`,
+    ),
+  corrigee: "Montant corrigé par Axion-IA.com. Une question ? Écrivez-nous.",
+  suspendue: "Versement suspendu pour le moment. Le détail est dans « Mes commissions ».",
+  surSaFacture:
+    "Pour le versement, envoyez-nous votre facture une fois la prime validée. Voyez « Mes commissions ».",
+  suspenduLe: (le: string) => premierDuMois(`Challenge suspendu le ${le}`),
+  prixMinimum: "Une Journée vendue sous le prix minimum du règlement ne compte pas.",
+  communTitre: "Pour tous ces challenges",
+  communConditions:
+    "Seules comptent les Journées payées en entier par le client. Chaque montant est un total : les niveaux ne s'additionnent pas. La prime est vérifiée avant d'être versée, si toutes les conditions du règlement sont remplies. Lisez-le : lui seul fait foi.",
+  limitePaiement: (le: string) => premierDuMois(`Paiement du client au plus tard le ${le}.`),
   accepte: (le: string) => premierDuMois(`Vous avez accepté ce règlement le ${le}.`),
 } as const;
