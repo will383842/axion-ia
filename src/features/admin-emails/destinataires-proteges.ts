@@ -18,7 +18,13 @@ export function destinatairesFermes(role: string | null | undefined): boolean {
 
 /** Gabarits adressés à un candidat ou à un apporteur, ou qui parlent de l'un d'eux à un tiers. */
 const PREFIXES_GABARIT = ["apporteur-", "lead-apporteur-", "candidature-commercial-"];
-const GABARITS = ["entreprise-prise-de-contact-apporteur"];
+/** Les trois derniers partent à un candidat à un emploi, souvent sans rattachement au journal. */
+const GABARITS = [
+  "entreprise-prise-de-contact-apporteur",
+  "candidature-recue",
+  "candidature-entretien-rappel",
+  "vivier-information",
+];
 const PREFIXE_ENTITE = "Apporteur";
 /** `JobApplication` : le dossier d'un candidat à un emploi est fermé aux mêmes rôles. */
 const ENTITES = [
