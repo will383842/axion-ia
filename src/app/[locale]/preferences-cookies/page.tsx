@@ -77,8 +77,8 @@ export default async function CookiePreferencesPage({ params }: Props) {
         <Container className="text-fg-soft max-w-2xl space-y-6 text-base leading-relaxed">
           <p>
             {isFr
-              ? "Axion-IA.com n'utilise par défaut aucun cookie de tracking tiers. Le site fonctionne sans publicitaire, sans Google Analytics, sans Facebook Pixel. Seuls des cookies fonctionnels strictement nécessaires (langue, session admin) sont déposés."
-              : "Axion-IA.com doesn't use any third-party tracking cookies by default. The site runs without ads, without Google Analytics, without Facebook Pixel. Only strictly necessary functional cookies (language, admin session) are deposited."}
+              ? "Axion-IA.com n'utilise par défaut aucun cookie de tracking tiers. Le site fonctionne sans publicitaire, sans Google Analytics, sans Facebook Pixel. Seuls des cookies fonctionnels strictement nécessaires (langue, session admin, appareil reconnu de la console admin pendant 180 jours) sont déposés."
+              : "Axion-IA.com doesn't use any third-party tracking cookies by default. The site runs without ads, without Google Analytics, without Facebook Pixel. Only strictly necessary functional cookies (language, admin session, recognised admin console device for 180 days) are deposited."}
           </p>
           <p>
             {isFr

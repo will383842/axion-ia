@@ -105,6 +105,7 @@ describe.skipIf(!jetable)("prime à plusieurs niveaux sur Postgres réel", () =>
   };
 
   /** Une commande de Journées IA, facturée le 15 janvier et payée. Rend l'identifiant de sa commission. */
+  let rangFacture = 0;
   const commande = async (apporteurId: string, journees: number) => {
     const lignes = [
       {
@@ -128,7 +129,8 @@ describe.skipIf(!jetable)("prime à plusieurs niveaux sur Postgres réel", () =>
     });
     const facture = await prisma.factureFormation.create({
       data: {
-        numero: `ESSAI-F-${suffixe}`,
+        // Numéros qui se suivent, comme les vrais : ils rangent les factures d'un même jour.
+        numero: `ESSAI-F-${String(++rangFacture).padStart(4, "0")}-${suffixe}`,
         clientId,
         devisId: devis.id,
         lignes,
@@ -960,6 +962,7 @@ describe.skipIf(!jetable)("prime à plusieurs niveaux sur Postgres réel", () =>
   });
 
   describe("factures attendues : chaque versement dit son challenge, son montant et sa date", () => {
+    // Sans phrase sur l'ordre des Journées : les deux lectures (paiements, factures) doivent s'accorder.
     const REGLE =
       "Chaque niveau est versé au plus tard 30 jours après le paiement en entier de la Journée qui le fait atteindre.";
     const attendues = async () => {

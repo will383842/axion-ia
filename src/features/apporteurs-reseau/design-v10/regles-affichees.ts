@@ -127,6 +127,10 @@ export const LIBELLE_COMMISSION_DUE =
 /** Libellé neutre du versement : aucun jour du mois, aucune date fixe. */
 export const LIBELLE_VERSEMENT = `par virement groupé, au plus tard ${DELAI_VERSEMENT_JOURS} jours après l'encaissement`;
 
+/** Versement mensuel allumé, contrat 2.13 : remplace `LIBELLE_VERSEMENT`. */
+export const LIBELLE_VERSEMENT_AU_DIX =
+  "par virement groupé, au plus tard le 10 du mois qui suit le paiement du client";
+
 /**
  * Dernier jour de versement : le jour CALENDAIRE de Paris de l'encaissement plus 30 jours, rendu à
  * midi UTC (même règle que `echeancePaiement` du serveur, recopiée car ce module est pur ; un test

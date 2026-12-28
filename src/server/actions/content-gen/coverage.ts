@@ -39,6 +39,12 @@ import {
 // avec rate-limit (60/min/admin/key) + audit log SOC2 diff (oldValue → newValue).
 // Avant : `prisma.contentGenConfig.upsert(...)` direct → bypass rate-limit + audit.
 import { writeContentGenConfig } from "./_settings";
+import {
+  avecVerrouLancement,
+  basculerLancement,
+  basculerReprise,
+  controlerSousVerrou,
+} from "@/server/content-gen/campaigns/lancement";
 
 // Sprint Final P1-3 — Zod runtime validation des inputs Server Actions.
 // Schemas structurels — validations métier (somme=100, cron, types interdits)
@@ -422,8 +428,9 @@ export async function createCampaign(input: CreateCampaignInput): Promise<string
     if (input.endDate && input.endDate <= now) {
       throw new Error("end_date_in_past");
     }
-    // Si startDate futur défini → status scheduled, sinon draft
-    const initialStatus: CoverageStatus = effectiveStartDate ? "scheduled" : "draft";
+    // Toujours en brouillon : une date ne programme plus rien (le contrôle de budget se fait au
+    // lancement ou à la programmation).
+    const initialStatus: CoverageStatus = "draft";
     const cityProcessingMode: CityProcessingMode = input.cityProcessingMode ?? "parallel";
 
     // P2 — Interleaving tier-aware pour équité géographique en mode parallel.
@@ -488,19 +495,10 @@ export async function createCampaign(input: CreateCampaignInput): Promise<string
 /** Statut que l'écran montrait au moment du clic : seuls ces deux-là peuvent être lancés. */
 export type StatutAfficheLancement = "draft" | "scheduled";
 
-/**
- * LIMITE CONNUE (F159, relecture argent) : cette action ne prend PAS le verrou `f159-lancement`
- * et n'applique PAS `refusBudget` (budget du jour, plafond commun). Seul le parcours « Nouvelle
- * campagne » de la console contenus (`campagnes/actions.ts`) les tient. Les lancements et reprises
- * faits depuis ici (écrans Couverture) restent donc non contrôlés par le budget du jour. Les prendre
- * ici est risqué : `launchCampaign` est appelée DEPUIS la transaction qui détient déjà ce verrou
- * (autre connexion : attente de soi-même, blocage), et le contrôle appartient à la couche
- * `features/console-contenus`. À faire dans une PR dédiée (paramètre « déjà sous verrou »).
- */
 export async function launchCampaign(
   id: string,
   statutAffiche: StatutAfficheLancement,
-): Promise<void> {
+): Promise<ResultatAction> {
   try {
     const session = await requireAdmin();
     // Sprint Final P1-3 — Zod runtime validation.
@@ -508,53 +506,19 @@ export async function launchCampaign(
     if (statutAffiche !== "draft" && statutAffiche !== "scheduled") {
       throw new Error("campaign_changed");
     }
-    const campaign = await prisma.coverageCampaign.findUnique({
-      where: { id },
-      select: { recurringSchedule: true, status: true, startDate: true },
-    });
-    // Une campagne programmée ne démarre que si l'écran la montrait programmée : un second clic
-    // depuis un écran resté sur « brouillon » ne la démarre pas. Une campagne annulée, terminée
-    // ou en cours n'est jamais relancée ici.
-    if (!campaign || campaign.status !== statutAffiche) {
-      throw new Error("campaign_changed");
-    }
-    // Brouillon à date de début future : programmée. Déjà programmée : « Démarrer maintenant »
-    // la démarre tout de suite. Sans date (ou date passée) : départ immédiat, comme avant.
-    const programmer =
-      campaign.status === "draft" &&
-      campaign.startDate != null &&
-      campaign.startDate.getTime() > Date.now();
-    const statutEcrit = programmer ? "scheduled" : "running";
-    // Écriture gardée sur le statut lu : si la campagne a changé entre-temps, 0 ligne.
-    const ecrit = await prisma.coverageCampaign.updateMany({
-      where: { id, status: campaign.status },
-      data: programmer ? { status: "scheduled" } : { status: "running", startedAt: new Date() },
-    });
-    if (ecrit.count === 0) throw new Error("campaign_changed");
-
-    // Plus aucun travail `recurring-tick` n'est posé : aucun worker ne sait le traiter
-    // (l'orchestrateur fait déjà avancer les campagnes en cours). On retire seulement un
-    // ancien répétable éventuel, posé avant ce correctif, pour qu'il ne tourne plus à vide.
-    if (campaign.recurringSchedule) {
-      const queue = getContentGenQueue();
-      if (queue) {
-        try {
-          await queue.removeRepeatable(
-            `campaign-${id}-recurring`,
-            {
-              pattern: campaign.recurringSchedule,
-              tz: "Europe/Paris",
-            },
-            // Le répétable a été posé avec ce jobId : sans lui, rien n'est retiré.
-            `campaign-${id}-recurring`,
-          );
-        } catch (err) {
-          console.warn(
-            `[launchCampaign] failed to remove legacy repeatable for campaign ${id}:`,
-            err,
-          );
-        }
-      }
+    let bascule: Awaited<ReturnType<typeof basculerLancement>> | undefined;
+    try {
+      const refus = await avecVerrouLancement(async (tx) => {
+        const controle = await controlerSousVerrou(tx, id, new Date());
+        if (!controle.ok) return controle.message;
+        bascule = await basculerLancement(id, statutAffiche);
+        return null;
+      });
+      if (refus !== null) return { ok: false, message: refus };
+    } catch (e) {
+      // La bascule est écrite hors transaction : si elle est faite, on journalise et on le dit.
+      if (!bascule) throw e;
+      Sentry.captureException(e, { tags: { area: "content-gen", action: "launchCampaign" } });
     }
 
     revalidatePath(adminBase());
@@ -564,8 +528,12 @@ export async function launchCampaign(
       action: "content-gen.campaign.launch",
       targetType: "CoverageCampaign",
       targetId: id,
-      changes: { recurringSchedule: campaign.recurringSchedule ?? null, statut: statutEcrit },
+      changes: {
+        recurringSchedule: bascule?.recurringSchedule ?? null,
+        statut: bascule?.statut,
+      },
     });
+    return { ok: true };
   } catch (e) {
     Sentry.captureException(e, { tags: { area: "content-gen", action: "launchCampaign" } });
     throw e;
@@ -678,53 +646,43 @@ export async function pauseCampaign(id: string): Promise<ResultatAction> {
   return { ok: true };
 }
 
-/**
- * LIMITE CONNUE (F159, relecture argent) : cette action ne prend PAS le verrou `f159-lancement`
- * et n'applique PAS `refusBudget` (budget du jour, plafond commun). Seul le parcours « Nouvelle
- * campagne » de la console contenus (`campagnes/actions.ts`) les tient. Les lancements et reprises
- * faits depuis ici (écrans Couverture) restent donc non contrôlés par le budget du jour. Les prendre
- * ici est risqué : `launchCampaign` (même cas pour la reprise) est appelée DEPUIS la transaction qui détient déjà ce verrou
- * (autre connexion : attente de soi-même, blocage), et le contrôle appartient à la couche
- * `features/console-contenus`. À faire dans une PR dédiée (paramètre « déjà sous verrou »).
- */
 export async function resumeCampaign(id: string): Promise<ResultatAction> {
   const session = await requireAdmin();
   // Sprint Final P1-3 — Zod runtime validation.
   CoverageCampaignIdSchema.parse(id);
+  let reprise: Extract<Awaited<ReturnType<typeof basculerReprise>>, { ok: true }> | undefined;
+  let rythmeDemande = 1;
+  let rythmeReel = 1;
+  try {
+    const refus = await avecVerrouLancement(async (tx) => {
+      const avant = await tx.coverageCampaign.findUnique({
+        where: { id },
+        select: { status: true, dailyArticles: true },
+      });
+      if (!avant) return "Cette campagne n'existe plus.";
+      // Seule une campagne en pause peut être reprise (pas une campagne annulée ou terminée).
+      if (avant.status !== "paused") {
+        return "Cette campagne n'est pas en pause : elle ne peut pas être reprise. Rechargez la page.";
+      }
+      // La reprise ne doit pas être sans issue : le rythme est abaissé à ce qui tient.
+      const controle = await controlerSousVerrou(tx, id, new Date(), { reduire: true });
+      if (!controle.ok) return controle.message;
+      rythmeDemande = avant.dailyArticles >= 1 ? avant.dailyArticles : 1;
+      rythmeReel = controle.rythme;
+      const r = await basculerReprise(id, rythmeReel < rythmeDemande ? { rythme: rythmeReel } : {});
+      if (!r.ok) return r.message;
+      reprise = r;
+      return null;
+    });
+    if (refus !== null) return { ok: false, message: refus };
+  } catch (e) {
+    if (!reprise) throw e;
+    Sentry.captureException(e, { tags: { area: "content-gen", action: "resumeCampaign" } });
+  }
+  const pausedAt = reprise?.pausedAt ?? null;
   // P2-9 fix audit opérationnel 2026-05-14 — archiver l'historique pausedAt
   // dans ContentGenConfig pour audit trail au lieu de NULL silencieux.
-  const campaign = await prisma.coverageCampaign.findUnique({
-    where: { id },
-    select: { pausedAt: true, startDate: true, startedAt: true, status: true },
-  });
-  if (!campaign) return { ok: false, message: "Cette campagne n'existe plus." };
-  // Seule une campagne en pause peut être reprise (pas une campagne annulée ou terminée).
-  if (campaign.status !== "paused") {
-    return {
-      ok: false,
-      message:
-        "Cette campagne n'est pas en pause : elle ne peut pas être reprise. Rechargez la page.",
-    };
-  }
-  // Date de début encore à venir ET campagne jamais démarrée : la reprise reprogramme.
-  // Une campagne déjà démarrée (startedAt) reprend toujours : sa date de début est derrière elle.
-  const reprogrammer =
-    campaign?.startDate != null &&
-    campaign.startDate.getTime() > Date.now() &&
-    campaign.startedAt == null;
-  // Gardé sur le statut lu : une campagne annulée ou déjà reprise entre-temps n'est pas relancée.
-  const reprise = await prisma.coverageCampaign.updateMany({
-    where: { id, status: "paused" },
-    data: { status: reprogrammer ? "scheduled" : "running", pausedAt: null },
-  });
-  if (reprise.count === 0) {
-    return {
-      ok: false,
-      message:
-        "L'état de la campagne a changé entre-temps. Rechargez la page : rien n'a été repris.",
-    };
-  }
-  if (campaign.pausedAt) {
+  if (pausedAt) {
     // Sprint S+4-F 2026-05-18 (audit 06-CROISEMENTS §8.9 P1-1) — bypass corrigé :
     // l'historique `campaign_pause_history` passe désormais par le chokepoint
     // `writeContentGenConfig` qui empile rate-limit (60/min/admin/key) + audit
@@ -741,7 +699,7 @@ export async function resumeCampaign(id: string): Promise<ResultatAction> {
       const next = [
         {
           campaignId: id,
-          pausedAt: campaign.pausedAt.toISOString(),
+          pausedAt: pausedAt.toISOString(),
           resumedAt: new Date().toISOString(),
         },
         ...prev,
@@ -765,8 +723,14 @@ export async function resumeCampaign(id: string): Promise<ResultatAction> {
     action: "content-gen.campaign.resume",
     targetType: "CoverageCampaign",
     targetId: id,
-    changes: { statut: reprogrammer ? "scheduled" : "running" },
+    changes: { statut: reprise?.statut, rythmeDemande, rythmeReel },
   });
+  if (rythmeReel < rythmeDemande) {
+    return {
+      ok: true,
+      message: `Reprise à ${rythmeReel} articles par jour au lieu de ${rythmeDemande}, pour tenir dans le plafond et le budget.`,
+    };
+  }
   return { ok: true };
 }
 
@@ -1061,17 +1025,41 @@ export async function estimateCampaign(
  * Le scheduler worker (content-gen-scheduler-worker) scanne toutes les 5 min
  * les campagnes scheduled dont startDate <= NOW() et les passe running.
  */
-export async function scheduleCampaign(id: string, startDate: Date): Promise<void> {
+export async function scheduleCampaign(id: string, startDate: Date): Promise<ResultatAction> {
   const session = await requireAdmin();
   // Sprint Final P1-3 — Zod runtime validation.
   CoverageCampaignIdSchema.parse(id);
   FutureDateSchema.parse(startDate);
   const now = new Date();
   if (startDate <= now) throw new Error("start_date_must_be_future");
-  await prisma.coverageCampaign.update({
-    where: { id },
-    data: { status: "scheduled", startDate },
-  });
+  let ecrite = false;
+  try {
+    const refus = await avecVerrouLancement(async (tx) => {
+      const avant = await tx.coverageCampaign.findUnique({
+        where: { id },
+        select: { status: true },
+      });
+      if (!avant) return "Cette campagne n'existe plus.";
+      if (avant.status !== "draft" && avant.status !== "scheduled") {
+        return "Seul un brouillon ou une campagne programmée peut recevoir une date de démarrage.";
+      }
+      const controle = await controlerSousVerrou(tx, id, now);
+      if (!controle.ok) return controle.message;
+      const r = await prisma.coverageCampaign.updateMany({
+        where: { id, status: avant.status },
+        data: { status: "scheduled", startDate },
+      });
+      if (r.count === 0) {
+        return "L'état de la campagne a changé entre-temps. Rechargez la page : rien n'a été programmé.";
+      }
+      ecrite = true;
+      return null;
+    });
+    if (refus !== null) return { ok: false, message: refus };
+  } catch (e) {
+    if (!ecrite) throw e;
+    Sentry.captureException(e, { tags: { area: "content-gen", action: "scheduleCampaign" } });
+  }
   revalidatePath(adminBase());
   revalidatePath(`${adminBase()}/${id}`);
   await logActivity({
@@ -1081,6 +1069,7 @@ export async function scheduleCampaign(id: string, startDate: Date): Promise<voi
     targetId: id,
     changes: { startDate: startDate.toISOString() },
   });
+  return { ok: true };
 }
 
 /**

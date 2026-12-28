@@ -2,16 +2,23 @@
  * Les avantages permis (plan 12, B.2), un identifiant et un texte chacun. Une page en choisit quelques-uns.
  * `ecran` : l'avantage dépend d'un écran de l'espace apporteur. Écran non confirmé allumé = avantage ABSENT du HTML.
  */
+import { APERCU_CARTE_AFFICHE } from "./apercus/mots";
 import type { ChiffresPages } from "./chiffres";
 
 export type Ecran = "espace" | "page-a-votre-nom" | "outils";
 
-/** État des écrans en production : non lisible dans le dépôt, donc prudent (plan 13, A.16). */
+/**
+ * État des écrans en production (plan 13, A.16). « page-a-votre-nom » et « outils » allumés sur le relevé du 28/12/2026
+ * (plan envie-2027, `01-avantages-reels.md`).
+ */
 export const ECRANS_ALLUMES: Readonly<Record<Ecran, boolean>> = {
   espace: true,
-  "page-a-votre-nom": false,
-  outils: false,
+  "page-a-votre-nom": true,
+  outils: true,
 };
+
+/** Interrupteur de la ligne de parrainage des challenges (`formules.ligneParrainage`). */
+export const PARRAINAGE_AFFICHE: boolean = true;
 
 export interface Avantage {
   titre: string;
@@ -52,7 +59,9 @@ export const AVANTAGES: Readonly<Record<string, Avantage>> = {
   "outils-prets": {
     titre: "Des supports prêts",
     texte: fixe(
-      "Des supports prêts : documents de présentation, visuels, signature d'e-mail, carte de visite.",
+      `Des supports à votre nom, à imprimer : fiches de présentation, ${
+        APERCU_CARTE_AFFICHE ? "carte de visite, " : ""
+      }images.`,
     ),
     ecran: "outils",
   },

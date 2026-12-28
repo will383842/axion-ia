@@ -11,8 +11,8 @@
 //     rien (`ajustement.ts`, qui porte SEUL la part du parrain dans ce cas) ;
 //   · facturée, pas encore versée, prix net nul → RETENUE et neutralisée par un AVOIR d'autofacture
 //     (`manquement.ts#retenir`, numéro pris sous verrou), envoyé à l'apporteur (gabarit
-//     `apporteur-commission-avoir-client`) ; prix net seulement réduit → rien tout de suite : la
-//     ligne facturée ne se modifie plus, la reprise suit d'elle-même son versement ;
+//     `apporteur-commission-avoir-client`) ; prix net seulement réduit → AVOIR partiel rattaché à la
+//     facture, déduit du même virement (`manquement.ts#reduireAvantVirement`) ;
 //   · déjà versée → REPRISE de la différence encore non reprise (`enregistrerReprise`, sous verrou
 //     par commission), datée de l'AVOIR (délai de 24 mois de l'art. 4.5).
 //
@@ -37,6 +37,8 @@ import {
   type SurEcritureParrain,
 } from "./ajustement";
 import { alerteInterne } from "./alerte-interne";
+import { lireVirementsAFaire } from "./facturation";
+import { versementMensuelActif } from "./interrupteur-versement-mensuel";
 import { dateFr } from "./autofacture-donnees";
 import {
   compteDansLaCommande,
@@ -65,7 +67,7 @@ import {
 import { litigeDisponible } from "./litige";
 import { suspenduePourRejet } from "./encaissement-rejete";
 import { envoyerEmailArgent, signalerSiNonParti } from "./envoi-argent";
-import { retenir, type Piece } from "./manquement";
+import { reduireAvantVirement, retenir, type Piece } from "./manquement";
 import { enregistrerReprise, PREFIXE_PALIER_REPRISE } from "./resiliation";
 import { signalerErreurReseau } from "./signaler";
 import { horsGesteCommercial } from "./geste-commercial";
@@ -119,6 +121,8 @@ export interface BilanAvoirsClients {
   annulees: number;
   retenues: number;
   reprises: number;
+  /** Lignes facturées, pas encore versées, réduites par un avoir déduit du même virement. */
+  reductionsAvantVirement: number;
   /** Lignes pas encore facturées remontées vers la cible (le net payé est revenu). */
   remontees: number;
   /** Compléments créés sur une ligne facturée (reprise ou réduction compensée). */
@@ -239,6 +243,32 @@ export async function prevenirRetenue(apporteurId: string, numeroAvoir: string, 
   } catch {
     // Prévenir ne fait jamais échouer le passage.
   }
+}
+
+/**
+ * Aucun modèle d'e-mail ne dit « réduite après facturation » : l'équipe envoie l'avoir à la main,
+ * une alerte par avoir. Ne lève pas (`alerteInterne`).
+ */
+async function annoncerReductionAvantVirement(
+  ligneId: string,
+  facture: string,
+  numero: string,
+  maintenant: Date,
+) {
+  const reste = (await lireVirementsAFaire().catch(() => [])).find((v) => v.numero === facture);
+  const nouveau = reste
+    ? ` Nouveau montant à virer : ${euros(reste.totalCents)} (il remplace celui déjà annoncé).`
+    : ` Le montant à virer a changé : relisez « Virements à faire » avant de virer.`;
+  await alerteInterne({
+    jobId: `apporteur-avoir-partiel-${numero}`,
+    code: "apporteur_avoir_partiel_a_envoyer",
+    titre: `Avoir ${numero} à envoyer à l'apporteur`,
+    message: `Le client a été remboursé en partie avant le virement : l'avoir d'autofacture ${numero} est déduit du virement de l'autofacture ${facture}.${nouveau} Aucun e-mail n'est parti : envoyez l'avoir à l'apporteur par e-mail, à la main.`,
+    cibleType: "CommissionApporteur",
+    cibleId: ligneId,
+    niveau: "important",
+    maintenant,
+  });
 }
 
 /** Ce que l'apporteur apprend d'un ajustement fait APRÈS l'avoir du client (art. 4.5), sans pièce jointe. */
@@ -756,6 +786,7 @@ export async function reprendreApresAvoirsClients(
     annulees: 0,
     retenues: 0,
     reprises: 0,
+    reductionsAvantVirement: 0,
     remontees: 0,
     complements: 0,
     suspendues: 0,
@@ -1168,18 +1199,49 @@ export async function reprendreApresAvoirsClients(
 
         // 4. La ligne d'origine.
         if (l.statut === "due" && l.autofactureNumero && !l.verseeAt) {
-          // Réduction partielle : la reprise suivra le versement ; tout part → retenue.
-          if (aRetirer < montant) continue;
+          const mensuel = versementMensuelActif();
+          // Éteint : comme avant, la reprise d'une réduction partielle suit le versement.
+          if (!mensuel && aRetirer < montant) continue;
+          const affaire = {
+            id: l.id,
+            apporteurId: l.apporteurId,
+            statut: l.statut,
+            montantCents: montant,
+            autofactureNumero: l.autofactureNumero,
+            autofactureEmiseAt: l.autofactureEmiseAt,
+            parrainage: l.parrainage,
+            // L'avoir garde la version du contrat de sa ligne.
+            ...(mensuel
+              ? { regleAppliquee: l.regleAppliquee, versionContrat: l.versionContrat }
+              : {}),
+          };
+          // Réduction partielle : déduite du même virement par un avoir. Tout part → retenue.
+          if (aRetirer < montant - solde.reprisCents) {
+            // Un échec ne prive pas les autres lignes de la commande de leur passage.
+            try {
+              const p = await reduireAvantVirement(
+                affaire,
+                aRetirer,
+                solde.reprisCents,
+                maintenant,
+                `réduction après l'avoir du client au ${dateFr(annulationLigne)} (art. 4.5)`,
+              );
+              if (p.ok && p.numero) {
+                bilan.reductionsAvantVirement += 1;
+                await annoncerReductionAvantVirement(
+                  l.id,
+                  l.autofactureNumero,
+                  p.numero,
+                  maintenant,
+                );
+              }
+            } catch (err) {
+              signalerErreurReseau("avoir client : réduction avant versement", err);
+            }
+            continue;
+          }
           const r = await retenir(
-            {
-              id: l.id,
-              apporteurId: l.apporteurId,
-              statut: l.statut,
-              montantCents: montant,
-              autofactureNumero: l.autofactureNumero,
-              autofactureEmiseAt: l.autofactureEmiseAt,
-              parrainage: l.parrainage,
-            },
+            affaire,
             motif,
             maintenant,
             `annulation après l'avoir du client au ${dateFr(annulationLigne)} (art. 4.5)`,

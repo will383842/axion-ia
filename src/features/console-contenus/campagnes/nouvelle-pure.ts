@@ -511,6 +511,11 @@ export function refusBudget(
   return `Budget du jour : ${ctx.dejaUtiliseJour + rythmeTotal} par jour (autres campagnes comprises) réserve jusqu'à ${USD(reserve)}, au-dessus du budget de ${USD(budget)} (fixé par ${ctx.budgetJour?.brideur ?? "le serveur"}). Baissez le rythme ou gardez la campagne en brouillon.`;
 }
 
+/** Refus « plafond commun épuisé » : même phrase pour le formulaire court et le contrôle commun. */
+export function messagePlafondEpuise(plafond: number, deja: number): string {
+  return `Le plafond commun de ${plafond} par jour est déjà épuisé par les autres campagnes (${deja}) : lancer le dépasserait. Gardez la campagne en brouillon, ou libérez du rythme.`;
+}
+
 const LONGUEUR_MAX_RETOUR = 60;
 
 /**
@@ -597,7 +602,7 @@ export function planifierNouvelle(
   if (options.lancer && reste < 1) {
     return {
       ok: false,
-      message: `Le plafond commun de ${ctx.plafondGenerationJour} par jour est déjà épuisé par les autres campagnes (${ctx.dejaUtiliseJour}) : lancer le dépasserait. Gardez la campagne en brouillon, ou libérez du rythme.`,
+      message: messagePlafondEpuise(ctx.plafondGenerationJour, ctx.dejaUtiliseJour),
     };
   }
   const rythmeReel = Math.max(1, Math.min(entrees.rythme, reste));

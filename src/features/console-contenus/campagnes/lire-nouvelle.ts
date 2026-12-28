@@ -1,7 +1,6 @@
 // Lectures du formulaire « Nouvelle campagne » (F159) : villes disponibles, plafonds, politiques de
 // relecture, rythme déjà engagé. Aucune écriture. Une panne de lecture remonte à `error.tsx` : on ne
 // la remplace jamais par un chiffre inventé.
-import "server-only";
 import { prisma } from "@/lib/prisma";
 import { REGIONS } from "@/content/regions";
 import { VILLES_CORE } from "@/content/villes/core";

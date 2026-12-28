@@ -959,7 +959,7 @@ export const LEGAL_PAGES: ReadonlyArray<LegalContent> = [
       sections: [
         {
           title: "Cookies strictement nécessaires",
-          body: "Cookies de session pour l'authentification admin (durée de session) et préférence de langue (12 mois). Ces cookies sont strictement nécessaires au service demandé : aucun consentement requis (RGPD art. 5.3 exception). Le cookie de provenance de campagne axion_utm n'en fait pas partie : il est décrit dans la section suivante.",
+          body: "Cookies de session pour l'authentification admin (durée de session), cookie de reconnaissance de l'appareil, déposé après une connexion à la console d'administration (180 jours, renouvelés à chaque connexion), et préférence de langue (12 mois). Ces cookies sont strictement nécessaires au service demandé : aucun consentement requis (RGPD art. 5.3 exception). Le cookie de provenance de campagne axion_utm n'en fait pas partie : il est décrit dans la section suivante.",
         },
         {
           title: "Cookie de provenance de campagne (axion_utm)",
@@ -1010,7 +1010,7 @@ export const LEGAL_PAGES: ReadonlyArray<LegalContent> = [
       sections: [
         {
           title: "Strictly necessary cookies",
-          body: "Session cookies for admin authentication (session duration) and language preference (12 months). These cookies are strictly necessary for the service requested: no consent required (GDPR art. 5.3 exception). The axion_utm campaign-origin cookie is not one of them: it is described in the next section.",
+          body: "Session cookies for admin authentication (session duration), a device recognition cookie set after signing in to the admin console (180 days, renewed at each sign-in), and language preference (12 months). These cookies are strictly necessary for the service requested: no consent required (GDPR art. 5.3 exception). The axion_utm campaign-origin cookie is not one of them: it is described in the next section.",
         },
         {
           title: "Campaign-origin cookie (axion_utm)",

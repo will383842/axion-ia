@@ -6,6 +6,7 @@
 
 "use server";
 
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { signIn, signOut, auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
@@ -23,7 +24,18 @@ import {
   cleConnexionCompte,
   cleConnexionIp,
 } from "@/lib/limites-connexion-admin";
+import {
+  idAppareilConnu,
+  nomCookieAppareil,
+  nouvelleValeurAppareil,
+  optionsCookieAppareil,
+} from "@/lib/appareil-connu";
 import { getClientIp } from "@/lib/client-ip";
+import {
+  codeEchecMotDePasse,
+  signalerDemandeSecondCode,
+  signalerEchec,
+} from "@/server/securite/journal-connexion";
 import {
   champOptionnel,
   signInSchema,
@@ -63,6 +75,17 @@ function messageRefus(panne: boolean): string {
     : "Trop de tentatives. Réessayez dans 15 minutes.";
 }
 
+/** Pose ou renouvelle le cookie d'appareil. Un échec est sans effet sur la connexion. */
+async function retenirAppareil(email: string, appareil: string | null): Promise<void> {
+  try {
+    const nom = nomCookieAppareil(email);
+    const valeur = nouvelleValeurAppareil(email, appareil, Date.now());
+    if (nom && valeur) (await cookies()).set(nom, valeur, optionsCookieAppareil());
+  } catch (err) {
+    console.error(`[signInAction] cookie d'appareil : ${err instanceof Error ? err.name : "?"}`);
+  }
+}
+
 export async function signInAction(_prev: SignInState, formData: FormData): Promise<SignInState> {
   return _signInActionInner(_prev, formData);
 }
@@ -81,6 +104,7 @@ async function _signInActionInner(_prev: SignInState, formData: FormData): Promi
   //    chaque `return` d'echec d'identifiants.
   const rlIp = await consulterRateLimit(cleConnexionIp(ip), LIMITE_CONNEXION_IP);
   if (!rlIp.allowed) {
+    if (!rlIp.panne) signalerEchec({ code: "refus_ip", ip });
     return { ok: false, error: messageRefus(rlIp.panne) };
   }
 
@@ -103,11 +127,12 @@ async function _signInActionInner(_prev: SignInState, formData: FormData): Promi
     }
     return { ok: false, error: "Email ou mot de passe invalide." };
   }
-  const rlEmail = await consulterRateLimit(
-    cleConnexionCompte(parsed.data.email),
-    LIMITE_CONNEXION_COMPTE,
-  );
+  const { email } = parsed.data;
+  const appareil = idAppareilConnu((await headers()).get("cookie"), email, Date.now());
+  const cleCompte = cleConnexionCompte(email, appareil);
+  const rlEmail = await consulterRateLimit(cleCompte, LIMITE_CONNEXION_COMPTE);
   if (!rlEmail.allowed) {
+    if (!rlEmail.panne) signalerEchec({ code: "refus_compte", ip, email });
     return { ok: false, error: messageRefus(rlEmail.panne) };
   }
 
@@ -115,8 +140,8 @@ async function _signInActionInner(_prev: SignInState, formData: FormData): Promi
   // Sprint 15 fix Fork 3 W8-3 : verifyPasswordSafe avec dummy hash si user
   // absent → timing constant, oracle email closed.
   const user = await prisma.adminUser.findUnique({
-    where: { email: parsed.data.email },
-    select: { passwordHash: true, twoFactorEnabled: true, status: true, role: true },
+    where: { email },
+    select: { id: true, passwordHash: true, twoFactorEnabled: true, status: true, role: true },
   });
   const passwordOk = await verifyPasswordSafe(user?.passwordHash, parsed.data.password);
   if (!user || user.status !== "active" || !passwordOk) {
@@ -126,8 +151,9 @@ async function _signInActionInner(_prev: SignInState, formData: FormData): Promi
     //    les deux compteurs a l'air actifs.
     await Promise.all([
       enregistrerTentative(cleConnexionIp(ip), LIMITE_CONNEXION_IP),
-      enregistrerTentative(cleConnexionCompte(parsed.data.email), LIMITE_CONNEXION_COMPTE),
+      enregistrerTentative(cleCompte, LIMITE_CONNEXION_COMPTE),
     ]);
+    signalerEchec({ code: codeEchecMotDePasse(user), ip, email, adminUserId: user?.id ?? null });
     return { ok: false, error: "Email ou mot de passe invalide." };
   }
 
@@ -137,6 +163,7 @@ async function _signInActionInner(_prev: SignInState, formData: FormData): Promi
   // manuellement via /2fa/setup s'il le souhaite).
   const requires2FA = user.twoFactorEnabled;
   if (requires2FA && !parsed.data.totp && !parsed.data.codeSecours) {
+    signalerDemandeSecondCode({ adminUserId: user.id, ip });
     return { ok: false, error: "Code 2FA requis.", requires2FA: true };
   }
 
@@ -146,7 +173,7 @@ async function _signInActionInner(_prev: SignInState, formData: FormData): Promi
   // regex and produces a silent CredentialsSignin throw.
   try {
     await signIn("credentials", {
-      email: parsed.data.email,
+      email,
       password: parsed.data.password,
       totp: parsed.data.totp ?? undefined,
       codeSecours: parsed.data.codeSecours ?? undefined,
@@ -155,29 +182,26 @@ async function _signInActionInner(_prev: SignInState, formData: FormData): Promi
   } catch (err) {
     // Capture la VRAIE cause Auth.js (CredentialsSignin, RedirectError, etc.)
     // pour debug. Ne pas l'exposer à l'utilisateur (information leak), mais
-    // l'écrire dans activity_log.changes pour audit + dans console.error
-    // pour Sentry/UptimeRobot. Exemple historique : un middleware mal
+    // la garder dans console.error pour Sentry/UptimeRobot ; le journal ne
+    // reçoit que le nom de l'erreur. Exemple historique : un middleware mal
     // configuré redirect 307 /api/auth/* → Auth.js throw, l'ancien catch
     // retournait "Code 2FA invalide ou compte verrouille" trompeur.
     const cause = err instanceof Error ? err.message : String(err);
     const errorName = err instanceof Error ? err.name : "Unknown";
     console.error(`[signInAction] Auth.js failed: ${errorName}: ${cause}`);
-    await prisma.activityLog.create({
-      data: {
-        adminUserId: null,
-        action: "auth.login.failed",
-        ipAddress: ip,
-        changes: {
-          reason: "auth_provider_throw",
-          email: parsed.data.email,
-          errorName,
-          // Truncate to keep activity_log row small. Full stack in console.error.
-          cause: cause.slice(0, 250),
-        },
-      },
-    });
+    // `CredentialsSignin` : refus rendu par `authorize`, qui l'a déjà journalisé.
+    if ((err as { type?: unknown } | null)?.type !== "CredentialsSignin") {
+      signalerEchec({
+        code: "auth_provider_throw",
+        ip,
+        email,
+        adminUserId: user.id,
+        erreur: errorName,
+      });
+    }
     return { ok: false, error: "Email, mot de passe ou code 2FA invalide." };
   }
+  await retenirAppareil(email, appareil);
 
   // 🔴 2026-08-21 — CES DEUX REDIRECTIONS OUBLIAIENT LA LANGUE.
   //
