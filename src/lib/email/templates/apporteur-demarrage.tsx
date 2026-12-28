@@ -59,9 +59,9 @@ const PCT_PARRAINAGE = PARRAINAGE_BPS / 100;
 export type MotifRefus = "deja-connue" | "pas-disponible" | "hors-champ";
 
 interface Payload {
-  /** « Contrat signé » : `true` seulement si la règle par rendez-vous s'applique (`regleDe`). Absent : ancien texte. */
   /** « Contrat signé », « Commande signée » : le contrat promet le 10 du mois suivant. Facultatif. */
   auDix?: boolean;
+  /** « Contrat signé » : `true` seulement si la règle par rendez-vous s'applique (`regleDe`). Absent : ancien texte. */
   regleRendezVous?: boolean;
   /** « Contrat signé » : `true` seulement si la fonction « page équipe » est allumée (phrase vers l'espace). */
   pageEquipeProposee?: boolean;
@@ -190,17 +190,17 @@ export function moisAvecArticle(m: string): string {
 }
 
 /**
- * La date du virement d'une commission dépend du contrat de CHAQUE personne : 30 jours, ou le 10 du
- * mois suivant (contrat 2.13, signé d'origine ou par avenant). `auDix` absent de la charge : la phrase
+ * La date du virement d'une commission dépend du contrat de CHAQUE personne : 30 jours après le paiement
+ * intégral du client (art. 4.2, 4.3 et 5.3 ; jamais « après réception de la facture », plus tardif), ou le 10
+ * du mois suivant (contrat 2.13, signé d'origine ou par avenant). `auDix` absent de la charge : la phrase
  * dit les deux cas, elle n'est fausse pour personne.
  */
 export const PHRASE_VIREMENT = {
-  trenteJours:
-    "nous faisons le virement au plus tard 30 jours après que vous avez reçu cette facture.",
+  trenteJours: "nous faisons le virement au plus tard 30 jours après ce paiement.",
   dixDuMois:
     "nous faisons un seul virement par mois, au plus tard le 10 du mois qui suit ce paiement.",
   selonContrat:
-    "nous faisons le virement au plus tard 30 jours après que vous avez reçu cette facture ; si votre contrat, ou un avenant que vous avez accepté, prévoit un seul virement par mois, au plus tard le 10 du mois qui suit ce paiement.",
+    "nous faisons le virement au plus tard 30 jours après ce paiement ; si votre contrat, ou un avenant que vous avez accepté, prévoit un seul virement par mois, au plus tard le 10 du mois qui suit ce paiement.",
 } as const;
 
 export function phraseVirement(auDix: unknown): string {
@@ -572,7 +572,7 @@ export const COPY_DEMARRAGE = {
       },
       // EN (non câblé) : Subject « Deduction from a commission already paid » / title « Commission taken back » / body « The client received a credit note on ${annulationLe} for an order whose commission has already been paid to you. As provided by your contract (article 4.5), ${repris} excluding VAT are taken back, rounded to the nearest cent. This amount will be deducted from your next commissions, and the matching self-billing credit note will be sent to you then (articles 4.5 and 12.4). »
       reprise: {
-        subject: "Une somme sera déduite de votre prochain versement",
+        subject: "Une somme à déduire de vos commissions",
         title: "Montant à déduire",
         preview: "Une somme sera déduite de vos prochaines commissions.",
         texte: (repris: string, _apres: string, le: string) =>

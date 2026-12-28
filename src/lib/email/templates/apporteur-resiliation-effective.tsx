@@ -35,7 +35,7 @@ interface Payload {
 
 /** Contrat, art. 7.9.6 : le message de fin de contrat rappelle le choix. Dit seulement si le carnet est allumé. */
 export const CHOIX_CARNET_FIN_DE_CONTRAT =
-  "Si vous avez utilisé le carnet de votre espace : à la fin du contrat, vous choisissez d'en recevoir une copie, de le faire effacer, ou les deux. Indiquez-le-nous par écrit, en répondant à cet e-mail, et nous le faisons dans le délai d'un mois. Tant que vous n'avez pas choisi, le carnet reste fermé et n'est pas utilisé.";
+  "Si vous avez utilisé le carnet de votre espace : à la fin du contrat, vous choisissez d'en recevoir une copie, de le faire effacer, ou les deux. Indiquez-le-nous par écrit, en répondant à cet e-mail, et nous le faisons dans le délai d'un mois. Tant que vous n'avez pas choisi, nous le gardons fermé et nous ne l'utilisons pas.";
 
 export const COPY_RESILIATION_EFFECTIVE = {
   subject: "Fin de votre contrat d'apporteur",

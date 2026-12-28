@@ -31,7 +31,12 @@ describe.each([
   ["commande signée", ApporteurCommandeSigneeEmail as Gabarit],
 ])("date du virement, e-mail %s", (_nom, gabarit) => {
   it("sans indication du contrat : les deux cas, chacun avec sa condition", async () => {
-    expect(await texte(gabarit)).toContain(PHRASE_VIREMENT.selonContrat);
+    const t = await texte(gabarit);
+    expect(t).toContain(PHRASE_VIREMENT.selonContrat);
+    // En toutes lettres : le délai du contrat court du paiement du client, pas de la réception de la facture.
+    expect(t).toContain("au plus tard 30 jours après ce paiement");
+    expect(t).toContain("au plus tard le 10 du mois qui suit ce paiement");
+    expect(t).not.toContain("reçu cette facture");
   });
   it("versement au 10 : jamais 30 jours", async () => {
     const t = await texte(gabarit, { auDix: true });
