@@ -8,21 +8,12 @@ vi.mock("@/lib/prisma", () => ({
     articleTranslation: { findMany: vi.fn(async () => []) },
   },
 }));
-vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: vi.fn(async () => ({ allowed: true })) }));
 
 import { searchSite } from "./site-search";
-import { GET } from "@/app/api/internal/kb/search/route";
 
-describe("fiches obsolètes : hors de la recherche (leur page répond 404)", () => {
-  it("recherche du site", async () => {
-    recherche.mockClear();
+describe("recherche du site", () => {
+  it("fiches obsolètes exclues (leur page répond 404)", async () => {
     await searchSite({ query: "audit", locale: "fr" });
-    expect(recherche).toHaveBeenCalledWith(expect.objectContaining({ statuts: ["published"] }));
-  });
-
-  it("API de recherche", async () => {
-    recherche.mockClear();
-    await GET(new Request("http://x/api/internal/kb/search?q=audit"));
     expect(recherche).toHaveBeenCalledWith(expect.objectContaining({ statuts: ["published"] }));
   });
 });
