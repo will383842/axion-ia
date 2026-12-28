@@ -25,7 +25,8 @@ const { mockSessionFindUnique, mockSessionUpdate, mockDossierUpdate, mockLog, mo
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     trainingSession: { findUnique: mockSessionFindUnique, update: mockSessionUpdate },
-    dossierFinancement: { update: mockDossierUpdate },
+    // `findMany` : alignement des créances sur la subrogation, aucun dossier ouvert.
+    dossierFinancement: { update: mockDossierUpdate, findMany: async () => [] },
   },
 }));
 

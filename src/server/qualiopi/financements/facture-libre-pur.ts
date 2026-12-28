@@ -185,6 +185,8 @@ export interface FactureLieeResume {
   montantHtCents: number;
   /** Taux de TVA effectivement FACTURÉ (dérivé de montantTva/montantHt). */
   tauxEffectifPercent: number;
+  /** Libellé de la déduction sur le solde. Absent = « Acompte déjà facturé ». */
+  libelle?: string;
 }
 
 export type PlanFacturationDevis =
@@ -270,7 +272,7 @@ export function planifierFacturationDevis(input: {
     };
   }
   const deductions: LigneFacture[] = input.facturesLiees.map((f) => ({
-    designation: `Acompte déjà facturé — facture ${f.numero}`,
+    designation: f.libelle ?? `Acompte déjà facturé — facture ${f.numero}`,
     quantite: 1,
     prixUnitaireHtCents: -f.montantHtCents,
     // Déduit au taux FACTURÉ à l'époque (le régime a pu changer entre-temps).

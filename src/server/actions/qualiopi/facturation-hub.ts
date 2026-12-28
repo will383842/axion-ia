@@ -32,6 +32,7 @@ import {
   enregistrerPaiementFacture,
 } from "@/server/qualiopi/financements/facture-libre";
 import {
+  AVERTISSEMENT_PARTS_NON_RECALCULEES,
   transitionnerDossier,
   creerDossierDepuisSession,
   enregistrerAccordEcrit,
@@ -66,9 +67,18 @@ import { cleSalutation } from "@/server/qualiopi/crm/salutation-payload";
 import {
   factureEteinteParAvoir,
   factureEteinteSansPaiement,
+  htFactureNetCents,
   SELECT_FACTURE_LIEE_DEVIS,
   ttcCents,
 } from "@/server/qualiopi/financements/facture-vivante";
+import { reserverFacturationSession } from "@/server/qualiopi/financements/verrou-facture-session";
+import {
+  REFUS_EMISSION_EN_COURS,
+  refusDevisPlacesFacturees,
+  facturesDesSessions,
+  refusDevisSessionsFacturees,
+  sessionsDuDevis,
+} from "@/server/qualiopi/sessions/reaffectation";
 import { estNomDeFactureProvisoire } from "@/server/qualiopi/financements/destinataire-facture";
 import type { LigneFacture } from "@/server/qualiopi/documents/templates/facture";
 import { htLigneCents, isRegimeTva, type RegimeTva } from "@/server/qualiopi/legal/tva";
@@ -342,11 +352,12 @@ export async function genererFactureDepuisDevisAction(
   }
 
   // Taux effectivement facturé sur chaque facture liée (le régime a pu évoluer).
+  const tauxFacture = (f: { montantHtCents: number; montantTvaCents: number }): number =>
+    f.montantHtCents > 0 ? Math.round((f.montantTvaCents / f.montantHtCents) * 100) : 0;
   const facturesLiees = comptees.map((f) => ({
     numero: f.numero,
     montantHtCents: f.montantHtCents,
-    tauxEffectifPercent:
-      f.montantHtCents > 0 ? Math.round((f.montantTvaCents / f.montantHtCents) * 100) : 0,
+    tauxEffectifPercent: tauxFacture(f),
   }));
 
   // ── Art. L6353-6 — plafond de l'acompte demandé à un PARTICULIER ──
@@ -433,15 +444,18 @@ export async function genererFactureDepuisDevisAction(
     }
   }
 
-  const plan = planifierFacturationDevis({
-    lignesDevis: lignesParsed.data as LigneFacture[],
-    facturesLiees,
-    devisNumero: devis.numero,
-    ...(parsed.data.acomptePercent !== undefined
-      ? { acomptePercent: parsed.data.acomptePercent }
-      : {}),
-    ...(montantAcompteHtCents !== undefined ? { montantAcompteHtCents } : {}),
-  });
+  /** `parts` : ce qui est déjà facturé depuis les sessions du devis (solde seulement). */
+  const planifier = (parts: typeof facturesLiees) =>
+    planifierFacturationDevis({
+      lignesDevis: lignesParsed.data as LigneFacture[],
+      facturesLiees: [...facturesLiees, ...parts],
+      devisNumero: devis.numero,
+      ...(parsed.data.acomptePercent !== undefined
+        ? { acomptePercent: parsed.data.acomptePercent }
+        : {}),
+      ...(montantAcompteHtCents !== undefined ? { montantAcompteHtCents } : {}),
+    });
+  const plan = planifier([]);
   if (!plan.ok) return { error: plan.erreur };
 
   // Le calcul ci-dessus a lu les factures hors transaction : on les reverrouille et on les relit
@@ -452,7 +466,7 @@ export async function genererFactureDepuisDevisAction(
       .sort()
       .join("|");
   const vues = empreinte(comptees);
-  const avant = async (tx: Prisma.TransactionClient): Promise<void> => {
+  const avant = async (tx: Prisma.TransactionClient): Promise<LigneFacture[]> => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`facturation-devis:${devis.id}`}))`;
     await tx.$queryRaw`SELECT id FROM "factures_formation" WHERE devis_id = ${devis.id}::uuid ORDER BY id FOR UPDATE`;
     const relues = await tx.factureFormation.findMany({
@@ -467,6 +481,37 @@ export async function genererFactureDepuisDevisAction(
     }
     const rompuDepuis = echeancierRompu(relues);
     if (rompuDepuis !== null) throw new Error(rompuDepuis);
+    // Places déjà facturées une par une. Le verrou exclusif écarte l'émission d'une place (qui tient
+    // le même, partagé) ; il n'attend jamais, donc aucun interblocage avec les verrous ci-dessus.
+    const sessions = await sessionsDuDevis(tx, devis.id);
+    for (const id of sessions) {
+      if (!(await reserverFacturationSession(tx, id))) throw new Error(REFUS_EMISSION_EN_COURS);
+    }
+    const places = await refusDevisPlacesFacturees(tx, sessions, devis.clientId);
+    if (places !== null) throw new Error(places);
+    // Le solde déduit ce qui est déjà facturé depuis les sessions, pour son montant net d'avoirs.
+    // Lu ici, sous les verrous ci-dessus : aucune part ne peut s'y ajouter avant la création.
+    const parts = plan.estAcompte
+      ? []
+      : (await facturesDesSessions(tx, sessions)).map((f) => ({
+          numero: f.numero,
+          montantHtCents: htFactureNetCents(f),
+          tauxEffectifPercent: tauxFacture(f),
+          libelle: `Part déjà facturée, facture ${f.numero}`,
+        }));
+    const aEmettreHtCents =
+      plan.lignes.reduce((acc, l) => acc + htLigneCents(l), 0) -
+      parts.reduce((acc, p) => acc + p.montantHtCents, 0);
+    const globales = await refusDevisSessionsFacturees(tx, sessions, {
+      id: devis.id,
+      totalHtCents: totalLignesHtCents,
+      // Au moins un centime : un solde nul est refusé comme « il ne reste rien ».
+      aEmettreHtCents: Math.max(1, aEmettreHtCents),
+    });
+    if (globales !== null) throw new Error(globales);
+    const definitif = planifier(parts);
+    if (!definitif.ok) throw new Error(definitif.erreur);
+    return definitif.lignes;
   };
 
   try {
@@ -520,7 +565,8 @@ const GenererAvoirSchema = z.object({
 export async function genererAvoirAction(
   rawInput: unknown,
 ): Promise<
-  { data: { avoirId: string; numero: string } } | { error: string; confirmationRequise?: true }
+  | { data: { avoirId: string; numero: string; avertissement?: string } }
+  | { error: string; confirmationRequise?: true }
 > {
   if (process.env["DATABASE_URL"]?.includes("stub.invalid")) {
     return { error: "Indisponible au build." };
@@ -562,10 +608,17 @@ export async function genererAvoirAction(
         confirmerReprise: parsed.data.confirmerReprise === true,
         gesteCommercial: parsed.data.gesteCommercial === true,
         soldeeParAvoir: result.soldeeParAvoir,
+        partsAJour: result.partsAJour,
       },
       session,
     });
-    return { data: { avoirId: result.avoirId, numero: result.numero } };
+    return {
+      data: {
+        avoirId: result.avoirId,
+        numero: result.numero,
+        ...(result.partsAJour ? {} : { avertissement: AVERTISSEMENT_PARTS_NON_RECALCULEES }),
+      },
+    };
   } catch (err) {
     return { error: err instanceof Error ? err.message : "Avoir impossible." };
   }
@@ -753,7 +806,7 @@ function jourSaisiVersDate(jour: string): Date | null {
 
 export async function transitionnerDossierAction(
   rawInput: unknown,
-): Promise<{ data: { statut: string } } | { error: string }> {
+): Promise<{ data: { statut: string; avertissement?: string } } | { error: string }> {
   if (process.env["DATABASE_URL"]?.includes("stub.invalid")) {
     return { error: "Indisponible au build." };
   }
@@ -786,10 +839,16 @@ export async function transitionnerDossierAction(
         vers: input.vers,
         montantAccordeCents: input.montantAccordeCents ?? null,
         accordEcritLe: input.accordEcritLe ?? null,
+        partsAJour: result.partsAJour,
       },
       session,
     });
-    return { data: { statut: result.statut } };
+    return {
+      data: {
+        statut: result.statut,
+        ...(result.partsAJour ? {} : { avertissement: AVERTISSEMENT_PARTS_NON_RECALCULEES }),
+      },
+    };
   } catch (err) {
     return { error: err instanceof Error ? err.message : "Transition impossible." };
   }
@@ -866,7 +925,7 @@ const AccordEcritSchema = z.object({
  */
 export async function enregistrerAccordEcritAction(
   rawInput: unknown,
-): Promise<{ data: { dossierId: string } } | { error: string }> {
+): Promise<{ data: { dossierId: string; avertissement?: string } } | { error: string }> {
   if (process.env["DATABASE_URL"]?.includes("stub.invalid")) {
     return { error: "Indisponible au build." };
   }
@@ -882,7 +941,7 @@ export async function enregistrerAccordEcritAction(
   }
 
   try {
-    const { trainingSessionId, transitions } = await enregistrerAccordEcrit({
+    const { trainingSessionId, transitions, partsAJour } = await enregistrerAccordEcrit({
       dossierId: input.dossierId,
       accordEcritLe,
     });
@@ -890,10 +949,15 @@ export async function enregistrerAccordEcritAction(
       action: "facturation.dossier.accord_ecrit_saisi",
       targetType: "DossierFinancement",
       targetId: input.dossierId,
-      changes: { accordEcritLe: input.accordEcritLe, transitions, trainingSessionId },
+      changes: { accordEcritLe: input.accordEcritLe, transitions, trainingSessionId, partsAJour },
       session,
     });
-    return { data: { dossierId: input.dossierId } };
+    return {
+      data: {
+        dossierId: input.dossierId,
+        ...(partsAJour ? {} : { avertissement: AVERTISSEMENT_PARTS_NON_RECALCULEES }),
+      },
+    };
   } catch (err) {
     return { error: err instanceof Error ? err.message : "Saisie de l'accord impossible." };
   }

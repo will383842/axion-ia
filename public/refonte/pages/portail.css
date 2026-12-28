@@ -49,3 +49,5 @@
 .esp .feuille li[data-ouvert]{border:2px solid var(--tc)}
 /* « Signaler un besoin d'aménagement » : au téléphone étroit, l'exemple du champ tient en entier. */
 @media (max-width:389px){.esp .card textarea#besoin-adaptation{min-height:200px}}
+/* Page de documents d'un essai : le bandeau ne touche plus la liste qui suit (même écart que sans bandeau). */
+.esp .msg.neu+.liste{margin-top:var(--s-3)}

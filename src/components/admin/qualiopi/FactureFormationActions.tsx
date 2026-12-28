@@ -198,7 +198,10 @@ export function FactureFormationActions({
         setError(res.error);
         return;
       }
-      setSuccess(`Avoir ${res.data.numero} émis.`);
+      if (res.data.avertissement) setTonEnvoi("attention");
+      setSuccess(
+        [`Avoir ${res.data.numero} émis.`, res.data.avertissement].filter(Boolean).join(" "),
+      );
       setPanel(null);
       router.refresh();
     });

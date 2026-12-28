@@ -62,6 +62,8 @@ vi.mock("@/lib/prisma", () => ({
       findUnique: vi.fn(),
       update: vi.fn(),
     },
+    // Aucun dossier à aligner sur la subrogation : la lecture aboutit, rien à signaler.
+    dossierFinancement: { findMany: vi.fn(async () => []) },
     formation: {
       findUnique: vi.fn(),
       update: vi.fn(),
@@ -677,6 +679,22 @@ describe("genererFactureFormationAction", () => {
     expect(designation).toContain("stagiaires : MARTIN Jean, BLANC Simone");
     // Le mode de calcul reste lisible.
     expect(designation).toContain("forfait");
+  });
+
+  it("🔴 INTER : la facture de session est refusée avant toute numérotation", async () => {
+    mockPrisma.trainingSession.findUnique.mockResolvedValue(
+      makeSession({ interEntreprises: true }),
+    );
+    for (const ventilation of ["forfait", "horaire"] as const) {
+      const r = await genererFactureFormationAction({
+        sessionId: SESSION_UUID,
+        destinataire: "entreprise",
+        ventilation,
+      });
+      expect("error" in r && r.error).toContain("« Générer facture »");
+    }
+    expect(mockPrisma.factureFormation.findMany).not.toHaveBeenCalled();
+    expect(mockPrisma.factureFormation.create).not.toHaveBeenCalled();
   });
 
   it("ventilation horaire : refuse si dureeReelleHeures=0", async () => {

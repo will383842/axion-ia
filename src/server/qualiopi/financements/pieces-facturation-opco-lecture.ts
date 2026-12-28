@@ -12,6 +12,8 @@ import type {
   FactureFormationDestinataire,
 } from "../../../../prisma/generated/client";
 import { circuitPaiementSession, type CircuitPaiementOpco } from "./circuit-paiement-opco";
+import { chargerFichesSurvivantes } from "@/server/qualiopi/crm/fiche-survivante";
+import { inscriptionsDuClient } from "@/server/qualiopi/inscriptions/inscriptions-du-client";
 import { nomOpcoDuClient } from "./opco-referentiel";
 import {
   TYPES_JUSTIFICATIFS,
@@ -57,9 +59,46 @@ export interface FacturePourPieces {
   /**
    * Relecture A8c (RGPD) : facture par INSCRIPTION (inter-entreprises) → le
    * stagiaire de cette inscription ; les pièces des autres stagiaires (autres
-   * entreprises, autre OPCO) ne sont jamais jointes. `null` = facture de session.
+   * entreprises, autre OPCO) ne sont jamais jointes. Facture de SESSION en inter-entreprises :
+   * les salariés du client facturé. `null` = facture de session intra, toute la session.
    */
-  perimetreStagiaireId: string | null;
+  perimetreStagiaires: readonly string[] | null;
+  /** Périmètre impossible à établir (fusions de fiches incohérentes) : ne rien préparer, le dire. */
+  refusPerimetre: string | null;
+}
+
+/**
+ * De qui joindre les pièces nominatives. Facture par inscription sans stagiaire lisible :
+ * périmètre vide (rien joint) plutôt que toute la session.
+ */
+async function perimetreStagiaires(f: {
+  enrollmentId: string | null;
+  enrollment: { traineeId: string } | null;
+  clientId: string | null;
+  session: {
+    interEntreprises: boolean;
+    clientId: string | null;
+    enrollments: ReadonlyArray<{ traineeId: string; clientId: string | null }>;
+  } | null;
+}): Promise<{ stagiaires: readonly string[] | null; refus: string | null }> {
+  const sans = (stagiaires: readonly string[] | null) => ({ stagiaires, refus: null });
+  if (f.enrollmentId !== null) return sans(f.enrollment === null ? [] : [f.enrollment.traineeId]);
+  if (f.session === null || !f.session.interEntreprises) return sans(null);
+  const { session } = f;
+  const clientId = f.clientId ?? session.clientId;
+  const fiches = await chargerFichesSurvivantes([
+    clientId,
+    ...session.enrollments.map((e) => e.clientId),
+  ]);
+  if (!fiches.ok) return { stagiaires: [], refus: fiches.motif };
+  const de = (id: string | null) => (id === null ? null : fiches.de(id));
+  return sans(
+    inscriptionsDuClient(
+      session,
+      session.enrollments.map((e) => ({ ...e, clientId: de(e.clientId) })),
+      de(clientId),
+    ).map((i) => i.traineeId),
+  );
 }
 
 export async function chargerPiecesFacturation(
@@ -104,6 +143,9 @@ export async function chargerPiecesFacturation(
           titreSession: true,
           financementType: true,
           opcoSubrogation: true,
+          interEntreprises: true,
+          clientId: true,
+          enrollments: { select: { traineeId: true, clientId: true } },
           documents: {
             where: { type: { in: [...TYPES_JUSTIFICATIFS] } },
             orderBy: { createdAt: "desc" },
@@ -122,10 +164,7 @@ export async function chargerPiecesFacturation(
     },
   });
   if (!f) return null;
-  // Facture par inscription sans stagiaire lisible : périmètre vide (rien joint)
-  // plutôt que toute la session.
-  const perimetre: string | null =
-    f.enrollmentId === null ? null : (f.enrollment?.traineeId ?? "__aucun__");
+  const { stagiaires: perimetre, refus: refusPerimetre } = await perimetreStagiaires(f);
 
   const document =
     f.documentId === null
@@ -175,8 +214,11 @@ export async function chargerPiecesFacturation(
       : null,
     opcoNom: nomOpcoDuClient(f.client),
     justificatifs: selectionnerJustificatifs(
-      (f.session?.documents ?? []).filter((d) => perimetre === null || d.traineeId === perimetre),
+      (f.session?.documents ?? []).filter(
+        (d) => perimetre === null || (d.traineeId !== null && perimetre.includes(d.traineeId)),
+      ),
     ),
-    perimetreStagiaireId: perimetre,
+    perimetreStagiaires: perimetre,
+    refusPerimetre,
   };
 }

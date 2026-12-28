@@ -43,6 +43,8 @@ const {
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     trainingSession: { findUnique: mockSessionFindUnique, update: mockSessionUpdate },
+    // Alignement des créances sur la subrogation : aucun dossier ouvert.
+    dossierFinancement: { findMany: async () => [] },
     client: {
       create: mockClientCreate,
       findFirst: mockClientFindFirst,
