@@ -725,8 +725,7 @@ async function empreintesDEffacement(
   for (const d of demandes) demander(d.emailHash, d.effacementDemandeLe);
   for (const t of traces) if (ORIGINES_QUI_ECARTENT.has(t.origine)) demander(t.empreinte, t.creeLe);
   const toutes = new Set([...dates.keys(), ...traces.map((t) => t.empreinte)]);
-  toutes.delete("");
-  return { demandes: dates, toutes: [...toutes] };
+  return { demandes: dates, toutes: [...toutes].filter((h) => h !== "") };
 }
 
 const TAILLE_LOT_EMPREINTES = 1000;
