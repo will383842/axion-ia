@@ -77,7 +77,7 @@ const PAGES_BRUTES: readonly PagePour[] = [
       accent: "clients",
       apres: "",
     },
-    bref: "Axion-IA.com aide les TPE à confier à l’IA les tâches qui grignotent les soirées : devis, saisie des dépenses, réponses aux avis, suivi des factures impayées. Vous gagnez du temps pour vos clients, et rien ne part sans votre accord.",
+    bref: "Axion-IA.com aide les TPE à confier à l’IA les tâches qui grignotent les soirées : devis, saisie des dépenses, réponses aux avis, pointage des factures impayées. Vous gagnez du temps pour vos clients, et rien ne part sans votre accord.",
     illAlt:
       "Illustration : un gérant au téléphone dans sa boutique-atelier, une facture validée et un courrier qui part tout seul",
     audience: {

@@ -1006,8 +1006,8 @@ describe("Pages 2027 en ligne : une ligne par page, texte du bloc « En bref »"
   it("llms-full.txt : chaque page servie y figure une fois, avec le texte de la page, mot pour mot", async () => {
     const corps = await lireFull();
     const servies = pagesEnBrefServies(TOUTES);
-    // Garde anti-test-vide : la plupart des pages passent les filtres.
-    expect(servies.length).toBeGreaterThanOrEqual(9);
+    // Aucune page écartée en silence : un « En bref » qui porte un mot hors canal rougit ici.
+    expect(servies.map((p) => p.chemin)).toEqual(TOUTES.map((p) => p.chemin));
     for (const p of servies) {
       expect(corps.split(`(${SITE}/fr${p.chemin}): ${simple(p.enBref)}`), p.chemin).toHaveLength(2);
     }
