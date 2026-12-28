@@ -107,8 +107,13 @@ describe("téléchargement du dossier", () => {
     await attendRefus();
   });
 
-  it("🔴 dossier déjà déposé → refusé, même pour une seule entreprise", async () => {
+  it("dossier déjà déposé → toujours servi : le financeur peut redemander des pièces", async () => {
     message({ depot: new Date("2026-12-01"), inter: false });
+    expect((await telecharger()).status).toBe(302);
+  });
+
+  it("🔴 dossier déjà déposé, ancien fichier inter → refusé", async () => {
+    message({ depot: new Date("2026-12-01"), zipKey: "opco-suivi/d1/1.zip" });
     await attendRefus();
   });
 

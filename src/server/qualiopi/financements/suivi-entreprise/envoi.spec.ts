@@ -338,10 +338,14 @@ describe("ancien kit d'une session inter-entreprises", () => {
     expect(!r.ok && r.message).toBe("Dossier incomplet. CONV-B non jointe : raison.");
   });
 
-  it("🔴 dépôt déjà fait → pas de renvoi, son lien ne serait plus servi", async () => {
+  it("dépôt déjà fait → l'équipe peut renvoyer, jamais l'automate", async () => {
     db.dossierFinancement.findUnique.mockResolvedValue(dossier({ depotFaitLe: NOW }));
-    expect(await envoyer()).toMatchObject({ ok: false, motif: "depot_fait" });
+    expect(
+      await envoyerDossierEntreprise({ dossierId: "d1", mode: "auto", now: NOW }),
+    ).toMatchObject({ ok: false, motif: "depot_fait" });
     expect(m.enqueue).not.toHaveBeenCalled();
+    expect(await envoyer()).toMatchObject({ ok: true });
+    expect(m.enqueue).toHaveBeenCalledTimes(1);
   });
 
   it.each([

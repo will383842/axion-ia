@@ -55,8 +55,8 @@ export interface JetonLu {
   intituleFormation: string;
   nomOpco: string;
   /**
-   * Le dossier peut être téléchargé MAINTENANT : ZIP au stockage, dépôt pas encore fait, contenu
-   * toujours propre à cette entreprise. Relu à chaque demande.
+   * Le dossier peut être téléchargé MAINTENANT : ZIP au stockage, contenu toujours propre à cette
+   * entreprise. Relu à chaque demande. Reste vrai après le dépôt : le financeur peut redemander des pièces.
    */
   dossierTelechargeable: boolean;
   zipKey: string | null;
@@ -114,7 +114,7 @@ export async function lireJeton(
   if (usage === "reponse" && m.reponse !== null) return NEUTRE;
   const dossier = m.suivi.dossier;
   let dossierTelechargeable = false;
-  if (m.suivi.zipKey !== null && dossier.depotFaitLe === null) {
+  if (m.suivi.zipKey !== null) {
     try {
       dossierTelechargeable = await zipRemisable({
         zipKey: m.suivi.zipKey,

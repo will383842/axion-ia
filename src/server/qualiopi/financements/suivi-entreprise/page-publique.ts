@@ -83,7 +83,7 @@ export function pageNeutre(): string {
   );
 }
 
-/** Lien valable, mais dossier plus remis (dépôt déjà fait, ou fichier à refaire) : sans dire pourquoi. */
+/** Lien valable, mais dossier plus remis (fichier à refaire) : sans dire pourquoi. */
 export function pageDossierIndisponible(): string {
   return page(
     "Dossier indisponible",
