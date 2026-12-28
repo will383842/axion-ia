@@ -3,7 +3,9 @@
  * Espace client (ADR 0086, lot L7), gardes lues dans le code :
  *   1. une seule porte vers les clauses des pièces, donc une seule règle « annulée, remplacée, spécimen » ;
  *   2. la lecture ne fait que lire, et ne lit ni taux individuel, ni titre de projet, ni montant ;
- *   3. la clé de stockage ne sort pas de `pieces/servir.ts`, qui trace AVANT de signer.
+ *   3. la clé de stockage ne sort pas de `pieces/servir.ts`, qui trace AVANT de signer ;
+ *   4. les octets d'un document de projet non plus : relus et comparés dans la transaction, puis tracés, puis
+ *      rendus ; ni son nom de fichier ni son titre n'est lu (L9).
  */
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -100,5 +102,42 @@ describe("la clé de stockage", () => {
     expect(rangs.every((r) => r > 0)).toBe(true);
     expect([...rangs].sort((x, y) => x - y)).toEqual(rangs);
     expect(c.match(/getSignedUrlR2\(/g)).toHaveLength(1);
+  });
+});
+
+describe("les documents de projet", () => {
+  it("leur nom de fichier et leur lien ne sont lus nulle part, leurs octets dans `servir.ts` seulement", () => {
+    expect(citent(/\bfichierNom\b|\blienUrl\b|\btelechargerDocument\b/, espace)).toEqual([]);
+    expect(citent(/\bdocumentProjetContenu\b|\bcontenu: /, espace)).toEqual([SERVIR]);
+    expect(citent(/\bfichierSha256\b/, espace)).toEqual([`${ESPACE}/lecture/pieces.ts`]);
+  });
+
+  it("une seule clause : la liste et la pièce la prennent toutes deux de `clausesServables`", () => {
+    const c = code(`${ESPACE}/lecture/pieces.ts`);
+    const lectures = [...c.matchAll(/documentProjet\.find\w+\(\{\s*where: ([^\n]+)/g)];
+    expect(lectures.map((m) => m[1])).toEqual([
+      "{ AND: [documentsProjet, { id }] },",
+      "clauses.documentsProjet,",
+    ]);
+  });
+
+  it("débit, périmètre, transaction, accès relu, clause relue, octets, empreinte, trace, réponse", () => {
+    const c = code(SERVIR);
+    const rangs = [
+      "checkRateLimit(`",
+      "trouverPiece(perimetre, membre.role, genre, id)",
+      "$transaction(",
+      "sessionToujoursOuverte(tx",
+      "accesOuvert(actuel, tx",
+      "trouverPiece(dansCePerimetre, membre.role, genre, id, tx)",
+      "tx.documentProjetContenu.findUnique(",
+      "octets?.length !== encore.taille",
+      "empreinte(octets) !== encore.sha256",
+      "tracerAcces(tx",
+      "return servie;",
+    ].map((a) => c.indexOf(a));
+    expect(rangs.every((r) => r > 0)).toBe(true);
+    expect([...rangs].sort((x, y) => x - y)).toEqual(rangs);
+    expect(c.match(/documentProjetContenu/g)).toHaveLength(1);
   });
 });

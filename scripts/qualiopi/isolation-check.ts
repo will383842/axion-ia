@@ -161,6 +161,11 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   "src/server/espace-client/lecture/prestations.ts",
   // Types seuls : le rôle et la vue des prestations.
   "src/server/espace-client/lecture/types.ts",
+  // Type seul : la vue des prestations, d'où viennent les dates à venir (lot L9), et son test.
+  "src/server/espace-client/lecture/dates.ts",
+  "src/server/espace-client/__tests__/dates.spec.ts",
+  // La date sûre de la trace borne aussi les projets : une seule constante, tenue par le périmètre (lot L9).
+  "src/server/espace-client/lecture/passage.ts",
   // Le nom du fichier servi suit la règle du domaine (`documents/nom-fichier`).
   "src/server/espace-client/pieces/servir.ts",
   // Le test des écrans parcourt tous les rôles du domaine.

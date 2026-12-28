@@ -1,6 +1,11 @@
 /** Le jeu fixe du plan (§ 10.1). Toutes les données sont fictives. */
 
-import type { FicheLue, FusionLue, InscriptionLue } from "../perimetre-espace-client";
+import type {
+  FicheLue,
+  FusionLue,
+  InscriptionLue,
+  ProjetADocuments,
+} from "../perimetre-espace-client";
 
 export const LE = (jour: string): Date => new Date(`${jour}T00:00:00Z`);
 export const AVANT = LE("2026-01-10");
@@ -53,6 +58,7 @@ export interface SessionJeu {
   clientId: string | null;
   financementType: InscriptionLue["financementType"];
   createdAt: Date;
+  estTestInterne: boolean;
 }
 
 const session = (
@@ -60,7 +66,14 @@ const session = (
   interEntreprises: boolean,
   clientId: string | null,
   createdAt = AVANT,
-): SessionJeu => ({ id, interEntreprises, clientId, financementType: null, createdAt });
+): SessionJeu => ({
+  id,
+  interEntreprises,
+  clientId,
+  financementType: null,
+  createdAt,
+  estTestInterne: false,
+});
 
 /** Session inter portée par A, avec des salariés de A et de B. */
 export const INTER = session("inter", true, "A");
@@ -68,6 +81,8 @@ export const INTRA_A = session("intra-a", false, "A");
 export const INTRA_B = session("intra-b", false, "B");
 /** Repassée d'inter à intra : elle garde ses anciennes inscriptions. */
 export const REPASSEE = session("repassee", false, "A");
+const SEANCE_D_ESSAI = { ...INTRA_A, id: "seance-d-essai", estTestInterne: true };
+const INTER_D_ESSAI = { ...INTER, id: "inter-d-essai", estTestInterne: true };
 export const INTRA_C = session("intra-c", false, "C");
 export const INTRA_D = session("intra-d", false, "D");
 export const INTRA_E_AVANT = session("intra-e-avant", false, "E", AVANT);
@@ -127,6 +142,7 @@ export const SESSIONS = [
   INTRA_D,
   INTRA_E_AVANT,
   INTRA_E_APRES,
+  SEANCE_D_ESSAI,
 ].map((s) => ({ ...s, enrollments: INSCRIPTIONS.filter((i) => i.sessionId === s.id) }));
 
 const inscrit = (id: string): InscriptionJeu => INSCRIPTIONS.find((i) => i.id === id)!;
@@ -134,6 +150,7 @@ const inscrit = (id: string): InscriptionJeu => INSCRIPTIONS.find((i) => i.id ==
 export interface FactureJeu {
   id: string;
   clientId: string | null;
+  sessionId: string | null;
   session: SessionJeu | null;
   enrollmentId: string | null;
   enrollment: InscriptionJeu | null;
@@ -145,7 +162,7 @@ export interface FactureJeu {
   avoirDe: FactureJeu | null;
 }
 
-const facture = (id: string, plus: Partial<FactureJeu>): FactureJeu => ({
+const facture = (id: string, plus: Partial<Omit<FactureJeu, "sessionId">>): FactureJeu => ({
   id,
   clientId: null,
   session: null,
@@ -158,9 +175,14 @@ const facture = (id: string, plus: Partial<FactureJeu>): FactureJeu => ({
   avoirDeId: null,
   avoirDe: null,
   ...plus,
+  sessionId: plus.session?.id ?? null,
 });
 
-const facturePlace = (id: string, inscriptionId: string, plus: Partial<FactureJeu> = {}) =>
+const facturePlace = (
+  id: string,
+  inscriptionId: string,
+  plus: Partial<Omit<FactureJeu, "sessionId">> = {},
+) =>
   facture(id, {
     session: inscrit(inscriptionId).session as SessionJeu,
     enrollmentId: inscriptionId,
@@ -195,6 +217,14 @@ const ORIGINES = [
   }),
   facturePlace("place-inter-sans-client", "inter-sans-client"),
   facturePlace("place-a-adressee-a-b", "inter-a", { clientId: "B" }),
+  // Le banc d'essai facture sur la vraie fiche : ni la facture, ni son avoir, ne sortent.
+  facture("essai-a", { clientId: "A", session: SEANCE_D_ESSAI }),
+  facture("essai-historique-a", { session: SEANCE_D_ESSAI }),
+  facture("essai-place-a", {
+    session: INTER_D_ESSAI,
+    enrollmentId: "inscription-d-essai",
+    destinataireSiret: siret(SIREN_A),
+  }),
   facture("opco-a", { clientId: "A", destinataire: "opco" }),
   facture("stagiaire-a", { clientId: "A", destinataire: "stagiaire" }),
 ];
@@ -303,20 +333,93 @@ export const PROJETS = [
   { id: "projet-venu-de-d", clientId: "A", createdAt: AVANT },
   { id: "projet-venu-de-f", clientId: "A", createdAt: AVANT },
 ];
-export const DOCUMENTS_PROJET = PROJETS.flatMap((p) => {
-  const base = {
+
+/** Après les deux dates sûres : un projet, puis son document, qui se montrent. */
+export const SUR = LE("2027-01-10");
+
+const projetADocuments = (
+  id: string,
+  clientId: string,
+  plus: Partial<ProjetADocuments> = {},
+): ProjetADocuments => ({
+  id,
+  clientId,
+  createdAt: SUR,
+  activite: null,
+  suivi: { type: "formation" },
+  devisDeCoaching: false,
+  ...plus,
+});
+
+/** Les mêmes projets, récents, puis ceux qui ne montrent aucun document. */
+export const PROJETS_A_DOCUMENTS: ProjetADocuments[] = [
+  ...PROJETS.map((p) =>
+    // Celui d'avant le passage en entreprise reste ancien.
+    projetADocuments(p.id, p.clientId, p.id === "e-avant" ? { createdAt: AVANT } : {}),
+  ),
+  projetADocuments("coaching", "A", { suivi: { type: "coaching" } }),
+  projetADocuments("coaching-par-activite", "A", { activite: "un_a_un" }),
+  projetADocuments("coaching-par-devis", "A", { devisDeCoaching: true }),
+  projetADocuments("sans-suivi", "A", { suivi: null }),
+  projetADocuments("type-inconnu", "A", { suivi: { type: "valeur_de_demain" } }),
+  projetADocuments("ancien", "A", { createdAt: AVANT }),
+];
+
+interface DocumentProjetJeu {
+  id: string;
+  clientId: string;
+  projetId: string;
+  createdAt: Date;
+  cote: string;
+  envoyeLe: Date | null;
+  nature: string;
+  lienUrl: string | null;
+  fichierFormat: string | null;
+  archiveLe: Date | null;
+  analyseAntivirus: string | null;
+}
+
+/** Ce qui suffit, à soi seul, à cacher un document. */
+export const DOCUMENT_CACHE: Readonly<Record<string, Partial<DocumentProjetJeu>>> = {
+  interne: { cote: "interne", envoyeLe: null },
+  archive: { archiveLe: SUR },
+  infecte: { analyseAntivirus: "infecte" },
+  "non-analyse": { analyseAntivirus: "non_analyse" },
+  lien: { lienUrl: "https://exemple.invalid", fichierFormat: null, analyseAntivirus: null },
+  ancien: { createdAt: AVANT },
+  ...Object.fromEntries(
+    ["pdf", "autre", "devis", "email", "note", "page_en_ligne", "nature_de_demain"].map(
+      (nature) => [`nature-${nature}`, { nature }],
+    ),
+  ),
+  ...Object.fromEntries(
+    ["html", "eml", "txt", "md", "csv", "format_de_demain"].map((fichierFormat) => [
+      `format-${fichierFormat}`,
+      { fichierFormat },
+    ]),
+  ),
+};
+
+export const DOCUMENTS_PROJET: DocumentProjetJeu[] = PROJETS_A_DOCUMENTS.flatMap((p) => {
+  const montre: DocumentProjetJeu = {
+    id: p.id,
     clientId: p.clientId,
     projetId: p.id,
-    createdAt: p.createdAt,
+    createdAt: SUR,
     cote: "envoye_au_client",
-    archiveLe: null as Date | null,
-    analyseAntivirus: "sain" as string | null,
+    envoyeLe: SUR,
+    nature: "compte_rendu",
+    lienUrl: null,
+    fichierFormat: "pdf",
+    archiveLe: null,
+    analyseAntivirus: "sain",
   };
   return [
-    { ...base, id: p.id },
-    { ...base, id: `${p.id}-interne`, cote: "interne" },
-    { ...base, id: `${p.id}-archive`, archiveLe: APRES },
-    { ...base, id: `${p.id}-infecte`, analyseAntivirus: "infecte" },
-    { ...base, id: `${p.id}-non-analyse`, analyseAntivirus: null },
+    montre,
+    ...Object.entries(DOCUMENT_CACHE).map(([cas, plus]) => ({
+      ...montre,
+      ...plus,
+      id: `${p.id}-${cas}`,
+    })),
   ];
 });

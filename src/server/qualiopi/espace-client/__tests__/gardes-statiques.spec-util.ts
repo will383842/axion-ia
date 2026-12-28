@@ -29,9 +29,17 @@ const NOMS_INTERDITS: ReadonlyMap<string, string> = new Map([
   ].map((c): [string, string] => [c, `champ interdit ${c}`]),
 ]);
 
+/** Le filtre « hors séances d'essai » du socle : il ne parle ni de client ni d'entreprise. */
+const MODULE_ESSAI = "@/server/qualiopi/essai/perimetre";
+const FILTRE_HORS_ESSAI = "HORS_ESSAI";
+
 /** Les seuls modules extérieurs au dossier, par fichier. Un ajout se justifie en relecture. */
 const IMPORTS_EXTERIEURS: Readonly<Record<string, readonly string[]>> = {
   [MODULE_PERIMETRE]: [
+    // Le TYPE seul : la liste des types de projet, pour qu'un type ajouté doive être classé.
+    "@/features/dossier-client/prestations",
+    // Le filtre « hors séances d'essai », dont le littéral n'a qu'une source.
+    MODULE_ESSAI,
     "@/server/qualiopi/financements/inter-entreprises",
     "../../../../prisma/generated/client",
   ],
@@ -139,6 +147,21 @@ const estImportGlobal = (n: ts.Node): boolean =>
     : ts.isExportDeclaration(n) &&
       (n.exportClause === undefined || ts.isNamespaceExport(n.exportClause));
 
+/** Le nom local est-il le filtre `HORS_ESSAI`, importé du module d'essai et de lui seul ? */
+const estFiltreHorsEssai = (arbre: ts.SourceFile, nomLocal: string): boolean =>
+  arbre.statements.some((n) => {
+    if (!ts.isImportDeclaration(n) || moduleDe(n) !== MODULE_ESSAI) return false;
+    const noms = n.importClause?.namedBindings;
+    return (
+      noms !== undefined &&
+      ts.isNamedImports(noms) &&
+      noms.elements.some(
+        (el) =>
+          el.name.text === nomLocal && (el.propertyName ?? el.name).text === FILTRE_HORS_ESSAI,
+      )
+    );
+  });
+
 // ── 1. Dans le dossier de l'espace client ────────────────────────────────────
 
 /** Les fautes d'un fichier du dossier. `fichier` : son chemin relatif au dossier. */
@@ -197,6 +220,8 @@ export function fautes(fichier: string, source: string): string[] {
     } else if (ts.isIdentifier(x) && valeurs.has(x.text)) {
       if (vus.includes(x.text)) return;
       for (const v of valeurs.get(x.text) ?? []) lireFiltreDeSession(v, [...vus, x.text]);
+    } else if (ts.isIdentifier(x) && estFiltreHorsEssai(arbre, x.text)) {
+      return;
     } else if (x.kind !== ts.SyntaxKind.TrueKeyword && x.kind !== ts.SyntaxKind.NullKeyword) {
       trouvees.push("filtre de session illisible");
     }

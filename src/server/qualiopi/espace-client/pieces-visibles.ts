@@ -16,6 +16,7 @@ import {
   facturesVisiblesPar,
   type InscriptionLue,
   type PerimetreClient,
+  type ProjetADocuments,
   type TypeDocument,
 } from "./perimetre-espace-client";
 
@@ -91,6 +92,7 @@ export function clausesPiecesPour(
   perimetre: PerimetreClient,
   role: RoleEspaceClient,
   inscriptions: readonly InscriptionLue[],
+  projets: readonly ProjetADocuments[],
 ) {
   const conventions = typesDocumentVisibles(role, "conventions");
   const certificats = typesDocumentVisibles(role, "certificats");
@@ -104,7 +106,7 @@ export function clausesPiecesPour(
         ? documentsNominatifsVisiblesPar(perimetre, certificats, inscriptions)
         : AUCUNE_LIGNE,
     documentsProjet: peutVoir(role, "documents_projet")
-      ? documentsProjetVisiblesPar(perimetre)
+      ? documentsProjetVisiblesPar(perimetre, projets)
       : AUCUNE_LIGNE,
   };
 }
