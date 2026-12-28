@@ -25,7 +25,7 @@
       "intertitre": "Qui pouvez-vous déclarer sans vous tromper ?",
       "accent": "déclarer",
       "espace": "L'espace personnel sert à déclarer l'entreprise d'un ami ou d'un parent, en signalant le lien dès le départ.",
-      "pageWeb": "Même vos proches voient sur votre page web à quel titre vous les mettez en relation avec Axion-IA.com.",
+      "pageWeb": "Même vos proches lisent sur votre page web à quel titre vous leur présentez Axion-IA.com, sans rien découvrir après coup.",
       "carte": "Entre amis comme avec un client, votre carte à imprimer annonce clairement que vous collaborez avec Axion-IA.com."
     }
   },
@@ -115,8 +115,8 @@
       "intertitre": "Quel souci d'atelier ouvre la porte ?",
       "accent": "atelier",
       "espace": "Déclarez l'atelier depuis votre espace dès que son dirigeant accepte d'être appelé, sans rien chiffrer vous-même.",
-      "pageWeb": "Ce responsable n'a pas à vous croire sur parole : votre page web précise votre rôle auprès d'Axion-IA.com.",
-      "carte": "Glissée près du pied à coulisse, la carte à imprimer attend un moment calme pour le renvoyer vers vous."
+      "pageWeb": "Le dirigeant n'a pas à vous croire sur parole : votre page web précise votre rôle auprès d'Axion-IA.com.",
+      "carte": "Posée près du pied à coulisse, la carte à imprimer attend un moment calme pour ramener le dirigeant vers vous."
     }
   },
   "recommander-la-journee-ia-cabinet-d-avocats": {
@@ -144,7 +144,7 @@
     "vitrine": {
       "intertitre": "Comment présenter la coopérative à votre tour ?",
       "accent": "coopérative",
-      "espace": "La direction partante, vous enregistrez la coopérative dans votre espace personnel et conservez la trace de votre échange.",
+      "espace": "Quand la direction est partante, vous enregistrez la coopérative dans votre espace personnel et conservez la trace de votre échange.",
       "pageWeb": "Avant le prochain conseil, la direction peut partager votre page web pour dire qui propose ce contact.",
       "carte": "Au dépôt comme au champ, une carte à imprimer évite de dicter vos coordonnées entre deux livraisons."
     }
@@ -155,7 +155,7 @@
       "intertitre": "Et après le passage des agents ?",
       "accent": "agents",
       "espace": "Factures, contrats, plannings : le sujet a pris ? Déclarez la société de nettoyage depuis votre espace personnel.",
-      "pageWeb": "Le gérant toujours sur la route consulte votre page web depuis son téléphone et vous écrit de là.",
+      "pageWeb": "Le gérant, toujours sur la route, consulte votre page web depuis son téléphone et vous écrit de là.",
       "carte": "Une carte à imprimer passe facilement de la main à la main à l'entrée d'un chantier de nettoyage."
     }
   },
@@ -185,7 +185,7 @@
       "intertitre": "Que proposer à votre fédération ?",
       "accent": "fédération",
       "espace": "Une fois la direction d'accord, la fédération rejoint la liste de vos entreprises dans l'espace à votre nom.",
-      "pageWeb": "Pour un bureau qui décide à plusieurs, votre page web se transmet et présente chacun la même chose.",
+      "pageWeb": "Pour un bureau qui décide à plusieurs, votre page web se transmet et montre à chacun la même chose.",
       "carte": "Lors d'un congrès, distribuez à la bonne personne une carte à imprimer qui mène à vos coordonnées."
     }
   },
@@ -210,7 +210,7 @@
     }
   },
   "recommander-la-journee-ia-industriel": {
-    "accroche": "Un devis chiffré au jugé, un défaut qui revient : vous l'entendez à l'usine sans avoir de réponse à tendre.",
+    "accroche": "Un devis chiffré au jugé, un défaut qui revient : vous l'entendez à l'usine sans avoir de solution à proposer.",
     "vitrine": {
       "intertitre": "Quel accroc d'usine raconter au dirigeant ?",
       "accent": "accroc",
@@ -255,7 +255,7 @@
       "intertitre": "Qu'est-ce qui ronge la marge en salle ?",
       "accent": "marge",
       "espace": "La personne qui dirige veut y voir clair ? Déclarez son restaurant dans votre espace personnel, puis reprenez votre repas.",
-      "pageWeb": "Après le service, elle consulte votre page web au calme et choisit de vous répondre ou non.",
+      "pageWeb": "Après le service, la personne qui dirige consulte votre page web au calme et choisit de vous répondre ou non.",
       "carte": "Posée avec l'addition, la carte à imprimer invite le restaurateur à scanner le code après le coup de feu."
     }
   }

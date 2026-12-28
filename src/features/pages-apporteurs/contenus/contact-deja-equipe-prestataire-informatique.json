@@ -36,7 +36,7 @@
     },
     {
       "id": "perimetre",
-      "intertitre": "Que regarde La Journée IA, et pas un dépannage ?",
+      "intertitre": "Que regarde La Journée IA, au-delà d'un dépannage ?",
       "accent": "regarde",
       "fond": "ivoire",
       "bloc": {
@@ -105,7 +105,7 @@
             "origine": "piste"
           },
           {
-            "question": "Pour savoir ce que la journée touche ou non, posez la question à Axion-IA.com.",
+            "question": "Pour savoir ce que la journée couvre ou non, posez la question à Axion-IA.com.",
             "origine": "piste"
           }
         ]
@@ -384,6 +384,6 @@
   "challenges": {
     "intertitre": "Un contact équipé compte-t-il pour un challenge ?",
     "accent": "challenge",
-    "texte": "Oui, comme toute entreprise attribuée : ses Journées IA facturées puis payées comptent au challenge ouvert. Selon son règlement, une prime peut s'ajouter à la commission. Participer reste libre."
+    "texte": "Oui, comme toute entreprise attribuée : ses Journées IA facturées puis payées peuvent compter au challenge ouvert. Selon son règlement, une prime peut s'ajouter à la commission. Participer reste libre."
   }
 }

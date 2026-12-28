@@ -16,7 +16,8 @@ vi.mock("@/lib/prisma", () => ({
     presentationEntreprise: { findMany: vi.fn(async () => []), count: vi.fn(async () => 0) },
     pieceApporteur: { count: vi.fn(async () => 0) },
     apporteurReseauRetrait: { findMany: vi.fn(async () => etat.retires) },
-    commissionApporteur: { groupBy: vi.fn(async () => []) },
+    commissionApporteur: { groupBy: vi.fn(async () => []), count: vi.fn(async () => 0) },
+    teamMember: { count: vi.fn(async () => 0) },
     apporteurReseau: { findMany: vi.fn(async () => etat.candidats) },
   },
 }));
@@ -30,9 +31,15 @@ vi.mock("@/features/commercial-application/appels-relance-lecture", () => ({
   lireAppelsListe: vi.fn(async () => etat.appels),
 }));
 
+vi.mock("@/features/apporteurs-reseau/surveillance-passages", async (orig) => ({
+  ...(await orig<typeof import("@/features/apporteurs-reseau/surveillance-passages")>()),
+  lireDernierPassage: vi.fn(async () => null),
+}));
+
+import { origineEnBaseGroupee } from "@/features/apporteurs-reseau/expiration-lien";
 import { prisma } from "@/lib/prisma";
 
-import { compterApporteursNav } from "../apporteurs-nav-counts";
+import { compterApporteursNav, viderCachePastilleATraiter } from "../apporteurs-nav-counts";
 
 const MAINTENANT = new Date("2026-12-10T10:00:00Z");
 
@@ -41,6 +48,7 @@ beforeEach(() => {
   etat.retires = [];
   etat.origines = {};
   etat.appels = new Map();
+  viderCachePastilleATraiter();
   vi.unstubAllEnvs();
   vi.mocked(prisma.apporteurReseau.findMany).mockClear();
 });
@@ -119,5 +127,36 @@ describe("compteur « À appeler »", () => {
       new Error("base indisponible"),
     );
     expect((await compterApporteursNav(MAINTENANT)).aAppeler).toBe(0);
+  });
+});
+
+describe("lectures lourdes du menu gardées 30 s", () => {
+  const apres = (ms: number) => new Date(MAINTENANT.getTime() + ms);
+  beforeEach(() => {
+    vi.stubEnv("APPORTEUR_CONSOLE_V10_ENABLED", "true");
+    etat.candidats = [{ id: "a", submissionId: null }];
+    etat.origines = { a: new Date("2026-11-01T10:00:00Z") };
+    vi.mocked(origineEnBaseGroupee).mockClear();
+  });
+
+  it("les candidats sont lus une fois, puis gardés 30 s", async () => {
+    expect((await compterApporteursNav(MAINTENANT)).aAppeler).toBe(1);
+    expect(origineEnBaseGroupee).toHaveBeenCalledTimes(1);
+    expect((await compterApporteursNav(apres(29_000))).aAppeler).toBe(1);
+    expect(origineEnBaseGroupee).toHaveBeenCalledTimes(1);
+    await compterApporteursNav(apres(31_000));
+    expect(origineEnBaseGroupee).toHaveBeenCalledTimes(2);
+  });
+
+  it("d'autres droits ne reçoivent pas le compte gardé", async () => {
+    await compterApporteursNav(MAINTENANT);
+    await compterApporteursNav(MAINTENANT, { origines: true });
+    expect(origineEnBaseGroupee).toHaveBeenCalledTimes(2);
+  });
+
+  it("une panne n'est pas gardée", async () => {
+    vi.mocked(origineEnBaseGroupee).mockRejectedValueOnce(new Error("muette"));
+    expect((await compterApporteursNav(MAINTENANT)).aAppeler).toBe(0);
+    expect((await compterApporteursNav(apres(1_000))).aAppeler).toBe(1);
   });
 });

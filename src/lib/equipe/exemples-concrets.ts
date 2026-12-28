@@ -266,10 +266,10 @@ export const EXEMPLES_CONCRETS: ReadonlyArray<ExempleConcret> = [
   e(
     "tri-candidatures",
     "rh",
-    "le tri des candidatures pour le recrutement",
-    "Les candidatures sont classées selon vos critères, la décision reste entre vos mains.",
+    "le résumé des candidatures pour le recrutement",
+    "Chaque candidature est résumée selon votre grille ; vous lisez et vous décidez.",
     "recrutement",
-    "tri de candidatures",
+    "résumé de candidatures",
   ),
   e(
     "annonces",

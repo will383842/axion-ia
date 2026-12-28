@@ -161,7 +161,7 @@
     },
     {
       "id": "refus",
-      "intertitre": "Que faire si elle refuse ?",
+      "intertitre": "Que faire si la personne accompagnée refuse ?",
       "accent": "refuse",
       "fond": "sable",
       "bloc": {
@@ -281,7 +281,7 @@
       ]
     },
     {
-      "question": "Puis-je lui présenter les documents remis par la société ?",
+      "question": "Puis-je montrer à la personne accompagnée les documents remis par la société ?",
       "reponse": "Oui, vous pouvez présenter les documents remis par la société à la personne accompagnée, à condition de les montrer tels qu'ils sont, sans les modifier.",
       "sources": [
         {

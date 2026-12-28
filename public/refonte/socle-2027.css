@@ -16,8 +16,8 @@
   font-style: normal;
   font-display: swap;
 }
-/* Pages déjà en ligne (accueil, journee-ia, tarifs) exclues : leur rendu ne change pas. */
-.p27:not([data-page="accueil"]):not([data-page="journee-ia"]):not([data-page="tarifs"]) {
+/* journee-ia et tarifs : police déclarée dans leur propre feuille. L'accueil la prend ici (titres en 800). */
+.p27:not([data-page="journee-ia"]):not([data-page="tarifs"]) {
   --font-sans: "Manrope 2027", "Manrope Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
 }
 .p27 {

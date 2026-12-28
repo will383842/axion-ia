@@ -874,12 +874,12 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "audit",
     q: "Qu’est-ce qu’un audit IA d’entreprise\u00a0?",
     reponse: [
-      "Un audit IA d’entreprise est un diagnostic qui cartographie vos processus existants, identifie les opportunités d’automatisation ou d’assistance par l’IA, les scores sur deux axes (ROI estimé et complexité technique), chiffre chacune en effort, coût et délai, puis livre un plan de mise en place priorisé.",
+      "Un audit IA d’entreprise est un diagnostic qui cartographie vos processus existants, identifie les opportunités d’automatisation ou d’assistance par l’IA, les note sur deux critères (gain attendu et difficulté technique), chiffre chacune en effort, coût et délai, puis livre un plan de mise en place priorisé.",
       "Il existe deux niveaux : l’audit ciblé, pour un service, et l’audit stratégique, pour plusieurs services.",
       "Le livrable est toujours un document écrit, accompagné d’une restitution orale. Chaque recommandation est cadrée RGPD (où sont les données, qui y accède, sur quelle base juridique).",
     ],
     points: [
-      "Cartographie des processus, puis scoring ROI et complexité de chaque opportunité",
+      "Cartographie des processus, puis note de gain et de difficulté pour chaque piste",
       "Deux niveaux : audit ciblé (un service), audit stratégique (plusieurs services)",
       "Livrable écrit, plus une restitution",
       "Chaque recommandation cadrée RGPD : où sont les données, qui y accède",
@@ -903,12 +903,12 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Cartographie des processus",
         detail:
-          "Entretiens terrain et collecte documentaire : quels chronophages, quelle volumétrie, quels outils en place, quelles frictions réelles.",
+          "Entretiens terrain et collecte documentaire : quelles tâches prennent du temps, à quels volumes, quels outils en place, quelles frictions réelles.",
       },
       {
-        titre: "Scoring et chiffrage",
+        titre: "Notation et chiffrage",
         detail:
-          "Chaque opportunité IA reçoit un score ROI et complexité, puis un chiffrage en effort, coût et délai de mise en place.",
+          "Chaque opportunité IA reçoit une note de gain et de difficulté, puis un chiffrage en effort, coût et délai de mise en place.",
       },
       {
         titre: "Plan priorisé et restitution",
@@ -1051,12 +1051,12 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "audit",
     q: "Comment choisir son accompagnement en IA\u00a0?",
     reponse: [
-      "Quatre critères suffisent à trancher. Premièrement, le cabinet intervient-il sur site, avec vos données réelles et vos propres dossiers, ou se contente-t-il de slides ? Deuxièmement, livre-t-il un ROI chiffré et mesurable, ou des promesses qualitatives ? Troisièmement, maîtrise-t-il plusieurs modèles (ChatGPT, Claude, Gemini, et des modèles ouverts comme Llama ou Mistral déployables chez vous) ou n’est-il que le revendeur d’un seul outil ? Quatrièmement, livre-t-il une solution documentée, que vos équipes peuvent exploiter seules ?",
-      "Axion-IA.com répond positivement aux quatre. Deux vérifications supplémentaires font la différence à l’usage. Demandez enfin ce qui reste chez vous à la fin : le rapport, les consignes testés et les méthodes doivent vous appartenir.",
+      "Quatre critères suffisent à trancher. Premièrement, le cabinet intervient-il sur site, avec vos données réelles et vos propres dossiers, ou se contente-t-il de slides ? Deuxièmement, livre-t-il un gain chiffré et mesurable, ou des promesses qualitatives ? Troisièmement, maîtrise-t-il plusieurs modèles (ChatGPT, Claude, Gemini, et des modèles ouverts comme Llama ou Mistral déployables chez vous) ou n’est-il que le revendeur d’un seul outil ? Quatrièmement, livre-t-il une solution documentée, que vos équipes peuvent exploiter seules ?",
+      "Axion-IA.com répond positivement aux quatre. Une dernière vérification fait la différence à l’usage : demandez ce qui reste chez vous à la fin. Le rapport, les méthodes et les consignes testées doivent vous appartenir.",
     ],
     points: [
       "Sur site avec vos données réelles, pas une démonstration générique",
-      "Un ROI chiffré et mesurable, pas des promesses qualitatives",
+      "Un gain chiffré et mesurable, pas des promesses vagues",
       "Plusieurs modèles maîtrisés, pas le revendeur d’un seul outil",
       "Une solution documentée, exploitable en autonomie par vos équipes",
     ],
@@ -1829,7 +1829,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       "Cas d’usage priorisés, chacun avec ROI et temps gagné estimés",
       "Outils et architecture recommandés, cadrés RGPD et souveraineté",
       "Feuille de route séquencée",
-      "Annexes selon le format : consignes testés, quick-wins, roadmap, gouvernance",
+      "Annexes selon le format : consignes testées, quick-wins, roadmap, gouvernance",
     ],
     chiffres: [
       {
