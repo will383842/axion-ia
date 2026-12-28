@@ -85,6 +85,10 @@ vi.mock("@/server/content-gen/campaigns/lancement", async (reel) => ({
   noterReprise: (...a: unknown[]) => noter(...a),
   retirerAncienRepetable: (...a: unknown[]) => retirer(...a),
 }));
+const remettre = vi.hoisted(() => vi.fn(async () => 0));
+vi.mock("@/server/content-gen/campaigns/reprise-reportes", () => ({
+  remettreEnFileReportes: remettre,
+}));
 vi.mock("@/server/content-gen/shared/activity-log", () => ({
   logActivity: (...a: unknown[]) => journal(...a),
 }));
@@ -359,6 +363,7 @@ describe("confirmerLancement — succès", () => {
         changes: { statut: "running", rythmeDemande: 10, rythmeReel: 4 },
       }),
     );
+    expect(remettre).toHaveBeenCalledWith(ID);
   });
 
   it("deux envois simultanés : un seul lancement", async () => {

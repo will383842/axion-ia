@@ -594,3 +594,25 @@ describe("plafond, budget, base, journaux", () => {
       expect(tout).not.toContain(interdit);
   });
 });
+
+describe("dossiers d'essai", () => {
+  const ESSAI = { noteInterne: "ESSAI recette 28/12 : dossier d'essai" };
+
+  it("photo déjà acquittée puis marqué essai : aucun indicateur ne part", async () => {
+    Object.assign(h.etat.apporteurs[0]!, ESSAI);
+    apporteur(2);
+    await passage();
+    expect(references()).toEqual([refDe(2)]);
+    expect(note(1)).toBeNull();
+  });
+
+  it("marqué essai entre la préparation et l'envoi : rien ne part", async () => {
+    apporteur(2);
+    fetchMock.mockImplementationOnce(async () => {
+      for (const a of h.etat.apporteurs) Object.assign(a, ESSAI);
+      return ok("cree");
+    });
+    await passage();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});

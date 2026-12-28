@@ -55,7 +55,13 @@ describe("piecesDeposables à l'état a_verifier", () => {
     ).toEqual(["identite", "immatriculation"]);
   });
   it("les autres états sont inchangés", () => {
-    expect(piecesDeposables("signe", ["identite"])).toEqual(["vigilance", "immatriculation"]);
+    // Signé : une identité refusée se redépose (liste calculée côté serveur) ; jamais le RIB.
+    expect(piecesDeposables("signe")).toEqual(["vigilance", "immatriculation"]);
+    expect(piecesDeposables("signe", ["identite", "rib"])).toEqual([
+      "vigilance",
+      "immatriculation",
+      "identite",
+    ]);
     expect(piecesDeposables("modifiable")).toEqual(["identite", "rib", "rc_pro"]);
   });
 });

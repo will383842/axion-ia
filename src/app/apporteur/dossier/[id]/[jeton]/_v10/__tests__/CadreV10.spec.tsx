@@ -405,9 +405,9 @@ describe("CadreV10 : la charte (lot DESIGN 1)", () => {
   it("les styles du nouveau dessin ne touchent jamais l'espace actuel : tous sous [data-cadre-v10]", () => {
     const css = readFileSync(join(process.cwd(), "src/app/apporteur/espace-apporteur.css"), "utf8");
     const neuf = css.slice(css.indexOf("NOUVEL espace : le dessin")).replace(/^[\s\S]*?\*\//, "");
-    const selecteurs = [...neuf.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{/g)].map((m) =>
-      m[1]!.trim(),
-    );
+    // Une règle « @media » n'est pas un sélecteur : on l'ouvre et on contrôle ce qu'elle contient.
+    const regles = neuf.replace(/\/\*[\s\S]*?\*\//g, "").replace(/@media[^{]*\{/g, "");
+    const selecteurs = [...regles.matchAll(/([^{}]+)\{/g)].map((m) => m[1]!.trim());
     expect(selecteurs.length).toBeGreaterThan(5);
     for (const s of selecteurs) expect(s).toMatch(/^(@font-face$|\[data-cadre-v10\] )/);
   });

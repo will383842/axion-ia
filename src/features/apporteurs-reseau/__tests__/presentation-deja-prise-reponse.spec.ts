@@ -8,6 +8,7 @@ const h = vi.hoisted(() => ({
   attente: "en_attente" as "en_attente" | "file_complete",
   envoyes: [] as Array<Record<string, unknown>>,
   envoi: "envoye" as string,
+  ligneAttente: null as { id: string } | null,
 }));
 
 vi.mock("server-only", () => ({}));
@@ -62,6 +63,7 @@ vi.mock("@/lib/prisma", () => {
         },
       }),
     },
+    declarationEnAttente: { findUnique: async () => h.ligneAttente },
     presentationReservation: { findMany: async () => [], create: async () => ({}) },
     apporteurAvenant: { findFirst: async () => null, findMany: async () => [] },
     priseEnChargeSociete: { findMany: async () => h.prises },
@@ -71,7 +73,7 @@ vi.mock("@/lib/prisma", () => {
   return { prisma: { ...api, $transaction: async (f: (t: unknown) => unknown) => f(api) } };
 });
 
-import { creerPresentation } from "../presentations";
+import { creerPresentation, renvoyerReponse } from "../presentations";
 import { D } from "./prise-en-charge-faux";
 
 const saisie = {
@@ -100,6 +102,7 @@ beforeEach(() => {
   h.attente = "en_attente";
   h.envoyes = [];
   h.envoi = "envoye";
+  h.ligneAttente = null;
 });
 
 describe("entreprise déjà prise en charge : l'apporteur reçoit « pas disponible »", () => {
@@ -137,5 +140,48 @@ describe("entreprise déjà prise en charge : l'apporteur reçoit « pas disponi
     h.envoi = "indisponible";
     const r = await creerPresentation(saisie, D("2026-11-20T10:00:00Z"));
     expect(r.ok).toBe(true);
+  });
+});
+
+describe("renvoi d'un e-mail de réponse non parti", () => {
+  const options = { civilite: "" as const, nomFamille: "" };
+
+  it("même gabarit, même clé d'envoi, attente relue en base", async () => {
+    h.ligneAttente = { id: "a" };
+    const r = await renvoyerReponse("NEW", "pas_disponible", options);
+    expect(r.ok).toBe(true);
+    expect(h.envoyes).toHaveLength(1);
+    expect(h.envoyes[0]).toMatchObject({
+      gabarit: "apporteur-presentation-refusee",
+      jobId: "apporteur-presentation-refusee-NEW",
+    });
+    expect(h.envoyes[0]!.payload).toMatchObject({ attente: "conservee" });
+  });
+
+  it("réponse qui ne correspond pas au statut : rien ne part", async () => {
+    expect((await renvoyerReponse("NEW", "hors_champ", options)).ok).toBe(false);
+    expect((await renvoyerReponse("NEW", "bien_recu", options)).ok).toBe(false);
+    expect(h.envoyes).toEqual([]);
+  });
+
+  it("toujours en panne : le dit, sans succès", async () => {
+    h.envoi = "indisponible";
+    expect((await renvoyerReponse("NEW", "deja_connue", options)).ok).toBe(false);
+  });
+});
+
+describe("e-mail de réponse qui ne partira jamais : pas de « Renvoyer », pas de code", () => {
+  const options = { civilite: "" as const, nomFamille: "" };
+
+  it.each([
+    ["fiche-retiree", "retiré du réseau"],
+    ["retenu", "adresse est bloquée"],
+  ])("%s : dit en clair", async (envoi, attendu) => {
+    h.envoi = envoi;
+    h.ligneAttente = { id: "a" };
+    const r = await renvoyerReponse("NEW", "pas_disponible", options);
+    expect(r.ok).toBe(false);
+    expect(r.message).toContain(attendu);
+    expect(r.message).not.toContain(envoi);
   });
 });

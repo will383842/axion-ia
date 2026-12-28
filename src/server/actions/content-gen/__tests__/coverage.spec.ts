@@ -123,6 +123,11 @@ vi.mock("bullmq", () => ({
   })),
 }));
 
+const remettreMock = vi.hoisted(() => vi.fn(async () => 0));
+vi.mock("@/server/content-gen/campaigns/reprise-reportes", () => ({
+  remettreEnFileReportes: remettreMock,
+}));
+
 // Mock activity-log helper (logActivity).
 vi.mock("@/server/content-gen/shared/activity-log", () => ({
   logActivity: vi.fn(async () => undefined),
@@ -198,6 +203,9 @@ describe("resumeCampaign — S+4-F bypass fix (audit 06 §8.9 P1-1)", () => {
     expect(auditCall.data.settingKey).toBe("campaign_pause_history");
     expect(auditCall.data.actorUserId).toBe(SESSION.user.id);
     expect(auditCall.data.actorEmail).toBe(SESSION.user.email);
+
+    // Les articles reportés de la campagne reviennent en file.
+    expect(remettreMock).toHaveBeenCalledWith("campaign-1");
 
     // 4. Campagne resumée (update status='running', pausedAt=null).
     expect(campaignUpdateMock).toHaveBeenCalled();

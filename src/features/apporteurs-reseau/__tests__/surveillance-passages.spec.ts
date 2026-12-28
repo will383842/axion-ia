@@ -60,7 +60,11 @@ beforeEach(() => {
 
 describe("seuils", () => {
   it("26 h pour le quotidien, 3 h pour l'horaire", () => {
-    expect(SEUIL_HEURES).toEqual({ "reseau-quotidien": 26, "reseau-facturation": 3 });
+    expect(SEUIL_HEURES).toEqual({
+      "reseau-quotidien": 26,
+      "reseau-facturation": 3,
+      "reponses-entrantes": 2,
+    });
     expect(enRetard(new Date(MAINT.getTime() - 25 * H), "reseau-quotidien", MAINT)).toBe(false);
     expect(enRetard(new Date(MAINT.getTime() - 27 * H), "reseau-quotidien", MAINT)).toBe(true);
     expect(enRetard(new Date(MAINT.getTime() - 2 * H), "reseau-facturation", MAINT)).toBe(false);
@@ -206,5 +210,23 @@ describe("passage des demandes (toutes les 5 min, seuil 20 min)", () => {
     await noterPassageReussi("demandes-reprise", retardDe(25, MAINT));
     expect(await verifierPassageDemandes(MAINT)).toBe(false);
     expect(await verifierPassageDemandes(MAINT)).toBe(true);
+  });
+});
+
+describe("relevé des e-mails des apporteurs (2 h)", () => {
+  const passageArgent = async () => {
+    await noterPassageReussi("reseau-quotidien", new Date(MAINT.getTime() - 1 * H));
+    await noterPassageReussi("reseau-facturation", new Date(MAINT.getTime() - 1 * H));
+  };
+
+  it("jamais relevé et jamais en échec : silence", async () => {
+    await passageArgent();
+    expect(await verifierPassages(MAINT)).toEqual([]);
+  });
+
+  it("dernier relevé réussi à plus de 2 h : alerte", async () => {
+    await passageArgent();
+    await noterPassageReussi("reponses-entrantes", new Date(MAINT.getTime() - 3 * H));
+    expect(await verifierPassages(MAINT)).toEqual(["reponses-entrantes"]);
   });
 });

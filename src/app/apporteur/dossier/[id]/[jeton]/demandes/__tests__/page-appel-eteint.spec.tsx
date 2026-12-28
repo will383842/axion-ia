@@ -161,3 +161,27 @@ describe("case du rappel pour une demande d'appel", () => {
     expect(await rendre()).not.toContain(CASE);
   });
 });
+
+describe("retour de la case de rappel (espace actuel)", () => {
+  const CASE = "Recevoir un rappel une heure avant la fin d";
+  const rendreAvec = async (geste: string) =>
+    renderToStaticMarkup(
+      await DemandesPage({ params, searchParams: Promise.resolve({ geste } as never) }),
+    );
+
+  it("le message est près de la case, après la liste, et une seule fois", async () => {
+    h.demandes = [demandeAppel];
+    h.emailsAppel = true;
+    const html = await rendreAvec("rappel_enregistre");
+    const message = html.indexOf('id="retour-rappel"');
+    expect(message).toBeGreaterThan(html.indexOf(`id="demande-${demandeAppel.id}"`));
+    expect(html.indexOf(CASE)).toBeGreaterThan(message);
+    expect(html.match(/id="retour-rappel"/g)).toHaveLength(1);
+  });
+  it("lecture des demandes en panne : le message s'affiche quand même", async () => {
+    h.demandes = null;
+    h.existe = true;
+    const html = await rendreAvec("rappel_echec");
+    expect(html).toContain('id="retour-rappel"');
+  });
+});

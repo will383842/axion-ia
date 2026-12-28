@@ -25,7 +25,7 @@ import {
   type IProvider,
 } from "./IProvider";
 import { withRetry } from "../lib/retry";
-import { assertCostCapAvailable, trackCost } from "../lib/cost-tracker";
+import { assertCostCapAvailable, erreurSiCoupeParPlafond, trackCost } from "../lib/cost-tracker";
 import { ESTIMATION_APPEL_JOB_USD, avecReservationJob } from "./plafond-job";
 import { readProviderConfig } from "../lib/config-reader";
 
@@ -152,6 +152,8 @@ const perplexityBase: IProvider = {
 
     const config = await readProviderConfig("perplexity");
     if (!config.enabled) {
+      const plafond = await erreurSiCoupeParPlafond("perplexity");
+      if (plafond) throw plafond;
       throw new ProviderError(
         "Perplexity provider disabled in DB",
         "auth_failed",

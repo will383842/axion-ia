@@ -18,6 +18,7 @@
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { reservationsDeCandidats } from "@/features/admin-calendly/candidats";
+import { FILTRE_HORS_APPORTEUR_PRISMA } from "@/features/admin-submissions/query";
 import type { InboxChannel } from "./types";
 
 // Le tag vit dans un module sans dépendance (`./cache-tags`) : les Server
@@ -68,6 +69,8 @@ async function computeInboxActionCounts(masque: boolean): Promise<InboxActionCou
           deletedAt: null,
           replyCount: 0,
           status: { notIn: ["processed", "archived"] },
+          // Les candidats apporteurs ont leur liste : « Tous les messages » ne les montre pas.
+          AND: [FILTRE_HORS_APPORTEUR_PRISMA],
         },
       })
       .catch(() => 0),

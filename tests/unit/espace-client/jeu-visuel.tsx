@@ -128,7 +128,7 @@ const accueil = (p: Partial<AccueilProps>): ReactElement => (
     ouvertes={[]}
     terminees={[]}
     toutesHref="/exemple/prestations"
-    offresHref="/fr/tarifs"
+    offresHref="/fr#offre"
     {...p}
   />
 );
