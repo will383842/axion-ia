@@ -8,7 +8,12 @@ import { modeleAffiche } from "@/features/apporteurs-reseau/challenge-affiche";
 import { LIBELLES_AFFICHE as L } from "@/features/apporteurs-reseau/challenge-affiche-libelles";
 import type { VueEncartChallenge } from "@/features/apporteurs-reseau/challenge-donnees";
 import { phrasesDeLEncart } from "@/features/apporteurs-reseau/challenge-encart";
-import { jourEnLettres, montantEnLettres } from "@/features/apporteurs-reseau/challenge-regles";
+import {
+  jourEnLettres,
+  LIBELLE_PRODUIT,
+  LIBELLE_PRODUIT_PLURIEL,
+  montantEnLettres,
+} from "@/features/apporteurs-reseau/challenge-regles";
 
 import type { AfficheEspace } from "../challenge/EncartChallenge";
 import type { ContexteEspace } from "../_vues/contexte";
@@ -24,12 +29,15 @@ import { Case, Mosaique } from "./blocs/Mosaique";
 import { Pastille, type TonPastille } from "./blocs/Pastille";
 import { CarteChallengeV10 } from "./challenge/CarteChallengeV10";
 import type { ChallengeVu } from "./challenge/lecture";
+import { Icone } from "./icones";
+import { TEXTES_ACCUEIL_V10 as A } from "./textes-v10/accueil";
 import { premierDuMois, TEXTES_CHALLENGE_V10 as T } from "./textes-v10/challenge";
 import { TEXTES_VUE_CHALLENGE_V10 as V } from "./textes-v10/vue-challenge";
 
 const LIEN =
   "inline-flex min-h-[48px] items-center gap-2 text-[18px] font-bold underline underline-offset-4";
-const RESUME = "min-h-[48px] cursor-pointer py-3 text-[18px] font-bold";
+const RESUME =
+  "bg-paper text-fg flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-5 py-3 text-[18px] font-extrabold shadow-[var(--sb-ombre)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-solid focus-visible:outline-[var(--color-mocha)] [&::-webkit-details-marker]:hidden";
 const PRIME_ENREGISTREE: ReadonlySet<string> = new Set(["enregistree", "validee", "versee"]);
 
 interface Entree {
@@ -70,6 +78,87 @@ function debutEnLettres(debutLe: string, finLe: string): string {
   return premierDuMois(memeMois ? (dit.split(" ")[0] ?? dit) : dit);
 }
 
+/** Le résumé d'un repli natif : une carte et son chevron. */
+function Resume({ children }: { children: React.ReactNode }) {
+  return (
+    <summary className={RESUME}>
+      {children}
+      <svg
+        viewBox="0 0 24 24"
+        className="text-terracotta size-6 shrink-0 group-open:rotate-180"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M6 9l6 6 6-6" />
+      </svg>
+    </summary>
+  );
+}
+
+/** Hauteur de chaque niveau sur ordinateur : le rang, jamais une mesure de ce que fait la personne. */
+const HAUTEURS = [
+  "min-[1100px]:min-h-[84px]",
+  "min-[1100px]:min-h-[116px]",
+  "min-[1100px]:min-h-[148px]",
+  "min-[1100px]:min-h-[180px]",
+];
+
+interface NiveauVu {
+  marche: number;
+  seuil: number;
+  montantHtCents: number;
+  atteint: boolean;
+  versee: boolean;
+}
+
+/** Les niveaux, du plus bas au plus haut. Chaque montant est un total, lu tel quel. */
+function Niveaux({
+  niveaux,
+  produit,
+  surEncre,
+}: {
+  niveaux: readonly NiveauVu[];
+  produit: VueEncartChallenge["produit"];
+  surEncre: boolean;
+}) {
+  return (
+    <div className="grid gap-2">
+      <ol
+        data-niveaux=""
+        className="grid gap-2 min-[1100px]:auto-cols-fr min-[1100px]:grid-flow-col min-[1100px]:items-end"
+      >
+        {niveaux.map((n, i) => (
+          <li
+            key={n.marche}
+            data-niveau={n.atteint ? "atteint" : "neutre"}
+            className={`flex min-h-[48px] flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-2xl px-4 py-3 font-bold min-[1100px]:flex-col min-[1100px]:items-start ${HAUTEURS[Math.min(i, HAUTEURS.length - 1)]} ${
+              n.atteint
+                ? "text-ink bg-[var(--color-pep-vert-light)]"
+                : surEncre
+                  ? "bg-mocha-soft text-mocha-fg"
+                  : "bg-mocha text-mocha-fg"
+            }`}
+          >
+            <span className="inline-flex items-center gap-2">
+              {n.atteint ? <Icone nom="coche" taille={22} /> : null}
+              {n.atteint ? <span className="sr-only">{T.niveauAtteint} : </span> : null}
+              {n.seuil} {(n.seuil === 1 ? LIBELLE_PRODUIT : LIBELLE_PRODUIT_PLURIEL)[produit]}
+              {n.versee ? ` · ${V.niveauVerse}` : null}
+            </span>
+            <span className="whitespace-nowrap">{montantEnLettres(n.montantHtCents)} HT</span>
+          </li>
+        ))}
+      </ol>
+      <p>{V.totaux}</p>
+    </div>
+  );
+}
+
 function Tuile({ feuille, texte }: { feuille: React.ReactNode; texte: string }) {
   return (
     <Case largeur={4}>
@@ -104,7 +193,14 @@ function Challenge({
     ligne.totalEnregistreHtCents !== null &&
     PRIME_ENREGISTREE.has(ligne.prime?.etat ?? "");
   const sansDate = !c || c.recompenses === null || c.recompenses.length > 0;
-  const versement = ligne?.versement;
+  // Même source que la carte : la date est sur le niveau atteint le plus haut ; `versement` ne la porte que
+  // pour un montant corrigé ou un challenge suspendu.
+  const atteintes = (ligne?.marches ?? []).filter((x) => x.etat !== "neutre");
+  const plusHaute = atteintes.reduce<(typeof atteintes)[number] | null>(
+    (a, b) => (a === null || b.marche > a.marche ? b : a),
+    null,
+  );
+  const versement = ligne?.corrigee || vue.suspendu ? ligne?.versement : plusHaute;
   const verseeLe = sansDate ? null : (versement?.verseeLe ?? null);
   const aVerserLe =
     !sansDate &&
@@ -113,6 +209,8 @@ function Challenge({
     versement.verseeAuPlusTard >= c.aujourdhui
       ? versement.verseeAuPlusTard
       : null;
+  // Un niveau plus bas déjà viré : le total en grand n'est pas tout entier à venir.
+  const partVersee = enregistree && !verseeLe && atteintes.some((x) => x.verseeLe !== null);
   const debutLe = (premiersPas ? ligne?.periode.debutLe : null) ?? vue.debutLe;
   const finPrevue = (premiersPas ? ligne?.periode.finLe : null) ?? vue.finLe;
   const finLe = c?.arreteLe && c.arreteLe < finPrevue ? c.arreteLe : finPrevue;
@@ -127,6 +225,20 @@ function Challenge({
   const regle = !vue.suspendu && !premiersPas && !etapesPassees;
   const publiee = regle && !fini && !ligne?.prime;
   const m = regle ? modeleAffiche(vue) : null;
+  // Les niveaux en images : ceux de la carte. Rien d'atteint et plus rien à portée : aucun montant.
+  const paliers = c?.paliers ?? vue.niveaux?.map((n, i) => ({ marche: i + 1, ...n })) ?? [];
+  const voirNeutres = regle && !c?.arreteLe && (publiee || enregistree);
+  const parMarche = new Map(atteintes.map((x) => [x.marche, x]));
+  const niveaux: NiveauVu[] =
+    vue.suspendu || paliers.length < 2
+      ? []
+      : paliers
+          .filter((p) => voirNeutres || (enregistree && parMarche.has(p.marche)))
+          .map((p) => ({
+            ...p,
+            atteint: parMarche.has(p.marche),
+            versee: !!parMarche.get(p.marche)?.verseeLe,
+          }));
   const montant = enregistree
     ? montantEnLettres(ligne!.totalEnregistreHtCents!)
     : publiee
@@ -150,6 +262,7 @@ function Challenge({
   const cases =
     m && !vue.niveaux && m.seuil.dessiner && (publiee || enregistree) ? m.seuil.nombre : 0;
   const alertes = [
+    enregistree && c?.arreteLe ? T.arrete(jourEnLettres(c.arreteLe, true)) : null,
     ligne?.prime?.etat === "non_retenue" ? T.refusee : null,
     ligne?.prime?.etat === "en_verification" && !avenant ? T.enVerification : null,
     avenant,
@@ -168,15 +281,17 @@ function Challenge({
   const affiche = enAffiche && !vue.suspendu && !premiersPas;
   const virement = m?.etapes[3];
   const delai = /^Sous (\d+) jours$/.exec(virement?.quand ?? "");
-  const idTitre = `ecran-challenge-${vue.id}`;
+  // Les niveaux sont montrés un par un : la phrase ne les redit pas.
+  const pour = m
+    ? niveaux.length > 0
+      ? `${m.hero.pour.avant.replace(/^en tout, /, "")} ${m.hero.pour.pastille} ${m.hero.pour.apres.split(" Les niveaux :")[0]}`
+      : `${m.hero.pour.avant} ${m.hero.pour.pastille} ${m.hero.pour.apres}`
+    : null;
 
   return (
-    <section aria-labelledby={idTitre} data-ecran-challenge={vue.id} className="mt-6 grid gap-3">
+    <section aria-label={vue.titre} data-ecran-challenge={vue.id} className="mt-6 grid gap-3">
       <BlocTete fond={fond} titre={mots.join(" ")} {...(accent ? { accent } : {})} niveau={2}>
         <div className="grid w-full min-w-0 gap-3">
-          <span id={idTitre} className="sr-only">
-            {vue.titre}
-          </span>
           <Pastille mot={etat} ton={ton} icone={enregistree ? "coche" : "horloge"} />
           {vue.suspendu || premiersPas || etapesPassees ? (
             <p>
@@ -190,54 +305,66 @@ function Challenge({
               )}
             </p>
           ) : null}
-          {cases > 0 && m ? <p className="font-bold">{m.hero.pour.pastille}</p> : null}
-          {cases > 0 ? (
-            <ol aria-hidden="true" className="grid max-w-md grid-cols-5 gap-2" data-cases="">
-              {Array.from({ length: cases }, (_, i) => (
-                <li
-                  key={i}
-                  className={`flex min-h-[48px] items-center justify-center rounded-2xl text-[18px] font-extrabold ${
-                    enregistree
-                      ? "text-ink bg-[var(--color-pep-vert-light)]"
-                      : "bg-mocha text-mocha-fg"
-                  }`}
+          <div
+            className={`grid gap-3 ${cases > 0 ? "min-[1240px]:grid-cols-2 min-[1240px]:items-center" : ""}`}
+          >
+            {cases > 0 && m ? (
+              <div className="grid gap-3">
+                <p className="font-bold">{m.hero.pour.pastille}</p>
+                <ol aria-hidden="true" className="grid max-w-md grid-cols-5 gap-2" data-cases="">
+                  {Array.from({ length: cases }, (_, i) => (
+                    <li
+                      key={i}
+                      className={`flex min-h-[48px] items-center justify-center rounded-2xl text-[18px] font-extrabold ${
+                        enregistree
+                          ? "text-ink bg-[var(--color-pep-vert-light)]"
+                          : "bg-mocha text-mocha-fg"
+                      }`}
+                    >
+                      {enregistree ? "✓" : i + 1}
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ) : null}
+            {montant ? (
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <Bloc
+                  fond="encre"
+                  className="min-w-0 flex-1 basis-60"
+                  decor={
+                    // Prime enregistrée : la date prend la place du dessin, comme sur la maquette.
+                    enregistree ? null : (
+                      <Trophee coupe="var(--color-pep-safran)" etoile="var(--color-mocha)" />
+                    )
+                  }
                 >
-                  {enregistree ? "✓" : i + 1}
-                </li>
-              ))}
-            </ol>
+                  <p data-montant="">
+                    <Montant taille={taille} texte={montant} unite="HT" />
+                  </p>
+                  <p className="max-w-[32ch] font-bold">
+                    {partVersee ? V.partVersee : enregistree || vue.niveaux ? V.enTout : V.uneFois}
+                  </p>
+                </Bloc>
+                {enregistree && (verseeLe || aVerserLe) ? (
+                  <div className="grid justify-items-center gap-1">
+                    <span className="font-bold">
+                      {verseeLe ? V.versee : partVersee ? V.reste : V.versement}
+                    </span>
+                    <Feuille
+                      entete={verseeLe ? V.verseeLe : V.auPlusTard}
+                      jour={(verseeLe ?? aVerserLe)!}
+                      ton="vert"
+                    />
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+          {niveaux.length > 0 ? (
+            <Niveaux niveaux={niveaux} produit={vue.produit} surEncre={fond === "encre"} />
           ) : null}
-          {montant ? (
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <Bloc
-                fond="encre"
-                className="min-w-0 flex-1 basis-60"
-                decor={<Trophee coupe="var(--color-pep-safran)" etoile="var(--color-mocha)" />}
-              >
-                <p data-montant="">
-                  <Montant taille={taille} texte={montant} unite="HT" />
-                </p>
-                <p className="max-w-[32ch] font-bold">
-                  {enregistree || vue.niveaux ? V.enTout : V.uneFois}
-                </p>
-              </Bloc>
-              {enregistree && (verseeLe || aVerserLe) ? (
-                <div className="grid justify-items-center gap-1">
-                  <span className="font-bold">{verseeLe ? V.versee : V.versement}</span>
-                  <Feuille
-                    entete={verseeLe ? V.verseeLe : V.auPlusTard}
-                    jour={(verseeLe ?? aVerserLe)!}
-                    ton="vert"
-                  />
-                </div>
-              ) : null}
-            </div>
-          ) : null}
-          {publiee && m ? (
-            <p data-pour="">
-              {premierDuMois(`${m.hero.pour.avant} ${m.hero.pour.pastille} ${m.hero.pour.apres}`)}
-            </p>
-          ) : null}
+          {publiee && pour ? <p data-pour="">{premierDuMois(pour)}</p> : null}
           {publiee && vue.prixMinimum ? <p>{T.prixMinimum}</p> : null}
           {publiee && vue.nonCumulAuReglement ? <p>{T.nonCumul}</p> : null}
           {lots.map((r, i) => (
@@ -324,15 +451,17 @@ function Challenge({
       </div>
 
       {c ? (
-        <details data-detail="">
-          <summary className={`${RESUME} text-terracotta-deep`}>{V.detail}</summary>
-          <CarteChallengeV10 c={c} contexte={contexte} />
+        <details data-detail="" className="group">
+          <Resume>{V.detail}</Resume>
+          <div className="mt-2">
+            <CarteChallengeV10 c={c} contexte={contexte} />
+          </div>
         </details>
       ) : null}
       {m ? (
-        <details data-marche="">
-          <summary className={`${RESUME} text-terracotta-deep`}>{V.marche}</summary>
-          <Bloc fond="blanc">
+        <details data-marche="" className="group">
+          <Resume>{V.marche}</Resume>
+          <Bloc fond="blanc" className="mt-2">
             <p>{m.seuil.note}</p>
             <ol className="grid gap-2">
               {m.etapes.map((e) => (
@@ -368,12 +497,15 @@ export function VueChallengeV10({
   affiche,
   challenges,
   aAccepter,
+  suiviEnPanne = false,
 }: {
   contexte: ContexteEspace;
   base: string;
   affiche: AfficheEspace | null;
   challenges: readonly ChallengeVu[] | null;
   aAccepter: ReadonlyArray<{ id: string; titre: string }>;
+  /** Le suivi est allumé mais ne se lit pas : une prime enregistrée peut manquer, l'écran le dit. */
+  suiviEnPanne?: boolean;
 }) {
   const vus = new Map((challenges ?? []).map((c) => [c.vue.id, c]));
   const enCours = affiche?.enCours ? [affiche.enCours, ...(affiche.enCours.autres ?? [])] : [];
@@ -413,12 +545,18 @@ export function VueChallengeV10({
       {entrees.map((e, i) => (
         <Challenge key={e.vue.id} entree={e} rang={i} contexte={contexte} base={base} />
       ))}
+      {suiviEnPanne && !affiche?.indisponible ? (
+        <div className="mt-4 grid gap-3" data-suivi-en-panne="">
+          <p>{V.suiviEnPanne}</p>
+          <EtatErreur href={`${base}/challenge`} />
+        </div>
+      ) : null}
       {affiche?.indisponible ? (
         <div className="mt-4 grid gap-3">
           <p>{L.indisponible}</p>
           <EtatErreur href={`${base}/challenge`} />
         </div>
-      ) : entrees.length === 0 ? (
+      ) : entrees.length === 0 && !suiviEnPanne ? (
         <div className="mt-5">
           <Bloc fond="sable" decor={<Trophee />} className="min-h-[140px]">
             <p className="font-bold">{L.aucun}</p>
@@ -426,8 +564,8 @@ export function VueChallengeV10({
         </div>
       ) : null}
       {termines.length > 0 ? (
-        <details className="mt-4">
-          <summary className={`${RESUME} text-terracotta-deep`}>{T.termines}</summary>
+        <details className="group mt-4">
+          <Resume>{T.termines}</Resume>
           <div className="mt-2 grid gap-3">
             {termines.map((c) => (
               <CarteChallengeV10 key={c.vue.id} c={c} contexte={contexte} />
@@ -435,6 +573,11 @@ export function VueChallengeV10({
           </div>
         </details>
       ) : null}
+      <p className="mt-3">
+        <a href={`${base}/challenge/reglements`} className={`${LIEN} text-terracotta-deep`}>
+          {A.reglementsPasses} →
+        </a>
+      </p>
     </div>
   );
 }

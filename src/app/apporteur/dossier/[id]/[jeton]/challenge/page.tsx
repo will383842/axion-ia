@@ -15,6 +15,7 @@ import { reglementsAAccepter } from "@/features/apporteurs-reseau/acceptation-re
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-espace";
+import { challengesPaliersActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-paliers";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import { signalerErreurReseau } from "@/features/apporteurs-reseau/signaler";
@@ -90,6 +91,7 @@ export default async function ChallengePage({
           affiche={affiche}
           challenges={challenges}
           aAccepter={aAccepter}
+          suiviEnPanne={challenges === null && challengesPaliersActifs()}
         />
       ) : (
         <>

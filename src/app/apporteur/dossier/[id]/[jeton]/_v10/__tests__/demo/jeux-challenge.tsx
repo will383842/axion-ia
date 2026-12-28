@@ -1,5 +1,8 @@
 /** Jeux INVENTÉS de l'écran « Challenge » du nouvel espace (essais et captures). */
-import type { LigneAvancement } from "@/features/apporteurs-reseau/challenge-avancement";
+import type {
+  LigneAvancement,
+  MarcheAvancement,
+} from "@/features/apporteurs-reseau/challenge-avancement";
 import type { VueEncartChallenge } from "@/features/apporteurs-reseau/challenge-donnees";
 
 import type { ChallengeVu } from "../../challenge/lecture";
@@ -33,6 +36,22 @@ export const ligne = (p: Partial<LigneAvancement> = {}): LigneAvancement => ({
   ...p,
 });
 
+export const marche = (
+  n: number,
+  seuil: number,
+  montantHtCents: number,
+  p: Partial<MarcheAvancement> = {},
+): MarcheAvancement => ({
+  marche: n,
+  seuil,
+  montantHtCents,
+  etat: "neutre",
+  validableAPartirDe: null,
+  verseeAuPlusTard: null,
+  verseeLe: null,
+  ...p,
+});
+
 export const vu = (p: Partial<ChallengeVu> = {}): ChallengeVu => ({
   vue: DECEMBRE,
   moment: "en_cours",
@@ -53,9 +72,8 @@ export const GAGNE = vu({
   avancement: ligne({
     totalEnregistreHtCents: 123400,
     prime: { etat: "validee" } as LigneAvancement["prime"],
-    versement: { verseeLe: null, verseeAuPlusTard: "2027-02-11" } as NonNullable<
-      LigneAvancement["versement"]
-    >,
+    // Forme rendue par `challenge-avancement` : la date est sur le niveau, jamais dans `versement`.
+    marches: [marche(1, 10, 123400, { etat: "atteinte", verseeAuPlusTard: "2027-02-11" })],
   }),
 });
 
@@ -64,11 +82,13 @@ export function ecran({
   c = null,
   aAccepter = [],
   indisponible = false,
+  suiviEnPanne = false,
 }: {
   affiche?: VueEncartChallenge | null;
   c?: ChallengeVu | readonly ChallengeVu[] | null;
   aAccepter?: Array<{ id: string; titre: string }>;
   indisponible?: boolean;
+  suiviEnPanne?: boolean;
 } = {}) {
   const liste = c === null ? null : [c].flat();
   return (
@@ -82,6 +102,7 @@ export function ecran({
       }}
       challenges={liste}
       aAccepter={aAccepter}
+      suiviEnPanne={suiviEnPanne}
     />
   );
 }
