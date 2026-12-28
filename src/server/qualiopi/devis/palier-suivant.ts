@@ -92,6 +92,10 @@ export function lirePalierSuivant(input: {
  * l'ordre d'émission, doivent alors être exactement les premiers paliers de l'échéancier (la
  * facture refaite reprend le montant de celle qu'elle remplace, et vient après les suivantes).
  *
+ * La facture du dernier palier et les suivantes ne se comparent pas : ce sont des soldes, qui
+ * reprennent aussi ce qu'un avoir partiel a libéré. Leur montant est borné par le total du devis
+ * (`planifierFacturationDevis` déduit toutes les factures comptées).
+ *
  * À montants de paliers égaux, l'absence du premier ne se voit pas : la facture restante tient sa
  * place et la suite de l'échéancier complète le total, sans rien facturer deux fois.
  *
@@ -112,11 +116,9 @@ export function motifEcheancierRompu(input: {
     const lecture = lirePalierSuivant({ ...input, nbFacturesEmises: i });
     if (!lecture.ok) return null;
     const p = lecture.palier;
-    if (p !== null && p.montantHtCents === f.montantHtCents) continue;
-    const attendu =
-      p === null
-        ? "est en trop par rapport à l'échéancier"
-        : `ne correspond pas au palier ${p.rang}/${p.nbPaliers} de l'échéancier (${eur(p.montantHtCents)})`;
+    if (p === null || p.estSolde) return null;
+    if (p.montantHtCents === f.montantHtCents) continue;
+    const attendu = `ne correspond pas au palier ${p.rang}/${p.nbPaliers} de l'échéancier (${eur(p.montantHtCents)})`;
     // Sur une facture qui porte un geste commercial, l'avoir total est impossible.
     const consigne = f.avoirs?.some((a) => a.gesteCommercial === true && a.statut !== "annulee")
       ? "Cette facture porte un geste commercial : voyez le cas avec la comptabilité."

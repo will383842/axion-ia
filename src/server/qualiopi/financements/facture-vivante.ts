@@ -53,6 +53,28 @@ export function htFactureNetCents(
     .reduce((reste, a) => reste - Math.abs(a.montantHtCents), f.montantHtCents);
 }
 
+/** De l'argent a été reçu : statut `payee`, ou encaissement réussi. Encaissements non lus : oui. */
+export function factureEncaissee(f: {
+  statut?: string;
+  payments?: ReadonlyArray<{ status: string }> | null;
+}): boolean {
+  return f.statut === "payee" || !f.payments || f.payments.some((p) => p.status === "succeeded");
+}
+
+/**
+ * HT qui compte comme déjà facturé sur le devis. Facture encaissée, même en partie : le brut, quel que
+ * soit l'avoir. L'avoir rembourse alors une somme reçue : elle ne redevient jamais facturable, et le
+ * plafond d'acompte d'un particulier vise les sommes reçues. Sans encaissement : le net des avoirs
+ * d'annulation (le brut si rien n'en reste : `factureEteinteSansPaiement` écarte déjà ces factures).
+ */
+export function htCompteSurDevisCents(
+  f: Parameters<typeof htFactureNetCents>[0] & Parameters<typeof factureEncaissee>[0],
+): number {
+  if (factureEncaissee(f)) return f.montantHtCents;
+  const net = htFactureNetCents(f);
+  return net > 0 ? net : f.montantHtCents;
+}
+
 export interface FactureEteinteInput {
   statut?: string;
   montantHtCents: number;
@@ -128,6 +150,43 @@ export function resteReclamableCents(
       .filter((a) => a.statut !== "annulee")
       .reduce((acc, a) => acc + ttcCents(a), ttcCents(f)) - encaisse
   );
+}
+
+/**
+ * HT que la facture engage encore envers son payeur : le net des avoirs d'annulation, plus la part de
+ * ces avoirs qui REMBOURSE une somme encaissée. Facture de 1 000 € : 600 € reçus puis avoir de 400 €,
+ * elle engage 600 € ; 1 000 € reçus puis avoir de 100 €, elle engage toujours 1 000 €. Le remboursé se
+ * lit en TTC (ce qui a été reçu au-delà de ce qui reste dû), puis se ramène en HT au prorata ; 1 centime
+ * d'écart par avoir vient de l'arrondi de TVA. Un geste commercial postérieur au dernier avoir
+ * d'annulation rend de l'argent sans rien annuler : il ne compte pas dans ce qui restait dû. Facture
+ * `payee` sans encaissement lu : reçue en entier.
+ */
+export function htEngageCents(
+  f: Montants &
+    Omit<Parameters<typeof htFactureNetCents>[0], "avoirs" | "payments"> & {
+      statut?: string;
+      avoirs?: ReadonlyArray<
+        Montants & { statut: string; gesteCommercial?: boolean | null; createdAt?: Date }
+      > | null;
+      payments?: ReadonlyArray<{ status: string; amountCents: number }> | null;
+    },
+): number {
+  const net = htFactureNetCents(f);
+  const ttc = ttcCents(f);
+  if (net >= f.montantHtCents || ttc <= 0 || !f.payments) return net;
+  const recus = f.payments.filter((p) => p.status === "succeeded");
+  if (recus.length === 0) return f.statut === "payee" ? f.montantHtCents : net;
+  const emis = (f.avoirs ?? []).filter((a) => a.statut !== "annulee");
+  const annulations = emis.filter((a) => !a.gesteCommercial);
+  const derniere = Math.max(...annulations.map((a) => a.createdAt?.getTime() ?? Infinity));
+  const du = emis
+    .filter((a) => !a.gesteCommercial || (a.createdAt?.getTime() ?? 0) <= derniere)
+    .reduce((reste, a) => reste - Math.abs(ttcCents(a)), ttc);
+  const rembourse = recus.reduce((somme, p) => somme + p.amountCents, 0) - du;
+  const arrondi = annulations.length;
+  if (rembourse <= arrondi) return net;
+  const engage = net + Math.round((rembourse * f.montantHtCents) / ttc);
+  return engage >= f.montantHtCents - arrondi ? f.montantHtCents : engage;
 }
 
 /** Lecture des factures d'un devis, partagée par l'action et la page du devis. */

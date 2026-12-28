@@ -21,10 +21,16 @@ const facturee = (...avoirsHt: number[]) =>
     factureFormation: {
       statut: "emise",
       montantHtCents: 100_000,
+      montantTvaCents: 0,
+      montantTtcCents: null,
+      payments: [],
       avoirs: avoirsHt.map((montantHtCents) => ({
         statut: "emise" as const,
         montantHtCents,
+        montantTvaCents: 0,
+        montantTtcCents: null,
         gesteCommercial: false,
+        createdAt: new Date(2027, 2, 10),
       })),
     },
   });

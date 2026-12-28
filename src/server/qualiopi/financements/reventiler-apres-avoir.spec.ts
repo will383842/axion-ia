@@ -1,10 +1,11 @@
-/** Une facture annulée en entier rend sa part au dossier, selon la décision déjà rendue. Centimes. */
+/** Ce qu'un avoir annule redevient libre au dossier, selon la décision déjà rendue. Centimes. */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const m = vi.hoisted(() => ({
   statut: "refuse",
   accorde: null as number | null,
   avoirs: [] as Array<{ statut: string; montantHtCents: number; gesteCommercial: boolean }>,
+  paiements: [] as Array<{ status: string; amountCents: number }>,
   ecrites: null as null | Array<{ payeurType: string; montantAttenduCents: number }>,
   ordre: [] as string[],
 }));
@@ -15,6 +16,7 @@ vi.mock("@/lib/prisma", () => {
     statut: "emise",
     montantHtCents: 100_000,
     avoirs: m.avoirs,
+    payments: m.paiements,
     dossierPayeurs: [{ dossierId: "d-1" }],
   });
   const prisma = {
@@ -74,7 +76,14 @@ const ecrites = () => m.ecrites?.map((l) => [l.payeurType, l.montantAttenduCents
 
 beforeEach(() => {
   vi.clearAllMocks();
-  Object.assign(m, { statut: "refuse", accorde: null, avoirs: [TOTAL], ecrites: null, ordre: [] });
+  Object.assign(m, {
+    statut: "refuse",
+    accorde: null,
+    avoirs: [TOTAL],
+    paiements: [],
+    ecrites: null,
+    ordre: [],
+  });
 });
 
 describe("reventilerApresAvoir", () => {
@@ -110,12 +119,68 @@ describe("reventilerApresAvoir", () => {
 
   it.each([
     ["geste commercial total", [{ ...TOTAL, gesteCommercial: true }]],
-    ["avoir partiel", [{ ...TOTAL, montantHtCents: -40_000 }]],
+    ["avoir partiel annulé", [{ ...TOTAL, montantHtCents: -40_000, statut: "annulee" }]],
     ["avoir total annulé", [{ ...TOTAL, statut: "annulee" }]],
-  ])("%s : la facture vit encore, rien n'est écrit", async (_nom, avoirs) => {
+  ])("%s : rien n'est libéré, rien n'est écrit", async (_nom, avoirs) => {
     m.avoirs = avoirs;
     expect(await reventilerApresAvoir("f-1")).toBe(true);
     expect(ecrites()).toBeNull();
+  });
+
+  /** Net encore facturé + parts écrites : toujours le prix, 1 000 €. */
+  const total = (rendu: number) =>
+    100_000 - rendu + (m.ecrites ?? []).reduce((n, l) => n + l.montantAttenduCents, 0);
+
+  it.each([
+    ["accord à 600 €, avoir de 400 €", "facture", 60_000, 40_000, [["entreprise", 40_000]]],
+    ["accord à 600 €, avoir de 100 €", "facture", 60_000, 10_000, [["entreprise", 10_000]]],
+    [
+      "accord à 600 €, avoir de 700 €",
+      "accord_recu",
+      60_000,
+      70_000,
+      [
+        ["entreprise", 40_000],
+        ["opco_subroge", 30_000],
+      ],
+    ],
+    ["refus, avoir de 400 €", "refuse", null, 40_000, [["entreprise", 40_000]]],
+  ])(
+    "avoir partiel (%s) : la part libérée suit la décision, deux fois de suite",
+    async (_nom, statut, accorde, rendu, attendu) => {
+      Object.assign(m, { statut, accorde, avoirs: [{ ...TOTAL, montantHtCents: -rendu }] });
+      for (let passage = 0; passage < 2; passage++) {
+        expect(await reventilerApresAvoir("f-1")).toBe(true);
+        expect([...(ecrites() ?? [])].sort()).toEqual(attendu);
+        expect(m.ecrites!.every((l) => l.montantAttenduCents > 0)).toBe(true);
+        expect(total(rendu)).toBe(100_000);
+      }
+      // La ligne facturée n'est pas visée par l'effacement : elle garde son lien.
+      expect(prisma.dossierPayeur.deleteMany).toHaveBeenCalledWith({
+        where: {
+          dossierId: "d-1",
+          OR: [{ factureFormationId: null }, { factureFormationId: { in: [] } }],
+        },
+      });
+    },
+  );
+
+  it("tout encaissé, puis avoir partiel : c'est un remboursement, rien n'est à refacturer", async () => {
+    Object.assign(m, {
+      avoirs: [{ ...TOTAL, montantHtCents: -10_000 }],
+      paiements: [{ status: "succeeded", amountCents: 100_000 }],
+    });
+    expect(await reventilerApresAvoir("f-1")).toBe(true);
+    expect(ecrites()).toBeNull();
+  });
+
+  it("600 € encaissés, puis avoir de 400 € : les 400 € jamais payés sont libérés", async () => {
+    Object.assign(m, {
+      avoirs: [{ ...TOTAL, montantHtCents: -40_000 }],
+      paiements: [{ status: "succeeded", amountCents: 60_000 }],
+    });
+    expect(await reventilerApresAvoir("f-1")).toBe(true);
+    expect(ecrites()).toEqual([["entreprise", 40_000]]);
   });
 
   it.each(["a_monter", "envoye", "clos"])("dossier « %s » : rien n'est écrit", async (statut) => {
