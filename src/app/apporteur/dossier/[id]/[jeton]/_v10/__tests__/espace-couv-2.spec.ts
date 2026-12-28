@@ -6,6 +6,7 @@ const h = vi.hoisted(() => ({
   cookie: "" as string,
   demandes: [] as Array<{ id: string; apporteurId: string; siret: string | null }>,
   compte: "ok" as "ok" | "panne",
+  email: null as string | null,
 }));
 
 vi.mock("next/headers", () => ({
@@ -23,7 +24,13 @@ vi.mock("@/lib/prisma", () => ({
 }));
 vi.mock("../../demandes/lecture", () => ({
   lireDemandesPourEspace: async () => [
-    { id: DEMANDE, entreprise: "Atelier Inventé", contactNom: null, email: null, telephone: null },
+    {
+      id: DEMANDE,
+      entreprise: "Atelier Inventé",
+      contactNom: null,
+      email: h.email,
+      telephone: null,
+    },
   ],
 }));
 vi.mock("@/features/apporteurs-reseau/signaler", () => ({ signalerErreurReseau: vi.fn() }));
@@ -42,6 +49,7 @@ import { lirePreremplissage } from "../declarer/lire";
 import { texteEtatAvecResteV10, texteEtatV10 } from "../textes-v10/etats";
 
 const DEMANDE = "11111111-1111-4111-8111-111111111111";
+const LUE = { id: DEMANDE, email: "client@exemple.invalid" };
 const A = "apporteur-a";
 const B = "apporteur-b";
 const jour = (d: Date) => d.toISOString().slice(0, 10);
@@ -50,6 +58,7 @@ const terme = new Date("2027-02-25T10:00:00Z");
 beforeEach(() => {
   h.cookie = "";
   h.compte = "ok";
+  h.email = "client@exemple.invalid";
   h.demandes = [{ id: DEMANDE, apporteurId: A, siret: "12345678900012" }];
 });
 
@@ -80,8 +89,15 @@ describe("« Déclarer » depuis une demande, deux apporteurs", () => {
     h.cookie = JSON.stringify({ demandeId: DEMANDE });
     expect(await lirePreremplissage(B, "depuis")).toBeNull();
     expect((await lirePreremplissage(A, "depuis"))?.prerempli?.siret).toBe("12345678900012");
-    expect([...(await lireDeclarables(B, [{ id: DEMANDE }]))]).toEqual([]);
-    expect([...(await lireDeclarables(A, [{ id: DEMANDE }]))]).toEqual([DEMANDE]);
+    expect([...(await lireDeclarables(B, [LUE]))]).toEqual([]);
+    expect([...(await lireDeclarables(A, [LUE]))]).toEqual([DEMANDE]);
+  });
+
+  it("coordonnées masquées (demande pas encore prise) : ni bouton, ni SIRET", async () => {
+    h.email = null;
+    h.cookie = JSON.stringify({ demandeId: DEMANDE });
+    expect(await lirePreremplissage(A, "depuis")).toBeNull();
+    expect([...(await lireDeclarables(A, [{ id: DEMANDE, email: null }]))]).toEqual([]);
   });
 
   it("sans « ?declarer=depuis » ou avec un cookie illisible : rien", async () => {

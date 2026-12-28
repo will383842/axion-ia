@@ -2,6 +2,7 @@
 
 import { cookies } from "next/headers";
 
+import { coordonneesVisibles } from "@/features/apporteurs-reseau/demandes-declarables";
 import { uuidOuNull } from "@/features/apporteurs-reseau/fenetre-page";
 import { signalerErreurReseau } from "@/features/apporteurs-reseau/signaler";
 import { prisma } from "@/lib/prisma";
@@ -41,7 +42,8 @@ export async function lirePreremplissage(
 
 /**
  * La demande de CET apporteur, reçue et pas encore déclarée. Les coordonnées viennent de la lecture
- * de « Demandes reçues », avec SON masque : ce qui y est caché reste caché ici.
+ * de « Demandes reçues », avec SON masque : ce qui y est caché reste caché ici, le SIRET compris
+ * (`demandeId` vient du navigateur : une demande pas encore prise ne pré-remplit rien).
  */
 async function preremplirDepuisDemande(
   apporteurId: string,
@@ -55,7 +57,7 @@ async function preremplirDepuisDemande(
   const demande = (await lireDemandesPourEspace(apporteurId, new Date())).find(
     (d) => d.id === demandeId,
   );
-  if (!demande) return null;
+  if (!demande || !coordonneesVisibles(demande)) return null;
   return {
     demandeId,
     siret: ligne.siret,

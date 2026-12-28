@@ -2,16 +2,27 @@ import { prisma } from "@/lib/prisma";
 
 import { signalerErreurReseau } from "./signaler";
 
+type Coordonnees = {
+  contactNom?: string | null;
+  email?: string | null;
+  telephone?: string | null;
+};
+
+/** Le masque de « Demandes reçues » a-t-il laissé passer le client ? Sinon, son SIRET se tait aussi. */
+export const coordonneesVisibles = (d: Coordonnees): boolean =>
+  Boolean(d.contactNom || d.email || d.telephone);
+
 /** Les demandes reçues de CET apporteur qui peuvent pré-remplir une déclaration (EN-B19). */
 export async function lireDeclarables(
   apporteurId: string,
-  demandes: ReadonlyArray<{ id: string }> | null,
+  demandes: ReadonlyArray<{ id: string } & Coordonnees> | null,
 ): Promise<ReadonlySet<string>> {
-  if (!demandes?.length) return new Set();
+  const visibles = (demandes ?? []).filter(coordonneesVisibles);
+  if (visibles.length === 0) return new Set();
   try {
     const lignes = await prisma.teamMemberDemande.findMany({
       where: {
-        id: { in: demandes.map((d) => d.id) },
+        id: { in: visibles.map((d) => d.id) },
         apporteurId,
         presentationId: null,
         siret: { not: null },
