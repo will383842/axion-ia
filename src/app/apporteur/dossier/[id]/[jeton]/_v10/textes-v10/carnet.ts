@@ -45,7 +45,25 @@ export const TEXTES_CARNET = {
   caseTout: "Je veux tout effacer",
   confirmerTout: "Effacer tout mon carnet",
 
+  transmettre: "Transmettre à Axion-IA.com",
+  recapitulatif: "Voici exactement ce qui part :",
+  pasDeclarer: "Transmettre n'est pas déclarer : aucune réservation ne naît de ce geste.",
+  informee: "J'ai informé cette personne que je transmets ses coordonnées à Axion-IA.com.",
+  confirmerTransmission: "Transmettre",
+  sansMoyen: "Pour transmettre cette personne, ajoutez son e-mail ou son téléphone.",
+  attente: "Envoi en attente, rien à refaire.",
+  transmisLe: "Transmis le",
+  prisEnCompte: "Pris en compte",
+  copieGardee:
+    "Retirer ou effacer cette fiche ici ne retire pas ce que vous avez déjà transmis à Axion-IA.com.",
+
   reponses: {
+    transmis: "Contact transmis.",
+    attestation: "Cochez la case avant de transmettre.",
+    sansMoyen: "Ajoutez un e-mail ou un téléphone avant de transmettre.",
+    bloque: "Ce contact ne peut plus être transmis.",
+    dejaTransmis: "Ce contact est déjà transmis tel quel.",
+    plafond: "Réessayez demain.",
     ajoutee: "Ajouté à votre carnet.",
     enregistree: "Fiche enregistrée.",
     effacee: "Fiche effacée.",

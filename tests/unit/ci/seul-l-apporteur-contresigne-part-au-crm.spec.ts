@@ -20,6 +20,9 @@ const INDICATEURS = "src/server/crm-sync/reseau-indicateurs.ts";
 const DEMENTI = "src/server/crm-sync/reseau-dementi.ts";
 const ABSTENTION = "src/server/crm-sync/reseau-abstention.ts";
 const HISTORIQUE = "src/server/crm-sync/reseau-historique.ts";
+// Contacts transmis (10-E2) : la copie figée par le geste, pour un apporteur contresigné seulement
+// (filtre dans `carnet/transmission`, éprouvé sur PostgreSQL).
+const TRANSMISSION = "src/server/crm-sync/reseau-transmission.ts";
 const CORPS_DEMENTI = "src/server/crm-sync/corps-dementi.ts";
 const CONTENU = "src/server/crm-sync/instantane-declaration.ts";
 const CONFIG = "src/server/crm-sync/config.ts";
@@ -165,6 +168,7 @@ describe("seul l'apporteur contresigné part au CRM", () => {
       DECLARATION,
       DEMENTI,
       INDICATEURS,
+      TRANSMISSION,
     ]);
     expect(tous.filter((f) => DEMENTI_IMPORTE.test(lire(f)))).toEqual([DEMENTI]);
     expect(tous.filter((f) => PHOTO_IMPORTEE.test(lire(f)))).toEqual([EMETTEUR]);

@@ -19,6 +19,7 @@ import {
   modifierPersonne,
   retirerEntreprise,
 } from "@/features/apporteurs-reseau/carnet/service";
+import { transmettreContact } from "@/features/apporteurs-reseau/carnet/transmission";
 import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
 import { JETON_EMPRUNT } from "@/features/apporteurs-reseau/emprunt/jeton-emprunt";
@@ -127,6 +128,13 @@ export async function effacerPersonneAction(fd: FormData): Promise<void> {
 export async function retirerEntrepriseAction(fd: FormData): Promise<void> {
   await geste(fd, async (apporteurId) =>
     (await retirerEntreprise(apporteurId, champ(fd, "ligne", 50))) ? "retiree" : "indisponible",
+  );
+}
+
+/** « Transmettre n'est pas déclarer ». La case « J'ai informé cette personne » est exigée ici aussi. */
+export async function transmettreContactAction(fd: FormData): Promise<void> {
+  await geste(fd, (apporteurId) =>
+    transmettreContact(apporteurId, champ(fd, "personne", 50), champ(fd, "informee", 5) === "oui"),
   );
 }
 

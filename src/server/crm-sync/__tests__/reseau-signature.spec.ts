@@ -90,7 +90,7 @@ describe("un seul appelant (V2-23, ouvert par V2-24)", () => {
     expect(IMPORT.test(`await import("./reseau-signature")`)).toBe(true);
   });
 
-  it("seuls les quatre émetteurs, hors tests, importent ces deux modules", () => {
+  it("seuls les cinq émetteurs, hors tests, importent ces deux modules", () => {
     const tous = ["src", "scripts", "prisma"].flatMap((d) => sources(path.join(RACINE, d)));
     expect(tous.length).toBeGreaterThan(500);
     expect(tous.some((f) => f.endsWith("reseau-signature.ts"))).toBe(true);
@@ -99,6 +99,7 @@ describe("un seul appelant (V2-23, ouvert par V2-24)", () => {
       path.join(RACINE, "src/server/crm-sync/reseau-declaration.ts"),
       path.join(RACINE, "src/server/crm-sync/reseau-dementi.ts"),
       path.join(RACINE, "src/server/crm-sync/reseau-indicateurs.ts"),
+      path.join(RACINE, "src/server/crm-sync/reseau-transmission.ts"),
     ]);
   });
 });

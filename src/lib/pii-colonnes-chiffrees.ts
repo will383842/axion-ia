@@ -134,4 +134,6 @@ export const COLONNES_CHIFFREES: readonly ColonneChiffree[] = [
       majAt: "modifieLe",
     }),
   ),
+  // Copie figée d'un contact transmis (10-E2) ; « [effacé] » n'est pas chiffré.
+  { modele: "apporteurTransmission", cle: "id", champ: "chargeChiffree", format: "v1" },
 ];

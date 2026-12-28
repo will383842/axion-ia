@@ -5,6 +5,7 @@
 
 import * as Sentry from "@sentry/nextjs";
 
+import { contenuATransmettre } from "@/features/apporteurs-reseau/carnet/contenu-transmis";
 import { construireCsvCarnet } from "@/features/apporteurs-reseau/carnet/export-csv";
 import {
   lireCarnet,
@@ -16,6 +17,11 @@ import {
   type EntrepriseCarnet,
   type PersonneCarnet,
 } from "@/features/apporteurs-reseau/carnet/service";
+import {
+  suiviDesTransmissions,
+  type SuiviTransmission,
+} from "@/features/apporteurs-reseau/carnet/transmission";
+import { transmissionPossible } from "@/features/apporteurs-reseau/interrupteur-carnet";
 import { LONGUEUR_NOM, LONGUEUR_VILLE } from "@/features/apporteurs-reseau/ma-liste";
 
 import { EtatVide } from "../blocs/EtatVide";
@@ -28,6 +34,7 @@ import {
   modifierEntrepriseAction,
   modifierPersonneAction,
   retirerEntrepriseAction,
+  transmettreContactAction,
 } from "./actions";
 
 const CHAMP =
@@ -134,6 +141,87 @@ function Pli({
   );
 }
 
+const JOUR = new Intl.DateTimeFormat("fr-FR", {
+  day: "2-digit",
+  month: "2-digit",
+  timeZone: "Europe/Paris",
+});
+
+/** Ce qui est parti, puis le geste, s'il reste quelque chose à transmettre. */
+function Transmettre({
+  e,
+  p,
+  quoi,
+  suivi,
+  children,
+}: {
+  e: EntrepriseCarnet;
+  p: PersonneCarnet;
+  quoi: string;
+  suivi: SuiviTransmission | undefined;
+  /** Les champs cachés du formulaire. */
+  children: React.ReactNode;
+}) {
+  const contenu = contenuATransmettre(e, p);
+  const ligneSuivi = !suivi
+    ? null
+    : suivi.etat === "attente"
+      ? T.attente
+      : suivi.etat === "pris"
+        ? T.prisEnCompte
+        : `${T.transmisLe} ${JOUR.format(suivi.le)}`;
+  return (
+    <>
+      {ligneSuivi ? (
+        <>
+          <p className="bg-sand rounded-xl px-3 py-1 font-bold">{ligneSuivi}</p>
+          <p className="text-fg-soft">{T.copieGardee}</p>
+        </>
+      ) : null}
+      {suivi?.identique ? null : !contenu ? (
+        <p className="text-fg-soft">{T.sansMoyen}</p>
+      ) : (
+        <Pli libelle={T.transmettre} quoi={quoi}>
+          <form action={transmettreContactAction} className="space-y-3">
+            {children}
+            <input type="hidden" name="personne" value={p.id} />
+            <p>{T.recapitulatif}</p>
+            <ul className="bg-sand rounded-xl px-3 py-2 break-words">
+              {[
+                contenu.entreprise.denomination,
+                contenu.entreprise.ville,
+                contenu.entreprise.siret ?? contenu.entreprise.siren,
+                [contenu.personne.prenom, contenu.personne.nom].filter(Boolean).join(" "),
+                contenu.personne.fonction,
+                contenu.personne.email,
+                contenu.personne.telephone,
+              ]
+                .filter(Boolean)
+                .map((v, i) => (
+                  <li key={i}>{v}</li>
+                ))}
+            </ul>
+            <p className="font-bold">{T.pasDeclarer}</p>
+            <label className="flex min-h-[48px] items-center gap-3">
+              <input
+                type="checkbox"
+                name="informee"
+                value="oui"
+                required
+                className="size-6 shrink-0"
+              />
+              <span>{T.informee}</span>
+            </label>
+            <button type="submit" className={PLEIN}>
+              {T.confirmerTransmission}
+            </button>
+          </form>
+        </Pli>
+      )}
+    </>
+  );
+}
+
 export async function VueCarnet({
   id,
   jeton,
@@ -154,6 +242,24 @@ export async function VueCarnet({
     Sentry.captureException(new Error(`apporteur-carnet : lecture impossible (${nom})`), {
       tags: { service: "apporteur-carnet" },
     });
+  }
+  // Éteint : aucune lecture, et l'écran reste celui du carnet seul.
+  let suivis: Map<string, SuiviTransmission> | null = null;
+  if (carnet && transmissionPossible()) {
+    try {
+      suivis = await suiviDesTransmissions(
+        id,
+        new Map(
+          carnet.flatMap((e) => e.personnes.map((p) => [p.id, contenuATransmettre(e, p)] as const)),
+        ),
+      );
+    } catch (e) {
+      // Sans le suivi, aucun bouton : on ne propose pas un envoi à l'aveugle.
+      const nom = e instanceof Error ? e.name : "inconnue";
+      Sentry.captureException(new Error(`apporteur-carnet : suivi illisible (${nom})`), {
+        tags: { service: "apporteur-carnet" },
+      });
+    }
   }
   const message =
     reponse && Object.hasOwn(T.reponses, reponse) ? T.reponses[reponse as ReponseCarnet] : null;
@@ -234,6 +340,11 @@ export async function VueCarnet({
                           </p>
                         ) : null}
                         <div className="flex flex-col items-start">
+                          {suivis ? (
+                            <Transmettre e={e} p={p} quoi={nomComplet} suivi={suivis.get(p.id)}>
+                              {caches}
+                            </Transmettre>
+                          ) : null}
                           <Pli libelle={T.modifierPersonne} quoi={nomComplet}>
                             <form action={modifierPersonneAction} className="space-y-3">
                               {caches}

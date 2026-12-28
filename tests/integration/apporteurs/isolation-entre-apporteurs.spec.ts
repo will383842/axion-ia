@@ -1982,6 +1982,30 @@ const ACTIONS: Action[] = [
     ecrit: false,
   },
   {
+    nom: "transmettreContactAction",
+    v10: true,
+    famille: "signe",
+    // Lot 10-E2 : la fiche d'un autre reste introuvable, rien n'est figé.
+    appel: async (c) => {
+      process.env["APPORTEUR_CARNET_TRANSMISSION_ENABLED"] = "true";
+      process.env["SITE_SYNC_HMAC_SECRET"] = "z".repeat(40);
+      try {
+        return await gesteCarnet(c, "transmettreContactAction", {
+          personne: "fiche-inexistante",
+          informee: "oui",
+        });
+      } finally {
+        delete process.env["APPORTEUR_CARNET_TRANSMISSION_ENABLED"];
+        delete process.env["SITE_SYNC_HMAC_SECRET"];
+      }
+    },
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises?vue=carnet&carnet=indisponible",
+      ),
+    ecrit: false,
+  },
+  {
     nom: "effacerCarnetAction",
     v10: true,
     famille: "signe",

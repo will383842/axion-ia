@@ -58,6 +58,7 @@ const ATTRIBUTION: Record<string, readonly string[]> = {
   "/carnet/service.ts:nom": ["apporteurListeInterlocuteur"],
   "/carnet/service.ts:emailChiffre": ["apporteurListeInterlocuteur"],
   "/carnet/service.ts:telephoneChiffre": ["apporteurListeInterlocuteur"],
+  "/carnet/transmission.ts:chargeChiffree": ["apporteurTransmission"],
   "/completer/complements.ts:valeur": ["presentationComplement"],
   "/correction-nom.ts:nom": ["apporteurReseau"],
   "/correction-nom.ts:prenom": ["apporteurReseau"],

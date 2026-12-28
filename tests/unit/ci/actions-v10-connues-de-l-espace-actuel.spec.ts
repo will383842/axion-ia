@@ -47,6 +47,11 @@ const EXCEPTIONS: readonly { action: string; depuis: string; raison: string }[] 
     raison: "« Vérifier une entreprise » (lot 10-B) n'existe que dans le nouvel espace",
   },
   {
+    action: `${APP}/dossier/[id]/[jeton]/_v10/carnet/actions#transmettreContactAction`,
+    depuis: "2026-12-28",
+    raison: "« Transmettre » depuis le carnet (lot 10-E2) n'existe que dans le nouvel espace",
+  },
+  {
     action: `${APP}/dossier/[id]/[jeton]/_v10/carnet/actions#ajouterContactAction`,
     depuis: "2026-12-27",
     raison: "« Mon carnet » (lot 10-D3) n'existe que dans le nouvel espace",

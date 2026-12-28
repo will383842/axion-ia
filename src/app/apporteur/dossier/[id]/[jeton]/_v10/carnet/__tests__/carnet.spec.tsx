@@ -12,6 +12,7 @@ const h = vi.hoisted(() => ({
   dossier: null as null | { id: string; statut: string; restreint: boolean },
   appels: [] as Array<[string, ...unknown[]]>,
   refusPersonne: null as null | string,
+  suivis: new Map<string, unknown>(),
 }));
 
 vi.mock("@/features/apporteurs-reseau/carnet/service", async (original) => {
@@ -39,6 +40,12 @@ vi.mock("@/features/apporteurs-reseau/carnet/service", async (original) => {
     effacerCarnet: vi.fn(efface("toutEffacer")),
   };
 });
+vi.mock("@/features/apporteurs-reseau/carnet/transmission", () => ({
+  suiviDesTransmissions: vi.fn(async () => h.suivis),
+  transmettreContact: vi.fn(
+    async (...x: unknown[]) => (h.appels.push(["transmettre", ...x]), "transmis"),
+  ),
+}));
 vi.mock("@/features/apporteurs-reseau/donnees", () => ({
   lireDossierParLien: vi.fn(async (id: string, jeton: string) =>
     jeton === `jeton-${id}` ? h.dossier : null,
@@ -71,6 +78,7 @@ import {
   modifierEntrepriseAction,
   modifierPersonneAction,
   retirerEntrepriseAction,
+  transmettreContactAction,
 } from "../actions";
 import { VueCarnet } from "../VueCarnet";
 
@@ -106,6 +114,7 @@ beforeEach(() => {
   h.panne = false;
   h.appels = [];
   h.refusPersonne = null;
+  h.suivis = new Map();
   h.dossier = { id: A, statut: "signe", restreint: false };
   h.carnets = new Map([
     [A, [fiche("A")]],
@@ -243,5 +252,58 @@ describe("gestes", () => {
     vi.stubEnv("APPORTEUR_CARNET_ENABLED", "");
     await refus(valeurs);
     expect(h.appels).toEqual([]);
+  });
+});
+
+describe("transmettre (10-E2)", () => {
+  const allumer = () => {
+    vi.stubEnv("APPORTEUR_CARNET_TRANSMISSION_ENABLED", "true");
+    vi.stubEnv("SITE_SYNC_HMAC_SECRET", "z".repeat(40));
+  };
+
+  it("éteint, ou sans réception des retours : aucun bouton, aucun suivi", async () => {
+    h.suivis = new Map([["p-A", { etat: "transmis", le: new Date(), identique: true }]]);
+    for (const [reglage, secret] of [
+      ["", "z".repeat(40)],
+      ["true", ""],
+    ] as const) {
+      vi.stubEnv("APPORTEUR_CARNET_TRANSMISSION_ENABLED", reglage);
+      vi.stubEnv("SITE_SYNC_HMAC_SECRET", secret);
+      const html = await rendre(A);
+      expect(html).not.toContain(T.transmettre);
+      expect(html).not.toContain(T.transmisLe);
+    }
+  });
+
+  it("récapitulatif, case exigée, « Transmettre n'est pas déclarer »", async () => {
+    allumer();
+    const html = await rendre(A);
+    expect(html).toContain(T.transmettre);
+    expect(html).toContain("<li>+33100000000</li>");
+    expect(html).toMatch(/type="checkbox" required="" class="size-6 shrink-0" name="informee"/);
+    expect(html.replaceAll("&#x27;", "'")).toContain(T.pasDeclarer);
+    // Les textes, pas la page : le script de formulaire de React porte sa propre ponctuation.
+    const textes = JSON.stringify(T);
+    for (const [nom, motif] of INTERDITS_V10_TEXTES) expect(textes, nom).not.toMatch(motif);
+  });
+
+  it.each([
+    ["attente", T.attente],
+    ["transmis", `${T.transmisLe} 05/01`],
+    ["pris", T.prisEnCompte],
+  ])("suivi « %s » ; identique : plus de bouton", async (etat, attendu) => {
+    allumer();
+    h.suivis = new Map([["p-A", { etat, le: new Date("2027-01-05T10:00:00Z"), identique: true }]]);
+    const html = await rendre(A);
+    expect(html).toContain(attendu);
+    expect(html).not.toContain('name="informee"');
+  });
+
+  it("le geste transmet le contact de l'apporteur du lien, avec l'état de la case", async () => {
+    allumer();
+    await expect(
+      transmettreContactAction(formulaire({ id: A, jeton: `jeton-${A}`, personne: "p-A" })),
+    ).rejects.toThrow("carnet=transmis");
+    expect(h.appels).toEqual([["transmettre", A, "p-A", false]]);
   });
 });
