@@ -79,10 +79,12 @@ const genererAvoirFacture = vi.fn(
       montantHtCents: Math.round((input.montantTtcCents ?? 0) / 1.2),
       montantTtcCents: input.montantTtcCents ?? 0,
       produirePdf: pdf,
+      recalculerParts: recalcul,
     };
   },
 );
 const pdf = vi.fn(async () => "doc");
+const recalcul = vi.fn(async () => true);
 vi.mock("@/server/qualiopi/financements/facture-libre", () => ({
   genererAvoirFacture: (...a: [never, never]) => genererAvoirFacture(...a),
 }));
@@ -428,6 +430,7 @@ describe("décision, virement, archivage", () => {
           montantHtCents: 104300,
           montantTtcCents: 125160,
           produirePdf: pdf,
+          recalculerParts: recalcul,
         };
       });
       genererAvoirFacture.mockRejectedValueOnce(new Error("TVA ambiguë sur l'acompte"));
@@ -552,6 +555,22 @@ describe("décision, virement, archivage", () => {
       await va(enregistrerDecisionGarantieJourneeIaAction(remb({ decisionLe: "2026-12-14" }))),
     ).toMatch(/erreur=L.avoir%20est%20%C3%A9mis/);
     expect(tx.garantieJourneeIa.update).not.toHaveBeenCalled();
+  });
+  it("parts du dossier de financement : recalculées après validation ; un échec se dit, la décision reste", async () => {
+    expect(await va(enregistrerDecisionGarantieJourneeIaAction(remb()))).toMatch(/ok=decision/);
+    expect(recalcul).toHaveBeenCalledTimes(1);
+    expect(recalcul.mock.invocationCallOrder[0]).toBeGreaterThan(
+      tx.garantieJourneeIa.update.mock.invocationCallOrder[0] as number,
+    );
+    recalcul.mockResolvedValueOnce(false);
+    const r = decodeURIComponent(await va(enregistrerDecisionGarantieJourneeIaAction(remb())));
+    expect(r).toMatch(/erreur=Décision enregistrée et avoir émis\. Les parts du dossier/);
+    expect(tx.garantieJourneeIa.update).toHaveBeenCalledTimes(2);
+  });
+  it("avoirs annulés avec leur transaction : aucun recalcul", async () => {
+    tx.garantieJourneeIa.update.mockRejectedValueOnce(new Error("écriture impossible"));
+    expect(await va(enregistrerDecisionGarantieJourneeIaAction(remb()))).toMatch(/erreur=/);
+    expect(recalcul).not.toHaveBeenCalled();
   });
   it("double clic : si l'émission échoue sur verrou mais que l'avoir existe, redirection de succès", async () => {
     genererAvoirFacture.mockRejectedValueOnce(

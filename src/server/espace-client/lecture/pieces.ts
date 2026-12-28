@@ -7,17 +7,24 @@
  */
 import { cache } from "react";
 
+import { FORMATS } from "@/features/dossier-client/documents/formats";
 import { prisma } from "@/lib/prisma";
 import type { RoleEspaceClient } from "@/server/qualiopi/espace-client/acces-membre";
+import { HORS_ESSAI } from "@/server/qualiopi/essai/perimetre";
 import {
+  DEVIS_DE_COACHING,
   inscriptionsVisiblesPar,
+  projetsADocuments,
   SELECT_INSCRIPTION,
+  SELECT_PROJET_A_DOCUMENTS,
   sessionsSansAutreEntreprise,
   type InscriptionLue,
   type PerimetreClient,
+  type ProjetADocuments,
 } from "@/server/qualiopi/espace-client/perimetre-espace-client";
 import {
   clausesPiecesPour,
+  peutVoir,
   typesDocumentVisibles,
 } from "@/server/qualiopi/espace-client/pieces-visibles";
 import type { PrestationVue } from "@/server/qualiopi/espace-client/vue-prestations";
@@ -39,7 +46,14 @@ import {
 /** La base, ou la transaction de qui relit une pièce avant de la servir. */
 type Lecteur = Pick<
   Prisma.TransactionClient,
-  "devis" | "documentGenere" | "enrollment" | "factureFormation" | "trainingSession"
+  | "devis"
+  | "documentGenere"
+  | "documentProjet"
+  | "enrollment"
+  | "factureFormation"
+  | "projet"
+  | "projetDevis"
+  | "trainingSession"
 >;
 
 // ── La clause commune ────────────────────────────────────────────────────────
@@ -52,25 +66,34 @@ const pasMarque = (...path: string[]): Prisma.DocumentGenereWhereInput => ({
   OR: [{ metadata: { path, equals: Prisma.DbNull } }, { metadata: { path, equals: false } }],
 });
 
-/** Ni annulé, ni remplacé, ni spécimen (les deux endroits où une pièce se dit spécimen). */
+/**
+ * Ni annulé, ni remplacé, ni spécimen (les deux endroits où une pièce se dit spécimen), ni né d'une séance
+ * du banc d'essai. Un document sans session n'en vient pas.
+ */
 const DOCUMENT_SERVABLE: Prisma.DocumentGenereWhereInput = {
   annuleeAt: null,
   remplaceeParNumero: null,
-  AND: [pasMarque("specimen"), pasMarque("renderData", "data", "estSpecimen")],
+  AND: [
+    pasMarque("specimen"),
+    pasMarque("renderData", "data", "estSpecimen"),
+    { OR: [{ sessionId: null }, { session: HORS_ESSAI }] },
+  ],
 };
 
 function clausesServables(
   perimetre: PerimetreClient,
   role: RoleEspaceClient,
   inscriptions: readonly InscriptionLue[],
+  projets: readonly ProjetADocuments[],
 ) {
-  const c = clausesPiecesPour(perimetre, role, inscriptions);
+  const c = clausesPiecesPour(perimetre, role, inscriptions, projets);
   return {
     devis: c.devis,
     factures: c.factures,
     documents: {
       AND: [DOCUMENT_SERVABLE, { OR: [c.conventions, c.certificats] }],
     } satisfies Prisma.DocumentGenereWhereInput,
+    documentsProjet: c.documentsProjet,
   };
 }
 
@@ -104,6 +127,8 @@ async function lireFichiersLies(
   });
   return new Map(lus.map((d) => [d.id, d]));
 }
+
+type TypeDeDocument = Exclude<TypePiece, "devis" | "facture" | "avoir" | "document_projet">;
 
 const typeDeFacture = (f: { readonly avoirDeId: string | null }) =>
   f.avoirDeId === null ? ("facture" as const) : ("avoir" as const);
@@ -181,14 +206,51 @@ async function lireInscriptions(
   });
 }
 
+/**
+ * Les projets dont les documents peuvent sortir. Aucune borne de nombre, et aucune relation Prisma entre un
+ * document, son projet et ses devis : d'où ces lectures à part. La règle est dans le module pur.
+ */
+async function lireProjetsADocuments(
+  db: Lecteur,
+  perimetre: PerimetreClient,
+  role: RoleEspaceClient,
+): Promise<readonly ProjetADocuments[]> {
+  if (!peutVoir(role, "documents_projet")) return [];
+  const projets = await db.projet.findMany({
+    where: projetsADocuments(perimetre),
+    select: SELECT_PROJET_A_DOCUMENTS,
+  });
+  if (projets.length === 0) return [];
+  const liens = await db.projetDevis.findMany({
+    where: { projetId: { in: projets.map((p) => p.id) } },
+    select: { devisId: true, projetId: true },
+  });
+  const devis = await db.devis.findMany({
+    where: { AND: [{ id: { in: liens.map((l) => l.devisId) } }, DEVIS_DE_COACHING] },
+    select: { id: true },
+  });
+  const deCoaching = new Set(devis.map((d) => d.id));
+  const exclus = new Set(liens.filter((l) => deCoaching.has(l.devisId)).map((l) => l.projetId));
+  return projets.map((p) => ({ ...p, devisDeCoaching: exclus.has(p.id) }));
+}
+
 // ── Une pièce ────────────────────────────────────────────────────────────────
 
-export interface PieceTrouvee {
-  readonly type: TypePiece;
-  readonly numero: string;
-  /** `null` : la pièce existe, son fichier n'est pas servable. */
-  readonly fichier: Fichier | null;
-}
+export type PieceTrouvee =
+  | {
+      readonly type: Exclude<TypePiece, "document_projet">;
+      readonly numero: string;
+      /** `null` : la pièce existe, son fichier n'est pas servable. */
+      readonly fichier: Fichier | null;
+    }
+  /** De quoi vérifier ses octets et le nommer. Jamais son nom de fichier ni son titre interne. */
+  | {
+      readonly type: "document_projet";
+      readonly envoyeLe: Date;
+      readonly extension: string;
+      readonly taille: number;
+      readonly sha256: string;
+    };
 
 /**
  * `null` : hors périmètre, hors rôle, hors liste blanche, annulée, ou absente. Rien ne les distingue.
@@ -202,7 +264,7 @@ export async function trouverPiece(
   db: Lecteur = prisma,
 ): Promise<PieceTrouvee | null> {
   if (genre === "devis") {
-    const { devis } = clausesServables(perimetre, role, []);
+    const { devis } = clausesServables(perimetre, role, [], []);
     const d = await db.devis.findFirst({
       where: { AND: [devis, { id }] },
       select: { numero: true, documentGenereId: true },
@@ -217,7 +279,7 @@ export async function trouverPiece(
   }
 
   if (genre === "facture") {
-    const { factures } = clausesServables(perimetre, role, []);
+    const { factures } = clausesServables(perimetre, role, [], []);
     const f = await db.factureFormation.findFirst({
       where: { AND: [factures, { id }] },
       select: SELECT_FACTURE,
@@ -227,14 +289,37 @@ export async function trouverPiece(
     return { type: typeDeFacture(f), numero: f.numero, fichier: fichiers.get(f.id) ?? null };
   }
 
+  if (genre === "document_projet") {
+    const projets = await lireProjetsADocuments(db, perimetre, role);
+    const { documentsProjet } = clausesServables(perimetre, role, [], projets);
+    const d = await db.documentProjet.findFirst({
+      where: { AND: [documentsProjet, { id }] },
+      select: {
+        envoyeLe: true,
+        fichierFormat: true,
+        fichierTailleOctets: true,
+        fichierSha256: true,
+      },
+    });
+    // La clause exige déjà un fichier et une date ; la base, une taille et une empreinte avec tout fichier.
+    if (!d?.envoyeLe || !d.fichierFormat || !d.fichierTailleOctets || !d.fichierSha256) return null;
+    return {
+      type: "document_projet",
+      envoyeLe: d.envoyeLe,
+      extension: d.fichierFormat,
+      taille: d.fichierTailleOctets,
+      sha256: d.fichierSha256,
+    };
+  }
+
   const inscriptions = await lireInscriptions(db, perimetre, role, { id });
-  const { documents } = clausesServables(perimetre, role, inscriptions);
+  const { documents } = clausesServables(perimetre, role, inscriptions, []);
   const d = await db.documentGenere.findFirst({
     where: { AND: [documents, { id }] },
     select: SELECT_FICHIER,
   });
   // La liste blanche de `clausesPiecesPour` borne déjà le type.
-  return d && { type: d.type as TypePiece, numero: d.numero, fichier: d };
+  return d && { type: d.type as TypeDeDocument, numero: d.numero, fichier: d };
 }
 
 // ── La liste ─────────────────────────────────────────────────────────────────
@@ -253,7 +338,11 @@ const FAMILLE: Readonly<Record<TypePiece, FamilleVisible>> = {
   convention_tripartite: "conventions",
   programme: "conventions",
   certificat_realisation: "attestations",
+  document_projet: "livrables",
 };
+
+/** Devis, factures et documents générés sont toujours des PDF. */
+const PDF = FORMATS.pdf.libelle;
 
 const EN_ATTENTE = ["en_attente", "partielle"];
 
@@ -293,9 +382,12 @@ async function listerPieces(
   perimetre: PerimetreClient,
   role: RoleEspaceClient,
 ): Promise<{ readonly lignes: readonly Ligne[]; readonly tronque: boolean }> {
-  const inscriptions = await lireInscriptions(prisma, perimetre, role, {});
-  const clauses = clausesServables(perimetre, role, inscriptions);
-  const [devis, factures, documents] = await Promise.all([
+  const [inscriptions, projets] = await Promise.all([
+    lireInscriptions(prisma, perimetre, role, {}),
+    lireProjetsADocuments(prisma, perimetre, role),
+  ]);
+  const clauses = clausesServables(perimetre, role, inscriptions, projets);
+  const [devis, factures, documents, documentsProjet] = await Promise.all([
     prisma.devis.findMany({
       where: clauses.devis,
       select: {
@@ -326,6 +418,11 @@ async function listerPieces(
       select: { ...SELECT_FICHIER, sessionId: true },
       ...PAGE,
     }),
+    prisma.documentProjet.findMany({
+      where: clauses.documentsProjet,
+      select: { id: true, projetId: true, envoyeLe: true, createdAt: true, fichierFormat: true },
+      ...PAGE,
+    }),
   ]);
   const [pdfDevis, pdfFactures] = await Promise.all([
     lireFichiersLies(
@@ -349,6 +446,7 @@ async function listerPieces(
           famille: FAMILLE.devis,
           numero: d.numero,
           date: d.sentAt ?? d.createdAt,
+          format: PDF,
           servable: fichier !== null,
           statut: d.statut,
           // Refusé ou expiré, un devis ne se signe plus, même si sa pièce attend encore.
@@ -367,6 +465,7 @@ async function listerPieces(
           famille: FAMILLE[type],
           numero: f.numero,
           date: f.emiseAt ?? f.createdAt,
+          format: PDF,
           servable: pdfFactures.has(f.id),
           statut: f.statut,
           signature: null,
@@ -375,7 +474,7 @@ async function listerPieces(
       };
     }),
     ...documents.map((d): Ligne => {
-      const type = d.type as TypePiece;
+      const type = d.type as TypeDeDocument;
       return {
         piece: {
           genre: "document",
@@ -384,6 +483,7 @@ async function listerPieces(
           famille: FAMILLE[type],
           numero: d.numero,
           date: d.createdAt,
+          format: PDF,
           servable: true,
           statut: null,
           signature: signatureDe(d, liens),
@@ -391,20 +491,39 @@ async function listerPieces(
         liens: [d.sessionId],
       };
     }),
+    ...documentsProjet.map((d): Ligne => ({
+      piece: {
+        genre: "document_projet",
+        id: d.id,
+        type: "document_projet",
+        famille: FAMILLE.document_projet,
+        numero: "",
+        date: d.envoyeLe ?? d.createdAt,
+        format: d.fichierFormat === null ? "" : FORMATS[d.fichierFormat].libelle,
+        servable: d.fichierFormat !== null,
+        statut: null,
+        signature: null,
+      },
+      liens: [d.projetId],
+    })),
   ];
   lignes.sort(
     (a, b) =>
       b.piece.date.getTime() - a.piece.date.getTime() || a.piece.id.localeCompare(b.piece.id),
   );
-  const depasse = [devis, factures, documents, lignes].some((l) => l.length > MAX_AFFICHES);
+  const depasse = [devis, factures, documents, documentsProjet, lignes].some(
+    (l) => l.length > MAX_AFFICHES,
+  );
   return { lignes: lignes.slice(0, MAX_AFFICHES), tronque: depasse };
 }
 
 /** Identifiant d'objet → prestation qui le montre. Les identifiants sont des UUID : aucun ne se répète. */
 function prestationParObjet(prestations: readonly PrestationVue[]) {
   const index = new Map<string, { readonly cle: string; readonly libelle: string }>();
-  for (const { cle, libelle, devis, sessions, missions, contratsCoaching } of prestations) {
-    for (const { id } of [...devis, ...sessions, ...missions, ...contratsCoaching]) {
+  for (const p of prestations) {
+    const { cle, libelle, projet, devis, sessions, missions, contratsCoaching } = p;
+    const objets = [...devis, ...sessions, ...missions, ...contratsCoaching];
+    for (const { id } of projet ? [projet, ...objets] : objets) {
       index.set(id, { cle, libelle });
     }
   }

@@ -62,25 +62,27 @@ jobs:
           }
           # Valeur par défaut : on teste. Le shell est en `-e` : chaque appel est gardé par `||`,
           # pour qu'une API muette ne fasse jamais tomber le job (et donc sauter les tests).
+          # Chaque appel est aussi borné (`timeout 30`) : un `gh` figé vaut un appel en échec.
           echo "a_tester=true" >> "$GITHUB_OUTPUT"
-          verts=$(gh api "${depot}/actions/workflows/main-tests-unitaires.yml/runs?head_sha=${GITHUB_SHA}&status=success&per_page=1" --jq '.total_count') || verts=""
+          verts=$(timeout 30 gh api "${depot}/actions/workflows/main-tests-unitaires.yml/runs?head_sha=${GITHUB_SHA}&status=success&per_page=1" --jq '.total_count') || verts=""
           if [[ "${verts}" =~ ^[1-9][0-9]*$ ]]; then
             saute "Commit ${GITHUB_SHA} déjà testé vert : rien à faire."
           fi
           # Preuve par l'ARBRE : à la fusion seulement (cron et manuel gardent la règle ci-dessus).
           [ "${GITHUB_EVENT_NAME}" = "push" ] || exit 0
-          arbre=$(gh api "${depot}/git/commits/${GITHUB_SHA}" --jq '.tree.sha') || arbre=""
+          arbre=$(timeout 30 gh api "${depot}/git/commits/${GITHUB_SHA}" --jq '.tree.sha') || arbre=""
           [[ "${arbre}" =~ ${hexa} ]] || { echo "Arbre du commit illisible : on teste."; exit 0; }
           # Les PR de ce commit ne servent qu'à TROUVER des runs candidats ; la preuve est l'arbre.
-          tetes=$(gh api "${depot}/commits/${GITHUB_SHA}/pulls?per_page=3" --jq '.[].head.sha') || tetes=""
+          tetes=$(timeout 30 gh api "${depot}/commits/${GITHUB_SHA}/pulls?per_page=3" --jq '.[].head.sha') || tetes=""
+          journal=$(mktemp) || exit 0
           for tete in ${tetes}; do
             [[ "${tete}" =~ ${hexa} ]] || continue
-            runs=$(gh api "${depot}/actions/workflows/ci.yml/runs?head_sha=${tete}&event=pull_request&per_page=5" \
+            runs=$(timeout 30 gh api "${depot}/actions/workflows/ci.yml/runs?head_sha=${tete}&event=pull_request&per_page=5" \
               --jq '.workflow_runs[] | select(.status == "completed") | .id') || runs=""
             for run in ${runs}; do
               [[ "${run}" =~ ^[0-9]+$ ]] || continue
               # Les cinq morceaux, réellement lancés (étape Vitest réussie), et le verdict vert.
-              jobs=$(gh api "${depot}/actions/runs/${run}/jobs?per_page=100" --jq '
+              jobs=$(timeout 30 gh api "${depot}/actions/runs/${run}/jobs?per_page=100" --jq '
                 ([.jobs[] | select(.conclusion == "success")
                   | select(.name | test("^Gate A · couverture \\(morceau [1-5]/5\\)$"))
                   | select(any(.steps[]?; .name == "Vitest (with coverage) — morceau" and .conclusion == "success"))]
@@ -93,11 +95,13 @@ jobs:
               for job in ${jobs}; do
                 # La CI d'une PR teste le commit de FUSION, que l'API des runs ne donne pas : on le lit
                 # dans le journal du checkout (PREMIER `git log -1`, avant tout code du dépôt).
-                commit=$(gh api "${depot}/actions/jobs/${job}/logs" 2>/dev/null \
-                  | tr -d '\r' | awk '/git log -1 --format=%H$/ { getline; print $2; exit }') || commit=""
+                # Par un fichier : dans un tube, l'échec ou le délai de `gh` passerait inaperçu.
+                timeout 30 gh api "${depot}/actions/jobs/${job}/logs" > "${journal}" 2>/dev/null || break
+                commit=$(tr -d '\r' < "${journal}" \
+                  | awk '/git log -1 --format=%H$/ { getline; print $2; exit }') || commit=""
                 [[ "${commit}" =~ ${hexa} ]] || break
                 if [ "${commit}" != "${vu}" ]; then
-                  teste=$(gh api "${depot}/git/commits/${commit}" --jq '.tree.sha') || teste=""
+                  teste=$(timeout 30 gh api "${depot}/git/commits/${commit}" --jq '.tree.sha') || teste=""
                   [ "${teste}" = "${arbre}" ] || break
                   vu="${commit}"
                 fi
@@ -113,7 +117,8 @@ jobs:
   morceau:
     name: Tests unitaires de main (morceau ${{ matrix.shard }}/5)
     needs: deja-teste
-    if: needs.deja-teste.outputs.a_tester == 'true'
+    # Seul un « false » écrit fait sauter : si `deja-teste` échoue ou expire, on teste.
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.deja-teste.outputs.a_tester != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 35
     strategy:

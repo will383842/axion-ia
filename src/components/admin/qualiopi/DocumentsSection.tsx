@@ -243,6 +243,8 @@ export interface DocumentsSectionProps {
    * Défaut : `false`.
    */
   certificationObtenue?: boolean | undefined;
+  /** Inter-entreprises : la facture se fait par participant, pas depuis ce bloc. */
+  interEntreprises?: boolean | undefined;
   /**
    * CHANTIER QNC, L13 — notes en ajout seul par pièce (« ne pas envoyer »,
    * « établie hors délai », pièce vierge, pièce rectificative). ABSENT quand
@@ -1481,6 +1483,7 @@ export function DocumentsSection({
   contexte,
   notesPieces,
   certificationObtenue = false,
+  interEntreprises = false,
 }: DocumentsSectionProps): React.ReactElement {
   const fige = useDossierFige();
   const [selectedEnrollmentId, setSelectedEnrollmentId] = useState<string>(
@@ -2039,7 +2042,7 @@ export function DocumentsSection({
       {/* ── 3. Financier ─────────────────────────────────────────────────── */}
       <div className={cardCls}>
         <h3 className={sectionHeadCls}>Financier</h3>
-        <GenererFactureButton sessionId={sessionId} />
+        <GenererFactureButton sessionId={sessionId} interEntreprises={interEntreprises} />
       </div>
 
       {/* ── Message de succès global ─────────────────────────────────────── */}

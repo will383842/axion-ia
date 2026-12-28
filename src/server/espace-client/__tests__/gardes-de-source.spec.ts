@@ -281,6 +281,9 @@ describe("cloisonnement des services", () => {
     "coachingContract",
     "devis",
     "documentGenere",
+    // L9 : le compte rendu envoyé ; ses octets, au téléchargement seulement.
+    "documentProjet",
+    "documentProjetContenu",
     // Y a-t-il un lien de signature encore valable ? Jamais le jeton.
     "documentSignatureToken",
     "enrollment",
@@ -288,6 +291,8 @@ describe("cloisonnement des services", () => {
     "factureFormation",
     "projet",
     "projetDevis",
+    // L9 : sa date seulement, pour qui y participe.
+    "rencontre",
     "trainingSession",
   ];
   const modeles = (source: string) =>

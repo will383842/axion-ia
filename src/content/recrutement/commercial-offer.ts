@@ -87,8 +87,8 @@ export const COMMERCIAL_HERO = {
     en: "AI — the biggest market of the coming decades. Simple products that companies are eager to buy. Independent business introducer, as a sole trader or a company: a commission on every paid training — getting started costs you nothing.",
   },
   ariaLabel: {
-    fr: "Le métier de commercial IA chez Axion-IA en 8 volets : prospection tous secteurs, vente de formations, audits, accompagnements 1-to-1, intégrations, accompagnement sur mesure du diagnostic au déploiement, statut indépendant et suivi des commissions.",
-    en: "The Axion-IA AI sales role in 8 facets: all-sector prospecting, selling trainings, audits, 1-on-1 support, integrations, tailored support from diagnosis to rollout, self-employed status and commission tracking.",
+    fr: "Le métier de commercial IA chez Axion-IA.com en 8 volets : prospection tous secteurs, vente de formations, audits, accompagnements 1-to-1, intégrations, accompagnement sur mesure du diagnostic au déploiement, statut indépendant et suivi des commissions.",
+    en: "The Axion-IA.com AI sales role in 8 facets: all-sector prospecting, selling trainings, audits, 1-on-1 support, integrations, tailored support from diagnosis to rollout, self-employed status and commission tracking.",
   },
   ctaLabel: { fr: "Je veux rejoindre le réseau", en: "I want to join the network" },
 } as const;
@@ -305,8 +305,8 @@ export const COMMERCIAL_FAQ_FIXED: ReadonlyArray<FaqItem> = [
       en: "How am I sure to get my commissions?",
     },
     a: {
-      fr: "Chaque entreprise que vous nous déclarez vous est réservée 60 jours. Elle est validée à votre nom au premier rendez-vous tenu avec nous, s'il a été pris dans ce délai (un rendez-vous annulé par Axion-IA compte comme tenu), ou dès qu'un devis est signé. Les prestations de la grille commandées pendant les 6 mois qui suivent cette validation vous ouvrent droit à commission, versée quand le client a payé la totalité, au plus tard 30 jours après. Rien sur les abonnements, la maintenance, les conférences ni l'accompagnement individuel.",
-      en: "Every company you declare to us is reserved for you for 60 days. It is confirmed in your name at the first meeting held with us, if it was booked within that period (a meeting cancelled by Axion-IA counts as held), or as soon as a quote is signed. Services on the commission grid ordered during the 6 months following that confirmation entitle you to a commission, paid once the client has paid in full, at the latest 30 days later. Nothing on subscriptions, maintenance, talks or one-to-one coaching.",
+      fr: "Chaque entreprise que vous nous déclarez vous est réservée 60 jours. Elle est validée à votre nom au premier rendez-vous tenu avec nous, s'il a été pris dans ce délai (un rendez-vous annulé par Axion-IA.com compte comme tenu), ou dès qu'un devis est signé. Les prestations de la grille commandées pendant les 6 mois qui suivent cette validation vous ouvrent droit à commission, versée quand le client a payé la totalité, au plus tard 30 jours après. Rien sur les abonnements, la maintenance, les conférences ni l'accompagnement individuel.",
+      en: "Every company you declare to us is reserved for you for 60 days. It is confirmed in your name at the first meeting held with us, if it was booked within that period (a meeting cancelled by Axion-IA.com counts as held), or as soon as a quote is signed. Services on the commission grid ordered during the 6 months following that confirmation entitle you to a commission, paid once the client has paid in full, at the latest 30 days later. Nothing on subscriptions, maintenance, talks or one-to-one coaching.",
     },
   },
 ];

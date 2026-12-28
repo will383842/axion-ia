@@ -5,6 +5,11 @@
  * annulée, ni entièrement rectifiée par ses avoirs non annulés. Un BROUILLON est
  * vivant — il est déjà « la facture de cette prestation », à émettre.
  *
+ * Un avoir de geste commercial (`gesteCommercial`) rend de l'argent sans annuler la vente : seul, il
+ * n'éteint rien. Dès qu'un avoir d'annulation existe, il compte dans la somme : le plafond d'un avoir
+ * déduit les gestes déjà accordés, donc l'annulation du reste ne peut jamais atteindre seule le
+ * montant d'origine.
+ *
  * 🔑 Une seule définition, lue par trois consommateurs qui doivent répondre la
  * même chose (2026-09-15, relecture A09 de la PR 1097) :
  *   - le point d'émission (`facture-formation-emission.ts`), qui refuse une
@@ -19,17 +24,33 @@ export interface FactureVivanteInput {
   /** HT de la facture d'origine (positif). Absent = inconnu. */
   montantHtCents?: number | null;
   /** Avoirs émis sur cette facture (montants négatifs en base). Absent = aucun. */
-  avoirs?: ReadonlyArray<{ statut: string; montantHtCents: number }> | null;
+  avoirs?: ReadonlyArray<{
+    statut: string;
+    montantHtCents: number;
+    gesteCommercial?: boolean | null;
+  }> | null;
 }
 
 export function factureVivante(f: FactureVivanteInput): boolean {
   if (f.statut === "annulee") return false;
   const avoirs = (f.avoirs ?? []).filter((a) => a.statut !== "annulee");
-  // ⚠️ Sans avoir, rien à comparer : un appelant qui ne sélectionne ni les
-  // avoirs ni le montant garde le comportement « émise = vivante ».
-  if (avoirs.length === 0) return true;
+  // ⚠️ Sans avoir d'annulation, rien à comparer : un appelant qui ne sélectionne
+  // ni les avoirs ni le montant garde le comportement « émise = vivante ».
+  if (avoirs.every((a) => a.gesteCommercial === true)) return true;
   const rectifie = avoirs.reduce((somme, a) => somme + Math.abs(a.montantHtCents), 0);
   return typeof f.montantHtCents === "number" ? rectifie < f.montantHtCents : true;
+}
+
+/**
+ * HT encore facturé : le montant d'origine moins ses avoirs d'annulation non annulés. Un geste
+ * commercial rend de l'argent sans annuler la vente : il ne libère aucun montant à refacturer.
+ */
+export function htFactureNetCents(
+  f: Pick<FactureVivanteInput, "avoirs"> & { montantHtCents: number },
+): number {
+  return (f.avoirs ?? [])
+    .filter((a) => a.statut !== "annulee" && a.gesteCommercial !== true)
+    .reduce((reste, a) => reste - Math.abs(a.montantHtCents), f.montantHtCents);
 }
 
 export interface FactureEteinteInput {

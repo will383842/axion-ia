@@ -109,6 +109,16 @@ const aSignerEtape = (total: number): AccueilProps["prochaineEtape"] => ({
   autres: { total, href: "/exemple/a-faire" },
 });
 
+const dates: AccueilProps["prochainesDates"] = [
+  { cle: "1", date: "Du 18 au 19 janvier 2027", texte: "Formations IA, N°\u00a0SES-EXEMPLE-0001" },
+  { cle: "2", date: "25 janvier 2027", texte: "Rencontre avec l’équipe Axion-IA.com" },
+  {
+    cle: "3",
+    date: "Du 29 septembre au 2 octobre 2027",
+    texte: "Mise en place de l’IA, N°\u00a0SES-EXEMPLE-0002",
+  },
+];
+
 const accueil = (p: Partial<AccueilProps>): ReactElement => (
   <Accueil
     cadre={cadre()}
@@ -131,6 +141,7 @@ const convention: DocumentClient = {
   titreAvecArticle: "la convention de formation",
   prestation: "Formations IA",
   date: "2 janv. 2027",
+  format: "PDF",
   etat: "signee",
   hrefLecture: "/exemple/lire",
   hrefTelechargement: "/exemple/telecharger",
@@ -169,6 +180,15 @@ const rapport: DocumentClient = {
   prestation: "Audit IA",
   date: "15 déc. 2026",
   etat: "nouveau",
+};
+const { date: _date, ...sansDate } = sansEtat;
+const compteRendu: DocumentClient = {
+  ...sansDate,
+  cle: "compte-rendu",
+  famille: "livrables",
+  titre: "Compte rendu du 21 janvier 2027",
+  titreAvecArticle: "le compte rendu du 21 janvier 2027",
+  format: "Word",
 };
 const attestations: DocumentClient = {
   ...convention,
@@ -331,6 +351,14 @@ export const ETATS: Readonly<Record<string, ReactElement>> = {
     ouvertes: [formation, journee, site],
     terminees: [audit],
   }),
+  "accueil-dates": accueil({
+    cadre: cadre("responsable", 1),
+    prochaineEtape: aSignerEtape(2),
+    prochainesDates: dates,
+    ouvertes: [formation, journee],
+  }),
+  "accueil-dates-sans-etape": accueil({ prochainesDates: dates, ouvertes: [formation] }),
+  "accueil-dates-sans-prestation": accueil({ prochainesDates: dates.slice(1, 2) }),
   "accueil-a-jour": accueil({
     prochaineEtape: {
       etat: "a_jour",
@@ -386,6 +414,11 @@ export const ETATS: Readonly<Record<string, ReactElement>> = {
       presence: "Formation réalisée",
       satisfactionSur5: { effectif: 4, valeur: 2.75 },
     },
+  }),
+  "prestation-compte-rendu": <Prestation {...prestationFormation} documents={[compteRendu]} />,
+  "prestation-comptes-rendus-finaux": formationTerminee({
+    documentsFinaux: [compteRendu],
+    documents: [],
   }),
   "prestation-journee": (
     <Prestation
@@ -473,6 +506,10 @@ export const ETATS: Readonly<Record<string, ReactElement>> = {
     documents: [facture, devis, conventionASigner, programme, rapport],
   }),
   "documents-rien-a-signer": documents({}),
+  "documents-livrables": documents({
+    documents: [compteRendu, { ...compteRendu, cle: "cr-2", format: "PDF" }],
+    filtre: "livrables",
+  }),
   "documents-formation-rh": documents({
     cadre: cadre("formation_rh", 1),
     aSigner,
@@ -515,6 +552,7 @@ export const ETATS: Readonly<Record<string, ReactElement>> = {
         titreAvecArticle: "la facture FAC-EXEMPLE-0004",
         prestation: "Formations IA",
         date: "4 janv. 2027",
+        format: "PDF",
         etat: "facture_opco",
       },
     ],

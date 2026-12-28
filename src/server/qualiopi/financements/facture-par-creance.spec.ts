@@ -16,7 +16,9 @@ import { describe, expect, it } from "vitest";
 import {
   choisirCreancePourFacture,
   destinatairesFacturables,
+  imputerFacturesAvantReport,
   type CreanceFacturable,
+  type FactureAvantReport,
 } from "./facture-par-creance";
 
 function creance(patch: Partial<CreanceFacturable> = {}): CreanceFacturable {
@@ -170,5 +172,124 @@ describe("la correspondance créance → destinataire est un-pour-un", () => {
   ] as const)("%s → %s", (payeurType, destinataire) => {
     const r = choisirCreancePourFacture([creance({ payeurType })], destinataire);
     expect(r.ok, `${payeurType} n'a pas résolu vers ${destinataire}`).toBe(true);
+  });
+});
+
+describe("factures émises avant un report : quelle créance du nouveau dossier couvrent-elles ?", () => {
+  const ancienne = (patch: Partial<FactureAvantReport> = {}): FactureAvantReport => ({
+    id: "f-1",
+    numero: "F-1",
+    sessionId: "s-1",
+    montantHtCents: 20000,
+    destinataireNom: "Acme",
+    dossierPayeurs: [{ payeurType: "opco_subroge", payeurNom: "OPCO (à préciser)" }],
+    ...patch,
+  });
+
+  it("seul payeur de son type : reconnu même si son nom a changé ; l'autre créance reste libre", () => {
+    const { creances, imputees } = imputerFacturesAvantReport(DOSSIER_SUBROGE, [ancienne()]);
+    expect([...imputees]).toEqual(["f-1"]);
+    const refus = choisirCreancePourFacture(creances, "opco");
+    expect(refus).toMatchObject({ ok: false, raison: "deja_facturee" });
+    expect(refus).toHaveProperty("message", expect.stringMatching(/F-1.*avoir total/));
+    expect(choisirCreancePourFacture(creances, "entreprise").ok).toBe(true);
+    // Le dossier lu n'est pas modifié.
+    expect(DOSSIER_SUBROGE.every((c) => c.factureFormationId === null)).toBe(true);
+  });
+
+  it("plusieurs entreprises : seule celle qui porte le nom est couverte", () => {
+    const dossier = [creance({ id: "a", payeurNom: "A" }), creance({ id: "b", payeurNom: "B" })];
+    const de = (payeurNom: string) =>
+      ancienne({ dossierPayeurs: [{ payeurType: "entreprise", payeurNom }] });
+    const r = choisirCreancePourFacture(
+      imputerFacturesAvantReport(dossier, [de("A")]).creances,
+      "entreprise",
+    );
+    expect(r).toMatchObject({ ok: true, creance: { id: "b" } });
+    expect(imputerFacturesAvantReport(dossier, [de("C")]).imputees.size).toBe(0);
+  });
+
+  it("facture globale ou de place, ou payeur absent du nouveau dossier : non imputée", () => {
+    const { creances, imputees } = imputerFacturesAvantReport(DOSSIER_SUBROGE, [
+      ancienne({ dossierPayeurs: [] }),
+      ancienne({
+        id: "f-2",
+        dossierPayeurs: [{ payeurType: "france_travail", payeurNom: "France Travail" }],
+      }),
+    ]);
+    expect(imputees.size).toBe(0);
+    expect(creances).toEqual(DOSSIER_SUBROGE);
+  });
+
+  it("factures du devis : la part de l'entreprise, sauf si leur total la dépasse", () => {
+    const duDevis = (id: string, montantHtCents: number) =>
+      ancienne({ id, sessionId: null, dossierPayeurs: [], montantHtCents });
+    expect(imputerFacturesAvantReport(DOSSIER_SUBROGE, [duDevis("d", 10000)]).imputees.size).toBe(
+      1,
+    );
+    expect(
+      imputerFacturesAvantReport(DOSSIER_SUBROGE, [duDevis("d", 6000), duDevis("e", 6000)]).imputees
+        .size,
+    ).toBe(0);
+  });
+
+  it("facture du devis : le refus renvoie vers le devis et ne parle pas de report", () => {
+    const { creances } = imputerFacturesAvantReport(DOSSIER_SUBROGE, [
+      ancienne({
+        id: "d",
+        numero: "F-D",
+        sessionId: null,
+        dossierPayeurs: [],
+        montantHtCents: 3000,
+      }),
+      ancienne({
+        id: "e",
+        numero: "F-E",
+        sessionId: null,
+        dossierPayeurs: [],
+        montantHtCents: 3000,
+      }),
+    ]);
+    const refus = choisirCreancePourFacture(creances, "entreprise") as { message: string };
+    expect(refus.message).toMatch(/F-D, F-E.*depuis le devis.*avoir total/);
+    expect(refus.message).not.toMatch(/report/);
+  });
+
+  const avoir = (ht: number, patch: { statut?: string; gesteCommercial?: boolean } = {}) => ({
+    statut: "emise",
+    montantHtCents: -ht,
+    gesteCommercial: false,
+    ...patch,
+  });
+  it.each([
+    ["au montant de la part", 20000, [], true],
+    ["un centime de plus", 20001, [], false],
+    ["ramenée à la part par un avoir partiel", 30000, [avoir(10000)], true],
+    ["avoir annulé", 30000, [avoir(10000, { statut: "annulee" })], false],
+    [
+      "geste commercial : la vente reste entière",
+      30000,
+      [avoir(10000, { gesteCommercial: true })],
+      false,
+    ],
+  ])("part OPCO de 200 €, facture %s", (_n, montantHtCents, avoirs, imputee) => {
+    const { imputees } = imputerFacturesAvantReport(DOSSIER_SUBROGE, [
+      ancienne({ montantHtCents, avoirs }),
+    ]);
+    expect(imputees.size).toBe(imputee ? 1 : 0);
+  });
+
+  it("plusieurs factures pour la même part : c'est leur somme qui compte", () => {
+    const deux = [6000, 6000].map((montantHtCents, i) =>
+      ancienne({
+        id: `f-${i}`,
+        montantHtCents,
+        ...(i === 0
+          ? { sessionId: null, dossierPayeurs: [] }
+          : { dossierPayeurs: [{ payeurType: "entreprise" as const, payeurNom: "Acme" }] }),
+      }),
+    );
+    expect(imputerFacturesAvantReport(DOSSIER_SUBROGE, deux).imputees.size).toBe(0);
+    expect(imputerFacturesAvantReport(DOSSIER_SUBROGE, deux.slice(0, 1)).imputees.size).toBe(1);
   });
 });

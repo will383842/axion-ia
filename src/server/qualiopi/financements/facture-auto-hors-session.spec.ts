@@ -125,6 +125,32 @@ describe("🔴 facture non rattachée qui peut couvrir la prestation : on ne fac
     expect(bilan.nonAutomatisables).toBe(1);
   });
 
+  it.each([
+    ["d'une session reportée deux fois", { sessionId: "s-origine" }],
+    ["du devis de la session d'origine", { sessionId: null, devisId: "devis-origine" }],
+  ])("facture %s : ni émission, ni silence", async (_nom, over) => {
+    h.etat.sessions = [
+      sessionEligible("s-1", { sessionReporteeId: "s-2" }),
+      sessionEligible("s-2", { statut: "reportee", sessionReporteeId: "s-origine" }),
+      sessionEligible("s-origine", { statut: "reportee", devisId: "devis-origine" }),
+    ];
+    // Autre client, ancienne : seul le lien de report la désigne.
+    h.etat.factures = [
+      libre({
+        clientId: "client-2",
+        destinataireNom: "Autre",
+        emiseAt: new Date("2026-01-05T10:00:00.000Z"),
+        ...over,
+      }),
+    ];
+    expect((await genererFacturesDuLendemain(LENDEMAIN)).nonAutomatisables).toBe(1);
+    expect(h.emettre).not.toHaveBeenCalled();
+    expect((await casFactureAutoASignaler(BALAYAGE))[0]!.message).toContain("AXI-FACT-2026-061");
+    h.etat.factures = [{ ...h.etat.factures[0]!, statut: "annulee" }];
+    await genererFacturesDuLendemain(LENDEMAIN);
+    expect(h.emettre).toHaveBeenCalledTimes(1);
+  });
+
   it("l'alerte demande de VÉRIFIER, et nomme la facture", async () => {
     h.etat.factures = [libre()];
     const cas = await casFactureAutoASignaler(BALAYAGE);
