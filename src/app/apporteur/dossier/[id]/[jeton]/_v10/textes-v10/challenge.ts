@@ -64,7 +64,7 @@ export const TEXTES_CHALLENGE_V10 = {
   surSaFacture:
     "Pour le versement, envoyez-nous votre facture une fois la prime validée. Voyez « Mes commissions ».",
   suspenduLe: (le: string) => premierDuMois(`Challenge suspendu le ${le}`),
-  prixMinimum: "Une Journée vendue sous le prix minimum du règlement ne compte pas.",
+  prixMinimum: "Une Journée facturée sous le prix minimum du règlement ne compte pas.",
   communTitre: "Pour tous ces challenges",
   communConditions:
     "Seules comptent les Journées payées en entier par le client. Chaque montant est un total : les niveaux ne s'additionnent pas. La prime est vérifiée avant d'être versée, si toutes les conditions du règlement sont remplies. Lisez-le : lui seul fait foi.",

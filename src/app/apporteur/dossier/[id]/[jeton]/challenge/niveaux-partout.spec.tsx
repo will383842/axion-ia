@@ -24,6 +24,7 @@ vi.mock("@/lib/prisma", () => ({
 import { EncartApercu } from "@/components/admin/apporteurs/challenges/EncartApercu";
 import { EncartChallenge } from "@/app/apporteur/dossier/[id]/[jeton]/challenge/EncartChallenge";
 import { EncartChallengeConsole } from "@/app/apporteur/dossier/[id]/[jeton]/_vues/ChallengeConsole";
+import { AnnonceEtReglements } from "@/app/apporteur/dossier/[id]/[jeton]/_v10/accueil/AnnonceEtReglements";
 import { PrimeDuMois } from "@/app/apporteur/dossier/[id]/[jeton]/_v10/accueil/PrimeDuMois";
 import { VueChallenge } from "@/app/apporteur/dossier/[id]/[jeton]/_vues/VueChallenge";
 
@@ -202,7 +203,7 @@ describe("rendu identique", () => {
   };
 
   it("réglage éteint : aucune donnée neuve pour des challenges à un seul seuil", async () => {
-    h.lignes = [ligne("c1", "Janvier fictif", AVEC_PRIX), ligne("c2", "Carte fictive")];
+    h.lignes = [ligne("c1", "Janvier fictif"), ligne("c2", "Carte fictive")];
     h.paliers = [palier("c1", 1, 2, 11_100)];
     const { vue, html } = await avant();
     expect(Object.keys(vue)).not.toEqual(
@@ -217,6 +218,31 @@ describe("rendu identique", () => {
     vi.stubEnv("APPORTEUR_CHALLENGES_PALIERS_ENABLED", "");
     expect(await lireEncartChallenge("2027-01-10")).toBeNull();
     expect((await lireChallenge("c1"))!.aTaire).toBe(true);
+  });
+
+  it.each([
+    AVEC_PRIX,
+    "Vous acceptez ce règlement dans votre espace avant le versement d’une prime.",
+  ])(
+    "réglage éteint, un seul seuil, prix minimum ou accord demandé : tu, sinon l'affiche mentirait",
+    async (reglement) => {
+      vi.stubEnv("APPORTEUR_CHALLENGES_PALIERS_ENABLED", "");
+      h.lignes = [ligne("c1", "Janvier fictif", reglement)];
+      h.paliers = [palier("c1", 1, 2, 11_100)];
+      expect(await lireEncartChallenge("2027-01-10")).toBeNull();
+    },
+  );
+
+  it("M5 : premier jour et annonce, l'accord demandé est dit", async () => {
+    const vue = { ...(await lire()), acceptationRequise: true };
+    const contexte = { mode: "apporteur" as const, id: "a", jeton: "j", base: "/b" };
+    for (const html of [
+      renderToStaticMarkup(<PrimeDuMois vue={vue} contexte={contexte} />),
+      renderToStaticMarkup(<AnnonceEtReglements annonce={vue} contexte={contexte} />),
+    ]) {
+      expect(html).toContain("Votre accord est demandé avant tout versement.");
+      expect(html).not.toContain("Rien n&#x27;est attendu de vous");
+    }
   });
 
   it.each(["demarrage", "cooptation", "entrants_decembre"])(

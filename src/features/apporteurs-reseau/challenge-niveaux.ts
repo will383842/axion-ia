@@ -8,6 +8,7 @@
 import { prisma } from "@/lib/prisma";
 
 import { lirePaliers, niveauDe, type NiveauChallenge } from "./challenge-paliers";
+import { accordDuReglement, lireConditionDePrix } from "./challenge-regles";
 import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
 
 export interface NiveauMontre {
@@ -40,16 +41,23 @@ export const colonnesNiveaux = () =>
 
 /**
  * Réglage des niveaux ÉTEINT (retour arrière) : le genre et le nombre de niveaux se lisent quand même. Un
- * challenge à plusieurs niveaux, ou à règle propre à chacun, serait annoncé avec une règle fausse : il est tu.
+ * challenge à plusieurs niveaux, à règle propre à chacun, à prix minimum ou à accord demandé serait annoncé avec
+ * une règle fausse (l'affiche dit qu'une Journée à prix réduit compte) : il est tu.
  * Les autres se montrent comme avant.
  */
 async function taireMemeEteint(id: string): Promise<"a_taire" | undefined> {
   try {
     const c = await prisma.challengeApporteur.findUnique({
       where: { id },
-      select: { niveau: true },
+      select: { niveau: true, reglement: true },
     });
     if (c?.niveau && REGLE_PROPRE_A_CHACUN.includes(niveauDe(c))) return "a_taire";
+    if (
+      c?.reglement &&
+      (lireConditionDePrix(c.reglement).etat !== "aucune" ||
+        accordDuReglement(c.reglement) !== "aucun")
+    )
+      return "a_taire";
     return (await prisma.challengePalier.count({ where: { challengeId: id } })) > 1
       ? "a_taire"
       : undefined;
