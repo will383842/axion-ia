@@ -129,6 +129,8 @@ node scripts/telegram-paiements-webhook.ts --purger   # s'ajoute à la pose du w
 
 **Encaissement rejeté** : `APPORTEUR_ENCAISSEMENT_REJETE_ENABLED` (site et worker, éteint). Allumé, il ajoute en console (super administrateur) le geste qui rouvre une facture client, et refuse tout versement sur une facture dont les encaissements ne sont pas enregistrés : avant d'allumer, vérifier que les factures « payées » des commissions dues ont leurs encaissements.
 
+**Primes sur facture** : `APPORTEUR_PRIMES_SUR_FACTURE_ENABLED` (site et worker, éteint). Ne pas l'allumer sans l'accord du fondateur.
+
 À savoir avant d'allumer :
 
 - Après un rejet, la suspension se lève à la main, une fois le nouveau paiement enregistré. Ne reprenez pas à la main une commission déjà versée tant que le client peut repayer : s'il ne paie pas, l'avoir de la facture déclenche la reprise.

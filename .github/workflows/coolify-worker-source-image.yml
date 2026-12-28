@@ -123,3 +123,13 @@ jobs:
           [ "$code" = 200 ] || { echo "::error::PATCH refusé (${code})"; exit 1; }
           apres=$(lire); echo "après : ${apres}"
           [ "$(jq -r .dockerfile_location <<<"$apres")" = "$voulu" ] || { echo "::error::réglage non enregistré"; exit 1; }
+          # En mode image, le seul déclencheur du worker doit être le POST du job `deploy_worker` de
+          # deploy-coolify.yml : un auto-déploiement resté actif tirerait `worker-latest` à chaque fusion,
+          # donc l'image du lot PRÉCÉDENT, avant la mise en ligne du site.
+          if [ "$CIBLE" = "pull" ]; then
+            case "$(jq -r .auto <<<"$apres")" in
+              false) ;;
+              true) echo "::error::auto-déploiement du worker encore actif, et le réglage est DÉJÀ passé en « pull » : couper l'auto-déploiement dans Coolify, ou revenir avec cible=source."; exit 1 ;;
+              *) echo "::warning::auto-déploiement non exposé par l'API : vérifier dans Coolify qu'il est coupé." ;;
+            esac
+          fi

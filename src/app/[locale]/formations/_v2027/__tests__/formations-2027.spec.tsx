@@ -235,3 +235,14 @@ describe("sources de la famille", () => {
     }
   });
 });
+
+describe("fiche v2027 : aucune note de satisfaction (ADR 0087)", () => {
+  // Si l'encadré « Nos résultats » arrive un jour sur cette fiche, il passera par
+  // `getResultatsPublicsFormation`, qui ne publie que des groupes de 5 réponses.
+  it("ni moyenne sur 5, ni tuile de satisfaction, sur aucune fiche", async () => {
+    for (const f of FORMATIONS_V2) {
+      const t = texte(renderToStaticMarkup(await CorpsFormationFiche2027({ slug: f.slugFr })));
+      expect(t, f.slugFr).not.toMatch(/satisfaction moyenne|note moyenne|\b\d(?:,\d)?\s?\/\s?5\b/i);
+    }
+  });
+});

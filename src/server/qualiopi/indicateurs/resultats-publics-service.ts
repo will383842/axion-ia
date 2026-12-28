@@ -61,7 +61,9 @@ export async function getResultatsPublicsFormation(
           noteGlobale: { not: null },
           enrollment: { ...HORS_ESSAI, session: sessionRealisee },
         },
-        select: { noteGlobale: true },
+        select: { id: true, reponduAt: true, noteGlobale: true },
+        // Même ordre que `notesPubliables`, qui le refait et en reste le garant.
+        orderBy: [{ reponduAt: "asc" }, { id: "asc" }],
       }),
       getQualiopiConfig("seuil_presence_pct"),
     ]);
@@ -70,9 +72,7 @@ export async function getResultatsPublicsFormation(
       indicateursPubliesAt: formation.indicateursPubliesAt,
       sessions,
       inscriptions,
-      notes: questionnaires
-        .map((q) => q.noteGlobale)
-        .filter((n): n is number => typeof n === "number"),
+      reponses: questionnaires,
       seuilPresencePct: Number(seuilPresencePct),
       calculeLe: maintenant,
     });
