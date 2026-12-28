@@ -501,3 +501,17 @@ Allumé, un passage quotidien (06:17 UTC, lecture à 06:27, 06:37 et 06:52) envo
 3. Variables `ZOHO_MAIL_*` déjà posées sur le worker (les mêmes que les relevés).
 
 À noter dans le registre des interrupteurs de Will (`_INTERRUPTEURS-2026-12-05/REGISTRE-INTERRUPTEURS.md`, hors dépôt) : `SONDE_LIVRAISON_ENABLED`, worker, éteint.
+
+## `CV_ANTIVIRUS_OUVERTURE` — contrôle d'un fichier reçu à son ouverture
+
+Lu par le **site** seulement (cible `site` dans `coolify-drapeau.yml`, scope RUN), **éteint par défaut** : valeur exactement `true` pour allumer.
+
+Allumé, un CV ou une photo reçus passent à l'antivirus à chaque ouverture ou publication depuis la console. Fichier sain : rien ne change. Fichier refusé : il n'est ni affiché ni publié, et reste conservé. Pas de réponse de l'antivirus : la console propose de réessayer. Éteint : ouverture directe, comme avant.
+
+Pose : `gh workflow run coolify-drapeau.yml -f cle=CV_ANTIVIRUS_OUVERTURE -f valeur=true -f cible=site -f redeploy=true`. Retour arrière : la même commande avec `valeur=false`.
+
+## `SECURITE_ALERTES_ENABLED` — messages internes de sécurité
+
+Lu par le **site et le worker** (cible `les-deux` dans `coolify-drapeau.yml`, scope RUN), **allumé par défaut**, même absent : seule la valeur exacte `false` met les messages en pause. Le journal, lui, continue dans tous les cas.
+
+Pose : `gh workflow run coolify-drapeau.yml -f cle=SECURITE_ALERTES_ENABLED -f valeur=true -f cible=les-deux -f redeploy=true`.
