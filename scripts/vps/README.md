@@ -15,7 +15,7 @@ la reprise après sinistre. Voir `docs/adr/0032-backup-dr-extension-pitr-immutab
 | Fichier                         | Rôle                                                                                                                                                                                                                                                                                                                                                                             | Cron (UTC)                                 |
 | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
 | `run-pg-hourly-backup.sh`       | Dump Postgres applicatif → R2 `postgres/hourly/` (RPO ~1 h)                                                                                                                                                                                                                                                                                                                      | `20 * * * *`                               |
-| `run-r2-backup.sh`              | Dump Postgres daily/weekly/monthly → R2 (auto-pull `backup-postgres-r2.sh`)                                                                                                                                                                                                                                                                                                      | `0 3` / `0 4 dim` / `0 5 1er`              |
+| `run-r2-backup.sh`              | Dump Postgres daily/weekly/monthly → R2 (auto-pull `backup-postgres-r2.sh`) ; le daily est aussi copié dans `axion-ia-backups-base-immutable` (verrou 35 j), contrôlé par `nightly.yml`                                                                                                                                                                                          | `0 3` / `0 4 dim` / `0 5 1er`              |
 | `run-files-backup.sh`           | tar chiffré des volumes fichiers (CV, console-docs, avis, banque d'images — hors `.import-tmp` —, images de la console éditoriale `/var/data/editorial-media` et PDF des guides `/var/data/guides-reseau`, retrouvés par `docker inspect` ; un chemin non monté est sauté). Installation : workflow `vps-installer-sauvegarde-fichiers.yml` → R2 `files/{daily,weekly,monthly}/` | `15 4 * * *` · `30 4 * * 0` · `30 5 1 * *` |
 | `run-secrets-backup.sh`         | Archive chiffrée des secrets/env de **toute l'instance** Coolify → R2 `secrets/` (rétention 30)                                                                                                                                                                                                                                                                                  | `0 2 * * *`                                |
 | `run-storagebox-mirror.sh`      | **Seconde destination hors serveur** : recopie R2 → Hetzner Storage Box (Axion-IA + Axion Audit). Le mot de passe est LU dans `/opt/axion-ia/.storagebox-password` (600), jamais interpolé.                                                                                                                                                                                      | `30 5 * * *`                               |
@@ -33,9 +33,12 @@ backup horaire). Réduit à **1 seul message par jour** :
 - Les 4 wrappers « inline » (`pg-hourly`, `files`, `secrets`, `docuseal`) ont leur ligne
   de succès `notify_telegram "OK…"` commentée (`#DIGEST-SILENCED`). Ils **gardent** les
   variables `TELEGRAM_*` → les **alertes d'échec** (`record_fail` 🔴) restent en temps réel.
-- `run-r2-backup.sh` et `run-plausible-backup.sh` notifient via des sous-scripts tirés de
-  GitHub (non éditables sur le VPS) → leurs 2 lignes `-e TELEGRAM_*` ont été retirées
-  (silence total ; leur état est couvert par le digest + le dashboard + Healthchecks).
+- `run-plausible-backup.sh` notifie via un sous-script tiré de GitHub (non éditable sur le
+  VPS) → ses 2 lignes `-e TELEGRAM_*` ont été retirées (silence total ; son état est couvert
+  par le digest + le dashboard + Healthchecks).
+- `run-r2-backup.sh` les transmet de nouveau depuis le 2026-12-28, pour que la seconde copie
+  quotidienne puisse prévenir. `backup-postgres-r2.sh` envoie aussi un message à chaque
+  sauvegarde réussie (quotidienne, hebdomadaire, mensuelle). Variables absentes : silence.
 - `run-backup-digest.sh` envoie le bilan à 08 h 30 Paris (06 h 30 UTC).
 
 > ⚠️ **Piège prefixes R2 Plausible** : la sauvegarde atterrit dans `plausible/pg/daily/`
@@ -86,6 +89,9 @@ scp scripts/vps/run-*.sh axion-prod:/opt/axion-ia/
 ssh axion-prod 'chmod +x /opt/axion-ia/run-*.sh'
 # le crontab root reste géré à la main : cf. crontab.snapshot.txt (crontab -e)
 ```
+
+À recopier après la fusion du lot « seconde copie de la base » (2026-12-28) :
+`run-r2-backup.sh`, `run-pg-hourly-backup.sh` et `run-files-backup.sh`.
 
 Restauration / drill : voir `docs/runbooks/` (R33 disaster recovery) et
 `_AUDIT/RUNBOOK-PG-RESTORE-DRILL-2026-05-16.md`.
