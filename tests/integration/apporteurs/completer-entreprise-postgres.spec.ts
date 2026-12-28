@@ -127,6 +127,8 @@ describe("« Compléter » sur PostgreSQL", () => {
 
   it("valeur chiffrée ; une seule proposition en attente par type", async () => {
     await expect(proposer(a, "ville", "Grenoble")).resolves.toEqual({ ok: true });
+    // Double clic : la même valeur répond comme un succès, sans seconde ligne.
+    await expect(proposer(a, "ville", "Grenoble")).resolves.toEqual({ ok: true });
     await expect(proposer(a, "ville", "Lyon")).resolves.toMatchObject({ message: "Déjà proposé." });
     await proposer(a, "code_postal", "38000");
     await proposer(a, "telephone", "01 23 45 67 89");
@@ -211,6 +213,41 @@ describe("« Compléter » sur PostgreSQL", () => {
 
   it("un nom de personne n'est pas une commune", async () => {
     expect((await proposer(a, "ville", "Camille Exemple")).ok).toBe(false);
+  });
+
+  it("effacement de la personne en cours : la proposition attend, puis est refusée", async () => {
+    const p = await prisma.presentationEntreprise.create({
+      data: {
+        apporteurId: a,
+        siren: "987654321",
+        denomination: `Verrou ${essai}`,
+        personneNom: encryptPii("Camille Exemple")!,
+        personneEmail: encryptPii(`verrou-${essai}@exemple.test`)!,
+        statut: "reservee",
+        recueAt: new Date(),
+      },
+      select: { id: true },
+    });
+    let proposition: ReturnType<typeof proposerComplement> | undefined;
+    await prisma.$transaction(
+      async (tx) => {
+        await tx.presentationEntreprise.update({
+          where: { id: p.id },
+          data: { personneNom: "[erased-rgpd-art17]" },
+        });
+        // Lancée pendant que l'effacement n'est pas validé : elle lit encore l'ancien nom.
+        proposition = proposerComplement({
+          apporteurId: a,
+          presentationId: p.id,
+          type: "code_postal",
+          valeur: "38000",
+        });
+        await new Promise((r) => setTimeout(r, 1_000));
+      },
+      { timeout: 10_000 },
+    );
+    await expect(proposition).resolves.toMatchObject({ ok: false });
+    expect(await prisma.presentationComplement.count({ where: { presentationId: p.id } })).toBe(0);
   });
 
   it("effacement de l'auteur : détaché, en attente close, tout le reste intact", async () => {

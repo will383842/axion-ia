@@ -83,6 +83,15 @@ describe("extension à toute l'entreprise", () => {
     expect(await raisons()).toEqual(["devis signé non entièrement facturé"]);
   });
 
+  it("avoir partiel : exclu si rien n'est encaissé, rien à facturer si le solde est payé", async () => {
+    const solde = facture(70_000, -50_000);
+    devisFindMany.mockResolvedValue([devis("2024-01-10T10:00:00Z", facture(30_000), solde)]);
+    expect(await raisons()).toEqual(["devis signé non entièrement facturé"]);
+    const paye = { ...solde, statut: "payee", payments: [{ status: "succeeded" }] };
+    devisFindMany.mockResolvedValue([devis("2024-01-10T10:00:00Z", facture(30_000), paye)]);
+    expect(await raisons()).toEqual([]);
+  });
+
   it("entièrement facturé : rien n'est exclu", async () => {
     devisFindMany.mockResolvedValue([devis("2024-01-10T10:00:00Z", facture(100_000))]);
     expect(await raisons()).toEqual([]);

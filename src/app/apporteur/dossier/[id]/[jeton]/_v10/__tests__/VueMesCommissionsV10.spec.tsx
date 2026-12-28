@@ -478,7 +478,7 @@ describe("résilié (coquille simple)", () => {
   });
 });
 
-describe("résilié : avoirs, relevés, retour et grille (lot 3-B)", () => {
+describe("résilié : avoirs, relevés, retour, sans la grille (lot 3-B, R4)", () => {
   const releves = [{ numero: "REL-2026-11", periode: "2026-11", rang: 0 }] as never[];
   // La coquille simple n'a ni menu ni « #contenu » : toute la page est lue.
   const liens = (h: string) =>
@@ -499,7 +499,10 @@ describe("résilié : avoirs, relevés, retour et grille (lot 3-B)", () => {
     const attendus = [...new Set(liens(avant))];
     expect(attendus).toContain(`${BASE}/commissions`);
     expect(attendus).toContain(`${BASE}/releves/REL-2026-11`);
-    for (const l of attendus) expect(apres).toContain(`href="${l}"`);
+    // La grille est réservée aux apporteurs du réseau : le résilié n'y est plus envoyé.
+    for (const l of attendus.filter((l) => l !== `${BASE}/commissions`))
+      expect(apres).toContain(`href="${l}"`);
+    expect(apres).not.toContain(`href="${BASE}/commissions"`);
     expect(apres).not.toContain(`href="${BASE}/factures"`);
   });
 

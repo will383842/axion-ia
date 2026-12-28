@@ -72,16 +72,15 @@ describe("motifEcheancierRompu", () => {
     expect(m).toContain("300,00 € HT");
   });
 
-  it("plus de factures que de paliers → la facture en trop est nommée", () => {
-    const m = motif([
-      eteinte("F-0", 30000),
-      facture("F-1", 30000),
-      facture("F-2", 20000),
-      facture("F-3", 50000),
-      facture("F-4", 100),
-    ]);
-    expect(m).toContain("F-4");
-    expect(m).toContain("en trop");
+  it("le solde et les factures suivantes ne se comparent pas à l'échéancier", () => {
+    const premiers = [eteinte("F-0", 20000), facture("F-1", 30000), facture("F-2", 20000)];
+    expect(motif([...premiers, facture("F-3", 60000)])).toBeNull();
+    expect(motif([...premiers, facture("F-3", 60000), facture("F-4", 5000)])).toBeNull();
+  });
+
+  it("palier intermédiaire faux : refusé, même quand le solde est émis", () => {
+    const m = motif([eteinte("F-0", 20000), facture("F-1", 30000), facture("F-3", 60000)]);
+    expect(m).toContain("F-3 (600,00 € HT) ne correspond pas au palier 2/3");
   });
 
   const GESTE = "Cette facture porte un geste commercial : voyez le cas avec la comptabilité.";

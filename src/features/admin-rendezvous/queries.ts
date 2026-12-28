@@ -10,6 +10,11 @@ import { prisma } from "@/lib/prisma";
 import { compterParType, passeLeFiltre } from "./type-rdv";
 import type { TypeRendezVous } from "@/server/calendly/type-rendez-vous";
 import { fromCalendly, type CalendlyEventRow } from "./normalize";
+import {
+  LIBELLE_CRENEAU_MASQUE,
+  reservationsDeCandidats,
+  type ReservationAClasser,
+} from "@/features/admin-calendly/candidats";
 import type { PublicRdv, RdvAVenir, RdvFilters, RdvPasse, UnifiedRdv } from "./types";
 import { etatRendezVous, invitesSupplementaires, momentVisio } from "./visio";
 import type { PointLu } from "./point";
@@ -43,7 +48,41 @@ export const CAL_SELECT = {
   linkedJobApplicationId: true,
   // Le type classé (lot L3). NULL possible : `fromCalendly` se replie sur le nom.
   typeRendezVous: true,
+  // Jamais affiché : dit si la réservation est celle d'un candidat apporteur.
+  linkedSubmissionId: true,
 } as const;
+
+/**
+ * Qui lit. `voitCandidats` = `!masqueLesCandidats(role)`. ABSENT = les réservations de
+ * candidats sont neutres : le seul défaut sûr.
+ */
+export interface LecteurRdv {
+  voitCandidats?: boolean;
+}
+
+/** La ligne neutre : le créneau, son statut et son format ; rien qui dise qui. */
+function neutre<T extends UnifiedRdv>(r: T): T {
+  return {
+    ...r,
+    masque: true,
+    title: LIBELLE_CRENEAU_MASQUE,
+    contactName: null,
+    contactEmail: null,
+    contactPhone: null,
+    location: null,
+    lienVisio: null,
+    notes: null,
+    besoinChoisi: null,
+  };
+}
+
+async function idsMasques(
+  events: ReadonlyArray<unknown>,
+  lecteur: LecteurRdv,
+): Promise<Set<string>> {
+  if (lecteur.voitCandidats === true) return new Set();
+  return reservationsDeCandidats(events as ReadonlyArray<ReservationAClasser>);
+}
 
 /**
  * Plafond de lignes lues AVANT filtrage et pagination. Exporté : l'adaptateur
@@ -52,13 +91,17 @@ export const CAL_SELECT = {
  */
 export const MAX_FETCH_CALENDLY = 2000;
 
-async function fetchAllCalendly(): Promise<UnifiedRdv[]> {
+async function fetchAllCalendly(lecteur: LecteurRdv): Promise<UnifiedRdv[]> {
   const events = await prisma.calendlyEvent.findMany({
     select: CAL_SELECT,
     orderBy: [{ startTime: "desc" }, { capturedAt: "desc" }],
     take: MAX_FETCH_CALENDLY,
   });
-  const rows = (events as CalendlyEventRow[]).map(fromCalendly);
+  const masques = await idsMasques(events, lecteur);
+  // Masqué AVANT tout filtre : la recherche ne doit pas retrouver un nom caché.
+  const rows = (events as CalendlyEventRow[]).map((e) =>
+    masques.has(e.id) ? neutre(fromCalendly(e)) : fromCalendly(e),
+  );
   // Re-tri EN MÉMOIRE sur l'ancre d'affichage (`startTime` sinon `capturedAt`),
   // celle-là même qui décide du `dayKey`.
   //
@@ -104,13 +147,16 @@ function sortWithinDay(arr: UnifiedRdv[]): void {
   });
 }
 
-export async function listRendezVous(filters: RdvFilters): Promise<{
+export async function listRendezVous(
+  filters: RdvFilters,
+  lecteur: LecteurRdv = {},
+): Promise<{
   rows: UnifiedRdv[];
   total: number;
   /** Décompte par type, tous les AUTRES filtres appliqués (compteurs des onglets). */
   parType: Record<TypeRendezVous, number>;
 }> {
-  let rows = await fetchAllCalendly();
+  let rows = await fetchAllCalendly(lecteur);
 
   if (filters.source && filters.source !== "calendly") rows = [];
   if (filters.status) rows = rows.filter((r) => r.status === filters.status);
@@ -208,9 +254,9 @@ export async function listRendezVousDeLaPersonne(submissionId: string): Promise<
 export async function getRdvMonth(
   year: number,
   month: number,
-  options: { public?: PublicRdv } = {},
+  options: { public?: PublicRdv } & LecteurRdv = {},
 ): Promise<Map<string, UnifiedRdv[]>> {
-  const rows = filtrerParPublic(await fetchAllCalendly(), options.public);
+  const rows = filtrerParPublic(await fetchAllCalendly(options), options.public);
   const prefix = `${year}-${String(month).padStart(2, "0")}`;
   const byDay = new Map<string, UnifiedRdv[]>();
   for (const r of rows) {
@@ -270,7 +316,7 @@ function suiviAffiche(s: SuiviBrut): RdvAVenir["suivi"] {
  * bruit dans une liste qui répond à « qui j'appelle ? ».
  */
 export async function listRendezVousAVenir(
-  options: { public?: PublicRdv; maintenant?: Date; limite?: number } = {},
+  options: { public?: PublicRdv; maintenant?: Date; limite?: number } & LecteurRdv = {},
 ): Promise<RdvAVenir[]> {
   const maintenant = options.maintenant ?? new Date();
   const events = (await prisma.calendlyEvent.findMany({
@@ -284,6 +330,7 @@ export async function listRendezVousAVenir(
     orderBy: [{ startTime: "asc" }],
     take: 200,
   })) as LigneAvecSuivi[];
+  const masques = await idsMasques(events, options);
 
   const rows = events.flatMap((e): RdvAVenir[] => {
     if (!e.startTime) return [];
@@ -291,22 +338,22 @@ export async function listRendezVousAVenir(
     if (moment === "terminee") return [];
     const { entreprise, besoin } = entrepriseEtBesoin(reponsesFormulaire(e.rawPayload));
     const base = fromCalendly(e);
-    return [
-      {
-        ...base,
-        // `fromCalendly` dérive « Passé » dès la fin ; ici l'appel reste
-        // affiché 30 minutes de plus, et il est toujours programmé.
-        status: "scheduled",
-        // Le début est passé : les boutons du point s'ouvrent, et le restent
-        // pendant la grâce. L'AFFICHAGE, lui, lit `etat` (2026-09-28).
-        enCours: e.startTime.getTime() <= maintenant.getTime(),
-        etat: etatRendezVous(e.startTime, e.endTime, maintenant),
-        entreprise,
-        besoin,
-        autresInvites: invitesSupplementaires(e.rawPayload),
-        suivi: suiviAffiche(e.suivi),
-      },
-    ];
+    const carte: RdvAVenir = {
+      ...base,
+      // `fromCalendly` dérive « Passé » dès la fin ; ici l'appel reste
+      // affiché 30 minutes de plus, et il est toujours programmé.
+      status: "scheduled",
+      // Le début est passé : les boutons du point s'ouvrent, et le restent
+      // pendant la grâce. L'AFFICHAGE, lui, lit `etat` (2026-09-28).
+      enCours: e.startTime.getTime() <= maintenant.getTime(),
+      etat: etatRendezVous(e.startTime, e.endTime, maintenant),
+      entreprise,
+      besoin,
+      autresInvites: invitesSupplementaires(e.rawPayload),
+      suivi: suiviAffiche(e.suivi),
+    };
+    if (!masques.has(e.id)) return [carte];
+    return [{ ...neutre(carte), entreprise: null, besoin: [], autresInvites: [], suivi: null }];
   });
   return filtrerParPublic(rows, options.public).slice(0, options.limite ?? 50);
 }
@@ -332,7 +379,7 @@ export const JOURS_PASSES = 90;
  *   passés, et leur point est peut-être encore à faire.
  */
 export async function listRendezVousPasses(
-  options: { public?: PublicRdv; maintenant?: Date; jours?: number } = {},
+  options: { public?: PublicRdv; maintenant?: Date; jours?: number } & LecteurRdv = {},
 ): Promise<RdvPasse[]> {
   const maintenant = options.maintenant ?? new Date();
   const jours = options.jours ?? JOURS_PASSES;
@@ -348,6 +395,7 @@ export async function listRendezVousPasses(
     orderBy: [{ startTime: "desc" }],
     take: 500,
   })) as (LigneAvecSuivi & { linkedSubmissionId?: string | null })[];
+  const masques = await idsMasques(events, options);
 
   // « Contrat envoyé le JJ/MM » : UNE lecture groupée pour les échanges apporteur rattachés.
   const aDater = events.filter(
@@ -367,6 +415,9 @@ export async function listRendezVousPasses(
   const rows = events.flatMap((e): RdvPasse[] => {
     if (!e.startTime || e.status === "canceled") return [];
     if (etatRendezVous(e.startTime, e.endTime, maintenant) !== "termine") return [];
+    if (masques.has(e.id)) {
+      return [{ ...neutre(fromCalendly(e)), entreprise: null, suivi: null }];
+    }
     return [
       {
         ...fromCalendly(e),

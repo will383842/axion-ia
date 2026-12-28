@@ -18,7 +18,7 @@
  */
 
 import { listInbox, PER_CHANNEL_FETCH } from "@/features/admin-inbox/queries";
-import { peutVoirLesAppels } from "@/features/admin-calendly/acces";
+import { masqueLesCandidats, peutVoirLesAppels } from "@/features/admin-calendly/acces";
 import { requireAdminWrite } from "@/server/actions/qualiopi/_guards";
 import { clientsParEmail } from "@/server/qualiopi/crm/entrees";
 import {
@@ -59,6 +59,7 @@ export async function listerSourcesPourQuiAction(i: {
       adminUserId: session.userId,
       peutVoirAppels: peutVoirLesAppels(session.role),
       roleAdmin: null,
+      voitCandidats: !masqueLesCandidats(session.role),
       page: 1,
       pageSize: FENETRE,
     });
@@ -69,9 +70,11 @@ export async function listerSourcesPourQuiAction(i: {
         error: "La boîte de réception n'a pas pu être lue (appels et messages illisibles).",
       };
     }
-    const clients = await clientsParEmail(inbox.rows.map((r) => r.contactEmail));
+    // Une ligne neutre, sans nom, ne sert à rien dans un devis : elle n'est pas proposée.
+    const lisibles = inbox.rows.filter((r) => !r.masque);
+    const clients = await clientsParEmail(lisibles.map((r) => r.contactEmail));
     const clientId = typeof i?.clientId === "string" && i.clientId !== "" ? i.clientId : undefined;
-    const eligibles = sourcesPourQui(inbox.rows, clients, recherche);
+    const eligibles = sourcesPourQui(lisibles, clients, recherche);
     const data = ordonnerSources(eligibles, clientId, ELIGIBLES_MAX);
     const notes: string[] = [];
     if (utilesEnPanne.length > 0) {

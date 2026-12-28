@@ -484,7 +484,10 @@ export async function createClientAction(
       numero: resultat.numero,
       // Type de départ de la fiche. Absent de la saisie : la valeur par défaut de la base.
       type: v.type ?? "entreprise",
-      raisonSociale: v.raisonSociale,
+      // Pour un particulier, la « raison sociale » est le NOM d'une personne : jamais au journal.
+      ...(v.type === "particulier"
+        ? { nomDePersonneNonRecopie: true }
+        : { raisonSociale: v.raisonSociale }),
       opcoIdentifie,
       ...(opcoTypeInfere !== null ? { opco: opcoTypeInfere } : {}),
       ...(siren !== undefined ? { siren } : {}),
@@ -833,6 +836,8 @@ export async function updateClientAction(
 
   let nomAVerifier = false;
   let identiteContactVidee = false;
+  // Type relu à l'écriture. Sans certitude, le nom est traité comme celui d'une personne.
+  let ficheEntreprise = false;
   const identifiantTransmis = sirenAEcrire !== undefined || fields.siret !== undefined;
   let accesFermes = 0;
   try {
@@ -857,7 +862,7 @@ export async function updateClientAction(
       }
       // Axion Partners (INT-T03) : la charge AVANT l'écriture (rien n'est lu canal fermé).
       const avant = await chargeClientAvant(tx, id);
-      await tx.client.update({
+      const ecrite = await tx.client.update({
         where: { id },
         data: {
           // Pas de `type` ici : seul le MÊME type est accepté (contrôle plus haut, hors verrou),
@@ -909,6 +914,7 @@ export async function updateClientAction(
             : {}),
         },
       });
+      ficheEntreprise = ecrite.type === "entreprise";
       if (contactTransmis) {
         const contact = await definirContactFacturation(tx, {
           clientId: id,
@@ -969,7 +975,12 @@ export async function updateClientAction(
     // null. Une écriture non tracée est un angle mort pour l'auditeur.
     changes: {
       ...fields,
-      // Identité de salutation : une donnée personnelle, jamais écrite en clair au journal.
+      // Pour un particulier, la « raison sociale » est le NOM d'une personne : jamais au journal.
+      ...(fields.raisonSociale !== undefined && !ficheEntreprise
+        ? { raisonSociale: { modifie: true } }
+        : {}),
+      // Identité du contact : une donnée personnelle, jamais écrite en clair au journal.
+      ...(fields.contactNom !== undefined ? { contactNom: { modifie: true } } : {}),
       ...(fields.contactCivilite !== undefined ? { contactCivilite: { modifie: true } } : {}),
       ...(fields.contactPrenom !== undefined ? { contactPrenom: { modifie: true } } : {}),
       ...(fields.contactNomFamille !== undefined ? { contactNomFamille: { modifie: true } } : {}),

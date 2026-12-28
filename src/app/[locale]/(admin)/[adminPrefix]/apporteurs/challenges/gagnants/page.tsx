@@ -10,7 +10,7 @@ import { notFound } from "next/navigation";
 import { AdminBadge, AdminCard, AdminPageHeader, AdminTable } from "@/components/admin/ui";
 import type { AdminTableColumn } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
-import { montantEnLettres } from "@/features/apporteurs-reseau/challenge-regles";
+import { jourParisDe, montantEnLettres } from "@/features/apporteurs-reseau/challenge-regles";
 import { challengesConsoleActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-console";
 import { challengesNatureActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-nature";
 import { challengesPrimesActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-primes";
@@ -93,13 +93,14 @@ function ChampMotif({ id, libelle }: { id: string; libelle: string }) {
   );
 }
 
-function Gestes({ l }: { l: LigneRecompense }) {
+function Gestes({ l, filtres }: { l: LigneRecompense; filtres: string }) {
   if (!l.lotId) return null;
   const champ = "flex flex-col gap-1 text-left text-[length:var(--text-admin-sm)]";
   const formulaire = "relative flex flex-col items-start gap-[var(--space-admin-2)]";
   const refus = (
     <form action={refuserRecompenseAction} className={formulaire}>
       <input type="hidden" name="lotId" value={l.lotId} />
+      <input type="hidden" name="filtres" value={filtres} />
       {l.statut === "commande" ? (
         <label className="inline-flex items-center gap-[var(--space-admin-2)] text-[length:var(--text-admin-sm)]">
           <input type="checkbox" name="commandeRemboursee" />
@@ -117,6 +118,7 @@ function Gestes({ l }: { l: LigneRecompense }) {
       <div className="flex flex-col gap-[var(--space-admin-3)]">
         <form action={commanderLotAction} className={formulaire}>
           <input type="hidden" name="lotId" value={l.lotId} />
+          <input type="hidden" name="filtres" value={filtres} />
           <label className={champ}>
             Fournisseur
             <input
@@ -153,6 +155,7 @@ function Gestes({ l }: { l: LigneRecompense }) {
       <div className="flex flex-col gap-[var(--space-admin-3)]">
         <form action={remettreLotAction} className={formulaire}>
           <input type="hidden" name="lotId" value={l.lotId} />
+          <input type="hidden" name="filtres" value={filtres} />
           <label className={champ}>
             Remis le
             <input type="date" name="remisLe" required className="admin-input" />
@@ -190,6 +193,7 @@ function Gestes({ l }: { l: LigneRecompense }) {
     return (
       <form action={annulerRemiseAction} className={formulaire}>
         <input type="hidden" name="lotId" value={l.lotId} />
+        <input type="hidden" name="filtres" value={filtres} />
         <ChampMotif id={`annule-${l.lotId}`} libelle="Motif de l'annulation" />
         <button type="submit" className="admin-button-danger">
           Annuler la remise
@@ -289,7 +293,7 @@ export default async function GagnantsPage({ params, searchParams }: PageProps) 
                 key={`${j.action}-${j.createdAt.toISOString()}`}
                 className="block text-[color:var(--color-admin-fg-muted)]"
               >
-                {HISTORIQUE[j.action]} : saisi le {dateFr(j.createdAt.toISOString().slice(0, 10))}
+                {HISTORIQUE[j.action]} : saisi le {dateFr(jourParisDe(j.createdAt))}
               </span>
             ))}
         </>
@@ -380,7 +384,9 @@ export default async function GagnantsPage({ params, searchParams }: PageProps) 
             getRowId={(l) => l.id}
             caption="Primes et lots"
             emptyState={<p>Aucune récompense pour ces critères.</p>}
-            {...(peutDecider ? { rowAction: (l: LigneRecompense) => <Gestes l={l} /> } : {})}
+            {...(peutDecider
+              ? { rowAction: (l: LigneRecompense) => <Gestes l={l} filtres={requete} /> }
+              : {})}
           />
         </div>
       </AdminCard>

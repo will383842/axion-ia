@@ -42,7 +42,11 @@ export function ManualCalendlyEventButton(): React.ReactElement {
         setOpen(false);
         router.refresh();
       } else {
-        setError(r.error);
+        setError(
+          r.error === "forbidden"
+            ? "Votre rôle ne permet pas de créer ce type de rendez-vous."
+            : r.error,
+        );
       }
     });
   }

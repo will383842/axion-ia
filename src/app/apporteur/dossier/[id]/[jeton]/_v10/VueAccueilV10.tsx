@@ -551,7 +551,12 @@ export async function VueAccueilV10({
 
         {/* Tant que « Mon compte » (DS-12) n'est pas fusionné : le dépôt des attestations et le compte bancaire. */}
         {vigilance ? (
-          <section id="depot" className="mt-8 grid scroll-mt-20 gap-3">
+          <section
+            id="depot"
+            aria-labelledby="titre-depot"
+            className="mt-8 grid scroll-mt-20 gap-3"
+          >
+            <EnTeteSection id="titre-depot" titre={TEXTES.piecesDemandeesTitre} />
             <ul className="grid gap-3">
               {PIECES_VIGILANCE.map((t) => {
                 const p = dossier.pieces.find((x) => x.type === t) ?? null;

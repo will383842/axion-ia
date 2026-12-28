@@ -19,6 +19,10 @@ import { dayKeyInParis, fromParisLocalInput } from "@/lib/calendar-grid";
 import { listerEvenements, MARQUEUR_CONSOLE } from "@/server/google-calendar/events";
 import { isGoogleCalendarConfigured } from "@/server/google-calendar/auth";
 import type { AgendaFenetre, AgendaItem } from "./types";
+import {
+  LIBELLE_CRENEAU_MASQUE,
+  reservationsDeCandidats,
+} from "@/features/admin-calendly/candidats";
 import { canalDuRendezVous } from "@/server/calendly/canal";
 import { typeEffectif } from "@/server/calendly/type-effectif";
 import { lienRejoindreVisio } from "@/features/admin-rendezvous/visio";
@@ -73,6 +77,7 @@ async function chargerCalendly(
   debut: Date,
   fin: Date,
   peutVoirAppels: boolean,
+  voitCandidats: boolean,
 ): Promise<AgendaItem[]> {
   const lignes = await prisma.calendlyEvent.findMany({
     where: { startTime: { gte: debut, lt: fin } },
@@ -104,8 +109,13 @@ async function chargerCalendly(
       // Pour « Contrat envoyé le JJ/MM » : un identifiant, jamais affiché ; lu seulement
       // pour un rôle qui voit les appels.
       ...(peutVoirAppels ? { linkedSubmissionId: true } : {}),
+      // Jamais affichée : dit si la réservation est celle d'un candidat apporteur.
+      ...(peutVoirAppels && !voitCandidats ? { inviteeEmail: true } : {}),
     },
   });
+
+  const masques =
+    peutVoirAppels && !voitCandidats ? await reservationsDeCandidats(lignes) : new Set<string>();
 
   // UNE lecture groupée pour tous les échanges apporteur rattachés de la fenêtre.
   const apporteurs = peutVoirAppels
@@ -134,33 +144,42 @@ async function chargerCalendly(
   return lignes.flatMap((e): AgendaItem[] => {
     if (!e.startTime) return [];
     const annule = STATUTS_LIBERES.has(e.status);
+    const masque = masques.has(e.id);
+    // Créneau d'un candidat, rôle sans la rubrique : mêmes colonnes retenues que sans habilitation.
+    const coordonnees = peutVoirAppels && !masque;
     return [
       {
         key: `cal_${e.id}`,
         source: "calendly",
         // Sans habilitation, le titre retombe sur le nom du type de rendez-vous
         // — « Discutons de votre projet IA » — jamais sur celui du prospect.
-        titre: peutVoirAppels ? (texteOuNull(e.inviteeName) ?? e.eventTypeName) : e.eventTypeName,
+        titre: masque
+          ? LIBELLE_CRENEAU_MASQUE
+          : coordonnees
+            ? (texteOuNull(e.inviteeName) ?? e.eventTypeName)
+            : e.eventTypeName,
         debut: e.startTime,
         fin: e.endTime,
         journeeEntiere: false,
         occupe: !annule,
         jour: dayKeyInParis(e.startTime),
-        contact: peutVoirAppels ? texteOuNull(e.inviteeName) : null,
-        telephone: peutVoirAppels ? texteOuNull(e.inviteePhone) : null,
-        lieu: peutVoirAppels ? texteOuNull(e.location) : null,
+        contact: coordonnees ? texteOuNull(e.inviteeName) : null,
+        telephone: coordonnees ? texteOuNull(e.inviteePhone) : null,
+        lieu: coordonnees ? texteOuNull(e.location) : null,
         // Dérivé, puis seul à traverser : le format sans la coordonnée.
         format: canalDuRendezVous(e.location, e.rawPayload),
-        lienVisio: peutVoirAppels && !annule ? lienRejoindreVisio(e.id, e.location) : null,
+        lienVisio: coordonnees && !annule ? lienRejoindreVisio(e.id, e.location) : null,
         // Le lien mène à la fiche, qui EST gardée : le laisser produirait un
         // refus au clic. On le retire pour ne pas promettre ce qu'on refuse.
-        detailHref: peutVoirAppels ? adminPath("fr", `contacts/appels/${e.id}`) : null,
+        detailHref: coordonnees ? adminPath("fr", `contacts/appels/${e.id}`) : null,
         googleEventId: null,
         // Une reservation Calendly n'a pas de note de console : elle a sa fiche.
         note: null,
         annule,
         typeRendezVous: typeEffectif(e),
-        ...(datesContrat.has(e.id) ? { contratEnvoyeLe: datesContrat.get(e.id) as Date } : {}),
+        ...(!masque && datesContrat.has(e.id)
+          ? { contratEnvoyeLe: datesContrat.get(e.id) as Date }
+          : {}),
       },
     ];
   });
@@ -184,8 +203,10 @@ export async function getAgendaFenetre(
    * trancher — le compilateur l'y oblige.
    */
   peutVoirAppels: boolean,
+  /** `!masqueLesCandidats(role)`. Absent = créneaux des candidats neutres. */
+  voitCandidats = false,
 ): Promise<AgendaFenetre> {
-  const calendly = await chargerCalendly(debut, fin, peutVoirAppels);
+  const calendly = await chargerCalendly(debut, fin, peutVoirAppels, voitCandidats);
 
   const googleConfigure = isGoogleCalendarConfigured();
   let google: AgendaItem[] = [];

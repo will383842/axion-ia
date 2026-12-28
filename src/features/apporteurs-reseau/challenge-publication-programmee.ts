@@ -20,6 +20,7 @@ import { MESSAGES_ERREUR } from "./challenge-messages";
 import { niveauDe, NIVEAUX_PUBLIABLES } from "./challenge-paliers";
 import { prixMinimumJourneeCents } from "./challenge-reglages-defaut";
 import {
+  accordDuReglement,
   empreinteChallenge,
   jourParisDe,
   jourValide,
@@ -27,6 +28,7 @@ import {
   type CritereChallenge,
   type ProduitChallenge,
 } from "./challenge-regles";
+import { challengesEspaceActifs } from "./interrupteur-challenges-espace";
 import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
 import { publicationProgrammeeActive } from "./interrupteur-challenges-publication-programmee";
 import { nomErreurNeutre } from "./nom-erreur-neutre";
@@ -162,6 +164,10 @@ export async function programmerPublication(
   const prix = lireConditionDePrix(c.reglement);
   if (prix.etat === "minimum" && prixMinimumJourneeCents() !== prix.cents)
     return non(MESSAGES_ERREUR.prix_minimum_non_regle);
+  const accordDemande = accordDuReglement(c.reglement);
+  if (accordDemande === "douteux") return non(MESSAGES_ERREUR.accord_non_lu);
+  if (accordDemande === "demande" && !(challengesPaliersActifs() && challengesEspaceActifs()))
+    return non(MESSAGES_ERREUR.accord_eteint);
   if (c.paiementJusquAu === null) return non(MESSAGES_ERREUR.sans_date_limite);
   if (d.jour > enJour(c.finLe)) return non(MESSAGES_ERREUR.termine);
   if (d.jour > enJour(c.debutLe) && !d.confirmeDejaCommence)

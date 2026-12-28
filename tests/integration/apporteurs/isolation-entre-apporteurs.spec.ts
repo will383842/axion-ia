@@ -1347,7 +1347,8 @@ const PAGES: PageDef[] = [
   {
     nom: "ma-page/retirer",
     charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/ma-page/retirer/page") as never,
-    temoin: "rend",
+    // A n'a aucune page à retirer : « Ma page web » dit où elle en est.
+    temoin: { redirige: "/ma-page" },
     neutre: "invalide",
   },
   {

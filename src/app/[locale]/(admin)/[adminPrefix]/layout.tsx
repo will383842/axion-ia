@@ -53,7 +53,7 @@ import {
 } from "@/components/admin/ui";
 import type { AdminNotificationItem } from "@/components/admin/ui";
 import { unstable_cache } from "next/cache";
-import { peutVoirLesAppels } from "@/features/admin-calendly/acces";
+import { peutVoirLesAppels, masqueLesCandidats } from "@/features/admin-calendly/acces";
 import { entreesApporteursV10 } from "@/features/apporteurs-reseau/design-v10/entrees-console-v10";
 import { buildAdminNav, type AdminNavItem } from "@/lib/admin-nav";
 import { AdminCommandPalette } from "./AdminCommandPalette";
@@ -449,7 +449,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
         .count({ where: { severity: "high", resolvedAt: null } })
         .catch(() => 0),
       getUnreadContactsCount(),
-      getInboxActionCounts(),
+      getInboxActionCounts(masqueLesCandidats(roleSession)),
       compterQualiopiNav().catch(() => COMPTEURS_VIDES),
       getStaleJobPostingsCount().catch(() => 0),
       peutVoirLesAppels(roleSession) ? getRendezVousAFaireCount().catch(() => 0) : 0,

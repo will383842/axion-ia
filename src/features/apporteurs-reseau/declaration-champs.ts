@@ -123,7 +123,7 @@ export type DeclarationValide = z.infer<ReturnType<typeof schemaDeclaration>>;
 export function validerDeclaration(
   brut: Record<string, unknown>,
   maintenant: Date,
-): { ok: true; valeur: DeclarationValide } | { ok: false; message: string } {
+): { ok: true; valeur: DeclarationValide } | { ok: false; message: string; champ?: string } {
   // Un onglet resté ouvert sur l'ancien formulaire n'envoie ni prénom ni nom de famille : on le dit.
   if (brut.personnePrenom === undefined && brut.personneNomFamille === undefined)
     return { ok: false, message: MESSAGE_FORMULAIRE_CHANGE };
@@ -147,5 +147,10 @@ export function validerDeclaration(
   }
   const r = schemaDeclaration(maintenant).safeParse(entree);
   if (r.success) return { ok: true, valeur: r.data };
-  return { ok: false, message: r.error.issues[0]?.message ?? "Vérifiez les champs." };
+  const faute = r.error.issues[0];
+  return {
+    ok: false,
+    message: faute?.message ?? "Vérifiez les champs.",
+    ...(faute?.path[0] ? { champ: String(faute.path[0]) } : {}),
+  };
 }

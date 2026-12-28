@@ -36,7 +36,7 @@ vi.mock("@/lib/prisma", () => {
     client: {
       findUnique: async () => (m.ordre.includes("verrou fiche") ? m.sousVerrou : m.avantVerrou),
       findMany: async () => [],
-      update: (a: unknown) => (m.ordre.push("écriture"), m.update(a)),
+      update: (a: unknown) => (m.ordre.push("écriture"), m.update(a), { type: "entreprise" }),
     },
   };
   m.tx = tx;

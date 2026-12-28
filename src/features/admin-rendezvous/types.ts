@@ -19,6 +19,8 @@ export type RdvSource = "calendly" | "booking";
 export type RdvStatus = "scheduled" | "pending" | "past" | "completed" | "canceled" | "no_show";
 
 export interface UnifiedRdv {
+  /** Ligne neutre : créneau d'un candidat apporteur, pour un rôle sans la rubrique. */
+  masque?: boolean;
   /** Clé namespacée anti-collision entre sources : `cal_<id>` / `bk_<id>`. */
   key: string;
   source: RdvSource;

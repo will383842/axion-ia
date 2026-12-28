@@ -144,9 +144,9 @@ describe("la page de confirmation", () => {
     expect(renderToStaticMarkup(await RetirerMaPage({ params }))).not.toContain("<form");
   });
 
-  it("aucune page à retirer ou lien faux : l'écran neutre, aucun formulaire", async () => {
+  it("aucune page à retirer : « Ma page web » ; lien faux : l'écran neutre, aucun formulaire", async () => {
     h.etat = "aucune";
-    expect(renderToStaticMarkup(await RetirerMaPage({ params }))).not.toContain("<form");
+    await expect(RetirerMaPage({ params })).rejects.toThrow(/\/ma-page/);
     h.etat = "en_ligne";
     h.dossier = null;
     expect(renderToStaticMarkup(await RetirerMaPage({ params }))).not.toContain("<form");

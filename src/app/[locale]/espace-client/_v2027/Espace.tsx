@@ -304,7 +304,9 @@ export function PrestationEspace2027({
   const aSigner = documentsASigner(pieces)[0];
   // Prestation terminée : ses documents de projet sont ses documents finaux.
   const finaux = statut === "terminee" ? pieces.filter((p) => p.famille === "livrables") : [];
-  const presence = prestation.sessions.find((s) => s.presence !== null)?.presence?.phrase;
+  const realisees = prestation.sessions
+    .flatMap(({ presence, ...s }) => (presence === null ? [] : [{ ...s, presence }]))
+    .sort((a, b) => a.dateDebut.getTime() - b.dateDebut.getTime());
   return (
     <Prestation
       cadre={cadreDe(membre, mesPieces)}
@@ -316,7 +318,13 @@ export function PrestationEspace2027({
       documentsFinaux={finaux.map(enDocument)}
       documents={pieces.filter((p) => !finaux.includes(p)).map(enDocument)}
       tronque={tronque}
-      {...(presence ? { restitution: { presence } } : {})}
+      restitutions={realisees.map((s) => ({
+        cle: s.id,
+        dates: plage(s.dateDebut, s.dateFin),
+        presence: s.presence.phrase,
+        tauxPresence: s.presence.taux,
+        satisfactionSur5: s.satisfaction,
+      }))}
       {...(aSigner
         ? {
             tache: {

@@ -4,8 +4,9 @@
 // Les listes de l'Observatoire (`@/content/observatoire/questions`) ne sont PAS modifiées.
 
 import { BARRIER_VALUES, REGION_SLUGS, SECTOR_SLUGS } from "@/content/observatoire/questions";
+import { SECTEUR_AUTRE } from "@/lib/score-ia-pme/constantes";
 
-export const SECTEUR_AUTRE = "autre";
+export { SECTEUR_AUTRE };
 
 export const SECTOR_SLUGS_SCORE: ReadonlyArray<string> = [...SECTOR_SLUGS, SECTEUR_AUTRE];
 export const REGION_SLUGS_SCORE: ReadonlyArray<string> = [

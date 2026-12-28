@@ -176,7 +176,7 @@ describe("S04 · la loi européenne sur l'IA (client)", () => {
     );
   });
   it("l'appel à l'action est le premier échange gratuit, sans engagement", () => {
-    expect(texte).toContain("premier échange");
+    expect(texte).toContain("personne de l’équipe");
     expect(texte).toContain("sans engagement");
   });
   it("vocabulaire client : ni « apporteur », ni « indépendant », ni « freelance », ni mise en relation", () => {
