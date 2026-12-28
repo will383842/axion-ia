@@ -173,8 +173,7 @@ const LABELS = {
     submit: "Envoyer ma demande",
     sending: "Envoi…",
     successTitle: "Demande reçue.",
-    successBody:
-      "Un consultant senior Axion-IA.com vous recontacte personnellement. Votre projet a notre entière attention.",
+    successBody: "Nous vous recontactons personnellement. Votre projet a notre entière attention.",
     failure: "Une erreur est survenue. Réessayez ou écrivez à contact@axion-ia.com.",
     captchaBlocked:
       "Le contrôle anti-spam (Cloudflare) est bloqué par votre navigateur ou une extension. Autorisez « challenges.cloudflare.com » (ou désactivez votre bloqueur pour ce site), puis réessayez, ou écrivez-nous directement à contact@axion-ia.com.",
@@ -183,12 +182,7 @@ const LABELS = {
     typeRequired: "Choisissez un objet pour continuer.",
     submitAgain: "Faire une autre demande",
     referenceLabel: "Référence",
-    trustPills: [
-      "Réponse personnelle",
-      "Lu par un consultant senior",
-      "RGPD · données en UE",
-      "Sans engagement",
-    ],
+    trustPills: ["Réponse personnelle", "RGPD · données en UE", "Sans engagement"],
   },
   en: {
     formAriaLabel: "Axion-IA.com contact form",
@@ -272,8 +266,7 @@ const LABELS = {
     submit: "Send my request",
     sending: "Sending…",
     successTitle: "Request received.",
-    successBody:
-      "A senior Axion-IA.com consultant will get back to you personally. Your project has our full attention.",
+    successBody: "We will get back to you personally. Your project has our full attention.",
     failure: "An error occurred. Try again or email contact@axion-ia.com.",
     captchaBlocked:
       "The anti-spam check (Cloudflare) is blocked by your browser or an extension. Allow « challenges.cloudflare.com » (or disable your blocker for this site) and try again, or email us directly at contact@axion-ia.com.",
@@ -282,12 +275,7 @@ const LABELS = {
     typeRequired: "Pick a topic to continue.",
     submitAgain: "Send another request",
     referenceLabel: "Reference",
-    trustPills: [
-      "Personal reply",
-      "Read by a senior consultant",
-      "GDPR · data in the EU",
-      "No commitment",
-    ],
+    trustPills: ["Personal reply", "GDPR · data in the EU", "No commitment"],
   },
 } as const;
 
