@@ -6,7 +6,10 @@
  * (`crm_reseau_synchro`) et renvoie ce qui a changé ou date de plus de 7 jours.
  *
  * Dossiers d'essai : jamais envoyés. Lus avant la préparation puis relus juste avant chaque envoi
- * (lecture en échec : rien ne part). Déjà acquitté : retrait. Illisible : ni envoi, ni retrait.
+ * (lecture en échec : rien ne part). Déjà tenté, acquitté ou non : retrait.
+ *
+ * Identité illisible : jamais « actif », jamais de retrait « essai ». Déjà tenté : « suspendu » et
+ * « termine » partent quand même (ces photos ne portent ni nom ni adresse).
  *
  * Demande d'effacement : la marque durable `email_oppositions.effacement_demande_le` est relue
  * à chaque passage. Jamais tenté : aucun envoi, quel que soit le statut. Déjà tenté : l'état
@@ -16,7 +19,10 @@
  * un identifiant d'apporteur ni le secret.
  */
 
-import { idsApporteursHorsEssai } from "@/features/apporteurs-reseau/dossiers-essai-lecture";
+import {
+  idsApporteursHorsEssai,
+  idsDossiersEssai,
+} from "@/features/apporteurs-reseau/dossiers-essai-lecture";
 import { prisma } from "@/lib/prisma";
 
 import { alertCrmSync } from "./alerts";
@@ -193,6 +199,11 @@ function aEnvoyer(item: AEnvoyer, maintenant: Date): boolean {
   return !item.retrait && maintenant.getTime() - s.acquitteLe.getTime() > RENVOI_APRES_MS;
 }
 
+/** Un envoi a déjà été tenté, avec ou sans réponse : le CRM a peut-être la fiche. */
+function dejaTente(suivi: Suivi | undefined): boolean {
+  return Boolean(suivi?.acquitteLe || suivi?.dernierEssaiLe);
+}
+
 /** Les « suspendu » d'abord ; puis les jamais essayés, puis le dernier essai le plus ancien. */
 function ordre(a: AEnvoyer, b: AEnvoyer): number {
   const sa = a.photo.statut === "suspendu" ? 0 : 1;
@@ -261,6 +272,7 @@ async function preparer(maintenant: Date): Promise<{ file: AEnvoyer[]; anomalies
     suivi: Suivi | undefined,
     retrait: boolean,
     ecarte = false,
+    illisible = false,
   ) => {
     const resultat = retrait
       ? photoRetiree(ligne, resiliation)
@@ -269,6 +281,8 @@ async function preparer(maintenant: Date): Promise<{ file: AEnvoyer[]; anomalies
       anomalies += 1;
       return;
     }
+    // Identité illisible : ce peut être un essai, on n'annonce jamais « actif ».
+    if (illisible && resultat.photo.statut === "actif") return;
     const item = {
       id: ligne.id,
       photo: resultat.photo,
@@ -304,21 +318,18 @@ async function preparer(maintenant: Date): Promise<{ file: AEnvoyer[]; anomalies
     const horsEssai = await idsApporteursHorsEssai(ids, illisibles);
     for (const l of lignes) {
       // Illisible : on ne sait pas si c'est un essai. Candidat quand même, pour ne pas le retirer.
-      if (illisibles.has(l.id)) {
-        candidats.add(l.id);
-        anomalies += 1;
-        continue;
-      }
-      // Dossier d'essai : pas candidat. S'il a été acquitté, la seconde boucle le retire.
-      if (!horsEssai.has(l.id)) continue;
+      const illisible = illisibles.has(l.id);
+      if (illisible) anomalies += 1;
+      // Dossier d'essai : pas candidat. S'il a déjà été tenté, la seconde boucle le retire.
+      else if (!horsEssai.has(l.id)) continue;
       candidats.add(l.id);
       const suivi = parId.get(l.id);
       if (emiseDepuis(suivi, maintenant)) continue;
       const ecarte = ecartes.has(l.id);
-      // Demande d'effacement et jamais tenté : on ne l'apprend pas au CRM. Après un essai, même
-      // sans réponse, l'état actuel part.
-      if (ecarte && !suivi?.acquitteLe && !suivi?.dernierEssaiLe) continue;
-      ajouter(l, resiliations.get(l.id) ?? null, suivi, false, ecarte);
+      // Effacement demandé, ou identité illisible, et jamais tenté : on n'apprend rien au CRM.
+      // Après un essai, même sans réponse, l'état actuel part.
+      if ((ecarte || illisible) && !dejaTente(suivi)) continue;
+      ajouter(l, resiliations.get(l.id) ?? null, suivi, false, ecarte, illisible);
     }
     if (lignes.length < PAGE) break;
     apres = ids[ids.length - 1]!;
@@ -326,15 +337,23 @@ async function preparer(maintenant: Date): Promise<{ file: AEnvoyer[]; anomalies
 
   for (let apres: string | null = null; ;) {
     const suivis: Suivi[] = await prisma.crmReseauSynchro.findMany({
-      where: { acquitteLe: { not: null }, ...(apres ? { apporteurId: { gt: apres } } : {}) },
+      where: {
+        OR: [{ acquitteLe: { not: null } }, { dernierEssaiLe: { not: null } }],
+        ...(apres ? { apporteurId: { gt: apres } } : {}),
+      },
       select: SELECT_SUIVI,
       orderBy: { apporteurId: "asc" },
       take: PAGE,
     });
     if (suivis.length === 0) break;
-    const partis = suivis.filter(
+    const sortis = suivis.filter(
       (s) => !candidats.has(s.apporteurId) && !emiseDepuis(s, maintenant),
     );
+    // Sans accusé, seuls les dossiers d'essai sont retirés.
+    const essais = await idsDossiersEssai(
+      sortis.filter((s) => !s.acquitteLe).map((s) => s.apporteurId),
+    );
+    const partis = sortis.filter((s) => s.acquitteLe || essais.has(s.apporteurId));
     if (partis.length > 0) {
       const ids = partis.map((s) => s.apporteurId);
       const lignes: LigneApporteur[] = await prisma.apporteurReseau.findMany({
@@ -399,8 +418,16 @@ export async function balayerReseauApporteurs(maintenant: Date): Promise<BilanRe
     bilan.anomalies = anomalies;
 
     for (const item of file.slice(0, PLAFOND_ENVOIS)) {
-      // Marqué essai (ou devenu illisible) depuis la préparation : rien ne part.
-      if (!item.retrait && !(await idsApporteursHorsEssai([item.id])).has(item.id)) continue;
+      // Relu juste avant l'envoi, même règle qu'à la préparation : marqué essai, rien ne part ;
+      // illisible, « suspendu » et « termine » seulement, et s'il a déjà été tenté.
+      if (!item.retrait) {
+        const illisibles = new Set<string>();
+        const horsEssai = await idsApporteursHorsEssai([item.id], illisibles);
+        const admis = illisibles.has(item.id)
+          ? item.photo.statut !== "actif" && dejaTente(item.suivi)
+          : horsEssai.has(item.id);
+        if (!admis) continue;
+      }
       const essai = new Date();
       await prisma.crmReseauSynchro.upsert({
         where: { apporteurId: item.id },

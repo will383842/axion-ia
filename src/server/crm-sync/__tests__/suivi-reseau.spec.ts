@@ -185,6 +185,7 @@ describe("compterSuiviReseau", () => {
       ignores: 1,
       jamaisRecus: 2,
       recusAnciens: 1,
+      essaisEcartes: 1,
     });
     // Même filtre que `preparer()` dans `reseau-apporteur.ts`.
     expect(d.apporteurs.mock.calls[0]![0]).toMatchObject({

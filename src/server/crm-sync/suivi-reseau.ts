@@ -52,6 +52,8 @@ export interface CompteursReseau {
   jamaisRecus: number;
   /** Dernier succès de plus de 8 jours (compris dans `recus`). */
   recusAnciens: number;
+  /** Contresignés reconnus « dossiers d'essai » : non envoyés, hors des autres nombres. */
+  essaisEcartes: number;
 }
 
 /**
@@ -122,7 +124,11 @@ export async function compterSuiviReseau(): Promise<CompteursReseau | "non_dispo
         if (ligne.acquitteLe.getTime() < limite) bilan.recusAnciens += 1;
       }
     }
-    return { ...bilan, jamaisRecus: bilan.contresignes - bilan.recus - ignoresSansAccuse };
+    return {
+      ...bilan,
+      jamaisRecus: bilan.contresignes - bilan.recus - ignoresSansAccuse,
+      essaisEcartes: essais.size,
+    };
   } catch (err) {
     signaler(err);
     return "non_disponible";

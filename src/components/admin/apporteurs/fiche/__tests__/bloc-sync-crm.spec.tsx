@@ -331,7 +331,12 @@ beforeEach(() => {
   d.lireFiche.mockReset().mockImplementation(async () => ficheDe(d.statut));
   d.findUnique.mockReset().mockResolvedValue(ACQUITTEE);
   d.findMany.mockReset().mockResolvedValue([{ apporteurId: ID, ...ACQUITTEE }]);
-  d.apporteurs.mockReset().mockResolvedValue([{ id: ID }]);
+  // Une ligne complète : le compteur lit aussi ce qui fait reconnaître un dossier d'essai.
+  d.apporteurs
+    .mockReset()
+    .mockResolvedValue([
+      { id: ID, siren: null, nom: "Durand", email: "durand@exemple.invalid", noteInterne: null },
+    ]);
   vi.spyOn(console, "error").mockImplementation(() => undefined);
   vi.stubEnv("CRM_SYNC_ENABLED", "true");
   vi.stubEnv("CRM_SYNC_RESEAU_ENABLED", "true");
