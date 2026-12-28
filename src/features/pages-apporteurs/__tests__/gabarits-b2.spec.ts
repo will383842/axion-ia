@@ -60,6 +60,31 @@ describe("contenus d'essai", () => {
   it("le fait du métier, que le contrôle ne lit pas encore, ne porte rien d'interdit", () => {
     expect(tournuresInterditesApporteurs(essaiMetier().faitMetier.texte)).toEqual([]);
   });
+
+  it("Grenoble est permis parmi d'autres villes, jamais seul ni en tête", () => {
+    expect(tournuresInterditesApporteurs("Lyon, Grenoble, Saint-Étienne et Annecy.")).toEqual([]);
+    expect(tournuresInterditesApporteurs("Lyon, Grenoble et Annecy.")).toEqual([]);
+    expect(tournuresInterditesApporteurs("Notre siège est à Grenoble.")).toContain("Grenoble");
+    expect(tournuresInterditesApporteurs("Lyon, Grenoble, Annecy. Venez à Grenoble.")).toContain(
+      "Grenoble",
+    );
+    // Deux listes dans le même texte : les deux sont permises.
+    expect(
+      tournuresInterditesApporteurs("Lyon, Grenoble, Annecy. Puis Lyon, Grenoble et Nancy."),
+    ).toEqual([]);
+  });
+
+  it.each([
+    "Bref, Grenoble, Lyon et Annecy.",
+    "Ici, Grenoble et Axion-IA.com.",
+    "Chez nous, Grenoble et Lyon.",
+    "Lyon, Grenoble.",
+    "Lyon, Grenoble vous attend.",
+    "Lyon, Grenoble, Nous y sommes.",
+    "Lyon, Grenoble et Nicéphore.",
+  ])("Grenoble reste refusé hors d'une vraie liste de villes : %s", (texte) => {
+    expect(tournuresInterditesApporteurs(texte)).toContain("Grenoble");
+  });
 });
 
 describe("gabarit Profil", () => {
