@@ -1371,6 +1371,31 @@ describe("une session facturée globalement ne se facture pas une seconde fois p
         }
       });
 
+      it.each(["facture", "paiement_recu"] as const)(
+        "accord à 600 €, dossier passé à « %s », puis avoir total : 600 € et 400 €",
+        async (statut) => {
+          const { dossierId, factureId } = await factureAvantDecision([]);
+          await decider(dossierId, 60_000);
+          await transitionnerDossier({ dossierId, vers: "facture" });
+          if (statut === "paiement_recu") await transitionnerDossier({ dossierId, vers: statut });
+          await avoir(factureId);
+          expect(await parts(dossierId)).toEqual([
+            ["opco_subroge", 60_000, null],
+            ["entreprise", 40_000, null],
+          ]);
+        },
+      );
+
+      it("dossier « facture » sans montant accordé : parts inchangées, l'avoir le signale", async () => {
+        const { dossierId, factureId } = await factureAvantDecision([]);
+        await transitionnerDossier({ dossierId, vers: "accord_recu" });
+        await transitionnerDossier({ dossierId, vers: "facture" });
+        expect(await genererAvoirAction({ factureId, motif: "Annulation d'essai" })).toMatchObject({
+          data: { avertissement: expect.stringContaining("n'ont pas pu être recalculées") },
+        });
+        expect(await parts(dossierId)).toEqual([["opco_subroge", 100_000, factureId]]);
+      });
+
       it("geste commercial total, ou aucune décision : rien ne bouge", async () => {
         const geste = await factureAvantDecision([]);
         await decider(geste.dossierId, null);
@@ -1468,6 +1493,7 @@ describe("une session facturée globalement ne se facture pas une seconde fois p
       expect(await alignerDossiersSurSubrogation(libre.e.sessionId, false)).toEqual({
         alignes: [libre.dossierId],
         engages: [],
+        nonRecalcules: [],
       });
       expect(await parts(libre.dossierId)).toEqual([["entreprise", 100_000, null]]);
 
@@ -1475,6 +1501,7 @@ describe("une session facturée globalement ne se facture pas une seconde fois p
       expect(await alignerDossiersSurSubrogation(engage.e.sessionId, false)).toEqual({
         alignes: [],
         engages: [{ id: engage.dossierId, statut: "envoye" }],
+        nonRecalcules: [],
       });
     });
   });

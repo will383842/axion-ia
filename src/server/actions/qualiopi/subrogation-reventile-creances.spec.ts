@@ -103,6 +103,8 @@ vi.mock("@/server/qualiopi/financements/regime-paiement-session", async (importO
   regimePaiementDeSession: m.regime,
 }));
 
+import { prisma } from "@/lib/prisma";
+import { AVERTISSEMENT_PARTS_NON_RECALCULEES } from "@/server/qualiopi/financements/dossier-financement";
 import { setFinancementSessionAction } from "@/server/actions/qualiopi/financements";
 
 function payeursEcrits(): Array<{ payeurType: string; montantAttenduCents: number }> {
@@ -153,6 +155,29 @@ describe("subrogation × créances du dossier", () => {
     expect(payeursEcrits()).toEqual([
       expect.objectContaining({ payeurType: "entreprise", montantAttenduCents: 150000 }),
     ]);
+  });
+
+  it("🔴 recalcul impossible → la décision reste enregistrée, l'écran dit de vérifier les parts", async () => {
+    const journal = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    vi.mocked(prisma.$transaction).mockRejectedValueOnce(new Error("verrou non obtenu"));
+    const r = await setFinancementSessionAction({ sessionId: SESSION_ID, opcoSubrogation: true });
+    expect(m.sessionUpdate).toHaveBeenCalled();
+    expect(m.createMany).not.toHaveBeenCalled();
+    expect((r as { data: { avertissement?: string } }).data.avertissement).toBe(
+      AVERTISSEMENT_PARTS_NON_RECALCULEES,
+    );
+    journal.mockRestore();
+  });
+
+  it("🔴 lecture des dossiers en échec → même avertissement, la décision reste enregistrée", async () => {
+    const journal = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    vi.mocked(prisma.dossierFinancement.findMany).mockRejectedValueOnce(new Error("base absente"));
+    const r = await setFinancementSessionAction({ sessionId: SESSION_ID, opcoSubrogation: true });
+    expect(m.sessionUpdate).toHaveBeenCalled();
+    expect((r as { data: { avertissement?: string } }).data.avertissement).toContain(
+      AVERTISSEMENT_PARTS_NON_RECALCULEES,
+    );
+    journal.mockRestore();
   });
 
   it("subrogation inchangée → aucune reventilation", async () => {

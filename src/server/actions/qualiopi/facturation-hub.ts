@@ -806,7 +806,7 @@ function jourSaisiVersDate(jour: string): Date | null {
 
 export async function transitionnerDossierAction(
   rawInput: unknown,
-): Promise<{ data: { statut: string } } | { error: string }> {
+): Promise<{ data: { statut: string; avertissement?: string } } | { error: string }> {
   if (process.env["DATABASE_URL"]?.includes("stub.invalid")) {
     return { error: "Indisponible au build." };
   }
@@ -839,10 +839,16 @@ export async function transitionnerDossierAction(
         vers: input.vers,
         montantAccordeCents: input.montantAccordeCents ?? null,
         accordEcritLe: input.accordEcritLe ?? null,
+        partsAJour: result.partsAJour,
       },
       session,
     });
-    return { data: { statut: result.statut } };
+    return {
+      data: {
+        statut: result.statut,
+        ...(result.partsAJour ? {} : { avertissement: AVERTISSEMENT_PARTS_NON_RECALCULEES }),
+      },
+    };
   } catch (err) {
     return { error: err instanceof Error ? err.message : "Transition impossible." };
   }
@@ -919,7 +925,7 @@ const AccordEcritSchema = z.object({
  */
 export async function enregistrerAccordEcritAction(
   rawInput: unknown,
-): Promise<{ data: { dossierId: string } } | { error: string }> {
+): Promise<{ data: { dossierId: string; avertissement?: string } } | { error: string }> {
   if (process.env["DATABASE_URL"]?.includes("stub.invalid")) {
     return { error: "Indisponible au build." };
   }
@@ -935,7 +941,7 @@ export async function enregistrerAccordEcritAction(
   }
 
   try {
-    const { trainingSessionId, transitions } = await enregistrerAccordEcrit({
+    const { trainingSessionId, transitions, partsAJour } = await enregistrerAccordEcrit({
       dossierId: input.dossierId,
       accordEcritLe,
     });
@@ -943,10 +949,15 @@ export async function enregistrerAccordEcritAction(
       action: "facturation.dossier.accord_ecrit_saisi",
       targetType: "DossierFinancement",
       targetId: input.dossierId,
-      changes: { accordEcritLe: input.accordEcritLe, transitions, trainingSessionId },
+      changes: { accordEcritLe: input.accordEcritLe, transitions, trainingSessionId, partsAJour },
       session,
     });
-    return { data: { dossierId: input.dossierId } };
+    return {
+      data: {
+        dossierId: input.dossierId,
+        ...(partsAJour ? {} : { avertissement: AVERTISSEMENT_PARTS_NON_RECALCULEES }),
+      },
+    };
   } catch (err) {
     return { error: err instanceof Error ? err.message : "Saisie de l'accord impossible." };
   }

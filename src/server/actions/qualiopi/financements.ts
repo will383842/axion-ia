@@ -40,6 +40,7 @@ import {
 } from "@/server/qualiopi/financements/facture-formation-emission";
 import {
   alignerDossiersSurSubrogation,
+  AVERTISSEMENT_PARTS_NON_RECALCULEES,
   creerDossierDepuisSession,
   DOSSIER_STATUT_LIBELLES,
   refermerDossiersAMonter,
@@ -394,13 +395,22 @@ export async function setFinancementSessionAction(input: {
   const subrogationApres = updateData.opcoSubrogation;
   if (typeof subrogationApres === "boolean" && avant?.opcoSubrogation !== subrogationApres) {
     try {
-      const { engages } = await alignerDossiersSurSubrogation(sessionId, subrogationApres);
-      if (engages.length > 0) {
-        avertissementCreances =
-          "Le dossier de financement est déjà facturé : ses créances ne sont pas recalculées. " +
-          "Pour changer de circuit de paiement, émettez un avoir sur la facture concernée, puis refacturez le bon débiteur.";
-      }
+      const { engages, nonRecalcules } = await alignerDossiersSurSubrogation(
+        sessionId,
+        subrogationApres,
+      );
+      avertissementCreances =
+        [
+          engages.length > 0
+            ? "Le dossier de financement est déjà facturé : ses créances ne sont pas recalculées. " +
+              "Pour changer de circuit de paiement, émettez un avoir sur la facture concernée, puis refacturez le bon débiteur."
+            : "",
+          nonRecalcules.length > 0 ? AVERTISSEMENT_PARTS_NON_RECALCULEES : "",
+        ]
+          .filter(Boolean)
+          .join(" ") || undefined;
     } catch (err) {
+      avertissementCreances = AVERTISSEMENT_PARTS_NON_RECALCULEES;
       console.error("[financements] alignement des créances sur la subrogation impossible", {
         sessionId,
         err: err instanceof Error ? err.message : String(err),

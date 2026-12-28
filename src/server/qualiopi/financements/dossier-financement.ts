@@ -180,7 +180,11 @@ export async function transitionnerDossier(input: {
    * le régime de paiement. Posée seulement à l'arrivée en `accord_recu`.
    */
   accordEcritLe?: Date;
-}): Promise<{ statut: DossierFinancementStatut }> {
+}): Promise<{
+  statut: DossierFinancementStatut;
+  /** `false` : la décision est enregistrée, mais les parts n'ont pas pu être recalculées. */
+  partsAJour: boolean;
+}> {
   if (input.accordEcritLe !== undefined && input.vers !== "accord_recu") {
     throw new Error("La date de l'accord écrit ne se saisit qu'à l'accord.");
   }
@@ -246,11 +250,12 @@ export async function transitionnerDossier(input: {
   // ⚠️ Seules ces deux transitions reventilent. `facture`, `paiement_recu` et
   // `clos` n'apportent aucune information nouvelle sur QUI doit : recalculer là
   // écraserait une ventilation éventuellement corrigée à la main entre-temps.
-  if (input.vers === "accord_recu" || input.vers === "refuse") {
-    await reventilerPayeurs(input.dossierId, input.vers === "refuse" ? 0 : null);
-  }
+  const partsAJour =
+    input.vers === "accord_recu" || input.vers === "refuse"
+      ? await reventilerPayeurs(input.dossierId, input.vers === "refuse" ? 0 : null)
+      : true;
 
-  return { statut: input.vers };
+  return { statut: input.vers, partsAJour };
 }
 
 /**
@@ -295,12 +300,17 @@ export async function enregistrerDepotDossier(input: {
  * Financement de la session. Le geste dépend du statut (`planAccordEcrit`) :
  * date seule si l'accord est déjà acté, sinon transition(s) jusqu'à
  * `accord_recu` par `transitionnerDossier` (même machine à états, même
- * reventilation des créances). Rend les transitions faites, pour le journal.
+ * reventilation des créances). Rend les transitions faites, pour le journal, et
+ * `partsAJour` (même sens que `transitionnerDossier`).
  */
 export async function enregistrerAccordEcrit(input: {
   dossierId: string;
   accordEcritLe: Date;
-}): Promise<{ trainingSessionId: string | null; transitions: DossierFinancementStatut[] }> {
+}): Promise<{
+  trainingSessionId: string | null;
+  transitions: DossierFinancementStatut[];
+  partsAJour: boolean;
+}> {
   const dossier = await prisma.dossierFinancement.findUniqueOrThrow({
     where: { id: input.dossierId },
     select: { statut: true, depotFaitLe: true, trainingSessionId: true },
@@ -308,14 +318,16 @@ export async function enregistrerAccordEcrit(input: {
   const plan = planAccordEcrit(dossier);
   if (plan.geste === "refus") throw new Error(plan.message);
   if (plan.geste === "transitions") {
+    let partsAJour = true;
     for (const vers of plan.vers) {
-      await transitionnerDossier({
+      const r = await transitionnerDossier({
         dossierId: input.dossierId,
         vers,
         ...(vers === "accord_recu" ? { accordEcritLe: input.accordEcritLe } : {}),
       });
+      if (!r.partsAJour) partsAJour = false;
     }
-    return { trainingSessionId: dossier.trainingSessionId, transitions: plan.vers };
+    return { trainingSessionId: dossier.trainingSessionId, transitions: plan.vers, partsAJour };
   }
   const { count } = await prisma.dossierFinancement.updateMany({
     where: { id: input.dossierId, statut: dossier.statut },
@@ -324,7 +336,7 @@ export async function enregistrerAccordEcrit(input: {
   if (count === 0) {
     throw new Error("Modification concurrente détectée — recharger le dossier.");
   }
-  return { trainingSessionId: dossier.trainingSessionId, transitions: [] };
+  return { trainingSessionId: dossier.trainingSessionId, transitions: [], partsAJour: true };
 }
 
 /**
@@ -333,7 +345,8 @@ export async function enregistrerAccordEcrit(input: {
  * @param plafondForce `0` pour un refus/une annulation ; `null` pour reprendre
  *   le montant accordé s'il existe, sinon celui demandé ; `"selon_decision"` pour déduire l'un ou
  *   l'autre du statut relu sous verrou, sans rien faire si le financeur n'a pas décidé.
- * @returns `false` si le recalcul a échoué : rien n'est alors écrit.
+ * @returns `false` si le recalcul a échoué, ou si le montant accordé manque sur un dossier déjà
+ *   facturé : rien n'est alors écrit.
  *
  * 🔒 Sous le verrou de facturation de la session : aucune facture ne naît, et aucun autre recalcul ne
  * passe, entre la lecture des parts engagées et l'écriture des autres. Ne jamais l'appeler depuis
@@ -360,14 +373,13 @@ export async function reventilerPayeurs(
     // Sans session rattachée (dossier de coaching, d'audit, ou facture libre),
     // la ventilation par siège n'a pas de sens : on ne touche à rien.
     if (sessionId === undefined) return true;
-    await prisma.$transaction(
+    return await prisma.$transaction(
       async (tx) => {
         await attendreFacturationSession(tx, sessionId);
-        await ecrireVentilation(tx, dossierId, plafondForce);
+        return ecrireVentilation(tx, dossierId, plafondForce);
       },
       { maxWait: 10_000, timeout: 30_000 },
     );
-    return true;
   } catch (err) {
     console.error("[dossier-financement] reventilation impossible", {
       dossierId,
@@ -377,12 +389,15 @@ export async function reventilerPayeurs(
   }
 }
 
-/** Le recalcul lui-même. Lit et écrit dans `tx`, qui tient déjà la facturation de la session. */
+/**
+ * Le recalcul lui-même. Lit et écrit dans `tx`, qui tient déjà la facturation de la session.
+ * `false` : un humain doit vérifier les parts, rien n'est écrit.
+ */
 async function ecrireVentilation(
   tx: Prisma.TransactionClient,
   dossierId: string,
   plafondForce: number | null | "selon_decision",
-): Promise<void> {
+): Promise<boolean> {
   const dossier = await tx.dossierFinancement.findUnique({
     where: { id: dossierId },
     select: {
@@ -393,13 +408,21 @@ async function ecrireVentilation(
     },
   });
   const session = dossier?.trainingSession;
-  if (!dossier || !session) return;
-  if (
-    plafondForce === "selon_decision" &&
-    dossier.statut !== "refuse" &&
-    dossier.statut !== "accord_recu"
-  ) {
-    return;
+  if (!dossier || !session) return true;
+  if (plafondForce === "selon_decision") {
+    // `facture` et `paiement_recu` ne s'atteignent que depuis `accord_recu` : le financeur a décidé.
+    const factureApresAccord = dossier.statut === "facture" || dossier.statut === "paiement_recu";
+    if (dossier.statut !== "refuse" && dossier.statut !== "accord_recu" && !factureApresAccord) {
+      return true;
+    }
+    // Accord acté sans son montant : le montant demandé n'est pas une décision, on n'invente rien.
+    if (factureApresAccord && dossier.montantAccordeCents === null) {
+      console.error("[dossier-financement] montant accordé absent, parts non recalculées", {
+        dossierId,
+        statut: dossier.statut,
+      });
+      return false;
+    }
   }
   const force =
     plafondForce === "selon_decision" ? (dossier.statut === "refuse" ? 0 : null) : plafondForce;
@@ -460,6 +483,7 @@ async function ecrireVentilation(
   await tx.dossierPayeur.createMany({
     data: aReecrire.map((l) => ({ ...l, dossierId })),
   });
+  return true;
 }
 
 /**
@@ -493,7 +517,7 @@ export async function reventilerApresAvoir(factureId: string): Promise<boolean> 
   }
 }
 
-/** Dit à l'écran quand `reventilerApresAvoir` rend `false`. L'avoir, lui, est bien émis. */
+/** Dit à l'écran quand un recalcul rend `false`. L'avoir ou la décision, eux, sont enregistrés. */
 export const AVERTISSEMENT_PARTS_NON_RECALCULEES =
   "Les parts du dossier de financement n'ont pas pu être recalculées. Ne refacturez pas cette " +
   "session avant de les avoir vérifiées sur le dossier.";
@@ -521,7 +545,8 @@ const STATUTS_REVENTILABLES_SUBROGATION: ReadonlyArray<DossierFinancementStatut>
  * À appeler APRÈS l'écriture de la session : `reventilerPayeurs` relit la
  * subrogation sur la session. Un dossier déjà facturé (ou au-delà) n'est pas
  * touché — ses créances sont engagées — et il est rendu dans `engages` pour
- * que l'écran le dise.
+ * que l'écran le dise. Un dossier dont le recalcul a échoué est rendu dans
+ * `nonRecalcules`, jamais dans `alignes`.
  */
 export async function alignerDossiersSurSubrogation(
   sessionId: string,
@@ -529,6 +554,7 @@ export async function alignerDossiersSurSubrogation(
 ): Promise<{
   alignes: string[];
   engages: Array<{ id: string; statut: DossierFinancementStatut }>;
+  nonRecalcules: string[];
 }> {
   const dossiers = await prisma.dossierFinancement.findMany({
     where: {
@@ -552,6 +578,7 @@ export async function alignerDossiersSurSubrogation(
   });
   const alignes: string[] = [];
   const engages: Array<{ id: string; statut: DossierFinancementStatut }> = [];
+  const nonRecalcules: string[] = [];
   for (const d of dossiers) {
     if (!STATUTS_REVENTILABLES_SUBROGATION.includes(d.statut) || d.payeurs.some(estEngagee)) {
       engages.push({ id: d.id, statut: d.statut });
@@ -560,10 +587,10 @@ export async function alignerDossiersSurSubrogation(
     if (d.subrogation !== subrogation) {
       await prisma.dossierFinancement.update({ where: { id: d.id }, data: { subrogation } });
     }
-    await reventilerPayeurs(d.id, d.statut === "refuse" ? 0 : null);
-    alignes.push(d.id);
+    const recalcule = await reventilerPayeurs(d.id, d.statut === "refuse" ? 0 : null);
+    (recalcule ? alignes : nonRecalcules).push(d.id);
   }
-  return { alignes, engages };
+  return { alignes, engages, nonRecalcules };
 }
 
 /**

@@ -73,6 +73,7 @@ const TOTAL = { statut: "emise", montantHtCents: -100_000, gesteCommercial: fals
 const ecrites = () => m.ecrites?.map((l) => [l.payeurType, l.montantAttenduCents]) ?? null;
 
 beforeEach(() => {
+  vi.clearAllMocks();
   Object.assign(m, { statut: "refuse", accorde: null, avoirs: [TOTAL], ecrites: null, ordre: [] });
 });
 
@@ -83,14 +84,29 @@ describe("reventilerApresAvoir", () => {
     expect(m.ordre).toEqual(["lecture", "verrou", "lecture"]);
   });
 
-  it("accord à 600 € : 600 € à l'OPCO, 400 € à l'entreprise", async () => {
-    Object.assign(m, { statut: "accord_recu", accorde: 60_000 });
-    expect(await reventilerApresAvoir("f-1")).toBe(true);
-    expect(ecrites()).toEqual([
-      ["opco_subroge", 60_000],
-      ["entreprise", 40_000],
-    ]);
-  });
+  it.each(["accord_recu", "facture", "paiement_recu"])(
+    "accord à 600 €, dossier « %s » : 600 € à l'OPCO, 400 € à l'entreprise",
+    async (statut) => {
+      Object.assign(m, { statut, accorde: 60_000 });
+      expect(await reventilerApresAvoir("f-1")).toBe(true);
+      expect(ecrites()).toEqual([
+        ["opco_subroge", 60_000],
+        ["entreprise", 40_000],
+      ]);
+    },
+  );
+
+  it.each(["facture", "paiement_recu"])(
+    "dossier « %s » sans montant accordé : rien n'est inventé, l'appelant doit le dire",
+    async (statut) => {
+      const journal = vi.spyOn(console, "error").mockImplementation(() => undefined);
+      m.statut = statut;
+      expect(await reventilerApresAvoir("f-1")).toBe(false);
+      expect(ecrites()).toBeNull();
+      expect(prisma.dossierPayeur.deleteMany).not.toHaveBeenCalled();
+      journal.mockRestore();
+    },
+  );
 
   it.each([
     ["geste commercial total", [{ ...TOTAL, gesteCommercial: true }]],
@@ -102,14 +118,11 @@ describe("reventilerApresAvoir", () => {
     expect(ecrites()).toBeNull();
   });
 
-  it.each(["a_monter", "envoye", "facture", "paiement_recu", "clos"])(
-    "dossier « %s » : rien n'est écrit",
-    async (statut) => {
-      m.statut = statut;
-      expect(await reventilerApresAvoir("f-1")).toBe(true);
-      expect(ecrites()).toBeNull();
-    },
-  );
+  it.each(["a_monter", "envoye", "clos"])("dossier « %s » : rien n'est écrit", async (statut) => {
+    m.statut = statut;
+    expect(await reventilerApresAvoir("f-1")).toBe(true);
+    expect(ecrites()).toBeNull();
+  });
 
   it("échec : rendu à l'appelant et journalisé, jamais levé", async () => {
     const journal = vi.spyOn(console, "error").mockImplementation(() => undefined);

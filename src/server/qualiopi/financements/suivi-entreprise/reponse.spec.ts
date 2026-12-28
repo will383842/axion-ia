@@ -36,6 +36,7 @@ vi.mock("@/lib/r2-storage", async (importOriginal) => ({
   uploadToR2: vi.fn(async (key: string) => ({ key, etag: null, sizeBytes: 1 })),
 }));
 
+import { AVERTISSEMENT_PARTS_NON_RECALCULEES } from "../dossier-financement";
 import { enregistrerReponse, lireJeton } from "./reponse";
 
 const JETON = "AbCdEfGhIjKlMnOpQrStUvWxYz0123456789_-AbCde";
@@ -86,8 +87,12 @@ beforeEach(() => {
   });
   db.activityLog.create.mockResolvedValue({});
   f.depot.mockResolvedValue({ trainingSessionId: "t1" });
-  f.accord.mockResolvedValue({ trainingSessionId: "t1", transitions: ["accord_recu"] });
-  f.transition.mockResolvedValue({ statut: "refuse" });
+  f.accord.mockResolvedValue({
+    trainingSessionId: "t1",
+    transitions: ["accord_recu"],
+    partsAJour: true,
+  });
+  f.transition.mockResolvedValue({ statut: "refuse", partsAJour: true });
 });
 afterEach(() => vi.unstubAllEnvs());
 
@@ -256,6 +261,35 @@ describe("réponse (POST)", () => {
     });
     expect(db.dossierFinancement.update).not.toHaveBeenCalled();
   });
+
+  it.each(["accord", "refus"] as const)(
+    "« %s » dont le recalcul des parts échoue : note et journal, rien à l'écran de l'entreprise",
+    async (reponse) => {
+      db.opcoSuiviMessage.findUnique.mockResolvedValue(message({ question: "reponse" }));
+      db.dossierFinancement.findUniqueOrThrow.mockResolvedValue({
+        statut: "envoye",
+        depotFaitLe: new Date("2026-09-20T00:00:00.000Z"),
+      });
+      db.dossierFinancement.findUnique.mockResolvedValue({ notes: null });
+      f.accord.mockResolvedValue({
+        trainingSessionId: "t1",
+        transitions: ["accord_recu"],
+        partsAJour: false,
+      });
+      f.transition.mockResolvedValue({ statut: "refuse", partsAJour: false });
+      const r = await enregistrerReponse(
+        { jeton: JETON, reponse, ...(reponse === "accord" ? { dateAccord: "2026-10-05" } : {}) },
+        NOW,
+      );
+      expect(r).toEqual({ issue: "enregistree", reponse, fichier: "aucun" });
+      expect(db.dossierFinancement.update).toHaveBeenCalledOnce();
+      expect(db.dossierFinancement.update).toHaveBeenCalledWith({
+        where: { id: "d1" },
+        data: { notes: `[06/10/2026] ${AVERTISSEMENT_PARTS_NON_RECALCULEES}` },
+      });
+      expect(JSON.stringify(db.activityLog.create.mock.calls)).toContain('"partsAJour":false');
+    },
+  );
 
   it("refus sans transition légale (dossier facturé…) : une note sur le dossier", async () => {
     db.opcoSuiviMessage.findUnique.mockResolvedValue(message({ question: "reponse" }));

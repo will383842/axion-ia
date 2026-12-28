@@ -121,6 +121,8 @@ export function DossiersFinancementPanel({
   const [error, setError] = useState<string | null>(null);
   const { demander, dialogue } = useConfirmation();
   const [success, setSuccess] = useState<string | null>(null);
+  // La décision est enregistrée, mais les parts du dossier n'ont pas suivi.
+  const [avertissement, setAvertissement] = useState<string | null>(null);
 
   // Création
   const [showCreate, setShowCreate] = useState(false);
@@ -139,6 +141,7 @@ export function DossiersFinancementPanel({
   function reset() {
     setError(null);
     setSuccess(null);
+    setAvertissement(null);
   }
 
   function handleCreate() {
@@ -190,6 +193,7 @@ export function DossiersFinancementPanel({
         return;
       }
       setSuccess(`Dossier → ${STATUT_LABELS[res.data.statut] ?? res.data.statut}.`);
+      setAvertissement(res.data.avertissement ?? null);
       setAccordFor(null);
       setAccordMontantEur("");
       setAccordEcritLe("");
@@ -488,6 +492,14 @@ export function DossiersFinancementPanel({
           className="mt-[var(--space-admin-3)] text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-success)]"
         >
           {success}
+        </p>
+      )}
+      {avertissement && (
+        <p
+          role="alert"
+          className="mt-[var(--space-admin-3)] text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-warning-fg)]"
+        >
+          {avertissement}
         </p>
       )}
     </div>
