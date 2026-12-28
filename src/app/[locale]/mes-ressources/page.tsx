@@ -109,7 +109,11 @@ export default async function MesRessourcesPage({ params }: Props) {
                       ) : null}
                     </div>
                     <h2
-                      className={`text-fg text-lg font-semibold${r.url ? "group-hover:text-primary" : ""}`}
+                      className={
+                        r.url
+                          ? "text-fg group-hover:text-primary text-lg font-semibold"
+                          : "text-fg text-lg font-semibold"
+                      }
                     >
                       {r.title}
                     </h2>
