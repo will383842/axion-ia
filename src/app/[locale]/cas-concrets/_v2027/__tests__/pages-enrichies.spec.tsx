@@ -325,7 +325,10 @@ describe.each(LOT_A)("page du cas enrichi %s", (id) => {
   });
 
   it("l'image de l'exemple : dimensions posées, texte alternatif et légende de la source", () => {
-    const img = html.match(/<img [^>]*>/g) ?? [];
+    // La scène décorative du bandeau de nuit (alt vide) n'est pas une image du cas.
+    const img = (html.match(/<img [^>]*>/g) ?? []).filter(
+      (i) => !i.includes('class="p27-nuit-fen"'),
+    );
     expect(img).toHaveLength(1);
     expect(img[0]).toContain(`src="${cheminImageExemple(cas.slug)}"`);
     expect(img[0]).toMatch(/width="1200"/);
@@ -345,7 +348,9 @@ describe.each(LOT_A)("page du cas enrichi %s", (id) => {
     expect(html).toContain('href="/fr/appel"');
     expect(html).toContain('href="/fr/cas-concrets"');
     expect(texte).toContain(textes.APPEL_FINAL.devis);
-    const offres = html.slice(html.indexOf('class="cc-offres"'), html.indexOf('class="cc-pied"'));
+    // La liste des offres seule : l'appel final (bandeau de nuit) suit, avec son unique lien.
+    const offres = html.match(/<div class="cc-offres">[\s\S]*?<\/ul>/)?.[0] ?? "";
+    expect((offres.match(/<a /g) ?? []).length).toBeGreaterThan(0);
     expect((offres.match(/<a /g) ?? []).length).toBeLessThanOrEqual(2);
     const cartes = html.match(/<ul class="cc-grille cc-grille--proches">[\s\S]*?<\/ul>/)?.[0] ?? "";
     expect((cartes.match(/<a /g) ?? []).length).toBe(3);

@@ -371,7 +371,7 @@ export async function CorpsOffre2027({ d }: { d: DonneesOffre2027 }) {
 
       {/* 7. Appel final (B15) */}
       {!d.cloturee ? (
-        <Section fond="brique" id="postuler" etiquette="cof-t-fin">
+        <Section fond="encre" id="postuler" etiquette="cof-t-fin">
           <div className="cof-final">
             <Titre
               niveau={2}
