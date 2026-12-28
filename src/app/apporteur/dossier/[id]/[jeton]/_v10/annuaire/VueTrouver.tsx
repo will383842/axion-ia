@@ -21,10 +21,11 @@ import { nomDepartementSansArticle, NOMS_DEPARTEMENTS } from "@/lib/equipe/depar
 import { EspaceCadre } from "../../EspaceCadre";
 import type { ContexteEspace } from "../../_vues/contexte";
 import { Carte } from "../blocs/Carte";
+import { lireOnglets } from "../entreprises/lire-onglets";
+import { OngletsEntreprises } from "../entreprises/OngletsEntreprises";
 import { chercherEntreprisesAction, voirFicheAction } from "./actions";
 import { ancreResultats, cheminTrouver, type Recherche } from "./demande";
 import { libelleEffectif } from "./effectif";
-import { OngletsAnnuaire } from "./OngletsAnnuaire";
 import { activiteDe, CarteResultat, departementDe, Etat } from "./Resultat";
 import { TEXTES_TROUVER as T } from "./textes";
 
@@ -265,6 +266,7 @@ export async function VueTrouver({
   carnet?: Carnet;
 }): Promise<React.JSX.Element> {
   const chemin = cheminTrouver(dossier.id, jeton);
+  const onglets = await lireOnglets(dossier);
   const ancre = ancreResultats(recherche?.page ?? 1);
   // Appelées comme des fonctions : la page rend l'arbre déjà résolu.
   const corps =
@@ -284,7 +286,7 @@ export async function VueTrouver({
       sousTitre={T.sousTitre}
     >
       <div className="mt-4 space-y-4">
-        <OngletsAnnuaire contexte={contexte} id={dossier.id} jeton={jeton} actif="trouver" />
+        <OngletsEntreprises contexte={contexte} actif="trouver" {...onglets} />
         {fiche === null ? (
           <Formulaire id={dossier.id} jeton={jeton} recherche={recherche} />
         ) : (

@@ -1,7 +1,6 @@
 /** Textes de « Trouver des entreprises » : aucun nombre de résultats, aucune distance, aucune cause. */
 export const TEXTES_TROUVER = {
   titre: "Trouver des entreprises",
-  onglet: "Trouver",
   sousTitre: "Cherchez partout en France.",
   departement: "Département (facultatif)",
   touteLaFrance: "Toute la France",

@@ -6,6 +6,8 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { MOTS_INTERDITS } from "./_annuaire-mots-interdits";
+
 const V10 = "src/app/apporteur/dossier/[id]/[jeton]/_v10/annuaire";
 const LECTURE = "src/features/apporteurs-reseau/annuaire";
 
@@ -19,8 +21,6 @@ const fichiers = (dossier: string): string[] =>
 const code = (f: string) =>
   readFileSync(f, "utf8").replace(/\/\*[\s\S]*?\*\/|(^|[^:])\/\/.*$/gm, "$1");
 
-const MOTS_INTERDITS =
-  /\b(objectifs?|quotas?|challenges?|primes?|classements?|scores?|rang|points|badges?|niveaux?|performances?|progression|relanc\w*|missions?|tâches?|tournées?|obligatoires?|vous devez|il faut|secteur attribué|votre zone|votre portefeuille|km)\b/i;
 /** Un nombre de choses annoncé (« 12 résultats », « 3 échanges »). */
 const NOMBRE_DE =
   /(\d+|\$\{[^}]*\})\s*(résultats?|entreprises?|échanges?|fiches?|déclarations?)\b/i;
@@ -89,5 +89,15 @@ describe("annuaire : aucun mot d'ordre, compteur ni seuil", () => {
       ),
     );
     expect(lecteurs).toEqual([]);
+  });
+
+  it("le carnet : son service n'est pas importé non plus (les retours du CRM ont leur module)", () => {
+    const fermes = fichiers("src").filter((f) =>
+      /\(admin\)|components\/admin|app\/api\/|server\/|crm-sync|partners-sync/.test(f),
+    );
+    const import_ =
+      /(from|import\()\s*"[^"]*(apporteurs-reseau\/ma-liste|apporteurs-reseau\/carnet\/(?!retours-crm")[^"]*)"/;
+    expect('from "@/features/apporteurs-reseau/carnet/service"').toMatch(import_);
+    expect(fermes.filter((f) => import_.test(code(f)))).toEqual([]);
   });
 });

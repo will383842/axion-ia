@@ -7,6 +7,10 @@
 import "server-only";
 
 import { lireDeclarationsDe } from "@/features/apporteurs-reseau/declaration-entreprise";
+import {
+  LIBELLE_TYPE_COMPLEMENT,
+  type TypeComplement,
+} from "@/features/apporteurs-reseau/completer/regles";
 import { prisma } from "@/lib/prisma";
 
 import { texteEtatAvecReste } from "../../textes-declaration";
@@ -40,7 +44,14 @@ async function lireInformations(apporteurId: string): Promise<Echange[]> {
       where: { apporteurId },
       orderBy: { proposeLe: "desc" },
       take: 100,
-      select: { id: true, presentationId: true, statut: true, proposeLe: true, decideLe: true },
+      select: {
+        id: true,
+        presentationId: true,
+        type: true,
+        statut: true,
+        proposeLe: true,
+        decideLe: true,
+      },
     });
     if (lignes.length === 0) return [];
     // Le nom n'est relu que sur les présentations de CET apporteur.
@@ -59,7 +70,8 @@ async function lireInformations(apporteurId: string): Promise<Echange[]> {
               genre: "informations" as const,
               le: l.decideLe ?? l.proposeLe,
               entreprise,
-              ...texte,
+              titre: texte.titre,
+              detail: `${LIBELLE_TYPE_COMPLEMENT[l.type as TypeComplement] ?? T.autre} : ${texte.detail}`,
             },
           ]
         : [];

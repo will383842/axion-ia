@@ -37,7 +37,7 @@ import {
   type FicheAnnuaire,
   type PageAnnuaire,
 } from "./format";
-import { compterFiches, debitDemandes } from "./plafonds";
+import { compterFiches, debitDemandes, figerDisponibilites } from "./plafonds";
 
 export const MEMOIRE_MS = 10 * 60_000;
 const MEMOIRE_MAX = 200;
@@ -198,7 +198,13 @@ async function disponibilites<T extends EntrepriseAnnuaire>(
     }));
     rendues.push(...(await Promise.all(lot)));
   }
-  return rendues;
+  const calculees = new Map<string, Disponibilite>();
+  for (const e of rendues) if (e.siret && e.disponibilite) calculees.set(e.siret, e.disponibilite);
+  const figees = await figerDisponibilites(apporteurId, calculees);
+  return rendues.map((e) => ({
+    ...e,
+    disponibilite: (e.siret && figees.get(e.siret)) || e.disponibilite,
+  }));
 }
 
 /**

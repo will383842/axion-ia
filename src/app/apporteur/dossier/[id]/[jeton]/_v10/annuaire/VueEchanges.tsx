@@ -9,9 +9,10 @@ import { EspaceCadre } from "../../EspaceCadre";
 import type { ContexteEspace } from "../../_vues/contexte";
 import { Carte } from "../blocs/Carte";
 import { EtatVide } from "../blocs/EtatVide";
+import { lireOnglets } from "../entreprises/lire-onglets";
+import { OngletsEntreprises } from "../entreprises/OngletsEntreprises";
 import { cheminEchanges } from "./demande";
 import { dateEchange, lireEchanges, type Echange, type GenreEchange } from "./echanges";
-import { OngletsAnnuaire } from "./OngletsAnnuaire";
 import { TEXTES_ECHANGES as T } from "./textes-echanges";
 
 const ANNEAU =
@@ -53,7 +54,7 @@ function Fil({ echanges }: { echanges: Echange[] }) {
           <Carte className="[overflow-wrap:anywhere]">
             <details>
               <summary className={`min-h-[48px] cursor-pointer rounded-xl text-[18px] ${ANNEAU}`}>
-                <span className="inline-block align-top">
+                <span className="inline-block max-w-[calc(100%-1.75rem)] align-top">
                   <span className="text-fg-soft block">{dateEchange(e.le)}</span>
                   <span className="text-fg block font-bold">{e.titre}</span>
                   <span className="text-fg block">{e.entreprise}</span>
@@ -81,6 +82,7 @@ export async function VueEchanges({
   afficher?: string | undefined;
 }): Promise<React.JSX.Element> {
   const genre = genreDepuis(afficher);
+  const onglets = await lireOnglets(dossier);
   const chemin = cheminEchanges(dossier.id, jeton);
   // Une panne de lecture ne casse pas la page ; rien de la personne ne part au journal.
   const tous = await lireEchanges(dossier.id).catch(() => null);
@@ -96,7 +98,7 @@ export async function VueEchanges({
       sousTitre={T.sousTitre}
     >
       <div className="mt-4 space-y-4">
-        <OngletsAnnuaire contexte={contexte} id={dossier.id} jeton={jeton} actif="echanges" />
+        <OngletsEntreprises contexte={contexte} actif="echanges" {...onglets} />
         {!montres ? (
           <p role="alert" className="bg-sand text-fg rounded-2xl px-4 py-3 text-[18px] font-bold">
             {T.panne}

@@ -10,23 +10,19 @@ import {
   type DeclarationVue,
 } from "@/features/apporteurs-reseau/declaration-entreprise";
 import type { DossierVue } from "@/features/apporteurs-reseau/donnees";
-import { annuaireActif } from "@/features/apporteurs-reseau/interrupteur-annuaire";
 import { lireCommissionsDesPresentations } from "@/features/apporteurs-reseau/prestation-presentation";
 import { verifierActif } from "@/features/apporteurs-reseau/interrupteur-verifier";
 import { reservationSuffitActive } from "@/features/apporteurs-reseau/interrupteur-reservation-suffit";
 import { RESERVATION_PROVISOIRE_JOURS } from "@/features/apporteurs-reseau/regle-attribution";
 import { PROTECTION_MOIS } from "@/features/apporteurs-reseau/regles";
-import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 
-import { existeDemandeAppel, gardeAllumee } from "../demandes/garde-lecture";
-import { fenetreRappelAllumee } from "../demandes/lecture";
-import { lireAccueilAppel } from "../demandes/lecture-accueil-appel";
 import { EspaceCadre } from "../EspaceCadre";
 import { lignesComment } from "../textes-comment";
 import { lienOnglet, type ContexteEspace } from "../_vues/contexte";
 import { EtatVide } from "./blocs/EtatVide";
 import { BandeResume, filtreDepuis, grouperDeclarations } from "./entreprises/BandeResume";
 import { FeuilleDeclaration } from "./entreprises/FeuilleDeclaration";
+import { lireOnglets } from "./entreprises/lire-onglets";
 import { ListeGroupee } from "./entreprises/ListeGroupee";
 import { OngletsEntreprises } from "./entreprises/OngletsEntreprises";
 import { VerifierEntreprise } from "./entreprises/VerifierEntreprise";
@@ -54,13 +50,7 @@ export async function VueEntreprisesV10({
   verification?: string | undefined;
 }): Promise<React.JSX.Element> {
   const declarations = await lireDeclarationsDe(dossier.id);
-  // Une demande d'appel déjà reçue, l'offre de priorité allumée ou une offre déjà posée ouvre l'onglet, même
-  // fenêtre de rappel éteinte : la page l'ouvre aussi.
-  const avecDemandes =
-    (await fenetreRappelAllumee()) ||
-    (await existeDemandeAppel(dossier.id)) ||
-    (await gardeAllumee()) ||
-    (await lireAccueilAppel(dossier.id, new Date())).rubrique;
+  const { avecDemandes, avecTrouver } = await lireOnglets(dossier);
   const liens = liensReservation ? await liensReservation(declarations) : undefined;
   const groupes = grouperDeclarations(declarations);
   const filtre = filtreDepuis(etat);
@@ -97,10 +87,7 @@ export async function VueEntreprisesV10({
           contexte={contexte}
           actif="declarations"
           avecDemandes={avecDemandes}
-          // Les conditions de `accesAnnuaire` : un onglet qui mènerait à un 404 n'est pas rendu.
-          avecTrouver={
-            annuaireActif() && !dossier.restreint && etatDeLaPage(dossier.statut) === "signe"
-          }
+          avecTrouver={avecTrouver}
         />
 
         {declarations.length === 0 ? (

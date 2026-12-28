@@ -45,6 +45,7 @@ vi.mock("../../../EspaceCadre", () => ({
   ),
 }));
 
+import { MOTS_INTERDITS } from "../../../../../../../../../tests/unit/ci/_annuaire-mots-interdits";
 import EchangesPage from "../../../entreprises/echanges/page";
 
 const page = async (id: string, jeton: string, afficher?: string) =>
@@ -71,6 +72,7 @@ beforeEach(() => {
     {
       id: "c1",
       presentationId: "p1",
+      type: "ville",
       statut: "refuse",
       proposeLe: new Date("2026-12-10T10:00:00Z"),
       decideLe: new Date("2026-12-12T10:00:00Z"),
@@ -111,7 +113,7 @@ describe("accès", () => {
   it("ni la valeur proposée ni le résultat du CRM ne sont lus", async () => {
     await page("a1", "jeton-a");
     expect(Object.keys(h.complements.mock.calls[0]![0].select).sort()).toEqual(
-      ["decideLe", "id", "presentationId", "proposeLe", "statut"].sort(),
+      ["decideLe", "id", "presentationId", "proposeLe", "statut", "type"].sort(),
     );
   });
 });
@@ -121,8 +123,16 @@ describe("écran", () => {
     const t = texte(await page("a1", "jeton-a"));
     expect(t.indexOf("Information non retenue")).toBeLessThan(t.indexOf("Déclaration envoyée"));
     expect(t).toContain("7 février 2027");
+    // Laquelle : le type, jamais la valeur.
+    expect(t).toContain("Ville : merci de l'avoir signalée.");
+    // La date de la décision, pas celle de la proposition.
+    expect(t).toContain("12 décembre 2026");
+    expect(t).not.toContain("10 décembre 2026");
     expect(t).not.toContain("Information reçue");
     expect(t).not.toMatch(/\b41\b|jours?\b/);
+    // Les dates ôtées, plus aucun chiffre : ni total, ni compte dans un filtre ou un onglet.
+    expect(t.replace(/\d{1,2} \p{L}+ \d{4}/gu, "")).not.toMatch(/\d/);
+    expect(t).not.toMatch(MOTS_INTERDITS);
   });
 
   it.each([

@@ -209,11 +209,14 @@ describe("onglets", () => {
     expect(html).toContain(`href="${BASE}/demandes"`);
   });
 
-  it("« Trouver » mène à l'annuaire, réglage allumé seulement, jamais en vue administrateur", async () => {
+  it("« Trouver » et « Mes échanges » mènent à l'annuaire, réglage allumé seulement, jamais en vue administrateur", async () => {
     const lien = `href="${BASE}/entreprises/trouver"`;
+    const echanges = `href="${BASE}/entreprises/echanges"`;
     expect(await vue()).not.toContain(lien);
+    expect(await vue()).not.toContain(echanges);
     vi.stubEnv("APPORTEUR_ANNUAIRE_ENABLED", "true");
     expect(await vue()).toContain(lien);
+    expect(await vue()).toContain(echanges);
     expect(texte(await vue(undefined, ctxConsole))).not.toContain("Trouver");
     vi.unstubAllEnvs();
   });
