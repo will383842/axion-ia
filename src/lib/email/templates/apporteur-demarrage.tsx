@@ -60,6 +60,8 @@ export type MotifRefus = "deja-connue" | "pas-disponible" | "hors-champ";
 
 interface Payload {
   /** « Contrat signé » : `true` seulement si la règle par rendez-vous s'applique (`regleDe`). Absent : ancien texte. */
+  /** « Contrat signé », « Commande signée » : le contrat promet le 10 du mois suivant. Facultatif. */
+  auDix?: boolean;
   regleRendezVous?: boolean;
   /** « Contrat signé » : `true` seulement si la fonction « page équipe » est allumée (phrase vers l'espace). */
   pageEquipeProposee?: boolean;
@@ -187,6 +189,26 @@ export function moisAvecArticle(m: string): string {
   return /^[aeiouyàâéèêîôû]/i.test(t) ? `d'${t}` : `de ${t}`;
 }
 
+/**
+ * La date du virement d'une commission dépend du contrat de CHAQUE personne : 30 jours, ou le 10 du
+ * mois suivant (contrat 2.13, signé d'origine ou par avenant). `auDix` absent de la charge : la phrase
+ * dit les deux cas, elle n'est fausse pour personne.
+ */
+export const PHRASE_VIREMENT = {
+  trenteJours:
+    "nous faisons le virement au plus tard 30 jours après que vous avez reçu cette facture.",
+  dixDuMois:
+    "nous faisons un seul virement par mois, au plus tard le 10 du mois qui suit ce paiement.",
+  selonContrat:
+    "nous faisons le virement au plus tard 30 jours après que vous avez reçu cette facture ; si votre contrat, ou un avenant que vous avez accepté, prévoit un seul virement par mois, au plus tard le 10 du mois qui suit ce paiement.",
+} as const;
+
+export function phraseVirement(auDix: unknown): string {
+  if (auDix === true) return PHRASE_VIREMENT.dixDuMois;
+  if (auDix === false) return PHRASE_VIREMENT.trenteJours;
+  return PHRASE_VIREMENT.selonContrat;
+}
+
 export const COPY_DEMARRAGE = {
   contratSigne: {
     // ≤ 45 caractères (§3.4).
@@ -223,8 +245,8 @@ export const COPY_DEMARRAGE = {
     ],
     parrainage: (pct: string, mois: number) =>
       `Parrainage : si vous présentez une personne qui devient elle-même apporteur, vous touchez ${pct} des commissions nées de ses commandes signées pendant les ${mois} mois qui suivent la signature de son contrat par Axion-IA.com.`,
-    paiement:
-      "Votre commission vous est due dès que le client a payé l'intégralité de sa commande, même si la prestation n'est pas encore livrée : nous établissons votre facture pour vous, puis nous faisons le virement au plus tard 30 jours après ce paiement.",
+    paiement: (auDix?: unknown) =>
+      `Votre commission vous est due dès que le client a payé l'intégralité de sa commande, même si la prestation n'est pas encore livrée : nous établissons votre facture pour vous et nous vous l'envoyons par e-mail, puis ${phraseVirement(auDix)}`,
     fiche:
       "Votre contrat signé des deux parties est en pièce jointe. Vos documents à jour (fiche des commissions, livret d'accueil, guide de démarrage) sont dans votre espace : ",
     ficheLien: "Mes documents",
@@ -404,8 +426,8 @@ export const COPY_DEMARRAGE = {
       "Votre commission vous sera due dès que le client aura payé l'intégralité de sa commande.",
     texte: (e: string) =>
       `${e || "Une entreprise que vous nous avez présentée"} vient de signer une commande avec Axion-IA.com. Merci pour cette mise en relation.`,
-    suite:
-      "Votre commission vous sera due dès que le client aura payé l'intégralité de sa commande, même si la prestation n'est pas encore livrée ; nous établissons alors votre facture en votre nom et nous vous l'envoyons par e-mail, puis nous faisons le virement au plus tard 30 jours après ce paiement.",
+    suite: (auDix?: unknown) =>
+      `Votre commission vous sera due dès que le client aura payé l'intégralité de sa commande, même si la prestation n'est pas encore livrée ; nous établissons alors votre facture en votre nom et nous vous l'envoyons par e-mail, puis ${phraseVirement(auDix)}`,
   },
   releve: {
     subject: "Votre commission est facturée",
@@ -550,17 +572,18 @@ export const COPY_DEMARRAGE = {
       },
       // EN (non câblé) : Subject « Deduction from a commission already paid » / title « Commission taken back » / body « The client received a credit note on ${annulationLe} for an order whose commission has already been paid to you. As provided by your contract (article 4.5), ${repris} excluding VAT are taken back, rounded to the nearest cent. This amount will be deducted from your next commissions, and the matching self-billing credit note will be sent to you then (articles 4.5 and 12.4). »
       reprise: {
-        subject: "Reprise sur une commission déjà versée",
-        title: "Commission reprise",
+        subject: "Une somme sera déduite de votre prochain versement",
+        title: "Montant à déduire",
         preview: "Une somme sera déduite de vos prochaines commissions.",
         texte: (repris: string, _apres: string, le: string) =>
-          `Le client a reçu un avoir${le ? ` le ${le}` : ""} sur une commande pour laquelle votre commission vous a déjà été versée. Comme le prévoit votre contrat (article 4.5), ${repris} hors taxes sont repris, arrondis au centime le plus proche. Cette somme sera déduite de vos prochaines commissions, et l'avoir d'autofacture correspondant vous sera envoyé à ce moment-là (articles 4.5 et 12.4).`,
+          `Le client a reçu un avoir${le ? ` le ${le}` : ""} sur une commande pour laquelle votre commission vous a déjà été versée. Comme le prévoit votre contrat (article 4.5), ${repris} hors taxes sont à déduire, arrondis au centime le plus proche. Cette somme sera déduite de vos prochaines commissions, et l'avoir d'autofacture correspondant vous sera envoyé à ce moment-là (articles 4.5 et 12.4).`,
       },
     },
     suiteVariante:
       "Cela ne change rien à vos autres commissions. Si vous avez une question, écrivez-nous depuis votre espace.",
-    // La reprise est justement déduite de vos autres commissions : jamais « ne change rien ».
-    suiteReprise: "Si vous avez une question sur cette reprise, écrivez-nous depuis votre espace.",
+    // La somme est justement déduite de vos autres commissions : jamais « ne change rien ».
+    suiteReprise:
+      "Si vous avez une question sur ce montant à déduire, écrivez-nous depuis votre espace.",
   },
   dossierRecu: {
     // ⛔ Aucun délai promis : la vérification dépend des pièces reçues.
@@ -700,7 +723,7 @@ export function ApporteurContratSigneEmail({ locale, payload }: Props) {
           </Text>
 
           <Text style={puce}>• {t.parrainage(pourcent(PCT_PARRAINAGE), PARRAINAGE_MOIS)}</Text>
-          <Text style={emailStyles.paragraphStyle}>{t.paiement}</Text>
+          <Text style={emailStyles.paragraphStyle}>{t.paiement(p.auDix)}</Text>
         </>
       )}
       {/* Hors du texte réécrivable : la fiche reste jointe même quand Will réécrit le message. */}
@@ -1235,7 +1258,7 @@ export function ApporteurCommandeSigneeEmail({ locale, payload }: Props) {
     >
       <Text style={emailStyles.paragraphStyle}>{bonjour(prenomDe(p))}</Text>
       <Text style={emailStyles.paragraphStyle}>{t.texte(texteOuNull(p.entreprise) ?? "")}</Text>
-      <Text style={emailStyles.paragraphStyle}>{t.suite}</Text>
+      <Text style={emailStyles.paragraphStyle}>{t.suite(p.auDix)}</Text>
     </EmailLayout>
   );
 }
@@ -1752,7 +1775,7 @@ export function texteParDefaut(gabarit: string, payload: Record<string, unknown>
         t.prevenir,
         `${t.ensuiteTitre}\n1. ${e1}\n2. ${e2}\n3. ${e3(FENETRE_ATTRIBUTION_APPORTEUR_MOIS)}`,
         `• ${t.parrainage(pourcent(PCT_PARRAINAGE), PARRAINAGE_MOIS)}`,
-        t.paiement,
+        t.paiement(p.auDix),
         "Votre contrat signé des deux parties est en pièce jointe.",
       ]);
     }

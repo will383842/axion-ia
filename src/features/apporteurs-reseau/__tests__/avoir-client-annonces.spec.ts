@@ -444,8 +444,8 @@ describe("rendu des variantes", () => {
   it("reprise : somme reprise, prochain virement, avoir d'autofacture", async () => {
     const r = await rendu({ variante: "reprise", ...base });
     const t = norm(r.text);
-    expect(r.subject).toBe("Reprise sur une commission déjà versée");
-    expect(t).toContain(`${norm(euros(12_345))} hors taxes sont repris`);
+    expect(r.subject).toBe("Une somme sera déduite de votre prochain versement");
+    expect(t).toContain(`${norm(euros(12_345))} hors taxes sont à déduire`);
     // Relecture du 27/11 (point 2) : la reprise suit l'art. 4.5 (« commissions suivantes ») et
     // l'art. 12.4 (remboursement possible sans commissions à venir) : aucune promesse de gratuité.
     expect(t).toContain(
