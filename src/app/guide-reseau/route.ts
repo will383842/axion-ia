@@ -12,6 +12,7 @@
 //
 // Rendu à la demande (`force-dynamic`), jamais au build : le build tourne avec une base factice
 // (`stub.invalid`) et sans le secret du lien, qui n'est lu qu'ici, à la requête.
+import { COULEURS_MARQUE } from "@/lib/brand/couleurs-marque";
 import { NextResponse, type NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { pageGuideReseauActive } from "@/server/guides-reseau/config";
@@ -56,8 +57,7 @@ async function jetonUtilisable(
 const CHAMP =
   "display:block;width:100%;box-sizing:border-box;margin-top:.4rem;padding:.75rem .9rem;font:inherit;font-size:1.05rem;border:1px solid #c9c2b8;border-radius:.5rem"; // hex-ok: page HTML autonome, aucun jeton Tailwind (réponse de route)
 
-const BOUTON =
-  "width:100%;padding:.9rem 1.2rem;font:inherit;font-size:1.05rem;font-weight:600;color:#fff;background:#c24a1b;border:0;border-radius:.5rem"; // hex-ok: page HTML autonome, aucun jeton Tailwind (réponse de route)
+const BOUTON = `width:100%;padding:.9rem 1.2rem;font:inherit;font-size:1.05rem;font-weight:600;color:#fff;background:${COULEURS_MARQUE.terracotta};border:0;border-radius:.5rem`; // hex-ok: blanc, page HTML autonome (réponse de route)
 
 export async function GET(req: NextRequest): Promise<NextResponse> {
   if (!pageGuideReseauActive()) {

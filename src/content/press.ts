@@ -182,8 +182,7 @@ export const PRESS_FACTS: ReadonlyArray<PressFact> = [
 //
 // `className` peint réellement la pastille (token CSS de `globals.css`, SSOT
 // couleur) ; `hex` est l'information destinée aux journalistes et maquettistes
-// — c'est la raison d'être d'une charte. Direction « ivoire chaud + sand +
-// mocha + terracotta » (ADR 0002).
+// — c'est la raison d'être d'une charte : `docs/charte/CHARTE-AXION-IA-COM.md`.
 // ─────────────────────────────────────────────────────────────────
 export interface BrandColor {
   /** Nom affiché aux journalistes. */
@@ -197,14 +196,15 @@ export interface BrandColor {
 }
 
 export const BRAND_PALETTE: ReadonlyArray<BrandColor> = [
-  // hex-ok: charte couleur presse — HEX officiels affichés aux journalistes, miroir des tokens globals.css (la COULEUR du swatch vient de className).
-  { name: "Terracotta", hex: "#C24A1B", className: "bg-terracotta" }, // hex-ok: charte presse
+  // Charte Axion-IA.com § 4, mêmes teintes que `presse/_v2027/contenu-2027.ts` (TEINTES) ; aucun bleu.
+  { name: "Orange brique", hex: "#B23F16", className: "bg-terracotta" }, // hex-ok: charte presse
   { name: "Mocha", hex: "#2A2520", className: "bg-mocha" }, // hex-ok: charte presse
-  { name: "Bleu éditorial", hex: "#1A4DD9", className: "bg-primary" }, // hex-ok: charte presse
-  { name: "Sauge", hex: "#5E6C54", className: "bg-sage" }, // hex-ok: charte presse
+  { name: "Ivoire", hex: "#FAF8F3", className: "bg-bg", ring: true }, // hex-ok: charte presse
   { name: "Sable", hex: "#F0E9DA", className: "bg-sand", ring: true }, // hex-ok: charte presse
-  { name: "Ivoire", hex: "#FAF8F3", className: "bg-canvas", ring: true }, // hex-ok: charte presse
-  { name: "Anthracite", hex: "#1A1815", className: "bg-fg" }, // hex-ok: charte presse
+  { name: "Encre", hex: "#14100E", className: "bg-ink" }, // hex-ok: charte presse
+  { name: "Brique foncé", hex: "#8C3010", className: "bg-terracotta-deep" }, // hex-ok: charte presse
+  { name: "Pêche", hex: "#F5E3D8", className: "bg-terracotta-soft", ring: true }, // hex-ok: charte presse
+  { name: "Texte", hex: "#1A1815", className: "bg-fg" }, // hex-ok: charte presse
 ];
 
 // ─────────────────────────────────────────────────────────────────
@@ -331,11 +331,11 @@ export const PRESS_KIT_ASSETS: ReadonlyArray<PressKitAsset> = [
     fr: {
       title: "Charte couleur (HEX + RGB)",
       description:
-        "Les sept couleurs officielles, codes HEX et RGB — générés depuis les tokens du site.",
+        "Les huit couleurs officielles, codes HEX et RGB — générés depuis les tokens du site.",
     },
     en: {
       title: "Color charter (HEX + RGB)",
-      description: "The seven official colors, HEX and RGB codes — generated from the site tokens.",
+      description: "The eight official colors, HEX and RGB codes — generated from the site tokens.",
     },
   },
   {
