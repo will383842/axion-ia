@@ -201,6 +201,7 @@ describe("worker : dernière vérification avant tout appel payant", () => {
     const events = new QueueEvents("content-gen", { connection });
     await events.waitUntilReady();
     const worker = startContentGenWorker();
+    if (worker.isPaused()) worker.resume();
     const tache = await queue.add(
       "generate",
       {
@@ -365,6 +366,8 @@ describe("console : campagne annulée ou archivée", () => {
 
 describe("mise en pause puis reprise d'articles jamais exécutés", () => {
   async function cycle(c: string, id: string): Promise<void> {
+    // Worker en pause : il ne doit pas prendre le job remis en file entre deux cycles.
+    await startContentGenWorker().pause();
     await prisma.coverageCampaign.update({ where: { id: c }, data: etatCampagne("active") });
     await pauseCampaign(c);
     await prisma.coverageCampaign.update({ where: { id: c }, data: etatCampagne("active") });
