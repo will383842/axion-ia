@@ -710,8 +710,10 @@ async function enregistrerNoteActionInterne(input: {
 async function rattacherParrainActionInterne(input: {
   apporteurId: string;
   parrainId: string | null;
+  /** Coché quand le contrat est déjà signé : « il l'avait présentée avant sa signature ». */
+  presenteAvantSignature?: boolean;
 }): Promise<Retour> {
-  const refus = await exigerAdmin();
+  const { refus, adminId } = await exigerAdminAvecId();
   if (refus) return { ok: false, message: refus };
   if (!UUID.test(input.apporteurId)) return { ok: false, message: "Apporteur inconnu." };
   if (input.parrainId !== null) {
@@ -753,10 +755,43 @@ async function rattacherParrainActionInterne(input: {
       : "Apporteur inconnu.";
     if (refusParrain) return { ok: false, message: refusParrain };
   }
+  const avant = await prisma.apporteurReseau.findUnique({
+    where: { id: input.apporteurId },
+    select: { parrainId: true, statut: true, signeParApporteurAt: true },
+  });
+  if (!avant) return { ok: false, message: "Apporteur inconnu." };
+  if (avant.parrainId === input.parrainId) return { ok: true, message: "Rien à changer." };
+  const signe =
+    avant.signeParApporteurAt != null || avant.statut === "signe" || avant.statut === "resilie";
+  if (signe && input.parrainId !== null && input.presenteAvantSignature !== true)
+    return {
+      ok: false,
+      message:
+        "Contrat déjà signé : cochez « Il l'avait présentée avant sa signature » (article 4.6).",
+    };
   await prisma.apporteurReseau.update({
     where: { id: input.apporteurId },
     data: { parrainId: input.parrainId },
   });
+  // Ce geste crée ou retire de l'argent (part du parrain) : il laisse toujours une trace.
+  try {
+    await prisma.activityLog.create({
+      data: {
+        adminUserId: adminId && UUID.test(adminId) ? adminId : null,
+        action: "apporteur_reseau.parrain_change",
+        targetType: "apporteur_reseau",
+        targetId: input.apporteurId.toLowerCase(),
+        changes: {
+          ancien: avant.parrainId,
+          nouveau: input.parrainId,
+          contratSigne: signe,
+          presenteAvantSignature: input.presenteAvantSignature === true,
+        },
+      },
+    });
+  } catch (err) {
+    signalerErreurReseau("apporteurs-parrain:journal", err);
+  }
   rafraichir(input.apporteurId);
   return { ok: true, message: input.parrainId ? "Parrain rattaché." : "Parrain retiré." };
 }

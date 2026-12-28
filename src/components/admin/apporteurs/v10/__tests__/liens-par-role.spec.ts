@@ -76,6 +76,8 @@ describe("les écrans transmettent le rôle", () => {
     expect(lire("apporteurs/challenges/[id]/page.tsx")).toMatch(
       /challengesPrimesActifs\(\) && peutVoirLesEchanges\(acces\.role\)/,
     );
-    expect(lire("_v2/DashboardV2.tsx")).toMatch(/dossiersAVerifier: 0/);
+    expect(lire("_v2/DashboardV2.tsx")).toMatch(
+      /peutOuvrirRubriqueApporteurs\(role\) \? \(\s*<ApporteursEnAttenteSection/,
+    );
   });
 });

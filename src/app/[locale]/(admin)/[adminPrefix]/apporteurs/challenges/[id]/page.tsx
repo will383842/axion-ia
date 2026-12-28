@@ -1,6 +1,7 @@
 // Challenges d'apporteurs — la fiche d'un challenge : brouillon (modifiable, publiable), publié
 // (règlement figé, archivable) ou archivé. Aucune donnée d'apporteur n'est lue ici.
 
+import { libelleNiveaux } from "@/features/apporteurs-reseau/mots-reseau";
 import { BoutonEnvoi } from "@/components/admin/apporteurs/BoutonEnvoi";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -237,7 +238,11 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
       </Link>
       <AdminPageHeader
         title={c.titre}
-        description={`${LIBELLE_PRODUIT[c.produit]} · du ${dateFr(c.debutLe)} au ${dateFr(c.finLe)} · ${montantEnLettres(c.primeHtCents)} HT`}
+        description={`${LIBELLE_PRODUIT[c.produit]} · du ${dateFr(c.debutLe)} au ${dateFr(c.finLe)} · ${
+          c.niveaux
+            ? libelleNiveaux(c.niveaux.map((n) => montantEnLettres(n.montantHtCents)))
+            : `${montantEnLettres(c.primeHtCents)} HT`
+        }`}
         actions={
           lienPrimes ? (
             <Link href={`${retour}/${c.id}/primes`} className="admin-button-secondary">
@@ -423,7 +428,8 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
           <dl className="mt-[var(--space-admin-3)] grid gap-1">
             <dt className="font-semibold">Condition</dt>
             <dd>
-              {LIBELLE_CRITERE[c.critere]}, seuil : {c.seuil}
+              {LIBELLE_CRITERE[c.critere]}, seuil :{" "}
+              {c.niveaux ? c.niveaux.map((n) => n.seuil).join(", puis ") : c.seuil}
             </dd>
             {c.paiementJusquAu ? (
               <>

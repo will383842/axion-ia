@@ -210,7 +210,7 @@ export function ListeApporteursV10(p: ListeApporteursV10Props): React.ReactEleme
               },
               {
                 cle: "commissions",
-                libelle: "Commissions à verser",
+                libelle: "À verser, dont en attente de pièces",
                 valeur: euros(p.commissionsDuesCents),
                 mot: "À verser",
                 href: `${base}/commissions`,
@@ -425,13 +425,13 @@ export function ListeApporteursV10(p: ListeApporteursV10Props): React.ReactEleme
           baseHref={base}
           preservedParams={{ onglet: onglet.cle, ...parametresDe(criteres) }}
         />
-        {actifs || (p.groupe && lignes.length > 0) ? (
+        {(actifs && p.peutCreer !== false) || (p.groupe && lignes.length > 0) ? (
           <details className="rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-border)] bg-[color:var(--color-admin-paper)]">
             <summary className="flex min-h-[44px] cursor-pointer items-center px-4 font-medium">
               Plus d&apos;actions
             </summary>
             <div className="flex flex-col gap-[var(--space-admin-4)] px-4 pb-4">
-              {actifs ? (
+              {actifs && p.peutCreer !== false ? (
                 contrat2_11Actif() ? (
                   // Contrat 2.11 allumé : un bloc PAR avenant, jamais un envoi qui mêle le n° 1 et le n° 2.
                   <>

@@ -1,6 +1,7 @@
 // Réseau d'apporteurs (démarrage manuel, 2026-10-05) — la liste des apporteurs :
 // à vérifier, dossiers en cours, signés. Chaque ligne ouvre la fiche.
 
+import { messageScelle } from "@/features/apporteurs-reseau/message-scelle";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -112,6 +113,8 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
   const acces = await gardePage("apporteurs_consultation", `/fr/${adminPrefix}/login`);
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
   const sp = await searchParams;
+  // Le message d'un retrait n'est affiché que s'il porte le sceau de l'action.
+  const retrait = messageScelle("retrait", sp.retrait, sp.sceau);
   const base = `/fr/${adminPrefix}/apporteurs`;
   // Filtre de la file « À traiter » : administrateurs seulement (sinon le paramètre est ignoré).
   if (sp.file === FILE_CONTRATS_SANS_PREUVE && peutAgirSurLesApporteurs(acces.role))
@@ -202,7 +205,7 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
         }}
         masse={peutEngager(acces.role, "facturer") ? executerActionGroupee : undefined}
         peutCreer={peutEngager(acces.role, "contresigner")}
-        retour={{ retrait: sp.retrait, groupe: sp.groupe, message: sp.message, refus: sp.refus }}
+        retour={{ retrait, groupe: sp.groupe, message: sp.message, refus: sp.refus }}
       />
     );
   return (
@@ -216,9 +219,9 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
       />
       <div className="flex flex-col gap-[var(--space-admin-5)]">
         {/* Retour d'une suppression définitive (2026-10-07) : la fiche n'existe plus. */}
-        {sp.retrait ? (
+        {retrait ? (
           <p role="status" className="admin-alert admin-alert-success">
-            {sp.retrait.slice(0, 400)}
+            {retrait.slice(0, 400)}
           </p>
         ) : null}
         {sp.groupe && sp.message ? (

@@ -3,6 +3,7 @@
  * apporteurs et fiche détaillée. Noms déchiffrés ici, jamais côté client.
  */
 
+import { MOTS_RESEAU } from "./mots-reseau";
 import "server-only";
 
 import { idsSansLigne } from "./rapprochement-rendez-vous";
@@ -31,7 +32,7 @@ export const LIBELLE_STATUT_APPORTEUR: Readonly<Record<ApporteurReseauStatut, st
   dossier_en_cours: "Dossier en cours",
   a_verifier: "À vérifier",
   a_completer: "À compléter",
-  signe: "Signé",
+  signe: MOTS_RESEAU.sousContrat,
   refuse: "Refusé",
   resilie: "Terminé",
 };

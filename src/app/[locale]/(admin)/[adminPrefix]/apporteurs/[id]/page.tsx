@@ -8,6 +8,12 @@
 // modifié ni ajouté ; l'ancien onglet « Réseau » est réparti (parrainage → Dossier, vigilance et solde
 // → Contrat) et son adresse redirigée. ÉTEINT (défaut), la fiche reste strictement celle de `main`.
 
+import { libellePalierFormation } from "@/features/apporteurs-reseau/regles";
+import {
+  LIBELLE_ACTIVITE,
+  MOTS_RESEAU,
+  PREFIXE_PALIER_REPRISE_MOT,
+} from "@/features/apporteurs-reseau/mots-reseau";
 import { messageScelle } from "@/features/apporteurs-reseau/message-scelle";
 import { MOTIF_FACTURE_APPORTEUR } from "@/features/apporteurs-reseau/contrat-primes-reglement";
 import Link from "next/link";
@@ -78,6 +84,7 @@ import {
 } from "@/components/admin/apporteurs/fiche/FinDeVieEtVigilance";
 import { CarteSonEspace } from "@/components/admin/apporteurs/espace/CarteSonEspace";
 import { lireMessagesRecus } from "@/features/apporteurs-reseau/messages-recus";
+import { marquerMessageReponduAction } from "@/features/apporteurs-reseau/actions-messages";
 import {
   LIBELLE_EN_PREAVIS,
   PHRASE_ESPACE_OUVERT,
@@ -265,6 +272,8 @@ function actionPrincipale(statut: string, base: string): { libelle: string; href
     return { libelle: "Vérifier le dossier", href: `${base}?onglet=dossier` };
   if (statut === "dossier_en_cours")
     return { libelle: "Envoyer le lien du dossier", href: `${base}?onglet=contrat` };
+  if (statut === "a_completer")
+    return { libelle: "Renvoyer le lien du dossier", href: `${base}?onglet=contrat` };
   if (statut === "signe")
     return { libelle: "Voir les commissions", href: `${base}?onglet=activite#commissions` };
   return null;
@@ -1173,7 +1182,9 @@ async function OngletActivite({
                   </th>
                   <th className="py-[var(--space-admin-2)] pr-[var(--space-admin-3)]">État</th>
                   <th className="py-[var(--space-admin-2)] pr-[var(--space-admin-3)]">Règle</th>
-                  <th className="py-[var(--space-admin-2)]">Protégée jusqu&apos;au</th>
+                  <th className="py-[var(--space-admin-2)]">
+                    {v10 ? "Réservée ou confirmée jusqu'au" : "Protégée jusqu'au"}
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -1187,7 +1198,10 @@ async function OngletActivite({
                       <div className="text-[color:var(--color-admin-fg-muted)]">{e.siren}</div>
                     </td>
                     <td className="py-[var(--space-admin-2)] pr-[var(--space-admin-3)]">
-                      {LIBELLE_PRESENTATION[e.statut] ?? e.statut}
+                      {(v10 && e.statut === "confirmee" ? MOTS_RESEAU.confirmee : undefined) ??
+                        (v10 && e.statut === "reservee" ? MOTS_RESEAU.reservee : undefined) ??
+                        LIBELLE_PRESENTATION[e.statut] ??
+                        e.statut}
                       {e.prolongeeAt ? " (prolongée)" : ""}
                     </td>
                     <td className="py-[var(--space-admin-2)] pr-[var(--space-admin-3)] text-[color:var(--color-admin-fg-muted)]">
@@ -1196,7 +1210,11 @@ async function OngletActivite({
                         : "règle 2.6 (silence)"}
                     </td>
                     <td className="py-[var(--space-admin-2)]">
-                      {e.protegeeJusquAt ? jour(e.protegeeJusquAt) : "—"}
+                      {e.protegeeJusquAt
+                        ? jour(e.protegeeJusquAt)
+                        : v10 && e.statut === "reservee" && reservations.get(e.id)
+                          ? jour(reservations.get(e.id)!.reserveeJusquAt)
+                          : "—"}
                     </td>
                   </tr>
                 ))}
@@ -1256,8 +1274,14 @@ async function OngletActivite({
                   className="flex flex-wrap justify-between gap-[var(--space-admin-2)]"
                 >
                   <span>
-                    {jour(c.creeAt)} · {c.parrainage ? "Parrainage" : c.activite}
-                    {c.palier ? ` (${c.palier})` : ""} · facture {euros(c.factureHtCents)} HT
+                    {jour(c.creeAt)} ·{" "}
+                    {c.parrainage ? "Parrainage" : (LIBELLE_ACTIVITE[c.activite] ?? c.activite)}
+                    {c.palier?.startsWith(PREFIXE_PALIER_REPRISE_MOT)
+                      ? ` (${MOTS_RESEAU.repriseSurVersee})`
+                      : c.palier
+                        ? ` (${libellePalierFormation(c.palier) ?? c.palier})`
+                        : ""}{" "}
+                    · facture {euros(c.factureHtCents)} HT
                   </span>
                   <span className="font-semibold">
                     {c.montantCents !== null ? euros(c.montantCents) : "—"} ·{" "}
@@ -1363,7 +1387,13 @@ async function OngletEchanges({
           hrefBase={`/fr/${adminPrefix}/contacts/appels`}
         />
       ) : null}
-      {messagesRecus ? <MessagesRecus messages={messagesRecus} /> : null}
+      {messagesRecus ? (
+        <MessagesRecus
+          messages={messagesRecus}
+          apporteurId={d.id}
+          {...(peutAgir ? { repondre: marquerMessageReponduAction } : {})}
+        />
+      ) : null}
       {voitEmails ? (
         <HistoriqueEmails
           emails={historique.emails}
@@ -1447,6 +1477,7 @@ async function OngletReseau({
           parrainsPossibles={fiche.parrainsPossibles}
           note={fiche.noteInterne}
           peutModifier={peutAgir}
+          contratSigne={["signe", "resilie"].includes(fiche.dossier.statut)}
         />
         <BlocSyncCrm suivi={suiviCrm} />
         <LienCrm href={lienCrm} />
@@ -1610,6 +1641,7 @@ function CarteParrainage({
         parrainsPossibles={fiche.parrainsPossibles}
         note={fiche.noteInterne}
         peutModifier={peutAgir}
+        contratSigne={["signe", "resilie"].includes(fiche.dossier.statut)}
       />
       <BlocSyncCrm suivi={suiviCrm} />
       <LienCrm href={lienCrm} />

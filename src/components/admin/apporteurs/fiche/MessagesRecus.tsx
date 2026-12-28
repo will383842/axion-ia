@@ -15,7 +15,16 @@ const dateHeureParis = (d: Date) =>
     timeZone: "Europe/Paris",
   });
 
-export function MessagesRecus({ messages }: { messages: readonly MessageRecuApporteur[] }) {
+export function MessagesRecus({
+  messages,
+  apporteurId,
+  repondre,
+}: {
+  messages: readonly MessageRecuApporteur[];
+  apporteurId?: string;
+  /** Action « Répondu » ; absente pour un rôle qui ne peut pas agir. */
+  repondre?: (fd: FormData) => Promise<void>;
+}) {
   return (
     <AdminCard as="section">
       <h2 className="mb-[var(--space-admin-3)] font-semibold">
@@ -43,6 +52,19 @@ export function MessagesRecus({ messages }: { messages: readonly MessageRecuAppo
                 {m.automatique ? " · réponse automatique" : ""}
               </div>
               {m.extrait ? <p className="mt-[var(--space-admin-1)]">{m.extrait}</p> : null}
+              {m.traiteLe ? (
+                <p className="text-[color:var(--color-admin-fg-muted)]">
+                  Répondu le {dateHeureParis(m.traiteLe)}
+                </p>
+              ) : repondre && apporteurId && !m.automatique ? (
+                <form action={repondre} className="mt-[var(--space-admin-1)]">
+                  <input type="hidden" name="id" value={m.id} />
+                  <input type="hidden" name="apporteurId" value={apporteurId} />
+                  <button type="submit" className="admin-button-secondary">
+                    Marquer « Répondu »
+                  </button>
+                </form>
+              ) : null}
             </li>
           ))}
         </ul>
