@@ -20,21 +20,57 @@ export function moyenneAgregee(valeurs: readonly (number | null)[]): Agregat {
   return { publiable: true, moyenne: mesurees.reduce((s, v) => s + v, 0) / mesurees.length };
 }
 
-export interface PresenceRestituee {
-  readonly phrase: string;
-  /** Pourcentage entier, ou `null` sous le seuil. */
-  readonly tauxPct: number | null;
+/**
+ * Un résultat parfait dirait la réponse de CHACUN, quel que soit l'effectif. Les valeurs figées s'arrêtent donc
+ * à ces bornes (les CHECK de la table disent les mêmes), et l'écran écrit « 95 % ou plus ».
+ */
+export const BORNES_PRESENCE_PCT = [5, 95] as const;
+/** Note sur 5, en dixièmes. */
+export const BORNES_SATISFACTION_DIXIEMES = [12, 48] as const;
+
+/** Une ligne de `espace_client_restitutions` : publiée une fois, jamais recalculée. `null` = masqué. */
+export interface LigneFigee {
+  readonly clientId: string;
+  readonly presencePct: number | null;
+  readonly presenceEffectif: number | null;
+  readonly satisfactionDixiemes: number | null;
+  readonly satisfactionEffectif: number | null;
+  readonly publieLe: Date;
 }
 
-/** `null` tant que la session n'est pas réalisée : un taux qui bouge se lit par différence. */
+export interface MesureFigee {
+  /** Personnes mesurées. Sert au second contrôle du seuil, à l'écran ; n'est jamais affiché. */
+  readonly effectif: number;
+  readonly valeur: number;
+}
+
+export interface PresenceRestituee {
+  readonly phrase: string;
+  /** Pourcentage entier et figé ; `null` s'il est masqué, ou pas encore publié. */
+  readonly taux: MesureFigee | null;
+}
+
+const mesure = (valeur: number | null, effectif: number | null): MesureFigee | null =>
+  valeur === null || effectif === null || effectif < SEUIL_AGREGAT ? null : { valeur, effectif };
+
+/** `null` tant que la session n'est pas réalisée. Aucun calcul : le taux ne vient que de la ligne figée. */
 export function restituerPresence(
   statutSession: string,
-  tauxDesInscritsVisibles: readonly (number | null)[],
+  ligne: LigneFigee | null,
 ): PresenceRestituee | null {
   if (statutSession !== "realisee") return null;
-  const agregat = moyenneAgregee(tauxDesInscritsVisibles);
   return {
     phrase: PHRASE_FORMATION_REALISEE,
-    tauxPct: agregat.publiable ? Math.round(agregat.moyenne) : null,
+    taux: ligne && mesure(ligne.presencePct, ligne.presenceEffectif),
   };
+}
+
+/** Sur 5. `undefined` : pas encore publiée, rien ne se dit. `null` : publiée, mais masquée sous le seuil. */
+export function restituerSatisfaction(
+  statutSession: string,
+  ligne: LigneFigee | null,
+): MesureFigee | null | undefined {
+  if (statutSession !== "realisee" || ligne === null) return undefined;
+  const dixiemes = mesure(ligne.satisfactionDixiemes, ligne.satisfactionEffectif);
+  return dixiemes && { ...dixiemes, valeur: dixiemes.valeur / 10 };
 }

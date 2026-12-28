@@ -10,6 +10,7 @@ import { Fragment } from "react";
 import { modeleAffiche } from "@/features/apporteurs-reseau/challenge-affiche";
 import { LIBELLES_AFFICHE } from "@/features/apporteurs-reseau/challenge-affiche-libelles";
 import type { VueEncartChallenge } from "@/features/apporteurs-reseau/challenge-donnees";
+import { phrasesDeLEncart } from "@/features/apporteurs-reseau/challenge-encart";
 import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-espace";
 
 import { LienReglementsPasses, type AfficheEspace } from "../challenge/EncartChallenge";
@@ -19,6 +20,29 @@ import { estConsole, type ContexteEspace } from "./contexte";
 import { LienInerte } from "./LienInerte";
 
 function afficher(ctx: ContexteEspace, v: VueEncartChallenge, idTitre: string): React.JSX.Element {
+  // Suspendu : la mention, aucune affiche (elle promettrait un montant).
+  if (v.suspendu) {
+    const p = phrasesDeLEncart(v);
+    return (
+      <section
+        aria-labelledby={idTitre}
+        className="border-border bg-paper mt-5 rounded-2xl border p-5 text-[17px] leading-relaxed"
+      >
+        <h2 id={idTitre} className="font-serif text-[22px] font-medium">
+          {v.titre}
+        </h2>
+        <p className="text-fg-soft mt-2">{p.principale}</p>
+        {estConsole(ctx) ? null : (
+          <a
+            href={`${ctx.base}/challenge/reglement/${v.id}`}
+            className="text-terracotta-deep mt-3 inline-flex min-h-[48px] items-center gap-2 font-bold underline underline-offset-4"
+          >
+            Lire le règlement →
+          </a>
+        )}
+      </section>
+    );
+  }
   const liens: LiensAffiche = estConsole(ctx)
     ? { reglement: null, a4: null }
     : {

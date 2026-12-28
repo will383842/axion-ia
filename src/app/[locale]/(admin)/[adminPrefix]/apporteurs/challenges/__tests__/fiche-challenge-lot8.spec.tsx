@@ -69,6 +69,9 @@ vi.mock("@/features/apporteurs-reseau/etape-annonce-challenge", () => ({
 vi.mock("@/features/apporteurs-reseau/contrat-primes", () => ({
   contratCouvreLesPrimes: () => true,
 }));
+vi.mock("@/features/apporteurs-reseau/actions-primes-lot", () => ({
+  validerPrimesEnLotAction: vi.fn(),
+}));
 vi.mock("@/features/apporteurs-reseau/actions-primes-console", () => ({
   validerPrimeAction: (fd: FormData) => h.valider(fd),
   refuserPrimeAction: (fd: FormData) => h.refuser(fd),

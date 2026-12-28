@@ -1,4 +1,5 @@
 /** Pages d'ACCÈS de l'espace client (ADR 0086, lot L4 ; les autres : `pages-lecture.spec.tsx`) : fermées = 404, jamais de jeton, textes et formulaires. */
+import { NextRequest } from "next/server";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -6,6 +7,8 @@ const d = vi.hoisted(() => ({
   etat: vi.fn(),
   lien: vi.fn(),
   session: vi.fn(),
+  geste: vi.fn(),
+  debit: vi.fn(),
   cookie: "JETON-SECRET",
 }));
 vi.mock("next/navigation", () => ({
@@ -19,12 +22,26 @@ vi.mock("next/navigation", () => ({
 vi.mock("next/headers", () => ({
   cookies: async () => ({ get: () => ({ value: d.cookie }) }),
 }));
-vi.mock("@/server/espace-client/interrupteur", () => ({ lireInterrupteur: d.etat }));
+vi.mock("@/server/espace-client/interrupteur", () => ({
+  lireEtatEspaceClient: d.etat,
+  lireInterrupteur: d.etat,
+}));
+vi.mock("@/server/espace-client/acces/responsable", () => ({
+  inviterCollegue: d.geste,
+  renvoyerInvitation: d.geste,
+  retirerCollegue: d.geste,
+  confirmerListe: d.geste,
+}));
+vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: d.debit }));
 vi.mock("@/server/espace-client/acces/liens", () => ({ verifierLien: d.lien }));
 vi.mock("@/server/espace-client/acces/session", () => ({ lireSession: d.session }));
 
 import AccesInvalide from "../acces-invalide/page";
 import Entrer from "../acces/entrer/page";
+import { POST as confirmer } from "../compte/acces/confirmer/route";
+import { POST as inviter } from "../compte/acces/inviter/route";
+import { POST as renvoyer } from "../compte/acces/renvoyer/route";
+import { POST as retirer } from "../compte/acces/retirer/route";
 import Demander from "../demander-acces/page";
 import Gabarit from "../layout";
 
@@ -81,6 +98,36 @@ describe.each(PAGES)("%s", (_, page) => {
     expect(t).not.toMatch(/garanti|abonnement|qualiopi|certifi|diagnostic|—/i);
     expect(t).not.toMatch(/(?<!\p{L})(?:tu|ton|ta|tes|toi)(?!\p{L})/iu);
     expect(t).not.toMatch(/Axion-IA(?!\.com)/);
+  });
+});
+
+describe.each([
+  ["inviter", inviter],
+  ["renvoyer", renvoyer],
+  ["retirer", retirer],
+  ["confirmer", confirmer],
+])("geste du Responsable : %s", (nom, POST) => {
+  const poster = (locale = "fr") =>
+    POST(
+      new NextRequest(`https://exemple.invalid/fr/espace-client/compte/acces/${nom}`, {
+        method: "POST",
+      }),
+      { params: Promise.resolve({ locale }) },
+    );
+  it("espace éteint, illisible, ou hors du français : le même 404, sans compter ni agir", async () => {
+    const reponses = [await poster("en")];
+    for (const etat of ["eteint", "illisible"]) {
+      d.etat.mockResolvedValue(etat);
+      reponses.push(await poster());
+    }
+    for (const r of reponses) {
+      expect(r.status).toBe(404);
+      expect(await r.text()).toBe("not found");
+      expect(r.headers.get("cache-control")).toBe("private, no-store");
+      expect(r.headers.get("location")).toBeNull();
+    }
+    expect(d.debit).not.toHaveBeenCalled();
+    expect(d.geste).not.toHaveBeenCalled();
   });
 });
 

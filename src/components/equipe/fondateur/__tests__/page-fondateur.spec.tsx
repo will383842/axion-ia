@@ -74,7 +74,7 @@ describe("page fondateur — sans aucun contenu fourni", () => {
       "Notre méthode",
       "Qui est Williams ?",
       "Ce que nous faisons",
-      "Où nous intervenons : partout en France",
+      "Où nous intervenons\u00a0: partout en France",
       "Avant, après",
       "Ce que nous changeons",
       "Ce qu'Axion-IA.com réalise pour les entreprises",

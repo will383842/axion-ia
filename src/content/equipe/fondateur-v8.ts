@@ -66,30 +66,30 @@ export function faqFondateurV8({
   return [
     {
       id: "qui-est-derriere",
-      question: "Qui est derrière Axion-IA.com ?",
+      question: "Qui est derrière Axion-IA.com\u00a0?",
       reponse: `Une entreprise française. ${FOUNDER.fullName}, fondateur et CEO, dirige collaborateurs et spécialistes.`,
     },
     {
       id: "concretement",
-      question: "Que faites-vous concrètement ?",
+      question: "Que faites-vous concrètement\u00a0?",
       reponse:
         "Nous prenons des tâches en charge et installons l’IA dans vos outils, pour rendre du temps au dirigeant.",
     },
     {
       id: "par-ou-commencer",
-      question: "Par où commencer ?",
+      question: "Par où commencer\u00a0?",
       reponse: "Par une Journée IA, sans engagement, en visio ou par téléphone.",
     },
     {
       id: "partout-en-france",
-      question: "Intervenez-vous partout en France ?",
+      question: "Intervenez-vous partout en France\u00a0?",
       reponse: "Oui, partout en France. Les données sont hébergées dans l’Union européenne.",
     },
     ...(financementPublic
       ? [
           {
             id: "financement",
-            question: "Vos formations sont-elles finançables par un OPCO ?",
+            question: "Vos formations sont-elles finançables par un OPCO\u00a0?",
             reponse:
               "Selon votre situation, une formation peut être prise en charge par votre OPCO ou par France Travail. Nous étudions l’éligibilité et montons le dossier avec vous.",
           },

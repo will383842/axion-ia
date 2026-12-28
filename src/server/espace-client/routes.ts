@@ -21,6 +21,12 @@ export const CHEMIN_DEMANDER_ENVOI = `${CHEMIN_DEMANDER}/envoi`;
 export const CHEMIN_QUITTER = `${CHEMIN_ESPACE_CLIENT}/quitter`;
 /** POST : quitter tous les appareils, pour cette entreprise seulement. */
 export const CHEMIN_QUITTER_PARTOUT = `${CHEMIN_QUITTER}/partout`;
+/** POST : les quatre gestes du Responsable sur les accès de SON entreprise (L10). Session exigée. */
+const CHEMIN_GESTION = `${CHEMIN_ESPACE_CLIENT}/compte/acces`;
+export const CHEMIN_INVITER = `${CHEMIN_GESTION}/inviter`;
+export const CHEMIN_RENVOYER = `${CHEMIN_GESTION}/renvoyer`;
+export const CHEMIN_RETIRER = `${CHEMIN_GESTION}/retirer`;
+export const CHEMIN_CONFIRMER = `${CHEMIN_GESTION}/confirmer`;
 
 /** Dix minutes entre le clic sur le lien et le bouton « Entrer ». Valeur : le jeton du lien. */
 export const COOKIE_PRE_ENTREE = "__Secure-espace_client_entree";

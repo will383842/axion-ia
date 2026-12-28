@@ -113,7 +113,7 @@ export async function piecesApresEchange(opts: {
   try {
     if (challengesEspaceActifs()) {
       const vue = await lireEncartChallenge(jourParis(maintenant));
-      if (vue) {
+      if (vue && !vue.suspendu) {
         const modele = modeleAffiche(vue);
         const refuse = [vue.titre, ...chaines(modele)].some(
           (t) => formulesInterdites(t).length > 0,

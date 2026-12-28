@@ -5,7 +5,8 @@
  *      déplacement des personnes. Une table ajoutée et oubliée fait échouer la PR.
  *   2. Comportement, sur la base en mémoire. Les clés et la cascade sont prouvées sur Postgres :
  *      `tests/integration/emails-manuels/espace-client-et-fusion.spec.ts`.
- *      Exception nommée : le journal, en ajout seul, qui ne se met pas à jour mais s'écrit (lot L6).
+ *      Exceptions nommées, en ajout seul : le journal, qui ne se met pas à jour mais s'écrit (lot L6), et
+ *      les restitutions figées, qui restent à la fiche où elles ont été publiées (lot L8).
  *   3. Seuls les services d'accès (lot L4) créent un accès ; une liste fermée de fichiers nomme ces tables.
  */
 
@@ -110,10 +111,11 @@ const PORTES = [
 ] as const;
 
 /**
- * La seule table que la fusion ne met PAS à jour : elle y ajoute des lignes (`tracerAcces`). Elle n'est
- * admise que si un déclencheur refuse vraiment de la réécrire.
+ * Les seules tables que la fusion ne met PAS à jour : au journal, elle ajoute des lignes (`tracerAcces`) ;
+ * les restitutions sont figées et se lisent par toutes les fiches du périmètre. Chacune n'est admise que si
+ * un déclencheur refuse vraiment de la réécrire.
  */
-const JOURNAL = "espace_client_journal";
+const AJOUT_SEUL = ["espace_client_journal", "espace_client_restitutions"];
 const refuseDeReecrire = (sql: string, table: string): boolean =>
   new RegExp(
     `CREATE TRIGGER "\\w+"\\s+BEFORE UPDATE OR DELETE\\s+ON "${table}"\\s+FOR EACH ROW`,
@@ -128,7 +130,7 @@ const TOUTES_LES_MIGRATIONS = readdirSync(path.join(RACINE, "prisma/migrations")
 const oubliees = (schema: string, coupe: string, fonction: string): string[] => {
   const traites = modelesTraites(coupe, fonction);
   return [...tablesDuSchema(schema)]
-    .filter(([table, modele]) => !traites.has(modele) && table !== JOURNAL)
+    .filter(([table, modele]) => !traites.has(modele) && !AJOUT_SEUL.includes(table))
     .map(([t]) => t);
 };
 /** La fonction, ou celles qu'elle appelle, écrit-elle au journal ? */
@@ -151,13 +153,17 @@ describe("garde : aucune table espace_client_* n'est oubliée par la fusion", ()
     expect(coupeAvantDeDeplacer(lire(DOSSIER + f), fonction)).toBe(true);
   });
 
-  it("le journal est la seule exception, et un déclencheur refuse de le réécrire", () => {
-    expect(tablesDuSchema(schema).has(JOURNAL)).toBe(true);
-    expect(refuseDeReecrire(TOUTES_LES_MIGRATIONS, JOURNAL)).toBe(true);
-    // Contre-témoins : une autre table, ou le déclencheur en commentaire.
+  it.each(AJOUT_SEUL)("%s : exception admise, un déclencheur refuse de la réécrire", (table) => {
+    expect(tablesDuSchema(schema).has(table)).toBe(true);
+    expect(refuseDeReecrire(TOUTES_LES_MIGRATIONS, table)).toBe(true);
+    // Contre-témoin : le déclencheur en commentaire.
+    const sans = TOUTES_LES_MIGRATIONS.replaceAll(`CREATE TRIGGER "${table}`, "-- $&");
+    expect(sans).not.toBe(TOUTES_LES_MIGRATIONS);
+    expect(refuseDeReecrire(sans, table)).toBe(false);
+  });
+
+  it("contre-témoin : une table que la fusion met à jour n'est pas en ajout seul", () => {
     expect(refuseDeReecrire(TOUTES_LES_MIGRATIONS, "espace_client_liens")).toBe(false);
-    const sans = TOUTES_LES_MIGRATIONS.replace(/CREATE TRIGGER "espace_client_journal/g, "-- $&");
-    expect(refuseDeReecrire(sans, JOURNAL)).toBe(false);
   });
 
   it.each(PORTES)("%s écrit au journal", (_f, fonction) => {
@@ -412,6 +418,8 @@ const FICHIERS_PERMIS = [
     "demander.ts",
     "membre.ts",
     "modifier.ts",
+    // L10 : relit la session et le membre sous verrou ; crée par `inviter.ts` et `liens.ts`.
+    "responsable.ts",
     "retirer.ts",
     "rouvrir.ts",
     "session.ts",
@@ -419,6 +427,8 @@ const FICHIERS_PERMIS = [
   ...CREATEURS,
   // L7, en LECTURE : « Mon compte » relit l'adresse invitée ; le téléchargement relit le rôle avant de servir.
   `${SERVICES}lecture/compte.ts`,
+  // L10, en LECTURE : les personnes de l'espace, pour le Responsable.
+  `${SERVICES}lecture/personnes.ts`,
   `${SERVICES}pieces/servir.ts`,
   // Le libellé d'un bloquant : supprimer une fiche ou une personne qui a eu un accès est refusé.
   `${DOSSIER}suppression-manuelle.ts`,

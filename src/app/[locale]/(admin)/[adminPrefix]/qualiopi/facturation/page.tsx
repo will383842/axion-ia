@@ -33,9 +33,11 @@ import {
   getFraicheurPointageBancaire,
 } from "@/server/qualiopi/financements/relance-contexte";
 import { DossiersFinancementPanel } from "@/components/admin/qualiopi/DossiersFinancementPanel";
+import { MontantsAccordesASaisir } from "@/components/admin/qualiopi/MontantsAccordesASaisir";
 import { EncaisserRapideButton } from "@/components/admin/qualiopi/EncaisserRapideButton";
 import type { DossierItem } from "@/components/admin/qualiopi/DossiersFinancementPanel";
 import { partDossier, SELECT_PART_DOSSIER } from "@/server/qualiopi/financements/parts-dossier";
+import { STATUTS_ACCORD_ACTE } from "@/server/qualiopi/financements/dossier-financement";
 import { listClients } from "@/server/qualiopi/crm/clients";
 import {
   STATUTS_FACTURE_OUVERTE,
@@ -202,6 +204,7 @@ export default async function FacturationHubPage({
     ouvertes,
     relances,
     dossiersEnCours,
+    sansMontantAccorde,
     clients,
   ] = await Promise.all([
     prisma.factureFormation.findMany({
@@ -302,6 +305,18 @@ export default async function FacturationHubPage({
         client: { select: { raisonSociale: true } },
         notes: true,
         payeurs: { select: SELECT_PART_DOSSIER, orderBy: { montantAttenduCents: "desc" } },
+      },
+    }),
+    // Lecture à part : la liste ci-dessus s'arrête à 10 dossiers.
+    prisma.dossierFinancement.findMany({
+      where: { statut: { in: [...STATUTS_ACCORD_ACTE] }, montantAccordeCents: null },
+      orderBy: { updatedAt: "desc" },
+      take: 50,
+      select: {
+        id: true,
+        financeurNom: true,
+        montantDemandeCents: true,
+        client: { select: { raisonSociale: true } },
       },
     }),
     listClients(),
@@ -587,6 +602,15 @@ export default async function FacturationHubPage({
             canWrite={peutEcrire}
             pointage={pointage}
             baseHref={base}
+          />
+          <MontantsAccordesASaisir
+            dossiers={sansMontantAccorde.map((d) => ({
+              id: d.id,
+              client: d.client?.raisonSociale ?? null,
+              financeur: d.financeurNom,
+              montantDemandeCents: d.montantDemandeCents,
+            }))}
+            canWrite={peutEcrire}
           />
           <DossiersFinancementPanel
             dossiers={dossierItems}

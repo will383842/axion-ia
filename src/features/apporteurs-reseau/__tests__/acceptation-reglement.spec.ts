@@ -191,6 +191,13 @@ describe("liste des règlements à accepter", () => {
     expect(await reglementsAAccepter(B, "2027-05-01")).toEqual([]);
   });
 
+  it("suspendu : demandé seulement à celui dont une prime attend", async () => {
+    h.challenge["suspenduLe"] = new Date("2027-03-10T10:00:00Z");
+    h.primes = [{ apporteurId: A, challengeId: CH, statut: "a_valider" }];
+    expect(await reglementsAAccepter(A, "2027-03-15")).toEqual([{ id: CH, titre: "Essai" }]);
+    expect(await reglementsAAccepter(B, "2027-03-15")).toEqual([]);
+  });
+
   it("en cours : demandé à chacun, jusqu'à son propre accord", async () => {
     await clic(A);
     expect(await reglementsAAccepter(A, "2027-03-02")).toEqual([]);

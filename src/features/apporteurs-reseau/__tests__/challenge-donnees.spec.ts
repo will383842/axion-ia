@@ -543,7 +543,7 @@ describe("A6 : décider l'annonce d'un challenge déjà publié", () => {
     h.findUnique.mockResolvedValueOnce(publie());
     expect(await deciderAnnonce(ID, "adm-1", "2026-12-05")).toEqual({ ok: true });
     const a = h.updateMany.mock.calls[0]![0];
-    expect(a.where).toEqual({ id: ID, statut: "publie", annonceDecision: null });
+    expect(a.where).toEqual({ id: ID, statut: "publie", annonceDecision: null, suspenduLe: null });
     expect(a.data).toMatchObject({ annonceDecision: "a_envoyer", annonceDecideePar: "adm-1" });
     expect(a.data.annonceDecideeAt).toBeInstanceOf(Date);
   });

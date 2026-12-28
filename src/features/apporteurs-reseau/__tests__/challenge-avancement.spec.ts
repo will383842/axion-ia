@@ -735,3 +735,26 @@ it("aucun décompte : une seule définition, accents décomposés et espaces ins
   expect(reglementExclutToutDecompte("Aucun\u00a0de\u0301compte de votre activité.")).toBe(true);
   expect(reglementExclutToutDecompte("Un décompte vous est remis.")).toBe(false);
 });
+
+describe("versement mensuel : la même date que le règlement généré", () => {
+  it.each([
+    ["2031-05-02", "2031-04-20", "2031-06-10"],
+    ["2031-04-17", "2031-04-15", "2031-05-10"],
+    ["2031-05-02", "2031-05-09", "2031-06-10"],
+    ["2031-05-02", "2031-06-03", "2031-07-10"],
+    ["2031-12-15", "2031-12-01", "2032-01-10"],
+  ])(
+    "client au plus tard le %s, validable le %s : le %s",
+    (paiementJusquAu, validable, attendu) => {
+      expect(
+        verseeAuPlusTard({
+          attenteAuReglement: true,
+          paiementJusquAu,
+          validableAPartirDe: validable,
+          delaiJours: 35,
+          auDixDuMoisSuivant: true,
+        }),
+      ).toBe(attendu);
+    },
+  );
+});

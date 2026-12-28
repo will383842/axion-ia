@@ -116,8 +116,10 @@ async function lireSessionsJadisInter(clientIds: readonly string[]): Promise<str
   return [...jadis];
 }
 
-/** Une seule lecture par requête (`cache`), jamais partagée entre deux requêtes. */
-export const lirePerimetre = cache(async (clientId: string): Promise<PerimetreClient | null> => {
+async function lire(
+  clientId: string,
+  signaler: typeof signalerPerimetreRefuse,
+): Promise<PerimetreClient | null> {
   const [fiche, absorbante, fusions] = await Promise.all([
     prisma.client.findUnique({ where: { id: clientId }, select: SELECT_FICHE }),
     prisma.clientFusion.findFirst({
@@ -128,13 +130,13 @@ export const lirePerimetre = cache(async (clientId: string): Promise<PerimetreCl
   ]);
   if (fiche === null || fiche.type !== "entreprise" || absorbante !== null) return null;
   if (fusions === null) {
-    await signalerPerimetreRefuse(clientId, "chaine");
+    await signaler(clientId, "chaine");
     return null;
   }
 
   const passage = await lirePassage(fiche);
   if (passage.etat === "incoherent") {
-    await signalerPerimetreRefuse(clientId, "passage");
+    await signaler(clientId, "passage");
     return null;
   }
   const absorbees = await Promise.all(
@@ -144,7 +146,7 @@ export const lirePerimetre = cache(async (clientId: string): Promise<PerimetreCl
         return { ...f, absorbe: { ...f.absorbe, passageEnEntrepriseLe: p.emisDepuis } };
       }
       if (f.absorbe.type === "entreprise") {
-        await signalerPerimetreRefuse(clientId, "passage_absorbee");
+        await signaler(clientId, "passage_absorbee");
       }
       // Ce que dit le journal l'emporte : la règle refuse alors la fiche, et exclut ses projets.
       return { ...f, absorbe: { ...f.absorbe, type: "particulier", passageEnEntrepriseLe: null } };
@@ -157,4 +159,21 @@ export const lirePerimetre = cache(async (clientId: string): Promise<PerimetreCl
     null,
     await lireSessionsJadisInter([clientId, ...absorbees.map((f) => f.absorbe.id)]),
   );
-});
+}
+
+/** Une seule lecture par requête (`cache`), jamais partagée entre deux requêtes. */
+export const lirePerimetre = cache((clientId: string) => lire(clientId, signalerPerimetreRefuse));
+
+/**
+ * Pour la tâche de nuit (lot L8), qui compte ses refus sans créer d'alerte à chaque passage. Un périmètre
+ * incomplet (fiche absorbée au journal incohérent) vaut refus : la ligne figée ne se corrigerait plus.
+ */
+export const lirePerimetreSansAlerte = async (
+  clientId: string,
+): Promise<PerimetreClient | null> => {
+  let incomplet = false;
+  const perimetre = await lire(clientId, async () => {
+    incomplet = true;
+  });
+  return incomplet ? null : perimetre;
+};

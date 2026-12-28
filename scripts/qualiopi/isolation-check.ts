@@ -166,6 +166,8 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   "src/server/espace-client/__tests__/dates.spec.ts",
   // La date sûre de la trace borne aussi les projets : une seule constante, tenue par le périmètre (lot L9).
   "src/server/espace-client/lecture/passage.ts",
+  // Les personnes ayant accès : la règle « qui est membre » et le nom à compléter ne se recopient pas (lot L10).
+  "src/server/espace-client/lecture/personnes.ts",
   // Le nom du fichier servi suit la règle du domaine (`documents/nom-fichier`).
   "src/server/espace-client/pieces/servir.ts",
   // Le test des écrans parcourt tous les rôles du domaine.

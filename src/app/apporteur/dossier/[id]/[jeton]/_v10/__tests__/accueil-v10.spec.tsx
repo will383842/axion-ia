@@ -821,6 +821,15 @@ describe("Accueil V10 : « Vos challenges » (lots 5-E5 et 5-E6)", () => {
     expect(html).toContain("Challenge essai");
   });
 
+  it("premier jour, paliers allumés : la carte de la prime reste", async () => {
+    h.declarations = [];
+    vos.lire.mockResolvedValue([]);
+    const html = principal(await rendre());
+    expect(html).toContain("data-prime-du-mois");
+    expect(html).toContain("Challenge essai");
+    expect(html).not.toContain("data-vos-challenges");
+  });
+
   it("le challenge à venir déjà en carte n'est pas annoncé une seconde fois", async () => {
     h.annonce = {
       ...(h.encart as object),

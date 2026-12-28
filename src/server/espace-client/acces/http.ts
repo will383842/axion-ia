@@ -9,6 +9,7 @@ import { NextResponse } from "next/server";
 import { ipDepuisEntetes } from "@/lib/client-ip";
 import { checkRateLimit, type RateLimitResult } from "@/lib/rate-limit";
 import { SITE_URL } from "@/lib/site-url";
+import { hacherToken } from "@/server/qualiopi/tokens/hacher-token";
 
 import { lireInterrupteur } from "../interrupteur";
 import {
@@ -63,6 +64,20 @@ export function vientDuSite(h: Entetes): boolean {
   return origine === null || origine === "null" || origine === new URL(SITE_URL).origin;
 }
 
+const CORPS_MAX_OCTETS = 4096;
+/** Le formulaire reçu, ou `null` : trop long, de taille inconnue ou illisible. */
+export async function lireFormulaire(
+  requete: Pick<Request, "headers" | "formData">,
+): Promise<FormData | null> {
+  const taille = Number(requete.headers.get("content-length") ?? Number.NaN);
+  if (!(taille <= CORPS_MAX_OCTETS)) return null;
+  try {
+    return await requete.formData();
+  } catch {
+    return null;
+  }
+}
+
 const COMMUN = { httpOnly: true, secure: true, sameSite: "lax" } as const;
 const PRE_ENTREE = { ...COMMUN, path: CHEMIN_ACCES };
 const SESSION = { ...COMMUN, path: CHEMIN_ESPACE_CLIENT };
@@ -85,7 +100,8 @@ export function oterSession(r: NextResponse): void {
  * c'est plus strict, jamais plus ouvert.
  */
 export function limiterParIp(
-  geste: "lien" | "entree" | "demande",
+  /** `gestion` : ce que le Responsable ouvre ou confirme sur les accès de son entreprise (L10). */
+  geste: "lien" | "entree" | "demande" | "gestion",
   h: Entetes,
 ): Promise<RateLimitResult> {
   const config = geste === "demande" ? { limit: 5, windowSec: 900 } : { limit: 10, windowSec: 60 };
@@ -101,5 +117,17 @@ export function limiterParAdresse(empreinte: string): Promise<RateLimitResult> {
     limit: 5,
     windowSec: 3600,
     surPanne: "refuser",
+  });
+}
+
+/**
+ * Retirer un accès FERME une porte : un compteur en panne ne doit pas l'empêcher, ni une adresse IP
+ * partagée par toute l'entreprise. Le compte se fait par session, sur l'empreinte de son jeton.
+ */
+export function limiterRetrait(jeton: string | undefined): Promise<RateLimitResult> {
+  return checkRateLimit(`espace-client:retrait:${hacherToken(jeton ?? "")}`, {
+    limit: 20,
+    windowSec: 60,
+    surPanne: "laisser-passer",
   });
 }

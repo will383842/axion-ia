@@ -1,6 +1,6 @@
 /**
  * « Mon compte ». La liste des personnes, l'invitation et le retrait ne sont montrés qu'au Responsable (matrice des
- * rôles, ADR 0086). Lecture seule : toute correction ou demande sur ses données passe par « Nous écrire ».
+ * rôles, ADR 0086). Toute correction ou demande sur ses données passe par « Nous écrire ».
  */
 import type { ReactNode } from "react";
 
@@ -8,14 +8,15 @@ import { ChassisClient } from "./ChassisClient";
 import { Bandeau, Etiquette, LienAction } from "./Elements";
 import { Feuille } from "./Feuille";
 import { Picto } from "./Pictos";
-import { LIBELLE_ROLE, ROLES, type CadreEspace, type RoleEspace } from "./types";
+import { LIBELLE_ROLE, MAX_AFFICHES, ROLES, type CadreEspace, type RoleEspace } from "./types";
 
-/** Ce que chaque rôle voit en V1 (`pieces-visibles.ts`). Inviter et retirer viennent avec le lot L10. */
+/** Ce que chaque rôle voit en V1 (`pieces-visibles.ts`) et peut faire. */
 const DROITS: Readonly<Record<RoleEspace, string>> = {
-  responsable: "voit les prestations et tous les documents.",
+  responsable: "voit les prestations et tous les documents, invite et retire.",
   facturation: "voit les prestations, les devis, les factures et les conventions.",
-  formation_rh: "voit les prestations, les conventions et les certificats de réalisation.",
-  lecteur: "voit les prestations.",
+  formation_rh:
+    "voit les prestations, les conventions, les certificats de réalisation et les comptes rendus.",
+  lecteur: "voit les prestations et les comptes rendus.",
 };
 
 export interface PersonneEspace {
@@ -26,14 +27,16 @@ export interface PersonneEspace {
   readonly role: RoleEspace;
   readonly vous?: boolean;
   readonly enAttente?: boolean;
+  /** Invitation en attente dont plus aucun lien ne marche : à renvoyer. */
+  readonly aRenvoyer?: boolean;
   readonly derniereConnexion?: string;
   /** Adresse qui ouvre la feuille de cette personne. Absente : la ligne se lit, sans se gérer (V1). */
   readonly gererHref?: string;
 }
 
-/** La feuille ouverte. Les actions sont des emplacements : le lot L10 y pose ses formulaires. */
+/** La feuille ouverte. Les actions sont des emplacements : la page y pose ses formulaires. */
 export type FeuilleCompte =
-  | { readonly genre: "inviter"; readonly contenu: ReactNode }
+  | { readonly genre: "inviter"; readonly formulaire: ReactNode }
   | {
       readonly genre: "personne";
       readonly personne: PersonneEspace;
@@ -50,19 +53,33 @@ export type FeuilleCompte =
       readonly personne: PersonneEspace;
       readonly actionRetirer: ReactNode;
     }
-  | { readonly genre: "dernier_responsable" };
+  /** `autreAttendu` : un autre Responsable est invité, mais il n'est encore jamais entré. */
+  | { readonly genre: "dernier_responsable"; readonly autreAttendu?: boolean };
+
+/** Une erreur de saisie, reliée à son champ. */
+export interface ErreurInvitation {
+  readonly champ: "prenom" | "nom" | "email" | "role";
+  readonly texte: string;
+}
 
 export interface CompteProps {
   cadre: CadreEspace;
   /** `null` : la fiche n'en porte pas. */
   adresseEntreprise: string | null;
   profil: { readonly nom: string; readonly email: string };
-  /** Absente en V1 (lot L10) : la page montre « Mon rôle ». Ignorée pour les autres rôles que Responsable. */
+  /** Absente : la page montre « Mon rôle ». Ignorée pour les autres rôles que Responsable. */
   personnes?: readonly PersonneEspace[];
+  /** La liste s'arrête à `MAX_AFFICHES`. */
+  personnesTronquees?: boolean;
+  /** La revue annuelle est due : l'emplacement de son bouton. Ignorée pour les autres rôles. */
+  actionRevue?: ReactNode;
   inviterHref?: string;
   /** « Demander un lien » : une autre entreprise s'ouvre par son propre lien. Montré à TOUS, sans rien révéler. */
   demanderLienHref: string;
-  confirmation?: { readonly genre: "invitation" | "retrait"; readonly nom: string };
+  /** Sans `nom` après un retrait : la personne n'est plus dans la liste. */
+  confirmation?: { readonly genre: "invitation" | "retrait"; readonly nom?: string };
+  /** Ce qu'un geste a donné, hors confirmation. `ecrire` : propose « Nous écrire ». Au Responsable seulement. */
+  avis?: { readonly ton: "ok" | "err" | "neu"; readonly titre: string; readonly ecrire?: boolean };
   droitsOuverts?: boolean;
   feuille?: FeuilleCompte;
   /** Emplacements : « Me déconnecter » et « Me déconnecter partout » (lot L4). */
@@ -89,8 +106,8 @@ function LignePersonne({ personne: p }: { personne: PersonneEspace }) {
       <span className="grow">
         <b>{nom}</b>
         {p.enAttente ? (
-          <Etiquette ton="att" picto="clock">
-            Invitation envoyée
+          <Etiquette ton="att" picto={p.aRenvoyer ? "alert" : "clock"}>
+            {p.aRenvoyer ? "Invitation à renvoyer" : "Invitation envoyée"}
           </Etiquette>
         ) : (
           <Etiquette ton="neu" picto={p.role === "responsable" ? "shield" : "user"}>
@@ -141,44 +158,77 @@ function QuiPeutQuoi({ ouvert }: { ouvert: boolean }) {
   );
 }
 
-/** Champs de l'invitation, sans formulaire ni envoi : à poser dans le `<form>` du lot L10. Aucun texte libre. */
-export function ChampsInvitation({ erreurEmail }: { erreurEmail?: string }) {
+const idErreur = (champ: ErreurInvitation["champ"]) => `ec-${champ}-erreur`;
+
+function MessageErreur({ erreur }: { erreur: ErreurInvitation }) {
+  return (
+    <p className="msg err" id={idErreur(erreur.champ)} role="alert">
+      <Picto nom="alert" />
+      <span>{erreur.texte}</span>
+    </p>
+  );
+}
+
+function ChampTexte({
+  nom,
+  libelle,
+  type = "text",
+  longueur,
+  aide,
+  erreur,
+}: {
+  nom: "prenom" | "nom" | "email";
+  libelle: string;
+  type?: "text" | "email";
+  longueur: number;
+  aide?: string;
+  erreur: ErreurInvitation | undefined;
+}) {
+  const enErreur = erreur?.champ === nom ? erreur : undefined;
+  const id = `ec-${nom}`;
+  const description = enErreur ? idErreur(nom) : aide ? `${id}-aide` : undefined;
+  return (
+    <div className="ch">
+      <label htmlFor={id}>{libelle}</label>
+      {aide ? (
+        <p className="aide" id={`${id}-aide`}>
+          {aide}
+        </p>
+      ) : null}
+      <input
+        id={id}
+        name={nom}
+        type={type}
+        autoComplete="off"
+        maxLength={longueur}
+        required
+        {...(description ? { "aria-describedby": description } : {})}
+        {...(enErreur ? { "aria-invalid": true, autoFocus: true } : {})}
+      />
+      {enErreur ? <MessageErreur erreur={enErreur} /> : null}
+    </div>
+  );
+}
+
+/** Champs de l'invitation, sans formulaire ni envoi : à poser dans un `<form>`. Aucun texte libre. */
+export function ChampsInvitation({ erreur }: { erreur?: ErreurInvitation }) {
+  const erreurRole = erreur?.champ === "role" ? erreur : undefined;
   return (
     <>
-      <div className="ch">
-        <label htmlFor="ec-prenom">Son prénom</label>
-        <input
-          id="ec-prenom"
-          name="prenom"
-          type="text"
-          autoComplete="off"
-          maxLength={80}
-          required
-        />
-      </div>
-      <div className="ch">
-        <label htmlFor="ec-nom">Son nom</label>
-        <input id="ec-nom" name="nom" type="text" autoComplete="off" maxLength={80} required />
-      </div>
-      <div className="ch">
-        <label htmlFor="ec-email">Son adresse e-mail</label>
-        <input
-          id="ec-email"
-          name="email"
-          type="email"
-          autoComplete="off"
-          maxLength={254}
-          required
-          {...(erreurEmail ? { "aria-invalid": true, "aria-describedby": "ec-email-erreur" } : {})}
-        />
-        {erreurEmail ? (
-          <p className="msg err" id="ec-email-erreur">
-            <Picto nom="alert" />
-            <span>{erreurEmail}</span>
-          </p>
-        ) : null}
-      </div>
-      <fieldset className="ch rate">
+      <ChampTexte nom="prenom" libelle="Son prénom" longueur={80} erreur={erreur} />
+      <ChampTexte nom="nom" libelle="Son nom" longueur={80} erreur={erreur} />
+      <ChampTexte
+        nom="email"
+        libelle="Son adresse e-mail"
+        type="email"
+        longueur={254}
+        aide="Une adresse partagée ouvre l’espace à tous ceux qui la lisent."
+        erreur={erreur}
+      />
+      <fieldset
+        className="ch rate"
+        {...(erreurRole ? { "aria-describedby": idErreur("role") } : {})}
+      >
         <legend className="lg">Son rôle</legend>
         <div className="choix">
           {[...ROLES].reverse().map((r) => (
@@ -188,6 +238,7 @@ export function ChampsInvitation({ erreurEmail }: { erreurEmail?: string }) {
             </label>
           ))}
         </div>
+        {erreurRole ? <MessageErreur erreur={erreurRole} /> : null}
       </fieldset>
     </>
   );
@@ -199,7 +250,7 @@ function ContenuFeuille({ feuille, compteHref }: { feuille: FeuilleCompte; compt
     case "inviter":
       return (
         <Feuille titre="Inviter un collègue" fermerHref={compteHref}>
-          {feuille.contenu}
+          {feuille.formulaire}
           <p className="micro">Votre collègue reçoit un lien personnel par e-mail.</p>
         </Feuille>
       );
@@ -236,11 +287,15 @@ function ContenuFeuille({ feuille, compteHref }: { feuille: FeuilleCompte; compt
     case "retirer":
       return (
         <Feuille
-          titre={`Retirer ${feuille.personne.nom} de l’espace\u00a0?`}
+          titre={
+            feuille.personne.vous
+              ? "Quitter cet espace\u00a0?"
+              : `Retirer ${feuille.personne.nom} de l’espace\u00a0?`
+          }
           fermerHref={compteHref}
         >
-          <p>Son lien cesse de fonctionner tout de suite.</p>
-          <p>Ses signatures passées restent valables.</p>
+          <p>{`${feuille.personne.vous ? "Votre" : "Son"} lien cesse de fonctionner tout de suite.`}</p>
+          <p>{`${feuille.personne.vous ? "Vos" : "Ses"} signatures passées restent valables.`}</p>
           <div className="fin">
             {garder}
             {feuille.actionRetirer}
@@ -255,7 +310,11 @@ function ContenuFeuille({ feuille, compteHref }: { feuille: FeuilleCompte; compt
           <div className="fin">
             <p className="msg att">
               <Picto nom="alert" />
-              <span>Invitez d’abord un autre responsable.</span>
+              <span>
+                {feuille.autreAttendu
+                  ? "Un autre responsable doit d’abord ouvrir son espace."
+                  : "Invitez d’abord un autre responsable."}
+              </span>
             </p>
             {garder}
           </div>
@@ -264,14 +323,22 @@ function ContenuFeuille({ feuille, compteHref }: { feuille: FeuilleCompte; compt
   }
 }
 
+function titreConfirmation({ genre, nom }: NonNullable<CompteProps["confirmation"]>): string {
+  if (genre === "invitation") return nom ? `Invitation envoyée à ${nom}.` : "Invitation envoyée.";
+  return nom ? `${nom} n’a plus accès.` : "L’accès est retiré.";
+}
+
 export function Compte({
   cadre,
   adresseEntreprise,
   profil,
   personnes,
+  personnesTronquees = false,
+  actionRevue,
   inviterHref,
   demanderLienHref,
   confirmation,
+  avis,
   droitsOuverts = false,
   feuille,
   actionDeconnexion,
@@ -294,14 +361,16 @@ export function Compte({
         </h1>
       </header>
       {responsable && confirmation ? (
-        <Bandeau
-          ton="ok"
-          titre={
-            confirmation.genre === "invitation"
-              ? `Invitation envoyée à ${confirmation.nom}.`
-              : `${confirmation.nom} n’a plus accès.`
-          }
-        />
+        <Bandeau ton="ok" titre={titreConfirmation(confirmation)} />
+      ) : null}
+      {responsable && avis ? (
+        <Bandeau ton={avis.ton} titre={avis.titre}>
+          {avis.ecrire ? (
+            <a className="lnk" href={ecrire}>
+              Nous écrire
+            </a>
+          ) : null}
+        </Bandeau>
       ) : null}
       <div className="gcol">
         <div>
@@ -317,6 +386,14 @@ export function Compte({
           </Section>
           {responsable && personnes ? (
             <Section titre="Les personnes de l’espace">
+              {actionRevue ? (
+                <Bandeau
+                  ton="neu"
+                  titre={"Ces personnes doivent-elles toujours avoir accès\u00a0?"}
+                >
+                  {actionRevue}
+                </Bandeau>
+              ) : null}
               <div className="card card-pers">
                 <ul>
                   {personnes.map((p) => (
@@ -324,6 +401,9 @@ export function Compte({
                   ))}
                 </ul>
               </div>
+              {personnesTronquees ? (
+                <p className="nb">{`Les ${MAX_AFFICHES} premières personnes sont affichées.`}</p>
+              ) : null}
               {inviterHref ? (
                 <div className="fin">
                   <LienAction

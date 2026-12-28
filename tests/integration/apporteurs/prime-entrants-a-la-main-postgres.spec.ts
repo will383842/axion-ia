@@ -334,6 +334,83 @@ describe.skipIf(!jetable)("entrants et prime à la main sur Postgres réel", () 
     await prisma.$disconnect();
   });
 
+  const arreter = (id: string, le: string) =>
+    prisma.challengeApporteur.update({ where: { id }, data: { suspenduLe: new Date(le) } });
+  it("témoin sans arrêt : les ventes de janvier vont au challenge qui paie le plus", async () => {
+    await decembreEtJanvier([[2, 22_200]], [[2, 88_800]]);
+    await ventes("2027-01-12", 2);
+    await constater();
+    expect([(await prime(dec))?.montantHtCents, (await prime(jan))?.montantHtCents]).toEqual([
+      88_800,
+      undefined,
+    ]);
+  });
+  it("arrêté le 05/01, vendu le 12/01 : l'arrêté ne retient pas la vente, janvier paie", async () => {
+    await decembreEtJanvier([[2, 22_200]], [[2, 88_800]]);
+    await arreter(dec, "2027-01-05T10:00:00Z");
+    await ventes("2027-01-12", 2);
+    await constater();
+    expect([(await prime(dec))?.montantHtCents, (await prime(jan))?.montantHtCents]).toEqual([
+      undefined,
+      22_200,
+    ]);
+  });
+  it("arrêté le 15/01, vendu le 12/01 : ce qui est payé avant reste dû au niveau de l'arrêté", async () => {
+    await decembreEtJanvier([[2, 22_200]], [[2, 88_800]]);
+    await arreter(dec, "2027-01-15T10:00:00Z");
+    await ventes("2027-01-12", 2);
+    await constater();
+    expect((await prime(dec))?.montantHtCents).toBe(88_800);
+    expect(await valider(dec)).toMatchObject({ ok: true });
+    await constater();
+    expect(await du()).toBe(88_800);
+  });
+  const decider = (challengeId: string, numeroFacture: string, geste: string, journees?: number) =>
+    actions.deciderJournee({
+      challengeId,
+      apporteurId: a1,
+      numeroFacture,
+      geste,
+      motif: "essai",
+      ...(journees ? { journees } : {}),
+    });
+  it("écartées de décembre à la main : janvier les compte et les paie", async () => {
+    await decembreEtJanvier([[2, 22_200]], [[2, 88_800]]);
+    const v = await ventes("2027-01-12", 2);
+    await constater();
+    for (const x of v) expect(await decider(dec, x.numero, "ecarter")).toEqual({ ok: true });
+    await constater();
+    expect((await prime(dec))?.statut).toBe("refusee");
+    expect((await prime(jan))?.montantHtCents).toBe(22_200);
+    expect(await valider(jan)).toEqual({ ok: true });
+    expect(await du()).toBe(22_200);
+  });
+  it("comptées à la main pour décembre, payées trop tard : une seule prime les tient, et se valide", async () => {
+    await decembreEtJanvier([[2, 22_200]], [[2, 88_800]]);
+    const mars = new Date("2027-03-10T08:00:00Z");
+    const v = await ventes("2027-01-12", 2);
+    await prisma.factureFormation.updateMany({
+      where: { id: { in: v.map((x) => x.factureId) } },
+      data: { paidAt: new Date("2027-03-05T12:00:00Z") },
+    });
+    await constater(mars);
+    for (const x of v) expect((await decider(dec, x.numero, "compter")).ok).toBe(true);
+    await constater(mars);
+    await jamaisDeuxFois(1);
+    expect((await prime(jan))?.statut).toBe("refusee");
+    expect(await valider(dec)).toEqual({ ok: true });
+    expect(await du()).toBe(88_800);
+  });
+  it("trois Journées, une écartée de décembre : deux pour décembre, une pour janvier, toutes deux payées", async () => {
+    await decembreEtJanvier([[1, 11_100]], [[2, 88_800]]);
+    const v = await vente("2027-01-12", 3);
+    expect((await decider(dec, v.numero, "ecarter", 1)).ok).toBe(true);
+    await constater();
+    expect([(await prime(dec))?.nbJournees, (await prime(jan))?.nbJournees]).toEqual([2, 1]);
+    expect(await valider(dec)).toEqual({ ok: true });
+    expect(await valider(jan)).toEqual({ ok: true });
+    expect(await du()).toBe(99_900);
+  });
   it("niveaux de décembre changés hors publication : janvier garde ses ventes", async () => {
     await decembreEtJanvier(
       [[2, 22_200]],
@@ -427,6 +504,74 @@ describe.skipIf(!jetable)("entrants et prime à la main sur Postgres réel", () 
     const v = await vente("2027-02-10", 2);
     expect(await aLaMain(dec, [v.numero])).toEqual({ ok: true });
     expect(await carte()).toEqual(juste);
+  });
+
+  const expliquer = async (challengeId: string) => {
+    vi.stubEnv("APPORTEUR_CHALLENGES_ESPACE_ENABLED", "true");
+    vi.stubEnv("APPORTEUR_ESPACE_V10_ENABLED", "true");
+    const { lireChallengesDesCommissions } =
+      await import("@/app/apporteur/dossier/[id]/[jeton]/_v10/commissions/lecture-challenges");
+    const ligne = { etat: "due" } as never;
+    const id = (await prime(challengeId))!.commissionId!;
+    const r = await lireChallengesDesCommissions(a1, new Map([[ligne, id]]));
+    const p = r?.primes.get(ligne);
+    return p && { montant: p.montantHtCents, ...p.journees };
+  };
+
+  it("« Pourquoi ce montant ? » d'un entrant : une Journée de sa fenêtre n'est jamais dite « hors période »", async () => {
+    await decembreEtJanvier([[20, 22_200]]);
+    await ventes("2026-12-12", 1);
+    await ventes("2027-01-12", 1);
+    await constater();
+    expect(await valider(dec)).toEqual({ ok: true });
+    const e = await expliquer(dec);
+    expect(e).toMatchObject({
+      montant: 11_100,
+      total: 2,
+      retirees: [],
+      ajoutees: [],
+      ecartees: [],
+    });
+  });
+
+  it("« Pourquoi ce montant ? » : une vente comptée pour décembre n'est pas annoncée sur janvier", async () => {
+    await decembreEtJanvier();
+    await ventes("2027-01-12", 8);
+    await constater();
+    expect(await valider(dec)).toEqual({ ok: true });
+    expect(await valider(jan)).toEqual({ ok: true });
+    expect(await du()).toBe(55_500);
+    const a = await expliquer(dec);
+    const b = await expliquer(jan);
+    expect(a).toMatchObject({
+      montant: 33_300,
+      total: 6,
+      retirees: [],
+      ajoutees: [],
+      ecartees: [],
+    });
+    expect(b).toMatchObject({
+      montant: 22_200,
+      total: 2,
+      retirees: [],
+      ajoutees: [],
+      ecartees: [],
+    });
+  });
+
+  it("« Pourquoi ce montant ? » d'un entrant : la vente remboursée depuis est la seule retirée", async () => {
+    await decembreEtJanvier([[20, 22_200]]);
+    const v = await ventes("2027-01-12", 3);
+    await constater();
+    expect(await valider(dec)).toEqual({ ok: true });
+    await rembourser(v[0]!.commissionId);
+    const e = await expliquer(dec);
+    expect(e).toMatchObject({
+      montant: 11_100,
+      total: 3,
+      retirees: [{ motif: "commission_annulee" }],
+      ecartees: [],
+    });
   });
 
   it("prime à la main, client remboursé avant le virement : à reprendre, somme gelée", async () => {
