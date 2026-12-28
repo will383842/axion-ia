@@ -137,10 +137,20 @@ function ApercusAccueil({ vue, accueil }: { vue: VueEncartChallenge; accueil: Ap
 export function EncartApercu({
   vue,
   accueil,
+  regleDeChacun = false,
 }: {
   vue: VueEncartChallenge;
   accueil?: ApercuAccueil | null | undefined;
+  /** Premiers pas, Présenter un contact : ils ont leur propre écran, ce n'est pas une erreur. */
+  regleDeChacun?: boolean;
 }) {
+  if (vue.aTaire && regleDeChacun)
+    return (
+      <p>
+        La règle de ce challenge est propre à chacun : l&apos;espace la montre sur son propre écran,
+        sans encart ni affiche. Le règlement ci-dessous est celui que les apporteurs liront.
+      </p>
+    );
   if (vue.aTaire)
     return (
       <p role="alert" className="admin-alert admin-alert-error">

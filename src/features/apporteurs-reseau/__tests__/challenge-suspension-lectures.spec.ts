@@ -8,6 +8,7 @@ const h = vi.hoisted(() => ({ challenges: [] as Array<Record<string, unknown>> }
 vi.mock("@/lib/prisma", () => {
   const convient = (l: Ligne, where: Ligne): boolean =>
     Object.entries(where).every(([k, v]) => {
+      if (k === "OR") return (v as Ligne[]).some((w) => convient(l, w));
       const x = l[k];
       if (v === null || typeof v !== "object" || v instanceof Date) return x === v;
       const f = v as { in?: unknown[]; not?: unknown; lte?: Date; gte?: Date; gt?: Date };

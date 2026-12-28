@@ -15,8 +15,15 @@ import { afficheDepuisBase, validerAffiche, type Affiche } from "./challenge-aff
 import { reglementDitNonCumul } from "./challenge-encart";
 import { etatVisibiliteChallenge, MESSAGES_GESTE, type CodeGeste } from "./challenge-etat";
 import { MESSAGES_ERREUR, type CodeErreur } from "./challenge-messages";
-import { colonnesNiveaux, lireNiveauxMontres, type NiveauMontre } from "./challenge-niveaux";
-import { lirePaliers, niveauDe, NIVEAUX_PUBLIABLES, type Palier } from "./challenge-paliers";
+import {
+  colonnesNiveaux,
+  lireNiveauxMontres,
+  regleProprePourChacun,
+  type NiveauMontre,
+} from "./challenge-niveaux";
+import { lirePaliers, niveauDe, niveauPubliable, type Palier } from "./challenge-paliers";
+import { colonnesPropres, refusDePublier } from "./challenge-regles-propres";
+import type { ReglesPropres } from "./challenge-reglement-genere";
 import { accordAffiche } from "./accord-affiche";
 import { prixMinimumJourneeCents } from "./challenge-reglages-defaut";
 import { challengesEspaceActifs } from "./interrupteur-challenges-espace";
@@ -268,6 +275,10 @@ export async function lireChallengeDuMois(
         suspenduLe: null,
         debutLe: { lte: deJour(aujourdhui) },
         finLe: { gte: deJour(aujourdhui) },
+        // Niveaux allumés : « du mois » ne désigne ni l'année, ni une règle propre à chacun.
+        ...(challengesPaliersActifs()
+          ? { OR: [{ niveau: null }, { niveau: { in: ["mensuel", "temps_fort"] } }] }
+          : {}),
       },
       orderBy: { debutLe: "desc" },
       select: { titre: true, reglement: true, debutLe: true, finLe: true },
@@ -671,7 +682,7 @@ async function publierDans(
   if (!c || c.statut !== "brouillon") return refus("pas_publiable");
   // Ce que l'administrateur a relu doit être ce qui est figé.
   if (version !== null && c.majAt.toISOString() !== version) return refus("modifie");
-  if (!NIVEAUX_PUBLIABLES.has(niveauDe(c))) return refus("niveau_pas_pret");
+  if (!niveauPubliable(niveauDe(c))) return refus("niveau_pas_pret");
   // Sans date limite, le constat ne crée aucune prime : on ne publie pas une règle sans issue.
   if (c.paiementJusquAu === null) return refus("sans_date_limite");
   // Une formation ne se publie pas : aucun règlement n'écrit encore son attente, son prix minimum ni
@@ -706,6 +717,8 @@ async function publierDans(
   if (accord === "douteux") return refus("accord_non_lu");
   if (accord === "demande" && !(challengesPaliersActifs() && challengesEspaceActifs()))
     return refus("accord_eteint");
+  const propre = refusDePublier(c, paliers, options.aujourdhui);
+  if (propre) return refus(propre);
   const moi = { debutLe: enJour(c.debutLe), finLe: enJour(c.finLe) };
   if (moi.finLe < options.aujourdhui) return refus("termine");
   if (moi.debutLe < options.aujourdhui && !options.confirmeDejaCommence)
@@ -743,7 +756,8 @@ async function publierDans(
       ...(accord === "demande" || c.acceptationRequise
         ? { acceptationRequise: accord === "demande" }
         : {}),
-      ...(options.annoncer
+      // Une règle propre à chacun ne s'annonce pas : l'e-mail commun serait faux, il serait retenu.
+      ...(options.annoncer && !regleProprePourChacun(c)
         ? {
             annonceDecision: "a_envoyer",
             annonceDecideePar: auteur,
@@ -819,11 +833,12 @@ export async function deciderAnnonce(
 ): Promise<ResultatEcriture> {
   const c = await prisma.challengeApporteur.findUnique({
     where: { id },
-    select: { statut: true, annonceDecision: true, finLe: true, suspenduLe: true },
+    select: { statut: true, annonceDecision: true, finLe: true, suspenduLe: true, niveau: true },
   });
   if (!c || c.statut !== "publie" || c.suspenduLe || enJour(c.finLe) < aujourdhui)
     return refus("annonce_impossible");
   if (c.annonceDecision) return refus("annonce_deja_decidee");
+  if (regleProprePourChacun(c)) return refus("annonce_regle_propre");
   const decider = (db: Pick<Prisma.TransactionClient, "challengeApporteur">) =>
     db.challengeApporteur.updateMany({
       where: { id, statut: "publie", annonceDecision: null, suspenduLe: null },
@@ -1032,6 +1047,8 @@ export interface ChangementChallenge {
     couleurFamille: string | null;
     accrocheEmail: string | null;
   };
+  /** Saisie à niveaux seulement : les règles d'un seul type (nul = effacées) ; absent = inchangées. */
+  propres?: ReglesPropres;
 }
 
 export interface OptionsModification {
@@ -1106,6 +1123,11 @@ export async function modifierChallengeAVenir(
           ? {}
           : { affiche: s.affiche?.cartes.length ? (s.affiche as object) : Prisma.DbNull }),
         ...(s.presentation ?? {}),
+        ...(s.presentation &&
+        s.propres &&
+        (regleProprePourChacun(s.presentation) || regleProprePourChacun(c))
+          ? colonnesPropres(s.presentation.niveau, s.propres)
+          : {}),
       },
     });
     if (r.count !== 1) throw new Annulation(refusGeste("modifie"));

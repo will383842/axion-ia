@@ -9,6 +9,8 @@
 import { prisma } from "@/lib/prisma";
 
 import { jourParisDe } from "./challenge-regles";
+import { challengesCooptationActifs } from "./interrupteur-challenges-cooptation";
+import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
 
 /** Énumération unique des niveaux d'un challenge (les mêmes valeurs que la contrainte en base). */
 export const NIVEAUX_CHALLENGE = [
@@ -26,7 +28,20 @@ export type NiveauChallenge = (typeof NIVEAUX_CHALLENGE)[number];
  * `annuel` (5-E4, publié seulement réglage des niveaux allumé), `demarrage` (5-B6 et 5-E2, période de chacun),
  * `cooptation` (5-F3, Journées de la personne présentée).
  */
-export const NIVEAUX_PUBLIABLES: ReadonlySet<string> = new Set(["mensuel", "temps_fort", "annuel"]);
+const NIVEAUX_PUBLIABLES: ReadonlySet<string> = new Set([
+  "mensuel",
+  "temps_fort",
+  "annuel",
+  "demarrage",
+  "cooptation",
+]);
+
+/** Le calcul de « Premiers pas » et celui des présentations sont chacun derrière un réglage. */
+export function niveauPubliable(niveau: NiveauChallenge): boolean {
+  if (niveau === "demarrage") return challengesPaliersActifs();
+  if (niveau === "cooptation") return challengesPaliersActifs() && challengesCooptationActifs();
+  return NIVEAUX_PUBLIABLES.has(niveau);
+}
 
 /** Seule lecture du niveau : un challenge d'avant les niveaux (nul) est mensuel. */
 export function niveauDe(c: { niveau?: string | null }): NiveauChallenge {
