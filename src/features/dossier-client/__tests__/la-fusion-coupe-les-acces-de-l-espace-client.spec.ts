@@ -412,6 +412,8 @@ const FICHIERS_PERMIS = [
     "demander.ts",
     "membre.ts",
     "modifier.ts",
+    // L10 : relit la session et le membre sous verrou ; crée par `inviter.ts` et `liens.ts`.
+    "responsable.ts",
     "retirer.ts",
     "rouvrir.ts",
     "session.ts",
@@ -419,6 +421,8 @@ const FICHIERS_PERMIS = [
   ...CREATEURS,
   // L7, en LECTURE : « Mon compte » relit l'adresse invitée ; le téléchargement relit le rôle avant de servir.
   `${SERVICES}lecture/compte.ts`,
+  // L10, en LECTURE : les personnes de l'espace, pour le Responsable.
+  `${SERVICES}lecture/personnes.ts`,
   `${SERVICES}pieces/servir.ts`,
   // Le libellé d'un bloquant : supprimer une fiche ou une personne qui a eu un accès est refusé.
   `${DOSSIER}suppression-manuelle.ts`,

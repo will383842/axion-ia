@@ -18,6 +18,7 @@ const d = vi.hoisted(() => ({
   compte: vi.fn(),
   cookie: undefined as string | undefined,
   rencontres: vi.fn(),
+  personnes: vi.fn(),
 }));
 vi.mock("next/navigation", () => ({
   notFound: () => {
@@ -43,6 +44,8 @@ vi.mock("@/server/espace-client/lecture/rencontres", () => ({
   lireMesRencontres: d.rencontres,
 }));
 vi.mock("@/server/espace-client/lecture/compte", () => ({ lireMonCompte: d.compte }));
+
+vi.mock("@/server/espace-client/lecture/personnes", () => ({ lirePersonnes: d.personnes }));
 
 import { plage } from "../_v2027/Espace";
 import Compte from "../compte/page";
@@ -162,6 +165,7 @@ beforeEach(() => {
     role: "responsable",
   });
   d.rencontres.mockReset().mockResolvedValue([]);
+  d.personnes.mockReset().mockResolvedValue(null);
   mesPrestations([prestation()]);
   mesPieces([piece(), facture]);
   maPrestation();
@@ -594,7 +598,8 @@ describe("prestation", () => {
 });
 
 describe("compte", () => {
-  it.each(["responsable", "facturation", "formation_rh", "lecteur"])(
+  // La vue du Responsable : `compte-acces.spec.tsx`.
+  it.each(["facturation", "formation_rh", "lecteur"])(
     "%s : son rôle, la phrase commune, et aucune autre personne",
     async (role) => {
       d.compte.mockResolvedValue({
@@ -609,7 +614,13 @@ describe("compte", () => {
       expect(t).toMatch(/Vous suivez une autre entreprise ?\? Demandez un lien\./);
       expect(h).toContain('href="/fr/espace-client/demander-acces"');
       expect(t).toContain("Mon rôle");
-      expect(t).not.toMatch(/Inviter|Les personnes de l’espace|Collègue|retire/);
+      // « Qui peut faire quoi ? » le dit du Responsable, et de lui seul.
+      const droits = "Responsable : voit les prestations et tous les documents, invite et retire.";
+      expect(t.split(droits)).toHaveLength(2);
+      expect(t.replace(droits, "")).not.toMatch(
+        /Inviter|Les personnes de l’espace|Collègue|retire/i,
+      );
+      expect(h).not.toContain("/compte/acces/");
     },
   );
 

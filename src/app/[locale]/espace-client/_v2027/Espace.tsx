@@ -7,13 +7,11 @@ import {
   type ProchaineDate,
   type ProchaineEtape,
 } from "@/components/espace-client/v2027/Accueil";
-import { Compte } from "@/components/espace-client/v2027/Compte";
 import {
   Documents,
   PHRASE_LIEN_ENVOYE,
   type DocumentASigner,
 } from "@/components/espace-client/v2027/Documents";
-import { BoutonAction } from "@/components/espace-client/v2027/Elements";
 import { EcranErreur } from "@/components/espace-client/v2027/Etats";
 import { Picto } from "@/components/espace-client/v2027/Pictos";
 import { Prestation, type EtapeFrise } from "@/components/espace-client/v2027/Prestation";
@@ -42,15 +40,9 @@ import {
   type MaPrestation,
   type MesPieces,
   type MesPrestations,
-  type MonCompte,
   type PieceVue,
 } from "@/server/espace-client/lecture/types";
-import {
-  CHEMIN_DEMANDER,
-  CHEMIN_ESPACE_CLIENT,
-  CHEMIN_QUITTER,
-  CHEMIN_QUITTER_PARTOUT,
-} from "@/server/espace-client/routes";
+import { CHEMIN_ESPACE_CLIENT, CHEMIN_QUITTER } from "@/server/espace-client/routes";
 
 type PrestationLue = MesPrestations["prestations"][number];
 
@@ -99,7 +91,7 @@ const quitter = (
 );
 
 /** Liste tronquée : le nombre à signer serait peut-être trop bas, donc aucune pastille. */
-function cadreDe(membre: MembreConnecte, mesPieces?: MesPieces): CadreEspace {
+export function cadreDe(membre: MembreConnecte, mesPieces?: MesPieces): CadreEspace {
   return {
     personne: membre.personne,
     entreprise: membre.entreprise,
@@ -338,39 +330,6 @@ export function PrestationEspace2027({
             },
           }
         : {})}
-    />
-  );
-}
-
-/* Compte */
-
-export function CompteEspace2027({
-  membre,
-  compte,
-}: {
-  membre: MembreConnecte;
-  compte: MonCompte;
-}) {
-  return (
-    <Compte
-      cadre={{ ...cadreDe(membre), entreprise: compte.entreprise, role: compte.role }}
-      adresseEntreprise={compte.adresse}
-      profil={{ nom: compte.personne, email: compte.email }}
-      demanderLienHref={CHEMIN_DEMANDER}
-      actionDeconnexion={
-        <form method="post" action={CHEMIN_QUITTER}>
-          <BoutonAction allure="contour" large>
-            Me déconnecter
-          </BoutonAction>
-        </form>
-      }
-      actionDeconnexionPartout={
-        <form method="post" action={CHEMIN_QUITTER_PARTOUT}>
-          <BoutonAction allure="texte">
-            Me déconnecter de tous mes appareils, pour cette entreprise
-          </BoutonAction>
-        </form>
-      }
     />
   );
 }

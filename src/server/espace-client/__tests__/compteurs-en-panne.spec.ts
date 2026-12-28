@@ -12,7 +12,7 @@ vi.mock("@/lib/redis", () => {
 });
 vi.mock("@/lib/observability/sentry-capture", () => ({ capturerException: vi.fn() }));
 
-import { limiterParAdresse, limiterParIp } from "../acces/http";
+import { limiterParAdresse, limiterParIp, limiterRetrait } from "../acces/http";
 
 const H = new Headers({ "x-real-ip": "203.0.113.7" });
 const compte = (n: number) => [
@@ -45,6 +45,16 @@ describe.each(PORTES)("%s", (_, limiter, max) => {
     d.exec.mockRejectedValue(new Error("ECONNREFUSED"));
     expect(await limiter()).toMatchObject({ allowed: false, panne: true });
   });
+});
+
+it("retirer un accès : limité par session, mais une panne ne l'empêche pas", async () => {
+  d.exec.mockResolvedValueOnce(compte(20)).mockResolvedValueOnce(compte(21));
+  expect((await limiterRetrait("JETON-A")).allowed).toBe(true);
+  expect((await limiterRetrait("JETON-B")).allowed).toBe(false);
+  expect(new Set(d.cles).size).toBe(2);
+  expect(d.cles.join()).not.toContain("JETON");
+  d.exec.mockRejectedValue(new Error("ECONNREFUSED"));
+  expect(await limiterRetrait("JETON-A")).toMatchObject({ allowed: true });
 });
 
 it("chaque porte a sa clé", async () => {
