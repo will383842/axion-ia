@@ -1,12 +1,12 @@
 // Avertissement de dépense et case à cocher, à placer DANS le formulaire qui lance. Composant serveur.
 
-import type { AvertissementDepense } from "@/server/content-gen/campaigns/confirmation-depense";
+// Seuls les deux champs affichés : le composant n'importe rien du moteur de génération.
+interface Avertissement {
+  readonly montants: string;
+  readonly phrases: ReadonlyArray<string>;
+}
 
-export function ConfirmationDepense({
-  avertissement,
-}: {
-  avertissement: AvertissementDepense | null;
-}) {
+export function ConfirmationDepense({ avertissement }: { avertissement: Avertissement | null }) {
   if (avertissement === null) return null;
   return (
     <div className="cc-nv-alerte">
