@@ -111,7 +111,9 @@ describe("updateClientAction — identité de salutation du contact", () => {
     await updateClientAction({ id: ID, contactNom: "Bruno Martin" });
     const changes = (m.log.mock.calls[0]?.[0] as { changes: Record<string, unknown> }).changes;
     expect(changes["identiteContactVidee"]).toBe(true);
-    expect(JSON.stringify(changes)).not.toMatch(/Léa|Dupont|madame/);
+    // Le nom complet du contact non plus : seul le changement se trace.
+    expect(changes["contactNom"]).toEqual({ modifie: true });
+    expect(JSON.stringify(changes)).not.toMatch(/Bruno|Martin|Léa|Dupont|madame/);
   });
 
   it("identité conservée : le journal n'en dit rien", async () => {
