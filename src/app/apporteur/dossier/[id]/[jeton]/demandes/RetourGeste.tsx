@@ -26,7 +26,7 @@ export function RefusGeste({
   );
 }
 
-/** En haut de la liste : la case de rappel a été enregistrée, ou pas. */
+/** Près de la case de rappel : la case de rappel a été enregistrée, ou pas. */
 export function RetourRappel({ lu }: { lu: GesteLu }) {
   const code = lu?.geste;
   if (code !== "rappel_enregistre" && code !== "rappel_echec") return null;

@@ -2,6 +2,7 @@
 // États rendus ici : formulaire, refus, et (B2c1) attente, aperçu prêt ou de repli, en relecture. Les autres états
 // (en ligne…) restent ceux de la v1 tant que leurs fiches ne sont pas en ligne.
 
+import { TEXTES_ETAT_PAGE_WEB } from "../_v10/accueil/etat-page-web";
 import type { DossierVue } from "@/features/apporteurs-reseau/donnees";
 import type { VuePageEquipeV2 } from "@/features/apporteurs-reseau/page-equipe-lecture";
 
@@ -387,10 +388,19 @@ export function MaPageV2({
       ) : null}
       {vue.etat === "photo_a_refaire" && !vue.precisions?.photo ? (
         <section className="bg-sand mt-5 rounded-2xl p-4" aria-live="polite">
-          <p className="text-[18px] leading-relaxed font-bold">{T1.etats.photo_a_refaire}</p>
-          <p className="mt-1 text-[18px] leading-relaxed">
-            {(vue.motifPhoto ? T1.motifs[vue.motifPhoto] : null) ?? T1.motifs.autre}
-          </p>
+          {/* Sans motif ni photo, rien n'est « à refaire » : la page attend une première photo. */}
+          {!vue.motifPhoto && !vue.aUnePhoto ? (
+            <p className="text-[18px] leading-relaxed font-bold">
+              {TEXTES_ETAT_PAGE_WEB.phrases.photo_a_refaire}
+            </p>
+          ) : (
+            <>
+              <p className="text-[18px] leading-relaxed font-bold">{T1.etats.photo_a_refaire}</p>
+              <p className="mt-1 text-[18px] leading-relaxed">
+                {(vue.motifPhoto ? T1.motifs[vue.motifPhoto] : null) ?? T1.motifs.autre}
+              </p>
+            </>
+          )}
         </section>
       ) : null}
       <BlocPrecisions vue={vue} />

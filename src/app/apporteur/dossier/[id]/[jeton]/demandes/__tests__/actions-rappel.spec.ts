@@ -258,9 +258,15 @@ describe("formulaires de la page : jamais de refus muet", () => {
     expect(h.rediriger).toHaveBeenCalledWith(refus("geste_indisponible"));
   });
 
-  it("succès : aucune redirection, la carte dit le reste", async () => {
+  it("succès : retour à la page SANS code, l'ancien message d'échec disparaît", async () => {
     await formulaireRappelPersonne(fd());
     await formulaireEssaiPersonne(fd());
+    const propre = `${PAGE}#demande-${DEMANDE}`;
+    expect(h.rediriger.mock.calls).toEqual([[propre], [propre]]);
+  });
+
+  it("succès avec un lien mal formé : aucune redirection", async () => {
+    await formulaireRappelPersonne(fd({ jeton: "a/b" }));
     expect(h.rediriger).not.toHaveBeenCalled();
   });
 });

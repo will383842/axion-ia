@@ -33,6 +33,7 @@ import { CaseRappelGarde } from "./CaseRappelGarde";
 import { avecGardes, existeDemandeAppel, gardeAllumee, rappelAppelAllume } from "./garde-lecture";
 import { fenetreRappelAllumee, lireDemandesPourEspace } from "./lecture";
 import { lireRefusDemande } from "./lecture-refus";
+import { RetourRappel } from "./RetourGeste";
 import { TEXTES_DEMANDES } from "./textes-demandes";
 import type { DemandeEspace } from "./types";
 import { VueDemandes } from "./VueDemandes";
@@ -149,6 +150,8 @@ export default async function DemandesPage({
             messageDisponible={messageDisponible}
           />
         )}
+        {/* La réponse à côté de la case (l'adresse y mène), même si la lecture des demandes a échoué. */}
+        <RetourRappel lu={resultat} />
         {avecRappel ? (
           <div className="mt-6">
             <CaseRappelGarde id={dossier.id} jeton={jeton} coche={rappelCoche} />

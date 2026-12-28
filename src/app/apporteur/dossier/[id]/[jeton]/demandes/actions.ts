@@ -26,7 +26,7 @@ import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupte
 import { ISSUE_ACCEPTEE, REGIME_GARDE } from "@/server/equipe/demandes/garde-repository";
 import { enregistrerClicGarde } from "@/server/equipe/demandes/garde-clic";
 
-import { adresseRetourDemandes, type CodeGeste } from "./retour-geste";
+import { adresseApresReussite, adresseRetourDemandes, type CodeGeste } from "./retour-geste";
 import { TEXTES_DEMANDES as T } from "./textes-demandes";
 
 export type ResultatRappelPersonne = { ok: true } | { ok: false; message: string };
@@ -211,9 +211,20 @@ export async function indiquerClicGardeAction(fd: FormData): Promise<ResultatRap
   }
 }
 
-/** Un refus n'est jamais muet : retour à la page avec son code. Un succès se voit dans la carte. */
-function direLeRefus(fd: FormData, r: ResultatRappelPersonne, defaut: CodeGeste): void {
-  if (r.ok) return;
+/**
+ * Un refus n'est jamais muet : retour à la page avec son code. Un succès se voit dans la carte : retour à la page
+ * sans code, pour effacer le message d'un échec précédent.
+ */
+function direLeResultat(fd: FormData, r: ResultatRappelPersonne, defaut: CodeGeste): void {
+  if (r.ok) {
+    const propre = adresseApresReussite(
+      texte(fd, "id", 100),
+      texte(fd, "jeton", 100),
+      texte(fd, "demandeId", 40),
+    );
+    if (propre) redirect(propre);
+    return;
+  }
   const code =
     r.message === T.nonDisponible
       ? "geste_indisponible"
@@ -229,11 +240,11 @@ function direLeRefus(fd: FormData, r: ResultatRappelPersonne, defaut: CodeGeste)
 
 /** Pour le formulaire de la page : même action, sans valeur rendue. */
 export async function formulaireRappelPersonne(fd: FormData): Promise<void> {
-  direLeRefus(fd, await indiquerRappelPersonneAction(fd), "geste_refuse");
+  direLeResultat(fd, await indiquerRappelPersonneAction(fd), "geste_refuse");
 }
 
 export async function formulaireEssaiPersonne(fd: FormData): Promise<void> {
-  direLeRefus(fd, await indiquerEssaiPersonneAction(fd), "essai_refuse");
+  direLeResultat(fd, await indiquerEssaiPersonneAction(fd), "essai_refuse");
 }
 
 export async function formulaireClicGarde(fd: FormData): Promise<void> {

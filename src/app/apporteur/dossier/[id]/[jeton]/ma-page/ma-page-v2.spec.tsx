@@ -347,7 +347,21 @@ describe("un geste raté se dit sur chaque écran sans formulaire", () => {
     const html = lu(await rendre());
     expect(html).toContain("Votre photo est à refaire.");
     expect(html).toContain("La photo est floue");
-    h.vueV2 = { ...base, etat: "photo_a_refaire", motifPhoto: null, brouillon: null };
+    h.vueV2 = {
+      ...base,
+      aUnePhoto: true,
+      etat: "photo_a_refaire",
+      motifPhoto: null,
+      brouillon: null,
+    };
     expect(lu(await rendre())).toContain("Merci d'envoyer une autre photo.");
+  });
+
+  it("ni photo ni motif : la page attend une photo, jamais « à refaire »", async () => {
+    h.vueV2 = { ...base, etat: "photo_a_refaire", brouillon: null };
+    const html = lu(await rendre());
+    expect(html).toContain("Votre page attend une photo.");
+    expect(html).not.toContain("Votre photo est à refaire.");
+    expect(html).not.toContain("une autre photo");
   });
 });

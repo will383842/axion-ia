@@ -6,7 +6,7 @@ import { fromParisLocalInput } from "@/lib/calendar-grid";
 import { enteteAppel } from "./appel/appel-vue";
 import type { ResultatLu } from "./appel/lecture-resultat";
 import { BoutonRappel } from "./BoutonRappel";
-import { RefusGeste, RetourRappel } from "./RetourGeste";
+import { RefusGeste } from "./RetourGeste";
 import { CarteAppelEspace } from "./CarteAppelEspace";
 import { CompteARebours } from "./CompteARebours";
 import { dureeCourte, hhmm, jjmm, jourLong, jourRelatif, numeroJourParis } from "./format";
@@ -204,7 +204,6 @@ export function VueDemandes({
           ? T.entetePasObligationAppel
           : T.entetePasObligation}
       </p>
-      <RetourRappel lu={resultat} />
       {demandes.length === 0 ? (
         <p className="bg-paper border-border mt-6 rounded-2xl border p-4 text-[17px]">{T.vide}</p>
       ) : (
