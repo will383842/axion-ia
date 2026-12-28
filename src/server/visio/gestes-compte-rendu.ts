@@ -22,8 +22,8 @@
 import type { PrismaClient } from "../../../prisma/generated/client";
 import { NOM_WILLIAMS } from "@/features/dossier-client/rencontre-calendly";
 import { verrouillerFichesPuisRencontre } from "@/features/dossier-client/verrouiller-rencontre";
-import { reessayerSiInterblocage } from "@/features/questionnaire-preaudit/interblocage";
 import { chiffrerParole, dechiffrerParole } from "@/lib/chiffrer-parole";
+import { reessayerSiInterblocage } from "@/lib/interblocage";
 import {
   accordAConfirmer,
   EVT_ACCORD_CONFIRME_PAR_WILL,
