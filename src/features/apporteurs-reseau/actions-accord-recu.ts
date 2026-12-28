@@ -28,10 +28,14 @@ export async function accordRecuAction(fd: FormData): Promise<void> {
   if (!UUID.test(challengeId) || !UUID.test(apporteurId))
     redirect(`${adminPath("fr", "apporteurs/challenges")}?erreur=accord_recu`);
   const page = adminPath("fr", `apporteurs/challenges/${challengeId}/primes`);
+  // Preuve en ajout seul : jamais sans la case de confirmation.
+  if (fd.get("confirme") !== "oui") redirect(`${page}?erreur=accord_recu_case`);
   let ok = false;
   try {
-    ok = (await enregistrerAccordRecu({ challengeId, apporteurId, adminId })).ok;
-    if (ok)
+    const r = await enregistrerAccordRecu({ challengeId, apporteurId, adminId });
+    ok = r.ok;
+    // Pas de seconde trace quand rien n'a été ajouté (second clic).
+    if (r.ok && r.ajoute)
       await prisma.activityLog.create({
         data: {
           adminUserId: UUID.test(adminId) ? adminId : null,

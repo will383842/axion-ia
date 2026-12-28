@@ -297,9 +297,9 @@ export async function lireComplementATraiter(
   ajouts.push(
     await messages(
       "messages-sans-reponse",
-      "Messages reçus depuis 7 jours",
+      "Messages sans réponse",
       "Sans réponse notée. Le lien ouvre le plus ancien : répondez, puis « Répondu ».",
-      () => lireMessagesSansReponse(maintenant),
+      lireMessagesSansReponse,
     ),
     await messages(
       "contestations",

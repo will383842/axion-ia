@@ -211,16 +211,29 @@ export async function lireMessagesRecus(apporteurId: string): Promise<MessageRec
   });
 }
 
-/** Fenêtre de la ligne « Messages sans réponse » d'« À traiter ». */
-export const JOURS_MESSAGES_A_TRAITER = 7;
+/**
+ * Borne FIXE de la ligne « Messages sans réponse » d'« À traiter » : mise en service du suivi des
+ * réponses. Avant cette date, rien ne disait si l'on avait répondu ; après, rien ne s'efface seul.
+ */
+export const DEPUIS_MESSAGES_A_TRAITER = new Date("2026-12-22T00:00:00+01:00");
 /** Réponse motivée à une contestation due sous 30 jours : la ligne alerte dès 20. */
 export const JOURS_ALERTE_CONTESTATION = 20;
 
-/** Messages récents, sans réponse, écrits par une personne ; le plus ancien d'abord. */
-export async function lireMessagesSansReponse(maintenant: Date) {
-  const depuis = new Date(maintenant.getTime() - JOURS_MESSAGES_A_TRAITER * 86_400_000);
+/** Une contestation : le sujet dédié de la page Aide. Comptée dans SA ligne, pas deux fois. */
+const CONTESTATION = {
+  source: SOURCE_DEMANDE_AIDE,
+  subject: objetEnregistre(`Demande d'aide : ${LIBELLE_SUJET_CONTESTATION}`),
+};
+
+/** Messages sans réponse, écrits par une personne, hors contestations ; le plus ancien d'abord. */
+export async function lireMessagesSansReponse() {
   return prisma.apporteurMessageRecu.findMany({
-    where: { traiteAt: null, auto: false, receivedAt: { gte: depuis } },
+    where: {
+      traiteAt: null,
+      auto: false,
+      receivedAt: { gte: DEPUIS_MESSAGES_A_TRAITER },
+      NOT: CONTESTATION,
+    },
     orderBy: { receivedAt: "asc" },
     select: { apporteurId: true, receivedAt: true },
   });
@@ -229,11 +242,7 @@ export async function lireMessagesSansReponse(maintenant: Date) {
 /** Contestations (sujet dédié de la page Aide) sans réponse, quelle que soit leur ancienneté. */
 export async function lireContestationsSansReponse() {
   return prisma.apporteurMessageRecu.findMany({
-    where: {
-      traiteAt: null,
-      source: SOURCE_DEMANDE_AIDE,
-      subject: objetEnregistre(`Demande d'aide : ${LIBELLE_SUJET_CONTESTATION}`),
-    },
+    where: { traiteAt: null, ...CONTESTATION },
     orderBy: { receivedAt: "asc" },
     select: { apporteurId: true, receivedAt: true },
   });

@@ -37,3 +37,7 @@ export const PREFIXE_PALIER_REPRISE_MOT = "reprise-de:";
 /** « 3 niveaux, de 100 € à 500 € HT en tout » (montants déjà mis en forme, du premier au dernier). */
 export const libelleNiveaux = (montants: readonly string[]) =>
   `${montants.length} niveaux, de ${montants[0]} à ${montants[montants.length - 1]} HT en tout`;
+
+/** « Signé » dans l'ancienne console, « Sous contrat » quand la console V10 est allumée. */
+export const libelleStatutApporteur = (libelle: string, statut: string, v10: boolean) =>
+  v10 && statut === "signe" ? MOTS_RESEAU.sousContrat : libelle;

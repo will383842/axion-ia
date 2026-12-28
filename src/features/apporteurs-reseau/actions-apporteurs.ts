@@ -10,6 +10,7 @@
  */
 
 import { revalidatePath } from "next/cache";
+import { contratDejaSigne } from "./contrat-deja-signe";
 import { lireIbanClair } from "./iban-purge";
 import * as Sentry from "@sentry/nextjs";
 
@@ -761,21 +762,21 @@ async function rattacherParrainActionInterne(input: {
   });
   if (!avant) return { ok: false, message: "Apporteur inconnu." };
   if (avant.parrainId === input.parrainId) return { ok: true, message: "Rien à changer." };
-  const signe =
-    avant.signeParApporteurAt != null || avant.statut === "signe" || avant.statut === "resilie";
+  const signe = contratDejaSigne(avant);
   if (signe && input.parrainId !== null && input.presenteAvantSignature !== true)
     return {
       ok: false,
       message:
         "Contrat déjà signé : cochez « Il l'avait présentée avant sa signature » (article 4.6).",
     };
-  await prisma.apporteurReseau.update({
-    where: { id: input.apporteurId },
-    data: { parrainId: input.parrainId },
-  });
-  // Ce geste crée ou retire de l'argent (part du parrain) : il laisse toujours une trace.
-  try {
-    await prisma.activityLog.create({
+  // Ce geste crée ou retire de l'argent (part du parrain) : changement et trace s'écrivent ensemble,
+  // ou pas du tout.
+  await prisma.$transaction(async (tx) => {
+    await tx.apporteurReseau.update({
+      where: { id: input.apporteurId },
+      data: { parrainId: input.parrainId },
+    });
+    await tx.activityLog.create({
       data: {
         adminUserId: adminId && UUID.test(adminId) ? adminId : null,
         action: "apporteur_reseau.parrain_change",
@@ -789,9 +790,7 @@ async function rattacherParrainActionInterne(input: {
         },
       },
     });
-  } catch (err) {
-    signalerErreurReseau("apporteurs-parrain:journal", err);
-  }
+  });
   rafraichir(input.apporteurId);
   return { ok: true, message: input.parrainId ? "Parrain rattaché." : "Parrain retiré." };
 }

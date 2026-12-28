@@ -116,6 +116,7 @@ const CONTRATS_ILLISIBLES =
 
 const MESSAGES_ERREUR: Readonly<Record<string, string>> = {
   accord_recu: "L'accord n'a pas pu être enregistré. Rechargez la page et réessayez.",
+  accord_recu_case: "Cochez « J'ai son e-mail d'accord » avant d'enregistrer.",
   eteint: "La validation des primes est éteinte.",
   session: "Session expirée : reconnectez-vous.",
   role: "Seul un super administrateur peut valider ou refuser une prime.",
@@ -733,6 +734,10 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
                 <input type="hidden" name="challengeId" value={id} />
                 <input type="hidden" name="apporteurId" value={l.apporteurId} />
                 <span>{l.nom || "Apporteur"}</span>
+                <label className="flex min-h-12 items-center gap-[var(--space-admin-2)]">
+                  <input type="checkbox" name="confirme" value="oui" required />
+                  J&apos;ai son e-mail d&apos;accord
+                </label>
                 <BoutonEnvoi className="admin-button-secondary">Accord reçu par e-mail</BoutonEnvoi>
               </form>
             ))}

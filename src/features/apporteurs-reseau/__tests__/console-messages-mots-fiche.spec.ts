@@ -8,7 +8,9 @@ const h = vi.hoisted(() => ({
   maj: vi.fn(async (..._a: unknown[]) => ({})),
   repondu: vi.fn(async (..._a: unknown[]) => ({ count: 1 })),
   messages: vi.fn(async (..._a: unknown[]): Promise<unknown[]> => []),
-  accord: vi.fn(async (..._a: unknown[]) => ({ ok: true })),
+  accord: vi.fn(async (..._a: unknown[]) => ({ ok: true, ajoute: true })),
+  /** Écritures d'une transaction : gardées seulement si elle va au bout. */
+  ecrit: [] as string[],
   avenant: null as { statut: string } | null,
 }));
 
@@ -41,6 +43,24 @@ vi.mock("@/lib/prisma", () => ({
       update: (...a: unknown[]) => h.maj(...a),
     },
     activityLog: { create: (...a: unknown[]) => h.journal(...a) },
+    $transaction: async (f: (tx: unknown) => Promise<unknown>) => {
+      const enAttente: string[] = [];
+      await f({
+        apporteurReseau: {
+          update: async (a: unknown) => {
+            await h.maj(a);
+            enAttente.push("parrain");
+          },
+        },
+        activityLog: {
+          create: async (a: unknown) => {
+            await h.journal(a);
+            enAttente.push("trace");
+          },
+        },
+      });
+      h.ecrit.push(...enAttente);
+    },
     apporteurMessageRecu: {
       updateMany: (...a: unknown[]) => h.repondu(...a),
       findMany: (...a: unknown[]) => h.messages(...a),
@@ -59,7 +79,8 @@ import { marquerMessageReponduAction } from "../actions-messages";
 import { avenantPageEnAttente } from "../avenant-page/en-attente";
 import { SUJETS_AIDE } from "../demande-aide-textes";
 import { lireContestationsSansReponse, lireMessagesSansReponse } from "../messages-recus";
-import { MOTS_RESEAU, libelleNiveaux } from "../mots-reseau";
+import { MOTS_RESEAU, libelleNiveaux, libelleStatutApporteur } from "../mots-reseau";
+import { LIBELLE_STATUT_APPORTEUR } from "../requetes-console";
 
 const form = (o: Record<string, string>) => {
   const fd = new FormData();
@@ -71,6 +92,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   h.role = "admin";
   h.avenant = null;
+  h.ecrit.length = 0;
   h.avant = { parrainId: null, statut: "signe", signeParApporteurAt: new Date("2026-10-01") };
 });
 
@@ -96,9 +118,29 @@ describe("parrain", () => {
       },
     });
   });
+
+  it("trace en panne : le parrain ne change pas et l'écran ne dit pas « rattaché »", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    h.journal.mockRejectedValueOnce(new Error("journal en panne"));
+    const r = await rattacherParrainAction({
+      apporteurId: ID,
+      parrainId: PARRAIN,
+      presenteAvantSignature: true,
+    });
+    expect(r.ok).toBe(false);
+    expect(h.ecrit).toEqual([]);
+  });
 });
 
 describe("messages", () => {
+  it("« Répondu » qui échoue le dit, sur l'onglet Échanges", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    h.repondu.mockRejectedValueOnce(new Error("base en panne"));
+    await expect(marquerMessageReponduAction(form({ id: ID, apporteurId: ID }))).rejects.toThrow(
+      /REDIRECT .*onglet=echanges&erreur=.*sceau=/,
+    );
+  });
+
   it("« Répondu » n'écrit que pour qui peut agir", async () => {
     h.role = "secretaire";
     await marquerMessageReponduAction(form({ id: ID, apporteurId: ID }));
@@ -109,13 +151,16 @@ describe("messages", () => {
   });
 
   it("les files d'« À traiter » ne lisent que ce qui est sans réponse", async () => {
-    await lireMessagesSansReponse(new Date("2026-12-28T12:00:00Z"));
+    await lireMessagesSansReponse();
     await lireContestationsSansReponse();
     expect(h.messages.mock.calls[0]?.[0]).toMatchObject({
       where: {
         traiteAt: null,
         auto: false,
-        receivedAt: { gte: new Date("2026-12-21T12:00:00Z") },
+        // Borne fixe : un message sans réponse ne sort plus de la file au bout de 7 jours.
+        receivedAt: { gte: new Date("2026-12-21T23:00:00Z") },
+        // Une contestation a sa propre ligne : comptée une fois.
+        NOT: { source: "demande_aide", subject: expect.stringContaining("Contester") },
       },
     });
     expect(h.messages.mock.calls[1]?.[0]).toMatchObject({
@@ -130,15 +175,45 @@ describe("messages", () => {
 
 describe("accord reçu par e-mail", () => {
   it("super administrateur seulement, et tracé", async () => {
-    await accordRecuAction(form({ challengeId: ID, apporteurId: PARRAIN }));
+    await accordRecuAction(form({ challengeId: ID, apporteurId: PARRAIN, confirme: "oui" }));
     expect(h.accord).not.toHaveBeenCalled();
     h.role = "super_admin";
-    await expect(accordRecuAction(form({ challengeId: ID, apporteurId: PARRAIN }))).rejects.toThrow(
-      "retour=accord_recu",
-    );
+    await expect(
+      accordRecuAction(form({ challengeId: ID, apporteurId: PARRAIN, confirme: "oui" })),
+    ).rejects.toThrow("retour=accord_recu");
     expect(h.journal.mock.calls[0]?.[0]).toMatchObject({
       data: { action: "apporteur_reseau.accord_recu", targetId: PARRAIN },
     });
+  });
+});
+
+describe("accord reçu : confirmation et trace", () => {
+  beforeEach(() => {
+    h.role = "super_admin";
+  });
+
+  it("sans la case, aucune preuve n'est écrite", async () => {
+    await expect(accordRecuAction(form({ challengeId: ID, apporteurId: PARRAIN }))).rejects.toThrow(
+      "erreur=accord_recu_case",
+    );
+    expect(h.accord).not.toHaveBeenCalled();
+  });
+
+  it("rien d'ajouté (second clic) : pas de seconde trace", async () => {
+    h.accord.mockResolvedValueOnce({ ok: true, ajoute: false });
+    await expect(
+      accordRecuAction(form({ challengeId: ID, apporteurId: PARRAIN, confirme: "oui" })),
+    ).rejects.toThrow("retour=accord_recu");
+    expect(h.journal).not.toHaveBeenCalled();
+  });
+});
+
+describe("libellé « Signé » selon la console", () => {
+  it("l'ancienne console garde « Signé », la V10 dit « Sous contrat »", () => {
+    const signe = LIBELLE_STATUT_APPORTEUR.signe;
+    expect(libelleStatutApporteur(signe, "signe", false)).toBe("Signé");
+    expect(libelleStatutApporteur(signe, "signe", true)).toBe("Sous contrat");
+    expect(libelleStatutApporteur("Terminé", "resilie", true)).toBe("Terminé");
   });
 });
 

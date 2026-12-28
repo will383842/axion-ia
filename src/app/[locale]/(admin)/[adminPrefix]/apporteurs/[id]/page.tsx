@@ -8,9 +8,11 @@
 // modifié ni ajouté ; l'ancien onglet « Réseau » est réparti (parrainage → Dossier, vigilance et solde
 // → Contrat) et son adresse redirigée. ÉTEINT (défaut), la fiche reste strictement celle de `main`.
 
+import { contratDejaSigne } from "@/features/apporteurs-reseau/contrat-deja-signe";
 import { libellePalierFormation } from "@/features/apporteurs-reseau/regles";
 import {
   LIBELLE_ACTIVITE,
+  libelleStatutApporteur,
   MOTS_RESEAU,
   PREFIXE_PALIER_REPRISE_MOT,
 } from "@/features/apporteurs-reseau/mots-reseau";
@@ -374,7 +376,10 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
   const enPreavis = finEnCours?.preavis === true;
   const statutAffiche = enPreavis
     ? { libelle: LIBELLE_EN_PREAVIS, ton: "warning" as const }
-    : { libelle: LIBELLE_STATUT_APPORTEUR[d.statut], ton: TON_STATUT[d.statut] };
+    : {
+        libelle: libelleStatutApporteur(LIBELLE_STATUT_APPORTEUR[d.statut], d.statut, v10),
+        ton: TON_STATUT[d.statut],
+      };
   // Console V10 (interrupteur éteint par défaut) : nouvel en-tête ; éteint, l'ancien, inchangé.
   const enTeteV10 = v10
     ? await EnTeteFicheApporteur({
@@ -457,6 +462,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
       break;
     case "echanges":
       contenu = await OngletEchanges({
+        erreur,
         fiche,
         adminPrefix,
         voitPii,
@@ -1345,7 +1351,10 @@ async function OngletEchanges({
   voitContratEtPieces,
   peutAgir,
   v10,
+  erreur,
 }: {
+  /** Message scellé d'une action de l'onglet (« Répondu » qui échoue). */
+  erreur?: string | null | undefined;
   fiche: Fiche;
   adminPrefix: string;
   voitPii: boolean;
@@ -1359,7 +1368,13 @@ async function OngletEchanges({
 }) {
   const { dossier: d } = fiche;
   // Messages reçus (e-mails + demandes d'aide) : contenu personnel, réservé aux rôles autorisés.
-  const messagesRecus = voitPii ? await lireMessagesRecus(d.id).catch(() => []) : null;
+  let panneMessages = false;
+  const messagesRecus = voitPii
+    ? await lireMessagesRecus(d.id).catch(() => {
+        panneMessages = true;
+        return [];
+      })
+    : null;
   // « Rendez-vous Calendly » : administrateurs seulement ; une panne de lecture est affichée.
   const rendezVousCalendly = voitEmails
     ? await lireRendezVousCalendlyDeLaFiche(fiche.submissionId)
@@ -1390,9 +1405,15 @@ async function OngletEchanges({
           hrefBase={`/fr/${adminPrefix}/contacts/appels`}
         />
       ) : null}
+      {erreur ? (
+        <p role="alert" className="admin-alert admin-alert-error">
+          {erreur.slice(0, 400)}
+        </p>
+      ) : null}
       {messagesRecus ? (
         <MessagesRecus
           messages={messagesRecus}
+          panne={panneMessages}
           apporteurId={d.id}
           {...(peutAgir ? { repondre: marquerMessageReponduAction } : {})}
         />
@@ -1480,7 +1501,7 @@ async function OngletReseau({
           parrainsPossibles={fiche.parrainsPossibles}
           note={fiche.noteInterne}
           peutModifier={peutAgir}
-          contratSigne={["signe", "resilie"].includes(fiche.dossier.statut)}
+          contratSigne={contratDejaSigne(fiche.dossier)}
         />
         <BlocSyncCrm suivi={suiviCrm} />
         <LienCrm href={lienCrm} />
@@ -1644,7 +1665,7 @@ function CarteParrainage({
         parrainsPossibles={fiche.parrainsPossibles}
         note={fiche.noteInterne}
         peutModifier={peutAgir}
-        contratSigne={["signe", "resilie"].includes(fiche.dossier.statut)}
+        contratSigne={contratDejaSigne(fiche.dossier)}
       />
       <BlocSyncCrm suivi={suiviCrm} />
       <LienCrm href={lienCrm} />

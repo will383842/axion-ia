@@ -15,6 +15,8 @@
  * l'apporteur a signé.
  */
 
+import { libelleStatutApporteur } from "./mots-reseau";
+import { consoleV10Active } from "./design-v10/interrupteur-console-v10";
 import "server-only";
 
 import { createHash, randomBytes } from "node:crypto";
@@ -1255,7 +1257,9 @@ export async function etatDuDossier(
     select: { statut: true },
   });
   return {
-    statut: a ? LIBELLE_STATUT_APPORTEUR[a.statut] : "inconnu",
+    statut: a
+      ? libelleStatutApporteur(LIBELLE_STATUT_APPORTEUR[a.statut], a.statut, consoleV10Active())
+      : "inconnu",
     dernierLienLe: await dernierLienEnvoyeLe(apporteurId),
   };
 }

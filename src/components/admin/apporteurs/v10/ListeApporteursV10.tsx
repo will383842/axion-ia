@@ -24,6 +24,7 @@ import {
   type listerApporteurs,
 } from "@/features/apporteurs-reseau/requetes-console";
 import { euros } from "@/features/apporteurs-reseau/regles";
+import { libelleStatutApporteur } from "@/features/apporteurs-reseau/mots-reseau";
 import { DEFINITION_VERSE_CONSOLE } from "@/features/apporteurs-reseau/totaux-commissions";
 import { envoyerInvitationsSelectionFormAction } from "@/server/actions/equipe/page-equipe-invitation-groupee";
 
@@ -355,7 +356,11 @@ export function ListeApporteursV10(p: ListeApporteursV10Props): React.ReactEleme
                         >
                           {p.preavis?.[a.id]
                             ? LIBELLE_EN_PREAVIS
-                            : LIBELLE_STATUT_APPORTEUR[a.statut]}
+                            : libelleStatutApporteur(
+                                LIBELLE_STATUT_APPORTEUR[a.statut],
+                                a.statut,
+                                true,
+                              )}
                         </AdminBadge>
                       </Cel>
                     ) : null}

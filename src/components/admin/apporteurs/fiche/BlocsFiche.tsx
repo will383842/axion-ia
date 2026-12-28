@@ -424,7 +424,11 @@ export function ParrainEtNote({
           <select
             className="admin-select"
             value={parrain}
-            onChange={(e) => setParrain(e.target.value)}
+            onChange={(e) => {
+              setParrain(e.target.value);
+              // L'attestation vaut pour UN nom : elle ne suit pas vers un autre.
+              setAvantSignature(false);
+            }}
             disabled={enCours}
           >
             <option value="">Aucun</option>

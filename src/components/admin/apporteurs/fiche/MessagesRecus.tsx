@@ -19,7 +19,10 @@ export function MessagesRecus({
   messages,
   apporteurId,
   repondre,
+  panne = false,
 }: {
+  /** La lecture a échoué : on le dit, jamais une liste vide. */
+  panne?: boolean;
   messages: readonly MessageRecuApporteur[];
   apporteurId?: string;
   /** Action « Répondu » ; absente pour un rôle qui ne peut pas agir. */
@@ -28,9 +31,13 @@ export function MessagesRecus({
   return (
     <AdminCard as="section">
       <h2 className="mb-[var(--space-admin-3)] font-semibold">
-        Messages reçus ({messages.length})
+        {panne ? "Messages reçus" : `Messages reçus (${messages.length})`}
       </h2>
-      {messages.length === 0 ? (
+      {panne ? (
+        <p role="alert" className="admin-alert admin-alert-error">
+          Les messages n&apos;ont pas pu être lus. Rechargez la page dans un instant.
+        </p>
+      ) : messages.length === 0 ? (
         <p className="text-[color:var(--color-admin-fg-muted)]">
           Aucun message reçu de cet apporteur pour l&apos;instant.
         </p>
