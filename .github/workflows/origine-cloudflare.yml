@@ -5,15 +5,17 @@ name: Origine Cloudflare (règle du proxy, manuel)
 # sinon, 403. Les ports 22 et 80 ne sont pas concernés. Rien n'est relancé : Traefik relit son dossier tout seul.
 #
 #   etat      lit l'état, n'écrit rien.
-#   poser     sans OUI : état, essai de la règle dans un Traefik de même version sur le runner, relevé de référence.
+#   poser     sans OUI : état, comparaison des plages avec les listes officielles, essai de la règle sur le
+#             runner dans la même image de Traefik que le serveur, relevé de référence.
 #             avec OUI : idem, puis écriture, contrôle immédiat, confirmation.
-#   retirer   sans OUI : état seul. Avec OUI : retire ce fichier, et lui seul.
+#   retirer   sans OUI : état seul. Avec OUI : retire ce fichier, et lui seul, même si le proxy n'est plus conforme.
 #
 # RETRAIT AUTOMATIQUE, deux fois : l'étape « Retrait automatique » si un contrôle échoue ou si le run est arrêté ;
 # et, si le run disparaît, le serveur retire lui-même un fichier non confirmé au bout de 15 minutes.
 #
 # Mode d'emploi : docs/runbooks/R42-origine-cloudflare.md. À lancer hors mise en ligne.
-# Secrets : HETZNER_SSH_KEY, HETZNER_HOST (à défaut, variable de dépôt VPS_HOST), COOLIFY_URL, COOLIFY_API_TOKEN.
+# Secrets : HETZNER_SSH_KEY, HETZNER_HOST, COOLIFY_URL, COOLIFY_API_TOKEN.
+# Variable facultative : EMPREINTE_HOTE_SSH (« SHA256:… »), empreinte attendue de la clé d'hôte.
 
 on:
   workflow_dispatch:
@@ -52,7 +54,7 @@ jobs:
     name: Exécuter
     if: github.ref == 'refs/heads/main' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       REGLE: scripts/vps/origine-cloudflare.yaml
       JETON: ${{ github.run_id }}-${{ github.run_attempt }}
@@ -81,7 +83,8 @@ jobs:
       - name: Préparer SSH
         env:
           HETZNER_SSH_KEY: ${{ secrets.HETZNER_SSH_KEY }}
-          HOTE: ${{ secrets.HETZNER_HOST || vars.VPS_HOST }}
+          HOTE: ${{ secrets.HETZNER_HOST }}
+          EMPREINTE_HOTE: ${{ vars.EMPREINTE_HOTE_SSH }}
         run: |
           set -euo pipefail
           bash scripts/ci/preparer-ssh-serveur.sh
@@ -94,20 +97,30 @@ jobs:
           EOF
           chmod 700 "$RUNNER_TEMP/oc/serveur"
 
+      # Pour « retirer », l'état informe sans bloquer : le retour arrière doit marcher quel que soit le proxy.
       - name: État
+        continue-on-error: ${{ inputs.action == 'retirer' }}
+        timeout-minutes: 2
         run: |
           set -euo pipefail
           "$RUNNER_TEMP/oc/serveur" etat "$(sha256sum < "$REGLE" | cut -d ' ' -f 1)"
 
-      - name: Essai de la règle dans un Traefik de même version
+      - name: Plages Cloudflare
+        if: inputs.action == 'poser'
+        timeout-minutes: 3
+        run: bash scripts/ops/origine-cloudflare-plages.sh "$REGLE"
+
+      - name: Essai de la règle dans la même image de Traefik
         if: inputs.action == 'poser'
         timeout-minutes: 5
         run: |
           set -euo pipefail
-          # Fonctions de lecture seulement ; `traefik_version` est la même que celle du script du serveur.
-          version=$( { cat scripts/vps/traefik-lecture.sh; echo traefik_version; } | ssh serveur bash -s)
-          [[ "$version" =~ ^3\.[0-9]+\.[0-9]+$ ]] || { echo "::error::version de Traefik illisible."; exit 1; }
-          conteneur=$(docker create "traefik:v$version")
+          # Fonctions de lecture seulement. L'image est désignée par son empreinte, jamais affichée.
+          empreinte=$( { cat scripts/vps/traefik-lecture.sh; echo traefik_empreinte; } | ssh serveur bash -s)
+          [[ "$empreinte" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::empreinte de l'image de Traefik illisible."; exit 1; }
+          image="traefik@$empreinte"
+          docker pull -q "$image" > /dev/null 2>&1 || { echo "::error::image de Traefik introuvable au registre."; exit 1; }
+          conteneur=$(docker create "$image")
           docker cp "$conteneur:/usr/local/bin/traefik" "$RUNNER_TEMP/oc/traefik"
           docker rm "$conteneur" > /dev/null
           bash scripts/ops/origine-cloudflare-valider.sh "$RUNNER_TEMP/oc/traefik" "$REGLE"
@@ -116,13 +129,23 @@ jobs:
         if: inputs.action == 'poser'
         timeout-minutes: 5
         env:
-          HOTE: ${{ secrets.HETZNER_HOST || vars.VPS_HOST }}
+          HOTE: ${{ secrets.HETZNER_HOST }}
           COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
           COOLIFY_API_TOKEN: ${{ secrets.COOLIFY_API_TOKEN }}
         run: |
           set -euo pipefail
           "$RUNNER_TEMP/oc/serveur" hotes > "$RUNNER_TEMP/oc/hotes"
           bash scripts/ops/origine-cloudflare-controle.sh avant "$RUNNER_TEMP/oc"
+
+      # Une seconde fois, juste avant d'écrire : le relevé a pu prendre plusieurs minutes.
+      - name: Coolify au repos
+        if: inputs.action == 'poser' && steps.entrees.outputs.ecrire == 'oui'
+        timeout-minutes: 1
+        env:
+          HOTE: ${{ secrets.HETZNER_HOST }}
+          COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
+          COOLIFY_API_TOKEN: ${{ secrets.COOLIFY_API_TOKEN }}
+        run: bash scripts/ops/origine-cloudflare-controle.sh repos "$RUNNER_TEMP/oc"
 
       - name: Poser
         id: poser
@@ -136,12 +159,13 @@ jobs:
         if: steps.poser.outcome == 'success'
         timeout-minutes: 8
         env:
-          HOTE: ${{ secrets.HETZNER_HOST || vars.VPS_HOST }}
+          HOTE: ${{ secrets.HETZNER_HOST }}
           COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
           COOLIFY_API_TOKEN: ${{ secrets.COOLIFY_API_TOKEN }}
         run: bash scripts/ops/origine-cloudflare-controle.sh apres "$RUNNER_TEMP/oc"
 
       - name: Confirmer la pose
+        id: confirmer
         if: steps.poser.outcome == 'success'
         timeout-minutes: 1
         run: |
@@ -149,10 +173,10 @@ jobs:
 
       # Ne retire que le fichier posé par CE run et non confirmé.
       - name: Retrait automatique
-        if: (failure() || cancelled()) && steps.poser.outcome != '' && steps.poser.outcome != 'skipped'
-        timeout-minutes: 3
+        if: (failure() || cancelled()) && steps.poser.outcome != '' && steps.poser.outcome != 'skipped' && steps.confirmer.outcome != 'success'
+        timeout-minutes: 6
         env:
-          HOTE: ${{ secrets.HETZNER_HOST || vars.VPS_HOST }}
+          HOTE: ${{ secrets.HETZNER_HOST }}
           COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
           COOLIFY_API_TOKEN: ${{ secrets.COOLIFY_API_TOKEN }}
         run: |
@@ -162,7 +186,7 @@ jobs:
             if "$RUNNER_TEMP/oc/serveur" annuler "$JETON"; then retire=oui; break; fi
             sleep 5
           done
-          [ "$retire" = oui ] || { echo "::error::retrait non constaté : le serveur retire seul le fichier 15 minutes après la pose. Relancer « etat » ensuite."; exit 1; }
+          [ "$retire" = oui ] || { echo "::error::retrait non constaté. Le serveur retire seul un fichier non confirmé, 15 minutes après la pose : lancer « etat », puis « retirer » au besoin."; exit 1; }
           bash scripts/ops/origine-cloudflare-controle.sh retour "$RUNNER_TEMP/oc"
 
       - name: Retirer

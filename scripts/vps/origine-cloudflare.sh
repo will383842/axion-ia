@@ -3,21 +3,25 @@
 # `.github/workflows/origine-cloudflare.yml`. Journal PUBLIC : phrases neutres, aucun nom de conteneur.
 # Traefik relit son dossier tout seul : rien n'est relancé.
 #
-#   etat <sha256> <base64>            état du proxy et du fichier
+#   etat <sha256> <base64>            état du fichier, puis du proxy
+#   ipv6                              lecture : « adresse code » pour chaque adresse IPv6 publique du serveur
 #   hotes                             domaines publiés par le proxy (jamais affichés par le workflow)
 #   poser <jeton> <sha256> <base64>   écrit le fichier ; un filet le retire sans « confirmer »
 #   confirmer <jeton>                 garde le fichier
 #   annuler <jeton>                   retire le fichier de CE run, s'il n'est pas confirmé
-#   retirer                           retire le fichier
+#   retirer                           retire le fichier, quel que soit l'état du proxy
 set -uo pipefail
 
 DOSSIER_ATTENDU=/data/coolify/proxy/dynamic
 DOSSIER="${RACINE_ESSAI:-}$DOSSIER_ATTENDU"
 FICHIER="$DOSSIER/origine-cloudflare.yaml"
 MARQUE="# axion-ia : origine-cloudflare"
-# Présent tant que la pose n'est pas confirmée ; contient le jeton du run. Hors du dossier surveillé.
-TEMOIN="${RACINE_ESSAI:-}/run/axion-origine-cloudflare"
+# Présent tant que la pose n'est pas confirmée ; contient le jeton du run. Hors du dossier surveillé, et sur le disque :
+# il survit à un redémarrage du serveur, « etat » le signale alors.
+TEMOIN="${RACINE_ESSAI:-}/var/lib/axion-origine-cloudflare"
 DELAI_SECOURS="${DELAI_SECOURS:-900}"
+DELAI_ANNULATION="${DELAI_ANNULATION:-10}"
+CIBLE=coolify.axion-ia.com
 
 refuser() {
   echo "::error::$1"
@@ -52,8 +56,6 @@ retirer() {
 ACTION="${1:-}"
 case "$ACTION" in
   etat)
-    controler_proxy
-    echo "Proxy : conforme à ce que la règle attend."
     if ! existe; then
       echo "Fichier : absent."
     elif [ "$(sha256sum <"$FICHIER" | cut -d ' ' -f 1)" = "${2:?}" ]; then
@@ -61,7 +63,34 @@ case "$ACTION" in
     else
       echo "Fichier : présent, différent de celui du dépôt."
     fi
-    if [ -e "$TEMOIN" ]; then echo "Pose en cours, non confirmée."; fi
+    if [ -e "$TEMOIN" ]; then
+      if [ $(($(date +%s) - $(stat -c %Y "$TEMOIN"))) -gt $((DELAI_SECOURS + 60)) ]; then
+        echo "::warning::pose jamais confirmée, et le retrait automatique n'a pas eu lieu : lancer « retirer »."
+      else
+        echo "Pose en cours, non confirmée."
+      fi
+    fi
+    # En dernier : un proxy non conforme ne doit pas cacher l'état du fichier.
+    controler_proxy
+    echo "Proxy : conforme à ce que la règle attend."
+    ;;
+
+  ipv6)
+    # Une demande ordinaire du serveur vers sa propre adresse publique. Rien n'est écrit.
+    ADRESSES="$(ip -6 -o addr show scope global 2>/dev/null </dev/null)" || {
+      echo illisible
+      exit 0
+    }
+    ADRESSES="$(sed -nE 's#^.* inet6 ([23][0-9a-f:]+)/.*$#\1#p' <<<"$ADRESSES" | sort -u)"
+    [ -n "$ADRESSES" ] || {
+      echo aucune
+      exit 0
+    }
+    while read -r a; do
+      code="$(curl -sk --noproxy '*' -m 8 -o /dev/null -w '%{http_code}' \
+        --connect-to "$CIBLE:443:[$a]:443" "https://$CIBLE/login" 2>/dev/null </dev/null)"
+      echo "$a ${code:-000}"
+    done <<<"$ADRESSES"
     ;;
 
   hotes)
@@ -104,12 +133,21 @@ case "$ACTION" in
     ;;
 
   annuler)
-    if [ "$(cat "$TEMOIN" 2>/dev/null)" != "${2:?}" ]; then
-      echo "Aucune pose en attente pour ce run : rien à retirer."
-      exit 0
-    fi
-    retirer
-    rm -f -- "$TEMOIN"
+    JETON="${2:?}"
+    # Un arrêt peut tomber pendant la pose : le fichier arrive alors après cette demande. On le guette quelques secondes.
+    FIN=$((SECONDS + DELAI_ANNULATION))
+    while :; do
+      if [ "$(cat "$TEMOIN" 2>/dev/null)" = "$JETON" ] && existe; then
+        retirer
+        rm -f -- "$TEMOIN"
+        exit 0
+      fi
+      [ "$SECONDS" -lt "$FIN" ] || break
+      sleep 1
+    done
+    if existe; then refuser "un fichier est en place, sans pose en attente pour ce run : lancer « etat »."; fi
+    if [ "$(cat "$TEMOIN" 2>/dev/null)" = "$JETON" ]; then rm -f -- "$TEMOIN"; fi
+    echo "Aucun fichier en place : rien à retirer."
     ;;
 
   retirer)

@@ -17,6 +17,15 @@ traefik_version() {
     sed -nE 's/^Version:[[:space:]]+v?([0-9]+\.[0-9]+\.[0-9]+)$/\1/p' | head -n 1
 }
 
+# Empreinte « sha256:… » de l'image officielle que le proxy exécute, telle que le registre la publie. Vide sinon.
+traefik_empreinte() {
+  local image
+  image="$(docker inspect -f '{{.Image}}' "$PROXY" 2>/dev/null </dev/null)"
+  [ -n "$image" ] || return 0
+  docker inspect --type image -f '{{range .RepoDigests}}{{println .}}{{end}}' "$image" 2>/dev/null </dev/null |
+    sed -nE 's#^(docker\.io/)?(library/)?traefik@(sha256:[0-9a-f]{64})$#\3#p' | head -n 1
+}
+
 # Noms seulement (jamais les ports), séparés par des espaces.
 traefik_points_entree() {
   traefik_options | sed -nE 's/^--entrypoints\.([A-Za-z0-9_-]+)[.=].*$/\1/Ip' | sort -u | paste -sd ' ' -

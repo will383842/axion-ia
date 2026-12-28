@@ -157,7 +157,7 @@ describe("ce que le contrôle affiche", () => {
       "Antivirus, depuis le site : oui",
       "Antivirus, depuis le worker : oui",
       `${INTERRUPTEUR} (worker) : allumé`,
-      "Traefik, version : 3.6.1",
+      "Traefik, version : 3.x",
       "Traefik, dossier dynamique surveillé : oui",
       "Traefik, points d'entrée : http https",
       "Miroir des documents, dernier passage : 2026-12-27T05:17Z",
@@ -321,7 +321,7 @@ describe("espaces de copie", () => {
   ])("🔴 %s : « inconnu », sans rien demander, et les autres lignes sortent", async (_n, env) => {
     const r = await depuisServeur(env);
     expect([r.reponse, r.code, demandes.length]).toEqual(["inconnu", 1, 0]);
-    expect(r.sortie).toContain("Traefik, version : 3.6.1");
+    expect(r.sortie).toContain("Traefik, version : 3.x");
     expect(r.sortie).toContain(NOTE);
   });
 

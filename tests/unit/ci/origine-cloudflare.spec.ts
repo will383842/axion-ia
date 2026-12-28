@@ -1,6 +1,6 @@
 // « Origine Cloudflare » : le fichier de règle versionné, le script du serveur (joué contre un faux docker et un
 // dossier jetable) et le contrôle d'après pose (joué contre un faux curl).
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
@@ -8,6 +8,7 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
+  utimesSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -64,21 +65,39 @@ beforeEach(() => {
   bac = mkdtempSync(join(tmpdir(), "origine-cf-"));
   mkdirSync(join(bac, "bin"));
   mkdirSync(join(bac, DOSSIER), { recursive: true });
-  mkdirSync(join(bac, "run"));
+  mkdirSync(join(bac, "var/lib"), { recursive: true });
   writeFileSync(join(bac, DOSSIER, "autre.yaml"), "http: {}\n");
   writeFileSync(
     join(bac, "bin/docker"),
     `#!/usr/bin/env bash
 echo "$*" >> "$BAC/appels"
+[ -z "$ARRETE" ] || exit 1
 case "$1" in
   ps) echo un ;;
   exec) echo "Version: \${VERSION:-3.6.1}" ;;
   inspect) case "$*" in
+    *RepoDigests*) echo "$EMPREINTES" ;;
+    *.Image*) echo sha256:image ;;
     *Mounts*) echo "\${MONTAGE:-/data/coolify/proxy|/traefik}" ;;
     *Labels*) echo 'traefik.http.routers.a.rule=Host(\`axion-ia.com\`) || Host(\`www.axion-ia.com\`)'; echo 'x=Host(\`coolify.axion-ia.com\`)'; echo 'x=HostRegexp(\`.*\`)' ;;
     *) printf '%s\\n' --entrypoints.http.address=:80 --entrypoints.https.address=:443 --providers.file.directory=/traefik/dynamic "\${WATCH:---providers.file.watch=true}" ;;
   esac ;;
 esac
+`,
+    { mode: 0o755 },
+  );
+  writeFileSync(
+    join(bac, "bin/ip"),
+    `#!/usr/bin/env bash
+[ "$IP6" = panne ] && exit 1
+[ -z "$IP6" ] || echo "2: eth0    inet6 $IP6/64 scope global"
+`,
+    { mode: 0o755 },
+  );
+  writeFileSync(
+    join(bac, "bin/curl"),
+    `#!/usr/bin/env bash
+printf '%s' "\${CODE6:-403}"
 `,
     { mode: 0o755 },
   );
@@ -97,6 +116,7 @@ function serveur(args: string[], env: Record<string, string> = {}) {
       BAC: bac,
       RACINE_ESSAI: bac,
       DELAI_SECOURS: "60",
+      DELAI_ANNULATION: "1",
       ...env,
     } as never,
   });
@@ -108,6 +128,24 @@ const contenu = (t = regle()) => [
 ];
 const poser = (jeton = "1-1", env = {}) => serveur(["poser", jeton, ...contenu()], env);
 
+const annulerPendant = (jeton: string, delai: string) =>
+  new Promise<number | null>((fin) => {
+    const p = spawn("bash", ["-s", "--", "annuler", jeton], {
+      env: {
+        PATH: `${bac}/bin:${process.env["PATH"]}`,
+        BAC: bac,
+        RACINE_ESSAI: bac,
+        DELAI_ANNULATION: delai,
+      } as never,
+    });
+    p.on("close", fin);
+    p.stdin.end(
+      ["scripts/vps/traefik-lecture.sh", "scripts/vps/origine-cloudflare.sh"]
+        .map((f) => readFileSync(f, "utf8"))
+        .join("\n"),
+    );
+  });
+
 describe("script du serveur", () => {
   it("pose un seul fichier, identique à celui du dépôt ; « confirmer » le garde", () => {
     expect(poser()).toMatchObject({ code: 0 });
@@ -118,14 +156,15 @@ describe("script du serveur", () => {
     ]);
     expect(readdirSync(join(bac, "data/coolify/proxy"))).toEqual(["dynamic"]);
     expect(serveur(["confirmer", "1-1"]).code).toBe(0);
-    expect(serveur(["annuler", "1-1"]).code).toBe(0);
+    // Plus de pose en attente, mais un fichier en place : « annuler » le dit au lieu de répondre « rien à retirer ».
+    expect(serveur(["annuler", "1-1"]).code).not.toBe(0);
     expect(existsSync(cible())).toBe(true);
     expect(serveur(["etat", ...contenu()]).sortie).toContain("Fichier : présent, identique");
   });
 
   it("🔴 « annuler » retire le fichier de ce run, et lui seul", () => {
     poser();
-    expect(serveur(["annuler", "2-1"]).code).toBe(0);
+    expect(serveur(["annuler", "2-1"]).code).not.toBe(0);
     expect(existsSync(cible())).toBe(true);
     expect(serveur(["annuler", "1-1"]).code).toBe(0);
     expect(readdirSync(join(bac, DOSSIER))).toEqual(["autre.yaml"]);
@@ -156,8 +195,70 @@ describe("script du serveur", () => {
     writeFileSync(cible(), "http: {}\n");
     expect(poser().code).not.toBe(0);
     expect(serveur(["retirer"]).code).not.toBe(0);
-    expect(serveur(["annuler", "1-1"]).code).toBe(0);
+    expect(serveur(["annuler", "1-1"]).code).not.toBe(0);
     expect(readFileSync(cible(), "utf8")).toBe("http: {}\n");
+  });
+
+  it("aucune pose : « annuler » attend, constate l'absence et sort en vert", () => {
+    expect(serveur(["annuler", "1-1"])).toMatchObject({ code: 0 });
+  });
+
+  it("🔴 « annuler » arrivé avant la pose : il la voit et la retire", async () => {
+    const annulation = annulerPendant("1-1", "8");
+    await new Promise((f) => setTimeout(f, 700));
+    expect(poser().code).toBe(0);
+    expect(await annulation).toBe(0);
+    expect(readdirSync(join(bac, DOSSIER))).toEqual(["autre.yaml"]);
+    expect(readdirSync(join(bac, "var/lib"))).toEqual([]);
+  });
+
+  it.each([
+    ["Traefik 4", { VERSION: "4.0.0" }],
+    ["proxy arrêté", { ARRETE: "1" }],
+    ["dossier non surveillé", { WATCH: "--providers.file.watch=false" }],
+  ])("🔴 retour arrière malgré un proxy non conforme (%s)", (_n, env) => {
+    poser();
+    const etat = serveur(["etat", ...contenu()], env);
+    expect(etat.code).not.toBe(0);
+    expect(etat.sortie).toContain("Fichier : présent, identique");
+    expect(serveur(["retirer"], env).code).toBe(0);
+    expect(readdirSync(join(bac, DOSSIER))).toEqual(["autre.yaml"]);
+  });
+
+  it("🔴 le témoin survit à un redémarrage, et « etat » le signale", () => {
+    poser();
+    const temoin = join(bac, "var/lib/axion-origine-cloudflare");
+    expect(readFileSync(temoin, "utf8")).toBe("1-1\n");
+    expect(serveur(["etat", ...contenu()]).sortie).toContain("Pose en cours, non confirmée.");
+    utimesSync(temoin, 1, 1);
+    expect(serveur(["etat", ...contenu()]).sortie).toContain("::warning::pose jamais confirmée");
+    serveur(["retirer"]);
+    expect(serveur(["etat", ...contenu()]).sortie).not.toMatch(/confirmée/);
+  });
+
+  it.each([
+    ["une adresse", { IP6: "2a01:db8::1" }, "2a01:db8::1 403"],
+    ["adresses privées seulement", { IP6: "fd00::1" }, "aucune"],
+    ["aucune adresse", {}, "aucune"],
+    ["lecture impossible", { IP6: "panne" }, "illisible"],
+    ["pas de réponse", { IP6: "2a01:db8::1", CODE6: "000" }, "2a01:db8::1 000"],
+  ])("« ipv6 », %s", (_n, env, attendu) => {
+    expect(serveur(["ipv6"], env)).toMatchObject({ code: 0, sortie: `${attendu}\n` });
+    expect(readdirSync(join(bac, DOSSIER))).toEqual(["autre.yaml"]);
+  });
+
+  it.each([
+    [`traefik@sha256:${"a".repeat(64)}`, `sha256:${"a".repeat(64)}\n`],
+    [`docker.io/library/traefik@sha256:${"b".repeat(64)}`, `sha256:${"b".repeat(64)}\n`],
+    [`ailleurs/traefik@sha256:${"c".repeat(64)}`, ""],
+    ["", ""],
+  ])("empreinte de l'image du proxy : « %s »", (EMPREINTES, attendu) => {
+    const r = spawnSync("bash", ["-s"], {
+      input: readFileSync("scripts/vps/traefik-lecture.sh", "utf8") + "\ntraefik_empreinte\n",
+      encoding: "utf8",
+      env: { PATH: `${bac}/bin:${process.env["PATH"]}`, BAC: bac, EMPREINTES } as never,
+    });
+    expect(r.stdout + r.stderr).toBe(attendu);
   });
 
   it.each([
@@ -207,7 +308,10 @@ describe("contrôle après pose", () => {
     "cf|https://coolify.axion-ia.com/api/v1/version": "200",
     "cf|https://coolify.axion-ia.com/login": "302",
     "direct|https://coolify.axion-ia.com/login": "200",
-    "direct|http://coolify.axion-ia.com/": "302",
+    "direct|http://coolify.axion-ia.com/": "302 https://coolify.axion-ia.com/",
+    "direct|http://coolify.axion-ia.com/app": "302 https://coolify.axion-ia.com/app",
+    "direct|http://coolify.axion-ia.com/terminal/ws":
+      "307 https://coolify.axion-ia.com/terminal/ws",
     "cf|https://axion-ia.com/": "308",
     "direct|https://axion-ia.com/": "308",
     "cf|https://www.axion-ia.com/": "301",
@@ -221,13 +325,23 @@ describe("contrôle après pose", () => {
       join(bac, "bin/curl"),
       `#!/usr/bin/env bash
 mode=cf
-for a in "$@"; do case "$a" in *:SERVEUR:*) mode=direct ;; http*) url="$a" ;; esac; done
+renvoi=""
+for a in "$@"; do case "$a" in *:SERVEUR:*) mode=direct ;; *:\\[*) mode=v6 ;; http*) url="$a" ;; *redirect_url*) renvoi=oui ;; esac; done
+case "$url" in */api/v1/deployments) cat "$BAC/deploiements"; exit ;; esac
 code=$(awk -v k="$mode|$url" '$1 == k {print $2}' "$BAC/monde")
+[ -n "$renvoi" ] && { printf '%s %s' "\${code:-000}" "$(awk -v k="$mode|$url" '$1 == k {print $3}' "$BAC/monde")"; exit; }
 [ "$mode" = cf ] && [ -z "$SANS_RELAIS" ] && relais=abc
 printf '%s %s' "\${code:-000}" "$relais"
 `,
       { mode: 0o755 },
     );
+  });
+  // Réponse du serveur à « ipv6 » : `$D/serveur` est le même lanceur que dans le workflow.
+  const ipv6 = (lignes: string) =>
+    writeFileSync(join(bac, "serveur"), `#!/usr/bin/env bash\n${lignes}\n`, { mode: 0o755 });
+  beforeEach(() => {
+    ipv6("echo aucune");
+    writeFileSync(join(bac, "deploiements"), "[]");
   });
   function controle(action: string, env: Record<string, string> = {}) {
     const r = spawnSync("bash", ["scripts/ops/origine-cloudflare-controle.sh", action, bac], {
@@ -265,6 +379,8 @@ printf '%s %s' "\${code:-000}" "$relais"
     ],
     ["la page par Cloudflare change", { ...POSE, "cf|https://coolify.axion-ia.com/login": "403" }],
     ["le port 80 change", { ...POSE, "direct|http://coolify.axion-ia.com/": "403" }],
+    ["le port 80 ne répond plus", { ...POSE, "direct|http://coolify.axion-ia.com/app": "000" }],
+    ["la page ne répond plus", { ...POSE, "cf|https://coolify.axion-ia.com/login": "000" }],
     ["un autre domaine change", { ...POSE, "direct|https://www.axion-ia.com/": "404" }],
     ["un autre domaine tombe", { ...POSE, "cf|https://axion-ia.com/": "000" }],
   ])("🔴 %s : rouge", (_n, codes) => {
@@ -285,13 +401,243 @@ printf '%s %s' "\${code:-000}" "$relais"
     expect(controle("avant").code).not.toBe(0);
   });
 
+  it.each([
+    ["la page", "cf|https://coolify.axion-ia.com/login"],
+    ["le port 80", "direct|http://coolify.axion-ia.com/"],
+    ["un autre domaine", "direct|https://www.axion-ia.com/"],
+  ])("🔴 %s sans réponse avant la pose : refus, jamais « inchangé »", (_n, cle) => {
+    monde("monde", { ...NORMAL, [cle]: "000" });
+    const r = controle("avant");
+    expect(r.code).not.toBe(0);
+    expect(r.sortie).toContain("sans réponse");
+    expect(r.sortie).not.toMatch(/axion-ia\.com/);
+  });
+
+  it("🔴 même réponse vide avant et après : échec", () => {
+    avant();
+    const muet = { ...POSE, "cf|https://www.axion-ia.com/": "000" };
+    writeFileSync(
+      join(bac, "avant"),
+      readFileSync(join(bac, "avant"), "utf8").replace(/^(www\S+) \d+/m, "$1 000"),
+    );
+    monde("monde", muet);
+    expect(controle("apres").code).not.toBe(0);
+    expect(controle("retour").code).not.toBe(0);
+  });
+
+  it.each([
+    ["/", "200"],
+    ["/app", "200"],
+    ["/terminal/ws", "404"],
+    ["/app", "302 http://coolify.axion-ia.com/login"],
+  ])("🔴 port 80, %s répond « %s » avant la pose : refus", (chemin, reponse) => {
+    monde("monde", { ...NORMAL, [`direct|http://coolify.axion-ia.com${chemin}`]: reponse });
+    const r = controle("avant");
+    expect(r.code).not.toBe(0);
+    expect(r.sortie).toContain("port 80");
+  });
+
+  it.each([
+    ["un déploiement en cours", '[{"status":"in_progress"}]'],
+    ["réponse vide", ""],
+    ["réponse d'une autre forme", '{"message":"SENTINELLE"}'],
+    ["réponse illisible", "<html>"],
+  ])("🔴 %s : refus, avant le relevé et juste avant la pose", (_n, corps) => {
+    monde("monde", NORMAL);
+    expect(controle("repos").code).toBe(0);
+    writeFileSync(join(bac, "deploiements"), corps);
+    for (const action of ["avant", "repos"]) {
+      const r = controle(action);
+      expect(r.code).not.toBe(0);
+      expect(r.sortie).not.toContain("SENTINELLE");
+    }
+  });
+
+  describe("IPv6", () => {
+    const V6 = "v6|https://coolify.axion-ia.com/login";
+    const bilan = (sortie: string) => sortie.split("\n").filter((l) => l.startsWith("IPv6"));
+
+    it("runner sans IPv6 : « non vérifié », et le serveur répond pour lui-même", () => {
+      ipv6('echo "2a01:db8::1 200"');
+      avant();
+      ipv6('echo "2a01:db8::1 403"');
+      monde("monde", POSE);
+      const r = controle("apres");
+      expect(r.code).toBe(0);
+      expect(bilan(r.sortie)).toEqual([
+        "IPv6, depuis le runner : non vérifié.",
+        "IPv6, depuis le serveur lui-même : refusé, comme attendu.",
+      ]);
+      expect(r.sortie).not.toContain("2a01");
+    });
+
+    it.each(["echo aucune", "echo illisible", "exit 1", 'echo "2a01:db8::1 000"'])(
+      "« %s » : deux fois « non vérifié »",
+      (lignes) => {
+        ipv6(lignes);
+        avant();
+        monde("monde", POSE);
+        const r = controle("apres");
+        expect(r.code).toBe(0);
+        expect(bilan(r.sortie)).toEqual([
+          "IPv6, depuis le runner : non vérifié.",
+          "IPv6, depuis le serveur lui-même : non vérifié.",
+        ]);
+      },
+    );
+
+    it("🔴 la règle n'agit pas en IPv6, vu du serveur ou du runner : rouge", () => {
+      ipv6('echo "2a01:db8::1 200"');
+      avant();
+      monde("monde", POSE);
+      expect(controle("apres").code).not.toBe(0);
+      ipv6('echo "2a01:db8::1 403"');
+      monde("monde", { ...POSE, [V6]: "200" });
+      expect(controle("apres").code).not.toBe(0);
+      monde("monde", { ...POSE, [V6]: "403" });
+      const r = controle("apres");
+      expect(r.code).toBe(0);
+      expect(bilan(r.sortie)[0]).toBe("IPv6, depuis le runner : refusé, comme attendu.");
+    });
+
+    it.each(['echo "2a01:db8::1 000"', "exit 1"])(
+      "🔴 répondait avant, plus après (« %s ») : rouge",
+      (lignes) => {
+        ipv6('echo "2a01:db8::1 200"');
+        avant();
+        ipv6(lignes);
+        monde("monde", POSE);
+        expect(controle("apres").code).not.toBe(0);
+        monde("monde", NORMAL);
+        expect(controle("retour").code).not.toBe(0);
+      },
+    );
+  });
+
   it("« retour » compare sans exiger la règle", () => {
     avant();
     expect(controle("retour").code).toBe(0);
   });
 });
 
+describe("plages publiées par Cloudflare", () => {
+  const V4 = CLOUDFLARE_RANGES.filter((p) => !p.includes(":"));
+  const V6 = CLOUDFLARE_RANGES.filter((p) => p.includes(":"));
+  function comparer(v4: string | null, v6: string | null) {
+    writeFileSync(
+      join(bac, "bin/curl"),
+      `#!/usr/bin/env bash
+for a in "$@"; do case "$a" in https://www.cloudflare.com/ips-v[46]) f="$BAC/\${a##*/}" ;; esac; done
+[ -f "$f" ] || exit 22
+cat "$f"
+`,
+      { mode: 0o755 },
+    );
+    for (const [nom, t] of [
+      ["ips-v4", v4],
+      ["ips-v6", v6],
+    ] as const) {
+      rmSync(join(bac, nom), { force: true });
+      if (t !== null) writeFileSync(join(bac, nom), t);
+    }
+    return spawnSync("bash", ["scripts/ops/origine-cloudflare-plages.sh", REGLE], {
+      encoding: "utf8",
+      env: { PATH: `${bac}/bin:${process.env["PATH"]}`, BAC: bac } as never,
+    }).status;
+  }
+  it("identiques, dans un autre ordre et sans retour final : accepté", () => {
+    expect(comparer([...V4].reverse().join("\n"), V6.join("\n"))).toBe(0);
+  });
+  it.each<[string, string | null, string | null]>([
+    ["plage nouvelle", [...V4, "198.51.100.0/24"].join("\n"), V6.join("\n")],
+    ["plage IPv4 retirée", V4.slice(1).join("\n"), V6.join("\n")],
+    ["plage IPv6 retirée", V4.join("\n"), V6.slice(1).join("\n")],
+    ["liste IPv4 vide", "", V6.join("\n")],
+    ["liste IPv6 vide", V4.join("\n"), "\n"],
+    ["téléchargement impossible", V4.join("\n"), null],
+    ["autre chose qu'une liste", "<html>", V6.join("\n")],
+  ])("🔴 %s : refus", (_n, v4, v6) => {
+    expect(comparer(v4, v6)).not.toBe(0);
+  });
+});
+
+describe("accès SSH", () => {
+  const CLE = "SENTINELLE";
+  function preparer(env: Record<string, string> = {}) {
+    const outil = (nom: string, corps: string) =>
+      writeFileSync(join(bac, "bin", nom), `#!/usr/bin/env bash\n${corps}\n`, { mode: 0o755 });
+    outil("ssh", "exit 0");
+    outil("ssh-keyscan", 'echo "|1|x ssh-rsa AAAA"; echo "|1|x ssh-ed25519 BBBB"');
+    outil(
+      "ssh-keygen",
+      'read -r _ t c; echo "256 SHA256:$(printf %043d 0 | tr 0 "${c:0:1}") h ($t)"',
+    );
+    const r = spawnSync("bash", ["scripts/ci/preparer-ssh-serveur.sh"], {
+      encoding: "utf8",
+      env: {
+        PATH: `${bac}/bin:${process.env["PATH"]}`,
+        HOME: bac,
+        HETZNER_SSH_KEY: CLE,
+        HOTE: "serveur.test",
+        ...env,
+      } as never,
+    });
+    const connus = join(bac, ".ssh/known_hosts");
+    return {
+      code: r.status,
+      sortie: r.stdout + r.stderr,
+      connus: existsSync(connus) ? readFileSync(connus, "utf8") : "",
+    };
+  }
+  const EMPREINTE = `SHA256:${"B".repeat(43)}`;
+
+  it("sans empreinte attendue : comme les autres workflows", () => {
+    const r = preparer();
+    expect(r.code).toBe(0);
+    expect(r.connus.trim().split("\n")).toHaveLength(2);
+    expect(r.sortie).not.toContain(CLE);
+  });
+  it("empreinte attendue : seule la clé qui correspond est retenue", () => {
+    const r = preparer({ EMPREINTE_HOTE: EMPREINTE });
+    expect([r.code, r.connus]).toEqual([0, "|1|x ssh-ed25519 BBBB\n"]);
+  });
+  it.each([`SHA256:${"C".repeat(43)}`, "BBBB"])("🔴 empreinte « %s » : refus", (EMPREINTE_HOTE) => {
+    const r = preparer({ EMPREINTE_HOTE });
+    expect(r.code).not.toBe(0);
+    expect(r.connus).toBe("");
+  });
+  it("adresse prise dans un secret seulement, empreinte fournie, dans les deux workflows", () => {
+    for (const f of ["origine-cloudflare", "controle-production-lecture"]) {
+      const y = codeYaml(`.github/workflows/${f}.yml`);
+      expect(y).toContain("HOTE: ${{ secrets.HETZNER_HOST }}");
+      expect(y).not.toContain("VPS_HOST");
+      expect(y).toContain("EMPREINTE_HOTE: ${{ vars.EMPREINTE_HOTE_SSH }}");
+    }
+  });
+});
+
 describe("workflow", () => {
+  const etape = (nom: string) =>
+    workflow()
+      .split(/\n(?= {6}- )/)
+      .find((e) => e.includes(`- name: ${nom}\n`))!;
+  it("🔴 « etat » n'empêche jamais « retirer »", () => {
+    expect(etape("État")).toContain("continue-on-error: ${{ inputs.action == 'retirer' }}");
+    expect(etape("Retirer")).not.toMatch(/controle|plages|repos/);
+  });
+  it("🔴 plages comparées et Coolify au repos avant d'écrire", () => {
+    const y = workflow();
+    const rang = (nom: string) => y.indexOf(`- name: ${nom}\n`);
+    expect(etape("Plages Cloudflare")).toMatch(/if: inputs\.action == 'poser'\n/);
+    expect(etape("Coolify au repos")).toContain("origine-cloudflare-controle.sh repos");
+    expect(rang("Plages Cloudflare")).toBeGreaterThan(0);
+    expect(rang("Plages Cloudflare")).toBeLessThan(rang("Coolify au repos"));
+    expect(rang("Coolify au repos")).toBeLessThan(rang("Poser"));
+  });
+  it("🔴 Traefik d'essai pris par empreinte, sans l'afficher", () => {
+    expect(workflow()).toContain('image="traefik@$empreinte"');
+    expect(workflow()).not.toMatch(/traefik:v/);
+  });
   it("manuel, réservé au propriétaire, listes fermées", () => {
     const y = workflow();
     expect(y).toMatch(/^on:\n {2}workflow_dispatch:\n {4}inputs:/m);
@@ -304,7 +650,7 @@ describe("workflow", () => {
   });
   it("🔴 un contrôle en échec ou un arrêt retire le fichier, sans condition humaine", () => {
     expect(workflow()).toMatch(
-      /if: \(failure\(\) \|\| cancelled\(\)\) && steps\.poser\.outcome != '' && steps\.poser\.outcome != 'skipped'\n/,
+      /if: \(failure\(\) \|\| cancelled\(\)\) && steps\.poser\.outcome != '' && steps\.poser\.outcome != 'skipped' && steps\.confirmer\.outcome != 'success'\n/,
     );
   });
   it("aucune adresse IP du serveur, aucun redémarrage", () => {

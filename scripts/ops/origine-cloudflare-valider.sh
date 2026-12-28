@@ -68,7 +68,7 @@ verifier() { # <attendu> <port> <hôte> <origine> <libellé>
 
 for a in 203.0.113.5/32 104.16.0.5/32 131.0.75.250/32 10.99.0.5/32 2001:db8::5/128 2606:4700::5/128; do
   case "$a" in
-    *:*) $SUDO ip addr add "$a" dev lo nodad 2>/dev/null || { echo "IPv6 absent ici : cas non joué."; continue; } ;;
+    *:*) $SUDO ip addr add "$a" dev lo nodad 2>/dev/null || { echo "IPv6, essai local : non vérifié (absent de cette machine)."; continue; } ;;
     *) $SUDO ip addr add "$a" dev lo || { echo "::error::adresse d'essai impossible à poser."; exit 1; } ;;
   esac
   POSEES+=("$a")
