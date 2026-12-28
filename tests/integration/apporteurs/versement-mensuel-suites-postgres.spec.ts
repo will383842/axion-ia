@@ -478,7 +478,42 @@ describe.skipIf(!jetable)("versement mensuel : alertes, relevé, espace, sur Pos
     );
     for (const c of courriels) {
       const p = c[3] as { code: string; titre: string; cibleId: string };
-      if (p.code !== "apporteur_virement_gele") expect(p.cibleId).not.toBe(a);
+      const duGel = ["apporteur_virement_gele", "apporteur_virement_gele_echeance"];
+      if (!duGel.includes(p.code)) expect(p.cibleId).not.toBe(a);
     }
+    // La veille de la date limite (10/02) : la seconde alerte est partie, une seule fois.
+    expect(alertes("apporteur_virement_gele_echeance").filter((p) => p.cibleId === a)).toHaveLength(
+      1,
+    );
+  });
+
+  it("personne gelée proche de la date limite : une seconde alerte datée, une seule fois", async () => {
+    const a = await apporteur("2.13");
+    await commission(a, "2027-01-20", 125_000);
+    await facturer(a, "2027-01-21");
+    await viderCourriels();
+    await prisma.$transaction([
+      prisma.$executeRaw`SET LOCAL session_replication_role = replica`,
+      prisma.apporteurChangementIban.create({
+        data: {
+          id: randomUUID(),
+          apporteurId: a,
+          statut: "confirmee",
+          iban: `enc:v2:${"0".repeat(24)}:ab:${"0".repeat(32)}`,
+          ibanEmpreinte: "b".repeat(64),
+          ibanFin4: "0000",
+          origine: "console",
+          demandeeAt: le("2027-01-25"),
+          confirmeeAt: le("2027-01-25"),
+        },
+      }),
+    ]);
+    const datees = () => alertes("apporteur_virement_gele_echeance").filter((p) => p.cibleId === a);
+    await A.passerAlertesVersement(le("2027-02-01"));
+    expect(datees()).toEqual([]);
+    for (const jour of ["2027-02-05", "2027-02-08", "2027-02-10", "2027-02-14", "2027-02-19"])
+      await A.passerAlertesVersement(le(jour));
+    expect(datees()).toHaveLength(1);
+    expect(datees()[0]!.titre).toContain("10 février 2027");
   });
 });

@@ -306,7 +306,7 @@ function AccueilSimple({
   const aCommander = carteVisiteActive() || aDesFiches;
   const virementTexte = !commissions
     ? null
-    : virementGele
+    : virementGele && (prochainVirement || annonce)
       ? ACCUEIL.virementGele
       : annonce
         ? ACCUEIL.virementAnnonce(
@@ -836,6 +836,11 @@ export async function VueAccueil({
       );
     }
 
+    const compteAncien = !sectionCompte ? null : contexte.mode === "apporteur" ? (
+      <MonCompteBancaire id={dossier.id} jeton={contexte.jeton} vue={sectionCompte} />
+    ) : (
+      <CompteEtat vue={sectionCompte} />
+    );
     const encartAppelAncien =
       contexte.mode === "apporteur" ? await lireEtatEncartAvenantAppel(dossier.id) : null;
     return (
@@ -957,7 +962,7 @@ export async function VueAccueil({
         >
           {commissions ? (
             <Vignette libelle="Prochain virement" fond="bg-mocha text-mocha-fg">
-              {virementGele ? (
+              {virementGele && prochainVirement ? (
                 <p className="text-[16px]">{ACCUEIL.virementGeleCourt}</p>
               ) : prochainVirement ? (
                 <>
@@ -1107,13 +1112,14 @@ export async function VueAccueil({
         ) : null}
 
         {/* 7. Le compte bancaire, puis le contrat signé. */}
-        {sectionCompte ? (
-          contexte.mode === "apporteur" ? (
-            <MonCompteBancaire id={dossier.id} jeton={contexte.jeton} vue={sectionCompte} />
-          ) : (
-            <CompteEtat vue={sectionCompte} />
-          )
-        ) : null}
+        {/* RIB refusé : le lien « Pièces à remplacer » vise ce bloc (sinon aucune balise ajoutée). */}
+        {ribRefuse && compteAncien ? (
+          <div id="compte" className="scroll-mt-20">
+            {compteAncien}
+          </div>
+        ) : (
+          compteAncien
+        )}
         {blocEmail}
         {dossier.aContratSigne ? (
           estConsole(contexte) ? (

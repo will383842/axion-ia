@@ -113,12 +113,14 @@ export async function passerAlertesVersement(
   const bilan: BilanAlertesVersement = { mois: 0, aPart: 0 };
   if (!versementMensuelActif()) return bilan;
   const lu = await lireVersementDuMois(maintenant);
+  const gelees = [
+    ...lu.aPart.filter((x) => x.gelee).map((x) => x.piece),
+    ...lu.personnes.filter((p) => p.gelee).flatMap((p) => [...p.groupees, ...p.autres]),
+  ];
   await alerterVirementsGeles(
-    [
-      ...lu.aPart.filter((x) => x.gelee).map((x) => x.piece.apporteurId),
-      ...lu.personnes.filter((p) => p.gelee).map((p) => p.apporteurId),
-    ],
+    gelees.map((x) => x.apporteurId),
     maintenant,
+    gelees.filter((x) => !x.facturesNonCouvertes),
   );
 
   for (const piece of piecesAReglerAPart(lu, maintenant)) {

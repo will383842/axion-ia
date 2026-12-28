@@ -80,7 +80,11 @@ export async function passerRappelsPaiements(now: Date = new Date()): Promise<Bi
       now,
     );
     if (gels.size > 0) {
-      await alerterVirementsGeles([...gels.keys()], now);
+      await alerterVirementsGeles(
+        [...gels.keys()],
+        now,
+        virements.filter((v) => v.totalCents > 0 && !v.facturesNonCouvertes),
+      );
       virements = virements.filter((v) => !gels.has(v.apporteurId));
     }
     for (const v of virements) {

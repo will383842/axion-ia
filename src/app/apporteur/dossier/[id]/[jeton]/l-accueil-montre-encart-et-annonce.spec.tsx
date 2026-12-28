@@ -43,7 +43,17 @@ const h = vi.hoisted(() => ({
   encart: null as Record<string, unknown> | null,
   annonce: null as Record<string, unknown> | null,
   gele: false,
+  pieces: [] as Array<{ type: string; statut: string; motif: string | null; nomFichier: string }>,
+  compte: "absente" as "absente" | "normal",
 }));
+vi.mock("@/features/apporteurs-reseau/changement-iban-espace-lecture", () => ({
+  lireSectionCompte: vi.fn(async () => ({
+    fin4: "1234",
+    demandeId: null,
+    etat: { etat: h.compte },
+  })),
+}));
+vi.mock("./MonCompteBancaire", () => ({ MonCompteBancaire: () => <p>Mon compte bancaire</p> }));
 vi.mock("@/features/apporteurs-reseau/virement-compte", () => ({
   gelDe: vi.fn(async () => (h.gele ? { id: "d1" } : null)),
 }));
@@ -69,7 +79,7 @@ vi.mock("@/features/apporteurs-reseau/donnees", () => ({
     restreint: false,
     statut: "signe",
     aContratSigne: true,
-    pieces: [],
+    pieces: h.pieces,
   })),
   vigilanceDemandeeA: vi.fn(async () => false),
 }));
@@ -150,6 +160,8 @@ beforeEach(() => {
   h.virements = [];
   h.declarations = [];
   h.gele = false;
+  h.pieces = [];
+  h.compte = "absente";
   h.rendezVous = null;
   h.verseCentsPeriode = 0;
   h.encart = { ...EN_COURS };
@@ -194,5 +206,24 @@ describe("accueil : virements gelés par un changement de compte", () => {
     h.gele = true;
     const t = texte(await rendre());
     expect(t).not.toContain("15 janvier 2027");
+  });
+});
+
+describe("accueil : gel sans virement, et RIB refusé (fiches éteintes)", () => {
+  it("aucun virement prévu : pas de « vos virements sont en attente »", async () => {
+    h.gele = true;
+    const t = texte(await rendre());
+    expect(t).not.toContain("en attente pendant le changement de compte");
+    expect(t).not.toContain("En attente du changement de compte");
+  });
+
+  it("le lien « RIB à remplacer » a une cible sur la page", async () => {
+    h.compte = "normal";
+    h.pieces = [
+      { type: "rib", statut: "a_retransmettre", motif: "illisible", nomFichier: "r.pdf" },
+    ];
+    const html = await rendre();
+    expect(html).toContain('href="#compte"');
+    expect(html).toContain('id="compte"');
   });
 });

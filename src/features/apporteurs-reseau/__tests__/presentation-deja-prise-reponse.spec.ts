@@ -169,3 +169,19 @@ describe("renvoi d'un e-mail de réponse non parti", () => {
     expect((await renvoyerReponse("NEW", "deja_connue", options)).ok).toBe(false);
   });
 });
+
+describe("e-mail de réponse qui ne partira jamais : pas de « Renvoyer », pas de code", () => {
+  const options = { civilite: "" as const, nomFamille: "" };
+
+  it.each([
+    ["fiche-retiree", "retiré du réseau"],
+    ["retenu", "adresse est bloquée"],
+  ])("%s : dit en clair", async (envoi, attendu) => {
+    h.envoi = envoi;
+    h.ligneAttente = { id: "a" };
+    const r = await renvoyerReponse("NEW", "pas_disponible", options);
+    expect(r.ok).toBe(false);
+    expect(r.message).toContain(attendu);
+    expect(r.message).not.toContain(envoi);
+  });
+});

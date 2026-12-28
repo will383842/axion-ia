@@ -148,7 +148,7 @@ export async function verifierPassages(maintenant: Date = new Date()): Promise<P
         titre: `${ACCROCHE[nom]} : passage absent depuis plus de ${SEUIL_HEURES[nom]} h (${LIBELLE[nom]})`,
         message:
           nom === "reponses-entrantes"
-            ? `Aucun relevé réussi depuis plus de ${SEUIL_HEURES[nom]} h : les réponses par e-mail des apporteurs n'arrivent plus sur les fiches et n'arrêtent plus les relances. Vérifier l'accès Zoho Mail du worker.`
+            ? `Aucun relevé réussi depuis plus de ${SEUIL_HEURES[nom]} h : les réponses par e-mail des apporteurs n'arrivent plus sur les fiches et n'arrêtent plus les relances. Vérifier l'accès Zoho Mail du worker, puis son journal (un seul message non enregistré suffit à bloquer).`
             : dernier
               ? `Dernier passage réussi : ${dernier.toLocaleString("fr-FR", { timeZone: "Europe/Paris" })}. Au-delà de ${SEUIL_HEURES[nom]} h, plus aucun apporteur n'est facturé ni payé : vérifier le worker, Redis et Sentry.`
               : `Aucun passage réussi enregistré (premier jour, Redis vidé ou worker arrêté). Vérifier le worker, Redis et Sentry : tant qu'il ne tourne pas, plus aucun apporteur n'est facturé ni payé.`,

@@ -571,4 +571,15 @@ describe("virement gelé (changement de compte en cours)", () => {
     const apres = await passerRappelsPaiements(new Date("2026-12-28T09:00:00Z"));
     expect(apres.annonces).toBe(1);
   });
+
+  it("déjà annoncée puis gelée : plus aucun rappel, même le jour de l'échéance", async () => {
+    h.virements = [virement()];
+    await passerRappelsPaiements(new Date("2026-11-25T08:00:00Z"));
+    const avant = h.envois.length;
+    expect(avant).toBe(1);
+    gel.ids.add("a1");
+    const b = await passerRappelsPaiements(new Date("2026-12-24T08:00:00Z"));
+    expect(b.rappels).toBe(0);
+    expect(h.envois).toHaveLength(avant);
+  });
 });
