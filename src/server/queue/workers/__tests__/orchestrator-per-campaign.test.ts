@@ -18,6 +18,7 @@ const campaignUpdateMock = vi.fn();
 const contentGenJobCreateMock = vi.fn();
 const contentGenJobFindManyMock = vi.fn();
 const sweepStuckJobsMock = vi.fn();
+const drainFailedJobsMock = vi.fn();
 const contentGenJobCountMock = vi.fn();
 const contentGenJobGroupByMock = vi.fn();
 const contentGenJobAggregateMock = vi.fn();
@@ -90,7 +91,7 @@ vi.mock("@/server/content-gen/recovery/backlog-recovery", async (importOriginal)
     maxRetries: 3,
     stuckAfterMinutes: 60,
   },
-  drainFailedJobs: vi.fn(async () => ({ requeued: 0, skipped: 0 })),
+  drainFailedJobs: (...a: unknown[]) => drainFailedJobsMock(...a),
   sweepStuckJobs: (...a: unknown[]) => sweepStuckJobsMock(...a),
   sweepStrandedQualityJobs: vi.fn(async () => ({ requeued: 0, skipped: 0 })),
 }));
@@ -227,6 +228,7 @@ beforeEach(() => {
   contentGenJobCountMock.mockResolvedValue(0);
   contentGenJobFindManyMock.mockResolvedValue([]);
   sweepStuckJobsMock.mockResolvedValue({ requeued: 0, skipped: 0 });
+  drainFailedJobsMock.mockResolvedValue({ requeued: 0, skipped: 0 });
   contentGenJobGroupByMock.mockResolvedValue([]);
   contentGenJobAggregateMock.mockResolvedValue({ _sum: { costUsd: 0 }, _avg: { qualityScore: 0 } });
   cityGenerationOrderFindManyMock.mockResolvedValue([]);
@@ -384,6 +386,34 @@ describe("Orchestrator — per-campaign dailyArticles budget (Phase 4)", () => {
 
     expect(sweepStuckJobsMock.mock.calls[0]?.[2]).toBeGreaterThan(0);
   });
+
+  it.each([
+    // plafond, reportés, place du balayage, place des échecs relancés
+    [1, 1, 1, 0],
+    [15, 15, 7, 0],
+    [15, 12, 7, 3],
+  ])(
+    "plafond %i et %i reportés : balayage %i, échecs relancés %i",
+    async (cap, reportes, balayage, echecs) => {
+      const jour = await import("@/server/content-gen/plan-365/jour");
+      vi.mocked(jour.msDepuisDebutJourParis).mockReturnValueOnce(24 * 3_600_000);
+      campaignFindManyMock.mockResolvedValue([]);
+      readConfigMock.mockImplementation(async (key: string) => {
+        if (key === "daily_generation_cap") return { maxPerDay: cap };
+        if (key === "policies") return { publicationSansRelectureAutorisee: true };
+        if (key === "backlog_recovery") return { enabled: true, shareOfDailyCap: 0.5 };
+        return {};
+      });
+      contentGenJobFindManyMock.mockResolvedValue(
+        Array.from({ length: reportes }, () => ({ contentType: "landing_ville" })),
+      );
+
+      await getProcessor()(MOCK_JOB);
+
+      expect(sweepStuckJobsMock.mock.calls[0]?.[2]).toBe(balayage);
+      expect(drainFailedJobsMock.mock.calls[0]?.[2]).toBe(echecs);
+    },
+  );
 
   it("par type : les reportés sont déduits de leur type", async () => {
     const antiBurst = await import("@/server/content-gen/scheduler/anti-burst");

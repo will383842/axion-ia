@@ -23,6 +23,7 @@ import type {
   ServiceSector,
 } from "../../../../prisma/generated/client";
 import { logActivity } from "@/server/content-gen/shared/activity-log";
+import { remettreEnFileReportes } from "@/server/content-gen/campaigns/reprise-reportes";
 import { rendreFichesDesJobsAnnules } from "@/server/content-gen/quality/demande-humaine-io";
 import { retirerRegenerationQualite } from "@/server/content-gen/recovery/backlog-recovery";
 import { libererIntentionsDeJobsEcartes } from "@/server/content-gen/porte-qualite-contexte-reel-io";
@@ -729,6 +730,8 @@ export async function resumeCampaign(
     if (!reprise) throw e;
     Sentry.captureException(e, { tags: { area: "content-gen", action: "resumeCampaign" } });
   }
+  // La pause avait retiré de la file les articles reportés pour budget : ils y reviennent.
+  if (reprise?.statut === "running") await remettreEnFileReportes(id);
   // Trace de la pause (audit), au lieu d'un `pausedAt` effacé en silence.
   await noterReprise(id, reprise?.pausedAt ?? null, session.email);
   revalidatePath(adminBase());

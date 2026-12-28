@@ -961,10 +961,17 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
       requeuedToday: requeuedTodayAll,
       globalRoom: placeReprise,
     });
-    const stuck = await sweepStuckJobs(genQueue, recovery, recoveryRoom);
+    // Quand la déduction remplit le plafond, le balayage garde au moins 1 place (même à plafond 1,
+    // où la part de reprise vaut 0), sans jamais dépasser le plafond réellement consommé.
+    const deductionPleine = reportes.total > 0 && consumedToday >= capPerDay;
+    const placeBalayage = deductionPleine
+      ? Math.max(recoveryRoom, Math.min(1, placeReprise))
+      : recoveryRoom;
+    const stuck = await sweepStuckJobs(genQueue, recovery, placeBalayage);
     recoveryRoom = Math.max(0, recoveryRoom - stuck.requeued);
     globalRoom = Math.max(0, globalRoom - stuck.requeued);
-    const drained = await drainFailedJobs(genQueue, recovery, recoveryRoom);
+    // Les échecs relancés sont des articles de plus : eux respectent la déduction des reportés.
+    const drained = await drainFailedJobs(genQueue, recovery, Math.min(recoveryRoom, globalRoom));
     globalRoom = Math.max(0, globalRoom - drained.requeued);
     // La réinjection en boucle qualité ne consomme PAS le budget : elle ne
     // génère aucun contenu neuf, elle reprend l'évaluation d'un contenu déjà
