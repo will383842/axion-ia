@@ -38,7 +38,7 @@ export interface Resolution {
   page?: PageBarre;
 }
 
-/** Les quatre écrans des niveaux, chacun selon le droit que sa page exige. */
+/** Les écrans des niveaux, chacun selon le droit que sa page exige. */
 function pagesDesNiveaux(o: {
   rubriqueOuverte?: boolean;
   peutFacturer: boolean;
@@ -46,6 +46,9 @@ function pagesDesNiveaux(o: {
 }): PageBarre[] {
   if (o.rubriqueOuverte === false) return [];
   return [
+    ...(o.peutFacturer
+      ? [{ cle: "calendrier", libelle: "Calendrier", chemin: "/apporteurs/challenges/calendrier" }]
+      : []),
     ...(o.peutValiderPrime
       ? [{ cle: "origine", libelle: "Origine des ventes", chemin: "/apporteurs/ventes-origine" }]
       : []),
@@ -80,6 +83,8 @@ export function sectionsConsoleV10(o: {
   paliersActifs?: boolean;
   /** Niveaux allumés : droit « valider_prime », pour « Origine des ventes ». */
   peutValiderPrime?: boolean;
+  /** Récompenses en nature ouvertes (`challengesNatureActifs()`) : sans elles, la page est introuvable. */
+  natureActive?: boolean;
 }): ReadonlyArray<SectionBarre> {
   const pagesArgent: PageBarre[] = [
     { cle: "commissions", libelle: "Commissions", chemin: "/apporteurs/commissions" },
@@ -217,6 +222,15 @@ export function sectionsConsoleV10(o: {
       pages: [
         { cle: "challenges", libelle: "Challenges", chemin: "/apporteurs/challenges" },
         ...(o.paliersActifs ? pagesDesNiveaux(o) : []),
+        ...(o.natureActive && o.rubriqueOuverte !== false
+          ? [
+              {
+                cle: "gagnants",
+                libelle: "Gagnants et récompenses",
+                chemin: "/apporteurs/challenges/gagnants",
+              },
+            ]
+          : []),
       ],
       autres: [],
     });

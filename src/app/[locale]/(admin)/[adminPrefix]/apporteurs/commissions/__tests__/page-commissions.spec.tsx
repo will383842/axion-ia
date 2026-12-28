@@ -154,13 +154,15 @@ vi.mock("@/features/apporteurs-reseau/versements-en-examen", async (importOrigin
   lireVersementsEnExamen: async () => h.examen,
 }));
 
+import { requeteScellee } from "@/features/apporteurs-reseau/message-scelle";
+
 import PageCommissions from "../page";
 
-async function rendre(role: string, statut = "due") {
+async function rendre(role: string, statut = "due", requete: Record<string, string> = {}) {
   h.role = role;
   const el = await PageCommissions({
     params: Promise.resolve({ adminPrefix: "admin-x" }),
-    searchParams: Promise.resolve({ statut }),
+    searchParams: Promise.resolve({ statut, ...requete }),
   });
   return renderToStaticMarkup(el);
 }
@@ -176,6 +178,14 @@ beforeEach(() => {
 });
 
 describe("page des commissions", () => {
+  it("message d'adresse : affiché scellé, jamais sans sceau (recette 99, N2)", async () => {
+    const texte = "Appelez ce numero";
+    const sans = await rendre("super_admin", "due", { erreur: texte, retour: texte });
+    expect(sans).not.toContain(texte);
+    const scelle = Object.fromEntries(new URLSearchParams(requeteScellee("retour", texte)));
+    expect(await rendre("super_admin", "due", scelle)).toContain(texte);
+  });
+
   it("rôle secretaire : aucun lien vers /export ni /autofacture, mais le numéro reste lisible", async () => {
     const html = await rendre("secretaire");
     expect(html).not.toMatch(/href="[^"]*\/export/);

@@ -258,6 +258,8 @@ export function FactureFormationActions({
   const estBrouillon = statut === "brouillon";
   const estOuverte =
     statut === "emise" || statut === "partiellement_payee" || statut === "en_retard";
+  // « Payée » sans encaissement qui la couvre : l'enregistrer reste possible (le serveur l'accepte).
+  const peutEncaisser = estOuverte || (statut === "payee" && resteDuCents > 0);
   const peutAvoir = estOuverte || statut === "payee";
   const peutEnvoyer = estOuverte || statut === "payee";
 
@@ -282,7 +284,7 @@ export function FactureFormationActions({
             {isPending ? "…" : "Émettre la facture"}
           </button>
         )}
-        {estOuverte && !eteinteParAvoir && !rienAReclamer && (
+        {peutEncaisser && !eteinteParAvoir && !rienAReclamer && (
           <button
             type="button"
             onClick={() => togglePanel("paiement")}

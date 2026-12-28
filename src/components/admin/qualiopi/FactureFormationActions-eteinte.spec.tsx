@@ -55,3 +55,14 @@ describe("FactureFormationActions — plus rien à réclamer", () => {
     expect(bouton(/Émettre la facture/)).not.toBeNull();
   });
 });
+
+describe("FactureFormationActions — payée sans encaissement qui la couvre", () => {
+  it("un reste dû : « Marquer payé » proposé (lien « Ne pas virer » des commissions)", () => {
+    render(<FactureFormationActions {...props} statut="payee" />);
+    expect(bouton(/Marquer payé/)).not.toBeNull();
+  });
+  it("couverte : « Marquer payé » masqué", () => {
+    render(<FactureFormationActions {...props} statut="payee" resteDuCents={0} rienAReclamer />);
+    expect(bouton(/Marquer payé/)).toBeNull();
+  });
+});

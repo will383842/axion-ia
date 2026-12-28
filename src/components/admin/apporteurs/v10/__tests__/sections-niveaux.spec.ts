@@ -10,9 +10,10 @@ const cles = (o: Partial<Parameters<typeof sectionsConsoleV10>[0]>) =>
     .pages.map((p) => p.cle);
 
 describe("Challenges et primes : les écrans des niveaux", () => {
-  it("super administrateur : les quatre", () => {
+  it("super administrateur : les cinq", () => {
     expect(cles({ paliersActifs: true, peutFacturer: true, peutValiderPrime: true })).toEqual([
       "challenges",
+      "calendrier",
       "origine",
       "budget",
       "etat",
@@ -22,6 +23,7 @@ describe("Challenges et primes : les écrans des niveaux", () => {
   it("administrateur : sans l'origine des ventes", () => {
     expect(cles({ paliersActifs: true, peutFacturer: true })).toEqual([
       "challenges",
+      "calendrier",
       "budget",
       "etat",
       "reglages-challenges",
@@ -41,6 +43,13 @@ describe("Challenges et primes : les écrans des niveaux", () => {
     });
     expect(s.map((x) => x.cle)).toEqual(["pilotage", "challenges"]);
     expect(resoudre(s, "/apporteurs/pilotage").section.cle).toBe("pilotage");
+  });
+  it("« Gagnants et récompenses » : seulement si les lots sont ouverts, jamais rubrique fermée", () => {
+    expect(cles({ natureActive: true })).toEqual(["challenges", "gagnants"]);
+    expect(cles({ natureActive: false, paliersActifs: true })).not.toContain("gagnants");
+    expect(cles({ natureActive: true, paliersActifs: true, rubriqueOuverte: false })).toEqual([
+      "challenges",
+    ]);
   });
   it("niveaux éteints : rien de plus", () => {
     expect(cles({ peutFacturer: true, peutValiderPrime: true })).toEqual(["challenges"]);

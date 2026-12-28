@@ -3683,6 +3683,13 @@ a.admin-card-inline {
   .admin-ton-apporteurs-v10 article h2 + p {
     overflow-wrap: anywhere;
   }
+  /* Le contact et l'adresse e-mail, dans la grille de la carte. */
+  .admin-ton-apporteurs-v10 article dl > * {
+    min-width: 0;
+  }
+  .admin-ton-apporteurs-v10 article dd {
+    overflow-wrap: anywhere;
+  }
 
   .admin-ton-apporteurs-v10 > section:nth-of-type(3n + 1) {
     background-color: var(--fond-section-ivoire);
