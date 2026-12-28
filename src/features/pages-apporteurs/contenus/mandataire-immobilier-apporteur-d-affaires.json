@@ -3,8 +3,8 @@
   "misAJour": "2026-12-27",
   "titre": "Mandataire immobilier : être apporteur d'affaires ?",
   "description": "Mandataire immobilier indépendant : passer des particuliers aux dirigeants, à partir des locaux et des voisins d'entreprise que vous croisez.",
-  "h1": "Mandataire immobilier : présenter une offre aux PME ?",
-  "h1Accent": "PME",
+  "h1": "Mandataire immobilier : présenter une offre aux dirigeants ?",
+  "h1Accent": "dirigeants",
   "accroche": "Les ventes immobilières vont et viennent, tandis que les dirigeants que vous croisez pour leurs locaux restent une piste inexploitée.",
   "reponse": "Oui, si votre immatriculation est active. Vous présentez des dirigeants que vous croisez pour leurs locaux, sans lien avec vos mandats.",
   "chapo": "Vos journées se passent surtout avec des familles. Quelques rencontres, pourtant, mettent un chef d'entreprise en face de vous.",
@@ -264,7 +264,7 @@
     },
     {
       "id": "somme",
-      "intertitre": "Qu'est-ce qui vous est payé ?",
+      "intertitre": "Qu'est-ce qui vous est payé en plus de vos honoraires ?",
       "fond": "mocha",
       "bloc": {
         "type": "formule",
@@ -304,7 +304,7 @@
     "intertitre": "Quel professionnel de votre secteur visiter ?",
     "accent": "votre secteur",
     "connaissances": "Artisans du bâtiment structurés, gestionnaires de biens, promoteurs : vous travaillez déjà avec eux. Le flyer se glisse entre deux dossiers.",
-    "visites": "Vous connaissez chaque rue de votre secteur. Ajoutez les bureaux et les PME à votre parcours, avec un flyer pour chaque dirigeant rencontré."
+    "visites": "Vous connaissez chaque rue de votre secteur. Ajoutez les bureaux et les entreprises à votre parcours, avec un flyer pour chaque dirigeant rencontré."
   },
   "questionsIntertitre": "Mandataire immobilier : que veut-on savoir avant de commencer ?",
   "questions": [

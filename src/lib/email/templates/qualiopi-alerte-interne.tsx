@@ -58,7 +58,7 @@ interface Payload extends Occurrence {
 const CHEMIN_CANDIDAT = /^contacts\/commercial\/[0-9a-f-]{36}$/i;
 
 /** Un chemin d'apporteurs sûr : `apporteurs`, `apporteurs/<id>`, `apporteurs/entreprises`… */
-const CHEMIN_APPORTEURS = /^apporteurs(\/[A-Za-z0-9_-]+){0,3}$/;
+const CHEMIN_APPORTEURS = /^apporteurs(\/[A-Za-z0-9_-]+){0,3}(\?onglet=echanges)?$/;
 
 function cheminApporteurs(p: Payload): string | null {
   if (p.rubrique !== "apporteurs") return null;

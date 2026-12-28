@@ -20,6 +20,7 @@
 //   - Mount AdminSessionExpiryWarning (mitigation §3.6 — heartbeat 5min).
 // V1 visuel intact ; les ajouts sont passifs jusqu'à la PR 5/6.
 
+import { challengesPaliersActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-paliers";
 import { LIBELLE_ROLE } from "@/server/auth/garde-page";
 import type { RoleAdmin } from "@/server/auth/habilitations";
 import { compterMenu } from "@/features/console-contenus/compteurs";
@@ -142,6 +143,7 @@ import {
 
 import {
   peutAgirSurLesApporteurs,
+  peutEngager,
   peutConsulter,
   peutOuvrirRubriqueApporteurs,
 } from "@/server/auth/habilitations";
@@ -458,6 +460,9 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
         ? APPORTEURS_NAV_VIDES
         : compterApporteursNav(new Date(), {
             contrats: peutAgirSurLesApporteurs(roleSession),
+            ...(challengesPaliersActifs() && peutEngager(roleSession, "valider_prime")
+              ? { origines: true }
+              : {}),
           }).catch(() => APPORTEURS_NAV_VIDES),
       formateursFreelance
         ? compterFormateursNav({

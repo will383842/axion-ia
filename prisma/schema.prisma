@@ -16909,6 +16909,9 @@ model ApporteurMessageRecu {
   /// Réponse automatique (absence, accusé) : gardée, signalée.
   auto              Boolean  @default(false)
   createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  /// « Répondu » : posé à la main dans la console ; NULL = pas encore répondu.
+  traiteAt          DateTime? @map("traite_at") @db.Timestamptz(3)
+  traitePar         String?   @map("traite_par") @db.Uuid
 
   @@index([apporteurId, receivedAt])
   @@index([fromEmailHash])

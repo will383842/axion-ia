@@ -17,6 +17,7 @@ import { AdminBadge, AdminCard, AdminPageHeader, AdminTable } from "@/components
 import type { AdminTableColumn } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { accordsManquants } from "@/features/apporteurs-reseau/acceptation-reglement";
+import { accordRecuAction } from "@/features/apporteurs-reseau/actions-accord-recu";
 import {
   confirmerReprisePrimeAction,
   corrigerMontantPrimeAction,
@@ -79,6 +80,7 @@ const TON_STATUT: Readonly<Record<string, "neutral" | "warning" | "success" | "d
 };
 
 const MESSAGES_RETOUR: Readonly<Record<string, string>> = {
+  accord_recu: "Accord reçu par e-mail enregistré.",
   validee:
     "Prime validée : elle part au prochain passage horaire. Sans mandat accepté, ou si l'entreprise a fermé, aucune autofacture ne part : demandez sa facture à la personne.",
   refusee: "Prime refusée.",
@@ -113,6 +115,8 @@ const CONTRATS_ILLISIBLES =
   "Les avenants n'ont pas pu être lus. Rechargez la page dans un instant.";
 
 const MESSAGES_ERREUR: Readonly<Record<string, string>> = {
+  accord_recu: "L'accord n'a pas pu être enregistré. Rechargez la page et réessayez.",
+  accord_recu_case: "Cochez « J'ai son e-mail d'accord » avant d'enregistrer.",
   eteint: "La validation des primes est éteinte.",
   session: "Session expirée : reconnectez-vous.",
   role: "Seul un super administrateur peut valider ou refuser une prime.",
@@ -713,6 +717,32 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
         noms={new Map(lignes.map((l) => [l.id, l.nom || "Apporteur"]))}
         messages={MESSAGES_ERREUR}
       />
+      {peutDecider && lignes.some((l) => l.sansAccord) ? (
+        <AdminCard as="section">
+          <h2 className="mb-[var(--space-admin-2)] font-semibold">Accords pas encore donnés</h2>
+          <p className="mb-[var(--space-admin-2)] text-[length:var(--text-admin-sm)]">
+            À saisir seulement si la personne vous a écrit son accord : gardez son e-mail.
+          </p>
+          {lignes
+            .filter((l) => l.sansAccord)
+            .map((l) => (
+              <form
+                key={l.id}
+                action={accordRecuAction}
+                className="flex flex-wrap items-center gap-[var(--space-admin-2)]"
+              >
+                <input type="hidden" name="challengeId" value={id} />
+                <input type="hidden" name="apporteurId" value={l.apporteurId} />
+                <span>{l.nom || "Apporteur"}</span>
+                <label className="flex min-h-12 items-center gap-[var(--space-admin-2)]">
+                  <input type="checkbox" name="confirme" value="oui" required />
+                  J&apos;ai son e-mail d&apos;accord
+                </label>
+                <BoutonEnvoi className="admin-button-secondary">Accord reçu par e-mail</BoutonEnvoi>
+              </form>
+            ))}
+        </AdminCard>
+      ) : null}
       {enLot.size > 0 ? <FormulaireDuLot challengeId={id} /> : null}
       <AdminCard as="section">
         <AdminTable

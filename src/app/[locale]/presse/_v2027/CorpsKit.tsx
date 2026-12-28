@@ -320,7 +320,7 @@ export async function CorpsKitMedia2027() {
           <Titre niveau={2} id="t-final" texte={APPEL_FINAL_KIT.titre} />
           <p>{APPEL_FINAL_KIT.appui}</p>
           <div className="pr-act">
-            <Link className="p27-btn" href={`/fr${CHEMIN}`} prefetch={false}>
+            <Link className="pr-btn2" href={`/fr${CHEMIN}`} prefetch={false}>
               Retour à la salle de presse
             </Link>
           </div>

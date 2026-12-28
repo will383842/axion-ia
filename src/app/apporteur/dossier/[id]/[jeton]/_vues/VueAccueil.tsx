@@ -12,6 +12,7 @@
 //
 // Aucune écriture : les lecteurs appelés ici ne font que lire.
 
+import { avenantPageEnAttente } from "@/features/apporteurs-reseau/avenant-page/en-attente";
 import { lireResiliationEnCours } from "@/features/apporteurs-reseau/resiliation";
 
 import { empreinte, texteDuContrat } from "@/features/apporteurs-reseau/contrat-pdf";
@@ -188,6 +189,12 @@ function Enveloppe({
   );
 }
 
+/** La page de l'avenant qui attend une réponse (contrat d'abord), ou `null`. */
+async function avenantAOuvrir(apporteurId: string): Promise<"/avenant" | "/avenant-page" | null> {
+  if (await avenantAttend(apporteurId)) return "/avenant";
+  return (await avenantPageEnAttente(apporteurId)) ? "/avenant-page" : null;
+}
+
 /** Un avenant « proposé » attend l'accord de la personne (jamais une erreur de lecture : alors, rien). */
 async function avenantAttend(apporteurId: string): Promise<boolean> {
   try {
@@ -257,7 +264,7 @@ function AccueilSimple({
   contexte: ContexteEspace;
   vigilance: boolean;
   finLe: string | null;
-  avenantEnAttente: boolean;
+  avenantEnAttente: "/avenant" | "/avenant-page" | null;
   rappel: boolean;
   /** Une demande d'appel attend un geste (jamais en console). */
   demandeAppel: boolean;
@@ -286,7 +293,7 @@ function AccueilSimple({
   if (demandeAppel)
     lignes.push({ texte: ACCUEIL.demandeAppel, href: lienDocument(contexte, "/demandes") });
   if (avenantEnAttente)
-    lignes.push({ texte: ACCUEIL.avenant, href: lienDocument(contexte, "/avenant") });
+    lignes.push({ texte: ACCUEIL.avenant, href: lienDocument(contexte, avenantEnAttente) });
   if (vigilance) lignes.push({ texte: ACCUEIL.pieces, href: "#depot" });
   if (!dossier.ibanSaisi) lignes.push({ texte: ACCUEIL.compteBancaire, href: "#compte" });
   if (rappel) lignes.push({ texte: ACCUEIL.rappel, href: lienDocument(contexte, "/demandes") });
@@ -645,7 +652,7 @@ export async function VueAccueil({
     // MENU SIMPLIFIÉ (interrupteur des fiches) : l'accueil « Que voulez-vous faire ? ». Éteint : l'accueil d'avant.
     if (supportsFichesActifs()) {
       const avenantEnAttente =
-        contexte.mode === "apporteur" ? await avenantAttend(dossier.id) : false;
+        contexte.mode === "apporteur" ? await avenantAOuvrir(dossier.id) : null;
       const encartAppel =
         contexte.mode === "apporteur" ? await lireEtatEncartAvenantAppel(dossier.id) : null;
       // « Pour démarrer » (DS-26) : seulement chez la personne, avec SON id et SON jeton.

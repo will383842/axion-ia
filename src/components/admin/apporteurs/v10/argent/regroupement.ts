@@ -1,9 +1,10 @@
 /**
  * Console V10 — Argent : les 7 statuts de commission regroupés en 5 onglets (lecture pure).
- * À qualifier · À verser (Dues) · Suspendues (Attente vigilance) · Versées · Autres
+ * À qualifier · À verser · Suspendues (Attente vigilance) · Versées · Autres
  * (Reprises, Annulées, Retenues). Aucune commission perdue ni comptée deux fois : chaque statut
  * appartient à UN onglet. Les 7 valeurs de `?statut=` restent lisibles (anciens liens).
  */
+import { MOTS_RESEAU } from "@/features/apporteurs-reseau/mots-reseau";
 import type { StatutCommissionApporteur } from "../../../../../../prisma/generated/client";
 
 export type OngletCommissionV10 =
@@ -30,7 +31,7 @@ export const ONGLETS_V10: ReadonlyArray<{
   statuts: ReadonlyArray<StatutCommissionApporteur>;
 }> = [
   { cle: "a_qualifier", libelle: "À qualifier", statuts: ["a_qualifier"] },
-  { cle: "due", libelle: "À verser (Dues)", statuts: ["due"] },
+  { cle: "due", libelle: MOTS_RESEAU.aVerser, statuts: ["due"] },
   {
     cle: "en_attente_vigilance",
     libelle: "Suspendues (Attente vigilance)",

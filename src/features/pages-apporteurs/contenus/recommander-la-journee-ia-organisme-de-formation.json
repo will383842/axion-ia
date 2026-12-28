@@ -378,14 +378,14 @@
     "texte": "Prenez rendez-vous pour nous dire ce que sa direction vous a confié sur son organisation."
   },
   "challenges": {
-    "intertitre": "Un challenge en plus des sessions déclarées ?",
+    "intertitre": "Et un challenge autour des centres présentés ?",
     "accent": "challenge",
     "texte": "Deux centres de formation présentés, deux Journées IA payées : voilà ce qu'un challenge peut récompenser d'une prime, en plus de chaque commission. Vous lisez le règlement, puis vous choisissez de participer."
   },
   "premierClient": {
     "intertitre": "Quel organisme de formation aller voir ?",
     "accent": "aller voir",
-    "connaissances": "Celui où vous avez suivi ou animé un stage. Son responsable vous connaît et lira volontiers un flyer sur l'IA.",
+    "connaissances": "Celui où vous avez suivi ou animé un stage. Son responsable vous connaît : remettez-lui un flyer sur l'IA.",
     "visites": "Beaucoup d'organismes partagent les mêmes immeubles de bureaux. Montrez le flyer de l'audit IA : il parle d'organisation interne, pas de leurs programmes."
   },
   "questionsIntertitre": "Que demander avant de présenter un centre ?",

@@ -254,7 +254,7 @@
   "challenges": {
     "intertitre": "Quel secteur vous mènera vers un challenge ?",
     "accent": "secteur",
-    "texte": "Industrie, vigne ou services : tous les milieux comptent de la même façon dans un challenge. Une Journée IA payée y vaut autant dans un atelier que dans un bureau, prime comprise."
+    "texte": "Industrie, vigne ou services : tous les milieux comptent de la même façon pour la prime d'un challenge. Une Journée IA payée y vaut autant dans un atelier que dans un bureau."
   },
   "premierClient": {
     "intertitre": "Quel secteur visiter en premier ?",
