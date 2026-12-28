@@ -208,6 +208,26 @@ describe("la prime d'un challenge sur l'autofacture", () => {
   });
 });
 
+describe("pièce mixte : une prime retardée, l'autre jamais", () => {
+  it("la prime déjà promise fixe la date au jour d'émission : l'alerte part", async () => {
+    vi.stubEnv("APPORTEUR_VERSEMENT_MENSUEL_ENABLED", "true");
+    try {
+      promesse.payeeLe = "2026-09-01";
+      etat.apporteurs["APP1"] = { regimeTva: "franchise_293b", numeroTva: null };
+      etat.lignes = [
+        { ...prime("p1", 50_000), autofactureAttenteMotif: "adresse" },
+        prime("p2", 20_000),
+      ];
+      expect(await facturerApporteur("APP1", MARDI)).toMatchObject({ ok: true, commissions: 2 });
+      expect(captures.donnees[0]!["dateEcheance"]).toBe("6 octobre 2026");
+      const codes = vi.mocked(enqueueEmail).mock.calls.map((c) => (c[3] as { code?: string }).code);
+      expect(codes).toContain("apporteur_prime_echeance");
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+});
+
 describe("prime due sans mandat : aucune autofacture ne la prend", () => {
   const sansMandat = () => ({
     ...prime("P0", 12_300),

@@ -59,7 +59,12 @@ describe.skipIf(!jetable)("échéance d'une prime sur Postgres réel", () => {
   const ids: string[] = [];
 
   /** Challenge + prime validée + commission ; rend l'identifiant de la commission. */
-  async function semer(numero: string, reglement: string, emise: Date): Promise<string> {
+  async function semer(
+    numero: string,
+    reglement: string,
+    emise: Date,
+    preuves: typeof PREUVES = PREUVES,
+  ): Promise<string> {
     const challengeId = randomUUID();
     const primeId = randomUUID();
     ids.push(challengeId);
@@ -87,7 +92,7 @@ describe.skipIf(!jetable)("échéance d'une prime sur Postgres réel", () => {
         statut: "validee",
         atteintLe: new Date("2026-12-10"),
         nbJournees: 10,
-        preuves: PREUVES,
+        preuves,
       },
     });
     const c = await prisma.commissionApporteur.create({
@@ -231,5 +236,56 @@ describe.skipIf(!jetable)("échéance d'une prime sur Postgres réel", () => {
     await prisma.commissionApporteur.update({ where: { id }, data: { factureId: versement.id } });
     // Neuvième Journée payée le 05/01 : promis le 04/02, déjà passé le 16/02.
     expect(await echeances(id, "ESSAI-4", le)).toEqual(["16 février 2027"]);
+  });
+
+  it("décembre : dixième payée le 12/12, facture du 08/01, échéance au 11/01, relevé compris", async () => {
+    const le = new Date("2027-01-08T09:00:00Z");
+    const payees = PREUVES.map((p) => ({ ...p, payeeIntegralementLe: "2026-12-12" }));
+    const id = await semer("ESSAI-5", REGLEMENT, le, payees);
+    expect(await echeances(id, "ESSAI-5", le)).toEqual(["11 janvier 2027"]);
+  });
+
+  it("dix factures du même jour : la même échéance, quel que soit l'ordre enregistré", async () => {
+    const le = new Date("2027-02-01T09:00:00Z");
+    // La dixième par numéro (FA-9) est la dernière payée, le 20/01 : promis le 19/02.
+    const memeJour = PREUVES.map((p) => ({ ...p, jourFacture: "2026-12-04" }));
+    const melange = [memeJour[9]!, ...memeJour.slice(0, 9)];
+    const a = await semer("ESSAI-6", REGLEMENT, le, memeJour);
+    const b = await semer("ESSAI-7", REGLEMENT, le, melange);
+    expect(await echeances(a, "ESSAI-6", le)).toEqual(["19 février 2027"]);
+    expect(await echeances(b, "ESSAI-7", le)).toEqual(["19 février 2027"]);
+  });
+
+  it("niveau 2 sauté : la facture du niveau 3 garde la date du niveau 2", async () => {
+    const le = new Date("2027-01-25T09:00:00Z");
+    const id = await semer("ESSAI-8", REGLEMENT, le);
+    const { factureId: primeId } = await prisma.commissionApporteur.findUniqueOrThrow({
+      where: { id },
+    });
+    const { challengeId } = await prisma.challengePrime.findUniqueOrThrow({
+      where: { id: primeId },
+    });
+    await prisma.challengePalier.createMany({
+      data: [5, 9, 10].map((seuilJournees, i) => ({
+        challengeId,
+        rang: i + 1,
+        seuilJournees,
+        montantHtCents: 1_000 * (i + 1),
+        libelle: `Niveau ${i + 1}`,
+      })),
+    });
+    await prisma.challengePrime.update({
+      where: { id: primeId },
+      data: { montantHtCents: 1_000 },
+    });
+    await prisma.challengePrimeVersement.create({
+      data: { primeId, palierRang: 1, montantHtCents: 400, statut: "validee" },
+    });
+    const v = await prisma.challengePrimeVersement.create({
+      data: { primeId, palierRang: 3, montantHtCents: 600 },
+    });
+    await prisma.commissionApporteur.update({ where: { id }, data: { factureId: v.id } });
+    // Niveau 2 : neuvième Journée payée le 05/01, promis le 04/02 (le niveau 3 : 19/02).
+    expect(await echeances(id, "ESSAI-8", le)).toEqual(["4 février 2027"]);
   });
 });

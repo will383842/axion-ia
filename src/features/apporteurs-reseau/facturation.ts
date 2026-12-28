@@ -829,8 +829,10 @@ async function signalerEcheancePrime(e: {
   maintenant: Date;
 }): Promise<void> {
   try {
-    // Date figée (facture retardée par l'apporteur) : elle fait foi, rien n'est à virer « tout de suite ».
-    const passee = e.echeanceFigee ? undefined : e.primes.find((p) => p.depassee);
+    // Date figée (facture retardée par l'apporteur) : elle fait foi. Encore à venir, rien n'est à virer
+    // « tout de suite » ; au jour de l'émission (prime jamais retardée sur la même pièce), l'alerte part.
+    const reportee = !!e.echeanceFigee && jourParis(e.echeanceFigee) > jourParis(e.maintenant);
+    const passee = reportee ? undefined : e.primes.find((p) => p.depassee);
     const illisible = e.primes.some((p) => !p.promise);
     if (!passee && !illisible) return;
     const jobId = `apporteur-prime-echeance-${e.numero}`;

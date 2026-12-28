@@ -13,7 +13,11 @@ import { prisma } from "@/lib/prisma";
 
 import { ECHEANCE_JOURS, jourParis } from "./autofacture-donnees";
 import { paiementIntegralLe, paiementsIntegrauxParFacture } from "./paiement-integral";
-import { estPrimeChallenge, facturesClientDesLignes } from "./prime-challenge";
+import {
+  estPrimeChallenge,
+  facturesClientDesLignes,
+  STATUTS_VERSEMENT_ENGAGE,
+} from "./prime-challenge";
 import { dateLimite } from "./versement-mensuel-regles";
 
 const MOIS = [
@@ -42,6 +46,8 @@ const ORDRE_DE_PAIEMENT = /se comptent dans l['’]ordre où elles sont payées/
 
 export interface PreuveDePrime {
   journees?: number;
+  jourFacture?: string;
+  numero?: string;
   payeeIntegralementLe?: string | null;
 }
 
@@ -50,6 +56,27 @@ const jourEnDate = (jour: string, plus = 0): Date => {
   const [a, m, j] = jour.split("-").map(Number);
   return midi(a!, m!, j! + plus);
 };
+
+const payeLe = (p: PreuveDePrime): string => p.payeeIntegralementLe ?? "9";
+
+/** L'ordre des paiements : le même jour, la date rendue est la même. */
+const parPaiement = (preuves: readonly PreuveDePrime[]): PreuveDePrime[] =>
+  [...preuves].sort((a, b) => payeLe(a).localeCompare(payeLe(b)));
+
+/**
+ * L'ordre des factures : leur jour, puis leur NUMÉRO. Les preuves sont enregistrées par jour puis par
+ * identifiant tiré au hasard : deux factures du même jour y sont dans un ordre qui ne dit rien.
+ * Une preuve sans jour de facture (essais) : l'ordre reçu.
+ */
+function parFacture(preuves: readonly PreuveDePrime[]): readonly PreuveDePrime[] {
+  if (preuves.some((p) => !p.jourFacture)) return preuves;
+  return [...preuves].sort(
+    (a, b) =>
+      a.jourFacture!.localeCompare(b.jourFacture!) ||
+      (a.numero ?? "").localeCompare(b.numero ?? "", "fr", { numeric: true }) ||
+      payeLe(a).localeCompare(payeLe(b)),
+  );
+}
 
 /** Le jour de paiement de la Journée qui atteint le seuil dans cet ordre ; `null` s'il manque. */
 function jourDuSeuil(preuves: readonly PreuveDePrime[], seuil: number): string | null {
@@ -87,12 +114,10 @@ export function datePromise(
   const delai = DELAI.exec(texte);
   const dix = delai ? null : DIX_DU_MOIS_SUIVANT.exec(texte);
   if (delai || dix) {
-    const parPaiement = [...preuves].sort((a, b) =>
-      (a.payeeIntegralementLe ?? "9").localeCompare(b.payeeIntegralementLe ?? "9"),
-    );
-    // « La dixième Journée » : la dixième payée, ou la dixième facturée (ordre des preuves). Le règlement
-    // qui ne choisit pas se lit dans les deux sens : on retient la date la plus proche.
-    const ordres = ORDRE_DE_PAIEMENT.test(texte) ? [parPaiement] : [parPaiement, preuves];
+    // « La dixième Journée » : la dixième payée, ou la dixième facturée. Le règlement qui ne choisit pas
+    // se lit dans les deux sens : on retient la date la plus proche.
+    const payees = parPaiement(preuves);
+    const ordres = ORDRE_DE_PAIEMENT.test(texte) ? [payees] : [payees, parFacture(preuves)];
     const jours = ordres.map((o) => jourDuSeuil(o, seuil));
     if (jours.some((j) => j === null)) return null;
     const premier = (jours as string[]).sort()[0]!;
@@ -143,28 +168,34 @@ async function lirePrime(id: string) {
     select: { reglement: true, seuil: true, debutLe: true },
   });
   if (!challenge) return null;
-  let seuil = challenge.seuil;
+  let seuils = [challenge.seuil];
   if (versement) {
-    const palier = await prisma.challengePalier.findFirst({
+    const rang = versement.palierRang;
+    const paliers = await prisma.challengePalier.findMany({
       where: {
         challengeId: prime.challengeId,
-        versionReglement: versement.versionReglement ?? 1,
-        rang: versement.palierRang,
+        versionReglement: versement.versionReglement ?? prime.versionReglement ?? 1,
+        rang: { lte: rang },
       },
-      select: { seuilJournees: true },
+      select: { rang: true, seuilJournees: true },
     });
-    if (!palier) return null;
-    seuil = palier.seuilJournees;
+    if (!paliers.some((p) => p.rang === rang)) return null;
+    // Les niveaux sautés sont payés par cette ligne : chacun garde sa date, comme sur une facture reçue.
+    const engages = await prisma.challengePrimeVersement.findMany({
+      where: {
+        primeId: prime.id,
+        statut: { in: [...STATUTS_VERSEMENT_ENGAGE] },
+        palierRang: { lt: rang },
+      },
+      select: { palierRang: true },
+    });
+    const dejaPaye = Math.max(0, ...engages.map((v) => v.palierRang));
+    seuils = paliers.filter((p) => p.rang > dejaPaye).map((p) => p.seuilJournees);
   }
   const preuves = Array.isArray(prime.preuves) ? (prime.preuves as unknown as PreuveDePrime[]) : [];
-  const paye = jourDuSeuil(
-    [...preuves].sort((a, b) =>
-      (a.payeeIntegralementLe ?? "9").localeCompare(b.payeeIntegralementLe ?? "9"),
-    ),
-    seuil,
-  );
+  const paye = jourDuSeuil(parPaiement(preuves), Math.min(...seuils));
   return {
-    promise: datePromise(challenge.reglement, preuves, seuil),
+    promise: plusAncien(seuils.map((s) => datePromise(challenge.reglement, preuves, s))),
     seuilPayeLe: paye ? jourEnDate(paye) : null,
     reglementSeul: !(challenge.debutLe && challenge.debutLe.getUTCFullYear() >= 2027),
   };

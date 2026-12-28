@@ -25,6 +25,29 @@ describe("date promise par le règlement", () => {
     expect(jour(datePromise(r, tardive, 2))).toBe("2027-02-19");
   });
 
+  it("factures du même jour : la même date, quel que soit l'ordre des preuves", () => {
+    const r = "Versée au plus tard 30 jours après le paiement intégral de la deuxième Journée.";
+    const f = (numero: string, paye: string) => ({
+      ...preuve(paye),
+      numero,
+      jourFacture: "2027-01-04",
+    });
+    // Par numéro : 9 (payée le 10/02), 10 (payée le 20/01), 11 (payée le 05/01).
+    const [a, b, c] = [f("F-9", "2027-02-10"), f("F-10", "2027-01-20"), f("F-11", "2027-01-05")];
+    const ordres = [
+      [a, b, c],
+      [a, c, b],
+      [b, a, c],
+      [b, c, a],
+      [c, a, b],
+      [c, b, a],
+    ];
+    // Deuxième payée : 20/01. Deuxième facturée : F-10, payée le 20/01 aussi.
+    expect(new Set(ordres.map((o) => jour(datePromise(r, o, 2))))).toEqual(new Set(["2027-02-19"]));
+    // Troisième payée : 10/02 (12/03). Troisième facturée : F-11, payée le 05/01 (04/02) : la plus proche.
+    expect(new Set(ordres.map((o) => jour(datePromise(r, o, 3))))).toEqual(new Set(["2027-02-04"]));
+  });
+
   it("suit l'ordre des paiements quand le règlement le dit", () => {
     const r =
       "Il est versé au plus tard 35 jours après le paiement en entier de la Journée qui le fait atteindre, ou 65 jours après la remise du dernier rapport. Les Journées se comptent dans l’ordre où elles sont payées en entier.";
