@@ -222,3 +222,30 @@ describe("useTurnstileToken — ce dont dépendent les autres formulaires", () =
     await act(async () => expect(await hook.attendreJeton()).toBe(""));
   });
 });
+
+describe("candidature à une offre — le fichier perdu est nommé", () => {
+  it.each([
+    [["cv"], /Votre CV n'a pas pu être joint/],
+    [["photo"], /Votre photo n'a pas pu être jointe/],
+    [["cv", "photo"], /Votre CV et votre photo n'ont pas pu être joints/],
+  ])("🔴 %s", async (joints, attendu) => {
+    action.mockResolvedValue({ ok: true, applicationId: "ref", fichiersNonEnregistres: true });
+    const { container } = render(
+      <JobApplicationForm
+        requiresDriverLicense={false}
+        requiresVehicle={false}
+        screeningQuestions={[]}
+      />,
+    );
+    await avancer(0);
+    for (const nom of joints) {
+      const champ = container.querySelector<HTMLInputElement>(`input[type="file"][id*="${nom}"]`)!;
+      fireEvent.change(champ, { target: { files: [new File(["x"], `${nom}.bin`)] } });
+    }
+    fireEvent.click(screen.getAllByRole("checkbox", { name: /étud/i })[0]!);
+    fireEvent.submit(container.querySelector("form")!);
+    act(() => rendus[0]!.callback("jeton"));
+    await avancer(200);
+    expect(screen.getByRole("status").textContent).toMatch(attendu);
+  });
+});

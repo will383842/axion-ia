@@ -19,7 +19,7 @@ import {
 } from "@/server/email-manuel/trace-refus";
 import { getClientIp } from "@/lib/client-ip";
 import { adminPath } from "@/lib/admin-path";
-import { EVENEMENT_MARQUE } from "@/lib/careers/antispam-non-verifie";
+import { EVENEMENTS_VERIFICATION, resteNonVerifiee } from "@/lib/careers/antispam-non-verifie";
 import { estSuperAdmin } from "@/server/auth/habilitations";
 import { deleteCv } from "@/server/careers/cv-storage";
 import { supprimerVideosCandidature } from "@/server/careers/videos-candidat";
@@ -334,7 +334,7 @@ export async function getApplicationDetailAction(id: string): Promise<JobApplica
   const acteur = await requireAdminRead();
   const a = await prisma.jobApplication.findUnique({
     where: { id },
-    include: { events: { where: EVENEMENT_MARQUE, select: { id: true }, take: 1 } },
+    include: { events: EVENEMENTS_VERIFICATION },
   });
   if (!a) return null;
   // 🔑 La TRACE, pas la liste de rôles, est ce qui rend cet accès défendable
@@ -405,7 +405,7 @@ export async function getApplicationDetailAction(id: string): Promise<JobApplica
     hiredAt: a.hiredAt,
     trainerId: a.trainerId,
     needsAttention: a.needsAttention,
-    antispamNonVerifie: (a.events?.length ?? 0) > 0,
+    antispamNonVerifie: resteNonVerifiee(a.events ?? []),
     locale: a.locale,
     submittedAt: a.submittedAt,
   };

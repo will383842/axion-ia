@@ -39,8 +39,12 @@ export function dossiersNonVerifies() {
   } satisfies Prisma.JobApplicationWhereInput;
 }
 
-/** Ajouté au résumé quand le volume a fait écarter le CV ou la photo. */
-export const RESUME_FICHIERS_ECARTES = " CV et photo NON enregistrés (volume) : à redemander.";
+/** Ajouté au résumé quand le CV ou la photo n'ont pas été gardés. `quoi` : « CV », « photo »… */
+export function resumeFichiersEcartes(quoi: string): string {
+  const accord =
+    quoi === "photo" ? "NON enregistrée" : quoi === "CV" ? "NON enregistré" : "NON enregistrés";
+  return ` ${quoi.charAt(0).toUpperCase()}${quoi.slice(1)} ${accord} (envois sans vérification) : à redemander.`;
+}
 
 /** Sur la fiche, tant que le dossier porte la marque. */
 export const EFFET_D_UNE_ACTION =

@@ -20,9 +20,30 @@ const m = vi.hoisted(() => ({
   ip: vi.fn(),
   somme: vi.fn(),
   compter: vi.fn(),
+  octetsHeure: vi.fn(),
+  horsTransaction: vi.fn(),
+  rattache: vi.fn(),
+  effacer: vi.fn(),
+  quota: vi.fn(),
 }));
 
-vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: m.cadence }));
+vi.mock("@/lib/rate-limit", () => ({
+  checkRateLimit: m.cadence,
+  attenteBornee: <T>(p: Promise<T>) => p,
+}));
+vi.mock("@/lib/redis", () => ({
+  redis: {
+    pipeline: () => {
+      let octets = 0;
+      const pipe = {
+        incrby: (_c: string, n: number) => ((octets = n), pipe),
+        expire: () => pipe,
+        exec: async () => [[null, await m.octetsHeure(octets)]],
+      };
+      return pipe;
+    },
+  },
+}));
 vi.mock("@/lib/turnstile", () => ({ verifyTurnstile: m.verifier }));
 vi.mock("@/lib/client-ip", () => ({ getClientIp: m.ip }));
 vi.mock("@/lib/prisma", () => {
@@ -33,9 +54,11 @@ vi.mock("@/lib/prisma", () => {
   return {
     prisma: {
       ...tx,
+      jobApplicationEvent: { create: m.horsTransaction },
       jobOffer: { findUnique: vi.fn(async () => null) },
       jobApplication: {
         ...tx.jobApplication,
+        findFirst: m.rattache,
         findUnique: m.deja,
         findMany: async () => [],
         aggregate: m.somme,
@@ -48,7 +71,7 @@ vi.mock("@/lib/prisma", () => {
 });
 vi.mock("@/server/careers/cv-storage", () => ({
   storeCv: m.ranger,
-  deleteCv: vi.fn(),
+  deleteCv: m.effacer,
   CV_MAX_BYTES: 8 * 1024 * 1024,
   CV_ALLOWED_EXTENSIONS: [".pdf", ".doc", ".docx"] as const,
   CV_ALLOWED_MIME: ["application/pdf"] as const,
@@ -70,7 +93,7 @@ vi.mock("@/lib/consents", () => ({
 }));
 vi.mock("@/lib/admin-path", () => ({ adminPath: () => "/admin" }));
 
-import { MARQUE_ANTISPAM } from "@/lib/careers/antispam-non-verifie";
+import { dossiersNonVerifies, MARQUE_ANTISPAM } from "@/lib/careers/antispam-non-verifie";
 import { submitJobApplicationAction } from "../actions";
 
 function formulaire(champs: Record<string, string> = {}): FormData {
@@ -109,6 +132,8 @@ beforeEach(() => {
   m.ip.mockResolvedValue("203.0.113.9");
   m.somme.mockResolvedValue({ _sum: { cvSizeBytes: 0 } });
   m.compter.mockResolvedValue(0);
+  m.octetsHeure.mockImplementation(async (n: number) => n);
+  m.rattache.mockResolvedValue(null);
 });
 
 describe("vérification anti-spam absente, refusée ou en panne", () => {
@@ -152,7 +177,7 @@ describe("vérification anti-spam absente, refusée ou en panne", () => {
     expect(m.notify).not.toHaveBeenCalled();
   });
 
-  it("🔴 son compteur est à part, aussi large que celui d'un envoi vérifié (8 par heure)", async () => {
+  it("🔴 son compteur est à part, plus large que celui d'un envoi vérifié (30 contre 8)", async () => {
     await envoyer();
     const nonVerifie = compteur(":non-verifie:")!;
     m.cadence.mockClear();
@@ -160,7 +185,7 @@ describe("vérification anti-spam absente, refusée ou en panne", () => {
     await envoyer();
     const verifie = compteur(":accepted:")!;
     expect(compteur(":non-verifie:")).toBeUndefined();
-    expect(nonVerifie).toEqual({ limit: 8, windowSec: 3600 });
+    expect(nonVerifie).toEqual({ limit: 30, windowSec: 3600 });
     expect(verifie).toEqual({ limit: 8, windowSec: 3600 });
   });
 
@@ -244,7 +269,7 @@ describe("un robot ne contourne pas la limite et ne remplit pas le disque", () =
   it.each([
     ["le volume gardé", () => m.somme.mockResolvedValue({ _sum: { cvSizeBytes: 2 * 1024 ** 3 } })],
     ["les photos gardées", () => m.compter.mockResolvedValue(500)],
-    ["le nombre de dépôts de l'heure", () => refuser("fichiers-antispam")],
+    ["le volume reçu dans l'heure", () => m.octetsHeure.mockResolvedValue(200 * 1024 ** 2 + 1)],
   ])("🔴 %s au-delà du seuil : enregistrée SANS le fichier, et dit", async (_nom, preparer) => {
     preparer();
     expect(await envoyer(avecCv())).toEqual({
@@ -303,5 +328,180 @@ it("🔴 double envoi simultané, le premier non vérifié : le second ne promet
     ok: true,
     applicationId: envoiId,
     antispamNonVerifie: true,
+  });
+});
+
+const nieme = (n: number) =>
+  m.cadence.mockImplementation(async (cle: string) => ({
+    allowed: true,
+    count: cle.includes(":non-verifie:") ? n : 1,
+  }));
+const photo = () =>
+  new File([new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0, 0, 0, 0, 0])], "moi.jpg", {
+    type: "image/jpeg",
+  });
+const textesAlerte = () =>
+  m.notify.mock.calls
+    .filter((c) => c[0].category === "MONITORING_ALERT")
+    .map((c) => String(c[0].payload.details.legacyBody));
+
+describe("compteurs par connexion", () => {
+  it("🔴 deux adresses VÉRIFIÉES du même /64 ne partagent pas leur limite", async () => {
+    m.verifier.mockResolvedValue(true);
+    m.ip.mockResolvedValue("2001:db8:1:2::1");
+    await envoyer();
+    m.ip.mockResolvedValue("2001:db8:1:2::2");
+    await envoyer();
+    expect(clesDes(":accepted:")).toEqual([
+      "job-application:accepted:2001:db8:1:2::1",
+      "job-application:accepted:2001:db8:1:2::2",
+    ]);
+  });
+
+  it("le 8e envoi non vérifié garde son fichier", async () => {
+    nieme(8);
+    expect(await envoyer(avecCv())).not.toHaveProperty("fichiersNonEnregistres");
+    expect(m.ranger).toHaveBeenCalledTimes(1);
+  });
+
+  it("🔴 le 9e est enregistré SANS fichier, et c'est dit", async () => {
+    nieme(9);
+    expect(await envoyer(avecCv())).toMatchObject({ ok: true, fichiersNonEnregistres: true });
+    expect(m.ranger).not.toHaveBeenCalled();
+    expect(m.creer).toHaveBeenCalledTimes(1);
+  });
+
+  it("le 9e sans pièce jointe : rien à annoncer", async () => {
+    nieme(9);
+    expect(await envoyer()).not.toHaveProperty("fichiersNonEnregistres");
+  });
+});
+
+describe("fichiers écartés", () => {
+  it("🔴 la photo aussi est écartée, sans garder son nom", async () => {
+    refuser("aucun");
+    m.octetsHeure.mockResolvedValue(201 * 1024 ** 2);
+    const fd = formulaire();
+    fd.set("photo", photo());
+    expect(await envoyer(fd)).toMatchObject({ fichiersNonEnregistres: true });
+    expect(m.ranger).not.toHaveBeenCalled();
+    expect(m.creer.mock.calls[0]![0].data).toMatchObject({
+      photoStoragePath: null,
+      photoOriginalName: null,
+      photoMimeType: null,
+    });
+    expect(m.consigner.mock.calls[0]![0].data.summary).toContain("Photo NON enregistrée");
+    expect(m.notify.mock.calls.at(-1)![0].payload).toMatchObject({ fichiersEcartes: true });
+  });
+
+  it("le journal nomme le CV seul", async () => {
+    nieme(9);
+    await envoyer(avecCv());
+    expect(m.consigner.mock.calls[0]![0].data.summary).toContain("CV NON enregistré (");
+  });
+
+  it("un fichier refusé rend ses octets au compte de l'heure", async () => {
+    m.octetsHeure.mockResolvedValue(201 * 1024 ** 2);
+    await envoyer(avecCv());
+    const [pris, rendu] = m.octetsHeure.mock.calls.map((c) => c[0] as number);
+    expect(rendu).toBe(-pris!);
+  });
+
+  it("Redis muet sur le volume de l'heure : le fichier est gardé", async () => {
+    m.octetsHeure.mockRejectedValue(new Error("x"));
+    await envoyer(avecCv());
+    expect(m.ranger).toHaveBeenCalledTimes(1);
+  });
+
+  it("🔴 une rafale n'annonce pas un disque plein, et a son propre quota du jour", async () => {
+    m.octetsHeure.mockResolvedValue(201 * 1024 ** 2);
+    await envoyer(avecCv());
+    expect(textesAlerte()).toEqual([expect.stringContaining("rafale")]);
+    expect(textesAlerte()[0]).not.toContain("seuil atteint");
+    expect(clesDes("volume-antispam")).toEqual(["job-application:volume-antispam:frein"]);
+    expect(compteur("volume-antispam")).toEqual({ limit: 1, windowSec: 86_400 });
+  });
+
+  it("alerte déjà partie aujourd'hui : pas de seconde", async () => {
+    refuser("volume-antispam");
+    m.somme.mockResolvedValue({ _sum: { cvSizeBytes: 3 * 1024 ** 3 } });
+    await envoyer(avecCv());
+    expect(textesAlerte()).toEqual([]);
+  });
+
+  it("🔴 seuls les dossiers non vérifiés et sans action de l'équipe comptent", async () => {
+    await envoyer(avecCv());
+    expect(m.somme.mock.calls[0]![0].where).toEqual(dossiersNonVerifies());
+    expect(m.compter.mock.calls[0]![0].where).toEqual({
+      ...dossiersNonVerifies(),
+      photoStoragePath: { not: null },
+    });
+    expect(JSON.stringify(dossiersNonVerifies())).toContain('"none":{"authorId":{"not":null}}');
+  });
+
+  it("🔴 la marque s'écrit DANS la transaction de la candidature", async () => {
+    await envoyer();
+    expect(m.consigner).toHaveBeenCalledTimes(1);
+    expect(m.horsTransaction).not.toHaveBeenCalled();
+  });
+
+  it("🔴 un renvoi redit que le fichier n'a pas été gardé", async () => {
+    m.deja.mockResolvedValue({ id: "app-1", events: [{ meta: { fichiersEcartes: true } }] });
+    const fd = formulaire({ envoiId: "3f0c1c1e-8a55-4a0e-9d5b-0d7a3c1b2e4f" });
+    expect(await envoyer(fd)).toMatchObject({ fichiersNonEnregistres: true });
+  });
+
+  it("🔴 incident après l'enregistrement : l'écran dit quand même le fichier manquant", async () => {
+    nieme(9);
+    m.notify.mockImplementation(() => {
+      throw new Error("x");
+    });
+    expect(await envoyer(avecCv())).toMatchObject({ ok: true, fichiersNonEnregistres: true });
+  });
+});
+
+describe("enregistrement en échec : les fichiers de cet envoi", () => {
+  const avecDeux = () => {
+    const fd = avecCv();
+    fd.set("photo", photo());
+    return fd;
+  };
+  beforeEach(() => {
+    m.ranger.mockImplementation(async (_b: unknown, nom: string) => `/var/data/cv/x/${nom}`);
+    m.creer.mockRejectedValue(new Error("x"));
+  });
+  const effaces = () => m.effacer.mock.calls.map((c) => c[0]);
+
+  it.each([[true], [false]])("🔴 effacés (vérifié : %s)", async (verifie) => {
+    m.verifier.mockResolvedValue(verifie);
+    expect((await envoyer(avecDeux())).ok).toBe(false);
+    expect(effaces()).toEqual(["/var/data/cv/x/cv.pdf", "/var/data/cv/x/moi.jpg"]);
+  });
+
+  it("🔴 un dossier les porte (écriture passée, réponse perdue) : gardés", async () => {
+    m.rattache.mockResolvedValue({ id: "app-1" });
+    await envoyer(avecDeux());
+    expect(m.effacer).not.toHaveBeenCalled();
+  });
+
+  it("base muette et doute sur l'écriture : gardés", async () => {
+    m.rattache.mockRejectedValue(new Error("x"));
+    await envoyer(avecDeux());
+    expect(m.effacer).not.toHaveBeenCalled();
+  });
+
+  it("🔴 base injoignable, rien n'a pu être écrit : effacés", async () => {
+    m.creer.mockRejectedValue(Object.assign(new Error("x"), { code: "P1001" }));
+    m.rattache.mockRejectedValue(new Error("x"));
+    await envoyer(avecDeux());
+    expect(effaces()).toHaveLength(2);
+  });
+
+  it("🔴 la photo ne s'écrit pas : le CV déjà écrit est effacé", async () => {
+    m.ranger
+      .mockResolvedValueOnce("/var/data/cv/x/cv.pdf")
+      .mockRejectedValueOnce(new Error("plein"));
+    expect((await envoyer(avecDeux())).ok).toBe(false);
+    expect(effaces()).toEqual(["/var/data/cv/x/cv.pdf"]);
   });
 });

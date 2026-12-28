@@ -66,7 +66,7 @@ import {
   EVENEMENT_MARQUE,
   MARQUE_ANTISPAM,
   RESUME_ANTISPAM_NON_VERIFIE,
-  RESUME_FICHIERS_ECARTES,
+  resumeFichiersEcartes,
 } from "@/lib/careers/antispam-non-verifie";
 
 /**
@@ -163,6 +163,10 @@ const appSchema = z.object({
 });
 
 const PHOTO_MAX_BYTES = 5 * 1024 * 1024; // 5 Mo
+
+/** Envois sans vérification anti-spam, par connexion et par heure. */
+const ENVOIS_NON_VERIFIES_AVEC_FICHIER = 8;
+const ENVOIS_NON_VERIFIES_PAR_HEURE = 30;
 
 /** Validation photo (optionnelle) : taille + magic-bytes JPEG/PNG/WebP. */
 function validatePhoto(file: File, buf: Buffer): string | null {
@@ -470,11 +474,15 @@ export async function submitJobApplicationAction(
   // d'affilée reste confortable), très en dessous de ce qui rendrait le spam
   // rentable une fois le captcha franchi.
   //
-  // Un envoi non vérifié a son propre compteur, aussi large : derrière un réseau qui filtre
-  // Cloudflare, plusieurs vraies personnes le partagent. Le disque est protégé au §7ter bis.
+  // Un envoi vérifié se compte par adresse EXACTE : en IPv6, les personnes d'une même école ou
+  // agence partagent un /64 et ne doivent pas se bloquer entre elles.
+  //
+  // Un envoi non vérifié a son propre compteur, par connexion, et plus large : derrière un réseau
+  // qui filtre Cloudflare, plusieurs vraies personnes le partagent. Au-delà de 8 dans l'heure, la
+  // candidature est encore enregistrée, mais SANS fichier ; au-delà de 30, elle est refusée.
   const accepted = await checkRateLimit(
-    `job-application:${verifie ? "accepted" : "non-verifie"}:${connexion}`,
-    { limit: 8, windowSec: 3600 },
+    verifie ? `job-application:accepted:${ip}` : `job-application:non-verifie:${connexion}`,
+    { limit: verifie ? 8 : ENVOIS_NON_VERIFIES_PAR_HEURE, windowSec: 3600 },
   );
   if (!accepted.allowed)
     return {
@@ -483,10 +491,17 @@ export async function submitJobApplicationAction(
         "Plusieurs candidatures ont déjà été envoyées dans l'heure depuis cette connexion. Votre saisie est gardée : réessayez plus tard — ou écrivez-nous à contact@axion-ia.com.",
     };
 
-  // 7ter bis. Sans vérification, les fichiers ne sont gardés que sous le seuil de volume.
+  // 7ter bis. Sans vérification, les fichiers ne sont gardés que pour les premiers envois de
+  // l'heure, et sous les seuils de volume.
   const octets = (cvBuffer?.length ?? 0) + (photoBuffer?.length ?? 0);
   const fichiersEcartes =
-    !verifie && octets > 0 && !(await placePourFichiersNonVerifies(octets, PHOTO_MAX_BYTES));
+    !verifie &&
+    octets > 0 &&
+    (accepted.count > ENVOIS_NON_VERIFIES_AVEC_FICHIER ||
+      !(await placePourFichiersNonVerifies(octets, PHOTO_MAX_BYTES)));
+  const fichiersPerdus = [cvBuffer ? "CV" : null, photoBuffer ? "photo" : null]
+    .filter(Boolean)
+    .join(" et ");
   if (fichiersEcartes) {
     cvBuffer = photoBuffer = null;
     cvOriginalName = cvMimeType = cvSizeBytes = null;
@@ -498,12 +513,19 @@ export async function submitJobApplicationAction(
   let candidatureId: string | null = null;
   const dossier = () =>
     candidatureId ? { type: "JobApplication" as const, id: candidatureId } : null;
-  const cvStoragePath = cvBuffer
-    ? await storeCv(cvBuffer, cvRawName, "candidature", dossier)
-    : null;
-  const photoStoragePath = photoBuffer
-    ? await storeCv(photoBuffer, photoRawName, "candidature", dossier)
-    : null;
+  let cvStoragePath: string | null = null;
+  let photoStoragePath: string | null = null;
+  try {
+    if (cvBuffer) cvStoragePath = await storeCv(cvBuffer, cvRawName, "candidature", dossier);
+    if (photoBuffer)
+      photoStoragePath = await storeCv(photoBuffer, photoRawName, "candidature", dossier);
+  } catch (err) {
+    await deleteCv(cvStoragePath);
+    Sentry.captureException(err, {
+      tags: { action: "submitJobApplicationAction", etape: "ecriture-fichier", locale },
+    });
+    return { ok: false, error: "Une erreur est survenue. Réessayez." };
+  }
 
   // 8. Réponses aux questions de l'offre : collectées et vérifiées au §6bis.
 
@@ -606,7 +628,7 @@ export async function submitJobApplicationAction(
               authorName: "Formulaire de candidature",
               occurredAt: creee.submittedAt,
               summary: fichiersEcartes
-                ? RESUME_ANTISPAM_NON_VERIFIE + RESUME_FICHIERS_ECARTES
+                ? RESUME_ANTISPAM_NON_VERIFIE + resumeFichiersEcartes(fichiersPerdus)
                 : RESUME_ANTISPAM_NON_VERIFIE,
               meta: fichiersEcartes
                 ? { ...MARQUE_ANTISPAM, fichiersEcartes: true }
@@ -628,6 +650,7 @@ export async function submitJobApplicationAction(
     Sentry.captureException(err, {
       tags: { action: "submitJobApplicationAction", locale },
     });
+    await effacerSiNonRattaches(err, cvStoragePath, photoStoragePath);
     return { ok: false, error: "Une erreur est survenue. Réessayez." };
   }
 
@@ -793,7 +816,42 @@ export async function submitJobApplicationAction(
   } catch (err) {
     signaler(err);
   }
-  return recue(app.id, verifie);
+  return recue(app.id, verifie, fichiersEcartes);
+}
+
+/**
+ * L'enregistrement a échoué : efface les fichiers écrits par CET envoi, sauf si un dossier les
+ * porte (écriture passée, réponse perdue). Base muette : on n'efface que si l'erreur prouve que
+ * rien n'a été écrit ; dans le doute, le fichier reste.
+ */
+async function effacerSiNonRattaches(
+  erreur: unknown,
+  cv: string | null,
+  photo: string | null,
+): Promise<void> {
+  if (!cv && !photo) return;
+  try {
+    const rattache = await prisma.jobApplication.findFirst({
+      where: {
+        OR: [
+          ...(cv ? [{ cvStoragePath: cv }] : []),
+          ...(photo ? [{ photoStoragePath: photo }] : []),
+        ],
+      },
+      select: { id: true },
+    });
+    if (rattache) return;
+  } catch {
+    const e = erreur as { name?: string; code?: string; errorCode?: string } | null;
+    const rienEcrit =
+      e?.name === "PrismaClientInitializationError" ||
+      e?.name === "PrismaClientValidationError" ||
+      // Base injoignable, ou aucune connexion libre.
+      ["P1001", "P2024"].includes(e?.code ?? e?.errorCode ?? "");
+    if (!rienEcrit) return;
+  }
+  await deleteCv(cv);
+  await deleteCv(photo);
 }
 
 /** Fenêtre pendant laquelle un second dépôt identique ne redonne pas d'accusé. */

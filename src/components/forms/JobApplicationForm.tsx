@@ -64,6 +64,20 @@ const STALE_EN =
  */
 const FIELDSET = "min-w-0 space-y-4";
 
+/** Ce que l'écran dit quand le serveur n'a pas gardé un fichier joint. */
+const PERDUS_FR = {
+  cv: "Votre CV n'a pas pu être joint : envoyez-le à contact@axion-ia.com en indiquant la référence ci-dessous.",
+  photo:
+    "Votre photo n'a pas pu être jointe : envoyez-la à contact@axion-ia.com en indiquant la référence ci-dessous.",
+  deux: "Votre CV et votre photo n'ont pas pu être joints : envoyez-les à contact@axion-ia.com en indiquant la référence ci-dessous.",
+};
+const PERDUS_EN = {
+  cv: "Your CV could not be attached: please send it to contact@axion-ia.com with the reference below.",
+  photo:
+    "Your photo could not be attached: please send it to contact@axion-ia.com with the reference below.",
+  deux: "Your CV and photo could not be attached: please send them to contact@axion-ia.com with the reference below.",
+};
+
 /**
  * Déclencheur de sélection de fichier — patron repris À L'IDENTIQUE de
  * `ReviewSubmissionForm` (même dépôt, déjà en production).
@@ -147,7 +161,7 @@ export function JobApplicationForm({
   const [domaineSuspect, setDomaineSuspect] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [done, setDone] = React.useState<string | null>(null);
-  const [sansFichiers, setSansFichiers] = React.useState(false);
+  const [perdus, setPerdus] = React.useState<"cv" | "photo" | "deux" | null>(null);
   const {
     widget: turnstileWidget,
     reset: resetTurnstile,
@@ -213,7 +227,15 @@ export function JobApplicationForm({
         setError(result.error || (isFr ? "Une erreur est survenue." : "Something went wrong."));
         return;
       }
-      setSansFichiers(result.fichiersNonEnregistres === true);
+      setPerdus(
+        result.fichiersNonEnregistres !== true
+          ? null
+          : cvFile && photoFile
+            ? "deux"
+            : photoFile
+              ? "photo"
+              : "cv",
+      );
       setDone(result.applicationId || "");
     } catch (err) {
       // Le jeton a pu être consommé avant la coupure : le renvoyer serait refusé.
@@ -255,12 +277,8 @@ export function JobApplicationForm({
             ? "Merci ! Nous avons bien reçu votre candidature et revenons vers vous rapidement."
             : "Thanks! We've received your application and will get back to you shortly."}
         </p>
-        {sansFichiers ? (
-          <p className="text-fg mt-3 font-semibold">
-            {isFr
-              ? "Votre CV et votre photo n'ont pas pu être joints : envoyez-les à contact@axion-ia.com en indiquant la référence ci-dessous."
-              : "Your CV and photo could not be attached: please send them to contact@axion-ia.com with the reference below."}
-          </p>
+        {perdus ? (
+          <p className="text-fg mt-3 font-semibold">{(isFr ? PERDUS_FR : PERDUS_EN)[perdus]}</p>
         ) : null}
         {done ? <p className="text-fg-muted mt-2 font-mono text-xs">Réf. {done}</p> : null}
       </div>
