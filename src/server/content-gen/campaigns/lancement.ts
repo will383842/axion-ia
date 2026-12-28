@@ -9,9 +9,15 @@
 import { Queue } from "bullmq";
 import { prisma } from "@/lib/prisma";
 import { lireContexteNouvelle } from "@/features/console-contenus/campagnes/lire-nouvelle";
+import { STATUTS_NON_ECRITS } from "@/features/console-contenus/campagnes/lancer-pure";
 import { CONTENT_GEN_JOB_OPTIONS } from "@/server/content-gen/queue/job-options";
 import { writeContentGenConfig } from "@/server/actions/content-gen/_settings";
-import { controlerActivation, type Controle } from "./controle-lancement-pur";
+import {
+  controlerActivation,
+  departPrevu,
+  refusSansProduction,
+  type Controle,
+} from "./controle-lancement-pur";
 import { lireEtatTitres, poidsBlogFromTitreSeul, refusTitres } from "./titres-campagne";
 
 export type Tx = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
@@ -36,6 +42,8 @@ export async function controlerSousVerrou(
     readonly reduire?: boolean;
     /** Statut montré à l'écran : s'il a changé, `campaign_changed` AVANT tout calcul de budget. */
     readonly statutAttendu?: string;
+    /** Date de départ demandée (programmation) ; sinon celle que la bascule appliquerait. */
+    readonly depart?: Date;
   } = {},
 ): Promise<Controle> {
   const campagne = await tx.coverageCampaign.findUnique({
@@ -46,8 +54,12 @@ export async function controlerSousVerrou(
       name: true,
       contentTypeWeights: true,
       archivedAt: true,
-      durationMode: true,
       totalTargetCount: true,
+      generatedCount: true,
+      durationMode: true,
+      startDate: true,
+      startedAt: true,
+      endDate: true,
     },
   });
   if (!campagne) return { ok: false, message: "Cette campagne n'existe plus." };
@@ -62,7 +74,17 @@ export async function controlerSousVerrou(
     const invalides = refusTitres(await lireEtatTitres(id, tx), campagne);
     if (invalides !== null) return { ok: false, message: invalides };
   }
-  return controlerActivation(campagne, await lireContexteNouvelle(maintenant, tx), options);
+  const nonEcrits = await tx.contentGenJob.count({
+    where: { campaignId: id, status: { in: [...STATUTS_NON_ECRITS] } },
+  });
+  const aControler = { ...campagne, nonEcrits };
+  const sansProduction = refusSansProduction(
+    aControler,
+    maintenant,
+    options.depart ?? departPrevu(aControler, maintenant).depart,
+  );
+  if (sansProduction !== null) return { ok: false, message: sansProduction };
+  return controlerActivation(aControler, await lireContexteNouvelle(maintenant, tx), options);
 }
 
 let contentGenQueue: Queue | null = null;

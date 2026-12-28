@@ -4,8 +4,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const MESSAGE =
-  "Reprise à 4 articles par jour au lieu de 10, pour tenir dans le plafond et le budget.";
+const MESSAGE = "Reprise à 4 articles par jour au lieu de 10, pour tenir dans le plafond commun.";
 const reprendre = vi.fn();
 const lister = vi.fn();
 const redirection = vi.fn();

@@ -55,11 +55,9 @@ describe("Pied de page légal des e-mails — non-divergence avec les SSOT", () 
 });
 
 describe("Pied de page légal des e-mails — exactitude des identifiants", () => {
-  it("l'adresse porte le complément « ELITE BUREAUX - boîte 53 »", () => {
-    // 🔴 SIRENE le porte sur sa propre ligne : l'omettre casse le rapprochement
-    // exact-match NAP entre le JSON-LD du site et les registres. C'est la
-    // valeur que `COMPANY_ADDRESS` n'avait PAS en production le 02/08/2026.
-    expect(EMAIL_LEGAL.address).toContain("ELITE BUREAUX - boîte 53");
+  it("l'adresse ne porte pas le complément de domiciliation", () => {
+    // Décision du propriétaire : jamais affiché. L'adresse reste dérivée de l'identité figée.
+    expect(EMAIL_LEGAL.address).not.toMatch(/bo[îi]te|ELITE BUREAUX/i);
     expect(EMAIL_LEGAL.address).toContain("11 Avenue Paul Verlaine");
     expect(EMAIL_LEGAL.address).toContain("38100 Grenoble");
   });

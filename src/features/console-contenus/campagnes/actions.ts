@@ -19,6 +19,13 @@ import {
   retirerAncienRepetable,
   type Tx,
 } from "@/server/content-gen/campaigns/lancement";
+import {
+  journalConfirmation,
+  jugerConfirmation,
+  lireReponseConfirmation,
+  messageConfirmation,
+  type ReponseConfirmation,
+} from "@/server/content-gen/campaigns/confirmation-depense";
 import { createCampaignFromWizard } from "@/server/actions/content-gen/campaign-wizard";
 import { traduireErreurAction } from "@/server/actions/content-gen/_roles";
 import { rafraichirCompteurs } from "../contrat-serveur";
@@ -35,14 +42,12 @@ import {
   champsDepuisPaires,
   lireEntrees,
   planifierNouvelle,
-  refusBudget,
-  rythmeSimultaneDuPlan,
   type ChampsBruts,
   type EntreesNouvelle,
   type Plan,
 } from "./nouvelle-pure";
 
-type Retour = { ok: boolean; message?: string };
+type Retour = { ok: boolean; message?: string; confirmation?: unknown };
 
 async function appliquer(
   formData: FormData,
@@ -58,8 +63,10 @@ async function appliquer(
   if (typeof id !== "string" || id === "") return;
   let erreur: string | undefined;
   let fait: string | undefined;
+  let aConfirmer = false;
   try {
     const r = await action(id);
+    aConfirmer = !r.ok && r.confirmation != null;
     if (!r.ok) erreur = r.message ?? "L'action n'a pas abouti.";
     else fait = r.message;
   } catch (e) {
@@ -67,6 +74,8 @@ async function appliquer(
   }
   revalidatePath(page);
   rafraichirCompteurs();
+  // Dépense à confirmer : le récapitulatif montre les montants et la case à cocher.
+  if (aConfirmer) redirect(lienConsole(prefixe, "campagnes", { lancer: id }, "lancer"));
   if (erreur) redirect(lienConsole(prefixe, "campagnes", { erreur: erreur.slice(0, 300) }));
   redirect(fait ? lienConsole(prefixe, "campagnes", { fait }) : page);
 }
@@ -105,6 +114,7 @@ interface SortieEcriture {
   erreur?: string | undefined;
   message?: string | undefined;
   ouvrir?: string | undefined;
+  revoirRecap?: boolean;
 }
 
 /** Tout ce qui écrit : sous le verrou global de `creerNouvelle`. */
@@ -119,6 +129,7 @@ async function ecrireNouvelle(
   ecrites: string[],
   repetables: Array<readonly [string, string | null]>,
   admin: AdminSession,
+  reponse: ReponseConfirmation,
 ): Promise<SortieEcriture> {
   // Contexte relu SOUS le verrou, dans la transaction : un lancement concurrent a pu consommer le
   // reste du plafond ou du budget depuis le plan montré. Le plan est refait ; s'il est refusé, ou si
@@ -126,8 +137,15 @@ async function ecrireNouvelle(
   const ctxFrais = await lireContexteNouvelle(maintenant, tx);
   const plan = planifierNouvelle(entrees, ctxFrais, { lancer: mode === "lancer" });
   if (!plan.ok) return { erreur: plan.message };
-  if (plan.recap.rythmeReel !== planVu.recap.rythmeReel) {
+  if (
+    plan.recap.rythmeReel !== planVu.recap.rythmeReel ||
+    plan.recap.relectureObligatoire !== planVu.recap.relectureObligatoire
+  ) {
     return { erreur: "Les chiffres ont changé, vérifiez le récapitulatif." };
+  }
+  if (mode === "lancer") {
+    const verdict = jugerConfirmation(plan.recap.avertissement, reponse);
+    if (verdict !== "ok") return { erreur: messageConfirmation(verdict), revoirRecap: true };
   }
   const etatJeton = await consommerJeton(jeton);
   if (etatJeton === "panne" && mode === "lancer") {
@@ -170,12 +188,6 @@ async function ecrireNouvelle(
       message: `${ids.length > 1 ? "Deux brouillons créés" : "Brouillon créé"} : rien n'est lancé.`,
     };
   }
-  // Budget : le contexte relu sous le verrou (ci-dessus), UNE fois, sur le rythme SIMULTANÉ maximal du
-  // plan (Guides puis Villes à la suite ne comptent qu'un rythme ; en parallèle, la somme).
-  const refus = refusBudget(ctxFrais, rythmeSimultaneDuPlan(plan.campagnes));
-  if (refus !== null) {
-    return { erreur: `Aucune campagne lancée : ${refus} Les brouillons sont dans Campagnes.` };
-  }
   const lancees: string[] = [];
   for (const id of ids) {
     try {
@@ -189,7 +201,11 @@ async function ecrireNouvelle(
         action: "content-gen.campaign.launch",
         targetType: "CoverageCampaign",
         targetId: id,
-        changes: { recurringSchedule: bascule.recurringSchedule, statut: bascule.statut },
+        changes: {
+          recurringSchedule: bascule.recurringSchedule,
+          statut: bascule.statut,
+          ...journalConfirmation(plan.recap.avertissement),
+        },
       });
     } catch (e) {
       const raison = traduireErreurAction(e);
@@ -242,13 +258,15 @@ async function creerNouvelle(formData: FormData, mode: ModeNouvelle): Promise<vo
   // Appel refusé : aucune redirection, elle révélerait le préfixe de la console.
   const session = (await auth()) as { user?: { role?: string | null } | null } | null;
   if (!peutEcrire(session?.user?.role ?? null)) return;
+  const champs = champsDepuisPaires(formData.entries());
   let admin: AdminSession;
   try {
     admin = await requireAdmin();
-  } catch {
-    return;
+  } catch (e) {
+    // Compte de la console (il a passé `peutEcrire`) : le refus est dit, rien n'est lu ni écrit.
+    versFormulaire(prefixe, champs, traduireErreurAction(e));
   }
-  const champs = champsDepuisPaires(formData.entries());
+  const reponse = lireReponseConfirmation(formData);
   const maintenant = new Date();
   const lecture = lireEntrees(champs, maintenant);
   if (!lecture.ok) versFormulaire(prefixe, champs, lecture.erreurs.join(" "));
@@ -267,10 +285,16 @@ async function creerNouvelle(formData: FormData, mode: ModeNouvelle): Promise<vo
     if (!plan.ok) {
       erreur = plan.message;
     } else if (
-      champs.rythmeAffiche !== undefined &&
-      champs.rythmeAffiche !== String(plan.recap.rythmeReel)
+      (champs.rythmeAffiche !== undefined &&
+        champs.rythmeAffiche !== String(plan.recap.rythmeReel)) ||
+      (champs.relectureAffiche !== undefined &&
+        champs.relectureAffiche !== (plan.recap.relectureObligatoire ? "1" : "0"))
     ) {
       erreur = "Les chiffres ont changé, vérifiez le récapitulatif.";
+      revoirRecap = true;
+    } else if (mode === "lancer" && jugerConfirmation(plan.recap.avertissement, reponse) !== "ok") {
+      const verdict = jugerConfirmation(plan.recap.avertissement, reponse);
+      erreur = messageConfirmation(verdict === "changee" ? "changee" : "manquante");
       revoirRecap = true;
     } else {
       // Verrou GLOBAL (deux onglets, deux admins) : doublons, budget et lancements se suivent un par
@@ -288,6 +312,7 @@ async function creerNouvelle(formData: FormData, mode: ModeNouvelle): Promise<vo
           ecrites,
           repetables,
           admin,
+          reponse,
         );
         return faite;
       }).catch((e: unknown) => {
@@ -295,6 +320,7 @@ async function creerNouvelle(formData: FormData, mode: ModeNouvelle): Promise<vo
         if (faite && !faite.erreur) return faite;
         throw e;
       });
+      revoirRecap = sortie.revoirRecap ?? false;
       erreur = sortie.erreur;
       message = sortie.message;
       ouvrir = sortie.ouvrir;

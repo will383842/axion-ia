@@ -27,6 +27,12 @@ import {
   poidsBlogFromTitreSeul,
 } from "@/server/content-gen/campaigns/titres-campagne";
 import { avecVerrouLancement } from "@/server/content-gen/campaigns/lancement";
+import {
+  journalConfirmation,
+  jugerConfirmation,
+  messageConfirmation,
+  type AvertissementDepense,
+} from "@/server/content-gen/campaigns/confirmation-depense";
 
 import { requireAdminWriteRateLimited } from "./_auth";
 
@@ -156,6 +162,11 @@ const WizardInputSchema = z
       })
       .strict()
       .optional(),
+    // Case « Je confirme cette dépense » et montants montrés (lancement seulement).
+    confirmationDepense: z
+      .object({ confirmee: z.boolean(), montants: z.string().max(200) })
+      .strict()
+      .optional(),
   })
   .strict()
   .superRefine((input, ctx) => {
@@ -200,7 +211,12 @@ export type CampaignWizardResult =
       readonly campaignId: string;
       readonly status: "draft" | "running" | "scheduled";
     }
-  | { readonly ok: false; readonly message: string };
+  | {
+      readonly ok: false;
+      readonly message: string;
+      /** Dépense à confirmer avant de recommencer. */
+      readonly confirmation?: AvertissementDepense | null;
+    };
 
 /** Types qui n'ont de sens qu'ancrés sur une ville précise. */
 const TYPES_PUREMENT_LOCAUX: ReadonlySet<string> = new Set(["case_study_local", "faq_geo"]);
@@ -278,6 +294,7 @@ export async function createCampaignFromWizard(rawInput: unknown): Promise<Campa
         durationMode: input.durationMode,
         ...(input.listeTitres ? { nbTitres: input.listeTitres.titres.length } : {}),
         status,
+        ...journalConfirmation(confirme),
       },
     });
     journalEcrit = true;
@@ -288,6 +305,7 @@ export async function createCampaignFromWizard(rawInput: unknown): Promise<Campa
     status: status === "running" ? "running" : status === "scheduled" ? "scheduled" : "draft",
   });
 
+  let confirme: AvertissementDepense | null = null;
   const creer = async (): Promise<CampaignWizardResult> => {
     const totalTargetCount = input.totalTargetCount ?? input.dailyArticles * 30;
     // Axe 5 — audience pilotée par la campagne si fournie, sinon défaut historique.
@@ -367,7 +385,14 @@ export async function createCampaignFromWizard(rawInput: unknown): Promise<Campa
         };
       }
       const controle = controlerActivation(
-        { status: "draft", dailyArticles: input.dailyArticles },
+        {
+          status: "draft",
+          dailyArticles: input.dailyArticles,
+          totalTargetCount: input.totalTargetCount ?? input.dailyArticles * 30,
+          generatedCount: 0,
+          nonEcrits: 0,
+          durationMode: input.durationMode,
+        },
         await lireContexteNouvelle(maintenant, tx),
       );
       if (!controle.ok) {
@@ -376,6 +401,15 @@ export async function createCampaignFromWizard(rawInput: unknown): Promise<Campa
           message: `Campagne non lancée : ${controle.message} Vous pouvez cliquer « Enregistrer en brouillon ».`,
         };
       }
+      const verdict = jugerConfirmation(controle.avertissement, input.confirmationDepense);
+      if (verdict !== "ok") {
+        return {
+          ok: false as const,
+          message: messageConfirmation(verdict),
+          confirmation: controle.avertissement,
+        };
+      }
+      confirme = controle.avertissement;
       return creer();
     });
   } catch (e) {
