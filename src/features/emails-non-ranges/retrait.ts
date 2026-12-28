@@ -1,8 +1,8 @@
 // RETRAIT AUTOMATIQUE : une ligne ouverte quitte « À traiter » quand son message est rangé dans un dossier, ou
 // quand son expéditeur, inconnu à l'enregistrement, a désormais une fiche. Rien n'est supprimé.
 //
-// Une ligne déjà retirée une fois puis remise à traiter par un humain garde son `rangeMotif`
-// (`REMETTRE_A_TRAITER`) : elle n'est plus jamais reprise ici.
+// « Remettre à traiter » (console) pose `situation: "connu"` : le motif `fiche-creee` ne la reprend plus. Elle
+// n'est pas proposée pour `message-range`, où le message est réellement dans une fiche.
 
 import { empreintesConnues } from "@/features/admin-emails/zoho-envoyes/personnes-connues";
 import { PII_DECRYPT_PLACEHOLDER, decryptPii } from "@/lib/pii-crypto";
@@ -11,7 +11,7 @@ import type { MotifRangement } from "./categories";
 import { identifiantsRanges } from "./rapprochement";
 
 const TAILLE_LOT = 500;
-const OUVERTE = { traiteLe: null, rangeLe: null, ecarteLe: null, rangeMotif: null } as const;
+const OUVERTE = { traiteLe: null, rangeLe: null, ecarteLe: null } as const;
 
 function adresseEnClair(chiffre: string): string | null {
   try {

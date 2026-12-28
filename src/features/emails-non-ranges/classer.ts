@@ -16,8 +16,8 @@ import {
   type Entetes,
 } from "@/lib/commercial-application/reponse-entrante";
 import type { MessageZoho } from "@/server/zoho-mail/client";
-import type { Categorie, RaisonExclusion } from "./categories";
-import { CATEGORIE_SANS_TEXTE } from "./valeurs";
+import type { RaisonExclusion } from "./categories";
+import { CATEGORIE_SANS_TEXTE, type CategorieNonRange as Categorie } from "./valeurs";
 
 export type MessageATrier = Pick<
   MessageZoho,

@@ -1,8 +1,10 @@
-// COMPTE RENDU DU RELEVÉ, affiché par l'écran : fonctions PURES. Des nombres et des dates, aucune donnée
-// d'une personne. La lecture en base est dans `compte-rendu-lecture.ts`.
+// COMPTE RENDU, côté relevé : fonctions PURES. Des nombres et des dates, aucune donnée d'une personne.
+//
+// La valeur enregistrée porte les champs que l'écran lit (`pourLEcran`), plus le détail par jour dont le
+// relevé a besoin pour tenir une fenêtre de 30 jours ; l'écran ignore ce détail.
 
-import { RAISONS_EXCLUSION, type Dossier, type RaisonExclusion } from "./categories";
-import { DOSSIERS_NON_RANGES } from "./valeurs";
+import { RAISONS_EXCLUSION, type RaisonExclusion } from "./categories";
+import { DOSSIERS_NON_RANGES, type DossierNonRange as Dossier } from "./valeurs";
 
 export type NombresParRaison = Partial<Record<RaisonExclusion, number>>;
 /** Jour (heure de Paris, AAAA-MM-JJ) → nombres par raison. */
@@ -33,7 +35,6 @@ export interface CompteRendu {
 
 const JOUR_MS = 24 * 60 * 60 * 1000;
 const FENETRE_JOURS = 30;
-const RETARD_MS = 60 * 60 * 1000;
 
 export function compteRenduVide(): CompteRendu {
   return { reception: null, spam: null, exclusions: {} };
@@ -131,7 +132,7 @@ export function ajouterExclusions(
   };
 }
 
-/** Exclus des 30 derniers jours, par raison : ce que l'écran affiche avec « vérifier dans Zoho ». */
+/** Exclus des 30 derniers jours, par raison. */
 export function exclusionsTrenteJours(
   cr: CompteRendu,
   dossier: Dossier,
@@ -143,8 +144,17 @@ export function exclusionsTrenteJours(
     .reduce<NombresParRaison>((s, [, v]) => additionner(s, v[dossier] ?? {}), {});
 }
 
-/** Aucun passage réussi depuis plus d'une heure (ou jamais) : l'écran alerte. */
-export function releveEnRetard(cr: CompteRendu, dossier: Dossier, maintenant: Date): boolean {
-  const etat = cr[dossier];
-  return !etat || maintenant.getTime() - Date.parse(etat.passeLe) > RETARD_MS;
+/**
+ * Les champs lus par l'écran (clé `emails-non-ranges.compte-rendu`). `termineLe` est la date du dernier passage
+ * réussi sur la RÉCEPTION : une panne de la boîte se voit donc, même si le Spam se lit encore.
+ */
+export function pourLEcran(cr: CompteRendu, maintenant: Date) {
+  const somme = (n: NombresParRaison): number => Object.values(n).reduce((s, x) => s + x, 0);
+  return {
+    ...(cr.reception ? { termineLe: cr.reception.passeLe } : {}),
+    curseurBloque: cr.reception?.bloque === true || cr.spam?.bloque === true,
+    spamIncomplet: cr.spam !== null && (!cr.spam.complet || cr.spam.plafond),
+    exclus30Jours: exclusionsTrenteJours(cr, "reception", maintenant),
+    spamNonGarde30Jours: somme(exclusionsTrenteJours(cr, "spam", maintenant)),
+  };
 }

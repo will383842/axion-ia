@@ -7,8 +7,8 @@ import {
   exclusionsTrenteJours,
   jourDeParis,
   lireCompteRendu,
-  releveEnRetard,
-} from "../compte-rendu";
+  pourLEcran,
+} from "../compte-rendu-releve";
 
 const MAINTENANT = new Date("2026-12-28T10:00:00Z");
 
@@ -48,22 +48,32 @@ describe("compte rendu", () => {
     expect(exclusionsTrenteJours(cr, "reception", plusTard)).toEqual({});
   });
 
-  it("en retard : jamais passé, ou dernier passage de plus d'une heure", () => {
-    const passe = (le: string) => ({
-      ...compteRenduVide(),
-      reception: {
-        passeLe: le,
-        curseur: le,
-        complet: true,
-        plafond: false,
-        bloque: false,
-        illisibles: 0,
-        enAttente: 0,
-      },
+  it("rend à l'écran les champs qu'il lit", () => {
+    const etat = {
+      passeLe: "2026-12-28T09:30:00.000Z",
+      curseur: "2026-12-28T08:45:00.000Z",
+      complet: true,
+      plafond: false,
+      bloque: false,
+      illisibles: 0,
+      enAttente: 0,
+    };
+    let cr = ajouterExclusions(
+      { ...compteRenduVide(), reception: etat, spam: { ...etat, complet: false } },
+      "reception",
+      { "2026-12-27": { robot: 2 } },
+      MAINTENANT,
+    );
+    cr = ajouterExclusions(cr, "spam", { "2026-12-27": { "spam-autre": 7, robot: 1 } }, MAINTENANT);
+    expect(pourLEcran(cr, MAINTENANT)).toEqual({
+      termineLe: etat.passeLe,
+      curseurBloque: false,
+      spamIncomplet: true,
+      exclus30Jours: { robot: 2 },
+      spamNonGarde30Jours: 8,
     });
-    expect(releveEnRetard(compteRenduVide(), "reception", MAINTENANT)).toBe(true);
-    expect(releveEnRetard(passe("2026-12-28T09:30:00Z"), "reception", MAINTENANT)).toBe(false);
-    expect(releveEnRetard(passe("2026-12-28T08:59:00Z"), "reception", MAINTENANT)).toBe(true);
+    // Réception jamais lue : pas de date inventée à partir du Spam.
+    expect(pourLEcran({ ...cr, reception: null }, MAINTENANT)).not.toHaveProperty("termineLe");
   });
 
   it("le jour est celui de Paris", () => {

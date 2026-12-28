@@ -1,37 +1,8 @@
-// E-MAILS NON RANGÉS : libellés et motifs partagés par le relevé (worker) et l'écran (console).
-// Utilisable dans le navigateur comme dans le worker. Les valeurs tenues par la base sont dans `valeurs.ts`.
-
-import {
-  CATEGORIES_NON_RANGES,
-  type CategorieNonRange,
-  type DossierNonRange,
-  type SituationNonRange,
-} from "./valeurs";
-
-export type Categorie = CategorieNonRange;
-export type Dossier = DossierNonRange;
-export type Situation = SituationNonRange;
-
-export const LIBELLES_CATEGORIES: Readonly<Record<Categorie, string>> = {
-  "dpo-handicap": "Données personnelles et handicap",
-  candidature: "Candidature",
-  "partenaire-presse": "Partenaire ou presse",
-  "client-prospect": "Client ou prospect",
-  autre: "Autre",
-};
-
-export function estCategorie(v: unknown): v is Categorie {
-  return (CATEGORIES_NON_RANGES as readonly unknown[]).includes(v);
-}
+// E-MAILS NON RANGÉS : motifs et raisons écrits par le relevé. Les valeurs tenues par la base sont dans
+// `valeurs.ts` ; les libellés affichés appartiennent à l'écran.
 
 /** Pourquoi une ligne a été retirée automatiquement (`rangeMotif`). */
-export const MOTIFS_RANGEMENT = ["message-range", "fiche-creee"] as const;
-export type MotifRangement = (typeof MOTIFS_RANGEMENT)[number];
-
-export const LIBELLES_MOTIFS: Readonly<Record<MotifRangement, string>> = {
-  "message-range": "Message rangé dans un dossier",
-  "fiche-creee": "Une fiche existe désormais pour cet expéditeur",
-};
+export type MotifRangement = "message-range" | "fiche-creee";
 
 /** Pourquoi un message n'est pas gardé : seul le nombre l'est, par jour. */
 export const RAISONS_EXCLUSION = [
@@ -39,24 +10,8 @@ export const RAISONS_EXCLUSION = [
   "robot",
   "newsletter",
   "code-connexion",
-  "mise-a-l-ecart",
+  "adresse-ecartee",
   "expediteur-illisible",
   "spam-autre",
 ] as const;
 export type RaisonExclusion = (typeof RAISONS_EXCLUSION)[number];
-
-export const LIBELLES_EXCLUSIONS: Readonly<Record<RaisonExclusion, string>> = {
-  "notre-domaine": "Envoyés par notre domaine",
-  robot: "Messages automatiques",
-  newsletter: "Lettres d'information",
-  "code-connexion": "Codes et liens de connexion automatiques",
-  "mise-a-l-ecart": "Adresses mises à l'écart",
-  "expediteur-illisible": "Expéditeur illisible",
-  "spam-autre": "Autres messages du dossier Spam",
-};
-
-/**
- * Ce qu'écrit « Remettre à traiter ». `rangeMotif` n'est volontairement PAS vidé : c'est lui qui dit au
- * relevé qu'un humain a repris la ligne, et qu'elle ne doit plus être retirée automatiquement.
- */
-export const REMETTRE_A_TRAITER = { rangeLe: null, situation: "connu" } as const;
