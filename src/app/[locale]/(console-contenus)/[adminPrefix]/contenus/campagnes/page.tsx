@@ -8,6 +8,7 @@ import { Nouvelle, type ValeursFormulaire } from "@/features/console-contenus/ca
 import { Recap } from "@/features/console-contenus/campagnes/Recap";
 import { Lancer } from "@/features/console-contenus/campagnes/Lancer";
 import { TitresNouvelle } from "@/features/console-contenus/campagnes/Titres";
+import { peutLancerCampagne } from "@/features/console-contenus/campagnes/droit-lancer";
 import { lireSaisie } from "@/features/console-contenus/campagnes/garde-saisie";
 import { lireLancement } from "@/features/console-contenus/campagnes/lire-lancer";
 import { lireStatsCampagnes } from "@/features/console-contenus/campagnes/lire-stats";
@@ -109,12 +110,26 @@ export default async function PageCampagnes({
     user?: { id?: string; role?: string | null } | null;
   } | null;
   const ecriture = peutEcrire(session?.user?.role ?? null);
-  const campagnes = await lireCampagnes();
+  // La liste exige un rôle plus étroit que la console : le dire, au lieu d'une page d'erreur.
+  let campagnes: Campagne[];
+  try {
+    campagnes = await lireCampagnes();
+  } catch (e) {
+    if (!(e instanceof Error) || e.message !== "forbidden") throw e;
+    return (
+      <Cadre adminPrefix={adminPrefix} actif="campagnes">
+        <h1>
+          Vos <em>campagnes</em>
+        </h1>
+        <p className="cc-camp-note">Votre rôle ne permet pas de voir les campagnes.</p>
+      </Cadre>
+    );
+  }
   const stats = await lireStats(campagnes);
   const nouvelle = ouvert ? await preparerNouvelle(requete, maintenant) : null;
   const lancement = aLancer ? await lireLancement(aLancer, maintenant) : null;
   // Lancer est réservé aux administrateurs et aux éditeurs : plus étroit que `peutEcrire`.
-  const peutLancer = ["super_admin", "admin", "editor"].includes(session?.user?.role ?? "");
+  const peutLancer = peutLancerCampagne(session?.user?.role);
   // Après un refus : les titres tapés reviennent dans leur zone.
   const auteur = premier(requete["saisie"]) === "1" ? session?.user?.id : undefined;
   const saisieLancer = auteur && aLancer ? await lireSaisie(auteur, aLancer) : undefined;
