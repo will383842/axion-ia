@@ -1,5 +1,4 @@
 import { JETON_EMPRUNT } from "@/features/apporteurs-reseau/emprunt/jeton-emprunt";
-import { carnetActif } from "@/features/apporteurs-reseau/interrupteur-carnet";
 
 import { lienOnglet, type ContexteEspace } from "../../_vues/contexte";
 import { OngletsSoulignes, type OngletSouligne } from "../blocs/OngletsSoulignes";
@@ -18,10 +17,13 @@ export function OngletsEntreprises({
   contexte,
   actif,
   avecDemandes,
+  avecCarnet = false,
 }: {
   contexte: ContexteEspace;
   actif: "declarations" | "demandes" | "carnet";
   avecDemandes: boolean;
+  /** `carnetOuvertPour` : interrupteur allumé et contrat en vigueur qui prévoit le carnet. */
+  avecCarnet?: boolean;
 }) {
   const onglets: OngletSouligne[] = [
     {
@@ -36,7 +38,7 @@ export function OngletsEntreprises({
       libelle: T.ongletDemandes,
       actif: actif === "demandes",
     });
-  if (carnetActif() && contexte.mode === "apporteur" && contexte.jeton !== JETON_EMPRUNT)
+  if (avecCarnet && contexte.mode === "apporteur" && contexte.jeton !== JETON_EMPRUNT)
     onglets.push({
       href: `${lienOnglet(contexte, "/entreprises")}?vue=carnet`,
       libelle: TEXTES_CARNET.onglet,

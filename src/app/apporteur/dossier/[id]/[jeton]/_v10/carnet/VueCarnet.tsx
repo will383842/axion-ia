@@ -37,8 +37,8 @@ const FOCUS =
 const PLEIN = `bg-terracotta-deep text-paper ${FOCUS} min-h-[48px] w-full rounded-xl px-5 text-[18px] font-bold min-[500px]:w-auto`;
 const LIEN = `text-terracotta-deep ${FOCUS} inline-flex min-h-[48px] cursor-pointer items-center font-bold underline underline-offset-4`;
 
-/** Les réponses après lesquelles le formulaire d'ajout se rouvre. */
-const A_CORRIGER: readonly string[] = ["nom", "numero", "email", "telephone", "champ"];
+/** Les refus de l'AJOUT seulement : ceux d'une fiche existante ont leurs propres réponses. */
+const A_CORRIGER: readonly string[] = ["nom", "numero"];
 
 function Champ({
   nom,
@@ -166,7 +166,7 @@ export async function VueCarnet({
   const ligne = (e: EntrepriseCarnet) => <input type="hidden" name="ligne" value={e.id} />;
 
   return (
-    <section id="carnet" className="space-y-4 text-[18px]">
+    <section id="carnet" className="min-w-0 space-y-4 text-[18px] wrap-anywhere">
       <p className="text-fg-soft">{T.intro}</p>
       {/* Toujours rendue : un lecteur d'écran n'annonce que les changements d'une zone déjà là. */}
       <p role="status" className="font-bold empty:!m-0">

@@ -148,6 +148,10 @@ const ligneActive = (apporteurId: string, listeId: string) =>
       })
     : null;
 
+/** Au-delà, un ajout identique est un nouveau geste, plus un double clic. */
+const DOUBLE_CLIC_MS = 10_000;
+const depuisDoubleClic = () => ({ gte: new Date(Date.now() - DOUBLE_CLIC_MS) });
+
 const dejaDansLeCarnet = (err: unknown) => (err as { code?: unknown } | null)?.code === "P2002";
 
 /** Ses entreprises actives et leurs personnes, dans l'ordre d'ajout. Lève si la lecture échoue. */
@@ -199,11 +203,26 @@ export async function ajouterEntreprise(
   const lu = colonnesEntreprise(saisie);
   if (lu.refus) return refus(lu.refus);
   try {
-    const { id } = await prisma.apporteurListe.create({
-      data: { apporteurId, ...lu.colonnes },
-      select: { id: true },
+    return await prisma.$transaction(async (tx) => {
+      // Un ajout à la fois par apporteur : le second clic voit la ligne du premier et la rend.
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`carnet:${apporteurId}`}, 0))`;
+      const jumelle = await tx.apporteurListe.findFirst({
+        where: {
+          apporteurId,
+          ...lu.colonnes,
+          retireeLe: null,
+          effaceLe: null,
+          creeLe: depuisDoubleClic(),
+        },
+        select: { id: true },
+      });
+      if (jumelle) return { ok: true as const, id: jumelle.id };
+      const { id } = await tx.apporteurListe.create({
+        data: { apporteurId, ...lu.colonnes },
+        select: { id: true },
+      });
+      return { ok: true as const, id };
     });
-    return { ok: true, id };
   } catch (err) {
     if (dejaDansLeCarnet(err)) return refus("deja");
     throw err;
@@ -246,6 +265,26 @@ export async function ajouterPersonne(
       data: { modifieLe: new Date() },
     });
     if (active.count !== 1) return refus("indisponible");
+    // Double clic : la même personne, notée à l'instant, n'est pas écrite deux fois. Le chiffré
+    // change à chaque écriture : la comparaison se fait en clair.
+    const recentes = await tx.apporteurListeInterlocuteur.findMany({
+      where: { apporteurId, listeId, effaceLe: null, creeLe: depuisDoubleClic() },
+      select: {
+        id: true,
+        prenom: true,
+        nom: true,
+        fonction: true,
+        emailChiffre: true,
+        telephoneChiffre: true,
+      },
+    });
+    const clair = (p: Omit<(typeof recentes)[number], "id">) =>
+      JSON.stringify(
+        [p.prenom, p.nom, p.fonction, p.emailChiffre, p.telephoneChiffre].map((v) => decryptPii(v)),
+      );
+    const voulue = clair(lu.colonnes);
+    const jumelle = recentes.find((p) => clair(p) === voulue);
+    if (jumelle) return { ok: true, id: jumelle.id };
     const { id } = await tx.apporteurListeInterlocuteur.create({
       data: { apporteurId, listeId, ...lu.colonnes },
       select: { id: true },

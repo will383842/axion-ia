@@ -175,7 +175,7 @@ describe("effacements de l'apporteur", () => {
     const l2 = cree(await ajouterEntreprise(x, { entreprise: "Deux" }));
     const complet = { nom: "Inventé", email: "p@exemple.test", telephone: "06 00 00 00 00" };
     const p1 = cree(await ajouterPersonne(x, l1, complet));
-    const p2 = cree(await ajouterPersonne(x, l1, complet));
+    const p2 = cree(await ajouterPersonne(x, l1, { ...complet, prenom: "Autre" }));
     const p3 = cree(await ajouterPersonne(x, l2, complet));
     const t1 = (await transmission(x, l1, p1)).id;
     const t2 = (await transmission(x, l1, p2)).id;
@@ -280,6 +280,34 @@ describe("relecture 5393-A", () => {
       }),
     ).toBe(0);
   }, 60_000);
+});
+
+describe("double clic", () => {
+  it("deux envois en même temps : une entreprise, une personne ; une autre saisie compte", async () => {
+    const x = randomUUID();
+    const deux = async (f: () => Promise<EcritureCarnet>) =>
+      (await Promise.all([f(), f()])).map(cree);
+    for (const entreprise of [
+      { entreprise: "Sans numéro", ville: "Lyon" },
+      { entreprise: "Avec numéro", numero: SIRET },
+    ]) {
+      const [l1, l2] = await deux(() => ajouterEntreprise(x, entreprise));
+      expect(l1).toBe(l2);
+      const [p1, p2] = await deux(() =>
+        ajouterPersonne(x, l1!, { nom: "Inventé", telephone: "06 00 00 00 00" }),
+      );
+      expect(p1).toBe(p2);
+      cree(await ajouterPersonne(x, l1!, { nom: "Inventé", telephone: "06 11 11 11 11" }));
+    }
+    expect((await lireCarnet(x)).map((e) => e.personnes.length)).toEqual([2, 2]);
+    // Passé le délai, la même saisie est un nouveau geste.
+    await prisma.apporteurListe.updateMany({
+      where: { apporteurId: x },
+      data: { creeLe: new Date(Date.now() - 60_000) },
+    });
+    cree(await ajouterEntreprise(x, { entreprise: "Sans numéro", ville: "Lyon" }));
+    expect(await lireCarnet(x)).toHaveLength(3);
+  });
 });
 
 describe("interrupteur éteint", () => {

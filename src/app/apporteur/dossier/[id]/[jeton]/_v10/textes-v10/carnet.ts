@@ -30,18 +30,18 @@ export const TEXTES_CARNET = {
   ajouterPersonne: "Ajouter une personne",
   retirer: "Retirer cette entreprise",
   avertissementRetrait:
-    "Elle sort de votre carnet. Les personnes notées dessous sont effacées, sans retour possible.",
+    "Elle sortira de votre carnet. Les personnes notées dessous seront effacées, sans retour possible.",
   confirmerRetrait: "Retirer de mon carnet",
 
   modifierPersonne: "Modifier la fiche",
   effacerPersonne: "Effacer la fiche",
-  avertissementPersonne: "Cette fiche est effacée, sans retour possible.",
+  avertissementPersonne: "Cette fiche sera effacée, sans retour possible.",
   confirmerPersonne: "Effacer cette fiche",
 
   donnees: "Mes données : exporter ou tout effacer",
   exporter: "Exporter mon carnet (fichier pour tableur)",
   fichier: "mon-carnet.csv",
-  avertissementTout: "Tout votre carnet est effacé, sans retour possible.",
+  avertissementTout: "Tout votre carnet sera effacé, sans retour possible.",
   caseTout: "Je veux tout effacer",
   confirmerTout: "Effacer tout mon carnet",
 
@@ -51,12 +51,16 @@ export const TEXTES_CARNET = {
     effacee: "Fiche effacée.",
     retiree: "Entreprise retirée de votre carnet.",
     toutEfface: "Votre carnet est effacé.",
-    champ: "Cette saisie n'a pas pu être lue. Réessayez.",
+    champ: "Rien n'est enregistré : cette saisie n'a pas pu être lue.",
     nom: "Indiquez le nom.",
     numero: "Ce numéro SIREN ou SIRET n'est pas reconnu. Vous pouvez le laisser vide.",
-    email: "Cette adresse e-mail n'est pas reconnue.",
-    telephone: "Ce numéro de téléphone n'est pas reconnu.",
+    email: "Rien n'est enregistré : cette adresse e-mail n'est pas reconnue.",
+    telephone: "Rien n'est enregistré : ce numéro de téléphone n'est pas reconnu.",
     deja: "Cette entreprise est déjà dans votre carnet. Ajoutez la personne depuis sa fiche.",
+    modifNom: "Rien n'est enregistré : indiquez le nom.",
+    modifNumero:
+      "Rien n'est enregistré : ce numéro SIREN ou SIRET n'est pas reconnu. Vous pouvez le laisser vide.",
+    modifDeja: "Rien n'est enregistré : une autre entreprise de votre carnet porte déjà ce numéro.",
     personneNom:
       "L'entreprise est ajoutée, pas la personne : indiquez son nom depuis « Ajouter une personne ».",
     personneEmail:
@@ -65,7 +69,7 @@ export const TEXTES_CARNET = {
       "L'entreprise est ajoutée, pas la personne : son numéro de téléphone n'est pas reconnu.",
     personneAutre:
       "L'entreprise est ajoutée, pas la personne. Réessayez depuis « Ajouter une personne ».",
-    indisponible: "Impossible pour le moment. Réessayez dans quelques minutes.",
+    indisponible: "Impossible pour le moment. Actualisez la page, ou réessayez demain.",
   },
 } as const;
 
