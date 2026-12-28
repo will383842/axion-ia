@@ -42,6 +42,7 @@ import {
   type SujetAide,
 } from "./demande-aide-textes";
 import { lireDossierParLien } from "./donnees";
+import { signalerErreurReseau } from "./signaler";
 import { enregistrerDemandeAide } from "./messages-recus";
 import { alerterDemandeAide } from "./alerte-telegram";
 import { etatDeLaPage } from "./signature-regles";
@@ -186,7 +187,7 @@ export async function envoyerDemandeAide(
         cibleId: dossier.id,
         createdAt: new Date().toLocaleDateString("fr-FR"),
         rubrique: "apporteurs",
-        chemin: `apporteurs/${dossier.id}`,
+        chemin: `apporteurs/${dossier.id}?onglet=echanges`,
       },
       { entityType: "ApporteurReseau", entityId: dossier.id },
     );
@@ -203,11 +204,13 @@ export async function envoyerDemandeAide(
   }
   // 6. La trace sur la fiche (bloc « Messages reçus ») : en plus de l'alerte, qui reste inchangée.
   //    Best-effort : la demande est déjà transmise, un échec ici ne la fait pas refuser.
-  await enregistrerDemandeAide({
+  const tracee = await enregistrerDemandeAide({
     apporteurId: dossier.id,
     sujet,
     message: assainir(lu.data.message),
   });
+  // La demande est transmise, mais sans trace sur la fiche elle échappe à « À traiter » : on le dit.
+  if (!tracee) signalerErreurReseau("apporteur-aide:trace", new Error("demande d'aide non tracée"));
   // 7. Salon Telegram « 💬 Message apporteur » : sonne, prénom + initiale + sujet + lien console.
   //    Fail-soft : `alerterDemandeAide` ne lève pas ; la garde couvre le calcul du lien.
   try {
@@ -216,7 +219,7 @@ export async function envoyerDemandeAide(
       prenom: dossier.prenom,
       nom: dossier.nom,
       sujet,
-      lienConsole: `${SITE_URL.replace(/\/+$/, "")}${adminPath("fr", `apporteurs/${dossier.id}`)}`,
+      lienConsole: `${SITE_URL.replace(/\/+$/, "")}${adminPath("fr", `apporteurs/${dossier.id}?onglet=echanges`)}`,
     });
   } catch {
     // Jamais bloquant : la demande est déjà transmise et enregistrée.

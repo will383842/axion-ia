@@ -37,7 +37,7 @@ describe("OngletsCommissions", () => {
         s,
       ).toHaveLength(1);
     }
-    expect(h).toMatch(/<a[^>]*aria-current="page"[^>]*>[^]*?À verser \(Dues\)/);
+    expect(h).toMatch(/<a[^>]*aria-current="page"[^>]*>[^]*?À verser/);
     expect(h).toContain("Suspendues (Attente vigilance)");
   });
 

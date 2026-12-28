@@ -5,6 +5,11 @@
  *
  * La pastille du menu lit la même chose : `totalDeLEcran`.
  */
+import {
+  JOURS_ALERTE_CONTESTATION,
+  lireContestationsSansReponse,
+  lireMessagesSansReponse,
+} from "@/features/apporteurs-reseau/messages-recus";
 import { etatEcheances } from "@/features/apporteurs-reseau/autofacture-donnees";
 import { versementMensuelActif } from "@/features/apporteurs-reseau/interrupteur-versement-mensuel";
 import { validationPermiseA } from "@/features/apporteurs-reseau/changement-iban-regles";
@@ -290,6 +295,41 @@ export async function lireComplementATraiter(
       7,
     ),
   ];
+  // Messages des apporteurs : le lien ouvre les échanges du plus ancien resté sans réponse.
+  const messages = async (
+    cle: string,
+    libelle: string,
+    aide: string,
+    lire: () => Promise<Array<{ apporteurId: string; receivedAt: Date }>>,
+    delaiJours?: number,
+  ) => {
+    const l = await lire().catch(() => null);
+    const premier = l?.[0];
+    return ligne(
+      cle,
+      "Messages",
+      libelle,
+      aide,
+      premier ? `/apporteurs/${premier.apporteurId}?onglet=echanges` : "/apporteurs",
+      l ? mesurer(l.map((x) => x.receivedAt)) : null,
+      delaiJours,
+    );
+  };
+  ajouts.push(
+    await messages(
+      "messages-sans-reponse",
+      "Messages sans réponse",
+      "Sans réponse notée. Le lien ouvre le plus ancien : répondez, puis « Répondu ».",
+      lireMessagesSansReponse,
+    ),
+    await messages(
+      "contestations",
+      "Contestations à répondre",
+      "Réponse motivée due sous 30 jours.",
+      lireContestationsSansReponse,
+      JOURS_ALERTE_CONTESTATION,
+    ),
+  );
   if (options.contrats) {
     ajouts.push(
       ligne(
