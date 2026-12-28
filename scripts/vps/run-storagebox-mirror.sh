@@ -45,6 +45,18 @@ SB_CT=$(docker ps --filter "name=sauvegarde-${AUDIT_UUID}" --format '{{.Names}}'
 env_ia()    { docker exec "${APP_CT}" printenv "$1" 2>/dev/null | tr -d '\n'; }
 env_audit() { [ -n "${SB_CT}" ] && docker exec "${SB_CT}" printenv "$1" 2>/dev/null | tr -d '\n'; }
 
+# Aucune entrée de la console ne suit ce miroir : son échec se dit sur Telegram. Le jeton passe par
+# l'entrée standard, il n'apparaît pas dans la liste des processus.
+alerter() {
+  local jeton salon
+  jeton=$(env_ia TELEGRAM_BOT_TOKEN); salon=$(env_ia TELEGRAM_CHAT_ID)
+  if [ -z "$jeton" ] || [ -z "$salon" ]; then echo "⚠️ Telegram non réglé : alerte non envoyée"; return 0; fi
+  printf 'url = "https://api.telegram.org/bot%s/sendMessage"\n' "$jeton" \
+    | curl -fsS -m 20 --config - --data-urlencode "chat_id=${salon}" \
+      --data-urlencode "text=🔴 Miroir Storage Box : $1" >/dev/null 2>&1 \
+    || echo "⚠️ alerte Telegram non envoyée"
+}
+
 SB_HOST="${SB_HOST:-u595329.your-storagebox.de}"
 SB_USER="${SB_USER:-u595329}"
 SB_PORT="${SB_PORT:-23}"
@@ -56,11 +68,16 @@ SB_SECRET="${SB_SECRET:-/opt/axion-ia/.storagebox-password}"
 if [ ! -s "${SB_SECRET}" ]; then
   echo "❌ ${SB_SECRET} absent ou vide."
   echo "   Le déposer en 600 (il vient du .env de CRM Pro, variable SB_PASSWORD)."
+  alerter "mot de passe absent du serveur, aucune copie faite."
   exit 1
 fi
 SB_PASSWORD=$(cat "${SB_SECRET}")
 
-command -v sshpass >/dev/null 2>&1 || { echo "❌ sshpass manquant : apt install -y sshpass"; exit 1; }
+command -v sshpass >/dev/null 2>&1 || {
+  echo "❌ sshpass manquant : apt install -y sshpass"
+  alerter "sshpass manquant, aucune copie faite."
+  exit 1
+}
 
 WORK=$(mktemp -d /tmp/sbmirror.XXXXXX); chmod 700 "${WORK}"
 trap 'rm -rf "${WORK}"' EXIT
@@ -87,7 +104,8 @@ miroir() {  # <etiquette> <bucket> <prefixe> <dest> <cle> <secret> <endpoint> [m
     --endpoint-url "$EP" s3 ls "s3://${BUCKET}/${PREFIXE}" 2>/dev/null \
     | awk '{print $4}' | grep -E "$MOTIF" | sort | tail -1)
   if [ -z "${DERNIER}" ]; then
-    echo "  ⚪ ${NOM} : aucun objet sous ${PREFIXE}"
+    # Chaque préfixe demandé doit porter des copies : rien à recopier ou liste refusée, c'est un échec.
+    echo "  🔴 ${NOM} : aucun objet sous ${PREFIXE}, ou liste illisible"; ECHECS=$((ECHECS+1))
     return 0
   fi
   # Déjà présent ? On ne repaie pas le transfert pour rien.
@@ -134,10 +152,12 @@ if [ -n "${SB_CT}" ]; then
     # les archives autonomes ; le PITR d'Axion Audit reste couvert par R2 seul —
     # dit ici pour que personne ne croie le contraire.
   else
-    echo "  ⚪ identifiants R2 d'Axion Audit illisibles"
+    echo "  🔴 identifiants R2 d'Axion Audit illisibles"; ECHECS=$((ECHECS+1))
   fi
+else
+  echo "⚪ Axion Audit : conteneur de sauvegarde absent, rien n'est recopié pour ce projet"
 fi
 
 echo ""
 echo "Bilan : ${COPIES} copie(s), ${ECHECS} échec(s)"
-[ "${ECHECS}" -eq 0 ] || exit 1
+[ "${ECHECS}" -eq 0 ] || { alerter "${ECHECS} copie(s) en échec, ${COPIES} faite(s). Journal : /var/log/storagebox-mirror.log"; exit 1; }

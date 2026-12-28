@@ -21,6 +21,7 @@ interface Cand {
   trainerId: string | null;
   offer: null;
   answers?: unknown;
+  events?: Array<{ authorId: string | null }>;
 }
 const base = {
   candidatures: [] as Cand[],
@@ -159,6 +160,17 @@ describe("F1 — le balayage", () => {
     });
     expect(b.allume).toBe(false);
     expect(envoyer).not.toHaveBeenCalled();
+  });
+
+  it("anti-spam non vérifié : rien ne part ; un geste de l'équipe sur le dossier lève la retenue", async () => {
+    const envoyer = vi.fn().mockResolvedValue("envoye");
+    base.candidatures = [cand({ events: [{ authorId: null }] })];
+    const b = await passerInvitationsFormateurs(MAINTENANT, { allume, ...etat, envoyer });
+    expect(b.ecartees).toEqual({ "antispam-non-verifie": 1 });
+    expect(envoyer).not.toHaveBeenCalled();
+    base.candidatures = [cand({ events: [{ authorId: null }, { authorId: "admin" }] })];
+    await passerInvitationsFormateurs(MAINTENANT, { allume, ...etat, envoyer });
+    expect(envoyer).toHaveBeenCalledTimes(1);
   });
 
   it("15 min après la candidature : F1, avec le lien marqué fa-<id>, puis la date d'invitation", async () => {

@@ -129,6 +129,7 @@ export async function resumeInvitationDeLaFiche(
   if (origine(c) === null) {
     return resumeInvitationFormateur(c, maintenant, {
       motifAttente: await motifAttenteInvitation(candidatureId, controleSiret),
+      deposeeLe: c.submittedAt,
     });
   }
   let decider = false;
