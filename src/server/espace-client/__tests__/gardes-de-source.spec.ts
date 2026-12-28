@@ -15,10 +15,6 @@ import path from "node:path";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
-import { estCleProtegee } from "@/server/qualiopi/formateurs-independants/interrupteurs";
-
-import { CLE_ESPACE_CLIENT } from "../interrupteur";
-
 const SRC = path.join(process.cwd(), "src");
 const ROUTES = "app/[locale]/espace-client";
 const SERVICES = "server/espace-client";
@@ -371,6 +367,7 @@ describe("l'interrupteur", () => {
   const ACTION = "server/actions/qualiopi/interrupteur-espace-client.ts";
   const ECRAN = "app/[locale]/(admin)/[adminPrefix]/qualiopi/interrupteurs/page.tsx";
 
+  // L'éditeur général des réglages refuse cette clé : `cle-espace-client-protegee.spec.ts` (admin-settings).
   it("un seul écrivain, nommé ; le module de lecture n'écrit rien", () => {
     expect(appelants(/CLE_ESPACE_CLIENT|espace_client\.actif/)).toEqual([
       ECRIVAIN,
@@ -386,11 +383,6 @@ describe("l'interrupteur", () => {
       ECRIVAIN,
     ]);
     expect(appelants(/\bbasculerEspaceClientAction\b/)).toEqual([ECRAN, ACTION]);
-  });
-
-  it("l'éditeur général des réglages refuse la clé", () => {
-    expect(estCleProtegee(CLE_ESPACE_CLIENT)).toBe(true);
-    expect(estCleProtegee(CLE_ESPACE_CLIENT.toUpperCase())).toBe(true);
   });
 
   const entrees = sous(ROUTES).filter((f) => /(?:page|route)\.tsx?$/.test(f));
