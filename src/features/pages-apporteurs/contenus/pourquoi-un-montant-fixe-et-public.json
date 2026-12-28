@@ -370,6 +370,6 @@
   "challenges": {
     "intertitre": "Et les primes, sont-elles affichées ?",
     "accent": "primes",
-    "texte": "Les primes ne figurent pas dans le montant public : chaque challenge a son règlement et ses dates dans l'espace apporteur, et sa prime s'ajoute à la commission sur des Journées IA facturées puis payées."
+    "texte": "Les primes ne figurent pas dans le montant public : chaque challenge a son règlement et ses dates dans l'espace apporteur, et une prime peut s'ajouter à la commission sur des Journées IA facturées puis payées."
   }
 }

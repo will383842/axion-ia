@@ -172,15 +172,15 @@
         ],
         "paragraphes": [
           "La Journée IA se tient dans les locaux du client, partout en France. Votre carnet entier compte, au-delà de votre département.",
-          "Hors de métropole, laissez la page de La Journée IA et Axion-IA.com répondre sur le tarif."
+          "Hors de métropole, pour le tarif, renvoyez à la page de La Journée IA et à Axion-IA.com."
         ],
         "dessin": "route"
       }
     },
     {
       "id": "exemples",
-      "intertitre": "À quoi ressemble une bonne candidate ?",
-      "accent": "candidate",
+      "intertitre": "À quoi ressemble une entreprise à retenir ?",
+      "accent": "retenir",
       "fond": "mocha",
       "bloc": {
         "type": "exemples",
@@ -338,7 +338,7 @@
     "texte": "Prenez rendez-vous et décrivez ce que vous y avez observé : nous verrons ensemble si elle peut être déclarée."
   },
   "challenges": {
-    "intertitre": "Bien repérer, est-ce viser une prime ?",
+    "intertitre": "Une entreprise bien choisie peut-elle rapporter une prime ?",
     "accent": "prime",
     "texte": "Votre flair pour les tâches répétées sert aussi aux challenges : une structure bien choisie, qui règle sa Journée IA, peut vous valoir une prime en supplément. Dates et règlement vous attendent dans votre espace, et vous jouez librement."
   }

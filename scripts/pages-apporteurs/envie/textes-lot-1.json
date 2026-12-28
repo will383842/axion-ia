@@ -35,7 +35,7 @@
       "intertitre": "Que faire de votre carnet de dirigeants ?",
       "accent": "carnet",
       "espace": "Dans votre espace, chaque dirigeant revu et déclaré a sa ligne, à part des dossiers que vous avez connus à la banque.",
-      "pageWeb": "Les dirigeants qui vous ont connu au guichet découvrent sur votre page web votre nouvelle activité, présentée clairement à votre nom.",
+      "pageWeb": "Les dirigeants qui vous ont connu à la banque découvrent sur votre page web votre nouvelle activité, présentée clairement à votre nom.",
       "carte": "Lors d'un déjeuner ou d'un salon, la carte à imprimer remplace l'ancienne et dit simplement ce que vous faites désormais."
     }
   },
@@ -104,9 +104,9 @@
     "vitrine": {
       "intertitre": "Et si vos observations ouvraient une porte ?",
       "accent": "une porte",
-      "espace": "Entre deux comptes rendus, votre espace permet de déclarer le dirigeant d'accord, avec l'établissement que vous connaissez de près.",
+      "espace": "Entre deux comptes rendus, votre espace permet de déclarer, avec son accord, l'entreprise dont vous connaissez le dirigeant de près.",
       "pageWeb": "Avec une page web à votre nom, cette recommandation se distingue clairement de vos prestations d'assistance facturées au même dirigeant.",
-      "carte": "Au moment de quitter une mission, la carte à imprimer rappelle que vous pouvez aussi présenter cette journée dédiée."
+      "carte": "Au moment de quitter une mission, la carte à imprimer rappelle que vous pouvez aussi présenter La Journée IA."
     }
   },
   "assurance-et-responsabilite-apporteur-d-affaires": {
@@ -124,7 +124,7 @@
     "vitrine": {
       "intertitre": "Que trouvez-vous pour démarrer sans rien bricoler ?",
       "accent": "rien bricoler",
-      "espace": "L'accueil de votre espace rassemble la déclaration d'entreprise, les fiches à remettre, les cartes et le suivi des commissions.",
+      "espace": "L'accueil de votre espace rassemble la déclaration d'entreprise, les fiches à imprimer et le suivi de vos commissions.",
       "pageWeb": "Facultative et relue avant publication, la page web porte votre prénom et reçoit les messages des dirigeants qui vous lisent.",
       "carte": "Recto et verso préparés pour l'imprimeur, la carte à imprimer affiche votre nom et un code QR personnel."
     }
@@ -140,7 +140,7 @@
     }
   },
   "client-rembourse-commission-apporteur-d-affaires": {
-    "accroche": "Ne pas savoir quand la somme est due crée de l'incertitude : le paiement complet du client la déclenche.",
+    "accroche": "Travailler sans savoir quand on sera payé use vite la motivation : ici, le paiement complet du client déclenche la commission.",
     "vitrine": {
       "intertitre": "Quand votre commission devient-elle réellement due ?",
       "accent": "réellement due",

@@ -224,6 +224,11 @@ export const EXEMPLES_IA_VILLES: Readonly<Record<string, ReadonlyArray<string>>>
     "Un centre de santé nancéien organise la veille sur les recommandations et les protocoles avec l'IA, et le médecin référent confirme ce qui change la pratique.",
     "Une jeune entreprise nancéienne de biotechnologie classe ses documents pour s'y retrouver au quotidien, et la responsable administrative contrôle les dossiers sensibles.",
   ],
+  grenoble: [
+    "Chez un éditeur grenoblois de logiciels, les réponses utiles à l'équipe sont rassemblées par l'IA dans une base de connaissances interne, et un référent relit chaque fiche avant sa mise en commun.",
+    "Une petite entreprise grenobloise qui installe des équipements énergétiques fait préparer par l'IA ses documents de sécurité, et le chef d'équipe les vérifie avant chaque intervention.",
+    "Un sous-traitant grenoblois de l'électronique analyse avec l'IA les incidents relevés en atelier et suit les actions correctives, le responsable de production décidant lesquelles engager.",
+  ],
 };
 
 export const USAGES_IA_VILLES: Readonly<Record<string, ReadonlyArray<string>>> = {
@@ -271,6 +276,7 @@ export const USAGES_IA_VILLES: Readonly<Record<string, ReadonlyArray<string>>> =
   argenteuil: ["met-bat-chantier", "met-com-inventaire", "sc-reponses"],
   mulhouse: ["met-ind-commandes", "prod-ordres", "for-tutorat"],
   nancy: ["met-edu-orientation", "met-sante-protocoles", "adm-classement"],
+  grenoble: ["dsi-base-connaissances", "met-bat-securite", "prod-amelioration"],
 };
 
 /** Secteurs réels retenus pour chaque ville, dans le vocabulaire du catalogue. */
@@ -499,5 +505,15 @@ export const SECTEURS_VILLES: Readonly<Record<string, ReadonlyArray<SecteurUsage
     "formation-enseignement",
     "recherche",
     "administration-publique",
+  ],
+  grenoble: [
+    "it-numerique",
+    "logiciel-edition",
+    "industrie-manufacturiere",
+    "energie",
+    "construction-batiment",
+    "recherche",
+    "formation-enseignement",
+    "commerce-detail",
   ],
 };

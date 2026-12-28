@@ -38,7 +38,7 @@
         "paragraphes": [
           "Le premier message reçu par la personne dit d'où viennent ses coordonnées : de vous, avec votre prénom et votre nom.",
           "Prévenue, elle reconnaît l'expéditeur et lit d'un autre regard. Vous protégez la confiance qui vous a valu son numéro.",
-          "Selon l'article sept du contrat, vous confirmez l'avoir informée. Cet article porte sur des coordonnées professionnelles."
+          "Selon l'article 7 du contrat, vous confirmez l'avoir informée. Cet article porte sur des coordonnées professionnelles."
         ],
         "dessin": "message"
       }
@@ -122,7 +122,7 @@
           },
           {
             "titre": "Déclarer",
-            "texte": "Remplissez le formulaire depuis votre espace, une fois la case cochée en toute sincérité."
+            "texte": "Remplissez le formulaire depuis votre espace, puis cochez la case en toute sincérité."
           },
           {
             "titre": "Être informé",
