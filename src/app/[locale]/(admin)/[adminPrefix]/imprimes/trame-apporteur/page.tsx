@@ -14,6 +14,7 @@ import {
   prenomPourLaTrame,
   TrameEchangeApporteur,
 } from "@/features/admin-imprimes/TrameEchangeApporteur";
+import { consoleDessinActif } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-dessin";
 import { peutVoirLesAppels } from "@/features/admin-calendly/acces";
 import { peutOuvrirRubriqueApporteurs } from "@/server/auth/habilitations";
 
@@ -39,5 +40,20 @@ export default async function TrameApporteurPage({ params, searchParams }: PageP
   const sp = await searchParams;
   const brut = Array.isArray(sp.prenom) ? sp.prenom[0] : sp.prenom;
 
-  return <TrameEchangeApporteur prenom={prenomPourLaTrame(brut)} barre={<BoutonImprimer />} />;
+  const trame = (
+    <TrameEchangeApporteur prenom={prenomPourLaTrame(brut)} barre={<BoutonImprimer />} />
+  );
+  if (!consoleDessinActif()) return trame;
+  // Nouveau dessin : la trame et son impression ne changent pas. La peau de la console a une
+  // classe `.carte` elle aussi : on retire son ombre et son espacement de titre ici.
+  return (
+    <>
+      <style>
+        {
+          ".console-dessin .trame-apporteur .carte{box-shadow:none}.console-dessin .trame-apporteur h2{letter-spacing:normal}"
+        }
+      </style>
+      {trame}
+    </>
+  );
 }
