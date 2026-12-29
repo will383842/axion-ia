@@ -102,7 +102,7 @@ describe("lot 2-G : composants partagés", () => {
 
 describe("lot 2-G : téléphone", () => {
   const feuille = (
-    <PlusFeuille libelle="Plus" titre="t" fermer="f" classeCase="c" actif={false}>
+    <PlusFeuille libelle="Plus" titre="t" fermer="f" classeCase="c" actif={false} dessin={null}>
       <a href="#x">Mes supports</a>
     </PlusFeuille>
   );
