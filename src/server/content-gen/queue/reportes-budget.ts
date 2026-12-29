@@ -70,22 +70,16 @@ export async function lireReveilsDuLendemain(debutJour: Date): Promise<string[]>
 export async function lireReportesBudget(debutJour: Date): Promise<ReportesBudget> {
   const parType: Partial<Record<ContentType, number>> = {};
   try {
-    const lignes = await prisma.contentGenJob.findMany({
+    // Les candidats d'abord, puis leurs seules lignes de journal (index `jobId`) : un filtre Prisma
+    // sur la relation `logs` parcourait tout le journal.
+    const candidats = await prisma.contentGenJob.findMany({
       where: {
         createdAt: { lt: debutJour },
         status: { not: "cancelled" },
         OR: [
           // Commencé aujourd'hui : la place est prise, même marqueur effacé par la chaîne
-          // d'article ou campagne mise en pause depuis. La correction d'un article pris un jour
-          // précédent (journal `kb_retrieve` du worker d'écriture) ne compte pas.
-          {
-            startedAt: { gte: debutJour },
-            OR: [
-              { errorMessage: { startsWith: PREFIXE_REPORT_BUDGET } },
-              { qualityImprovementAttempts: 0 },
-              { logs: { none: { step: "kb_retrieve", timestamp: { lt: debutJour } } } },
-            ],
-          },
+          // d'article ou campagne mise en pause depuis.
+          { startedAt: { gte: debutJour } },
           // En attente : campagnes actives seulement.
           {
             status: "queued",
@@ -96,9 +90,40 @@ export async function lireReportesBudget(debutJour: Date): Promise<ReportesBudge
         // Déjà compté parmi les relances du jour : pas deux fois.
         NOT: { retryCount: { gt: 0 }, updatedAt: { gte: debutJour } },
       },
-      select: { id: true, contentType: true, startedAt: true },
+      select: {
+        id: true,
+        contentType: true,
+        startedAt: true,
+        errorMessage: true,
+        qualityImprovementAttempts: true,
+      },
       take: LECTURE_MAX,
     });
+    // La correction d'un article pris un jour précédent (journal `kb_retrieve` du worker d'écriture)
+    // ne compte pas : seuls les articles commencés, sans marqueur et déjà corrigés sont à vérifier.
+    const aVerifier = candidats.filter(
+      (c) =>
+        c.startedAt !== null &&
+        c.startedAt >= debutJour &&
+        !c.errorMessage?.startsWith(PREFIXE_REPORT_BUDGET) &&
+        c.qualityImprovementAttempts !== 0,
+    );
+    const anciens = new Set(
+      aVerifier.length === 0
+        ? []
+        : (
+            await prisma.generationLog.findMany({
+              where: {
+                jobId: { in: aVerifier.map((c) => c.id) },
+                step: "kb_retrieve",
+                timestamp: { lt: debutJour },
+              },
+              select: { jobId: true },
+              distinct: ["jobId"],
+            })
+          ).map((l) => l.jobId),
+    );
+    const lignes = candidats.filter((c) => !anciens.has(c.id));
     const enAttente = new Set<string>();
     for (const { id, contentType, startedAt } of lignes) {
       parType[contentType] = (parType[contentType] ?? 0) + 1;

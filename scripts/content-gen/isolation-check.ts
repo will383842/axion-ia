@@ -772,6 +772,7 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // Ajout d'articles contre un vrai Postgres (double envoi), même motif.
   "tests/integration/campagnes/ajout-articles.spec.ts",
   "tests/integration/campagnes/reportes-budget.spec.ts",
+  "tests/integration/arret-campagnes/places-articles.spec.ts",
   // Rendu public des articles, guides, fiches et flux : lit le contenu publié et ses fonctions de rendu (assainisseur, filtre des documents internes, JSON-LD).
   "src/app/[locale]/centre-aide/_v2027/CorpsAide.tsx",
   "src/app/[locale]/connaissances/[slug]/_v2027/CorpsFiche.tsx",
@@ -843,6 +844,8 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   "src/server/image-bank/services/image-translation.service.ts",
   // Aide du worker des contenus (report borné d'une tâche). DETTE : code du pipeline rangé hors de `content-*-worker.ts`.
   "src/server/queue/workers/lib-report-borne.ts",
+  // Aide du worker des contenus (place d'un article dans une campagne). DETTE : même motif.
+  "src/server/queue/workers/lib-place-article.ts",
   // Worker du pilotage SEO : client Search Console partagé.
   "src/server/queue/workers/seo-pilotage-worker.ts",
   // Assistant et réalisations du site : lecture seule (filtre des documents internes, matrice des besoins par secteur).

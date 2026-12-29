@@ -1,8 +1,9 @@
 // @vitest-environment node
 /**
  * Plafond d'articles du jour sur PLUSIEURS passages : reportés, reprises et nouveaux articles
- * compris. Vrai orchestrateur, vraie reprise, vraie lecture des reportés ; seules la base et la file
- * sont en mémoire. Le worker d'écriture est simulé : tout article en file sans délai est écrit.
+ * compris. Vrai orchestrateur, vraie reprise, vraie lecture des reportés ; seules la base, la file et
+ * les places Redis sont en mémoire. L'écriture est simulée, mais chaque article passe d'abord par le
+ * VRAI contrôle du worker (place du jour, puis report réel au lendemain).
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Job } from "bullmq";
@@ -15,6 +16,7 @@ const h = vi.hoisted(() => ({
   entrees: new Map<string, { id: string; differe: boolean; reveil?: number }>(),
   cap: 15,
   processeur: null as null | ((job: unknown) => Promise<void>),
+  places: new Map<string, Set<string>>(),
   suite: 0,
 }));
 
@@ -53,7 +55,8 @@ function ecrire(ligne: Ligne, data: Ligne): void {
     const inc = (v as { increment?: number } | null)?.increment;
     ligne[cle] = typeof inc === "number" ? (ligne[cle] as number) + inc : v;
   }
-  ligne["updatedAt"] = new Date();
+  // Comme Prisma : `@updatedAt` sauf valeur donnée.
+  if (!("updatedAt" in data)) ligne["updatedAt"] = new Date();
 }
 
 vi.mock("@/lib/prisma", () => {
@@ -162,7 +165,13 @@ vi.mock("bullmq", async (importOriginal) => ({
 }));
 
 import { remettreEnFileReportes } from "@/server/content-gen/campaigns/reprise-reportes";
+import { countConsumedToday } from "@/server/content-gen/recovery/backlog-recovery";
+import { jourParis } from "@/server/content-gen/plan-365/jour";
+import type { PortPlacesArticles } from "@/server/content-gen/queue/place-article-io";
+import { lireReportesBudget } from "@/server/content-gen/queue/reportes-budget";
 import { startOrchestratorWorker } from "../content-orchestrator-worker";
+import { prendrePlaceArticle } from "../lib-place-article";
+import { reporterBorne } from "../lib-report-borne";
 
 const HEURE = 3_600_000;
 /** Minuit de Paris du 28/12/2026 (heure d'hiver). */
@@ -193,11 +202,54 @@ function nouvelle(id: string, extra: Ligne = {}): Ligne {
 const reporte = (id: string, extra: Ligne = {}) =>
   nouvelle(id, { errorMessage: "report_plafond_jour: 1", ...extra });
 
+const places: PortPlacesArticles = {
+  prendre: async (id, plafond) => {
+    const jour = jourParis(new Date());
+    const pris = h.places.get(jour) ?? new Set<string>();
+    h.places.set(jour, pris);
+    if (pris.has(id)) return { etat: "deja", jour };
+    if (pris.size >= plafond) return { etat: "pleine" };
+    pris.add(id);
+    return { etat: "nouvelle", jour };
+  },
+  rendre: async (id, jour) => void h.places.get(jour)?.delete(id),
+};
+
 /** Écrit ce que la file contient sans délai ; la chaîne d'article efface le marqueur une fois sur deux. */
-function ecrireLaFile(): void {
+async function ecrireLaFile(): Promise<void> {
   for (const [cle, e] of h.entrees) {
     if (e.differe && !(e.reveil !== undefined && e.reveil <= Date.now())) continue;
     const j = h.jobs.find((x) => x["id"] === e.id)!;
+    const place = await prendrePlaceArticle(
+      {
+        jobId: e.id,
+        campaignId: j["campaignId"] as string | null,
+        data: {},
+        inputPayload: j["inputPayload"],
+        outputJsonRaw: null,
+        brouillonDejaPaye: false,
+      },
+      places,
+    );
+    if (place.retenu) {
+      const report = reporterBorne(
+        {
+          data: {},
+          updateData: async () => undefined,
+          moveToDelayed: async (reveil: number) => void Object.assign(e, { differe: true, reveil }),
+        } as never,
+        {
+          contentGenJobId: e.id,
+          contentType: "blog_article",
+          campaignId: j["campaignId"] as string,
+          motif: "plafond_articles",
+          jeton: j["startedAt"] as Date | null,
+          majLe: j["updatedAt"] as Date,
+        },
+      );
+      await expect(report).rejects.toThrow();
+      continue;
+    }
     ecrire(j, {
       status: "needs_review",
       startedAt: new Date(),
@@ -210,9 +262,9 @@ function ecrireLaFile(): void {
 async function passages(jour: number, de = 9, a = 23.75): Promise<void> {
   for (let heure = de; heure <= a; heure += 0.25) {
     vi.setSystemTime(heureParis(jour, heure));
-    ecrireLaFile();
+    await ecrireLaFile();
     await h.processeur!({ id: "tick", data: {} } as unknown as Job);
-    ecrireLaFile();
+    await ecrireLaFile();
   }
 }
 
@@ -256,6 +308,7 @@ beforeEach(() => {
   h.campagnes = [];
   h.entrees.clear();
   h.suite = 0;
+  h.places.clear();
   startOrchestratorWorker();
 });
 
@@ -306,7 +359,7 @@ describe("plafond d'articles du jour, sur tous les passages de la journée", () 
     for (const i of [0, 1, 2]) h.entrees.set(`gen-r${i}`, { id: `r${i}`, differe: true });
     await passages(0, 9, 23.75);
     for (const e of h.entrees.values()) e.differe = false;
-    ecrireLaFile();
+    await ecrireLaFile();
     expect(lances(0)).toBe(3);
   });
 
@@ -374,55 +427,93 @@ describe("plafond d'articles du jour, sur tous les passages de la journée", () 
     ).toEqual([]);
   });
 
-  // RESTE À CORRIGER, dans le worker d'écriture (hors de ce lot, modifié par #5560) : compter, à la
-  // prise d'un travail, les articles déjà commencés ce jour (Paris) et reporter au lendemain au-delà
-  // du plafond, sans essai compté. La reprise ne peut pas prévoir ces réveils.
-  it.fails(
-    "15 articles encore en cours à la reprise, reportés ensuite : 30 le lendemain",
-    async () => {
-      h.cap = 15;
-      h.campagnes = [campagne()];
-      h.jobs = [
-        ...Array.from({ length: 15 }, (_, i) =>
-          nouvelle(`vol${i}`, {
-            status: "running",
-            createdAt: heureParis(0, 6),
-            startedAt: heureParis(0, 8),
-          }),
-        ),
-        ...Array.from({ length: 15 }, (_, i) => reporte(`avant${i}`, { campaignId: "c1" })),
-      ];
-      vi.setSystemTime(heureParis(0, 9));
-      expect(await remettreEnFileReportes("c1", new Date())).toBe(15);
-      for (let i = 0; i < 15; i++) {
-        const j = h.jobs.find((x) => x["id"] === `vol${i}`)!;
-        ecrire(j, { status: "queued", errorMessage: "report_plafond_jour: 1" });
-        h.entrees.set(`gen-vol${i}`, {
-          id: `vol${i}`,
-          differe: true,
-          reveil: heureParis(1, 8).getTime(),
-        });
-      }
-      await passages(0);
-      await passages(1);
-      expect(lances(1)).toBe(15);
-    },
-  );
+  it("15 articles encore en cours à la reprise, reportés ensuite : jamais 30 le lendemain", async () => {
+    h.cap = 15;
+    h.campagnes = [campagne()];
+    h.jobs = [
+      ...Array.from({ length: 15 }, (_, i) =>
+        nouvelle(`vol${i}`, {
+          campaignId: "c1",
+          status: "running",
+          createdAt: heureParis(0, 6),
+          startedAt: heureParis(0, 8),
+        }),
+      ),
+      ...Array.from({ length: 15 }, (_, i) => reporte(`avant${i}`, { campaignId: "c1" })),
+    ];
+    vi.setSystemTime(heureParis(0, 9));
+    expect(await remettreEnFileReportes("c1", new Date())).toBe(15);
+    for (let i = 0; i < 15; i++) {
+      const j = h.jobs.find((x) => x["id"] === `vol${i}`)!;
+      ecrire(j, { status: "queued", errorMessage: "report_plafond_jour: 1" });
+      h.entrees.set(`gen-vol${i}`, {
+        id: `vol${i}`,
+        differe: true,
+        reveil: heureParis(1, 8).getTime(),
+      });
+    }
+    await passages(0);
+    await passages(1);
+    expect(lances(1)).toBe(15);
+  });
 
-  it.fails(
-    "30 reportés qui ont leur entrée (plafond abaissé) : tous réveillés le matin",
-    async () => {
-      h.cap = 15;
-      h.jobs = Array.from({ length: 30 }, (_, i) => reporte(`r${i}`));
-      for (let i = 0; i < 30; i++) {
-        h.entrees.set(`gen-r${i}`, {
-          id: `r${i}`,
-          differe: true,
-          reveil: heureParis(0, 8).getTime(),
-        });
-      }
-      await passages(0);
-      expect(lances(0)).toBe(15);
-    },
-  );
+  it("30 reportés qui ont leur entrée (plafond abaissé), tous réveillés le matin : 15 écrits", async () => {
+    h.cap = 15;
+    h.campagnes = [campagne()];
+    h.jobs = Array.from({ length: 30 }, (_, i) => reporte(`r${i}`, { campaignId: "c1" }));
+    for (let i = 0; i < 30; i++) {
+      h.entrees.set(`gen-r${i}`, {
+        id: `r${i}`,
+        differe: true,
+        reveil: heureParis(0, 8).getTime(),
+      });
+    }
+    await passages(0);
+    expect(lances(0)).toBe(15);
+    await passages(1);
+    expect(lances(1)).toBe(15);
+    expect(h.jobs.filter((j) => /^r/.test(String(j["id"])) && j["status"] === "queued")).toEqual(
+      [],
+    );
+  });
+
+  it("trois campagnes de 15 reprises puis remises en pause : jamais 45 le même jour", async () => {
+    h.cap = 15;
+    const noms = ["c1", "c2", "c3"];
+    h.campagnes = noms.map((id) => ({ ...campagne(), id, status: "paused" }));
+    h.jobs = noms.flatMap((id) =>
+      Array.from({ length: 15 }, (_, i) => reporte(`${id}-${i}`, { campaignId: id })),
+    );
+    vi.setSystemTime(heureParis(0, 9));
+    for (const c of h.campagnes) {
+      c["status"] = "running";
+      expect(await remettreEnFileReportes(c["id"] as string, new Date())).toBe(15);
+      c["status"] = "paused";
+    }
+    // Entrées restées en file, campagnes relancées : sans le contrôle du worker, 45 écrits.
+    for (const c of h.campagnes) c["status"] = "running";
+    await ecrireLaFile();
+    expect(lances(0)).toBe(15);
+    for (const jour of [0, 1, 2]) {
+      await passages(jour);
+      expect(lances(jour)).toBe(15);
+    }
+  });
+
+  it("article retenu : ni écrit ni consommé aujourd'hui, et une seule place prise demain", async () => {
+    h.cap = 1;
+    h.campagnes = [campagne()];
+    h.places.set("2026-12-28", new Set(["autre"]));
+    // Relancé un jour précédent : un report qui changerait `updatedAt` le compterait aujourd'hui.
+    h.jobs = [reporte("r0", { campaignId: "c1", retryCount: 1 })];
+    h.entrees.set("gen-r0", { id: "r0", differe: false });
+    vi.setSystemTime(heureParis(0, 9));
+    await ecrireLaFile();
+    const debut = heureParis(0, 0);
+    expect((await countConsumedToday(debut)).consumedToday).toBe(0);
+    expect((await lireReportesBudget(debut)).ecrits).toBe(0);
+    expect(h.jobs[0]!["errorMessage"]).toMatch(/^report_plafond_articles/);
+    await passages(1);
+    expect(lances(1)).toBe(1);
+  });
 });
