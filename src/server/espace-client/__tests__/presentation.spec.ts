@@ -150,6 +150,28 @@ describe("prestation", () => {
     expect(statutDePrestation(prestation({ etape: "terminee" }), [])).toBe("terminee");
   });
 
+  it("« à venir » tant que rien n'a commencé, jour de Paris compris", () => {
+    const seance = (jour: string) => ({ ...objet, statut: "planifiee", dateDebut: new Date(jour) });
+    const avec = (jour: string, maintenant: string) =>
+      statutDePrestation(prestation({ missions: [seance(jour)] }), [], new Date(maintenant));
+    expect(avec("2027-02-01T08:00:00Z", "2027-01-31T22:00:00Z")).toBe("a_venir");
+    // Le jour même, à Paris, la prestation a commencé.
+    expect(avec("2027-02-01T08:00:00Z", "2027-01-31T23:00:00Z")).toBe("en_cours");
+  });
+
+  it("pas « à venir » : projet en pause, ou séance déjà en cours", () => {
+    const maintenant = new Date("2027-01-15T12:00:00Z");
+    const seance = (statut: string) => ({
+      ...objet,
+      statut,
+      dateDebut: new Date("2027-02-01T08:00:00Z"),
+    });
+    const de = (plus: Partial<PrestationVue>) =>
+      statutDePrestation(prestation(plus), [], maintenant);
+    expect(de({ etape: "en_pause", missions: [seance("planifiee")] })).toBe("en_cours");
+    expect(de({ missions: [seance("en_cours")] })).toBe("en_cours");
+  });
+
   it("numéro du projet, sinon du premier objet, sinon vide ; jamais d'étape", () => {
     const n = (p: PrestationVue) => versPrestationResumee(p, []).numero;
     expect(n(prestation({ projet: { id: ID, numero: "P-1" }, sessions: [] }))).toBe("P-1");

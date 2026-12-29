@@ -29,10 +29,17 @@ import {
 } from "@/server/content-gen/campaigns/lancement";
 import { rafraichirCompteurs } from "../contrat-serveur";
 import { lienConsole } from "../liens";
-import { consommerJeton, MESSAGE_JETON_DEJA_PRIS, MESSAGE_PANNE_JETON } from "./garde-envoi";
+import { consommerJeton, MESSAGE_JETON_DEJA_PRIS } from "./garde-envoi";
+import { garderSaisie, garderSaisieNavigateur } from "./garde-saisie";
 import { lireLancement } from "./lire-lancer";
+import { decouperTitres, empreinteTitres } from "./titres-pure";
 
 const CHIFFRES_CHANGES = "Les chiffres ont changé, vérifiez le récapitulatif.";
+const ENREGISTRER_DABORD = "Enregistrez d'abord vos titres : rien n'a été lancé.";
+const PANNE_LANCEMENT =
+  "Le lancement ne répond pas pour le moment : rien n'a été lancé. Réessayez dans quelques minutes.";
+const SAISIE_PERDUE =
+  "Vos titres tapés n'ont pas pu être gardés : la zone montre la liste enregistrée.";
 const ID = /^[A-Za-z0-9_-]{10,64}$/;
 const NOMBRE = /^\d{1,9}(\.\d{1,4})?$/;
 const OUI_NON = /^[01]$/;
@@ -105,6 +112,10 @@ export async function confirmerLancement(formData: FormData): Promise<void> {
     );
   }
 
+  // Présente seulement pour un brouillon à titres : ce qui est tapé dans la zone.
+  const zoneSaisie = formData.get("titres");
+  const zone = typeof zoneSaisie === "string" ? zoneSaisie : null;
+
   let erreur: string | null = null;
   let bascule: Bascule | undefined;
   // Posé juste avant l'écriture : si elle lève, on relit l'état réel au lieu d'annoncer un échec.
@@ -125,9 +136,14 @@ export async function confirmerLancement(formData: FormData): Promise<void> {
         (r.departImmediat ? "1" : "0") !== departAffiche ||
         // Départ immédiat : le jour n'est pas comparé, un clic après minuit reste valable.
         (!r.departImmediat && r.debutJour !== debutAffiche) ||
-        r.pauseDepuis !== pauseAffiche
+        r.pauseDepuis !== pauseAffiche ||
+        (r.titresEmpreinte ?? "") !== texte("titresEmpreinte")
       ) {
         return CHIFFRES_CHANGES;
+      }
+      // Zone de titres modifiée mais non enregistrée : la liste enregistrée ne part pas.
+      if (zone !== null && empreinteTitres(decouperTitres(zone)) !== (r.titresEmpreinte ?? "")) {
+        return ENREGISTRER_DABORD;
       }
       // La case manque ou les montants ont changé : on redemande, rien n'est fait.
       const verdict = jugerConfirmation(r.avertissement, reponse);
@@ -135,7 +151,7 @@ export async function confirmerLancement(formData: FormData): Promise<void> {
       confirme = r.avertissement;
       // Jeton consommé APRÈS les contrôles : un refus ne le brûle pas.
       const etat = await consommerJeton(texte("jeton"));
-      if (etat === "panne") return MESSAGE_PANNE_JETON;
+      if (etat === "panne") return PANNE_LANCEMENT;
       if (etat !== "ok") return MESSAGE_JETON_DEJA_PRIS;
       const options = r.rythmeReel < r.rythmeDemande ? { rythme: r.rythmeReel } : {};
       const commun = {
@@ -182,12 +198,23 @@ export async function confirmerLancement(formData: FormData): Promise<void> {
   }
 
   if (!bascule) {
+    let message = erreur ?? "L'action n'a pas abouti.";
+    let saisie: "1" | "navigateur" | undefined;
+    if (zone !== null) {
+      if (await garderSaisie(admin.userId, id, zone)) saisie = "1";
+      else if (await garderSaisieNavigateur(admin.userId, id, zone)) saisie = "navigateur";
+      else message = `${message.slice(0, 200)} ${SAISIE_PERDUE}`;
+    }
     revalidatePath(page);
     redirect(
       lienConsole(
         prefixe,
         "campagnes",
-        { lancer: id, erreur: (erreur ?? "L'action n'a pas abouti.").slice(0, 300) },
+        {
+          lancer: id,
+          erreur: message.slice(0, 300),
+          ...(saisie ? { saisie } : {}),
+        },
         "lancer",
       ),
     );

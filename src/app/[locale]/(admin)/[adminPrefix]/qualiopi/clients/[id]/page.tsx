@@ -681,6 +681,7 @@ export default async function FicheClient360Page({ params, searchParams }: PageP
 
       <AdminPageHeader
         title={client.raisonSociale}
+        titreSurPlusieursLignes
         meta={
           <>
             <AdminBadge tone="neutral">{client.numero}</AdminBadge>
