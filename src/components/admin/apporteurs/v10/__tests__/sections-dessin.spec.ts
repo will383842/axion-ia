@@ -72,6 +72,11 @@ describe("barre de section : nouveau dessin", () => {
     expect(lecteur.map((x) => x.cle)).toEqual(["pilotage", "challenges"]);
   });
 
+  it("niveaux éteints : « Primes à valider » reste proposé à qui les valide", () => {
+    const s = sectionsConsoleV10({ ...BASE, paliersActifs: false, dessin: TOUTES });
+    expect(libelles(s, "challenges").pages).toEqual(["Challenges", "Primes à valider"]);
+  });
+
   it("le chemin courant marque le bon onglet neuf", () => {
     const s = sectionsConsoleV10({ ...BASE, dessin: TOUTES });
     expect(resoudre(s, "/apporteurs/challenges/primes").page?.cle).toBe("primes");

@@ -247,7 +247,13 @@ export function sectionsConsoleV10(o: {
     });
   }
   const finales = o.dessin
-    ? sections.map((s) => sectionDuDessin(s, o.dessin!, o.peutVoirPagesWeb === true))
+    ? sections.map((s) =>
+        sectionDuDessin(s, o.dessin!, {
+          pagesWeb: o.peutVoirPagesWeb === true,
+          // Les primes existent sans les niveaux : seul le droit de valider compte.
+          primes: o.peutValiderPrime === true && o.rubriqueOuverte !== false,
+        }),
+      )
     : sections;
   return o.rubriqueOuverte === false
     ? finales.filter((s) => s.cle === "challenges" || s.cle === "pilotage")
@@ -255,7 +261,11 @@ export function sectionsConsoleV10(o: {
 }
 
 /** Les trois sections que la maquette console 2 range autrement. Les droits restent ceux d'avant. */
-function sectionDuDessin(s: SectionBarre, livrees: PagesDuDessin, pagesWeb: boolean): SectionBarre {
+function sectionDuDessin(
+  s: SectionBarre,
+  livrees: PagesDuDessin,
+  droits: { pagesWeb: boolean; primes: boolean },
+): SectionBarre {
   const toutes = [...s.pages, ...s.autres];
   const prendre = (...cles: string[]) => cles.flatMap((cle) => toutes.filter((p) => p.cle === cle));
   if (s.cle === "apporteurs") {
@@ -270,7 +280,7 @@ function sectionDuDessin(s: SectionBarre, livrees: PagesDuDessin, pagesWeb: bool
         ...(livrees.avenants
           ? [{ cle: "avenants", libelle: "Avenants", chemin: "/apporteurs/avenants" }]
           : []),
-        ...(pagesWeb
+        ...(droits.pagesWeb
           ? [{ cle: "pages-web", libelle: "Pages web", chemin: "/collaborateurs/a-valider" }]
           : []),
         ...prendre("photos"),
@@ -292,7 +302,7 @@ function sectionDuDessin(s: SectionBarre, livrees: PagesDuDessin, pagesWeb: bool
   }
   if (s.cle === "challenges") {
     const primes =
-      livrees.primes && s.pages.some((p) => p.cle === "origine")
+      livrees.primes && droits.primes
         ? [{ cle: "primes", libelle: "Primes à valider", chemin: "/apporteurs/challenges/primes" }]
         : [];
     return {
