@@ -31,6 +31,7 @@ import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature";
 
 import { LienNeFonctionnePlus } from "./_v10/acces/LienNeFonctionnePlus";
+import { signatureNouvelle } from "./_v10/dernieres/Signature";
 import { VueEspaceFermeV10 } from "./_v10/VueEspaceFermeV10";
 import { VueAccueilV10 } from "./_v10/VueAccueilV10";
 import { LienExpire } from "./LienExpire";
@@ -102,5 +103,6 @@ export default async function DossierApporteurPage({ params, searchParams }: Pag
     dossier,
     ...(codeEmail !== undefined ? { codeEmail } : {}),
     contexte,
+    ...(espaceV10Pour(dossier.id) ? { signature: signatureNouvelle(dossier.id, jeton) } : {}),
   });
 }

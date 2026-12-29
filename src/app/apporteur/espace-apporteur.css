@@ -713,214 +713,6 @@ header.h-14[class*="bg-mocha"] > :last-child {
   top: 1.75rem;
 }
 
-/* Sous 320 px (zoom), deux cases côte à côte coupaient les dates et les états. */
-@media (max-width: 319px) {
-  [data-cadre-v10] .sb-case[data-moitie] {
-    grid-column: span 12;
-  }
-}
-
-/* « Ma page web » au style B : les formulaires partagés avec l'espace actuel passent à 18 px ici seulement. */
-[data-cadre-v10] .sb-plancher .text-base,
-[data-cadre-v10] .sb-plancher [class~="text-[14px]"],
-[data-cadre-v10] .sb-plancher [class~="text-[16px]"],
-[data-cadre-v10] .sb-plancher [class~="text-[17px]"] {
-  font-size: 1.125rem;
-}
-
-/* « Mes entreprises » et « Demandes reçues » au style B. */
-[data-cadre-v10] main [data-declarer-b] button[popovertargetaction="show"]:not(:disabled) {
-  min-height: 56px;
-  border: 0;
-  border-radius: var(--radius-full, 9999px);
-  background: var(--color-pep-safran);
-  color: var(--color-ink);
-  padding-inline: 1.5rem;
-}
-[data-cadre-v10] [data-verifier-b] > * {
-  border: 0;
-  background: var(--color-pep-jaune-clair);
-  color: var(--color-ink);
-}
-[data-cadre-v10] .sb-jours {
-  display: grid;
-  place-content: center;
-  width: 6rem;
-  height: 6rem;
-  margin-top: 0.5rem;
-  border: 8px solid var(--color-terracotta-deep);
-  border-radius: var(--radius-full, 9999px);
-  background: var(--color-paper);
-  color: var(--color-ink);
-  text-align: center;
-  font-size: 1.125rem;
-  font-weight: 700;
-  line-height: 1.1;
-}
-[data-cadre-v10] .sb-jours b {
-  font-size: 1.75rem;
-  font-weight: 800;
-}
-[data-cadre-v10] .sb-demande {
-  display: grid;
-  min-width: 0;
-  gap: 0.75rem;
-  padding: 0.75rem;
-  border-radius: var(--sb-rayon);
-}
-[data-cadre-v10] .sb-demande .sb-date {
-  max-width: 100%;
-  overflow-wrap: anywhere;
-}
-[data-cadre-v10] .sb-demande :is(button, a).rounded-xl {
-  border-radius: var(--radius-full, 9999px);
-}
-[data-cadre-v10] .sb-demande .sb-date-entete,
-[data-cadre-v10] .sb-demande .sb-date-mois {
-  font-size: 1.125rem;
-}
-[data-cadre-v10] .sb-demande .sb-date-jour {
-  padding: 0.25rem 0.75rem 0.5rem;
-  font-size: 1.5rem;
-}
-[data-cadre-v10] .sb-demande .sb-date-mois:empty {
-  display: none;
-}
-
-/* Signe d'ouverture de chaque bloc replié (entreprises et demandes). */
-[data-cadre-v10] [data-vue-b] details > summary {
-  position: relative;
-  padding-right: 2.75rem;
-}
-[data-cadre-v10] [data-vue-b] details > summary::after {
-  content: "";
-  position: absolute;
-  right: 1.125rem;
-  top: 1.25rem;
-  width: 0.625rem;
-  height: 0.625rem;
-  border-right: 3px solid currentcolor;
-  border-bottom: 3px solid currentcolor;
-  transform: rotate(45deg);
-}
-[data-cadre-v10] [data-vue-b] details[open] > summary::after {
-  top: 1.5rem;
-  transform: rotate(-135deg);
-}
-
-/* Le chemin d'une vente : les stations se rangent selon la place ; pointillé safran = des entreprises. */
-[data-cadre-v10] .sb-chemin {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
-  gap: 0.75rem 0;
-  margin-top: 0.75rem;
-}
-[data-cadre-v10] .sb-chemin > li {
-  min-width: 0;
-  border-top: 4px dotted var(--color-pep-safran);
-  padding: 0.5rem 0.5rem 0 0;
-}
-[data-cadre-v10] .sb-chemin > li:not([data-occupee]) {
-  border-top: 4px solid color-mix(in srgb, var(--color-mocha-fg) 25%, transparent);
-}
-[data-cadre-v10] .sb-chemin ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.375rem;
-}
-[data-cadre-v10] .sb-chemin-lien {
-  display: inline-flex;
-  min-width: 48px;
-  min-height: 48px;
-}
-
-/*
- * NOUVEL espace : les pages qui gardent leurs textes et leurs gestes (avenants, signature, accès, règlements),
- * habillées au style B sous `[data-page-b]`. Aucun mot ne change ; l'espace actuel n'a pas cette marque.
- */
-[data-cadre-v10] [data-page-b-tete] em[data-accent] {
-  font-family: var(--font-fraunces-accent), var(--font-serif);
-  font-style: italic;
-  font-weight: 400;
-  font-variation-settings:
-    "opsz" 144,
-    "SOFT" 100;
-  color: var(--color-pep-safran);
-}
-[data-cadre-v10] [data-page-b-tete] .sb-titre-page {
-  font-size: clamp(1.625rem, 1.611rem + 0.571vw, 2.125rem);
-}
-[data-cadre-v10] [data-page-b] {
-  font-size: 1.125rem;
-}
-[data-cadre-v10] [data-page-b] .text-xs,
-[data-cadre-v10] [data-page-b] .text-sm,
-[data-cadre-v10] [data-page-b] .text-base,
-[data-cadre-v10] [data-page-b] [class*="text-[1"]:not([class*="text-[18"]) {
-  font-size: 1.125rem;
-  line-height: 1.55;
-}
-[data-cadre-v10] [data-page-b] :is(h1, h2, h3) {
-  font-family: var(--font-sans);
-  font-weight: 800;
-  font-variation-settings: "wght" 800;
-  letter-spacing: -0.025em;
-  overflow-wrap: break-word;
-}
-[data-cadre-v10] [data-page-b] h1 {
-  font-size: clamp(1.625rem, 1.611rem + 0.571vw, 2.125rem);
-  line-height: 1.1;
-}
-[data-cadre-v10] [data-page-b] :is(.rounded-2xl, .rounded-3xl) {
-  border-radius: var(--sb-rayon);
-}
-/* Les boutons : en pilule, à portée de doigt. */
-[data-cadre-v10] [data-page-b] :is(a, button).inline-flex[class*="rounded-"] {
-  border-radius: var(--radius-full, 9999px);
-  min-height: 56px;
-}
-[data-cadre-v10] [data-page-b] :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
-  font-size: 1.125rem;
-}
-[data-cadre-v10] [data-page-b] :is(input[type="checkbox"], input[type="radio"]) {
-  width: 1.5rem;
-  height: 1.5rem;
-  flex-shrink: 0;
-}
-[data-cadre-v10] [data-page-b] table {
-  display: block;
-  max-width: 100%;
-  overflow-x: auto;
-}
-[data-cadre-v10] [data-page-b] :is(dd, dt, p, li, label, a) {
-  overflow-wrap: break-word;
-}
-/* Un nom de fichier sans espace se coupe au lieu d'élargir la page. */
-[data-cadre-v10] [data-page-b] :is(ul, li, li div, fieldset) {
-  min-width: 0;
-}
-[data-cadre-v10] [data-page-b] .truncate {
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-/* Le bandeau de l'aperçu : les deux boutons passent dessous plutôt que d'écraser la phrase. */
-[data-cadre-v10] [data-page-b] [data-bandeau-apercu] {
-  flex-basis: 16rem;
-}
-/* Une pastille d'état passe sous son texte plutôt que de l'écraser. */
-[data-cadre-v10] [data-page-b] li .justify-between {
-  flex-wrap: wrap;
-}
-[data-cadre-v10] [data-page-b] li .justify-between > :first-child {
-  flex: 1 1 14rem;
-  min-width: 0;
-}
-[data-cadre-v10] [data-page-b] label.inline-flex {
-  padding-block: 0.5rem;
-  text-align: center;
-}
-
 /*
  * Les dernières pages comme les maquettes jugées : bandeau et dessin, cartes de couleur, repli, boîte de réponse.
  */
@@ -1163,4 +955,212 @@ header.h-14[class*="bg-mocha"] > :last-child {
 }
 [data-cadre-v10] .sb-reponse button:disabled {
   opacity: 0.6;
+}
+
+/* Sous 320 px (zoom), deux cases côte à côte coupaient les dates et les états. */
+@media (max-width: 319px) {
+  [data-cadre-v10] .sb-case[data-moitie] {
+    grid-column: span 12;
+  }
+}
+
+/* « Ma page web » au style B : les formulaires partagés avec l'espace actuel passent à 18 px ici seulement. */
+[data-cadre-v10] .sb-plancher .text-base,
+[data-cadre-v10] .sb-plancher [class~="text-[14px]"],
+[data-cadre-v10] .sb-plancher [class~="text-[16px]"],
+[data-cadre-v10] .sb-plancher [class~="text-[17px]"] {
+  font-size: 1.125rem;
+}
+
+/* « Mes entreprises » et « Demandes reçues » au style B. */
+[data-cadre-v10] main [data-declarer-b] button[popovertargetaction="show"]:not(:disabled) {
+  min-height: 56px;
+  border: 0;
+  border-radius: var(--radius-full, 9999px);
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+  padding-inline: 1.5rem;
+}
+[data-cadre-v10] [data-verifier-b] > * {
+  border: 0;
+  background: var(--color-pep-jaune-clair);
+  color: var(--color-ink);
+}
+[data-cadre-v10] .sb-jours {
+  display: grid;
+  place-content: center;
+  width: 6rem;
+  height: 6rem;
+  margin-top: 0.5rem;
+  border: 8px solid var(--color-terracotta-deep);
+  border-radius: var(--radius-full, 9999px);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  text-align: center;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+[data-cadre-v10] .sb-jours b {
+  font-size: 1.75rem;
+  font-weight: 800;
+}
+[data-cadre-v10] .sb-demande {
+  display: grid;
+  min-width: 0;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border-radius: var(--sb-rayon);
+}
+[data-cadre-v10] .sb-demande .sb-date {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+[data-cadre-v10] .sb-demande :is(button, a).rounded-xl {
+  border-radius: var(--radius-full, 9999px);
+}
+[data-cadre-v10] .sb-demande .sb-date-entete,
+[data-cadre-v10] .sb-demande .sb-date-mois {
+  font-size: 1.125rem;
+}
+[data-cadre-v10] .sb-demande .sb-date-jour {
+  padding: 0.25rem 0.75rem 0.5rem;
+  font-size: 1.5rem;
+}
+[data-cadre-v10] .sb-demande .sb-date-mois:empty {
+  display: none;
+}
+
+/* Signe d'ouverture de chaque bloc replié (entreprises et demandes). */
+[data-cadre-v10] [data-vue-b] details > summary {
+  position: relative;
+  padding-right: 2.75rem;
+}
+[data-cadre-v10] [data-vue-b] details > summary::after {
+  content: "";
+  position: absolute;
+  right: 1.125rem;
+  top: 1.25rem;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-right: 3px solid currentcolor;
+  border-bottom: 3px solid currentcolor;
+  transform: rotate(45deg);
+}
+[data-cadre-v10] [data-vue-b] details[open] > summary::after {
+  top: 1.5rem;
+  transform: rotate(-135deg);
+}
+
+/* Le chemin d'une vente : les stations se rangent selon la place ; pointillé safran = des entreprises. */
+[data-cadre-v10] .sb-chemin {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 0.75rem 0;
+  margin-top: 0.75rem;
+}
+[data-cadre-v10] .sb-chemin > li {
+  min-width: 0;
+  border-top: 4px dotted var(--color-pep-safran);
+  padding: 0.5rem 0.5rem 0 0;
+}
+[data-cadre-v10] .sb-chemin > li:not([data-occupee]) {
+  border-top: 4px solid color-mix(in srgb, var(--color-mocha-fg) 25%, transparent);
+}
+[data-cadre-v10] .sb-chemin ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.375rem;
+}
+[data-cadre-v10] .sb-chemin-lien {
+  display: inline-flex;
+  min-width: 48px;
+  min-height: 48px;
+}
+
+/*
+ * NOUVEL espace : les pages qui gardent leurs textes et leurs gestes (avenants, signature, accès, règlements),
+ * habillées au style B sous `[data-page-b]`. Aucun mot ne change ; l'espace actuel n'a pas cette marque.
+ */
+[data-cadre-v10] [data-page-b-tete] em[data-accent] {
+  font-family: var(--font-fraunces-accent), var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-variation-settings:
+    "opsz" 144,
+    "SOFT" 100;
+  color: var(--color-pep-safran);
+}
+[data-cadre-v10] [data-page-b-tete] .sb-titre-page {
+  font-size: clamp(1.625rem, 1.611rem + 0.571vw, 2.125rem);
+}
+[data-cadre-v10] [data-page-b] {
+  font-size: 1.125rem;
+}
+[data-cadre-v10] [data-page-b] .text-xs,
+[data-cadre-v10] [data-page-b] .text-sm,
+[data-cadre-v10] [data-page-b] .text-base,
+[data-cadre-v10] [data-page-b] [class*="text-[1"]:not([class*="text-[18"]) {
+  font-size: 1.125rem;
+  line-height: 1.55;
+}
+[data-cadre-v10] [data-page-b] :is(h1, h2, h3) {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  font-variation-settings: "wght" 800;
+  letter-spacing: -0.025em;
+  overflow-wrap: break-word;
+}
+[data-cadre-v10] [data-page-b] h1 {
+  font-size: clamp(1.625rem, 1.611rem + 0.571vw, 2.125rem);
+  line-height: 1.1;
+}
+[data-cadre-v10] [data-page-b] :is(.rounded-2xl, .rounded-3xl) {
+  border-radius: var(--sb-rayon);
+}
+/* Les boutons : en pilule, à portée de doigt. */
+[data-cadre-v10] [data-page-b] :is(a, button).inline-flex[class*="rounded-"] {
+  border-radius: var(--radius-full, 9999px);
+  min-height: 56px;
+}
+[data-cadre-v10] [data-page-b] :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+  font-size: 1.125rem;
+}
+[data-cadre-v10] [data-page-b] :is(input[type="checkbox"], input[type="radio"]) {
+  width: 1.5rem;
+  height: 1.5rem;
+  flex-shrink: 0;
+}
+[data-cadre-v10] [data-page-b] table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+[data-cadre-v10] [data-page-b] :is(dd, dt, p, li, label, a) {
+  overflow-wrap: break-word;
+}
+/* Un nom de fichier sans espace se coupe au lieu d'élargir la page. */
+[data-cadre-v10] [data-page-b] :is(ul, li, li div, fieldset) {
+  min-width: 0;
+}
+[data-cadre-v10] [data-page-b] .truncate {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+/* Le bandeau de l'aperçu : les deux boutons passent dessous plutôt que d'écraser la phrase. */
+[data-cadre-v10] [data-page-b] [data-bandeau-apercu] {
+  flex-basis: 16rem;
+}
+/* Une pastille d'état passe sous son texte plutôt que de l'écraser. */
+[data-cadre-v10] [data-page-b] li .justify-between {
+  flex-wrap: wrap;
+}
+[data-cadre-v10] [data-page-b] li .justify-between > :first-child {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+[data-cadre-v10] [data-page-b] label.inline-flex {
+  padding-block: 0.5rem;
+  text-align: center;
 }

@@ -9,7 +9,8 @@ import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteu
 import { ongletJourneeIaActif } from "@/features/apporteurs-reseau/interrupteur-onglet-journee-ia";
 
 import { seDeconnecterAction } from "../actions-deconnexion";
-import { entreeDuMenu, menuSimplifie, ongletsVisibles, type EspaceCadre } from "../EspaceCadre";
+import type { EspaceCadre } from "../EspaceCadre";
+import { entreeDuMenu, menuSimplifie, ongletsVisibles } from "../menu-regles";
 import { estConsole, lienOnglet, type ContexteEspace } from "../_vues/contexte";
 import {
   MENU_COURT,
@@ -614,7 +615,9 @@ export function CadreBase(p: PropsCadre): React.JSX.Element {
               </span>
               <span className="text-center leading-tight">{T.barre.plus}</span>
             </summary>
-            <div className="bg-paper text-fg border-border absolute right-0 bottom-full w-64 rounded-t-2xl border p-4">
+            <div
+              className={`bg-paper text-fg border-border absolute right-0 bottom-full rounded-t-2xl border p-4 ${enConsole ? "w-64" : "max-h-[70dvh] w-[min(22rem,calc(100vw-0.5rem))] overflow-y-auto"}`}
+            >
               {listePlus}
               {enConsole ? null : <Deconnexion id={id} jeton={jeton} surMocha={false} />}
             </div>

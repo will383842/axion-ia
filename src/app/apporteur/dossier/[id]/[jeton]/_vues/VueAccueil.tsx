@@ -47,7 +47,6 @@ import {
   lireAnnoncePourEspace,
   lireEncartPourEspace,
 } from "../challenge/EncartChallenge";
-import { signatureNouvelle } from "../_v10/dernieres/Signature";
 import { ContratLisible } from "../ContratLisible";
 import { pageEquipeDemandable } from "@/features/apporteurs-reseau/page-equipe-lecture";
 import {
@@ -502,11 +501,14 @@ export async function VueAccueil({
   dossier,
   contexte,
   codeEmail,
+  signature,
 }: {
   dossier: DossierVue;
   contexte: ContexteEspace;
   /** La valeur de `?email=` (retour de « Mon adresse e-mail ») : un code fermé, jamais une adresse. */
   codeEmail?: string;
+  /** Nouvel espace : les écrans de signature, posés par la page. */
+  signature?: { contrat: React.ReactNode; signe: React.ReactNode };
 }): Promise<React.JSX.Element | null> {
   // MODE RESTREINT (2026-10-07) : retiré du réseau ou contrat résilié, avec de l'argent
   // encore en jeu. Seul le dépôt des attestations de vigilance reste ouvert — ni signature,
@@ -1277,9 +1279,7 @@ export async function VueAccueil({
   return (
     <Coquille titre={titre} styleB={espaceV10Pour(dossier.id)}>
       <DossierEnLigne
-        {...(espaceV10Pour(dossier.id)
-          ? { nouveau: signatureNouvelle(dossier.id, contexte.jeton) }
-          : {})}
+        {...(signature ? { nouveau: signature } : {})}
         {...(departementsPageProvisoire ? { departementsPageProvisoire } : {})}
         dossier={publicDossier}
         etapeInitiale={etapeInitiale}
