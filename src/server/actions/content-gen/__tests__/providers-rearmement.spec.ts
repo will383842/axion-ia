@@ -46,7 +46,16 @@ vi.mock("@/lib/prisma", () => {
         update: async ({ where, data }: { where: { key: string }; data: { value: unknown } }) => {
           h.etat.config[where.key] = data.value;
         },
-        updateMany: async () => ({ count: 0 }),
+        updateMany: async ({
+          where,
+          data,
+        }: {
+          where: { key: string };
+          data: { value: unknown };
+        }) => {
+          h.etat.config[where.key] = data.value;
+          return { count: 1 };
+        },
       },
       contentGenAuditLog: { create: async () => ({ id: "a" }) },
     },
@@ -114,6 +123,17 @@ describe("updateProvider : reprise après relèvement d'un plafond", () => {
     await updateProvider(saisie(80));
     expect(h.etat.providers[0]!["enabled"]).toBe(true);
     expect(h.etat.config["kill_switch"]).toEqual({ active: true, reason: "manuel" });
+  });
+
+  it.each([
+    ["inchangé, seul le modèle change", 50],
+    ["abaissé", 40],
+  ])("plafond %s, même au-dessus de la dépense : rien ne repart", async (_nom, plafond) => {
+    h.etat.providers = [openai({ currentMonthSpentUsd: 10 })];
+    await updateProvider({ ...saisie(plafond), model: "modele-y" });
+    expect(h.etat.providers[0]!["enabled"]).toBe(false);
+    expect(h.etat.providers[0]!["extraConfig"]).toHaveProperty("disabled_by_cost_cap");
+    expect(h.etat.config["kill_switch"]).toMatchObject({ active: true });
   });
 
   it("plafond relevé mais encore sous la dépense : rien ne repart", async () => {

@@ -206,9 +206,27 @@ describe("article arrêté par son budget", () => {
 
   it("propose de continuer, avec le coût, et dit qu'il attend", () => {
     const html = detail(attente);
-    expect(html).toContain("Continuer cet article (3 $ de plus au maximum)");
+    expect(html).toContain("Continuer cet article (total autorisé : 6,00\u00a0$)");
     expect(html).toContain('data-confirm="Continuer cet article ?');
     expect(html).toContain("En attente de budget");
+  });
+
+  it("dit le vrai maximum : total autorisé moins ce qui est déjà dépensé", () => {
+    const html = renderToStaticMarkup(
+      <JobDetailV2 job={{ ...BASE, ...attente }} adminPrefix="admin" depenseUsd={0.9} />,
+    );
+    expect(html).toContain("Continuer cet article (jusqu&#x27;à 5,10\u00a0$ de plus)");
+    expect(html).toContain("6,00\u00a0$, dont 0,90\u00a0$ déjà dépensés");
+  });
+
+  it("relance restée en plan : le bouton revient, sans annoncer de rallonge de plus", () => {
+    const html = detail({
+      status: "needs_review",
+      errorMessage: "Rallonge accordée : relance en cours",
+      inputPayload: { plafondJobUsd: 6, rallongeBudgetUsd: 3 },
+      updatedAt: new Date(0),
+    });
+    expect(html).toContain("Reprendre la relance (total autorisé : 6,00\u00a0$)");
   });
 
   it("aucun bouton pour un article ordinaire à relire", () => {

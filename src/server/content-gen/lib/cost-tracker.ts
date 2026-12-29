@@ -11,6 +11,7 @@
  */
 
 import { prisma } from "@/lib/prisma";
+import { ecrireArretSiInchange, poserArretSiAucun } from "../config-store";
 import { ProviderError } from "../providers/IProvider";
 import { PlafondMensuelError, coupeParPlafond } from "../providers/plafond-mensuel-error";
 import { sendTelegram } from "@/lib/telegram";
@@ -165,33 +166,23 @@ async function handleCostCapHit(provider: ProviderKey, spent: number, cap: numbe
         auto: true,
         source: "cost_cap",
       };
-      await prisma.contentGenConfig.upsert({
-        where: { key: "kill_switch" },
-        create: {
-          key: "kill_switch",
-          value: killSwitchValue as never,
-          updatedBy: "system:cost-tracker",
-        },
-        update: {
-          value: killSwitchValue as never,
-          updatedBy: "system:cost-tracker",
-          updatedAt: new Date(),
-        },
-      });
+      // Un arrêt déjà actif (manuel ou automatique) reste tel quel, et rien n'est annoncé.
+      const pose = await poserArretSiAucun(killSwitchValue, "system:cost-tracker");
       try {
-        await sendTelegram({
-          tag: "INCIDENT",
-          body:
-            // Fix 2026-08-15 (F1/F2) : wording aligné sur le comportement réel —
-            // chaîne texte (pas « tous les role=text » en base), et le reset du
-            // 1er du mois lève désormais ce kill switch automatiquement.
-            `*🛑 Kill switch global auto-activé*\n` +
-            `Cause : toute la chaîne texte (OpenAI seul) en cost cap mensuel.\n` +
-            `Dernier provider tombé : \`${provider}\`.\n` +
-            `Workers content-gen en pause. Levée AUTOMATIQUE au reset du 1er du mois,\n` +
-            `ou avant : augmenter le cap puis admin /content-gen/settings/kill-switch.`,
-          silent: false,
-        });
+        if (pose)
+          await sendTelegram({
+            tag: "INCIDENT",
+            body:
+              // Fix 2026-08-15 (F1/F2) : wording aligné sur le comportement réel —
+              // chaîne texte (pas « tous les role=text » en base), et le reset du
+              // 1er du mois lève désormais ce kill switch automatiquement.
+              `*🛑 Kill switch global auto-activé*\n` +
+              `Cause : toute la chaîne texte (OpenAI seul) en cost cap mensuel.\n` +
+              `Dernier provider tombé : \`${provider}\`.\n` +
+              `Workers content-gen en pause. Levée AUTOMATIQUE au reset du 1er du mois,\n` +
+              `ou avant : augmenter le cap puis admin /content-gen/settings/kill-switch.`,
+            silent: false,
+          });
       } catch {
         // fail-soft sur 2e alerte
       }
@@ -682,20 +673,17 @@ export async function rearmerApresCoupureCout(
       value?.triggered_by === "system:cost-tracker" ||
       (value?.auto === true && value?.source === "cost_cap");
     if (value?.active === true && posedByCostCap) {
-      await prisma.contentGenConfig.update({
-        where: { key: "kill_switch" },
-        data: {
-          value: {
-            active: false,
-            reason: `Levé automatiquement : ${motif}`,
-            resolved_at: new Date().toISOString(),
-            resolved_by: "system:cost-cap-reset",
-          } as never,
-          updatedBy: "system:cost-cap-reset",
-          updatedAt: new Date(),
+      // Comparaison en base : un arrêt manuel posé depuis la lecture n'est pas effacé.
+      killSwitchLifted = await ecrireArretSiInchange(
+        row,
+        {
+          active: false,
+          reason: `Levé automatiquement : ${motif}`,
+          resolved_at: new Date().toISOString(),
+          resolved_by: "system:cost-cap-reset",
         },
-      });
-      killSwitchLifted = true;
+        "system:cost-cap-reset",
+      );
     }
   } catch (err) {
     console.warn(

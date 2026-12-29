@@ -30,7 +30,11 @@ vi.mock("@/lib/prisma", () => ({
         where,
         data,
       }: {
-        where: { status: string; errorMessage: string | { startsWith: string } };
+        where: {
+          status: string;
+          errorMessage: string | { startsWith: string };
+          updatedAt?: Date;
+        };
         data: Record<string, unknown>;
       }) => {
         const message = String(h.job!["errorMessage"]);
@@ -39,7 +43,9 @@ vi.mock("@/lib/prisma", () => ({
           h.job!["status"] === where.status &&
           (typeof attendu === "string"
             ? message === attendu
-            : message.startsWith(attendu.startsWith));
+            : message.startsWith(attendu.startsWith)) &&
+          (where.updatedAt === undefined ||
+            where.updatedAt.getTime() === (h.job!["updatedAt"] as Date).getTime());
         if (ok) Object.assign(h.job!, data);
         return { count: ok ? 1 : 0 };
       },
@@ -48,6 +54,7 @@ vi.mock("@/lib/prisma", () => ({
 }));
 
 import { accorderRallongeBudget } from "../jobs-rallonge";
+import { peutContinuerArticle } from "@/server/content-gen/queue/budget-article";
 
 beforeEach(() => {
   process.env["REDIS_URL"] = "redis://exemple.invalid:6379";
@@ -66,6 +73,7 @@ beforeEach(() => {
     outputJsonRaw: null,
     createdBy: null,
     campaign: null,
+    updatedAt: new Date(),
   };
 });
 
@@ -98,6 +106,31 @@ describe("accorderRallongeBudget", () => {
     h.relance.mockResolvedValue(false);
     await expect(accorderRallongeBudget("job-1")).resolves.toMatchObject({ ok: false });
     expect(h.job).toMatchObject({ errorMessage: MOTIF, inputPayload: { plafondJobUsd: 3 } });
+  });
+
+  const prise = (ilYaMs: number) => ({
+    errorMessage: "Rallonge accordée : relance en cours",
+    inputPayload: { plafondJobUsd: 6, rallongeBudgetUsd: 3 },
+    updatedAt: new Date(Date.now() - ilYaMs),
+  });
+
+  it("serveur arrêté avant la mise en file : reprise, une seule fois, sans rallonge de plus", async () => {
+    Object.assign(h.job!, prise(10 * 60_000));
+    expect(peutContinuerArticle(h.job as never)).toBe(true);
+    const [a, b] = await Promise.all([
+      accorderRallongeBudget("job-1"),
+      accorderRallongeBudget("job-1"),
+    ]);
+    expect([a.ok, b.ok].sort()).toEqual([false, true]);
+    expect(h.relance).toHaveBeenCalledTimes(1);
+    expect(h.job!["inputPayload"]).toEqual({ plafondJobUsd: 6, rallongeBudgetUsd: 3 });
+  });
+
+  it("relance prise à l'instant : ni bouton ni seconde relance", async () => {
+    Object.assign(h.job!, prise(1_000));
+    expect(peutContinuerArticle(h.job as never)).toBe(false);
+    await expect(accorderRallongeBudget("job-1")).resolves.toMatchObject({ ok: false });
+    expect(h.relance).not.toHaveBeenCalled();
   });
 
   it("job qui n'attend pas de rallonge : refusé", async () => {

@@ -32,6 +32,7 @@
 
 import {
   persistContentGenConfig,
+  poserArretSiAucun,
   readContentGenConfigDirect,
   type KillSwitchState,
 } from "../config-store";
@@ -40,9 +41,6 @@ import type { ProviderKey } from "../../../../prisma/generated/client";
 
 /** Clé ContentGenConfig portant l'état du garde-fou. */
 export const QUOTA_GUARD_CONFIG_KEY = "provider_quota_guard";
-
-/** Clé ContentGenConfig du kill switch global (SSOT partagée avec l'admin). */
-const KILL_SWITCH_KEY = "kill_switch";
 
 /**
  * Nombre d'échecs permanents consécutifs avant coupure.
@@ -147,28 +145,17 @@ export async function recordPermanentProviderFailure(
       return false;
     }
 
-    // Ne jamais écraser un kill switch déjà posé (a fortiori s'il est manuel).
-    const killSwitch = await readContentGenConfigDirect<KillSwitchState>(KILL_SWITCH_KEY, {
-      active: false,
-    });
-    if (killSwitch.active) return false;
-
     const reason =
       code === "quota_exhausted"
         ? `Auto-arrêt : quota ${provider} épuisé (${consecutive} échecs consécutifs). Recharger le crédit puis désactiver ce kill switch.`
         : `Auto-arrêt : authentification ${provider} refusée (${consecutive} échecs consécutifs). Vérifier la clé API puis désactiver ce kill switch.`;
 
-    await persistContentGenConfig(
-      KILL_SWITCH_KEY,
-      {
-        active: true,
-        reason,
-        activatedAt: nowIso,
-        auto: true,
-      } satisfies KillSwitchState,
+    // Ne jamais écraser un arrêt déjà actif (a fortiori s'il est manuel), même écrit à l'instant.
+    const pose = await poserArretSiAucun(
+      { active: true, reason, activatedAt: nowIso, auto: true } satisfies KillSwitchState,
       "quota-guard",
-      "Auto-arrêt sur panne permanente provider",
     );
+    if (!pose) return false;
 
     console.error(`[quota-guard] KILL SWITCH ACTIVÉ — ${reason}`);
     void alertGenerationHalted(String(provider), reason, message).catch(() => undefined);

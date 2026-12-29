@@ -8,6 +8,7 @@
  * écriture, avec un message.
  */
 
+import { HORS_ATTENTE_SANS_TEXTE } from "../queue/budget-article-motif";
 import { Queue } from "bullmq";
 import { Prisma, type ContentGenJobStatus } from "../../../../prisma/generated/client";
 import { prisma } from "@/lib/prisma";
@@ -210,6 +211,7 @@ export async function lireEcranPlan2027(
     prisma.contentGenJob.count({
       where: {
         status: "needs_review",
+        ...HORS_ATTENTE_SANS_TEXTE,
         idempotencyKey: { startsWith: PREFIXE_CLE_PLAN_365 },
         // Même fenêtre que le worker (`compterEnAttenteRelecture` de plan-365-io) : l'écran compte ce que le plan compte.
         createdAt: {

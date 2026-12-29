@@ -72,6 +72,41 @@ export async function readKillSwitchFailSafe(): Promise<KillSwitchState> {
   }
 }
 
+/**
+ * Écrit `kill_switch` seulement si la ligne est restée TELLE QUE LUE (comparaison en base).
+ * `vu` nul = aucune ligne : création, sans effet si une autre écriture l'a créée entre-temps.
+ */
+export async function ecrireArretSiInchange(
+  vu: { readonly value: unknown } | null,
+  value: unknown,
+  updatedBy: string,
+): Promise<boolean> {
+  const { count } = vu
+    ? await prisma.contentGenConfig.updateMany({
+        where: { key: "kill_switch", value: { equals: vu.value as never } },
+        data: { value: value as never, updatedBy },
+      })
+    : await prisma.contentGenConfig.createMany({
+        data: [{ key: "kill_switch", value: value as never, updatedBy }],
+        skipDuplicates: true,
+      });
+  return count === 1;
+}
+
+/** Arrêt général AUTOMATIQUE : un arrêt déjà actif n'est jamais réécrit (auteur, motif, source). */
+export async function poserArretSiAucun(value: unknown, updatedBy: string): Promise<boolean> {
+  const vu = await prisma.contentGenConfig.findUnique({ where: { key: "kill_switch" } });
+  if ((vu?.value as { active?: unknown } | null | undefined)?.active === true) return false;
+  if (!(await ecrireArretSiInchange(vu, value, updatedBy))) return false;
+  await writeAuditLog({
+    action: "writeContentGenConfig",
+    settingKey: "kill_switch",
+    oldValue: vu?.value ?? null,
+    newValue: value,
+  });
+  return true;
+}
+
 /** Acteur humain à l'origine de l'écriture. Absent = écriture système (worker). */
 export interface ContentGenConfigActor {
   readonly userId?: string;

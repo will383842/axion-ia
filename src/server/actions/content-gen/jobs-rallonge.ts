@@ -26,6 +26,7 @@ import {
   MOTIF_RALLONGE_EN_COURS,
   peutContinuerArticle,
   PREFIXE_ATTENTE_BUDGET,
+  relanceAbandonnee,
 } from "@/server/content-gen/queue/budget-article";
 import { refusEditeur, type ResultatAction } from "./_roles";
 import { requireAdminWriteRateLimited } from "./_auth";
@@ -66,6 +67,7 @@ export async function accorderRallongeBudget(id: string): Promise<ResultatAction
         retryCount: true,
         errorMessage: true,
         outputJsonRaw: true,
+        updatedAt: true,
         idempotencyKey: true,
         campaign: { select: { status: true, archivedAt: true } },
       },
@@ -81,19 +83,27 @@ export async function accorderRallongeBudget(id: string): Promise<ResultatAction
     const queue = fileContentGen();
     if (!queue) throw new Error("redis_indisponible : REDIS_URL absent, rien n'a été modifié.");
 
-    const charge = chargeAvecRallonge(job.inputPayload);
-    // Prise atomique : le motif change, donc un second clic ne trouve plus rien à prendre.
+    // Reprise d'une prise jamais mise en file : la rallonge est déjà inscrite, on n'en ajoute pas.
+    const reprise = relanceAbandonnee(job);
+    const charge = reprise ? job.inputPayload : chargeAvecRallonge(job.inputPayload);
+    // Prise atomique : le motif (ou la date, pour une reprise) change, donc un second clic ne
+    // trouve plus rien à prendre.
     const pris = await prisma.contentGenJob.updateMany({
       where: {
         id,
         status: "needs_review",
-        errorMessage: { startsWith: PREFIXE_ATTENTE_BUDGET },
+        errorMessage: reprise ? MOTIF_RALLONGE_EN_COURS : { startsWith: PREFIXE_ATTENTE_BUDGET },
+        ...(reprise ? { updatedAt: job.updatedAt } : {}),
       },
-      data: { errorMessage: MOTIF_RALLONGE_EN_COURS, inputPayload: charge as never },
+      data: reprise
+        ? { updatedAt: new Date() }
+        : { errorMessage: MOTIF_RALLONGE_EN_COURS, inputPayload: charge as never },
     });
     if (pris.count === 0) return { ok: false, message: DEJA };
 
     const annuler = async (): Promise<void> => {
+      // Reprise en échec : on laisse l'état tel quel, le bouton revient après le délai.
+      if (reprise) return;
       await prisma.contentGenJob.updateMany({
         where: { id, status: "needs_review", errorMessage: MOTIF_RALLONGE_EN_COURS },
         data: { errorMessage: job.errorMessage, inputPayload: job.inputPayload as never },

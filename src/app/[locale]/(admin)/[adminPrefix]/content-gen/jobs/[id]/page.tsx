@@ -5,6 +5,8 @@
 import { notFound, redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { getJob } from "@/server/actions/content-gen/jobs";
+import { peutContinuerArticle } from "@/server/content-gen/queue/budget-article";
+import { coutHorsVerificationWebJobUsd } from "@/server/content-gen/providers/blog-claude-ledger";
 import { getPanneauChaineJob } from "@/server/actions/content-gen/chaine-editoriale";
 import { JobDetailV2 } from "./_v2/JobDetailV2";
 import { PanneauChaine } from "./_v2/PanneauChaine";
@@ -28,9 +30,19 @@ export default async function JobDetailPage({ params, searchParams }: PageProps)
   // Panneau « Chaîne » (lecture seule) : une panne de lecture ne casse jamais la page du job.
   const chaine = await getPanneauChaineJob(id).catch(() => null);
 
+  // Dépense déjà faite, pour annoncer le vrai maximum du bouton de rallonge.
+  const depenseUsd = peutContinuerArticle(job)
+    ? await coutHorsVerificationWebJobUsd(id).catch(() => undefined)
+    : undefined;
+
   return (
     <>
-      <JobDetailV2 job={job} adminPrefix={adminPrefix} dejaLancee={deja === "1"} />
+      <JobDetailV2
+        job={job}
+        adminPrefix={adminPrefix}
+        dejaLancee={deja === "1"}
+        depenseUsd={depenseUsd}
+      />
       {chaine ? <PanneauChaine donnees={chaine} /> : null}
     </>
   );

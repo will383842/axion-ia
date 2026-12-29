@@ -17,6 +17,7 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 
+import { motifAttenteBudget } from "../../queue/budget-article";
 import { creerPortsPlan365, prendreVerrouJourPlan365 } from "../plan-365-io";
 import { ErreurSujetIsole } from "../erreur-sujet";
 import type { SujetPlan365 } from "../types";
@@ -145,8 +146,27 @@ describe("plan365 io", () => {
     expect(age).toBeLessThan(7.1 * 86_400_000);
     countMock.mockClear();
     await creerPortsPlan365(null).compterFileRelectureTotale();
-    expect(countMock.mock.calls[0]![0].where).toEqual({ status: "needs_review" });
+    expect(countMock.mock.calls[0]![0].where).toMatchObject({ status: "needs_review" });
   });
+
+  it.each(["compterEnAttenteRelecture", "compterFileRelectureTotale"] as const)(
+    "%s : un article en attente de budget SANS texte n'est pas compté",
+    async (port) => {
+      countMock.mockResolvedValue(0);
+      await creerPortsPlan365(null)[port]();
+      const filtre = countMock.mock.calls[0]![0].where.OR;
+      // Lecture du filtre Prisma : motif absent, ou motif qui ne commence pas par le préfixe exclu.
+      const compte = (errorMessage: string | null): boolean =>
+        !filtre ||
+        errorMessage === null ||
+        !errorMessage.startsWith(filtre[1].NOT.errorMessage.startsWith);
+      expect(filtre?.[0]).toEqual({ errorMessage: null });
+      expect(compte(motifAttenteBudget(false, "détail"))).toBe(false);
+      expect(compte(motifAttenteBudget(true, "détail"))).toBe(true);
+      expect(compte("autre motif")).toBe(true);
+      expect(compte(null)).toBe(true);
+    },
+  );
 
   it("D6 : le comptage du jour exclut les jobs cancelled", async () => {
     countMock.mockResolvedValue(0);

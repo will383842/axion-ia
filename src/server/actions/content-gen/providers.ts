@@ -192,10 +192,14 @@ export async function updateProvider(input: UpdateProviderInput): Promise<Result
       },
     });
 
-    // Plafond désormais au-dessus de la dépense du mois : ce que le plafond avait coupé repart
-    // (jamais une coupure ni un arrêt décidés à la main). Après l'update, qui garde la main.
+    // Plafond RELEVÉ et désormais au-dessus de la dépense du mois : ce que le plafond avait coupé
+    // repart (jamais une coupure ni un arrêt décidés à la main). Après l'update, qui garde la main.
     let rearme: Awaited<ReturnType<typeof rearmerApresCoupureCout>> | undefined;
-    if (existing && input.monthlyCapUsd > Number(existing.currentMonthSpentUsd)) {
+    if (
+      existing &&
+      input.monthlyCapUsd > Number(existing.monthlyCapUsd) &&
+      input.monthlyCapUsd > Number(existing.currentMonthSpentUsd)
+    ) {
       rearme = await rearmerApresCoupureCout({
         seulement: existing.provider,
         motif: "plafond mensuel relevé",

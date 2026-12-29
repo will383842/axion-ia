@@ -5,11 +5,38 @@
  * aucun balayage ; seule l'action « Continuer cet article » le relance, avec une rallonge inscrite
  * dans `inputPayload.rallongeBudgetUsd` (et ajoutée à `plafondJobUsd` quand le job en porte un).
  */
-import { reprendreBrouillon } from "./reprise-et-budget";
+import { DETAIL_SANS_TEXTE, PREFIXE_ATTENTE_BUDGET } from "./budget-article-motif";
+import { PLAFOND_COUT_ARTICLE_USD } from "../equipe/charge-de-liens";
+import { plafondJobUsd, reprendreBrouillon } from "./reprise-et-budget";
 
+export { PREFIXE_ATTENTE_BUDGET };
 export const RALLONGE_BUDGET_USD = 3;
-export const PREFIXE_ATTENTE_BUDGET = "Budget de l'article atteint";
 export const MOTIF_RALLONGE_EN_COURS = "Rallonge accordée : relance en cours";
+/** Au-delà, une prise jamais mise en file (serveur arrêté entre les deux) peut être reprise. */
+const DELAI_RELANCE_ABANDONNEE_MS = 2 * 60_000;
+export function relanceAbandonnee(job: {
+  readonly status: string;
+  readonly errorMessage: string | null;
+  readonly updatedAt?: Date | null;
+}): boolean {
+  return (
+    job.status === "needs_review" &&
+    job.errorMessage === MOTIF_RALLONGE_EN_COURS &&
+    !!job.updatedAt &&
+    Date.now() - job.updatedAt.getTime() > DELAI_RELANCE_ABANDONNEE_MS
+  );
+}
+
+/** Total que l'article pourra avoir dépensé après le clic ; une reprise n'ajoute aucune rallonge. */
+export function totalAutoriseUsd(charge: unknown, reprise: boolean): number {
+  const c = (typeof charge === "object" && charge !== null ? charge : {}) as Record<
+    string,
+    unknown
+  >;
+  const plafond = typeof c["plafondJobUsd"] === "number" ? c["plafondJobUsd"] : 0;
+  const base = plafondJobUsd(process.env, PLAFOND_COUT_ARTICLE_USD);
+  return Math.max(plafond, base + rallongeBudgetUsd(c)) + (reprise ? 0 : RALLONGE_BUDGET_USD);
+}
 
 /** Total des rallonges accordées au job ; 0 si absent ou illisible. */
 export function rallongeBudgetUsd(charge: unknown): number {
@@ -32,9 +59,7 @@ export function chargeAvecRallonge(charge: unknown): Record<string, unknown> {
 }
 
 export function motifAttenteBudget(avecTexte: boolean, detail: string): string {
-  const suite = avecTexte
-    ? "Le texte est gardé en relecture."
-    : "Aucune nouvelle dépense sans votre accord.";
+  const suite = avecTexte ? "Le texte est gardé en relecture." : DETAIL_SANS_TEXTE;
   return `${PREFIXE_ATTENTE_BUDGET}. ${suite} (${detail})`.slice(0, 1000);
 }
 
@@ -81,8 +106,10 @@ export function peutContinuerArticle(job: {
   readonly status: string;
   readonly errorMessage: string | null;
   readonly outputJsonRaw?: unknown;
+  readonly updatedAt?: Date | null;
 }): boolean {
-  if (job.status !== "needs_review" || !estAttenteBudget(job.errorMessage)) return false;
+  if (job.status !== "needs_review") return false;
+  if (!estAttenteBudget(job.errorMessage) && !relanceAbandonnee(job)) return false;
   if (!aUnTexte(job.outputJsonRaw)) return true;
   const sortie = job.outputJsonRaw as Record<string, unknown>;
   return (

@@ -19,7 +19,12 @@ import { JobLogStream } from "@/components/admin/content-gen/JobLogStream";
 import { JobsLiveStream } from "@/components/admin/content-gen/JobsLiveStream";
 import { cancelJob, retryJob } from "@/server/actions/content-gen/jobs";
 import { accorderRallongeBudget } from "@/server/actions/content-gen/jobs-rallonge";
-import { estAttenteBudget, peutContinuerArticle } from "@/server/content-gen/queue/budget-article";
+import {
+  estAttenteBudget,
+  peutContinuerArticle,
+  relanceAbandonnee,
+  totalAutoriseUsd,
+} from "@/server/content-gen/queue/budget-article";
 import { FormulaireAvecRefus } from "@/components/admin/content-gen/FormulaireAvecRefus";
 import { ConfirmSubmitButton } from "@/components/admin/ui/ConfirmSubmitButton";
 import type { ResultatAction } from "@/server/actions/content-gen/_roles";
@@ -82,6 +87,7 @@ interface JobData {
   /** Sortie persistée : `equipe` (journal de l'équipe) et `verificationWeb` sont lus ici. */
   outputJsonRaw?: unknown;
   createdAt: Date;
+  updatedAt?: Date | null;
   logs: ReadonlyArray<JobLog>;
   // Liens contextuels SP-04 P1
   templateId?: string | null;
@@ -95,6 +101,8 @@ interface Props {
   adminPrefix?: string;
   /** Arrivé par `?deja=1` : le clic a retrouvé un job déjà lancé, rien de neuf n'est parti. */
   dejaLancee?: boolean;
+  /** Dépense de l'article lue au registre ; absente = illisible, seul le total est annoncé. */
+  depenseUsd?: number | undefined;
 }
 
 /** « 6 h 02 min », « 21 s » — pour l'écart création → fin d'un job. */
@@ -126,7 +134,34 @@ function phraseSansRejeu(job: JobData): string {
   return "Ce brouillon d'essai ne se relance jamais : il pourrait être publié par erreur.";
 }
 
-export function JobDetailV2({ job, adminPrefix, dejaLancee = false }: Props): React.ReactElement {
+/** Libellé et confirmation du bouton de rallonge : toujours le vrai maximum. */
+function textesRallonge(job: JobData, depenseUsd: number | undefined) {
+  const reprise = relanceAbandonnee(job);
+  const total = totalAutoriseUsd(job.inputPayload, reprise);
+  const verbe = reprise ? "Reprendre la relance" : "Continuer cet article";
+  const question = reprise
+    ? "Reprendre la relance de cet article, sans rallonge de plus ?"
+    : "Continuer cet article ?";
+  const autorise = `Total autorisé pour cet article : ${montantUsd(total)}`;
+  if (depenseUsd === undefined) {
+    return {
+      libelle: `${verbe} (total autorisé : ${montantUsd(total)})`,
+      confirmation: `${question} ${autorise}, dépense déjà faite comprise.`,
+    };
+  }
+  const reste = montantUsd(Math.max(0, total - depenseUsd));
+  return {
+    libelle: `${verbe} (jusqu'à ${reste} de plus)`,
+    confirmation: `${question} ${autorise}, dont ${montantUsd(depenseUsd)} déjà dépensés. Jusqu'à ${reste} de plus pourront être dépensés.`,
+  };
+}
+
+export function JobDetailV2({
+  job,
+  adminPrefix,
+  dejaLancee = false,
+  depenseUsd,
+}: Props): React.ReactElement {
   async function retry(_etat: ResultatAction | null): Promise<ResultatAction> {
     "use server";
     return retryJob(job.id);
@@ -142,7 +177,9 @@ export function JobDetailV2({ job, adminPrefix, dejaLancee = false }: Props): Re
     return accorderRallongeBudget(job.id);
   }
 
-  const enAttenteBudget = job.status === "needs_review" && estAttenteBudget(job.errorMessage);
+  const enAttenteBudget =
+    job.status === "needs_review" && (estAttenteBudget(job.errorMessage) || relanceAbandonnee(job));
+  const rallonge = peutContinuerArticle(job) ? textesRallonge(job, depenseUsd) : null;
 
   const isRunning =
     job.status === "running" ||
@@ -183,13 +220,13 @@ export function JobDetailV2({ job, adminPrefix, dejaLancee = false }: Props): Re
         description={`${contentTypeLabelFr(job.contentType)} · ${jobStatusLabelFr(job.status)} · créé ${formatDateFr(job.createdAt)}`}
         actions={
           <div className="flex flex-wrap gap-[var(--space-admin-3)]">
-            {peutContinuerArticle(job) ? (
+            {rallonge ? (
               <FormulaireAvecRefus action={continuer}>
                 <ConfirmSubmitButton
                   className="admin-button h-auto max-w-full whitespace-normal"
-                  confirmMessage="Continuer cet article ? Jusqu'à 3 $ de plus pourront être dépensés, au maximum."
+                  confirmMessage={rallonge.confirmation}
                 >
-                  Continuer cet article (3 $ de plus au maximum)
+                  {rallonge.libelle}
                 </ConfirmSubmitButton>
               </FormulaireAvecRefus>
             ) : null}
