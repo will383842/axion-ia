@@ -106,14 +106,14 @@ jobs:
                   # Par un fichier : dans un tube, l'échec ou le délai de `gh` passerait inaperçu.
                   # Sans `--allow-escape-sequences`, gh 2.107 refuse un journal en couleurs (code 1).
                   timeout 30 gh api "${depot}/actions/jobs/${job}/logs" --allow-escape-sequences > "${journal}" || { raison="journal du job ${job} illisible"; break; }
-                  commit=$(tr -d '\r' < "${journal}" \
+                  commit=$(tr -d '\r' < "${journal}" 2>/dev/null \
                     | awk '/git log -1 --format=%H$/ { getline; print $2; exit }') || commit=""
                   [[ "${commit}" =~ ${hexa} ]] || { raison="commit testé introuvable (job ${job})"; break; }
                   if [ "${commit}" != "${vu}" ]; then
                     teste=$(timeout 30 gh api "${depot}/git/commits/${commit}" --jq '.tree.sha') || teste=""
                     [[ "${teste}" =~ ${hexa} ]] || { raison="arbre testé illisible (job ${job})"; break; }
                     # Arbre lu et différent (main a avancé) : réponse sûre, réessayer ne sert à rien.
-                    [ "${teste}" = "${arbre}" ] || { sur="arbre différent (CI ${run})"; break; }
+                    [ "${teste}" = "${arbre}" ] || { sur="arbre différent (CI ${run})"; raison="${sur}"; break; }
                     vu="${commit}"
                   fi
                   prouves=$((prouves + 1))
@@ -121,7 +121,7 @@ jobs:
                 if [ "${prouves}" -eq "$(wc -w <<< "${jobs}")" ]; then
                   saute "Arbre ${arbre} déjà couvert vert (5 morceaux) : ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${run}"
                 fi
-                echo "CI ${run} écartée : ${sur:-${raison}}."
+                echo "CI ${run} écartée : ${raison}."
               done
             done
             echo "Essai ${essai}/3 : ${sur:-${raison}}."

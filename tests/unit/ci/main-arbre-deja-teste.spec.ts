@@ -52,6 +52,9 @@ function joue(o: {
     [`commits/${MAIN}/pulls`, [{ head: { sha: TETE } }]],
     ["ci\\.yml/runs\\?head_sha=", o.runs ?? CI_FINIE],
     ["runs/77/jobs", o.jobs === null ? null : { jobs: o.jobs ?? [VERDICT, ...MORCEAUX] }],
+    // CI 79 : cinq morceaux verts, mais journaux illisibles.
+    ["runs/79/jobs", { jobs: [VERDICT, ...MORCEAUX.map((m) => ({ ...m, id: m.id + 900 }))] }],
+    ["jobs/9\\d\\d/logs", null],
     [`git/commits/${AUTRE}`, { tree: { sha: AUTRE } }],
     ["jobs/13/logs", journal(o.commitDuMorceau3 ?? FUSION!)],
     ["jobs/\\d+/logs", o.journal === undefined ? journal(FUSION!) : o.journal],
@@ -157,14 +160,16 @@ describe("deja-teste : la preuve par l'arbre", () => {
     expect(lecturesDesRuns(r)).toBe(1);
   });
 
-  it("arbre différent, puis une CI annulée de la même tête : la raison écrite reste l'arbre", () => {
-    const annulee = { id: 78, status: "completed" };
+  it("arbre différent, puis une CI annulée et une illisible : chacune dit SA raison, l'arbre reste", () => {
+    const autres = [78, 79].map((id) => ({ id, status: "completed" }));
     const r = joue({
       arbreTeste: AUTRE,
-      runs: { workflow_runs: [...CI_FINIE.workflow_runs, annulee] },
+      runs: { workflow_runs: [...CI_FINIE.workflow_runs, ...autres] },
     });
     expect(r.sorties.a_tester).toBe("true");
     expect(r.journal).toContain("CI 77 écartée : arbre différent (CI 77).");
+    expect(r.journal).toContain("CI 78 : cinq morceaux verts non constatés");
+    expect(r.journal).toMatch(/CI 79 écartée : journal du job 9\d\d illisible\./);
     expect(r.journal).toContain("Essai 1/3 : arbre différent (CI 77).");
   });
 
