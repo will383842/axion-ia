@@ -9,9 +9,15 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const d = vi.hoisted(() => ({ session: null as unknown, statut: "a_verifier", ecarte: false }));
+const d = vi.hoisted(() => ({
+  session: null as unknown,
+  statut: "a_verifier",
+  ecarte: false,
+  recue: false,
+}));
 vi.mock("@/server/crm-sync/reseau-apporteur", () => ({
   lireEcartes: async (ids: string[]) => new Set(d.ecarte ? ids : []),
+  suspensionRecueParLeCrm: async () => d.recue,
 }));
 
 vi.mock("@/auth", () => ({ auth: () => Promise.resolve(d.session) }));
@@ -314,13 +320,18 @@ describe("« Présenté par » : la fiche est fermée au lecteur et au rédacteu
   });
 });
 
-describe("demande d'effacement : le bandeau « Suspendu au CRM »", () => {
-  it("contrat en cours et demande : affiché ; sinon absent", async () => {
+describe("demande d'effacement : le bandeau", () => {
+  it("contrat en cours et demande : affiché ; « Suspendu au CRM » seulement s'il l'a reçu", async () => {
     d.statut = "signe";
-    expect(await rendre("admin")).not.toContain("Suspendu au CRM");
+    expect(await rendre("admin")).not.toContain("effacement en cours");
     d.ecarte = true;
+    const sans = await rendre("admin");
+    expect(sans).toContain("Demande d&#x27;effacement en cours");
+    expect(sans).not.toContain("Suspendu au CRM");
+    d.recue = true;
     expect(await rendre("admin")).toContain("Suspendu au CRM");
     d.statut = "a_verifier";
     d.ecarte = false;
+    d.recue = false;
   });
 });

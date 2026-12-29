@@ -53,7 +53,7 @@ export type ReponsePresentation =
   | "deja_connue"
   | "pas_disponible"
   | "hors_champ"
-  /** Personne opposée : message neutre à l'apporteur, qui n'en dit jamais la raison. */
+  /** Personne opposée : l'apporteur est prévenu avec la catégorie du refus (art. 3.3 bis). */
   | "sans_suite";
 
 /** « 24 janvier 2027 », heure de Paris (fin de réservation de l'accusé « rendez-vous »). */
@@ -331,14 +331,14 @@ interface DonneesEnvoi {
 }
 
 /**
- * Le texte neutre de « Sans suite ». Il remplace le corps du gabarit de refus (`texteLibre`), qu'un
- * worker déjà en ligne sait rendre. Il ne parle NI d'opposition, NI de la personne présentée.
+ * Le texte de « Sans suite » : il dit la catégorie du refus (art. 3.3 bis). Il remplace le corps du
+ * gabarit de refus (`texteLibre`), qu'un worker déjà en ligne sait rendre.
  */
 export function texteSansSuite(entreprise: string, datePresentation: string): string {
   return [
     `Merci pour votre présentation de ${entreprise} du ${datePresentation}.`,
-    "Nous ne pouvons pas donner suite à cette présentation : elle n'est pas réservée à votre nom.",
-    "Si vous pensez qu'il y a une erreur, dites-le-nous en répondant à cet e-mail : nous vous répondrons dans les 30 jours.",
+    "Nous ne pouvons pas y donner suite : la personne présentée est inscrite à notre registre d'opposition au démarchage.",
+    "Si vous pensez qu'il y a une erreur, répondez à cet e-mail : nous vous répondrons dans les 30 jours.",
     "Cela ne change rien à vos autres présentations.",
   ].join("\n\n");
 }
@@ -425,6 +425,8 @@ export function construireEnvoisReponse(
           entreprise: d.presentation.denomination,
           datePresentation,
           motif: MOTIF_PAR_REPONSE[reponse],
+          // Champ FACULTATIF (titre et aperçu de l'e-mail) : un worker plus ancien l'ignore.
+          ...(reponse === "sans_suite" ? { opposition: true } : {}),
         },
         o.textes?.["apporteur-presentation-refusee"] ??
           (reponse === "sans_suite"
@@ -649,6 +651,7 @@ export async function renvoyerReponse(
     deja_connue: ["deja_connue"],
     pas_disponible: ["deja_connue"],
     hors_champ: ["hors_champ"],
+    sans_suite: ["deja_connue"],
   };
   // « Bien reçu » : seul l'accusé à l'apporteur se renvoie (l'entreprise est déjà contactée).
   const accuse = reponse === "bien_recu";
@@ -656,6 +659,9 @@ export async function renvoyerReponse(
     ? !!d.contactEnvoyeAt && d.statut === "reservee"
     : !d.contactEnvoyeAt && !!attendus[reponse]?.includes(d.statut);
   if (!aRenvoyer) return { ok: false, message: "Cette réponse n'est plus à renvoyer." };
+  if (reponse === "sans_suite" && !(await adresseEnOpposition(d.presentation.personneEmail))) {
+    return { ok: false, message: "Cette réponse ne sert que pour une personne opposée." };
+  }
   const premier = construireEnvoisReponse(d, reponse, o)[accuse ? 1 : 0]!;
   // « Pas disponible » : la mise en attente faite à la réponse se relit (une ligne par présentation).
   const attente =

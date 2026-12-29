@@ -93,6 +93,8 @@ interface Payload {
   motif?: MotifRefus;
   /** Refus « pas-disponible » seulement (art. 3.5) : facultatif, un gabarit plus ancien l'ignore. */
   attente?: "conservee" | "file_complete";
+  /** Refus « Sans suite » seulement : personne au registre d'opposition. Facultatif, ignoré d'un gabarit plus ancien. */
+  opposition?: boolean;
   /** A1.7 : motif de la constatation « produit non commissionné ». */
   motifNonCommissionne?: string;
   /** Lien du dossier seulement : 1 = rappel J+3, 2 = rappel J+7 (absent = premier envoi). */
@@ -273,6 +275,11 @@ export const COPY_DEMARRAGE = {
     subject: (e: string) => (e ? `Votre présentation de ${e}` : "Votre présentation"),
     title: "Cette entreprise n'est pas disponible",
     preview: "Merci pour votre présentation. Voici pourquoi nous ne pouvons pas vous la réserver.",
+    // « Sans suite » (personne au registre d'opposition) : ce n'est pas l'entreprise qui est indisponible.
+    opposition: {
+      title: "Nous ne pouvons pas y donner suite",
+      preview: "Merci pour votre présentation. Voici pourquoi nous ne pouvons pas y donner suite.",
+    },
     merci: (e: string, d: string | null) =>
       `Merci pour votre présentation de ${e || "l'entreprise"}${d ? ` du ${d}` : ""}.`,
     motif: {
@@ -812,11 +819,12 @@ export function ApporteurPresentationRefuseeEmail({ locale, payload }: Props) {
   const p = payload as Payload;
   const t = COPY_DEMARRAGE.presentationRefusee;
   const libres = paragraphesLibres(p.texteLibre);
+  const entete = p.opposition === true ? t.opposition : t;
   return (
     <EmailLayout
       famille="B"
-      preview={t.preview}
-      title={t.title}
+      preview={entete.preview}
+      title={entete.title}
       locale={locale === "fr" ? "fr" : "en"}
       sansReseauxSociaux
       signature="fondateur-court"

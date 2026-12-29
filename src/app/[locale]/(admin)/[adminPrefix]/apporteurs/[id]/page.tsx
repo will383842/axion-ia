@@ -8,7 +8,7 @@
 // modifié ni ajouté ; l'ancien onglet « Réseau » est réparti (parrainage → Dossier, vigilance et solde
 // → Contrat) et son adresse redirigée. ÉTEINT (défaut), la fiche reste strictement celle de `main`.
 
-import { lireEcartes } from "@/server/crm-sync/reseau-apporteur";
+import { lireEcartes, suspensionRecueParLeCrm } from "@/server/crm-sync/reseau-apporteur";
 import { contratDejaSigne } from "@/features/apporteurs-reseau/contrat-deja-signe";
 import { libellePalierFormation } from "@/features/apporteurs-reseau/regles";
 import {
@@ -376,11 +376,14 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
     d.statut === "signe" ? await lireResiliationEnCours(d.id).catch(() => null) : null;
   const enPreavis = finEnCours?.preavis === true;
   // Demande d'effacement sur un contrat en cours : le CRM le reçoit « suspendu ». Aucun droit ne change ici.
-  const suspenduAuCrm =
+  const effacementDemande =
     d.statut === "signe" &&
     (await lireEcartes([d.id])
       .then((ecartes) => ecartes.has(d.id))
       .catch(() => false));
+  // « Suspendu au CRM » ne se dit que si le CRM l'a reçu.
+  const suspenduAuCrm =
+    effacementDemande && (await suspensionRecueParLeCrm(d.id).catch(() => false));
   const statutAffiche = enPreavis
     ? { libelle: LIBELLE_EN_PREAVIS, ton: "warning" as const }
     : {
@@ -525,10 +528,10 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
           {PHRASE_ESPACE_OUVERT}
         </p>
       ) : null}
-      {suspenduAuCrm ? (
+      {effacementDemande ? (
         <p role="status" className="admin-alert admin-alert-error">
-          Suspendu au CRM : demande d&apos;effacement en cours. Ses droits sur ce site ne changent
-          pas.
+          {suspenduAuCrm ? "Suspendu au CRM : demande" : "Demande"} d&apos;effacement en cours. Ses
+          droits sur ce site ne changent pas.
         </p>
       ) : null}
 

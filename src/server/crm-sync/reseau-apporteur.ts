@@ -271,7 +271,7 @@ export class OppositionsIllisibles extends Error {}
  * actuelle ou sur une adresse quittée par un changement CONFIRMÉ. Les empreintes ne sortent
  * jamais d'ici.
  */
-export async function lireEcartes(ids: string[]): Promise<Set<string>> {
+async function lireDemandesEffacement(ids: string[]): Promise<Map<string, Date>> {
   try {
     const fiches = await prisma.apporteurReseau.findMany({
       where: { id: { in: ids } },
@@ -292,13 +292,41 @@ export async function lireEcartes(ids: string[]): Promise<Set<string>> {
         emailHash: { in: adresses.map(([e]) => e) },
         effacementDemandeLe: { not: null },
       },
-      select: { emailHash: true },
+      select: { emailHash: true, effacementDemandeLe: true },
     });
-    const empreintes = new Set(marquees.map((m) => m.emailHash));
-    return new Set(adresses.filter(([e]) => empreintes.has(e)).map(([, id]) => id));
+    const dates = new Map(marquees.map((m) => [m.emailHash, m.effacementDemandeLe]));
+    const demandes = new Map<string, Date>();
+    for (const [e, id] of adresses) {
+      if (!e || !dates.has(e)) continue;
+      // La demande la plus récente : un envoi antérieur à elle ne la portait pas forcément.
+      const le = dates.get(e) ?? new Date();
+      const connue = demandes.get(id);
+      if (!connue || le > connue) demandes.set(id, le);
+    }
+    return demandes;
   } catch {
     throw new OppositionsIllisibles();
   }
+}
+
+/** Les seuls identifiants de `lireDemandesEffacement`. */
+export async function lireEcartes(ids: string[]): Promise<Set<string>> {
+  return new Set((await lireDemandesEffacement(ids)).keys());
+}
+
+/**
+ * Le CRM a-t-il accusé réception d'un envoi parti APRÈS la demande d'effacement (donc
+ * « suspendu ») ? Canal éteint, jamais envoyé ou envoi pas encore reçu : non.
+ */
+export async function suspensionRecueParLeCrm(id: string): Promise<boolean> {
+  if (!isCrmSyncReseauEnabled()) return false;
+  const demandeLe = (await lireDemandesEffacement([id])).get(id);
+  if (!demandeLe) return false;
+  const ligne = await prisma.crmReseauSynchro.findUnique({
+    where: { apporteurId: id },
+    select: { acquitteLe: true },
+  });
+  return !!ligne?.acquitteLe && ligne.acquitteLe >= demandeLe;
 }
 
 /** Les photos à envoyer : candidats, puis apporteurs déjà transmis qui ne le sont plus. */

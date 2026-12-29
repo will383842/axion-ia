@@ -26,7 +26,7 @@ const LIBELLE: Record<Reponse, string> = {
   deja_connue: "Déjà connue",
   pas_disponible: "Pas disponible",
   hors_champ: "Hors champ",
-  sans_suite: "Sans suite (message neutre)",
+  sans_suite: "Sans suite (opposition)",
 };
 
 const CHOIX =
