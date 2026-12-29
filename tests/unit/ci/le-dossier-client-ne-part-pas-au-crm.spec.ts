@@ -115,6 +115,8 @@ function horsExceptionDeclarations(texte: string): string[] {
  * `ApporteurReseau` par deux `findMany` figés (identifiant et adresse, dont seul le département
  * sort ; parrain des filleuls), et par le client Prisma aucune table hors les quatre nommées.
  */
+// SITE D : le comptage « Apporteurs au CRM » de la console. Lecture seule, rien n'en part.
+const FICHIER_DU_BILAN = "src/server/crm-sync/bilan-etapes.ts";
 const FICHIER_DES_VENTES = "src/server/crm-sync/ventes-reseau.ts";
 const APPELS_ATTENDUS = [
   "prisma.apporteurReseau.findMany({where:{id:{in:ids}},select:SELECT_IDENTITE_VENTES,})",
@@ -688,6 +690,18 @@ describe("le dossier client ne part pas au CRM", () => {
     expect(source).not.toMatch(/\$(?:queryRaw|executeRaw)/);
   });
 
+  it("le comptage de la console ne lit du dossier que identifiants, statut et contresignature", () => {
+    const code = sansCommentaires(lire(FICHIER_DU_BILAN));
+    const lectures = [...code.matchAll(new RegExp(lectureDuDossier().source, "g"))];
+    expect(lectures.map((m) => m[0])).toEqual([
+      ".apporteurReseau.findMany",
+      ".apporteurReseau.findMany",
+    ]);
+    const colonnes = [...code.matchAll(/select: \{([^{}]*)\}/g)].map((m) => m[1]!.trim());
+    expect(colonnes).toEqual(["id: true, signeParSocieteAt: true", "id: true"]);
+    expect(code).not.toMatch(COLONNES_DE_CONTENU);
+  });
+
   it("aucun module de la synchro CRM ne lit le dossier client", () => {
     const fichiers = sourcesSous(["src/server/crm-sync"]);
     expect(fichiers).toContain("src/server/crm-sync/enqueue.ts");
@@ -707,6 +721,7 @@ describe("le dossier client ne part pas au CRM", () => {
           f !== FICHIER_DES_COMPLEMENTS &&
           f !== FICHIER_DES_ACTIFS &&
           f !== FICHIER_DES_ETAPES &&
+          f !== FICHIER_DU_BILAN &&
           f !== FICHIER_DES_PROSPECTS &&
           f !== FICHIER_DU_REMPLACEMENT,
       )

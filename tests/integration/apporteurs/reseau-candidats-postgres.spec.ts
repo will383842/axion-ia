@@ -236,6 +236,112 @@ describe.skipIf(!jetable)("réseau apporteurs : prospects et rendez-vous sur Pos
     prisma.crmReseauCandidatSynchro.findUnique({ where: { clePersonne: hacher(email)! } });
   const fiches = () => [...crm.values()];
 
+  it("le comptage de la console annonce ce que l'envoi envoie vraiment, une personne une fois", async () => {
+    const { calculerBilanEtapes } = await import("@/server/crm-sync/bilan-etapes");
+    const { ETAPES_CRM } = await import("@/lib/commercial-application/etapes-crm");
+    const total = (b: Awaited<ReturnType<typeof calculerBilanEtapes>>) =>
+      ETAPES_CRM.reduce(
+        (t, e) => ({
+          console: t.console + b.lignes[e].console,
+          aJour: t.aJour + b.lignes[e].aJour,
+          aEnvoyer: t.aEnvoyer + b.lignes[e].aEnvoyer,
+          refuses: t.refuses + b.lignes[e].refuses,
+          nonEnvoyes: t.nonEnvoyes + b.lignes[e].nonEnvoyes,
+        }),
+        { console: 0, aJour: 0, aEnvoyer: 0, refuses: 0, nonEnvoyes: 0 },
+      );
+    // La base de la CI est partagée : on ne compte que ce que ce scénario ajoute.
+    await passage();
+    const base = total(await calculerBilanEtapes(new Date(horloge)));
+
+    const p = await demande();
+    await demande({ email: p.email, le: "2026-10-02T10:00:00Z" });
+    await demande({ email: p.email, le: "2026-10-03T10:00:00Z" });
+    const r = await demande();
+    await echange(r.id);
+    const c = await demande();
+    await dossier(c.email, "envoye");
+    const a = await demande();
+    await dossier(a.email, "contresigne");
+    await demande({ le: "2025-06-01T10:00:00Z" });
+    await demande({ details: { origine: "candidature-offre-emploi" } });
+
+    // Éteint, le comptage juge comme allumé et n'envoie rien.
+    reglages({ CRM_SYNC_RESEAU_ETAPES_ENABLED: "false" });
+    envoyes = [];
+    const eteint = total(await calculerBilanEtapes(new Date(horloge)));
+    expect(envoyes).toEqual([]);
+    reglages();
+
+    horloge += 3_600_000;
+    const avantEnvoi = await calculerBilanEtapes(new Date(horloge));
+    const t = total(avantEnvoi);
+    expect(t).toEqual(eteint);
+    expect(t.console - base.console).toBe(6);
+    expect(t.aEnvoyer - base.aEnvoyer).toBe(4);
+    expect(t.nonEnvoyes - base.nonEnvoyes).toBe(2);
+    for (const e of ETAPES_CRM) {
+      const l = avantEnvoi.lignes[e];
+      expect(l.aJour + l.aEnvoyer + l.refuses + l.nonEnvoyes, e).toBe(l.console);
+    }
+    await passage();
+    expect(envoyes).toHaveLength(t.aEnvoyer);
+    const apres = total(await calculerBilanEtapes(new Date(horloge)));
+    expect(apres.aEnvoyer).toBe(0);
+    expect(apres.aJour - base.aJour).toBe(4);
+    expect(apres.console).toBe(t.console);
+  });
+
+  it("le comptage dit aussi les clôtures en plus, et jamais « à jour » pour un dossier à vérifier", async () => {
+    const { calculerBilanEtapes } = await import("@/server/crm-sync/bilan-etapes");
+    const bilan = () => calculerBilanEtapes(new Date(horloge + 60_000));
+    await passage();
+    const base = await bilan();
+    expect(base.clotures).toBe(0);
+
+    // Accusé, puis daté résilié sans résiliation : l'envoi compte une anomalie et se tait.
+    const a = await demande();
+    const id = await dossier(a.email, "contresigne");
+    // Connu comme prospect, contrat parti, opposé avant l'envoi du contrat : l'ancienne fiche se clôt.
+    const b = await demande();
+    // Connu comme prospect, puis effacé : plus personne dans la console, une fiche à clore.
+    const c = await demande();
+    await passage();
+    expect((await bilan()).lignes.actif.aJour - base.lignes.actif.aJour).toBe(1);
+
+    // Refusé, puis revenu à ce que le CRM tient déjà : à jour, le vieux refus ne compte plus.
+    const forme = (statutJuridique: "sas" | "micro_entrepreneur") =>
+      prisma.apporteurReseau.update({ where: { id }, data: { statutJuridique } });
+    await forme("micro_entrepreneur");
+    avant = async () => new Response("{}", { status: 422 });
+    await passage();
+    avant = null;
+    expect((await bilan()).lignes.actif.refuses - base.lignes.actif.refuses).toBe(1);
+    await forme("sas");
+    expect((await bilan()).lignes.actif.aJour - base.lignes.actif.aJour).toBe(1);
+
+    await prisma.apporteurReseau.update({
+      where: { id },
+      data: { resilieAt: new Date("2026-12-20T10:00:00Z") },
+    });
+    await dossier(b.email, "envoye");
+    await prisma.emailOpposition.create({
+      data: { emailHash: hacher(b.email)!, source: "essai" },
+    });
+    const { eraseSubmissionsForEmail } = await import("@/lib/rgpd-erase");
+    await eraseSubmissionsForEmail(c.email);
+
+    const t = await bilan();
+    expect(t.lignes.actif.aJour).toBe(base.lignes.actif.aJour);
+    expect(t.motifs.anomalie - base.motifs.anomalie).toBe(1);
+    expect(t.motifs.opposition - base.motifs.opposition).toBe(1);
+    expect(t.clotures).toBe(2);
+    const aEnvoyer = Object.values(t.lignes).reduce((n, l) => n + l.aEnvoyer, 0);
+    await passage();
+    expect(envoyes).toHaveLength(aEnvoyer + t.clotures);
+    expect((await bilan()).clotures).toBe(0);
+  });
+
   it("réglage éteint : rien ne part, et la photo des apporteurs ne change pas d'un octet", async () => {
     const p = await demande();
     const d = await demande();

@@ -46,6 +46,9 @@ import {
 } from "@/features/apporteurs-reseau/page-equipe-console";
 import { BlocSyncCrm } from "@/components/admin/apporteurs/fiche/BlocSyncCrm";
 import { lireSuiviReseau, type SuiviReseau } from "@/server/crm-sync/suivi-reseau";
+import { lireEtapeRecue } from "@/server/crm-sync/bilan-etapes";
+import { LIBELLE_ETAPE_CRM } from "@/lib/commercial-application/etapes-crm";
+import { isCrmReseauEtapesConsoleEnabled } from "@/server/crm-sync/config";
 import { LienCrm } from "@/components/admin/apporteurs/fiche/LienCrm";
 import { lireLienCrm } from "@/server/crm-sync/lien-crm";
 import { BlocRendezVousCalendly } from "@/components/admin/apporteurs/fiche/BlocRendezVousCalendly";
@@ -360,13 +363,21 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
   // contrat signé ou terminé et sur le seul onglet qui les montre. `null` si le canal ou le lien est éteint.
   const montreCrm =
     (d.statut === "signe" || d.statut === "resilie") && onglet === (v10 ? "dossier" : "reseau");
-  const [retireAt, siret, photo, suiviCrm, lienCrm] = await Promise.all([
+  const [retireAt, siret, photo, suiviLu, lienCrm] = await Promise.all([
     retraitDe(d.id),
     siretDe(d.id),
     peutPhoto ? lirePhotoCourante(d.id).catch(() => null) : Promise.resolve(null),
     montreCrm ? lireSuiviReseau(d.id) : Promise.resolve(null),
     montreCrm ? lireLienCrm(d.id) : Promise.resolve(null),
   ]);
+  const etapeRecue =
+    suiviLu?.etat === "synchronise" && isCrmReseauEtapesConsoleEnabled()
+      ? await lireEtapeRecue(d.id, new Date())
+      : null;
+  const suiviCrm: SuiviReseau | null =
+    suiviLu?.etat === "synchronise" && etapeRecue
+      ? { ...suiviLu, etape: LIBELLE_ETAPE_CRM[etapeRecue] }
+      : suiviLu;
   // Dernière connexion (en-tête) : lue seulement pour qui a le droit. Jamais d'exception.
   const resumeCnx = voitConnexions ? await resumeConnexions(d.id) : null;
   const principale = actionPrincipale(d.statut, ficheHref);

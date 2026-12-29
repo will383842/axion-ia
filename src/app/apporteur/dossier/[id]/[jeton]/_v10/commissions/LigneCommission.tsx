@@ -169,7 +169,12 @@ export function LigneCommission({
   return (
     <li
       data-fond="blanc"
-      className="bg-paper border-border text-fg rounded-2xl border p-4 md:grid md:grid-cols-[minmax(0,2fr)_max-content_minmax(0,2fr)] md:items-start md:gap-x-6 md:p-5"
+      // Trois colonnes seulement avec la place : jamais après un contrat terminé (page étroite, sans pastille).
+      className={`bg-paper border-border text-fg rounded-2xl border p-4 md:p-5 ${
+        facade
+          ? "min-[1200px]:grid min-[1200px]:grid-cols-[minmax(0,2fr)_max-content_minmax(0,2fr)] min-[1200px]:items-start min-[1200px]:gap-x-6"
+          : ""
+      }`}
     >
       <div className="min-w-0">
         <p className="text-fg flex items-center gap-3 text-[18px] font-bold">
@@ -188,7 +193,7 @@ export function LigneCommission({
           </>
         ) : null}
       </div>
-      <div className="mt-2 md:mt-0">
+      <div className={`mt-2 ${facade ? "min-[1200px]:mt-0" : ""}`}>
         {c.montantCents !== null && !reprise ? (
           <p className="text-fg text-[20px] font-extrabold">
             <span className="whitespace-nowrap">{euros(c.montantCents)}</span>{" "}
@@ -208,7 +213,7 @@ export function LigneCommission({
           <p className="text-fg-soft text-[18px]">{V.payeeLe(dateLongue(payeeLe))}</p>
         ) : null}
       </div>
-      <div className="mt-2 text-[18px] md:mt-0">
+      <div className={`mt-2 text-[18px] ${facade ? "min-[1200px]:mt-0" : ""}`}>
         {/* La phrase n'est pas rendue quand elle ne fait que répéter la pastille. */}
         {texte.replace(/\.$/, "") === pastille.mot ? null : <p>{texte}</p>}
         {origine ? <p className="mt-1">{T.etiquetteOrigine[origine]}</p> : null}

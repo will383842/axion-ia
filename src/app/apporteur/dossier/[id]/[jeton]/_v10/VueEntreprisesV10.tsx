@@ -78,6 +78,7 @@ export async function VueEntreprisesV10({
   vue,
   carnet,
   ligne,
+  cherche,
   declarer,
 }: {
   dossier: DossierVue;
@@ -102,6 +103,8 @@ export async function VueEntreprisesV10({
   carnet?: string | undefined;
   /** `?ligne=` brut : l'entreprise du carnet sur laquelle le geste a porté. */
   ligne?: string | undefined;
+  /** `?cherche=1` : la recherche en cours dans le carnet. */
+  cherche?: string | undefined;
   /** `?declarer=` brut : la ligne du carnet qui pré-remplit la feuille de déclaration. */
   declarer?: string | undefined;
 }): Promise<React.JSX.Element> {
@@ -126,6 +129,7 @@ export async function VueEntreprisesV10({
             base: contexte.base,
             reponse: carnet,
             ligne,
+            cherche,
           })}
         </div>
       </EspaceCadre>
