@@ -31,7 +31,7 @@ describe("sitemap-images-services : seulement des pages qui répondent et se can
       "/fr/a-propos",
       "/fr/equipe/williams",
       "/fr/guide-ia",
-      "/fr/presse",
+      "/fr/presse/kit-media",
       "/fr/secteurs",
     ]);
     for (const interdit of [
