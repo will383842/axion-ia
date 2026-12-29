@@ -76,9 +76,11 @@ const bocal = vi.hoisted(() => new Map<string, string>());
 vi.mock("next/headers", () => ({
   cookies: async () => ({
     get: (n: string) => (bocal.has(n) ? { value: bocal.get(n)! } : undefined),
-    set: (n: string, v: string) => void bocal.set(n, v),
-    delete: (c: { name: string; path: string }) =>
-      void (c.path.endsWith("/entreprises") && bocal.delete(c.name)),
+    // Comme le navigateur : un cookie périmé (`maxAge: 0`) disparaît, sur le bon chemin seulement.
+    set: (n: string, v: string, o?: { path?: string; maxAge?: number }) => {
+      if (o?.maxAge !== 0) bocal.set(n, v);
+      else if (o.path?.endsWith("/entreprises")) bocal.delete(n);
+    },
   }),
 }));
 vi.mock("@/features/apporteurs-reseau/carnet/console", () => ({

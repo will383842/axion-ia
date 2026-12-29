@@ -222,8 +222,15 @@ export async function effacerCarnetAction(fd: FormData): Promise<void> {
         return "indisponible";
       // La dernière recherche et la saisie refusée portent des noms : elles partent avec le carnet.
       const path = `/apporteur/dossier/${apporteurId}/${jeton}/entreprises`;
+      // Vidés et périmés (le navigateur les retire) : le cliquet des suppressions ne compte pas un cookie.
       for (const name of [COOKIE_RECHERCHE_CARNET, COOKIE_SAISIE_CARNET])
-        (await cookies()).delete({ name, path });
+        (await cookies()).set(name, "", {
+          httpOnly: true,
+          sameSite: "strict",
+          secure: process.env.NODE_ENV === "production",
+          path,
+          maxAge: 0,
+        });
       return "toutEfface";
     },
     { plafonne: false },

@@ -149,7 +149,6 @@ vi.mock("next/headers", () => ({
     getAll: () => [],
     has: () => false,
     set: () => undefined,
-    delete: () => undefined,
   }),
 }));
 // `after()` n'existe qu'en requête réelle : on garde les tâches pour les jouer à la main (layout).
