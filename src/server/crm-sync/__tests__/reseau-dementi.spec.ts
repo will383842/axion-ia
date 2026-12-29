@@ -544,6 +544,10 @@ describe("qui ne part pas", () => {
         });
       },
     ],
+    [
+      "photo accusée avant la contresignature",
+      () => (cas(1), (h.etat.photos[0]!["emisLe"] = new Date("2025-12-31T00:00:00.000Z"))),
+    ],
     ["effacement demandé", () => (cas(1), h.etat.ecartes.add(appId(1)))],
     ["dossier d'essai", () => (cas(1), h.etat.essais.add(appId(1)))],
     ["déjà acquitté", () => cas(1, { dementi: { acquitteLe: T0 } })],

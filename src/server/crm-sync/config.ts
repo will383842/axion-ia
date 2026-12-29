@@ -99,6 +99,11 @@ export function isCrmSyncReseauEtapesEnabled(): boolean {
   );
 }
 
+/** Prospects et rendez-vous (avant tout contrat). Exige les étapes (donc les empreintes). */
+export function isCrmSyncReseauCandidatsEnabled(): boolean {
+  return isCrmSyncReseauEtapesEnabled() && process.env.CRM_SYNC_RESEAU_CANDIDATS_ENABLED === "true";
+}
+
 /** Prénom et nom. Exige les étapes (donc les empreintes). */
 export function isCrmSyncReseauNomsEnabled(): boolean {
   return isCrmSyncReseauEtapesEnabled() && process.env.CRM_SYNC_RESEAU_NOMS_ENABLED === "true";

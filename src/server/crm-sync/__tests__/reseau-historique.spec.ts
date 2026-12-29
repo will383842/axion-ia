@@ -172,6 +172,13 @@ describe("etatsDe", () => {
     ]);
   });
 
+  it("fiche accusée AVANT la contresignature : le CRM la croit « en attente », rien", async () => {
+    presentation();
+    h.etat.photos[0]!["emisLe"] = new Date("2025-12-31T00:00:00.000Z");
+    await balayerHistoriqueReseau(MAINTENANT);
+    expect(h.etat.outbox).toEqual([]);
+  });
+
   it.each(["reservee", "terminee"])(
     "%s sans contact, confirmation, validation ni forçage : rien",
     (statut) => {

@@ -108,7 +108,7 @@ describe("PageRejoindre", () => {
 
   it("H1, bouton vers la candidature, aucun client", () => {
     const h = rendu();
-    expect(h).toContain("Devenez apporteur d’affaires");
+    expect(h.replace(/<[^>]+>/g, "")).toContain("Devenez apporteur d’affaires");
     expect(h).toContain('href="/appel/apporteur?depuis=rejoindre"');
     expect(h).not.toMatch(/<script/);
   });

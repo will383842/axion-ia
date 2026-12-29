@@ -72,6 +72,7 @@ const h = vi.hoisted(() => {
       ),
     },
     devis: { findMany: lignes<unknown>([]) },
+    empreinteInterdite: { findMany: lignes([]) },
     crmReseauSynchro: {
       findMany: lignes([
         {

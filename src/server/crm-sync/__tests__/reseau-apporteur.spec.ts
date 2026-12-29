@@ -9,6 +9,7 @@ const h = vi.hoisted(() => {
     suivis: [] as Ligne[],
     changements: [] as Ligne[],
     oppositions: [] as Ligne[],
+    interdites: [] as Ligne[],
     lectures: 0,
     erreur: null as unknown,
     /** Panne d'une seule des trois lectures de la mise à l'écart. */
@@ -73,6 +74,12 @@ const h = vi.hoisted(() => {
       findMany: vi.fn(async (a: Record<string, unknown>) =>
         lireEcart("emailOpposition", etat.oppositions, a, "emailHash"),
       ),
+    },
+    empreinteInterdite: {
+      findMany: vi.fn(async () => {
+        if (etat.panne?.table === "empreinteInterdite") throw etat.panne.erreur;
+        return etat.interdites;
+      }),
     },
     apporteurResiliation: {
       findMany: vi.fn(async (a: Record<string, unknown>) =>
@@ -166,6 +173,7 @@ beforeEach(() => {
   h.etat.suivis = [];
   h.etat.changements = [];
   h.etat.oppositions = [];
+  h.etat.interdites = [];
   h.etat.lectures = 0;
   h.etat.erreur = null;
   h.etat.panne = null;
@@ -751,6 +759,13 @@ describe("demande d'effacement : l'apporteur est suspendu au CRM", () => {
     expect(corpsEnvoyes()[1]!["statut"]).toBe("suspendu");
   });
 
+  it("trace d'effacement non levée, sans marque : « suspendu », jamais « actif »", async () => {
+    await passage();
+    h.etat.interdites = [{ empreinte: empreinte(1) }];
+    await passage(HEURE);
+    expect(corpsEnvoyes()[1]!["statut"]).toBe("suspendu");
+  });
+
   it("changement seulement « a_confirmer » : l'ancienne empreinte n'est pas utilisée", async () => {
     await passage();
     h.etat.changements = [
@@ -772,9 +787,12 @@ describe("demande d'effacement : l'apporteur est suspendu au CRM", () => {
   });
 
   it.each(
-    ["apporteurReseau", "apporteurChangementEmail", "emailOpposition"].flatMap((table) =>
-      ["P2021", "P2022", "P1001"].map((code) => [table, code] as const),
-    ),
+    [
+      "apporteurReseau",
+      "apporteurChangementEmail",
+      "emailOpposition",
+      "empreinteInterdite",
+    ].flatMap((table) => ["P2021", "P2022", "P1001"].map((code) => [table, code] as const)),
   )("lecture de %s en échec (%s) : zéro appel, une alerte", async (table, code) => {
     await passage();
     fetchMock.mockClear();
