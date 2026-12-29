@@ -587,6 +587,7 @@
 .p27 .imp-fin-l {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 0 var(--s-3);
   width: 100%;
 }
