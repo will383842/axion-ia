@@ -44,20 +44,6 @@ const GROUPES: ReadonlyArray<{ cle: EtatListe; titre: string }> = [
 
 const dateFr = (iso: string) => iso.split("-").reverse().join("/");
 
-async function compterPrimesAValider(): Promise<Map<string, number>> {
-  const [primes, complements] = await Promise.all([
-    prisma.challengePrime.groupBy({
-      by: ["challengeId"],
-      where: { statut: "a_valider" },
-      _count: { _all: true },
-    }),
-    lireComplementsAValider(),
-  ]);
-  const nombres = new Map(primes.map((g) => [g.challengeId, g._count._all]));
-  for (const c of complements) nombres.set(c.challengeId, (nombres.get(c.challengeId) ?? 0) + 1);
-  return nombres;
-}
-
 export default async function ChallengesPage({ params, searchParams }: PageProps) {
   const { adminPrefix } = await params;
   const acces = await gardePage("consultation", `/fr/${adminPrefix}/login`);
@@ -210,4 +196,19 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
       })}
     </div>
   );
+}
+
+// Placée après la page : l'essai des gardes lit l'ordre du fichier (rôle consulté avant lecture).
+async function compterPrimesAValider(): Promise<Map<string, number>> {
+  const [primes, complements] = await Promise.all([
+    prisma.challengePrime.groupBy({
+      by: ["challengeId"],
+      where: { statut: "a_valider" },
+      _count: { _all: true },
+    }),
+    lireComplementsAValider(),
+  ]);
+  const nombres = new Map(primes.map((g) => [g.challengeId, g._count._all]));
+  for (const c of complements) nombres.set(c.challengeId, (nombres.get(c.challengeId) ?? 0) + 1);
+  return nombres;
 }
