@@ -108,18 +108,19 @@ export function commissionVsl(montant: string | null): {
     return {
       titre: "Votre commission",
       indicatif: "",
-      montant: "Sur chaque mission signée",
-      apres: "et payée, détaillée dans votre contrat",
+      montant: "Sur chaque Journée IA",
+      apres: "payée, détaillée dans votre contrat",
       sousLigne:
         "Règle de calcul du contrat, pas une promesse de gain. Versée quand l'entreprise a payé à 100 %.",
     };
   }
   return {
     titre: "Votre commission",
-    indicatif: "À titre indicatif",
     // « HT » comme le contrat (2026-10-10) ; espace insécable : jamais seul en début de ligne.
     montant: `${montant}\u00a0HT`,
-    apres: "par Journée IA payée par le client, montant indicatif",
+    // Deux lignes au plus du montant : la garde `jur-copy-indicative` lit cette mention avec lui.
+    indicatif: "À titre indicatif",
+    apres: "par Journée IA payée par le client",
     sousLigne:
       "Règle de calcul du contrat, pas une promesse de gain. Versée quand l'entreprise a payé à 100 %.",
   };
@@ -171,7 +172,7 @@ export const VSL_PREUVES = {
     lien: "Voir le catalogue",
   },
   commission: {
-    titre: "Une commission calculée sur la facture",
+    titre: "Une commission écrite dans votre contrat",
     texte: "Versée quand l'entreprise a payé.",
   },
   echange: {
@@ -192,15 +193,22 @@ export const VSL_PREUVES = {
 } as const;
 
 /**
- * Les six questions. Une seule somme, passée en PARAMÈTRE (libellé déjà formaté
- * par la page à partir de `pricing.ts`), « à titre indicatif » dans la même
+ * Les six questions. La somme et le taux sont passés en PARAMÈTRES (libellés déjà
+ * formatés par la page à partir de `pricing.ts`), « à titre indicatif » dans la même
  * phrase (garde `jur:remuneration-indicative`).
  */
-export function faqVsl(commissionParJournee: string | null): readonly {
+export function faqVsl(
+  commissionParJournee: string | null,
+  tauxMiseEnService: string | null,
+): readonly {
   readonly id: string;
   readonly question: string;
   readonly answer: string;
 }[] {
+  const miseEnService =
+    tauxMiseEnService === null
+      ? ""
+      : ` et ${tauxMiseEnService} du montant HT des frais de mise en service payés`;
   return [
     {
       id: "ia",
@@ -211,7 +219,7 @@ export function faqVsl(commissionParJournee: string | null): readonly {
       id: "statut",
       question: "Faut-il un statut ?",
       answer:
-        "Oui : vous intervenez comme indépendant (micro-entreprise ou société). Vous n'êtes pas salarié d'Axion-IA.com.",
+        "Oui : vous intervenez comme indépendant (micro-entreprise ou société), avec un SIREN actif pour signer. Vous n'êtes pas salarié d'Axion-IA.com.",
     },
     {
       id: "gains",
@@ -219,8 +227,8 @@ export function faqVsl(commissionParJournee: string | null): readonly {
       // R7 (08/11/2026) — `null` : aucun chiffre au public (`commission-publique.ts`).
       answer:
         commissionParJournee === null
-          ? "Une commission sur chaque mission signée et payée, détaillée dans votre contrat. Cela dépend des entreprises que vous présentez et de celles qui signent."
-          : `À titre indicatif, ${commissionParJournee}\u00a0HT par Journée IA payée par le client, selon le contrat. Cela dépend des entreprises que vous présentez et de celles qui signent.`,
+          ? "Une commission sur chaque Journée IA payée, détaillée dans votre contrat. Cela dépend des entreprises que vous présentez et de celles qui signent."
+          : `À titre indicatif, ${commissionParJournee}\u00a0HT par Journée IA payée par le client${miseEnService}, selon le contrat. Cela dépend des entreprises que vous présentez et de celles qui signent.`,
     },
     {
       id: "negocier",
