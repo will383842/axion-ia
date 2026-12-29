@@ -11,6 +11,7 @@
  */
 
 import { prisma } from "@/lib/prisma";
+import { ecrireArretSiInchange, poserArretSiAucun } from "../config-store";
 import { ProviderError } from "../providers/IProvider";
 import { PlafondMensuelError, coupeParPlafond } from "../providers/plafond-mensuel-error";
 import { sendTelegram } from "@/lib/telegram";
@@ -165,33 +166,23 @@ async function handleCostCapHit(provider: ProviderKey, spent: number, cap: numbe
         auto: true,
         source: "cost_cap",
       };
-      await prisma.contentGenConfig.upsert({
-        where: { key: "kill_switch" },
-        create: {
-          key: "kill_switch",
-          value: killSwitchValue as never,
-          updatedBy: "system:cost-tracker",
-        },
-        update: {
-          value: killSwitchValue as never,
-          updatedBy: "system:cost-tracker",
-          updatedAt: new Date(),
-        },
-      });
+      // Un arrêt déjà actif (manuel ou automatique) reste tel quel, et rien n'est annoncé.
+      const pose = await poserArretSiAucun(killSwitchValue, "system:cost-tracker");
       try {
-        await sendTelegram({
-          tag: "INCIDENT",
-          body:
-            // Fix 2026-08-15 (F1/F2) : wording aligné sur le comportement réel —
-            // chaîne texte (pas « tous les role=text » en base), et le reset du
-            // 1er du mois lève désormais ce kill switch automatiquement.
-            `*🛑 Kill switch global auto-activé*\n` +
-            `Cause : toute la chaîne texte (OpenAI seul) en cost cap mensuel.\n` +
-            `Dernier provider tombé : \`${provider}\`.\n` +
-            `Workers content-gen en pause. Levée AUTOMATIQUE au reset du 1er du mois,\n` +
-            `ou avant : augmenter le cap puis admin /content-gen/settings/kill-switch.`,
-          silent: false,
-        });
+        if (pose)
+          await sendTelegram({
+            tag: "INCIDENT",
+            body:
+              // Fix 2026-08-15 (F1/F2) : wording aligné sur le comportement réel —
+              // chaîne texte (pas « tous les role=text » en base), et le reset du
+              // 1er du mois lève désormais ce kill switch automatiquement.
+              `*🛑 Kill switch global auto-activé*\n` +
+              `Cause : toute la chaîne texte (OpenAI seul) en cost cap mensuel.\n` +
+              `Dernier provider tombé : \`${provider}\`.\n` +
+              `Workers content-gen en pause. Levée AUTOMATIQUE au reset du 1er du mois,\n` +
+              `ou avant : augmenter le cap puis admin /content-gen/settings/kill-switch.`,
+            silent: false,
+          });
       } catch {
         // fail-soft sur 2e alerte
       }
@@ -619,6 +610,91 @@ export interface MonthlyResetSummary {
 }
 
 /**
+ * Réarme ce que le plafond de coût a coupé, et SEULEMENT cela : les fournisseurs portant
+ * `disabled_by_cost_cap`, puis l'arrêt général posé par le plafond (`cost_cap`). Une coupure ou un
+ * arrêt décidés à la main ne sont jamais levés. Chaque étape est fail-soft.
+ *
+ * `seulement` : relèvement du plafond d'UN fournisseur. L'arrêt général ne tombe alors que si ce
+ * fournisseur est de la chaîne texte et qu'elle a de nouveau un fournisseur actif.
+ */
+export async function rearmerApresCoupureCout(
+  options: { readonly seulement?: ProviderKey; readonly motif?: string } = {},
+): Promise<{
+  readonly reenabledProviders: ReadonlyArray<ProviderKey>;
+  readonly killSwitchLifted: boolean;
+}> {
+  const { seulement, motif = "reset mensuel du cost cap" } = options;
+  const reenabledProviders: ProviderKey[] = [];
+  let killSwitchLifted = false;
+
+  // Ré-activation des providers auto-désactivés par le cost-cap.
+  try {
+    const disabledRows = await prisma.providerConfig.findMany({
+      where: { enabled: false, ...(seulement ? { provider: seulement } : {}) },
+      select: { provider: true, extraConfig: true },
+    });
+    for (const row of disabledRows) {
+      const extra = row.extraConfig as Record<string, unknown> | null;
+      // Pas de marqueur = désactivation VOLONTAIRE (admin) → on ne touche pas.
+      if (!extra || extra["disabled_by_cost_cap"] === undefined) continue;
+      const restExtra: Record<string, unknown> = { ...extra };
+      delete restExtra["disabled_by_cost_cap"];
+      await prisma.providerConfig.update({
+        where: { provider: row.provider },
+        data: { enabled: true, extraConfig: restExtra as never },
+      });
+      reenabledProviders.push(row.provider);
+    }
+  } catch (err) {
+    console.warn(
+      `[cost-tracker] ${motif} : ré-activation providers échouée :`,
+      err instanceof Error ? err.message : String(err),
+    );
+  }
+
+  // Levée du kill switch SI ET SEULEMENT SI posé par le cost-cap.
+  try {
+    if (seulement) {
+      if (!TEXT_CHAIN_PROVIDERS.includes(seulement))
+        return { reenabledProviders, killSwitchLifted };
+      const actifs = await prisma.providerConfig.count({
+        where: { provider: { in: [...TEXT_CHAIN_PROVIDERS] }, enabled: true },
+      });
+      if (actifs === 0) return { reenabledProviders, killSwitchLifted };
+    }
+    const row = await prisma.contentGenConfig.findUnique({ where: { key: "kill_switch" } });
+    const value = row?.value as {
+      active?: boolean;
+      auto?: boolean;
+      source?: string;
+      triggered_by?: string;
+    } | null;
+    const posedByCostCap =
+      value?.triggered_by === "system:cost-tracker" ||
+      (value?.auto === true && value?.source === "cost_cap");
+    if (value?.active === true && posedByCostCap) {
+      // Comparaison en base : un arrêt manuel posé depuis la lecture n'est pas effacé.
+      killSwitchLifted = await ecrireArretSiInchange(
+        row,
+        {
+          active: false,
+          reason: `Levé automatiquement : ${motif}`,
+          resolved_at: new Date().toISOString(),
+          resolved_by: "system:cost-cap-reset",
+        },
+        "system:cost-cap-reset",
+      );
+    }
+  } catch (err) {
+    console.warn(
+      `[cost-tracker] ${motif} : levée kill switch échouée :`,
+      err instanceof Error ? err.message : String(err),
+    );
+  }
+  return { reenabledProviders, killSwitchLifted };
+}
+
+/**
  * Reset mensuel des compteurs de dépense + RÉARMEMENT de ce que le cost-cap a
  * coupé. À appeler par cron job 1er du mois 00:01 (cf. § 13.2 master prompt).
  *
@@ -657,65 +733,10 @@ export async function resetMonthlyCostCounters(): Promise<MonthlyResetSummary> {
   const reenabledProviders: ProviderKey[] = [];
   let killSwitchLifted = false;
 
-  // 2. Ré-activation des providers auto-désactivés par le cost-cap.
-  try {
-    const disabledRows = await prisma.providerConfig.findMany({
-      where: { enabled: false },
-      select: { provider: true, extraConfig: true },
-    });
-    for (const row of disabledRows) {
-      const extra = row.extraConfig as Record<string, unknown> | null;
-      // Pas de marqueur = désactivation VOLONTAIRE (admin) → on ne touche pas.
-      if (!extra || extra["disabled_by_cost_cap"] === undefined) continue;
-      const restExtra: Record<string, unknown> = { ...extra };
-      delete restExtra["disabled_by_cost_cap"];
-      await prisma.providerConfig.update({
-        where: { provider: row.provider },
-        data: { enabled: true, extraConfig: restExtra as never },
-      });
-      reenabledProviders.push(row.provider);
-    }
-  } catch (err) {
-    console.warn(
-      "[cost-tracker] reset mensuel : ré-activation providers échouée :",
-      err instanceof Error ? err.message : String(err),
-    );
-  }
-
-  // 3. Levée du kill switch SI ET SEULEMENT SI posé par le cost-cap.
-  try {
-    const row = await prisma.contentGenConfig.findUnique({ where: { key: "kill_switch" } });
-    const value = row?.value as {
-      active?: boolean;
-      auto?: boolean;
-      source?: string;
-      triggered_by?: string;
-    } | null;
-    const posedByCostCap =
-      value?.triggered_by === "system:cost-tracker" ||
-      (value?.auto === true && value?.source === "cost_cap");
-    if (value?.active === true && posedByCostCap) {
-      await prisma.contentGenConfig.update({
-        where: { key: "kill_switch" },
-        data: {
-          value: {
-            active: false,
-            reason: "Levé automatiquement : reset mensuel du cost cap",
-            resolved_at: new Date().toISOString(),
-            resolved_by: "system:cost-cap-reset",
-          } as never,
-          updatedBy: "system:cost-cap-reset",
-          updatedAt: new Date(),
-        },
-      });
-      killSwitchLifted = true;
-    }
-  } catch (err) {
-    console.warn(
-      "[cost-tracker] reset mensuel : levée kill switch échouée :",
-      err instanceof Error ? err.message : String(err),
-    );
-  }
+  // 2 et 3. Réarmement de ce que le cost-cap a coupé (commun avec le relèvement d'un plafond).
+  const rearme = await rearmerApresCoupureCout();
+  reenabledProviders.push(...rearme.reenabledProviders);
+  killSwitchLifted = rearme.killSwitchLifted;
 
   // 4. F6 — extinction du bandeau « coût 80/100 % » (même motif que
   // `resolveAnomaly` dans content-monitoring-worker : updateMany no-op si la

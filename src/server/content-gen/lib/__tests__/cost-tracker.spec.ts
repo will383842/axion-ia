@@ -55,8 +55,15 @@ vi.mock("@/lib/prisma", () => ({
     contentGenConfig: {
       findUnique: configFindUniqueMock,
       upsert: configUpsertMock,
-      update: configUpdateMock,
-      updateMany: configUpdateManyMock,
+      // Écritures conditionnelles de `kill_switch` : même espion que l'ancien upsert / update.
+      createMany: async ({ data }: { data: Array<{ key: string; value: unknown }> }) => {
+        await configUpsertMock({ where: { key: data[0]!.key }, create: data[0] });
+        return { count: 1 };
+      },
+      updateMany: async (a: { where: { key: string } }) => {
+        await (a.where.key === "kill_switch" ? configUpdateMock : configUpdateManyMock)(a);
+        return { count: 1 };
+      },
     },
   },
 }));
