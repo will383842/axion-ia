@@ -324,3 +324,66 @@ describe("createCampaignFromWizard — contrôle au lancement", () => {
     expect(logActivity).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("createCampaignFromWizard — liste de titres (Journée IA)", () => {
+  const AVEC_TITRES = {
+    ...BASE,
+    action: "draft",
+    mixMode: "percentage",
+    contentTypeWeights: { blog_from_title: 100 },
+    totalTargetCount: 2,
+    listeTitres: { offre: "Journée IA", titres: ["Premier titre", "Second titre"] },
+  };
+  const upsert = vi.fn();
+  const ecritureAtomique = async (fn: (tx: unknown) => Promise<unknown>) =>
+    fn({
+      coverageCampaign: { create: (a: unknown) => campaignCreateMock(a) },
+      contentGenConfig: { upsert: (a: unknown) => upsert(a) },
+    });
+
+  beforeEach(() => {
+    upsert.mockReset();
+    transactionMock.mockImplementation(ecritureAtomique);
+  });
+
+  it("brouillon : campagne et liste écrites dans la MÊME transaction", async () => {
+    await createCampaignFromWizard(AVEC_TITRES);
+    expect(transactionMock).toHaveBeenCalledTimes(1);
+    expect(upsert).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { key: "campagne_titres:campaign-new" } }),
+    );
+  });
+
+  it("liste non écrite : l'action échoue (la transaction annule la campagne)", async () => {
+    upsert.mockRejectedValue(new Error("base"));
+    await expect(createCampaignFromWizard(AVEC_TITRES)).rejects.toThrow("base");
+  });
+
+  it("liste de titres avec « lancer » : refusée par la validation, rien n'est créé", async () => {
+    // Base simulée complète : seul le refus de la liste peut arrêter la demande.
+    transactionMock.mockImplementation(async (fn: (tx: unknown) => Promise<unknown>) =>
+      fn({
+        $executeRaw: async () => 1,
+        coverageCampaign: {
+          findFirst: async () => null,
+          create: (a: unknown) => campaignCreateMock(a),
+        },
+        contentGenConfig: { upsert: (a: unknown) => upsert(a) },
+      }),
+    );
+    await expect(createCampaignFromWizard({ ...AVEC_TITRES, action: "launch" })).rejects.toThrow(
+      /une liste de titres exige un brouillon/,
+    );
+    expect(campaignCreateMock).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["lancement direct", { action: "launch" }],
+    ["total différent", { totalTargetCount: 3 }],
+    ["autre type", { contentTypeWeights: { blog_from_keywords: 100 } }],
+    ["sans limite", { durationMode: "unlimited" }],
+  ])("refus : %s", async (_n, extra) => {
+    await expect(createCampaignFromWizard({ ...AVEC_TITRES, ...extra })).rejects.toThrow();
+    expect(campaignCreateMock).not.toHaveBeenCalled();
+  });
+});

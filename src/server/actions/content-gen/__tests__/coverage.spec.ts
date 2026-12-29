@@ -133,6 +133,7 @@ vi.mock("@/server/content-gen/shared/activity-log", () => ({
   logActivity: vi.fn(async () => undefined),
 }));
 
+import { logActivity } from "@/server/content-gen/shared/activity-log";
 import { resumeCampaign } from "../coverage";
 
 const SESSION = {
@@ -204,8 +205,12 @@ describe("resumeCampaign — S+4-F bypass fix (audit 06 §8.9 P1-1)", () => {
     expect(auditCall.data.actorUserId).toBe(SESSION.user.id);
     expect(auditCall.data.actorEmail).toBe(SESSION.user.email);
 
-    // Les articles reportés de la campagne reviennent en file.
+    // Les articles reportés de la campagne reviennent en file, APRÈS la trace et le journal :
+    // ils sont écrits même si la file tarde.
     expect(remettreMock).toHaveBeenCalledWith("campaign-1");
+    const apres = remettreMock.mock.invocationCallOrder[0]!;
+    expect(contentGenConfigUpsertMock.mock.invocationCallOrder[0]).toBeLessThan(apres);
+    expect(vi.mocked(logActivity).mock.invocationCallOrder[0]).toBeLessThan(apres);
 
     // 4. Campagne resumée (update status='running', pausedAt=null).
     expect(campaignUpdateMock).toHaveBeenCalled();

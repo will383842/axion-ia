@@ -49,7 +49,8 @@ type PrestationLue = MesPrestations["prestations"][number];
 
 export const CHEMIN_TOUTES = `${CHEMIN_ESPACE_CLIENT}?toutes=1`;
 const CHEMIN_ECRIRE = "/fr/contact";
-const CHEMIN_OFFRES = "/fr/tarifs";
+/** La page d’accueil publique, à sa section « Ce que nous faisons pour vous ». */
+const CHEMIN_OFFRES = "/fr#offre";
 
 /* Dates : jour de Paris, quel que soit le fuseau du serveur. */
 
@@ -193,7 +194,7 @@ export function AccueilEspace2027({
   const dates = datesAVenir(prestations, mesRencontres, maintenant).map((d) =>
     versDate(d, prestations),
   );
-  const cartes = prestations.map((p) => versPrestationResumee(p, mesPieces.pieces));
+  const cartes = prestations.map((p) => versPrestationResumee(p, mesPieces.pieces, maintenant));
   return (
     <Accueil
       cadre={cadreDe(membre, mesPieces)}

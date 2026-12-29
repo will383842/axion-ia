@@ -68,6 +68,8 @@ export async function GET(req: Request) {
     locale: params.data.locale as Locale,
     ...(types && types.length > 0 ? { types } : {}),
     audiences: ["public"],
+    // Fiches obsolètes exclues : leur page répond 404.
+    statuts: ["published"],
     limit: params.data.limit,
     offset: params.data.offset,
   });

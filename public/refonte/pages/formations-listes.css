@@ -80,6 +80,8 @@
 /* Cartes : une colonne au téléphone, deux puis trois à l'ordinateur */
 .p27 .fl-grille {
   display: grid;
+  /* Colonne bornée : à 320 px les cartes élargissaient la page de 15 px. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s-3);
   margin: var(--s-5) 0 0;
   padding: 0;

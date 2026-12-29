@@ -53,6 +53,7 @@ import {
   noterReprise,
   retirerAncienRepetable,
 } from "@/server/content-gen/campaigns/lancement";
+import { estCampagneATitres } from "@/server/content-gen/campaigns/titres-campagne";
 
 // Sprint Final P1-3 — Zod runtime validation des inputs Server Actions.
 // Schemas structurels — validations métier (somme=100, cron, types interdits)
@@ -731,8 +732,6 @@ export async function resumeCampaign(
     if (!reprise) throw e;
     Sentry.captureException(e, { tags: { area: "content-gen", action: "resumeCampaign" } });
   }
-  // La pause avait retiré de la file les articles reportés pour budget : ils y reviennent.
-  if (reprise?.statut === "running") await remettreEnFileReportes(id);
   // Trace de la pause (audit), au lieu d'un `pausedAt` effacé en silence.
   await noterReprise(id, reprise?.pausedAt ?? null, session.email);
   revalidatePath(adminBase());
@@ -748,6 +747,9 @@ export async function resumeCampaign(
       ...journalConfirmation(confirme),
     },
   });
+  // La pause avait retiré de la file les articles reportés pour budget : ils y reviennent. Après la
+  // trace et le journal, écrits même si la file tarde.
+  if (reprise?.statut === "running") await remettreEnFileReportes(id);
   if (rythmeReel < rythmeDemande) {
     return {
       ok: true,
@@ -937,6 +939,17 @@ export async function incrementCampaignTarget(
   // Sprint Final P1-3 — Zod runtime validation.
   CoverageCampaignIdSchema.parse(id);
   DeltaSchema.parse(delta);
+  // Une campagne à titres ne reçoit pas d'ajout : son total suit sa liste.
+  const campaign = await prisma.coverageCampaign.findUnique({
+    where: { id },
+    select: { contentTypeWeights: true },
+  });
+  if (
+    campaign &&
+    (await estCampagneATitres({ id, contentTypeWeights: campaign.contentTypeWeights }))
+  ) {
+    throw new Error("campaign_titres_fixes");
+  }
   let confirme: AvertissementDepense | null = null;
   try {
     const refus = await avecVerrouLancement(async (tx) => {
@@ -960,7 +973,10 @@ export async function incrementCampaignTarget(
           archivedAt: null,
           totalTargetCount: plan.totalAvant,
         },
-        data: { totalTargetCount: { increment: delta } },
+        data: {
+          totalTargetCount: { increment: delta },
+          ...(plan.villeParVille ? { currentCityIndex: 0 } : {}),
+        },
       });
       if (r.count === 0) {
         return {

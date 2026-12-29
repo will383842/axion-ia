@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const session = vi.fn();
 const redisSet = vi.fn();
+const temoins = new Map<string, string>();
+let temoinsImpossibles = false;
 const contexte = vi.fn();
 const journal = vi.fn();
 const noter = vi.fn();
@@ -12,6 +14,7 @@ let panneApresEcriture = false;
 const rafraichir = vi.fn();
 let campagne: Record<string, unknown> | null;
 let nonEcrits = 0;
+let cleTitres: { value: unknown } | null = null;
 let expiration = false;
 
 vi.mock("@/auth", () => ({ auth: async () => session() }));
@@ -20,6 +23,15 @@ vi.mock("@/lib/prefixe-admin", () => ({ prefixeAdminAttendu: () => "pfx-essai" }
 vi.mock("next/navigation", () => ({
   redirect: (url: string) => {
     throw new Error(`NEXT_REDIRECT:${url}`);
+  },
+}));
+vi.mock("next/headers", () => ({
+  cookies: async () => {
+    if (temoinsImpossibles) throw new Error("pas de témoin");
+    return {
+      set: (nom: string, valeur: string) => void temoins.set(nom, valeur),
+      get: (nom: string) => (temoins.has(nom) ? { value: temoins.get(nom) } : undefined),
+    };
   },
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
@@ -45,6 +57,7 @@ vi.mock("@/lib/prisma", () => {
             $executeRaw: async () => 1,
             coverageCampaign: { findUnique: async () => campagne },
             contentGenJob: { count: async () => nonEcrits },
+            contentGenConfig: { findUnique: async () => cleTitres },
           });
           if (expiration) throw new Error("Transaction already closed");
           return sortie;
@@ -81,8 +94,10 @@ vi.mock("@/server/content-gen/shared/activity-log", () => ({
 }));
 
 import { aujourdhuiParis } from "../../dates-paris";
+import { lireSaisieNavigateur } from "../garde-saisie";
 import { confirmerLancement } from "../lancer-actions";
 import { lireLancement } from "../lire-lancer";
+import { empreinteTitres } from "../titres-pure";
 
 const ID = "cabc0000000000000000000001";
 const DRAFT = {
@@ -139,8 +154,11 @@ beforeEach(() => {
   vi.clearAllMocks();
   campagne = { ...DRAFT };
   nonEcrits = 0;
+  cleTitres = null;
   expiration = false;
   panneApresEcriture = false;
+  temoins.clear();
+  temoinsImpossibles = false;
   relire.mockImplementation(async () => campagne);
   session.mockReturnValue(utilisateur("admin"));
   redisSet.mockResolvedValue("OK");
@@ -192,7 +210,7 @@ describe("confirmerLancement — refus sans écriture", () => {
 
   it("Redis en panne", async () => {
     redisSet.mockRejectedValue(new Error("panne"));
-    await sansEcriture(/Service momentané indisponible/);
+    await sansEcriture(/Le lancement ne répond pas pour le moment : rien n'a été lancé/);
   });
 
   it.each([
@@ -346,6 +364,10 @@ describe("confirmerLancement — succès", () => {
       }),
     );
     expect(remettre).toHaveBeenCalledWith(ID);
+    // Trace et journal d'abord : ils sont écrits même si la file tarde.
+    const apres = remettre.mock.invocationCallOrder[0]!;
+    expect(noter.mock.invocationCallOrder[0]).toBeLessThan(apres);
+    expect(journal.mock.invocationCallOrder[0]).toBeLessThan(apres);
   });
 
   it("deux envois simultanés : un seul lancement", async () => {
@@ -417,6 +439,20 @@ describe("confirmerLancement — erreur juste après l'écriture", () => {
   });
 });
 
+describe("campagne à titres : la liste montrée est celle qui est confirmée", () => {
+  it("autre onglet : empreinte différente = « les chiffres ont changé », rien n'est écrit", async () => {
+    const titres = Array.from(
+      { length: 10 },
+      (_, i) => `Journée IA : un sujet de travail très concret numéro ${i}`,
+    );
+    cleTitres = { value: { version: 1, offre: "Journée IA", titres } };
+    campagne = { ...DRAFT, contentTypeWeights: { blog_from_title: 100 } };
+    const u = await envoyer(formulaire({ titresEmpreinte: "0000000000000000" }));
+    expect(erreur(u)).toBe("Les chiffres ont changé, vérifiez le récapitulatif.");
+    expect(ecrire).not.toHaveBeenCalled();
+  });
+});
+
 describe("confirmerLancement — programmée « démarrer maintenant », panne sans écriture", () => {
   it("toujours programmée en base : aucun succès annoncé", async () => {
     campagne = { ...DRAFT, status: "scheduled" };
@@ -425,5 +461,93 @@ describe("confirmerLancement — programmée « démarrer maintenant », panne s
     expect(fait(u)).toBeNull();
     expect(erreur(u)).toBeTruthy();
     expect(journal).not.toHaveBeenCalled();
+  });
+});
+
+describe("campagne à titres au-dessus du budget : avertissement, case, lancement", () => {
+  const titres = ["Comment préparer une journée IA dans votre entreprise ?"];
+  const preparer = async () => {
+    cleTitres = { value: { version: 1, offre: "Journée IA", titres } };
+    campagne = { ...DRAFT, totalTargetCount: 1, contentTypeWeights: { blog_from_title: 100 } };
+    const base = contexte() as Record<string, unknown>;
+    contexte.mockReturnValue({ ...base, budgetJour: { valeur: 1, brideur: "t" } });
+    const { lireLancement } = await import("../lire-lancer");
+    const { prisma } = await import("@/lib/prisma");
+    const plan = await prisma.$transaction((tx) => lireLancement(ID, new Date(), tx));
+    if (!plan.ok) throw new Error(plan.message);
+    const r = plan.recap;
+    expect(r.avertissement).not.toBeNull();
+    return {
+      r,
+      champs: {
+        rythmeAffiche: String(r.rythmeReel),
+        restantAffiche: String(r.restant),
+        maxAffiche: String(r.coutMaxUsd),
+        titresEmpreinte: r.titresEmpreinte!,
+        montantsAffiches: r.avertissement!.montants,
+      },
+    };
+  };
+
+  it("sans la case : rien n'est lancé", async () => {
+    const { champs } = await preparer();
+    const u = await envoyer(formulaire(champs));
+    expect(erreur(u)).toBeTruthy();
+    expect(ecrire).not.toHaveBeenCalled();
+  });
+
+  it("avec la case : lancée", async () => {
+    const { champs } = await preparer();
+    await envoyer(formulaire({ ...champs, confirmeDepense: "oui" }));
+    expect(ecrire).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("titres tapés mais non enregistrés", () => {
+  const titres = ["Comment préparer une journée IA dans votre entreprise ?"];
+  const champs = () => {
+    cleTitres = { value: { version: 1, offre: "Journée IA", titres } };
+    campagne = { ...DRAFT, totalTargetCount: 1, contentTypeWeights: { blog_from_title: 100 } };
+    return {
+      restantAffiche: "1",
+      maxAffiche: "3",
+      titresEmpreinte: empreinteTitres(titres),
+    };
+  };
+
+  it("zone différente de la liste enregistrée : rien n'est lancé", async () => {
+    const zone = "Un tout autre sujet, tapé mais jamais enregistré ici";
+    const u = await envoyer(formulaire({ ...champs(), titres: zone }));
+    expect(erreur(u)).toBe("Enregistrez d'abord vos titres : rien n'a été lancé.");
+    // La zone tapée est gardée et l'adresse le signale.
+    expect(u.searchParams.get("saisie")).toBe("1");
+    expect(redisSet).toHaveBeenCalledWith(`f156:saisie:u1:${ID}`, zone, "EX", 600);
+    expect(ecrire).not.toHaveBeenCalled();
+  });
+
+  it("Redis en panne : message clair, saisie gardée dans le navigateur et relue", async () => {
+    redisSet.mockRejectedValue(new Error("panne"));
+    const zone = "Un tout autre sujet, tapé mais jamais enregistré ici";
+    const u = await envoyer(formulaire({ ...champs(), titres: zone }));
+    expect(erreur(u)).toBe("Enregistrez d'abord vos titres : rien n'a été lancé.");
+    expect(u.searchParams.get("saisie")).toBe("navigateur");
+    expect(await lireSaisieNavigateur("u1", ID)).toBe(zone);
+    expect(await lireSaisieNavigateur("u2", ID)).toBeUndefined();
+    expect(ecrire).not.toHaveBeenCalled();
+  });
+
+  it("Redis en panne et témoin impossible : la perte est dite", async () => {
+    redisSet.mockRejectedValue(new Error("panne"));
+    temoinsImpossibles = true;
+    const u = await envoyer(formulaire({ ...champs(), titres: `${titres[0]}` }));
+    expect(erreur(u)).toContain("Le lancement ne répond pas pour le moment");
+    expect(erreur(u)).toContain("n'ont pas pu être gardés");
+    expect(u.searchParams.get("saisie")).toBeNull();
+    expect(ecrire).not.toHaveBeenCalled();
+  });
+
+  it("zone identique : lancée", async () => {
+    await envoyer(formulaire({ ...champs(), titres: `${titres[0]}\r\n` }));
+    expect(ecrire).toHaveBeenCalledTimes(1);
   });
 });

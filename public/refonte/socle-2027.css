@@ -95,6 +95,21 @@
   background: var(--color-mocha);
   color: var(--color-mocha-fg);
 }
+/* Focus clavier safran sur les bandes sombres (la brique y tombe à environ 3:1). */
+.p27 .p27-sec--mocha :focus-visible {
+  outline-color: var(--color-pep-safran);
+}
+/* Surfaces claires posées dans ces bandes (cartes, questions, formulaire) : elles gardent l'anneau brique. */
+.p27 .p27-sec--mocha .p27-faq :focus-visible,
+.p27 .p27-sec--mocha .cc-offres :focus-visible,
+.p27 .p27-sec--mocha .cc-carte :focus-visible,
+.p27 .p27-sec--mocha .pr-formulaire :focus-visible,
+.p27 .p27-sec--mocha .cx-plie :focus-visible,
+.p27 .p27-sec--mocha .cx-citer :focus-visible,
+.p27 .p27-sec--mocha .fo-plus :focus-visible,
+.p27 .p27-sec--mocha .cch-pf-c :focus-visible {
+  outline-color: var(--color-terracotta);
+}
 /* Encre (maquettes : bandes de prix et d'appel). Toujours posée AVEC `p27-sec--mocha` : mêmes règles de texte clair. */
 .p27 .p27-sec--mocha.p27-sec--encre {
   background: var(--color-ink);

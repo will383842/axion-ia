@@ -2,11 +2,18 @@
 // « + Nouvelle campagne » ouvre le panneau `#nouvelle` de cette page (F159) : formulaire simple, puis
 // récapitulatif calculé par le serveur. L'assistant complet reste accessible depuis le récapitulatif.
 import { auth } from "@/auth";
+import { SansAccesCampagnes } from "@/features/console-contenus/campagnes/acces";
 import { Cadre } from "@/features/console-contenus/contrat-serveur";
 import { Cartes, type Campagne } from "@/features/console-contenus/campagnes/Cartes";
 import { Nouvelle, type ValeursFormulaire } from "@/features/console-contenus/campagnes/Nouvelle";
 import { Recap } from "@/features/console-contenus/campagnes/Recap";
 import { Lancer } from "@/features/console-contenus/campagnes/Lancer";
+import { TitresNouvelle } from "@/features/console-contenus/campagnes/Titres";
+import { peutLancerCampagne } from "@/features/console-contenus/campagnes/droit-lancer";
+import {
+  lireSaisie,
+  lireSaisieNavigateur,
+} from "@/features/console-contenus/campagnes/garde-saisie";
 import { lireLancement } from "@/features/console-contenus/campagnes/lire-lancer";
 import { lireStatsCampagnes } from "@/features/console-contenus/campagnes/lire-stats";
 import {
@@ -18,7 +25,9 @@ import {
   champsDepuisPaires,
   debutParDefaut,
   lireEntrees,
+  planifierJourneeIA,
   planifierNouvelle,
+  THEME_JOURNEE_IA,
 } from "@/features/console-contenus/campagnes/nouvelle-pure";
 import { aujourdhuiParis } from "@/features/console-contenus/dates-paris";
 import { lienConsole } from "@/features/console-contenus/liens";
@@ -69,6 +78,16 @@ async function preparerNouvelle(requete: Requete, maintenant: Date) {
   if (!envoye) return { valeurs, erreurs: [] as string[], entrees: null, plan: null };
   const lecture = lireEntrees(champs, maintenant);
   if (!lecture.ok) return { valeurs, erreurs: [...lecture.erreurs], entrees: null, plan: null };
+  // Journée IA : pas de récapitulatif chiffré ici, la liste de titres d'abord.
+  if (lecture.entrees.theme === THEME_JOURNEE_IA) {
+    const essai = planifierJourneeIA(lecture.entrees, []);
+    return {
+      valeurs,
+      erreurs: essai.ok ? [] : [essai.message],
+      entrees: essai.ok ? lecture.entrees : null,
+      plan: null,
+    };
+  }
   const plan = planifierNouvelle(lecture.entrees, await lireContexteNouvelle(maintenant));
   return { valeurs, erreurs: [] as string[], entrees: lecture.entrees, plan };
 }
@@ -91,14 +110,35 @@ export default async function PageCampagnes({
   const demande = premier(requete["lancer"]);
   const aLancer = demande && /^[A-Za-z0-9_-]{10,64}$/.test(demande) ? demande : null;
   const maintenant = new Date();
-  const session = (await auth()) as { user?: { role?: string | null } | null } | null;
+  const session = (await auth()) as {
+    user?: { id?: string; role?: string | null } | null;
+  } | null;
+  if (!peutLancerCampagne(session?.user?.role)) {
+    return (
+      <Cadre adminPrefix={adminPrefix} actif="campagnes">
+        <h1>
+          Vos <em>campagnes</em>
+        </h1>
+        <SansAccesCampagnes />
+      </Cadre>
+    );
+  }
   const ecriture = peutEcrire(session?.user?.role ?? null);
   const campagnes = await lireCampagnes();
   const stats = await lireStats(campagnes);
   const nouvelle = ouvert ? await preparerNouvelle(requete, maintenant) : null;
   const lancement = aLancer ? await lireLancement(aLancer, maintenant) : null;
   // Lancer est réservé aux administrateurs et aux éditeurs : plus étroit que `peutEcrire`.
-  const peutLancer = ["super_admin", "admin", "editor"].includes(session?.user?.role ?? "");
+  const peutLancer = peutLancerCampagne(session?.user?.role);
+  // Après un refus : les titres tapés reviennent dans leur zone.
+  const garde = premier(requete["saisie"]);
+  const auteur = garde === "1" ? session?.user?.id : undefined;
+  // « navigateur » : Redis était en panne au lancement refusé.
+  const lireGardee = garde === "navigateur" ? lireSaisieNavigateur : lireSaisie;
+  const auteurLancer = garde === "navigateur" ? session?.user?.id : auteur;
+  const saisieLancer =
+    auteurLancer && aLancer ? await lireGardee(auteurLancer, aLancer) : undefined;
+  const saisieNouvelle = auteur && ouvert ? await lireSaisie(auteur, "nouvelle") : undefined;
   return (
     <Cadre adminPrefix={adminPrefix} actif="campagnes">
       <div className="cc-tete">
@@ -115,13 +155,14 @@ export default async function PageCampagnes({
       <p className="cc-date">
         Une campagne = une série d&apos;articles sur un thème, écrits et publiés au fil des jours.
       </p>
-      {fait ? (
+      {/* Le message est rendu dans la section visée par l'adresse, visible au téléphone. */}
+      {fait && !lancement ? (
         <p role="status" className="cc-camp-ok">
           <strong>Fait.</strong> {fait}
         </p>
       ) : null}
       {/* Avec un récapitulatif, c'est lui qui porte l'erreur. */}
-      {erreur && !lancement ? (
+      {erreur && !lancement && !nouvelle ? (
         <p role="alert" className="cc-camp-erreur">
           <strong>Action non faite.</strong> {erreur}
         </p>
@@ -132,18 +173,33 @@ export default async function PageCampagnes({
           plan={lancement}
           peutLancer={peutLancer}
           erreur={erreur}
+          saisie={saisieLancer}
+          fait={fait}
         />
       ) : null}
       <div id="nouvelle">
         {nouvelle ? (
           <>
+            {erreur && !lancement ? (
+              <p role="alert" className="cc-camp-erreur">
+                <strong>Action non faite.</strong> {erreur}
+              </p>
+            ) : null}
             <Nouvelle
+              saisieGardee={saisieNouvelle !== undefined}
               adminPrefix={adminPrefix}
               valeurs={nouvelle.valeurs}
               regions={regionsAvecVilles()}
               erreurs={nouvelle.erreurs}
               aujourdhui={aujourdhuiParis(maintenant)}
             />
+            {nouvelle.entrees?.theme === THEME_JOURNEE_IA ? (
+              <TitresNouvelle
+                entrees={nouvelle.entrees}
+                peutLancer={peutLancer}
+                saisie={saisieNouvelle}
+              />
+            ) : null}
             {nouvelle.entrees && nouvelle.plan ? (
               <Recap
                 adminPrefix={adminPrefix}

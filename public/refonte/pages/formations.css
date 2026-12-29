@@ -19,8 +19,8 @@
   background: linear-gradient(180deg, var(--color-pep-mandarine) 0 4px, var(--color-terracotta) 4px);
 }
 .p27 .fm-fiche .p27-h--1 {
-  font-size: clamp(2.25rem, 0.6rem + 7.5vw, 4.5rem);
   max-width: 14ch;
+  font-size: var(--fs-h1-long);
 }
 .p27 .p27-fil {
   margin-bottom: var(--s-3);
@@ -411,10 +411,6 @@
 .p27 .p27-faq {
   max-width: 860px;
 }
-.p27 .p27-faq summary {
-  min-height: 64px;
-  font-size: 1.125rem;
-}
 .p27 .fm-maj {
   max-width: 860px;
   margin: var(--s-3) 0 0;
@@ -762,9 +758,6 @@
 }
 .p27 .fm-hero .p27-h--1,
 .p27 .fm-fiche .p27-h--1 {
-  font-size: clamp(2.5rem, 1rem + 4.4vw, 4.75rem);
-  line-height: 1;
-  letter-spacing: -0.05em;
   max-width: 15ch;
   text-wrap: balance;
   margin: 0;
@@ -1059,39 +1052,6 @@
 .p27 .p27-faq {
   gap: var(--s-2);
 }
-.p27 .p27-faq details {
-  border-radius: 20px;
-  padding: 0 var(--s-3);
-}
-.p27 .p27-faq summary {
-  justify-content: space-between;
-  gap: var(--s-2);
-  min-height: 64px;
-  padding-block: 12px;
-  font-size: 1.125rem;
-  font-weight: 700;
-  line-height: 1.3;
-  list-style: none;
-}
-.p27 .p27-faq summary::-webkit-details-marker {
-  display: none;
-}
-.p27 .p27-faq summary::after {
-  content: "+" / "";
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: var(--color-terracotta-soft);
-  color: var(--color-terracotta-deep);
-  font-size: 1.4rem;
-  line-height: 1;
-}
-.p27 .p27-faq details[open] summary::after {
-  content: "−" / "";
-}
 .p27 .p27-faq .p27-rep {
   margin: 0;
   padding-bottom: var(--s-3);
@@ -1141,10 +1101,6 @@
 }
 
 /* Séminaire et rendez-vous réguliers : bande brique de la maquette, cartes encre, flèche simple */
-.p27 .p27-sec--brique {
-  background: var(--color-terracotta);
-  color: var(--color-mocha-fg);
-}
 .p27 .fm-nw {
   white-space: nowrap;
 }
@@ -1271,17 +1227,6 @@
   padding-block: 12px;
   list-style: none;
 }
-.p27 .fm-plus summary::-webkit-details-marker {
-  display: none;
-}
-.p27 .fm-plus summary::after {
-  content: "+" / "";
-  font-size: 1.4rem;
-  color: var(--color-terracotta);
-}
-.p27 .fm-plus details[open] summary::after {
-  content: "−" / "";
-}
 @media (max-width: 599px) {
   .p27 .fm-barre {
     height: 24px;
@@ -1292,9 +1237,6 @@
   max-width: 28ch;
   font-size: clamp(1.15rem, 1rem + 0.8vw, 1.5rem);
   line-height: 1.3;
-}
-.p27 .p27-sec--mocha .p27-acc {
-  color: var(--color-pep-safran);
 }
 .p27 .p27-sec--safran .p27-acc {
   color: var(--color-terracotta-deep);
@@ -1383,23 +1325,6 @@
   }
   .p27 .p27-faq-autres > details {
     margin-top: 0;
-  }
-}
-.p27 .p27-faq details:not(.p27-faq-autres) {
-  transition: border-color 0.2s ease;
-}
-.p27 .p27-faq details[open]:not(.p27-faq-autres) {
-  border-color: var(--color-terracotta);
-}
-.p27 .p27-faq details:not(.p27-faq-autres) > summary::after {
-  transition:
-    background 0.2s ease,
-    color 0.2s ease;
-}
-@media (hover: hover) {
-  .p27 .p27-faq details:not(.p27-faq-autres) > summary:hover::after {
-    background: var(--color-terracotta);
-    color: var(--color-paper);
   }
 }
 
