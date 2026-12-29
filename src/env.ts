@@ -183,6 +183,8 @@ export const env = createEnv({
     // restent lus par `process.env`, absents = éteints, seule « true » allume. Texte libre.
     // APPORTEURS_EMAIL_REFUS : site (à allumer APRÈS le worker, cf. `refus-annonce.ts`).
     APPORTEURS_EMAIL_REFUS: z.string().optional(),
+    // APPORTEURS_EMAIL_PRIME_VALIDEE_ENABLED : site, ÉTEINT (cf. `interrupteur-email-prime-validee.ts`).
+    APPORTEURS_EMAIL_PRIME_VALIDEE_ENABLED: z.string().optional(),
     // APPORTEURS_CONTACT_AUTO : site ET worker, éteinte par défaut, seule la valeur exacte « true »
     // allume l'envoi automatique « m'a parlé de vous » (`apporteurs-reseau/contact-auto.ts`).
     APPORTEURS_CONTACT_AUTO: z.string().optional(),
@@ -1003,6 +1005,7 @@ export const env = createEnv({
     APPORTEUR_CHALLENGES_ANNONCE_ENABLED: process.env.APPORTEUR_CHALLENGES_ANNONCE_ENABLED,
     APPORTEURS_DECLARATION_EMAILS_ENABLED: process.env.APPORTEURS_DECLARATION_EMAILS_ENABLED,
     APPORTEURS_EMAIL_REFUS: process.env.APPORTEURS_EMAIL_REFUS,
+    APPORTEURS_EMAIL_PRIME_VALIDEE_ENABLED: process.env.APPORTEURS_EMAIL_PRIME_VALIDEE_ENABLED,
     APPORTEURS_CONTACT_AUTO: process.env.APPORTEURS_CONTACT_AUTO,
     APPORTEURS_PURGE_RGPD: process.env.APPORTEURS_PURGE_RGPD,
     APPORTEUR_CHANGEMENT_IBAN_ENABLED: process.env.APPORTEUR_CHANGEMENT_IBAN_ENABLED,

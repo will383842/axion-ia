@@ -5,8 +5,8 @@
 //
 // Rappelle seulement ce que le contrat prévoit : les commandes signées avant la date d'effet
 // restent commissionnées, les commissions acquises sont versées. Si de l'argent est en jeu
-// (`argentEnJeu`), la charge peut encore porter un lien, mais le gabarit NE L'AFFICHE PAS :
-// le lien de l'espace est coupé à la fin du contrat (article 12.3, non modifié ici).
+// (`argentEnJeu`), la page reste ouverte en mode restreint et `envoyer()` pose `lienEspace` : le texte le dit.
+// Sinon le lien de l'espace est coupé à la fin du contrat.
 // Notification, rien d'autre : aucune invitation à agir.
 
 import { Text } from "@react-email/components";
@@ -52,6 +52,9 @@ export const COPY_RESILIATION_EFFECTIVE = {
   maintenuesParEngagement:
     "Les entreprises qui vous sont réservées ou attribuées à la fin du contrat le restent jusqu'à leur terme. Une commande signée d'ici là ouvre aussi droit à commission. C'est l'engagement que nous avons pris dans l'avenant n° 2, quelle que soit votre réponse à cet avenant.",
   espace: "Votre accès à l'espace prend fin avec votre contrat.",
+  // De l'argent reste dû : la page reste ouverte en mode restreint, et le bouton « Ouvrir mon espace » est là.
+  espaceArgentDu:
+    "Vous ne pouvez plus présenter d'entreprise. Votre espace reste ouvert pour suivre vos commissions, jusqu'à leur versement.",
   page: "Votre page sur le site d'Axion-IA.com est retirée ce jour, et votre photo n'y est plus visible. Son adresse mène désormais à la liste des collaborateurs.",
   documents:
     "Vous continuerez de recevoir par e-mail vos autofactures, vos avoirs et vos décomptes, ainsi que le motif de tout blocage, jusqu'à l'extinction de vos droits (article 12.3).",
@@ -70,6 +73,8 @@ export function ApporteurResiliationEffectiveEmail({
 }) {
   const p = payload as Payload;
   const prenom = typeof p.prenom === "string" ? (p.prenom.trim().split(/\s+/)[0] ?? "") : "";
+  // Posé par `envoyer()` seulement si la page reste ouverte (de l'argent est dû) : le châssis montre alors le bouton.
+  const espaceOuvert = typeof payload["lienEspace"] === "string";
   const effet = typeof p.effetLe === "string" ? p.effetLe.trim() : "";
   return (
     <EmailLayout
@@ -91,7 +96,11 @@ export function ApporteurResiliationEffectiveEmail({
             : COPY_RESILIATION_EFFECTIVE.maintenues}
         </Text>
       ) : null}
-      <Text style={emailStyles.paragraphStyle}>{COPY_RESILIATION_EFFECTIVE.espace}</Text>
+      <Text style={emailStyles.paragraphStyle}>
+        {espaceOuvert
+          ? COPY_RESILIATION_EFFECTIVE.espaceArgentDu
+          : COPY_RESILIATION_EFFECTIVE.espace}
+      </Text>
       {p.pageRetiree === true ? (
         <Text style={emailStyles.paragraphStyle}>{COPY_RESILIATION_EFFECTIVE.page}</Text>
       ) : null}

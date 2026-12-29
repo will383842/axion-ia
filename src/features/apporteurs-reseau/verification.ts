@@ -46,6 +46,7 @@ import {
   type GabaritApporteur,
   type ResultatEnvoi,
 } from "./envois";
+import { auDixPourEmail } from "./echeance-contrat";
 import { urlDossier } from "./jeton";
 import { signalerErreurReseau } from "./signaler";
 import { programmerInvitationPageApresContresignature } from "./page-equipe-invitation";
@@ -525,6 +526,7 @@ export async function preparerDecision(
             contactName: d.prenom,
             ...dossierUrlSi(urlDossier(d.id, d.versionLien)),
             ...regleRendezVousSi(d.regleAttribution),
+            ...(await auDixPourEmail(d.id)),
             // Un seul chemin : plus d'invitation au questionnaire, une phrase vers l'espace (drapeau allumé seulement).
             ...(CLAUSE_PAGE_EQUIPE_EN_VIGUEUR && !(await invitationAutoActive())
               ? { pageEquipeProposee: true }
@@ -987,6 +989,7 @@ export async function renvoyerContratSigne(
       contactName: d.prenom,
       ...dossierUrlSi(urlDossier(d.id, d.versionLien)),
       ...regleRendezVousSi(d.regleAttribution),
+      ...(await auDixPourEmail(d.id, maintenant)),
       ...(CLAUSE_PAGE_EQUIPE_EN_VIGUEUR && !(await invitationAutoActive())
         ? { pageEquipeProposee: true }
         : {}),

@@ -25,14 +25,14 @@ const rendre = async (extra: Record<string, unknown> = {}) =>
 describe("e-mail apporteur-releve-mensuel", () => {
   it("objet : « Votre relevé de commissions de <mois> »", () => {
     expect(apporteurReleveMensuelSubject("fr", BASE)).toBe(
-      "Votre relevé de commissions de octobre 2026",
+      "Votre relevé de commissions d'octobre 2026",
     );
   });
 
   it("variante sans mouvement : « Votre relevé de <mois> : aucun mouvement »", async () => {
     const p = { ...BASE, aucunMouvement: true };
     expect(apporteurReleveMensuelSubject("fr", p)).toBe(
-      "Votre relevé de octobre 2026 : aucun mouvement",
+      "Votre relevé d'octobre 2026 : aucun mouvement",
     );
     const t = norm((await rendre({ aucunMouvement: true })).text);
     expect(t).toContain("aucun mouvement");

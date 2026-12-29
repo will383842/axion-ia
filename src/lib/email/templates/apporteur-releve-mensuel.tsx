@@ -21,6 +21,7 @@
 import { Text } from "@react-email/components";
 
 import { EmailLayout, emailStyles } from "./_layout";
+import { moisAvecArticle } from "./apporteur-demarrage";
 import type { Locale } from "../../../../prisma/generated/client";
 
 interface Payload {
@@ -46,9 +47,11 @@ type Props = { locale: Locale; payload: Record<string, unknown> };
 
 export const COPY_RELEVE_MENSUEL = {
   subject: (mois: string) =>
-    mois ? `Votre relevé de commissions de ${mois}` : "Votre relevé de commissions",
+    mois ? `Votre relevé de commissions ${moisAvecArticle(mois)}` : "Votre relevé de commissions",
   subjectVide: (mois: string) =>
-    mois ? `Votre relevé de ${mois} : aucun mouvement` : "Votre relevé : aucun mouvement",
+    mois
+      ? `Votre relevé ${moisAvecArticle(mois)} : aucun mouvement`
+      : "Votre relevé : aucun mouvement",
   preview: "Le récapitulatif de vos commissions du mois.",
   title: "Votre relevé de commissions",
   // Salutation et information sur la MÊME ligne (résumé de la boîte de réception).
@@ -56,11 +59,11 @@ export const COPY_RELEVE_MENSUEL = {
     `${["Bonjour", n].filter(Boolean).join(" ")}, ${phrase}`,
   intro: (mois: string) =>
     mois
-      ? `voici le récapitulatif de vos commissions de ${mois}.`
+      ? `voici le récapitulatif de vos commissions ${moisAvecArticle(mois)}.`
       : "voici le récapitulatif de vos commissions.",
   introVide: (mois: string) =>
     mois
-      ? `votre relevé de ${mois} : aucun mouvement ce mois-ci.`
+      ? `votre relevé ${moisAvecArticle(mois)} : aucun mouvement ce mois-ci.`
       : "votre relevé : aucun mouvement ce mois-ci.",
   total: (t: string) => `Total du mois : ${t}.`,
   nombre: (n: number) => (n === 1 ? "1 commission" : `${n} commissions`) + " dans ce relevé.",
@@ -69,9 +72,9 @@ export const COPY_RELEVE_MENSUEL = {
   pasUneFacture:
     "Ce relevé est un récapitulatif, qui n'est pas une facture : vos autofactures restent les pièces qui font foi.",
   delaisIntro: "Rappel des délais prévus par votre contrat :",
-  forme: (d: string) => `forme d'une autofacture : ${d} ;`,
-  calcul: (d: string) => `calcul d'une commission : ${d} ;`,
-  reponse: (d: string) => `réponse motivée de notre part : ${d}.`,
+  forme: (d: string) => `pour contester une facture faite en votre nom : ${d}`,
+  calcul: (d: string) => `pour contester le calcul d'une commission : ${d}`,
+  reponse: (d: string) => `pour notre réponse, avec ses raisons : ${d}`,
 } as const;
 
 function texteOuNull(v: unknown): string | null {

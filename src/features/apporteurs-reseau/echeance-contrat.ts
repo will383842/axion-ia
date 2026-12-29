@@ -60,6 +60,24 @@ async function lireContratsAuDix(ids: readonly string[]): Promise<Map<string, Co
 const facturables = (lignes: readonly LigneDeContrat[]): LigneDeContrat[] =>
   lignes.filter((l) => l.statut !== "reprise");
 
+/**
+ * Ce que l'e-mail « commande signée » ou « contrat signé » dit du virement : `false` = 30 jours, `true` = le
+ * 10 du mois qui suit. Absent (avenant qui prend effet le mois prochain, lecture en échec) : le gabarit dit les
+ * deux cas, jamais une date fausse. Ne lève jamais.
+ */
+export async function auDixPourEmail(
+  apporteurId: string,
+  maintenant: Date = new Date(),
+): Promise<{ auDix?: boolean }> {
+  try {
+    const contrat = (await lireContratsAuDix([apporteurId])).get(apporteurId);
+    if (!contrat) return { auDix: false };
+    return regleEcheance(contrat, maintenant) === "dix_du_mois_suivant" ? { auDix: true } : {};
+  } catch {
+    return {};
+  }
+}
+
 interface SommeLue {
   ligne: LigneDeContrat;
   echeance: Date;
