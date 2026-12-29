@@ -1,8 +1,7 @@
 /** « Ce que vous auriez entre les mains » : les aperçus sont communs, le titre et les légendes propres à la page. */
 import { ApercuCarte } from "../apercus/ApercuCarte";
-import { ApercuEspace } from "../apercus/ApercuEspace";
-import { ApercuPageWeb } from "../apercus/ApercuPageWeb";
-import { APERCU_CARTE_AFFICHE } from "../apercus/mots";
+import { Ecran } from "../apercus/Ecrans";
+import { APERCU_CARTE_AFFICHE, MENTION_EXEMPLE } from "../apercus/mots";
 import type { PageApporteur } from "../types";
 import { Bouton } from "./Appel";
 import { Titre } from "./Titre";
@@ -15,29 +14,18 @@ export function Vitrine({ page, depuis }: { page: PageApporteur; depuis: string 
       <div className="p27-in">
         <Titre niveau={2} id="vitrine-titre" texte={v.intertitre} accent={v.accent} />
         <div className="aa-vit-g">
-          <div>
-            <ApercuEspace idLegende="vitrine-espace" />
-            <p id="vitrine-espace" className="aa-ap-leg">
-              {v.espace}
-            </p>
-          </div>
-          <div className="aa-vit-c">
+          <Ecran nom="espace" idLegende="vitrine-espace" legende={v.espace} />
+          <Ecran nom="page-web" idLegende="vitrine-page" legende={v.pageWeb} />
+          {APERCU_CARTE_AFFICHE ? (
             <div>
-              <ApercuPageWeb idLegende="vitrine-page" />
-              <p id="vitrine-page" className="aa-ap-leg">
-                {v.pageWeb}
+              <ApercuCarte idLegende="vitrine-carte" />
+              <p id="vitrine-carte" className="aa-ap-leg">
+                {v.carte}
               </p>
             </div>
-            {APERCU_CARTE_AFFICHE ? (
-              <div>
-                <ApercuCarte idLegende="vitrine-carte" />
-                <p id="vitrine-carte" className="aa-ap-leg">
-                  {v.carte}
-                </p>
-              </div>
-            ) : null}
-          </div>
+          ) : null}
         </div>
+        <p className="aa-ap-fictif">{MENTION_EXEMPLE}</p>
         <Bouton depuis={`${depuis}-vitrine`} />
       </div>
     </section>

@@ -1,8 +1,8 @@
 /**
  * Fiches, technologies et code de réciprocité de « Retrouvez Axion-IA.com » : UN fichier de données, pas de code en dur
- * dans la page (liste vivante). Source : axion-plans-prive, 52-retrouvez/retrouvez.json (vérifié le 18/12/2026).
- * `en-ligne` = lien vérifié, affiché ; `bientot` = aucun lien (jamais d'adresse non vérifiée). Ne citer que ce qui est
- * réellement utilisé ou réellement publié.
+ * dans la page (liste vivante). Source : axion-plans-prive, 52-retrouvez/retrouvez.json (vérifié le 18/12/2026 ;
+ * Répertoire Formations vérifié le 29/12/2026). `en-ligne` = lien vérifié, affiché ; `bientot` = aucun lien (jamais
+ * d'adresse non vérifiée). Ne citer que ce qui est réellement utilisé ou réellement publié.
  */
 export type StatutFiche = "en-ligne" | "bientot";
 export type GroupeFiche = "annuaires" | "parutions" | "reseaux";
@@ -77,9 +77,9 @@ export const FICHES: ReadonlyArray<Fiche> = [
     id: "repertoire-formations",
     groupe: "annuaires",
     nom: "Répertoire Formations",
-    texte: "Notre inscription est en attente de validation.",
-    url: null,
-    statut: "bientot",
+    texte: "Notre fiche d’organisme de formation sur Répertoire Formations.",
+    url: "https://www.repertoire-formations.fr/annuaire/organismes-de-formation/axion-ia-com.html",
+    statut: "en-ligne",
   },
   {
     id: "formaverse-interview",

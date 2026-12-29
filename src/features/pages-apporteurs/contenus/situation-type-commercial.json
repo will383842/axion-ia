@@ -4,11 +4,11 @@
   "description": "Exemple type : un commercial repère chez un client un besoin autour de l'IA, déclare l'entreprise et laisse Axion-IA.com mener la suite.",
   "h1": "Comment un commercial présente-t-il un client ?",
   "h1Accent": "présente-t-il",
-  "accroche": "Vos clients vous confient leurs soucis, mais chiffrer une prestation d'IA vous dépasse : présentez, nous détaillons.",
+  "accroche": "Une visite chez un client, et la conversation prend un tour neuf.",
   "reponse": "Un commercial indépendant présente un client en demandant l'accord du dirigeant, puis en déclarant l'entreprise dans son lien personnel. Axion-IA.com mène ensuite le rendez-vous et le devis, sans qu'il ait rien à chiffrer.",
   "chapo": "Ceci est un exemple type, ce n'est pas un témoignage : il montre un enchaînement possible, rien de plus.",
   "fil": "Un commercial présente un client",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "situation",
     "mots": ["Une visite de suivi", "Un besoin entendu", "Une fiche remplie"],
@@ -199,14 +199,14 @@
   "vitrine": {
     "intertitre": "Que garder après la visite client ?",
     "accent": "visite",
-    "espace": "Le soir même, saisissez dans votre espace le fabricant ou le grossiste qui a donné son feu vert.",
-    "pageWeb": "Votre client relit à tête reposée une page à votre nom, distincte des gammes que vous défendez habituellement.",
+    "espace": "Le soir, à la maison, un coup d'œil sur l'espace personnel raconte la suite de vos présentations, bien rangées à part de vos ventes habituelles.",
+    "pageWeb": "Votre client n'ose pas en parler devant ses équipes ? Une page à votre prénom lui offre un coin discret pour vous interroger.",
     "carte": "En quittant le bureau d'études, remettez une carte à imprimer qui permettra de revenir sur le sujet."
   },
   "premierClient": {
     "intertitre": "Quel flyer glisser après un rendez-vous ?",
     "accent": "glisser",
-    "connaissances": "Vous êtes commercial indépendant et votre contrat le permet ? Une fois le rendez-vous terminé, proposez à ce dirigeant le flyer de l'audit IA.",
+    "connaissances": "En attendant la signature d'un bon de livraison, la gérante souffle sur sa paperasse. Si votre contrat l'autorise, laissez-lui un flyer.",
     "visites": "Un rendez-vous s'annule ? Sur votre temps à vous, entrez dans l'entreprise d'à côté et présentez La Journée IA, simplement, avec votre document."
   },
   "questionsIntertitre": "Quelles questions un commercial se pose-t-il ?",
@@ -315,12 +315,19 @@
   "appel": {
     "intertitre": "Un de vos clients vous vient à l'esprit ?",
     "accent": "clients",
-    "texte": "Parlez-en lors d'un rendez-vous, puis lisez le contrat à tête reposée."
+    "texte": "Racontez-nous vos tournées autour d'un rendez-vous. Vérifiez avant cela les clauses de votre contrat actuel, pour avancer l'esprit tranquille."
   },
   "avantages": [],
   "challenges": {
     "intertitre": "Un commercial et les challenges : quel atout ?",
     "accent": "challenges",
     "texte": "Visiter des clients toute l'année donne des occasions de suivre un challenge. Son règlement se consulte dans l'espace apporteur, et une prime vient compléter la commission des Journées IA payées."
+  },
+  "ambiance": {
+    "intertitre": "On boit un café après la visite ?",
+    "accent": "café",
+    "parler": "Vous avez l'habitude de convaincre ; ici, nous vous écoutons. Dites-nous ce qui vous retient ou ce qui vous donne envie.",
+    "avancer": "Le grossiste en boissons râle sur ses plannings. Vous demandez son accord, et le rendez-vous comme le devis sont pour nous.",
+    "simples": "Pas de tarif à défendre ni de démonstration à réussir. Soyez l'interlocuteur franc que vos clients retrouvent avec plaisir."
   }
 }
