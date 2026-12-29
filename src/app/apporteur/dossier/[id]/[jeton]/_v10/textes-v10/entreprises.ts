@@ -10,6 +10,8 @@ import { MOTS_RESEAU } from "@/features/apporteurs-reseau/mots-reseau";
 export const TEXTES_ENTREPRISES = {
   titre: "Mes entreprises",
   voirMaPage: "Voir ma page web",
+  ecrire: "Écrire",
+  commentCaMarche: "Comment ça marche",
   etiquetteOnglets: "Dans cette rubrique",
   ongletDeclarations: "Vos déclarations",
   ongletDemandes: "Demandes reçues",
