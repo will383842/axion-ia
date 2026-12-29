@@ -33,3 +33,13 @@ describe("écrans du générateur sur téléphone", () => {
     expect(lire(`${ECRANS}/_v2/ContentGenDashboardV2.tsx`)).not.toContain(">Kill switch</Link>");
   });
 });
+
+describe("mots anglais relevés à l'écran", () => {
+  it.each([
+    [`${ECRANS}/geo/_v2/GeoCockpitV2.tsx`, /\n\s+Batch\n/],
+    [`${ECRANS}/news/_v2/NewsControlV2.tsx`, /dans Policies/],
+    ["src/components/admin/content-gen/GeoEventsBanner.tsx", /\(poll toutes/],
+  ])("%s ne les porte plus", (chemin, motAnglais) => {
+    expect(lire(chemin)).not.toMatch(motAnglais);
+  });
+});
