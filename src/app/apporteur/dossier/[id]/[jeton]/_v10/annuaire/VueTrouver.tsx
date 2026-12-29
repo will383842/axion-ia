@@ -26,7 +26,6 @@ import { lireOnglets } from "../entreprises/lire-onglets";
 import { TEXTES_VERIFIER } from "../entreprises/textes-verifier";
 import { OngletsEntreprises } from "../entreprises/OngletsEntreprises";
 import { chercherEntreprisesAction, voirFicheAction } from "./actions";
-import { BoutonAttente } from "./BoutonAttente";
 import { ancreResultats, cheminTrouver, type Recherche } from "./demande";
 import { DeclarerOuVoir } from "../declarer/DeclarerOuVoir";
 import { libelleEffectif } from "./effectif";
@@ -92,7 +91,10 @@ function Formulaire({ recherche, ...lien }: Lien & { recherche: Recherche | null
             className={CHAMP}
           />
         </label>
-        <BoutonAttente libelle={T.chercher} attente={T.attente} className={PLEIN} />
+        <button type="submit" className={PLEIN}>
+          {T.chercher}
+        </button>
+        <p>{T.attente}</p>
         <p>{T.note}</p>
       </form>
     </Bloc>
@@ -111,7 +113,9 @@ function AutrePage({
       <input type="hidden" name="departement" value={recherche.departement} />
       <input type="hidden" name="texte" value={recherche.texte} />
       <input type="hidden" name="page" value={page} />
-      <BoutonAttente libelle={libelle} attente={T.attente} className={CONTOUR} />
+      <button type="submit" className={CONTOUR}>
+        {libelle}
+      </button>
     </form>
   );
 }
@@ -155,12 +159,10 @@ async function Resultats({
                     <form action={voirFicheAction}>
                       <Caches {...lien} />
                       <input type="hidden" name="siret" value={e.siret} />
-                      <BoutonAttente
-                        libelle={T.voirFiche}
-                        attente={T.attenteFiche}
-                        quoi={e.denomination}
-                        className={CONTOUR}
-                      />
+                      <button type="submit" className={CONTOUR}>
+                        {T.voirFiche}
+                        <span className="sr-only"> : {e.denomination}</span>
+                      </button>
                     </form>
                   ) : null}
                   <DeclarerOuVoir
