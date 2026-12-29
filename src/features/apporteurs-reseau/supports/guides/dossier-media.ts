@@ -6,6 +6,7 @@
 import "server-only";
 
 import { photoAffichable } from "@/lib/equipe/photo-publique";
+import { SLOGAN_AXION_COURT } from "@/lib/marque/slogan";
 import { prisma } from "@/lib/prisma";
 import { SITE_URL } from "@/lib/site-url";
 import { jetonDeUrl } from "@/server/equipe/photo-variantes";
@@ -15,7 +16,7 @@ import { mentionApporteur } from "../mention";
 import { photoPng } from "../reseaux/rendu/photo";
 
 export const FAITS_DOSSIER = {
-  slogan: "Nous transformons votre entreprise. L'IA est le moyen.",
+  slogan: SLOGAN_AXION_COURT,
   qui: "Axion-IA.com transforme et améliore les entreprises : elle part de leurs comptes et de leur fonctionnement réel, puis forme, met en place et accompagne le dirigeant. Elle a été fondée par Williams Jullin et son équipe compte 10 à 20 personnes.",
   pourQui:
     "Pour les TPE et les PME, les associations, les fédérations, les collectivités et les administrations, partout en France, en français ou en anglais.",
