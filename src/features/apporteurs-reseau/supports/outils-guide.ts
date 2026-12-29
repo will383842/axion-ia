@@ -4,10 +4,9 @@
  * aucune promesse de gain personnel. La mention « Collaborateur / Collaboratrice Axion-IA.com » vient de
  * `mention` (contrat, art. 22 bis).
  */
-import { mention, type Accord } from "../outils-communication";
+import { SLOGAN_AXION_COURT } from "@/lib/marque/slogan";
 
-/** Le slogan de la maison, longueur courte. */
-export const SLOGAN = "Nous transformons votre entreprise. L'IA est le moyen.";
+import { mention, type Accord } from "../outils-communication";
 
 export interface ThemeOutil {
   readonly cle: string;
@@ -71,7 +70,7 @@ export const THEMES_OUTILS: readonly ThemeOutil[] = [
 export const CLE_STORY = "story";
 export const CLE_LOGO = "logo";
 
-export const bioGuide = (a: Accord) => `${mention(a)}. ${SLOGAN} Écrivez-moi.`;
+export const bioGuide = (a: Accord) => `${mention(a)}. ${SLOGAN_AXION_COURT} Écrivez-moi.`;
 
 export const titreLinkedinGuide = (a: Accord) =>
   `${mention(a)} | Transformer les entreprises : marges, chiffre d'affaires, productivité`;
@@ -86,7 +85,7 @@ export const publicationsGuide = (
       libelle: "Travailler plus, garder plus",
       texte:
         "Vous travaillez davantage, vous recrutez, et à la fin du mois vous ne gagnez pas plus ?\n\n" +
-        `Axion-IA.com transforme les entreprises à partir de leurs comptes et de leur fonctionnement réel. ${SLOGAN}\n\n` +
+        `Axion-IA.com transforme les entreprises à partir de leurs comptes et de leur fonctionnement réel. ${SLOGAN_AXION_COURT}\n\n` +
         `${presentation} Écrivez-moi, je vous mets en relation.`,
     },
     {
