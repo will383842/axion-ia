@@ -260,3 +260,73 @@ export async function marquerMessageRepondu(
   });
   return r.count > 0;
 }
+
+/** Une ligne de la page « Messages » de la console (toutes les fiches). */
+export interface MessageDeLaPage {
+  readonly id: string;
+  readonly apporteurId: string;
+  readonly source: "email" | "demande_aide";
+  readonly recuLe: Date;
+  readonly objet: string;
+  readonly extrait: string | null;
+  readonly contestation: boolean;
+  readonly traiteLe: Date | null;
+}
+
+/** Nombre de messages au plus dans chaque vue de la page. */
+export const MESSAGES_PAGE_MAX = 100;
+
+/**
+ * Page « Messages » : les messages écrits par une personne (jamais les réponses automatiques), de
+ * toutes les fiches. Sans réponse notée : les plus récents d'abord parmi les `MESSAGES_PAGE_MAX` ;
+ * répondus : les derniers marqués d'abord. Les comptes portent sur tout, pas seulement les lignes lues.
+ */
+export async function lireMessagesDeLaPage(repondus: boolean): Promise<{
+  lignes: MessageDeLaPage[];
+  aRepondre: number;
+  repondus: number;
+}> {
+  const sansReponse = { auto: false, traiteAt: null };
+  const avecReponse = { auto: false, traiteAt: { not: null } };
+  const [lues, nbSans, nbAvec] = await Promise.all([
+    prisma.apporteurMessageRecu.findMany({
+      where: repondus ? avecReponse : sansReponse,
+      orderBy: repondus ? { traiteAt: "desc" } : { receivedAt: "desc" },
+      take: MESSAGES_PAGE_MAX,
+      select: {
+        id: true,
+        apporteurId: true,
+        source: true,
+        receivedAt: true,
+        subject: true,
+        excerpt: true,
+        traiteAt: true,
+      },
+    }),
+    prisma.apporteurMessageRecu.count({ where: sansReponse }),
+    prisma.apporteurMessageRecu.count({ where: avecReponse }),
+  ]);
+  return {
+    aRepondre: nbSans,
+    repondus: nbAvec,
+    lignes: lues.map((l) => {
+      let extrait: string | null = null;
+      try {
+        extrait = l.excerpt ? decryptPii(l.excerpt) : null;
+        if (extrait === PII_DECRYPT_PLACEHOLDER) extrait = null;
+      } catch {
+        extrait = null;
+      }
+      return {
+        id: l.id,
+        apporteurId: l.apporteurId,
+        source: l.source === SOURCE_DEMANDE_AIDE ? SOURCE_DEMANDE_AIDE : SOURCE_EMAIL,
+        recuLe: l.receivedAt,
+        objet: l.subject,
+        extrait,
+        contestation: l.source === CONTESTATION.source && l.subject === CONTESTATION.subject,
+        traiteLe: l.traiteAt ?? null,
+      };
+    }),
+  };
+}
