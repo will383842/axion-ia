@@ -206,6 +206,12 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
       "La console passe au nouveau design : menu latéral, barre de section et fil d'Ariane, fiche d'un apporteur, listes (apporteurs, entreprises), argent (commissions, relevés, changements de compte) et écran « À traiter » (introuvable tant que c'est éteint).",
   },
   {
+    nom: "APPORTEUR_CONSOLE_DESSIN_ENABLED",
+    libelle: "Nouveau dessin de la console apporteurs",
+    effet:
+      "La console apporteurs change de dessin (onglets « Versement du mois », « Primes à valider », pastille des primes, puis chaque écran au fil des lots). Sans effet si la console V10 est éteinte.",
+  },
+  {
     nom: "APPORTEUR_ESPACE_DEMARRAGE_ENABLED",
     libelle: "Carte « Bien démarrer »",
     effet: "Le premier jour, l'apporteur voit la carte « Bien démarrer ».",

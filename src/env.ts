@@ -169,6 +169,8 @@ export const env = createEnv({
     // ÉTEINT ; seule « true » allume. Texte libre : une valeur mal saisie ne fait jamais planter.
     APPORTEUR_MES_COMMISSIONS_ENABLED: z.string().optional(),
     // Challenges d'apporteurs (invitation libre) : absents = éteints, valeur exacte "true".
+    // Nouveau dessin de la console apporteurs (lot 6-H1) : absent = éteint, valeur exacte "true".
+    APPORTEUR_CONSOLE_DESSIN_ENABLED: z.string().optional(),
     APPORTEUR_CHALLENGES_CONSOLE_ENABLED: z.string().optional(),
     APPORTEUR_CHALLENGES_ESPACE_ENABLED: z.string().optional(),
     // Constat des primes de challenge (worker, étape « challenges-constat ») : absent = éteint, valeur exacte "true".
@@ -252,6 +254,7 @@ export const env = createEnv({
     CRM_SYNC_RESEAU_NOMS_ENABLED: z.enum(["true", "false"]).optional(),
     CRM_SYNC_RESEAU_NOMS_RETIRER_ENABLED: z.enum(["true", "false"]).optional(),
     CRM_RESEAU_INFORMES_DEPUIS: z.string().optional(),
+    CRM_RESEAU_ETAPES_CONSOLE_ENABLED: z.enum(["true", "false"]).optional(),
     CRM_SYNC_RESEAU_DECLARATIONS_ENABLED: z.enum(["true", "false"]).optional(),
     CRM_RESEAU_DECLARATIONS_DEPUIS: z.string().optional(),
     CRM_SYNC_RESEAU_INDICATEURS_ENABLED: z.enum(["true", "false"]).optional(),
@@ -989,6 +992,7 @@ export const env = createEnv({
     APPORTEURS_VALIDATION_RDV: process.env.APPORTEURS_VALIDATION_RDV,
     APPORTEURS_LIEN_RESERVATION_ENABLED: process.env.APPORTEURS_LIEN_RESERVATION_ENABLED,
     APPORTEUR_MES_COMMISSIONS_ENABLED: process.env.APPORTEUR_MES_COMMISSIONS_ENABLED,
+    APPORTEUR_CONSOLE_DESSIN_ENABLED: process.env.APPORTEUR_CONSOLE_DESSIN_ENABLED,
     APPORTEUR_CHALLENGES_CONSOLE_ENABLED: process.env.APPORTEUR_CHALLENGES_CONSOLE_ENABLED,
     APPORTEUR_CHALLENGES_ESPACE_ENABLED: process.env.APPORTEUR_CHALLENGES_ESPACE_ENABLED,
     APPORTEUR_CHALLENGES_PRIMES_ENABLED: process.env.APPORTEUR_CHALLENGES_PRIMES_ENABLED,
@@ -1024,6 +1028,7 @@ export const env = createEnv({
     CRM_SYNC_RESEAU_NOMS_ENABLED: process.env.CRM_SYNC_RESEAU_NOMS_ENABLED,
     CRM_SYNC_RESEAU_NOMS_RETIRER_ENABLED: process.env.CRM_SYNC_RESEAU_NOMS_RETIRER_ENABLED,
     CRM_RESEAU_INFORMES_DEPUIS: process.env.CRM_RESEAU_INFORMES_DEPUIS,
+    CRM_RESEAU_ETAPES_CONSOLE_ENABLED: process.env.CRM_RESEAU_ETAPES_CONSOLE_ENABLED,
     CRM_SYNC_RESEAU_DECLARATIONS_ENABLED: process.env.CRM_SYNC_RESEAU_DECLARATIONS_ENABLED,
     CRM_RESEAU_DECLARATIONS_DEPUIS: process.env.CRM_RESEAU_DECLARATIONS_DEPUIS,
     CRM_SYNC_RESEAU_INDICATEURS_ENABLED: process.env.CRM_SYNC_RESEAU_INDICATEURS_ENABLED,

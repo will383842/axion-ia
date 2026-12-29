@@ -24,15 +24,17 @@ import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
 import { AdminPageShell } from "@/components/admin/ui/AdminPageShell";
 import { AdminStatCard } from "@/components/admin/ui/AdminStatCard";
 import { getCrmSyncHealth } from "@/server/crm-sync/health";
-import { etatEtapesReseau } from "@/server/crm-sync/config";
+import { calculerBilanEtapes, compterEcartesSousContrat } from "@/server/crm-sync/bilan-etapes";
+import { etatEtapesReseau, isCrmReseauEtapesConsoleEnabled } from "@/server/crm-sync/config";
 import { compterSuiviReseau } from "@/server/crm-sync/suivi-reseau";
 import { lireEtatTableReseau, type EtatTableReseau } from "@/server/crm-sync/table-reseau";
 import { rejouerLigneCrmSyncAction } from "@/server/actions/crm-sync/replay";
 
 import { RejouerBouton } from "./_components/RejouerBouton";
+import { TableauEtapes } from "./_components/TableauEtapes";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { gardePage } from "@/server/auth/garde-page";
-import { peutOuvrirDossierCandidat } from "@/server/auth/habilitations";
+import { peutAgirSurLesApporteurs, peutOuvrirDossierCandidat } from "@/server/auth/habilitations";
 
 export const dynamic = "force-dynamic";
 
@@ -81,10 +83,15 @@ export default async function SynchroCrmPage({ params }: PageProps): Promise<Rea
   const voitDonnees = peutOuvrirDossierCandidat(acces.role);
 
   const etapes = etatEtapesReseau();
-  const [sante, etatTableReseau, arrivees] = await Promise.all([
+  const avecBilan = isCrmReseauEtapesConsoleEnabled();
+  const [sante, etatTableReseau, arrivees, bilan, effacements] = await Promise.all([
     getCrmSyncHealth({ avecDonnees: voitDonnees }),
     lireEtatTableReseau(),
     compterSuiviReseau(),
+    avecBilan ? calculerBilanEtapes(new Date()).catch(() => "non_disponible" as const) : null,
+    avecBilan && peutAgirSurLesApporteurs(acces.role)
+      ? compterEcartesSousContrat().catch(() => "non_disponible" as const)
+      : null,
   ]);
 
   const cellCls =
@@ -153,6 +160,8 @@ export default async function SynchroCrmPage({ params }: PageProps): Promise<Rea
           </p>
         )}
       </AdminCard>
+
+      {bilan !== null && <TableauEtapes bilan={bilan} effacements={effacements} />}
 
       {/* Les cinq compteurs du plan §2.9. */}
       <div className="mb-[var(--space-admin-6)] grid grid-cols-1 gap-[var(--space-admin-5)] sm:grid-cols-2 lg:grid-cols-5">
