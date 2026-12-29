@@ -165,9 +165,14 @@ export default async function HubEquipePage({ params }: Props) {
     <HubShell>
       <JsonLdGraph schemas={buildEquipeHubJsonLd(indexables, dateMaj)} />
       <HeroHub
+        appelPlein
         ariane={
           // Le BreadcrumbList est déjà dans le `@graph` unique ci-dessus.
-          <Breadcrumbs emitJsonLd={false} items={[{ href: "/equipe", label: "Équipe" }]} />
+          <Breadcrumbs
+            emitJsonLd={false}
+            separateur="›"
+            items={[{ href: "/equipe", label: "Équipe" }]}
+          />
         }
         titre={HUB_TITRE}
         motAccent="équipe"
