@@ -56,6 +56,7 @@ function Geste(props: {
   pieces: readonly PieceDuMois[];
   groupe: boolean;
   principal?: boolean;
+  libelle?: string;
 }) {
   const g = preparerGeste(props);
   if (!g) return null;
@@ -64,6 +65,7 @@ function Geste(props: {
     <BoutonVirer
       nom={`Virer ${montant} à ${props.apporteur}`}
       principal={props.principal ?? false}
+      libelle={props.libelle}
       titre={
         <>
           <Avatar nom={props.apporteur} />
@@ -131,18 +133,16 @@ function Personne({ p, c, principal }: { p: PersonneDuMois; c: Commun; principal
                 : `La facture ${x.numero} est à virer avant le ${dateFr(x.echeance)}.`}
             </p>
             {p.groupees.length > 1 ? (
-              <>
-                <p className="doux">Virer cette facture à part</p>
-                <Geste
-                  c={c}
-                  apporteurId={p.apporteurId}
-                  apporteur={p.apporteur}
-                  siren={p.siren}
-                  compte={p}
-                  pieces={[x]}
-                  groupe={false}
-                />
-              </>
+              <Geste
+                libelle="Virer cette facture à part"
+                c={c}
+                apporteurId={p.apporteurId}
+                apporteur={p.apporteur}
+                siren={p.siren}
+                compte={p}
+                pieces={[x]}
+                groupe={false}
+              />
             ) : null}
           </div>
         ))}
@@ -204,9 +204,8 @@ export function VersementDuMoisDessin({
     return <EtatErreur mot="La liste n'a pas pu être lue. Rien n'a été modifié." />;
   }
   const commun: Commun = { ...c, v10: true, reference: lu.reference };
-  const dejaHorsListe = new Set(lu.dejaVire.map((x) => x.apporteurId));
-  for (const p of lu.personnes) dejaHorsListe.delete(p.apporteurId);
-  const faits = dejaHorsListe.size;
+  const aVirer = new Set(lu.personnes.map((p) => p.apporteurId));
+  const faits = lu.dejaVire.filter((x) => !aVirer.has(x.apporteurId)).length;
   const total = faits + lu.personnes.length;
   const fini = lu.personnes.length === 0;
   const premiereAVirer = lu.personnes.find((p) => virementPossible(p, commun));

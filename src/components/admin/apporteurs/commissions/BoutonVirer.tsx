@@ -9,6 +9,7 @@ export function BoutonVirer({
   nom,
   titre,
   principal,
+  libelle = "Virer",
   children,
 }: {
   /** Nom lu du bouton (montant et personne). */
@@ -16,6 +17,7 @@ export function BoutonVirer({
   titre: React.ReactNode;
   /** La première personne à virer : bouton plein. */
   principal: boolean;
+  libelle?: string | undefined;
   /** RIB, copies et formulaire « Virement fait », inchangés. */
   children: React.ReactNode;
 }) {
@@ -28,7 +30,7 @@ export function BoutonVirer({
         onClick={() => setOuvert(true)}
         className={`${principal ? "admin-button" : "admin-button-secondary"} min-h-[48px] w-full`}
       >
-        Virer
+        {libelle}
       </button>
       <Tiroir titre={titre} ouvert={ouvert} fermer={() => setOuvert(false)}>
         <div className="flex flex-col gap-[var(--space-admin-3)]">{children}</div>

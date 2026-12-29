@@ -379,7 +379,13 @@ export default async function CommissionsApporteursPage({ params, searchParams }
   );
 
   return (
-    <div className="flex flex-col gap-[var(--space-admin-5)]">
+    <div
+      className={
+        dessin
+          ? "flex flex-col gap-[var(--space-admin-5)] px-4 [--color-admin-warning:var(--cd-brique-fonce)]"
+          : "flex flex-col gap-[var(--space-admin-5)]"
+      }
+    >
       <AdminPageHeader
         title={dessin ? "Commissions" : "Commissions apporteurs"}
         description="Nées des factures soldées des entreprises protégées."
@@ -928,7 +934,7 @@ export default async function CommissionsApporteursPage({ params, searchParams }
                         {principale}
                         {gestes.length > 0 ? (
                           <Repli titre="Autres gestes">
-                            <div className="flex flex-col items-start gap-[var(--space-admin-3)]">
+                            <div className="flex flex-col items-start gap-[var(--space-admin-3)] [&_summary]:flex [&_summary]:min-h-[44px] [&_summary]:items-center">
                               {gestes}
                             </div>
                           </Repli>

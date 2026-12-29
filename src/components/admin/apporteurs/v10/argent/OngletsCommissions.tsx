@@ -15,7 +15,7 @@ import {
 } from "./regroupement";
 
 const LIEN =
-  "inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap border-b-2 px-4 text-[length:var(--text-admin-md)] font-medium focus-visible:ring-2 focus-visible:ring-[color:var(--color-admin-ring)] focus-visible:outline-none";
+  "inline-flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap border-b-2 px-4 text-[length:var(--text-admin-md)] font-medium focus-visible:ring-2 focus-visible:ring-[color:var(--color-admin-ring)] focus-visible:outline-none";
 const ACTIF = `${LIEN} border-[color:var(--color-admin-accent)] text-[color:var(--color-admin-fg-soft)]`;
 const REPOS = `${LIEN} border-transparent text-[color:var(--color-admin-fg-muted)] hover:border-[color:var(--color-admin-border-strong)]`;
 const NOMBRE =

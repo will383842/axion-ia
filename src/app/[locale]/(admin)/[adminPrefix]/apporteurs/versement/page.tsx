@@ -36,15 +36,16 @@ export default async function VersementPage({
   params: Promise<{ adminPrefix: string }>;
 }) {
   const { adminPrefix } = await params;
-  if (!consoleDessinActif()) notFound();
   const acces = await gardePage("apporteurs_consultation", `/fr/${adminPrefix}/login`);
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
+  // Après la garde : un rôle refusé l'est, réglage allumé ou non.
+  if (!consoleDessinActif()) notFound();
   const commissions = `/fr/${adminPrefix}/apporteurs/commissions`;
   const maintenant = new Date();
 
   if (!versementMensuelActif()) {
     return (
-      <div className="flex flex-col gap-[var(--space-admin-5)]">
+      <div className="flex flex-col gap-[var(--space-admin-5)] px-4 [--color-admin-warning:var(--cd-brique-fonce)]">
         <AdminPageHeader title="Versement du mois" />
         <Bandeau
           icone={Lock}
@@ -90,7 +91,7 @@ export default async function VersementPage({
   const peutPayer = peutEngager(acces.role, "facturer");
 
   return (
-    <div className="flex flex-col gap-[var(--space-admin-5)]">
+    <div className="flex flex-col gap-[var(--space-admin-5)] px-4 [--color-admin-warning:var(--cd-brique-fonce)]">
       <AdminPageHeader
         title={lu ? `Versement ${deMois(lu.moisVersement)}` : "Versement du mois"}
         {...(lu ? { description: `Clients payés en ${nomDuMois(lu.mois)}.` } : {})}
