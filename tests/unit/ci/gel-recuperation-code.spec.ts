@@ -123,7 +123,7 @@ describe("délais des autres étapes réseau", () => {
     const etape = (motif: string) => etapes("build").find((e) => e.includes(motif)) ?? "";
     expect(delai(etape("docker/setup-buildx-action@"))).toBe(5);
     expect(delai(etape("docker/login-action@"))).toBe(5);
-    expect(delai(etape("id: build\n"))).toBe(45);
+    expect(delai(etape("id: build\n"))).toBe(30);
     expect(job("build")).toContain("\n    timeout-minutes: 90\n");
   });
 });
