@@ -1,5 +1,6 @@
 // DS-6 : « Mes entreprises » dans le nouveau design : cartes groupées par état et feuille « Déclarer ».
 // Rendu serveur, sans navigateur. Écrit AVANT le code (rouge d'abord).
+import { signalerErreurReseau } from "@/features/apporteurs-reseau/signaler";
 import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -9,6 +10,7 @@ const h = vi.hoisted(() => ({
   declarations: [] as Array<Record<string, unknown>>,
   commissions: new Map<string, Array<Record<string, unknown>>>(),
   lireCommissions: vi.fn(),
+  lireExamen: vi.fn(),
   listeAncienne: vi.fn(),
 }));
 vi.mock("next/navigation", () => ({
@@ -28,6 +30,10 @@ vi.mock("@/features/apporteurs-reseau/declaration-entreprise", () => ({
 vi.mock("@/features/apporteurs-reseau/prestation-presentation", () => ({
   lireCommissionsDesPresentations: (...a: unknown[]) => h.lireCommissions(...a),
 }));
+vi.mock("@/features/apporteurs-reseau/examen-commission", () => ({
+  etatExamenPresentations: (_db: unknown, ids: string[]) => h.lireExamen(ids),
+}));
+vi.mock("@/features/apporteurs-reseau/signaler", () => ({ signalerErreurReseau: vi.fn() }));
 vi.mock("@/features/apporteurs-reseau/interrupteur-mes-commissions", () => ({
   mesCommissionsActive: () => true,
 }));
@@ -134,6 +140,7 @@ beforeEach(() => {
   h.declarations = JEU;
   h.commissions = new Map();
   h.lireCommissions.mockImplementation(async () => h.commissions);
+  h.lireExamen.mockImplementation(async () => ({ enExamen: new Set(), nonRetenues: new Set() }));
   process.env.APPORTEUR_ESPACE_V10_ENABLED = "true";
 });
 afterEach(() => {
@@ -149,7 +156,7 @@ describe("groupes par état, avec intertitres", () => {
     );
     expect(titres).toEqual([
       "À suivre en ce moment",
-      "Réservées et confirmées",
+      "Réservées et protégées",
       "Terminées",
       "Non disponible",
     ]);
@@ -160,7 +167,7 @@ describe("groupes par état, avec intertitres", () => {
     const noms = (t: string) =>
       [...groupe(html, t).matchAll(/data-carte="([^"]+)"/g)].map((m) => m[1]);
     expect(noms("À suivre en ce moment")).toEqual(["a", "b", "c"]);
-    expect(noms("Réservées et confirmées")).toEqual(["d", "e"]);
+    expect(noms("Réservées et protégées")).toEqual(["d", "e"]);
     expect(noms("Terminées")).toEqual(["f"]);
     expect(noms("Non disponible")).toEqual(["g"]);
   });
@@ -209,15 +216,15 @@ describe("la carte", () => {
     // forme (icône SVG) + mot : jamais la couleur seule
     const aSuivre = groupe(html, "À suivre en ce moment");
     expect(aSuivre).toContain("<svg");
-    expect(texte(aSuivre)).toContain("À l'étude");
-    expect(texte(groupe(html, "Réservées et confirmées"))).toContain("Confirmée");
-    expect(texte(groupe(html, "Réservées et confirmées"))).toContain("Réservée");
+    expect(texte(aSuivre)).toContain("Reçue, en vérification");
+    expect(texte(groupe(html, "Réservées et protégées"))).toContain("Protégée");
+    expect(texte(groupe(html, "Réservées et protégées"))).toContain("Réservée");
   });
 
-  it("« Réservée jusqu'au <date> » et « Confirmée jusqu'au <date> » ; sans jours restants lus, aucun décompte", async () => {
+  it("« Réservée jusqu'au <date> » et « Protégée jusqu'au <date> » ; sans jours restants lus, aucun décompte", async () => {
     const t = texte(await vue());
     expect(t).toContain("Réservée jusqu'au 1 février 2027");
-    expect(t).toContain("Confirmée jusqu'au 14 avril 2027");
+    expect(t).toContain("Protégée jusqu'au 14 avril 2027");
     expect(t).not.toMatch(/encore \d|plus que|jours? restants?/i);
   });
 
@@ -265,11 +272,11 @@ describe("parité avec ListeDeclarations : une seule phrase d'état datée (la P
     expect(texte(html)).not.toMatch(/Terminée jusqu'au/);
   });
 
-  it("Validée, à vous jusqu'au <date> : rangée dans « Protégées »", async () => {
+  it("Protégée, à vous jusqu'au <date> : rangée dans « Protégées »", async () => {
     h.declarations = [decl("v", "validee", { jusquAu: new Date("2027-03-05T10:00:00Z") })];
     const html = await vue();
-    expect(texte(groupe(html, "Réservées et confirmées"))).toContain(
-      "Validée, à vous jusqu'au 5 mars 2027",
+    expect(texte(groupe(html, "Réservées et protégées"))).toContain(
+      "Protégée, à vous jusqu'au 5 mars 2027",
     );
   });
 
@@ -287,7 +294,7 @@ describe("parité avec ListeDeclarations : une seule phrase d'état datée (la P
 
   it("la phrase est écrite UNE fois par carte (pas de mot d'état répété avant la date)", async () => {
     const t = texte(
-      groupe(await vue(), "À suivre en ce moment") + groupe(await vue(), "Réservées et confirmées"),
+      groupe(await vue(), "À suivre en ce moment") + groupe(await vue(), "Réservées et protégées"),
     );
     expect((t.match(/Réservée(?!s)/g) ?? []).length).toBe(1); // « Réservées » est l'intertitre
   });
@@ -369,14 +376,59 @@ describe("« Terminées » : la commission lue du figé", () => {
     expect(texte(groupe(await vue(), "Terminées"))).not.toMatch(/€/);
   });
 
-  it("seules les déclarations terminées font lire des commissions ; les autres groupes n'affichent aucun montant", async () => {
+  it("« Réservées et protégées » et « Terminées » font lire des commissions ; « À suivre » n'affiche aucun montant", async () => {
     h.commissions = new Map([
       ["a", [commission({ montantCents: 77700 })]],
       ["f", [commission({ montantCents: 12345 })]],
     ]);
     const html = await vue();
-    expect(h.lireCommissions).toHaveBeenCalledWith(["f"]);
+    expect(h.lireCommissions).toHaveBeenCalledWith(["d", "e", "f"]);
     expect(texte(groupe(html, "À suivre en ce moment"))).not.toMatch(/€/);
+  });
+
+  it("« Réservées et protégées » : la commission d'une vente payée montre son montant, avec la coche", async () => {
+    h.commissions = new Map([["d", [commission({ montantCents: 50_000 })]]]);
+    const carte = groupe(await vue(), "Réservées et protégées");
+    expect(texte(carte)).toMatch(/Commission due\s+500,00 €/);
+    expect(carte).toMatch(/text-sage[^"]*"[^>]*><svg[\s\S]*?500,00/);
+    expect(h.lireExamen).toHaveBeenCalledWith(["d"]);
+  });
+
+  it.each([
+    ["Réservées et protégées", "d"],
+    ["Terminées", "f"],
+  ])(
+    "vente en examen, « %s » : le montant sans coche ni vert, et l'examen est dit",
+    async (titre, id) => {
+      h.commissions = new Map([[id, [commission({ montantCents: 50_000 })]]]);
+      h.lireExamen.mockImplementation(async () => ({
+        enExamen: new Set([id]),
+        nonRetenues: new Set(),
+      }));
+      const carte = groupe(await vue(), titre);
+      expect(texte(carte)).toMatch(/Commission due\s+500,00 €/);
+      expect(texte(carte)).toContain("En cours de vérification. Nous revenons vers vous.");
+      expect(carte).not.toContain("text-sage");
+    },
+  );
+
+  it("commission déjà versée, ou examen d'une autre vente : rien ne change ; examen illisible : la carte s'affiche", async () => {
+    h.commissions = new Map([
+      ["d", [commission({ montantCents: 50_000 })]],
+      ["f", [commission({ montantCents: 20_000, statut: "versee" })]],
+    ]);
+    h.lireExamen.mockImplementation(async () => ({
+      enExamen: new Set(["f"]),
+      nonRetenues: new Set(),
+    }));
+    expect(texte(await vue())).not.toContain("En cours de vérification");
+    h.lireExamen.mockRejectedValue(new Error("panne fictive"));
+    expect(texte(await vue())).toMatch(/Commission due\s+500,00 €/);
+    // La panne n'est jamais muette.
+    expect(signalerErreurReseau).toHaveBeenCalledWith(
+      "espace entreprises : lecture de l'examen impossible",
+      expect.any(Error),
+    );
   });
 
   it("le fichier de la carte n'importe ni regles.ts ni aucun calcul de commission", () => {
@@ -464,7 +516,7 @@ describe("accès et isolation", () => {
       await EntreprisesPage({ params: Promise.resolve({ id: ID, jeton: JETON }) }),
     );
     expect(texte(html)).toContain("Non disponible");
-    expect(h.lireCommissions).toHaveBeenCalledWith(["f"]);
+    expect(h.lireCommissions).toHaveBeenCalledWith(["d", "e", "f"]);
   });
 });
 

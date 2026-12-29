@@ -3,11 +3,14 @@ import type {
   EntrepriseVue,
 } from "@/features/apporteurs-reseau/espace-commissions-assemblage";
 
-import { texteEtat as texteEtatDeclaration, texteEtatAvecReste } from "../../textes-declaration";
+import {
+  texteEtatAvecResteV10 as texteEtatAvecReste,
+  texteEtatV10 as texteEtatDeclaration,
+} from "../textes-v10/etats";
 import type { OrigineAffichee } from "@/features/apporteurs-reseau/origine-vente-types";
 import { texteVerification } from "@/features/apporteurs-reseau/textes-verification";
 
-import { lienDocument, type ContexteEspace } from "../../_vues/contexte";
+import { lienDocument, lienOnglet, type ContexteEspace } from "../../_vues/contexte";
 import { LienInerte } from "../../_vues/LienInerte";
 import { Icone } from "../icones";
 import {
@@ -20,6 +23,7 @@ import {
 } from "../textes-v10/commissions";
 import type { PrimeExpliquee } from "./lecture-challenges";
 import { TiroirPourquoi } from "./TiroirPourquoi";
+import { TEXTES_VERSEMENTS_V10 as V } from "../textes-v10/versements";
 
 const LIEN =
   "text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] items-center gap-2 text-[18px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid";
@@ -27,16 +31,19 @@ const LIEN =
 type EntrepriseLigne = Pick<
   EntrepriseVue,
   "denomination" | "presenteeLe" | "etat" | "jusquAu" | "valideeLe" | "rendezVousPris"
->;
+> &
+  Partial<Pick<EntrepriseVue, "joursRestants">>;
 
-/** L'état de l'entreprise et sa date, mêmes mots que « Vos déclarations » (sans compte à rebours). */
+/** L'état de l'entreprise et sa date, mêmes mots que « Vos déclarations » (jours restants compris, V-04). */
 export function texteDeLEntreprise(e: Omit<EntrepriseLigne, "denomination">): string {
   const phrase =
     e.etat === "reservee" && e.rendezVousPris
       ? texteEtatAvecReste(e.etat, e.jusquAu, null, dateLongue, true)
-      : texteEtatDeclaration(e.etat, e.jusquAu, dateLongue, e.valideeLe);
+      : e.etat === "reservee" || e.etat === "a_l_etude"
+        ? texteEtatAvecReste(e.etat, e.jusquAu, e.joursRestants, dateLongue)
+        : texteEtatDeclaration(e.etat, e.jusquAu, dateLongue, e.valideeLe);
   return e.valideeLe && e.etat !== "validee"
-    ? `${TEXTES_ANCIENS.validee(dateLongue(e.valideeLe))} · ${phrase}`
+    ? `${T.protectionObtenue(dateLongue(e.valideeLe))} · ${phrase}`
     : phrase;
 }
 
@@ -78,7 +85,7 @@ function pastilleDe(c: CommissionVue): { mot: string; fini: boolean } {
 }
 
 /** Le texte d'état d'une ligne : celui de l'ancienne page, mot pour mot. `null` : ligne masquée. */
-export function texteDeLaLigne(c: CommissionVue): string | null {
+export function texteDeLaLigne(c: CommissionVue, auDix = false): string | null {
   // Aucune date sur une ligne en examen ou sans date : la carte dit la même chose que son tiroir.
   // Une prime tient sa date du règlement du challenge : jamais celle de la facture à côté.
   // Facture reçue : l'échéance fixée au contrôle part de la réception, pas de la date écrite par la personne.
@@ -88,7 +95,8 @@ export function texteDeLaLigne(c: CommissionVue): string | null {
     c.verification?.phase === "en_cours";
   const echeance = sansDate
     ? null
-    : c.factureRecue
+    : // Contrat au 10 du mois suivant : la date due dépasse souvent 30 jours, elle se dit.
+      c.factureRecue || auDix
       ? c.echeanceLe
       : dateAffichable(c.echeanceLe, c.factureLe);
   return texteEtat(c.etat, {
@@ -99,6 +107,7 @@ export function texteDeLaLigne(c: CommissionVue): string | null {
     avoir: c.numeroAvoir,
     montant: c.montantCents !== null ? euros(c.montantCents) : null,
     piecesAttendues: c.piecesAttendues,
+    sansDate: c.versementSansDate,
   });
 }
 
@@ -111,6 +120,7 @@ export function LigneCommission({
   entreprise,
   contexte,
   auDix = false,
+  piecesRecues = false,
   origine,
   prime,
 }: {
@@ -119,19 +129,30 @@ export function LigneCommission({
   contexte: ContexteEspace;
   /** Versement mensuel, contrat 2.13. */
   auDix?: boolean;
+  /** Les pièces du versement sont déposées, à nous de les vérifier : on ne les redemande pas. */
+  piecesRecues?: boolean;
   /** Étiquette d'origine (lot 5-E8). Absente : rien de plus qu'avant. */
   origine?: OrigineAffichee | undefined;
   /** Explication d'une prime (lot 5-E8), transmise au tiroir. */
   prime?: PrimeExpliquee | null | undefined;
 }) {
   // Une prime n'est pas une commission : ni « Commission due » ni « facture en préparation de commission ».
-  const texteCommun = texteDeLaLigne(c);
-  if (!texteCommun) return null;
-  const texte = c.prime
-    ? texteCommun
-        .replace(/^Commission due/, "Prime due")
-        .replace(/^Cette commission/, "Cette prime")
-    : texteCommun;
+  const phrase = texteDeLaLigne(c, auDix);
+  if (!phrase) return null;
+  const texteCommun = piecesRecues ? V.piecesEnVerification(phrase) : phrase;
+  const texte = c.factureRefusee
+    ? V.factureRefusee(c.factureRefusee.motif)
+    : c.prime
+      ? texteCommun
+          .replace(/^Commission due/, "Prime due")
+          .replace(/^Cette commission/, "Cette prime")
+      : piecesRecues && c.etat === "en_attente_pieces"
+        ? V.piecesRecues
+        : texteCommun;
+  // « Journée IA », conférence, site web : le produit dit par la règle quand la ligne n'en porte pas.
+  const nature = c.nature ?? c.pourquoi?.produit ?? null;
+  const payeeLe = entreprise ? c.pourquoi?.paiementIntegralLe : null;
+  const attendPiece = c.piecesAttendues || c.etat === "en_attente_pieces";
   const reprise = c.etat === "reprise_a_deduire" || c.etat === "reprise_deduite";
   const pastille = pastilleDe(c);
   const href =
@@ -145,7 +166,7 @@ export function LigneCommission({
         <p className="text-fg text-[18px] font-bold">
           {entreprise ? entreprise.denomination : (c.nature ?? "")}
         </p>
-        {entreprise && c.nature ? <p className="text-fg-soft text-[18px]">{c.nature}</p> : null}
+        {entreprise && nature ? <p className="text-fg-soft text-[18px]">{nature}</p> : null}
         {entreprise ? (
           <>
             <p className="text-fg-soft text-[18px]">
@@ -168,16 +189,38 @@ export function LigneCommission({
               <Icone nom={pastille.fini ? "coche" : "horloge"} taille={20} />
             </span>
           )}
-          {pastille.mot}
+          {c.factureRefusee ? V.aRefaire : pastille.mot}
         </p>
+        {payeeLe ? (
+          <p className="text-fg-soft text-[18px]">{V.payeeLe(dateLongue(payeeLe))}</p>
+        ) : null}
       </div>
       <div className="mt-2 text-[18px] md:mt-0">
         {/* La phrase n'est pas rendue quand elle ne fait que répéter la pastille. */}
         {texte.replace(/\.$/, "") === pastille.mot ? null : <p>{texte}</p>}
         {origine ? <p className="mt-1">{T.etiquetteOrigine[origine]}</p> : null}
-        {c.piecesAttendues ? <p className="mt-1">{TEXTES_ANCIENS.piecesAussi}</p> : null}
+        {c.piecesAttendues ? (
+          <p className="mt-1">{piecesRecues ? V.piecesRecues : TEXTES_ANCIENS.piecesAussi}</p>
+        ) : null}
         {c.verification ? (
           <p className="mt-1">{texteVerification(c.verification, dateLongue)}</p>
+        ) : null}
+        {c.etat === "facture_a_envoyer" ? (
+          <details className="mt-1">
+            <summary className="text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] cursor-pointer items-center font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid">
+              {V.contenuFactureTitre}
+            </summary>
+            <ul className="list-disc pl-5">
+              {V.contenuFacture.map((l) => (
+                <li key={l}>{l}</li>
+              ))}
+            </ul>
+          </details>
+        ) : null}
+        {attendPiece && !piecesRecues && contexte.mode === "apporteur" ? (
+          <a href={`${lienOnglet(contexte, "")}#depot`} className={LIEN}>
+            {V.deposerPieces} →
+          </a>
         ) : null}
         {c.numeroFacture && !c.factureRecue && (c.etat === "facturee" || c.etat === "versee") ? (
           href === null ? (
@@ -189,7 +232,14 @@ export function LigneCommission({
           )
         ) : null}
       </div>
-      <TiroirPourquoi c={c} entreprise={entreprise} auDix={auDix} origine={origine} prime={prime} />
+      <TiroirPourquoi
+        c={c}
+        entreprise={entreprise}
+        auDix={auDix}
+        piecesRecues={piecesRecues}
+        origine={origine}
+        prime={prime}
+      />
     </li>
   );
 }

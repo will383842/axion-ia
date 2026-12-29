@@ -258,10 +258,16 @@ describe.skipIf(!jetable)("prime validée sans avenant, dans l'espace", () => {
       where: { apporteurId: a },
       data: { statut: "refusee", motifCode: "montant", decideePar: "adm-1", decideeAt: maintenant },
     });
-    for (const html of await ecrans(a)) {
-      expect(html).toContain("Envoyez-nous votre facture");
+    const [ancien, nouveau] = await ecrans(a);
+    expect(ancien).toContain("Envoyez-nous votre facture");
+    // Le nouvel espace dit le refus, son motif et l'adresse où renvoyer la facture.
+    expect(nouveau).toContain("Facture à refaire");
+    expect(nouveau).toContain(
+      "Votre facture est à refaire : le montant n'est pas le bon. Renvoyez-la à contact@axion-ia.com.",
+    );
+    expect(nouveau).not.toContain("Envoyez-nous votre facture");
+    for (const html of [ancien, nouveau])
       expect(html).not.toContain("Nous avons reçu votre facture");
-    }
   });
 
   it("pièces attendues : aucun délai ; suspendue : la vraie cause, aucune demande de facture", async () => {

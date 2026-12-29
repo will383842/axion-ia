@@ -25,6 +25,7 @@ import { lireOnglets } from "../entreprises/lire-onglets";
 import { OngletsEntreprises } from "../entreprises/OngletsEntreprises";
 import { chercherEntreprisesAction, voirFicheAction } from "./actions";
 import { ancreResultats, cheminTrouver, type Recherche } from "./demande";
+import { DeclarerOuVoir } from "../declarer/DeclarerOuVoir";
 import { libelleEffectif } from "./effectif";
 import { activiteDe, CarteResultat, departementDe, Etat } from "./Resultat";
 import { TEXTES_TROUVER as T } from "./textes";
@@ -161,6 +162,12 @@ async function Resultats({
                       </button>
                     </form>
                   ) : null}
+                  <DeclarerOuVoir
+                    {...lien}
+                    siret={e.siret}
+                    denomination={e.denomination}
+                    disponibilite={e.disponibilite}
+                  />
                   {carnet?.(e)}
                 </div>
               }
@@ -194,10 +201,12 @@ const dateLisible = (iso: string) =>
 
 async function Fiche({
   dossier,
+  jeton,
   siret,
   carnet,
 }: {
   dossier: DossierVue;
+  jeton: string;
   siret: string;
   carnet?: Carnet | undefined;
 }) {
@@ -243,6 +252,15 @@ async function Fiche({
           </div>
         ) : null}
       </dl>
+      <div className="mt-4">
+        <DeclarerOuVoir
+          id={dossier.id}
+          jeton={jeton}
+          siret={f.siret}
+          denomination={f.denomination}
+          disponibilite={f.disponibilite}
+        />
+      </div>
       {carnet ? <div className="mt-4">{carnet(f)}</div> : null}
     </Carte>
   );
@@ -271,7 +289,7 @@ export async function VueTrouver({
   // Appelées comme des fonctions : la page rend l'arbre déjà résolu.
   const corps =
     fiche !== null
-      ? await Fiche({ dossier, siret: fiche, carnet })
+      ? await Fiche({ dossier, jeton, siret: fiche, carnet })
       : recherche
         ? await Resultats({ dossier, jeton, recherche, carnet })
         : null;

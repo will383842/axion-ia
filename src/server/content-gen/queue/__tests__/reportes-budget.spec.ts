@@ -30,7 +30,9 @@ describe("reportés pour budget : déduits du volume du jour", () => {
     });
   });
 
-  it("filtres : pas d'article annulé, ni de campagne arrêtée, ni de boucle qualité", async () => {
+  // Chaque filtre compte : sans celui de la campagne, 15 reportés d'une campagne en pause
+  // prendraient tout le plafond et aucune autre campagne ne produirait.
+  it("ne retient que les places dues (campagne active, article non annulé, hors correction d'un ancien article)", async () => {
     findMany.mockResolvedValue([]);
     await lireReportesBudget(DEBUT);
     expect(findMany.mock.calls[0]![0].where).toEqual({
@@ -42,6 +44,7 @@ describe("reportés pour budget : déduits du volume du jour", () => {
           OR: [
             { errorMessage: { startsWith: "report_plafond_" } },
             { qualityImprovementAttempts: 0 },
+            { logs: { none: { step: "kb_retrieve", timestamp: { lt: DEBUT } } } },
           ],
         },
         {

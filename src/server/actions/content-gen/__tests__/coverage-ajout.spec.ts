@@ -140,6 +140,17 @@ describe("lireAjout : ce qui est montré", () => {
   });
 });
 
+describe("campagne que l'ajout ne ferait pas produire", () => {
+  it.each([
+    ["date de fin passée", { endDate: new Date("2026-01-10T00:00:00Z") }, "repoussez-la"],
+    ["rythme à zéro", { dailyArticles: 0 }, "fixez son rythme"],
+  ])("%s : le geste demandé se fait avant d'ajouter", async (_cas, reglage, geste) => {
+    Object.assign(campagne!, reglage);
+    const p = await lireAjout(prisma as never, "c1", 10, new Date("2026-12-29T10:00:00Z"));
+    expect(p.ok ? "" : p.message).toContain(`${geste} avant d'ajouter des articles.`);
+  });
+});
+
 // L'action refuse déjà une campagne à titres ; ici, la fiche ne doit pas montrer de coût avant.
 describe("campagne à liste de titres", () => {
   it("aucun montant montré pour un ajout impossible", async () => {

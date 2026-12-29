@@ -113,7 +113,10 @@ describe("CadreV10 : les entrées sont celles de ongletsVisibles()", () => {
           Object.assign(h, { fiches, commissions, carte });
           const attendus = ongletsVisibles();
           const colonne = aside(cadre());
-          const liens = [...colonne.matchAll(/<a href="([^"]*)"[^>]*>/g)].map((m) => m[1]);
+          // Le lien de la photo (AC-B05) n'est pas une entrée du menu.
+          const liens = [...colonne.matchAll(/<a href="([^"]*)"[^>]*>/g)]
+            .filter((m) => !m[0].includes('aria-label="Ma photo'))
+            .map((m) => m[1]);
           for (const o of attendus) expect(liens).toContain(`${BASE}${SUFFIXES[o]}`);
           // Un lien par entrée (+ « Déclarer une entreprise », qui mène à /entreprises#declarer).
           const entrees = liens.filter((l) => !l!.endsWith("#declarer"));
@@ -248,10 +251,10 @@ describe("CadreV10 : téléphone", () => {
     expect(bas).not.toMatch(/<button|<form|Se déconnecter/);
   });
 
-  it("en-tête : initiales vers Mes documents, « Aide » dans les deux menus", () => {
+  it("en-tête : la photo mène à « Ma photo », « Aide » dans les deux menus", () => {
     const html = cadre();
     const entete = /<header[\s\S]*?<\/header>/.exec(html)?.[0] ?? "";
-    expect(entete).toContain(`href="${BASE}/documents"`);
+    expect(entete).toContain(`href="${BASE}/photo"`);
     // Lot 2-G : « Aide » est aussi dans l'en-tête du menu simplifié.
     expect(entete).toContain(">Aide<");
     h.fiches = false;

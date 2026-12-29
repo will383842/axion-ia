@@ -32,6 +32,11 @@ const EXCEPTIONS: readonly { action: string; depuis: string; raison: string }[] 
       "ancienne offre de priorité (avenant laissé éteint) : sa carte n'existe que dans le nouvel espace",
   },
   {
+    action: `${APP}/dossier/[id]/[jeton]/_v10/declarer/actions#declarerDepuisAction`,
+    depuis: "2026-12-28",
+    raison: "déclarer depuis Trouver, Vérifier ou une demande : écrans du nouvel espace seul",
+  },
+  {
     action: `${PHOTO}#changerPhotoAction`,
     depuis: "2026-12-26",
     raison: "photo : déposer une photo n'existe que dans le nouvel espace",
