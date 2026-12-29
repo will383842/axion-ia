@@ -2190,3 +2190,61 @@ describe("AUD-L33b : vrai refus d'un sujet sans apport", () => {
     expect(requetes[1]!.user).toContain("reponse-precedente");
   });
 });
+
+describe("strategeBrief : FAQ prévue complétée avec les autres questions du brief (essai 8)", () => {
+  const autres = [
+    "Quels justificatifs faut-il conserver ?",
+    "Combien de temps faut-il pour déployer ?",
+    "Qui valide les notes de frais dans l'équipe ?",
+    "Quel budget prévoir pour commencer ?",
+    "Comment former les salariés à la saisie ?",
+    "Que faire des reçus sur papier ?",
+  ];
+  const origine = { origine: "search-console" as const, reference: "requête" };
+  const jouer = async (questions: string[], faqPrevue: number[]) => {
+    const toutes = [
+      { question: QUESTION, origine: "plan-editorial", reference: "plan n° 12", principale: true },
+      ...questions.map((question) => ({ question, ...origine })),
+    ];
+    const r = await strategeBrief(
+      entree({
+        questionsConnues: [
+          { question: QUESTION, origine: "plan-editorial", reference: "plan n° 12" },
+          ...autres.map((question) => ({ question, ...origine })),
+        ],
+      }),
+      appelant({
+        questions: toutes,
+        faqPrevue,
+        // Toutes les questions autres que celles de la FAQ sont traitées par un H2.
+        planHn: [1, 2, 3, 4].map((i) => ({
+          type: "informatif",
+          intitule: `Quel point numéro ${i} vérifier avant de commencer ?`,
+          question: i <= questions.length && !faqPrevue.includes(i) ? i : null,
+          blocAttendu: null,
+        })),
+      }),
+      new CompteurCout(),
+    );
+    expect(r.verdict).toBe("brief_pret");
+    if (r.verdict !== "brief_pret") throw new Error("brief attendu");
+    return r.structure;
+  };
+
+  it("3 retenues et d'autres questions au brief : complétée à 5, dans leur ordre", async () => {
+    // Index 1 à 4 couverts par le plan ; 5 et 6 en FAQ, plus un doublon de la question 5.
+    const s = await jouer([...autres.slice(0, 6), autres[4]!], [5, 6, 7]);
+    expect(s.faqPrevue).toEqual([5, 6, 7, 1, 2, 3]);
+  });
+
+  it("brief avec juste 4 autres questions : les 4 sont prévues", async () => {
+    const s = await jouer(autres.slice(0, 4), []);
+    expect(s.faqPrevue).toEqual([1, 2, 3, 4]);
+    expect(s.faqPrevue).not.toContain(s.questionPrincipale);
+  });
+
+  it("moins de 4 autres questions : rien n'est ajouté", async () => {
+    const s = await jouer(autres.slice(0, 3), []);
+    expect(s.faqPrevue).toEqual([]);
+  });
+});

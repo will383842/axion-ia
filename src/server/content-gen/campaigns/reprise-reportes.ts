@@ -9,6 +9,7 @@ import { debutJourParis } from "@/server/content-gen/plan-365/jour";
 import { plafondArticlesDuJour } from "@/server/content-gen/queue/plafond-articles-jour";
 import type { PolitiquesRelecture } from "@/server/content-gen/quality/relecture-obligatoire";
 import { CONTENT_GEN_JOB_OPTIONS } from "@/server/content-gen/queue/job-options";
+import { estLancementManuel } from "@/server/content-gen/queue/marque-lancement-manuel";
 import {
   lireReportesBudget,
   lireReveilsDuLendemain,
@@ -76,16 +77,25 @@ function getContentGenQueue(): Queue | null {
   return contentGenQueue;
 }
 
-/** Vrai si une entrée vivante porte déjà cet article (génération ou réécriture). */
-async function dejaEnFile(queue: Queue, jobId: string, reecritures: number): Promise<boolean> {
+/**
+ * `enFile` : une entrée vivante porte déjà cet article (génération ou réécriture). `manuel` : marque
+ * de lancement à la main lue dans les entrées retirées ici, pour la remettre sur la neuve.
+ */
+async function dejaEnFile(
+  queue: Queue,
+  jobId: string,
+  reecritures: number,
+): Promise<{ enFile: boolean; manuel: boolean }> {
+  let manuel = false;
   for (const cle of [`gen-${jobId}`, `content-gen-improve-${reecritures}-${jobId}`]) {
     const entree = await queue.getJob(cle);
     if (!entree) continue;
     const etat = (await entree.getState()) as BullJobState;
-    if (resolveReenqueueAction(etat) === "skip-in-flight") return true;
+    if (resolveReenqueueAction(etat) === "skip-in-flight") return { enFile: true, manuel };
+    manuel ||= (entree.data as { lancementManuel?: unknown } | undefined)?.lancementManuel === true;
     await entree.remove();
   }
-  return false;
+  return { enFile: false, manuel };
 }
 
 /**
@@ -170,7 +180,7 @@ async function remettre(
 
     for (const job of jobs) {
       try {
-        const enFile = await dejaEnFile(queue, job.id, job.qualityImprovementAttempts);
+        const { enFile, manuel } = await dejaEnFile(queue, job.id, job.qualityImprovementAttempts);
         if (!aPlacer(job) && enFile) continue;
         if (aPlacer(job)) {
           while (place <= 0) {
@@ -194,6 +204,9 @@ async function remettre(
             contentType: job.contentType,
             targetSearchIntent: job.targetSearchIntent,
             inputPayload: job.inputPayload,
+            ...(manuel || (await estLancementManuel(queue, job.id, null))
+              ? { lancementManuel: true }
+              : {}),
           },
           { jobId: `gen-${job.id}`, ...(delay > 0 ? { delay } : {}) },
         );

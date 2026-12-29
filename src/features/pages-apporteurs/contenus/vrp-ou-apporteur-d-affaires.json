@@ -1,18 +1,18 @@
 {
   "avantages": [],
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "slug": "vrp-ou-apporteur-d-affaires",
   "titre": "VRP ou apporteur d'affaires : quelle différence ?",
   "description": "Le VRP est un salarié qui vend pour son employeur, l'apporteur un indépendant qui présente une entreprise : les deux cadres comparés ligne par ligne.",
   "h1": "VRP ou apporteur d'affaires : quelle différence ?",
   "h1Accent": "différence",
-  "accroche": "Défendre un tarif devant un client vous inquiète : l'apporteur ouvre la porte, puis laisse Axion-IA.com discuter.",
+  "accroche": "La route, les clients, la liberté : à vous de choisir.",
   "reponse": "Le VRP est un salarié, dont le contrat fixe le secteur ou les clients et le taux de rémunération. L'apporteur d'affaires est un indépendant qui présente une entreprise et ne vend pas.",
   "chapo": "Le premier est défini par le code du travail. Le second agit selon un contrat d'apporteur, à côté ou non d'un autre métier.",
   "fil": "VRP ou apporteur",
   "illustration": {
     "nom": "balance",
-    "mots": ["Salarié", "Indépendant"],
+    "mots": ["Indépendant", "Salarié"],
     "taille": "pme"
   },
   "sections": [
@@ -189,14 +189,14 @@
   "vitrine": {
     "intertitre": "Sans secteur imposé, quels appuis concrets ?",
     "accent": "appuis",
-    "espace": "Aucune tournée fixée par avance : vous déclarez dans votre espace les contacts que vous choisissez d'approcher.",
-    "pageWeb": "Là où un représentant porte la marque de son employeur, votre page indique votre nom et votre qualité d'indépendant.",
+    "espace": "Sans aucun lien avec votre tournée salariée, un espace personnel rassemble vos présentations privées et indique le stade atteint par chacune.",
+    "pageWeb": "La page à votre prénom parle de vous, et non de votre employeur : vos relations privées qui dirigent une société peuvent vous y répondre.",
     "carte": "Demandez l'accord, puis laissez une carte à imprimer : la négociation du prix ne vous revient pas."
   },
   "premierClient": {
     "intertitre": "Où un VRP peut-il commencer ?",
     "accent": "commencer",
-    "connaissances": "Pensez à vos relations privées, sans lien avec votre employeur. Un ami d'enfance qui dirige une entreprise peut lire votre flyer.",
+    "connaissances": "À un mariage, votre voisin de table raconte la vie de sa fromagerie. Entre la pièce montée et la danse, proposez-lui un flyer.",
     "visites": "En dehors de vos heures de travail, choisissez des entreprises sans aucun lien avec votre employeur, ses clients ou ses prospects, et laissez un flyer."
   },
   "questionsIntertitre": "Et pour la commission, comment cela se passe ?",
@@ -297,7 +297,7 @@
   "appel": {
     "intertitre": "Vous connaissez le terrain et voulez essayer ?",
     "accent": "terrain",
-    "texte": "Un rendez-vous pour lire ensemble le contrat d'apporteur, avant toute décision."
+    "texte": "Un rendez-vous pour se découvrir, entre gens du terrain. Relisez d'abord votre contrat de travail : exclusivité et loyauté envers votre employeur passent avant."
   },
   "droit": [
     {
@@ -311,5 +311,12 @@
     "intertitre": "Des challenges aussi pour les apporteurs ?",
     "accent": "challenges",
     "texte": "Sans quota ni territoire, l'apporteur choisit de suivre un challenge : son règlement et ses dates sont dans l'espace, et une prime peut s'ajouter à la commission sur les Journées IA payées."
+  },
+  "ambiance": {
+    "intertitre": "Du métier, et l'envie d'en causer ?",
+    "accent": "causer",
+    "parler": "Une différence entre les statuts vous intrigue ? Écrivez-nous. Nous parlons de notre contrat, avec respect pour le vôtre.",
+    "avancer": "Un ami d'enfance dirige une scierie, loin de votre secteur salarié. S'il accepte, vous le présentez, et nous prenons rendez-vous.",
+    "simples": "Votre employeur et vos engagements comptent. Si une clause vous retient, on s'arrête là, et la bonne humeur reste."
   }
 }

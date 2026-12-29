@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { CompteurCout, type AppelModele, type SourceLue } from "./commun";
 import {
   PLAFOND_RECHERCHES_COLLECTE,
+  SYSTEM_COLLECTEUR,
   chiffresVerifiesDepuisFaits,
   collecterFaits,
   lignesContenuFait,
@@ -283,5 +284,15 @@ describe("collecterFaits : faits retirés par l'appel (C34)", () => {
     });
     const r = await collecterFaits(entree, appel, new CompteurCout());
     expect(r.ecartes).toContainEqual({ enonce: "Fait à URL inventée", raison: "url_non_lue" });
+  });
+});
+
+describe("consigne du collecteur : la source officielle d'abord (essai 8)", () => {
+  it("nomme les sources à préférer et celles à éviter", () => {
+    for (const nom of ["Légifrance", "service-public.fr", "CNIL", "INSEE", "Eurostat"]) {
+      expect(SYSTEM_COLLECTEUR).toContain(nom);
+    }
+    expect(SYSTEM_COLLECTEUR).toContain("fédération professionnelle");
+    expect(SYSTEM_COLLECTEUR).toContain("cabinets d'avocats");
   });
 });

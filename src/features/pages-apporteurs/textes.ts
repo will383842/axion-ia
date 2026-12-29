@@ -7,6 +7,7 @@ import {
   MENTION_EXEMPLE,
   PASTILLES,
   SOUS_BOUTON,
+  TITRES_AMBIANCE,
   motsDesApercus,
 } from "./apercus/mots";
 import { PARRAINAGE_AFFICHE, avantagesVisibles } from "./avantages";
@@ -77,6 +78,7 @@ function communsEntiers(c: ChiffresPages): ReadonlySet<string> {
     ...PASTILLES(c),
     SOUS_BOUTON,
     LIGNE_LIEU,
+    ...Object.values(TITRES_AMBIANCE),
     ...motsDesApercus(),
     MENTION_EXEMPLE,
     ligneParrainage(),
@@ -131,6 +133,13 @@ export function zones(page: PageApporteur, c: ChiffresPages): Zone[] {
         ...mots,
       ],
       exemptes: mots,
+    });
+  }
+  if (page.ambiance) {
+    const a = page.ambiance;
+    z.push({
+      nom: "ambiance",
+      textes: [a.intertitre, a.parler, a.avancer, a.simples, ...Object.values(TITRES_AMBIANCE)],
     });
   }
   if (page.challenges) {

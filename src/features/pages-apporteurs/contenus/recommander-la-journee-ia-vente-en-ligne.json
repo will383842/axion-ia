@@ -4,10 +4,10 @@
   "description": "Ressaisies après commande, retours, colis abîmés, avis d'acheteurs : de quoi aborder qui dirige une boutique en ligne ou une marque en vente directe.",
   "h1": "Présenter La Journée IA à un vendeur en ligne",
   "h1Accent": "ligne",
-  "accroche": "Présenter l'IA à un vendeur en ligne intimide ; parlez plutôt colis, retours et ressaisies, sans rien avoir à vendre.",
+  "accroche": "Les colis s'empilent, les idées aussi. Tendez-leur la main.",
   "reponse": "Demandez ce qui se passe après le clic de l'acheteur : saisies, colis, retours, relevés des plateformes. Si le dirigeant y perd du temps, proposez de l'introduire auprès d'Axion-IA.com.",
   "fil": "Auprès d'un vendeur en ligne",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "plateforme",
     "mots": ["Commande", "Colis", "Retour"],
@@ -267,8 +267,8 @@
   "vitrine": {
     "intertitre": "Comment suivre ce vendeur après l'échange ?",
     "accent": "suivre",
-    "espace": "Notez la boutique dans votre espace une fois que la personne qui la dirige accepte d'être contactée.",
-    "pageWeb": "Habitué aux sites marchands, ce dirigeant découvre en ligne votre page et le bouton pour vous écrire directement.",
+    "espace": "Aucun tableau à tenir de votre côté : l'espace personnel fait le point pour vous sur les boutiques que vous avez présentées.",
+    "pageWeb": "Ce dirigeant passe ses journées en ligne : un simple lien le mène à votre page, sous votre prénom, pour vous écrire sans détour.",
     "carte": "Sur un salon ou chez un fabricant, une carte à imprimer prolonge la conversation au-delà du stand et des cartons."
   },
   "liens": [
@@ -313,17 +313,24 @@
   "appel": {
     "intertitre": "Un marchand en ligne vous raconte-t-il ses soirées de colis ?",
     "accent": "colis",
-    "texte": "Prenez rendez-vous pour parler de sa boutique et savoir comment la déclarer."
+    "texte": "Parlez-nous de ce vendeur et de ses piles de cartons. En rendez-vous, nous nous présentons, vous aussi, et la suite se décide tranquillement."
   },
   "challenges": {
     "intertitre": "Les boutiques en ligne comptent-elles pour un challenge ?",
     "accent": "challenge",
     "texte": "Vos connaissances du commerce en ligne peuvent vous rapporter une prime en plus : un challenge publie son règlement, retient des Journées IA facturées puis réglées, et vous laisse libre d'y prendre part."
   },
+  "ambiance": {
+    "intertitre": "Derrière l'écran, qui vous répond ?",
+    "accent": "répond",
+    "parler": "Des personnes bien réelles. Confiez-nous vos interrogations sur la boutique que vous avez en tête, nous les prenons au sérieux.",
+    "avancer": "Les retours s'entassent près de la porte après les fêtes. Vous proposez de nous présenter, le dirigeant accepte, et nous prenons la suite.",
+    "simples": "Inutile de parler algorithmes ou référencement. Demandez comment se passent ses expéditions, puis laissez venir, avec curiosité."
+  },
   "premierClient": {
     "intertitre": "Où rencontrer un vendeur en ligne ?",
     "accent": "en ligne",
-    "connaissances": "Une boutique en ligne de votre région vous a marqué ? Un proche qui connaît son fondateur peut lui remettre le flyer.",
+    "connaissances": "Au point relais, vous croisez la créatrice de bougies du quartier, les bras chargés. Tenez-lui la porte et donnez-lui un flyer.",
     "visites": "Derrière un site, il y a un entrepôt ou un bureau. Allez-y en personne et parlez fiches produits et service client, flyer en main."
   },
   "questionsIntertitre": "Que demander à un vendeur en ligne ?",

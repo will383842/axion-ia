@@ -4,10 +4,10 @@
   "description": "Les régions de métropole, les mêmes conditions partout, aucune zone réservée : où exercer l'apport d'affaires pour Axion-IA.com.",
   "h1": "Où devenir apporteur d'affaires en France, région par région ?",
   "h1Accent": "France",
-  "accroche": "Loin des grandes métropoles, on croit souvent que ce genre d'activité se joue ailleurs : ici, aucune zone n'est réservée.",
+  "accroche": "De la mer à la montagne, votre réseau est votre territoire.",
   "reponse": "Partout en France métropolitaine, aux mêmes conditions. Vous pouvez aussi présenter une entreprise d'une autre région que la vôtre.",
   "fil": "Où exercer",
-  "misAJour": "2026-12-28",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "reperes",
     "mots": ["Métropole", "Vos relations", "Aucune zone réservée"],
@@ -282,8 +282,8 @@
   "vitrine": {
     "intertitre": "Comment travailler depuis votre propre région ?",
     "accent": "votre propre région",
-    "espace": "Depuis un bourg comme depuis une grande ville, l'espace personnel sert à déclarer les entreprises que vous connaissez.",
-    "pageWeb": "Envoyez votre page web à un dirigeant d'une autre région : la distance n'empêche pas la première lecture.",
+    "espace": "Que l'entreprise soit au bout de votre rue ou à l'autre bout du pays, votre espace personnel montre où elle en est, au même endroit.",
+    "pageWeb": "Un cousin installé loin de chez vous dirige une société ? Envoyez-lui votre page web : il y lit votre prénom et vous écrit.",
     "carte": "Sur les marchés d'affaires locaux, la carte à imprimer et son QR font connaître votre page près de chez vous."
   },
   "liens": [
@@ -309,17 +309,24 @@
   "appel": {
     "intertitre": "Où vivent les dirigeants que vous connaissez ?",
     "accent": "dirigeants",
-    "texte": "Prenez rendez-vous et racontez-nous où se trouvent vos relations : nous verrons comment les déclarer."
+    "texte": "Choisissez un rendez-vous et dessinez-nous votre carte personnelle : les gens, les lieux, les habitudes. Nous ferons connaissance en la parcourant ensemble."
   },
   "challenges": {
     "intertitre": "Loin des grandes villes, quelle prime viser ?",
     "accent": "prime",
     "texte": "Où que vous habitiez, un challenge publié dans votre espace vaut pour les Journées IA facturées puis payées par vos entreprises : une prime peut s'ajouter à la commission, et participer reste libre."
   },
+  "ambiance": {
+    "intertitre": "Loin de tout, vraiment ?",
+    "accent": "Loin",
+    "parler": "Parlez-nous de votre coin, de ses commerces, de ses ateliers. Nous aimons savoir à qui vous pensez et comment on s'y salue.",
+    "avancer": "Sur la place du village, le gérant de la coopérative vous confie ses soucis de stocks. S'il est d'accord, vous transmettez, nous étudions son cas.",
+    "simples": "Ici, personne ne vous demande de traverser le pays. Vous commencez par les visages familiers, à votre propre allure."
+  },
   "premierClient": {
     "intertitre": "Par où commencer dans votre région ?",
     "accent": "votre région",
-    "connaissances": "Pensez aux dirigeants de votre commune, de votre club de sport, ou croisés dans d'anciens emplois. Remettez-leur un flyer en main propre.",
+    "connaissances": "Le samedi, au marché, le directeur d'une société de transport vous salue : proposez-lui un café ensuite, avec un flyer.",
     "visites": "Zones d'activités, pépinières, parcs industriels : chaque territoire a les siens. Avancez un secteur après l'autre, flyers en main."
   },
   "questionsIntertitre": "Quelles questions sur le lieu où exercer ?",

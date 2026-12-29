@@ -32,6 +32,9 @@ function correspond(ligne: Ligne, ou: Ligne | undefined): boolean {
       return c !== undefined && correspond(c, attendu as Ligne);
     }
     const v = ligne[cle] ?? null;
+    // Filtre JSON « la charge porte ce texte » (jobs d'une campagne supprimée).
+    const chemin = (attendu as { path?: string[] } | null)?.path;
+    if (chemin) return typeof (v as Ligne | null)?.[chemin[0]!] === "string";
     if (attendu === null || typeof attendu !== "object" || attendu instanceof Date) {
       return v === attendu;
     }

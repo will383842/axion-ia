@@ -5,6 +5,7 @@
 import Link from "next/link";
 
 import { WORKMODE_LABELS, isNew, salaryLabel } from "@/lib/careers/format";
+import { estOffreVivier } from "@/lib/careers/offre-ouverte";
 
 import type { JobOffer } from "../../../../../prisma/generated/client";
 import { Picto, VignetteMetier } from "./pictos";
@@ -26,6 +27,7 @@ export function CarteOffre({
       {isNew(offre.datePosted) ? <span className="car-neuf">Nouveau</span> : null}
       <span className="car-carte-c">
         <Titre className="car-carte-t">{offre.titleFr}</Titre>
+        {estOffreVivier(offre) ? <span className="car-vivier">Vivier</span> : null}
         {resume ? <span className="car-carte-r">{offre.summaryFr}</span> : null}
         <span className="car-faits">
           <span>
