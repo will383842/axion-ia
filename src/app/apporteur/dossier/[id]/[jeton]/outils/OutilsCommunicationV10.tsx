@@ -77,6 +77,7 @@ type CleTexte =
   | "copieRefusee"
   | "imagesEchec"
   | "pageTitre"
+  | "individuel"
   | "pagePhrase"
   | "pageEtiquette"
   | "pageLien";
@@ -145,7 +146,7 @@ function Copier({ texte, html, libelle }: { texte: string; html?: string; libell
     <>
       <button
         type="button"
-        className={`${PLEIN} justify-self-start`}
+        className={`${PLEIN} self-start justify-self-start`}
         onClick={geste}
         aria-live="polite"
       >
@@ -380,7 +381,7 @@ function Outils({
             href={lienCharte}
             target="_blank"
             rel="noopener"
-            className={`${CLAIR} justify-self-start`}
+            className={`${CLAIR} self-start justify-self-start`}
           >
             {icones.fiche}
             {T.charte}
@@ -431,7 +432,10 @@ function Outils({
             data-visuels-outils=""
           >
             {visuels.map((x) => (
-              <li key={x.cle} className="grid min-w-0 content-start gap-2">
+              <li
+                key={x.cle}
+                className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-2"
+              >
                 <Visuel x={x} ressources={ressources} />
               </li>
             ))}
@@ -472,7 +476,7 @@ function Outils({
             className="border-border bg-sand w-full min-w-0 rounded-2xl border p-4 text-[18px]"
           />
           <Copier texte={textePage} />
-          <a href={lienPage} className={`${CLAIR} justify-self-start`}>
+          <a href={lienPage} className={`${CLAIR} self-start justify-self-start`}>
             {T.pageLien}
           </a>
         </Bloc>
@@ -488,6 +492,7 @@ function Visuel({
   x: { cle: string; libelle: string; format: "carre" | "story"; v: (typeof VISUELS)[number] };
   ressources: Ressources | null;
 }) {
+  const { textes: T } = useHabillage();
   const dessiner = useCallback(
     (c: HTMLCanvasElement, r: Ressources) => dessinerVisuel(c, r, x.v, x.format, MENTION_VISUEL),
     [x.v, x.format],
@@ -497,7 +502,7 @@ function Visuel({
       dessiner={dessiner}
       nomFichier={x.format === "story" ? "axion-ia-story.png" : `axion-ia-${x.cle}.png`}
       libelle={x.libelle}
-      bouton={x.libelle}
+      bouton={x.cle === "accompagnement" ? T.individuel : x.libelle}
       classe={`${DOUX} w-full px-3 text-center`}
       ressources={ressources}
     />

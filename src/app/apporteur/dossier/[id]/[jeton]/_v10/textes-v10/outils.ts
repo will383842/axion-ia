@@ -25,6 +25,7 @@ export const TEXTES_OUTILS = {
   ouMettre: "Où la mettre ?",
   visuels: "Visuels à publier",
   story: "Story",
+  individuel: "Individuel",
   publications: "Textes de publication",
   titreEtBio: "Titre LinkedIn et bio Instagram",
   bio: "Bio Instagram",

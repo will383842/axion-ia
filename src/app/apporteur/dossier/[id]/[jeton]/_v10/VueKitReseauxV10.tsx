@@ -15,7 +15,7 @@ import { CadreApercu } from "../_vues/CadreApercu";
 import { lienApercuKit, lienOnglet, type ContexteEspace } from "../_vues/contexte";
 import { reseauxMontres, VisuelsReseaux, visuelsPrincipaux } from "../_vues/VisuelsReseaux";
 import { Bloc, type Fond } from "./blocs/Bloc";
-import { EcranReseauKitV10 } from "./EcranReseauKitV10";
+import { EcranReseauKitV10, EnTeteReseauV10 } from "./EcranReseauKitV10";
 import { Icone } from "./icones";
 import { TEXTES_SUPPORTS } from "./textes-v10/supports";
 
@@ -131,6 +131,7 @@ export function VueKitReseauxV10({
         </Bloc>
       ) : choisi ? (
         <>
+          <EnTeteReseauV10 reseau={choisi} afficher={insecable} />
           <h2 className="sr-only">{T.imagesTitre}</h2>
           <VisuelsReseaux ctx={ctx} kit={{ ...kit, reseaux: [choisi] }} tous afficher={insecable} />
           <EcranReseauKitV10 reseau={choisi} kit={kit} afficher={insecable} />

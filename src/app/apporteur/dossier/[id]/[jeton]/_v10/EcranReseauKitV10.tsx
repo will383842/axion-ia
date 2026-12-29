@@ -15,6 +15,27 @@ import { TEXTES_OUTILS } from "./textes-v10/outils";
 const CHAMP =
   "bg-sand mt-3 block w-full min-w-0 rounded-2xl border-0 p-4 text-[18px] leading-relaxed";
 
+/** L'en-tête du réseau : posé AVANT ses images. */
+export function EnTeteReseauV10({
+  reseau,
+  afficher,
+}: {
+  readonly reseau: ReseauAdapte;
+  readonly afficher: (texte: string) => string;
+}): React.JSX.Element {
+  return (
+    <Bloc fond="encre" className="mt-4">
+      <p className="text-[24px] font-extrabold">{reseau.nom}</p>
+      {reseau.pourquoi ? (
+        <p className="text-[18px] leading-relaxed">{afficher(reseau.pourquoi)}</p>
+      ) : null}
+      {reseau.dureeEstimee ? (
+        <p className="text-[18px] font-bold">{T.duree(reseau.dureeEstimee)}</p>
+      ) : null}
+    </Bloc>
+  );
+}
+
 export function EcranReseauKitV10({
   reseau,
   kit,
@@ -43,15 +64,6 @@ export function EcranReseauKitV10({
       <h2 id={`kit-${reseau.cle}`} className="sr-only">
         {reseau.nom}
       </h2>
-      <Bloc fond="encre">
-        <p className="text-[24px] font-extrabold">{reseau.nom}</p>
-        {reseau.pourquoi ? (
-          <p className="text-[18px] leading-relaxed">{afficher(reseau.pourquoi)}</p>
-        ) : null}
-        {reseau.dureeEstimee ? (
-          <p className="text-[18px] font-bold">{T.duree(reseau.dureeEstimee)}</p>
-        ) : null}
-      </Bloc>
       {reseau.avertissements.map((a) => (
         <p key={a} className="text-[18px] leading-relaxed" data-avertissement="">
           {afficher(a)}
