@@ -31,6 +31,7 @@ import { Coquille, EcranEtat } from "../Coquille";
 import { EspaceCadre } from "../EspaceCadre";
 import { TEXTES } from "../textes";
 import { VueDocuments } from "../_vues/VueDocuments";
+import { SousOngletsRubrique } from "../_v10/CadreV10";
 import { VueMonCompteV10 } from "../_v10/VueMonCompteV10";
 import { TEXTES_COMPTE_V10 as T } from "../_v10/textes-v10/compte";
 
@@ -89,6 +90,8 @@ export default async function MesDocumentsPage({ params, searchParams }: PagePro
         statut: dossier.statut,
         aContratSigne: dossier.aContratSigne,
         pieces: dossier.pieces,
+        titreDansLaVue: true,
+        sousOnglets: <SousOngletsRubrique actif="documents" contexte={ctx} />,
         ...(codeEmail !== undefined ? { codeEmail } : {}),
       })
     : await VueDocuments({
@@ -110,6 +113,8 @@ export default async function MesDocumentsPage({ params, searchParams }: PagePro
         jeton={jeton}
         prenom={dossier.prenom}
         titre={v10 ? T.titre : DOCUMENTS_TITRE}
+        titreDansLaVue={v10}
+        sousOngletsParLaVue={v10}
       >
         {contenu}
       </EspaceCadre>

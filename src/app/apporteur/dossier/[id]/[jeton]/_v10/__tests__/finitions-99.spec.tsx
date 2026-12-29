@@ -31,7 +31,7 @@ describe("branchements", () => {
     ["A5, barre du bas", "_v10/CadreV10.tsx", "fixed max-[239px]:static"],
     ["A5, en-tête", "_v10/CadreV10.tsx", "sticky top-0 max-[239px]:relative"],
     ["A8, bande", "demandes/appel/FeuilleContact.tsx", "sticky bottom-[calc(-1.25rem-"],
-    ["A10, titre du dépôt", "_v10/VueAccueilV10.tsx", '<EnTeteSection id="titre-depot"'],
+    ["A10, ancre du dépôt", "_v10/VueMonCompteV10.tsx", 'id="depot"'],
     ["A11, onglet", "stats/page.tsx", 'espaceV10Pour(id) ? "Mon activité" : "Mes statistiques"'],
     [
       "C4, deux décimales",
