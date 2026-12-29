@@ -11,6 +11,7 @@ import { ESPACE_MIN, budgetFiche } from "../fiche-budget";
 import { nbLignes, tailleGrand } from "../fiche-mesure";
 import { rendreFichePdf, theme, typo } from "../fiche-prospect-pdf";
 import { textesDeLaFiche } from "../fiches";
+import { fichePaiement } from "../fiches/paiement";
 import { modeleFiche } from "../modele-fiche";
 
 /**
@@ -28,6 +29,8 @@ const A4 = [
   "mise-en-place",
   "loi-ia",
   "paiement",
+  // La même fiche, pour un contrat « au 10 du mois qui suit ».
+  "paiement-au-dix",
 ] as const;
 const TOUTES = [...A4, "prochaine-etape"] as const;
 const PT = 72 / 25.4;
@@ -42,7 +45,7 @@ const URL_QR = "https://axion-ia.com/c/abcdefghjk";
 const poppler = spawnSync("pdftotext", ["-v"]).error === undefined;
 
 const modele = (cle: string, identite = ID) => {
-  const t = textesDeLaFiche(cle);
+  const t = cle === "paiement-au-dix" ? fichePaiement(true) : textesDeLaFiche(cle);
   if (!t) throw new Error(`fiche inconnue : ${cle}`);
   return modeleFiche(t, identite, { palette: "neutre", accord: "f", urlQr: URL_QR });
 };
@@ -187,7 +190,7 @@ describe("rendu réel : aucun mot n'en recouvre un autre, aucun mot ne sort de l
 describe("lisibilité des fiches imprimées (relevé Vistaprint du 16/12/2026)", () => {
   const SURE = 5; // mm entre tout texte et le bord FINI (fond perdu de 1,5 mm déduit)
   // Le paiement (S17) est pour l'apporteur seul : jamais chez l'imprimeur, A4 exact, sans fond perdu.
-  for (const cle of TOUTES.filter((c) => c !== "paiement"))
+  for (const cle of TOUTES.filter((c) => !c.startsWith("paiement")))
     for (const [nom, id] of [
       ["nom court", ID],
       ["nom et e-mail très longs", LONG],
