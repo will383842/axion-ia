@@ -186,8 +186,13 @@ async function Personnes({
             description="Rien à afficher pour le moment."
           />
         ) : (
-          <div className="relative overflow-hidden">
-            <TableauInterdictions lignes={liste.lignes} peutEcrire={peutEcrire} vue={vue} />
+          <div className={consoleDessinActif() ? "" : "relative overflow-hidden"}>
+            <TableauInterdictions
+              lignes={liste.lignes}
+              peutEcrire={peutEcrire}
+              vue={vue}
+              dessin={consoleDessinActif()}
+            />
           </div>
         )}
       </div>

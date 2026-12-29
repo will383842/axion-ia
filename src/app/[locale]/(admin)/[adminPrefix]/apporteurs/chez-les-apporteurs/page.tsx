@@ -66,7 +66,12 @@ export default async function ChezLesApporteursPage({
         title="Chez les apporteurs"
         description="Ce que chaque apporteur signé a chez lui : code du QR, photo, dernière visite de son espace."
       />
-      <AdminCard as="section">
+      <AdminCard
+        as="section"
+        {...(consoleDessinActif()
+          ? { className: "border-0! bg-transparent! p-0! shadow-none!" }
+          : {})}
+      >
         <p>On ne suit pas encore quelle fiche a été téléchargée.</p>
         {lecture.etat === "indisponible" ? (
           <p className="admin-alert admin-alert-warning" role="status">

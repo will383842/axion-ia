@@ -59,12 +59,13 @@ export function ListeChezDessin({
                 <span className="doux block">
                   Dernière visite :{" "}
                   {!visite ? "—" : l.derniereVisite ? date(l.derniereVisite) : "jamais venu"}
+                  {" · "}
+                  {photo ? LIBELLE_PHOTO[l.photo] : "Photo : —"}
                 </span>
                 <span className="doux block">
                   Code du QR créé le : {qr ? date(l.premierQrLe) : "—"}
                   {qr && l.qrDesactiveLe ? ` · QR désactivé le ${date(l.qrDesactiveLe)}` : ""}
                 </span>
-                <span className="doux block">{photo ? LIBELLE_PHOTO[l.photo] : "Photo : —"}</span>
               </span>
               <span className="flex gap-2">
                 <Case icone={Smartphone} fait={visite && l.derniereVisite !== null} />
@@ -73,7 +74,7 @@ export function ListeChezDessin({
               </span>
               <Link
                 href={`/fr/${adminPrefix}/apporteurs/${l.id}/espace`}
-                className="admin-button admin-button-secondary"
+                className="admin-button-secondary"
               >
                 Voir son espace
                 <span className="sr-only"> de {nom}</span>

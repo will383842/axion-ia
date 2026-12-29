@@ -11,8 +11,10 @@ function Chiffre({
   icone: Icone,
   valeur,
   mot,
+  fond = "bg-[color:var(--cd-sable)]",
 }: {
   icone: LucideIcon;
+  fond?: string;
   valeur: number;
   mot: string;
 }): React.ReactElement {
@@ -20,7 +22,7 @@ function Chiffre({
     <div className="carte flex items-center gap-4 p-4">
       <span
         aria-hidden="true"
-        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-admin-md)] bg-[color:var(--cd-sable)]"
+        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-admin-md)] ${fond}`}
       >
         <Icone size={22} />
       </span>
@@ -52,8 +54,18 @@ export function ProvenanceDessin({
     <div className="grid gap-4">
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Chiffre icone={Inbox} valeur={total} mot="Candidatures, 90 jours" />
-        <Chiffre icone={PhoneCall} valeur={prioritaires} mot="Prioritaires" />
-        <Chiffre icone={Search} valeur={sansProvenance} mot="Sans provenance" />
+        <Chiffre
+          icone={PhoneCall}
+          valeur={prioritaires}
+          mot="Prioritaires"
+          fond="bg-[color:var(--cd-ambre-doux)]"
+        />
+        <Chiffre
+          icone={Search}
+          valeur={sansProvenance}
+          mot="Sans provenance"
+          fond="bg-[color:var(--cd-brique-doux)] text-[color:var(--cd-brique-fonce)]"
+        />
         <Chiffre icone={Users} valeur={canaux} mot="Canaux actifs" />
       </div>
       {sources.length === 0 ? null : (
@@ -99,7 +111,7 @@ export function ProvenanceDessin({
               <li key={mot} className="flex items-center gap-2">
                 <span
                   aria-hidden="true"
-                  className="h-3.5 w-3.5 rounded-[var(--radius-admin-md)] border border-[color:var(--cd-controle)]"
+                  className="h-3.5 w-3.5 rounded-[4px] border border-[color:var(--cd-controle)]"
                   style={{ background: fond }}
                 />
                 {mot}
