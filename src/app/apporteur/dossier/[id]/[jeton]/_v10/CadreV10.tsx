@@ -39,6 +39,8 @@ type PropsCadre = Parameters<typeof EspaceCadre>[0] & {
   titreDansLaVue?: boolean;
   /** La page est l'onglet « La Journée IA » : lui seul est alors marqué actif. */
   surJourneeIa?: boolean;
+  /** La page pose elle-même son titre (bandeau des dernières pages) : le cadre ne l'écrit pas. */
+  sansTitre?: boolean;
 };
 
 /** Le bandeau de tête foncé des maquettes : titre, une ligne, un geste, un dessin. */
@@ -609,7 +611,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
         id="contenu"
         className="mx-auto w-full max-w-5xl px-4 pt-6 pb-[calc(8rem+env(safe-area-inset-bottom))] text-[clamp(1.125rem,1.05rem+0.3vw,1.25rem)] max-[239px]:pb-6 min-[900px]:px-10 min-[900px]:pb-12 [&_#email-titre]:font-sans [&_#email-titre]:text-[22px] [&_#email-titre]:leading-tight [&_#email-titre]:font-extrabold"
       >
-        {p.titreDansLaVue ? null : p.bandeau ? (
+        {p.sansTitre || p.titreDansLaVue ? null : p.bandeau ? (
           <TeteBandeau titre={titre} sousTitre={sousTitre} {...p.bandeau} />
         ) : (
           <>

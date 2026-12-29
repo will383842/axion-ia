@@ -341,6 +341,45 @@ describe("tiroir « Pourquoi ce montant ? », pièces déposées", () => {
   });
 });
 
+describe("prime facturée par la personne : la carte et son tiroir suivent SON contrat", () => {
+  const rendu = (etat: "facture_a_envoyer" | "facture_a_controler", auDix: boolean) => {
+    const base = vue([ligne("0001")]).entreprises[0]!.commissions[0]!;
+    const c = {
+      ...base,
+      etat,
+      prime: true,
+      numeroFacture: null,
+      factureLe: null,
+      echeanceLe: null,
+    };
+    const html = renderToStaticMarkup(
+      <ul>
+        <LigneCommission c={c as never} entreprise={null} contexte={contexte} auDix={auDix} />
+      </ul>,
+    );
+    const i = html.indexOf("<details");
+    return [texte(html.slice(0, i)), texte(html.slice(i))];
+  };
+  it.each(["facture_a_envoyer", "facture_a_controler"] as const)(
+    "%s, jusqu'à la 2.12 : 30 jours",
+    (etat) => {
+      for (const t of rendu(etat, false)) expect(t).toContain("30 jours après sa réception");
+    },
+  );
+  it("2.13, facture à envoyer : le 10 du mois qui suit, jamais 30 jours", () => {
+    for (const t of rendu("facture_a_envoyer", true)) {
+      expect(t).toContain("au plus tard le 10 du mois qui suit sa réception");
+      expect(t).not.toContain("30 jours");
+    }
+  });
+  it("2.13, facture déjà reçue : le délai du contrat, aucune date", () => {
+    for (const t of rendu("facture_a_controler", true)) {
+      expect(t).toContain("dans le délai prévu par votre contrat");
+      expect(t).not.toMatch(/30 jours|le 10 du mois/);
+    }
+  });
+});
+
 describe("carte d'un mois versé", () => {
   const rendreFactures = (dates: string[], releves: ReleveDeLEspace[] = [], le = MAINTENANT) =>
     texte(
