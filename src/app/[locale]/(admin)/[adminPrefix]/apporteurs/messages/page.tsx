@@ -23,8 +23,6 @@ import {
   type MessageDeLaPage,
 } from "@/features/apporteurs-reseau/messages-recus";
 import { erreurNeutre } from "@/features/apporteurs-reseau/nom-erreur-neutre";
-import { decryptPii } from "@/lib/pii-crypto";
-import { prisma } from "@/lib/prisma";
 import { gardePage } from "@/server/auth/garde-page";
 import { peutAgirSurLesApporteurs, peutOuvrirDossierApporteur } from "@/server/auth/habilitations";
 
@@ -41,23 +39,6 @@ const quand = (d: Date) =>
     minute: "2-digit",
     timeZone: "Europe/Paris",
   });
-
-async function lire(repondus: boolean) {
-  const vue = await lireMessagesDeLaPage(repondus);
-  const fiches = vue.lignes.length
-    ? await prisma.apporteurReseau.findMany({
-        where: { id: { in: [...new Set(vue.lignes.map((l) => l.apporteurId))] } },
-        select: { id: true, prenom: true, nom: true },
-      })
-    : [];
-  const noms = new Map(
-    fiches.map((f) => [
-      f.id,
-      `${decryptPii(f.prenom) ?? ""} ${decryptPii(f.nom) ?? ""}`.trim() || "(sans nom)",
-    ]),
-  );
-  return { ...vue, noms };
-}
 
 export default async function MessagesPage({
   params,
@@ -81,7 +62,7 @@ export default async function MessagesPage({
     );
   const repondus = (await searchParams).vue === "repondus";
   const base = `/fr/${adminPrefix}/apporteurs`;
-  const lu = await lire(repondus).catch((err: unknown) => {
+  const lu = await lireMessagesDeLaPage(repondus).catch((err: unknown) => {
     Sentry.captureException(erreurNeutre(err, "apporteurs"), {
       tags: { action: "apporteurs-messages-page" },
     });
@@ -127,8 +108,8 @@ export default async function MessagesPage({
                 <Message
                   key={m.id}
                   m={m}
-                  nom={lu.noms.get(m.apporteurId) ?? "Fiche effacée"}
-                  fiche={lu.noms.has(m.apporteurId) ? `${base}/${m.apporteurId}` : null}
+                  nom={m.nom ?? "Fiche effacée"}
+                  fiche={m.nom === null ? null : `${base}/${m.apporteurId}`}
                   jours={Math.max(0, Math.floor((maintenant - m.recuLe.getTime()) / 86_400_000))}
                   peutAgir={peutAgir}
                 />

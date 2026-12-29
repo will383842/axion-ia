@@ -191,12 +191,14 @@ export default async function AvenantsPage({
       </div>
       {peutAgir ? (
         <Repli icone={Send} titre="Proposer à tous les éligibles">
-          {/* `key` : changer d'avenant repart d'un aperçu vide. */}
-          {contrat2_11Actif() ? (
-            <ProposerAvenantATous key={numero} numero={numero} />
-          ) : (
-            <ProposerAvenantATous />
-          )}
+          <div className="[&_button]:!h-auto [&_button]:!min-h-[44px] [&_button]:max-w-full [&_button]:!whitespace-normal">
+            {/* `key` : changer d'avenant repart d'un aperçu vide. */}
+            {contrat2_11Actif() ? (
+              <ProposerAvenantATous key={numero} numero={numero} />
+            ) : (
+              <ProposerAvenantATous />
+            )}
+          </div>
         </Repli>
       ) : null}
     </div>

@@ -265,6 +265,8 @@ export async function marquerMessageRepondu(
 export interface MessageDeLaPage {
   readonly id: string;
   readonly apporteurId: string;
+  /** Prénom et nom ; `null` quand la fiche n'existe plus. */
+  readonly nom: string | null;
   readonly source: "email" | "demande_aide";
   readonly recuLe: Date;
   readonly objet: string;
@@ -306,6 +308,18 @@ export async function lireMessagesDeLaPage(repondus: boolean): Promise<{
     prisma.apporteurMessageRecu.count({ where: sansReponse }),
     prisma.apporteurMessageRecu.count({ where: avecReponse }),
   ]);
+  const fiches = lues.length
+    ? await prisma.apporteurReseau.findMany({
+        where: { id: { in: [...new Set(lues.map((l) => l.apporteurId))] } },
+        select: { id: true, prenom: true, nom: true },
+      })
+    : [];
+  const noms = new Map(
+    fiches.map((f) => [
+      f.id,
+      `${decryptPii(f.prenom) ?? ""} ${decryptPii(f.nom) ?? ""}`.trim() || "(sans nom)",
+    ]),
+  );
   return {
     aRepondre: nbSans,
     repondus: nbAvec,
@@ -320,6 +334,7 @@ export async function lireMessagesDeLaPage(repondus: boolean): Promise<{
       return {
         id: l.id,
         apporteurId: l.apporteurId,
+        nom: noms.get(l.apporteurId) ?? null,
         source: l.source === SOURCE_DEMANDE_AIDE ? SOURCE_DEMANDE_AIDE : SOURCE_EMAIL,
         recuLe: l.receivedAt,
         objet: l.subject,
