@@ -19,7 +19,7 @@ import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 
 import { Coquille, EcranInvalide } from "../../Coquille";
-import { CorpsB } from "../../_v10/CorpsB";
+import { CorpsB } from "../../_communs/CorpsB";
 import { EspaceCadre } from "../../EspaceCadre";
 import { FormulaireSurLeSite } from "./FormulaireSurLeSite";
 import { MessageApresAccord } from "./MessageApresAccord";

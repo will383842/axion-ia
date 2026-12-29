@@ -21,7 +21,7 @@ import { lireApercu } from "@/features/apporteurs-reseau/page-equipe-apercu";
 import { pageEquipeDemandable } from "@/features/apporteurs-reseau/page-equipe-lecture";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 
-import { CorpsB } from "../../_v10/CorpsB";
+import { CorpsB } from "../../_communs/CorpsB";
 import { Coquille, EcranInvalide } from "../../Coquille";
 import { validerApercuAction } from "../actions-v2";
 import { TEXTES_MA_PAGE_V2 as T } from "../textes-v2";

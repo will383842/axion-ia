@@ -17,7 +17,7 @@ import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature";
 import { signalerErreurReseau } from "@/features/apporteurs-reseau/signaler";
 
-import { CorpsB } from "../../_v10/CorpsB";
+import { CorpsB } from "../../_communs/CorpsB";
 import { EspaceCadre } from "../../EspaceCadre";
 
 export const dynamic = "force-dynamic";

@@ -22,7 +22,7 @@ import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature";
 import { prisma } from "@/lib/prisma";
 
-import { CorpsB } from "../../../_v10/CorpsB";
+import { CorpsB } from "../../../_communs/CorpsB";
 import { Coquille } from "../../../Coquille";
 import { EspaceCadre } from "../../../EspaceCadre";
 import { accepterReglementAction } from "../../actions";
