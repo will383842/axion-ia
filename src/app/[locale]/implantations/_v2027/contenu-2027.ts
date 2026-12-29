@@ -53,7 +53,7 @@ export const ORDRE_REGIONS_HUB = [
   "corse",
 ] as const;
 
-/** Villes du hub, dans l'ordre de la maquette (Grenoble n'y est jamais). */
+/** Villes du hub, dans l'ordre de la maquette (le siège parmi les autres, jamais en tête). */
 export const VILLES_HUB = [
   "paris",
   "marseille",
@@ -72,13 +72,13 @@ export const VILLES_HUB = [
   "le-havre",
   "dijon",
   "angers",
+  "grenoble",
   "nimes",
   "clermont-ferrand",
   "le-mans",
   "aix-en-provence",
   "brest",
   "tours",
-  "limoges",
 ] as const;
 
 export const MOMENTS = [

@@ -8,7 +8,7 @@
 // aucune suppression, aucun changement d'URL.
 //
 // RÈGLE DE LA LISTE : commune de toute taille dont la fiche locale passe la porte
-// de qualité (`villePasseLaPorte`, `qualite-indexation.ts`) ; Grenoble à part.
+// de qualité (`villePasseLaPorte`, `qualite-indexation.ts`).
 // Les communes de 100 000 habitants ou plus (recensement INSEE porté par
 // `data/*.ts`) restent toutes dans la liste. Pas d'Ajaccio : la page Corse suffit.
 //
@@ -97,12 +97,30 @@ export const VILLES_INDEXEES: ReadonlySet<string> = new Set(VILLES_INDEXEES_SLUG
 
 /**
  * Villes dont la page existe et est indexée, mais qui ne sont JAMAIS citées dans le
- * maillage national : page France, pages régions hors Auvergne-Rhône-Alpes, pages
- * des autres villes, listes « nos villes » (règle de communication du 18/11/2026).
+ * maillage national. VIDE depuis le 28/12/2026 (décision du propriétaire, qui remplace
+ * la règle du 18/11/2026) : la ville du siège est citée parmi les autres, sans insister
+ * (voir `siegeJamaisEnTeteNiSeul`). Le mécanisme est gardé.
  */
-export const VILLES_HORS_MAILLAGE: ReadonlySet<string> = new Set(["grenoble"]);
+export const VILLES_HORS_MAILLAGE: ReadonlySet<string> = new Set<string>();
 
 /** True si la ville peut être citée dans les listes de maillage des AUTRES pages. */
 export function estCitableDansLeMaillage(slug: string): boolean {
   return !VILLES_HORS_MAILLAGE.has(slug);
+}
+
+/** La ville du siège, dans les listes de villes. */
+export const VILLE_DU_SIEGE = "grenoble";
+
+/**
+ * Règle d'affichage du 28/12/2026 : dans une liste de villes, le siège n'est ni en tête ni
+ * seul. En tête, il passe juste après la première ville (le reste garde son ordre) ; seul,
+ * il n'est pas listé. À appliquer AVANT de couper la liste.
+ */
+export function siegeJamaisEnTeteNiSeul<T>(
+  liste: ReadonlyArray<T>,
+  slugDe: (element: T) => string,
+): T[] {
+  const [premier, second, ...reste] = liste;
+  if (premier === undefined || slugDe(premier) !== VILLE_DU_SIEGE) return [...liste];
+  return second === undefined ? [] : [second, premier, ...reste];
 }
