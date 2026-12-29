@@ -10,6 +10,7 @@ const h = vi.hoisted(() => ({
   cap: 3,
   consommes: 0,
   autres: 0,
+  ecrits: 0,
   entrees: new Map<string, string>(),
   poses: [] as Array<{ jobId: string; delay: number }>,
   retires: [] as string[],
@@ -48,6 +49,7 @@ vi.mock("@/server/content-gen/queue/reportes-budget", () => ({
   lireReportesBudget: async (debut: Date) => ({
     total: (h.jobs ?? []).filter((j) => (j["createdAt"] as Date) < debut).length + h.autres,
     parType: {},
+    ecrits: h.ecrits,
   }),
 }));
 vi.mock("bullmq", () => ({
@@ -88,6 +90,7 @@ beforeEach(() => {
   h.cap = 3;
   h.consommes = 0;
   h.autres = 0;
+  h.ecrits = 0;
   h.entrees.clear();
   h.poses.length = 0;
   h.retires.length = 0;
@@ -111,6 +114,24 @@ describe("remettreEnFileReportes", () => {
     h.autres = 1;
     await remettreEnFileReportes("c1", MAINTENANT);
     expect(immediats()).toBe(1);
+  });
+
+  it("les reportés d'une autre campagne prennent aussi les jours SUIVANTS", async () => {
+    // Plafond atteint, et un jour entier de reportés d'une autre campagne déjà repris.
+    h.consommes = 3;
+    h.autres = 3;
+    await remettreEnFileReportes("c1", MAINTENANT);
+    // Rien demain : les 7 partent à partir d'après-demain, 3 par jour.
+    const jours = h.poses.map((p) => Math.floor((p.delay - 20 * 3_600_000) / 86_400_000) + 1);
+    expect(jours).toEqual([2, 2, 2, 3, 3, 3, 4]);
+  });
+
+  it("un reporté déjà commencé aujourd'hui n'est retiré qu'une fois, et pas de demain", async () => {
+    h.autres = 1;
+    h.ecrits = 1;
+    await remettreEnFileReportes("c1", MAINTENANT);
+    expect(immediats()).toBe(2);
+    expect(h.poses.filter((p) => p.delay > 0 && p.delay < 36 * 3_600_000)).toHaveLength(3);
   });
 
   it("plafond 1 : un seul article aujourd'hui", async () => {

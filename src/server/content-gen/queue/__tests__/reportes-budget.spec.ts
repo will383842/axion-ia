@@ -30,6 +30,38 @@ describe("reportés pour budget : déduits du volume du jour", () => {
     });
   });
 
+  it("filtres : pas d'article annulé, ni de campagne arrêtée, ni de boucle qualité", async () => {
+    findMany.mockResolvedValue([]);
+    await lireReportesBudget(DEBUT);
+    expect(findMany.mock.calls[0]![0].where).toEqual({
+      createdAt: { lt: DEBUT },
+      status: { not: "cancelled" },
+      OR: [
+        {
+          startedAt: { gte: DEBUT },
+          OR: [
+            { errorMessage: { startsWith: "report_plafond_" } },
+            { qualityImprovementAttempts: 0 },
+          ],
+        },
+        {
+          status: "queued",
+          errorMessage: { startsWith: "report_plafond_" },
+          OR: [
+            { campaignId: null },
+            {
+              campaign: {
+                status: { in: ["running", "scheduled", "completed"] },
+                archivedAt: null,
+              },
+            },
+          ],
+        },
+      ],
+      NOT: { retryCount: { gt: 0 }, updatedAt: { gte: DEBUT } },
+    });
+  });
+
   it("10 reportés et plafond 15 : 5 créations au plus", async () => {
     findMany.mockResolvedValue(
       Array.from({ length: 10 }, (_, i) => ({
