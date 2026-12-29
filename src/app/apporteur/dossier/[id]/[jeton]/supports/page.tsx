@@ -17,6 +17,8 @@ import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupt
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { afficheJourneeIaActive } from "@/features/apporteurs-reseau/supports/affiche-journee-ia-donnees";
 import { lireFlyersPourVue } from "@/features/apporteurs-reseau/supports/flyers-2027/vue";
+import { cleGuide } from "@/features/apporteurs-reseau/supports/guides/textes";
+import { guidesActifs } from "@/features/apporteurs-reseau/supports/interrupteur-guides";
 import { supportsFichesActifs } from "@/features/apporteurs-reseau/supports/interrupteur";
 import { kitReseauxActif } from "@/features/apporteurs-reseau/supports/interrupteur-kit-reseaux";
 import { lireKitPourVue } from "@/features/apporteurs-reseau/supports/kit-pour-vue";
@@ -62,6 +64,18 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
 /** Le code du QR, créé ici aussi quand la carte de visite est éteinte. */
 async function codeFlyers(id: string, code: string | null): Promise<string | null> {
   return code ?? (await assurerCodeCarte(id).catch(() => null));
+}
+
+/** Les guides « Pour moi » : le nom des textes types, et le guide ouvert par `?guide=`. */
+async function guidesDe(
+  dossier: { prenom: string; nom: string },
+  searchParams: PageProps["searchParams"],
+) {
+  const brut = (await searchParams).guide;
+  return {
+    nom: `${dossier.prenom} ${dossier.nom}`.trim(),
+    ouvert: cleGuide(Array.isArray(brut) ? brut[0] : brut),
+  };
 }
 
 export default async function MesSupportsPage({ params, searchParams }: PageProps) {
@@ -126,6 +140,7 @@ export default async function MesSupportsPage({ params, searchParams }: PageProp
           kitReseaux: kitReseauxActif(),
           ...(kitReseauxActif() ? await lireKitPourVue(dossier.id, dossier.prenom) : {}),
           afficheJourneeIa: await afficheJourneeIaActive(),
+          ...(guidesActifs() ? { guides: await guidesDe(dossier, searchParams) } : {}),
           // Flyers 2027 : le QR est le lien de la carte ; sans code (table absente), pas de flyers.
           flyers: await codeFlyers(dossier.id, code).then((c) =>
             c ? lireFlyersPourVue(dossier, c) : null,

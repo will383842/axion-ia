@@ -9,6 +9,7 @@ import {
   fichesCorrespondantes,
 } from "@/features/apporteurs-reseau/supports/catalogue";
 import type { DonneesFlyers } from "@/features/apporteurs-reseau/supports/flyers-2027/vue";
+import type { CleGuide } from "@/features/apporteurs-reseau/supports/guides/textes";
 import { KIT_RESEAUX } from "@/features/apporteurs-reseau/supports/kit-reseaux-textes";
 import type { KitPersonne } from "@/features/apporteurs-reseau/supports/reseaux";
 
@@ -21,6 +22,7 @@ import { BienImprimer } from "./supports/BienImprimer";
 import { CarteDeVisite, type DonneesCarte } from "./supports/CarteDeVisite";
 import { CarteFicheVedette } from "./supports/CarteFicheVedette";
 import { CarteFlyer, CarteFlyerVedette } from "./supports/CarteFlyer";
+import { BlocGuides, VueGuide } from "./supports/Guides";
 import { CarteSupport } from "./supports/CarteSupport";
 import { TEXTES_SUPPORTS as T } from "./textes-v10/supports";
 
@@ -39,6 +41,8 @@ export interface PropsVuePourMesClientsV10 {
   readonly afficheJourneeIa?: boolean;
   /** Les flyers 2027 au nom de la personne ; absents en console. */
   readonly flyers?: DonneesFlyers | null;
+  /** Les guides « Pour moi » (`APPORTEUR_GUIDES_ENABLED`) ; absents : éteint. */
+  readonly guides?: { readonly nom: string; readonly ouvert: CleGuide | null };
 }
 
 const PILULE = "sb-onglet text-[18px] font-bold";
@@ -54,7 +58,11 @@ export async function VuePourMesClientsV10({
   kitRaison = "indisponible",
   afficheJourneeIa = false,
   flyers = null,
+  guides,
 }: PropsVuePourMesClientsV10): Promise<React.JSX.Element> {
+  if (guides?.ouvert) {
+    return VueGuide({ ctx, cle: guides.ouvert, nom: guides.nom, kitReseaux });
+  }
   const recherche = q.trim();
   // Les flyers 2027 remplacent les anciennes fiches à remettre : restent les fiches « Pour moi » et, tant que le
   // flyer La Journée IA n'est pas proposé (réglage des prix éteint, ou pas de téléphone), l'affiche à son nom.
@@ -89,7 +97,8 @@ export async function VuePourMesClientsV10({
 
   // Sans recherche : un panneau par onglet, sans JavaScript (l'onglet ouvert est celui de l'ancre, voir la feuille de style).
   const onglets = recherche === "";
-  const vuePourMoi = pourMoi.length > 0;
+  const montreGuides = guides !== undefined && recherche === "";
+  const vuePourMoi = pourMoi.length > 0 || montreGuides;
 
   return (
     <div data-supports-v10="" data-onglets={onglets ? "" : undefined}>
@@ -264,6 +273,7 @@ export async function VuePourMesClientsV10({
                   <CarteSupport key={f.cle} fiche={f} ctx={ctx} />
                 ))}
               </ul>
+              {montreGuides ? <BlocGuides ctx={ctx} /> : null}
             </Bloc>
           </section>
         </div>
