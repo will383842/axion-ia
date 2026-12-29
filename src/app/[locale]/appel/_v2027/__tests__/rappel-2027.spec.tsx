@@ -21,9 +21,9 @@ const appel = (jours: CalendlyAvailabilityDay[] | null, allume: boolean) =>
   renderToStaticMarkup(
     <>
       {CorpsAppel2027({
-        porte: "echange",
+        porte: "rendez-vous",
         jours,
-        parametresCreneau: parametresDeLaPorte("echange", "accueil", SUIVI),
+        parametresCreneau: parametresDeLaPorte("rendez-vous", "accueil", SUIVI),
         suiteDesPortes: "",
         locale: "fr",
         ...(allume ? { actionRappel: action } : {}),

@@ -1,4 +1,5 @@
 /** `/fr/appel/rappel` : suite du formulaire « On vous rappelle » (saisie à corriger, ou demande enregistrée). */
+import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { cookies } from "next/headers";
@@ -7,12 +8,14 @@ import { notFound, redirect } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import { COOKIE_RAPPEL, lireRepriseRappel, rappelActif } from "@/lib/appel/rappel";
 
-import { metaRappel2027 } from "../_v2027/meta-2027";
 import { CorpsRappel2027 } from "../_v2027/Rappel";
 import { demanderUnRappel } from "./actions";
 
 export const dynamic = "force-dynamic";
-export const metadata = metaRappel2027;
+export const metadata: Metadata = {
+  title: { absolute: "On vous rappelle | Axion-IA.com" },
+  robots: { index: false, follow: true },
+};
 
 interface Props {
   params: Promise<{ locale: string }>;
