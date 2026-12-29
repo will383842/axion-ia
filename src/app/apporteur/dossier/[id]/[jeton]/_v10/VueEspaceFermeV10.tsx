@@ -140,10 +140,10 @@ function Depots({
   contexte: { id: string; jeton: string };
 }) {
   // Contrat terminé : seule la vigilance reste admise, comme côté serveur (`depotAutorise`).
-  const offertes = PIECES_VIGILANCE.filter((t) => depotAutorise(dossier.statut, t));
+  const aDeposer = PIECES_VIGILANCE.filter((t) => depotAutorise(dossier.statut, t));
   return (
     <ul className="grid gap-3">
-      {offertes.map((t) => {
+      {aDeposer.map((t) => {
         const p = dossier.pieces.find((x) => x.type === t) ?? null;
         return (
           <DepotPiece
