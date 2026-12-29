@@ -202,7 +202,7 @@ describe("pièces qui bloquent un versement", () => {
         autofactureEmiseAt: null,
       }),
     ]);
-  const depots = (html: string) => html.match(/href="\/x\/documents#depot"/g)?.length ?? 0;
+  const depots = (html: string) => html.match(/href="\/x#depot"/g)?.length ?? 0;
 
   it("rien déposé : les deux pièces, et le lien de dépôt dans l'encart ET sur la ligne", () => {
     const html = rendreHtml(bloquee(), []);
@@ -213,18 +213,19 @@ describe("pièces qui bloquent un versement", () => {
     expect(depots(rendreHtml(bloquee()))).toBe(2);
   });
 
-  it("contrat terminé : le dépôt est sur l'accueil fermé, jamais sur « Mes documents » (réservée)", () => {
-    const html = renderToStaticMarkup(
+  it("contrat signé : le dépôt est dans « Mes documents » ; ouverte à lui seul, un résilié n'y va jamais", () => {
+    const signe = renderToStaticMarkup(
       <VueMesCommissionsV10
-        dossier={{ id: "a", prenom: "Test", pieces: [] }}
-        contexte={{ mode: "apporteur", id: "a", jeton: "j", base: "/x" }}
+        dossier={{ id: "d1", prenom: "Camille", pieces: [] }}
+        contexte={contexte}
         vue={bloquee()}
         releves={[]}
-        sousContrat={false}
+        sousContrat
       />,
     );
-    expect(html.match(/href="\/x#depot"/g)).toHaveLength(2);
-    expect(depots(html)).toBe(0);
+    expect(signe.match(/href="\/x\/documents#depot"/g)).toHaveLength(2);
+    expect(depots(signe)).toBe(0);
+    expect(rendreHtml(bloquee(), [])).not.toContain("/x/documents#depot");
   });
 
   it("une seule manque, ou est à renvoyer : elle seule est demandée", () => {
