@@ -61,6 +61,7 @@ import {
   type PortConnaissances,
 } from "./roles/connaissances";
 import {
+  CODE_DOSSIER_SANS_SOURCE,
   CODE_PEU_DE_SOURCES,
   CODE_REGLEMENTATION_SANS_SOURCE,
   avertissementSources,
@@ -812,9 +813,10 @@ async function lireConnaissances(
   }
 }
 
-/** Ce qui manque au dossier : avertissement de forme, et doute si le sujet est de loi sans aucun fait. */
+/** Ce qui manque au dossier : avertissement de forme ; doute si le dossier est vide ou le sujet de loi. */
 interface ManqueDeSources {
   readonly avertissement: string;
+  readonly dossierVide: boolean;
   readonly reglementaireSansFait: boolean;
 }
 
@@ -827,6 +829,17 @@ function noterManqueDeSources(liste: CorrectionARelire[], m: ManqueDeSources | n
     false,
     { motif: m.avertissement },
   );
+  if (m.dossierVide) {
+    const motif =
+      "Aucune source retenue : relire toute étude, tout client ou toute obligation affirmés";
+    noter(
+      liste,
+      { section: "global", probleme: CODE_DOSSIER_SANS_SOURCE, attendu: motif },
+      "collecteur",
+      true,
+      { motif },
+    );
+  }
   if (m.reglementaireSansFait) {
     const motif = "Sujet de loi ou de réglementation sans aucune source retenue : à relire";
     noter(
@@ -1324,6 +1337,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
     if (manque !== null) {
       manqueSources = {
         avertissement: manque,
+        dossierVide: faits.length === 0,
         reglementaireSansFait:
           faits.length === 0 && sujetReglementaire(structure.h1, brief.brief.motCle),
       };
@@ -2711,6 +2725,7 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
     if (manque !== null) {
       manqueSources = {
         avertissement: manque,
+        dossierVide: faits.length === 0,
         reglementaireSansFait: faits.length === 0 && sujetReglementaire(d.titre, d.motCle),
       };
       await journal("faits", `avertissement : ${manque}`);

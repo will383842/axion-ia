@@ -427,5 +427,8 @@ describe("consigne de marque : exemple chiffré sans mention de déplacement (es
     expect(REGLES_MARQUE_PROMPT).toContain("« déplacement compris »");
     expect(REGLES_MARQUE_PROMPT).toContain("« trajet inclus »");
     expect(REGLES_MARQUE_PROMPT).toContain("« temps total de reprise : 1 heure »");
+    expect(REGLES_MARQUE_PROMPT).toMatch(
+      /« Hypothèses de calcul : »[^.]*« temps total de reprise : 1 heure »/,
+    );
   });
 });
