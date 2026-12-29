@@ -4,11 +4,11 @@
   "description": "Exemple type : lors d'une réunion de club d'affaires, un membre propose à un autre d'être contacté au sujet de La Journée IA.",
   "h1": "Comment un membre de club d'affaires propose-t-il La Journée IA ?",
   "h1Accent": "club d'affaires",
-  "accroche": "Entre membres qui se connaissent, la confiance est déjà là ; venez, nous avons hâte de la découvrir avec vous.",
+  "accroche": "Un petit-déjeuner entre membres, et une idée passe à table.",
   "reponse": "Il demande en tête-à-tête à un autre membre s'il accepte d'être contacté par Axion-IA.com, sans en faire une offre du club. L'accord obtenu, il déclare l'établissement, puis l'équipe explique la journée.",
   "chapo": "Ce qui suit reste un exemple type, ce n'est pas un témoignage : aucun club n'est nommé ni visé.",
   "fil": "Un membre de club d'affaires",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "situation",
     "mots": ["La réunion du mois", "Un aparté", "Une recommandation"],

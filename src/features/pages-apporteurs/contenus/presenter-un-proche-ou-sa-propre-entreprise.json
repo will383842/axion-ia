@@ -4,7 +4,7 @@
   "description": "Entreprise d'un parent ou d'un ami, la vôtre, celle qui vous emploie, un client à vous : ce que le contrat permet de déclarer.",
   "h1": "Peut-on présenter un proche ou sa propre entreprise ?",
   "h1Accent": "proche",
-  "accroche": "Un cousin artisan, une amie gérante : parlez-nous d'eux sans gêne, nous regardons ensemble comment faire les choses proprement.",
+  "accroche": "Un cousin, une amie, un voisin : parlez-nous d'eux.",
   "reponse": "Oui, vous pouvez présenter l'entreprise d'un proche, en nous signalant ce lien. Votre société et celle de votre employeur restent des clients ordinaires, hors commission.",
   "chapo": "Les premiers noms qui viennent à l'esprit sont souvent les plus proches de vous. Voici comment traiter chacun.",
   "fil": "Proche ou propre entreprise",
@@ -369,7 +369,7 @@
     "texte": "Venez au rendez-vous avec le nom qui vous trotte dans la tête : nous faisons connaissance et clarifions ensemble la manière de le déclarer."
   },
   "avantages": [],
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "challenges": {
     "intertitre": "Un proche peut-il compter pour une prime ?",
     "accent": "prime",

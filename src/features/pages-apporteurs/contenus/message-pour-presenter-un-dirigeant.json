@@ -4,10 +4,10 @@
   "description": "Des modèles courts à adapter pour demander à un dirigeant son accord avant de transmettre ses coordonnées à Axion-IA.com.",
   "h1": "Quel message envoyer pour présenter un dirigeant ?",
   "h1Accent": "message",
-  "accroche": "Votre message reste coincé dans les brouillons. Venez, on cherche les mots ensemble, ceux qui vous ressemblent vraiment.",
+  "accroche": "Quelques mots sincères suffisent souvent à faire se rencontrer deux personnes.",
   "reponse": "Quelques lignes suffisent : pourquoi vous pensez à lui, ce qu'est La Journée IA, et la demande d'accord pour donner son nom. Le prix et les conditions restent l'affaire d'Axion-IA.com.",
   "fil": "Le message au dirigeant",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "bulles",
     "mots": ["Votre message", "Son accord"],

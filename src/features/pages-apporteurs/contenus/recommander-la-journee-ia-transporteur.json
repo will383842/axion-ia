@@ -4,10 +4,10 @@
   "description": "Coût d'une tournée, attentes non facturées, réception au quai : trois exemples types pour recommander La Journée IA à un transporteur.",
   "h1": "Comment recommander La Journée IA à un transporteur ?",
   "h1Accent": "transporteur",
-  "accroche": "Vous avez déjà partagé un café au dépôt à l'aube. La route avec nous commence aussi simplement.",
+  "accroche": "Un café au dépôt, et la route s'éclaire.",
   "reponse": "Interrogez l'exploitant sur ce qui lui coûte sans apparaître sur ses factures, comme l'attente à quai. S'il veut creuser, présentez-le à Axion-IA.com, qui se charge de tout détailler.",
   "fil": "Auprès d'un transporteur",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "plateforme",
     "mots": ["Tournée", "Quai", "Facture"],

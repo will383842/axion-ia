@@ -4,10 +4,10 @@
   "description": "Le chemin pour présenter des organisations à une société d'IA sans être technicien : les étapes, le partage des rôles et les conditions.",
   "h1": "Comment devenir apporteur d'affaires dans l'IA ?",
   "h1Accent": "l'IA",
-  "accroche": "L'informatique n'est pas votre tasse de thé, et tant mieux. Apportez votre sens des gens, la technique nous occupe.",
+  "accroche": "L'IA, c'est notre métier. Les rencontres, c'est le vôtre.",
   "reponse": "Vous repérez une organisation qui voudrait mieux travailler, vous la déclarez, puis Axion-IA.com la rencontre. La technique ne vous revient jamais : votre part est de faire se croiser les bonnes personnes.",
   "fil": "Apporteur dans l'IA",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "trajet",
     "mots": ["Repérer", "Déclarer", "Rencontrer", "Être payé"],

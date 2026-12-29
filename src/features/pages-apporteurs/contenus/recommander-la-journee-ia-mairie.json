@@ -4,10 +4,10 @@
   "description": "Demandes des habitants, actes, conseil municipal : comment aborder les services d'une mairie et la laisser mener son achat.",
   "h1": "Comment présenter La Journée IA à une mairie ?",
   "h1Accent": "mairie",
-  "accroche": "Vous saluez l'agent d'accueil par son prénom et connaissez la salle du conseil. Faisons connaissance, simplement.",
+  "accroche": "Toute la commune peut profiter d'une bonne rencontre.",
   "reponse": "Parlez à un responsable des services des demandes d'habitants, des actes et des séances à préparer. La mairie applique ensuite ses règles d'achat, sans que vous ayez à la guider.",
   "fil": "Auprès d'une mairie",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "guichet",
     "mots": ["Accueil", "Conseil", "Courrier"],

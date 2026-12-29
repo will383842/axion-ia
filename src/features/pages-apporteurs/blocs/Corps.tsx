@@ -58,7 +58,6 @@ export function Trame({
       <Corps depuis={depuis}>
         {avant}
         {sections[0]}
-        <Infographie slug={page.slug} />
         <Vitrine page={page} depuis={depuis} />
         {sections.slice(1, 2)}
         <Ambiance page={page} />
@@ -68,6 +67,7 @@ export function Trame({
         {sommaire ? null : premier}
         {sections.slice(5)}
         {sections.length >= SECTIONS_AVANT_RELANCE ? <Relance depuis={depuis} /> : null}
+        <Infographie slug={page.slug} />
         <Questions intertitre={page.questionsIntertitre ?? ""} questions={page.questions} />
         {sommaire ? premier : null}
         <Liens liens={page.liens} ouvertes={ctx.ouvertes} cas={ctx.cas} />

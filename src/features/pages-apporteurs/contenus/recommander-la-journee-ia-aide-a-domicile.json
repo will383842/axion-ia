@@ -4,10 +4,10 @@
   "description": "Plannings, absences, heures non faites : parlez du bureau à un service d'aide à domicile, jamais des personnes accompagnées.",
   "h1": "Présenter La Journée IA à un service d'aide à domicile",
   "h1Accent": "domicile",
-  "accroche": "Vous connaissez ceux qui refont le planning au petit matin. Venez nous en parler, avec délicatesse et simplicité.",
+  "accroche": "Elles prennent soin des autres. Prenez soin d'elles.",
   "reponse": "Parlez des plannings qui sautent et des heures prévues qui ne se font pas. L'accompagnement des personnes reste hors de la conversation, et il vaut mieux le dire d'entrée.",
   "fil": "Auprès d'une aide à domicile",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "tournee",
     "mots": ["Planning", "Tournée", "Absences"],

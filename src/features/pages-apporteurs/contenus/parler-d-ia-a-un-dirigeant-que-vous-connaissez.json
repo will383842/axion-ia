@@ -4,10 +4,10 @@
   "description": "Une question sur une tâche qui lui pèse, quelques mots à éviter et le bon moment pour proposer un échange avec Axion-IA.com.",
   "h1": "Comment parler d'IA à un dirigeant que vous connaissez ?",
   "h1Accent": "IA",
-  "accroche": "Entre amis, pas de discours savant : une question sincère sur sa semaine, et la conversation s'ouvre toute seule.",
+  "accroche": "Une question sur sa semaine, et la conversation s'envole.",
   "reponse": "Partez d'une tâche qui lui prend du temps, pas de la technique. Une seule question suffit, puis vous proposez un échange avec Axion-IA.com.",
   "fil": "Parler d'IA",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "bulles",
     "mots": ["Une tâche", "Une question"],

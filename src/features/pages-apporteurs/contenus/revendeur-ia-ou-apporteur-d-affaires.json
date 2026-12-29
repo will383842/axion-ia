@@ -4,10 +4,10 @@
   "description": "Qui fixe le prix, qui vend, qui facture et qui répond après la vente : les rôles du revendeur et de l'apporteur d'affaires face au client.",
   "h1": "Revendeur IA ou apporteur d'affaires : quelle différence ?",
   "h1Accent": "différence",
-  "accroche": "Entre vendre et recommander, chacun cherche sa place : la vôtre mérite une conversation tranquille avec nous.",
+  "accroche": "Vendre ou présenter : prenez la place qui vous ressemble.",
   "reponse": "En général, un revendeur vend en son nom et porte le service auprès du client. L'apporteur présente une organisation, puis la société qui vend fait le reste.",
   "fil": "Revendeur ou apporteur",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "deux-cartes",
     "mots": ["Revendre", "Présenter"],

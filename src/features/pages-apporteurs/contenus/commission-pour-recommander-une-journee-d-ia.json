@@ -4,10 +4,10 @@
   "description": "Recommander une journée d'IA à une entreprise contre une commission porte un nom : l'apport d'affaires. Ce que cela suppose et quand c'est payé.",
   "h1": "Une commission pour recommander une journée d'IA ?",
   "h1Accent": "recommander",
-  "accroche": "Vous avez le conseil généreux et l'oreille attentive. Ce réflexe d'ami peut devenir une activité, avec nous à vos côtés.",
+  "accroche": "Une recommandation sincère mérite mieux qu'un simple merci.",
   "reponse": "Oui, et cette activité a un nom : l'apport d'affaires. Elle commence par un contrat signé avec un SIREN actif, puis une entreprise déclarée.",
   "fil": "Commission de recommandation",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "pieces",
     "mots": ["Un nom pour ce geste", "Un contrat d'abord"],

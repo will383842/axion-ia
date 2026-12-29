@@ -4,7 +4,7 @@
   "description": "Remplissage, demandes de groupes, chambres à préparer, arrivées à la réception : des sujets concrets pour parler de La Journée IA à un hôtelier.",
   "h1": "Comment présenter La Journée IA à un hôtelier ?",
   "h1Accent": "hôtelier",
-  "accroche": "Vous avez vos habitudes à la réception et un mot gentil pour chacun. Bienvenue, vous êtes notre genre.",
+  "accroche": "Vous avez vos habitudes ici. Laissez une belle adresse.",
   "reponse": "Abordez l'hébergement : les tarifs selon les dates, les groupes, les chambres à tenir prêtes et l'accueil. Si le sujet lui parle, proposez de le présenter à Axion-IA.com, qui s'occupe ensuite de tout l'échange.",
   "chapo": "Un hôtelier ne s'arrête jamais à une seule tâche : la réception sonne pendant qu'il regarde son planning. Parlez-lui de moments précis de sa journée.",
   "fil": "Auprès d'un hôtelier",
@@ -514,5 +514,5 @@
     "texte": "Racontez-nous cette adresse où vous posez vos valises. Autour d'un rendez-vous, on se présente, et vos questions sur la commission sont les bienvenues."
   },
   "avantages": [],
-  "misAJour": "2026-12-27"
+  "misAJour": "2026-12-29"
 }

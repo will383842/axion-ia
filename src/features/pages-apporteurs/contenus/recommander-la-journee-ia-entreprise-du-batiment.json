@@ -4,10 +4,10 @@
   "description": "Chantiers menés de front, sous-traitants, heures chiffrées, travaux en plus : de quoi parler à la direction d'une entreprise du bâtiment.",
   "h1": "Présenter La Journée IA à une entreprise du bâtiment",
   "h1Accent": "bâtiment",
-  "accroche": "Chantier le jour, paperasse le soir : vos amis du bâtiment vous le disent. Venez en causer avec nous.",
+  "accroche": "Vos amis du bâtiment construisent. Aidez-les à respirer le soir.",
   "reponse": "Partez du bureau et des conducteurs de travaux : plannings, pièces des sous-traitants, heures, factures. Si le dirigeant se reconnaît, proposez qu'Axion-IA.com prenne contact avec lui.",
   "fil": "Auprès du bâtiment",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "chantier",
     "mots": ["Chantier", "Planning", "Facture"],

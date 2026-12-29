@@ -4,10 +4,10 @@
   "description": "Agenda, fauteuils libres, stocks : de quoi parler à un cabinet dentaire sans jamais toucher au soin ni aux dossiers des patients.",
   "h1": "Comment présenter La Journée IA à un cabinet dentaire ?",
   "h1Accent": "dentaire",
-  "accroche": "Vous plaisantez volontiers avec la secrétaire en arrivant. Ce lien tout simple peut rendre service au cabinet.",
+  "accroche": "Un sourire à l'accueil, et une bonne idée à partager.",
   "reponse": "Parlez du secrétariat et de l'intendance : l'agenda qui se troue, les commandes faites dans l'urgence. Laissez dehors le soin et les dossiers des patients, et dites-le avant tout le reste.",
   "fil": "Auprès d'un cabinet dentaire",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "cabinet",
     "mots": ["Agenda", "Rappels", "Stocks"],

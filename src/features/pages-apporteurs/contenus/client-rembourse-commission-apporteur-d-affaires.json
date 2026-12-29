@@ -4,10 +4,10 @@
   "description": "Quand la commission d'un apporteur est-elle due chez Axion-IA.com : au paiement complet de la facture par le client, avec un décompte écrit.",
   "h1": "Apporteur d'affaires : quand la commission est-elle due ?",
   "h1Accent": "due",
-  "accroche": "Les règles du paiement méritent d'être dites en face. Venez, nous les regardons ensemble, tranquillement.",
+  "accroche": "Des règles claires dès le départ, et l'esprit tranquille.",
   "reponse": "La commission est due quand le client a payé toute sa facture. La société établit alors la facture à votre nom, et toutes les conditions sont écrites dans votre contrat.",
   "fil": "Quand la commission est due",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "pieces",
     "mots": ["Facture émise", "Facture payée", "Commission due"],

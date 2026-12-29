@@ -4,10 +4,10 @@
   "description": "Forfait ou pourcentage pour un apporteur d'affaires : ce que chaque calcul permet de prévoir, et sur quelle vente chacun porte chez Axion-IA.com.",
   "h1": "Commission fixe ou pourcentage : laquelle choisir ?",
   "h1Accent": "pourcentage",
-  "accroche": "Les calculs vous donnent le tournis, et cela se comprend. Installez-vous, nous les regardons ensemble, avec des mots de tous les jours.",
+  "accroche": "Un montant fixe d'un côté, une part de l'autre : les deux comptent.",
   "reponse": "Aucune n'est meilleure en soi : le forfait se connaît d'avance, le pourcentage suit la taille de la vente. Chez Axion-IA.com les deux existent, chacun sur une vente différente, et vous n'avez pas à choisir.",
   "fil": "Forfait ou pourcentage",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "balance",
     "mots": ["Montant connu", "Part du prix"],

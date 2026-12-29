@@ -4,11 +4,11 @@
   "description": "Vente, gestion locative, copropriété : les sujets à évoquer avec le dirigeant d'une agence avant de le présenter pour La Journée IA.",
   "h1": "Présenter La Journée IA à une agence immobilière",
   "h1Accent": "agence immobilière",
-  "accroche": "Le responsable de l'agence du coin jongle avec les clés et les relances : vous pouvez lui tendre la main.",
+  "accroche": "Derrière la vitrine, une équipe qui aimerait souffler un peu.",
   "reponse": "Abordez un tracas du bureau, comme un mandat qui expire sans rappel ou une fuite signalée trois fois. Demandez ensuite au dirigeant s'il accepte d'être présenté à Axion-IA.com.",
   "chapo": "Sous une même enseigne, il y a souvent plusieurs métiers. Chacun a ses dossiers, ses dates et ses relances.",
   "fil": "Auprès d'une agence immobilière",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "magasin",
     "mots": ["Vente", "Location", "Copropriété"],

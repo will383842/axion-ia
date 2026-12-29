@@ -4,10 +4,10 @@
   "description": "Reconnaître une entreprise qui cherche des apporteurs d'affaires, savoir où lire ses offres et ce qu'Axion-IA.com propose partout en France.",
   "h1": "Quelles entreprises recherchent des apporteurs d'affaires ?",
   "h1Accent": "recherchent",
-  "accroche": "Vous cherchez une maison où déposer vos bons contacts. Poussez la porte, regardez autour, et faites-vous une idée.",
+  "accroche": "Vous cherchez une équipe accueillante. La porte est ouverte.",
   "reponse": "Pensez d'abord aux sociétés qui vendent à d'autres organisations une prestation décidée après une rencontre. Axion-IA.com en fait partie, partout en France.",
   "fil": "Qui recherche des apporteurs",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "immeubles",
     "mots": ["Offre", "Public", "Contrat", "Contact"],

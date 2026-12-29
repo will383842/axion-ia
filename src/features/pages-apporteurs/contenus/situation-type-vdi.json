@@ -4,11 +4,11 @@
   "description": "Exemple type d'un VDI : parmi ses hôtes et ses relations, un dirigeant parle de paperasse. Voici comment la présentation se déroule.",
   "h1": "Comment un VDI présente-t-il une entreprise ?",
   "h1Accent": "entreprise",
-  "accroche": "Vous savez mettre à l'aise autour d'une table basse : ce talent-là est le bienvenu chez nous aussi.",
+  "accroche": "Une cliente fidèle, son entreprise, et votre idée au bon moment.",
   "reponse": "Un VDI présente une entreprise quand une de ses relations, qui y décide, accepte d'être contactée au sujet de l'IA. La déclaration tient en un formulaire, et la société conduit seule la suite des échanges.",
   "chapo": "La scène qui suit est un exemple type, ce n'est pas un témoignage : aucune personne réelle n'y est décrite.",
   "fil": "Un VDI présente une entreprise",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "situation",
     "mots": ["Une réunion à domicile", "Une confidence", "Un formulaire"],

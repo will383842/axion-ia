@@ -4,11 +4,11 @@
   "description": "Déclarer une entreprise, laisser Axion-IA.com mener le rendez-vous, suivre la signature, recevoir la commission. Partout en France, sans frais d'entrée.",
   "h1": "Comment fonctionne l'apport d'affaires, étape par étape ?",
   "h1Accent": "fonctionne",
-  "accroche": "Vous aimez voir le chemin avant de vous mettre en route. Nous vous le montrons, étape après étape.",
+  "accroche": "Vous faites le premier pas. Notre équipe fait le chemin.",
   "reponse": "Vous déclarez une structure avec l'accord de votre interlocuteur, Axion-IA.com conduit ensuite le rendez-vous, le devis et la facture. Votre commission suit le règlement complet de la commande.",
   "fil": "Le déroulé de l'apport",
   "publieLe": "2026-12-27",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "trajet",
     "mots": ["Déclaration", "Rendez-vous", "Signature", "Règlement"],

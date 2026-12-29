@@ -4,10 +4,10 @@
   "description": "Heures oubliées, pièces attendues, échéances : ouvrir la discussion avec un associé, en sachant que c'est le cabinet que vous présentez.",
   "h1": "Comment présenter La Journée IA à un cabinet d'avocats ?",
   "h1Accent": "avocats",
-  "accroche": "Entre confrères, clients et amis, vous savez écouter avec tact. C'est exactement la qualité que nous aimons accueillir.",
+  "accroche": "Votre tact ouvre des portes que d'autres ne voient pas.",
   "reponse": "Vous présentez le cabinet à Axion-IA.com comme acheteur, sans transmettre le nom d'aucun de ses clients. Ouvrez le sujet par le temps qui échappe à la facture : chercher une pièce, réclamer un document, surveiller une date.",
   "fil": "Auprès d'un cabinet d'avocats",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "cabinet",
     "mots": ["Dossiers", "Délais", "Honoraires", "Pièces"],

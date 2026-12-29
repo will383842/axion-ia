@@ -4,10 +4,10 @@
   "description": "Pièces attendues, formalités en suspens : comment parler à une étude notariale sans demander un dossier ni citer un de ses clients.",
   "h1": "Comment présenter La Journée IA à une étude notariale ?",
   "h1Accent": "notariale",
-  "accroche": "Vous savez la patience qu'exige une signature. Si l'étude vous est familière, nous serons ravis de vous accueillir.",
+  "accroche": "Une étude de confiance écoute les gens de confiance.",
   "reponse": "Parlez des pièces qu'on attend et des formalités qu'on suit, jamais du contenu d'un acte. Ne citez aucun client de l'étude et n'acceptez aucun dossier, même pour illustrer.",
   "fil": "Auprès d'une étude notariale",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "cabinet",
     "mots": ["Pièces", "Formalités", "Étude"],

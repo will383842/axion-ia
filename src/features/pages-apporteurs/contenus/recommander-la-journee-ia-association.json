@@ -4,10 +4,10 @@
   "description": "Adhésions, plannings, assemblée : comment aborder une association qui a des salariés, et trouver qui peut y décider d'un achat.",
   "h1": "Comment présenter La Journée IA à une association ?",
   "h1Accent": "association",
-  "accroche": "Vous aimez cette association et les gens qui la font tourner. Faites-leur connaître La Journée IA, en ami.",
+  "accroche": "Vous croyez à cette association. Donnez-lui un bel élan.",
   "reponse": "Commencez par chercher qui décide, puis parlez des adhésions, des plannings et de l'assemblée. Visez une structure qui a des salariés ou une équipe au bureau.",
   "fil": "Auprès d'une association",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "cabinet",
     "mots": ["Bureau", "Bénévoles", "Assemblée"],

@@ -4,10 +4,10 @@
   "description": "Une méthode papier et crayon en cinq étapes : faire sa liste de dirigeants connus, la vérifier, la noter et choisir l'ordre des contacts.",
   "h1": "Comment trouver des entreprises à présenter ?",
   "h1Accent": "entreprises",
-  "accroche": "Votre feuille est encore vide, et c'est permis : installez-vous, on va la remplir de visages connus.",
+  "accroche": "Ouvrez votre téléphone : vos premières entreprises y sont déjà.",
   "reponse": "Commencez par vos relations personnelles : anciens collègues, voisins d'activité ou, si vous êtes indépendant, vos clients et fournisseurs. Salarié, écartez les contacts de votre employeur et préférez une liste courte à un fichier acheté.",
   "fil": "Trouver des entreprises",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "trajet",
     "mots": ["Votre liste", "Un nom après l'autre"],

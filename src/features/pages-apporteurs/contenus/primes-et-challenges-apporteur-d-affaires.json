@@ -4,10 +4,10 @@
   "description": "Ce qu'est un challenge d'apporteur chez Axion-IA.com : ce qui compte, où lire le règlement et en quoi il diffère de la commission.",
   "h1": "Primes et challenges : comment ça marche ?",
   "h1Accent": "challenges",
-  "accroche": "Un peu de jeu, beaucoup de bonne humeur : participez aux challenges quand ils vous tentent, regardez-les sinon.",
+  "accroche": "Des primes à gagner, des challenges à vivre ensemble.",
   "reponse": "Un challenge est une invitation libre, liée à des Journées IA facturées sur une période puis payées. Une prime peut s'ajouter à la commission selon un règlement propre, à lire dans votre espace.",
   "fil": "Primes et challenges",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "journee",
     "mots": ["Le règlement", "La période", "La facture", "Le paiement"],

@@ -4,7 +4,7 @@
   "description": "Cotisations, questions des adhérents, formations, renouvellements : comment parler de La Journée IA au responsable d'une fédération ou d'une union.",
   "h1": "Comment présenter La Journée IA à une fédération ?",
   "h1Accent": "fédération",
-  "accroche": "Réunions, élus, permanents : vous connaissez la maison. Partagez ce lien avec nous, en toute convivialité.",
+  "accroche": "Vous connaissez la maison. Apportez-lui une idée neuve.",
   "reponse": "Parlez des services rendus aux membres : cotisations, réponses, formations, renouvellements. Cherchez d'abord qui décide, puis proposez de présenter ce responsable à Axion-IA.com.",
   "chapo": "Une fédération vit par ses adhérents. Ce qui pèse sur son secrétariat se voit rarement de l'extérieur, et c'est pourtant là que la conversation commence.",
   "fil": "Auprès d'une fédération",
@@ -532,5 +532,5 @@
     }
   ],
   "avantages": [],
-  "misAJour": "2026-12-27"
+  "misAJour": "2026-12-29"
 }

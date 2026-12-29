@@ -4,10 +4,10 @@
   "description": "Comment reconnaître la bonne structure : des tâches qui reviennent, plusieurs personnes concernées, et les signes à observer avant d'en parler.",
   "h1": "À quelle entreprise proposer La Journée IA ?",
   "h1Accent": "entreprise",
-  "accroche": "Vous avez l'œil pour voir ce qui se répète au bureau. Venez nous raconter ce que vous remarquez.",
+  "accroche": "Regardez autour de vous : la bonne entreprise est peut-être voisine.",
   "reponse": "À une entreprise ou une structure où des tâches reviennent chaque semaine et occupent plusieurs personnes. La taille compte moins que ce signe.",
   "fil": "Quelle entreprise",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "reperes",
     "mots": ["Tâches répétées", "Plusieurs personnes"],

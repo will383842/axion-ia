@@ -4,11 +4,11 @@
   "description": "Choisissez un nombre de Journées IA payées et lisez le calcul de la commission d'apporteur : un exemple tiré du contrat, montants hors taxes.",
   "h1": "Que donne le simulateur de commissions d'apporteur d'affaires ?",
   "h1Accent": "simulateur",
-  "accroche": "Le calcul donne une idée ; la suite se passe entre personnes, et nous serions heureux de vous connaître.",
+  "accroche": "Imaginez vos prochaines rencontres, et ce qu'elles peuvent rapporter.",
   "reponse": "Le simulateur d'Axion-IA.com multiplie la commission prévue au contrat par le nombre de Journées IA payées choisi. Le résultat est un exemple de calcul, pas une prévision de vos gains.",
   "fil": "Le simulateur de commissions",
   "publieLe": "2026-12-27",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "recu",
     "mots": ["Une Journée IA réglée", "Des frais de mise en service réglés"],

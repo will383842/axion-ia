@@ -4,11 +4,11 @@
   "description": "Arrêts de machine, petites séries, client qui pèse lourd : des exemples types pour présenter La Journée IA à un dirigeant d'atelier de mécanique.",
   "h1": "Comment présenter La Journée IA à un atelier d'usinage ?",
   "h1Accent": "atelier d'usinage",
-  "accroche": "L'odeur d'huile de coupe, vous la connaissez. Les soucis du dirigeant aussi, alors parlons de lui ensemble.",
+  "accroche": "Des mains en or, et un bureau qui mérite mieux.",
   "reponse": "Partez d'un souci d'atelier, comme une machine qui s'arrête ou un client qui paie tard. Proposez ensuite au dirigeant d'être présenté à Axion-IA.com, sans lui parler de programmation.",
   "chapo": "Un sous-traitant de mécanique vit au rythme de ses machines et de ses donneurs d'ordre. C'est par là que la conversation démarre.",
   "fil": "Auprès d'un atelier d'usinage",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "atelier",
     "mots": ["Arrêts", "Petites séries", "Charge"],

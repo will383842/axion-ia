@@ -4,11 +4,11 @@
   "description": "Exemple type : en pleine mission, un dirigeant interroge sa consultante sur l'IA. Elle oriente, déclare l'entreprise et reste dans son métier.",
   "h1": "Que fait une consultante quand son client lui parle d'IA ?",
   "h1Accent": "parle d'IA",
-  "accroche": "Quand un client glisse « et l'IA, vous en pensez quoi », vous pouvez compter sur nous à vos côtés.",
+  "accroche": "Votre client vous demande votre avis sur l'IA. Vous souriez.",
   "reponse": "Une consultante peut dire qu'elle connaît une société qui traite ce sujet, et proposer au dirigeant d'être contacté. Elle garde sa mission intacte, car l'offre, le devis et la facture restent l'affaire d'Axion-IA.com.",
   "chapo": "Prenez ce récit pour ce qu'il est, un exemple type, ce n'est pas un témoignage : la mission décrite est imaginée.",
   "fil": "Une consultante et son client",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "situation",
     "mots": ["Comité de direction", "Question sur l'IA", "Relais à l'équipe"],

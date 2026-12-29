@@ -4,10 +4,10 @@
   "description": "Aucune liste d'appels ni volume exigé : vous présentez des dirigeants que vous connaissez déjà. Ce que le contrat attend, et ce qu'il n'attend pas.",
   "h1": "Faut-il démarcher pour être apporteur d'affaires ?",
   "h1Accent": "démarcher",
-  "accroche": "Sonner chez des inconnus vous donne des sueurs froides. Rassurez-vous : vos connaissances suffisent pour commencer chez nous.",
+  "accroche": "Aucun inconnu à appeler. Seulement des gens que vous aimez.",
   "reponse": "Non, pas au sens d'aller frapper chez des inconnus. Vous présentez des responsables que vous avez déjà rencontrés, et le contrat ne fixe aucun volume.",
   "fil": "Sans démarcher",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "carnet",
     "mots": ["Des gens connus", "Aucun volume"],

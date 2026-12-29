@@ -4,7 +4,7 @@
   "description": "Factures bloquées, rejets sur les marchés publics, échéances oubliées, renforts mal répartis : de quoi parler de La Journée IA à un dirigeant de la propreté.",
   "h1": "Présenter La Journée IA à une entreprise de nettoyage",
   "h1Accent": "nettoyage",
-  "accroche": "Vous saluez les agents le matin et connaissez leur dirigeant. Voilà un beau point de départ avec nous.",
+  "accroche": "Ils font briller les bureaux des autres. Éclairez le leur.",
   "reponse": "Parlez-lui de ce qui freine après le passage des agents : la facture, le contrat, l'organisation des absences. S'il veut en savoir plus, présentez-le à Axion-IA.com, qui mène la suite.",
   "chapo": "Une société de propreté travaille sur des sites dispersés, chez des clients qui ont chacun leurs exigences. Le bureau recolle les morceaux le soir.",
   "fil": "Auprès d'une entreprise de propreté",
@@ -487,5 +487,5 @@
     "texte": "Qui est ce dirigeant qui vous vient en tête ? Présentez-le-nous en rendez-vous, et profitez-en pour nous demander tout ce que vous voulez."
   },
   "avantages": [],
-  "misAJour": "2026-12-27"
+  "misAJour": "2026-12-29"
 }

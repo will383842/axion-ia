@@ -4,10 +4,10 @@
   "description": "Industrie, transport, vigne, cabinets : partez du milieu que vous connaissez pour choisir les questions à poser à un dirigeant.",
   "h1": "Dans quel secteur connaissez-vous des dirigeants ?",
   "h1Accent": "secteur",
-  "accroche": "Boulangerie, garage, mairie ou cabinet : quel que soit votre coin de métier, vous avez votre place parmi nous.",
+  "accroche": "Du marché à l'usine, chaque métier a sa bonne rencontre.",
   "reponse": "Choisissez le milieu où vous avez travaillé, acheté ou rendu service. Chaque page de métier propose des questions à poser et des exemples types à montrer.",
   "fil": "Par secteur d'activité",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "mosaique",
     "mots": ["Produire", "Transporter", "Rendre service", "Accueillir", "Administrer"],

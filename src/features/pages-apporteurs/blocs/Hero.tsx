@@ -1,7 +1,10 @@
-/** Héros en deux colonnes, le même pour tous les gabarits : texte et bouton d'abord, montage des outils ensuite. */
-import { LIGNE_LIEU, PASTILLES, SOUS_BOUTON } from "../apercus/mots";
-import { Montage } from "../apercus/Montage";
+/**
+ * Haut de page, le même pour tous les gabarits : la promesse et le bouton à gauche, la grande scène et la réponse
+ * directe à droite. Au téléphone, la scène passe devant par la feuille de style ; les liens gardent leur ordre.
+ */
+import { etiquettes, LIGNE_LIEU, SOUS_BOUTON } from "../apercus/mots";
 import { mentionReperes } from "../formules";
+import { SceneHumaine } from "../illustrations/SceneHumaine";
 import { AUTEUR, filAriane } from "../seo";
 import type { EntreeRegistre, PageApporteur } from "../types";
 import { Bouton } from "./Appel";
@@ -51,14 +54,22 @@ export function Hero({
           <Titre niveau={1} texte={page.h1} accent={page.h1Accent} />
           {page.accroche ? <p className="aa-accroche">{insecable(page.accroche)}</p> : null}
           <ul className="aa-past">
-            {PASTILLES(c).map((t) => (
-              <li key={t}>{t}</li>
+            {etiquettes(c).map((e) => (
+              <li key={e.suite}>
+                {e.fort ? <b>{insecable(e.fort)} </b> : null}
+                {e.suite}
+              </li>
             ))}
           </ul>
           <p className="aa-repere">{mentionReperes(c)}</p>
           <Bouton depuis={entree.depuis} clair={clair} />
           <p className="aa-sous">{SOUS_BOUTON}</p>
+        </div>
+        <div className="aa-hero-v">
+          <SceneHumaine slug={page.slug} />
           <p className="aa-reponse">{insecable(page.reponse)}</p>
+        </div>
+        <div className="aa-hero-b">
           {page.chapo ? <p className="aa-chapo">{insecable(page.chapo)}</p> : null}
           <p className="aa-lieu">{LIGNE_LIEU}</p>
           <p className="aa-maj">
@@ -66,7 +77,6 @@ export function Hero({
             <time dateTime={page.misAJour}>{dateLisible(page.misAJour)}</time>
           </p>
         </div>
-        <Montage />
       </div>
     </header>
   );

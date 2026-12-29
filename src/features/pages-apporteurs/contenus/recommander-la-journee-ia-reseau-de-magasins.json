@@ -4,10 +4,10 @@
   "description": "Promotions, remontées des points de vente, marge de chaque magasin : de quoi ouvrir la discussion avec la direction d'un réseau.",
   "h1": "Comment présenter La Journée IA à un réseau de magasins ?",
   "h1Accent": "magasins",
-  "accroche": "D'une boutique à l'autre, vous repérez la même corvée. Ce coup d'œil, nous aimons beaucoup.",
+  "accroche": "Une bonne idée pour une boutique, et toutes en profitent.",
   "reponse": "Partez d'une tâche qui se répète dans chaque point de vente, pas de la technique. Vous présentez la direction à Axion-IA.com, qui explique l'offre.",
   "fil": "Auprès d'un réseau de magasins",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "magasin",
     "mots": ["Rayon", "Caisse", "Siège"],

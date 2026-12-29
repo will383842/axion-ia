@@ -4,11 +4,11 @@
   "description": "Exemple type : un agent indépendant en tournée entend un besoin chez un acheteur et le signale à Axion-IA.com entre deux visites.",
   "h1": "Comment glisser une présentation dans sa tournée ?",
   "h1Accent": "tournée",
-  "accroche": "Vous qui roulez de porte en porte et serrez des mains toute la semaine, faites donc une halte ici.",
+  "accroche": "Une tournée ordinaire, un client curieux, et tout s'enchaîne.",
   "reponse": "L'agent indépendant pose une question au responsable visité, puis déclare l'entreprise si cette personne accepte d'être contactée. Sa gamme reste le sujet de la visite, et Axion-IA.com traite l'autre sujet de son côté.",
   "chapo": "Voyez ici un exemple type, ce n'est pas un témoignage : la tournée et ses étapes sont composées pour illustrer.",
   "fil": "La présentation en tournée",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "situation",
     "mots": ["Une étape prévue", "Une question en partant", "Une note dans la voiture"],

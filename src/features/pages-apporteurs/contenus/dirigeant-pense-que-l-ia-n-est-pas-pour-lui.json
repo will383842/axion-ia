@@ -4,10 +4,10 @@
   "description": "Votre contact juge que l'IA ne concerne pas son entreprise : une réponse calme, un exemple de son métier, et le moment de s'arrêter.",
   "h1": "« L'IA, ce n'est pas pour nous » : que répondre ?",
   "h1Accent": "nous",
-  "accroche": "Votre ami lève les yeux au ciel dès qu'on parle d'IA. Nous connaissons ce regard, et il reste sympathique.",
+  "accroche": "Il n'y croit pas encore. Une journée peut tout changer.",
   "reponse": "Ne cherchez pas à le faire changer d'avis : citez une tâche courante de son métier et proposez un premier échange. S'il maintient son refus, laissez le sujet de côté.",
   "fil": "Pas pour nous",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "mosaique",
     "mots": ["Son métier", "Un exemple"],

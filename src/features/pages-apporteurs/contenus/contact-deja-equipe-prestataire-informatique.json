@@ -4,10 +4,10 @@
   "description": "Un contact suivi par un prestataire peut tout de même être présenté : La Journée IA part des tâches des équipes, avec leurs outils habituels.",
   "h1": "Mon contact a déjà un prestataire informatique : que faire ?",
   "h1Accent": "prestataire",
-  "accroche": "Votre contact a un informaticien fidèle, tant mieux pour lui. Nous venons parler d'autre chose, en bons voisins.",
+  "accroche": "Son informaticien reste. Vous lui apportez autre chose.",
   "reponse": "Vous pouvez tout de même le présenter, avec son accord. La Journée IA part des tâches des équipes et de leurs outils habituels, un sujet différent du dépannage informatique.",
   "fil": "Déjà un prestataire",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "ecran",
     "mots": ["Outils gardés", "Équipes formées"],

@@ -53,24 +53,20 @@ export const TEMPS_DU_CHALLENGE = [
 /** Les cinq flyers 2027, dans l'ordre de lecture (rectos, `public/images/apporteurs/guide-communs`). */
 export const FLYERS = [
   {
-    fichier: "flyer-ce-que-l-ia-apporte",
-    alt: "Flyer « L'IA : que peut-elle vous rapporter ? »",
+    fichier: "services",
+    alt: "Flyer « Tous nos services, en une page » : La Journée IA, audit, formation, mise en place et dirigeants",
   },
   {
-    fichier: "flyer-formations",
-    alt: "Flyer « Formez avant de recruter. »",
+    fichier: "formation",
+    alt: "Flyer « Former vos équipes à l'IA » : trois niveaux, des durées, les métiers et les secteurs concernés",
   },
   {
-    fichier: "flyer-services",
-    alt: "Flyer « Où part votre argent ? »",
+    fichier: "audit",
+    alt: "Flyer « L'audit IA de votre entreprise » : audit ciblé ou stratégique et le déroulé en trois temps",
   },
   {
-    fichier: "flyer-automatisations",
-    alt: "Flyer « Une tâche vous coûte trop cher ? »",
-  },
-  {
-    fichier: "flyer-journee-ia",
-    alt: "Flyer de La Journée IA, « Nous transformons votre entreprise. », avec son prix",
+    fichier: "mise-en-place",
+    alt: "Flyer « Mettre l'IA au travail » : assistants, chatbot, CRM, documents, intégrations et formats de mission",
   },
 ] as const;
 
@@ -80,7 +76,7 @@ export const ETAPES_DU_FLYER = [
   "Déclarez l'entreprise qui dit oui",
 ] as const;
 
-export const NOTE_DES_FLYERS = `Aperçu des nouveaux flyers, noms fictifs. Contrat signé, ${
+export const NOTE_DES_FLYERS = `Noms fictifs. Contrat signé, ${
   APERCU_CARTE_AFFICHE ? "vos fiches et votre carte portent" : "vos fiches portent"
 } votre nom.`;
 

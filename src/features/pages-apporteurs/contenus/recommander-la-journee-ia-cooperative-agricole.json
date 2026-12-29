@@ -4,10 +4,10 @@
   "description": "Apports, ristournes, assemblée : les sujets à aborder avec la direction d'une coopérative agricole, et ceux à laisser au conseil.",
   "h1": "Comment présenter La Journée IA à une coopérative agricole ?",
   "h1Accent": "coopérative",
-  "accroche": "Vous avez les bottes près des champs et l'oreille des adhérents. Venez, on a des choses à se dire.",
+  "accroche": "Les pieds dans la terre, le regard vers demain.",
   "reponse": "Abordez le lien avec les adhérents : leurs apports, leurs ristournes, leur assemblée. La direction est votre point d'entrée, et elle saura quand le conseil doit être consulté.",
   "fil": "Auprès d'une coopérative",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "domaine",
     "mots": ["Silo", "Adhérents", "Assemblée"],

@@ -4,10 +4,10 @@
   "description": "Ressaisies après commande, retours, colis abîmés, avis d'acheteurs : de quoi aborder qui dirige une boutique en ligne ou une marque en vente directe.",
   "h1": "Présenter La Journée IA à un vendeur en ligne",
   "h1Accent": "ligne",
-  "accroche": "Vous avez un proche qui emballe des colis jusque dans son salon. Parlons de lui, et de vous.",
+  "accroche": "Les colis s'empilent, les idées aussi. Tendez-leur la main.",
   "reponse": "Demandez ce qui se passe après le clic de l'acheteur : saisies, colis, retours, relevés des plateformes. Si le dirigeant y perd du temps, proposez de l'introduire auprès d'Axion-IA.com.",
   "fil": "Auprès d'un vendeur en ligne",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "plateforme",
     "mots": ["Commande", "Colis", "Retour"],

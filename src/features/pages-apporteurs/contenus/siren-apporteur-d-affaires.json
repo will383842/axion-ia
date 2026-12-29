@@ -4,11 +4,11 @@
   "description": "Oui, chez Axion-IA.com la signature demande un SIREN actif. Ce que vous pouvez déjà faire sans numéro, micro-entreprise ou société, et où vous renseigner.",
   "h1": "Faut-il un SIREN pour être apporteur d'affaires ?",
   "h1Accent": "SIREN",
-  "accroche": "Numéro en poche ou pas encore, poussez la porte : une première conversation avec nous reste toute simple.",
+  "accroche": "Un numéro en poche, et vous voilà prêt à commencer.",
   "reponse": "Pour signer le contrat d'Axion-IA.com, oui : un SIREN valide et actif est demandé. Sans numéro, vous pouvez déjà vous informer et prendre un premier rendez-vous.",
   "fil": "SIREN et apport d'affaires",
   "publieLe": "2026-12-27",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "carte",
     "mots": ["Un numéro actif", "Avant la signature"],

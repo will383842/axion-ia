@@ -4,10 +4,10 @@
   "description": "Cavistes à relancer, saisonniers à réunir, coût d'une parcelle : parler à un domaine viticole du travail de bureau, au bon moment de l'année.",
   "h1": "Comment présenter La Journée IA à un viticulteur ?",
   "h1Accent": "viticulteur",
-  "accroche": "Vous connaissez le chemin du caveau et le prénom du chien. Voilà une belle façon d'arriver chez nous.",
+  "accroche": "Du caveau au bureau, partagez un peu plus qu'un verre.",
   "reponse": "Entre la vigne et la cave, il reste peu de temps pour suivre les commandes, réunir l'équipe et lire ses chiffres. Entrez par ce travail de bureau, à une période où le domaine respire.",
   "fil": "Auprès d'un viticulteur",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "domaine",
     "mots": ["Commandes", "Récolte", "Parcelles"],

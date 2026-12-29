@@ -4,11 +4,11 @@
   "description": "Un lexique court pour débuter : argent, contrat, structure et noms voisins, chaque mot défini simplement avec la page qui le détaille.",
   "h1": "Glossaire de l'apporteur d'affaires : quels mots connaître ?",
   "h1Accent": "Glossaire",
-  "accroche": "Des mots un peu raides, des gens bien plus souples derrière. Posez vos questions comme elles vous viennent, nous traduisons volontiers.",
+  "accroche": "Chaque mot compliqué cache une idée toute simple.",
   "reponse": "Une vingtaine de mots suffisent pour lire un contrat d'apport d'affaires sans se perdre. Chacun est défini ici en peu de lignes, puis relié à la page qui le développe quand elle existe.",
   "chapo": "Ces définitions suivent le contrat d'Axion-IA.com : ailleurs, un mot peut recouvrir autre chose. Information générale, pas un conseil.",
   "fil": "Glossaire",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "mosaique",
     "mots": ["Argent", "Contrat", "Structure"],

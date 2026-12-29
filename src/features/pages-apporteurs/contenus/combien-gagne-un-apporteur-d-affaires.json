@@ -4,11 +4,11 @@
   "description": "La commission d'un apporteur d'affaires chez Axion-IA.com : le calcul, des exemples, le moment où elle est due et les primes de challenge.",
   "h1": "Combien gagne un apporteur d'affaires chez Axion-IA.com ?",
   "h1Accent": "gagne",
-  "accroche": "Parlons commission à visage découvert, puis parlons de vous. Les deux comptent pour bien démarrer ensemble.",
+  "accroche": "Une présentation qui aboutit, et votre commission est là.",
   "reponse": "{{formule}} La commission est due quand le client a tout payé.",
   "fil": "La commission de l'apporteur",
   "publieLe": "2026-12-27",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "recu",
     "mots": ["Journée IA payée", "Mise en service payée"],

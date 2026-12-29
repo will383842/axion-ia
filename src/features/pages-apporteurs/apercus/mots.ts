@@ -19,19 +19,22 @@ export const PERSONNE_FICTIVE = {
 export const MARQUE = "Axion-IA.com";
 export const MENTION_EXEMPLE = "Aperçu du nouvel espace. Personne et données fictives.";
 
-export function PASTILLES(c: ChiffresPages): readonly string[] {
-  return [
-    ...(c.affiches
-      ? [
-          `${c.commission}\u00a0HT par Journée IA payée`,
-          `${c.taux} des frais de mise en service payés`,
-        ]
-      : ["Une commission sur chaque Journée IA payée"]),
-    "Sans frais d'entrée ni exclusivité",
-  ];
+/** Les deux grandes étiquettes du haut de page : le chiffre en très grand, la condition dessous. */
+export function etiquettes(c: ChiffresPages): ReadonlyArray<{ fort?: string; suite: string }> {
+  return c.affiches
+    ? [
+        { fort: `${c.commission}\xa0HT`, suite: "par Journée IA payée" },
+        { fort: c.taux, suite: "des frais de mise en service payés" },
+      ]
+    : [{ suite: "Une commission sur chaque Journée IA payée" }];
 }
 
-export const SOUS_BOUTON = "On fait connaissance. Rien à signer ce jour-là.";
+/** Les mêmes étiquettes, en phrases : pour le contrôle des textes. */
+export function PASTILLES(c: ChiffresPages): readonly string[] {
+  return etiquettes(c).map((e) => (e.fort ? `${e.fort} ${e.suite}` : e.suite));
+}
+
+export const SOUS_BOUTON = "Rien à signer ce jour-là. Sans frais d'entrée ni exclusivité.";
 export const LIGNE_LIEU = "Partout en France, d'abord en ligne";
 
 /** Les écrans du nouvel espace : ce que l'image montre, et les notes fléchées (les mêmes sur toutes les pages). */

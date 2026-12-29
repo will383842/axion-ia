@@ -4,11 +4,11 @@
   "description": "Qui déclare quoi après le paiement : ce que fait Axion-IA.com, ce qui reste à l'apporteur selon son statut, et les fiches officielles à lire.",
   "h1": "Quel impôt sur une commission d'apporteur d'affaires ?",
   "h1Accent": "impôt",
-  "accroche": "Parler d'impôt n'a rien de festif, alors autant le faire franchement, autour d'un échange détendu où chaque question a sa place.",
+  "accroche": "Les comptes au clair, et le plaisir de gagner reste entier.",
   "reponse": "La commission vous est payée brute et hors taxes, et l'impôt comme les cotisations restent à votre charge, selon votre statut. De son côté, Axion-IA.com fait la déclaration que la loi met à sa charge.",
   "chapo": "Recevoir l'argent n'est pas la dernière étape. Voici qui déclare quoi, selon votre situation.",
   "fil": "Impôt sur la commission",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "carnet",
     "mots": ["Paiement reçu", "Déclaration", "Impôt"],

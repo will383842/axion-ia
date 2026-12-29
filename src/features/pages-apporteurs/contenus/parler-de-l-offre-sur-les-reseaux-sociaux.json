@@ -4,7 +4,7 @@
   "description": "Publier sur La Journée IA quand on est apporteur : ce que le contrat permet, ce qu'il écarte, et trois exemples de messages courts.",
   "h1": "Peut-on parler de l'offre sur les réseaux sociaux ?",
   "h1Accent": "réseaux sociaux",
-  "accroche": "Un message qui vous ressemble vaut mieux qu'une affiche criarde. Écrivez simplement, et venez nous montrer vos essais.",
+  "accroche": "Un message sincère, et la bonne personne vous écrit.",
   "reponse": "Oui, librement et sans demander d'accord avant, en vous présentant comme apporteur d'affaires indépendant. Pour le prix, renvoyez vers la page de l'offre, et n'annoncez ni remise, ni délai, ni résultat.",
   "chapo": "Un profil professionnel est souvent l'endroit où un dirigeant de votre entourage vous lit. Voici ce qui se publie avec assurance.",
   "fil": "Publier sur les réseaux",
@@ -390,7 +390,7 @@
     }
   ],
   "avantages": [],
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "challenges": {
     "intertitre": "Publier peut-il rapporter des primes ?",
     "accent": "primes",

@@ -4,10 +4,10 @@
   "description": "Chiffrage, réclamations, matières : trois exemples types d'atelier pour recommander La Journée IA à un industriel sans parler de technique.",
   "h1": "Comment recommander La Journée IA à un industriel ?",
   "h1Accent": "industriel",
-  "accroche": "Vous connaissez le badge, le parking et le café de l'usine. Nous, nous aimerions bien vous connaître.",
+  "accroche": "Vous connaissez l'usine et ses équipes. Ouvrez-leur la suite.",
   "reponse": "Partez d'un accroc que l'atelier connaît bien, comme un devis chiffré au jugé ou un défaut qui revient. Puis proposez au dirigeant d'être présenté à Axion-IA.com, sans lui expliquer la technique.",
   "fil": "Auprès d'un industriel",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "atelier",
     "mots": ["Devis", "Qualité", "Stock"],

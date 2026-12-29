@@ -4,10 +4,10 @@
   "description": "La définition en mots courants : ce que fait un apporteur d'affaires, ce qu'il ne fait pas et les mots voisins à ne pas confondre.",
   "h1": "Qu'est-ce qu'un apporteur d'affaires ?",
   "h1Accent": "apporteur",
-  "accroche": "Un grand mot pour un geste tout simple : présenter à de bonnes personnes quelqu'un que vous connaissez.",
+  "accroche": "Vous présentez deux personnes. Une belle histoire peut commencer.",
   "reponse": "C'est une personne indépendante qui signale à une société un acheteur possible pour ses services. Elle ouvre la porte, et la société mène seule la discussion, la signature et la facturation.",
   "fil": "La définition",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "porte",
     "mots": ["Signaler", "Laisser conclure"],

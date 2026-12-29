@@ -4,11 +4,11 @@
   "description": "Premier enregistré, premier servi : comment le contrat départage deux déclarations, ce qu'est la file d'attente et quand une déclaration est refusée.",
   "h1": "Deux apporteurs, une même entreprise : qui est retenu ?",
   "h1Accent": "qui est retenu",
-  "accroche": "Arriver après un autre, ça pique un peu. Nous préférons vous expliquer la règle avant, franchement et calmement.",
+  "accroche": "Une règle connue de tous, et chacun reste bon camarade.",
   "reponse": "La première déclaration enregistrée l'emporte, quel que soit le nom que le dirigeant cite ensuite. Le suivant peut être mis en attente et déclarer à son tour si la première réservation prend fin.",
   "chapo": "Vous connaissez un dirigeant que d'autres connaissent aussi. Aucune appréciation ne tranche : une heure d'enregistrement le fait.",
   "fil": "Deux déclarations",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "directions",
     "mots": ["Premier enregistré", "File d'attente"],

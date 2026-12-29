@@ -4,11 +4,11 @@
   "description": "Le contrat d'apporteur d'affaires d'Axion-IA.com, clause par clause : votre rôle, la commission, l'entreprise réservée à votre nom et la façon d'arrêter.",
   "h1": "Que contient le contrat d'apporteur d'affaires ?",
   "h1Accent": "contrat",
-  "accroche": "Lire avant de signer, voilà une belle habitude. Prenez vos lunettes, nous restons à côté pour chaque paragraphe.",
+  "accroche": "Un contrat qui se lit tranquillement, autour d'un café.",
   "reponse": "Il écrit ce que vous faites, ce qui vous est payé et quand, ce qui est réservé à votre nom, et comment arrêter. Il se lit en entier avant de signer.",
   "chapo": "Voici dans quel ordre le parcourir, article par article, et ce que chaque passage change pour vous.",
   "fil": "Le contrat, clause par clause",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "trajet",
     "mots": ["Lire", "Vérifier", "Signer"],

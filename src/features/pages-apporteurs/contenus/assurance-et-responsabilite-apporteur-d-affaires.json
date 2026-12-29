@@ -4,7 +4,7 @@
   "description": "Ce que dit notre contrat sur l'assurance de l'apporteur, ce dont vous répondez, et pourquoi interroger un assureur avant de commencer.",
   "h1": "Faut-il une assurance pour être apporteur d'affaires ?",
   "h1Accent": "assurance",
-  "accroche": "Vous aimez savoir où vous mettez les pieds, et nous aimons les gens prudents. Regardons cela ensemble.",
+  "accroche": "Savoir où l'on met les pieds donne envie d'avancer.",
   "reponse": "Notre contrat n'en exige aucune et vous laisse libre d'en prendre une. Vous répondez de ce que vous dites et faites, tandis qu'Axion-IA.com conclut, facture et réalise seule la prestation.",
   "chapo": "Deux questions simples avant de commencer : faut-il s'assurer, et de quoi répondez-vous ? Les réponses tiennent dans quelques articles du contrat.",
   "fil": "Assurance et responsabilité",
@@ -386,7 +386,7 @@
     }
   ],
   "avantages": [],
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "challenges": {
     "intertitre": "Un cadre clair, et des primes ?",
     "accent": "primes",
