@@ -232,6 +232,7 @@ export async function VueMonCompteV10({
       <CarteCompte
         icone="fiche"
         titre={T.pieces.titre}
+        id="depot"
         // L'attestation demandée a deux colonnes à elle : elle garde toute la largeur.
         className={attestation ? "" : "min-[900px]:!col-span-3"}
         phrase={piecesOffertes.length ? T.pieces.phrase : T.pieces.aucune}
@@ -258,6 +259,7 @@ export async function VueMonCompteV10({
                 );
               const demandee =
                 piece?.statut === "a_retransmettre" ||
+                (piece === null && attestation !== null) ||
                 (t === "vigilance" && attestation !== null && attestation.genre !== "recue");
               return (
                 <li key={t} className="bg-sand rounded-2xl">

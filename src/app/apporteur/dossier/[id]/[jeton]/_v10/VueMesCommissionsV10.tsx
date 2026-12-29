@@ -342,7 +342,7 @@ export function VueMesCommissionsV10({
           </p>
           {aDeposer.length > 0 && habille ? (
             <BoutonPrincipal
-              href={`${lienOnglet(contexte, "")}#depot`}
+              href={`${lienOnglet(contexte, "/documents")}#depot`}
               variante="safran"
               className="mt-3"
             >
@@ -350,7 +350,7 @@ export function VueMesCommissionsV10({
             </BoutonPrincipal>
           ) : aDeposer.length > 0 ? (
             <a
-              href={`${lienOnglet(contexte, "")}#depot`}
+              href={`${lienOnglet(contexte, "/documents")}#depot`}
               className="text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
             >
               {V.deposerPieces} →

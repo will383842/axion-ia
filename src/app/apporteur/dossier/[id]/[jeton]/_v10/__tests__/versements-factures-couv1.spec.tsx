@@ -202,7 +202,7 @@ describe("pièces qui bloquent un versement", () => {
         autofactureEmiseAt: null,
       }),
     ]);
-  const depots = (html: string) => html.match(/href="\/x#depot"/g)?.length ?? 0;
+  const depots = (html: string) => html.match(/href="\/x\/documents#depot"/g)?.length ?? 0;
 
   it("rien déposé : les deux pièces, et le lien de dépôt dans l'encart ET sur la ligne", () => {
     const html = rendreHtml(bloquee(), []);

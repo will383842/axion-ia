@@ -38,7 +38,10 @@ export function CarteCompte({
   dessin,
   className = "",
   grandTitre,
+  id,
 }: {
+  /** L'ancre de la carte (liens venus d'ailleurs). */
+  id?: string;
   icone: NomIcone;
   titre: string;
   phrase?: string;
@@ -69,7 +72,11 @@ export function CarteCompte({
     </div>
   );
   return (
-    <Bloc fond={fond} className={grandTitre ? `sb-tete ${className}` : className}>
+    <Bloc
+      fond={fond}
+      {...(id ? { id } : {})}
+      className={grandTitre ? `sb-tete ${className}` : className}
+    >
       {grandTitre}
       {repli ? (
         <details className="group" open={ouvert}>

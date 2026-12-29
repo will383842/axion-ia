@@ -52,7 +52,7 @@ export function HerosAccueil({
               )}
               <div className="min-w-0 flex-1 basis-[14rem]">
                 {titre}
-                <p className="leading-relaxed">{T.phraseHeros}</p>
+                <p className="leading-relaxed max-[599px]:hidden">{T.phraseHeros}</p>
               </div>
             </div>
             {children}

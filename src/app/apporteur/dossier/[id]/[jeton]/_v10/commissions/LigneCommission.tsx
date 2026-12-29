@@ -237,7 +237,7 @@ export function LigneCommission({
           </details>
         ) : null}
         {attendPiece && !piecesRecues && contexte.mode === "apporteur" ? (
-          <a href={`${lienOnglet(contexte, "")}#depot`} className={LIEN}>
+          <a href={`${lienOnglet(contexte, "/documents")}#depot`} className={LIEN}>
             {V.deposerPieces} →
           </a>
         ) : null}
