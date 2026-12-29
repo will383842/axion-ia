@@ -10,7 +10,9 @@ import type { Metadata } from "next";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { chargerTableauApporteurs, lirePeriode } from "@/features/admin-tunnels/apporteurs";
 import { gardePage } from "@/server/auth/garde-page";
+import { TunnelDessin } from "../_components/TunnelDessin";
 import { VueApporteurs } from "../_components/VueApporteurs";
+import { consoleDessinActif } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-dessin";
 
 export const dynamic = "force-dynamic";
 
@@ -46,8 +48,9 @@ export default async function TunnelApporteursPage({
     day: "2-digit",
   }).format(new Date());
 
+  const Vue = consoleDessinActif() ? TunnelDessin : VueApporteurs;
   return (
-    <VueApporteurs
+    <Vue
       t={tableau}
       adminPrefix={adminPrefix}
       peutEcrire={acces.peutEcrire}

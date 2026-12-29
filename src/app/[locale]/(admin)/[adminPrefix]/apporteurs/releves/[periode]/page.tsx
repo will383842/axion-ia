@@ -14,6 +14,8 @@ import { BoutonPreparer } from "@/components/admin/apporteurs/releves/ActionsPre
 import { BoutonEnvoyerATous } from "@/components/admin/apporteurs/releves/BoutonEnvoyerATous";
 import { dateHeureParis, moisLisible } from "@/components/admin/apporteurs/releves/format";
 import { TableauReleves } from "@/components/admin/apporteurs/releves/TableauReleves";
+import { PeriodeDessin } from "@/components/admin/apporteurs/releves/dessin/PeriodeDessin";
+import { consoleDessinActif } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-dessin";
 import {
   periodeEstClose,
   periodeValide,
@@ -57,6 +59,26 @@ export default async function VerificationRelevesPage({ params }: PageProps) {
           new Date(Math.max(...origines.map((r) => (r.envoyeAt ? r.envoyeAt.getTime() : 0)))),
         )
       : null;
+  const envoi = {
+    aEnvoyer: origines.filter((r) => r.statut === "prepare").length,
+    dejaEnvoyes: origines.filter((r) => r.statut === "envoye").length,
+    echecs: origines.filter((r) => r.statut === "echec").length,
+    bloque: anomalies.some((a) => a.code === "completude"),
+    toutEnvoyeLe,
+  };
+  if (consoleDessinActif()) {
+    return (
+      <PeriodeDessin
+        base={base}
+        periode={periode}
+        releves={vue.releves}
+        anomalies={anomalies}
+        envoi={envoi}
+        peutVoirPdf={peutVoirPdf}
+        peutAgir={peutAgir}
+      />
+    );
+  }
 
   return (
     <div className="flex flex-col gap-[var(--space-admin-5)]">
@@ -77,15 +99,7 @@ export default async function VerificationRelevesPage({ params }: PageProps) {
       <BandeauAnomalies anomalies={anomalies} />
       {peutAgir ? (
         <AdminCard as="section">
-          <BoutonEnvoyerATous
-            periode={periode}
-            libelleMois={moisLisible(periode)}
-            aEnvoyer={origines.filter((r) => r.statut === "prepare").length}
-            dejaEnvoyes={origines.filter((r) => r.statut === "envoye").length}
-            echecs={origines.filter((r) => r.statut === "echec").length}
-            bloque={anomalies.some((a) => a.code === "completude")}
-            toutEnvoyeLe={toutEnvoyeLe}
-          />
+          <BoutonEnvoyerATous periode={periode} libelleMois={moisLisible(periode)} {...envoi} />
         </AdminCard>
       ) : null}
       <AdminCard as="section">

@@ -106,10 +106,12 @@ function ASigner({
             ) : (
               <>
                 Pour recevoir le lien de signature,{" "}
-                <a className="lnk" href={ecrire}>
-                  écrivez-nous
-                </a>
-                .
+                <span className="nw">
+                  <a className="lnk" href={ecrire}>
+                    écrivez-nous
+                  </a>
+                  .
+                </span>
               </>
             )}
           </p>

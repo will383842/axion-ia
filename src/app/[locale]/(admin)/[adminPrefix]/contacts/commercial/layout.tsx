@@ -8,6 +8,9 @@
 import { auth } from "@/auth";
 import { NavigationSectionV10 } from "@/components/admin/apporteurs/NavigationSectionV10";
 import { sectionsConsoleV10 } from "@/components/admin/apporteurs/v10/sections";
+import { PAGES_DU_DESSIN } from "@/components/admin/apporteurs/v10/pages-livrees";
+import { PeauConsole } from "@/components/admin/ui/console/PeauConsole";
+import { consoleDessinActif } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-dessin";
 import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
 import { challengesConsoleActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-console";
 import { challengesNatureActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-nature";
@@ -38,13 +41,20 @@ export default async function CandidatsLayout({
     peutContresigner: peutEngager(role, "contresigner"),
     peutVoirAppels: peutVoirLesAppels(role),
     peutVoirCartesQr: role === "super_admin" || role === "admin",
+    ...(consoleDessinActif() ? { dessin: PAGES_DU_DESSIN } : {}),
   });
-  return (
-    <div className="admin-ton-dossier admin-ton-apporteurs admin-ton-apporteurs-v10">
+  const corps = (
+    <>
       <div className="print:hidden">
         <NavigationSectionV10 adminPrefix={adminPrefix} sections={sections} />
       </div>
       {children}
-    </div>
+    </>
+  );
+  const peau = "admin-ton-dossier admin-ton-apporteurs admin-ton-apporteurs-v10";
+  return consoleDessinActif() ? (
+    <PeauConsole className={peau}>{corps}</PeauConsole>
+  ) : (
+    <div className={peau}>{corps}</div>
   );
 }

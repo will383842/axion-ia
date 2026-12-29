@@ -73,19 +73,18 @@ describe("interrupteur éteint : rendu identique au caractère près", () => {
   );
 
   it("la page insère le point d'entrée en UNE seule ligne, dans la ligne de commission", () => {
-    const page = readFileSync(
-      "src/app/[locale]/(admin)/[adminPrefix]/apporteurs/[id]/page.tsx",
-      "utf8",
-    );
+    const fiche = "src/app/[locale]/(admin)/[adminPrefix]/apporteurs/[id]";
+    const page = readFileSync(`${fiche}/_onglets/activite.tsx`, "utf8");
     expect(page.match(/<PourquoiMontantDeLaCommission\b/g)).toHaveLength(1);
     // Deux lignes seulement : l'import et l'usage.
     expect(
       page.split("\n").filter((l) => l.includes("PourquoiMontantDeLaCommission")),
     ).toHaveLength(2);
     // La garde de session précède toute lecture, inchangée.
-    expect(page.indexOf('gardePage("apporteurs_consultation"')).toBeGreaterThan(-1);
-    expect(page.indexOf('gardePage("apporteurs_consultation"')).toBeLessThan(
-      page.indexOf("<PourquoiMontantDeLaCommission"),
+    const garde = readFileSync(`${fiche}/page.tsx`, "utf8");
+    expect(garde.indexOf('gardePage("apporteurs_consultation"')).toBeGreaterThan(-1);
+    expect(garde.indexOf('gardePage("apporteurs_consultation"')).toBeLessThan(
+      garde.indexOf("OngletActivite({"),
     );
   });
 });
@@ -218,7 +217,7 @@ describe("gardes : aucun nouvel accès", () => {
       (f) =>
         !f.includes("v10/fiche/") &&
         !/\/__tests__\/.*\.spec\.tsx?$/.test(f) && // un test peut simuler le composant : il ne l'importe pas en production
-        f !== "src/app/[locale]/(admin)/[adminPrefix]/apporteurs/[id]/page.tsx",
+        f !== "src/app/[locale]/(admin)/[adminPrefix]/apporteurs/[id]/_onglets/activite.tsx",
     );
     expect(hors).toEqual([]);
   });

@@ -8,6 +8,7 @@ import {
   fichesAffichables,
   fichesCorrespondantes,
 } from "@/features/apporteurs-reseau/supports/catalogue";
+import type { DonneesFlyers } from "@/features/apporteurs-reseau/supports/flyers-2027/vue";
 import { KIT_RESEAUX } from "@/features/apporteurs-reseau/supports/kit-reseaux-textes";
 import type { KitPersonne } from "@/features/apporteurs-reseau/supports/reseaux";
 
@@ -19,6 +20,7 @@ import { Icone } from "./icones";
 import { BienImprimer } from "./supports/BienImprimer";
 import { CarteDeVisite, type DonneesCarte } from "./supports/CarteDeVisite";
 import { CarteFicheVedette } from "./supports/CarteFicheVedette";
+import { CarteFlyer, CarteFlyerVedette } from "./supports/CarteFlyer";
 import { CarteSupport } from "./supports/CarteSupport";
 import { TEXTES_SUPPORTS as T } from "./textes-v10/supports";
 
@@ -35,6 +37,8 @@ export interface PropsVuePourMesClientsV10 {
   readonly kitRaison?: keyof typeof KIT_RESEAUX.pasDeKit;
   /** L'affiche « Journée IA » : comme l'ancienne vue, absente tant que son interrupteur est éteint. */
   readonly afficheJourneeIa?: boolean;
+  /** Les flyers 2027 au nom de la personne ; absents en console. */
+  readonly flyers?: DonneesFlyers | null;
 }
 
 const PILULE = "sb-onglet text-[18px] font-bold";
@@ -49,20 +53,34 @@ export async function VuePourMesClientsV10({
   kit = null,
   kitRaison = "indisponible",
   afficheJourneeIa = false,
+  flyers = null,
 }: PropsVuePourMesClientsV10): Promise<React.JSX.Element> {
   const recherche = q.trim();
-  const toutes = fichesAffichables().filter(
-    (f) => f.cle !== CLE_AFFICHE_JOURNEE_IA || afficheJourneeIa,
+  // Les flyers 2027 remplacent les anciennes fiches à remettre : restent les fiches « Pour moi » et, tant que le
+  // flyer La Journée IA n'est pas proposé (réglage des prix éteint, ou pas de téléphone), l'affiche à son nom.
+  const personne = flyers?.personne ?? null;
+  const proposes = (flyers?.flyers ?? []).filter(
+    (f) => f.cle !== CLE_AFFICHE_JOURNEE_IA || personne !== null || !afficheJourneeIa,
   );
-  const clientes = toutes.filter((f) => f.audience === "client");
+  const affiche = afficheJourneeIa && !proposes.some((f) => f.cle === CLE_AFFICHE_JOURNEE_IA);
+  const toutes = fichesAffichables().filter(
+    (f) => f.audience === "apporteur" || (f.cle === CLE_AFFICHE_JOURNEE_IA && affiche),
+  );
   const correspondantes = fichesCorrespondantes(toutes, recherche);
-  const trouvees = correspondantes.filter((f) => f.audience === "client");
   const pourMoi = correspondantes.filter((f) => f.audience === "apporteur");
-  const vedette = trouvees.find((f) => f.cle === CLE_AFFICHE_JOURNEE_IA) ?? null;
-  const autres = trouvees.filter((f) => f !== vedette);
-  const sansResultat = recherche !== "" && correspondantes.length === 0;
-  // Recherche sans fiche à remettre sous ce titre : ni section vide ni ancre qui y mène.
-  const montreFiches = recherche === "" || autres.length > 0;
+  const vedette = correspondantes.find((f) => f.audience === "client") ?? null;
+  const lesFlyers = proposes.filter(
+    (f) =>
+      recherche === "" ||
+      `flyer ${f.titre} ${f.phrase}`
+        .toLocaleLowerCase("fr")
+        .includes(recherche.toLocaleLowerCase("fr")),
+  );
+  const flyerVedette = lesFlyers.find((f) => f.cle === CLE_AFFICHE_JOURNEE_IA) ?? null;
+  const autresFlyers = lesFlyers.filter((f) => f !== flyerVedette);
+  const sansResultat = recherche !== "" && correspondantes.length === 0 && lesFlyers.length === 0;
+  // Recherche sans support à remettre sous ce titre : ni section vide ni ancre qui y mène.
+  const montreFiches = recherche === "" || autresFlyers.length > 0;
   // Appelée comme une fonction : un composant asynchrone imbriqué ne se rend pas en HTML statique.
   const sectionCarte = carte ? await CarteDeVisite({ ctx, carte, q: recherche }) : null;
   const accordCache = carte && carte.contexteCarte.accordPage === "n" ? carte.accord : null;
@@ -75,31 +93,43 @@ export async function VuePourMesClientsV10({
 
   return (
     <div data-supports-v10="" data-onglets={onglets ? "" : undefined}>
-      <p className="mt-3 text-[18px] leading-relaxed">{T.intro}</p>
+      {/* Le bandeau mocha de la maquette jugée. Le `h1` reste celui du cadre, masqué à l'œil (feuille de style). */}
+      <div className="sb-bloc sb-tete" data-fond="encre">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <h2 aria-hidden="true" className="sb-titre-page font-extrabold">
+            {T.bandeau.titre} <em data-accent="">{T.bandeau.accent}</em>
+          </h2>
+          {estConsole(ctx) ? null : (
+            <form
+              method="get"
+              className="flex min-w-0 flex-1 basis-full gap-2 min-[900px]:max-w-md min-[900px]:basis-[24rem]"
+              role="search"
+            >
+              {accordCache ? <input type="hidden" name="accord" value={accordCache} /> : null}
+              <label htmlFor="q-pour-mes-clients" className="sr-only">
+                {T.recherche.libelle}
+              </label>
+              <input
+                id="q-pour-mes-clients"
+                name="q"
+                type="search"
+                defaultValue={recherche}
+                placeholder={T.recherche.exemple}
+                autoComplete="off"
+                className="border-border bg-paper text-fg min-h-[56px] min-w-0 flex-1 rounded-full border px-5 text-[18px]"
+              />
+              <button
+                type="submit"
+                className="bg-terracotta min-h-[56px] rounded-full px-6 text-[18px] font-bold text-white"
+              >
+                {T.recherche.bouton}
+              </button>
+            </form>
+          )}
+        </div>
+      </div>
 
-      {estConsole(ctx) ? null : (
-        <form method="get" className="mt-4 flex gap-2" role="search">
-          {accordCache ? <input type="hidden" name="accord" value={accordCache} /> : null}
-          <label htmlFor="q-pour-mes-clients" className="sr-only">
-            {T.recherche.libelle}
-          </label>
-          <input
-            id="q-pour-mes-clients"
-            name="q"
-            type="search"
-            defaultValue={recherche}
-            placeholder={T.recherche.exemple}
-            autoComplete="off"
-            className="border-border bg-paper min-h-[56px] min-w-0 flex-1 rounded-full border px-5 text-[18px]"
-          />
-          <button
-            type="submit"
-            className="bg-terracotta min-h-[56px] rounded-full px-6 text-[18px] font-bold text-white"
-          >
-            {T.recherche.bouton}
-          </button>
-        </form>
-      )}
+      <p className="mt-4 text-[18px] leading-relaxed">{T.intro}</p>
 
       <nav aria-label={T.titre} className="sb-onglets mt-4">
         {montreFiches ? (
@@ -143,16 +173,19 @@ export async function VuePourMesClientsV10({
 
       <div data-onglet="fiches">
         {vedette ? <CarteFicheVedette fiche={vedette} ctx={ctx} /> : null}
+        {flyerVedette ? (
+          <CarteFlyerVedette flyer={flyerVedette} personne={personne} ctx={ctx} />
+        ) : null}
 
         {montreFiches ? (
           <section id="fiches" aria-labelledby="titre-fiches" className="sb-ancre mt-8">
             <EnTeteSection id="titre-fiches" titre={T.fichesTitre} phrase={T.fichesPhrase} />
-            {!sansResultat && clientes.length === 0 ? (
+            {!sansResultat && !vedette && lesFlyers.length === 0 ? (
               <p className="mt-4 text-[18px] leading-relaxed">{T.aucuneFiche}</p>
             ) : null}
             <ul className="sb-mur mt-4">
-              {autres.map((f, i) => (
-                <CarteSupport key={f.cle} fiche={f} ctx={ctx} prioritaire={i === 0 && !vedette} />
+              {autresFlyers.map((f) => (
+                <CarteFlyer key={f.cle} flyer={f} personne={personne} ctx={ctx} />
               ))}
               {carte && recherche === "" ? (
                 <li className="flex min-w-0 flex-col justify-end gap-2">
@@ -238,7 +271,7 @@ export async function VuePourMesClientsV10({
 
       {sectionCarte ? <div data-onglet="carte">{sectionCarte}</div> : null}
       <div data-onglet="imprimer">
-        <BienImprimer ctx={ctx} fiches={toutes} afficheJourneeIa={afficheJourneeIa} />
+        <BienImprimer ctx={ctx} fiches={toutes} flyers={personne ? proposes : []} />
       </div>
     </div>
   );

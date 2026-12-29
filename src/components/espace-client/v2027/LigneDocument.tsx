@@ -12,6 +12,7 @@ const ETATS: Readonly<
   reglee: { ton: "ok", picto: "ok", libelle: "Réglée" },
   nouveau: { ton: "neu", picto: "info", libelle: "Nouveau" },
   facture_opco: { ton: "neu", picto: "info", libelle: "Facturé à l’OPCO" },
+  refuse: { ton: "neu", picto: "info", libelle: "Refusé" },
 };
 
 const PICTO_FAMILLE: Readonly<Record<FamilleDocument, NomPicto>> = {
