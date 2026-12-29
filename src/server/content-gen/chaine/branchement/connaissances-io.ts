@@ -9,6 +9,23 @@ import { estAnnulationJob } from "../est-annulation-job";
 import type { ConnaissancesInternes, PortConnaissances } from "../roles/connaissances";
 
 export const PASSAGES_MAX = 8;
+/** Recherche comprise : au-delà, l'article s'écrit sans la base. */
+export const DELAI_CONNAISSANCES_MS = 10_000;
+
+async function avantEcheance<T>(travail: Promise<T>): Promise<T> {
+  let minuterie: ReturnType<typeof setTimeout> | undefined;
+  const echeance = new Promise<never>((_, rejeter) => {
+    minuterie = setTimeout(
+      () => rejeter(new Error(`délai de ${DELAI_CONNAISSANCES_MS / 1000} s dépassé`)),
+      DELAI_CONNAISSANCES_MS,
+    );
+  });
+  try {
+    return await Promise.race([travail, echeance]);
+  } finally {
+    clearTimeout(minuterie);
+  }
+}
 
 export const lireConnaissancesInternes: PortConnaissances = async ({ sujet, secteur }) => {
   const ficheJourneeIA = consigneJourneeIA(sujet);
@@ -20,17 +37,19 @@ export const lireConnaissancesInternes: PortConnaissances = async ({ sujet, sect
   });
   if (process.env.DATABASE_URL?.includes("stub.invalid") === true) return sansBase("base factice");
   try {
-    const r = await retrieveAvecMode({
-      query: `Axion-IA ${sujet} ${secteur ?? ""}`.trim(),
-      locale: "fr",
-      k: PASSAGES_MAX,
-      filters: {
-        audiences: ["public"],
-        types: ["industry_use_case", "case_study", "methodology", "guide"],
-      },
-      ...(secteur ? { sectorTagSlugs: [secteur] } : {}),
-      mode: "hybrid",
-    });
+    const r = await avantEcheance(
+      retrieveAvecMode({
+        query: `Axion-IA ${sujet} ${secteur ?? ""}`.trim(),
+        locale: "fr",
+        k: PASSAGES_MAX,
+        filters: {
+          audiences: ["public"],
+          types: ["industry_use_case", "case_study", "methodology", "guide"],
+        },
+        ...(secteur ? { sectorTagSlugs: [secteur] } : {}),
+        mode: "hybrid",
+      }),
+    );
     return {
       passages: r.chunks.slice(0, PASSAGES_MAX).map((c) => ({
         type: c.type,

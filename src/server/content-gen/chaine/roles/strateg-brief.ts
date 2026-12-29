@@ -82,26 +82,34 @@ const FAQ_PREVUE_VISEE = 5;
 
 /**
  * Complète la FAQ prévue avec les autres questions du brief (même traitées par un H2), dans leur
- * ordre, sans doublon ni la question principale. Si le brief ne permet pas d'atteindre le minimum,
- * rien n'est ajouté.
+ * ordre, sans doublon ni la question principale. Celles que le modèle avait mises en FAQ alors qu'un
+ * H2 les traite (`traitees`) ne reviennent que s'il en manque pour atteindre la visée. Si le brief ne
+ * permet pas d'atteindre le minimum, rien n'est ajouté.
  */
 function completerFaqPrevue(
   faqPrevue: number[],
   questions: ReadonlyArray<{ readonly question: string }>,
   principale: number,
+  traitees: ReadonlySet<number>,
 ): void {
+  const reprises = faqPrevue.filter((i) => traitees.has(i));
+  faqPrevue.splice(0, faqPrevue.length, ...faqPrevue.filter((i) => !traitees.has(i)));
   const vues = new Set(
     [principale, ...faqPrevue].map((i) => normaliserTitre(questions[i]?.question ?? "")),
   );
   let distinctes = vues.size - 1;
   const ajouts: number[] = [];
-  questions.forEach((q, i) => {
-    const cle = normaliserTitre(q.question);
+  const prendre = (i: number, liste: number[]) => {
+    const cle = normaliserTitre(questions[i]?.question ?? "");
     if (distinctes >= FAQ_PREVUE_VISEE || vues.has(cle)) return;
     vues.add(cle);
-    ajouts.push(i);
+    liste.push(i);
     distinctes += 1;
-  });
+  };
+  // Le choix du modèle d'abord : gardé même si le minimum n'est pas atteint.
+  // La question principale, si le modèle l'a mise en FAQ, y reste sans compter dans la visée.
+  reprises.forEach((i) => (i === principale ? void faqPrevue.push(i) : prendre(i, faqPrevue)));
+  questions.forEach((_, i) => prendre(i, ajouts));
   if (distinctes >= FAQ_PREVUE_MIN) faqPrevue.push(...ajouts);
 }
 /** Pages concurrentes que le stratège doit avoir lues (en dessous : avertissement, jamais un refus). */
@@ -694,7 +702,7 @@ export const SYSTEM_STRATEG = [
     FORMATS_OBSERVES.join(", ") +
     ". Tu ne comptes ni mots ni URL : le code le fait.",
   "Cherche l'ANGLE UNIQUE : ce que cette page dira que les concurrentes ne disent pas (chiffre absent, étape sautée, erreur courante). Écris une lacune par page concurrente lue (ce qu'elle ne dit pas) dans lacunesConcurrents. Sans angle, réponds verdict « pas_d_angle » avec une raison. Si l'intention est transactionnelle (demande de prix incluse), locale ou de navigation, réponds « intention_hors_article » : une page existante la sert.",
-  "Plan adapté au sujet (pas de plan fixe) : H2 formulés comme les vraies questions des dirigeants, terminés par « ? », 3 à 14 mots, jamais « Introduction », « Conclusion », « En résumé ». Chaque question du plan renvoie à l'index d'une question du brief. N'invente AUCUNE question : n'utilise que celles fournies ou lues dans une page (origine autre-source, référence = URL lue). La question principale est celle du H1 (principale: true). faqPrevue : 5 à 8 questions réelles que le plan ne traite pas déjà ; moins si tu n'en as pas assez.",
+  "Plan adapté au sujet (pas de plan fixe) : H2 formulés comme les vraies questions des dirigeants, terminés par « ? », 3 à 14 mots, jamais « Introduction », « Conclusion », « En résumé ». Chaque question du plan renvoie à l'index d'une question du brief. N'invente AUCUNE question : n'utilise que celles fournies ou lues dans une page (origine autre-source, référence = URL lue). La question principale est celle du H1 (principale: true). faqPrevue : 5 à 8 questions réelles ; d'abord celles que le plan ne traite pas déjà, et seulement s'il en manque pour atteindre 5, des questions des H2 (la réponse, courte, ne répète pas la section) ; moins si tu n'en as pas assez, sans jamais en inventer.",
   "Réserve dès le brief au moins 2 apports originaux distincts parmi : A exemple type étiqueté (jamais un client réel), B chiffre sourcé, C angle PME française (droit, obligations, calendrier), D donnée propre Axion-IA.com (seulement si fournie).",
   "Règles de marque :\n- " + REGLES_MARQUE_PROMPT,
   CONSIGNE_DONNEES,
@@ -1389,10 +1397,10 @@ function valider(
   const faqPrevue = (s.faqPrevue ?? [])
     .map((i) => ancienVersNouveau.get(i))
     .filter((i): i is number => i !== undefined);
-  const couvertes = new Set<number>([
-    ...planRemappe.map((p) => p.question).filter((q): q is number => q !== null),
-    ...faqPrevue,
-  ]);
+  const traitees = new Set<number>(
+    planRemappe.map((p) => p.question).filter((q): q is number => q !== null),
+  );
+  const couvertes = new Set<number>([...traitees, ...faqPrevue]);
   // FORME : une question non couverte est ajoutée à la FAQ prévue (avertissement).
   gardees.forEach((_, i) => {
     if (i !== principale && !couvertes.has(i)) {
@@ -1400,7 +1408,7 @@ function valider(
       avertissements.push("question_non_couverte");
     }
   });
-  completerFaqPrevue(faqPrevue, gardees, principale);
+  completerFaqPrevue(faqPrevue, gardees, principale, traitees);
   // FORME : FAQ trop courte. Gabarit libre : bascule sur « guide » ; gabarit imposé : avertissement.
   if (gabarit === "faq" && gardees.length - 1 < QUESTIONS_FAQ_MIN) {
     // Bascule permise seulement si le plan a déjà le minimum de H2 de la porte (sinon h2_nombre).

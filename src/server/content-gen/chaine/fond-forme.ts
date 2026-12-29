@@ -28,6 +28,7 @@
  * pas_de_matiere         : FOND  (a) sujet sans matière réelle
  * dossier_insuffisant    : FOND  (a) dossier trop mince pour écrire
  * doctrine               : FOND  (d) doctrine et communication interdites
+ * dossier_sans_source    : FOND  (c) aucune source retenue : doute, relecture humaine
  * secteur_critique       : FOND  (d) secteur à risque juridique
  * prix_contraire_pricing : FOND  (e) prix différent de pricing.ts
  * cta_multiple           : FORME appel à l'action en trop, style
@@ -81,6 +82,7 @@
  * G8 : FORME réponse de 40 à 60 mots en tête de section
  */
 export const CODES_FOND: ReadonlySet<string> = new Set([
+  "dossier_sans_source",
   // Codes de problème des rôles
   "texte_cache",
   "html_interdit",

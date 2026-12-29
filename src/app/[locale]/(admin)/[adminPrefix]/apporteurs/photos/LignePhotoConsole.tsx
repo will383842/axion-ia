@@ -100,49 +100,51 @@ export function LignePhotoConsole({
               </Link>
             </p>
           ) : null}
-          {ligne.retirable ? (
-            <details className="mt-[var(--space-admin-2)]">
-              <summary className="min-h-[44px] cursor-pointer py-3 underline">
-                Retirer cette photo<span className="sr-only"> de {ligne.nom}</span>
-              </summary>
-              <form
-                action={retirerPhotoConsoleAction}
-                className="mt-[var(--space-admin-2)] space-y-2"
-              >
-                <input type="hidden" name="adminPrefix" value={adminPrefix} />
-                <input type="hidden" name="apporteurId" value={ligne.apporteurId} />
-                <input type="hidden" name="photoId" value={ligne.id} />
-                <label className="block">
-                  Motif
-                  <select
-                    name="motif"
-                    required
-                    defaultValue=""
-                    className="mt-1 block w-full max-w-xs border p-2"
-                  >
-                    <option value="" disabled>
-                      Choisir un motif
-                    </option>
-                    {MOTIFS_RETRAIT_PHOTO_CONSOLE.map((m) => (
-                      <option key={m} value={m}>
-                        {MOTIFS_RETRAIT[m]}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="flex items-start gap-2">
-                  <input type="checkbox" name="confirmation" value="oui" required />
-                  <span>
-                    Je confirme. La photo est mise à l&apos;écart, rien n&apos;est effacé. Aucun
-                    e-mail ne part. L&apos;accord de la personne est gardé.
-                  </span>
-                </label>
-                <BoutonEnvoi className="admin-button-secondary">Retirer la photo</BoutonEnvoi>
-              </form>
-            </details>
-          ) : null}
+          <RetraitPhoto ligne={ligne} adminPrefix={adminPrefix} />
         </div>
       </div>
     </AdminCard>
   );
+}
+
+/** Le formulaire de retrait, partagé avec le nouveau dessin. */
+export function RetraitPhoto({ ligne, adminPrefix }: { ligne: LignePhoto; adminPrefix: string }) {
+  return ligne.retirable ? (
+    <details className="mt-[var(--space-admin-2)]">
+      <summary className="min-h-[44px] cursor-pointer py-3 underline">
+        Retirer cette photo<span className="sr-only"> de {ligne.nom}</span>
+      </summary>
+      <form action={retirerPhotoConsoleAction} className="mt-[var(--space-admin-2)] space-y-2">
+        <input type="hidden" name="adminPrefix" value={adminPrefix} />
+        <input type="hidden" name="apporteurId" value={ligne.apporteurId} />
+        <input type="hidden" name="photoId" value={ligne.id} />
+        <label className="block">
+          Motif
+          <select
+            name="motif"
+            required
+            defaultValue=""
+            className="mt-1 block w-full max-w-xs border p-2"
+          >
+            <option value="" disabled>
+              Choisir un motif
+            </option>
+            {MOTIFS_RETRAIT_PHOTO_CONSOLE.map((m) => (
+              <option key={m} value={m}>
+                {MOTIFS_RETRAIT[m]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="flex items-start gap-2">
+          <input type="checkbox" name="confirmation" value="oui" required />
+          <span>
+            Je confirme. La photo est mise à l&apos;écart, rien n&apos;est effacé. Aucun e-mail ne
+            part. L&apos;accord de la personne est gardé.
+          </span>
+        </label>
+        <BoutonEnvoi className="admin-button-secondary">Retirer la photo</BoutonEnvoi>
+      </form>
+    </details>
+  ) : null;
 }

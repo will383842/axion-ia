@@ -176,6 +176,13 @@ const avertissement = (r: Awaited<ReturnType<typeof lancerContenu>>) => {
   return (r.contenu.correctionsARelire ?? []).find((c) => c.probleme === "peu_de_sources");
 };
 
+const doutesDossierVide = (r: Awaited<ReturnType<typeof lancerContenu>>) =>
+  r.issue === "a_relire"
+    ? (r.contenu.correctionsARelire ?? []).filter(
+        (c) => c.probleme === "dossier_sans_source" && c.nature === "doute",
+      )
+    : [];
+
 describe("peu de sources : l'article s'écrit avec un avertissement", () => {
   it.each([2, 1, 0])("article nouveau, %i source(s)", async (n) => {
     collecte(n);
@@ -184,7 +191,11 @@ describe("peu de sources : l'article s'écrit avec un avertissement", () => {
     const a = avertissement(r);
     expect(a?.attendu).toContain(`${n} source(s)`);
     expect(a?.nature).toBeUndefined();
-    if (r.issue === "a_relire") expect(r.contenu.relectureObligatoire).toBe(false);
+    // Dossier vide : une personne relit toujours ; avec 1 ou 2 sources, l'avertissement suffit.
+    if (r.issue === "a_relire") {
+      expect(r.contenu.relectureObligatoire).toBe(n === 0);
+      expect(doutesDossierVide(r)).toHaveLength(n === 0 ? 1 : 0);
+    }
     expect(journal.join("\n")).toContain("avertissement : Peu de sources");
     expect(requetes.find((q) => q.role === "redacteur")!.user).toContain(
       "Aucun chiffre, aucune statistique, aucune étude, aucune règle de droit",
@@ -196,6 +207,7 @@ describe("peu de sources : l'article s'écrit avec un avertissement", () => {
     const { p } = ports();
     const r = await lancerRelecture(depose(), p);
     expect(avertissement(r)?.attendu).toContain(`${n} source(s)`);
+    expect(doutesDossierVide(r)).toHaveLength(n === 0 ? 1 : 0);
   });
 
   it("3 sources : aucun avertissement, aucune consigne de dossier mince", async () => {

@@ -74,4 +74,13 @@ describe("feuille du nouveau dessin de la console", () => {
     expect(base).toMatch(/\.overflow-x-auto > \* \{\s*min-width: auto/);
     expect(css.replace(base, "")).not.toMatch(/\.console-dessin \* \{\s*min-width/);
   });
+
+  it("une seule marge : celle du cadre l'emporte sur la mise à zéro de `admin.css`", () => {
+    expect(css).toMatch(
+      /\.admin-layout-v2 \.admin-main\.admin-main:has\(\.console-dessin\) \{\s*padding: 24px 16px 48px/,
+    );
+    expect(css).toMatch(
+      /\.admin-layout-v2 \.admin-main\.admin-main:has\(\.console-dessin\) \{\s*padding: 12px 16px 40px/,
+    );
+  });
 });

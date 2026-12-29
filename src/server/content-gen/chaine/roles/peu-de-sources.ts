@@ -12,6 +12,8 @@ export const AGE_MAX_SOURCE_SENSIBLE_MOIS = 18;
 export const CODE_PEU_DE_SOURCES = "peu_de_sources";
 /** Doute de FOND : sujet de loi ou de réglementation sans aucun fait retenu. */
 export const CODE_REGLEMENTATION_SANS_SOURCE = "reglementation_sans_source";
+/** Doute de FOND : dossier VIDE, les affirmations sans chiffre ne partent jamais seules. */
+export const CODE_DOSSIER_SANS_SOURCE = "dossier_sans_source";
 
 interface FaitLu {
   readonly url: string;
@@ -78,10 +80,34 @@ export function consigneDossierMince(
   ].join(" ");
 }
 
-/** Sujet qui repose sur la loi ou une réglementation (lu sur le titre et le mot-clé seulement). */
-const MOTIFS_REGLEMENTAIRES =
-  /(?<![\p{L}\d])(lois?|décrets?|ordonnances?|directives?|règlements?|réglementa\p{L}*|législation|légal\p{L}*|juridiques?|obligations?|obligatoires?|interdit\p{L}*|sanctions?|amendes?|conformité|rgpd|cnil|ai act|code du travail)(?![\p{L}\d])/iu;
+/**
+ * Sujet qui repose sur la loi ou une réglementation (lu sur le titre et le mot-clé seulement).
+ * Motifs SANS accents : le texte est désaccentué avant la lecture. « aide » seul (verbe, « aide à la
+ * décision ») n'est pas détecté : il faut « subvention », « aides publiques » ou « les aides ».
+ */
+const MOTIFS_REGLEMENTAIRES = new RegExp(
+  `(?<![\\p{L}\\d])(${[
+    "lois?|decrets?|ordonnances?|directives?|reglements?|reglementa\\p{L}*|legislation",
+    "legal\\p{L}*|juridiques?|obligations?|obligatoires?|interdit\\p{L}*|sanctions?|amendes?",
+    "conformite|rgpd|cnil|ai act|ia act|code du travail",
+    "tva|impots?|fiscal\\p{L}*|fiscaux|urssaf|cotisations?",
+    "durees? du travail|licenci\\p{L}*|contrats? de travail|arrets? (?:maladie|de travail)",
+    "donnees? (?:personnelles?|a caractere personnel)|documents? uniques?|duerp",
+    "subventions?|aides? (?:publiques?|financieres?|regionales?|europeennes?|de l'etat|d'etat)",
+    "(?:les|des|aux|quelles|ces|nos|vos) aides(?!-)",
+    "facturation electronique|factures? electroniques?",
+    "video[- ]?surveillance|sante et (?:la )?securite au travail",
+  ].join("|")})(?![\\p{L}\\d])`,
+  "u",
+);
 
 export function sujetReglementaire(...textes: ReadonlyArray<string | null | undefined>): boolean {
-  return MOTIFS_REGLEMENTAIRES.test(textes.filter(Boolean).join(" \n "));
+  const lu = textes
+    .filter(Boolean)
+    .join(" \n ")
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/’/g, "'");
+  return MOTIFS_REGLEMENTAIRES.test(lu);
 }
