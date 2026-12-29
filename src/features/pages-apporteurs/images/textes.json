@@ -101,11 +101,7 @@
   "apporteur-d-affaires-sans-experience": {
     "titre": "Débuter apporteur d'affaires sans expérience",
     "accent": "expérience",
-    "points": [
-      "Aucun diplôme demandé",
-      "Aucune vente à mener",
-      "Un SIREN actif pour signer"
-    ],
+    "points": ["Aucun diplôme demandé", "Aucune vente à mener", "Un SIREN actif pour signer"],
     "alt": "Des marches qui montent, une personne près de la première et une flèche vers le haut : le premier pas d'un débutant.",
     "legende": "Sans avoir jamais vendu, on peut commencer : il faut un dirigeant réellement rencontré, son accord et un statut d'entreprise en règle."
   },
