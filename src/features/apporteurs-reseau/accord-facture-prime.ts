@@ -181,6 +181,20 @@ export async function accordRetirePourLaPiece(c: {
   return (await accordActif(prisma, c.apporteurId, challengeId)) === null;
 }
 
+/** Page des primes : le jour de l'accord actif de chaque personne pour ce challenge. */
+export async function accordsDuChallenge(challengeId: string): Promise<Map<string, Date>> {
+  try {
+    const lus = await prisma.challengeMandatFacture.findMany({
+      where: { challengeId, retireLe: null },
+      select: { apporteurId: true, donneLe: true },
+    });
+    return new Map(lus.map((a) => [a.apporteurId, a.donneLe]));
+  } catch (e) {
+    if (tableAbsente(e)) return new Map();
+    throw e;
+  }
+}
+
 // ── Ce que l'espace et la console montrent ───────────────────────────────
 
 export type EtatAccordPrime =
