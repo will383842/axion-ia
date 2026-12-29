@@ -14,14 +14,14 @@ export const ADRESSE_CONTACT = "contact@axion-ia.com";
 
 /**
  * Protection contre l'injection CRLF dans l'en-tête From : retire CR, LF,
- * guillemet et chevrons, borne à 80 caractères, repli « Axion-IA ».
+ * guillemet et chevrons, borne à 80 caractères, repli « Axion-IA.com ».
  */
 export function sanitizeFromName(raw: string): string {
   return (
     raw
       .replace(/[\r\n"<>]/g, "")
       .trim()
-      .slice(0, 80) || "Axion-IA"
+      .slice(0, 80) || "Axion-IA.com"
   );
 }
 
@@ -44,7 +44,7 @@ export function refuserNoReply(adresse: string): string {
 }
 
 const FROM_ADDRESS = refuserNoReply(process.env.SMTP_FROM_ADDRESS ?? ADRESSE_CONTACT);
-const FROM_NAME = sanitizeFromName(process.env.SMTP_FROM_NAME ?? "Axion-IA");
+const FROM_NAME = sanitizeFromName(process.env.SMTP_FROM_NAME ?? "Axion-IA.com");
 const FROM_MARKETING = refuserNoReply(process.env.SMTP_FROM_MARKETING ?? "news@axion-ia.com");
 const REPLY_TO_DEFAUT = process.env.ADMIN_REPLY_FROM ?? ADRESSE_CONTACT;
 

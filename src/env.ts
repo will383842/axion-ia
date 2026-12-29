@@ -69,7 +69,7 @@ export const env = createEnv({
     // refuse desormais activement toute adresse en `noreply@` (repli + log).
     // Le defaut est aligne ici pour que les deux disent la meme chose.
     SMTP_FROM_ADDRESS: z.string().email().default("contact@axion-ia.com"),
-    SMTP_FROM_NAME: z.string().default("Axion-IA"),
+    SMTP_FROM_NAME: z.string().default("Axion-IA.com"),
     SMTP_FROM_MARKETING: z.string().email().default("news@axion-ia.com"),
     PMTA_API_URL: z.string().url().optional(),
     PMTA_API_KEY: z.string().optional(),

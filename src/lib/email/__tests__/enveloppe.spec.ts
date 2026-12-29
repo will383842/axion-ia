@@ -65,10 +65,12 @@ describe("enveloppeExpedition", () => {
     vi.resetModules();
     const { enveloppeExpedition } = await import("../enveloppe");
     expect(enveloppeExpedition()).toMatchObject({
-      from: '"Axion-IA" <contact@axion-ia.com>',
+      from: '"Axion-IA.com" <contact@axion-ia.com>',
       replyTo: "contact@axion-ia.com",
     });
-    expect(enveloppeExpedition({ marketing: true }).from).toBe('"Axion-IA" <news@axion-ia.com>');
+    expect(enveloppeExpedition({ marketing: true }).from).toBe(
+      '"Axion-IA.com" <news@axion-ia.com>',
+    );
   });
 
   it("ADMIN_REPLY_FROM devient le Reply-To par défaut", async () => {
@@ -85,7 +87,7 @@ describe("enveloppeExpedition", () => {
     expect(enveloppeExpedition({ fromName: 'Le fondateur "X"\r\n' }).from).toBe(
       '"Le fondateur X" <contact@axion-ia.com>',
     );
-    expect(enveloppeExpedition({ fromName: "<>" }).fromName).toBe("Axion-IA");
+    expect(enveloppeExpedition({ fromName: "<>" }).fromName).toBe("Axion-IA.com");
   });
 
   it("une adresse noreply@ est refusée (repli contact@), pour les deux natures", async () => {

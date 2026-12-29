@@ -339,7 +339,7 @@ export const PAYLOAD_EXEMPLE: Readonly<Record<string, unknown>> = {
   savedHoursPerYear: 320,
   sectorLabel: "Industrie",
   signataireNom: "Camille Dupont",
-  signature: "Williams\nAxion-IA",
+  signature: "Williams\nAxion-IA.com",
   signatureUrl: `${SITE_URL}/fr/portail/signer/jeton-de-demonstration`,
   // Identité structurée : « Bonjour Monsieur Dupont, » (devis-envoi, relance-devis-client).
   salutation: { civilite: "monsieur", nomFamille: "Dupont" },
