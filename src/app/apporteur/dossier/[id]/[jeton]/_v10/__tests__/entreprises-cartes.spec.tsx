@@ -376,7 +376,7 @@ describe("« Terminées » : la commission lue du figé", () => {
     expect(texte(groupe(await vue(), "Terminées"))).not.toMatch(/€/);
   });
 
-  it("« Réservées et confirmées » et « Terminées » font lire des commissions ; « À suivre » n'affiche aucun montant", async () => {
+  it("« Réservées et protégées » et « Terminées » font lire des commissions ; « À suivre » n'affiche aucun montant", async () => {
     h.commissions = new Map([
       ["a", [commission({ montantCents: 77700 })]],
       ["f", [commission({ montantCents: 12345 })]],
@@ -386,16 +386,16 @@ describe("« Terminées » : la commission lue du figé", () => {
     expect(texte(groupe(html, "À suivre en ce moment"))).not.toMatch(/€/);
   });
 
-  it("« Réservées et confirmées » : la commission d'une vente payée montre son montant, avec la coche", async () => {
+  it("« Réservées et protégées » : la commission d'une vente payée montre son montant, avec la coche", async () => {
     h.commissions = new Map([["d", [commission({ montantCents: 50_000 })]]]);
-    const carte = groupe(await vue(), "Réservées et confirmées");
+    const carte = groupe(await vue(), "Réservées et protégées");
     expect(texte(carte)).toMatch(/Commission due\s+500,00 €/);
     expect(carte).toMatch(/text-sage[^"]*"[^>]*><svg[\s\S]*?500,00/);
     expect(h.lireExamen).toHaveBeenCalledWith(["d"]);
   });
 
   it.each([
-    ["Réservées et confirmées", "d"],
+    ["Réservées et protégées", "d"],
     ["Terminées", "f"],
   ])(
     "vente en examen, « %s » : le montant sans coche ni vert, et l'examen est dit",
