@@ -92,7 +92,7 @@ export const HUB_FAQ: ReadonlyArray<{ id: string; question: string; answer: stri
     id: "rejoindre",
     question: "Comment rejoindre l'équipe d'Axion-IA.com ?",
     answer:
-      "Les offres ouvertes sont sur la page Carrières. Si vous connaissez des dirigeants de TPE, PME, associations et fédérations, vous pouvez aussi rejoindre les collaborateurs d'Axion-IA.com.",
+      "Les offres sont sur la page Carrières. Si vous connaissez des dirigeants de TPE, PME, associations et fédérations, vous pouvez aussi rejoindre les collaborateurs d'Axion-IA.com.",
   },
 ];
 
