@@ -147,7 +147,13 @@ export function DossierEnLigne({
   departementsPageProvisoire,
   versionContrat,
   versionAffichee,
+  nouveau,
 }: {
+  /**
+   * Nouvel espace : le bandeau du contrat (titre `id="contrat-titre"`) et l'écran « signé », rendus par le serveur
+   * pour ne rien ajouter au code du navigateur. Absent : l'écran d'avant.
+   */
+  nouveau?: { contrat: React.ReactNode; signe: React.ReactNode };
   /**
    * Version du contrat affiché, seulement quand ce n'est pas la version en service (contrat 2.11) : les libellés
    * des cases sont alors ceux que ce texte annonce. Absente : les libellés d'avant.
@@ -410,6 +416,8 @@ export function DossierEnLigne({
   // le serveur et le certificat de signature les reçoivent toujours une par une.
   const toutBasculer = (toutes: boolean, set: (v: string[]) => void, cles: readonly string[]) =>
     set(toutes ? [] : [...cles]);
+
+  if (signe && nouveau) return <div ref={haut}>{nouveau.signe}</div>;
 
   if (signe) {
     return (
@@ -869,14 +877,16 @@ export function DossierEnLigne({
       ) : null}
 
       {etape === 4 ? (
-        <section aria-labelledby={`${uid}-t4`}>
-          <h1
-            id={`${uid}-t4`}
-            tabIndex={-1}
-            className="mb-3 font-serif text-[26px] font-medium outline-none"
-          >
-            {TEXTES.contratTitre}
-          </h1>
+        <section aria-labelledby={nouveau ? "contrat-titre" : `${uid}-t4`}>
+          {nouveau?.contrat ?? (
+            <h1
+              id={`${uid}-t4`}
+              tabIndex={-1}
+              className="mb-3 font-serif text-[26px] font-medium outline-none"
+            >
+              {TEXTES.contratTitre}
+            </h1>
+          )}
           {versionAffichee ? (
             <p
               data-testid="version-contrat"
@@ -912,32 +922,36 @@ export function DossierEnLigne({
             ↓ {TEXTES.telecharger}
           </a>
 
-          {(
-            [
-              [TEXTES.caseCertifie, DECLARATIONS, certifie, setDeclarations, CLES_DECLARATIONS],
-              [TEXTES.caseAccepte, ACCEPTATIONS, accepte, setAcceptations, CLES_ACCEPTATIONS],
-            ] as const
-          ).map(([titre, liste, coche, set, cles]) => (
-            <label
-              key={titre}
-              className={`${carte} hover:bg-sand mt-4 flex cursor-pointer items-start gap-3`}
-            >
-              <input
-                type="checkbox"
-                checked={coche}
-                onChange={() => toutBasculer(coche, set, cles)}
-                className="accent-terracotta mt-1 h-6 w-6 shrink-0"
-              />
-              <span className="text-[16px] leading-snug">
-                <span className="block text-[18px] font-bold">{titre}</span>
-                <ul className="text-fg-soft mt-1 grid gap-1">
-                  {liste.map((c) => (
-                    <li key={c.cle}>· {libelleCase(c, liste === ACCEPTATIONS)}</li>
-                  ))}
-                </ul>
-              </span>
-            </label>
-          ))}
+          <div className={nouveau ? "sb-reponse mt-4" : "contents"}>
+            {(
+              [
+                [TEXTES.caseCertifie, DECLARATIONS, certifie, setDeclarations, CLES_DECLARATIONS],
+                [TEXTES.caseAccepte, ACCEPTATIONS, accepte, setAcceptations, CLES_ACCEPTATIONS],
+              ] as const
+            ).map(([titre, liste, coche, set, cles]) => (
+              <label
+                key={titre}
+                className={
+                  nouveau ? "" : `${carte} hover:bg-sand mt-4 flex cursor-pointer items-start gap-3`
+                }
+              >
+                <input
+                  type="checkbox"
+                  checked={coche}
+                  onChange={() => toutBasculer(coche, set, cles)}
+                  className="accent-terracotta mt-1 h-6 w-6 shrink-0"
+                />
+                <span className="text-[16px] leading-snug">
+                  <span className="block text-[18px] font-bold">{titre}</span>
+                  <ul className={nouveau ? "mt-1 grid gap-1" : "text-fg-soft mt-1 grid gap-1"}>
+                    {liste.map((c) => (
+                      <li key={c.cle}>· {libelleCase(c, liste === ACCEPTATIONS)}</li>
+                    ))}
+                  </ul>
+                </span>
+              </label>
+            ))}
+          </div>
 
           {departementsPageProvisoire ? (
             <CasePageProvisoire
