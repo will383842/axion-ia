@@ -12,6 +12,7 @@ import {
   reportsDejaFaits,
   reportsMax,
 } from "@/server/content-gen/queue/reports-et-reservation";
+import { MOTIF_PLAFOND_ARTICLES } from "@/server/content-gen/queue/plafond-articles-jour";
 import { reporterAuLendemain } from "./lib-pause-coupe-circuit";
 import type { ContentGenJobPayload } from "./content-gen-worker";
 
@@ -22,7 +23,8 @@ import type { ContentGenJobPayload } from "./content-gen-worker";
  * conservé pour une relance à la main) et une alerte part. Lève `DelayedError` quand il reporte.
  *
  * Exception : un plafond du jour ou du mois n'arrête JAMAIS le job. Il est reporté autant de fois
- * qu'il le faut, compté à part (`reportsBudget`), avec une alerte tous les 5 reports.
+ * qu'il le faut, compté à part (`reportsBudget`), avec une alerte tous les 5 reports. Le plafond
+ * d'articles du jour non plus, sans compteur ni alerte.
  */
 export async function reporterBorne(
   job: Job<ContentGenJobPayload>,
@@ -37,13 +39,19 @@ export async function reporterBorne(
      * ne porte que sur le statut `cancelled`.
      */
     readonly jeton?: Date | null;
+    /** `updatedAt` à garder : rien n'a tourné, le plafond du jour ne doit pas recompter ce job. */
+    readonly majLe?: Date;
     readonly apresArret?: () => Promise<void>;
   },
 ): Promise<void> {
   const budget = estMotifBudget(p.motif);
-  const decision = budget
-    ? { reporter: true, reports: reportsBudgetDejaFaits(job.data) + 1 }
-    : decisionReport(reportsDejaFaits(job.data), reportsMax());
+  // Plafond d'articles du jour : ni compté, ni borné, ni alerté. Ce n'est pas une question d'argent.
+  const articles = p.motif === MOTIF_PLAFOND_ARTICLES;
+  const decision = articles
+    ? { reporter: true, reports: 0 }
+    : budget
+      ? { reporter: true, reports: reportsBudgetDejaFaits(job.data) + 1 }
+      : decisionReport(reportsDejaFaits(job.data), reportsMax());
   // Écritures conditionnelles : un job annulé (ou relancé) n'est jamais remis en `queued`.
   const ou = {
     id: p.contentGenJobId,
@@ -76,17 +84,22 @@ export async function reporterBorne(
     data: {
       status: "queued",
       completedAt: null,
-      errorMessage: budget
-        ? `report_${p.motif}: ${decision.reports}`
-        : `report_${p.motif}: ${decision.reports}/${reportsMax()}`,
+      errorMessage: articles
+        ? `report_${p.motif}: en attente d'une place du jour`
+        : budget
+          ? `report_${p.motif}: ${decision.reports}`
+          : `report_${p.motif}: ${decision.reports}/${reportsMax()}`,
+      ...(p.majLe ? { updatedAt: p.majLe } : {}),
     },
   });
   if (rq.count === 0) return;
   await p.apresArret?.().catch(() => undefined);
-  await job.updateData({
-    ...job.data,
-    ...(budget ? { reportsBudget: decision.reports } : { reports: decision.reports }),
-  });
+  if (!articles) {
+    await job.updateData({
+      ...job.data,
+      ...(budget ? { reportsBudget: decision.reports } : { reports: decision.reports }),
+    });
+  }
   if (budget && decision.reports % ALERTE_TOUS_LES === 0) {
     void alertReportsMax(p.contentType, p.campaignId, p.motif, decision.reports, {
       resteEnAttente: true,

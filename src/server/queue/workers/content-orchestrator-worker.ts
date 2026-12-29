@@ -17,10 +17,7 @@
  */
 
 import { MAX_DEMARRAGES_CRON } from "@/server/queue/lib/max-demarrages-cron";
-import {
-  plafondGenerationEffectif,
-  type PolitiquesRelecture,
-} from "@/server/content-gen/quality/relecture-obligatoire";
+import { type PolitiquesRelecture } from "@/server/content-gen/quality/relecture-obligatoire";
 import { Queue, Worker, type Job } from "bullmq";
 import crypto from "node:crypto";
 import { prisma } from "@/lib/prisma";
@@ -31,7 +28,6 @@ import {
   computeAntiBurstSchedule,
   computeCampaignTickBudget,
   msSinceStartOfDay,
-  resolveCapPerDay,
   type DailyGenerationCap,
 } from "@/server/content-gen/scheduler/anti-burst";
 // Fix 2026-08-15 — reprise du retard (drain des échecs transitoires + déblocage
@@ -54,6 +50,7 @@ import {
   typeBloqueParVivierVide,
 } from "@/server/content-gen/lib/vivier-epuise";
 import { debutJourParis, msDepuisDebutJourParis } from "@/server/content-gen/plan-365/jour";
+import { plafondArticlesDuJour } from "@/server/content-gen/queue/plafond-articles-jour";
 import { lireReportesBudget } from "@/server/content-gen/queue/reportes-budget";
 import { tickPlan365 } from "@/server/content-gen/plan-365/plan-365";
 import { alerterSujetsEnErreur } from "@/server/content-gen/plan-365/erreur-sujet";
@@ -1012,10 +1009,7 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
   const consumedToday = consommes + reportes.total;
   // C2 (2026-11) : relecture obligatoire → plafond abaissé à ARTICLES_MAX_JOUR_DEFAUT (3).
   const politiquesRelecture = await readContentGenConfig<PolitiquesRelecture>("policies", {});
-  const capPerDay = plafondGenerationEffectif(
-    { maxPerDay: resolveCapPerDay(dailyCap) },
-    politiquesRelecture,
-  );
+  const capPerDay = plafondArticlesDuJour(dailyCap, politiquesRelecture);
   const allowedNow = computeCampaignTickBudget({
     dailyTarget: capPerDay,
     createdToday: consumedToday,
@@ -1027,8 +1021,8 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
   // bridée à 3 par jour. Même enveloppe du jour, même courbe ; seule la bride de la relecture
   // obligatoire (qui ne la concerne pas) est levée, pour le plan seulement.
   const allowedPlan365 = computeCampaignTickBudget({
-    dailyTarget: plafondGenerationEffectif(
-      { maxPerDay: resolveCapPerDay(dailyCap) },
+    dailyTarget: plafondArticlesDuJour(
+      dailyCap,
       politiquesRelecture,
       publicationAutoPlan365Allumee(process.env),
     ),
