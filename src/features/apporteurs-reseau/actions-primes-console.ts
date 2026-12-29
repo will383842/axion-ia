@@ -84,6 +84,11 @@ import { idsDossiersEssai } from "./dossiers-essai-lecture";
 import { retenir } from "./manquement";
 import { retirerFactureRecue } from "./facture-recue-lecture";
 import { estFactureRecue, MESSAGE_PRIME_PAYEE_SUR_FACTURE } from "./facture-recue-regles";
+import {
+  accordActif,
+  accordRetirePourLaPiece,
+  MESSAGE_ACCORD_RETIRE,
+} from "./accord-facture-prime";
 import { enregistrerReprise, PREFIXE_PALIER_REPRISE } from "./resiliation";
 import { demanderVigilance, statutApresVigilance } from "./commissions";
 import { challengesConsoleActifs } from "./interrupteur-challenges-console";
@@ -729,8 +734,9 @@ export async function validerPrime(
       !(apporteur.resilieAt && (couvert || reglementPaieEntrepriseFermee(challenge.reglement)))
     )
       return refus("registre");
-    // Sans mandat (avenant absent, ou activité cessée), aucune autofacture : la personne établit sa facture.
-    const surFacture = !couvert || entrepriseFermee;
+    // Sans mandat (ni contrat, ni accord ; ou activité cessée), aucune autofacture : la personne établit sa
+    // facture. L'accord est relu sous le verrou de la prime.
+    let surFacture = !couvert || entrepriseFermee;
 
     // Aucune commission retenue ne doit être en litige (à niveaux et présentation : déjà regardé).
     if (
@@ -826,6 +832,8 @@ export async function validerPrime(
     const ecrit = await sousVerrouPrime(
       id,
       async (tx): Promise<{ commissionId: string; montantCents: number } | null> => {
+        if (!couvert && !entrepriseFermee)
+          surFacture = !(await accordActif(tx, prime.apporteurId, challenge.id));
         // Lot 5-C1 : une vente retirée depuis le recompte ne fonde pas la prime (même verrou que le retrait).
         if (
           challengesPaliersActifs() &&
@@ -1196,10 +1204,11 @@ export async function ramenerAuNiveau(id: string, motif: string): Promise<Result
         if (lotCommande) return { fin: refus("lot_commande") };
       }
       // Le motif couvre le second clic : la facture déjà retirée, la ligne n'en porte plus la référence.
+      const surAccord = !!(await accordActif(tx, relue.apporteurId, relue.challengeId));
       const surFacture = aRamener.some(
         (c) =>
           estFactureRecue(c.autofactureNumero) ||
-          c.autofactureAttenteMotif === MOTIF_FACTURE_APPORTEUR,
+          (!surAccord && c.autofactureAttenteMotif === MOTIF_FACTURE_APPORTEUR),
       );
       for (const c of aRamener) {
         const r = await reprendreCommission(tx, c, {
@@ -1579,6 +1588,8 @@ async function reprendreVersee(
   // Payée sur la facture de la personne : un avoir d'autofacture de notre part serait faux.
   if (estFactureRecue(commission.autofactureNumero))
     return { ok: false, code: "reprise_impossible", message: MESSAGE_PRIME_PAYEE_SUR_FACTURE };
+  if (await accordRetirePourLaPiece(commission))
+    return { ok: false, code: "reprise_impossible", message: MESSAGE_ACCORD_RETIRE };
   const montant = commission.montantCents ?? 0;
   const deja = await repriseLiee(tx, commission);
   let repriseId: string | undefined = deja?.id;
@@ -1662,6 +1673,7 @@ async function reprendreCommission(
     return { argent: "annulee", factureRetiree: true };
   }
   if (commission.statut === "due" && commission.autofactureNumero) {
+    if (await accordRetirePourLaPiece(commission)) return echec(MESSAGE_ACCORD_RETIRE);
     const r = await retenir(
       {
         id: commission.id,

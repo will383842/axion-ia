@@ -126,6 +126,7 @@ vi.mock("@/lib/prisma", () => {
         return { id: "comm-1" };
       },
     },
+    challengeMandatFacture: { findMany: async () => [] },
     activityLog: {
       create: async ({ data }: { data: Record<string, unknown> }) => h.journal.push(data),
     },

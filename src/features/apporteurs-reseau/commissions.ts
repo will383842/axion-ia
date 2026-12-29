@@ -19,6 +19,7 @@ import { paiementsIntegrauxParFacture } from "./paiement-integral";
 import {
   ACTIVITE_PRIME_CHALLENGE,
   LIBELLE_PRIME_PAR_DEFAUT,
+  challengeIdDuPalier,
   estPrimeChallenge,
   facturesClientDesLignes,
   titresDesPrimes,
@@ -1038,6 +1039,30 @@ async function regimeDeLaPiece(e: {
  * sur R2 et rend sa clé. Rend `null` (log + Sentry) à la moindre difficulté : l'appelant
  * n'enregistre alors AUCUNE facturation.
  */
+/** La pièce (ou celle que l'avoir rectifie) a été établie sous un accord : lequel ? */
+async function accordDeLaPiece(
+  apporteurId: string,
+  numero: string,
+): Promise<{ donneLe: Date; titre: string } | null> {
+  // Chargé à la demande : ce module-ci est importé bien au-delà de la facturation.
+  const { dernierAccord, piecesSousAccord } = await import("./accord-facture-prime");
+  if (!(await piecesSousAccord([numero])).has(numero)) return null;
+  const ligne = await prisma.commissionApporteur.findFirst({
+    where: { apporteurId, autofactureNumero: numero },
+    select: { palier: true },
+  });
+  const challengeId = challengeIdDuPalier(ligne?.palier);
+  if (!challengeId) return null;
+  const [accord, challenge] = await Promise.all([
+    dernierAccord(apporteurId, challengeId),
+    prisma.challengeApporteur.findUnique({
+      where: { id: challengeId },
+      select: { titre: true },
+    }),
+  ]);
+  return accord ? { donneLe: accord.donneLe, titre: challenge?.titre ?? "" } : null;
+}
+
 export async function genererPdfAutofacture(e: {
   apporteurId: string;
   numero: string;
@@ -1068,6 +1093,8 @@ export async function genererPdfAutofacture(e: {
   echeanceContrat?: Date | null;
   /** Échéance figée d'une facture retardée (art. 5.4) ; absente : calcul habituel. */
   echeanceFigee?: Date | null;
+  /** Émission sous l'accord d'une prime. Absent (avoir, régénération) : lu sur la pièce d'origine. */
+  accord?: { donneLe: Date; titre: string };
 }): Promise<{
   r2Key: string;
   /** Clé définitive (celle que lisent la console et l'espace). Égale à `r2Key` sans `tentative`. */
@@ -1139,7 +1166,10 @@ export async function genererPdfAutofacture(e: {
       e.echeanceContrat !== undefined
         ? e.echeanceContrat
         : await echeanceContratPiece(e.apporteurId, commissions, e.maintenant ?? new Date());
+    const accord =
+      e.accord ?? (await accordDeLaPiece(e.apporteurId, e.avoir?.factureInitiale ?? e.numero));
     const construit = construireDonneesAutofacture({
+      ...(accord ? { accord } : {}),
       echeanceContrat,
       numero: e.numero,
       periodeLibelle: e.periodeLibelle,

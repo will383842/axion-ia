@@ -142,6 +142,8 @@ interface Payload {
   /** Relevé : compensation intégrale par les reprises (art. 12.4), rien à virer. */
   compense?: boolean;
   numeroAutofacture?: string;
+  /** Jour de l'accord « faites la facture de ma prime », déjà écrit en français. */
+  accordDonneLe?: string;
   /** Virement fait : « n° AXI-APP-2026-0003 » (ou « n° A, n° B ») et « 7 octobre 2026 ». */
   numeros?: string;
   dateVirement?: string;
@@ -448,6 +450,9 @@ export const COPY_DEMARRAGE = {
     net: "Net : 0,00 €, rien à virer. Le solde des reprises qui n'ont pas encore été imputées s'imputera sur vos prochaines commissions.",
     facture: (n: string) =>
       `Votre facture${n ? ` n° ${n}` : ""} est établie en votre nom par Axion-IA.com (mandat d'autofacturation, annexe 2 de votre contrat). Vous disposez de trente jours pour la contester ; à défaut, elle est réputée acceptée.`,
+    /** Prime facturée avec l'accord donné depuis l'espace (et non avec le mandat du contrat). */
+    factureAccord: (n: string, date: string) =>
+      `Votre facture${n ? ` n° ${n}` : ""} est établie en votre nom par Axion-IA.com, avec l'accord que vous avez donné le ${date}. Vous avez trente jours pour la contester ; à défaut, elle est réputée acceptée.`,
   },
   // Les mêmes e-mails quand ils ne portent QUE des primes de challenge : le mot « prime » y est dit.
   relevePrime: {
@@ -1312,7 +1317,12 @@ export function ApporteurReleveEmail({ locale, payload }: Props) {
         <Text style={emailStyles.paragraphStyle}>{t.echeance(texteOuNull(p.echeance) ?? "")}</Text>
       ) : null}
       <Text style={emailStyles.paragraphStyle}>
-        {t.facture(texteOuNull(p.numeroAutofacture) ?? "")}
+        {texteOuNull(p.accordDonneLe)
+          ? t.factureAccord(
+              texteOuNull(p.numeroAutofacture) ?? "",
+              texteOuNull(p.accordDonneLe) ?? "",
+            )
+          : t.facture(texteOuNull(p.numeroAutofacture) ?? "")}
       </Text>
     </EmailLayout>
   );

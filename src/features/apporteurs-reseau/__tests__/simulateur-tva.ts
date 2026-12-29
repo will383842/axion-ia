@@ -232,9 +232,17 @@ export const prisma = {
       tableAbsente();
       return etat.pieces[0] ?? null;
     },
-    findMany: async (a: { where: { numero: { in: string[] } } }) => {
+    findMany: async (a: {
+      where: { numero?: { in: string[] }; apporteurId?: string; origine?: string };
+    }) => {
       tableAbsente();
-      return etat.pieces.filter((p) => a.where.numero.in.includes(p.numero));
+      const { numero, apporteurId, origine } = a.where;
+      return etat.pieces.filter(
+        (p) =>
+          (!numero || numero.in.includes(p.numero)) &&
+          (!apporteurId || p["apporteurId"] === apporteurId) &&
+          (!origine || p["origine"] === origine),
+      );
     },
     createMany: async (a: { data: Piece[]; skipDuplicates?: boolean }) => {
       tableAbsente();

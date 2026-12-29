@@ -9,7 +9,9 @@
 
 import { prisma } from "@/lib/prisma";
 
+import { accordsActifs } from "./accord-facture-prime";
 import { MOTIF_FACTURE_APPORTEUR } from "./contrat-primes-reglement";
+import { challengeIdDuPalier, estPrimeADecider } from "./prime-challenge";
 
 import { ajouterMois } from "./regles";
 
@@ -78,17 +80,28 @@ export async function lireSoldeNegatif(
           { autofactureAttenteMotif: { not: MOTIF_FACTURE_APPORTEUR } },
         ],
       },
-      select: { montantCents: true },
+      select: { montantCents: true, activite: true, palier: true },
     }),
     prisma.commissionApporteur.findMany({
       where: { apporteurId, statut: "versee" },
       select: { montantCents: true, verseeAt: true },
     }),
   ]);
+  // Une prime sous accord part sur sa propre facture : aucune reprise n'y est déduite.
+  const challengeDe = (l: { activite: string; palier: string | null }) =>
+    l.palier && estPrimeADecider(l) ? challengeIdDuPalier(l.palier) : null;
+  const accords = aFacturer.some((l) => challengeDe(l))
+    ? await accordsActifs(prisma, apporteurId)
+    : null;
+  const compensables = aFacturer.filter((l) => {
+    const c = challengeDe(l);
+    return !c || !accords?.has(c);
+  });
+
   return calculerSoldeNegatif(
     {
       reprisesEnAttente: reprises,
-      aFacturerCents: aFacturer.reduce((s, l) => s + (l.montantCents ?? 0), 0),
+      aFacturerCents: compensables.reduce((s, l) => s + (l.montantCents ?? 0), 0),
       versees,
     },
     maintenant,
