@@ -54,13 +54,26 @@ export function CarteEtat({
   note,
   pagePubliee,
   aPhoto = true,
+  changementOuvert = true,
 }: {
   etat: EtatPhotoEspace;
   motif: MotifRefusAuto | null;
   note: Note | null;
   pagePubliee: boolean;
   aPhoto?: boolean;
+  changementOuvert?: boolean;
 }) {
+  // Changement fermé : un retour d'envoi resté dans l'adresse ne propose rien d'impossible.
+  const message =
+    !changementOuvert && etat === "retiree_par_axion"
+      ? T.retireeParAxionFerme
+      : messageEtat({
+          etat,
+          motif,
+          note: changementOuvert ? note : null,
+          pagePubliee,
+          aPhoto,
+        });
   const alerte =
     etat === "a_refaire" || etat === "limite_du_jour" || etat === "verification_indisponible";
   return (
@@ -68,7 +81,7 @@ export function CarteEtat({
       <p role={alerte ? "alert" : "status"} className="text-[22px] font-extrabold" data-etat={etat}>
         {TITRE_ETAT[etat]}
       </p>
-      <p>{messageEtat({ etat, motif, note, pagePubliee, aPhoto })}</p>
+      <p>{message}</p>
       {etat === "verification_en_cours" ? (
         <a
           href="photo"

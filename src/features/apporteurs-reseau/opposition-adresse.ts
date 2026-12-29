@@ -16,3 +16,22 @@ export async function adresseEnOpposition(email: string): Promise<boolean> {
   });
   return ligne !== null;
 }
+
+/**
+ * Parmi ces présentations, celles dont la personne est au registre : le REPÈRE de la console. Une
+ * lecture en échec ne montre rien (l'envoi, lui, relit le registre et ne part pas).
+ */
+export async function presentationsOpposees(
+  lignes: ReadonlyArray<{ id: string; personneEmail: string | null }>,
+): Promise<Set<string>> {
+  try {
+    const opposees = await Promise.all(
+      lignes.map(async (l) =>
+        l.personneEmail && (await adresseEnOpposition(l.personneEmail)) ? l.id : null,
+      ),
+    );
+    return new Set(opposees.filter((id): id is string => id !== null));
+  } catch {
+    return new Set();
+  }
+}
