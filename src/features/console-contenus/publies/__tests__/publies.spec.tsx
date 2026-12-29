@@ -86,6 +86,16 @@ describe("page Publiés", () => {
     expect(within(table).getByText("Actualité")).toBeTruthy();
   });
 
+  it("visites jamais mesurées : un tiret et la raison, pas un faux zéro", async () => {
+    brancher([ART("a1", { viewsCount: 0 })]);
+    mocks.aggregate.mockResolvedValue({ _sum: { viewsCount: 0 } });
+    await rendre();
+    expect(screen.getByText("pas encore mesurées", { selector: ".cc-encart *" })).toBeTruthy();
+    const table = screen.getByRole("table");
+    expect(within(table).getByTitle("Visites pas encore mesurées")).toBeTruthy();
+    expect(within(table).queryByText("0")).toBeNull();
+  });
+
   it("filtre par famille", async () => {
     brancher([ART("a1"), ART("a2", { isNews: true })]);
     await rendre({ filtre: "actualite" });
