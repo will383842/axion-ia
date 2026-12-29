@@ -24,6 +24,8 @@ const AIGUILLAGE = new Set([
     // Lot 10-F3 : page neuve, 404 tant que l'annuaire est éteint.
     "entreprises/trouver",
     "factures",
+    // Lot 2-H5e : « Mes demandes de contact » au style B, sous `espaceV10Pour`.
+    "ma-page/demandes-contact",
     "mes-commissions",
     "photo",
     "photo/recentes",
@@ -87,8 +89,8 @@ describe("l'espace actuel n'importe pas _v10", () => {
     expect(FICHIERS.flatMap((f) => fautes(f, lire(f)))).toEqual([]);
   }, 60_000);
 
-  it("la liste compte 16 fichiers, et chacun importe encore _v10", () => {
-    expect(AIGUILLAGE.size).toBe(16);
+  it("la liste compte 17 fichiers, et chacun importe encore _v10", () => {
+    expect(AIGUILLAGE.size).toBe(17);
     for (const f of AIGUILLAGE) expect(ciblesV10(f, lire(f)).length, f).toBeGreaterThan(0);
   });
 

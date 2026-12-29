@@ -61,6 +61,7 @@ const REFERENCES: Record<string, { spec: string; refs: string[] }[]> = {
     lot("demandes", "demandes-vide", "demandes-ancien-regime", "demandes-appel", "demandes-offre"),
   ],
   [`${J}/documents/page.tsx`]: [compte("documents", "documents-avenant-accepte")],
+  [`${J}/ma-page/demandes-contact/page.tsx`]: [compte("demandes-contact")],
   [`${J}/entreprises/page.tsx`]: [
     {
       spec: `${T}/entreprises-eteint-ds6.spec.tsx`,
