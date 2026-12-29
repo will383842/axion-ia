@@ -146,10 +146,10 @@ export function PilotageDessin({
   );
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-4 px-[var(--space-admin-6)]">
       <AdminPageHeader
         title="Pilotage"
-        description={`${titrePeriode}, heure de Paris. ${avecNoms ? "" : "Des nombres seulement, aucun nom. "}Dossiers d'essai écartés.`}
+        description={`Heure de Paris. ${avecNoms ? "" : "Des nombres seulement, aucun nom. "}Dossiers d'essai écartés.`}
         className="!mb-0 !border-0 !pb-0"
         titreSurPlusieursLignes
         actions={
@@ -280,7 +280,7 @@ export function PilotageDessin({
       <Carte aria-label="Recrutement" className="sm:p-6">
         <h2 className="mb-4">Recrutement</h2>
         {r ? (
-          <ol className="m-0 grid list-none grid-cols-5 items-end gap-1 p-0 sm:gap-3">
+          <ol className="m-0 grid list-none grid-cols-[1.3fr_1fr_1.15fr_1fr_1.15fr] items-end gap-1 p-0 sm:grid-cols-5 sm:gap-3">
             {marches.map(([mot, court, n, Icone], i) => (
               <li key={mot} className="flex flex-col items-center text-center">
                 <span className="grand mb-2 text-[24px] sm:text-[32px]">{n}</span>
@@ -434,7 +434,17 @@ export function PilotageDessin({
       </div>
 
       <Repli icone={HelpCircle} titre="Ce que veulent dire les chiffres">
-        <Couples couples={definitions} />
+        <dl className="m-0 text-[16px]">
+          {definitions.map(([mot, definition]) => (
+            <div
+              key={mot}
+              className="border-t border-[color:var(--cd-trait)] py-2.5 first:border-0"
+            >
+              <dt className="font-semibold">{mot}</dt>
+              <dd className="m-0 text-[color:var(--cd-doux)]">{definition}</dd>
+            </div>
+          ))}
+        </dl>
         <p className="doux">Définitions, version {GLOSSAIRE_VERSION}.</p>
       </Repli>
     </div>

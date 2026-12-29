@@ -36,14 +36,7 @@ import {
   type LigneATraiter,
 } from "@/components/admin/apporteurs/v10/ListeATraiter";
 import { AdminButton, AdminPageHeader } from "@/components/admin/ui";
-import {
-  Anciennete,
-  Bandeau,
-  Carte,
-  Couples,
-  EtatVide,
-  Repli,
-} from "@/components/admin/ui/console";
+import { Anciennete, Bandeau, Carte, EtatVide, Repli } from "@/components/admin/ui/console";
 import type { AjoutATraiter } from "@/server/admin/apporteurs-complement-a-traiter";
 import type {
   CleFileATraiter,
@@ -71,6 +64,9 @@ const ICONES: Readonly<Record<string, LucideIcon>> = {
   "releves-prepares": FileText,
 };
 
+/** Le nombre de cases de la pièce `Anciennete`. */
+const CASES = 7;
+
 /** En retard : la même règle que l'écran actuel (`anciennete`). */
 function enRetard(l: LigneATraiter, maintenant: Date): boolean {
   if (!l.nombre) return false;
@@ -79,12 +75,15 @@ function enRetard(l: LigneATraiter, maintenant: Date): boolean {
   return joursDepuis(l.plusAncien, maintenant) > (l.delaiJours ?? JOURS_AVANT_RETARD);
 }
 
-/** L'ancienneté : les sept cases quand elles disent vrai, sinon la phrase de l'écran actuel. */
+/**
+ * L'ancienneté : les sept cases quand elles disent vrai, sinon la phrase de l'écran actuel (échéance
+ * lue ailleurs, ou délai plus long que les sept cases).
+ */
 function Depuis({ l, maintenant }: { l: LigneATraiter; maintenant: Date }) {
   if (!l.nombre || !l.plusAncien) {
     return null;
   }
-  if (l.enRetard !== undefined) {
+  if (l.enRetard !== undefined || (l.delaiJours ?? JOURS_AVANT_RETARD) >= CASES) {
     return (
       <span className="block text-[15px] font-bold">
         {anciennete(l.plusAncien, maintenant, l.delaiJours, l.enRetard)}
@@ -261,7 +260,7 @@ export function ATraiterDessin({
   ].join(", ");
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-4 px-[var(--space-admin-6)]">
       <AdminPageHeader
         title="À traiter"
         description="Ce qui attend un geste. « En retard » : le délai prévu pour ce geste est dépassé."
@@ -369,7 +368,17 @@ export function ATraiterDessin({
         <p className="doux m-0">Les challenges sont éteints : rien n&apos;est compté ici.</p>
       )}
       <Repli icone={HelpCircle} titre="Ce que veut dire chaque ligne">
-        <Couples couples={lignes.map((l) => [l.libelle, l.aide] as const)} />
+        <dl className="m-0 text-[16px]">
+          {lignes.map((l) => (
+            <div
+              key={l.cle}
+              className="border-t border-[color:var(--cd-trait)] py-2.5 first:border-0"
+            >
+              <dt className="font-semibold">{l.libelle}</dt>
+              <dd className="m-0 text-[color:var(--cd-doux)]">{l.aide}</dd>
+            </div>
+          ))}
+        </dl>
       </Repli>
     </div>
   );
