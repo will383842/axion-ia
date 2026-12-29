@@ -45,8 +45,14 @@ import {
   type RegimeTva,
 } from "./espace-commissions-assemblage";
 import { MOTIF_FACTURE_APPORTEUR } from "./contrat-primes-reglement";
-import { lireEcheancesRecues, lireLignesAControler } from "./facture-recue-lecture";
+import {
+  lireEcheancesRecues,
+  lireFacturesRefusees,
+  lireLignesAControler,
+} from "./facture-recue-lecture";
 import { moisDuPaiement } from "./versement-mensuel-regles";
+import { sansVirements } from "./gel-affichage";
+import { gelDe } from "./virement-compte";
 
 /** Un numéro d'autofacture ou d'avoir bien formé, 40 caractères au plus. */
 export const NUMERO_PIECE = /^AXI-APP-\d{4}-\d{4,}$/;
@@ -362,17 +368,33 @@ export async function lireEspaceCommissions(
     mesPresentations.filter((x) => x.statut === "reservee").map((x) => x.id),
   );
 
-  // Prime à payer sur la facture de la personne : l'a-t-elle déjà envoyée ?
-  const facturesAControler = mesCommissions.some(
+  // Prime à payer sur la facture de la personne : l'a-t-elle déjà envoyée, ou a-t-elle été refusée ?
+  const attendSaFacture = mesCommissions.some(
     (c) => c.autofactureAttenteMotif === MOTIF_FACTURE_APPORTEUR && !c.autofactureNumero,
-  )
+  );
+  const facturesAControler = attendSaFacture
     ? await lireLignesAControler(apporteurId)
     : new Set<string>();
+  const facturesRefusees = attendSaFacture
+    ? await lireFacturesRefusees(apporteurId)
+    : new Map<string, string>();
+
+  // Changement de compte en attente : les virements sont gelés. Lecture en panne : aucun virement annoncé.
+  let gel: EspaceCommissionsVue["virementsGeles"];
+  let gelIllisible = false;
+  try {
+    const demande = await gelDe(apporteurId, maintenant);
+    if (demande) gel = demande.statut === "a_confirmer" ? "a_confirmer" : "confirmee";
+  } catch (err) {
+    gelIllisible = true;
+    signalerErreurReseau("espace commissions : lecture du gel impossible", err);
+  }
 
   const vue = assemblerEspaceCommissions({
     rendezVousPris,
     ...(versementMensuel ? { versementMensuel } : {}),
     facturesAControler,
+    facturesRefusees,
     apporteurId,
     ...(lignes ? { lignes } : {}),
     presentationsSuspendues,
@@ -412,8 +434,13 @@ export async function lireEspaceCommissions(
   });
   // « Aucun virement » et « information indisponible » ne se disent pas pareil : une liste tronquée ou un examen
   // illisible vident les virements sans que rien ne soit su.
-  if (lectureExamenEnPanne) return { ...vue, virements: [], virementsIndisponibles: true };
-  return tronque ? { ...vue, virementsIndisponibles: true } : vue;
+  const lue: EspaceCommissionsVue = {
+    ...vue,
+    ...(gel ? { virementsGeles: gel } : {}),
+    ...(gelIllisible ? { gelIllisible: true as const } : {}),
+  };
+  if (lectureExamenEnPanne || gelIllisible) return sansVirements(lue);
+  return tronque ? { ...lue, virementsIndisponibles: true } : lue;
 }
 
 /**

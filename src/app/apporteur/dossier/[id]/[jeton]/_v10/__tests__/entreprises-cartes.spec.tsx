@@ -1,5 +1,6 @@
 // DS-6 : « Mes entreprises » dans le nouveau design : cartes groupées par état et feuille « Déclarer ».
 // Rendu serveur, sans navigateur. Écrit AVANT le code (rouge d'abord).
+import { signalerErreurReseau } from "@/features/apporteurs-reseau/signaler";
 import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -9,6 +10,7 @@ const h = vi.hoisted(() => ({
   declarations: [] as Array<Record<string, unknown>>,
   commissions: new Map<string, Array<Record<string, unknown>>>(),
   lireCommissions: vi.fn(),
+  lireExamen: vi.fn(),
   listeAncienne: vi.fn(),
 }));
 vi.mock("next/navigation", () => ({
@@ -28,6 +30,10 @@ vi.mock("@/features/apporteurs-reseau/declaration-entreprise", () => ({
 vi.mock("@/features/apporteurs-reseau/prestation-presentation", () => ({
   lireCommissionsDesPresentations: (...a: unknown[]) => h.lireCommissions(...a),
 }));
+vi.mock("@/features/apporteurs-reseau/examen-commission", () => ({
+  etatExamenPresentations: (_db: unknown, ids: string[]) => h.lireExamen(ids),
+}));
+vi.mock("@/features/apporteurs-reseau/signaler", () => ({ signalerErreurReseau: vi.fn() }));
 vi.mock("@/features/apporteurs-reseau/interrupteur-mes-commissions", () => ({
   mesCommissionsActive: () => true,
 }));
@@ -134,6 +140,7 @@ beforeEach(() => {
   h.declarations = JEU;
   h.commissions = new Map();
   h.lireCommissions.mockImplementation(async () => h.commissions);
+  h.lireExamen.mockImplementation(async () => ({ enExamen: new Set(), nonRetenues: new Set() }));
   process.env.APPORTEUR_ESPACE_V10_ENABLED = "true";
 });
 afterEach(() => {
@@ -369,14 +376,59 @@ describe("« Terminées » : la commission lue du figé", () => {
     expect(texte(groupe(await vue(), "Terminées"))).not.toMatch(/€/);
   });
 
-  it("seules les déclarations terminées font lire des commissions ; les autres groupes n'affichent aucun montant", async () => {
+  it("« Réservées et confirmées » et « Terminées » font lire des commissions ; « À suivre » n'affiche aucun montant", async () => {
     h.commissions = new Map([
       ["a", [commission({ montantCents: 77700 })]],
       ["f", [commission({ montantCents: 12345 })]],
     ]);
     const html = await vue();
-    expect(h.lireCommissions).toHaveBeenCalledWith(["f"]);
+    expect(h.lireCommissions).toHaveBeenCalledWith(["d", "e", "f"]);
     expect(texte(groupe(html, "À suivre en ce moment"))).not.toMatch(/€/);
+  });
+
+  it("« Réservées et confirmées » : la commission d'une vente payée montre son montant, avec la coche", async () => {
+    h.commissions = new Map([["d", [commission({ montantCents: 50_000 })]]]);
+    const carte = groupe(await vue(), "Réservées et confirmées");
+    expect(texte(carte)).toMatch(/Commission due\s+500,00 €/);
+    expect(carte).toMatch(/text-sage[^"]*"[^>]*><svg[\s\S]*?500,00/);
+    expect(h.lireExamen).toHaveBeenCalledWith(["d"]);
+  });
+
+  it.each([
+    ["Réservées et confirmées", "d"],
+    ["Terminées", "f"],
+  ])(
+    "vente en examen, « %s » : le montant sans coche ni vert, et l'examen est dit",
+    async (titre, id) => {
+      h.commissions = new Map([[id, [commission({ montantCents: 50_000 })]]]);
+      h.lireExamen.mockImplementation(async () => ({
+        enExamen: new Set([id]),
+        nonRetenues: new Set(),
+      }));
+      const carte = groupe(await vue(), titre);
+      expect(texte(carte)).toMatch(/Commission due\s+500,00 €/);
+      expect(texte(carte)).toContain("En cours de vérification. Nous revenons vers vous.");
+      expect(carte).not.toContain("text-sage");
+    },
+  );
+
+  it("commission déjà versée, ou examen d'une autre vente : rien ne change ; examen illisible : la carte s'affiche", async () => {
+    h.commissions = new Map([
+      ["d", [commission({ montantCents: 50_000 })]],
+      ["f", [commission({ montantCents: 20_000, statut: "versee" })]],
+    ]);
+    h.lireExamen.mockImplementation(async () => ({
+      enExamen: new Set(["f"]),
+      nonRetenues: new Set(),
+    }));
+    expect(texte(await vue())).not.toContain("En cours de vérification");
+    h.lireExamen.mockRejectedValue(new Error("panne fictive"));
+    expect(texte(await vue())).toMatch(/Commission due\s+500,00 €/);
+    // La panne n'est jamais muette.
+    expect(signalerErreurReseau).toHaveBeenCalledWith(
+      "espace entreprises : lecture de l'examen impossible",
+      expect.any(Error),
+    );
   });
 
   it("le fichier de la carte n'importe ni regles.ts ni aucun calcul de commission", () => {
@@ -464,7 +516,7 @@ describe("accès et isolation", () => {
       await EntreprisesPage({ params: Promise.resolve({ id: ID, jeton: JETON }) }),
     );
     expect(texte(html)).toContain("Non disponible");
-    expect(h.lireCommissions).toHaveBeenCalledWith(["f"]);
+    expect(h.lireCommissions).toHaveBeenCalledWith(["d", "e", "f"]);
   });
 });
 
