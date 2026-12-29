@@ -4,12 +4,20 @@
 // L'affichage ou un enregistrement du dossier en ligne a échoué (panne de base, clé de
 // chiffrement absente…). L'apporteur garde la même coquille plutôt que la page générique.
 
+import { useSyncExternalStore } from "react";
+
 import { Coquille } from "./Coquille";
 import { ADRESSE_CONTACT, TEXTES } from "./textes";
 
+const sansAbonnement = () => () => {};
+const nouvelEspace = () => document.body.hasAttribute("data-espace-v10");
+
 export default function ErreurDossier({ retry }: { error: Error; retry: () => void }) {
+  // Composant client : le réglage est lu sur le repère de `body`. Page ouverte directement en panne : ce repère
+  // n'arrive qu'avec le premier affichage, d'où une lecture refaite juste après par React.
+  const styleB = useSyncExternalStore(sansAbonnement, nouvelEspace, () => false);
   return (
-    <Coquille>
+    <Coquille styleB={styleB}>
       <section
         aria-labelledby="erreur-titre"
         className="bg-paper bg-halo-warm shadow-card rounded-3xl p-6 sm:p-8"

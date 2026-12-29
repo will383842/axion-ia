@@ -87,10 +87,11 @@ export default async function AvenantPagePage({ params, searchParams }: PageProp
 
   const ligne = await lireAvenantPage(dossier.id);
   const titre = TEXTES.bonjour(dossier.prenom);
+  const styleB = espaceV10Pour(dossier.id);
 
   if (!ligne || ligne.statut === "retire") {
     return (
-      <Coquille titre={titre}>
+      <Coquille titre={titre} styleB={styleB}>
         <EcranEtat pastilleTexte={T.titre} titre={T.aucun} ligne={PHRASE_FACULTATIF_AVENANT_PAGE} />
         <RetourEspace id={id} jeton={jeton} />
       </Coquille>
@@ -98,7 +99,7 @@ export default async function AvenantPagePage({ params, searchParams }: PageProp
   }
   if (ligne.statut === "decline") {
     return (
-      <Coquille titre={titre}>
+      <Coquille titre={titre} styleB={styleB}>
         <EcranEtat
           pastilleTexte={T.declinePastille}
           titre={T.declineTitre}
@@ -109,7 +110,7 @@ export default async function AvenantPagePage({ params, searchParams }: PageProp
   }
   if (ligne.statut === "accepte") {
     return (
-      <Coquille titre={titre}>
+      <Coquille titre={titre} styleB={styleB}>
         <EcranEtat
           pastilleTexte={T.acceptePastille}
           titre={T.accepteTitre}
@@ -137,7 +138,7 @@ export default async function AvenantPagePage({ params, searchParams }: PageProp
   });
   if (!a || !(await avenantPageEligible(a))) {
     return (
-      <Coquille titre={titre}>
+      <Coquille titre={titre} styleB={styleB}>
         <EcranEtat
           pastilleTexte={T.titre}
           titre={T.indisponible}
@@ -150,7 +151,7 @@ export default async function AvenantPagePage({ params, searchParams }: PageProp
 
   const refus = messageDeRefus((await searchParams)?.refus);
   return (
-    <Coquille titre={titre}>
+    <Coquille titre={titre} styleB={styleB}>
       <section aria-labelledby="avenant-page-titre">
         <h1
           id="avenant-page-titre"

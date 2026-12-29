@@ -114,10 +114,11 @@ export default async function AvenantAppelPage({ params, searchParams }: PagePro
 
   const ligne = await lireAvenantPage(dossier.id, VERSION_AVENANT_APPEL);
   const titre = TEXTES.bonjour(dossier.prenom);
+  const styleB = espaceV10Pour(dossier.id);
 
   if (!ligne || (ligne.statut === "retire" && !ligne.accepteAt)) {
     return (
-      <Coquille titre={titre}>
+      <Coquille titre={titre} styleB={styleB}>
         <EcranEtat pastilleTexte={T.titre} titre={T.aucun} ligne={T.facultatif} />
         <RetourEspace id={id} jeton={jeton} />
       </Coquille>
@@ -125,7 +126,7 @@ export default async function AvenantAppelPage({ params, searchParams }: PagePro
   }
   if (ligne.statut === "decline") {
     return (
-      <Coquille titre={titre}>
+      <Coquille titre={titre} styleB={styleB}>
         <EcranEtat
           pastilleTexte={T.declinePastille}
           titre={T.declineTitre}
@@ -136,7 +137,7 @@ export default async function AvenantAppelPage({ params, searchParams }: PagePro
   }
   if (ligne.statut === "retire") {
     return (
-      <Coquille titre={titre}>
+      <Coquille titre={titre} styleB={styleB}>
         <EcranEtat
           pastilleTexte={T.finPastille}
           titre={T.finTitre}
@@ -151,7 +152,7 @@ export default async function AvenantAppelPage({ params, searchParams }: PagePro
       lireNotifieAt(ligne.preuve) ?? (await constaterNotificationAppel(ligne.id).catch(() => null));
     const jour = ligne.accepteAt ? dateHeureParis(ligne.accepteAt) : null;
     return (
-      <Coquille titre={titre}>
+      <Coquille titre={titre} styleB={styleB}>
         <EcranEtat
           pastilleTexte={T.acceptePastille}
           titre={T.accepteTitre}
@@ -183,7 +184,7 @@ export default async function AvenantAppelPage({ params, searchParams }: PagePro
   });
   if (!a || (await nonEligibiliteAvenantAppel(a)) !== null) {
     return (
-      <Coquille titre={titre}>
+      <Coquille titre={titre} styleB={styleB}>
         <EcranEtat pastilleTexte={T.titre} titre={T.indisponible} ligne={T.facultatif} />
         <RetourEspace id={id} jeton={jeton} />
       </Coquille>
@@ -193,7 +194,7 @@ export default async function AvenantAppelPage({ params, searchParams }: PagePro
   const refus = messageDeRefus((await searchParams)?.refus);
   const resume = resumeDesChangementsAppel(ligne.texte);
   return (
-    <Coquille titre={titre}>
+    <Coquille titre={titre} styleB={styleB}>
       <section aria-labelledby="avenant-appel-titre" className="min-w-0">
         <h1
           id="avenant-appel-titre"
