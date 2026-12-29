@@ -27,8 +27,9 @@
 // (aucune régression a11y/SEO). En cas de doute, la page est la référence.
 
 import { APERCU_DIMENSIONS, COUVERTURE_GUIDE, textesPageGuide } from "@/content/guide-ia-page";
-import { PHOTOS_PRESSE_FONDATEUR } from "@/content/presse-photos-fondateur";
 import { CLIENT_SECTORS } from "@/content/sectors";
+import { PHOTOS_PRESSE_FONDATEUR } from "@/content/presse-photos-fondateur";
+import { REFONTE, type ChoixRefonte } from "@/lib/refonte/pages";
 import { estImageUnsplash } from "@/lib/images/photos-unsplash-locales";
 
 /** Emplacement de rendu de l'image sur la page (pour que la page filtre son manifeste). */
@@ -163,7 +164,7 @@ const SECTEURS_PAGE_IMAGES: readonly PageImage[] = PHOTOS_SECTEURS.map(
   },
 );
 
-/** Les portraits à télécharger de la salle de presse : mêmes fichiers et mêmes textes que la page. */
+/** Les portraits à télécharger du kit média : mêmes fichiers et mêmes textes que la page. */
 const PRESSE_PAGE_IMAGES: readonly PageImage[] = PHOTOS_PRESSE_FONDATEUR.map((ph, i) => ({
   src: ph.src,
   nameFr: ph.legende,
@@ -180,6 +181,10 @@ const PRESSE_PAGE_IMAGES: readonly PageImage[] = PHOTOS_PRESSE_FONDATEUR.map((ph
   slot: "portrait",
   ...(i === 0 ? { representativeOfPage: true } : {}),
 }));
+
+/** La page qui les montre : le kit média ; l'ancienne page presse si la refonte est éteinte (même règle que `images-equipe.xml`). */
+const CHEMIN_PORTRAITS_PRESSE =
+  (REFONTE.pages.presse as ChoixRefonte) === "nouvelle" ? "/presse/kit-media" : "/presse";
 
 const PAGES_DECLAREES: readonly PageImagesManifest[] = [
   {
@@ -285,7 +290,7 @@ const PAGES_DECLAREES: readonly PageImagesManifest[] = [
       },
     ],
   },
-  { path: "/presse", images: PRESSE_PAGE_IMAGES },
+  { path: CHEMIN_PORTRAITS_PRESSE, images: PRESSE_PAGE_IMAGES },
   // Lot L1 (2026-09-25) — les deux photos Unsplash d'ambiance (bureau, livre
   // ouvert) sont retirées : la page montre désormais le GUIDE lui-même. Les
   // fichiers sont tirés du rendu du PDF, produit par Axion-IA.com : `origin` par
