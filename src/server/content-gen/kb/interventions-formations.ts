@@ -150,18 +150,27 @@ export const KB_INTERVENTIONS_FORMATIONS: readonly KbFact[] = [
   },
   {
     // R7 (08/11/2026) : l'offre mise en avant, seul prix public. Texte repris de la
-    // page /journee-ia (`src/app/[locale]/journee-ia/contenu.ts`), sans la garantie.
+    // page /journee-ia (`src/app/[locale]/journee-ia/contenu.ts`), sans la garantie (voir form-082).
     id: "form-081",
-    text: `La Journée IA d'Axion-IA.com, pour les personnes seules, les couples, les TPE et les PME de tous les métiers, ainsi que les associations, collectivités et administrations : une journée dans vos locaux, partout en France, en français ou en anglais. Le matin, nous regardons toute votre entreprise avec vous, service par service : ce qui la freine, ce qui lui coûte, ce qui peut lui rapporter plus ; l'après-midi, pendant 4 heures de formation, vos équipes apprennent sur leurs propres tâches ce qu'on confie à l'IA et ce qu'on garde. Tout est ensuite chiffré en heures et en euros dans votre rapport, avec un plan d'action sur 90 jours, et chaque personne formée repart avec une attestation. {{price:journee-ia|flat}} la journée, dans vos locaux. On commence, si vous le souhaitez, par un échange gratuit, facultatif et sans engagement, en visio ou par téléphone.`,
+    text: `La Journée IA d'Axion-IA.com, c'est un audit et une formation en une seule journée, dans vos locaux, partout en France, en français ou en anglais. Le matin, nous regardons toute votre entreprise avec vous, service par service : ce qui la freine, ce qui lui coûte, ce qui peut lui rapporter plus. L'après-midi, nous formons vos équipes à bien utiliser l'IA, jusqu'à 15 personnes, même si elles partent de zéro. Une attestation par personne, et vos règles d'usage écrites. Vous recevez ensuite votre plan pour gagner plus, chiffré en euros, sur 90 jours. Elle s'adresse à la personne seule comme à la PME de plusieurs services, et aussi aux associations, aux fédérations et aux collectivités. Prix : {{price:journee-ia|flat}} la journée.`,
     source: "Axion-IA.com — La Journée IA",
     sourceUrl: "https://axion-ia.com/fr/journee-ia",
-    verifiedAt: "2026-11-18",
+    verifiedAt: "2026-12-29",
     verticales: ["interventions_formations"],
     confidence: 0.95,
   },
   {
     id: "form-082",
     text: "Au moins 10 000 € HT de gains identifiés par an. Si les gains identifiés dans votre rapport n'atteignent pas 10 000 € HT par an, la journée vous est remboursée intégralement (hors heures de dépassement ; conditions : CGV art. 47.10), sur demande écrite. Condition : le décideur et les personnes prévues sont présents pendant l'audit. Cette garantie est celle de la Journée IA d'Axion-IA.com." /* price-exempt: montant de l'offre validé (garantie, exemple ou seuil), hors grille de prix */,
+    source: "Axion-IA.com — La Journée IA",
+    sourceUrl: "https://axion-ia.com/fr/journee-ia",
+    verifiedAt: "2026-12-29",
+    verticales: ["interventions_formations"],
+    confidence: 0.95,
+  },
+  {
+    id: "form-083",
+    text: "Pendant la Journée IA, Axion-IA.com regarde toute votre entreprise, pas un bout. Ce qui la freine : le travail refait, les attentes, ce qui repose sur une seule personne. Ce qui lui coûte : les heures, les dépenses, les erreurs et les retards. Ce qui peut lui rapporter plus : servir plus de clients avec la même équipe, mieux facturer, mieux suivre. Les ventes possibles vous sont présentées à part : elles ne comptent pas dans les 10 000 €." /* price-exempt: montant de l'offre validé (garantie, exemple ou seuil), hors grille de prix */,
     source: "Axion-IA.com — La Journée IA",
     sourceUrl: "https://axion-ia.com/fr/journee-ia",
     verifiedAt: "2026-12-29",

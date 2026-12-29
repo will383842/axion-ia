@@ -400,10 +400,10 @@ export const KB_AUDITS: readonly KbFact[] = [
   {
     id: "audit-054",
     // R7 (08/11/2026) : plus aucun montant au public hors Journée IA — sur devis.
-    text: "Audit IA Axion-IA.com pour votre organisation (3 cas d'usage, 5 jours) : sur devis, parlons-en lors d'un premier échange gratuit et sans engagement.",
+    text: "L'audit IA d'Axion-IA.com regarde toute votre entreprise avec vous, service par service : ce qui la freine, ce qui lui coûte, ce qui peut lui rapporter plus. Vous repartez avec une vue complète de votre entreprise et un plan d'action écrit, pas avec un discours sur l'IA. Il est sur devis, après un premier échange gratuit et sans engagement.",
     source: "Axion-IA.com — Offre audit 2026",
     sourceUrl: "https://axion-ia.com/audits",
-    verifiedAt: "2026-05-22",
+    verifiedAt: "2026-12-29",
     verticales: ["audits"],
     confidence: 0.92,
   },
