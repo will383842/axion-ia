@@ -42,8 +42,8 @@ export const STRUCTURE_ARTICLES: Readonly<Record<string, StructureArticleAide>> 
           {
             teinte: "safran",
             icone: "clip",
-            titre: "3 à 5 tâches ciblées",
-            detail: "Celles où vous aimeriez l’aide de l’IA.",
+            titre: "Toute votre entreprise",
+            detail: "Tous vos services : ce qui freine, ce qui coûte, ce qui peut rapporter plus.",
           },
           {
             teinte: "peche",
@@ -70,7 +70,7 @@ export const STRUCTURE_ARTICLES: Readonly<Record<string, StructureArticleAide>> 
     categorie: "Avant l'intervention",
     titre: "Comment préparer une intervention IA ?",
     extrait:
-      "Comment préparer une intervention IA Axion-IA.com : les 3 à 5 tâches à cibler, les participants à réunir, les documents à rassembler et la journée à réserver.",
+      "Comment préparer une intervention IA Axion-IA.com : toute votre entreprise à regarder, les participants, les documents et la journée à réserver.",
   },
   "perimetre-audit-ia": {
     icone: "search",
@@ -170,7 +170,7 @@ export const STRUCTURE_ARTICLES: Readonly<Record<string, StructureArticleAide>> 
   "facturation-tva": {
     icone: "bill",
     teinte: "peche",
-    bref: "Un devis écrit, un acompte, puis un paiement au fur et à mesure, par virement. Axion-IA.com, SAS française, applique la TVA française.",
+    bref: "Un devis écrit, adapté à votre entreprise et à votre projet. Les conditions de paiement y figurent. Axion-IA.com, SAS française, applique la TVA française.",
     blocs: [
       {
         titre: {
@@ -188,8 +188,8 @@ export const STRUCTURE_ARTICLES: Readonly<Record<string, StructureArticleAide>> 
           {
             teinte: "peche",
             icone: "euro",
-            titre: "Un acompte, puis au fur et à mesure",
-            detail: "Par virement.",
+            titre: "Les conditions de paiement",
+            detail: "Elles figurent sur le devis. Par virement.",
           },
           {
             teinte: "mocha",
@@ -368,7 +368,7 @@ export const THEMES_VISUEL: Readonly<Record<string, ThemeVisuelAide>> = {
     teinte: "peche",
     h1: "Facturation & TVA",
     intro:
-      "Devis, acompte, TVA : des règles claires, sans surprise. Le paiement se fait par virement, au fur et à mesure.",
+      "Un devis écrit, adapté à votre entreprise et à votre projet. Les conditions de paiement y figurent.",
   },
   "securite-donnees": {
     icone: "shield",

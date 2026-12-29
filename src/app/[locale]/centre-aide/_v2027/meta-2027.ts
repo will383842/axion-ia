@@ -33,7 +33,7 @@ export const DESCRIPTIONS_THEMES_AIDE: Readonly<Record<string, string>> = {
   "implementation-ia":
     "Mise en place de l’IA avec Axion-IA.com : les quatre phases, du cadrage à la mise en service, et ce qui se passe entre deux. Centre d’aide.",
   "facturation-tva":
-    "Facturation et TVA chez Axion-IA.com : devis écrit, acompte, paiement par virement, TVA française au taux en vigueur. Le centre d’aide.",
+    "Facturation et TVA chez Axion-IA.com : devis écrit adapté à votre projet, conditions de paiement au devis, TVA française. Le centre d’aide.",
   "securite-donnees":
     "Sécurité et données chez Axion-IA.com : hébergement dans l’Union européenne, RGPD, aucun partage sans votre accord. Les réponses du centre d’aide.",
   livraison:
@@ -46,7 +46,7 @@ export const METAS_ARTICLES_AIDE: Readonly<Record<string, { titre: string; descr
     "preparer-une-intervention": {
       titre: "Préparer une intervention IA : 4 préparatifs",
       description:
-        "Préparer une intervention IA d’Axion-IA.com : 3 à 5 tâches à cibler, les participants à réunir, les documents à rassembler, la journée à réserver.",
+        "Préparer une intervention IA d’Axion-IA.com : toute votre entreprise, les participants, les documents à rassembler, la journée à réserver.",
     },
     "perimetre-audit-ia": {
       titre: "Périmètre d’un audit IA : ce qu’il couvre",
@@ -61,7 +61,7 @@ export const METAS_ARTICLES_AIDE: Readonly<Record<string, { titre: string; descr
     "facturation-tva": {
       titre: "Facturation et TVA : comment ça marche",
       description:
-        "Facturation chez Axion-IA.com : devis écrit, acompte, paiement au fur et à mesure par virement, TVA française au taux en vigueur, facture PDF.",
+        "Facturation chez Axion-IA.com : devis écrit adapté à votre projet, conditions de paiement au devis, TVA française en vigueur, facture PDF.",
     },
     "securite-donnees": {
       titre: "Sécurité de vos données : nos protections",

@@ -531,7 +531,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Comment se passe la facturation ?",
       answer:
-        "Devis fixe, virement bancaire, facture : la mécanique tient en trois temps, sans contrat récurrent ni engagement de durée. Chaque prestation est chiffrée dans un devis détaillé, valable 30 jours ; la commande devient ferme à réception de ce devis signé, accompagné le cas échéant de l'acompte convenu. Le règlement s'effectue par virement, à la commande pour les prestations courantes ; au-delà d'un certain montant, un échelonnement — acompte au démarrage, solde à la livraison — peut être convenu et figure alors au devis.\n\nTous nos devis sont établis hors taxes : la TVA française à 20 % s'ajoute sur la facture. Le montant validé avant démarrage est celui qui apparaît sur la facture — pas de régie, pas de facturation à l'heure passée, pas de dépassement de périmètre décidé en cours de route. Un devis personnalisé est établi après notre échange sur votre besoin. Et si un imprévu tombe côté client, la prestation est reportable une fois sans frais, à une date convenue entre les parties.",
+        "Devis fixe, virement bancaire, facture : la mécanique tient en trois temps, sans contrat récurrent ni engagement de durée. Chaque prestation est chiffrée dans un devis détaillé, valable 30 jours. La commande devient ferme au retour du devis signé. Le règlement se fait par virement ; les conditions de paiement figurent sur votre devis.\n\nTous nos devis sont établis hors taxes : la TVA française à 20 % s'ajoute sur la facture. Le montant validé avant démarrage est celui qui apparaît sur la facture — pas de régie, pas de facturation à l'heure passée, pas de dépassement de périmètre décidé en cours de route. Un devis personnalisé est établi après notre échange sur votre besoin. Et si un imprévu tombe côté client, la prestation est reportable une fois sans frais, à une date convenue entre les parties.",
       keyPoints: [
         "Devis détaillé valable 30 jours : la commande est ferme à la signature",
         "Règlement par virement bancaire, aucun contrat récurrent ni engagement de durée",
@@ -558,7 +558,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Signature et règlement",
           detail:
-            "La commande devient ferme au retour du devis signé, avec l'acompte convenu s'il y en a un. Virement bancaire ; l'échéancier éventuel figure au devis.",
+            "La commande devient ferme au retour du devis signé. Le règlement se fait par virement ; les conditions de paiement figurent sur votre devis.",
         },
         {
           title: "Livraison puis facture",

@@ -13,7 +13,7 @@ export interface CorrectionAide {
 
 export const CORRECTIONS_AIDE: Readonly<Record<string, CorrectionAide>> = {
   "preparer-une-intervention": {
-    body: "Une intervention Axion-IA.com réussie repose sur 4 préparatifs : (1) lister 3-5 process candidats à l'IA, (2) inviter 1 décideur + 2-3 opérationnels concernés, (3) préparer un échantillon de données anonymisées (factures, e-mails, documents de travail) pour démos, (4) bloquer 1 journée complète sans réunions parallèles. Aucune installation logicielle n'est requise : l'intervenant arrive avec son équipement et ses modèles IA.",
+    body: "Une intervention Axion-IA.com réussie repose sur 4 préparatifs : (1) noter, pour toute votre entreprise et tous vos services, ce qui freine, ce qui coûte et ce qui peut rapporter plus, (2) inviter 1 décideur + 2-3 opérationnels concernés, (3) préparer un échantillon de données anonymisées (factures, e-mails, documents de travail) pour démos, (4) bloquer 1 journée complète sans réunions parallèles. Aucune installation logicielle n'est requise : l'intervenant arrive avec son équipement et ses modèles IA.",
   },
   "perimetre-audit-ia": {
     excerpt:
@@ -25,7 +25,7 @@ export const CORRECTIONS_AIDE: Readonly<Record<string, CorrectionAide>> = {
   },
   "facturation-tva": {
     excerpt: "Virement bancaire, TVA française 20 %, devis écrit.",
-    body: "Axion-IA.com est une SAS française et applique la TVA française. Pour les clients professionnels de l'UE disposant d'un n° de TVA intracommunautaire valide : autoliquidation, facture sans TVA (art. 196 directive 2006/112/CE). Pour les clients français et les clients UE sans n° de TVA : TVA française à 20 %. Pour les clients hors UE : facture sans TVA (hors-champ). Paiement par virement, sur devis écrit : un acompte, puis au fur et à mesure. La facture est livrée en PDF signé après la prestation.",
+    body: "Axion-IA.com est une SAS française et applique la TVA française. Pour les clients professionnels de l'UE disposant d'un n° de TVA intracommunautaire valide : autoliquidation, facture sans TVA (art. 196 directive 2006/112/CE). Pour les clients français et les clients UE sans n° de TVA : TVA française à 20 %. Pour les clients hors UE : facture sans TVA (hors-champ). Un devis écrit, adapté à votre entreprise et à votre projet. Les conditions de paiement y figurent ; le règlement se fait par virement. La facture est livrée en PDF signé après la prestation.",
   },
   "securite-donnees": {
     excerpt: "Hébergement UE chez Hetzner, à Francfort, RGPD strict, pas de partage tiers.",

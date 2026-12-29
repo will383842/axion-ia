@@ -12,7 +12,7 @@
  */
 import Image from "next/image";
 import Link from "next/link";
-import { Fragment, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { preload } from "react-dom";
 
 import { CarteFranceUnique } from "@/components/carte-france/CarteFranceUnique";
@@ -41,12 +41,14 @@ import {
   FAQ_VISIBLES_D_EMBLEE,
   FIL,
   H1,
-  PILIERS,
+  PORTES,
+  POUR_QUI,
   PRIX_HERO,
   PRIX_HT,
+  PROMESSE,
   QUI_VIENT,
   RECEVEZ,
-  STRUCTURES,
+  REGARD,
   type QuestionJournee,
 } from "./contenu-2027";
 import { ImagesGalerieService } from "@/components/galerie/ImagesGalerieService";
@@ -174,23 +176,26 @@ export async function CorpsJourneeIA2027() {
                 <Accent t={H1} />
               </span>
             </h1>
-            <ul className="piliers" aria-label="Ce que vous recevez avec la Journée IA">
-              {PILIERS.map((p) => (
-                <li key={p.id} className={`pil ${p.id}`}>
-                  <span className="pic" aria-hidden="true">
-                    <Pic id={p.icone} />
-                  </span>
-                  <p className="pt">
-                    <b>{p.gros}</b>{" "}
-                    <span>
-                      {p.court}
-                      {p.conditions ? <Etoile /> : null}
-                      {p.long ? <span className="l">{p.long}</span> : null}
+            <ul className="piliers portes">
+              {PORTES.map((p) => (
+                <li key={p.id} id={p.id} className="pil porte">
+                  <p className="porte-m">
+                    <span className="pic" aria-hidden="true">
+                      <Pic id={p.icone} />
                     </span>
+                    {p.moment}
+                  </p>
+                  <p className="pt">
+                    <b>«&nbsp;{p.accroche}&nbsp;»</b> <span>{p.texte}</span>
+                    {p.reglement ? <span className="reg">{p.reglement}</span> : null}
                   </p>
                 </li>
               ))}
             </ul>
+            <p className="promesse">
+              {PROMESSE}
+              <Etoile />
+            </p>
             <div className="hero-prix">
               <p className="prix-h" role="img" aria-label={PRIX_HERO.phrase}>
                 <b aria-hidden="true">{PRIX_HT}</b>
@@ -221,113 +226,56 @@ export async function CorpsJourneeIA2027() {
         </div>
       </section>
 
-      {/* 1 bis. Le Bras droit IA, remonté sous le héros : la phrase validée, aucune fonction, un outil qui s'enrichit */}
-      <section className="band encre bras" id="bras-droit" aria-labelledby="t-bras">
+      {/* 2. Ce que nous regardons */}
+      <section className="band regard" id="regard" aria-labelledby="t-regard">
         <div className="in">
-          <h2 className="h2" id="t-bras">
-            <Accent t={BRAS_DROIT.titre} />
+          <h2 className="h2" id="t-regard">
+            <Accent t={REGARD.titre} />
           </h2>
-          <p className="st">{BRAS_DROIT.appui}</p>
-          <div className="bd-vis" aria-hidden="true">
+          <ul className="g-3">
+            {REGARD.lignes.map((l) => (
+              <li key={l.fort} className="ligne">
+                <Pic id={l.icone} className="lp" />
+                <p>
+                  <b>{l.fort}</b> <span>{l.detail}</span>
+                </p>
+              </li>
+            ))}
+          </ul>
+          <p className="note-v">{REGARD.note}</p>
+        </div>
+      </section>
+
+      {/* 2 bis. Pour qui : juste après « Toute votre entreprise, pas un bout » */}
+      <section className="band sable pour-qui" id="pour-qui" aria-labelledby="t-pour-qui">
+        <div className="in">
+          <h2 className="h2" id="t-pour-qui">
+            <Accent t={POUR_QUI.titre} />
+          </h2>
+          <div className="pq-scene">
             <Image
-              src={`${BASE}/bras-droit.svg`}
-              width={420}
-              height={300}
-              alt=""
+              src={`${BASE}/scene-structures.svg`}
+              width={1200}
+              height={420}
+              alt={POUR_QUI.alt}
               unoptimized
               loading="lazy"
             />
           </div>
-          <p className="evol">{BRAS_DROIT.evolutif}</p>
-          <p className="evol-l">
-            <Link className="lien-fl" href={BRAS_DROIT.lien.href} prefetch={false}>
-              {BRAS_DROIT.lien.libelle} <Fleche />
-            </Link>
-          </p>
-        </div>
-      </section>
-
-      {/* 2. Tout ce que vous recevez */}
-      <section className="band safran gains" id="gains" aria-labelledby="t-gains">
-        <div className="in">
-          <h2 className="h2" id="t-gains">
-            <Accent t={RECEVEZ.titre} />
-          </h2>
-          <ul className="g-4">
-            {RECEVEZ.cartes.map((c) => (
-              <li key={c.image} className="gain">
-                <div className="gv" aria-hidden="true">
-                  <Image
-                    src={`${BASE}/${c.image}.svg`}
-                    width={280}
-                    height={150}
-                    alt=""
-                    unoptimized
-                  />
-                </div>
-                <p className="h3">
-                  <span className="ck" aria-hidden="true" />
-                  <span className="gt">
-                    {c.texte}
-                    {"conditions" in c && c.conditions ? <Etoile /> : null}
-                  </span>
-                </p>
-              </li>
-            ))}
-          </ul>
-          <ul className="g-6">
-            {RECEVEZ.lignes.map((l) => (
-              <li key={l.fort} className="ligne">
-                <span className="ck" aria-hidden="true" />
-                <Pic id={l.icone} className="lp" />
+          <ul className="g-5">
+            {POUR_QUI.profils.map((p) => (
+              <li key={p.nom} className="ligne">
                 <p>
-                  <b>
-                    <SansCoupure texte={l.fort} />
-                    {"liaison" in l ? <span className="liaison">{l.liaison}</span> : null}
-                  </b>
-                  {l.detail ? (
-                    <>
-                      {" "}
-                      <span>
-                        {l.detail}
-                        {"conditions" in l && l.conditions ? (
-                          <Etoile marque="**" libelle="Voir les conditions de la suite" />
-                        ) : null}
-                      </span>
-                    </>
-                  ) : null}
+                  <b>{p.nom}</b> <span>{p.texte}</span>
                 </p>
               </li>
             ))}
           </ul>
-          <div className="tout-cela">
-            <p className="tc-l">
-              <span>{RECEVEZ.toutCela.debut}</span> <b>{RECEVEZ.toutCela.prix}</b>
-            </p>
-            <p className="tc-s">{RECEVEZ.parPersonne}</p>
-            <p className="tc-s tc-p">{RECEVEZ.perimetre}</p>
-          </div>
-          <div className="rembourse">
-            <p>
-              <b>
-                {RECEVEZ.rembourse.fort}
-                <Etoile />
-              </b>{" "}
-              <span>{RECEVEZ.rembourse.detail}</span>
-            </p>
-          </div>
-          <p className="g-act">
-            <BoutonAppel depuis="journee-ia-recevez" classe="btn-p p27-btn" fleche={<Fleche />} />
-            <span className="g-gr">{RECEVEZ.gratuit}</span>
-          </p>
-          <p className="g-note">
-            <a href="#conditions">{RECEVEZ.note.lien}</a>
-            <span className="gn-l">{RECEVEZ.note.suite}</span>
-          </p>
+          <p className="note-v">{POUR_QUI.suite}</p>
         </div>
       </section>
 
-      {/* 3. Le déroulé : matin, après-midi, soir, rapport */}
+      {/* 3. La journée : matin, après-midi, soir, rapport */}
       <section className="band peche deroule" id="deroule" aria-labelledby="t-deroule">
         <div className="in">
           <h2 className="h2" id="t-deroule">
@@ -364,9 +312,7 @@ export async function CorpsJourneeIA2027() {
                     {c.geant.apres}
                   </p>
                 ) : null}
-                {"texte" in c ? (
-                  <p className={"geant" in c ? undefined : "dtl"}>{c.texte}</p>
-                ) : null}
+                <p>{c.texte}</p>
                 {"exemple" in c ? (
                   <div className="graphe" role="img" aria-label={c.exemple.alt}>
                     <Image
@@ -392,7 +338,112 @@ export async function CorpsJourneeIA2027() {
         </div>
       </section>
 
-      {/* 4. Avant de signer, rien à perdre */}
+      {/* 4. Ce qui vous reste (la promesse n'est pas répétée) */}
+      <section className="band safran gains" id="gains" aria-labelledby="t-gains">
+        <div className="in">
+          <h2 className="h2" id="t-gains">
+            <Accent t={RECEVEZ.titre} />
+          </h2>
+          <ul className="g-4">
+            {RECEVEZ.cartes.map((c) => (
+              <li key={c.image} className="gain">
+                <div className="gv" aria-hidden="true">
+                  <Image
+                    src={`${BASE}/${c.image}.svg`}
+                    width={280}
+                    height={150}
+                    alt=""
+                    unoptimized
+                  />
+                </div>
+                <p className="h3">
+                  <span className="ck" aria-hidden="true" />
+                  <span className="gt">{c.texte}</span>
+                </p>
+              </li>
+            ))}
+          </ul>
+          <ul className="g-2">
+            {RECEVEZ.lignes.map((l) => (
+              <li key={l.fort} className="ligne">
+                <span className="ck" aria-hidden="true" />
+                <Pic id={l.icone} className="lp" />
+                <p>
+                  <b>
+                    <SansCoupure texte={l.fort} />
+                  </b>
+                  {l.detail ? (
+                    <>
+                      {" "}
+                      <span>
+                        {l.detail}
+                        {"conditions" in l && l.conditions ? (
+                          <Etoile marque="**" libelle="Voir les conditions de la suite" />
+                        ) : null}
+                      </span>
+                    </>
+                  ) : null}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* 4 bis. Ce qui vous reste, suite : le Bras droit IA, la phrase validée, aucune fonction */}
+      <section className="band encre bras" id="bras-droit" aria-labelledby="t-bras">
+        <div className="in">
+          <h2 className="h2" id="t-bras">
+            <Accent t={BRAS_DROIT.titre} />
+          </h2>
+          <p className="st">{BRAS_DROIT.appui}</p>
+          <div className="bd-vis" aria-hidden="true">
+            <Image
+              src={`${BASE}/bras-droit.svg`}
+              width={420}
+              height={300}
+              alt=""
+              unoptimized
+              loading="lazy"
+            />
+          </div>
+          <p className="evol">{BRAS_DROIT.evolutif}</p>
+          <p className="evol-l">
+            <Link className="lien-fl" href={BRAS_DROIT.lien.href} prefetch={false}>
+              {BRAS_DROIT.lien.libelle} <Fleche />
+            </Link>
+          </p>
+        </div>
+      </section>
+
+      {/* 5. Qui vient chez vous : la carte du site (membres publiés), aucune personne écrite ici */}
+      <section className="band vient" id="qui-vient" aria-labelledby="t-vient">
+        <div className="in">
+          <div className="vient-c">
+            <div className="vient-t">
+              <h2 className="h2" id="t-vient">
+                <Accent t={QUI_VIENT.titre} />
+              </h2>
+              <p className="fond">{QUI_VIENT.phrase}</p>
+              <p className="lien-eq">
+                <Link className="lien-fl" href={QUI_VIENT.lien.href} prefetch={false}>
+                  {QUI_VIENT.lien.libelle} <Fleche />
+                </Link>
+              </p>
+            </div>
+            {/* Une carte s'affiche TOUJOURS, comme à l'accueil : sans fiche (base absente ou vide), la carte de référence. */}
+            <div className="carte-j">
+              {fiches.length > 0 ? (
+                <CarteFranceUnique usage="collaborateurs" fiches={fiches} miniFiches={miniFiches} />
+              ) : (
+                <CarteFranceUnique usage="reference" />
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 6. Prix, garantie, conditions */}
       <section className="band sable avant" id="avant" aria-labelledby="t-avant">
         <div className="in avant-g">
           <div className="avant-t">
@@ -444,6 +495,23 @@ export async function CorpsJourneeIA2027() {
             </div>
           </div>
         </div>
+        <div className="in prix-bloc">
+          <div className="tout-cela">
+            <p className="tc-l">
+              <span>{RECEVEZ.toutCela.debut}</span> <b>{RECEVEZ.toutCela.prix}</b>
+            </p>
+            <p className="tc-s">{RECEVEZ.parPersonne}</p>
+            <p className="tc-s tc-p">{RECEVEZ.perimetre}</p>
+          </div>
+          <p className="g-act">
+            <BoutonAppel depuis="journee-ia-recevez" classe="btn-p p27-btn" fleche={<Fleche />} />
+            <span className="g-gr">{RECEVEZ.gratuit}</span>
+          </p>
+          <p className="g-note">
+            <a href="#conditions">{RECEVEZ.note.lien}</a>
+            <span className="gn-l">{RECEVEZ.note.suite}</span>
+          </p>
+        </div>
         <div className="in">
           <details className="repli" id="conditions">
             <summary>{CONDITIONS.resume}</summary>
@@ -472,67 +540,6 @@ export async function CorpsJourneeIA2027() {
               </p>
             </div>
           </details>
-        </div>
-      </section>
-
-      {/* 5. Du dirigeant seul au grand groupe */}
-      <section className="band struct" id="structures" aria-labelledby="t-struct">
-        <div className="in">
-          <h2 className="h2" id="t-struct">
-            <Accent t={STRUCTURES.titre} />
-          </h2>
-          <div className="rue">
-            <div className="scene-b rue-d">
-              <Image
-                src={`${BASE}/scene-structures.svg`}
-                width={1200}
-                height={420}
-                alt={STRUCTURES.alt}
-                unoptimized
-                loading="lazy"
-              />
-            </div>
-            {[STRUCTURES.ligne1, STRUCTURES.ligne2].map((ligne, k) => (
-              <Fragment key={k}>
-                <div className={k === 0 ? "crop crop-g" : "crop crop-d"} aria-hidden="true" />
-                <ul className={`rue-l rue-l${k + 1}`}>
-                  {ligne.map((s) => (
-                    <li key={s.nom}>
-                      <p className="h3">{s.nom}</p>
-                      <p>{s.exemple}</p>
-                    </li>
-                  ))}
-                </ul>
-              </Fragment>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 7. Qui vient chez vous : la carte du site (membres publiés), aucune personne écrite ici */}
-      <section className="band vient" id="qui-vient" aria-labelledby="t-vient">
-        <div className="in">
-          <div className="vient-c">
-            <div className="vient-t">
-              <h2 className="h2" id="t-vient">
-                <Accent t={QUI_VIENT.titre} />
-              </h2>
-              <p className="fond">{QUI_VIENT.phrase}</p>
-              <p className="lien-eq">
-                <Link className="lien-fl" href={QUI_VIENT.lien.href} prefetch={false}>
-                  {QUI_VIENT.lien.libelle} <Fleche />
-                </Link>
-              </p>
-            </div>
-            {/* Une carte s'affiche TOUJOURS, comme à l'accueil : sans fiche (base absente ou vide), la carte de référence. */}
-            <div className="carte-j">
-              {fiches.length > 0 ? (
-                <CarteFranceUnique usage="collaborateurs" fiches={fiches} miniFiches={miniFiches} />
-              ) : (
-                <CarteFranceUnique usage="reference" />
-              )}
-            </div>
-          </div>
         </div>
       </section>
 

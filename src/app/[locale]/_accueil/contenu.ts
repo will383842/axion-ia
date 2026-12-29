@@ -77,7 +77,7 @@ export const CONTENU = {
         {
           repere: "Le matin · l’audit",
           texte:
-            "De 2 à 4 h selon la structuration de l’entreprise. Votre entreprise est cartographiée service par service et nous faisons le point ensemble sur vos priorités : les 3 à 5 tâches au meilleur retour sur investissement et les plus rapides à mettre en place, repérées et classées par priorité pendant la journée, puis chiffrées en heures et en euros dans le rapport.",
+            "De 2 à 4 h selon la structuration de l’entreprise. Nous regardons toute votre entreprise avec vous, service par service : ce qui la freine, ce qui lui coûte, ce qui peut lui rapporter plus. Tout est ensuite chiffré en heures et en euros dans votre rapport.",
         },
         {
           repere: "L’après-midi · 4 h de formation",

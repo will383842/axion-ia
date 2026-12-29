@@ -5,7 +5,7 @@
  * Journée IA. Non remises : « Quand recevons-nous le rapport ? » (à trancher par Will) et « Combien coûte un audit IA
  * pour une PME ? » (posée sur `/fr/audit` ; ici elle doublait « Combien coûte la Journée IA ? »).
  */
-import type { QuestionJournee } from "./contenu-2027";
+import { PERSONNES_MAX, PHRASE_AI_ACT, type QuestionJournee } from "./contenu-2027";
 
 const Q = "\u00a0?";
 
@@ -18,7 +18,7 @@ export const FAQ_RETROUVEE_JOURNEE: ReadonlyArray<QuestionJournee> = [
   },
   {
     q: `Combien de temps la Journée IA prend-elle à nos équipes${Q}`,
-    r: "La Journée IA occupe vos équipes une seule journée. Le matin, chaque service nous reçoit à son tour, puis les 3 à 5 tâches prioritaires sont validées avec vous. L’après-midi, les personnes formées travaillent sur leurs propres tâches. La date et les horaires sont fixés avec vous.",
+    r: `La Journée IA occupe vos équipes une seule journée. Le matin, chaque service nous reçoit à son tour. L’après-midi, jusqu’à ${PERSONNES_MAX} personnes sont formées. Le soir, nous faisons le point avec vous sur toute l’entreprise. La date et les horaires sont fixés avec vous.`,
   },
   {
     q: `Que deviennent nos données pendant la Journée IA${Q}`,
@@ -34,6 +34,6 @@ export const FAQ_RETROUVEE_JOURNEE: ReadonlyArray<QuestionJournee> = [
   },
   {
     q: `Faut-il connaître l’IA pour suivre la Journée IA${Q}`,
-    r: "Non, la Journée IA ne demande aucune connaissance de l’IA. La formation part des tâches de vos équipes, pas de la technique. Ceux qui n’ont jamais utilisé l’IA démarrent à leur rythme ; ceux qui l’utilisent déjà repartent avec une méthode et des règles communes. Aucun logiciel à apprendre avant la journée.",
+    r: `Non, la Journée IA ne demande aucune connaissance de l’IA. La formation part des tâches de vos équipes, pas de la technique. Ceux qui n’ont jamais utilisé l’IA démarrent à leur rythme ; ceux qui l’utilisent déjà repartent avec une méthode et des règles communes. Aucun logiciel à apprendre avant la journée. ${PHRASE_AI_ACT}`,
   },
 ];

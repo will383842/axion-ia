@@ -30,7 +30,7 @@ import { PREMIER_CONTACT } from "@/content/offre";
 import { JOURNEE_IA_TIER, formatAmount, formatTierPrice } from "@/content/pricing";
 
 /** Nombre maximal de personnes formées (art. 47.1 (b) des CGV : valeur par défaut du devis). */
-const PERSONNES_MAX = 15;
+export const PERSONNES_MAX = 15;
 
 /** Exemple chiffré (fictif, annoncé comme tel) : heures identifiées par semaine, tous postes réunis. */
 const HEURES_EXEMPLE_SEMAINE = 10;
@@ -74,131 +74,152 @@ export const DESCRIPTION_META = `Journée IA chez vous : audit le matin, équipe
 export const OG_IMAGE_ALT = `Journée IA d’Axion-IA.com : ${PRIX_HT}, au moins ${SEUIL_HT} de gains identifiés par an, sinon la journée est remboursée sous conditions.`;
 
 /** Date de dernière mise à jour éditoriale de ce corps (visible, `dateModified`). */
-export const DATE_MAJ_ISO = "2026-12-16";
-export const DATE_MAJ_LISIBLE = "16 décembre 2026";
+export const DATE_MAJ_ISO = "2026-12-29";
+export const DATE_MAJ_LISIBLE = "29 décembre 2026";
 
 export const FIL = [
   { nom: "Accueil", href: "/" },
   { nom: "Journée IA", href: CHEMIN },
 ] as const;
 
-// ── Premier écran : titre, quatre piliers, prix, En bref ────────────────────────────────────────────────────────────
+// ── Premier écran : titre, les deux portes d'entrée (audit, formation), promesse, prix, En bref ─────────────────────
 
 export const H1 = {
-  /** Première ligne du titre (maquette) : en petit, au-dessus de la promesse. */
-  pre: "Journée IA, chez vous\u00a0:",
-  avant: "au moins ",
-  accent: SEUIL_EUR,
-  apres: " HT de gains identifiés par an",
+  /** Surtitre, dans le `h1`, au-dessus du titre. */
+  pre: "La Journée IA, chez vous",
+  avant: "En une journée, trouvez où ",
+  accent: "gagner plus",
+  apres: " et mettez vos équipes à l’IA.",
 } as const;
 
-/** Une seule phrase, lue à voix haute et par les robots (`speakable` : `[data-en-bref]`). */
-export const EN_BREF = `La Journée IA, c’est Axion-IA.com dans vos locaux, partout en France, pour les entreprises, associations, collectivités et administrations : audit le matin, équipes formées l’après-midi. Elle coûte ${PRIX_HT}, remboursée si moins de ${SEUIL_HT} de gains identifiés par an, sur demande écrite (conditions : CGV art. 47.10).`;
+/** Phrase du règlement européen (validée le 29/12) : bloc formation et question fréquente ; ni titre ni métadonnées. */
+export const PHRASE_AI_ACT =
+  "Cette formation s’inscrit dans l’article 4 du règlement européen sur l’IA (AI Act).";
 
-export const PILIERS = [
+/** Les deux portes d'entrée du premier écran. */
+export const PORTES = [
   {
-    id: "p1",
-    icone: "j-euro",
-    gros: SEUIL_EUR,
-    court: "HT de gains identifiés par an, sinon remboursée",
-    long: null,
-    conditions: true,
+    id: "porte-audit",
+    icone: "j-heures",
+    moment: "Le matin, l’audit",
+    accroche: "Vous travaillez plus. Il ne vous reste pas plus.",
+    texte:
+      "Nous regardons toute votre entreprise : ce qui la freine, ce qui lui coûte, ce qui peut lui rapporter plus.",
+    reglement: null,
   },
   {
-    id: "p2",
+    id: "porte-formation",
     icone: "j-equipe",
-    gros: `Jusqu’à ${PERSONNES_MAX}`,
-    court: "personnes formées, attestation",
-    long: " par personne",
-    conditions: false,
-  },
-  {
-    id: "p3",
-    icone: "j-briques",
-    gros: "Le Bras droit IA",
-    court: "votre assistant intelligent",
-    long: " : mis à votre disposition dès la fin de votre Journée IA, pour vous faire gagner des heures chaque semaine",
-    conditions: false,
-  },
-  {
-    id: "p4",
-    icone: "j-bouclier",
-    gros: "Règles d’usage de l’IA",
-    court: "incluses",
-    long: " : des règles écrites, communes à toute l’équipe",
-    conditions: false,
+    moment: "L’après-midi, la formation",
+    accroche: "Vous voulez vous mettre à l’IA, sans savoir par où commencer.",
+    texte: `Nous formons vos équipes à bien utiliser l’IA, jusqu’à ${PERSONNES_MAX} personnes, même si elles partent de zéro. Une attestation par personne, et vos règles d’usage écrites.`,
+    reglement: PHRASE_AI_ACT,
   },
 ] as const;
 
+/** La promesse : écrite UNE seule fois dans le corps visible (hors conditions et questions). */
+export const PROMESSE = `Au moins ${SEUIL_HT} de gains identifiés par an. Sinon, la journée est remboursée intégralement.`;
+
+/** Une seule phrase, lue à voix haute et par les robots (`speakable` : `[data-en-bref]`). Ne répète pas la promesse. */
+export const EN_BREF = `La Journée IA, c’est Axion-IA.com dans vos locaux, partout en France, pour les entreprises, associations, collectivités et administrations : audit le matin, équipes formées l’après-midi. Elle coûte ${PRIX_HT} et son remboursement, sur demande écrite, est prévu sous conditions (CGV art. 47.10).`;
+
 export const PRIX_HERO = {
   /** Lu par les lecteurs d'écran (le visuel est en deux lignes). */
-  phrase: `${PRIX_HT} la journée, dans vos locaux, partout en France.`,
-  petit: "la journée, chez vous",
+  phrase: `${PRIX_HT} la journée, dans vos locaux.`,
+  petit: "la journée, dans vos locaux",
   tamponAlt: "Sinon remboursée, sous conditions : voir les conditions de remboursement.",
 } as const;
 
-// ── « Tout ce que vous recevez » ────────────────────────────────────────────────────────────────────────────────────
+// ── Ce que nous regardons ───────────────────────────────────────────────────────────────────────────────────────────
+
+export const REGARD = {
+  titre: { avant: "Toute votre entreprise, ", accent: "pas un bout" },
+  lignes: [
+    {
+      icone: "j-heures",
+      fort: "Ce qui la freine\u00a0:",
+      detail: "le travail refait, les attentes, ce qui repose sur une seule personne.",
+    },
+    {
+      icone: "j-euro",
+      fort: "Ce qui lui coûte\u00a0:",
+      detail: "les heures, les dépenses, les erreurs et les retards.",
+    },
+    {
+      icone: "j-rapport",
+      fort: "Ce qui peut lui rapporter plus\u00a0:",
+      detail: "servir plus de clients avec la même équipe, mieux facturer, mieux suivre.",
+    },
+  ],
+  note: `Les ventes possibles vous sont présentées à part : elles ne comptent pas dans les ${SEUIL_EUR}.`,
+} as const;
+
+// ── Pour qui ────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+export const POUR_QUI = {
+  titre: { avant: "Que vous soyez seul ou que vous dirigiez ", accent: "plusieurs services" },
+  alt: "Six structures côte à côte, de la boutique d’artisan aux immeubles de bureaux.",
+  profils: [
+    {
+      nom: "Artisan, commerçant, indépendant",
+      texte:
+        "Vos journées sont pleines. Votre compte, pas toujours. Nous cherchons ce qui peut vous laisser plus à la fin du mois.",
+    },
+    {
+      nom: "Dirigeant de PME",
+      texte:
+        "Votre entreprise grandit, et tout passe encore par vous. Nous regardons ce qui peut avancer sans vous attendre.",
+    },
+    {
+      nom: "Direction financière",
+      texte:
+        "Chaque gain identifié est chiffré en euros, avec son calcul. Vous pouvez tout vérifier.",
+    },
+    {
+      nom: "Ressources humaines",
+      texte:
+        "Vos équipes sont formées, même celles qui partent de zéro. Chacun reçoit une attestation, et vos règles d’usage sont écrites.",
+    },
+    {
+      nom: "Direction informatique",
+      texte:
+        "Nous partons de vos outils et de vos règles. Ce qui peut être confié à l’IA, et ce qui ne doit pas l’être, est écrit noir sur blanc.",
+    },
+  ],
+  suite:
+    "Et après la journée : formations, automatisations, accompagnement du dirigeant, sites et outils sur mesure. Vous choisissez la suite, nous pouvons la réaliser avec vous.",
+} as const;
+
+// ── Ce qui vous reste, puis le prix ─────────────────────────────────────────────────────────────────────────────────
 
 export const RECEVEZ = {
-  titre: { avant: "Tout ce que vous ", accent: "recevez" },
+  titre: { avant: "Ce qui vous ", accent: "reste" },
   cartes: [
-    {
-      image: "gain-euro",
-      texte: `Au moins ${SEUIL_HT} de gains identifiés par an, sinon remboursée`,
-      conditions: "*",
-    },
-    {
-      image: "gain-formation",
-      texte: `Vos équipes formées, jusqu’à ${PERSONNES_MAX}, une attestation par personne`,
-    },
+    { image: "gain-euro", texte: "Votre plan pour gagner plus, chiffré en euros" },
+    { image: "gain-formation", texte: "Vos équipes formées" },
     {
       image: "gain-bras-droit",
       texte:
         "Le Bras droit IA, votre assistant intelligent, pour vous faire gagner des heures chaque semaine",
     },
-    {
-      image: "gain-kit",
-      texte: "Les règles d’usage de l’IA, incluses : écrites, communes à toute l’équipe",
-    },
+    { image: "gain-kit", texte: "Vos règles d’usage de l’IA, écrites" },
   ],
   lignes: [
     {
-      icone: "j-heures",
-      fort: "Dès le soir, vous savez où vous gagnez des heures.",
-      detail: "Priorités classées avec vous.",
-    },
-    {
-      icone: "j-rapport",
-      fort: "Un rapport en heures et en euros.",
-      detail: `Plan d’action priorisé, sur 90 jours.`,
-    },
-    {
       icone: "j-vitrine",
-      fort: "Votre entreprise sur Axion-IA.com, avec un lien vers votre site.",
-      detail: "Accord écrit.",
+      fort: "Votre entreprise sur Axion-IA.com, avec votre accord écrit.",
+      detail: null,
     },
     {
       icone: "j-retour",
-      fort: "Une suite avantageuse.",
-      detail: `Vos ${PRIX_HT} déduits si vous nous confiez une automatisation ou une intégration dans les ${DELAI_DEDUCTION_JOURS} jours (pas les formations ni les audits).`,
+      fort: `${PRIX_HT} déduits de la suite.`,
+      detail: `Si vous nous confiez une automatisation ou une intégration dans les ${DELAI_DEDUCTION_JOURS} jours (pas les formations ni les audits).`,
       conditions: "**",
-    },
-    { icone: "j-lieu", fort: "Dans vos locaux, partout en France.", detail: null },
-    {
-      icone: "j-echange",
-      fort: "Un premier échange gratuit",
-      // Virgule affichée seulement avec le détail (masqué au téléphone).
-      liaison: ",",
-      detail: "en visio ou par téléphone, sans engagement.",
     },
   ],
   toutCela: { debut: "Tout cela, pour", prix: PRIX_HT },
   parPersonne: plafondParPersonne(),
   perimetre: "Les autres prestations sont sur devis.",
-  rembourse: {
-    fort: `Au moins ${SEUIL_HT} de gains identifiés par an. Sinon, la journée est remboursée intégralement.`,
-    detail: `Sur demande écrite, hors heures de dépassement (CGV art. 47.10). ${CONDITION_GARANTIE}`,
-  },
   gratuit: PREMIER_ECHANGE_ET,
   note: {
     lien: "Conditions de remboursement et de la suite",
@@ -224,7 +245,7 @@ export const DEROULE = {
       titre: "Le matin, l’audit.",
       inverse: false,
       texte:
-        "On part de vos tâches et, si vous le voulez, de vos comptes\u202f: votre bilan, les lignes à améliorer. Du concret.",
+        "Nous regardons toute votre entreprise avec vous, service par service. Et vos comptes, si vous le voulez.",
       exemple: {
         alt: "Exemple, pas le vôtre : trois tâches classées par priorité, la veille réglementaire, les factures fournisseurs et le planning des équipes.",
       },
@@ -236,7 +257,7 @@ export const DEROULE = {
       titre: "L’après-midi, la formation.",
       inverse: true,
       geant: { avant: "jusqu’à", nombre: String(PERSONNES_MAX), apres: "personnes" },
-      texte: "Une attestation chacune. Nous formons vos équipes à bien utiliser l’IA.",
+      texte: `Vos équipes sont formées, jusqu’à ${PERSONNES_MAX} personnes, avec une attestation chacune.`,
       lien: { href: "/fr/formations", libelle: "Les formations IA en entreprise" },
     },
     {
@@ -245,8 +266,7 @@ export const DEROULE = {
       alt: "Le point du soir : un tableau de priorités classées, la ville au coucher du soleil derrière la fenêtre.",
       titre: "Le soir, vos priorités.",
       inverse: false,
-      texte:
-        "Vous savez où vous gagnez\u202f: du temps pour vos équipes, de la marge, un meilleur service.",
+      texte: "Vous savez où votre entreprise peut gagner plus, et par quoi commencer.",
     },
     {
       id: "rapport",
@@ -255,6 +275,7 @@ export const DEROULE = {
       titre: "Ensuite, votre rapport.",
       inverse: true,
       geant: { avant: "", nombre: "90", apres: "jours : votre plan d’action" },
+      texte: "Vous recevez votre plan pour gagner plus, chiffré en euros, sur 90 jours.",
     },
   ],
 } as const;
@@ -293,7 +314,6 @@ export const CONDITIONS = {
   paragraphes: [
     `Dans votre rapport, nous chiffrons ce que votre entreprise peut gagner sur une année pleine en appliquant le plan : pour chaque tâche retenue, les heures gagnées par semaine × ${EXEMPLE_TYPE.semainesTravaillees} semaines × le coût horaire charges comprises que vous nous indiquez, les dépenses évitées, et les erreurs, retards et pénalités évités. Ce coût n’est jamais retenu en dessous du salaire minimum horaire brut majoré de ${MAJORATION_PLANCHER_COUT_HORAIRE_PCT} %, sauf pour les heures de bénévoles d’une association, comptées au coût que vous déclarez. Nous retirons seulement le coût des abonnements et licences des outils nécessaires.`,
     exempleCalcul(),
-    "Nous n’annonçons jamais un gain à l’avance.",
   ],
   simulateur: { href: "/fr/roi", libelle: "Calculez vos gains avec le simulateur" },
   regle: REGLE_REMBOURSEMENT.phrase,
@@ -306,23 +326,6 @@ export const CONDITIONS = {
       libelle: "Conditions générales de vente, articles 47.7 et 47.10",
     },
     { href: "/fr/tarifs", libelle: "Les tarifs d’Axion-IA.com" },
-  ],
-} as const;
-
-// ── Chez vous, de l'artisan à la collectivité ───────────────────────────────────────────────────────────────────────
-
-export const STRUCTURES = {
-  titre: { avant: "Chez vous, de l’artisan à la ", accent: "collectivité" },
-  alt: "Six structures côte à côte, de la boutique d’artisan aux immeubles de bureaux.",
-  ligne1: [
-    { nom: "Artisan", exemple: "Bons d’intervention." },
-    { nom: "TPE", exemple: "Planning de la semaine." },
-    { nom: "PME", exemple: "Rapports mensuels." },
-  ],
-  ligne2: [
-    { nom: "Association", exemple: "Subventions." },
-    { nom: "Collectivité", exemple: "Arrêtés." },
-    { nom: "Administration", exemple: "Appels d’offres." },
   ],
 } as const;
 
@@ -411,7 +414,11 @@ export const FAQ_PLUS = {
 // ── Appel final ─────────────────────────────────────────────────────────────────────────────────────────────────────
 
 export const APPEL_FINAL = {
-  titre: { avant: "Où partent vos heures\u00a0? ", accent: "Parlons-en." },
+  titre: {
+    avant: "Et si votre travail vous rapportait ",
+    accent: "enfin plus",
+    apres: "\u00a0?",
+  },
   appui: PREMIER_ECHANGE_ET,
   decide: { href: "/fr/contact", libelle: "Déjà décidé ? Fixons la date ensemble" },
 } as const;
