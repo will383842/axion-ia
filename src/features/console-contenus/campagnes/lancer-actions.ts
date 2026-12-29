@@ -222,8 +222,6 @@ export async function confirmerLancement(formData: FormData): Promise<void> {
 
   await retirerAncienRepetable(id, bascule.repetable);
   const reprise = statut === "paused";
-  // La pause avait retiré de la file les articles reportés pour budget : ils y reviennent.
-  if (reprise && bascule.statut === "running") await remettreEnFileReportes(id);
   if (reprise) await noterReprise(id, bascule.pausedAt, admin.email);
   await logActivity({
     session: admin,
@@ -237,6 +235,9 @@ export async function confirmerLancement(formData: FormData): Promise<void> {
       ...journalConfirmation(confirme),
     },
   });
+  // La pause avait retiré de la file les articles reportés pour budget : ils y reviennent. Après la
+  // trace et le journal, écrits même si la file tarde.
+  if (reprise && bascule.statut === "running") await remettreEnFileReportes(id);
   revalidatePath(page);
   rafraichirCompteurs();
 

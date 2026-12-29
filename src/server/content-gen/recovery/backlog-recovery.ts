@@ -783,7 +783,12 @@ export async function sweepStuckJobs(
    * dans la boucle.
    */
   sharedBudget?: number,
-): Promise<RecoveryOutcome> {
+  /**
+   * Articles dont la place du jour est déjà gardée (reportés pour budget, en attente) : leur remise
+   * en file se compte sur `place`, et non sur `sharedBudget`.
+   */
+  gardes?: { readonly ids: ReadonlySet<string>; readonly place: number },
+): Promise<RecoveryOutcome & { readonly requeuedGardes: number }> {
   const threshold = new Date(Date.now() - settings.stuckAfterMinutes * MS_PER_MINUTE);
 
   const stuck = await prisma.contentGenJob.findMany({
@@ -811,6 +816,7 @@ export async function sweepStuckJobs(
   let requeued = 0;
   let skipped = 0;
   let closed = 0;
+  let requeuedGardes = 0;
   for (const job of stuck) {
     // -1. Dépôt manuel (article rédigé hors de l'application) : un texte humain n'est JAMAIS régénéré
     //     ni clos « figé ». `running_qa` = la chaîne le relit (tâche `chaine-relecture-<id>`) : tant
@@ -903,7 +909,12 @@ export async function sweepStuckJobs(
     }
 
     // 2. Récupérable → remise en file, dans la limite du budget partagé.
-    if (sharedBudget !== undefined && requeued >= sharedBudget) {
+    const garde = gardes?.ids.has(job.id) === true;
+    if (
+      garde
+        ? requeuedGardes >= gardes.place
+        : sharedBudget !== undefined && requeued - requeuedGardes >= sharedBudget
+    ) {
       skipped++;
       continue;
     }
@@ -911,6 +922,7 @@ export async function sweepStuckJobs(
       const ok = await requeueContentGenJob(queue, job);
       if (ok) {
         requeued++;
+        if (garde) requeuedGardes++;
         console.warn(
           `[backlog-recovery] job figé remis en file id=${job.id} (était ${job.status})`,
         );
@@ -926,7 +938,7 @@ export async function sweepStuckJobs(
     }
   }
 
-  return { requeued, skipped, closed };
+  return { requeued, skipped, closed, requeuedGardes };
 }
 
 /**

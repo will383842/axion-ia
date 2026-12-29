@@ -1,9 +1,9 @@
 /**
- * Budget jamais bloquant : les articles créés AVANT aujourd'hui et encore en attente d'un budget
- * passent devant la production neuve. Sans cette déduction, les créations d'après minuit
- * consommeraient le budget du jour avant leur réveil (7 h à 9 h) et ils pourraient ne jamais passer.
- * Ne peut que réduire la création. Ne sert JAMAIS à brider le balayage qui remet en file : sinon des
- * reportés dont l'entrée est perdue rempliraient le plafond pour toujours.
+ * Budget jamais bloquant : les articles créés AVANT aujourd'hui, encore en attente d'un budget ou
+ * commencés aujourd'hui, prennent une place du jour. Ceux en attente passent devant la production
+ * neuve : sans cette déduction, les créations d'après minuit consommeraient le budget du jour avant leur réveil (7 h à 9 h) et ils pourraient ne jamais passer.
+ * La remise en file de ceux dont l'entrée est perdue ne compte pas leur propre place : sinon ils
+ * rempliraient le plafond pour toujours.
  */
 import { prisma } from "@/lib/prisma";
 import { PREFIXE_REPORT_BUDGET } from "./reports-et-reservation";
@@ -15,6 +15,10 @@ const LECTURE_MAX = 5000;
 export interface ReportesBudget {
   readonly total: number;
   readonly parType: Partial<Record<ContentType, number>>;
+  /** Part de `total` déjà commencée aujourd'hui. */
+  readonly ecrits: number;
+  /** Le reste de `total` : leur place est gardée, ils n'ont pas encore commencé. */
+  readonly enAttente: ReadonlySet<string>;
 }
 
 export async function lireReportesBudget(debutJour: Date): Promise<ReportesBudget> {
@@ -23,13 +27,21 @@ export async function lireReportesBudget(debutJour: Date): Promise<ReportesBudge
     const lignes = await prisma.contentGenJob.findMany({
       where: {
         createdAt: { lt: debutJour },
-        errorMessage: { startsWith: PREFIXE_REPORT_BUDGET },
         status: { not: "cancelled" },
-        AND: [
-          // En attente, ou écrit aujourd'hui : la place reste prise après le réveil.
-          { OR: [{ status: "queued" }, { startedAt: { gte: debutJour } }] },
-          // Une campagne en pause, annulée ou archivée ne retient la place de personne.
+        OR: [
+          // Commencé aujourd'hui : la place est prise, même marqueur effacé par la chaîne
+          // d'article ou campagne mise en pause depuis. La boucle qualité ne compte pas.
           {
+            startedAt: { gte: debutJour },
+            OR: [
+              { errorMessage: { startsWith: PREFIXE_REPORT_BUDGET } },
+              { qualityImprovementAttempts: 0 },
+            ],
+          },
+          // En attente : une campagne en pause, annulée ou archivée ne retient la place de personne.
+          {
+            status: "queued",
+            errorMessage: { startsWith: PREFIXE_REPORT_BUDGET },
             OR: [
               { campaignId: null },
               {
@@ -44,17 +56,21 @@ export async function lireReportesBudget(debutJour: Date): Promise<ReportesBudge
         // Déjà compté parmi les relances du jour : pas deux fois.
         NOT: { retryCount: { gt: 0 }, updatedAt: { gte: debutJour } },
       },
-      select: { contentType: true },
+      select: { id: true, contentType: true, startedAt: true },
       take: LECTURE_MAX,
     });
-    for (const { contentType } of lignes) parType[contentType] = (parType[contentType] ?? 0) + 1;
-    return { total: lignes.length, parType };
+    const enAttente = new Set<string>();
+    for (const { id, contentType, startedAt } of lignes) {
+      parType[contentType] = (parType[contentType] ?? 0) + 1;
+      if (!startedAt || startedAt < debutJour) enAttente.add(id);
+    }
+    return { total: lignes.length, parType, ecrits: lignes.length - enAttente.size, enAttente };
   } catch (err) {
     // Lecture impossible : comportement d'avant, le plafond du jour reste tenu par la réservation.
     console.warn(
       "[orchestrator] reportés pour budget non lus (non bloquant):",
       err instanceof Error ? err.message : err,
     );
-    return { total: 0, parType: {} };
+    return { total: 0, parType: {}, ecrits: 0, enAttente: new Set() };
   }
 }

@@ -123,6 +123,7 @@ describe("campagne à titres, ancien écran", () => {
       ok: true as const,
       nombre: 5,
       totalAvant: 1,
+      villeParVille: false,
       depassement: false,
       avertissement: {
         montants: "m",

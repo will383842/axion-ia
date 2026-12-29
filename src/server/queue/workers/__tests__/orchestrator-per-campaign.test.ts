@@ -15,6 +15,7 @@ import type { Job } from "bullmq";
 
 const campaignFindManyMock = vi.fn();
 const campaignUpdateMock = vi.fn();
+const campaignUpdateManyMock = vi.fn();
 const contentGenJobCreateMock = vi.fn();
 const contentGenJobFindManyMock = vi.fn();
 const sweepStuckJobsMock = vi.fn();
@@ -37,6 +38,7 @@ vi.mock("@/lib/prisma", () => ({
     coverageCampaign: {
       findMany: (args: unknown) => campaignFindManyMock(args),
       update: (args: unknown) => campaignUpdateMock(args),
+      updateMany: (args: unknown) => campaignUpdateManyMock(args),
     },
     contentGenJob: {
       create: (args: unknown) => contentGenJobCreateMock(args),
@@ -219,6 +221,7 @@ beforeEach(() => {
     return {};
   });
   campaignUpdateMock.mockResolvedValue({ id: "campaign-1" });
+  campaignUpdateManyMock.mockResolvedValue({ count: 1 });
   contentGenJobCreateMock.mockResolvedValue({
     id: "job-new",
     contentType: "landing_ville",
@@ -234,6 +237,15 @@ beforeEach(() => {
   cityGenerationOrderFindManyMock.mockResolvedValue([]);
   alertCampaignDoneMock.mockResolvedValue(undefined);
 });
+
+/** Lignes rendues par la lecture des reportés pour budget, aucun encore commencé. */
+function reportesEnAttente(n: number) {
+  return Array.from({ length: n }, (_, i) => ({
+    id: `r${i}`,
+    contentType: "landing_ville",
+    startedAt: null,
+  }));
+}
 
 function getProcessor() {
   startOrchestratorWorker();
@@ -359,9 +371,7 @@ describe("Orchestrator — per-campaign dailyArticles budget (Phase 4)", () => {
       if (key === "policies") return { publicationSansRelectureAutorisee: true };
       return {};
     });
-    contentGenJobFindManyMock.mockResolvedValue(
-      Array.from({ length: 10 }, () => ({ contentType: "landing_ville" })),
-    );
+    contentGenJobFindManyMock.mockResolvedValue(reportesEnAttente(10));
 
     await getProcessor()(MOCK_JOB);
 
@@ -378,23 +388,21 @@ describe("Orchestrator — per-campaign dailyArticles budget (Phase 4)", () => {
       if (key === "backlog_recovery") return { enabled: true, shareOfDailyCap: 0.5 };
       return {};
     });
-    contentGenJobFindManyMock.mockResolvedValue(
-      Array.from({ length: 20 }, () => ({ contentType: "landing_ville" })),
-    );
+    contentGenJobFindManyMock.mockResolvedValue(reportesEnAttente(20));
 
     await getProcessor()(MOCK_JOB);
 
-    expect(sweepStuckJobsMock.mock.calls[0]?.[2]).toBeGreaterThan(0);
+    expect(sweepStuckJobsMock.mock.calls[0]?.[3]).toMatchObject({ place: 15 });
   });
 
   it.each([
-    // plafond, reportés, place du balayage, place des échecs relancés
-    [1, 1, 1, 0],
-    [15, 15, 7, 0],
-    [15, 12, 7, 3],
+    // plafond, reportés, balayage des autres figés, place gardée aux reportés, échecs relancés
+    [1, 1, 0, 1, 0],
+    [15, 15, 0, 15, 0],
+    [15, 12, 3, 15, 3],
   ])(
-    "plafond %i et %i reportés : balayage %i, échecs relancés %i",
-    async (cap, reportes, balayage, echecs) => {
+    "plafond %i et %i reportés : autres figés %i, gardés %i, échecs relancés %i",
+    async (cap, reportes, balayage, gardes, echecs) => {
       const jour = await import("@/server/content-gen/plan-365/jour");
       vi.mocked(jour.msDepuisDebutJourParis).mockReturnValueOnce(24 * 3_600_000);
       campaignFindManyMock.mockResolvedValue([]);
@@ -404,14 +412,35 @@ describe("Orchestrator — per-campaign dailyArticles budget (Phase 4)", () => {
         if (key === "backlog_recovery") return { enabled: true, shareOfDailyCap: 0.5 };
         return {};
       });
-      contentGenJobFindManyMock.mockResolvedValue(
-        Array.from({ length: reportes }, () => ({ contentType: "landing_ville" })),
-      );
+      contentGenJobFindManyMock.mockResolvedValue(reportesEnAttente(reportes));
 
       await getProcessor()(MOCK_JOB);
 
       expect(sweepStuckJobsMock.mock.calls[0]?.[2]).toBe(balayage);
+      expect(sweepStuckJobsMock.mock.calls[0]?.[3]).toMatchObject({ place: gardes });
       expect(drainFailedJobsMock.mock.calls[0]?.[2]).toBe(echecs);
+    },
+  );
+
+  it.each([
+    [1, 1],
+    [0, 0],
+  ])(
+    "cible atteinte, clôture écrite sur %i ligne : %i alerte (un ajout simultané n'est pas perdu)",
+    async (count, alertes) => {
+      campaignFindManyMock.mockResolvedValue([
+        makeCampaign({ totalTargetCount: 10, generatedCount: 10 }),
+      ]);
+      campaignUpdateManyMock.mockResolvedValue({ count });
+
+      await getProcessor()(MOCK_JOB);
+
+      expect(campaignUpdateManyMock).toHaveBeenCalledWith({
+        where: { id: "campaign-1", status: "running", totalTargetCount: 10 },
+        data: { status: "completed", completedAt: expect.any(Date) },
+      });
+      expect(campaignUpdateMock).not.toHaveBeenCalled();
+      expect(alertCampaignDoneMock).toHaveBeenCalledTimes(alertes);
     },
   );
 
@@ -425,10 +454,7 @@ describe("Orchestrator — per-campaign dailyArticles budget (Phase 4)", () => {
     contentGenJobGroupByMock.mockResolvedValue([
       { contentType: "landing_ville", _count: { _all: 1 } },
     ]);
-    contentGenJobFindManyMock.mockResolvedValue([
-      { contentType: "landing_ville" },
-      { contentType: "landing_ville" },
-    ]);
+    contentGenJobFindManyMock.mockResolvedValue(reportesEnAttente(2));
 
     await getProcessor()(MOCK_JOB);
 
