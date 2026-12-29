@@ -28,6 +28,41 @@ import {
 } from "@/server/content-gen/scheduler/anti-burst";
 
 const HEURE = 3_600_000;
+/** Attente maximale de l'écran : Redis coupé, la remise en file continue seule à son retour. */
+const ATTENTE_MAX_MS = 10_000;
+
+/** 7 h à Paris le jour qui commence à `minuit`, les deux jours de changement d'heure compris. */
+function septHeuresParis(minuit: Date): number {
+  const t = minuit.getTime() + 7 * HEURE;
+  const heure = Number(
+    new Intl.DateTimeFormat("fr-FR", {
+      timeZone: "Europe/Paris",
+      hour: "2-digit",
+      hourCycle: "h23",
+    })
+      .format(new Date(t))
+      .slice(0, 2),
+  );
+  return t + (7 - heure) * HEURE;
+}
+
+/** Pause, annulation ou archivage pendant la reprise : les entrées posées ne doivent pas rester. */
+async function retirerSiArretee(campaignId: string, queue: Queue, cles: string[]): Promise<void> {
+  if (cles.length === 0) return;
+  const c = await prisma.coverageCampaign.findUnique({
+    where: { id: campaignId },
+    select: { status: true, archivedAt: true },
+  });
+  // Terminée par sa date : ses articles reportés restent en file, c'est voulu.
+  if (c && !c.archivedAt && (c.status === "running" || c.status === "completed")) return;
+  for (const cle of cles) {
+    try {
+      await (await queue.getJob(cle))?.remove();
+    } catch {
+      // Entrée déjà prise ou retirée par la mise en pause.
+    }
+  }
+}
 
 let contentGenQueue: Queue | null = null;
 function getContentGenQueue(): Queue | null {
@@ -56,13 +91,30 @@ async function dejaEnFile(queue: Queue, jobId: string, reecritures: number): Pro
 /**
  * Remet en file les articles reportés d'une campagne reprise, sans dépasser le plafond d'articles
  * d'un jour : ce qui ne tient pas aujourd'hui est programmé les jours suivants, à partir de 7 h.
- * Le budget en argent reste tenu par la réservation du worker. Rend le nombre d'entrées posées.
+ * Le budget en argent reste tenu par la réservation du worker. Rend le nombre d'entrées posées, au
+ * plus tard après dix secondes.
  */
 export async function remettreEnFileReportes(
   campaignId: string,
   maintenant: Date = new Date(),
 ): Promise<number> {
-  let posees = 0;
+  const compte = { posees: 0 };
+  let minuterie: ReturnType<typeof setTimeout> | undefined;
+  await Promise.race([
+    remettre(campaignId, maintenant, compte),
+    new Promise<void>((fin) => {
+      minuterie = setTimeout(fin, ATTENTE_MAX_MS);
+    }),
+  ]);
+  clearTimeout(minuterie);
+  return compte.posees;
+}
+
+async function remettre(
+  campaignId: string,
+  maintenant: Date,
+  compte: { posees: number },
+): Promise<void> {
   try {
     const jobs = await prisma.contentGenJob.findMany({
       where: {
@@ -83,33 +135,35 @@ export async function remettreEnFileReportes(
         qualityImprovementAttempts: true,
       },
     });
-    if (jobs.length === 0) return 0;
+    if (jobs.length === 0) return;
     const queue = getContentGenQueue();
-    if (!queue) return 0;
+    if (!queue) return;
+    const cles: string[] = [];
 
     const debut = debutJourParis(maintenant);
-    const [plafond, politiques, campagne, consommes, reportes] = await Promise.all([
+    const [plafond, politiques, consommes, reportes] = await Promise.all([
       readContentGenConfig<DailyGenerationCap>(
         "daily_generation_cap",
         DEFAULT_DAILY_GENERATION_CAP,
       ),
       readContentGenConfig<PolitiquesRelecture>("policies", {}),
-      prisma.coverageCampaign.findUnique({
-        where: { id: campaignId },
-        select: { dailyArticles: true },
-      }),
       countConsumedToday(debut),
       lireReportesBudget(debut),
     ]);
     const cap = plafondGenerationEffectif({ maxPerDay: resolveCapPerDay(plafond) }, politiques);
-    const rythme = Math.max(1, Math.min(cap, campagne?.dailyArticles || cap));
     // Créés avant aujourd'hui : déduits du jour par l'orchestrateur, ils prennent une place.
     // Créés aujourd'hui : déjà dans les consommés, ils n'en prennent pas une seconde.
     const aPlacer = (j: (typeof jobs)[number]) =>
       j.createdAt < debut && !(j.retryCount > 0 && j.updatedAt >= debut);
     const autres = Math.max(0, reportes.total - jobs.filter(aPlacer).length);
     let jour = 0;
-    let place = Math.max(0, Math.min(rythme, cap - consommes.consumedToday - autres));
+    // Étalés au rythme du plafond COMMUN, pas à celui de la campagne : ces articles sont déduits du
+    // plafond commun, un étalement plus lent freinerait toutes les autres campagnes des jours durant.
+    // Les reportés en attente des AUTRES campagnes prennent aussi les jours suivants : `place` peut
+    // être négative, sinon chaque reprise du jour reprogrammerait un plafond entier le lendemain.
+    let place =
+      Math.max(0, cap - consommes.consumedToday - reportes.ecrits) -
+      Math.max(0, autres - reportes.ecrits);
 
     for (const job of jobs) {
       try {
@@ -118,7 +172,7 @@ export async function remettreEnFileReportes(
         if (aPlacer(job)) {
           while (place <= 0) {
             jour += 1;
-            place = rythme;
+            place += cap;
           }
           place -= 1;
           // Une entrée déjà là garde sa place, sans doublon.
@@ -128,10 +182,7 @@ export async function remettreEnFileReportes(
         if (aPlacer(job) && jour > 0) {
           const matin = debutJourParis(new Date(debut.getTime() + (jour * 24 + 12) * HEURE));
           delay =
-            matin.getTime() +
-            7 * HEURE +
-            etalementReveilMinutes(job.id) * 60_000 -
-            maintenant.getTime();
+            septHeuresParis(matin) + etalementReveilMinutes(job.id) * 60_000 - maintenant.getTime();
         }
         await queue.add(
           "generate",
@@ -143,7 +194,8 @@ export async function remettreEnFileReportes(
           },
           { jobId: `gen-${job.id}`, ...(delay > 0 ? { delay } : {}) },
         );
-        posees += 1;
+        compte.posees += 1;
+        cles.push(`gen-${job.id}`);
       } catch (err) {
         console.warn(
           `[reprise] article reporté non remis en file job=${job.id}:`,
@@ -151,11 +203,11 @@ export async function remettreEnFileReportes(
         );
       }
     }
+    await retirerSiArretee(campaignId, queue, cles);
   } catch (err) {
     console.warn(
       `[reprise] articles reportés non remis en file campagne=${campaignId}:`,
       err instanceof Error ? err.message : err,
     );
   }
-  return posees;
 }

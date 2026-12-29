@@ -50,6 +50,8 @@ export default async function CampaignDetailPage({ params, searchParams }: PageP
     } catch (e) {
       ajout = { ok: false, message: traduireErreurAction(e) };
     }
+  } else if (q.ajouter !== undefined) {
+    ajout = { ok: false, message: "Indiquez un nombre entier de 1 à 1000. Rien n'a été ajouté." };
   }
 
   return (
