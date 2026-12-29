@@ -364,7 +364,7 @@ describe("les deux dates (R73)", () => {
   it.each([
     ["court, rapport tôt", "2027-01-31", "2027-01-20", "2027-04-10"],
     ["court, vérification finie en avril", "2027-01-31", "2027-03-05", "2027-05-10"],
-    ["long", "2027-12-31", "2027-01-20", "2027-04-10"],
+    ["long", "2027-12-31", "2027-01-20", "2027-03-10"],
   ])(
     "règlement généré (%s) : le 10 du mois, jamais 35 jours ni le réglage",
     async (_n, finDuTexte, rapport, attendu) => {
