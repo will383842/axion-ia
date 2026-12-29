@@ -227,7 +227,7 @@ export function CorpsRegion2027({ slug }: { slug: string }) {
 
           <CollaborateursProches regionSlug={region.slug} />
 
-          <Section etiquette="matin-titre">
+          <Section fond="encre" etiquette="matin-titre">
             <Titre
               niveau={2}
               id="matin-titre"
@@ -279,17 +279,15 @@ export function CorpsRegion2027({ slug }: { slug: string }) {
           </Section>
         </div>
 
-        <Section fond="mocha" etiquette="appel-titre" appelFinal>
-          <AppelFinal
-            titre={{
-              avant: `Une journée chez vous, ${en}\u00a0: `,
-              accent: "parlons-en",
-              apres: "\u00a0?",
-            }}
-            depuis={`region-${region.slug}-bas`}
-            titreId="appel-titre"
-          />
-        </Section>
+        <AppelFinal
+          titre={{
+            avant: `Une journée chez vous, ${en}\u00a0: `,
+            accent: "parlons-en",
+            apres: "\u00a0?",
+          }}
+          depuis={`region-${region.slug}-bas`}
+          titreId="appel-titre"
+        />
         <SignaturePageLocale className="p27-micro im-signature" />
       </div>
     </CadrePage2027>

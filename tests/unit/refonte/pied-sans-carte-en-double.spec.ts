@@ -45,12 +45,22 @@ describe("règle CSS de la carte d'appel du pied", () => {
 });
 
 describe("encadré de fin marqué sur les pages 2027", () => {
+  it.each([["gr-nuit", `${PAGES}/glossaire/_v2027/commun.tsx`]])(
+    "le marqueur `.%s` désigne un encadré final existant",
+    (classe, fichier) => {
+      expect(lire(fichier)).toContain(`className="${classe}"`);
+    },
+  );
+
+  // Le bandeau de nuit commun porte le marqueur `.p27-nuit` (liste ci-dessus) : il doit contenir le bouton d'appel.
   it.each([
-    ["gr-nuit", `${PAGES}/glossaire/_v2027/commun.tsx`],
-    ["sc-nuit", `${PAGES}/pour/[public]/_v2027/CorpsPour.tsx`],
-    ["pv-appel", "src/components/prestation-ville-2027/CorpsPrestationVille.tsx"],
-  ])("le marqueur `.%s` désigne un encadré final existant", (classe, fichier) => {
-    expect(lire(fichier)).toContain(`className="${classe}"`);
+    ["public", `${PAGES}/pour/[public]/_v2027/CorpsPour.tsx`],
+    ["prestation par ville", "src/components/prestation-ville-2027/CorpsPrestationVille.tsx"],
+  ])("%s : le bandeau de nuit commun ferme la page, avec le bouton d'appel", (_page, fichier) => {
+    const source = lire(fichier);
+    const bandeaux = [...source.matchAll(/<BandeauNuit\b[\s\S]*?<\/BandeauNuit>/g)];
+    expect(bandeaux).toHaveLength(1);
+    expect(bandeaux[0]![0]).toContain("<BoutonAppel");
   });
 
   it("les composants communs posent l'attribut sur demande seulement", () => {
@@ -81,12 +91,12 @@ describe("encadré de fin marqué sur les pages 2027", () => {
   });
 
   it("sites web : le bandeau de fin, jamais le héros", () => {
-    const marquees = balises(
-      lire(`${PAGES}/sites-web-augmentes/_v2027/Corps.tsx`),
-      "section",
-    ).filter((s) => s.includes("data-appel-final"));
-    expect(marquees).toHaveLength(1);
-    expect(marquees[0]).toContain("sw-fin");
+    // Le bandeau de nuit commun (`.p27-nuit`, dans la liste ci-dessus) porte le bouton d'appel : pas d'attribut.
+    const source = lire(`${PAGES}/sites-web-augmentes/_v2027/Corps.tsx`);
+    const bandeaux = [...source.matchAll(/<BandeauNuit\b[\s\S]*?<\/BandeauNuit>/g)];
+    expect(bandeaux).toHaveLength(1);
+    expect(bandeaux[0]![0]).toContain("<BoutonAppel");
+    expect(source).not.toContain("data-appel-final");
   });
 
   it("automatisations (/implementation) : l'appel final porte déjà la classe `nuit`", () => {

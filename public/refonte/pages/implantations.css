@@ -10,8 +10,7 @@
   overflow-x: clip;
 }
 .p27 .im-pg .p27-h--1 {
-  font: 800 clamp(1.9rem, 0.9rem + 5vw, 3.4rem) / 1.05 var(--font-sans);
-  letter-spacing: -0.04em;
+  font-size: var(--fs-h1-long);
   text-wrap: balance;
   overflow-wrap: anywhere;
   max-width: 24ch;
@@ -321,15 +320,9 @@
 .p27 .im-hub .imh-hero .p27-h--1 {
   margin: var(--s-3) 0 0;
   max-width: 15ch;
-  font: 800 clamp(2.1rem, 1.2rem + 4.6vw, 4.4rem) / 1.02 var(--font-sans);
-  letter-spacing: -0.045em;
+  font-size: var(--fs-h1);
   text-wrap: balance;
   overflow-wrap: normal;
-}
-@media (min-width: 900px) {
-  .p27 .im-hub .imh-hero .p27-h--1 {
-    font-size: clamp(2.6rem, 1rem + 3.4vw, 4.6rem);
-  }
 }
 .p27 .im-hub .imh-st {
   max-width: 34ch;
@@ -728,33 +721,6 @@
 .p27 .im-hub .imh-bref b {
   color: var(--color-fg);
 }
-.p27 .im-hub .p27-faq details {
-  border-radius: 16px;
-  border-color: var(--color-sand-deep);
-  padding: 0 var(--s-3);
-}
-.p27 .im-hub .p27-faq summary {
-  justify-content: space-between;
-  gap: var(--s-2);
-  min-height: 56px;
-  font-weight: 800;
-  list-style: none;
-}
-.p27 .im-hub .p27-faq summary::-webkit-details-marker {
-  display: none;
-}
-.p27 .im-hub .p27-faq summary::after {
-  content: "+";
-  flex: none;
-  font: 500 1.75rem / 1 var(--font-sans);
-  color: var(--color-terracotta);
-}
-.p27 .im-hub .p27-faq details[open] summary::after {
-  content: "−";
-}
-.p27 .im-hub .p27-faq .p27-rep {
-  margin: 0 0 var(--s-3);
-}
 /* bandeau de nuit : centré comme la maquette, bouton clair */
 .p27 .im-hub .p27-nuit {
   text-align: center;
@@ -961,6 +927,47 @@
   flex-wrap: wrap;
 }
 
+/* bande sur encre (« Ce que nous regardons », prix de la ville) : elle sort de l'alternance ivoire / sable */
+.p27 .im-loc .im-alt > .p27-sec--encre {
+  background: var(--color-ink);
+}
+.p27 .im-loc .p27-sec--encre .im-taches li {
+  border-color: var(--color-border-on-mocha);
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .im-loc .p27-sec--encre .im-prix-v {
+  color: var(--color-pep-safran);
+}
+.p27 .im-loc .p27-sec--encre .im-lien {
+  color: var(--color-mocha-fg);
+}
+.p27 .im-loc .p27-sec--encre :focus-visible {
+  outline-color: var(--color-pep-safran);
+}
+/* fiche locale : ses bandes alternent elles aussi (elles s'enchaînaient en ivoire sur plusieurs écrans) */
+.p27 .im-loc .im-alt > section:has(#fiche-locale) {
+  padding-block: 0;
+}
+.p27 .im-loc .im-alt > section:has(#fiche-locale) > .p27-in {
+  max-width: none;
+  padding-inline: 0;
+}
+.p27 .im-loc #fiche-locale > section {
+  padding-block: var(--sec-v);
+  border-color: var(--color-sand-deep);
+  background: var(--color-bg);
+}
+.p27 .im-loc #fiche-locale > section:nth-of-type(even) {
+  background: var(--color-sand);
+}
+/* la colonne du texte reste celle de la page */
+.p27 .im-loc #fiche-locale > section > div {
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
 /* premier écran : même dégradé et même liseré que le hub */
 .p27 .im-loc .im-hero {
   overflow: hidden;
@@ -994,9 +1001,6 @@
     grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
     align-items: center;
     gap: clamp(24px, 4vw, 72px);
-  }
-  .p27 .im-loc .im-hero .p27-h--1 {
-    font-size: clamp(2.6rem, 1rem + 3vw, 4rem);
   }
   .p27 .im-loc .im-hero-v > .im-photo {
     display: block;
@@ -1271,10 +1275,6 @@
     gap: var(--s-6);
   }
 }
-.p27 .im-loc .im-faq-g summary {
-  font-weight: 800;
-}
-
 /* ───── Fiche locale (`.im-loc`) : la largeur sert, 28/12/2026 ─────
    Grand écran : le titre à gauche, le contenu à droite (la moitié droite restait vide). Listes de liens en cartes. */
 .p27 .im-loc #fiche-locale > section > div > div > ul {
