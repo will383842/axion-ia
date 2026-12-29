@@ -113,7 +113,10 @@ export function RelevesDessin({
       <Repli titre={`Chiffres ${deMois(derniere)}`} ouvert>
         <CartesRelevesV10 cartes={vue.cartes} />
       </Repli>
-      <Carte aria-label="Évolution sur 12 mois">
+      <Carte
+        aria-label="Évolution sur 12 mois"
+        className="[&_summary]:flex [&_summary]:min-h-[44px] [&_summary]:items-center"
+      >
         <h2 className="mb-[var(--space-admin-3)]">Évolution sur 12 mois</h2>
         <SerieDouzeMois points={vue.serie} />
       </Carte>
