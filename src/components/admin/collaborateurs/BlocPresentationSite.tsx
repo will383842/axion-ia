@@ -40,14 +40,16 @@ export function consommerSaisie(initial: FicheInitiale): void {
 
 type Message = { id: string; texte: string; erreur: boolean; poseA: number };
 let message: Message | null = null;
-const abonnes = new Set<() => void>();
+let abonnes: ReadonlyArray<() => void> = [];
 function poserMessage(m: Message | null): void {
   message = m;
   for (const a of abonnes) a();
 }
 function abonner(a: () => void): () => void {
-  abonnes.add(a);
-  return () => abonnes.delete(a);
+  abonnes = [...abonnes, a];
+  return () => {
+    abonnes = abonnes.filter((x) => x !== a);
+  };
 }
 
 const CHOIX: ReadonlyArray<readonly [PaletteFiche, string]> = [
