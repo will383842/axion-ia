@@ -160,6 +160,8 @@ const MOTIFS_ANNULATION_HUMAINE: readonly RegExp[] = [
   /^Campagne .+ annulée \(mode=/,
   /^Campagne .+ : (archivage|suppression)$/,
   /^review_rejected$/,
+  // Clos par le worker parce qu'un humain a annulé ou archivé la campagne.
+  /^campagne_fermee : /,
 ];
 
 /** Cette annulation est-elle le fait d'un humain ? Motif absent ou inconnu = non (doublon, report…). */
