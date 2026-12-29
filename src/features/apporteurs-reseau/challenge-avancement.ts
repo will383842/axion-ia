@@ -21,6 +21,7 @@ import {
 } from "./challenge-constat";
 import { naitAuFranchissement } from "./challenge-carte-annee";
 import { etatDesJournees } from "./challenge-controle-comptage";
+import { datePromise } from "./echeance-prime";
 import { periodePremiersPas } from "./challenge-premiers-pas";
 import {
   attenteApresRapport,
@@ -551,15 +552,23 @@ async function calculer(
     const dater =
       accordDonne && !argent.retenue && couverts.some((x) => x.palier.marche === p.marche);
     const validable = dater ? validableAuSeuil(p.seuil, preuves, jours, contrat) : null;
+    const calculee = verseeAuPlusTard({
+      attenteAuReglement: attenteApresRapport(c.reglement) !== null,
+      paiementJusquAu: departDuDelai,
+      validableAPartirDe: validable,
+      delaiJours,
+      auDixDuMoisSuivant: verseAuDixDuMois(c.reglement),
+    });
+    // La date ÉCRITE au règlement publié, lue comme pour la facture ; le calcul ne sert que s'il n'en dit pas.
+    const ecrite =
+      calculee &&
+      datePromise(c.reglement, preuves, p.seuil, {
+        verifieLe: validable,
+        publieLe: c.publieAt && jourParisDe(c.publieAt),
+      });
     return {
       validableAPartirDe: validable,
-      verseeAuPlusTard: verseeAuPlusTard({
-        attenteAuReglement: attenteApresRapport(c.reglement) !== null,
-        paiementJusquAu: departDuDelai,
-        validableAPartirDe: validable,
-        delaiJours,
-        auDixDuMoisSuivant: verseAuDixDuMois(c.reglement),
-      }),
+      verseeAuPlusTard: ecrite ? enJour(ecrite) : calculee,
     };
   };
   const marches = etats.map(({ p, etat, verseeLe }): MarcheAvancement => {

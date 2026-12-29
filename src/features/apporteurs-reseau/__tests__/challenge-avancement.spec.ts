@@ -327,6 +327,31 @@ describe("les deux dates (R73)", () => {
     ]);
   });
 
+  it.each([
+    // Le texte d'avant le versement mensuel : une date fixe, ou 65 jours après le rapport.
+    [
+      "65 jours",
+      "Chaque niveau atteint est versé au plus tard le 21 avril 2027, ou 65 jours après la remise du dernier rapport nécessaire pour l’atteindre si cette date est plus tardive.",
+      "2027-04-21",
+      "2027-07-05",
+    ],
+    // Le texte du versement mensuel : le 10 du mois.
+    [
+      "le 10 du mois",
+      "Chaque niveau atteint est versé au plus tard le 10 avril 2027 ou, si la vérification du dernier rapport nécessaire finit après le mois de mars 2027, au plus tard le 10 du mois qui suit la fin de cette vérification.",
+      "2027-04-10",
+      "2027-06-10",
+    ],
+  ])("la date vient du règlement publié (%s), commande étalée", async (_, quand, acquis, reste) => {
+    h.e.challenges[0] = janvier({ reglement: `${ATTENTE} ${quand}` });
+    // Ce réglage ne déplace jamais une date écrite.
+    h.delai = 40;
+    journees(A1, 8, "2027-01-20");
+    for (const g of h.e.garanties!.slice(4)) g["rapportRemisLe"] = new Date("2027-05-01T00:00:00Z");
+    await constater("2027-02-21");
+    expect((await ligne()).marches.map((m) => m.verseeAuPlusTard)).toEqual([acquis, acquis, reste]);
+  });
+
   it("le délai se règle en base ; illisible ou trop court, la valeur de départ sert", async () => {
     journees(A1, 2);
     h.delai = 40;

@@ -499,8 +499,10 @@ describe.skipIf(!jetable)("contrôles à la validation d'une prime sur Postgres 
   });
 
   describe("une commande de plusieurs Journées étalées", () => {
-    const ETALE =
-      "Règlement d'essai. La prime attend 30 jours après la remise du rapport de chaque Journée nécessaire au niveau versé. Le niveau que vous atteignez sans elle est versé normalement. Chaque niveau atteint est versé au plus tard le 31 mars 2020, ou 65 jours après la remise du dernier rapport nécessaire pour l'atteindre si cette date est plus tardive.";
+    const ATTEND =
+      "Règlement d'essai. La prime attend 30 jours après la remise du rapport de chaque Journée nécessaire au niveau versé. Le niveau que vous atteignez sans elle est versé normalement. Chaque niveau atteint est versé au plus tard";
+    const EN_JOURS = `${ATTEND} le 31 mars 2020, ou 65 jours après la remise du dernier rapport nécessaire pour l'atteindre si cette date est plus tardive.`;
+    const LE_DIX = `${ATTEND} le 10 avril 2020 ou, si la vérification du dernier rapport nécessaire finit après le mois de mars 2020, au plus tard le 10 du mois qui suit la fin de cette vérification.`;
     const JOUR = (n: number) => new Date(Date.UTC(2020, 0, n));
 
     /** Une commande, un dossier par Journée : le jour de chaque rapport, ou `null` s'il n'est pas remis. */
@@ -571,11 +573,18 @@ describe.skipIf(!jetable)("contrôles à la validation d'une prime sur Postgres 
 
     beforeEach(async () => {
       await prisma.garantieJourneeIa.deleteMany({ where: { clientId } });
-      reglement = ETALE;
+      reglement = LE_DIX;
       await nouveauChallenge();
     });
 
-    it("le niveau acquis se verse, puis le complément, une seule fois chacun", async () => {
+    it.each([
+      // Deuxième rapport (2 février) + 65 jours ; dixième (20 mai) + 65 jours.
+      ["en jours", EN_JOURS, "2020-04-07", "2020-07-24"],
+      // Le 10 avril ; vérifiée le 19 juin, donc le 10 juillet.
+      ["le 10 du mois", LE_DIX, "2020-04-10", "2020-07-10"],
+    ])("le niveau acquis, puis le complément, une fois chacun (%s)", async (_, texte, d1, d2) => {
+      reglement = texte;
+      await nouveauChallenge();
       const v = await etalee([...TOT, null, null, null, null, null]);
       const { vue } = await vues();
       expect(vue).toMatchObject({ nbJournees: 11, montantHtCents: 77_700 });
@@ -585,16 +594,16 @@ describe.skipIf(!jetable)("contrôles à la validation d'une prime sur Postgres 
       expect(premier.non).toHaveLength(3);
       expect(await commissions()).toEqual([33_300]);
 
-      // La date de cette facture, la plus proche de ses niveaux : le deuxième rapport (2 février) + 65 jours.
+      // La date de chaque facture vient du règlement : celle de ses propres Journées.
       const { echeancesPrimes } = await import("@/features/apporteurs-reseau/echeance-prime");
-      const promise = async () => {
+      const promise = async (montantCents: number) => {
         const c = await prisma.commissionApporteur.findFirstOrThrow({
-          where: { apporteurId: a1, factureId: vue.id },
+          where: { apporteurId: a1, activite: "prime_challenge", montantCents },
         });
         const [e] = await echeancesPrimes([c], new Date("2020-03-10T10:00:00Z"));
         return e!.promise!.toISOString().slice(0, 10);
       };
-      expect(await promise()).toBe("2020-04-07");
+      expect(await promise(33_300)).toBe(d1);
 
       // Il manque quatre rapports au dernier niveau : rien de plus.
       const { reste } = await vues();
@@ -610,7 +619,8 @@ describe.skipIf(!jetable)("contrôles à la validation d'une prime sur Postgres 
       const second = await quatreClics(vue.id, 44_400, reste!.id);
       expect(second.oui).toEqual([{ ok: true }]);
       expect((await commissions()).sort()).toEqual([33_300, 44_400]);
-      expect(await promise()).toBe("2020-04-07");
+      expect(await promise(33_300)).toBe(d1);
+      expect(await promise(44_400)).toBe(d2);
       await vues();
       expect(await valider(vue.id, 44_400)).toMatchObject({ ok: false, code: "deja_decidee" });
       expect((await commissions()).sort()).toEqual([33_300, 44_400]);
