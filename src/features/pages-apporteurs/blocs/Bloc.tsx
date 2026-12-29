@@ -51,6 +51,13 @@ function dessinDe(slug: string, rang: number): NomScene {
   return SCENES[(depart + rang * 4) % SCENES.length]!;
 }
 
+/** À côté d'un site officiel : un écran, une fiche ou une rencontre au guichet, jamais un camion ni une usine. */
+const SCENES_OFFICIELLES = [
+  "ecran",
+  "fiche",
+  "conversation",
+] as const satisfies ReadonlyArray<NomScene>;
+
 const PICTOS_DUO = ["boussole", "cible", "oeil", "coche", "equipe"] as const;
 
 /** Des paragraphes à côté d'un grand dessin, chacun dans sa carte. */
@@ -270,7 +277,10 @@ export function Bloc({ bloc, ctx }: { bloc: BlocPage; ctx: Contexte }) {
       return (
         <div className={rang % 2 === 0 ? "aa-duo" : "aa-duo aa-duo--inverse"}>
           <div className="aa-duo-d">
-            <Scene rang={rang} dessin={dessin(0)} />
+            <Scene
+              rang={rang}
+              dessin={SCENES_OFFICIELLES[page.slug.length % SCENES_OFFICIELLES.length]!}
+            />
           </div>
           {cartes}
         </div>

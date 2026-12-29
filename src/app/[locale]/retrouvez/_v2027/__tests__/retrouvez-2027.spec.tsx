@@ -80,6 +80,18 @@ describe("Retrouvez Axion-IA.com v2027", () => {
     expect(html).toContain("FAQPage");
   });
 
+  it("Répertoire Formations est en ligne, avec son lien, et n'est plus cité comme en attente", () => {
+    const url =
+      "https://www.repertoire-formations.fr/annuaire/organismes-de-formation/axion-ia-com.html";
+    const fiche = FICHES.find((f) => f.id === "repertoire-formations");
+    expect(fiche?.statut).toBe("en-ligne");
+    expect(fiche?.url).toBe(url);
+    expect(html).toContain(`href="${url}"`);
+    const attente = contenu.FAQ.find((q) => q.q.includes("Bientôt"));
+    expect(attente?.r).toContain("comme Gralon,");
+    expect(attente?.r).not.toContain("Répertoire Formations");
+  });
+
   it("aucun JavaScript client", () => {
     expect(html).not.toContain("<script src");
     for (const f of ["Corps.tsx", "visuels.tsx", "../page.tsx"])
