@@ -136,6 +136,52 @@ export function Carnet({ className = "sb-decor-carnet" }: Props) {
   );
 }
 
+/** Un contrat signé et son crayon. Posé dans le bloc, à côté du texte : jamais dessous. */
+export function Contrat({ className = "w-20 shrink-0" }: Props) {
+  return (
+    <svg viewBox="0 0 200 180" className={className} aria-hidden focusable={false}>
+      <g transform="rotate(-6 84 92)">
+        <path d="M24 14h120v156H24z" fill={C.clair} />
+        <path d="M24 14h120v32H24z" fill={C.safran} />
+        <path
+          d="M42 66h84M42 86h84M42 106h56"
+          stroke={C.corail}
+          strokeWidth="9"
+          strokeLinecap="round"
+        />
+        <path
+          d="M44 146c10-24 20-24 18-6s14 10 20-4 12 8 24 2"
+          fill="none"
+          stroke={C.briqueFonce}
+          strokeWidth="6"
+          strokeLinecap="round"
+        />
+      </g>
+      <path d="M176 48l20 14-50 70-20-14z" fill={C.corail} />
+      <path d="M126 118l20 14-26 14z" fill={C.jaune} />
+    </svg>
+  );
+}
+
+/** Une lettre qui sort de son enveloppe. Même pose que `Contrat`. */
+export function Enveloppe({ className = "w-20 shrink-0" }: Props) {
+  return (
+    <svg viewBox="0 0 200 160" className={className} aria-hidden focusable={false}>
+      <path d="M10 66l90-58 90 58z" fill={C.briqueFonce} />
+      <path d="M36 26h128v90H36z" fill={C.clair} />
+      <path d="M56 46h88M56 64h60" stroke={C.corail} strokeWidth="9" strokeLinecap="round" />
+      <path d="M10 66l90 52 90-52v88H10z" fill={C.safran} />
+      <path
+        d="M12 152l66-46M188 152l-66-46"
+        fill="none"
+        stroke={C.brique}
+        strokeWidth="5"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 /** La façade d'une entreprise : ses initiales sous un auvent. Le nom est écrit à côté. */
 export function Facade({
   initiales,

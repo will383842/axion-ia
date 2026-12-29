@@ -7,6 +7,7 @@ import { notFound } from "next/navigation";
 
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
+import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import {
   accesDemandesContactAllume,
@@ -14,6 +15,7 @@ import {
   type AccesDemandesContact,
 } from "@/server/equipe/demandes/acces-collaborateur";
 
+import { VueDemandesContactV10 } from "../../_v10/VueDemandesContactV10";
 import { EspaceCadre } from "../../EspaceCadre";
 import { demanderEffacementDemandesContactAction } from "./actions";
 import { TEXTES_ACCES_DEMANDES as T, libelleDemandeMasquee } from "./textes";
@@ -53,6 +55,27 @@ export default async function DemandesContactPage({
   const jour = (iso: string) =>
     new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZone: "Europe/Paris" }).format(
       new Date(iso),
+    );
+
+  if (espaceV10Pour(dossier.id))
+    return (
+      <EspaceCadre
+        actif="mapage"
+        base={base}
+        id={dossier.id}
+        jeton={jeton}
+        prenom={dossier.prenom}
+        titre={T.titre}
+      >
+        <VueDemandesContactV10
+          id={dossier.id}
+          jeton={jeton}
+          base={base}
+          demandes={acces?.demandes ?? null}
+          ok={ok}
+          erreur={e}
+        />
+      </EspaceCadre>
     );
 
   return (
