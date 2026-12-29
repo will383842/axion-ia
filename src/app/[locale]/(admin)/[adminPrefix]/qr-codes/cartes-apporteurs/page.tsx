@@ -25,6 +25,9 @@ import {
 import { messageErreurQr } from "@/features/admin-qr-codes/erreurs";
 import { qrCategoryByRoute } from "@/features/admin-qr-codes/categories";
 
+import { consoleDessinActif } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-dessin";
+import { CartesDessin } from "./_dessin/CartesDessin";
+
 export const dynamic = "force-dynamic";
 
 const CAT = qrCategoryByRoute("cartes-apporteurs")!;
@@ -94,6 +97,8 @@ export default async function Page({
           title="Aucune carte de visite générée"
           description="Un QR apparaît ici dès qu'un apporteur ouvre son onglet Supports."
         />
+      ) : consoleDessinActif() ? (
+        <CartesDessin lignes={lignes} peutCouper={peutCouper} />
       ) : (
         <AdminTable
           columns={COLONNES}

@@ -29,7 +29,8 @@ import {
 
 import { lireFiltres, lireOnglet, lireVue } from "./lire-adresse";
 import { SelectionCandidats } from "./SelectionCandidats";
-import { ligneCandidat } from "./LigneCandidat";
+import { BarreEtapes, ListeDessin } from "./ListeDessin";
+import { ligneCandidat, nomPourLibelle } from "./LigneCandidat";
 import { BlocRetenusSansFiche } from "@/app/[locale]/(admin)/[adminPrefix]/submissions/_v2/BlocRetenusSansFiche";
 
 export const LIGNES_PAR_PAGE = 50;
@@ -42,6 +43,8 @@ interface Props {
   readonly peutEffacer: boolean;
   /** super_admin et admin : interdire une adresse de réservation, ou lever l'interdiction. */
   readonly peutInterdire?: boolean;
+  /** Nouveau dessin de la console (lot 6-H3). Absent = écran actuel. */
+  readonly dessin?: boolean;
 }
 
 const PARAMS_RECHERCHE = ["search", "dateFrom", "dateTo"] as const;
@@ -52,6 +55,7 @@ export async function ListeCandidatsApporteurs({
   peutEnvoyerContrat,
   peutEffacer,
   peutInterdire = false,
+  dessin = false,
 }: Props): Promise<React.ReactElement> {
   const base = `/fr/${adminPrefix}/contacts/commercial`;
   const onglet = lireOnglet(searchParams);
@@ -196,6 +200,9 @@ export async function ListeCandidatsApporteurs({
         }
       />
       <AnnonceContratListe />
+      {dessin && vue === "actifs" ? (
+        <BarreEtapes compteurs={liste.compteurs} lien={(o) => lien({ onglet: o })} />
+      ) : null}
       {vue === "actifs" && onglet === "contrat-a-envoyer" ? (
         <BlocRetenusSansFiche
           retenus={liste.retenusSansFiche}
@@ -320,13 +327,24 @@ export async function ListeCandidatsApporteurs({
         vue={vue}
         peutEffacer={peutEffacer}
       >
-        <AdminTable
-          caption="Candidats apporteurs"
-          columns={colonnes}
-          rows={lignes}
-          getRowId={(l) => l.id}
-          emptyState={<AdminEmptyState title="Personne dans cet onglet" variant="card" />}
-        />
+        {dessin ? (
+          <ListeDessin
+            lignes={lignes.map((l, i) => ({
+              ...l,
+              nom: nomPourLibelle(liste.items[i]!),
+              onglet: liste.ongletDe.get(l.id)!,
+            }))}
+            vide={<AdminEmptyState title="Personne dans cet onglet" variant="card" />}
+          />
+        ) : (
+          <AdminTable
+            caption="Candidats apporteurs"
+            columns={colonnes}
+            rows={lignes}
+            getRowId={(l) => l.id}
+            emptyState={<AdminEmptyState title="Personne dans cet onglet" variant="card" />}
+          />
+        )}
       </SelectionCandidats>
       <AdminPagination
         page={liste.page}
