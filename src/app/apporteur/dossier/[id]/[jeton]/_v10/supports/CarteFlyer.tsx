@@ -164,7 +164,7 @@ export function CarteFlyerVedette({
       className="mt-6"
     >
       <Bloc fond="safran">
-        <div className="flex flex-col items-start gap-5 sm:flex-row">
+        <div className="flex flex-col items-start gap-4 min-[380px]:flex-row sm:gap-5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={flyer.recto}
@@ -172,7 +172,7 @@ export function CarteFlyerVedette({
             width={640}
             height={898}
             decoding="async"
-            className="h-auto w-32 shrink-0 rounded-xl"
+            className="h-auto w-24 shrink-0 rounded-xl sm:w-32"
           />
           <div className="min-w-0">
             <PastilleVedette />

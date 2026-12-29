@@ -21,8 +21,8 @@ export function CarteFicheVedette({
   return (
     <section data-fiche-vedette="" aria-labelledby="fiche-vedette" className="mt-6">
       <Bloc fond="safran">
-        <div className="flex flex-col items-start gap-5 sm:flex-row">
-          <div className="w-32 shrink-0">
+        <div className="flex flex-col items-start gap-4 min-[380px]:flex-row sm:gap-5">
+          <div className="w-24 shrink-0 sm:w-32">
             <Miniature fiche={fiche} prioritaire />
           </div>
           <div className="min-w-0">

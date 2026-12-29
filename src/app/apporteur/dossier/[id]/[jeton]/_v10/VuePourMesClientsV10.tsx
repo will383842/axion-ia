@@ -96,7 +96,7 @@ export async function VuePourMesClientsV10({
       {/* Le bandeau mocha de la maquette jugée. Le `h1` reste celui du cadre, masqué à l'œil (feuille de style). */}
       <div className="sb-bloc sb-tete" data-fond="encre">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <h2 aria-hidden="true" className="sb-titre-page">
+          <h2 aria-hidden="true" className="sb-titre-page font-extrabold">
             {T.bandeau.titre} <em data-accent="">{T.bandeau.accent}</em>
           </h2>
           {estConsole(ctx) ? null : (

@@ -22,7 +22,7 @@ export const TEXTES_SUPPORTS = {
   onglets: { fiches: "Fiches", carte: "Ma carte", pourMoi: "Pour moi", imprimer: "Imprimer" },
   recherche: {
     libelle: "Chercher une fiche",
-    exemple: "formation, automatisations…",
+    exemple: "formation…",
     bouton: "OK",
   },
   vedette: {
