@@ -27,7 +27,7 @@ vi.mock("@/features/apporteurs-reseau/supports/guides/dossier-media", () => ({
     return d;
   },
 }));
-vi.mock("@/features/apporteurs-reseau/supports/guides/dossier-media-pdf", () => ({
+vi.mock("@/features/apporteurs-reseau/supports/guides/rendu/dossier-media", () => ({
   rendreDossierMediaPdf: async () => Buffer.from("%PDF-1.3"),
 }));
 

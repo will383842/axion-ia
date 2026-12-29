@@ -234,6 +234,18 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
       "Le nouvel espace propose aussi les flyers qui impriment un prix (La Journée IA, Toutes nos offres).",
   },
   {
+    nom: "APPORTEUR_GUIDES_ENABLED",
+    libelle: "Guides et dossier pour les médias",
+    effet:
+      "Le nouvel espace propose les guides « Pour moi » (page Facebook, médias, publications) et le dossier média au nom de l'apporteur.",
+  },
+  {
+    nom: "APPORTEUR_GUIDES_ENABLED",
+    libelle: "Guides et dossier pour les médias",
+    effet:
+      "Le nouvel espace propose les guides « Pour moi » (page Facebook, médias, publications) et le dossier média au nom de l'apporteur.",
+  },
+  {
     nom: "APPORTEUR_KIT_RESEAUX_ENABLED",
     libelle: "Kit réseaux",
     effet: "Le kit réseaux sociaux est proposé à l'apporteur.",

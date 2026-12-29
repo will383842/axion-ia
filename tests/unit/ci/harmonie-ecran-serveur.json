@@ -545,6 +545,12 @@
       "lot": null
     },
     {
+      "surface": "dossier/[id]/[jeton]/supports/dossier-media/pdf/route.ts",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
       "surface": "dossier/[id]/[jeton]/supports/fiche/[cle]/pdf/route.ts",
       "ecranV10": [],
       "etat": "faux",

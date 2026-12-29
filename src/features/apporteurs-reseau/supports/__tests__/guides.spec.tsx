@@ -29,7 +29,7 @@ vi.mock("../../page-equipe-photo-espace", () => ({
 import { formulesInterdites } from "../../challenge-textes-interdits";
 import { INTERDITS_V10_TEXTES } from "@/app/apporteur/dossier/[id]/[jeton]/_v10/__tests__/interdits";
 import { lireModeleDossierMedia, FAITS_DOSSIER } from "../guides/dossier-media";
-import { rendreDossierMediaPdf } from "../guides/dossier-media-pdf";
+import { rendreDossierMediaPdf } from "../guides/rendu/dossier-media";
 import { lienPartage, lienSur, lirePublications } from "../guides/publications";
 import {
   CLES_GUIDES,

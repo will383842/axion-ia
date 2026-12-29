@@ -116,6 +116,11 @@ function Sections({ sections }: { sections: readonly SectionGuide[] }) {
   );
 }
 
+/** Le nom de la personne à la place de « [prénom nom] » dans le script d'appel. */
+function aNom(s: SectionGuide, nom: string): SectionGuide {
+  return s.phrases ? { ...s, phrases: s.phrases.map((p) => p.replace("[prénom nom]", nom)) } : s;
+}
+
 function Liens({ liens }: { liens: readonly { href: string; texte: string }[] }) {
   return (
     <ul className="mt-4 flex flex-wrap gap-3">
@@ -225,7 +230,7 @@ export async function VueGuide({
       {cle === "medias" ? (
         <>
           <p className="mt-4 text-[18px] leading-relaxed">{GUIDE_MEDIAS.intro}</p>
-          <Sections sections={GUIDE_MEDIAS.sections} />
+          <Sections sections={GUIDE_MEDIAS.sections.map((s) => aNom(s, nom))} />
           <Liens
             liens={[
               {

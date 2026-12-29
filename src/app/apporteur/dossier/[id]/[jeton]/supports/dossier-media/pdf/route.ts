@@ -4,6 +4,7 @@
 // neutre. Jamais en cache partagé, jamais indexé. Rien n'est envoyé ni écrit.
 
 import { getClientIp } from "@/lib/client-ip";
+import { CONSULTATION, ENREGISTREMENT, enTeteContentDisposition } from "@/lib/content-disposition";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { hashIp } from "@/lib/security/ip-hash";
 import { identiteCarteDe } from "@/features/apporteurs-reseau/carte-visite";
@@ -13,9 +14,8 @@ import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { nomErreurNeutre } from "@/features/apporteurs-reseau/nom-erreur-neutre";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
-import { reponseFichePdf } from "@/features/apporteurs-reseau/supports/fiche-prospect-pdf";
 import { lireModeleDossierMedia } from "@/features/apporteurs-reseau/supports/guides/dossier-media";
-import { rendreDossierMediaPdf } from "@/features/apporteurs-reseau/supports/guides/dossier-media-pdf";
+import { rendreDossierMediaPdf } from "@/features/apporteurs-reseau/supports/guides/rendu/dossier-media";
 import { guidesActifs } from "@/features/apporteurs-reseau/supports/interrupteur-guides";
 
 export const runtime = "nodejs";
@@ -66,7 +66,17 @@ export async function GET(
       accord: apparenceCarte(ctx, null).accord,
     });
     const octets = await rendreDossierMediaPdf(modele);
-    return reponseFichePdf(octets, "dossier-media", q.get("dl") === "1", "bureau");
+    return new Response(new Uint8Array(octets), {
+      status: 200,
+      headers: {
+        ...ENTETES_PRIVES,
+        "Content-Type": "application/pdf",
+        "Content-Disposition": enTeteContentDisposition(
+          q.get("dl") === "1" ? ENREGISTREMENT : CONSULTATION,
+          "dossier-media-axion-ia-com.pdf",
+        ),
+      },
+    });
   } catch (err) {
     console.error("[dossier-media] rendu en échec", nomErreurNeutre(err));
     return introuvable();

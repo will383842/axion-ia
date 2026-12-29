@@ -1,11 +1,11 @@
 // Le dossier média en PDF (A4, sortie « bureau »). Module SERVEUR : tout vient du modèle.
-import { Document, Image, Page, Text, View } from "@react-pdf/renderer";
+import { Document, Image as PhotoPdf, Page, Text, View } from "@react-pdf/renderer";
 
 import { enBuffer } from "@/features/conformite-rgpd/registre-pdf";
 
-import { F, GRAS, Logo, TAILLE_FICHE, mm, txt } from "../fiche-pdf-primitives";
-import { PHRASE_MISSION, PHRASE_STATUT } from "../mention";
-import { FAITS_DOSSIER, type ModeleDossierMedia } from "./dossier-media";
+import { F, GRAS, Logo, TAILLE_FICHE, mm, txt } from "../../fiche-pdf-primitives";
+import { PHRASE_MISSION, PHRASE_STATUT } from "../../mention";
+import { FAITS_DOSSIER, type ModeleDossierMedia } from "../dossier-media";
 
 const BRIQUE = "#b23f16";
 const IVOIRE = "#faf8f3";
@@ -54,8 +54,7 @@ export function DocumentDossierMedia({ m }: { m: ModeleDossierMedia }) {
         </Text>
         <View style={{ flexDirection: "row", marginTop: mm(8) }}>
           {m.photo && format ? (
-            // eslint-disable-next-line jsx-a11y/alt-text -- image d'un PDF.
-            <Image
+            <PhotoPdf
               src={{ data: m.photo, format }}
               style={{ width: mm(30), height: mm(30), borderRadius: mm(15), objectFit: "cover" }}
             />
