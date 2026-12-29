@@ -7,6 +7,7 @@
 // (`features/apporteurs-reseau/retrait.ts`) : l'écran ne fait que proposer.
 // Composant À PART de `BlocsFiche.tsx` (une autre session y travaille).
 
+import { BoutonEnvoi } from "@/components/admin/apporteurs/BoutonEnvoi";
 import { adminPath } from "@/lib/admin-path";
 import { AdminCard } from "@/components/admin/ui";
 import {
@@ -87,9 +88,7 @@ export function RetraitDuReseau({
             Rien n&apos;a été effacé.
           </p>
           <div>
-            <button type="submit" className="admin-button-secondary">
-              Remettre dans le réseau
-            </button>
+            <BoutonEnvoi className="admin-button-secondary">Remettre dans le réseau</BoutonEnvoi>
           </div>
           <p className={PETIT}>
             Un nouveau lien de dossier est créé. Aucun e-mail ne part maintenant. Si le premier lien
@@ -138,9 +137,7 @@ export function RetraitDuReseau({
               />
             </label>
             <div>
-              <button type="submit" className="admin-button">
-                Classer le dossier
-              </button>
+              <BoutonEnvoi className="admin-button">Classer le dossier</BoutonEnvoi>
             </div>
           </form>
         </details>
@@ -181,9 +178,7 @@ export function RetraitDuReseau({
                 Je comprends que l&apos;effacement ne peut pas être annulé.
               </label>
               <div>
-                <button type="submit" className="admin-button-danger">
-                  Effacer le dossier
-                </button>
+                <BoutonEnvoi className="admin-button-danger">Effacer le dossier</BoutonEnvoi>
               </div>
             </form>
           </details>

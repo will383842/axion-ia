@@ -123,8 +123,8 @@ export function DecisionDossier({
           kbisVerifie,
         }),
       );
-      if (r.ok) onReussite(r.message);
-      else setRetour(r);
+      // Refus compris : un autre administrateur a pu décider, et ce bloc disparaît alors avec le rechargement.
+      onReussite(r.message, r.ok);
       if (r.ok) fermer();
     });
 
