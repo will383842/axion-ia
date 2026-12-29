@@ -70,7 +70,7 @@ describe("Mon kit à imprimer", () => {
     expect(html).toContain('href="/apporteur/dossier/d1/j/supports/kit/zip"');
     expect(html).toContain("sans partenariat avec Axion-IA.com");
     expect(html).toContain("L’impression est à vos frais");
-    expect(html).toContain("rien n’est obligatoire");
+    expect(html).toContain("Rien ne vous est imposé");
     expect(html).toContain("300 g ou plus");
     // La section « Ma carte », ailleurs sur la page, garde sa note technique ; le kit, lui, ne donne aucun chiffre.
     expect(kitDe(html)).not.toMatch(/fond perdu/i);

@@ -129,6 +129,7 @@ export const MODELES_DECRAN: readonly string[] = [
     "/supports/flyer/[cle]/pdf",
     "/supports/kit-reseaux",
     "/supports/kit-reseaux/[reseau]/[visuel]/png",
+    "/supports/kit/zip",
   ].map((ecran) => D + ecran),
   "/apporteur/dossier/compte/[demande]/[signature]",
   "/apporteur/dossier/demande-contrat/[fiche]/[signature]",

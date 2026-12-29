@@ -1,6 +1,6 @@
 /**
  * Textes de « Mon kit à imprimer » (maquette `kit-imprimer.html`, validée le 29/12, écran avant le dépliant).
- * Aucun prix, aucun chiffre de fond perdu, rien d'obligatoire ; l'impression est aux frais de la personne.
+ * Aucun prix, aucun chiffre de fond perdu, rien d'imposé ; l'impression est aux frais de la personne.
  * « Vistaprint » n'est cité que sur cette page, sans partenariat.
  */
 import type { CleKit } from "@/features/apporteurs-reseau/supports/kit-imprimer/documents";
@@ -17,7 +17,7 @@ export const TEXTES_KIT = {
   tete: {
     titre: "Cinq documents, à votre nom",
     phrase:
-      "Remettez-les aux entreprises que vous rencontrez. Vous choisissez : rien n’est obligatoire.",
+      "Remettez-les aux entreprises que vous rencontrez. Rien ne vous est imposé : vous choisissez.",
     telecharger: "Tout télécharger",
     dossiersTitre: "Ce que contient le téléchargement",
     dossiers:

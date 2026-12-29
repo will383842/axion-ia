@@ -563,6 +563,12 @@
       "lot": null
     },
     {
+      "surface": "dossier/[id]/[jeton]/supports/kit/zip/route.ts",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
       "surface": "dossier/[id]/[jeton]/supports/kit-reseaux/[reseau]/[visuel]/png/route.ts",
       "ecranV10": [],
       "etat": "present",
