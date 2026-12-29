@@ -674,6 +674,48 @@ describe.skipIf(!jetable)("contrôles à la validation d'une prime sur Postgres 
       expect(await commissions()).toEqual([77_700]);
     });
 
+    it("Journée remboursée, les suivantes pas encore tenues : cinq vérifiées ne paient pas le niveau de six", async () => {
+      const v = await etalee([...TOT, null, null, null, null, null]);
+      // Les cinq dernières n'ont pas encore de dossier ; la sixième est rendue, avec son avoir.
+      await prisma.garantieJourneeIa.deleteMany({ where: { id: { in: v.dossiers.slice(6) } } });
+      await avoir(v, 1);
+      await prisma.garantieJourneeIa.update({
+        where: { id: v.dossiers[5]! },
+        data: { decision: "remboursement", demandeRecueLe: JOUR(40) },
+      });
+      const { vue } = await vues();
+      expect(vue).toMatchObject({ nbJournees: 10, montantHtCents: 77_700 });
+      expect(await valider(vue.id, 77_700)).toEqual({
+        ok: true,
+        verseCents: 11_100,
+        attendCents: 66_600,
+      });
+      expect(await commissions()).toEqual([11_100]);
+    });
+
+    it("prix minimum : la Journée remboursée en entier reste au compte, mais ne débloque aucun niveau", async () => {
+      vi.stubEnv("APPORTEUR_CHALLENGES_PRIX_MINIMUM_CENTS", "90000");
+      reglement = `Prix : une Journée compte seulement si son prix net facturé, remises déduites, est d’au moins 900 € HT. ${LE_DIX}`;
+      await nouveauChallenge();
+      const v = await etalee([...TOT, null, null, null, null, null]);
+      await prisma.garantieJourneeIa.deleteMany({ where: { id: { in: v.dossiers.slice(6) } } });
+      await avoir(v, 1);
+      await prisma.garantieJourneeIa.update({
+        where: { id: v.dossiers[5]! },
+        data: {
+          decision: "remboursement",
+          demandeRecueLe: JOUR(40),
+          montantRembourseCents: 120_000,
+        },
+      });
+      const { vue } = await vues();
+      expect(vue).toMatchObject({ nbJournees: 11, montantHtCents: 77_700 });
+      const r = await valider(vue.id, 77_700);
+      vi.stubEnv("APPORTEUR_CHALLENGES_PRIX_MINIMUM_CENTS", "");
+      expect(r).toEqual({ ok: true, verseCents: 11_100, attendCents: 66_600 });
+      expect(await commissions()).toEqual([11_100]);
+    });
+
     it("commande annulée avant la validation : rien", async () => {
       const v = await etalee([...TOT, null]);
       const { vue } = await vues();

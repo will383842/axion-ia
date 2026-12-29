@@ -7,6 +7,7 @@
 import { natureAdresse, domaineDe } from "@/lib/email/nature-adresse";
 import { decryptPii, PII_DECRYPT_PLACEHOLDER } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
+import { plafondRemboursementCents } from "@/server/garanties-journee-ia/regles";
 
 import type { PreuveJournee } from "./challenge-constat";
 import {
@@ -143,6 +144,8 @@ interface DossierLu {
   rapportRemisLe: Date | null;
   demandeRecueLe: Date | null;
   decision: string | null;
+  prixHtCents: number;
+  montantRembourseCents: number | null;
 }
 
 /** L'état d'UNE Journée comptée. */
@@ -186,6 +189,28 @@ const sansPreuve = (): EtatJournee => ({
   rapportLe: null,
 });
 
+const remboursee = (g: DossierLu): boolean => g.decision === "remboursement";
+const enEntier = (g: DossierLu): boolean =>
+  remboursee(g) && (g.montantRembourseCents ?? 0) >= plafondRemboursementCents(g.prixHtCents);
+
+/**
+ * Sans les Journées remboursées en entier (elles ne comptent plus, quel que soit le prix restant), ni les
+ * autres Journées remboursées tant que `n` Journées au total ne sont pas sorties. `reste` : ce qui manque à `n`.
+ */
+function sansRemboursees(
+  journees: ReadonlyMap<string, DossierLu[]>,
+  n: number,
+): { gardees: Map<string, DossierLu[]>; reste: number } {
+  const entieres = [...journees].filter(([, siens]) => !siens.some(enEntier));
+  let reste = Math.max(0, n - (journees.size - entieres.length));
+  const gardees = entieres.filter(([, siens]) => {
+    const sort = reste > 0 && siens.some(remboursee);
+    if (sort) reste -= 1;
+    return !sort;
+  });
+  return { gardees: new Map(gardees), reste };
+}
+
 /** De la première vérifiée à celle dont on ne sait rien. */
 const parDate = (a: EtatJournee, b: EtatJournee): number =>
   (a.pretLe ?? "9").localeCompare(b.pretLe ?? "9") ||
@@ -195,8 +220,10 @@ const parDate = (a: EtatJournee, b: EtatJournee): number =>
  * L'état de CHAQUE Journée comptée, commande par commande (même rang que `preuves`), de la première vérifiée
  * à la dernière : une Journée qui attend son rapport ne retient jamais les autres de sa commande.
  *
- * Plus de dossiers que de Journées comptées (remboursement, Journée écartée) : une Journée remboursée sort
- * d'abord ; pour le reste, on ne sait pas laquelle ne compte plus, et l'on garde les plus TARDIVES.
+ * Une Journée remboursée en entier, ou sortie du compte par son avoir, ne prouve rien, même s'il manque
+ * d'autres dossiers.
+ * Plus de dossiers que de Journées comptées (Journée écartée) : une remboursée sort d'abord ; pour le reste,
+ * on ne sait pas laquelle ne compte plus, et l'on garde les plus TARDIVES.
  */
 export async function etatDesJournees(e: {
   reglement: string | undefined;
@@ -225,6 +252,8 @@ export async function etatDesJournees(e: {
         rapportRemisLe: true,
         demandeRecueLe: true,
         decision: true,
+        prixHtCents: true,
+        montantRembourseCents: true,
         archiveLe: true,
       },
     })
@@ -240,8 +269,15 @@ export async function etatDesJournees(e: {
     );
   });
   const rattaches = new Set(liesDe.flat());
+  // Une Journée sortie du compte par un avoir ; `reste` : pas encore reconnue parmi les dossiers.
+  const siennesDe = e.preuves.map((p, i) =>
+    sansRemboursees(
+      parJournee(liesDe[i]!),
+      Math.max(0, (p.journeesDevis ?? p.journees) - p.journees),
+    ),
+  );
   const manque = e.preuves.map((p, i) =>
-    p.produit === "formation" ? 0 : Math.max(0, p.journees - parJournee(liesDe[i]!).size),
+    p.produit === "formation" ? 0 : Math.max(0, p.journees - siennesDe[i]!.gardees.size),
   );
   const autreJournee = manque.some((m) => m > 0)
     ? await clientsAvecAutreJournee(clientIds, devis)
@@ -250,7 +286,7 @@ export async function etatDesJournees(e: {
   return e.preuves.map((preuve, i) => {
     if (preuve.produit === "formation") return repeter(preuve, sansPreuve);
     const payeeLe = preuve.payeeIntegralementLe;
-    const siennes = parJournee(liesDe[i]!);
+    let siennes = siennesDe[i]!.gardees;
     const enCommun: EtatJournee[] = [];
     if (manque[i]! > 0 && !autreJournee.has(client[i]!)) {
       // Il en manque : les dossiers du client sans devis complètent, s'ils ne peuvent pas parler d'une
@@ -260,7 +296,6 @@ export async function etatDesJournees(e: {
       const libres = dossiers.filter(
         (g) => g.clientId === client[i] && g.devisId === null && !rattaches.has(g),
       );
-      const utiles = libres.filter((g) => !dejaProuvees.has(enJour(g.dateJournee)));
       if (memeClient.every((k) => k === i || manque[k] === 0)) {
         // Une seule commande où il en manque : ils parlent d'elle.
         for (const g of libres) {
@@ -268,22 +303,25 @@ export async function etatDesJournees(e: {
           if (siennes.has(le) || !dejaProuvees.has(le))
             siennes.set(le, [...(siennes.get(le) ?? []), g]);
         }
-      } else if (parJournee(utiles).size >= memeClient.reduce((n, k) => n + manque[k]!, 0)) {
+        siennes = sansRemboursees(siennes, siennesDe[i]!.reste).gardees;
+      } else {
         // Plusieurs : on ne sait pas de laquelle ils parlent. Il les faut tous, et le plus tardif vaut.
-        const etat = etatDe(utiles, payeeLe, attente);
-        for (let n = 0; n < manque[i]!; n += 1) enCommun.push({ ...etat });
+        const utiles = sansRemboursees(
+          parJournee(libres.filter((g) => !dejaProuvees.has(enJour(g.dateJournee)))),
+          memeClient.reduce((n, k) => n + siennesDe[k]!.reste, 0),
+        ).gardees;
+        if (utiles.size >= memeClient.reduce((n, k) => n + manque[k]!, 0)) {
+          const etat = etatDe([...utiles.values()].flat(), payeeLe, attente);
+          for (let n = 0; n < manque[i]!; n += 1) enCommun.push({ ...etat });
+        }
       }
     }
-    // Une Journée remboursée ne compte plus : la première à sortir.
-    let enTrop = siennes.size + enCommun.length - preuve.journees;
-    const gardees = [...siennes.values()].filter((siens) => {
-      const sort = enTrop > 0 && siens.some((g) => g.decision === "remboursement");
-      if (sort) enTrop -= 1;
-      return !sort;
-    });
-    const etats = [...gardees.map((siens) => etatDe(siens, payeeLe, attente)), ...enCommun].sort(
-      parDate,
-    );
+    siennes = sansRemboursees(siennes, siennes.size + enCommun.length - preuve.journees).gardees;
+    const etats = [
+      ...[...siennes.values()].map((siens) => etatDe(siens, payeeLe, attente)),
+      ...enCommun,
+    ].sort(parDate);
+    const enTrop = etats.length - preuve.journees;
     if (enTrop > 0) return etats.slice(enTrop);
     while (etats.length < preuve.journees) etats.push(sansPreuve());
     return etats;
