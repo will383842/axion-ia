@@ -66,6 +66,8 @@ export interface DemandeConfirmation {
    * apprendrait à la recopier sans lire.
    */
   readonly recopier?: string;
+  /** Classe du bouton de confirmation, quand celle par défaut ne convient pas. */
+  readonly classeConfirmer?: string;
 }
 
 export function useConfirmation(): {
@@ -99,6 +101,9 @@ export function useConfirmation(): {
           ? { confirmLabel: demande.libelleConfirmer }
           : {})}
         {...(demande.recopier !== undefined ? { requireTypeToConfirm: demande.recopier } : {})}
+        {...(demande.classeConfirmer !== undefined
+          ? { confirmClassName: demande.classeConfirmer }
+          : {})}
         onConfirm={async () => {
           const geste = gesteRef.current;
           // On referme AVANT d'exécuter : le geste déclenche souvent un

@@ -10,6 +10,7 @@ const f: FicheProvisoirePublique = {
   prenom: "Alix",
   departementCode: "85",
   ville: null,
+  accord: "n",
   signeAt: new Date("2026-11-15T10:00:00Z"),
   provisoireEnLigneAt: new Date("2026-12-01T10:00:00Z"),
 };

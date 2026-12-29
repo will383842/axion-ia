@@ -13,17 +13,14 @@ import { AdminFilterTabs } from "@/components/admin/ui/AdminFilterTabs";
 import { SuiteDeLaListe } from "@/components/admin/ui/SuiteDeLaListe";
 import { demanderPageConsole } from "@/lib/admin/curseur-console";
 import { EmailsEnvoyesDeLaFiche } from "@/components/admin/emails/EmailsEnvoyesDeLaFiche";
-import { ActionsPresentation } from "@/components/admin/apporteurs/entreprises/ActionsPresentation";
 import {
   FournisseurConfirmation,
   ZoneConfirmation,
 } from "@/components/admin/apporteurs/entreprises/ConfirmationReponse";
-import { ConfirmerAttribution } from "@/components/admin/apporteurs/entreprises/ConfirmerAttribution";
 import {
   ActionsProposition,
   SaisirRendezVous,
 } from "@/components/admin/apporteurs/entreprises/ValidationRendezVous";
-import { EtendreALEntreprise } from "@/components/admin/apporteurs/entreprises/EtendreALEntreprise";
 import { NouvellePresentationForm } from "@/components/admin/apporteurs/entreprises/NouvellePresentationForm";
 import { PrestationFiche } from "@/components/admin/apporteurs/entreprises/PrestationFiche";
 import { ReponsePresentation } from "@/components/admin/apporteurs/entreprises/ReponsePresentation";
@@ -57,9 +54,8 @@ import {
 } from "@/features/apporteurs-reseau/completer/complements";
 import { completerActif } from "@/features/apporteurs-reseau/interrupteur-completer";
 import { SectionComplements } from "./_completer/SectionComplements";
+import { presentationsOpposees } from "@/features/apporteurs-reseau/opposition-adresse";
 import { presentationsRetablissables } from "@/features/apporteurs-reseau/contact-auto";
-import { LIBELLE_ORIGINE_ADRESSE } from "@/features/apporteurs-reseau/origines-adresse";
-import { LIBELLE_PROLONGATION, type MotifProlongation } from "@/features/apporteurs-reseau/regles";
 import { validationParRendezVousActive } from "@/features/apporteurs-reseau/interrupteur-rendez-vous";
 import { heureConsole } from "@/features/apporteurs-reseau/statut-rendez-vous";
 import {
@@ -82,11 +78,17 @@ import {
 import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
 import { gardePage } from "@/server/auth/garde-page";
 import {
+  DetailsDeLaPresentation,
+  GestesDeLaPresentation,
+  statutDeLaPresentation,
+} from "./_communs/presentation";
+import { VuePresentationsDessin } from "./_dessin/VuePresentations";
+import { consoleDessinActif } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-dessin";
+import {
   peutAgirSurLesApporteurs,
   peutEngager,
   peutOuvrirDossierApporteur,
 } from "@/server/auth/habilitations";
-import { coordonneesAffichables } from "@/features/apporteurs-reseau/coordonnees-presentees";
 
 export const metadata: Metadata = { title: "Entreprises présentées | Axion-IA.com Admin" };
 
@@ -102,23 +104,6 @@ const ONGLETS: ReadonlyArray<{ cle: OngletPresentations; libelle: string }> = [
   { cle: "protegees", libelle: "Protégées" },
   { cle: "toutes", libelle: "Toutes" },
 ];
-
-/** Console V10 : les mots de l'espace, et un onglet qui dit ce qu'il contient. */
-const STATUT_V10 = { reservee: MOTS_RESEAU.reservee, confirmee: MOTS_RESEAU.confirmee } as Readonly<
-  Record<string, string>
->;
-
-const STATUT: Record<
-  string,
-  { libelle: string; ton: "neutral" | "success" | "warning" | "destructive" }
-> = {
-  reservee: { libelle: "En attente de l'entreprise", ton: "neutral" },
-  confirmee: { libelle: "Protégée", ton: "success" },
-  deja_connue: { libelle: "Déjà connue", ton: "neutral" },
-  hors_champ: { libelle: "Hors champ", ton: "neutral" },
-  dementie: { libelle: "Démentie", ton: "destructive" },
-  terminee: { libelle: "Terminée", ton: "neutral" },
-};
 
 // Même formatage que le message de refus de la validation (`heureConsole`) : on retrouve la ligne.
 const heure = heureConsole;
@@ -157,6 +142,7 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
   const lignes = pagePresentations.lignes;
   // « Compléter » : éteint ou rôle non administrateur, aucune requête et rien à l'écran.
   const complements = completerActif() && peutAgir ? await lireComplementsATraiter() : null;
+  const opposees = await presentationsOpposees(lignes);
   const nonTransmis = complements ? await lireComplementsNonTransmis() : [];
   const commissions = await lireCommissionsDesPresentations(lignes.map((p) => p.id));
   // B4 : « Rendre disponible » seulement pour l'écartement automatique, sans ligne de file vivante.
@@ -211,6 +197,42 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
         }),
     ),
   );
+
+  if (consoleDessinActif()) {
+    return (
+      <VuePresentationsDessin
+        base={base}
+        baseAdmin={baseAdmin}
+        onglet={onglet}
+        gardeFiltre={gardeFiltre}
+        siren={siren}
+        curseur={sp.curseur}
+        curseurRefuse={curseurRefuse}
+        rattrapage={rattrapage}
+        maintenant={maintenant}
+        voitPii={voitPii}
+        peutAgir={peutAgir}
+        administrateur={administrateur}
+        validationActive={validationActive}
+        comptes={comptes}
+        page={pagePresentations}
+        apporteurs={apporteurs}
+        propositions={propositions}
+        reservationsOuvertes={reservationsOuvertes}
+        complements={complements}
+        nonTransmis={nonTransmis}
+        opposees={opposees}
+        commissions={commissions}
+        retablissables={retablissables}
+        reservations={reservations}
+        parRendezVous={parRendezVous}
+        emails={emailsDesPresentations}
+        peutMarquer={peutMarquer}
+        retourPrestation={retourPrestation}
+        signalements={signalements}
+      />
+    );
+  }
 
   return (
     <FournisseurConfirmation onglet={onglet} className="flex flex-col gap-[var(--space-admin-5)]">
@@ -328,6 +350,7 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
             <Carte
               key={p.id}
               p={p}
+              opposee={opposees.has(p.id)}
               signalements={signalements.get(p.id) ?? []}
               peutEcrire={peutAgir}
               voitPii={voitPii}
@@ -363,6 +386,7 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
 
 function Carte({
   p,
+  opposee,
   signalements,
   peutEcrire,
   voitPii,
@@ -377,6 +401,8 @@ function Carte({
   baseAdmin,
 }: {
   p: PresentationVue;
+  /** La personne présentée est au registre d'opposition (l'apporteur ne reçoit que la catégorie du refus). */
+  opposee: boolean;
   signalements: string[];
   peutEcrire: boolean;
   /** Les coordonnées des personnes présentées sont réservées aux rôles autorisés. */
@@ -396,11 +422,8 @@ function Carte({
   /** `/fr/<adminPrefix>` — préfixe du journal, que la carte ne connaît pas. */
   baseAdmin: string;
 }) {
-  const statut = p.aTraiter
-    ? { libelle: "À traiter", ton: "warning" as const }
-    : (STATUT[p.statut] ?? STATUT.terminee!);
-  const libelleStatut =
-    consoleV10Active() && !p.aTraiter ? (STATUT_V10[p.statut] ?? statut.libelle) : statut.libelle;
+  const statut = statutDeLaPresentation(p);
+  const libelleStatut = statut.libelle;
   return (
     <AdminCard as="article">
       <div className="flex flex-col gap-[var(--space-admin-3)]">
@@ -416,84 +439,15 @@ function Carte({
           </AdminBadge>
         </div>
 
-        <dl className="grid grid-cols-[auto_1fr] gap-x-[var(--space-admin-3)] gap-y-1 text-[length:var(--text-admin-sm)]">
-          <dt className="text-[color:var(--color-admin-fg-muted)]">Contact</dt>
-          <dd>
-            {p.personneNom}
-            {p.personneFonction ? `, ${p.personneFonction}` : ""}
-          </dd>
-          {p.adresse ? (
-            <>
-              <dt className="text-[color:var(--color-admin-fg-muted)]">Adresse</dt>
-              <dd>
-                {voitPii ? p.adresse : "Masquée"}
-                {voitPii && p.adresseOrigine
-                  ? ` (${LIBELLE_ORIGINE_ADRESSE[p.adresseOrigine] ?? p.adresseOrigine})`
-                  : ""}
-              </dd>
-            </>
-          ) : null}
-          <dt className="text-[color:var(--color-admin-fg-muted)]">Coordonnées</dt>
-          <dd>{coordonneesAffichables(p, voitPii)}</dd>
-          {p.besoin ? (
-            <>
-              <dt className="text-[color:var(--color-admin-fg-muted)]">Besoin</dt>
-              <dd>{p.besoin}</dd>
-            </>
-          ) : null}
-          {p.dateEchange ? (
-            <>
-              <dt className="text-[color:var(--color-admin-fg-muted)]">Échange</dt>
-              <dd>Échange le {dateCourte(p.dateEchange)}</dd>
-            </>
-          ) : null}
-          {p.protegeeJusquAt && p.statut === "confirmee" ? (
-            <>
-              <dt className="text-[color:var(--color-admin-fg-muted)]">Protection</dt>
-              <dd>
-                Jusqu&apos;au {dateCourte(p.protegeeJusquAt)}
-                {p.confirmationTacite ? " (sans réponse, 30 jours)" : ""}
-                {p.motifProlongation
-                  ? ` · prolongée : ${LIBELLE_PROLONGATION[p.motifProlongation as MotifProlongation] ?? p.motifProlongation}`
-                  : ""}
-              </dd>
-            </>
-          ) : null}
-          {p.adresseACorriger ? (
-            <>
-              <dt className="text-[color:var(--color-admin-fg-muted)]">Adresse</dt>
-              <dd>
-                <AdminBadge tone="warning">Adresse à corriger</AdminBadge> le message de prise de
-                contact est revenu en erreur : les 30 jours ne courent pas.
-              </dd>
-            </>
-          ) : null}
-          <>
-            {/* Contrat 2.6 (art. 3.1) : l'attribution porte sur l'établissement déclaré. */}
-            <dt className="text-[color:var(--color-admin-fg-muted)]">Attribution</dt>
-            <dd>
-              {p.etablissement.siret === null
-                ? "Toute l'entreprise (déclaration d'avant le contrat 2.6)"
-                : p.etablissement.entreprise && p.etablissement.etendue
-                  ? `Toute l'entreprise (étendue ; établissement déclaré : SIRET ${p.etablissement.siret}${p.etablissement.exclus.length ? ` ; exclus : ${p.etablissement.exclus.join(", ")}` : ""})`
-                  : p.etablissement.entreprise
-                    ? `Toute l'entreprise (contrat signé avant la 2.6 ; établissement visité : SIRET ${p.etablissement.siret})`
-                    : `Établissement SIRET ${p.etablissement.siret}`}
-            </dd>
-          </>
-          {consoleV10Active() && p.statut === "reservee" && reserveeJusquAt ? (
-            <>
-              <dt className="text-[color:var(--color-admin-fg-muted)]">{MOTS_RESEAU.reservee}</dt>
-              <dd>Jusqu&apos;au {dateCourte(reserveeJusquAt)}</dd>
-            </>
-          ) : null}
-          {p.statut === "reservee" && p.contactEnvoyeAt ? (
-            <>
-              <dt className="text-[color:var(--color-admin-fg-muted)]">Prise de contact</dt>
-              <dd>Contactée le {dateCourte(p.contactEnvoyeAt)}</dd>
-            </>
-          ) : null}
-        </dl>
+        {opposee ? (
+          <p className="flex flex-wrap items-center gap-[var(--space-admin-2)] text-[length:var(--text-admin-sm)]">
+            <AdminBadge tone="destructive">Personne opposée</AdminBadge>
+            Aucun e-mail vers l&apos;entreprise. À l&apos;apporteur, dites seulement la catégorie du
+            refus : le registre d&apos;opposition.
+          </p>
+        ) : null}
+
+        <DetailsDeLaPresentation p={p} voitPii={voitPii} reserveeJusquAt={reserveeJusquAt} />
 
         {p.aTraiter ? (
           <div className="flex flex-wrap gap-[var(--space-admin-2)]">
@@ -541,12 +495,14 @@ function Carte({
                 id={p.id}
                 nomFamilleSuggere={p.personneNomFamille ?? nomFamilleDe(p.personneNom)}
                 entreprise={p.denomination}
+                opposee={opposee}
               />
             ) : (
               <ReponsePresentation
                 id={p.id}
                 nomFamilleSuggere={p.personneNomFamille ?? nomFamilleDe(p.personneNom)}
                 entreprise={p.denomination}
+                opposee={opposee}
               />
             )
           ) : null}
@@ -557,25 +513,10 @@ function Carte({
                 Actions sur cette présentation
               </summary>
               <div className="flex flex-col gap-[var(--space-admin-3)] pt-[var(--space-admin-3)]">
-                {p.statut === "reservee" && !parRendezVous ? (
-                  <ConfirmerAttribution id={p.id} />
-                ) : null}
-                {p.statut === "reservee" && parRendezVous ? (
-                  <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
-                    Validation par rendez-vous ou par commande signée
-                  </p>
-                ) : null}
-                {(p.statut === "reservee" || p.statut === "confirmee") &&
-                p.etablissement.siret !== null &&
-                !p.etablissement.entreprise ? (
-                  <EtendreALEntreprise id={p.id} />
-                ) : null}
-                <ActionsPresentation
-                  id={p.id}
-                  peutConfirmer={p.statut === "reservee" && !parRendezVous}
-                  peutDementir={p.statut === "reservee" || p.statut === "confirmee"}
-                  peutRendreDisponible={p.statut === "deja_connue" && peutRendreDisponible}
-                  note={p.note}
+                <GestesDeLaPresentation
+                  p={p}
+                  parRendezVous={parRendezVous}
+                  peutRendreDisponible={peutRendreDisponible}
                   aujourdhui={aujourdhui}
                 />
               </div>

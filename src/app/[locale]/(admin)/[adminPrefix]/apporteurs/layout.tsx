@@ -22,11 +22,15 @@ import { SousNavApporteurs } from "@/components/admin/apporteurs/SousNavApporteu
 import { NavigationSectionV10 } from "@/components/admin/apporteurs/NavigationSectionV10";
 import { sectionsConsoleV10 } from "@/components/admin/apporteurs/v10/sections";
 import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
+import { consoleDessinActif } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-dessin";
+import { PAGES_DU_DESSIN } from "@/components/admin/apporteurs/v10/pages-livrees";
+import { PeauConsole } from "@/components/admin/ui/console/PeauConsole";
 import { pilotageConsoleActif } from "@/features/apporteurs-reseau/console/pilotage/interrupteur";
 import { challengesConsoleActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-console";
 import { challengesNatureActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-nature";
 import { challengesPaliersActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-paliers";
 import { peutVoirLesAppels } from "@/features/admin-calendly/acces";
+import { peutVoirLesEchanges } from "@/features/dossier-client/roles-echanges";
 import {
   peutEngager,
   peutOuvrirRubriqueApporteurs,
@@ -57,6 +61,9 @@ export default async function ApporteursLayout({
       peutFacturer: peutEngager(role, "facturer"),
       peutContresigner: peutEngager(role, "contresigner"),
       rubriqueOuverte: peutOuvrirRubriqueApporteurs(role),
+      ...(consoleDessinActif()
+        ? { dessin: PAGES_DU_DESSIN, peutVoirPagesWeb: peutVoirLesEchanges(role) }
+        : {}),
     }).map((section) =>
       section.cle !== "apporteurs"
         ? section
@@ -80,11 +87,17 @@ export default async function ApporteursLayout({
             ],
           },
     );
-    return (
-      <div className="admin-ton-dossier admin-ton-apporteurs admin-ton-apporteurs-v10">
+    const corps = (
+      <>
         <NavigationSectionV10 adminPrefix={adminPrefix} sections={sections} />
         {children}
-      </div>
+      </>
+    );
+    const peau = "admin-ton-dossier admin-ton-apporteurs admin-ton-apporteurs-v10";
+    return consoleDessinActif() ? (
+      <PeauConsole className={peau}>{corps}</PeauConsole>
+    ) : (
+      <div className={peau}>{corps}</div>
     );
   }
   return (

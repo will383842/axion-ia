@@ -139,6 +139,27 @@ describe("document", () => {
   });
 });
 
+describe("devis refusé en console", () => {
+  const devis = (statut: string, plus: Partial<PieceVue> = {}) =>
+    piece({ genre: "devis", type: "devis", famille: "devis", statut, ...plus });
+
+  it("le dit : « refusé », même si sa pièce porte une signature", () => {
+    expect(versDocumentClient(devis("refuse")).etat).toBe("refuse");
+    expect(versDocumentClient(devis("refuse", { signature: { etat: "signee" } })).etat).toBe(
+      "refuse",
+    );
+  });
+
+  it("ne change rien à un devis signé, à signer ou expiré", () => {
+    const signe = devis("accepte", { signature: { etat: "signee" } });
+    expect(versDocumentClient(signe).etat).toBe("signe");
+    const aSigner = devis("envoye", { signature: { etat: "a_signer", lienEnvoye: false } });
+    expect(versDocumentClient(aSigner).etat).toBe("a_signer");
+    expect(versDocumentClient(devis("expire")).etat).toBeUndefined();
+    expect(versDocumentClient(devis("envoye")).etat).toBeUndefined();
+  });
+});
+
 describe("prestation", () => {
   const aSigner = piece({ signature: { etat: "a_signer", lienEnvoye: false } });
 

@@ -9,20 +9,21 @@ import {
 import { ActionsLigneReleve } from "./ActionsPreparation";
 import { eur } from "./format";
 
-const LIBELLE: Record<ReleveEcran["statut"], string> = {
+export const LIBELLE: Record<ReleveEcran["statut"], string> = {
   prepare: "Préparé",
   envoi_en_cours: "Envoi en cours",
   envoye: "Envoyé",
   echec: "Échec",
   ecarte: "Écarté",
 };
-const TON: Record<ReleveEcran["statut"], "neutral" | "success" | "destructive" | "warning"> = {
-  prepare: "warning",
-  envoi_en_cours: "warning",
-  envoye: "success",
-  echec: "destructive",
-  ecarte: "neutral",
-};
+export const TON: Record<ReleveEcran["statut"], "neutral" | "success" | "destructive" | "warning"> =
+  {
+    prepare: "warning",
+    envoi_en_cours: "warning",
+    envoye: "success",
+    echec: "destructive",
+    ecarte: "neutral",
+  };
 
 /** Ce qui demande une action (échec, erreur) passe EN PREMIER ; le reste garde l'ordre des numéros. */
 export function ordreAffichage(releves: readonly ReleveEcran[]): ReleveEcran[] {

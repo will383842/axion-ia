@@ -41,7 +41,14 @@ export interface CorpsDeclaration {
   declaration_ref: string;
   emis_le: string;
   information_version: typeof VERSION_INFORMATION;
-  entreprise: { siren: string; siret?: string; denomination: string; address?: string };
+  entreprise: {
+    siren: string;
+    siret?: string;
+    denomination: string;
+    address?: string;
+    postcode?: string;
+    city?: string;
+  };
   contact: {
     prenom?: string;
     nom: string;
@@ -107,6 +114,18 @@ function couper(texte: string, max: number): string {
 
 const net = (v: Facultatif): string => (v ?? "").trim();
 
+/**
+ * L'adresse est rangée « rue, 75001 Paris » (`composerAdresse`). Le CRM attend la rue, le code postal
+ * et la ville à part. Une autre forme (saisie ancienne ou de la console) part telle quelle.
+ */
+function cleAdresse(adresse: string): { address?: string; postcode?: string; city?: string } {
+  const [, rue, postcode, ville] = /^(.+), (\d{5}) (.+)$/s.exec(adresse) ?? [];
+  if (rue && postcode && ville) {
+    return { address: couper(rue.trim(), 300), postcode, city: couper(ville.trim(), 100) };
+  }
+  return adresse ? { address: couper(adresse, 300) } : {};
+}
+
 export function instantaneDeclaration(
   e: EntreeDeclaration,
   emisLe: Date,
@@ -143,7 +162,7 @@ export function instantaneDeclaration(
   if (email.length > 254 || !EMAIL.test(email) || HORS_ADRESSE.test(email))
     return refus("invalide", "personneEmail");
 
-  const adresse = couper(net(e.adresse), 300);
+  const adresse = net(e.adresse);
   const telephone = net(e.personneTelephone);
   const fonction = couper(net(e.personneFonction), 100);
 
@@ -157,7 +176,7 @@ export function instantaneDeclaration(
       siren,
       ...(/^\d{14}$/.test(siret) && siret.startsWith(siren) ? { siret } : {}),
       denomination,
-      ...(adresse ? { address: adresse } : {}),
+      ...cleAdresse(adresse),
     },
     contact: {
       ...(separes ? { prenom: prenomSepare } : {}),

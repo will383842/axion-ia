@@ -725,6 +725,16 @@ const ROUTES: Route[] = [
     temoin200: true,
   },
   {
+    // Flyer 2027 : nouvel espace seulement ; le nom et le téléphone viennent du dossier du lien.
+    nom: "supports/flyer/[cle]/pdf",
+    v10: true,
+    appel: faire(
+      () => import("@/app/apporteur/dossier/[id]/[jeton]/supports/flyer/[cle]/pdf/route"),
+    ),
+    fixe: () => ({ cle: "formations" }),
+    temoin200: true,
+  },
+  {
     nom: "challenge/affiche/[challengeId]",
     appel: faire(
       () => import("@/app/apporteur/dossier/[id]/[jeton]/challenge/affiche/[challengeId]/route"),
@@ -1901,6 +1911,30 @@ const ACTIONS: Action[] = [
         `LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/challenge/reglement/${CHALLENGE_ID}#accord`,
       ),
     ecrit: true,
+  },
+  // ── mes-commissions/actions-accord-facture.ts (accord « faites la facture » ; réglage allumé le temps de l'appel) ──
+  {
+    nom: "autoriserFactureDePrimeAction",
+    famille: "signe",
+    appel: async (c) => {
+      const { autoriserFactureDePrimeAction } = await import(
+        `${D}/mes-commissions/actions-accord-facture`
+      );
+      const avant = process.env["APPORTEUR_PRIMES_ACCORD_FACTURE_ENABLED"];
+      process.env["APPORTEUR_PRIMES_ACCORD_FACTURE_ENABLED"] = "true";
+      try {
+        return await autoriserFactureDePrimeAction(
+          formulaire({ id: c.id, jeton: c.jeton, challengeId: CHALLENGE_ID, empreinte: "0" }),
+        );
+      } finally {
+        if (avant === undefined) delete process.env["APPORTEUR_PRIMES_ACCORD_FACTURE_ENABLED"];
+        else process.env["APPORTEUR_PRIMES_ACCORD_FACTURE_ENABLED"] = avant;
+      }
+    },
+    // Empreinte fausse : la page se recharge, rien n'est enregistré.
+    attendu: (i) =>
+      expect(i).toBe(`LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/mes-commissions#accord`),
+    ecrit: false,
   },
   // ── actions-declaration.ts ─────────────────────────────────────────────────
   {

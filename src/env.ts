@@ -169,6 +169,8 @@ export const env = createEnv({
     // ÉTEINT ; seule « true » allume. Texte libre : une valeur mal saisie ne fait jamais planter.
     APPORTEUR_MES_COMMISSIONS_ENABLED: z.string().optional(),
     // Challenges d'apporteurs (invitation libre) : absents = éteints, valeur exacte "true".
+    // Nouveau dessin de la console apporteurs (lot 6-H1) : absent = éteint, valeur exacte "true".
+    APPORTEUR_CONSOLE_DESSIN_ENABLED: z.string().optional(),
     APPORTEUR_CHALLENGES_CONSOLE_ENABLED: z.string().optional(),
     APPORTEUR_CHALLENGES_ESPACE_ENABLED: z.string().optional(),
     // Constat des primes de challenge (worker, étape « challenges-constat ») : absent = éteint, valeur exacte "true".
@@ -193,11 +195,15 @@ export const env = createEnv({
     APPORTEUR_ENCAISSEMENT_REJETE_ENABLED: z.string().optional(),
     // APPORTEUR_PRIMES_SUR_FACTURE_ENABLED : site et worker, éteint par défaut.
     APPORTEUR_PRIMES_SUR_FACTURE_ENABLED: z.string().optional(),
+    // APPORTEUR_PRIMES_ACCORD_FACTURE_ENABLED : accord « faites la facture de ma prime », site et worker, éteint.
+    APPORTEUR_PRIMES_ACCORD_FACTURE_ENABLED: z.string().optional(),
     // APPORTEUR_CARTE_VISITE_ENABLED et APPORTEUR_SUPPORTS_FICHES_ENABLED : site, éteints par défaut.
     APPORTEUR_CARTE_VISITE_ENABLED: z.string().optional(),
     APPORTEUR_SUPPORTS_FICHES_ENABLED: z.string().optional(),
     // APPORTEUR_KIT_RESEAUX_ENABLED : site, éteint par défaut (4e famille « Mon kit réseaux » de « Mes supports »).
     APPORTEUR_KIT_RESEAUX_ENABLED: z.string().optional(),
+    // APPORTEUR_FLYERS_PRIX_ENABLED : site, éteint par défaut (flyers 2027 qui impriment un prix).
+    APPORTEUR_FLYERS_PRIX_ENABLED: z.string().optional(),
     // APPORTEUR_ONGLET_JOURNEE_IA_ENABLED : site, éteint par défaut (onglet « La Journée IA » du nouvel espace).
     APPORTEUR_ONGLET_JOURNEE_IA_ENABLED: z.string().optional(),
     // RESERVATION_DIRECTE_ACTIVE : site.
@@ -252,6 +258,7 @@ export const env = createEnv({
     CRM_SYNC_RESEAU_NOMS_ENABLED: z.enum(["true", "false"]).optional(),
     CRM_SYNC_RESEAU_NOMS_RETIRER_ENABLED: z.enum(["true", "false"]).optional(),
     CRM_RESEAU_INFORMES_DEPUIS: z.string().optional(),
+    CRM_RESEAU_ETAPES_CONSOLE_ENABLED: z.enum(["true", "false"]).optional(),
     CRM_SYNC_RESEAU_DECLARATIONS_ENABLED: z.enum(["true", "false"]).optional(),
     CRM_RESEAU_DECLARATIONS_DEPUIS: z.string().optional(),
     CRM_SYNC_RESEAU_INDICATEURS_ENABLED: z.enum(["true", "false"]).optional(),
@@ -989,6 +996,7 @@ export const env = createEnv({
     APPORTEURS_VALIDATION_RDV: process.env.APPORTEURS_VALIDATION_RDV,
     APPORTEURS_LIEN_RESERVATION_ENABLED: process.env.APPORTEURS_LIEN_RESERVATION_ENABLED,
     APPORTEUR_MES_COMMISSIONS_ENABLED: process.env.APPORTEUR_MES_COMMISSIONS_ENABLED,
+    APPORTEUR_CONSOLE_DESSIN_ENABLED: process.env.APPORTEUR_CONSOLE_DESSIN_ENABLED,
     APPORTEUR_CHALLENGES_CONSOLE_ENABLED: process.env.APPORTEUR_CHALLENGES_CONSOLE_ENABLED,
     APPORTEUR_CHALLENGES_ESPACE_ENABLED: process.env.APPORTEUR_CHALLENGES_ESPACE_ENABLED,
     APPORTEUR_CHALLENGES_PRIMES_ENABLED: process.env.APPORTEUR_CHALLENGES_PRIMES_ENABLED,
@@ -1000,9 +1008,11 @@ export const env = createEnv({
     APPORTEUR_CHANGEMENT_IBAN_ENABLED: process.env.APPORTEUR_CHANGEMENT_IBAN_ENABLED,
     APPORTEUR_ENCAISSEMENT_REJETE_ENABLED: process.env.APPORTEUR_ENCAISSEMENT_REJETE_ENABLED,
     APPORTEUR_PRIMES_SUR_FACTURE_ENABLED: process.env.APPORTEUR_PRIMES_SUR_FACTURE_ENABLED,
+    APPORTEUR_PRIMES_ACCORD_FACTURE_ENABLED: process.env.APPORTEUR_PRIMES_ACCORD_FACTURE_ENABLED,
     APPORTEUR_CARTE_VISITE_ENABLED: process.env.APPORTEUR_CARTE_VISITE_ENABLED,
     APPORTEUR_SUPPORTS_FICHES_ENABLED: process.env.APPORTEUR_SUPPORTS_FICHES_ENABLED,
     APPORTEUR_KIT_RESEAUX_ENABLED: process.env.APPORTEUR_KIT_RESEAUX_ENABLED,
+    APPORTEUR_FLYERS_PRIX_ENABLED: process.env.APPORTEUR_FLYERS_PRIX_ENABLED,
     APPORTEUR_ONGLET_JOURNEE_IA_ENABLED: process.env.APPORTEUR_ONGLET_JOURNEE_IA_ENABLED,
     RESERVATION_DIRECTE_ACTIVE: process.env.RESERVATION_DIRECTE_ACTIVE,
     QUESTIONNAIRE_PREAUDIT_ADRESSE_ESSAI: process.env.QUESTIONNAIRE_PREAUDIT_ADRESSE_ESSAI,
@@ -1024,6 +1034,7 @@ export const env = createEnv({
     CRM_SYNC_RESEAU_NOMS_ENABLED: process.env.CRM_SYNC_RESEAU_NOMS_ENABLED,
     CRM_SYNC_RESEAU_NOMS_RETIRER_ENABLED: process.env.CRM_SYNC_RESEAU_NOMS_RETIRER_ENABLED,
     CRM_RESEAU_INFORMES_DEPUIS: process.env.CRM_RESEAU_INFORMES_DEPUIS,
+    CRM_RESEAU_ETAPES_CONSOLE_ENABLED: process.env.CRM_RESEAU_ETAPES_CONSOLE_ENABLED,
     CRM_SYNC_RESEAU_DECLARATIONS_ENABLED: process.env.CRM_SYNC_RESEAU_DECLARATIONS_ENABLED,
     CRM_RESEAU_DECLARATIONS_DEPUIS: process.env.CRM_RESEAU_DECLARATIONS_DEPUIS,
     CRM_SYNC_RESEAU_INDICATEURS_ENABLED: process.env.CRM_SYNC_RESEAU_INDICATEURS_ENABLED,

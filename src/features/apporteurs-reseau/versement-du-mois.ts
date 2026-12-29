@@ -13,6 +13,7 @@ import { aVirerPartielCents, etatEcheances, jourParis } from "./autofacture-donn
 import { ACTIVITE_NEUTRALISATION } from "./commissions";
 import { echeancesPrimes } from "./echeance-prime";
 import { etatExamenPresentations, examenDisponible, filtreHorsExamen } from "./examen-commission";
+import { piecesSousAccord } from "./accord-facture-prime";
 import { PREFIXE_FACTURE_RECUE } from "./facture-recue-regles";
 import {
   horsAvoirsDesLignesEnAttente,
@@ -49,6 +50,8 @@ export interface PieceDuMois extends VirementAFaire {
   avoirs: string[];
   /** Facture reçue de la personne : elle se marque toujours à part. */
   recue: boolean;
+  /** Pièce établie sous l'accord d'une prime : à part elle aussi, aucune reprise n'y est déduite. */
+  sousAccord?: true;
 }
 
 export interface CompteDuVirement {
@@ -255,6 +258,7 @@ export async function lireVersementDuMois(
   maintenant: Date = new Date(),
 ): Promise<VersementDuMoisLu> {
   const virements = await lireVirementsAFaire();
+  const sousAccord = await piecesSousAccord(virements.map((v) => v.numero));
   const [faits, comptes, reprises, dejaVire, primesAValider] = await Promise.all([
     lireFaits(virements),
     enrichirVirements(virements, maintenant),
@@ -282,6 +286,7 @@ export async function lireVersementDuMois(
       echeanceAvantFinDePeriode: signal !== "aucun",
       avoirs: f.avoirs,
       recue: v.numero.startsWith(PREFIXE_FACTURE_RECUE),
+      ...(sousAccord.has(v.numero) ? { sousAccord: true as const } : {}),
     };
     const c = comptes.get(v.numero);
     const compte: CompteDuVirement = {
@@ -321,7 +326,7 @@ export async function lireVersementDuMois(
         totalGroupeCents: 0,
         autres: [],
       };
-      if (piece.recue || v.facturesNonCouvertes) p.autres.push(piece);
+      if (piece.recue || piece.sousAccord || v.facturesNonCouvertes) p.autres.push(piece);
       else {
         p.groupees.push(piece);
         p.totalGroupeCents += v.totalCents;

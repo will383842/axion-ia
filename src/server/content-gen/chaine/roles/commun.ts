@@ -818,7 +818,7 @@ export { CONSIGNE_DONNEES, encadrerDonnees };
 export const REGLES_MARQUE_PROMPT = [
   "Axion-IA.com intervient partout en France, dans les locaux de l'entreprise : le texte doit le faire comprendre. Son siège est à Grenoble : ne le cache jamais et ne le nie jamais ; tu peux le citer si le sujet s'y prête, jamais comme seule zone d'action. Dans un contenu sur une autre ville, ne mets pas Grenoble en avant. N'invente jamais d'agence, de bureau ni d'équipe locale.",
   "Aucun faux témoignage, aucun cas client inventé, aucun résultat chiffré attribué à Axion-IA.com, aucun client ni partenaire nommé.",
-  "Aucun prix barré ni ancien prix ; aucune mention de frais de déplacement, d'hébergement ou de repas. Même dans un exemple chiffré sur l'entreprise du lecteur, n'écris jamais « déplacement compris », « trajet inclus » ni une formule voisine : écris par exemple « temps total de reprise : 1 heure ».",
+  "Aucun prix barré ni ancien prix ; aucune mention de frais de déplacement, d'hébergement ou de repas. Même dans un exemple chiffré sur l'entreprise du lecteur, n'écris jamais « déplacement compris », « trajet inclus » ni une formule voisine : écris par exemple, dans un bloc qui commence par « Hypothèses de calcul : », la ligne « temps total de reprise : 1 heure ».",
   "Aucun avocat cité ni « relecture avocat ».",
   "Aucune promesse sur les marchés publics ou les appels d'offres.",
   "Un seul appel à l'action par contenu (le bloc du gabarit est celui-là) : aucun lien de contact, de devis, de rendez-vous, d'inscription ou de journée IA dans le texte ; les liens d'information restent permis.",

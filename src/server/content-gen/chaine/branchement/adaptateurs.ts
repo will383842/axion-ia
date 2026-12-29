@@ -28,6 +28,7 @@ import { REALISATIONS } from "../../../realisations-concretes/donnees.generated"
 import { serialiserSituations } from "../../../realisations-concretes/selection";
 import type { Besoin, ContenuARelire, CorrectionARelire } from "../orchestrateur";
 import { pointCleDepuis } from "../contrat-porte";
+import { CODE_PEU_DE_SOURCES, nombreDeSources } from "../roles/peu-de-sources";
 import { hrefInterdit, type RoleChaine } from "../roles/commun";
 import { PREFIXE_REFERENCE_PLAN365, type ContextePlan365 } from "../roles/strateg-brief";
 import {
@@ -194,6 +195,8 @@ export interface SortieChaine {
    * obligatoire, jamais de publication automatique. Marqueur à lire par la publication (lot 2).
    */
   readonly relectureObligatoire?: true;
+  /** Nombre de sources du dossier, seulement quand il est sous l'objectif. */
+  readonly sourcesDossier?: number;
   /** Nombres et codes seulement, jamais de texte de contenu. */
   readonly journal: ReadonlyArray<string>;
 }
@@ -226,6 +229,14 @@ export function correctionPourLaFiche(c: CorrectionARelire) {
     ...(c.phrase !== undefined ? { phrase: c.phrase } : {}),
     ...(c.critere !== undefined ? { critere: c.critere } : {}),
   };
+}
+
+/** Posé sur la sortie quand le dossier est sous l'objectif : la porte lit ce nombre (B11, sources). */
+export function marqueurSources(contenu: ContenuARelire): { sourcesDossier?: number } {
+  const signale = (contenu.correctionsARelire ?? []).some(
+    (c) => c.probleme === CODE_PEU_DE_SOURCES,
+  );
+  return signale ? { sourcesDossier: nombreDeSources(contenu.faits) } : {};
 }
 
 const echapperHtml = (t: string) =>
@@ -326,6 +337,7 @@ export function sortieDepuisContenu(
       (c) =>
         c.nature === "doute" ||
         c.probleme === "phrase_retiree" ||
+        c.probleme === CODE_PEU_DE_SOURCES ||
         c.probleme.startsWith("affirmation_a_nuancer :") ||
         c.probleme.startsWith("phrase_non_examinee :"),
     )
@@ -401,6 +413,7 @@ export function sortieDepuisContenu(
       note: contenu.note,
       versionPorte: contenu.versionPorte,
       ...(contenu.relectureObligatoire ? { relectureObligatoire: true as const } : {}),
+      ...marqueurSources(contenu),
       // C44 : les avis « à nuancer » se lisent sur la fiche du job (panneau « Chaîne »).
       ...(aRelire.length > 0 ? { corrections: aRelire } : {}),
       journal,

@@ -19,6 +19,7 @@ interface AdminCardProps {
   /** Si fournie, la carte devient cliquable (link wrapper côté consumer). */
   as?: "div" | "article" | "section";
   className?: string;
+  "aria-label"?: string;
 }
 
 // P2 respiration juin 2026 — informational/interactive 16→20px (token
@@ -42,9 +43,11 @@ export function AdminCard({
   elevation = 1,
   as: Tag = "div",
   className,
+  "aria-label": ariaLabel,
 }: AdminCardProps): React.ReactElement {
   return (
     <Tag
+      aria-label={ariaLabel}
       className={cn(
         "admin-card-v2",
         "rounded-[var(--radius-admin-xl,16px)]",

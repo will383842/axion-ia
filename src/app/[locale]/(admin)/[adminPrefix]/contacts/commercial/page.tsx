@@ -12,6 +12,7 @@
 
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { ListeCandidatsApporteurs } from "./_liste/ListeCandidatsApporteurs";
+import { consoleDessinActif } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-dessin";
 import { gardePage } from "@/server/auth/garde-page";
 import { peutEngager } from "@/server/auth/habilitations";
 import { peutInterdireReservation, peutVoirLesAppels } from "@/features/admin-calendly/acces";
@@ -41,6 +42,7 @@ export default async function ContactsCommercialPage({ params, searchParams }: P
       peutEnvoyerContrat={peutEnvoyerContrat}
       peutEffacer={acces.role === "super_admin"}
       peutInterdire={peutInterdireReservation(acces.role)}
+      dessin={consoleDessinActif()}
     />
   );
 }
