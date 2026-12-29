@@ -1,0 +1,325 @@
+// « MON KIT À IMPRIMER » : quoi remettre à qui, combien, comment commander. SERVEUR, zéro JavaScript client :
+// liens simples et <details>. Remplace « Bien imprimer » quand le réglage du kit est allumé.
+
+import { apparenceCarte } from "@/features/apporteurs-reseau/carte-visite-palettes";
+import type { DonneesFlyers } from "@/features/apporteurs-reseau/supports/flyers-2027/vue";
+import {
+  CLES_KIT,
+  DOCUMENTS_KIT,
+  type CleKit,
+} from "@/features/apporteurs-reseau/supports/kit-imprimer/documents";
+import { OPTIONS_IMPRIMEUR } from "@/features/apporteurs-reseau/supports/kit-imprimer/options-imprimeur";
+
+import { lienDocument, lienOnglet, type ContexteEspace } from "../../_vues/contexte";
+import { LienInerte } from "../../_vues/LienInerte";
+import { Bloc, type Fond } from "../blocs/Bloc";
+import { EnTeteSection } from "../blocs/EnTeteSection";
+import { Icone, type NomIcone } from "../icones";
+import { TEXTES_KIT as T } from "../textes-v10/kit-imprimer";
+import type { DonneesCarte } from "./CarteDeVisite";
+
+const BOUTON =
+  "inline-flex min-h-[56px] items-center justify-center gap-2 rounded-full px-6 text-[18px] font-bold";
+const ICONES_ETAPES: readonly NomIcone[] = [
+  "telecharger",
+  "fiche",
+  "partager",
+  "recherche",
+  "coche",
+];
+
+/** La carte de visite en petit : un rectangle brique, le logo, un motif de QR. Décoratif. */
+function MiniCarte(): React.JSX.Element {
+  return (
+    <span
+      aria-hidden="true"
+      className="bg-terracotta flex aspect-[85/55] w-full items-center justify-between gap-1 rounded-lg px-[8%]"
+    >
+      <span className="bg-paper flex w-[48%] items-center rounded-full px-1 py-0.5">
+        {/* eslint-disable-next-line @next/next/no-img-element -- SVG officiel, jamais redessiné. */}
+        <img src="/images/axion-ia-logo-vectoriel-couleur.svg" alt="" width={1229} height={521} />
+      </span>
+      <svg viewBox="0 0 7 7" className="text-paper w-[22%]" fill="currentColor">
+        <path d="M0 0h3v3H0zM4 0h3v3H4zM0 4h3v3H0zM4 4h1v1H4zM6 4h1v1H6zM5 5h1v1H5zM4 6h1v1H4zM6 6h1v1H6z" />
+      </svg>
+    </span>
+  );
+}
+
+function Vignette({
+  cle,
+  flyers,
+  className,
+}: {
+  cle: CleKit;
+  flyers: DonneesFlyers;
+  className: string;
+}): React.JSX.Element {
+  const recto = flyers.flyers.find((f) => f.cle === cle)?.recto;
+  return (
+    <span className={`shrink-0 ${className}`}>
+      {recto ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={recto}
+          alt=""
+          width={640}
+          height={898}
+          loading="lazy"
+          decoding="async"
+          className="h-auto w-full rounded-md shadow-md"
+        />
+      ) : (
+        <MiniCarte />
+      )}
+    </span>
+  );
+}
+
+export function KitImprimer({
+  ctx,
+  carte,
+  flyers,
+  erreur = false,
+}: {
+  ctx: ContexteEspace;
+  carte: DonneesCarte;
+  flyers: DonneesFlyers;
+  /** Le dossier compressé vient d'échouer (`?kit=erreur`). */
+  erreur?: boolean;
+}): React.JSX.Element {
+  const telephone = flyers.personne !== null;
+  const zip = telephone ? lienDocument(ctx, "/supports/kit/zip") : null;
+  const apparence = apparenceCarte(carte.contexteCarte, carte.accord);
+  const pdfCarte = lienDocument(
+    ctx,
+    `/supports/carte/pdf?format=complet${apparence.connu ? `&accord=${apparence.accord}` : ""}&dl=1`,
+  );
+
+  return (
+    <section
+      id="bien-imprimer"
+      data-kit-imprimer=""
+      aria-label={`${T.titre.debut} ${T.titre.accent}`}
+      className="sb-ancre mt-8"
+    >
+      {erreur ? (
+        <Bloc fond="peche" className="mb-4">
+          <p role="alert" data-kit-erreur="" className="text-[18px] leading-relaxed font-bold">
+            {T.tete.erreur}
+          </p>
+        </Bloc>
+      ) : null}
+
+      <Bloc fond="safran">
+        <div className="flex flex-col items-center gap-5 min-[900px]:flex-row">
+          <div aria-hidden="true" className="flex w-full max-w-sm items-center justify-center">
+            {CLES_KIT.map((cle, i) => (
+              <Vignette
+                key={cle}
+                cle={cle}
+                flyers={flyers}
+                className={`w-[24%] ${i ? "-ml-[5%]" : ""} ${i % 2 ? "rotate-3" : "-rotate-3"}`}
+              />
+            ))}
+          </div>
+          <div className="min-w-0">
+            <h2 className="text-[26px]! leading-tight font-extrabold">{T.tete.titre}</h2>
+            <p className="mt-2 text-[18px] leading-relaxed">{T.tete.phrase}</p>
+            {telephone ? (
+              <>
+                <p className="mt-4">
+                  {zip ? (
+                    <a href={zip} className={`${BOUTON} bg-mocha text-mocha-fg`}>
+                      <Icone nom="telecharger" taille={22} />
+                      {T.tete.telecharger}
+                    </a>
+                  ) : (
+                    <LienInerte texte={T.tete.telecharger} />
+                  )}
+                </p>
+                <details className="mt-1">
+                  <summary className="min-h-[48px] cursor-pointer py-3 text-[18px] font-bold">
+                    {T.tete.dossiersTitre}
+                  </summary>
+                  <p className="text-[18px] leading-relaxed">{T.tete.dossiers}</p>
+                </details>
+              </>
+            ) : (
+              <div data-kit-sans-telephone="" className="mt-3">
+                <p className="text-[18px] leading-relaxed font-bold">{T.tete.sansTelephone}</p>
+                <a
+                  href={lienOnglet(ctx, "/aide")}
+                  className={`${BOUTON} bg-mocha text-mocha-fg mt-3`}
+                >
+                  {T.tete.ecrire}
+                </a>
+              </div>
+            )}
+          </div>
+        </div>
+      </Bloc>
+
+      <div className="mt-6">
+        <EnTeteSection titre={T.quoi.titre} />
+        <ul className="mt-3 grid gap-3 min-[640px]:grid-cols-2 min-[1100px]:grid-cols-3">
+          {T.quoi.moments.map((m) => (
+            <li
+              key={m.titre}
+              className="bg-paper border-border flex min-w-0 flex-col gap-2 rounded-3xl border p-4"
+            >
+              <div className="bg-sand flex h-36 items-center justify-center gap-3 rounded-2xl p-3">
+                {m.cles.map((cle) => (
+                  <Vignette
+                    key={cle}
+                    cle={cle}
+                    flyers={flyers}
+                    className={cle === "carte" ? "w-32" : "w-20"}
+                  />
+                ))}
+              </div>
+              <h3 className="text-[20px] leading-snug font-extrabold">{m.titre}</h3>
+              <p className="text-terracotta-deep text-[18px] leading-snug font-extrabold">
+                {m.cles.map((c) => DOCUMENTS_KIT[c].nom).join(" + ")}
+              </p>
+              {m.phrase ? (
+                <blockquote className="bg-terracotta-soft mt-auto rounded-2xl p-3 text-[18px] leading-snug font-bold">
+                  « {m.phrase} »
+                </blockquote>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="mt-6">
+        <EnTeteSection titre={T.combien.titre} />
+        <ul className="mt-3 grid gap-3 min-[900px]:grid-cols-3">
+          {T.combien.kits.map((k) => (
+            <li key={k.titre} className="flex min-w-0 flex-col">
+              <Bloc fond={k.fond as Fond} className="h-full">
+                <h3 className="text-[20px] font-extrabold">{k.titre}</h3>
+                <p className="text-[18px]">{k.phrase}</p>
+                <ul className="mt-2">
+                  {k.lignes.map(([n, quoi]) => (
+                    <li key={quoi} className="flex items-baseline gap-3 text-[18px]">
+                      <b className="w-14 shrink-0 text-right text-[22px] font-extrabold">{n}</b>
+                      <span>{quoi}</span>
+                    </li>
+                  ))}
+                </ul>
+              </Bloc>
+            </li>
+          ))}
+        </ul>
+        <p className="bg-paper border-border mt-3 rounded-2xl border p-4 text-[18px] leading-relaxed">
+          {T.combien.conseil}
+        </p>
+      </div>
+
+      <div id="commander-mes-fiches" className="sb-ancre mt-6">
+        <EnTeteSection titre={T.commande.titre} />
+        <Bloc fond="peche" className="mt-3">
+          <p className="text-[18px] leading-relaxed">
+            {T.commande.imprimeurAvant}
+            <b>{T.commande.imprimeur}</b>
+            {T.commande.imprimeurApres}
+          </p>
+        </Bloc>
+        <ol className="mt-3 grid gap-3 min-[900px]:grid-cols-5">
+          {T.commande.etapes.map(([titre, texte], i) => (
+            <li
+              key={titre}
+              className="bg-paper border-border flex items-start gap-3 rounded-2xl border p-4 min-[900px]:flex-col"
+            >
+              <span
+                aria-hidden="true"
+                className="bg-terracotta flex size-11 shrink-0 items-center justify-center rounded-full text-white"
+              >
+                <Icone nom={ICONES_ETAPES[i] ?? "coche"} taille={22} />
+              </span>
+              <span className="min-w-0 text-[18px] leading-snug">
+                <b className="block">{titre}</b>
+                {texte}
+              </span>
+            </li>
+          ))}
+        </ol>
+
+        <h3 className="mt-5 text-[20px] font-extrabold">{T.commande.options}</h3>
+        <div className="mt-2 grid items-start gap-3 min-[900px]:grid-cols-2">
+          {CLES_KIT.map((cle) => {
+            const lien = telephone ? lienDocument(ctx, `/supports/flyer/${cle}/pdf`) : null;
+            const options = { ...OPTIONS_IMPRIMEUR[cle], fichier: DOCUMENTS_KIT[cle].fichier };
+            return (
+              <details
+                key={cle}
+                data-kit-document={cle}
+                className="bg-paper border-border rounded-2xl border p-4"
+              >
+                <summary className="flex min-h-[56px] cursor-pointer items-center gap-4 text-[20px] font-bold">
+                  <Vignette
+                    cle={cle}
+                    flyers={flyers}
+                    className={cle === "carte" ? "w-16" : "w-10"}
+                  />
+                  <span className="min-w-0">{DOCUMENTS_KIT[cle].nom}</span>
+                  <span aria-hidden="true" className="text-terracotta-deep ml-auto">
+                    ▾
+                  </span>
+                </summary>
+                <dl className="mt-2">
+                  {(Object.keys(T.commande.libelles) as (keyof typeof T.commande.libelles)[]).map(
+                    (k) => (
+                      <div key={k} className="border-border flex flex-wrap gap-x-3 border-t py-2">
+                        <dt className="text-fg-soft w-40 text-[18px]">{T.commande.libelles[k]}</dt>
+                        <dd className="min-w-0 flex-1 basis-40 text-[18px] font-bold">
+                          {options[k]}
+                        </dd>
+                      </div>
+                    ),
+                  )}
+                </dl>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {cle === "carte" ? (
+                    pdfCarte ? (
+                      <a href={pdfCarte} className={`${BOUTON} bg-terracotta text-white`}>
+                        <Icone nom="telecharger" taille={20} />
+                        {T.commande.pdfCarte}
+                      </a>
+                    ) : null
+                  ) : lien ? (
+                    <>
+                      <a
+                        href={`${lien}?sortie=imprimeur`}
+                        target="_blank"
+                        rel="noopener"
+                        className={`${BOUTON} bg-terracotta text-white`}
+                      >
+                        <Icone nom="telecharger" taille={20} />
+                        {T.commande.pdfImprimeur}
+                      </a>
+                      <a
+                        href={lien}
+                        target="_blank"
+                        rel="noopener"
+                        className={`${BOUTON} border-terracotta text-terracotta-deep border-2`}
+                      >
+                        {T.commande.pdfChezMoi}
+                      </a>
+                    </>
+                  ) : null}
+                </div>
+              </details>
+            );
+          })}
+        </div>
+      </div>
+
+      <Bloc fond="vertdoux" className="mt-6">
+        <h3 className="text-[20px] font-extrabold">{T.chezMoi.titre}</h3>
+        <p className="text-[18px] leading-relaxed">{T.chezMoi.phrase}</p>
+      </Bloc>
+    </section>
+  );
+}

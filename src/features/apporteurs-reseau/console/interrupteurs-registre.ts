@@ -234,6 +234,12 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
       "Le nouvel espace propose aussi les flyers qui impriment un prix (La Journée IA, Toutes nos offres).",
   },
   {
+    nom: "APPORTEUR_KIT_IMPRIMER_ENABLED",
+    libelle: "Mon kit à imprimer",
+    effet:
+      "Le nouvel espace propose « Mon kit » (quoi remettre, quoi commander, tout télécharger) à la place d'« Imprimer ». Sans effet si les flyers avec un prix sont éteints.",
+  },
+  {
     nom: "APPORTEUR_GUIDES_ENABLED",
     libelle: "Guides et dossier pour les médias",
     effet:
