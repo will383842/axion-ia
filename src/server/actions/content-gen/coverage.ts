@@ -53,6 +53,7 @@ import {
   noterReprise,
   retirerAncienRepetable,
 } from "@/server/content-gen/campaigns/lancement";
+import { estCampagneATitres } from "@/server/content-gen/campaigns/titres-campagne";
 
 // Sprint Final P1-3 — Zod runtime validation des inputs Server Actions.
 // Schemas structurels — validations métier (somme=100, cron, types interdits)
@@ -937,6 +938,17 @@ export async function incrementCampaignTarget(
   // Sprint Final P1-3 — Zod runtime validation.
   CoverageCampaignIdSchema.parse(id);
   DeltaSchema.parse(delta);
+  // Une campagne à titres ne reçoit pas d'ajout : son total suit sa liste.
+  const campaign = await prisma.coverageCampaign.findUnique({
+    where: { id },
+    select: { contentTypeWeights: true },
+  });
+  if (
+    campaign &&
+    (await estCampagneATitres({ id, contentTypeWeights: campaign.contentTypeWeights }))
+  ) {
+    throw new Error("campaign_titres_fixes");
+  }
   let confirme: AvertissementDepense | null = null;
   try {
     const refus = await avecVerrouLancement(async (tx) => {

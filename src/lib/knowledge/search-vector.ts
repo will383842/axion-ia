@@ -87,6 +87,7 @@ export async function searchKnowledgeVector(params: KbVectorSearchParams): Promi
       AND ke.confidentiality = 'public'
       AND (ke.published_at IS NULL OR ke.published_at <= NOW())
       AND (ke.embargo_until IS NULL OR ke.embargo_until <= NOW())
+      AND (ke.expires_at IS NULL OR ke.expires_at > NOW())
       ${typesArr.length > 0 ? `AND ke.type = ANY($3::"KbType"[])` : ""}
       ${
         sectorTagSlugsArr.length > 0

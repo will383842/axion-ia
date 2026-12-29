@@ -4,6 +4,7 @@
  * N'affirme que ce qu'une donnée prouve : pas d'étape chiffrée, pas de lien « envoyé » sans lien valide.
  */
 import type { DocumentClient } from "@/components/espace-client/v2027/types";
+import { dayKeyInParis } from "@/lib/calendar-grid";
 import { lienTelechargement } from "@/lib/content-disposition";
 import type { RoleEspaceClient } from "@/server/qualiopi/espace-client/acces-membre";
 import { peutVoir, type FamillePiece } from "@/server/qualiopi/espace-client/pieces-visibles";
@@ -59,12 +60,26 @@ export const documentsRemisAutrement = (
 export const documentsASigner: DocumentsASigner = (pieces) =>
   pieces.filter((p) => p.signature?.etat === "a_signer");
 
-export const statutDePrestation: StatutDePrestation = (p, pieces) => {
+/** Ni pause ni séance entamée, et des dates toutes après aujourd'hui à Paris. Libellé d'écran seulement. */
+function pasCommencee(p: PrestationVue, maintenant: Date): boolean {
+  const retenues = [...p.sessions, ...p.missions].filter(
+    (x) => x.statut !== "annulee" && x.statut !== "reportee",
+  );
+  if (p.etape === "en_pause" || retenues.some((x) => x.statut !== "planifiee")) return false;
+  const dates = retenues.map((x) => dayKeyInParis(x.dateDebut));
+  // Un coaching n'a pas de date : rien ne prouve qu'il n'a pas commencé.
+  if (dates.length === 0 || p.contratsCoaching.length > 0) return false;
+  const jour = dayKeyInParis(maintenant);
+  return dates.every((d) => d > jour);
+}
+
+export const statutDePrestation: StatutDePrestation = (p, pieces, maintenant = new Date()) => {
   if (documentsASigner(pieces).some((x) => x.prestation?.cle === p.cle)) return "a_faire";
-  return p.etape === "terminee" ? "terminee" : "en_cours";
+  if (p.etape === "terminee") return "terminee";
+  return pasCommencee(p, maintenant) ? "a_venir" : "en_cours";
 };
 
-export const versPrestationResumee: VersPrestationResumee = (p, pieces) => ({
+export const versPrestationResumee: VersPrestationResumee = (p, pieces, maintenant) => ({
   cle: p.cle,
   href: cheminPrestation(p.cle),
   type: p.type,
@@ -73,7 +88,7 @@ export const versPrestationResumee: VersPrestationResumee = (p, pieces) => ({
     p.projet?.numero ??
     [...p.devis, ...p.sessions, ...p.missions, ...p.contratsCoaching][0]?.numero ??
     "",
-  statut: statutDePrestation(p, pieces),
+  statut: statutDePrestation(p, pieces, maintenant),
 });
 
 // ── Documents ────────────────────────────────────────────────────────────────
