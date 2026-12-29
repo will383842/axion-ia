@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import * as apropos2027 from "@/app/[locale]/a-propos/_v2027/contenu-2027";
 import * as apporteurs2027 from "@/app/[locale]/devenir-commercial-ia/_v2027/contenu-2027";
 import * as rejoindre from "@/components/recrutement/rejoindre/contenu";
+import { DESCRIPTION_CARRIERES } from "@/content/careers/description";
 import { FONDATEUR_V8 } from "@/content/equipe/fondateur-v8";
 import { WILLIAMS_META_DESCRIPTION, WILLIAMS_TITRE_SEO } from "@/content/equipe/williams";
 
@@ -29,7 +30,7 @@ const FONDATEUR = {
 const CARRIERES = {
   titre: "Emploi IA à Grenoble et en France · Axion-IA.com",
   description:
-    "Axion-IA.com recrute : communication, juridique, technique, commerce. Postes à Grenoble et partout en France. Candidature en ligne en quelques minutes.",
+    "Axion-IA.com recrute. Voyez nos métiers et rejoignez notre vivier de candidatures, ou postulez aux missions ouvertes aux indépendants.",
 };
 
 describe("titres et descriptions des quatre pages", () => {
@@ -71,6 +72,7 @@ describe("titres et descriptions des quatre pages", () => {
   it("carrières", () => {
     const page = lire("src/app/[locale]/carrieres/page.tsx");
     expect(page).toContain(`"${CARRIERES.titre}"`);
-    expect(page).toContain(`"${CARRIERES.description}"`);
+    expect(DESCRIPTION_CARRIERES).toBe(CARRIERES.description);
+    expect(page).toContain("? DESCRIPTION_CARRIERES");
   });
 });

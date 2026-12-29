@@ -40,7 +40,7 @@ import {
 import { listPublishedJobOffers } from "@/lib/careers/job-offers";
 import { WORKMODE_LABELS, isNew, salaryLabel } from "@/lib/careers/format";
 import { estOffreVivier, ligneRepartition } from "@/lib/careers/offre-ouverte";
-import { DESCRIPTION_JSONLD } from "./_v2027/contenu-2027";
+import { DESCRIPTION_CARRIERES } from "@/content/careers/description";
 import { OffersEmbedPromo } from "@/components/careers/OffersEmbedPromo";
 import { BlocAvisCollaborateurs } from "@/components/reviews/BlocAvisCollaborateurs";
 import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
@@ -66,7 +66,7 @@ export async function generateMetadata({
       ? "Emploi IA à Grenoble et en France · Axion-IA.com"
       : "Careers · join Axion-IA.com",
     description: isFr
-      ? DESCRIPTION_JSONLD
+      ? DESCRIPTION_CARRIERES
       : "Join Axion-IA.com, the operational AI firm. Browse our roles, join our talent pool or apply to freelance missions across France.",
   });
   // FR-only : EN désactivé → noindex explicite (ceinture + bretelles avec le 301).

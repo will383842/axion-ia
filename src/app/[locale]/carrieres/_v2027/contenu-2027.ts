@@ -4,6 +4,7 @@
  * Vouvoiement partout (charte § 2), aucun émoji (charte § 11).
  */
 import type { TexteAccent } from "@/components/pages-2027/socle/texte";
+import { DESCRIPTION_CARRIERES } from "@/content/careers/description";
 import { EMPLOYER_BRAND } from "@/content/careers/employer-brand";
 
 import type { NomPicto } from "./pictos";
@@ -15,8 +16,7 @@ export const FIL = [
 ];
 
 /** Même description que la balise de la page (`page.tsx`). */
-export const DESCRIPTION_JSONLD =
-  "Axion-IA.com recrute. Voyez nos métiers et rejoignez notre vivier de candidatures, ou postulez aux missions ouvertes aux indépendants.";
+export const DESCRIPTION_JSONLD = DESCRIPTION_CARRIERES;
 
 export const SURTITRE = "Offres d’emploi";
 /** Même H1 que l'ancienne page, mot d'accent déplacé sur le verbe. */
