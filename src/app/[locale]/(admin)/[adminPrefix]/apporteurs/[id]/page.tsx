@@ -8,6 +8,8 @@
 // modifié ni ajouté ; l'ancien onglet « Réseau » est réparti (parrainage → Dossier, vigilance et solde
 // → Contrat) et son adresse redirigée. ÉTEINT (défaut), la fiche reste strictement celle de `main`.
 
+import { EnTeteDessin } from "@/components/admin/apporteurs/v10/fiche/dessin/EnTeteDessin";
+import { consoleDessinActif } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-dessin";
 import { lireEcartes } from "@/server/crm-sync/reseau-apporteur";
 import { libelleStatutApporteur } from "@/features/apporteurs-reseau/mots-reseau";
 import { messageScelle } from "@/features/apporteurs-reseau/message-scelle";
@@ -187,6 +189,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
   // Une ancienne adresse (`?onglet=resiliation`) est redirigée vers le nom d'aujourd'hui.
   // IMP-19 : l'interrupteur de la console V10 choisit entre les huit onglets et les sept d'aujourd'hui.
   const v10 = consoleV10Active();
+  const dessin = consoleDessinActif();
   const demande = ongletDemande(ongletBrut, v10);
   if (ongletBrut && demande && ongletBrut !== demande) redirect(`${ficheHref}?onglet=${demande}`);
   // « Connexions » : données de connexion de la personne, réservées à `peutVoirConnexionsApporteur`.
@@ -262,7 +265,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
       };
   // Console V10 (interrupteur éteint par défaut) : nouvel en-tête ; éteint, l'ancien, inchangé.
   const enTeteV10 = v10
-    ? await EnTeteFicheApporteur({
+    ? await (dessin ? EnTeteDessin : EnTeteFicheApporteur)({
         fiche,
         statut: statutAffiche,
         retire: Boolean(retireAt),
@@ -338,7 +341,10 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
         role: acces.role,
         v10,
       });
-      if (v10) contenu = <OngletActiviteV10 fiche={fiche}>{contenu}</OngletActiviteV10>;
+      // Nouveau dessin (lot 6-H5) : l'onglet porte lui-même sa courbe et ses chiffres.
+      if (v10 && !dessin) {
+        contenu = <OngletActiviteV10 fiche={fiche}>{contenu}</OngletActiviteV10>;
+      }
       break;
     case "echanges":
       contenu = await OngletEchanges({

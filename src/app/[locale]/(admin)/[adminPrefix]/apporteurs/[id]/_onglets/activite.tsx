@@ -1,4 +1,6 @@
 // Fiche apporteur : onglet « Activité » (sorti tel quel de `page.tsx`).
+import { ActiviteDessin } from "@/components/admin/apporteurs/v10/fiche/dessin/ActiviteDessin";
+import { consoleDessinActif } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-dessin";
 import { libellePalierFormation } from "@/features/apporteurs-reseau/regles";
 import {
   LIBELLE_ACTIVITE,
@@ -49,6 +51,25 @@ const LIBELLE_COMMISSION: Record<string, string> = {
 };
 
 // ───────────────────────── Onglet « Activité » ─────────────────────────
+/** Activité, parrainage ou reprise, palier et montant facturé : la même phrase aux deux dessins. */
+function intituleCommission(c: Fiche["commissions"][number]): string {
+  const activite = c.parrainage ? "Parrainage" : (LIBELLE_ACTIVITE[c.activite] ?? c.activite);
+  const palier = c.palier?.startsWith(PREFIXE_PALIER_REPRISE_MOT)
+    ? ` (${MOTS_RESEAU.repriseSurVersee})`
+    : c.palier
+      ? ` (${libellePalierFormation(c.palier) ?? c.palier})`
+      : "";
+  return `${activite}${palier} · facture ${euros(c.factureHtCents)} HT`;
+}
+
+/** Ce qui retient l'autofacture d'une commission à verser, ou `null`. */
+function attenteAutofacture(c: Fiche["commissions"][number]): string | null {
+  if (c.statut !== "due" || !c.autofactureAttenteMotif) return null;
+  return c.autofactureAttenteMotif === MOTIF_FACTURE_APPORTEUR
+    ? "Prime sans autofacture : demandez sa facture à la personne. Rien ne partira tout seul."
+    : `Autofacture en attente : il manque ${c.autofactureAttenteMotif}. Elle partira d'elle-même dans l'heure une fois la fiche complétée.`;
+}
+
 export async function OngletActivite({
   fiche,
   base,
@@ -94,6 +115,97 @@ export async function OngletActivite({
   // Les mêmes totaux que la liste : lus au serveur, jamais resommés ici.
   const { commissionsDuesCents: totalDu, commissionsVerseesCents: totalVerse } = fiche;
 
+  const tableEntreprises = (
+    <div className="overflow-x-auto">
+      <table className="w-full text-left text-[length:var(--text-admin-sm)]">
+        <thead>
+          <tr className="text-[color:var(--color-admin-fg-muted)]">
+            <th className="py-[var(--space-admin-2)] pr-[var(--space-admin-3)]">Ajoutée le</th>
+            <th className="py-[var(--space-admin-2)] pr-[var(--space-admin-3)]">Entreprise</th>
+            <th className="py-[var(--space-admin-2)] pr-[var(--space-admin-3)]">État</th>
+            <th className="py-[var(--space-admin-2)] pr-[var(--space-admin-3)]">Règle</th>
+            <th className="py-[var(--space-admin-2)]">
+              {v10 ? "Réservée ou confirmée jusqu'au" : "Protégée jusqu'au"}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {fiche.entreprises.map((e) => (
+            <tr key={e.id} className="border-t border-[color:var(--color-admin-border)]">
+              <td className="py-[var(--space-admin-2)] pr-[var(--space-admin-3)]">
+                {jourHeure(e.recueAt)}
+              </td>
+              <td className="py-[var(--space-admin-2)] pr-[var(--space-admin-3)]">
+                <strong>{e.denomination}</strong>
+                <div className="text-[color:var(--color-admin-fg-muted)]">{e.siren}</div>
+              </td>
+              <td className="py-[var(--space-admin-2)] pr-[var(--space-admin-3)]">
+                {(v10 && e.statut === "confirmee" ? MOTS_RESEAU.confirmee : undefined) ??
+                  (v10 && e.statut === "reservee" ? MOTS_RESEAU.reservee : undefined) ??
+                  LIBELLE_PRESENTATION[e.statut] ??
+                  e.statut}
+                {e.prolongeeAt ? " (prolongée)" : ""}
+              </td>
+              <td className="py-[var(--space-admin-2)] pr-[var(--space-admin-3)] text-[color:var(--color-admin-fg-muted)]">
+                {suitLaRegleRendezVous(reservations.get(e.id))
+                  ? "règle du rendez-vous"
+                  : "règle 2.6 (silence)"}
+              </td>
+              <td className="py-[var(--space-admin-2)]">
+                {e.protegeeJusquAt
+                  ? jour(e.protegeeJusquAt)
+                  : v10 && e.statut === "reservee" && reservations.get(e.id)
+                    ? jour(reservations.get(e.id)!.reserveeJusquAt)
+                    : "—"}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+  const blocAffectations = (
+    <>
+      {affectations.length === 0 ? (
+        <p className="text-[color:var(--color-admin-fg-muted)]">
+          Aucune entreprise n&apos;a été attribuée à ce collaborateur par affectation.
+        </p>
+      ) : (
+        <ul className="flex flex-col gap-[var(--space-admin-1)] text-[length:var(--text-admin-sm)]">
+          {affectations.map((a) => (
+            <li key={a.id}>
+              {jourHeure(a.creeAt)} · <strong>{a.entreprise}</strong> ({a.siren}) : {a.motif}
+            </li>
+          ))}
+        </ul>
+      )}
+      {peutAffecter && affectationAllumee ? (
+        <AffecterDeForce
+          collaborateurs={[
+            { id: d.id, libelle: `${d.prenom} ${d.nom}`.trim() || "Ce collaborateur" },
+          ]}
+          collaborateurId={d.id}
+        />
+      ) : null}
+    </>
+  );
+
+  if (consoleDessinActif()) {
+    return (
+      <ActiviteDessin
+        fiche={fiche}
+        base={base}
+        libelleCommission={LIBELLE_COMMISSION}
+        titreCommission={intituleCommission}
+        attente={attenteAutofacture}
+        jour={jour}
+        tableEntreprises={tableEntreprises}
+        affectations={blocAffectations}
+        nombreAffectations={affectations.length}
+      />
+    );
+  }
+
   return (
     <div className="flex flex-col gap-[var(--space-admin-5)]">
       <AdminCard as="section">
@@ -108,57 +220,7 @@ export async function OngletActivite({
             Aucune entreprise présentée pour l&apos;instant.
           </p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-[length:var(--text-admin-sm)]">
-              <thead>
-                <tr className="text-[color:var(--color-admin-fg-muted)]">
-                  <th className="py-[var(--space-admin-2)] pr-[var(--space-admin-3)]">
-                    Ajoutée le
-                  </th>
-                  <th className="py-[var(--space-admin-2)] pr-[var(--space-admin-3)]">
-                    Entreprise
-                  </th>
-                  <th className="py-[var(--space-admin-2)] pr-[var(--space-admin-3)]">État</th>
-                  <th className="py-[var(--space-admin-2)] pr-[var(--space-admin-3)]">Règle</th>
-                  <th className="py-[var(--space-admin-2)]">
-                    {v10 ? "Réservée ou confirmée jusqu'au" : "Protégée jusqu'au"}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {fiche.entreprises.map((e) => (
-                  <tr key={e.id} className="border-t border-[color:var(--color-admin-border)]">
-                    <td className="py-[var(--space-admin-2)] pr-[var(--space-admin-3)]">
-                      {jourHeure(e.recueAt)}
-                    </td>
-                    <td className="py-[var(--space-admin-2)] pr-[var(--space-admin-3)]">
-                      <strong>{e.denomination}</strong>
-                      <div className="text-[color:var(--color-admin-fg-muted)]">{e.siren}</div>
-                    </td>
-                    <td className="py-[var(--space-admin-2)] pr-[var(--space-admin-3)]">
-                      {(v10 && e.statut === "confirmee" ? MOTS_RESEAU.confirmee : undefined) ??
-                        (v10 && e.statut === "reservee" ? MOTS_RESEAU.reservee : undefined) ??
-                        LIBELLE_PRESENTATION[e.statut] ??
-                        e.statut}
-                      {e.prolongeeAt ? " (prolongée)" : ""}
-                    </td>
-                    <td className="py-[var(--space-admin-2)] pr-[var(--space-admin-3)] text-[color:var(--color-admin-fg-muted)]">
-                      {suitLaRegleRendezVous(reservations.get(e.id))
-                        ? "règle du rendez-vous"
-                        : "règle 2.6 (silence)"}
-                    </td>
-                    <td className="py-[var(--space-admin-2)]">
-                      {e.protegeeJusquAt
-                        ? jour(e.protegeeJusquAt)
-                        : v10 && e.statut === "reservee" && reservations.get(e.id)
-                          ? jour(reservations.get(e.id)!.reserveeJusquAt)
-                          : "—"}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          tableEntreprises
         )}
       </AdminCard>
 
@@ -166,27 +228,7 @@ export async function OngletActivite({
         <h2 className="mb-[var(--space-admin-3)] font-semibold">
           Affectations faites par Williams ({affectations.length})
         </h2>
-        {affectations.length === 0 ? (
-          <p className="text-[color:var(--color-admin-fg-muted)]">
-            Aucune entreprise n&apos;a été attribuée à ce collaborateur par affectation.
-          </p>
-        ) : (
-          <ul className="flex flex-col gap-[var(--space-admin-1)] text-[length:var(--text-admin-sm)]">
-            {affectations.map((a) => (
-              <li key={a.id}>
-                {jourHeure(a.creeAt)} · <strong>{a.entreprise}</strong> ({a.siren}) : {a.motif}
-              </li>
-            ))}
-          </ul>
-        )}
-        {peutAffecter && affectationAllumee ? (
-          <AffecterDeForce
-            collaborateurs={[
-              { id: d.id, libelle: `${d.prenom} ${d.nom}`.trim() || "Ce collaborateur" },
-            ]}
-            collaborateurId={d.id}
-          />
-        ) : null}
+        {blocAffectations}
       </AdminCard>
 
       <div id="commissions" className="scroll-mt-[var(--space-admin-6)]">
@@ -212,24 +254,15 @@ export async function OngletActivite({
                   className="flex flex-wrap justify-between gap-[var(--space-admin-2)]"
                 >
                   <span>
-                    {jour(c.creeAt)} ·{" "}
-                    {c.parrainage ? "Parrainage" : (LIBELLE_ACTIVITE[c.activite] ?? c.activite)}
-                    {c.palier?.startsWith(PREFIXE_PALIER_REPRISE_MOT)
-                      ? ` (${MOTS_RESEAU.repriseSurVersee})`
-                      : c.palier
-                        ? ` (${libellePalierFormation(c.palier) ?? c.palier})`
-                        : ""}{" "}
-                    · facture {euros(c.factureHtCents)} HT
+                    {jour(c.creeAt)} · {intituleCommission(c)}
                   </span>
                   <span className="font-semibold">
                     {c.montantCents !== null ? euros(c.montantCents) : "—"} ·{" "}
                     {LIBELLE_COMMISSION[c.statut] ?? c.statut}
                   </span>
-                  {c.statut === "due" && c.autofactureAttenteMotif ? (
+                  {attenteAutofacture(c) ? (
                     <span className="w-full" style={{ color: "var(--color-admin-warning)" }}>
-                      {c.autofactureAttenteMotif === MOTIF_FACTURE_APPORTEUR
-                        ? "Prime sans autofacture : demandez sa facture à la personne. Rien ne partira tout seul."
-                        : `Autofacture en attente : il manque ${c.autofactureAttenteMotif}. Elle partira d'elle-même dans l'heure une fois la fiche complétée.`}
+                      {attenteAutofacture(c)}
                     </span>
                   ) : null}
                   <PourquoiMontantDeLaCommission commissionId={c.id} apporteurId={d.id} />
