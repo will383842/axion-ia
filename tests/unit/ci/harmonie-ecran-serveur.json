@@ -494,6 +494,18 @@
       "lot": "3-B, 3-C, 3-E"
     },
     {
+      "surface": "dossier/[id]/[jeton]/outils/[visuel]/png/route.ts",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/outils/zip/route.ts",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
       "surface": "dossier/[id]/[jeton]/outils/page.tsx",
       "ecranV10": [],
       "etat": "present",
@@ -540,6 +552,12 @@
     },
     {
       "surface": "dossier/[id]/[jeton]/supports/carte/pdf/route.ts",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/supports/dossier-media/pdf/route.ts",
       "ecranV10": [],
       "etat": "present",
       "lot": null

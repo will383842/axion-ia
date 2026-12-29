@@ -36,6 +36,14 @@ describe("apporteur-presentation-non-retenue, motif appel-non-retenu", () => {
     expect(h).toContain("aucune démarche");
     expect(h).not.toContain("contester");
   });
+
+  it("démenti : dit que la réservation s'arrête, et comment demander la raison ou signaler une erreur", async () => {
+    const h = await html({ entreprise: "Atelier Test", motif: "non-confirmee" });
+    expect(h).toContain("savoir pourquoi");
+    expect(h).toContain("article 3.7");
+    expect(h).toContain("dans les 30 jours");
+    expect(h).not.toContain("aucune démarche");
+  });
 });
 
 describe("gabarit propre « apporteur-examen-appel-non-retenu » (examen d'appel)", () => {
