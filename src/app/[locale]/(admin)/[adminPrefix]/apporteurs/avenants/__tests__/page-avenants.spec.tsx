@@ -3,7 +3,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-const h = vi.hoisted(() => ({ role: "super_admin" as string }));
+const h = vi.hoisted(() => ({ role: "super_admin" as string, cible: "2.8" as string }));
 const proposer = vi.hoisted(() => vi.fn());
 vi.mock("@/auth", () => ({ auth: async () => ({ user: { id: "u1", role: h.role } }) }));
 
@@ -12,9 +12,10 @@ const ligne = (apporteurId: string, statut: string) => ({
   apporteurId,
   numero: 1,
   versionDepart: "2.6",
-  versionCible: "2.8",
+  versionCible: h.cible,
   statut,
   proposeAt: new Date("2026-12-01T10:00:00Z"),
+  relanceAt: null,
   accepteAt: statut === "accepte" ? new Date("2026-12-02T10:00:00Z") : null,
   enregistreAt: null,
   pdfCle: statut === "accepte" ? "cle" : null,
@@ -43,6 +44,7 @@ vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: string | null) => v }));
 vi.mock("@/features/apporteurs-reseau/retrait", () => ({ idsRetires: async () => new Set() }));
 vi.mock("@/features/apporteurs-reseau/avenant/console", () => ({
   lireEligiblesAvenant: async () => [{ id: "Neuve", nom: "Neuve", versionSignee: "2.6" }],
+  relancePossible: () => true,
 }));
 vi.mock("@/features/apporteurs-reseau/avenant/console-actions", () => ({
   apercuTousEligiblesAction: vi.fn(),
@@ -72,7 +74,10 @@ const allumer = () => {
 afterEach(() => {
   delete process.env.APPORTEUR_CONSOLE_V10_ENABLED;
   delete process.env.APPORTEUR_CONSOLE_DESSIN_ENABLED;
+  delete process.env.APPORTEURS_CONTRAT_2_11;
+  delete process.env.APPORTEURS_CONTRAT_2_13;
   h.role = "super_admin";
+  h.cible = "2.8";
 });
 
 describe("/apporteurs/avenants", () => {
@@ -95,11 +100,24 @@ describe("/apporteurs/avenants", () => {
       expect(texte).toContain(attendu);
   });
 
+  it("le numéro vient de la version cible, jamais du rang par personne", async () => {
+    allumer();
+    process.env.APPORTEURS_CONTRAT_2_11 = "true";
+    process.env.APPORTEURS_CONTRAT_2_13 = "true";
+    // Premier avenant de chaque personne (rang 1), mais c'est l'avenant n° 4.
+    h.cible = "2.13";
+    const texte = (await rendre()).replace(/<[^>]+>/g, "");
+    expect(texte).toContain("Avenant n° 4");
+    for (const attendu of ["Proposé : 1", "Accepté : 1", "Refusé : 1", "Retiré : 1"])
+      expect(texte).toContain(attendu);
+  });
+
   it("administrateurs : appliquer et proposer ; rien n'est lancé", async () => {
     allumer();
     const html = await rendre();
     expect(html).toContain("Appliquer l’avenant de Accordee Inventée");
-    expect(html).toContain("Proposer à tous les éligibles");
+    expect(html).toContain("Proposer à tous…");
+    expect(html).toContain("Relancer");
     expect(proposer).not.toHaveBeenCalled();
   });
 
@@ -110,7 +128,8 @@ describe("/apporteurs/avenants", () => {
       const html = await rendre();
       expect(html, role).toContain("Accordee Inventée");
       expect(html, role).not.toContain("Appliquer l’avenant");
-      expect(html, role).not.toContain("Proposer à tous les éligibles");
+      expect(html, role).not.toContain("Proposer à tous");
+      expect(html, role).not.toContain("Relancer");
     }
   });
 

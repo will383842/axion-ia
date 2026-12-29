@@ -5,12 +5,14 @@
 // serveur refait tous les contrôles. Le composant reste monté quand la ligne appliquée disparaît :
 // le message de réussite ne se perd pas.
 
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import { ArrowRight, Mail } from "lucide-react";
 
+import { Anciennete } from "@/components/admin/ui/console/Anciennete";
 import { Avatar } from "@/components/admin/ui/console/Avatar";
 import { Bandeau } from "@/components/admin/ui/console/Bandeau";
-import { Couples, Ligne, ListeLignes } from "@/components/admin/ui/console/Listes";
+import { Couples } from "@/components/admin/ui/console/Listes";
 import { Tiroir } from "@/components/admin/ui/console/Tiroir";
 import { appelSur } from "@/features/apporteurs-reseau/appel-sur";
 import { enregistrerAcceptationAvenantAction } from "@/features/apporteurs-reseau/avenant/console-actions";
@@ -22,6 +24,8 @@ export interface AccordAAppliquer {
   versionDepart: string;
   versionCible: string;
   accepteLe: string;
+  /** Jours écoulés depuis l'accord ; `null` : date non notée. */
+  jours: number | null;
   aPdf: boolean;
   fiche: string;
 }
@@ -64,33 +68,62 @@ export function AppliquerAvenants({
     <section aria-label="Accords à appliquer" className="flex flex-col gap-3">
       {ouvert ? null : message}
       {accords.length === 0 ? null : (
-        <>
-          <h2>Accepté, à appliquer ({accords.length})</h2>
-          <ListeLignes>
-            {accords.map((a) => (
-              <Ligne
-                key={a.id}
-                debut={<Avatar nom={a.nom} />}
-                titre={a.nom}
-                sous={`Accepté le ${a.accepteLe} · ${a.versionDepart} → ${a.versionCible}`}
-                {...(peutAgir
-                  ? {
-                      bout: (
-                        <span className="font-semibold">
-                          {a.aPdf ? "Appliquer" : "PDF manquant"}
-                        </span>
-                      ),
-                    }
-                  : {})}
-                {...(peutAgir && a.aPdf
-                  ? { onClick: () => ouvrir(a), nom: `Appliquer l’avenant de ${a.nom}` }
-                  : { href: a.fiche, nom: `Ouvrir la fiche de ${a.nom}` })}
-              />
+        <div className="carte overflow-hidden">
+          <h2 className="px-5 pt-4">Accepté</h2>
+          <ul aria-label="Accepté, à appliquer" className="divide-y divide-[color:var(--cd-trait)]">
+            {accords.map((a, i) => (
+              <li key={a.id} className="flex flex-wrap items-center gap-3 px-5 py-3">
+                <Avatar nom={a.nom} />
+                <span className="flex-1 [overflow-wrap:anywhere]">
+                  <span className="block text-[16px] leading-tight font-semibold">{a.nom}</span>
+                  <span className="block text-[15px] text-[color:var(--cd-doux)]">
+                    {a.accepteLe}
+                  </span>
+                </span>
+                {a.jours === null ? null : (
+                  <span className="order-last basis-full pl-[52px] sm:order-none sm:basis-[220px] sm:pl-0">
+                    <Anciennete jours={a.jours} />
+                  </span>
+                )}
+                {peutAgir && a.aPdf ? (
+                  <button
+                    type="button"
+                    className={i === 0 ? "admin-button" : "admin-button-secondary"}
+                    aria-label={`Appliquer l’avenant de ${a.nom}`}
+                    onClick={() => ouvrir(a)}
+                  >
+                    Appliquer
+                  </button>
+                ) : (
+                  <Link
+                    href={a.fiche}
+                    className="admin-button-secondary"
+                    aria-label={`Ouvrir la fiche de ${a.nom}`}
+                  >
+                    {a.aPdf ? "Ouvrir la fiche" : "PDF manquant"}
+                  </Link>
+                )}
+              </li>
             ))}
-          </ListeLignes>
-        </>
+          </ul>
+        </div>
       )}
-      <Tiroir titre={ouvert?.nom ?? ""} ouvert={ouvert !== null} fermer={() => setOuvert(null)}>
+      <Tiroir
+        titre={
+          ouvert ? (
+            <>
+              <span aria-hidden="true">
+                <Avatar nom={ouvert.nom} />
+              </span>
+              {ouvert.nom}
+            </>
+          ) : (
+            ""
+          )
+        }
+        ouvert={ouvert !== null}
+        fermer={() => setOuvert(null)}
+      >
         {ouvert ? (
           <div className="flex flex-col gap-4">
             {message}
@@ -101,12 +134,14 @@ export function AppliquerAvenants({
                 {ouvert.versionCible}
               </span>
             </p>
-            <Couples
-              couples={[
-                ["Accepté le", ouvert.accepteLe],
-                ["Prend effet", "Aujourd’hui"],
-              ]}
-            />
+            <div className="rounded-[var(--radius-admin-md)] border border-[color:var(--cd-trait)] bg-white px-4">
+              <Couples
+                couples={[
+                  ["Accepté le", ouvert.accepteLe],
+                  ["Prend effet", "Aujourd’hui"],
+                ]}
+              />
+            </div>
             <Bandeau icone={Mail} titre="Un e-mail part">
               Avec son contrat à jour.
             </Bandeau>

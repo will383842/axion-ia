@@ -11,7 +11,11 @@ vi.mock("@/auth", () => ({ auth: async () => ({ user: { id: "u1", role: h.role }
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     apporteurMessageRecu: {
-      findMany: async () => h.messages,
+      // La page lit les contestations à part : la base ne rend chaque message qu'à une des deux lectures.
+      findMany: async (a: { where: { subject?: string; NOT?: { subject: string } } }) =>
+        h.messages.filter((m) =>
+          a.where.subject ? m.subject === a.where.subject : m.subject !== a.where.NOT?.subject,
+        ),
       count: async (a: { where: { traiteAt: unknown } }) =>
         a.where.traiteAt === null ? h.messages.length : 0,
     },
@@ -36,6 +40,8 @@ vi.mock("next/navigation", () => ({
     throw new Error(`redirection ${u}`);
   },
 }));
+
+import { LIBELLE_SUJET_CONTESTATION } from "@/features/apporteurs-reseau/demande-aide-textes";
 
 import Page from "../page";
 
@@ -83,6 +89,23 @@ describe("/apporteurs/messages", () => {
       expect(html, role).toContain("Réponse non notée");
       expect(html, role).toContain("Marquer « Répondu »");
     }
+  });
+
+  it("contestation : en tête, avec les jours restants ou le retard", async () => {
+    allumer();
+    const recue = (jours: number) => new Date(Date.now() - jours * 86_400_000 - 60_000);
+    const contestation = (id: string, jours: number) => ({
+      ...h.messages[0],
+      id,
+      subject: `Demande d'aide : ${LIBELLE_SUJET_CONTESTATION}`,
+      excerpt: `Contestation ${id}`,
+      receivedAt: recue(jours),
+    });
+    h.messages.push(contestation("tard", 33), contestation("tot", 3));
+    const texte = (await rendre()).replace(/<[^>]+>/g, "");
+    expect(texte).toContain("3 j de retard");
+    expect(texte).toContain("27 j restants");
+    expect(texte.indexOf("Contestation tard")).toBeLessThan(texte.indexOf("Question inventée"));
   });
 
   it("secrétariat et qualité : lecture seule", async () => {

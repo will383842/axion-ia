@@ -275,12 +275,16 @@ export interface MessageDeLaPage {
   readonly traiteLe: Date | null;
 }
 
-/** Nombre de messages au plus dans chaque vue de la page. */
+/** Réponse motivée à une contestation : due sous 30 jours. */
+export const JOURS_REPONSE_CONTESTATION = 30;
+
+/** Nombre de messages au plus dans chaque liste de la page. */
 export const MESSAGES_PAGE_MAX = 100;
 
 /**
  * Page « Messages » : les messages écrits par une personne (jamais les réponses automatiques), de
- * toutes les fiches. Sans réponse notée : les plus récents d'abord parmi les `MESSAGES_PAGE_MAX` ;
+ * toutes les fiches. Sans réponse notée : les contestations d'abord (délai de 30 jours), la plus ancienne en
+ * tête, puis les plus récents ; `MESSAGES_PAGE_MAX` au plus de chaque sorte, pour qu'aucune ne soit masquée ;
  * répondus : les derniers marqués d'abord. Les comptes portent sur tout, pas seulement les lignes lues.
  */
 export async function lireMessagesDeLaPage(repondus: boolean): Promise<{
@@ -290,24 +294,34 @@ export async function lireMessagesDeLaPage(repondus: boolean): Promise<{
 }> {
   const sansReponse = { auto: false, traiteAt: null };
   const avecReponse = { auto: false, traiteAt: { not: null } };
-  const [lues, nbSans, nbAvec] = await Promise.all([
+  const select = {
+    id: true,
+    apporteurId: true,
+    source: true,
+    receivedAt: true,
+    subject: true,
+    excerpt: true,
+    traiteAt: true,
+  } as const;
+  const [contestations, autres, nbSans, nbAvec] = await Promise.all([
+    repondus
+      ? []
+      : prisma.apporteurMessageRecu.findMany({
+          where: { ...sansReponse, ...CONTESTATION },
+          orderBy: { receivedAt: "asc" },
+          take: MESSAGES_PAGE_MAX,
+          select,
+        }),
     prisma.apporteurMessageRecu.findMany({
-      where: repondus ? avecReponse : sansReponse,
+      where: repondus ? avecReponse : { ...sansReponse, NOT: CONTESTATION },
       orderBy: repondus ? { traiteAt: "desc" } : { receivedAt: "desc" },
       take: MESSAGES_PAGE_MAX,
-      select: {
-        id: true,
-        apporteurId: true,
-        source: true,
-        receivedAt: true,
-        subject: true,
-        excerpt: true,
-        traiteAt: true,
-      },
+      select,
     }),
     prisma.apporteurMessageRecu.count({ where: sansReponse }),
     prisma.apporteurMessageRecu.count({ where: avecReponse }),
   ]);
+  const lues = [...contestations, ...autres];
   const fiches = lues.length
     ? await prisma.apporteurReseau.findMany({
         where: { id: { in: [...new Set(lues.map((l) => l.apporteurId))] } },

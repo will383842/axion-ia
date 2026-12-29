@@ -2,6 +2,7 @@ import "server-only";
 
 import * as Sentry from "@sentry/nextjs";
 
+import { numeroAvenantDe } from "@/features/apporteurs-reseau/avenant/cible";
 import { lireEligiblesAvenant } from "@/features/apporteurs-reseau/avenant/console";
 import { contrat2_11Actif } from "@/features/apporteurs-reseau/interrupteur-contrat-2-11";
 import { erreurNeutre } from "@/features/apporteurs-reseau/nom-erreur-neutre";
@@ -13,11 +14,13 @@ export interface LigneAvenant {
   id: string;
   apporteurId: string;
   nom: string;
-  numero: number;
+  /** Avenant n° 1 à 4, déduit de la version cible (en base, `numero` n'est qu'un rang par personne). */
+  numero: 1 | 2 | 3 | 4;
   versionDepart: string;
   versionCible: string;
   statut: string;
   proposeAt: Date;
+  relanceAt: Date | null;
   accepteAt: Date | null;
   enregistreAt: Date | null;
   aPdf: boolean;
@@ -40,11 +43,11 @@ export async function lireVueAvenants(numero: 1 | 2 | 3 | 4): Promise<VueAvenant
     select: {
       id: true,
       apporteurId: true,
-      numero: true,
       versionDepart: true,
       versionCible: true,
       statut: true,
       proposeAt: true,
+      relanceAt: true,
       accepteAt: true,
       enregistreAt: true,
       pdfCle: true,
@@ -73,11 +76,13 @@ export async function lireVueAvenants(numero: 1 | 2 | 3 | 4): Promise<VueAvenant
   const vues = new Set<string>();
   const lignes: LigneAvenant[] = [];
   for (const { pdfCle, ...l } of toutes) {
-    const cle = `${l.apporteurId}:${l.numero}`;
+    const numeroAvenant = numeroAvenantDe(l.versionCible);
     const nom = noms.get(l.apporteurId);
-    if (vues.has(cle) || nom === undefined) continue;
+    if (numeroAvenant === null || nom === undefined) continue;
+    const cle = `${l.apporteurId}:${numeroAvenant}`;
+    if (vues.has(cle)) continue;
     vues.add(cle);
-    lignes.push({ ...l, nom, aPdf: pdfCle !== null });
+    lignes.push({ ...l, numero: numeroAvenant, nom, aPdf: pdfCle !== null });
   }
   let pasProposes: VueAvenants["pasProposes"] = null;
   try {
