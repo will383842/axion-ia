@@ -41,7 +41,7 @@ export const JOURS_AVANT_RETARD = 3;
 /** Le virement est dû au plus tard 30 jours après l'encaissement (contrat). */
 const DELAI_DE_FILE: Partial<Record<CleFileATraiter, number>> = { "a-verser": 30 };
 
-type Ligne = Omit<AjoutATraiter, "href"> & {
+export type LigneATraiter = Omit<AjoutATraiter, "href"> & {
   href: string | null;
   /** Lu sur les échéances : remplace le calcul en jours. */
   enRetard?: boolean | undefined;
@@ -53,11 +53,48 @@ export function anciennete(
   delaiJours: number = JOURS_AVANT_RETARD,
   enRetard?: boolean,
 ): string {
-  const jours = Math.max(0, Math.floor((maintenant.getTime() - depuis.getTime()) / 86_400_000));
+  const jours = joursDepuis(depuis, maintenant);
   const suffixe = (enRetard ?? jours > delaiJours) ? " · en retard" : "";
   if (jours === 0) return `Le plus ancien : aujourd'hui${suffixe}`;
   return `Le plus ancien : ${jours} j${suffixe}`;
 }
+
+/** Les lignes de l'écran, dans l'ordre : les files d'IMP-04 puis les ajouts. */
+export function lignesATraiter({
+  base,
+  compteurs,
+  ajouts = [],
+  ages = {},
+  versementEnRetard,
+  sansLiensReserves = false,
+}: {
+  base: string;
+  compteurs: CompteursATraiter;
+  ajouts?: ReadonlyArray<AjoutATraiter> | undefined;
+  ages?: Partial<Record<CleFileATraiter, Date | null>> | undefined;
+  versementEnRetard?: boolean | undefined;
+  sansLiensReserves?: boolean | undefined;
+}): LigneATraiter[] {
+  const files: LigneATraiter[] = CLES_FILES_A_TRAITER.map((cle) => ({
+    cle,
+    famille: FAMILLE_DE_FILE[cle],
+    libelle: FICHES_FILES_A_TRAITER[cle].libelle,
+    aide: FICHES_FILES_A_TRAITER[cle].aide,
+    href:
+      cle === "passage-quotidien-en-erreur" ||
+      (sansLiensReserves && FICHES_FILES_A_TRAITER[cle].chemin.startsWith("/collaborateurs/"))
+        ? null
+        : hrefDeFile(base, cle),
+    nombre: compteurs[cle].compte,
+    plusAncien: ages[cle] ?? null,
+    delaiJours: DELAI_DE_FILE[cle] ?? JOURS_AVANT_RETARD,
+    enRetard: cle === "a-verser" ? versementEnRetard : undefined,
+  }));
+  return [...files, ...ajouts];
+}
+
+export const joursDepuis = (depuis: Date, maintenant: Date): number =>
+  Math.max(0, Math.floor((maintenant.getTime() - depuis.getTime()) / 86_400_000));
 
 export function ListeATraiter({
   base,
@@ -82,22 +119,14 @@ export function ListeATraiter({
   /** Versement mensuel : une échéance est passée (absent : le calcul en jours s'applique). */
   versementEnRetard?: boolean;
 }): React.ReactElement {
-  const files: Ligne[] = CLES_FILES_A_TRAITER.map((cle) => ({
-    cle,
-    famille: FAMILLE_DE_FILE[cle],
-    libelle: FICHES_FILES_A_TRAITER[cle].libelle,
-    aide: FICHES_FILES_A_TRAITER[cle].aide,
-    href:
-      cle === "passage-quotidien-en-erreur" ||
-      (sansLiensReserves && FICHES_FILES_A_TRAITER[cle].chemin.startsWith("/collaborateurs/"))
-        ? null
-        : hrefDeFile(base, cle),
-    nombre: compteurs[cle].compte,
-    plusAncien: ages[cle] ?? null,
-    delaiJours: DELAI_DE_FILE[cle] ?? JOURS_AVANT_RETARD,
-    enRetard: cle === "a-verser" ? versementEnRetard : undefined,
-  }));
-  const lignes: Ligne[] = [...files, ...ajouts];
+  const lignes = lignesATraiter({
+    base,
+    compteurs,
+    ajouts,
+    ages,
+    versementEnRetard,
+    sansLiensReserves,
+  });
   return (
     <div className="flex flex-col gap-[var(--space-admin-5)]">
       {FAMILLES_A_TRAITER.map((famille) => {
