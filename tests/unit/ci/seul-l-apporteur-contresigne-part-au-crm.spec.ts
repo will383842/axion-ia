@@ -412,6 +412,11 @@ describe("qui part au CRM, et par quel fichier", () => {
     expect(code).not.toMatch(OUTBOX);
     expect(code).not.toMatch(/\bfetch\s*\(|\benvoyer\b|\bbalayer\w+/);
     expect(code).not.toMatch(/\b(?:prenom|nom|email|contactName)\b\s*:\s*true/);
+    // « À blanc » juge comme si tout était allumé : seul le comptage le demande, jamais l'envoi.
+    const emetteur = sansCommentaires(lire(EMETTEUR));
+    expect(
+      [...emetteur.matchAll(/\bpreparer\((?!\s*maintenant: Date)[^)]*\)/g)].map((m) => m[0]),
+    ).toEqual(["preparer(maintenant, config.secret)"]);
     expect(tous.filter((f) => importe("bilan-etapes(?:\\.[jt]s)?").test(lire(f))).sort()).toEqual(
       [
         "src/app/[locale]/(admin)/[adminPrefix]/apporteurs/[id]/page.tsx",

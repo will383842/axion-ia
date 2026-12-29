@@ -358,7 +358,10 @@ export async function lireEcartes(ids: string[]): Promise<Set<string>> {
 export async function preparer(
   maintenant: Date,
   secret: string,
-  /** Bilan de la console : comme si les étapes étaient allumées. Ne lit que, n'écrit rien. */
+  /**
+   * Bilan de la console : comme si les étapes étaient allumées, et la file garde aussi ce qui n'est
+   * pas dû (le bilan le range). Ne lit que, n'écrit rien.
+   */
   aBlanc = false,
 ): Promise<{ file: AEnvoyer[]; anomalies: number }> {
   const file: AEnvoyer[] = [];
@@ -393,7 +396,7 @@ export async function preparer(
       suivi,
       retrait,
     };
-    if (aEnvoyer(item, maintenant)) file.push(item);
+    if (aBlanc || aEnvoyer(item, maintenant)) file.push(item);
   };
 
   /** Étapes allumées : le verdict remplace la photo ; `true` = la photo à six clés reste due. */
@@ -404,7 +407,7 @@ export async function preparer(
       return false;
     }
     const item = itemEtape(id, v, suivi, secret);
-    if (aEnvoyer(item, maintenant)) file.push(item);
+    if (aBlanc || aEnvoyer(item, maintenant)) file.push(item);
     return false;
   };
 

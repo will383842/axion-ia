@@ -698,8 +698,7 @@ describe("le dossier client ne part pas au CRM", () => {
       ".apporteurReseau.findMany",
     ]);
     const colonnes = [...code.matchAll(/select: \{([^{}]*)\}/g)].map((m) => m[1]!.trim());
-    expect(colonnes).toContain("id: true, signeParSocieteAt: true");
-    expect(colonnes).toContain("id: true");
+    expect(colonnes).toEqual(["id: true, signeParSocieteAt: true", "id: true"]);
     expect(code).not.toMatch(COLONNES_DE_CONTENU);
   });
 

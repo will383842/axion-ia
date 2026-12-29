@@ -59,6 +59,7 @@ const bilan = (x: Record<string, unknown> = {}) => ({
   ),
   motifs: { non_informe: 1, sans_adresse: 0 },
   ignores: 1,
+  clotures: 2,
   detailEnvoi: true,
   ...x,
 });
@@ -89,6 +90,7 @@ describe("Synchro CRM — Apporteurs au CRM", () => {
     expect(html).toContain("pas encore informés 1");
     expect(html).not.toContain("sans adresse 0");
     expect(html).toContain("ignorés par le CRM : 1");
+    expect(html).toContain("anciennes fiches à clore au CRM : 2");
     expect(html).toMatch(/trace d&#x27;effacement sur une adresse : <\/span>3/);
     expect(html).toContain("ceux du worker, qui envoie, peuvent différer");
   });
@@ -112,7 +114,7 @@ describe("Synchro CRM — Apporteurs au CRM", () => {
     expect(html).not.toContain('<table class="w-full border-collapse"><thead');
   });
 
-  it("aucun apporteur ; canal non configuré : à jour et à envoyer en tirets", async () => {
+  it("aucun apporteur ; canal non configuré : à jour, à envoyer et refusés en tirets", async () => {
     allumer();
     const vide = bilan();
     for (const e of ETAPES_CRM)
@@ -122,7 +124,10 @@ describe("Synchro CRM — Apporteurs au CRM", () => {
     d.calculer.mockResolvedValue(bilan({ detailEnvoi: false }));
     const html = await rendre();
     expect(html).toContain("ne peuvent");
-    expect(html).toContain(">—<");
+    // Trois colonnes sur cinq, pour chaque étape, en tableau et en cartes ; jamais « 0 refusé ».
+    expect(html.match(/tabular-nums">—</g)).toHaveLength(3 * 2 * ETAPES_CRM.length);
+    expect(html).not.toContain("ignorés par le CRM");
+    expect(html).not.toContain("à clore au CRM");
   });
 });
 

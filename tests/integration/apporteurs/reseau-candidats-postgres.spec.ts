@@ -292,6 +292,56 @@ describe.skipIf(!jetable)("réseau apporteurs : prospects et rendez-vous sur Pos
     expect(apres.console).toBe(t.console);
   });
 
+  it("le comptage dit aussi les clôtures en plus, et jamais « à jour » pour un dossier à vérifier", async () => {
+    const { calculerBilanEtapes } = await import("@/server/crm-sync/bilan-etapes");
+    const bilan = () => calculerBilanEtapes(new Date(horloge + 60_000));
+    await passage();
+    const base = await bilan();
+    expect(base.clotures).toBe(0);
+
+    // Accusé, puis daté résilié sans résiliation : l'envoi compte une anomalie et se tait.
+    const a = await demande();
+    const id = await dossier(a.email, "contresigne");
+    // Connu comme prospect, contrat parti, opposé avant l'envoi du contrat : l'ancienne fiche se clôt.
+    const b = await demande();
+    // Connu comme prospect, puis effacé : plus personne dans la console, une fiche à clore.
+    const c = await demande();
+    await passage();
+    expect((await bilan()).lignes.actif.aJour - base.lignes.actif.aJour).toBe(1);
+
+    // Refusé, puis revenu à ce que le CRM tient déjà : à jour, le vieux refus ne compte plus.
+    const forme = (statutJuridique: "sas" | "micro_entrepreneur") =>
+      prisma.apporteurReseau.update({ where: { id }, data: { statutJuridique } });
+    await forme("micro_entrepreneur");
+    avant = async () => new Response("{}", { status: 422 });
+    await passage();
+    avant = null;
+    expect((await bilan()).lignes.actif.refuses - base.lignes.actif.refuses).toBe(1);
+    await forme("sas");
+    expect((await bilan()).lignes.actif.aJour - base.lignes.actif.aJour).toBe(1);
+
+    await prisma.apporteurReseau.update({
+      where: { id },
+      data: { resilieAt: new Date("2026-12-20T10:00:00Z") },
+    });
+    await dossier(b.email, "envoye");
+    await prisma.emailOpposition.create({
+      data: { emailHash: hacher(b.email)!, source: "essai" },
+    });
+    const { eraseSubmissionsForEmail } = await import("@/lib/rgpd-erase");
+    await eraseSubmissionsForEmail(c.email);
+
+    const t = await bilan();
+    expect(t.lignes.actif.aJour).toBe(base.lignes.actif.aJour);
+    expect(t.motifs.anomalie - base.motifs.anomalie).toBe(1);
+    expect(t.motifs.opposition - base.motifs.opposition).toBe(1);
+    expect(t.clotures).toBe(2);
+    const aEnvoyer = Object.values(t.lignes).reduce((n, l) => n + l.aEnvoyer, 0);
+    await passage();
+    expect(envoyes).toHaveLength(aEnvoyer + t.clotures);
+    expect((await bilan()).clotures).toBe(0);
+  });
+
   it("réglage éteint : rien ne part, et la photo des apporteurs ne change pas d'un octet", async () => {
     const p = await demande();
     const d = await demande();

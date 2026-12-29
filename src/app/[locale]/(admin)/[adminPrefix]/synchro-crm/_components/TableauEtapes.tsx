@@ -41,7 +41,7 @@ export function TableauEtapes({
   effacements: number | "non_disponible" | null;
 }): React.ReactElement {
   const valeur = (l: LigneBilan, c: keyof LigneBilan): string =>
-    bilan !== "non_disponible" && !bilan.detailEnvoi && (c === "aJour" || c === "aEnvoyer")
+    bilan !== "non_disponible" && !bilan.detailEnvoi && c !== "console" && c !== "nonEnvoyes"
       ? "—"
       : String(l[c]);
   const motifs =
@@ -110,8 +110,8 @@ export function TableauEtapes({
           </ul>
           {!bilan.detailEnvoi && (
             <p className={`mt-[var(--space-admin-3)] ${TEXTE}`}>
-              Le site n&apos;a pas la configuration du canal : « à jour » et « à envoyer » ne
-              peuvent pas être distingués.
+              Le site n&apos;a pas la configuration du canal : « à jour », « à envoyer » et «
+              refusés » ne peuvent pas être distingués.
             </p>
           )}
           {motifs.length > 0 && (
@@ -120,7 +120,12 @@ export function TableauEtapes({
               {motifs.map(([m, n]) => `${LIBELLE_MOTIF[m]} ${n}`).join(" · ")}
             </p>
           )}
-          {bilan.ignores > 0 && (
+          {bilan.detailEnvoi && bilan.clotures > 0 && (
+            <p className={`mt-[var(--space-admin-2)] ${TEXTE}`}>
+              En plus, anciennes fiches à clore au CRM : {bilan.clotures}.
+            </p>
+          )}
+          {bilan.detailEnvoi && bilan.ignores > 0 && (
             <p className={`mt-[var(--space-admin-2)] ${TEXTE}`}>
               Parmi les refusés, ignorés par le CRM : {bilan.ignores}.
             </p>

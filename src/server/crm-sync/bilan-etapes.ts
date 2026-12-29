@@ -15,7 +15,7 @@ import { ETAPES_CRM, type EtapeCrm } from "@/lib/commercial-application/etapes-c
 
 import { configReseau } from "./config";
 import { empreinteSuiviEtape, porteUneEmpreinte } from "./instantane-etape";
-import { aEnvoyer, lireEcartes, preparer, suiviMarque } from "./reseau-apporteur";
+import { aEnvoyer, emiseDepuis, lireEcartes, preparer, suiviMarque } from "./reseau-apporteur";
 import { evaluerEtapes, type Connu, type Verdict } from "./reseau-avant-contrat";
 import { du, empreinteDe, evaluerCandidats } from "./reseau-candidat";
 
@@ -48,7 +48,12 @@ export interface BilanEtapes {
   motifs: Record<MotifBilan, number>;
   /** Compris dans les refusés. */
   ignores: number;
-  /** Faux sans la configuration du canal sur le site : « à jour » et « à envoyer » inconnus. */
+  /**
+   * Clôtures à envoyer EN PLUS des personnes « à envoyer » : ancienne fiche « prospect » d'une
+   * personne effacée, en double, ou déjà comptée par la voie des contrats.
+   */
+  clotures: number;
+  /** Faux sans la configuration du canal sur le site : à jour, à envoyer et refusés inconnus. */
   detailEnvoi: boolean;
 }
 
@@ -60,6 +65,7 @@ const vide = (): BilanEtapes => ({
   ) as Record<EtapeCrm, LigneBilan>,
   motifs: Object.fromEntries(MOTIFS_BILAN.map((m) => [m, 0])) as Record<MotifBilan, number>,
   ignores: 0,
+  clotures: 0,
   detailEnvoi: true,
 });
 
@@ -97,7 +103,7 @@ export async function calculerBilanEtapes(maintenant: Date): Promise<BilanEtapes
   bilan.detailEnvoi = secret !== undefined;
   const cle = secret ?? "";
 
-  // La file exacte de l'envoi, étapes allumées.
+  // Ce que l'envoi a sous la main, étapes allumées : dû ou non.
   const file = new Map((await preparer(maintenant, cle, true)).file.map((i) => [i.id, i]));
 
   const contrats = new Set<string>();
@@ -133,7 +139,10 @@ export async function calculerBilanEtapes(maintenant: Date): Promise<BilanEtapes
   for (const v of await evaluerCandidats(maintenant)) {
     if (v.genre === "repris") continue;
     if (v.genre === "envoi") {
-      if (v.doublon || v.perimetre.dossiers.some((d) => contrats.has(d))) continue;
+      if (v.doublon || v.perimetre.dossiers.some((d) => contrats.has(d))) {
+        if (du(v, cle, maintenant)) bilan.clotures += 1;
+        continue;
+      }
       const etape = v.fiche?.etape ?? v.etape;
       const h = empreinteDe(v, cle);
       if (v.ligne?.empreinteRefusee === h) {
@@ -158,15 +167,14 @@ function compterContrat(
   maintenant: Date,
 ): void {
   const etape = v.genre === "etape" ? v.fiche.etape : v.etape;
-  const refuse =
-    !!s?.empreinteRefusee && !!s.refuseLe && (!item || s.empreinteRefusee === item.empreinte);
-  if (refuse) {
-    if (s.dernierCode === "200_ignore") bilan.ignores += 1;
-    compter(bilan, etape, "refuses");
-  } else if (item && aEnvoyer(item, maintenant)) compter(bilan, etape, "aEnvoyer");
-  else if (s?.acquitteLe) compter(bilan, etape, "aJour");
+  if (item) {
+    if (s?.refuseLe && s.empreinteRefusee === item.empreinte) {
+      if (s.dernierCode === "200_ignore") bilan.ignores += 1;
+      compter(bilan, etape, "refuses");
+    } else compter(bilan, etape, aEnvoyer(item, maintenant) ? "aEnvoyer" : "aJour");
+  } else if (s?.acquitteLe && emiseDepuis(s, maintenant)) compter(bilan, etape, "aJour");
   else {
-    // Rien à envoyer et rien de reçu : le motif de l'envoi ; sinon un dossier à vérifier.
+    // L'envoi n'a rien à dire : son motif ; sinon un dossier à vérifier, même déjà reçu un jour.
     bilan.motifs[v.genre === "rien" ? v.motif : "anomalie"] += 1;
     compter(bilan, etape, "nonEnvoyes");
   }
