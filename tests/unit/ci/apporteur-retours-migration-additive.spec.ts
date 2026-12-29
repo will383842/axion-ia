@@ -6,7 +6,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-const NOM = "20261231100000_apporteur_retours";
+const NOM = "20261231110000_apporteur_retours";
 const MIGRATIONS = join(process.cwd(), "prisma", "migrations");
 const lire = (f: string) => readFileSync(join(MIGRATIONS, NOM, f), "utf8");
 const instructions = (sql: string) =>
@@ -51,8 +51,8 @@ describe("migration apporteur_retours : additive", () => {
     expect(bloc).toBeDefined();
     expect(bloc).not.toContain("@relation");
   });
-  it("l'horodatage suit la dernière migration de main au moment du lot", () => {
-    const PRECEDENTE = "20261230100000_apporteur_accord_facture_prime";
+  it("l'horodatage suit la migration qui passe avant elle", () => {
+    const PRECEDENTE = "20261231100000_apporteur_messages_mode_reponse";
     expect(readdirSync(MIGRATIONS)).toContain(NOM);
     expect(NOM.slice(0, 14) > PRECEDENTE.slice(0, 14)).toBe(true);
   });
