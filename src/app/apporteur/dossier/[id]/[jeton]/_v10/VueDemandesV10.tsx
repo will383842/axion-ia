@@ -14,6 +14,7 @@ import {
 } from "../avenant-appel/EncartAvenantAppel";
 import { enteteAppel, vueCarteAppel, type VueAppel } from "../demandes/appel/appel-vue";
 import type { ResultatLu } from "../demandes/appel/lecture-resultat";
+import { TEXTES_APPEL } from "../demandes/appel/textes-appel";
 import { BoutonRappel } from "../demandes/BoutonRappel";
 import { vueCarteGarde } from "../demandes/garde-vue";
 import { RefusGeste, RetourRappel } from "../demandes/RetourGeste";
@@ -268,6 +269,41 @@ function CarteDemande({
   );
 }
 
+/**
+ * Une demande où l'apporteur n'a plus rien à faire : le nom que sa carte montre déjà et un mot d'état.
+ * `null` : elle reste dans la liste du haut.
+ */
+function dejaTraitee(
+  d: DemandeEspace,
+  maintenant: Date,
+  peutAgir: boolean,
+): { nom: string; mot: string } | null {
+  if (d.appel) {
+    const vue = vueCarteAppel(d.appel, maintenant, peutAgir);
+    if (vue.actif || vue.etat === "attribuee") return null;
+    return {
+      nom: vue.coordonnees?.entreprise ?? D.entrepriseSansNom,
+      mot: TEXTES_APPEL.etatNom[vue.etat],
+    };
+  }
+  if (!d.avecCoordonnees) return null;
+  const nom = d.entreprise ?? D.entrepriseSansNom;
+  if (d.garde) {
+    const vue = vueCarteGarde(d.garde, d.creeAt, maintenant, peutAgir);
+    if (vue.doublon) return { nom, mot: G.doublonTitre };
+    // Ni offre en cours ni demande prise : terminée.
+    return ["RECUE", "GARDEE", "RESERVEE"].includes(vue.etat)
+      ? null
+      : { nom, mot: G.termineeTitre };
+  }
+  const etat = etatRappel(d.ligne, { emailNonRemis: d.emailNonRemis, prenom: "" }, maintenant);
+  const appele = d.ligne.rappelPersonneAt !== null || d.ligne.rappelAxionAt !== null;
+  if (etat.phase === "rappele" || (appele && etat.phase === "termine"))
+    return { nom, mot: T.clientAppele };
+  if (d.ligne.repriseAt !== null || etat.phase === "termine") return { nom, mot: T.axionSOccupe };
+  return null;
+}
+
 /** « Offres en cours » : une ligne par offre ouverte, triée par heure limite. Rien si aucune. */
 function ListeAFaire({ demandes, maintenant }: { demandes: DemandeEspace[]; maintenant: Date }) {
   const lignes = demandes
@@ -375,6 +411,20 @@ export function VueDemandesV10({
   /** Réception « appel » allumée (sinon « demander le message » n'est pas proposé). */
   messageDisponible?: boolean;
 }): React.JSX.Element {
+  const traitee = (d: DemandeEspace) => dejaTraitee(d, maintenant, contexte.mode === "apporteur");
+  const carte = (d: DemandeEspace) => (
+    <CarteDemande
+      key={d.id}
+      d={d}
+      maintenant={maintenant}
+      dossierId={dossier.id}
+      contexte={contexte}
+      refus={refus}
+      resultat={resultat}
+      messageDisponible={messageDisponible}
+      declarable={declarables?.has(d.id) ?? false}
+    />
+  );
   return (
     <EspaceCadre
       actif="entreprises"
@@ -384,7 +434,7 @@ export function VueDemandesV10({
       prenom={dossier.prenom}
       titre={T.demandesTitre}
     >
-      <div className="mt-4 space-y-6">
+      <div className="mt-4 space-y-6" data-vue-b="">
         <OngletsEntreprises
           contexte={contexte}
           actif="demandes"
@@ -406,21 +456,40 @@ export function VueDemandesV10({
         ) : demandes.length === 0 ? (
           <EtatVide icone="clients" phrase={D.vide} />
         ) : (
-          <ul className="space-y-4">
-            {demandes.map((d) => (
-              <CarteDemande
-                key={d.id}
-                d={d}
-                maintenant={maintenant}
-                dossierId={dossier.id}
-                contexte={contexte}
-                refus={refus}
-                resultat={resultat}
-                messageDisponible={messageDisponible}
-                declarable={declarables?.has(d.id) ?? false}
-              />
-            ))}
-          </ul>
+          <>
+            <ul className="space-y-4">{demandes.filter((d) => !traitee(d)).map(carte)}</ul>
+            {demandes.some((d) => traitee(d)) ? (
+              <section
+                aria-labelledby="deja-traitees"
+                data-fond="vertdoux"
+                className="rounded-3xl p-3"
+              >
+                <h2 id="deja-traitees" className="px-1 text-[20px] font-extrabold">
+                  {T.dejaTraitees}
+                </h2>
+                <ul className="mt-2 space-y-2">
+                  {demandes.map((d) => {
+                    const t = traitee(d);
+                    if (!t) return null;
+                    const vise = [resultat?.demandeId, refus?.demandeId].some(
+                      (id) => id?.toLowerCase() === d.id.toLowerCase(),
+                    );
+                    return (
+                      <li key={d.id}>
+                        <details className="bg-paper rounded-2xl" open={vise || undefined}>
+                          <summary className="flex min-h-[56px] cursor-pointer list-none flex-wrap items-center gap-x-3 px-4 py-2 text-[18px] [&::-webkit-details-marker]:hidden">
+                            <span className="min-w-0 font-extrabold break-words">{t.nom}</span>
+                            <span className="text-fg-soft font-bold">{t.mot}</span>
+                          </summary>
+                          <ul className="p-2">{carte(d)}</ul>
+                        </details>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            ) : null}
+          </>
         )}
       </div>
     </EspaceCadre>

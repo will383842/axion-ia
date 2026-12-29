@@ -16,6 +16,7 @@ export const TEXTES_VERIFIER = {
     deja_a_vous: "Déjà à vous.",
     siret: "Numéro SIRET invalide : vérifiez les 14 chiffres.",
     plafond: "Vous ne pouvez pas faire d'autre vérification pour le moment. Revenez demain.",
+    emprunt: "Cette action doit être faite par l'apporteur lui-même.",
     indisponible: "La vérification n'a pas pu être faite. Réessayez plus tard.",
   },
 } as const;

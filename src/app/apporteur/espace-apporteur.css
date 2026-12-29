@@ -752,3 +752,51 @@ header.h-14[class*="bg-mocha"] > :last-child {
 [data-cadre-v10] .sb-demande .sb-date-mois:empty {
   display: none;
 }
+
+/* Signe d'ouverture de chaque bloc replié (entreprises et demandes). */
+[data-cadre-v10] [data-vue-b] details > summary {
+  position: relative;
+  padding-right: 2.75rem;
+}
+[data-cadre-v10] [data-vue-b] details > summary::after {
+  content: "";
+  position: absolute;
+  right: 1.125rem;
+  top: 1.25rem;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-right: 3px solid currentcolor;
+  border-bottom: 3px solid currentcolor;
+  transform: rotate(45deg);
+}
+[data-cadre-v10] [data-vue-b] details[open] > summary::after {
+  top: 1.5rem;
+  transform: rotate(-135deg);
+}
+
+/* Le chemin d'une vente : les stations se rangent selon la place ; pointillé safran = des entreprises. */
+[data-cadre-v10] .sb-chemin {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 0.75rem 0;
+  margin-top: 0.75rem;
+}
+[data-cadre-v10] .sb-chemin > li {
+  min-width: 0;
+  border-top: 4px dotted var(--color-pep-safran);
+  padding: 0.5rem 0.5rem 0 0;
+}
+[data-cadre-v10] .sb-chemin > li:not([data-occupee]) {
+  border-top: 4px solid color-mix(in srgb, var(--color-mocha-fg) 25%, transparent);
+}
+[data-cadre-v10] .sb-chemin ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.375rem;
+}
+[data-cadre-v10] .sb-chemin-lien {
+  display: inline-flex;
+  min-width: 48px;
+  min-height: 48px;
+}

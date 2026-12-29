@@ -158,4 +158,35 @@ describe("style B : le décor suit les données du serveur", () => {
     expect(html).toMatch(/data-groupe="protegees"[^>]*data-fond="vert"/);
     expect(groupe(html, "À suivre en ce moment")).toContain('data-fond="peche"');
   });
+
+  it("chemin : chaque entreprise à l'étape donnée par le serveur ; pas de « Signée » ; rien si filtré", async () => {
+    h.declarations = [
+      decl("a", "reservee", { etape: "declaree" }),
+      decl("b", "confirmee", { etape: "payee" }),
+    ];
+    const html = await vue();
+    const etape = (n: string) =>
+      new RegExp(`data-etape="${n}"[\\s\\S]*?(?=data-etape=|</ol>)`).exec(html)![0];
+    expect(etape("declaree")).toContain('href="#ent-a"');
+    expect(etape("payee")).toContain('href="#ent-b"');
+    expect(etape("versee")).toContain("aucune");
+    expect(texte(html)).not.toContain("Signée");
+    expect(await vue("protegees")).not.toContain("data-etape");
+  });
+
+  it("de nouveau disponible : la date du serveur et « Déclarer » avec le SIRET ; SIRET dans le détail", async () => {
+    h.declarations = [
+      decl("c", "en_attente", {
+        redeclarableJusquAu: new Date("2027-01-10T10:00:00Z"),
+        siret: "90000000100012",
+      }),
+    ];
+    const t = texte(await vue());
+    expect(t).toContain(
+      "De nouveau disponible : vous pouvez la déclarer jusqu'au 10 janvier 2027.",
+    );
+    expect(t).not.toContain("En attente (");
+    expect(t).toContain("SIRET 900 000 001 00012");
+    expect(await vue()).toContain('value="90000000100012"');
+  });
 });

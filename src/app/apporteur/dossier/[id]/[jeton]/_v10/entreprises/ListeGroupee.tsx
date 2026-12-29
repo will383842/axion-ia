@@ -24,7 +24,9 @@ export function ListeGroupee({
   prenomApporteur,
   completer,
   ouverte,
+  redeclarer,
 }: {
+  redeclarer?: { id: string; jeton: string } | undefined;
   groupes: Record<FiltreEntreprises, DeclarationVue[]>;
   indisponibles: DeclarationVue[];
   /** Un filtre actif n'affiche que son groupe ; « Pas disponible » n'est jamais un filtre. */
@@ -76,6 +78,7 @@ export function ListeGroupee({
               <CarteEntreprise
                 key={d.id}
                 groupe={g.cle}
+                redeclarer={redeclarer}
                 declaration={d}
                 contratDepuis2_8={contratDepuis2_8}
                 lienReservation={liens?.get(d.id)}

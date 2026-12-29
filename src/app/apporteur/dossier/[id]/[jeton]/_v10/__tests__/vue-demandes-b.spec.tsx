@@ -155,4 +155,14 @@ describe("style B : un cadre par demande", () => {
     expect(html).not.toContain("data-cadre-demande");
     expect(html).not.toContain("sb-date");
   });
+
+  it("« Déjà traitées » : une demande reprise s'y range, repliée ; une offre ouverte reste en haut", () => {
+    const html = v10([offre(), { ...simple({}, NOW), id: "d9" }]);
+    const bas = html.slice(html.indexOf('id="deja-traitees"'));
+    expect(bas).toContain("Déjà traitées");
+    expect(bas).toContain("Axion-IA.com s'en occupe");
+    expect(bas).not.toContain("Je prends cette demande");
+    expect(bas).not.toMatch(/<details[^>]* open=""/);
+    expect(v10([offre()])).not.toContain("deja-traitees");
+  });
 });

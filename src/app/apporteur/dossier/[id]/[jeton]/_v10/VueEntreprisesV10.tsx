@@ -34,6 +34,7 @@ import { Vitrine } from "./blocs/dessins";
 import { lireDepuisCarnet } from "./carnet/depuis-carnet";
 import { lirePreremplissage } from "./declarer/lire";
 import { VueCarnet } from "./carnet/VueCarnet";
+import { CheminVente } from "./entreprises/CheminVente";
 import { BandeResume, filtreDepuis, grouperDeclarations } from "./entreprises/BandeResume";
 import { CompleterEntreprise } from "./entreprises/CompleterEntreprise";
 import { FeuilleDeclaration } from "./entreprises/FeuilleDeclaration";
@@ -193,7 +194,7 @@ export async function VueEntreprisesV10({
       prenom={dossier.prenom}
       titre={T.titre}
     >
-      <div className="mt-4 space-y-6">
+      <div className="mt-4 space-y-6" data-vue-b="">
         <div data-declarer-b="">
           <FeuilleDeclaration
             contexte={contexte}
@@ -214,6 +215,7 @@ export async function VueEntreprisesV10({
           </Bloc>
         ) : (
           <>
+            {filtre ? null : <CheminVente declarations={declarations} />}
             <BandeResume
               contexte={contexte}
               choisi={filtre}
@@ -260,6 +262,9 @@ export async function VueEntreprisesV10({
             prenomApporteur={dossier.prenom}
             {...(completer ? { completer } : {})}
             ouverte={retour?.presentation}
+            {...(contexte.mode === "apporteur"
+              ? { redeclarer: { id: dossier.id, jeton: contexte.jeton } }
+              : {})}
           />
         )}
       </div>

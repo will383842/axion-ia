@@ -31,6 +31,18 @@ export const TEXTES_ENTREPRISES = {
   jours: (n: number) => (n > 1 ? "jours" : "jour"),
   expireeLe: "expirée le",
   termineeLe: "terminée le",
+  siret: "SIRET",
+  cheminTitre: "Le chemin d'une vente",
+  etapes: {
+    declaree: "Déclarée",
+    rendez_vous: "Rendez-vous",
+    payee: "Payée",
+    versee: "Versée",
+  },
+  aucuneEntreprise: "aucune",
+  dejaTraitees: "Déjà traitées",
+  clientAppele: "Client appelé",
+  axionSOccupe: "Axion-IA.com s'en occupe",
   /** En-tête de la feuille de calendrier d'une demande. */
   jusqua: "jusqu'à",
 

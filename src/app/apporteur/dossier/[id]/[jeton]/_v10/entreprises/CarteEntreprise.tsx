@@ -7,6 +7,7 @@ import { BlocLienReservation } from "../../BlocLienReservation";
 import { SEUIL_PASTILLE_ORANGE_JOURS, TEXTES_DECLARATION } from "../../textes-declaration";
 import { texteEtatAvecResteV10 } from "../textes-v10/etats";
 import { DateCalendrier } from "../blocs/DateCalendrier";
+import { BoutonDeclarer } from "../declarer/BoutonDeclarer";
 import { Facade } from "../blocs/dessins";
 import { initiales } from "../blocs/PastilleInitiales";
 import { Icone, type NomIcone } from "../icones";
@@ -59,7 +60,10 @@ export function CarteEntreprise({
   prenomApporteur,
   completer,
   ouverte = false,
+  redeclarer,
 }: {
+  /** L'apporteur lui-même : de quoi poser « Déclarer » sur une entreprise de nouveau disponible. */
+  redeclarer?: { id: string; jeton: string } | undefined;
   declaration: DeclarationVue;
   /** Le groupe de la liste qui porte la carte : il donne son fond. */
   groupe?: FiltreEntreprises | "indisponibles";
@@ -81,7 +85,10 @@ export function CarteEntreprise({
   const indisponible = d.etat === "non_disponible";
   const forme = FORME[d.etat];
   // La MÊME phrase que « Vos déclarations » de l'espace actuel (jours restants calculés côté serveur).
-  const phrase = texteEtatAvecResteV10(d.etat, d.jusquAu, d.joursRestants, date, d.rendezVousPris);
+  // De nouveau disponible (file d'attente, art. 3.5) : la date lue du serveur remplace « En attente ».
+  const phrase = d.redeclarableJusquAu
+    ? TEXTES_DECLARATION.deNouveauDisponible(date(d.redeclarableJusquAu))
+    : texteEtatAvecResteV10(d.etat, d.jusquAu, d.joursRestants, date, d.rendezVousPris);
   const orange =
     d.etat === "reservee" &&
     d.joursRestants != null &&
@@ -114,7 +121,7 @@ export function CarteEntreprise({
     (d.etat === "expiree" || d.etat === "terminee") && d.jusquAu ? jourEtMois(d.jusquAu) : null;
   const jours = d.etat === "reservee" && !d.rendezVousPris ? d.joursRestants : null;
   return (
-    <li data-carte={d.id} className="min-w-0 list-none">
+    <li id={`ent-${d.id}`} data-carte={d.id} className="min-w-0 scroll-mt-[72px] list-none">
       <details
         {...(ouverte ? { open: true } : {})}
         data-fond={fond}
@@ -179,6 +186,11 @@ export function CarteEntreprise({
         </summary>
         <div className="bg-paper text-fg-soft space-y-1 rounded-b-2xl px-4 py-3 text-[18px]">
           <p>{T.declareeLe(date(d.recueAt))}</p>
+          {d.siret ? (
+            <p>
+              {T.siret} {d.siret.replace(/^(\d{3})(\d{3})(\d{3})/, "$1 $2 $3 ")}
+            </p>
+          ) : null}
           {d.prestation && !contratDepuis2_8 && !d.sansRealisation ? (
             <p>
               {d.prestation.etat === "realisee"
@@ -201,6 +213,16 @@ export function CarteEntreprise({
           {completer}
         </div>
       </details>
+      {d.redeclarableJusquAu && redeclarer && d.siret ? (
+        <div className="mt-2">
+          <BoutonDeclarer
+            id={redeclarer.id}
+            jeton={redeclarer.jeton}
+            siret={d.siret}
+            denomination={d.denomination}
+          />
+        </div>
+      ) : null}
     </li>
   );
 }

@@ -65,8 +65,7 @@ export async function verifierEntrepriseAction(fd: FormData): Promise<void> {
   const reponse = await aDureeFixe(DUREE_REPONSE_MS, async () => {
     try {
       // La vérification est un acte de l'apporteur, comme la déclaration.
-      if (await refusActeEnEmprunt(dossier.id, jeton, "declaration_entreprise"))
-        return "indisponible";
+      if (await refusActeEnEmprunt(dossier.id, jeton, "declaration_entreprise")) return "emprunt";
       if (!siretValide(siret)) return "siret";
       const cle = `apporteur-verifier:${dossier.id}`;
       const refus =
