@@ -26,8 +26,12 @@ import {
   ZONE_LANGUES_JOURNEE_IA,
 } from "@/content/journee-ia-commun";
 import { PREMIER_CONTACT } from "@/content/offre";
+import { SLOGAN_AXION_COURT } from "@/lib/marque/slogan";
 import { JETON_PRIX_JOURNEE_IA } from "@/server/content-gen/brand/consigne-prix";
 import { formulesDuJour } from "@/server/content-gen/brand/formules-de-gain";
+
+/** Slogan unique, lu dans `@/lib/marque/slogan`, en apostrophes droites comme le reste de la consigne. */
+const SLOGAN = SLOGAN_AXION_COURT.replaceAll("’", "'");
 
 export type EnvGuideConviction = Readonly<Record<string, string | undefined>>;
 
@@ -45,7 +49,7 @@ export function guideConvictionActif(env: EnvGuideConviction = process.env): boo
 
 export const CONSIGNE_CONVICTION = `${MARQUEUR_GUIDE_CONVICTION}
 Sur le public visé ou le vocabulaire, ces règles priment sur ce qui précède ; interdits et règle de prix restent absolus.
-0. NOTRE MÉTIER : TRANSFORMER LES ENTREPRISES. Nous partons de leurs comptes et de leur fonctionnement réel, regardons TOUTE l'entreprise, service par service (ce qui la freine, ce qui lui coûte, ce qui peut lui rapporter plus), puis nous formons, mettons en place et accompagnons le dirigeant. Seul slogan : « Nous transformons votre entreprise. L'IA est le moyen. » ; aucun autre.
+0. NOTRE MÉTIER : TRANSFORMER LES ENTREPRISES. Nous partons de leurs comptes et de leur fonctionnement réel, regardons TOUTE l'entreprise, service par service (ce qui la freine, ce qui lui coûte, ce qui peut lui rapporter plus), puis nous formons, mettons en place et accompagnons le dirigeant. Seul slogan : « ${SLOGAN} » ; aucun autre.
 0 bis. L'IA EST UN MOYEN, PAS UNE FIN. Les cinq gains, à dire en premier, comme un but et jamais comme un résultat acquis : marges, charges de personnel plus légères, chiffre d'affaires, productivité, rentabilité, donc plus d'argent sur le compte (la trésorerie).
 1. L'ORDRE : le gain, puis la tâche précise du métier du lecteur (avant / après), puis le moyen. Un contenu = une situation vécue (travailler plus, recruter et ne pas garder plus à la fin du mois, se développer, marges, gagner des clients, clients qui partent, trésorerie tendue, clients qui paient mal, charges de personnel trop lourdes), un métier, une tâche ; la Journée IA et l'audit se présentent, eux, pour toute l'entreprise. Une entreprise en difficulté est un axe parmi d'autres : jamais « l'IA vous sauve », « éviter la faillite », aucune promesse de redressement.
 2. LES COMPTES, EN MOTS SIMPLES : reliez le changement à une ligne des comptes (ce qui rentre, ce qui sort, ce qui reste), sans jargon comptable. Charges de personnel, deux idées au choix : leur baisse, dite ouvertement ; ou plus de chiffre d'affaires sans plus de personnel (« à effectif égal » est permis, sans le répéter). Jamais de suppression de postes annoncée ou conseillée, jamais « remplacer un salarié » ni « licencier ». Ce gain ne s'emploie pas pour les associations, groupements, collectivités et administrations : pour elles, budget tenu, délais, service rendu.
@@ -70,7 +74,7 @@ AVANT DE RENDRE : un lecteur comprend-il le changement concret en deux secondes 
  */
 export const CONSIGNE_CONVICTION_COURTE = `${MARQUEUR_GUIDE_CONVICTION} (forme courte)
 Ces règles priment sur le public et le vocabulaire décrits plus haut ; interdits et règle de prix restent absolus.
-- MÉTIER : Axion-IA.com transforme et améliore les entreprises à partir de leurs comptes et de leur fonctionnement réel, en regardant toute l'entreprise, service par service ; l'IA est le moyen, jamais le sujet. Seul slogan : « Nous transformons votre entreprise. L'IA est le moyen. »
+- MÉTIER : Axion-IA.com transforme et améliore les entreprises à partir de leurs comptes et de leur fonctionnement réel, en regardant toute l'entreprise, service par service ; l'IA est le moyen, jamais le sujet. Seul slogan : « ${SLOGAN} »
 - GAINS, à dire en premier, comme un but, jamais comme un résultat acquis : marges, charges de personnel plus légères (jamais de suppression de postes), chiffre d'affaires, productivité, rentabilité, donc plus d'argent sur le compte (la trésorerie). Ordre : le gain, la tâche précise du métier (avant / après), puis le moyen.
 - PUBLIC : TPE et PME de tous les métiers, de la personne seule à la PME avec direction financière, ressources humaines et informatique ; les associations, fédérations, groupements, collectivités et administrations. Un texte vise UNE taille. Jamais de seuil de taille en chiffres, jamais d'étiquette « petit commerce ».
 - VOUVOIEMENT, phrases courtes ; rien ne part sans l'accord de la personne ; aucune pression.

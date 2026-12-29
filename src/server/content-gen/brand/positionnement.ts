@@ -10,8 +10,12 @@
  */
 
 import { PREMIER_CONTACT } from "@/content/offre";
+import { SLOGAN_AXION_COURT } from "@/lib/marque/slogan";
 import { CONSIGNE_FORMULES_REFUSEES } from "@/server/content-gen/brand/formules-refusees";
 import { CIBLE_PUBLIQUE } from "@/content/journee-ia-commun";
+
+/** Slogan unique, lu dans `@/lib/marque/slogan`, en apostrophes droites comme le reste de la consigne. */
+const SLOGAN = SLOGAN_AXION_COURT.replaceAll("’", "'");
 
 /** Marqueur présent dans le bloc : sert à ne l'ajouter qu'une seule fois. */
 export const MARQUEUR_POSITIONNEMENT = "POSITIONNEMENT AXION-IA";
@@ -19,7 +23,7 @@ export const MARQUEUR_POSITIONNEMENT = "POSITIONNEMENT AXION-IA";
 /** Lignes communes : forme interdite et fond interdit (bloqué automatiquement). */
 const LIGNES_INTERDITS = `Public : les TPE et les PME de tous les métiers (de la personne seule ou du couple qui tient son entreprise à deux jusqu'à la PME avec plusieurs services), et les associations, fédérations, confédérations, groupements de professionnels, collectivités et administrations. Chaque texte vise UNE taille, avec ses mots ; un texte général montre toute l'échelle, avec au moins un exemple de PME structurée, jamais de ton « petit commerce ». N'écris aucun texte pour les ETI ni pour les grands groupes, et n'écris jamais qu'on ne s'en occupe pas ni qu'on refuse quelqu'un. Jamais de seuil de taille en chiffres. D'un texte à l'autre, varie la taille citée en exemple et la fonction du lecteur (dirigeant, direction financière, responsable d'une association ou d'un service).
 Promesse interdite : aucune promesse sur les marchés publics ou les appels d'offres (ni gain, ni aide à y répondre, ni avantage).
-Forme interdite : l'étiquette abrégée qui colle « TPE » et « PME » par une barre oblique ou un tiret, tout autre slogan que « Nous transformons votre entreprise. L'IA est le moyen. », la phrase « vous entendez parler d'IA partout… nous si » ou sa paraphrase proche, la même accroche que d'autres articles. Suis l'ANGLE D'ENTRÉE donné dans la consigne.
+Forme interdite : l'étiquette abrégée qui colle « TPE » et « PME » par une barre oblique ou un tiret, tout autre slogan que « ${SLOGAN} », la phrase « vous entendez parler d'IA partout… nous si » ou sa paraphrase proche, la même accroche que d'autres articles. Suis l'ANGLE D'ENTRÉE donné dans la consigne.
 ${CONSIGNE_FORMULES_REFUSEES}
 Fond interdit (bloqué automatiquement, l'article part en relecture), y compris dans le titre, la méta, la réponse directe, la FAQ, le point clé et l'avis : Qualiopi ; CPF, Mon Compte Formation, RNCP ; financement « à 100 % », « intégral » ou « gratuit » ; OPCO ou France Travail ; partenariat, label ou client nommé ; cas client, témoignage ou résultat chiffré attribué à Axion-IA.com ; statistique attribuée à Axion-IA.com ; « garanti », « sans risque » ; une ville comme base d'Axion-IA.com (Axion-IA.com intervient partout en France ; Grenoble, le siège, peut être citée mais jamais comme seule zone d'action : le texte parle aussi à toute la France) ; réservation ou paiement en ligne ; TVA non facturée.`;
 
