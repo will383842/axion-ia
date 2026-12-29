@@ -230,6 +230,51 @@ export const IMPRIMES: ReadonlyArray<Imprime> = [
     ],
   },
   {
+    id: "flyers-2027",
+    icon: "Images",
+    nom: "Flyers 2027",
+    format: "A4 recto verso (210 × 297 mm) · La Journée IA aussi en A5 · fond perdu de 3 mm",
+    resume:
+      "Les flyers à remettre aux entreprises, associations et collectivités : un par offre, et un pour toutes nos offres. Les PDF rangés ici sont des exemples, pour les regarder.",
+    usageInterne:
+      "Exemples à regarder — ne pas imprimer ni transmettre. Le nom, le téléphone et le QR code sont fictifs.",
+    fichiersPublics: [],
+    fichiersInternes: [
+      {
+        fichier: "exemple-la-journee-ia-a4.pdf",
+        nom: "La Journée IA, grand format (exemple)",
+        role: "A4. L'audit le matin, la formation l'après-midi.",
+      },
+      {
+        fichier: "exemple-la-journee-ia-a5.pdf",
+        nom: "La Journée IA, petit format (exemple)",
+        role: "A5. Le même message, facile à glisser dans un dossier.",
+      },
+      {
+        fichier: "exemple-formations.pdf",
+        nom: "Formations (exemple)",
+        role: "A4. Former les équipes à l'IA.",
+      },
+      {
+        fichier: "exemple-automatisations.pdf",
+        nom: "Automatisations (exemple)",
+        role: "A4. Des exemples de tâches confiées à l'IA, service par service.",
+      },
+      {
+        fichier: "exemple-toutes-nos-offres.pdf",
+        nom: "Toutes nos offres (exemple)",
+        role: "A4. Pour une entreprise qui veut se mettre à l'IA et ne sait pas par où commencer.",
+      },
+    ],
+    fichiersHorsLigne: [],
+    avantTirage: [
+      "Remplacer le nom, le téléphone et le QR code d'exemple par les vrais, puis lire le QR code avec un téléphone.",
+      "Demander une épreuve papier : couleurs, coupe et netteté des photos.",
+      "Relire le prix et les conditions de La Journée IA dans les CGV en vigueur : un flyer imprimé ne se corrige pas.",
+      "Ne jamais déposer ces PDF sous public/ : certains portent un prix.",
+    ],
+  },
+  {
     id: "devenir-apporteur",
     icon: "Handshake",
     nom: "Devenir apporteur d'affaires · 13 pages",

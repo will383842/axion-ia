@@ -150,7 +150,7 @@ export function Documents({
     <ChassisClient cadre={cadre} courant="documents">
       <header className="pt">
         <h1>
-          Mes <em>documents</em>
+          Mes <em className="acc">documents</em>
         </h1>
         <p>Consultez et téléchargez vos documents.</p>
       </header>

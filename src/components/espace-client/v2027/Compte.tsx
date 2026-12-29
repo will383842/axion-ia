@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 import { ChassisClient } from "./ChassisClient";
 import { Bandeau, Etiquette, LienAction } from "./Elements";
 import { Feuille } from "./Feuille";
-import { Picto } from "./Pictos";
+import { Picto, type NomPicto } from "./Pictos";
 import { LIBELLE_ROLE, MAX_AFFICHES, ROLES, type CadreEspace, type RoleEspace } from "./types";
 
 /**
@@ -91,9 +91,22 @@ export interface CompteProps {
   actionDeconnexionPartout: ReactNode;
 }
 
-function Section({ titre, children }: { titre: string; children: ReactNode }) {
+function Section({
+  titre,
+  picto,
+  teinte = "t-sable",
+  children,
+}: {
+  titre: string;
+  picto: NomPicto;
+  teinte?: string;
+  children: ReactNode;
+}) {
   return (
     <section className="sec">
+      <span className={`gros ${teinte}`} aria-hidden="true">
+        <Picto nom={picto} />
+      </span>
       <h2>{titre}</h2>
       {children}
     </section>
@@ -361,7 +374,7 @@ export function Compte({
     >
       <header className="pt">
         <h1>
-          Mon <em>compte</em>
+          Mon <em className="acc">compte</em>
         </h1>
       </header>
       {responsable && confirmation ? (
@@ -378,7 +391,7 @@ export function Compte({
       ) : null}
       <div className="gcol">
         <div>
-          <Section titre={cadre.entreprise}>
+          <Section titre={cadre.entreprise} picto="folder" teinte="t-or">
             <div className="card">
               {adresseEntreprise ? <p className="ligne-adr">{adresseEntreprise}</p> : null}
               <p className="suite-l">
@@ -389,7 +402,7 @@ export function Compte({
             </div>
           </Section>
           {responsable && personnes ? (
-            <Section titre="Les personnes de l’espace">
+            <Section titre="Les personnes de l’espace" picto="user" teinte="t-prune">
               {actionRevue ? (
                 <Bandeau
                   ton="neu"
@@ -419,7 +432,7 @@ export function Compte({
               <QuiPeutQuoi ouvert={droitsOuverts} />
             </Section>
           ) : (
-            <Section titre="Mon rôle">
+            <Section titre="Mon rôle" picto="shield" teinte="t-prune">
               <div className="card">
                 <Etiquette ton="neu" picto={responsable ? "shield" : "user"}>
                   {LIBELLE_ROLE[cadre.role]}
@@ -428,7 +441,7 @@ export function Compte({
               <QuiPeutQuoi ouvert={droitsOuverts} />
             </Section>
           )}
-          <Section titre="Une autre entreprise">
+          <Section titre="Une autre entreprise" picto="link">
             <div className="card">
               <p className="m">
                 Vous suivez une autre entreprise&nbsp;?{" "}
@@ -440,7 +453,7 @@ export function Compte({
           </Section>
         </div>
         <div className="col-d fixe">
-          <Section titre="Mon profil">
+          <Section titre="Mon profil" picto="user" teinte="t-peche">
             <div className="card">
               <dl className="dl">
                 <div>
@@ -459,7 +472,7 @@ export function Compte({
               </p>
             </div>
           </Section>
-          <Section titre="Mes données">
+          <Section titre="Mes données" picto="shield" teinte="t-vert">
             <div className="card">
               <p className="m">
                 Pour obtenir une copie de vos données ou demander leur suppression, écrivez à
@@ -474,7 +487,7 @@ export function Compte({
               </div>
             </div>
           </Section>
-          <Section titre="Mes connexions">
+          <Section titre="Mes connexions" picto="out">
             <div className="card">
               {actionDeconnexion}
               <div className="suite-l">{actionDeconnexionPartout}</div>

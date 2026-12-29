@@ -1,7 +1,7 @@
 /** Page d'une prestation : la frise, ce que le client a à faire, la suite, le contact, les documents. */
 import type { ReactNode } from "react";
 
-import { EtiquetteStatut } from "./CartePrestation";
+import { EtiquetteStatut, pictoDuType, TEINTE_TYPE } from "./CartePrestation";
 import { ChassisClient } from "./ChassisClient";
 import { EtiquetteDocument, MentionRemplacement, TitreDocument } from "./LigneDocument";
 import { Etiquette, LienAction } from "./Elements";
@@ -44,9 +44,21 @@ export interface PrestationProps {
 /** Au-delà, la frise reste à la verticale : elle ne tient plus sur une ligne. */
 const MAX_EN_LIGNE = 4;
 
+/** Le dernier mot du libellé porte l'italique d'accent ; un libellé d'un seul mot reste droit. */
+function TitreAccent({ texte }: { texte: string }) {
+  const coupe = texte.lastIndexOf(" ");
+  if (coupe < 0) return texte;
+  return (
+    <>
+      {texte.slice(0, coupe + 1)}
+      <em className="acc">{texte.slice(coupe + 1)}</em>
+    </>
+  );
+}
+
 function Frise({ etapes }: { etapes: readonly EtapeFrise[] }) {
   return (
-    <div className="card cadre">
+    <div className="cadre">
       <ol className={etapes.length <= MAX_EN_LIGNE ? "fr h" : "fr"} aria-label="Les étapes">
         {etapes.map((e, i) => (
           <li
@@ -149,13 +161,22 @@ export function Prestation({
   const avecRestitution = type === "formation" && terminee && cadre.role !== "facturation";
   return (
     <ChassisClient cadre={cadre} courant="accueil" sousPage>
-      <header className="pt pp">
+      <header className={`pt pp ${TEINTE_TYPE[type]}`}>
         <a className="retour" href={cadre.liens.accueil}>
           <Picto nom="chev" /> Accueil
         </a>
-        {numero ? <span className="type ref">{`N°\u00a0${numero}`}</span> : null}
-        <h1>{libelle}</h1>
-        <EtiquetteStatut statut={statut} />
+        <div className="pari">
+          <div className="pari-tx">
+            {numero ? <span className="type ref">{`N°\u00a0${numero}`}</span> : null}
+            <h1>
+              <TitreAccent texte={libelle} />
+            </h1>
+            <EtiquetteStatut statut={statut} />
+          </div>
+          <span className="pari-p" aria-hidden="true">
+            <Picto nom={pictoDuType(type)} />
+          </span>
+        </div>
       </header>
       <div className="pp-g">
         <div className="g-l">
