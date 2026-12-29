@@ -63,7 +63,8 @@ describe("feuille du nouveau dessin de la console", () => {
       return 0.2126 * r + 0.7152 * v + 0.0722 * b;
     };
     const texte = /--color-admin-warning: (#[0-9a-f]{6});/.exec(css)![1]!;
-    for (const fond of ["#ffffff", "#f0e9da"])
+    const fonds = ["#ffffff", "#f0e9da"]; // hex-ok: fonds mesurés par l'essai de contraste
+    for (const fond of fonds)
       expect((lum(fond) + 0.05) / (lum(texte) + 0.05), fond).toBeGreaterThanOrEqual(4.5);
   });
 
