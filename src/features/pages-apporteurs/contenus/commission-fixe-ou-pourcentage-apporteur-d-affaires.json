@@ -4,7 +4,7 @@
   "description": "Forfait ou pourcentage pour un apporteur d'affaires : ce que chaque calcul permet de prévoir, et sur quelle vente chacun porte chez Axion-IA.com.",
   "h1": "Commission fixe ou pourcentage : laquelle choisir ?",
   "h1Accent": "pourcentage",
-  "accroche": "Comparer un forfait et un pourcentage embrouille souvent : ici chaque calcul s'applique à une vente différente.",
+  "accroche": "Les calculs vous donnent le tournis, et cela se comprend. Installez-vous, nous les regardons ensemble, avec des mots de tous les jours.",
   "reponse": "Aucune n'est meilleure en soi : le forfait se connaît d'avance, le pourcentage suit la taille de la vente. Chez Axion-IA.com les deux existent, chacun sur une vente différente, et vous n'avez pas à choisir.",
   "fil": "Forfait ou pourcentage",
   "misAJour": "2026-12-27",
@@ -231,14 +231,14 @@
   "vitrine": {
     "intertitre": "Forfait ou part de la vente : lequel ?",
     "accent": "lequel",
-    "espace": "Selon la nature de la vente, l'espace détaille la grille applicable et le suivi de l'entreprise que vous avez déclarée.",
-    "pageWeb": "Quel que soit le calcul, la page web présente au dirigeant la même personne : vous, avec votre prénom et votre ville.",
+    "espace": "Pas besoin de calepin : dans l'espace personnel, chaque dirigeant présenté a sa ligne, et vous lisez l'étape atteinte à tête reposée.",
+    "pageWeb": "Avant de parler argent, votre contact découvre qui lui parle : sa question peut partir depuis la page web qui porte votre prénom.",
     "carte": "Une seule carte à imprimer suffit, que la conversation porte sur la Journée IA ou sur une automatisation ensuite."
   },
   "premierClient": {
     "intertitre": "Comment passer du calcul au concret ?",
     "accent": "au concret",
-    "connaissances": "Montrez le flyer de La Journée IA à une connaissance qui dirige une PME. Un prix unique, une journée : l'offre se comprend vite.",
+    "connaissances": "La gérante de la salle de sport où vous allez le samedi se plaint de ses plannings : tendez-lui un flyer en reprenant votre sac.",
     "visites": "Une entreprise visitée peut choisir la journée, puis une mise en place. Présentez les deux flyers et laissez le dirigeant comparer."
   },
   "questionsIntertitre": "Quels détails font la différence au moment de compter ?",
@@ -339,12 +339,19 @@
   "appel": {
     "intertitre": "Un de vos contacts aurait-il besoin des deux ?",
     "accent": "des deux",
-    "texte": "Prenez rendez-vous : nous lisons les deux calculs ensemble, contrat à portée de main."
+    "texte": "Prenons rendez-vous et posons le barème entre nous. Vous repartirez en sachant ce que chaque vente déclenche, et nous saurons qui vous êtes."
   },
   "avantages": ["deux-commissions", "contrat-lisible"],
   "challenges": {
     "intertitre": "Les challenges changent-ils le forfait ?",
     "accent": "challenges",
     "texte": "Le calcul reste le même, et une prime peut venir en plus, selon le règlement. Chaque challenge publie ses dates et compte les Journées IA facturées puis payées ; vous participez si vous le souhaitez."
+  },
+  "ambiance": {
+    "intertitre": "Les chiffres, on en parle sans chichis ?",
+    "accent": "chichis",
+    "parler": "Une ligne du barème vous paraît obscure ? Dites-le sans gêne. Nous préférons la reformuler plutôt que vous laisser deviner dans votre coin.",
+    "avancer": "Votre voisin imprimeur s'interroge sur l'IA : vous faites les présentations, nous lui expliquons les offres, et chacun sait quel calcul s'applique.",
+    "simples": "Forfait ou pourcentage, vous n'avez rien à trancher. Parlez de nous comme vous en avez envie, la vente décide du reste."
   }
 }

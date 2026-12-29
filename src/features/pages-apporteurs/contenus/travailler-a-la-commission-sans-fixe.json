@@ -4,7 +4,7 @@
   "description": "Le quotidien d'un indépendant payé à la commission : le rythme entre présentation et paiement, la liberté gardée et les règles du contrat.",
   "h1": "Travailler à la commission, sans fixe : comment faire ?",
   "h1Accent": "commission",
-  "accroche": "Des rentrées d'argent irrégulières inquiètent quand on avance sans fixe : un cadre clair aide à suivre chaque présentation.",
+  "accroche": "Liberté et franchise vont bien ensemble : venez comme vous êtes, avec vos attentes et vos doutes.",
   "reponse": "En travaillant à votre rythme : votre commission naît quand le client présenté a payé toute sa facture. Entre-temps, vous gardez vos horaires, vos autres activités et le choix de vos contacts.",
   "fil": "Sans fixe",
   "misAJour": "2026-12-27",
@@ -223,14 +223,14 @@
   "vitrine": {
     "intertitre": "Comment suivre vos présentations en attente ?",
     "accent": "attente",
-    "espace": "Devis, réflexion, paiement : consultez votre espace pour situer vos entreprises pendant que vous menez vos autres affaires.",
-    "pageWeb": "Même quand vous êtes occupé ailleurs, votre page reste consultable par un dirigeant qui repense à votre échange.",
+    "espace": "Entre la présentation et le règlement, pas besoin de deviner : un espace personnel vous laisse suivre chaque dossier à mesure qu'il avance.",
+    "pageWeb": "Vous êtes pris par un autre chantier ? Votre page reste là, avec votre prénom, pour le gérant qui repense à vous et veut écrire.",
     "carte": "Aux périodes calmes, distribuez à votre rythme la carte à imprimer auprès des relations que vous choisissez."
   },
   "premierClient": {
     "intertitre": "Par quels dirigeants commencer vos visites ?",
     "accent": "commencer vos visites",
-    "connaissances": "Appuyez-vous d'abord sur les dirigeants qui vous connaissent. Un flyer remis à une personne de confiance reçoit une réponse plus franche.",
+    "connaissances": "Le samedi, au bord du terrain de foot, un papa parle de son atelier. Bavardez, puis confiez-lui un flyer avant le coup de sifflet.",
     "visites": "Tenez un rythme régulier de visites, les mêmes jours si possible. Préparez un parcours, prenez une poignée de flyers et notez chaque échange."
   },
   "questionsIntertitre": "Comment s'organiser quand on est payé à la commission ?",
@@ -354,12 +354,19 @@
   "appel": {
     "intertitre": "Ce fonctionnement vous paraît-il fait pour vous ?",
     "accent": "vous",
-    "texte": "Prenez rendez-vous pour parler de votre rythme et lire le contrat avant de signer."
+    "texte": "Parlons de votre rythme lors d'un rendez-vous, cartes sur table. La commission dépend du paiement du client : mieux vaut le savoir avant."
   },
   "avantages": ["liberte", "paiement", "arret-libre"],
   "challenges": {
     "intertitre": "Sans fixe, que peuvent ajouter les challenges ?",
     "accent": "challenges",
     "texte": "Payé au résultat, vous pouvez ajouter une prime à vos commissions : choisissez un challenge, lisez son règlement et ses dates dans l'espace, puis participez à votre rythme."
+  },
+  "ambiance": {
+    "intertitre": "Sans fixe, mais pas sans compagnie ?",
+    "accent": "compagnie",
+    "parler": "Les périodes calmes font réfléchir. Dites-nous ce qui vous inquiète, nous vous parlons du contrat tel qu'il est écrit.",
+    "avancer": "Un jour creux, vous parlez IA avec le directeur d'une société de nettoyage. Il accepte un contact, et nous travaillons pendant que vous vaquez ailleurs.",
+    "simples": "Vos horaires, vos autres activités, vos priorités : tout reste à vous. Présentez quand le cœur et l'occasion y sont."
   }
 }

@@ -4,7 +4,7 @@
   "description": "Apports, ristournes, assemblée : les sujets à aborder avec la direction d'une coopérative agricole, et ceux à laisser au conseil.",
   "h1": "Comment présenter La Journée IA à une coopérative agricole ?",
   "h1Accent": "coopérative",
-  "accroche": "Apports, ristournes, assemblée : la direction d'une coopérative croule sous les suivis, et votre réseau peut l'atteindre.",
+  "accroche": "Vous avez les bottes près des champs et l'oreille des adhérents. Venez, on a des choses à se dire.",
   "reponse": "Abordez le lien avec les adhérents : leurs apports, leurs ristournes, leur assemblée. La direction est votre point d'entrée, et elle saura quand le conseil doit être consulté.",
   "fil": "Auprès d'une coopérative",
   "misAJour": "2026-12-27",
@@ -279,8 +279,8 @@
   "vitrine": {
     "intertitre": "Comment présenter la coopérative à votre tour ?",
     "accent": "coopérative",
-    "espace": "Quand la direction est partante, vous enregistrez la coopérative dans votre espace personnel et conservez la trace de votre échange.",
-    "pageWeb": "Avant le prochain conseil, la direction peut partager votre page web pour dire qui propose ce contact.",
+    "espace": "La décision se prend à plusieurs et demande de la patience : suivez-la depuis votre espace personnel, coopérative par coopérative, sans harceler personne.",
+    "pageWeb": "Un administrateur curieux demande qui vous êtes ? Votre prénom en haut d'une page web répond pour vous, et lui offre de quoi vous joindre.",
     "carte": "Au dépôt comme au champ, une carte à imprimer évite de dicter vos coordonnées entre deux livraisons."
   },
   "challenges": {
@@ -288,10 +288,17 @@
     "accent": "coopératives",
     "texte": "Conseillers, fournisseurs ou voisins d'une coopérative : un challenge se suit à votre rythme. Les Journées IA facturées puis payées comptent, une prime peut compléter la commission, et le règlement figure dans votre espace."
   },
+  "ambiance": {
+    "intertitre": "La coopération, ça vous parle aussi ?",
+    "accent": "coopération",
+    "parler": "Conseil, direction, adhérents : vous ne savez pas par quel bout commencer ? Dessinez-nous le paysage, nous prenons le temps d'écouter.",
+    "avancer": "Sur le pont-bascule, un adhérent évoque les ristournes à recalculer. Vous en touchez un mot à la direction, et nous venons expliquer.",
+    "simples": "Parlez comme au marché, sans costume ni argumentaire. Si la moisson occupe tout le monde, la conversation peut très bien attendre."
+  },
   "premierClient": {
     "intertitre": "Qui rencontrer dans une coopérative ?",
     "accent": "coopérative",
-    "connaissances": "Un adhérent de votre entourage peut vous indiquer la bonne personne. Confiez-lui un flyer ou accompagnez-le à la prochaine réunion.",
+    "connaissances": "À la fête du village, votre cousin adhérent vous présente la directrice près de la buvette. Laissez-lui un flyer et prenez des nouvelles de la récolte.",
     "visites": "Allez au siège plutôt qu'au dépôt. Demandez la direction, évoquez les échanges avec les adhérents et laissez le flyer de l'audit IA."
   },
   "questionsIntertitre": "Une coopérative vous intéresse, par où commencer ?",
@@ -442,7 +449,7 @@
   "appel": {
     "intertitre": "Une coopérative de votre campagne manque-t-elle de bras au bureau ?",
     "accent": "bureau",
-    "texte": "Prenez rendez-vous avec nous. Nous vous aiderons à préparer la première phrase à dire à sa direction."
+    "texte": "Parlez-nous de cette coopérative et de votre lien avec elle. En rendez-vous, on se découvre, puis on prépare ensemble votre entrée en matière."
   },
   "droit": [
     {

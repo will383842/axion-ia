@@ -4,7 +4,7 @@
   "description": "Apporteur d'affaires : ce que contient La Journée IA, à quelles entreprises la proposer partout en France et quoi dire au dirigeant.",
   "h1": "Qu'est-ce que vous recommandez avec La Journée IA ?",
   "h1Accent": "recommandez",
-  "accroche": "Recommander une offre qu'on peine à résumer met mal à l'aise, et la conversation retombe avant le moindre intérêt.",
+  "accroche": "Une journée chez eux, avec leurs équipes et leurs dossiers : voilà une idée que vous pouvez partager le cœur léger.",
   "reponse": "Vous recommandez une journée sur place où Axion-IA.com examine le travail le matin et forme les équipes l'après-midi. Elle s'adresse aux entreprises, aux associations, aux collectivités et aux administrations.",
   "fil": "La Journée IA à recommander",
   "publieLe": "2026-12-27",
@@ -233,14 +233,14 @@
   "vitrine": {
     "intertitre": "Avec quoi montrer La Journée IA ?",
     "accent": "La Journée IA",
-    "espace": "Choisissez dans l'espace personnel la fiche à remettre au dirigeant, puis déclarez son entreprise lorsqu'il est d'accord.",
-    "pageWeb": "Le matin sur le travail, l'après-midi avec les équipes : votre page web appuie ces explications à votre place.",
+    "espace": "Une fois le dirigeant d'accord, son entreprise apparaît dans votre espace personnel, et vous suivez son avancée sans avoir à interroger qui que ce soit.",
+    "pageWeb": "Si les mots vous manquent sur le trottoir, donnez l'adresse de votre page web : on vous y reconnaît à votre prénom, et l'on vous écrit.",
     "carte": "Une simple carte à imprimer permet au curieux de scanner le QR et de lire votre page quand il veut."
   },
   "premierClient": {
     "intertitre": "Comment montrer La Journée IA en deux minutes ?",
     "accent": "deux minutes",
-    "connaissances": "Le recto donne l'idée, le verso donne le contenu. Parcourez le flyer avec votre contact et laissez-le poser ses questions.",
+    "connaissances": "Le président de votre association de quartier cherche comment alléger le secrétariat ? Après la réunion, sur un coin de table, passez-lui le flyer.",
     "visites": "En visite, montrez le flyer avant de parler. Le dirigeant voit le programme, le prix et ce que son équipe en retire."
   },
   "questionsIntertitre": "Que répondre quand on vous interroge sur la journée ?",
@@ -372,11 +372,18 @@
   "appel": {
     "intertitre": "Envie de savoir comment en parler ?",
     "accent": "parler",
-    "texte": "Prenez rendez-vous pour voir les supports à transmettre tels quels autour de vous."
+    "texte": "Prenons un rendez-vous pour faire connaissance : vous découvrez la journée, les supports à transmettre, et nous découvrons les gens auxquels vous pensez."
   },
   "challenges": {
     "intertitre": "La Journée IA compte-t-elle aux challenges ?",
     "accent": "challenges",
     "texte": "C'est cette journée que comptent les challenges. Chaque règlement, avec ses dates, vous attend dans l'espace apporteur ; la prime vient après le paiement des clients et s'ajoute à votre commission."
+  },
+  "ambiance": {
+    "intertitre": "Vous recommandez, et ensuite, qui explique ?",
+    "accent": "explique",
+    "parler": "Avant d'en toucher un mot à quelqu'un, demandez-nous tout ce qui vous intrigue. Nous préférons une longue discussion à un doute qui traîne.",
+    "avancer": "À la sortie de la chorale, vous dites le matin et l'après-midi en une phrase. Nous détaillons le reste à la personne intéressée.",
+    "simples": "Vous n'avez rien à réciter. Si votre interlocuteur préfère parler jardinage, parlez jardinage, l'idée attendra une autre occasion."
   }
 }

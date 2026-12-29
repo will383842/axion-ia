@@ -5,7 +5,7 @@
   "description": "Chez Axion-IA.com, la société établit la facture à votre nom : autofacture, décompte, virement, TVA et cotisations, point par point.",
   "h1": "Comment facturer une commission d'apporteur d'affaires ?",
   "h1Accent": "facturer",
-  "accroche": "La facturation inquiète quand on débute, entre la peur de se tromper et celle de courir après son dû.",
+  "accroche": "La facture vous donne des sueurs froides, respirez. Nous la préparons à votre nom et nous vous expliquons tout.",
   "reponse": "Chez Axion-IA.com, vous n'écrivez pas la facture : la société l'établit à votre nom, c'est une autofacture. Elle est préparée quand le client a payé toute sa facture.",
   "chapo": "Voici quel document part, qui le fait et où le retrouver.",
   "fil": "Facturer sa commission",
@@ -280,14 +280,14 @@
   "vitrine": {
     "intertitre": "Où suivre vos commissions et factures ?",
     "accent": "commissions et factures",
-    "espace": "Ouvrez la rubrique des commissions dans l'espace personnel : vous y suivez ce qui découle des clients ayant réglé.",
-    "pageWeb": "En amont de toute facture, la page web à votre nom sert à faire connaître l'offre aux dirigeants concernés.",
+    "espace": "Avant même qu'il soit question de facture, votre espace personnel permet de suivre chaque présentation, du premier échange à la suite.",
+    "pageWeb": "Tout commence par une rencontre, pas par un bordereau : grâce à votre page web, les dirigeants savent où vous écrire.",
     "carte": "Rien à comptabiliser sur cette carte à imprimer : son QR conduit à votre page, premier pas vers un futur client."
   },
   "premierClient": {
     "intertitre": "Avant la première facture, quel premier client ?",
     "accent": "premier client",
-    "connaissances": "Un dirigeant de votre connaissance qui lit le flyer et accepte d'être présenté. La facture viendra après le paiement de sa journée.",
+    "connaissances": "Votre ancien professeur de dessin a ouvert une imprimerie artisanale : passez au vernissage de son atelier, et remettez-lui un flyer entre deux affiches.",
     "visites": "Tenez un tableau simple de vos visites : entreprise, date, flyer remis, réponse. Il vous servira aussi au moment de facturer."
   },
   "questionsIntertitre": "Autofacture et commission : que vérifient les apporteurs ?",
@@ -384,7 +384,7 @@
   "appel": {
     "intertitre": "Une question sur le circuit des factures ?",
     "accent": "factures",
-    "texte": "Prenez un rendez-vous pour relire ces articles du contrat avec nous."
+    "texte": "Voyons le circuit des factures de vive voix, en rendez-vous. Vous poserez vos questions de statut, à vérifier ensuite auprès de votre organisme compétent."
   },
   "avantages": [],
   "droit": [
@@ -399,5 +399,12 @@
     "intertitre": "Les challenges passent-ils par la facture ?",
     "accent": "challenges",
     "texte": "La prime d'un challenge peut s'ajouter à la commission. Son règlement et ses dates, publiés dans votre espace, disent quelles Journées IA facturées puis payées comptent. Participer reste libre, sans objectif imposé."
+  },
+  "ambiance": {
+    "intertitre": "La paperasse, on la démêle ensemble ?",
+    "accent": "démêle",
+    "parler": "Autofacture, TVA, mentions : un mot vous intrigue, écrivez-nous. Sur vos cotisations, nous vous renvoyons aussi vers les sources officielles.",
+    "avancer": "Votre ancienne voisine, gérante d'une agence de voyages, règle sa prestation en entier ; nous établissons alors le document, et vous le relisez.",
+    "simples": "Aucun talent de comptable n'est exigé pour parler de nous. Occupez-vous de la relation, et gardez un œil sur vos propres déclarations."
   }
 }

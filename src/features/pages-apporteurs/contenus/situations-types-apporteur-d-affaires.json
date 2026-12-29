@@ -4,7 +4,7 @@
   "description": "Six situations écrites comme des exemples : qui la personne connaît, ce qu'elle fait, ce qui suit. Un aperçu concret de l'apport d'affaires.",
   "h1": "À quoi ressemble l'activité d'un apporteur d'affaires ?",
   "h1Accent": "ressemble",
-  "accroche": "Vous hésitez faute d'imaginer vos journées : comparez des scénarios types et repérez celui qui ressemble à la vôtre.",
+  "accroche": "Chacun arrive avec sa vie, ses habitudes, ses gens : la vôtre nous intéresse autant que les scénarios.",
   "reponse": "Elle part d'une relation que vous avez déjà et d'un souci que ce contact vous confie. Six scénarios montrent ce chemin depuis des points de départ différents.",
   "fil": "Situations types",
   "misAJour": "2026-12-27",
@@ -169,8 +169,8 @@
   "vitrine": {
     "intertitre": "Quels supports pour chaque scénario ?",
     "accent": "supports",
-    "espace": "Commercial, consultant ou retraité, chacun déclare ses contacts et consulte ses commissions dans un espace personnel.",
-    "pageWeb": "Quel que soit votre scénario, une page porte votre nom et permet à la personne rencontrée de vous écrire.",
+    "espace": "Quel que soit le chemin suivi, chacun dispose d'un espace personnel aussi clair, où lire l'avancée des entreprises qu'il a signalées.",
+    "pageWeb": "Vos histoires diffèrent, la porte d'entrée reste simple : une page, votre prénom dessus, et la possibilité de vous écrire après votre échange.",
     "carte": "Entre réunion, travail et voisinage, la carte à imprimer accompagne la première question posée à un dirigeant."
   },
   "liens": [
@@ -191,17 +191,24 @@
   "appel": {
     "intertitre": "Et votre propre scénario, à quoi ressemble-t-il ?",
     "accent": "propre",
-    "texte": "Racontez-le lors d'un rendez-vous : vous saurez ensuite si l'activité s'ajoute simplement à vos journées."
+    "texte": "Venez nous raconter le scénario que personne n'a écrit. Le temps d'un rendez-vous, voyons ensemble où votre quotidien pourrait nous mener."
   },
   "challenges": {
     "intertitre": "Quels challenges derrière chaque scénario ?",
     "accent": "challenges",
     "texte": "Quel que soit le scénario qui vous ressemble, un challenge se suit librement : règlement et dates sont publiés dans l'espace, et la prime sur les Journées IA payées s'ajoute à la commission."
   },
+  "ambiance": {
+    "intertitre": "Et votre histoire à vous, alors ?",
+    "accent": "histoire",
+    "parler": "Aucun scénario ne vous ressemble vraiment ? Décrivez-nous vos journées, nous prendrons plaisir à y chercher les bonnes occasions.",
+    "avancer": "Une conversation de palier, un souci confié par un commerçant : vous faites le lien, nous apportons notre savoir-faire.",
+    "simples": "Lisez, comparez, rêvassez un peu. Vous n'avez pas à entrer dans une case pour être accueilli comme il faut."
+  },
   "premierClient": {
     "intertitre": "Quelle situation ressemble à la vôtre ?",
     "accent": "la vôtre",
-    "connaissances": "Un repas, une livraison, une réunion de club : chaque rencontre avec un dirigeant est une occasion de montrer un flyer.",
+    "connaissances": "Au kiosque, à la sortie du cours de danse, chez le pharmacien : un dirigeant se confie ? Sortez un flyer et poursuivez la discussion.",
     "visites": "Certains préfèrent partir en visite, une entreprise après l'autre. Les deux façons se mélangent très bien au fil des semaines."
   },
   "questionsIntertitre": "Quelles questions viennent devant ces scénarios ?",

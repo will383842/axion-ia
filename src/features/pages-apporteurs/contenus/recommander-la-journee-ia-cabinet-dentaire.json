@@ -4,7 +4,7 @@
   "description": "Agenda, fauteuils libres, stocks : de quoi parler à un cabinet dentaire sans jamais toucher au soin ni aux dossiers des patients.",
   "h1": "Comment présenter La Journée IA à un cabinet dentaire ?",
   "h1Accent": "dentaire",
-  "accroche": "Au fauteuil, vous entendez parler d'agenda troué sans oser conseiller : La Journée IA vous donne un sujet précis.",
+  "accroche": "Vous plaisantez volontiers avec la secrétaire en arrivant. Ce lien tout simple peut rendre service au cabinet.",
   "reponse": "Parlez du secrétariat et de l'intendance : l'agenda qui se troue, les commandes faites dans l'urgence. Laissez dehors le soin et les dossiers des patients, et dites-le avant tout le reste.",
   "fil": "Auprès d'un cabinet dentaire",
   "misAJour": "2026-12-27",
@@ -266,8 +266,8 @@
   "vitrine": {
     "intertitre": "Que dire du secrétariat au dentiste ?",
     "accent": "secrétariat",
-    "espace": "Dans votre espace, le cabinet se déclare avec ses coordonnées professionnelles, jamais avec la moindre donnée de patient.",
-    "pageWeb": "Entre deux rendez-vous, le praticien peut lire votre page web et décider s'il souhaite être contacté.",
+    "espace": "Rien sur les patients, seulement des coordonnées professionnelles : l'espace personnel vous permet de suivre tranquillement chaque cabinet dont vous nous avez parlé.",
+    "pageWeb": "Le soir, blouse rangée, le praticien a tout loisir de lire votre page, signée de votre prénom, et d'y laisser un mot.",
     "carte": "Posez à l'accueil une carte à imprimer au code QR, que l'assistante pourra remettre au praticien."
   },
   "challenges": {
@@ -275,10 +275,17 @@
     "accent": "dentistes",
     "texte": "Si votre métier vous mène auprès de praticiens, un challenge peut récompenser vos Journées IA facturées puis payées. Une prime peut s'ajouter à la commission, selon le règlement et les dates affichés dans l'espace."
   },
+  "ambiance": {
+    "intertitre": "Prêt à nous montrer votre sourire ?",
+    "accent": "sourire",
+    "parler": "Une hésitation avant d'aborder le sujet à l'accueil ? Venez nous en parler, on vous écoute et on cherche les mots avec vous.",
+    "avancer": "L'agenda se troue un matin de pluie, la secrétaire râle gentiment. Vous notez, vous demandez qui gère, puis nous prenons le relais.",
+    "simples": "Vous restez patient, voisin ou ami du praticien. Aucun discours à apprendre, et les soins comme les dossiers restent hors sujet."
+  },
   "premierClient": {
     "intertitre": "Quand voir un praticien occupé ?",
     "accent": "occupé",
-    "connaissances": "Votre propre dentiste est un bon début. Après votre rendez-vous, remettez le flyer et proposez d'en reparler au calme.",
+    "connaissances": "Au portail de l'école, ce papa dentiste vous raconte ses commandes passées dans l'urgence. Sortez un flyer du sac et parlez-en en attendant les enfants.",
     "visites": "Passez à l'accueil hors des heures de soins et demandez qui gère le cabinet. Dans un centre dentaire, le flyer va au directeur."
   },
   "questionsIntertitre": "Que se demande-t-on avant un cabinet dentaire ?",
@@ -418,7 +425,7 @@
   "appel": {
     "intertitre": "Un praticien vous a-t-il parlé de son agenda ?",
     "accent": "agenda",
-    "texte": "Prenez rendez-vous avec nous : nous verrons ensemble si ce souci relève du bureau, et donc de cette journée."
+    "texte": "Prenons rendez-vous pour faire connaissance. Vous nous racontez ce qui coince au secrétariat, et nous regardons si cela relève bien de l'organisation du cabinet."
   },
   "droit": [
     {

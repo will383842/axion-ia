@@ -4,7 +4,7 @@
   "description": "Industrie, transport, vigne, cabinets : partez du milieu que vous connaissez pour choisir les questions à poser à un dirigeant.",
   "h1": "Dans quel secteur connaissez-vous des dirigeants ?",
   "h1Accent": "secteur",
-  "accroche": "Vous avez beaucoup de relations sans savoir quel secteur viser : partez du métier dont vous comprenez les journées.",
+  "accroche": "Boulangerie, garage, mairie ou cabinet : quel que soit votre coin de métier, vous avez votre place parmi nous.",
   "reponse": "Choisissez le milieu où vous avez travaillé, acheté ou rendu service. Chaque page de métier propose des questions à poser et des exemples types à montrer.",
   "fil": "Par secteur d'activité",
   "misAJour": "2026-12-27",
@@ -211,8 +211,8 @@
   "vitrine": {
     "intertitre": "Un secteur choisi, et ensuite ?",
     "accent": "ensuite",
-    "espace": "Atelier, cabinet ou mairie : votre espace réunit les structures que vous déclarez, quel que soit leur milieu.",
-    "pageWeb": "Montrez à un dirigeant de votre milieu une page à votre nom, plus simple qu'un long discours sur l'IA.",
+    "espace": "Artisans, commerces, associations : l'espace personnel range tout ce beau monde au même endroit et vous dit où chaque présentation est arrivée.",
+    "pageWeb": "Chaque milieu a ses habitudes, mais votre page reste la même : votre prénom en tête, et de quoi vous écrire pour le responsable curieux.",
     "carte": "Dans une réunion de filière ou d'association, la carte à imprimer donne une raison simple de reprendre contact."
   },
   "liens": [
@@ -249,17 +249,24 @@
   "appel": {
     "intertitre": "Vous avez un milieu en tête, mais aucun nom ?",
     "accent": "milieu",
-    "texte": "Prenez rendez-vous pour y voir clair : nous cherchons avec vous quels contacts ont du sens."
+    "texte": "Racontez-nous l'univers où vous vous sentez chez vous. Pendant le rendez-vous, nous cherchons ensemble les visages auxquels vous pensez déjà."
   },
   "challenges": {
     "intertitre": "Quel secteur vous mènera vers un challenge ?",
     "accent": "secteur",
     "texte": "Industrie, vigne ou services : tous les milieux comptent de la même façon pour la prime d'un challenge. Une Journée IA payée y vaut autant dans un atelier que dans un bureau."
   },
+  "ambiance": {
+    "intertitre": "Quel est votre terrain familier ?",
+    "accent": "familier",
+    "parler": "Parlez-nous du milieu que vous connaissez, avec ses mots à lui. Nous adorons apprendre comment on travaille chez les autres.",
+    "avancer": "Vous reconnaissez au premier coup d'œil une cuisine débordée. Vous en parlez au restaurateur, et nous prenons le relais sur l'IA.",
+    "simples": "Inutile de tout savoir sur un secteur. Ce que vous avez vu, entendu, vécu suffit pour démarrer une conversation sincère."
+  },
   "premierClient": {
     "intertitre": "Quel secteur visiter en premier ?",
     "accent": "en premier",
-    "connaissances": "Celui où vous avez travaillé ou acheté. Vous connaissez les habitudes du métier, et votre contact lira le flyer avec confiance.",
+    "connaissances": "Chez le coiffeur, au marché, à la salle de sport : où croisez-vous des gens du métier ? Laissez un flyer et demandez leur avis.",
     "visites": "Concentrez-vous sur une seule activité pendant quelques semaines. Vos visites se ressemblent, votre discours s'affine, vos flyers tombent juste."
   },
   "questionsIntertitre": "Comment choisir le secteur à prospecter ?",

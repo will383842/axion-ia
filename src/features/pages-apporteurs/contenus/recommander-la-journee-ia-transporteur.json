@@ -4,7 +4,7 @@
   "description": "Coût d'une tournée, attentes non facturées, réception au quai : trois exemples types pour recommander La Journée IA à un transporteur.",
   "h1": "Comment recommander La Journée IA à un transporteur ?",
   "h1Accent": "transporteur",
-  "accroche": "Vous croisez des transporteurs sans savoir quoi leur proposer : partez de l'attente à quai, qu'ils connaissent bien.",
+  "accroche": "Vous avez déjà partagé un café au dépôt à l'aube. La route avec nous commence aussi simplement.",
   "reponse": "Interrogez l'exploitant sur ce qui lui coûte sans apparaître sur ses factures, comme l'attente à quai. S'il veut creuser, présentez-le à Axion-IA.com, qui se charge de tout détailler.",
   "fil": "Auprès d'un transporteur",
   "misAJour": "2026-12-27",
@@ -270,8 +270,8 @@
   "vitrine": {
     "intertitre": "Du quai au rendez-vous, quels appuis ?",
     "accent": "appuis",
-    "espace": "Depuis l'espace qui vous est réservé, déclarez l'entreprise de transport dès que l'exploitant veut creuser la question.",
-    "pageWeb": "L'exploitant lit entre deux plannings une page portant votre nom, puis vous écrit quand ses camions sont partis.",
+    "espace": "Au bureau ou sur la route, un téléphone suffit pour ouvrir votre espace personnel et regarder comment avancent les transporteurs signalés.",
+    "pageWeb": "Une fois les tournées lancées, l'exploitant s'assoit, lit la page consacrée à vous, prénom en tête, et répond depuis son poste.",
     "carte": "Au dépôt, tendez une carte à imprimer : le code QR mène le responsable logistique droit vers votre présentation."
   },
   "liens": [
@@ -320,17 +320,24 @@
   "appel": {
     "intertitre": "Un transporteur vous a-t-il confié un souci ?",
     "accent": "souci",
-    "texte": "Prenez rendez-vous pour le décrire. Vous verrez avec nous s'il relève de cette journée."
+    "texte": "Qui est ce transporteur que vous appréciez ? Décrivez-le-nous en rendez-vous, et profitons-en pour voir si le courant passe entre nous."
   },
   "challenges": {
     "intertitre": "Un challenge sur la route des transporteurs ?",
     "accent": "transporteurs",
     "texte": "Les challenges mensuels ajoutent un but à vos présentations : des exploitants qui paient leur Journée IA, une période connue d'avance et une prime en plus de vos commissions."
   },
+  "ambiance": {
+    "intertitre": "On fait un bout de route ensemble ?",
+    "accent": "route",
+    "parler": "Au volant de vos réflexions, un détail vous chiffonne ? Garez-vous et écrivez-nous, nous prendrons le temps de vous lire.",
+    "avancer": "Le camion patiente à quai, l'exploitant tapote sa montre. Vous lui parlez de nous, et s'il veut creuser, nous détaillons tout.",
+    "simples": "Parlez franchement, comme entre gens du quai. Quand les tournées s'enchaînent, mieux vaut un salut et repasser plus tard."
+  },
   "premierClient": {
     "intertitre": "Comment joindre un transporteur sur place ?",
     "accent": "sur place",
-    "connaissances": "Vous expédiez des marchandises ? Votre transporteur vous connaît. Demandez l'exploitant, puis le dirigeant, et donnez le flyer.",
+    "connaissances": "Le déménageur qui a porté votre piano est devenu un copain de pétanque. Entre deux boules, sortez un flyer et demandez comment vont ses plannings.",
     "visites": "Les transporteurs se regroupent près des axes routiers. Passez au bureau d'exploitation après le départ des camions, un flyer à la main."
   },
   "questionsIntertitre": "Que demander avant de voir un exploitant ?",

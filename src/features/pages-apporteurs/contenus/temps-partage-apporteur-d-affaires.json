@@ -5,7 +5,7 @@
   "description": "DAF, DRH ou directeur commercial à temps partagé : présenter une entreprise suivie de près, sans confondre mission et recommandation.",
   "h1": "DAF ou DRH à temps partagé : devenir apporteur d'affaires ?",
   "h1Accent": "apporteur",
-  "accroche": "Entre deux clôtures, vous voyez les tâches qui se répètent chez vos clients sans pouvoir les traiter : présentez qui s'en charge.",
+  "accroche": "Vous partagez votre temps entre plusieurs maisons : gardez-en un instant pour faire notre connaissance.",
   "reponse": "Oui, avec un SIREN actif, pour les entreprises que vous suivez en indépendant. Celles qui vous emploient comme salarié, et leurs contacts, restent en dehors de vos présentations.",
   "chapo": "DAF, DRH ou directeur commercial à temps partagé : vous voyez l'entreprise depuis sa direction.",
   "fil": "Temps partagé",
@@ -272,14 +272,14 @@
   "vitrine": {
     "intertitre": "Quels appuis hors de vos livrables ?",
     "accent": "livrables",
-    "espace": "Dans votre espace, vous saisissez le SIRET à part de votre mission, sans rien dévoiler des comptes du client.",
-    "pageWeb": "La direction distingue votre fonction de votre recommandation grâce à une page établie à votre propre nom.",
+    "espace": "Les comptes de vos clients restent chez eux. Votre espace ne retient que les sociétés signalées en indépendant et le point où elles en sont.",
+    "pageWeb": "Avec la page à votre prénom, la direction distingue aisément votre mission de votre conseil amical, puis vous écrit à part si elle le veut.",
     "carte": "Pour les entreprises suivies en indépendant, une carte à imprimer annonce ce second rôle sans ambiguïté."
   },
   "premierClient": {
     "intertitre": "Auquel de vos dirigeants en parler ?",
     "accent": "vos dirigeants",
-    "connaissances": "Pensez aux dirigeants que vous connaissez en dehors de vos missions. Autour d'un café, remettez-leur le flyer de l'audit IA et laissez-les juger.",
+    "connaissances": "Dans un réseau de décideurs, un imprimeur que vous n'accompagnez pas évoque ses devis. Prenez un verre ensemble et remettez-lui un flyer.",
     "visites": "Dans les réseaux de dirigeants, vous rencontrez des entreprises que vous n'accompagnez pas. Allez les voir et laissez un flyer, en toute transparence."
   },
   "questionsIntertitre": "Que se demande un cadre à temps partagé ?",
@@ -415,12 +415,19 @@
   "appel": {
     "intertitre": "Une de vos entreprises vous vient à l'esprit ?",
     "accent": "esprit",
-    "texte": "Prenez rendez-vous pour vérifier ensemble que rien ne s'y oppose."
+    "texte": "Accordons nos agendas pour un rendez-vous de découverte. Passez avant en revue vos lettres de mission, surtout les clauses de loyauté et de confidentialité."
   },
   "avantages": [],
   "challenges": {
     "intertitre": "Des challenges pour un cadre à temps partagé ?",
     "accent": "temps partagé",
     "texte": "Entre deux clôtures et deux sites, un challenge reste au choix : son règlement et ses dates sont dans l'espace, une prime peut s'ajouter à la commission sur les Journées IA payées."
+  },
+  "ambiance": {
+    "intertitre": "Un regard de l'intérieur, ça compte ?",
+    "accent": "regard",
+    "parler": "Entre confidences et tableaux, votre rôle demande du tact. Parlez-nous de vos scrupules, nous les prenons très au sérieux.",
+    "avancer": "Une dirigeante s'agace des relances manuelles. Hors de tout emploi salarié, vous la présentez avec son accord, nous étudions.",
+    "simples": "Restez la personne discrète que l'on connaît. Une recommandation se fait ouvertement, ou bien elle attend, voilà tout."
   }
 }

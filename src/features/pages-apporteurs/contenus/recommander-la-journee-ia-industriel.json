@@ -4,7 +4,7 @@
   "description": "Chiffrage, réclamations, matières : trois exemples types d'atelier pour recommander La Journée IA à un industriel sans parler de technique.",
   "h1": "Comment recommander La Journée IA à un industriel ?",
   "h1Accent": "industriel",
-  "accroche": "Un devis chiffré au jugé, un défaut qui revient : vous l'entendez à l'usine sans avoir de solution à proposer.",
+  "accroche": "Vous connaissez le badge, le parking et le café de l'usine. Nous, nous aimerions bien vous connaître.",
   "reponse": "Partez d'un accroc que l'atelier connaît bien, comme un devis chiffré au jugé ou un défaut qui revient. Puis proposez au dirigeant d'être présenté à Axion-IA.com, sans lui expliquer la technique.",
   "fil": "Auprès d'un industriel",
   "misAJour": "2026-12-27",
@@ -221,8 +221,8 @@
   "vitrine": {
     "intertitre": "Quel accroc d'usine raconter au dirigeant ?",
     "accent": "accroc",
-    "espace": "L'industriel accepte d'être présenté : notez son usine dans votre espace personnel, la technique reste à Axion-IA.com.",
-    "pageWeb": "Avec votre page web, le dirigeant d'usine sait qui le met en relation avant le premier appel.",
+    "espace": "Les décisions industrielles mûrissent à leur rythme : gardez un œil sur chacune des usines signalées depuis l'espace prévu pour vous.",
+    "pageWeb": "Avant d'accepter un appel, le directeur de site peut consulter la page qui vous présente sous votre prénom et demander des précisions par écrit.",
     "carte": "Dans l'atelier bruyant, une carte à imprimer remplace les explications et renvoie vers vous par code QR."
   },
   "challenges": {
@@ -230,10 +230,17 @@
     "accent": "challenges",
     "texte": "Vous fréquentez des usines comme fournisseur, consultant ou ancien salarié ? Participer à un challenge reste libre. Il porte sur les Journées IA facturées et payées, une prime peut s'ajouter, et vous lisez règlement et dates dans l'espace."
   },
+  "ambiance": {
+    "intertitre": "Des humains derrière les machines, chez nous ?",
+    "accent": "humains",
+    "parler": "Vous craignez de ne rien comprendre à l'IA ? Dites-le sans gêne, nous vous l'expliquons avec des mots ordinaires.",
+    "avancer": "Un devis part chiffré au jugé, le directeur grimace. Vous demandez s'il veut nous rencontrer, et la technique, c'est pour nous.",
+    "simples": "Ni blouse blanche ni grand discours. Vous posez la question quand elle vient, et un « pas maintenant » ne vexe personne."
+  },
   "premierClient": {
     "intertitre": "Comment rencontrer le dirigeant d'une usine ?",
     "accent": "d'une usine",
-    "connaissances": "Transporteur, sous-traitant, ancien salarié : cherchez qui, parmi vos proches, connaît la direction. Une recommandation avec un flyer passe mieux.",
+    "connaissances": "En covoiturage, votre ancienne collègue d'atelier raconte le défaut qui revient sur la ligne. Confiez-lui un flyer pour son directeur, sans forcer.",
     "visites": "À l'accueil du site, laissez une enveloppe au nom du dirigeant avec le flyer et votre carte. Repassez la semaine suivante."
   },
   "questionsIntertitre": "Présenter une usine : que faut-il savoir ?",
@@ -384,6 +391,6 @@
   "appel": {
     "intertitre": "Vous avez un industriel en tête ?",
     "accent": "industriel",
-    "texte": "Prenez rendez-vous avec le métier de son usine et le souci que vous avez entendu chez lui."
+    "texte": "Une usine vous trotte dans la tête ? Venez en rendez-vous, parlons de vous, de son métier et de la façon la plus naturelle de l'aborder."
   }
 }

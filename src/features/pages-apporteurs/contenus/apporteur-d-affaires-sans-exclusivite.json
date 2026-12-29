@@ -4,7 +4,7 @@
   "description": "Ce que dit la clause d'exclusivité du contrat d'Axion-IA.com, ce qu'elle vous laisse faire, ses limites, et comment lire cette clause ailleurs.",
   "h1": "Peut-on être apporteur d'affaires sans exclusivité ?",
   "h1Accent": "sans exclusivité",
-  "accroche": "Beaucoup d'offres vous enferment chez une seule société : ici, vos autres missions et vos clients restent les vôtres.",
+  "accroche": "Gardez vos autres activités, vos partenaires et vos habitudes. Nous serons heureux d'y avoir une petite place.",
   "reponse": "Oui chez Axion-IA.com : le contrat vous laisse exercer toute autre activité. Ce n'est pas le cas de toutes les offres, lisez donc la clause.",
   "fil": "Sans exclusivité",
   "misAJour": "2026-12-27",
@@ -254,8 +254,8 @@
   "vitrine": {
     "intertitre": "Voulez-vous garder toutes vos autres activités ?",
     "accent": "autres activités",
-    "espace": "Vos déclarations Axion-IA.com tiennent dans un espace distinct, sans rien changer aux outils de vos autres missions en cours.",
-    "pageWeb": "Cette activité se présente à part sur une page à votre nom, à côté de votre métier et de vos partenaires.",
+    "espace": "Parmi tous vos outils, l'espace personnel Axion-IA.com garde une place modeste, réservée au suivi des seuls dirigeants que vous nous avez fait connaître.",
+    "pageWeb": "Cette page web à votre prénom ne parle que de cette activité, ce qui évite à un dirigeant de la confondre avec vos autres cartes.",
     "carte": "La carte à imprimer pour Axion-IA.com s'ajoute à celles que vous distribuez déjà, sans en remplacer aucune."
   },
   "liens": [
@@ -280,7 +280,7 @@
   "appel": {
     "intertitre": "Avez-vous déjà d'autres cartes en main ?",
     "accent": "cartes",
-    "texte": "Prenez rendez-vous et parlez-nous de vos activités actuelles : nous regardons ensemble comment la clause s'applique."
+    "texte": "Venez nous dire avec qui vous travaillez déjà. Nous faisons connaissance en rendez-vous et regardons ensemble la clause qui vous laisse votre liberté."
   },
   "avantages": [],
   "challenges": {
@@ -288,10 +288,17 @@
     "accent": "primes",
     "texte": "Oui : porter d'autres cartes ne vous ferme aucun challenge. La Journée IA réglée par un client déclaré chez nous peut donner droit à une prime, en supplément de la commission. Son règlement daté se lit dans votre espace."
   },
+  "ambiance": {
+    "intertitre": "Libre comme avant, et avec nous ?",
+    "accent": "Libre",
+    "parler": "Une autre offre de votre catalogue semble proche de la nôtre ? Signalez-le, nous en discutons honnêtement plutôt que de laisser traîner le flou.",
+    "avancer": "Vous venez pour un contrat de téléphonie, le gérant enchaîne sur l'IA. Vous nous le présentez, puis chacun retourne à son métier.",
+    "simples": "Nous ne surveillons pas votre agenda. Travaillez avec qui vous voulez, et pensez à nous quand un dirigeant aborde le sujet."
+  },
   "premierClient": {
     "intertitre": "Où placer La Journée IA dans vos offres ?",
     "accent": "vos offres",
-    "connaissances": "Vous présentez déjà d'autres solutions à des dirigeants ? Ajoutez le flyer à votre pochette : il ouvre un sujet que vos autres offres ne couvrent pas.",
+    "connaissances": "La gérante de l'agence de voyages achète déjà une de vos solutions. À la prochaine visite, ajoutez notre flyer au dossier et demandez son avis.",
     "visites": "Pendant vos visites habituelles, terminez par une question sur l'IA. Un flyer laissé sur le bureau prolonge la discussion après votre départ."
   },
   "questionsIntertitre": "Quelles libertés vérifier avant de signer ?",

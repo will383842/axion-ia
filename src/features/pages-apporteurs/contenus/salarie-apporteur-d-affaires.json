@@ -5,7 +5,7 @@
   "description": "Garder son emploi et recommander La Journée IA : contrat de travail à relire, SIREN actif, et ce que vous ne pouvez pas présenter chez Axion-IA.com.",
   "h1": "Un salarié peut-il être apporteur d'affaires ?",
   "h1Accent": "salarié",
-  "accroche": "Vous voulez une activité à côté sans gêner votre employeur : commencez par relire votre contrat de travail.",
+  "accroche": "Vous avez un métier et la curiosité d'autre chose : bienvenue, on en discute calmement et sans brusquer personne.",
   "reponse": "Cela dépend d'abord de votre contrat de travail, à relire avant toute démarche. Du côté d'Axion-IA.com, un SIREN actif est demandé pour signer.",
   "chapo": "Que vous occupiez un poste commercial ou non, la question est la même : garder son emploi et ajouter une activité indépendante.",
   "fil": "Salarié et apport d'affaires",
@@ -254,14 +254,14 @@
   "vitrine": {
     "intertitre": "Comment rester clair avec votre emploi ?",
     "accent": "clair",
-    "espace": "Seules des entreprises étrangères à votre poste ont leur place dans l'espace où vous déclarez vos contacts personnels.",
-    "pageWeb": "Hors de vos heures de travail, partagez votre page avec des relations qui ne relèvent pas de votre employeur.",
+    "espace": "Sur votre temps libre, ouvrez l'espace personnel : les entreprises étrangères à votre poste que vous avez signalées y sont suivies, chacune à son étape.",
+    "pageWeb": "Votre prénom, une page, rien de plus compliqué. Un dirigeant de votre cercle privé y laisse son message, en dehors de vos heures de travail.",
     "carte": "Réservez la carte à imprimer à votre cercle privé, jamais aux clients que vous rencontrez pour votre poste."
   },
   "premierClient": {
     "intertitre": "Comment trouver un client en dehors du travail ?",
     "accent": "en dehors du travail",
-    "connaissances": "Pensez aux dirigeants que vous fréquentez hors du travail : sport, école, famille, voisinage. Le flyer se remet le soir ou le week-end.",
+    "connaissances": "Le voisin qui tient une menuiserie vous invite à un barbecue ? Après avoir relu votre contrat, glissez un flyer entre les grillades.",
     "visites": "Un jour de congé, visitez des entreprises qui ne sont ni clientes, ni concurrentes, ni partenaires de votre employeur. Un flyer suffit pour vous présenter."
   },
   "questionsIntertitre": "Que se demande un salarié avant de commencer ?",
@@ -371,7 +371,7 @@
   "appel": {
     "intertitre": "Vous avez un emploi et des contacts à part ?",
     "accent": "contacts",
-    "texte": "Prenez rendez-vous pour lire notre contrat ensemble, avant toute signature."
+    "texte": "Faisons connaissance en rendez-vous. Relisez auparavant votre contrat de travail, clause d'exclusivité comprise, et vérifiez ce que votre employeur autorise."
   },
   "avantages": [],
   "droit": [
@@ -398,5 +398,12 @@
     "intertitre": "Un challenge compatible avec votre emploi ?",
     "accent": "challenge",
     "texte": "Le soir ou le week-end, un challenge peut aussi compter : quand les entreprises que vous avez déclarées paient leur Journée IA, une prime, selon le règlement, peut compléter votre commission."
+  },
+  "ambiance": {
+    "intertitre": "Salarié, et curieux de nous découvrir ?",
+    "accent": "curieux",
+    "parler": "Avant tout, posez-nous vos questions, même les prudentes. Nous vous écoutons avec attention et nous vous disons les choses simplement.",
+    "avancer": "Au club de tennis, un partenaire de double parle de son entreprise. Si votre contrat le permet, vous le présentez, nous continuons.",
+    "simples": "Votre emploi passe d'abord, et c'est très bien ainsi. Si le moment n'est pas venu, vous attendez, sans la moindre gêne."
   }
 }

@@ -4,7 +4,7 @@
   "description": "Cavistes à relancer, saisonniers à réunir, coût d'une parcelle : parler à un domaine viticole du travail de bureau, au bon moment de l'année.",
   "h1": "Comment présenter La Journée IA à un viticulteur ?",
   "h1Accent": "viticulteur",
-  "accroche": "Vous connaissez des vignerons, mais aborder l'IA au chai semble délicat : entrez par les papiers qui s'accumulent.",
+  "accroche": "Vous connaissez le chemin du caveau et le prénom du chien. Voilà une belle façon d'arriver chez nous.",
   "reponse": "Entre la vigne et la cave, il reste peu de temps pour suivre les commandes, réunir l'équipe et lire ses chiffres. Entrez par ce travail de bureau, à une période où le domaine respire.",
   "fil": "Auprès d'un viticulteur",
   "misAJour": "2026-12-27",
@@ -264,8 +264,8 @@
   "vitrine": {
     "intertitre": "Que préparer avant de pousser le caveau ?",
     "accent": "caveau",
-    "espace": "Votre espace conserve les domaines et les caves que vous déclarez, avec l'accord de la personne rencontrée.",
-    "pageWeb": "Le vigneron consultera votre page à une heure calme, loin des vendanges, avant de décider s'il vous répond.",
+    "espace": "La vigne a son calendrier, vos présentations aussi : retrouvez chaque domaine confié, et le chemin parcouru, au sein de votre espace personnel.",
+    "pageWeb": "À la veillée, bottes retirées, le vigneron découvre votre prénom sur une page rien qu'à vous et griffonne quelques lignes en retour.",
     "carte": "Glissez près des bouteilles dégustées une carte à imprimer qui renvoie, par son code QR, à votre présentation."
   },
   "liens": [
@@ -294,17 +294,24 @@
   "appel": {
     "intertitre": "Un vigneron vous a-t-il confié qu'il court partout ?",
     "accent": "vigneron",
-    "texte": "Prenez rendez-vous pour nous raconter ce qui le déborde. Nous verrons si La Journée IA peut lui être proposée."
+    "texte": "Parlez-nous de ce domaine et de ceux qui le font vivre. Faisons connaissance en rendez-vous, et nous regarderons si le moment s'y prête."
   },
   "challenges": {
     "intertitre": "Des vignerons pour viser une prime ?",
     "accent": "prime",
     "texte": "Entre deux saisons, un challenge donne une bonne raison de reparler aux domaines que vous connaissez : leurs Journées IA payées comptent, et une prime peut compléter vos commissions."
   },
+  "ambiance": {
+    "intertitre": "On trinque à une nouvelle complicité ?",
+    "accent": "complicité",
+    "parler": "Vous vous interrogez sur la saison, la filière ou les mots à choisir ? Racontez, nous aimons comprendre avant de proposer.",
+    "avancer": "Les commandes dorment sur le tonneau pendant la taille. Vous en touchez un mot au vigneron, puis c'est à nous de lui expliquer.",
+    "simples": "Amateur de bon vin ou voisin de parcelle, pas d'expertise requise. Si le moment est mal choisi, parlez millésime."
+  },
   "premierClient": {
     "intertitre": "Comment parler d'IA au caveau ?",
     "accent": "au caveau",
-    "connaissances": "Achetez-vous toujours vos bouteilles au même domaine ? Le vigneron aura plaisir à discuter et prendra le flyer sans gêne.",
+    "connaissances": "En venant chercher votre carton pour les fêtes, vous trouvez la vigneronne noyée dans ses bons de commande. Laissez un flyer entre les bouteilles.",
     "visites": "Évitez les vendanges. En saison calme, visitez les domaines et les caves d'une même route, et laissez un flyer à ceux qui ont une équipe commerciale."
   },
   "questionsIntertitre": "Que demander avant d'aller au domaine ?",

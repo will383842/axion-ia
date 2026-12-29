@@ -5,7 +5,7 @@
   "description": "Les étapes pour obtenir un numéro SIREN avant de signer avec Axion-IA.com : guichet public, ce qu'il faut préparer et liens officiels.",
   "h1": "Créer une micro-entreprise pour l'apport d'affaires ?",
   "h1Accent": "micro-entreprise",
-  "accroche": "La paperasse du démarrage freine souvent, surtout quand on ignore encore ce que l'on aura entre les mains ensuite.",
+  "accroche": "Se lancer donne un petit vertige, et aussi beaucoup d'élan. Posez vos cartons, nous vous faisons de la place.",
   "reponse": "La déclaration se fait en ligne, sur le guichet public des formalités des entreprises. Le numéro SIREN arrive ensuite, et c'est lui qui est demandé pour signer chez Axion-IA.com.",
   "chapo": "Cette page suit le chemin de la création. Elle ne dit pas quelle forme choisir pour vous.",
   "fil": "Créer sa micro-entreprise",
@@ -271,14 +271,14 @@
   "vitrine": {
     "intertitre": "Que trouverez-vous après votre numéro SIREN ?",
     "accent": "SIREN",
-    "espace": "Une fois immatriculé et le contrat signé, l'espace personnel vous attend pour déclarer votre première entreprise, sans logiciel de suivi à choisir ni tableau à bâtir.",
-    "pageWeb": "Aucun site à monter soi-même quand on débute à son compte : hébergée chez Axion-IA.com, votre page web porte déjà votre nom devant les dirigeants.",
+    "espace": "Jeune structure, bureau sur la table de cuisine : l'espace personnel tient lieu de mémoire pour vos présentations, sans classeur à monter.",
+    "pageWeb": "Au moment d'annoncer votre lancement, partagez le lien de votre page web : un dirigeant y lit votre prénom et vous répond.",
     "carte": "Votre nouvelle activité prend forme avec une carte à imprimer, que vous remettrez aux premiers dirigeants rencontrés."
   },
   "premierClient": {
     "intertitre": "Micro-entreprise créée : qui voir en premier ?",
     "accent": "qui voir",
-    "connaissances": "Annoncez votre lancement à vos proches qui dirigent une entreprise. Un flyer à votre nom rend tout de suite votre activité concrète.",
+    "connaissances": "Le traiteur qui a préparé votre dernière fête de famille dirige sa petite maison : passez le remercier et laissez un flyer sur le comptoir.",
     "visites": "Repérez les PME installées autour de chez vous et passez les saluer. Une nouvelle activité locale se présente très bien de vive voix."
   },
   "questionsIntertitre": "Que demande-t-on souvent avant de créer ?",
@@ -379,7 +379,7 @@
   "appel": {
     "intertitre": "Le numéro est en cours, et la suite ?",
     "accent": "suite",
-    "texte": "Prenez rendez-vous pour voir le contrat pendant que votre dossier avance."
+    "texte": "Faisons connaissance pendant que vos démarches mûrissent. Nous lirons le contrat ensemble, et vous vérifierez auprès des organismes compétents le statut qui vous convient."
   },
   "avantages": [],
   "droit": [
@@ -418,5 +418,12 @@
     "intertitre": "Un tout nouveau numéro ouvre-t-il les primes ?",
     "accent": "primes",
     "texte": "Oui, dès le contrat signé : chaque challenge publie son règlement et ses dates dans l'espace apporteur. Les Journées IA facturées puis payées peuvent ajouter une prime à votre commission. Vous y allez à votre rythme."
+  },
+  "ambiance": {
+    "intertitre": "Premiers pas, et pas tout seul ?",
+    "accent": "seul",
+    "parler": "Entre un formulaire et un autre, écrivez-nous ce qui vous chiffonne. Pour l'administratif, nous indiquons aussi vers quel organisme public vous tourner.",
+    "avancer": "Numéro en poche et contrat signé, vous parlez de nous à votre ancienne maîtresse de stage, désormais gérante. Nous la recevons ensuite.",
+    "simples": "Débuter permet de tâtonner. Votre présentation hésitera peut-être, votre sincérité s'entendra, et c'est elle qui ouvre les portes."
   }
 }

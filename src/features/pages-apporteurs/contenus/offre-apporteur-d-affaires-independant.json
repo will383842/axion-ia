@@ -4,7 +4,7 @@
   "description": "Ce qu'Axion-IA.com propose à un indépendant : présenter des structures à La Journée IA, ce qui est demandé, ce qui ne l'est pas.",
   "h1": "Quelle offre pour un apporteur d'affaires indépendant ?",
   "h1Accent": "offre",
-  "accroche": "Indépendant, vous subissez des revenus irréguliers, et votre carnet de contacts ne produit rien entre deux missions.",
+  "accroche": "Travailler à son compte, c'est parfois bien solitaire. Ici, de vraies personnes prennent le relais après vos présentations.",
   "reponse": "Axion-IA.com propose à des indépendants de lui présenter des structures qu'ils connaissent, puis les rémunère à la commission sur les ventes réglées. La mission se mène depuis n'importe quelle région de France, sans lien de salariat.",
   "fil": "L'offre aux indépendants",
   "publieLe": "2026-12-27",
@@ -278,14 +278,14 @@
   "vitrine": {
     "intertitre": "De quoi disposez-vous pour cette mission ?",
     "accent": "cette mission",
-    "espace": "Où que vous travailliez, votre espace personnel réunit déclaration des entreprises, supports à remettre et commissions à suivre.",
-    "pageWeb": "Entre deux missions, une page web à votre nom continue d'expliquer votre rôle aux responsables qui la consultent.",
+    "espace": "Entre des chantiers qui s'enchaînent, un coup d'œil à votre espace personnel suffit pour retrouver chaque structure présentée et l'étape qu'elle a atteinte.",
+    "pageWeb": "Depuis la Bretagne ou depuis les montagnes, peu importe : une page web affiche votre prénom et permet à un dirigeant de vous envoyer son message.",
     "carte": "Vos déplacements deviennent utiles avec une carte à imprimer, dont le QR renvoie vers votre page dans toute région."
   },
   "premierClient": {
     "intertitre": "Comment remplir vos premières semaines ?",
     "accent": "premières semaines",
-    "connaissances": "Un indépendant garde des liens avec d'anciens clients et confrères. Proposez-leur un café et apportez le flyer de La Journée IA.",
+    "connaissances": "Cette cliente avec qui vous débriefez toujours autour d'une soupe au bistrot d'en face : parlez de son quotidien, puis posez un flyer sur la nappe.",
     "visites": "Bloquez une demi-journée de visites, toujours dans le même quartier. Vous gagnez du trajet et votre visage devient familier."
   },
   "questionsIntertitre": "Que veut savoir un indépendant avant de répondre ?",
@@ -419,12 +419,19 @@
   "appel": {
     "intertitre": "Cette mission peut-elle vous convenir ?",
     "accent": "convenir",
-    "texte": "Prenez rendez-vous : votre carnet, vos disponibilités et vos questions guideront la conversation, puis vous déciderez."
+    "texte": "Le rendez-vous sert d'abord à se rencontrer : vous décrivez votre façon de travailler, nous racontons la nôtre, et vous jugez librement."
   },
   "avantages": ["entreprise-reservee", "pas-technicien"],
   "challenges": {
     "intertitre": "Indépendant : des challenges en plus de l'offre ?",
     "accent": "challenges",
     "texte": "Libre à vous d'entrer dans un challenge : ses dates figurent avec son règlement dans votre espace apporteur, il compte les journées facturées puis réglées, et une prime complète vos commissions."
+  },
+  "ambiance": {
+    "intertitre": "Indépendant, mais pas tout seul ?",
+    "accent": "seul",
+    "parler": "Votre semaine déborde ou se vide, vous avez une hésitation sur un contact ? Écrivez, nous prenons la chose au sérieux avec vous.",
+    "avancer": "Au coworking, un voisin de bureau peste contre sa relation client. Vous nous le présentez, nous menons l'échange et la journée.",
+    "simples": "Aucune exclusivité de façade à afficher, aucun costume à enfiler. Vous gardez vos missions, vos horaires et votre franc-parler."
   }
 }

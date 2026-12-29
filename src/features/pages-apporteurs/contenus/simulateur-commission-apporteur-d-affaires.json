@@ -4,7 +4,7 @@
   "description": "Choisissez un nombre de Journées IA payées et lisez le calcul de la commission d'apporteur : un exemple tiré du contrat, montants hors taxes.",
   "h1": "Que donne le simulateur de commissions d'apporteur d'affaires ?",
   "h1Accent": "simulateur",
-  "accroche": "Difficile de vous projeter quand les revenus varient : testez vos propres hypothèses, puis reliez-les à des contacts réels.",
+  "accroche": "Le calcul donne une idée ; la suite se passe entre personnes, et nous serions heureux de vous connaître.",
   "reponse": "Le simulateur d'Axion-IA.com multiplie la commission prévue au contrat par le nombre de Journées IA payées choisi. Le résultat est un exemple de calcul, pas une prévision de vos gains.",
   "fil": "Le simulateur de commissions",
   "publieLe": "2026-12-27",
@@ -222,14 +222,14 @@
   "vitrine": {
     "intertitre": "Du calcul à l'action, quels outils ?",
     "accent": "action",
-    "espace": "Après la simulation, l'espace personnel permet de suivre les commissions nées des commandes réellement payées par vos contacts.",
-    "pageWeb": "Une hypothèse ne devient concrète que si un dirigeant vous lit : votre page l'invite à vous écrire.",
+    "espace": "Le simulateur imagine ; l'espace personnel, lui, parle de vraies sociétés et de leur avancée, loin des hypothèses posées sur un coin de table.",
+    "pageWeb": "Quand l'idée devient concrète, partagez la page à votre prénom : elle ouvre la porte à une vraie conversation avec la personne qui dirige.",
     "carte": "Choisissez à qui remettre votre carte à imprimer, car chaque scénario du simulateur commence par une rencontre."
   },
   "premierClient": {
     "intertitre": "Comment rendre ce calcul réel ?",
     "accent": "réel",
-    "connaissances": "Remplacez chaque chiffre par un nom : quel dirigeant, autour de vous, pourrait lire un flyer cette semaine ?",
+    "connaissances": "Autour du café après l'école, un parent évoque sa petite entreprise. Oubliez les calculs, tendez-lui un flyer et écoutez ce qu'il raconte.",
     "visites": "Prévoyez les visites qui vont avec votre calcul. À chaque entreprise rencontrée, laissez un flyer et notez la réponse."
   },
   "questionsIntertitre": "Que se demande-t-on devant le résultat ?",
@@ -345,7 +345,7 @@
   "appel": {
     "intertitre": "Voulez-vous refaire ce calcul avec nous ?",
     "accent": "calcul",
-    "texte": "Prenez rendez-vous et apportez vos questions sur la règle de calcul."
+    "texte": "Apportez vos hypothèses au rendez-vous, nous les regarderons ensemble. Pensez aussi à vérifier votre statut et vos cotisations auprès des organismes compétents."
   },
   "droit": [
     {
@@ -359,5 +359,12 @@
     "intertitre": "La prime figure-t-elle dans le simulateur ?",
     "accent": "prime",
     "texte": "L'outil calcule la commission seule. Un challenge peut y ajouter une prime, selon son règlement et ses dates dans l'espace apporteur, sur les Journées IA facturées puis payées, sans objectif à atteindre."
+  },
+  "ambiance": {
+    "intertitre": "Derrière le calcul, qui voyez-vous ?",
+    "accent": "calcul",
+    "parler": "Un résultat vous laisse perplexe ? Écrivez-nous avec vos mots. Nous vous expliquons la règle du contrat, sans jargon ni promesse.",
+    "avancer": "Vous pensez à cette dirigeante d'une agence de voyages qui vous confie ses soucis de réservations. Avec son accord, vous la présentez et nous menons les échanges.",
+    "simples": "Jouez avec le simulateur autant qu'il vous amuse. Rien ne vous engage, et une simple curiosité est déjà une bonne raison de venir."
   }
 }

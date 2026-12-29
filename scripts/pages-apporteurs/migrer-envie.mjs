@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 /**
- * Pose les textes de la trame « envie » (plan envie-2027, § 6) dans les 104 contenus. Rejouable sans effet.
+ * Pose les textes de la trame « envie » (plan envie-2027, § 6) dans les 105 contenus. Rejouable sans effet.
  *   node scripts/pages-apporteurs/migrer-envie.mjs             écrit
  *   node scripts/pages-apporteurs/migrer-envie.mjs --verifier  n'écrit rien, sort en erreur s'il manque un texte
  *                                                              ou si un contenu n'est pas à jour
  * Sources : `envie/textes-lot-1..4.json` (accroche, vitrine), `envie/titres.json`, `envie/reponses.json`,
  * `envie/questions.json`. `envie/choix-questions.json` dit lesquelles des questions sont reprises (celles de droit
  * attendent la relecture de droit) et avec quelle source.
+ * `envie/humain-*.json` (« pages plus humaines ») passe en dernier : accroche, réponse, ambiance, légendes, premier
+ * client et appel final, champ par champ.
  */
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -24,6 +26,30 @@ const titres = source("titres.json");
 const reponses = source("reponses.json");
 const questions = source("questions.json");
 const choix = source("choix-questions.json");
+
+const humains = Object.assign(
+  {},
+  ...readdirSync(SOURCES)
+    .filter((f) => f.startsWith("humain-") && f.endsWith(".json"))
+    .sort()
+    .map(source),
+);
+
+/** Pose les textes « plus humains » ; l'ambiance se place après les challenges. */
+function humaniser(slug, page) {
+  const h = humains[slug];
+  if (!h) return page;
+  const sortie = {};
+  for (const [cle, valeur] of Object.entries(page)) {
+    if (cle === "ambiance") continue;
+    sortie[cle] =
+      typeof valeur === "object" && !Array.isArray(valeur) && h[cle]
+        ? { ...valeur, ...h[cle] }
+        : (h[cle] ?? valeur);
+    if (cle === "challenges" && h.ambiance) sortie.ambiance = h.ambiance;
+  }
+  return sortie;
+}
 
 /** La page migrée : les clés gardent leur ordre, les neuves se placent après leur voisine. */
 function migrer(slug, page) {
@@ -68,7 +94,7 @@ for (const slug of slugs) {
   const chemin = join(CONTENUS, `${slug}.json`);
   const avant = readFileSync(chemin, "utf8");
   const apres = await prettier.format(
-    `${JSON.stringify(migrer(slug, JSON.parse(avant)), null, 2)}\n`,
+    `${JSON.stringify(humaniser(slug, migrer(slug, JSON.parse(avant))), null, 2)}\n`,
     {
       ...(await prettier.resolveConfig(chemin)),
       filepath: chemin,

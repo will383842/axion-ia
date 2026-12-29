@@ -4,7 +4,7 @@
   "description": "Argent, statut, déroulé, offre : les questions à se poser avant de devenir apporteur d'affaires chez Axion-IA.com, avec la page qui répond à chacune.",
   "h1": "Apporteur d'affaires : quelles questions se posent avant de démarrer ?",
   "h1Accent": "questions",
-  "accroche": "Trop de questions sans réponse freinent le premier pas : elles sont ici rangées par familles, avant tout engagement.",
+  "accroche": "Vous arrivez avec une liste de « oui mais » : parfait, nous adorons les curieux. Installez-vous et demandez-nous.",
   "reponse": "Avant de devenir apporteur d'affaires chez Axion-IA.com, les questions portent sur l'argent, le statut, le déroulé, l'offre et votre propre cas. Chaque entrée ci-dessous ouvre la page qui y répond.",
   "fil": "Toutes les questions",
   "publieLe": "2026-12-27",
@@ -170,8 +170,8 @@
   "vitrine": {
     "intertitre": "Vos questions, où trouvent-elles une réponse ?",
     "accent": "réponse",
-    "espace": "Une fois vos doutes levés, l'espace personnel rassemble vos entreprises, vos supports et vos commissions au même endroit.",
-    "pageWeb": "Les dirigeants aussi ont des questions : votre page web leur indique comment vous les poser directement.",
+    "espace": "Les doutes dissipés, place au concret : l'espace personnel vous donne des nouvelles de chaque entreprise présentée, de quoi éviter bien des interrogations.",
+    "pageWeb": "Les dirigeants ont aussi leurs « et si » : votre page web, à votre prénom, leur permet de vous les écrire tranquillement.",
     "carte": "Pour passer de la lecture à l'action, une carte à imprimer porte votre nom et un code QR."
   },
   "liens": [
@@ -197,12 +197,19 @@
   "appel": {
     "intertitre": "Une question reste sans réponse ?",
     "accent": "question",
-    "texte": "Prenez rendez-vous et venez avec votre liste : vous décidez ensuite, à votre rythme."
+    "texte": "Réunissez vos interrogations sur un coin de carnet et prenez rendez-vous : nous les prenons une à une, comme on apprend à se connaître."
   },
   "challenges": {
     "intertitre": "Une question sur les challenges et primes ?",
     "accent": "challenges",
     "texte": "Envie de savoir comment marche un challenge ? Ouvrez votre espace apporteur : vous y lisez les règles, la période et la prime, qui vient en plus de vos commissions."
+  },
+  "ambiance": {
+    "intertitre": "Votre question manque à l'appel ?",
+    "accent": "question",
+    "parler": "Celle que vous n'osez pas écrire nous intéresse autant que les autres. Envoyez-la telle quelle, sans chercher la belle tournure.",
+    "avancer": "Vous feuilletez les réponses le soir, notez ce qui cloche, nous en discutons, puis vous pensez à un premier dirigeant.",
+    "simples": "Lire sans donner suite est tout à fait admis. Revenez dans une autre saison si votre envie se réveille."
   },
   "questions": [
     {
@@ -309,7 +316,7 @@
   "premierClient": {
     "intertitre": "Quelle est la toute première chose à faire ?",
     "accent": "toute première",
-    "connaissances": "Choisir un dirigeant qui vous apprécie et lui tendre un flyer. Ses questions vaudront le meilleur des entraînements.",
+    "connaissances": "Au vestiaire du club, la gérante d'une agence d'intérim vous demande ce que vous faites de neuf. Répondez-lui, un flyer à la main.",
     "visites": "Choisir ensuite une rue ou une zone d'activités, puis entrer. La deuxième visite est toujours plus facile que la première."
   },
   "questionsIntertitre": "Quelles sont les premières questions d'un futur apporteur ?"

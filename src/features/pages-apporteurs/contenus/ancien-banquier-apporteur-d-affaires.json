@@ -5,7 +5,7 @@
   "description": "Vous avez suivi des dirigeants depuis une agence ou un centre d'affaires : ce que ce carnet permet, et ce que le contrat demande avant de les présenter.",
   "h1": "Ancien chargé d'affaires en banque : et maintenant ?",
   "h1Accent": "maintenant",
-  "accroche": "Des années à suivre des dirigeants, et aujourd'hui ce carnet ne rapporte rien : il peut reprendre de la valeur.",
+  "accroche": "Vous avez longtemps écouté des dirigeants derrière votre bureau. Cette qualité d'écoute, nous l'accueillons avec grand plaisir.",
   "reponse": "Vous connaissez des dirigeants et la façon dont leurs entreprises tournent. Avec un SIREN actif, vous pouvez les présenter à Axion-IA.com.",
   "chapo": "Vos conversations avec des dirigeants ont de la valeur : chaque entreprise présentée qui achète vous ouvre une commission.",
   "fil": "Ancien banquier",
@@ -262,14 +262,14 @@
   "vitrine": {
     "intertitre": "Que faire de votre carnet de dirigeants ?",
     "accent": "carnet",
-    "espace": "Dans votre espace, chaque dirigeant revu et déclaré a sa ligne, à part des dossiers que vous avez connus à la banque.",
-    "pageWeb": "Les dirigeants qui vous ont connu à la banque découvrent sur votre page web votre nouvelle activité, présentée clairement à votre nom.",
+    "espace": "Vous avez connu les piles de dossiers : ici, un espace personnel clair vous indique où en est chaque entreprise présentée par vos soins.",
+    "pageWeb": "Votre prénom sur une page web, quelques mots sur votre parcours, et le dirigeant qui vous appréciait retrouve le fil pour vous écrire.",
     "carte": "Lors d'un déjeuner ou d'un salon, la carte à imprimer remplace l'ancienne et dit simplement ce que vous faites désormais."
   },
   "premierClient": {
     "intertitre": "Qui revoir après la banque ?",
     "accent": "après la banque",
-    "connaissances": "Reprenez contact avec des dirigeants devenus des relations personnelles. Le flyer de l'audit IA montre où l'IA fait gagner du temps, avant d'investir.",
+    "connaissances": "La dirigeante de PME dont vous avez suivi les projets prend encore de vos nouvelles. Invitez-la à déjeuner, puis laissez-lui un flyer.",
     "visites": "Dans un parc d'entreprises, vous savez lire une activité d'un coup d'œil. Présentez-vous au dirigeant et laissez le flyer de La Journée IA."
   },
   "questionsIntertitre": "Que vérifie un ancien banquier avant de signer ?",
@@ -388,12 +388,19 @@
   "appel": {
     "intertitre": "Un premier nom vous vient déjà ?",
     "accent": "nom",
-    "texte": "Prenez rendez-vous pour lire le contrat et préparer la première conversation avec ce dirigeant."
+    "texte": "Racontez-nous vos années de banque autour d'un rendez-vous tranquille. Pensez à relire les engagements pris envers votre ancien employeur avant de nous rejoindre."
   },
   "avantages": [],
   "challenges": {
     "intertitre": "Quelle prime pour un ancien banquier ?",
     "accent": "prime",
     "texte": "Des années auprès de dirigeants peuvent se transformer en prime. Lorsqu'un challenge est ouvert, son règlement daté figure dans votre espace : y entrer reste votre choix, et seules les Journées IA facturées et encaissées comptent."
+  },
+  "ambiance": {
+    "intertitre": "Et après le guichet, quelle aventure ?",
+    "accent": "aventure",
+    "parler": "Une clause de votre ancien poste vous trotte dans la tête ? Parlons-en posément, puis vérifiez ce qu'elle dit avant d'avancer.",
+    "avancer": "Au marché, un ancien client vous reconnaît et parle de son atelier. Avec son accord, vous nous le présentez et nous écoutons son besoin.",
+    "simples": "La cravate peut rester au placard. Venez avec votre bon sens et votre franchise, personne ne vous demandera de jouer au commercial."
   }
 }

@@ -4,7 +4,7 @@
   "description": "Preuves de session, conventions, planning des formateurs : des exemples types pour présenter La Journée IA au dirigeant d'un centre de formation.",
   "h1": "Présenter La Journée IA à un organisme de formation",
   "h1Accent": "organisme de formation",
-  "accroche": "Preuves à réunir, formateur à remplacer : vous voyez le centre s'épuiser et n'avez aucun support à lui montrer.",
+  "accroche": "Vous avez partagé des salles, des supports et des cafés tièdes. Gardez ce lien vivant avec nous.",
   "reponse": "Parlez au dirigeant des heures passées à réunir des preuves ou à remplacer un formateur. Puis demandez s'il veut être présenté à Axion-IA.com.",
   "chapo": "Un centre de formation est aussi une entreprise, avec ses dossiers, son planning et ses inscriptions. C'est de cela qu'il est question ici.",
   "fil": "Auprès d'un organisme de formation",
@@ -329,8 +329,8 @@
   "vitrine": {
     "intertitre": "Comment ouvrir la porte d'un centre ?",
     "accent": "centre",
-    "espace": "Le responsable du centre est partant : sa structure entre dans votre espace, avec votre échange daté.",
-    "pageWeb": "Habitué à juger des programmes, ce dirigeant trouve sur votre page web qui l'invite à découvrir La Journée IA.",
+    "espace": "Entre des sessions, difficile de tout retenir : laissez votre espace personnel se souvenir des organismes présentés et de leur progression.",
+    "pageWeb": "Exigeant sur les contenus, le responsable pédagogique passe au crible la page web marquée de votre prénom, puis vous interroge s'il le désire.",
     "carte": "Entre deux sessions, votre carte à imprimer attend en salle des formateurs et mène droit vers vous."
   },
   "liens": [
@@ -375,17 +375,24 @@
   "appel": {
     "intertitre": "Un centre de formation vous fait confiance ?",
     "accent": "confiance",
-    "texte": "Prenez rendez-vous pour nous dire ce que sa direction vous a confié sur son organisation."
+    "texte": "Vous pensez à un centre que vous aimez bien ? Parlons-en en rendez-vous, l'occasion de nous découvrir et de répondre à vos interrogations."
   },
   "challenges": {
     "intertitre": "Et un challenge autour des centres présentés ?",
     "accent": "challenge",
     "texte": "Deux centres de formation présentés, deux Journées IA payées : voilà ce qu'un challenge peut récompenser d'une prime, en plus de chaque commission. Vous lisez le règlement, puis vous choisissez de participer."
   },
+  "ambiance": {
+    "intertitre": "Apprendre à se connaître, ça vous tente ?",
+    "accent": "connaître",
+    "parler": "La peur de froisser un responsable qui forme déjà les autres ? Racontez-nous la situation, nous en parlons à cœur ouvert.",
+    "avancer": "Le directeur rassemble des preuves avant un audit, classeurs sur les genoux. Vous l'interrogez sur son organisation, et nous prenons la suite.",
+    "simples": "Stagiaire d'hier ou formateur de passage, aucun rôle à jouer. Une question sincère à la pause suffit à ouvrir la discussion."
+  },
   "premierClient": {
     "intertitre": "Quel organisme de formation aller voir ?",
     "accent": "aller voir",
-    "connaissances": "Celui où vous avez suivi ou animé un stage. Son responsable vous connaît : remettez-lui un flyer sur l'IA.",
+    "connaissances": "En rendant votre badge de formateur, vous trouvez la responsable occupée à chercher un remplaçant. Laissez un flyer sur son bureau et proposez un déjeuner.",
     "visites": "Beaucoup d'organismes partagent les mêmes immeubles de bureaux. Montrez le flyer de l'audit IA : il parle d'organisation interne, pas de leurs programmes."
   },
   "questionsIntertitre": "Que demander avant de présenter un centre ?",

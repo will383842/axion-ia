@@ -6,7 +6,7 @@
   "description": "Infogérant, revendeur ou éditeur : votre client vous parle d'IA ? Recommandez La Journée IA contre une commission, sans exclusivité, partout en France.",
   "h1": "Prestataire informatique : vos clients parlent d'IA ?",
   "h1Accent": "clients",
-  "accroche": "Vos clients vous interrogent sur l'IA et l'offre vous manque : recommandez-leur La Journée IA, sans changer de métier.",
+  "accroche": "Entre les redémarrages et les sauvegardes, vos clients vous parlent d'IA. Vous avez maintenant des gens à leur présenter.",
   "reponse": "Vous pouvez recommander La Journée IA au dirigeant qui vous interroge et déclarer son entreprise à Axion-IA.com. Votre métier reste le vôtre : aucune exclusivité ne vous lie.",
   "chapo": "Pour les infogérants, les vendeurs de matériel et les éditeurs de logiciels de gestion.",
   "fil": "Prestataire informatique",
@@ -240,14 +240,14 @@
   "vitrine": {
     "intertitre": "Que répondre quand un client parle d'IA ?",
     "accent": "client",
-    "espace": "Après une maintenance, notez dans votre espace personnel l'entreprise intéressée, puis retournez à vos propres interventions.",
-    "pageWeb": "Envoyez au dirigeant curieux votre page web à son prochain message sur l'IA, sans rédiger de présentation vous-même.",
+    "espace": "Vous aimez les tableaux de suivi : celui-ci existe déjà dans votre espace personnel, ligne par entreprise présentée, sans tableur à entretenir de votre côté.",
+    "pageWeb": "Un dirigeant vous écrit un soir à propos d'un robot conversationnel ? Répondez avec votre page web, où il pourra aussi vous contacter.",
     "carte": "Glissez la carte à imprimer dans votre rapport d'intervention : son code QR conduit le client vers vous."
   },
   "premierClient": {
     "intertitre": "À quel client en maintenance en parler ?",
     "accent": "en maintenance",
-    "connaissances": "Celui qui vous demande s'il peut utiliser l'IA sans risque. Remettez-lui le flyer des formations lors de votre prochaine intervention.",
+    "connaissances": "La gérante du cabinet dentaire vous offre toujours un expresso après la sauvegarde. Sa question sur l'IA tombe ? Sortez un flyer de votre mallette.",
     "visites": "Au-delà de votre parc, d'autres entreprises cherchent des réponses sur l'IA. Allez les voir et présentez La Journée IA, flyer en main."
   },
   "questionsIntertitre": "Que demande souvent un prestataire informatique ?",
@@ -386,12 +386,19 @@
   "appel": {
     "intertitre": "Un client vient de vous poser la question ?",
     "accent": "question",
-    "texte": "Prenez rendez-vous pour voir comment le déclarer sans sortir de votre métier."
+    "texte": "Fixons un rendez-vous pour se rencontrer : vous nous dites où s'arrête votre service, nous disons où commence le nôtre, sans ambiguïté."
   },
   "avantages": ["espace-personnel", "pas-technicien"],
   "challenges": {
     "intertitre": "Vos clients informatiques comptent-ils aux challenges ?",
     "accent": "challenges",
     "texte": "Votre parc de clients peut nourrir un challenge sans toucher à vos contrats : Journées IA facturées puis payées, règlement et dates dans l'espace apporteur, et une prime en plus de la commission."
+  },
+  "ambiance": {
+    "intertitre": "Une question hors ticket, ça arrive ?",
+    "accent": "ticket",
+    "parler": "Vous craignez qu'on marche sur vos plates-bandes ? Parlons-en ouvertement, métier contre métier, et fixons les choses avec vous.",
+    "avancer": "Vous changez une imprimante, la comptable vous interroge sur les assistants. Vous prévenez le dirigeant, nous formons les équipes.",
+    "simples": "Votre contrat de maintenance ne bouge pas. Si un client n'a aucune curiosité sur le sujet, vous continuez à dépanner."
   }
 }

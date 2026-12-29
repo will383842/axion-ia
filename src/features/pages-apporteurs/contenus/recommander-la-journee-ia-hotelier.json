@@ -4,7 +4,7 @@
   "description": "Remplissage, demandes de groupes, chambres à préparer, arrivées à la réception : des sujets concrets pour parler de La Journée IA à un hôtelier.",
   "h1": "Comment présenter La Journée IA à un hôtelier ?",
   "h1Accent": "hôtelier",
-  "accroche": "Vous dormez chez des hôteliers qui jonglent avec leurs tarifs, sans penser que cette relation a de la valeur.",
+  "accroche": "Vous avez vos habitudes à la réception et un mot gentil pour chacun. Bienvenue, vous êtes notre genre.",
   "reponse": "Abordez l'hébergement : les tarifs selon les dates, les groupes, les chambres à tenir prêtes et l'accueil. Si le sujet lui parle, proposez de le présenter à Axion-IA.com, qui s'occupe ensuite de tout l'échange.",
   "chapo": "Un hôtelier ne s'arrête jamais à une seule tâche : la réception sonne pendant qu'il regarde son planning. Parlez-lui de moments précis de sa journée.",
   "fil": "Auprès d'un hôtelier",
@@ -328,8 +328,8 @@
   "vitrine": {
     "intertitre": "Et si la réception devenait votre sujet ?",
     "accent": "réception",
-    "espace": "Entre deux arrivées, l'hôtelier dit oui : déclarez son établissement depuis votre espace, et l'échange se poursuit sans vous.",
-    "pageWeb": "L'exploitant découvre à tête reposée votre page web, hors de l'agitation du comptoir et des départs.",
+    "espace": "Vous reprenez la route ? Votre espace personnel vous suit, et chaque hôtel dont vous nous avez parlé y laisse voir son parcours.",
+    "pageWeb": "La nuit, quand le hall est calme, l'hôtelier a enfin le temps : votre prénom, une page web, et un message part entre les clés.",
     "carte": "Au moment de régler la chambre, tendez votre carte à imprimer au gérant ou à sa réception."
   },
   "challenges": {
@@ -337,10 +337,17 @@
     "accent": "hôteliers",
     "texte": "Fournisseurs d'hôtels, offices de tourisme ou anciens réceptionnistes : participer à un challenge reste libre. Il suit les Journées IA facturées puis payées, et une prime peut s'ajouter, avec règlement et dates dans l'espace."
   },
+  "ambiance": {
+    "intertitre": "Et si on vous réservait bon accueil ?",
+    "accent": "accueil",
+    "parler": "Asseyez-vous, façon de parler : dites-nous ce qui vous intrigue dans notre métier, nous vous écoutons sans vous presser.",
+    "avancer": "Un autocar arrive en avance, les chambres ne sont pas prêtes. Plus tard, vous évoquez La Journée IA, et nous prenons le relais.",
+    "simples": "Voyageur régulier, fournisseur ou cousin de la maison, venez tel que vous êtes. Aucun texte à réciter au comptoir."
+  },
   "premierClient": {
     "intertitre": "À quelle heure voir un hôtelier ?",
     "accent": "voir un hôtelier",
-    "connaissances": "Un hôtelier de votre famille ou de vos déplacements habituels vous reconnaît. Donnez-lui le flyer au moment de régler la note.",
+    "connaissances": "Au petit déjeuner, la patiente gérante de votre étape favorite vous confie ses hésitations sur les tarifs. Laissez un flyer à côté de votre tasse.",
     "visites": "Entre les départs du matin et les arrivées du soir, la réception respire. Demandez la direction et parlez des avis clients, flyer à l'appui."
   },
   "questionsIntertitre": "Quelles questions reviennent sur l'hôtellerie ?",
@@ -504,7 +511,7 @@
   "appel": {
     "intertitre": "Vous connaissez un hôtel où tout se joue à la réception ?",
     "accent": "réception",
-    "texte": "Prenez rendez-vous et racontez-nous ce que vous avez vu de son quotidien."
+    "texte": "Racontez-nous cette adresse où vous posez vos valises. Autour d'un rendez-vous, on se présente, et vos questions sur la commission sont les bienvenues."
   },
   "avantages": [],
   "misAJour": "2026-12-27"

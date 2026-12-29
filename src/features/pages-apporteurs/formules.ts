@@ -50,23 +50,27 @@ export const TEMPS_DU_CHALLENGE = [
   "Une prime peut s'ajouter",
 ] as const;
 
-/** Les flyers montrés dans la section « premier client » (miniatures de l'espace apporteur). */
+/** Les cinq flyers 2027, dans l'ordre de lecture (rectos, `public/images/apporteurs/guide-communs`). */
 export const FLYERS = [
   {
-    fichier: "services",
-    alt: "Flyer « Tous nos services, en une page » : La Journée IA, audit, formation, mise en place et dirigeants",
+    fichier: "flyer-ce-que-l-ia-apporte",
+    alt: "Flyer « L'IA : que peut-elle vous rapporter ? »",
   },
   {
-    fichier: "formation",
-    alt: "Flyer « Former vos équipes à l'IA » : trois niveaux, des durées, les métiers et les secteurs concernés",
+    fichier: "flyer-formations",
+    alt: "Flyer « Formez avant de recruter. »",
   },
   {
-    fichier: "audit",
-    alt: "Flyer « L'audit IA de votre entreprise » : audit ciblé ou stratégique et le déroulé en trois temps",
+    fichier: "flyer-services",
+    alt: "Flyer « Où part votre argent ? »",
   },
   {
-    fichier: "mise-en-place",
-    alt: "Flyer « Mettre l'IA au travail » : assistants, chatbot, CRM, documents, intégrations et formats de mission",
+    fichier: "flyer-automatisations",
+    alt: "Flyer « Une tâche vous coûte trop cher ? »",
+  },
+  {
+    fichier: "flyer-journee-ia",
+    alt: "Flyer de La Journée IA, « Nous transformons votre entreprise. »",
   },
 ] as const;
 

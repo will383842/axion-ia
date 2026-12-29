@@ -4,7 +4,7 @@
   "description": "Comparez le rôle d'agent commercial et celui d'apporteur : pouvoir d'agir, négociation, contrats en cours et textes publics à consulter.",
   "h1": "Agent commercial, apporteur d'affaires : quelle différence ?",
   "h1Accent": "différence",
-  "accroche": "Entre deux statuts aux noms voisins, le doute freine : ici, vous signalez une entreprise, sans jamais négocier la vente.",
+  "accroche": "Vous avez l'habitude des poignées de main et des salles d'attente. Ici, vous présentez, sans avoir à négocier.",
   "reponse": "L'agent commercial négocie, et parfois conclut, au nom d'une entreprise et de façon permanente. L'apporteur d'Axion-IA.com signale un contact, ne négocie rien et ne représente personne.",
   "fil": "Agent ou apporteur",
   "misAJour": "2026-12-26",
@@ -292,14 +292,14 @@
   "vitrine": {
     "intertitre": "Quel rôle choisir sans vous engager à vendre ?",
     "accent": "vous engager",
-    "espace": "Le suivi de chaque entreprise signalée reste lisible dans votre espace, pendant que la négociation appartient à Axion-IA.com.",
-    "pageWeb": "Sur la page web à votre nom, les dirigeants découvrent qui vous êtes, sans confusion avec un représentant de la société.",
+    "espace": "Vos mandats restent dans votre sacoche, et l'espace personnel d'Axion-IA.com suit à part les seules entreprises que vous nous avez présentées.",
+    "pageWeb": "Une page web à votre prénom situe clairement votre rôle d'apporteur, et le dirigeant intéressé vous y laisse un mot quand il le souhaite.",
     "carte": "Une carte à imprimer porte votre nom et la mention de collaboration, avec un code QR vers votre présentation."
   },
   "premierClient": {
     "intertitre": "Quel statut pour décrocher un premier client ?",
     "accent": "premier client",
-    "connaissances": "Apporteur, vous n'avez aucun tarif à négocier. Remettez un flyer à un dirigeant de confiance, puis Axion-IA.com mène l'échange.",
+    "connaissances": "Ce gérant qui vous garde toujours à déjeuner après la commande : vérifiez vos clauses, puis parlez-lui de l'IA et laissez un flyer près de l'addition.",
     "visites": "Une tournée d'entreprises suffit pour essayer : quelques flyers, une phrase de présentation, et aucune commande à faire signer sur place."
   },
   "questionsIntertitre": "Que vérifier avant de cumuler les deux ?",
@@ -417,7 +417,7 @@
   "appel": {
     "intertitre": "Vos mandats vous laissent-ils cette place ?",
     "accent": "place",
-    "texte": "Relisez vos clauses, puis prenez rendez-vous : nous parlons ensemble du cumul avant toute signature."
+    "texte": "Apportez vos questions sur le cumul et relisez vos clauses avant de venir. Ce rendez-vous permet de nous connaître et d'en parler sans détour."
   },
   "avantages": [],
   "droit": [
@@ -432,5 +432,12 @@
     "intertitre": "Un agent commercial vise-t-il les challenges ?",
     "accent": "challenges",
     "texte": "Vos tournées vous mènent déjà chez des décideurs. Lors d'un challenge, les Journées IA que vos présentations ont fait naître, une fois réglées, ouvrent droit à une prime en complément. Libre à vous d'y entrer."
+  },
+  "ambiance": {
+    "intertitre": "Deux casquettes, un seul vous ?",
+    "accent": "casquettes",
+    "parler": "Vos contrats en cours vous font hésiter ? Dites-le nous ouvertement, nous préférons en discuter à cœur ouvert avant que vous ne signiez quoi que ce soit.",
+    "avancer": "En tournée, un client vous interroge sur l'IA. Si vos clauses le permettent, vous nous donnez son nom et nous menons la discussion commerciale.",
+    "simples": "Aucun objectif à tenir avec nous, aucun compte rendu de visite. Vous gardez votre rythme, vos secteurs et votre liberté de dire stop."
   }
 }

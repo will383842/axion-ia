@@ -1,4 +1,4 @@
-/** La trame « envie » (plan envie-2027, § 8), sur le rendu des 104 pages : boutons, barre, commissions jamais additionnées. */
+/** La trame « envie » (plan envie-2027, § 8), sur le rendu des 105 pages : boutons, barre, commissions jamais additionnées. */
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeAll, describe, expect, it } from "vitest";
 
@@ -33,9 +33,9 @@ const liens = (html: string) =>
     ...html.matchAll(/<a [^>]*href="\/fr\/appel\/apporteur\?depuis=([^"]*)"[^>]*>([\s\S]*?)<\/a>/g),
   ].map((m) => ({ depuis: m[1]!, libelle: m[2]!.replace(/<[^>]*>/g, "").trim() }));
 
-describe("trame des 104 pages", () => {
+describe("trame des 105 pages", () => {
   it("toutes rendues", () => {
-    expect(rendus.size).toBe(104);
+    expect(rendus.size).toBe(105);
   });
 
   it("5 rendez-vous au moins, même libellé, provenances distinctes et conformes", () => {

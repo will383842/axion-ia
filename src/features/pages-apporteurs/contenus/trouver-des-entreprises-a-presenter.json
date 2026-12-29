@@ -4,7 +4,7 @@
   "description": "Une méthode papier et crayon en cinq étapes : faire sa liste de dirigeants connus, la vérifier, la noter et choisir l'ordre des contacts.",
   "h1": "Comment trouver des entreprises à présenter ?",
   "h1Accent": "entreprises",
-  "accroche": "La feuille reste blanche quand il faut citer des noms : partez des corvées que vos proches vous racontent.",
+  "accroche": "Votre feuille est encore vide, et c'est permis : installez-vous, on va la remplir de visages connus.",
   "reponse": "Commencez par vos relations personnelles : anciens collègues, voisins d'activité ou, si vous êtes indépendant, vos clients et fournisseurs. Salarié, écartez les contacts de votre employeur et préférez une liste courte à un fichier acheté.",
   "fil": "Trouver des entreprises",
   "misAJour": "2026-12-27",
@@ -287,14 +287,14 @@
   "vitrine": {
     "intertitre": "Votre liste prête, avec quoi avancer ?",
     "accent": "liste",
-    "espace": "Chaque contact vérifié, une fois son accord donné, rejoint votre espace, où vous voyez les entreprises que vous avez déjà déclarées.",
-    "pageWeb": "Aux personnes de votre premier cercle, envoyez votre page : elle présente votre démarche avant toute rencontre.",
+    "espace": "Nom après nom, l'espace personnel tient votre liste vivante : vous voyez qui a déjà été signalé et ce que devient chaque présentation.",
+    "pageWeb": "Envoyez à votre ancien maître de stage la page à votre prénom : il comprend votre démarche et peut vous répondre depuis là.",
     "carte": "Pour les cercles à ouvrir plus tard, une carte à imprimer facilite la reprise d'un contact ancien."
   },
   "premierClient": {
     "intertitre": "Comment transformer une liste en visites ?",
     "accent": "en visites",
-    "connaissances": "Entourez les trois noms les plus proches de vous. Ceux-là reçoivent un flyer de votre main, avec une phrase écrite pour eux.",
+    "connaissances": "Qui répare votre vélo, coupe vos cheveux, garde votre chien ? Voilà des entreprises tout près de vous, et un flyer pour ouvrir la conversation.",
     "visites": "Classez les autres par adresse et regroupez-les par quartier. Vous visitez les entreprises à la suite, sans traverser toute la ville."
   },
   "questionsIntertitre": "Quelles questions reviennent sur la liste ?",
@@ -393,11 +393,18 @@
   "appel": {
     "intertitre": "Votre liste a-t-elle un premier nom ?",
     "accent": "liste",
-    "texte": "Prenez rendez-vous pour voir comment le déclarer et comment lire le contrat avant de signer."
+    "texte": "Apportez votre feuille, même blanche, à un rendez-vous. Nous cherchons ensemble par quel visage commencer, sans toucher aux contacts d'un employeur."
   },
   "challenges": {
     "intertitre": "Votre liste peut-elle servir un challenge ?",
     "accent": "challenge",
     "texte": "Une liste bien tenue aide à profiter d'un challenge quand il est publié : règlement et dates figurent dans l'espace, une prime peut s'ajouter à la commission sur les Journées IA payées."
+  },
+  "ambiance": {
+    "intertitre": "Qui vous fait déjà confiance ?",
+    "accent": "confiance",
+    "parler": "Un nom vous fait hésiter ? Demandez-nous s'il peut être déclaré. Mieux vaut une question de trop qu'un malaise.",
+    "avancer": "Votre cousine paysagiste peste contre ses devis du soir. Vous notez son accord, nous prenons le temps d'étudier son cas.",
+    "simples": "Commencez petit, avec les gens qui vous sourient déjà. Une liste courte et sincère vaut tous les annuaires du monde."
   }
 }

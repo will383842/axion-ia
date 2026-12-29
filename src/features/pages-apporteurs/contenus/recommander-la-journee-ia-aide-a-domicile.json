@@ -4,7 +4,7 @@
   "description": "Plannings, absences, heures non faites : parlez du bureau à un service d'aide à domicile, jamais des personnes accompagnées.",
   "h1": "Présenter La Journée IA à un service d'aide à domicile",
   "h1Accent": "domicile",
-  "accroche": "Les plannings qui sautent, vos contacts en parlent, mais aucune offre claire ne vous vient : proposez La Journée IA.",
+  "accroche": "Vous connaissez ceux qui refont le planning au petit matin. Venez nous en parler, avec délicatesse et simplicité.",
   "reponse": "Parlez des plannings qui sautent et des heures prévues qui ne se font pas. L'accompagnement des personnes reste hors de la conversation, et il vaut mieux le dire d'entrée.",
   "fil": "Auprès d'une aide à domicile",
   "misAJour": "2026-12-27",
@@ -270,8 +270,8 @@
   "vitrine": {
     "intertitre": "Comment parler planning sans toucher aux soins ?",
     "accent": "planning",
-    "espace": "La structure d'aide intéressée se déclare depuis votre espace, sans aucune information sur les personnes qu'elle accompagne.",
-    "pageWeb": "La direction découvre sur votre page web qui vous êtes, bien avant d'accepter qu'Axion-IA.com la rappelle.",
+    "espace": "La structure présentée, avec l'accord de sa direction, apparaît dans votre espace personnel avec son avancement, et rien qui concerne les bénéficiaires.",
+    "pageWeb": "Avant tout appel, la responsable peut lire votre page web, y voir votre prénom et vous écrire pour demander ce qui l'intrigue.",
     "carte": "Laissez au responsable du planning une carte à imprimer qu'il pourra transmettre à la personne qui décide."
   },
   "liens": [
@@ -305,7 +305,7 @@
   "appel": {
     "intertitre": "Connaissez-vous une coordinatrice débordée ?",
     "accent": "débordée",
-    "texte": "Décrivez-nous la scène lors d'un rendez-vous, sans nommer aucune personne accompagnée. Nous vous dirons si une présentation a du sens."
+    "texte": "En rendez-vous, faisons connaissance et vérifions ensemble les règles du secteur. Ne nommez aucune personne accompagnée ; parlez seulement de l'organisation."
   },
   "droit": [
     {
@@ -320,10 +320,17 @@
     "accent": "prime",
     "texte": "Une structure d'aide à domicile que vous présentez peut compter dans un challenge quand elle paie sa Journée IA ; une prime peut s'ajouter à la commission, avec des conditions publiées dans votre espace."
   },
+  "ambiance": {
+    "intertitre": "Qui veille sur celles qui organisent ?",
+    "accent": "organisent",
+    "parler": "Ce secteur touche à l'intime, nous le savons. Posez-nous vos scrupules, nous les écoutons attentivement avant d'avancer.",
+    "avancer": "La coordinatrice jongle avec une absence et des tournées à recaser. La direction accepte un échange, nous regardons uniquement le bureau.",
+    "simples": "Les personnes aidées et leurs histoires restent chez elles. Et si la direction décline, vous n'avez rien à défendre."
+  },
   "premierClient": {
     "intertitre": "Quelle structure d'aide rencontrer d'abord ?",
     "accent": "rencontrer d'abord",
-    "connaissances": "Si un service intervient chez un proche, vous connaissez son responsable. Parlez-lui des plannings et remettez-lui le flyer.",
+    "connaissances": "La directrice du service qui aide votre père vous croise au forum des associations : évoquez les tournées, sans parler de lui, et donnez-lui un flyer.",
     "visites": "Rendez-vous au bureau de la structure, jamais pendant une intervention. Le dirigeant appréciera un flyer qu'il peut lire entre deux urgences."
   },
   "questionsIntertitre": "Que demander avant d'approcher un service d'aide ?",

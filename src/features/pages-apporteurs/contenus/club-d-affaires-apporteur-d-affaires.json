@@ -6,7 +6,7 @@
   "description": "Membre d'un club ou d'un réseau d'entrepreneurs : comment recommander La Journée IA sans gêner vos relations ni les règles du groupe.",
   "h1": "Club d'affaires : proposer La Journée IA à votre réseau ?",
   "h1Accent": "réseau",
-  "accroche": "Vous recommandez des entreprises à table sans jamais en tirer profit : un cadre écrit change la donne.",
+  "accroche": "Les croissants sont sur la table et les cartes circulent. Nous aimons cette ambiance où l'on se recommande.",
   "reponse": "Oui, un membre de club peut recommander La Journée IA à un dirigeant qu'il a réellement rencontré. Lisez d'abord le règlement de votre groupe, car certains encadrent les affaires entre membres.",
   "chapo": "Vous recommandez déjà des entreprises à table : voici ce que change un contrat écrit.",
   "fil": "Membre d'un club d'affaires",
@@ -245,14 +245,14 @@
   "vitrine": {
     "intertitre": "Que deviennent vos conversations au club d'affaires ?",
     "accent": "club d'affaires",
-    "espace": "Après la rencontre, notez dans votre espace le membre d'accord pour être contacté, avec la personne que vous avez vue.",
-    "pageWeb": "Un voisin de table intrigué retrouve votre page web à votre nom et vous écrit quand le sujet lui revient.",
+    "espace": "Les noms griffonnés sur des cartes s'égarent : ceux que vous présentez restent dans votre espace personnel, avec l'étape atteinte par chacun.",
+    "pageWeb": "Après la réunion, un membre tape votre prénom, découvre votre page web et vous envoie sa question à tête reposée.",
     "carte": "Au tour de table, faire passer votre carte à imprimer évite le long exposé et garde l'ambiance du groupe."
   },
   "premierClient": {
     "intertitre": "Comment lancer le sujet dans votre club ?",
     "accent": "votre club",
-    "connaissances": "Posez quelques flyers sur la table du prochain petit-déjeuner et dites en une phrase à qui La Journée IA rend service.",
+    "connaissances": "Pendant que le café coule, le gérant de la serrurerie évoque ses plannings. Si votre règlement le permet, sortez un flyer et prolongez après la séance.",
     "visites": "Entre deux réunions, rendez visite aux membres dans leurs locaux. Voir leur activité vous aide à choisir le bon flyer."
   },
   "questionsIntertitre": "Que se demande-t-on entre membres du club ?",
@@ -394,12 +394,19 @@
   "appel": {
     "intertitre": "Votre club est-il un bon point de départ ?",
     "accent": "club",
-    "texte": "Prenez rendez-vous et préparez avec nous ce que vous direz à la prochaine réunion."
+    "texte": "Offrez-nous un moment comme à un nouveau membre. En rendez-vous, nous faisons connaissance et voyons ce que les usages de votre club autorisent."
   },
   "avantages": ["liberte", "entreprise-reservee"],
   "challenges": {
     "intertitre": "Un challenge entre membres, pourquoi pas ?",
     "accent": "challenge",
     "texte": "Un club vous met à table avec des dirigeants. Chaque challenge a ses dates et son règlement dans l'espace apporteur, compte les Journées IA facturées puis payées, et une prime peut s'ajouter à votre commission."
+  },
+  "ambiance": {
+    "intertitre": "Au club, qui parle d'IA ?",
+    "accent": "club",
+    "parler": "Le règlement de votre groupe vous laisse perplexe ? Lisez-le d'abord, puis racontez-nous, nous en discutons de bonne foi.",
+    "avancer": "Votre voisine de table, qui dirige une auto-école, veut en savoir davantage. Avec son accord, vous nous la présentez et nous l'écoutons.",
+    "simples": "Inutile de monopoliser le tour de parole. Une phrase glissée au bon moment vaut mieux qu'un exposé, et votre réputation reste intacte."
   }
 }

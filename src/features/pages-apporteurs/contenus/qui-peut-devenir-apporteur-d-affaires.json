@@ -4,7 +4,7 @@
   "description": "Commerçant, dirigeant, société en B2B, consultant, retraité : avec un SIREN actif, partout en France. Ce que vous y gagnez et comment prendre rendez-vous.",
   "h1": "Qui peut devenir apporteur d'affaires chez Axion-IA.com ?",
   "h1Accent": "Qui",
-  "accroche": "Vous connaissez des dirigeants, mais ce carnet d'adresses ne vous rapporte rien : un cadre écrit peut le mettre à profit.",
+  "accroche": "Commerçant, consultant, jeune retraité : venez comme vous êtes. Vous connaissez du monde, nous faisons le reste, ensemble.",
   "reponse": "Commerçant, chef d'entreprise, société en B2B, consultant ou retraité : avec un SIREN actif, présentez les dirigeants qui acceptent d'être contactés. Une fois par an ou 500 fois, le rythme vous appartient.",
   "fil": "Qui peut le devenir",
   "publieLe": "2026-12-27",
@@ -244,8 +244,8 @@
   "vitrine": {
     "intertitre": "Et si votre profil convenait déjà ?",
     "accent": "profil",
-    "espace": "Commerçant, consultant ou retraité, vous retrouvez dans le même espace personnel les entreprises que vous avez présentées.",
-    "pageWeb": "Quel que soit votre parcours, une page web à votre nom vous présente aux dirigeants qui acceptent d'être contactés.",
+    "espace": "Commerçant, consultant ou retraité, chacun reçoit son espace personnel. Vos entreprises y avancent sous vos yeux, étape après étape.",
+    "pageWeb": "Votre prénom, votre ville, un mot sur vous : cette page web vous présente avec le sourire, même quand vous êtes ailleurs.",
     "carte": "Votre réseau se croise partout : gardez sur vous une carte à imprimer qui renvoie vers votre présentation."
   },
   "liens": [
@@ -261,6 +261,7 @@
       "type": "page",
       "slug": "questions-apporteur-d-affaires"
     },
+    { "type": "page", "slug": "commercant-apporteur-d-affaires" },
     {
       "type": "site",
       "href": "/fr/devenir-commercial-ia",
@@ -270,7 +271,7 @@
   "appel": {
     "intertitre": "À quel dirigeant pensez-vous en premier ?",
     "accent": "premier",
-    "texte": "Prenez rendez-vous : nous parlons de votre entourage professionnel, des commissions, des challenges du mois et du contrat."
+    "texte": "On fait connaissance, tout simplement. Vous nous parlez de vous, nous répondons à vos questions sur les commissions, les challenges et le contrat."
   },
   "avantages": [
     "challenges",
@@ -285,10 +286,17 @@
     "accent": "primes",
     "texte": "Commerçant ou consultant, chacun participe aux mêmes challenges mensuels. Leur règlement est publié dans votre espace personnel, et chaque prime obtenue s'ajoute à vos commissions."
   },
+  "ambiance": {
+    "intertitre": "Et l'ambiance, chez nous ?",
+    "accent": "ambiance",
+    "parler": "Une question, un doute, une bonne nouvelle ? Écrivez-nous. Ce sont de vraies personnes qui vous lisent et vous répondent.",
+    "avancer": "Vous connaissez le dirigeant, nous connaissons notre métier. À deux, l'histoire est plus facile à raconter.",
+    "simples": "Pas besoin d'être technicien ni beau parleur. Restez vous-même : c'est à vous que l'on fait confiance."
+  },
   "premierClient": {
     "intertitre": "Comment trouver votre premier client ?",
     "accent": "premier client",
-    "connaissances": "Commerçant, fournisseur, voisin, ancien collègue : qui, autour de vous, dirige une entreprise ? Remettez-lui un flyer et demandez-lui ce qu'il en pense.",
+    "connaissances": "Votre comptable, un voisin, la maman d'un copain d'école : qui dirige une entreprise autour de vous ? Offrez un café, posez un flyer, discutez.",
     "visites": "Personne en tête ? Allez voir les entreprises de votre ville, les unes après les autres. Vous vous présentez, vous laissez un flyer."
   },
   "questionsIntertitre": "Vous vous demandez si c'est pour vous ?",

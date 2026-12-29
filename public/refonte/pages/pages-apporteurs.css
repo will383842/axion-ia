@@ -838,13 +838,21 @@
   margin: 18px 0 0;
   font-size: var(--aa-t-petit);
 }
+/* Cinq flyers sur deux colonnes : le dernier est centré. */
+@media (max-width: 899px) {
+  .p27 .aa .aa-flyers-l li:last-child {
+    grid-column: 1 / -1;
+    width: 50%;
+    justify-self: center;
+  }
+}
 @media (min-width: 900px) {
   .p27 .aa .aa-flyers-g {
     gap: 40px;
   }
   .p27 .aa .aa-flyers-l {
-    grid-template-columns: repeat(4, 1fr);
-    gap: 36px;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 28px;
   }
   .p27 .aa .aa-flyers-p {
     grid-template-columns: 1fr 1fr;
@@ -1305,9 +1313,7 @@
     gap: 48px;
   }
   .p27 .aa .aa-vit-g {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    gap: 48px;
-    align-items: start;
+    gap: 56px;
   }
 }
 

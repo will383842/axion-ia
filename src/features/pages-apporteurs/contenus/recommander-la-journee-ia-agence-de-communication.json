@@ -4,7 +4,7 @@
   "description": "Retouches jamais comptées, plan de charge, comptes rendus de campagne : les sujets à ouvrir avec qui dirige une agence ou un studio.",
   "h1": "Présenter La Journée IA à une agence de communication",
   "h1Accent": "agence",
-  "accroche": "Vous côtoyez des agences débordées par les allers-retours, sans offre simple à leur souffler : voici La Journée IA.",
+  "accroche": "Vous connaissez des créatifs qui finissent leurs maquettes à la lueur des écrans. Présentons-leur des gens pour les épauler.",
   "reponse": "Parlez au dirigeant des heures que l'agence fait sans les facturer et des allers-retours avec ses clients. S'il reconnaît son quotidien, proposez-lui qu'Axion-IA.com le contacte.",
   "fil": "Auprès d'une agence",
   "misAJour": "2026-12-27",
@@ -260,8 +260,8 @@
   "vitrine": {
     "intertitre": "Et les heures que personne ne facture ?",
     "accent": "heures",
-    "espace": "Quand le directeur d'agence reconnaît son quotidien, déclarez son studio depuis votre espace pour qu'Axion-IA.com le contacte.",
-    "pageWeb": "Les gens de communication jugent sur pièces : montrez-leur votre page web avant de parler de La Journée IA.",
+    "espace": "Un studio accepte la présentation : inscrivez-le, puis suivez son parcours depuis votre espace personnel, sans déranger une équipe en plein bouclage.",
+    "pageWeb": "Les graphistes regardent tout : laissez-les découvrir la page web où figure votre prénom, et laissez leur dirigeant vous écrire à tête reposée.",
     "carte": "Après un atelier de création ou un salon, laissez votre carte à imprimer avec le code QR qui renvoie vers vous."
   },
   "liens": [
@@ -310,17 +310,24 @@
   "appel": {
     "intertitre": "Une agence de votre carnet déborde-t-elle en silence ?",
     "accent": "déborde",
-    "texte": "Prenez rendez-vous et racontez ce que vous savez d'elle. Nous verrons ensemble si elle peut être déclarée."
+    "texte": "Prenez rendez-vous et peignez-nous le portrait de cette agence, sans rien embellir. Nous ferons connaissance et jugerons ensemble si l'idée tient."
   },
   "challenges": {
     "intertitre": "Une agence peut-elle vous rapporter une prime ?",
     "accent": "prime",
     "texte": "Présenter une agence qui achète La Journée IA peut compter pour un challenge : sa facture payée entre alors dans le décompte du règlement, et une prime peut s'ajouter à votre commission."
   },
+  "ambiance": {
+    "intertitre": "Encore une version finale, finale ?",
+    "accent": "version",
+    "parler": "Décrivez-nous l'ambiance de cette agence, ses coups de feu, ses blagues sur les retouches. Nous vous écoutons avant toute approche.",
+    "avancer": "Le directeur artistique soupire sur un énième retour client. Vous proposez de nous présenter, nous venons parler production avec lui.",
+    "simples": "Inutile de manier le vocabulaire du marketing. Parlez comme un voisin de palier qui a remarqué les lumières allumées tard."
+  },
   "premierClient": {
     "intertitre": "Quelle agence aller voir en premier ?",
     "accent": "aller voir",
-    "connaissances": "Une agence qui a réalisé votre logo ou votre site vous connaît déjà. Remettez le flyer au dirigeant, pas seulement au chef de projet.",
+    "connaissances": "La photographe de votre mariage a monté son studio. Passez voir ses nouveaux tirages, parlez de ses retouches du soir et laissez-lui un flyer.",
     "visites": "Visitez les agences de votre ville en début de semaine. Montrez le flyer des formations : les équipes créatives utilisent souvent l'IA sans méthode commune."
   },
   "questionsIntertitre": "Que demander avant d'approcher une agence ?",

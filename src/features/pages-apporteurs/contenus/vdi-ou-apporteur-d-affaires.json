@@ -4,7 +4,7 @@
   "description": "Vendeur à domicile indépendant et apporteur d'affaires : les critères à comparer, ce que propose Axion-IA.com et les sites officiels à lire.",
   "h1": "VDI ou apporteur d'affaires : quelle différence ?",
   "h1Accent": "différence",
-  "accroche": "Vendre à des particuliers vous pèse : ici, vous cherchez un complément en signalant seulement une organisation.",
+  "accroche": "Vous aimez les gens et le contact direct : deux bonnes raisons de venir bavarder avec nous.",
   "reponse": "Le VDI vend à des consommateurs les produits d'une entreprise de vente directe. L'apporteur d'Axion-IA.com signale une entreprise, une association ou une collectivité, et ne vend rien.",
   "fil": "VDI ou apporteur",
   "misAJour": "2026-12-26",
@@ -268,14 +268,14 @@
   "vitrine": {
     "intertitre": "Côté apporteur, quels supports au juste ?",
     "accent": "supports",
-    "espace": "Sans stock ni bon de commande à gérer, sans réunion de vente à organiser chez des particuliers, l'espace personnel rassemble les structures signalées et vos commissions.",
-    "pageWeb": "Votre page web s'adresse aux responsables d'entreprises, d'associations et de collectivités, et non à une clientèle d'acheteurs venue passer commande pour elle-même.",
+    "espace": "Pour les structures signalées, l'espace personnel dit où chacune se trouve. Rien ne s'y mélange avec les commandes prises auprès de vos acheteurs.",
+    "pageWeb": "Elle porte votre prénom et s'adresse aux responsables de structures : cette page web leur sert à vous écrire directement, sans rien avoir à commander.",
     "carte": "Remise à un décideur, la carte à imprimer parle de transformation de son organisation, jamais d'un catalogue."
   },
   "premierClient": {
     "intertitre": "Quelle première démarche côté entreprises ?",
     "accent": "côté entreprises",
-    "connaissances": "Vos acheteurs habituels ont un métier. Ceux qui dirigent une PME peuvent recevoir un flyer, en dehors de votre vente du jour.",
+    "connaissances": "Un acheteur fidèle vous apprend, entre deux commandes, qu'il dirige une société de taxis. Une autre fois, en dehors de toute vente, offrez-lui un café et un flyer.",
     "visites": "La vente à domicile s'adresse aux particuliers ; ici, vous allez dans des locaux professionnels. Une tenue simple et un flyer suffisent."
   },
   "questionsIntertitre": "Que se demandent les vendeurs à domicile ?",
@@ -405,7 +405,7 @@
   "appel": {
     "intertitre": "Vous hésitez entre les deux activités ?",
     "accent": "hésitez",
-    "texte": "Apportez votre contrat actuel au rendez-vous : nous regarderons ensemble ce que le nôtre prévoit."
+    "texte": "Venez avec votre contrat de vendeur à domicile à un rendez-vous. Lisons ensemble le nôtre et vérifiez vos clauses auprès de votre entreprise."
   },
   "avantages": ["pas-de-frais", "entreprise-reservee", "pas-technicien"],
   "droit": [
@@ -420,5 +420,12 @@
     "intertitre": "Challenges : VDI et apporteur se ressemblent-ils ?",
     "accent": "Challenges",
     "texte": "Chez Axion-IA.com, chaque challenge a son propre règlement, avec des dates publiées dans l'espace apporteur, et une prime peut s'ajouter à la commission sur les Journées IA facturées puis payées."
+  },
+  "ambiance": {
+    "intertitre": "Deux activités, une même envie d'échanger ?",
+    "accent": "échanger",
+    "parler": "La frontière entre les deux statuts vous semble floue ? Exposez-nous votre situation telle qu'elle est aujourd'hui, nous vous disons franchement ce que prévoit notre contrat.",
+    "avancer": "La présidente d'une association vous achète des bougies et parle de ses plannings. Au nom de sa structure, elle accepte un contact, et nous poursuivons.",
+    "simples": "Vos réunions chez les particuliers continuent comme vous l'entendez, avec vos produits et vos habitués. Le reste ne s'ajoute que si vous en avez envie."
   }
 }

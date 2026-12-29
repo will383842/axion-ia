@@ -5,7 +5,7 @@
   "description": "Agence web ou freelance du numérique : présenter à La Journée IA un client qui vous consulte sur l'IA, sans l'ajouter à votre catalogue.",
   "h1": "Agence web ou freelance : devenir apporteur d'affaires ?",
   "h1Accent": "apporteur",
-  "accroche": "Vos clients vous interrogent sur l'IA et vous n'avez rien à leur répondre : vous pouvez enfin les orienter.",
+  "accroche": "Entre une mise en ligne et un bug du vendredi, vos clients parlent d'IA. Nous sommes là pour la suite.",
   "reponse": "Oui, une agence web ou un freelance peut le faire, avec un SIREN actif. Vous présentez le client qui vous questionne sur l'IA, sans ajouter de prestation à votre catalogue.",
   "chapo": "Pour les créateurs de sites, les agences de communication et les indépendants du numérique.",
   "fil": "Agence web et freelance",
@@ -258,14 +258,14 @@
   "vitrine": {
     "intertitre": "Que faire d'une demande hors de votre catalogue ?",
     "accent": "catalogue",
-    "espace": "Votre espace réunit les entreprises que vous déclarez et les fiches à transmettre, sans ajouter un devis à votre charge.",
-    "pageWeb": "Votre page web à votre nom complète votre activité numérique et donne au client curieux un endroit où vous écrire.",
+    "espace": "Pas de tableur de plus à entretenir : votre espace personnel montre où en est chaque entreprise que vous avez présentée, entre deux livraisons.",
+    "pageWeb": "Vous fabriquez des sites pour les autres, voici une page à votre prénom déjà prête à recevoir le message d'un dirigeant curieux.",
     "carte": "La carte à imprimer, avec son code QR, se glisse dans un dossier client à la fin d'une réunion de projet."
   },
   "premierClient": {
     "intertitre": "Quel client du web contacter d'abord ?",
     "accent": "d'abord",
-    "connaissances": "À la livraison d'un site, remettez le flyer de l'audit IA lors de la réunion de clôture. Votre client vient de parler de ses outils : le sujet tombe bien.",
+    "connaissances": "Ce restaurateur dont vous gérez le site vous rappelle pour ses horaires, puis bifurque sur l'IA. Passez prendre un café et laissez-lui un flyer.",
     "visites": "Repérez les entreprises de votre ville dont le site date un peu. Une visite, un flyer, et la conversation dépasse la simple refonte."
   },
   "questionsIntertitre": "Que se demande une agence avant de s'inscrire ?",
@@ -387,12 +387,19 @@
   "appel": {
     "intertitre": "Un client vous a posé la question hier ?",
     "accent": "question",
-    "texte": "Prenez rendez-vous pour voir comment le déclarer sans sortir de votre métier."
+    "texte": "Parlez-nous de votre agence, de vos clients, de ce qui vous amuse encore dans le métier. Ce rendez-vous sert d'abord à nous découvrir."
   },
   "avantages": [],
   "challenges": {
     "intertitre": "Une agence peut-elle gagner des primes ?",
     "accent": "primes",
     "texte": "Oui : entre deux mises en ligne, un client présenté qui paie sa Journée IA peut vous rapprocher d'une prime, cumulée avec la commission. Chaque challenge affiche règles et calendrier dans l'espace apporteur ; y entrer reste libre."
+  },
+  "ambiance": {
+    "intertitre": "Vos clients vous posent la colle ?",
+    "accent": "colle",
+    "parler": "Envoyez-nous la question qui vous a laissé sec en réunion. Entre gens de métier, on se comprend, et nous répondons sans jargon inutile.",
+    "avancer": "Vous livrez la refonte, le client demande ce que l'IA ferait de ses devis. Vous nous le présentez, nous traitons ce sujet avec lui.",
+    "simples": "Votre métier reste le vôtre, avec vos tarifs et votre façon de travailler. Vous nous faites signe seulement quand le moment vous paraît juste."
   }
 }

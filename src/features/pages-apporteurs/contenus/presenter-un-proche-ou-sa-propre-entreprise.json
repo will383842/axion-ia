@@ -4,7 +4,7 @@
   "description": "Entreprise d'un parent ou d'un ami, la vôtre, celle qui vous emploie, un client à vous : ce que le contrat permet de déclarer.",
   "h1": "Peut-on présenter un proche ou sa propre entreprise ?",
   "h1Accent": "proche",
-  "accroche": "Vous hésitez à présenter un proche par crainte de mal faire : des règles claires disent quoi signaler.",
+  "accroche": "Un cousin artisan, une amie gérante : parlez-nous d'eux sans gêne, nous regardons ensemble comment faire les choses proprement.",
   "reponse": "Oui, vous pouvez présenter l'entreprise d'un proche, en nous signalant ce lien. Votre société et celle de votre employeur restent des clients ordinaires, hors commission.",
   "chapo": "Les premiers noms qui viennent à l'esprit sont souvent les plus proches de vous. Voici comment traiter chacun.",
   "fil": "Proche ou propre entreprise",
@@ -236,14 +236,14 @@
   "vitrine": {
     "intertitre": "Qui pouvez-vous déclarer sans vous tromper ?",
     "accent": "déclarer",
-    "espace": "L'espace personnel sert à déclarer l'entreprise d'un ami ou d'un parent, en signalant le lien dès le départ.",
-    "pageWeb": "Même vos proches lisent sur votre page web à quel titre vous leur présentez Axion-IA.com, sans rien découvrir après coup.",
+    "espace": "Lien de parenté signalé, entreprise inscrite : votre espace personnel raconte ensuite son avancement, de quoi épargner à votre frère les questions à chaque repas.",
+    "pageWeb": "Votre frère veut comprendre dans quoi vous vous lancez : il ouvre la page web marquée à votre prénom et réagit par écrit, à son aise.",
     "carte": "Entre amis comme avec un client, votre carte à imprimer annonce clairement que vous collaborez avec Axion-IA.com."
   },
   "premierClient": {
     "intertitre": "Votre premier client est-il un proche ?",
     "accent": "un proche",
-    "connaissances": "C'est possible, si l'entreprise n'est pas la vôtre. Remettez-lui le flyer comme à tout autre dirigeant et laissez-le décider librement.",
+    "connaissances": "Votre marraine tient une auberge et peine avec ses réservations. Entre la vaisselle et le dessert, montrez-lui le flyer, en filleul plutôt qu'en démarcheur.",
     "visites": "Pour ne pas dépendre de votre famille, ajoutez des entreprises voisines à votre liste. Un flyer par visite, et votre réseau s'agrandit."
   },
   "questionsIntertitre": "Ami, famille, client : qui peut-on présenter ?",
@@ -366,7 +366,7 @@
   "appel": {
     "intertitre": "Un nom vous fait hésiter ?",
     "accent": "hésiter",
-    "texte": "Exposez la situation au rendez-vous : nous vous dirons comment la déclarer."
+    "texte": "Venez au rendez-vous avec le nom qui vous trotte dans la tête : nous faisons connaissance et clarifions ensemble la manière de le déclarer."
   },
   "avantages": [],
   "misAJour": "2026-12-27",
@@ -374,5 +374,12 @@
     "intertitre": "Un proche peut-il compter pour une prime ?",
     "accent": "prime",
     "texte": "L'entreprise d'un proche, déclarée avec ce lien, peut compter dans un challenge quand sa Journée IA est facturée puis payée ; une prime peut s'ajouter à la commission et le règlement fixe les dates."
+  },
+  "ambiance": {
+    "intertitre": "La famille, on vous aide à démêler ?",
+    "accent": "famille",
+    "parler": "Un lien compliqué, une société partagée, un ancien employeur ? Exposez la situation, nous vous disons franchement ce qu'elle permet.",
+    "avancer": "Au baptême du petit dernier, votre tante évoque ses plannings. Vous signalez le lien, nous la recevons comme n'importe quelle dirigeante.",
+    "simples": "Votre proche reste libre, vous aussi. Un refus autour du gigot ne change rien à l'affection, et personne n'insiste."
   }
 }

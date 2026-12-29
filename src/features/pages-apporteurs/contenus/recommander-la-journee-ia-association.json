@@ -4,7 +4,7 @@
   "description": "Adhésions, plannings, assemblée : comment aborder une association qui a des salariés, et trouver qui peut y décider d'un achat.",
   "h1": "Comment présenter La Journée IA à une association ?",
   "h1Accent": "association",
-  "accroche": "Vous connaissez des responsables associatifs noyés sous les adhésions : présentez-leur La Journée IA, sans jouer au vendeur.",
+  "accroche": "Vous aimez cette association et les gens qui la font tourner. Faites-leur connaître La Journée IA, en ami.",
   "reponse": "Commencez par chercher qui décide, puis parlez des adhésions, des plannings et de l'assemblée. Visez une structure qui a des salariés ou une équipe au bureau.",
   "fil": "Auprès d'une association",
   "misAJour": "2026-12-27",
@@ -293,8 +293,8 @@
   "vitrine": {
     "intertitre": "Qui décide vraiment dans cette association ?",
     "accent": "décide",
-    "espace": "Une fois le bon interlocuteur trouvé, déclarez l'association dans votre espace personnel avec la date de votre échange.",
-    "pageWeb": "Les autres membres du bureau peuvent consulter votre page web pour savoir qui propose la présentation.",
+    "espace": "Plus besoin de fouiller vos messages avant l'assemblée : un coup d'œil à votre espace personnel, et vous savez où chaque association présentée se situe.",
+    "pageWeb": "La trésorière veut savoir qui propose tout cela ? Envoyez-lui la page web à votre prénom, elle pourra vous écrire directement.",
     "carte": "En marge d'une assemblée, remettez une carte à imprimer : le code QR mène le président à vos coordonnées."
   },
   "challenges": {
@@ -302,10 +302,17 @@
     "accent": "associatif",
     "texte": "Adhérents actifs, prestataires ou anciens salariés du milieu : prendre part à un challenge se décide librement. Vos Journées IA facturées puis payées y comptent, une prime peut s'ajouter à la commission, et l'espace publie le règlement."
   },
+  "ambiance": {
+    "intertitre": "Et si l'entraide continuait avec nous ?",
+    "accent": "entraide",
+    "parler": "Vous hésitez sur la bonne personne du bureau ? Racontez-nous qui fait quoi, nous vous écoutons et réfléchissons avec vous.",
+    "avancer": "Après la réunion, vous glissez un mot à la présidente en rangeant les chaises. Si elle est partante, nous expliquons La Journée IA.",
+    "simples": "Vous êtes bénévole ou adhérent, pas vendeur, et c'est très bien. Si ce n'est pas le moment pour l'association, on n'insiste pas."
+  },
   "premierClient": {
     "intertitre": "À quelle association en parler ?",
     "accent": "association",
-    "connaissances": "Adhérent, bénévole, donateur : vous avez déjà un lien. Donnez le flyer à la direction ou au bureau, qui décide des dépenses.",
+    "connaissances": "À la buvette du tournoi, la directrice vous parle des adhésions qui s'empilent. Laissez-lui un flyer et reparlez-en quand la saison se calme.",
     "visites": "Le forum des associations réunit tout le monde au même endroit. Repérez celles qui emploient des salariés et laissez un flyer à chacune."
   },
   "questionsIntertitre": "Quelles questions posent les associations ?",
@@ -467,7 +474,7 @@
   "appel": {
     "intertitre": "Une association de votre entourage croule-t-elle sous les listes ?",
     "accent": "listes",
-    "texte": "Prenez rendez-vous et racontez-nous comment elle s'organise. Nous verrons à qui parler en premier."
+    "texte": "Venez nous parler de cette association qui vous tient à cœur. Autour d'un rendez-vous, nous cherchons ensemble à qui vous adresser en premier."
   },
   "droit": [
     {

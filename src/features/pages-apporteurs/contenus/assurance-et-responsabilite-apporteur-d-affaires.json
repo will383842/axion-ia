@@ -4,7 +4,7 @@
   "description": "Ce que dit notre contrat sur l'assurance de l'apporteur, ce dont vous répondez, et pourquoi interroger un assureur avant de commencer.",
   "h1": "Faut-il une assurance pour être apporteur d'affaires ?",
   "h1Accent": "assurance",
-  "accroche": "La peur d'un imprévu retient souvent avant de signer : connaître votre rôle exact vous permet d'avancer l'esprit clair.",
+  "accroche": "Vous aimez savoir où vous mettez les pieds, et nous aimons les gens prudents. Regardons cela ensemble.",
   "reponse": "Notre contrat n'en exige aucune et vous laisse libre d'en prendre une. Vous répondez de ce que vous dites et faites, tandis qu'Axion-IA.com conclut, facture et réalise seule la prestation.",
   "chapo": "Deux questions simples avant de commencer : faut-il s'assurer, et de quoi répondez-vous ? Les réponses tiennent dans quelques articles du contrat.",
   "fil": "Assurance et responsabilité",
@@ -227,14 +227,14 @@
   "vitrine": {
     "intertitre": "Savez-vous ce que vous engagez vraiment ?",
     "accent": "engagez",
-    "espace": "Contrat et documents se consultent depuis votre espace, pour relire ce qui relève de vous avant chaque nouvelle présentation.",
-    "pageWeb": "Présentez-vous avec justesse : votre page web vous montre comme apporteur indépendant, distinct de la société qui réalise la prestation.",
+    "espace": "Gardez la tête tranquille : un coup d'œil à votre espace personnel, et vous savez si la société a bien pris le relais auprès du dirigeant.",
+    "pageWeb": "Sur la page à votre prénom, le dirigeant lit que vous êtes apporteur indépendant, puis peut vous écrire sans confondre les rôles.",
     "carte": "Votre carte à imprimer annonce un rôle précis, celui de présenter, sans laisser croire que vous livrez la journée."
   },
   "premierClient": {
     "intertitre": "Que dire et que remettre au premier client ?",
     "accent": "remettre",
-    "connaissances": "Le flyer dit exactement ce que propose Axion-IA.com. Vous le remettez tel quel à une connaissance, sans rien ajouter ni promettre.",
+    "connaissances": "Le directeur d'une société de sécurité vous demande qui fait quoi. Répondez simplement que nous réalisons, et remettez-lui le flyer.",
     "visites": "En visite, restez sur votre rôle : vous présentez, l'équipe répond aux questions techniques. Un document remis évite les malentendus."
   },
   "questionsIntertitre": "Que demander à un assureur avant de signer ?",
@@ -363,7 +363,7 @@
   "appel": {
     "intertitre": "Une question sur ce que vous risquez ?",
     "accent": "risquez",
-    "texte": "Prenez rendez-vous : nous ouvrons le contrat aux articles qui vous concernent."
+    "texte": "Venez avec vos inquiétudes, même les petites. En rendez-vous, nous faisons connaissance, et vous vérifiez auprès de votre assureur ce que votre activité réclame."
   },
   "droit": [
     {
@@ -391,5 +391,12 @@
     "intertitre": "Un cadre clair, et des primes ?",
     "accent": "primes",
     "texte": "Un rôle bien délimité laisse l'esprit libre pour viser une prime. Pour chaque challenge, les règles et le calendrier sont publiés dans votre espace ; il retient les Journées IA réglées par les clients, et participer reste volontaire."
+  },
+  "ambiance": {
+    "intertitre": "La prudence vous tient compagnie ?",
+    "accent": "prudence",
+    "parler": "Un article du contrat vous chiffonne ? Montrez-nous lequel, nous le relisons avec vous et disons clairement ce qui relève de vous.",
+    "avancer": "Le directeur d'une société de sécurité pose une question technique ? Vous n'improvisez pas, vous nous la transmettez, et la réponse vient de ceux qui réalisent.",
+    "simples": "Dire « je ne sais pas » est parfaitement permis. Vous gagnez à rester vous-même plutôt qu'à promettre ce qui ne dépend pas de vous."
   }
 }

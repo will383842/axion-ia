@@ -4,7 +4,7 @@
   "description": "Un contact suivi par un prestataire peut tout de même être présenté : La Journée IA part des tâches des équipes, avec leurs outils habituels.",
   "h1": "Mon contact a déjà un prestataire informatique : que faire ?",
   "h1Accent": "prestataire",
-  "accroche": "Votre contact a son informaticien et vous hésitez à insister, alors que le travail de ses équipes reste à examiner.",
+  "accroche": "Votre contact a un informaticien fidèle, tant mieux pour lui. Nous venons parler d'autre chose, en bons voisins.",
   "reponse": "Vous pouvez tout de même le présenter, avec son accord. La Journée IA part des tâches des équipes et de leurs outils habituels, un sujet différent du dépannage informatique.",
   "fil": "Déjà un prestataire",
   "misAJour": "2026-12-27",
@@ -259,14 +259,14 @@
   "vitrine": {
     "intertitre": "Comment présenter malgré un prestataire en place ?",
     "accent": "prestataire en place",
-    "espace": "Dans votre espace personnel, vous déclarez ce contact équipé, avec son accord, sans avoir à discuter de ses machines.",
-    "pageWeb": "Votre page web à votre nom lui montre qu'il s'agit du travail des équipes, et non d'un dépannage de plus.",
+    "espace": "Avec son accord, inscrivez son entreprise : l'espace personnel vous apprend ensuite si l'échange progresse ou fait une pause, sans conjectures.",
+    "pageWeb": "S'il souhaite consulter son informaticien, transmettez votre page web : tous deux voient qui vous êtes, prénom compris, et peuvent écrire.",
     "carte": "Cette carte à imprimer se laisse sur son bureau, et son QR mène vers votre page quand le sujet revient."
   },
   "premierClient": {
     "intertitre": "Que laisser à un dirigeant déjà équipé ?",
     "accent": "déjà équipé",
-    "connaissances": "Le flyer de La Journée IA parle d'usages, pas de matériel. Votre contact garde son prestataire et découvre un autre sujet.",
+    "connaissances": "Le responsable du garage où vous déposez votre voiture râle sur ses relances clients : en récupérant les clés, laissez un flyer près de la caisse.",
     "visites": "Dans une entreprise bien équipée, demandez qui utilise l'IA au quotidien. La réponse vous dira s'il faut laisser le flyer des formations."
   },
   "questionsIntertitre": "Qu'est-ce qu'un dirigeant peut encore demander ?",
@@ -379,11 +379,18 @@
   "appel": {
     "intertitre": "Votre contact vous a-t-il opposé cette réponse ?",
     "accent": "réponse",
-    "texte": "Prenez rendez-vous : décrivez la situation et voyez comment déclarer son entreprise."
+    "texte": "Décrivez-nous cet ami et son organisation autour d'un rendez-vous. Nous vous dirons honnêtement si le présenter a du sens aujourd'hui."
   },
   "challenges": {
     "intertitre": "Un contact équipé compte-t-il pour un challenge ?",
     "accent": "challenge",
     "texte": "Oui, comme toute entreprise attribuée : ses Journées IA facturées puis payées peuvent compter au challenge ouvert. Selon son règlement, une prime peut s'ajouter à la commission. Participer reste libre."
+  },
+  "ambiance": {
+    "intertitre": "Et si ce dirigeant répond non ?",
+    "accent": "non",
+    "parler": "Racontez-nous sa réaction mot pour mot. Nous cherchons avec vous une phrase juste, ou nous convenons qu'il vaut mieux attendre.",
+    "avancer": "Devant la photocopieuse en panne, il cite son prestataire. Vous précisez que nous regardons les tâches de l'équipe, et nous expliquons le reste.",
+    "simples": "Personne ne vous demande de juger son installation. Présentez-le seulement s'il en a envie, et restez l'ami qu'il connaît."
   }
 }

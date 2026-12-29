@@ -414,5 +414,9 @@
   "vrp-ou-apporteur-d-affaires": {
     "title": "VRP ou apporteur d'affaires : quelle différence ?",
     "description": "Le VRP est un salarié qui vend pour son employeur, l'apporteur un indépendant qui présente une entreprise : les deux cadres comparés ligne par ligne."
+  },
+  "commercant-apporteur-d-affaires": {
+    "title": "Commerçant : devenir apporteur d'affaires ?",
+    "description": "Commerçant, vous croisez chaque jour des clients qui dirigent une entreprise. Comment les présenter à Axion-IA.com, avec quel contrat et quelle commission."
   }
 }

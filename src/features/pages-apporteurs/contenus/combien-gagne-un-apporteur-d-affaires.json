@@ -4,7 +4,7 @@
   "description": "La commission d'un apporteur d'affaires chez Axion-IA.com : le calcul, des exemples, le moment où elle est due et les primes de challenge.",
   "h1": "Combien gagne un apporteur d'affaires chez Axion-IA.com ?",
   "h1Accent": "gagne",
-  "accroche": "Difficile de se décider quand les règles restent floues : découvrez comment chaque vente payée ouvre une commission.",
+  "accroche": "Parlons commission à visage découvert, puis parlons de vous. Les deux comptent pour bien démarrer ensemble.",
   "reponse": "{{formule}} La commission est due quand le client a tout payé.",
   "fil": "La commission de l'apporteur",
   "publieLe": "2026-12-27",
@@ -271,14 +271,14 @@
   "vitrine": {
     "intertitre": "Comment vos commissions se calculent-elles vraiment ?",
     "accent": "vraiment",
-    "espace": "La rubrique des commissions de votre espace présente la grille et l'état de vos présentations, sans promesse sur les ventes à venir.",
-    "pageWeb": "Pour qu'un dirigeant sache qui l'introduit, votre page web à votre nom accompagne la présentation qui précède toute commission.",
+    "espace": "Envie de savoir où cela en est ? Votre espace personnel montre l'avancement de chaque entreprise présentée, depuis la déclaration jusqu'au règlement.",
+    "pageWeb": "Un dirigeant intrigué par votre nouvelle activité ouvre la page à votre prénom, puis vous envoie un message pour en savoir davantage.",
     "carte": "Chaque commission part d'une rencontre : la carte à imprimer aide à la provoquer avec les responsables que vous connaissez."
   },
   "premierClient": {
     "intertitre": "Comment déclencher votre première commission ?",
     "accent": "première commission",
-    "connaissances": "Tout part d'un dirigeant que vous connaissez et d'un flyer remis au bon moment. La commission vient ensuite, quand sa Journée IA est payée.",
+    "connaissances": "Le gérant du camping où vous retournez chaque été parle réservations à l'apéritif. Laissez-lui un flyer avant de rejoindre votre tente.",
     "visites": "Plus vous rencontrez d'entreprises, plus vous multipliez les occasions. Avancez rue par rue, flyer en main, et gardez les échanges prometteurs."
   },
   "questionsIntertitre": "Que demande-t-on avant de compter ses gains ?",
@@ -400,12 +400,19 @@
   "appel": {
     "intertitre": "Envie de chiffrer votre propre réseau ?",
     "accent": "réseau",
-    "texte": "Prenez rendez-vous : nous regardons ensemble la règle de calcul et le contrat."
+    "texte": "Calculette ou pas, venez comme vous êtes. Pendant le rendez-vous, nous faisons connaissance et lisons ensemble la règle de la commission dans le contrat."
   },
   "avantages": ["espace-personnel", "pas-de-frais"],
   "challenges": {
     "intertitre": "Une prime en plus : comment la gagner ?",
     "accent": "prime",
     "texte": "Vous pouvez viser davantage avec un challenge : sa prime vient en plus de vos commissions. Règlement daté dans l'espace apporteur, Journées IA réglées par les clients, participation entièrement libre."
+  },
+  "ambiance": {
+    "intertitre": "Curieux de savoir comment ça marche ?",
+    "accent": "Curieux",
+    "parler": "Le calcul vous paraît obscur ? Écrivez-nous : nous reprenons la règle avec vous, ligne par ligne, jusqu'à ce qu'elle soit limpide.",
+    "avancer": "Votre ami, à la tête d'une société de logistique, accepte d'être présenté. Sa prestation réalisée et réglée en entier, la commission prévue vous revient.",
+    "simples": "Avancez à votre allure, sans rien devoir prouver à qui que ce soit. Vous parlez de nous quand l'envie et l'occasion se présentent."
   }
 }

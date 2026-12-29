@@ -4,7 +4,7 @@
   "description": "Courtier ou agent d'assurance : que vérifier dans vos mandats avant d'ajouter l'apport d'affaires, et ce que demande notre contrat.",
   "h1": "Courtier en assurance : devenir apporteur d'affaires ?",
   "h1Accent": "apporteur d'affaires",
-  "accroche": "Vos clients professionnels vous parlent de leurs équipes débordées, et vos contrats habituels ne répondent pas à ce sujet.",
+  "accroche": "Vos clients professionnels vous confient beaucoup de choses. Accueillons-les avec soin, après avoir relu vos mandats.",
   "reponse": "Relisez d'abord vos mandats, puis interrogez votre association professionnelle ou un conseil. Côté Axion-IA.com, le contrat demande un SIREN actif et ne demande aucune exclusivité.",
   "chapo": "Votre métier a ses propres règles, et ce n'est pas à nous de les lire à votre place. Voici où regarder, puis ce que notre contrat prévoit.",
   "fil": "Courtier en assurance",
@@ -369,14 +369,14 @@
   "vitrine": {
     "intertitre": "Quoi ajouter à côté de vos mandats ?",
     "accent": "mandats",
-    "espace": "Vérification faite de vos mandats, l'espace personnel garde à part les dirigeants présentés et les commissions de cette seconde activité.",
-    "pageWeb": "Une page web distincte à votre nom évite de mêler votre cabinet et les offres d'Axion-IA.com auprès des dirigeants.",
+    "espace": "Portefeuille d'un côté, présentations de l'autre : l'espace personnel suit ces dernières sans jamais toucher à vos dossiers d'assurance.",
+    "pageWeb": "Le dirigeant distingue d'un regard vos deux casquettes : cette activité a sa propre page web, à votre prénom, où il peut écrire.",
     "carte": "Gardez cette carte à imprimer séparée de celle du cabinet : son QR ouvre votre page, sans confusion des rôles."
   },
   "premierClient": {
     "intertitre": "Quel client professionnel rencontrer d'abord ?",
     "accent": "rencontrer d'abord",
-    "connaissances": "Le rendez-vous annuel d'un client professionnel fait le tour de son activité. Terminez-le avec le flyer de La Journée IA.",
+    "connaissances": "L'ambulancier que vous assurez depuis ses débuts vous raconte ses plannings : si vos mandats le permettent, laissez-lui un flyer en partant.",
     "visites": "Les entreprises visitées pour un devis ont aussi des tâches à alléger. Même sans contrat signé avec elles, vous pouvez laisser un flyer."
   },
   "questionsIntertitre": "Quelles réserves entend-on chez les courtiers ?",
@@ -499,7 +499,7 @@
   "appel": {
     "intertitre": "Votre profession vous a répondu oui ?",
     "accent": "profession",
-    "texte": "Réservez un rendez-vous : nous regardons le contrat et la place qu'il laisse à votre cabinet."
+    "texte": "Parlons-en posément en rendez-vous, une fois vos mandats relus et votre association professionnelle consultée. Vos réserves nous intéressent autant que vos envies."
   },
   "avantages": [],
   "droit": [
@@ -526,5 +526,12 @@
     "intertitre": "Courtiers : les challenges respectent-ils vos clients ?",
     "accent": "challenges",
     "texte": "Vous choisissez qui vous présentez, avec son accord. Un challenge compte les Journées IA facturées puis payées ; selon son règlement, une prime peut s'ajouter à la commission, sans toucher à vos contrats d'assurance."
+  },
+  "ambiance": {
+    "intertitre": "Entre gens de parole, on s'entend ?",
+    "accent": "parole",
+    "parler": "Vous connaissez la valeur d'une phrase précise. Interrogez-nous sur le moindre terme, nous répondons par écrit à ce que vous voulez conserver.",
+    "avancer": "En actualisant un contrat multirisque, une directrice de transport évoque ses plannings refaits à la main. Si vos règles l'autorisent, présentez-la-nous.",
+    "simples": "Votre cabinet reste votre priorité, et c'est très bien ainsi. Cette activité prend la place que vous voulez lui laisser, rien au-delà."
   }
 }

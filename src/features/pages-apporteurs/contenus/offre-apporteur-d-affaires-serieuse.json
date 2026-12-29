@@ -4,7 +4,7 @@
   "description": "Quatre points à contrôler avant de s'engager : ce que l'on vous demande de payer, ce qui est écrit, quand l'argent arrive et ce que vous pouvez lire.",
   "h1": "Une offre d'apporteur d'affaires est-elle sérieuse ?",
   "h1Accent": "sérieuse",
-  "accroche": "Vous avez déjà vu des annonces aux belles promesses, et la méfiance vous retient de tenter quoi que ce soit.",
+  "accroche": "Votre méfiance est la bienvenue. Venez avec vos questions pointues, nous préférons de loin quelqu'un qui vérifie avant d'accepter.",
   "reponse": "Regardez quatre choses : rien à payer pour entrer, un montant écrit, un paiement lié à une vente réelle et un contrat consultable d'avance. Si l'une manque, demandez pourquoi avant d'aller plus loin.",
   "fil": "Une offre sérieuse",
   "misAJour": "2026-12-27",
@@ -229,14 +229,14 @@
   "vitrine": {
     "intertitre": "Quoi vérifier avant de vous engager ?",
     "accent": "vérifier",
-    "espace": "Jugez sur pièces : l'espace personnel montre où s'inscrivent les entreprises déclarées et les commissions qui en découlent.",
-    "pageWeb": "Une démarche transparente vous laisse montrer qui vous êtes, grâce à une page web portant votre propre nom.",
+    "espace": "Rien à deviner : connectez-vous à votre espace personnel et constatez par vous-même le chemin parcouru par chacune des entreprises que vous avez présentées.",
+    "pageWeb": "Un proche doute à son tour : montrez-lui votre page web, avec votre prénom bien visible et une porte ouverte aux messages des dirigeants.",
     "carte": "À un interlocuteur prudent, la carte à imprimer laisse le temps de scanner le QR et d'examiner votre page."
   },
   "premierClient": {
     "intertitre": "Comment prouver votre sérieux au premier contact ?",
     "accent": "votre sérieux",
-    "connaissances": "Donnez un document net, avec l'offre et le prix. Votre contact vérifie tout sur Axion-IA.com avant de vous répondre.",
+    "connaissances": "Votre beau-frère dirige un atelier de serrurerie et se méfie de tout. Au repas de famille, tendez-lui le flyer et laissez-le chercher la petite bête.",
     "visites": "Une entreprise reçoit beaucoup de sollicitations. Venir en personne, avec un flyer soigné et sans insister, change tout de suite l'impression."
   },
   "questionsIntertitre": "Que demander à une offre d'apporteur avant de signer ?",
@@ -364,12 +364,19 @@
   "appel": {
     "intertitre": "Voulez-vous passer notre proposition au crible ?",
     "accent": "crible",
-    "texte": "Prenez rendez-vous avec vos quatre points : commission écrite, frais d'entrée, contrat, sortie."
+    "texte": "Venez au rendez-vous avec vos objections écrites sur un bout de papier. Nous les passons en revue ensemble, et nous apprenons à nous connaître."
   },
   "avantages": ["contrat-lisible", "arret-libre", "pas-de-frais"],
   "challenges": {
     "intertitre": "Des primes en plus, est-ce sérieux ?",
     "accent": "primes",
     "texte": "Ici chaque challenge a son règlement écrit et ses dates, publiés dans votre espace. Une prime peut s'ajouter à la commission sur des Journées IA facturées puis payées, et vous participez seulement si vous le souhaitez."
+  },
+  "ambiance": {
+    "intertitre": "Sceptique, et si on en parlait ?",
+    "accent": "Sceptique",
+    "parler": "Posez la question qui fâche, celle que les annonces évitent. Une personne la lit et vous répond sans tourner autour du pot.",
+    "avancer": "Vous épluchez le contrat à la table du salon, stylo en main ; nous éclaircissons chaque ligne avant toute présentation.",
+    "simples": "Dire non reste permis à tout moment de la discussion. Nous aimons mieux un refus franc qu'un oui du bout des lèvres."
   }
 }

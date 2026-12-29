@@ -4,7 +4,7 @@
   "description": "Exemple type : un agent indépendant en tournée entend un besoin chez un acheteur et le signale à Axion-IA.com entre deux visites.",
   "h1": "Comment glisser une présentation dans sa tournée ?",
   "h1Accent": "tournée",
-  "accroche": "Votre tournée vous mène chez des responsables, mais ajouter une offre vous encombre : posez simplement une question.",
+  "accroche": "Vous qui roulez de porte en porte et serrez des mains toute la semaine, faites donc une halte ici.",
   "reponse": "L'agent indépendant pose une question au responsable visité, puis déclare l'entreprise si cette personne accepte d'être contactée. Sa gamme reste le sujet de la visite, et Axion-IA.com traite l'autre sujet de son côté.",
   "chapo": "Voyez ici un exemple type, ce n'est pas un témoignage : la tournée et ses étapes sont composées pour illustrer.",
   "fil": "La présentation en tournée",
@@ -194,14 +194,14 @@
   "vitrine": {
     "intertitre": "Qu'emporter dans la prochaine tournée ?",
     "accent": "tournée",
-    "espace": "Entre deux adresses, ouvrez votre espace et inscrivez le responsable qui accepte d'être contacté au sujet de l'IA.",
-    "pageWeb": "Après votre passage, le chef d'atelier transmet votre page à sa direction, qui sait ainsi d'où vient l'idée.",
+    "espace": "Garé sur un parking entre deux clients, jetez un œil à votre espace : vous saurez où en sont les responsables que vous avez signalés.",
+    "pageWeb": "Après votre départ, le responsable montre à son associé la page à votre prénom, et celui qui décide vous contacte quand il le souhaite.",
     "carte": "La commande prise, laissez une carte à imprimer à côté de vos références habituelles, sans alourdir la visite."
   },
   "premierClient": {
     "intertitre": "Que laisser à chaque étape de la tournée ?",
     "accent": "la tournée",
-    "connaissances": "Le client qui vous offre toujours un café a du temps pour vous. Après sa commande, montrez-lui le flyer de La Journée IA.",
+    "connaissances": "Ce fidèle acheteur qui vous parle pêche avant de parler commande saura vous écouter. Posez le flyer sur le comptoir, à la fin.",
     "visites": "Entre deux clients, arrêtez-vous dans une entreprise voisine. Vous êtes déjà sur la route : ce flyer ne vous coûte aucun détour."
   },
   "questionsIntertitre": "Qu'est-ce qui inquiète un agent en tournée ?",
@@ -295,12 +295,19 @@
   "appel": {
     "intertitre": "Votre prochain client visité a plusieurs équipes ?",
     "accent": "équipes",
-    "texte": "Prenez rendez-vous, puis lisez le contrat avant d'en dire un mot en tournée."
+    "texte": "Entre deux tournées, prenez rendez-vous pour que nous fassions connaissance. Relisez aussi vos accords avec vos mandants : une clause peut vous limiter."
   },
   "avantages": [],
   "challenges": {
     "intertitre": "Un challenge glissé entre deux visites ?",
     "accent": "challenge",
     "texte": "Sur sa tournée, cet agent peut viser aussi la prime d'un challenge, selon son règlement : il lit les dates dans son espace, puis présente les entreprises qu'il visite déjà."
+  },
+  "ambiance": {
+    "intertitre": "Une halte pour faire connaissance ?",
+    "accent": "halte",
+    "parler": "La route est parfois solitaire. Ici, un message trouve une personne au bout, qui connaît vos clients par vos récits et qui s'en souvient.",
+    "avancer": "Chez un carrossier, entre deux références, vous posez la question. S'il dit oui, vous déclarez l'entreprise et nous le contactons.",
+    "simples": "Votre gamme reste la vedette de la visite. Le reste vient seulement si la conversation s'y prête, naturellement, sans forcer."
   }
 }

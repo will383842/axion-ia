@@ -4,7 +4,7 @@
   "description": "Le chemin pour présenter des organisations à une société d'IA sans être technicien : les étapes, le partage des rôles et les conditions.",
   "h1": "Comment devenir apporteur d'affaires dans l'IA ?",
   "h1Accent": "l'IA",
-  "accroche": "L'IA vous semble trop technique pour en parler, pourtant des dirigeants autour de vous cherchent à mieux travailler.",
+  "accroche": "L'informatique n'est pas votre tasse de thé, et tant mieux. Apportez votre sens des gens, la technique nous occupe.",
   "reponse": "Vous repérez une organisation qui voudrait mieux travailler, vous la déclarez, puis Axion-IA.com la rencontre. La technique ne vous revient jamais : votre part est de faire se croiser les bonnes personnes.",
   "fil": "Apporteur dans l'IA",
   "misAJour": "2026-12-27",
@@ -262,14 +262,14 @@
   "vitrine": {
     "intertitre": "Par quoi débuter sans être technicien ?",
     "accent": "sans être technicien",
-    "espace": "Aucune notion de code n'est demandée par l'espace personnel : on y déclare une organisation et on suit la suite.",
-    "pageWeb": "Laissez votre page web poser le décor, pour que vous n'ayez pas à expliquer l'intelligence artificielle vous-même.",
+    "espace": "Rassurez-vous, rien à programmer : l'espace personnel dit en clair ce que devient chaque organisation que vous avez bien voulu nous confier.",
+    "pageWeb": "Quand les mots vous manquent, donnez l'adresse de la page web créée à votre prénom ; le dirigeant lit, puis vous écrit.",
     "carte": "Quand la discussion tourne autour de l'IA, tendez la carte à imprimer et son QR renvoie vers votre page."
   },
   "premierClient": {
     "intertitre": "Que montrer pour parler d'IA simplement ?",
     "accent": "simplement",
-    "connaissances": "Un flyer suffit : il montre une journée, des usages et une équipe. Votre contact voit du concret avant même de poser une question.",
+    "connaissances": "Le président de votre chorale dirige aussi un cabinet de géomètres : après la répétition, montrez-lui un flyer en rangeant les partitions.",
     "visites": "Dans chaque entreprise, partez d'une tâche que tout le monde connaît, comme un devis ou une relance. Le flyer fait le lien avec l'IA."
   },
   "questionsIntertitre": "Apporteur dans l'IA : que demandent les débutants ?",
@@ -414,12 +414,19 @@
   "appel": {
     "intertitre": "Un premier nom vous vient déjà ?",
     "accent": "nom",
-    "texte": "Réservez un créneau : nous partons de vos relations et voyons ensemble par qui commencer dans l'IA."
+    "texte": "Offrons-nous une conversation en rendez-vous, sans prérequis. Vous direz ce que l'IA évoque pour vous, nous dirons ce que nous en faisons."
   },
   "avantages": [],
   "challenges": {
     "intertitre": "Des challenges aussi dans l'IA ?",
     "accent": "challenges",
     "texte": "Débutant compris : une Journée IA amenée par vous, facturée et payée pendant un challenge, peut ajouter une prime à votre commission, selon le règlement. Ses dates vous attendent dans l'espace."
+  },
+  "ambiance": {
+    "intertitre": "L'IA sans jargon, ça vous tente ?",
+    "accent": "jargon",
+    "parler": "Si un mot vous échappe, arrêtez-nous. Nous préférons parler de courriels, de plannings et de devis plutôt que d'algorithmes savants.",
+    "avancer": "Votre amie directrice d'un centre de formation évoque ses convocations à rallonge. Vous lui demandez si elle veut nous rencontrer, puis nous parlons outils avec elle.",
+    "simples": "Restez la personne qui pose des questions curieuses. Jouer l'expert ne servirait à rien, et vos amis le remarqueraient."
   }
 }

@@ -4,7 +4,7 @@
   "description": "Faire de l'apport d'affaires une activité suivie : les étapes, les leviers entre vos mains, les montants à lire et la façon de démarrer.",
   "h1": "Peut-on vivre de l'apport d'affaires ?",
   "h1Accent": "vivre",
-  "accroche": "Des revenus irréguliers rendent prudent : mesurez chaque étape avant de compter sur cette activité pour vos dépenses.",
+  "accroche": "La question est sérieuse, alors parlons-en sérieusement et gentiment, autour de votre situation à vous.",
   "reponse": "Cela dépend du nombre d'entreprises présentées qui achètent et paient, et vos relations en sont le premier moteur. Cette page montre les étapes et comment comparer vos commissions possibles à vos dépenses.",
   "fil": "En vivre",
   "misAJour": "2026-12-27",
@@ -310,14 +310,14 @@
   "vitrine": {
     "intertitre": "Comment piloter cette activité pas à pas ?",
     "accent": "piloter",
-    "espace": "Comparez vos dépenses aux commissions visibles dans votre espace, en distinguant les commandes payées des simples espoirs.",
-    "pageWeb": "Plus de dirigeants informés, c'est plus de conversations possibles : partagez largement, autour de vous, la page à votre nom.",
+    "espace": "Pour juger sur du réel, ouvrez votre espace personnel : chaque société signalée y figure avec son avancée, des premiers échanges à la suite donnée.",
+    "pageWeb": "Plus on sait ce que vous faites, plus on pense à vous : la page qui porte votre prénom laisse les curieux vous écrire.",
     "carte": "Ajoutez à vos démarches une carte à imprimer, à remettre lors de rencontres avec des responsables qui décident."
   },
   "premierClient": {
     "intertitre": "Comment bâtir une activité régulière ?",
     "accent": "activité régulière",
-    "connaissances": "Commencez par vos relations et demandez-leur à qui parler ensuite. Laissez deux flyers à chacun : un à garder, un à transmettre.",
+    "connaissances": "Votre facteur connaît tout le monde, votre comptable aussi. Demandez-leur quel dirigeant aimerait un flyer, et allez le saluer.",
     "visites": "Installez une habitude : quelques visites chaque semaine, un secteur à la fois. Notez chaque flyer remis pour savoir où revenir."
   },
   "questionsIntertitre": "Quelles questions se poser avant d'en faire son activité ?",
@@ -423,7 +423,7 @@
   "appel": {
     "intertitre": "Vous voulez tester l'idée avant de vous engager ?",
     "accent": "tester",
-    "texte": "Prenez rendez-vous pour poser vos chiffres. Le contrat se lit ensuite, avant toute signature."
+    "texte": "Rencontrons-nous en rendez-vous, sans enjoliver. Avant de signer, lisez le contrat et vérifiez les règles de votre statut auprès des organismes compétents."
   },
   "avantages": ["liberte", "contrat-lisible"],
   "droit": [
@@ -438,5 +438,12 @@
     "intertitre": "Vivre de l'apport : et les challenges ?",
     "accent": "challenges",
     "texte": "Qui veut en faire une activité suivie peut aussi viser les challenges : règlement et dates dans l'espace, participation libre, et une prime qui peut s'ajouter à la commission sur les Journées IA payées."
+  },
+  "ambiance": {
+    "intertitre": "Si nous en parlions à cœur ouvert ?",
+    "accent": "ouvert",
+    "parler": "Vos dépenses, vos craintes, vos espoirs : mettez-les sur la table. Nous répondons franchement, sans embellir le tableau.",
+    "avancer": "Vous présentez la gérante d'une imprimerie. Nous faisons notre métier avec elle, et la commission suit le paiement complet de sa facture.",
+    "simples": "Rien ne vous force à tout miser dessus. Gardez une autre ressource aussi longtemps que cela vous rassure."
   }
 }

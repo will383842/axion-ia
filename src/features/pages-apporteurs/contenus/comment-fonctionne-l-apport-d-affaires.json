@@ -4,7 +4,7 @@
   "description": "Déclarer une entreprise, laisser Axion-IA.com mener le rendez-vous, suivre la signature, recevoir la commission. Partout en France, sans frais d'entrée.",
   "h1": "Comment fonctionne l'apport d'affaires, étape par étape ?",
   "h1Accent": "fonctionne",
-  "accroche": "Ne pas voir les étapes empêche de se projeter : déclarer, laisser la société mener, puis suivre le règlement.",
+  "accroche": "Vous aimez voir le chemin avant de vous mettre en route. Nous vous le montrons, étape après étape.",
   "reponse": "Vous déclarez une structure avec l'accord de votre interlocuteur, Axion-IA.com conduit ensuite le rendez-vous, le devis et la facture. Votre commission suit le règlement complet de la commande.",
   "fil": "Le déroulé de l'apport",
   "publieLe": "2026-12-27",
@@ -296,14 +296,14 @@
   "vitrine": {
     "intertitre": "Que se passe-t-il après votre déclaration ?",
     "accent": "déclaration",
-    "espace": "La fiche, la réservation de l'établissement et la suite du dossier apparaissent au même endroit dans votre espace personnel.",
-    "pageWeb": "Un dirigeant peut vous écrire depuis votre page web, avant que la société conduise le rendez-vous.",
+    "espace": "Comme un colis que l'on suit, chaque entreprise présentée avance sous vos yeux dans l'espace personnel, de la fiche au dossier conclu.",
+    "pageWeb": "Entre votre première discussion et notre rendez-vous, le dirigeant peut relire la page à votre prénom et vous écrire une question.",
     "carte": "Point de départ du parcours, la carte à imprimer met entre les mains du responsable votre nom et un code QR."
   },
   "premierClient": {
     "intertitre": "Et concrètement, le premier jour ?",
     "accent": "premier jour",
-    "connaissances": "Imprimez une petite série de flyers, puis écrivez trois noms de dirigeants. Vous avez déjà votre programme de la semaine.",
+    "connaissances": "En attendant le bus scolaire, une maman pharmacienne raconte ses soirées de comptes. Glissez-lui un flyer et fixez un café pour en reparler.",
     "visites": "Ajoutez deux ou trois entreprises situées sur votre trajet habituel. Vous entrez, vous vous présentez, vous laissez le document."
   },
   "questionsIntertitre": "Que vérifie-t-on avant sa première déclaration ?",
@@ -427,12 +427,19 @@
   "appel": {
     "intertitre": "Un point du parcours reste-t-il flou ?",
     "accent": "flou",
-    "texte": "Prenez rendez-vous et posez votre question avec un cas réel de votre entourage."
+    "texte": "Amenez un cas de votre entourage, sans donner de nom si vous préférez. Nous le déroulons en rendez-vous, et nous apprenons à nous connaître."
   },
   "avantages": ["espace-personnel", "contrat-lisible"],
   "challenges": {
     "intertitre": "Où les challenges entrent-ils dans le parcours ?",
     "accent": "challenges",
     "texte": "Rien ne change dans vos gestes pendant un challenge : chaque Journée IA réglée par son client compte, suivant les règles affichées dans votre espace, et une prime complète votre commission."
+  },
+  "ambiance": {
+    "intertitre": "Envie de voir les coulisses ?",
+    "accent": "coulisses",
+    "parler": "Une étape vous échappe, un mot du contrat vous arrête ? Faites-nous signe, nous reprenons le fil avec vous, patiemment.",
+    "avancer": "Vous déclarez la gérante d'un cabinet de recrutement, avec son accord. Le rendez-vous, le devis et la facture sont ensuite pour nous.",
+    "simples": "Votre présence aux réunions n'est pas attendue. Si vous préférez rester en retrait après la présentation, c'est parfaitement naturel."
   }
 }

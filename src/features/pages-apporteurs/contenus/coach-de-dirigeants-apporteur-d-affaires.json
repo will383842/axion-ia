@@ -5,7 +5,7 @@
   "description": "Coach de dirigeants : recommander La Journée IA à la personne que vous accompagnez, en disant clairement que vous serez rémunéré.",
   "h1": "Coach de dirigeants : recommander La Journée IA ?",
   "h1Accent": "recommander",
-  "accroche": "Parler d'une offre payée à une personne accompagnée vous met mal à l'aise : la transparence règle la question.",
+  "accroche": "Votre métier repose sur la confiance. Nous la prenons au sérieux, et la transparence sera notre point de départ.",
   "reponse": "Oui, à condition de le dire clairement à la personne accompagnée. Vous présentez, et la décision reste entièrement la sienne.",
   "chapo": "Une recommandation payée ne se glisse pas dans une séance : elle se dit à voix haute.",
   "fil": "Coach de dirigeants",
@@ -257,14 +257,14 @@
   "vitrine": {
     "intertitre": "Comment recommander sans fragiliser votre accompagnement ?",
     "accent": "accompagnement",
-    "espace": "Hors séance, déclarez dans votre espace la personne qui accepte, tandis que le contenu de vos échanges reste entre vous.",
-    "pageWeb": "La page web, séparée de votre pratique, permet à la personne accompagnée de regarder cette activité à tête reposée.",
+    "espace": "Vos séances restent secrètes : l'espace personnel ne retient que les entreprises présentées avec leur accord, et l'étape où elles en sont.",
+    "pageWeb": "Une page à votre prénom, distincte de votre pratique, donne à la personne accompagnée le loisir de lire, réfléchir puis vous écrire.",
     "carte": "Remettre une carte à imprimer en fin de rendez-vous marque clairement que ce sujet sort de votre coaching."
   },
   "premierClient": {
     "intertitre": "Quel dirigeant est prêt à en parler ?",
     "accent": "prêt",
-    "connaissances": "Celui qui vous dit manquer de recul sur l'IA. Hors de la séance, proposez-lui le flyer : il décide seul de la suite.",
+    "connaissances": "Lors d'un vernissage, une dirigeante que vous n'accompagnez pas parle de son équipe débordée. Dites votre rôle franchement et proposez-lui un flyer.",
     "visites": "Conférences, réseaux, incubateurs : vous croisez des dirigeants que vous n'accompagnez pas. Un flyer leur laisse une trace concrète de l'échange."
   },
   "questionsIntertitre": "Que se demande un coach avant de signer ?",
@@ -383,12 +383,19 @@
   "appel": {
     "intertitre": "La manière de le dire vous retient ?",
     "accent": "dire",
-    "texte": "Prenez rendez-vous pour relire ensemble votre façon d'annoncer la commission."
+    "texte": "Venez avec votre code de conduite sous le bras. Ce rendez-vous permet de nous découvrir et de vérifier que la démarche s'accorde avec lui."
   },
   "avantages": [],
   "challenges": {
     "intertitre": "Les challenges ont-ils leur place en coaching ?",
     "accent": "challenges",
     "texte": "Un coach choisit ses moments : participer à un challenge reste libre et sans objectif. Selon son règlement, des Journées IA facturées puis payées peuvent ajouter une prime à votre commission, sans toucher à vos séances."
+  },
+  "ambiance": {
+    "intertitre": "La confiance d'abord, on est d'accord ?",
+    "accent": "confiance",
+    "parler": "Un scrupule vous retient, et c'est tout à votre honneur. Partagez-le avec nous, nous en débattons sans chercher à le balayer.",
+    "avancer": "Hors séance, votre client dirigeant évoque l'IA. Vous annoncez votre commission, demandez son accord, puis nous menons l'échange avec lui.",
+    "simples": "Vous pouvez ne jamais aborder le sujet avec certaines personnes. Votre jugement prime, et nous le respectons entièrement."
   }
 }

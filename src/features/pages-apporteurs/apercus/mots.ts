@@ -17,7 +17,7 @@ export const PERSONNE_FICTIVE = {
 } as const;
 
 export const MARQUE = "Axion-IA.com";
-export const MENTION_EXEMPLE = "Exemple. Personne et données fictives.";
+export const MENTION_EXEMPLE = "Aperçu du nouvel espace. Personne et données fictives.";
 
 export function PASTILLES(c: ChiffresPages): readonly string[] {
   return [
@@ -31,27 +31,38 @@ export function PASTILLES(c: ChiffresPages): readonly string[] {
   ];
 }
 
-export const SOUS_BOUTON = "Rien à signer ce jour-là.";
+export const SOUS_BOUTON = "On fait connaissance. Rien à signer ce jour-là.";
 export const LIGNE_LIEU = "Partout en France, d'abord en ligne";
-/** Espace personnel : le menu (le premier est la rubrique ouverte). */
-export const MENU_ESPACE = [
-  "Ma page web",
-  "Mes entreprises",
-  "Mes supports",
-  "Mes commissions",
-] as const;
-export const SALUT = "Bonjour";
-export const QUESTION_ESPACE = "Que voulez-vous faire ?";
-export const TUILES = {
-  declarer: "Déclarer une entreprise",
-  fiche: "Remettre une fiche",
-  commander: "Commander mes cartes",
-  commissions: "Voir mes commissions",
-} as const;
 
-/** Page web : les libellés des écrans en ligne. */
-export const TITRE_PAGE_WEB = `${PERSONNE_FICTIVE.prenom}, collaboratrice ${MARQUE} à ${PERSONNE_FICTIVE.ville}`;
-export const ECRIRE = `Écrire à ${PERSONNE_FICTIVE.prenom}`;
+/** Les écrans du nouvel espace : ce que l'image montre, et les notes fléchées (les mêmes sur toutes les pages). */
+export type NomEcran = "espace" | "page-web";
+export const ECRANS: Record<
+  NomEcran,
+  { alt: string; notes: ReadonlyArray<{ titre: string; texte: string }> }
+> = {
+  espace: {
+    alt: "Espace personnel : les entreprises présentées, de la déclaration au versement",
+    notes: [
+      { titre: "Votre prénom", texte: "Ici, on vous connaît." },
+      { titre: "Vos entreprises", texte: "Vous suivez chacune, pas à pas." },
+      { titre: "Un seul bouton", texte: "Un dirigeant dit oui ? Vous le notez." },
+    ],
+  },
+  "page-web": {
+    alt: "Page web d'une collaboratrice, avec son QR code",
+    notes: [
+      { titre: "Votre page web", texte: "Un dirigeant vous écrit en un clic." },
+      { titre: "Votre QR code", texte: "On le scanne, on arrive sur votre page." },
+    ],
+  },
+};
+
+/** Bloc « ambiance » : les trois titres communs. */
+export const TITRES_AMBIANCE = {
+  parler: "On se parle",
+  avancer: "On avance ensemble",
+  simples: "On reste simples",
+} as const;
 
 /** Carte de visite. */
 export const NOM_CARTE = `${PERSONNE_FICTIVE.prenom} ${PERSONNE_FICTIVE.nom}`;
@@ -62,20 +73,10 @@ export const SIGNATURE_CARTE = {
 } as const;
 export const PASTILLE_CARTE = "Ma page web";
 
-/** Tous les mots dessinés dans les aperçus, pour `textes.ts`. */
+/** Tous les mots des aperçus, pour `textes.ts`. */
 export function motsDesApercus(carte: boolean = APERCU_CARTE_AFFICHE): string[] {
-  const tuiles = [TUILES.declarer, TUILES.fiche, ...(carte ? [TUILES.commander] : [])];
   return [
-    MARQUE,
-    ...MENU_ESPACE,
-    `${SALUT} ${PERSONNE_FICTIVE.prenom}`,
-    QUESTION_ESPACE,
-    ...tuiles,
-    TUILES.commissions,
-    PERSONNE_FICTIVE.adresse,
-    PERSONNE_FICTIVE.initiales,
-    TITRE_PAGE_WEB,
-    ECRIRE,
+    ...Object.values(ECRANS).flatMap((e) => [e.alt, ...e.notes.flatMap((n) => [n.titre, n.texte])]),
     ...(carte
       ? [
           NOM_CARTE,

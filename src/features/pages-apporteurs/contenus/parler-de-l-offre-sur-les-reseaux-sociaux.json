@@ -4,7 +4,7 @@
   "description": "Publier sur La Journée IA quand on est apporteur : ce que le contrat permet, ce qu'il écarte, et trois exemples de messages courts.",
   "h1": "Peut-on parler de l'offre sur les réseaux sociaux ?",
   "h1Accent": "réseaux sociaux",
-  "accroche": "Publier sans support donne l'impression de bricoler, avec la crainte d'écrire un mot que vous n'auriez pas dû.",
+  "accroche": "Un message qui vous ressemble vaut mieux qu'une affiche criarde. Écrivez simplement, et venez nous montrer vos essais.",
   "reponse": "Oui, librement et sans demander d'accord avant, en vous présentant comme apporteur d'affaires indépendant. Pour le prix, renvoyez vers la page de l'offre, et n'annoncez ni remise, ni délai, ni résultat.",
   "chapo": "Un profil professionnel est souvent l'endroit où un dirigeant de votre entourage vous lit. Voici ce qui se publie avec assurance.",
   "fil": "Publier sur les réseaux",
@@ -258,14 +258,14 @@
   "vitrine": {
     "intertitre": "Vers quoi renvoyer depuis vos publications ?",
     "accent": "publications",
-    "espace": "Quand un lecteur vous répond et souhaite avancer, déclarez son entreprise dans l'espace personnel avec son accord.",
-    "pageWeb": "Placez le lien de votre page web sous un message sobre, en vous annonçant comme apporteur indépendant.",
+    "espace": "Un lecteur vous écrit et accepte d'être présenté : son entreprise rejoint votre espace personnel, et vous observez ensuite le chemin qu'elle suit avec nous.",
+    "pageWeb": "Sous une photo de votre quotidien, un lien vers votre page web suffit : le curieux lit votre prénom puis envoie son message.",
     "carte": "Hors écran, prolongez vos publications avec une carte à imprimer dont le QR dirige vers la même page."
   },
   "premierClient": {
     "intertitre": "Et hors des réseaux, comment faire ?",
     "accent": "hors des réseaux",
-    "connaissances": "Un commentaire sympathique mérite une vraie rencontre. Proposez un café à ce contact et apportez le flyer.",
+    "connaissances": "La caviste qui aime toutes vos photos de randonnée : passez à sa boutique, demandez des nouvelles et laissez un flyer à côté du tire-bouchon.",
     "visites": "Votre fil touche ceux qui vous suivent déjà. Une visite d'entreprise avec un flyer touche ceux qui ne vous connaissent pas encore."
   },
   "questionsIntertitre": "Vous hésitez avant de publier ?",
@@ -379,7 +379,7 @@
   "appel": {
     "intertitre": "Un texte à relire avant de vous lancer ?",
     "accent": "relire",
-    "texte": "Venez au rendez-vous avec votre projet de publication et vos doutes : nous regarderons les limites ensemble."
+    "texte": "Prenez rendez-vous avec votre projet de texte : nous vérifions qu'il dit votre statut d'apporteur indépendant, sans remise, délai ni résultat annoncés."
   },
   "droit": [
     {
@@ -395,5 +395,12 @@
     "intertitre": "Publier peut-il rapporter des primes ?",
     "accent": "primes",
     "texte": "Une entreprise venue grâce à votre publication, puis déclarée, peut acheter une Journée IA ; une fois facturée et payée, elle compte pour un challenge, dont une prime peut s'ajouter à la commission."
+  },
+  "ambiance": {
+    "intertitre": "Une publication vous fait hésiter ?",
+    "accent": "publication",
+    "parler": "Envoyez-nous votre brouillon avec ses points d'interrogation. Nous regardons ensemble ce qui peut être dit du prix, de la marque et de vous.",
+    "avancer": "Vous racontez votre rôle d'apporteur indépendant sur votre fil ; un artisan commente, puis nous lui expliquons La Journée IA.",
+    "simples": "Publiez si vous en avez envie, taisez-vous sinon. Une discussion au comptoir fait aussi très bien l'affaire."
   }
 }

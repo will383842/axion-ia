@@ -1,0 +1,402 @@
+{
+  "commercial-independant-apporteur-d-affaires": {
+    "accroche": "Vous avez déjà la voiture, le carnet et la poignée de main franche. Glissez-nous dans la tournée, nous serons de bonne compagnie.",
+    "ambiance": {
+      "intertitre": "Un équipier de plus sur la route ?",
+      "accent": "équipier",
+      "parler": "Prenons les choses simplement : racontez-nous vos secteurs, vos clients fidèles, ce qui vous freine. Nous écoutons avant de parler de nous.",
+      "avancer": "Un acheteur soupire sur sa paperasse entre deux échantillons ? Vous nous le présentez, nous menons l'échange, et vous poursuivez votre route.",
+      "simples": "Les semaines chargées existent, nous le savons. Proposez une entreprise quand l'occasion se présente, et gardez votre manière de faire."
+    },
+    "vitrine": {
+      "espace": "Garé sur le parking d'un client, ouvrez votre espace personnel : d'un coup d'oeil, vous savez quelle entreprise avance et laquelle patiente encore.",
+      "pageWeb": "La carte de visite dit peu ; une page web à votre prénom en raconte davantage, et le dirigeant curieux peut vous y écrire."
+    },
+    "premierClient": {
+      "connaissances": "Ce gérant qui vous garde toujours un café au comptoir de son atelier : à la prochaine livraison, posez un flyer et laissez-le raconter."
+    },
+    "appel": {
+      "texte": "Venez nous rencontrer en rendez-vous, entre deux étapes. Nous parlerons de votre terrain, de vos habitudes et de la façon de cohabiter avec vos cartes."
+    }
+  },
+  "commercial-salarie-ou-apporteur-d-affaires": {
+    "accroche": "Vous hésitez, et c'est bien normal. Venez poser vos questions à voix haute, personne ici ne choisira à votre place.",
+    "ambiance": {
+      "intertitre": "Et si on en causait tranquillement ?",
+      "accent": "tranquillement",
+      "parler": "Fiche de paie, liberté, envies du moment : mettez tout sur la table. Nous répondons franchement, y compris quand la réponse invite à patienter.",
+      "avancer": "Le soir, un ami gérant vous confie ses soucis de planning. Si votre contrat le permet, vous le présentez et nous prenons le relais.",
+      "simples": "Rien ne vous presse de quitter quoi que ce soit. Regardez, comparez, dormez dessus : votre rythme sera toujours le bon."
+    },
+    "vitrine": {
+      "espace": "Une fois vos vérifications faites, votre espace personnel garde le fil de vos présentations, bien à l'écart des outils de votre employeur.",
+      "pageWeb": "Un ancien camarade devenu dirigeant veut comprendre ce que vous faites ? Envoyez-lui votre page web, à votre prénom, pour qu'il réponde."
+    },
+    "premierClient": {
+      "connaissances": "Au repas du dimanche, votre cousine parle de sa société qui grandit. Hors clientèle de votre employeur, un flyer posé près du dessert suffit."
+    },
+    "appel": {
+      "texte": "Faisons connaissance avant toute décision. Apportez vos doutes sur la loyauté, l'exclusivité et les clauses de votre contrat de travail, à vérifier avec soin."
+    }
+  },
+  "commission-fixe-ou-pourcentage-apporteur-d-affaires": {
+    "accroche": "Les calculs vous donnent le tournis, et cela se comprend. Installez-vous, nous les regardons ensemble, avec des mots de tous les jours.",
+    "ambiance": {
+      "intertitre": "Les chiffres, on en parle sans chichis ?",
+      "accent": "chichis",
+      "parler": "Une ligne du barème vous paraît obscure ? Dites-le sans gêne. Nous préférons la reformuler plutôt que vous laisser deviner dans votre coin.",
+      "avancer": "Votre voisin imprimeur s'interroge sur l'IA : vous faites les présentations, nous lui expliquons les offres, et chacun sait quel calcul s'applique.",
+      "simples": "Forfait ou pourcentage, vous n'avez rien à trancher. Parlez de nous comme vous en avez envie, la vente décide du reste."
+    },
+    "vitrine": {
+      "espace": "Pas besoin de calepin : dans l'espace personnel, chaque dirigeant présenté a sa ligne, et vous lisez l'étape atteinte à tête reposée.",
+      "pageWeb": "Avant de parler argent, votre contact découvre qui lui parle : sa question peut partir depuis la page web qui porte votre prénom."
+    },
+    "premierClient": {
+      "connaissances": "La gérante de la salle de sport où vous allez le samedi se plaint de ses plannings : tendez-lui un flyer en reprenant votre sac."
+    },
+    "appel": {
+      "texte": "Prenons rendez-vous et posons le barème entre nous. Vous repartirez en sachant ce que chaque vente déclenche, et nous saurons qui vous êtes."
+    }
+  },
+  "commission-pour-recommander-une-journee-d-ia": {
+    "accroche": "Vous avez le conseil généreux et l'oreille attentive. Ce réflexe d'ami peut devenir une activité, avec nous à vos côtés.",
+    "ambiance": {
+      "intertitre": "Un bon tuyau, ça se partage ?",
+      "accent": "tuyau",
+      "parler": "Vous découvrez le métier ? Posez la question qui vous semble bête, elle ne l'est jamais. Nous vous répondons avec des phrases claires.",
+      "avancer": "À la sortie du tennis, un partenaire évoque les devis en retard de sa société. S'il accepte d'être contacté, nous lui présentons La Journée IA.",
+      "simples": "Recommander ne vous transforme pas en vendeur. Dites ce que vous pensez, avec vos mots, et arrêtez-vous dès que la conversation change."
+    },
+    "vitrine": {
+      "espace": "Votre conseil ne s'évapore plus dans la conversation : votre espace personnel dit ce qu'est devenue l'entreprise dont vous avez parlé.",
+      "pageWeb": "« Envoie-moi les détails », dit votre ami. Transmettez le lien de votre page web : il la lit chez lui et vous écrit."
+    },
+    "premierClient": {
+      "connaissances": "Le mari de votre collègue dirige une menuiserie et parle boulot à chaque barbecue : entre les grillades, remettez-lui le flyer."
+    },
+    "appel": {
+      "texte": "Un rendez-vous pour mettre des mots sur ce que vous faisiez déjà naturellement : venez nous raconter à qui vous pensez, nous vous expliquerons la suite."
+    }
+  },
+  "comparer-les-offres-d-apporteur-d-affaires": {
+    "accroche": "Vous avez raison de prendre le temps de choisir. Mettez-nous à l'épreuve, les questions précises nous plaisent beaucoup.",
+    "ambiance": {
+      "intertitre": "Envie de nous cuisiner un peu ?",
+      "accent": "cuisiner",
+      "parler": "Arrivez avec votre liste, même longue, même piquante. Nous lisons chaque ligne et nous vous disons aussi ce que nous ne faisons pas.",
+      "avancer": "Votre ancien voisin de bureau dirige une agence : si notre offre vous convainc, présentez-le, et nous lui parlons de ses usages.",
+      "simples": "Choisir ailleurs reste une issue parfaitement respectable. Nous préférons une relation libre à un oui arraché au bout d'une conversation."
+    },
+    "vitrine": {
+      "espace": "Jugez sur pièces : l'espace personnel rend visible le parcours de vos entreprises déclarées, sans que vous ayez à nous relancer.",
+      "pageWeb": "Ajoutez une ligne à votre grille : chez nous, le dirigeant intéressé vous écrit directement depuis une page web marquée de votre prénom."
+    },
+    "premierClient": {
+      "connaissances": "Le directeur de l'imprimerie avec qui vous travaillez depuis des lustres : montrez-lui le flyer en validant une épreuve et observez."
+    },
+    "appel": {
+      "texte": "Rencontrons-nous et remplissez votre tableau en direct. Vous verrez qui répond, comment nous parlons, et si le courant passe entre nous."
+    }
+  },
+  "consultant-apporteur-d-affaires": {
+    "accroche": "Vous savez écouter un client jusqu'au bout. Quand son besoin sort de votre champ, sachez qu'une équipe vous tend la main.",
+    "ambiance": {
+      "intertitre": "Un confrère de confiance, ça vous dit ?",
+      "accent": "confiance",
+      "parler": "Secret professionnel, neutralité, lien à déclarer : ces scrupules vous honorent. Parlons-en ouvertement, sans enjoliver ce que nous savons faire.",
+      "avancer": "En réunion de clôture, le directeur évoque l'IA. Si vos engagements l'autorisent, vous annoncez le lien, puis nous animons La Journée IA.",
+      "simples": "Votre réputation passe avant tout. Ne proposez que là où vous le sentez juste, et taisez-vous ailleurs sans aucun embarras."
+    },
+    "vitrine": {
+      "espace": "Entre deux livrables, un coup d'oeil à votre espace personnel vous dit où en est le client orienté vers nous, sans relance gênante.",
+      "pageWeb": "Votre client aime vérifier par lui-même : une page web, sous votre prénom, expose votre rôle auprès de nous et reçoit ses questions."
+    },
+    "premierClient": {
+      "connaissances": "Cette directrice d'association que vous croisez au cercle d'entrepreneurs, et qui jongle avec tout : glissez-lui un flyer en reprenant vos manteaux."
+    },
+    "appel": {
+      "texte": "Prenons le temps d'un rendez-vous entre gens du conseil. Venez avec vos engagements de mission et les règles de votre métier, à vérifier ensemble."
+    }
+  },
+  "contact-deja-equipe-prestataire-informatique": {
+    "accroche": "Votre contact a un informaticien fidèle, tant mieux pour lui. Nous venons parler d'autre chose, en bons voisins.",
+    "ambiance": {
+      "intertitre": "Et si ce dirigeant répond non ?",
+      "accent": "non",
+      "parler": "Racontez-nous sa réaction mot pour mot. Nous cherchons avec vous une phrase juste, ou nous convenons qu'il vaut mieux attendre.",
+      "avancer": "Devant la photocopieuse en panne, il cite son prestataire. Vous précisez que nous regardons les tâches de l'équipe, et nous expliquons le reste.",
+      "simples": "Personne ne vous demande de juger son installation. Présentez-le seulement s'il en a envie, et restez l'ami qu'il connaît."
+    },
+    "vitrine": {
+      "espace": "Avec son accord, inscrivez son entreprise : l'espace personnel vous apprend ensuite si l'échange progresse ou fait une pause, sans conjectures.",
+      "pageWeb": "S'il souhaite consulter son informaticien, transmettez votre page web : tous deux voient qui vous êtes, prénom compris, et peuvent écrire."
+    },
+    "premierClient": {
+      "connaissances": "Le responsable du garage où vous déposez votre voiture râle sur ses relances clients : en récupérant les clés, laissez un flyer près de la caisse."
+    },
+    "appel": {
+      "texte": "Décrivez-nous cet ami et son organisation autour d'un rendez-vous. Nous vous dirons honnêtement si le présenter a du sens aujourd'hui."
+    }
+  },
+  "contrat-apporteur-d-affaires-clause-par-clause": {
+    "accroche": "Lire avant de signer, voilà une belle habitude. Prenez vos lunettes, nous restons à côté pour chaque paragraphe.",
+    "ambiance": {
+      "intertitre": "Une ligne qui vous chiffonne, on regarde ?",
+      "accent": "chiffonne",
+      "parler": "Surlignez, annotez, renvoyez-nous vos remarques. Un juriste de votre choix peut aussi relire, nous trouvons cette prudence tout à fait saine.",
+      "avancer": "Vous signez, puis votre ancienne propriétaire, devenue gérante d'hôtel, vous parle de réservations. Vous la déclarez, nous la rencontrons.",
+      "simples": "Aucune signature ne s'arrache ici. Posez le document, reprenez-le demain, parlez-en chez vous : nous serons toujours contents de vous lire."
+    },
+    "vitrine": {
+      "espace": "Le texte pose les règles, votre espace personnel raconte la vie réelle : quel dossier s'ouvre, lequel mûrit, lequel aboutit.",
+      "pageWeb": "Indépendant sur le papier, vous l'êtes aussi à l'écran : les dirigeants curieux vous laissent un message sur une page web bien à vous."
+    },
+    "premierClient": {
+      "connaissances": "Au club de pétanque, votre adversaire préféré dirige une entreprise de peinture : après la partie, offrez la revanche et glissez-lui un flyer."
+    },
+    "appel": {
+      "texte": "Fixons un rendez-vous, contrat ouvert devant vous. Signalez chaque clause à vérifier, notamment au regard de vos engagements actuels, et nous l'expliquons."
+    }
+  },
+  "courtier-assurance-apporteur-d-affaires": {
+    "accroche": "Vos clients professionnels vous confient beaucoup de choses. Accueillons-les avec soin, après avoir relu vos mandats.",
+    "ambiance": {
+      "intertitre": "Entre gens de parole, on s'entend ?",
+      "accent": "parole",
+      "parler": "Vous connaissez la valeur d'une phrase précise. Interrogez-nous sur le moindre terme, nous répondons par écrit à ce que vous voulez conserver.",
+      "avancer": "En actualisant un contrat multirisque, une directrice de transport évoque ses plannings refaits à la main. Si vos règles l'autorisent, présentez-la-nous.",
+      "simples": "Votre cabinet reste votre priorité, et c'est très bien ainsi. Cette activité prend la place que vous voulez lui laisser, rien au-delà."
+    },
+    "vitrine": {
+      "espace": "Portefeuille d'un côté, présentations de l'autre : l'espace personnel suit ces dernières sans jamais toucher à vos dossiers d'assurance.",
+      "pageWeb": "Le dirigeant distingue d'un regard vos deux casquettes : cette activité a sa propre page web, à votre prénom, où il peut écrire."
+    },
+    "premierClient": {
+      "connaissances": "L'ambulancier que vous assurez depuis ses débuts vous raconte ses plannings : si vos mandats le permettent, laissez-lui un flyer en partant."
+    },
+    "appel": {
+      "texte": "Parlons-en posément en rendez-vous, une fois vos mandats relus et votre association professionnelle consultée. Vos réserves nous intéressent autant que vos envies."
+    }
+  },
+  "courtier-energie-telecoms-apporteur-d-affaires": {
+    "accroche": "Kilowattheures et forfaits mobiles n'ont plus de secret pour vous. Ajoutez une corde à votre arc, en bonne compagnie.",
+    "ambiance": {
+      "intertitre": "Une autre ligne à votre arc ?",
+      "accent": "arc",
+      "parler": "Vous parlez contrats toute la journée, ici nous parlons aussi de vous. Quels clients aimez-vous revoir, lesquels vous inquiètent un peu.",
+      "avancer": "Le comparatif électricité signé, la directrice d'une blanchisserie industrielle soupire sur ses messages en retard. Vous nous présentez, nous creusons le sujet avec elle.",
+      "simples": "Si le moment tombe mal, rangez l'idée dans la sacoche. Un client agacé par sa facture mérite d'abord qu'on règle sa facture."
+    },
+    "vitrine": {
+      "espace": "Fibre, gaz, et maintenant l'IA : avant de repasser chez un client, relisez dans votre espace personnel le point sur son dossier.",
+      "pageWeb": "Le décideur n'a pas retenu votre explication ? Il la retrouve posément sur la page web à votre prénom et peut vous écrire."
+    },
+    "premierClient": {
+      "connaissances": "La directrice de l'atelier industriel dont vous avez renégocié le contrat vous fait confiance. Repassez la saluer avec un flyer."
+    },
+    "appel": {
+      "texte": "Calons un rendez-vous entre deux relevés de compteur. Racontez-nous votre portefeuille, nous vous montrerons comment La Journée IA s'y glisse sans bousculer."
+    }
+  },
+  "creer-une-micro-entreprise-apporteur-d-affaires": {
+    "accroche": "Se lancer donne un petit vertige, et aussi beaucoup d'élan. Posez vos cartons, nous vous faisons de la place.",
+    "ambiance": {
+      "intertitre": "Premiers pas, et pas tout seul ?",
+      "accent": "seul",
+      "parler": "Entre un formulaire et un autre, écrivez-nous ce qui vous chiffonne. Pour l'administratif, nous indiquons aussi vers quel organisme public vous tourner.",
+      "avancer": "Numéro en poche et contrat signé, vous parlez de nous à votre ancienne maîtresse de stage, désormais gérante. Nous la recevons ensuite.",
+      "simples": "Débuter permet de tâtonner. Votre présentation hésitera peut-être, votre sincérité s'entendra, et c'est elle qui ouvre les portes."
+    },
+    "vitrine": {
+      "espace": "Jeune structure, bureau sur la table de cuisine : l'espace personnel tient lieu de mémoire pour vos présentations, sans classeur à monter.",
+      "pageWeb": "Au moment d'annoncer votre lancement, partagez le lien de votre page web : un dirigeant y lit votre prénom et vous répond."
+    },
+    "premierClient": {
+      "connaissances": "Le traiteur qui a préparé votre dernière fête de famille dirige sa petite maison : passez le remercier et laissez un flyer sur le comptoir."
+    },
+    "appel": {
+      "texte": "Faisons connaissance pendant que vos démarches mûrissent. Nous lirons le contrat ensemble, et vous vérifierez auprès des organismes compétents le statut qui vous convient."
+    }
+  },
+  "demandeur-d-emploi-apporteur-d-affaires": {
+    "accroche": "Chercher un poste, c'est parfois bien solitaire. Ici, quelqu'un vous lit, vous écoute et prend votre parcours au sérieux.",
+    "ambiance": {
+      "intertitre": "Besoin d'air entre deux candidatures ?",
+      "accent": "air",
+      "parler": "Parlez-nous de votre métier, de vos anciens collègues, de vos hésitations. Un échange d'adultes, sans jugement sur les trous du calendrier.",
+      "avancer": "Vous reprenez des nouvelles d'un ancien fournisseur, qui peine avec ses commandes. Vos obligations déclarées, présentez-le : nous menons la suite.",
+      "simples": "Votre recherche d'emploi passe d'abord. Mettez cette activité de côté quand un entretien arrive, personne ne vous en tiendra rigueur."
+    },
+    "vitrine": {
+      "espace": "Un repère concret dans la semaine : même quand le téléphone reste muet, votre espace personnel affiche l'avancée de vos présentations.",
+      "pageWeb": "Pour renouer sans gêne, envoyez une page web à votre prénom : d'anciens contacts dirigeants découvrent votre projet et vous font signe."
+    },
+    "premierClient": {
+      "connaissances": "En attendant vos enfants devant l'école, ce papa qui dirige une société de nettoyage bavarde volontiers : proposez-lui un flyer et un café."
+    },
+    "appel": {
+      "texte": "Venez en rendez-vous comme vous êtes, sans costume ni discours. Vérifiez aussi avec France Travail les règles de cumul et de déclaration qui vous concernent."
+    }
+  },
+  "deux-apporteurs-presentent-la-meme-entreprise": {
+    "accroche": "Arriver après un autre, ça pique un peu. Nous préférons vous expliquer la règle avant, franchement et calmement.",
+    "ambiance": {
+      "intertitre": "Franc jeu entre nous, d'accord ?",
+      "accent": "Franc",
+      "parler": "Une surprise sur une réservation ? Écrivez-nous plutôt que de ruminer. Nous expliquons la règle appliquée, sans dévoiler la vie d'autrui.",
+      "avancer": "Dans un salon professionnel, un fabricant de meubles vous confie son envie. Demandez son accord, déclarez-le, et nous vérifions si la place est libre.",
+      "simples": "Une entreprise déjà réservée n'enlève rien à vos autres contacts. Haussez les épaules, gardez le sourire et pensez au suivant."
+    },
+    "vitrine": {
+      "espace": "Pour éviter les doutes, consultez votre espace personnel : vous voyez l'état de chaque entreprise déclarée, y compris celle placée en attente.",
+      "pageWeb": "Un dirigeant sollicité de partout vous retrouve sur votre page web, où figure votre prénom, et vous écrit avant d'oublier la conversation."
+    },
+    "premierClient": {
+      "connaissances": "Votre ancien moniteur d'auto-école, maintenant à son compte, vous salue toujours au feu rouge : arrêtez-vous, donnez-lui un flyer, demandez son avis."
+    },
+    "appel": {
+      "texte": "Discutons de vos contacts en rendez-vous, avant toute mauvaise surprise. Vous saurez comment fonctionne la réservation et quelles questions poser à chaque dirigeant."
+    }
+  },
+  "devenir-apporteur-d-affaires-dans-l-ia": {
+    "accroche": "L'informatique n'est pas votre tasse de thé, et tant mieux. Apportez votre sens des gens, la technique nous occupe.",
+    "ambiance": {
+      "intertitre": "L'IA sans jargon, ça vous tente ?",
+      "accent": "jargon",
+      "parler": "Si un mot vous échappe, arrêtez-nous. Nous préférons parler de courriels, de plannings et de devis plutôt que d'algorithmes savants.",
+      "avancer": "Votre amie directrice d'un centre de formation évoque ses convocations à rallonge. Vous lui demandez si elle veut nous rencontrer, puis nous parlons outils avec elle.",
+      "simples": "Restez la personne qui pose des questions curieuses. Jouer l'expert ne servirait à rien, et vos amis le remarqueraient."
+    },
+    "vitrine": {
+      "espace": "Rassurez-vous, rien à programmer : l'espace personnel dit en clair ce que devient chaque organisation que vous avez bien voulu nous confier.",
+      "pageWeb": "Quand les mots vous manquent, donnez l'adresse de la page web créée à votre prénom ; le dirigeant lit, puis vous écrit."
+    },
+    "premierClient": {
+      "connaissances": "Le président de votre chorale dirige aussi un cabinet de géomètres : après la répétition, montrez-lui un flyer en rangeant les partitions."
+    },
+    "appel": {
+      "texte": "Offrons-nous une conversation en rendez-vous, sans prérequis. Vous direz ce que l'IA évoque pour vous, nous dirons ce que nous en faisons."
+    }
+  },
+  "dirigeant-pense-que-l-ia-n-est-pas-pour-lui": {
+    "accroche": "Votre ami lève les yeux au ciel dès qu'on parle d'IA. Nous connaissons ce regard, et il reste sympathique.",
+    "ambiance": {
+      "intertitre": "Un sceptique à table, on fait comment ?",
+      "accent": "sceptique",
+      "parler": "Partagez-nous sa phrase exacte, avec le ton. Nous réfléchissons ensemble à une réponse douce, qui respecte son avis et son métier.",
+      "avancer": "Le charcutier jure que ses terrines se passent d'ordinateur. Vous parlez de ses bons de commande, et s'il accepte, nous prenons le relais.",
+      "simples": "Un refus ne change rien à votre amitié. Changez de sujet, parlez vacances ou football, la porte peut se rouvrir un jour."
+    },
+    "vitrine": {
+      "espace": "Le jour où il dit oui, déclarez-le : votre espace personnel dévoile alors le chemin de son dossier, étape après étape.",
+      "pageWeb": "Les méfiants aiment regarder sans témoin. Laissez-lui découvrir votre page web seul chez lui ; libre à lui de vous écrire ensuite."
+    },
+    "premierClient": {
+      "connaissances": "Votre oncle couvreur, qui se vante de tout faire au carnet : à l'anniversaire de mamie, posez un flyer près de lui sans commentaire."
+    },
+    "appel": {
+      "texte": "Venez nous parler de ce réfractaire en rendez-vous. Nous avons le goût des objections sincères, et aucune envie de vous transformer en bulldozer."
+    }
+  },
+  "duree-de-reservation-d-une-entreprise-presentee": {
+    "accroche": "Les dates, ça file entre les doigts. Gardez votre énergie pour vos relations, et le calendrier sous les yeux.",
+    "ambiance": {
+      "intertitre": "Un doute sur le calendrier, on vérifie ?",
+      "accent": "calendrier",
+      "parler": "Quand une échéance vous paraît floue, posez la question noir sur blanc. Nous relisons la règle avec vous, sans vous faire la leçon.",
+      "avancer": "La directrice de la crèche voisine accepte d'être présentée avant les congés. Vous la déclarez au bon moment, elle choisit son créneau.",
+      "simples": "Inutile de la relancer chaque matin. Un mot amical suffit, et si elle préfère attendre, respectez son agenda avec bonne humeur."
+    },
+    "vitrine": {
+      "espace": "Votre mémoire peut souffler : noms déclarés et étapes en cours restent réunis dans l'espace personnel, pour savoir qui mérite un signe.",
+      "pageWeb": "Entre votre conversation et son choix de créneau, le dirigeant garde sous la main votre page web pour vous glisser un mot."
+    },
+    "premierClient": {
+      "connaissances": "Au jardin partagé, votre voisin de parcelle dirige une société de transport : entre les tomates, tendez-lui un flyer et parlez de ses semaines."
+    },
+    "appel": {
+      "texte": "Regardons ensemble votre agenda et le nôtre lors d'un rendez-vous. Vous comprendrez la réservation pas à pas, et nous découvrirons vos contacts."
+    }
+  },
+  "entreprises-qui-recherchent-des-apporteurs-d-affaires": {
+    "accroche": "Vous cherchez une maison où déposer vos bons contacts. Poussez la porte, regardez autour, et faites-vous une idée.",
+    "ambiance": {
+      "intertitre": "Qui se cache derrière cette annonce ?",
+      "accent": "derrière",
+      "parler": "Derrière notre proposition, des gens lisent vos messages. Demandez ce que nous attendons de vous, et dites ce que vous attendez de nous.",
+      "avancer": "Un expert en bâtiment de vos amis croule sous les rapports : vous nous le présentez, nous construisons avec lui la réponse.",
+      "simples": "Pas de rôle à jouer pour nous plaire. Si votre carnet est modeste, dites-le, une seule belle relation mérite déjà une conversation."
+    },
+    "vitrine": {
+      "espace": "Fini l'annonce qui vous laisse dans le brouillard : un espace personnel vous montre ce qu'il advient des contacts que vous apportez.",
+      "pageWeb": "Nous vous donnons un visage en ligne : une page web à votre prénom, où un dirigeant de votre connaissance peut vous interpeller."
+    },
+    "premierClient": {
+      "connaissances": "Le propriétaire de la librairie où vous commandez vos romans s'emmêle dans ses stocks : au prochain retrait, glissez un flyer sur la pile."
+    },
+    "appel": {
+      "texte": "Plutôt qu'une annonce de plus, offrez-vous une vraie discussion. Prenez rendez-vous, testez notre franchise et voyez si l'aventure vous ressemble."
+    }
+  },
+  "etudiant-apporteur-d-affaires": {
+    "accroche": "Sac à dos, emploi du temps chargé et curiosité intacte : venez, votre regard neuf nous intéresse sincèrement.",
+    "ambiance": {
+      "intertitre": "Des partiels, et une équipe qui comprend ?",
+      "accent": "comprend",
+      "parler": "Posez vos questions de débutant sans rougir, sur le contrat, la bourse ou l'alternance. Nous disons aussi quand il faut vérifier ailleurs.",
+      "avancer": "Pendant un job d'été au camping, le gérant peste sur ses réservations. Vos vérifications faites, vous le déclarez et nous l'accompagnons.",
+      "simples": "Période d'examens ? Fermez tout et révisez. Vous reviendrez la tête libre, avec votre façon à vous d'en parler."
+    },
+    "vitrine": {
+      "espace": "Entre amphi et bibliothèque, votre espace personnel tient dans la poche : un regard suffit pour suivre le dirigeant rencontré cet été.",
+      "pageWeb": "Pour être pris au sérieux à un forum d'école, montrez la page web qui porte votre prénom : un dirigeant pourra vous contacter."
+    },
+    "premierClient": {
+      "connaissances": "Le gérant de la pizzeria où vos copains se retrouvent vous appelle par votre prénom : en payant votre part, laissez-lui un flyer."
+    },
+    "appel": {
+      "texte": "Prenons un rendez-vous, même entre deux cours. Venez avec vos questions sur la bourse, le titre de séjour ou l'alternance, à vérifier avant signature."
+    }
+  },
+  "facturer-une-commission-d-apporteur-d-affaires": {
+    "accroche": "La facture vous donne des sueurs froides, respirez. Nous la préparons à votre nom et nous vous expliquons tout.",
+    "ambiance": {
+      "intertitre": "La paperasse, on la démêle ensemble ?",
+      "accent": "démêle",
+      "parler": "Autofacture, TVA, mentions : un mot vous intrigue, écrivez-nous. Sur vos cotisations, nous vous renvoyons aussi vers les sources officielles.",
+      "avancer": "Votre ancienne voisine, gérante d'une agence de voyages, règle sa prestation en entier ; nous établissons alors le document, et vous le relisez.",
+      "simples": "Aucun talent de comptable n'est exigé pour parler de nous. Occupez-vous de la relation, et gardez un œil sur vos propres déclarations."
+    },
+    "vitrine": {
+      "espace": "Avant même qu'il soit question de facture, votre espace personnel permet de suivre chaque présentation, du premier échange à la suite.",
+      "pageWeb": "Tout commence par une rencontre, pas par un bordereau : grâce à votre page web, les dirigeants savent où vous écrire."
+    },
+    "premierClient": {
+      "connaissances": "Votre ancien professeur de dessin a ouvert une imprimerie artisanale : passez au vernissage de son atelier, et remettez-lui un flyer entre deux affiches."
+    },
+    "appel": {
+      "texte": "Voyons le circuit des factures de vive voix, en rendez-vous. Vous poserez vos questions de statut, à vérifier ensuite auprès de votre organisme compétent."
+    }
+  },
+  "fonctionnaire-apporteur-d-affaires": {
+    "accroche": "Le service public vous tient à cœur, et votre prudence aussi. Commençons par écouter, sans rien bousculer.",
+    "ambiance": {
+      "intertitre": "Prudence d'abord, puis conversation à cœur ouvert ?",
+      "accent": "Prudence",
+      "parler": "Cumul, réserve, conflit d'intérêts : vos précautions ont tout leur sens. Partagez-les, nous écoutons et attendons la réponse de votre administration.",
+      "avancer": "Si l'autorisation écrite arrive, votre beau-frère pépiniériste peut vous parler de ses devis ; vous le présentez, nous faisons le travail.",
+      "simples": "Un avis défavorable clôt simplement le sujet, sans gêne entre nous. Votre poste compte, et nous ne vous pousserons jamais à contourner."
+    },
+    "vitrine": {
+      "espace": "L'autorisation en main et le contrat signé, l'espace personnel vous renseigne discrètement sur les dirigeants présentés hors de vos fonctions.",
+      "pageWeb": "Sobre et claire, votre page web à votre prénom peut recevoir le mot d'un dirigeant privé ; vérifiez qu'elle respecte votre autorisation."
+    },
+    "premierClient": {
+      "connaissances": "Votre amie d'enfance tient un salon de coiffure sans aucun lien avec votre service : une fois autorisé, apportez un flyer à l'apéritif."
+    },
+    "appel": {
+      "texte": "Faisons connaissance sans engagement de votre part. Apportez la réponse écrite de votre administration, ou vos questions de cumul à lui poser auparavant."
+    }
+  }
+}

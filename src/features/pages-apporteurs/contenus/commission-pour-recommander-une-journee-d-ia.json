@@ -4,7 +4,7 @@
   "description": "Recommander une journée d'IA à une entreprise contre une commission porte un nom : l'apport d'affaires. Ce que cela suppose et quand c'est payé.",
   "h1": "Une commission pour recommander une journée d'IA ?",
   "h1Accent": "recommander",
-  "accroche": "Vous avez conseillé une journée d'IA autour d'un café sans savoir qu'une commission pouvait suivre : c'est l'apport d'affaires.",
+  "accroche": "Vous avez le conseil généreux et l'oreille attentive. Ce réflexe d'ami peut devenir une activité, avec nous à vos côtés.",
   "reponse": "Oui, et cette activité a un nom : l'apport d'affaires. Elle commence par un contrat signé avec un SIREN actif, puis une entreprise déclarée.",
   "fil": "Commission de recommandation",
   "misAJour": "2026-12-27",
@@ -213,14 +213,14 @@
   "vitrine": {
     "intertitre": "Et si votre conseil devenait une activité ?",
     "accent": "une activité",
-    "espace": "Ce qui n'était qu'un avis devient une déclaration enregistrée dans votre espace, avec l'accord de la personne concernée.",
-    "pageWeb": "À la curiosité d'un proche dirigeant, répondez par l'adresse de votre page web, qui dit qui vous êtes.",
+    "espace": "Votre conseil ne s'évapore plus dans la conversation : votre espace personnel dit ce qu'est devenue l'entreprise dont vous avez parlé.",
+    "pageWeb": "« Envoie-moi les détails », dit votre ami. Transmettez le lien de votre page web : il la lit chez lui et vous écrit.",
     "carte": "La prochaine fois que le sujet surgit, sortez votre carte à imprimer au lieu de chercher un bout de papier."
   },
   "premierClient": {
     "intertitre": "À qui recommander votre première journée ?",
     "accent": "première journée",
-    "connaissances": "À un dirigeant qui vous fait confiance et qui se demande par où commencer avec l'IA. Le flyer montre ce que contient la journée.",
+    "connaissances": "Le mari de votre collègue dirige une menuiserie et parle boulot à chaque barbecue : entre les grillades, remettez-lui le flyer.",
     "visites": "Aux entreprises et associations de votre secteur, une par une. Demandez au responsable ce qu'il aimerait simplifier, puis laissez-lui le flyer."
   },
   "questionsIntertitre": "Que demande-t-on quand on découvre ce rôle ?",
@@ -326,11 +326,18 @@
   "appel": {
     "intertitre": "Voulez-vous savoir si votre recommandation peut compter ?",
     "accent": "recommandation",
-    "texte": "Prenez rendez-vous avant d'en dire davantage à votre contact : nous voyons ensemble la marche à suivre."
+    "texte": "Un rendez-vous pour mettre des mots sur ce que vous faisiez déjà naturellement : venez nous raconter à qui vous pensez, nous vous expliquerons la suite."
   },
   "challenges": {
     "intertitre": "Recommander la journée ouvre-t-il des primes ?",
     "accent": "primes",
     "texte": "Oui, quand un challenge est ouvert : son règlement et ses dates sont publiés dans votre espace, et les Journées IA facturées puis payées peuvent ajouter une prime à la commission. Vous participez si vous voulez."
+  },
+  "ambiance": {
+    "intertitre": "Un bon tuyau, ça se partage ?",
+    "accent": "tuyau",
+    "parler": "Vous découvrez le métier ? Posez la question qui vous semble bête, elle ne l'est jamais. Nous vous répondons avec des phrases claires.",
+    "avancer": "À la sortie du tennis, un partenaire évoque les devis en retard de sa société. S'il accepte d'être contacté, nous lui présentons La Journée IA.",
+    "simples": "Recommander ne vous transforme pas en vendeur. Dites ce que vous pensez, avec vos mots, et arrêtez-vous dès que la conversation change."
   }
 }

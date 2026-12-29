@@ -4,7 +4,7 @@
   "description": "Votre contact juge que l'IA ne concerne pas son entreprise : une réponse calme, un exemple de son métier, et le moment de s'arrêter.",
   "h1": "« L'IA, ce n'est pas pour nous » : que répondre ?",
   "h1Accent": "nous",
-  "accroche": "Un refus net au premier mot d'IA coupe court, et vous craignez ensuite de passer pour un vendeur insistant.",
+  "accroche": "Votre ami lève les yeux au ciel dès qu'on parle d'IA. Nous connaissons ce regard, et il reste sympathique.",
   "reponse": "Ne cherchez pas à le faire changer d'avis : citez une tâche courante de son métier et proposez un premier échange. S'il maintient son refus, laissez le sujet de côté.",
   "fil": "Pas pour nous",
   "misAJour": "2026-12-27",
@@ -287,14 +287,14 @@
   "vitrine": {
     "intertitre": "Comment laisser une trace sans insister ?",
     "accent": "sans insister",
-    "espace": "S'il accepte finalement un échange, inscrivez son entreprise dans votre espace personnel, avec son accord clairement donné.",
-    "pageWeb": "Proposez-lui simplement de parcourir votre page web à tête reposée, sans argumenter ni relancer sur le moment.",
+    "espace": "Le jour où il dit oui, déclarez-le : votre espace personnel dévoile alors le chemin de son dossier, étape après étape.",
+    "pageWeb": "Les méfiants aiment regarder sans témoin. Laissez-lui découvrir votre page web seul chez lui ; libre à lui de vous écrire ensuite.",
     "carte": "Plutôt que d'insister, posez une carte à imprimer sur la table : le QR attendra qu'il repense à votre page."
   },
   "premierClient": {
     "intertitre": "Comment laisser une trace sans insister ?",
     "accent": "sans insister",
-    "connaissances": "Ne cherchez pas à le convaincre. Laissez le flyer et demandez-lui, la prochaine fois, quelle ligne a retenu son attention.",
+    "connaissances": "Votre oncle couvreur, qui se vante de tout faire au carnet : à l'anniversaire de mamie, posez un flyer près de lui sans commentaire.",
     "visites": "Un premier refus en visite n'a rien de grave. Remerciez, laissez le document s'il l'accepte, et passez à l'entreprise suivante."
   },
   "questionsIntertitre": "Objections sur l'IA : que demandent les apporteurs ?",
@@ -419,11 +419,18 @@
   "appel": {
     "intertitre": "Un de vos contacts hésite encore ?",
     "accent": "hésite",
-    "texte": "Prenez un rendez-vous et parlez-nous de son activité : vous saurez comment l'aborder sans le brusquer."
+    "texte": "Venez nous parler de ce réfractaire en rendez-vous. Nous avons le goût des objections sincères, et aucune envie de vous transformer en bulldozer."
   },
   "challenges": {
     "intertitre": "Un sceptique convaincu compte-t-il au challenge ?",
     "accent": "challenge",
     "texte": "Oui, un dirigeant d'abord réticent compte comme les autres. Si l'entreprise règle sa Journée IA pendant le challenge, une prime peut compléter votre commission : le règlement de la période le précise."
+  },
+  "ambiance": {
+    "intertitre": "Un sceptique à table, on fait comment ?",
+    "accent": "sceptique",
+    "parler": "Partagez-nous sa phrase exacte, avec le ton. Nous réfléchissons ensemble à une réponse douce, qui respecte son avis et son métier.",
+    "avancer": "Le charcutier jure que ses terrines se passent d'ordinateur. Vous parlez de ses bons de commande, et s'il accepte, nous prenons le relais.",
+    "simples": "Un refus ne change rien à votre amitié. Changez de sujet, parlez vacances ou football, la porte peut se rouvrir un jour."
   }
 }

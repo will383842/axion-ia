@@ -4,7 +4,7 @@
   "description": "Promotions, remontées des points de vente, marge de chaque magasin : de quoi ouvrir la discussion avec la direction d'un réseau.",
   "h1": "Comment présenter La Journée IA à un réseau de magasins ?",
   "h1Accent": "magasins",
-  "accroche": "La même corvée dans chaque boutique, vous la voyez, mais vous ne savez pas comment la signaler utilement.",
+  "accroche": "D'une boutique à l'autre, vous repérez la même corvée. Ce coup d'œil, nous aimons beaucoup.",
   "reponse": "Partez d'une tâche qui se répète dans chaque point de vente, pas de la technique. Vous présentez la direction à Axion-IA.com, qui explique l'offre.",
   "fil": "Auprès d'un réseau de magasins",
   "misAJour": "2026-12-27",
@@ -236,8 +236,8 @@
   "vitrine": {
     "intertitre": "Et si tout le réseau était concerné ?",
     "accent": "réseau",
-    "espace": "Saisissez l'enseigne et la personne qui décide dans votre espace, plutôt que de démarcher chaque point de vente.",
-    "pageWeb": "La direction du réseau partage votre page web entre ses responsables, qui lisent tous la même présentation.",
+    "espace": "Une enseigne, plusieurs adresses, et vous gardez le fil : un seul endroit, votre espace personnel, raconte où le réseau en est avec nous.",
+    "pageWeb": "Du siège à la réserve, les responsables se font suivre votre page web. Le décideur y lit votre prénom et sait comment vous contacter.",
     "carte": "En passant en magasin, confiez une carte à imprimer destinée au siège, avec son code QR."
   },
   "liens": [
@@ -287,17 +287,24 @@
   "appel": {
     "intertitre": "Une enseigne vous vient-elle à l'esprit ?",
     "accent": "esprit",
-    "texte": "Prenez rendez-vous pour en parler. Nous regardons avec vous comment la déclarer."
+    "texte": "Quelle enseigne fréquentez-vous avec plaisir ? Venez nous la raconter en rendez-vous, et faisons connaissance avant de parler de la suite."
   },
   "challenges": {
     "intertitre": "Un réseau de magasins pour un challenge ?",
     "accent": "magasins",
     "texte": "Une enseigne bien présentée peut compter deux fois : pour votre commission, puis pour la prime d'un challenge. Votre espace apporteur vous dit lequel est proposé et comment y entrer."
   },
+  "ambiance": {
+    "intertitre": "Une bonne enseigne où s'installer ?",
+    "accent": "enseigne",
+    "parler": "Siège, gérants, responsables de secteur : vous vous y perdez un peu ? Faites-nous le tour du propriétaire, nous suivons avec attention.",
+    "avancer": "La vendeuse recopie les stocks en fin de journée, rideau à moitié baissé. Vous le signalez à la direction, nous expliquons l'offre.",
+    "simples": "Restez le client souriant ou le voisin de boutique. Personne n'attend de tournée des vitrines, une conversation bien choisie convient."
+  },
   "premierClient": {
     "intertitre": "Magasin ou siège : où aller ?",
     "accent": "où aller",
-    "connaissances": "Un gérant de magasin que vous connaissez peut vous dire qui décide au siège. Laissez-lui deux flyers, un pour lui, un pour la direction.",
+    "connaissances": "En choisissant vos chaussures, vous bavardez avec le gérant qui connaît bien le siège. Tendez-lui un flyer à faire suivre à la direction.",
     "visites": "Commencez par le siège régional. Si l'accès est difficile, visitez un magasin aux heures creuses et demandez le nom du bon interlocuteur."
   },
   "questionsIntertitre": "Comment approcher la direction d'une enseigne ?",

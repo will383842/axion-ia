@@ -1,25 +1,31 @@
 /**
- * Le montage du haut de page : pur décor, sans légende, textes en barres. La miniature est celle des services : celle
- * de La Journée IA porte un gain « par an » et un délai (décision D2).
+ * Le montage du haut de page : pur décor, sans légende. L'espace personnel, un flyer à remettre et la page web d'une
+ * collaboratrice fictive. Le flyer est celui de toutes les offres : aucun montant n'y figure.
  */
-import { ApercuCarte } from "./ApercuCarte";
-import { ApercuEspace } from "./ApercuEspace";
+import { DOSSIER_COMMUN } from "./Ecrans";
+
+const PIECES = [
+  { nom: "espace", fichier: "espace-telephone", l: 848, h: 526 },
+  { nom: "fiche", fichier: "flyer-services", l: 600, h: 849 },
+  { nom: "page", fichier: "page-web-telephone", l: 926, h: 401 },
+] as const;
 
 export function Montage() {
   return (
     <div className="aa-montage" aria-hidden="true">
-      <ApercuEspace compact />
-      {/* eslint-disable-next-line @next/next/no-img-element -- pages sans module client : une image simple, déjà légère */}
-      <img
-        className="aa-montage-fiche"
-        src="/images/apporteurs/supports/miniatures/services.webp"
-        alt=""
-        width={600}
-        height={849}
-        loading="eager"
-        decoding="async"
-      />
-      <ApercuCarte compact />
+      {PIECES.map((p) => (
+        // eslint-disable-next-line @next/next/no-img-element -- pages sans module client : une image simple, déjà légère
+        <img
+          key={p.nom}
+          className={`aa-montage-${p.nom}`}
+          src={`${DOSSIER_COMMUN}/${p.fichier}.webp`}
+          alt=""
+          width={p.l}
+          height={p.h}
+          fetchPriority="low"
+          decoding="async"
+        />
+      ))}
     </div>
   );
 }

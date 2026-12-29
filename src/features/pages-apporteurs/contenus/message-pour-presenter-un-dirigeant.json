@@ -4,7 +4,7 @@
   "description": "Des modèles courts à adapter pour demander à un dirigeant son accord avant de transmettre ses coordonnées à Axion-IA.com.",
   "h1": "Quel message envoyer pour présenter un dirigeant ?",
   "h1Accent": "message",
-  "accroche": "Vous ouvrez la messagerie, cherchez vos mots, craignez de paraître intéressé, puis le message ne part jamais.",
+  "accroche": "Votre message reste coincé dans les brouillons. Venez, on cherche les mots ensemble, ceux qui vous ressemblent vraiment.",
   "reponse": "Quelques lignes suffisent : pourquoi vous pensez à lui, ce qu'est La Journée IA, et la demande d'accord pour donner son nom. Le prix et les conditions restent l'affaire d'Axion-IA.com.",
   "fil": "Le message au dirigeant",
   "misAJour": "2026-12-27",
@@ -236,8 +236,8 @@
   "vitrine": {
     "intertitre": "Que joindre à votre premier message ?",
     "accent": "message",
-    "espace": "Dès sa réponse positive, reportez le nom et l'entreprise dans votre espace personnel avant que le fil ne se perde.",
-    "pageWeb": "Ajoutez au message l'adresse de votre page web : vos quelques lignes restent courtes et le reste s'y lit.",
+    "espace": "La réponse est arrivée : notez l'entreprise dans votre espace personnel, qui vous tient au courant de son parcours sans fouiller vos conversations.",
+    "pageWeb": "Sous votre signature, ajoutez l'adresse de votre page web : le destinataire y découvre qui se cache derrière le message et peut répondre.",
     "carte": "Et si vous le voyez en personne, la carte à imprimer remplace le texte grâce au QR vers votre page."
   },
   "liens": [
@@ -262,17 +262,24 @@
   "appel": {
     "intertitre": "Voulez-vous relire votre message avec nous ?",
     "accent": "message",
-    "texte": "Prenez rendez-vous : nous préparons votre première phrase et nous vous montrons comment déclarer le dirigeant."
+    "texte": "Rencontrons-nous en rendez-vous : vous nous lisez votre première phrase, nous vous donnons notre avis, et la suite se construit tranquillement."
   },
   "challenges": {
     "intertitre": "Votre message peut-il mener à une prime ?",
     "accent": "prime",
     "texte": "Quand l'entreprise à qui vous avez écrit achète une Journée IA et la paie, celle-ci peut compter dans un challenge : une prime peut s'ajouter à votre commission, selon le règlement publié dans votre espace."
   },
+  "ambiance": {
+    "intertitre": "On écrit ce brouillon à plusieurs mains ?",
+    "accent": "brouillon",
+    "parler": "Collez-nous votre texte, même bancal. Nous le lisons avec bienveillance et nous vous disons ce qui sonne comme vous.",
+    "avancer": "Vous tapez quelques lignes dans le train à votre ancienne collègue ; dès qu'elle accepte, nous reprenons le prix et les conditions.",
+    "simples": "Une faute de frappe, une formule maladroite : entre connaissances, cela passe très bien. Et un silence n'appelle aucune insistance."
+  },
   "premierClient": {
     "intertitre": "Et si vous remettiez le message en main propre ?",
     "accent": "main propre",
-    "connaissances": "Un message se perd, un papier reste sur le bureau. Écrivez deux lignes à la main sur le flyer avant de le donner.",
+    "connaissances": "Votre ancien voisin, devenu gérant d'une petite imprimerie, fête ses nouveaux locaux. Passez trinquer et glissez-lui un flyer avec un mot à la main.",
     "visites": "Pour une entreprise inconnue, la visite remplace le message écrit : une phrase, un flyer, et votre nom pour la suite."
   },
   "questionsIntertitre": "Une question avant d'envoyer votre message ?",

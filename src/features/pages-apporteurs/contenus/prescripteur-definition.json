@@ -4,7 +4,7 @@
   "description": "Ce que désigne le mot prescripteur dans le langage courant, ce qui change avec un contrat et une commission, et comment passer de l'un à l'autre.",
   "h1": "Prescripteur : définition, et comment le devenir ?",
   "h1Accent": "Prescripteur",
-  "accroche": "Votre avis pèse déjà sur des choix, sans que rien ne vous revienne : un contrat écrit change cela.",
+  "accroche": "On vous demande souvent conseil, à table ou au travail. Vous avez déjà le plus précieux : des gens qui vous écoutent.",
   "reponse": "Un prescripteur est une personne dont l'avis pèse dans la décision de quelqu'un d'autre. Elle devient apporteur d'affaires le jour où un contrat écrit prévoit une commission pour sa présentation.",
   "chapo": "Le mot est large : on conseille souvent sans avoir rien signé. Voici la frontière.",
   "fil": "Prescripteur",
@@ -250,8 +250,8 @@
   "vitrine": {
     "intertitre": "Prêt à devenir un prescripteur reconnu ?",
     "accent": "prescripteur reconnu",
-    "espace": "Dans votre espace personnel, chaque entreprise que vous recommandez est déclarée, au lieu de rester un simple conseil de couloir.",
-    "pageWeb": "Une page web à votre nom montre à vos contacts qui les conseille et comment vous écrire directement.",
+    "espace": "Vos recommandations ne s'envolent plus : votre espace personnel garde la trace de chaque entreprise présentée et vous indique à quelle étape elle arrive.",
+    "pageWeb": "Celui qui dit « envoie-moi les coordonnées » reçoit votre page web : votre prénom, quelques mots sur vous et un moyen de vous écrire.",
     "carte": "La carte à imprimer, avec son code QR, donne à votre recommandation un support que le dirigeant peut garder."
   },
   "liens": [
@@ -276,7 +276,7 @@
   "appel": {
     "intertitre": "Votre avis compte déjà auprès de dirigeants ?",
     "accent": "avis",
-    "texte": "Prenez rendez-vous : nous voyons comment le contrat s'accorde à votre façon de conseiller."
+    "texte": "Venez nous raconter, en rendez-vous, les conseils qu'on vous réclame le plus souvent. Nous verrons si le contrat s'accorde avec votre manière."
   },
   "avantages": [],
   "challenges": {
@@ -284,10 +284,17 @@
     "accent": "primes",
     "texte": "Une fois votre contrat signé, vos recommandations peuvent compter dans un challenge au règlement daté : une prime peut s'ajouter à la commission sur des Journées IA facturées puis payées, et participer reste libre."
   },
+  "ambiance": {
+    "intertitre": "Vos bons conseils, on les accompagne ?",
+    "accent": "conseils",
+    "parler": "Vous recommandez par goût de rendre service, et cela s'entend. Dites-nous comment vous conseillez, nous ferons avec votre façon.",
+    "avancer": "Un client de longue date vous demande à qui s'adresser pour l'IA. Vous donnez notre nom avec son accord, nous répondons de notre travail.",
+    "simples": "Gardez votre liberté de parole. Quand le besoin n'existe pas, vous ne recommandez rien, et c'est très bien ainsi."
+  },
   "premierClient": {
     "intertitre": "Comment un prescripteur agit-il au quotidien ?",
     "accent": "au quotidien",
-    "connaissances": "Votre avis compte auprès d'un dirigeant : recommandez la journée quand le besoin apparaît, puis remettez un flyer pour appuyer votre conseil.",
+    "connaissances": "L'opticienne qui vous demande toujours votre avis avant de choisir un fournisseur : lors de votre passage, posez le flyer sur son comptoir et causez.",
     "visites": "Pour élargir votre cercle, visitez des entreprises de votre domaine. Votre expérience ouvre la porte, le flyer laisse une trace."
   },
   "questionsIntertitre": "Que demande-t-on sur le rôle de prescripteur ?",

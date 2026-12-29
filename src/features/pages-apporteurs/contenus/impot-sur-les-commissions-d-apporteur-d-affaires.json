@@ -4,7 +4,7 @@
   "description": "Qui déclare quoi après le paiement : ce que fait Axion-IA.com, ce qui reste à l'apporteur selon son statut, et les fiches officielles à lire.",
   "h1": "Quel impôt sur une commission d'apporteur d'affaires ?",
   "h1Accent": "impôt",
-  "accroche": "Une commission brute peut réserver une mauvaise surprise quand on a oublié de prévoir l'impôt et les cotisations.",
+  "accroche": "Parler d'impôt n'a rien de festif, alors autant le faire franchement, autour d'un échange détendu où chaque question a sa place.",
   "reponse": "La commission vous est payée brute et hors taxes, et l'impôt comme les cotisations restent à votre charge, selon votre statut. De son côté, Axion-IA.com fait la déclaration que la loi met à sa charge.",
   "chapo": "Recevoir l'argent n'est pas la dernière étape. Voici qui déclare quoi, selon votre situation.",
   "fil": "Impôt sur la commission",
@@ -253,14 +253,14 @@
   "vitrine": {
     "intertitre": "Comment garder vos commissions sous les yeux ?",
     "accent": "sous les yeux",
-    "espace": "Pour préparer votre déclaration, comparez vos propres comptes avec les commissions affichées dans votre espace personnel.",
-    "pageWeb": "Cette page web à votre nom ne traite pas de fiscalité : elle sert à présenter l'offre aux dirigeants.",
+    "espace": "Au moment de rassembler vos papiers, ouvrez votre espace personnel : le parcours des entreprises présentées y apparaît, un repère utile à côté de vos comptes.",
+    "pageWeb": "La fiscalité reste dans vos dossiers. La page web, elle, affiche votre prénom et sert seulement à recevoir le mot d'un dirigeant intéressé.",
     "carte": "Côté prospection, la carte à imprimer reste simple, avec un QR vers votre page et aucun calcul à faire."
   },
   "premierClient": {
     "intertitre": "Et avant l'impôt, le premier client ?",
     "accent": "premier client",
-    "connaissances": "Commencez par une personne de confiance qui dirige une entreprise. Montrez-lui le flyer et demandez son avis, tout simplement.",
+    "connaissances": "Le gérant d'une société de transport parle justement de paperasse au bord du terrain. Riez-en avec lui, puis laissez-lui un flyer.",
     "visites": "Vos visites peuvent entraîner des frais d'impression et de route. Gardez vos justificatifs et voyez leur traitement avec votre comptable."
   },
   "questionsIntertitre": "Impôt et commissions : quelles réponses chercher ?",
@@ -373,7 +373,7 @@
   "appel": {
     "intertitre": "Une question avant de vous lancer ?",
     "accent": "lancer",
-    "texte": "Prenez un rendez-vous pour relire ce que le contrat prévoit sur les sommes et les déclarations."
+    "texte": "Au rendez-vous, nous relisons ensemble ce que le contrat prévoit sur les sommes et les déclarations. Pour votre cas personnel, vérifiez auprès de votre comptable."
   },
   "droit": [
     {
@@ -399,5 +399,12 @@
     "intertitre": "La prime d'un challenge est-elle concernée ?",
     "accent": "challenge",
     "texte": "Une prime gagnée à un challenge s'ajoute à la commission : gardez la trace des deux pour vos déclarations. Le règlement et les dates, publiés dans votre espace, portent sur des Journées IA facturées puis payées."
+  },
+  "ambiance": {
+    "intertitre": "Les papiers, on en cause franchement ?",
+    "accent": "franchement",
+    "parler": "La fiscalité vous donne des boutons ? Dites-le-nous. Nous vous montrons ce que prévoit le contrat, et votre comptable garde son rôle.",
+    "avancer": "Vous triez vos justificatifs sur la table de la cuisine ; de notre côté, nous faisons les déclarations que la loi nous confie.",
+    "simples": "Une question jugée naïve reste une bonne question. Prenez le temps de réfléchir, comparez, demandez conseil, puis revenez si le cœur vous en dit."
   }
 }

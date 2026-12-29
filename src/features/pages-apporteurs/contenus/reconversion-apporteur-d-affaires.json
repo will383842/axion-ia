@@ -5,7 +5,7 @@
   "description": "Vous changez de métier : comment l'apport d'affaires accompagne votre projet, ce que votre passé apporte, et les premiers pas avec Axion-IA.com.",
   "h1": "Reconversion : l'apport d'affaires, un bon début ?",
   "h1Accent": "Reconversion",
-  "accroche": "Changer de métier laisse souvent sans repère ni support : votre ancien réseau redevient un point de départ concret.",
+  "accroche": "Bienvenue dans ce nouveau chapitre : votre ancien métier a encore de belles choses à vous ouvrir.",
   "reponse": "C'est un premier pas possible à côté d'un projet, sans frais d'entrée ni exclusivité. Votre ancien métier vous a donné des contacts : c'est par eux que vous commencez.",
   "chapo": "Un carnet d'adresses, du temps choisi et une offre simple à citer : voilà votre point de départ.",
   "fil": "Reconversion",
@@ -301,14 +301,14 @@
   "vitrine": {
     "intertitre": "Quels outils pour ce nouveau départ ?",
     "accent": "départ",
-    "espace": "Retrouvez dans un même espace personnel les fiches à remettre et les entreprises issues de votre ancien métier.",
-    "pageWeb": "Pendant votre reconversion, une page à votre nom explique votre nouvelle activité aux anciens clients et confrères.",
+    "espace": "Pendant que vous bâtissez la suite, votre espace personnel garde le fil des entreprises présentées, y compris celles héritées de votre ancienne vie.",
+    "pageWeb": "Un ancien collègue se demande ce que vous fabriquez maintenant ? Envoyez-lui la page à votre prénom : s'il dirige une entreprise, il pourra vous répondre.",
     "carte": "Reprenez contact avec une carte à imprimer : elle évite de raconter tout votre virage à chaque retrouvaille."
   },
   "premierClient": {
     "intertitre": "Qui, de votre ancien métier, peut vous écouter ?",
     "accent": "ancien métier",
-    "connaissances": "Vos anciens clients et confrères connaissent votre sérieux. Dites-leur ce que vous faites maintenant et montrez un flyer.",
+    "connaissances": "Au pot de départ d'une collègue, un ancien fournisseur vous demande des nouvelles. Racontez-lui votre virage, et laissez-lui un flyer.",
     "visites": "Visitez les entreprises du secteur que vous quittez : vous parlez leur langue. C'est votre meilleur atout au moment de remettre un flyer."
   },
   "questionsIntertitre": "Que se demande-t-on en changeant de voie ?",
@@ -415,12 +415,19 @@
   "appel": {
     "intertitre": "Envie de tester votre carnet avec nous ?",
     "accent": "tester",
-    "texte": "Prenez rendez-vous : nous comparons ensemble votre liste de contacts avec ce que le contrat attend."
+    "texte": "Venez avec votre parcours, même s'il part dans tous les sens. En rendez-vous, nous faisons connaissance et regardons ensemble à qui penser."
   },
   "avantages": [],
   "challenges": {
     "intertitre": "Un challenge pour lancer votre nouveau départ ?",
     "accent": "challenge",
     "texte": "Changer de métier demande de l'élan. Les challenges en donnent : une période datée, des Journées IA payées à atteindre et une prime au bout, si vous choisissez d'y participer."
+  },
+  "ambiance": {
+    "intertitre": "Et si vous n'étiez pas seul à changer ?",
+    "accent": "seul",
+    "parler": "Un projet qui bouge, des idées qui se bousculent ? Racontez-les-nous. Nous écoutons d'abord, puis nous répondons simplement.",
+    "avancer": "Vous retrouvez votre ancien chef d'atelier à la sortie de l'école. Vous ouvrez la porte, et Axion-IA.com se charge du travail.",
+    "simples": "Votre nouvelle voie a encore des zones floues ? C'est normal. Avancez à votre allure, sans rôle à jouer devant nous."
   }
 }

@@ -1,6 +1,7 @@
 /** Le premier client : les flyers à remettre à un dirigeant. Les deux pistes sont propres à la page, le reste est commun. */
 import { PictoTrait } from "@/components/pages-2027/socle/PictoTrait";
 
+import { DOSSIER_COMMUN } from "../apercus/Ecrans";
 import { ETAPES_DU_FLYER, FLYERS, NOTE_DES_FLYERS } from "../formules";
 import type { PageApporteur } from "../types";
 import { Bouton } from "./Appel";
@@ -29,7 +30,7 @@ export function PremierClient({ page, depuis }: { page: PageApporteur; depuis: s
               <li key={f.fichier}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- pages sans module client : une image simple, déjà légère */}
                 <img
-                  src={`/images/apporteurs/supports/miniatures/${f.fichier}.webp`}
+                  src={`${DOSSIER_COMMUN}/${f.fichier}.webp`}
                   alt={f.alt}
                   width={600}
                   height={849}

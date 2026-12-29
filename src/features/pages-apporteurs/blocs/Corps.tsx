@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 
 import { hrefAppel } from "../liens";
 import type { EntreeRegistre } from "../types";
+import { Ambiance } from "./Ambiance";
 import { Appel, LIBELLE_BOUTON, Relance } from "./Appel";
 import type { Contexte } from "./Bloc";
 import { Challenges } from "./Challenges";
@@ -59,7 +60,9 @@ export function Trame({
         {sections[0]}
         <Infographie slug={page.slug} />
         <Vitrine page={page} depuis={depuis} />
-        {sections.slice(1, 3)}
+        {sections.slice(1, 2)}
+        <Ambiance page={page} />
+        {sections.slice(2, 3)}
         <Challenges page={page} depuis={depuis} />
         {sections.slice(3, 5)}
         {sommaire ? null : premier}

@@ -1,0 +1,373 @@
+{
+  "slug": "commercant-apporteur-d-affaires",
+  "misAJour": "2026-12-29",
+  "titre": "Commerçant : devenir apporteur d'affaires ?",
+  "description": "Commerçant, vous croisez chaque jour des clients qui dirigent une entreprise. Comment les présenter à Axion-IA.com, avec quel contrat et quelle commission.",
+  "h1": "Commerçant : devenir apporteur d'affaires depuis votre magasin ?",
+  "h1Accent": "votre magasin",
+  "accroche": "Parmi vos habitués, certains dirigent une entreprise. Une discussion au comptoir peut leur être utile, et à vous aussi.",
+  "reponse": "Oui, un commerçant immatriculé peut signer le contrat d'apporteur avec son numéro SIREN actif. Vous présentez un client ou un fournisseur qui dirige une entreprise, avec son accord, et Axion-IA.com prend la suite.",
+  "chapo": "Libraire, caviste, fleuriste ou opticien : votre commerce est un lieu où l'on se parle. Voici comment une conversation de magasin devient une présentation, sans changer votre métier.",
+  "fil": "Commerçant et apport d'affaires",
+  "illustration": {
+    "nom": "magasin",
+    "mots": ["Un habitué dirige une entreprise", "Vous faites les présentations"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "cadre",
+      "intertitre": "Qu'est-ce qui change pour votre commerce ?",
+      "accent": "votre commerce",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "particulier sa dénomination, sa forme juridique, son numéro SIREN"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Il organise librement son activité, ses horaires,"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Il informe la Société de toute relation d'affaires ou"
+          }
+        ],
+        "points": [
+          "Votre numéro SIREN actif figure sur le contrat, à côté du nom de votre commerce.",
+          "Vos horaires d'ouverture restent les vôtres : aucune permanence à tenir.",
+          "Demandez à votre comptable où inscrire cette recette, distincte des ventes du magasin.",
+          "Un client qui est aussi votre fournisseur se présente en disant ce lien.",
+          "Le fichier de fidélité du magasin ne sert jamais à trouver des entreprises : seule compte la personne qui a dit oui."
+        ]
+      }
+    },
+    {
+      "id": "clientele",
+      "intertitre": "Qui pousse déjà la porte du magasin ?",
+      "accent": "la porte",
+      "fond": "sable",
+      "bloc": {
+        "type": "cartes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Il informe la Société de toute relation d'affaires ou"
+          }
+        ],
+        "cartes": [
+          {
+            "titre": "L'habitué du samedi",
+            "texte": "Il parle volontiers de sa semaine. Vous savez depuis longtemps qu'il dirige une équipe.",
+            "dessin": "conversation"
+          },
+          {
+            "titre": "L'acheteur au nom de sa société",
+            "texte": "Cadeaux de fin d'année, commandes groupées, livraison au bureau : il règle avec une carte d'entreprise.",
+            "dessin": "accord"
+          },
+          {
+            "titre": "Votre grossiste",
+            "texte": "Il connaît vos rayons, vous connaissez ses livraisons. Précisez à Axion-IA.com qu'il vous fournit.",
+            "dessin": "quai"
+          },
+          {
+            "titre": "L'union commerciale du quartier",
+            "texte": "Autour des animations de rue, vous retrouvez des gérants, des élus et des bénévoles.",
+            "dessin": "reunion"
+          }
+        ]
+      }
+    },
+    {
+      "id": "geste",
+      "intertitre": "Que faire entre deux clients ?",
+      "accent": "deux clients",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "frise",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "de la transmission de ses coordonnées et de sa finalité"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "La réservation naît de la **déclaration** de l'entreprise"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "ne discute, ne présente, ne chiffre et ne commente"
+          }
+        ],
+        "etapes": [
+          {
+            "titre": "Écouter",
+            "texte": "Un client évoque son organisation pendant que vous emballez son achat."
+          },
+          {
+            "titre": "Proposer",
+            "texte": "Vous lui demandez s'il accepte que ses coordonnées soient transmises à Axion-IA.com."
+          },
+          {
+            "titre": "Déclarer",
+            "texte": "Magasin fermé, vous remplissez le formulaire avec le nom de son entreprise."
+          },
+          {
+            "titre": "Reprendre votre journée",
+            "texte": "Axion-IA.com le contacte, présente l'offre et répond à ses questions."
+          }
+        ]
+      }
+    },
+    {
+      "id": "offre",
+      "intertitre": "De quoi parlez-vous à ce client ?",
+      "accent": "ce client",
+      "fond": "peche",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur ne perçoit de l'entreprise qu'il déclare aucune rémunération"
+          }
+        ],
+        "paragraphes": [
+          "De La Journée IA : une équipe d'Axion-IA.com vient dans son entreprise, regarde le travail tel qu'il se fait et forme les personnes présentes.",
+          "Rien ne passe par votre caisse. Le client règle Axion-IA.com, et votre commission vient d'Axion-IA.com, selon le contrat."
+        ]
+      }
+    },
+    {
+      "id": "montant",
+      "intertitre": "Combien pour une présentation réussie ?",
+      "accent": "présentation",
+      "fond": "sable",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "forme": "courte"
+      }
+    },
+    {
+      "id": "cas",
+      "intertitre": "À quoi ressemble une bonne rencontre ?",
+      "accent": "rencontre",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur n'est investi d'aucun mandat"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Une librairie et une agence d'architecture",
+            "texte": "La gérante commande ses beaux livres en rayon et raconte ses dossiers d'appels d'offres.",
+            "taille": "pme",
+            "dessin": "conversation"
+          },
+          {
+            "titre": "Un caviste et un hôtel de centre-ville",
+            "texte": "Le directeur choisit sa carte des vins et parle des demandes de séminaires à traiter.",
+            "taille": "pme",
+            "dessin": "table"
+          },
+          {
+            "titre": "Un fleuriste et un théâtre municipal",
+            "texte": "L'équipe d'accueil passe pour les soirs de première et décrit la préparation de la saison.",
+            "taille": "association-collectivite",
+            "dessin": "reunion"
+          }
+        ]
+      }
+    }
+  ],
+  "vitrine": {
+    "intertitre": "Que trouvez-vous une fois le rideau baissé ?",
+    "accent": "rideau baissé",
+    "espace": "Le soir, votre espace vous dit où en est chaque client présenté : son dossier avance pendant que vous tenez la boutique.",
+    "pageWeb": "Un client veut en savoir plus ? Votre page porte votre prénom et lui explique tout, tranquillement, une fois rentré au bureau.",
+    "carte": "Glissée dans un sac avec l'achat, la carte à imprimer rappelle au client votre conversation et le nom d'Axion-IA.com."
+  },
+  "premierClient": {
+    "intertitre": "Quel client du magasin en premier ?",
+    "accent": "en premier",
+    "connaissances": "Pensez à l'habitué qui commande au nom de sa société. Glissez un flyer avec son achat et dites-lui pourquoi vous avez pensé à lui.",
+    "visites": "Faites le tour des bureaux de votre rue, un flyer à la main. On vous connaît comme voisin, la porte s'ouvre volontiers."
+  },
+  "questionsIntertitre": "Que demandent les commerçants avant de commencer ?",
+  "questions": [
+    {
+      "question": "Faut-il créer une autre entreprise à côté de mon commerce ?",
+      "reponse": "Un numéro SIREN actif est nécessaire pour signer, et votre commerce en possède déjà un. Voyez avec votre comptable si l'activité déclarée doit être complétée.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "c'est une condition de la signature du présent contrat"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Puis-je utiliser les adresses de ma carte de fidélité ?",
+      "reponse": "Non. Vos clients vous les ont confiées pour vos offres. Parlez-en de vive voix, puis transmettez seulement les coordonnées de la personne qui l'accepte.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "de la transmission de ses coordonnées et de sa finalité"
+        }
+      ]
+    },
+    {
+      "question": "Puis-je laisser des flyers près de la caisse ?",
+      "reponse": "Oui, dans votre propre magasin. Le plus efficace reste de le remettre en main propre à un client qui dirige une entreprise, avec un mot personnel.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il organise librement son activité, ses horaires,"
+        }
+      ]
+    },
+    {
+      "question": "Mon client me demande le prix, que lui dire ?",
+      "reponse": "Que La Journée IA a un prix public, affiché sur Axion-IA.com. Pour le reste, l'équipe lui répond : vous n'avez aucun devis à commenter.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "ne discute, ne présente, ne chiffre et ne commente"
+        }
+      ]
+    },
+    {
+      "question": "Que touche un commerçant quand son client commande La Journée IA ?",
+      "reponse": "À titre indicatif, selon le contrat : {{commission}} HT par Journée IA payée au prix public, et {{taux}} des frais de mise en service payés.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Forfait de 500 € HT par Journée IA"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**15 % du montant hors taxes facturé** : (a) des frais de mise en service"
+        }
+      ]
+    },
+    {
+      "question": "Et si aucun client ne convient pendant des semaines ?",
+      "reponse": "Rien ne se passe : aucun objectif ni volume n'est fixé. Vous reprenez le jour où une conversation s'y prête, sans justification à donner.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**Aucun objectif, aucun quota, aucun volume minimum ne lui est assigné.**"
+        }
+      ]
+    },
+    {
+      "question": "Puis-je présenter mon propre magasin ?",
+      "reponse": "Non, le contrat vise d'autres entreprises que la vôtre. Si La Journée IA vous intéresse pour votre commerce, demandez un échange comme n'importe quel client.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
+          "citation": "la propre entreprise de l'Apporteur, au sens de l'article 4.5 ter, ou son employeur"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "qui-peut-devenir-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "recommander-la-journee-ia-grossiste"
+    },
+    {
+      "type": "page",
+      "slug": "apporteur-d-affaires-sans-demarchage"
+    },
+    {
+      "type": "page",
+      "slug": "message-pour-presenter-un-dirigeant"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "Voir La Journée IA"
+    }
+  ],
+  "appel": {
+    "intertitre": "Un nom de client vous vient déjà ?",
+    "accent": "déjà",
+    "texte": "Choisissez un moment calme pour le magasin, et racontez-nous vos clients. On regarde ensemble par qui commencer."
+  },
+  "avantages": [],
+  "challenges": {
+    "intertitre": "Une prime en plus de la commission ?",
+    "accent": "prime",
+    "texte": "Certains mois, un challenge s'ouvre avec son règlement et ses dates. Les Journées IA de vos clients, une fois facturées et payées, peuvent alors ajouter une prime. Vous y prenez part seulement si cela vous amuse."
+  },
+  "ambiance": {
+    "intertitre": "Seul derrière le comptoir, vraiment ?",
+    "accent": "vraiment",
+    "parler": "Un client vous pose une question inattendue ? Vous nous la transmettez, et une personne de l'équipe vous répond avec des mots simples.",
+    "avancer": "Pendant les soldes ou les fêtes, vous pensez à votre magasin. Le reste attend que la rue redevienne calme.",
+    "simples": "Vous savez déjà accueillir, écouter et conseiller. Gardez votre façon de parler : c'est elle que vos clients apprécient."
+  }
+}

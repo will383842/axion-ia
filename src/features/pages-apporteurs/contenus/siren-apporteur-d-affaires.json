@@ -4,7 +4,7 @@
   "description": "Oui, chez Axion-IA.com la signature demande un SIREN actif. Ce que vous pouvez déjà faire sans numéro, micro-entreprise ou société, et où vous renseigner.",
   "h1": "Faut-il un SIREN pour être apporteur d'affaires ?",
   "h1Accent": "SIREN",
-  "accroche": "Sans numéro SIREN, se lancer paraît flou : un premier rendez-vous permet déjà de savoir quoi préparer.",
+  "accroche": "Numéro en poche ou pas encore, poussez la porte : une première conversation avec nous reste toute simple.",
   "reponse": "Pour signer le contrat d'Axion-IA.com, oui : un SIREN valide et actif est demandé. Sans numéro, vous pouvez déjà vous informer et prendre un premier rendez-vous.",
   "fil": "SIREN et apport d'affaires",
   "publieLe": "2026-12-27",
@@ -225,14 +225,14 @@
   "vitrine": {
     "intertitre": "Une fois immatriculé, que trouvez-vous ?",
     "accent": "immatriculé",
-    "espace": "Au moment de déclarer une entreprise, votre espace demande l'établissement visité, identifié par son propre numéro SIRET.",
-    "pageWeb": "La page à votre nom accompagne une activité déclarée, avec laquelle vous vous présentez aux dirigeants en indépendant.",
+    "espace": "Une fois inscrit, vous disposez d'un espace personnel où chaque entreprise signalée a sa place et son étape, à l'écart de vos autres papiers.",
+    "pageWeb": "Votre activité déclarée mérite une vitrine : grâce à cette page à votre prénom, le chef de l'atelier d'à côté vous joint sans chercher partout.",
     "carte": "Une carte à imprimer donne à votre jeune activité un premier support concret, sans maquette à concevoir vous-même."
   },
   "premierClient": {
     "intertitre": "SIREN en poche, quel premier geste ?",
     "accent": "premier geste",
-    "connaissances": "Imprimez vos flyers et donnez le premier à une personne qui vous soutient. Si elle dirige une entreprise, demandez-lui son avis franc.",
+    "connaissances": "Le jour où tout est prêt, pensez au libraire qui vous met des livres de côté. Offrez-lui un sourire et un flyer.",
     "visites": "Dessinez un petit parcours autour de votre domicile. En une matinée, vous pouvez vous présenter à plusieurs entreprises et laisser un document."
   },
   "questionsIntertitre": "Quelles hésitations reviennent à propos du numéro ?",
@@ -330,7 +330,7 @@
   "appel": {
     "intertitre": "Où en êtes-vous avec votre numéro ?",
     "accent": "numéro",
-    "texte": "Prenez rendez-vous avec ou sans lui : nous voyons ce qui vient avant et après."
+    "texte": "Venez avec ou sans numéro, nous faisons connaissance. Pour signer, un SIREN actif est demandé ; vérifiez votre statut auprès d'un organisme officiel."
   },
   "avantages": ["pas-de-frais", "contrat-lisible"],
   "droit": [
@@ -345,5 +345,12 @@
     "intertitre": "Avec un SIREN actif, quels challenges ?",
     "accent": "challenges",
     "texte": "Numéro enregistré et contrat signé, les challenges vous sont ouverts : règlement et dates dans l'espace apporteur, Journées IA facturées puis payées, prime ajoutée à la commission, participation libre."
+  },
+  "ambiance": {
+    "intertitre": "Le numéro d'abord, la causette ensuite ?",
+    "accent": "causette",
+    "parler": "Les démarches vous semblent brumeuses ? Dites-nous où vous en êtes. Nous écoutons, et nous vous orientons vers les bons interlocuteurs officiels.",
+    "avancer": "Votre activité de retouches à domicile est déclarée ? Une cliente dirige une société : vous la présentez, nous prenons la suite.",
+    "simples": "Prenez le temps qu'il faut pour vos formalités. Venir nous parler avant d'avoir tout réglé est parfaitement bienvenu."
   }
 }

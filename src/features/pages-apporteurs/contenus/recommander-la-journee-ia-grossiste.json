@@ -6,7 +6,7 @@
   "description": "Bons de commande recopiés, tarifs fournisseurs qui bougent, rayons vides : des exemples types pour parler de La Journée IA à un grossiste ou un négoce.",
   "h1": "Comment présenter La Journée IA à un grossiste ?",
   "h1Accent": "grossiste",
-  "accroche": "Commandes retapées, stocks découverts trop tard : votre contact grossiste le vit, et vous pouvez ouvrir une piste.",
+  "accroche": "Au quai de chargement, on vous appelle par votre prénom. Cette familiarité, nous serions heureux de la partager.",
   "reponse": "Partez de ce qui se passe entre le bon de commande, l'entrepôt et le tarif du fournisseur. Si le dirigeant veut y voir clair, présentez-le à Axion-IA.com, qui prend la suite.",
   "chapo": "Un négoce vend à d'autres entreprises, avec des comptes clients, des prix négociés et des stocks qui ne pardonnent pas l'erreur.",
   "fil": "Auprès d'un grossiste",
@@ -308,8 +308,8 @@
   "vitrine": {
     "intertitre": "Quel accroc du négoce citer en premier ?",
     "accent": "négoce",
-    "espace": "Tarifs, ruptures, remises : la discussion a mordu ? Inscrivez le grossiste dans votre espace avant d'oublier les détails.",
-    "pageWeb": "Au comptoir comme au bureau, le responsable retrouve sur votre page web le moyen de vous écrire.",
+    "espace": "Fini le bout de carton annoté dans la poche : négoce par négoce, l'espace personnel tient à jour ce que vous avez lancé.",
+    "pageWeb": "Sur l'ordinateur du comptoir, le dirigeant affiche votre page web, repère votre prénom et vous envoie un mot entre des commandes.",
     "carte": "Joignez à votre prochaine commande une carte à imprimer, et son code QR fera le lien avec vous."
   },
   "challenges": {
@@ -317,10 +317,17 @@
     "accent": "négoce",
     "texte": "Fournisseurs indépendants, transporteurs ou conseils d'un grossiste : le challenge vous laisse libre de participer. Son règlement précise les dates ; les Journées IA facturées et payées comptent, avec une prime ajoutée à la commission."
   },
+  "ambiance": {
+    "intertitre": "Vous préférez les échanges en direct ?",
+    "accent": "direct",
+    "parler": "Une idée qui vous vient en chargeant le coffre ? Envoyez-la-nous telle quelle, même brouillonne, nous la lirons avec intérêt.",
+    "avancer": "Le tarif fournisseur change, la vendeuse ressaisit tout au comptoir. Vous en parlez au dirigeant, et nous venons regarder avec lui.",
+    "simples": "Vous êtes d'abord un client fidèle, restez-le. Un jour de grosse livraison, gardez le sujet pour une autre visite."
+  },
   "premierClient": {
     "intertitre": "Comment aborder un grossiste ?",
     "accent": "aborder",
-    "connaissances": "Si vous achetez chez un grossiste, vous avez votre interlocuteur. Demandez-lui qui décide et confiez-lui un flyer pour cette personne.",
+    "connaissances": "Vous passez prendre vos cartons comme chaque semaine, et le gérant peste contre une rupture découverte trop tard. Laissez-lui un flyer près de la caisse.",
     "visites": "Au comptoir, attendez un moment creux. Parlez des commandes reçues par courriel, puis tendez le flyer de l'audit IA."
   },
   "questionsIntertitre": "Que faut-il savoir du négoce ?",
@@ -491,6 +498,6 @@
   "appel": {
     "intertitre": "Vous connaissez un négoce qui court après ses commandes ?",
     "accent": "négoce",
-    "texte": "Prenez rendez-vous pour le décrire, et voyez avec nous si cette journée lui parle."
+    "texte": "Parlez-nous de ce grossiste que vous fréquentez. Un rendez-vous pour nous rencontrer, comprendre son quotidien et choisir avec vous le bon moment."
   }
 }

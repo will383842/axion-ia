@@ -4,7 +4,7 @@
   "description": "Aucune liste d'appels ni volume exigé : vous présentez des dirigeants que vous connaissez déjà. Ce que le contrat attend, et ce qu'il n'attend pas.",
   "h1": "Faut-il démarcher pour être apporteur d'affaires ?",
   "h1Accent": "démarcher",
-  "accroche": "Vous n'aimez pas frapper chez des inconnus : commencez par les responsables qui vous connaissent déjà et vous parlent volontiers.",
+  "accroche": "Sonner chez des inconnus vous donne des sueurs froides. Rassurez-vous : vos connaissances suffisent pour commencer chez nous.",
   "reponse": "Non, pas au sens d'aller frapper chez des inconnus. Vous présentez des responsables que vous avez déjà rencontrés, et le contrat ne fixe aucun volume.",
   "fil": "Sans démarcher",
   "misAJour": "2026-12-27",
@@ -230,14 +230,14 @@
   "vitrine": {
     "intertitre": "Et si vous n'aviez personne à démarcher ?",
     "accent": "démarcher",
-    "espace": "Aucun volume n'est demandé : votre espace enregistre seulement les entreprises dont vous connaissez réellement un interlocuteur, quand vous le souhaitez.",
-    "pageWeb": "Plutôt que d'envoyer des messages en masse, orientez une connaissance vers votre page web, qu'elle consulte à son propre moment.",
+    "espace": "Votre espace personnel n'affiche que les entreprises que vous avez choisi de présenter, avec leur avancement, pour suivre sans réclamer de nouvelles.",
+    "pageWeb": "Au lieu d'insister, partagez la page à votre prénom : la personne la lit chez elle, tranquillement, et vous écrit si l'envie lui vient.",
     "carte": "Tendre une carte à imprimer à la fin d'une discussion reste une démarche douce, sans relance ni discours préparé."
   },
   "premierClient": {
     "intertitre": "Comment avoir un client sans démarcher ?",
     "accent": "sans démarcher",
-    "connaissances": "Attendez que le sujet vienne : un dirigeant parle d'IA, vous sortez le flyer. Votre réseau suffit pour commencer à votre rythme.",
+    "connaissances": "Votre voisin imprimeur vous emprunte la tondeuse et parle boulot par-dessus la haie. Glissez-lui un flyer en la récupérant, rien de plus.",
     "visites": "Les visites restent un choix. Si l'envie vient, commencez par une entreprise où vous avez déjà vos habitudes et laissez-y un flyer."
   },
   "questionsIntertitre": "Qu'est-ce qui inquiète souvent avant de commencer ?",
@@ -360,11 +360,18 @@
   "appel": {
     "intertitre": "Avez-vous déjà un ou deux responsables en tête ?",
     "accent": "tête",
-    "texte": "Prenez rendez-vous pour voir si leur entreprise peut être déclarée et comment leur en parler."
+    "texte": "Si les discours de vente vous fatiguent, ce rendez-vous devrait vous plaire : une conversation calme, vos questions, nos réponses, et le temps de réfléchir."
   },
   "challenges": {
     "intertitre": "Les primes demandent-elles de prospecter davantage ?",
     "accent": "primes",
     "texte": "Non : la prime ne réclame aucune prospection, et le challenge n'impose pas d'objectif. Les dirigeants que vous fréquentez déjà suffisent : quand leur Journée IA est facturée et réglée, elle peut entrer en compte selon le règlement daté."
+  },
+  "ambiance": {
+    "intertitre": "Allergique au porte-à-porte, vraiment ?",
+    "accent": "porte-à-porte",
+    "parler": "Vous préférez écrire plutôt que téléphoner ? Un message suffit, et nous le lisons avec la même attention qu'une longue conversation.",
+    "avancer": "Au repas de quartier, le gérant d'une société de transport parle d'IA de lui-même. Vous demandez s'il est partant, nous poursuivons avec lui.",
+    "simples": "Vous laissez le sujet venir à vous. Aucun quota, aucune liste à remplir, et le silence d'un mois ne choque personne ici."
   }
 }

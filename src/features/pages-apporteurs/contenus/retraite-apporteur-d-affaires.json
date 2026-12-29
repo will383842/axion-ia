@@ -6,7 +6,7 @@
   "description": "Retraité ou ancien dirigeant : votre carnet d'adresses peut servir. Conditions, caisse de retraite à interroger, commission selon le contrat.",
   "h1": "Retraité, ancien commercial : apporteur d'affaires ?",
   "h1Accent": "Retraité",
-  "accroche": "Après des années de contacts, votre carnet dort et ne rapporte rien : une recommandation peut le réveiller.",
+  "accroche": "Vous avez passé votre vie à rencontrer des gens. Reprenez contact, juste pour le plaisir, et rendez-leur service.",
   "reponse": "Un retraité peut devenir apporteur d'affaires sous conditions, avec une activité déclarée et un SIREN actif. Selon votre situation, votre pension peut être réduite : interrogez votre caisse de retraite avant de signer.",
   "chapo": "Page d'information générale, pas un conseil sur votre pension.",
   "fil": "Retraité",
@@ -292,14 +292,14 @@
   "vitrine": {
     "intertitre": "Votre carnet, comment le réveiller ?",
     "accent": "réveiller",
-    "espace": "Sans calendrier de relances à tenir, votre espace garde la trace des dirigeants que vous avez choisi de présenter.",
-    "pageWeb": "Un ancien confrère retrouve votre nom sur une page claire et comprend ce que vous faites désormais.",
+    "espace": "Vos anciennes relations méritent mieux qu'un vieux carnet : l'espace personnel montre où en est chacune, sans rien à retenir.",
+    "pageWeb": "Un ancien confrère se demande ce que vous devenez ? Votre page web le lui raconte, et il vous écrit aussitôt.",
     "carte": "Autour d'un café, une carte à imprimer remplace les longues explications et laisse à votre relation le temps de réfléchir."
   },
   "premierClient": {
     "intertitre": "Avec qui reprendre contact d'abord ?",
     "accent": "reprendre contact",
-    "connaissances": "Un ancien client devenu un ami, un confrère encore en activité. Invitez-le à déjeuner et emportez un flyer.",
+    "connaissances": "Cet ancien client devenu un ami, ce confrère encore en activité : appelez-les, déjeunez ensemble, et glissez un flyer entre le plat et le dessert.",
     "visites": "Vous aimiez les tournées ? Retrouvez ce plaisir, sans objectif : deux ou trois entreprises dans la matinée, un flyer à chaque arrêt."
   },
   "questionsIntertitre": "Que demandent les jeunes retraités ?",
@@ -423,7 +423,7 @@
   "appel": {
     "intertitre": "Envie de revoir d'anciennes relations ?",
     "accent": "relations",
-    "texte": "Prenez rendez-vous après avoir noté les questions à poser à votre caisse de retraite."
+    "texte": "Racontez-nous votre métier d'avant, nous vous racontons le nôtre. Gardez sous la main les questions à poser à votre caisse de retraite."
   },
   "avantages": ["arret-libre", "pas-technicien"],
   "droit": [
@@ -438,5 +438,12 @@
     "intertitre": "Une prime à la retraite, sans pression ?",
     "accent": "prime",
     "texte": "Personne ne vous fixe de cadence : le challenge reste facultatif. Ses dates et son règlement sont dans l'espace apporteur, et une prime peut s'ajouter pour les Journées IA facturées puis payées."
+  },
+  "ambiance": {
+    "intertitre": "Retraité, mais jamais mis de côté ?",
+    "accent": "jamais",
+    "parler": "Vous aimiez l'esprit d'équipe ? Il est toujours là. Vous nous écrivez quand vous en avez envie, et nous vous répondons.",
+    "avancer": "Vous renouez avec un ancien client autour d'un café. Nous prenons la suite, et vous savez toujours où nous en sommes.",
+    "simples": "Pas de réunion à huit heures ni de chef sur le dos. Un voyage, les petits-enfants ? Vous reprenez à votre retour."
   }
 }

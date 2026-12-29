@@ -4,7 +4,7 @@
   "description": "Pièces attendues, formalités en suspens : comment parler à une étude notariale sans demander un dossier ni citer un de ses clients.",
   "h1": "Comment présenter La Journée IA à une étude notariale ?",
   "h1Accent": "notariale",
-  "accroche": "Des actes à préparer, des pièces à relancer : vous voyez l'étude saturée, mais aucune offre simple à citer.",
+  "accroche": "Vous savez la patience qu'exige une signature. Si l'étude vous est familière, nous serons ravis de vous accueillir.",
   "reponse": "Parlez des pièces qu'on attend et des formalités qu'on suit, jamais du contenu d'un acte. Ne citez aucun client de l'étude et n'acceptez aucun dossier, même pour illustrer.",
   "fil": "Auprès d'une étude notariale",
   "misAJour": "2026-12-27",
@@ -279,8 +279,8 @@
   "vitrine": {
     "intertitre": "Comment approcher une étude notariale ?",
     "accent": "étude notariale",
-    "espace": "Votre espace personnel garde la seule trace utile de l'étude, sans aucun élément tiré d'un acte ou d'un dossier.",
-    "pageWeb": "Un notaire aime savoir à qui il parle : votre page web expose votre lien avec Axion-IA.com.",
+    "espace": "Rien qui vienne d'un acte n'y entre : dans votre espace personnel, chaque étude signalée apparaît avec son seul avancement, sobrement.",
+    "pageWeb": "Prudent par métier, le notaire vérifie avec qui vous avancez. La page web établie à votre prénom l'éclaire et ouvre un canal pour vous écrire.",
     "carte": "Remise après une signature, la carte à imprimer laisse le notaire revenir vers vous en toute liberté."
   },
   "challenges": {
@@ -288,10 +288,17 @@
     "accent": "notariat",
     "texte": "Qui côtoie des notaires ou leurs clercs peut suivre un challenge quand il le souhaite. Le règlement et ses dates sont publiés ; des Journées IA facturées et payées ouvrent droit à une prime, en plus de la commission."
   },
+  "ambiance": {
+    "intertitre": "Quelle parole vaut ici une signature ?",
+    "accent": "parole",
+    "parler": "Un doute sur la limite à ne pas franchir ? Posez la question franchement, nous vous répondons avec la même franchise.",
+    "avancer": "La clerc attend encore un document d'urbanisme et soupire. Vous évoquez l'organisation de l'étude, jamais un acte, et nous prenons la suite.",
+    "simples": "Une phrase courtoise en sortant du bureau suffit largement. Si le notaire préfère ne pas donner suite, vous restez en excellents termes."
+  },
   "premierClient": {
     "intertitre": "Comment remettre un flyer à un notaire ?",
     "accent": "à un notaire",
-    "connaissances": "Vous avez signé un acte récemment ? Profitez d'un échange avec l'étude pour parler d'organisation et donner le document.",
+    "connaissances": "Au dîner des voisins, le premier clerc raconte ses journées à courir après les pièces. Proposez-lui un flyer, sans demander le moindre détail de dossier.",
     "visites": "À l'accueil de l'étude, demandez le notaire associé ou le responsable administratif. Restez bref, le flyer donne les détails."
   },
   "questionsIntertitre": "Comment aborder une étude notariale ?",
@@ -439,7 +446,7 @@
   "appel": {
     "intertitre": "Un office proche de vous attend-il toujours des papiers ?",
     "accent": "papiers",
-    "texte": "Prenez rendez-vous avec nous, sans citer de dossier. Nous regarderons ensemble comment aborder l'étude."
+    "texte": "Retrouvons-nous en rendez-vous, sans évoquer aucun dossier ni aucun client de l'étude. Vous nous parlez de vous, et nous réfléchissons à la bonne approche."
   },
   "droit": [
     {

@@ -4,7 +4,7 @@
   "description": "Comment reconnaître la bonne structure : des tâches qui reviennent, plusieurs personnes concernées, et les signes à observer avant d'en parler.",
   "h1": "À quelle entreprise proposer La Journée IA ?",
   "h1Accent": "entreprise",
-  "accroche": "Vous hésitez sur le nom à citer en premier : observez où les mêmes tâches reviennent et occupent plusieurs personnes.",
+  "accroche": "Vous avez l'œil pour voir ce qui se répète au bureau. Venez nous raconter ce que vous remarquez.",
   "reponse": "À une entreprise ou une structure où des tâches reviennent chaque semaine et occupent plusieurs personnes. La taille compte moins que ce signe.",
   "fil": "Quelle entreprise",
   "misAJour": "2026-12-27",
@@ -220,14 +220,14 @@
   "vitrine": {
     "intertitre": "Quelle entreprise avez-vous en tête aujourd'hui ?",
     "accent": "en tête",
-    "espace": "Chaque structure repérée pour ses gestes répétés peut être déclarée depuis votre espace, avec la personne que vous avez rencontrée.",
-    "pageWeb": "Envoyez l'adresse de votre page web à la structure repérée, pour que son responsable voie qui lui parle de cette journée.",
+    "espace": "Le garage, le cabinet, la mairie voisine : chaque structure présentée se retrouve dans votre espace personnel, avec l'endroit où elle en est.",
+    "pageWeb": "Le responsable veut savoir qui lui parle de La Journée IA ? Votre page web à votre prénom répond, et il peut vous écrire.",
     "carte": "Après une visite dans un atelier ou un bureau chargé, laisser la carte à imprimer garde le contact ouvert."
   },
   "premierClient": {
     "intertitre": "Par quelle entreprise commencer ?",
     "accent": "commencer",
-    "connaissances": "Listez cinq dirigeants qui vous connaissent par votre prénom. Remettez le flyer de La Journée IA à celui qui se plaint le plus de ses tâches administratives.",
+    "connaissances": "Au comptoir du traiteur, le gérant soupire sur ses commandes recopiées à la main ? C'est le moment de lui tendre un flyer et d'écouter.",
     "visites": "Choisissez une zone d'activités près de chez vous. Une PME avec des bureaux et une équipe administrative mérite votre premier arrêt."
   },
   "questionsIntertitre": "Quels doutes reviennent au moment de choisir ?",
@@ -335,11 +335,18 @@
   "appel": {
     "intertitre": "Hésitez-vous sur une entreprise précise ?",
     "accent": "entreprise",
-    "texte": "Prenez rendez-vous et décrivez ce que vous y avez observé : nous verrons ensemble si elle peut être déclarée."
+    "texte": "Venez avec vos observations, même en vrac. En rendez-vous, nous les démêlons avec vous et nous faisons connaissance par la même occasion."
   },
   "challenges": {
     "intertitre": "Une entreprise bien choisie peut-elle rapporter une prime ?",
     "accent": "prime",
     "texte": "Votre flair pour les tâches répétées sert aussi aux challenges : une structure bien choisie, qui règle sa Journée IA, peut vous valoir une prime en supplément. Dates et règlement vous attendent dans votre espace, et vous jouez librement."
+  },
+  "ambiance": {
+    "intertitre": "Un doute sur la bonne entreprise ?",
+    "accent": "doute",
+    "parler": "Décrivez-nous ce bureau où l'on recopie encore les mêmes bons. Nous vous écoutons et nous vous disons franchement ce que nous en pensons.",
+    "avancer": "Vous repérez la secrétaire qui ressaisit chaque commande. Nous étudions le sujet avec son dirigeant, et vous restez la personne qui nous a présentés.",
+    "simples": "Une intuition suffit pour en parler. Si l'entreprise ne s'y prête pas, personne ne vous en voudra, et nous aurons appris à nous connaître."
   }
 }
