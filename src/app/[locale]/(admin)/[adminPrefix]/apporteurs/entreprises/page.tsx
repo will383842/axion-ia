@@ -57,6 +57,7 @@ import {
 } from "@/features/apporteurs-reseau/completer/complements";
 import { completerActif } from "@/features/apporteurs-reseau/interrupteur-completer";
 import { SectionComplements } from "./_completer/SectionComplements";
+import { presentationsOpposees } from "@/features/apporteurs-reseau/opposition-adresse";
 import { presentationsRetablissables } from "@/features/apporteurs-reseau/contact-auto";
 import { LIBELLE_ORIGINE_ADRESSE } from "@/features/apporteurs-reseau/origines-adresse";
 import { LIBELLE_PROLONGATION, type MotifProlongation } from "@/features/apporteurs-reseau/regles";
@@ -157,6 +158,7 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
   const lignes = pagePresentations.lignes;
   // « Compléter » : éteint ou rôle non administrateur, aucune requête et rien à l'écran.
   const complements = completerActif() && peutAgir ? await lireComplementsATraiter() : null;
+  const opposees = await presentationsOpposees(lignes);
   const nonTransmis = complements ? await lireComplementsNonTransmis() : [];
   const commissions = await lireCommissionsDesPresentations(lignes.map((p) => p.id));
   // B4 : « Rendre disponible » seulement pour l'écartement automatique, sans ligne de file vivante.
@@ -328,6 +330,7 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
             <Carte
               key={p.id}
               p={p}
+              opposee={opposees.has(p.id)}
               signalements={signalements.get(p.id) ?? []}
               peutEcrire={peutAgir}
               voitPii={voitPii}
@@ -363,6 +366,7 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
 
 function Carte({
   p,
+  opposee,
   signalements,
   peutEcrire,
   voitPii,
@@ -377,6 +381,8 @@ function Carte({
   baseAdmin,
 }: {
   p: PresentationVue;
+  /** La personne présentée est au registre d'opposition (l'apporteur ne reçoit que la catégorie du refus). */
+  opposee: boolean;
   signalements: string[];
   peutEcrire: boolean;
   /** Les coordonnées des personnes présentées sont réservées aux rôles autorisés. */
@@ -415,6 +421,14 @@ function Carte({
             {libelleStatut}
           </AdminBadge>
         </div>
+
+        {opposee ? (
+          <p className="flex flex-wrap items-center gap-[var(--space-admin-2)] text-[length:var(--text-admin-sm)]">
+            <AdminBadge tone="destructive">Personne opposée</AdminBadge>
+            Aucun e-mail vers l&apos;entreprise. À l&apos;apporteur, dites seulement la catégorie du
+            refus : le registre d&apos;opposition.
+          </p>
+        ) : null}
 
         <dl className="grid grid-cols-[auto_1fr] gap-x-[var(--space-admin-3)] gap-y-1 text-[length:var(--text-admin-sm)]">
           <dt className="text-[color:var(--color-admin-fg-muted)]">Contact</dt>
@@ -541,12 +555,14 @@ function Carte({
                 id={p.id}
                 nomFamilleSuggere={p.personneNomFamille ?? nomFamilleDe(p.personneNom)}
                 entreprise={p.denomination}
+                opposee={opposee}
               />
             ) : (
               <ReponsePresentation
                 id={p.id}
                 nomFamilleSuggere={p.personneNomFamille ?? nomFamilleDe(p.personneNom)}
                 entreprise={p.denomination}
+                opposee={opposee}
               />
             )
           ) : null}

@@ -3,6 +3,7 @@ import "server-only";
 // du dossier déjà prouvé par le lien : aucune photo d'une autre personne n'est lisible ici. Ni nom, ni chemin, ni jeton.
 
 import { prisma } from "@/lib/prisma";
+import { photoAutoActive } from "@/server/equipe/interrupteurs";
 import type { TEXTES_PHOTOS_RECENTES_V10 } from "../textes-v10/photo";
 import {
   EXAMEN_ABANDON_MS,
@@ -19,6 +20,8 @@ export interface VuePhoto {
   pagePubliee: boolean;
   /** Axion-IA.com a retiré la dernière photo et la photo précédente a été remise (retrait depuis la console, DS-25). */
   retireeParAxionRemise: boolean;
+  /** Interrupteur `equipe.photo_auto` : éteint, le circuit refuse tout envoi et tout retour. */
+  changementOuvert: boolean;
 }
 
 /** Lit l'état de la photo du dossier. `recent` : le résultat qu'on vient d'obtenir (lu dans l'adresse, liste fermée). */
@@ -47,8 +50,10 @@ export async function lireVuePhoto(
       aPrecedente: false,
       pagePubliee: false,
       retireeParAxionRemise: false,
+      changementOuvert: false,
     };
   }
+  const changementOuvert = await photoAutoActive();
   // Une photo « masquée » (retirée par la console : `photoEtat` à « aucune ») n'est plus une photo, même si un reste
   // d'adresse traîne : seule la photo réelle et validée (état posé par le circuit) compte.
   const aPhoto =
@@ -76,6 +81,9 @@ export async function lireVuePhoto(
   });
   // Le résultat qu'on vient d'obtenir l'emporte, sauf si une vérification est réellement en route.
   if (recent && etat !== "verification_en_cours") etat = recent;
+  // Changement fermé : aucun état qui invite à réessayer ne doit rester affiché.
+  if (!changementOuvert && !["retiree_par_moi", "retiree_par_axion"].includes(etat))
+    etat = aPhoto ? "photo_en_place" : "sans_photo";
   // « Éligible au retour » (etats.ts) : précédente, ou retirée par la personne ; verdict acquis. Le circuit
   // revérifie les fichiers au moment du retour.
   const precedente = await prisma.teamMemberPhoto.findFirst({
@@ -103,6 +111,7 @@ export async function lireVuePhoto(
     aPrecedente: precedente !== null,
     pagePubliee: fiche.status === "publie",
     retireeParAxionRemise,
+    changementOuvert,
   };
 }
 
