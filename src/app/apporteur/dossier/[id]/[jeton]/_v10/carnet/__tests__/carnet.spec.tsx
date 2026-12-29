@@ -101,6 +101,7 @@ import {
   ajouterContactAction,
   ajouterDepuisAnnuaireAction,
   ajouterPersonneAction,
+  chercherCarnetAction,
   effacerCarnetAction,
   effacerPersonneAction,
   modifierEntrepriseAction,
@@ -464,5 +465,80 @@ describe("retouches (recette 10-G)", () => {
     await expect(
       ajouterDepuisAnnuaireAction(formulaire({ ...saisie, jeton: JETON_EMPRUNT })),
     ).rejects.toThrow("NEXT_NOT_FOUND");
+  });
+});
+
+describe("recherche « Nom ou ville » (C10)", () => {
+  const base = { id: A, jeton: `jeton-${A}` };
+  const cherche = async (q: string) => {
+    const url = await chercherCarnetAction(formulaire({ ...base, q })).then(
+      () => "",
+      (e: Error) => e.message,
+    );
+    return url.replace("REDIRECT ", "");
+  };
+  const voir = async (id = A, ligne?: string) =>
+    renderToStaticMarkup(
+      await VueCarnet({
+        id,
+        jeton: `jeton-${id}`,
+        base: `/x/${id}`,
+        cherche: "1",
+        ...(ligne && { ligne, reponse: "enregistree" }),
+      }),
+    );
+
+  beforeEach(() => {
+    vi.stubEnv("PII_ENCRYPTION_KEY", "0123456789abcdef".repeat(4));
+    h.carnets = new Map([
+      [A, [fiche("Alpha"), { ...fiche("Beta"), ville: "Lyon" }]],
+      [B, [fiche("Alpha")]],
+    ]);
+  });
+
+  it("le texte ne passe ni par l'adresse ni en clair par le cookie", async () => {
+    const url = await cherche("Camille Exemple");
+    expect(url).toBe(`/apporteur/dossier/${A}/jeton-${A}/entreprises?vue=carnet&cherche=1#carnet`);
+    expect([...bocal.values()].join()).not.toMatch(/Camille|Exemple/);
+    expect(h.appels).toEqual([]);
+  });
+
+  it.each([
+    ["ville, sans accent ni majuscule", "lyon", "Atelier de Beta", "Atelier de Alpha"],
+    ["nom de la personne", "camille alpha", "Atelier de Alpha", "Atelier de Beta"],
+    ["nom de l'entreprise", "BETA", "Atelier de Beta", "Atelier de Alpha"],
+  ])("par %s", async (_cas, q, oui, non) => {
+    await cherche(q);
+    const html = await voir();
+    const liste = html.slice(html.indexOf("sb-fiches"), html.indexOf("data-ligne-repliee"));
+    expect(liste).toContain(oui);
+    expect(liste).not.toContain(non);
+  });
+
+  it("l'export porte toujours sur tout le carnet ; rien trouvé : on le dit", async () => {
+    await cherche("introuvable");
+    const html = await voir();
+    expect(html).toContain(T.aucunResultat);
+    expect(html).not.toContain("sb-fiches");
+    expect(decodeURIComponent(html)).toContain("Atelier de Alpha");
+  });
+
+  it("la recherche d'un apporteur ne filtre rien chez un autre", async () => {
+    await cherche("lyon");
+    expect(await voir(B)).toContain("Atelier de Alpha");
+  });
+
+  it("vide : retour au carnet entier ; emprunt et lien d'un autre : refusés", async () => {
+    expect(await cherche("  ")).toMatch(/\?vue=carnet#carnet$/);
+    for (const jeton of [JETON_EMPRUNT, `jeton-${B}`])
+      await expect(chercherCarnetAction(formulaire({ id: A, jeton, q: "x" }))).rejects.toThrow(
+        "NEXT_NOT_FOUND",
+      );
+  });
+
+  it("chaque bloc replié est sous le signe d'ouverture ; le téléphone est à côté du nom", async () => {
+    const html = await rendre(A);
+    expect(html).toMatch(/<section id="carnet" data-vue-b=""/);
+    expect(html).toContain(`aria-label="${T.appeler} Camille Exemple Alpha"`);
   });
 });

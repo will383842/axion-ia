@@ -20,11 +20,13 @@ import { nomDepartementSansArticle, NOMS_DEPARTEMENTS } from "@/lib/equipe/depar
 
 import { EspaceCadre } from "../../EspaceCadre";
 import type { ContexteEspace } from "../../_vues/contexte";
+import { Bloc } from "../blocs/Bloc";
 import { Carte } from "../blocs/Carte";
 import { lireOnglets } from "../entreprises/lire-onglets";
 import { TEXTES_VERIFIER } from "../entreprises/textes-verifier";
 import { OngletsEntreprises } from "../entreprises/OngletsEntreprises";
 import { chercherEntreprisesAction, voirFicheAction } from "./actions";
+import { BoutonAttente } from "./BoutonAttente";
 import { ancreResultats, cheminTrouver, type Recherche } from "./demande";
 import { DeclarerOuVoir } from "../declarer/DeclarerOuVoir";
 import { libelleEffectif } from "./effectif";
@@ -35,9 +37,9 @@ type Carnet = (entreprise: EntrepriseAnnuaire) => ReactNode;
 
 const ANNEAU =
   "focus-visible:outline-terracotta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid";
-const PLEIN = `bg-terracotta-deep text-paper min-h-[56px] w-full rounded-full px-6 text-[19px] font-bold ${ANNEAU}`;
+const PLEIN = `text-ink bg-[var(--color-pep-safran)] min-h-[56px] w-full rounded-full px-6 text-[19px] font-extrabold ${ANNEAU}`;
 const CONTOUR = `border-terracotta-deep text-terracotta-deep min-h-[56px] w-full rounded-full border-2 px-6 text-[19px] font-bold ${ANNEAU}`;
-const CHAMP = `border-border-strong bg-paper mt-1 min-h-[56px] w-full rounded-2xl border-2 px-4 text-[18px] ${ANNEAU}`;
+const CHAMP = `border-border-strong bg-paper text-fg mt-1 min-h-[56px] w-full rounded-2xl border-2 px-4 text-[18px] ${ANNEAU}`;
 
 const DEPARTEMENTS = Object.keys(NOMS_DEPARTEMENTS)
   .sort()
@@ -65,7 +67,7 @@ function Message({ etat }: { etat: Refus }) {
 
 function Formulaire({ recherche, ...lien }: Lien & { recherche: Recherche | null }) {
   return (
-    <Carte>
+    <Bloc fond="encre">
       <form action={chercherEntreprisesAction} className="space-y-4 text-[18px]">
         <Caches {...lien} />
         <label className="block">
@@ -90,12 +92,10 @@ function Formulaire({ recherche, ...lien }: Lien & { recherche: Recherche | null
             className={CHAMP}
           />
         </label>
-        <button type="submit" className={PLEIN}>
-          {T.chercher}
-        </button>
-        <p className="text-fg-soft">{T.note}</p>
+        <BoutonAttente libelle={T.chercher} attente={T.attente} className={PLEIN} />
+        <p>{T.note}</p>
       </form>
-    </Carte>
+    </Bloc>
   );
 }
 
@@ -111,9 +111,7 @@ function AutrePage({
       <input type="hidden" name="departement" value={recherche.departement} />
       <input type="hidden" name="texte" value={recherche.texte} />
       <input type="hidden" name="page" value={page} />
-      <button type="submit" className={CONTOUR}>
-        {libelle}
-      </button>
+      <BoutonAttente libelle={libelle} attente={T.attente} className={CONTOUR} />
     </form>
   );
 }
@@ -145,7 +143,7 @@ async function Resultats({
       ) : null}
       {r.tropLarge ? <p className="text-fg text-[18px] font-bold">{T.large}</p> : null}
       {r.entreprises.length === 0 ? <p className="text-fg text-[18px]">{T.vide}</p> : null}
-      <ul className="space-y-3">
+      <ul className="grid grid-cols-[minmax(0,1fr)] items-start gap-3 min-[1240px]:grid-cols-2">
         {r.entreprises.map((e) => (
           <li key={e.siren}>
             <CarteResultat
@@ -157,10 +155,12 @@ async function Resultats({
                     <form action={voirFicheAction}>
                       <Caches {...lien} />
                       <input type="hidden" name="siret" value={e.siret} />
-                      <button type="submit" className={CONTOUR}>
-                        {T.voirFiche}
-                        <span className="sr-only"> : {e.denomination}</span>
-                      </button>
+                      <BoutonAttente
+                        libelle={T.voirFiche}
+                        attente={T.attenteFiche}
+                        quoi={e.denomination}
+                        className={CONTOUR}
+                      />
                     </form>
                   ) : null}
                   <DeclarerOuVoir
@@ -307,7 +307,7 @@ export async function VueTrouver({
       titre={T.titre}
       sousTitre={T.sousTitre}
     >
-      <div className="mt-4 space-y-4">
+      <div className="mt-4 space-y-4" data-vue-b="">
         <OngletsEntreprises contexte={contexte} actif="trouver" {...onglets} />
         {refusEmprunt ? (
           <p role="alert" className="bg-sand text-fg rounded-2xl p-4 text-[18px] font-bold">
@@ -324,6 +324,12 @@ export async function VueTrouver({
             {T.retour}
           </a>
         )}
+        {fiche === null && !recherche ? (
+          <Bloc fond="peche">
+            <h2 className="text-fg font-extrabold">{T.partout}</h2>
+            <p>{T.partoutLigne}</p>
+          </Bloc>
+        ) : null}
         <section id={ancre} aria-label={T.resultats} className="space-y-3">
           {corps}
         </section>

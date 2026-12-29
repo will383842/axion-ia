@@ -673,6 +673,67 @@ header.h-14[class*="bg-mocha"] > :last-child {
     max-width: 100%;
   }
 }
+/* « Mon carnet » au style B : fiches repliées, deux colonnes sur grand écran, téléphone à côté du nom. */
+[data-cadre-v10] [data-carnet] .sb-carnet-tete {
+  padding-right: 7rem;
+}
+[data-cadre-v10] [data-carnet] .sb-fiches {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 0.75rem;
+}
+@media (min-width: 1240px) {
+  [data-cadre-v10] [data-carnet] .sb-fiches {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  [data-cadre-v10] [data-carnet] .sb-fiches > li:has(details[open]) {
+    grid-column: 1 / -1;
+  }
+}
+/* La façade est posée dans le repli, pas sous le fond : son mur garde la couleur des cartes blanches. */
+[data-cadre-v10] [data-carnet] .sb-fiches .sb-facade {
+  background: var(--color-sand);
+}
+/* Le téléphone et le signe d'ouverture se partagent le bord droit, sans recouvrir le nom. */
+[data-cadre-v10] [data-carnet] .sb-fiches > li > details > summary[data-tel] {
+  padding-right: 6.25rem;
+}
+[data-cadre-v10] [data-carnet] .sb-fiches [data-appel] {
+  position: absolute;
+  right: 2.75rem;
+  bottom: auto;
+  top: 0.75rem;
+}
+/* Un message au-dessus de la fiche décale le repli : le bouton suit. */
+[data-cadre-v10] [data-carnet] .sb-fiches > li > [role="status"] ~ [data-appel] {
+  top: auto;
+  position: static;
+  margin: 0 0.75rem 0.75rem;
+}
+@media (max-width: 379px) {
+  [data-cadre-v10] [data-carnet] .sb-fiches > li > details > summary .sb-facade,
+  [data-cadre-v10] [data-carnet] .sb-carnet-tete .sb-decor {
+    display: none;
+  }
+  [data-cadre-v10] [data-carnet] .sb-carnet-tete {
+    padding-right: 1rem;
+  }
+}
+[data-cadre-v10] [data-carnet] [data-ligne-repliee] {
+  border-radius: var(--sb-rayon);
+  background: var(--color-paper);
+  box-shadow: var(--sb-ombre);
+}
+
+/* Lignes repliées de 64 px : le signe d'ouverture est centré. */
+[data-cadre-v10] [data-carnet][data-vue-b] details[data-ligne-repliee] > summary::after {
+  top: 1.5rem;
+}
+[data-cadre-v10] [data-carnet][data-vue-b] details[data-ligne-repliee][open] > summary::after {
+  top: 1.75rem;
+}
+
 /* Sous 320 px (zoom), deux cases côte à côte coupaient les dates et les états. */
 @media (max-width: 319px) {
   [data-cadre-v10] .sb-case[data-moitie] {

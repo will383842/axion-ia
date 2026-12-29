@@ -47,6 +47,7 @@ export default async function EntreprisesPage({
     vue?: string;
     carnet?: string;
     ligne?: string;
+    cherche?: string;
     declarer?: string;
   }>;
 }) {
@@ -107,6 +108,7 @@ export default async function EntreprisesPage({
       vue: (await searchParams)?.vue,
       carnet: (await searchParams)?.carnet,
       ligne: (await searchParams)?.ligne,
+      cherche: (await searchParams)?.cherche,
       declarer: (await searchParams)?.declarer,
       declaration: (l, depuisCarnet, prerempli) => (
         <DeclarationEntreprise
