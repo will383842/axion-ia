@@ -293,6 +293,7 @@ jobs:
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
           BACKUP_ENCRYPTION_PASSPHRASE: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE }}
+          BACKUP_ENCRYPTION_PASSPHRASE_PRECEDENTE: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE_PRECEDENTE }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           # Toute erreur de restauration autre que celle de `transaction_timeout` fait échouer.
@@ -318,6 +319,7 @@ jobs:
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           BACKUP_ENCRYPTION_PASSPHRASE: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE }}
+          BACKUP_ENCRYPTION_PASSPHRASE_PRECEDENTE: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE_PRECEDENTE }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           COPIE_VERROUILLEE_EXIGEE: ${{ vars.COPIE_VERROUILLEE_EXIGEE }}

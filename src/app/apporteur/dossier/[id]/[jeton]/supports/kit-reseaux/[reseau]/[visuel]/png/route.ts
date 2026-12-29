@@ -23,6 +23,8 @@ import {
   rendreApercuVisuelKit,
   rendreVisuelKit,
 } from "@/features/apporteurs-reseau/supports/reseaux";
+import { outilsUnifiesActifs } from "@/features/apporteurs-reseau/supports/interrupteur-outils-communication";
+import { avecCouleurs, lireCouleurs } from "@/features/apporteurs-reseau/supports/reseaux/couleurs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -78,14 +80,18 @@ export async function GET(
       return introuvable();
     const etat = await lirePersonneKit(dossier.id, dossier.prenom);
     if (etat.etat !== "pret" && etat.etat !== "sans-page") return introuvable();
-    const catalogue = kitDe(etat.personne).reseaux.find((r) => r.cle === cle);
+    // Couleurs choisies : seulement avec le seul moteur allumé ; sinon le paramètre est ignoré.
+    const personne = outilsUnifiesActifs()
+      ? avecCouleurs(etat.personne, lireCouleurs(q.get("couleurs")))
+      : etat.personne;
+    const catalogue = kitDe(personne).reseaux.find((r) => r.cle === cle);
     if (!catalogue?.visuels.some((v) => v.id === visuel)) return introuvable();
     // `?apercu=1` : l'aperçu affiché dans l'espace, WebP réduit (le téléchargement reste le PNG exact). Son
     // rendu attend son tour dans la file des aperçus ; un téléchargement ne la traverse jamais.
     const apercu = q.get("apercu") === "1" && q.get("dl") !== "1";
     if (apercu) {
       // Rendu réduit, mis en cache (mémoire + disque du conteneur) : voir `rendreApercuReduit`.
-      const reduit = await rendreApercuVisuelKit(etat.personne, cle, visuel, {
+      const reduit = await rendreApercuVisuelKit(personne, cle, visuel, {
         signal: requete.signal,
       });
       if (!reduit) return introuvable();
@@ -98,7 +104,7 @@ export async function GET(
         },
       });
     }
-    const fichier = await rendreVisuelKit(etat.personne, cle, visuel);
+    const fichier = await rendreVisuelKit(personne, cle, visuel);
     if (!fichier) return introuvable();
     return new Response(new Uint8Array(fichier.octets), {
       status: 200,

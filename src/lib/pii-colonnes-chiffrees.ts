@@ -59,6 +59,8 @@ export const COLONNES_CHIFFREES: readonly ColonneChiffree[] = [
     }),
   ),
   { modele: "apporteurMessageRecu", cle: "id", champ: "excerpt", format: "v1" },
+  // Retours des apporteurs (vide après un effacement).
+  { modele: "apporteurRetour", cle: "id", champ: "texteChiffre", format: "v1", majAt: "majAt" },
   // « Compléter une entreprise » : la valeur proposée.
   {
     modele: "presentationComplement",

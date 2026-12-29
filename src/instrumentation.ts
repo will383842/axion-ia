@@ -117,6 +117,8 @@ export const MODELES_DECRAN: readonly string[] = [
     "/ma-page/sur-le-site",
     "/mes-commissions",
     "/outils",
+    "/outils/[visuel]/png",
+    "/outils/zip",
     "/photo",
     "/photo/recentes",
     "/photo/vignette",

@@ -68,6 +68,8 @@ export const GROUPE_G7 = {
     "apporteur-releve",
     "apporteur-releve-mensuel",
     "apporteur-virement-fait",
+    // Prime validée (éteint) : `nonMigre` seulement, comme les autres e-mails d'argent.
+    "apporteur-prime-validee",
     "apporteur-lien-espace",
     "apporteur-demande-avis",
     "apporteur-demande-via-page",
@@ -172,6 +174,7 @@ export const GROUPE_G7 = {
       "apporteur-releve",
       "apporteur-releve-mensuel",
       "apporteur-virement-fait",
+      "apporteur-prime-validee",
       "apporteur-lien-espace",
       "vivier-information",
       "apporteur-avenant-propose",
@@ -272,6 +275,8 @@ export const GROUPE_G7 = {
       "apporteur-releve",
       "apporteur-releve-mensuel",
       "apporteur-virement-fait",
+      // Habillage commun de la famille apporteur : le châssis sépare lui-même la salutation, comme pour tous les autres.
+      "apporteur-prime-validee",
       "apporteur-lien-espace",
       "vivier-information",
       "apporteur-avenant-propose",
