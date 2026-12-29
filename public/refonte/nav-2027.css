@@ -1401,7 +1401,7 @@
   margin: 0 auto;
 }
 /* La page finit déjà par un encadré « Réserver un appel » : la carte du pied ne le répète pas. */
-body:has(main :is(.nuit, .p27-nuit, .fq-fin, .cc-appel, .cs-appel, [data-appel-final]) a[href$="/appel"]) .pd-pied .pd-appel {
+body:has(main :is(.nuit, .p27-nuit, .sc-nuit, .gr-nuit, .pv-appel, .fq-fin, .cc-appel, .cs-appel, [data-appel-final]) a[href$="/appel"]) .pd-pied .pd-appel {
   display: none;
 }
 .pd-appel-t {
@@ -2118,4 +2118,27 @@ html:has(.p27[data-page="portail"]) {
     min-width: 0;
     padding-inline: 0.5rem;
   }
+}
+
+/* ── Trait ondulé sous le mot en italique du titre (charte D1) : règle COMMUNE, écrite une seule fois, ici.
+   Tracé de `--trait-d1`, épaisseur et hauteur de l'accueil. Un fichier par couleur (aucune teinte en dur dans la
+   feuille) : braise sur fond clair, corail sur fond sombre, pêche claire sur aplat brique. Un trait par ligne.
+   Décor seul : image de fond, rien pour les lecteurs d'écran ; la marge basse d'un élément en ligne ne change pas
+   la hauteur du titre. Exclus : les titres qui portent déjà leur trait, et les pages apporteurs. */
+.p27 h1 :is(em.p27-acc, em.acc):not(:where([class*="soul"] > *, .gf-sou, .ve-hero *, .fq-hero--brique *, .cr-hero *, .qb-hero *, [data-page="glossaire"] .gr-hero *, [data-page="ressources"] .gr-hero *, .aa *)),
+h1.display-editorial > .italic.text-terracotta {
+  background: var(--trait-titre, url("/refonte/traits/d1-braise.svg")) no-repeat 0 100% / 100% 0.22em;
+  /* Sans effet sur la hauteur du titre : ignorées en ligne, elles se compensent si le mot est en bloc ; la largeur
+     suit alors le texte, pas la colonne. */
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+  width: fit-content;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.p27 :is(.p27-sec--mocha, .p27-nuit, .sf-hero, .sc-hero.sombre, .sc-hero.mocha, .mocha, .encre, .nuit) h1 {
+  --trait-titre: url("/refonte/traits/d1-corail.svg");
+}
+.p27 :is(.p27-sec--brique, .sc-hero.brique, .brique) h1 {
+  --trait-titre: url("/refonte/traits/d1-peche.svg");
 }

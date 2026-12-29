@@ -45,6 +45,7 @@ import {
 } from "./espace-commissions-assemblage";
 import { MOTIF_FACTURE_APPORTEUR } from "./contrat-primes-reglement";
 import { lireEcheancesRecues, lireLignesAControler } from "./facture-recue-lecture";
+import { moisDuPaiement } from "./versement-mensuel-regles";
 
 /** Un numéro d'autofacture ou d'avoir bien formé, 40 caractères au plus. */
 export const NUMERO_PIECE = /^AXI-APP-\d{4}-\d{4,}$/;
@@ -77,22 +78,45 @@ export async function contratAuDixDe(
 async function paiementsReels(
   pieces: ReadonlyMap<
     string,
-    readonly (LigneAEcheance & { autofactureEmiseAt: Date | null; majAt: Date })[]
+    readonly (LigneAEcheance & {
+      autofactureEmiseAt: Date | null;
+      majAt: Date;
+      statut: string;
+    })[]
   >,
   integraux: ReadonlyMap<string, Date | null>,
   clients: ReadonlyMap<string, Date | null>,
-): Promise<Map<string, Date>> {
+): Promise<{
+  paiements: Map<string, Date>;
+  verifiees: Map<string, number>;
+  dues: Map<string, { primes: number; commissions: boolean }>;
+}> {
   const out = new Map<string, Date>();
+  const verifiees = new Map<string, number>();
+  const dues = new Map<string, { primes: number; commissions: boolean }>();
   for (const [numero, lignes] of pieces) {
     const emission = dateEmissionDeLaPiece([...lignes]);
     const primes = await echeancesPrimes(lignes, emission);
     const dates = primes.length
-      ? [clients.get(numero), ...primes.map((p) => p.seuilPayeLe ?? emission)]
+      ? [clients.get(numero), ...primes.map((p) => p.conditionsLe ?? emission)]
       : [integraux.get(numero)];
     const t = dates.flatMap((d) => (d ? [d.getTime()] : []));
     if (t.length) out.set(numero, new Date(Math.min(...t)));
+    // Une reprise déduite de la pièce ne raconte rien : seules les sommes dues comptent.
+    const commissions = primes.length < lignes.filter((l) => l.statut !== "reprise").length;
+    if (!commissions && primes.length > 0 && primes.every((p) => p.verifieeApresPaiement))
+      verifiees.set(numero, primes.length);
+    else if (
+      primes.some(
+        (p) =>
+          p.conditionsLe &&
+          p.seuilPayeLe &&
+          moisDuPaiement(p.conditionsLe) !== moisDuPaiement(p.seuilPayeLe),
+      )
+    )
+      dues.set(numero, { primes: primes.length, commissions });
   }
-  return out;
+  return { paiements: out, verifiees, dues };
 }
 
 export async function lireEspaceCommissions(
@@ -328,7 +352,7 @@ export async function lireEspaceCommissions(
   const versementMensuel = versementMensuelActif()
     ? {
         auDix: await contratAuDixDe(apporteurId, maintenant),
-        paiements: await paiementsReels(parAutofacture, paiementsIntegraux, paiementsClient),
+        ...(await paiementsReels(parAutofacture, paiementsIntegraux, paiementsClient)),
       }
     : undefined;
 

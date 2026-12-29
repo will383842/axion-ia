@@ -205,6 +205,30 @@ export default async function InterrupteursApporteursPage({
         </ul>
       </AdminCard>
 
+      {vue.autresReglages?.length ? (
+        <AdminCard as="section">
+          <h2 className="mb-[var(--space-admin-3)] font-semibold">
+            Autres réglages (lecture seule)
+          </h2>
+          <p className="mb-[var(--space-admin-3)]">
+            Conteneur du site seulement. Aucune valeur n&apos;est affichée.
+          </p>
+          <ul className="flex flex-col gap-[var(--space-admin-3)]">
+            {vue.autresReglages.map((r) => (
+              <li key={r.nom} className="flex flex-col gap-1" data-autre={r.nom}>
+                <div className="flex flex-wrap items-center gap-[var(--space-admin-3)]">
+                  <strong>{r.libelle}</strong>
+                  <AdminBadge tone={r.pose ? "success" : "neutral"}>
+                    {r.pose ? "Posé" : "Absent"}
+                  </AdminBadge>
+                </div>
+                <DetailTechnique nom={r.nom} />
+              </li>
+            ))}
+          </ul>
+        </AdminCard>
+      ) : null}
+
       {consoleV10Active() ? (
         <AdminCard as="section">
           <h2 className="mb-[var(--space-admin-3)] font-semibold">Virement groupé</h2>

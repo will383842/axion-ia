@@ -602,8 +602,9 @@
 
 /* ── 1. Premier écran ─────────────────────────────────────────────────────────────────────────────────────── */
 .p27 .hx{position:relative;overflow:clip;padding-block:clamp(16px,2.4vw,40px) clamp(64px,7.5vw,120px);background:radial-gradient(circle at 80% 30%,color-mix(in srgb,var(--color-pep-peche) 62%,transparent),transparent 44%),linear-gradient(180deg,var(--color-bg) 32%,var(--color-terracotta-soft))}
-/* la colline : séparation en courbe, liseré brique */
-.p27 .hx::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-1px;height:clamp(40px,6.4vw,104px);background:var(--color-bg);border-top:6px solid var(--color-terracotta);border-radius:50% 50% 0 0/100% 100% 0 0}
+/* la colline : séparation en courbe, liseré brique. Dernier élément de la section, jamais un ::after : collée au bas
+   d'une section encore en cours d'analyse, elle était peinte puis redescendait (décalage de mise en page). */
+.p27 .hx-arc{position:absolute;left:-10%;right:-10%;bottom:-1px;height:clamp(40px,6.4vw,104px);background:var(--color-bg);border-top:6px solid var(--color-terracotta);border-radius:50% 50% 0 0/100% 100% 0 0}
 .p27 .hx-g{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-5);align-items:center;z-index:1}
 .p27 .hx-tx{display:contents}
 .p27 .hx .hx-h1{order:1;margin:0;font-size:clamp(2.5rem,1rem + 7.6vw,3.75rem);line-height:.98;letter-spacing:-.05em;text-wrap:balance}
@@ -634,6 +635,12 @@
 .p27 .hx-sur .hx-sur-j{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);transform:none}
 @media(min-width:390px){.p27 .hx-sur{font-size:1.0625rem}}
 @media(min-width:700px){.p27 .hx-sur{gap:14px;font-size:clamp(1.125rem,.9rem + .5vw,1.3125rem)}}
+/* Sous 900 px, le visuel s'affiche au-dessus du bouton mais arrive après lui dans le HTML : sa rangée est réservée
+   (hauteur de l'image 390 × 400 à la largeur de .hx-vis, plus sa marge) pour que le bouton ne soit jamais repoussé. */
+@media(max-width:899px){.p27 .hx-g{grid-template-rows:auto auto minmax(calc(min(100vw - 2*var(--pad-h),330px)*400/390 + 30px),auto) auto}
+.p27 .hx-vis{grid-row:3}
+.p27 .hx-act{grid-row:4}}
+@media(min-width:600px) and (max-width:899px){.p27 .hx-g{grid-template-rows:auto auto minmax(calc(min(100vw - 2*var(--pad-h),440px)*400/390 + 30px),auto) auto}}
 /* les quatre gains : à cheval sur la colline */
 .p27 .hx-gains{z-index:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:var(--s-6)}
 .p27 .hg{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;align-content:start;padding:14px;border-radius:20px;background:var(--color-paper);border:1px solid var(--color-sand-deep);box-shadow:var(--ombre-1)}
@@ -758,7 +765,7 @@
 .p27 .bento .pc,.p27 #gains .gt,.p27 .bv-l li,.p27 .frise .mom{animation:a27-monte linear both;animation-timeline:view();animation-range:entry 0% entry 55%}}}
 /* Réglages après captures (1440, 390, 360) */
 .p27 .hx{padding-bottom:clamp(40px,4.6vw,72px)}
-.p27 .hx::after{height:clamp(56px,7.4vw,116px)}
+.p27 .hx-arc{height:clamp(56px,7.4vw,116px)}
 @media(min-width:600px){.p27 .hx-act .micro{max-width:36ch}}
 .p27 #gains .gt{container-type:inline-size}
 .p27 #gains .gain-val b{font-size:clamp(1.875rem,21cqw,4.75rem)}
@@ -771,6 +778,6 @@
 .p27 .hx-gain .gp{display:block}
 /* 360 px et moins : titre sur trois lignes, visuel plus court, le bouton reste dans le premier écran */
 @media(max-width:380px){.p27 .hx-vis{width:min(100%,276px);margin-bottom:26px}
-.p27 .hx-g{gap:var(--s-4)}}
+.p27 .hx-g{gap:var(--s-4);grid-template-rows:auto auto minmax(calc(min(100vw - 2*var(--pad-h),276px)*400/390 + 26px),auto) auto}}
 /* Titre du héros en mobile : taille liée à la largeur, avec assez de marge pour garder le même nombre de lignes avec la police de repli (aucun saut au chargement de la police). */
 @media(max-width:899px){.p27 .hx .hx-h1{font-size:clamp(2rem,11.2vw - 4px,3.75rem)}}

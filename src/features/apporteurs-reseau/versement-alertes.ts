@@ -8,6 +8,7 @@
 // ⚠️ Atteint par le WORKER (tsx hors Next) : aucun `server-only`.
 
 import { alerteInterne } from "./alerte-interne";
+import { alerterVirementsGeles } from "./alerte-virement-gele";
 import { jourParis } from "./autofacture-donnees";
 import { versementMensuelActif } from "./interrupteur-versement-mensuel";
 import { lireVersementDuMois, type PieceDuMois, type VersementDuMoisLu } from "./versement-du-mois";
@@ -43,11 +44,22 @@ const nomDuMois = (mois: MoisCivil): string =>
 
 const personnes = (n: number) => (n > 1 ? `${n} personnes` : `${n} personne`);
 
-/** Les personnes de la liste qui ont quelque chose à virer maintenant. */
-function aVirer(lu: VersementDuMoisLu): number {
+/** Les personnes de la liste qui ont quelque chose à virer maintenant (jamais une personne gelée). */
+function personnesAVirer(lu: VersementDuMoisLu): VersementDuMoisLu["personnes"] {
   return lu.personnes.filter(
-    (p) => p.groupees.length > 0 || p.autres.some((a) => !a.facturesNonCouvertes),
-  ).length;
+    (p) => !p.gelee && (p.groupees.length > 0 || p.autres.some((a) => !a.facturesNonCouvertes)),
+  );
+}
+
+/** Le total des personnes à virer : mêmes sommes que la liste, sans les personnes gelées. */
+function totalAVirer(personnesVirables: VersementDuMoisLu["personnes"]): number {
+  return personnesVirables.reduce(
+    (t, p) =>
+      t +
+      p.totalGroupeCents +
+      p.autres.reduce((s, a) => s + (a.facturesNonCouvertes ? 0 : a.totalCents), 0),
+    0,
+  );
 }
 
 function texteDuPalier(
@@ -55,12 +67,14 @@ function texteDuPalier(
   lu: VersementDuMoisLu,
   aDecider: number,
 ): { titre: string; message: string } | null {
-  const n = aVirer(lu);
+  const virables = personnesAVirer(lu);
+  const n = virables.length;
+  const totalCents = totalAVirer(virables);
   const mois = nomDuMois(lu.mois);
   const suite = "La liste est dans la console, page Commissions.";
   if (palier === "pret") {
     if (n === 0 && aDecider === 0) return null;
-    const titre = `Versement de ${mois} prêt : ${personnes(n)}, ${euros(lu.totalCents)}`;
+    const titre = `Versement de ${mois} prêt : ${personnes(n)}, ${euros(totalCents)}`;
     return {
       titre,
       message: `${titre}.${aDecider > 0 ? ` À décider avant : ${aDecider}.` : ""} ${suite}`,
@@ -71,18 +85,21 @@ function texteDuPalier(
     palier === "reste"
       ? `Versement de ${mois} : il reste ${personnes(n)} à virer`
       : `Versement de ${mois} : dernier jour, il reste ${personnes(n)} à virer`;
-  return { titre, message: `${titre} (${euros(lu.totalCents)}). ${suite}` };
+  return { titre, message: `${titre} (${euros(totalCents)}). ${suite}` };
 }
 
 /**
  * Ce qui se règle à part : les pièces « à part » et, une fois le 10 passé, ce qui reste dans la
  * liste (facturé tard, examen fini, pas viré). Sans cela, plus rien n'avertirait avant le mois
- * suivant, donc après l'échéance.
+ * suivant, donc après l'échéance. Une personne gelée n'y est jamais (alerte à part).
  */
 export function piecesAReglerAPart(lu: VersementDuMoisLu, maintenant: Date): PieceDuMois[] {
-  const aPart = lu.aPart.map((x) => x.piece);
+  const aPart = lu.aPart.filter((x) => !x.gelee).map((x) => x.piece);
   if (jourParis(maintenant) <= dateLimite(lu.mois).jour) return aPart;
-  return [...aPart, ...lu.personnes.flatMap((p) => [...p.groupees, ...p.autres])];
+  return [
+    ...aPart,
+    ...lu.personnes.filter((p) => !p.gelee).flatMap((p) => [...p.groupees, ...p.autres]),
+  ];
 }
 
 export interface BilanAlertesVersement {
@@ -96,6 +113,15 @@ export async function passerAlertesVersement(
   const bilan: BilanAlertesVersement = { mois: 0, aPart: 0 };
   if (!versementMensuelActif()) return bilan;
   const lu = await lireVersementDuMois(maintenant);
+  const gelees = [
+    ...lu.aPart.filter((x) => x.gelee).map((x) => x.piece),
+    ...lu.personnes.filter((p) => p.gelee).flatMap((p) => [...p.groupees, ...p.autres]),
+  ];
+  await alerterVirementsGeles(
+    gelees.map((x) => x.apporteurId),
+    maintenant,
+    gelees.filter((x) => !x.facturesNonCouvertes),
+  );
 
   for (const piece of piecesAReglerAPart(lu, maintenant)) {
     if (piece.facturesNonCouvertes) continue;

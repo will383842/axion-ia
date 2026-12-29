@@ -21,6 +21,7 @@ interface Campagne {
   archivedAt: Date | null;
   endDate?: Date | null;
   cityProcessingMode?: string;
+  contentTypeWeights?: Record<string, number>;
 }
 let campagne: Campagne | null;
 let verrou: Promise<void> = Promise.resolve();
@@ -45,6 +46,10 @@ function db() {
       },
     },
     contentGenJob: { count: async () => 0 },
+    // La liste de titres d'une campagne à titres (seule lue quand les poids le désignent).
+    contentGenConfig: {
+      findUnique: async () => ({ value: { version: 1, offre: null, titres: ["Un titre"] } }),
+    },
   };
 }
 
@@ -132,6 +137,15 @@ describe("lireAjout : ce qui est montré", () => {
     expect(texte).toContain("Montant maximal : 330 $.");
     expect(texte).toContain("Budget restant aujourd'hui : 200 $.");
     expect(p.depassement).toBe(true);
+  });
+});
+
+// L'action refuse déjà une campagne à titres ; ici, la fiche ne doit pas montrer de coût avant.
+describe("campagne à liste de titres", () => {
+  it("aucun montant montré pour un ajout impossible", async () => {
+    campagne!.contentTypeWeights = { blog_from_title: 100 };
+    const p = await lireAjout(prisma as never, "c1", 10, new Date());
+    expect(p.ok ? "" : p.message).toContain("liste de titres");
   });
 });
 

@@ -55,8 +55,8 @@ vi.mock("@/lib/prisma", () => {
   const vide = () => table(() => []);
   return {
     prisma: {
-      challengePrime: { findUnique: async () => null },
-      challengePrimeVersement: { findUnique: async () => null },
+      challengePrime: { findFirst: async () => null, findUnique: async () => null },
+      challengePrimeVersement: { findFirst: async () => null, findUnique: async () => null },
       presentationEntreprise: table(() => h.monde.presentations),
       commissionApporteur: table(() => h.monde.commissions),
       pieceAutofactureApporteur: table(() => h.monde.pieces),
@@ -170,6 +170,7 @@ vi.mock("@/features/apporteurs-reseau/commandes-a-attribuer", () => ({
 }));
 vi.mock("@/features/apporteurs-reseau/virement-compte", () => ({
   enrichirVirements: async () => new Map(),
+  gelDe: async () => null,
 }));
 vi.mock("@/features/apporteurs-reseau/paiement-telegram/suivi", () => ({
   lirePayesViaTelegram: async () => new Set<string>(),

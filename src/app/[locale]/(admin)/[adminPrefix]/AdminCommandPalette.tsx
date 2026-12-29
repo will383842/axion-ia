@@ -58,6 +58,7 @@ const DATA_TYPE_ICONS: Record<string, LucideIcon> = {
   formations: BookOpen,
   coaching: Handshake,
   audits: ClipboardCheck,
+  apporteurs: Handshake,
 };
 
 interface PaletteItem extends AdminNavItem {

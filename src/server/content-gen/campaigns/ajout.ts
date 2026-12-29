@@ -15,6 +15,7 @@ import {
 } from "./confirmation-depense";
 import { chiffresDepense, refusSansProduction } from "./controle-lancement-pur";
 import type { Tx } from "./lancement";
+import { estCampagneATitres } from "./titres-campagne";
 
 export type PlanAjout =
   | {
@@ -52,6 +53,7 @@ export async function lireAjout(
       durationMode: true,
       endDate: true,
       cityProcessingMode: true,
+      contentTypeWeights: true,
     },
   });
   if (!c) return refus("Cette campagne n'existe plus.");
@@ -63,6 +65,11 @@ export async function lireAjout(
   // L'ajout doit pouvoir donner au moins un article : sinon on montrerait un coût pour rien.
   if (c.durationMode === "unlimited") {
     return refus("Cette campagne n'a pas de limite : elle écrit déjà jusqu'à son arrêt.");
+  }
+  if (await estCampagneATitres({ id, contentTypeWeights: c.contentTypeWeights }, db)) {
+    return refus(
+      "Cette campagne écrit une liste de titres fixée au lancement : créez une nouvelle campagne pour d'autres titres.",
+    );
   }
   const total = c.totalTargetCount + nombre;
   if (total <= c.generatedCount) {

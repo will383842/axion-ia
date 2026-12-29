@@ -43,9 +43,6 @@
   letter-spacing: 0;
   white-space: nowrap;
 }
-.p27 .dg-hero .p27-acc {
-  background: linear-gradient(var(--color-pep-safran), var(--color-pep-safran)) 0 92% / 100% 0.09em no-repeat;
-}
 .p27 .dg-appui {
   order: 2;
   margin: 0;

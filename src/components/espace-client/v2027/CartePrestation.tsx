@@ -21,6 +21,13 @@ export function EtiquetteStatut({ statut }: { statut: StatutPrestation }) {
       </Etiquette>
     );
   }
+  if (statut === "a_venir") {
+    return (
+      <Etiquette ton="neu" picto="cal">
+        À venir
+      </Etiquette>
+    );
+  }
   if (statut === "terminee") {
     return (
       <Etiquette ton="ok" picto="ok">

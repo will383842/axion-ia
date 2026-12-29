@@ -9,10 +9,31 @@
  * Le constat ne s'en sert que si `APPORTEUR_CHALLENGES_PALIERS_ENABLED` est allumé.
  */
 import { niveauDe } from "./challenge-paliers";
-import { dernierJourDeCreation, type Fenetre } from "./challenge-regles";
+import {
+  dernierJourDeCreation,
+  periodeLongue,
+  reglementDateChaqueNiveau,
+  type Fenetre,
+} from "./challenge-regles";
 
 export const estCarteDeLAnnee = (c: { niveau?: string | null }): boolean =>
   niveauDe(c) === "annuel";
+
+/**
+ * Un versement par niveau, sans attendre la fin : la Carte de l'année, et tout temps fort de plus de deux
+ * mois (contrat, article 4.8.5) ou dont le règlement écrit « chaque niveau a sa propre date ». Une prime née
+ * après la fin serait versée après la date promise.
+ */
+export const naitAuFranchissement = (c: {
+  niveau?: string | null;
+  reglement: string;
+  debutLe: Date;
+  finLe: Date;
+}): boolean =>
+  estCarteDeLAnnee(c) ||
+  (niveauDe(c) === "temps_fort" &&
+    (reglementDateChaqueNiveau(c.reglement) ||
+      periodeLongue(c.debutLe.toISOString().slice(0, 10), c.finLe.toISOString().slice(0, 10))));
 
 /** La prime peut naître dès le premier jour, puis jusqu'au dernier jour de rattrapage. */
 export function creationCarteOuverte(f: Fenetre, aujourdhui: string): boolean {

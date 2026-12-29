@@ -23,7 +23,9 @@
 .p27 {
   --fs-body: 1.125rem;
   --fs-small: 1rem;
-  --fs-h1: clamp(2.25rem, 1rem + 5vw, 5rem);
+  /* Deux tailles de h1 : 74 px à 1 440 px, comme l'accueil ; `long` (60 px) pour les titres longs ou en colonne étroite. */
+  --fs-h1: clamp(2.25rem, 5.15vw, 4.75rem);
+  --fs-h1-long: clamp(2.125rem, 1.25rem + 3vw, 3.75rem);
   --fs-h2: clamp(1.85rem, 1rem + 3vw, 3.5rem);
   --fs-h3: clamp(1.25rem, 1vw + 1rem, 1.5rem);
   --s-1: 0.5rem;
@@ -83,7 +85,7 @@
   background: var(--color-sand);
 }
 .p27 .p27-sec--peche {
-  background: var(--color-pep-peche);
+  background: var(--color-terracotta-soft);
 }
 .p27 .p27-sec--safran {
   background: var(--color-pep-safran);
@@ -93,8 +95,12 @@
   background: var(--color-mocha);
   color: var(--color-mocha-fg);
 }
+/* Encre (maquettes : bandes de prix et d'appel). Toujours posée AVEC `p27-sec--mocha` : mêmes règles de texte clair. */
+.p27 .p27-sec--mocha.p27-sec--encre {
+  background: var(--color-ink);
+}
 .p27 .p27-sec--brique {
-  background: var(--color-terracotta-deep);
+  background: var(--color-terracotta);
   color: var(--color-paper);
 }
 .p27 .p27-in {
@@ -115,6 +121,8 @@
 }
 .p27 .p27-h--1 {
   font-size: var(--fs-h1);
+  letter-spacing: -0.05em;
+  line-height: 1;
 }
 .p27 .p27-h--2 {
   font-size: var(--fs-h2);
@@ -135,7 +143,7 @@
   color: var(--color-terracotta);
 }
 .p27 .p27-sec--mocha .p27-acc {
-  color: var(--color-terracotta-on-mocha);
+  color: var(--color-pep-safran);
 }
 .p27 .p27-sec--brique .p27-acc {
   color: var(--color-pep-jaune-clair);
@@ -177,6 +185,21 @@
 .p27 .p27-btn:hover {
   background: var(--color-terracotta-deep);
 }
+/* Bouton clair sur brique et sur la nuit (accueil) : le bouton brique s'y confondrait avec le fond. */
+.p27 :where(.p27-sec--brique) .p27-btn {
+  background: var(--color-paper);
+  color: var(--color-terracotta-deep);
+}
+.p27 :where(.p27-sec--brique) .p27-btn:hover {
+  background: var(--color-bg);
+}
+.p27 .p27-nuit .p27-btn {
+  background: var(--color-mocha-fg);
+  color: var(--color-terracotta-deep);
+}
+.p27 .p27-nuit .p27-btn:hover {
+  background: var(--color-paper);
+}
 /* Appui : le bouton s'enfonce d'un pixel (retour immédiat au doigt comme à la souris). Coupé en mouvement réduit. */
 .p27 .p27-btn:active {
   transform: translateY(1px);
@@ -204,13 +227,14 @@
 }
 .p27 .p27-faq details {
   background: var(--color-paper);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
-  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--color-sand-deep);
+  border-radius: 16px;
+  padding: var(--s-1) 20px;
 }
 .p27 .p27-faq summary {
   cursor: pointer;
-  font-weight: 600;
+  font: 700 1.125rem/1.3 var(--font-sans);
+  letter-spacing: -0.01em;
   min-height: 44px;
   display: flex;
   align-items: center;
@@ -218,26 +242,57 @@
   gap: var(--s-2);
 }
 /*
- * Repère ouvert / fermé par défaut : « + », puis « − » une fois la question ouverte. `display: flex` retire le
- * triangle natif : sans ce repère, rien ne disait qu'une question se déplie (relevé 22/12 sur /a-propos).
- * Volontairement réduit à quatre propriétés : les pages qui dessinent leur propre repère sur `summary::after`
- * (pastille, cercle, croix) les fixent toutes, donc rien d'ici ne déborde chez elles ; `:where()` garde la règle
- * au poids le plus faible, pour que la règle de n'importe quelle page l'emporte.
- * `/ ""` : texte de remplacement vide, le signe n'est pas lu ; l'état est déjà annoncé par `details`.
+ * Question repliable : la même sur toutes les pages, celle de l'accueil (carte blanche au rayon 16, filet sable, croix
+ * brique de 14 px qui tourne, fond terracotta doux une fois ouverte). Le sélecteur `.p27.p27` pèse plus que les anciennes
+ * variantes propres à chaque page : une seule source. Croix en dégradés (aucun texte lu) ; l'état est déjà annoncé par
+ * `details`.
  */
-.p27 :where(.p27-faq details:not(.p27-faq-autres)) > summary::after {
-  content: "+";
-  content: "+" / "";
-  flex: none;
-  line-height: 1;
-  color: var(--color-terracotta-deep);
+.p27.p27.p27 .p27-faq details:not(.p27-faq-autres) {
+  background: var(--color-paper);
+  border: 1px solid var(--color-sand-deep);
+  border-radius: 16px;
+  box-shadow: none;
+  color: var(--color-fg);
 }
-.p27 :where(.p27-faq details[open]:not(.p27-faq-autres)) > summary::after {
-  content: "\2212";
-  content: "\2212" / "";
+.p27.p27.p27 .p27-faq details[open]:not(.p27-faq-autres) {
+  background: var(--color-terracotta-soft);
+  border-color: transparent;
+}
+.p27.p27.p27 .p27-faq details:not(.p27-faq-autres) > summary {
+  list-style: none;
+  font: 700 1.125rem/1.3 var(--font-sans);
+  letter-spacing: -0.01em;
+  color: var(--color-fg);
+}
+.p27 .p27-faq summary::-webkit-details-marker {
+  display: none;
+}
+.p27.p27.p27 .p27-faq details:not(.p27-faq-autres) > summary::before {
+  content: none;
+}
+.p27.p27.p27 .p27-faq details:not(.p27-faq-autres) > summary::after {
+  content: "";
+  position: static;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin: 0 0 0 auto;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  -webkit-mask: none;
+  mask: none;
+  background:
+    linear-gradient(var(--color-terracotta), var(--color-terracotta)) center / 14px 2px no-repeat,
+    linear-gradient(var(--color-terracotta), var(--color-terracotta)) center / 2px 14px no-repeat;
+  transform: none;
+  transition: transform 0.2s ease-out;
+}
+.p27.p27.p27 .p27-faq details[open]:not(.p27-faq-autres) > summary::after {
+  transform: rotate(45deg);
 }
 .p27 .p27-faq .p27-rep {
-  margin: var(--s-1) 0 0;
+  margin: var(--s-1) 0;
 }
 
 /* « Plus de questions » : groupe replié au téléphone, ouvert et sans titre dès 768 px (Faq, `autresApres`). */
@@ -419,6 +474,7 @@
   background: var(--color-ink);
   color: var(--color-mocha-fg);
   padding-top: var(--sec-v);
+  text-align: center;
 }
 .p27 .p27-nuit :focus-visible {
   outline-color: var(--color-pep-safran);
@@ -431,13 +487,13 @@
 .p27 .p27-nuit-t {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--s-3);
 }
 .p27 .p27-nuit .p27-h {
   color: var(--color-pep-safran);
   margin: 0;
-  max-width: 18ch;
+  max-width: 20ch;
 }
 .p27 .p27-nuit .p27-acc {
   color: var(--color-pep-jaune-clair);
@@ -451,6 +507,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: var(--s-2) var(--s-4);
   width: 100%;
 }
@@ -490,6 +547,13 @@
   .p27 .p27-nuit-in--vis {
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
     gap: var(--s-6);
+    text-align: left;
+  }
+  .p27 .p27-nuit-in--vis .p27-nuit-t {
+    align-items: flex-start;
+  }
+  .p27 .p27-nuit-in--vis .p27-nuit-act {
+    justify-content: flex-start;
   }
   .p27 .p27-nuit-vis {
     display: block;
