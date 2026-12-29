@@ -220,6 +220,16 @@ export interface ExportReseauApporteur {
       readonly objet: string;
       readonly extrait: string | null;
     }>;
+    /** Retours (suggestion, difficulté, retour client) : type, sujet, texte déchiffré, état et dates. */
+    readonly retours?: ReadonlyArray<{
+      readonly type: string;
+      readonly origine: string;
+      readonly sujet: string;
+      readonly texte: string | null;
+      readonly statut: string;
+      readonly creeLe: Date;
+      readonly closLe: Date | null;
+    }>;
     /**
      * Ses déclarations d'appel (essai, contact) : SES seules lignes du journal. Le nom du client et la personne jointe
      * sont MASQUÉS (données d'un tiers) ; sa propre note est déchiffrée.
@@ -929,6 +939,28 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
         throw e;
       })
     : [];
+  // Retours (lot 6-E4) : SES lignes. La priorité et l'assignation (suivi interne) ne sont pas lues. Table pas
+  // encore migrée : liste vide.
+  const retours = a
+    ? await Promise.resolve(
+        prisma.apporteurRetour.findMany({
+          where: { apporteurId: a.id },
+          orderBy: { creeAt: "desc" },
+          select: {
+            type: true,
+            origine: true,
+            sujet: true,
+            texteChiffre: true,
+            statut: true,
+            creeAt: true,
+            closAt: true,
+          },
+        }),
+      ).catch((e: unknown) => {
+        if (estTableAbsente(e)) return [];
+        throw e;
+      })
+    : [];
   // Appels de relance (« À appeler », 2026-12-09). Table pas encore migrée : liste vide.
   const appels = a
     ? await Promise.resolve(
@@ -1454,6 +1486,15 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
             source: m.source,
             objet: m.subject,
             extrait: decryptPii(m.excerpt),
+          })),
+          retours: retours.map((r) => ({
+            type: r.type,
+            origine: r.origine,
+            sujet: r.sujet,
+            texte: decryptPii(r.texteChiffre),
+            statut: r.statut,
+            creeLe: r.creeAt,
+            closLe: r.closAt,
           })),
           appelsDeclares: appelsDeclares.map((x) => ({
             nature: x.nature,

@@ -118,7 +118,6 @@ export const MENTION_NON_BRANCHE = "Pas encore branché : sans effet";
  */
 export const VARIABLES_NON_BRANCHEES: ReadonlySet<string> = new Set([
   "APPORTEUR_ESPACE_DEMARRAGE_ENABLED",
-  "APPORTEUR_RETOURS_ENABLED",
   // Purge automatique neutralisée dans le code : quelle que soit la valeur, rien n'est effacé.
   "APPORTEURS_PURGE_RGPD",
 ]);
@@ -417,7 +416,8 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
   {
     nom: "APPORTEUR_RETOURS_ENABLED",
     libelle: "Retours des apporteurs",
-    effet: "Pas encore construit : sans effet.",
+    effet:
+      "La console propose l'écran « Retours », et une demande d'aide envoyée depuis l'espace y ouvre un retour.",
   },
   {
     nom: "APPORTEURS_CONTRAT_2_11",

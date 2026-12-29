@@ -12,6 +12,11 @@ const h = vi.hoisted(() => ({
   sentry: vi.fn(),
   enregistrer: vi.fn(),
   telegram: vi.fn(),
+  retour: vi.fn(),
+}));
+
+vi.mock("@/features/apporteurs-reseau/retours/creer", () => ({
+  creerRetour: (...a: unknown[]) => h.retour(...a),
 }));
 
 vi.mock("@/features/apporteurs-reseau/alerte-telegram", () => ({
@@ -354,5 +359,27 @@ describe("alerte Telegram « Message apporteur »", () => {
     h.telegram.mockRejectedValue(new Error("boom"));
     expect(await demande({ sujet: "contrat", message: MESSAGE })).toEqual({ ok: true });
     expect(h.enregistrer).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("retours (lot 6-E4) : la demande d'aide ouvre un retour seulement quand c'est allumé", () => {
+  const envoyer = () => demande({ sujet: "contrat", message: `${MESSAGE} Mon IBAN : ${IBAN}` });
+
+  it("éteint : aucun retour", async () => {
+    delete process.env.APPORTEUR_RETOURS_ENABLED;
+    expect(await envoyer()).toEqual({ ok: true });
+    expect(h.retour).not.toHaveBeenCalled();
+  });
+  it("allumé : un retour « difficulté » pour CE dossier, sans IBAN ; une panne ne refuse rien", async () => {
+    process.env.APPORTEUR_RETOURS_ENABLED = "true";
+    h.retour.mockRejectedValueOnce(new Error("panne"));
+    try {
+      expect(await envoyer()).toEqual({ ok: true });
+      const arg = h.retour.mock.calls[0]![0] as Record<string, string>;
+      expect(arg).toMatchObject({ apporteurId: ID, type: "difficulte", origine: "espace" });
+      expect(arg["texte"]).not.toContain("3000 6000");
+    } finally {
+      delete process.env.APPORTEUR_RETOURS_ENABLED;
+    }
   });
 });
