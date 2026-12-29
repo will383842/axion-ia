@@ -1,5 +1,5 @@
 /**
- * Qualiopi — Devis de prestation (CRM) — version 6, style de la charte 2027 (`charte/v1`).
+ * Qualiopi — Devis de prestation (CRM) — version 7, style de la charte 2027 (`charte/v1`).
  *
  * Miroir commercial de la facture (facture.tsx) :
  *   - Identité + adresse du siège de l'émetteur (bandeau + pied via `PageCharte`).
@@ -11,6 +11,9 @@
  *   - Mention TVA dérivée du régime (exonération 261-4-4° / franchise 293 B).
  *   - Bloc signature « Bon pour accord » (nom/fonction, date, signature).
  *   - Mention « Devis gratuit, valable jusqu'au {dateValidite} ».
+ *
+ * 🔑 v7 (29/12/2026) : la formule de tête « Organisme de formation » (défaut de la charte)
+ * devient le slogan d'Axion-IA.com (`SLOGAN_AXION_COURT`). Rien d'autre ne change. v6 archivée.
  *
  * 🔑 v6 (18/11/2026) : seule la MISE EN PAGE et quelques libellés (simplifiés, sens inchangé)
  * changent. Les phrases juridiques, les montants et les mentions sont repris MOT POUR MOT de
@@ -26,6 +29,8 @@
 
 import React from "react";
 import { Document, View, Text, StyleSheet } from "@react-pdf/renderer";
+import { SLOGAN_AXION_COURT } from "@/lib/marque/slogan";
+import { SEGMENT_ESSAI } from "@/server/qualiopi/essai/numerotation";
 import {
   formatEurosFromCents,
   SignatureZone,
@@ -606,11 +611,17 @@ export function DevisPdf({ data }: { data: DevisData }): React.ReactElement {
       <PageCharte
         docTitle="Devis"
         docNumber={data.numero}
+        // Une phrase par ligne : le bandeau ne tient pas tout sur une seule.
+        eyebrow={SLOGAN_AXION_COURT.replace(". ", ".\n")}
         identite={identite}
         {...(data.estCopie === true ? { estCopie: true } : {})}
       >
         {/* Titre de la pièce */}
-        <Titre>Votre devis</Titre>
+        {/* Le slogan prend une ligne de plus : le titre remonte d'autant, pour garder le même nombre
+            de pages. Pas sur une pièce d'essai ou un spécimen, qui ont un avis sous le bandeau. */}
+        <View style={data.numero.includes(SEGMENT_ESSAI) ? {} : { marginTop: -14 }}>
+          <Titre>Votre devis</Titre>
+        </View>
         <Chapo>{`Pour ${data.client.raisonSociale} · valable jusqu'au ${data.dateValidite}`}</Chapo>
 
         {/* Tuiles : numéro, dates, référence, type de prestation */}
