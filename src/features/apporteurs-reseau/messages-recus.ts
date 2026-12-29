@@ -260,3 +260,102 @@ export async function marquerMessageRepondu(
   });
   return r.count > 0;
 }
+
+/** Une ligne de la page « Messages » de la console (toutes les fiches). */
+export interface MessageDeLaPage {
+  readonly id: string;
+  readonly apporteurId: string;
+  /** Prénom et nom ; `null` quand la fiche n'existe plus. */
+  readonly nom: string | null;
+  readonly source: "email" | "demande_aide";
+  readonly recuLe: Date;
+  readonly objet: string;
+  readonly extrait: string | null;
+  readonly contestation: boolean;
+  readonly traiteLe: Date | null;
+}
+
+/** Réponse motivée à une contestation : due sous 30 jours. */
+export const JOURS_REPONSE_CONTESTATION = 30;
+
+/** Nombre de messages au plus dans chaque liste de la page. */
+export const MESSAGES_PAGE_MAX = 100;
+
+/**
+ * Page « Messages » : les messages écrits par une personne (jamais les réponses automatiques), de
+ * toutes les fiches. Sans réponse notée : les contestations d'abord (délai de 30 jours), la plus ancienne en
+ * tête, puis les plus récents ; `MESSAGES_PAGE_MAX` au plus de chaque sorte, pour qu'aucune ne soit masquée ;
+ * répondus : les derniers marqués d'abord. Les comptes portent sur tout, pas seulement les lignes lues.
+ */
+export async function lireMessagesDeLaPage(repondus: boolean): Promise<{
+  lignes: MessageDeLaPage[];
+  aRepondre: number;
+  repondus: number;
+}> {
+  const sansReponse = { auto: false, traiteAt: null };
+  const avecReponse = { auto: false, traiteAt: { not: null } };
+  const select = {
+    id: true,
+    apporteurId: true,
+    source: true,
+    receivedAt: true,
+    subject: true,
+    excerpt: true,
+    traiteAt: true,
+  } as const;
+  const [contestations, autres, nbSans, nbAvec] = await Promise.all([
+    repondus
+      ? []
+      : prisma.apporteurMessageRecu.findMany({
+          where: { ...sansReponse, ...CONTESTATION },
+          orderBy: { receivedAt: "asc" },
+          take: MESSAGES_PAGE_MAX,
+          select,
+        }),
+    prisma.apporteurMessageRecu.findMany({
+      where: repondus ? avecReponse : { ...sansReponse, NOT: CONTESTATION },
+      orderBy: repondus ? { traiteAt: "desc" } : { receivedAt: "desc" },
+      take: MESSAGES_PAGE_MAX,
+      select,
+    }),
+    prisma.apporteurMessageRecu.count({ where: sansReponse }),
+    prisma.apporteurMessageRecu.count({ where: avecReponse }),
+  ]);
+  const lues = [...contestations, ...autres];
+  const fiches = lues.length
+    ? await prisma.apporteurReseau.findMany({
+        where: { id: { in: [...new Set(lues.map((l) => l.apporteurId))] } },
+        select: { id: true, prenom: true, nom: true },
+      })
+    : [];
+  const noms = new Map(
+    fiches.map((f) => [
+      f.id,
+      `${decryptPii(f.prenom) ?? ""} ${decryptPii(f.nom) ?? ""}`.trim() || "(sans nom)",
+    ]),
+  );
+  return {
+    aRepondre: nbSans,
+    repondus: nbAvec,
+    lignes: lues.map((l) => {
+      let extrait: string | null = null;
+      try {
+        extrait = l.excerpt ? decryptPii(l.excerpt) : null;
+        if (extrait === PII_DECRYPT_PLACEHOLDER) extrait = null;
+      } catch {
+        extrait = null;
+      }
+      return {
+        id: l.id,
+        apporteurId: l.apporteurId,
+        nom: noms.get(l.apporteurId) ?? null,
+        source: l.source === SOURCE_DEMANDE_AIDE ? SOURCE_DEMANDE_AIDE : SOURCE_EMAIL,
+        recuLe: l.receivedAt,
+        objet: l.subject,
+        extrait,
+        contestation: l.source === CONTESTATION.source && l.subject === CONTESTATION.subject,
+        traiteLe: l.traiteAt ?? null,
+      };
+    }),
+  };
+}

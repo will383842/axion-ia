@@ -39,8 +39,9 @@ export function Tiroir({
         e.preventDefault();
         fermer();
       }}
-      onClose={() => {
-        if (ouvert) fermer();
+      onClose={(e) => {
+        // Un tiroir ouvert depuis celui-ci qui se ferme : React fait remonter son `close`.
+        if (e.target === ref.current && ouvert) fermer();
       }}
       onClick={(e) => {
         if (e.target === ref.current) fermer();

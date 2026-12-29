@@ -31,7 +31,7 @@ export function phraseDEtat(c: ChallengeConsole, e: EtatConsoleChallenge): strin
   return "Annoncé : il ne peut plus être modifié, dépublié ni remplacé. En cas d'erreur, suspendez-le.";
 }
 
-async function Modifier({ c, e }: { c: ChallengeConsole; e: EtatConsoleChallenge }) {
+export async function Modifier({ c, e }: { c: ChallengeConsole; e: EtatConsoleChallenge }) {
   const modification = {
     version: c.version,
     publie: c.statut === "publie",

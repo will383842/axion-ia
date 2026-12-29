@@ -154,6 +154,7 @@ export function BlocAvenant({
             <button
               type="button"
               className="admin-button-secondary"
+              style={{ whiteSpace: "normal" }}
               disabled={enCours}
               onClick={() => confirmer(apercu.geste)}
             >
@@ -206,6 +207,7 @@ export function BlocAvenant({
           <button
             type="button"
             className="admin-button-secondary"
+            style={{ whiteSpace: "normal" }}
             disabled={enCours}
             onClick={() => demanderApercu("proposer")}
           >

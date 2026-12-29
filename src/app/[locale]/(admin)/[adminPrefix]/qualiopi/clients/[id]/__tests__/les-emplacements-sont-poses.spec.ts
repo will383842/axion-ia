@@ -44,7 +44,7 @@ const empreinte = (texte: string): string =>
 
 // Refonte lot 0 + B1-B10 terminée : toute modification de page.tsx re-scelle ce hash dans la
 // même PR, ancres inchangées.
-const HASH_PAGE = "290f9d38ad23a634be5b1adc7c6fbb3f413ed7b6d356f7ab808fcaa2792d1048";
+const HASH_PAGE = "68bf89836b782b67d78cc970ccd2a817ff6c0c09bd3c491ce1a3424947e58e96";
 
 describe("les emplacements de la fiche client sont posés", () => {
   for (const { nom, suivante, appel } of ANCRES) {
