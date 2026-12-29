@@ -53,6 +53,13 @@ export const TEXTES_SUPPORTS = {
     etapes: MES_SUPPORTS.commanderFichesEtapes,
     journeeIa: MES_SUPPORTS.commanderFichesJourneeIa,
   },
+  flyers: {
+    format: "Flyer A4, recto verso",
+    apercu: "Aperçu à mon nom",
+    verso: "Verso",
+    sansTelephone:
+      "Ce flyer porte votre numéro de téléphone, qui manque à votre dossier. Écrivez-nous pour l'ajouter.",
+  },
   kit: { phrase: "Pour présenter votre activité sur vos réseaux." },
   carte: {
     titre: "Ma carte de visite",

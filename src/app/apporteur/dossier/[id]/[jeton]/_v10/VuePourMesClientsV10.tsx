@@ -8,6 +8,7 @@ import {
   fichesAffichables,
   fichesCorrespondantes,
 } from "@/features/apporteurs-reseau/supports/catalogue";
+import type { DonneesFlyers } from "@/features/apporteurs-reseau/supports/flyers-2027/vue";
 import { KIT_RESEAUX } from "@/features/apporteurs-reseau/supports/kit-reseaux-textes";
 import type { KitPersonne } from "@/features/apporteurs-reseau/supports/reseaux";
 
@@ -19,6 +20,7 @@ import { Icone } from "./icones";
 import { BienImprimer } from "./supports/BienImprimer";
 import { CarteDeVisite, type DonneesCarte } from "./supports/CarteDeVisite";
 import { CarteFicheVedette } from "./supports/CarteFicheVedette";
+import { CarteFlyer } from "./supports/CarteFlyer";
 import { CarteSupport } from "./supports/CarteSupport";
 import { TEXTES_SUPPORTS as T } from "./textes-v10/supports";
 
@@ -35,6 +37,8 @@ export interface PropsVuePourMesClientsV10 {
   readonly kitRaison?: keyof typeof KIT_RESEAUX.pasDeKit;
   /** L'affiche « Journée IA » : comme l'ancienne vue, absente tant que son interrupteur est éteint. */
   readonly afficheJourneeIa?: boolean;
+  /** Les flyers 2027 au nom de la personne ; absents en console. */
+  readonly flyers?: DonneesFlyers | null;
 }
 
 const PILULE = "sb-onglet text-[18px] font-bold";
@@ -49,6 +53,7 @@ export async function VuePourMesClientsV10({
   kit = null,
   kitRaison = "indisponible",
   afficheJourneeIa = false,
+  flyers = null,
 }: PropsVuePourMesClientsV10): Promise<React.JSX.Element> {
   const recherche = q.trim();
   const toutes = fichesAffichables().filter(
@@ -60,9 +65,16 @@ export async function VuePourMesClientsV10({
   const pourMoi = correspondantes.filter((f) => f.audience === "apporteur");
   const vedette = trouvees.find((f) => f.cle === CLE_AFFICHE_JOURNEE_IA) ?? null;
   const autres = trouvees.filter((f) => f !== vedette);
-  const sansResultat = recherche !== "" && correspondantes.length === 0;
+  const lesFlyers = (flyers?.flyers ?? []).filter(
+    (f) =>
+      recherche === "" ||
+      `flyer ${f.titre} ${f.phrase}`
+        .toLocaleLowerCase("fr")
+        .includes(recherche.toLocaleLowerCase("fr")),
+  );
+  const sansResultat = recherche !== "" && correspondantes.length === 0 && lesFlyers.length === 0;
   // Recherche sans fiche à remettre sous ce titre : ni section vide ni ancre qui y mène.
-  const montreFiches = recherche === "" || autres.length > 0;
+  const montreFiches = recherche === "" || autres.length > 0 || lesFlyers.length > 0;
   // Appelée comme une fonction : un composant asynchrone imbriqué ne se rend pas en HTML statique.
   const sectionCarte = carte ? await CarteDeVisite({ ctx, carte, q: recherche }) : null;
   const accordCache = carte && carte.contexteCarte.accordPage === "n" ? carte.accord : null;
@@ -153,6 +165,9 @@ export async function VuePourMesClientsV10({
             <ul className="sb-mur mt-4">
               {autres.map((f, i) => (
                 <CarteSupport key={f.cle} fiche={f} ctx={ctx} prioritaire={i === 0 && !vedette} />
+              ))}
+              {lesFlyers.map((f) => (
+                <CarteFlyer key={f.cle} flyer={f} personne={flyers?.personne ?? null} ctx={ctx} />
               ))}
               {carte && recherche === "" ? (
                 <li className="flex min-w-0 flex-col justify-end gap-2">
