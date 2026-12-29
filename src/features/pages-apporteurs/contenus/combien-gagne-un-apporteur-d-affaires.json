@@ -387,6 +387,10 @@
       "slug": "questions-apporteur-d-affaires"
     },
     {
+      "type": "page",
+      "slug": "retraite-apporteur-d-affaires"
+    },
+    {
       "type": "site",
       "href": "/fr/devenir-commercial-ia",
       "libelle": "Devenir apporteur d'affaires"

@@ -147,11 +147,11 @@
     },
     {
       "id": "pension",
-      "intertitre": "Et votre pension, qu'en est-il ?",
+      "intertitre": "Quelle pension si vous travaillez encore ?",
       "accent": "pension",
       "fond": "ivoire",
       "bloc": {
-        "type": "paragraphes",
+        "type": "tableau",
         "sources": [
           {
             "type": "site",
@@ -164,10 +164,15 @@
             "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide"
           }
         ],
-        "paragraphes": [
-          "L'Assurance retraite indique que le cumul d'une retraite et d'une activité est possible sous certaines conditions. De nouvelles conditions s'appliquent à partir du 1er janvier 2027 pour les nouveaux retraités.",
-          "Interrogez vos caisses, puis déclarez au contrat que vous avez vérifié votre situation.",
-          "Information générale, pas un conseil : lisez le site officiel avant d'immatriculer quoi que ce soit."
+        "entetes": ["Votre âge au moment du cumul", "Ce que devient votre pension"],
+        "lignes": [
+          ["Avant l'âge légal", "Elle baisse du montant de votre revenu"],
+          [
+            "De l'âge légal à 67 ans",
+            "Elle reste entière jusqu'à un plafond annuel de revenus. Au-delà, elle baisse de la moitié du dépassement"
+          ],
+          ["À partir de 67 ans", "Elle reste entière, quel que soit votre revenu"],
+          ["Retraite prise avant 2027", "Les anciennes conditions continuent de s'appliquer"]
         ]
       }
     },
@@ -189,7 +194,7 @@
           {
             "nom": "L'Assurance retraite",
             "adresse": "https://www.lassuranceretraite.fr/portail-info/hors-menu/actualites-nationales/actif/2026/cumuler-emploi-et-retraite.html",
-            "texte": "La page officielle sur la reprise d'une activité à la retraite."
+            "texte": "Règles des départs à partir du 1er janvier 2027, page officielle mise à jour le 30 novembre 2026. Un décret doit encore préciser la récupération des dépassements. Information générale, pas un conseil : interrogez vos caisses avant de vous immatriculer."
           }
         ]
       }
@@ -306,7 +311,7 @@
   "questions": [
     {
       "question": "Peut-on être apporteur d'affaires à la retraite ?",
-      "reponse": "Oui sous conditions : une activité indépendante déclarée, un SIREN actif et une vérification préalable auprès de votre caisse de retraite.",
+      "reponse": "Oui, avec une activité indépendante déclarée et un SIREN actif. Selon votre âge et votre date de départ, votre pension peut être réduite : interrogez d'abord votre caisse.",
       "sources": [
         {
           "type": "site",
