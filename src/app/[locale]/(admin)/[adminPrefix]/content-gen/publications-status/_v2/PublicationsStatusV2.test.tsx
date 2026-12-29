@@ -83,3 +83,11 @@ describe("PublicationsStatusV2 : branchement des actions groupées", () => {
     expect(bulkRejectReviews.mock.calls[0]?.[0]).toBe(40);
   });
 });
+
+describe("PublicationsStatusV2 : un lecteur", () => {
+  it("ne se voit proposer aucune action groupée", async () => {
+    expect(
+      trouver(await PublicationsStatusV2({ adminPrefix: "admin", peutAgir: false })),
+    ).toBeNull();
+  });
+});
