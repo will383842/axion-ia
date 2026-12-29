@@ -71,10 +71,10 @@ describe("E-08 : les fiches", () => {
     }
   });
 
-  it("les liens PDF (bureau et imprimeur) sont ceux de l'ancienne vue", async () => {
+  it("les liens PDF montrés sont ceux de l'ancienne vue, sans les fiches remplacées par les flyers", async () => {
     const liens = (h: string) =>
       new Set(
-        [...h.matchAll(/href="([^"]*\/supports\/fiche\/[^"]+\/pdf[^"]*)"/g)].map((m) => m[1]),
+        [...h.matchAll(/href="([^"]*\/supports\/fiche\/[^"]+\/pdf[^"]*)"/g)].map((m) => m[1]!),
       );
     for (const afficheJourneeIa of [false, true]) {
       const v10 = liens(await rendre({ afficheJourneeIa }));
@@ -83,8 +83,11 @@ describe("E-08 : les fiches", () => {
           <VueMesSupports ctx={apporteur} q="" carte={null} afficheJourneeIa={afficheJourneeIa} />,
         ),
       );
-      expect([...v10].some((l) => l!.endsWith("?sortie=imprimeur"))).toBe(true);
-      expect(v10).toEqual(ancienne);
+      const gardees = CATALOGUE_FICHES.filter(
+        (f) => f.audience === "apporteur" || (afficheJourneeIa && f.cle === "journee-ia"),
+      ).map((f) => `/fiche/${f.cle}/`);
+      expect(v10).toEqual(new Set([...ancienne].filter((l) => gardees.some((g) => l.includes(g)))));
+      expect([...v10].some((l) => l.endsWith("?sortie=imprimeur"))).toBe(afficheJourneeIa);
     }
   });
 
@@ -95,11 +98,11 @@ describe("E-08 : les fiches", () => {
     const guide = /<div id="commander-mes-fiches"[\s\S]*?<\/ol>/.exec(html)![0];
     expect([...guide.matchAll(/<li/g)]).toHaveLength(5);
     expect(texte(guide)).toContain("recto-verso");
-    expect(texte(await rendre())).not.toContain("La fiche La Journée IA");
+    expect(texte(await rendre())).not.toContain("La Journée IA");
   });
 
   it("chaque fiche montre sa vraie vignette, width/height déclarés, jamais plus large que la carte", async () => {
-    const html = await rendre();
+    const html = await rendre({ afficheJourneeIa: true });
     const vignettes = [...html.matchAll(/<img[^>]*data-miniature[^>]*>/g)].map((m) => m[0]);
     expect(vignettes.length).toBeGreaterThan(1);
     for (const v of vignettes) {
@@ -141,10 +144,10 @@ describe("E-08 : les fiches", () => {
     expect(texte(html)).not.toMatch(/Présentations|Bientôt/);
   });
 
-  it("« Bien imprimer » est présent, le papier suit le format de la fiche (A4 ou A5)", async () => {
+  it("« Bien imprimer » est présent, en A4, avec le nom du lien de cet écran", async () => {
     const t = texte(await rendre());
     expect(t).toContain("Bien imprimer");
-    expect(t).toContain("A5 pour une fiche A5");
+    expect(t).toContain("imprimez-le en A4, à la taille réelle");
     expect(t).toContain("Ouvrir le PDF");
     expect(t).not.toContain("Papier A4 blanc");
     expect(t).not.toContain("Télécharger le PDF");

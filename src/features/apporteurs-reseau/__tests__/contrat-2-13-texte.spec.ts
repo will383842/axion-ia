@@ -1,9 +1,9 @@
 /**
- * Contrat 2.13 = contrat 2.12 avec les 23 opérations de l'avenant n° 4.
- * Contrat : texte validé le 26/12/2026 ; toute modification exige une nouvelle version. Empreinte figée en dur.
+ * Contrat 2.13 = contrat 2.12 avec les 34 opérations de l'avenant n° 4 (11 pour le versement mensuel).
+ * Contrat : texte validé le 27/12/2026, avant toute signature ; toute modification exige une nouvelle version. Empreinte figée en dur.
  *
- * Mutations qui font rougir : changer un caractère d'un texte inséré ; retirer une opération ; modifier la 2.9, la
- * 2.11 ou la 2.12 ; laisser une marque de relecture ; laisser une ancre absente sans erreur.
+ * Mutations qui font rougir : changer un caractère d'un texte inséré ; retirer une opération ; modifier un texte
+ * de la 2.8 à la 2.12 ; laisser une marque de relecture ; laisser une ancre absente sans erreur.
  */
 import { createHash } from "node:crypto";
 
@@ -11,7 +11,11 @@ import { describe, expect, it } from "vitest";
 
 import { REGLE_REMBOURSEMENT } from "@/content/journee-ia-commun";
 
-import { CONTRAT_V2_9_MARKDOWN } from "../contrat-v2-9";
+import { TEXTE_AVENANT_2_8 } from "../avenant/texte-avenant-2-8";
+import { TEXTE_AVENANT_2_11 } from "../avenant/texte-avenant-2-11";
+import { TEXTE_AVENANT_2_12 } from "../avenant/texte-avenant-2-12";
+import { CONTRAT_V2_MARKDOWN } from "../contrat-v2";
+import { CONTRAT_V2_9_MARKDOWN, CONTRAT_V2_10_MARKDOWN } from "../contrat-v2-9";
 import { CONTRAT_V2_11_MARKDOWN } from "../contrat-v2-11";
 import { CONTRAT_V2_12_MARKDOWN } from "../contrat-v2-12";
 import {
@@ -30,12 +34,12 @@ describe("le texte 2.13", () => {
   it("empreinte du contrat 2.13 FIGÉE en dur", () => {
     expect(CONTRAT_VERSION_2_13).toBe("2.13");
     expect(sha(CONTRAT_V2_13_MARKDOWN)).toBe(
-      "53fc48ee4855ccc117a7034e560f99d6cb5a26a114399e377b6b1c093b56bc61",
+      "62e26b7ab1d0f7330b5f39dbb48e003e801f863c4ad3be70e3083a7eaeae7b2c",
     );
   });
 
-  it("23 opérations, chacune présente dans le texte ; aucune marque de relecture", () => {
-    expect(OPERATIONS_2_13).toHaveLength(23);
+  it("34 opérations, chacune présente dans le texte ; aucune marque de relecture", () => {
+    expect(OPERATIONS_2_13).toHaveLength(34);
     for (const o of OPERATIONS_2_13) expect(CONTRAT_V2_13_MARKDOWN, o.n).toContain(o.texte);
     expect(CONTRAT_V2_13_MARKDOWN).not.toContain("⟦");
   });
@@ -57,6 +61,39 @@ describe("le texte 2.13", () => {
     expect(sha(CONTRAT_V2_12_MARKDOWN)).toBe(
       "b6fa88f9c467a015375eaa90e7f58161651c9023ebe98486b844dbd444802c04",
     );
+  });
+
+  it("textes 2.8 et 2.10, avenants n° 1, 2 et 3 inchangés", () => {
+    expect(
+      [
+        CONTRAT_V2_MARKDOWN,
+        CONTRAT_V2_10_MARKDOWN,
+        TEXTE_AVENANT_2_8,
+        TEXTE_AVENANT_2_11,
+        TEXTE_AVENANT_2_12,
+      ].map(sha),
+    ).toEqual([
+      "d8884a8145c20fefe432dfffe860d0b7016a118800b126ade4623755b889663c",
+      "413164efed0b8a8c30b89c1079062dc008635053145792b27d4965f850e4f464",
+      "4c95404ca561be1a190680cf26b5c6b2bde16656c3b702defa8e020254febd14",
+      "8865bc88de803a6180e704ff87027dacb478bda4bf60efe50e8cf9bbb5cbddb7",
+      "a2aaf599e243f7e6edf53d9b8959234671e4d0c57fcd0342616e8f4171481192",
+    ]);
+  });
+
+  it("versement mensuel : plus aucun ancien délai, une seule échéance, le 10 du mois qui suit", () => {
+    const texte = CONTRAT_V2_13_MARKDOWN.replace(/\s+/g, " ");
+    expect(texte).not.toMatch(
+      /35 jours|deux jours ouvrés|au plus tard 30 jours|trentième jour|échéance de trente jours|trente jours de la réception de la facture/,
+    );
+    expect(texte).toContain(
+      "**La date d'échéance de chaque autofacture est le 10 du mois qui suit le mois de l'encaissement intégral (article 5.1)",
+    );
+    expect(texte).toContain(
+      "concernent la même autofacture, la plus tardive des échéances ainsi obtenues s'applique.",
+    );
+    // Les sommes encaissées avant le mois qui suit la prise d'effet gardent leur échéance.
+    expect(texte).toContain("Les sommes encaissées avant ce jour gardent leur échéance.");
   });
 
   it("annexe 1 (grille) identique à la 2.12 : aucun montant de commission changé", () => {

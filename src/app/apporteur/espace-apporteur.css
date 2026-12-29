@@ -396,6 +396,16 @@ header.h-14[class*="bg-mocha"] > :last-child {
   gap: 0.875rem 1.75rem;
 }
 
+/* « Mes supports » : le titre est dans le bandeau de la page ; celui du cadre reste lu, pas vu. */
+[data-cadre-v10] main:has([data-supports-v10]) > h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: clip;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* Les montants. */
 [data-cadre-v10] .sb-montant {
   display: block;

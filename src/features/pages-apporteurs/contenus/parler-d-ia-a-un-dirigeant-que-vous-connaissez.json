@@ -4,10 +4,10 @@
   "description": "Une question sur une tâche qui lui pèse, quelques mots à éviter et le bon moment pour proposer un échange avec Axion-IA.com.",
   "h1": "Comment parler d'IA à un dirigeant que vous connaissez ?",
   "h1Accent": "IA",
-  "accroche": "Parler d'IA à un proche dirigeant gêne, par peur d'abîmer la relation en jouant soudain au commercial.",
+  "accroche": "Une question sur sa semaine, et la conversation s'envole.",
   "reponse": "Partez d'une tâche qui lui prend du temps, pas de la technique. Une seule question suffit, puis vous proposez un échange avec Axion-IA.com.",
   "fil": "Parler d'IA",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "bulles",
     "mots": ["Une tâche", "Une question"],
@@ -249,14 +249,14 @@
   "vitrine": {
     "intertitre": "Et après votre première question, quoi montrer ?",
     "accent": "première question",
-    "espace": "Son intérêt se confirme : avec son feu vert, saisissez l'entreprise dans votre espace personnel avant le rendez-vous.",
-    "pageWeb": "Au lieu d'un long discours entre amis, proposez votre page web, qu'il consultera seul et sans pression.",
+    "espace": "Il vous dit oui entre la poire et le fromage : ajoutez son entreprise à votre espace personnel, où son avancée reste visible pour vous.",
+    "pageWeb": "Votre ami veut réfléchir au calme ? Laissez-lui votre page web à votre prénom ; il pourra vous écrire quand l'envie lui viendra.",
     "carte": "Posée près du café, une carte à imprimer lui laisse scanner le QR et découvrir votre page plus tard."
   },
   "premierClient": {
     "intertitre": "Quel support poser sur la table ?",
     "accent": "sur la table",
-    "connaissances": "Le flyer vous évite les grands discours. Posez-le entre vous, laissez votre contact le parcourir et partez de ce qu'il remarque.",
+    "connaissances": "Votre partenaire de course à pied tient une boulangerie et se plaint des commandes notées partout. En reprenant votre souffle, parlez-en, flyer plus tard.",
     "visites": "La même méthode sert avec un inconnu : quelques mots sur son métier, le document, puis une question ouverte sur ses journées."
   },
   "questionsIntertitre": "Comment aborder l'IA sans passer pour un vendeur ?",
@@ -344,6 +344,10 @@
   "liens": [
     {
       "type": "page",
+      "slug": "dirigeant-pense-que-l-ia-n-est-pas-pour-lui"
+    },
+    {
+      "type": "page",
       "slug": "recommander-la-journee-ia-industriel"
     },
     {
@@ -368,11 +372,18 @@
   "appel": {
     "intertitre": "Voulez-vous préparer votre première question ?",
     "accent": "question",
-    "texte": "Prenez rendez-vous : nous préparons ensemble votre question d'ouverture et nous vous montrons le contrat."
+    "texte": "Retrouvons-nous en rendez-vous pour répéter votre question d'ouverture, rire des formules trop lourdes et regarder ensemble ce que dit le contrat."
   },
   "challenges": {
     "intertitre": "Une bonne conversation, puis une prime ?",
     "accent": "prime",
     "texte": "Si le dirigeant avec qui vous parlez d'IA commande et paie une Journée IA, elle peut entrer dans un challenge : une prime peut s'ajouter à votre commission, avec des dates et un règlement lisibles dans votre espace."
+  },
+  "ambiance": {
+    "intertitre": "Comment rester l'ami, pas le vendeur ?",
+    "accent": "ami",
+    "parler": "Cette peur de gâcher une amitié, confiez-la-nous. Nous en discutons posément et cherchons ensemble la tournure qui vous va.",
+    "avancer": "Pendant que les brochettes grillent, votre ami maudit ses relances clients. Vous proposez un échange, et nous prenons la technique en charge.",
+    "simples": "S'il change de sujet, changez avec lui. Votre amitié compte davantage qu'une présentation, et nous le pensons aussi."
   }
 }

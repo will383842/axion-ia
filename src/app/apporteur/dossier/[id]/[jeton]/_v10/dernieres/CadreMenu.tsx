@@ -1,7 +1,7 @@
 // Le cadre des dernières pages d'une personne sous contrat : le menu de l'espace. Serveur.
 import type { ReactNode } from "react";
 
-import { CadreBase } from "../CadreBase";
+import { CadreV10 } from "../CadreV10";
 
 export function CadreMenu({
   id,
@@ -20,7 +20,7 @@ export function CadreMenu({
   children: ReactNode;
 }) {
   return (
-    <CadreBase
+    <CadreV10
       actif="documents"
       base={`/apporteur/dossier/${id}/${jeton}`}
       id={id}
@@ -34,6 +34,6 @@ export function CadreMenu({
       <div data-page-b="" data-page-menu="" className="sb-pile">
         {children}
       </div>
-    </CadreBase>
+    </CadreV10>
   );
 }

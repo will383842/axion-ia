@@ -4,10 +4,10 @@
   "description": "Heures oubliées, pièces attendues, échéances : ouvrir la discussion avec un associé, en sachant que c'est le cabinet que vous présentez.",
   "h1": "Comment présenter La Journée IA à un cabinet d'avocats ?",
   "h1Accent": "avocats",
-  "accroche": "Vos contacts avocats perdent du temps à chercher des pièces, et vous ignoriez quoi leur proposer jusqu'ici.",
+  "accroche": "Votre tact ouvre des portes que d'autres ne voient pas.",
   "reponse": "Vous présentez le cabinet à Axion-IA.com comme acheteur, sans transmettre le nom d'aucun de ses clients. Ouvrez le sujet par le temps qui échappe à la facture : chercher une pièce, réclamer un document, surveiller une date.",
   "fil": "Auprès d'un cabinet d'avocats",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "cabinet",
     "mots": ["Dossiers", "Délais", "Honoraires", "Pièces"],
@@ -286,8 +286,8 @@
   "vitrine": {
     "intertitre": "Comment aborder un cabinet, secret respecté ?",
     "accent": "cabinet",
-    "espace": "Seul le cabinet, comme acheteur, figure dans votre espace personnel : aucun de ses clients n'y est inscrit.",
-    "pageWeb": "Un associé prudent vérifie avant de répondre ; votre page web lui montre qui lui présente Axion-IA.com.",
+    "espace": "Seul le cabinet apparaît, jamais ses dossiers : l'espace à votre nom indique simplement à quel stade se trouve la structure que vous avez signalée.",
+    "pageWeb": "Avant de répondre, un associé aime se renseigner. Une page, votre prénom, quelques repères sur vous : de là, il peut vous adresser un message.",
     "carte": "Sobre et lisible, la carte à imprimer laisse à l'associé le choix de scanner le code quand il veut."
   },
   "challenges": {
@@ -295,10 +295,17 @@
     "accent": "avocats",
     "texte": "Experts, anciens collaborateurs ou voisins de bureau : participer à un challenge reste libre. Il compte des Journées IA facturées puis payées, et une prime peut s'ajouter à la commission, selon un règlement publié."
   },
+  "ambiance": {
+    "intertitre": "Chez nous, la discrétion compte aussi ?",
+    "accent": "discrétion",
+    "parler": "Un scrupule sur ce que vous pouvez dire ? Confiez-le-nous sans détour : nous préférons en discuter franchement avec vous.",
+    "avancer": "L'associée soupire devant une pile de pièces à réclamer. Avec son accord, vous nommez le cabinet, jamais ses clients, et nous exposons La Journée IA.",
+    "simples": "Gardez votre réserve habituelle et votre façon de parler. Un refus poli reste un refus, et la relation demeure intacte."
+  },
   "premierClient": {
     "intertitre": "Comment approcher un cabinet d'avocats ?",
     "accent": "approcher",
-    "connaissances": "L'avocat qui suit votre entreprise vous écoutera. Donnez-lui le flyer en fin de rendez-vous et laissez-le en parler à ses associés.",
+    "connaissances": "Dans le couloir du club de tennis, votre amie avocate évoque ses soirées à surveiller des échéances. Proposez-lui un flyer, à lire quand elle voudra.",
     "visites": "Au secrétariat, demandez à qui remettre le document. Un flyer accompagné d'un mot sobre convient mieux qu'une longue présentation."
   },
   "questionsIntertitre": "Que demande-t-on sur les cabinets d'avocats ?",
@@ -403,7 +410,7 @@
     },
     {
       "question": "Un ancien juriste peut-il recommander La Journée IA à des avocats qu'il connaît ?",
-      "reponse": "Oui, avec un SIREN actif et un contrat signé. Aucune exclusivité n'est demandée ; vérifiez seulement les engagements pris envers votre ancien employeur.",
+      "reponse": "Oui, un ancien juriste connaît déjà les usages de la profession ; il lui faut un SIREN actif et un contrat signé. Aucune exclusivité n'est demandée ; vérifiez seulement les engagements pris envers votre ancien employeur.",
       "sources": [
         {
           "type": "plan12A",
@@ -442,7 +449,7 @@
   "appel": {
     "intertitre": "Connaissez-vous un associé qui court après ses dates ?",
     "accent": "associé",
-    "texte": "Prenez rendez-vous et décrivez ce qu'il vous a dit. Nous vous indiquerons ce qu'il est utile de lui proposer."
+    "texte": "Faisons connaissance en rendez-vous, sans citer aucun client du cabinet. Vous nous dites votre lien avec lui, nous vous disons comment nous travaillons."
   },
   "droit": [
     {

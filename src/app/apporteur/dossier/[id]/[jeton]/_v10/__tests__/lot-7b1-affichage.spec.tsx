@@ -25,7 +25,7 @@ const lire = (f: string) => readFileSync(join(__dirname, "..", f), "utf8");
 
 describe("lot 7-B1 : affichage", () => {
   it("N3 : le bouton « Déclarer » du menu tient sur une ligne", () => {
-    expect(lire("CadreBase.tsx")).toContain("mt-3 w-full px-1! text-[18px]! whitespace-nowrap");
+    expect(lire("CadreV10.tsx")).toContain("mt-3 w-full px-1! text-[18px]! whitespace-nowrap");
   });
 
   it("N4 : le bandeau de l'accueil montre la photo ; en console, les initiales seules", () => {
@@ -73,6 +73,6 @@ describe("lot 7-B1 : affichage", () => {
     expect(rendre(true)).toContain("font-extrabold");
     expect(rendre(false)).toContain('class="font-display text-[24px]"');
     // La carte de l'e-mail est partagée avec l'espace actuel : la graisse vient du cadre V10.
-    expect(lire("CadreBase.tsx")).toContain("[&_#email-titre]:font-extrabold");
+    expect(lire("CadreV10.tsx")).toContain("[&_#email-titre]:font-extrabold");
   });
 });

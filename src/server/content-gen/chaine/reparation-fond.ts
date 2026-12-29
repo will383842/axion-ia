@@ -4,8 +4,8 @@
  * Elle ne fait que RETIRER : la phrase entière qui porte un chiffre signalé (`chiffre_hors_dossier`,
  * `chiffre_sans_source`), ou la balise d'un lien signalé (`lien_non_autorise`), texte gardé seulement si
  * la phrase ne porte ni chiffre, ni attribution, ni renvoi (sinon la phrase part). Après une phrase
- * retirée, la suivante du même bloc part aussi si elle la reprend (« Ce chiffre », « Cela »…), de proche
- * en proche. Aucun fait, chiffre, source ou lien n'est ajouté ou modifié. Les autres défauts de fond
+ * retirée, la suivante du même bloc part aussi si elle la reprend (« Ce chiffre », « Cela »…) ou en
+ * dépend (« Condition : »), de proche en proche. Aucun fait, chiffre, source ou lien n'est ajouté ou modifié. Les autres défauts de fond
  * bloquent toujours.
  *
  * Elle travaille DÉFAUT PAR DÉFAUT (C44 assoupli) : un retrait impossible (phrase introuvable, ambiguë,
@@ -111,6 +111,8 @@ const RENVOI =
 /** Début de phrase qui reprend la précédente (testé sur le texte sans balises). */
 const REPRISE =
   /^[«"“(\s]*(?:ce\s+chiffre|ces\s+chiffres|cette\s+part|cette\s+proportion|ce\s+taux|ce\s+résultat|cet\s+écart|cette\s+hausse|cette\s+baisse|cela|ceci|c(?:['’]|&apos;)\s*est|ce\s+qui|soit|autrement\s+dit|en\s+d(?:['’]|&apos;)\s*autres\s+termes|ainsi|donc|par\s+conséquent|à\s+l(?:['’]|&apos;)\s*inverse|en\s+revanche|mais|ils|elles?|il(?!\s+(?:faut|y\s+a)(?![\p{L}])))(?![\p{L}\p{N}])/iu;
+/** « Condition : … » : ne vaut que pour la phrase qui la précède. */
+const CONDITION = /^[«"“(\s]*conditions?(?:\s|&nbsp;|&#160;)*:/iu;
 /** Sigle d'organisme (INSEE, CNIL, OCDE…). */
 const SIGLE = /(?<![\p{L}\p{N}-])(?!TPE|PME|ETI|FAQ|RGPD)\p{Lu}{3,}(?![\p{L}\p{N}-])/u;
 
@@ -180,7 +182,7 @@ function nettoyer(
     const chiffres = x.chiffres(texte, html, contexte);
     const mauvais = hrefsDe(phrase).filter((h) => !x.lienPermis(h));
     const vise = x.viser?.(texte, section) ?? null;
-    const reprise = precedenteRetiree && REPRISE.test(texte);
+    const reprise = precedenteRetiree && (REPRISE.test(texte) || CONDITION.test(texte));
     precedenteRetiree = false;
     if (vise === null && chiffres.length === 0 && mauvais.length === 0 && !reprise) {
       gardees.push(phrase);

@@ -197,6 +197,17 @@ export const pageSchema = z
       .object({ intertitre: texte, accent: texte.optional(), connaissances: texte, visites: texte })
       .strict()
       .optional(),
+    /** L'ambiance : comment on travaille ensemble, dit pour ce lecteur (10 à 28 mots par texte). */
+    ambiance: z
+      .object({
+        intertitre: texte,
+        accent: texte.optional(),
+        parler: texte,
+        avancer: texte,
+        simples: texte,
+      })
+      .strict()
+      .optional(),
     /** Les trois aperçus : titre et légendes propres à la page (16 à 30 mots). */
     vitrine: z
       .object({

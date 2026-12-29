@@ -17,7 +17,7 @@ const publics = join(process.cwd(), "public", "images", "apporteurs", "flyers-20
 mkdirSync(prive, { recursive: true });
 mkdirSync(publics, { recursive: true });
 
-const FLYERS = ["automatisations", "formations", "ce-que-l-ia-apporte", "journee-ia", "global"];
+const FLYERS = ["journee-ia", "formations", "automatisations", "global"];
 const AVEC_PRIX = ["journee-ia", "global"];
 // 216 mm à 96 points par pouce = 816 px ; × 3,125 = 300 points par pouce.
 const navigateur = await chromium.launch(

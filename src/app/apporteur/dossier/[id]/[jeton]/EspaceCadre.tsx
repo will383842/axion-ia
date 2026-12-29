@@ -3,11 +3,13 @@
 // navigateur, les liens sont de simples <a>. Les hauteurs sont fixes (h-14,
 // h-[64px]) pour un CLS nul ; aucune image ni police nouvelle.
 
+import { carteVisiteActive } from "@/features/apporteurs-reseau/interrupteur-carte-visite";
 import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-espace";
+import { mesCommissionsActive } from "@/features/apporteurs-reseau/interrupteur-mes-commissions";
 import { changementEmailActif } from "@/features/apporteurs-reseau/interrupteur-changement-email";
 import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
+import { supportsFichesActifs } from "@/features/apporteurs-reseau/supports/interrupteur";
 
-import { entreeDuMenu, menuSimplifie, ongletsVisibles } from "./menu-regles";
 import { seDeconnecterAction } from "./actions-deconnexion";
 import { CadreV10 } from "./_v10/CadreV10";
 import { LiensLegaux } from "./_communs/LiensLegaux";
@@ -23,8 +25,6 @@ import {
   type Onglet,
   type OngletMenu,
 } from "./textes-espace";
-
-export { entreeDuMenu, menuSimplifie, ongletsVisibles };
 
 /** Assemble des classes : les valeurs fausses sont ignorées, aucun espace en trop (le HTML d'avant reste identique). */
 function classes(...p: (string | false)[]): string {
@@ -67,6 +67,45 @@ function chemins(base: string, contexte?: ContexteEspace): Record<Onglet, string
   const sortie = {} as Record<Onglet, string>;
   for (const o of Object.keys(SUFFIXES) as Onglet[]) sortie[o] = lienOnglet(ctx, SUFFIXES[o]);
   return sortie;
+}
+
+/**
+ * Les onglets visibles, dans l'ordre du menu. Commissions, stats et factures
+ * suivent l'interrupteur « Mes commissions » ; challenge suit le sien.
+ */
+export function ongletsVisibles(): Onglet[] {
+  const commissions = mesCommissionsActive();
+  if (menuSimplifie()) {
+    // « Ma page web » juste après « Accueil » (DS-27). « Mes supports » seulement si la carte ou les fiches sont allumées,
+    // « Mes commissions » suit son interrupteur, « Mon compte » (l'adresse /documents) est toujours là.
+    const menu: Onglet[] = ["accueil", "mapage", "entreprises"];
+    if (carteVisiteActive() || supportsFichesActifs()) menu.push("supports");
+    if (commissions) menu.push("commissions");
+    menu.push("documents");
+    return menu;
+  }
+  const onglets: Onglet[] = ["accueil", "entreprises", "mapage"];
+  if (commissions) onglets.push("commissions", "stats");
+  if (challengesEspaceActifs()) onglets.push("challenge");
+  onglets.push("documents");
+  if (carteVisiteActive()) onglets.push("supports");
+  if (commissions) onglets.push("factures");
+  onglets.push("aide");
+  return onglets;
+}
+
+/**
+ * Le menu à cinq entrées est derrière l'interrupteur des fiches : ÉTEINT, l'espace reste tel qu'il était.
+ */
+export function menuSimplifie(): boolean {
+  return supportsFichesActifs();
+}
+
+/** L'entrée du menu simplifié qui porte une page : factures et stats sont sous « Mes commissions », etc. */
+export function entreeDuMenu(actif: Onglet): OngletMenu {
+  if (actif === "stats" || actif === "factures") return "commissions";
+  if (actif === "aide" || actif === "challenge") return "documents";
+  return actif;
 }
 
 function libelleMenu(o: Onglet, court: boolean): string {
