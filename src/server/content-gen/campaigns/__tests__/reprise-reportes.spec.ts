@@ -113,6 +113,31 @@ describe("remettreEnFileReportes", () => {
     expect(immediats()).toBe(1);
   });
 
+  it.each([2, 3])(
+    "%i campagnes de 15 reportés reprises le même jour, plafond 15 : jamais plus de 15 par jour",
+    async (nombre) => {
+      h.cap = 15;
+      h.consommes = 15;
+      const debutJour = new Date("2026-12-27T23:00:00Z").getTime();
+      const parJour = new Map<number, number>();
+      for (let c = 0; c < nombre; c++) {
+        h.jobs = Array.from({ length: 15 }, (_, i) => article(c * 100 + i));
+        // Les reportés des campagnes déjà reprises attendent encore.
+        h.autres = c * 15;
+        h.poses.length = 0;
+        expect(await remettreEnFileReportes(`c${c}`, MAINTENANT)).toBe(15);
+        for (const p of h.poses) {
+          const reveil = MAINTENANT.getTime() + p.delay;
+          const jour = Math.floor((reveil - debutJour) / 86_400_000);
+          parJour.set(jour, (parJour.get(jour) ?? 0) + 1);
+        }
+      }
+      expect([...parJour.entries()].sort((a, b) => a[0] - b[0])).toEqual(
+        Array.from({ length: nombre }, (_, i) => [i + 1, 15]),
+      );
+    },
+  );
+
   it("plafond 1 : un seul article aujourd'hui", async () => {
     h.cap = 1;
     await remettreEnFileReportes("c1", MAINTENANT);

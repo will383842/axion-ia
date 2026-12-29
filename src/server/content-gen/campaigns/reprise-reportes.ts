@@ -159,7 +159,8 @@ async function remettre(
     let jour = 0;
     // Étalés au rythme du plafond COMMUN, pas à celui de la campagne : ces articles sont déduits du
     // plafond commun, un étalement plus lent freinerait toutes les autres campagnes des jours durant.
-    let place = Math.max(0, cap - consommes.consumedToday - autres);
+    // Les reportés des autres se prennent aussi sur les jours suivants : la place peut être négative.
+    let place = Math.max(0, cap - consommes.consumedToday) - autres;
 
     for (const job of jobs) {
       try {
@@ -168,7 +169,7 @@ async function remettre(
         if (aPlacer(job)) {
           while (place <= 0) {
             jour += 1;
-            place = cap;
+            place += cap;
           }
           place -= 1;
           // Une entrée déjà là garde sa place, sans doublon.
