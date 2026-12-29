@@ -48,6 +48,16 @@ describe("tests unitaires sur main", () => {
     expect(job.match(/a_tester=false/g)).toHaveLength(1);
   });
 
+  it("n'écarte pas une CI sur son statut, que GitHub met à jour en retard", () => {
+    const job = corpsDuJob(YML, "deja-teste") ?? "";
+    expect(job).toContain("--jq '.workflow_runs[].id'");
+    expect(job).not.toContain('.status == "completed"');
+    // La preuve reste entière : cinq morceaux verts, verdict vert, même arbre.
+    expect(job).toContain("($m | length) == 5");
+    expect(job).toContain('.name == "Gate A · couverture" and .conclusion == "success"');
+    expect(job).toContain('[ "${teste}" = "${arbre}" ]');
+  });
+
   it("la liste du morceau passe par un fichier, et une liste vide échoue", () => {
     const job = corpsDuJob(YML, "morceau") ?? "";
     const liste = '"$RUNNER_TEMP/morceau.lst"';
