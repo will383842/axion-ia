@@ -63,9 +63,9 @@ describe("Demandes de contact, style B", () => {
 const resumes = (html: string) => html.match(/<summary[\s\S]*?<\/summary>/g) ?? [];
 
 describe("Replis du style B : on voit qu'ils s'ouvrent", () => {
-  it("demandes de contact : deux replis fermés, chacun avec son chevron", () => {
+  it("demandes de contact : la demande et les deux droits, repliés, chacun avec son chevron", () => {
     const html = contact();
-    expect(resumes(html)).toHaveLength(2);
+    expect(resumes(html)).toHaveLength(3);
     for (const r of resumes(html)) expect(r).toContain("data-chevron");
     expect(html).not.toMatch(/<details[^>]* open/);
   });

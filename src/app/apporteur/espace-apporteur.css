@@ -373,6 +373,18 @@ header.h-14[class*="bg-mocha"] > :last-child {
   box-shadow: var(--sb-ombre);
 }
 
+/* Accueil au petit téléphone : le montant, sa date et « Déclarer » tiennent sans défiler. */
+@media (max-width: 399px) {
+  [data-cadre-v10] [data-activite] .sb-tete-bas {
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    justify-content: space-between;
+  }
+  [data-cadre-v10] [data-activite] .sb-montant[data-taille="geant"] {
+    font-size: 10vw;
+  }
+}
+
 /* Le bloc de tête. */
 [data-cadre-v10] .sb-titre-page {
   font-size: var(--sb-page);
