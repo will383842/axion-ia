@@ -6,8 +6,11 @@ import { notFound } from "next/navigation";
 
 import { AdminBadge, AdminCard, AdminPageHeader } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
+import { Anneau } from "@/components/admin/ui/console/Anneau";
+import { Carte } from "@/components/admin/ui/console/Carte";
 import { listerJourneesEcarteesAction } from "@/features/apporteurs-reseau/actions-origine-console";
 import { jourParis } from "@/features/apporteurs-reseau/autofacture-donnees";
+import { consoleDessinActif } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-dessin";
 import { challengesConsoleActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-console";
 import { challengesPaliersActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-paliers";
 import { gardeLectureEchanges } from "@/features/dossier-client/acces";
@@ -104,6 +107,28 @@ function CarteVente({ v }: { v: Vente }) {
   );
 }
 
+/** Nouveau dessin : la part des ventes vérifiées, en anneau. Les nombres sont ceux des onglets. */
+function ResumeVentes({ total, aVerifier }: { total: number; aVerifier: number }) {
+  return (
+    <Carte aria-label="Origine des ventes" className="flex flex-wrap items-center gap-5">
+      <Anneau
+        valeur={total - aVerifier}
+        max={total}
+        couleur="var(--cd-vert)"
+        taille={110}
+        dit={`${total - aVerifier} vente(s) vérifiée(s), ${aVerifier} à vérifier`}
+      >
+        <span className="grand text-[30px]">{total}</span>
+      </Anneau>
+      <p>
+        <strong>{total - aVerifier}</strong> vérifiée(s)
+        <br />
+        <strong>{aVerifier}</strong> à vérifier
+      </p>
+    </Carte>
+  );
+}
+
 async function JourneesEcartees({ challengeId }: { challengeId: string }) {
   const r = await listerJourneesEcarteesAction(challengeId);
   if (!r.ok)
@@ -146,6 +171,7 @@ export default async function OrigineDesVentesPage({ params, searchParams }: Pag
   if (!peutEngager(acces.role, "valider_prime"))
     return <AccesRefuse motif={motifRefus} retourHref={retourHref} />;
 
+  const dessin = consoleDessinActif();
   const sp = await searchParams;
   const base = `/fr/${adminPrefix}/apporteurs/ventes-origine`;
   const toutes = sp.vue === "toutes";
@@ -214,7 +240,11 @@ export default async function OrigineDesVentesPage({ params, searchParams }: Pag
       ) : null}
       <BoutonReprise />
       {choisi ? ecartees : null}
-      <nav aria-label="Ventes affichées" className={`${petit} flex flex-wrap gap-4`}>
+      {dessin ? <ResumeVentes total={ventes.length} aVerifier={aVerifier.length} /> : null}
+      <nav
+        aria-label="Ventes affichées"
+        className={`${petit} flex flex-wrap gap-4${dessin ? "[&>a]:inline-flex [&>a]:min-h-[44px] [&>a]:items-center" : ""}`}
+      >
         <Link
           href={`${base}?vue=verifier`}
           aria-current={toutes ? undefined : "page"}
