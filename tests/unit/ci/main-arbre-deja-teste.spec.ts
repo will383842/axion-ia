@@ -124,19 +124,29 @@ describe("deja-teste : la preuve par l'arbre", () => {
   const lecturesDesRuns = (r: ReturnType<typeof joue>) =>
     r.appels.filter((a) => a.includes("ci.yml/runs")).length;
 
-  it("CI pas encore dite terminée, puis terminée : relu, et on saute", () => {
-    const r = joue({ runs: { successives: [CI_EN_COURS, CI_FINIE] } });
+  it("CI absente de la liste, puis présente : relu, et on saute", () => {
+    const r = joue({ runs: { successives: [{ workflow_runs: [] }, CI_FINIE] } });
     expect(r.code, r.journal).toBe(0);
     expect(r.sorties.a_tester).toBe("false");
     expect(lecturesDesRuns(r)).toBe(2);
   });
 
-  it("CI jamais dite terminée : trois lectures, la raison au journal, et on teste", () => {
+  it("CI encore dite en cours, mais cinq morceaux et verdict verts : on saute dès la première lecture", () => {
     const r = joue({ runs: CI_EN_COURS });
+    expect(r.code, r.journal).toBe(0);
+    expect(r.sorties.a_tester).toBe("false");
+    expect(lecturesDesRuns(r)).toBe(1);
+  });
+
+  it.each([
+    ["un morceau pas fini", avec(2, { conclusion: null })],
+    ["verdict pas rendu", [{ ...VERDICT, conclusion: null }, ...MORCEAUX]],
+  ])("CI en cours, %s : trois lectures, la raison au journal, et on teste", (_nom, jobs) => {
+    const r = joue({ runs: CI_EN_COURS, jobs });
     expect(r.code, r.journal).toBe(0);
     expect(r.sorties.a_tester).toBe("true");
     expect(lecturesDesRuns(r)).toBe(3);
-    expect(r.journal).toContain("Essai 3/3 : aucune CI terminée pour la tête");
+    expect(r.journal).toContain("Essai 3/3 : CI 77 : cinq morceaux verts non constatés");
   });
 
   it("arbre lu et différent : réponse sûre, une seule lecture", () => {
