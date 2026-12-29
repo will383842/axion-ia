@@ -38,6 +38,8 @@ vi.mock("@/auth", () => ({ auth: () => authMock() }));
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    // Motif de pause, posé en SQL (vérifié contre une vraie base en intégration).
+    $executeRaw: async () => 0,
     // Verrou consultatif simulé : les transactions passent une à la fois.
     $transaction: (fn: (tx: unknown) => Promise<unknown>) => transactionMock(fn),
     coverageCampaign: {
@@ -63,6 +65,7 @@ vi.mock("@/lib/prisma", () => ({
     },
     contentGenJob: {
       findMany: (args: unknown) => jobFindManyMock(args),
+      updateMany: async () => ({ count: 0 }),
     },
   },
 }));
