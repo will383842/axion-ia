@@ -19,7 +19,7 @@ import {
   recompterPrime,
   type PreuveJournee,
 } from "./challenge-constat";
-import { estCarteDeLAnnee } from "./challenge-carte-annee";
+import { naitAuFranchissement } from "./challenge-carte-annee";
 import { controlerRapports } from "./challenge-controle-comptage";
 import { periodePremiersPas } from "./challenge-premiers-pas";
 import {
@@ -473,7 +473,7 @@ async function calculer(
   const niveau = niveauDe(c);
   const premiersPas = niveau === "demarrage";
   // La prime naît au franchissement, et chaque niveau a sa propre date de versement.
-  const auFranchissement = premiersPas || estCarteDeLAnnee(c);
+  const auFranchissement = premiersPas || naitAuFranchissement(c);
   if (
     c.niveau === null ||
     reglementExclutToutDecompte(c.reglement) ||

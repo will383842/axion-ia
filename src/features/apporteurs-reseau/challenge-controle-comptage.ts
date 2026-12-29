@@ -149,8 +149,25 @@ export async function controlerRapports(e: {
   /** Reçoit, par rang de preuve, le jour de son dernier rapport quand tous sont datés. */
   rapports?: Map<number, string>;
 }): Promise<Array<CodeControle | null>> {
+  if (attenteApresRapport(e.reglement) === null) return e.preuves.map(() => null);
+  return (await etatDesRapports(e)).map(
+    ({ code, pretLe }) =>
+      code ?? (pretLe === null || e.aujourdhui < pretLe ? "attente_rapport" : null),
+  );
+}
+
+/**
+ * Par Journée comptée : ce qui manque, ou le jour où elle est vérifiée (le plus tardif du paiement et de la
+ * fin de l'attente après le rapport). Sans attente au règlement : le jour du paiement.
+ */
+export async function etatDesRapports(e: {
+  reglement: string | undefined;
+  preuves: readonly PreuveJournee[];
+  rapports?: Map<number, string>;
+}): Promise<Array<{ code: CodeControle | null; pretLe: string | null }>> {
   const attente = attenteApresRapport(e.reglement);
-  if (attente === null) return e.preuves.map(() => null);
+  if (attente === null)
+    return e.preuves.map((p) => ({ code: null, pretLe: p.payeeIntegralementLe }));
   const { cles, devis, clientDe, missionDe } = await commandesDesPreuves(e.preuves);
   const client = devis.map((d) => clientDe.get(d)!);
   const clientIds = [...new Set(client)];
@@ -189,8 +206,9 @@ export async function controlerRapports(e: {
     ? await clientsAvecAutreJournee(clientIds, devis)
     : new Set<string>();
 
-  return e.preuves.map((preuve, i): CodeControle | null => {
-    if (preuve.produit === "formation") return "rapport_non_date";
+  const refus = (code: CodeControle) => ({ code, pretLe: null });
+  return e.preuves.map((preuve, i) => {
+    if (preuve.produit === "formation") return refus("rapport_non_date");
     let siens = liesDe[i]!;
     if (manque[i]! > 0) {
       // Il en manque : les dossiers du client sans devis complètent, s'ils ne peuvent pas parler d'une
@@ -205,20 +223,21 @@ export async function controlerRapports(e: {
       const utiles = libres.filter((g) => !dejaProuvees.has(enJour(g.dateJournee)));
       const requis = memeClient.reduce((n, k) => n + manque[k]!, 0);
       if (autreJournee.has(client[i]!) || journeesProuvees(utiles) < requis)
-        return "rapport_non_date";
+        return refus("rapport_non_date");
       siens = [...siens, ...libres];
     }
-    if (siens.some((g) => !g.rapportRemisLe)) return "rapport_non_date";
-    if (siens.some((g) => g.demandeRecueLe && !g.decision)) return "demande_en_cours";
+    if (siens.some((g) => !g.rapportRemisLe)) return refus("rapport_non_date");
+    if (siens.some((g) => g.demandeRecueLe && !g.decision)) return refus("demande_en_cours");
     const dernier = siens
       .map((g) => enJour(g.rapportRemisLe!))
       .sort()
       .at(-1)!;
     e.rapports?.set(i, dernier);
     const payee = preuve.payeeIntegralementLe;
-    return payee === null || e.aujourdhui < validableAPartirDe(payee, dernier, attente)
-      ? "attente_rapport"
-      : null;
+    return {
+      code: null,
+      pretLe: payee === null ? null : validableAPartirDe(payee, dernier, attente),
+    };
   });
 }
 

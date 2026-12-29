@@ -17,6 +17,7 @@ import { redis } from "@/lib/redis";
 import { ProviderError, type GenerationRequest, type GenerationResponse } from "./IProvider";
 import { anthropicProvider, computeCost } from "./anthropic";
 import { alerterBlogClaude } from "./anthropic-credit-alert";
+import { coupeParPlafond } from "./plafond-mensuel-error";
 import { alerterSeuilPlafond, evaluerAlertesPlafond } from "./blog-claude-alertes-plafond";
 import { BLOG_TYPES, TYPES_VERIFICATION_WEB, typeClaudeAutorise } from "./types-claude";
 import { PLAFOND_APPEL_USD } from "./blog-claude-plafonds";
@@ -109,7 +110,13 @@ async function lirePlafonds(role: RoleBlogClaude): Promise<PlafondsValides> {
     throw refuser("Configuration Anthropic illisible (base en erreur)", "base_indisponible");
   }
   if (!ligne) throw refuser("Ligne de configuration Anthropic absente", "config_invalide");
-  if (!ligne.enabled) throw refuser("Fournisseur Anthropic désactivé", "config_invalide");
+  if (!ligne.enabled) {
+    // Coupé par le plafond mensuel : refus de budget (l'article attend), pas de configuration.
+    if (coupeParPlafond(ligne.extraConfig)) {
+      throw refuser("plafond_mois : Anthropic coupé par son plafond mensuel", "plafond_mois");
+    }
+    throw refuser("Fournisseur Anthropic désactivé", "config_invalide");
+  }
 
   const extra =
     ligne.extraConfig && typeof ligne.extraConfig === "object"

@@ -77,6 +77,9 @@ export function traduireErreurAction(e: unknown): string {
   ) {
     return "Cet élément n'existe plus : rechargez la page.";
   }
+  if (brut === "campaign_titres_fixes") {
+    return "Le nombre d'articles de cette campagne suit sa liste de titres.";
+  }
   if (brut === "campaign_changed") {
     return "La campagne a changé entre-temps, rechargez la page.";
   }

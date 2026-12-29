@@ -133,8 +133,8 @@ export function LignePhotoConsole({
                 <label className="flex items-start gap-2">
                   <input type="checkbox" name="confirmation" value="oui" required />
                   <span>
-                    Je confirme. La photo est mise à l&apos;écart, rien n&apos;est effacé.
-                    L&apos;accord de la personne est gardé.
+                    Je confirme. La photo est mise à l&apos;écart, rien n&apos;est effacé. Aucun
+                    e-mail ne part. L&apos;accord de la personne est gardé.
                   </span>
                 </label>
                 <BoutonEnvoi className="admin-button-secondary">Retirer la photo</BoutonEnvoi>

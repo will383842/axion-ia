@@ -11,6 +11,9 @@
  *  - la réservation du jour est un hash Redis par jour de Paris (un champ par job : ré-écrire le
  *    sien est idempotent), dont la somme (hors soi) s'ajoute à la dépense lue au registre.
  *
+ * Budget jamais bloquant : un report pour le plafond du jour ou du mois n'est JAMAIS borné. Il se
+ * compte à part (`job.data.reportsBudget`, optionnel) ; `reports` et sa borne restent pour le reste.
+ *
  * Module sans accès direct à la base ni à Redis : les ports sont injectés (testable sans mock).
  */
 
@@ -22,6 +25,16 @@ export const ETALEMENT_MAX_MINUTES = 120;
 export function reportsMax(env: Record<string, string | undefined> = process.env): number {
   const v = Number(env["CONTENT_GEN_REPORTS_MAX"]);
   return Number.isInteger(v) && v >= 1 && v <= 30 ? v : REPORTS_MAX_DEFAUT;
+}
+
+/** Début du `errorMessage` d'un job en attente parce qu'un budget est atteint. */
+export const PREFIXE_REPORT_BUDGET = "report_plafond_";
+/** Un report pour budget prévient à chaque multiple de ce nombre. */
+export const ALERTE_TOUS_LES = 5;
+
+/** Plafond du jour ou du mois : le job attend, sans limite de reports. */
+export function estMotifBudget(motif: string): boolean {
+  return motif === "plafond_jour" || motif === "plafond_mois";
 }
 
 /** Étalement déterministe (0 à 119 min) : un même job se réveille toujours au même créneau. */
@@ -36,7 +49,15 @@ export function etalementReveilMinutes(jobId: string): number {
 
 /** Nombre de reports déjà subis, lu dans la charge du job (absent ou illisible = 0). */
 export function reportsDejaFaits(data: unknown): number {
-  const v = (data as { reports?: unknown } | null | undefined)?.reports;
+  return compteur((data as { reports?: unknown } | null | undefined)?.reports);
+}
+
+/** Nombre de reports pour budget déjà subis (absent ou illisible = 0). */
+export function reportsBudgetDejaFaits(data: unknown): number {
+  return compteur((data as { reportsBudget?: unknown } | null | undefined)?.reportsBudget);
+}
+
+function compteur(v: unknown): number {
   return typeof v === "number" && Number.isInteger(v) && v >= 0 ? v : 0;
 }
 

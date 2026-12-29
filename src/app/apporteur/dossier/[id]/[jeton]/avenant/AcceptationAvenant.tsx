@@ -14,6 +14,7 @@ import {
   type CaseAvenantListe,
 } from "@/features/apporteurs-reseau/avenant/acceptation-regles";
 
+import { RetourEspace } from "../RetourEspace";
 import { accepterAvenantAction, declinerAvenantAction, type Resultat } from "./actions";
 
 /** Identifiant de la liste de cases de l'avenant n° 2 : sert à relire l'état réel des cases au montage. */
@@ -131,45 +132,51 @@ export function AcceptationAvenant({
     // L'acceptation vient d'être reçue : l'enregistrement (et donc la date d'effet) est
     // postérieur. Ne jamais afficher « enregistrée » ici.
     return (
-      <section
-        aria-labelledby="avenant-accepte"
-        className="bg-paper bg-halo-warm shadow-card rounded-3xl p-6 text-center sm:p-8"
-      >
-        <h2
-          id="avenant-accepte"
-          className="font-serif text-[26px] leading-tight font-medium tracking-tight"
+      <>
+        <section
+          aria-labelledby="avenant-accepte"
+          className="bg-paper bg-halo-warm shadow-card rounded-3xl p-6 text-center sm:p-8"
         >
-          Votre acceptation est bien reçue
-        </h2>
-        <p className="text-fg-soft mt-3 text-[18px] leading-relaxed">
-          Merci. La version {version} s&apos;appliquera à partir de la date d&apos;effet
-          qu&apos;Axion-IA.com vous indiquera par e-mail.
-        </p>
-      </section>
+          <h2
+            id="avenant-accepte"
+            className="font-serif text-[26px] leading-tight font-medium tracking-tight"
+          >
+            Votre acceptation est bien reçue
+          </h2>
+          <p className="text-fg-soft mt-3 text-[18px] leading-relaxed">
+            Merci. La version {version} s&apos;appliquera à partir de la date d&apos;effet
+            qu&apos;Axion-IA.com vous indiquera par e-mail.
+          </p>
+        </section>
+        <RetourEspace id={id} jeton={jeton} />
+      </>
     );
   }
 
   if (fini === "decline") {
     return (
-      <section
-        aria-labelledby="avenant-decline"
-        className="bg-paper bg-halo-warm shadow-card rounded-3xl p-6 text-center sm:p-8"
-      >
-        <h2
-          id="avenant-decline"
-          className="font-serif text-[26px] leading-tight font-medium tracking-tight"
+      <>
+        <section
+          aria-labelledby="avenant-decline"
+          className="bg-paper bg-halo-warm shadow-card rounded-3xl p-6 text-center sm:p-8"
         >
-          Vous gardez votre version actuelle
-        </h2>
-        <p className="text-fg-soft mt-3 text-[18px] leading-relaxed">
-          C&apos;est noté : votre contrat continue de s&apos;appliquer sans changement
-          {version === "2.13"
-            ? ". La seule conséquence : les challenges publiés après votre refus ne s'appliquent pas à vous."
-            : ", et cela n'a aucune conséquence pour vous."}{" "}
-          Si vous changez d&apos;avis, répondez simplement à notre e-mail : nous vous proposerons à
-          nouveau la mise à jour.
-        </p>
-      </section>
+          <h2
+            id="avenant-decline"
+            className="font-serif text-[26px] leading-tight font-medium tracking-tight"
+          >
+            Vous gardez votre version actuelle
+          </h2>
+          <p className="text-fg-soft mt-3 text-[18px] leading-relaxed">
+            C&apos;est noté : votre contrat continue de s&apos;appliquer sans changement
+            {version === "2.13"
+              ? ". La seule conséquence : les challenges publiés après votre refus ne s'appliquent pas à vous."
+              : ", et cela n'a aucune conséquence pour vous."}{" "}
+            Si vous changez d&apos;avis, répondez simplement à notre e-mail : nous vous proposerons
+            à nouveau la mise à jour.
+          </p>
+        </section>
+        <RetourEspace id={id} jeton={jeton} />
+      </>
     );
   }
 

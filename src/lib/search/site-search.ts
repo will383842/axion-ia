@@ -201,7 +201,8 @@ export async function searchSite(params: {
 }): Promise<SiteSearchResults> {
   const { query, locale, limit = 20 } = params;
   const [kbRes, articles] = await Promise.all([
-    searchKnowledge({ query, locale, limit }).catch(() => ({
+    // Fiches obsolètes exclues : leur page répond 404.
+    searchKnowledge({ query, locale, limit, statuts: ["published"] }).catch(() => ({
       hits: [] as KbSearchHit[],
       total: 0,
     })),

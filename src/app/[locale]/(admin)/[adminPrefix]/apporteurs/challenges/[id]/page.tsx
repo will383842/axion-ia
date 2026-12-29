@@ -116,7 +116,9 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
       afficheBrute: c.affiche,
       reglement: c.reglement,
     }).ok;
-  const voirAnnonce = annonceActive && (c.statut === "brouillon" || peutDeciderAnnonce);
+  // La liste des destinataires n'est lue que pour qui peut publier.
+  const voirAnnonce =
+    annonceActive && peutPublier && (c.statut === "brouillon" || peutDeciderAnnonce);
   const nbDestinataires = voirAnnonce
     ? await compterDestinataires(aAnnoncer, maintenant).catch(() => null)
     : null;

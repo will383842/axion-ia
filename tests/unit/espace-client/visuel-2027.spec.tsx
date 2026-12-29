@@ -454,6 +454,20 @@ describe("code et feuille de style", () => {
   });
 });
 
+describe("finitions d'affichage", () => {
+  const css = lire("public/refonte/pages/espace-client.css").replace(/\/\*[\s\S]*?\*\//g, "");
+
+  it("accueil vide : le pictogramme suit le texte, aligné à gauche", () => {
+    expect(css).toContain(".esp .etat.neu.vide-e .ico{margin-left:0}");
+  });
+
+  it("écran de panne : « Réessayer » garde une largeur normale sur grand écran", () => {
+    const grand = css.slice(css.indexOf("@media (min-width:1024px)"));
+    expect(grand).toContain(".esp .etat.err.vide-e .et-a{align-items:center}");
+    expect(grand).toContain(".esp .etat.err.vide-e .et-a .btn{width:auto;min-width:240px}");
+  });
+});
+
 describe("phrase du lien de signature", () => {
   it("ne dit pas à la fois « vous » et « la personne désignée »", () => {
     expect(PHRASE_LIEN_ENVOYE).toBe(

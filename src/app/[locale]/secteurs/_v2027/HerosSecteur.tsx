@@ -65,6 +65,20 @@ export function TableauSecteur({
   );
 }
 
+/**
+ * Un seul mot en accent (charte § 7) : le dernier mot de la fin du titre ; quand ce mot est « l’IA » (un moyen, jamais
+ * l'accent), le plus long des autres mots. L'article élidé (« d’ », « l’ ») reste hors de l'italique.
+ */
+export function motAccent(fin: string): { tete: string; mot: string; queue: string } {
+  const mots = fin.split(" ");
+  let choisi = mots[mots.length - 1] ?? fin;
+  if (/IA$/.test(choisi))
+    choisi = mots.slice(0, -1).reduce((a, b) => (b.length > a.length ? b : a), "");
+  const mot = choisi.replace(/^[a-zà-ÿ]’/i, "");
+  const debut = fin.lastIndexOf(mot);
+  return { tete: fin.slice(0, debut), mot, queue: fin.slice(debut + mot.length) };
+}
+
 export function HerosSecteur({ s }: { s: Secteur2027 }) {
   // Le titre de la fiche porte une espace insécable avant les deux-points : on coupe sur toute espace.
   const coupe = /^(.+?)\s:\s(.+)$/.exec(s.h1);
@@ -74,6 +88,7 @@ export function HerosSecteur({ s }: { s: Secteur2027 }) {
   const blanc = avant.lastIndexOf(" ") + 1;
   const debut = avant.slice(0, blanc);
   const dernier = avant.slice(blanc);
+  const { tete, mot, queue } = motAccent(apres);
   return (
     <>
       <section className="sf-hero" aria-labelledby="hero-heading">
@@ -103,9 +118,11 @@ export function HerosSecteur({ s }: { s: Secteur2027 }) {
                     <T>{dernier}</T>
                     {"\u00a0:"}
                   </span>{" "}
+                  {tete ? <T>{tete}</T> : null}
                   <em className="acc">
-                    <T>{apres}</T>
+                    <T>{mot}</T>
                   </em>
+                  {queue ? <T>{queue}</T> : null}
                 </>
               ) : (
                 <T>{s.h1}</T>

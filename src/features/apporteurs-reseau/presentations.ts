@@ -111,6 +111,7 @@ import {
 // Déplacés dans `reponse-presentation.ts` (module sans `server-only`, atteint par le worker).
 export {
   appliquerReponse,
+  renvoyerReponse,
   ATTENTE_PAYLOAD,
   chargerDonneesEnvoi,
   construireEnvoisReponse,

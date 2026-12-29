@@ -548,3 +548,34 @@ describe("retour en arrière : « Non retenu » corrigé en « Retenu »", () =>
     expect(db.lignes[0]!.status).toBe("archived");
   });
 });
+
+describe("un contrat demandé par le bouton n'empêche pas le rangement d'un dossier décidé", () => {
+  const demande = { ...APPORTEUR, contratDemande: { le: IL_Y_A_UN_MOIS.toISOString() } };
+
+  it("🔴 contrat contresigné : la fiche est rangée", async () => {
+    db.lignes = [ligne("f", "h-ana", { details: { ...demande } })];
+    db.dossiers = [
+      { id: "d", submissionId: "f", emailHash: "h-ana", signeParSocieteAt: MAINTENANT },
+    ];
+    const r = await archiverApporteursTermines({
+      appliquer: true,
+      depuis: null,
+      maintenant: MAINTENANT,
+    });
+    expect(r.archivees).toBe(1);
+    expect(db.lignes[0]!.status).toBe("archived");
+    expect(db.relancesAnnulees).toHaveLength(1);
+  });
+
+  it("🔴 non retenu : la fiche est rangée", async () => {
+    db.lignes = [ligne("f", "h-ana", { details: { ...demande } })];
+    db.evenements = [echange("e", "f", "non_retenu", MAINTENANT)];
+    const r = await archiverApporteursTermines({
+      appliquer: true,
+      depuis: null,
+      maintenant: MAINTENANT,
+    });
+    expect(r.archivees).toBe(1);
+    expect(db.lignes[0]!.status).toBe("archived");
+  });
+});

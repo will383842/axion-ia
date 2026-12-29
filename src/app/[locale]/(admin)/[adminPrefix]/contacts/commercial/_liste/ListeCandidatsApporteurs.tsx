@@ -148,6 +148,7 @@ export async function ListeCandidatsApporteurs({
       corbeille: vue === "corbeille",
       peutInterdire,
       interditId: liste.interdits.get(item.id) ?? null,
+      aRepondu: liste.aRepondu?.has(item.id) ?? false,
       ...(liste.appelDe.has(item.id)
         ? {
             aAppeler: {

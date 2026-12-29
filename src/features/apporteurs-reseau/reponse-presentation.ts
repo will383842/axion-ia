@@ -474,12 +474,18 @@ export const ATTENTE_PAYLOAD = { en_attente: "conservee", file_complete: "file_c
 
 const PARTI: ReadonlySet<ResultatEnvoi> = new Set(["envoye", "en-validation"]);
 
+/** Un e-mail qui ne partira jamais : dit en clair, et « Renvoyer » n'est pas proposé. */
+const JAMAIS: Partial<Record<ResultatEnvoi, string>> = {
+  "fiche-retiree": "l'apporteur est retiré du réseau",
+  retenu: "son adresse est bloquée (opposition ou rejet)",
+};
+
 export async function appliquerReponse(
   id: string,
   reponse: ReponsePresentation,
   o: OptionsReponse,
   maintenant: Date = new Date(),
-): Promise<{ ok: true; message: string } | { ok: false; message: string }> {
+): Promise<{ ok: true; message: string; aRenvoyer?: true } | { ok: false; message: string }> {
   const d = await chargerDonneesEnvoi(id);
   if (!d) return { ok: false, message: "Présentation introuvable." };
   // Verdict n° 2 : « Bien reçu » envoie l'e-mail 7.2 à l'entreprise. Une présentation née de l'acceptation d'une offre de
@@ -569,12 +575,17 @@ export async function appliquerReponse(
       };
     }
     const r2 = await envoyer(versApporteur);
-    return {
-      ok: true,
-      message: PARTI.has(r2)
-        ? "Entreprise contactée, apporteur prévenu."
-        : `Entreprise contactée, mais l'accusé à l'apporteur n'est pas parti (${r2}).`,
-    };
+    if (PARTI.has(r2)) return { ok: true, message: "Entreprise contactée, apporteur prévenu." };
+    return JAMAIS[r2]
+      ? {
+          ok: true,
+          message: `Entreprise contactée. Aucun accusé à l'apporteur : ${JAMAIS[r2]}.`,
+        }
+      : {
+          ok: true,
+          message: `Entreprise contactée, mais l'accusé à l'apporteur n'est pas parti (${r2}).`,
+          aRenvoyer: true,
+        };
   }
   // Champ FACULTATIF de la charge : un worker plus ancien l'ignore.
   const premier = envois[0]!;
@@ -583,10 +594,60 @@ export async function appliquerReponse(
       ? { ...premier, payload: { ...premier.payload, attente: ATTENTE_PAYLOAD[attente] } }
       : premier,
   );
-  return {
-    ok: true,
-    message: PARTI.has(r)
-      ? "Réponse envoyée à l'apporteur."
-      : `Statut enregistré, mais l'e-mail n'est pas parti (${r}).`,
+  if (JAMAIS[r])
+    return {
+      ok: true,
+      message: `Statut enregistré. Aucun e-mail à l'apporteur : ${JAMAIS[r]}.`,
+    };
+  return PARTI.has(r)
+    ? { ok: true, message: "Réponse envoyée à l'apporteur." }
+    : {
+        ok: true,
+        message: `Statut enregistré, mais l'e-mail n'est pas parti (${r}).`,
+        aRenvoyer: true,
+      };
+}
+
+/**
+ * Renvoie l'e-mail d'une réponse DÉJÀ enregistrée et non partie : même gabarit, même clé d'envoi
+ * (un e-mail parti entre-temps n'est pas doublé). Aucune écriture de statut.
+ */
+export async function renvoyerReponse(
+  id: string,
+  reponse: ReponsePresentation,
+  o: OptionsReponse,
+): Promise<{ ok: true; message: string } | { ok: false; message: string }> {
+  const d = await chargerDonneesEnvoi(id);
+  if (!d) return { ok: false, message: "Présentation introuvable." };
+  const attendus: Record<string, ReadonlyArray<string>> = {
+    deja_connue: ["deja_connue"],
+    pas_disponible: ["deja_connue"],
+    hors_champ: ["hors_champ"],
   };
+  // « Bien reçu » : seul l'accusé à l'apporteur se renvoie (l'entreprise est déjà contactée).
+  const accuse = reponse === "bien_recu";
+  const aRenvoyer = accuse
+    ? !!d.contactEnvoyeAt && d.statut === "reservee"
+    : !d.contactEnvoyeAt && !!attendus[reponse]?.includes(d.statut);
+  if (!aRenvoyer) return { ok: false, message: "Cette réponse n'est plus à renvoyer." };
+  const premier = construireEnvoisReponse(d, reponse, o)[accuse ? 1 : 0]!;
+  // « Pas disponible » : la mise en attente faite à la réponse se relit (une ligne par présentation).
+  const attente =
+    reponse === "pas_disponible"
+      ? (await prisma.declarationEnAttente.findUnique({
+          where: { presentationId: id },
+          select: { id: true },
+        }))
+        ? ("en_attente" as const)
+        : ("file_complete" as const)
+      : null;
+  const r = await envoyer(
+    attente
+      ? { ...premier, payload: { ...premier.payload, attente: ATTENTE_PAYLOAD[attente] } }
+      : premier,
+  );
+  if (JAMAIS[r]) return { ok: false, message: `Cet e-mail ne partira pas : ${JAMAIS[r]}.` };
+  return PARTI.has(r)
+    ? { ok: true, message: "E-mail de réponse envoyé à l'apporteur." }
+    : { ok: false, message: `L'e-mail n'est toujours pas parti (${r}).` };
 }

@@ -26,6 +26,7 @@ import {
   ecrireJournalActivite,
 } from "@/server/content-gen/shared/activity-log-writer";
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
+import { PREFIXE_REPORT_BUDGET } from "@/server/content-gen/queue/reports-et-reservation";
 
 const QUEUE_NAME = "content-gen-deadline-checker";
 
@@ -69,8 +70,14 @@ async function processJob(): Promise<void> {
     if (campagneArretee === 0) continue;
 
     // 2. Purger les jobs queued BullMQ (best-effort)
+    //    Un job en attente de budget n'est JAMAIS annulé : il reste en base et en file, et repartira
+    //    seul. `OR` explicite : un `NOT startsWith` seul écarterait aussi les `errorMessage` NULL.
+    const horsAttenteBudget = [
+      { errorMessage: null },
+      { NOT: { errorMessage: { startsWith: PREFIXE_REPORT_BUDGET } } },
+    ];
     const queuedJobs = await prisma.contentGenJob.findMany({
-      where: { campaignId: campaign.id, status: "queued" },
+      where: { campaignId: campaign.id, status: "queued", OR: horsAttenteBudget },
       select: { id: true },
       take: 5000,
     });
@@ -78,17 +85,26 @@ async function processJob(): Promise<void> {
       // Update DB status
       await prisma.contentGenJob.updateMany({
         // `status: "queued"` : un job parti en génération depuis la lecture n'est pas écrasé.
-        where: { id: { in: queuedJobs.map((j) => j.id) }, status: "queued" },
+        where: {
+          id: { in: queuedJobs.map((j) => j.id) },
+          status: "queued",
+          OR: horsAttenteBudget,
+        },
         data: {
           status: "cancelled",
           errorMessage: `Campagne ${campaign.id} auto-stoppée (deadline_reached)`,
           completedAt: now,
         },
       });
-      // Purge BullMQ
+      // Purge BullMQ — relue après l'écriture : un job passé en attente de budget entre-temps n'a pas
+      // été annulé, son entrée reste en file.
+      const annules = await prisma.contentGenJob.findMany({
+        where: { id: { in: queuedJobs.map((j) => j.id) }, status: "cancelled" },
+        select: { id: true },
+      });
       const queue = getContentGenQueue();
       if (queue) {
-        for (const job of queuedJobs) {
+        for (const job of annules) {
           try {
             const bullJob = await queue.getJob(`gen-${job.id}`);
             if (bullJob) {

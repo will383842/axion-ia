@@ -13,10 +13,22 @@ import {
   useMemo,
   useRef,
   useState,
+  useTransition,
   type ReactNode,
 } from "react";
 
-type Confirmation = { annoncer: (texte: string) => void; texte: string; version: number };
+/** Un geste proposé avec l'annonce (ex. renvoyer l'e-mail qui n'est pas parti). Rend le nouveau message. */
+export type GesteDeConfirmation = {
+  libelle: string;
+  agir: () => Promise<{ ok: boolean; message: string }>;
+};
+
+type Confirmation = {
+  annoncer: (texte: string, geste?: GesteDeConfirmation) => void;
+  texte: string;
+  geste: GesteDeConfirmation | null;
+  version: number;
+};
 
 const Contexte = createContext<Confirmation | null>(null);
 
@@ -29,19 +41,24 @@ export function FournisseurConfirmation({
   className?: string;
   children: ReactNode;
 }) {
-  const [etat, setEtat] = useState({ texte: "", version: 0 });
+  const [etat, setEtat] = useState<{
+    texte: string;
+    geste: GesteDeConfirmation | null;
+    version: number;
+  }>({ texte: "", geste: null, version: 0 });
   const [ongletVu, setOngletVu] = useState(onglet);
   if (ongletVu !== onglet) {
     setOngletVu(onglet);
-    setEtat({ texte: "", version: 0 });
+    setEtat({ texte: "", geste: null, version: 0 });
   }
   // `version` change à chaque annonce, même texte identique : le focus revient à chaque confirmation.
   const annoncer = useMemo(
-    () => (texte: string) => setEtat((e) => ({ texte, version: e.version + 1 })),
+    () => (texte: string, geste?: GesteDeConfirmation) =>
+      setEtat((e) => ({ texte, geste: geste ?? null, version: e.version + 1 })),
     [],
   );
   const valeur = useMemo<Confirmation>(
-    () => ({ annoncer, texte: etat.texte, version: etat.version }),
+    () => ({ annoncer, texte: etat.texte, geste: etat.geste, version: etat.version }),
     [annoncer, etat],
   );
   return (
@@ -76,19 +93,43 @@ export function ZoneConfirmation() {
   const c = useContext(Contexte);
   const ref = useRef<HTMLParagraphElement>(null);
   const version = c?.version ?? 0;
+  const geste = c?.geste ?? null;
+  const annoncer = c?.annoncer;
+  const [enCours, demarrer] = useTransition();
   useEffect(() => {
     if (version === 0) return;
     ref.current?.focus();
     ref.current?.scrollIntoView?.({ block: "nearest" });
   }, [version]);
   return (
-    <p
-      ref={ref}
-      role="status"
-      tabIndex={-1}
-      className="text-[color:var(--color-admin-success)] empty:sr-only"
-    >
-      {c?.texte ?? ""}
-    </p>
+    <>
+      <p
+        ref={ref}
+        role="status"
+        tabIndex={-1}
+        // Un geste à faire = avertissement, jamais une réussite.
+        className={`${geste ? "text-[color:var(--color-admin-warning)]" : "text-[color:var(--color-admin-success)]"} empty:sr-only`}
+      >
+        {c?.texte ?? ""}
+      </p>
+      {geste ? (
+        <p>
+          <button
+            type="button"
+            className="admin-button-secondary"
+            disabled={enCours}
+            onClick={() =>
+              demarrer(async () => {
+                const r = await geste.agir();
+                // Raté : le bouton reste, avec le nouveau motif.
+                annoncer?.(r.message, r.ok ? undefined : geste);
+              })
+            }
+          >
+            {geste.libelle}
+          </button>
+        </p>
+      ) : null}
+    </>
   );
 }

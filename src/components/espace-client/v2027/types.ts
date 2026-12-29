@@ -46,7 +46,7 @@ export interface Lien {
   readonly picto?: NomPicto;
 }
 
-export type StatutPrestation = "a_faire" | "en_cours" | "terminee";
+export type StatutPrestation = "a_faire" | "a_venir" | "en_cours" | "terminee";
 
 export type TypePrestation =
   | "journee_ia"
