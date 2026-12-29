@@ -5,10 +5,11 @@
 import { KIT_RESEAUX as T } from "@/features/apporteurs-reseau/supports/kit-reseaux-textes";
 import type { KitPersonne } from "@/features/apporteurs-reseau/supports/reseaux";
 
+import { BoutonCopierKit } from "../_vues/BoutonCopierKit";
 import type { ReseauAdapte } from "../_vues/EcranReseauKit";
 import { Bloc } from "./blocs/Bloc";
 import { Chevron } from "./blocs/Chevron";
-import { BoutonCopierV10 } from "./BoutonCopierV10";
+import { Icone } from "./icones";
 import { TEXTES_OUTILS } from "./textes-v10/outils";
 
 const CHAMP =
@@ -25,6 +26,13 @@ export function EcranReseauKitV10({
   readonly afficher: (texte: string) => string;
 }): React.JSX.Element {
   const { descriptif, personne } = kit;
+  const copie = {
+    textes: TEXTES_OUTILS,
+    icones: {
+      copier: <Icone nom="copier" taille={20} />,
+      coche: <Icone nom="coche" taille={20} />,
+    },
+  };
   const titreLien = personne.sansPage ? T.sansPage.lienTitre : T.lienTitre;
   return (
     <section
@@ -111,7 +119,8 @@ export function EcranReseauKitV10({
               className={CHAMP}
               data-champ={c.longueur}
             />
-            <BoutonCopierV10
+            <BoutonCopierKit
+              {...copie}
               texte={descriptif[c.longueur]}
               nom={`${TEXTES_OUTILS.copier} : ${c.champ}`}
             />
@@ -129,7 +138,11 @@ export function EcranReseauKitV10({
             className={`${CHAMP} min-h-[48px]`}
             data-lien-page=""
           />
-          <BoutonCopierV10 texte={personne.url} nom={`${TEXTES_OUTILS.copier} : ${titreLien}`} />
+          <BoutonCopierKit
+            {...copie}
+            texte={personne.url}
+            nom={`${TEXTES_OUTILS.copier} : ${titreLien}`}
+          />
         </Bloc>
       </div>
     </section>

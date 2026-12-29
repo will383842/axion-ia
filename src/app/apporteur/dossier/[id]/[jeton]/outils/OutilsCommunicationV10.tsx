@@ -4,7 +4,15 @@
 // « Mes outils », nouvel espace (style B) : la signature et le logo en tête, les visuels en grille, les
 // textes repliés. Mêmes pièces et mêmes gestes que l'espace actuel (`outils/pieces-outils`, `outils/dessin`).
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 
 import {
   type Accord,
@@ -28,17 +36,66 @@ import {
   dessinerVisuel,
   enPng,
   type Ressources,
-} from "../../outils/dessin";
-import {
-  copier,
-  ECHEC_TELECHARGEMENT,
-  telecharger,
-  telechargerArchive,
-} from "../../outils/pieces-outils";
-import { Bloc } from "../blocs/Bloc";
-import { Chevron } from "../blocs/Chevron";
-import { Icone } from "../icones";
-import { TEXTES_OUTILS as T } from "../textes-v10/outils";
+} from "./dessin";
+import { copier, ECHEC_TELECHARGEMENT, telecharger, telechargerArchive } from "./pieces-outils";
+
+/** Les mots et les dessins viennent du serveur (`_v10/VueOutilsV10`) : rien d'eux n'est importé ici. */
+export interface HabillageOutils {
+  readonly textes: Readonly<Record<CleTexte, string>>;
+  readonly icones: Readonly<Record<"telecharger" | "copier" | "coche" | "fiche", ReactNode>>;
+  readonly chevron: ReactNode;
+}
+type CleTexte =
+  | "accroche"
+  | "toutTelecharger"
+  | "toutContenu"
+  | "preparation"
+  | "mention"
+  | "mentionM"
+  | "mentionF"
+  | "signature"
+  | "copierSignature"
+  | "ouColler"
+  | "logo"
+  | "telechargerPng"
+  | "logoVectoriel"
+  | "charte"
+  | "charteAide"
+  | "aVotreNom"
+  | "banniere"
+  | "couverture"
+  | "ouMettre"
+  | "visuels"
+  | "story"
+  | "publications"
+  | "titreEtBio"
+  | "bio"
+  | "titreLinkedin"
+  | "telecharger"
+  | "copier"
+  | "copie"
+  | "copieRefusee"
+  | "imagesEchec"
+  | "pageTitre"
+  | "pagePhrase"
+  | "pageEtiquette"
+  | "pageLien";
+
+const Habillage = createContext<HabillageOutils | null>(null);
+function useHabillage(): HabillageOutils {
+  const h = useContext(Habillage);
+  if (!h) throw new Error("habillage des outils absent");
+  return h;
+}
+
+/** La carte du style B (voir `espace-apporteur.css`). */
+function Bloc({ fond, children }: { fond: string; children: ReactNode }) {
+  return (
+    <section className="sb-bloc" data-fond={fond}>
+      {children}
+    </section>
+  );
+}
 
 const BOUTON =
   "focus-visible:outline-terracotta inline-flex min-h-[56px] items-center justify-center gap-2 rounded-full px-5 text-[18px] font-bold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid disabled:opacity-60";
@@ -50,11 +107,12 @@ const RESUME =
   "focus-visible:outline-terracotta flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-3 text-[18px] font-bold focus-visible:outline-2 focus-visible:outline-solid [&::-webkit-details-marker]:hidden";
 
 function Repli({ titre, children }: { titre: string; children: ReactNode }) {
+  const { chevron } = useHabillage();
   return (
     <details className="group">
       <summary className={RESUME}>
         {titre}
-        <Chevron />
+        {chevron}
       </summary>
       <div className="grid gap-4 pt-2">{children}</div>
     </details>
@@ -70,15 +128,8 @@ function Alerte({ children }: { children: ReactNode }) {
 }
 
 /** Un bouton « Copier » qui confirme, et dit quand le navigateur refuse. */
-function Copier({
-  texte,
-  html,
-  libelle = T.copier,
-}: {
-  texte: string;
-  html?: string;
-  libelle?: string;
-}) {
+function Copier({ texte, html, libelle }: { texte: string; html?: string; libelle?: string }) {
+  const { textes: T, icones } = useHabillage();
   const [etat, setEtat] = useState<"repos" | "copie" | "refus">("repos");
   const geste = async () => {
     setEtat("repos");
@@ -98,8 +149,8 @@ function Copier({
         onClick={geste}
         aria-live="polite"
       >
-        <Icone nom={etat === "copie" ? "coche" : "copier"} taille={20} />
-        {etat === "copie" ? T.copie : libelle}
+        {etat === "copie" ? icones.coche : icones.copier}
+        {etat === "copie" ? T.copie : (libelle ?? T.copier)}
       </button>
       {etat === "refus" ? <Alerte>{T.copieRefusee}</Alerte> : null}
     </>
@@ -135,6 +186,7 @@ function PieceImage({
   classe: string;
   ressources: Ressources | null;
 }) {
+  const { textes: T, icones } = useHabillage();
   const ref = useRef<HTMLCanvasElement>(null);
   const [echec, setEchec] = useState(false);
   const enregistrer = async () => {
@@ -159,7 +211,7 @@ function PieceImage({
         onClick={enregistrer}
         aria-label={`${T.telecharger} : ${libelle}`}
       >
-        <Icone nom="telecharger" taille={20} />
+        {icones.telecharger}
         {bouton}
       </button>
       {echec ? <Alerte>{ECHEC_TELECHARGEMENT}</Alerte> : null}
@@ -167,7 +219,18 @@ function PieceImage({
   );
 }
 
-export function OutilsCommunicationV10({
+export function OutilsCommunicationV10(
+  props: Parameters<typeof Outils>[0] & { habillage: HabillageOutils },
+) {
+  const { habillage, ...reste } = props;
+  return (
+    <Habillage.Provider value={habillage}>
+      <Outils {...reste} />
+    </Habillage.Provider>
+  );
+}
+
+function Outils({
   nomComplet,
   lienCharte,
   textePage,
@@ -180,6 +243,7 @@ export function OutilsCommunicationV10({
   textePage: string | null;
   lienPage: string;
 }) {
+  const { textes: T, icones } = useHabillage();
   const [ressources, setRessources] = useState<Ressources | null>(null);
   const [erreur, setErreur] = useState(false);
   const [accord, setAccord] = useState<Accord>("m");
@@ -229,7 +293,7 @@ export function OutilsCommunicationV10({
               className={`${BOUTON} self-start bg-[var(--color-pep-safran)] text-[var(--color-mocha)]`}
               onClick={toutTelecharger}
             >
-              <Icone nom="telecharger" taille={20} />
+              {icones.telecharger}
               {archive === "en_cours" ? T.preparation : T.toutTelecharger}
             </button>
             <p className="text-[18px]">{T.toutContenu}</p>
@@ -307,7 +371,7 @@ export function OutilsCommunicationV10({
               download="axion-ia-logo.svg"
               className={CLAIR}
             >
-              <Icone nom="telecharger" taille={20} />
+              {icones.telecharger}
               {T.logoVectoriel}
             </a>
           </div>
@@ -318,7 +382,7 @@ export function OutilsCommunicationV10({
             rel="noopener"
             className={`${CLAIR} justify-self-start`}
           >
-            <Icone nom="fiche" taille={20} />
+            {icones.fiche}
             {T.charte}
           </a>
           <p className="text-[18px]">{T.charteAide}</p>
@@ -448,6 +512,7 @@ function LogoPng({
   dessiner: (c: HTMLCanvasElement, r: Ressources) => void;
   ressources: Ressources | null;
 }) {
+  const { textes: T, icones } = useHabillage();
   const [echec, setEchec] = useState(false);
   const enregistrer = async () => {
     if (!ressources) return;
@@ -463,7 +528,7 @@ function LogoPng({
   return (
     <>
       <button type="button" disabled={!ressources} className={PLEIN} onClick={enregistrer}>
-        <Icone nom="telecharger" taille={20} />
+        {icones.telecharger}
         {T.telechargerPng}
       </button>
       {echec ? <Alerte>{ECHEC_TELECHARGEMENT}</Alerte> : null}

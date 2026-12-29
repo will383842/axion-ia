@@ -28,7 +28,7 @@ import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import { Coquille, EcranEtat } from "../Coquille";
 import { EspaceCadre } from "../EspaceCadre";
 
-import { OutilsCommunicationV10 } from "../_v10/outils/OutilsCommunicationV10";
+import { VueOutilsV10 } from "../_v10/VueOutilsV10";
 
 import { OutilsCommunication } from "./OutilsCommunication";
 
@@ -79,7 +79,7 @@ export default async function OutilsCommunicationPage({ params }: PageProps) {
     >
       {espaceV10Pour(dossier.id) ? (
         // Nouvel espace : les mêmes pièces, recomposées au style B.
-        <OutilsCommunicationV10
+        <VueOutilsV10
           nomComplet={nomComplet}
           lienCharte={`${base}/charte`}
           textePage={textePage}

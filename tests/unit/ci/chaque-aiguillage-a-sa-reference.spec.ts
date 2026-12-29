@@ -87,6 +87,7 @@ const REFERENCES: Record<string, { spec: string; refs: string[] }[]> = {
       refs: [`${J}/mes-commissions/__instantanes__/mes-commissions-avant-ds7.html`],
     },
   ],
+  [`${J}/outils/page.tsx`]: [compte("outils-sans-page", "outils-avec-page")],
   [`${J}/photo/page.tsx`]: [activite("photo")],
   [`${J}/photo/recentes/page.tsx`]: [activite("photo-recentes")],
   [`${J}/stats/page.tsx`]: [activite("stats-vide", "stats")],
@@ -112,7 +113,6 @@ const SANS_AIGUILLAGE: Record<string, { spec: string; refs: string[] }[]> = {
   [`${J}/avenant/page.tsx`]: [avenant("avenant"), lot("avenants", "avenant-propose-2-11")],
   [`${J}/avenant-appel/page.tsx`]: [avenant("avenant-appel")],
   [`${J}/avenant-page/page.tsx`]: [avenant("avenant-page")],
-  [`${J}/outils/page.tsx`]: [compte("outils-sans-page", "outils-avec-page")],
 };
 
 /** Les fichiers importés par une source, en chemins du dépôt (sans extension). */

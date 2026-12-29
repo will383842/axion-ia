@@ -1,11 +1,18 @@
 "use client"; // use-client: copie dans le presse-papiers. Sans JavaScript, le texte se sélectionne à la main.
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
-import { Icone } from "./icones";
-import { TEXTES_OUTILS as T } from "./textes-v10/outils";
-
-export function BoutonCopierV10({ texte, nom }: { texte: string; nom: string }) {
+export function BoutonCopierKit({
+  texte,
+  nom,
+  textes: T,
+  icones,
+}: {
+  texte: string;
+  nom: string;
+  textes: { readonly copier: string; readonly copie: string; readonly copieRefusee: string };
+  icones: { readonly copier: ReactNode; readonly coche: ReactNode };
+}) {
   const [etat, setEtat] = useState<"repos" | "copie" | "refus">("repos");
   const geste = async () => {
     try {
@@ -25,7 +32,7 @@ export function BoutonCopierV10({ texte, nom }: { texte: string; nom: string }) 
         aria-live="polite"
         className="bg-terracotta-deep text-paper focus-visible:outline-terracotta inline-flex min-h-[56px] items-center justify-center gap-2 self-start rounded-full px-5 text-[18px] font-bold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid"
       >
-        <Icone nom={etat === "copie" ? "coche" : "copier"} taille={20} />
+        {etat === "copie" ? icones.coche : icones.copier}
         {etat === "copie" ? T.copie : T.copier}
       </button>
       {etat === "refus" ? (

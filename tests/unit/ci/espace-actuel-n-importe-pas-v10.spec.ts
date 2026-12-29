@@ -30,6 +30,8 @@ const AIGUILLAGE = new Set([
     "ma-page",
     "ma-page/retirer",
     "mes-commissions",
+    // VUE OUTILS : « Mes outils » recomposé au style B, sous `espaceV10Pour`.
+    "outils",
     "photo",
     "photo/recentes",
     "stats",
@@ -94,8 +96,8 @@ describe("l'espace actuel n'importe pas _v10", () => {
     expect(FICHIERS.flatMap((f) => fautes(f, lire(f)))).toEqual([]);
   }, 60_000);
 
-  it("la liste compte 20 fichiers, et chacun importe encore _v10", () => {
-    expect(AIGUILLAGE.size).toBe(20);
+  it("la liste compte 21 fichiers, et chacun importe encore _v10", () => {
+    expect(AIGUILLAGE.size).toBe(21);
     for (const f of AIGUILLAGE) expect(ciblesV10(f, lire(f)).length, f).toBeGreaterThan(0);
   });
 
