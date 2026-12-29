@@ -75,6 +75,34 @@ export const NOTE_TERRAIN_MIN_CARACTERES = 40;
 /** Préfixe de la référence d'un besoin né du plan 365 (clé d'idempotence `plan365:v1:<id>`). */
 export const PREFIXE_REFERENCE_PLAN365 = "plan365:v1:";
 export const QUESTIONS_FAQ_MIN = 6;
+/** Sous ce nombre, le rédacteur rend une FAQ vide (`filtrerFaq`) ; on en vise une de plus. */
+const FAQ_PREVUE_MIN = 4;
+const FAQ_PREVUE_VISEE = 5;
+
+/**
+ * Complète la FAQ prévue avec les autres questions du brief (même traitées par un H2), dans leur
+ * ordre, sans doublon ni la question principale. Si le brief ne permet pas d'atteindre le minimum,
+ * rien n'est ajouté.
+ */
+function completerFaqPrevue(
+  faqPrevue: number[],
+  questions: ReadonlyArray<{ readonly question: string }>,
+  principale: number,
+): void {
+  const vues = new Set(
+    [principale, ...faqPrevue].map((i) => normaliserTitre(questions[i]?.question ?? "")),
+  );
+  let distinctes = vues.size - 1;
+  const ajouts: number[] = [];
+  questions.forEach((q, i) => {
+    const cle = normaliserTitre(q.question);
+    if (distinctes >= FAQ_PREVUE_VISEE || vues.has(cle)) return;
+    vues.add(cle);
+    ajouts.push(i);
+    distinctes += 1;
+  });
+  if (distinctes >= FAQ_PREVUE_MIN) faqPrevue.push(...ajouts);
+}
 /** Pages concurrentes que le stratège doit avoir lues (en dessous : avertissement, jamais un refus). */
 const PAGES_CONCURRENTES_ATTENDUES = 5;
 /** Refus « apport insuffisant » sans relance : pages lues et longueur de raison minimales. */
@@ -1360,6 +1388,7 @@ function valider(
       avertissements.push("question_non_couverte");
     }
   });
+  completerFaqPrevue(faqPrevue, gardees, principale);
   // FORME : FAQ trop courte. Gabarit libre : bascule sur « guide » ; gabarit imposé : avertissement.
   if (gabarit === "faq" && gardees.length - 1 < QUESTIONS_FAQ_MIN) {
     // Bascule permise seulement si le plan a déjà le minimum de H2 de la porte (sinon h2_nombre).
