@@ -1,0 +1,472 @@
+"use client";
+// use-client: dessin canvas, presse-papiers et téléchargements dans le navigateur.
+
+// « Mes outils », nouvel espace (style B) : la signature et le logo en tête, les visuels en grille, les
+// textes repliés. Mêmes pièces et mêmes gestes que l'espace actuel (`outils/pieces-outils`, `outils/dessin`).
+
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+
+import {
+  type Accord,
+  bioInstagram,
+  MENTION_VISUEL,
+  MODE_EMPLOI,
+  mention,
+  signatureHtml,
+  signatureTexte,
+  textesPublication,
+  TITRE_BANNIERE,
+  titreLinkedin,
+  VISUELS,
+} from "@/features/apporteurs-reseau/outils-communication";
+
+import {
+  chargerRessources,
+  dessinerFacebook,
+  dessinerLinkedin,
+  dessinerLogo,
+  dessinerVisuel,
+  enPng,
+  type Ressources,
+} from "../../outils/dessin";
+import {
+  copier,
+  ECHEC_TELECHARGEMENT,
+  telecharger,
+  telechargerArchive,
+} from "../../outils/pieces-outils";
+import { Bloc } from "../blocs/Bloc";
+import { Chevron } from "../blocs/Chevron";
+import { Icone } from "../icones";
+import { TEXTES_OUTILS as T } from "../textes-v10/outils";
+
+const BOUTON =
+  "focus-visible:outline-terracotta inline-flex min-h-[56px] items-center justify-center gap-2 rounded-full px-5 text-[18px] font-bold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid disabled:opacity-60";
+const PLEIN = `${BOUTON} bg-terracotta-deep text-paper`;
+const CLAIR = `${BOUTON} bg-paper text-terracotta-deep border-border border`;
+const DOUX = `${BOUTON} bg-terracotta-soft text-terracotta-deep`;
+const TITRE = "text-[20px] font-extrabold";
+const RESUME =
+  "focus-visible:outline-terracotta flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-3 text-[18px] font-bold focus-visible:outline-2 focus-visible:outline-solid [&::-webkit-details-marker]:hidden";
+
+function Repli({ titre, children }: { titre: string; children: ReactNode }) {
+  return (
+    <details className="group">
+      <summary className={RESUME}>
+        {titre}
+        <Chevron />
+      </summary>
+      <div className="grid gap-4 pt-2">{children}</div>
+    </details>
+  );
+}
+
+function Alerte({ children }: { children: ReactNode }) {
+  return (
+    <p role="alert" className="text-danger text-[18px] font-semibold">
+      {children}
+    </p>
+  );
+}
+
+/** Un bouton « Copier » qui confirme, et dit quand le navigateur refuse. */
+function Copier({
+  texte,
+  html,
+  libelle = T.copier,
+}: {
+  texte: string;
+  html?: string;
+  libelle?: string;
+}) {
+  const [etat, setEtat] = useState<"repos" | "copie" | "refus">("repos");
+  const geste = async () => {
+    setEtat("repos");
+    try {
+      await copier(texte, html);
+      setEtat("copie");
+      setTimeout(() => setEtat("repos"), 2500);
+    } catch {
+      setEtat("refus");
+    }
+  };
+  return (
+    <>
+      <button
+        type="button"
+        className={`${PLEIN} justify-self-start`}
+        onClick={geste}
+        aria-live="polite"
+      >
+        <Icone nom={etat === "copie" ? "coche" : "copier"} taille={20} />
+        {etat === "copie" ? T.copie : libelle}
+      </button>
+      {etat === "refus" ? <Alerte>{T.copieRefusee}</Alerte> : null}
+    </>
+  );
+}
+
+function Texte({ libelle, texte, aide }: { libelle: string; texte: string; aide?: string }) {
+  return (
+    <div className="grid gap-3" data-texte-outil="">
+      <h3 className="text-[18px] font-bold">{libelle}</h3>
+      <p className="bg-sand rounded-2xl p-4 text-[18px] leading-relaxed whitespace-pre-line">
+        {texte}
+      </p>
+      {aide ? <p className="text-fg-soft text-[18px]">{aide}</p> : null}
+      <Copier texte={texte} />
+    </div>
+  );
+}
+
+/** Une image dessinée dans un canvas : aperçu et bouton de téléchargement. */
+function PieceImage({
+  dessiner,
+  nomFichier,
+  libelle,
+  bouton,
+  classe,
+  ressources,
+}: {
+  dessiner: (c: HTMLCanvasElement, r: Ressources) => void;
+  nomFichier: string;
+  libelle: string;
+  bouton: string;
+  classe: string;
+  ressources: Ressources | null;
+}) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const [echec, setEchec] = useState(false);
+  const enregistrer = async () => {
+    if (!ref.current) return;
+    setEchec(false);
+    try {
+      telecharger(await enPng(ref.current), nomFichier);
+    } catch {
+      setEchec(true);
+    }
+  };
+  useEffect(() => {
+    if (ressources && ref.current) dessiner(ref.current, ressources);
+  }, [dessiner, ressources]);
+  return (
+    <>
+      <canvas ref={ref} className="bg-ink h-auto w-full rounded-2xl" aria-label={libelle} />
+      <button
+        type="button"
+        disabled={!ressources}
+        className={classe}
+        onClick={enregistrer}
+        aria-label={`${T.telecharger} : ${libelle}`}
+      >
+        <Icone nom="telecharger" taille={20} />
+        {bouton}
+      </button>
+      {echec ? <Alerte>{ECHEC_TELECHARGEMENT}</Alerte> : null}
+    </>
+  );
+}
+
+export function OutilsCommunicationV10({
+  nomComplet,
+  lienCharte,
+  textePage,
+  lienPage,
+}: {
+  nomComplet: string;
+  /** La charte de marque, servie derrière le lien personnel (jamais publique). */
+  lienCharte: string;
+  /** Page en ligne : le texte prêt à publier ; `null` sinon. */
+  textePage: string | null;
+  lienPage: string;
+}) {
+  const [ressources, setRessources] = useState<Ressources | null>(null);
+  const [erreur, setErreur] = useState(false);
+  const [accord, setAccord] = useState<Accord>("m");
+  const [archive, setArchive] = useState<"repos" | "en_cours" | "echec">("repos");
+
+  useEffect(() => {
+    chargerRessources().then(setRessources, () => setErreur(true));
+  }, []);
+
+  const linkedin = useCallback(
+    (c: HTMLCanvasElement, r: Ressources) =>
+      dessinerLinkedin(c, r, nomComplet, TITRE_BANNIERE, mention(accord)),
+    [nomComplet, accord],
+  );
+  const facebook = useCallback(
+    (c: HTMLCanvasElement, r: Ressources) =>
+      dessinerFacebook(c, r, nomComplet, TITRE_BANNIERE, mention(accord)),
+    [nomComplet, accord],
+  );
+  const logo = useCallback((c: HTMLCanvasElement, r: Ressources) => dessinerLogo(c, r, 1024), []);
+
+  const toutTelecharger = async () => {
+    if (!ressources) return;
+    setArchive("en_cours");
+    try {
+      await telechargerArchive(ressources, nomComplet, accord);
+      setArchive("repos");
+    } catch {
+      setArchive("echec");
+    }
+  };
+
+  const visuels = [
+    ...VISUELS.map((v) => ({ cle: v.cle, libelle: v.libelle, format: "carre" as const, v })),
+    { cle: "story", libelle: T.story, format: "story" as const, v: VISUELS[0]! },
+  ];
+
+  return (
+    <div className="mt-4 grid gap-4" data-outils-v10="">
+      <Bloc fond="encre">
+        <p className="text-[18px] leading-relaxed">{T.accroche}</p>
+        {erreur ? null : (
+          <>
+            <button
+              type="button"
+              disabled={!ressources || archive === "en_cours"}
+              className={`${BOUTON} self-start bg-[var(--color-pep-safran)] text-[var(--color-mocha)]`}
+              onClick={toutTelecharger}
+            >
+              <Icone nom="telecharger" taille={20} />
+              {archive === "en_cours" ? T.preparation : T.toutTelecharger}
+            </button>
+            <p className="text-[18px]">{T.toutContenu}</p>
+            {archive === "echec" ? (
+              <p role="alert" className="text-[18px] font-bold">
+                {ECHEC_TELECHARGEMENT}
+              </p>
+            ) : null}
+          </>
+        )}
+      </Bloc>
+
+      {erreur ? (
+        <Bloc fond="sable">
+          <p className="text-[18px] leading-relaxed">{T.imagesEchec}</p>
+        </Bloc>
+      ) : null}
+
+      <fieldset className="bg-paper border-border flex flex-wrap items-center gap-3 rounded-2xl border p-4">
+        <legend className="sr-only">{T.mention}</legend>
+        <p aria-hidden="true" className="w-full text-[18px] font-bold">
+          {T.mention}
+        </p>
+        {(["m", "f"] as const).map((a) => (
+          <label
+            key={a}
+            className="bg-sand flex min-h-[48px] items-center gap-2 rounded-full px-4 text-[18px]"
+          >
+            <input
+              type="radio"
+              name="accord"
+              checked={accord === a}
+              onChange={() => setAccord(a)}
+            />
+            {a === "m" ? T.mentionM : T.mentionF}
+          </label>
+        ))}
+      </fieldset>
+
+      <div className="grid items-start gap-4 min-[900px]:grid-cols-2">
+        <Bloc fond="blanc">
+          <h2 className={TITRE}>{T.signature}</h2>
+          <div
+            className="border-terracotta border-l-4 pl-4"
+            data-apercu-signature=""
+            dangerouslySetInnerHTML={{ __html: signatureHtml(nomComplet, accord) }}
+          />
+          <Copier
+            texte={signatureTexte(nomComplet, accord)}
+            html={signatureHtml(nomComplet, accord)}
+            libelle={T.copierSignature}
+          />
+          <Repli titre={T.ouColler}>
+            <p className="text-[18px] leading-relaxed">{MODE_EMPLOI.signature}</p>
+          </Repli>
+        </Bloc>
+        <Bloc fond="sable">
+          <h2 className={TITRE}>{T.logo}</h2>
+          <div className="bg-paper grid justify-items-center gap-3 rounded-2xl p-4">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/axion-ia-logo-vectoriel-couleur.svg"
+              alt="Axion-IA.com"
+              width={200}
+              height={80}
+              loading="lazy"
+              className="h-auto w-48 max-w-full"
+            />
+          </div>
+          {/* Le PNG transparent se dessine à la demande ; l'aperçu montré est le logo vectoriel. */}
+          <div className="flex flex-wrap items-center gap-3">
+            <LogoPng dessiner={logo} ressources={ressources} />
+            <a
+              href="/images/axion-ia-logo-vectoriel-couleur.svg"
+              download="axion-ia-logo.svg"
+              className={CLAIR}
+            >
+              <Icone nom="telecharger" taille={20} />
+              {T.logoVectoriel}
+            </a>
+          </div>
+          <p className="text-[18px] leading-relaxed">{MODE_EMPLOI.logos}</p>
+          <a
+            href={lienCharte}
+            target="_blank"
+            rel="noopener"
+            className={`${CLAIR} justify-self-start`}
+          >
+            <Icone nom="fiche" taille={20} />
+            {T.charte}
+          </a>
+          <p className="text-[18px]">{T.charteAide}</p>
+        </Bloc>
+      </div>
+
+      {erreur ? null : (
+        <>
+          <h2 className={TITRE}>{T.aVotreNom}</h2>
+          <div className="grid items-start gap-4 min-[900px]:grid-cols-2">
+            {[
+              {
+                libelle: T.banniere,
+                dessiner: linkedin,
+                fichier: "banniere-linkedin.png",
+                aide: MODE_EMPLOI.linkedin,
+              },
+              {
+                libelle: T.couverture,
+                dessiner: facebook,
+                fichier: "couverture-facebook.png",
+                aide: MODE_EMPLOI.facebook,
+              },
+            ].map((p) => (
+              <Bloc key={p.fichier} fond="peche">
+                <h3 className="text-[18px] font-bold">{p.libelle}</h3>
+                <PieceImage
+                  dessiner={p.dessiner}
+                  nomFichier={p.fichier}
+                  libelle={p.libelle}
+                  bouton={T.telecharger}
+                  classe={`${PLEIN} justify-self-start self-start`}
+                  ressources={ressources}
+                />
+                <Repli titre={T.ouMettre}>
+                  <p className="text-[18px] leading-relaxed">{p.aide}</p>
+                </Repli>
+              </Bloc>
+            ))}
+          </div>
+
+          <h2 className={TITRE}>{T.visuels}</h2>
+          <p className="text-fg-soft text-[18px]">{MODE_EMPLOI.visuels}</p>
+          <ul
+            className="grid grid-cols-2 items-start gap-3 min-[900px]:grid-cols-4"
+            data-visuels-outils=""
+          >
+            {visuels.map((x) => (
+              <li key={x.cle} className="grid min-w-0 content-start gap-2">
+                <Visuel x={x} ressources={ressources} />
+              </li>
+            ))}
+          </ul>
+          <p className="text-fg-soft text-[18px]">{MODE_EMPLOI.story}</p>
+        </>
+      )}
+
+      <div className="grid items-start gap-4 min-[900px]:grid-cols-2">
+        <Bloc fond="blanc">
+          <Repli titre={T.publications}>
+            {textesPublication(accord).map((t) => (
+              <Texte key={t.cle} libelle={t.libelle} texte={t.texte} aide={MODE_EMPLOI.textes} />
+            ))}
+          </Repli>
+        </Bloc>
+        <Bloc fond="blanc">
+          <Repli titre={T.titreEtBio}>
+            <Texte
+              libelle={T.titreLinkedin}
+              texte={titreLinkedin(accord)}
+              aide={MODE_EMPLOI.titreLinkedin}
+            />
+            <Texte libelle={T.bio} texte={bioInstagram(accord)} aide={MODE_EMPLOI.bio} />
+          </Repli>
+        </Bloc>
+      </div>
+
+      {textePage ? (
+        <Bloc fond="blanc">
+          <h2 className={TITRE}>{T.pageTitre}</h2>
+          <p className="text-[18px] leading-relaxed">{T.pagePhrase}</p>
+          <textarea
+            readOnly
+            rows={4}
+            value={textePage}
+            aria-label={T.pageEtiquette}
+            className="border-border bg-sand w-full min-w-0 rounded-2xl border p-4 text-[18px]"
+          />
+          <Copier texte={textePage} />
+          <a href={lienPage} className={`${CLAIR} justify-self-start`}>
+            {T.pageLien}
+          </a>
+        </Bloc>
+      ) : null}
+    </div>
+  );
+}
+
+function Visuel({
+  x,
+  ressources,
+}: {
+  x: { cle: string; libelle: string; format: "carre" | "story"; v: (typeof VISUELS)[number] };
+  ressources: Ressources | null;
+}) {
+  const dessiner = useCallback(
+    (c: HTMLCanvasElement, r: Ressources) => dessinerVisuel(c, r, x.v, x.format, MENTION_VISUEL),
+    [x.v, x.format],
+  );
+  return (
+    <PieceImage
+      dessiner={dessiner}
+      nomFichier={x.format === "story" ? "axion-ia-story.png" : `axion-ia-${x.cle}.png`}
+      libelle={x.libelle}
+      bouton={x.libelle}
+      classe={`${DOUX} w-full px-3 text-center`}
+      ressources={ressources}
+    />
+  );
+}
+
+/** Le logo en PNG transparent : dessiné à la demande, sans aperçu. */
+function LogoPng({
+  dessiner,
+  ressources,
+}: {
+  dessiner: (c: HTMLCanvasElement, r: Ressources) => void;
+  ressources: Ressources | null;
+}) {
+  const [echec, setEchec] = useState(false);
+  const enregistrer = async () => {
+    if (!ressources) return;
+    setEchec(false);
+    try {
+      const c = document.createElement("canvas");
+      dessiner(c, ressources);
+      telecharger(await enPng(c), "axion-ia-logo-1024.png");
+    } catch {
+      setEchec(true);
+    }
+  };
+  return (
+    <>
+      <button type="button" disabled={!ressources} className={PLEIN} onClick={enregistrer}>
+        <Icone nom="telecharger" taille={20} />
+        {T.telechargerPng}
+      </button>
+      {echec ? <Alerte>{ECHEC_TELECHARGEMENT}</Alerte> : null}
+    </>
+  );
+}

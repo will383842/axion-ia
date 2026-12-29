@@ -379,33 +379,6 @@ header.h-14[class*="bg-mocha"] > :last-child {
   box-shadow: var(--sb-ombre);
 }
 
-/* « Mes outils » dans le nouvel espace : le même écran, au corps de 18 px et aux formes du style B. */
-[data-cadre-v10] [data-outils-v10] :is(p, button, a, label, legend, li) {
-  font-size: 1.125rem;
-}
-[data-cadre-v10] [data-outils-v10] :is(li, fieldset label, section) .rounded-2xl,
-[data-cadre-v10] [data-outils-v10] .rounded-2xl {
-  border-radius: var(--sb-rayon);
-}
-[data-cadre-v10] [data-outils-v10] :is(button, a).rounded-xl {
-  border-radius: var(--radius-full, 9999px);
-  min-height: 56px;
-}
-/* Ordinateur : deux pièces par ligne, trois visuels ; un bouton à la largeur de son texte. */
-@media (min-width: 900px) {
-  [data-cadre-v10] [data-outils-v10] ul.grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-  }
-  [data-cadre-v10] [data-outils-v10] ul.grid[class*="grid-cols-2"] {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  [data-cadre-v10] [data-outils-v10] :is(button, a).rounded-xl {
-    justify-self: start;
-    padding-inline: 1.5rem;
-  }
-}
-
 /* Le bloc de tête. */
 [data-cadre-v10] .sb-titre-page {
   font-size: var(--sb-page);

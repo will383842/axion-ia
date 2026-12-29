@@ -13,9 +13,9 @@ import { dimensionsApercu } from "@/features/apporteurs-reseau/supports/miniatur
 
 import { CadreApercu } from "../_vues/CadreApercu";
 import { lienApercuKit, lienOnglet, type ContexteEspace } from "../_vues/contexte";
-import { EcranReseauKit } from "../_vues/EcranReseauKit";
 import { reseauxMontres, VisuelsReseaux, visuelsPrincipaux } from "../_vues/VisuelsReseaux";
 import { Bloc, type Fond } from "./blocs/Bloc";
+import { EcranReseauKitV10 } from "./EcranReseauKitV10";
 import { Icone } from "./icones";
 import { TEXTES_SUPPORTS } from "./textes-v10/supports";
 
@@ -133,9 +133,7 @@ export function VueKitReseauxV10({
         <>
           <h2 className="sr-only">{T.imagesTitre}</h2>
           <VisuelsReseaux ctx={ctx} kit={{ ...kit, reseaux: [choisi] }} tous afficher={insecable} />
-          <Bloc fond="blanc" className="mt-6">
-            <EcranReseauKit ctx={ctx} reseau={choisi} kit={kit} afficher={insecable} />
-          </Bloc>
+          <EcranReseauKitV10 reseau={choisi} kit={kit} afficher={insecable} />
           <p className="mt-6">
             <a href={base} className={TUILE}>
               {TEXTES_SUPPORTS.tousMesReseaux}
