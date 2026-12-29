@@ -3,6 +3,11 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
+// Le chargement à la demande ne se résout pas dans un rendu statique : on rend l'écran lui-même.
+vi.mock("../../outils/OutilsCommunicationV10Differe", async () => ({
+  OutilsCommunicationV10Differe: (await import("../../outils/OutilsCommunicationV10"))
+    .OutilsCommunicationV10,
+}));
 
 import {
   bioInstagram,

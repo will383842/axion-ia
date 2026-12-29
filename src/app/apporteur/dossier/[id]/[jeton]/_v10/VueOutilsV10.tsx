@@ -1,7 +1,7 @@
 // « Mes outils », nouvel espace (style B) : le serveur fournit les mots et les dessins, l'écran (navigateur,
-// pour dessiner, copier et télécharger) est `outils/OutilsCommunicationV10`.
+// pour dessiner, copier et télécharger) est `outils/OutilsCommunicationV10`, chargé à la demande.
 
-import { OutilsCommunicationV10 } from "../outils/OutilsCommunicationV10";
+import { OutilsCommunicationV10Differe } from "../outils/OutilsCommunicationV10Differe";
 import { Chevron } from "./blocs/Chevron";
 import { Icone } from "./icones";
 import { TEXTES_OUTILS } from "./textes-v10/outils";
@@ -13,7 +13,7 @@ export function VueOutilsV10(props: {
   readonly lienPage: string;
 }): React.JSX.Element {
   return (
-    <OutilsCommunicationV10
+    <OutilsCommunicationV10Differe
       {...props}
       habillage={{
         textes: TEXTES_OUTILS,
