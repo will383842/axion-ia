@@ -92,7 +92,7 @@
     /* =====================================================================
      * PALETTE D'IDENTITÉ — une teinte par FAMILLE MÉTIER (2026-08-02).
      * Réponse au retour « toujours du blanc et du terracotta » : la couleur
-     * SIGNIFIE — financier = or, planning = bleu, formateurs = violet… — la
+     * SIGNIFIE — financier = or, planning = gris chaud, formateurs = violet… — la
      * même famille porte la même teinte sur toutes les pages. Palette
      * validée par le validateur dataviz (daltonisme, chroma, contraste) :
      * ΔE CVD adjacent min 12,9 · tous ≥ 3:1 sur surface.
@@ -122,7 +122,7 @@
     --color-admin-id-teal: #0a9587;
     --color-admin-id-violet: #7a4fd0;
     --color-admin-id-or: #9c7a0c;
-    --color-admin-id-bleu: #1a4dd9;
+    --color-admin-id-bleu: var(--color-admin-solid-neutral); /* « bleu » : nom historique, aucun bleu */
     --color-admin-id-magenta: #bb2d6d;
     --color-admin-id-vert: #4a7d12;
     --color-admin-id-terracotta-soft: color-mix(
@@ -133,13 +133,13 @@
     --color-admin-id-teal-soft: color-mix(in srgb, #0a9587 12%, transparent);
     --color-admin-id-violet-soft: color-mix(in srgb, #7a4fd0 12%, transparent);
     --color-admin-id-or-soft: color-mix(in srgb, #9c7a0c 14%, transparent);
-    --color-admin-id-bleu-soft: color-mix(in srgb, #1a4dd9 10%, transparent);
+    --color-admin-id-bleu-soft: var(--color-admin-neutral-soft);
     --color-admin-id-magenta-soft: color-mix(in srgb, #bb2d6d 10%, transparent);
     --color-admin-id-vert-soft: color-mix(in srgb, #4a7d12 12%, transparent);
     --color-admin-accent-fg: #ffffff;
 
-    --color-admin-info: #1a4dd9; /* = --color-primary public, CTA primaire admin */
-    --color-admin-info-soft: #e8efff; /* = --color-primary-soft */
+    --color-admin-info: var(--color-admin-solid-neutral); /* information : aucun bleu (charte) */
+    --color-admin-info-soft: var(--color-admin-neutral-soft);
     --color-admin-info-fg: #ffffff;
 
     --color-admin-neutral: #6b6155;
@@ -323,8 +323,8 @@
     --color-admin-border-default: var(--color-admin-border);
 
     /* Action primaire — « primary » désigne l'accent de marque (terracotta),
-       PAS le bleu éditorial public : dans la console, le bleu est réservé à
-       l'information (badges, liens), l'action est terracotta comme le rail. */
+       PAS le bleu éditorial public : l'information (badges, liens) est en gris
+       chaud, l'action est terracotta comme le rail. */
     --color-admin-primary: var(--color-admin-accent);
 
     /* Statuts — familles `danger` (synonyme de destructive) et `*-subtle`. */
@@ -778,7 +778,7 @@
   .admin-rail ::-webkit-scrollbar-track {
     background: transparent;
   }
-  /* Focus visible adapté au fond sombre (le ring info bleu disparaît). */
+  /* Focus visible adapté au fond sombre. */
   .admin-rail a:focus-visible,
   .admin-rail button:focus-visible,
   .admin-rail input:focus-visible,
@@ -2196,7 +2196,7 @@
   cursor: not-allowed;
 }
 .tiptap-toolbar .tiptap-btn-active {
-  background-color: var(--color-primary-soft);
+  background-color: var(--color-admin-info-soft);
   color: var(--color-admin-info);
   border-color: var(--color-admin-info);
 }
@@ -2338,7 +2338,7 @@
   border: 1px solid var(--color-terracotta);
 }
 .admin-badge-admin {
-  background-color: var(--color-primary-soft);
+  background-color: var(--color-admin-info-soft);
   color: var(--color-admin-info);
 }
 .admin-badge-editor {
@@ -3170,7 +3170,7 @@ a.admin-card-inline {
     --color-admin-fg-muted: #4a4238;
     --color-admin-accent: #b8441a;
     --color-admin-accent-track: #f8ece8;
-    --color-admin-ring: #1a4dd9;
+    --color-admin-ring: var(--color-admin-accent);
     --radius-admin-sm: 8px;
     --radius-admin-md: 12px;
     --text-admin-xs: 13px;

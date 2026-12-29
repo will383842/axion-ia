@@ -23,7 +23,7 @@ import { CASES_AVENANT, type PreuveAvenant } from "./acceptation-regles";
 const C = {
   texte: "#241d15",
   doux: "#6b6153",
-  terracotta: "#c24a1b",
+  terracotta: "#b23f16",
   fonce: "#8c3010",
   trait: "#eee2d2",
   fond: "#f7ebe2",
