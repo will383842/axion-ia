@@ -344,7 +344,11 @@ export async function evaluerEtapes(
     if (isCrmSyncReseauNomsRetraitEnabled() || cloture) {
       fiche.prenom = null;
       fiche.nom = null;
-    } else if (isCrmSyncReseauNomsEnabled() && informesIds.has(f.id) && !oppose) {
+    } else if (isCrmSyncReseauNomsEnabled() && oppose) {
+      // `null` et non l'absence : la fiche candidat remplacée a pu porter son nom.
+      fiche.prenom = null;
+      fiche.nom = null;
+    } else if (isCrmSyncReseauNomsEnabled() && informesIds.has(f.id)) {
       fiche.prenom = prenom;
       fiche.nom = nom;
     }

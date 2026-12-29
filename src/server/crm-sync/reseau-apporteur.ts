@@ -614,13 +614,21 @@ export async function balayerReseauApporteurs(maintenant: Date): Promise<BilanRe
         if (!admis) continue;
       }
       const essai = new Date();
+      const remplacement = remplacements.get(item.id);
+      // Le CRM connaît déjà la personne par sa fiche candidat : marqué AVANT l'envoi, pour qu'une
+      // opposition ou un effacement ferme la fiche même si la réponse se perd.
+      const suivi = {
+        dernierEssaiLe: essai,
+        ...(remplacement?.accuse && !porteUneEmpreinte(item.suivi?.empreinte)
+          ? { empreinte: marquer(item.empreinte) }
+          : {}),
+      };
       await prisma.crmReseauSynchro.upsert({
         where: { apporteurId: item.id },
-        create: { apporteurId: item.id, dernierEssaiLe: essai },
-        update: { dernierEssaiLe: essai },
+        create: { apporteurId: item.id, ...suivi },
+        update: suivi,
       });
 
-      const remplacement = remplacements.get(item.id);
       const corps = item.corps(maintenant);
       if (remplacement) await noterTentative(remplacement, essai);
       let issue = await envoyer(

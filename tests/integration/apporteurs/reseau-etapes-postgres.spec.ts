@@ -424,9 +424,7 @@ describe.skipIf(!jetable)("réseau apporteurs : étapes des contrats sur Postgre
     await opposer(enCours.email);
     await passage();
     expect(de(fini.id)).toEqual([]);
-    expect(de(enCours.id)[0]).toMatchObject({ etape: "actif" });
-    expect(de(enCours.id)[0]).not.toHaveProperty("prenom");
-    expect(de(enCours.id)[0]).not.toHaveProperty("nom");
+    expect(de(enCours.id)[0]).toMatchObject({ etape: "actif", prenom: null, nom: null });
   });
 
   it("opposition posée entre la préparation et l'envoi : rien ne part", async () => {

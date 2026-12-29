@@ -93,6 +93,10 @@ describe.skipIf(!jetable)("réseau apporteurs : prospects et rendez-vous sur Pos
     ({ balayerCandidatsReseau: candidats, evaluerCandidats: evaluer } =
       await import("@/server/crm-sync/reseau-candidat"));
     ({ hashEmailForLookup: hacher } = await import("@/lib/security/email-hash"));
+    // La base de la CI sert à plusieurs fichiers : ce qu'ils ont laissé ne doit pas partir ici.
+    const { NOTE_ESSAI } = await import("@/features/apporteurs-reseau/dossier-essai");
+    await prisma.submission.updateMany({ data: { deletedAt: new Date() } });
+    await prisma.apporteurReseau.updateMany({ data: { noteInterne: NOTE_ESSAI } });
     vi.stubGlobal(
       "fetch",
       vi.fn(async (_u: string, init: RequestInit) => {
@@ -535,5 +539,99 @@ describe.skipIf(!jetable)("réseau apporteurs : prospects et rendez-vous sur Pos
     const { exporterReseauApporteurPour } = await import("@/lib/rgpd-reseau-apporteur");
     const copie = await exporterReseauApporteurPour(p.email);
     expect(copie.ficheCandidatCrmPro).toMatchObject({ etat: "recue" });
+  });
+
+  const opposer = (email: string, effacement = false) =>
+    prisma.emailOpposition.create({
+      data: {
+        emailHash: hacher(email)!,
+        ...(effacement ? { effacementDemandeLe: new Date() } : {}),
+      },
+    });
+  /** Le CRM d'après la coupure : 409 si la fiche apporteur existe déjà. */
+  const dejaConnue = async (c: Corps) =>
+    "remplace_ref" in c && crm.has(c["reference_externe"] as string)
+      ? new Response('{"erreur":"nouvelle_reference_deja_connue"}', { status: 409 })
+      : undefined;
+
+  it.each([
+    ["opposition avant contrat, le CRM avait reçu", "envoye", true, false, "termine"],
+    ["opposition avant contrat, le CRM n'avait rien reçu", "envoye", false, false, "termine"],
+    ["effacement sous contrat, le CRM avait reçu", "contresigne", true, true, "suspendu"],
+    ["effacement sous contrat, le CRM n'avait rien reçu", "contresigne", false, true, "suspendu"],
+  ] as const)(
+    "remplacement sans réponse, puis %s : une seule fiche, close, sans nom",
+    async (_cas, contrat, recu, effacement, statut) => {
+      reglages({ CRM_SYNC_RESEAU_NOMS_ENABLED: "true" });
+      const p = await demande();
+      await passage();
+      await dossier(p.email, contrat);
+      avant = async (c) => {
+        if (recu) ranger(c);
+        throw new Error("coupure");
+      };
+      await passage();
+      avant = dejaConnue;
+      await opposer(p.email, effacement);
+      await passage();
+      expect(fiches()).toHaveLength(1);
+      expect(fiches()[0]).toMatchObject({ statut, prenom: null, nom: null });
+      await passage();
+      expect(envoyes).toEqual([]);
+    },
+  );
+
+  it("candidat connu, opposé, contrat déjà terminé : la fiche candidat est close", async () => {
+    reglages({ CRM_SYNC_RESEAU_NOMS_ENABLED: "true" });
+    const p = await demande();
+    await passage();
+    const id = await dossier(p.email, "contresigne");
+    await prisma.apporteurReseau.update({
+      where: { id },
+      data: { statut: "resilie", resilieAt: new Date("2026-12-20T10:00:00Z") },
+    });
+    await opposer(p.email);
+    await passage();
+    expect(fiches()).toHaveLength(1);
+    expect(fiches()[0]).toMatchObject({ statut: "termine", nom: null });
+  });
+
+  it("candidat connu par son nom, opposé sous contrat en cours : le nom ne reste pas au CRM", async () => {
+    reglages({ CRM_SYNC_RESEAU_NOMS_ENABLED: "true" });
+    const p = await demande();
+    await passage();
+    await dossier(p.email, "contresigne");
+    await opposer(p.email);
+    await passage();
+    expect(fiches()).toHaveLength(1);
+    expect(fiches()[0]).toMatchObject({ etape: "actif", prenom: null, nom: null });
+  });
+
+  it.each(["422", "ignore"])(
+    "premier envoi sans réponse, puis %s, puis opposition : la clôture part",
+    async (suite) => {
+      const p = await demande();
+      avant = async (c) => {
+        ranger(c);
+        throw new Error("coupure");
+      };
+      await passage();
+      avant = async () => (suite === "ignore" ? ok("ignore") : new Response("{}", { status: 422 }));
+      await passage();
+      avant = null;
+      await opposer(p.email);
+      await passage();
+      expect(fiches()[0]).toMatchObject({ statut: "termine", nom: null });
+    },
+  );
+
+  it("refusé dès le premier envoi (422), puis opposé : rien ne part", async () => {
+    const p = await demande();
+    avant = async () => new Response("{}", { status: 422 });
+    await passage();
+    avant = null;
+    await opposer(p.email);
+    await passage();
+    expect(envoyes).toEqual([]);
   });
 });

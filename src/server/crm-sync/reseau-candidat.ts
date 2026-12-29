@@ -251,11 +251,9 @@ export type VerdictCandidat =
   | { genre: "repris"; ligne: LigneSuivi; apporteurId: string }
   | { genre: "rien"; motif: MotifNonEnvoye };
 
-/** Le CRM a accusé, ou a pu recevoir (envoi resté sans réponse). */
+/** Le CRM a accusé, a pu recevoir (envoi resté sans réponse), ou garde sa fiche (« ignoré »). */
 const peutAvoirRecu = (l: LigneSuivi | undefined): boolean =>
-  !!l &&
-  (l.acquitteLe !== null ||
-    (l.dernierEssaiLe !== null && l.dernierCode !== "422" && l.dernierCode !== "200_ignore"));
+  !!l && (l.acquitteLe !== null || (l.dernierEssaiLe !== null && l.dernierCode !== "422"));
 
 const detailsDe = (d: Demande): Record<string, unknown> =>
   d.details && typeof d.details === "object" && !Array.isArray(d.details)
@@ -481,7 +479,8 @@ export async function evaluerCandidats(
       p.demandes.some((d) =>
         ficheDeTestProbable({ nom: lire(d.contactName), email: lire(d.contactEmail) }),
       );
-    const enCours = p.dossiers.some((d) => d.statut === "signe" || d.statut === "resilie");
+    // Même règle que les étapes du contrat : un contrat terminé n'est pas « en cours ».
+    const enCours = p.dossiers.some((d) => d.signeParSocieteAt !== null && d.statut === "signe");
     const suivi = fusionnerSuivis(
       p.demandes.flatMap((d) => {
         const s = suivisParDemande.get(d.id);
@@ -774,10 +773,12 @@ export async function balayerCandidatsReseau(maintenant: Date): Promise<BilanRes
         bilan.acquittes += 1;
         continue;
       }
+      // Un 422 n'efface pas un envoi plus ancien resté sans réponse, que le CRM a peut-être.
+      const peutEtreRecu = issue.genre === "refus" && peutAvoirRecu(v.ligne);
       await prisma.crmReseauCandidatSynchro.update({
         where: { id },
         data: {
-          dernierCode: issue.code.slice(0, 32),
+          dernierCode: peutEtreRecu ? "422_apres_envoi" : issue.code.slice(0, 32),
           ...(issue.genre === "refus" || issue.genre === "ignore"
             ? { empreinteRefusee: empreinte, refuseLe: new Date() }
             : {}),

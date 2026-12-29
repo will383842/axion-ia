@@ -12,6 +12,8 @@ export interface Remplacement {
   id: string;
   /** Un message portant `remplace_ref` est déjà parti sans réponse. */
   dejaTente: boolean;
+  /** Le CRM a accusé la fiche candidat : il tient donc une empreinte de cette personne. */
+  accuse: boolean;
 }
 
 export const referenceCandidat = (id: string): string => `site:candidat:${id}`;
@@ -77,7 +79,12 @@ export async function lireRemplacements(
       tentees.find((x) => x.clePersonne === f.emailHash) ??
       tentees.find((x) => !!f.submissionId && x.submissionId === f.submissionId) ??
       tentees.find((x) => !!x.clePersonne && anciens.get(f.id)?.includes(x.clePersonne));
-    if (l) resultat.set(f.id, { id: l.id, dejaTente: l.remplacementTenteLe !== null });
+    if (l)
+      resultat.set(f.id, {
+        id: l.id,
+        dejaTente: l.remplacementTenteLe !== null,
+        accuse: l.acquitteLe !== null,
+      });
   }
   return resultat;
 }
