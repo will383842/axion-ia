@@ -121,10 +121,12 @@ describe("statutSortieGeneration", () => {
 });
 
 describe("motifAnnulationHumain / relectureHumaineExigee", () => {
-  it.each(["Annulé manuellement par admin", "Campagne c1 annulée (mode=stop)", "review_rejected"])(
-    "motif humain : %s",
-    (m) => expect(motifAnnulationHumain(m)).toBe(true),
-  );
+  it.each([
+    "Annulé manuellement par admin",
+    "Campagne c1 annulée (mode=stop)",
+    "review_rejected",
+    "campagne_fermee : campagne annulée ou archivée",
+  ])("motif humain : %s", (m) => expect(motifAnnulationHumain(m)).toBe(true));
   it.each([null, undefined, "", "doublon de sujet", "Annulé : plan écarté", "report"])(
     "motif automatique ou absent : %s",
     (m) => expect(motifAnnulationHumain(m as never)).toBe(false),
