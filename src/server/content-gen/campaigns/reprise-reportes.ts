@@ -6,10 +6,8 @@ import { Queue } from "bullmq";
 import { prisma } from "@/lib/prisma";
 import { readContentGenConfig } from "@/server/actions/content-gen/_settings";
 import { debutJourParis } from "@/server/content-gen/plan-365/jour";
-import {
-  plafondGenerationEffectif,
-  type PolitiquesRelecture,
-} from "@/server/content-gen/quality/relecture-obligatoire";
+import { plafondArticlesDuJour } from "@/server/content-gen/queue/plafond-articles-jour";
+import type { PolitiquesRelecture } from "@/server/content-gen/quality/relecture-obligatoire";
 import { CONTENT_GEN_JOB_OPTIONS } from "@/server/content-gen/queue/job-options";
 import {
   lireReportesBudget,
@@ -26,7 +24,6 @@ import {
 import { countConsumedToday } from "@/server/content-gen/recovery/backlog-recovery";
 import {
   DEFAULT_DAILY_GENERATION_CAP,
-  resolveCapPerDay,
   type DailyGenerationCap,
 } from "@/server/content-gen/scheduler/anti-burst";
 
@@ -154,7 +151,7 @@ async function remettre(
       lireReportesBudget(debut),
       lireReveilsDuLendemain(debut),
     ]);
-    const cap = plafondGenerationEffectif({ maxPerDay: resolveCapPerDay(plafond) }, politiques);
+    const cap = plafondArticlesDuJour(plafond, politiques);
     // Créés avant aujourd'hui : déduits du jour par l'orchestrateur, ils prennent une place.
     // Créés aujourd'hui : déjà dans les consommés, ils n'en prennent pas une seconde.
     const aPlacer = (j: (typeof jobs)[number]) =>
