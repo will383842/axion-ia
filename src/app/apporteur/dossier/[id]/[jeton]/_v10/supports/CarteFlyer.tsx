@@ -1,8 +1,4 @@
-import {
-  BASE_MANROPE,
-  CHAMPS,
-  PAGE_FLYER,
-} from "@/features/apporteurs-reseau/supports/flyers-2027/modele";
+import { CHAMPS, PAGE_FLYER } from "@/features/apporteurs-reseau/supports/flyers-2027/modele";
 import type {
   DonneesFlyers,
   FlyerPourVue,
@@ -29,18 +25,17 @@ function ApercuVerso({
 }): React.JSX.Element {
   const { fondPerdu, largeur, hauteur } = PAGE_FLYER;
   const ligne = (
-    champ: { x: number; haut: number },
+    champ: { x: number; base: number; graisse: number; lettrageEm: number },
     corps: number,
     texte: string,
-    lettrage = 0,
   ): React.JSX.Element => (
     <text
       x={champ.x}
-      y={champ.haut + flyer.decalage + BASE_MANROPE * corps * PT_EN_MM}
+      y={champ.base}
       style={{
-        fill: "var(--color-fg)",
-        font: `800 ${corps * PT_EN_MM}px/1 var(--font-manrope, sans-serif)`,
-        letterSpacing: lettrage * corps * PT_EN_MM,
+        fill: "white",
+        font: `${champ.graisse} ${corps * PT_EN_MM}px/1 var(--font-manrope, sans-serif)`,
+        letterSpacing: champ.lettrageEm * corps * PT_EN_MM,
         whiteSpace: "pre",
       }}
     >
@@ -59,17 +54,12 @@ function ApercuVerso({
     >
       <image href={flyer.verso} width={largeur} height={hauteur} />
       {ligne(CHAMPS.nom, personne.corps.nom, personne.nom)}
-      {ligne(
-        CHAMPS.telephone,
-        personne.corps.telephone,
-        personne.telephone,
-        CHAMPS.telephone.lettrageEm,
-      )}
+      {ligne(CHAMPS.telephone, personne.corps.telephone, personne.telephone)}
       {personne.qr.map((r) => (
         <rect
           key={`${r.x}-${r.y}`}
           x={CHAMPS.qr.x + r.x}
-          y={CHAMPS.qr.haut + flyer.decalage + r.y}
+          y={CHAMPS.qr.haut + r.y}
           width={r.l}
           height={r.h}
           style={{ fill: "var(--color-fg)" }}

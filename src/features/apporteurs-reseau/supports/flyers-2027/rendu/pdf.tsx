@@ -19,7 +19,6 @@ import {
 import { cheminsQr } from "./qr";
 import { corpsDe, signesPoses } from "../corps";
 import {
-  BASE_MANROPE,
   CHAMPS,
   DOSSIER_PRIVE,
   PAGE_FLYER,
@@ -33,15 +32,22 @@ const PT = 72 / 25.4;
 const mm = (v: number): number => v * PT;
 const FAMILLE = "ManropeFlyer";
 const ENCRE = "rgb(26,24,21)";
+const BLANC = "rgb(255,255,255)";
 /** La zone des champs au verso (mm) : un calque de la page entière faisait ajouter une page au PDF. */
-const ZONE = { x: 30, y: 240, l: 175, h: 36 } as const;
+const ZONE = { x: 12, y: 234, l: 190, h: 34 } as const;
 let policePrete = false;
 
 function enregistrerPolice(): void {
   if (policePrete) return;
-  const src = join(process.cwd(), "public", "fonts", "Manrope-ExtraBold.ttf");
-  if (!existsSync(src)) throw new Error("police absente");
-  Font.register({ family: FAMILLE, fonts: [{ src, fontWeight: 800 }] });
+  const fonte = (nom: string, fontWeight: number) => {
+    const src = join(process.cwd(), "public", "fonts", nom);
+    if (!existsSync(src)) throw new Error("police absente");
+    return { src, fontWeight };
+  };
+  Font.register({
+    family: FAMILLE,
+    fonts: [fonte("Manrope-Bold.ttf", 700), fonte("Manrope-ExtraBold.ttf", 800)],
+  });
   policePrete = true;
 }
 
@@ -85,7 +91,7 @@ export async function rendreFlyerPdf(
             style={{
               position: "absolute",
               left: mm(ZONE.x - rogne),
-              top: mm(ZONE.y + flyer.decalage - rogne),
+              top: mm(ZONE.y - rogne),
               width: mm(ZONE.l),
               height: mm(ZONE.h),
             }}
@@ -93,13 +99,13 @@ export async function rendreFlyerPdf(
             <Svg
               width={mm(ZONE.l)}
               height={mm(ZONE.h)}
-              viewBox={`${mm(ZONE.x)} ${mm(ZONE.y + flyer.decalage)} ${mm(ZONE.l)} ${mm(ZONE.h)}`}
+              viewBox={`${mm(ZONE.x)} ${mm(ZONE.y)} ${mm(ZONE.l)} ${mm(ZONE.h)}`}
             >
               <Text
                 x={mm(CHAMPS.nom.x)}
-                y={mm(CHAMPS.nom.haut + flyer.decalage) + BASE_MANROPE * corps.nom}
-                fill={ENCRE}
-                style={{ fontFamily: FAMILLE, fontWeight: 800, fontSize: corps.nom }}
+                y={mm(CHAMPS.nom.base)}
+                fill={BLANC}
+                style={{ fontFamily: FAMILLE, fontWeight: CHAMPS.nom.graisse, fontSize: corps.nom }}
               >
                 {modele.nom}
               </Text>
@@ -108,8 +114,8 @@ export async function rendreFlyerPdf(
                   <Text
                     key={i}
                     x={mm(CHAMPS.telephone.x) + c.x}
-                    y={mm(CHAMPS.telephone.haut + flyer.decalage) + BASE_MANROPE * corps.telephone}
-                    fill={ENCRE}
+                    y={mm(CHAMPS.telephone.base)}
+                    fill={BLANC}
                     style={{ fontFamily: FAMILLE, fontWeight: 800, fontSize: corps.telephone }}
                   >
                     {c.signe}
@@ -120,7 +126,7 @@ export async function rendreFlyerPdf(
                 <Rect
                   key={`${r.x}-${r.y}`}
                   x={mm(q.x + r.x)}
-                  y={mm(q.haut + flyer.decalage + r.y)}
+                  y={mm(q.haut + r.y)}
                   width={mm(r.l)}
                   height={mm(r.h)}
                   fill={ENCRE}
