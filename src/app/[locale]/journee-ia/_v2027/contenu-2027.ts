@@ -67,9 +67,9 @@ export const CHEMIN = "/journee-ia";
 // ── Métadonnées (FICHE-SEO, tour 6) ─────────────────────────────────────────────────────────────────────────────────
 
 /** Partie propre du titre : le gabarit du site ajoute « · Axion-IA.com ». */
-export const TITRE_META = "Journée IA : audit et formation IA chez vous";
+export const TITRE_META = "Journée IA : audit et formation en entreprise";
 
-export const DESCRIPTION_META = `Journée IA chez vous : audit le matin, équipes formées l’après-midi. ${PRIX_HT}, remboursée si moins de ${SEUIL_HT} de gains identifiés par an (CGV 47.10).`;
+export const DESCRIPTION_META = `Journée IA dans votre entreprise : audit puis formation des équipes. ${PRIX_HT}, remboursée si moins de ${SEUIL_HT} de gains identifiés par an (CGV 47.10).`;
 
 export const OG_IMAGE_ALT = `Journée IA d’Axion-IA.com : ${PRIX_HT}, au moins ${SEUIL_HT} de gains identifiés par an, sinon la journée est remboursée sous conditions.`;
 
@@ -82,11 +82,11 @@ export const FIL = [
   { nom: "Journée IA", href: CHEMIN },
 ] as const;
 
-// ── Premier écran : titre, les deux portes d'entrée (audit, formation), promesse, prix, En bref ─────────────────────
+// ── Premier écran : titre, illustration, bouton, quatre cartes, En bref ────────────────────────────────────────────
 
 export const H1 = {
   /** Surtitre, dans le `h1`, au-dessus du titre. */
-  pre: "La Journée IA, chez vous",
+  pre: "La Journée IA, dans votre entreprise",
   avant: "En une journée, trouvez où ",
   accent: "gagner plus",
   apres: " et mettez vos équipes à l’IA.",
@@ -96,39 +96,59 @@ export const H1 = {
 export const PHRASE_AI_ACT =
   "Cette formation s’inscrit dans l’article 4 du règlement européen sur l’IA (AI Act).";
 
-/** Les deux portes d'entrée du premier écran. */
-export const PORTES = [
-  {
-    id: "porte-audit",
-    icone: "j-heures",
-    moment: "Le matin, l’audit",
-    accroche: "Vous travaillez plus. Il ne vous reste pas plus.",
-    texte:
-      "Nous regardons toute votre entreprise : ce qui la freine, ce qui lui coûte, ce qui peut lui rapporter plus.",
-    reglement: null,
-  },
-  {
-    id: "porte-formation",
-    icone: "j-equipe",
-    moment: "L’après-midi, la formation",
-    accroche: "Vous voulez vous mettre à l’IA, sans savoir par où commencer.",
-    texte: `Nous formons vos équipes à bien utiliser l’IA, jusqu’à ${PERSONNES_MAX} personnes, même si elles partent de zéro. Une attestation par personne, et vos règles d’usage écrites.`,
-    reglement: PHRASE_AI_ACT,
-  },
-] as const;
+/** La phrase courte du premier écran. */
+export const PHRASE_HERO =
+  "Le matin, l’audit de toute votre entreprise. L’après-midi, la formation de vos équipes.";
 
-/** La promesse : écrite UNE seule fois dans le corps visible (hors conditions et questions). */
-export const PROMESSE = `Au moins ${SEUIL_HT} de gains identifiés par an. Sinon, la journée est remboursée intégralement.`;
+/** La grande illustration du premier écran : texte alternatif et les deux étiquettes. */
+export const ILLUSTRATION = {
+  alt: `Le matin, l’audit : deux personnes examinent le tableau des outils dans votre atelier. L’après-midi, la formation : jusqu’à ${PERSONNES_MAX} personnes à une table, chacune avec son ordinateur et sa cocarde d’attestation.`,
+  matin: "Le matin, l’audit",
+  apresMidi: "L’après-midi, la formation",
+} as const;
 
 /** Une seule phrase, lue à voix haute et par les robots (`speakable` : `[data-en-bref]`). Ne répète pas la promesse. */
 export const EN_BREF = `La Journée IA, c’est Axion-IA.com dans vos locaux, partout en France, pour les entreprises, associations, collectivités et administrations : audit le matin, équipes formées l’après-midi. Elle coûte ${PRIX_HT} et son remboursement, sur demande écrite, est prévu sous conditions (CGV art. 47.10).`;
 
 export const PRIX_HERO = {
-  /** Lu par les lecteurs d'écran (le visuel est en deux lignes). */
-  phrase: `${PRIX_HT} la journée, dans vos locaux.`,
   petit: "la journée, dans vos locaux",
-  tamponAlt: "Sinon remboursée, sous conditions : voir les conditions de remboursement.",
 } as const;
+
+/** Les quatre cartes sous le premier écran. La première porte la seule promesse chiffrée de la page. */
+export const PILIERS = [
+  {
+    id: "p1",
+    icone: "j-euro",
+    gros: SEUIL_EUR,
+    court: "HT de gains identifiés par an, sinon remboursée",
+    long: null,
+    conditions: true,
+  },
+  {
+    id: "p2",
+    icone: "j-equipe",
+    gros: `Jusqu’à ${PERSONNES_MAX}`,
+    court: "personnes formées, attestation",
+    long: " par personne",
+    conditions: false,
+  },
+  {
+    id: "p3",
+    icone: "j-briques",
+    gros: "Le Bras droit IA",
+    court: "votre assistant intelligent",
+    long: ", pour gagner des heures chaque semaine",
+    conditions: false,
+  },
+  {
+    id: "p4",
+    icone: "j-bouclier",
+    gros: "Règles d’usage de l’IA",
+    court: "incluses",
+    long: " : des règles écrites, communes à toute l’équipe",
+    conditions: false,
+  },
+] as const;
 
 // ── Ce que nous regardons ───────────────────────────────────────────────────────────────────────────────────────────
 
@@ -151,41 +171,15 @@ export const REGARD = {
       detail: "servir plus de clients avec la même équipe, mieux facturer, mieux suivre.",
     },
   ],
+  alt: "Votre entreprise en coupe, service par service : chiffre d’affaires, marge, charges, heures, accueil, atelier et stock.",
   note: `Les ventes possibles vous sont présentées à part : elles ne comptent pas dans les ${SEUIL_EUR}.`,
 } as const;
 
-// ── Pour qui ────────────────────────────────────────────────────────────────────────────────────────────────────────
+// ── De l’artisan à la collectivité : la scène, un titre, une phrase ─────────────────────────────────────────────────
 
 export const POUR_QUI = {
   titre: { avant: "Que vous soyez seul ou que vous dirigiez ", accent: "plusieurs services" },
   alt: "Six structures côte à côte, de la boutique d’artisan aux immeubles de bureaux.",
-  profils: [
-    {
-      nom: "Artisan, commerçant, indépendant",
-      texte:
-        "Vos journées sont pleines. Votre compte, pas toujours. Nous cherchons ce qui peut vous laisser plus à la fin du mois.",
-    },
-    {
-      nom: "Dirigeant de PME",
-      texte:
-        "Votre entreprise grandit, et tout passe encore par vous. Nous regardons ce qui peut avancer sans vous attendre.",
-    },
-    {
-      nom: "Direction financière",
-      texte:
-        "Chaque gain identifié est chiffré en euros, avec son calcul. Vous pouvez tout vérifier.",
-    },
-    {
-      nom: "Ressources humaines",
-      texte:
-        "Vos équipes sont formées, même celles qui partent de zéro. Chacun reçoit une attestation, et vos règles d’usage sont écrites.",
-    },
-    {
-      nom: "Direction informatique",
-      texte:
-        "Nous partons de vos outils et de vos règles. Ce qui peut être confié à l’IA, et ce qui ne doit pas l’être, est écrit noir sur blanc.",
-    },
-  ],
   suite:
     "Et après la journée : formations, automatisations, accompagnement du dirigeant, sites et outils sur mesure. Vous choisissez la suite, nous pouvons la réaliser avec vous.",
 } as const;
@@ -244,6 +238,7 @@ export const DEROULE = {
       alt: "Deux personnes devant un grand panneau d’outils : l’audit de la journée, service par service, chez le client.",
       titre: "Le matin, l’audit.",
       inverse: false,
+      accroche: "Vous travaillez plus. Il ne vous reste pas plus.",
       texte:
         "Nous regardons toute votre entreprise avec vous, service par service. Et vos comptes, si vous le voulez.",
       exemple: {
@@ -257,7 +252,9 @@ export const DEROULE = {
       titre: "L’après-midi, la formation.",
       inverse: true,
       geant: { avant: "jusqu’à", nombre: String(PERSONNES_MAX), apres: "personnes" },
-      texte: `Vos équipes sont formées, jusqu’à ${PERSONNES_MAX} personnes, avec une attestation chacune.`,
+      accroche: "Vous voulez vous mettre à l’IA, sans savoir par où commencer.",
+      texte: `Nous formons vos équipes à bien utiliser l’IA, jusqu’à ${PERSONNES_MAX} personnes, même si elles partent de zéro. Une attestation par personne, et vos règles d’usage écrites.`,
+      reglement: PHRASE_AI_ACT,
       lien: { href: "/fr/formations", libelle: "Les formations IA en entreprise" },
     },
     {
@@ -340,11 +337,11 @@ export const BRAS_DROIT = {
   lien: { href: "/fr#bras-droit", libelle: "Voir le Bras droit IA" },
 } as const;
 
-// ── Qui vient chez vous (la carte est celle du site : membres publiés seulement) ────────────────────────────────────
+// ── Qui vient dans votre entreprise (la carte est celle du site : membres publiés seulement) ────────────────────────────────────
 
 export const QUI_VIENT = {
-  titre: { avant: "Qui vient chez ", accent: "vous" },
-  phrase: "Un spécialiste de l’équipe Axion-IA.com vient chez vous.",
+  titre: { avant: "Qui vient dans votre ", accent: "entreprise" },
+  phrase: "Un spécialiste de l’équipe Axion-IA.com vient dans votre entreprise.",
   lien: { href: "/fr/equipe#carte", libelle: "Voir l’équipe d’Axion-IA.com" },
 } as const;
 
@@ -362,7 +359,7 @@ const Q = "\u00a0?";
 export const FAQ_VISIBLES: ReadonlyArray<QuestionJournee> = [
   {
     q: `Qu’est-ce que la Journée IA${Q}`,
-    r: `La Journée IA est une journée d’Axion-IA.com dans vos locaux : l’audit de vos tâches le matin, la formation de jusqu’à ${PERSONNES_MAX} personnes l’après-midi, le point avec vous le soir, puis un rapport chiffré. Elle s’adresse aux entreprises, associations, collectivités et administrations, partout en France. Pour votre métier : l’IA par secteur.`,
+    r: `La Journée IA est une journée d’Axion-IA.com dans vos locaux : l’audit de toute votre entreprise le matin, la formation de jusqu’à ${PERSONNES_MAX} personnes l’après-midi, le point avec vous le soir, puis un rapport chiffré. Elle s’adresse aux entreprises, associations, collectivités et administrations, partout en France. Pour votre métier : l’IA par secteur.`,
     liens: [{ texte: "l’IA par secteur", href: "/fr/secteurs" }],
   },
   {
@@ -384,7 +381,7 @@ export const FAQ_VISIBLES: ReadonlyArray<QuestionJournee> = [
   },
   {
     q: `Que faut-il préparer pour la Journée IA${Q}`,
-    r: "Pour la Journée IA, tout se passe chez vous, avec vos outils habituels. Le matin, chaque service nous reçoit à son tour (la cartographie de l’entreprise) ; l’après-midi, les personnes formées travaillent sur leurs tâches. Rien ne part sans votre accord : vous fixez avec nous ce que l’on confie à l’IA.",
+    r: "Pour la Journée IA, tout se passe dans votre entreprise, avec vos outils habituels. Le matin, chaque service nous reçoit à son tour (la cartographie de l’entreprise) ; l’après-midi, les personnes formées travaillent sur leurs tâches. Rien ne part sans votre accord : vous fixez avec nous ce que l’on confie à l’IA.",
     liens: [{ texte: "la cartographie de l’entreprise", href: "/fr/cartographie" }],
   },
   {

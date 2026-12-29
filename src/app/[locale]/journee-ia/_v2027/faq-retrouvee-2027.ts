@@ -14,7 +14,7 @@ export const SUJET_FAQ_RETROUVEE_JOURNEE = "la Journée IA";
 export const FAQ_RETROUVEE_JOURNEE: ReadonlyArray<QuestionJournee> = [
   {
     q: `Comment calculez-vous les gains identifiés${Q}`,
-    r: "Les gains identifiés par la Journée IA sont une estimation sur une année pleine, pas un engagement de résultat. Pour chaque tâche retenue, le rapport compte les heures gagnées, valorisées au coût horaire que vous nous indiquez, les dépenses évitées et les erreurs évitées. Le coût des outils nécessaires est retiré. Conditions : CGV art. 47.10.",
+    r: "Les gains identifiés par la Journée IA sont une estimation sur une année pleine, pas un engagement de résultat. Pour chaque tâche retenue, le rapport compte les heures gagnées, valorisées au coût horaire que vous nous indiquez, les dépenses évitées et les erreurs évitées. Le coût des outils nécessaires est retiré. Chaque gain est chiffré en euros, avec son calcul : vous pouvez tout vérifier. Conditions : CGV art. 47.10.",
   },
   {
     q: `Combien de temps la Journée IA prend-elle à nos équipes${Q}`,
@@ -22,7 +22,7 @@ export const FAQ_RETROUVEE_JOURNEE: ReadonlyArray<QuestionJournee> = [
   },
   {
     q: `Que deviennent nos données pendant la Journée IA${Q}`,
-    r: "Pendant la Journée IA, rien ne part sans votre accord. Nous écrivons avec vous vos règles d’usage pendant la formation : ce que l’on confie à l’IA, et ce que l’on ne lui confie jamais, comme les données de vos clients ou les informations confidentielles. Ces règles restent chez vous, communes à toute l’équipe.",
+    r: "Pendant la Journée IA, rien ne part sans votre accord. Nous écrivons avec vous vos règles d’usage pendant la formation : ce que l’on confie à l’IA, et ce que l’on ne lui confie jamais, comme les données de vos clients ou les informations confidentielles. Nous partons de vos outils et de vos règles. Ces règles restent dans votre entreprise, communes à toute l’équipe.",
   },
   {
     q: `Nous utilisons déjà ChatGPT : que change la Journée IA${Q}`,

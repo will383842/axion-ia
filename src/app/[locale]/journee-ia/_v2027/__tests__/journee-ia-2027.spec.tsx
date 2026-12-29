@@ -89,7 +89,7 @@ describe("rendu du corps", () => {
     const html = await rendu();
     expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
     const h1 = texteDe(html.match(/<h1[\s\S]*?<\/h1>/)![0]).replace(/\s+/g, " ");
-    expect(h1).toContain("La Journée IA, chez vous");
+    expect(h1).toContain("La Journée IA, dans votre entreprise");
     expect(h1).toContain("En une journée, trouvez où gagner plus et mettez vos équipes à l’IA.");
     expect(html).toContain('data-refonte="2027"');
     expect(html).toContain('data-page="journee-ia"');
@@ -103,7 +103,7 @@ describe("rendu du corps", () => {
     const t = texteDe(sansLibelleSiege(html)).replace(/\s+/g, " ");
     expect(sansPrixEnDur(trouverInterdits(t))).toEqual([]);
     expect(t).not.toMatch(/williams/i);
-    expect(t).toContain("Un spécialiste de l’équipe Axion-IA.com vient chez vous.");
+    expect(t).toContain("Un spécialiste de l’équipe Axion-IA.com vient dans votre entreprise.");
     expect(t).not.toMatch(/1[\s\u00a0\u202f]?690|outre-mer|étranger/i);
   });
 
@@ -153,20 +153,21 @@ describe("rendu du corps", () => {
     }
   });
 
-  it("ordre des sections validé le 29/12 : regard, pour qui, journée, ce qui reste, qui vient, prix, questions", async () => {
+  it("ordre des sections (dessin en ligne, REFONTE-434) : haut, entreprise, Bras droit, gains, déroulé, avant, structures, qui vient, questions", async () => {
     // La feuille de la page est écrite dans le HTML (`<style>`, en tête) : la position se mesure sur le balisage.
     const html = (await rendu()).replace(/<style[\s\S]*?<\/style>/g, "");
     const ordre = [
       "journee-ia",
       "regard",
-      "pour-qui",
-      "deroule",
-      "gains",
       "bras-droit",
-      "qui-vient",
+      "gains",
+      "deroule",
       "avant",
       "conditions",
+      "structures",
+      "qui-vient",
       "faq",
+      "autres-questions",
       "appel-final",
     ].map((id) => html.indexOf(` id="${id}"`));
     expect(ordre.every((i) => i >= 0)).toBe(true);
@@ -279,8 +280,8 @@ describe("textes validés le 29/12/2026", () => {
       .replace(/<details class="repli" id="conditions">[\s\S]*?<\/details>/, " ")
       .replace(/<section class="band faq"[\s\S]*?<\/section>/, " ");
     const t = texteDe(corps.slice(0, corps.indexOf("data-faq-retrouvee"))).replace(/\s+/g, " ");
-    expect(t.match(/remboursée intégralement/g)).toHaveLength(1);
-    expect(t.match(/Au moins 10 000 € HT de gains identifiés par an/g)).toHaveLength(1);
+    expect(t.match(/10 000 € HT de gains identifiés par an, sinon remboursée/g)).toHaveLength(1);
+    expect(t).not.toMatch(/Au moins 10 000 €|remboursée intégralement/);
     expect(await plat()).toContain("elles ne comptent pas dans les 10 000 €.");
   });
 
@@ -301,7 +302,9 @@ describe("textes validés le 29/12/2026", () => {
 
   it("AI Act : bloc formation et question, jamais dans le titre ni les métadonnées", async () => {
     const html = await rendu();
-    expect(html.match(/<li id="porte-formation"[\s\S]*?<\/li>/)![0]).toContain("(AI Act)");
+    expect(html.match(/<article class="chap inv" id="aprem"[\s\S]*?<\/article>/)![0]).toContain(
+      "(AI Act)",
+    );
     expect(FAQ_RETROUVEE_JOURNEE.some((f) => f.r.includes(contenu.PHRASE_AI_ACT))).toBe(true);
     const horsTexte = [
       contenu.TITRE_META,
@@ -369,22 +372,28 @@ describe("finition visuelle (22/12/2026)", () => {
   const PUBLIC = resolve(DOSSIER, "../../../../../public/refonte/pages");
   const feuille = readFileSync(resolve(PUBLIC, "journee-ia.css"), "utf8");
 
-  it("titre à mot d'accent ; promesse : le montant reste d'un seul tenant (garde des prix publics)", async () => {
+  it("titre à mot d'accent souligné ; la carte brique garde le montant d'un seul tenant", async () => {
     const html = await rendu();
     const h1 = html.match(/<h1[\s\S]*?<\/h1>/)![0];
-    expect(h1).toContain(`<em class="acc">${contenu.H1.accent}</em>`);
-    const promesse = html.match(/<p class="promesse">[\s\S]*?<\/p>/)![0];
-    expect(promesse).toContain(contenu.PROMESSE);
+    expect(h1).toContain(`<span class="soul"><em class="acc">${contenu.H1.accent}</em><svg`);
+    expect(html).toContain(`<b>${contenu.SEUIL_EUR}</b>`);
   });
 
-  it("tampon : fichier coloré (une image ne reçoit pas currentColor), chargé sans attente", async () => {
-    const svg = readFileSync(resolve(PUBLIC, "journee-ia/tampon.svg"), "utf8");
-    expect(svg).not.toContain("currentColor");
-    // La couleur de marque (brique de la charte) est écrite dans le fichier, pas héritée.
-    expect(svg).toMatch(/fill="#[0-9a-f]{6}"|stroke="#[0-9a-f]{6}"/);
+  it("haut illustré (REFONTE-434) : image prioritaire aux deux cadrages, prix sur l'image, plus de sceau", async () => {
     const html = await rendu();
-    const tampon = html.match(/<a class="tampon"[\s\S]*?<\/a>/)![0];
-    expect(tampon).not.toContain('loading="lazy"');
+    const image = html.match(/<picture>[\s\S]*?<\/picture>/)![0];
+    expect(image).toContain("hero-journee-m.svg");
+    expect(image).toContain("hero-journee-d.svg");
+    expect(image).toMatch(/fetchpriority="high"/i);
+    expect(image).not.toContain('loading="lazy"');
+    expect(image).not.toContain('alt=""');
+    for (const f of ["hero-journee-d.svg", "hero-journee-m.svg"]) {
+      expect(readFileSync(resolve(PUBLIC, "journee-ia", f), "utf8")).toContain("<svg");
+    }
+    const prix = html.match(/<p class="hj-prix">[\s\S]*?<\/p>/)![0];
+    expect(prix).toContain(contenu.PRIX_HT);
+    expect(html).not.toContain('class="tampon"');
+    expect(html).toContain("/refonte/pages/accueil/visuels/dir-a/hero-d.svg");
   });
 
   it("renvois « * » en ligne (jamais seuls en début de ligne), contour de focus lisible sur fond sombre", () => {
