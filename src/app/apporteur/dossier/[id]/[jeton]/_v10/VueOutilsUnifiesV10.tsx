@@ -178,7 +178,7 @@ export function VueOutilsUnifiesV10({
         />
       </Bloc>
 
-      <Bloc fond="sable">
+      <Bloc fond="blanc">
         <details className="group">
           <summary className="focus-visible:outline-terracotta flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-3 text-[20px] font-extrabold focus-visible:outline-2 focus-visible:outline-solid [&::-webkit-details-marker]:hidden">
             {T.textes}
@@ -188,12 +188,14 @@ export function VueOutilsUnifiesV10({
             {textes.map((t) => (
               <div key={t.cle} className="grid gap-2" data-texte-outil="">
                 <h3 className="text-[18px] font-bold">{t.libelle}</h3>
-                <p className={`${CHAMP} bg-paper whitespace-pre-line`}>{t.texte}</p>
-                <BoutonCopierKit
-                  {...copie}
-                  texte={t.texte}
-                  nom={`${TEXTES_OUTILS.copier} : ${t.libelle}`}
-                />
+                <p className={`${CHAMP} whitespace-pre-line`}>{t.texte}</p>
+                <div className="flex flex-wrap gap-2">
+                  <BoutonCopierKit
+                    {...copie}
+                    texte={t.texte}
+                    nom={`${TEXTES_OUTILS.copier} : ${t.libelle}`}
+                  />
+                </div>
               </div>
             ))}
           </div>
@@ -225,11 +227,13 @@ export function VueOutilsUnifiesV10({
           <h2 className={TITRE}>{T.page}</h2>
           <p className="text-[18px] leading-relaxed">{T.pagePhrase}</p>
           <textarea readOnly rows={4} value={textePage} aria-label={T.page} className={CHAMP} />
-          <BoutonCopierKit
-            {...copie}
-            texte={textePage}
-            nom={`${TEXTES_OUTILS.copier} : ${T.page}`}
-          />
+          <div className="flex flex-wrap gap-2">
+            <BoutonCopierKit
+              {...copie}
+              texte={textePage}
+              nom={`${TEXTES_OUTILS.copier} : ${T.page}`}
+            />
+          </div>
           <a href={`${base}/ma-page`} className={`${CLAIR} self-start`}>
             {T.pageLien}
           </a>
