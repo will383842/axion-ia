@@ -270,9 +270,12 @@ describe("Accueil V10 : premier jour", () => {
     process.env.APPORTEUR_ESPACE_DEMARRAGE_ENABLED = "true";
     expect(principal(await rendre())).not.toContain("data-bien-demarrer");
   });
-  it("le bloc « Pour démarrer » (DS-26) reste en tête, avant les raccourcis", async () => {
+  it("le bloc « Pour démarrer » (DS-26) vient après « Déclarer ma première entreprise », avant les raccourcis", async () => {
     const html = principal(await rendre());
     expect(html).toContain("data-pour-demarrer");
+    expect(html.indexOf("Déclarer ma première entreprise")).toBeLessThan(
+      html.indexOf("data-pour-demarrer"),
+    );
     expect(html.indexOf("data-pour-demarrer")).toBeLessThan(html.indexOf("data-premier-jour-v10"));
   });
   it("une seule action pleine en brique dans l'état premier jour", async () => {

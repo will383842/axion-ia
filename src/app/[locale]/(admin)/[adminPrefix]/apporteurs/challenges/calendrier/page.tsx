@@ -158,6 +158,7 @@ export default async function CalendrierPage({
             Le oui vaut pour ce challenge, ce règlement et cette date. Si le challenge change, ou si
             le jour passe, rien n’est publié.
           </p>
+          <p>Aucun e-mail d’annonce ne part : décidez-le ensuite sur la fiche du challenge.</p>
           {brouillons.length === 0 ? <p>Aucun brouillon à programmer.</p> : null}
           {brouillons.map(({ c, empreinte }) => (
             <AdminCard key={c.id}>

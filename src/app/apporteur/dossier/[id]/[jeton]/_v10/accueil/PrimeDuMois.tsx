@@ -17,8 +17,7 @@ import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteu
 
 import { LienInerte } from "../../_vues/LienInerte";
 import { lienDocument, type ContexteEspace } from "../../_vues/contexte";
-import { Carte } from "../blocs/Carte";
-import { EnTeteSection } from "../blocs/EnTeteSection";
+import { Trophee } from "../blocs/dessins";
 import { TEXTES_ACCUEIL_V10 as T } from "../textes-v10/accueil";
 import { TEXTES_CHALLENGE_V10 as C } from "../textes-v10/challenge";
 
@@ -40,23 +39,24 @@ function Prime({ vue, contexte }: { vue: VueEncartChallenge; contexte: ContexteE
   const p = phrasesDeLEncart(vue);
   const href = lienDocument(contexte, `/challenge/reglement/${vue.id}`);
   return (
-    <section className="mt-8" data-prime-du-mois="">
-      <EnTeteSection titre={vue.titre} />
-      <Carte className="mt-3">
-        <p className="text-fg text-[18px] leading-relaxed">{p.principale}</p>
-        <p className="text-fg-soft mt-2 text-[18px] leading-relaxed">
+    <section className="mt-3.5" data-prime-du-mois="">
+      <div className="sb-bloc" data-fond="safran">
+        <Trophee />
+        <h2 className="max-w-[75%] font-extrabold">{vue.titre}</h2>
+        <p className="max-w-[60rem] leading-relaxed">{p.principale}</p>
+        <p className="max-w-[60rem] leading-relaxed">
           {vue.acceptationRequise ? `${C.rassuranceAccord} ${C.accordDemande}` : p.rassurance}
         </p>
         {href ? (
-          <a href={href} className={`${LIEN_LIGNE} mt-2`}>
+          <a href={href} className={`${LIEN_LIGNE} self-start`}>
             {T.lireReglement} →
           </a>
         ) : (
-          <p className="mt-2 py-2 text-[18px] font-bold">
+          <p className="py-2 font-bold">
             <LienInerte texte={T.lireReglement} />
           </p>
         )}
-      </Carte>
+      </div>
     </section>
   );
 }
