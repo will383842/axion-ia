@@ -6,6 +6,7 @@ import { apparenceCarte } from "@/features/apporteurs-reseau/carte-visite-palett
 import { lienDocument, type ContexteEspace } from "../../_vues/contexte";
 import { LienInerte } from "../../_vues/LienInerte";
 import { qrEnDonnees, Recto, Verso } from "../../_vues/VueSupports";
+import { Bloc } from "../blocs/Bloc";
 import { Carte } from "../blocs/Carte";
 import { EnTeteSection } from "../blocs/EnTeteSection";
 import { Icone } from "../icones";
@@ -20,7 +21,7 @@ export interface DonneesCarte {
 }
 
 const BOUTON =
-  "border-terracotta text-terracotta-deep inline-flex min-h-[56px] items-center gap-2 rounded-xl border-2 px-5 text-[18px] font-bold";
+  "border-terracotta text-terracotta-deep inline-flex min-h-[56px] items-center gap-2 rounded-full border-2 bg-paper px-5 text-[18px] font-bold";
 
 /**
  * La carte de visite : aperçu recto/verso (empilés sous 768 px, côte à côte au-dessus), mention, trois PDF de
@@ -56,28 +57,30 @@ export async function CarteDeVisite({
     ["complet", T.carte.complet_pdf],
   ] as const;
   return (
-    <section id="ma-carte" aria-labelledby="titre-carte" className="mt-10 scroll-mt-20">
+    <section id="ma-carte" aria-labelledby="titre-carte" className="sb-ancre mt-8">
       <EnTeteSection id="titre-carte" titre={T.carte.titre} phrase={T.carte.phrase} />
-      <div
-        data-apercu-carte=""
-        aria-label={T.carte.apercu}
-        className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-2"
-      >
-        <figure>
-          <figcaption className="mb-2 text-[18px] font-bold">{T.carte.recto}</figcaption>
-          <Recto m={modele} />
-        </figure>
-        <figure>
-          <figcaption className="mb-2 text-[18px] font-bold">{T.carte.verso}</figcaption>
-          <Verso m={modele} qr={qr} />
-        </figure>
-      </div>
+      <Bloc fond="safran" className="mt-4">
+        <div
+          data-apercu-carte=""
+          aria-label={T.carte.apercu}
+          className="grid grid-cols-1 gap-5 md:grid-cols-2"
+        >
+          <figure>
+            <figcaption className="mb-2 text-[18px] font-bold">{T.carte.recto}</figcaption>
+            <Recto m={modele} />
+          </figure>
+          <figure>
+            <figcaption className="mb-2 text-[18px] font-bold">{T.carte.verso}</figcaption>
+            <Verso m={modele} qr={qr} />
+          </figure>
+        </div>
+      </Bloc>
       <p className="text-fg-soft mt-3 text-[18px]">{T.carte.sansPhoto}</p>
 
       {contexteCarte.accordPage !== "n" ? (
         <p className="text-fg-soft mt-3 text-[18px]">{T.carte.mentionVerrou}</p>
       ) : ctx.mode === "console" ? null : (
-        <form method="get" className="mt-4">
+        <form method="get" action="#ma-carte" className="mt-4">
           {q ? <input type="hidden" name="q" value={q} /> : null}
           <Carte>
             <fieldset>
@@ -106,7 +109,7 @@ export async function CarteDeVisite({
         </form>
       )}
 
-      <div className="mt-6">
+      <Bloc fond="peche" className="mt-6">
         <h3 className="text-fg text-[22px] font-extrabold">{T.carte.telecharger}</h3>
         <p className="text-fg-soft mt-1 text-[18px]">{T.carte.pdfAide}</p>
         <ul className="mt-3 flex flex-wrap gap-3">
@@ -128,7 +131,7 @@ export async function CarteDeVisite({
             );
           })}
         </ul>
-      </div>
+      </Bloc>
 
       <details
         data-guide-impression=""

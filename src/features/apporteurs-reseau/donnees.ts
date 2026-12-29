@@ -256,6 +256,8 @@ export interface PieceVue {
   motif: string | null;
   nomFichier: string;
   deposeeAt: Date;
+  /** Fin de validité d'une attestation de vigilance acceptée. */
+  expireAt?: Date | null;
 }
 
 export interface DossierVue {
@@ -326,6 +328,7 @@ export async function lireDossier(apporteurId: string): Promise<DossierVue | nul
           motif: true,
           nomFichier: true,
           deposeeAt: true,
+          expireAt: true,
         },
       },
     },

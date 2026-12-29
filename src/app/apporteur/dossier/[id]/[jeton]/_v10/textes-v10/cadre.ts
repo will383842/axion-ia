@@ -11,7 +11,9 @@ export const TEXTES_CADRE = {
   aide: "Aide",
   /** Les noms que les e-mails citent déjà : le nouvel espace s'aligne sur eux. */
   mesDocuments: "Mes documents",
+  maPhoto: "Ma photo : la changer",
   challenge: "Challenge",
+  photo: "Ma photo",
   autresPages: "Autres pages de l'espace",
   /** Barre du bas (téléphone) : cinq cases, un mot chacune (P0-3). */
   barre: {

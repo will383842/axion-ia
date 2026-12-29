@@ -1,16 +1,18 @@
 import type { DeclarationVue } from "@/features/apporteurs-reseau/declaration-entreprise";
 import type { EtatDeclaration } from "@/features/apporteurs-reseau/declaration-regles";
 import type { CommissionDeLaPresentation } from "@/features/apporteurs-reseau/prestation-presentation";
+import { TEXTES_VERIFICATION } from "@/features/apporteurs-reseau/textes-verification";
 
 import { BlocLienReservation } from "../../BlocLienReservation";
-import {
-  SEUIL_PASTILLE_ORANGE_JOURS,
-  TEXTES_DECLARATION,
-  texteEtatAvecReste,
-} from "../../textes-declaration";
-import { PastilleInitiales } from "../blocs/PastilleInitiales";
+import { SEUIL_PASTILLE_ORANGE_JOURS, TEXTES_DECLARATION } from "../../textes-declaration";
+import { texteEtatAvecResteV10 } from "../textes-v10/etats";
+import { DateCalendrier } from "../blocs/DateCalendrier";
+import { BoutonDeclarer } from "../declarer/BoutonDeclarer";
+import { Facade } from "../blocs/dessins";
+import { initiales } from "../blocs/PastilleInitiales";
 import { Icone, type NomIcone } from "../icones";
 import { TEXTES_ENTREPRISES as T } from "../textes-v10/entreprises";
+import type { FiltreEntreprises } from "./BandeResume";
 
 /** La forme de l'état (icône) : le mot est toujours écrit à côté, la couleur ne porte jamais seule. */
 const FORME: Record<EtatDeclaration, NomIcone | null> = {
@@ -33,6 +35,12 @@ const date = (d: Date) =>
     timeZone: "Europe/Paris",
   });
 
+/** « 9 » et « décembre 2026 », pour la feuille de calendrier. */
+const jourEtMois = (d: Date) => {
+  const [jour = "", ...reste] = date(d).split(" ");
+  return { jour, mois: reste.join(" ") };
+};
+
 /** Un montant ENREGISTRÉ (en centimes) écrit en euros : une mise en forme, jamais un calcul. */
 const euros = (cents: number) =>
   `${(cents / 100).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
@@ -44,19 +52,28 @@ const euros = (cents: number) =>
  */
 export function CarteEntreprise({
   declaration: d,
+  groupe,
   contratDepuis2_8,
   commissions,
+  enExamen = false,
   lienReservation,
   prenomApporteur,
   completer,
   ouverte = false,
+  redeclarer,
 }: {
+  /** L'apporteur lui-même : de quoi poser « Déclarer » sur une entreprise de nouveau disponible. */
+  redeclarer?: { id: string; jeton: string } | undefined;
   declaration: DeclarationVue;
+  /** Le groupe de la liste qui porte la carte : il donne son fond. */
+  groupe?: FiltreEntreprises | "indisponibles";
   contratDepuis2_8: boolean;
-  /** Les commissions ENREGISTRÉES de cette déclaration (groupe « Terminées » seulement). */
+  /** Les commissions ENREGISTRÉES de cette déclaration (« Réservées et confirmées », « Terminées »). */
   commissions?: ReadonlyArray<
     Pick<CommissionDeLaPresentation, "montantCents" | "statut" | "suspendue">
   >;
+  /** L'équipe examine cette vente : la commission due se montre sans coche, avec la même phrase que « Mes commissions ». */
+  enExamen?: boolean;
   /** Lien personnel de réservation (déclaration réservée, interrupteur allumé) : bloc réemployé tel quel. */
   lienReservation?: string | undefined;
   prenomApporteur: string;
@@ -68,7 +85,10 @@ export function CarteEntreprise({
   const indisponible = d.etat === "non_disponible";
   const forme = FORME[d.etat];
   // La MÊME phrase que « Vos déclarations » de l'espace actuel (jours restants calculés côté serveur).
-  const phrase = texteEtatAvecReste(d.etat, d.jusquAu, d.joursRestants, date, d.rendezVousPris);
+  // De nouveau disponible (file d'attente, art. 3.5) : la date lue du serveur remplace « En attente ».
+  const phrase = d.redeclarableJusquAu
+    ? TEXTES_DECLARATION.deNouveauDisponible(date(d.redeclarableJusquAu))
+    : texteEtatAvecResteV10(d.etat, d.jusquAu, d.joursRestants, date, d.rendezVousPris);
   const orange =
     d.etat === "reservee" &&
     d.joursRestants != null &&
@@ -76,25 +96,42 @@ export function CarteEntreprise({
   // Un montant n'est écrit que pour « due » et « versée », distinguées ; tout autre statut est écrit
   // en toutes lettres, sans montant.
   const lignesCommission = (commissions ?? []).flatMap((c) => {
-    if (c.suspendue) return [{ texte: T.commissionSuspendue, montant: false }];
+    if (c.suspendue) return [{ texte: T.commissionSuspendue, montant: false, acquis: false }];
     if (c.statut === "due" || c.statut === "versee") {
       if (c.montantCents === null) return [];
       const m = euros(c.montantCents);
       return [
-        { texte: c.statut === "due" ? T.commissionDue(m) : T.commissionVersee(m), montant: true },
+        c.statut === "due"
+          ? { texte: T.commissionDue(m), montant: true, acquis: !enExamen }
+          : { texte: T.commissionVersee(m), montant: true, acquis: true },
       ];
     }
     const t = T.commissionSansMontant[c.statut];
-    return t ? [{ texte: t, montant: false }] : [];
+    return t ? [{ texte: t, montant: false, acquis: false }] : [];
   });
+  if (lignesCommission.some((l) => l.montant && !l.acquis))
+    lignesCommission.push({
+      texte: TEXTES_VERIFICATION.enCoursSansDate,
+      montant: false,
+      acquis: false,
+    });
+  const fond = groupe === "protegees" ? "blanc" : groupe === "suivre" ? "peche" : "sable";
+  // Décor seulement (`aria-hidden`) : la phrase de la carte dit déjà la date ou les jours.
+  const fin =
+    (d.etat === "expiree" || d.etat === "terminee") && d.jusquAu ? jourEtMois(d.jusquAu) : null;
+  const jours = d.etat === "reservee" && !d.rendezVousPris ? d.joursRestants : null;
   return (
-    <li data-carte={d.id} className="list-none">
+    <li id={`ent-${d.id}`} data-carte={d.id} className="min-w-0 scroll-mt-[72px] list-none">
       <details
         {...(ouverte ? { open: true } : {})}
-        className={`group border-border rounded-2xl border ${indisponible ? "bg-bg text-fg-soft" : "bg-paper text-fg"}`}
+        data-fond={fond}
+        className={`group rounded-2xl ${indisponible ? "text-fg-soft" : ""}`}
       >
         <summary className="focus-visible:outline-terracotta flex min-h-[48px] cursor-pointer list-none flex-wrap items-start gap-x-3 rounded-2xl p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid sm:flex-nowrap [&::-webkit-details-marker]:hidden">
-          <PastilleInitiales nom={d.denomination} />
+          <Facade
+            initiales={initiales(d.denomination)}
+            ton={groupe === "protegees" ? "vert" : groupe === "suivre" ? "brique" : "neutre"}
+          />
           <span className="min-w-0 flex-1">
             <span className="block text-[18px] font-bold break-words">{d.denomination}</span>
             <span className="text-fg-soft mt-1 flex items-start gap-2 text-[18px] font-semibold">
@@ -110,13 +147,30 @@ export function CarteEntreprise({
                 {phrase}
               </span>
             </span>
+            {jours != null && jours > 0 ? (
+              <span aria-hidden="true" data-jours="" className="sb-jours">
+                <b>{jours}</b>
+                {T.jours(jours)}
+              </span>
+            ) : null}
+            {fin ? (
+              <span aria-hidden="true" className="mt-2 block">
+                <DateCalendrier
+                  entete={d.etat === "expiree" ? T.expireeLe : T.termineeLe}
+                  jour={fin.jour}
+                  mois={fin.mois}
+                  ton="safran"
+                  petite
+                />
+              </span>
+            ) : null}
             {lignesCommission.map((l, i) => (
               <span
                 key={i}
-                className={`${l.montant ? "text-sage" : "text-fg-soft"} mt-1 flex items-center gap-2 text-[18px] font-bold`}
+                className={`${l.acquis ? "text-sage" : "text-fg-soft"} mt-1 flex items-center gap-2 text-[18px] font-bold`}
               >
-                {l.montant ? <Icone nom="coche" taille={18} /> : null}
-                <span className={l.montant ? "whitespace-nowrap" : undefined}>{l.texte}</span>
+                {l.acquis ? <Icone nom="coche" taille={18} className="shrink-0" /> : null}
+                <span className={l.montant ? "sm:whitespace-nowrap" : undefined}>{l.texte}</span>
               </span>
             ))}
           </span>
@@ -124,8 +178,13 @@ export function CarteEntreprise({
             {lienReservation ? T.voirLienEtDetail : T.voirDetail}
           </span>
         </summary>
-        <div className="text-fg-soft border-border space-y-1 border-t px-4 py-3 text-[18px]">
+        <div className="bg-paper text-fg-soft space-y-1 rounded-b-2xl px-4 py-3 text-[18px]">
           <p>{T.declareeLe(date(d.recueAt))}</p>
+          {d.siret ? (
+            <p>
+              {T.siret} {d.siret.replace(/^(\d{3})(\d{3})(\d{3})/, "$1 $2 $3 ")}
+            </p>
+          ) : null}
           {d.prestation && !contratDepuis2_8 && !d.sansRealisation ? (
             <p>
               {d.prestation.etat === "realisee"
@@ -148,6 +207,16 @@ export function CarteEntreprise({
           {completer}
         </div>
       </details>
+      {d.redeclarableJusquAu && redeclarer && d.siret ? (
+        <div className="mt-2">
+          <BoutonDeclarer
+            id={redeclarer.id}
+            jeton={redeclarer.jeton}
+            siret={d.siret}
+            denomination={d.denomination}
+          />
+        </div>
+      ) : null}
     </li>
   );
 }

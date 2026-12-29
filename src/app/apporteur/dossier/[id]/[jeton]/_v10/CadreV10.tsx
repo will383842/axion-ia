@@ -69,6 +69,16 @@ const OMBRE_PANNEAU =
   "shadow-[0_1px_2px_color-mix(in_srgb,var(--color-mocha)_25%,transparent),0_10px_20px_-8px_color-mix(in_srgb,var(--color-mocha)_30%,transparent),0_26px_48px_-18px_color-mix(in_srgb,var(--color-mocha)_55%,transparent)]";
 const DEGRADE_PANNEAU =
   "bg-[linear-gradient(165deg,var(--color-mocha-soft),var(--color-mocha)_52%,var(--color-ink))]";
+/** Feuille « Plus » : le fond de chaque tuile, et la couleur de texte lisible dessus. */
+const FOND_PLUS: Partial<Record<Onglet, string>> = {
+  mapage: "bg-terracotta text-white",
+  supports: "bg-[var(--color-pep-jaune-clair)] text-ink",
+  factures: "bg-[var(--color-pep-peche)] text-ink",
+  challenge: "bg-mocha text-mocha-fg",
+  documents: "bg-terracotta-soft text-fg",
+  stats: "bg-[var(--color-pep-vert-soft)] text-fg",
+};
+const FOND_PLUS_DEFAUT = "bg-sand text-fg";
 const DEGRADE_BRIQUE =
   "bg-[linear-gradient(135deg,var(--color-terracotta-deep),var(--color-terracotta)_60%)]";
 /** Le fond de la tuile et la couleur de l'icône, par rubrique (barre latérale). */
@@ -151,7 +161,7 @@ function Deconnexion({ id, jeton, surMocha }: { id: string; jeton: string; surMo
         className={`flex cursor-pointer list-none items-center gap-3 rounded-xl text-[18px] font-semibold [&::-webkit-details-marker]:hidden ${
           surMocha
             ? "text-mocha-fg-muted min-h-[48px] px-2 hover:bg-white/10"
-            : "text-fg-soft hover:bg-sand min-h-[48px] px-3"
+            : "text-terracotta-deep hover:bg-sand min-h-[48px] px-1 underline underline-offset-4"
         }`}
       >
         {surMocha ? (
@@ -164,10 +174,10 @@ function Deconnexion({ id, jeton, surMocha }: { id: string; jeton: string; surMo
         {T.deconnexion}
       </summary>
       <div
-        className={`mt-2 rounded-xl p-4 max-[239px]:p-2 ${surMocha ? "bg-white/10" : "bg-paper border-border border"}`}
+        className={`mt-2 rounded-xl p-4 max-[239px]:p-2 ${surMocha ? "bg-white/10" : "bg-mocha text-mocha-fg"}`}
       >
         <p className="text-[18px] font-bold">{T.deconnexionQuestion}</p>
-        <p className={`mt-1 text-[18px] ${surMocha ? "text-mocha-fg-muted" : "text-fg-soft"}`}>
+        <p className={`mt-1 text-[18px] ${surMocha ? "text-mocha-fg-muted" : ""}`}>
           {T.deconnexionExplication}
         </p>
         <form action={seDeconnecterAction} className="mt-3">
@@ -175,7 +185,7 @@ function Deconnexion({ id, jeton, surMocha }: { id: string; jeton: string; surMo
           <input type="hidden" name="jeton" value={jeton} />
           <button
             type="submit"
-            className="border-border text-fg bg-paper focus-visible:outline-terracotta inline-flex min-h-[48px] cursor-pointer items-center rounded-xl border px-5 text-[18px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid max-[239px]:px-3"
+            className={`focus-visible:outline-terracotta inline-flex min-h-[48px] cursor-pointer items-center rounded-full px-5 text-[18px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid max-[239px]:px-3 ${surMocha ? "border-border text-fg bg-paper border" : "text-ink bg-[var(--color-pep-safran)]"}`}
           >
             {T.deconnexionConfirmer}
           </button>
@@ -261,6 +271,20 @@ function LienBarre({ c }: { c: CaseBarre }) {
   );
 }
 
+/** La photo du panneau : un lien vers « Ma photo » quand il y en a un. */
+function PhotoLien({ href, ...photo }: { href: string | null } & Parameters<typeof PhotoCadre>[0]) {
+  if (href === null) return <PhotoCadre {...photo} />;
+  return (
+    <a
+      href={href}
+      aria-label={T.maPhoto}
+      className="focus-visible:outline-terracotta shrink-0 rounded-full focus-visible:outline-2 focus-visible:outline-solid"
+    >
+      <PhotoCadre {...photo} />
+    </a>
+  );
+}
+
 /** Le cadre commun des pages de l'espace, nouveau dessin. */
 export function CadreV10(p: PropsCadre): React.JSX.Element {
   const { actif, id, prenom, titre, sousTitre, signeLe, ongletsSansLien = [], children } = p;
@@ -275,6 +299,9 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
   const dossierPhoto = enConsole ? null : { id, jeton };
   const lien = (o: Onglet): string | null =>
     enConsole && ongletsSansLien.includes(o) ? null : lienOnglet(contexte, SUFFIXES[o]);
+  /** AC-B05 : la photo du cadre mène à « Ma photo » (jamais en console, ni sans contrat signé). */
+  const versPhoto = (aPhoto: boolean) =>
+    !enConsole && aPhoto ? lienOnglet(contexte, "/photo") : null;
 
   const visibles = ongletsVisibles();
   const simplifie = menuSimplifie();
@@ -366,36 +393,64 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
       </div>
     );
 
+  /** Les tuiles de « Plus » (maquette B 3) : un fond franc par rubrique, texte lisible dessus. */
+  const tuilesPlus: {
+    cle: string;
+    href: string;
+    texte: string;
+    icone: NomIcone;
+    fond: string;
+    actif: boolean;
+  }[] = [];
+  if (journeeIa !== null)
+    tuilesPlus.push({
+      cle: "journee",
+      href: journeeIa,
+      texte: TEXTES_JOURNEE_IA.menu,
+      icone: "journee",
+      fond: "bg-[var(--color-pep-safran)] text-ink",
+      actif: surJourneeIa,
+    });
+  for (const o of dansPlus) {
+    const href = lien(o);
+    if (href !== null)
+      tuilesPlus.push({
+        cle: o,
+        href,
+        texte: libelle(o, false),
+        icone: ICONE[o],
+        fond: FOND_PLUS[o] ?? FOND_PLUS_DEFAUT,
+        actif: allume(o),
+      });
+  }
+  // « Ma photo » (maquette B 3), jamais en console.
+  if (aMonCompte && !enConsole) {
+    const href = lienOnglet(contexte, "/photo");
+    if (href !== null)
+      tuilesPlus.push({
+        cle: "photo",
+        href,
+        texte: T.photo,
+        icone: "photo",
+        fond: "bg-[var(--color-pep-vert-soft)] text-fg",
+        actif: false,
+      });
+  }
   const listePlus = (
     <nav aria-label={T.plusAutres}>
-      <ul className="flex flex-col">
-        {/* La barre du bas ne porte pas une case de plus à 18 px : en tête de « Plus ». */}
-        {journeeIa === null ? null : (
-          <li>
+      <ul className="grid grid-cols-2 gap-2 max-[239px]:grid-cols-1">
+        {tuilesPlus.map((t) => (
+          <li key={t.cle}>
             <a
-              href={journeeIa}
-              aria-current={surJourneeIa ? "page" : undefined}
-              className="text-fg flex min-h-[48px] items-center gap-3 text-[18px] font-semibold"
+              href={t.href}
+              aria-current={t.actif ? "page" : undefined}
+              className={`focus-visible:outline-mocha flex h-full min-h-[88px] min-w-0 flex-col justify-between gap-2 rounded-2xl p-3 text-[18px] leading-tight font-bold [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid ${t.fond} ${t.actif ? "ring-terracotta-deep ring-4 ring-inset" : ""}`}
             >
-              <Icone nom="journee" taille={22} />
-              {TEXTES_JOURNEE_IA.menu}
+              <Icone nom={t.icone} taille={28} />
+              {t.texte}
             </a>
           </li>
-        )}
-        {dansPlus.map((o) =>
-          lien(o) === null ? null : (
-            <li key={o}>
-              <a
-                href={lien(o) ?? undefined}
-                aria-current={allume(o) ? "page" : undefined}
-                className="text-fg flex min-h-[48px] items-center gap-3 text-[18px] font-semibold"
-              >
-                <Icone nom={ICONE[o]} taille={22} />
-                {libelle(o, false)}
-              </a>
-            </li>
-          ),
-        )}
+        ))}
       </ul>
     </nav>
   );
@@ -417,7 +472,12 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
           <Logo className="mx-auto h-auto w-[108px] shrink-0" />
           <div className="mt-2 flex shrink-0 flex-col items-center rounded-3xl bg-white/[0.07] px-3 py-2 text-center">
             <span className="rounded-full shadow-[0_0_0_3px_var(--color-pep-safran),0_10px_18px_-6px_var(--color-ink)]">
-              <PhotoCadre nom={prenom} dossier={dossierPhoto} className="size-16 text-[26px]" />
+              <PhotoLien
+                href={versPhoto(visibles.includes("documents"))}
+                nom={prenom}
+                dossier={dossierPhoto}
+                className="size-16 text-[26px]"
+              />
             </span>
             <p className="mt-1.5 max-w-full truncate text-[20px] font-extrabold">{prenom}</p>
             {depuis ? <p className="text-mocha-fg-muted text-[18px]">{T.depuis(depuis)}</p> : null}
@@ -475,12 +535,11 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
               {T.aide}
             </a>
           ) : null}
-          {aMonCompte && lien("documents") !== null ? (
+          {aMonCompte && versPhoto(true) !== null ? (
             <a
-              href={lien("documents") ?? undefined}
-              aria-label={T.mesDocuments}
-              aria-current={allume("documents") ? "page" : undefined}
-              className="flex size-[48px] items-center justify-center"
+              href={versPhoto(true) ?? undefined}
+              aria-label={T.maPhoto}
+              className="focus-visible:outline-terracotta flex size-[48px] items-center justify-center focus-visible:outline-2 focus-visible:outline-solid"
             >
               <span className="rounded-full shadow-[0_0_0_2px_var(--color-pep-safran)]">
                 <PhotoCadre

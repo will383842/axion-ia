@@ -24,6 +24,8 @@ import "server-only";
 
 import * as Sentry from "@sentry/nextjs";
 
+import { signalerErreurReseau } from "./signaler";
+import { etapeDeVente, type EtapeVente } from "./etape-vente";
 import { adminPath } from "@/lib/admin-path";
 import { lirePii } from "@/lib/pii-lisible";
 import { destinataireAlertesInternes } from "@/lib/destinataires-internes";
@@ -37,10 +39,12 @@ import { nomAffiche } from "./coordonnees-presentation";
 import {
   aujourdhuiParis,
   composerAdresse,
+  etatAvantReponse,
   etatPourApporteur,
   validerDeclaration,
   type EtatDeclaration,
 } from "./declaration-regles";
+import { espaceV10Pour } from "./design-v10/interrupteur-espace-v10";
 import { lireDemandeDeclarable, lireFenetreDemandeDuSiret, uuidOuNull } from "./fenetre-page";
 import { envoyerAccuseDeclaration } from "./emails-reservation";
 import { consommerSiRedeclaration, lireIdsEnAttente, lireRedeclarables } from "./file-attente";
@@ -100,6 +104,10 @@ export interface DeclarationVue {
   horsGrille: boolean;
   /** En attente, mais l'entreprise s'est libérée : dernier instant pour la déclarer à nouveau. */
   redeclarableJusquAu?: Date;
+  /** Nouvel espace : l'étape de la vente (`etape-vente.ts`) ; absente hors du chemin. */
+  etape?: EtapeVente;
+  /** Nouvel espace : le SIRET de l'établissement déclaré (absent avant le contrat 2.6). */
+  siret?: string;
 }
 
 /** Les déclarations d'UN apporteur (jamais celles des autres), de la plus récente. */
@@ -129,6 +137,14 @@ export async function lireDeclarationsDe(apporteurId: string): Promise<Declarati
     l.filter((p) => p.statut === "reservee").map((p) => p.id),
   );
   const avenants = (await lireAvenantsEnregistres([apporteurId])).get(apporteurId);
+  const v10 = espaceV10Pour(apporteurId);
+  // Le SIRET n'est qu'un détail de la carte : une lecture en panne ne fait pas tomber la liste.
+  const etablissements = v10
+    ? await (async () => lireEtablissements(l.map((p) => p.id)))().catch((err: unknown) => {
+        signalerErreurReseau("déclarations : lecture des établissements impossible", err);
+        return null;
+      })
+    : null;
   const out: DeclarationVue[] = [];
   for (const p of l) {
     const e = enAttente.has(p.id)
@@ -141,12 +157,23 @@ export async function lireDeclarationsDe(apporteurId: string): Promise<Declarati
     // Terme passé mais rendez-vous à trancher : l'échéance est suspendue, l'entreprise reste réservée.
     const suspendue = e?.etat === "expiree" && reservations.has(p.id);
     const pris = (e?.etat === "reservee" || suspendue) && rendezVousPris.has(p.id);
-    if (e)
+    const etatVu = !e
+      ? null
+      : pris
+        ? ("reservee" as const)
+        : v10
+          ? etatAvantReponse(e.etat, p.contactEnvoyeAt, pris)
+          : e.etat;
+    const etape = v10 && etatVu ? etapeDeVente(etatVu, pris, commissions.get(p.id) ?? []) : null;
+    const siret = etablissements?.get(p.id)?.siret;
+    if (e && etatVu)
       out.push({
+        ...(etape ? { etape } : {}),
+        ...(siret ? { siret } : {}),
         id: p.id,
         denomination: p.denomination,
         recueAt: p.recueAt,
-        etat: pris ? "reservee" : e.etat,
+        etat: etatVu,
         jusquAu: pris && suspendue ? null : e.jusquAu,
         joursRestants: pris ? null : (e.joursRestants ?? null),
         ...(pris ? { rendezVousPris: true as const } : {}),

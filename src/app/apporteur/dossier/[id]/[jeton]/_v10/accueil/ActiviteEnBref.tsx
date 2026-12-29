@@ -14,7 +14,8 @@ export type ChiffreVersement =
       feuille?: { jour: string; mois: string };
     }
   | { genre: "verification"; quand: string }
-  | { genre: "aucun"; phrase: string };
+  | { genre: "aucun"; phrase: string }
+  | { genre: "gele"; phrase: string };
 
 export function ActiviteEnBref({
   chiffre,
@@ -32,7 +33,7 @@ export function ActiviteEnBref({
       <h2 className="font-extrabold">{T.activiteTitre}</h2>
       <div className="sb-tete-bas">
         <div className="min-w-0">
-          {chiffre.genre === "aucun" ? (
+          {chiffre.genre === "aucun" || chiffre.genre === "gele" ? (
             <p>{chiffre.phrase}</p>
           ) : (
             <>
@@ -45,7 +46,8 @@ export function ActiviteEnBref({
             </>
           )}
         </div>
-        {chiffre.genre === "aucun" ? null : chiffre.genre === "montant" && chiffre.feuille ? (
+        {chiffre.genre === "aucun" || chiffre.genre === "gele" ? null : chiffre.genre ===
+            "montant" && chiffre.feuille ? (
           <DateCalendrier
             entete={T.auPlusTardLe}
             jour={chiffre.feuille.jour}

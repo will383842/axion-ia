@@ -25,6 +25,11 @@ import type {
 import { logActivity } from "@/server/content-gen/shared/activity-log";
 import { remettreEnFileReportes } from "@/server/content-gen/campaigns/reprise-reportes";
 import { rendreFichesDesJobsAnnules } from "@/server/content-gen/quality/demande-humaine-io";
+import {
+  MOTIF_CAMPAGNE_ARRETEE,
+  PREFIXE_REPORT,
+  SEPARATEUR_MOTIF,
+} from "@/server/content-gen/campaigns/campagne-arretee";
 import { retirerRegenerationQualite } from "@/server/content-gen/recovery/backlog-recovery";
 import { libererIntentionsDeJobsEcartes } from "@/server/content-gen/porte-qualite-contexte-reel-io";
 // Fix 2026-08-15 (audit e2e) — options par défaut partagées des files content-gen.
@@ -624,7 +629,7 @@ export async function pauseCampaign(id: string): Promise<ResultatAction> {
 
 /**
  * Retire de la file (Redis) ce qu'une campagne arrêtée y a encore : articles en attente et ancien
- * répétable. Aucune ligne n'est modifiée en base. Commune à la pause et à l'archivage ; non
+ * répétable. En base, seul le motif est posé. Commune à la pause et à l'archivage ; non
  * exportée (ce fichier est "use server").
  */
 async function purgerFileCampagne(
@@ -641,6 +646,23 @@ async function purgerFileCampagne(
     select: { id: true },
     take: 5000,
   });
+
+  // Motif posé sur les jobs en attente : ils n'ont pas tourné, la reprise ne comptera pas d'essai.
+  // Un report en cours (`report_…`) garde son préfixe (même résultat que `avecMotifArret`).
+  // SQL paramétré : un `updateMany` changerait `updatedAt`, et le plafond du jour compterait comme
+  // consommés des articles relancés un autre jour qui n'ont pas tourné aujourd'hui.
+  if (queuedJobs.length > 0) {
+    await prisma.$executeRaw`
+      UPDATE "content_gen_jobs"
+      SET "errorMessage" = CASE
+        WHEN NOT COALESCE(starts_with("errorMessage", ${PREFIXE_REPORT}), false)
+          THEN ${MOTIF_CAMPAGNE_ARRETEE}
+        WHEN strpos("errorMessage", ${MOTIF_CAMPAGNE_ARRETEE}) > 0 THEN "errorMessage"
+        ELSE concat("errorMessage", ${SEPARATEUR_MOTIF}::text, ${MOTIF_CAMPAGNE_ARRETEE}::text)
+      END
+      WHERE "campaignId" = ${id} AND "status" = 'queued'::"ContentGenJobStatus"
+    `;
+  }
 
   if (queuedJobs.length > 0) {
     const queue = getContentGenQueue();

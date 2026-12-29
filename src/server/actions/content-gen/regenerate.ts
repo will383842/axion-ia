@@ -31,6 +31,12 @@ import {
   articleRegenerable,
   MESSAGE_REFUS_TYPE_NON_REGENERABLE,
 } from "@/server/content-gen/lib/article-regenerable";
+import {
+  campagneArretee,
+  campagneFermee,
+  JOB_DE_CAMPAGNE_EN_PAUSE,
+  MESSAGE_CAMPAGNE_EN_PAUSE,
+} from "@/server/content-gen/campaigns/campagne-arretee";
 import { requireAdmin } from "./_auth";
 import {
   buildRegenerationJobData,
@@ -122,6 +128,7 @@ async function enqueueRegeneration(
         templateId: true,
         serviceSector: true,
         campaignId: true,
+        campaign: { select: { status: true, archivedAt: true } },
         primaryProvider: true,
         fallbackProvider: true,
         targetAudienceSize: true,
@@ -131,7 +138,20 @@ async function enqueueRegeneration(
       },
     });
     if (found && REGENERABLE_CONTENT_TYPES.has(found.contentType)) {
-      sourceJob = found as RegenSourceJob;
+      // Campagne en pause : refus avant toute écriture, le travail n'attendrait sans le dire.
+      if (found.campaign && campagneArretee(found.campaign) && !campagneFermee(found.campaign)) {
+        return {
+          ok: false,
+          articleId,
+          skippedReason: "campagne_en_pause",
+          message: MESSAGE_CAMPAGNE_EN_PAUSE,
+        };
+      }
+      // Campagne annulée ou archivée : l'article publié reste régénérable, hors de la campagne.
+      sourceJob = {
+        ...(found as RegenSourceJob),
+        ...(campagneFermee(found.campaign) ? { campaignId: null } : {}),
+      };
     }
   }
   if (!sourceJob) {
@@ -319,11 +339,27 @@ export async function regenerateTier1Corpus(opts?: {
       orderBy: [{ updatedAt: "asc" }, { publishedAt: "asc" }],
       // Fixe : les articles refusés restent en tête du tri ; une coupe liée à `limit` viderait le lot.
       take: 500,
-      select: { id: true },
+      select: { id: true, generatedByJobId: true },
     });
+    // Campagne en pause : l'article serait refusé à l'enfilage et prendrait la place d'un autre.
+    // Campagne annulée ou archivée : gardé, la régénération est détachée de la campagne.
+    const sourcesEnPause = new Set(
+      vus.length === 0
+        ? []
+        : (
+            await prisma.contentGenJob.findMany({
+              where: {
+                id: { in: vus.map((a) => a.generatedByJobId).filter((v): v is string => !!v) },
+                ...JOB_DE_CAMPAGNE_EN_PAUSE,
+              },
+              select: { id: true },
+            })
+          ).map((j) => j.id),
+    );
     const candidates: Array<{ id: string }> = [];
     for (const a of vus) {
       if (candidates.length >= limit) break;
+      if (a.generatedByJobId && sourcesEnPause.has(a.generatedByJobId)) continue;
       if ((await articleRegenerable(a.id, undefined, { verifierType: true })).ok)
         candidates.push(a);
     }

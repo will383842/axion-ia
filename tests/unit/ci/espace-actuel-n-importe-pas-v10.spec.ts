@@ -26,6 +26,8 @@ const AIGUILLAGE = new Set([
     // Lot 10-F3 : page neuve, 404 tant que l'annuaire est éteint.
     "entreprises/trouver",
     "factures",
+    // Lot 2-H5e : « Mes demandes de contact » au style B, sous `espaceV10Pour`.
+    "ma-page/demandes-contact",
     // Lot 2-H5d : « Ma page web » au style B, sous `espaceV10Pour`.
     "ma-page",
     "ma-page/retirer",
@@ -34,7 +36,10 @@ const AIGUILLAGE = new Set([
     "photo/recentes",
     "stats",
     "supports",
+    "supports/kit-reseaux",
   ].map((d) => `${J}/${d}/page.tsx`),
+  // 2-H5b : la page des liens de l'e-mail de changement de compte, au style B nouvel espace allumé.
+  "src/app/apporteur/dossier/compte/[demande]/[signature]/page.tsx",
 ]);
 
 /** Ce qu'un fichier d'aiguillage a le droit de prendre dans `_v10`. */
@@ -93,8 +98,8 @@ describe("l'espace actuel n'importe pas _v10", () => {
     expect(FICHIERS.flatMap((f) => fautes(f, lire(f)))).toEqual([]);
   }, 60_000);
 
-  it("la liste compte 19 fichiers, et chacun importe encore _v10", () => {
-    expect(AIGUILLAGE.size).toBe(19);
+  it("la liste compte 22 fichiers, et chacun importe encore _v10", () => {
+    expect(AIGUILLAGE.size).toBe(22);
     for (const f of AIGUILLAGE) expect(ciblesV10(f, lire(f)).length, f).toBeGreaterThan(0);
   });
 

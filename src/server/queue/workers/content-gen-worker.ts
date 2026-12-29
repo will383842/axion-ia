@@ -37,6 +37,12 @@ import {
   messageDelaiDepasse,
 } from "../lib/delai-job";
 import { DelayedError, Queue, Worker, type Job, UnrecoverableError } from "bullmq";
+import {
+  avecMotifArret,
+  campagneArretee,
+  campagneFermee,
+  MOTIF_CAMPAGNE_FERMEE,
+} from "@/server/content-gen/campaigns/campagne-arretee";
 import { traiterChaineRelecture } from "@/server/content-gen/chaine/branchement/relecture-depot-io";
 import {
   NOM_TACHE_RELECTURE,
@@ -196,7 +202,11 @@ import {
 import { jourParis } from "@/server/content-gen/plan-365/jour";
 import { reserverPlafondJour } from "@/server/content-gen/queue/reports-et-reservation";
 import { portReservationJourReel } from "@/server/content-gen/queue/reservation-jour-io";
-import { sweepNeedsReviewSansFiche } from "@/server/content-gen/recovery/backlog-recovery";
+import {
+  estUnArticle,
+  sweepNeedsReviewSansFiche,
+} from "@/server/content-gen/recovery/backlog-recovery";
+import { libererIntentionsDeJobsEcartes } from "@/server/content-gen/porte-qualite-contexte-reel-io";
 import { equipeEnMarche } from "@/server/content-gen/equipe/pilotage";
 import { produireBrief } from "@/server/content-gen/equipe/strategie";
 import {
@@ -277,7 +287,7 @@ import {
   alertActualiteRecopiee,
 } from "@/server/content-gen/shared/content-gen-alerts";
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
-import type { ContentType, SearchIntent } from "../../../../prisma/generated/client";
+import type { ContentType, Prisma, SearchIntent } from "../../../../prisma/generated/client";
 // B.5 P1.5 — Rotation 747 keyword seeds.
 import {
   selectKeywordRich,
@@ -911,6 +921,76 @@ async function processJobInterne(
     );
     return;
   }
+  // Campagne en pause, archivée ou annulée : statut relu AVANT tout appel payant (et à chaque
+  // nouvel essai ou report). Un article déjà en cours d'écriture finit.
+  //  - en pause : le job reste `queued`, sans essai compté ; le balayage le reprendra ;
+  //  - fermée (annulée ou archivée) : l'article déjà écrit revient à la relecture, sinon le job est
+  //    clos. Le texte en base n'est jamais effacé.
+  if (dbJob.campaignId) {
+    const campagne = await prisma.coverageCampaign.findUnique({
+      where: { id: dbJob.campaignId },
+      select: { status: true, archivedAt: true },
+    });
+    if (campagne && campagneArretee(campagne)) {
+      const fermee = campagneFermee(campagne);
+      const dejaEcrit = fermee && estUnArticle(dbJob.outputJsonRaw);
+      const ecriture: Prisma.ContentGenJobUpdateManyArgs = {
+        where: {
+          id: contentGenJobId,
+          startedAt: dbJob.startedAt,
+          status: { not: "cancelled" },
+        },
+        // `updatedAt` gardé hors clôture : rien n'a tourné ici, le plafond du jour ne doit pas le
+        // compter. Un article commencé aujourd'hui l'a déjà d'aujourd'hui, il reste compté.
+        data: !fermee
+          ? {
+              status: "queued",
+              errorMessage: avecMotifArret(dbJob.errorMessage),
+              completedAt: null,
+              updatedAt: dbJob.updatedAt,
+            }
+          : {
+              status: dejaEcrit ? "needs_review" : "cancelled",
+              errorMessage: MOTIF_CAMPAGNE_FERMEE,
+              completedAt: new Date(),
+              ...(dejaEcrit ? { updatedAt: dbJob.updatedAt } : {}),
+            },
+      };
+      // Article rendu à la relecture : statut et fiche ensemble. `updatedAt` étant gardé, un job de
+      // plus de 30 jours sans fiche ne serait plus rattrapé par `sweepNeedsReviewSansFiche`.
+      const { count } = dejaEcrit
+        ? await prisma.$transaction(async (tx) => {
+            const r = await tx.contentGenJob.updateMany(ecriture);
+            if (r.count > 0) {
+              await tx.reviewQueue.createMany({
+                data: [{ jobId: contentGenJobId, status: "pending" }],
+                skipDuplicates: true,
+              });
+            }
+            return r;
+          })
+        : await prisma.contentGenJob.updateMany(ecriture);
+      if (count === 0) return;
+      if (fermee) {
+        await rendreFicheSansEchec(contentGenJobId);
+        // Job clos sans article : le sujet réservé redevient libre.
+        if (!dejaEcrit) {
+          await libererIntentionsDeJobsEcartes([contentGenJobId]).catch(() => undefined);
+        }
+      }
+      await logStep(
+        contentGenJobId,
+        "validation",
+        !fermee
+          ? "Campagne en pause : article mis en attente"
+          : dejaEcrit
+            ? "Campagne annulée ou archivée : article déjà écrit, rendu à la relecture"
+            : "Campagne annulée ou archivée : génération close sans écriture",
+        { issue: fermee ? "campagne_fermee" : "campagne_arretee" },
+      );
+      return;
+    }
+  }
   // F130 — Refresh : l'article ne doit pas être écrit à la main, ni déjà en cours de régénération.
   // Placé APRÈS la sortie des jobs déjà sortis de la génération (un job published/needs_review ne
   // repasse jamais en failed), et AVANT la KB, la réservation de plafond et tout appel payant. Le job passe `failed`
@@ -1113,6 +1193,7 @@ async function processJobInterne(
       const dedup = await checkDedup({
         title,
         excludeJobId: contentGenJobId,
+        ...(dbJob.qualityImprovementAttempts > 0 ? { reecritDepuis: dbJob.createdAt } : {}),
         ...(typeof inputPayload["primaryKeyword"] === "string"
           ? { primaryKeyword: inputPayload["primaryKeyword"] }
           : {}),

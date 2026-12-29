@@ -80,6 +80,7 @@ export function AccueilPremierJour({
   affiche,
   carteBienDemarrer = null,
   premiersPas = null,
+  sansActiviteVide = false,
 }: {
   contexte: ContexteEspace;
   /** La fiche Journée IA est proposée (interrupteur des fiches allumé). */
@@ -91,6 +92,8 @@ export function AccueilPremierJour({
   carteBienDemarrer?: ReactNode;
   /** La carte « Premiers pas » de la personne (lot 5-E7) ; absente tant qu'elle n'a pas commencé. */
   premiersPas?: ReactNode;
+  /** Un versement est déjà montré : on ne dit pas que l'activité « apparaîtra ». */
+  sansActiviteVide?: boolean;
 }) {
   const hrefFiche = lienDocument(contexte, "/supports/fiche/journee-ia/pdf");
   const hrefCarte = lienDocument(contexte, "/supports/carte/pdf?format=complet&dl=1");
@@ -146,13 +149,15 @@ export function AccueilPremierJour({
         </section>
       )}
 
-      <section className="mt-3.5" data-activite-vide="">
-        <div className="sb-bloc" data-fond="blanc">
-          <h2 className="font-extrabold">{T.activiteVideTitre}</h2>
-          <CourbePointillee />
-          <p className="leading-relaxed">{T.activiteVidePhrase}</p>
-        </div>
-      </section>
+      {sansActiviteVide ? null : (
+        <section className="mt-3.5" data-activite-vide="">
+          <div className="sb-bloc" data-fond="blanc">
+            <h2 className="font-extrabold">{T.activiteVideTitre}</h2>
+            <CourbePointillee />
+            <p className="leading-relaxed">{T.activiteVidePhrase}</p>
+          </div>
+        </section>
+      )}
 
       <section className="mt-3.5" data-premier-jour-liens="">
         <div className="sb-bloc" data-fond="peche">

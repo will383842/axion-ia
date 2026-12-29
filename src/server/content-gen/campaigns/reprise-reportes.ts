@@ -11,7 +11,10 @@ import {
   type PolitiquesRelecture,
 } from "@/server/content-gen/quality/relecture-obligatoire";
 import { CONTENT_GEN_JOB_OPTIONS } from "@/server/content-gen/queue/job-options";
-import { lireReportesBudget } from "@/server/content-gen/queue/reportes-budget";
+import {
+  lireReportesBudget,
+  lireReveilsDuLendemain,
+} from "@/server/content-gen/queue/reportes-budget";
 import {
   resolveReenqueueAction,
   type BullJobState,
@@ -141,7 +144,7 @@ async function remettre(
     const cles: string[] = [];
 
     const debut = debutJourParis(maintenant);
-    const [plafond, politiques, consommes, reportes] = await Promise.all([
+    const [plafond, politiques, consommes, reportes, reveils] = await Promise.all([
       readContentGenConfig<DailyGenerationCap>(
         "daily_generation_cap",
         DEFAULT_DAILY_GENERATION_CAP,
@@ -149,21 +152,24 @@ async function remettre(
       readContentGenConfig<PolitiquesRelecture>("policies", {}),
       countConsumedToday(debut),
       lireReportesBudget(debut),
+      lireReveilsDuLendemain(debut),
     ]);
     const cap = plafondGenerationEffectif({ maxPerDay: resolveCapPerDay(plafond) }, politiques);
     // Créés avant aujourd'hui : déduits du jour par l'orchestrateur, ils prennent une place.
     // Créés aujourd'hui : déjà dans les consommés, ils n'en prennent pas une seconde.
     const aPlacer = (j: (typeof jobs)[number]) =>
       j.createdAt < debut && !(j.retryCount > 0 && j.updatedAt >= debut);
-    const autres = Math.max(0, reportes.total - jobs.filter(aPlacer).length);
+    const propres = new Set(jobs.filter(aPlacer).map((j) => j.id));
+    const ailleurs = (ids: Iterable<string>) => [...ids].filter((id) => !propres.has(id)).length;
+    // Déjà comptés aujourd'hui puis reportés : ils prennent aussi une place demain.
+    const demain = ailleurs(reveils);
     let jour = 0;
     // Étalés au rythme du plafond COMMUN, pas à celui de la campagne : ces articles sont déduits du
     // plafond commun, un étalement plus lent freinerait toutes les autres campagnes des jours durant.
     // Les reportés en attente des AUTRES campagnes prennent aussi les jours suivants : `place` peut
     // être négative, sinon chaque reprise du jour reprogrammerait un plafond entier le lendemain.
     let place =
-      Math.max(0, cap - consommes.consumedToday - reportes.ecrits) -
-      Math.max(0, autres - reportes.ecrits);
+      Math.max(0, cap - consommes.consumedToday - reportes.ecrits) - ailleurs(reportes.enAttente);
 
     for (const job of jobs) {
       try {
@@ -172,7 +178,7 @@ async function remettre(
         if (aPlacer(job)) {
           while (place <= 0) {
             jour += 1;
-            place += cap;
+            place += jour === 1 ? cap - demain : cap;
           }
           place -= 1;
           // Une entrée déjà là garde sa place, sans doublon.

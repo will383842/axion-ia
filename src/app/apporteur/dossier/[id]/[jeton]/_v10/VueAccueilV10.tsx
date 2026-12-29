@@ -33,7 +33,6 @@ import { AIDE_PIECE, LIBELLE_PIECE, PIECES_VIGILANCE } from "@/features/apporteu
 import { lireResiliationEnCours } from "@/features/apporteurs-reseau/resiliation";
 import { libelleMotif } from "@/features/apporteurs-reseau/signature";
 import { piecesRefuseesApresSignature } from "@/features/apporteurs-reseau/signature-regles";
-import { gelDe } from "@/features/apporteurs-reseau/virement-compte";
 import { fichesAffichables } from "@/features/apporteurs-reseau/supports/catalogue";
 import { supportsFichesActifs } from "@/features/apporteurs-reseau/supports/interrupteur";
 import { afficheJourneeIaActive } from "@/features/apporteurs-reseau/supports/affiche-journee-ia-donnees";
@@ -66,8 +65,14 @@ import { LienInerte } from "../_vues/LienInerte";
 import { PieceEtat } from "../_vues/PieceEtat";
 import { TEXTES_ESPACE } from "../textes-espace";
 import { TEXTES } from "../textes";
-import { texteEtatAvecReste } from "../textes-declaration";
-import { dateAffichable, echeancePassee, TEXTES_COMMISSIONS_V10 } from "./textes-v10/commissions";
+import { texteEtatAvecResteV10 } from "./textes-v10/etats";
+import { piecesADeposer } from "./commissions/pieces-attendues";
+import {
+  argentEnAttente,
+  feuilleDuVersement,
+  prochainVersement,
+} from "./commissions/prochain-versement";
+import { TEXTES_VERSEMENTS_V10 as V } from "./textes-v10/versements";
 import { TEXTES_COMPTE_V10 } from "./textes-v10/compte";
 import { AccueilPremierJour, TetePremierJour } from "./accueil/AccueilPremierJour";
 import { ActiviteEnBref, type ChiffreVersement } from "./accueil/ActiviteEnBref";
@@ -81,7 +86,9 @@ import { AnnonceEtReglements } from "./accueil/AnnonceEtReglements";
 import { PageSurLeSite, RetirerMaPage } from "./accueil/PageSurLeSite";
 import { PourMesClientsCarte, type EntreeClients } from "./accueil/PourMesClientsCarte";
 import { Raccourcis, type Raccourci } from "./accueil/Raccourcis";
+import { EncartAvenantPage, lireEncartAvenantPage } from "./accueil/EncartAvenantPage";
 import { HerosAccueil } from "./accueil/HerosAccueil";
+import { Bloc } from "./blocs/Bloc";
 import { lireVosChallenges } from "./challenge/lecture";
 import { horsPremiersPas, PremiersPasPremierJour } from "./challenge/PremiersPas";
 import { VosChallenges } from "./challenge/VosChallenges";
@@ -214,9 +221,9 @@ export async function VueAccueilV10({
     slugProvisoire,
     demandesAppel,
     encartAvenantAppel,
+    encartAvenantPage,
     vueEmail,
     afficheAllumee,
-    virementGele,
   ] = await Promise.all([
     vigilanceDemandeeA(dossier.id),
     lireResiliationEnCours(dossier.id),
@@ -252,97 +259,77 @@ export async function VueAccueilV10({
     // Demandes d'appel et avenant « option d'appel » : jamais en console (aucun geste possible).
     enConsole ? Promise.resolve(null) : demandesDAppel(dossier.id, maintenant),
     enConsole ? Promise.resolve(null) : lireEtatEncartAvenantAppel(dossier.id),
+    enConsole ? Promise.resolve(false) : lireEncartAvenantPage(dossier.id),
     // Lu seulement au retour d'un changement d'adresse : sinon la carte vit dans « Mon compte ».
     enConsole || codeEmail === undefined ? Promise.resolve(null) : lireVueEmail(dossier.id),
     // L'affiche éteinte, son PDF répond « introuvable » : le lien ne doit pas exister.
     fichesActives ? afficheJourneeIaActive() : Promise.resolve(false),
-    // Changement de compte en cours : ni montant ni date. Lecture en panne : « au plus tard le » reste vrai.
-    commissions
-      ? gelDe(dossier.id, maintenant).then(
-          (d) => d !== null,
-          (err: unknown) => {
-            signalerErreurReseau("accueil : lecture du changement de compte impossible", err);
-            return false;
-          },
-        )
-      : Promise.resolve(false),
   ]);
 
   // Identité ou RC pro refusée après la signature : redéposée ici. Le RIB passe par « Mon compte bancaire ».
   const refusees = piecesRefuseesApresSignature(dossier.pieces);
   const ribRefuse = dossier.pieces.some((p) => p.type === "rib" && p.statut === "a_retransmettre");
 
-  // « À faire maintenant » : MÊMES lignes, même ordre et même lecture que l'ancien accueil ; trois au plus.
+  // « À faire maintenant » : MÊMES lignes, même ordre et même lecture que l'ancien accueil. Trois au plus,
+  // sauf les gestes qui bloquent un contrat ou un versement : aucun n'est jamais coupé.
   const lignes: { texte: string; href: string | null; info?: boolean }[] = [];
-  // En tête, comme sur l'accueil actuel : une demande d'appel a une heure limite, et la liste est coupée à trois.
+  // En tête, comme sur l'accueil actuel : une demande d'appel a une heure limite.
   if (demandesAppel?.attendUnGeste)
     lignes.push({
       texte: ACCUEIL.demandeAppel,
       href: `${lienDocument(contexte, "/demandes")}${demandesAppel.ancre}`,
     });
+  // Les gestes qui bloquent une prime : accord sur le règlement, puis la facture.
+  if (!enConsole && vosChallenges?.some((c) => c.aAccepter))
+    lignes.push({
+      texte: V.aFaireReglement,
+      href: lienDocument(contexte, "/challenge"),
+    });
+  const aFacturer = (espaceCommissions?.horsEntreprise ?? []).filter(
+    (c) => c.etat === "facture_a_envoyer",
+  );
+  if (aFacturer.length > 0)
+    lignes.push({
+      texte: aFacturer.some((c) => c.factureRefusee) ? V.aFaireRefaire : V.aFaireFacture,
+      href: lienDocument(contexte, "/mes-commissions"),
+    });
   if (avenant) lignes.push({ texte: ACCUEIL.avenant, href: lienDocument(contexte, avenant) });
-  if (vigilance) lignes.push({ texte: ACCUEIL.pieces, href: "#depot" });
+  if (vigilance && piecesADeposer(dossier.pieces, maintenant).length > 0)
+    lignes.push({ texte: ACCUEIL.pieces, href: "#depot" });
   if (refusees.length > 0) lignes.push({ texte: ACCUEIL.pieceRefusee, href: "#pieces-refusees" });
   if (!dossier.ibanSaisi) lignes.push({ texte: ACCUEIL.compteBancaire, href: "#compte" });
+  const gestes = lignes.length;
   if (demandes?.fenetreOuverte && !enConsole)
     lignes.push({ texte: ACCUEIL.rappel, href: lienDocument(contexte, "/demandes") });
   // Fiches éteintes : l'accueil actuel écrit la phrase complète du préavis, plus bas.
   if (fin && fichesActives)
     lignes.push({ texte: ACCUEIL.preavis(fin.dernierJourLe), href: null, info: true });
-  const aFaire = lignes.slice(0, 3);
+  const aFaire = lignes.slice(0, Math.max(3, gestes));
 
-  // Le prochain versement : le plus proche par échéance, valeur lue telle quelle. Lecture impossible ou liste
+  // Le prochain versement : le MÊME calcul que « Mes commissions ». Lecture impossible ou liste
   // coupée : « information indisponible », jamais « aucun virement ».
   const virementIndisponible =
     espaceCommissions === null || !!espaceCommissions.virementsIndisponibles;
   const prochain =
-    espaceCommissions === null
-      ? null
-      : ([...espaceCommissions.virements].sort(
-          (a, b) => a.echeanceLe.getTime() - b.echeanceLe.getTime(),
-        )[0] ?? null);
-  // Versement mensuel allumé : le montant du prochain groupe et le moment, selon le contrat.
-  const annonce = espaceCommissions?.versementMensuel?.prochain ?? null;
-  // La date suit la règle de « Mes commissions » (`ChiffreProchainVersement`) : une prime tient sa date du
-  // règlement ; sinon « au plus tard », et rien de daté au-delà de la limite.
-  const quandVirement = (v: NonNullable<typeof prochain>): string => {
-    if (v.prime) return TEXTES_COMMISSIONS_V10.virementPrime;
-    const max = dateAffichable(v.echeanceLe, v.factureLe);
-    if (max && echeancePassee(max, maintenant)) return TEXTES_COMMISSIONS_V10.sansDateDeVersement;
-    return max ? T.versementAuPlusTardLe(jourParis(max)) : TEXTES_COMMISSIONS_V10.virementGroupe;
-  };
-  // La même date, en feuille de calendrier, seulement quand la phrase dit « au plus tard le … ».
-  const feuilleDe = (v: NonNullable<typeof prochain>) => {
-    const max = v.prime ? null : dateAffichable(v.echeanceLe, v.factureLe);
-    if (!max || echeancePassee(max, maintenant)) return {};
-    const [jour = "", ...reste] = jourParis(max).split(" ");
-    return { feuille: { jour, mois: reste.join(" ") } };
-  };
-  const chiffreLu: ChiffreVersement | null = !commissions
+    espaceCommissions === null ? null : prochainVersement(espaceCommissions, maintenant);
+  const feuille = espaceCommissions && feuilleDuVersement(espaceCommissions, maintenant);
+  const chiffre: ChiffreVersement | null = !commissions
     ? null
-    : prochain === null
-      ? {
-          genre: "aucun",
-          phrase: virementIndisponible ? ACCUEIL.virementIndisponible : ACCUEIL.aucunVirement,
-        }
-      : prochain.montants === null
-        ? { genre: "verification", quand: quandVirement(prochain) }
-        : {
-            genre: "montant",
-            montant: `${euros(prochain.montants.htCents)} HT`,
-            quand: quandVirement(prochain),
-            ...feuilleDe(prochain),
-          };
-
-  // Gelé : seule la phrase d'attente, et seulement si un virement était prévu.
-  const chiffre: ChiffreVersement | null =
-    virementGele && (prochain !== null || annonce !== null)
-      ? { genre: "aucun", phrase: ACCUEIL.virementGele }
-      : chiffreLu === null || chiffreLu.genre === "aucun" || annonce === null
-        ? chiffreLu
-        : annonce.htCents === null
-          ? { genre: "verification", quand: annonce.quand }
-          : { genre: "montant", montant: `${euros(annonce.htCents)} HT`, quand: annonce.quand };
+    : espaceCommissions?.virementsGeles && argentEnAttente(espaceCommissions)
+      ? { genre: "gele", phrase: V.gel[espaceCommissions.virementsGeles] }
+      : prochain === null
+        ? {
+            genre: "aucun",
+            phrase: virementIndisponible ? ACCUEIL.virementIndisponible : ACCUEIL.aucunVirement,
+          }
+        : prochain.htCents === null
+          ? { genre: "verification", quand: prochain.quand }
+          : {
+              genre: "montant",
+              montant: `${euros(prochain.htCents)} HT`,
+              quand: prochain.quand,
+              ...(feuille ? { feuille } : {}),
+            };
 
   const fiche = fichesActives
     ? (fichesAffichables().find((f) => f.cle === "journee-ia") ?? null)
@@ -398,6 +385,28 @@ export async function VueAccueilV10({
 
   // Premier jour : aucune déclaration. L'état « chargement » est `loading.tsx` ; l'état « erreur », `EtatErreur`.
   const premierJour = declarations.length === 0;
+  // Sans entreprise, l'argent (parrainage, prime) et un challenge où la personne a déjà une prime ou un
+  // accord se montrent quand même.
+  const activiteMontree = !!chiffre && (!premierJour || chiffre.genre !== "aucun");
+  const challengesMontres =
+    !!vosChallenges &&
+    (!premierJour ||
+      vosChallenges.some(
+        (c) =>
+          c.genre !== "premiers_pas" &&
+          ((c.avancement !== null &&
+            c.avancement !== "indisponible" &&
+            c.avancement.prime !== null) ||
+            (c.acceptation.demandee && c.acceptation.accepteLe !== null)),
+      ));
+
+  const activite = chiffre ? (
+    <ActiviteEnBref
+      chiffre={chiffre}
+      versesParMois={stats ? stats.mois.slice(-6).map((m) => m.verseCents) : null}
+      href={lienOnglet(contexte, "/stats")}
+    />
+  ) : null;
 
   return (
     <EspaceCadre
@@ -410,6 +419,7 @@ export async function VueAccueilV10({
     >
       <div data-accueil-v10="">
         <EncartAvenantAppel etat={encartAvenantAppel} base={base} corps18 />
+        {encartAvenantPage ? <EncartAvenantPage base={base} /> : null}
         {vueEmail && !enConsole ? (
           <MonAdresseEmail
             id={dossier.id}
@@ -421,16 +431,18 @@ export async function VueAccueilV10({
         ) : null}
         {/* La tête d'abord (l'argent, puis « Déclarer ») : « Pour démarrer » reste affiché longtemps, il vient après. */}
         {premierJour ? (
-          <TetePremierJour contexte={contexte} />
+          <>
+            <TetePremierJour contexte={contexte} />
+            {/* Sans entreprise, l'argent (parrainage, prime) se montre quand même. */}
+            {activiteMontree ? (
+              <div className="mt-3.5">
+                <Bloc fond="encre">{activite}</Bloc>
+              </div>
+            ) : null}
+          </>
         ) : (
           <HerosAccueil prenom={dossier.prenom} contexte={contexte}>
-            {chiffre ? (
-              <ActiviteEnBref
-                chiffre={chiffre}
-                versesParMois={stats ? stats.mois.slice(-6).map((m) => m.verseCents) : null}
-                href={lienOnglet(contexte, "/stats")}
-              />
-            ) : null}
+            {activite}
           </HerosAccueil>
         )}
 
@@ -536,7 +548,12 @@ export async function VueAccueilV10({
           </div>
         ) : null}
 
-        {pourDemarrer ? <BlocPourDemarrer etapes={pourDemarrer} v10 /> : null}
+        {/* M-07 : le bloc se replie quand la page est en ligne et qu'une entreprise est déclarée
+            (les trois liens restent dans l'Aide). */}
+        {pourDemarrer &&
+        !(pourDemarrer.some((e) => e.cle === "page" && e.fait) && declarations.length > 0) ? (
+          <BlocPourDemarrer etapes={pourDemarrer} v10 />
+        ) : null}
 
         {surLeSite && !enConsole ? <PageSurLeSite base={base} /> : null}
         {page === null ? (
@@ -557,6 +574,7 @@ export async function VueAccueilV10({
             affiche={afficheAllumee}
             carte={carteVisiteActive()}
             premiersPas={<PremiersPasPremierJour challenges={vosChallenges} contexte={contexte} />}
+            sansActiviteVide={activiteMontree}
           />
         ) : null}
 
@@ -593,10 +611,11 @@ export async function VueAccueilV10({
 
         {premierJour ? null : (
           <EntreprisesEnCours
+            aDejaDeclare={declarations.length > 0}
             entreprises={dernieresEnCours(declarations).map((d) => ({
               id: d.id,
               nom: d.denomination,
-              etat: texteEtatAvecReste(
+              etat: texteEtatAvecResteV10(
                 d.etat,
                 d.jusquAu,
                 d.joursRestants,
@@ -615,8 +634,15 @@ export async function VueAccueilV10({
           </p>
         ) : null}
         {/* Premier jour : la carte de la prime, avec son règlement, reste celle de toujours. */}
-        {!premierJour && vosChallenges ? (
-          <VosChallenges challenges={vosChallenges} contexte={contexte} />
+        {challengesMontres ? (
+          <VosChallenges
+            challenges={
+              premierJour
+                ? vosChallenges!.filter((c) => c.genre !== "premiers_pas")
+                : vosChallenges!
+            }
+            contexte={contexte}
+          />
         ) : (
           // Déjà en carte « Premiers pas » au premier jour : sa règle n'est pas dite deux fois.
           <PrimeDuMois vue={horsPremiersPas(encartChallenge, vosChallenges)} contexte={contexte} />
@@ -624,7 +650,7 @@ export async function VueAccueilV10({
         {/* Un challenge déjà en carte dans « Vos challenges » n'est pas annoncé une seconde fois. */}
         <AnnonceEtReglements
           annonce={
-            !premierJour && vosChallenges?.some((c) => c.vue.id === annonceChallenge?.id)
+            challengesMontres && vosChallenges?.some((c) => c.vue.id === annonceChallenge?.id)
               ? null
               : annonceChallenge
           }

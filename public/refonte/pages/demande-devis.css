@@ -564,3 +564,9 @@
 .p27[data-page="demande-devis"] #unified-type-hint .text-plum-deep {
   color: var(--color-terracotta-deep);
 }
+
+/* « Choisir des fichiers » et « Ajouter des détails » : 16 px sur cette page (13,5 px dans le formulaire partagé). */
+.p27[data-page="demande-devis"] label[for="unified-pieces"],
+.p27[data-page="demande-devis"] button[aria-controls="unified-advanced"] {
+  font-size: 1rem;
+}

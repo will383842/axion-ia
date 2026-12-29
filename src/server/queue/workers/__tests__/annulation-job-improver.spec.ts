@@ -42,7 +42,9 @@ const h = vi.hoisted(() => {
       upsert: vi.fn(async () => ({ id: "rq-1" })),
       findUnique: async () => null,
       updateMany: vi.fn(async () => ({ count: 0 })),
+      createMany: vi.fn(async () => ({ count: 1 })),
     },
+    $transaction: async (fn: (tx: unknown) => unknown): Promise<unknown> => fn(prisma),
     costLedger: { aggregate: vi.fn(async () => ({ _sum: { costUsd: 0 } })) },
     coverageCampaign: { findUnique: vi.fn(async () => null) },
   };
@@ -197,5 +199,20 @@ describe("boucle qualité d'un job annulé", () => {
     );
     expect(h.etat.ligne!["qualityImprovementAttempts"]).toBe(1);
     expect(h.etat.ligne!["status"]).toBe("quality_improving");
+  });
+});
+
+describe("boucle qualité d'un article de campagne arrêtée", () => {
+  it.each([
+    ["en pause", { status: "paused", archivedAt: null }],
+    ["annulée", { status: "cancelled", archivedAt: null }],
+    ["archivée", { status: "running", archivedAt: DEBUT }],
+  ])("campagne %s : le juge payant n'est pas appelé", async (_n, campagne) => {
+    h.etat.ligne!["campaignId"] = "c1";
+    h.prisma.coverageCampaign.findUnique.mockResolvedValue(campagne as never);
+    await lancer();
+    expect(h.reviewArticle).not.toHaveBeenCalled();
+    expect(h.queueAdd).not.toHaveBeenCalled();
+    expect(h.etat.ligne!["status"]).toBe("needs_review");
   });
 });

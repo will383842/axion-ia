@@ -26,6 +26,9 @@ export const TEXTES_MA_PAGE_V2 = {
   enLigne: {
     titre: "Votre page web est en ligne.",
     qrAlt: "QR code de votre page",
+    copier: "Copier l'adresse",
+    copiee: "Adresse copiée",
+    partager: "Partager",
     qrSvg: "Télécharger le QR code (SVG)",
     qrPng: "Télécharger le QR code (image PNG)",
     qrLigne: "Ce QR code mène directement à votre page. Il ne compte rien et ne suit personne.",

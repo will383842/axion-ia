@@ -136,9 +136,7 @@ describe("les deux pages d'activité après une reprise", () => {
         dossier={DOSSIER}
         contexte={CONTEXTE}
         vue={vue}
-        vueAvant={null}
         periode="6"
-        avant={false}
         arriveeLe={null}
       />,
       "100 € HT avant déductions, 30 € HT déduits",
@@ -216,25 +214,15 @@ describe("accueil et statistiques quand le TOTAL est négatif", () => {
 
 describe("« Mon activité » après une reprise", () => {
   const html = renderToStaticMarkup(
-    <VueActiviteV10
-      dossier={DOSSIER}
-      contexte={CONTEXTE}
-      vue={vue}
-      vueAvant={null}
-      periode="6"
-      avant={false}
-      arriveeLe={null}
-    />,
+    <VueActiviteV10 dossier={DOSSIER} contexte={CONTEXTE} vue={vue} periode="6" arriveeLe={null} />,
   );
 
-  it("le mois négatif est écrit hors du tableau et de l'info-bulle", () => {
-    expect(html).toMatch(/<p class="text-fg mt-2 text-\[18px\]">[^<]+: moins 30 € HT<\/p>/);
+  it("le mois négatif est écrit en toutes lettres à côté de sa barre", () => {
+    expect(lisible(html)).toContain("moins 30 € HT");
   });
 
-  it("l'anneau garde le brut au centre, et le dit sous son titre", () => {
-    const anneau = html.slice(html.indexOf('id="act-type"'), html.indexOf('id="act-construit"'));
-    expect(anneau).toContain("Montants avant déductions.");
-    expect(anneau).toContain(">100 €<");
-    expect(anneau).not.toContain(">70 €<");
+  it("les types gardent le brut, et l'écran le dit", () => {
+    expect(lisible(html)).toContain("Montants avant déductions.");
+    expect(lisible(html)).toContain("Formation 100 € HT");
   });
 });
