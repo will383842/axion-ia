@@ -98,6 +98,7 @@ describe("Ma photo : la page ne parle d'une photo actuelle qu'à qui en a une", 
           aPrecedente: false,
           pagePubliee: false,
           retireeParAxionRemise: false,
+          changementOuvert: true,
         }}
         resultat={{ etat: "a_refaire", motif: "floue", note: null }}
       />,

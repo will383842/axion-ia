@@ -19,13 +19,14 @@ import { appelSurEtat } from "@/features/apporteurs-reseau/appel-sur";
 import { EditeurTexte } from "../fiche/ApercuEmail";
 import { useConfirmation } from "./ConfirmationReponse";
 
-type Reponse = "bien_recu" | "deja_connue" | "pas_disponible" | "hors_champ";
+type Reponse = "bien_recu" | "deja_connue" | "pas_disponible" | "hors_champ" | "sans_suite";
 
 const LIBELLE: Record<Reponse, string> = {
   bien_recu: "Bien reçu",
   deja_connue: "Déjà connue",
   pas_disponible: "Pas disponible",
   hors_champ: "Hors champ",
+  sans_suite: "Sans suite (message neutre)",
 };
 
 const CHOIX =
@@ -39,11 +40,14 @@ export function ReponsePresentation({
   id,
   nomFamilleSuggere,
   entreprise,
+  opposee = false,
 }: {
   id: string;
   nomFamilleSuggere: string;
   /** Nom de l'entreprise, repris dans la confirmation affichée au niveau de la page. */
   entreprise?: string | undefined;
+  /** La personne présentée est au registre d'opposition : pas de « Bien reçu ». */
+  opposee?: boolean;
 }) {
   const confirmation = useConfirmation();
   const [choix, setChoix] = useState<Reponse | null>(null);
@@ -148,18 +152,20 @@ export function ReponsePresentation({
   return (
     <div className="flex flex-col gap-[var(--space-admin-3)]">
       <div role="group" aria-label="Réponse" className="flex flex-wrap gap-[var(--space-admin-2)]">
-        {(Object.keys(LIBELLE) as Reponse[]).map((r) => (
-          <button
-            key={r}
-            type="button"
-            aria-pressed={choix === r}
-            className={`${CHOIX} ${choix === r ? ACTIF : REPOS}`}
-            onClick={() => choisir(r)}
-            disabled={occupe}
-          >
-            {LIBELLE[r]}
-          </button>
-        ))}
+        {(Object.keys(LIBELLE) as Reponse[])
+          .filter((r) => r !== (opposee ? "bien_recu" : "sans_suite"))
+          .map((r) => (
+            <button
+              key={r}
+              type="button"
+              aria-pressed={choix === r}
+              className={`${CHOIX} ${choix === r ? ACTIF : REPOS}`}
+              onClick={() => choisir(r)}
+              disabled={occupe}
+            >
+              {LIBELLE[r]}
+            </button>
+          ))}
       </div>
 
       {choix === "bien_recu" ? (

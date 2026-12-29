@@ -23,6 +23,8 @@ export interface ComplementATraiter {
   id: string;
   entreprise: string;
   siren: string;
+  /** Qui propose : prénom et nom, vide si illisible. */
+  apporteur?: string;
   type: TypeComplement;
   valeur: string;
   proposeLe: Date;
@@ -219,7 +221,12 @@ export async function lireComplementsATraiter(): Promise<ComplementsATraiter> {
     if (lignes.length === 0) return rien;
     const presentations = await prisma.presentationEntreprise.findMany({
       where: { id: { in: lignes.map((l) => l.presentationId) } },
-      select: { id: true, denomination: true, siren: true },
+      select: {
+        id: true,
+        denomination: true,
+        siren: true,
+        apporteur: { select: { prenom: true, nom: true } },
+      },
     });
     const parId = new Map(presentations.map((p) => [p.id, p]));
     const illisibles: string[] = [];
@@ -234,6 +241,9 @@ export async function lireComplementsATraiter(): Promise<ComplementsATraiter> {
               id: l.id,
               entreprise: p.denomination,
               siren: p.siren,
+              apporteur: [dechiffrer(p.apporteur?.prenom), dechiffrer(p.apporteur?.nom)]
+                .filter(Boolean)
+                .join(" "),
               type,
               valeur,
               proposeLe: l.proposeLe,
