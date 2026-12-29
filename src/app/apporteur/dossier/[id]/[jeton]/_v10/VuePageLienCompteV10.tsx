@@ -3,13 +3,13 @@
 // commun `FormulaireLien`.
 import type { ReactNode } from "react";
 
-import { Coquille } from "../../Coquille";
-import { Bloc } from "../blocs/Bloc";
-import { BlocTete } from "../blocs/BlocTete";
-import { BoutonPrincipal } from "../blocs/BoutonPrincipal";
-import { TEXTES_COMMUNS } from "../../_communs/textes-communs";
+import { Coquille } from "../Coquille";
+import { Bloc } from "./blocs/Bloc";
+import { BlocTete } from "./blocs/BlocTete";
+import { BoutonPrincipal } from "./blocs/BoutonPrincipal";
+import { TEXTES_COMMUNS } from "../_communs/textes-communs";
 
-export function PageLienCompteB({
+export function VuePageLienCompteV10({
   titre,
   ligne,
   fin4,

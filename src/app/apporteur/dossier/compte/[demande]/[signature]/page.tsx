@@ -11,7 +11,7 @@ import { lireLienCompte } from "@/features/apporteurs-reseau/changement-iban-esp
 import { dateReponseAuPlusTot } from "@/features/apporteurs-reseau/changement-iban-espace";
 import { espaceV10Actif } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 
-import { PageLienCompteB } from "../../../[id]/[jeton]/_v10/compte/PageLienCompteB";
+import { VuePageLienCompteV10 } from "../../../[id]/[jeton]/_v10/VuePageLienCompteV10";
 import { Coquille, EcranEtat } from "../../../[id]/[jeton]/Coquille";
 import { TEXTES_COMPTE as T } from "../../../[id]/[jeton]/textes-compte";
 
@@ -46,14 +46,14 @@ export default async function PageLienCompte({
   const v10 = espaceV10Actif();
   if (v10 && lu === "panne") {
     return (
-      <PageLienCompteB
+      <VuePageLienCompteV10
         titre={T.souciTechnique}
         reessayer={`/apporteur/dossier/compte/${encodeURIComponent(demande)}/${encodeURIComponent(signature)}`}
       />
     );
   }
   if (!lien) {
-    if (v10) return <PageLienCompteB titre={T.lienMort} />;
+    if (v10) return <VuePageLienCompteV10 titre={T.lienMort} />;
     return (
       <Coquille>
         <EcranEtat pastilleTexte="" titre={T.lienMort} ligne="" />
@@ -73,9 +73,9 @@ export default async function PageLienCompte({
     );
     if (v10)
       return (
-        <PageLienCompteB titre={T.confirmerTitre} ligne={T.confirmerLigne} fin4={lien.fin4}>
+        <VuePageLienCompteV10 titre={T.confirmerTitre} ligne={T.confirmerLigne} fin4={lien.fin4}>
           {formulaire}
-        </PageLienCompteB>
+        </VuePageLienCompteV10>
       );
     return (
       <Coquille>
@@ -98,9 +98,9 @@ export default async function PageLienCompte({
   );
   if (v10)
     return (
-      <PageLienCompteB titre={T.bloquerTitre} ligne={T.bloquerLigne}>
+      <VuePageLienCompteV10 titre={T.bloquerTitre} ligne={T.bloquerLigne}>
         {blocage}
-      </PageLienCompteB>
+      </VuePageLienCompteV10>
     );
   return (
     <Coquille>

@@ -3,36 +3,49 @@
 // « Mon compte bancaire » au style B, nouvel espace seulement : MÊMES actions, MÊMES textes
 // (`textes-compte.ts`) et MÊMES états que `MonCompteBancaire` (espace actuel, non touché). Le dessin
 // change : tête avec la carte, formulaire en deux colonnes, les étapes à droite sur ordinateur.
-import { useId, useState, useTransition } from "react";
+import { useId, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 
 import { appelSur } from "@/features/apporteurs-reseau/appel-sur";
 
-import {
-  annulerChangementCompteAction,
-  demanderChangementCompteAction,
-} from "../../actions-compte";
-import type { VueCompte } from "../../MonCompteBancaire";
-import { TEXTES_COMPTE as T } from "../../textes-compte";
-import { Bloc } from "../blocs/Bloc";
-import { TEXTES_BANQUE_V10 as B } from "../textes-v10/fin";
+import { annulerChangementCompteAction, demanderChangementCompteAction } from "./actions-compte";
+import type { VueCompte } from "./MonCompteBancaire";
+import { TEXTES_COMPTE as T } from "./textes-compte";
+
+export interface TextesBanqueB {
+  readonly examen: string;
+  readonly nousEcrire: string;
+  readonly etapes: readonly string[];
+}
+
+/** Les mêmes classes que le bloc commun du style B (feuille `espace-apporteur.css`). */
+function Bloc({ fond, children }: { fond: string; children: ReactNode }) {
+  return (
+    <section className="sb-bloc" data-fond={fond}>
+      {children}
+    </section>
+  );
+}
 
 const champ =
   "border-border-strong bg-paper focus:border-terracotta mt-1 block min-h-[52px] w-full rounded-xl border px-3.5 text-[18px]";
 const BOUTON =
   "bg-terracotta hover:bg-terracotta-deep disabled:bg-sand-deep disabled:text-fg-soft inline-flex min-h-[56px] w-full items-center justify-center rounded-full px-6 text-[18px] font-bold text-white md:w-auto";
 
-export function CompteBancaireB({
+export function MonCompteBancaireB({
   id,
   jeton,
   vue,
   aConfirmer,
+  textes: B,
 }: {
   id: string;
   jeton: string;
   vue: VueCompte;
   /** Titre et phrase qui disent quoi confirmer. */
   aConfirmer?: { titre: string; ligne: string };
+  /** Les mots propres au style B (`textes-v10`), passés par la vue serveur. */
+  textes: TextesBanqueB;
 }) {
   const uid = useId();
   const routeur = useRouter();
@@ -191,7 +204,7 @@ export function CompteBancaireB({
           {vue.etat === "a-confirmer" ? (
             <>
               <p className="text-[18px]">{aConfirmer?.ligne ?? T.regardezLigne}</p>
-              <Etapes faites={0} />
+              <Etapes etapes={B.etapes} faites={0} />
               {annuler(vue.demandeId)}
             </>
           ) : null}
@@ -200,7 +213,7 @@ export function CompteBancaireB({
               <p className="text-[18px]">
                 {T.enCoursLigne(vue.demandee, vue.reponse, vue.fin4 ?? "")}
               </p>
-              <Etapes faites={1} />
+              <Etapes etapes={B.etapes} faites={1} />
               {annuler(vue.demandeId)}
             </>
           ) : null}
@@ -229,10 +242,10 @@ export function CompteBancaireB({
 }
 
 /** Les trois temps d'une demande ; `faites` : combien sont passés. */
-function Etapes({ faites }: { faites: number }) {
+function Etapes({ etapes, faites }: { etapes: readonly string[]; faites: number }) {
   return (
     <ol className="grid gap-2 text-[18px]">
-      {B.etapes.map((etape, i) => (
+      {etapes.map((etape, i) => (
         <li
           key={etape}
           aria-current={i === faites ? "step" : undefined}

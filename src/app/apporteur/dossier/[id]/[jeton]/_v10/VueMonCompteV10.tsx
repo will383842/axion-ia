@@ -1,7 +1,7 @@
 // « MON COMPTE » V10 (écran E-15 de la maquette) : une page de cartes. Remplace « Mes documents »
 // quand `espaceV10Pour` est vrai (aiguillage d'une ligne dans documents/page.tsx). SERVEUR, zéro
 // JavaScript client nouveau : le compte bancaire a son bloc au style B
-// (CompteBancaireB, mêmes actions que MonCompteBancaire) ; le dépôt de pièce (DepotPiece) est réemployé TEL QUEL. Vue administrateur (`ctx.mode === "console"`) : lecture seule, aucun
+// (MonCompteBancaireB, mêmes actions que MonCompteBancaire) ; le dépôt de pièce (DepotPiece) est réemployé TEL QUEL. Vue administrateur (`ctx.mode === "console"`) : lecture seule, aucun
 // formulaire, aucun lien à jeton.
 import { avenantActif } from "@/features/apporteurs-reseau/avenant/depot";
 import { lireLivret } from "@/features/apporteurs-reseau/documents-prives";
@@ -19,6 +19,7 @@ import {
 
 import { lireVueEmail } from "../changement-email-lecture";
 import { DepotPiece } from "../DepotPiece";
+import { MonCompteBancaireB } from "../MonCompteBancaireB";
 import { MonAdresseEmail } from "../MonAdresseEmail";
 import { CompteEtat } from "../_vues/CompteEtat";
 import { estConsole, type ContexteEspace } from "../_vues/contexte";
@@ -28,11 +29,11 @@ import { ACCUEIL } from "../_vues/textes-accueil";
 import { Carte } from "./blocs/Carte";
 import { AttestationB } from "./compte/AttestationB";
 import { CarteAffichage, CarteCompte, CarteSecurite, LIEN } from "./compte/CartesCompte";
-import { CompteBancaireB } from "./compte/CompteBancaireB";
 import { lireAttestationB } from "./compte/lireAttestationB";
 import { lireAvenantsV10 } from "./compte/lireAvenantsV10";
 import { lireCompteV10 } from "./compte/lireCompteV10";
 import { TEXTES_COMPTE_V10 as T } from "./textes-v10/compte";
+import { TEXTES_BANQUE_V10 } from "./textes-v10/fin";
 
 export interface PropsVueMonCompteV10 {
   readonly ctx: ContexteEspace;
@@ -220,7 +221,8 @@ export async function VueMonCompteV10({
               <CompteEtat vue={compte} aConfirmer={T.compteBancaire.aConfirmer} />
             </Carte>
           ) : (
-            <CompteBancaireB
+            <MonCompteBancaireB
+              textes={TEXTES_BANQUE_V10}
               id={ctx.id}
               jeton={ctx.jeton}
               vue={compte}

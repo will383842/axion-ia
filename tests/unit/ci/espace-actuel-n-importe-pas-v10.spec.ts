@@ -30,6 +30,8 @@ const AIGUILLAGE = new Set([
     "stats",
     "supports",
   ].map((d) => `${J}/${d}/page.tsx`),
+  // 2-H5b : la page des liens de l'e-mail de changement de compte, au style B nouvel espace allumé.
+  "src/app/apporteur/dossier/compte/[demande]/[signature]/page.tsx",
 ]);
 
 /** Ce qu'un fichier d'aiguillage a le droit de prendre dans `_v10`. */
@@ -87,8 +89,8 @@ describe("l'espace actuel n'importe pas _v10", () => {
     expect(FICHIERS.flatMap((f) => fautes(f, lire(f)))).toEqual([]);
   }, 60_000);
 
-  it("la liste compte 16 fichiers, et chacun importe encore _v10", () => {
-    expect(AIGUILLAGE.size).toBe(16);
+  it("la liste compte 17 fichiers, et chacun importe encore _v10", () => {
+    expect(AIGUILLAGE.size).toBe(17);
     for (const f of AIGUILLAGE) expect(ciblesV10(f, lire(f)).length, f).toBeGreaterThan(0);
   });
 

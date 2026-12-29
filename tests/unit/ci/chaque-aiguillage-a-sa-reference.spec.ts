@@ -89,6 +89,10 @@ const REFERENCES: Record<string, { spec: string; refs: string[] }[]> = {
   [`${J}/photo/page.tsx`]: [activite("photo")],
   [`${J}/photo/recentes/page.tsx`]: [activite("photo-recentes")],
   [`${J}/stats/page.tsx`]: [activite("stats-vide", "stats")],
+  // 2-H5b : page hors du chemin à jeton, aiguillée elle aussi.
+  [`${APP}/compte/[demande]/[signature]/page.tsx`]: [
+    lot("lien-compte", "lien-compte-mort", "lien-compte-confirmer", "lien-compte-bloquer"),
+  ],
   [`${J}/supports/page.tsx`]: [
     {
       spec: `${J}/supports/page-v10-eteint-identique.spec.tsx`,

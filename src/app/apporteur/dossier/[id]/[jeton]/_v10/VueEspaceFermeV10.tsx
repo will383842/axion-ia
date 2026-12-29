@@ -12,24 +12,24 @@ import { AIDE_PIECE, LIBELLE_PIECE, PIECES_VIGILANCE } from "@/features/apporteu
 import { signalerErreurReseau } from "@/features/apporteurs-reseau/signaler";
 import { dateFrancaise, libelleMotif } from "@/features/apporteurs-reseau/signature-regles";
 
-import { LienDiscret } from "../../_communs/LienDiscret";
-import { LiensLegaux } from "../../_communs/LiensLegaux";
-import { seDeconnecterAction } from "../../actions-deconnexion";
-import { DepotPiece } from "../../DepotPiece";
-import type { ContexteEspace } from "../../_vues/contexte";
-import { TEXTES } from "../../textes";
-import { Bloc } from "../blocs/Bloc";
-import { BlocTete } from "../blocs/BlocTete";
-import { DateCalendrier } from "../blocs/DateCalendrier";
-import { Montant } from "../blocs/Montant";
-import { Case, Mosaique } from "../blocs/Mosaique";
-import { Pieces } from "../blocs/dessins";
-import { lireAvenantsV10, type AvenantCompte } from "../compte/lireAvenantsV10";
-import { Icone } from "../icones";
-import { TEXTES_CADRE } from "../textes-v10/cadre";
-import { TEXTES_COMPTE_V10 } from "../textes-v10/compte";
-import { TEXTES_FIN_V10 as T } from "../textes-v10/fin";
-import { lireFin, type FaitsFin } from "./lireFin";
+import { LienDiscret } from "../_communs/LienDiscret";
+import { LiensLegaux } from "../_communs/LiensLegaux";
+import { seDeconnecterAction } from "../actions-deconnexion";
+import { DepotPiece } from "../DepotPiece";
+import type { ContexteEspace } from "../_vues/contexte";
+import { TEXTES } from "../textes";
+import { Bloc } from "./blocs/Bloc";
+import { BlocTete } from "./blocs/BlocTete";
+import { DateCalendrier } from "./blocs/DateCalendrier";
+import { Montant } from "./blocs/Montant";
+import { Case, Mosaique } from "./blocs/Mosaique";
+import { Pieces } from "./blocs/dessins";
+import { lireAvenantsV10, type AvenantCompte } from "./compte/lireAvenantsV10";
+import { Icone } from "./icones";
+import { TEXTES_CADRE } from "./textes-v10/cadre";
+import { TEXTES_COMPTE_V10 } from "./textes-v10/compte";
+import { TEXTES_FIN_V10 as T } from "./textes-v10/fin";
+import { lireFin, type FaitsFin } from "./fin/lireFin";
 
 const LIEN =
   "text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid";

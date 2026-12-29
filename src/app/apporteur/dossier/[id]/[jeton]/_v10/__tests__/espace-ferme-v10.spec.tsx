@@ -69,8 +69,9 @@ vi.mock("../../DepotPiece", () => ({
   DepotPiece: (p: { id: string; type: string }) => <li data-depot={p.type} data-de={p.id} />,
 }));
 
-const { VueEspaceFermeV10 } = await import("../fin/VueEspaceFermeV10");
-const { CompteBancaireB } = await import("../compte/CompteBancaireB");
+const { VueEspaceFermeV10 } = await import("../VueEspaceFermeV10");
+const { MonCompteBancaireB } = await import("../../MonCompteBancaireB");
+const { TEXTES_BANQUE_V10 } = await import("../textes-v10/fin");
 const { lireAttestationB } = await import("../compte/lireAttestationB");
 const { AttestationB } = await import("../compte/AttestationB");
 
@@ -195,7 +196,9 @@ describe("compte bancaire", () => {
     demandeId: "d1",
   });
   const html = (v: ReturnType<typeof vue>) =>
-    renderToStaticMarkup(<CompteBancaireB id="aaa" jeton="j" vue={v} />);
+    renderToStaticMarkup(
+      <MonCompteBancaireB id="aaa" jeton="j" vue={v} textes={TEXTES_BANQUE_V10} />,
+    );
 
   it("la fin du compte seulement, et le geste de chaque état", () => {
     expect(html(vue("normal"))).toContain("Changer de compte");

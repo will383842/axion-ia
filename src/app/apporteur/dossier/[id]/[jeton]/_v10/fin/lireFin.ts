@@ -16,7 +16,7 @@ export type VersementFin =
   | { genre: "phrase"; phrase: string }
   | {
       genre: "montant";
-      /** « 1 000,00 € », sans « HT » ; `null` : montant en vérification. */
+      /** Déjà formaté, sans « HT » ; `null` : montant en vérification. */
       montant: string | null;
       /** Une date à montrer en feuille de calendrier, sinon la phrase `quand`. */
       date: Date | null;

@@ -31,7 +31,7 @@ import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature";
 
 import { LienNeFonctionnePlus } from "./_v10/acces/LienNeFonctionnePlus";
-import { VueEspaceFermeV10 } from "./_v10/fin/VueEspaceFermeV10";
+import { VueEspaceFermeV10 } from "./_v10/VueEspaceFermeV10";
 import { VueAccueilV10 } from "./_v10/VueAccueilV10";
 import { LienExpire } from "./LienExpire";
 import { VueAccueil } from "./_vues/VueAccueil";
