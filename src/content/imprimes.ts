@@ -235,9 +235,9 @@ export const IMPRIMES: ReadonlyArray<Imprime> = [
     nom: "Flyers 2027",
     format: "A4 recto verso (210 × 297 mm) · La Journée IA aussi en A5 · fond perdu de 3 mm",
     resume:
-      "Les flyers à remettre aux entreprises, associations et collectivités : un par offre, et un pour toutes nos offres. Les PDF rangés ici sont des exemples, pour les regarder et les montrer.",
+      "Les flyers à remettre aux entreprises, associations et collectivités : un par offre, et un pour toutes nos offres. Les PDF rangés ici sont des exemples, pour les regarder.",
     usageInterne:
-      "Exemples à regarder — ne pas imprimer ni transmettre. Le nom, le téléphone et le QR code sont fictifs. Ces fichiers ne se téléchargent que depuis la console.",
+      "Exemples à regarder — ne pas imprimer ni transmettre. Le nom, le téléphone et le QR code sont fictifs.",
     fichiersPublics: [],
     fichiersInternes: [
       {
