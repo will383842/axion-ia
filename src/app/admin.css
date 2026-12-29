@@ -122,7 +122,9 @@
     --color-admin-id-teal: #0a9587;
     --color-admin-id-violet: #7a4fd0;
     --color-admin-id-or: #9c7a0c;
-    --color-admin-id-bleu: var(--color-admin-solid-neutral); /* « bleu » : nom historique, aucun bleu */
+    --color-admin-id-bleu: var(
+      --color-admin-solid-neutral
+    ); /* « bleu » : nom historique, aucun bleu */
     --color-admin-id-magenta: #bb2d6d;
     --color-admin-id-vert: #4a7d12;
     --color-admin-id-terracotta-soft: color-mix(
