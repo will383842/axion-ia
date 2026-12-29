@@ -11,6 +11,7 @@ import { preload } from "react-dom";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { BandeauNuit } from "@/components/pages-2027/socle/BandeauNuit";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
@@ -218,11 +219,11 @@ function Questions({
     </details>
   );
   return (
-    <div className="sw-faq">
+    <div className="sw-faq p27-faq">
       {questions.slice(0, 3).map(ligne)}
       {questions.length > 3 ? (
-        <details className="plie sw-detail sw-reste">
-          <summary className="s-bt">Toutes les questions</summary>
+        <details className="p27-faq-autres sw-reste">
+          <summary>Toutes les questions</summary>
           {questions.slice(3).map((q, i) => ligne(q, i + 3))}
         </details>
       ) : null}
@@ -283,21 +284,16 @@ function BandeauFin({
   liens: ReadonlyArray<{ texte: string; href: string }>;
 }) {
   return (
-    <section className="band sw-fin" aria-labelledby="t-fin" data-appel-final="">
-      <div className="in">
-        <h2 className="h2" id="t-fin">
-          <TexteAccent texte={titre} />
-        </h2>
-        <Appel depuis={depuis} />
-        <nav className="liens" aria-label="Pour aller plus loin">
-          {liens.map((l) => (
-            <Link key={l.href} href={l.href} prefetch={false}>
-              {l.texte}
-            </Link>
-          ))}
-        </nav>
-      </div>
-    </section>
+    <BandeauNuit etiquette="t-fin" titre={titre} appui={MICRO_APPEL}>
+      <BoutonAppel depuis={depuis} />
+      <nav className="sw-liens" aria-label="Pour aller plus loin">
+        {liens.map((l) => (
+          <Link key={l.href} href={l.href} prefetch={false}>
+            {l.texte}
+          </Link>
+        ))}
+      </nav>
+    </BandeauNuit>
   );
 }
 

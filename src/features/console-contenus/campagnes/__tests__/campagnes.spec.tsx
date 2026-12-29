@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, within } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const pause = vi.fn();
 const reprise = vi.fn();
@@ -373,6 +373,15 @@ describe("actions serveur", () => {
 });
 
 describe("page", () => {
+  // La page lit l'heure réelle : sans date figée, « début le 28/12 » devient « dans le passé ».
+  // Seule la date est figée, les minuteries restent réelles.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-28T10:00:00Z") });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   const params = Promise.resolve({ adminPrefix: "pfx-essai" });
 
   it("« + Nouvelle campagne » ouvre le panneau de la même page, un seul h1, panneau fermé par défaut", async () => {
