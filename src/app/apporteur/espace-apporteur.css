@@ -783,6 +783,10 @@ header.h-14[class*="bg-mocha"] > :last-child {
   font-weight: 700;
   line-height: 1.1;
 }
+/* L'anneau des jours restants : safran sur une carte sombre. */
+[data-cadre-v10] :is([data-fond="terracotta"], [data-fond="encre"]) .sb-jours {
+  border-color: var(--color-pep-safran);
+}
 [data-cadre-v10] .sb-jours b {
   font-size: 1.75rem;
   font-weight: 800;
