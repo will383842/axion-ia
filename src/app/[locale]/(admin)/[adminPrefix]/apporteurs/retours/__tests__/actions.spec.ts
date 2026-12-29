@@ -6,7 +6,7 @@ const m = vi.hoisted(() => ({
   redirect: vi.fn((u: string) => {
     throw new Error(`REDIRECT ${u}`);
   }),
-  retour: { createMany: vi.fn(), findUnique: vi.fn(), update: vi.fn() },
+  retour: { createMany: vi.fn(), findUnique: vi.fn(), updateMany: vi.fn() },
   fiche: vi.fn(),
   compte: vi.fn(),
   journal: vi.fn(),
@@ -45,14 +45,16 @@ beforeEach(() => {
   process.env.APPORTEUR_CONSOLE_V10_ENABLED = "true";
   process.env.APPORTEUR_RETOURS_ENABLED = "true";
   role("admin");
-  m.fiche.mockResolvedValue({ id: ID });
+  m.fiche.mockResolvedValue({ id: ID, emailHash: "empreinte" });
   m.retour.createMany.mockResolvedValue({ count: 1 });
   m.retour.findUnique.mockResolvedValue({
     statut: "nouveau",
     priorite: "normale",
     assigneA: null,
     closAt: null,
+    texteChiffre: "chiffré:t",
   });
+  m.retour.updateMany.mockResolvedValue({ count: 1 });
 });
 afterEach(() => {
   delete process.env.APPORTEUR_CONSOLE_V10_ENABLED;
@@ -77,7 +79,7 @@ describe("retours : droits", () => {
       "erreur=role",
     );
     expect(m.retour.createMany).not.toHaveBeenCalled();
-    expect(m.retour.update).not.toHaveBeenCalled();
+    expect(m.retour.updateMany).not.toHaveBeenCalled();
   });
   it("sans session : connexion", async () => {
     m.auth.mockResolvedValue(null);
@@ -113,7 +115,7 @@ describe("retours : écriture", () => {
     await expect(suivreRetour(fd({ id: ID, statut: "resolu", priorite: "haute" }))).rejects.toThrow(
       "ok=suivi",
     );
-    expect(m.retour.update.mock.calls[0]![0].data.closAt).toBeInstanceOf(Date);
+    expect(m.retour.updateMany.mock.calls[0]![0].data.closAt).toBeInstanceOf(Date);
     m.retour.findUnique.mockResolvedValue({
       statut: "resolu",
       priorite: "haute",
@@ -123,13 +125,28 @@ describe("retours : écriture", () => {
     await expect(
       suivreRetour(fd({ id: ID, statut: "en_cours", priorite: "haute" })),
     ).rejects.toThrow("ok=suivi");
-    expect(m.retour.update.mock.calls[1]![0].data.closAt).toBeNull();
+    expect(m.retour.updateMany.mock.calls[1]![0].data.closAt).toBeNull();
   });
   it("confier à un rédacteur est refusé", async () => {
     m.compte.mockResolvedValue({ role: "editor", status: "active" });
     await expect(
       suivreRetour(fd({ id: ID, statut: "nouveau", priorite: "normale", assigneA: ID })),
     ).rejects.toThrow("erreur=saisie");
-    expect(m.retour.update).not.toHaveBeenCalled();
+    expect(m.retour.updateMany).not.toHaveBeenCalled();
+  });
+  it("retour effacé : figé, même si l'effacement passe entre la lecture et l'écriture", async () => {
+    const geste = () => suivreRetour(fd({ id: ID, statut: "clos", priorite: "normale" }));
+    m.retour.updateMany.mockResolvedValueOnce({ count: 0 });
+    await expect(geste()).rejects.toThrow("erreur=efface");
+    m.retour.updateMany.mockClear();
+    m.retour.findUnique.mockResolvedValue({ statut: "nouveau", texteChiffre: "" });
+    await expect(geste()).rejects.toThrow("erreur=efface");
+    expect(m.retour.updateMany).not.toHaveBeenCalled();
+    expect(m.journal).not.toHaveBeenCalled();
+  });
+  it("fiche effacée : aucun nouveau retour", async () => {
+    m.fiche.mockResolvedValue({ id: ID, emailHash: `erased:${ID}` });
+    await expect(creerRetourConsole(fd(saisie))).rejects.toThrow("erreur=saisie");
+    expect(m.retour.createMany).not.toHaveBeenCalled();
   });
 });

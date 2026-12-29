@@ -89,9 +89,10 @@ export async function creerRetourConsole(fd: FormData): Promise<void> {
     vers(fd, "erreur", "saisie");
   const fiche = await prisma.apporteurReseau.findUnique({
     where: { id: apporteurId },
-    select: { id: true },
+    select: { id: true, emailHash: true },
   });
-  if (!fiche) vers(fd, "erreur", "saisie");
+  // Fiche effacée à la demande de la personne : plus rien ne s'écrit sur elle.
+  if (!fiche || fiche.emailHash.startsWith("erased:")) vers(fd, "erreur", "saisie");
   const r = await creerRetour({
     apporteurId,
     type,
@@ -119,9 +120,11 @@ export async function suivreRetour(fd: FormData): Promise<void> {
     vers(fd, "erreur", "saisie");
   const avant = await prisma.apporteurRetour.findUnique({
     where: { id },
-    select: { statut: true, priorite: true, assigneA: true, closAt: true },
+    select: { statut: true, priorite: true, assigneA: true, closAt: true, texteChiffre: true },
   });
   if (!avant) vers(fd, "erreur", "introuvable");
+  // Texte effacé : `majAt` est la date de l'effacement, aucun geste ne la réécrit.
+  if (avant.texteChiffre === "") vers(fd, "erreur", "efface");
   if (avant.statut === statut && avant.priorite === priorite && avant.assigneA === assigneA)
     vers(fd, "ok", "inchange");
   // Une nouvelle personne chargée doit ouvrir la rubrique ; l'ancienne peut rester.
@@ -134,11 +137,11 @@ export async function suivreRetour(fd: FormData): Promise<void> {
       vers(fd, "erreur", "saisie");
   }
   const fini = STATUTS_FINIS.includes(statut);
-  await prisma.apporteurRetour.update({
-    where: { id },
+  const { count } = await prisma.apporteurRetour.updateMany({
+    where: { id, NOT: { texteChiffre: "" } },
     data: { statut, priorite, assigneA, closAt: fini ? (avant.closAt ?? new Date()) : null },
-    select: { id: true },
   });
+  if (count === 0) vers(fd, "erreur", "efface");
   await journaliser(qui, "apporteur.retour.suivi", id, { statut, priorite, assigneA });
   vers(fd, "ok", "suivi");
 }

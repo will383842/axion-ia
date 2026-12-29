@@ -68,12 +68,14 @@ describe("retours : deux apporteurs", () => {
     expect(s).not.toContain(`Texte de ${adresses[1]}`);
   });
   it("l'effacement vide les siens et garde la ligne ; l'autre est intact", async () => {
+    const debut = Date.now();
     await eraseReseauApporteurForEmail(adresses[0]!);
     const [a, b] = await Promise.all(
       ids.map((apporteurId) => prisma.apporteurRetour.findMany({ where: { apporteurId } })),
     );
     expect(a).toHaveLength(1);
     expect(a![0]).toMatchObject({ texteChiffre: "", sujet: SUJET_EFFACE });
+    expect(a![0]!.majAt.getTime()).toBeGreaterThanOrEqual(debut);
     expect(b![0]!.sujet).toBe("Sujet inventé");
     expect(b![0]!.texteChiffre).not.toBe("");
   });

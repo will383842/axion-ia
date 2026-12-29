@@ -63,8 +63,10 @@ export interface RetourLu {
   type: TypeRetour;
   origine: string;
   sujet: string;
-  /** `null` : effacé ou illisible. */
+  /** `null` : effacé. */
   texte: string | null;
+  /** Jour de l'effacement ; `null` : le texte est là. */
+  effaceLe: Date | null;
   statut: StatutRetour;
   priorite: PrioriteRetour;
   assigneA: string | null;
@@ -92,6 +94,7 @@ export async function lireEquipe(): Promise<Personne[]> {
 
 export async function lireApporteurs(): Promise<Personne[]> {
   const fiches = await prisma.apporteurReseau.findMany({
+    where: { NOT: { emailHash: { startsWith: "erased:" } } },
     select: { id: true, prenom: true, nom: true },
   });
   const ordre = new Intl.Collator("fr");
@@ -148,6 +151,7 @@ export async function lireRetours(f: Filtres): Promise<{ retours: RetourLu[]; to
       origine: l.origine,
       sujet: l.sujet,
       texte: l.texteChiffre ? decryptPii(l.texteChiffre) : null,
+      effaceLe: l.texteChiffre ? null : l.majAt,
       statut: l.statut as StatutRetour,
       priorite: l.priorite as PrioriteRetour,
       assigneA: l.assigneA,

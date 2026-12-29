@@ -66,6 +66,7 @@ const MESSAGES: Record<string, string> = {
   role: "Votre rôle ne permet pas ce geste.",
   saisie: "Saisie incomplète ou refusée. Rien n’a été enregistré.",
   introuvable: "Ce retour est introuvable.",
+  efface: "Ce retour a été effacé à la demande de la personne. Il ne se modifie plus.",
 };
 
 const ORIGINE: Record<string, string> = {
@@ -297,45 +298,47 @@ function Detail({
         <Link href={`${racine}/apporteurs/${retour.apporteurId}`}>Ouvrir sa fiche</Link>
       </p>
       <p className="[overflow-wrap:anywhere] whitespace-pre-wrap">
-        {retour.texte ?? "Texte effacé ou illisible."}
+        {retour.effaceLe ? `Texte effacé le ${DATE.format(retour.effaceLe)}.` : retour.texte}
       </p>
-      <form action={suivreRetour} className="grid items-end gap-3 md:grid-cols-4">
-        <input type="hidden" name="id" value={retour.id} />
-        <input type="hidden" name="filtres" value={filtres} />
-        <label className="grid gap-1">
-          État
-          <select name="statut" defaultValue={retour.statut} className={CHAMP}>
-            {STATUTS_RETOUR.map((s) => (
-              <option key={s} value={s}>
-                {LIBELLE_STATUT[s]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="grid gap-1">
-          Priorité
-          <select name="priorite" defaultValue={retour.priorite} className={CHAMP}>
-            {PRIORITES_RETOUR.map((p) => (
-              <option key={p} value={p}>
-                {LIBELLE_PRIORITE[p]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="grid gap-1">
-          Confié à
-          <select name="assigneA" defaultValue={retour.assigneA ?? ""} className={CHAMP}>
-            <option value="">Personne</option>
-            {assigneAbsent ? <option value={retour.assigneA!}>Compte fermé</option> : null}
-            {equipe.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.nom}
-              </option>
-            ))}
-          </select>
-        </label>
-        <AdminSubmitButton>Enregistrer le suivi</AdminSubmitButton>
-      </form>
+      {retour.effaceLe ? null : (
+        <form action={suivreRetour} className="grid items-end gap-3 md:grid-cols-4">
+          <input type="hidden" name="id" value={retour.id} />
+          <input type="hidden" name="filtres" value={filtres} />
+          <label className="grid gap-1">
+            État
+            <select name="statut" defaultValue={retour.statut} className={CHAMP}>
+              {STATUTS_RETOUR.map((s) => (
+                <option key={s} value={s}>
+                  {LIBELLE_STATUT[s]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="grid gap-1">
+            Priorité
+            <select name="priorite" defaultValue={retour.priorite} className={CHAMP}>
+              {PRIORITES_RETOUR.map((p) => (
+                <option key={p} value={p}>
+                  {LIBELLE_PRIORITE[p]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="grid gap-1">
+            Confié à
+            <select name="assigneA" defaultValue={retour.assigneA ?? ""} className={CHAMP}>
+              <option value="">Personne</option>
+              {assigneAbsent ? <option value={retour.assigneA!}>Compte fermé</option> : null}
+              {equipe.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.nom}
+                </option>
+              ))}
+            </select>
+          </label>
+          <AdminSubmitButton>Enregistrer le suivi</AdminSubmitButton>
+        </form>
+      )}
       {retour.gestes.length > 0 ? (
         <div>
           <h3 className="admin-h3">Historique</h3>
