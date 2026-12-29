@@ -13,7 +13,8 @@
  */
 
 import React from "react";
-import { Document, View, Text, StyleSheet } from "@react-pdf/renderer";
+import { Document, View, StyleSheet } from "@react-pdf/renderer";
+import { Text } from "../../charte/v2/texte";
 import { QualiopiPage, pdfStyles, DocSection, FieldRow, DataTable } from "./cadre-v2-evaluations";
 import type { OrganismeIdentite } from "@/server/qualiopi/documents/organisme";
 import { brandColor } from "@/server/qualiopi/brand/brand-tokens";
@@ -251,7 +252,7 @@ export function GrilleEvaluationPdf({
         </DocSection>
 
         {/* Signatures */}
-        <View style={pdfStyles.signatureZone}>
+        <View style={pdfStyles.signatureZone} wrap={false}>
           <View style={pdfStyles.signatureBox}>
             <Text style={{ fontSize: 9, fontWeight: "bold", marginBottom: 4 }}>
               Signature du formateur / de la formatrice

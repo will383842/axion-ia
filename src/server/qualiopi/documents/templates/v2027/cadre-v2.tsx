@@ -21,6 +21,7 @@ import {
   CHARTE2_COULEURS as C,
   CHARTE2_TYPO as T,
   Encadre,
+  GardeTitre,
   LigneChamp,
   ListePuces,
   PageCharte,
@@ -92,10 +93,13 @@ export function DocSection({
   children: React.ReactNode;
 }): React.ReactElement {
   return (
-    <View style={local.section}>
+    <>
+      {/* Titre jamais seul en bas de page ; avant des signatures, il emporte aussi leur cadre. */}
+      <GardeTitre hauteur={/signature/i.test(title) ? 170 : 100} />
       <Titre niveau={2}>{title}</Titre>
       {children}
-    </View>
+      <View style={local.section} />
+    </>
   );
 }
 

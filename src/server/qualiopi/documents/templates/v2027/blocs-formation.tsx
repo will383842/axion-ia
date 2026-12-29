@@ -15,7 +15,9 @@
  */
 
 import React from "react";
-import { Image, StyleSheet, Text, View } from "@react-pdf/renderer";
+import { Image, StyleSheet, View } from "@react-pdf/renderer";
+import { GardeTitre } from "../../charte/v2/garde-titre";
+import { Text } from "../../charte/v2/texte";
 import type { PreuveSignature } from "@/server/qualiopi/documents/base-layout";
 import {
   CHARTE2_COULEURS as C,
@@ -67,9 +69,17 @@ const s = StyleSheet.create({
   },
   qrUrl: { fontSize: T.legende.taille, color: C.briqueProfonde, marginBottom: 2 },
   signature: { flexDirection: "row" },
+  signatureEmpilee: { flexDirection: "column" },
   signatureCadre: {
     flex: 1,
     minHeight: 84,
+    padding: 10,
+    borderWidth: 0.85,
+    borderColor: C.bordureForte,
+    borderRadius: E.rayonCarte,
+    backgroundColor: C.papier,
+  },
+  signatureCadreEmpile: {
     padding: 10,
     borderWidth: 0.85,
     borderColor: C.bordureForte,
@@ -271,10 +281,11 @@ export function Section({
   children: React.ReactNode;
 }): React.ReactElement {
   return (
-    <View>
+    <>
+      <GardeTitre />
       <Titre niveau={2}>{title}</Titre>
       {children}
-    </View>
+    </>
   );
 }
 
@@ -378,13 +389,15 @@ export interface PartieSignature {
 
 /** Zone de 1 à 3 cadres de signature ; sans preuve : cadre vide à remplir au stylo (« Lu et approuvé »). */
 export function ZoneSignatures({ parties }: { parties: PartieSignature[] }): React.ReactElement {
+  // Signatures apposées : cadres l'un sous l'autre, pour que l'empreinte (64 caractères) tienne entière.
+  const empiles = parties.some((p) => p.signature !== undefined);
   return (
     <View wrap={false} style={{ marginTop: 10, marginBottom: E.ecartBlocs }}>
-      <View style={s.signature}>
+      <View style={empiles ? s.signatureEmpilee : s.signature}>
         {parties.map((p, i) => (
           <React.Fragment key={i}>
-            {i > 0 ? <View style={{ width: 10 }} /> : null}
-            <View style={s.signatureCadre}>
+            {i > 0 ? <View style={{ width: 10, height: 8 }} /> : null}
+            <View style={empiles ? s.signatureCadreEmpile : s.signatureCadre}>
               <Text style={s.titreSignature}>{p.titre}</Text>
               {p.signature ? (
                 <PreuveApposee preuve={p.signature} />

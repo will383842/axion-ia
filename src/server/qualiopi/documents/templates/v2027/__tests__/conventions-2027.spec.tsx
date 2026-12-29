@@ -471,7 +471,11 @@ describe("P3a : sources v2027", () => {
           .replace(/\(base-layout\.tsx\)|\(cadre-v2\.tsx\)/g, "(CADRE)")
           // Prettier peut recouper les lignes : on compare sans espaces ni virgules de fin.
           .replace(/\s+/g, "")
-          .replace(/,([)\]}])/g, "$1");
+          .replace(/,([)\]}])/g, "$1")
+          // Seul écart de plus : le `<Text>` de la charte v2 (le même, sans coupure de mot).
+          .replace(/import\{Text\}from"\.\.\/\.\.\/charte\/v2\/texte";/, "")
+          .replace(/(import\{[^}]*?)\bText,?([^}]*\}from"@react-pdf\/renderer")/, "$1$2")
+          .replace(/,\}from"@react-pdf/, '}from"@react-pdf');
       expect(normaliser(lire(path.join(dossier, `${f}.tsx`))), f).toBe(
         normaliser(lire(path.join(gabarits, `${f}.tsx`))),
       );

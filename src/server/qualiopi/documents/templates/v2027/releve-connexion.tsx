@@ -12,7 +12,8 @@
  */
 
 import React from "react";
-import { Document, Text } from "@react-pdf/renderer";
+import { Document } from "@react-pdf/renderer";
+import { Text } from "../../charte/v2/texte";
 import { Encadre, LigneChamp, PageCharte, Tableau } from "@/server/qualiopi/documents/charte/v2";
 import { MentionOuverture, NoteLegale, Section, ZoneSignatures } from "./blocs-formation";
 import type { OrganismeIdentite } from "@/server/qualiopi/documents/organisme";

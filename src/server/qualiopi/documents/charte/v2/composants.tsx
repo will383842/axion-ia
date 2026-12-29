@@ -18,7 +18,9 @@
  */
 
 import React from "react";
-import { Image, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
+import { Image, Page, StyleSheet, View } from "@react-pdf/renderer";
+import { Text } from "./texte";
+import { GardeTitre } from "./garde-titre";
 import { SEGMENT_ESSAI } from "@/server/qualiopi/essai/numerotation";
 import type { OrganismeIdentite } from "@/server/qualiopi/documents/organisme";
 import type { DataColumn } from "@/server/qualiopi/documents/base-layout";
@@ -650,7 +652,9 @@ export function PageCouverture({
     <Page size="A4" style={s.pageCouverture}>
       <Bandeaux estCopie={estCopie} estSpecimen={estSpecimen} estEssai={estEssai} />
       <Logo variante="sombre" />
-      <Text style={s.organisme}>{identite.raisonSociale || "Axion-IA SAS"}</Text>
+      <Text style={[s.organisme, { color: C.sableProfond }]}>
+        {identite.raisonSociale || "Axion-IA SAS"}
+      </Text>
       {eyebrow ? <Text style={s.couvertureSurTitre}>{eyebrow}</Text> : null}
       <Text style={s.couvertureTitre}>{docTitle}</Text>
       {docNumber === "" ? null : (
@@ -709,10 +713,13 @@ export function Carte({
   children?: React.ReactNode;
 }): React.ReactElement {
   return (
-    <View style={s.carte} wrap={!insecable}>
-      {titre ? <Text style={s.titreCarte}>{titre}</Text> : null}
-      {enTexte(children, s.texte)}
-    </View>
+    <>
+      {titre && !insecable ? <GardeTitre /> : null}
+      <View style={s.carte} wrap={!insecable}>
+        {titre ? <Text style={s.titreCarte}>{titre}</Text> : null}
+        {enTexte(children, s.texte)}
+      </View>
+    </>
   );
 }
 

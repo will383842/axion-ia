@@ -12,7 +12,8 @@
  */
 
 import React from "react";
-import { Document, View, Text, StyleSheet } from "@react-pdf/renderer";
+import { Document, View, StyleSheet } from "@react-pdf/renderer";
+import { Text } from "../../charte/v2/texte";
 import {
   QualiopiPage,
   pdfStyles,
@@ -81,7 +82,7 @@ export interface PositionnementData {
 /** Ligne de case à cocher. */
 function CheckOption({ label }: { label: string }): React.ReactElement {
   return (
-    <View style={localStyles.checkRow}>
+    <View style={localStyles.checkRow} wrap={false}>
       <View style={localStyles.checkBox} />
       <Text style={localStyles.checkLabel}>{label}</Text>
     </View>

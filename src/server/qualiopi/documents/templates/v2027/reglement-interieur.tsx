@@ -8,7 +8,8 @@
  */
 
 import React from "react";
-import { Document, Text, StyleSheet } from "@react-pdf/renderer";
+import { Document, StyleSheet } from "@react-pdf/renderer";
+import { Text } from "../../charte/v2/texte";
 import { QualiopiPage, DocSection, FieldRow, BulletList, pdfStyles } from "./cadre-v2";
 import { LEGAL_MENTIONS } from "@/server/qualiopi/legal/legal-mentions";
 import type { OrganismeIdentite } from "@/server/qualiopi/documents/organisme";

@@ -24,7 +24,8 @@
  */
 
 import React from "react";
-import { Document, View, Text, StyleSheet } from "@react-pdf/renderer";
+import { Document, View, StyleSheet } from "@react-pdf/renderer";
+import { Text } from "../../charte/v2/texte";
 import { QualiopiPage, DocSection, FieldRow, LegalCallout } from "./cadre-v2-evaluations";
 import type { OrganismeIdentite } from "@/server/qualiopi/documents/organisme";
 import { brandColor } from "@/server/qualiopi/brand/brand-tokens";

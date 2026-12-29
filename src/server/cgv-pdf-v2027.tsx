@@ -22,7 +22,8 @@
 import "server-only";
 
 import React from "react";
-import { Document, StyleSheet, Text, View, pdf } from "@react-pdf/renderer";
+import { Document, StyleSheet, View, pdf } from "@react-pdf/renderer";
+import { Text } from "@/server/qualiopi/documents/charte/v2/texte";
 
 import { CGV_VERSION, CGV_VERSION_LIBELLE } from "@/content/cgv-version";
 import { texteArchiveCgv, type TexteCgvFr } from "@/content/cgv-archives";

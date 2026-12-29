@@ -11,7 +11,8 @@
  */
 
 import React from "react";
-import { Image, StyleSheet, Text, View } from "@react-pdf/renderer";
+import { Image, StyleSheet, View } from "@react-pdf/renderer";
+import { Text } from "../../charte/v2/texte";
 
 import {
   CHARTE2_COULEURS as C,

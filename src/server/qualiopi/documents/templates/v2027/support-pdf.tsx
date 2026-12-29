@@ -10,7 +10,8 @@
  */
 
 import React from "react";
-import { Document, Page, View, Text, StyleSheet } from "@react-pdf/renderer";
+import { Document, Page, View, StyleSheet } from "@react-pdf/renderer";
+import { Text } from "../../charte/v2/texte";
 import { CHARTE2_COULEURS as C } from "../../charte/v2";
 import { QualiopiPage, DocSection, pdfStyles } from "./cadre-v2";
 import { brandColor, QUALIOPI_BRAND_FONTS } from "@/server/qualiopi/brand/brand-tokens";

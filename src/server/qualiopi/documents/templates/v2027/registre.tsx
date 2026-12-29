@@ -11,7 +11,8 @@
  */
 
 import React from "react";
-import { Document, Text, View } from "@react-pdf/renderer";
+import { Document, View } from "@react-pdf/renderer";
+import { Text } from "../../charte/v2/texte";
 import { QualiopiPage, DataTable, pdfStyles, type DataColumn } from "./cadre-v2-evaluations";
 import type { OrganismeIdentite } from "@/server/qualiopi/documents/organisme";
 

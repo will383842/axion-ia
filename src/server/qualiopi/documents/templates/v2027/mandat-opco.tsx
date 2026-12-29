@@ -35,7 +35,8 @@
  */
 
 import React from "react";
-import { Document, Text, StyleSheet } from "@react-pdf/renderer";
+import { Document, StyleSheet } from "@react-pdf/renderer";
+import { Text } from "../../charte/v2/texte";
 import {
   QualiopiPage,
   DocSection,

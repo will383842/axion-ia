@@ -50,7 +50,8 @@
  */
 
 import React from "react";
-import { Document, Text } from "@react-pdf/renderer";
+import { Document } from "@react-pdf/renderer";
+import { Text } from "../../charte/v2/texte";
 
 import {
   QualiopiPage,

@@ -15,7 +15,8 @@
  * NE PAS "use client" — rendu serveur exclusif.
  */
 import React from "react";
-import { Document, Link, StyleSheet, Text, View } from "@react-pdf/renderer";
+import { Document, Link, StyleSheet, View } from "@react-pdf/renderer";
+import { Text } from "@/server/qualiopi/documents/charte/v2/texte";
 import { IDENTITE_LEGALE, COORDONNEES_PUBLIQUES } from "@/lib/identite-legale-ssot";
 import { enBuffer, txt } from "@/features/conformite-rgpd/registre-pdf";
 import { NDA_NUMERO } from "@/server/qualiopi/legal/legal-mentions";

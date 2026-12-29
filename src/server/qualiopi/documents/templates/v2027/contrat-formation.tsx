@@ -13,7 +13,8 @@
 
 import type { LIBELLE_MODALITE_HYBRIDE } from "@/server/qualiopi/documents/libelles-enumerations";
 import React from "react";
-import { Document, View, Text } from "@react-pdf/renderer";
+import { Document, View } from "@react-pdf/renderer";
+import { Text } from "../../charte/v2/texte";
 import { SignatureZone, assainirEspacesPdf, type PreuvesParPartie } from "./cadre-v2";
 import { BlocSignature, EncadreDoux, PageCharte } from "@/server/qualiopi/documents/charte/v2";
 import { Champ, ChampListe, ChampNda, SectionCarte, stylesPiece, tauxFr } from "./pieces-charte";

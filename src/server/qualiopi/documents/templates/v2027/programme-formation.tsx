@@ -17,7 +17,8 @@
  */
 
 import React from "react";
-import { View, Document, Text, StyleSheet } from "@react-pdf/renderer";
+import { View, Document, StyleSheet } from "@react-pdf/renderer";
+import { Text } from "../../charte/v2/texte";
 import {
   PageCharte,
   Carte,

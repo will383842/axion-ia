@@ -11,7 +11,9 @@
  */
 
 import React from "react";
-import { StyleSheet, Text, View } from "@react-pdf/renderer";
+import { StyleSheet, View } from "@react-pdf/renderer";
+import { GardeTitre } from "../../charte/v2/garde-titre";
+import { Text } from "../../charte/v2/texte";
 import {
   CHARTE2_COULEURS as C,
   CHARTE2_ESPACES as E,
@@ -111,12 +113,13 @@ export function SectionCarte({
   children?: React.ReactNode;
 }): React.ReactElement {
   return (
-    <View style={stylesPiece.section}>
-      <Text style={stylesPiece.sectionTitre} minPresenceAhead={48}>
-        {title}
-      </Text>
-      {children}
-    </View>
+    <>
+      <GardeTitre hauteur={/signature/i.test(title) ? 190 : 72} />
+      <View style={stylesPiece.section}>
+        <Text style={stylesPiece.sectionTitre}>{title}</Text>
+        {children}
+      </View>
+    </>
   );
 }
 
