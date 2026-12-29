@@ -8,6 +8,7 @@ import {
 } from "@/lib/commercial-application/reponse-entrante";
 import { dechiffrerParoleOuNull } from "@/lib/chiffrer-parole";
 import { decryptPii } from "@/lib/pii-crypto";
+import { porteUneEmpreinte } from "@/server/crm-sync/instantane-etape";
 import { lireLotsDe } from "@/features/apporteurs-reseau/challenge-recompenses";
 import { rappelGardeActif } from "@/server/equipe/demandes/rappel-garde";
 import { prisma } from "@/lib/prisma";
@@ -55,7 +56,7 @@ export interface FicheCrmProExport {
   readonly etat: "recue" | "envoi_tente";
   readonly recueLe: Date | null;
   readonly dernierEnvoiLe: Date | null;
-  /** Les informations transmises (les six clés de `crm-sync/instantane-apporteur.ts`). */
+  /** Les informations transmises (`crm-sync/instantane-apporteur.ts`, puis `instantane-etape.ts`). */
   readonly donnees: readonly string[];
 }
 
@@ -66,6 +67,13 @@ const DONNEES_TRANSMISES_AU_CRM: readonly string[] = [
   "date de signature du contrat",
   "date de fin du contrat",
   "date d'émission de l'envoi",
+];
+
+/** Ajoutées quand le CRM a reçu la fiche de suivi par étape (ADR 0051 § m). */
+const DONNEES_DES_ETAPES: readonly string[] = [
+  "étape du parcours et sa date",
+  "empreinte codée de l'adresse e-mail",
+  "prénom et nom, s'ils ont été activés",
 ];
 
 export interface ExportReseauApporteur {
@@ -566,7 +574,13 @@ async function ficheCrmProDe(apporteurId: string): Promise<FicheCrmProExport | n
   const ligne = await Promise.resolve(
     prisma.crmReseauSynchro.findUnique({
       where: { apporteurId },
-      select: { acquitteLe: true, emisLe: true, dernierEssaiLe: true, dernierCode: true },
+      select: {
+        acquitteLe: true,
+        emisLe: true,
+        dernierEssaiLe: true,
+        dernierCode: true,
+        empreinte: true,
+      },
     }),
   ).catch((e: unknown) => {
     if (estTableAbsente(e)) return null; // table pas encore migrée (fenêtre app/worker)
@@ -578,7 +592,9 @@ async function ficheCrmProDe(apporteurId: string): Promise<FicheCrmProExport | n
     etat: ligne.acquitteLe || ligne.dernierCode === "200_ignore" ? "recue" : "envoi_tente",
     recueLe: ligne.acquitteLe,
     dernierEnvoiLe: ligne.dernierEssaiLe ?? ligne.emisLe,
-    donnees: DONNEES_TRANSMISES_AU_CRM,
+    donnees: porteUneEmpreinte(ligne.empreinte)
+      ? [...DONNEES_TRANSMISES_AU_CRM, ...DONNEES_DES_ETAPES]
+      : DONNEES_TRANSMISES_AU_CRM,
   };
 }
 

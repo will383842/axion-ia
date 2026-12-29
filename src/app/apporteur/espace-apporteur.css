@@ -575,3 +575,11 @@ header.h-14[class*="bg-mocha"] > :last-child {
     grid-column: span 12;
   }
 }
+
+/* « Ma page web » au style B : les formulaires partagés avec l'espace actuel passent à 18 px ici seulement. */
+[data-cadre-v10] .sb-plancher .text-base,
+[data-cadre-v10] .sb-plancher [class~="text-[14px]"],
+[data-cadre-v10] .sb-plancher [class~="text-[16px]"],
+[data-cadre-v10] .sb-plancher [class~="text-[17px]"] {
+  font-size: 1.125rem;
+}

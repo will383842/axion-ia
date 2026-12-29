@@ -1,13 +1,18 @@
-// « Mon activité en bref » : le prochain versement en chiffre clé, une mini-courbe des versements (seulement
-// s'il y a du versé), le lien « Voir mon activité ». Les valeurs arrivent TELLES QUE LUES (montant déjà
-// formaté, mois en centimes) : rien n'est recalculé ici. Serveur.
-import { Carte } from "../blocs/Carte";
-import { EnTeteSection } from "../blocs/EnTeteSection";
+// « Mon activité en bref », dans le bloc de tête : le prochain versement en seul grand montant de l'écran, sa
+// date en feuille de calendrier quand elle est ferme, une mini-courbe des versements (seulement s'il y a du
+// versé), le lien « Voir mon activité ». Les valeurs arrivent TELLES QUE LUES : rien n'est recalculé ici. Serveur.
+import { DateCalendrier } from "../blocs/DateCalendrier";
+import { Montant } from "../blocs/Montant";
 import { Sparkline } from "../graphiques/Sparkline";
 import { TEXTES_ACCUEIL_V10 as T } from "../textes-v10/accueil";
 
 export type ChiffreVersement =
-  | { genre: "montant"; montant: string; quand: string }
+  | {
+      genre: "montant";
+      /** Avec « HT », écrit en petit à côté. */ montant: string;
+      quand: string;
+      feuille?: { jour: string; mois: string };
+    }
   | { genre: "verification"; quand: string }
   | { genre: "aucun"; phrase: string };
 
@@ -23,34 +28,48 @@ export function ActiviteEnBref({
 }) {
   const courbe = versesParMois !== null && versesParMois.some((v) => v > 0);
   return (
-    <section className="mt-8">
-      <EnTeteSection titre={T.activiteTitre} />
-      <Carte className="mt-3 flex flex-wrap items-center justify-between gap-5">
+    <div data-activite="" className="grid gap-3">
+      <h2 className="font-extrabold">{T.activiteTitre}</h2>
+      <div className="sb-tete-bas">
         <div className="min-w-0">
           {chiffre.genre === "aucun" ? (
-            <p className="text-[18px]">{chiffre.phrase}</p>
+            <p>{chiffre.phrase}</p>
           ) : (
             <>
-              <p className="text-fg-soft text-[18px] font-semibold">{T.prochainVersement}</p>
-              <p className="text-[32px] leading-tight font-extrabold">
-                {chiffre.genre === "montant" ? chiffre.montant : T.versementEnVerification}
-              </p>
-              <p className="text-fg-soft text-[18px]">{chiffre.quand}</p>
+              <p className="font-semibold">{T.prochainVersement}</p>
+              {chiffre.genre === "montant" ? (
+                <Montant taille="geant" texte={chiffre.montant.replace(/\s?HT$/, "")} unite="HT" />
+              ) : (
+                <Montant texte={T.versementEnVerification} />
+              )}
             </>
           )}
         </div>
+        {chiffre.genre === "aucun" ? null : chiffre.genre === "montant" && chiffre.feuille ? (
+          <DateCalendrier
+            entete={T.auPlusTardLe}
+            jour={chiffre.feuille.jour}
+            mois={chiffre.feuille.mois}
+          />
+        ) : (
+          <p>{chiffre.quand}</p>
+        )}
         {courbe ? (
-          <div role="img" aria-label={T.activitePeriode} className="w-32 shrink-0">
+          <div
+            role="img"
+            aria-label={T.activitePeriode}
+            className="w-32 shrink-0 [--color-chart-1:var(--color-pep-safran)]"
+          >
             <Sparkline id="accueil-versements" valeurs={versesParMois} />
           </div>
         ) : null}
-        <a
-          href={href}
-          className="text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] w-full items-center text-[18px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
-        >
-          {T.voirActivite} →
-        </a>
-      </Carte>
-    </section>
+      </div>
+      <a
+        href={href}
+        className="inline-flex min-h-[48px] items-center self-start font-bold text-[var(--sb-accent)] underline underline-offset-4"
+      >
+        {T.voirActivite} →
+      </a>
+    </div>
   );
 }

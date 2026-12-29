@@ -26,6 +26,7 @@ import { jourParisDe } from "@/features/apporteurs-reseau/challenge-regles";
 import { idsApporteursHorsEssai } from "@/features/apporteurs-reseau/dossiers-essai-lecture";
 import { prisma } from "@/lib/prisma";
 
+import { apporteursConnusActifs } from "./apporteurs-actifs-connus";
 import { alertCrmSync } from "./alerts";
 import {
   configReseauIndicateurs,
@@ -154,12 +155,13 @@ async function eligibles(apres: string | null, seul?: string) {
   if (ids.length > 0) {
     const photos = await prisma.crmReseauSynchro.findMany({
       where: { apporteurId: { in: ids }, acquitteLe: { not: null } },
-      select: { apporteurId: true, empreinteIndicateurs: true },
+      select: { apporteurId: true, empreinteIndicateurs: true, emisLe: true },
     });
     const ecartes = await lireEcartes(ids);
     // Lu aussi juste avant chaque envoi (`seul`). Une lecture en échec lève : rien ne part.
-    const horsEssai = await idsApporteursHorsEssai(photos.map((p) => p.apporteurId));
-    for (const p of photos)
+    const actifs = await apporteursConnusActifs(photos);
+    const horsEssai = await idsApporteursHorsEssai(actifs.map((p) => p.apporteurId));
+    for (const p of actifs)
       if (!ecartes.has(p.apporteurId) && horsEssai.has(p.apporteurId))
         notes.set(p.apporteurId, p.empreinteIndicateurs);
   }
