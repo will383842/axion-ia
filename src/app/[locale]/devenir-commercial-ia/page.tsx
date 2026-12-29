@@ -23,6 +23,7 @@ import { notFound } from "next/navigation";
 import { routing, type Locale } from "@/i18n/routing";
 import { Container } from "@/components/layout/Container";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
+import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { StickyMobileCta } from "@/components/marketing/StickyMobileCta";
 import { buildCommercialKeywords } from "@/content/recrutement/commercial-offer";
@@ -119,14 +120,17 @@ export default async function DevenirCommercialHub({ params }: Props) {
     const jobPostingRejoindre = buildApporteurJobPostingJsonLd(locale);
     return (
       <>
-        <Container className="border-border border-b py-3">
-          <Breadcrumbs
-            items={[
-              { href: "/equipe", label: "Équipe" },
-              { href: PATH, label: "Rejoindre l'équipe" },
-            ]}
-          />
-        </Container>
+        <div className="p27">
+          <Container className="border-border border-b py-3">
+            <FilAriane
+              items={[
+                { nom: "Accueil", href: "/" },
+                { nom: "Équipe", href: "/equipe" },
+                { nom: "Rejoindre l'équipe", href: PATH },
+              ]}
+            />
+          </Container>
+        </div>
         <PageRejoindre presence={presence} />
         {jsonLdRejoindre(loc).map((d, i) => (
           <JsonLd key={i} data={d} scriptId={`jsonld-rejoindre-${i}`} />

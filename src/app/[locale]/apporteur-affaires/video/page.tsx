@@ -44,6 +44,7 @@ import { VslCta } from "@/components/lp/VslCta";
 import { TunnelFacebookShell } from "@/components/recrutement/TunnelFacebookShell";
 import { VslFormulaire } from "@/components/recrutement/VslFormulaire";
 import { VslVue } from "@/components/recrutement/VslVue";
+import { tauxMiseEnService } from "@/components/recrutement/landings/chiffres";
 import { COMMISSION_FORMATION_PAR_JOURNEE_EUR } from "@/content/pricing";
 import { COMMISSIONS_PUBLIQUES_AFFICHEES } from "@/content/recrutement/commission-publique";
 import {
@@ -110,7 +111,7 @@ export default async function Page({ params }: Props) {
   const montantPublic = COMMISSIONS_PUBLIQUES_AFFICHEES
     ? euros(COMMISSION_FORMATION_PAR_JOURNEE_EUR)
     : null;
-  const faq = faqVsl(montantPublic);
+  const faq = faqVsl(montantPublic, tauxMiseEnService());
   const commission = commissionVsl(montantPublic);
 
   // Le film n'apparaît QUE si ses deux fichiers existent : la page est livrable sans.
