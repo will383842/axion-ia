@@ -119,7 +119,7 @@ export function commissionVsl(montant: string | null): {
     indicatif: "À titre indicatif",
     // « HT » comme le contrat (2026-10-10) ; espace insécable : jamais seul en début de ligne.
     montant: `${montant}\u00a0HT`,
-    apres: "par journée de formation facturée",
+    apres: "par Journée IA payée par le client, montant indicatif",
     sousLigne:
       "Règle de calcul du contrat, pas une promesse de gain. Versée quand l'entreprise a payé à 100 %.",
   };
@@ -220,7 +220,7 @@ export function faqVsl(commissionParJournee: string | null): readonly {
       answer:
         commissionParJournee === null
           ? "Une commission sur chaque mission signée et payée, détaillée dans votre contrat. Cela dépend des entreprises que vous présentez et de celles qui signent."
-          : `À titre indicatif, ${commissionParJournee}\u00a0HT par journée de formation facturée et encaissée, selon le contrat. Cela dépend des entreprises que vous présentez et de celles qui signent.`,
+          : `À titre indicatif, ${commissionParJournee}\u00a0HT par Journée IA payée par le client, selon le contrat. Cela dépend des entreprises que vous présentez et de celles qui signent.`,
     },
     {
       id: "negocier",

@@ -90,7 +90,7 @@ describe("le texte de la page VSL apporteurs", () => {
     const gains = faqVsl("500 €").find((q) => q.id === "gains");
     expect(gains?.answer).toMatch(/à titre indicatif[^.]*500 €/i);
     // « HT », comme le contrat (2026-10-10), sans « jusqu'à ».
-    expect(gains?.answer).toMatch(/500 €\u00a0HT par journée/);
+    expect(gains?.answer).toMatch(/500 €\u00a0HT par Journée IA payée/);
     expect(gains?.answer).not.toMatch(/jusqu/i);
     // La page l'alimente avec `COMMISSION_FORMATION_PAR_JOURNEE_EUR`, pas avec un littéral.
     expect(COMMISSION_FORMATION_PAR_JOURNEE_EUR).toBeGreaterThan(0);
@@ -131,9 +131,11 @@ describe("le bloc « Votre commission »", () => {
     expect(AFFICHER_BLOC_COMMISSION).toBe(true);
   });
 
-  it("titre, grand chiffre « … par journée de formation facturée », sous-ligne obligatoire", () => {
+  it("titre, grand chiffre « … par Journée IA payée par le client », sous-ligne obligatoire", () => {
     expect(c.titre).toBe("Votre commission");
-    expect(`${c.montant} ${c.apres}`).toBe("500 €\u00a0HT par journée de formation facturée");
+    expect(`${c.montant} ${c.apres}`).toBe(
+      "500 €\u00a0HT par Journée IA payée par le client, montant indicatif",
+    );
     expect(c.sousLigne).toBe(
       "Règle de calcul du contrat, pas une promesse de gain. Versée quand l'entreprise a payé à 100 %.",
     );
