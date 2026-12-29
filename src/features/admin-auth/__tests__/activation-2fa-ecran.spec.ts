@@ -27,11 +27,16 @@ const h = vi.hoisted(() => ({
 }));
 
 vi.mock("@/lib/prisma", () => ({ prisma: h.prisma }));
-vi.mock("@/auth", () => ({
-  auth: vi.fn(async () => ({ user: { id: "admin-1" } })),
-  signIn: vi.fn(),
-  signOut: vi.fn(),
-}));
+vi.mock("@/auth", () => {
+  const auth = vi.fn(async () => ({ user: { id: "admin-1" } }));
+  return {
+    auth,
+    authActivation: auth,
+    unstable_update: vi.fn(),
+    signIn: vi.fn(),
+    signOut: vi.fn(),
+  };
+});
 vi.mock("@/lib/auth-password", () => ({ verifyPasswordSafe: vi.fn(async () => true) }));
 vi.mock("@/lib/rate-limit", () => ({
   checkRateLimit: h.limite,
@@ -257,5 +262,25 @@ describe("confirmation : activation", () => {
     await setup2FAConfirmAction(vide, formulaire("000000"));
     const cles = h.limite.mock.calls.map((c) => c[0]);
     expect(cles).toEqual(["auth:2fa-setup:admin-1", "auth:2fa-setup:admin-2"]);
+  });
+});
+
+describe("confirmation : mot de passe actuel", () => {
+  it("un mot de passe refusé bloque l'activation, même avec un bon code", async () => {
+    h.base.secret = chiffrerSecret2FA(ID, SECRET);
+    const { verifyPasswordSafe } = await import("@/lib/auth-password");
+    vi.mocked(verifyPasswordSafe).mockResolvedValueOnce(false);
+    const { setup2FAConfirmAction } = await import("../actions");
+    const res = await setup2FAConfirmAction(vide, formulaire(current2FACode(SECRET)));
+    expect(res).toEqual({ ok: false, error: "Mot de passe incorrect." });
+    expect(h.base.enabled).toBe(false);
+    expect(h.prisma.adminUser.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("l'écriture est conditionnée à la version de la session", async () => {
+    h.base.secret = chiffrerSecret2FA(ID, SECRET);
+    const { setup2FAConfirmAction } = await import("../actions");
+    await setup2FAConfirmAction(vide, formulaire(current2FACode(SECRET)));
+    expect(h.ecritures[0]).toMatchObject({ where: { id: ID, sessionVersion: 0 } });
   });
 });
