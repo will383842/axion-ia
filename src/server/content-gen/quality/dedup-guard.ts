@@ -40,6 +40,11 @@ export interface DedupGuardInput {
    * file se reconnaît lui-même à 100 % et s'annule.
    */
   readonly excludeJobId?: string;
+  /**
+   * Article déjà écrit une fois, renvoyé en correction : date de création de son travail. Les
+   * travaux encore en file créés après lui ne l'annulent pas, ce sont eux les doublons.
+   */
+  readonly reecritDepuis?: Date;
 }
 
 /**
@@ -133,6 +138,9 @@ export async function checkDedup(input: DedupGuardInput): Promise<DedupGuardResu
           ],
         },
         ...(input.excludeJobId ? { id: { not: input.excludeJobId } } : {}),
+        ...(input.reecritDepuis
+          ? { NOT: { status: "queued" as const, createdAt: { gt: input.reecritDepuis } } }
+          : {}),
       },
       orderBy: { createdAt: "desc" },
       take: LOOKBACK_LIMIT,

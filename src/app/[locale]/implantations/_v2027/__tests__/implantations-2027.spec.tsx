@@ -137,6 +137,9 @@ const toutes = [
   })),
 ];
 
+const LIEN_DU_SIEGE =
+  /<li><a href="\/fr\/implantations\/auvergne-rhone-alpes\/grenoble"[^>]*>Grenoble<\/a><\/li>/;
+
 describe("source du texte", () => {
   it("aucune valeur interdite dans le contenu 2027 (chaîne par chaîne)", () => {
     const chaines = textesDe([
@@ -180,7 +183,9 @@ describe("pages rendues", () => {
   it("aucune valeur interdite dans le texte rendu (Grenoble : seulement sur sa région et sa page)", () => {
     for (const { nom, html } of toutes) {
       const local = /auvergne-rhone-alpes|grenoble/.test(nom);
-      const bruit = trouverInterdits(texteGarde(html).replace(contenu.HUB.mentionsLegales, ""))
+      // Hub : le siège n'est admis que comme une ville de la liste (lien), jamais dans une phrase.
+      const garde = nom === "hub" ? html.replace(LIEN_DU_SIEGE, "") : html;
+      const bruit = trouverInterdits(texteGarde(garde).replace(contenu.HUB.mentionsLegales, ""))
         .filter((n) => !(local && n === "Grenoble"))
         .filter((n) => !/trio|1 490/.test(n));
       expect(bruit, nom).toEqual([]);
@@ -211,7 +216,7 @@ describe("pages rendues", () => {
     }
   });
 
-  it("le hub porte la carte de France de référence (13 points-liens) ; Grenoble jamais citée", () => {
+  it("le hub porte la carte de France de référence (13 points-liens) ; Grenoble ville parmi les autres", () => {
     const l = liens(hub);
     // Un point-lien par région métropolitaine, sur la même carte que l'accueil.
     const metropole = REGIONS.filter((x) => !estOutreMer(x.slug));
@@ -232,7 +237,13 @@ describe("pages rendues", () => {
       expect(l.filter((x) => x === `/fr/implantations/${r.slug}`)).toHaveLength(1);
     }
     expect(hub).not.toContain("Place libre");
-    expect(l.some((x) => /grenoble/.test(x))).toBe(false);
+    // Décision du 28/12/2026 : un seul lien, dans la liste des villes, ni en tête ni seul.
+    const liste = liens(hub.match(/<ul class="imh-villes">[\s\S]*?<\/ul>/)![0]);
+    expect(l.filter((x) => /grenoble/.test(x))).toEqual([
+      "/fr/implantations/auvergne-rhone-alpes/grenoble",
+    ]);
+    expect(liste.length).toBeGreaterThan(1);
+    expect(liste.findIndex((x) => /grenoble/.test(x))).toBeGreaterThan(0);
   });
 
   it("le hub n'écrit « Ensuite » qu'une fois devant le rapport", () => {
@@ -305,8 +316,8 @@ describe("pages rendues", () => {
 
   it("une ville indexée garde sa page ; ses liens restent des pages indexables du maillage", () => {
     expect(VILLES_INDEXEES.size).toBeGreaterThan(40);
-    // Grenoble : seulement dans la mention légale du pied du hub (adresse du siège), nulle part ailleurs.
-    const t = texteDe(hub).replace(contenu.HUB.mentionsLegales, "");
+    // Grenoble : la ville de la liste et la mention légale du pied (adresse du siège), nulle part ailleurs.
+    const t = texteDe(hub.replace(LIEN_DU_SIEGE, "")).replace(contenu.HUB.mentionsLegales, "");
     expect(t).not.toMatch(/grenoble/i);
     expect(texteDe(hub)).toContain(contenu.HUB.mentionsLegales);
   });

@@ -11,7 +11,8 @@ const LONGUEUR_MAX = 20000;
 /** Un témoin de navigateur plafonne à 4 096 octets, nom et options compris. */
 const TEMOIN_MAX = 3800;
 
-const temoin = (cible: string): string => `f156_saisie_${cible}`;
+/** Un seul témoin pour tout le site : un par campagne ferait dépasser la taille des en-têtes. */
+const TEMOIN = "f156_saisie";
 
 const cle = (auteur: string, cible: string): string => `f156:saisie:${auteur}:${cible}`;
 
@@ -40,11 +41,11 @@ export async function garderSaisieNavigateur(
   texte: string,
 ): Promise<boolean> {
   try {
-    const valeur = gzipSync(JSON.stringify([auteur, texte.slice(0, LONGUEUR_MAX)])).toString(
+    const valeur = gzipSync(JSON.stringify([auteur, cible, texte.slice(0, LONGUEUR_MAX)])).toString(
       "base64url",
     );
     if (valeur.length > TEMOIN_MAX) return false;
-    (await cookies()).set(temoin(cible), valeur, {
+    (await cookies()).set(TEMOIN, valeur, {
       httpOnly: true,
       sameSite: "lax",
       secure: process.env.NODE_ENV === "production",
@@ -57,20 +58,21 @@ export async function garderSaisieNavigateur(
   }
 }
 
-/** Rendue à la seule personne qui l'a tapée. */
+/** Rendue à la seule personne qui l'a tapée, pour le seul formulaire concerné. */
 export async function lireSaisieNavigateur(
   auteur: string,
   cible: string,
 ): Promise<string | undefined> {
   try {
-    const valeur = (await cookies()).get(temoin(cible))?.value;
+    const valeur = (await cookies()).get(TEMOIN)?.value;
     if (!valeur) return undefined;
     const lu: unknown = JSON.parse(
       gunzipSync(Buffer.from(valeur, "base64url"), {
         maxOutputLength: 8 * LONGUEUR_MAX,
       }).toString("utf8"),
     );
-    return Array.isArray(lu) && lu[0] === auteur && typeof lu[1] === "string" ? lu[1] : undefined;
+    if (!Array.isArray(lu) || lu[0] !== auteur || lu[1] !== cible) return undefined;
+    return typeof lu[2] === "string" ? lu[2] : undefined;
   } catch {
     return undefined;
   }
