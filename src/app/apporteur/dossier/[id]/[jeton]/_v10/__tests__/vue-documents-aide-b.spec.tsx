@@ -80,7 +80,8 @@ describe("Replis du style B : on voit qu'ils s'ouvrent", () => {
     const html = renderToStaticMarkup(
       <VueAideV10 ctx={ctx} reservation={commentReservation(60, 6)} />,
     );
-    expect(resumes(html)).toHaveLength(6);
+    // Six questions, et « Poser une question » qui replie le formulaire.
+    expect(resumes(html)).toHaveLength(7);
     for (const r of resumes(html)) expect(r).toContain("data-chevron");
   });
 

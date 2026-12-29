@@ -10,7 +10,10 @@ import {
   ETAPES_POUR_DEMARRER,
   TITRE_POUR_DEMARRER,
 } from "@/features/apporteurs-reseau/pour-demarrer/textes";
+import { ficheServie } from "@/features/apporteurs-reseau/supports/catalogue";
+import { supportsFichesActifs } from "@/features/apporteurs-reseau/supports/interrupteur";
 import { kitReseauxActif } from "@/features/apporteurs-reseau/supports/interrupteur-kit-reseaux";
+import { cheminMiniature } from "@/features/apporteurs-reseau/supports/miniatures";
 
 import { ActionReservee } from "../_vues/ActionReservee";
 import { estConsole, type ContexteEspace } from "../_vues/contexte";
@@ -52,7 +55,10 @@ export function VueAideV10({
   ctx,
   formulaire,
   reservation,
+  sousOnglets,
 }: {
+  /** Les sous-onglets de la rubrique, posés sous le bloc de tête. */
+  sousOnglets?: React.ReactNode;
   ctx: ContexteEspace;
   /** Le formulaire réel (composant client) construit par la PAGE ; ignoré en vue administrateur. */
   formulaire?: React.ReactNode;
@@ -66,6 +72,14 @@ export function VueAideV10({
     contratSigneDisponible: false,
     livretDisponible: false,
   }).filter((d) => (CLES_TUTORIELS as readonly string[]).includes(d.cle));
+  // Les deux fiches « pour moi », seulement si elles sont servies (jamais en console : lien à jeton).
+  const vignettes =
+    enConsole || !supportsFichesActifs()
+      ? []
+      : ["aide-memoire", "paiement"].flatMap((cle) => ficheServie(cle) ?? []);
+  const sujetChoisi =
+    isValidElement<{ sujetInitial?: string }>(formulaire) &&
+    formulaire.props.sujetInitial !== undefined;
   const lien = (href: string, texte: string) =>
     enConsole ? (
       <LienInerte texte={texte} />
@@ -88,26 +102,26 @@ export function VueAideV10({
         </h1>
         <div className="flex items-center justify-between gap-3">
           <p className="text-[18px] leading-relaxed">{T.intro}</p>
-          <Icone nom="bouee" taille={72} className="shrink-0" />
+          <Icone nom="bouee" taille={96} className="shrink-0 max-[379px]:hidden" />
         </div>
-        {enConsole || !formulaire ? null : (
-          <a
-            href="#question"
-            className="bg-paper text-terracotta-deep inline-flex min-h-[56px] items-center justify-center self-start rounded-full px-6 text-[19px] font-bold"
-          >
+        {/* Le formulaire reste replié derrière son bouton ; ouvert d'office si le lien nomme un sujet. */}
+        <details id="question" className="group scroll-mt-20" open={sujetChoisi || undefined}>
+          <summary className="bg-paper text-terracotta-deep focus-visible:outline-mocha inline-flex min-h-[56px] cursor-pointer list-none items-center justify-center gap-3 rounded-full px-6 text-[19px] font-bold focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-solid max-[479px]:flex [&::-webkit-details-marker]:hidden">
             {T.ecrire}
-          </a>
-        )}
+            <Chevron />
+          </summary>
+          <div data-fond="blanc" className="mt-3 rounded-2xl p-4">
+            <p className="text-[18px] leading-relaxed">{T.poser.phrase}</p>
+            {enConsole || !formulaire ? (
+              <ActionReservee libelle={T.poser.titre} />
+            ) : (
+              lisible(formulaire)
+            )}
+          </div>
+        </details>
       </Bloc>
 
-      <Bloc fond="blanc" id="question" className="scroll-mt-20">
-        <EnTeteSection titre={T.poser.titre} phrase={T.poser.phrase} />
-        {enConsole || !formulaire ? (
-          <ActionReservee libelle={T.poser.titre} />
-        ) : (
-          lisible(formulaire)
-        )}
-      </Bloc>
+      {sousOnglets ? <div>{sousOnglets}</div> : null}
 
       <section className="grid gap-2">
         <EnTeteSection titre={T.faq.titre} />
@@ -136,6 +150,31 @@ export function VueAideV10({
         <section id="tutoriels" className="scroll-mt-20">
           <h2 className="font-extrabold">{T.tutoriels.titre}</h2>
           <p className="mt-1 text-[18px] leading-relaxed">{T.tutoriels.phrase}</p>
+          {vignettes.length ? (
+            <ul className="mt-3 flex flex-wrap gap-3" data-vignettes="">
+              {vignettes.map((v) => (
+                <li key={v.cle} className="w-28">
+                  <a
+                    href={`${ctx.base}/supports/fiche/${v.cle}/pdf`}
+                    target="_blank"
+                    rel="noopener"
+                    className="focus-visible:outline-mocha-fg block rounded-xl focus-visible:outline-3 focus-visible:outline-solid"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element -- vignette statique déjà à sa taille. */}
+                    <img
+                      src={cheminMiniature(v.cle)}
+                      alt=""
+                      width={224}
+                      height={317}
+                      loading="lazy"
+                      className="h-auto w-full rounded-xl"
+                    />
+                    <span className="mt-1 block text-[18px] font-bold">{v.titre}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : null}
           <ul className="mt-3 flex flex-wrap gap-3">
             {tutoriels.map((d) => (
               <li key={d.cle} className="max-[479px]:w-full">

@@ -27,6 +27,7 @@ import { PROTECTION_MOIS } from "@/features/apporteurs-reseau/regles";
 import { Coquille, EcranInvalide } from "../Coquille";
 import { EspaceCadre } from "../EspaceCadre";
 import { VueAide } from "../_vues/VueAide";
+import { SousOngletsRubrique } from "../_v10/CadreV10";
 import { VueAideV10 } from "../_v10/VueAideV10";
 import { TEXTES_AIDE_V10 } from "../_v10/textes-v10/aide";
 import { lignesComment } from "../textes-comment";
@@ -78,6 +79,7 @@ export default async function AideApporteurPage({ params, searchParams }: PagePr
   const contenu = v10 ? (
     <VueAideV10
       ctx={ctx}
+      sousOnglets={<SousOngletsRubrique actif="aide" contexte={ctx} />}
       formulaire={formulaire}
       // Même calcul que « Mes entreprises » : le texte suit la version du contrat signé.
       reservation={lignesComment(
@@ -102,6 +104,7 @@ export default async function AideApporteurPage({ params, searchParams }: PagePr
       prenom={dossier.prenom}
       titre={v10 ? TEXTES_AIDE_V10.titre : TEXTES_AIDE.titre}
       titreDansLaVue={v10}
+      sousOngletsParLaVue={v10}
     >
       {contenu}
     </EspaceCadre>
