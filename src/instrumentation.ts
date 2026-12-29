@@ -12,6 +12,10 @@ import {
 export async function register() {
   if (process.env["NEXT_RUNTIME"] === "nodejs") {
     await import("./sentry.server.config");
+    // Cache court de /fr/appel (éteint) : une erreur 5xx ne doit pas rester en copie. Import dans la
+    // branche (`node:http` refusé par edge).
+    const { proteger5xxDuCacheCourt } = await import("@/lib/http/cache-court-erreur");
+    proteger5xxDuCacheCourt();
     // Enfileur d'e-mails du hub de notifications (doublon des demandes de clients) : chargeur
     // PARESSEUX, `queues.ts` n'est importé qu'au premier envoi. Dans la branche pour la même raison
     // que ci-dessous (bundle edge).
