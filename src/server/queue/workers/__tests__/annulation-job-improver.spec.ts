@@ -199,3 +199,18 @@ describe("boucle qualité d'un job annulé", () => {
     expect(h.etat.ligne!["status"]).toBe("quality_improving");
   });
 });
+
+describe("boucle qualité d'un article de campagne arrêtée", () => {
+  it.each([
+    ["en pause", { status: "paused", archivedAt: null }],
+    ["annulée", { status: "cancelled", archivedAt: null }],
+    ["archivée", { status: "running", archivedAt: DEBUT }],
+  ])("campagne %s : le juge payant n'est pas appelé", async (_n, campagne) => {
+    h.etat.ligne!["campaignId"] = "c1";
+    h.prisma.coverageCampaign.findUnique.mockResolvedValue(campagne as never);
+    await lancer();
+    expect(h.reviewArticle).not.toHaveBeenCalled();
+    expect(h.queueAdd).not.toHaveBeenCalled();
+    expect(h.etat.ligne!["status"]).toBe("needs_review");
+  });
+});
