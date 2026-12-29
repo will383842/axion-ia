@@ -149,6 +149,7 @@ vi.mock("next/headers", () => ({
     getAll: () => [],
     has: () => false,
     set: () => undefined,
+    delete: () => undefined,
   }),
 }));
 // `after()` n'existe qu'en requête réelle : on garde les tâches pour les jouer à la main (layout).
@@ -2108,6 +2109,18 @@ const ACTIONS: Action[] = [
     attendu: (i) =>
       expect(i).toBe(
         "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises?vue=carnet&carnet=indisponible",
+      ),
+    ecrit: false,
+  },
+  {
+    nom: "chercherCarnetAction",
+    v10: true,
+    famille: "signe",
+    // La recherche ne va que dans un cookie lié au dossier : rien n'est écrit en base.
+    appel: (c) => gesteCarnet(c, "chercherCarnetAction", { q: "Atelier" }),
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises?vue=carnet&cherche=1#carnet",
       ),
     ecrit: false,
   },
