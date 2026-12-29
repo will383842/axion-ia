@@ -864,3 +864,7 @@ header.h-14[class*="bg-mocha"] > :last-child {
   min-width: 48px;
   min-height: 48px;
 }
+/* « Ma page web » : le titre de la page est en tête du bloc, l'état se lit dessous, plus petit. */
+[data-cadre-v10] [data-etat-page] .sb-titre-page {
+  font-size: var(--sb-carte);
+}

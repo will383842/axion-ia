@@ -18,8 +18,11 @@ export function HerosAccueil({
   prenom,
   contexte,
   courbe = false,
+  titre,
   children,
 }: {
+  /** Le titre de la page (h1), écrit dans le bloc de tête ; le cadre ne l'écrit alors pas. */
+  titre?: ReactNode;
   prenom: string;
   contexte: ContexteEspace;
   /** La mini-courbe des versements est montrée : les piles de pièces passeraient derrière elle. */
@@ -47,7 +50,10 @@ export function HerosAccueil({
                   />
                 </a>
               )}
-              <p className="min-w-0 flex-1 basis-[14rem] leading-relaxed">{T.phraseHeros}</p>
+              <div className="min-w-0 flex-1 basis-[14rem]">
+                {titre}
+                <p className="leading-relaxed">{T.phraseHeros}</p>
+              </div>
             </div>
             {children}
           </Bloc>

@@ -416,6 +416,7 @@ export async function VueAccueilV10({
       {...(contexte.mode === "apporteur" ? { jeton: contexte.jeton } : { contexte })}
       prenom={dossier.prenom}
       titre={premierJour ? T.bienvenue(dossier.prenom) : TEXTES_ESPACE.bonjour(dossier.prenom)}
+      titreDansLaVue={!premierJour}
     >
       <div data-accueil-v10="">
         <EncartAvenantAppel etat={encartAvenantAppel} base={base} corps18 />
@@ -445,6 +446,11 @@ export async function VueAccueilV10({
             prenom={dossier.prenom}
             contexte={contexte}
             courbe={stats?.mois.slice(-6).some((m) => m.verseCents > 0) ?? false}
+            titre={
+              <h1 className="sb-titre-page">
+                {TEXTES_ESPACE.bonjour("").trimEnd()} <em data-accent="">{dossier.prenom}</em>
+              </h1>
+            }
           >
             {activite}
           </HerosAccueil>

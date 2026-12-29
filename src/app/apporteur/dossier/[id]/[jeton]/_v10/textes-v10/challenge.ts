@@ -4,6 +4,8 @@ export const premierDuMois = (t: string) => t.replace(/\b1er\b/g, "1ᵉʳ");
 
 export const TEXTES_CHALLENGE_V10 = {
   titre: "Vos challenges",
+  /** Titre de la page quand aucun challenge n'est publié. */
+  titreSeul: "Challenge",
   libre: "La participation reste libre.",
   aucun: "Aucun challenge n'est publié en ce moment.",
   enCours: "En cours",
