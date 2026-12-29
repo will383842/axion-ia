@@ -8,7 +8,7 @@ const sql = readFileSync(
     process.cwd(),
     "prisma",
     "migrations",
-    "20261229120000_apporteur_messages_mode_reponse",
+    "20261231100000_apporteur_messages_mode_reponse",
     "migration.sql",
   ),
   "utf8",
