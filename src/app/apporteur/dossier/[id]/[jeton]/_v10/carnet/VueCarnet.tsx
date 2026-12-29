@@ -393,7 +393,7 @@ export async function VueCarnet({
                               {ligne(e)}
                             </Transmettre>
                           ) : null}
-                          <Pli libelle={T.gestes} quoi={nomComplet}>
+                          <Pli libelle={T.gestesPersonne} quoi={nomComplet}>
                             <form action={modifierPersonneAction} className="space-y-3">
                               {caches}
                               {ligne(e)}
@@ -435,7 +435,7 @@ export async function VueCarnet({
                         </button>
                       </form>
                     </Pli>
-                    <Pli libelle={T.gestes} quoi={e.entreprise}>
+                    <Pli libelle={T.gestesEntreprise} quoi={e.entreprise}>
                       <form action={modifierEntrepriseAction} className="space-y-3">
                         {caches}
                         {ligne(e)}
