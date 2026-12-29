@@ -16,6 +16,7 @@ export const RESUME_CE_QUI_CHANGE: Readonly<Record<string, readonly string[]>> =
   "2.13": [
     "Votre contrat prévoit maintenant les récompenses des challenges, en plus de vos commissions. Un challenge est toujours facultatif, sans objectif, quota, obligation ni classement. La Société établit l'autofacture de vos récompenses en votre nom.",
     "Une récompense versée vous reste acquise, sauf fraude, et sauf erreur de calcul ou somme versée deux fois ; avant son versement, elle peut être ajustée ou annulée si une commande ne compte plus.",
+    "Un seul virement par mois : ce que vos clients ont fini de payer pendant un mois vous est versé au plus tard le 10 du mois suivant, soit jusqu'à 40 jours, au lieu de 30 jours après chaque paiement (moins favorable).",
     "Vous pouvez dire le prix affiché sur le site d'Axion-IA.com et citer la règle de remboursement de la Journée IA, sans rien négocier ni promettre.",
     "Le montant de gains sous lequel un client peut demander le remboursement est aujourd'hui de 10 000 € HT par an. Des remboursements, et donc des reprises de commission, peuvent être plus fréquents (peut être moins favorable).",
     "Si un carnet de contacts est ouvert dans votre espace, son usage est libre ; vous êtes responsable des données que vous y mettez.",

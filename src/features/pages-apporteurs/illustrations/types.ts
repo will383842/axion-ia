@@ -26,7 +26,7 @@ export type Teinte =
 
 /** Les noms de dessin acceptés par famille : `controle.ts` refuse tout autre nom. */
 export const CATALOGUE: Readonly<Record<FamilleDessinee, ReadonlyArray<string>>> = {
-  profil: ["carnet", "table", "chemin"],
+  profil: ["carnet", "table", "chemin", "magasin"],
   metier: [
     "atelier",
     "plateforme",

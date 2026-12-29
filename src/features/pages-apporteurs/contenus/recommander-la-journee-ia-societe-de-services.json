@@ -4,10 +4,10 @@
   "description": "Appels d'offres, questionnaires de grands comptes, contrats clients : parler à une société de services du travail qu'elle ne facture pas.",
   "h1": "Comment présenter La Journée IA à une société de services ?",
   "h1Accent": "services",
-  "accroche": "Vous voyez des prestataires crouler sous les dossiers à rendre : une seule question sur ce travail suffit pour ouvrir la discussion.",
+  "accroche": "Un ancien collègue, un café, et une idée qui fait son chemin.",
   "reponse": "Parlez au dirigeant des heures passées hors des missions vendues : dossiers de réponse, questionnaires, contrats. S'il veut y regarder de près, déclarez son entreprise à Axion-IA.com, avec son accord.",
   "fil": "Auprès d'une société de services",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "cabinet",
     "mots": ["Dossier", "Planning", "Devis"],
@@ -240,8 +240,8 @@
   "vitrine": {
     "intertitre": "Et après l'accord du dirigeant ?",
     "accent": "accord",
-    "espace": "Dans votre espace personnel, inscrivez la société de services dont le dirigeant accepte de parler de ses appels d'offres.",
-    "pageWeb": "Une page à votre nom que le responsable qualité ou le dirigeant peut ouvrir avant de vous répondre par écrit.",
+    "espace": "Cabinet d'études ou agence de conseil, peu importe : vos présentations sont rassemblées dans un même espace personnel, chacune avec son avancée.",
+    "pageWeb": "Un dirigeant de services lit avant de parler. Offrez-lui ce repère, une page titrée de votre prénom, d'où il peut vous écrire.",
     "carte": "Après un échange sur les questionnaires des grands comptes, laissez votre carte à imprimer pour qu'on vous retrouve."
   },
   "liens": [
@@ -291,17 +291,24 @@
   "appel": {
     "intertitre": "Un prestataire court-il après ses dossiers ?",
     "accent": "dossiers",
-    "texte": "Prenez rendez-vous et décrivez son activité : nous vous dirons comment l'enregistrer."
+    "texte": "Une société vous vient à l'esprit, ou seulement l'envie d'en savoir plus ? Prenez rendez-vous, nous ferons connaissance tranquillement."
   },
   "challenges": {
     "intertitre": "Un challenge quand vous citez un prestataire ?",
     "accent": "challenge",
     "texte": "Cabinets, agences, prestataires : chaque Journée IA qu'ils paient peut vous rapprocher de la prime d'un challenge. Le règlement est à lire avant de vous inscrire."
   },
+  "ambiance": {
+    "intertitre": "Entre gens de service, on se parle ?",
+    "accent": "service",
+    "parler": "Vous voulez comprendre avant de prononcer un nom ? Interrogez-nous librement sur le contrat, la commission et notre manière de travailler.",
+    "avancer": "La consultante boucle un dossier de réponse à la nuit tombée. Vous demandez son accord, déclarez l'entreprise, et nous menons l'échange.",
+    "simples": "Pas de plaquette à commenter ni de relance à tenir. Vous ouvrez une discussion honnête, et chacun reste libre."
+  },
   "premierClient": {
     "intertitre": "Quelle société de services connaissez-vous déjà ?",
     "accent": "déjà",
-    "connaissances": "Comptabilité, ingénierie, conseil : l'une d'elles travaille pour vous. Glissez le flyer dans votre prochain échange avec son dirigeant.",
+    "connaissances": "Au déjeuner d'anciens collègues, l'un d'eux dirige désormais son agence et soupire sur ses questionnaires. Glissez-lui un flyer au moment du dessert.",
     "visites": "Un immeuble de bureaux en abrite souvent plusieurs. Lisez les plaques à l'entrée, montez étage par étage et remettez un flyer à chaque accueil."
   },
   "questionsIntertitre": "Que savoir avant de présenter un prestataire ?",

@@ -252,6 +252,9 @@ function controlerSeule(
     ...(page.vitrine
       ? [[page.vitrine.intertitre, page.vitrine.accent] as [string, string | undefined]]
       : []),
+    ...(page.ambiance
+      ? [[page.ambiance.intertitre, page.ambiance.accent] as [string, string | undefined]]
+      : []),
     ...(page.premierClient
       ? [[page.premierClient.intertitre, page.premierClient.accent] as [string, string | undefined]]
       : []),
@@ -263,6 +266,13 @@ function controlerSeule(
     if (n < 18) e.push(`challenges : ${n} mots (18 à 40)`);
     if (!/challenge/i.test(page.challenges.texte) || !/prime/i.test(page.challenges.texte)) {
       e.push("challenges : le texte parle des challenges et des primes");
+    }
+  }
+  if (!page.ambiance) e.push("bloc « ambiance » absent");
+  else {
+    for (const champ of ["parler", "avancer", "simples"] as const) {
+      const n = mots(page.ambiance[champ]).length;
+      if (n < 10 || n > 28) e.push(`ambiance : ${champ}, ${n} mots (10 à 28)`);
     }
   }
   if (!page.premierClient) e.push("bloc « premierClient » absent");
@@ -589,6 +599,14 @@ export function controler(entrees: ReadonlyArray<Entree>, o: Options): Rapport[]
         for (const [champ] of LEGENDES) {
           if (proches(ma[champ], sa[champ])) {
             d.r.erreurs.push(`vitrine : ${champ} trop proche de ${x.r.slug}`);
+          }
+        }
+      }
+      const [notre, leur] = [d.page.ambiance, x.page.ambiance];
+      if (notre && leur) {
+        for (const champ of ["intertitre", "parler", "avancer", "simples"] as const) {
+          if (proches(notre[champ], leur[champ])) {
+            d.r.erreurs.push(`ambiance : ${champ} trop proche de ${x.r.slug}`);
           }
         }
       }
