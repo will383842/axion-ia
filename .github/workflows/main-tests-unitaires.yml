@@ -124,7 +124,7 @@ jobs:
             done
             echo "Essai ${essai}/3 : ${raison}."
             [ -z "${sur}" ] || break
-            [ "${essai}" -eq 3 ] || sleep 30
+            [ "${essai}" -eq 3 ] || sleep "${PAUSE_RELECTURE_S:-30}"
           done
           echo "Aucune couverture verte prouvée sur l'arbre ${arbre} : on teste."
 

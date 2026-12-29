@@ -42,7 +42,7 @@ describe("tests unitaires sur main", () => {
     const job = corpsDuJob(YML, "deja-teste") ?? "";
     expect(job).toContain("for essai in 1 2 3; do");
     expect(job).toContain('[ -z "${sur}" ] || break');
-    expect(job).toContain('[ "${essai}" -eq 3 ] || sleep 30');
+    expect(job).toContain('[ "${essai}" -eq 3 ] || sleep "${PAUSE_RELECTURE_S:-30}"');
     // Le défaut reste « on teste » : écrit avant tout appel, un seul « false » dans `saute`.
     expect(job.indexOf("a_tester=true")).toBeLessThan(job.indexOf("for essai in"));
     expect(job.match(/a_tester=false/g)).toHaveLength(1);
