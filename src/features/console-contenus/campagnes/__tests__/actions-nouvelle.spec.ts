@@ -110,6 +110,8 @@ function formulaire(champs: Record<string, string | string[]> = {}): FormData {
     nombre: "20",
     rythme: "1",
     debut: DEBUT,
+    // Le récapitulatif envoie toujours le maximum affiché ; large par défaut.
+    maxAffiche: "999999999",
     jeton: `jeton-${++compteurJeton}-abcdefghijklmnop`,
     ...champs,
   };
@@ -435,6 +437,19 @@ describe("nouvelle campagne : dépense au-dessus du budget", () => {
       expect(vers).toContain("recap=1");
       expect(creer).not.toHaveBeenCalled();
       expect(lancer).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([undefined, "", "Infinity", "1e9", "-5"])(
+    "maximum affiché %s : redemandé pour lancer, rien n'est créé",
+    async (max) => {
+      const f = formulaire({ confirmeDepense: "oui", montantsAffiches: montants() });
+      if (max === undefined) f.delete("maxAffiche");
+      else f.set("maxAffiche", max);
+      const vers = await destination(lancerNouvelleCampagne(f));
+      expect(decode(vers)).toContain("Les chiffres ont changé");
+      expect(vers).toContain("recap=1");
+      expect(creer).not.toHaveBeenCalled();
     },
   );
 

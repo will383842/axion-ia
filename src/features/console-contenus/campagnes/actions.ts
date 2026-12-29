@@ -96,8 +96,19 @@ export async function reprendre(formData: FormData): Promise<void> {
 
 type ModeNouvelle = "lancer" | "brouillon" | "affiner";
 
-/** Vrai si le maximum d'aujourd'hui dépasse celui que l'écran montrait (avertissement ou non). */
-function totalPlusEleve(maxAffiche: string | undefined, coutMaxUsd: number): boolean {
+/** Un montant tel que le récapitulatif l'écrit : ni vide, ni « Infinity », ni « 1e9 ». */
+const MONTANT = /^\d{1,12}(\.\d+)?$/;
+
+/**
+ * Vrai si le maximum d'aujourd'hui dépasse celui que l'écran montrait (avertissement ou non).
+ * Pour lancer, un montant absent ou illisible se redemande aussi : rien n'aurait été comparé.
+ */
+function totalPlusEleve(
+  maxAffiche: string | undefined,
+  coutMaxUsd: number,
+  mode: ModeNouvelle,
+): boolean {
+  if (mode === "lancer" && !MONTANT.test(maxAffiche ?? "")) return true;
   return maxAffiche !== undefined && !(coutMaxUsd <= Number(maxAffiche));
 }
 
@@ -149,7 +160,7 @@ async function ecrireNouvelle(
   ) {
     return { erreur: "Les chiffres ont changé, vérifiez le récapitulatif." };
   }
-  if (totalPlusEleve(maxAffiche, plan.recap.coutMaxUsd)) {
+  if (totalPlusEleve(maxAffiche, plan.recap.coutMaxUsd, mode)) {
     return { erreur: "Les chiffres ont changé, vérifiez le récapitulatif.", revoirRecap: true };
   }
   if (mode === "lancer") {
@@ -298,7 +309,7 @@ async function creerNouvelle(formData: FormData, mode: ModeNouvelle): Promise<vo
         champs.rythmeAffiche !== String(plan.recap.rythmeReel)) ||
       (champs.relectureAffiche !== undefined &&
         champs.relectureAffiche !== (plan.recap.relectureObligatoire ? "1" : "0")) ||
-      totalPlusEleve(champs.maxAffiche, plan.recap.coutMaxUsd)
+      totalPlusEleve(champs.maxAffiche, plan.recap.coutMaxUsd, mode)
     ) {
       erreur = "Les chiffres ont changé, vérifiez le récapitulatif.";
       revoirRecap = true;

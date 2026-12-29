@@ -58,6 +58,7 @@
   }
   .cc-app .cc-pub-tableau-cadre {
     overflow-x: auto;
+    position: relative;
   }
   .cc-app .cc-pub-voir {
     min-height: 44px;

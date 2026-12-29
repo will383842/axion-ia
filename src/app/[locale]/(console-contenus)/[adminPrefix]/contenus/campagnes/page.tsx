@@ -2,6 +2,7 @@
 // « + Nouvelle campagne » ouvre le panneau `#nouvelle` de cette page (F159) : formulaire simple, puis
 // récapitulatif calculé par le serveur. L'assistant complet reste accessible depuis le récapitulatif.
 import { auth } from "@/auth";
+import { SansAccesCampagnes } from "@/features/console-contenus/campagnes/acces";
 import { Cadre } from "@/features/console-contenus/contrat-serveur";
 import { Cartes, type Campagne } from "@/features/console-contenus/campagnes/Cartes";
 import { Nouvelle, type ValeursFormulaire } from "@/features/console-contenus/campagnes/Nouvelle";
@@ -112,22 +113,18 @@ export default async function PageCampagnes({
   const session = (await auth()) as {
     user?: { id?: string; role?: string | null } | null;
   } | null;
-  const ecriture = peutEcrire(session?.user?.role ?? null);
-  // La liste exige un rôle plus étroit que la console : le dire, au lieu d'une page d'erreur.
-  let campagnes: Campagne[];
-  try {
-    campagnes = await lireCampagnes();
-  } catch (e) {
-    if (!(e instanceof Error) || e.message !== "forbidden") throw e;
+  if (!peutLancerCampagne(session?.user?.role)) {
     return (
       <Cadre adminPrefix={adminPrefix} actif="campagnes">
         <h1>
           Vos <em>campagnes</em>
         </h1>
-        <p className="cc-camp-note">Votre rôle ne permet pas de voir les campagnes.</p>
+        <SansAccesCampagnes />
       </Cadre>
     );
   }
+  const ecriture = peutEcrire(session?.user?.role ?? null);
+  const campagnes = await lireCampagnes();
   const stats = await lireStats(campagnes);
   const nouvelle = ouvert ? await preparerNouvelle(requete, maintenant) : null;
   const lancement = aLancer ? await lireLancement(aLancer, maintenant) : null;
