@@ -10,8 +10,8 @@ import { changementEmailActif } from "@/features/apporteurs-reseau/interrupteur-
 import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { supportsFichesActifs } from "@/features/apporteurs-reseau/supports/interrupteur";
 
+import { seDeconnecterAction } from "./actions-deconnexion";
 import { CadreV10 } from "./_v10/CadreV10";
-import { FormDeconnexionConfirmee } from "./_communs/FormDeconnexionConfirmee";
 import { LiensLegaux } from "./_communs/LiensLegaux";
 import { icone } from "./Coquille";
 import { estConsole, lienOnglet, type ContexteEspace } from "./_vues/contexte";
@@ -244,7 +244,7 @@ function FormDeconnexion({
   serre?: boolean;
 }) {
   return (
-    <FormDeconnexionConfirmee>
+    <form action={seDeconnecterAction}>
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="jeton" value={jeton} />
       <button
@@ -263,7 +263,7 @@ function FormDeconnexion({
         )}
         <span>{court ? TEXTES_ESPACE.quitterCourt : TEXTES_ESPACE.quitter}</span>
       </button>
-    </FormDeconnexionConfirmee>
+    </form>
   );
 }
 
