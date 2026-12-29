@@ -88,7 +88,8 @@ describe("manifeste — on ne déclare que ce que la page rend (GEO-056)", () =>
     // Contre-poids du test précédent : une purge trop large se verrait ici.
     expect(getPageImages("/secteurs")).toHaveLength(10);
     expect(getPageImages("/guide-ia")).toHaveLength(5);
-    expect(getPageImages("/presse")).toHaveLength(4);
+    expect(getPageImages("/presse/kit-media")).toHaveLength(4);
+    expect(getPageImages("/presse")).toHaveLength(0);
   });
 });
 

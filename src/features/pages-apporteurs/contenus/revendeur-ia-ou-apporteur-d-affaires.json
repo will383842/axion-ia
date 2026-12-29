@@ -4,10 +4,10 @@
   "description": "Qui fixe le prix, qui vend, qui facture et qui répond après la vente : les rôles du revendeur et de l'apporteur d'affaires face au client.",
   "h1": "Revendeur IA ou apporteur d'affaires : quelle différence ?",
   "h1Accent": "différence",
-  "accroche": "Revendre suppose de porter une offre complexe et ses risques ; apporter demande seulement de présenter une organisation.",
+  "accroche": "Vendre ou présenter : prenez la place qui vous ressemble.",
   "reponse": "En général, un revendeur vend en son nom et porte le service auprès du client. L'apporteur présente une organisation, puis la société qui vend fait le reste.",
   "fil": "Revendeur ou apporteur",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "deux-cartes",
     "mots": ["Revendre", "Présenter"],
@@ -287,14 +287,14 @@
   "vitrine": {
     "intertitre": "Que reçoit l'apporteur pour travailler ?",
     "accent": "apporteur",
-    "espace": "L'espace personnel sert à signaler des organisations et suivre vos commissions, sans catalogue ni facture client à gérer.",
-    "pageWeb": "Votre page vous présente en votre nom, comme indépendant, et non comme un revendeur chargé de chiffrer quoi que ce soit.",
+    "espace": "Pas de stock à surveiller : votre espace personnel suffit pour voir ce que devient chaque signalement, depuis le premier jour jusqu'à la réponse du client.",
+    "pageWeb": "Ici, vous recommandez. La page qui porte votre prénom le dit clairement, et un dirigeant s'en sert pour vous envoyer un mot.",
     "carte": "La carte à imprimer annonce qui vous êtes ; le prix et le contrat client restent chez Axion-IA.com."
   },
   "premierClient": {
     "intertitre": "Quel matériel faut-il pour débuter ?",
     "accent": "pour débuter",
-    "connaissances": "Pas de stock ni de démonstration à préparer. Un flyer donné à un dirigeant de votre entourage suffit pour ouvrir la discussion.",
+    "connaissances": "Le gérant du garage où vous livrez du matériel s'interroge sur l'IA ? Posez un flyer près de la caisse et bavardez un moment.",
     "visites": "Un revendeur installe un logiciel ; vous, vous laissez un flyer. La visite est courte et le dirigeant le lit à son rythme."
   },
   "questionsIntertitre": "Peut-on tenir les deux rôles à la fois ?",
@@ -414,12 +414,19 @@
   "appel": {
     "intertitre": "Hésitez-vous entre vendre et présenter ?",
     "accent": "présenter",
-    "texte": "Prenez rendez-vous et décrivez ce que vous vendez déjà : nous verrons quelle place l'apport peut prendre."
+    "texte": "Décrivez-nous votre activité du moment, avec ses joies et ses casse-tête. Le rendez-vous sert à faire connaissance et à situer les rôles."
   },
   "avantages": [],
   "challenges": {
     "intertitre": "Un challenge sans rien avoir à revendre ?",
     "accent": "challenge",
     "texte": "Un revendeur gagne sur sa marge ; vous, sur votre commission et, si les conditions du challenge sont remplies, sur une prime en plus. Rien à acheter ni à stocker : seules les Journées IA payées comptent."
+  },
+  "ambiance": {
+    "intertitre": "Présenter sans vendre, ça vous tente ?",
+    "accent": "vendre",
+    "parler": "Un point vous chiffonne sur la différence entre les rôles ? Demandez-nous. Nous aimons les questions franches et les réponses claires.",
+    "avancer": "Chez votre client imprimeur, vous lancez le sujet près des machines. Il accepte d'être contacté, et nous portons l'offre ensuite.",
+    "simples": "Vous avez déjà un catalogue à défendre ailleurs ? Aucun souci. Ici, vous venez comme une personne qui recommande, rien de plus."
   }
 }

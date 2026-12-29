@@ -32,7 +32,13 @@ export interface FaitsReglement {
   /** Jours d'attente après le rapport, avant la vérification. */
   attenteJours: number | null;
   /** Dernier jour de versement ; null = illisible ou absent : aucune date n'est promise. */
-  versement: { jour: string; joursApresRapport: number | null } | null;
+  versement: {
+    jour: string;
+    /** Ancienne phrase : « ou N jours après la remise du dernier rapport ». */
+    joursApresRapport: number | null;
+    /** Contrat 2.13 : mois au-delà duquel la vérification repousse au 10 du mois suivant. */
+    moisVerification: string | null;
+  } | null;
 }
 
 const MOIS = [
@@ -53,14 +59,15 @@ const MOIS = [
 const aPlat = (t: string): string => t.replace(/’/g, "'").replace(/\s+/g, " ").toLowerCase();
 
 /**
- * La date limite de versement et, s'il y en a une, sa clause « ou N jours après le dernier rapport ».
+ * La date limite de versement et, s'il y en a une, sa clause sur le dernier rapport : « ou N jours après
+ * sa remise » (ancienne phrase) ou « ou, si sa vérification finit après le mois de…, au plus tard le 10 ».
  * Toute autre suite à la date, ou deux dates différentes : null (on ne coupe pas une réserve).
  * Seule la promesse « Chaque niveau atteint est versé… » compte : une date d'EXEMPLE n'en est pas une.
  */
 function lireVersement(t: string): FaitsReglement["versement"] {
   const annonces = [...t.matchAll(/versée? au plus tard le /g)];
   const re = new RegExp(
-    String.raw`chaque niveau atteint est versé au plus tard le (1er|\d{1,2}) (${MOIS.join("|")}) (\d{4})(?:\.|, ou (\d{1,3}) jours après la remise du dernier rapport nécessaire pour l'atteindre si cette date est plus tardive\.)`,
+    String.raw`chaque niveau atteint est versé au plus tard le (1er|\d{1,2}) (${MOIS.join("|")}) (\d{4})(?:\.|, ou (\d{1,3}) jours après la remise du dernier rapport nécessaire pour l'atteindre si cette date est plus tardive\.| ou, si la vérification du dernier rapport nécessaire finit après le mois (?:de |d')([a-zéû]+ \d{4}), au plus tard le 10 du mois qui suit la fin de cette vérification\.)`,
     "g",
   );
   const lus = [...t.matchAll(re)];
@@ -69,12 +76,12 @@ function lireVersement(t: string): FaitsReglement["versement"] {
     lus.map((m) => {
       const d = m[1] === "1er" ? 1 : Number(m[1]);
       const mois = MOIS.indexOf(m[2]!) + 1;
-      return `${m[3]}-${String(mois).padStart(2, "0")}-${String(d).padStart(2, "0")}|${m[4] ?? ""}`;
+      return `${m[3]}-${String(mois).padStart(2, "0")}-${String(d).padStart(2, "0")}|${m[4] ?? ""}|${m[5] ?? ""}`;
     }),
   );
   if (distincts.size !== 1) return null;
-  const [jour, jours] = [...distincts][0]!.split("|") as [string, string];
-  return { jour, joursApresRapport: jours ? Number(jours) : null };
+  const [jour, jours, mois] = [...distincts][0]!.split("|") as [string, string, string];
+  return { jour, joursApresRapport: jours ? Number(jours) : null, moisVerification: mois || null };
 }
 
 export function lireFaitsAffiche(reglement: string): FaitsReglement {
@@ -196,7 +203,7 @@ export function modelePaliers(regle: ReglePaliers): PaliersAffiche {
   });
   if (versement)
     calendrier.push({
-      quand: `Au plus tard le ${jourEnLettres(versement.jour, true)}${versement.joursApresRapport ? "*" : ""}`,
+      quand: `Au plus tard le ${jourEnLettres(versement.jour, true)}${versement.joursApresRapport || versement.moisVerification ? "*" : ""}`,
       texte: "La prime est versée, si toutes les conditions sont remplies.",
     });
 
@@ -204,6 +211,10 @@ export function modelePaliers(regle: ReglePaliers): PaliersAffiche {
   if (versement?.joursApresRapport)
     notes.push(
       `* Ou ${versement.joursApresRapport} jours après la remise du dernier rapport nécessaire pour atteindre le niveau, si cette date est plus tardive.`,
+    );
+  if (versement?.moisVerification)
+    notes.push(
+      `* Ou le 10 du mois qui suit la fin de la vérification du dernier rapport nécessaire, si elle finit après le mois ${/^[ao]/.test(versement.moisVerification) ? "d’" : "de "}${versement.moisVerification}.`,
     );
   if (faits?.accordDemande)
     notes.push("Vous acceptez le règlement dans votre espace avant le versement.");

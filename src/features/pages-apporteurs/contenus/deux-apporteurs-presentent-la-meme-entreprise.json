@@ -4,11 +4,11 @@
   "description": "Premier enregistré, premier servi : comment le contrat départage deux déclarations, ce qu'est la file d'attente et quand une déclaration est refusée.",
   "h1": "Deux apporteurs, une même entreprise : qui est retenu ?",
   "h1Accent": "qui est retenu",
-  "accroche": "Découvrir qu'un autre a déclaré votre contact avant vous décourage, surtout quand rien ne permettait de le prévoir.",
+  "accroche": "Une règle connue de tous, et chacun reste bon camarade.",
   "reponse": "La première déclaration enregistrée l'emporte, quel que soit le nom que le dirigeant cite ensuite. Le suivant peut être mis en attente et déclarer à son tour si la première réservation prend fin.",
   "chapo": "Vous connaissez un dirigeant que d'autres connaissent aussi. Aucune appréciation ne tranche : une heure d'enregistrement le fait.",
   "fil": "Deux déclarations",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "directions",
     "mots": ["Premier enregistré", "File d'attente"],
@@ -278,14 +278,14 @@
   "vitrine": {
     "intertitre": "Comment garder une trace de votre déclaration ?",
     "accent": "trace",
-    "espace": "Déclarez sans tarder depuis votre espace personnel : l'enregistrement y laisse une trace de ce que vous avez annoncé.",
-    "pageWeb": "Quand le dirigeant hésite encore, votre page web lui rappelle qui lui a parlé d'Axion-IA.com, avant toute autre rencontre.",
+    "espace": "Pour éviter les doutes, consultez votre espace personnel : vous voyez l'état de chaque entreprise déclarée, y compris celle placée en attente.",
+    "pageWeb": "Un dirigeant sollicité de partout vous retrouve sur votre page web, où figure votre prénom, et vous écrit avant d'oublier la conversation.",
     "carte": "Remise de la main à la main, la carte à imprimer relie son QR à votre page plutôt qu'à une adresse générale."
   },
   "premierClient": {
     "intertitre": "Comment être le premier à présenter ?",
     "accent": "le premier",
-    "connaissances": "Dès qu'un dirigeant de votre entourage a lu le flyer et donné son accord, déclarez son entreprise sans attendre.",
+    "connaissances": "Votre ancien moniteur d'auto-école, maintenant à son compte, vous salue toujours en passant : arrêtez-vous un instant, donnez-lui un flyer, demandez son avis.",
     "visites": "Visitez des entreprises que peu de gens pensent à approcher : sous-traitants, négoces, bureaux d'études. Chaque accord se déclare aussitôt."
   },
   "questionsIntertitre": "Deux apporteurs, un dirigeant : quelles questions ?",
@@ -399,11 +399,18 @@
   "appel": {
     "intertitre": "Un doute sur une entreprise précise ?",
     "accent": "précise",
-    "texte": "Prenez un rendez-vous pour regarder ensemble la règle de départage avant de déclarer."
+    "texte": "Discutons de vos contacts en rendez-vous, avant toute mauvaise surprise. Vous saurez comment fonctionne la réservation et quelles questions poser à chaque dirigeant."
   },
   "challenges": {
     "intertitre": "Un doublon change-t-il vos challenges ?",
     "accent": "challenges",
     "texte": "Le challenge du moment, avec son règlement et ses dates publiés dans votre espace, porte sur vos Journées IA facturées puis payées. Une entreprise bien déclarée peut vous ouvrir la prime, ajoutée à la commission."
+  },
+  "ambiance": {
+    "intertitre": "Franc jeu entre nous, d'accord ?",
+    "accent": "Franc",
+    "parler": "Une surprise sur une réservation ? Écrivez-nous plutôt que de ruminer. Nous expliquons la règle appliquée, sans dévoiler la vie d'autrui.",
+    "avancer": "Dans un salon professionnel, un fabricant de meubles vous confie son envie. Demandez son accord, déclarez-le, et nous vérifions si la place est libre.",
+    "simples": "Une entreprise déjà réservée n'enlève rien à vos autres contacts. Haussez les épaules, gardez le sourire et pensez au suivant."
   }
 }
