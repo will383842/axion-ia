@@ -224,7 +224,7 @@ describe("attestation", () => {
 
   it("les seuils viennent du code", () => {
     const t = renderToStaticMarkup(<AttestationB etat={{ genre: "demandee" }} />);
-    expect(t).toMatch(/4\s000 €/);
-    expect(t).toMatch(/5\s000 €/);
+    expect(t).toMatch(/4\s000\s€/);
+    expect(t).toMatch(/5\s000\s€/);
   });
 });

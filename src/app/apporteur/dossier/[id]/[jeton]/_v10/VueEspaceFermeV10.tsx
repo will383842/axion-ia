@@ -53,7 +53,16 @@ async function lireAvenants(dossierId: string, espace: string): Promise<readonly
   }
 }
 
-function Cadre({ dossier, children }: { dossier: DossierVue; children: ReactNode }) {
+function Cadre({
+  dossier,
+  aide,
+  children,
+}: {
+  dossier: DossierVue;
+  /** « Besoin d'aide ? » au pied de la page. */
+  aide?: string;
+  children: ReactNode;
+}) {
   const depuis = dossier.signeParSocieteAt ? mois(dossier.signeParSocieteAt) : null;
   return (
     <div
@@ -82,6 +91,7 @@ function Cadre({ dossier, children }: { dossier: DossierVue; children: ReactNode
         {children}
         <div className="flex flex-wrap items-center gap-x-5 px-1">
           <p className="text-fg-soft text-[18px]">{T.pied}</p>
+          {aide ? <LienDiscret href={aide}>{T.aide}</LienDiscret> : null}
         </div>
         <LiensLegaux className="border-border border-t px-1 pt-3" />
       </main>
@@ -225,7 +235,7 @@ export async function VueEspaceFermeV10({
     (p) => p.type === "vigilance" && p.statut === "a_retransmettre",
   );
   return (
-    <Cadre dossier={dossier}>
+    <Cadre dossier={dossier} aide={aide}>
       <div data-v10="contrat-termine" className="grid gap-3">
         <BlocTete fond="encre" titre={T.termine.titre} accent={T.termine.accent} decor={<Pieces />}>
           <Versement faits={faits} />
@@ -305,14 +315,13 @@ export async function VueEspaceFermeV10({
 
         <Bloc id="depot">
           <details open={faits.attestationAttendue || aRenvoyer}>
-            <summary className="focus-visible:outline-terracotta flex min-h-[48px] cursor-pointer items-center text-[20px] font-extrabold">
+            <summary className="focus-visible:outline-terracotta min-h-[48px] cursor-pointer py-2 text-[20px] font-extrabold">
               {T.attestationBloc.titre}
             </summary>
             <p className="text-fg-soft mb-3 text-[18px]">{TEXTES.restreintLigne}</p>
             <Depots dossier={dossier} contexte={contexte} />
           </details>
         </Bloc>
-        <LienDiscret href={aide}>{T.aide}</LienDiscret>
       </div>
     </Cadre>
   );

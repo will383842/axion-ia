@@ -6,7 +6,13 @@ import { Bloc } from "../blocs/Bloc";
 import { TEXTES_ATTESTATION_V10 as T } from "../textes-v10/fin";
 import type { EtatAttestationB } from "./lireAttestationB";
 
-const eurosRonds = (cents: number) => `${(cents / 100).toLocaleString("fr-FR")} €`;
+// Format monétaire : l'espace avant le symbole est insécable.
+const eurosRonds = (cents: number) =>
+  (cents / 100).toLocaleString("fr-FR", {
+    style: "currency",
+    currency: "EUR",
+    maximumFractionDigits: 0,
+  });
 
 export function AttestationB({ etat }: { etat: EtatAttestationB }): React.JSX.Element {
   const titre =
