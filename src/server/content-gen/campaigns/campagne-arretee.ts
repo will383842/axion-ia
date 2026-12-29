@@ -65,8 +65,8 @@ export const MOTIF_CAMPAGNE_FERMEE = "campagne_fermee : campagne annulée ou arc
 export const MOTIF_CAMPAGNE_ARRETEE = "campagne_arretee : en attente de la reprise de la campagne";
 
 /** Préfixe d'un report (`report_plafond_…`) : il protège le job et ne doit pas être effacé. */
-const PREFIXE_REPORT = "report_";
-const SEPARATEUR = " | ";
+export const PREFIXE_REPORT = "report_";
+export const SEPARATEUR_MOTIF = " | ";
 
 export function porteMotifArret(message: string | null | undefined): boolean {
   return message?.includes(MOTIF_CAMPAGNE_ARRETEE) === true;
@@ -75,11 +75,11 @@ export function porteMotifArret(message: string | null | undefined): boolean {
 /** Message d'un job mis en attente : le motif, précédé du report en cours s'il y en a un. */
 export function avecMotifArret(ancien: string | null | undefined): string {
   if (!ancien?.startsWith(PREFIXE_REPORT)) return MOTIF_CAMPAGNE_ARRETEE;
-  return porteMotifArret(ancien) ? ancien : `${ancien}${SEPARATEUR}${MOTIF_CAMPAGNE_ARRETEE}`;
+  return porteMotifArret(ancien) ? ancien : `${ancien}${SEPARATEUR_MOTIF}${MOTIF_CAMPAGNE_ARRETEE}`;
 }
 
 /** Message à la remise en file : seul le report survit au motif d'arrêt. */
 export function sansMotifArret(message: string | null | undefined): string | null {
   if (!message?.startsWith(PREFIXE_REPORT)) return null;
-  return message.replace(`${SEPARATEUR}${MOTIF_CAMPAGNE_ARRETEE}`, "");
+  return message.replace(`${SEPARATEUR_MOTIF}${MOTIF_CAMPAGNE_ARRETEE}`, "");
 }

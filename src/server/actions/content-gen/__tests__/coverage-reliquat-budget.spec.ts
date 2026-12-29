@@ -50,6 +50,8 @@ vi.mock("@/lib/prisma", () => {
         },
       },
       $transaction: (ops: Promise<unknown>[]) => Promise.all(ops),
+      // Motif de pause, posé en SQL (vérifié contre une vraie base en intégration).
+      $executeRaw: async () => 0,
     },
   };
 });

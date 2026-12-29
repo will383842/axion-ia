@@ -936,16 +936,20 @@ async function processJobInterne(
       const dejaEcrit = fermee && estUnArticle(dbJob.outputJsonRaw);
       const { count } = await prisma.contentGenJob.updateMany({
         where: { id: contentGenJobId, startedAt: dbJob.startedAt, status: { not: "cancelled" } },
+        // `updatedAt` gardé hors clôture : rien n'a tourné ici, le plafond du jour ne doit pas le
+        // compter. Un article commencé aujourd'hui l'a déjà d'aujourd'hui, il reste compté.
         data: !fermee
           ? {
               status: "queued",
               errorMessage: avecMotifArret(dbJob.errorMessage),
               completedAt: null,
+              updatedAt: dbJob.updatedAt,
             }
           : {
               status: dejaEcrit ? "needs_review" : "cancelled",
               errorMessage: MOTIF_CAMPAGNE_FERMEE,
               completedAt: new Date(),
+              ...(dejaEcrit ? { updatedAt: dbJob.updatedAt } : {}),
             },
       });
       if (count === 0) return;

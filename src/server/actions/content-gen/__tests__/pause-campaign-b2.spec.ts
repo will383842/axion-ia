@@ -21,6 +21,7 @@ const getJobMock = vi.fn<
 const campaignUpdateMock = vi.fn(async (_args: unknown) => ({ id: "campaign-x" }));
 const contentGenJobFindManyMock = vi.fn(async () => [] as { id: string }[]);
 const contentGenJobUpdateManyMock = vi.fn(async (_args: unknown) => ({ count: 0 }));
+const executeRawMock = vi.fn(async (_sql: TemplateStringsArray, ..._v: unknown[]) => 0);
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const activityLogCreateMock = vi.fn(async (_args: any) => ({ id: "a-1" }));
 const authMock = vi.fn(async () => ({
@@ -34,6 +35,7 @@ vi.mock("@/auth", () => ({
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    $executeRaw: (sql: TemplateStringsArray, ...v: unknown[]) => executeRawMock(sql, ...v),
     coverageCampaign: {
       update: (args: unknown) => campaignUpdateMock(args),
       updateMany: (args: unknown) => campaignUpdateMock(args),
@@ -149,23 +151,21 @@ describe("pauseCampaign — B.2 P0-10 purge BullMQ jobs", () => {
 });
 
 describe("motif de pause posé sur les articles en attente", () => {
-  it("motif simple, et préfixe de report gardé", async () => {
+  it("une écriture SQL paramétrée, gardée sur la campagne et sur queued", async () => {
+    executeRawMock.mockClear();
     contentGenJobUpdateManyMock.mockClear();
-    contentGenJobFindManyMock.mockResolvedValue([
-      { id: "a" },
-      { id: "b", errorMessage: "report_plafond_jour: 1/7" },
-    ] as never);
+    contentGenJobFindManyMock.mockResolvedValue([{ id: "a" }, { id: "b" }]);
     await pauseCampaign("campaign-5");
-    expect(contentGenJobUpdateManyMock.mock.calls.map((c) => c[0])).toEqual([
-      {
-        where: { id: { in: ["a"] }, status: "queued" },
-        data: { errorMessage: MOTIF_CAMPAGNE_ARRETEE },
-      },
-      {
-        where: { id: "b", status: "queued" },
-        data: { errorMessage: `report_plafond_jour: 1/7 | ${MOTIF_CAMPAGNE_ARRETEE}` },
-      },
-    ]);
+    expect(executeRawMock).toHaveBeenCalledOnce();
+    const [sql, ...valeurs] = executeRawMock.mock.calls[0]!;
+    expect(sql.join("?")).toContain('"status" = \'queued\'::"ContentGenJobStatus"');
+    expect(sql.join("?")).not.toContain("updatedAt");
+    expect(valeurs).toContain("campaign-5");
+    expect(valeurs).toContain(MOTIF_CAMPAGNE_ARRETEE);
+    expect(valeurs).toContain("report_");
+    // `updateMany` changerait `updatedAt` : il n'est plus employé. Le texte écrit pour chaque cas
+    // est vérifié contre une vraie base (`tests/integration/arret-campagnes`).
+    expect(contentGenJobUpdateManyMock).not.toHaveBeenCalled();
   });
 });
 

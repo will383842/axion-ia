@@ -34,6 +34,7 @@ import {
 import {
   campagneArretee,
   campagneFermee,
+  JOB_DE_CAMPAGNE_EN_PAUSE,
   MESSAGE_CAMPAGNE_EN_PAUSE,
 } from "@/server/content-gen/campaigns/campagne-arretee";
 import { requireAdmin } from "./_auth";
@@ -338,11 +339,27 @@ export async function regenerateTier1Corpus(opts?: {
       orderBy: [{ updatedAt: "asc" }, { publishedAt: "asc" }],
       // Fixe : les articles refusés restent en tête du tri ; une coupe liée à `limit` viderait le lot.
       take: 500,
-      select: { id: true },
+      select: { id: true, generatedByJobId: true },
     });
+    // Campagne en pause : l'article serait refusé à l'enfilage et prendrait la place d'un autre.
+    // Campagne annulée ou archivée : gardé, la régénération est détachée de la campagne.
+    const sourcesEnPause = new Set(
+      vus.length === 0
+        ? []
+        : (
+            await prisma.contentGenJob.findMany({
+              where: {
+                id: { in: vus.map((a) => a.generatedByJobId).filter((v): v is string => !!v) },
+                ...JOB_DE_CAMPAGNE_EN_PAUSE,
+              },
+              select: { id: true },
+            })
+          ).map((j) => j.id),
+    );
     const candidates: Array<{ id: string }> = [];
     for (const a of vus) {
       if (candidates.length >= limit) break;
+      if (a.generatedByJobId && sourcesEnPause.has(a.generatedByJobId)) continue;
       if ((await articleRegenerable(a.id, undefined, { verifierType: true })).ok)
         candidates.push(a);
     }

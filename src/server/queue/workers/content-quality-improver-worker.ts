@@ -466,7 +466,8 @@ async function processJob(job: Job<QualityImproveJobPayload>): Promise<void> {
       select: { status: true, archivedAt: true },
     });
     if (campagne && campagneArretee(campagne)) {
-      if (!(await ecrireBoucle({ status: "needs_review" }))) return;
+      // `updatedAt` gardé : rien n'a tourné, le plafond du jour ne doit pas compter cet article.
+      if (!(await ecrireBoucle({ status: "needs_review", updatedAt: dbJob.updatedAt }))) return;
       await ensurePendingReviewRow(contentGenJobId, debutPasse);
       await logStep(
         contentGenJobId,

@@ -19,10 +19,20 @@ import {
   sweepStuckJobs,
   sweepStrandedQualityJobs,
 } from "@/server/content-gen/recovery/backlog-recovery";
-import { pauseCampaign } from "@/server/actions/content-gen/coverage";
+import {
+  archiveCampaign,
+  pauseCampaign,
+  resumeCampaign,
+} from "@/server/actions/content-gen/coverage";
+import { regenerateTier1Corpus } from "@/server/actions/content-gen/regenerate";
+import { countConsumedToday } from "@/server/content-gen/recovery/backlog-recovery";
+import { debutJourParis } from "@/server/content-gen/plan-365/jour";
 import { retryAllFailed, retryJob } from "@/server/actions/content-gen/jobs";
 import { requestEdits } from "@/server/actions/content-gen/review";
-import { MESSAGE_CAMPAGNE_FERMEE } from "@/server/content-gen/campaigns/campagne-arretee";
+import {
+  MESSAGE_CAMPAGNE_FERMEE,
+  MOTIF_CAMPAGNE_ARRETEE,
+} from "@/server/content-gen/campaigns/campagne-arretee";
 import {
   startQualityImproverWorker,
   stopQualityImproverWorker,
@@ -499,5 +509,272 @@ describe("plafond du jour après une reprise", () => {
     await orchestrateur.close();
 
     expect(enFileApres).toEqual([1, 1, 1, 1, 1, 1, 1, 1]);
+  });
+});
+
+const REPORT = "report_plafond_jour: 1/7";
+const consommes = async () => (await countConsumedToday(debutJourParis(new Date()))).consumedToday;
+
+describe("décompte du jour : une écriture due à l'arrêt ne consomme pas le plafond", () => {
+  const VINGT_HEURES_TRENTE = new Date("2026-06-15T18:30:00Z");
+  beforeEach(async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(VINGT_HEURES_TRENTE);
+    // Rien ne s'écrit ici : seuls les enfilages et le décompte comptent.
+    await startContentGenWorker().pause();
+    await prisma.contentGenConfig.upsert({
+      where: { key: "daily_generation_cap" },
+      create: { key: "daily_generation_cap", value: { maxPerDay: 2 } },
+      update: { value: { maxPerDay: 2 } },
+    });
+  });
+  afterEach(async () => {
+    vi.useRealTimers();
+    await prisma.contentGenConfig.deleteMany({ where: { key: "daily_generation_cap" } });
+  });
+
+  /** Huit articles créés et relancés un jour précédent, en attente de budget. */
+  async function huitReportes(c: string): Promise<string[]> {
+    const ids: string[] = [];
+    for (let i = 0; i < 8; i++) {
+      ids.push(await job(c, { ageHeures: 48, retryCount: 1, message: REPORT }));
+    }
+    return ids;
+  }
+
+  /** Entrées posées : à lancer tout de suite, ou programmées un jour suivant. */
+  async function entrees(ids: string[]): Promise<{ tout_de_suite: number; programmes: number }> {
+    const r = { tout_de_suite: 0, programmes: 0 };
+    for (const id of ids) {
+      const e = await queue.getJob(`gen-${id}`);
+      if (!e) continue;
+      if ((await e.getState()) === "delayed") r.programmes += 1;
+      else r.tout_de_suite += 1;
+    }
+    return r;
+  }
+
+  async function pauseEtReprise(c: string): Promise<void> {
+    expect(await pauseCampaign(c)).toEqual({ ok: true });
+    // La console demande d'abord de confirmer la dépense : la reprise se fait en deux temps.
+    let reprise = await resumeCampaign(c);
+    if (!reprise.ok && "confirmation" in reprise && reprise.confirmation) {
+      const { montants } = reprise.confirmation;
+      reprise = await resumeCampaign(c, { confirmee: true, montants });
+    }
+    expect(reprise).toMatchObject({ ok: true });
+  }
+
+  it("plafond 2, huit reportés d'un jour précédent : deux repartent, six sont programmés", async () => {
+    const c = await campagne("active");
+    const ids = await huitReportes(c);
+
+    await pauseEtReprise(c);
+
+    expect(await entrees(ids)).toEqual({ tout_de_suite: 2, programmes: 6 });
+  });
+
+  it("deux pauses et reprises le même jour : même résultat, motif jamais doublé", async () => {
+    const c = await campagne("active");
+    const ids = await huitReportes(c);
+
+    await pauseEtReprise(c);
+    await pauseEtReprise(c);
+
+    expect(await entrees(ids)).toEqual({ tout_de_suite: 2, programmes: 6 });
+    expect(await consommes()).toBe(0);
+    expect((await ligne(ids[0]!)).errorMessage).toBe(`${REPORT} | ${MOTIF_CAMPAGNE_ARRETEE}`);
+  });
+
+  it("huit articles mis en pause sans avoir tourné : aucun n'est compté aujourd'hui", async () => {
+    const c = await campagne("active");
+    await huitReportes(c);
+    expect(await consommes()).toBe(0);
+
+    await pauseCampaign(c);
+
+    expect(await consommes()).toBe(0);
+  });
+
+  it.each(["pause", "archivage"] as const)(
+    "%s : le motif est posé sans toucher updatedAt",
+    async (geste) => {
+      const c = await campagne("active");
+      const reporte = await job(c, { ageHeures: 48, retryCount: 1, message: REPORT });
+      const simple = await job(c, { ageHeures: 48, retryCount: 1 });
+      const autre = await job(await campagne("active"), { ageHeures: 48 });
+      const echec = await job(c, { ageHeures: 48, status: "failed" });
+      const avant = await Promise.all([reporte, simple, autre, echec].map(ligne));
+
+      if (geste === "pause") await pauseCampaign(c);
+      else await archiveCampaign(c);
+
+      const apres = await Promise.all([reporte, simple, autre, echec].map(ligne));
+      expect(apres.map((l) => l.updatedAt)).toEqual(avant.map((l) => l.updatedAt));
+      expect(apres.map((l) => l.errorMessage)).toEqual([
+        `${REPORT} | ${MOTIF_CAMPAGNE_ARRETEE}`,
+        MOTIF_CAMPAGNE_ARRETEE,
+        null,
+        "429 insufficient_quota",
+      ]);
+    },
+  );
+});
+
+// Horloge réelle : une date figée ralentit la prise des tâches par BullMQ.
+describe("décompte du jour : le worker et le juge n'ajoutent rien", () => {
+  // Le worker d'écriture prend au plus 10 tâches par minute : compteur remis à zéro entre deux essais.
+  beforeEach(async () => {
+    await queue.removeRateLimitKey();
+  });
+
+  it("worker, pause : l'article qui n'a pas tourné n'est pas compté", async () => {
+    const id = await job(await campagne("pause"), {
+      ageHeures: 48,
+      retryCount: 1,
+      message: REPORT,
+    });
+    const avant = await ligne(id);
+
+    await passerAuWorker(id);
+
+    const l = await ligne(id);
+    expect(l.errorMessage).toContain(MOTIF_CAMPAGNE_ARRETEE);
+    expect(l.updatedAt).toEqual(avant.updatedAt);
+    expect(await consommes()).toBe(0);
+  });
+
+  it("worker, pause : l'article réellement commencé aujourd'hui reste compté", async () => {
+    const id = await job(await campagne("pause"), { ageHeures: 48, retryCount: 1 });
+    await prisma.contentGenJob.update({ where: { id }, data: { startedAt: new Date() } });
+    expect(await consommes()).toBe(1);
+
+    await passerAuWorker(id);
+
+    expect(await consommes()).toBe(1);
+  });
+
+  it("worker, campagne fermée : l'article rendu à la relecture n'est pas compté", async () => {
+    const id = await job(await campagne("annulee"), {
+      ageHeures: 48,
+      retryCount: 1,
+      status: "quality_improving",
+      sortie: BROUILLON,
+    });
+
+    await passerAuWorker(id);
+
+    expect((await ligne(id)).status).toBe("needs_review");
+    expect(await consommes()).toBe(0);
+  });
+
+  it("balayage du juge, campagne fermée : rendu à la relecture sans être compté", async () => {
+    const id = await job(await campagne("archivee"), {
+      ageHeures: 48,
+      retryCount: 1,
+      status: "quality_improving",
+      sortie: BROUILLON,
+    });
+    const juge = new Queue("content-quality-improver", { connection });
+
+    await sweepStrandedQualityJobs(juge, REGLAGES);
+
+    expect((await ligne(id)).status).toBe("needs_review");
+    expect(await consommes()).toBe(0);
+    await juge.close();
+  });
+
+  it.each(["pause", "annulee"] as const)(
+    "tâche du juge, campagne %s : rendu à la relecture sans être compté",
+    async (arret) => {
+      const id = await job(await campagne(arret), {
+        ageHeures: 48,
+        retryCount: 1,
+        status: "quality_improving",
+        sortie: BROUILLON,
+      });
+      const juge = new Queue("content-quality-improver", { connection });
+      await juge.obliterate({ force: true });
+      const events = new QueueEvents("content-quality-improver", { connection });
+      await events.waitUntilReady();
+      startQualityImproverWorker();
+
+      const tache = await juge.add(
+        "improve",
+        { contentGenJobId: id, previousScore: 40 },
+        { jobId: `quality-${id}-a0`, attempts: 1 },
+      );
+      await tache.waitUntilFinished(events, 30_000);
+
+      expect((await ligne(id)).status).toBe("needs_review");
+      expect(await consommes()).toBe(0);
+      await events.close();
+      await stopQualityImproverWorker();
+      await juge.close();
+    },
+  );
+});
+
+describe("lot de régénération : les campagnes en pause ne prennent pas de place", () => {
+  // Le worker d'écriture prend au plus 10 tâches par minute : compteur remis à zéro entre deux essais.
+  beforeEach(async () => {
+    await queue.removeRateLimitKey();
+  });
+
+  const SLUG = `${PREFIXE}regen-`;
+  const nettoyer = async () => {
+    const articles = await prisma.article.findMany({
+      where: { translations: { some: { slug: { startsWith: SLUG } } } },
+      select: { id: true },
+    });
+    for (const { id } of articles) {
+      await prisma.contentGenJob.deleteMany({
+        where: { inputPayload: { path: ["refreshArticleId"], equals: id } },
+      });
+    }
+    await prisma.article.deleteMany({ where: { id: { in: articles.map((a) => a.id) } } });
+  };
+  afterEach(nettoyer);
+
+  /** Article publié, issu d'un job de campagne ; `jours` : âge du dernier rafraîchissement. */
+  async function article(arret: Arret, jours: number): Promise<string> {
+    const source = await job(await campagne(arret), { status: "needs_review" });
+    await prisma.contentGenJob.update({ where: { id: source }, data: { status: "published" } });
+    const date = new Date(Date.now() - jours * 86_400_000);
+    numero += 1;
+    const a = await prisma.article.create({
+      data: {
+        status: "published",
+        publishedAt: date,
+        updatedAt: date,
+        indexationTier: "tier_1_indexable",
+        generatedByJobId: source,
+        translations: {
+          create: {
+            locale: "fr",
+            title: `Essai ${numero}`,
+            slug: `${SLUG}${numero}`,
+            body: "<p>Texte</p>",
+          },
+        },
+      },
+      select: { id: true },
+    });
+    return a.id;
+  }
+
+  it("le plus ancien est en pause : le lot de un prend le suivant ; une campagne fermée reste prise", async () => {
+    await startContentGenWorker().pause();
+    await article("pause", 30);
+    const fermee = await article("annulee", 20);
+    const active = await article("active", 10);
+
+    const premier = await regenerateTier1Corpus({ limit: 1 });
+    expect(premier).toMatchObject({ requested: 1, enqueued: 1, skipped: 0 });
+    expect(premier.results[0]?.articleId).toBe(fermee);
+
+    const second = await regenerateTier1Corpus({ limit: 1 });
+    expect(second).toMatchObject({ requested: 1, enqueued: 1, skipped: 0 });
+    expect(second.results[0]?.articleId).toBe(active);
   });
 });

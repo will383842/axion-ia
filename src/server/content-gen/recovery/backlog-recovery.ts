@@ -966,16 +966,35 @@ export async function sweepStrandedQualityJobs(
 ): Promise<RecoveryOutcome> {
   const threshold = new Date(Date.now() - settings.stuckAfterMinutes * MS_PER_MINUTE);
 
+  // Campagne en pause : le job attend la reprise, le juge n'est pas rappelé.
+  const stranded = await prisma.contentGenJob.findMany({
+    where: {
+      status: "quality_improving",
+      updatedAt: { lt: threshold },
+      ...JOB_HORS_CAMPAGNE_ARRETEE,
+    },
+    orderBy: { updatedAt: "asc" },
+    take: Math.max(1, settings.maxPerTick) * 4,
+    select: { id: true, qualityScore: true, qualityImprovementAttempts: true },
+  });
+
   // Campagne fermée : l'article, déjà écrit, revient à la relecture (sans juge, sans dépense).
   try {
-    await prisma.contentGenJob.updateMany({
+    // Ligne par ligne pour garder `updatedAt` : rien ne tourne, le plafond du jour ne les compte pas.
+    const fermes = await prisma.contentGenJob.findMany({
       where: {
         status: "quality_improving",
         updatedAt: { lt: threshold },
         ...JOB_DE_CAMPAGNE_FERMEE,
       },
-      data: { status: "needs_review", errorMessage: MOTIF_CAMPAGNE_FERMEE },
+      select: { id: true, updatedAt: true },
     });
+    for (const { id, updatedAt } of fermes) {
+      await prisma.contentGenJob.updateMany({
+        where: { id, status: "quality_improving", updatedAt },
+        data: { status: "needs_review", errorMessage: MOTIF_CAMPAGNE_FERMEE, updatedAt },
+      });
+    }
     await prisma.reviewQueue.updateMany({
       where: {
         status: "needs_edits",
@@ -989,18 +1008,6 @@ export async function sweepStrandedQualityJobs(
       err instanceof Error ? err.message : err,
     );
   }
-
-  // Campagne en pause : le job attend la reprise, le juge n'est pas rappelé.
-  const stranded = await prisma.contentGenJob.findMany({
-    where: {
-      status: "quality_improving",
-      updatedAt: { lt: threshold },
-      ...JOB_HORS_CAMPAGNE_ARRETEE,
-    },
-    orderBy: { updatedAt: "asc" },
-    take: Math.max(1, settings.maxPerTick) * 4,
-    select: { id: true, qualityScore: true, qualityImprovementAttempts: true },
-  });
 
   let requeued = 0;
   let skipped = 0;
