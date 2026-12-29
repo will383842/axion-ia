@@ -57,7 +57,12 @@ import {
   PREFIXE_MOTIF_SOLDE_NEGATIF,
 } from "@/features/apporteurs-reseau/facturation";
 import { anneesDas2Proposees } from "@/features/apporteurs-reseau/annees-das2";
+import { AttenteExamen } from "@/components/admin/apporteurs/commissions/AttenteExamen";
 import { VersementDuMois } from "@/components/admin/apporteurs/commissions/VersementDuMois";
+import { Avatar } from "@/components/admin/ui/console/Avatar";
+import { Carte } from "@/components/admin/ui/console/Carte";
+import { Repli } from "@/components/admin/ui/console/Repli";
+import { consoleDessinActif } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-dessin";
 import { versementMensuelActif } from "@/features/apporteurs-reseau/interrupteur-versement-mensuel";
 import { messageScelle } from "@/features/apporteurs-reseau/message-scelle";
 import { dateFr, etatEcheances, jourParis } from "@/features/apporteurs-reseau/autofacture-donnees";
@@ -82,7 +87,6 @@ import { ouvrirRibAVirerAction } from "@/features/apporteurs-reseau/actions-comm
 import { changementIbanActif } from "@/features/apporteurs-reseau/interrupteur-changement-iban";
 import {
   lireVersementsEnExamen,
-  phraseLimite,
   TEXTES_VERSEMENT_EN_EXAMEN as T_EXAMEN,
   type VersementEnExamen,
 } from "@/features/apporteurs-reseau/versements-en-examen";
@@ -155,29 +159,6 @@ function raisonDuGel(motif: string | null): string {
  * Objectif de virement (2 jours ouvrés, sans pénalité : ORANGE s'il est dépassé, jamais rouge) et
  * échéance ferme de 30 jours (ROUGE seulement une fois dépassée).
  */
-/**
- * Un virement qui attend la fin d'un examen d'appel : la phrase, le lien vers la demande, et, à 7 jours ou moins de
- * la date limite de virement, le rappel daté. Lecture seule : ni alerte ni e-mail.
- */
-function AttenteExamen({ x, base }: { x: VersementEnExamen | undefined; base: string }) {
-  if (!x) return null;
-  const limite = phraseLimite(x);
-  const cheminDemande = base.replace(/\/apporteurs\/commissions$/, "/collaborateurs/demandes");
-  return (
-    <div className="text-[length:var(--text-admin-sm)]">
-      <p>{T_EXAMEN.ligne}</p>
-      {x.demandeIds.map((id, i) => (
-        <p key={id}>
-          <Link href={`${cheminDemande}/${id}`} className="font-medium underline">
-            {T_EXAMEN.lien(i + 1, x.demandeIds.length)}
-          </Link>
-        </p>
-      ))}
-      {limite ? <p className="font-semibold">{limite}</p> : null}
-    </div>
-  );
-}
-
 function Echeances({
   emission,
   maintenant,
@@ -285,6 +266,8 @@ export default async function CommissionsApporteursPage({ params, searchParams }
   const jour = jourParis(maintenant);
   const comptes = await compterCommissions();
   const v10 = consoleV10Active();
+  // Nouveau dessin (éteint par défaut) : même données, mêmes gestes, autre présentation.
+  const dessin = consoleDessinActif();
   const ongletDefaut = comptes.a_qualifier > 0 ? "a_qualifier" : "due";
   // Lot IMP-17 : `?file=a-qualifier|a-verser` (lien de « À traiter ») ouvre l'onglet de sa file.
   const FILE_VERS_STATUT: Record<string, string | undefined> = {
@@ -297,16 +280,18 @@ export default async function CommissionsApporteursPage({ params, searchParams }
   const pages = Math.max(1, Math.ceil(comptes[onglet] / COMMISSIONS_PAR_PAGE));
   // Versement mensuel : la liste du mois remplace « Virements à faire ». Éteint : rien ne change.
   const mensuel = versementMensuelActif();
-  const versement = mensuel
-    ? await import("@/features/apporteurs-reseau/versement-du-mois")
-        .then((m) => m.lireVersementDuMois(maintenant))
-        .catch((err: unknown) => {
-          Sentry.captureException(erreurNeutre(err, "apporteurs"), {
-            tags: { action: "commissions-versement-du-mois" },
-          });
-          return null;
-        })
-    : null;
+  // Au nouveau dessin, la liste du mois a sa page (« Versement du mois ») : rien n'est lu ici.
+  const versement =
+    mensuel && !dessin
+      ? await import("@/features/apporteurs-reseau/versement-du-mois")
+          .then((m) => m.lireVersementDuMois(maintenant))
+          .catch((err: unknown) => {
+            Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+              tags: { action: "commissions-versement-du-mois" },
+            });
+            return null;
+          })
+      : null;
   const page = Math.min(pages, Math.max(1, Number.parseInt(sp.page ?? "1", 10) || 1));
   const [lignes, virements, enExamen] = await Promise.all([
     lireCommissions(onglet, page),
@@ -373,13 +358,44 @@ export default async function CommissionsApporteursPage({ params, searchParams }
     return new Set<string>();
   });
 
+  const blocOutils = (
+    <>
+      {apporteursDeTest ? <BlocCommissionTest apporteurs={apporteursDeTest} /> : null}
+      {rejetables ? (
+        <BlocEncaissementRejete
+          encaissements={rejetables.map((e) => ({
+            paymentId: e.paymentId,
+            libelle: `${e.factureNumero} · ${e.client} · ${euros(e.montantCents)}${e.paidAt ? ` · ${dateFr(e.paidAt)}` : ""}${e.mode === "cheque" ? " · chèque" : ""}`,
+          }))}
+        />
+      ) : null}
+    </>
+  );
+  const blocFactures = (
+    <>
+      {v10 && BlocFacturesRecues ? <span id="factures-recues" className="sr-only" /> : null}
+      {BlocFacturesRecues ? <BlocFacturesRecues base={base} peutFacturer={peutPayer} /> : null}
+    </>
+  );
+
   return (
-    <div className="flex flex-col gap-[var(--space-admin-5)]">
+    <div
+      className={
+        dessin
+          ? "flex flex-col gap-[var(--space-admin-5)] px-4 [--color-admin-warning:var(--cd-brique-fonce)]"
+          : "flex flex-col gap-[var(--space-admin-5)]"
+      }
+    >
       <AdminPageHeader
-        title="Commissions apporteurs"
+        title={dessin ? "Commissions" : "Commissions apporteurs"}
         description="Nées des factures soldées des entreprises protégées."
         actions={
           <div className="flex flex-wrap gap-[var(--space-admin-2)]">
+            {dessin && mensuel ? (
+              <Link href={base.replace(/\/commissions$/, "/versement")} className="admin-button">
+                Versement du mois
+              </Link>
+            ) : null}
             <Link href={`${base}/journal`} className="admin-button-secondary">
               Journal des autofactures
             </Link>
@@ -394,15 +410,7 @@ export default async function CommissionsApporteursPage({ params, searchParams }
           </div>
         }
       />
-      {apporteursDeTest ? <BlocCommissionTest apporteurs={apporteursDeTest} /> : null}
-      {rejetables ? (
-        <BlocEncaissementRejete
-          encaissements={rejetables.map((e) => ({
-            paymentId: e.paymentId,
-            libelle: `${e.factureNumero} · ${e.client} · ${euros(e.montantCents)}${e.paidAt ? ` · ${dateFr(e.paidAt)}` : ""}${e.mode === "cheque" ? " · chèque" : ""}`,
-          }))}
-        />
-      ) : null}
+      {dessin ? null : blocOutils}
       {retour ? (
         <p role="status" className="admin-alert admin-alert-success">
           {retour.slice(0, 300)}
@@ -470,10 +478,9 @@ export default async function CommissionsApporteursPage({ params, searchParams }
         </AdminBloc>
       ) : null}
 
-      {v10 && BlocFacturesRecues ? <span id="factures-recues" className="sr-only" /> : null}
-      {BlocFacturesRecues ? <BlocFacturesRecues base={base} peutFacturer={peutPayer} /> : null}
+      {dessin ? null : blocFactures}
 
-      {mensuel ? (
+      {mensuel && !dessin ? (
         <VersementDuMois
           lu={versement}
           examens={enExamen.length}
@@ -483,7 +490,7 @@ export default async function CommissionsApporteursPage({ params, searchParams }
           controleFin4={controleFin4}
         />
       ) : null}
-      {mensuel && enExamenSeules.length > 0 ? (
+      {mensuel && !dessin && enExamenSeules.length > 0 ? (
         <AdminBloc teinte="terracotta" titre="Virements en attente d'un examen">
           <ul className="flex flex-col divide-y divide-[color:var(--color-admin-border)]">
             {enExamenSeules.map((x) => (
@@ -745,6 +752,199 @@ export default async function CommissionsApporteursPage({ params, searchParams }
                   : [<HorsGrilleForm key="hg" id={c.id} />]
                 : [<ClasserForm key="classer" id={c.id} />]
               : [];
+            const faits = (
+              <>
+                {c.statut === "due" && c.autofactureNumero ? (
+                  <>
+                    <p className="text-[length:var(--text-admin-sm)]">
+                      Facturée :{" "}
+                      <LienPdf numero={c.autofactureNumero} base={base} actif={peutPayer} />
+                    </p>
+                    <Echeances
+                      emission={c.emissionAt}
+                      maintenant={maintenant}
+                      paiementIntegral={c.paiementIntegralAt}
+                      echeanceFigee={c.echeanceFigee ?? c.echeanceContrat ?? null}
+                      mensuel={mensuel}
+                    />
+                  </>
+                ) : null}
+                {c.statut === "reprise" && c.avoirNumero ? (
+                  <p className="text-[length:var(--text-admin-sm)]">
+                    Avoir : <LienPdf numero={c.avoirNumero} base={base} actif={peutPayer} />
+                  </p>
+                ) : null}
+                {c.statut === "due" &&
+                !c.autofactureNumero &&
+                c.autofactureAttenteMotif === MOTIF_FACTURE_APPORTEUR ? (
+                  <p
+                    className="text-[length:var(--text-admin-sm)]"
+                    style={{ color: "var(--color-admin-warning)" }}
+                  >
+                    Prime sans autofacture : demandez sa facture à la personne. Rien ne partira tout
+                    seul.
+                  </p>
+                ) : c.statut === "due" && !c.autofactureNumero && c.autofactureAttenteMotif ? (
+                  <p
+                    className="text-[length:var(--text-admin-sm)]"
+                    style={{ color: "var(--color-admin-warning)" }}
+                  >
+                    {c.autofactureAttenteMotif.startsWith(PREFIXE_MOTIF_SOLDE_NEGATIF)
+                      ? `Autofacture en attente — ${c.autofactureAttenteMotif} (art. 12.4) : elle partira quand les commissions dues le couvriront`
+                      : `Autofacture en attente : il manque ${c.autofactureAttenteMotif}`}
+                    {c.autofactureAttenteDepuis
+                      ? ` (depuis le ${dateFr(c.autofactureAttenteDepuis)})`
+                      : ""}
+                    . Complétez la{" "}
+                    <a
+                      href={`/fr/${adminPrefix}/apporteurs/${c.apporteurId}`}
+                      className="underline"
+                    >
+                      fiche de l&apos;apporteur
+                    </a>{" "}
+                    : elle partira d&apos;elle-même dans l&apos;heure.
+                  </p>
+                ) : null}
+                {/* Essai réel du 09/10 : « part dans l'heure » s'affichait à côté de « En attente de
+                    réalisation : ni facturée ni versée ». Rien ne part avant la réalisation, ni
+                    pendant une contestation : la phrase ne vaut qu'après. */}
+                {c.statut === "due" &&
+                !c.autofactureNumero &&
+                !c.autofactureAttenteMotif &&
+                !c.litigeDepuis ? (
+                  <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
+                    Autofacture à émettre : elle part automatiquement dans l&apos;heure (si elle ne
+                    part pas, vérifiez l&apos;identité et le régime de TVA de l&apos;apporteur).
+                  </p>
+                ) : null}
+                {actif ? (
+                  c.prestationRealiseeAt ? (
+                    <p className="text-[length:var(--text-admin-sm)]">
+                      Prestation réalisée le {dateFr(c.prestationRealiseeAt)}
+                      {c.prestationRealiseePar === "session-realisee"
+                        ? " (session de formation terminée)"
+                        : ""}
+                      .
+                    </p>
+                  ) : (
+                    <p
+                      className="text-[length:var(--text-admin-sm)] font-semibold"
+                      style={{ color: "var(--color-admin-warning)" }}
+                    >
+                      Réalisation non saisie (sans effet sur la commission : due dès le paiement
+                      intégral)
+                      {c.prestationRealiseePar === "annulee-console"
+                        ? " (réalisation annulée à la main : plus de passage automatique)"
+                        : ""}
+                      .
+                    </p>
+                  )
+                ) : null}
+                {c.litigeDepuis ? (
+                  <p
+                    className="text-[length:var(--text-admin-sm)]"
+                    style={{ color: "var(--color-admin-warning)" }}
+                  >
+                    Suspendue depuis le {dateFr(c.litigeDepuis)} : {raisonDuGel(c.litigeMotif)}.{" "}
+                    {c.autofactureNumero ? "Pas versée." : "Ni facturée ni versée."}
+                  </p>
+                ) : null}
+                {c.palier && c.activite !== "prime_challenge" ? (
+                  <p className="text-[length:var(--text-admin-sm)]">
+                    {c.palier.startsWith(PREFIXE_PALIER_REPRISE_MOT)
+                      ? MOTS_RESEAU.repriseSurVersee
+                      : c.palier === PALIER_CONFERENCE
+                        ? "Conférence"
+                        : c.palier === PALIER_JOURNEE_IA
+                          ? "Journée IA"
+                          : (libellePalierFormation(c.palier) ??
+                            (c.palier === PALIER_HORS_GRILLE ? LIBELLE_HORS_GRILLE : c.palier))}
+                  </p>
+                ) : null}
+                {c.statut === "a_qualifier" && !c.parrainage
+                  ? (() => {
+                      const e = etatHorsGrille(c.encaisseeAt, maintenant);
+                      return (
+                        <p
+                          className="text-[length:var(--text-admin-sm)] font-semibold"
+                          style={{
+                            color: e.depassee
+                              ? "var(--color-admin-destructive)"
+                              : "var(--color-admin-warning)",
+                          }}
+                        >
+                          {libelleAQualifier(c)} :{" "}
+                          {e.depassee
+                            ? `délai de 60 jours après l'encaissement dépassé depuis le ${dateFr(e.echeance)} — à défaut de décision, elle est due au taux de la grille publiée à la date de la vente, une fois la prestation réalisée et payée (A1.7, art. 4.2).`
+                            : `à régler avant le ${dateFr(e.echeance)} (60 jours après l'encaissement, A1.7).`}
+                        </p>
+                      );
+                    })()
+                  : null}
+                {c.statut === "a_qualifier" && c.parrainage ? (
+                  <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
+                    Calculée quand la commission du filleul sera qualifiée.
+                  </p>
+                ) : null}
+              </>
+            );
+            if (dessin) {
+              const prime_ = c.activite === "prime_challenge";
+              const titre = prime_ ? c.apporteur : (c.entreprise ?? "?");
+              const gestes = [...secondaires, ...autres];
+              return (
+                <Carte
+                  key={c.id}
+                  comme="article"
+                  {...(c.litigeDepuis
+                    ? { lisere: "brique" as const }
+                    : qualifiable
+                      ? { lisere: "ambre" as const }
+                      : {})}
+                >
+                  <div className="flex h-full flex-col gap-[var(--space-admin-3)]">
+                    <div className="flex flex-wrap items-center gap-[var(--space-admin-3)]">
+                      <Avatar nom={titre} {...(prime_ ? {} : { entreprise: true })} />
+                      <div className="flex-1">
+                        <h2 className="leading-tight">{titre}</h2>
+                        <p className="doux">
+                          {prime_
+                            ? LIBELLE_ACTIVITE[c.activite]
+                            : `${c.apporteur} · ${LIBELLE_ACTIVITE[c.activite] ?? c.activite} · facture ${
+                                c.factureNumero ?? "?"
+                              } (${euros(c.factureHtCents)} HT)`}
+                        </p>
+                      </div>
+                      <p className="grand text-[26px]">
+                        {c.montantCents !== null ? euros(c.montantCents) : "—"}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap gap-[var(--space-admin-1)]">
+                      {c.parrainage ? <AdminBadge tone="neutral">Parrainage</AdminBadge> : null}
+                      {c.autofactureNumero ? (
+                        <AdminBadge tone="outline">{c.autofactureNumero}</AdminBadge>
+                      ) : null}
+                      {c.autofactureNumero && payesViaTelegram.has(c.autofactureNumero) ? (
+                        <AdminBadge tone="neutral">Payé via Telegram</AdminBadge>
+                      ) : null}
+                    </div>
+                    {faits}
+                    {principale || gestes.length > 0 ? (
+                      <div className="mt-auto flex flex-col gap-[var(--space-admin-3)]">
+                        {principale}
+                        {gestes.length > 0 ? (
+                          <Repli titre="Autres gestes">
+                            <div className="flex flex-col items-start gap-[var(--space-admin-3)] [&_summary]:flex [&_summary]:min-h-[44px] [&_summary]:items-center">
+                              {gestes}
+                            </div>
+                          </Repli>
+                        ) : null}
+                      </div>
+                    ) : null}
+                  </div>
+                </Carte>
+              );
+            }
             return (
               <AdminCard key={c.id} as="article" variant="compact">
                 <div className="flex h-full flex-col gap-[var(--space-admin-3)]">
@@ -775,139 +975,7 @@ export default async function CommissionsApporteursPage({ params, searchParams }
                       ) : null}
                     </div>
                   </div>
-                  {c.statut === "due" && c.autofactureNumero ? (
-                    <>
-                      <p className="text-[length:var(--text-admin-sm)]">
-                        Facturée :{" "}
-                        <LienPdf numero={c.autofactureNumero} base={base} actif={peutPayer} />
-                      </p>
-                      <Echeances
-                        emission={c.emissionAt}
-                        maintenant={maintenant}
-                        paiementIntegral={c.paiementIntegralAt}
-                        echeanceFigee={c.echeanceFigee ?? c.echeanceContrat ?? null}
-                        mensuel={mensuel}
-                      />
-                    </>
-                  ) : null}
-                  {c.statut === "reprise" && c.avoirNumero ? (
-                    <p className="text-[length:var(--text-admin-sm)]">
-                      Avoir : <LienPdf numero={c.avoirNumero} base={base} actif={peutPayer} />
-                    </p>
-                  ) : null}
-                  {c.statut === "due" &&
-                  !c.autofactureNumero &&
-                  c.autofactureAttenteMotif === MOTIF_FACTURE_APPORTEUR ? (
-                    <p
-                      className="text-[length:var(--text-admin-sm)]"
-                      style={{ color: "var(--color-admin-warning)" }}
-                    >
-                      Prime sans autofacture : demandez sa facture à la personne. Rien ne partira
-                      tout seul.
-                    </p>
-                  ) : c.statut === "due" && !c.autofactureNumero && c.autofactureAttenteMotif ? (
-                    <p
-                      className="text-[length:var(--text-admin-sm)]"
-                      style={{ color: "var(--color-admin-warning)" }}
-                    >
-                      {c.autofactureAttenteMotif.startsWith(PREFIXE_MOTIF_SOLDE_NEGATIF)
-                        ? `Autofacture en attente — ${c.autofactureAttenteMotif} (art. 12.4) : elle partira quand les commissions dues le couvriront`
-                        : `Autofacture en attente : il manque ${c.autofactureAttenteMotif}`}
-                      {c.autofactureAttenteDepuis
-                        ? ` (depuis le ${dateFr(c.autofactureAttenteDepuis)})`
-                        : ""}
-                      . Complétez la{" "}
-                      <a
-                        href={`/fr/${adminPrefix}/apporteurs/${c.apporteurId}`}
-                        className="underline"
-                      >
-                        fiche de l&apos;apporteur
-                      </a>{" "}
-                      : elle partira d&apos;elle-même dans l&apos;heure.
-                    </p>
-                  ) : null}
-                  {/* Essai réel du 09/10 : « part dans l'heure » s'affichait à côté de « En attente de
-                    réalisation : ni facturée ni versée ». Rien ne part avant la réalisation, ni
-                    pendant une contestation : la phrase ne vaut qu'après. */}
-                  {c.statut === "due" &&
-                  !c.autofactureNumero &&
-                  !c.autofactureAttenteMotif &&
-                  !c.litigeDepuis ? (
-                    <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
-                      Autofacture à émettre : elle part automatiquement dans l&apos;heure (si elle
-                      ne part pas, vérifiez l&apos;identité et le régime de TVA de
-                      l&apos;apporteur).
-                    </p>
-                  ) : null}
-                  {actif ? (
-                    c.prestationRealiseeAt ? (
-                      <p className="text-[length:var(--text-admin-sm)]">
-                        Prestation réalisée le {dateFr(c.prestationRealiseeAt)}
-                        {c.prestationRealiseePar === "session-realisee"
-                          ? " (session de formation terminée)"
-                          : ""}
-                        .
-                      </p>
-                    ) : (
-                      <p
-                        className="text-[length:var(--text-admin-sm)] font-semibold"
-                        style={{ color: "var(--color-admin-warning)" }}
-                      >
-                        Réalisation non saisie (sans effet sur la commission : due dès le paiement
-                        intégral)
-                        {c.prestationRealiseePar === "annulee-console"
-                          ? " (réalisation annulée à la main : plus de passage automatique)"
-                          : ""}
-                        .
-                      </p>
-                    )
-                  ) : null}
-                  {c.litigeDepuis ? (
-                    <p
-                      className="text-[length:var(--text-admin-sm)]"
-                      style={{ color: "var(--color-admin-warning)" }}
-                    >
-                      Suspendue depuis le {dateFr(c.litigeDepuis)} : {raisonDuGel(c.litigeMotif)}.{" "}
-                      {c.autofactureNumero ? "Pas versée." : "Ni facturée ni versée."}
-                    </p>
-                  ) : null}
-                  {c.palier && c.activite !== "prime_challenge" ? (
-                    <p className="text-[length:var(--text-admin-sm)]">
-                      {c.palier.startsWith(PREFIXE_PALIER_REPRISE_MOT)
-                        ? MOTS_RESEAU.repriseSurVersee
-                        : c.palier === PALIER_CONFERENCE
-                          ? "Conférence"
-                          : c.palier === PALIER_JOURNEE_IA
-                            ? "Journée IA"
-                            : (libellePalierFormation(c.palier) ??
-                              (c.palier === PALIER_HORS_GRILLE ? LIBELLE_HORS_GRILLE : c.palier))}
-                    </p>
-                  ) : null}
-                  {c.statut === "a_qualifier" && !c.parrainage
-                    ? (() => {
-                        const e = etatHorsGrille(c.encaisseeAt, maintenant);
-                        return (
-                          <p
-                            className="text-[length:var(--text-admin-sm)] font-semibold"
-                            style={{
-                              color: e.depassee
-                                ? "var(--color-admin-destructive)"
-                                : "var(--color-admin-warning)",
-                            }}
-                          >
-                            {libelleAQualifier(c)} :{" "}
-                            {e.depassee
-                              ? `délai de 60 jours après l'encaissement dépassé depuis le ${dateFr(e.echeance)} — à défaut de décision, elle est due au taux de la grille publiée à la date de la vente, une fois la prestation réalisée et payée (A1.7, art. 4.2).`
-                              : `à régler avant le ${dateFr(e.echeance)} (60 jours après l'encaissement, A1.7).`}
-                          </p>
-                        );
-                      })()
-                    : null}
-                  {c.statut === "a_qualifier" && c.parrainage ? (
-                    <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
-                      Calculée quand la commission du filleul sera qualifiée.
-                    </p>
-                  ) : null}
+                  {faits}
                   {principale || secondaires.length > 0 || autres.length > 0 ? (
                     <div className="mt-auto flex flex-col items-start gap-[var(--space-admin-3)] border-t border-[color:var(--color-admin-border)] pt-[var(--space-admin-3)]">
                       {principale}
@@ -944,6 +1012,8 @@ export default async function CommissionsApporteursPage({ params, searchParams }
           ) : null}
         </nav>
       ) : null}
+      {dessin ? blocFactures : null}
+      {dessin ? blocOutils : null}
     </div>
   );
 }
