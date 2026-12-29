@@ -36,6 +36,8 @@ type PropsCadre = Parameters<typeof EspaceCadre>[0] & {
   sousOngletsParLaVue?: boolean;
   /** La page est l'onglet « La Journée IA » : lui seul est alors marqué actif. */
   surJourneeIa?: boolean;
+  /** La page pose elle-même son titre (bandeau des dernières pages) : le cadre ne l'écrit pas. */
+  sansTitre?: boolean;
 };
 
 const ICONE: Record<Onglet, NomIcone> = {
@@ -557,9 +559,11 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
         id="contenu"
         className="mx-auto w-full max-w-5xl px-4 pt-6 pb-[calc(8rem+env(safe-area-inset-bottom))] text-[clamp(1.125rem,1.05rem+0.3vw,1.25rem)] max-[239px]:pb-6 min-[900px]:px-10 min-[900px]:pb-12 [&_#email-titre]:font-sans [&_#email-titre]:text-[22px] [&_#email-titre]:leading-tight [&_#email-titre]:font-extrabold"
       >
-        <h1 className="text-[min(clamp(2.25rem,1.6rem+2vw,3.5rem),13.5vw)] leading-tight font-extrabold">
-          <TitreAccentue titre={titre} />
-        </h1>
+        {p.sansTitre ? null : (
+          <h1 className="text-[min(clamp(2.25rem,1.6rem+2vw,3.5rem),13.5vw)] leading-tight font-extrabold">
+            <TitreAccentue titre={titre} />
+          </h1>
+        )}
         {sousTitre ? <p className="mt-1 text-[1.125rem] opacity-80">{sousTitre}</p> : null}
         {sousOnglets.length > 1 ? (
           <div className="mt-4">
@@ -606,6 +610,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
             fermer={T.plusFermer}
             classeCase={`${CASE_BARRE} text-fg`}
             actif={plusActif}
+            dessin={<Icone nom="plus" taille={24} />}
           >
             {listePlus}
             <Deconnexion id={id} jeton={jeton} surMocha={false} />

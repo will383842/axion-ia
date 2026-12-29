@@ -147,7 +147,9 @@ describe("« Pour mes clients » : deux apporteurs", () => {
           /href="([^"]*\/supports\/(?:fiche\/[^"]+|carte)\/pdf[^"]*)"/g,
         ),
       ].map((m) => m[1]!.replace(/&amp;/g, "&"));
-      expect(liens.length).toBeGreaterThan(5);
+      // Aide-mémoire et « Comment je suis payé », puis l'affiche et les trois PDF de la carte s'ils sont allumés.
+      expect(liens.length).toBeGreaterThanOrEqual(2);
+      expect(liens.some((l) => l.includes("/fiche/services/"))).toBe(false);
       expect(liens.some((l) => l.includes("/fiche/journee-ia/"))).toBe(on);
       expect(liens.some((l) => l.includes("/supports/carte/pdf"))).toBe(on);
       for (const lien of new Set(liens)) {

@@ -392,9 +392,12 @@ export function DevisLifecycleButtons({
     demander(
       {
         titre: `Marquer le devis${numero ? ` ${numero}` : ""} refusé ?`,
-        description: "Le lien de signature envoyé au client est désactivé immédiatement.",
+        description:
+          "Si un lien de signature a été envoyé au client, il est désactivé immédiatement.",
         libelleConfirmer: "Marquer refusé",
         destructif: true,
+        // `admin-button-refuse`, la classe par défaut, n'a que des couleurs : ni marge ni arrondi.
+        classeConfirmer: "admin-button-danger",
       },
       () => {
         resetMessages();

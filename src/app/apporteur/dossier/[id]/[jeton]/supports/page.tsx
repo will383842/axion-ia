@@ -13,9 +13,15 @@ import { identiteCarteDe } from "@/features/apporteurs-reseau/carte-visite";
 import { lireContexteCarte } from "@/features/apporteurs-reseau/carte-visite-donnees";
 import { carteVisiteActive } from "@/features/apporteurs-reseau/interrupteur-carte-visite";
 import { ongletJourneeIaActif } from "@/features/apporteurs-reseau/interrupteur-onglet-journee-ia";
-import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
+import {
+  espaceV10Actif,
+  espaceV10Pour,
+} from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { afficheJourneeIaActive } from "@/features/apporteurs-reseau/supports/affiche-journee-ia-donnees";
+import { lireFlyersPourVue } from "@/features/apporteurs-reseau/supports/flyers-2027/vue";
+import { cleGuide } from "@/features/apporteurs-reseau/supports/guides/textes";
+import { guidesActifs } from "@/features/apporteurs-reseau/supports/interrupteur-guides";
 import { supportsFichesActifs } from "@/features/apporteurs-reseau/supports/interrupteur";
 import { kitReseauxActif } from "@/features/apporteurs-reseau/supports/interrupteur-kit-reseaux";
 import { lireKitPourVue } from "@/features/apporteurs-reseau/supports/kit-pour-vue";
@@ -25,6 +31,7 @@ import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-
 import { lirePageEnLigne } from "@/features/apporteurs-reseau/pour-demarrer/etat";
 
 import { BandeauPageWeb } from "../_communs/BandeauPageWeb";
+import { EcranReserve } from "../_v10/dernieres/EcranReserve";
 import { Coquille, EcranEtat } from "../Coquille";
 import { EspaceCadre } from "../EspaceCadre";
 import { TEXTES_JOURNEE_IA } from "../_v10/journee-ia/textes";
@@ -58,6 +65,23 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
     : METADONNEES;
 }
 
+/** Le code du QR, créé ici aussi quand la carte de visite est éteinte. */
+async function codeFlyers(id: string, code: string | null): Promise<string | null> {
+  return code ?? (await assurerCodeCarte(id).catch(() => null));
+}
+
+/** Les guides « Pour moi » : le nom des textes types, et le guide ouvert par `?guide=`. */
+async function guidesDe(
+  dossier: { prenom: string; nom: string },
+  searchParams: PageProps["searchParams"],
+) {
+  const brut = (await searchParams).guide;
+  return {
+    nom: `${dossier.prenom} ${dossier.nom}`.trim(),
+    ouvert: cleGuide(Array.isArray(brut) ? brut[0] : brut),
+  };
+}
+
 export default async function MesSupportsPage({ params, searchParams }: PageProps) {
   const { id, jeton } = await params;
   // « La Journée IA » (V10, éteint par défaut) : sinon `null`, et la suite est inchangée.
@@ -71,6 +95,10 @@ export default async function MesSupportsPage({ params, searchParams }: PageProp
   const cas = casReserveSupports({ active, exemple, dossier });
   if (!dossier || cas) {
     const r = SUPPORTS_RESERVE[cas ?? "lien"];
+    if (espaceV10Actif() && cas === "non-signe")
+      return (
+        <EcranReserve id={id} jeton={jeton} pastille={r.pastille} titre={r.titre} ligne={r.texte} />
+      );
     return (
       <Coquille>
         <EcranEtat pastilleTexte={r.pastille} titre={r.titre} ligne={r.texte} />
@@ -120,6 +148,11 @@ export default async function MesSupportsPage({ params, searchParams }: PageProp
           kitReseaux: kitReseauxActif(),
           ...(kitReseauxActif() ? await lireKitPourVue(dossier.id, dossier.prenom) : {}),
           afficheJourneeIa: await afficheJourneeIaActive(),
+          ...(guidesActifs() ? { guides: await guidesDe(dossier, searchParams) } : {}),
+          // Flyers 2027 : le QR est le lien de la carte ; sans code (table absente), pas de flyers.
+          flyers: await codeFlyers(dossier.id, code).then((c) =>
+            c ? lireFlyersPourVue(dossier, c) : null,
+          ),
         }),
       );
     const carte =

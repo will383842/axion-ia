@@ -7,7 +7,10 @@
 
 import type { Metadata } from "next";
 
-import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
+import {
+  espaceV10Actif,
+  espaceV10Pour,
+} from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { kitDe, lirePersonneKit } from "@/features/apporteurs-reseau/supports/reseaux";
 import { kitReseauxActif } from "@/features/apporteurs-reseau/supports/interrupteur-kit-reseaux";
@@ -17,6 +20,7 @@ import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-
 import { lirePageEnLigne } from "@/features/apporteurs-reseau/pour-demarrer/etat";
 
 import { BandeauPageWeb } from "../../_communs/BandeauPageWeb";
+import { EcranReserve } from "../../_v10/dernieres/EcranReserve";
 import { Coquille, EcranEtat } from "../../Coquille";
 import { EspaceCadre } from "../../EspaceCadre";
 import { VueKitReseauxV10 } from "../../_v10/VueKitReseauxV10";
@@ -46,6 +50,10 @@ export default async function KitReseauxPage({ params, searchParams }: PageProps
   const cas = casReserveSupports({ active, exemple, dossier });
   if (!dossier || cas) {
     const r = SUPPORTS_RESERVE[cas ?? "lien"];
+    if (espaceV10Actif() && cas === "non-signe")
+      return (
+        <EcranReserve id={id} jeton={jeton} pastille={r.pastille} titre={r.titre} ligne={r.texte} />
+      );
     return (
       <Coquille>
         <EcranEtat pastilleTexte={r.pastille} titre={r.titre} ligne={r.texte} />
