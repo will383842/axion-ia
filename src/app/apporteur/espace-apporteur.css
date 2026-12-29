@@ -617,6 +617,12 @@ header.h-14[class*="bg-mocha"] > :last-child {
   width: 11rem;
   right: 1.25rem;
 }
+/* Les pièces n'ont de place qu'à côté du texte : il s'arrête avant elles. */
+@media (min-width: 900px) {
+  [data-cadre-v10] .sb-bloc:has(> .sb-decor-pieces) {
+    padding-right: 13rem;
+  }
+}
 [data-cadre-v10] .sb-decor-vitrine {
   width: min(60%, 14rem);
   bottom: 0;

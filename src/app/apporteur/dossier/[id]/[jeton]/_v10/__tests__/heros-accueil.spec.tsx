@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+
 // La tête de l'accueil : les piles de pièces laissent la place à la courbe ; la photo mène à « Ma photo ».
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
@@ -31,5 +33,12 @@ describe("tête de l'accueil", () => {
     const html = rendre(false);
     expect(html).toContain(`href="${contexte.base}/photo"`);
     expect(html).toContain(`aria-label="${TEXTES_CADRE.maPhoto}"`);
+  });
+});
+
+describe("les piles de pièces ne passent jamais sous le texte", () => {
+  it("sur grand écran, tout bloc qui les porte garde leur place à droite", () => {
+    const css = readFileSync("src/app/apporteur/espace-apporteur.css", "utf8");
+    expect(css).toMatch(/\.sb-bloc:has\(> \.sb-decor-pieces\) \{\s*padding-right: 13rem;/);
   });
 });
