@@ -202,6 +202,73 @@ describe("blocs", () => {
     expect(h).not.toContain("repeat(");
     expect(texte(h)).toContain("1 000 € HT");
   });
+  // Trois cas recalculés à la main (période de trois mois : octobre, novembre, décembre 2026).
+  const troisMois = (lignes: [string, number, "versee" | "reprise"][]) =>
+    renderToStaticMarkup(
+      <VueActiviteV10
+        dossier={DOSSIER}
+        contexte={APPORTEUR}
+        vue={assemblerStats(
+          ID,
+          new Date("2026-12-10T10:00:00Z"),
+          3,
+          [],
+          [],
+          lignes.map(([jour, montantCents, statut]): CommissionStat => ({
+            presentationId: "p1",
+            presentationApporteurId: ID,
+            parrainage: false,
+            activite: "audit",
+            palier: null,
+            montantCents,
+            statut,
+            verseeAt: new Date(`${jour}T10:00:00Z`),
+            ...(statut === "reprise" ? { releveMois: "2026-12" } : {}),
+          })),
+          false,
+        )}
+        periode="3"
+        arriveeLe={null}
+      />,
+    );
+  it("500 + 500, 600, 1 000 : 2 600 € ; barres debout, cercles visibles au téléphone", () => {
+    const h = troisMois([
+      ["2026-10-10", 50_000, "versee"],
+      ["2026-10-20", 50_000, "versee"],
+      ["2026-11-20", 60_000, "versee"],
+      ["2026-12-02", 100_000, "versee"],
+    ]);
+    expect(texte(h)).toMatch(/Versé sur 3 mois 2\s600 € HT/);
+    expect(h).toContain("repeat(3, minmax(0, 1fr))");
+    expect(h).not.toContain("max-[639px]:hidden");
+  });
+  it("1 234,56, 100, 500 - 750 : 1 084,56 € ; décembre à moins 250 €, barre brique ; rien sur les cercles", () => {
+    const h = troisMois([
+      ["2026-10-10", 123_456, "versee"],
+      ["2026-11-30", 10_000, "versee"],
+      ["2026-12-03", 50_000, "versee"],
+      ["2026-12-05", -75_000, "reprise"],
+    ]);
+    const t = texte(h);
+    expect(t).toMatch(/Versé sur 3 mois 1\s084,56 € HT/);
+    expect(t).toMatch(/1\s834,56 € HT avant déductions, 750 € HT déduits/);
+    expect(t).toContain("Décembre moins 250 € HT");
+    expect(h).not.toContain("repeat(3");
+    expect(h.match(/data-deduit/g)).toHaveLength(1);
+    // 250 / 1 234,56 = 20 % de la plus grande barre.
+    expect(h).toMatch(/data-deduit=""[^>]*bg-terracotta[^>]*width:20%/);
+    expect(h).toContain("max-[639px]:hidden");
+  });
+  it("300 - 800,50 : moins 500,50 € au total ; un montant long ne se coupe jamais", () => {
+    const h = troisMois([
+      ["2026-11-10", 30_000, "versee"],
+      ["2026-12-05", -80_050, "reprise"],
+    ]);
+    expect(texte(h)).toMatch(/Versé sur 3 mois moins 500,50 € HT/);
+    expect(texte(h)).toContain("Décembre moins 800,50 € HT");
+    expect(h).toContain("max-[639px]:hidden");
+    expect(troisMois([["2026-11-10", 1_234_567, "versee"]])).not.toContain("repeat(3");
+  });
   it("par type de prestation : libellé, montant et nombre de versements", () => {
     const t = texte(rendre());
     expect(t).toMatch(/2 500 € HT 1 versement/);

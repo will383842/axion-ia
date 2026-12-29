@@ -16,6 +16,7 @@ import { Bloc } from "./blocs/Bloc";
 import { BoutonPrincipal } from "./blocs/BoutonPrincipal";
 import { Montant } from "./blocs/Montant";
 import { Case, Mosaique } from "./blocs/Mosaique";
+import { Vitrine } from "./blocs/dessins";
 import { SousOngletsCommissions } from "./commissions/SousOngletsCommissions";
 import { Jalons } from "./graphiques/Jalons";
 import { Icone, type NomIcone } from "./icones";
@@ -47,12 +48,13 @@ const HAUTEUR = 112;
 const hauteur = (valeur: number, max: number) =>
   valeur > 0 && max > 0 ? Math.max(36, Math.round((valeur / max) * HAUTEUR)) : 6;
 
-/** Les cercles du grand bloc vert. Décoratif. */
-function Cercles() {
+/** Les cercles du grand bloc vert. Décoratif : cachés au téléphone quand un texte passerait dessus. */
+function Cercles({ discret }: { discret: boolean }) {
   return (
     <svg
       viewBox="0 0 200 200"
-      className="sb-decor w-[9rem] min-[900px]:w-[13rem]"
+      data-cercles={discret ? "discret" : ""}
+      className={`sb-decor w-[9rem] min-[900px]:w-[13rem] ${discret ? "max-[639px]:hidden!" : ""}`}
       aria-hidden="true"
       focusable="false"
     >
@@ -76,11 +78,7 @@ function Cercles() {
 }
 
 const iconeDeType = (libelle: string): NomIcone =>
-  /journée|formation/i.test(libelle)
-    ? "journee"
-    : /audit/i.test(libelle)
-      ? "recherche"
-      : "commissions";
+  /journée|formation/i.test(libelle) ? "journee" : /audit/i.test(libelle) ? "recherche" : "compte";
 
 export function VueActiviteV10({
   dossier,
@@ -119,9 +117,14 @@ export function VueActiviteV10({
     cents: m.verseCents,
     texte: m.verseCents === 0 && !m.reprisesCents ? T.aucun : eurosHT(m.verseCents),
   }));
-  const maxMois = Math.max(0, ...mois.map((m) => m.cents));
-  // Au-delà de trois mois, des barres couchées : lisibles à 390 px quel que soit leur nombre.
-  const debout = mois.length <= 3;
+  const maxMois = vue.maxVerseCents;
+  // Au-delà de trois mois, ou dès qu'un montant est trop long pour une colonne, des barres couchées : un montant
+  // ne se coupe jamais en deux à 320 px. Un mois négatif est toujours couché.
+  const debout = mois.length <= 3 && mois.every((m) => m.cents >= 0 && m.texte.length <= 11);
+
+  // Un montant et son détail se lisent toujours sur un fond uni.
+  const cerclesDiscrets =
+    vue.reprisesCentsPeriode > 0 || montantSigne(vue.verseCentsPeriode, euros).length > 7;
 
   return (
     <CadreV10
@@ -138,7 +141,7 @@ export function VueActiviteV10({
 
       {vue.vide ? null : (
         <div className="mt-4">
-          <Bloc fond="vert" decor={<Cercles />} className="min-h-[9rem]">
+          <Bloc fond="vert" decor={<Cercles discret={cerclesDiscrets} />} className="min-h-[9rem]">
             <p className="font-bold">{periode === "tout" ? T.dejaVerse : T.verseSur(n)}</p>
             <p data-verse="" className="[--sb-montant-couleur:var(--color-pep-safran)]">
               <Montant
@@ -187,6 +190,7 @@ export function VueActiviteV10({
       {vue.vide ? (
         <div className="mt-4">
           <Bloc fond="peche" className="items-center text-center">
+            {rienDuTout ? <Vitrine className="static! w-40" /> : null}
             <h2 className="font-extrabold">{rienDuTout ? T.videTitre : T.rienSur(n)}</h2>
             {rienDuTout ? (
               lecture ? null : (
@@ -254,11 +258,12 @@ export function VueActiviteV10({
                         </span>
                         <span
                           aria-hidden="true"
-                          className="h-3 rounded-full bg-[var(--color-pep-vert)]"
+                          {...(m.cents < 0 ? { "data-deduit": "" } : {})}
+                          className={`h-3 rounded-full ${m.cents < 0 ? "bg-terracotta" : "bg-[var(--color-pep-vert)]"}`}
                           style={{
                             width:
-                              m.cents > 0 && maxMois > 0
-                                ? `${Math.max(4, Math.round((m.cents / maxMois) * 100))}%`
+                              m.cents !== 0 && maxMois > 0
+                                ? `${Math.max(4, Math.round((Math.abs(m.cents) / maxMois) * 100))}%`
                                 : "6px",
                           }}
                         />
