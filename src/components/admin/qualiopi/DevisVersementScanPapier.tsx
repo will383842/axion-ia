@@ -128,9 +128,6 @@ export function DevisVersementScanPapier({
   if (!ouvert) {
     return (
       <div>
-        <h3 className="text-[length:var(--text-admin-base)] font-semibold text-[color:var(--color-admin-fg)]">
-          Devis signé sur papier
-        </h3>
         <p className="my-[var(--space-admin-2)] text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
           Le client a signé le devis imprimé ? Versez-en le scan : il sera enregistré comme
           l&apos;accord du client. Vous contresignerez ensuite pour conclure.

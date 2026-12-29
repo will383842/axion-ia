@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 import { EtiquetteStatut } from "./CartePrestation";
 import { ChassisClient } from "./ChassisClient";
-import { EtiquetteDocument, MentionRemplacement } from "./LigneDocument";
+import { EtiquetteDocument, MentionRemplacement, TitreDocument } from "./LigneDocument";
 import { Etiquette, LienAction } from "./Elements";
 import { PHRASE_REMIS_AUTREMENT, phraseVide } from "./Documents";
 import { Picto } from "./Pictos";
@@ -97,7 +97,15 @@ function ListeCourte({ documents }: { documents: readonly DocumentClient[] }) {
             <Picto nom={d.picto ?? "doc"} />
           </span>
           <div className="grow">
-            <b>{d.remplaceePar ? <s>{d.titre}</s> : d.titre}</b>
+            <b>
+              {d.remplaceePar ? (
+                <s>
+                  <TitreDocument titre={d.titre} />
+                </s>
+              ) : (
+                <TitreDocument titre={d.titre} />
+              )}
+            </b>
             <EtiquetteDocument document={d} />
             <MentionRemplacement document={d} />
           </div>
@@ -155,7 +163,9 @@ export function Prestation({
           {tache && !terminee ? (
             <Bloc id="ec-a-faire" titre="À faire de votre côté">
               <div className="card tache-c ouvert">
-                <p className="t2">{tache.titre}</p>
+                <p className="t2">
+                  <TitreDocument titre={tache.titre} />
+                </p>
                 {tache.texte ? <p className="m">{tache.texte}</p> : null}
                 {tache.action ? <LienAction lien={tache.action} /> : null}
               </div>
