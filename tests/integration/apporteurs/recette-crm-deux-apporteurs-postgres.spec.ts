@@ -1,5 +1,5 @@
 /**
- * Recette CRM du 28/12 sur un vrai PostgreSQL, à DEUX apporteurs : repère d'opposition, réponse neutre,
+ * Recette CRM du 28/12 sur un vrai PostgreSQL, à DEUX apporteurs : repère d'opposition, « Sans suite »,
  * auteur d'un complément, demande d'effacement. Base jetable ; données inventées.
  */
 // @vitest-environment node
@@ -17,11 +17,30 @@ vi.hoisted(() => {
     !/test|axion_ia_ci/i.test(u.pathname)
   )
     throw new Error("REFUS : ce test ne tourne que sur une base jetable.");
-  process.env["PII_ENCRYPTION_KEY"] ||= "0123456789abcdef".repeat(4);
-  process.env["EMAIL_HASH_SECRET"] ||= "secret-jetable-de-test-0123456789abcdef";
+  process.env["PII_ENCRYPTION_KEY"] ||= "ab".repeat(32);
+  process.env["EMAIL_HASH_SECRET"] ||= "cd".repeat(32);
   process.env["APPORTEUR_COMPLETER_ENABLED"] = "true";
 });
 vi.mock("server-only", () => ({}));
+// Aucun e-mail ne part : la file est une liste, « en panne » à la demande.
+const file = vi.hoisted(() => ({
+  envois: [] as { a: string; cle: string | undefined }[],
+  panne: false,
+}));
+vi.mock("@/server/queue/queues", async (original) => ({
+  ...(await original<typeof import("@/server/queue/queues")>()),
+  enqueueEmail: async (
+    _gabarit: string,
+    a: string,
+    _langue: string,
+    _charge: unknown,
+    options?: { jobId?: string },
+  ) => {
+    if (file.panne) return { enqueued: false };
+    file.envois.push({ a, cle: options?.jobId });
+    return { enqueued: true };
+  },
+}));
 
 import { prisma } from "@/lib/prisma";
 import {
@@ -29,7 +48,10 @@ import {
   proposerComplement,
 } from "@/features/apporteurs-reseau/completer/complements";
 import { presentationsOpposees } from "@/features/apporteurs-reseau/opposition-adresse";
-import { appliquerReponse } from "@/features/apporteurs-reseau/reponse-presentation";
+import {
+  appliquerReponse,
+  renvoyerReponse,
+} from "@/features/apporteurs-reseau/reponse-presentation";
 import { lireEcartes } from "@/server/crm-sync/reseau-apporteur";
 import { encryptPii } from "@/lib/pii-crypto";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
@@ -122,7 +144,20 @@ describe("recette CRM, deux apporteurs", () => {
   it("« Sans suite » : refusé si la personne n'est pas opposée, sinon seule la présentation visée change", async () => {
     const o = { civilite: "" as const, nomFamille: "" };
     expect((await appliquerReponse(ids.b.presentation, "sans_suite", o)).ok).toBe(false);
-    await appliquerReponse(ids.a.presentation, "sans_suite", o);
+    // Cinq clics en même temps, file en panne : une seule réponse prise, aucun e-mail, renvoi proposé.
+    file.panne = true;
+    const clics = await Promise.all(
+      Array.from({ length: 5 }, () => appliquerReponse(ids.a.presentation, "sans_suite", o)),
+    );
+    expect(clics.filter((r) => r.ok)).toEqual([expect.objectContaining({ aRenvoyer: true })]);
+    expect(file.envois).toEqual([]);
+    file.panne = false;
+    // Le renvoi part au seul apporteur, avec la même clé ; jamais pour une personne non opposée.
+    expect((await renvoyerReponse(ids.b.presentation, "sans_suite", o)).ok).toBe(false);
+    expect((await renvoyerReponse(ids.a.presentation, "sans_suite", o)).ok).toBe(true);
+    expect(file.envois).toEqual([
+      { a: mail("a"), cle: `apporteur-presentation-refusee-${ids.a.presentation}` },
+    ]);
     const statut = async (id: string) =>
       (await prisma.presentationEntreprise.findUniqueOrThrow({ where: { id } })).statut;
     expect(await statut(ids.a.presentation)).toBe("deja_connue");

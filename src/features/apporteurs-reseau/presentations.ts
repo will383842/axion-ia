@@ -923,7 +923,7 @@ export async function apercuReponse(
   }
   const emails = await Promise.all(construireEnvoisReponse(d, reponse, o).map((e) => apercu(e)));
   if (reponse !== "sans_suite") return { ok: true, emails };
-  // « Modifier le texte » part du texte neutre, jamais du motif du gabarit.
+  // « Modifier le texte » part du texte de « Sans suite », jamais du motif du gabarit.
   const texteDefaut = texteSansSuite(
     d.presentation.denomination,
     dateGabarit(d.presentation.recueAt),

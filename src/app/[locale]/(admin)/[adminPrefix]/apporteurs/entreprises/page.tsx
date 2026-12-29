@@ -381,7 +381,7 @@ function Carte({
   baseAdmin,
 }: {
   p: PresentationVue;
-  /** La personne présentée est au registre d'opposition (jamais montré à l'apporteur). */
+  /** La personne présentée est au registre d'opposition (l'apporteur ne reçoit que la catégorie du refus). */
   opposee: boolean;
   signalements: string[];
   peutEcrire: boolean;
@@ -425,7 +425,8 @@ function Carte({
         {opposee ? (
           <p className="flex flex-wrap items-center gap-[var(--space-admin-2)] text-[length:var(--text-admin-sm)]">
             <AdminBadge tone="destructive">Personne opposée</AdminBadge>
-            Aucun e-mail vers l&apos;entreprise. Ne parlez pas d&apos;opposition à l&apos;apporteur.
+            Aucun e-mail vers l&apos;entreprise. À l&apos;apporteur, dites seulement la catégorie du
+            refus : le registre d&apos;opposition.
           </p>
         ) : null}
 

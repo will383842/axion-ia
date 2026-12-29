@@ -147,7 +147,11 @@ describe("console : repère « Personne opposée »", () => {
   it("absent sans opposition, présent avec", async () => {
     expect(await rendre({ onglet: "toutes" })).not.toContain("Personne opposée");
     opposition.opposees = new Set(["p1"]);
-    expect(await rendre({ onglet: "toutes" })).toContain("Personne opposée");
+    const html = await rendre({ onglet: "toutes" });
+    expect(html).toContain("Personne opposée");
+    // La consigne s'accorde à l'e-mail « Sans suite », qui dit la catégorie (art. 3.3 bis).
+    expect(html).toContain("dites seulement la catégorie du");
+    expect(html).not.toContain("Ne parlez pas");
     opposition.opposees = new Set();
   });
 });
