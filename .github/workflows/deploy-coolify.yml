@@ -1745,7 +1745,8 @@ jobs:
   # pas un critère de santé du deploy). Job SÉPARÉ (pas un step de `deploy`) pour
   # ne pas allonger la section critique sérialisée (P0-01).
   # ⚠️ Concurrence GET volontairement modérée : l'origine est mono-instance et vient
-  # de redémarrer ; les villes sont du SSG (lecture disque rapide) donc -P 6 est sûr.
+  # de redémarrer ; les villes sont du SSG (lecture disque rapide). 4 à la fois et non 6
+  # depuis le 2026-12-29 : le site a cessé de répondre pendant une chauffe, puis a rendu des 503.
   warm:
     name: Warm edge cache (full indexable surface)
     needs: deploy
@@ -2079,7 +2080,7 @@ jobs:
           # hubs ≈ 2000 ; 4000 couvre large. Au-delà (gros volume blog), le reste se
           # réchauffe au fil du trafic + des crawls — JAMAIS bloquant.
           cap=4000
-          echo "::notice::Warmer — ${total} URLs indexables (cap ${cap}, concurrence 6)"
+          echo "::notice::Warmer — ${total} URLs indexables (cap ${cap}, concurrence 4)"
           if [ "${total}" -eq 0 ]; then
             echo "::warning::0 URL extraite du sitemap — warmer no-op (sitemap vide/indisponible ?)."
             exit 0
@@ -2087,7 +2088,17 @@ jobs:
           # 3. chauffe à concurrence modérée. Chaque GET passe par Cloudflare :
           #    MISS → CF rend depuis l'origine et met en cache ; hits suivants = HIT.
           head -n "${cap}" "${tmp}/pages.txt" \
-            | xargs -P 6 -I {} curl -sS -o /dev/null -m 25 -A "${UA}" "{}" || true
+            | UA="${UA}" FREINS="${tmp}/freins.txt" timeout 900 xargs -P 4 -I {} bash -c '
+                code=$(curl -sS -o /dev/null -w "%{http_code}" -m 25 -A "${UA}" "$1") || code=000
+                case "${code}" in
+                  000|5*) echo "${code} $1" >> "${FREINS}"; sleep 20 ;;
+                esac
+              ' _ {} || true
+          # Le site ne répond plus ou rend une erreur 5xx : la file concernée attend 20 s avant la
+          # page suivante, pour laisser l'origine souffler au lieu de l'achever.
+          if [ -s "${tmp}/freins.txt" ]; then
+            echo "::warning::Warmer — $(wc -l < "${tmp}/freins.txt" | tr -d ' ') page(s) sans réponse ou en 5xx pendant la chauffe (frein de 20 s à chaque fois)."
+          fi
           # Même liste pour le contrôle par gabarit (P-obs-2), plus bas ; sans effet s'il est éteint.
           head -n "${cap}" "${tmp}/pages.txt" > "${RUNNER_TEMP}/warm-pages.txt" || true
           if [ "${total}" -gt "${cap}" ]; then

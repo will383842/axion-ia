@@ -1221,7 +1221,9 @@ describe("P-autonomie-1 : l'agent tourne dans le même job, sans sudo, sans curl
         expect(vu).toContain("CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=1");
         const appels = readFileSync(banc.journal, "utf8");
         expect(appels).toContain("--preserve-env=ANTHROPIC_API_KEY -u agent-seo -H --");
-        expect(appels).not.toContain("kA"); // la clé n'est jamais en argument de sudo
+        // La clé n'est jamais en argument de sudo. Le nom aléatoire du dossier temporaire peut
+        // contenir « kA » par hasard (vu le 29/12/2026) : on le retire avant de chercher.
+        expect(appels.replaceAll(r.dossier, "")).not.toContain("kA");
       } finally {
         rmSync(r.dossier, { recursive: true, force: true });
       }
