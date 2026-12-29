@@ -104,9 +104,7 @@ export function ApporteurPrimeValideeEmail({
       sansReseauxSociaux
       signature="fondateur-court"
     >
-      <Text style={para}>
-        {salutation({ prenom }, locale)} {annonce(titre, montant)}
-      </Text>
+      <Text style={para}>{`${salutation({ prenom }, locale)} ${annonce(titre, montant)}`}</Text>
       {surFacture ? (
         <>
           <Text style={para}>{c.envoyez(texte(p.adresse))}</Text>
