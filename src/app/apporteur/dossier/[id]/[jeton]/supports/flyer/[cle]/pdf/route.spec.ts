@@ -97,10 +97,10 @@ describe("flyers 2027", () => {
       const publicDe = (face: string) =>
         join("public/images/apporteurs/flyers-2027", `${f.cle}-${face}.webp`);
       for (const face of ["recto", "verso"]) {
-        expect(existsSync(`private/apporteurs/flyers-2027/${f.cle}-${face}.jpg`)).toBe(true);
+        expect(existsSync(`private/flyers-2027/${f.cle}-${face}.jpg`)).toBe(true);
         expect(existsSync(publicDe(face))).toBe(!f.montrePrix);
         if (f.montrePrix) {
-          expect(existsSync(`private/apporteurs/flyers-2027/${f.cle}-${face}.webp`)).toBe(true);
+          expect(existsSync(`private/flyers-2027/${f.cle}-${face}.webp`)).toBe(true);
         }
       }
     }

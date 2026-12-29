@@ -3,8 +3,6 @@ import "server-only";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import QRCode from "qrcode";
-
 import { urlCarte } from "../../carte-code";
 import { flyersPrixActifs } from "../interrupteur-flyers-prix";
 import { corpsDe, type CorpsFlyer } from "./corps";
@@ -19,7 +17,7 @@ import {
   type Flyer2027,
   type ModeleFlyer,
 } from "./modele";
-import { cheminsQr, type RectQr } from "./qr";
+import { cheminsQr, type RectQr } from "./rendu/qr";
 
 export interface FlyerPourVue extends Flyer2027 {
   readonly recto: string;
@@ -58,7 +56,7 @@ export function lireFlyersPourVue(
     personne: {
       ...modele,
       corps: corpsDe(modele),
-      qr: cheminsQr(QRCode, modele.urlQr, CHAMPS.qr.cote),
+      qr: cheminsQr(modele.urlQr, CHAMPS.qr.cote),
     },
   };
 }

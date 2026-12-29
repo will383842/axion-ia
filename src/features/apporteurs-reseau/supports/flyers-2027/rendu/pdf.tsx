@@ -15,10 +15,9 @@ import {
   View,
   renderToBuffer,
 } from "@react-pdf/renderer";
-import QRCode from "qrcode";
 
 import { cheminsQr } from "./qr";
-import { corpsDe, signesPoses } from "./corps";
+import { corpsDe, signesPoses } from "../corps";
 import {
   BASE_MANROPE,
   CHAMPS,
@@ -27,8 +26,8 @@ import {
   type FaceFlyer,
   type Flyer2027,
   type ModeleFlyer,
-} from "./modele";
-import type { Sortie } from "../fiche-pdf-primitives";
+  type SortieFlyer,
+} from "../modele";
 
 const PT = 72 / 25.4;
 const mm = (v: number): number => v * PT;
@@ -54,7 +53,7 @@ const fond = (cle: string, face: FaceFlyer): string =>
 export async function rendreFlyerPdf(
   flyer: Flyer2027,
   modele: ModeleFlyer,
-  sortie: Sortie,
+  sortie: SortieFlyer,
 ): Promise<Buffer> {
   enregistrerPolice();
   const rogne = sortie === "bureau" ? PAGE_FLYER.fondPerdu : 0;
@@ -64,7 +63,7 @@ export async function rendreFlyerPdf(
   ];
   const corps = corpsDe(modele);
   const q = CHAMPS.qr;
-  const qr = cheminsQr(QRCode, modele.urlQr, q.cote);
+  const qr = cheminsQr(modele.urlQr, q.cote);
 
   // Posés directement sur la page, débordant du même fond perdu : un parent plus grand que la page la coupait en deux.
   const pleinePage = {

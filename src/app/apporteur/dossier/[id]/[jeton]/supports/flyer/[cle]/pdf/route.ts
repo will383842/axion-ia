@@ -15,15 +15,11 @@ import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { nomErreurNeutre } from "@/features/apporteurs-reseau/nom-erreur-neutre";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import {
-  reponseFichePdf,
-  sortieDe,
-} from "@/features/apporteurs-reseau/supports/fiche-prospect-pdf";
-import {
   flyerVisible,
   nomFlyer,
   telephoneFlyer,
 } from "@/features/apporteurs-reseau/supports/flyers-2027/modele";
-import { rendreFlyerPdf } from "@/features/apporteurs-reseau/supports/flyers-2027/pdf";
+import { rendreFlyerPdf } from "@/features/apporteurs-reseau/supports/flyers-2027/rendu/pdf";
 import { supportsFichesActifs } from "@/features/apporteurs-reseau/supports/interrupteur";
 import { flyersPrixActifs } from "@/features/apporteurs-reseau/supports/interrupteur-flyers-prix";
 
@@ -74,13 +70,22 @@ export async function GET(
     if (!telephone) return introuvable();
     const code = await assurerCodeCarte(dossier.id);
     if (!code) return introuvable();
-    const sortie = sortieDe(q.get("sortie"));
+    const sortie = q.get("sortie") === "imprimeur" ? "imprimeur" : "bureau";
     const octets = await rendreFlyerPdf(
       flyer,
       { nom: nomFlyer(dossier.prenom, dossier.nom), telephone, urlQr: urlCarte(code) },
       sortie,
     );
-    return reponseFichePdf(octets, `flyer-${flyer.cle}`, q.get("dl") === "1", sortie, "A4");
+    const nomFichier = `axion-ia-flyer-${flyer.cle}${sortie === "imprimeur" ? "-imprimeur" : ""}.pdf`;
+    const mode = q.get("dl") === "1" ? "attachment" : "inline";
+    return new Response(new Uint8Array(octets), {
+      status: 200,
+      headers: {
+        "Content-Type": "application/pdf",
+        "Content-Disposition": `${mode}; filename="${nomFichier}"`,
+        ...ENTETES_PRIVES,
+      },
+    });
   } catch (err) {
     console.error(`[flyer-pdf] rendu en échec (flyer « ${flyer.cle} »)`, nomErreurNeutre(err));
     return introuvable();

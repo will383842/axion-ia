@@ -1,3 +1,5 @@
+import QRCode from "qrcode";
+
 /** Les modules sombres d'un QR, en rectangles (une course par ligne), dans un carré de `cote` mm. */
 export interface RectQr {
   readonly x: number;
@@ -6,18 +8,11 @@ export interface RectQr {
   readonly h: number;
 }
 
-interface FabriqueQr {
-  create(
-    texte: string,
-    options: { errorCorrectionLevel: "M" },
-  ): { modules: { size: number; data: ArrayLike<number> } };
-}
-
 /** Zone calme laissée dans le carré, en modules, de chaque côté (le bloc blanc du flyer en ajoute). */
 const CALME = 1;
 
-export function cheminsQr(fabrique: FabriqueQr, url: string, cote: number): RectQr[] {
-  const { size, data } = fabrique.create(url, { errorCorrectionLevel: "M" }).modules;
+export function cheminsQr(url: string, cote: number): RectQr[] {
+  const { size, data } = QRCode.create(url, { errorCorrectionLevel: "M" }).modules;
   const u = cote / (size + 2 * CALME);
   const rects: RectQr[] = [];
   for (let y = 0; y < size; y++) {

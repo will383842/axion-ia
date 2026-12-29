@@ -1,6 +1,6 @@
 // Fabrique les fonds des flyers 2027 nominatifs, à partir de la livraison HTML (une face par fichier, autonome).
 //   node scripts/apporteurs/fonds-flyers-2027.mjs <dossier de la livraison>
-// Sortie : `private/apporteurs/flyers-2027/<cle>-<face>.jpg` (216 × 303 mm à 300 points par pouce, fonds perdus
+// Sortie : `private/flyers-2027/<cle>-<face>.jpg` (216 × 303 mm à 300 points par pouce, fonds perdus
 // compris) et `<cle>-<face>.webp` (aperçu), l'aperçu d'un flyer SANS PRIX allant dans
 // `public/images/apporteurs/flyers-2027/`. Au verso, le nom, le téléphone et le QR sont RETIRÉS : le PDF et
 // l'aperçu les redessinent (`features/apporteurs-reseau/supports/flyers-2027`). Chromium requis (CHROMIUM=/chemin).
@@ -12,7 +12,7 @@ import sharp from "sharp";
 
 const source = process.argv[2];
 if (!source) throw new Error("Indiquer le dossier de la livraison.");
-const prive = join(process.cwd(), "private", "apporteurs", "flyers-2027");
+const prive = join(process.cwd(), "private", "flyers-2027");
 const publics = join(process.cwd(), "public", "images", "apporteurs", "flyers-2027");
 mkdirSync(prive, { recursive: true });
 mkdirSync(publics, { recursive: true });

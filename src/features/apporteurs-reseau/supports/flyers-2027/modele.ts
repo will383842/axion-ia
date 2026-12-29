@@ -61,10 +61,13 @@ export const flyersVisibles = (avecPrix: boolean): readonly Flyer2027[] =>
 export const flyerVisible = (cle: string, avecPrix: boolean): Flyer2027 | null =>
   flyersVisibles(avecPrix).find((f) => f.cle === cle) ?? null;
 
+/** « bureau » : A4 exact ; « imprimeur » : fond perdu compris. */
+export type SortieFlyer = "bureau" | "imprimeur";
+
 export type FaceFlyer = "recto" | "verso";
 export const APERCUS_PUBLICS = "/images/apporteurs/flyers-2027";
 /** Sous la racine de l'application : les fonds des PDF et les aperçus des flyers à prix, jamais servis seuls. */
-export const DOSSIER_PRIVE = "private/apporteurs/flyers-2027";
+export const DOSSIER_PRIVE = "private/flyers-2027";
 
 /** La page fabriquée : A4 et 3 mm de fond perdu sur chaque côté (mm). */
 export const PAGE_FLYER = { largeur: 216, hauteur: 303, fondPerdu: 3 } as const;
