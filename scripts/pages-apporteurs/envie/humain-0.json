@@ -1,0 +1,42 @@
+{
+  "qui-peut-devenir-apporteur-d-affaires": {
+    "accroche": "Votre métier compte moins que les gens que vous connaissez.",
+    "ambiance": {
+      "intertitre": "Et l'ambiance, chez nous ?",
+      "accent": "ambiance",
+      "parler": "Une question, un doute, une bonne nouvelle ? Écrivez-nous. Ce sont de vraies personnes qui vous lisent et vous répondent.",
+      "avancer": "Vous connaissez le dirigeant, nous connaissons notre métier. À deux, l'histoire est plus facile à raconter.",
+      "simples": "Pas besoin d'être technicien ni beau parleur. Restez vous-même : c'est à vous que l'on fait confiance."
+    },
+    "vitrine": {
+      "espace": "Commerçant, consultant ou retraité, chacun reçoit son espace personnel. Vos entreprises y avancent sous vos yeux, étape après étape.",
+      "pageWeb": "Votre prénom, votre ville, un mot sur vous : cette page web vous présente avec le sourire, même quand vous êtes ailleurs."
+    },
+    "premierClient": {
+      "connaissances": "Votre comptable, un voisin, la maman d'un copain d'école : qui dirige une entreprise autour de vous ? Offrez un café, posez un flyer, discutez."
+    },
+    "appel": {
+      "texte": "On fait connaissance, tout simplement. Vous nous parlez de vous, nous répondons à vos questions sur les commissions, les challenges et le contrat."
+    }
+  },
+  "retraite-apporteur-d-affaires": {
+    "accroche": "Votre carnet dort. Une recommandation peut le réveiller.",
+    "ambiance": {
+      "intertitre": "Retraité, mais jamais mis de côté ?",
+      "accent": "jamais",
+      "parler": "Vous aimiez l'esprit d'équipe ? Il est toujours là. Vous nous écrivez quand vous en avez envie, et nous vous répondons.",
+      "avancer": "Vous renouez avec un ancien client autour d'un café. Nous prenons la suite, et vous savez toujours où nous en sommes.",
+      "simples": "Pas de réunion à huit heures ni de chef sur le dos. Un voyage, les petits-enfants ? Vous reprenez à votre retour."
+    },
+    "vitrine": {
+      "espace": "Vos anciennes relations méritent mieux qu'un vieux carnet : l'espace personnel montre où en est chacune, sans rien à retenir.",
+      "pageWeb": "Un ancien confrère se demande ce que vous devenez ? Votre page web le lui raconte, et il vous écrit aussitôt."
+    },
+    "premierClient": {
+      "connaissances": "Cet ancien client devenu un ami, ce confrère encore en activité : appelez-les, déjeunez ensemble, et glissez un flyer entre le plat et le dessert."
+    },
+    "appel": {
+      "texte": "Racontez-nous votre métier d'avant, nous vous racontons le nôtre. Gardez sous la main les questions à poser à votre caisse de retraite."
+    }
+  }
+}

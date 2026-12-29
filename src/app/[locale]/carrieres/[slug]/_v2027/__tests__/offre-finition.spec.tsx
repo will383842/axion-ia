@@ -107,11 +107,12 @@ describe("rendu de la fiche", () => {
       { label: "Contrat", value: "CDI · F/H" },
       { label: "Zone", value: "France entière · 40 villes" },
     ],
-    etat: "Recrutement permanent",
+    etat: "Vivier de candidatures",
     lieu: "France entière · basé à Lyon",
     paysEligibles: [],
     mentionDate: "Annonce publiée le 1er février 2027",
-    mentionVivier: null,
+    phraseVivier: null,
+    mentionReguliere: null,
     cloturee: false,
     pourvue: false,
     lienPostuler: "/carrieres/consultant-ia/postuler",
@@ -132,7 +133,7 @@ describe("rendu de la fiche", () => {
     expect(html).toContain("France entière\u00a0· 40 villes");
     expect(html).toContain("CDI\u00a0· F/H");
     expect(html).toContain("Comment postuler\u202f?");
-    expect(html).toContain("<span>Recrutement permanent</span>");
+    expect(html).toContain("<span>Vivier de candidatures</span>");
   });
 
   it("« Nos expertises IA » : les cinq offres du menu, dans l'ordre, sans coaching ni sites web", async () => {

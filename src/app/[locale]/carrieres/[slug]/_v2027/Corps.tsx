@@ -33,12 +33,15 @@ export interface DonneesOffre2027 {
   /** Corps déjà assaini et liens internes déjà préfixés (même traitement que l'ancienne page). */
   corpsHtml: string;
   faits: ReadonlyArray<{ label: string; value: string }>;
-  /** Libellé de la pastille : « Recrutement permanent » ou « Poste ouvert », puis le lieu. */
+  /** Libellé de la pastille : « Vivier de candidatures », « Recrutement permanent » ou « Poste ouvert ». */
   etat: string;
   lieu: string;
   paysEligibles: ReadonlyArray<string>;
   mentionDate: string;
-  mentionVivier: string | null;
+  /** Offre en vivier : phrase lisible, au-dessus du bouton. */
+  phraseVivier: string | null;
+  /** Offre ouverte aux indépendants : mention discrète sous la date (inchangée). */
+  mentionReguliere: string | null;
   cloturee: boolean;
   pourvue: boolean;
   lienPostuler: string;
@@ -136,6 +139,11 @@ export async function CorpsOffre2027({ d }: { d: DonneesOffre2027 }) {
                   Candidatures ouvertes depuis <strong>{d.paysEligibles.join(" · ")}</strong>
                 </p>
               ) : null}
+              {d.phraseVivier ? (
+                <p className="cof-vivier" data-speakable>
+                  {typo(d.phraseVivier)}
+                </p>
+              ) : null}
               {!d.cloturee ? (
                 <div className="cof-actions">
                   <BoutonPostuler lien={d.lienPostuler} depuis="hero" />
@@ -146,10 +154,10 @@ export async function CorpsOffre2027({ d }: { d: DonneesOffre2027 }) {
               ) : null}
               <p className="cof-date">
                 {d.mentionDate}
-                {d.mentionVivier ? (
+                {d.mentionReguliere ? (
                   <>
                     <br />
-                    {d.mentionVivier}
+                    {d.mentionReguliere}
                   </>
                 ) : null}
               </p>

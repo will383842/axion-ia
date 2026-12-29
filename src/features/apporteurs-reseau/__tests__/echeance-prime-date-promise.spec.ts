@@ -9,7 +9,9 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 const etats = vi.hoisted(() => ({ lus: [] as Array<{ code: null; pretLe: string | null }> }));
-vi.mock("../challenge-controle-comptage", () => ({ etatDesRapports: async () => etats.lus }));
+vi.mock("../challenge-controle-comptage", () => ({
+  etatDesJournees: async () => etats.lus.map((e) => [e]),
+}));
 
 import { datePromise, echeancesPrimes, verifieesAuSeuil } from "../echeance-prime";
 
@@ -116,6 +118,66 @@ describe("date promise par le règlement", () => {
     const p = PREUVES.map((x) => ({ ...x, factureId: "11111111-1111-4111-8111-111111111111" }));
     expect(await verifieesAuSeuil(VERIF, p, [1, 2, 3])).toEqual(["2027-04-02", "2027-05-02", null]);
     expect(await verifieesAuSeuil("Sans attente.", p, [1])).toEqual([null]);
+  });
+
+  it("une commande étalée : chaque Journée a sa date, inscrite ou lue dans les dossiers", async () => {
+    const id = "11111111-1111-4111-8111-111111111111";
+    const commande = { ...preuve("2027-01-05"), journees: 4, factureId: id };
+    const inscrites = {
+      ...commande,
+      rapportsRemisLe: ["2027-01-08", "2027-01-10", "2027-05-12", null],
+    };
+    // 30 jours après chaque rapport ; la quatrième n'est pas remise.
+    expect(await verifieesAuSeuil(VERIF, [inscrites], [1, 2, 3, 4])).toEqual([
+      "2027-02-07",
+      "2027-02-09",
+      "2027-06-11",
+      null,
+    ]);
+    // Inscription d'avant (un seul jour pour toute la commande) : toujours lue.
+    const ancienne = { ...commande, rapportRemisLe: "2027-05-12" };
+    expect(await verifieesAuSeuil(VERIF, [ancienne], [2, 4])).toEqual(["2027-06-11", "2027-06-11"]);
+  });
+
+  it.each([
+    [
+      "avant le versement mensuel",
+      "le 21 avril 2027, ou 65 jours après la remise du dernier rapport nécessaire pour l’atteindre si cette date est plus tardive.",
+      // Rapport du 20 mars : 24 mai. Rapport du 1er mai : 5 juillet.
+      ["2027-04-21", "2027-05-24", "2027-07-05"],
+    ],
+    [
+      "versement mensuel",
+      "le 10 avril 2027 ou, si la vérification du dernier rapport nécessaire finit après le mois de mars 2027, au plus tard le 10 du mois qui suit la fin de cette vérification.",
+      // Vérifiées le 19 avril et le 31 mai.
+      ["2027-04-10", "2027-05-10", "2027-06-10"],
+    ],
+  ])("un challenge d'un mois, commande étalée : %s", async (_, quand, attendues) => {
+    const texte = `${VERIF} Chaque niveau atteint est versé au plus tard ${quand}`;
+    const commande = {
+      ...preuve("2027-01-05"),
+      journees: 4,
+      factureId: "11111111-1111-4111-8111-111111111111",
+      rapportsRemisLe: ["2027-01-08", "2027-01-10", "2027-03-20", "2027-05-01"],
+    };
+    const seuils = [2, 3, 4];
+    const verifiees = await verifieesAuSeuil(texte, [commande], seuils);
+    expect(
+      seuils.map((s, i) => jour(datePromise(texte, [commande], s, { verifieLe: verifiees[i]! }))),
+    ).toEqual(attendues);
+  });
+
+  it("« du dernier des deux rapports » : la date la plus tardive des deux", () => {
+    const presentation = `${VERIF} Chaque prime est versée au plus tard 35 jours après le paiement en entier de la deuxième Journée, ou 65 jours après la remise du dernier des deux rapports si cette date est plus tardive.`;
+    const p = [preuve("2027-03-10"), preuve("2027-03-26")];
+    // Rapport du 24/03, vérifié le 23/04 : 24/03 + 65 = 28/05, après 26/03 + 35 = 30/04.
+    expect(jour(datePromise(presentation, p, 2, { verifieLe: "2027-04-23" }))).toBe("2027-05-28");
+    // Rapport remis tôt : le paiement décide.
+    expect(jour(datePromise(presentation, p, 2, { verifieLe: "2027-02-20" }))).toBe("2027-04-30");
+    // Le même règlement au versement mensuel : le 10 du mois qui suit la plus tardive des deux.
+    const mensuel = `${VERIF} Chaque prime est versée au plus tard le 10 du mois qui suit le paiement en entier de la deuxième Journée ou, si elle est plus tardive, la fin de la vérification du dernier des deux rapports (30 jours après sa remise).`;
+    expect(jour(datePromise(mensuel, p, 2, { verifieLe: "2027-04-23" }))).toBe("2027-05-10");
+    expect(jour(datePromise(mensuel, p, 2, { verifieLe: "2027-02-20" }))).toBe("2027-04-10");
   });
 
   it("le rapport inscrit à la validation prime sur les dossiers du jour", async () => {

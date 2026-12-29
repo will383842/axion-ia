@@ -5,12 +5,12 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 import { ApercuCarte } from "../apercus/ApercuCarte";
-import { ApercuEspace } from "../apercus/ApercuEspace";
-import { ApercuPageWeb } from "../apercus/ApercuPageWeb";
-import { Montage } from "../apercus/Montage";
-import { MARQUE, MENTION_EXEMPLE, MOTS_DES_APERCUS, motsDesApercus } from "../apercus/mots";
+import { DOSSIER_COMMUN } from "../apercus/Ecrans";
+import { ECRANS, MARQUE, MENTION_EXEMPLE, MOTS_DES_APERCUS, motsDesApercus } from "../apercus/mots";
 import { Vitrine } from "../blocs/Vitrine";
+import { Ambiance } from "../blocs/Ambiance";
 import { chiffresPages } from "../chiffres";
+import { FLYERS } from "../formules";
 import { developper } from "../jetons";
 import { REGISTRE } from "../registre";
 import { FAMILLES, pageSchema } from "../types";
@@ -24,12 +24,6 @@ vi.mock("../apercus/mots", async (original) => ({
   APERCU_CARTE_AFFICHE: true,
 }));
 
-const APERCUS = [
-  ["espace", ApercuEspace],
-  ["page", ApercuPageWeb],
-  ["carte", ApercuCarte],
-] as const;
-
 /** Le texte lu à l'écran, balises ôtées et entités de l'apostrophe rendues. */
 const lu = (html: string) =>
   html
@@ -37,78 +31,61 @@ const lu = (html: string) =>
     .replace(/&#x27;/g, "'")
     .replace(/\s+/g, " ");
 
-const tous = renderToStaticMarkup(
-  <>
-    {APERCUS.map(([nom, Apercu]) => (
-      <div key={nom}>
-        <Apercu idLegende={`leg-${nom}`} />
-        <p id={`leg-${nom}`}>Légende</p>
-      </div>
-    ))}
-  </>,
-);
+const carte = renderToStaticMarkup(<ApercuCarte idLegende="leg-carte" />);
 
 describe("bloc Vitrine", () => {
   it.each(FAMILLES)(
-    "famille %s : trois images nommées, leurs légendes, ni promesse ni délai",
+    "famille %s : les écrans, leurs notes et leurs légendes, ni promesse ni délai",
     (f) => {
       const slug = REGISTRE.find((e) => e.famille === f)!.slug;
       const page = developper(pageSchema.parse(lireBrut(slug)), chiffresPages(true));
       const html = renderToStaticMarkup(<Vitrine page={page} depuis="essai" />);
-      expect(html.match(/<figure [^>]*role="img"/g)).toHaveLength(3);
-      for (const [, id] of html.matchAll(/aria-labelledby="(vitrine-(?:espace|page|carte))"/g))
-        expect(html).toContain(`id="${id}"`);
-      for (const m of MOTS_DES_APERCUS) expect(lu(html)).toContain(m);
+      expect(html.match(/<figcaption id="vitrine-(espace|page)"/g)).toHaveLength(2);
+      for (const e of Object.values(ECRANS)) expect(lu(html)).not.toContain(e.alt);
+      for (const m of MOTS_DES_APERCUS) expect(html.replace(/&#x27;/g, "'")).toContain(m);
+      expect(lu(html)).toContain(MENTION_EXEMPLE);
       expect(lu(html)).not.toMatch(/offert|classement|\d+\s*jours/i);
       expect(html).toContain("?depuis=essai-vitrine");
     },
   );
 });
 
+describe("ambiance", () => {
+  const page = pageSchema.parse(lireBrut("retraite-apporteur-d-affaires"));
+  it("trois textes propres, des personnages cachés aux lecteurs d'écran", () => {
+    const html = renderToStaticMarkup(<Ambiance page={page} />);
+    expect(html.match(/<svg class="aa-amb-p"[^>]*aria-hidden="true"/g)).toHaveLength(3);
+    for (const t of [page.ambiance!.parler, page.ambiance!.avancer, page.ambiance!.simples])
+      expect(lu(html)).toContain(t);
+  });
+  it("sans texte, rien", () => {
+    expect(renderToStaticMarkup(<Ambiance page={{ ...page, ambiance: undefined }} />)).toBe("");
+  });
+});
+
 describe("aperçus", () => {
-  it("trois images nommées par une légende présente, au dessin caché", () => {
-    expect(tous.match(/<figure [^>]*role="img"/g)).toHaveLength(3);
-    for (const [nom] of APERCUS) {
-      expect(tous).toContain(`aria-labelledby="leg-${nom}"`);
-      expect(tous).toContain(`id="leg-${nom}"`);
-    }
-    expect(tous.match(/class="aa-ap-cadre" aria-hidden="true"/g)).toHaveLength(3);
+  it("chaque image commune existe : écrans, détails du téléphone, quatre flyers", () => {
+    const chemins = [
+      ...Object.keys(ECRANS).flatMap((n) =>
+        [n, `${n}-telephone`].map((f) => `${DOSSIER_COMMUN}/${f}.webp`),
+      ),
+      ...FLYERS.map((f) => `/images/apporteurs/supports/miniatures/${f.fichier}.webp`),
+    ];
+    expect(chemins).toHaveLength(8);
+    for (const c of chemins) expect(existsSync(join(RACINE, "public", c)), c).toBe(true);
   });
 
-  it("portent tous les mots déclarés au contrôle, et la mention d'exemple", () => {
-    for (const m of [...MOTS_DES_APERCUS, MENTION_EXEMPLE]) expect(lu(tous)).toContain(m);
-    expect(lu(tous)).not.toMatch(/offert|classement|\d+\s*jours|€|%/i);
-  });
-
-  it("chacun porte la mention d'exemple sous le dessin, sauf en compact", () => {
-    for (const [, Apercu] of APERCUS) {
-      expect(renderToStaticMarkup(<Apercu idLegende="x" />)).toContain(
-        `<p class="aa-ap-fictif">${MENTION_EXEMPLE}</p></div></figure>`,
-      );
-      expect(renderToStaticMarkup(<Apercu compact />)).not.toContain("aa-ap-fictif");
-    }
-  });
-
-  it("en compact : des barres, la marque pour seul mot, aucune image nommée", () => {
-    for (const [, Apercu] of APERCUS) {
-      const html = renderToStaticMarkup(<Apercu compact />);
-      expect(html).not.toContain('role="img"');
-      expect(html).toMatch(/class="aa-ap aa-ap--(espace|page|carte) aa-ap--compact"/);
-      expect(lu(html).split(MARQUE).join("").trim()).toBe("");
-    }
-  });
-
-  it("le montage est caché en entier, avec une miniature qui existe et sans texte de remplacement", () => {
-    const html = renderToStaticMarkup(<Montage />);
-    expect(html).toMatch(/^(<link[^>]*>)?<div class="aa-montage" aria-hidden="true">/);
-    const src = html.match(/<img [^>]*src="([^"]+)"/)![1]!;
-    expect(existsSync(join(RACINE, "public", src))).toBe(true);
-    expect(html).toContain('alt=""');
-    expect(html).not.toContain("aa-ap-verso");
+  it("la carte : nommée par sa légende, mention d'exemple, et des barres seules en compact", () => {
+    expect(carte).toContain('aria-labelledby="leg-carte"');
+    expect(lu(carte)).toContain(MENTION_EXEMPLE);
+    expect(lu(carte)).not.toMatch(/offert|classement|\d+\s*jours|€|%/i);
+    const compact = renderToStaticMarkup(<ApercuCarte compact />);
+    expect(compact).not.toContain("aa-ap-fictif");
+    expect(lu(compact).split(MARQUE).join("").trim()).toBe("");
   });
 
   it("sans la carte, ses mots sortent de la liste", () => {
-    expect(motsDesApercus(false).join(" ")).not.toMatch(/carte|Collaboratrice Axion|Exemple/);
+    expect(motsDesApercus(false).join(" ")).not.toMatch(/carte|Collaboratrice Axion/);
   });
 
   it("la feuille des aperçus reste sous 9 ko", () => {

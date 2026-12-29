@@ -15,7 +15,7 @@ import { ajouterJours } from "@/lib/jours-ouvres";
 
 import { ECHEANCE_JOURS, jourParis } from "./autofacture-donnees";
 import type { PreuveJournee } from "./challenge-constat";
-import { etatDesRapports } from "./challenge-controle-comptage";
+import { etatDesJournees } from "./challenge-controle-comptage";
 import { naitAuFranchissement } from "./challenge-carte-annee";
 import { attenteApresRapport, validableAPartirDe } from "./challenge-regles";
 import { paiementIntegralLe, paiementsIntegrauxParFacture } from "./paiement-integral";
@@ -52,8 +52,9 @@ const DIX_DU_MOIS_SUIVANT =
 /** « … ou, si elle est plus tardive, la fin de la vérification … » et « ou, si la vérification … finit après … ». */
 const OU_FIN_DE_VERIFICATION =
   /ou, si (?:elle est plus tardive, la fin de la vérification|la vérification du dernier rapport)/i;
-/** « … ou 65 jours après la remise du dernier rapport … ». */
-const OU_JOURS_APRES_RAPPORT = /, ou (\d{1,3}) jours après la remise du dernier rapport/i;
+/** « … ou 65 jours après la remise du dernier rapport … », ou « … du dernier des deux rapports … ». */
+const OU_JOURS_APRES_RAPPORT =
+  /, ou (\d{1,3}) jours après la remise du dernier (?:des deux rapports|rapport)/i;
 /** Un niveau atteint avant la publication : c'est elle qui fait partir le délai. */
 const DEPUIS_LA_PUBLICATION = /pour un niveau atteint avant la publication de ce règlement/i;
 const ORDRE_DE_PAIEMENT = /se comptent dans l['’]ordre où elles sont payées/i;
@@ -63,8 +64,10 @@ export interface PreuveDePrime {
   jourFacture?: string;
   numero?: string;
   payeeIntegralementLe?: string | null;
-  /** Jour du dernier rapport, inscrit à la validation. */
+  /** Jour du dernier rapport, inscrit à la validation quand ils sont tous remis. */
   rapportRemisLe?: string;
+  /** Jour du rapport de chaque Journée, inscrit à la validation ; `null` : pas encore vérifiable. */
+  rapportsRemisLe?: Array<string | null>;
 }
 
 const midi = (a: number, m: number, j: number): Date => new Date(Date.UTC(a, m - 1, j, 12));
@@ -187,22 +190,26 @@ export async function verifieesAuSeuil(
   const UUID = /^[0-9a-f-]{36}$/i;
   const lisibles = preuves.every((p) => UUID.test((p as { factureId?: string }).factureId ?? ""));
   if (!lisibles || preuves.length === 0) return seuils.map(() => null);
-  const etats = preuves.every((p) => p.rapportRemisLe)
+  const inscrits = (p: PreuveDePrime): Array<string | null> | null =>
+    p.rapportsRemisLe ??
+    (p.rapportRemisLe
+      ? Array.from({ length: p.journees ?? 0 }, () => p.rapportRemisLe ?? null)
+      : null);
+  const etats = preuves.every(inscrits)
     ? []
-    : await etatDesRapports({ reglement, preuves: preuves as unknown as PreuveJournee[] });
+    : await etatDesJournees({ reglement, preuves: preuves as unknown as PreuveJournee[] });
+  // Une date par Journée : celles d'une même commande ne s'attendent pas.
   const pretes = preuves
     .flatMap((p, i) => {
-      const le =
-        p.rapportRemisLe && p.payeeIntegralementLe
-          ? validableAPartirDe(p.payeeIntegralementLe, p.rapportRemisLe, attente)
-          : etats[i]?.pretLe;
-      return le ? [{ le, n: p.journees ?? 0 }] : [];
+      const payee = p.payeeIntegralementLe;
+      const rapports = payee ? inscrits(p) : null;
+      return rapports
+        ? rapports.map((r) => r && validableAPartirDe(payee!, r, attente))
+        : (etats[i] ?? []).map((x) => x.pretLe);
     })
-    .sort((a, b) => a.le.localeCompare(b.le));
-  return seuils.map((s) => {
-    let n = 0;
-    return pretes.find((p) => (n += p.n) >= s)?.le ?? null;
-  });
+    .filter((le): le is string => !!le)
+    .sort();
+  return seuils.map((s) => pretes[Math.max(s, 1) - 1] ?? null);
 }
 
 export interface LigneAEcheance {

@@ -34,6 +34,8 @@ import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
 import { AdminPageShell } from "@/components/admin/ui/AdminPageShell";
 import { FabriqueLienCampagne } from "@/components/admin/campagnes/FabriqueLienCampagne";
 import { lireCampagnesVues } from "@/features/campagnes/campagnes-vues";
+import { consoleDessinActif } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-dessin";
+import { ArriveesDessin } from "./_dessin/ArriveesDessin";
 import { formatDateFr } from "@/lib/format-date-fr";
 import { SITE_URL } from "@/lib/site-url";
 
@@ -54,6 +56,37 @@ export default async function LiensDeCampagnePage({ params }: PageProps) {
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
 
   const { campagnes, plafondAtteint, lignesLues } = await lireCampagnesVues();
+
+  if (consoleDessinActif()) {
+    return (
+      <AdminPageShell>
+        <AdminPageHeader title="Liens de campagne" />
+        <div className="grid gap-4">
+          <section aria-label="Fabriquer un lien" className="carte p-4 sm:p-5">
+            <FabriqueLienCampagne origine={SITE_URL} />
+          </section>
+          <section className="carte p-4 sm:p-5">
+            <h2>Arrivées</h2>
+            <p className="doux mt-1">Candidatures reçues sur les douze derniers mois.</p>
+            {plafondAtteint ? (
+              <p role="status" className="mt-2 font-semibold">
+                Plafond de {lignesLues} candidatures atteint : les plus anciennes ne sont pas
+                comptées.
+              </p>
+            ) : null}
+            {campagnes.length === 0 ? (
+              <AdminEmptyState
+                title="Aucune campagne n'a encore amené de candidature"
+                description="La liste se remplira à la première candidature arrivée par un lien de campagne."
+              />
+            ) : (
+              <ArriveesDessin campagnes={campagnes} />
+            )}
+          </section>
+        </div>
+      </AdminPageShell>
+    );
+  }
 
   return (
     <AdminPageShell>

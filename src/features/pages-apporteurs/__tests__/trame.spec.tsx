@@ -1,4 +1,4 @@
-/** La trame « envie » (plan envie-2027, § 8), sur le rendu des 104 pages : boutons, barre, commissions jamais additionnées. */
+/** La trame « envie » (plan envie-2027, § 8), sur le rendu des 106 pages : boutons, barre, commissions jamais additionnées. */
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeAll, describe, expect, it } from "vitest";
 
@@ -33,9 +33,9 @@ const liens = (html: string) =>
     ...html.matchAll(/<a [^>]*href="\/fr\/appel\/apporteur\?depuis=([^"]*)"[^>]*>([\s\S]*?)<\/a>/g),
   ].map((m) => ({ depuis: m[1]!, libelle: m[2]!.replace(/<[^>]*>/g, "").trim() }));
 
-describe("trame des 104 pages", () => {
+describe("trame des 106 pages", () => {
   it("toutes rendues", () => {
-    expect(rendus.size).toBe(104);
+    expect(rendus.size).toBe(106);
   });
 
   it("5 rendez-vous au moins, même libellé, provenances distinctes et conformes", () => {
@@ -51,7 +51,7 @@ describe("trame des 104 pages", () => {
 
   it("la barre du téléphone ferme le corps, avant l'appel final", () => {
     for (const [slug, html] of rendus) {
-      expect(html.indexOf('class="aa-corps"'), slug).toBeGreaterThan(html.indexOf("aa-montage"));
+      expect(html.indexOf('class="aa-corps"'), slug).toBeGreaterThan(html.indexOf("aa-scene-h"));
       expect(html.indexOf('class="aa-fixe"'), slug).toBeLessThan(html.indexOf("data-appel-final"));
     }
   });

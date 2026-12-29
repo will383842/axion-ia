@@ -50,7 +50,7 @@ export const TEMPS_DU_CHALLENGE = [
   "Une prime peut s'ajouter",
 ] as const;
 
-/** Les flyers montrés dans la section « premier client » (miniatures de l'espace apporteur). */
+/** Les flyers remis aux apporteurs, dans l'ordre de lecture (`public/images/apporteurs/supports/miniatures`). */
 export const FLYERS = [
   {
     fichier: "services",

@@ -1,12 +1,12 @@
 {
   "avantages": [],
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "slug": "accord-du-dirigeant-avant-de-donner-son-contact",
   "titre": "Apporteur d'affaires : faut-il l'accord du dirigeant ?",
-  "description": "Avant de transmettre les coordonnées d'un dirigeant à Axion-IA.com : ce que demande le formulaire, ce que la personne reçoit ensuite, et où lire les règles.",
+  "description": "Avant de transmettre les coordonnées d'un dirigeant à Axion-IA.com : ce que demande le formulaire, ce que la personne reçoit ensuite, où lire les règles.",
   "h1": "Faut-il l'accord du dirigeant pour donner son contact ?",
   "h1Accent": "accord",
-  "accroche": "Un nom donné trop vite peut gêner tout le monde : prévenir le dirigeant d'abord protège votre relation avec lui.",
+  "accroche": "Un oui sincère d'abord. La présentation vient ensuite, en confiance.",
   "reponse": "Prévenez-le avant, toujours : le contrat le demande et le formulaire vous le fait confirmer. Lui demander au même moment s'il est d'accord évite une mauvaise surprise à tout le monde.",
   "chapo": "Une coordonnée confiée de vive voix n'est pas un fichier. La personne doit savoir qu'elle circule, et vers qui.",
   "fil": "Accord du dirigeant",
@@ -228,14 +228,14 @@
   "vitrine": {
     "intertitre": "Comment présenter un dirigeant sans le surprendre ?",
     "accent": "surprendre",
-    "espace": "Depuis votre espace, le formulaire de déclaration vous demande de confirmer que la personne a bien été prévenue avant l'envoi.",
-    "pageWeb": "Une page à votre nom montre au dirigeant prévenu qui le recommande, avant qu'il réponde à notre premier message.",
+    "espace": "Une fois l'accord obtenu et la déclaration envoyée, votre espace personnel vous montre le chemin parcouru par chaque entreprise, sans avoir à relancer le dirigeant.",
+    "pageWeb": "Avant de dire oui, votre interlocuteur peut ouvrir la page à votre prénom, y voir qui vous êtes et vous poser sa question.",
     "carte": "Remettre votre carte à imprimer au moment de demander son accord lui laisse un repère concret et votre nom."
   },
   "premierClient": {
     "intertitre": "Comment obtenir un premier oui ?",
     "accent": "premier oui",
-    "connaissances": "Donnez le flyer, puis posez la question : « Voulez-vous que je vous présente ? » Le dirigeant a le document sous les yeux et répond en connaissance de cause.",
+    "connaissances": "À la sortie du club de tennis, votre partenaire évoque sa paperasse. Proposez-lui un flyer et demandez simplement : « Je peux leur parler de vous ? »",
     "visites": "À l'accueil, laissez un flyer à votre nom et revenez quelques jours plus tard. Vous ne déclarez l'entreprise qu'après l'accord du dirigeant."
   },
   "questionsIntertitre": "Quelles questions reviennent sur ce consentement ?",
@@ -338,7 +338,7 @@
   "appel": {
     "intertitre": "Vous hésitez avant d'en parler à quelqu'un ?",
     "accent": "hésitez",
-    "texte": "Prenez rendez-vous : nous préparons avec vous la phrase qui amène le sujet sans gêne pour personne."
+    "texte": "Prenons rendez-vous pour faire connaissance. Nous verrons ensemble comment obtenir l'accord du dirigeant et ce que le formulaire vous fait confirmer avant l'envoi."
   },
   "droit": [
     {
@@ -352,5 +352,12 @@
     "intertitre": "Où lire les dates des challenges ?",
     "accent": "challenges",
     "texte": "Le dirigeant prévenu avec soin peut aussi vous mener à une prime. Consultez dans votre espace le règlement et les dates du challenge : il retient les Journées IA réglées après facture, sans obliger personne à concourir."
+  },
+  "ambiance": {
+    "intertitre": "Comment demander sans mettre mal à l'aise ?",
+    "accent": "demander",
+    "parler": "La phrase reste coincée dans votre gorge ? Confiez-nous la situation, nous cherchons avec vous des mots qui sonnent comme les vôtres.",
+    "avancer": "Sur le pas de sa boutique, vous lui demandez s'il accepte notre appel. Après son oui, nous prenons le relais avec le même respect.",
+    "simples": "Un non reste un non, et c'est très bien ainsi. Votre amitié compte davantage qu'une présentation, nous le pensons vraiment."
   }
 }

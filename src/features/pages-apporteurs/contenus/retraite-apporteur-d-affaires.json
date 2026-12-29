@@ -1,12 +1,12 @@
 {
   "slug": "retraite-apporteur-d-affaires",
   "publieLe": "2026-12-27",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "titre": "Retraité : devenir apporteur d'affaires, est-ce possible ?",
   "description": "Retraité ou ancien dirigeant : votre carnet d'adresses peut servir. Conditions, caisse de retraite à interroger, commission selon le contrat.",
   "h1": "Retraité, ancien commercial : apporteur d'affaires ?",
   "h1Accent": "Retraité",
-  "accroche": "Après des années de contacts, votre carnet dort et ne rapporte rien : une recommandation peut le réveiller.",
+  "accroche": "Votre carnet dort. Une recommandation peut le réveiller.",
   "reponse": "Un retraité peut devenir apporteur d'affaires sous conditions, avec une activité déclarée et un SIREN actif. Selon votre situation, votre pension peut être réduite : interrogez votre caisse de retraite avant de signer.",
   "chapo": "Page d'information générale, pas un conseil sur votre pension.",
   "fil": "Retraité",
@@ -147,11 +147,11 @@
     },
     {
       "id": "pension",
-      "intertitre": "Et votre pension, qu'en est-il ?",
+      "intertitre": "Quelle pension si vous travaillez encore ?",
       "accent": "pension",
       "fond": "ivoire",
       "bloc": {
-        "type": "paragraphes",
+        "type": "tableau",
         "sources": [
           {
             "type": "site",
@@ -164,10 +164,15 @@
             "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide"
           }
         ],
-        "paragraphes": [
-          "L'Assurance retraite indique que le cumul d'une retraite et d'une activité est possible sous certaines conditions. De nouvelles conditions s'appliquent à partir du 1er janvier 2027 pour les nouveaux retraités.",
-          "Interrogez vos caisses, puis déclarez au contrat que vous avez vérifié votre situation.",
-          "Information générale, pas un conseil : lisez le site officiel avant d'immatriculer quoi que ce soit."
+        "entetes": ["Votre âge au moment du cumul", "Ce que devient votre pension"],
+        "lignes": [
+          ["Avant l'âge légal", "Elle baisse du montant de votre revenu"],
+          [
+            "De l'âge légal à 67 ans",
+            "Elle reste entière jusqu'à un plafond annuel de revenus. Au-delà, elle baisse de la moitié du dépassement"
+          ],
+          ["À partir de 67 ans", "Elle reste entière, quel que soit votre revenu"],
+          ["Retraite prise avant 2027", "Les anciennes conditions continuent de s'appliquer"]
         ]
       }
     },
@@ -189,7 +194,7 @@
           {
             "nom": "L'Assurance retraite",
             "adresse": "https://www.lassuranceretraite.fr/portail-info/hors-menu/actualites-nationales/actif/2026/cumuler-emploi-et-retraite.html",
-            "texte": "La page officielle sur la reprise d'une activité à la retraite."
+            "texte": "Règles des départs à partir du 1er janvier 2027, page officielle mise à jour le 30 novembre 2026. Un décret doit encore préciser la récupération des dépassements. Information générale, pas un conseil : interrogez vos caisses avant de vous immatriculer."
           }
         ]
       }
@@ -292,21 +297,21 @@
   "vitrine": {
     "intertitre": "Votre carnet, comment le réveiller ?",
     "accent": "réveiller",
-    "espace": "Sans calendrier de relances à tenir, votre espace garde la trace des dirigeants que vous avez choisi de présenter.",
-    "pageWeb": "Un ancien confrère retrouve votre nom sur une page claire et comprend ce que vous faites désormais.",
+    "espace": "Vos anciennes relations méritent mieux qu'un vieux carnet : l'espace personnel montre où en est chacune, sans rien à retenir.",
+    "pageWeb": "Un ancien confrère se demande ce que vous devenez ? Votre page web le lui raconte, et il vous écrit aussitôt.",
     "carte": "Autour d'un café, une carte à imprimer remplace les longues explications et laisse à votre relation le temps de réfléchir."
   },
   "premierClient": {
     "intertitre": "Avec qui reprendre contact d'abord ?",
     "accent": "reprendre contact",
-    "connaissances": "Un ancien client devenu un ami, un confrère encore en activité. Invitez-le à déjeuner et emportez un flyer.",
+    "connaissances": "Cet ancien client devenu un ami, ce confrère encore en activité : appelez-les, déjeunez ensemble, et glissez un flyer entre le plat et le dessert.",
     "visites": "Vous aimiez les tournées ? Retrouvez ce plaisir, sans objectif : deux ou trois entreprises dans la matinée, un flyer à chaque arrêt."
   },
   "questionsIntertitre": "Que demandent les jeunes retraités ?",
   "questions": [
     {
       "question": "Peut-on être apporteur d'affaires à la retraite ?",
-      "reponse": "Oui sous conditions : une activité indépendante déclarée, un SIREN actif et une vérification préalable auprès de votre caisse de retraite.",
+      "reponse": "Oui, avec une activité indépendante déclarée et un SIREN actif. Selon votre âge et votre date de départ, votre pension peut être réduite : interrogez d'abord votre caisse.",
       "sources": [
         {
           "type": "site",
@@ -423,7 +428,7 @@
   "appel": {
     "intertitre": "Envie de revoir d'anciennes relations ?",
     "accent": "relations",
-    "texte": "Prenez rendez-vous après avoir noté les questions à poser à votre caisse de retraite."
+    "texte": "Racontez-nous votre métier d'avant, nous vous racontons le nôtre. Gardez sous la main les questions à poser à votre caisse de retraite."
   },
   "avantages": ["arret-libre", "pas-technicien"],
   "droit": [
@@ -438,5 +443,12 @@
     "intertitre": "Une prime à la retraite, sans pression ?",
     "accent": "prime",
     "texte": "Personne ne vous fixe de cadence : le challenge reste facultatif. Ses dates et son règlement sont dans l'espace apporteur, et une prime peut s'ajouter pour les Journées IA facturées puis payées."
+  },
+  "ambiance": {
+    "intertitre": "Retraité, mais jamais mis de côté ?",
+    "accent": "jamais",
+    "parler": "Vous aimiez l'esprit d'équipe ? Il est toujours là. Vous nous écrivez quand vous en avez envie, et nous vous répondons.",
+    "avancer": "Vous renouez avec un ancien client autour d'un café. Nous prenons la suite, et vous savez toujours où nous en sommes.",
+    "simples": "Pas de réunion à huit heures ni de chef sur le dos. Un voyage, les petits-enfants ? Vous reprenez à votre retour."
   }
 }

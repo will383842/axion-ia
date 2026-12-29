@@ -4,10 +4,10 @@
   "description": "Demandes des habitants, actes, conseil municipal : comment aborder les services d'une mairie et la laisser mener son achat.",
   "h1": "Comment présenter La Journée IA à une mairie ?",
   "h1Accent": "mairie",
-  "accroche": "Vous connaissez des agents communaux débordés par les demandes d'habitants, mais les offres d'IA semblent trop compliquées à présenter.",
+  "accroche": "Toute la commune peut profiter d'une bonne rencontre.",
   "reponse": "Parlez à un responsable des services des demandes d'habitants, des actes et des séances à préparer. La mairie applique ensuite ses règles d'achat, sans que vous ayez à la guider.",
   "fil": "Auprès d'une mairie",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "guichet",
     "mots": ["Accueil", "Conseil", "Courrier"],
@@ -217,8 +217,8 @@
     },
     {
       "id": "ecarter",
-      "intertitre": "Qui ne doit pas présenter la commune ?",
-      "accent": "commune",
+      "intertitre": "Quelle collectivité pouvez-vous présenter ?",
+      "accent": "collectivité",
       "fond": "sable",
       "bloc": {
         "type": "coches",
@@ -309,8 +309,8 @@
   "vitrine": {
     "intertitre": "Par où commencer avec la mairie ?",
     "accent": "mairie",
-    "espace": "La commune que vous signalez apparaît dans votre espace personnel, tandis que l'achat suit les règles publiques.",
-    "pageWeb": "Un secrétaire de mairie peut transmettre votre page web à sa direction pour situer votre démarche.",
+    "espace": "La commande publique prend son temps, inutile de guetter au guichet : pour chaque collectivité présentée, votre espace personnel affiche l'étape atteinte.",
+    "pageWeb": "Un directeur des services souhaite situer votre démarche ? Transmettez-lui votre page : votre prénom y figure, avec de quoi vous répondre.",
     "carte": "Après une réunion publique, la carte à imprimer offre à votre interlocuteur un chemin simple vers vous."
   },
   "challenges": {
@@ -318,10 +318,17 @@
     "accent": "local",
     "texte": "Vous travaillez autour des communes et de leurs prestataires : un challenge reste libre. Il compte les Journées IA facturées puis payées, et une prime peut compléter la commission, selon le règlement publié dans l'espace."
   },
+  "ambiance": {
+    "intertitre": "Une porte ouverte, comme en mairie ?",
+    "accent": "porte",
+    "parler": "Vous vous demandez si votre situation vous permet de présenter la commune ? Parlons-en ouvertement avant toute démarche.",
+    "avancer": "La secrétaire prépare la séance du conseil pendant que le guichet sonne. Vous l'orientez vers nous, la mairie garde ses règles d'achat.",
+    "simples": "Un échange poli sur le parvis convient très bien. Aucune démarche à pousser : la commune avance à sa manière."
+  },
   "premierClient": {
     "intertitre": "À qui remettre un flyer en mairie ?",
     "accent": "en mairie",
-    "connaissances": "Vous connaissez un élu ou un agent ? Demandez-lui quel service suit les projets numériques et confiez-lui le document.",
+    "connaissances": "Au marché du samedi, une élue de vos connaissances parle des demandes d'habitants qui s'entassent. Proposez-lui un flyer entre les étals.",
     "visites": "Demandez un rendez-vous à la direction générale des services. Le flyer des formations IA parle directement aux équipes administratives de la mairie."
   },
   "questionsIntertitre": "Et si votre commune était intéressée ?",
@@ -492,7 +499,7 @@
   "appel": {
     "intertitre": "Connaissez-vous des services municipaux sous pression ?",
     "accent": "pression",
-    "texte": "Prenez rendez-vous et parlez-nous de votre lien avec la commune : nous verrons ensemble comment préparer la présentation."
+    "texte": "Prenons rendez-vous : vous nous dites quel est votre lien avec la commune, après avoir vérifié auprès d'elle que vous pouvez la présenter."
   },
   "droit": [
     {

@@ -34,7 +34,7 @@ const slugs = readdirSync(CONTENUS)
   .sort();
 const textes = Object.entries(TEXTES_IMAGES);
 const EN_PLUS =
-  /garanti|certifié|qualiopi|diagnostic ia|commission réduite|sans risque|\bpatron|freelance|grenoble|\bTPE\b|grands groupes|\bETI\b|!/i;
+  /garanti|certifié|qualiopi|diagnostic ia|commission réduite|sans risque|(?<!sans )\bpatron|freelance|grenoble|\bTPE\b|grands groupes|\bETI\b|!/i;
 
 describe("textes des images", () => {
   it("chaque page a ses textes, et rien de plus", () => {

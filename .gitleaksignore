@@ -174,3 +174,5 @@ f2f1bd3e7bc0c3a616d613711e66731c74b4675d:tests/unit/contenu/essai-chaine-souple.
 01b21f0e92918a00c9516c21a59e47a1f3d6adfb:src/app/apporteur/dossier/[id]/[jeton]/_v10/carnet/__tests__/carnet.spec.tsx:generic-api-key:428
 # Faux positif du 29/12/2026 : même clé factice (suite hexadécimale 0 à f répétée), essai du carnet (TRAIN 114).
 7f13d539854ca4da9944a7a950749e391decce90:src/app/apporteur/dossier/[id]/[jeton]/_v10/carnet/__tests__/carnet.spec.tsx:generic-api-key:494
+# Faux positif du 29/12/2026 : même clé factice (suite hexadécimale 0 à f répétée), essai du carnet, commit de fusion sur main.
+6234c92ebe0401695b4b346afa490f056d927adb:src/app/apporteur/dossier/[id]/[jeton]/_v10/carnet/__tests__/carnet.spec.tsx:generic-api-key:496

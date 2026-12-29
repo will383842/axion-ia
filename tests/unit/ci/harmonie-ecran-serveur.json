@@ -170,6 +170,12 @@
       "lot": null
     },
     {
+      "surface": "dossier/[id]/[jeton]/mes-commissions/actions-accord-facture.ts#autoriserFactureDePrimeAction",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
       "surface": "dossier/[id]/[jeton]/challenge/affiche/[challengeId]/pdf/route.ts",
       "ecranV10": [],
       "etat": "present",
@@ -543,6 +549,12 @@
       "ecranV10": [],
       "etat": "faux",
       "lot": "2-E"
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/supports/flyer/[cle]/pdf/route.ts",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
     },
     {
       "surface": "dossier/[id]/[jeton]/supports/kit-reseaux/[reseau]/[visuel]/png/route.ts",

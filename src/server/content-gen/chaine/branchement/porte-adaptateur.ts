@@ -13,6 +13,7 @@
 
 import { choisirMetaTitre } from "../../shared/titre-unique";
 import { contenuDepuisSortie } from "../../porte-qualite/observation";
+import { SOURCES_DISTINCTES_MIN, nombreDeSources } from "../roles/peu-de-sources";
 import type { ContenuPorte, VerdictPorte as VerdictReel } from "../../porte-qualite/types";
 import {
   AVERTISSEMENTS,
@@ -61,6 +62,7 @@ export function contenuPorteDepuisEntree(
     question: entree.titre,
     motCle: entree.brief.requetePrincipale,
   });
+  const sources = nombreDeSources(entree.dossierPreuves);
   return contenuDepuisSortie(
     contentType,
     {
@@ -73,6 +75,7 @@ export function contenuPorteDepuisEntree(
       directAnswer: reponseDirecteDe(entree.corps),
       primaryKeyword: entree.brief.requetePrincipale,
       ...(entree.pointCle ? { keyTakeaway: entree.pointCle } : {}),
+      ...(sources < SOURCES_DISTINCTES_MIN ? { chaine: { sourcesDossier: sources } } : {}),
     },
     maintenant,
   );

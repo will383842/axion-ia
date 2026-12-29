@@ -20074,6 +20074,34 @@ model ChallengeAcceptation {
   @@map("challenges_acceptations")
 }
 
+/// Accord de l'apporteur : la Société fait la facture de SA prime du challenge (article 289, I, 2 du CGI).
+/// Preuve en ajout seul (déclencheur) : seuls le retrait (une fois) et le vidage de l'empreinte d'adresse s'écrivent.
+/// Un seul accord actif par (challenge, apporteur) : index unique PARTIEL en SQL brut.
+/// rgpd: dossier-client
+model ChallengeMandatFacture {
+  id            String    @id @default(uuid()) @db.Uuid
+  apporteurId   String    @map("apporteur_id") @db.Uuid
+  challengeId   String    @map("challenge_id") @db.Uuid
+  versionTexte  Int       @map("version_texte") @db.SmallInt
+  /// Le texte exact accepté, avec ses cinq points.
+  texte         String    @db.Text
+  texteSha256   String    @map("texte_sha256") @db.Char(64)
+  donneLe       DateTime  @default(now()) @map("donne_le") @db.Timestamptz(3)
+  /// espace_clic | courriel_archive (CHECK)
+  canal         String    @db.VarChar(20)
+  /// Administrateur qui a saisi un accord reçu par courriel (obligatoire, CHECK).
+  saisiPar      String?   @map("saisi_par") @db.VarChar(64)
+  ipHash        String?   @map("ip_hash") @db.VarChar(64)
+  ipVideeLe     DateTime? @map("ip_videe_le") @db.Timestamptz(3)
+  retireLe      DateTime? @map("retire_le") @db.Timestamptz(3)
+  /// demande | activite_cessee | deces | procedure_collective (CHECK)
+  retireMotif   String?   @map("retire_motif") @db.VarChar(30)
+  retirePar     String?   @map("retire_par") @db.VarChar(64)
+
+  @@index([apporteurId])
+  @@map("challenges_mandats_facture")
+}
+
 /// « Présenté par » : qui a présenté un candidat. Le premier lien gagne (une ligne par candidature et par présenté).
 /// Ne crée aucun droit : la part de parrainage du contrat reste portée par `ApporteurReseau.parrainId`. À l'effacement
 /// d'une des deux personnes, son identifiant est vidé et `coupeLe` est daté. Sans clé étrangère.

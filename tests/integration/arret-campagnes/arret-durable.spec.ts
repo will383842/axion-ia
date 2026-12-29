@@ -123,6 +123,9 @@ async function job(
   return j.id;
 }
 
+/** Brouillon déjà payé : la génération a eu lieu, l'aval n'est pas terminé. */
+const BROUILLON = { generationTerminee: true, title: "Titre payé", bodyHtml: "<p>Texte payé</p>" };
+
 const ligne = (id: string) => prisma.contentGenJob.findUniqueOrThrow({ where: { id } });
 const enFile = async (id: string) => (await queue.getJob(`gen-${id}`)) !== undefined;
 
@@ -211,6 +214,77 @@ describe("reprise des échecs", () => {
   });
 });
 
+describe("campagne supprimée : rien d'automatique ne dépense pour elle", () => {
+  const DETACHE = { campaignName: `${PREFIXE}supprimee`, slotIndex: 1 };
+
+  /** Job détaché par la suppression : campagne nulle, seule sa charge dit d'où il vient. */
+  async function detache(extra: Parameters<typeof job>[1] = {}): Promise<string> {
+    const id = await job(null, extra);
+    const l = await ligne(id);
+    await prisma.contentGenJob.update({
+      where: { id },
+      data: { inputPayload: DETACHE, updatedAt: l.updatedAt },
+    });
+    return id;
+  }
+
+  it("reprise des échecs : ses échecs restent, ceux sans campagne repartent", async () => {
+    const supprime = await detache({ status: "failed" });
+    const libre = await job(null, { status: "failed" });
+
+    expect((await drainFailedJobs(queue, REGLAGES)).requeued).toBe(1);
+    expect(await ligne(supprime)).toMatchObject({ status: "failed", retryCount: 0 });
+    expect(await enFile(supprime)).toBe(false);
+    expect(await enFile(libre)).toBe(true);
+    // À l'unité, à la main : toujours possible.
+    await retryJob(supprime);
+    expect(await enFile(supprime)).toBe(true);
+  });
+
+  it("la fenêtre de lecture n'est pas remplie par ses échecs, plus anciens", async () => {
+    const date = new Date(Date.now() - 48 * 3_600_000);
+    // Plus que le plafond de lecture d'un passage (600).
+    await prisma.contentGenJob.createMany({
+      data: Array.from({ length: 601 }, (_, i) => ({
+        idempotencyKey: `${PREFIXE}detache-${i}`,
+        contentType: "blog_from_keywords" as const,
+        primaryProvider: "openai" as const,
+        inputPayload: DETACHE,
+        status: "failed" as const,
+        errorMessage: "429 insufficient_quota",
+        createdAt: date,
+        updatedAt: date,
+      })),
+    });
+    const libre = await job(null, { status: "failed" });
+
+    expect((await drainFailedJobs(queue, REGLAGES)).requeued).toBe(1);
+    expect(await enFile(libre)).toBe(true);
+  });
+
+  it("balayage des jobs figés : ni remis en file ni clos", async () => {
+    const supprime = await detache();
+    const libre = await job(null);
+
+    expect(await sweepStuckJobs(queue, REGLAGES)).toMatchObject({ requeued: 1, closed: 0 });
+    expect(await enFile(supprime)).toBe(false);
+    expect(await enFile(libre)).toBe(true);
+  });
+
+  it("boucle qualité : le juge n'est pas rappelé pour son article", async () => {
+    const juge = new Queue("content-quality-improver", { connection });
+    await juge.obliterate({ force: true });
+    const supprime = await detache({ status: "quality_improving", sortie: BROUILLON });
+    const libre = await job(null, { status: "quality_improving", sortie: BROUILLON });
+
+    expect((await sweepStrandedQualityJobs(juge, REGLAGES)).requeued).toBe(1);
+    expect(await juge.getJob(`quality-${supprime}-a0`)).toBeUndefined();
+    expect(await juge.getJob(`quality-${libre}-a0`)).toBeDefined();
+    await juge.obliterate({ force: true });
+    await juge.close();
+  });
+});
+
 describe("worker : dernière vérification avant tout appel payant", () => {
   async function executer(id: string): Promise<void> {
     const events = new QueueEvents("content-gen", { connection });
@@ -266,8 +340,6 @@ describe("worker : dernière vérification avant tout appel payant", () => {
   });
 });
 
-/** Brouillon déjà payé : la génération a eu lieu, l'aval n'est pas terminé. */
-const BROUILLON = { generationTerminee: true, title: "Titre payé", bodyHtml: "<p>Texte payé</p>" };
 const FERMEES = ["archivee", "annulee"] as const;
 
 /** Un job dont le worker a fini : la tâche est attendue jusqu'au bout. */
@@ -362,6 +434,34 @@ describe("console : campagne annulée ou archivée", () => {
     expect(r.message).toContain("2 échec(s) ignoré(s)");
     expect(await ligne(ferme)).toMatchObject({ status: "failed", outputJsonRaw: BROUILLON });
     expect(await enFile(libre)).toBe(true);
+  });
+
+  it("campagne supprimée : « Relancer tous les échecs » ne paie pas ses échecs détachés", async () => {
+    // La suppression a détaché le job (campagne nulle) : seule sa charge dit d'où il vient.
+    const detache = await job(null, { status: "failed" });
+    await prisma.contentGenJob.update({
+      where: { id: detache },
+      data: { inputPayload: { campaignName: `${PREFIXE}supprimee`, slotIndex: 1 } },
+    });
+    // Régénération d'un article publié, détachée elle aussi mais demandée à la main.
+    const regen = await job(null, { status: "failed" });
+    await prisma.contentGenJob.update({
+      where: { id: regen },
+      data: { inputPayload: { campaignName: "x", refreshArticleId: "a1" } },
+    });
+    const libre = await job(null, { status: "failed" });
+
+    const r = await retryAllFailed();
+
+    expect(r).toMatchObject({ ok: true, count: 2 });
+    expect(r.message).toContain("1 échec(s) ignoré(s) : leur campagne a été supprimée");
+    expect(await ligne(detache)).toMatchObject({ status: "failed" });
+    expect(await enFile(detache)).toBe(false);
+    expect(await enFile(regen)).toBe(true);
+    expect(await enFile(libre)).toBe(true);
+    // À l'unité, à la main : toujours possible.
+    await retryJob(detache);
+    expect(await enFile(detache)).toBe(true);
   });
 
   it.each(FERMEES)("%s : la demande de modifications ne change rien", async (arret) => {

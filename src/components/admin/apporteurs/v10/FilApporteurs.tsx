@@ -22,9 +22,12 @@ export function FilApporteurs({
   const maillons: Array<{ libelle: string; href?: string | undefined }> = [
     { libelle: "Console", href: base },
     { libelle: "Apporteurs d'affaires", href: rubriqueOuverte ? `${base}/apporteurs` : undefined },
-    { libelle: section.libelle, href: page && premiere ? hrefDe(base, premiere) : undefined },
+    {
+      libelle: section.libelle,
+      href: page && premiere && !section.seule ? hrefDe(base, premiere) : undefined,
+    },
   ];
-  if (page) maillons.push({ libelle: page.libelle });
+  if (page && !section.seule) maillons.push({ libelle: page.libelle });
   const lien = "underline-offset-2 hover:underline";
   return (
     <nav

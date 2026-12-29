@@ -15,7 +15,7 @@
  * reçus sont restés en attente et repartent à la reprise ; ceux qu'il a clos se relancent à la
  * main ; aucun texte n'est effacé.
  */
-import type { Prisma } from "../../../../prisma/generated/client";
+import type { Prisma, PrismaClient } from "../../../../prisma/generated/client";
 
 const STATUTS_ARRETES = ["paused", "cancelled"] as const;
 
@@ -36,6 +36,33 @@ export const JOB_DE_CAMPAGNE_FERMEE = {
 export const JOB_DE_CAMPAGNE_EN_PAUSE = {
   campaign: { is: { status: "paused", archivedAt: null } },
 } satisfies Prisma.ContentGenJobWhereInput;
+
+/**
+ * Jobs d'une campagne SUPPRIMÉE, parmi ceux de `where` : la suppression les a détachés (campagne
+ * nulle), seul `campaignName` dans leur charge le dit. Rien d'automatique ne dépense pour eux, ni
+ * « Relancer tous les échecs » ; la relance à l'unité reste possible. Une régénération d'article
+ * publié (`refreshArticleId`) a été demandée à la main : elle n'en fait pas partie.
+ * À écarter DANS la requête (`id notIn`), sinon ils remplissent la fenêtre de lecture.
+ */
+export async function idsJobsCampagneSupprimee(
+  db: Pick<PrismaClient, "contentGenJob">,
+  where: Prisma.ContentGenJobWhereInput,
+): Promise<string[]> {
+  const detaches = await db.contentGenJob.findMany({
+    where: {
+      ...where,
+      campaignId: null,
+      inputPayload: { path: ["campaignName"], string_starts_with: "" },
+    },
+    select: { id: true, inputPayload: true },
+  });
+  return detaches
+    .filter((j) => {
+      const p = j.inputPayload as { campaignName?: unknown; refreshArticleId?: unknown } | null;
+      return typeof p?.campaignName === "string" && !p.refreshArticleId;
+    })
+    .map((j) => j.id);
+}
 
 type EtatCampagne = { status: string; archivedAt: Date | null };
 

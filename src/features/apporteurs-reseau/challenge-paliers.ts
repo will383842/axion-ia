@@ -132,16 +132,17 @@ export function paliersCouverts(
 }
 
 /**
- * Les Journées qui peuvent servir à un versement : vérifiées (`prete`), et facturées avant la fin du
- * contrat. Un palier se verse dès qu'elles suffisent à l'atteindre : les autres ne le retardent pas.
+ * Les Journées qui peuvent servir à un versement : vérifiées, et facturées avant la fin du
+ * contrat. Un palier se verse dès qu'elles suffisent à l'atteindre : les autres ne le retardent pas,
+ * même au sein d'une seule commande (`pretes` : combien de Journées de cette preuve sont vérifiées).
  */
 export function journeesPretes<P extends PreuveDatee>(
   preuves: readonly P[],
   contrat: DatesContrat,
-  prete: (p: P, i: number) => boolean,
+  pretes: (p: P, i: number) => number,
 ): number {
   return preuves.reduce(
-    (n, p, i) => (prete(p, i) && !finiLe(contrat, p.jourFacture) ? n + p.journees : n),
+    (n, p, i) => (finiLe(contrat, p.jourFacture) ? n : n + Math.min(p.journees, pretes(p, i))),
     0,
   );
 }

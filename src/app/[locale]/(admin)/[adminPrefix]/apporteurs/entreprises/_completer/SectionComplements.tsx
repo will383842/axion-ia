@@ -67,6 +67,7 @@ export function SectionComplements({
                   <strong>{c.entreprise}</strong>
                   <span className={discret}>
                     {c.siren} · proposé le {heureConsole(c.proposeLe)}
+                    {c.apporteur ? ` par ${c.apporteur}` : ""}
                   </span>
                 </div>
                 <p className="text-[length:var(--text-admin-sm)] break-words">

@@ -75,3 +75,8 @@
     text-align: center;
   }
 }
+.p27 .cpo .cfo-appui .cpo-vivier {
+  margin-top: var(--s-2);
+  font-weight: 800;
+  color: var(--color-fg);
+}

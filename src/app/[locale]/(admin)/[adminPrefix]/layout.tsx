@@ -20,6 +20,7 @@
 //   - Mount AdminSessionExpiryWarning (mitigation §3.6 — heartbeat 5min).
 // V1 visuel intact ; les ajouts sont passifs jusqu'à la PR 5/6.
 
+import { challengesPrimesActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-primes";
 import { challengesPaliersActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-paliers";
 import { LIBELLE_ROLE } from "@/server/auth/garde-page";
 import type { RoleAdmin } from "@/server/auth/habilitations";
@@ -460,6 +461,9 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
         ? APPORTEURS_NAV_VIDES
         : compterApporteursNav(new Date(), {
             contrats: peutAgirSurLesApporteurs(roleSession),
+            ...(challengesPrimesActifs() && peutEngager(roleSession, "valider_prime")
+              ? { primes: true }
+              : {}),
             ...(challengesPaliersActifs() && peutEngager(roleSession, "valider_prime")
               ? { origines: true }
               : {}),

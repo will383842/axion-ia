@@ -1,12 +1,12 @@
 {
   "slug": "commercial-independant-apporteur-d-affaires",
   "publieLe": "2026-12-27",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "titre": "Commercial indépendant : devenir apporteur d'affaires IA",
   "description": "Freelance commercial ou business developer, partout en France : ajoutez l'apport d'affaires à vos missions, sans devis à faire ni mandat à signer.",
   "h1": "Commercial indépendant : aussi apporteur d'affaires ?",
   "h1Accent": "aussi",
-  "accroche": "Vos tournées vous mènent chez des décideurs, mais certaines demandes restent sans suite faute d'offre adaptée à proposer.",
+  "accroche": "Vous êtes déjà sur la route. Emportez une idée de plus.",
   "reponse": "Oui, un commercial indépendant peut ajouter cette activité à ses missions, sous réserve des clauses qu'il a déjà signées. Il signale une entreprise, sans vendre ni négocier pour Axion-IA.com.",
   "chapo": "Votre statut est prêt et vos tournées existent : la différence tient à ce que vous n'avez pas à faire.",
   "fil": "Commercial indépendant",
@@ -268,14 +268,14 @@
   "vitrine": {
     "intertitre": "Que proposer quand vos cartes ne suffisent plus ?",
     "accent": "vos cartes",
-    "espace": "Avant de reprendre la route, enregistrez le compte dans votre espace, à côté de vos autres mandats sans les mêler.",
-    "pageWeb": "Un responsable pressé consultera votre page web plus tard, pendant que vous poursuivez votre tournée chez le client suivant.",
+    "espace": "Garé sur le parking d'un client, ouvrez votre espace personnel : d'un coup d'œil, vous savez quelle entreprise avance et laquelle patiente encore.",
+    "pageWeb": "La carte de visite dit peu ; une page web à votre prénom en raconte davantage, et le dirigeant curieux peut vous y écrire.",
     "carte": "Ajoutez la carte à imprimer à votre mallette pour les visites où la question de l'IA arrive sur la table."
   },
   "premierClient": {
     "intertitre": "Quel client de votre portefeuille choisir ?",
     "accent": "portefeuille",
-    "connaissances": "Votre portefeuille personnel contient sûrement un dirigeant qui parle d'IA. Joignez le flyer à votre prochaine visite, en plus de votre offre habituelle.",
+    "connaissances": "Ce gérant qui vous garde toujours un café au comptoir de son atelier : à la prochaine livraison, posez un flyer et laissez-le raconter.",
     "visites": "Entre deux rendez-vous, vous passez devant des dizaines d'entreprises. Profitez-en pour remettre un flyer et ouvrir une nouvelle porte."
   },
   "questionsIntertitre": "Que vérifier avant de commencer ?",
@@ -404,12 +404,19 @@
   "appel": {
     "intertitre": "Vos tournées croisent des bureaux débordés ?",
     "accent": "débordés",
-    "texte": "Prenez rendez-vous pour comparer ce contrat avec les cartes que vous portez déjà."
+    "texte": "Venez nous rencontrer en rendez-vous, entre deux étapes. Nous parlerons de votre terrain, de vos habitudes et de la façon de cohabiter avec vos cartes."
   },
   "avantages": ["espace-personnel", "pas-de-frais"],
   "challenges": {
     "intertitre": "Commercial indépendant : envie d'un challenge ?",
     "accent": "challenge",
     "texte": "Vous aimez vous mesurer ? Le challenge est libre et sans objectif imposé : règlement et dates dans l'espace apporteur, Journées IA facturées puis payées, et une prime en plus de votre commission."
+  },
+  "ambiance": {
+    "intertitre": "Un équipier de plus sur la route ?",
+    "accent": "équipier",
+    "parler": "Prenons les choses simplement : racontez-nous vos secteurs, vos clients fidèles, ce qui vous freine. Nous écoutons avant de parler de nous.",
+    "avancer": "Un acheteur soupire sur sa paperasse entre deux échantillons ? Vous nous le présentez, nous menons l'échange, et vous poursuivez votre route.",
+    "simples": "Les semaines chargées existent, nous le savons. Proposez une entreprise quand l'occasion se présente, et gardez votre manière de faire."
   }
 }

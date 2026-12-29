@@ -56,7 +56,9 @@ import {
 } from "./challenge-cooptation";
 import {
   controlerComptage,
+  controlerJournees,
   controlerRapports,
+  etatDesJournees,
   lienAvecUnClient,
   premierRefus,
 } from "./challenge-controle-comptage";
@@ -84,6 +86,11 @@ import { idsDossiersEssai } from "./dossiers-essai-lecture";
 import { retenir } from "./manquement";
 import { retirerFactureRecue } from "./facture-recue-lecture";
 import { estFactureRecue, MESSAGE_PRIME_PAYEE_SUR_FACTURE } from "./facture-recue-regles";
+import {
+  accordActif,
+  accordRetirePourLaPiece,
+  MESSAGE_ACCORD_RETIRE,
+} from "./accord-facture-prime";
 import { enregistrerReprise, PREFIXE_PALIER_REPRISE } from "./resiliation";
 import { demanderVigilance, statutApresVigilance } from "./commissions";
 import { challengesConsoleActifs } from "./interrupteur-challenges-console";
@@ -646,24 +653,27 @@ export async function validerPrime(
     if (presentation) controle = presentation.lienClient ? "lien_client" : null;
     else if (parNiveau) {
       const contestees = await facturesContestees(prime.apporteurId, recompte.preuves);
-      const codes: Array<CodeErreurPrime | null> = (await controlerRapports(comptage)).map(
-        (code, i) =>
+      // Journée par Journée : dans une commande étalée, celles qui sont vérifiées n'attendent pas les autres.
+      const codes = (await controlerJournees(comptage)).map((journees, i) =>
+        journees.map((code): CodeErreurPrime | null =>
           contestees.has(factureCle(preuves[i]!))
             ? "litige"
             : nonEncaissees.has(i)
               ? "encaissement"
               : leveParUnePersonne(preuves[i]!, code),
+        ),
       );
-      const pretes = journeesPretes(preuves, contrat, (_, i) => codes[i] === null);
+      const nbPretes = (i: number) => codes[i]!.filter((c) => c === null).length;
+      const pretes = journeesPretes(preuves, contrat, (_, i) => nbPretes(i));
       retenu = candidats.filter((c) => pretes >= c.palier.seuil).at(-1) ?? null;
       controle = retenu
         ? (await lienAvecUnClient({
             ...comptage,
-            preuves: preuves.filter((_, i) => codes[i] === null),
+            preuves: preuves.filter((_, i) => nbPretes(i) > 0),
           }))
           ? "lien_client"
           : null
-        : (premierRefus(codes) ?? "contrat");
+        : (premierRefus(codes.flat()) ?? "contrat");
     } else if (preuves.some((p) => p.forcee)) {
       // Comptées à la main : leur rapport n'est plus exigé, tout le reste l'est.
       const codes = (await controlerRapports(comptage)).map((code, i) =>
@@ -729,8 +739,9 @@ export async function validerPrime(
       !(apporteur.resilieAt && (couvert || reglementPaieEntrepriseFermee(challenge.reglement)))
     )
       return refus("registre");
-    // Sans mandat (avenant absent, ou activité cessée), aucune autofacture : la personne établit sa facture.
-    const surFacture = !couvert || entrepriseFermee;
+    // Sans mandat (ni contrat, ni accord ; ou activité cessée), aucune autofacture : la personne établit sa
+    // facture. L'accord est relu sous le verrou de la prime.
+    let surFacture = !couvert || entrepriseFermee;
 
     // Aucune commission retenue ne doit être en litige (à niveaux et présentation : déjà regardé).
     if (
@@ -762,14 +773,15 @@ export async function validerPrime(
       if (montant > montantVu) return refus("montant_plus_haut");
     }
 
-    // Jour du dernier rapport : la date de versement promise en dépend. Inscrit, il ne bouge plus.
+    // Jour du rapport de chaque Journée : la date de versement promise en dépend. Inscrit, il ne bouge plus.
     let preuvesEcrites: typeof preuves = recompte.preuves;
     if (attenteApresRapport(challenge.reglement) !== null) {
-      const rapports = new Map<number, string>();
-      await controlerRapports({ ...comptage, rapports });
+      const etats = await etatDesJournees(comptage);
       preuvesEcrites = recompte.preuves.map((p, i) => {
-        const rapportRemisLe = rapports.get(i);
-        return rapportRemisLe ? { ...p, rapportRemisLe } : p;
+        const rapportsRemisLe = etats[i]!.map((x) => x.rapportLe);
+        if (!rapportsRemisLe.some(Boolean)) return p;
+        const dernier = rapportsRemisLe.every(Boolean) ? [...rapportsRemisLe].sort().at(-1)! : null;
+        return { ...p, rapportsRemisLe, ...(dernier ? { rapportRemisLe: dernier } : {}) };
       });
     }
 
@@ -826,6 +838,8 @@ export async function validerPrime(
     const ecrit = await sousVerrouPrime(
       id,
       async (tx): Promise<{ commissionId: string; montantCents: number } | null> => {
+        if (!couvert && !entrepriseFermee)
+          surFacture = !(await accordActif(tx, prime.apporteurId, challenge.id));
         // Lot 5-C1 : une vente retirée depuis le recompte ne fonde pas la prime (même verrou que le retrait).
         if (
           challengesPaliersActifs() &&
@@ -1196,10 +1210,11 @@ export async function ramenerAuNiveau(id: string, motif: string): Promise<Result
         if (lotCommande) return { fin: refus("lot_commande") };
       }
       // Le motif couvre le second clic : la facture déjà retirée, la ligne n'en porte plus la référence.
+      const surAccord = !!(await accordActif(tx, relue.apporteurId, relue.challengeId));
       const surFacture = aRamener.some(
         (c) =>
           estFactureRecue(c.autofactureNumero) ||
-          c.autofactureAttenteMotif === MOTIF_FACTURE_APPORTEUR,
+          (!surAccord && c.autofactureAttenteMotif === MOTIF_FACTURE_APPORTEUR),
       );
       for (const c of aRamener) {
         const r = await reprendreCommission(tx, c, {
@@ -1579,6 +1594,8 @@ async function reprendreVersee(
   // Payée sur la facture de la personne : un avoir d'autofacture de notre part serait faux.
   if (estFactureRecue(commission.autofactureNumero))
     return { ok: false, code: "reprise_impossible", message: MESSAGE_PRIME_PAYEE_SUR_FACTURE };
+  if (await accordRetirePourLaPiece(commission))
+    return { ok: false, code: "reprise_impossible", message: MESSAGE_ACCORD_RETIRE };
   const montant = commission.montantCents ?? 0;
   const deja = await repriseLiee(tx, commission);
   let repriseId: string | undefined = deja?.id;
@@ -1662,6 +1679,7 @@ async function reprendreCommission(
     return { argent: "annulee", factureRetiree: true };
   }
   if (commission.statut === "due" && commission.autofactureNumero) {
+    if (await accordRetirePourLaPiece(commission)) return echec(MESSAGE_ACCORD_RETIRE);
     const r = await retenir(
       {
         id: commission.id,

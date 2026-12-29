@@ -81,11 +81,10 @@ export function causesB11(c: ContenuPorte, x: ContextePorte, r: ReglagesPorte): 
       .filter((h) => estExterne(h, x.hotesInternes)),
   ).size;
   if (externes < r.citationsMin) {
-    causes.push({
-      raison: `Sources externes insuffisantes : ${externes} sur ${r.citationsMin}.`,
-      nature: "fond",
-      legere: false,
-    });
+    const raison = `Sources externes insuffisantes : ${externes} sur ${r.citationsMin}.`;
+    // Le dossier de la chaîne n'avait pas de quoi faire mieux : noté, jamais bloquant.
+    if (c.sourcesDossier !== undefined && c.sourcesDossier < r.citationsMin) forme(raison, true);
+    else causes.push({ raison, nature: "fond", legere: false });
   }
 
   if (c.contentType !== "blog_from_rss") {

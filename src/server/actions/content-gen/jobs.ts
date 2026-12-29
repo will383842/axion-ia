@@ -51,6 +51,7 @@ import {
   JOB_DE_CAMPAGNE_EN_PAUSE,
   JOB_DE_CAMPAGNE_FERMEE,
   JOB_HORS_CAMPAGNE_ARRETEE,
+  idsJobsCampagneSupprimee,
   MESSAGE_CAMPAGNE_EN_PAUSE,
   MESSAGE_CAMPAGNE_FERMEE,
 } from "@/server/content-gen/campaigns/campagne-arretee";
@@ -502,18 +503,27 @@ export async function retryAllFailed(): Promise<ResultatLot> {
       // Les sujets du plan 365 ont leur reprise (cadence de 5 par jour + budget) : jamais en rafale ici.
       NOT: { idempotencyKey: { startsWith: PREFIXE_CLE_PLAN_365 } },
     } as const;
+    // Campagne supprimée : jamais relancée en lot.
+    const detaches = await idsJobsCampagneSupprimee(prisma, echecs);
     // Campagnes annulées ou archivées : écartées dans la requête (ni effacement ni relance), et dites.
     const [fermes, enPause] = await Promise.all([
       prisma.contentGenJob.count({ where: { ...echecs, ...JOB_DE_CAMPAGNE_FERMEE } }),
       prisma.contentGenJob.count({ where: { ...echecs, ...JOB_DE_CAMPAGNE_EN_PAUSE } }),
     ]);
     const mentionIgnores =
+      (detaches.length > 0
+        ? ` ${detaches.length} échec(s) ignoré(s) : leur campagne a été supprimée (relance un par un possible).`
+        : "") +
       (fermes > 0 ? ` ${fermes} échec(s) ignoré(s) : leur campagne est annulée ou archivée.` : "") +
       (enPause > 0
         ? ` ${enPause} échec(s) ignoré(s) : leur campagne est en pause, reprenez-la d'abord.`
         : "");
     const failed = await prisma.contentGenJob.findMany({
-      where: { ...echecs, ...JOB_HORS_CAMPAGNE_ARRETEE },
+      where: {
+        ...echecs,
+        ...JOB_HORS_CAMPAGNE_ARRETEE,
+        ...(detaches.length > 0 ? { id: { notIn: detaches } } : {}),
+      },
       select: {
         id: true,
         contentType: true,

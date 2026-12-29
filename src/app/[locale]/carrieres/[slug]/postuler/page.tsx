@@ -15,6 +15,7 @@ import { isVideoFreelanceOffer } from "@/lib/careers/video-editor-offer";
 import { JobApplicationForm, type ScreeningQuestion } from "@/components/forms/JobApplicationForm";
 import { FormulaireFormateurFreelance } from "@/components/forms/FormulaireFormateurFreelance";
 import { estOffreIntervenant } from "@/lib/careers/etapes-intervenant";
+import { PHRASE_VIVIER, estOffreVivier } from "@/lib/careers/offre-ouverte";
 import { modeFormateurFreelance } from "@/lib/careers/formulaire-formateur-freelance";
 import {
   lireEtatsEntree,
@@ -72,6 +73,8 @@ export default async function PostulerPage({
   if (!offer || !isOfferOpen(offer)) notFound();
 
   const title = isFr ? offer.titleFr : offer.titleEn;
+  // Vivier : la même phrase que sur la fiche, avant le formulaire.
+  const phraseVivier = estOffreVivier(offer) ? PHRASE_VIVIER[isFr ? "fr" : "en"] : null;
 
   // L0c-1 — formulaire du formateur indépendant (interrupteur
   // `formateurs.formulaire_freelance`, coupé = la page d'aujourd'hui).
@@ -89,7 +92,12 @@ export default async function PostulerPage({
     if (nouvelle) {
       const { CorpsPostuler2027 } = await import("./_v2027/Corps");
       return (
-        <CorpsPostuler2027 slug={offer.slug} titre={title} variante="independant">
+        <CorpsPostuler2027
+          slug={offer.slug}
+          titre={title}
+          variante="independant"
+          phraseVivier={phraseVivier}
+        >
           <FormulaireFormateurFreelance
             offerId={offer.id}
             invitationAuto={formateurs.invitation_auto}
@@ -114,6 +122,9 @@ export default async function PostulerPage({
             <p className="text-fg-muted mt-4 text-lg">
               {title} · missions en entreprise, partout en France
             </p>
+            {phraseVivier ? (
+              <p className="text-fg mt-4 text-lg font-semibold">{phraseVivier}</p>
+            ) : null}
           </div>
           <div className="border-border bg-paper shadow-card mx-auto mt-8 max-w-2xl rounded-3xl border p-6 sm:p-9">
             <FormulaireFormateurFreelance
@@ -139,6 +150,7 @@ export default async function PostulerPage({
       <CorpsPostuler2027
         slug={offer.slug}
         titre={title}
+        phraseVivier={phraseVivier}
         variante={compact ? "court" : estOffreIntervenant(offer) ? "intervenant" : "standard"}
       >
         <JobApplicationForm
@@ -190,6 +202,9 @@ export default async function PostulerPage({
             {isFr ? "Vous postulez à " : "You're applying to "}
             <strong className="text-fg">{title}</strong>.
           </p>
+          {phraseVivier ? (
+            <p className="text-fg mt-4 text-lg font-semibold">{phraseVivier}</p>
+          ) : null}
           <ul className="text-fg-muted mt-5 flex flex-wrap justify-center gap-2 text-sm">
             {(compact
               ? isFr

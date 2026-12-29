@@ -162,6 +162,18 @@ export interface ExportReseauApporteur {
       readonly canal: string;
     }>;
     /** Origine de ses ventes (trouvée par lui ou par Axion) et les écritures qui l'ont changée. */
+    /** Accords « faites la facture de ma prime », avec le texte exact accepté. */
+    readonly accordsDeFacturationDesPrimes?: ReadonlyArray<{
+      readonly challengeId: string;
+      readonly titre: string | null;
+      readonly versionTexte: number;
+      readonly texte: string;
+      readonly texteSha256: string;
+      readonly donneLe: Date;
+      readonly canal: string;
+      readonly retireLe: Date | null;
+      readonly retireMotif: string | null;
+    }>;
     readonly originesVentes?: ReadonlyArray<{
       readonly origine: string;
       readonly preuve: string | null;
@@ -1072,13 +1084,39 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
         throw e;
       })
     : [];
+  // Accords pour faire la facture d'une prime : table pas encore migrée (fenêtre app/worker) : liste vide.
+  // Sans commission de prime ni acceptation, aucun accord ne peut exister : rien n'est lu.
+  const mandatsFacture =
+    a && (primes.length > 0 || commissions.some((c) => c.activite === "prime_challenge"))
+      ? await Promise.resolve(
+          prisma.challengeMandatFacture.findMany({
+            where: { apporteurId: a.id },
+            orderBy: { donneLe: "asc" },
+            select: {
+              challengeId: true,
+              versionTexte: true,
+              texte: true,
+              texteSha256: true,
+              donneLe: true,
+              canal: true,
+              retireLe: true,
+              retireMotif: true,
+            },
+          }),
+        ).catch((e: unknown) => {
+          if (estTableAbsente(e)) return [];
+          throw e;
+        })
+      : [];
   // Sans le titre, deux accords en version 1 seraient indiscernables pour la personne.
   const titresAcceptes = new Map(
-    acceptations.length === 0
+    acceptations.length === 0 && mandatsFacture.length === 0
       ? []
       : (
           await prisma.challengeApporteur.findMany({
-            where: { id: { in: acceptations.map((x) => x.challengeId) } },
+            where: {
+              id: { in: [...acceptations, ...mandatsFacture].map((x) => x.challengeId) },
+            },
             select: { id: true, titre: true },
           })
         ).map((c) => [c.id, c.titre]),
@@ -1322,6 +1360,14 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
             ...x,
             titre: titresAcceptes.get(x.challengeId) ?? null,
           })),
+          ...(mandatsFacture.length > 0
+            ? {
+                accordsDeFacturationDesPrimes: mandatsFacture.map((x) => ({
+                  ...x,
+                  titre: titresAcceptes.get(x.challengeId) ?? null,
+                })),
+              }
+            : {}),
           ...(originesVentes.length > 0 ? { originesVentes } : {}),
           ...(versements.length
             ? {

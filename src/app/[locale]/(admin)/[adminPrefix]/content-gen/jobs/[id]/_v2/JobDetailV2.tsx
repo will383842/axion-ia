@@ -13,6 +13,7 @@ import {
   AdminEtatBooleen,
 } from "@/components/admin/ui";
 import { MESSAGE_DEJA_LANCEE } from "@/server/content-gen/queue/lancement-manuel-messages";
+import { estReportAffiche, motifAffichable } from "@/server/content-gen/queue/motif-affichable";
 import { PanneauEquipe } from "./PanneauEquipe";
 import { PanneauVerificationWeb } from "./PanneauVerificationWeb";
 import { JobLogStream } from "@/components/admin/content-gen/JobLogStream";
@@ -125,6 +126,7 @@ function phraseSansRejeu(job: JobData): string {
 }
 
 export function JobDetailV2({ job, adminPrefix, dejaLancee = false }: Props): React.ReactElement {
+  const motif = motifAffichable(job.errorMessage, job.status);
   async function retry(_etat: ResultatAction | null): Promise<ResultatAction> {
     "use server";
     return retryJob(job.id);
@@ -333,12 +335,12 @@ export function JobDetailV2({ job, adminPrefix, dejaLancee = false }: Props): Re
         </AdminCard>
       ) : null}
 
-      {job.errorMessage ? (
+      {motif ? (
         <AdminCard className="mb-[var(--space-admin-5)] border-l-4 border-l-[color:var(--color-admin-destructive)]">
-          <h2 className="admin-h2">Erreur</h2>
-          <pre className="text-[length:var(--text-admin-sm)] whitespace-pre-wrap">
-            {job.errorMessage}
-          </pre>
+          <h2 className="admin-h2">
+            {estReportAffiche(job.errorMessage) ? "En attente" : "Erreur"}
+          </h2>
+          <pre className="text-[length:var(--text-admin-sm)] whitespace-pre-wrap">{motif}</pre>
         </AdminCard>
       ) : null}
 

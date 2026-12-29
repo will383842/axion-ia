@@ -46,7 +46,7 @@ describe("hub — vocabulaire public", () => {
       "Il fait connaître Axion-IA.com à un dirigeant ; il ne vend pas, ne négocie pas et ne signe rien au nom d'Axion-IA.com. Axion-IA.com établit le devis et réalise la mission avec ses équipes.",
     );
     expect(faq["rejoindre"]?.answer).toBe(
-      "Les offres ouvertes sont sur la page Carrières. Si vous connaissez des dirigeants de TPE, PME, associations et fédérations, vous pouvez aussi rejoindre les collaborateurs d'Axion-IA.com.",
+      "Les offres sont sur la page Carrières. Si vous connaissez des dirigeants de TPE, PME, associations et fédérations, vous pouvez aussi rejoindre les collaborateurs d'Axion-IA.com.",
     );
   });
 
