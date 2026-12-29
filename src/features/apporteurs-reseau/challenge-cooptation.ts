@@ -19,7 +19,7 @@ import {
   type PreuveJournee,
   type RecomptePrime,
 } from "./challenge-constat";
-import { controlerRapports, lienAvecUnClient, premierRefus } from "./challenge-controle-comptage";
+import { controlerJournees, lienAvecUnClient, premierRefus } from "./challenge-controle-comptage";
 import { niveauDe, contratCourait } from "./challenge-paliers";
 import {
   challengeConstatable,
@@ -598,7 +598,7 @@ export async function controlerPresentation(
   // « payée depuis N jours » et « rapport remis depuis N jours » (celle du contrôle de comptage).
   const carence = c.carenceJours ?? CARENCE_JOURS_DEFAUT;
   const aujourdhui = jourParisDe(maintenant);
-  const rapports = await controlerRapports({
+  const rapports = await controlerJournees({
     reglement: `Nous attendons ${carence} jours après la remise du rapport.`,
     preuves: recompte.preuves,
     aujourdhui,
@@ -616,15 +616,18 @@ export async function controlerPresentation(
       })
     ).map((l) => l.factureId),
   );
-  const codes = recompte.preuves.map((p, i): CodePresentation | null => {
-    if (contestees.has(p.factureCleId ?? p.factureId)) return "litige";
-    if (rapports[i]) return rapports[i]!;
-    const payee = p.payeeIntegralementLe;
-    return payee === null || aujourdhui < plusJours(payee, carence) ? "attente_rapport" : null;
-  });
-  const pretes = recompte.preuves.filter((_, i) => codes[i] === null);
-  if (pretes.reduce((n, p) => n + p.journees, 0) < c.seuil)
-    return non(premierRefus(codes) ?? "sous_seuil");
+  // Journée par Journée : une troisième Journée de la même commande ne retient pas les deux premières.
+  const codes = recompte.preuves.map((p, i) =>
+    rapports[i]!.map((code): CodePresentation | null => {
+      if (contestees.has(p.factureCleId ?? p.factureId)) return "litige";
+      if (code) return code;
+      const payee = p.payeeIntegralementLe;
+      return payee === null || aujourdhui < plusJours(payee, carence) ? "attente_rapport" : null;
+    }),
+  );
+  const pretes = recompte.preuves.filter((_, i) => codes[i]!.includes(null));
+  if (codes.flat().filter((code) => code === null).length < c.seuil)
+    return non(premierRefus(codes.flat()) ?? "sous_seuil");
   let jalon: Extract<ControlePresentation, { ok: true }>["jalon"] = null;
   if (jalonPasse(c, aujourdhui)) {
     const lu = await indicateur();
