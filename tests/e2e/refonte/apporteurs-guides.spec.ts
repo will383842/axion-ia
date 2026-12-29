@@ -96,7 +96,8 @@ test.describe("guides apporteurs (aperçu)", () => {
     await page
       .locator("[data-appel-final]")
       .evaluate((e) => e.scrollIntoView({ block: "start", behavior: "instant" }));
-    await expect(barre).not.toBeInViewport();
+    // Le défilement s'arrête au pixel entier : une fraction de pixel de la barre n'est pas visible.
+    await expect(barre).not.toBeInViewport({ ratio: 0.02 });
 
     for (const width of [360, 390, 768, 1280]) {
       await page.setViewportSize({ width, height: 780 });
