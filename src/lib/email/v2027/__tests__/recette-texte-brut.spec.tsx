@@ -65,20 +65,20 @@ describe("version texte brut", () => {
     for (const [nom, { html, text }] of rendus) {
       const lignes = text.split("\n").map((l) => l.replace(/\s+/g, " ").trim());
       for (const m of html.matchAll(
-        /<td class="rk ax-muted"[^>]*>([\s\S]*?)<\/td><td class="rv"[^>]*>([\s\S]*?)<\/td>/g,
+        /<span class="rk ax-muted">([\s\S]*?)<\/span><span class="rv"[^>]*>([\s\S]*?)<\/span>/g,
       )) {
         vues += 1;
-        expect(lignes, nom).toContain(`${lire(m[1] ?? "")} : ${lire(m[2] ?? "")}`);
+        expect(lignes, nom).toContain(`${lire(m[1] ?? "")} ${lire(m[2] ?? "")}`);
       }
     }
     // Témoin : le motif trouve bien les récapitulatifs (26 e-mails, plusieurs lignes chacun).
     expect(vues).toBeGreaterThan(40);
   });
 
-  it("les séparateurs sont masqués dans la version HTML", () => {
+  it("les retours à la ligne du texte brut sont masqués, « Libellé : valeur » se lit à l'écran", () => {
     expect(de("facture-envoi").text).toContain("Numéro : ");
     expect(de("facture-envoi").html.match(MASQUE)?.length).toBeGreaterThan(2);
-    expect(lire(de("facture-envoi").html)).not.toContain("Numéro :");
+    expect(lire(de("facture-envoi").html)).toContain("Numéro : F-");
   });
 
   it("les deux liens de « documents-nouvelle-version » sont sur deux lignes", () => {
