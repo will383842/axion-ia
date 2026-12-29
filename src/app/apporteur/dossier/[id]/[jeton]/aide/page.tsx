@@ -20,12 +20,16 @@ import {
   espaceV10Pour,
 } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
+import { reservationSuffitActive } from "@/features/apporteurs-reseau/interrupteur-reservation-suffit";
+import { RESERVATION_PROVISOIRE_JOURS } from "@/features/apporteurs-reseau/regle-attribution";
+import { PROTECTION_MOIS } from "@/features/apporteurs-reseau/regles";
 
 import { Coquille, EcranInvalide } from "../Coquille";
 import { EspaceCadre } from "../EspaceCadre";
 import { VueAide } from "../_vues/VueAide";
 import { VueAideV10 } from "../_v10/VueAideV10";
 import { TEXTES_AIDE_V10 } from "../_v10/textes-v10/aide";
+import { lignesComment } from "../textes-comment";
 import { FormulaireAide } from "./FormulaireAide";
 
 export const dynamic = "force-dynamic";
@@ -64,17 +68,29 @@ export default async function AideApporteurPage({ params, searchParams }: PagePr
   const sousContrat = !dossier.restreint && etatDeLaPage(dossier.statut) === "signe";
 
   const v10 = sousContrat && espaceV10Pour(dossier.id);
-  const Vue = v10 ? VueAideV10 : VueAide;
-  const contenu = (
-    <Vue
-      ctx={{ mode: "apporteur", id: dossier.id, jeton, base }}
-      formulaire={
-        <FormulaireAide
-          envoyerAction={envoyerDemandeAide.bind(null, dossier.id, jeton)}
-          sujetInitial={sujetInitial}
-        />
-      }
+  const ctx = { mode: "apporteur", id: dossier.id, jeton, base } as const;
+  const formulaire = (
+    <FormulaireAide
+      envoyerAction={envoyerDemandeAide.bind(null, dossier.id, jeton)}
+      sujetInitial={sujetInitial}
     />
+  );
+  const contenu = v10 ? (
+    <VueAideV10
+      ctx={ctx}
+      formulaire={formulaire}
+      // Même calcul que « Mes entreprises » : le texte suit la version du contrat signé.
+      reservation={lignesComment(
+        dossier.regleAttribution ?? null,
+        PROTECTION_MOIS,
+        RESERVATION_PROVISOIRE_JOURS,
+        dossier.contratSigne2_11 === true &&
+          dossier.regleAttribution != null &&
+          reservationSuffitActive(),
+      )}
+    />
+  ) : (
+    <VueAide ctx={ctx} formulaire={formulaire} />
   );
 
   return sousContrat ? (

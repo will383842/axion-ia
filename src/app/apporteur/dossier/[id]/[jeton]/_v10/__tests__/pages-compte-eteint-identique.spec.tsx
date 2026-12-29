@@ -79,6 +79,28 @@ vi.mock("@/features/apporteurs-reseau/grille-reference", () => ({
   ],
 }));
 vi.mock("../../actions-deconnexion", () => ({ seDeconnecterAction: vi.fn() }));
+vi.mock("@/server/equipe/demandes/acces-collaborateur", () => ({
+  accesDemandesContactAllume: async () => true,
+  lireAccesDemandesContact: async () => ({
+    demandes: [
+      {
+        recueLe: "2027-01-05T10:00:00.000Z",
+        avecCoordonnees: true,
+        masquee: false,
+        entreprise: "Atelier inventé",
+        contact: "Personne Fictive",
+        telephone: "0600000000",
+        email: "contact@exemple.test",
+        ville: "Ville inventée",
+        message: "Message inventé",
+      },
+      { recueLe: "2027-01-06T10:00:00.000Z", avecCoordonnees: true, masquee: true },
+    ],
+  }),
+}));
+vi.mock("../../ma-page/demandes-contact/actions", () => ({
+  demanderEffacementDemandesContactAction: vi.fn(),
+}));
 vi.mock("../../ma-page/actions", () => ({ demanderMaPageAction: vi.fn() }));
 vi.mock("../../ma-page/actions-v2", () => ({
   annulerRefusAction: vi.fn(),
@@ -92,6 +114,7 @@ vi.mock("../../ma-page/FormulaireMaPageV2", () => ({
 import AidePage from "../../aide/page";
 import GrillePage from "../../commissions/page";
 import DocumentsPage from "../../documents/page";
+import DemandesContactPage from "../../ma-page/demandes-contact/page";
 import MaPage from "../../ma-page/page";
 import OutilsPage from "../../outils/page";
 import { DOSSIER_SIGNE, exigerCompares, figer, PARAMS, poserDecor } from "./figer";
@@ -118,6 +141,7 @@ exigerCompares(afterAll, [
   "documents-avenant-accepte",
   "aide",
   "grille",
+  "demandes-contact",
 ]);
 
 const AVENANT_ENREGISTRE = {
@@ -174,6 +198,10 @@ describe("outils, documents, aide, grille, V10 éteint", () => {
   it("aide", async () => {
     const page = await AidePage({ params: PARAMS(), searchParams: Promise.resolve({}) });
     figer("aide", html(page));
+  });
+  it("demandes de contact", async () => {
+    const page = await DemandesContactPage({ params: PARAMS(), searchParams: Promise.resolve({}) });
+    figer("demandes-contact", html(page));
   });
   it("grille des commissions", async () => {
     const page = html(await GrillePage({ params: PARAMS() }));
