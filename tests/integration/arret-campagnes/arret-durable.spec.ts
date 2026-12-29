@@ -1,6 +1,6 @@
 /**
  * UNE CAMPAGNE ARRÊTÉE NE REPART PAS, contre un VRAI Postgres migré et un VRAI Redis
- * (`pnpm test:integration tests/integration/campagnes-arret`). En pause, archivée ou annulée : ni le
+ * (`pnpm test:integration tests/integration/arret-campagnes`). En pause, archivée ou annulée : ni le
  * balayage des jobs figés, ni la reprise des échecs ne remettent ses articles dans la file, et le
  * worker n'écrit rien. La reprise d'une pause les fait repartir, une seule fois. Campagne annulée ou
  * archivée : les gestes de la console sont refusés avant toute écriture, et un article déjà écrit
