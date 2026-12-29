@@ -17,10 +17,7 @@
  */
 
 import { MAX_DEMARRAGES_CRON } from "@/server/queue/lib/max-demarrages-cron";
-import {
-  plafondGenerationEffectif,
-  type PolitiquesRelecture,
-} from "@/server/content-gen/quality/relecture-obligatoire";
+import { type PolitiquesRelecture } from "@/server/content-gen/quality/relecture-obligatoire";
 import { Queue, Worker, type Job } from "bullmq";
 import crypto from "node:crypto";
 import { prisma } from "@/lib/prisma";
@@ -31,7 +28,6 @@ import {
   computeAntiBurstSchedule,
   computeCampaignTickBudget,
   msSinceStartOfDay,
-  resolveCapPerDay,
   type DailyGenerationCap,
 } from "@/server/content-gen/scheduler/anti-burst";
 // Fix 2026-08-15 — reprise du retard (drain des échecs transitoires + déblocage
@@ -54,6 +50,8 @@ import {
   typeBloqueParVivierVide,
 } from "@/server/content-gen/lib/vivier-epuise";
 import { debutJourParis, msDepuisDebutJourParis } from "@/server/content-gen/plan-365/jour";
+import { plafondArticlesDuJour } from "@/server/content-gen/queue/plafond-articles-jour";
+import { lireReportesBudget } from "@/server/content-gen/queue/reportes-budget";
 import { tickPlan365 } from "@/server/content-gen/plan-365/plan-365";
 import { alerterSujetsEnErreur } from "@/server/content-gen/plan-365/erreur-sujet";
 import { redis } from "@/lib/redis";
@@ -65,6 +63,10 @@ import { buildWeightedSequence } from "@/server/content-gen/scheduler/type-seque
 import { RESERVATION_PAR_CONTENU_USD } from "@/server/content-gen/chaine/journee";
 // Fix 2026-07-18 — resync des compteurs de campagne (failedCount/publishedCount).
 import { syncCampaignCounters } from "@/server/content-gen/campaigns/sync-counters";
+import {
+  lireEtatTitres,
+  poidsBlogFromTitreSeul,
+} from "@/server/content-gen/campaigns/titres-campagne";
 import {
   isContentTypeRegistered,
   isCampaignExcludedContentType,
@@ -340,6 +342,8 @@ async function createJobForSlot(opts: {
   anchorDepartementCode?: string;
   anchorRegionSlug?: string;
   slotIndex: number;
+  /** Campagne à titres : le titre saisi devient le H1 et le mot-clé. */
+  titreImpose?: { titre: string; offre: string | null };
 }): Promise<boolean> {
   const {
     campaign,
@@ -353,6 +357,7 @@ async function createJobForSlot(opts: {
     anchorDepartementCode,
     anchorRegionSlug,
     slotIndex,
+    titreImpose,
   } = opts;
   const idempotencyKey = crypto
     .createHash("sha256")
@@ -395,6 +400,15 @@ async function createJobForSlot(opts: {
           // (campagne sans distribution) → le worker laisse alors l'intent natif du
           // mot-clé primer. Absent sinon = l'intent campagne reste souverain.
           ...(allowKeywordIntent ? { allowKeywordIntent: true } : {}),
+          // `offre` fait tenir la relecture humaine même si la campagne est renommée.
+          ...(titreImpose
+            ? {
+                title: titreImpose.titre,
+                primaryKeyword: titreImpose.titre,
+                allowKeywordIntent: false,
+                ...(titreImpose.offre ? { offre: titreImpose.offre } : {}),
+              }
+            : {}),
         },
         targetLocale: "fr",
         ...(anchorVilleSlug ? { anchorVilleSlug } : {}),
@@ -626,8 +640,13 @@ async function processSequentialCampaign(
       return 0;
     }
 
-    await prisma.coverageCampaign.update({
-      where: { id: campaign.id },
+    // Gardé sur les valeurs lues : un ajout d'articles fait entre-temps remet l'index à 0.
+    await prisma.coverageCampaign.updateMany({
+      where: {
+        id: campaign.id,
+        currentCityIndex: campaign.currentCityIndex,
+        totalTargetCount: campaign.totalTargetCount,
+      },
       data: { currentCityIndex: currentCityIdx + 1 },
     });
     console.log(
@@ -845,6 +864,92 @@ async function processParallelCampaign(
   return enqueued;
 }
 
+/**
+ * Campagne à titres : un travail par titre, dans l'ordre, sans ville. `null` = aucune clé de titres
+ * (campagne `blog_from_title` ordinaire : parcours habituel). Liste illisible ou absente alors que
+ * la clé existe : rien n'est enfilé (échec fermé), les autres campagnes continuent.
+ */
+async function traiterCampagneATitres(
+  campaign: {
+    id: string;
+    name: string;
+    serviceSector: ServiceSector | null;
+    audienceMix: unknown;
+    searchIntentMix: unknown;
+    generatedCount: number;
+  },
+  toEnqueue: number,
+  job: Job,
+): Promise<number | null> {
+  let titres: ReadonlyArray<string>;
+  let offre: string | null;
+  try {
+    const etat = await lireEtatTitres(campaign.id);
+    if (etat.etat === "absente") return null;
+    if (etat.etat !== "ok" || etat.liste.titres.length === 0) {
+      throw new Error("liste de titres illisible ou vide");
+    }
+    ({ titres, offre } = etat.liste);
+  } catch (err) {
+    console.warn(
+      `[orchestrator] campaign=${campaign.id} liste de titres inutilisable, rien n'est enfilé:`,
+      err instanceof Error ? err.message : err,
+    );
+    captureWorkerError("orchestrator", `${QUEUE_NAME}:titres`, job, err);
+    return 0;
+  }
+  const audienceMix = campaign.audienceMix as Record<string, number>;
+  const intentMix = campaign.searchIntentMix as Record<SearchIntent, number> | null;
+  const max = Math.min(toEnqueue, titres.length - campaign.generatedCount);
+  let enqueued = 0;
+  for (let i = 0; i < max; i++) {
+    const slotIndex = campaign.generatedCount + i;
+    const searchIntent = intentMix
+      ? (sampleWeighted(sansIntentionLocale(intentMix), slotIndex, 73) ?? "informational")
+      : "informational";
+    const ok = await createJobForSlot({
+      campaign,
+      contentType: "blog_from_title" as ContentType,
+      serviceSector: campaign.serviceSector,
+      targetSecteur: null,
+      aud: sampleAudienceMix(audienceMix, slotIndex),
+      searchIntent: searchIntent as SearchIntent,
+      allowKeywordIntent: false,
+      slotIndex,
+      titreImpose: { titre: titres[slotIndex]!, offre },
+    });
+    // Arrêt à la première création ratée : sinon ce titre serait sauté.
+    if (!ok) break;
+    enqueued++;
+  }
+  return enqueued;
+}
+
+/** Avance `generatedCount` du nombre RÉELLEMENT enfilé ; aucune écriture pour zéro. */
+async function compterEnfiles(campaignId: string, enqueued: number): Promise<void> {
+  if (enqueued <= 0) return;
+  await prisma.coverageCampaign.update({
+    where: { id: campaignId },
+    data: { generatedCount: { increment: enqueued } },
+  });
+}
+
+/**
+ * Campagne à titres : valeur ABSOLUE, gardée sur le compteur lu. Deux passages simultanés visent
+ * les mêmes rangs ; un incrément relatif compterait double et des titres ne seraient jamais écrits.
+ */
+async function compterTitresEnfiles(
+  campaignId: string,
+  lu: number,
+  enqueued: number,
+): Promise<void> {
+  if (enqueued <= 0) return;
+  await prisma.coverageCampaign.updateMany({
+    where: { id: campaignId, generatedCount: lu },
+    data: { generatedCount: lu + enqueued },
+  });
+}
+
 async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void> {
   // Kill switch — lecture fail-SAFE (2026-08-15) : une erreur DB ne doit pas
   // « dé-geler » silencieusement un arrêt d'urgence en retombant sur le défaut
@@ -897,14 +1002,14 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
   // `createdAt` exclut du second comptage les jobs déjà comptés au premier ;
   // `requeuedTodayWhere` en exclut les jobs seulement CLOS ce jour (fantôme du
   // 2026-09-02 : un job clos à la main comptait comme une relance).
-  const { requeuedToday: requeuedTodayAll, consumedToday } =
+  const { requeuedToday: requeuedTodayAll, consumedToday: consommes } =
     await countConsumedToday(startOfDayParisGlobal);
+  // Les articles d'avant aujourd'hui en attente de budget passent avant la production neuve.
+  const reportes = await lireReportesBudget(startOfDayParisGlobal);
+  const consumedToday = consommes + reportes.total;
   // C2 (2026-11) : relecture obligatoire → plafond abaissé à ARTICLES_MAX_JOUR_DEFAUT (3).
   const politiquesRelecture = await readContentGenConfig<PolitiquesRelecture>("policies", {});
-  const capPerDay = plafondGenerationEffectif(
-    { maxPerDay: resolveCapPerDay(dailyCap) },
-    politiquesRelecture,
-  );
+  const capPerDay = plafondArticlesDuJour(dailyCap, politiquesRelecture);
   const allowedNow = computeCampaignTickBudget({
     dailyTarget: capPerDay,
     createdToday: consumedToday,
@@ -916,8 +1021,8 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
   // bridée à 3 par jour. Même enveloppe du jour, même courbe ; seule la bride de la relecture
   // obligatoire (qui ne la concerne pas) est levée, pour le plan seulement.
   const allowedPlan365 = computeCampaignTickBudget({
-    dailyTarget: plafondGenerationEffectif(
-      { maxPerDay: resolveCapPerDay(dailyCap) },
+    dailyTarget: plafondArticlesDuJour(
+      dailyCap,
       politiquesRelecture,
       publicationAutoPlan365Allumee(process.env),
     ),
@@ -949,10 +1054,22 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
       requeuedToday: requeuedTodayAll,
       globalRoom,
     });
-    const stuck = await sweepStuckJobs(genQueue, recovery, recoveryRoom);
+    // Les reportés en attente ont déjà leur place : ceux dont l'entrée est perdue reviennent en
+    // file sur ce qui reste du plafond après les articles consommés et ceux déjà commencés. Tout
+    // autre article figé est un article de plus : il respecte la déduction.
+    const stuck = await sweepStuckJobs(genQueue, recovery, recoveryRoom, {
+      ids: reportes.enAttente,
+      place: computeCampaignTickBudget({
+        dailyTarget: capPerDay,
+        createdToday: consommes + reportes.ecrits,
+        msSinceStartOfDay: msDepuisMinuitParis,
+        antiBurstEnabled: true,
+      }),
+    });
     recoveryRoom = Math.max(0, recoveryRoom - stuck.requeued);
-    globalRoom = Math.max(0, globalRoom - stuck.requeued);
-    const drained = await drainFailedJobs(genQueue, recovery, recoveryRoom);
+    globalRoom = Math.max(0, globalRoom - (stuck.requeued - (stuck.requeuedGardes ?? 0)));
+    // Les échecs relancés sont des articles de plus : eux respectent la déduction des reportés.
+    const drained = await drainFailedJobs(genQueue, recovery, Math.min(recoveryRoom, globalRoom));
     globalRoom = Math.max(0, globalRoom - drained.requeued);
     // La réinjection en boucle qualité ne consomme PAS le budget : elle ne
     // génère aucun contenu neuf, elle reprend l'évaluation d'un contenu déjà
@@ -1091,9 +1208,10 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
       where: { createdAt: { gte: startOfDayParis }, status: { not: "cancelled" } },
       _count: { _all: true },
     });
-    const createdTodayByType: Partial<Record<ContentType, number>> = {};
+    const createdTodayByType: Partial<Record<ContentType, number>> = { ...reportes.parType };
     for (const row of createdTodayRaw) {
-      createdTodayByType[row.contentType as ContentType] = row._count._all;
+      const type = row.contentType as ContentType;
+      createdTodayByType[type] = (createdTodayByType[type] ?? 0) + row._count._all;
     }
     perTypeDecisions = computeAntiBurstSchedule({
       targetByType: perTypeTargets,
@@ -1160,10 +1278,16 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
         );
         continue;
       }
-      await prisma.coverageCampaign.update({
-        where: { id: campaign.id },
+      // Conditionnelle : un ajout d'articles ou une pause arrivés depuis la lecture l'emportent.
+      const { count: close } = await prisma.coverageCampaign.updateMany({
+        where: {
+          id: campaign.id,
+          status: "running",
+          totalTargetCount: campaign.totalTargetCount,
+        },
         data: { status: "completed", completedAt: new Date() },
       });
+      if (close === 0) continue;
       // P1-17 fix audit opérationnel — alerte Telegram "Campagne terminée".
       try {
         const stats = await prisma.contentGenJob.aggregate({
@@ -1237,6 +1361,16 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
     }
     const toEnqueue = Math.min(perCampaignTick, remaining, globalRoom);
 
+    if (poidsBlogFromTitreSeul(campaign)) {
+      const n = await traiterCampagneATitres(campaign, toEnqueue, _job);
+      if (n !== null) {
+        totalEnqueued += n;
+        globalRoom = Math.max(0, globalRoom - n);
+        await compterTitresEnfiles(campaign.id, campaign.generatedCount, n);
+        continue;
+      }
+    }
+
     // F120 — vivier de mots-clés vide : un job blog_article de CETTE campagne a déjà été annulé
     // pour « vivier épuisé » depuis le début du jour de Paris. Un nouveau serait annulé aussitôt
     // (et la base se remplirait de lignes inutiles) : on n'en enfile plus jusqu'à demain.
@@ -1306,12 +1440,7 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
     // ville en cours retourne 0 ; l'ancien `toEnqueue` gonflait `generatedCount`
     // et marquait la campagne `completed` (remaining<=0) sans avoir atteint la
     // cible réelle. Skip l'update si rien n'a été produit (évite un write inutile).
-    if (enqueued > 0) {
-      await prisma.coverageCampaign.update({
-        where: { id: campaign.id },
-        data: { generatedCount: { increment: enqueued } },
-      });
-    }
+    await compterEnfiles(campaign.id, enqueued);
   }
 
   console.log(

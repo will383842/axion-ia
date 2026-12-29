@@ -8,6 +8,7 @@ import {
 } from "@/lib/commercial-application/reponse-entrante";
 import { dechiffrerParoleOuNull } from "@/lib/chiffrer-parole";
 import { decryptPii } from "@/lib/pii-crypto";
+import { porteUneEmpreinte } from "@/server/crm-sync/instantane-etape";
 import { lireLotsDe } from "@/features/apporteurs-reseau/challenge-recompenses";
 import { rappelGardeActif } from "@/server/equipe/demandes/rappel-garde";
 import { prisma } from "@/lib/prisma";
@@ -55,7 +56,7 @@ export interface FicheCrmProExport {
   readonly etat: "recue" | "envoi_tente";
   readonly recueLe: Date | null;
   readonly dernierEnvoiLe: Date | null;
-  /** Les informations transmises (les six clés de `crm-sync/instantane-apporteur.ts`). */
+  /** Les informations transmises (`crm-sync/instantane-apporteur.ts`, puis `instantane-etape.ts`). */
   readonly donnees: readonly string[];
 }
 
@@ -68,7 +69,16 @@ const DONNEES_TRANSMISES_AU_CRM: readonly string[] = [
   "date d'émission de l'envoi",
 ];
 
+/** Ajoutées quand le CRM a reçu la fiche de suivi par étape (ADR 0051 § m). */
+const DONNEES_DES_ETAPES: readonly string[] = [
+  "étape du parcours et sa date",
+  "empreinte codée de l'adresse e-mail",
+  "prénom et nom, s'ils ont été activés",
+];
+
 export interface ExportReseauApporteur {
+  /** Sa fiche de suivi « candidat » dans le CRM (avant tout contrat) ; absente sans envoi tenté. */
+  readonly ficheCandidatCrmPro?: FicheCrmProExport;
   readonly apporteur: null | {
     readonly prenom: string;
     readonly nom: string;
@@ -566,7 +576,13 @@ async function ficheCrmProDe(apporteurId: string): Promise<FicheCrmProExport | n
   const ligne = await Promise.resolve(
     prisma.crmReseauSynchro.findUnique({
       where: { apporteurId },
-      select: { acquitteLe: true, emisLe: true, dernierEssaiLe: true, dernierCode: true },
+      select: {
+        acquitteLe: true,
+        emisLe: true,
+        dernierEssaiLe: true,
+        dernierCode: true,
+        empreinte: true,
+      },
     }),
   ).catch((e: unknown) => {
     if (estTableAbsente(e)) return null; // table pas encore migrée (fenêtre app/worker)
@@ -578,7 +594,37 @@ async function ficheCrmProDe(apporteurId: string): Promise<FicheCrmProExport | n
     etat: ligne.acquitteLe || ligne.dernierCode === "200_ignore" ? "recue" : "envoi_tente",
     recueLe: ligne.acquitteLe,
     dernierEnvoiLe: ligne.dernierEssaiLe ?? ligne.emisLe,
-    donnees: DONNEES_TRANSMISES_AU_CRM,
+    donnees: porteUneEmpreinte(ligne.empreinte)
+      ? [...DONNEES_TRANSMISES_AU_CRM, ...DONNEES_DES_ETAPES]
+      : DONNEES_TRANSMISES_AU_CRM,
+  };
+}
+
+const DONNEES_DU_CANDIDAT: readonly string[] = [
+  "référence",
+  "étape du parcours et sa date",
+  "empreinte codée de l'adresse e-mail",
+  "prénom et nom, s'ils ont été activés",
+  "date d'émission de l'envoi",
+];
+
+/** La fiche candidat est retrouvée par l'empreinte de l'adresse, qu'il soit apporteur ou non. */
+async function ficheCandidatDe(empreinte: string): Promise<FicheCrmProExport | null> {
+  const ligne = await Promise.resolve(
+    prisma.crmReseauCandidatSynchro.findUnique({
+      where: { clePersonne: empreinte },
+      select: { acquitteLe: true, emisLe: true, dernierEssaiLe: true, dernierCode: true },
+    }),
+  ).catch((e: unknown) => {
+    if (estTableAbsente(e)) return null; // table pas encore migrée (fenêtre app/worker)
+    throw e;
+  });
+  if (!ligne || !(ligne.acquitteLe || ligne.dernierEssaiLe)) return null;
+  return {
+    etat: ligne.acquitteLe || ligne.dernierCode === "200_ignore" ? "recue" : "envoi_tente",
+    recueLe: ligne.acquitteLe,
+    dernierEnvoiLe: ligne.dernierEssaiLe ?? ligne.emisLe,
+    donnees: DONNEES_DU_CANDIDAT,
   };
 }
 
@@ -1186,7 +1232,9 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
   const maListe = a ? await listeDe(a.id) : [];
   const carnet = a ? await carnetDe(a.id) : [];
   const fichesCarnet = await fichesDeCarnetSur(empreinte);
+  const ficheCandidatCrmPro = await ficheCandidatDe(empreinte);
   return {
+    ...(ficheCandidatCrmPro ? { ficheCandidatCrmPro } : {}),
     ...(fichesCarnet.length > 0 ? { fichesCarnet } : {}),
     presentateurs,
     pageBrouillon: brouillon

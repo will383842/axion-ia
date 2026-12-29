@@ -9,6 +9,7 @@ const h = vi.hoisted(() => {
     suivis: [] as Ligne[],
     changements: [] as Ligne[],
     oppositions: [] as Ligne[],
+    interdites: [] as Ligne[],
     lectures: 0,
     erreur: null as unknown,
     /** Panne d'une seule des trois lectures de la mise à l'écart. */
@@ -55,6 +56,9 @@ const h = vi.hoisted(() => {
   const prisma = {
     apporteurReseau: {
       findMany: vi.fn(async (a: Record<string, unknown>) => {
+        // La lecture du caractère d'essai est la seule à demander la note interne.
+        if ((a["select"] as Record<string, true>)["noteInterne"])
+          return lireEcart("dossiers", etat.apporteurs, a, "id");
         if (!(a["select"] as Record<string, true>)["emailHash"])
           return lire(etat.apporteurs, a, "id");
         etat.empreintesLues += 1;
@@ -70,6 +74,12 @@ const h = vi.hoisted(() => {
       findMany: vi.fn(async (a: Record<string, unknown>) =>
         lireEcart("emailOpposition", etat.oppositions, a, "emailHash"),
       ),
+    },
+    empreinteInterdite: {
+      findMany: vi.fn(async () => {
+        if (etat.panne?.table === "empreinteInterdite") throw etat.panne.erreur;
+        return etat.interdites;
+      }),
     },
     apporteurResiliation: {
       findMany: vi.fn(async (a: Record<string, unknown>) =>
@@ -163,6 +173,7 @@ beforeEach(() => {
   h.etat.suivis = [];
   h.etat.changements = [];
   h.etat.oppositions = [];
+  h.etat.interdites = [];
   h.etat.lectures = 0;
   h.etat.erreur = null;
   h.etat.panne = null;
@@ -748,6 +759,13 @@ describe("demande d'effacement : l'apporteur est suspendu au CRM", () => {
     expect(corpsEnvoyes()[1]!["statut"]).toBe("suspendu");
   });
 
+  it("trace d'effacement non levée, sans marque : « suspendu », jamais « actif »", async () => {
+    await passage();
+    h.etat.interdites = [{ empreinte: empreinte(1) }];
+    await passage(HEURE);
+    expect(corpsEnvoyes()[1]!["statut"]).toBe("suspendu");
+  });
+
   it("changement seulement « a_confirmer » : l'ancienne empreinte n'est pas utilisée", async () => {
     await passage();
     h.etat.changements = [
@@ -769,9 +787,12 @@ describe("demande d'effacement : l'apporteur est suspendu au CRM", () => {
   });
 
   it.each(
-    ["apporteurReseau", "apporteurChangementEmail", "emailOpposition"].flatMap((table) =>
-      ["P2021", "P2022", "P1001"].map((code) => [table, code] as const),
-    ),
+    [
+      "apporteurReseau",
+      "apporteurChangementEmail",
+      "emailOpposition",
+      "empreinteInterdite",
+    ].flatMap((table) => ["P2021", "P2022", "P1001"].map((code) => [table, code] as const)),
   )("lecture de %s en échec (%s) : zéro appel, une alerte", async (table, code) => {
     await passage();
     fetchMock.mockClear();
@@ -801,5 +822,150 @@ describe("demande d'effacement : l'apporteur est suspendu au CRM", () => {
     expect(h.etat.empreintesLues).toBe(0);
     expect(h.prisma.emailOpposition.findMany).not.toHaveBeenCalled();
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("dossiers d'essai : jamais envoyés au CRM", () => {
+  const ESSAI = { noteInterne: "ESSAI recette 28/12 : dossier d'essai" };
+
+  it.each([
+    ["note posée par l'équipe", ESSAI],
+    ["SIREN de la Société", { siren: "108018631" }],
+    ["nom ESSAI et adresse +essai@", { nom: "ESSAI", email: "a+essai@exemple.invalid" }],
+  ])("%s : aucun envoi, aucun suivi créé", async (_cas, x) => {
+    h.etat.apporteurs = [apporteur(1, x), apporteur(2)];
+    await passage();
+    expect(corpsEnvoyes().map((c) => c["reference_externe"])).toEqual([`site:apporteur:${id(2)}`]);
+    expect(h.etat.suivis.map((s) => s["apporteurId"])).toEqual([id(2)]);
+  });
+
+  it("marqué essai après un acquittement : le retrait part, une seule fois", async () => {
+    await passage();
+    Object.assign(h.etat.apporteurs[0]!, ESSAI);
+    await passage(HEURE);
+    await passage(2 * HEURE);
+    await passage(9 * JOUR);
+    expect(corpsEnvoyes().map((c) => c["statut"])).toEqual(["actif", "termine"]);
+  });
+
+  it("marqué essai entre la préparation et l'envoi : rien ne part", async () => {
+    h.etat.apporteurs = [apporteur(1), apporteur(2)];
+    fetchMock.mockImplementationOnce(async () => {
+      Object.assign(h.etat.apporteurs[1]!, ESSAI);
+      return cree();
+    });
+    const bilan = await passage();
+    expect(bilan.envoyes).toBe(1);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(h.etat.suivis.map((s) => s["apporteurId"])).toEqual([id(1)]);
+  });
+
+  it("caractère d'essai illisible (lecture en échec) : rien ne part", async () => {
+    h.etat.panne = {
+      table: "dossiers",
+      erreur: Object.assign(new Error("panne"), { code: "P1001" }),
+    };
+    const bilan = await passage();
+    expect(bilan.arret).toBe("P1001");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("identité indéchiffrable : ni envoi ni retrait d'un dossier déjà acquitté", async () => {
+    await passage();
+    h.etat.apporteurs[0]!["nom"] = `enc:v2:${"0".repeat(24)}:00:${"0".repeat(32)}`;
+    const bilan = await passage(8 * JOUR);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(bilan.anomalies).toBe(1);
+  });
+});
+
+describe("dossier illisible : le retrait de droit part, jamais « actif »", () => {
+  const ILLISIBLE = `enc:v2:${"0".repeat(24)}:00:${"0".repeat(32)}`;
+  const abimer = () => {
+    h.etat.apporteurs[0]!["nom"] = ILLISIBLE;
+  };
+  const resilier = () => {
+    Object.assign(h.etat.apporteurs[0]!, {
+      statut: "resilie",
+      resilieAt: new Date("2026-12-20T10:00:00Z"),
+    });
+  };
+  const statuts = () => corpsEnvoyes().map((c) => c["statut"]);
+
+  it("demande d'effacement après un envoi : « suspendu » part", async () => {
+    await passage();
+    abimer();
+    h.etat.oppositions = [marque(empreinte(1))];
+    const bilan = await passage(HEURE);
+    expect(statuts()).toEqual(["actif", "suspendu"]);
+    expect(bilan.anomalies).toBe(1);
+  });
+
+  it("résiliation après un essai sans réponse : « termine » part", async () => {
+    fetchMock.mockRejectedValueOnce(new Error("coupure"));
+    await passage();
+    abimer();
+    resilier();
+    await passage(HEURE);
+    expect(statuts()).toEqual(["actif", "termine"]);
+  });
+
+  it("devenu illisible entre la préparation et l'envoi : « suspendu » part, pas « actif »", async () => {
+    h.etat.apporteurs = [apporteur(1), apporteur(2)];
+    await passage();
+    h.etat.oppositions = [marque(empreinte(2))];
+    h.etat.apporteurs[0]!["statutJuridique"] = "micro_entrepreneur";
+    fetchMock.mockClear().mockImplementationOnce(async () => {
+      for (const a of h.etat.apporteurs) a["nom"] = ILLISIBLE;
+      return cree();
+    });
+    // Le « suspendu » (2) passe avant ; (1), « actif » modifié, devient illisible entre-temps.
+    await passage(HEURE);
+    expect(statuts()).toEqual(["suspendu"]);
+
+    h.etat.apporteurs = [apporteur(1), apporteur(2)];
+    h.etat.suivis = [];
+    h.etat.oppositions = [];
+    await passage(2 * HEURE);
+    h.etat.oppositions = [marque(empreinte(1)), marque(empreinte(2))];
+    fetchMock.mockClear().mockImplementationOnce(async () => {
+      h.etat.apporteurs[1]!["nom"] = ILLISIBLE;
+      return cree();
+    });
+    await passage(3 * HEURE);
+    expect(statuts()).toEqual(["suspendu", "suspendu"]);
+  });
+
+  it("jamais tenté : rien ne part, même résilié", async () => {
+    abimer();
+    resilier();
+    await passage();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("dossier d'essai déjà tenté, sans accusé : retiré", () => {
+  const ESSAI = { noteInterne: "ESSAI recette 28/12 : dossier d'essai" };
+  const statuts = () => corpsEnvoyes().map((c) => c["statut"]);
+
+  it.each([
+    ["réponse perdue", () => Promise.reject(new Error("coupure"))],
+    ["réponse « ignoré »", async () => json(200, { ok: true, resultat: "ignore" })],
+  ])("%s puis marqué essai : « termine », une seule fois", async (_cas, premiere) => {
+    fetchMock.mockImplementationOnce(premiere);
+    await passage();
+    Object.assign(h.etat.apporteurs[0]!, ESSAI);
+    await passage(25 * HEURE);
+    await passage(26 * HEURE);
+    await passage(10 * JOUR);
+    expect(statuts()).toEqual(["actif", "termine"]);
+  });
+
+  it("vrai dossier tenté sans accusé puis sorti du réseau : rien de plus", async () => {
+    fetchMock.mockRejectedValueOnce(new Error("coupure"));
+    await passage();
+    h.etat.apporteurs[0]!["statut"] = "refuse";
+    await passage(HEURE);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });

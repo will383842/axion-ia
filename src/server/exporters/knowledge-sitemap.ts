@@ -64,7 +64,10 @@ function wherePublic(now: Date): Prisma.KnowledgeEntryWhereInput {
     status: "published",
     deletedAt: null,
     publishedAt: { lte: now },
-    AND: [{ OR: [{ embargoUntil: null }, { embargoUntil: { lte: now } }] }],
+    AND: [
+      { OR: [{ embargoUntil: null }, { embargoUntil: { lte: now } }] },
+      { OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] },
+    ],
   };
 }
 

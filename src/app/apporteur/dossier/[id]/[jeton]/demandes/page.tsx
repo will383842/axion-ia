@@ -12,6 +12,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { carnetOuvertPour } from "@/features/apporteurs-reseau/carnet/ouverture";
+import { lireDeclarables } from "@/features/apporteurs-reseau/demandes-declarables";
 import { JETON_EMPRUNT } from "@/features/apporteurs-reseau/emprunt/jeton-emprunt";
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
@@ -33,6 +34,7 @@ import { CaseRappelGarde } from "./CaseRappelGarde";
 import { avecGardes, existeDemandeAppel, gardeAllumee, rappelAppelAllume } from "./garde-lecture";
 import { fenetreRappelAllumee, lireDemandesPourEspace } from "./lecture";
 import { lireRefusDemande } from "./lecture-refus";
+import { RetourRappel } from "./RetourGeste";
 import { TEXTES_DEMANDES } from "./textes-demandes";
 import type { DemandeEspace } from "./types";
 import { VueDemandes } from "./VueDemandes";
@@ -120,6 +122,7 @@ export default async function DemandesPage({
         refus={refus}
         resultat={resultat}
         messageDisponible={messageDisponible}
+        declarables={await lireDeclarables(dossier.id, demandes)}
       />
     ); // V10 : interrupteur éteint = ce fichier tel quel
 
@@ -149,6 +152,8 @@ export default async function DemandesPage({
             messageDisponible={messageDisponible}
           />
         )}
+        {/* La réponse à côté de la case (l'adresse y mène), même si la lecture des demandes a échoué. */}
+        <RetourRappel lu={resultat} />
         {avecRappel ? (
           <div className="mt-6">
             <CaseRappelGarde id={dossier.id} jeton={jeton} coche={rappelCoche} />

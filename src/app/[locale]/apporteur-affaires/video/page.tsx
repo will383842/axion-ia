@@ -44,6 +44,7 @@ import { VslCta } from "@/components/lp/VslCta";
 import { TunnelFacebookShell } from "@/components/recrutement/TunnelFacebookShell";
 import { VslFormulaire } from "@/components/recrutement/VslFormulaire";
 import { VslVue } from "@/components/recrutement/VslVue";
+import { tauxMiseEnService } from "@/components/recrutement/landings/chiffres";
 import { COMMISSION_FORMATION_PAR_JOURNEE_EUR } from "@/content/pricing";
 import { COMMISSIONS_PUBLIQUES_AFFICHEES } from "@/content/recrutement/commission-publique";
 import {
@@ -110,7 +111,7 @@ export default async function Page({ params }: Props) {
   const montantPublic = COMMISSIONS_PUBLIQUES_AFFICHEES
     ? euros(COMMISSION_FORMATION_PAR_JOURNEE_EUR)
     : null;
-  const faq = faqVsl(montantPublic);
+  const faq = faqVsl(montantPublic, tauxMiseEnService());
   const commission = commissionVsl(montantPublic);
 
   // Le film n'apparaît QUE si ses deux fichiers existent : la page est livrable sans.
@@ -308,7 +309,7 @@ export default async function Page({ params }: Props) {
             <p className="text-fg font-semibold">{VSL_PREUVES.catalogue.titre}</p>
             <p className="mt-1 text-[15px]">
               <a
-                href="/fr/catalogue"
+                href="/fr/formations"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-terracotta-deep inline-flex min-h-11 items-center underline underline-offset-2"

@@ -37,6 +37,12 @@ import {
   messageDelaiDepasse,
 } from "../lib/delai-job";
 import { DelayedError, Queue, Worker, type Job, UnrecoverableError } from "bullmq";
+import {
+  avecMotifArret,
+  campagneArretee,
+  campagneFermee,
+  MOTIF_CAMPAGNE_FERMEE,
+} from "@/server/content-gen/campaigns/campagne-arretee";
 import { traiterChaineRelecture } from "@/server/content-gen/chaine/branchement/relecture-depot-io";
 import {
   NOM_TACHE_RELECTURE,
@@ -176,6 +182,10 @@ import { PLAFOND_COUT_ARTICLE_USD } from "@/server/content-gen/equipe/redacteur-
 import { enqueuePublish } from "@/server/content-gen/publication/enfiler-publication";
 import { reporterPourCoupeCircuit } from "./lib-pause-coupe-circuit";
 import { reporterBorne } from "./lib-report-borne";
+import { prendrePlaceArticle } from "./lib-place-article";
+import { MOTIF_PLAFOND_ARTICLES } from "@/server/content-gen/queue/plafond-articles-jour";
+import { motifReportBudget } from "@/server/content-gen/queue/motif-report-budget";
+import { PlafondMensuelError } from "@/server/content-gen/providers/plafond-mensuel-error";
 import {
   depenseDuJourParisUsd,
   plafondJourUsdEffectif,
@@ -184,6 +194,7 @@ import {
   depsParDefaut as depsAlerteParDefaut,
   leverBlocageJour,
   signalerBlocageJour,
+  signalerBudget,
   signalerSeuilJour,
 } from "@/server/content-gen/alertes-budget";
 import {
@@ -193,7 +204,11 @@ import {
 import { jourParis } from "@/server/content-gen/plan-365/jour";
 import { reserverPlafondJour } from "@/server/content-gen/queue/reports-et-reservation";
 import { portReservationJourReel } from "@/server/content-gen/queue/reservation-jour-io";
-import { sweepNeedsReviewSansFiche } from "@/server/content-gen/recovery/backlog-recovery";
+import {
+  estUnArticle,
+  sweepNeedsReviewSansFiche,
+} from "@/server/content-gen/recovery/backlog-recovery";
+import { libererIntentionsDeJobsEcartes } from "@/server/content-gen/porte-qualite-contexte-reel-io";
 import { equipeEnMarche } from "@/server/content-gen/equipe/pilotage";
 import { produireBrief } from "@/server/content-gen/equipe/strategie";
 import {
@@ -274,7 +289,7 @@ import {
   alertActualiteRecopiee,
 } from "@/server/content-gen/shared/content-gen-alerts";
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
-import type { ContentType, SearchIntent } from "../../../../prisma/generated/client";
+import type { ContentType, Prisma, SearchIntent } from "../../../../prisma/generated/client";
 // B.5 P1.5 — Rotation 747 keyword seeds.
 import {
   selectKeywordRich,
@@ -487,6 +502,10 @@ export interface ContentGenJobPayload {
    * donc les jobs déjà en file restent valides, et un worker plus ancien ignore ce champ.
    */
   readonly reports?: number;
+  /** Reports pour plafond du jour ou du mois : comptés à part, sans limite. OPTIONNEL : absent = 0. */
+  readonly reportsBudget?: number;
+  /** Relance à la main depuis la console : hors plafond d'articles du jour. OPTIONNEL. */
+  readonly lancementManuel?: boolean;
 }
 
 /**
@@ -906,6 +925,76 @@ async function processJobInterne(
     );
     return;
   }
+  // Campagne en pause, archivée ou annulée : statut relu AVANT tout appel payant (et à chaque
+  // nouvel essai ou report). Un article déjà en cours d'écriture finit.
+  //  - en pause : le job reste `queued`, sans essai compté ; le balayage le reprendra ;
+  //  - fermée (annulée ou archivée) : l'article déjà écrit revient à la relecture, sinon le job est
+  //    clos. Le texte en base n'est jamais effacé.
+  if (dbJob.campaignId) {
+    const campagne = await prisma.coverageCampaign.findUnique({
+      where: { id: dbJob.campaignId },
+      select: { status: true, archivedAt: true },
+    });
+    if (campagne && campagneArretee(campagne)) {
+      const fermee = campagneFermee(campagne);
+      const dejaEcrit = fermee && estUnArticle(dbJob.outputJsonRaw);
+      const ecriture: Prisma.ContentGenJobUpdateManyArgs = {
+        where: {
+          id: contentGenJobId,
+          startedAt: dbJob.startedAt,
+          status: { not: "cancelled" },
+        },
+        // `updatedAt` gardé hors clôture : rien n'a tourné ici, le plafond du jour ne doit pas le
+        // compter. Un article commencé aujourd'hui l'a déjà d'aujourd'hui, il reste compté.
+        data: !fermee
+          ? {
+              status: "queued",
+              errorMessage: avecMotifArret(dbJob.errorMessage),
+              completedAt: null,
+              updatedAt: dbJob.updatedAt,
+            }
+          : {
+              status: dejaEcrit ? "needs_review" : "cancelled",
+              errorMessage: MOTIF_CAMPAGNE_FERMEE,
+              completedAt: new Date(),
+              ...(dejaEcrit ? { updatedAt: dbJob.updatedAt } : {}),
+            },
+      };
+      // Article rendu à la relecture : statut et fiche ensemble. `updatedAt` étant gardé, un job de
+      // plus de 30 jours sans fiche ne serait plus rattrapé par `sweepNeedsReviewSansFiche`.
+      const { count } = dejaEcrit
+        ? await prisma.$transaction(async (tx) => {
+            const r = await tx.contentGenJob.updateMany(ecriture);
+            if (r.count > 0) {
+              await tx.reviewQueue.createMany({
+                data: [{ jobId: contentGenJobId, status: "pending" }],
+                skipDuplicates: true,
+              });
+            }
+            return r;
+          })
+        : await prisma.contentGenJob.updateMany(ecriture);
+      if (count === 0) return;
+      if (fermee) {
+        await rendreFicheSansEchec(contentGenJobId);
+        // Job clos sans article : le sujet réservé redevient libre.
+        if (!dejaEcrit) {
+          await libererIntentionsDeJobsEcartes([contentGenJobId]).catch(() => undefined);
+        }
+      }
+      await logStep(
+        contentGenJobId,
+        "validation",
+        !fermee
+          ? "Campagne en pause : article mis en attente"
+          : dejaEcrit
+            ? "Campagne annulée ou archivée : article déjà écrit, rendu à la relecture"
+            : "Campagne annulée ou archivée : génération close sans écriture",
+        { issue: fermee ? "campagne_fermee" : "campagne_arretee" },
+      );
+      return;
+    }
+  }
   // F130 — Refresh : l'article ne doit pas être écrit à la main, ni déjà en cours de régénération.
   // Placé APRÈS la sortie des jobs déjà sortis de la génération (un job published/needs_review ne
   // repasse jamais en failed), et AVANT la KB, la réservation de plafond et tout appel payant. Le job passe `failed`
@@ -994,6 +1083,32 @@ async function processJobInterne(
     await inscrireCoutJobAnnule(contentGenJobId, dbJob.startedAt);
     return;
   }
+  // Plafond d'ARTICLES du jour : une place par article de campagne, prise avant de réserver l'argent.
+  const placeArticle = await prendrePlaceArticle({
+    jobId: contentGenJobId,
+    campaignId: dbJob.campaignId,
+    data: job.data,
+    inputPayload: dbJob.inputPayload,
+    outputJsonRaw: dbJob.outputJsonRaw,
+    brouillonDejaPaye,
+  });
+  if (placeArticle.retenu) {
+    await logStep(contentGenJobId, "validation", placeArticle.message, {
+      issue: MOTIF_PLAFOND_ARTICLES,
+    });
+    await reporterBorne(job, {
+      contentGenJobId,
+      contentType,
+      campaignId: dbJob.campaignId,
+      motif: MOTIF_PLAFOND_ARTICLES,
+      jeton: dbJob.startedAt,
+      majLe: dbJob.updatedAt,
+    });
+    await inscrireCoutJobAnnule(contentGenJobId, dbJob.startedAt);
+    return;
+  }
+  // Vrai dès qu'un appel payant a pu partir : la place est alors gardée, même en échec.
+  let appelPayantPossible = false;
   const portReservation = portReservationJourReel();
   let reservationJourPosee = false;
   if (!brouillonDejaPaye) {
@@ -1020,6 +1135,8 @@ async function processJobInterne(
         issue: "plafond_jour",
         motif: verdictJour.motif,
       });
+      // Rien n'a commencé : la place d'article est rendue.
+      await placeArticle.rendre();
       // Lève quand il reporte ; s'il revient, le job est arrêté : son coût déjà payé est inscrit.
       await reporterBorne(job, {
         contentGenJobId,
@@ -1108,6 +1225,7 @@ async function processJobInterne(
       const dedup = await checkDedup({
         title,
         excludeJobId: contentGenJobId,
+        ...(dbJob.qualityImprovementAttempts > 0 ? { reecritDepuis: dbJob.createdAt } : {}),
         ...(typeof inputPayload["primaryKeyword"] === "string"
           ? { primaryKeyword: inputPayload["primaryKeyword"] }
           : {}),
@@ -1590,6 +1708,7 @@ async function processJobInterne(
     const constituerPhaseA = async (): Promise<{ coutUsd: number; detail?: string }> => {
       // Hors du try : l'annulation ne doit pas être convertie en « dossier indisponible ».
       await leverSiAnnule(contentGenJobId, jeton);
+      appelPayantPossible = true;
       // Relance : le dossier qui a servi à la vérification payée est repris. Un dossier neuf serait
       // payé une seconde fois et changerait l'empreinte, donc ferait aussi repayer la vérification.
       if (verificationPayee?.dossier) {
@@ -1706,6 +1825,7 @@ async function processJobInterne(
     const retirerPlafondJob = inscrirePlafondJob(contentGenJobId, async () => {
       await leverSiAnnule(contentGenJobId, jeton);
       if (suiviEquipe) await suiviEquipe.verifierPlafond("appel du routeur");
+      appelPayantPossible = true;
     });
     cleanupPlafondJob = retirerPlafondJob;
     let briefEquipe: Brief | undefined;
@@ -1806,6 +1926,7 @@ async function processJobInterne(
                   } as unknown as Brief),
               }
             : (await leverSiAnnule(contentGenJobId, jeton),
+              (appelPayantPossible = true),
               produireBrief(
                 {
                   jobId: contentGenJobId,
@@ -1920,6 +2041,7 @@ async function processJobInterne(
     };
     const genererArticle = async (feedbackRenvoi?: string): Promise<GeneratorOutput> => {
       await leverSiAnnule(contentGenJobId, jeton);
+      appelPayantPossible = true;
       // Demande humaine sur un type corrigeable : correction ciblée, tous les contrôles en aval
       // rejouent sur le texte corrigé. Tout autre cas : `generator.generate`, arguments inchangés.
       if (
@@ -2018,6 +2140,7 @@ async function processJobInterne(
     let brouillonASauvegarder = false;
     if (parChaine && sujetChaine) {
       await leverSiAnnule(contentGenJobId, jeton);
+      appelPayantPossible = true;
       const r = await produireParChaine({
         jobId: contentGenJobId,
         contentType,
@@ -3826,6 +3949,7 @@ async function processJobInterne(
     if (etat === "relance") {
       // Relance : verrou et réservation ont la même clé (`jobId`), la nouvelle exécution les tient.
       reservationJourPosee = false;
+      appelPayantPossible = true;
       return;
     }
     if (etat === "annule") {
@@ -3856,15 +3980,17 @@ async function processJobInterne(
       await compterDepenseArret().catch(() => undefined);
       return;
     }
-    // R3 — plafond Claude du jour ou du mois atteint : JAMAIS un échec définitif. Le brouillon déjà
-    // payé est sauvé, le job repasse `queued` et est reporté (borné, étalé, avec alerte) : ni l'argent
-    // dépensé n'est perdu, ni l'article ne reste en `needs_review` ou `failed` pour toujours.
-    if (
-      err instanceof Error &&
-      err.name === "BlogClaudeRefusError" &&
-      ((err as { code?: unknown }).code === "plafond_jour" ||
-        (err as { code?: unknown }).code === "plafond_mois")
-    ) {
+    // R3 — plafond du jour ou du mois atteint (Claude, réserve Qualiopi, plafond mensuel d'un
+    // fournisseur) : JAMAIS un échec définitif. Le brouillon déjà payé est sauvé, le job repasse
+    // `queued` et est reporté (sans limite, étalé, avec alerte) : ni l'argent dépensé n'est perdu,
+    // ni l'article ne reste en `needs_review` ou `failed` pour toujours.
+    const motifBudget = motifReportBudget(err);
+    if (motifBudget !== null) {
+      const message = err instanceof Error ? err.message : String(err);
+      // Refus Claude au mois : bannière de la console. Le plafond d'un fournisseur a déjà la sienne.
+      if (motifBudget === "plafond_mois" && !(err instanceof PlafondMensuelError)) {
+        await signalerBudget({ budget: "blog_mois", niveau: "bloque" }).catch(() => undefined);
+      }
       if (sortieEcrite !== undefined) {
         await sauvegarderBrouillon(
           prisma,
@@ -3875,8 +4001,8 @@ async function processJobInterne(
           { ...clesPhotoDuBrouillon(photoBrouillon), ...clesVerificationPayee() },
         );
       }
-      await logStep(contentGenJobId, "validation", `${err.message} — report, brouillon conservé`, {
-        issue: (err as { code?: string }).code ?? "plafond_claude",
+      await logStep(contentGenJobId, "validation", `${message} — report, brouillon conservé`, {
+        issue: motifBudget,
       }).catch(() => undefined);
       // Dépense de cette exécution comptée avant le report (une seule fois : drapeau interne).
       await compterDepenseArret().catch(() => undefined);
@@ -3884,7 +4010,7 @@ async function processJobInterne(
         contentGenJobId,
         contentType,
         campaignId: dbJob.campaignId,
-        motif: String((err as { code?: unknown }).code),
+        motif: motifBudget,
         jeton,
         ...(relacherVerrouMotCle ? { apresArret: relacherVerrouMotCle } : {}),
       });
@@ -3975,6 +4101,8 @@ async function processJobInterne(
     cleanupPlafondJob?.();
     // R6 — réservation du jour relâchée : la dépense réelle est désormais au registre.
     if (reservationJourPosee) await portReservation.liberer(contentGenJobId).catch(() => undefined);
+    // Arrêté avant tout appel payant (annulation, doublon, erreur) : la place d'article est rendue.
+    if (!appelPayantPossible) await placeArticle.rendre();
   }
 }
 

@@ -63,7 +63,7 @@ export default async function ModelesEmailsPage({
     <AdminPageShell width="wide">
       <AdminPageHeader
         title="E-mails envoyés aux apporteurs et aux entreprises présentées"
-        description="Réécrivez l'objet et le texte des e-mails envoyés aux apporteurs. Variables selon l'e-mail : {prenom}, {entreprise}, {date}, {motif}, {personne}, {apporteur}, et {lien} (le bouton, Kbis seulement). Elles sont remplacées à l'envoi par les vraies valeurs ; les relances (rappels du dossier, relance Kbis) gardent leur texte d'origine, et le mot personnel saisi à l'envoi s'ajoute après le texte. Le « Bonjour », la signature et le pied de page restent en place."
+        description="Réécrivez l'objet et le texte des e-mails envoyés aux apporteurs. Variables selon l'e-mail : {prenom}, {entreprise}, {date}, {motif}, {personne}, {apporteur}, et {lien} (le bouton, Kbis seulement). Elles sont remplacées à l'envoi par les vraies valeurs ; les relances (rappels du dossier, relance Kbis) gardent leur texte d'origine, et le mot personnel saisi à l'envoi s'ajoute après le texte. Le « Bonjour », la signature et le pied de page restent en place. Les autres e-mails (virement, avenant, relevé…) ne se modifient pas ici."
       />
       <ModelesEmails modeles={modeles} />
       <ModelesChangementAdresse apercus={apercusChangementAdresse} />

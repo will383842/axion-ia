@@ -7,7 +7,7 @@
 @media (min-width: 900px) { .p27 .pr-hero { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--s-8); } }
 .p27 .pr-surtitre {
   display: inline-block; margin: 0 0 var(--s-2); padding: 0.4rem 1rem; border-radius: var(--radius-pill);
-  background: var(--color-terracotta-soft); color: var(--color-terracotta-deep); font-weight: 700; font-size: var(--fs-small);
+  background: var(--color-paper); border: 1px solid var(--color-sand-deep); color: var(--color-terracotta-deep); font-weight: 700; font-size: var(--fs-small);
 }
 .p27 .pr-lead { margin: var(--s-3) 0 0; max-width: 46ch; font-weight: 600; color: var(--color-fg-soft); }
 .p27 .pr-act { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: var(--s-4); }
@@ -52,7 +52,7 @@
 .p27 .pr-fait .ic svg { width: 28px; height: 28px; }
 .p27 .pr-fait b { display: block; font-size: clamp(1.25rem, 1rem + 1.2vw, 1.875rem); line-height: 1.1; overflow-wrap: anywhere; }
 .p27 .pr-fait span.t { font-size: var(--fs-small); color: var(--color-fg-muted); }
-.p27 .pr-fait.fort { background: var(--color-mocha); color: var(--color-mocha-fg); border-color: var(--color-mocha); }
+.p27 .pr-fait.fort { background: var(--color-ink); color: var(--color-mocha-fg); border-color: var(--color-ink); }
 .p27 .pr-fait.fort .ic { background: var(--color-pep-safran); color: var(--color-ink); }
 .p27 .pr-fait.fort span.t { color: var(--color-mocha-fg-muted); }
 
@@ -112,10 +112,6 @@
 /* FAQ locale (réponses avec liens) */
 .p27 .pr-faq-w { max-width: 78ch; }
 @media (min-width: 1100px) { .p27 .pr-faq-g { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--s-6); align-items: start; } .p27 .pr-faq-g .pr-faq-w { justify-self: end; width: 100%; } }
-.p27 .pr-faq-w summary { justify-content: space-between; gap: var(--s-2); font-weight: 700; list-style: none; }
-.p27 .pr-faq-w summary::-webkit-details-marker { display: none; }
-.p27 .pr-faq-w summary::after { content: ""; flex: none; width: 9px; height: 9px; margin: -4px 4px 0; border-right: 2px solid var(--color-terracotta); border-bottom: 2px solid var(--color-terracotta); transform: rotate(45deg); }
-.p27 .pr-faq-w details[open] > summary::after { margin-top: 4px; transform: rotate(-135deg); }
 
 /* Logos */
 .p27 .pr-logos { display: grid; gap: var(--s-3); }
@@ -237,7 +233,7 @@
 .p27 .pv-logo img { display: block; width: min(180px, 90%); height: auto; }
 /* Même poids que `.pr-preuves .pv` : sinon son `display: block` gagne et étiquette et titre se collent sur une ligne. */
 .p27 .pr-preuves .pv-com { display: flex; flex-direction: column; gap: 4px; padding: 16px; text-decoration: none; color: var(--color-fg); min-height: 96px; justify-content: center; }
-.p27 .pr-preuves .pv-com { background: var(--color-mocha); color: var(--color-mocha-fg); border-color: var(--color-mocha); }
+.p27 .pr-preuves .pv-com { background: var(--color-ink); color: var(--color-mocha-fg); border-color: var(--color-ink); }
 .p27 .pv-k { font-weight: 800; line-height: 1.2; color: var(--color-pep-safran); }
 .p27 .pv-com b { font-size: clamp(1.25rem, 1.05rem + 1vw, 1.625rem); line-height: 1.15; font-weight: 800; max-width: 100%; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: break-word; }
 /* À 320 px la tuile est plus étroite que « Lancement » : marges de côté réduites pour que le mot tienne entier. */
@@ -317,3 +313,19 @@
 .p27 .pr-com h3, .p27 .pr-txt h3, .p27 .pr-formulaire h3 { font-weight: 800; letter-spacing: -0.02em; }
 .p27 .pr-com h3, .p27 .pr-paru .pr-sujet, .p27 .pr-txt h3, .p27 .pr-cit p, .p27 .pr-lead, .p27 .pr-bio, .p27 .pr-com p, .p27 .pr-final p { text-wrap: pretty; }
 .p27 .pr-preuves a.pv:hover { border-color: var(--color-terracotta); }
+
+/* Harmonie avec l'accueil (28/12/2026) : héros en dégradé vers le pêche, barre orange (comme les pages légales). */
+.p27[data-page="presse"] > .p27-sec:has(.pr-hero) {
+  background: linear-gradient(180deg, var(--color-bg) 0%, var(--color-bg) 38%, var(--color-terracotta-soft) 100%);
+  box-shadow: inset 0 -10px 0 var(--color-terracotta), inset 0 -13px 0 var(--color-pep-mandarine);
+}
+/* Cartes sur fond clair : ombre légère de l'accueil. */
+.p27 :is(.pr-fait:not(.fort), .pr-com, .pr-cit, .pr-paru, .pr-txt) {
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--color-mocha) 6%, transparent), 0 10px 30px -14px color-mix(in srgb, var(--color-mocha) 22%, transparent);
+}
+/* Bandes encre : titre safran (maquette), mot d'accent en jaune clair. */
+.p27[data-page="presse"] .p27-sec--encre .p27-h--2 { color: var(--color-pep-safran); }
+.p27[data-page="presse"] .p27-sec--encre .p27-h--2 .p27-acc { color: var(--color-pep-jaune-clair); }
+/* Appel final « Nous écrire » : mêmes couleurs que le bandeau de nuit, sans immeuble . */
+.p27 .p27-sec--encre .pr-final .p27-btn { background: var(--color-mocha-fg); color: var(--color-terracotta-deep); }
+.p27 .p27-sec--encre .pr-final .p27-btn:hover { background: var(--color-paper); }

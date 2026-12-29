@@ -286,25 +286,10 @@ function Champs({
           </button>
         </div>
       </fieldset>
-      <details className="rounded-lg border p-3">
-        <summary className="font-semibold">Présentation (facultatif)</summary>
-        <div className="mt-2 grid grid-cols-1 gap-[var(--space-admin-4)] md:grid-cols-2 [&>*]:min-w-0">
-          <AdminFormField label="Thème" name="theme" type="text" defaultValue={v("theme")} />
-          <AdminFormField label="Saison" name="saison" type="text" defaultValue={v("saison")} />
-          <AdminFormField
-            label="Famille de couleur"
-            name="couleurFamille"
-            type="text"
-            defaultValue={v("couleurFamille")}
-          />
-          <AdminFormField
-            label="Phrase d'accroche"
-            name="accrocheEmail"
-            type="text"
-            defaultValue={v("accrocheEmail")}
-          />
-        </div>
-      </details>
+      {/* Thème, saison, couleur, accroche : montrés à personne, donc plus demandés (F-M8). */}
+      {(["theme", "saison", "couleurFamille", "accrocheEmail"] as const).map((n) => (
+        <input key={n} type="hidden" name={n} defaultValue={v(n)} />
+      ))}
       <AdminFormField
         label="Règlement"
         name="reglement"

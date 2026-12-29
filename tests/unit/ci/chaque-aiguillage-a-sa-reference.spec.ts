@@ -56,11 +56,13 @@ const REFERENCES: Record<string, { spec: string; refs: string[] }[]> = {
   ],
   [`${J}/not-found.tsx`]: [acces],
   [`${J}/aide/page.tsx`]: [compte("aide")],
+  [`${J}/challenge/page.tsx`]: [activite("challenge-vide", "challenge")],
   [`${J}/commissions/page.tsx`]: [compte("grille")],
   [`${J}/demandes/page.tsx`]: [
     lot("demandes", "demandes-vide", "demandes-ancien-regime", "demandes-appel", "demandes-offre"),
   ],
   [`${J}/documents/page.tsx`]: [compte("documents", "documents-avenant-accepte")],
+  [`${J}/ma-page/demandes-contact/page.tsx`]: [compte("demandes-contact")],
   [`${J}/entreprises/page.tsx`]: [
     {
       spec: `${T}/entreprises-eteint-ds6.spec.tsx`,
@@ -89,6 +91,10 @@ const REFERENCES: Record<string, { spec: string; refs: string[] }[]> = {
   [`${J}/photo/page.tsx`]: [activite("photo")],
   [`${J}/photo/recentes/page.tsx`]: [activite("photo-recentes")],
   [`${J}/stats/page.tsx`]: [activite("stats-vide", "stats")],
+  // 2-H5b : page hors du chemin à jeton, aiguillée elle aussi.
+  [`${APP}/compte/[demande]/[signature]/page.tsx`]: [
+    lot("lien-compte", "lien-compte-mort", "lien-compte-confirmer", "lien-compte-bloquer"),
+  ],
   [`${J}/supports/page.tsx`]: [
     {
       spec: `${J}/supports/page-v10-eteint-identique.spec.tsx`,
@@ -97,6 +103,9 @@ const REFERENCES: Record<string, { spec: string; refs: string[] }[]> = {
       ),
     },
     lot("supports-complements", "supports-affiche"),
+  ],
+  [`${J}/supports/kit-reseaux/page.tsx`]: [
+    activite("kit-indisponible", "kit-sans-accord", "kit-sans-page"),
   ],
 };
 
@@ -109,10 +118,6 @@ const SANS_AIGUILLAGE: Record<string, { spec: string; refs: string[] }[]> = {
   [`${J}/avenant-appel/page.tsx`]: [avenant("avenant-appel")],
   [`${J}/avenant-page/page.tsx`]: [avenant("avenant-page")],
   [`${J}/outils/page.tsx`]: [compte("outils-sans-page", "outils-avec-page")],
-  [`${J}/supports/kit-reseaux/page.tsx`]: [
-    activite("kit-indisponible", "kit-sans-accord", "kit-sans-page"),
-  ],
-  [`${J}/challenge/page.tsx`]: [activite("challenge-vide", "challenge")],
 };
 
 /** Les fichiers importés par une source, en chemins du dépôt (sans extension). */

@@ -37,8 +37,8 @@ describe("OngletsCommissions", () => {
         s,
       ).toHaveLength(1);
     }
-    expect(h).toMatch(/<a[^>]*aria-current="page"[^>]*>[^]*?À verser \(Dues\)/);
-    expect(h).toContain("Suspendues (Attente vigilance)");
+    expect(h).toMatch(/<a[^>]*aria-current="page"[^>]*>[^]*?À verser/);
+    expect(h).toContain("Attend les pièces URSSAF");
   });
 
   it("« Autres » nomme Reprises, Annulées et Retenues, avec le compte de chacune", () => {

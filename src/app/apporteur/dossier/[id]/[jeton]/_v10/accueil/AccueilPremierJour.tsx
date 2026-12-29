@@ -10,14 +10,12 @@ import type { ReactNode } from "react";
 import { LienInerte } from "../../_vues/LienInerte";
 import { ACCUEIL } from "../../_vues/textes-accueil";
 import { lienDocument, lienOnglet, type ContexteEspace } from "../../_vues/contexte";
-import { BoutonPrincipal } from "../blocs/BoutonPrincipal";
-import { Carte } from "../blocs/Carte";
-import { EnTeteSection } from "../blocs/EnTeteSection";
+import { Bloc } from "../blocs/Bloc";
+import { Vitrine } from "../blocs/dessins";
+import { Case, Mosaique } from "../blocs/Mosaique";
 import { Icone, type NomIcone } from "../icones";
 import { TEXTES_ACCUEIL_V10 as T } from "../textes-v10/accueil";
 
-const LIEN_SECONDAIRE =
-  "bg-paper border-border focus-visible:outline-terracotta inline-flex min-h-[48px] items-center gap-2 rounded-full border px-5 text-[18px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid";
 const LIEN_LIGNE =
   "text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] items-center gap-2 text-[18px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid";
 
@@ -41,6 +39,40 @@ function CourbePointillee() {
   );
 }
 
+/** La tête du premier jour : la vitrine, puis « Déclarer ma première entreprise ». Tout en haut de l'écran. */
+export function TetePremierJour({ contexte }: { contexte: ContexteEspace }) {
+  const hrefDeclarer = lienDocument(contexte, "/entreprises#declarer");
+  return (
+    <div className="mt-4">
+      <Mosaique>
+        <Case largeur={8}>
+          <Bloc fond="encre" decor={<Vitrine />} className="min-h-[132px] justify-end">
+            <p className="max-w-[55%] leading-relaxed">{T.aVotreRythme}</p>
+          </Bloc>
+        </Case>
+        <Case largeur={4}>
+          {hrefDeclarer ? (
+            <Bloc fond="safran" href={hrefDeclarer} className="min-h-[132px]">
+              <span className="text-[length:var(--sb-carte)] leading-tight font-extrabold">
+                {T.declarerPremiere}
+              </span>
+              <span className="bg-mocha grid size-12 place-items-center rounded-full text-[var(--color-pep-safran)]">
+                <Icone nom="declarer" taille={24} />
+              </span>
+            </Bloc>
+          ) : (
+            <Bloc fond="sable">
+              <p className="font-bold">
+                <LienInerte texte={T.declarerPremiere} />
+              </p>
+            </Bloc>
+          )}
+        </Case>
+      </Mosaique>
+    </div>
+  );
+}
+
 export function AccueilPremierJour({
   contexte,
   fiche,
@@ -48,6 +80,7 @@ export function AccueilPremierJour({
   affiche,
   carteBienDemarrer = null,
   premiersPas = null,
+  sansActiviteVide = false,
 }: {
   contexte: ContexteEspace;
   /** La fiche Journée IA est proposée (interrupteur des fiches allumé). */
@@ -59,6 +92,8 @@ export function AccueilPremierJour({
   carteBienDemarrer?: ReactNode;
   /** La carte « Premiers pas » de la personne (lot 5-E7) ; absente tant qu'elle n'a pas commencé. */
   premiersPas?: ReactNode;
+  /** Un versement est déjà montré : on ne dit pas que l'activité « apparaîtra ». */
+  sansActiviteVide?: boolean;
 }) {
   const hrefFiche = lienDocument(contexte, "/supports/fiche/journee-ia/pdf");
   const hrefCarte = lienDocument(contexte, "/supports/carte/pdf?format=complet&dl=1");
@@ -90,49 +125,43 @@ export function AccueilPremierJour({
       {carteBienDemarrer}
       {premiersPas}
 
-      <section className="mt-4">
-        <EnTeteSection titre={T.raccourcisPremierJourTitre} />
-        <ul className="mt-3 flex flex-wrap gap-3">
-          {raccourcisSecondaires.map((r) => (
-            <li key={r.cle}>
-              {r.href ? (
-                <a href={r.href} className={LIEN_SECONDAIRE}>
-                  <Icone nom={r.icone} taille={22} />
-                  {r.libelle}
-                </a>
-              ) : (
-                <p className="inline-flex min-h-[48px] items-center text-[18px] font-semibold">
-                  <LienInerte texte={r.libelle} />
-                </p>
-              )}
-            </li>
-          ))}
-        </ul>
-        <div className="mt-3">
-          {hrefDeclarer ? (
-            <BoutonPrincipal href={hrefDeclarer} className="w-full md:w-auto">
-              <Icone nom="declarer" taille={22} />
-              {T.declarerPremiere}
-            </BoutonPrincipal>
-          ) : (
-            <p className="text-[18px] font-bold">
-              <LienInerte texte={T.declarerPremiere} />
-            </p>
-          )}
-        </div>
-      </section>
+      {raccourcisSecondaires.length === 0 ? null : (
+        <section className="mt-3.5">
+          <h2 className="text-[length:var(--sb-carte)] font-extrabold">
+            {T.raccourcisPremierJourTitre}
+          </h2>
+          <ul className="mt-3 grid gap-3.5 sm:grid-cols-2">
+            {raccourcisSecondaires.map((r, i) => (
+              <li key={r.cle} className="flex">
+                <Bloc
+                  fond={i === 0 ? "pechevif" : "sable"}
+                  href={r.href ?? undefined}
+                  className="min-h-[112px] w-full"
+                >
+                  <Icone nom={r.icone} taille={28} />
+                  <span className="mt-auto font-extrabold">
+                    {r.href ? r.libelle : <LienInerte texte={r.libelle} />}
+                  </span>
+                </Bloc>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
-      <section className="mt-8" data-activite-vide="">
-        <EnTeteSection titre={T.activiteVideTitre} />
-        <Carte className="mt-3 flex flex-col items-start gap-4">
-          <CourbePointillee />
-          <p className="text-fg text-[18px] leading-relaxed">{T.activiteVidePhrase}</p>
-        </Carte>
-      </section>
+      {sansActiviteVide ? null : (
+        <section className="mt-3.5" data-activite-vide="">
+          <div className="sb-bloc" data-fond="blanc">
+            <h2 className="font-extrabold">{T.activiteVideTitre}</h2>
+            <CourbePointillee />
+            <p className="leading-relaxed">{T.activiteVidePhrase}</p>
+          </div>
+        </section>
+      )}
 
-      <section className="mt-8" data-premier-jour-liens="">
-        <EnTeteSection titre={ACCUEIL.jourTitre} />
-        <Carte className="mt-3">
+      <section className="mt-3.5" data-premier-jour-liens="">
+        <div className="sb-bloc" data-fond="peche">
+          <h2 className="font-extrabold">{ACCUEIL.jourTitre}</h2>
           <ol className="grid gap-1">
             <li>
               {hrefGuide ? (
@@ -164,7 +193,7 @@ export function AccueilPremierJour({
               )}
             </li>
           </ol>
-        </Carte>
+        </div>
       </section>
     </div>
   );

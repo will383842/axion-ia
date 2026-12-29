@@ -285,7 +285,7 @@ export async function CorpsKitMedia2027() {
       </Section>
 
       {/* 7. Contact : le formulaire du site (provenance « presse »), l'adresse en toutes lettres */}
-      <Section fond="mocha" id="contact" etiquette="t-contact">
+      <Section fond="encre" id="contact" etiquette="t-contact">
         <span id="presse-form" />
         <Titre niveau={2} id="t-contact" texte={TITRE_CONTACT} />
         <div className="pr-contact">
@@ -320,7 +320,7 @@ export async function CorpsKitMedia2027() {
           <Titre niveau={2} id="t-final" texte={APPEL_FINAL_KIT.titre} />
           <p>{APPEL_FINAL_KIT.appui}</p>
           <div className="pr-act">
-            <Link className="p27-btn" href={`/fr${CHEMIN}`} prefetch={false}>
+            <Link className="pr-btn2" href={`/fr${CHEMIN}`} prefetch={false}>
               Retour à la salle de presse
             </Link>
           </div>

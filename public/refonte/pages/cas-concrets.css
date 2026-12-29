@@ -67,8 +67,6 @@
 .p27 .ch-hero .p27-h--1 {
   margin: 0;
   max-width: 15ch;
-  font-size: clamp(2rem, 1rem + 4.4vw, 4.6rem);
-  line-height: 1;
 }
 .p27 .ch-appui {
   margin: var(--s-2) 0 0;
@@ -267,7 +265,7 @@
 .p27 .ch-entete .p27-h--1 {
   margin: var(--s-2) 0 0;
   max-width: 24ch;
-  font-size: clamp(1.75rem, 1rem + 3vw, 3.25rem);
+  font-size: var(--fs-h1-long);
 }
 
 /* Réponse courte */

@@ -20,6 +20,8 @@ const morceau = (n: number) => ({
 });
 const VERDICT = { id: 1, name: "Gate A · couverture", conclusion: "success", steps: [] };
 const MORCEAUX = Array.from({ length: TOTAL }, (_, i) => morceau(i + 1));
+const CI_FINIE = { workflow_runs: [{ id: 77, status: "completed" }] };
+const CI_EN_COURS = { workflow_runs: [{ id: 77, status: "in_progress" }] };
 const journal = (sha: string) =>
   [
     "2026-12-27T19:31:40Z [command]/usr/bin/git log -1 --format=%H",
@@ -27,6 +29,8 @@ const journal = (sha: string) =>
     // Ce qu'un test pourrait écrire ensuite ne compte pas : seul le premier `git log -1` est lu.
     "2026-12-27T19:40:00Z [command]/usr/bin/git log -1 --format=%H",
     `2026-12-27T19:40:00Z ${MAIN}`,
+    // Un vrai journal est en couleurs : gh le refuse sans `--allow-escape-sequences`.
+    "2026-12-27T19:41:00Z \x1b[32mok\x1b[39m",
     "",
   ].join("\r\n");
 
@@ -38,14 +42,19 @@ function joue(o: {
   commitDuMorceau3?: string;
   verts?: unknown;
   event?: string;
+  /** Réponse de la liste des CI de la PR (défaut : une CI terminée). */
+  runs?: unknown;
 }) {
   const routes: Route[] = [
     ["main-tests-unitaires\\.yml/runs", o.verts === undefined ? { total_count: 0 } : o.verts],
     [`git/commits/${MAIN}`, { tree: { sha: ARBRE } }],
     [`git/commits/${FUSION}`, { tree: { sha: o.arbreTeste ?? ARBRE } }],
     [`commits/${MAIN}/pulls`, [{ head: { sha: TETE } }]],
-    ["ci\\.yml/runs\\?head_sha=", { workflow_runs: [{ id: 77, status: "completed" }] }],
+    ["ci\\.yml/runs\\?head_sha=", o.runs ?? CI_FINIE],
     ["runs/77/jobs", o.jobs === null ? null : { jobs: o.jobs ?? [VERDICT, ...MORCEAUX] }],
+    // CI 79 : cinq morceaux verts, mais journaux illisibles.
+    ["runs/79/jobs", { jobs: [VERDICT, ...MORCEAUX.map((m) => ({ ...m, id: m.id + 900 }))] }],
+    ["jobs/9\\d\\d/logs", null],
     [`git/commits/${AUTRE}`, { tree: { sha: AUTRE } }],
     ["jobs/13/logs", journal(o.commitDuMorceau3 ?? FUSION!)],
     ["jobs/\\d+/logs", o.journal === undefined ? journal(FUSION!) : o.journal],
@@ -60,6 +69,7 @@ function joue(o: {
     GITHUB_SERVER_URL: "https://github.com",
     GITHUB_SHA: MAIN!,
     GITHUB_EVENT_NAME: o.event ?? "push",
+    PAUSE_RELECTURE_S: "0",
   });
 }
 
@@ -114,6 +124,53 @@ describe("deja-teste : la preuve par l'arbre", () => {
     expect(r.code, r.journal).toBe(0);
     expect(r.sorties.a_tester).toBe("true");
     expect(r.resume).toBe("");
+  });
+
+  const lecturesDesRuns = (r: ReturnType<typeof joue>) =>
+    r.appels.filter((a) => a.includes("ci.yml/runs")).length;
+
+  it("CI absente de la liste, puis présente : relu, et on saute", () => {
+    const r = joue({ runs: { successives: [{ workflow_runs: [] }, CI_FINIE] } });
+    expect(r.code, r.journal).toBe(0);
+    expect(r.sorties.a_tester).toBe("false");
+    expect(lecturesDesRuns(r)).toBe(2);
+  });
+
+  it("CI encore dite en cours, mais cinq morceaux et verdict verts : on saute dès la première lecture", () => {
+    const r = joue({ runs: CI_EN_COURS });
+    expect(r.code, r.journal).toBe(0);
+    expect(r.sorties.a_tester).toBe("false");
+    expect(lecturesDesRuns(r)).toBe(1);
+  });
+
+  it.each([
+    ["un morceau pas fini", avec(2, { conclusion: null })],
+    ["verdict pas rendu", [{ ...VERDICT, conclusion: null }, ...MORCEAUX]],
+  ])("CI en cours, %s : trois lectures, la raison au journal, et on teste", (_nom, jobs) => {
+    const r = joue({ runs: CI_EN_COURS, jobs });
+    expect(r.code, r.journal).toBe(0);
+    expect(r.sorties.a_tester).toBe("true");
+    expect(lecturesDesRuns(r)).toBe(3);
+    expect(r.journal).toContain("Essai 3/3 : CI 77 : cinq morceaux verts non constatés");
+  });
+
+  it("arbre lu et différent : réponse sûre, une seule lecture", () => {
+    const r = joue({ arbreTeste: AUTRE });
+    expect(r.sorties.a_tester).toBe("true");
+    expect(lecturesDesRuns(r)).toBe(1);
+  });
+
+  it("arbre différent, puis une CI annulée et une illisible : chacune dit SA raison, l'arbre reste", () => {
+    const autres = [78, 79].map((id) => ({ id, status: "completed" }));
+    const r = joue({
+      arbreTeste: AUTRE,
+      runs: { workflow_runs: [...CI_FINIE.workflow_runs, ...autres] },
+    });
+    expect(r.sorties.a_tester).toBe("true");
+    expect(r.journal).toContain("CI 77 écartée : arbre différent (CI 77).");
+    expect(r.journal).toContain("CI 78 : cinq morceaux verts non constatés");
+    expect(r.journal).toMatch(/CI 79 écartée : journal du job 9\d\d illisible\./);
+    expect(r.journal).toContain("Essai 1/3 : arbre différent (CI 77).");
   });
 
   it.each(["schedule", "workflow_dispatch"])(

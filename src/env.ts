@@ -244,6 +244,14 @@ export const env = createEnv({
     CRM_RESEAU_LIEN_BASE_URL: z.string().optional(),
     // Déclarations d'entreprise vers le CRM : ÉTEINT par défaut (exige aussi les deux drapeaux
     // ci-dessus). La date est contrôlée à l'usage (`dateDeclarationsDepuis`).
+    // Étapes des contrats vers le CRM (ADR 0051 § m), éteint par défaut. Lu par le worker.
+    // Les empreintes commandent : sans elles, ni étape, ni nom, ni pré-contrat ne partent.
+    CRM_SYNC_RESEAU_ETAPES_ENABLED: z.enum(["true", "false"]).optional(),
+    CRM_SYNC_RESEAU_EMPREINTES_ENABLED: z.enum(["true", "false"]).optional(),
+    CRM_SYNC_RESEAU_CANDIDATS_ENABLED: z.enum(["true", "false"]).optional(),
+    CRM_SYNC_RESEAU_NOMS_ENABLED: z.enum(["true", "false"]).optional(),
+    CRM_SYNC_RESEAU_NOMS_RETIRER_ENABLED: z.enum(["true", "false"]).optional(),
+    CRM_RESEAU_INFORMES_DEPUIS: z.string().optional(),
     CRM_SYNC_RESEAU_DECLARATIONS_ENABLED: z.enum(["true", "false"]).optional(),
     CRM_RESEAU_DECLARATIONS_DEPUIS: z.string().optional(),
     CRM_SYNC_RESEAU_INDICATEURS_ENABLED: z.enum(["true", "false"]).optional(),
@@ -1010,6 +1018,12 @@ export const env = createEnv({
     CRM_RESEAU_KID: process.env.CRM_RESEAU_KID,
     CRM_RESEAU_SECRET: process.env.CRM_RESEAU_SECRET,
     CRM_RESEAU_LIEN_BASE_URL: process.env.CRM_RESEAU_LIEN_BASE_URL,
+    CRM_SYNC_RESEAU_ETAPES_ENABLED: process.env.CRM_SYNC_RESEAU_ETAPES_ENABLED,
+    CRM_SYNC_RESEAU_EMPREINTES_ENABLED: process.env.CRM_SYNC_RESEAU_EMPREINTES_ENABLED,
+    CRM_SYNC_RESEAU_CANDIDATS_ENABLED: process.env.CRM_SYNC_RESEAU_CANDIDATS_ENABLED,
+    CRM_SYNC_RESEAU_NOMS_ENABLED: process.env.CRM_SYNC_RESEAU_NOMS_ENABLED,
+    CRM_SYNC_RESEAU_NOMS_RETIRER_ENABLED: process.env.CRM_SYNC_RESEAU_NOMS_RETIRER_ENABLED,
+    CRM_RESEAU_INFORMES_DEPUIS: process.env.CRM_RESEAU_INFORMES_DEPUIS,
     CRM_SYNC_RESEAU_DECLARATIONS_ENABLED: process.env.CRM_SYNC_RESEAU_DECLARATIONS_ENABLED,
     CRM_RESEAU_DECLARATIONS_DEPUIS: process.env.CRM_RESEAU_DECLARATIONS_DEPUIS,
     CRM_SYNC_RESEAU_INDICATEURS_ENABLED: process.env.CRM_SYNC_RESEAU_INDICATEURS_ENABLED,

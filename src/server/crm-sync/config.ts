@@ -87,6 +87,55 @@ export function isCrmSyncReseauEnabled(): boolean {
 }
 
 /**
+ * L'ÉTAPE des contrats (ADR 0051 § m). FERMÉ par défaut. Les empreintes d'adresse COMMANDENT :
+ * le CRM suspend toute prospection pour un apporteur sans empreinte, donc sans elles ni étape, ni
+ * nom, ni contrat non contresigné ne partent. Soumis au drapeau MAÎTRE et à celui du réseau.
+ */
+export function isCrmSyncReseauEtapesEnabled(): boolean {
+  return (
+    isCrmSyncReseauEnabled() &&
+    process.env.CRM_SYNC_RESEAU_ETAPES_ENABLED === "true" &&
+    process.env.CRM_SYNC_RESEAU_EMPREINTES_ENABLED === "true"
+  );
+}
+
+/** Prospects et rendez-vous (avant tout contrat). Exige les étapes (donc les empreintes). */
+export function isCrmSyncReseauCandidatsEnabled(): boolean {
+  return isCrmSyncReseauEtapesEnabled() && process.env.CRM_SYNC_RESEAU_CANDIDATS_ENABLED === "true";
+}
+
+/** Prénom et nom. Exige les étapes (donc les empreintes). */
+export function isCrmSyncReseauNomsEnabled(): boolean {
+  return isCrmSyncReseauEtapesEnabled() && process.env.CRM_SYNC_RESEAU_NOMS_ENABLED === "true";
+}
+
+/** Retour arrière des noms : envoie `null` à la place. L'emporte sur les noms. */
+export function isCrmSyncReseauNomsRetraitEnabled(): boolean {
+  return (
+    isCrmSyncReseauEtapesEnabled() && process.env.CRM_SYNC_RESEAU_NOMS_RETIRER_ENABLED === "true"
+  );
+}
+
+/**
+ * `CRM_RESEAU_INFORMES_DEPUIS` : date de publication de la mention. `null` si elle est absente,
+ * illisible ou sans fuseau : alors personne n'est « informé ».
+ */
+export function dateInformesDepuis(): Date | null {
+  return lireDateAvecFuseau(process.env.CRM_RESEAU_INFORMES_DEPUIS);
+}
+
+/** Ce que dit l'écran d'état des étapes ; `null` si le canal réseau est éteint. */
+export function etatEtapesReseau(): string | null {
+  if (!isCrmSyncReseauEnabled()) return null;
+  if (process.env.CRM_SYNC_RESEAU_EMPREINTES_ENABLED !== "true")
+    return "éteintes : sans les empreintes d'adresse, ni étape, ni nom, ni contrat non contresigné ne partent";
+  if (!isCrmSyncReseauEtapesEnabled()) return "éteintes";
+  return dateInformesDepuis()
+    ? "allumées"
+    : "allumées, mais sans date de publication de la mention : personne n'est informé";
+}
+
+/**
  * Le seul chemin accepté pour `CRM_RESEAU_URL`. Recopié de `reseau-signature.ts` (chemin signé) :
  * ce module n'importe pas la signature ; un test vérifie l'égalité.
  */

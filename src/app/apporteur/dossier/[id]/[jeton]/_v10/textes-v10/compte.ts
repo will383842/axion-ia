@@ -2,6 +2,8 @@
 export const TEXTES_COMPTE_V10 = {
   titre: "Mes documents",
   intro: "Vos documents, vos pièces et votre compte bancaire, au même endroit.",
+  demanderContrat: "Le demander",
+  factures: "Factures et relevés",
   contrat: {
     titre: "Mon contrat",
     signe: "Votre contrat est signé, de votre côté comme du nôtre.",
@@ -21,6 +23,10 @@ export const TEXTES_COMPTE_V10 = {
     ouvrirFiche: "Ouvrir la fiche des commissions jointe (PDF)",
     indisponible: "Le document est momentanément indisponible. Réessayez dans quelques minutes.",
     titreAutre: (v: string, date: string) => `Avenant, version ${v} (accepté le ${date})`,
+    facultatifPage: "Avenant facultatif : demandes reçues par votre page",
+    facultatifAppel: "Avenant facultatif : demandes reçues par votre page, option d'appel",
+    accepteLe: (date: string) => `Accepté le ${date}.`,
+    relire: "Relire",
     descriptionAutre: (v: string) =>
       `La version ${v} de votre contrat, avec la preuve de votre acceptation.`,
   },
@@ -32,6 +38,8 @@ export const TEXTES_COMPTE_V10 = {
   compteBancaire: {
     titre: "Mon compte bancaire",
     absent: "Aucun compte bancaire n'est enregistré pour le moment.",
+    panne:
+      "Votre compte bancaire ne s'affiche pas pour le moment. Réessayez dans quelques minutes.",
     /** Le bloc partagé dit « Regardez vos e-mails » sans dire quoi confirmer : ici, on le dit. */
     aConfirmer: {
       titre: "Confirmez votre nouveau compte bancaire",
@@ -40,7 +48,7 @@ export const TEXTES_COMPTE_V10 = {
   },
   photo: {
     titre: "Ma photo",
-    phrase: "Une seule photo, partout : espace, page publique, visuels des réseaux.",
+    phrase: "Une seule photo, partout\u00a0: espace, page publique, visuels des réseaux.",
     action: "Modifier ma photo",
   },
   page: {
@@ -90,6 +98,7 @@ export const TEXTES_COMPTE_V10 = {
         "Pièces d'identité et RIB : gardées chiffrées le temps de notre relation et des obligations légales et comptables.",
     },
     demander: "Faire une demande sur mes données",
+    contacts: "Voir mes demandes de contact",
     politique: "Lire la politique de confidentialité",
   },
   lectureSeule: "Vue de l'équipe : en lecture seule.",

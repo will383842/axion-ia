@@ -1,9 +1,17 @@
 // La date de virement promise, lue dans le texte figé d'un règlement. Règlements et dates d'essai.
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("@/lib/prisma", () => ({ prisma: {} }));
+const base = vi.hoisted(() => ({ prime: null as unknown, challenge: null as unknown }));
+vi.mock("@/lib/prisma", () => ({
+  prisma: {
+    challengePrime: { findUnique: async () => base.prime },
+    challengeApporteur: { findUnique: async () => base.challenge },
+  },
+}));
+const etats = vi.hoisted(() => ({ lus: [] as Array<{ code: null; pretLe: string | null }> }));
+vi.mock("../challenge-controle-comptage", () => ({ etatDesRapports: async () => etats.lus }));
 
-import { datePromise } from "../echeance-prime";
+import { datePromise, echeancesPrimes, verifieesAuSeuil } from "../echeance-prime";
 
 const preuve = (payeeIntegralementLe: string | null, journees = 1) => ({
   payeeIntegralementLe,
@@ -74,5 +82,118 @@ describe("date promise par le règlement", () => {
     expect(datePromise("Règlement d'essai.", PREUVES, 2)).toBeNull();
     expect(datePromise(r, PREUVES, 4)).toBeNull();
     expect(datePromise(r, [preuve("2027-01-01"), preuve(null)], 2)).toBeNull();
+  });
+
+  const VERIF = "Une personne attend 30 jours après la remise du rapport de chaque Journée.";
+  const AU_DIX = `${VERIF} Chaque niveau a sa propre date : il est versé au plus tard le 10 du mois qui suit le paiement en entier de la Journée qui le fait atteindre ou, si elle est plus tardive, la fin de la vérification du dernier rapport nécessaire (30 jours après sa remise). Les Journées se comptent dans l’ordre où elles sont payées en entier. Pour un niveau atteint avant la publication de ce règlement, le mois de la publication remplace celui du paiement.`;
+
+  it("fin de vérification et publication plus tardives : la date suit, si le règlement l'écrit", () => {
+    const p = [preuve("2027-06-10")];
+    expect(jour(datePromise(AU_DIX, p, 1))).toBe("2027-07-10");
+    expect(jour(datePromise(AU_DIX, p, 1, { verifieLe: "2027-07-20" }))).toBe("2027-08-10");
+    expect(jour(datePromise(AU_DIX, p, 1, { publieLe: "2027-09-02" }))).toBe("2027-10-10");
+    const muet = "Versée au plus tard 30 jours après le paiement intégral de la première Journée.";
+    const faits = { verifieLe: "2027-12-20", publieLe: "2027-12-20" };
+    expect(jour(datePromise(muet, p, 1, faits))).toBe("2027-07-10");
+  });
+
+  it("65 jours après le rapport, et date unique repoussée par la vérification", () => {
+    const p = [preuve("2027-03-05")];
+    const jours = `${VERIF} Il est versé au plus tard 35 jours après le paiement en entier de la Journée qui le fait atteindre, ou 65 jours après la remise du dernier rapport nécessaire.`;
+    // Rapport du 03/03, vérifié le 02/04 : 03/03 + 65 jours.
+    expect(jour(datePromise(jours, p, 1, { verifieLe: "2027-04-02" }))).toBe("2027-05-07");
+    const fixe = `${VERIF} Chaque niveau atteint est versé au plus tard le 10 juin 2027 ou, si la vérification du dernier rapport nécessaire finit après le mois de mai 2027, au plus tard le 10 du mois qui suit la fin de cette vérification.`;
+    expect(jour(datePromise(fixe, p, 1, { verifieLe: "2027-05-31" }))).toBe("2027-06-10");
+    expect(jour(datePromise(fixe, p, 1, { verifieLe: "2027-06-01" }))).toBe("2027-07-10");
+  });
+
+  it("un niveau est vérifié dès qu'assez de Journées le sont, sans attendre les autres", async () => {
+    etats.lus = [
+      { code: null, pretLe: "2027-05-02" },
+      { code: null, pretLe: null },
+      { code: null, pretLe: "2027-04-02" },
+    ];
+    const p = PREUVES.map((x) => ({ ...x, factureId: "11111111-1111-4111-8111-111111111111" }));
+    expect(await verifieesAuSeuil(VERIF, p, [1, 2, 3])).toEqual(["2027-04-02", "2027-05-02", null]);
+    expect(await verifieesAuSeuil("Sans attente.", p, [1])).toEqual([null]);
+  });
+
+  it("le rapport inscrit à la validation prime sur les dossiers du jour", async () => {
+    const p = [
+      {
+        ...preuve("2027-06-10"),
+        factureId: "11111111-1111-4111-8111-111111111111",
+        rapportRemisLe: "2027-06-20",
+      },
+    ];
+    // Demande écrite, puis rapport corrigé APRÈS la facture : la date ne bouge pas.
+    for (const pretLe of [null, "2027-08-18"]) {
+      etats.lus = [{ code: null, pretLe }];
+      expect(await verifieesAuSeuil(VERIF, p, [1])).toEqual(["2027-07-20"]);
+    }
+    // Une Journée sans rapport inscrit se lit encore dans les dossiers.
+    const { rapportRemisLe: _, ...sans } = p[0]!;
+    etats.lus = [
+      { code: null, pretLe: null },
+      { code: null, pretLe: "2027-08-18" },
+    ];
+    expect(await verifieesAuSeuil(VERIF, [p[0]!, sans], [1, 2])).toEqual([
+      "2027-07-20",
+      "2027-08-18",
+    ]);
+  });
+
+  it("date unique : la fin de la période compte, sauf si la prime naît au franchissement", async () => {
+    const lire = async (finLe: string) => {
+      base.prime = { challengeId: "c", preuves: [preuve("2027-03-05")] };
+      base.challenge = {
+        reglement: "Chaque niveau atteint est versé au plus tard le 10 août 2027.",
+        seuil: 1,
+        niveau: "temps_fort",
+        debutLe: new Date("2027-03-01"),
+        finLe: new Date(finLe),
+        publieAt: null,
+      };
+      const ligne = {
+        id: "l",
+        factureId: "p",
+        activite: "prime_challenge",
+        palier: null,
+        autofactureEmiseAt: null,
+        majAt: new Date("2027-05-02"),
+      };
+      return jour((await echeancesPrimes([ligne]))[0]!.conditionsLe);
+    };
+    expect(await lire("2027-04-30")).toBe("2027-04-30");
+    expect(await lire("2027-05-31")).toBe("2027-03-05");
+  });
+
+  it("dit si la vérification a fini après le paiement : jamais pour un challenge de 2026", async () => {
+    const lire = async (annee: number, pretLe: string) => {
+      etats.lus = [{ code: null, pretLe }];
+      base.prime = {
+        challengeId: "c",
+        preuves: [{ ...preuve("2027-06-10"), factureId: "11111111-1111-4111-8111-111111111111" }],
+      };
+      base.challenge = {
+        reglement: VERIF,
+        seuil: 1,
+        debutLe: new Date(`${annee}-03-01`),
+        finLe: new Date(`${annee}-03-31`),
+        publieAt: null,
+      };
+      const ligne = {
+        id: "l",
+        factureId: "p",
+        activite: "prime_challenge",
+        palier: null,
+        autofactureEmiseAt: null,
+        majAt: new Date("2027-07-25"),
+      };
+      return (await echeancesPrimes([ligne]))[0]!.verifieeApresPaiement;
+    };
+    expect(await lire(2027, "2027-07-20")).toBe(true);
+    expect(await lire(2027, "2027-06-10")).toBe(false);
+    expect(await lire(2026, "2027-07-20")).toBe(false);
   });
 });

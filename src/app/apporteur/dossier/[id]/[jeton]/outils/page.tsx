@@ -12,6 +12,7 @@
 import type { Metadata } from "next";
 
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
+import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import {
   OUTILS_RESERVES,
@@ -39,6 +40,10 @@ export const metadata: Metadata = {
 
 interface PageProps {
   params: Promise<{ id: string; jeton: string }>;
+}
+
+function Habillage({ v10, children }: { v10: boolean; children: React.ReactNode }) {
+  return v10 ? <div data-outils-v10="">{children}</div> : <>{children}</>;
 }
 
 export default async function OutilsCommunicationPage({ params }: PageProps) {
@@ -74,43 +79,46 @@ export default async function OutilsCommunicationPage({ params }: PageProps) {
       prenom={dossier.prenom}
       titre="Mes outils de communication"
     >
-      <p className="text-fg-soft mt-5 text-[16px] leading-relaxed">
-        Prêtes à l&apos;emploi : téléchargez ou copiez, sans rien retoucher. La mention «
-        Collaborateur Axion-IA.com » y figure déjà.
-      </p>
-      {textePage ? (
-        <section
-          className="bg-paper border-border mt-5 rounded-2xl border p-4"
-          aria-labelledby="page-en-ligne"
-        >
-          <h2 id="page-en-ligne" className="font-serif text-[20px] font-medium">
-            Ma page web
-          </h2>
-          <p className="mt-1 text-[16px]">
-            Un texte prêt à publier, si vous le souhaitez. Vous pouvez le modifier librement.
-          </p>
-          <textarea
-            readOnly
-            rows={4}
-            value={textePage}
-            aria-label="Texte prêt à publier"
-            className="border-border bg-sand mt-3 w-full rounded-xl border p-3 text-[16px]"
-          />
-          <a
-            href={`${base}/ma-page`}
-            className="text-terracotta-deep mt-3 inline-flex min-h-[48px] items-center text-[17px] font-bold underline underline-offset-4"
+      {/* Nouvel espace : mêmes pièces, habillées par la feuille de style. L'espace actuel ne change pas. */}
+      <Habillage v10={espaceV10Pour(dossier.id)}>
+        <p className="text-fg-soft mt-5 text-[16px] leading-relaxed">
+          Prêtes à l&apos;emploi : téléchargez ou copiez, sans rien retoucher. La mention «
+          Collaborateur Axion-IA.com » y figure déjà.
+        </p>
+        {textePage ? (
+          <section
+            className="bg-paper border-border mt-5 rounded-2xl border p-4"
+            aria-labelledby="page-en-ligne"
           >
-            Mon QR code et ma page web
-          </a>
-        </section>
-      ) : null}
-      <OutilsCommunication nomComplet={nomComplet} lienCharte={`${base}/charte`} />
-      <a
-        href={base}
-        className="text-terracotta-deep mt-8 inline-flex min-h-[48px] items-center gap-2 text-[17px] font-bold underline underline-offset-4"
-      >
-        ← Retour à mon espace
-      </a>
+            <h2 id="page-en-ligne" className="font-serif text-[20px] font-medium">
+              Ma page web
+            </h2>
+            <p className="mt-1 text-[16px]">
+              Un texte prêt à publier, si vous le souhaitez. Vous pouvez le modifier librement.
+            </p>
+            <textarea
+              readOnly
+              rows={4}
+              value={textePage}
+              aria-label="Texte prêt à publier"
+              className="border-border bg-sand mt-3 w-full rounded-xl border p-3 text-[16px]"
+            />
+            <a
+              href={`${base}/ma-page`}
+              className="text-terracotta-deep mt-3 inline-flex min-h-[48px] items-center text-[17px] font-bold underline underline-offset-4"
+            >
+              Mon QR code et ma page web
+            </a>
+          </section>
+        ) : null}
+        <OutilsCommunication nomComplet={nomComplet} lienCharte={`${base}/charte`} />
+        <a
+          href={base}
+          className="text-terracotta-deep mt-8 inline-flex min-h-[48px] items-center gap-2 text-[17px] font-bold underline underline-offset-4"
+        >
+          ← Retour à mon espace
+        </a>
+      </Habillage>
     </EspaceCadre>
   );
 }

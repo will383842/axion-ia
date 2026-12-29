@@ -10,7 +10,6 @@
 
 import { villeIndexableParPorte } from "@/lib/villes-porte-qualite";
 import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
-import { estCitableDansLeMaillage } from "@/content/villes/villes-indexees";
 import type { Metadata } from "next";
 import { ArrowUpRight, MapPin, Users } from "lucide-react";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -209,11 +208,9 @@ export function buildStaticParams(): Array<{ ville: string }> {
 
 /**
  * Refonte 2027 (interrupteur `prestation-ville`, allumé) : version nouvelle seulement si la clé vaut « nouvelle », ou en
- * aperçu admin. Jamais pour une ville hors maillage (sa page reste telle quelle). L'aperçu ne doit jamais casser la page
- * publique : s'il ne peut pas être lu, on sert l'ancienne page.
+ * aperçu admin. L'aperçu ne doit jamais casser la page publique : s'il ne peut pas être lu, on sert l'ancienne page.
  */
-async function nouvelle2027(locale: string, villeSlug: string): Promise<boolean> {
-  if (!estCitableDansLeMaillage(villeSlug)) return false;
+async function nouvelle2027(locale: string): Promise<boolean> {
   try {
     return await pageNouvelle("prestation-ville", locale);
   } catch {
@@ -225,7 +222,7 @@ export async function buildPageMetadata(service: ServiceKey, props: PageProps): 
   const ancien = await buildPageMetadataAncien(service, props);
   const { locale, ville: villeSlug } = await props.params;
   const ville = getVille(villeSlug);
-  if (!ville || !(await nouvelle2027(locale, villeSlug))) return ancien;
+  if (!ville || !(await nouvelle2027(locale))) return ancien;
   const { metaPrestationVille } = await import("@/components/prestation-ville-2027/meta");
   return avecApercu("prestation-ville", await metaPrestationVille(ville, service, ancien));
 }
@@ -367,7 +364,7 @@ export async function renderVilleServicePage({
   // ---- Refonte 2027 : nouveau corps (serveur seulement). L'ancien code suit, inchangé. ----
   // Une commune satellite de sites-web garde sa redirection vers la ville-hub (décision inchangée).
   if (
-    (await nouvelle2027(locale, ville.slug)) &&
+    (await nouvelle2027(locale)) &&
     !(service === "sites-web-augmentes" && !hasCopy && nearestHubSlugWithCopy(ville, service))
   ) {
     const { CorpsPrestationVille2027 } =

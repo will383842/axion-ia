@@ -55,8 +55,8 @@ vi.mock("@/lib/prisma", () => {
   const vide = () => table(() => []);
   return {
     prisma: {
-      challengePrime: { findUnique: async () => null },
-      challengePrimeVersement: { findUnique: async () => null },
+      challengePrime: { findFirst: async () => null, findUnique: async () => null },
+      challengePrimeVersement: { findFirst: async () => null, findUnique: async () => null },
       presentationEntreprise: table(() => h.monde.presentations),
       commissionApporteur: table(() => h.monde.commissions),
       pieceAutofactureApporteur: table(() => h.monde.pieces),
@@ -170,6 +170,7 @@ vi.mock("@/features/apporteurs-reseau/commandes-a-attribuer", () => ({
 }));
 vi.mock("@/features/apporteurs-reseau/virement-compte", () => ({
   enrichirVirements: async () => new Map(),
+  gelDe: async () => null,
 }));
 vi.mock("@/features/apporteurs-reseau/paiement-telegram/suivi", () => ({
   lirePayesViaTelegram: async () => new Set<string>(),
@@ -418,9 +419,7 @@ async function relever(nom: NomCasArgent): Promise<Releve> {
       dossier={DOSSIER}
       contexte={CONTEXTE}
       vue={stats}
-      vueAvant={null}
       periode="12"
-      avant={null as never}
       arriveeLe={null}
     />,
   );
@@ -450,7 +449,7 @@ async function relever(nom: NomCasArgent): Promise<Releve> {
     return (cote === "apres" ? m[0] : m.at(-1)) ?? 0;
   };
   note("ancien", "verse", apres(statsAncien, "Versé sur la période", "apres"), c.verse);
-  note("nouveau", "verse", apres(statsNouveau, "Commissions versées", "avant"), c.verse);
+  note("nouveau", "verse", apres(statsNouveau, "Versé sur 12 mois", "apres"), c.verse);
 
   note("console", "verse", apres(fiche, "Versé (HT)", "apres"), c.verse);
 

@@ -35,10 +35,10 @@
 }
 .p27 .gf-hero .p27-h--1 {
   margin: 4px 0 0;
-  font-size: clamp(2.25rem, 1rem + 4.6vw, 4.75rem);
+  font-size: var(--fs-h1-long);
   letter-spacing: -0.045em;
   line-height: 1.02;
-  max-width: 14ch;
+  max-width: 9.5em;
   text-wrap: balance;
   overflow-wrap: break-word;
 }

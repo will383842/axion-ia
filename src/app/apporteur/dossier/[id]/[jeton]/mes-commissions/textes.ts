@@ -73,6 +73,8 @@ export interface DonneesEtat {
   motifManquant?: string | null;
   /** La prime attend aussi des pièces : aucun délai n'est promis. */
   piecesAttendues?: true | undefined;
+  /** Aucune date de versement ne se promet (virements gelés, examen) : la phrase s'arrête avant. */
+  sansDate?: boolean | undefined;
 }
 
 export function texteEtat(etat: EtatAffiche, d: DonneesEtat): string | null {
@@ -108,10 +110,12 @@ export function texteEtat(etat: EtatAffiche, d: DonneesEtat): string | null {
     case "retenue":
       return `Retenue.${d.avoir ? ` Un avoir n° ${d.avoir} l'annule.` : ""} Nous vous avons écrit à ce sujet.`;
     case "facture_a_envoyer":
+      if (d.sansDate) return `Prime validée. Envoyez-nous votre facture à ${ADRESSE_CONTACT}.`;
       return d.piecesAttendues
         ? `Prime validée. Envoyez-nous votre facture à ${ADRESSE_CONTACT}. Nous ferons le virement quand nous aurons aussi vos pièces.`
         : `Prime validée. Envoyez-nous votre facture à ${ADRESSE_CONTACT} : nous la payons au plus tard 30 jours après sa réception, ou plus tôt si le règlement du challenge le prévoit.`;
     case "facture_a_controler":
+      if (d.sansDate) return "Prime validée. Nous avons reçu votre facture.";
       return d.piecesAttendues
         ? "Prime validée. Nous avons reçu votre facture. Nous ferons le virement quand nous aurons aussi vos pièces."
         : "Prime validée. Nous avons reçu votre facture et nous la vérifions. Nous la payons au plus tard 30 jours après sa réception, ou plus tôt si le règlement du challenge le prévoit.";

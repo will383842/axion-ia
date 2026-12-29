@@ -154,13 +154,16 @@ describe("compterSuiviReseau", () => {
   it("que des nombres, sur les seuls contresignés (un retiré n'entre pas)", async () => {
     allumer();
     vi.useFakeTimers({ now: T(20) });
-    d.apporteurs.mockResolvedValue([
-      { id: "recu" },
-      { id: "vieux" },
-      { id: "refus" },
-      { id: "rien" },
-      { id: "ignore" },
-    ]);
+    d.apporteurs.mockResolvedValue(
+      ["recu", "vieux", "refus", "rien", "ignore", "essai"].map((id) => ({
+        id,
+        siren: null,
+        nom: "Alex",
+        email: "alex@exemple.invalid",
+        // Un dossier d'essai n'est jamais envoyé : il ne compte ni contresigné ni « jamais reçu ».
+        noteInterne: id === "essai" ? "ESSAI recette 28/12 : dossier d'essai" : null,
+      })),
+    );
     const lignes = [
       { apporteurId: "recu", ...ligne({ acquitteLe: T(19) }) },
       { apporteurId: "vieux", ...ligne({ acquitteLe: T(11) }) },
@@ -182,6 +185,7 @@ describe("compterSuiviReseau", () => {
       ignores: 1,
       jamaisRecus: 2,
       recusAnciens: 1,
+      essaisEcartes: 1,
     });
     // Même filtre que `preparer()` dans `reseau-apporteur.ts`.
     expect(d.apporteurs.mock.calls[0]![0]).toMatchObject({

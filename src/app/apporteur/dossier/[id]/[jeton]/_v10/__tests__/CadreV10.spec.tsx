@@ -113,7 +113,10 @@ describe("CadreV10 : les entrées sont celles de ongletsVisibles()", () => {
           Object.assign(h, { fiches, commissions, carte });
           const attendus = ongletsVisibles();
           const colonne = aside(cadre());
-          const liens = [...colonne.matchAll(/<a href="([^"]*)"[^>]*>/g)].map((m) => m[1]);
+          // Le lien de la photo (AC-B05) n'est pas une entrée du menu.
+          const liens = [...colonne.matchAll(/<a href="([^"]*)"[^>]*>/g)]
+            .filter((m) => !m[0].includes('aria-label="Ma photo'))
+            .map((m) => m[1]);
           for (const o of attendus) expect(liens).toContain(`${BASE}${SUFFIXES[o]}`);
           // Un lien par entrée (+ « Déclarer une entreprise », qui mène à /entreprises#declarer).
           const entrees = liens.filter((l) => !l!.endsWith("#declarer"));
@@ -248,10 +251,10 @@ describe("CadreV10 : téléphone", () => {
     expect(bas).not.toMatch(/<button|<form|Se déconnecter/);
   });
 
-  it("en-tête : initiales vers Mes documents, « Aide » dans les deux menus", () => {
+  it("en-tête : la photo mène à « Ma photo », « Aide » dans les deux menus", () => {
     const html = cadre();
     const entete = /<header[\s\S]*?<\/header>/.exec(html)?.[0] ?? "";
-    expect(entete).toContain(`href="${BASE}/documents"`);
+    expect(entete).toContain(`href="${BASE}/photo"`);
     // Lot 2-G : « Aide » est aussi dans l'en-tête du menu simplifié.
     expect(entete).toContain(">Aide<");
     h.fiches = false;
@@ -405,9 +408,9 @@ describe("CadreV10 : la charte (lot DESIGN 1)", () => {
   it("les styles du nouveau dessin ne touchent jamais l'espace actuel : tous sous [data-cadre-v10]", () => {
     const css = readFileSync(join(process.cwd(), "src/app/apporteur/espace-apporteur.css"), "utf8");
     const neuf = css.slice(css.indexOf("NOUVEL espace : le dessin")).replace(/^[\s\S]*?\*\//, "");
-    const selecteurs = [...neuf.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{/g)].map((m) =>
-      m[1]!.trim(),
-    );
+    // Une règle « @media » n'est pas un sélecteur : on l'ouvre et on contrôle ce qu'elle contient.
+    const regles = neuf.replace(/\/\*[\s\S]*?\*\//g, "").replace(/@media[^{]*\{/g, "");
+    const selecteurs = [...regles.matchAll(/([^{}]+)\{/g)].map((m) => m[1]!.trim());
     expect(selecteurs.length).toBeGreaterThan(5);
     for (const s of selecteurs) expect(s).toMatch(/^(@font-face$|\[data-cadre-v10\] )/);
   });

@@ -46,10 +46,6 @@
 .p27 .rs-peche {
   fill: var(--color-pep-peche);
 }
-.p27 .rs-appui {
-  max-width: 62ch;
-  margin: var(--s-2) 0 0;
-}
 .p27 .rs-picto {
   display: inline-grid;
   place-items: center;

@@ -9,6 +9,9 @@ import { notFound } from "next/navigation";
 
 import { ChallengesEteints } from "@/components/admin/apporteurs/challenges/ChallengesEteints";
 import { CaseDuLot } from "@/components/admin/apporteurs/challenges/CaseDuLot";
+import { CreerPrimeALaMain } from "@/components/admin/apporteurs/challenges/CreerPrimeALaMain";
+import { PourquoiCeMontant } from "@/components/admin/apporteurs/challenges/PourquoiCeMontant";
+import { SimulationPrimes } from "@/components/admin/apporteurs/challenges/SimulationPrimes";
 import {
   FormulaireDuLot,
   RapportDuLot,
@@ -17,6 +20,7 @@ import { AdminBadge, AdminCard, AdminPageHeader, AdminTable } from "@/components
 import type { AdminTableColumn } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { accordsManquants } from "@/features/apporteurs-reseau/acceptation-reglement";
+import { accordRecuAction } from "@/features/apporteurs-reseau/actions-accord-recu";
 import {
   confirmerReprisePrimeAction,
   corrigerMontantPrimeAction,
@@ -30,7 +34,12 @@ import {
   retirerCorrectionAction,
   validerPrimeAction,
 } from "@/features/apporteurs-reseau/actions-primes-console";
+import { estCarteDeLAnnee } from "@/features/apporteurs-reseau/challenge-carte-annee";
 import { lireChallenge } from "@/features/apporteurs-reseau/challenge-donnees";
+import { niveauDe } from "@/features/apporteurs-reseau/challenge-paliers";
+import { expliquerPrime } from "@/features/apporteurs-reseau/challenge-pourquoi";
+import { simulerChallenge } from "@/features/apporteurs-reseau/challenge-simulation";
+import { idsDossiersEssai } from "@/features/apporteurs-reseau/dossiers-essai-lecture";
 import {
   MESSAGE_CHALLENGE_FERME,
   MESSAGE_CONTRAT_ILLISIBLE,
@@ -79,6 +88,7 @@ const TON_STATUT: Readonly<Record<string, "neutral" | "warning" | "success" | "d
 };
 
 const MESSAGES_RETOUR: Readonly<Record<string, string>> = {
+  accord_recu: "Accord reçu par e-mail enregistré.",
   validee:
     "Prime validée : elle part au prochain passage horaire. Sans mandat accepté, ou si l'entreprise a fermé, aucune autofacture ne part : demandez sa facture à la personne.",
   refusee: "Prime refusée.",
@@ -101,6 +111,7 @@ const MESSAGES_RETOUR: Readonly<Record<string, string>> = {
   retablie: "Rétabli : de nouveau à valider. Rien n'est versé.",
   ramenee: "La ligne est ramenée au niveau atteint.",
   constat: "Constat relancé.",
+  creee_a_la_main: "Prime créée « à valider ». Rien n'est versé : validez-la pour qu'elle parte.",
   lot: "Lot mis à jour.",
   fraude:
     "Prime reprise pour fraude : elle sera déduite. L'apporteur n'est PAS prévenu par l'outil : écrivez-lui.",
@@ -113,6 +124,8 @@ const CONTRATS_ILLISIBLES =
   "Les avenants n'ont pas pu être lus. Rechargez la page dans un instant.";
 
 const MESSAGES_ERREUR: Readonly<Record<string, string>> = {
+  accord_recu: "L'accord n'a pas pu être enregistré. Rechargez la page et réessayez.",
+  accord_recu_case: "Cochez « J'ai son e-mail d'accord » avant d'enregistrer.",
   eteint: "La validation des primes est éteinte.",
   session: "Session expirée : reconnectez-vous.",
   role: "Seul un super administrateur peut valider ou refuser une prime.",
@@ -172,6 +185,10 @@ const MESSAGES_ERREUR: Readonly<Record<string, string>> = {
     "Le virement de cette prime est fait : elle est acquise. Dans l'outil, seule une fraude la fait reprendre. Erreur de calcul ou double versement : à traiter avec la direction.",
   pas_versee: "La reprise pour fraude ne concerne qu'une prime dont le virement est fait.",
   lot_commande: "Un lot est commandé : annulez d'abord la commande.",
+  pieces:
+    "Chaque numéro de facture doit être celui d'une vente de cette personne, payée en entier, qui compte et qu'aucune autre prime du même niveau ne tient.",
+  pieces_manquantes:
+    "Avec ses autres ventes de la période, cette personne atteint un niveau plus haut : ajoutez les factures manquantes, ou laissez le constat créer la prime.",
   piece_existante:
     "Une pièce ou un virement existe pour cette prime (autofacture, facture de la personne, virement) : elle ne se corrige plus ici.",
   montant_invalide: "Indiquez un montant en euros, supérieur à 0, et un motif de la liste.",
@@ -202,19 +219,6 @@ const MESSAGES_ERREUR: Readonly<Record<string, string>> = {
     "Ce challenge a des niveaux et les niveaux sont éteints sur le serveur : rien n'est validé. Faites-les rallumer.",
   encaissement:
     "L'encaissement d'une vente qui fonde cette prime n'est pas enregistré, ou a été rejeté : la prime attend. Enregistrez l'encaissement, puis validez.",
-  lot_eteint: "Les lots sont éteints : rien n'a été modifié.",
-  lot_inconnu: "Lot introuvable : rien n'a été modifié.",
-  lot_prime_non_validee: "La prime de ce lot n'est pas validée : rien n'a été modifié.",
-  lot_complement: "Cette prime porte un complément : aucun lot n'est possible.",
-  lot_commission:
-    "L'état de la commission ne permet pas ce geste sur le lot : rien n'a été modifié.",
-  lot_lot_inconnu: "Ce lot n'est plus proposé pour ce niveau : rien n'a été modifié.",
-  lot_valeur: "Le montant saisi doit être égal à la valeur du lot : rien n'a été modifié.",
-  lot_deja_choisi: "Un lot est déjà choisi pour cette prime.",
-  lot_statut: "Ce lot a changé d'état : rechargez la page.",
-  lot_commande_a_annuler:
-    "Lot commandé : annulez la commande chez le fournisseur et cochez la case avant de refuser.",
-  lot_saisie: "Saisie incomplète ou date impossible : rien n'a été modifié.",
   compte_change:
     "Le nombre de Journées a changé depuis l'affichage. Contrôlez l'origine des Journées, puis validez de nouveau.",
   lot_vide: "Cochez au moins une prime.",
@@ -518,6 +522,19 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
   const peutDecider = peutEngager(acces.role, "valider_prime");
   const sp = await searchParams;
   const finPassee = new Date().toISOString().slice(0, 10) > challenge.finLe;
+  // Carte de l'année et Premiers pas créent des primes pendant la période : le bouton y est utile.
+  let primesEnCoursDePeriode = false;
+  if (peutDecider && !finPassee && challengesPaliersActifs()) {
+    try {
+      const n = await prisma.challengeApporteur.findUnique({
+        where: { id },
+        select: { niveau: true },
+      });
+      primesEnCoursDePeriode = !!n && (estCarteDeLAnnee(n) || niveauDe(n) === "demarrage");
+    } catch {
+      // Illisible : le bouton reste celui d'avant.
+    }
+  }
   const retour = `/fr/${adminPrefix}/apporteurs/challenges`;
 
   const primes = await prisma.challengePrime.findMany({ where: { challengeId: id } });
@@ -525,12 +542,9 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
     where: { id: { in: [...new Set(primes.map((p) => p.apporteurId))] } },
     select: { id: true, prenom: true, nom: true, signatureApporteur: true },
   });
-  const nomDe = new Map(
-    apporteurs.map((a) => [
-      a.id,
-      [decryptPii(a.prenom), decryptPii(a.nom)].filter(Boolean).join(" ").trim(),
-    ]),
-  );
+  const nomComplet = (a: { prenom: string | null; nom: string | null }) =>
+    [decryptPii(a.prenom), decryptPii(a.nom)].filter(Boolean).join(" ").trim();
+  const nomDe = new Map(apporteurs.map((a) => [a.id, nomComplet(a)]));
   // `null` : avenants illisibles, la validation est bloquée pour toutes les lignes.
   const voies = await voiesDesPrimes(apporteurs, challenge, new Date());
   const sansVersion = new Set(
@@ -637,6 +651,37 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
     }))
     .sort((a, b) => a.nom.localeCompare(b.nom, "fr") || a.id.localeCompare(b.id));
 
+  // « Pourquoi ce montant ? » : une prime à la fois, à la demande (la lecture porte sur tout le réseau).
+  const demandee = lignes.find((l) => l.id === sp.pourquoi) ?? null;
+  const explication = demandee && paliers ? await expliquerPrime(demandee.id) : null;
+  const simulation = sp.simulation === "1" && paliers ? await simulerChallenge(id) : null;
+  const nomsSimules = new Map<string, string>(nomDe);
+  if (simulation?.ok) {
+    const autres = await prisma.apporteurReseau.findMany({
+      where: { id: { in: simulation.lignes.map((l) => l.apporteurId) } },
+      select: { id: true, prenom: true, nom: true },
+    });
+    for (const a of autres) nomsSimules.set(a.id, nomComplet(a));
+  }
+  // Personnes proposées pour une prime à la main : sans prime sur ce challenge, hors dossiers d'essai.
+  let candidats: { id: string; nom: string }[] = [];
+  let candidatsLisibles = true;
+  if (peutDecider && paliers && challenge.statut !== "brouillon") {
+    try {
+      const tous = await prisma.apporteurReseau.findMany({
+        where: { statut: { in: ["signe", "resilie"] } },
+        select: { id: true, prenom: true, nom: true },
+      });
+      const essais = await idsDossiersEssai(tous.map((a) => a.id));
+      candidats = tous
+        .filter((a) => !nomDe.has(a.id) && !essais.has(a.id))
+        .map((a) => ({ id: a.id, nom: nomComplet(a) || "Apporteur" }))
+        .sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+    } catch {
+      candidatsLisibles = false;
+    }
+  }
+
   // En lot : jamais un bouton bloqué, ni un lien avec un client (à écrire prime par prime).
   const enLot =
     peutDecider && challengesPaliersActifs()
@@ -682,7 +727,7 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
             : ""}
         </p>
       ) : null}
-      {peutDecider && finPassee ? (
+      {peutDecider && (finPassee || primesEnCoursDePeriode) ? (
         <form action={relancerConstatAction}>
           <input type="hidden" name="challengeId" value={id} />
           <BoutonEnvoi className="admin-button">Relancer le constat</BoutonEnvoi>
@@ -713,7 +758,45 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
         noms={new Map(lignes.map((l) => [l.id, l.nom || "Apporteur"]))}
         messages={MESSAGES_ERREUR}
       />
+      {peutDecider && lignes.some((l) => l.sansAccord) ? (
+        <AdminCard as="section">
+          <h2 className="mb-[var(--space-admin-2)] font-semibold">Accords pas encore donnés</h2>
+          <p className="mb-[var(--space-admin-2)] text-[length:var(--text-admin-sm)]">
+            À saisir seulement si la personne vous a écrit son accord : gardez son e-mail.
+          </p>
+          {lignes
+            .filter((l) => l.sansAccord)
+            .map((l) => (
+              <form
+                key={l.id}
+                action={accordRecuAction}
+                className="flex flex-wrap items-center gap-[var(--space-admin-2)]"
+              >
+                <input type="hidden" name="challengeId" value={id} />
+                <input type="hidden" name="apporteurId" value={l.apporteurId} />
+                <span>{l.nom || "Apporteur"}</span>
+                <label className="flex min-h-12 items-center gap-[var(--space-admin-2)]">
+                  <input type="checkbox" name="confirme" value="oui" required />
+                  J&apos;ai son e-mail d&apos;accord
+                </label>
+                <BoutonEnvoi className="admin-button-secondary">Accord reçu par e-mail</BoutonEnvoi>
+              </form>
+            ))}
+        </AdminCard>
+      ) : null}
       {enLot.size > 0 ? <FormulaireDuLot challengeId={id} /> : null}
+      {explication ? (
+        explication.ok ? (
+          <PourquoiCeMontant nom={demandee!.nom || "Apporteur"} x={explication.explication} />
+        ) : (
+          <p role="alert" className="admin-alert admin-alert-error">
+            Le détail de cette prime n&apos;est pas disponible
+            {explication.code === "presentation"
+              ? " : une prime de présentation ne se compte pas en Journées."
+              : "."}
+          </p>
+        )
+      ) : null}
       <AdminCard as="section">
         <AdminTable
           columns={
@@ -876,6 +959,12 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
                     ) : null;
                   return paliers ? (
                     <div className="flex flex-col items-stretch gap-[var(--space-admin-3)]">
+                      <Link
+                        href={`${retour}/${id}/primes?pourquoi=${l.id}#pourquoi`}
+                        className="min-h-[44px] content-center text-[length:var(--text-admin-sm)] underline"
+                      >
+                        Pourquoi ce montant ?
+                      </Link>
                       {decisions}
                       <GestesAvantVersement l={l} challengeId={id} />
                     </div>
@@ -892,9 +981,27 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
           ? "Avant la validation, le nouvel espace de l'apporteur peut déjà afficher « Prime enregistrée »."
           : "Rien n'est montré à l'apporteur avant la validation."}{" "}
         Après la validation, la ligne « Prime exceptionnelle » apparaît dans l&apos;espace quand son
-        autofacture est établie. Une prime due sans avenant n&apos;y apparaît pas : prévenez la
-        personne et demandez-lui sa facture.
+        autofacture est établie. Une prime due sans avenant y apparaît aussi : la personne lit
+        qu&apos;elle doit vous envoyer sa facture. Aucun e-mail ne la prévient.
       </p>
+      {peutDecider && paliers && challenge.statut !== "brouillon" ? (
+        <>
+          <p>
+            <Link
+              href={`${retour}/${id}/primes?simulation=1`}
+              className="inline-block min-h-[44px] content-center underline"
+            >
+              Qui toucherait quoi aujourd&apos;hui ?
+            </Link>
+          </p>
+          {simulation ? <SimulationPrimes s={simulation} noms={nomsSimules} /> : null}
+          {candidatsLisibles ? (
+            <CreerPrimeALaMain challengeId={id} apporteurs={candidats} />
+          ) : (
+            <p role="alert">La liste des apporteurs n&apos;a pas pu être lue.</p>
+          )}
+        </>
+      ) : null}
     </div>
   );
 }

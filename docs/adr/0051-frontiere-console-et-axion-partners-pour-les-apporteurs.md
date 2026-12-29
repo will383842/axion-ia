@@ -1,7 +1,10 @@
 # ADR 0051 — Apporteurs d'affaires : où s'arrête la console, où commence Axion Partners
 
-- **Statut** : **ACCEPTÉ** — décision B1 de Will, 2026-09-19 (« fais tout selon tes recommandations »)
-- **Date** : 2026-09-19
+- **Statut** : **ACCEPTÉ** — décision B1 de Will, 2026-09-19 (« fais tout selon tes recommandations »).
+  **RÉVISÉ le 2026-12-28** — décision de Will : le CRM Pro reçoit tous les apporteurs, y compris
+  ceux qui n'ont pas encore signé, avec leur prénom, leur nom et leur étape, bien distingués
+  entre eux (§ m). La décision B2 du 2026-09-19 (« le CRM ne le voit pas ») est remplacée.
+- **Date** : 2026-09-19, révisé le 2026-12-28
 - **Auteur** : Claude, unité P2 du plan « tunnel apporteurs » du 2026-09-19
 - **Référence** : `src/features/commercial-application/`, `src/lib/commercial-application/est-apporteur.ts`, `src/server/crm-sync/reconcile.ts`, ADR 0047, `axion-apporteurs/docs/DECISIONS.md` (HYP-E1-7), `axion-apporteurs/docs/REQUIREMENTS.md`
 
@@ -16,7 +19,8 @@ Trois systèmes voient un candidat apporteur, et aucun document ne disait lequel
 - **Axion Partners** (`axion-apporteurs`), l'application qui portera l'apporteur sous
   contrat, et qui n'a aucune production aujourd'hui (ni application, ni DNS).
 
-La décision B2 du même jour coupe l'envoi au CRM. Il reste à écrire ce qui le remplace.
+La décision B2 du même jour a coupé l'envoi au CRM ; la révision du 2026-12-28 le rouvre par un
+seul chemin, fermé et minimal (§ m). Il restait à écrire ce qui le remplaçait.
 C'est l'objet de cet ADR. Il s'aligne sur HYP-E1-7 côté Partners (le tunnel reste dans
 axionia en V1) ; Partners s'y aligne par sa propre gouvernance, et rien n'est écrit dans
 son dépôt depuis celui-ci.
@@ -24,7 +28,11 @@ son dépôt depuis celui-ci.
 ## La décision
 
 > **La console porte le candidat apporteur jusqu'à l'échange. Axion Partners le porte à
-> partir du contrat. Le CRM Pro ne le voit pas.**
+> partir du contrat. Le CRM Pro reçoit une fiche de suivi minimale : qui, et à quelle étape. Il ne
+> décide de rien.**
+
+**Mise à jour (2026-12-28).** Tant qu'Axion Partners n'est pas en production, la console porte
+aussi l'apporteur sous contrat. Elle fait foi à toutes les étapes ; le CRM suit.
 
 ### a) Qui fait foi, et jusqu'où
 
@@ -121,20 +129,74 @@ continue donc de le réclamer s'il n'a pas été émis.
 > rapprochement quotidien ne le réclame plus. Il reste distinct d'un dossier
 > apporteur (`estApporteur` inchangé) ; seule son émission a changé.
 
+### m) Le CRM Pro reçoit une fiche de suivi, par étape (révision du 2026-12-28)
+
+**Une seule route** : la synchro signée du réseau d'apporteurs, rangée au CRM dans l'espace
+réservé au réseau, jamais parmi les prospects clients. Émetteur : le worker, par relecture
+périodique. Jamais un formulaire, une action de la console ni la file `crm_sync_outbox`.
+
+**Huit étapes**, calculées par `etapeDuSuivi` et traduites en un seul endroit
+(`src/lib/commercial-application/etapes-crm.ts`), avec les mêmes mots dans la console et au CRM :
+Prospect, Rendez-vous pris, Contrat envoyé, Contrat signé (à contresigner), Actif, Suspendu
+(effacement demandé), Terminé, Sans suite.
+
+**Ce qui part, et rien d'autre** : référence, type, statut, dates du contrat, étape et sa date,
+prénom, nom, empreinte de l'adresse. Le prénom et le nom ont leur réglage ; l'empreinte a le
+sien. Jamais : adresse e-mail ou postale, téléphone, SIREN, IBAN, montant, commission, réponse au
+dossier, note, pièce.
+
+**Une personne = une ligne.** Avant le contrat, la référence est tirée au hasard
+(`site:candidat:<id>`) : elle ne se calcule pas à partir de la personne. Au contrat, la même ligne
+prend la référence de l'apporteur.
+
+**L'opposition et l'effacement passent d'abord.** Ils sont relus juste avant chaque envoi. Une
+personne opposée ou effacée qui n'a jamais été envoyée ne part pas. Si elle l'a déjà été, sa fiche
+passe « Sans suite » (ou « Suspendu », « Terminé » sous contrat) et, en cas d'effacement ou
+d'opposition avant contrat, son nom est vidé. Lecture en échec : rien ne part. Seule exception :
+sous **contrat en cours**, la fiche d'une personne opposée part (le contrat continue), sans son nom.
+
+**L'information d'abord.** Une personne qui n'est pas encore sous contrat ne part que si elle a pu
+lire la mention publiée dans la politique de confidentialité. Même règle pour le nom et
+l'empreinte de tous. Les autres restent dans la console, comptées.
+
+**Les candidatures à un emploi ne sont pas concernées** : l'ADR 0047 est inchangé. Une fiche
+apporteur créée par nous depuis une candidature à une offre d'emploi ne part pas tant que la
+personne n'a pas elle-même réservé un échange ou ouvert un dossier.
+
+**Les dossiers d'essai ne partent pas.**
+
+**L'empreinte commande** (accord du 28/12/2026 avec le CRM, qui suspend toute prospection pour un
+apporteur sans empreinte) : son réglage éteint, ni étape, ni nom, ni contrat non contresigné ne
+partent ; une personne sans adresse connue ne part pas. Une clôture ne part que pour une personne
+dont le CRM a déjà accusé une empreinte, et sans la clé des empreintes.
+
+**Tout est éteint par défaut**, réglage par réglage. Cet ADR autorise le code, pas l'allumage :
+chaque allumage demande une décision de Will.
+
+**Le CRM ne modifie rien ici.** Aucun champ ne revient, sauf les oppositions et les effacements.
+
 ## Ce qui porte la décision dans le code
 
 - **Aucun import de `@/server/crm-sync`** dans `src/features/commercial-application/` ni
   dans `src/components/forms/commercial-application/` — gardé par
-  `tests/unit/ci/le-dossier-apporteur-ne-part-pas-au-crm.spec.ts`.
+  `tests/unit/ci/le-dossier-apporteur-ne-part-pas-au-crm.spec.ts`. Cette garde reste vraie après
+  la révision : le tunnel n'émet rien lui-même, c'est le worker qui lit.
+- **Une liste fermée d'émetteurs** vers la route du réseau, et deux fichiers du canal autorisés à
+  lire les étapes (contrats ; prospects et rendez-vous) : `tests/unit/ci/seul-l-apporteur-contresigne-part-au-crm.spec.ts` (nom gardé
+  pour l'historique).
+- **Déclarations, indicateurs, démentis, historique, compléments** : toujours réservés aux
+  apporteurs contresignés que le CRM connaît comme actifs.
 - **Un seul critère « apporteur »** : `src/lib/commercial-application/est-apporteur.ts`
   (`estApporteur` en mémoire, `FILTRE_APPORTEUR_PRISMA` pour sélectionner). Jamais de
   `NOT` Prisma sur un chemin JSON pour exclure : un chemin absent rend NULL, et la ligne
   disparaît avec lui.
 - **Le rapprochement CRM** (`crm-sync/reconcile.ts`, famille `submission`) écarte les
-  dossiers apporteurs en mémoire : ils n'émettent plus rien, par décision, et ne sont donc
-  plus des « manquants ».
-- **Le consentement** : `memo-v3-2026-09-19`, l'étude de la candidature seule, enregistré
-  dès l'écran 1 avec le texte affiché (`CONSENT_FORM_REFS.commercialApplication`).
+  dossiers apporteurs en mémoire : ils ne passent pas par la file d'envoi, et ne sont donc pas
+  des « manquants ». Leur arrivée se lit dans « Synchro CRM », par étape.
+- **Le consentement** : `memo-v4-2026-11-25`, l'étude de la demande d'apport d'affaires seule,
+  enregistré dès l'écran 1 avec le texte affiché (`CONSENT_FORM_REFS.commercialApplication`).
+  La finalité ne change pas avec la révision ; c'est la politique de confidentialité qui nomme le
+  CRM.
 
 ## Ce que cette décision coûte
 
@@ -146,8 +208,20 @@ continue donc de le réclamer s'il n'a pas été émis.
   les seuils du point b, c'est cet ADR qu'il faut rouvrir, pas un import qu'il faut
   ajouter en silence.
 
+- **Une fiche reçue par le CRM ne s'y supprime pas** : elle se clôt, et son nom se vide. D'où les
+  réglages éteints et le comptage à blanc avant tout allumage.
+- **Le CRM détient un nom de plus à protéger** : une demande d'effacement se joue des deux côtés.
+
 ## Comment revenir sur cette décision
 
-Rouvrir l'envoi au CRM exige une décision explicite de Will (ordre du 2026-09-04), puis
-de retirer la garde statique **dans la même PR** que l'import — une garde qu'on
-contourne sans la retirer n'est plus qu'un fichier vert.
+Élargir encore ce qui part (une clé, une étape, une population) exige une décision explicite de
+Will (ordre du 2026-09-04), puis de changer les gardes statiques **dans la même PR** que le
+code — une garde qu'on contourne sans la changer n'est plus qu'un fichier vert.
+
+Refermer l'envoi : éteindre les réglages. Les noms déjà transmis se retirent d'abord, par le
+réglage prévu pour cela : l'éteindre seul ne les vide pas.
+
+**Une fois des fiches parties, on n'éteint plus étapes ni empreintes** (ni prospects, s'ils ont été
+allumés). C'est une règle d'exploitation : « éteint = rien ne part » reste vrai, donc un effacement
+ou une opposition reçus après l'extinction ne suivraient plus au CRM. Si l'extinction est forcée,
+reporter à la main au CRM chaque effacement et chaque opposition tant qu'elle dure.

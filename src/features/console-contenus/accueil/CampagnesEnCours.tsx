@@ -26,9 +26,11 @@ export function pourcentage(publies: number, cibles: number): number {
 export function CampagnesEnCours({
   adminPrefix,
   campagnes,
+  peutLancer,
 }: {
   adminPrefix: string;
   campagnes: ReadonlyArray<CampagneVue>;
+  peutLancer: boolean;
 }) {
   if (campagnes.length === 0) {
     return (
@@ -37,12 +39,14 @@ export function CampagnesEnCours({
           ▶
         </span>
         <span className="cc-vide-txt">Aucune campagne en cours</span>
-        <Link
-          href={lienConsole(adminPrefix, "campagnes", undefined, "nouvelle")}
-          className="cc-btn cc-btn-p"
-        >
-          + Nouvelle campagne
-        </Link>
+        {peutLancer ? (
+          <Link
+            href={lienConsole(adminPrefix, "campagnes", undefined, "nouvelle")}
+            className="cc-btn cc-btn-p"
+          >
+            + Nouvelle campagne
+          </Link>
+        ) : null}
       </div>
     );
   }

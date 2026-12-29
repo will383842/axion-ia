@@ -90,6 +90,7 @@ record_fail() {
   count=$((count + 1))
   echo "${count}" > "${fichier}"
   CONSECUTIVE_FAILURES="${count}"
+  DERNIER_ECHEC="${reason}"
   if [ "${count}" -ge 2 ]; then
     notify_telegram "🔴🔴 CASCADING FAIL — ${count} backups consécutifs échoués (raison : ${reason}). Investigation P0." "🔴"
   else
@@ -106,10 +107,27 @@ record_success() {
     local count
     count=$(cat "${fichier}" 2>/dev/null || echo 0)
     if [ "${count}" -ge 1 ]; then
+      REPRISE_APRES_ECHEC=1
       notify_telegram "🟢 Recovery OK après ${count} échecs consécutifs" "🟢"
     fi
     rm -f "${fichier}"
   fi
+}
+
+# ─── Arrêt inattendu ─────────────────────────────────────────────────────────
+# À poser juste après le `source` : `trap signaler_sortie EXIT`.
+# Sous `set -e`, une commande ratée arrête le script sur place : sans cela, ni la console ni Telegram
+# ne l'apprennent. Complète ce qui n'a pas déjà été dit (message par `record_fail`, compte rendu par
+# `report_backup_run`), sans rien doubler. `ETAPE` nomme l'étape en cours. Ne change pas le code de sortie.
+DERNIER_ECHEC=""
+ECHEC_RAPPORTE=""
+signaler_sortie() {  # [code]
+  local code="${1:-$?}"
+  trap - EXIT
+  [ "${code}" -eq 0 ] && return 0
+  [ -n "${DERNIER_ECHEC}" ] || record_fail "arret_inattendu:${ETAPE:-preparation}" || true
+  [ -n "${ECHEC_RAPPORTE}" ] \
+    || report_backup_run "failed" "null" "null" "${DEST:-r2}" "" "${DERNIER_ECHEC}" || true
 }
 
 # ─── Wrapper aws-cli endpoint R2 ─────────────────────────────────────────────
@@ -207,23 +225,38 @@ _uuid_v4() {
 }
 
 # report_backup_run <status> <sizeBytes|null> <durationSec|null> <destination> <remotePath|""> [failReason|""]
+# ⚠️ La console ne connaît pas le type « hourly » : elle refusait donc TOUS les comptes rendus de la copie
+# horaire, échecs compris. L'échec part maintenant sous le type quotidien, sa raison disant « copie
+# horaire ». Une réussite horaire n'est envoyée qu'au retour à la normale : la console raisonne sur le
+# dernier passage, une réussite par heure y cacherait une copie quotidienne arrêtée ou en échec.
 report_backup_run() {
+  [ "$1" != "failed" ] || ECHEC_RAPPORTE=1
   [ -z "${BACKUP_REPORT_URL:-}" ] && return 0
   [ -z "${BACKUP_INGEST_SECRET:-}" ] && return 0
   local status="$1" size="${2:-null}" dur="${3:-null}" dest="$4" remote="${5:-}" reason="${6:-}"
+  local kind="${BACKUP_TYPE}"
+  if [ "${kind}" = "hourly" ]; then
+    kind="daily"
+    if [ "${status}" = "success" ]; then
+      [ -n "${REPRISE_APRES_ECHEC:-}" ] || return 0
+      [ ! -s "${FAIL_COUNT_DIR}/backup-fails-r2-count.log" ] || return 0
+    fi
+    [ -z "${reason}" ] || reason="copie horaire, ${reason}"
+  fi
   local consec="${CONSECUTIVE_FAILURES:-0}"
   local reason_json="null"; [ -n "${reason}" ] && reason_json="\"${reason//\"/\'}\""
   local remote_json="null"; [ -n "${remote}" ] && remote_json="\"${remote//\"/\'}\""
   local body
   body=$(printf '{"component":"%s","kind":"%s","status":"%s","startedAt":"%s","sizeBytes":%s,"durationSec":%s,"destination":"%s","remotePath":%s,"failReason":%s,"consecutiveFailures":%s,"source":"%s","hostname":"%s"}' \
-    "${COMPONENT}" "${BACKUP_TYPE}" "${status}" \
+    "${COMPONENT}" "${kind}" "${status}" \
     "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "${size}" "${dur}" "${dest}" \
     "${remote_json}" "${reason_json}" "${consec}" "${BACKUP_SOURCE:-cron_vps}" "${HOSTNAME_TAG}")
   curl -fsS -m 10 -X POST "${BACKUP_REPORT_URL%/}/api/internal/backups" \
     -H "Content-Type: application/json" \
     -H "X-Backup-Signature: $(_hmac_hex "${body}")" \
     -H "X-Idempotency-Key: $(_uuid_v4)" \
-    --data "${body}" >/dev/null 2>&1 || true
+    --data "${body}" >/dev/null 2>&1 \
+    || echo "⚠️ Compte rendu (${COMPONENT}, ${status}) non enregistré par la console."
 }
 
 # report_restore_drill <status> <rowsChecked|null> <durationSec|null> <source> <backupRef|""> [failReason|""]

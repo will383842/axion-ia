@@ -489,7 +489,7 @@ export function CorpsAiAct2027() {
           </ul>
         </Bande>
 
-        <AppelFinal depuis="ai-act-fin" titre={AI_ACT.finale} />
+        <AppelFinal depuis="ai-act-fin" titre={AI_ACT.finale} bandeau={false} />
       </div>
     </CadrePage2027>
   );

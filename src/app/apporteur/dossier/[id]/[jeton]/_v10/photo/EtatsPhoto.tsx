@@ -2,7 +2,7 @@ import { MESSAGE_ACTE_EMPRUNT } from "@/features/apporteurs-reseau/emprunt/messa
 import { PHOTO_ACTUELLE_RESTE, texteRefus } from "@/server/equipe/photo-auto/textes";
 import type { EtatPhotoEspace, MotifRefusAuto } from "@/server/equipe/photo-auto/etats";
 
-import { Carte } from "../blocs/Carte";
+import { Bloc } from "../blocs/Bloc";
 import { TEXTES_PHOTO_V10 as T, TITRE_ETAT } from "../textes-v10/photo";
 import type { Note } from "../../_communs/resultat-photo";
 
@@ -64,32 +64,26 @@ export function CarteEtat({
   const alerte =
     etat === "a_refaire" || etat === "limite_du_jour" || etat === "verification_indisponible";
   return (
-    <Carte>
-      <p
-        role={alerte ? "alert" : "status"}
-        className="text-fg text-[20px] font-extrabold"
-        data-etat={etat}
-      >
+    <Bloc fond={alerte ? "peche" : etat === "mise_a_jour_partout" ? "vert" : "blanc"}>
+      <p role={alerte ? "alert" : "status"} className="text-[22px] font-extrabold" data-etat={etat}>
         {TITRE_ETAT[etat]}
       </p>
-      <p className="text-fg mt-2 text-[18px]">
-        {messageEtat({ etat, motif, note, pagePubliee, aPhoto })}
-      </p>
+      <p>{messageEtat({ etat, motif, note, pagePubliee, aPhoto })}</p>
       {etat === "verification_en_cours" ? (
         <a
           href="photo"
-          className="text-terracotta-deep mt-3 inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4"
+          className="inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4"
         >
           {T.actualiser}
         </a>
       ) : null}
       {etat === "mise_a_jour_partout" ? (
-        <ul className="text-fg mt-3 flex flex-col gap-1 text-[18px]">
+        <ul className="flex flex-col gap-1">
           <li>{T.endroits.espace}</li>
           {pagePubliee ? <li>{T.endroits.page_publique}</li> : null}
           <li>{T.endroits.images_reseaux}</li>
         </ul>
       ) : null}
-    </Carte>
+    </Bloc>
   );
 }

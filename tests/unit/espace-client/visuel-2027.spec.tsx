@@ -9,7 +9,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { Compte } from "@/components/espace-client/v2027/Compte";
-import { Documents } from "@/components/espace-client/v2027/Documents";
+import { Documents, PHRASE_LIEN_ENVOYE } from "@/components/espace-client/v2027/Documents";
 import {
   BORNES_PRESENCE,
   BORNES_SATISFACTION,
@@ -213,7 +213,7 @@ describe("ce que chaque rôle voit", () => {
       );
       const texte = lu(<Documents {...aSigner.props} cadre={cadre(role)} />);
       expect(texte).not.toMatch(/Signataire|Renvoyer le lien/);
-      expect(texte).toContain("Le lien vous a été envoyé par e-mail");
+      expect(texte).toContain("Le lien de signature a été envoyé par e-mail");
     },
   );
 });
@@ -341,7 +341,9 @@ describe("feuilles et documents", () => {
   });
 
   it("le lien de signature n'est dit envoyé que s'il l'est", () => {
-    expect(lu(etat("documents-a-signer"))).toContain("Le lien vous a été envoyé par e-mail");
+    expect(lu(etat("documents-a-signer"))).toContain(
+      "Le lien de signature a été envoyé par e-mail",
+    );
     const sans = lu(etat("documents-sans-lien"));
     expect(sans).not.toContain("envoyé");
     expect(sans).toContain("Pour recevoir le lien de signature");
@@ -449,5 +451,27 @@ describe("code et feuille de style", () => {
     for (const bloc of selecteurs) {
       for (const s of bloc.split(/,(?![^()]*\))/)) expect(s.trim()).toMatch(/^\.esp\b/);
     }
+  });
+});
+
+describe("finitions d'affichage", () => {
+  const css = lire("public/refonte/pages/espace-client.css").replace(/\/\*[\s\S]*?\*\//g, "");
+
+  it("accueil vide : le pictogramme suit le texte, aligné à gauche", () => {
+    expect(css).toContain(".esp .etat.neu.vide-e .ico{margin-left:0}");
+  });
+
+  it("écran de panne : « Réessayer » garde une largeur normale sur grand écran", () => {
+    const grand = css.slice(css.indexOf("@media (min-width:1024px)"));
+    expect(grand).toContain(".esp .etat.err.vide-e .et-a{align-items:center}");
+    expect(grand).toContain(".esp .etat.err.vide-e .et-a .btn{width:auto;min-width:240px}");
+  });
+});
+
+describe("phrase du lien de signature", () => {
+  it("ne dit pas à la fois « vous » et « la personne désignée »", () => {
+    expect(PHRASE_LIEN_ENVOYE).toBe(
+      "Le lien de signature a été envoyé par e-mail à la personne désignée pour signer.",
+    );
   });
 });

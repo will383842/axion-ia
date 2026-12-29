@@ -99,6 +99,7 @@ const h = vi.hoisted(() => {
       findFirst: vi.fn(async () => null),
       findMany: vi.fn(async () => []),
     },
+    empreinteInterdite: { findMany: vi.fn(async () => []) },
     emailOpposition: {
       ...table("oppositions", "emailHash"),
       findUnique: vi.fn(async (a: { where: { emailHash: string } }) => {
@@ -265,7 +266,9 @@ beforeEach(() => {
   h.etat.apporteurs = [apporteur()];
   h.etat.changements = [];
   h.etat.oppositions = [];
-  h.etat.photos = [{ apporteurId: APPORTEUR, acquitteLe: CONTACT, refuseLe: null }];
+  h.etat.photos = [
+    { apporteurId: APPORTEUR, emisLe: CONTACT, acquitteLe: CONTACT, refuseLe: null },
+  ];
   h.etat.suivis = [];
   h.etat.dementis = [];
   h.etat.rebonds = Array.from({ length: 501 }, (_, i) => courriel(i + 1));
@@ -695,8 +698,25 @@ describe("ce qui ne part pas", () => {
 
   it.each([
     ["jamais acquittée", []],
-    ["sans acquittement", [{ apporteurId: APPORTEUR, acquitteLe: null, refuseLe: null }]],
-    ["refusée", [{ apporteurId: APPORTEUR, acquitteLe: CONTACT, refuseLe: CONTACT }]],
+    [
+      "accusée avant la contresignature (le CRM la croit « en attente »)",
+      [
+        {
+          apporteurId: APPORTEUR,
+          emisLe: new Date("2026-03-01T10:00:00Z"),
+          acquitteLe: CONTACT,
+          refuseLe: null,
+        },
+      ],
+    ],
+    [
+      "sans acquittement",
+      [{ apporteurId: APPORTEUR, emisLe: null, acquitteLe: null, refuseLe: null }],
+    ],
+    [
+      "refusée",
+      [{ apporteurId: APPORTEUR, emisLe: CONTACT, acquitteLe: CONTACT, refuseLe: CONTACT }],
+    ],
   ])("photo de l'apporteur %s", async (_nom, photos) => {
     h.etat.photos = photos;
     await rien();
@@ -1011,7 +1031,13 @@ describe("présentation effacée", () => {
 describe("photo de l'apporteur « ignorée » par le CRM", () => {
   const ignoree = (acquitteLe: Date | null) => {
     h.etat.photos = [
-      { apporteurId: APPORTEUR, acquitteLe, refuseLe: CONTACT, dernierCode: "200_ignore" },
+      {
+        apporteurId: APPORTEUR,
+        emisLe: CONTACT,
+        acquitteLe,
+        refuseLe: CONTACT,
+        dernierCode: "200_ignore",
+      },
     ];
   };
 

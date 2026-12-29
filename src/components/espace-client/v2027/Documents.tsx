@@ -33,7 +33,7 @@ export const phraseVide = (aucun: string, tronque: boolean): string =>
     : `${aucun} pour l’instant.`;
 
 export const PHRASE_LIEN_ENVOYE =
-  "Le lien vous a été envoyé par e-mail, à la personne désignée pour signer.";
+  "Le lien de signature a été envoyé par e-mail à la personne désignée pour signer.";
 
 /** Vraie que la prestation soit à venir ou passée. Aucune date : rien n'en fixe une. */
 export const PHRASE_REMIS_AUTREMENT =

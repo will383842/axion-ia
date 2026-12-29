@@ -40,8 +40,8 @@ describe("branchements", () => {
     ],
     [
       "kit, niveau de titre",
-      "supports/kit-reseaux/page.tsx",
-      "? KIT_RESEAUX.imagesTitre : undefined",
+      "_v10/VueKitReseauxV10.tsx",
+      '<h2 className="sr-only">{T.imagesTitre}</h2>',
     ],
     ["dépôt en attente", "_vues/VueAccueil.tsx", "attenteLisible"],
   ])("%s", (_n, fichier, attendu) => expect(source(fichier)).toContain(attendu));

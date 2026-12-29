@@ -58,7 +58,7 @@ for (const t of TAILLES) {
   });
 }
 
-test("focus clavier : contour ivoire sur la bande brique, brique dans la carte claire", async ({
+test("focus clavier : contour safran sur le bandeau de nuit, brique dans la carte des offres", async ({
   page,
 }) => {
   await page.goto(HUB);
@@ -71,15 +71,15 @@ test("focus clavier : contour ivoire sur la bande brique, brique dans la carte c
       s.remove();
       return c;
     };
-    return { ivoire: jeton("--color-mocha-fg"), brique: jeton("--color-terracotta") };
+    return { safran: jeton("--color-pep-safran"), brique: jeton("--color-terracotta") };
   });
   // Une touche d'abord : `:focus-visible` suit alors les mises au point par script.
   await page.keyboard.press("Tab");
   const bouton = page.locator("#echange .cc-btn-clair");
   await bouton.focus();
-  await expect(bouton).toHaveCSS("outline-color", couleurs.ivoire);
+  await expect(bouton).toHaveCSS("outline-color", couleurs.safran);
   await expect(bouton).toHaveCSS("outline-style", "solid");
-  const offre = page.locator("#echange .cc-offres a").first();
+  const offre = page.locator(".cc-offres a").first();
   await offre.focus();
   await expect(offre).toHaveCSS("outline-color", couleurs.brique);
 });

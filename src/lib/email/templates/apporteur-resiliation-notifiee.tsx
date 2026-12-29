@@ -24,8 +24,11 @@
 
 import { Text } from "@react-email/components";
 
+import { carnetActif } from "@/features/apporteurs-reseau/interrupteur-carnet";
+
 import { salutation } from "../salutation";
 import { EmailLayout, emailStyles } from "./_layout";
+import { CHOIX_CARNET_FIN_DE_CONTRAT } from "./apporteur-resiliation-effective";
 import type { Locale } from "../../../../prisma/generated/client";
 
 export type FondementResiliation = "11.1-societe" | "11.1-apporteur" | "11.2" | "12.5";
@@ -179,6 +182,9 @@ export function ApporteurResiliationNotifieeEmail({
             ? COPY_RESILIATION_NOTIFIEE.maintenuesParEngagement
             : COPY_RESILIATION_NOTIFIEE.maintenues}
         </Text>
+      ) : null}
+      {carnetActif() ? (
+        <Text style={emailStyles.paragraphStyle}>{CHOIX_CARNET_FIN_DE_CONTRAT}</Text>
       ) : null}
     </EmailLayout>
   );

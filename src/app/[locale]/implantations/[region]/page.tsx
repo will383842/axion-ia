@@ -36,6 +36,7 @@ import { SignaturePageLocale } from "@/components/local/SignaturePageLocale";
 import { SourceChiffre } from "@/components/local/SourceChiffre";
 import { getVillesByRegion } from "@/content/villes";
 import { villesPrincipalesIndexees } from "@/content/villes/principales-region";
+import { siegeJamaisEnTeteNiSeul } from "@/content/villes/villes-indexees";
 import {
   aVille,
   CHEMIN_JOURNEE_IA,
@@ -157,9 +158,9 @@ export default async function RegionPage({ params }: Props) {
     if (liste) liste.push(v);
     else parDepartement.set(cle, [v]);
   }
-  const departementsTries = [...parDepartement.entries()].sort(([a], [b]) =>
-    a.localeCompare(b, undefined, { numeric: true }),
-  );
+  const departementsTries = [...parDepartement.entries()]
+    .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))
+    .map(([nom, liste]) => [nom, siegeJamaisEnTeteNiSeul(liste, (v) => v.slug)] as const);
 
   return (
     <>

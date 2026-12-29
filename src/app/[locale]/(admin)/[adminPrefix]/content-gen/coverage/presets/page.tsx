@@ -5,6 +5,7 @@
 
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
+import { peutLancerCampagne } from "@/features/console-contenus/campagnes/droit-lancer";
 import { CampaignPresetsV2 } from "./_v2/CampaignPresetsV2";
 
 export const dynamic = "force-dynamic";
@@ -18,5 +19,7 @@ export default async function CampaignPresetsPage({ params }: PageProps) {
   const session = await auth();
   if (!session?.user) redirect(`/fr/${adminPrefix}/login`);
 
-  return <CampaignPresetsV2 adminPrefix={adminPrefix} />;
+  return (
+    <CampaignPresetsV2 adminPrefix={adminPrefix} peutLancer={peutLancerCampagne(session.user.role)} />
+  );
 }
