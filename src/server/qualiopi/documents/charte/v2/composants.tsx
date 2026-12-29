@@ -607,7 +607,9 @@ export function PageCharte({
         </View>
         <View style={s.enteteDroite}>
           {eyebrow ? <Text style={s.enteteSurTitre}>{eyebrow}</Text> : null}
-          <Text style={s.enteteDoc}>{`${docTitle} N° ${docNumber}`}</Text>
+          <Text style={s.enteteDoc}>
+            {docNumber === "" ? docTitle : `${docTitle} N° ${docNumber}`}
+          </Text>
         </View>
       </View>
       <Avis estSpecimen={estSpecimen} specimenMotif={specimenMotif} estEssai={estEssai} />
@@ -651,7 +653,9 @@ export function PageCouverture({
       <Text style={s.organisme}>{identite.raisonSociale || "Axion-IA SAS"}</Text>
       {eyebrow ? <Text style={s.couvertureSurTitre}>{eyebrow}</Text> : null}
       <Text style={s.couvertureTitre}>{docTitle}</Text>
-      <Text style={s.couvertureNumero}>{`${docTitle} N° ${docNumber}`}</Text>
+      {docNumber === "" ? null : (
+        <Text style={s.couvertureNumero}>{`${docTitle} N° ${docNumber}`}</Text>
+      )}
       <View style={s.couvertureFilet} />
       {sousTitre ? <Text style={s.couvertureSousTitre}>{sousTitre}</Text> : null}
       <Avis estSpecimen={estSpecimen} specimenMotif={specimenMotif} estEssai={estEssai} />
