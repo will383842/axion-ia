@@ -505,7 +505,9 @@ jobs:
       - name: Build & push image
         id: build
         uses: docker/build-push-action@v6
-        timeout-minutes: 45
+        # 11 à 16 min sur 29 builds réussis (28-29/12/2026). Au-delà, l'envoi est figé : run 52440061051,
+        # image prête en 16 min puis 29 min muettes, et toute la file attendait derrière.
+        timeout-minutes: 30
         with:
           context: .
           file: ./Dockerfile
