@@ -13,6 +13,8 @@ import {
 
 interface Props {
   adminPrefix: string;
+  /** Faux : le bouton de lancement n'est pas affiché (l'action garde son propre contrôle). */
+  peutLancer: boolean;
 }
 
 const SECTOR_SHORT: Record<string, string> = {
@@ -33,7 +35,10 @@ const TYPE_SHORT: Record<string, string> = {
   comparison: "Comparatif",
 };
 
-export async function CampaignPresetsV2({ adminPrefix }: Props): Promise<React.ReactElement> {
+export async function CampaignPresetsV2({
+  adminPrefix,
+  peutLancer,
+}: Props): Promise<React.ReactElement> {
   const base = `/fr/${adminPrefix}/content-gen`;
 
   let presets: PresetRow[] = FALLBACK_PRESETS;
@@ -56,9 +61,11 @@ export async function CampaignPresetsV2({ adminPrefix }: Props): Promise<React.R
         title="Préréglages de campagnes"
         description={`${presets.length} préréglages disponibles. Sélectionnez un preset pour pré-remplir le wizard.`}
         actions={
-          <Link href={`${base}/campaigns/new`} className="admin-button">
-            Nouvelle campagne libre
-          </Link>
+          peutLancer ? (
+            <Link href={`${base}/campaigns/new`} className="admin-button">
+              Nouvelle campagne libre
+            </Link>
+          ) : undefined
         }
       />
 

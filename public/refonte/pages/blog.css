@@ -247,8 +247,9 @@
 .p27 .bl-ut,
 .p27 .bl-ct {
   margin: 0;
-  font-family: var(--font-serif);
-  font-weight: 600;
+  font-family: var(--font-sans);
+  font-weight: 800;
+  letter-spacing: -0.04em;
   line-height: 1.2;
 }
 .p27 .bl-ut {
@@ -318,7 +319,9 @@
 .p27 .bl-ext {
   margin: var(--s-3) 0 var(--s-1);
   font-size: var(--fs-h3);
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
+  font-weight: 800;
+  letter-spacing: -0.04em;
 }
 
 /* Rubriques et pour aller plus loin */
@@ -376,7 +379,9 @@
 }
 .p27 .bl-rub b,
 .p27 .bl-loin b {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
+  font-weight: 800;
+  letter-spacing: -0.04em;
   font-size: 1.25rem;
 }
 .p27 .bl-rub small,
@@ -502,7 +507,9 @@
 }
 .p27 .bl-ess h2 {
   margin: 0 0 var(--s-1);
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
+  font-weight: 800;
+  letter-spacing: -0.04em;
   font-size: var(--fs-h3);
 }
 .p27 .bl-ess p {
@@ -539,14 +546,18 @@
 }
 .p27 .bl-prose h2 {
   margin: var(--s-6) 0 var(--s-2);
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
+  font-weight: 800;
+  letter-spacing: -0.04em;
   font-size: var(--fs-h2);
   line-height: 1.15;
   scroll-margin-top: var(--s-4);
 }
 .p27 .bl-prose h3 {
   margin: var(--s-4) 0 var(--s-1);
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
+  font-weight: 800;
+  letter-spacing: -0.04em;
   font-size: var(--fs-h3);
 }
 .p27 .bl-prose a {

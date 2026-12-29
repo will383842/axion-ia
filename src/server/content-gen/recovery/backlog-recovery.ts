@@ -449,6 +449,8 @@ export async function requeueContentGenJob(
       contentType: job.contentType,
       targetSearchIntent: job.targetSearchIntent,
       inputPayload: payloadRelance,
+      // Relance à la main depuis la console : jamais retenue par le plafond d'articles du jour.
+      ...(options.effacerBrouillon === true ? { lancementManuel: true } : {}),
     },
     { jobId },
   );

@@ -2,14 +2,20 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const findMany = vi.hoisted(() => vi.fn());
-vi.mock("@/lib/prisma", () => ({ prisma: { contentGenJob: { findMany } } }));
+const lireJournal = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/prisma", () => ({
+  prisma: { contentGenJob: { findMany }, generationLog: { findMany: lireJournal } },
+}));
 
 import { computeCampaignTickBudget } from "../../scheduler/anti-burst";
 import { lireReportesBudget } from "../reportes-budget";
 
 const DEBUT = new Date("2026-12-27T23:00:00Z");
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => {
+  vi.clearAllMocks();
+  lireJournal.mockResolvedValue([]);
+});
 
 describe("reportés pour budget : déduits du volume du jour", () => {
   it("sépare les reportés en attente de ceux déjà commencés aujourd'hui", async () => {
@@ -39,14 +45,7 @@ describe("reportés pour budget : déduits du volume du jour", () => {
       createdAt: { lt: DEBUT },
       status: { not: "cancelled" },
       OR: [
-        {
-          startedAt: { gte: DEBUT },
-          OR: [
-            { errorMessage: { startsWith: "report_plafond_" } },
-            { qualityImprovementAttempts: 0 },
-            { logs: { none: { step: "kb_retrieve", timestamp: { lt: DEBUT } } } },
-          ],
-        },
+        { startedAt: { gte: DEBUT } },
         {
           status: "queued",
           errorMessage: { startsWith: "report_plafond_" },
@@ -62,6 +61,31 @@ describe("reportés pour budget : déduits du volume du jour", () => {
         },
       ],
       NOT: { retryCount: { gt: 0 }, updatedAt: { gte: DEBUT } },
+    });
+    // Aucun candidat à vérifier : le journal n'est pas lu.
+    expect(lireJournal).not.toHaveBeenCalled();
+  });
+
+  it("correction d'un ancien article : écartée par les seules lignes de journal des candidats", async () => {
+    const ceMatin = new Date(DEBUT.getTime() + 3_600_000);
+    const commence = {
+      contentType: "blog_article",
+      startedAt: ceMatin,
+      errorMessage: null,
+      qualityImprovementAttempts: 1,
+    };
+    findMany.mockResolvedValue([
+      { id: "ancien", ...commence },
+      { id: "neuf", ...commence },
+      { id: "marque", ...commence, errorMessage: "report_plafond_jour: 1" },
+      { id: "premiere", ...commence, qualityImprovementAttempts: 0 },
+    ]);
+    lireJournal.mockResolvedValue([{ jobId: "ancien" }]);
+    expect((await lireReportesBudget(DEBUT)).total).toBe(3);
+    expect(lireJournal.mock.calls[0]![0].where).toEqual({
+      jobId: { in: ["ancien", "neuf"] },
+      step: "kb_retrieve",
+      timestamp: { lt: DEBUT },
     });
   });
 

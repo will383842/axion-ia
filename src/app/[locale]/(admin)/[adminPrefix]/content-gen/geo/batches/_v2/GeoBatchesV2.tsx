@@ -23,6 +23,8 @@ import {
 
 interface Props {
   adminPrefix: string;
+  /** Faux : le bouton de lancement n'est pas affiché (l'action garde son propre contrôle). */
+  peutLancer: boolean;
 }
 
 // 🔴 Cette liste portait sa PROPRE table de statuts (pending / done / active…),
@@ -33,7 +35,10 @@ interface Props {
 
 type BatchRow = Awaited<ReturnType<typeof prisma.coverageCampaign.findMany>>[number];
 
-export async function GeoBatchesV2({ adminPrefix }: Props): Promise<React.ReactElement> {
+export async function GeoBatchesV2({
+  adminPrefix,
+  peutLancer,
+}: Props): Promise<React.ReactElement> {
   const batches = await prisma.coverageCampaign.findMany({
     where: { scope: { in: ["region", "departement", "multi"] } },
     orderBy: { createdAt: "desc" },
@@ -77,9 +82,11 @@ export async function GeoBatchesV2({ adminPrefix }: Props): Promise<React.ReactE
             : `${batches.length} lot${batches.length > 1 ? "s" : ""} — par région, département ou zone multiple`
         }
         actions={
-          <Link href={`${base}/new`} className="admin-button">
-            + Nouveau lot
-          </Link>
+          peutLancer ? (
+            <Link href={`${base}/new`} className="admin-button">
+              + Nouveau lot
+            </Link>
+          ) : undefined
         }
       />
 
