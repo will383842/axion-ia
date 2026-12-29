@@ -55,7 +55,6 @@ export function Ecran({
           height={t.telephone.h}
           type="image/webp"
         />
-        { }
         <img
           src={`${DOSSIER_COMMUN}/${nom}.webp`}
           alt={e.alt}
