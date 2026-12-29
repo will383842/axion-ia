@@ -265,7 +265,7 @@ body:has(.p27[data-page="journee-ia"]) .pd-appel {
 }
 .p27 .h1 .soul {
   position: relative;
-  display: inline-block;
+  white-space: nowrap;
 }
 .p27 .h1 .soul svg {
   position: absolute;
@@ -411,6 +411,10 @@ body:has(.p27[data-page="journee-ia"]) .pd-appel {
 }
 /* Téléphone : titre, illustration, bouton, note, phrase. */
 @media (max-width: 767px) {
+  /* « 1 490 € HT déduits de la suite » ne se lit jamais sans sa condition. */
+  .p27 .gains .g-6 .ligne p > span {
+    display: block;
+  }
   .p27 .hj-g {
     display: flex;
     flex-direction: column;
