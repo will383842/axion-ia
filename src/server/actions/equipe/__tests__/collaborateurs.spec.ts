@@ -93,6 +93,7 @@ vi.mock("@/lib/prisma", () => {
 
 import {
   basculerPointCarte,
+  choisirAccordCollaborateur,
   creerCollaborateur,
   depublierCollaborateur,
   modifierCollaborateur,
@@ -195,6 +196,7 @@ describe("droits : administrateur seulement, dans CHAQUE action", () => {
     ["publier", () => publierCollaborateur(ID)],
     ["depublier", () => depublierCollaborateur(ID)],
     ["carte", () => basculerPointCarte(ID, true, VERSION)],
+    ["accord", () => choisirAccordCollaborateur(ID, "collaboratrice", VERSION)],
   ];
   for (const [nom, appel] of appels) {
     for (const role of [null, "reader", "editor", "secretaire", "responsable_qualite"]) {
@@ -1257,6 +1259,101 @@ describe("basculerPointCarte", () => {
     expect(m.revalidatePath).not.toHaveBeenCalled();
     expect((await basculerPointCarte(ID, "oui", VERSION)).ok).toBe(false);
     expect((await basculerPointCarte("x", true, VERSION)).ok).toBe(false);
+  });
+});
+
+describe("choisirAccordCollaborateur", () => {
+  const J = "1a2b3c4d" + "e".repeat(24);
+  const ligne = (over: Record<string, unknown> = {}) =>
+    existant({
+      category: "apporteur",
+      photoUrl256: `/api/equipe/photo/${J}/256`,
+      categoryAnswers: {
+        commun: { presenteeComme: "collaborateur", inconnue: "gardée" },
+        categorie: { q1: "réponse" },
+        horsSchema: [1, 2],
+      },
+      ...over,
+    });
+  const ecrit = () => m.tm.updateMany.mock.calls[0]![0].data;
+
+  it("écrit seulement `presenteeComme` ; les autres réponses restent identiques", async () => {
+    m.tm.findUnique.mockResolvedValue(ligne());
+    expect((await choisirAccordCollaborateur(ID, "collaboratrice", VERSION)).ok).toBe(true);
+    expect(m.tm.updateMany).toHaveBeenCalledWith({
+      where: { id: ID, updatedAt: expect.anything() },
+      data: expect.anything(),
+    });
+    expect(ecrit()).toEqual({
+      categoryAnswers: {
+        commun: { presenteeComme: "collaboratrice", inconnue: "gardée" },
+        categorie: { q1: "réponse" },
+        horsSchema: [1, 2],
+      },
+    });
+    expect(m.ev.create.mock.calls[0]![0].data).toMatchObject({
+      memberId: ID,
+      action: "accord_choisi",
+      actor: ADMIN,
+    });
+    expect(m.revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it.each([[null], ["texte"], [[1]], [42]])(
+    "réponses nulles ou non-objet (%j) : objet minimal",
+    async (categoryAnswers) => {
+      m.tm.findUnique.mockResolvedValue(ligne({ categoryAnswers }));
+      expect((await choisirAccordCollaborateur(ID, "collaborateur", VERSION)).ok).toBe(true);
+      expect(ecrit()).toEqual({
+        categoryAnswers: { commun: { presenteeComme: "collaborateur" } },
+      });
+    },
+  );
+
+  it("fiche en ligne : revalide la fiche, le hub, l'image de partage et les photos à l'ancien mot", async () => {
+    m.tm.findUnique.mockResolvedValue(ligne({ status: "publie" }));
+    await choisirAccordCollaborateur(ID, "collaboratrice", VERSION);
+    const chemins = m.revalidatePath.mock.calls.map((c) => c[0]);
+    expect(chemins).toEqual(
+      expect.arrayContaining([
+        "/fr/equipe/julie",
+        "/fr/equipe",
+        "/fr/equipe/developpeurs",
+        "/api/og/equipe/julie",
+        "/equipe/photo/julie-collaborateur-axion-ia-1a2b3c4d-1024.webp",
+        "/equipe/photo/julie-collaborateur-axion-ia-1a2b3c4d-l2-640.avif",
+      ]),
+    );
+  });
+
+  it.each([["neutre"], ["Collaboratrice"], [""], [null], [true]])(
+    "valeur %j refusée, rien n'est écrit",
+    async (choix) => {
+      m.tm.findUnique.mockResolvedValue(ligne());
+      expect((await choisirAccordCollaborateur(ID, choix, VERSION)).ok).toBe(false);
+      expect(m.tm.updateMany).not.toHaveBeenCalled();
+    },
+  );
+
+  it("refuse : id invalide, version périmée, écriture concurrente, effacement demandé, autre catégorie", async () => {
+    m.tm.findUnique.mockResolvedValue(ligne());
+    expect((await choisirAccordCollaborateur("x", "collaborateur", VERSION)).ok).toBe(false);
+    const perime = await choisirAccordCollaborateur(
+      ID,
+      "collaborateur",
+      "2026-10-01T00:00:00.000Z",
+    );
+    expect(perime).toMatchObject({ ok: false, erreur: expect.stringContaining("rechargez") });
+    m.tm.findUnique.mockResolvedValue(ligne({ erasureRequestedAt: new Date() }));
+    expect((await choisirAccordCollaborateur(ID, "collaborateur", VERSION)).ok).toBe(false);
+    m.tm.findUnique.mockResolvedValue(ligne({ category: "developpeur" }));
+    const autre = await choisirAccordCollaborateur(ID, "collaborateur", VERSION);
+    expect(autre).toMatchObject({ ok: false, erreur: expect.stringContaining("collaborateurs") });
+    expect(m.tm.updateMany).not.toHaveBeenCalled();
+    m.tm.findUnique.mockResolvedValue(ligne());
+    m.tm.updateMany.mockResolvedValue({ count: 0 });
+    expect((await choisirAccordCollaborateur(ID, "collaborateur", VERSION)).ok).toBe(false);
+    expect(m.ev.create).not.toHaveBeenCalled();
   });
 });
 

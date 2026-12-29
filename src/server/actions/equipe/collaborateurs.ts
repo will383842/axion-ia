@@ -10,8 +10,14 @@
  *  - tout ce qui change ce que voit le public appelle `revalidatePath` (fiche et hub).
  */
 import { redirect } from "next/navigation";
+import { z } from "zod";
 import { revaliderFicheEquipe, revaliderFichesEquipe } from "@/lib/equipe/revalider";
 import { cheminsZoneCollaborateur } from "@/lib/equipe/zone";
+import { cheminsMediasFiche } from "@/lib/equipe/chemins-publics";
+import { accordPourPhoto } from "@/lib/equipe/photo-adresse";
+import { jetonDeUrl } from "@/server/equipe/photo-variantes";
+
+import type { Prisma } from "../../../../prisma/generated/client";
 
 import { prisma } from "@/lib/prisma";
 import { alerteInterne } from "@/features/apporteurs-reseau/alerte-interne";
@@ -976,6 +982,86 @@ export async function basculerPointCarte(
 // ───────────────────────── Retrait d'un consentement, effacement réel ─────────────────────────
 
 /** Retire UN consentement : « photo » (retour à l'avatar), « linkedin », ou « total » (dépublication). */
+// ───────────────────────── Présentation sur le site (accord) ─────────────────────────
+
+const choixAccordSchema = z.enum(["collaboratrice", "collaborateur"]);
+
+function objetOuVide(v: unknown): Record<string, unknown> {
+  return typeof v === "object" && v !== null && !Array.isArray(v)
+    ? (v as Record<string, unknown>)
+    : {};
+}
+
+/**
+ * « Une femme » ou « un homme », choisi en console : écrit UNIQUEMENT
+ * `categoryAnswers.commun.presenteeComme` ; toutes les autres réponses restent telles quelles.
+ */
+export async function choisirAccordCollaborateur(
+  id: unknown,
+  choix: unknown,
+  version: unknown,
+): Promise<ResultatAction<{ version?: string | undefined }>> {
+  const admin = await adminOuRefus();
+  if (!admin) return { ok: false, erreur: ERREUR_ACCES };
+  const idOk = idSchema.safeParse(id);
+  const choixOk = choixAccordSchema.safeParse(choix);
+  if (!idOk.success || !choixOk.success || typeof version !== "string")
+    return { ok: false, erreur: "Demande invalide." };
+  let aRevalider: { slug: string; extras: string[] } | null = null;
+  const res = await prisma.$transaction(async (tx) => {
+    const m = await tx.teamMember.findUnique({ where: { id: idOk.data } });
+    if (!m) return { ok: false as const, erreur: "Fiche introuvable." };
+    if (m.updatedAt.getTime() !== new Date(version).getTime()) {
+      return {
+        ok: false as const,
+        erreur: "La fiche a changé depuis l'ouverture du formulaire : rechargez la page.",
+      };
+    }
+    if (m.erasureRequestedAt) {
+      return {
+        ok: false as const,
+        erreur: "Une demande d'effacement est en cours : fiche verrouillée.",
+      };
+    }
+    if (m.category !== "apporteur") {
+      return { ok: false as const, erreur: "Ce choix ne concerne que les collaborateurs." };
+    }
+    const reponses = objetOuVide(m.categoryAnswers);
+    const ecrit = await tx.teamMember.updateMany({
+      where: { id: m.id, updatedAt: m.updatedAt },
+      data: {
+        categoryAnswers: {
+          ...reponses,
+          commun: { ...objetOuVide(reponses["commun"]), presenteeComme: choixOk.data },
+        } as Prisma.InputJsonObject,
+      },
+    });
+    if (ecrit.count !== 1) {
+      return { ok: false as const, erreur: "La fiche a changé entre-temps, rechargez la page." };
+    }
+    await tx.teamMemberEvent.create({
+      data: { memberId: m.id, action: "accord_choisi", actor: admin.userId },
+    });
+    if (m.status === "publie") {
+      // Le nom du fichier de la photo porte le mot de l'accord : les adresses à l'ANCIEN mot sont purgées.
+      const jeton = jetonDeUrl(m.photoUrl256);
+      const photo = jeton ? { jeton, accord: accordPourPhoto(m.categoryAnswers) } : null;
+      aRevalider = {
+        slug: m.slug,
+        extras: [...cheminsMediasFiche(m.slug, photo), ...cheminsZoneCollaborateur(m)],
+      };
+    }
+    const ecrite = await tx.teamMember.findUnique({
+      where: { id: m.id },
+      select: { updatedAt: true },
+    });
+    return { ok: true as const, version: ecrite?.updatedAt?.toISOString() };
+  });
+  const cible = aRevalider as { slug: string; extras: string[] } | null;
+  if (res.ok && cible) await revalider(cible.slug, cible.extras);
+  return res;
+}
+
 export async function retirerConsentementCollaborateur(
   id: unknown,
   consentement: unknown,

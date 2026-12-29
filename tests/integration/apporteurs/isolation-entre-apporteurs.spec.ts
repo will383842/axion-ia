@@ -2112,6 +2112,18 @@ const ACTIONS: Action[] = [
     ecrit: false,
   },
   {
+    nom: "chercherCarnetAction",
+    v10: true,
+    famille: "signe",
+    // La recherche ne va que dans un cookie lié au dossier : rien n'est écrit en base.
+    appel: (c) => gesteCarnet(c, "chercherCarnetAction", { q: "Atelier" }),
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises?vue=carnet&cherche=1#carnet",
+      ),
+    ecrit: false,
+  },
+  {
     nom: "effacerCarnetAction",
     v10: true,
     famille: "signe",

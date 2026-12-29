@@ -30,15 +30,17 @@ import {
   enPng,
   type Ressources,
 } from "./dessin";
-import { creerZip, type FichierZip } from "./zip";
+import {
+  copier as copierTexte,
+  ECHEC_TELECHARGEMENT,
+  telecharger,
+  telechargerArchive,
+} from "./pieces-outils";
 
 const BOUTON =
   "bg-terracotta-deep inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl px-5 text-[16px] font-bold text-white";
 const BOUTON_CLAIR =
   "border-terracotta-deep text-terracotta-deep inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border-2 px-5 text-[16px] font-bold";
-
-const ECHEC_TELECHARGEMENT =
-  "Le téléchargement n'a pas abouti. Vérifiez votre connexion, puis réessayez.";
 
 function EchecTelechargement() {
   return (
@@ -46,17 +48,6 @@ function EchecTelechargement() {
       {ECHEC_TELECHARGEMENT}
     </p>
   );
-}
-
-function telecharger(blob: Blob, nom: string) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = nom;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
 /** Une image dessinée dans un canvas, affichée en aperçu, téléchargeable en PNG. */
@@ -117,16 +108,7 @@ function Texte({
   const copier = async () => {
     setRefusee(false);
     try {
-      if (html && "ClipboardItem" in window) {
-        await navigator.clipboard.write([
-          new ClipboardItem({
-            "text/html": new Blob([html], { type: "text/html" }),
-            "text/plain": new Blob([texte], { type: "text/plain" }),
-          }),
-        ]);
-      } else {
-        await navigator.clipboard.writeText(texte);
-      }
+      await copierTexte(texte, html);
       setCopie(true);
       setTimeout(() => setCopie(false), 2500);
     } catch {
@@ -188,53 +170,7 @@ export function OutilsCommunication({
     if (!ressources) return;
     setArchive("en_cours");
     try {
-      const c = document.createElement("canvas");
-      const png = async (
-        nom: string,
-        dessiner: (x: HTMLCanvasElement) => void,
-      ): Promise<FichierZip> => {
-        dessiner(c);
-        return { nom, octets: new Uint8Array(await (await enPng(c)).arrayBuffer()) };
-      };
-      const fichiers: FichierZip[] = [
-        await png("banniere-linkedin.png", (x) => dessinLinkedin(x, ressources)),
-        await png("couverture-facebook.png", (x) => dessinFacebook(x, ressources)),
-      ];
-      for (const v of VISUELS) {
-        fichiers.push(
-          await png(`visuels/${v.cle}.png`, (x) =>
-            dessinerVisuel(x, ressources, v, "carre", MENTION_VISUEL),
-          ),
-        );
-      }
-      fichiers.push(
-        await png("story.png", (x) =>
-          dessinerVisuel(x, ressources, VISUELS[0]!, "story", MENTION_VISUEL),
-        ),
-      );
-      fichiers.push(
-        await png("logo/axion-ia-logo-1024.png", (x) => dessinerLogo(x, ressources, 1024)),
-      );
-      const svg = await fetch("/images/axion-ia-logo-vectoriel-couleur.svg").then((r) => {
-        // Une page d'erreur ne doit jamais entrer dans l'archive à la place du logo.
-        if (!r.ok) throw new Error("logo");
-        return r.arrayBuffer();
-      });
-      fichiers.push({ nom: "logo/axion-ia-logo.svg", octets: new Uint8Array(svg) });
-      const textes = [
-        `BIO INSTAGRAM\n${bioInstagram(accord)}`,
-        `TITRE LINKEDIN\n${titreLinkedin(accord)}`,
-        `SIGNATURE D'E-MAIL\n${signatureTexte(nomComplet, accord)}`,
-        ...textesPublication(accord).map(
-          (t) => `PUBLICATION — ${t.libelle.toUpperCase()}\n${t.texte}`,
-        ),
-      ].join("\n\n────────\n\n");
-      fichiers.push({ nom: "textes.txt", octets: new TextEncoder().encode(textes) });
-      const zip = creerZip(fichiers);
-      telecharger(
-        new Blob([zip], { type: "application/zip" }),
-        "axion-ia-outils-de-communication.zip",
-      );
+      await telechargerArchive(ressources, nomComplet, accord);
       setArchive("repos");
     } catch {
       setArchive("echec");

@@ -107,6 +107,11 @@ const EXCEPTIONS: readonly { action: string; depuis: string; raison: string }[] 
     raison: "« Mon carnet » (lot 10-D3) n'existe que dans le nouvel espace",
   },
   {
+    action: `${APP}/dossier/[id]/[jeton]/_v10/carnet/actions#chercherCarnetAction`,
+    depuis: "2026-12-29",
+    raison: "recherche dans « Mon carnet » : n'existe que dans le nouvel espace",
+  },
+  {
     action: `${APP}/dossier/[id]/[jeton]/_v10/entreprises/completer-action#proposerComplementAction`,
     depuis: "2026-12-27",
     raison: "« Compléter une entreprise » (lot 10-C3) n'existe que dans le nouvel espace",
