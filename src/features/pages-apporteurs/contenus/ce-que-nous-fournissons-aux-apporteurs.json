@@ -4,10 +4,10 @@
   "description": "L'inventaire de ce qui vous est remis : espace personnel, déclaration des entreprises, suivi des commissions, documents et usage de la marque.",
   "h1": "Que fournit Axion-IA.com à ses apporteurs d'affaires ?",
   "h1Accent": "fournit",
-  "accroche": "Se lancer sans support décourage vite : un espace, des fiches et des modèles à votre nom sont prévus pour vous.",
+  "accroche": "Flyers, espace personnel, équipe à l'écoute : tout vous attend.",
   "reponse": "Un espace personnel en ligne pour déclarer les entreprises et suivre vos commissions, avec les documents du contrat. Leur usage est libre et jamais obligatoire.",
   "fil": "Ce que nous fournissons",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "trajet",
     "mots": ["Accès", "Déclaration", "Suivi"],
@@ -332,14 +332,14 @@
   "vitrine": {
     "intertitre": "Que trouvez-vous pour démarrer sans rien bricoler ?",
     "accent": "rien bricoler",
-    "espace": "L'accueil de votre espace rassemble la déclaration d'entreprise, les fiches à imprimer et le suivi de vos commissions.",
-    "pageWeb": "Facultative et relue avant publication, la page web porte votre prénom et reçoit les messages des dirigeants qui vous lisent.",
+    "espace": "Contrat, fiches à imprimer et suivi des entreprises présentées vous attendent dans un espace personnel, à ouvrir quand vous en avez besoin.",
+    "pageWeb": "Si vous le souhaitez, votre page web, avec votre prénom, est relue puis publiée, et les dirigeants peuvent vous y adresser un message.",
     "carte": "Recto et verso préparés pour l'imprimeur, la carte à imprimer affiche votre nom et un code QR personnel."
   },
   "premierClient": {
     "intertitre": "Avec quoi aller voir un premier dirigeant ?",
     "accent": "premier dirigeant",
-    "connaissances": "Prenez le flyer qui correspond à la personne : La Journée IA pour découvrir, les formations pour une équipe, l'audit pour un projet plus large.",
+    "connaissances": "La directrice de la crèche associative où va votre petit dernier parle plannings à la sortie. Revenez avec le flyer qui correspond à son équipe.",
     "visites": "Pour une entreprise que vous découvrez, commencez par le flyer de La Journée IA. Gardez les autres sous la main selon ses questions."
   },
   "questionsIntertitre": "Que se demande-t-on sur ces outils ?",
@@ -439,6 +439,14 @@
   "liens": [
     {
       "type": "page",
+      "slug": "primes-et-challenges-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "parler-de-l-offre-sur-les-reseaux-sociaux"
+    },
+    {
+      "type": "page",
       "slug": "offre-apporteur-d-affaires-independant"
     },
     {
@@ -454,12 +462,19 @@
   "appel": {
     "intertitre": "Voulez-vous voir à quoi ressemble le point de départ ?",
     "accent": "départ",
-    "texte": "Prenez rendez-vous et demandez-nous de vous montrer la déclaration d'une entreprise du début à la fin."
+    "texte": "Le plus agréable est encore de voir par vous-même. Réservez un rendez-vous : nous vous montrons un aperçu de l'espace et bavardons de votre projet."
   },
   "avantages": ["espace-personnel", "pas-de-frais", "contrat-lisible"],
   "challenges": {
     "intertitre": "Où suivre les challenges et leurs primes ?",
     "accent": "challenges",
     "texte": "Votre espace apporteur réunit les règlements datés : ouvrez celui du challenge en cours pour savoir comment viser une prime. Elle porte sur des Journées IA facturées puis payées et complète la commission, sans qu'aucune participation soit imposée."
+  },
+  "ambiance": {
+    "intertitre": "Des outils, et des gens derrière ?",
+    "accent": "gens",
+    "parler": "Un bouton introuvable, une fiche qui vous laisse perplexe ? Signalez-le-nous, une personne vous lit et vous explique la marche à suivre.",
+    "avancer": "Chez une directrice d'agence d'intérim, vous sortez la fiche adaptée à sa question. Ensuite la discussion, le devis et la réalisation passent entre nos mains.",
+    "simples": "Servez-vous des supports ou parlez avec vos propres mots, comme il vous plaît. Le meilleur outil reste souvent votre franchise."
   }
 }

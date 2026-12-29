@@ -1,10 +1,10 @@
 {
   "slug": "recommander-la-journee-ia-entreprise-de-nettoyage",
   "titre": "Apporteur d'affaires : La Journée IA et le nettoyage",
-  "description": "Factures bloquées, rejets sur les marchés publics, échéances oubliées, renforts mal répartis : de quoi parler de La Journée IA à un dirigeant de la propreté.",
+  "description": "Factures bloquées, marchés publics, échéances oubliées, renforts mal répartis : de quoi parler de La Journée IA à un dirigeant de la propreté.",
   "h1": "Présenter La Journée IA à une entreprise de nettoyage",
   "h1Accent": "nettoyage",
-  "accroche": "Vous fréquentez des dirigeants de la propreté débordés par les absences : ne laissez pas ces conversations sans suite.",
+  "accroche": "Ils font briller les bureaux des autres. Éclairez le leur.",
   "reponse": "Parlez-lui de ce qui freine après le passage des agents : la facture, le contrat, l'organisation des absences. S'il veut en savoir plus, présentez-le à Axion-IA.com, qui mène la suite.",
   "chapo": "Une société de propreté travaille sur des sites dispersés, chez des clients qui ont chacun leurs exigences. Le bureau recolle les morceaux le soir.",
   "fil": "Auprès d'une entreprise de propreté",
@@ -310,8 +310,8 @@
   "vitrine": {
     "intertitre": "Et après le passage des agents ?",
     "accent": "agents",
-    "espace": "Factures, contrats, plannings : le sujet a pris ? Déclarez la société de nettoyage depuis votre espace personnel.",
-    "pageWeb": "Le gérant, toujours sur la route, consulte votre page web depuis son téléphone et vous écrit de là.",
+    "espace": "Contrat en discussion ou simple curiosité : chaque société de propreté présentée a sa ligne dans votre espace personnel, avec son état du moment.",
+    "pageWeb": "Sur son téléphone, entre deux visites de sites, le gérant tombe sur votre prénom, parcourt la page web et vous écrit s'il le souhaite.",
     "carte": "Une carte à imprimer passe facilement de la main à la main à l'entrée d'un chantier de nettoyage."
   },
   "challenges": {
@@ -319,10 +319,17 @@
     "accent": "propreté",
     "texte": "Vous fréquentez des sociétés de nettoyage, leurs gérants ou leurs chefs d'exploitation : quand un challenge est publié, participer reste libre. Il porte sur les Journées IA facturées puis payées, et une prime peut s'ajouter."
   },
+  "ambiance": {
+    "intertitre": "Un accueil net et sans chichis ?",
+    "accent": "net",
+    "parler": "Une remarque entendue sur les absences, et vous vous demandez quoi en faire ? Écrivez-la-nous, nous en discutons avec plaisir.",
+    "avancer": "Un agent manque, le gérant refait le planning depuis sa camionnette. Vous lui parlez de nous, puis nous détaillons La Journée IA.",
+    "simples": "Gardez votre ton de tous les jours. Vous n'avez rien à démontrer : une oreille attentive et un mot sincère font l'affaire."
+  },
   "premierClient": {
     "intertitre": "Où trouver le dirigeant d'une entreprise de nettoyage ?",
     "accent": "le dirigeant",
-    "connaissances": "L'entreprise qui entretient vos bureaux a un responsable que vous croisez déjà. Demandez-lui de transmettre un flyer à sa direction.",
+    "connaissances": "En accompagnant votre fille à la danse, vous bavardez avec le gérant, encore occupé par ses plannings. Un flyer dans la poche, et la discussion continue.",
     "visites": "Ces entreprises ont un siège, souvent en zone d'activités. Passez en milieu de matinée, quand les équipes du matin sont rentrées, et laissez un flyer."
   },
   "questionsIntertitre": "Que vérifier avant de parler à une société de propreté ?",
@@ -380,7 +387,7 @@
     },
     {
       "question": "Un fournisseur de produits d'entretien peut-il recommander ses clients ?",
-      "reponse": "Oui, avec un SIREN actif et un contrat signé. Demandez l'accord de chaque dirigeant et gardez cette démarche distincte de vos ventes.",
+      "reponse": "Oui, un fournisseur peut présenter ses clients s'il a un SIREN actif et un contrat signé. Demandez l'accord de chaque dirigeant et gardez cette démarche distincte de vos ventes.",
       "sources": [
         {
           "type": "plan12A",
@@ -477,8 +484,8 @@
   "appel": {
     "intertitre": "Un dirigeant de la propreté vous vient en tête ?",
     "accent": "propreté",
-    "texte": "Prenez rendez-vous pour nous le décrire et préparer la façon de lui en parler."
+    "texte": "Qui est ce dirigeant qui vous vient en tête ? Présentez-le-nous en rendez-vous, et profitez-en pour nous demander tout ce que vous voulez."
   },
   "avantages": [],
-  "misAJour": "2026-12-27"
+  "misAJour": "2026-12-29"
 }

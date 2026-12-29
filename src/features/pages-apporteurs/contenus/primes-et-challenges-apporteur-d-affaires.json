@@ -4,10 +4,10 @@
   "description": "Ce qu'est un challenge d'apporteur chez Axion-IA.com : ce qui compte, où lire le règlement et en quoi il diffère de la commission.",
   "h1": "Primes et challenges : comment ça marche ?",
   "h1Accent": "challenges",
-  "accroche": "Présenter des entreprises seul dans son coin lasse vite : les challenges, libres, ajoutent un rendez-vous à suivre.",
+  "accroche": "Des primes à gagner, des challenges à vivre ensemble.",
   "reponse": "Un challenge est une invitation libre, liée à des Journées IA facturées sur une période puis payées. Une prime peut s'ajouter à la commission selon un règlement propre, à lire dans votre espace.",
   "fil": "Primes et challenges",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "journee",
     "mots": ["Le règlement", "La période", "La facture", "Le paiement"],
@@ -268,14 +268,14 @@
   "vitrine": {
     "intertitre": "Envie d'un challenge à votre rythme ?",
     "accent": "challenge",
-    "espace": "Le règlement et les challenges en cours se lisent dans votre espace, à côté des entreprises que vous déclarez.",
-    "pageWeb": "Que vous participiez ou non, votre page web reste le relais pour les dirigeants que vos échanges ont intéressés.",
+    "espace": "Quand un challenge est ouvert, son règlement se consulte dans votre espace personnel, tout près de vos entreprises présentées et de l'étape que chacune a franchie.",
+    "pageWeb": "Challenge ou pas, la page web à votre prénom reste ouverte : la connaissance croisée à la brocante peut y laisser un message.",
     "carte": "Avant de lancer vos présentations, préparez une carte à imprimer : elle accompagne chaque dirigeant que vous rencontrez."
   },
   "premierClient": {
     "intertitre": "Comment prendre de l'élan pour un challenge ?",
     "accent": "l'élan",
-    "connaissances": "Préparez une liste de dirigeants amis avant l'ouverture. Un flyer remis tôt laisse à chacun le temps de réfléchir.",
+    "connaissances": "Le traiteur de vos fêtes de voisinage parle d'alléger ses devis : en récupérant vos plateaux, laissez-lui un flyer, challenge ouvert ou non.",
     "visites": "Regroupez vos visites sur quelques matinées et prévoyez assez de flyers. Les bons échanges se transforment en entreprises déclarées."
   },
   "questionsIntertitre": "Des questions sur les challenges d'apporteurs ?",
@@ -391,7 +391,7 @@
   "appel": {
     "intertitre": "Voulez-vous voir comment un règlement se lit ?",
     "accent": "règlement",
-    "texte": "Prenez rendez-vous : nous ouvrons avec vous un exemple de règlement et répondons à vos questions."
+    "texte": "Prenez rendez-vous pour lire avec nous un règlement de challenge, ses conditions comme ses exclusions, et faire connaissance au passage."
   },
   "avantages": ["espace-personnel", "liberte"],
   "droit": [
@@ -406,5 +406,12 @@
     "intertitre": "Envie d'ajouter une prime à vos commissions ?",
     "accent": "prime",
     "texte": "Un challenge est une chance en plus : son règlement et ses dates sont dans votre espace, il porte sur des Journées IA facturées puis payées, et une prime peut s'ajouter à la commission. Participation libre."
+  },
+  "ambiance": {
+    "intertitre": "Envie de jouer le jeu avec nous ?",
+    "accent": "jeu",
+    "parler": "Une ligne du règlement vous laisse perplexe ? Demandez-nous ce qu'elle signifie avant de vous y fier, nous lisons avec vous.",
+    "avancer": "Vous pensez au gérant du magasin de cycles, nous préparons sa Journée IA. La prime éventuelle suit le règlement, à lire ensemble.",
+    "simples": "Participer reste un choix libre. Certaines saisons sentent les cartons de rentrée, d'autres les vacances, et chacun fait à sa guise."
   }
 }
