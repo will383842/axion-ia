@@ -97,8 +97,12 @@ export function tournuresInterditesApporteurs(texte: string, entree?: EntreeRegi
   // « Grenoble » est permis comme une ville parmi d'autres, dans une liste de villes (Will, 28/12/2026 : on y
   // intervient, sans insister). Seul ou mis en avant, le mot reste refusé.
   const sansListe = t.replace(VILLE_DANS_UNE_LISTE, "");
+  // « sans patron » est le sujet même de la page 108 (demande de Will, 29/12/2026) : seule cette suite de mots, et
+  // sur cette page seulement. « Patron » pour désigner un dirigeant client reste refusé partout.
+  const sansSujet = entree?.numero === "108" ? t.replace(/\bsans patron\b/gi, "") : t;
   for (const { nom, motif } of [...TOURNURES_INTERDITES, ...SUPPLEMENT]) {
-    if (motif.test(nom === "Grenoble" ? sansListe : t)) noms.add(nom);
+    const lu = nom === "Grenoble" ? sansListe : nom === "patron" ? sansSujet : t;
+    if (motif.test(lu)) noms.add(nom);
   }
   if (entree?.numero !== "13" && /agents? commercia/i.test(t)) noms.add("agent commercial");
   return [...noms];

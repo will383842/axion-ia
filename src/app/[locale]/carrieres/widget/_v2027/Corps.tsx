@@ -14,6 +14,7 @@ import type { OffersWidgetTheme, OffersWidgetVariant } from "@/components/career
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { filterOffersByCity } from "@/lib/careers/city-widget";
+import { estOffreVivier } from "@/lib/careers/offre-ouverte";
 import { isNew, salaryLabel, workModeLabel } from "@/lib/careers/format";
 
 import type { JobOffer } from "../../../../../../prisma/generated/client";
@@ -72,7 +73,7 @@ export function CorpsWidgetOffres2027({
             </a>
             {total > 0 ? (
               <span className="cwi-cachet">
-                <b>{total}</b> {total > 1 ? "postes" : "poste"}
+                <b>{total}</b> {total > 1 ? "métiers" : "métier"}
               </span>
             ) : null}
           </header>
@@ -94,7 +95,10 @@ export function CorpsWidgetOffres2027({
                       {variante === "large" ? (
                         <span className="cwi-r">{marqueComplete(o.summaryFr)}</span>
                       ) : null}
-                      <span className="cwi-m">{reperes(o)}</span>
+                      <span className="cwi-m">
+                        {estOffreVivier(o) ? "Vivier · " : ""}
+                        {reperes(o)}
+                      </span>
                     </span>
                     {isNew(o.datePosted) ? <span className="cwi-neuf">Nouveau</span> : null}
                     <Picto nom="fleche" classe="car-pic cwi-fl" />
