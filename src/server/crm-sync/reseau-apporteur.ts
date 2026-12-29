@@ -107,7 +107,7 @@ const SELECT_SUIVI = {
   dernierCode: true,
 } as const;
 
-interface AEnvoyer {
+export interface AEnvoyer {
   id: string;
   /** La chaîne à envoyer, datée du passage. */
   corps: (emisLe: Date) => string;
@@ -258,7 +258,7 @@ const connuDe = (suivi: Suivi | undefined): Connu => ({
 });
 
 /** Le suivi garde la marque « le CRM tient une empreinte » d'un message à l'autre. */
-const suiviMarque = (condensat: string, suivi: Suivi | undefined, porte: boolean): string =>
+export const suiviMarque = (condensat: string, suivi: Suivi | undefined, porte: boolean): string =>
   porte || porteUneEmpreinte(suivi?.empreinte) ? marquer(condensat) : condensat;
 
 function itemEtape(
@@ -355,9 +355,11 @@ export async function lireEcartes(ids: string[]): Promise<Set<string>> {
 }
 
 /** Les photos à envoyer : candidats, puis apporteurs déjà transmis qui ne le sont plus. */
-async function preparer(
+export async function preparer(
   maintenant: Date,
   secret: string,
+  /** Bilan de la console : comme si les étapes étaient allumées. Ne lit que, n'écrit rien. */
+  aBlanc = false,
 ): Promise<{ file: AEnvoyer[]; anomalies: number }> {
   const file: AEnvoyer[] = [];
   const candidats = new Set<string>();
@@ -432,6 +434,7 @@ async function preparer(
     const verdicts = await evaluerEtapes(
       new Map(ids.map((id) => [id, connuDe(parId.get(id))])),
       maintenant,
+      aBlanc,
     );
     for (const l of lignes) {
       // Illisible : on ne sait pas si c'est un essai. Candidat quand même, pour ne pas le retirer.
@@ -483,6 +486,7 @@ async function preparer(
       const verdicts = await evaluerEtapes(
         new Map(partis.map((s) => [s.apporteurId, connuDe(s)])),
         maintenant,
+        aBlanc,
       );
       for (const s of partis) {
         const ligne = parId.get(s.apporteurId);
@@ -500,7 +504,7 @@ async function preparer(
     apres = suivis[suivis.length - 1]!.apporteurId;
   }
 
-  if (etapesActives()) {
+  if (aBlanc || etapesActives()) {
     for (let apres: string | null = null; ;) {
       const ids: string[] = await pageAvantContrat(apres, PAGE);
       if (ids.length === 0) break;
@@ -512,6 +516,7 @@ async function preparer(
       const verdicts = await evaluerEtapes(
         new Map(ids.map((id) => [id, connuDe(parId.get(id))])),
         maintenant,
+        aBlanc,
       );
       for (const id of ids) {
         const suivi = parId.get(id);
