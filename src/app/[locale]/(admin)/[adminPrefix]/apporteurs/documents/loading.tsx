@@ -1,3 +1,10 @@
 // Attente propre à cette section : la barre de sections reste en place (elle vit dans le layout),
 // seul le contenu est remplacé par le squelette commun des pages apporteurs.
-export { default } from "../loading";
+import { EtatChargement } from "@/components/admin/ui/console/Etats";
+import { consoleDessinActif } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-dessin";
+
+import Attente from "../loading";
+
+export default function Loading(): React.ReactElement {
+  return consoleDessinActif() ? <EtatChargement nom="Chargement des documents" /> : <Attente />;
+}

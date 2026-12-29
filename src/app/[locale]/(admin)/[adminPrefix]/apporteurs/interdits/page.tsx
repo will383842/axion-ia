@@ -20,6 +20,10 @@ import {
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { peutInterdireReservation } from "@/features/admin-calendly/acces";
 import { listerInterdictionsAction } from "@/features/admin-calendly/interdictions-actions";
+import { Ban, Building2 } from "lucide-react";
+
+import { Repli } from "@/components/admin/ui/console/Repli";
+import { consoleDessinActif } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-dessin";
 import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
 import { gardePage } from "@/server/auth/garde-page";
 
@@ -63,7 +67,11 @@ export default async function InterditsApporteursPage({
       />
       <div className="mt-[var(--space-admin-4)]">
         {onglet === "entreprises" ? (
-          <Entreprises />
+          consoleDessinActif() ? (
+            <EntreprisesDessin />
+          ) : (
+            <Entreprises />
+          )
         ) : (
           <Personnes base={base} vue={sp.vue === "levees" ? "levees" : "actives"} />
         )}
@@ -91,6 +99,52 @@ function Entreprises(): React.ReactElement {
       </ul>
       <p>L&apos;apporteur n&apos;apprend jamais qui suit l&apos;entreprise.</p>
     </AdminCard>
+  );
+}
+
+/** Nouveau dessin : les mêmes cas de refus, en deux cartes. */
+function EntreprisesDessin(): React.ReactElement {
+  const cas: ReadonlyArray<readonly [string, ReadonlyArray<string>]> = [
+    [
+      "Une déclaration est refusée tout de suite, notamment quand :",
+      [
+        "l'entreprise est celle de l'apporteur ;",
+        "l'apporteur l'a déjà déclarée et sa réservation court encore.",
+      ],
+    ],
+    [
+      "Une déclaration est enregistrée, mais l'entreprise n'est pas disponible, quand :",
+      [
+        "un autre apporteur la suit déjà ;",
+        "Axion-IA.com la suit déjà ;",
+        "la réservation d'un autre apporteur vient de se terminer (30 jours de repos).",
+      ],
+    ],
+  ];
+  return (
+    <section className="flex flex-col gap-4">
+      <h2>Aucune liste d&apos;entreprises n&apos;est tenue ici</h2>
+      <div className="grid gap-4 lg:grid-cols-2">
+        {cas.map(([titre, points]) => (
+          <div key={titre} className="carte flex gap-4 p-5">
+            <Building2
+              size={24}
+              aria-hidden="true"
+              className="shrink-0 text-[color:var(--cd-brique-fonce)]"
+            />
+            <div>
+              <p className="font-bold">{titre}</p>
+              <ul className="list-disc pl-5">
+                {points.map((p) => (
+                  <li key={p}>{p}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        ))}
+      </div>
+      <p>L&apos;apporteur n&apos;apprend jamais qui suit l&apos;entreprise.</p>
+    </section>
   );
 }
 
@@ -139,7 +193,13 @@ async function Personnes({
       </div>
       {peutEcrire ? (
         <div className="mt-[var(--space-admin-4)]">
-          <FormulaireInterdireAdresse />
+          {consoleDessinActif() ? (
+            <Repli icone={Ban} titre="Interdire une adresse">
+              <FormulaireInterdireAdresse />
+            </Repli>
+          ) : (
+            <FormulaireInterdireAdresse />
+          )}
         </div>
       ) : null}
     </>
