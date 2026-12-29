@@ -48,7 +48,9 @@ describe.skipIf(!jetable)("réseau apporteurs : étapes des contrats sur Postgre
 
   const reglages = (x: Record<string, string> = {}) => {
     const tout = {
-      PII_ENCRYPTION_KEY: "a".repeat(64),
+      // La clé des essais « e-mails écrits à la main » : ils laissent dans la base de la CI des
+      // lignes sans empreinte, qu'un effacement doit pouvoir relire.
+      PII_ENCRYPTION_KEY: "ab".repeat(32),
       CRM_SYNC_ENABLED: "true",
       CRM_SYNC_RESEAU_ENABLED: "true",
       CRM_SYNC_RESEAU_ETAPES_ENABLED: "true",
