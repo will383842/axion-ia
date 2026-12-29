@@ -12,7 +12,10 @@
 import type { Metadata } from "next";
 
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
-import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
+import {
+  espaceV10Actif,
+  espaceV10Pour,
+} from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import {
   OUTILS_RESERVES,
@@ -29,6 +32,7 @@ import { outilsUnifiesActifs } from "@/features/apporteurs-reseau/supports/inter
 import { lireCouleurs } from "@/features/apporteurs-reseau/supports/reseaux/couleurs";
 
 import { VueOutilsUnifiesV10 } from "../_v10/VueOutilsUnifiesV10";
+import { EcranReserve } from "../_v10/dernieres/EcranReserve";
 import { Coquille, EcranEtat } from "../Coquille";
 import { EspaceCadre } from "../EspaceCadre";
 
@@ -54,6 +58,16 @@ export default async function OutilsCommunicationPage({ params, searchParams }: 
   const dossier =
     id.toLowerCase() === ID_DOSSIER_EXEMPLE ? null : await lireDossierOuAccueil(id, jeton);
   if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") {
+    if (espaceV10Actif())
+      return (
+        <EcranReserve
+          id={id}
+          jeton={jeton}
+          pastille="Réservé"
+          titre={OUTILS_RESERVES.titre}
+          ligne={OUTILS_RESERVES.texte}
+        />
+      );
     return (
       <Coquille>
         <EcranEtat
