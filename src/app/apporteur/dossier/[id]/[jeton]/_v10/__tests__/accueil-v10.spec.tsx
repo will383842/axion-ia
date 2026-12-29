@@ -548,6 +548,25 @@ describe("Accueil V10 : l'argent dit comme sur « Mes commissions »", () => {
       }
     },
   );
+
+  it("premier jour avec un versement : montré sous la tête, sans « l'activité apparaîtra »", async () => {
+    h.vueArgent = VUE;
+    h.declarations = [];
+    const html = principal(await rendre());
+    expect(texte(html)).toMatch(/Prochain versement 1\s234,00 €/);
+    expect(texte(html)).toContain("Au plus tard le 10 janvier 2027.");
+    expect(html).toContain("data-activite=");
+    expect(html).not.toContain("data-activite-vide");
+  });
+
+  it("premier jour, virements gelés : la phrase d'attente, ni montant ni date", async () => {
+    h.vueArgent = { ...VUE, virementsGeles: "confirmee" };
+    h.declarations = [];
+    const t = texte(principal(await rendre()));
+    expect(t).toContain("en attente de notre réponse");
+    expect(t).not.toContain("Prochain versement");
+    expect(t).not.toMatch(/1\s234,00|10 janvier 2027/);
+  });
 });
 
 async function sansVirement(): Promise<void> {

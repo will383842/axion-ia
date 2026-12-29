@@ -147,6 +147,26 @@ describe("le montant du prochain versement est celui du virement", () => {
     expect(pieces.map((p) => estDuVersement(g, p, le("2027-01-20")))).toEqual([true, true, false]);
   });
 
+  it("deux sommes d'un même mois et une du mois suivant : seul le premier virement est annoncé", () => {
+    expect(
+      total(
+        { ...janvier, htCents: 40_000 },
+        { ...janvier, htCents: 25_050 },
+        { ...somme("2027-02-02", "2027-03-10", true), htCents: 9_900 },
+      ),
+    ).toEqual({ htCents: 65_050, quand: "début février" });
+  });
+
+  it("commission, commission et prime dues, prime due, même moment : un seul total", () => {
+    expect(
+      total(
+        { ...janvier, htCents: 100_000 },
+        { ...janvier, htCents: 30_000, dues: { primes: 1, commissions: true } },
+        { ...janvier, htCents: 20_000, dues: { primes: 1, commissions: false } },
+      ),
+    ).toEqual({ htCents: 150_000, quand: "début février" });
+  });
+
   it("un montant en vérification : aucun total ; rien à verser : rien", () => {
     expect(
       total({ ...janvier, htCents: 100_000 }, { ...janvier, htCents: null, verifiees: 1 }),
