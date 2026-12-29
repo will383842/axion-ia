@@ -15,7 +15,11 @@ import type { CaseStudy } from "@/content/case-studies";
 import { CASE_STUDIES } from "@/content/case-studies";
 import { BLOG_POSTS, type BlogPost } from "@/content/transversal";
 import { VILLES_CORE, hasVilleCopy } from "@/content/villes/core";
-import { VILLES_INDEXEES, estCitableDansLeMaillage } from "@/content/villes/villes-indexees";
+import {
+  VILLES_INDEXEES,
+  estCitableDansLeMaillage,
+  siegeJamaisEnTeteNiSeul,
+} from "@/content/villes/villes-indexees";
 import { slugify } from "@/lib/slug";
 
 import { haversineKm } from "./geo-distance";
@@ -63,7 +67,7 @@ export function getNearbyVilles(
     candidates.push({ ville, distanceKm });
   }
   candidates.sort((a, b) => a.distanceKm - b.distanceKm);
-  return candidates.slice(0, n);
+  return siegeJamaisEnTeteNiSeul(candidates, (c) => c.ville.slug).slice(0, n);
 }
 
 interface NearbyCase {
@@ -174,10 +178,13 @@ export function getNearbyVillesExtended(source: VilleData): NearbyVillesExtended
   sameDepartement.sort((a, b) => a.distanceKm - b.distanceKm);
   economicArea.sort((a, b) => a.distanceKm - b.distanceKm);
 
+  const ordonner = (liste: NearbyVille[], max: number) =>
+    siegeJamaisEnTeteNiSeul(liste, (c) => c.ville.slug).slice(0, max);
+
   return {
-    immediates: immediates.slice(0, 15),
-    sameDepartement: sameDepartement.slice(0, 20),
-    economicArea: economicArea.slice(0, 15),
+    immediates: ordonner(immediates, 15),
+    sameDepartement: ordonner(sameDepartement, 20),
+    economicArea: ordonner(economicArea, 15),
   };
 }
 

@@ -5,15 +5,15 @@
 // une page non indexée : une région sans ville indexée n'affiche pas la liste.
 // Pur, sans import du barrel de contenu.
 
-import { VILLES_INDEXEES } from "@/content/villes/villes-indexees";
+import { VILLES_INDEXEES, siegeJamaisEnTeteNiSeul } from "@/content/villes/villes-indexees";
 
 /** Les `n` villes indexées les plus peuplées de la liste (ordre de population décroissant). */
 export function villesPrincipalesIndexees<T extends { slug: string; population: number }>(
   villes: ReadonlyArray<T>,
   n: number,
 ): T[] {
-  return villes
+  const triees = villes
     .filter((v) => VILLES_INDEXEES.has(v.slug))
-    .sort((a, b) => b.population - a.population)
-    .slice(0, n);
+    .sort((a, b) => b.population - a.population);
+  return siegeJamaisEnTeteNiSeul(triees, (v) => v.slug).slice(0, n);
 }

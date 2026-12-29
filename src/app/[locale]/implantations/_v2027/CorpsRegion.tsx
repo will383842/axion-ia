@@ -15,6 +15,7 @@ import { Titre } from "@/components/pages-2027/socle/Titre";
 import { REGIONS, getRegion } from "@/content/regions";
 import { getVillesByRegion } from "@/content/villes";
 import { villesPrincipalesIndexees } from "@/content/villes/principales-region";
+import { siegeJamaisEnTeteNiSeul } from "@/content/villes/villes-indexees";
 import {
   aVille,
   codeDepartement,
@@ -61,9 +62,9 @@ export function CorpsRegion2027({ slug }: { slug: string }) {
     const code = codeDepartement(v);
     parDepartement.set(code, [...(parDepartement.get(code) ?? []), v]);
   }
-  const groupes = [...parDepartement.entries()].sort(([a], [b]) =>
-    a.localeCompare(b, undefined, { numeric: true }),
-  );
+  const groupes = [...parDepartement.entries()]
+    .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))
+    .map(([code, liste]) => [code, siegeJamaisEnTeteNiSeul(liste, (v) => v.slug)] as const);
   const faq = faqRegion(region).map((f) => ({ q: f.question, r: f.answer }));
   const en = enRegion(region);
   const fil = [

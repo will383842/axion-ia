@@ -366,12 +366,28 @@ describe("prestation × ville v2027 : garde des sources", () => {
     );
   });
 
-  it("Grenoble garde l'ancienne page (hors maillage)", () => {
-    expect(getVille("grenoble")).toBeDefined();
+  it("Grenoble a le nouveau corps, comme Lyon : le gabarit ne dépend plus du maillage", () => {
     const gabarit = readFileSync(
       resolve(RACINE, "src/components/sections/VilleServicePageTemplate.tsx"),
       "utf8",
     );
-    expect(gabarit).toMatch(/estCitableDansLeMaillage\(villeSlug\)\) return false/);
+    expect(gabarit).not.toMatch(/estCitableDansLeMaillage/);
+    for (const famille of FAMILLES_CLES) {
+      const [grenoble, lyon] = ["grenoble", "lyon"].map((slug) =>
+        renderToStaticMarkup(
+          <CorpsPrestationVille2027 ville={getVille(slug)!} famille={famille} />,
+        ),
+      );
+      expect(grenoble!.match(/<h1[ >]/g), famille).toHaveLength(1);
+      // Même charpente que Lyon : mêmes types de JSON-LD, mêmes titres de section.
+      expect(
+        jsonLd(grenoble!).map((n) => n["@type"]),
+        famille,
+      ).toEqual(jsonLd(lyon!).map((n) => n["@type"]));
+      expect(grenoble!.match(/<h2/g)?.length, famille).toBe(lyon!.match(/<h2/g)?.length);
+      expect(JSON.stringify(jsonLd(grenoble!)), famille).toContain(
+        "/fr/implantations/auvergne-rhone-alpes/grenoble",
+      );
+    }
   });
 });
