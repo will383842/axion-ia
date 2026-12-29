@@ -14,12 +14,12 @@ import {
 import { pilotageConsoleActif } from "@/features/apporteurs-reseau/console/pilotage/interrupteur";
 import { lirePilotage } from "@/features/apporteurs-reseau/console/pilotage/lecture";
 import { lirePeriodePilotage } from "@/features/apporteurs-reseau/console/pilotage/periode";
-import type { Mesure } from "@/features/apporteurs-reseau/console/pilotage/calculs";
-import type { PointCohorte } from "@/features/apporteurs-reseau/console/pilotage/cohortes";
-import { euros } from "@/features/apporteurs-reseau/regles";
-import { montantSigne } from "@/features/apporteurs-reseau/stats-espace";
+import { consoleDessinActif } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-dessin";
 import { gardePage } from "@/server/auth/garde-page";
 import { peutOuvrirRubriqueApporteurs } from "@/server/auth/habilitations";
+
+import { duMois, jourEnClair, mesuree, montant, direPoint, TROP_PEU } from "./_dessin/mots";
+import { PilotageDessin } from "./_dessin/PilotageDessin";
 
 export const dynamic = "force-dynamic";
 
@@ -27,42 +27,6 @@ interface PageProps {
   params: Promise<{ adminPrefix: string }>;
   searchParams: Promise<Record<string, string | undefined>>;
 }
-
-const jourEnClair = (j: string): string =>
-  new Date(`${j}T12:00:00Z`)
-    .toLocaleDateString("fr-FR", {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-      timeZone: "UTC",
-    })
-    .replace(/^1 /, "1er ");
-
-const moisEnClair = (m: string): string =>
-  new Date(`${m}-15T12:00:00Z`).toLocaleDateString("fr-FR", {
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  });
-
-/** « de janvier 2027 », « d'août 2026 ». */
-const duMois = (m: string): string => {
-  const clair = moisEnClair(m);
-  return /^[ao]/.test(clair) ? `d'${clair}` : `de ${clair}`;
-};
-
-const direPoint = (p: PointCohorte): string =>
-  p.etat === "a-venir"
-    ? "à venir"
-    : p.etat === "masque"
-      ? "taux masqué"
-      : `${p.pourCent} % actifs (${p.actifs})`;
-
-const montant = (cents: number): string => montantSigne(cents, euros);
-
-const TROP_PEU = "Trop peu de cas pour conclure";
-const mesuree = (m: Mesure, dire: (n: number) => string): string =>
-  m.valeur === null ? TROP_PEU : dire(m.valeur);
 
 function Chiffre({ terme, valeur }: { terme: keyof typeof GLOSSAIRE; valeur: string }) {
   const { mot, definition } = GLOSSAIRE[terme];
@@ -93,6 +57,9 @@ export default async function PilotageApporteursPage({ params, searchParams }: P
   const avecNoms = peutOuvrirRubriqueApporteurs(acces.role);
   const vue = await lirePilotage(periode, maintenant, { avecNoms });
   const fiches = `/fr/${adminPrefix}/apporteurs`;
+  if (consoleDessinActif()) {
+    return <PilotageDessin vue={vue} periode={periode} avecNoms={avecNoms} fiches={fiches} />;
+  }
   const r = vue.recrutement;
   const a = vue.activite;
   const plusHaut = Math.max(1, ...(vue.courbe ?? []).map((p) => Math.abs(p.cents ?? 0)));

@@ -430,65 +430,76 @@ export function ListeApporteursV10(p: ListeApporteursV10Props): React.ReactEleme
           baseHref={base}
           preservedParams={{ onglet: onglet.cle, ...parametresDe(criteres) }}
         />
-        {(actifs && p.peutCreer !== false) || (p.groupe && lignes.length > 0) ? (
-          <details className="rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-border)] bg-[color:var(--color-admin-paper)]">
-            <summary className="flex min-h-[44px] cursor-pointer items-center px-4 font-medium">
-              Plus d&apos;actions
-            </summary>
-            <div className="flex flex-col gap-[var(--space-admin-4)] px-4 pb-4">
-              {actifs && p.peutCreer !== false ? (
-                contrat2_11Actif() ? (
-                  // Contrat 2.11 allumé : un bloc PAR avenant, jamais un envoi qui mêle le n° 1 et le n° 2.
-                  <>
-                    <div className="flex flex-col gap-[var(--space-admin-2)]">
-                      <h2 className="font-semibold">Avenant n° 1 (version 2.8)</h2>
-                      <ProposerAvenantATous numero={1} />
-                    </div>
-                    <div className="flex flex-col gap-[var(--space-admin-2)]">
-                      <h2 className="font-semibold">Avenant n° 2 (version 2.11)</h2>
-                      <ProposerAvenantATous numero={2} />
-                    </div>
-                    {contrat2_12Actif() ? (
-                      <div className="flex flex-col gap-[var(--space-admin-2)]">
-                        <h2 className="font-semibold">Avenant n° 3 (version 2.12)</h2>
-                        <ProposerAvenantATous numero={3} />
-                      </div>
-                    ) : null}
-                    {contrat2_13Actif() ? (
-                      <div className="flex flex-col gap-[var(--space-admin-2)]">
-                        <h2 className="font-semibold">Avenant n° 4 (version 2.13)</h2>
-                        <ProposerAvenantATous numero={4} />
-                      </div>
-                    ) : null}
-                  </>
-                ) : (
-                  <div className="flex flex-col gap-[var(--space-admin-2)]">
-                    <h2 className="font-semibold">Avenant 2.8</h2>
-                    <ProposerAvenantATous />
-                  </div>
-                )
-              ) : null}
-              {p.groupe && lignes.length > 0 ? (
-                <form
-                  id="invitation-groupee"
-                  action={envoyerInvitationsSelectionFormAction}
-                  className="flex flex-col gap-[var(--space-admin-2)]"
-                >
-                  <input type="hidden" name="adminPrefix" value={p.adminPrefix} />
-                  <p className="text-[color:var(--color-admin-fg-muted)]">
-                    50 personnes au plus par envoi ; les e-mails partent à raison de 10 par heure.
-                  </p>
-                  <div>
-                    <button type="submit" className="admin-button-secondary">
-                      Envoyer l&apos;invitation à la sélection
-                    </button>
-                  </div>
-                </form>
-              ) : null}
-            </div>
-          </details>
-        ) : null}
+        <PlusDActionsV10 p={p} actifs={actifs} />
       </div>
     </AdminPageShell>
   );
+}
+
+/** « Plus d'actions » : avenants proposés à tous et invitation groupée. Partagé avec le nouveau dessin. */
+export function PlusDActionsV10({
+  p,
+  actifs,
+}: {
+  p: ListeApporteursV10Props;
+  actifs: boolean;
+}): React.ReactElement | null {
+  return (actifs && p.peutCreer !== false) || (p.groupe && p.lignes.length > 0) ? (
+    <details className="rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-border)] bg-[color:var(--color-admin-paper)]">
+      <summary className="flex min-h-[44px] cursor-pointer items-center px-4 font-medium">
+        Plus d&apos;actions
+      </summary>
+      <div className="flex flex-col gap-[var(--space-admin-4)] px-4 pb-4">
+        {actifs && p.peutCreer !== false ? (
+          contrat2_11Actif() ? (
+            // Contrat 2.11 allumé : un bloc PAR avenant, jamais un envoi qui mêle le n° 1 et le n° 2.
+            <>
+              <div className="flex flex-col gap-[var(--space-admin-2)]">
+                <h2 className="font-semibold">Avenant n° 1 (version 2.8)</h2>
+                <ProposerAvenantATous numero={1} />
+              </div>
+              <div className="flex flex-col gap-[var(--space-admin-2)]">
+                <h2 className="font-semibold">Avenant n° 2 (version 2.11)</h2>
+                <ProposerAvenantATous numero={2} />
+              </div>
+              {contrat2_12Actif() ? (
+                <div className="flex flex-col gap-[var(--space-admin-2)]">
+                  <h2 className="font-semibold">Avenant n° 3 (version 2.12)</h2>
+                  <ProposerAvenantATous numero={3} />
+                </div>
+              ) : null}
+              {contrat2_13Actif() ? (
+                <div className="flex flex-col gap-[var(--space-admin-2)]">
+                  <h2 className="font-semibold">Avenant n° 4 (version 2.13)</h2>
+                  <ProposerAvenantATous numero={4} />
+                </div>
+              ) : null}
+            </>
+          ) : (
+            <div className="flex flex-col gap-[var(--space-admin-2)]">
+              <h2 className="font-semibold">Avenant 2.8</h2>
+              <ProposerAvenantATous />
+            </div>
+          )
+        ) : null}
+        {p.groupe && p.lignes.length > 0 ? (
+          <form
+            id="invitation-groupee"
+            action={envoyerInvitationsSelectionFormAction}
+            className="flex flex-col gap-[var(--space-admin-2)]"
+          >
+            <input type="hidden" name="adminPrefix" value={p.adminPrefix} />
+            <p className="text-[color:var(--color-admin-fg-muted)]">
+              50 personnes au plus par envoi ; les e-mails partent à raison de 10 par heure.
+            </p>
+            <div>
+              <button type="submit" className="admin-button-secondary">
+                Envoyer l&apos;invitation à la sélection
+              </button>
+            </div>
+          </form>
+        ) : null}
+      </div>
+    </details>
+  ) : null;
 }

@@ -7,9 +7,11 @@ import Link from "next/link";
 
 import { AdminCard, AdminPageHeader } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
+import { consoleDessinActif } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-dessin";
 
 import { gardePhotos } from "./acces";
 import { journaliserConsultation, lirePhotosRecentesConsole } from "./lecture";
+import { CartesPhotosDessin } from "./CartesPhotosDessin";
 import { LignePhotoConsole } from "./LignePhotoConsole";
 
 export const dynamic = "force-dynamic";
@@ -59,6 +61,8 @@ export default async function PhotosApporteursPage({ params, searchParams }: Pag
         <AdminCard as="section">
           <p>Aucune photo à afficher.</p>
         </AdminCard>
+      ) : consoleDessinActif() ? (
+        <CartesPhotosDessin lignes={vue.lignes} adminPrefix={adminPrefix} avecNom />
       ) : (
         vue.lignes.map((l) => (
           <LignePhotoConsole key={l.id} ligne={l} adminPrefix={adminPrefix} avecNom />
