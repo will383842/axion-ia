@@ -8,7 +8,7 @@
 // modifié ni ajouté ; l'ancien onglet « Réseau » est réparti (parrainage → Dossier, vigilance et solde
 // → Contrat) et son adresse redirigée. ÉTEINT (défaut), la fiche reste strictement celle de `main`.
 
-import { lireEcartes, suspensionRecueParLeCrm } from "@/server/crm-sync/reseau-apporteur";
+import { lireEcartes } from "@/server/crm-sync/reseau-apporteur";
 import { contratDejaSigne } from "@/features/apporteurs-reseau/contrat-deja-signe";
 import { libellePalierFormation } from "@/features/apporteurs-reseau/regles";
 import {
@@ -381,9 +381,11 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
     (await lireEcartes([d.id])
       .then((ecartes) => ecartes.has(d.id))
       .catch(() => false));
-  // « Suspendu au CRM » ne se dit que si le CRM l'a reçu.
+  // « Suspendu au CRM » ne se dit que si le CRM a déjà reçu la personne (canal allumé) : le « suspendu » part
+  // alors au passage suivant. Jamais reçue ou canal éteint : le CRM n'en sait rien.
+  const suiviEcarte = effacementDemande ? await lireSuiviReseau(d.id).catch(() => null) : null;
   const suspenduAuCrm =
-    effacementDemande && (await suspensionRecueParLeCrm(d.id).catch(() => false));
+    suiviEcarte?.etat === "synchronise" || suiviEcarte?.etat === "dernier_essai_echoue";
   const statutAffiche = enPreavis
     ? { libelle: LIBELLE_EN_PREAVIS, ton: "warning" as const }
     : {

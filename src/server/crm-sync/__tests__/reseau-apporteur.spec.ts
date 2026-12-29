@@ -81,9 +81,6 @@ const h = vi.hoisted(() => {
     },
     crmReseauSynchro: {
       findMany: vi.fn(async (a: Record<string, unknown>) => lire(etat.suivis, a, "apporteurId")),
-      findUnique: vi.fn(async (a: Record<string, unknown>) => {
-        return lire(etat.suivis, a, "apporteurId")[0] ?? null;
-      }),
       upsert: vi.fn(async (a: { where: Ligne; create: Ligne; update: Ligne }) => {
         const l = etat.suivis.find((s) => s["apporteurId"] === a.where["apporteurId"]);
         if (l) Object.assign(l, a.update);
@@ -112,11 +109,7 @@ vi.mock("../alerts", () => ({ alertCrmSync: h.alerte }));
 
 import { CHEMIN_URL_RESEAU, configReseau, isCrmSyncReseauEnabled } from "../config";
 import { CLES_RESEAU } from "../instantane-apporteur";
-import {
-  PLAFOND_ENVOIS,
-  balayerReseauApporteurs,
-  suspensionRecueParLeCrm,
-} from "../reseau-apporteur";
+import { PLAFOND_ENVOIS, balayerReseauApporteurs } from "../reseau-apporteur";
 import { CHEMIN_RESEAU_SYNCHRO, signatureReseau } from "../reseau-signature";
 
 const SECRET = "secret-de-test-".padEnd(40, "x");
@@ -634,18 +627,6 @@ describe("demande d'effacement : l'apporteur est suspendu au CRM", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
     await passage(8 * JOUR);
     expect(corpsEnvoyes()[2]!["statut"]).toBe("suspendu");
-  });
-
-  it("« reçu par le CRM » : seulement après un envoi acquitté depuis la demande", async () => {
-    await passage();
-    h.etat.oppositions = [marque(empreinte(1))];
-    const ligne = () => h.etat.suivis[0]!;
-    ligne()["acquitteLe"] = new Date(T0.getTime() - HEURE);
-    expect(await suspensionRecueParLeCrm(id(1))).toBe(false);
-    ligne()["acquitteLe"] = new Date(T0.getTime() + HEURE);
-    expect(await suspensionRecueParLeCrm(id(1))).toBe(true);
-    h.etat.suivis = [];
-    expect(await suspensionRecueParLeCrm(id(1))).toBe(false);
   });
 
   it("opposition simple (sans demande d'effacement) : reste « actif »", async () => {

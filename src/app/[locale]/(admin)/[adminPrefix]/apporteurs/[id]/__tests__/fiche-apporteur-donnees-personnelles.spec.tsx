@@ -17,7 +17,9 @@ const d = vi.hoisted(() => ({
 }));
 vi.mock("@/server/crm-sync/reseau-apporteur", () => ({
   lireEcartes: async (ids: string[]) => new Set(d.ecarte ? ids : []),
-  suspensionRecueParLeCrm: async () => d.recue,
+}));
+vi.mock("@/server/crm-sync/suivi-reseau", () => ({
+  lireSuiviReseau: async () => (d.recue ? { etat: "synchronise", acquitteLe: new Date() } : null),
 }));
 
 vi.mock("@/auth", () => ({ auth: () => Promise.resolve(d.session) }));
