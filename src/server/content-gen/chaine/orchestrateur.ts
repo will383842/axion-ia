@@ -43,6 +43,7 @@ import {
   MAX_REECRITURES,
   MAX_REECRITURES_FORME,
   PLAFOND_COUT_ARTICLE_USD,
+  PLAFOND_COUT_CONTENU_USD,
   estLotDeForme,
   PlafondAtteintError,
   peutSeReecrire,
@@ -1075,13 +1076,25 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
   if (ports.depensesAnterieures !== undefined) {
     try {
       const depenses = await ports.depensesAnterieures();
+      let cumul = 0;
       for (const [role, usd] of Object.entries(depenses) as Array<[RoleChaine, number]>) {
-        if (role !== "alt" && usd > PLAFOND_ROLE_USD[role] + 1e-9) {
+        if (role === "alt") continue;
+        cumul += usd;
+        if (usd > PLAFOND_ROLE_USD[role] + 1e-9) {
           await signalerBudget(avertissementDepassement(role, usd));
         }
       }
+      if (cumul > PLAFOND_COUT_CONTENU_USD + 1e-9) {
+        await signalerBudget(
+          `Budget dépassé aux passages précédents : contenu à ${cumul.toFixed(2)} $ pour un plafond de ${PLAFOND_COUT_CONTENU_USD} $`,
+        );
+      }
     } catch (e) {
       if (estAnnulationJob(e)) throw e;
+      // Registre illisible : un dépassement passé resterait invisible. L'article continue, une personne relit.
+      await signalerBudget(
+        "Dépenses des passages précédents illisibles : relecture humaine par prudence",
+      );
     }
   }
 
@@ -2078,6 +2091,8 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
 
       // R4 — point de reprise : l'article édité est payé, il survit à un report ou une panne.
       if (ports.memoriserArticle !== undefined) {
+        // Un dépassement de l'éditeur doit survivre à une coupure : noté avant la mémorisation.
+        await signalerDepassements();
         const avis = avertissements.filter(aMemoriser);
         const autreMotif = fondNonCorrige || phrasesRetirees || formeAuPlafond;
         await ecrire(() =>

@@ -1716,6 +1716,35 @@ describe("lancerContenu : plafond franchi par un appel déjà payé", () => {
     expect(deposes[0]).toMatchObject({ relectureObligatoire: true });
   });
 
+  it("reprise : un total passé au-dessus de 3 $ sans rôle dépassé impose aussi la relecture", async () => {
+    const { p, deposes } = ports(async () => porteOk);
+    await lancerContenu(besoin, {
+      ...p,
+      depensesAnterieures: async () => ({
+        strateg: 0.9,
+        collecteur: 1,
+        redacteur: 0.9,
+        expert: 0.6,
+      }),
+    });
+    expect(deposes[0]).toMatchObject({ relectureObligatoire: true });
+  });
+
+  it("registre illisible : l'article continue, relecture humaine par prudence", async () => {
+    const { p, deposes } = ports(async () => porteOk);
+    const r = await lancerContenu(besoin, {
+      ...p,
+      depensesAnterieures: async () => {
+        throw new Error("base injoignable");
+      },
+    });
+    expect(r.issue).toBe("a_relire");
+    expect(deposes[0]).toMatchObject({
+      relectureObligatoire: true,
+      correctionsARelire: [expect.objectContaining({ probleme: "budget_depasse" })],
+    });
+  });
+
   it("sans dépassement : rien n'est ajouté", async () => {
     const { p, deposes } = ports(async () => porteOk);
     await lancerContenu(besoin, { ...p, depensesAnterieures: async () => ({ collecteur: 0.5 }) });
