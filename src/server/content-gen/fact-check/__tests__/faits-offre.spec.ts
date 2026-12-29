@@ -36,7 +36,8 @@ describe("faitsReferenceOffre", () => {
   it("le sujet des frais de déplacement est interdit : aucune règle de frais dans les faits", () => {
     const t = faitsReferenceOffre().texte;
     expect(t).not.toMatch(/Auvergne/i);
-    expect(t).not.toMatch(/devis/i);
+    // Seule mention du devis admise : celle de l'acompte.
+    expect(t.replace("(sujet du devis)", "")).not.toMatch(/devis/i);
     expect(t).not.toContain("47.5");
     expect(t).toMatch(/Toute mention est une contradiction/);
   });
@@ -48,12 +49,12 @@ describe("faitsReferenceOffre", () => {
     expect(t).not.toMatch(/n'en est pas une/);
   });
 
-  it("acompte : demander un acompte et le dire non remboursé est permis, taux et montant interdits", () => {
+  it("acompte : en parler est une simple remarque, taux et montant interdits", () => {
     const t = faitsReferenceOffre().texte;
     expect(t).toMatch(/Aucun montant ni taux d'acompte/);
-    expect(t).toMatch(/permis et n'est PAS une contradiction/);
+    expect(t).toContain("s'il le fait, c'est une simple remarque, PAS une contradiction");
     expect(t).not.toMatch(/caractère systématique/);
-    expect(t).not.toMatch(/devis/i);
+    expect(t.replace("(sujet du devis)", "")).not.toMatch(/devis/i);
   });
 
   it("lève si le prix est illisible", async () => {
