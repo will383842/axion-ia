@@ -119,7 +119,7 @@ export function construireFicheJourneeIA(): string {
   return [
     "FICHE JOURNÉE IA — faits à respecter à la lettre :",
     "- Format : une seule journée en présentiel, dans les locaux de l'entreprise, partout en France : le matin, audit de toute l'entreprise, service par service (ce qui la freine, ce qui lui coûte, ce qui peut lui rapporter plus) ; l'après-midi, formation des équipes sur leurs tâches. Jamais un nombre de tâches, de priorités ou d'axes.",
-    "- Audience : les TPE, PME, associations, fédérations, collectivités et administrations de la personne seule à la PME avec direction financière, ressources humaines et informatique, sans prérequis.",
+    "- Audience : les TPE, PME, associations, fédérations, collectivités et administrations, de la personne seule à la PME avec direction financière, ressources humaines et informatique, sans prérequis.",
     `- Prix : prix unique, un seul montant jamais comparé à un autre. À écrire par le jeton \`${JETON_PRIX_JOURNEE_IA}\` (résolu au rendu en « ${prix} »), jamais recopié en chiffres.`,
     `- Rapport : remis après la journée (aucun délai annoncé dans les textes publics).`,
     `- Remboursement : ${GARANTIE_PHRASE} Les gains identifiés sont une estimation du rapport, jamais une promesse. Le seuil est un montant fixe (${SEUIL_TEXTE} € HT par an), jamais un multiple du prix.`,
