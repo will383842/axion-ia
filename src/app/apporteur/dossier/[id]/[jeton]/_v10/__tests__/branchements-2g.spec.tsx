@@ -32,7 +32,8 @@ describe("lot 2-G : branchements", () => {
     ["VueAccueilV10.tsx", /<DepotPiece\s+corps18\b/],
     ["VueAccueilV10.tsx", /<MonCompteBancaire\s+corps18\b/],
     ["VueMonCompteV10.tsx", /<DepotPiece\s+corps18\b/],
-    ["VueMonCompteV10.tsx", /<MonCompteBancaire\s+corps18\b/],
+    // Toujours en 18 px : le bloc au style B ne sert que le nouvel espace.
+    ["VueMonCompteV10.tsx", /<CompteBancaireB\b/],
     ["VueDemandesV10.tsx", /<BoutonRappel\s+corps18\b/],
     ["VueDemandesV10.tsx", /space-y-1 text-\[18px\] \[overflow-wrap:anywhere\]/],
     ["accueil/PourMesClientsCarte.tsx", /flex-wrap/],

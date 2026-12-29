@@ -17,6 +17,7 @@ import { LiensLegaux } from "../../_communs/LiensLegaux";
 import { seDeconnecterAction } from "../../actions-deconnexion";
 import { DepotPiece } from "../../DepotPiece";
 import type { ContexteEspace } from "../../_vues/contexte";
+import { TEXTES } from "../../textes";
 import { Bloc } from "../blocs/Bloc";
 import { BlocTete } from "../blocs/BlocTete";
 import { DateCalendrier } from "../blocs/DateCalendrier";
@@ -235,7 +236,7 @@ export async function VueEspaceFermeV10({
             <Case largeur={4}>
               <Bloc fond="peche" href={`${base}/mes-commissions`}>
                 <Icone nom="compte" taille={28} />
-                <h2 className="font-extrabold">{T.termine.commissions}</h2>
+                <h2 className="font-extrabold">{TEXTES.restreintVoirCommissions}</h2>
               </Bloc>
             </Case>
           ) : null}
@@ -269,7 +270,7 @@ export async function VueEspaceFermeV10({
                     </p>
                   ) : null}
                   <a href={`${base}/contrat?dl=1`} className={LIEN}>
-                    {T.documents.telecharger}
+                    {TEXTES.restreintContrat}
                   </a>
                 </>
               ) : (
@@ -307,7 +308,7 @@ export async function VueEspaceFermeV10({
             <summary className="focus-visible:outline-terracotta flex min-h-[48px] cursor-pointer items-center text-[20px] font-extrabold">
               {T.attestationBloc.titre}
             </summary>
-            <p className="text-fg-soft mb-3 text-[18px]">{T.attestationBloc.phrase}</p>
+            <p className="text-fg-soft mb-3 text-[18px]">{TEXTES.restreintLigne}</p>
             <Depots dossier={dossier} contexte={contexte} />
           </details>
         </Bloc>

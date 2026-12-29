@@ -12,27 +12,24 @@ export const TEXTES_FIN_V10 = {
     auPlusTard: "au plus tard",
     attestation: "Votre attestation est attendue",
     deposer: "Déposer",
-    commissions: "Commissions, factures et relevés",
     contrat: "Mon contrat",
     question: "Une question",
   },
   retiree: {
     titre: "Vos commissions restent",
     accent: "dues",
-    phrase:
-      "Votre fiche n'est plus active. Ce qui vous est dû vous sera versé, comme le prévoit votre contrat.",
+    // La phrase du juge B 1 (C12).
+    phrase: "Votre fiche n'est plus active. Vos commissions seront versées selon votre contrat.",
     deposer: "Déposer une attestation demandée",
     question: "Poser une question",
   },
   documents: {
     titre: "Vos documents",
     signe: (date: string) => `signé le ${date}`,
-    telecharger: "Télécharger le contrat",
     aucun: "Votre contrat n'est pas encore dans votre espace : écrivez-nous pour le recevoir.",
   },
   attestationBloc: {
     titre: "Attestation de vigilance",
-    phrase: "Déposez-la seulement si nous vous l'avons demandée.",
   },
   pied: "Vous exercez sous votre propre statut professionnel.",
   aide: "Besoin d'aide ?",

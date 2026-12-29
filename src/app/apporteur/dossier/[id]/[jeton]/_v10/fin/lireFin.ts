@@ -102,12 +102,22 @@ async function lireVersement(dossier: DossierVue, maintenant: Date): Promise<Ver
 
 export async function lireFin(dossier: DossierVue, maintenant = new Date()): Promise<FaitsFin> {
   const [fiche, versement, enAttente] = await Promise.all([
-    prisma.apporteurReseau
-      .findUnique({ where: { id: dossier.id }, select: { resilieAt: true } })
+    // `then` : même une erreur levée tout de suite est rattrapée.
+    Promise.resolve()
+      .then(() =>
+        prisma.apporteurReseau.findUnique({
+          where: { id: dossier.id },
+          select: { resilieAt: true },
+        }),
+      )
       .catch(signaler("date de fin illisible", null)),
     lireVersement(dossier, maintenant),
-    prisma.commissionApporteur
-      .count({ where: { apporteurId: dossier.id, statut: "en_attente_vigilance" } })
+    Promise.resolve()
+      .then(() =>
+        prisma.commissionApporteur.count({
+          where: { apporteurId: dossier.id, statut: "en_attente_vigilance" },
+        }),
+      )
       .catch(signaler("attente d'attestation illisible", 0)),
   ]);
   return {

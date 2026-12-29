@@ -1,7 +1,7 @@
 // « MON COMPTE » V10 (écran E-15 de la maquette) : une page de cartes. Remplace « Mes documents »
 // quand `espaceV10Pour` est vrai (aiguillage d'une ligne dans documents/page.tsx). SERVEUR, zéro
-// JavaScript client nouveau : le compte bancaire (MonCompteBancaire) et le dépôt de pièce (DepotPiece)
-// sont réemployés TELS QUELS. Vue administrateur (`ctx.mode === "console"`) : lecture seule, aucun
+// JavaScript client nouveau : le compte bancaire a son bloc au style B
+// (CompteBancaireB, mêmes actions que MonCompteBancaire) ; le dépôt de pièce (DepotPiece) est réemployé TEL QUEL. Vue administrateur (`ctx.mode === "console"`) : lecture seule, aucun
 // formulaire, aucun lien à jeton.
 import { avenantActif } from "@/features/apporteurs-reseau/avenant/depot";
 import { lireLivret } from "@/features/apporteurs-reseau/documents-prives";
