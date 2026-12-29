@@ -1867,6 +1867,9 @@ model AdminUser {
   twoFactorSecret   String?     @map("two_factor_secret") @db.VarChar(255)
   twoFactorEnabled  Boolean     @default(false) @map("two_factor_enabled")
   twoFactorVerified Boolean     @default(false) @map("two_factor_verified")
+  // Augmentée à chaque changement de mot de passe ou de double authentification :
+  // les jetons qui portent une version plus ancienne ne valent plus.
+  sessionVersion    Int         @default(0) @map("session_version")
   lastLoginAt       DateTime?   @map("last_login_at")
   lastLoginIp       String?     @map("last_login_ip") @db.VarChar(64)
   status            AdminStatus @default(active)
