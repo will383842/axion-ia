@@ -6,7 +6,6 @@ import { describe, expect, it, vi } from "vitest";
 
 import { ApercuCarte } from "../apercus/ApercuCarte";
 import { DOSSIER_COMMUN } from "../apercus/Ecrans";
-import { Montage } from "../apercus/Montage";
 import { ECRANS, MARQUE, MENTION_EXEMPLE, MOTS_DES_APERCUS, motsDesApercus } from "../apercus/mots";
 import { Vitrine } from "../blocs/Vitrine";
 import { Ambiance } from "../blocs/Ambiance";
@@ -65,14 +64,15 @@ describe("ambiance", () => {
 });
 
 describe("aperçus", () => {
-  it("chaque image commune existe : écrans, détails du téléphone, cinq flyers", () => {
-    const noms = [
-      ...Object.keys(ECRANS).flatMap((n) => [n, `${n}-telephone`]),
-      ...FLYERS.map((f) => f.fichier),
+  it("chaque image commune existe : écrans, détails du téléphone, quatre flyers", () => {
+    const chemins = [
+      ...Object.keys(ECRANS).flatMap((n) =>
+        [n, `${n}-telephone`].map((f) => `${DOSSIER_COMMUN}/${f}.webp`),
+      ),
+      ...FLYERS.map((f) => `/images/apporteurs/supports/miniatures/${f.fichier}.webp`),
     ];
-    expect(noms).toHaveLength(9);
-    for (const n of noms)
-      expect(existsSync(join(RACINE, "public", DOSSIER_COMMUN, `${n}.webp`)), n).toBe(true);
+    expect(chemins).toHaveLength(8);
+    for (const c of chemins) expect(existsSync(join(RACINE, "public", c)), c).toBe(true);
   });
 
   it("la carte : nommée par sa légende, mention d'exemple, et des barres seules en compact", () => {
@@ -82,18 +82,6 @@ describe("aperçus", () => {
     const compact = renderToStaticMarkup(<ApercuCarte compact />);
     expect(compact).not.toContain("aa-ap-fictif");
     expect(lu(compact).split(MARQUE).join("").trim()).toBe("");
-  });
-
-  it("le montage est caché en entier, trois images qui existent, sans texte de remplacement", () => {
-    const html = renderToStaticMarkup(<Montage />);
-    expect(html).toMatch(/^(<link[^>]*>)?<div class="aa-montage" aria-hidden="true">/);
-    const images = [...html.matchAll(/<img [^>]*src="([^"]+)"[^>]*>/g)];
-    expect(images).toHaveLength(3);
-    for (const [balise, src] of images) {
-      expect(balise).toContain('alt=""');
-      expect(existsSync(join(RACINE, "public", src!)), src).toBe(true);
-    }
-    expect(html).not.toContain("aa-ap-verso");
   });
 
   it("sans la carte, ses mots sortent de la liste", () => {

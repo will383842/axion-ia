@@ -1,6 +1,6 @@
 {
   "a-quelle-entreprise-proposer-la-journee-ia": {
-    "accroche": "Vous avez l'œil pour voir ce qui se répète au bureau. Venez nous raconter ce que vous remarquez.",
+    "accroche": "Regardez autour de vous : la bonne entreprise est peut-être voisine.",
     "ambiance": {
       "intertitre": "Un doute sur la bonne entreprise ?",
       "accent": "doute",
@@ -20,7 +20,7 @@
     }
   },
   "accord-du-dirigeant-avant-de-donner-son-contact": {
-    "accroche": "Ici, on demande avant de donner un nom. C'est poli, c'est clair, et vos relations vous en sauront gré.",
+    "accroche": "Un oui sincère d'abord. La présentation vient ensuite, en confiance.",
     "ambiance": {
       "intertitre": "Comment demander sans mettre mal à l'aise ?",
       "accent": "demander",
@@ -40,7 +40,7 @@
     }
   },
   "agence-web-freelance-apporteur-d-affaires": {
-    "accroche": "Entre une mise en ligne et un bug du vendredi, vos clients parlent d'IA. Nous sommes là pour la suite.",
+    "accroche": "Vos clients parlent déjà d'IA. Présentez-leur une équipe.",
     "ambiance": {
       "intertitre": "Vos clients vous posent la colle ?",
       "accent": "colle",
@@ -60,7 +60,7 @@
     }
   },
   "agent-commercial-ou-apporteur-d-affaires": {
-    "accroche": "Vous avez l'habitude des poignées de main et des salles d'attente. Ici, vous présentez, sans avoir à négocier.",
+    "accroche": "Vous ouvrez la porte. Nous menons toute la suite.",
     "ambiance": {
       "intertitre": "Deux casquettes, un seul vous ?",
       "accent": "casquettes",
@@ -80,7 +80,7 @@
     }
   },
   "ancien-banquier-apporteur-d-affaires": {
-    "accroche": "Vous avez longtemps écouté des dirigeants derrière votre bureau. Cette qualité d'écoute, nous l'accueillons avec grand plaisir.",
+    "accroche": "Vous connaissez leurs projets. Offrez-leur une belle rencontre.",
     "ambiance": {
       "intertitre": "Et après le guichet, quelle aventure ?",
       "accent": "aventure",
@@ -100,7 +100,7 @@
     }
   },
   "apport-d-affaires-complement-de-revenu": {
-    "accroche": "Vos semaines sont bien remplies, et vos conversations aussi. Laissez-nous accueillir celles qui parlent d'entreprise.",
+    "accroche": "Vos conversations du quotidien peuvent aussi vous rapporter.",
     "ambiance": {
       "intertitre": "Un petit plus, sans changer de vie ?",
       "accent": "plus",
@@ -120,7 +120,7 @@
     }
   },
   "apporteur-d-affaires-definition": {
-    "accroche": "Un grand mot pour un geste tout simple : présenter à de bonnes personnes quelqu'un que vous connaissez.",
+    "accroche": "Vous présentez deux personnes. Une belle histoire peut commencer.",
     "ambiance": {
       "intertitre": "Au fond, c'est quoi entre nous ?",
       "accent": "nous",
@@ -140,7 +140,7 @@
     }
   },
   "apporteur-d-affaires-sans-demarchage": {
-    "accroche": "Sonner chez des inconnus vous donne des sueurs froides. Rassurez-vous : vos connaissances suffisent pour commencer chez nous.",
+    "accroche": "Aucun inconnu à appeler. Seulement des gens que vous aimez.",
     "ambiance": {
       "intertitre": "Allergique au porte-à-porte, vraiment ?",
       "accent": "porte-à-porte",
@@ -160,7 +160,7 @@
     }
   },
   "apporteur-d-affaires-sans-exclusivite": {
-    "accroche": "Gardez vos autres activités, vos partenaires et vos habitudes. Nous serons heureux d'y avoir une petite place.",
+    "accroche": "Gardez toutes vos libertés, et ajoutez une belle rencontre.",
     "ambiance": {
       "intertitre": "Libre comme avant, et avec nous ?",
       "accent": "Libre",
@@ -180,7 +180,7 @@
     }
   },
   "apporteur-d-affaires-sans-experience": {
-    "accroche": "Jamais rien vendu de votre vie, ce n'est pas grave. Une oreille attentive et un peu de curiosité font un joli départ.",
+    "accroche": "Jamais vendu de votre vie. Vous savez déjà présenter quelqu'un.",
     "ambiance": {
       "intertitre": "Débutant, et un peu intimidé ?",
       "accent": "Débutant",
@@ -200,7 +200,7 @@
     }
   },
   "assistante-independante-apporteur-d-affaires": {
-    "accroche": "Vous tenez les agendas et les dossiers des autres avec soin. Ici aussi, on apprécie ce regard-là.",
+    "accroche": "Les dirigeants vous font confiance. Faites-en une belle occasion.",
     "ambiance": {
       "intertitre": "Et si votre client débordait ?",
       "accent": "débordait",
@@ -220,7 +220,7 @@
     }
   },
   "assurance-et-responsabilite-apporteur-d-affaires": {
-    "accroche": "Vous aimez savoir où vous mettez les pieds, et nous aimons les gens prudents. Regardons cela ensemble.",
+    "accroche": "Savoir où l'on met les pieds donne envie d'avancer.",
     "ambiance": {
       "intertitre": "La prudence vous tient compagnie ?",
       "accent": "prudence",
@@ -240,7 +240,7 @@
     }
   },
   "ce-que-nous-fournissons-aux-apporteurs": {
-    "accroche": "Vous ne partez pas les mains vides. On vous montre tout, et vous prenez ce qui vous sert.",
+    "accroche": "Flyers, espace personnel, équipe à l'écoute : tout vous attend.",
     "ambiance": {
       "intertitre": "Des outils, et des gens derrière ?",
       "accent": "gens",
@@ -260,7 +260,7 @@
     }
   },
   "chef-d-entreprise-apporteur-d-affaires": {
-    "accroche": "Entre dirigeants, on se donne de bons conseils. Partagez le vôtre avec nous, simplement et au grand jour.",
+    "accroche": "Entre dirigeants, une bonne adresse se partage avec plaisir.",
     "ambiance": {
       "intertitre": "Entre confrères, on s'entraide, non ?",
       "accent": "s'entraide",
@@ -280,7 +280,7 @@
     }
   },
   "client-rembourse-commission-apporteur-d-affaires": {
-    "accroche": "Les règles du paiement méritent d'être dites en face. Venez, nous les regardons ensemble, tranquillement.",
+    "accroche": "Des règles claires dès le départ, et l'esprit tranquille.",
     "ambiance": {
       "intertitre": "On met les choses au clair ?",
       "accent": "clair",
@@ -300,7 +300,7 @@
     }
   },
   "club-d-affaires-apporteur-d-affaires": {
-    "accroche": "Les croissants sont sur la table et les cartes circulent. Nous aimons cette ambiance où l'on se recommande.",
+    "accroche": "Une poignée de main au club, et tout peut commencer.",
     "ambiance": {
       "intertitre": "Au club, qui parle d'IA ?",
       "accent": "club",
@@ -320,7 +320,7 @@
     }
   },
   "coach-de-dirigeants-apporteur-d-affaires": {
-    "accroche": "Votre métier repose sur la confiance. Nous la prenons au sérieux, et la transparence sera notre point de départ.",
+    "accroche": "Vous faites grandir des dirigeants. Ouvrez-leur une porte de plus.",
     "ambiance": {
       "intertitre": "La confiance d'abord, on est d'accord ?",
       "accent": "confiance",
@@ -340,7 +340,7 @@
     }
   },
   "code-ape-apporteur-d-affaires": {
-    "accroche": "La paperasse vous fait froncer les sourcils. Pas d'inquiétude, on démêle cela avec vous, pas à pas.",
+    "accroche": "Une formalité de réglée, et la place est aux rencontres.",
     "ambiance": {
       "intertitre": "Perdu dans les codes administratifs ?",
       "accent": "codes",
@@ -360,7 +360,7 @@
     }
   },
   "combien-gagne-un-apporteur-d-affaires": {
-    "accroche": "Parlons commission à visage découvert, puis parlons de vous. Les deux comptent pour bien démarrer ensemble.",
+    "accroche": "Une présentation qui aboutit, et votre commission est là.",
     "ambiance": {
       "intertitre": "Curieux de savoir comment ça marche ?",
       "accent": "Curieux",
@@ -380,7 +380,7 @@
     }
   },
   "comment-fonctionne-l-apport-d-affaires": {
-    "accroche": "Vous aimez voir le chemin avant de vous mettre en route. Nous vous le montrons, étape après étape.",
+    "accroche": "Vous faites le premier pas. Notre équipe fait le chemin.",
     "ambiance": {
       "intertitre": "Envie de voir les coulisses ?",
       "accent": "coulisses",

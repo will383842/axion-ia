@@ -347,6 +347,10 @@
       "slug": "message-pour-presenter-un-dirigeant"
     },
     {
+      "type": "page",
+      "slug": "travailler-sans-patron-apporteur-d-affaires"
+    },
+    {
       "type": "site",
       "href": "/fr/journee-ia",
       "libelle": "Voir La Journée IA"

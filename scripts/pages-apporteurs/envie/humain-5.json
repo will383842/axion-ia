@@ -1,6 +1,6 @@
 {
   "reconversion-apporteur-d-affaires": {
-    "accroche": "Bienvenue dans ce nouveau chapitre : votre ancien métier a encore de belles choses à vous ouvrir.",
+    "accroche": "Votre ancien métier vous a donné un réseau. Réveillez-le.",
     "ambiance": {
       "intertitre": "Et si vous n'étiez pas seul à changer ?",
       "accent": "seul",
@@ -20,7 +20,7 @@
     }
   },
   "recruteur-consultant-rh-apporteur-d-affaires": {
-    "accroche": "Vous qui savez écouter un dirigeant parler de son équipe, vous êtes ici en très bonne compagnie.",
+    "accroche": "Vous savez réunir les bonnes personnes. Continuez avec nous.",
     "ambiance": {
       "intertitre": "Et après l'entretien, on en parle ?",
       "accent": "entretien",
@@ -40,7 +40,7 @@
     }
   },
   "revendeur-ia-ou-apporteur-d-affaires": {
-    "accroche": "Entre vendre et recommander, chacun cherche sa place : la vôtre mérite une conversation tranquille avec nous.",
+    "accroche": "Vendre ou présenter : prenez la place qui vous ressemble.",
     "ambiance": {
       "intertitre": "Présenter sans vendre, ça vous tente ?",
       "accent": "vendre",
@@ -60,7 +60,7 @@
     }
   },
   "salarie-apporteur-d-affaires": {
-    "accroche": "Vous avez un métier et la curiosité d'autre chose : bienvenue, on en discute calmement et sans brusquer personne.",
+    "accroche": "Un métier que vous aimez, et une jolie activité à côté.",
     "ambiance": {
       "intertitre": "Salarié, et curieux de nous découvrir ?",
       "accent": "curieux",
@@ -80,7 +80,7 @@
     }
   },
   "secteurs-apporteur-d-affaires": {
-    "accroche": "Boulangerie, garage, mairie ou cabinet : quel que soit votre coin de métier, vous avez votre place parmi nous.",
+    "accroche": "Du marché à l'usine, chaque métier a sa bonne rencontre.",
     "ambiance": {
       "intertitre": "Quel est votre terrain familier ?",
       "accent": "familier",
@@ -100,7 +100,7 @@
     }
   },
   "simulateur-commission-apporteur-d-affaires": {
-    "accroche": "Le calcul donne une idée ; la suite se passe entre personnes, et nous serions heureux de vous connaître.",
+    "accroche": "Imaginez vos prochaines rencontres, et ce qu'elles peuvent rapporter.",
     "ambiance": {
       "intertitre": "Derrière le calcul, qui voyez-vous ?",
       "accent": "calcul",
@@ -120,7 +120,7 @@
     }
   },
   "siren-apporteur-d-affaires": {
-    "accroche": "Numéro en poche ou pas encore, poussez la porte : une première conversation avec nous reste toute simple.",
+    "accroche": "Un numéro en poche, et vous voilà prêt à commencer.",
     "ambiance": {
       "intertitre": "Le numéro d'abord, la causette ensuite ?",
       "accent": "causette",
@@ -140,7 +140,7 @@
     }
   },
   "situation-type-agent": {
-    "accroche": "Vous qui roulez de porte en porte et serrez des mains toute la semaine, faites donc une halte ici.",
+    "accroche": "Une tournée ordinaire, un client curieux, et tout s'enchaîne.",
     "ambiance": {
       "intertitre": "Une halte pour faire connaissance ?",
       "accent": "halte",
@@ -160,7 +160,7 @@
     }
   },
   "situation-type-club": {
-    "accroche": "Entre membres qui se connaissent, la confiance est déjà là ; venez, nous avons hâte de la découvrir avec vous.",
+    "accroche": "Un petit-déjeuner entre membres, et une idée passe à table.",
     "ambiance": {
       "intertitre": "Et après la poignée de main ?",
       "accent": "poignée",
@@ -180,7 +180,7 @@
     }
   },
   "situation-type-commercial": {
-    "accroche": "Vos clients vous ouvrent leur porte et parfois leur cœur : nous aimerions bien rencontrer quelqu'un comme vous.",
+    "accroche": "Une visite chez un client, et la conversation prend un tour neuf.",
     "ambiance": {
       "intertitre": "On boit un café après la visite ?",
       "accent": "café",
@@ -200,7 +200,7 @@
     }
   },
   "situation-type-consultant": {
-    "accroche": "Quand un client glisse « et l'IA, vous en pensez quoi », vous pouvez compter sur nous à vos côtés.",
+    "accroche": "Votre client vous demande votre avis sur l'IA. Vous souriez.",
     "ambiance": {
       "intertitre": "Une question qui dépasse votre mission ?",
       "accent": "mission",
@@ -220,7 +220,7 @@
     }
   },
   "situation-type-retraite": {
-    "accroche": "Votre carnet est plein de prénoms et de souvenirs : venez, nous serons ravis d'en entendre parler.",
+    "accroche": "Un ancien collègue au café, et les souvenirs ouvrent la suite.",
     "ambiance": {
       "intertitre": "Des nouvelles à prendre, et à donner ?",
       "accent": "nouvelles",
@@ -240,7 +240,7 @@
     }
   },
   "situation-type-vdi": {
-    "accroche": "Vous savez mettre à l'aise autour d'une table basse : ce talent-là est le bienvenu chez nous aussi.",
+    "accroche": "Une cliente fidèle, son entreprise, et votre idée au bon moment.",
     "ambiance": {
       "intertitre": "On papote, loin des catalogues ?",
       "accent": "papote",
@@ -260,7 +260,7 @@
     }
   },
   "situations-types-apporteur-d-affaires": {
-    "accroche": "Chacun arrive avec sa vie, ses habitudes, ses gens : la vôtre nous intéresse autant que les scénarios.",
+    "accroche": "Des vies très différentes, et la même envie de rencontres.",
     "ambiance": {
       "intertitre": "Et votre histoire à vous, alors ?",
       "accent": "histoire",
@@ -280,7 +280,7 @@
     }
   },
   "teleprospecteur-apporteur-d-affaires": {
-    "accroche": "Vous connaissez la valeur d'une voix aimable : ici, c'est vous que l'on écoute, et avec plaisir.",
+    "accroche": "Votre voix met en confiance. Offrez-lui de belles rencontres.",
     "ambiance": {
       "intertitre": "Envie de raccrocher avec les scripts ?",
       "accent": "scripts",
@@ -300,7 +300,7 @@
     }
   },
   "temps-partage-apporteur-d-affaires": {
-    "accroche": "Vous partagez votre temps entre plusieurs maisons : gardez-en un instant pour faire notre connaissance.",
+    "accroche": "Plusieurs entreprises, une seule bonne idée à faire voyager.",
     "ambiance": {
       "intertitre": "Un regard de l'intérieur, ça compte ?",
       "accent": "regard",
@@ -320,7 +320,7 @@
     }
   },
   "travailler-a-la-commission-sans-fixe": {
-    "accroche": "Liberté et franchise vont bien ensemble : venez comme vous êtes, avec vos attentes et vos doutes.",
+    "accroche": "Votre liberté d'abord, et chaque réussite se fête.",
     "ambiance": {
       "intertitre": "Sans fixe, mais pas sans compagnie ?",
       "accent": "compagnie",
@@ -340,7 +340,7 @@
     }
   },
   "trouver-des-entreprises-a-presenter": {
-    "accroche": "Votre feuille est encore vide, et c'est permis : installez-vous, on va la remplir de visages connus.",
+    "accroche": "Ouvrez votre téléphone : vos premières entreprises y sont déjà.",
     "ambiance": {
       "intertitre": "Qui vous fait déjà confiance ?",
       "accent": "confiance",
@@ -360,7 +360,7 @@
     }
   },
   "vdi-ou-apporteur-d-affaires": {
-    "accroche": "Vous aimez les gens et le contact direct : deux bonnes raisons de venir bavarder avec nous.",
+    "accroche": "Vous aimez les gens et le contact. Gardez les deux.",
     "ambiance": {
       "intertitre": "Deux activités, une même envie d'échanger ?",
       "accent": "échanger",
@@ -380,7 +380,7 @@
     }
   },
   "vivre-de-l-apport-d-affaires": {
-    "accroche": "La question est sérieuse, alors parlons-en sérieusement et gentiment, autour de votre situation à vous.",
+    "accroche": "Une activité qui grandit avec vos relations, à votre rythme.",
     "ambiance": {
       "intertitre": "Si nous en parlions franchement ?",
       "accent": "franchement",
@@ -400,7 +400,7 @@
     }
   },
   "vrp-ou-apporteur-d-affaires": {
-    "accroche": "Vous connaissez la route et les clients : nous serions curieux d'entendre comment vous voyez les choses.",
+    "accroche": "La route, les clients, la liberté : à vous de choisir.",
     "ambiance": {
       "intertitre": "Du métier, et l'envie d'en causer ?",
       "accent": "causer",
@@ -420,7 +420,7 @@
     }
   },
   "commercant-apporteur-d-affaires": {
-    "accroche": "Parmi vos habitués, certains dirigent une entreprise. Une discussion au comptoir peut leur être utile, et à vous aussi.",
+    "accroche": "Votre meilleur client dirige peut-être une entreprise. Parlez-lui.",
     "ambiance": {
       "intertitre": "Seul derrière le comptoir, vraiment ?",
       "accent": "vraiment",

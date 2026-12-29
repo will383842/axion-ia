@@ -1,6 +1,6 @@
 {
   "recommander-la-journee-ia-association": {
-    "accroche": "Vous aimez cette association et les gens qui la font tourner. Faites-leur connaître La Journée IA, en ami.",
+    "accroche": "Vous croyez à cette association. Donnez-lui un bel élan.",
     "ambiance": {
       "intertitre": "Et si l'entraide continuait avec nous ?",
       "accent": "entraide",
@@ -20,7 +20,7 @@
     }
   },
   "recommander-la-journee-ia-atelier-d-usinage": {
-    "accroche": "L'odeur d'huile de coupe, vous la connaissez. Les soucis du dirigeant aussi, alors parlons de lui ensemble.",
+    "accroche": "Des mains en or, et un bureau qui mérite mieux.",
     "ambiance": {
       "intertitre": "Envie de copeaux et de franc-parler ?",
       "accent": "franc-parler",
@@ -40,7 +40,7 @@
     }
   },
   "recommander-la-journee-ia-cabinet-d-avocats": {
-    "accroche": "Entre confrères, clients et amis, vous savez écouter avec tact. C'est exactement la qualité que nous aimons accueillir.",
+    "accroche": "Votre tact ouvre des portes que d'autres ne voient pas.",
     "ambiance": {
       "intertitre": "Chez nous, la discrétion compte aussi ?",
       "accent": "discrétion",
@@ -60,7 +60,7 @@
     }
   },
   "recommander-la-journee-ia-cabinet-dentaire": {
-    "accroche": "Vous plaisantez volontiers avec la secrétaire en arrivant. Ce lien tout simple peut rendre service au cabinet.",
+    "accroche": "Un sourire à l'accueil, et une bonne idée à partager.",
     "ambiance": {
       "intertitre": "Prêt à nous montrer votre sourire ?",
       "accent": "sourire",
@@ -80,7 +80,7 @@
     }
   },
   "recommander-la-journee-ia-cooperative-agricole": {
-    "accroche": "Vous avez les bottes près des champs et l'oreille des adhérents. Venez, on a des choses à se dire.",
+    "accroche": "Les pieds dans la terre, le regard vers demain.",
     "ambiance": {
       "intertitre": "La coopération, ça vous parle aussi ?",
       "accent": "coopération",
@@ -100,7 +100,7 @@
     }
   },
   "recommander-la-journee-ia-entreprise-de-nettoyage": {
-    "accroche": "Vous saluez les agents le matin et connaissez leur dirigeant. Voilà un beau point de départ avec nous.",
+    "accroche": "Ils font briller les bureaux des autres. Éclairez le leur.",
     "ambiance": {
       "intertitre": "Un accueil net et sans chichis ?",
       "accent": "net",
@@ -120,7 +120,7 @@
     }
   },
   "recommander-la-journee-ia-entreprise-du-batiment": {
-    "accroche": "Chantier le jour, paperasse le soir : vos amis du bâtiment vous le disent. Venez en causer avec nous.",
+    "accroche": "Vos amis du bâtiment construisent. Aidez-les à respirer le soir.",
     "ambiance": {
       "intertitre": "On bâtit quelque chose de sympathique ?",
       "accent": "sympathique",
@@ -140,7 +140,7 @@
     }
   },
   "recommander-la-journee-ia-etude-notariale": {
-    "accroche": "Vous savez la patience qu'exige une signature. Si l'étude vous est familière, nous serons ravis de vous accueillir.",
+    "accroche": "Une étude de confiance écoute les gens de confiance.",
     "ambiance": {
       "intertitre": "Ici, votre parole compte aussi ?",
       "accent": "parole",
@@ -160,7 +160,7 @@
     }
   },
   "recommander-la-journee-ia-federation": {
-    "accroche": "Réunions, élus, permanents : vous connaissez la maison. Partagez ce lien avec nous, en toute convivialité.",
+    "accroche": "Vous connaissez la maison. Apportez-lui une idée neuve.",
     "ambiance": {
       "intertitre": "Envie d'échanger avec des gens qui écoutent ?",
       "accent": "écoutent",
@@ -180,7 +180,7 @@
     }
   },
   "recommander-la-journee-ia-grossiste": {
-    "accroche": "Au quai de chargement, on vous appelle par votre prénom. Cette familiarité, nous serions heureux de la partager.",
+    "accroche": "Au quai, on vous connaît bien. Arrivez avec une idée.",
     "ambiance": {
       "intertitre": "Vous préférez les échanges en direct ?",
       "accent": "direct",
@@ -200,7 +200,7 @@
     }
   },
   "recommander-la-journee-ia-hotelier": {
-    "accroche": "Vous avez vos habitudes à la réception et un mot gentil pour chacun. Bienvenue, vous êtes notre genre.",
+    "accroche": "Vous avez vos habitudes ici. Laissez une belle adresse.",
     "ambiance": {
       "intertitre": "Et si on vous réservait bon accueil ?",
       "accent": "accueil",
@@ -220,7 +220,7 @@
     }
   },
   "recommander-la-journee-ia-industriel": {
-    "accroche": "Vous connaissez le badge, le parking et le café de l'usine. Nous, nous aimerions bien vous connaître.",
+    "accroche": "Vous connaissez l'usine et ses équipes. Ouvrez-leur la suite.",
     "ambiance": {
       "intertitre": "Chez nous aussi, des humains répondent ?",
       "accent": "humains",
@@ -240,7 +240,7 @@
     }
   },
   "recommander-la-journee-ia-mairie": {
-    "accroche": "Vous saluez l'agent d'accueil par son prénom et connaissez la salle du conseil. Faisons connaissance, simplement.",
+    "accroche": "Toute la commune peut profiter d'une bonne rencontre.",
     "ambiance": {
       "intertitre": "Une porte ouverte, comme en mairie ?",
       "accent": "porte",
@@ -260,7 +260,7 @@
     }
   },
   "recommander-la-journee-ia-organisme-de-formation": {
-    "accroche": "Vous avez partagé des salles, des supports et des cafés tièdes. Gardez ce lien vivant avec nous.",
+    "accroche": "Ils apprennent aux autres. Donnez-leur l'envie d'apprendre encore.",
     "ambiance": {
       "intertitre": "Apprendre à se connaître, ça vous tente ?",
       "accent": "connaître",
@@ -280,7 +280,7 @@
     }
   },
   "recommander-la-journee-ia-reseau-de-magasins": {
-    "accroche": "D'une boutique à l'autre, vous repérez la même corvée. Ce coup d'œil, nous aimons beaucoup.",
+    "accroche": "Une bonne idée pour une boutique, et toutes en profitent.",
     "ambiance": {
       "intertitre": "Une enseigne que vous connaissez bien ?",
       "accent": "enseigne",
@@ -300,7 +300,7 @@
     }
   },
   "recommander-la-journee-ia-restaurateur": {
-    "accroche": "On vous garde votre table près de la fenêtre. Autant dire que vous savez créer des liens.",
+    "accroche": "Votre table préférée mérite bien une bonne nouvelle.",
     "ambiance": {
       "intertitre": "Vous prendrez bien un peu de convivialité ?",
       "accent": "convivialité",
@@ -320,7 +320,7 @@
     }
   },
   "recommander-la-journee-ia-societe-de-services": {
-    "accroche": "Anciens collègues, prestataires, partenaires de projet : vous les écoutez depuis longtemps. Faites un bout de chemin avec nous.",
+    "accroche": "Un ancien collègue, un café, et une idée qui fait son chemin.",
     "ambiance": {
       "intertitre": "Entre gens de service, on se parle ?",
       "accent": "service",
@@ -340,7 +340,7 @@
     }
   },
   "recommander-la-journee-ia-transporteur": {
-    "accroche": "Vous avez déjà partagé un café au dépôt à l'aube. La route avec nous commence aussi simplement.",
+    "accroche": "Un café au dépôt, et la route s'éclaire.",
     "ambiance": {
       "intertitre": "On fait un bout de route ensemble ?",
       "accent": "route",
@@ -360,7 +360,7 @@
     }
   },
   "recommander-la-journee-ia-vente-en-ligne": {
-    "accroche": "Vous avez un proche qui emballe des colis jusque dans son salon. Parlons de lui, et de vous.",
+    "accroche": "Les colis s'empilent, les idées aussi. Tendez-leur la main.",
     "ambiance": {
       "intertitre": "Derrière l'écran, qui vous répond ?",
       "accent": "répond",
@@ -380,7 +380,7 @@
     }
   },
   "recommander-la-journee-ia-viticulteur": {
-    "accroche": "Vous connaissez le chemin du caveau et le prénom du chien. Voilà une belle façon d'arriver chez nous.",
+    "accroche": "Du caveau au bureau, partagez un peu plus qu'un verre.",
     "ambiance": {
       "intertitre": "On trinque à une nouvelle complicité ?",
       "accent": "complicité",

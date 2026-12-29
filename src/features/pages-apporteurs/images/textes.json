@@ -1106,6 +1106,17 @@
     "alt": "Trajet dessiné en quatre étapes numérotées jusqu'à un drapeau : présenter, attendre, facture payée, commission.",
     "legende": "Entre la déclaration d'une entreprise et le paiement, il se passe du temps : une page pour organiser ses journées quand le revenu dépend des factures payées."
   },
+  "travailler-sans-patron-apporteur-d-affaires": {
+    "titre": "Travailler sans patron : apporteur d'affaires",
+    "accent": "sans patron",
+    "points": [
+      "Vos horaires, votre méthode",
+      "Ni objectif, ni compte rendu",
+      "Une équipe prend la suite"
+    ],
+    "alt": "Une route à étapes, à parcourir à son allure : travailler sans patron comme apporteur d'affaires, avec une équipe en appui.",
+    "legende": "Sans supérieur ni consigne, l'apporteur choisit ses rencontres. Axion-IA.com se charge ensuite du rendez-vous, du devis et de la réalisation."
+  },
   "trouver-des-entreprises-a-presenter": {
     "titre": "Comment trouver des entreprises à présenter",
     "accent": "entreprises",

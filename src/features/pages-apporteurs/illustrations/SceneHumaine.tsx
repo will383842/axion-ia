@@ -3,7 +3,13 @@
  * Chaque page a la sienne (`scenes-humaines.ts`). Ni photo, ni nom, aucune personne réelle ; aucune couleur en dur.
  */
 import type { ReactNode } from "react";
-import { libelleDeScene, sceneDe, type Decor, type NomPersonne, type Pose } from "./scenes-humaines";
+import {
+  libelleDeScene,
+  sceneDe,
+  type Decor,
+  type NomPersonne,
+  type Pose,
+} from "./scenes-humaines";
 
 const C = {
   ivoire: "var(--color-pep-creme-abricot)",
@@ -43,28 +49,78 @@ interface Allure {
 }
 
 const ALLURES: Record<NomPersonne, Allure> = {
-  ancien: { peau: "claire", coupe: "court", cheveux: C.gris, haut: C.safran, bas: C.mocha, lunettes: true },
-  ancienne: { peau: "mate", coupe: "chignon", cheveux: C.gris, haut: C.brique, bas: C.mocha, robe: true },
-  sage: { peau: "foncee", coupe: "couronne", cheveux: C.gris, haut: C.vert, bas: C.mocha, lunettes: true },
-  dirigeante: { peau: "foncee", coupe: "chignon", cheveux: C.mocha, haut: C.brique, bas: C.mochaDoux },
+  ancien: {
+    peau: "claire",
+    coupe: "court",
+    cheveux: C.gris,
+    haut: C.safran,
+    bas: C.mocha,
+    lunettes: true,
+  },
+  ancienne: {
+    peau: "mate",
+    coupe: "chignon",
+    cheveux: C.gris,
+    haut: C.brique,
+    bas: C.mocha,
+    robe: true,
+  },
+  sage: {
+    peau: "foncee",
+    coupe: "couronne",
+    cheveux: C.gris,
+    haut: C.vert,
+    bas: C.mocha,
+    lunettes: true,
+  },
+  dirigeante: {
+    peau: "foncee",
+    coupe: "chignon",
+    cheveux: C.mocha,
+    haut: C.brique,
+    bas: C.mochaDoux,
+  },
   dirigeant: { peau: "claire", coupe: "court", cheveux: C.brun, haut: C.vert, bas: C.mocha },
   jeune: { peau: "mate", coupe: "boucles", cheveux: C.mocha, haut: C.safran, bas: C.mochaDoux },
   etudiante: { peau: "claire", coupe: "carre", cheveux: C.brun, haut: C.corail, bas: C.mocha },
   collegue: { peau: "foncee", coupe: "court", cheveux: C.mocha, haut: C.safran, bas: C.mocha },
-  conseillere: { peau: "claire", coupe: "carre", cheveux: C.mocha, haut: C.vert, bas: C.mocha, robe: true },
-  voisin: { peau: "mate", coupe: "couronne", cheveux: C.mocha, haut: C.brun, bas: C.mocha, lunettes: true },
-  artisane: { peau: "mate", coupe: "chignon", cheveux: C.brun, haut: C.brique, bas: C.mocha, tablier: true },
-  commercant: { peau: "claire", coupe: "couronne", cheveux: C.brun, haut: C.brun, bas: C.mocha, tablier: true },
+  conseillere: {
+    peau: "claire",
+    coupe: "carre",
+    cheveux: C.mocha,
+    haut: C.vert,
+    bas: C.mocha,
+    robe: true,
+  },
+  voisin: {
+    peau: "mate",
+    coupe: "couronne",
+    cheveux: C.mocha,
+    haut: C.brun,
+    bas: C.mocha,
+    lunettes: true,
+  },
+  artisane: {
+    peau: "mate",
+    coupe: "chignon",
+    cheveux: C.brun,
+    haut: C.brique,
+    bas: C.mocha,
+    tablier: true,
+  },
+  commercant: {
+    peau: "claire",
+    coupe: "couronne",
+    cheveux: C.brun,
+    haut: C.brun,
+    bas: C.mocha,
+    tablier: true,
+  },
 };
 
 function Cheveux({ coupe, c }: { coupe: Coupe; c: string }) {
   if (coupe === "couronne")
-    return (
-      <path
-        d="M-18-146c-3-8-2-14 2-18l4 8-1 12zM18-146c3-8 2-14-2-18l-4 8 1 12z"
-        fill={c}
-      />
-    );
+    return <path d="M-18-146c-3-8-2-14 2-18l4 8-1 12zM18-146c3-8 2-14-2-18l-4 8 1 12z" fill={c} />;
   if (coupe === "carre")
     return (
       <path
@@ -84,17 +140,21 @@ function Cheveux({ coupe, c }: { coupe: Coupe; c: string }) {
   return (
     <>
       {coupe === "chignon" ? <circle cx="0" cy="-177" r="8" fill={c} /> : null}
-      <path
-        d="M-18-152c-1-14 7-22 18-22s19 8 18 22c-4-7-8-9-18-9s-14 2-18 9z"
-        fill={c}
-      />
+      <path d="M-18-152c-1-14 7-22 18-22s19 8 18 22c-4-7-8-9-18-9s-14 2-18 9z" fill={c} />
     </>
   );
 }
 
 function Membre({ d, c, w = 11 }: { d: string; c: string; w?: number }) {
   return (
-    <path d={d} fill="none" stroke={c} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" />
+    <path
+      d={d}
+      fill="none"
+      stroke={c}
+      strokeWidth={w}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
   );
 }
 
@@ -104,11 +164,23 @@ interface Bras {
 }
 
 const BRAS = {
-  raconte: { arriere: ["M-14-118L-8-92L18-84", 18, -84], avant: ["M14-118L34-104L52-120", 52, -120] },
+  raconte: {
+    arriere: ["M-14-118L-8-92L18-84", 18, -84],
+    avant: ["M14-118L34-104L52-120", 52, -120],
+  },
   ecoute: { arriere: ["M-14-118L-8-92L18-86", 18, -86], avant: ["M14-118L24-96L44-92", 44, -92] },
-  serre: { arriere: ["M-14-118L-22-94L-17-72", -17, -72], avant: ["M14-118L34-103L54-101", 54, -101] },
-  tend: { arriere: ["M-14-118L-22-94L-17-72", -17, -72], avant: ["M14-118L28-98L48-108", 48, -108] },
-  accueille: { arriere: ["M-14-118L-24-96L-10-82", -10, -82], avant: ["M14-118L30-100L44-88", 44, -88] },
+  serre: {
+    arriere: ["M-14-118L-22-94L-17-72", -17, -72],
+    avant: ["M14-118L34-103L54-101", 54, -101],
+  },
+  tend: {
+    arriere: ["M-14-118L-22-94L-17-72", -17, -72],
+    avant: ["M14-118L28-98L48-108", 48, -108],
+  },
+  accueille: {
+    arriere: ["M-14-118L-24-96L-10-82", -10, -82],
+    avant: ["M14-118L30-100L44-88", 44, -88],
+  },
 } satisfies Record<string, Bras>;
 
 function Humain({
@@ -139,20 +211,14 @@ function Humain({
         <>
           <Membre d="M-8-72L-9-6" c={a.bas} w={14} />
           <Membre d="M8-72L9-6" c={a.bas} w={14} />
-          <path
-            d="M-17-6h15v6h-20c0-4 2-6 5-6zM2-6h15c3 0 5 2 5 6H2z"
-            fill={C.mocha}
-          />
+          <path d="M-17-6h15v6h-20c0-4 2-6 5-6zM2-6h15c3 0 5 2 5 6H2z" fill={C.mocha} />
         </>
       )}
       <g transform={assis ? "translate(0 22)" : undefined}>
         <Membre d={b.arriere[0]} c={a.haut} />
         <circle cx={b.arriere[1]} cy={b.arriere[2]} r="6.5" fill={peau} />
         <path d="M-6-136h12v14H-6z" fill={peau} />
-        <path
-          d={`M-20-112c0-10 8-15 20-15s20 5 20 15l-2 ${a.robe ? 52 : 44}h-36z`}
-          fill={a.haut}
-        />
+        <path d={`M-20-112c0-10 8-15 20-15s20 5 20 15l-2 ${a.robe ? 52 : 44}h-36z`} fill={a.haut} />
         {a.tablier ? <path d="M-11-114h22l4 46h-30z" fill={C.papier} /> : null}
         <path d="M-6-127l6 9 6-9z" fill={peau} />
         <circle cx="0" cy="-149" r="17" fill={peau} />
@@ -261,7 +327,19 @@ function Tasse({ x }: { x: number }) {
   );
 }
 
-function Rayons({ x, y, w, rangs, tons }: { x: number; y: number; w: number; rangs: number; tons: readonly string[] }) {
+function Rayons({
+  x,
+  y,
+  w,
+  rangs,
+  tons,
+}: {
+  x: number;
+  y: number;
+  w: number;
+  rangs: number;
+  tons: readonly string[];
+}) {
   const n = Math.floor((w - 10) / 24);
   return (
     <>
@@ -305,7 +383,10 @@ const DECORS: Record<Decor, { fond: string; sol: string; dessin: ReactNode }> = 
         <rect x="456" y="262" width="124" height="258" rx="10" fill={C.mocha} />
         <rect x="474" y="282" width="88" height="130" rx="8" fill={C.safran} />
         <path d="M140 196h480l22 54H118z" fill={C.ivoire} />
-        <path d="M188 196h48l-6 54h-54zM284 196h48v54h-52zM380 196h48l4 54h-52zM476 196h48l12 54h-52z" fill={C.brique} />
+        <path
+          d="M188 196h48l-6 54h-54zM284 196h48v54h-52zM380 196h48l4 54h-52zM476 196h48l12 54h-52z"
+          fill={C.brique}
+        />
         <Lampe x={240} l={150} />
         <Plante x={150} k={1.2} />
         <Plante x={612} />
@@ -336,7 +417,17 @@ const DECORS: Record<Decor, { fond: string; sol: string; dessin: ReactNode }> = 
     dessin: (
       <>
         <path d="M40 520V230l110-70v70l110-70v70l110-70v70l110-70v70l110-70v360z" fill={C.corail} />
-        <Vitres x={80} y={262} n={6} m={2} w={56} h={44} dx={24} dy={22} tons={[C.ivoire, C.safran, C.peche]} />
+        <Vitres
+          x={80}
+          y={262}
+          n={6}
+          m={2}
+          w={56}
+          h={44}
+          dx={24}
+          dy={22}
+          tons={[C.ivoire, C.safran, C.peche]}
+        />
         <rect x="560" y="300" width="150" height="220" rx="10" fill={C.brun} />
         <circle cx="635" cy="372" r="42" fill={C.safran} />
         <circle cx="635" cy="372" r="16" fill={C.brun} />
@@ -401,10 +492,21 @@ const DECORS: Record<Decor, { fond: string; sol: string; dessin: ReactNode }> = 
     dessin: (
       <>
         <rect x="20" y="150" width="720" height="24" fill={C.vert} />
-        <Rayons x={40} y={196} w={270} rangs={5} tons={[C.brique, C.safran, C.peche, C.vert, C.corail]} />
+        <Rayons
+          x={40}
+          y={196}
+          w={270}
+          rangs={5}
+          tons={[C.brique, C.safran, C.peche, C.vert, C.corail]}
+        />
         <Lampe x={380} l={70} />
         <rect x="450" y="200" width="180" height="200" rx="12" fill={C.peche} />
-        <path d="M480 232h120M480 268h84" stroke={C.brique} strokeWidth="10" strokeLinecap="round" />
+        <path
+          d="M480 232h120M480 268h84"
+          stroke={C.brique}
+          strokeWidth="10"
+          strokeLinecap="round"
+        />
         <circle cx="560" cy="336" r="34" fill={C.safran} />
         <path d="M560 420h180v100H560z" fill={C.brun} />
         <path d="M548 404h204v20H548z" fill={C.mocha} />
@@ -423,7 +525,13 @@ const DECORS: Record<Decor, { fond: string; sol: string; dessin: ReactNode }> = 
           <path d="M246 330v-78h36v78z" fill={C.safran} />
           <path d="M302 330V220h36v110z" fill={C.vert} />
         </g>
-        <path d="M190 250l70-40 60 16 90-50" fill="none" stroke={C.brique} strokeWidth="7" strokeLinecap="round" />
+        <path
+          d="M190 250l70-40 60 16 90-50"
+          fill="none"
+          stroke={C.brique}
+          strokeWidth="7"
+          strokeLinecap="round"
+        />
         <circle cx="412" cy="290" r="36" fill={C.peche} />
         <path d="M412 290v-36a36 36 0 0 1 36 36z" fill={C.brique} />
         <Lampe x={560} l={80} />
@@ -462,12 +570,32 @@ const DECORS: Record<Decor, { fond: string; sol: string; dessin: ReactNode }> = 
     dessin: (
       <>
         <circle cx="180" cy="210" r="46" fill={C.safran} />
-        <path d="M520 520V150M480 170h240M520 150l-60 30M520 150l110 20M560 170v60" stroke={C.brique} strokeWidth="10" fill="none" />
+        <path
+          d="M520 520V150M480 170h240M520 150l-60 30M520 150l110 20M560 170v60"
+          stroke={C.brique}
+          strokeWidth="10"
+          fill="none"
+        />
         <path d="M536 230h48v34h-48z" fill={C.mocha} />
         <path d="M150 300h280v220H150z" fill={C.corail} />
         <path d="M150 300h280v16H150zM150 400h280v16H150z" fill={C.brun} />
-        <Vitres x={176} y={334} n={4} m={2} w={36} h={46} dx={26} dy={52} tons={[C.peche, C.ivoire]} />
-        <path d="M130 520V280M450 520V280M130 350h320M130 450h320" stroke={C.mocha} strokeWidth="6" fill="none" />
+        <Vitres
+          x={176}
+          y={334}
+          n={4}
+          m={2}
+          w={36}
+          h={46}
+          dx={26}
+          dy={52}
+          tons={[C.peche, C.ivoire]}
+        />
+        <path
+          d="M130 520V280M450 520V280M130 350h320M130 450h320"
+          stroke={C.mocha}
+          strokeWidth="6"
+          fill="none"
+        />
         <path d="M600 520l22-70h20l22 70z" fill={C.brique} />
         <path d="M611 486h42l5 16h-52z" fill={C.papier} />
         <path d="M40 476h70v44H40zM50 432h50v44H50z" fill={C.brique} />
@@ -488,8 +616,14 @@ const DECORS: Record<Decor, { fond: string; sol: string; dessin: ReactNode }> = 
           <circle cx="530" cy="152" r="10" />
           <circle cx="620" cy="160" r="10" />
         </g>
-        <path d="M150 520V300a60 60 0 0 1 120 0v220zM490 520V300a60 60 0 0 1 120 0v220z" fill={C.corail} />
-        <path d="M168 400V302a42 42 0 0 1 84 0v98zM508 400V302a42 42 0 0 1 84 0v98z" fill={C.peche} />
+        <path
+          d="M150 520V300a60 60 0 0 1 120 0v220zM490 520V300a60 60 0 0 1 120 0v220z"
+          fill={C.corail}
+        />
+        <path
+          d="M168 400V302a42 42 0 0 1 84 0v98zM508 400V302a42 42 0 0 1 84 0v98z"
+          fill={C.peche}
+        />
         <path d="M320 260h120v80H320z" fill={C.ivoire} />
         <path d="M342 288h76M342 312h50" stroke={C.brique} strokeWidth="8" strokeLinecap="round" />
         <path d="M20 440h110v80H20zM640 440h110v80H640z" fill={C.brique} />
@@ -526,9 +660,18 @@ const DECORS: Record<Decor, { fond: string; sol: string; dessin: ReactNode }> = 
       <>
         <Rayons x={150} y={160} w={210} rangs={5} tons={[C.brun, C.brique, C.vert, C.or]} />
         <rect x="410" y="170" width="200" height="150" rx="10" fill={C.ivoire} />
-        <path d="M510 196v84M464 212h92M480 290h60" stroke={C.brun} strokeWidth="7" strokeLinecap="round" />
+        <path
+          d="M510 196v84M464 212h92M480 290h60"
+          stroke={C.brun}
+          strokeWidth="7"
+          strokeLinecap="round"
+        />
         <path d="M442 250a22 16 0 0 0 44 0zM534 250a22 16 0 0 0 44 0z" fill={C.safran} />
-        <path d="M464 212l-20 38M464 212l20 38M556 212l-20 38M556 212l20 38" stroke={C.brun} strokeWidth="3" />
+        <path
+          d="M464 212l-20 38M464 212l20 38M556 212l-20 38M556 212l20 38"
+          stroke={C.brun}
+          strokeWidth="3"
+        />
         <Lampe x={80} l={100} />
         <Plante x={670} k={1.8} />
         <path d="M24 440h110v80H24z" fill={C.brique} />
@@ -580,9 +723,16 @@ const DECORS: Record<Decor, { fond: string; sol: string; dessin: ReactNode }> = 
     dessin: (
       <>
         <circle cx="380" cy="190" r="46" fill={C.safran} />
-        <path d="M150 520V270M330 520V270M430 520V270M612 520V270" stroke={C.brun} strokeWidth="8" />
+        <path
+          d="M150 520V270M330 520V270M430 520V270M612 520V270"
+          stroke={C.brun}
+          strokeWidth="8"
+        />
         <path d="M130 270l24-70h172l24 70zM410 270l24-70h176l24 70z" fill={C.ivoire} />
-        <path d="M174 270l12-70h34v70zM264 270v-70h34l12 70zM454 270l12-70h34v70zM546 270v-70h34l12 70z" fill={C.brique} />
+        <path
+          d="M174 270l12-70h34v70zM264 270v-70h34l12 70zM454 270l12-70h34v70zM546 270v-70h34l12 70z"
+          fill={C.brique}
+        />
         <path d="M140 430h200v90H140zM420 430h204v90H420z" fill={C.corail} />
         <g fill={C.safran}>
           <circle cx="170" cy="420" r="16" />
@@ -606,7 +756,17 @@ const DECORS: Record<Decor, { fond: string; sol: string; dessin: ReactNode }> = 
       <>
         <rect x="150" y="190" width="460" height="330" fill={C.ivoire} />
         <path d="M130 170h500v26H130z" fill={C.brique} />
-        <Vitres x={180} y={226} n={6} m={3} w={44} h={52} dx={28} dy={26} tons={[C.safran, C.corail, C.peche]} />
+        <Vitres
+          x={180}
+          y={226}
+          n={6}
+          m={3}
+          w={44}
+          h={52}
+          dx={28}
+          dy={26}
+          tons={[C.safran, C.corail, C.peche]}
+        />
         <path d="M66 520V340" stroke={C.brun} strokeWidth="14" />
         <circle cx="66" cy="296" r="66" fill={C.vert} />
         <path d="M700 520V360" stroke={C.brun} strokeWidth="14" />

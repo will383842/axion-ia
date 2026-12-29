@@ -1,6 +1,6 @@
 {
   "formateur-independant-apporteur-d-affaires": {
-    "accroche": "Entre la pause café et le tour de table, vous en entendez, des choses. Venez nous en parler, entre gens curieux.",
+    "accroche": "Après la formation, les langues se délient. Tendez l'oreille.",
     "ambiance": {
       "intertitre": "Et après la session, on papote ?",
       "accent": "papote",
@@ -20,7 +20,7 @@
     }
   },
   "glossaire-apporteur-d-affaires": {
-    "accroche": "Des mots un peu raides, des gens bien plus souples derrière. Posez vos questions comme elles vous viennent, nous traduisons volontiers.",
+    "accroche": "Chaque mot compliqué cache une idée toute simple.",
     "ambiance": {
       "intertitre": "Un mot bizarre, on en sourit ?",
       "accent": "sourit",
@@ -40,7 +40,7 @@
     }
   },
   "impot-sur-les-commissions-d-apporteur-d-affaires": {
-    "accroche": "Parler d'impôt n'a rien de festif, alors autant le faire franchement, autour d'un échange détendu où chaque question a sa place.",
+    "accroche": "Les comptes au clair, et le plaisir de gagner reste entier.",
     "ambiance": {
       "intertitre": "Les papiers, on en cause franchement ?",
       "accent": "franchement",
@@ -60,7 +60,7 @@
     }
   },
   "la-journee-ia-ce-que-vous-recommandez": {
-    "accroche": "Une journée chez eux, avec leurs équipes et leurs dossiers : voilà une idée que vous pouvez partager le cœur léger.",
+    "accroche": "Offrez à une entreprise une journée dont elle se souviendra.",
     "ambiance": {
       "intertitre": "Vous recommandez, et ensuite, qui explique ?",
       "accent": "explique",
@@ -80,7 +80,7 @@
     }
   },
   "mandataire-immobilier-apporteur-d-affaires": {
-    "accroche": "Vous poussez des portes toute la semaine. Derrière certaines, un dirigeant aimerait souffler un peu : parlons-en ensemble.",
+    "accroche": "Vous ouvrez des portes chaque jour. Ouvrez-en une autre.",
     "ambiance": {
       "intertitre": "Après la visite, on discute boutique ?",
       "accent": "boutique",
@@ -100,7 +100,7 @@
     }
   },
   "message-pour-presenter-un-dirigeant": {
-    "accroche": "Votre message reste coincé dans les brouillons. Venez, on cherche les mots ensemble, ceux qui vous ressemblent vraiment.",
+    "accroche": "Quelques mots sincères suffisent souvent à faire se rencontrer deux personnes.",
     "ambiance": {
       "intertitre": "On écrit ce brouillon à plusieurs mains ?",
       "accent": "brouillon",
@@ -120,7 +120,7 @@
     }
   },
   "offre-apporteur-d-affaires-independant": {
-    "accroche": "Travailler à son compte, c'est parfois bien solitaire. Ici, de vraies personnes prennent le relais après vos présentations.",
+    "accroche": "Libre comme l'air, avec toute une équipe derrière vous.",
     "ambiance": {
       "intertitre": "Indépendant, mais pas tout seul ?",
       "accent": "seul",
@@ -140,7 +140,7 @@
     }
   },
   "offre-apporteur-d-affaires-serieuse": {
-    "accroche": "Votre méfiance est la bienvenue. Venez avec vos questions pointues, nous préférons de loin quelqu'un qui vérifie avant d'accepter.",
+    "accroche": "Une équipe qui répond, un contrat écrit, une vraie poignée de main.",
     "ambiance": {
       "intertitre": "Sceptique, et si on en parlait ?",
       "accent": "Sceptique",
@@ -160,7 +160,7 @@
     }
   },
   "ou-devenir-apporteur-d-affaires-en-france": {
-    "accroche": "Que vous voyiez la mer, des vignes ou un rond-point depuis votre fenêtre, vous êtes le bienvenu parmi nous.",
+    "accroche": "De la mer à la montagne, votre réseau est votre territoire.",
     "ambiance": {
       "intertitre": "Loin de tout, vraiment ?",
       "accent": "Loin",
@@ -180,7 +180,7 @@
     }
   },
   "parler-d-ia-a-un-dirigeant-que-vous-connaissez": {
-    "accroche": "Entre amis, pas de discours savant : une question sincère sur sa semaine, et la conversation s'ouvre toute seule.",
+    "accroche": "Une question sur sa semaine, et la conversation s'envole.",
     "ambiance": {
       "intertitre": "Comment rester l'ami, pas le vendeur ?",
       "accent": "ami",
@@ -200,7 +200,7 @@
     }
   },
   "parler-de-l-offre-sur-les-reseaux-sociaux": {
-    "accroche": "Un message qui vous ressemble vaut mieux qu'une affiche criarde. Écrivez simplement, et venez nous montrer vos essais.",
+    "accroche": "Un message sincère, et la bonne personne vous écrit.",
     "ambiance": {
       "intertitre": "Une publication vous fait hésiter ?",
       "accent": "publication",
@@ -220,7 +220,7 @@
     }
   },
   "pourquoi-un-montant-fixe-et-public": {
-    "accroche": "Nous aimons les choses dites à voix haute. Vous lisez, vous réfléchissez, puis vous venez en discuter avec nous.",
+    "accroche": "Le même montant pour tous, écrit noir sur blanc.",
     "ambiance": {
       "intertitre": "Jouer cartes sur table, ça vous parle ?",
       "accent": "table",
@@ -240,7 +240,7 @@
     }
   },
   "prescripteur-definition": {
-    "accroche": "On vous demande souvent conseil, à table ou au travail. Vous avez déjà le plus précieux : des gens qui vous écoutent.",
+    "accroche": "On suit volontiers vos conseils. C'est un vrai talent.",
     "ambiance": {
       "intertitre": "Vos bons conseils, on les accompagne ?",
       "accent": "conseils",
@@ -260,7 +260,7 @@
     }
   },
   "presenter-un-dirigeant-sans-rien-vendre": {
-    "accroche": "Vendre n'est pas votre tasse de thé, et cela tombe bien : on vous demande seulement de faire les présentations.",
+    "accroche": "Vous dites « je vous présente ». Nous faisons le reste.",
     "ambiance": {
       "intertitre": "Timide avec la vente, et alors ?",
       "accent": "Timide",
@@ -280,7 +280,7 @@
     }
   },
   "presenter-un-proche-ou-sa-propre-entreprise": {
-    "accroche": "Un cousin artisan, une amie gérante : parlez-nous d'eux sans gêne, nous regardons ensemble comment faire les choses proprement.",
+    "accroche": "Un cousin, une amie, un voisin : parlez-nous d'eux.",
     "ambiance": {
       "intertitre": "La famille, on vous aide à démêler ?",
       "accent": "famille",
@@ -300,7 +300,7 @@
     }
   },
   "prestataire-informatique-apporteur-d-affaires": {
-    "accroche": "Entre les redémarrages et les sauvegardes, vos clients vous parlent d'IA. Vous avez maintenant des gens à leur présenter.",
+    "accroche": "Vous veillez sur leurs machines. Présentez-leur ceux qui connaissent l'IA.",
     "ambiance": {
       "intertitre": "Une question hors ticket, ça arrive ?",
       "accent": "ticket",
@@ -320,7 +320,7 @@
     }
   },
   "primes-et-challenges-apporteur-d-affaires": {
-    "accroche": "Un peu de jeu, beaucoup de bonne humeur : participez aux challenges quand ils vous tentent, regardez-les sinon.",
+    "accroche": "Des primes à gagner, des challenges à vivre ensemble.",
     "ambiance": {
       "intertitre": "Envie de jouer le jeu avec nous ?",
       "accent": "jeu",
@@ -340,7 +340,7 @@
     }
   },
   "questions-apporteur-d-affaires": {
-    "accroche": "Vous arrivez avec une liste de « oui mais » : parfait, nous adorons les curieux. Installez-vous et demandez-nous.",
+    "accroche": "Toutes vos questions sont les bienvenues, même les plus simples.",
     "ambiance": {
       "intertitre": "Votre question manque à l'appel ?",
       "accent": "question",
@@ -360,7 +360,7 @@
     }
   },
   "recommander-la-journee-ia-agence-de-communication": {
-    "accroche": "Vous connaissez des créatifs qui finissent leurs maquettes à la lueur des écrans. Parlez-leur de nous, pour les épauler.",
+    "accroche": "Des créatifs débordés d'idées, et vous pour les épauler.",
     "ambiance": {
       "intertitre": "Encore une version finale, finale ?",
       "accent": "version",
@@ -380,7 +380,7 @@
     }
   },
   "recommander-la-journee-ia-agence-immobiliere": {
-    "accroche": "Le responsable de l'agence du coin jongle avec les clés et les relances : vous pouvez lui tendre la main.",
+    "accroche": "Derrière la vitrine, une équipe qui aimerait souffler un peu.",
     "ambiance": {
       "intertitre": "Et si on parlait de cette agence ?",
       "accent": "agence",
@@ -400,7 +400,7 @@
     }
   },
   "recommander-la-journee-ia-aide-a-domicile": {
-    "accroche": "Vous connaissez ceux qui refont le planning au petit matin. Venez nous en parler, avec délicatesse et simplicité.",
+    "accroche": "Elles prennent soin des autres. Prenez soin d'elles.",
     "ambiance": {
       "intertitre": "Qui veille sur ceux qui organisent ?",
       "accent": "organisent",

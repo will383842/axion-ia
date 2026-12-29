@@ -199,16 +199,14 @@
 }
 @media (min-width: 900px) {
   .p27 .aa.aa--profil .aa-s-coches > .p27-in,
-  .p27 .aa.aa--profil .aa-s-frise > .p27-in,
-  .p27 .aa.aa--profil .aa-s-offre > .p27-in {
+  .p27 .aa.aa--profil .aa-s-frise > .p27-in {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     gap: 48px;
     align-items: start;
   }
   .p27 .aa.aa--profil .aa-s-coches .aa-tete,
-  .p27 .aa.aa--profil .aa-s-frise .aa-tete,
-  .p27 .aa.aa--profil .aa-s-offre .aa-tete {
+  .p27 .aa.aa--profil .aa-s-frise .aa-tete {
     margin-bottom: 0;
   }
 }

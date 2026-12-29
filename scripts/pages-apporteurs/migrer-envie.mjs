@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Pose les textes de la trame « envie » (plan envie-2027, § 6) dans les 105 contenus. Rejouable sans effet.
+ * Pose les textes de la trame « envie » (plan envie-2027, § 6) dans les 106 contenus. Rejouable sans effet.
  *   node scripts/pages-apporteurs/migrer-envie.mjs             écrit
  *   node scripts/pages-apporteurs/migrer-envie.mjs --verifier  n'écrit rien, sort en erreur s'il manque un texte
  *                                                              ou si un contenu n'est pas à jour

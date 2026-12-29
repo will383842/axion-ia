@@ -268,5 +268,15 @@
       "pageWeb": "Un client veut en savoir plus ? Votre page porte votre prénom et lui explique tout, tranquillement, une fois rentré au bureau.",
       "carte": "Glissée dans un sac avec l'achat, la carte à imprimer rappelle au client votre conversation et le nom d'Axion-IA.com."
     }
+  },
+  "travailler-sans-patron-apporteur-d-affaires": {
+    "accroche": "Personne au-dessus de vous. Toute une équipe à vos côtés.",
+    "vitrine": {
+      "intertitre": "Un tableau de bord, ou un surveillant ?",
+      "accent": "surveillant",
+      "espace": "Cet espace travaille pour vous, il ne vous surveille pas : vous y voyez vos entreprises avancer, et personne n'y compte vos heures.",
+      "pageWeb": "Votre prénom en grand, votre adresse à vous : une page que vous envoyez à qui vous voulez, comme une enseigne posée sur votre route.",
+      "carte": "Une carte à votre nom, sans titre ni échelon : vous la tendez d'égal à égal, et la conversation continue autour d'un verre."
+    }
   }
 }

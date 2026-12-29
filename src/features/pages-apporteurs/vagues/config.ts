@@ -51,6 +51,7 @@ export const VAGUES_PAGES: ReadonlyArray<VaguePages> = [
   {
     nom: "vague-4",
     slugs: [
+      "travailler-sans-patron-apporteur-d-affaires",
       "commission-pour-recommander-une-journee-d-ia",
       "revendeur-ia-ou-apporteur-d-affaires",
       "trouver-des-entreprises-a-presenter",
