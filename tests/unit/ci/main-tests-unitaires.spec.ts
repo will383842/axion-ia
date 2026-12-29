@@ -48,7 +48,7 @@ describe("tests unitaires sur main", () => {
     expect(job.match(/a_tester=false/g)).toHaveLength(1);
   });
 
-  it("n'écarte pas une CI sur son statut, que GitHub met à jour en retard", () => {
+  it("n'écarte pas une CI sur son statut : la preuve est ailleurs", () => {
     const job = corpsDuJob(YML, "deja-teste") ?? "";
     expect(job).toContain("--jq '.workflow_runs[].id'");
     expect(job).not.toContain('.status == "completed"');

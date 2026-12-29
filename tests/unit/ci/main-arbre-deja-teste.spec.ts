@@ -29,6 +29,8 @@ const journal = (sha: string) =>
     // Ce qu'un test pourrait écrire ensuite ne compte pas : seul le premier `git log -1` est lu.
     "2026-12-27T19:40:00Z [command]/usr/bin/git log -1 --format=%H",
     `2026-12-27T19:40:00Z ${MAIN}`,
+    // Un vrai journal est en couleurs : gh le refuse sans `--allow-escape-sequences`.
+    "2026-12-27T19:41:00Z \x1b[32mok\x1b[39m",
     "",
   ].join("\r\n");
 
@@ -162,6 +164,7 @@ describe("deja-teste : la preuve par l'arbre", () => {
       runs: { workflow_runs: [...CI_FINIE.workflow_runs, annulee] },
     });
     expect(r.sorties.a_tester).toBe("true");
+    expect(r.journal).toContain("CI 77 écartée : arbre différent (CI 77).");
     expect(r.journal).toContain("Essai 1/3 : arbre différent (CI 77).");
   });
 

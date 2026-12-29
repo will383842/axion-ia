@@ -32,6 +32,8 @@ if (!route || route[1] === null) { process.stderr.write("HTTP 500\\n"); process.
 // \`{ coupe: "…" }\` : appel interrompu (délai dépassé) après avoir écrit une réponse partielle.
 if (route[1].coupe !== undefined) { process.stdout.write(route[1].coupe); process.exit(124); }
 const corps = typeof route[1] === "string" ? route[1] : JSON.stringify(route[1]);
+// Comme gh 2.107 : un texte en couleurs est refusé sans l'option qui l'accepte.
+if (corps.includes(String.fromCharCode(27)) && !args.includes("--allow-escape-sequences")) { process.stderr.write("terminal escape sequences"); process.exit(1); }
 if (i < 0) { process.stdout.write(corps); process.exit(0); }
 const r = spawnSync("jq", ["-r", args[i + 1]], { input: corps, encoding: "utf8" });
 process.stdout.write(r.stdout); process.stderr.write(r.stderr); process.exit(r.status);
