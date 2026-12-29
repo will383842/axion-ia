@@ -343,6 +343,14 @@ header.h-14[class*="bg-mocha"] > :last-child {
   background: var(--color-mocha);
   color: var(--color-mocha-fg);
 }
+/* « Mon kit à imprimer » : le bandeau porte son titre quand son onglet est ouvert. */
+[data-cadre-v10] [data-titre-kit],
+[data-cadre-v10] [data-onglets]:has([data-onglet="imprimer"] :target) [data-titre-supports] {
+  display: none;
+}
+[data-cadre-v10] [data-onglets]:has([data-onglet="imprimer"] :target) [data-titre-kit] {
+  display: inline;
+}
 [data-cadre-v10] .sb-mur {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
