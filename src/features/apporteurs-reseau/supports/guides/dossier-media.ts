@@ -5,16 +5,18 @@
  */
 import "server-only";
 
+import { photoAffichable } from "@/lib/equipe/photo-publique";
 import { prisma } from "@/lib/prisma";
 import { SITE_URL } from "@/lib/site-url";
+import { jetonDeUrl } from "@/server/equipe/photo-variantes";
 
 import { formaterTelephone } from "../../carte-visite";
-import { lirePhotoEspace } from "../../page-equipe-photo-espace";
 import { mentionApporteur } from "../mention";
+import { photoPng } from "../reseaux/rendu/photo";
 
 export const FAITS_DOSSIER = {
   slogan: "Nous transformons votre entreprise. L'IA est le moyen.",
-  qui: "Axion-IA.com transforme et améliore les entreprises : elle part de leurs comptes et de leur fonctionnement réel, puis forme, met en place et accompagne le dirigeant. Fondée par Williams Jullin, l'équipe compte 10 à 20 personnes.",
+  qui: "Axion-IA.com transforme et améliore les entreprises : elle part de leurs comptes et de leur fonctionnement réel, puis forme, met en place et accompagne le dirigeant. Elle a été fondée par Williams Jullin et son équipe compte 10 à 20 personnes.",
   pourQui:
     "Pour les TPE et les PME, les associations, les fédérations, les collectivités et les administrations, partout en France, en français ou en anglais.",
   offres: [
@@ -36,6 +38,12 @@ export interface ModeleDossierMedia {
   readonly photo: Buffer | null;
 }
 
+/** La photo publique de la page, en PNG (le PDF ne lit pas le WebP). Illisible ou absente : `null`. */
+async function photoDeLaPage(url: string | null): Promise<Buffer | null> {
+  const png = await photoPng(jetonDeUrl(url));
+  return png ? Buffer.from(png.slice(png.indexOf(",") + 1), "base64") : null;
+}
+
 export async function lireModeleDossierMedia(dossier: {
   id: string;
   prenom: string;
@@ -54,14 +62,17 @@ export async function lireModeleDossierMedia(dossier: {
         status: true,
         photoKind: true,
         photoConsentAt: true,
+        photoValideeAt: true,
+        photoUrl256: true,
+        photoUrl1024: true,
+        apporteurReseauId: true,
         erasureRequestedAt: true,
       },
     });
     if (m && m.status === "publie" && !m.erasureRequestedAt) {
       page = `${SITE_URL.replace(/^https?:\/\//, "")}/fr/equipe/${m.slug}`;
-      if (m.photoKind === "reelle" && m.photoConsentAt) {
-        photo = (await lirePhotoEspace(dossier.id))?.octets ?? null;
-      }
+      // La photo de la PAGE, validée et déjà publique ; jamais la dernière photo déposée dans l'espace.
+      if (photoAffichable(m)) photo = await photoDeLaPage(m.photoUrl1024);
     }
   } catch {
     page = null;

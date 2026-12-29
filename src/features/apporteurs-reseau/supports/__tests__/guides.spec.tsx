@@ -22,10 +22,14 @@ vi.mock("@/lib/prisma", () => ({
     teamMember: { findUnique: async () => h.membre },
   },
 }));
-vi.mock("../../page-equipe-photo-espace", () => ({
-  lirePhotoEspace: async () => (h.photo ? { octets: h.photo } : null),
+vi.mock("../reseaux/rendu/photo", () => ({
+  photoPng: async (jeton: string | null) =>
+    jeton === "0123456789abcdef0123456789abcdef" && h.photo
+      ? `data:image/png;base64,${h.photo.toString("base64")}`
+      : null,
 }));
 
+import { VARIABLES_APPORTEUR } from "../../console/interrupteurs-registre";
 import { formulesInterdites } from "../../challenge-textes-interdits";
 import { INTERDITS_V10_TEXTES } from "@/app/apporteur/dossier/[id]/[jeton]/_v10/__tests__/interdits";
 import { lireModeleDossierMedia, FAITS_DOSSIER } from "../guides/dossier-media";
@@ -68,6 +72,11 @@ describe("interrupteur", () => {
     expect(guidesActifs()).toBe(true);
     vi.unstubAllEnvs();
   });
+
+  it("une seule ligne par réglage sur l'écran « Interrupteurs »", () => {
+    const noms = VARIABLES_APPORTEUR.map((v) => v.nom);
+    expect(noms.filter((n, i) => noms.indexOf(n) !== i)).toEqual([]);
+  });
 });
 
 describe("textes", () => {
@@ -81,6 +90,13 @@ describe("textes", () => {
   it("aucune formule de pression, aucun « 3 à 5 », aucun prix, aucun objectif", () => {
     expect(formulesInterdites(TOUT)).toEqual([]);
     expect(TOUT).not.toMatch(/3 à 5|€|quota|objectif|vous devez|inactif|garanti/i);
+  });
+
+  it("contrat, articles 22 et 22 bis : page au nom de la personne, statut dit dans chaque texte aux médias", () => {
+    const nom = GUIDE_FACEBOOK.sections[0]!.etapes!.find((e) => e.startsWith("Nom de la page"));
+    expect(nom).toContain("sans le nom Axion-IA.com");
+    for (const t of TEXTES_MEDIAS) expect(t.texte("Lea Marchand")).toContain("à mon compte");
+    expect(JSON.stringify(GUIDE_MEDIAS)).toContain("Je travaille à mon compte");
   });
 
   it("une clé inconnue n'ouvre rien", () => {
@@ -151,13 +167,33 @@ describe("dossier média", () => {
     expect(m).toMatchObject({ nom: "Lea Marchand", mention: "Collaboratrice Axion-IA.com" });
   });
 
-  it("page en ligne : adresse et photo consentie ; effacement demandé : rien", async () => {
-    h.photo = Buffer.from([0xff, 0xd8, 0xff, 0xe0]);
-    h.membre = { slug: "lea-m", status: "publie", photoKind: "reelle", photoConsentAt: new Date() };
-    expect((await lireModeleDossierMedia(dossier)).page).toContain("/fr/equipe/lea-m");
-    expect((await lireModeleDossierMedia(dossier)).photo).not.toBeNull();
-    h.membre = { ...h.membre, erasureRequestedAt: new Date() };
-    expect((await lireModeleDossierMedia(dossier)).page).toBeNull();
+  it("page en ligne : la photo VALIDÉE de la page ; ni validée, ni consentie, ou effacement demandé : rien", async () => {
+    h.photo = Buffer.from([0x89, 0x50, 0x4e, 0x47, 1, 2, 3, 4, 5]);
+    const enLigne = {
+      slug: "lea-m",
+      status: "publie",
+      apporteurReseauId: "d1",
+      photoKind: "reelle",
+      photoConsentAt: new Date(),
+      photoValideeAt: new Date(),
+      photoUrl256: "/api/equipe/photo/0123456789abcdef0123456789abcdef/256",
+      photoUrl1024: "/api/equipe/photo/0123456789abcdef0123456789abcdef/1024",
+      erasureRequestedAt: null,
+    };
+    h.membre = enLigne;
+    const m = await lireModeleDossierMedia(dossier);
+    expect(m.page).toContain("/fr/equipe/lea-m");
+    expect(m.photo?.equals(h.photo)).toBe(true);
+    for (const trou of [
+      { photoValideeAt: null },
+      { photoConsentAt: null },
+      { photoKind: "avatar" },
+    ]) {
+      h.membre = { ...enLigne, ...trou };
+      expect((await lireModeleDossierMedia(dossier)).photo).toBeNull();
+    }
+    h.membre = { ...enLigne, erasureRequestedAt: new Date() };
+    expect(await lireModeleDossierMedia(dossier)).toMatchObject({ page: null, photo: null });
   });
 
   it("rend un PDF d'une page", async () => {

@@ -42,6 +42,11 @@ function Para({ children }: { children: string }) {
   );
 }
 
+/** Une adresse ne se coupe pas : très longue, elle rapetisse pour rester dans la marge, à côté de la photo. */
+function tailleContact(c: string): number {
+  return Math.min(11.5, 680 / c.length);
+}
+
 export function DocumentDossierMedia({ m }: { m: ModeleDossierMedia }) {
   const format = m.photo ? formatImage(m.photo) : null;
   const contacts = [m.telephone, m.email, m.page].filter((x): x is string => Boolean(x));
@@ -50,7 +55,7 @@ export function DocumentDossierMedia({ m }: { m: ModeleDossierMedia }) {
       <Page size={TAILLE_FICHE} style={{ backgroundColor: IVOIRE, color: MOCHA, padding: mm(18) }}>
         <Logo hauteur={14} />
         <Text style={{ fontFamily: F.serif, fontSize: 26, marginTop: mm(8), lineHeight: 1.2 }}>
-          {txt(FAITS_DOSSIER.slogan)}
+          {txt(FAITS_DOSSIER.slogan.replace(". ", ".\n"))}
         </Text>
         <View style={{ flexDirection: "row", marginTop: mm(8) }}>
           {m.photo && format ? (
@@ -65,7 +70,10 @@ export function DocumentDossierMedia({ m }: { m: ModeleDossierMedia }) {
               {txt(m.mention)}
             </Text>
             {contacts.map((c) => (
-              <Text key={c} style={{ fontFamily: F.sans, fontSize: 11.5, marginTop: mm(1) }}>
+              <Text
+                key={c}
+                style={{ fontFamily: F.sans, fontSize: tailleContact(c), marginTop: mm(1) }}
+              >
                 {txt(c)}
               </Text>
             ))}

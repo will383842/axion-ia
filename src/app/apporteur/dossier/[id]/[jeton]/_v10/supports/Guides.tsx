@@ -45,9 +45,9 @@ export const TEXTES_GUIDES = {
   },
   dossier: {
     intro:
-      "Une page A4 à votre nom, que vous envoyez vous-même à un journaliste ou à une mairie. Votre photo n'y figure que si votre page est en ligne.",
+      "Une page A4 à votre nom, que vous envoyez vous-même à un journaliste ou à une mairie. L'adresse de votre page et sa photo n'y figurent que si elle est en ligne.",
     accord:
-      "J'accepte que mon nom, mon téléphone, mon e-mail et, si ma page est en ligne, ma photo figurent dans ce dossier.",
+      "J'accepte que mon nom, mon téléphone, mon e-mail et, si ma page est en ligne, son adresse et ma photo figurent dans ce dossier.",
     bouton: "Créer mon dossier (PDF)",
     console: "Le dossier se crée depuis l'espace de la personne.",
   },

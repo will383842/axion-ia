@@ -63,8 +63,8 @@ export const GUIDE_FACEBOOK: {
       etapes: [
         "Ouvrez Facebook avec votre profil habituel.",
         "Dans le menu, choisissez « Pages », puis « Créer ». Les noms des menus changent parfois.",
-        "Nom de la page : votre prénom et votre nom, puis « Collaborateur Axion-IA.com » ou « Collaboratrice Axion-IA.com ». La page porte votre nom, pas celui de l'entreprise seule.",
-        "Catégorie : par exemple « Consultant » ou « Service aux entreprises ».",
+        "Nom de la page : votre prénom et votre nom, sans le nom Axion-IA.com. C'est votre page, pas celle de l'entreprise.",
+        "Catégorie : par exemple « Service aux entreprises ».",
         "Validez. La page existe.",
       ],
     },
@@ -73,7 +73,7 @@ export const GUIDE_FACEBOOK: {
       etapes: [
         "Photo de profil : la vôtre. Gardez le logo pour la couverture, jamais sur votre visage.",
         "Couverture : téléchargez-la dans « Mes outils de communication ».",
-        "Présentation, en deux phrases : « J'aide les entreprises à découvrir Axion-IA.com, qui les transforme avec l'IA comme moyen. Écrivez-moi pour en parler. »",
+        "Présentation, en deux phrases : « À mon compte, je fais découvrir Axion-IA.com, qui transforme les entreprises ; l'IA est le moyen. Écrivez-moi pour en parler. »",
         "Ajoutez votre bouton de contact : message, e-mail ou téléphone, comme vous préférez.",
       ],
     },
@@ -117,7 +117,7 @@ export const GUIDE_MEDIAS: {
     {
       titre: "Au téléphone avec une radio",
       phrases: [
-        "« Bonjour, je m'appelle [prénom nom], je suis de [ville]. Je travaille avec Axion-IA.com, qui aide les entreprises et les associations à se transformer, l'IA étant un moyen. »",
+        "« Bonjour, je m'appelle [prénom nom], je suis de [ville]. Je travaille à mon compte et je fais connaître Axion-IA.com, qui aide les entreprises et les associations à se transformer, l'IA étant un moyen. »",
         "« J'aimerais vous proposer un sujet : comment les entreprises d'ici s'y prennent avec l'IA. Est-ce que cela peut vous intéresser ? »",
         "« Je peux vous envoyer une page de présentation. À quelle adresse ? »",
         "Si ce n'est pas le bon moment, remerciez et demandez quand rappeler.",
@@ -152,19 +152,19 @@ export const TEXTES_MEDIAS: readonly TexteMedia[] = [
     cle: "radio",
     titre: "Pour une radio",
     texte: (nom) =>
-      `Objet : une idée de sujet pour votre antenne\n\nBonjour,\n\nJe m'appelle ${nom}, je travaille avec Axion-IA.com. Beaucoup de dirigeants d'ici travaillent beaucoup, recrutent, et se demandent ce que l'IA peut vraiment changer pour eux.\n\nJe vous propose d'en parler quelques minutes à l'antenne, avec des mots simples et sans vendre quoi que ce soit.\n\nCela vous intéresse ?\n\nBien à vous,\n${nom}`,
+      `Objet : une idée de sujet pour votre antenne\n\nBonjour,\n\nJe m'appelle ${nom}. Je travaille à mon compte et je fais connaître Axion-IA.com. Des dirigeants d'ici travaillent plus, recrutent, et se demandent ce que l'IA peut vraiment changer pour eux.\n\nJe vous propose d'en parler quelques minutes à l'antenne, avec des mots simples et sans vendre quoi que ce soit.\n\nCela vous intéresse ?\n\nBien à vous,\n${nom}`,
   },
   {
     cle: "presse",
     titre: "Pour un journal local",
     texte: (nom) =>
-      `Objet : accompagner les entreprises d'ici\n\nBonjour,\n\n[Ville] compte des entreprises et des associations qui veulent mieux s'organiser. Je m'appelle ${nom}, je travaille avec Axion-IA.com, qui part de leur fonctionnement réel avant de former et de mettre en place. L'IA est un moyen, jamais le sujet.\n\nJe peux vous en dire davantage si le sujet vous intéresse pour un article.\n\nBien à vous,\n${nom}`,
+      `Objet : accompagner les entreprises d'ici\n\nBonjour,\n\n[Ville] compte des entreprises et des associations qui veulent mieux s'organiser. Je m'appelle ${nom}. Je travaille à mon compte et je fais connaître Axion-IA.com, qui part de leur fonctionnement réel avant de former et de mettre en place. L'IA est un moyen, jamais le sujet.\n\nJe peux vous en dire davantage si le sujet vous intéresse pour un article.\n\nBien à vous,\n${nom}`,
   },
   {
     cle: "mairie",
     titre: "Pour la mairie",
     texte: (nom) =>
-      `Objet : une information pour le bulletin municipal\n\nMadame, Monsieur,\n\nJe m'appelle ${nom}, j'habite [ville]. Je travaille avec Axion-IA.com, qui accompagne les entreprises, les associations et les collectivités dans leur transformation, l'IA étant un moyen.\n\nSeriez-vous d'accord pour en faire mention dans le bulletin, ou pour m'indiquer le bon interlocuteur ?\n\nJe vous prie d'agréer, Madame, Monsieur, mes salutations distinguées.\n${nom}`,
+      `Objet : une information pour le bulletin municipal\n\nMadame, Monsieur,\n\nJe m'appelle ${nom}, j'habite [ville]. Je travaille à mon compte et je fais connaître Axion-IA.com, qui accompagne les entreprises, les associations et les collectivités dans leur transformation, l'IA étant un moyen.\n\nSeriez-vous d'accord pour en faire mention dans le bulletin, ou pour m'indiquer le bon interlocuteur ?\n\nJe vous prie d'agréer, Madame, Monsieur, mes salutations distinguées.\n${nom}`,
   },
 ];
 
@@ -172,7 +172,7 @@ export const GUIDE_SE_DEVELOPPER: {
   readonly intro: string;
   readonly idees: readonly string[];
 } = {
-  intro: "Vous êtes libre, et personne ne compte. Piochez ce qui vous plaît, à votre rythme.",
+  intro: "Vous êtes libre, et rien n'est compté. Piochez ce qui vous plaît, à votre rythme.",
   idees: [
     "Parlez d'Axion-IA.com à une personne que vous connaissez et qui dirige une entreprise ou une association.",
     "Laissez votre carte de visite chez un commerçant ou un partenaire qui l'accepte.",
