@@ -9,7 +9,9 @@ import type { Metadata } from "next";
 
 import { lireLienCompte } from "@/features/apporteurs-reseau/changement-iban-espace-lecture";
 import { dateReponseAuPlusTot } from "@/features/apporteurs-reseau/changement-iban-espace";
+import { espaceV10Actif } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 
+import { PageLienCompteB } from "../../../[id]/[jeton]/_v10/compte/PageLienCompteB";
 import { Coquille, EcranEtat } from "../../../[id]/[jeton]/Coquille";
 import { TEXTES_COMPTE as T } from "../../../[id]/[jeton]/textes-compte";
 
@@ -38,8 +40,20 @@ export default async function PageLienCompte({
   params: Promise<{ demande: string; signature: string }>;
 }) {
   const { demande, signature } = await params;
-  const lien = await lireLienCompte(demande, signature).catch(() => null);
+  const lu = await lireLienCompte(demande, signature).catch(() => "panne" as const);
+  const lien = lu === "panne" ? null : lu;
+  // Nouvel espace allumé : une panne ne déclare pas le lien mort (éteint : la page d'avant).
+  const v10 = espaceV10Actif();
+  if (v10 && lu === "panne") {
+    return (
+      <PageLienCompteB
+        titre={T.souciTechnique}
+        reessayer={`/apporteur/dossier/compte/${encodeURIComponent(demande)}/${encodeURIComponent(signature)}`}
+      />
+    );
+  }
   if (!lien) {
+    if (v10) return <PageLienCompteB titre={T.lienMort} />;
     return (
       <Coquille>
         <EcranEtat pastilleTexte="" titre={T.lienMort} ligne="" />
@@ -48,37 +62,51 @@ export default async function PageLienCompte({
   }
   if (lien.action === "confirmer") {
     const reponse = jour(dateReponseAuPlusTot(new Date()));
+    const formulaire = (
+      <FormulaireLien
+        action={confirmerLienAction}
+        demande={demande}
+        signature={signature}
+        libelle={T.confirmerBouton}
+        fait={`${T.confirmeTitre} ${T.confirmeLigne(reponse)}`}
+      />
+    );
+    if (v10)
+      return (
+        <PageLienCompteB titre={T.confirmerTitre} ligne={T.confirmerLigne} fin4={lien.fin4}>
+          {formulaire}
+        </PageLienCompteB>
+      );
     return (
       <Coquille>
         <h1 className="font-display text-[28px]">{T.confirmerTitre}</h1>
         <p className="mt-3 text-[17px]">
           {T.confirmerLigne} <span aria-hidden="true">••••</span> {lien.fin4}
         </p>
-        <div className="mt-6">
-          <FormulaireLien
-            action={confirmerLienAction}
-            demande={demande}
-            signature={signature}
-            libelle={T.confirmerBouton}
-            fait={`${T.confirmeTitre} ${T.confirmeLigne(reponse)}`}
-          />
-        </div>
+        <div className="mt-6">{formulaire}</div>
       </Coquille>
     );
   }
+  const blocage = (
+    <FormulaireLien
+      action={bloquerLienAction}
+      demande={demande}
+      signature={signature}
+      libelle={T.bloquerBouton}
+      fait={T.bloqueLigne}
+    />
+  );
+  if (v10)
+    return (
+      <PageLienCompteB titre={T.bloquerTitre} ligne={T.bloquerLigne}>
+        {blocage}
+      </PageLienCompteB>
+    );
   return (
     <Coquille>
       <h1 className="font-display text-[28px]">{T.bloquerTitre}</h1>
       <p className="mt-3 text-[17px]">{T.bloquerLigne}</p>
-      <div className="mt-6">
-        <FormulaireLien
-          action={bloquerLienAction}
-          demande={demande}
-          signature={signature}
-          libelle={T.bloquerBouton}
-          fait={T.bloqueLigne}
-        />
-      </div>
+      <div className="mt-6">{blocage}</div>
     </Coquille>
   );
 }

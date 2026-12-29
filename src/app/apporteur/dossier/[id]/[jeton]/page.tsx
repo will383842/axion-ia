@@ -31,6 +31,7 @@ import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature";
 
 import { LienNeFonctionnePlus } from "./_v10/acces/LienNeFonctionnePlus";
+import { VueEspaceFermeV10 } from "./_v10/fin/VueEspaceFermeV10";
 import { VueAccueilV10 } from "./_v10/VueAccueilV10";
 import { LienExpire } from "./LienExpire";
 import { VueAccueil } from "./_vues/VueAccueil";
@@ -89,6 +90,12 @@ export default async function DossierApporteurPage({ params, searchParams }: Pag
     jeton,
     base: `/apporteur/dossier/${dossier.id}/${jeton}`,
   };
+  // Contrat terminé ou fiche retirée, nouvel espace : l'écran au style choisi (éteint = `VueAccueil`).
+  if (dossier.restreint && espaceV10Pour(dossier.id))
+    return await VueEspaceFermeV10({
+      dossier,
+      contexte: { ...contexte, mode: "apporteur", jeton },
+    });
   if (espaceV10Pour(dossier.id) && !dossier.restreint && etatDeLaPage(dossier.statut) === "signe")
     return await VueAccueilV10({ dossier, contexte, ...(codeEmail ? { codeEmail } : {}) }); // V10 : interrupteur éteint = ce fichier tel quel
   return await VueAccueil({

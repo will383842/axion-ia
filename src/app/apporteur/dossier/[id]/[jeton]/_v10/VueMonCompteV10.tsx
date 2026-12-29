@@ -20,14 +20,16 @@ import {
 import { lireVueEmail } from "../changement-email-lecture";
 import { DepotPiece } from "../DepotPiece";
 import { MonAdresseEmail } from "../MonAdresseEmail";
-import { MonCompteBancaire } from "../MonCompteBancaire";
 import { CompteEtat } from "../_vues/CompteEtat";
 import { estConsole, type ContexteEspace } from "../_vues/contexte";
 import { LienInerte } from "../_vues/LienInerte";
 import { PieceEtat } from "../_vues/PieceEtat";
 import { ACCUEIL } from "../_vues/textes-accueil";
 import { Carte } from "./blocs/Carte";
+import { AttestationB } from "./compte/AttestationB";
 import { CarteAffichage, CarteCompte, CarteSecurite, LIEN } from "./compte/CartesCompte";
+import { CompteBancaireB } from "./compte/CompteBancaireB";
+import { lireAttestationB } from "./compte/lireAttestationB";
 import { lireAvenantsV10 } from "./compte/lireAvenantsV10";
 import { lireCompteV10 } from "./compte/lireCompteV10";
 import { TEXTES_COMPTE_V10 as T } from "./textes-v10/compte";
@@ -63,6 +65,7 @@ export async function VueMonCompteV10({
   });
   const compte = await lireCompteV10(dossierId);
   const vueEmail = await lireVueEmail(dossierId);
+  const attestation = await lireAttestationB(dossierId, pieces);
   const documents = documentsRemis({
     espace,
     sousContrat: true,
@@ -165,6 +168,9 @@ export async function VueMonCompteV10({
         titre={T.pieces.titre}
         phrase={piecesOffertes.length ? T.pieces.phrase : T.pieces.aucune}
       >
+        {attestation && piecesOffertes.includes("vigilance") ? (
+          <AttestationB etat={attestation} />
+        ) : null}
         {piecesOffertes.length ? (
           <ul className="grid gap-3">
             {piecesOffertes.map((t) => {
@@ -209,19 +215,18 @@ export async function VueMonCompteV10({
 
       <div id="compte" className="scroll-mt-20">
         {compte ? (
-          <Carte className="[&>section]:mt-0">
-            {enConsole ? (
+          enConsole ? (
+            <Carte className="[&>section]:mt-0">
               <CompteEtat vue={compte} aConfirmer={T.compteBancaire.aConfirmer} />
-            ) : (
-              <MonCompteBancaire
-                corps18
-                id={ctx.id}
-                jeton={ctx.jeton}
-                vue={compte}
-                aConfirmer={T.compteBancaire.aConfirmer}
-              />
-            )}
-          </Carte>
+            </Carte>
+          ) : (
+            <CompteBancaireB
+              id={ctx.id}
+              jeton={ctx.jeton}
+              vue={compte}
+              aConfirmer={T.compteBancaire.aConfirmer}
+            />
+          )
         ) : (
           <CarteCompte
             icone="compte"
