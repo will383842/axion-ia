@@ -269,7 +269,10 @@ export async function VueCarnet({
   reponse,
   ligne: ligneDuGeste,
   cherche,
+  titreDansLaVue = false,
 }: {
+  /** Le bloc de tête du carnet porte le titre de la page (le cadre ne l'écrit pas). */
+  titreDansLaVue?: boolean;
   id: string;
   jeton: string;
   base: string;
@@ -337,7 +340,13 @@ export async function VueCarnet({
       data-carnet=""
       className="min-w-0 space-y-4 text-[18px] wrap-anywhere"
     >
-      <Bloc fond="encre" decor={<DessinCarnet />} className="sb-carnet-tete">
+      <Bloc fond="encre" decor={<DessinCarnet />} className="sb-tete sb-carnet-tete">
+        {titreDansLaVue ? (
+          <h1 className="sb-titre-page">
+            {T.titre.slice(0, T.titre.lastIndexOf(" ") + 1)}
+            <em data-accent="">{T.titre.slice(T.titre.lastIndexOf(" ") + 1)}</em>
+          </h1>
+        ) : null}
         <p className="font-bold">{T.intro}</p>
         <p className="bg-mocha-soft text-mocha-fg inline-flex w-fit items-center gap-2 rounded-full px-4 py-1 font-bold">
           <Icone nom="cadenas" taille={20} />

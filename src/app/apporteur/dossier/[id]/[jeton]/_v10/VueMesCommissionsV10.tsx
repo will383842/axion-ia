@@ -18,7 +18,7 @@ import type { Fond } from "./blocs/Bloc";
 import { BoutonPrincipal } from "./blocs/BoutonPrincipal";
 import { DateCalendrier } from "./blocs/DateCalendrier";
 import { Montant } from "./blocs/Montant";
-import { Pieces } from "./blocs/dessins";
+import { Pieces, Vitrine } from "./blocs/dessins";
 import { EtatVide } from "./blocs/EtatVide";
 import { ChiffreProchainVersement } from "./commissions/ChiffreProchainVersement";
 import type { ChallengesDesCommissions } from "./commissions/lecture-challenges";
@@ -377,7 +377,11 @@ export function VueMesCommissionsV10({
       {rien && !vue.tronque && sansCommission.length === 0 ? (
         <section className="mt-6">
           <h2 className="sr-only">{T.videTitre}</h2>
-          <EtatVide icone="commissions" phrase={T.videPhrase} />
+          <EtatVide
+            icone="commissions"
+            dessin={<Vitrine className="static! w-40" />}
+            phrase={T.videPhrase}
+          />
         </section>
       ) : null}
 
@@ -449,6 +453,10 @@ export function VueMesCommissionsV10({
       titre={T.titre}
       contexte={contexte}
       sousOngletsParLaVue
+      // Sans montant en tête (rien à venir), le titre prend le bandeau ; sinon le bloc d'argent suffit.
+      {...(habille && tete
+        ? {}
+        : { bandeau: { decor: <Pieces className="sb-decor sb-decor-bandeau" /> } })}
     >
       {contenu}
     </CadreV10>

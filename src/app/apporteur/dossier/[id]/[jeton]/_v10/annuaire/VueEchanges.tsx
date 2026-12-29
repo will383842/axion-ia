@@ -8,7 +8,6 @@ import type { DossierVue } from "@/features/apporteurs-reseau/donnees";
 import { EspaceCadre } from "../../EspaceCadre";
 import { lienOnglet, type ContexteEspace } from "../../_vues/contexte";
 import { Bloc } from "../blocs/Bloc";
-import { Chevron } from "../blocs/Chevron";
 import { BoiteAuxLettres, Bulles } from "../blocs/dessins";
 import { EtatVide } from "../blocs/EtatVide";
 import { lireOnglets } from "../entreprises/lire-onglets";
@@ -87,7 +86,6 @@ function Fil({ echanges }: { echanges: Echange[] }) {
                       <span className="text-fg block font-bold">{e.entreprise}</span>
                       <span className="text-fg-soft block">{e.titre}</span>
                     </span>
-                    <Chevron />
                   </summary>
                   <p className="text-fg-soft px-3 pb-3 text-[18px]">{e.detail}</p>
                 </details>

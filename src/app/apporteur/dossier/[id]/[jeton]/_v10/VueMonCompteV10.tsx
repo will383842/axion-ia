@@ -119,7 +119,6 @@ export async function VueMonCompteV10({
       data-v10="mon-compte"
       className="mt-4 grid gap-4 min-[900px]:grid-cols-6 min-[900px]:items-start has-[input[data-couper-animations]:checked]:[&_*]:!animate-none has-[input[data-couper-animations]:checked]:[&_*]:!transition-none min-[900px]:[&>*]:col-span-6"
     >
-      <p className="text-fg-soft text-[18px] leading-relaxed">{T.intro}</p>
       {enConsole ? <p className="text-fg-soft text-[18px]">{T.lectureSeule}</p> : null}
 
       <CarteCompte
@@ -152,6 +151,8 @@ export async function VueMonCompteV10({
           ? lien(`${espace}/contrat?dl=1`, T.contrat.telecharger, true, BOUTON_SAFRAN)
           : lien(`${espace}/aide?sujet=contrat`, T.demanderContrat, false, BOUTON_SAFRAN)}
       </CarteCompte>
+
+      <p className="text-fg-soft text-[18px] leading-relaxed">{T.intro}</p>
 
       <CarteCompte
         icone={propose ? "fiche" : "coche"}
