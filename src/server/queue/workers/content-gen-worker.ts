@@ -1193,6 +1193,7 @@ async function processJobInterne(
       const dedup = await checkDedup({
         title,
         excludeJobId: contentGenJobId,
+        ...(dbJob.qualityImprovementAttempts > 0 ? { reecritDepuis: dbJob.createdAt } : {}),
         ...(typeof inputPayload["primaryKeyword"] === "string"
           ? { primaryKeyword: inputPayload["primaryKeyword"] }
           : {}),

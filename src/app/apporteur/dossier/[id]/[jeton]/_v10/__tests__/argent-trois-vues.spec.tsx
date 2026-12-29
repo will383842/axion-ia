@@ -419,9 +419,7 @@ async function relever(nom: NomCasArgent): Promise<Releve> {
       dossier={DOSSIER}
       contexte={CONTEXTE}
       vue={stats}
-      vueAvant={null}
       periode="12"
-      avant={null as never}
       arriveeLe={null}
     />,
   );
@@ -451,7 +449,7 @@ async function relever(nom: NomCasArgent): Promise<Releve> {
     return (cote === "apres" ? m[0] : m.at(-1)) ?? 0;
   };
   note("ancien", "verse", apres(statsAncien, "Versé sur la période", "apres"), c.verse);
-  note("nouveau", "verse", apres(statsNouveau, "Commissions versées", "avant"), c.verse);
+  note("nouveau", "verse", apres(statsNouveau, "Versé sur 12 mois", "apres"), c.verse);
 
   note("console", "verse", apres(fiche, "Versé (HT)", "apres"), c.verse);
 

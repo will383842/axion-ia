@@ -836,9 +836,9 @@
   }
 }
 
-/* Appel final : pastilles alignées sur le titre, bord adouci. */
+/* Appel final : pastilles centrées sous le bouton, comme le bandeau de nuit commun ; bord adouci. */
 .p27 .apr-pastilles--nuit {
-  justify-content: flex-start;
+  justify-content: center;
   margin-top: 0;
 }
 .p27 .apr-pastilles--nuit li {

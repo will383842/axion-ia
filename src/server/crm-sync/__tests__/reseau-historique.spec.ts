@@ -65,6 +65,15 @@ const h = vi.hoisted(() => {
       presentationEtablissement: table("etablissements"),
       apporteurAffectationForcee: table("forcees"),
       declarationEnAttente: table("attentes"),
+      apporteurReseau: {
+        // Contresigné avant toute émission : la fiche est « connue active » (ADR 0051 § m).
+        findMany: vi.fn(async (a: { where: { id: { in: string[] } } }) =>
+          a.where.id.in.map((id) => ({
+            id,
+            signeParSocieteAt: new Date("2026-01-01T00:00:00.000Z"),
+          })),
+        ),
+      },
       crmReseauSynchro: table("photos"),
       crmReseauDementi: table("dementis"),
       propositionRendezVousPresentation: { findMany: vi.fn(async () => []) },
@@ -379,7 +388,7 @@ beforeEach(() => {
     forcees: [],
     dementis: [],
     attentes: [],
-    photos: [{ apporteurId: APPORTEUR, acquitteLe: RECUE, refuseLe: null }],
+    photos: [{ apporteurId: APPORTEUR, emisLe: RECUE, acquitteLe: RECUE, refuseLe: null }],
     outbox: [],
     ecartes: new Set(),
     essais: new Set(),

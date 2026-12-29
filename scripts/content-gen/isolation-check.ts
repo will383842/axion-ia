@@ -771,6 +771,7 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   "tests/integration/campagnes/verrou-lancement.spec.ts",
   // Ajout d'articles contre un vrai Postgres (double envoi), même motif.
   "tests/integration/campagnes/ajout-articles.spec.ts",
+  "tests/integration/campagnes/reportes-budget.spec.ts",
   // Rendu public des articles, guides, fiches et flux : lit le contenu publié et ses fonctions de rendu (assainisseur, filtre des documents internes, JSON-LD).
   "src/app/[locale]/centre-aide/_v2027/CorpsAide.tsx",
   "src/app/[locale]/connaissances/[slug]/_v2027/CorpsFiche.tsx",
