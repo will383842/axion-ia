@@ -10,7 +10,12 @@ import { prisma } from "@/lib/prisma";
 
 import { echeancePaiement, jourParis } from "./autofacture-donnees";
 import { lireAvenantsEnregistres } from "./avenant/depot";
-import { contratAuDix, regleEcheance, type ContratLu } from "./echeance-contrat-regles";
+import {
+  contratAuDix,
+  regleEcheance,
+  type ContratLu,
+  type RegleEcheance,
+} from "./echeance-contrat-regles";
 import { echeancesPrimes, type EcheancePrime, type LigneAEcheance } from "./echeance-prime";
 import { lirePaiementsIntegrauxParFacture } from "./paiement-integral";
 import { estPrimeChallenge, facturesClientDesLignes } from "./prime-challenge";
@@ -55,6 +60,18 @@ async function lireContratsAuDix(ids: readonly string[]): Promise<Map<string, Co
     throw err;
   }
   return out;
+}
+
+/**
+ * La règle d'une facture que l'apporteur établit lui-même, au jour où nous la recevons (« AAAA-MM-JJ »).
+ * Une lecture en échec LÈVE, comme pour toute échéance.
+ */
+export async function regleFactureRecue(
+  apporteurId: string,
+  recueLe: string,
+): Promise<RegleEcheance> {
+  const contrat = (await lireContratsAuDix([apporteurId])).get(apporteurId);
+  return contrat ? regleEcheance(contrat, new Date(`${recueLe}T12:00:00Z`)) : "trente_jours";
 }
 
 const facturables = (lignes: readonly LigneDeContrat[]): LigneDeContrat[] =>

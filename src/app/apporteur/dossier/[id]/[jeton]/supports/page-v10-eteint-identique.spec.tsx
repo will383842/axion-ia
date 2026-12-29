@@ -102,6 +102,21 @@ describe("DS-11 : interrupteur V10 allumé", () => {
     h.fiches = true;
     expect(await rendre()).toContain("Pour mes clients");
   });
+  it("guides : éteints, `?guide=` ne change rien à la page ; allumés, il ouvre le guide", async () => {
+    process.env.APPORTEUR_ESPACE_V10_ENABLED = "true";
+    h.fiches = true;
+    h.kit = false;
+    const sans = await rendre();
+    expect(await rendre({ guide: "dossier-media" })).toBe(sans);
+    expect(sans).not.toContain("data-guides");
+    vi.stubEnv("APPORTEUR_GUIDES_ENABLED", "true");
+    try {
+      expect(await rendre()).toContain("data-guides");
+      expect(await rendre({ guide: "dossier-media" })).toContain('data-vue-guide="dossier-media"');
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
   it("fiches éteintes : la page reste la carte seule, sans « Pour mes clients », même allumé", async () => {
     process.env.APPORTEUR_ESPACE_V10_ENABLED = "true";
     h.fiches = false;
