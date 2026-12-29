@@ -77,6 +77,8 @@ const DONNEES_DES_ETAPES: readonly string[] = [
 ];
 
 export interface ExportReseauApporteur {
+  /** Sa fiche de suivi « candidat » dans le CRM (avant tout contrat) ; absente sans envoi tenté. */
+  readonly ficheCandidatCrmPro?: FicheCrmProExport;
   readonly apporteur: null | {
     readonly prenom: string;
     readonly nom: string;
@@ -595,6 +597,34 @@ async function ficheCrmProDe(apporteurId: string): Promise<FicheCrmProExport | n
     donnees: porteUneEmpreinte(ligne.empreinte)
       ? [...DONNEES_TRANSMISES_AU_CRM, ...DONNEES_DES_ETAPES]
       : DONNEES_TRANSMISES_AU_CRM,
+  };
+}
+
+const DONNEES_DU_CANDIDAT: readonly string[] = [
+  "référence",
+  "étape du parcours et sa date",
+  "empreinte codée de l'adresse e-mail",
+  "prénom et nom, s'ils ont été activés",
+  "date d'émission de l'envoi",
+];
+
+/** La fiche candidat est retrouvée par l'empreinte de l'adresse, qu'il soit apporteur ou non. */
+async function ficheCandidatDe(empreinte: string): Promise<FicheCrmProExport | null> {
+  const ligne = await Promise.resolve(
+    prisma.crmReseauCandidatSynchro.findUnique({
+      where: { clePersonne: empreinte },
+      select: { acquitteLe: true, emisLe: true, dernierEssaiLe: true, dernierCode: true },
+    }),
+  ).catch((e: unknown) => {
+    if (estTableAbsente(e)) return null; // table pas encore migrée (fenêtre app/worker)
+    throw e;
+  });
+  if (!ligne || !(ligne.acquitteLe || ligne.dernierEssaiLe)) return null;
+  return {
+    etat: ligne.acquitteLe || ligne.dernierCode === "200_ignore" ? "recue" : "envoi_tente",
+    recueLe: ligne.acquitteLe,
+    dernierEnvoiLe: ligne.dernierEssaiLe ?? ligne.emisLe,
+    donnees: DONNEES_DU_CANDIDAT,
   };
 }
 
@@ -1202,7 +1232,9 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
   const maListe = a ? await listeDe(a.id) : [];
   const carnet = a ? await carnetDe(a.id) : [];
   const fichesCarnet = await fichesDeCarnetSur(empreinte);
+  const ficheCandidatCrmPro = await ficheCandidatDe(empreinte);
   return {
+    ...(ficheCandidatCrmPro ? { ficheCandidatCrmPro } : {}),
     ...(fichesCarnet.length > 0 ? { fichesCarnet } : {}),
     presentateurs,
     pageBrouillon: brouillon

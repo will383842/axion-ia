@@ -3286,6 +3286,8 @@ jobs:
           pnpm test:integration tests/integration/apporteurs/echeance-figee-postgres.spec.ts
           # Pas de Redis dans ce job : sans bouchon, chaque alerte attend les reconnexions et l’essai expire.
           REDIS_URL=redis://stub.invalid:6379 pnpm test:integration tests/integration/apporteurs/reseau-apporteur-postgres.spec.ts
+          REDIS_URL=redis://stub.invalid:6379 pnpm test:integration tests/integration/apporteurs/reseau-candidats-postgres.spec.ts
+          REDIS_URL=redis://stub.invalid:6379 pnpm test:integration tests/integration/apporteurs/reseau-etapes-postgres.spec.ts
 
       # Deux lancements en même temps ne doivent faire partir qu’une seule campagne payante
       # (PR #5492) : le verrou n’existe que sur un vrai Postgres.

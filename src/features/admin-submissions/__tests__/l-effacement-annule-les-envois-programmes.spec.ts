@@ -25,6 +25,8 @@ const annuler = vi.fn();
 const alerteCreate = vi.fn();
 const sentryCapture = vi.fn();
 const preparer = vi.fn();
+const couperCrm = vi.fn();
+const autresDemandes = vi.fn();
 
 // La trace durable est jugée sur Postgres (`tests/integration/emails-manuels/trace-durable.spec.ts`).
 vi.mock("@/server/email-manuel/trace-effacement", () => ({
@@ -41,8 +43,10 @@ vi.mock("@/lib/prisma", () => {
         ordre.push("delete");
         return del(...a);
       },
+      count: (...a: unknown[]) => autresDemandes(...a),
     },
     activityLog: { create: (...a: unknown[]) => logCreate(...a) },
+    crmReseauCandidatSynchro: { updateMany: (...a: unknown[]) => couperCrm(...a) },
     apporteurReseau: { findFirst: () => Promise.resolve(null), count: () => Promise.resolve(0) },
     calendlyEvent: { count: () => Promise.resolve(0) },
     rendezVousSuivi: { count: () => Promise.resolve(0) },
@@ -80,6 +84,8 @@ vi.mock("@/features/commercial-application/relances-lead-apporteur", () => ({
   },
 }));
 
+import { hashEmailForLookup } from "@/lib/security/email-hash";
+
 import { eraseSubmissionAction } from "../actions";
 
 const ID = "22222222-2222-4222-8222-222222222222";
@@ -106,6 +112,8 @@ beforeEach(() => {
   logCreate.mockResolvedValue({});
   annuler.mockResolvedValue(2);
   preparer.mockResolvedValue([]);
+  couperCrm.mockResolvedValue({ count: 1 });
+  autresDemandes.mockResolvedValue(0);
 });
 
 describe("eraseSubmissionAction", () => {
@@ -131,6 +139,28 @@ describe("eraseSubmissionAction", () => {
     const trace = logCreate.mock.calls[0]?.[0] as { data: { changes: Record<string, unknown> } };
     const attendue = createHash("sha256").update("nadia@exemple.fr").digest("hex");
     expect(trace.data.changes["contactEmailHash"]).toBe(attendue);
+  });
+
+  it("suivi CRM des prospects : l'empreinte de l'adresse ne survit pas à la demande", async () => {
+    // Demande de la personne : la clé tombe même si une autre demande la porte encore.
+    autresDemandes.mockResolvedValue(1);
+    await eraseSubmissionAction({ ok: true }, formulaire());
+    const cle = hashEmailForLookup("Nadia@Exemple.fr");
+    expect(couperCrm).toHaveBeenCalledWith({
+      where: { OR: [{ submissionId: ID }, { clePersonne: cle }] },
+      data: { submissionId: null, clePersonne: null },
+    });
+  });
+
+  it("ménage d'un doublon : la clé reste tant qu'une autre demande la porte", async () => {
+    autresDemandes.mockResolvedValue(1);
+    const f = formulaire();
+    f.set("motif", "doublon");
+    await eraseSubmissionAction({ ok: true }, f);
+    expect(couperCrm).toHaveBeenCalledWith({
+      where: { OR: [{ submissionId: ID }] },
+      data: { submissionId: null },
+    });
   });
 
   const FICHE = "33333333-3333-4333-8333-333333333333";

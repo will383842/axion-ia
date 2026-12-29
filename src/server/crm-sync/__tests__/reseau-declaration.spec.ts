@@ -99,6 +99,7 @@ const h = vi.hoisted(() => {
       findFirst: vi.fn(async () => null),
       findMany: vi.fn(async () => []),
     },
+    empreinteInterdite: { findMany: vi.fn(async () => []) },
     emailOpposition: {
       ...table("oppositions", "emailHash"),
       findUnique: vi.fn(async (a: { where: { emailHash: string } }) => {
@@ -697,6 +698,17 @@ describe("ce qui ne part pas", () => {
 
   it.each([
     ["jamais acquittée", []],
+    [
+      "accusée avant la contresignature (le CRM la croit « en attente »)",
+      [
+        {
+          apporteurId: APPORTEUR,
+          emisLe: new Date("2026-03-01T10:00:00Z"),
+          acquitteLe: CONTACT,
+          refuseLe: null,
+        },
+      ],
+    ],
     [
       "sans acquittement",
       [{ apporteurId: APPORTEUR, emisLe: null, acquitteLe: null, refuseLe: null }],
