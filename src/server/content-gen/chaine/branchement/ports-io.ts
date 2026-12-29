@@ -266,6 +266,13 @@ async function memoriserBrief(jobId: string, brief: BriefPret): Promise<void> {
   else await prisma.contenuBrief.create({ data: { jobId, ...donnees } });
 }
 
+/** Budget de l'article atteint : le brief abandonné redevient valide pour la relance. */
+export async function revaliderBriefAbandonne(jobId: string): Promise<void> {
+  await prisma.contenuBrief
+    .updateMany({ where: { jobId, statut: "abandonne" }, data: { statut: "valide" } })
+    .catch(() => undefined);
+}
+
 async function relireBrief(jobId: string): Promise<BriefPret | null> {
   const ligne = await prisma.contenuBrief.findFirst({
     where: { jobId, statut: "valide" },

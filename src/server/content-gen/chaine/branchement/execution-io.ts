@@ -46,6 +46,7 @@ import {
   NB_REPORTS_CARTE_MAX,
   creerPortsChaine,
   estUrlStub,
+  revaliderBriefAbandonne,
 } from "./ports-io";
 import type { SortieGeneratorChaine } from "./adaptateurs";
 
@@ -416,9 +417,7 @@ export async function terminerJobChaine(
       },
     });
     if (ecrit.count > 0) {
-      await prisma.contenuBrief
-        .updateMany({ where: { jobId, statut: "abandonne" }, data: { statut: "valide" } })
-        .catch(() => undefined);
+      await revaliderBriefAbandonne(jobId);
       if (avecTexte) {
         await prisma.reviewQueue
           .create({ data: { jobId, status: "pending" } })

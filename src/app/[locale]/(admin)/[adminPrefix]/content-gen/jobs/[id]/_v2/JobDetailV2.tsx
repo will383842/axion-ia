@@ -225,7 +225,7 @@ export function JobDetailV2({
             {rallonge ? (
               <FormulaireAvecRefus action={continuer}>
                 <ConfirmSubmitButton
-                  className="admin-button h-auto max-w-full whitespace-normal"
+                  className="admin-button admin-bouton-multiligne"
                   confirmMessage={rallonge.confirmation}
                 >
                   {rallonge.libelle}
