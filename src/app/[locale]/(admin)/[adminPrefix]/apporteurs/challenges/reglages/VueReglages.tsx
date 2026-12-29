@@ -127,7 +127,7 @@ export function VueReglages({
                           type="text"
                           required
                           maxLength={MOTIF_MAX}
-                          className="admin-input w-full"
+                          className="admin-input"
                         />
                       </label>
                       <button type="submit" className="admin-button">

@@ -84,8 +84,7 @@ export function VueBudget({
     c.apporteursCents === 0 &&
     budget.enveloppes.every((e) => e.consommeCents === 0);
   const sansEnveloppe = budget.enveloppes.every((e) => e.montantCents === null);
-  const lienAn =
-    "admin-button-ghost inline-flex min-h-[44px] items-center justify-center rounded-[var(--radius-admin-md)] px-4";
+  const lienAn = "admin-button-ghost min-h-[44px]";
 
   return (
     <div className="flex flex-col gap-[var(--space-admin-5)] px-4">
@@ -204,7 +203,7 @@ export function VueBudget({
                           type="text"
                           required
                           maxLength={MOTIF_ENVELOPPE_MAX}
-                          className="admin-input w-full"
+                          className="admin-input"
                         />
                       </label>
                       <button type="submit" className="admin-button">

@@ -125,7 +125,7 @@ function UnePrime({
   peutDecider: boolean;
 }) {
   const page = `${base}/${p.challengeId}/primes`;
-  const bouton = "admin-button-ghost inline-flex min-h-[48px] items-center justify-center";
+  const bouton = "admin-button-ghost min-h-[48px]";
   return (
     <li>
       <Carte
@@ -170,7 +170,7 @@ function UnePrime({
           <Link
             href={`${page}?prime=${p.id}#prime-${p.id}`}
             aria-label={`${peutDecider ? "Décider" : "Voir"} : ${p.nom}, ${p.challenge}`}
-            className="admin-button inline-flex min-h-[48px] flex-1 items-center justify-center"
+            className="admin-button min-h-[48px] flex-1"
           >
             {peutDecider ? "Décider" : "Voir"}
           </Link>
