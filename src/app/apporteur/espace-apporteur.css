@@ -859,3 +859,23 @@ header.h-14[class*="bg-mocha"] > :last-child {
 [data-cadre-v10] [data-page-b] :is(dd, dt, p, li, label, a) {
   overflow-wrap: break-word;
 }
+/* Un nom de fichier sans espace se coupe au lieu d'élargir la page. */
+[data-cadre-v10] [data-page-b] :is(ul, li, li div, fieldset) {
+  min-width: 0;
+}
+[data-cadre-v10] [data-page-b] .truncate {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+/* Une pastille d'état passe sous son texte plutôt que de l'écraser. */
+[data-cadre-v10] [data-page-b] li .justify-between {
+  flex-wrap: wrap;
+}
+[data-cadre-v10] [data-page-b] li .justify-between > :first-child {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+[data-cadre-v10] [data-page-b] label.inline-flex {
+  padding-block: 0.5rem;
+  text-align: center;
+}
