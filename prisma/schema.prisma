@@ -13362,6 +13362,32 @@ model CrmReseauSynchro {
   @@map("crm_reseau_synchro")
 }
 
+/// Suivi de l'envoi au CRM d'une PERSONNE pas encore sous contrat. Une ligne par personne, jamais par
+/// formulaire. `id` est la seule référence qui sort (`site:candidat:<id>`), tirée au hasard.
+/// `clePersonne` : empreinte interne de l'adresse, jamais envoyée ; remise à NULL par l'effacement.
+/// Aucun nom, e-mail, téléphone. Sans clé étrangère. Jamais supprimée.
+/// rgpd: dossier-client
+model CrmReseauCandidatSynchro {
+  id                  String    @id @default(uuid()) @db.Uuid
+  clePersonne         String?   @unique @map("cle_personne") @db.VarChar(64)
+  submissionId        String?   @map("submission_id") @db.Uuid
+  empreinte           String?   @db.VarChar(64)
+  emisLe              DateTime? @map("emis_le") @db.Timestamptz(3)
+  acquitteLe          DateTime? @map("acquitte_le") @db.Timestamptz(3)
+  empreinteRefusee    String?   @map("empreinte_refusee") @db.VarChar(64)
+  refuseLe            DateTime? @map("refuse_le") @db.Timestamptz(3)
+  dernierCode         String?   @map("dernier_code") @db.VarChar(32)
+  dernierEssaiLe      DateTime? @map("dernier_essai_le") @db.Timestamptz(3)
+  remplacementTenteLe DateTime? @map("remplacement_tente_le") @db.Timestamptz(3)
+  remplaceLe          DateTime? @map("remplace_le") @db.Timestamptz(3)
+  remplacePar         String?   @map("remplace_par") @db.Uuid
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([submissionId])
+  @@map("crm_reseau_candidat_synchro")
+}
+
 /// Suivi de l'envoi au CRM des déclarations de prospect, UNE ligne par présentation.
 /// `emisLe` / `acquitteLe` / `refuseLe` : dates d'envoi, d'acquittement et de refus ;
 /// `resultat` / `dernierCode` : réponse reçue ; `dernierEssaiLe` / `essais` : tentatives.

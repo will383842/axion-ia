@@ -28,6 +28,7 @@ import type {
 } from "../../../prisma/generated/client";
 
 import { alerteInterne } from "./alerte-interne";
+import { separerNom } from "./separer-nom";
 import { sortirCandidatDeLaCorbeille } from "./sortir-candidat-corbeille";
 import { rattacherPresentation } from "./presentation-lien";
 import { alerterPieceVigilance } from "./alerte-vigilance";
@@ -86,12 +87,6 @@ export function reinitialiserAlerteAntivirus(): void {
 export { TAILLE_MAX_PIECE };
 
 // ── Création ─────────────────────────────────────────────────────────────
-
-function separerNom(complet: string): { prenom: string; nom: string } {
-  const mots = complet.trim().split(/\s+/).filter(Boolean);
-  if (mots.length <= 1) return { prenom: mots[0] ?? "", nom: "" };
-  return { prenom: mots[0]!, nom: mots.slice(1).join(" ") };
-}
 
 /**
  * Ouvre (ou retrouve) le dossier d'un apporteur à partir de sa candidature.

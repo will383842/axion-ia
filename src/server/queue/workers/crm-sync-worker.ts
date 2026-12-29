@@ -31,6 +31,7 @@ import { balayerDossiersClients } from "@/server/crm-sync/dossier-client";
 import { emitOutboxRow } from "@/server/crm-sync/emit";
 import { balayerAbstentionsReseau } from "@/server/crm-sync/reseau-abstention";
 import { balayerReseauApporteurs } from "@/server/crm-sync/reseau-apporteur";
+import { balayerCandidatsReseau } from "@/server/crm-sync/reseau-candidat";
 import { balayerDeclarationsReseau } from "@/server/crm-sync/reseau-declaration";
 import { balayerHistoriqueReseau } from "@/server/crm-sync/reseau-historique";
 import { balayerIndicateursReseau } from "@/server/crm-sync/reseau-indicateurs";
@@ -161,6 +162,15 @@ async function processJob(job: Job<CrmSyncJobData>): Promise<void> {
         `[crm-reseau] ${res.acquittes} acquitté(s) sur ${res.envoyes} envoi(s), ` +
           `${res.ignores} ignoré(s), ${res.refus} refus, ${res.anomalies} anomalie(s), ` +
           `arrêt ${res.arret ?? "aucun"}`,
+      );
+    }
+    // Juste après la photo : le remplacement d'un candidat par son apporteur passe d'abord. Ne lève pas.
+    const cand = await balayerCandidatsReseau(new Date());
+    if (cand.envoyes > 0 || cand.anomalies > 0 || cand.arret !== null) {
+      console.warn(
+        `[crm-reseau] prospects : ${cand.acquittes} acquitté(s) sur ${cand.envoyes} envoi(s), ` +
+          `${cand.ignores} ignoré(s), ${cand.refus} refus, ${cand.anomalies} anomalie(s), ` +
+          `arrêt ${cand.arret ?? "aucun"}`,
       );
     }
     // APRÈS la photo et les suspensions, qu'elles ne bloquent donc jamais. Ne lève pas.
