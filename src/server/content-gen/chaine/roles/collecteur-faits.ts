@@ -33,8 +33,14 @@ import {
   type ReponseModele,
 } from "./commun";
 import { schemaJsonDe } from "./schema-json";
-import { DOMAINES_TEXTE_REFERENCE, hoteDeSource } from "./domaines-reference";
+import { DOMAINES_TEXTE_REFERENCE } from "./domaines-reference";
 import { cleUrl } from "./sortie-structuree";
+import {
+  AGE_MAX_SOURCE_SENSIBLE_MOIS,
+  SOURCES_DISTINCTES_MIN,
+  ageEnMois,
+  sourceDe,
+} from "./peu-de-sources";
 import type { ChiffreVerifie } from "../../kb/chiffres-verifies";
 import {
   anneeDePublicationDansPage,
@@ -52,11 +58,10 @@ export { DOMAINES_TEXTE_REFERENCE };
 /** Plafond de recherches de la phase de collecte (relevé de 4 à 8, conception § 3 R3). */
 export const PLAFOND_RECHERCHES_COLLECTE = 8;
 export const MAX_LECTURES_COLLECTE = 10;
-export const SOURCES_DISTINCTES_MIN = 3;
+export { SOURCES_DISTINCTES_MIN, AGE_MAX_SOURCE_SENSIBLE_MOIS };
 /** Pages d'hôtes différents que la consigne demande d'ouvrir : une de plus que le minimum exigé. */
 export const PAGES_A_OUVRIR_MIN = SOURCES_DISTINCTES_MIN + 1;
 export const AGE_MAX_SOURCE_MOIS = 36;
-export const AGE_MAX_SOURCE_SENSIBLE_MOIS = 18;
 const EXTRAIT_MIN_CARACTERES = 15;
 const MAX_FAITS = 30;
 const ENONCE_MAX = 1000;
@@ -136,6 +141,8 @@ export interface ResultatCollecte {
   readonly ecartes: ReadonlyArray<EcartFait<RaisonEcartFait>>;
   /** Raison en français simple quand le dossier est insuffisant. */
   readonly raison: string | null;
+  /** Aucune réponse lisible du modèle : traitement d'abandon conservé. */
+  readonly illisible?: true;
   /** URL déclarées contradictoires sans paire (le fait déclarant reste marqué). */
   readonly desaccordsSansPaire?: ReadonlyArray<string>;
   /** Bilan court de la collecte (une ligne), pour le journal. */
@@ -152,7 +159,7 @@ export interface ResultatCollecte {
 export const SYSTEM_COLLECTEUR = [
   "Tu es le collecteur de faits d'une équipe éditoriale pour le décideur du public visé (TPE, PME, association, collectivité…, sans priorité).",
   "Tu réponds aux questions factuelles avec des sources PRIMAIRES : statistiques publiques, textes officiels, études, documentation d'éditeurs. Cherche avec web_search, lis avec web_fetch.",
-  "À information égale, préfère une source officielle à un cabinet.",
+  "Demande en priorité la source officielle : Légifrance ou service-public.fr pour un texte de loi, la CNIL pour les données personnelles, l'INSEE, Eurostat ou une fédération professionnelle pour les chiffres. Évite les cabinets d'avocats et les sites qui recopient la loi.",
   "UNE ADRESSE N'EST RECEVABLE QUE SI web_fetch L'A OUVERTE AVEC SUCCÈS. Un résultat de web_search (titre, résumé, citation) n'est PAS une page lue : tout fait tiré d'une page que tu n'as pas ouverte est refusé.",
   `Avant de répondre, ouvre avec web_fetch au moins ${PAGES_A_OUVRIR_MIN} pages d'hôtes différents, avec l'adresse copiée telle quelle depuis les résultats (jamais devinée ni raccourcie). Page inaccessible ? Ouvre une page d'un autre site à la place et ne cite pas celle qui a échoué.`,
   "Tes seuls outils sont web_search et web_fetch. Termine toujours par l'objet JSON demandé.",
@@ -191,13 +198,6 @@ export const normaliser = (s: string) =>
     .trim()
     .toLowerCase();
 
-function ageEnMois(date: Date, maintenant: Date): number {
-  return (
-    (maintenant.getUTCFullYear() - date.getUTCFullYear()) * 12 +
-    (maintenant.getUTCMonth() - date.getUTCMonth())
-  );
-}
-
 function hoteDe(url: string): string {
   try {
     return new URL(url).hostname.replace(/^www\./, "");
@@ -205,9 +205,6 @@ function hoteDe(url: string): string {
     return url;
   }
 }
-
-/** Site qui compte comme une source distincte. */
-const sourceDe = (url: string): string => hoteDeSource(hoteDe(url));
 
 export async function collecterFaits(
   entree: EntreeCollecte,
@@ -253,6 +250,7 @@ export async function collecterFaits(
     const brut = diagnosticDe(echec).diagnostic;
     return {
       verdict: "dossier_insuffisant",
+      illisible: true,
       faits: [],
       ecartes: [],
       raison: `Réponse du collecteur illisible (${echec.raison})`,

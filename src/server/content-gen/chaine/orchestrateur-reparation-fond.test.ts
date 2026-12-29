@@ -435,6 +435,29 @@ describe("phrase retirée : la suivante ne la reprend pas dans le vide", () => {
     expect(r.ok && r.article.bodyHtml).toContain(suite);
   });
 
+  it("la phrase « Condition : » qui suit part avec la phrase retirée (essai 8)", () => {
+    const r = reparer(
+      article(`${HORS_DOSSIER} Condition : le décideur est présent. Le reste demeure.`),
+    );
+    expect(motifs(r)).toEqual(["chiffre_hors_dossier", "reprise_sans_phrase"]);
+    expect(r.ok && r.article.bodyHtml).toContain("Le reste demeure.");
+    expect(r.ok && r.article.bodyHtml).not.toContain("Condition");
+  });
+
+  it("une phrase « Condition : » qui ne suit pas la phrase retirée est gardée", () => {
+    const suite = "Une méthode simple aide. Condition : ranger chaque semaine.";
+    const r = reparer(article(`${HORS_DOSSIER} ${suite}`));
+    expect(motifs(r)).toEqual(["chiffre_hors_dossier"]);
+    expect(r.ok && r.article.bodyHtml).toContain(suite);
+  });
+
+  it("une phrase « Condition : » dans le paragraphe suivant est gardée", () => {
+    const a = article("", { bodyHtml: `${corps(HORS_DOSSIER)}<p>Condition : on range.</p>` });
+    const r = reparer(a);
+    expect(motifs(r)).toEqual(["chiffre_hors_dossier"]);
+    expect(r.ok && r.article.bodyHtml).toContain("<p>Condition : on range.</p>");
+  });
+
   it("une reprise dans le bloc suivant est gardée", () => {
     const a = article("", { bodyHtml: `${corps(HORS_DOSSIER)}<p>Ainsi, on range.</p>` });
     expect(motifs(reparer(a))).toEqual(["chiffre_hors_dossier"]);

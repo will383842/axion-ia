@@ -55,6 +55,8 @@ import {
 import type { StructureBrief } from "./strateg-brief";
 import { avecConsignes, type ConsignesRedaction } from "./consignes-editoriales";
 import { blocsExemplesRecents, type ExemplesRecents } from "./exemples-recents";
+import { blocsConnaissances, systemeAvecFiche, type ConnaissancesInternes } from "./connaissances";
+import { consigneDossierMince } from "./peu-de-sources";
 
 export interface EntreeRedaction {
   readonly brief: Brief;
@@ -65,6 +67,8 @@ export interface EntreeRedaction {
   readonly consignes?: ConsignesRedaction;
   /** Exemples récents du secteur (LOT 7), en DONNÉES ; absent = prompt inchangé. */
   readonly exemples?: ExemplesRecents;
+  /** Connaissances internes (hors dossier de preuves) ; absent = prompt inchangé. */
+  readonly connaissances?: ConnaissancesInternes;
 }
 
 export interface ArticleRedige {
@@ -508,11 +512,14 @@ function userRedaction(e: EntreeRedaction): string {
     .filter(Boolean)
     .join("\n");
   const { min, max } = e.structure.fourchetteMots;
+  const mince = consigneDossierMince(e.faits);
   return [
     `Titre (H1, rendu par la page) : ${e.structure.h1}`,
     `Angle unique : ${e.structure.angleUnique}`,
     encadrerDonnees("plan", plan),
     encadrerDonnees("dossier-de-preuves", faits || "(aucun fait)"),
+    ...(mince ? [mince] : []),
+    ...blocsConnaissances(e.connaissances),
     encadrerDonnees("questions-faq", faq || "(aucune : FAQ vide)"),
     encadrerDonnees("liens-internes", (e.structure.liensInternes ?? []).join("\n") || "(aucun)"),
     ...blocsExemplesRecents(e.exemples),
@@ -538,7 +545,7 @@ export async function redigerArticle(
   compteur: CompteurCout,
 ): Promise<ResultatRedaction> {
   const reponse = await appelerRole(appel, compteur, "redacteur", {
-    system: avecConsignes(PROMPT_REDACTEUR_SYSTEME, e.consignes),
+    system: systemeAvecFiche(avecConsignes(PROMPT_REDACTEUR_SYSTEME, e.consignes), e.connaissances),
     user: userRedaction(e),
     maxTokens: MAX_TOKENS_REDACTION,
     schemaJson: schemaJsonDe(sortieSchema),
@@ -669,7 +676,7 @@ export async function reecrireSections(
 
   const reponse = await appelerRole(appel, compteur, "redacteur", {
     system:
-      avecConsignes(PROMPT_REDACTEUR_SYSTEME, e.consignes) +
+      systemeAvecFiche(avecConsignes(PROMPT_REDACTEUR_SYSTEME, e.consignes), e.connaissances) +
       '\n\nMODE RÉÉCRITURE CIBLÉE : réécris UNIQUEMENT les sections données, sans changer leur titre H2. Réponds par {"sections":[{"index":N,"html":"<h2>…</h2>…"}], "directAnswer":"(seulement si demandé)", "faq":[...] (seulement si demandé)}. Rends chaque section ENTIÈRE. ' +
       CONSIGNE_GUILLEMETS,
     user: [

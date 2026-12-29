@@ -1,7 +1,7 @@
 /**
  * Page « Carrières » v2027, corps SERVEUR (aucun JavaScript client : recherche et filtres restent des liens et un
  * formulaire GET, comme l'ancienne page). Rendu seulement si `pageNouvelle(CLE_CARRIERES, locale)`.
- * Idée visuelle : le badge d'équipe au cordon, encore vide, « Votre poste », et le nombre de postes ouverts en grand.
+ * Idée visuelle : le badge d'équipe au cordon, encore vide, « Votre poste », et le nombre de métiers en grand, avec la répartition vivier / indépendants.
  * Données : mêmes offres, mêmes filtres, mêmes liens et même JSON-LD (ItemList, CollectionPage, FAQPage) que l'ancienne
  * page. Aucune photo de banque d'images (charte § 10) : chaque métier a sa vignette dessinée.
  * CSS : `public/refonte/pages/carrieres.css`.
@@ -22,6 +22,7 @@ import {
   careerCategoryLabel,
 } from "@/content/careers/categories";
 import { WORKMODE_LABELS } from "@/lib/careers/format";
+import { ligneRepartition } from "@/lib/careers/offre-ouverte";
 import { SITE_URL, buildCollectionPageJsonLd } from "@/lib/seo";
 
 import type { JobOffer } from "../../../../../prisma/generated/client";
@@ -93,7 +94,7 @@ export async function CorpsCarrieres2027({
       <FeuillePage2027 cle="carrieres" />
       <JsonLd graphe={[offres.length > 0 ? itemList : null, collection]} />
 
-      {/* 1. Premier écran (B1) : le nombre de postes en grand, le badge à remplir */}
+      {/* 1. Premier écran (B1) : le nombre de métiers en grand, le badge à remplir */}
       <section className="car-hero" aria-labelledby="car-h1">
         <div className="p27-in">
           <FilAriane items={FIL} />
@@ -108,9 +109,8 @@ export async function CorpsCarrieres2027({
               {n > 0 ? (
                 <p className="car-gros">
                   <b>{n}</b>
-                  <span>
-                    poste{n > 1 ? "s" : ""} ouvert{n > 1 ? "s" : ""}
-                  </span>
+                  <span>métier{n > 1 ? "s" : ""}</span>
+                  <small className="car-repart">{ligneRepartition(toutes)}</small>
                 </p>
               ) : null}
               <p className="car-lead" data-speakable data-en-bref>

@@ -79,6 +79,7 @@ export function contenuDepuisSortie(
     directAnswer,
     apportsConserves: lireApportsConserves(s.apportsMarques),
     keyTakeaway: texte(s.keyTakeaway),
+    ...lireSourcesDossier(s.chaine),
     champsSupplementaires: champsSupplementaires(s),
     // Auteur : celui que la page rend réellement (nœud JSON-LD des articles), pas une valeur
     // codée en dur : B14 doit juger ce que le lecteur voit. La date est celle de la publication.
@@ -86,6 +87,12 @@ export function contenuDepuisSortie(
     datePublished: maintenant.toISOString().slice(0, 10),
     dateModified: null,
   };
+}
+
+/** Marqueur posé par le code de la chaîne (`sortie.chaine.sourcesDossier`). */
+function lireSourcesDossier(chaine: unknown): { sourcesDossier?: number } {
+  const n = (chaine as { sourcesDossier?: unknown } | null | undefined)?.sourcesDossier;
+  return typeof n === "number" && Number.isInteger(n) && n >= 0 ? { sourcesDossier: n } : {};
 }
 
 /** Toute la surface de texte du générateur, pour la doctrine (B01) : FAQ, citation, balises, image. */

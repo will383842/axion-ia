@@ -147,11 +147,11 @@ describe("C45 : matière du catalogue pour le stratège (titre C502)", () => {
     if (r.verdict === "pas_de_matiere") expect(r.diagnostic).toBeTruthy();
   });
 
-  it("situations mais aucune page lue : refus gardé (rien n'étaie le sujet)", async () => {
+  it("situations mais aucune page lue : le brief est gardé (peu de sources n'arrête rien)", async () => {
     const strateg = entreeDe();
     const { appel } = modele({}, []);
     const r = await strategeBrief(strateg, appel, new CompteurCout());
-    expect(r.verdict).toBe("pas_de_matiere");
+    expect(r.verdict).toBe("brief_pret");
   });
 
   it("AUD-L33b : un titre avec situations n'est jamais refusé pour apport insuffisant (relance)", async () => {

@@ -100,7 +100,7 @@ export function CorpsCandidatureSpontanee2027({ children }: { children: ReactNod
                 prefetch={false}
                 className="inline-flex min-h-11 items-center"
               >
-                Voir les offres ouvertes
+                Voir les offres
               </Link>
             </p>
           </>
