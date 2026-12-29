@@ -159,7 +159,7 @@ function resume(grille: readonly TableauGrille[]) {
   // Une règle propre (« à partir du contrat 2.8 ») se dit ; sinon, les prestations par leur nom.
   const sans = grille
     .filter(sansRien)
-    .flatMap((t) =>
+    .flatMap((t): { titre: string; regle: string | null }[] =>
       T.regles[t.cle]
         ? [{ titre: t.titre, regle: t.regle }]
         : t.lignes.map((l) => ({ titre: l.cellules[0] ?? "", regle: null })),
