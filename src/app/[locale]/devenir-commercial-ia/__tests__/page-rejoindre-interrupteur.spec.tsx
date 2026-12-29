@@ -62,7 +62,11 @@ describe("/devenir-commercial-ia — interrupteur page_rejoindre", () => {
     etat.actif = true;
     const h = await rendre();
     expect(h).toContain("data-page-rejoindre");
-    expect(h).toContain("Devenez apporteur d’affaires");
+    expect(h.replace(/<[^>]+>/g, "")).toContain("Devenez apporteur d’affaires");
+    // Fil d'Ariane du socle 2027 : mêmes liens, mêmes libellés, même BreadcrumbList.
+    expect(h).toContain('class="p27-fil"');
+    for (const x of ['href="/fr"', 'href="/fr/equipe"', '"name":"Rejoindre l\'équipe"'])
+      expect(h).toContain(x);
     const m = await generateMetadata({ params: Promise.resolve({ locale: "fr" }) });
     expect(JSON.stringify(m.title)).toContain("Devenir apporteur d’affaires IA · Axion-IA.com");
     expect(m.alternates?.canonical).toMatch(/\/fr\/devenir-commercial-ia$/);

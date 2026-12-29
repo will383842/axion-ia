@@ -22,10 +22,11 @@ import { Container } from "@/components/layout/Container";
 import { FaqListe } from "@/components/pages-2027/socle/FaqListe";
 import { FeuillePage2027, FeuillePages2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { PictoTrait } from "@/components/pages-2027/socle/PictoTrait";
+import { Titre } from "@/components/pages-2027/socle/Titre";
 import { liensCommission, liensComprendre } from "@/features/pages-apporteurs/liens-entree";
 import type { PresenceRegion } from "@/lib/equipe/presence-par-region";
 import { CarteRegions } from "./CarteRegions";
-import { STYLE_TYPO, T_BOUTON, T_CHIFFRE, T_CORPS, T_H1, T_H2, T_H3, T_PETIT } from "./echelle";
+import { STYLE_TYPO, T_BOUTON, T_CHIFFRE, T_CORPS, T_PETIT } from "./echelle";
 import {
   DATE_MAJ,
   EN_BREF,
@@ -37,11 +38,10 @@ import {
   RESERVATION_REJOINDRE,
 } from "./contenu";
 
-const BOUTON = `inline-flex min-h-12 items-center rounded-lg px-6 ${T_BOUTON} font-bold no-underline`;
+const BOUTON = `inline-flex min-h-12 items-center rounded-lg px-6 ${T_BOUTON} font-extrabold no-underline`;
 const BOUTON_PLEIN = `${BOUTON} bg-terracotta text-paper`;
 const BOUTON_CONTOUR = `${BOUTON} border-terracotta text-terracotta-deep border-2`;
 const CTA = "Je veux devenir apporteur d’affaires";
-const TITRE_2 = `text-fg ${T_H2} font-semibold`;
 
 const QUESTIONS = FAQ_REJOINDRE.map((f) => ({ q: f.question, r: f.reponse }));
 
@@ -65,9 +65,7 @@ export function PageRejoindre({ presence }: { presence: ReadonlyArray<PresenceRe
           <Container>
             <div className="rj-haut">
               <div className="rj-haut-t">
-                <h1 className={`text-fg ${T_H1} leading-tight font-semibold tracking-tight`}>
-                  Devenez apporteur d’affaires
-                </h1>
+                <Titre niveau={1} texte={{ avant: "Devenez ", accent: "apporteur d’affaires" }} />
                 {COMMISSION_VISIBLE ? (
                   <p className="rj-com" data-commission>
                     <b className={T_CHIFFRE}>{COMMISSION}</b> <span>HT</span>{" "}
@@ -111,11 +109,15 @@ export function PageRejoindre({ presence }: { presence: ReadonlyArray<PresenceRe
           </Container>
         </section>
 
-        <section className="rj-bref" aria-labelledby="rejoindre-bref-titre">
+        {/* `p27-sec--mocha` : bande sombre du socle (accent ambre, anneau de focus safran). */}
+        <section className="rj-bref p27-sec--mocha" aria-labelledby="rejoindre-bref-titre">
           <Container>
-            <h2 id="rejoindre-bref-titre" className={`${T_H2} font-semibold`}>
-              En bref
-            </h2>
+            <Titre
+              id="rejoindre-bref-titre"
+              niveau={2}
+              large
+              texte={{ avant: "En ", accent: "bref" }}
+            />
             <ul className="rj-grille rj-grille--4" data-en-bref>
               {EN_BREF.map((e) => (
                 <li key={e.picto} className="rj-point">
@@ -129,14 +131,14 @@ export function PageRejoindre({ presence }: { presence: ReadonlyArray<PresenceRe
 
         <section className="bg-sand py-8 sm:py-10">
           <Container>
-            <h2 className={TITRE_2}>Comment cela se passe</h2>
+            <Titre niveau={2} large texte={{ avant: "Comment cela ", accent: "se passe" }} />
             <ol className="rj-grille rj-grille--4">
               {COMMENT.etapes.map((e, i) => (
                 <li key={e.titre} className="rj-carte">
                   <span aria-hidden="true" className={`rj-num ${T_CHIFFRE}`}>
                     {i + 1}
                   </span>
-                  <h3 className={`${T_H3} font-semibold`}>{e.titre}</h3>
+                  <Titre niveau={3} texte={e.titre} />
                   <p>{e.texte}</p>
                 </li>
               ))}
@@ -152,9 +154,15 @@ export function PageRejoindre({ presence }: { presence: ReadonlyArray<PresenceRe
       >
         {/* Largeur courante du site : le panneau de la carte y prend la même taille qu'à l'accueil. */}
         <Container>
-          <h2 id="rejoindre-regions-titre" className={`text-fg mb-4 ${T_H2} font-semibold`}>
-            Qui est dans votre région ?
-          </h2>
+          {/* Seul le titre prend le socle : la carte reste hors `.p27`. Fond transparent, celui de la section. */}
+          <div className="p27" style={{ ...STYLE_TYPO, background: "transparent" }}>
+            <Titre
+              id="rejoindre-regions-titre"
+              niveau={2}
+              large
+              texte={{ avant: "Qui est dans ", accent: "votre région", apres: " ?" }}
+            />
+          </div>
           <CarteRegions presence={presence} />
         </Container>
       </section>
@@ -162,14 +170,17 @@ export function PageRejoindre({ presence }: { presence: ReadonlyArray<PresenceRe
       <Bloc2027>
         <section className="rj-profils" aria-labelledby="rejoindre-profils-titre">
           <Container>
-            <h2 id="rejoindre-profils-titre" className={TITRE_2}>
-              À qui cela s’adresse
-            </h2>
+            <Titre
+              id="rejoindre-profils-titre"
+              niveau={2}
+              large
+              texte={{ avant: "À qui cela ", accent: "s’adresse" }}
+            />
             <ul className="rj-grille rj-grille--3">
               {PROFILS.map((p) => (
                 <li key={p.titre} className="rj-carte">
                   <PictoTrait nom={p.picto} classe="rj-pic" />
-                  <h3 className={`${T_H3} font-semibold`}>{p.titre}</h3>
+                  <Titre niveau={3} texte={p.titre} />
                   <p>{p.texte}</p>
                 </li>
               ))}
@@ -179,16 +190,19 @@ export function PageRejoindre({ presence }: { presence: ReadonlyArray<PresenceRe
 
         <section className="bg-bg py-8 sm:py-10" aria-labelledby="rejoindre-recevez-titre">
           <Container>
-            <h2 id="rejoindre-recevez-titre" className={TITRE_2}>
-              Ce que vous recevez
-            </h2>
+            <Titre
+              id="rejoindre-recevez-titre"
+              niveau={2}
+              large
+              texte={{ avant: "Ce que ", accent: "vous recevez" }}
+            />
             <div className="rj-recevez">
               <ul className="rj-grille">
                 {RECEVEZ.map((r) => (
                   <li key={r.titre} className="rj-carte rj-carte--ligne">
                     <PictoTrait nom={r.picto} classe="rj-pic" />
                     <div>
-                      <h3 className={`${T_H3} font-semibold`}>{r.titre}</h3>
+                      <Titre niveau={3} texte={r.titre} />
                       <p>{r.texte}</p>
                     </div>
                   </li>
@@ -228,11 +242,11 @@ export function PageRejoindre({ presence }: { presence: ReadonlyArray<PresenceRe
 
         <section className="bg-sand py-8 sm:py-10">
           <Container>
-            <h2 className={TITRE_2}>Votre liberté, votre statut</h2>
+            <Titre niveau={2} large texte={{ avant: "Votre liberté, ", accent: "votre statut" }} />
             <ul className="rj-grille rj-grille--2">
               {LIBERTE.map((l) => (
                 <li key={l.titre} className="rj-carte">
-                  <h3 className={`${T_H3} font-semibold`}>{l.titre}</h3>
+                  <Titre niveau={3} texte={l.titre} />
                   <p>{l.texte}</p>
                 </li>
               ))}
@@ -242,16 +256,23 @@ export function PageRejoindre({ presence }: { presence: ReadonlyArray<PresenceRe
 
         <section className="py-8 sm:py-10" aria-labelledby="rejoindre-faq-titre">
           <Container className="max-w-4xl">
-            <h2 id="rejoindre-faq-titre" className={`text-fg mb-4 ${T_H2} font-semibold`}>
-              Questions fréquentes
-            </h2>
+            <Titre
+              id="rejoindre-faq-titre"
+              niveau={2}
+              large
+              texte={{ avant: "Questions ", accent: "fréquentes" }}
+            />
             <FaqListe id="faq-rejoindre" questions={QUESTIONS} />
           </Container>
         </section>
 
         <section className="bg-sand py-8 sm:py-10">
           <Container className="max-w-4xl">
-            <h2 className={TITRE_2}>Prêt à nous rejoindre ?</h2>
+            <Titre
+              niveau={2}
+              large
+              texte={{ avant: "Prêt à ", accent: "nous rejoindre", apres: " ?" }}
+            />
             <p className="mt-4 flex flex-wrap gap-3">
               <Link href={RESERVATION_REJOINDRE as never} className={BOUTON_PLEIN}>
                 {CTA}
