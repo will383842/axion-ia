@@ -316,3 +316,28 @@ describe("publication automatique et fait démenti (AUD-L7b)", () => {
     expect(prisma.contentGenJob.updateMany).not.toHaveBeenCalledWith(retenue);
   });
 });
+
+describe("publication : offre « Journée IA » (charge utile d'une campagne à titres)", () => {
+  it("approbation automatique sans relecteur : retour en relecture, aucun article", async () => {
+    readConfigMock.mockImplementation(async (k: string, def: unknown) =>
+      k === "policies" ? { publicationSansRelectureAutorisee: true } : def,
+    );
+    reviewFindMock.mockResolvedValue({
+      ...revueApprouvee,
+      reviewedBy: null,
+      reviewedAt: null,
+      job: {
+        ...revueApprouvee.job,
+        campaignId: null,
+        inputPayload: { title: "Titre", offre: "Journée IA" },
+      },
+    });
+    await (
+      await processeur()
+    )(JOB());
+    expect(articleCreateMock).not.toHaveBeenCalled();
+    expect(cgUpdateMock).not.toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ status: "published" }) }),
+    );
+  });
+});

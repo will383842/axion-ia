@@ -1,6 +1,7 @@
 /**
  * Espace client : ouvrir ou télécharger une pièce (ADR 0086, lots L7 et L9). Toute la décision est dans
- * `servirPiece`. Hors périmètre, hors rôle, annulée, mal formée ou absente : le même 404, octet pour octet.
+ * `servirPiece`. Hors périmètre, hors rôle, annulée, mal formée ou absente : le même 404, octet pour octet,
+ * aux couleurs de l'espace.
  *
  * Base en panne : l'écran d'échec, pour qui présente un cookie de session bien formé. Aux autres, le 404
  * d'un espace éteint : la panne ne révèle pas que l'espace existe.
@@ -19,6 +20,7 @@ import { aFormeDeJeton } from "@/server/espace-client/acces/regles";
 import { lireSession, type MembreConnecte } from "@/server/espace-client/acces/session";
 import { lireInterrupteur } from "@/server/espace-client/interrupteur";
 import { CHEMIN_DOCUMENTS_ECHEC } from "@/server/espace-client/lecture/types";
+import { HTML_PIECE_INTROUVABLE } from "@/server/espace-client/pieces/introuvable";
 import { servirPiece } from "@/server/espace-client/pieces/servir";
 import {
   CHEMIN_DEMANDER,
@@ -56,9 +58,9 @@ export async function GET(
     disposition: dispositionDemandee(requete.url),
   });
   if (r.etat === "introuvable") {
-    return new NextResponse("not found", {
+    return new NextResponse(HTML_PIECE_INTROUVABLE, {
       status: 404,
-      headers: { ...ENTETES_ESPACE_CLIENT, "Content-Type": "text/plain; charset=utf-8" },
+      headers: { ...ENTETES_ESPACE_CLIENT, "Content-Type": "text/html; charset=utf-8" },
     });
   }
   if (r.etat === "echec") return versPage(CHEMIN_DOCUMENTS_ECHEC);

@@ -9,6 +9,7 @@ const relecture = vi.fn(() => true);
 const revalidatePath = vi.fn();
 
 vi.mock("../campagnes.css", () => ({}));
+vi.mock("../titres.css", () => ({}));
 const rafraichirCompteurs = vi.fn();
 vi.mock("@/features/console-contenus/contrat-serveur", () => ({
   Cadre: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
@@ -20,14 +21,25 @@ vi.mock("next/navigation", () => ({
     throw new Error(`NEXT_REDIRECT:${url}`);
   },
 }));
-vi.mock("@/auth", () => ({ auth: async () => ({ user: { role: role() } }) }));
+vi.mock("@/auth", () => ({ auth: async () => ({ user: { id: "u1", role: role() } }) }));
 vi.mock("next/cache", () => ({
   revalidatePath: (...a: unknown[]) => revalidatePath(...a),
   unstable_cache: (f: unknown) => f,
 }));
-vi.mock("@/lib/redis", () => ({ redis: { set: async () => "OK" } }));
+const saisies = new Map<string, string>();
+vi.mock("@/lib/redis", () => ({
+  redis: { set: async () => "OK", get: async (cle: string) => saisies.get(cle) ?? null },
+}));
+const temoins = new Map<string, string>();
+vi.mock("next/headers", () => ({
+  cookies: async () => ({
+    set: (nom: string, valeur: string) => void temoins.set(nom, valeur),
+    get: (nom: string) => (temoins.has(nom) ? { value: temoins.get(nom) } : undefined),
+  }),
+}));
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 const lancement = vi.fn();
+const liste = vi.fn(() => ({ rows: [] as unknown[] }));
 vi.mock("../lire-lancer", () => ({ lireLancement: (...a: unknown[]) => lancement(...a) }));
 vi.mock("../lire-nouvelle", () => ({
   regionsAvecVilles: () => [{ slug: "bretagne", nom: "Bretagne", villes: 5 }],
@@ -47,10 +59,11 @@ vi.mock("@/server/actions/content-gen/coverage", () => ({
   launchCampaign: async () => undefined,
   pauseCampaign: (...a: unknown[]) => pause(...a),
   resumeCampaign: (...a: unknown[]) => reprise(...a),
-  listCampaigns: async () => ({ rows: [] }),
+  listCampaigns: async () => liste(),
 }));
 
 import { Cartes, groupeDe, trierEnGroupes, type Campagne } from "../Cartes";
+import { garderSaisieNavigateur } from "../garde-saisie";
 import type { StatsCampagne } from "../lire-stats";
 import { mettreEnPause, reprendre } from "../actions";
 import PageCampagnes from "@/app/[locale]/(console-contenus)/[adminPrefix]/contenus/campagnes/page";
@@ -547,6 +560,116 @@ describe("page", () => {
     );
     expect(screen.getByRole("alert").textContent).toContain("Choisissez un thème");
     expect(screen.queryByRole("heading", { name: "Récapitulatif" })).toBeNull();
+  });
+
+  it("Journée IA : la liste des sujets est montrée, l'erreur est dans la section visée", async () => {
+    role.mockReturnValue("admin");
+    render(
+      await PageCampagnes({
+        params,
+        searchParams: Promise.resolve({
+          nouvelle: "1",
+          recap: "1",
+          theme: "offre:journee-ia",
+          famille: "guides",
+          debut: "2026-12-28",
+          erreur: "Refus d'essai.",
+        }),
+      }),
+    );
+    expect(screen.getByRole("heading", { name: "Vos sujets" })).toBeTruthy();
+    expect(document.getElementById("nouvelle")!.textContent).toContain("Refus d'essai.");
+  });
+
+  it("après un refus : la page rend les titres tapés, et le formulaire les fait suivre", async () => {
+    role.mockReturnValue("admin");
+    saisies.set("f156:saisie:u1:nouvelle", "Mon titre tapé avant le refus");
+    render(
+      await PageCampagnes({
+        params,
+        searchParams: Promise.resolve({
+          nouvelle: "1",
+          recap: "1",
+          theme: "offre:journee-ia",
+          famille: "guides",
+          debut: "2026-12-28",
+          saisie: "1",
+        }),
+      }),
+    );
+    expect(screen.getByLabelText("Sujets des articles, un titre par ligne")).toHaveProperty(
+      "value",
+      "Mon titre tapé avant le refus",
+    );
+    expect(document.querySelector('input[name="saisie"]')).toBeTruthy();
+    saisies.clear();
+  });
+
+  it.each([
+    ["1", "Redis"],
+    ["navigateur", "témoin, Redis en panne"],
+  ])("après un refus au lancement : les titres tapés reviennent (%s, %s)", async (garde) => {
+    role.mockReturnValue("admin");
+    const id = "cabc0000000000000000000001";
+    const tape = "Mon titre tapé avant le refus au lancement";
+    if (garde === "1") saisies.set(`f156:saisie:u1:${id}`, tape);
+    else await garderSaisieNavigateur("u1", id, tape);
+    lancement.mockResolvedValueOnce({
+      ok: false,
+      message: "Refus d'essai.",
+      titres: {
+        id,
+        titres: ["Le titre enregistré"],
+        problemes: [],
+        modifiable: true,
+        coutEstimeUsd: 2,
+      },
+    });
+    render(
+      await PageCampagnes({
+        params,
+        searchParams: Promise.resolve({ lancer: id, saisie: garde }),
+      }),
+    );
+    expect(screen.getByLabelText("Sujets des articles, un titre par ligne")).toHaveProperty(
+      "value",
+      tape,
+    );
+    saisies.clear();
+    temoins.clear();
+  });
+
+  it("rôle qui ne peut pas lire les campagnes : un message, pas une page d'erreur", async () => {
+    role.mockReturnValue("reader");
+    liste.mockImplementationOnce(() => {
+      throw new Error("forbidden");
+    });
+    render(await PageCampagnes({ params }));
+    expect(screen.getByText("Votre rôle ne permet pas de voir les campagnes.")).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "+ Nouvelle campagne" })).toBeNull();
+  });
+
+  it("toute autre panne de lecture remonte", async () => {
+    role.mockReturnValue("admin");
+    liste.mockImplementationOnce(() => {
+      throw new Error("base coupée");
+    });
+    await expect(PageCampagnes({ params })).rejects.toThrow("base coupée");
+  });
+
+  it("?lancer= : « Fait » est dit dans la section visée", async () => {
+    role.mockReturnValue("admin");
+    lancement.mockResolvedValue({ ok: false, message: "Plafond épuisé." });
+    render(
+      await PageCampagnes({
+        params,
+        searchParams: Promise.resolve({
+          lancer: "cabc0000000000000000000001",
+          fait: "Titres enregistrés.",
+        }),
+      }),
+    );
+    expect(document.getElementById("lancer")!.textContent).toContain("Titres enregistrés.");
   });
 
   it("affiche le message d'erreur reçu et la note sur la pastille", async () => {
