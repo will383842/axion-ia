@@ -22,6 +22,8 @@ interface AdminConfirmDialogProps {
    * chaîne pour activer le bouton confirm (ex. "SUPPRIMER").
    */
   requireTypeToConfirm?: string;
+  /** Remplace la classe du bouton de confirmation, pour ce seul appel. */
+  confirmClassName?: string;
   onConfirm: () => void | Promise<void>;
 }
 
@@ -34,6 +36,7 @@ export function AdminConfirmDialog({
   confirmLabel,
   cancelLabel = "Annuler",
   requireTypeToConfirm,
+  confirmClassName,
   onConfirm,
 }: AdminConfirmDialogProps): React.ReactElement | null {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
@@ -127,7 +130,7 @@ export function AdminConfirmDialog({
           type="button"
           onClick={() => void handleConfirm()}
           disabled={!canConfirm}
-          className={destructive ? "admin-button-refuse" : "admin-button"}
+          className={confirmClassName ?? (destructive ? "admin-button-refuse" : "admin-button")}
           aria-busy={pending}
         >
           {pending ? "Patientez…" : (confirmLabel ?? (destructive ? "Supprimer" : "Confirmer"))}

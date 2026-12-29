@@ -74,7 +74,7 @@ export interface PrestationResumee {
 export type FamilleDocument = "devis" | "conventions" | "factures" | "attestations" | "livrables";
 
 export type EtatDocument =
-  "a_signer" | "signe" | "signee" | "a_regler" | "reglee" | "nouveau" | "facture_opco";
+  "a_signer" | "signe" | "signee" | "a_regler" | "reglee" | "nouveau" | "facture_opco" | "refuse";
 
 export interface DocumentClient {
   readonly cle: string;

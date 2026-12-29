@@ -813,8 +813,14 @@ export default async function FicheClient360Page({ params, searchParams }: PageP
                     className="mt-[var(--space-admin-1)]"
                   >
                     <input type="hidden" name="clientId" value={client.id} />
-                    <AdminButton type="submit" variant="secondary">
-                      Rafraîchir depuis l&apos;INSEE
+                    <AdminButton
+                      type="submit"
+                      variant="secondary"
+                      className="admin-bouton-multiligne"
+                    >
+                      <span className="py-[var(--space-admin-1)]">
+                        Rafraîchir depuis l&apos;INSEE
+                      </span>
                     </AdminButton>
                   </form>
                 ) : null}
