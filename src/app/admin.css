@@ -3701,3 +3701,9 @@ a.admin-card-inline {
     background-color: var(--fond-section-blanc);
   }
 }
+
+/* Les libellés « sr-only » des tableaux sont en position absolue : sans ce repère ils
+   échappent au défilement du tableau et élargissent toute la page sur téléphone. */
+.admin-table-wrapper {
+  position: relative;
+}
