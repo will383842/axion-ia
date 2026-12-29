@@ -289,6 +289,7 @@ export async function ListeCandidatsApporteurs({
               doublons: seulementDoublons ? "1" : null,
             })}
             aria-current={seulementTests ? "true" : undefined}
+            {...(dessin ? { className: "inline-flex min-h-[44px] items-center" } : {})}
           >
             <AdminBadge tone={seulementTests ? "warning" : "outline"}>
               Tests ({liste.nombreTests})
@@ -302,6 +303,7 @@ export async function ListeCandidatsApporteurs({
               doublons: seulementDoublons ? null : "1",
             })}
             aria-current={seulementDoublons ? "true" : undefined}
+            {...(dessin ? { className: "inline-flex min-h-[44px] items-center" } : {})}
           >
             <AdminBadge tone={seulementDoublons ? "warning" : "outline"}>
               Doublons ({liste.nombreDoublons})

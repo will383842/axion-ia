@@ -99,10 +99,12 @@ export function TunnelDessin({
                     {m.total === null ? "non mesuré" : m.total.toLocaleString("fr-FR")}
                   </span>
                 </span>
-                <span className="ml-auto w-[70px] text-right font-semibold">
+                <span
+                  className={`ml-auto w-[70px] text-right font-semibold ${part === null ? "max-sm:hidden" : ""}`}
+                >
                   {part === null ? "" : `${part} %`}
                 </span>
-                <span className="w-[90px] text-right text-[color:var(--cd-doux)]">
+                <span className="w-[90px] text-right text-[color:var(--cd-doux)] max-sm:ml-auto">
                   {cout === null ? "—" : euros(cout)}
                 </span>
               </li>

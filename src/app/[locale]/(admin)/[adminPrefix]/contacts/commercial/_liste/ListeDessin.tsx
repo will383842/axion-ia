@@ -136,14 +136,19 @@ export function ListeDessin({
             <span aria-hidden="true">
               <Avatar nom={l.nom} />
             </span>
-            <div className="min-w-0 flex-1 basis-[200px]">{personne}</div>
-            <div className="flex items-center gap-3">
+            {/* L'adresse se lit en entier : la boîte de hauteur fixe du tableau est libérée. */}
+            <div className="min-w-0 flex-1 basis-[180px] [&_.truncate]:[overflow-wrap:anywhere] [&_.truncate]:whitespace-normal [&>div]:h-auto [&>div]:min-h-11">
+              {personne}
+            </div>
+            <div className="flex shrink-0 items-center gap-3 whitespace-nowrap [&_.admin-badge]:inline-flex [&_.admin-badge]:items-center">
               <Avancement onglet={l.onglet} />
               {etape}
             </div>
-            <div className="basis-[130px]">{date}</div>
-            <div className="basis-[170px] max-lg:basis-auto">{message}</div>
-            <div className="ml-auto">{action}</div>
+            <div className="shrink-0">{date}</div>
+            <div className="ml-auto shrink-0">{action}</div>
+            <div className="min-w-0 basis-full sm:pl-[100px] [&_button[aria-expanded]]:max-w-full">
+              {message}
+            </div>
           </li>
         );
       })}
