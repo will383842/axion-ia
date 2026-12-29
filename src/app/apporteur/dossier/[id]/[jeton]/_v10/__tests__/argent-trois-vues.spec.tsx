@@ -1,6 +1,7 @@
 // Lot 0-F : un même jeu (montants inventés), lu par les VRAIES lectures des trois écrans (espace actuel,
 // nouvel espace, console) sur une base factice en mémoire. Chaque montant montré est comparé à ce qu'il
 // devrait être ; les différences connues sont listées dans `ecarts-argent-attendus.ts`.
+import { TEXTES_VERSEMENTS_V10 as V } from "../textes-v10/versements";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
@@ -287,7 +288,10 @@ async function relever(nom: NomCasArgent): Promise<Releve> {
     ? uniques([c.virement.ht, ...(c.virement.tva ? [c.virement.tva, c.virement.ttc] : [])])
     : [];
   const virementAncien = section(ancien, 'aria-labelledby="virement"');
-  const virementNouveau = section(nouveau, 'aria-label="Prochain versement"');
+  // Le bloc de tête (montant du mois) précède les onglets ; ce qu'il contient suit, dans sa propre section.
+  const teteNouveau = section(nouveau, 'aria-label="Prochain versement"');
+  const contenuNouveau = section(nouveau, `aria-label="${V.contenu}"`);
+  const virementNouveau = teteNouveau + contenuNouveau;
   note("ancien", "virement", uniques(montants(virementAncien)), attenduVirement);
   note("nouveau", "virement", uniques(montants(virementNouveau)), attenduVirement);
 
@@ -299,10 +303,12 @@ async function relever(nom: NomCasArgent): Promise<Releve> {
       "lignes",
       tries(
         montants(
-          sans(nouveau, virementNouveau, section(nouveau, 'aria-labelledby="comment"')).replace(
-            /<details[\s\S]*?<\/details>/g,
-            "",
-          ),
+          sans(
+            nouveau,
+            teteNouveau,
+            contenuNouveau,
+            section(nouveau, 'aria-labelledby="comment"'),
+          ).replace(/<details[\s\S]*?<\/details>/g, ""),
         ),
       ),
       tries(c.lignes),

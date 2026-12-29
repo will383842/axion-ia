@@ -18,7 +18,7 @@ import type { Fond } from "./blocs/Bloc";
 import { BoutonPrincipal } from "./blocs/BoutonPrincipal";
 import { DateCalendrier } from "./blocs/DateCalendrier";
 import { Montant } from "./blocs/Montant";
-import { Pieces, Vitrine } from "./blocs/dessins";
+import { Cible, Pieces, Vitrine } from "./blocs/dessins";
 import { EtatVide } from "./blocs/EtatVide";
 import { ChiffreProchainVersement } from "./commissions/ChiffreProchainVersement";
 import type { ChallengesDesCommissions } from "./commissions/lecture-challenges";
@@ -170,9 +170,18 @@ export function VueMesCommissionsV10({
     habille ? (
       <section className="mt-4" aria-labelledby={id}>
         <div className="sb-bloc" data-fond={fond}>
-          <h2 id={id} className="font-extrabold">
-            {titre}
-          </h2>
+          {id === "verse" ? (
+            <div data-fond="vert" className="sb-bloc flex-row! items-center gap-4!">
+              <Cible />
+              <h2 id={id} className="font-extrabold">
+                {titre}
+              </h2>
+            </div>
+          ) : (
+            <h2 id={id} className="font-extrabold">
+              {titre}
+            </h2>
+          )}
           {enfants}
         </div>
       </section>
@@ -218,45 +227,60 @@ export function VueMesCommissionsV10({
   // ses pièces, ses relevés, la grille et le retour à l'accueil, comme l'espace actuel.
   const resilie = !sousContrat && !estConsole(contexte);
 
+  // Le bloc d'argent porte le titre de la page et passe avant les onglets, comme sur la maquette.
+  const titreEnTete = Boolean(habille && tete);
+  const blocDeTete =
+    habille && tete ? (
+      <div className="sb-bloc sb-tete min-h-[9rem]" data-fond="encre">
+        <Pieces />
+        {titreEnTete ? (
+          <h1 className="sb-titre-page">
+            {T.titre.slice(0, T.titre.lastIndexOf(" ") + 1)}
+            <em data-accent="">{T.titre.slice(T.titre.lastIndexOf(" ") + 1)}</em>
+          </h1>
+        ) : null}
+        {"phrase" in tete ? (
+          <p className="font-bold">{tete.phrase}</p>
+        ) : (
+          <div data-prochain-versement="" className="sb-tete-bas">
+            <div className="min-w-0">
+              <p className="font-bold">{T.prochainVersement}</p>
+              {tete.htCents === null ? (
+                <p className="text-[22px] font-extrabold">{A.montantEnVerification}</p>
+              ) : (
+                <p>
+                  <Montant taille="geant" texte={euros(tete.htCents)} unite={T.hors} />
+                </p>
+              )}
+            </div>
+            {feuille ? (
+              <DateCalendrier entete={ACC.auPlusTardLe} jour={feuille.jour} mois={feuille.mois} />
+            ) : (
+              <p className="max-w-[28ch]">{tete.quand}</p>
+            )}
+          </div>
+        )}
+      </div>
+    ) : null;
+
   const contenu = (
     <>
+      {titreEnTete ? (
+        <section className="mt-4" aria-label={T.prochainVersement}>
+          {blocDeTete}
+        </section>
+      ) : null}
       {resilie ? <RetourAccueil contexte={contexte} /> : null}
       {sousContrat || estConsole(contexte) ? <SousOngletsCommissions contexte={contexte} /> : null}
       <p className="text-fg-soft mt-3 text-[18px]">{T.sousTitre}</p>
       {vue.tronque ? <p className="mt-3 text-[18px] font-bold">{T.listeCoupee}</p> : null}
 
       {habille && (tete || vue.virements.length > 0) ? (
-        <section className="mt-4 grid gap-4" aria-label={T.prochainVersement}>
-          {tete ? (
-            <div className="sb-bloc sb-tete min-h-[9rem]" data-fond="encre">
-              <Pieces />
-              {"phrase" in tete ? (
-                <p className="font-bold">{tete.phrase}</p>
-              ) : (
-                <div data-prochain-versement="" className="sb-tete-bas">
-                  <div className="min-w-0">
-                    <p className="font-bold">{T.prochainVersement}</p>
-                    {tete.htCents === null ? (
-                      <p className="text-[22px] font-extrabold">{A.montantEnVerification}</p>
-                    ) : (
-                      <p>
-                        <Montant taille="geant" texte={euros(tete.htCents)} unite={T.hors} />
-                      </p>
-                    )}
-                  </div>
-                  {feuille ? (
-                    <DateCalendrier
-                      entete={ACC.auPlusTardLe}
-                      jour={feuille.jour}
-                      mois={feuille.mois}
-                    />
-                  ) : (
-                    <p className="max-w-[28ch]">{tete.quand}</p>
-                  )}
-                </div>
-              )}
-            </div>
-          ) : null}
+        <section
+          className="mt-4 grid gap-4"
+          aria-label={titreEnTete ? V.contenu : T.prochainVersement}
+        >
+          {titreEnTete ? null : blocDeTete}
           {vue.virements.length > 0 ? (
             <div className="sb-bloc" data-fond="safran">
               {vue.versementMensuel?.resume.map((l) => (
@@ -453,6 +477,7 @@ export function VueMesCommissionsV10({
       titre={T.titre}
       contexte={contexte}
       sousOngletsParLaVue
+      titreDansLaVue={titreEnTete}
       // Sans montant en tête (rien à venir), le titre prend le bandeau ; sinon le bloc d'argent suffit.
       {...(habille && tete
         ? {}

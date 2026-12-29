@@ -252,3 +252,14 @@ export function Loupe({ className = "w-24 shrink-0" }: Props) {
     </svg>
   );
 }
+
+/** La cible de « Versé ». */
+export function Cible({ className = "w-24 shrink-0" }: Props) {
+  return (
+    <svg viewBox="0 0 120 120" className={className} aria-hidden focusable={false}>
+      <circle cx="60" cy="60" r="56" fill="none" stroke={C.safran} strokeWidth="8" />
+      <circle cx="60" cy="60" r="36" fill="none" stroke={C.vertClair} strokeWidth="10" />
+      <circle cx="60" cy="60" r="14" fill={C.safran} />
+    </svg>
+  );
+}
