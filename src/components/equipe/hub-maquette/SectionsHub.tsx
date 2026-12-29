@@ -113,6 +113,7 @@ export function HeroHub({
   libelleAppel = HUB_TYPE_APPEL_BOUTON,
   libelleCarte = HUB_TYPE_CARTE_BOUTON,
   cacherPrestations = false,
+  appelPlein = false,
 }: {
   ariane: ReactNode;
   idTitre?: string;
@@ -127,10 +128,12 @@ export function HeroHub({
   libelleAppel?: string;
   libelleCarte?: string;
   cacherPrestations?: boolean;
+  /** Bouton d'appel plein (brique), comme l'accueil ; sinon en contour. */
+  appelPlein?: boolean;
 }) {
   const d = decouperTitre(titre, motAccent);
   const maj = majIso ? new Date(`${majIso}T00:00:00Z`) : null;
-  const classeAppel = `btn btn-s ${appelPlausible ?? ""}`.trim();
+  const classeAppel = `btn ${appelPlein ? "btn-p" : "btn-s"} ${appelPlausible ?? ""}`.trim();
   return (
     <section className="hero" aria-labelledby={idTitre}>
       <div className="w">

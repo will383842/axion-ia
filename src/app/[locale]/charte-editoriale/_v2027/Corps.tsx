@@ -4,6 +4,7 @@
  * CSS : `public/refonte/pages/methodo-transparence.css` (héros, trio, pied : commun aux pages de confiance) et
  * `public/refonte/pages/charte-corrections.css` (sections propres), fichiers statiques sous `.p27`.
  */
+import { BandeauNuit } from "@/components/pages-2027/socle/BandeauNuit";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -216,11 +217,8 @@ export function CorpsCharte2027() {
       </Section>
 
       {/* 9. Dernier écran */}
-      <Section fond="mocha" id="contact-final" etiquette="t-final">
-        <Titre niveau={2} id="t-final" large texte={FIN.titre} />
-        <div className="mt-actions">
-          <BoutonAppel depuis="charte-editoriale" micro />
-        </div>
+      <BandeauNuit id="contact-final" titre={FIN.titre}>
+        <BoutonAppel depuis="charte-editoriale" micro />
         <p className="mt-fin-q">
           Une question ?{" "}
           <Link className="mt-lien" href={FIN.contact.href} prefetch={false}>
@@ -228,7 +226,7 @@ export function CorpsCharte2027() {
           </Link>
           .
         </p>
-      </Section>
+      </BandeauNuit>
       <PiedProduction iso={DATE_MAJ_ISO} lisible={DATE_MAJ_LISIBLE} />
     </CadrePage2027>
   );

@@ -134,7 +134,7 @@
 @media(min-width:900px){.p27 .fm-fiche .in{grid-template-columns:1.15fr .85fr}}
 .p27 .fm-fiche .h1{font-size:clamp(2.4rem,.6rem + 8.4vw,4.8rem);max-width:13ch}
 .p27 .fm-fiche .appui{font:600 clamp(1.15rem,1rem + .8vw,1.5rem)/1.3 var(--font-sans);margin-top:var(--s-4);max-width:28ch;color:var(--color-fg-soft)}
-.p27 .fm-fil{display:flex;flex-wrap:wrap;gap:6px;font:600 .9375rem/1.3 var(--font-sans);color:var(--color-fg-soft);margin-bottom:var(--s-5)}
+.p27 .fm-fil{display:flex;flex-wrap:wrap;gap:6px;font:600 1rem/1.3 var(--font-sans);color:var(--color-fg-soft);margin-bottom:var(--s-5)}
 .p27 .fm-fil a{text-decoration:underline;text-underline-offset:3px;min-height:24px;display:inline-flex;align-items:center}
 .p27 .fm-pills{display:flex;flex-wrap:wrap;gap:var(--s-2);margin-top:var(--s-5)}
 .p27 .fm-pills i{font-style:normal;font:800 .875rem/1 var(--font-sans);padding:9px 14px;border-radius:999px;background:var(--color-ink);color:var(--color-paper)}
@@ -351,7 +351,7 @@
 .p27 .au-form .l-court{display:none}
 @media(max-width:359px){.p27 .au-form .l-long{display:none}.p27 .au-form .l-court{display:inline}.p27 .au-form .btn-p{justify-self:stretch;justify-content:center;white-space:nowrap}}
 @media (max-width:1100px),(pointer:coarse) and (max-width:1280px){.p27 .fm-fil li{min-height:44px}.p27 .fm-fil a{min-height:44px;display:inline-flex;align-items:center}.p27 .fm-maj,.p27 .fm-maj *,.p27 .micro,.p27 .au-rgpd,.p27 .au-rgpd *,.p27 .au-form small{font-size:1rem}.p27 .au-rgpd label{min-height:48px}.p27 .fm-pills li,.p27 .fm-plus dt,.p27 .fm-plus dd{font-size:1rem!important}}
-.p27 #hero-heading{font-size:clamp(2.5rem,1rem + 4.4vw,4.75rem);line-height:1;letter-spacing:-.05em;max-width:15ch;text-wrap:balance}
+.p27 #hero-heading{font-size:var(--fs-h1);line-height:1;letter-spacing:-.05em;max-width:15ch;text-wrap:balance}
 .p27 p,.p27 li{text-wrap:pretty}
 .p27 h2,.p27 h3,.p27 .h2{text-wrap:balance}
 .p27 .h2l-vis{position:relative;margin:0;width:100%;max-width:580px;justify-self:end;align-self:center}
@@ -409,3 +409,5 @@
   .p27 .au-p { min-height: 168px; }
   .p27 .au-p .t { padding-right: 56px; }
 }
+/* Titre : même nombre de lignes avant et après l'arrivée de la police (aucun décalage au chargement). */
+@media (max-width:767px){.p27 #hero-heading{max-width:none}}
