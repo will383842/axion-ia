@@ -49,7 +49,7 @@ function lienPiece(ctx: ContexteEspace, numero: string, libelle: string) {
 }
 
 /** `gele` : changement de compte en cours ou illisible, aucune date de versement. */
-function Ligne({ c, gele }: { c: CommissionVue; gele: boolean }) {
+function Ligne({ c, gele, auDix }: { c: CommissionVue; gele: boolean; auDix?: boolean }) {
   const texte = texteEtat(c.etat, {
     facture: c.numeroFacture,
     factureLe: c.factureLe ? date(c.factureLe) : null,
@@ -59,6 +59,7 @@ function Ligne({ c, gele }: { c: CommissionVue; gele: boolean }) {
     avoir: c.numeroAvoir,
     montant: c.montantCents !== null ? euros(c.montantCents) : null,
     piecesAttendues: c.piecesAttendues,
+    auDix,
   });
   if (!texte) return null;
   const reprise = c.etat === "reprise_a_deduire" || c.etat === "reprise_deduite";
@@ -191,7 +192,12 @@ export function VueMesCommissions({
                 {e.commissions.length > 0 ? (
                   <ul>
                     {e.commissions.map((c) => (
-                      <Ligne key={c.cle} c={c} gele={gele || illisible} />
+                      <Ligne
+                        key={c.cle}
+                        c={c}
+                        gele={gele || illisible}
+                        auDix={!!vue.versementMensuel?.auDix}
+                      />
                     ))}
                   </ul>
                 ) : null}
@@ -219,7 +225,7 @@ export function VueMesCommissions({
                   </p>
                 ) : (
                   <ul>
-                    <Ligne c={c} gele={gele || illisible} />
+                    <Ligne c={c} gele={gele || illisible} auDix={!!vue.versementMensuel?.auDix} />
                   </ul>
                 )}
               </li>

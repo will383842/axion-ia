@@ -16938,6 +16938,8 @@ model ApporteurMessageRecu {
   /// « Répondu » : posé à la main dans la console ; NULL = pas encore répondu.
   traiteAt          DateTime? @map("traite_at") @db.Timestamptz(3)
   traitePar         String?   @map("traite_par") @db.Uuid
+  /// `email`, `telephone` ou `sans_reponse_a_donner` ; NULL = moyen non noté.
+  traiteMode        String?   @map("traite_mode") @db.VarChar(30)
 
   @@index([apporteurId, receivedAt])
   @@index([fromEmailHash])

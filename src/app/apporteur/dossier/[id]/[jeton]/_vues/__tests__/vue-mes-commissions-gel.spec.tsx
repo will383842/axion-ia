@@ -95,7 +95,7 @@ describe("espace actuel, « Mes commissions » et virements gelés", () => {
   it("sans gel : le résumé, la date et les délais sont là", () => {
     const t = rendre(vue());
     expect(t).toContain("10 janvier");
-    expect(t).toContain("30 jours après sa réception");
+    expect(t).toContain("le 10 du mois qui suit sa réception");
     expect(t).not.toContain(PHRASE);
   });
 
@@ -105,7 +105,7 @@ describe("espace actuel, « Mes commissions » et virements gelés", () => {
       const t = rendre({ ...vue(), virementsGeles });
       expect(t).toContain(PHRASE);
       expect(t).not.toContain("10 janvier");
-      expect(t).not.toContain("30 jours après sa réception");
+      expect(t).not.toContain("le 10 du mois qui suit sa réception");
       expect(t).not.toContain("Versement au plus tard");
       expect(t).not.toContain("Montant net, après déduction");
       // La commission reste, et sa facture reste téléchargeable.
@@ -128,7 +128,7 @@ describe("espace actuel, « Mes commissions » et virements gelés", () => {
     expect(t).toContain(INDISPONIBLE);
     expect(t).not.toContain(PHRASE);
     expect(t).not.toContain("10 janvier");
-    expect(t).not.toContain("30 jours après sa réception");
+    expect(t).not.toContain("le 10 du mois qui suit sa réception");
     expect(t).toContain("Commission : 500,00 €");
   });
 });
