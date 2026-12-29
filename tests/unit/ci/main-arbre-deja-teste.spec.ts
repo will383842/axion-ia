@@ -145,6 +145,16 @@ describe("deja-teste : la preuve par l'arbre", () => {
     expect(lecturesDesRuns(r)).toBe(1);
   });
 
+  it("arbre différent, puis une CI annulée de la même tête : la raison écrite reste l'arbre", () => {
+    const annulee = { id: 78, status: "completed" };
+    const r = joue({
+      arbreTeste: AUTRE,
+      runs: { workflow_runs: [...CI_FINIE.workflow_runs, annulee] },
+    });
+    expect(r.sorties.a_tester).toBe("true");
+    expect(r.journal).toContain("Essai 1/3 : arbre différent (CI 77).");
+  });
+
   it.each(["schedule", "workflow_dispatch"])(
     "%s : règle d'avant, aucune preuve par l'arbre",
     (event) => {

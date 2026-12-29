@@ -112,7 +112,7 @@ jobs:
                     teste=$(timeout 30 gh api "${depot}/git/commits/${commit}" --jq '.tree.sha') || teste=""
                     [[ "${teste}" =~ ${hexa} ]] || { raison="arbre testé illisible (job ${job})"; break; }
                     # Arbre lu et différent (main a avancé) : réponse sûre, réessayer ne sert à rien.
-                    [ "${teste}" = "${arbre}" ] || { raison="arbre différent (CI ${run})"; sur=oui; break; }
+                    [ "${teste}" = "${arbre}" ] || { sur="arbre différent (CI ${run})"; break; }
                     vu="${commit}"
                   fi
                   prouves=$((prouves + 1))
@@ -122,7 +122,7 @@ jobs:
                 fi
               done
             done
-            echo "Essai ${essai}/3 : ${raison}."
+            echo "Essai ${essai}/3 : ${sur:-${raison}}."
             [ -z "${sur}" ] || break
             [ "${essai}" -eq 3 ] || sleep "${PAUSE_RELECTURE_S:-30}"
           done
