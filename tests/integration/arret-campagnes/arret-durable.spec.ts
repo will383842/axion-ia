@@ -364,6 +364,34 @@ describe("console : campagne annulée ou archivée", () => {
     expect(await enFile(libre)).toBe(true);
   });
 
+  it("campagne supprimée : « Relancer tous les échecs » ne paie pas ses échecs détachés", async () => {
+    // La suppression a détaché le job (campagne nulle) : seule sa charge dit d'où il vient.
+    const detache = await job(null, { status: "failed" });
+    await prisma.contentGenJob.update({
+      where: { id: detache },
+      data: { inputPayload: { campaignName: `${PREFIXE}supprimee`, slotIndex: 1 } },
+    });
+    // Régénération d'un article publié, détachée elle aussi mais demandée à la main.
+    const regen = await job(null, { status: "failed" });
+    await prisma.contentGenJob.update({
+      where: { id: regen },
+      data: { inputPayload: { campaignName: "x", refreshArticleId: "a1" } },
+    });
+    const libre = await job(null, { status: "failed" });
+
+    const r = await retryAllFailed();
+
+    expect(r).toMatchObject({ ok: true, count: 2 });
+    expect(r.message).toContain("1 échec(s) ignoré(s) : leur campagne a été supprimée");
+    expect(await ligne(detache)).toMatchObject({ status: "failed" });
+    expect(await enFile(detache)).toBe(false);
+    expect(await enFile(regen)).toBe(true);
+    expect(await enFile(libre)).toBe(true);
+    // À l'unité, à la main : toujours possible.
+    await retryJob(detache);
+    expect(await enFile(detache)).toBe(true);
+  });
+
   it.each(FERMEES)("%s : la demande de modifications ne change rien", async (arret) => {
     const id = await job(await campagne(arret), { status: "needs_review", sortie: BROUILLON });
     const fiche = await prisma.reviewQueue.create({ data: { jobId: id, status: "pending" } });

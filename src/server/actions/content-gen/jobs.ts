@@ -502,18 +502,40 @@ export async function retryAllFailed(): Promise<ResultatLot> {
       // Les sujets du plan 365 ont leur reprise (cadence de 5 par jour + budget) : jamais en rafale ici.
       NOT: { idempotencyKey: { startsWith: PREFIXE_CLE_PLAN_365 } },
     } as const;
+    // Campagne SUPPRIMÉE : ses jobs sont détachés (campagne nulle), seul `campaignName` dans leur
+    // charge le dit. Jamais relancés en lot (la relance à l'unité reste possible). Une régénération
+    // d'article publié (`refreshArticleId`) a été demandée à la main : elle n'est pas écartée.
+    const detaches = (
+      await prisma.contentGenJob.findMany({
+        where: {
+          ...echecs,
+          campaignId: null,
+          inputPayload: { path: ["campaignName"], string_starts_with: "" },
+        },
+        select: { id: true, inputPayload: true },
+      })
+    )
+      .filter((j) => !(j.inputPayload as { refreshArticleId?: unknown } | null)?.refreshArticleId)
+      .map((j) => j.id);
     // Campagnes annulées ou archivées : écartées dans la requête (ni effacement ni relance), et dites.
     const [fermes, enPause] = await Promise.all([
       prisma.contentGenJob.count({ where: { ...echecs, ...JOB_DE_CAMPAGNE_FERMEE } }),
       prisma.contentGenJob.count({ where: { ...echecs, ...JOB_DE_CAMPAGNE_EN_PAUSE } }),
     ]);
     const mentionIgnores =
+      (detaches.length > 0
+        ? ` ${detaches.length} échec(s) ignoré(s) : leur campagne a été supprimée (relance un par un possible).`
+        : "") +
       (fermes > 0 ? ` ${fermes} échec(s) ignoré(s) : leur campagne est annulée ou archivée.` : "") +
       (enPause > 0
         ? ` ${enPause} échec(s) ignoré(s) : leur campagne est en pause, reprenez-la d'abord.`
         : "");
     const failed = await prisma.contentGenJob.findMany({
-      where: { ...echecs, ...JOB_HORS_CAMPAGNE_ARRETEE },
+      where: {
+        ...echecs,
+        ...JOB_HORS_CAMPAGNE_ARRETEE,
+        ...(detaches.length > 0 ? { id: { notIn: detaches } } : {}),
+      },
       select: {
         id: true,
         contentType: true,
