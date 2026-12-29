@@ -71,6 +71,22 @@ describe("regenerateArticle — sujet et envoi", () => {
     );
   });
 
+  it("campagne en pause : refus clair avant toute écriture", async () => {
+    m.jobFind.mockImplementation(async (a: { where: { id?: string } }) =>
+      a.where.id === "src1"
+        ? { ...jobCampagne({}), campaign: { status: "paused", archivedAt: null } }
+        : null,
+    );
+    const r = await regenerateArticle("art1");
+    expect(r).toMatchObject({
+      ok: false,
+      skippedReason: "campagne_en_pause",
+      message: expect.stringContaining("Reprenez d'abord la campagne"),
+    });
+    expect(m.jobCreate).not.toHaveBeenCalled();
+    expect(m.add).not.toHaveBeenCalled();
+  });
+
   it("campagne avec mot-clé résolu : le refresh le porte dans primaryKeyword", async () => {
     const r = await regenerateArticle("art1");
     expect(r.ok).toBe(true);

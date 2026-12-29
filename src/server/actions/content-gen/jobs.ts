@@ -46,9 +46,12 @@ import { PREFIXE_CLE_PLAN_365 } from "@/server/content-gen/plan-365/plan-365";
 import { CONTENT_TYPE_LABELS_FR, extractJobTitle } from "@/server/content-gen/shared/admin-labels";
 import type { ResultatAction } from "./_roles";
 import {
+  campagneArretee,
   campagneFermee,
+  JOB_DE_CAMPAGNE_EN_PAUSE,
   JOB_DE_CAMPAGNE_FERMEE,
-  JOB_HORS_CAMPAGNE_FERMEE,
+  JOB_HORS_CAMPAGNE_ARRETEE,
+  MESSAGE_CAMPAGNE_EN_PAUSE,
   MESSAGE_CAMPAGNE_FERMEE,
 } from "@/server/content-gen/campaigns/campagne-arretee";
 import { filtreEchecsRecents } from "@/server/content-gen/shared/fenetre-echecs-recents";
@@ -356,6 +359,10 @@ export async function retryJob(id: string): Promise<ResultatAction> {
     if (campagneFermee(dbJob.campaign)) {
       return { ok: false, message: MESSAGE_CAMPAGNE_FERMEE };
     }
+    // En pause : de même, le brouillon reste, et l'on dit de reprendre la campagne.
+    if (dbJob.campaign && campagneArretee(dbJob.campaign)) {
+      return { ok: false, message: MESSAGE_CAMPAGNE_EN_PAUSE };
+    }
     const queue = getContentGenQueue();
     if (!queue) {
       throw new Error(
@@ -496,13 +503,17 @@ export async function retryAllFailed(): Promise<ResultatLot> {
       NOT: { idempotencyKey: { startsWith: PREFIXE_CLE_PLAN_365 } },
     } as const;
     // Campagnes annulées ou archivées : écartées dans la requête (ni effacement ni relance), et dites.
-    const ignores = await prisma.contentGenJob.count({
-      where: { ...echecs, ...JOB_DE_CAMPAGNE_FERMEE },
-    });
+    const [fermes, enPause] = await Promise.all([
+      prisma.contentGenJob.count({ where: { ...echecs, ...JOB_DE_CAMPAGNE_FERMEE } }),
+      prisma.contentGenJob.count({ where: { ...echecs, ...JOB_DE_CAMPAGNE_EN_PAUSE } }),
+    ]);
     const mentionIgnores =
-      ignores > 0 ? ` ${ignores} échec(s) ignoré(s) : leur campagne est annulée ou archivée.` : "";
+      (fermes > 0 ? ` ${fermes} échec(s) ignoré(s) : leur campagne est annulée ou archivée.` : "") +
+      (enPause > 0
+        ? ` ${enPause} échec(s) ignoré(s) : leur campagne est en pause, reprenez-la d'abord.`
+        : "");
     const failed = await prisma.contentGenJob.findMany({
-      where: { ...echecs, ...JOB_HORS_CAMPAGNE_FERMEE },
+      where: { ...echecs, ...JOB_HORS_CAMPAGNE_ARRETEE },
       select: {
         id: true,
         contentType: true,

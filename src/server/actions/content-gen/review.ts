@@ -48,7 +48,9 @@ import {
 import { depenseDuMois, refusDemande } from "@/server/content-gen/quality/demande-humaine";
 import { CREATEUR_DEPOT } from "@/server/content-gen/depot/depot";
 import {
+  campagneArretee,
   campagneFermee,
+  MESSAGE_CAMPAGNE_EN_PAUSE,
   MESSAGE_CAMPAGNE_FERMEE,
 } from "@/server/content-gen/campaigns/campagne-arretee";
 import { estJobEssaiClaude } from "@/server/content-gen/essai-claude";
@@ -1411,10 +1413,14 @@ export async function requestEdits(id: string, comment: string): Promise<Resulta
     });
     if (!review) throw new Error("review_not_found");
     if (review.status !== "pending") return ficheDejaTraitee();
-    if (campagneFermee(review.job.campaign)) {
+    // Fermée ou en pause : refus avant toute écriture (sinon l'article attendrait, hors relecture).
+    if (review.job.campaign && campagneArretee(review.job.campaign)) {
+      const refusCampagne = campagneFermee(review.job.campaign)
+        ? MESSAGE_CAMPAGNE_FERMEE
+        : MESSAGE_CAMPAGNE_EN_PAUSE;
       return {
         ok: false,
-        message: `${MESSAGE_CAMPAGNE_FERMEE} Vous pouvez encore publier ou refuser la fiche.`,
+        message: `${refusCampagne} Vous pouvez encore publier ou refuser la fiche.`,
       };
     }
 

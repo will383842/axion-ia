@@ -3,6 +3,9 @@
  * Ses articles ne sont ni remis en file ni écrits tant qu'elle le reste. Une campagne `completed`
  * n'est PAS arrêtée : ses derniers articles en file restent à écrire.
  *
+ * En PAUSE (ni annulée ni archivée) : la console refuse la relance, la demande de modifications et
+ * la régénération, en disant de reprendre la campagne d'abord. « Publier quand même » reste possible.
+ *
  * Campagne FERMÉE : annulée ou archivée. Elle n'écrit plus RIEN. La console refuse la relance, la
  * demande de modifications, et détache la régénération d'un article publié ; le worker rend à la
  * relecture un article déjà écrit, et clôt les autres (`cancelled`, motif).
@@ -29,12 +32,9 @@ export const JOB_DE_CAMPAGNE_FERMEE = {
   campaign: { is: { OR: [{ status: "cancelled" }, { archivedAt: { not: null } }] } },
 } satisfies Prisma.ContentGenJobWhereInput;
 
-/** Filtre Prisma : les jobs sans campagne, ou d'une campagne qui n'est pas fermée. */
-export const JOB_HORS_CAMPAGNE_FERMEE = {
-  OR: [
-    { campaignId: null },
-    { campaign: { is: { status: { not: "cancelled" }, archivedAt: null } } },
-  ],
+/** Filtre Prisma : les jobs d'une campagne en pause (ni annulée ni archivée). */
+export const JOB_DE_CAMPAGNE_EN_PAUSE = {
+  campaign: { is: { status: "paused", archivedAt: null } },
 } satisfies Prisma.ContentGenJobWhereInput;
 
 type EtatCampagne = { status: string; archivedAt: Date | null };
@@ -50,6 +50,10 @@ export function campagneFermee(c: EtatCampagne | null | undefined): boolean {
 /** Refus affiché à l'écran : rien n'a été écrit ni effacé. */
 export const MESSAGE_CAMPAGNE_FERMEE =
   "La campagne de cet article est annulée ou archivée. Elle n'écrit plus rien. Rien n'a été modifié.";
+
+/** Refus pendant une pause : rien n'a été écrit ni effacé. */
+export const MESSAGE_CAMPAGNE_EN_PAUSE =
+  "La campagne de cet article est en pause. Reprenez d'abord la campagne. Rien n'a été modifié.";
 
 /** `errorMessage` d'un job clos ou rendu à la relecture parce que sa campagne est fermée. */
 export const MOTIF_CAMPAGNE_FERMEE = "campagne_fermee : campagne annulée ou archivée";

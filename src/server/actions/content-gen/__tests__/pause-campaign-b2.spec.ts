@@ -20,6 +20,7 @@ const getJobMock = vi.fn<
 >(async () => null);
 const campaignUpdateMock = vi.fn(async (_args: unknown) => ({ id: "campaign-x" }));
 const contentGenJobFindManyMock = vi.fn(async () => [] as { id: string }[]);
+const contentGenJobUpdateManyMock = vi.fn(async (_args: unknown) => ({ count: 0 }));
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const activityLogCreateMock = vi.fn(async (_args: any) => ({ id: "a-1" }));
 const authMock = vi.fn(async () => ({
@@ -41,7 +42,7 @@ vi.mock("@/lib/prisma", () => ({
     },
     contentGenJob: {
       findMany: () => contentGenJobFindManyMock(),
-      updateMany: async () => ({ count: 0 }),
+      updateMany: async (a: unknown) => contentGenJobUpdateManyMock(a),
     },
     activityLog: {
       create: (args: unknown) => activityLogCreateMock(args),
@@ -79,6 +80,7 @@ vi.mock("@/lib/rate-limit", () => ({
   })),
 }));
 
+import { MOTIF_CAMPAGNE_ARRETEE } from "@/server/content-gen/campaigns/campagne-arretee";
 import { pauseCampaign } from "../coverage";
 
 // ── Tests ──────────────────────────────────────────────────────────────────────
@@ -143,6 +145,27 @@ describe("pauseCampaign — B.2 P0-10 purge BullMQ jobs", () => {
     getJobMock.mockResolvedValue(null);
     // Ne doit pas throw
     await expect(pauseCampaign("campaign-4")).resolves.toEqual({ ok: true });
+  });
+});
+
+describe("motif de pause posé sur les articles en attente", () => {
+  it("motif simple, et préfixe de report gardé", async () => {
+    contentGenJobUpdateManyMock.mockClear();
+    contentGenJobFindManyMock.mockResolvedValue([
+      { id: "a" },
+      { id: "b", errorMessage: "report_plafond_jour: 1/7" },
+    ] as never);
+    await pauseCampaign("campaign-5");
+    expect(contentGenJobUpdateManyMock.mock.calls.map((c) => c[0])).toEqual([
+      {
+        where: { id: { in: ["a"] }, status: "queued" },
+        data: { errorMessage: MOTIF_CAMPAGNE_ARRETEE },
+      },
+      {
+        where: { id: "b", status: "queued" },
+        data: { errorMessage: `report_plafond_jour: 1/7 | ${MOTIF_CAMPAGNE_ARRETEE}` },
+      },
+    ]);
   });
 });
 
