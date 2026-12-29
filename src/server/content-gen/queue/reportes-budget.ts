@@ -30,12 +30,14 @@ export async function lireReportesBudget(debutJour: Date): Promise<ReportesBudge
         status: { not: "cancelled" },
         OR: [
           // Commencé aujourd'hui : la place est prise, même marqueur effacé par la chaîne
-          // d'article ou campagne mise en pause depuis. La boucle qualité ne compte pas.
+          // d'article ou campagne mise en pause depuis. La correction d'un article pris un jour
+          // précédent (journal `kb_retrieve` du worker d'écriture) ne compte pas.
           {
             startedAt: { gte: debutJour },
             OR: [
               { errorMessage: { startsWith: PREFIXE_REPORT_BUDGET } },
               { qualityImprovementAttempts: 0 },
+              { logs: { none: { step: "kb_retrieve", timestamp: { lt: debutJour } } } },
             ],
           },
           // En attente : une campagne en pause, annulée ou archivée ne retient la place de personne.
