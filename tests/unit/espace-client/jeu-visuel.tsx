@@ -125,6 +125,7 @@ const dates: AccueilProps["prochainesDates"] = [
   },
   {
     cle: "3",
+    vignette: { jour: "29", mois: "septembre" },
     date: "Du 29 septembre au 2 octobre 2027",
     texte: "Mise en place de l’IA, N°\u00a0SES-EXEMPLE-0002",
   },

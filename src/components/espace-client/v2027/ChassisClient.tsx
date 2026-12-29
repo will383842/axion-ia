@@ -121,7 +121,7 @@ export function ChassisClient({
               </nav>
             ) : null}
             <div className="bas">
-              <div className="aide">
+              <div className="aide-b">
                 <p>Une question ?</p>
                 <a href={cadre.liens.ecrire}>
                   <Picto nom="mail" />
