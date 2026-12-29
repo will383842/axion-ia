@@ -53,4 +53,24 @@ describe("feuille du nouveau dessin de la console", () => {
       expect(b, hex).toBeLessThanOrEqual(Math.max(r, v) + 8);
     }
   });
+
+  it("l'avertissement, qui sert aussi de couleur de texte, se lit sur blanc et sur sable", () => {
+    const lum = (hex: string) => {
+      const [r, v, b] = [1, 3, 5].map((i) => {
+        const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+        return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+      }) as [number, number, number];
+      return 0.2126 * r + 0.7152 * v + 0.0722 * b;
+    };
+    const texte = /--color-admin-warning: (#[0-9a-f]{6});/.exec(css)![1]!;
+    for (const fond of ["#ffffff", "#f0e9da"])
+      expect((lum(fond) + 0.05) / (lum(texte) + 0.05), fond).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("largeurs minimales et titres restent sous les classes utilitaires (couche base)", () => {
+    const base = /@layer base \{([\s\S]*?\n)\}/.exec(css)![1]!;
+    expect(base).toMatch(/\.console-dessin \* \{\s*min-width: 0/);
+    expect(base).toMatch(/\.overflow-x-auto > \* \{\s*min-width: auto/);
+    expect(css.replace(base, "")).not.toMatch(/\.console-dessin \* \{\s*min-width/);
+  });
 });
