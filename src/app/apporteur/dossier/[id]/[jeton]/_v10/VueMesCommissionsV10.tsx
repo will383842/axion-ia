@@ -123,6 +123,8 @@ export function VueMesCommissionsV10({
     ...vue.horsEntreprise,
   ].some((c) => c.piecesAttendues || c.etat === "en_attente_pieces");
   const aDeposer = piecesADeposer(dossier.pieces);
+  // « Mes documents » est fermée à un contrat terminé : son dépôt est sur l'accueil de l'espace fermé.
+  const hrefDepot = `${lienOnglet(contexte, sousContrat || estConsole(contexte) ? "/documents" : "")}#depot`;
   const rien = vueLue.virements.length === 0 && lignes.length === 0;
   const cartes = (xs: Ligne[]) => (
     <ul className="mt-3 grid gap-3">
@@ -132,6 +134,7 @@ export function VueMesCommissionsV10({
           c={l.c}
           entreprise={l.entreprise}
           contexte={contexte}
+          hrefDepot={hrefDepot}
           facade={habille}
           auDix={!!vue.versementMensuel?.auDix}
           piecesRecues={aDeposer.length === 0}
@@ -341,16 +344,12 @@ export function VueMesCommissionsV10({
             {aDeposer.length > 0 ? V.piecesAttendues(aDeposer) : V.piecesRecues}
           </p>
           {aDeposer.length > 0 && habille ? (
-            <BoutonPrincipal
-              href={`${lienOnglet(contexte, "/documents")}#depot`}
-              variante="safran"
-              className="mt-3"
-            >
+            <BoutonPrincipal href={hrefDepot} variante="safran" className="mt-3">
               {V.deposerPieces}
             </BoutonPrincipal>
           ) : aDeposer.length > 0 ? (
             <a
-              href={`${lienOnglet(contexte, "/documents")}#depot`}
+              href={hrefDepot}
               className="text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
             >
               {V.deposerPieces} →

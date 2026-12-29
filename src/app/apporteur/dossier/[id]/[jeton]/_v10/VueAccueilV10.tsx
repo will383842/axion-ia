@@ -434,10 +434,10 @@ export async function VueAccueilV10({
   const defis = challengesMontres
     ? vosChallenges!
         .filter((c) => !c.replie && (!premierJour || c.genre !== "premiers_pas"))
-        .map((c) => ({ vue: c.vue, sansChiffres: c.genre !== undefined }))
+        .map((c) => ({ vue: c.vue, c }))
     : (encart ? [encart, ...(encart.autres ?? [])] : []).map((vue) => ({
         vue,
-        sansChiffres: false,
+        c: null,
       }));
 
   // En ligne, l'état de la page ne demande aucun geste : il se lit sous la mosaïque, pas en tête.
@@ -630,12 +630,7 @@ export async function VueAccueilV10({
                 : { "data-prime-du-mois": "" })}
             >
               {defis.map((d) => (
-                <ChallengeCourt
-                  key={d.vue.id}
-                  vue={d.vue}
-                  contexte={contexte}
-                  sansChiffres={d.sansChiffres}
-                />
+                <ChallengeCourt key={d.vue.id} vue={d.vue} contexte={contexte} c={d.c} />
               ))}
               {challengesMontres ? <p>{TC.libre}</p> : null}
             </div>

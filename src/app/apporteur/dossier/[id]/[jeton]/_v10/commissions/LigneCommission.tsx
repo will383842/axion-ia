@@ -128,6 +128,7 @@ export function LigneCommission({
   origine,
   prime,
   facade = true,
+  hrefDepot,
 }: {
   c: CommissionVue;
   entreprise: EntrepriseLigne | null;
@@ -142,6 +143,8 @@ export function LigneCommission({
   prime?: PrimeExpliquee | null | undefined;
   /** Hors du cadre du nouvel espace (contrat terminé), le dessin n'est pas habillé : on ne le pose pas. */
   facade?: boolean;
+  /** Où déposer une pièce ; absent : « Mes documents ». Un contrat terminé n'y a pas accès. */
+  hrefDepot?: string;
 }) {
   // Une prime n'est pas une commission : ni « Commission due » ni « facture en préparation de commission ».
   const phrase = texteDeLaLigne(c, auDix);
@@ -238,7 +241,7 @@ export function LigneCommission({
           </details>
         ) : null}
         {attendPiece && !piecesRecues && contexte.mode === "apporteur" ? (
-          <a href={`${lienOnglet(contexte, "/documents")}#depot`} className={LIEN}>
+          <a href={hrefDepot ?? `${lienOnglet(contexte, "/documents")}#depot`} className={LIEN}>
             {V.deposerPieces} →
           </a>
         ) : null}
