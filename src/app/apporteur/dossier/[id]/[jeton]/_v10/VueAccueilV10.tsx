@@ -66,12 +66,11 @@ import { PieceEtat } from "../_vues/PieceEtat";
 import { TEXTES_ESPACE } from "../textes-espace";
 import { TEXTES } from "../textes";
 import { texteEtatAvecResteV10 } from "./textes-v10/etats";
-import { dateAffichable, echeancePassee } from "./textes-v10/commissions";
 import { piecesADeposer } from "./commissions/pieces-attendues";
 import {
   argentEnAttente,
+  feuilleDuVersement,
   prochainVersement,
-  virementsParEcheance,
 } from "./commissions/prochain-versement";
 import { TEXTES_VERSEMENTS_V10 as V } from "./textes-v10/versements";
 import { TEXTES_COMPTE_V10 } from "./textes-v10/compte";
@@ -313,15 +312,7 @@ export async function VueAccueilV10({
     espaceCommissions === null || !!espaceCommissions.virementsIndisponibles;
   const prochain =
     espaceCommissions === null ? null : prochainVersement(espaceCommissions, maintenant);
-  // La date en feuille de calendrier, lue de la pièce, seulement quand la phrase dit « au plus tard le … » :
-  // jamais quand le total du mois est affiché (et jamais pendant un gel, traité avant).
-  const feuilleDe = (vue: NonNullable<typeof espaceCommissions>) => {
-    const v = vue.versementMensuel?.prochain ? undefined : virementsParEcheance(vue)[0];
-    const max = !v || v.prime ? null : dateAffichable(v.echeanceLe, v.factureLe);
-    if (!max || echeancePassee(max, maintenant)) return {};
-    const [jour = "", ...reste] = jourParis(max).split(" ");
-    return { feuille: { jour, mois: reste.join(" ") } };
-  };
+  const feuille = espaceCommissions && feuilleDuVersement(espaceCommissions, maintenant);
   const chiffre: ChiffreVersement | null = !commissions
     ? null
     : espaceCommissions?.virementsGeles && argentEnAttente(espaceCommissions)
@@ -337,7 +328,7 @@ export async function VueAccueilV10({
               genre: "montant",
               montant: `${euros(prochain.htCents)} HT`,
               quand: prochain.quand,
-              ...feuilleDe(espaceCommissions!),
+              ...(feuille ? { feuille } : {}),
             };
 
   const fiche = fichesActives

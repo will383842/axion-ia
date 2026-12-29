@@ -22,6 +22,7 @@ import { EspaceCadre } from "../../EspaceCadre";
 import type { ContexteEspace } from "../../_vues/contexte";
 import { Carte } from "../blocs/Carte";
 import { lireOnglets } from "../entreprises/lire-onglets";
+import { TEXTES_VERIFIER } from "../entreprises/textes-verifier";
 import { OngletsEntreprises } from "../entreprises/OngletsEntreprises";
 import { chercherEntreprisesAction, voirFicheAction } from "./actions";
 import { ancreResultats, cheminTrouver, type Recherche } from "./demande";
@@ -273,7 +274,10 @@ export async function VueTrouver({
   recherche,
   fiche,
   carnet,
+  refusEmprunt = false,
 }: {
+  /** « Voir comme lui » : la recherche appartient à l'apporteur, on le dit. */
+  refusEmprunt?: boolean;
   dossier: DossierVue;
   contexte: ContexteEspace;
   jeton: string;
@@ -305,6 +309,11 @@ export async function VueTrouver({
     >
       <div className="mt-4 space-y-4">
         <OngletsEntreprises contexte={contexte} actif="trouver" {...onglets} />
+        {refusEmprunt ? (
+          <p role="alert" className="bg-sand text-fg rounded-2xl p-4 text-[18px] font-bold">
+            {TEXTES_VERIFIER.reponses.emprunt}
+          </p>
+        ) : null}
         {fiche === null ? (
           <Formulaire id={dossier.id} jeton={jeton} recherche={recherche} />
         ) : (

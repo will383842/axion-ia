@@ -47,6 +47,22 @@ export function prochainVersement(
   return { htCents: premier.montants?.htCents ?? null, quand: quandPour(premier, maintenant) };
 }
 
+/**
+ * La date en feuille de calendrier, lue de la pièce, seulement quand la phrase dit « au plus tard le … » :
+ * jamais quand le total du mois est affiché, jamais pour une prime ni une date passée, et jamais pendant un
+ * gel (la vue passée par `sansDatesSiGel` n'a plus de virement).
+ */
+export function feuilleDuVersement(
+  vue: Pick<EspaceCommissionsVue, "virements" | "versementMensuel">,
+  maintenant: Date,
+): { jour: string; mois: string } | null {
+  const v = vue.versementMensuel?.prochain ? undefined : virementsParEcheance(vue)[0];
+  const max = !v || v.prime ? null : dateAffichable(v.echeanceLe, v.factureLe);
+  if (!max || echeancePassee(max, maintenant)) return null;
+  const [jour = "", ...reste] = dateLongue(max).split(" ");
+  return { jour, mois: reste.join(" ") };
+}
+
 export { argentEnAttente };
 
 const originales = new WeakMap<CommissionVue, CommissionVue>();

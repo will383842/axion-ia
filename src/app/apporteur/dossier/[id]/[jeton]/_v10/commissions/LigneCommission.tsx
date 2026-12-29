@@ -12,6 +12,8 @@ import { texteVerification } from "@/features/apporteurs-reseau/textes-verificat
 
 import { lienDocument, lienOnglet, type ContexteEspace } from "../../_vues/contexte";
 import { LienInerte } from "../../_vues/LienInerte";
+import { Facade } from "../blocs/dessins";
+import { initiales } from "../blocs/PastilleInitiales";
 import { Icone } from "../icones";
 import {
   dateAffichable,
@@ -22,6 +24,7 @@ import {
   TEXTES_COMMISSIONS_V10 as T,
 } from "../textes-v10/commissions";
 import type { PrimeExpliquee } from "./lecture-challenges";
+import { Signe } from "./Repli";
 import { TiroirPourquoi } from "./TiroirPourquoi";
 import { TEXTES_VERSEMENTS_V10 as V } from "../textes-v10/versements";
 
@@ -123,6 +126,7 @@ export function LigneCommission({
   piecesRecues = false,
   origine,
   prime,
+  facade = true,
 }: {
   c: CommissionVue;
   entreprise: EntrepriseLigne | null;
@@ -135,6 +139,8 @@ export function LigneCommission({
   origine?: OrigineAffichee | undefined;
   /** Explication d'une prime (lot 5-E8), transmise au tiroir. */
   prime?: PrimeExpliquee | null | undefined;
+  /** Hors du cadre du nouvel espace (contrat terminé), le dessin n'est pas habillé : on ne le pose pas. */
+  facade?: boolean;
 }) {
   // Une prime n'est pas une commission : ni « Commission due » ni « facture en préparation de commission ».
   const phrase = texteDeLaLigne(c, auDix);
@@ -161,10 +167,16 @@ export function LigneCommission({
       : null;
   const libelleFacture = c.numeroFacture ? TEXTES_ANCIENS.telechargerFacture(c.numeroFacture) : "";
   return (
-    <li className="bg-paper border-border rounded-2xl border p-4 shadow-[0_1px_2px_color-mix(in_srgb,var(--color-mocha)_6%,transparent)] md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,2fr)] md:items-start md:gap-x-6 md:p-5">
+    <li
+      data-fond="blanc"
+      className="bg-paper border-border text-fg rounded-2xl border p-4 md:grid md:grid-cols-[minmax(0,2fr)_max-content_minmax(0,2fr)] md:items-start md:gap-x-6 md:p-5"
+    >
       <div className="min-w-0">
-        <p className="text-fg text-[18px] font-bold">
-          {entreprise ? entreprise.denomination : (c.nature ?? "")}
+        <p className="text-fg flex items-center gap-3 text-[18px] font-bold">
+          {entreprise && facade ? <Facade initiales={initiales(entreprise.denomination)} /> : null}
+          <span className="min-w-0 [overflow-wrap:anywhere]">
+            {entreprise ? entreprise.denomination : (c.nature ?? "")}
+          </span>
         </p>
         {entreprise && nature ? <p className="text-fg-soft text-[18px]">{nature}</p> : null}
         {entreprise ? (
@@ -179,15 +191,16 @@ export function LigneCommission({
       <div className="mt-2 md:mt-0">
         {c.montantCents !== null && !reprise ? (
           <p className="text-fg text-[20px] font-extrabold">
-            {euros(c.montantCents)}{" "}
+            <span className="whitespace-nowrap">{euros(c.montantCents)}</span>{" "}
             <span className="text-fg-soft text-[18px] font-bold">{T.hors}</span>
           </p>
         ) : null}
-        <p className="text-fg mt-1 inline-flex items-center gap-2 text-[18px] font-bold">
+        <p
+          data-etiquette=""
+          className={`mt-1 inline-flex items-center gap-2 rounded-full px-3 py-1 text-[18px] font-bold ${pastille.fini ? "bg-[var(--color-pep-vert-soft)] text-[var(--color-pep-vert)]" : sansVersement(c) ? "bg-sand text-fg" : "text-ink bg-[var(--color-pep-safran)]"}`}
+        >
           {sansVersement(c) ? null : (
-            <span className="text-terracotta-deep">
-              <Icone nom={pastille.fini ? "coche" : "horloge"} taille={20} />
-            </span>
+            <Icone nom={pastille.fini ? "coche" : "horloge"} taille={20} className="shrink-0" />
           )}
           {c.factureRefusee ? V.aRefaire : pastille.mot}
         </p>
@@ -207,8 +220,9 @@ export function LigneCommission({
         ) : null}
         {c.etat === "facture_a_envoyer" ? (
           <details className="mt-1">
-            <summary className="text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] cursor-pointer items-center font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid">
-              {V.contenuFactureTitre}
+            <summary className="text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] cursor-pointer list-none items-center gap-2 font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid [&::-webkit-details-marker]:hidden">
+              <span className="underline underline-offset-4">{V.contenuFactureTitre}</span>
+              <Signe />
             </summary>
             <ul className="list-disc pl-5">
               {V.contenuFacture.map((l) => (
