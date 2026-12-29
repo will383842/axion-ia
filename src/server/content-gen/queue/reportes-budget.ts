@@ -21,6 +21,52 @@ export interface ReportesBudget {
   readonly enAttente: ReadonlySet<string>;
 }
 
+/** Une campagne en pause, annulée ou archivée ne retient la place de personne. */
+const CAMPAGNE_ACTIVE = [
+  { campaignId: null },
+  {
+    campaign: {
+      status: { in: ["running" as const, "scheduled" as const, "completed" as const] },
+      archivedAt: null,
+    },
+  },
+];
+
+/**
+ * Articles déjà comptés aujourd'hui (créés, relancés ou commencés ce jour) puis reportés pour
+ * budget : ils se réveillent demain matin et y prendront aussi une place. La reprise d'une campagne
+ * les retire de la place de demain.
+ */
+export async function lireReveilsDuLendemain(debutJour: Date): Promise<string[]> {
+  try {
+    const lignes = await prisma.contentGenJob.findMany({
+      where: {
+        status: "queued",
+        errorMessage: { startsWith: PREFIXE_REPORT_BUDGET },
+        AND: [
+          { OR: CAMPAGNE_ACTIVE },
+          {
+            OR: [
+              { createdAt: { gte: debutJour } },
+              { startedAt: { gte: debutJour } },
+              { retryCount: { gt: 0 }, updatedAt: { gte: debutJour } },
+            ],
+          },
+        ],
+      },
+      select: { id: true },
+      take: LECTURE_MAX,
+    });
+    return lignes.map((l) => l.id);
+  } catch (err) {
+    console.warn(
+      "[reprise] reportés du jour non lus (non bloquant):",
+      err instanceof Error ? err.message : err,
+    );
+    return [];
+  }
+}
+
 export async function lireReportesBudget(debutJour: Date): Promise<ReportesBudget> {
   const parType: Partial<Record<ContentType, number>> = {};
   try {
@@ -40,19 +86,11 @@ export async function lireReportesBudget(debutJour: Date): Promise<ReportesBudge
               { logs: { none: { step: "kb_retrieve", timestamp: { lt: debutJour } } } },
             ],
           },
-          // En attente : une campagne en pause, annulée ou archivée ne retient la place de personne.
+          // En attente : campagnes actives seulement.
           {
             status: "queued",
             errorMessage: { startsWith: PREFIXE_REPORT_BUDGET },
-            OR: [
-              { campaignId: null },
-              {
-                campaign: {
-                  status: { in: ["running", "scheduled", "completed"] },
-                  archivedAt: null,
-                },
-              },
-            ],
+            OR: CAMPAGNE_ACTIVE,
           },
         ],
         // Déjà compté parmi les relances du jour : pas deux fois.

@@ -8,7 +8,10 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { prisma } from "@/lib/prisma";
-import { lireReportesBudget } from "@/server/content-gen/queue/reportes-budget";
+import {
+  lireReportesBudget,
+  lireReveilsDuLendemain,
+} from "@/server/content-gen/queue/reportes-budget";
 
 const PREFIXE = "essai-reportes-";
 const DEBUT = new Date("2000-01-02T00:00:00Z");
@@ -91,6 +94,23 @@ describe("places du jour contre un vrai Postgres", () => {
     await article("ancien-corrige", corrige, [HIER, CE_MATIN]);
     const r = await lireReportesBudget(DEBUT);
     expect(r).toMatchObject({ total: 1, ecrits: 1 });
+    await nettoyer();
+  });
+
+  it("réveils du lendemain : seuls les articles comptés ce jour d'une campagne active", async () => {
+    const pause = await campagne("pause", "paused");
+    const active = await campagne("active", "running");
+    const reporte = { errorMessage: "report_plafond_jour: 1", campaignId: active.id };
+    const attendus = [
+      await article("cree", { ...reporte, createdAt: CE_MATIN }),
+      await article("commence", { ...reporte, startedAt: CE_MATIN }),
+      await article("relance", { ...reporte, retryCount: 1, updatedAt: CE_MATIN }),
+      await article("sans-campagne", { ...reporte, campaignId: null, createdAt: CE_MATIN }),
+    ];
+    await article("ancien", reporte);
+    await article("en-pause", { ...reporte, campaignId: pause.id, createdAt: CE_MATIN });
+    await article("sans-report", { campaignId: active.id, createdAt: CE_MATIN });
+    expect((await lireReveilsDuLendemain(DEBUT)).sort()).toEqual(attendus.sort());
     await nettoyer();
   });
 });
