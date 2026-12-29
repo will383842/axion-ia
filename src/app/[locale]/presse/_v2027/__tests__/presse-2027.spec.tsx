@@ -3,6 +3,7 @@
  * liens sur disque, un seul H1 par page, interrupteur (page.tsx), aucun JavaScript client, aucun faux chiffre.
  */
 import { readFileSync } from "node:fs";
+import { getPageImages } from "@/lib/seo/page-images";
 import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -183,7 +184,7 @@ describe("salle de presse : rendu", () => {
     const html = await salle();
     expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
     expect(texteDe(html.match(/<h1[\s\S]*?<\/h1>/)![0]).replace(/\s+/g, " ")).toContain(
-      "Salle de presse Axion-IA.com.",
+      "Espace presse Axion-IA.com.",
     );
     expect(html).toContain('data-refonte="2027"');
     expect(html).toContain('data-page="presse"');
@@ -384,9 +385,9 @@ describe("interrupteur et poids", () => {
 });
 
 describe("allumage : tout ce que montrait l'ancienne salle est dans la nouvelle", () => {
-  it("portraits du fondateur téléchargeables (PR 4365), portrait officiel, bio, LinkedIn, mention", async () => {
+  it("portraits au kit média, portrait officiel, bio, LinkedIn, mention", async () => {
     const { PHOTOS_PRESSE_FONDATEUR } = await import("@/content/presse-photos-fondateur");
-    for (const html of [await salle(), await kit()]) {
+    for (const html of [await kit()]) {
       for (const ph of PHOTOS_PRESSE_FONDATEUR) {
         expect(html).toContain(`href="${ph.telechargement}"`);
         expect(html).toContain(encodeURIComponent(ph.src));
@@ -437,10 +438,8 @@ describe("finitions vues à l'écran (23/12)", () => {
     }
   });
 
-  it("kit média : le retour à la salle de presse est secondaire (un seul bouton plein par écran)", async () => {
-    expect(await kit()).toMatch(
-      /<a class="pr-btn2" href="\/fr\/presse">Retour à la salle de presse/,
-    );
+  it("kit média : le retour à l’espace presse est secondaire (un seul bouton plein par écran)", async () => {
+    expect(await kit()).toMatch(/<a class="pr-btn2" href="\/fr\/presse">Retour à l’espace presse/);
   });
 
   it("le prix s'écrit « 1 490 € HT » avec une espace fine insécable, dans l'introduction et la carte", async () => {
@@ -499,5 +498,35 @@ describe("salle de presse sans communiqué publié", () => {
     expect(h).not.toMatch(/href="\/fr\/galerie\/[^"]*williams/);
     // Témoin : le kit média la montre toujours, avec le titre du socle 2027.
     expect(await kit()).toMatch(/<h2 id="fiches-photos-williams" class="p27-h p27-h--2"/);
+  });
+});
+
+describe("demande du 29/12 : « Espace presse », moins de portraits", () => {
+  it("/fr/presse : ni « Autres portraits du fondateur », ni ces photos, ni « salle de presse »", async () => {
+    const { PHOTOS_PRESSE_FONDATEUR } = await import("@/content/presse-photos-fondateur");
+    const h = await salle();
+    expect(texteDe(h).replace(/\s+/g, " ")).not.toMatch(/Autres portraits du fondateur/i);
+    expect(h).not.toMatch(/salle\s+de\s+presse/i);
+    expect(h).not.toContain("photos-fondateur");
+    // Ni à l'écran, ni dans les données structurées (tout est dans le même rendu).
+    for (const ph of PHOTOS_PRESSE_FONDATEUR) {
+      expect(h).not.toContain(ph.src);
+      expect(h).not.toContain(encodeURIComponent(ph.src));
+      expect(h).not.toContain(ph.telechargement);
+    }
+    expect(getPageImages("/presse")).toEqual([]);
+  });
+
+  it("le kit média garde les photos et ne dit plus « salle de presse »", async () => {
+    const { PHOTOS_PRESSE_FONDATEUR } = await import("@/content/presse-photos-fondateur");
+    const h = await kit();
+    expect(h).toContain('id="photos-fondateur"');
+    for (const ph of PHOTOS_PRESSE_FONDATEUR) expect(h).toContain(`href="${ph.telechargement}"`);
+    // Déclarées au plan du site des images et aux données structurées de CETTE page.
+    expect(getPageImages("/presse/kit-media").map((i) => i.src)).toEqual(
+      PHOTOS_PRESSE_FONDATEUR.map((ph) => ph.src),
+    );
+    for (const ph of PHOTOS_PRESSE_FONDATEUR) expect(h).toContain(`${ph.src}#image`);
+    expect(h).not.toMatch(/salle\s+de\s+presse/i);
   });
 });

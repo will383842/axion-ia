@@ -54,6 +54,7 @@ vi.mock("../primes-contrat-en-vigueur", () => ({
 vi.mock("../alerte-interne", () => ({ alerteInterne: async () => true }));
 vi.mock("../signaler", () => ({ signalerErreurReseau: vi.fn() }));
 
+import { genererReglement } from "../challenge-reglement-genere";
 import {
   avancementChallenge,
   type LigneAvancement,
@@ -359,6 +360,34 @@ describe("les deux dates (R73)", () => {
     h.delai = 5;
     expect((await ligne()).marches[0]!.verseeAuPlusTard).toBe("2027-04-26");
   });
+
+  it.each([
+    ["court, rapport tôt", "2027-01-31", "2027-01-20", "2027-04-10"],
+    ["court, vérification finie en avril", "2027-01-31", "2027-03-05", "2027-05-10"],
+    ["long", "2027-12-31", "2027-01-20", "2027-04-10"],
+  ])(
+    "règlement généré (%s) : le 10 du mois, jamais 35 jours ni le réglage",
+    async (_n, finDuTexte, rapport, attendu) => {
+      const reglement = genererReglement({
+        debutLe: "2027-01-01",
+        finLe: finDuTexte,
+        paiementJusquAu: "2027-03-17",
+        marches: PALIERS.map(([, seuil, montantHtCents]) => ({
+          seuil,
+          montantHtCents,
+          typeRecompense: "argent" as const,
+          libelleRecompense: null,
+        })),
+        prixNetMinimumCents: null,
+        carenceJours: 30,
+      });
+      h.e.challenges = [janvier({ reglement })];
+      h.delai = 40;
+      journees(A1, 2, rapport);
+      await constater("2027-03-10");
+      expect((await ligne(A1, "2027-03-10")).marches[0]!.verseeAuPlusTard).toBe(attendu);
+    },
+  );
 
   it("règlement sans attente du rapport : aucune date de versement n'est inventée", () => {
     expect(

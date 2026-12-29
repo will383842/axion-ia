@@ -291,7 +291,7 @@ export function CorpsIlsParlentDeNous2027({ passages }: { passages: readonly Pas
         <p className="ip-liens">
           Vous êtes journaliste&nbsp;?{" "}
           <Link href="/fr/presse" prefetch={false}>
-            Salle de presse et kit média
+            Espace presse et kit média
           </Link>
           . Une erreur&nbsp;?{" "}
           <Link href="/fr/corrections" prefetch={false}>

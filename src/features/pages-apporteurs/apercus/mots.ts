@@ -17,41 +17,55 @@ export const PERSONNE_FICTIVE = {
 } as const;
 
 export const MARQUE = "Axion-IA.com";
-export const MENTION_EXEMPLE = "Exemple. Personne et données fictives.";
+export const MENTION_EXEMPLE = "Aperçu du nouvel espace. Personne et données fictives.";
 
-export function PASTILLES(c: ChiffresPages): readonly string[] {
-  return [
-    ...(c.affiches
-      ? [
-          `${c.commission}\u00a0HT par Journée IA payée`,
-          `${c.taux} des frais de mise en service payés`,
-        ]
-      : ["Une commission sur chaque Journée IA payée"]),
-    "Sans frais d'entrée ni exclusivité",
-  ];
+/** Les deux grandes étiquettes du haut de page : le chiffre en très grand, la condition dessous. */
+export function etiquettes(c: ChiffresPages): ReadonlyArray<{ fort?: string; suite: string }> {
+  return c.affiches
+    ? [
+        { fort: `${c.commission}\xa0HT`, suite: "par Journée IA payée" },
+        { fort: c.taux, suite: "des frais de mise en service payés" },
+      ]
+    : [{ suite: "Une commission sur chaque Journée IA payée" }];
 }
 
-export const SOUS_BOUTON = "Rien à signer ce jour-là.";
-export const LIGNE_LIEU = "Partout en France, d'abord en ligne";
-/** Espace personnel : le menu (le premier est la rubrique ouverte). */
-export const MENU_ESPACE = [
-  "Ma page web",
-  "Mes entreprises",
-  "Mes supports",
-  "Mes commissions",
-] as const;
-export const SALUT = "Bonjour";
-export const QUESTION_ESPACE = "Que voulez-vous faire ?";
-export const TUILES = {
-  declarer: "Déclarer une entreprise",
-  fiche: "Remettre une fiche",
-  commander: "Commander mes cartes",
-  commissions: "Voir mes commissions",
-} as const;
+/** Les mêmes étiquettes, en phrases : pour le contrôle des textes. */
+export function PASTILLES(c: ChiffresPages): readonly string[] {
+  return etiquettes(c).map((e) => (e.fort ? `${e.fort} ${e.suite}` : e.suite));
+}
 
-/** Page web : les libellés des écrans en ligne. */
-export const TITRE_PAGE_WEB = `${PERSONNE_FICTIVE.prenom}, collaboratrice ${MARQUE} à ${PERSONNE_FICTIVE.ville}`;
-export const ECRIRE = `Écrire à ${PERSONNE_FICTIVE.prenom}`;
+export const SOUS_BOUTON = "Rien à signer ce jour-là. Sans frais d'entrée ni exclusivité.";
+export const LIGNE_LIEU = "Partout en France, d'abord en ligne";
+
+/** Les écrans du nouvel espace : ce que l'image montre, et les notes fléchées (les mêmes sur toutes les pages). */
+export type NomEcran = "espace" | "page-web";
+export const ECRANS: Record<
+  NomEcran,
+  { alt: string; notes: ReadonlyArray<{ titre: string; texte: string }> }
+> = {
+  espace: {
+    alt: "Espace personnel : les entreprises présentées et le bouton « Déclarer »",
+    notes: [
+      { titre: "Votre prénom", texte: "Ici, on vous connaît." },
+      { titre: "Vos entreprises", texte: "Vous suivez chacune, pas à pas." },
+      { titre: "Un seul bouton", texte: "Un dirigeant dit oui ? Vous le notez." },
+    ],
+  },
+  "page-web": {
+    alt: "Page web d'une collaboratrice, avec son QR code",
+    notes: [
+      { titre: "Votre page web", texte: "On vous écrit en un clic." },
+      { titre: "Votre QR code", texte: "Un scan ouvre votre page." },
+    ],
+  },
+};
+
+/** Bloc « ambiance » : les trois titres communs. */
+export const TITRES_AMBIANCE = {
+  parler: "On se parle",
+  avancer: "On avance ensemble",
+  simples: "On reste simples",
+} as const;
 
 /** Carte de visite. */
 export const NOM_CARTE = `${PERSONNE_FICTIVE.prenom} ${PERSONNE_FICTIVE.nom}`;
@@ -62,20 +76,10 @@ export const SIGNATURE_CARTE = {
 } as const;
 export const PASTILLE_CARTE = "Ma page web";
 
-/** Tous les mots dessinés dans les aperçus, pour `textes.ts`. */
+/** Tous les mots des aperçus, pour `textes.ts`. */
 export function motsDesApercus(carte: boolean = APERCU_CARTE_AFFICHE): string[] {
-  const tuiles = [TUILES.declarer, TUILES.fiche, ...(carte ? [TUILES.commander] : [])];
   return [
-    MARQUE,
-    ...MENU_ESPACE,
-    `${SALUT} ${PERSONNE_FICTIVE.prenom}`,
-    QUESTION_ESPACE,
-    ...tuiles,
-    TUILES.commissions,
-    PERSONNE_FICTIVE.adresse,
-    PERSONNE_FICTIVE.initiales,
-    TITRE_PAGE_WEB,
-    ECRIRE,
+    ...Object.values(ECRANS).flatMap((e) => [e.alt, ...e.notes.flatMap((n) => [n.titre, n.texte])]),
     ...(carte
       ? [
           NOM_CARTE,

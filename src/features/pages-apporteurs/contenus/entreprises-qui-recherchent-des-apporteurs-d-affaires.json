@@ -4,10 +4,10 @@
   "description": "Reconnaître une entreprise qui cherche des apporteurs d'affaires, savoir où lire ses offres et ce qu'Axion-IA.com propose partout en France.",
   "h1": "Quelles entreprises recherchent des apporteurs d'affaires ?",
   "h1Accent": "recherchent",
-  "accroche": "Beaucoup d'annonces cherchent des apporteurs sans rien fournir, et vous repartez avec une offre impossible à expliquer.",
+  "accroche": "Vous cherchez une équipe accueillante. La porte est ouverte.",
   "reponse": "Pensez d'abord aux sociétés qui vendent à d'autres organisations une prestation décidée après une rencontre. Axion-IA.com en fait partie, partout en France.",
   "fil": "Qui recherche des apporteurs",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "immeubles",
     "mots": ["Offre", "Public", "Contrat", "Contact"],
@@ -271,14 +271,14 @@
   "vitrine": {
     "intertitre": "Que met Axion-IA.com entre vos mains ?",
     "accent": "entre vos mains",
-    "espace": "Regardez d'abord l'espace personnel proposé, où déclarations, supports et commissions se retrouvent au même endroit pour vous.",
-    "pageWeb": "Toute entreprise sérieuse doit vous aider à vous présenter : ici, une page web porte votre nom et votre rôle.",
+    "espace": "Fini l'annonce qui vous laisse dans le brouillard : un espace personnel vous montre ce qu'il advient des contacts que vous apportez.",
+    "pageWeb": "Nous vous donnons un visage en ligne : une page web à votre prénom, où un dirigeant de votre connaissance peut vous interpeller.",
     "carte": "Vous recevez aussi un modèle de carte à imprimer, avec un QR qui amène vos interlocuteurs directement sur votre page."
   },
   "premierClient": {
     "intertitre": "Que vous donne-t-on pour démarrer ?",
     "accent": "démarrer",
-    "connaissances": "Axion-IA.com met à votre disposition des flyers à montrer à vos relations. Vous ne partez pas d'une page blanche.",
+    "connaissances": "Le propriétaire de la librairie où vous commandez vos romans s'emmêle dans ses stocks : au prochain retrait, glissez un flyer sur la pile.",
     "visites": "Pour juger une offre, essayez de l'expliquer debout, à l'accueil d'une entreprise. Un bon flyer doit suffire à lancer l'échange."
   },
   "questionsIntertitre": "Entreprises et apporteurs : que demandent les candidats ?",
@@ -386,12 +386,19 @@
   "appel": {
     "intertitre": "Comment prendre contact avec nous ?",
     "accent": "contact",
-    "texte": "Prenez un rendez-vous et dites-nous quel genre d'organisations vous côtoyez."
+    "texte": "Plutôt qu'une annonce de plus, offrez-vous une vraie discussion. Prenez rendez-vous, testez notre franchise et voyez si l'aventure vous ressemble."
   },
   "avantages": [],
   "challenges": {
     "intertitre": "Des challenges chez Axion-IA.com ?",
     "accent": "challenges",
     "texte": "Chez Axion-IA.com, chaque challenge a son règlement et ses dates dans l'espace apporteur. Des Journées IA facturées puis payées peuvent alors ajouter une prime à votre commission. Aucun objectif imposé."
+  },
+  "ambiance": {
+    "intertitre": "Qui se cache derrière cette annonce ?",
+    "accent": "derrière",
+    "parler": "Derrière notre proposition, des gens lisent vos messages. Demandez ce que nous attendons de vous, et dites ce que vous attendez de nous.",
+    "avancer": "Un expert en bâtiment de vos amis croule sous les rapports : vous nous le présentez, nous construisons avec lui la réponse.",
+    "simples": "Pas de rôle à jouer pour nous plaire. Si votre carnet est modeste, dites-le, une seule belle relation mérite déjà une conversation."
   }
 }

@@ -5,6 +5,8 @@ import type { Disponibilite } from "@/features/apporteurs-reseau/verifier-dispon
 import { nomDepartementSansArticle } from "@/lib/equipe/departements";
 
 import { Carte } from "../blocs/Carte";
+import { Facade } from "../blocs/dessins";
+import { initiales } from "../blocs/PastilleInitiales";
 import { Icone, type NomIcone } from "../icones";
 import { TEXTES_TROUVER as T } from "./textes";
 
@@ -46,12 +48,28 @@ export function CarteResultat({
     .join(" · ");
   return (
     <Carte className="[overflow-wrap:anywhere]">
-      <h2 className="text-fg text-[20px] leading-tight font-bold">{entreprise.denomination}</h2>
-      {entreprise.enseigne ? (
-        <p className="text-fg-soft text-[18px]">{entreprise.enseigne}</p>
-      ) : null}
-      <p className="text-fg-soft mt-1 text-[18px]">{ligne}</p>
-      <Etat valeur={disponibilite} />
+      <div className="flex items-start gap-3">
+        <span className="shrink-0 max-[379px]:hidden">
+          <Facade
+            initiales={initiales(entreprise.denomination)}
+            ton={
+              disponibilite === "disponible"
+                ? "vert"
+                : disponibilite === "deja_a_vous"
+                  ? "brique"
+                  : "neutre"
+            }
+          />
+        </span>
+        <div className="min-w-0">
+          <h2 className="text-fg text-[20px] leading-tight font-bold">{entreprise.denomination}</h2>
+          {entreprise.enseigne ? (
+            <p className="text-fg-soft text-[18px]">{entreprise.enseigne}</p>
+          ) : null}
+          <p className="text-fg-soft mt-1 text-[18px]">{ligne}</p>
+          <Etat valeur={disponibilite} />
+        </div>
+      </div>
       {actions}
     </Carte>
   );

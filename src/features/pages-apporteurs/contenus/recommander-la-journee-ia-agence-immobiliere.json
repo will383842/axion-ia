@@ -4,11 +4,11 @@
   "description": "Vente, gestion locative, copropriété : les sujets à évoquer avec le dirigeant d'une agence avant de le présenter pour La Journée IA.",
   "h1": "Présenter La Journée IA à une agence immobilière",
   "h1Accent": "agence immobilière",
-  "accroche": "Un mandat qui expire sans rappel, vous l'avez entendu : présentez l'agence sans avoir à expliquer l'IA vous-même.",
+  "accroche": "Derrière la vitrine, une équipe qui aimerait souffler un peu.",
   "reponse": "Abordez un tracas du bureau, comme un mandat qui expire sans rappel ou une fuite signalée trois fois. Demandez ensuite au dirigeant s'il accepte d'être présenté à Axion-IA.com.",
   "chapo": "Sous une même enseigne, il y a souvent plusieurs métiers. Chacun a ses dossiers, ses dates et ses relances.",
   "fil": "Auprès d'une agence immobilière",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "magasin",
     "mots": ["Vente", "Location", "Copropriété"],
@@ -314,8 +314,8 @@
   "vitrine": {
     "intertitre": "Quel tracas de l'agence évoquer d'abord ?",
     "accent": "tracas",
-    "espace": "L'accord du directeur obtenu, inscrivez l'agence dans votre espace personnel et suivez-la parmi vos autres entreprises.",
-    "pageWeb": "Entre deux visites, le responsable de l'agence parcourt votre page web et voit comment vous joindre.",
+    "espace": "Agence inscrite avec son accord, vous la retrouvez dans votre espace personnel et savez à quelle étape elle se trouve entre deux remises de clés.",
+    "pageWeb": "La négociatrice veut montrer à son directeur qui vous êtes : votre page web porte votre prénom et lui permet de vous écrire.",
     "carte": "Votre carte à imprimer se pose sur le bureau d'accueil et mène, par son code QR, tout droit vers votre présentation."
   },
   "liens": [
@@ -352,17 +352,24 @@
   "appel": {
     "intertitre": "Connaissez-vous un responsable d'agence ?",
     "accent": "agence",
-    "texte": "Prenez rendez-vous et racontez ce qu'il vous a dit de ses dossiers, de ses locataires ou de ses immeubles."
+    "texte": "Racontez-nous en rendez-vous comment vous avez connu cette agence et ce qui l'agace au quotidien. Nous nous présenterons à notre tour."
   },
   "challenges": {
     "intertitre": "Un gestionnaire d'immeubles, une prime en vue ?",
     "accent": "prime",
     "texte": "Quand une agence immobilière présentée par vous paie sa Journée IA, elle peut entrer dans un challenge en cours : une prime peut s'ajouter à la commission, selon les dates du règlement."
   },
+  "ambiance": {
+    "intertitre": "Et si on parlait de cette agence ?",
+    "accent": "agence",
+    "parler": "Rapportez-nous ce que vous avez entendu à l'agence, la fuite, le mandat oublié. Ces détails nous aident à bien l'aborder.",
+    "avancer": "En rendant des clés, vous entendez le directeur pester contre les appels de locataires. Il accepte, nous étudions son organisation.",
+    "simples": "Vous restez client, voisin ou ami de l'agence. Aucune posture d'expert à prendre pour évoquer une bonne adresse."
+  },
   "premierClient": {
     "intertitre": "Quelle agence de votre ville choisir ?",
     "accent": "votre ville",
-    "connaissances": "Commencez par celle qui a vendu ou loué votre logement : on vous y connaît déjà. Demandez le directeur et donnez-lui le flyer.",
+    "connaissances": "Le syndic de votre immeuble, rencontré dans le hall après l'assemblée des copropriétaires, rêve de courriers moins pesants : remettez-lui un flyer.",
     "visites": "Les agences ont pignon sur rue. Passez à une heure calme, regardez les annonces en vitrine et parlez de leur rédaction, flyer à l'appui."
   },
   "questionsIntertitre": "Comment aborder une agence immobilière ?",

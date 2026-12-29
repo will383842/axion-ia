@@ -50,7 +50,10 @@ import { voiesDesPrimes } from "./primes-contrat-en-vigueur";
 import { signalerErreurReseau } from "./signaler";
 import { dateLimite } from "./versement-mensuel-regles";
 
-/** Jours entre la fin du contrôle (ou la date limite de paiement) et la date de versement promise. */
+/**
+ * Jours entre la fin du contrôle (ou la date limite de paiement) et la date de versement promise. Ne sert
+ * qu'aux règlements d'avant le versement mensuel ; les autres promettent le 10 du mois (`verseAuDixDuMois`).
+ */
 export const DELAI_VERSEMENT_JOURS_DEFAUT = 35;
 /** Clé du réglage en base (`challenges_reglages`) qui remplace la valeur ci-dessus. */
 export const CLE_REGLAGE_DELAI_VERSEMENT = "delai_versement_jours";

@@ -17,6 +17,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { FOUNDER } from "@/lib/brand";
+import { buildPageImageGraphJsonLd } from "@/lib/seo";
 import { UnifiedContactForm } from "@/components/forms/UnifiedContactForm";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
@@ -33,6 +34,7 @@ import {
   AUTRES_FORMATS,
   AUTRES_FORMATS_TITRE,
   CHEMIN,
+  CHEMIN_KIT,
   CLE_PAGE,
   CONTACT_CONFIDENTIALITE,
   CONTACT_FORMULAIRE_TITRE,
@@ -71,7 +73,13 @@ export async function CorpsKitMedia2027() {
   return (
     <CadrePage2027 cle={CLE_PAGE}>
       <FeuillePage2027 cle={CLE_PAGE} />
-      <JsonLd graphe={[...jsonLdKit2027()]} />
+      <JsonLd
+        graphe={[
+          ...jsonLdKit2027(),
+          // Les portraits montrés ici ; nœuds à plat : un `@graph` dans un `@graph` n'est pas lu.
+          ...(buildPageImageGraphJsonLd({ locale: "fr", path: CHEMIN_KIT })?.["@graph"] ?? []),
+        ]}
+      />
 
       {/* 1. Héros : le vrai logo */}
       <Section etiquette="hero-heading">
@@ -321,7 +329,7 @@ export async function CorpsKitMedia2027() {
           <p>{APPEL_FINAL_KIT.appui}</p>
           <div className="pr-act">
             <Link className="pr-btn2" href={`/fr${CHEMIN}`} prefetch={false}>
-              Retour à la salle de presse
+              Retour à l’espace presse
             </Link>
           </div>
         </div>

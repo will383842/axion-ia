@@ -4,10 +4,10 @@
   "description": "La frontière entre présenter et vendre : ce que vous faites, ce que vous laissez à Axion-IA.com et comment parler de votre commission.",
   "h1": "Comment présenter un dirigeant sans rien vendre ?",
   "h1Accent": "présenter",
-  "accroche": "La peur de devoir vendre vous retient : ici, vous faites les présentations et Axion-IA.com explique la suite.",
+  "accroche": "Vous dites « je vous présente ». Nous faisons le reste.",
   "reponse": "Vous déclarez son entreprise et vous faites les présentations. Axion-IA.com explique ensuite l'offre, le prix et la suite.",
   "fil": "Présenter sans vendre",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "porte",
     "mots": ["Vous présentez", "Nous expliquons"],
@@ -281,14 +281,14 @@
   "vitrine": {
     "intertitre": "Et si présenter suffisait, sans vendre ?",
     "accent": "sans vendre",
-    "espace": "Depuis l'espace à votre nom, vous saisissez la fiche du dirigeant rencontré, puis vous laissez la société prendre le relais.",
-    "pageWeb": "Plutôt que de réciter un argumentaire, envoyez votre page web : le dirigeant y découvre qui lui parle.",
+    "espace": "La fiche remplie, votre rôle est posé. L'avancement se lit ensuite dans votre espace personnel, sans que vous ayez à relancer qui que ce soit.",
+    "pageWeb": "Au lieu d'expliquer en rougissant, montrez votre page web : votre prénom, votre démarche, et un formulaire de contact pour le dirigeant.",
     "carte": "Tendre une carte à imprimer suffit à ouvrir la conversation, et son code QR mène le dirigeant vers vous."
   },
   "premierClient": {
     "intertitre": "Le flyer peut-il parler à votre place ?",
     "accent": "à votre place",
-    "connaissances": "Oui. Vous donnez le flyer à un dirigeant que vous connaissez et vous lui demandez seulement si le sujet l'intéresse.",
+    "connaissances": "Le vétérinaire qui soigne votre chat vous demande ce que vous devenez : répondez sans détour, puis laissez un flyer près de la caisse de transport.",
     "visites": "Oui, même dans une entreprise inconnue. Vous vous présentez, vous laissez le document, et l'équipe d'Axion-IA.com s'occupe des explications."
   },
   "questionsIntertitre": "Vendre ou présenter, où s'arrête votre rôle ?",
@@ -411,11 +411,18 @@
   "appel": {
     "intertitre": "Voulez-vous voir comment déclarer une première entreprise ?",
     "accent": "déclarer",
-    "texte": "Prenez rendez-vous pour voir la fiche à remplir et lire le contrat."
+    "texte": "Passons un moment en rendez-vous : nous vous montrons la fiche à remplir, le contrat, et vous voyez que personne ne vous pousse à vendre."
   },
   "challenges": {
     "intertitre": "Présenter sans vendre, et toucher une prime ?",
     "accent": "prime",
     "texte": "Présenter suffit aussi pour participer à un challenge : chaque Journée IA facturée puis réglée pendant la période peut compter, et la prime vient en plus de la commission."
+  },
+  "ambiance": {
+    "intertitre": "Timide avec la vente, et alors ?",
+    "accent": "Timide",
+    "parler": "Vous n'osez pas, vous bafouillez, vous craignez de déranger ? Dites-le, nous en rions gentiment avec vous et cherchons votre phrase.",
+    "avancer": "Vous proposez à la directrice d'un bureau d'architectes de nous rencontrer, comme on présente des amis. Nous parlons offre, prix et calendrier.",
+    "simples": "Aucun argumentaire à apprendre par cœur. Une phrase honnête, votre commission annoncée sans rougir, et le reste nous revient."
   }
 }
