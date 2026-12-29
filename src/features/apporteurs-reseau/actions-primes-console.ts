@@ -2995,6 +2995,9 @@ export async function appliquerAmeliorationAction(fd: FormData): Promise<void> {
   const fiche = UUID.test(challengeId)
     ? adminPath("fr", `apporteurs/challenges/${challengeId}`)
     : liste();
+  // Le rôle avant toute lecture du formulaire : un rôle refusé n'apprend rien de la suite.
+  const s = await sessionPrime();
+  if (!s.ok) return redirect(`${fiche}?erreur=amelioration_impossible`);
   if (texte(fd, "confirmer") !== "oui") return redirect(`${fiche}?erreur=amelioration_refusee`);
   const seuils = fd.getAll("seuil").map(String);
   const montants = fd.getAll("montant").map(String);
