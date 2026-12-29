@@ -48,7 +48,9 @@ describe.skipIf(!jetable)("réseau apporteurs : étapes des contrats sur Postgre
 
   const reglages = (x: Record<string, string> = {}) => {
     const tout = {
-      PII_ENCRYPTION_KEY: "a".repeat(64),
+      // La clé des essais « e-mails écrits à la main » : ils laissent dans la base de la CI des
+      // lignes sans empreinte, qu'un effacement doit pouvoir relire.
+      PII_ENCRYPTION_KEY: "ab".repeat(32),
       CRM_SYNC_ENABLED: "true",
       CRM_SYNC_RESEAU_ENABLED: "true",
       CRM_SYNC_RESEAU_ETAPES_ENABLED: "true",
@@ -377,6 +379,56 @@ describe.skipIf(!jetable)("réseau apporteurs : étapes des contrats sur Postgre
     expect(bilan.anomalies).toBeGreaterThan(0);
   });
 
+  it("étapes éteintes : un contresigné effacé n'est jamais renvoyé « actif »", async () => {
+    const c = await semer({ contrat: "contresigne" });
+    const jamais = await semer({ contrat: "contresigne" });
+    reglages({ CRM_SYNC_RESEAU_ETAPES_ENABLED: "false" });
+    await passage();
+    expect(de(c.id)[0]).toMatchObject({ statut: "actif" });
+    await prisma.crmReseauSynchro.deleteMany({ where: { apporteurId: jamais.id } });
+    const { eraseReseauApporteurForEmail } = await import("@/lib/rgpd-erase");
+    // Contrat contresigné : dossier conservé, adresse inchangée, seule la trace d'effacement reste.
+    for (const x of [c, jamais]) {
+      expect((await eraseReseauApporteurForEmail(x.email)).apporteur).toBe(
+        "conserve_obligation_legale",
+      );
+    }
+    // Au-delà du renvoi périodique (7 jours).
+    horloge += 8 * 24 * 3_600_000;
+    await passage();
+    expect(de(c.id)).toHaveLength(1);
+    expect(de(c.id)[0]).toMatchObject({ statut: "suspendu" });
+    // Effacé et jamais tenté : le CRM n'apprend rien.
+    expect(de(jamais.id)).toEqual([]);
+    const { lireEcartes } = await import("@/server/crm-sync/reseau-apporteur");
+    expect([...(await lireEcartes([c.id, jamais.id]))].sort()).toEqual([c.id, jamais.id].sort());
+  });
+
+  it("dossier neutralisé (adresse remplacée, `effaceLe`) : écarté aussi", async () => {
+    const c = await semer({ contrat: "contresigne" });
+    await prisma.apporteurReseau.update({
+      where: { id: c.id },
+      data: { emailHash: `erased:${c.id}`, effaceLe: new Date("2026-12-27T00:00:00Z") },
+    });
+    const { lireEcartes } = await import("@/server/crm-sync/reseau-apporteur");
+    expect([...(await lireEcartes([c.id]))]).toEqual([c.id]);
+  });
+
+  it("opposée et jamais envoyée : contrat terminé, rien ; contrat en cours, sans son nom", async () => {
+    reglages({ CRM_SYNC_RESEAU_NOMS_ENABLED: "true" });
+    const fini = await semer({ contrat: "contresigne" });
+    await prisma.apporteurReseau.update({
+      where: { id: fini.id },
+      data: { statut: "resilie", resilieAt: new Date("2026-12-20T10:00:00Z") },
+    });
+    const enCours = await semer({ contrat: "contresigne" });
+    await opposer(fini.email);
+    await opposer(enCours.email);
+    await passage();
+    expect(de(fini.id)).toEqual([]);
+    expect(de(enCours.id)[0]).toMatchObject({ etape: "actif", prenom: null, nom: null });
+  });
+
   it("opposition posée entre la préparation et l'envoi : rien ne part", async () => {
     const a = await semer();
     const b = await semer();
@@ -408,11 +460,12 @@ describe.skipIf(!jetable)("réseau apporteurs : étapes des contrats sur Postgre
 
   it("étapes éteintes après usage : ni anomalie ni envoi pour un pré-contrat", async () => {
     const a = await semer();
-    await passage();
+    // Base partagée en CI : le pré-contrat n’ajoute aucune anomalie à celles déjà là.
+    const deja = (await passage()).anomalies;
     reglages({ CRM_SYNC_RESEAU_ETAPES_ENABLED: "false" });
     const bilan = await passage();
     expect(de(a.id)).toEqual([]);
-    expect(bilan.anomalies).toBe(0);
+    expect(bilan.anomalies).toBe(deja);
   });
 
   it("cinq empreintes au plus, l'actuelle en tête, sans changement annulé", async () => {

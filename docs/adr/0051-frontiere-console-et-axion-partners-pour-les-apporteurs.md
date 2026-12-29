@@ -152,7 +152,8 @@ prend la référence de l'apporteur.
 **L'opposition et l'effacement passent d'abord.** Ils sont relus juste avant chaque envoi. Une
 personne opposée ou effacée qui n'a jamais été envoyée ne part pas. Si elle l'a déjà été, sa fiche
 passe « Sans suite » (ou « Suspendu », « Terminé » sous contrat) et, en cas d'effacement ou
-d'opposition avant contrat, son nom est vidé. Lecture en échec : rien ne part.
+d'opposition avant contrat, son nom est vidé. Lecture en échec : rien ne part. Seule exception :
+sous **contrat en cours**, la fiche d'une personne opposée part (le contrat continue), sans son nom.
 
 **L'information d'abord.** Une personne qui n'est pas encore sous contrat ne part que si elle a pu
 lire la mention publiée dans la politique de confidentialité. Même règle pour le nom et
@@ -180,8 +181,8 @@ chaque allumage demande une décision de Will.
   dans `src/components/forms/commercial-application/` — gardé par
   `tests/unit/ci/le-dossier-apporteur-ne-part-pas-au-crm.spec.ts`. Cette garde reste vraie après
   la révision : le tunnel n'émet rien lui-même, c'est le worker qui lit.
-- **Une liste fermée d'émetteurs** vers la route du réseau, et un seul fichier du canal autorisé à
-  lire les étapes : `tests/unit/ci/seul-l-apporteur-contresigne-part-au-crm.spec.ts` (nom gardé
+- **Une liste fermée d'émetteurs** vers la route du réseau, et deux fichiers du canal autorisés à
+  lire les étapes (contrats ; prospects et rendez-vous) : `tests/unit/ci/seul-l-apporteur-contresigne-part-au-crm.spec.ts` (nom gardé
   pour l'historique).
 - **Déclarations, indicateurs, démentis, historique, compléments** : toujours réservés aux
   apporteurs contresignés que le CRM connaît comme actifs.
@@ -219,3 +220,8 @@ code — une garde qu'on contourne sans la changer n'est plus qu'un fichier vert
 
 Refermer l'envoi : éteindre les réglages. Les noms déjà transmis se retirent d'abord, par le
 réglage prévu pour cela : l'éteindre seul ne les vide pas.
+
+**Une fois des fiches parties, on n'éteint plus étapes ni empreintes** (ni prospects, s'ils ont été
+allumés). C'est une règle d'exploitation : « éteint = rien ne part » reste vrai, donc un effacement
+ou une opposition reçus après l'extinction ne suivraient plus au CRM. Si l'extinction est forcée,
+reporter à la main au CRM chaque effacement et chaque opposition tant qu'elle dure.

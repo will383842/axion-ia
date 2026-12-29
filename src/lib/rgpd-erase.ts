@@ -171,6 +171,22 @@ export async function eraseSubmissionsForEmail(email: string): Promise<EraseSubm
       { submissionId: null, presenteId: null },
     );
   }
+  // Fiche « candidat » au CRM (ADR 0051 § m) : la clé et le lien sont coupés ; la ligne reste, et
+  // le passage suivant du worker clôt la fiche (nom vidé) si le CRM l'a reçue.
+  try {
+    await prisma.crmReseauCandidatSynchro.updateMany({
+      where: {
+        OR: [
+          ...(lookupHash ? [{ clePersonne: lookupHash }] : []),
+          { submissionId: { in: fiches.map((f) => f.id) } },
+        ],
+      },
+      data: { clePersonne: null, submissionId: null },
+    });
+  } catch (e) {
+    // Table pas encore migrée (fenêtre app/worker) : rien à couper.
+    if ((e as { code?: unknown } | null)?.code !== "P2021") throw e;
+  }
   const result = await prisma.submission.updateMany({
     where: ouFiche,
     data: {

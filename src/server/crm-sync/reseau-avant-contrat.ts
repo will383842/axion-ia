@@ -6,6 +6,7 @@
  *
  * - Jamais envoyé : part seulement « contrat envoyé » ou « contrat signé » (le contresigné, lui,
  *   toujours), informé, non opposé (hors contrat en cours), pas un essai, avec une adresse.
+ * - Opposé sous contrat en cours : la fiche part, jamais avec son nom.
  * - Clôture (opposition avant contrat, effacement, essai) : seulement si le CRM a déjà accusé une
  *   empreinte ; noms à `null`, jamais la clé `empreintes`.
  */
@@ -38,12 +39,12 @@ import {
 import type { FicheEtape } from "./instantane-etape";
 
 /** Une fiche que nous avons créée nous-mêmes ne prouve pas que la personne a lu la mention. */
-const ORIGINES_SANS_INFORMATION: ReadonlySet<string> = new Set([
+export const ORIGINES_SANS_INFORMATION: ReadonlySet<string> = new Set([
   ORIGINE_SAISIE_MANUELLE,
   ORIGINE_CANDIDATURE_OFFRE,
   "rendez-vous-apporteur",
 ]);
-const EMPREINTES_MAX = 5;
+export const EMPREINTES_MAX = 5;
 
 export type Verdict =
   /** Corps élargi à envoyer ; `cloture` : jamais renvoyé périodiquement. */
@@ -72,17 +73,17 @@ export async function pageAvantContrat(apres: string | null, taille: number): Pr
   return lignes.map((l) => l.id);
 }
 
-const jourParis = (d: Date): string | null =>
+export const jourParis = (d: Date): string | null =>
   Number.isNaN(d.getTime())
     ? null
     : new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(d);
 
 /** Jamais de date inventée : inconnue ou future, `null`. */
-function jourPasse(d: Date | null | undefined, maintenant: Date): string | null {
+export function jourPasse(d: Date | null | undefined, maintenant: Date): string | null {
   return d && d.getTime() <= maintenant.getTime() ? jourParis(d) : null;
 }
 
-function lire(valeur: string | null, aad?: string): string | null {
+export function lire(valeur: string | null, aad?: string): string | null {
   if (!valeur) return null;
   try {
     const clair = decryptPii(valeur, aad ? { aad } : undefined);
@@ -92,7 +93,7 @@ function lire(valeur: string | null, aad?: string): string | null {
   }
 }
 
-function typeDe(forme: string | null): FicheEtape["type"] | null {
+export function typeDe(forme: string | null): FicheEtape["type"] | null {
   if (!forme) return "inconnu";
   if (!estStatutJuridique(forme)) return null;
   return forme !== "micro_entrepreneur" && forme !== "entrepreneur_individuel"
@@ -174,9 +175,12 @@ export async function evaluerEtapes(
   const empreintesFiche = new Map(ids.map((i) => [i, empreinteFiche("ApporteurReseau", i)]));
   const interdites = await prisma.empreinteInterdite.findMany({
     where: { empreinte: { in: [...tousHashs, ...empreintesFiche.values()] }, leveeLe: null },
-    select: { empreinte: true },
+    select: { empreinte: true, nature: true },
   });
   const interdit = new Set(interdites.map((i) => i.empreinte));
+  const efface = new Set(
+    interdites.filter((i) => i.nature === "effacement").map((i) => i.empreinte),
+  );
   const resiliations = new Map(
     (
       await prisma.apporteurResiliation.findMany({
@@ -207,7 +211,11 @@ export async function evaluerEtapes(
 
     const miennes = oppositions.filter((o) => hashs.get(f.id)!.includes(o.emailHash));
     const marques = miennes.flatMap((o) => (o.effacementDemandeLe ? [o.effacementDemandeLe] : []));
-    const effacement = f.effaceLe !== null || marques.length > 0;
+    const effacement =
+      f.effaceLe !== null ||
+      marques.length > 0 ||
+      efface.has(empreintesFiche.get(f.id)!) ||
+      hashs.get(f.id)!.some((h) => efface.has(h));
     const oppose =
       miennes.length > 0 ||
       interdit.has(empreintesFiche.get(f.id)!) ||
@@ -238,6 +246,16 @@ export async function evaluerEtapes(
       if (effacement && enCours) etape = "suspendu";
       else if (resilie) etape = "termine";
       else etape = essai && contresigne ? "termine" : "sans_suite";
+    }
+
+    // Opposée et jamais envoyée : elle ne part pas, contrat terminé compris (ADR 0051 § m). Seul
+    // le contrat en cours fait exception, sans son nom. La photo à six clés déjà connue continue.
+    if (!cloture && !connu.empreinte && oppose && !enCours) {
+      resultat.set(
+        f.id,
+        contresigne && connu.tente ? { genre: "photo" } : { genre: "rien", motif: "hors" },
+      );
+      continue;
     }
 
     if (!cloture && !connu.empreinte) {
@@ -324,6 +342,10 @@ export async function evaluerEtapes(
     }
 
     if (isCrmSyncReseauNomsRetraitEnabled() || cloture) {
+      fiche.prenom = null;
+      fiche.nom = null;
+    } else if (isCrmSyncReseauNomsEnabled() && oppose) {
+      // `null` et non l'absence : la fiche candidat remplacée a pu porter son nom.
       fiche.prenom = null;
       fiche.nom = null;
     } else if (isCrmSyncReseauNomsEnabled() && informesIds.has(f.id)) {
