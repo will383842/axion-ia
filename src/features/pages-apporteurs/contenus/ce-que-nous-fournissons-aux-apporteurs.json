@@ -454,7 +454,7 @@
   "appel": {
     "intertitre": "Voulez-vous voir à quoi ressemble le point de départ ?",
     "accent": "départ",
-    "texte": "Le plus agréable est encore de voir par vous-même. Réservez un rendez-vous : nous ouvrons l'espace devant vous et bavardons de votre projet."
+    "texte": "Le plus agréable est encore de voir par vous-même. Réservez un rendez-vous : nous vous montrons un aperçu de l'espace et bavardons de votre projet."
   },
   "avantages": ["espace-personnel", "pas-de-frais", "contrat-lisible"],
   "challenges": {
@@ -465,7 +465,7 @@
   "ambiance": {
     "intertitre": "Des outils, et des gens derrière ?",
     "accent": "gens",
-    "parler": "Un bouton introuvable, une fiche qui vous laisse perplexe ? Signalez-le nous, une personne vous lit et vous explique la marche à suivre.",
+    "parler": "Un bouton introuvable, une fiche qui vous laisse perplexe ? Signalez-le-nous, une personne vous lit et vous explique la marche à suivre.",
     "avancer": "Chez une directrice d'agence d'intérim, vous sortez la fiche adaptée à sa question. Ensuite la discussion, le devis et la réalisation passent entre nos mains.",
     "simples": "Servez-vous des supports ou parlez avec vos propres mots, comme il vous plaît. Le meilleur outil reste souvent votre franchise."
   }

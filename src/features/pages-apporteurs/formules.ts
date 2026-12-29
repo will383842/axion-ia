@@ -70,7 +70,7 @@ export const FLYERS = [
   },
   {
     fichier: "flyer-journee-ia",
-    alt: "Flyer de La Journée IA, « Nous transformons votre entreprise. »",
+    alt: "Flyer de La Journée IA, « Nous transformons votre entreprise. », avec son prix",
   },
 ] as const;
 
@@ -80,7 +80,7 @@ export const ETAPES_DU_FLYER = [
   "Déclarez l'entreprise qui dit oui",
 ] as const;
 
-export const NOTE_DES_FLYERS = `Noms fictifs. Contrat signé, ${
+export const NOTE_DES_FLYERS = `Nouveaux flyers, noms fictifs. Contrat signé, ${
   APERCU_CARTE_AFFICHE ? "vos fiches et votre carte portent" : "vos fiches portent"
 } votre nom.`;
 

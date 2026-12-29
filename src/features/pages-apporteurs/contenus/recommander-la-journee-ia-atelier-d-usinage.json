@@ -314,7 +314,7 @@
     "intertitre": "Quel souci d'atelier ouvre la porte ?",
     "accent": "atelier",
     "espace": "Atelier déclaré, et ensuite ? Ouvrez votre espace personnel : l'avancement de chacun s'y lit, sans avoir à relancer le dirigeant.",
-    "pageWeb": "Entre des réglages, le chef d'entreprise découvre qui vous êtes grâce à une page web portant votre prénom, puis vous écrit quand les machines se taisent.",
+    "pageWeb": "Entre deux réglages, le chef d'entreprise découvre qui vous êtes grâce à une page web portant votre prénom, puis vous écrit quand les machines se taisent.",
     "carte": "Posée près du pied à coulisse, la carte à imprimer attend un moment calme pour ramener le dirigeant vers vous."
   },
   "challenges": {
@@ -332,7 +332,7 @@
   "premierClient": {
     "intertitre": "Comment entrer dans un atelier d'usinage ?",
     "accent": "entrer",
-    "connaissances": "Le commercial en outillage, l'ancien chef d'équipe devenu voisin : vous avez leur oreille. Autour d'une grillade, tendez un flyer pour le dirigeant qu'ils connaissent.",
+    "connaissances": "Un commercial en outillage ou un ancien chef d'équipe vous écoute volontiers ? Autour d'une grillade, tendez-lui un flyer pour son dirigeant.",
     "visites": "Présentez-vous au bureau, pas au pied des machines. Parlez des devis et des dossiers de fabrication, puis laissez le flyer."
   },
   "questionsIntertitre": "Que veut savoir un atelier d'usinage ?",

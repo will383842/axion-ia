@@ -317,7 +317,7 @@
   "premierClient": {
     "intertitre": "Comment bâtir une activité régulière ?",
     "accent": "activité régulière",
-    "connaissances": "Votre facteur connaît tout le monde, votre comptable aussi. Demandez-leur quel dirigeant aimerait un flyer, et allez le saluer.",
+    "connaissances": "Votre facteur connaît tout le monde, votre comptable aussi. Demandez-leur quel dirigeant serait curieux, puis allez le saluer, un flyer en main.",
     "visites": "Installez une habitude : quelques visites chaque semaine, un secteur à la fois. Notez chaque flyer remis pour savoir où revenir."
   },
   "questionsIntertitre": "Quelles questions se poser avant d'en faire son activité ?",
@@ -440,8 +440,8 @@
     "texte": "Qui veut en faire une activité suivie peut aussi viser les challenges : règlement et dates dans l'espace, participation libre, et une prime qui peut s'ajouter à la commission sur les Journées IA payées."
   },
   "ambiance": {
-    "intertitre": "Si nous en parlions à cœur ouvert ?",
-    "accent": "ouvert",
+    "intertitre": "Si nous en parlions franchement ?",
+    "accent": "franchement",
     "parler": "Vos dépenses, vos craintes, vos espoirs : mettez-les sur la table. Nous répondons franchement, sans embellir le tableau.",
     "avancer": "Vous présentez la gérante d'une imprimerie. Nous faisons notre métier avec elle, et la commission suit le paiement complet de sa facture.",
     "simples": "Rien ne vous force à tout miser dessus. Gardez une autre ressource aussi longtemps que cela vous rassure."

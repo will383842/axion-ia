@@ -320,13 +320,13 @@
     "intertitre": "Loin de tout, vraiment ?",
     "accent": "Loin",
     "parler": "Parlez-nous de votre coin, de ses commerces, de ses ateliers. Nous aimons savoir à qui vous pensez et comment on s'y salue.",
-    "avancer": "Sur la place du village, le gérant de la coopérative vous confie ses soucis de stocks. Vous transmettez, nous étudions son cas.",
+    "avancer": "Sur la place du village, le gérant de la coopérative vous confie ses soucis de stocks. S'il est d'accord, vous transmettez, nous étudions son cas.",
     "simples": "Ici, personne ne vous demande de traverser le pays. Vous commencez par les visages familiers, à votre propre allure."
   },
   "premierClient": {
     "intertitre": "Par où commencer dans votre région ?",
     "accent": "votre région",
-    "connaissances": "Le samedi, au bord du terrain de foot, le père d'un joueur parle de son entreprise de transport : proposez un verre ensuite, avec un flyer.",
+    "connaissances": "Le samedi, au marché, le directeur d'une société de transport vous salue : proposez-lui un café ensuite, avec un flyer.",
     "visites": "Zones d'activités, pépinières, parcs industriels : chaque territoire a les siens. Avancez un secteur après l'autre, flyers en main."
   },
   "questionsIntertitre": "Quelles questions sur le lieu où exercer ?",

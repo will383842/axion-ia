@@ -261,7 +261,10 @@
       "type": "page",
       "slug": "questions-apporteur-d-affaires"
     },
-    { "type": "page", "slug": "commercant-apporteur-d-affaires" },
+    {
+      "type": "page",
+      "slug": "commercant-apporteur-d-affaires"
+    },
     {
       "type": "site",
       "href": "/fr/devenir-commercial-ia",

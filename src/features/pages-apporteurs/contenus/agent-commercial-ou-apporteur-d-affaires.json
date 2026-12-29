@@ -436,8 +436,8 @@
   "ambiance": {
     "intertitre": "Deux casquettes, un seul vous ?",
     "accent": "casquettes",
-    "parler": "Vos contrats en cours vous font hésiter ? Dites-le nous ouvertement, nous préférons en discuter à cœur ouvert avant que vous ne signiez quoi que ce soit.",
-    "avancer": "En tournée, un client vous interroge sur l'IA. Si vos clauses le permettent, vous nous donnez son nom et nous menons la discussion commerciale.",
+    "parler": "Vos contrats en cours vous font hésiter ? Dites-le-nous ouvertement, nous préférons en discuter franchement avant que vous ne signiez quoi que ce soit.",
+    "avancer": "En tournée, un client vous interroge sur l'IA. Si vos clauses le permettent et s'il est d'accord, donnez-nous son nom : nous menons la discussion.",
     "simples": "Aucun objectif à tenir avec nous, aucun compte rendu de visite. Vous gardez votre rythme, vos secteurs et votre liberté de dire stop."
   }
 }

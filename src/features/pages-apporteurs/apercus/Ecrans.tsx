@@ -8,8 +8,12 @@ import { ECRANS, type NomEcran } from "./mots";
 export const DOSSIER_COMMUN = "/images/apporteurs/guide-communs";
 
 const TAILLES = {
-  espace: { l: 1400, h: 484, telephone: "espace-telephone" },
-  "page-web": { l: 1068, h: 505, telephone: "page-web-telephone" },
+  espace: { l: 1400, h: 484, telephone: { fichier: "espace-telephone", l: 848, h: 820 } },
+  "page-web": {
+    l: 1068,
+    h: 505,
+    telephone: { fichier: "page-web-telephone", l: 926, h: 758 },
+  },
 } as const;
 
 /** Flèche dessinée à la main, de la note vers l'écran ; la feuille retourne celle de la dernière note. */
@@ -46,10 +50,12 @@ export function Ecran({
       <picture>
         <source
           media="(max-width: 759px)"
-          srcSet={`${DOSSIER_COMMUN}/${t.telephone}.webp`}
+          srcSet={`${DOSSIER_COMMUN}/${t.telephone.fichier}.webp`}
+          width={t.telephone.l}
+          height={t.telephone.h}
           type="image/webp"
         />
-        {/* eslint-disable-next-line @next/next/no-img-element -- pages sans module client : une image simple, déjà légère */}
+        { }
         <img
           src={`${DOSSIER_COMMUN}/${nom}.webp`}
           alt={e.alt}

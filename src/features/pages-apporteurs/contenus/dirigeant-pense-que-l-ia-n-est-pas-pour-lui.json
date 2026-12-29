@@ -294,7 +294,7 @@
   "premierClient": {
     "intertitre": "Comment laisser une trace sans insister ?",
     "accent": "sans insister",
-    "connaissances": "Votre oncle couvreur, qui se vante de tout faire au carnet : à l'anniversaire de mamie, posez un flyer près de lui sans commentaire.",
+    "connaissances": "Votre oncle couvreur reste fidèle à son carnet : à l'anniversaire de mamie, posez un flyer près de lui, sans commentaire.",
     "visites": "Un premier refus en visite n'a rien de grave. Remerciez, laissez le document s'il l'accepte, et passez à l'entreprise suivante."
   },
   "questionsIntertitre": "Objections sur l'IA : que demandent les apporteurs ?",
@@ -430,7 +430,7 @@
     "intertitre": "Un sceptique à table, on fait comment ?",
     "accent": "sceptique",
     "parler": "Partagez-nous sa phrase exacte, avec le ton. Nous réfléchissons ensemble à une réponse douce, qui respecte son avis et son métier.",
-    "avancer": "Le charcutier jure que ses terrines se passent d'ordinateur. Vous parlez de ses bons de commande, et s'il accepte, nous prenons le relais.",
+    "avancer": "Le dirigeant d'une entreprise de transport doute que l'IA le concerne. Vous parlez de ses bons de commande, et s'il accepte, nous prenons le relais.",
     "simples": "Un refus ne change rien à votre amitié. Changez de sujet, parlez vacances ou football, la porte peut se rouvrir un jour."
   }
 }

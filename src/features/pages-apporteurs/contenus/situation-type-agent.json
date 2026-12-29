@@ -201,7 +201,7 @@
   "premierClient": {
     "intertitre": "Que laisser à chaque étape de la tournée ?",
     "accent": "la tournée",
-    "connaissances": "Ce fidèle acheteur qui vous parle pêche avant de parler commande saura vous écouter. Posez le flyer sur le comptoir, à la fin.",
+    "connaissances": "Ce fidèle acheteur qui vous parle pêche avant de parler commande saura vous écouter. À la fin, quand les catalogues sont rangés, posez le flyer sur le comptoir.",
     "visites": "Entre deux clients, arrêtez-vous dans une entreprise voisine. Vous êtes déjà sur la route : ce flyer ne vous coûte aucun détour."
   },
   "questionsIntertitre": "Qu'est-ce qui inquiète un agent en tournée ?",
@@ -308,6 +308,6 @@
     "accent": "halte",
     "parler": "La route est parfois solitaire. Ici, un message trouve une personne au bout, qui connaît vos clients par vos récits et qui s'en souvient.",
     "avancer": "Chez un carrossier, entre deux références, vous posez la question. S'il dit oui, vous déclarez l'entreprise et nous le contactons.",
-    "simples": "Votre gamme reste la vedette de la visite. Le reste vient seulement si la conversation s'y prête, naturellement, sans forcer."
+    "simples": "Votre gamme reste la vedette de la visite. Le reste vient seulement si la conversation s'y prête, naturellement, entre deux catalogues, sans forcer."
   }
 }

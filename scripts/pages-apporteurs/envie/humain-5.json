@@ -69,7 +69,7 @@
       "simples": "Votre emploi passe d'abord, et c'est très bien ainsi. Si le moment n'est pas venu, vous attendez, sans la moindre gêne."
     },
     "vitrine": {
-      "espace": "Sur votre temps libre, ouvrez l'espace personnel : les entreprises étrangères à votre poste que vous avez signalées y sont suivies, chacune à son étape.",
+      "espace": "Sur votre temps libre, ouvrez l'espace personnel : les entreprises sans lien avec votre poste que vous avez signalées y sont suivies, chacune à son étape.",
       "pageWeb": "Votre prénom, une page, rien de plus compliqué. Un dirigeant de votre cercle privé y laisse son message, en dehors de vos heures de travail."
     },
     "premierClient": {
@@ -146,14 +146,14 @@
       "accent": "halte",
       "parler": "La route est parfois solitaire. Ici, un message trouve une personne au bout, qui connaît vos clients par vos récits et qui s'en souvient.",
       "avancer": "Chez un carrossier, entre deux références, vous posez la question. S'il dit oui, vous déclarez l'entreprise et nous le contactons.",
-      "simples": "Votre gamme reste la vedette de la visite. Le reste vient seulement si la conversation s'y prête, naturellement, sans forcer."
+      "simples": "Votre gamme reste la vedette de la visite. Le reste vient seulement si la conversation s'y prête, naturellement, entre deux catalogues, sans forcer."
     },
     "vitrine": {
       "espace": "Garé sur un parking entre deux clients, jetez un œil à votre espace : vous saurez où en sont les responsables que vous avez signalés.",
       "pageWeb": "Après votre départ, le responsable montre à son associé la page à votre prénom, et celui qui décide vous contacte quand il le souhaite."
     },
     "premierClient": {
-      "connaissances": "Ce fidèle acheteur qui vous parle pêche avant de parler commande saura vous écouter. Posez le flyer sur le comptoir, à la fin."
+      "connaissances": "Ce fidèle acheteur qui vous parle pêche avant de parler commande saura vous écouter. À la fin, quand les catalogues sont rangés, posez le flyer sur le comptoir."
     },
     "appel": {
       "texte": "Entre deux tournées, prenez rendez-vous pour que nous fassions connaissance. Relisez aussi vos accords avec vos mandants : une clause peut vous limiter."
@@ -250,7 +250,7 @@
     },
     "vitrine": {
       "espace": "Vos commandes restent chez votre marque ; cet espace, lui, n'accueille que les entreprises signalées et leur avancée, bien à l'écart de vos ventes.",
-      "pageWeb": "Pour une décideuse croisée en soirée, rien de tel que la page à votre prénom : elle vous écrit sans passer par la boutique."
+      "pageWeb": "Pour une décideuse croisée en soirée, rien de tel que la page à votre prénom : elle vous écrit sans passer par votre marque."
     },
     "premierClient": {
       "connaissances": "En rangeant vos échantillons, une invitée raconte les soirées passées sur ses factures. Donnez-lui un flyer avec son manteau."
@@ -293,7 +293,7 @@
       "pageWeb": "Au lieu de rappeler, partagez la page à votre prénom : la personne la découvre tranquillement et vous répond si le cœur lui en dit."
     },
     "premierClient": {
-      "connaissances": "Le gérant du kebab où vous déjeunez se plaint de ses commandes au téléphone ? Posez un flyer près de l'addition et discutez."
+      "connaissances": "Le gérant d'une société de dépannage que vous connaissez se plaint des commandes prises au téléphone ? Posez un flyer et discutez."
     },
     "appel": {
       "texte": "Faisons connaissance en rendez-vous, sans argumentaire. Si vous êtes salarié, relisez votre contrat de travail et laissez de côté les fichiers de votre employeur."
@@ -305,7 +305,7 @@
       "intertitre": "Un regard de l'intérieur, ça compte ?",
       "accent": "regard",
       "parler": "Entre confidences et tableaux, votre rôle demande du tact. Parlez-nous de vos scrupules, nous les prenons très au sérieux.",
-      "avancer": "Une dirigeante s'agace des relances manuelles. Hors de tout emploi salarié, vous la présentez avec son accord, nous étudions.",
+      "avancer": "Une dirigeante s'agace des relances manuelles. Hors de tout emploi salarié, vous la présentez avec son accord, nous étudions sa demande.",
       "simples": "Restez la personne discrète que l'on connaît. Une recommandation se fait ouvertement, ou bien elle attend, voilà tout."
     },
     "vitrine": {
@@ -333,7 +333,7 @@
       "pageWeb": "Vous êtes pris par un autre chantier ? Votre page reste là, avec votre prénom, pour le gérant qui repense à vous et veut écrire."
     },
     "premierClient": {
-      "connaissances": "Le samedi, au bord du terrain de foot, un papa parle de son atelier. Bavardez, puis confiez-lui un flyer avant le coup de sifflet."
+      "connaissances": "À la sortie de l'école, un papa parle de son entreprise. Bavardez, puis confiez-lui un flyer avant la sonnerie."
     },
     "appel": {
       "texte": "Parlons de votre rythme lors d'un rendez-vous, cartes sur table. La commission dépend du paiement du client : mieux vaut le savoir avant."
@@ -353,7 +353,7 @@
       "pageWeb": "Envoyez à votre ancien maître de stage la page à votre prénom : il comprend votre démarche et peut vous répondre depuis là."
     },
     "premierClient": {
-      "connaissances": "Qui répare votre vélo, coupe vos cheveux, garde votre chien ? Voilà des entreprises tout près de vous, et un flyer pour ouvrir la conversation."
+      "connaissances": "Qui imprime vos documents, livre votre bureau, entretient vos locaux ? Voilà des entreprises tout près de vous, et un flyer pour ouvrir la conversation."
     },
     "appel": {
       "texte": "Apportez votre feuille, même blanche, à un rendez-vous. Nous cherchons ensemble par quel visage commencer, sans toucher aux contacts d'un employeur."
@@ -382,8 +382,8 @@
   "vivre-de-l-apport-d-affaires": {
     "accroche": "La question est sérieuse, alors parlons-en sérieusement et gentiment, autour de votre situation à vous.",
     "ambiance": {
-      "intertitre": "Si nous en parlions à cœur ouvert ?",
-      "accent": "ouvert",
+      "intertitre": "Si nous en parlions franchement ?",
+      "accent": "franchement",
       "parler": "Vos dépenses, vos craintes, vos espoirs : mettez-les sur la table. Nous répondons franchement, sans embellir le tableau.",
       "avancer": "Vous présentez la gérante d'une imprimerie. Nous faisons notre métier avec elle, et la commission suit le paiement complet de sa facture.",
       "simples": "Rien ne vous force à tout miser dessus. Gardez une autre ressource aussi longtemps que cela vous rassure."
@@ -393,7 +393,7 @@
       "pageWeb": "Plus on sait ce que vous faites, plus on pense à vous : la page qui porte votre prénom laisse les curieux vous écrire."
     },
     "premierClient": {
-      "connaissances": "Votre facteur connaît tout le monde, votre comptable aussi. Demandez-leur quel dirigeant aimerait un flyer, et allez le saluer."
+      "connaissances": "Votre facteur connaît tout le monde, votre comptable aussi. Demandez-leur quel dirigeant serait curieux, puis allez le saluer, un flyer en main."
     },
     "appel": {
       "texte": "Rencontrons-nous en rendez-vous, sans enjoliver. Avant de signer, lisez le contrat et vérifiez les règles de votre statut auprès des organismes compétents."

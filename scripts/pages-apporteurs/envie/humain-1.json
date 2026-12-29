@@ -64,8 +64,8 @@
     "ambiance": {
       "intertitre": "Deux casquettes, un seul vous ?",
       "accent": "casquettes",
-      "parler": "Vos contrats en cours vous font hésiter ? Dites-le nous ouvertement, nous préférons en discuter à cœur ouvert avant que vous ne signiez quoi que ce soit.",
-      "avancer": "En tournée, un client vous interroge sur l'IA. Si vos clauses le permettent, vous nous donnez son nom et nous menons la discussion commerciale.",
+      "parler": "Vos contrats en cours vous font hésiter ? Dites-le-nous ouvertement, nous préférons en discuter franchement avant que vous ne signiez quoi que ce soit.",
+      "avancer": "En tournée, un client vous interroge sur l'IA. Si vos clauses le permettent et s'il est d'accord, donnez-nous son nom : nous menons la discussion.",
       "simples": "Aucun objectif à tenir avec nous, aucun compte rendu de visite. Vous gardez votre rythme, vos secteurs et votre liberté de dire stop."
     },
     "vitrine": {
@@ -136,7 +136,7 @@
       "connaissances": "Au club de sport, la directrice d'une société de maintenance parle de ses rendez-vous oubliés. Voilà un apport possible : un flyer, quelques mots, et vous écoutez."
     },
     "appel": {
-      "texte": "Voyons en rendez-vous si ce mot vous ressemble. Nous ferons connaissance et vous vérifierez avec nous le statut qui correspond à votre situation."
+      "texte": "Voyons en rendez-vous si ce mot vous ressemble. Nous ferons connaissance et vous vérifierez votre statut auprès d'un organisme officiel ou d'un professionnel."
     }
   },
   "apporteur-d-affaires-sans-demarchage": {
@@ -196,7 +196,7 @@
       "connaissances": "Le mari de votre cousine monte des cuisines à son compte. Au dîner de famille, montrez-lui le flyer et laissez-le raconter ses soirées de devis."
     },
     "appel": {
-      "texte": "Personne ne vous fera passer d'examen. Le rendez-vous sert à nous connaître, à voir quel SIREN il vous faut et à dissiper vos inquiétudes."
+      "texte": "Personne ne vous fera passer d'examen. Le rendez-vous sert à nous connaître, à rappeler qu'un SIREN actif est demandé pour signer et à dissiper vos inquiétudes."
     }
   },
   "assistante-independante-apporteur-d-affaires": {
@@ -216,7 +216,7 @@
       "connaissances": "L'artisan dont vous classez les factures vous offre un café entre deux cartons. Posez le flyer sur la pile et parlez de ce qui l'encombre."
     },
     "appel": {
-      "texte": "Pour une fois, c'est nous qui prenons note. Fixez un rendez-vous, parlez-nous de vos missions et vérifiez avec nous vos engagements envers vos clients."
+      "texte": "Pour une fois, c'est nous qui prenons note. Fixez un rendez-vous, parlez-nous de vos missions et relisez avant vos engagements envers vos clients."
     }
   },
   "assurance-et-responsabilite-apporteur-d-affaires": {
@@ -244,7 +244,7 @@
     "ambiance": {
       "intertitre": "Des outils, et des gens derrière ?",
       "accent": "gens",
-      "parler": "Un bouton introuvable, une fiche qui vous laisse perplexe ? Signalez-le nous, une personne vous lit et vous explique la marche à suivre.",
+      "parler": "Un bouton introuvable, une fiche qui vous laisse perplexe ? Signalez-le-nous, une personne vous lit et vous explique la marche à suivre.",
       "avancer": "Chez une directrice d'agence d'intérim, vous sortez la fiche adaptée à sa question. Ensuite la discussion, le devis et la réalisation passent entre nos mains.",
       "simples": "Servez-vous des supports ou parlez avec vos propres mots, comme il vous plaît. Le meilleur outil reste souvent votre franchise."
     },
@@ -256,13 +256,13 @@
       "connaissances": "La directrice de la crèche associative où va votre petit dernier parle plannings à la sortie. Revenez avec le flyer qui correspond à son équipe."
     },
     "appel": {
-      "texte": "Le plus agréable est encore de voir par vous-même. Réservez un rendez-vous : nous ouvrons l'espace devant vous et bavardons de votre projet."
+      "texte": "Le plus agréable est encore de voir par vous-même. Réservez un rendez-vous : nous vous montrons un aperçu de l'espace et bavardons de votre projet."
     }
   },
   "chef-d-entreprise-apporteur-d-affaires": {
     "accroche": "Entre dirigeants, on se donne de bons conseils. Partagez le vôtre avec nous, simplement et au grand jour.",
     "ambiance": {
-      "intertitre": "Entre confrères, on s'entraide non ?",
+      "intertitre": "Entre confrères, on s'entraide, non ?",
       "accent": "s'entraide",
       "parler": "Vous savez ce que pèse une décision quand on dirige. Parlez-nous de vos réserves, nous les entendons et répondons sans enjoliver.",
       "avancer": "Après la réunion de la zone artisanale, votre transporteur évoque ses plannings. Vous nous présentez avec son accord, nous étudions la question avec lui.",
@@ -296,7 +296,7 @@
       "connaissances": "Votre ami pépiniériste parle d'IA en arrosant ses plants. Laissez-lui un flyer et le temps de réfléchir, un choix mûri se passe mieux."
     },
     "appel": {
-      "texte": "Autant nous connaître avant de parler contrat. Prenez rendez-vous, posez chaque question sur la commission et repartez avec des réponses nettes."
+      "texte": "Prenez rendez-vous et demandez-nous ce que prévoit le contrat si un client est remboursé. Vous repartirez avec des réponses nettes."
     }
   },
   "club-d-affaires-apporteur-d-affaires": {
@@ -345,7 +345,7 @@
       "intertitre": "Perdu dans les codes administratifs ?",
       "accent": "codes",
       "parler": "Envoyez-nous votre question telle qu'elle vient, même mal formulée. Nous vous disons ce que le contrat demande, et ce qu'il ne demande pas.",
-      "avancer": "Vous réparez des vélos et un client gérant parle d'IA. Votre SIREN actif en poche, vous nous le présentez avec son accord.",
+      "avancer": "Vous dépannez des machines et un client, gérant d'une société, parle d'IA. Votre SIREN actif en poche, vous nous le présentez avec son accord.",
       "simples": "Nul besoin de connaître la nomenclature par cœur. Votre activité réelle, dite avec vos mots, nous suffit pour commencer à discuter."
     },
     "vitrine": {
@@ -365,7 +365,7 @@
       "intertitre": "Curieux de savoir comment ça marche ?",
       "accent": "Curieux",
       "parler": "Le calcul vous paraît obscur ? Écrivez-nous : nous reprenons la règle avec vous, ligne par ligne, jusqu'à ce qu'elle soit limpide.",
-      "avancer": "Votre ami, à la tête d'une société de logistique, accepte d'être présenté. Sa prestation réalisée et réglée en entier, la commission prévue vous revient.",
+      "avancer": "Votre ami, à la tête d'une société de logistique, accepte d'être présenté. Sa prestation réglée en entier, la commission prévue vous revient.",
       "simples": "Avancez à votre allure, sans rien devoir prouver à qui que ce soit. Vous parlez de nous quand l'envie et l'occasion se présentent."
     },
     "vitrine": {

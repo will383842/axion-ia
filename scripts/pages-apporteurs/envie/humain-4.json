@@ -30,10 +30,10 @@
     },
     "vitrine": {
       "espace": "Atelier déclaré, et ensuite ? Ouvrez votre espace personnel : l'avancement de chacun s'y lit, sans avoir à relancer le dirigeant.",
-      "pageWeb": "Entre des réglages, le chef d'entreprise découvre qui vous êtes grâce à une page web portant votre prénom, puis vous écrit quand les machines se taisent."
+      "pageWeb": "Entre deux réglages, le chef d'entreprise découvre qui vous êtes grâce à une page web portant votre prénom, puis vous écrit quand les machines se taisent."
     },
     "premierClient": {
-      "connaissances": "Le commercial en outillage, l'ancien chef d'équipe devenu voisin : vous avez leur oreille. Autour d'une grillade, tendez un flyer pour le dirigeant qu'ils connaissent."
+      "connaissances": "Un commercial en outillage ou un ancien chef d'équipe vous écoute volontiers ? Autour d'une grillade, tendez-lui un flyer pour son dirigeant."
     },
     "appel": {
       "texte": "Décrivez-nous cet atelier, son bruit, ses casse-tête du moment. En rendez-vous, on apprend à se connaître et on prépare votre façon d'en parler."
@@ -45,7 +45,7 @@
       "intertitre": "Chez nous, la discrétion compte aussi ?",
       "accent": "discrétion",
       "parler": "Un scrupule sur ce que vous pouvez dire ? Confiez-le-nous sans détour : nous préférons en discuter franchement avec vous.",
-      "avancer": "L'associée soupire devant une pile de pièces à réclamer. Vous nommez le cabinet, jamais ses clients, et nous exposons La Journée IA.",
+      "avancer": "L'associée soupire devant une pile de pièces à réclamer. Avec son accord, vous nommez le cabinet, jamais ses clients, et nous exposons La Journée IA.",
       "simples": "Gardez votre réserve habituelle et votre façon de parler. Un refus poli reste un refus, et la relation demeure intacte."
     },
     "vitrine": {
@@ -65,7 +65,7 @@
       "intertitre": "Prêt à nous montrer votre sourire ?",
       "accent": "sourire",
       "parler": "Une hésitation avant d'aborder le sujet à l'accueil ? Venez nous en parler, on vous écoute et on cherche les mots avec vous.",
-      "avancer": "L'agenda se troue un matin de pluie, la secrétaire râle gentiment. Vous notez, vous demandez qui gère, puis nous prenons le relais.",
+      "avancer": "L'agenda se troue un matin de pluie, la secrétaire râle gentiment. Vous demandez au praticien s'il accepte un échange, puis nous prenons le relais.",
       "simples": "Vous restez patient, voisin ou ami du praticien. Aucun discours à apprendre, et les soins comme les dossiers restent hors sujet."
     },
     "vitrine": {
@@ -110,7 +110,7 @@
     },
     "vitrine": {
       "espace": "Contrat en discussion ou simple curiosité : chaque société de propreté présentée a sa ligne dans votre espace personnel, avec son état du moment.",
-      "pageWeb": "Sur son téléphone, entre des sites à visiter, le gérant tombe sur votre prénom, parcourt la page web et vous écrit s'il le souhaite."
+      "pageWeb": "Sur son téléphone, entre deux visites de sites, le gérant tombe sur votre prénom, parcourt la page web et vous écrit s'il le souhaite."
     },
     "premierClient": {
       "connaissances": "En accompagnant votre fille à la danse, vous bavardez avec le gérant, encore occupé par ses plannings. Un flyer dans la poche, et la discussion continue."
@@ -142,14 +142,14 @@
   "recommander-la-journee-ia-etude-notariale": {
     "accroche": "Vous savez la patience qu'exige une signature. Si l'étude vous est familière, nous serons ravis de vous accueillir.",
     "ambiance": {
-      "intertitre": "Quelle parole vaut ici une signature ?",
+      "intertitre": "Ici, votre parole compte aussi ?",
       "accent": "parole",
       "parler": "Un doute sur la limite à ne pas franchir ? Posez la question franchement, nous vous répondons avec la même franchise.",
       "avancer": "La clerc attend encore un document d'urbanisme et soupire. Vous évoquez l'organisation de l'étude, jamais un acte, et nous prenons la suite.",
       "simples": "Une phrase courtoise en sortant du bureau suffit largement. Si le notaire préfère ne pas donner suite, vous restez en excellents termes."
     },
     "vitrine": {
-      "espace": "Rien qui vienne d'un acte n'y entre : dans votre espace personnel, chaque étude signalée apparaît avec son seul avancement, sobrement.",
+      "espace": "Votre espace personnel ne contient rien des actes : chaque étude signalée y apparaît avec son seul avancement, sobrement.",
       "pageWeb": "Prudent par métier, le notaire vérifie avec qui vous avancez. La page web établie à votre prénom l'éclaire et ouvre un canal pour vous écrire."
     },
     "premierClient": {
@@ -169,7 +169,7 @@
       "simples": "Votre place d'adhérent ou d'ami reste la même. Pas de tribune à prendre : une conversation à la machine à café convient."
     },
     "vitrine": {
-      "espace": "Entre des réunions de bureau, les semaines passent : votre espace personnel garde la mémoire de chaque fédération présentée et de son cheminement.",
+      "espace": "Entre deux réunions de bureau, les semaines passent : votre espace personnel garde la mémoire de chaque fédération présentée et de son cheminement.",
       "pageWeb": "Les élus aiment en discuter avant de trancher. Faites circuler votre page, prénom compris : chacun d'eux a ainsi un moyen de vous écrire."
     },
     "premierClient": {
@@ -190,7 +190,7 @@
     },
     "vitrine": {
       "espace": "Fini le bout de carton annoté dans la poche : négoce par négoce, l'espace personnel tient à jour ce que vous avez lancé.",
-      "pageWeb": "Sur l'ordinateur du comptoir, le dirigeant affiche votre page web, repère votre prénom et vous envoie un mot entre des commandes."
+      "pageWeb": "Sur l'ordinateur du comptoir, le dirigeant affiche votre page web, repère votre prénom et vous envoie un mot entre deux commandes."
     },
     "premierClient": {
       "connaissances": "Vous passez prendre vos cartons comme chaque semaine, et le gérant peste contre une rupture découverte trop tard. Laissez-lui un flyer près de la caisse."
@@ -213,7 +213,7 @@
       "pageWeb": "La nuit, quand le hall est calme, l'hôtelier a enfin le temps : votre prénom, une page web, et un message part entre les clés."
     },
     "premierClient": {
-      "connaissances": "Au petit déjeuner, la patiente gérante de votre étape favorite vous confie ses hésitations sur les tarifs. Laissez un flyer à côté de votre tasse."
+      "connaissances": "Au petit déjeuner, la gérante de votre étape favorite vous confie ses hésitations sur les tarifs. Laissez un flyer à côté de votre tasse."
     },
     "appel": {
       "texte": "Racontez-nous cette adresse où vous posez vos valises. Autour d'un rendez-vous, on se présente, et vos questions sur la commission sont les bienvenues."
@@ -222,7 +222,7 @@
   "recommander-la-journee-ia-industriel": {
     "accroche": "Vous connaissez le badge, le parking et le café de l'usine. Nous, nous aimerions bien vous connaître.",
     "ambiance": {
-      "intertitre": "Des humains derrière les machines, chez nous ?",
+      "intertitre": "Chez nous aussi, des humains répondent ?",
       "accent": "humains",
       "parler": "Vous craignez de ne rien comprendre à l'IA ? Dites-le sans gêne, nous vous l'expliquons avec des mots ordinaires.",
       "avancer": "Un devis part chiffré au jugé, le directeur grimace. Vous demandez s'il veut nous rencontrer, et la technique, c'est pour nous.",
@@ -256,7 +256,7 @@
       "connaissances": "Au marché du samedi, une élue de vos connaissances parle des demandes d'habitants qui s'entassent. Proposez-lui un flyer entre les étals."
     },
     "appel": {
-      "texte": "Prenons rendez-vous : vous nous dites quel est votre lien avec la commune, et nous vérifions ensemble que vous pouvez la présenter."
+      "texte": "Prenons rendez-vous : vous nous dites quel est votre lien avec la commune, après avoir vérifié auprès d'elle que vous pouvez la présenter."
     }
   },
   "recommander-la-journee-ia-organisme-de-formation": {
@@ -264,12 +264,12 @@
     "ambiance": {
       "intertitre": "Apprendre à se connaître, ça vous tente ?",
       "accent": "connaître",
-      "parler": "La peur de froisser un responsable qui forme déjà les autres ? Racontez-nous la situation, nous en parlons à cœur ouvert.",
+      "parler": "La peur de froisser un responsable qui forme déjà les autres ? Racontez-nous la situation, nous en parlons sans détour.",
       "avancer": "Le directeur rassemble des preuves avant un audit, classeurs sur les genoux. Vous l'interrogez sur son organisation, et nous prenons la suite.",
       "simples": "Stagiaire d'hier ou formateur de passage, aucun rôle à jouer. Une question sincère à la pause suffit à ouvrir la discussion."
     },
     "vitrine": {
-      "espace": "Entre des sessions, difficile de tout retenir : laissez votre espace personnel se souvenir des organismes présentés et de leur progression.",
+      "espace": "Entre deux sessions, difficile de tout retenir : laissez votre espace personnel se souvenir des organismes présentés et de leur progression.",
       "pageWeb": "Exigeant sur les contenus, le responsable pédagogique passe au crible la page web marquée de votre prénom, puis vous interroge s'il le désire."
     },
     "premierClient": {
@@ -282,7 +282,7 @@
   "recommander-la-journee-ia-reseau-de-magasins": {
     "accroche": "D'une boutique à l'autre, vous repérez la même corvée. Ce coup d'œil, nous aimons beaucoup.",
     "ambiance": {
-      "intertitre": "Une bonne enseigne où s'installer ?",
+      "intertitre": "Une enseigne que vous connaissez bien ?",
       "accent": "enseigne",
       "parler": "Siège, gérants, responsables de secteur : vous vous y perdez un peu ? Faites-nous le tour du propriétaire, nous suivons avec attention.",
       "avancer": "La vendeuse recopie les stocks en fin de journée, rideau à moitié baissé. Vous le signalez à la direction, nous expliquons l'offre.",
@@ -313,7 +313,7 @@
       "pageWeb": "Chaises retournées sur les tables, le restaurateur ouvre enfin ce lien vers une page où figure votre prénom, et vous envoie quelques mots."
     },
     "premierClient": {
-      "connaissances": "Pendant qu'il essuie les verres, le patient maître des lieux peste contre le prix du beurre. Posez un flyer sur le zinc et écoutez-le."
+      "connaissances": "Pendant qu'il essuie les verres, le maître des lieux peste contre le prix du beurre. Posez un flyer sur le zinc et écoutez-le."
     },
     "appel": {
       "texte": "Parlez-nous de votre adresse favorite autour d'un rendez-vous. Vous verrez à qui vous avez affaire, et vos questions trouveront une oreille attentive."
@@ -322,7 +322,7 @@
   "recommander-la-journee-ia-societe-de-services": {
     "accroche": "Anciens collègues, prestataires, partenaires de projet : vous les écoutez depuis longtemps. Faites un bout de chemin avec nous.",
     "ambiance": {
-      "intertitre": "Au service de qui, d'abord, chez nous ?",
+      "intertitre": "Entre gens de service, on se parle ?",
       "accent": "service",
       "parler": "Vous voulez comprendre avant de prononcer un nom ? Interrogez-nous librement sur le contrat, la commission et notre manière de travailler.",
       "avancer": "La consultante boucle un dossier de réponse à la nuit tombée. Vous demandez son accord, déclarez l'entreprise, et nous menons l'échange.",
@@ -373,7 +373,7 @@
       "pageWeb": "Ce dirigeant passe ses journées en ligne : un simple lien le mène à votre page, sous votre prénom, pour vous écrire sans détour."
     },
     "premierClient": {
-      "connaissances": "Au point relais, vous croisez la créatrice de bougies du quartier, les bras chargés. Aidez-la à tenir la porte et donnez-lui un flyer."
+      "connaissances": "Au point relais, vous croisez la créatrice de bougies du quartier, les bras chargés. Tenez-lui la porte et donnez-lui un flyer."
     },
     "appel": {
       "texte": "Parlez-nous de ce vendeur et de ses piles de cartons. En rendez-vous, nous nous présentons, vous aussi, et la suite se décide tranquillement."

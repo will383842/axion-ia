@@ -305,7 +305,7 @@
   "appel": {
     "intertitre": "Connaissez-vous une coordinatrice débordée ?",
     "accent": "débordée",
-    "texte": "En rendez-vous, faisons connaissance et vérifions ensemble les règles du secteur. Ne nommez aucune personne accompagnée ; parlez seulement de l'organisation."
+    "texte": "En rendez-vous, faisons connaissance, une fois les règles du secteur vérifiées de votre côté. Ne nommez aucune personne accompagnée ; parlez seulement de l'organisation."
   },
   "droit": [
     {
@@ -321,7 +321,7 @@
     "texte": "Une structure d'aide à domicile que vous présentez peut compter dans un challenge quand elle paie sa Journée IA ; une prime peut s'ajouter à la commission, avec des conditions publiées dans votre espace."
   },
   "ambiance": {
-    "intertitre": "Qui veille sur celles qui organisent ?",
+    "intertitre": "Qui veille sur ceux qui organisent ?",
     "accent": "organisent",
     "parler": "Ce secteur touche à l'intime, nous le savons. Posez-nous vos scrupules, nous les écoutons attentivement avant d'avancer.",
     "avancer": "La coordinatrice jongle avec une absence et des tournées à recaser. La direction accepte un échange, nous regardons uniquement le bureau.",

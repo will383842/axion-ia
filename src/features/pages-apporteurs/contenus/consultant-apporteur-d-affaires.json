@@ -287,7 +287,7 @@
   "vitrine": {
     "intertitre": "Comment répondre à vos clients sur l'IA ?",
     "accent": "vos clients",
-    "espace": "Entre deux livrables, un coup d'oeil à votre espace personnel vous dit où en est le client orienté vers nous, sans relance gênante.",
+    "espace": "Entre deux livrables, un coup d'œil à votre espace personnel vous dit où en est le client orienté vers nous, sans relance gênante.",
     "pageWeb": "Votre client aime vérifier par lui-même : une page web, sous votre prénom, expose votre rôle auprès de nous et reçoit ses questions.",
     "carte": "Lors d'un comité de direction, la carte à imprimer désigne un interlocuteur sans que la journée entre dans votre devis."
   },
@@ -397,7 +397,7 @@
   "appel": {
     "intertitre": "Un doute sur votre situation de consultant ?",
     "accent": "doute",
-    "texte": "Prenons le temps d'un rendez-vous entre gens du conseil. Venez avec vos engagements de mission et les règles de votre métier, à vérifier ensemble."
+    "texte": "Prenons le temps d'un rendez-vous entre gens du conseil. Venez avec vos engagements de mission et les règles de votre métier, vérifiées de votre côté."
   },
   "avantages": ["contrat-lisible", "entreprise-reservee"],
   "droit": [

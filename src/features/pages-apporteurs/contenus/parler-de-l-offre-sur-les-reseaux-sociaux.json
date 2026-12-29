@@ -379,7 +379,7 @@
   "appel": {
     "intertitre": "Un texte à relire avant de vous lancer ?",
     "accent": "relire",
-    "texte": "Prenez rendez-vous avec votre projet de texte : nous vérifions qu'il dit votre statut d'apporteur indépendant, sans remise, délai ni résultat annoncés."
+    "texte": "Prenez rendez-vous avec votre projet de texte : si vous le souhaitez, nous le relisons avec vous : votre statut d'apporteur indépendant y figure, sans prix, remise, délai ni résultat annoncés."
   },
   "droit": [
     {
@@ -399,7 +399,7 @@
   "ambiance": {
     "intertitre": "Une publication vous fait hésiter ?",
     "accent": "publication",
-    "parler": "Envoyez-nous votre brouillon avec ses points d'interrogation. Nous regardons ensemble ce qui peut être dit du prix, de la marque et de vous.",
+    "parler": "Un doute sur votre brouillon ? Si vous le souhaitez, nous relisons avec vous ce que vous dites de la marque, sans prix annoncé.",
     "avancer": "Vous racontez votre rôle d'apporteur indépendant sur votre fil ; un artisan commente, puis nous lui expliquons La Journée IA.",
     "simples": "Publiez si vous en avez envie, taisez-vous sinon. Une discussion au comptoir fait aussi très bien l'affaire."
   }

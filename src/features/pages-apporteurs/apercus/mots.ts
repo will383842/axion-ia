@@ -41,7 +41,7 @@ export const ECRANS: Record<
   { alt: string; notes: ReadonlyArray<{ titre: string; texte: string }> }
 > = {
   espace: {
-    alt: "Espace personnel : les entreprises présentées, de la déclaration au versement",
+    alt: "Espace personnel : les entreprises présentées et le bouton « Déclarer »",
     notes: [
       { titre: "Votre prénom", texte: "Ici, on vous connaît." },
       { titre: "Vos entreprises", texte: "Vous suivez chacune, pas à pas." },
@@ -51,8 +51,8 @@ export const ECRANS: Record<
   "page-web": {
     alt: "Page web d'une collaboratrice, avec son QR code",
     notes: [
-      { titre: "Votre page web", texte: "Un dirigeant vous écrit en un clic." },
-      { titre: "Votre QR code", texte: "On le scanne, on arrive sur votre page." },
+      { titre: "Votre page web", texte: "On vous écrit en un clic." },
+      { titre: "Votre QR code", texte: "Un scan ouvre votre page." },
     ],
   },
 };
