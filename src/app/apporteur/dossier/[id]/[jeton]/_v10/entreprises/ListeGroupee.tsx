@@ -55,19 +55,27 @@ export function ListeGroupee({
   return (
     <div className="space-y-8">
       {visibles.map((g) => (
-        <section key={g.cle} data-groupe={g.cle} aria-labelledby={`groupe-${g.cle}`}>
+        <section
+          key={g.cle}
+          data-groupe={g.cle}
+          aria-labelledby={`groupe-${g.cle}`}
+          {...(g.cle === "protegees" ? { "data-fond": "vert", className: "rounded-3xl p-3" } : {})}
+        >
           <h2
             id={`groupe-${g.cle}`}
             data-intertitre
-            className={`flex items-center gap-2 text-[20px] font-extrabold ${g.cle === "indisponibles" ? "text-fg-soft" : "text-fg"}`}
+            className={`flex items-center gap-2 text-[20px] font-extrabold ${g.cle === "indisponibles" ? "text-fg-soft" : g.cle === "protegees" ? "px-1" : "text-fg"}`}
           >
             {g.icone ? <Icone nom={g.icone} taille={22} /> : null}
             {g.titre}
           </h2>
-          <ul className="mt-3 grid gap-3 p-0">
+          <ul
+            className={`mt-3 grid items-start gap-3 p-0 ${g.cle === "protegees" ? "min-[900px]:grid-cols-2" : ""}`}
+          >
             {g.cartes.map((d) => (
               <CarteEntreprise
                 key={d.id}
+                groupe={g.cle}
                 declaration={d}
                 contratDepuis2_8={contratDepuis2_8}
                 lienReservation={liens?.get(d.id)}

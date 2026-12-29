@@ -29,7 +29,8 @@ import { EspaceCadre } from "../EspaceCadre";
 import { lignesComment } from "../textes-comment";
 import { lienOnglet, type ContexteEspace } from "../_vues/contexte";
 import type { DepuisCarnet, Prerempli } from "../DeclarationEntreprise";
-import { EtatVide } from "./blocs/EtatVide";
+import { Bloc } from "./blocs/Bloc";
+import { Vitrine } from "./blocs/dessins";
 import { lireDepuisCarnet } from "./carnet/depuis-carnet";
 import { lirePreremplissage } from "./declarer/lire";
 import { VueCarnet } from "./carnet/VueCarnet";
@@ -193,14 +194,29 @@ export async function VueEntreprisesV10({
       titre={T.titre}
     >
       <div className="mt-4 space-y-6">
+        <div data-declarer-b="">
+          <FeuilleDeclaration
+            contexte={contexte}
+            formulaire={
+              declaration && contexte.mode === "apporteur"
+                ? declaration(lignes, depuisCarnet ?? undefined, choisi?.prerempli)
+                : null
+            }
+          />
+        </div>
+
         <OngletsEntreprises contexte={contexte} actif="declarations" {...onglets} />
 
         {declarations.length === 0 ? (
-          <EtatVide icone="entreprises" phrase={T.videPhrase} />
+          <Bloc fond="safran" className="items-center gap-3 text-center">
+            <Vitrine className="static! w-40" />
+            <p className="text-[22px] leading-tight font-extrabold">{T.videPhrase}</p>
+          </Bloc>
         ) : (
           <>
             <BandeResume
               contexte={contexte}
+              choisi={filtre}
               nombres={{
                 suivre: groupes.suivre.length,
                 protegees: groupes.protegees.length,
@@ -220,22 +236,15 @@ export async function VueEntreprisesV10({
           </>
         )}
 
-        {contexte.mode === "apporteur" && verifierActif()
-          ? await VerifierEntreprise({
+        {contexte.mode === "apporteur" && verifierActif() ? (
+          <div data-verifier-b="">
+            {await VerifierEntreprise({
               id: dossier.id,
               jeton: contexte.jeton,
               resultat: verification,
-            })
-          : null}
-
-        <FeuilleDeclaration
-          contexte={contexte}
-          formulaire={
-            declaration && contexte.mode === "apporteur"
-              ? declaration(lignes, depuisCarnet ?? undefined, choisi?.prerempli)
-              : null
-          }
-        />
+            })}
+          </div>
+        ) : null}
 
         {declarations.length === 0 ? null : affichees.length === 0 ? (
           <p className="text-fg-soft text-[18px]">{T.filtreVide}</p>

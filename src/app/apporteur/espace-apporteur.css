@@ -693,3 +693,62 @@ header.h-14[class*="bg-mocha"] > :last-child {
 [data-cadre-v10] .sb-plancher [class~="text-[17px]"] {
   font-size: 1.125rem;
 }
+
+/* « Mes entreprises » et « Demandes reçues » au style B. */
+[data-cadre-v10] main [data-declarer-b] button[popovertargetaction="show"]:not(:disabled) {
+  min-height: 56px;
+  border: 0;
+  border-radius: var(--radius-full, 9999px);
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+  padding-inline: 1.5rem;
+}
+[data-cadre-v10] [data-verifier-b] > * {
+  border: 0;
+  background: var(--color-pep-jaune-clair);
+  color: var(--color-ink);
+}
+[data-cadre-v10] .sb-jours {
+  display: grid;
+  place-content: center;
+  width: 6rem;
+  height: 6rem;
+  margin-top: 0.5rem;
+  border: 8px solid var(--color-terracotta-deep);
+  border-radius: var(--radius-full, 9999px);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  text-align: center;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+[data-cadre-v10] .sb-jours b {
+  font-size: 1.75rem;
+  font-weight: 800;
+}
+[data-cadre-v10] .sb-demande {
+  display: grid;
+  min-width: 0;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border-radius: var(--sb-rayon);
+}
+[data-cadre-v10] .sb-demande .sb-date {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+[data-cadre-v10] .sb-demande :is(button, a).rounded-xl {
+  border-radius: var(--radius-full, 9999px);
+}
+[data-cadre-v10] .sb-demande .sb-date-entete,
+[data-cadre-v10] .sb-demande .sb-date-mois {
+  font-size: 1.125rem;
+}
+[data-cadre-v10] .sb-demande .sb-date-jour {
+  padding: 0.25rem 0.75rem 0.5rem;
+  font-size: 1.5rem;
+}
+[data-cadre-v10] .sb-demande .sb-date-mois:empty {
+  display: none;
+}
