@@ -89,11 +89,14 @@ export function KitImprimer({
   erreur?: boolean;
 }): React.JSX.Element {
   const telephone = flyers.personne !== null;
-  const zip = telephone ? lienDocument(ctx, "/supports/kit/zip") : null;
   const apparence = apparenceCarte(carte.contexteCarte, carte.accord);
+  const accord = apparence.connu ? `accord=${apparence.accord}` : "";
+  const zip = telephone
+    ? lienDocument(ctx, `/supports/kit/zip${accord ? `?${accord}` : ""}`)
+    : null;
   const pdfCarte = lienDocument(
     ctx,
-    `/supports/carte/pdf?format=complet${apparence.connu ? `&accord=${apparence.accord}` : ""}&dl=1`,
+    `/supports/carte/pdf?format=complet${accord ? `&${accord}` : ""}&dl=1`,
   );
 
   return (
