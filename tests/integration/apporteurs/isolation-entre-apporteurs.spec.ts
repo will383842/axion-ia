@@ -725,6 +725,16 @@ const ROUTES: Route[] = [
     temoin200: true,
   },
   {
+    // Flyer 2027 : nouvel espace seulement ; le nom et le téléphone viennent du dossier du lien.
+    nom: "supports/flyer/[cle]/pdf",
+    v10: true,
+    appel: faire(
+      () => import("@/app/apporteur/dossier/[id]/[jeton]/supports/flyer/[cle]/pdf/route"),
+    ),
+    fixe: () => ({ cle: "formations" }),
+    temoin200: true,
+  },
+  {
     nom: "challenge/affiche/[challengeId]",
     appel: faire(
       () => import("@/app/apporteur/dossier/[id]/[jeton]/challenge/affiche/[challengeId]/route"),

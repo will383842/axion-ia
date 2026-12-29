@@ -16,6 +16,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { prisma } from "@/lib/prisma";
+import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import { empreinte, texteDuContrat } from "@/features/apporteurs-reseau/contrat-pdf";
 import {
@@ -109,12 +110,13 @@ export default async function AvenantPage({ params }: PageProps) {
     orderBy: { numero: "desc" },
   });
   const titre = TEXTES.bonjour(dossier.prenom);
+  const styleB = espaceV10Pour(dossier.id);
 
   // Aucun avenant, ou un avenant retiré : rien à accepter. On le dit : la personne arrive souvent
   // par le bouton d'un ancien e-mail, et un 404 lui fait croire son lien perdu.
   if (!avenant || avenant.statut === "retire") {
     return (
-      <Coquille titre={titre}>
+      <Coquille titre={titre} styleB={styleB}>
         <EcranEtat
           pastilleTexte={AVENANT.aucunePastille}
           titre={AVENANT.aucune}
@@ -127,7 +129,7 @@ export default async function AvenantPage({ params }: PageProps) {
 
   if (avenant.statut === "decline") {
     return (
-      <Coquille titre={titre}>
+      <Coquille titre={titre} styleB={styleB}>
         <EcranEtat
           pastilleTexte="Version conservée"
           titre="Vous gardez votre version actuelle"
@@ -155,7 +157,7 @@ export default async function AvenantPage({ params }: PageProps) {
       ? `Vous l'avez accepté le ${dateHeureParis(avenant.accepteAt)}. ${suite}`
       : suite;
     return (
-      <Coquille titre={titre}>
+      <Coquille titre={titre} styleB={styleB}>
         <EcranEtat
           pastilleTexte={enregistre ? "Acceptation enregistrée" : "Acceptation reçue"}
           titre={
@@ -200,7 +202,7 @@ export default async function AvenantPage({ params }: PageProps) {
   // Sans texte complet affichable, rien ne s'accepte : l'article 5 exige la lecture du texte intégral.
   if (texteContrat === null) {
     return (
-      <Coquille titre={titre}>
+      <Coquille titre={titre} styleB={styleB}>
         <EcranEtat
           pastilleTexte="Bientôt disponible"
           titre="Cette mise à jour n'est pas encore prête à être lue"
@@ -243,7 +245,7 @@ export default async function AvenantPage({ params }: PageProps) {
         : null;
 
   return (
-    <Coquille titre={titre}>
+    <Coquille titre={titre} styleB={styleB}>
       <section aria-labelledby="avenant-titre">
         <h1
           id="avenant-titre"

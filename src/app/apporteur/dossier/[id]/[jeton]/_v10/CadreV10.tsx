@@ -606,6 +606,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
             fermer={T.plusFermer}
             classeCase={`${CASE_BARRE} text-fg`}
             actif={plusActif}
+            dessin={<Icone nom="plus" taille={24} />}
           >
             {listePlus}
             <Deconnexion id={id} jeton={jeton} surMocha={false} />
