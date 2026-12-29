@@ -146,6 +146,8 @@
 .esp .asign-d+.asign-d{border-top:1px solid var(--sand-deep);padding-top:16px;margin-top:16px}
 .esp .who{margin-top:12px;color:var(--fg-soft);font-size:.9375rem}
 .esp .who b{color:var(--mocha)}
+/* Le point suit le lien sans espace ; la cible tactile garde ses 44 px. */
+.esp .who .nw .lnk{padding-right:0}
 .esp .cartes-liste{margin-top:20px}
 .esp .gcol>.cartes-liste:first-child{margin-top:0}
 .esp .vide{margin-top:16px;padding:20px;border:2px dashed var(--color-chart-6);border-radius:var(--r);text-align:center}
@@ -205,6 +207,8 @@
 .esp .sh-cli .tb{letter-spacing:-.02em}
 .esp .sh-cli .btn,.esp .ec-feuille .btn{padding:0 14px}
 .esp .sh-cli .fil a{padding:0 12px}
+/* Le numéro d'un document reste entier : la colonne gagne la place des espacements. */
+.esp .docs-c li{gap:6px}
 .esp .etape .tache{font-size:1.1875rem}
 .esp .fr>li{column-gap:10px}
 .esp .hh,.esp .bloc>h2{font-size:1.1875rem}

@@ -112,6 +112,7 @@ const JOUR = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZone: "Eu
 const A_REGLER = ["emise", "partiellement_payee", "en_retard"];
 
 function etatDe(p: PieceVue): DocumentClient["etat"] {
+  if (p.type === "devis" && p.statut === "refuse") return "refuse";
   if (p.signature?.etat === "a_signer") return "a_signer";
   if (p.signature?.etat === "signee") return p.type === "devis" ? "signe" : "signee";
   if (p.type !== "facture" || p.statut === null) return undefined;
