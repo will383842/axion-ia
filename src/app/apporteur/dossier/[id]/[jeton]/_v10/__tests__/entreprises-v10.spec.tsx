@@ -426,7 +426,7 @@ describe("challenges éteints et textes", () => {
 describe("onglets nombreux", () => {
   it("ils passent à la ligne à toute largeur : la page ne défile pas de côté", async () => {
     const html = await vue();
-    expect(html).toContain("flex flex-wrap gap-2 md:gap-x-6");
+    expect(html).toContain('class="flex flex-wrap gap-2"');
     expect(html).not.toContain("md:flex-nowrap");
   });
 });
@@ -476,9 +476,7 @@ describe("les mêmes onglets sur les cinq écrans", () => {
     vi.unstubAllEnvs();
   });
   const onglets = (html: string) =>
-    texte(
-      html.match(/<nav aria-label="[^"]*"[^>]*relative md:border-b[\s\S]*?<\/nav>/)?.[0] ?? "",
-    ).trim();
+    texte(html.match(/<nav aria-label="[^"]*"[^>]*data-onglets[\s\S]*?<\/nav>/)?.[0] ?? "").trim();
   const params = Promise.resolve({ id: ID, jeton: JETON });
   const commun = { dossier: dossier as never, contexte: ctxApporteur };
 

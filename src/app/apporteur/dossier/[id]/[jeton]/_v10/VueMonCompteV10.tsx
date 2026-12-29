@@ -48,6 +48,8 @@ import { TEXTES_COMPTE_V10 as T } from "./textes-v10/compte";
 import { TEXTES_BANQUE_V10 } from "./textes-v10/fin";
 
 export interface PropsVueMonCompteV10 {
+  /** La carte du contrat porte le titre de la page (le cadre ne l'écrit pas). */
+  titreDansLaVue?: boolean;
   readonly ctx: ContexteEspace;
   readonly dossierId: string;
   readonly statut: string;
@@ -64,6 +66,7 @@ export async function VueMonCompteV10({
   aContratSigne,
   pieces,
   codeEmail,
+  titreDansLaVue = false,
 }: PropsVueMonCompteV10): Promise<React.JSX.Element> {
   const enConsole = estConsole(ctx);
   const espace = ctx.base;
@@ -122,6 +125,16 @@ export async function VueMonCompteV10({
       <CarteCompte
         icone="fiche"
         fond="encre"
+        {...(titreDansLaVue
+          ? {
+              grandTitre: (
+                <h1 className="sb-titre-page">
+                  {T.titre.slice(0, T.titre.lastIndexOf(" ") + 1)}
+                  <em data-accent="">{T.titre.slice(T.titre.lastIndexOf(" ") + 1)}</em>
+                </h1>
+              ),
+            }
+          : {})}
         dessin={<Contrat className="w-20 shrink-0 min-[900px]:w-28" />}
         titre={T.contrat.titre}
         phrase={

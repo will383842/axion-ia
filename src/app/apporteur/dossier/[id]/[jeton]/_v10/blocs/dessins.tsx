@@ -196,3 +196,59 @@ export function Facade({
     </span>
   );
 }
+
+/** Les dessins des bandeaux et des états vides (maquettes B) : une boîte aux lettres. */
+export function BoiteAuxLettres({ className = "w-24 shrink-0" }: Props) {
+  return (
+    <svg viewBox="0 0 160 140" className={className} aria-hidden focusable={false}>
+      <path d="M68 86h20v50H68z" fill={C.briqueFonce} />
+      <path d="M20 90V58a36 36 0 0 1 36-36h58a28 28 0 0 1 28 28v40z" fill={C.brique} />
+      <path d="M20 90V58a36 36 0 0 1 72 0v32z" fill={C.mocha} />
+      <path d="M38 56h36v10H38z" fill={C.clair} />
+      <path d="M118 8h24v18h-16v28h-8z" fill={C.safran} />
+    </svg>
+  );
+}
+
+/** Deux bulles de conversation. */
+export function Bulles({ className = "w-24 shrink-0" }: Props) {
+  return (
+    <svg viewBox="0 0 180 140" className={className} aria-hidden focusable={false}>
+      <path d="M8 12h96v62H44L22 94V74H8z" fill={C.brique} />
+      <path d="M64 44h108v70h-18v22l-24-22H64z" fill={C.safran} />
+      <path d="M84 66h68M84 88h44" stroke={C.mocha} strokeWidth="9" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/** Un téléphone qui sonne. */
+export function Telephone({ className = "w-24 shrink-0" }: Props) {
+  return (
+    <svg viewBox="0 0 180 150" className={className} aria-hidden focusable={false}>
+      <rect x="58" y="6" width="64" height="138" rx="12" fill={C.brique} />
+      <rect x="66" y="20" width="48" height="104" rx="4" fill={C.clair} />
+      <circle cx="90" cy="56" r="13" fill={C.mocha} />
+      <path d="M68 100c0-18 10-24 22-24s22 6 22 24z" fill={C.mocha} />
+      <path
+        d="M40 46c-10 16-10 40 0 56M20 32c-18 26-18 60 0 86M140 46c10 16 10 40 0 56M160 32c18 26 18 60 0 86"
+        fill="none"
+        stroke={C.safran}
+        strokeWidth="8"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+/** Une loupe sur une vitrine. */
+export function Loupe({ className = "w-24 shrink-0" }: Props) {
+  return (
+    <svg viewBox="0 0 160 160" className={className} aria-hidden focusable={false}>
+      <path d="M100 100l44 44" stroke={C.briqueFonce} strokeWidth="18" strokeLinecap="round" />
+      <circle cx="68" cy="68" r="52" fill={C.clair} stroke={C.brique} strokeWidth="14" />
+      <path d="M42 62h52v34H42z" fill={C.mocha} />
+      <path d="M38 46h60l4 18H34z" fill={C.safran} />
+      <path d="M60 72h18v24H60z" fill={C.jaune} />
+    </svg>
+  );
+}

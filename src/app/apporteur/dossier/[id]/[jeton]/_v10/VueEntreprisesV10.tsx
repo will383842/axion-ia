@@ -30,7 +30,7 @@ import { lignesComment } from "../textes-comment";
 import { lienOnglet, type ContexteEspace } from "../_vues/contexte";
 import type { DepuisCarnet, Prerempli } from "../DeclarationEntreprise";
 import { Bloc } from "./blocs/Bloc";
-import { Vitrine } from "./blocs/dessins";
+import { Carnet, Vitrine } from "./blocs/dessins";
 import { lireDepuisCarnet } from "./carnet/depuis-carnet";
 import { lirePreremplissage } from "./declarer/lire";
 import { VueCarnet } from "./carnet/VueCarnet";
@@ -120,6 +120,7 @@ export async function VueEntreprisesV10({
         jeton={contexte.jeton}
         prenom={dossier.prenom}
         titre={TEXTES_CARNET.titre}
+        bandeau={{ decor: <Carnet className="sb-decor sb-decor-bandeau" /> }}
       >
         <div className="mt-4 space-y-6">
           <OngletsEntreprises contexte={contexte} actif="carnet" {...onglets} />
@@ -197,6 +198,7 @@ export async function VueEntreprisesV10({
       {...(contexte.mode === "apporteur" ? { jeton: contexte.jeton } : { contexte })}
       prenom={dossier.prenom}
       titre={T.titre}
+      bandeau={{ decor: <Vitrine className="sb-decor sb-decor-bandeau" /> }}
     >
       <div className="mt-4 space-y-6" data-vue-b="">
         <div data-declarer-b="">

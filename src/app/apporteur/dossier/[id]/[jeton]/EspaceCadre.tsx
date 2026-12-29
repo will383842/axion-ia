@@ -11,7 +11,7 @@ import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupt
 import { supportsFichesActifs } from "@/features/apporteurs-reseau/supports/interrupteur";
 
 import { seDeconnecterAction } from "./actions-deconnexion";
-import { CadreV10 } from "./_v10/CadreV10";
+import { CadreV10, type Bandeau } from "./_v10/CadreV10";
 import { LiensLegaux } from "./_communs/LiensLegaux";
 import { icone } from "./Coquille";
 import { estConsole, lienOnglet, type ContexteEspace } from "./_vues/contexte";
@@ -278,6 +278,10 @@ export function EspaceCadre(p: {
   titre: string;
   /** Une ligne sous le titre (« Ma page web : pour booster votre visibilité »). */
   sousTitre?: string;
+  /** Nouvel espace seulement : le titre posé sur un bandeau de tête. L'espace actuel l'ignore. */
+  bandeau?: Bandeau;
+  /** Nouvel espace seulement : la vue écrit elle-même le titre dans son bloc de tête. */
+  titreDansLaVue?: boolean;
   /**
    * Absent : l'espace de l'apporteur, rendu exactement comme avant. `console` : la vue
    * administrateur en lecture seule : aucun formulaire, aucune déconnexion, liens sous

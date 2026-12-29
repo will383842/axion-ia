@@ -644,6 +644,32 @@ header.h-14[class*="bg-mocha"] > :last-child {
     width: 5.5rem;
   }
 }
+/* Le dessin d'un bandeau de tête : à droite, le texte s'arrête avant lui. */
+[data-cadre-v10] .sb-decor-bandeau {
+  width: 5.5rem;
+  right: 1rem;
+  bottom: 0.75rem;
+}
+[data-cadre-v10] .sb-bloc:has(> .sb-decor-bandeau) {
+  padding-right: 7.5rem;
+}
+@media (min-width: 900px) {
+  [data-cadre-v10] .sb-decor-bandeau {
+    width: 8rem;
+    right: 1.5rem;
+  }
+  [data-cadre-v10] .sb-bloc:has(> .sb-decor-bandeau) {
+    padding-right: 11rem;
+  }
+}
+@media (max-width: 379px) {
+  [data-cadre-v10] .sb-decor-bandeau {
+    display: none;
+  }
+  [data-cadre-v10] .sb-bloc:has(> .sb-decor-bandeau) {
+    padding-right: 1rem;
+  }
+}
 @media (max-width: 239px) {
   [data-cadre-v10] .sb-decor {
     display: none;

@@ -81,7 +81,11 @@ export function VueAideV10({
   );
   return (
     <div data-v10="aide" className="mt-4 grid gap-4 md:gap-5">
-      <Bloc fond="terracotta">
+      <Bloc fond="terracotta" className="sb-tete">
+        <h1 className="sb-titre-page">
+          {T.titre.slice(0, T.titre.indexOf(" ") + 1)}
+          <em data-accent="">{T.titre.slice(T.titre.indexOf(" ") + 1)}</em>
+        </h1>
         <div className="flex items-center justify-between gap-3">
           <p className="text-[18px] leading-relaxed">{T.intro}</p>
           <Icone nom="bouee" taille={72} className="shrink-0" />

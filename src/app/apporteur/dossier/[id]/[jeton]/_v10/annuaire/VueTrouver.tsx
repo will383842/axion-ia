@@ -19,6 +19,7 @@ import { departementDepuisAdresse } from "@/lib/equipe/departement-depuis-adress
 import { nomDepartementSansArticle, NOMS_DEPARTEMENTS } from "@/lib/equipe/departements";
 
 import { EspaceCadre } from "../../EspaceCadre";
+import { Loupe } from "../blocs/dessins";
 import type { ContexteEspace } from "../../_vues/contexte";
 import { Bloc } from "../blocs/Bloc";
 import { Carte } from "../blocs/Carte";
@@ -66,7 +67,12 @@ function Message({ etat }: { etat: Refus }) {
 
 function Formulaire({ recherche, ...lien }: Lien & { recherche: Recherche | null }) {
   return (
-    <Bloc fond="encre">
+    <Bloc fond="encre" className="sb-tete">
+      <h1 className="sb-titre-page">
+        {T.titre.slice(0, T.titre.lastIndexOf(" ") + 1)}
+        <em data-accent="">{T.titre.slice(T.titre.lastIndexOf(" ") + 1)}</em>
+      </h1>
+      <p>{T.sousTitre}</p>
       <form action={chercherEntreprisesAction} className="space-y-4 text-[18px]">
         <Caches {...lien} />
         <label className="block">
@@ -308,6 +314,7 @@ export async function VueTrouver({
       prenom={dossier.prenom}
       titre={T.titre}
       sousTitre={T.sousTitre}
+      titreDansLaVue={fiche === null}
     >
       <div className="mt-4 space-y-4" data-vue-b="">
         <OngletsEntreprises contexte={contexte} actif="trouver" {...onglets} />
@@ -327,9 +334,12 @@ export async function VueTrouver({
           </a>
         )}
         {fiche === null && !recherche ? (
-          <Bloc fond="peche">
-            <h2 className="text-fg font-extrabold">{T.partout}</h2>
-            <p>{T.partoutLigne}</p>
+          <Bloc fond="peche" className="flex-row! items-center gap-4!">
+            <Loupe className="w-24 shrink-0 max-[379px]:hidden" />
+            <div>
+              <h2 className="text-fg font-extrabold">{T.partout}</h2>
+              <p>{T.partoutLigne}</p>
+            </div>
           </Bloc>
         ) : null}
         <section id={ancre} aria-label={T.resultats} className="space-y-3">

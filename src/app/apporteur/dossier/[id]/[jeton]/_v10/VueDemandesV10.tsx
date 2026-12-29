@@ -32,6 +32,7 @@ import { DateCalendrier } from "./blocs/DateCalendrier";
 import type { Fond } from "./blocs/Bloc";
 import { EtatErreur } from "./blocs/EtatErreur";
 import { EtatVide } from "./blocs/EtatVide";
+import { BoiteAuxLettres, Telephone } from "./blocs/dessins";
 import { annuaireOuvert } from "./entreprises/lire-onglets";
 import { OngletsEntreprises } from "./entreprises/OngletsEntreprises";
 import { TEXTES_ENTREPRISES as T } from "./textes-v10/entreprises";
@@ -440,6 +441,7 @@ export function VueDemandesV10({
       {...(contexte.mode === "apporteur" ? { jeton: contexte.jeton } : { contexte })}
       prenom={dossier.prenom}
       titre={T.demandesTitre}
+      bandeau={{ decor: <Telephone className="sb-decor sb-decor-bandeau" /> }}
     >
       <div className="mt-4 space-y-6" data-vue-b="">
         <OngletsEntreprises
@@ -461,7 +463,19 @@ export function VueDemandesV10({
         {demandes === null ? (
           <EtatErreur href={lienOnglet(contexte, "/demandes")} />
         ) : demandes.length === 0 ? (
-          <EtatVide icone="clients" phrase={D.vide} />
+          <EtatVide
+            icone="clients"
+            dessin={<BoiteAuxLettres />}
+            phrase={D.vide}
+            {...(contexte.mode === "apporteur"
+              ? {
+                  action: {
+                    href: lienOnglet(contexte, "/ma-page") ?? "",
+                    libelle: T.voirMaPage,
+                  },
+                }
+              : {})}
+          />
         ) : (
           <>
             {demandes.every((d) => traitee(d)) ? null : (

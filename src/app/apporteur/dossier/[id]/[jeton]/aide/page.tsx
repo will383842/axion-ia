@@ -101,6 +101,7 @@ export default async function AideApporteurPage({ params, searchParams }: PagePr
       jeton={jeton}
       prenom={dossier.prenom}
       titre={v10 ? TEXTES_AIDE_V10.titre : TEXTES_AIDE.titre}
+      titreDansLaVue={v10}
     >
       {contenu}
     </EspaceCadre>

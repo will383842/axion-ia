@@ -20,6 +20,7 @@ import {
   type OngletMenu,
 } from "../textes-espace";
 import { LiensLegaux } from "../_communs/LiensLegaux";
+import { BlocTete, type FondTete } from "./blocs/BlocTete";
 import { BoutonPrincipal } from "./blocs/BoutonPrincipal";
 import { OngletsSoulignes, type OngletSouligne } from "./blocs/OngletsSoulignes";
 import { PhotoCadre } from "./photo/PhotoCadre";
@@ -34,8 +35,17 @@ type PropsCadre = Parameters<typeof EspaceCadre>[0] & {
   signeLe?: Date | string | null;
   /** La vue pose elle-même ses sous-onglets (« Mes commissions », DS-7) : le cadre ne pose pas les siens. */
   sousOngletsParLaVue?: boolean;
+  /** La vue pose elle-même le titre (h1) dans son propre bloc de tête : le cadre ne l'écrit pas. */
+  titreDansLaVue?: boolean;
   /** La page est l'onglet « La Journée IA » : lui seul est alors marqué actif. */
   surJourneeIa?: boolean;
+};
+
+/** Le bandeau de tête foncé des maquettes : titre, une ligne, un geste, un dessin. */
+export type Bandeau = {
+  fond?: FondTete;
+  decor?: React.ReactNode;
+  contenu?: React.ReactNode;
 };
 
 const ICONE: Record<Onglet, NomIcone> = {
@@ -107,12 +117,18 @@ function Logo({ className }: { className: string }) {
   );
 }
 
+/** Coupe un titre autour de son dernier mot : [avant, mot, ponctuation]. */
+function dernierMot(titre: string): [string, string, string] | null {
+  const m = /^([\s\S]*?)([\p{L}\p{N}][\p{L}\p{N}'’.-]*)([^\p{L}\p{N}]*)$/u.exec(titre);
+  return m ? [m[1]!, m[2]!, m[3]!] : null;
+}
+
 /** Le titre de page : le dernier mot en Fraunces italique brique (un seul par titre). */
 function TitreAccentue({ titre }: { titre: React.ReactNode }) {
   if (typeof titre !== "string") return <>{titre}</>;
-  const m = /^([\s\S]*?)([\p{L}\p{N}][\p{L}\p{N}'’.-]*)([^\p{L}\p{N}]*)$/u.exec(titre);
-  if (!m) return <>{titre}</>;
-  const [, avant, mot, apres] = m;
+  const coupe = dernierMot(titre);
+  if (!coupe) return <>{titre}</>;
+  const [avant, mot, apres] = coupe;
   return (
     <>
       {avant}
@@ -282,6 +298,27 @@ function PhotoLien({ href, ...photo }: { href: string | null } & Parameters<type
     >
       <PhotoCadre {...photo} />
     </a>
+  );
+}
+
+function TeteBandeau({
+  titre,
+  sousTitre,
+  fond = "encre",
+  decor,
+  contenu,
+}: Bandeau & { titre: React.ReactNode; sousTitre?: string | undefined }) {
+  const coupe = typeof titre === "string" ? dernierMot(titre) : null;
+  return (
+    <BlocTete
+      fond={fond}
+      titre={coupe ? coupe[0].trimEnd() : String(titre)}
+      {...(coupe ? { accent: coupe[1] + coupe[2] } : {})}
+      {...(decor ? { decor } : {})}
+    >
+      {sousTitre ? <p className="w-full text-[18px]">{sousTitre}</p> : null}
+      {contenu}
+    </BlocTete>
   );
 }
 
@@ -557,10 +594,16 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
         id="contenu"
         className="mx-auto w-full max-w-5xl px-4 pt-6 pb-[calc(8rem+env(safe-area-inset-bottom))] text-[clamp(1.125rem,1.05rem+0.3vw,1.25rem)] max-[239px]:pb-6 min-[900px]:px-10 min-[900px]:pb-12 [&_#email-titre]:font-sans [&_#email-titre]:text-[22px] [&_#email-titre]:leading-tight [&_#email-titre]:font-extrabold"
       >
-        <h1 className="text-[min(clamp(2.25rem,1.6rem+2vw,3.5rem),13.5vw)] leading-tight font-extrabold">
-          <TitreAccentue titre={titre} />
-        </h1>
-        {sousTitre ? <p className="mt-1 text-[1.125rem] opacity-80">{sousTitre}</p> : null}
+        {p.titreDansLaVue ? null : p.bandeau ? (
+          <TeteBandeau titre={titre} sousTitre={sousTitre} {...p.bandeau} />
+        ) : (
+          <>
+            <h1 className="text-[min(clamp(2.25rem,1.6rem+2vw,3.5rem),13.5vw)] leading-tight font-extrabold">
+              <TitreAccentue titre={titre} />
+            </h1>
+            {sousTitre ? <p className="mt-1 text-[1.125rem] opacity-80">{sousTitre}</p> : null}
+          </>
+        )}
         {sousOnglets.length > 1 ? (
           <div className="mt-4">
             <OngletsSoulignes etiquette={SOUS_ONGLETS.titre} onglets={sousOnglets} />

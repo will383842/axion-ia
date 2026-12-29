@@ -66,6 +66,7 @@ export default async function DemandesContactPage({
         jeton={jeton}
         prenom={dossier.prenom}
         titre={T.titre}
+        titreDansLaVue
       >
         <VueDemandesContactV10
           id={dossier.id}

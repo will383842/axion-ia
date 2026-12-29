@@ -37,6 +37,7 @@ export function CarteCompte({
   ouvert = false,
   dessin,
   className = "",
+  grandTitre,
 }: {
   icone: NomIcone;
   titre: string;
@@ -48,6 +49,8 @@ export function CarteCompte({
   /** Un dessin décoratif, à droite du titre. */
   dessin?: ReactNode;
   className?: string;
+  /** Le titre de la page (h1), quand cette carte est le bloc de tête. */
+  grandTitre?: ReactNode;
 }) {
   const sombre = SOMBRES.includes(fond);
   const tete = (
@@ -66,7 +69,8 @@ export function CarteCompte({
     </div>
   );
   return (
-    <Bloc fond={fond} className={className}>
+    <Bloc fond={fond} className={grandTitre ? `sb-tete ${className}` : className}>
+      {grandTitre}
       {repli ? (
         <details className="group" open={ouvert}>
           <summary className="focus-visible:outline-terracotta min-h-[48px] cursor-pointer list-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid [&::-webkit-details-marker]:hidden">

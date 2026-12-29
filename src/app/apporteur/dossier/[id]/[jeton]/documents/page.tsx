@@ -75,6 +75,7 @@ export default async function MesDocumentsPage({ params, searchParams }: PagePro
         statut: dossier.statut,
         aContratSigne: dossier.aContratSigne,
         pieces: dossier.pieces,
+        titreDansLaVue: true,
         ...(codeEmail !== undefined ? { codeEmail } : {}),
       })
     : await VueDocuments({
@@ -96,6 +97,7 @@ export default async function MesDocumentsPage({ params, searchParams }: PagePro
         jeton={jeton}
         prenom={dossier.prenom}
         titre={v10 ? T.titre : DOCUMENTS_TITRE}
+        titreDansLaVue={v10}
       >
         {contenu}
       </EspaceCadre>

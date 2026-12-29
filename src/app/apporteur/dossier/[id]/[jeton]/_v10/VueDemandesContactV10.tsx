@@ -43,7 +43,11 @@ export function VueDemandesContactV10({
   const alerte = erreur && Object.hasOwn(messagesErreur, erreur) ? messagesErreur[erreur] : null;
   return (
     <div data-v10="demandes-contact" className="mt-4 grid gap-4 md:gap-5">
-      <Bloc fond="encre">
+      <Bloc fond="encre" className="sb-tete">
+        <h1 className="sb-titre-page">
+          {T.titre.slice(0, T.titre.lastIndexOf(" ") + 1)}
+          <em data-accent="">{T.titre.slice(T.titre.lastIndexOf(" ") + 1)}</em>
+        </h1>
         <div className="flex items-center justify-between gap-3">
           <p className="text-[18px] leading-relaxed">{T.intro}</p>
           <Enveloppe className="w-24 shrink-0 min-[900px]:w-32" />
@@ -66,8 +70,9 @@ export function VueDemandesContactV10({
           <p>{T.erreur}</p>
         </Bloc>
       ) : demandes.length === 0 ? (
-        <Bloc fond="sable">
-          <p>{T.vide}</p>
+        <Bloc fond="peche" className="items-center py-8! text-center">
+          <Enveloppe className="w-28" />
+          <p className="text-[20px] font-bold">{T.vide}</p>
         </Bloc>
       ) : (
         <ul className="grid gap-3">
