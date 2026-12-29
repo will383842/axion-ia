@@ -1274,7 +1274,7 @@ export async function VueAccueil({
     : undefined;
 
   return (
-    <Coquille titre={titre}>
+    <Coquille titre={titre} styleB={espaceV10Pour(dossier.id)}>
       <DossierEnLigne
         {...(departementsPageProvisoire ? { departementsPageProvisoire } : {})}
         dossier={publicDossier}
