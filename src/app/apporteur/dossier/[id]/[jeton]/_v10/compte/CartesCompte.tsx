@@ -3,47 +3,82 @@
 import type { ReactNode } from "react";
 
 import { seDeconnecterAction } from "../../actions-deconnexion";
-import { Carte } from "../blocs/Carte";
+import { Bloc, type Fond } from "../blocs/Bloc";
 import { Icone, type NomIcone } from "../icones";
 import { TEXTES_COMPTE_V10 as T } from "../textes-v10/compte";
 
 export const LIEN =
   "text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] items-center gap-2 text-[19px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid";
 
-/** Une carte : icône, titre H2, phrase, puis le contenu propre à la carte. */
+/** Lien sur fond sombre : clair, souligné, même cible que LIEN. */
+export const LIEN_SOMBRE = `${LIEN} !text-mocha-fg`;
+
+const SOMBRES: readonly Fond[] = ["encre", "terracotta", "vert"];
+
+/**
+ * Un bloc du style B : icône, titre H2, phrase, puis le contenu propre à la carte. `repli` : la carte est un
+ * <details> (fermé), son contenu reste dans la page.
+ */
 export function CarteCompte({
   icone,
   titre,
   phrase,
   children,
+  fond = "blanc",
+  repli = false,
+  className = "",
 }: {
   icone: NomIcone;
   titre: string;
   phrase?: string;
   children?: ReactNode;
+  fond?: Fond;
+  repli?: boolean;
+  className?: string;
 }) {
-  return (
-    <Carte>
-      <div className="flex items-start gap-3">
-        <span className="bg-sand text-terracotta-deep flex size-11 shrink-0 items-center justify-center rounded-full">
-          <Icone nom={icone} taille={22} />
-        </span>
-        <div className="min-w-0 flex-1">
-          <h2 className="text-fg text-[22px] leading-tight font-extrabold">{titre}</h2>
-          {phrase ? (
-            <p className="text-fg-soft mt-1 text-[18px] leading-relaxed">{phrase}</p>
-          ) : null}
-        </div>
+  const sombre = SOMBRES.includes(fond);
+  const tete = (
+    <div className="flex items-start gap-3">
+      <span
+        className={`flex size-11 shrink-0 items-center justify-center rounded-full ${sombre ? "text-mocha-fg bg-white/15" : "bg-paper text-terracotta-deep shadow-[inset_0_0_0_1px_var(--color-border)]"}`}
+      >
+        <Icone nom={icone} taille={22} />
+      </span>
+      <div className="min-w-0 flex-1">
+        <h2 className="font-extrabold">{titre}</h2>
+        {phrase ? <p className="mt-1 text-[18px] leading-relaxed">{phrase}</p> : null}
       </div>
-      {children ? <div className="mt-3 grid gap-2">{children}</div> : null}
-    </Carte>
+    </div>
+  );
+  return (
+    <Bloc fond={fond} className={className}>
+      {repli ? (
+        <details>
+          <summary className="focus-visible:outline-terracotta min-h-[48px] cursor-pointer list-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid [&::-webkit-details-marker]:hidden">
+            {tete}
+          </summary>
+          {children ? <div className="mt-3 grid gap-2">{children}</div> : null}
+        </details>
+      ) : (
+        <>
+          {tete}
+          {children ? <div className="grid gap-2">{children}</div> : null}
+        </>
+      )}
+    </Bloc>
   );
 }
 
 /** « Couper les animations » : préférence locale, non mémorisée (la case se décoche au rechargement). */
 export function CarteAffichage() {
   return (
-    <CarteCompte icone="activite" titre={T.affichage.titre} phrase={T.affichage.phrase}>
+    <CarteCompte
+      icone="activite"
+      titre={T.affichage.titre}
+      phrase={T.affichage.phrase}
+      fond="sable"
+      repli
+    >
       <label className="flex min-h-[48px] cursor-pointer items-center gap-3 text-[18px] font-semibold">
         <input
           type="checkbox"
@@ -59,13 +94,13 @@ export function CarteAffichage() {
 /** « Se déconnecter ? » avec confirmation, même formulaire que le cadre (id + jeton). */
 export function CarteSecurite({ id, jeton }: { id: string; jeton: string }) {
   return (
-    <CarteCompte icone="cadenas" titre={T.securite.titre} phrase={T.securite.phrase}>
+    <CarteCompte icone="cadenas" titre={T.securite.titre} phrase={T.securite.phrase} fond="sable">
       <details className="group">
         <summary className="border-border text-fg focus-visible:outline-terracotta inline-flex min-h-[48px] cursor-pointer list-none items-center gap-2 rounded-xl border px-5 text-[19px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid [&::-webkit-details-marker]:hidden">
           <Icone nom="deconnexion" taille={22} />
           {T.securite.ouvrir}
         </summary>
-        <div className="bg-sand mt-3 rounded-xl p-4">
+        <div className="bg-paper mt-3 rounded-xl p-4">
           <p className="text-[18px] font-bold">{T.securite.question}</p>
           <p className="text-fg-soft mt-1 text-[18px]">{T.securite.explication}</p>
           <form action={seDeconnecterAction} className="mt-3">

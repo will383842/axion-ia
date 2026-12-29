@@ -2,6 +2,8 @@
 export const TEXTES_COMPTE_V10 = {
   titre: "Mes documents",
   intro: "Vos documents, vos pièces et votre compte bancaire, au même endroit.",
+  demanderContrat: "Le demander",
+  factures: "Factures et relevés",
   contrat: {
     titre: "Mon contrat",
     signe: "Votre contrat est signé, de votre côté comme du nôtre.",

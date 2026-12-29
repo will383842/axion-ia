@@ -27,7 +27,15 @@ import { LienInerte } from "../_vues/LienInerte";
 import { PieceEtat } from "../_vues/PieceEtat";
 import { ACCUEIL } from "../_vues/textes-accueil";
 import { Carte } from "./blocs/Carte";
-import { CarteAffichage, CarteCompte, CarteSecurite, LIEN } from "./compte/CartesCompte";
+import { Bloc } from "./blocs/Bloc";
+import {
+  CarteAffichage,
+  CarteCompte,
+  CarteSecurite,
+  LIEN,
+  LIEN_SOMBRE,
+} from "./compte/CartesCompte";
+import { Icone } from "./icones";
 import { lireAvenantsV10 } from "./compte/lireAvenantsV10";
 import { lireCompteV10 } from "./compte/lireCompteV10";
 import { TEXTES_COMPTE_V10 as T } from "./textes-v10/compte";
@@ -76,13 +84,13 @@ export async function VueMonCompteV10({
     ...(statut === "signe" ? piecesRefuseesApresSignature(pieces) : []),
   ].filter((t) => depotAutorise(statut, t));
   const ribRefuse = pieces.some((p) => p.type === "rib" && p.statut === "a_retransmettre");
-  const lien = (href: string, texte: string, nouvelOnglet = false) =>
+  const lien = (href: string, texte: string, nouvelOnglet = false, classe: string = LIEN) =>
     enConsole ? (
       <LienInerte texte={texte} />
     ) : (
       <a
         href={href}
-        className={LIEN}
+        className={classe}
         {...(nouvelOnglet ? { target: "_blank", rel: "noopener" } : {})}
       >
         {texte}
@@ -92,13 +100,14 @@ export async function VueMonCompteV10({
   return (
     <div
       data-v10="mon-compte"
-      className="mt-4 grid gap-4 md:gap-5 has-[input[data-couper-animations]:checked]:[&_*]:!animate-none has-[input[data-couper-animations]:checked]:[&_*]:!transition-none"
+      className="mt-4 grid gap-4 min-[900px]:grid-cols-2 min-[900px]:items-start has-[input[data-couper-animations]:checked]:[&_*]:!animate-none has-[input[data-couper-animations]:checked]:[&_*]:!transition-none min-[900px]:[&>*]:col-span-2"
     >
       <p className="text-fg-soft text-[18px] leading-relaxed">{T.intro}</p>
       {enConsole ? <p className="text-fg-soft text-[18px]">{T.lectureSeule}</p> : null}
 
       <CarteCompte
         icone="fiche"
+        fond="encre"
         titre={T.contrat.titre}
         phrase={
           aContratSigne
@@ -111,19 +120,23 @@ export async function VueMonCompteV10({
             : T.contrat.absent
         }
       >
-        {aContratSigne ? lien(`${espace}/contrat?dl=1`, T.contrat.telecharger, true) : null}
+        {aContratSigne
+          ? lien(`${espace}/contrat?dl=1`, T.contrat.telecharger, true, LIEN_SOMBRE)
+          : lien(`${espace}/aide?sujet=contrat`, T.demanderContrat, false, LIEN_SOMBRE)}
       </CarteCompte>
 
       <CarteCompte
         icone="coche"
+        fond={propose ? "terracotta" : "blanc"}
+        repli={!propose}
         titre={T.avenants.titre}
         phrase={
           propose ? T.avenants.propose : avenants.items.length ? T.avenants.liste : T.avenants.aucun
         }
       >
-        {propose?.href ? lien(propose.href, T.avenants.repondre) : null}
+        {propose?.href ? lien(propose.href, T.avenants.repondre, false, LIEN_SOMBRE) : null}
         {avenants.items.length ? (
-          <ul className="grid gap-4">
+          <ul className={`grid gap-4 ${propose ? "bg-paper text-fg rounded-xl p-3" : ""}`}>
             {avenants.items.map(({ id, version, vue, lienContrat, lienFiche }) => (
               <li
                 key={id}
@@ -243,17 +256,40 @@ export async function VueMonCompteV10({
         </Carte>
       ) : null}
 
-      <CarteCompte icone="photo" titre={T.photo.titre} phrase={T.photo.phrase}>
-        {lien(`${espace}/photo`, T.photo.action)}
+      <Bloc fond="jaune" className="min-[900px]:!col-span-2">
+        {lien(`${espace}/factures`, T.factures, false, `${LIEN} !text-ink`)}
+        <Icone nom="fiche" taille={32} />
+      </Bloc>
+
+      <CarteCompte
+        icone="photo"
+        titre={T.photo.titre}
+        phrase={T.photo.phrase}
+        fond="pechevif"
+        className="min-[900px]:!col-span-1"
+      >
+        {lien(`${espace}/photo`, T.photo.action, false, `${LIEN} !text-ink`)}
       </CarteCompte>
-      <CarteCompte icone="moi" titre={T.page.titre} phrase={T.page.phrase}>
+      <CarteCompte
+        icone="moi"
+        titre={T.page.titre}
+        phrase={T.page.phrase}
+        fond="peche"
+        className="min-[900px]:!col-span-1"
+      >
         {lien(`${espace}/ma-page`, T.page.action)}
       </CarteCompte>
 
       {enConsole ? null : <CarteAffichage />}
       {enConsole ? null : <CarteSecurite id={ctx.id} jeton={ctx.jeton} />}
 
-      <CarteCompte icone="fiche" titre={T.donnees.titre} phrase={T.donnees.phrase}>
+      <CarteCompte
+        icone="cadenas"
+        titre={T.donnees.titre}
+        phrase={T.donnees.phrase}
+        fond="peche"
+        repli
+      >
         <div data-rgpd="acces" className="grid gap-1">
           <h3 className="text-fg text-[18px] font-bold">{T.donnees.acces.titre}</h3>
           <p className="text-fg-soft text-[18px] leading-relaxed">{T.donnees.acces.texte}</p>
@@ -273,7 +309,7 @@ export async function VueMonCompteV10({
         {lien("/fr/politique-confidentialite", T.donnees.politique)}
       </CarteCompte>
 
-      <CarteCompte icone="fiche" titre={T.documents.titre} phrase={T.documents.phrase}>
+      <CarteCompte icone="fiche" titre={T.documents.titre} phrase={T.documents.phrase} repli>
         <ul className="grid gap-1">
           {documents.map((d) => (
             <li key={d.cle} className="grid gap-1">

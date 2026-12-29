@@ -135,7 +135,10 @@ export function PlusFeuille({ libelle, titre, fermer, classeCase, actif, childre
         className="bg-paper text-fg fixed inset-x-0 top-auto bottom-0 m-0 max-h-[85dvh] w-full max-w-none overflow-y-auto rounded-t-[28px] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop:bg-[color-mix(in_srgb,var(--color-mocha)_45%,transparent)]"
       >
         <div className="flex items-center justify-between">
-          <h2 id="plus-titre" className="text-[20px] font-extrabold">
+          <h2
+            id="plus-titre"
+            className="text-terracotta-deep font-serif text-[28px] font-normal italic"
+          >
             {titre}
           </h2>
           <button
