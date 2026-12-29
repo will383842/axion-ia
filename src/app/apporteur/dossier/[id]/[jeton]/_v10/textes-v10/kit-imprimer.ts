@@ -21,7 +21,7 @@ export const TEXTES_KIT = {
     telecharger: "Tout télécharger",
     dossiersTitre: "Ce que contient le téléchargement",
     dossiers:
-      "Un dossier compressé. Ouvrez-le : « imprimeur » pour commander, « chez-moi » pour imprimer vous-même. Chaque document se télécharge aussi un par un, plus bas.",
+      "Un dossier compressé. Ouvrez-le : «\u00a0imprimeur\u00a0» pour commander, «\u00a0chez-moi\u00a0» pour imprimer vous-même. Chaque document se télécharge aussi un par un, plus bas.",
     sansTelephone:
       "Votre kit porte votre numéro de téléphone, qui manque à votre dossier. Écrivez-nous pour l’ajouter.",
     ecrire: "Nous écrire",
@@ -29,7 +29,7 @@ export const TEXTES_KIT = {
       "Le dossier n’a pas pu être préparé. Réessayez dans un moment, ou prenez les documents un par un, plus bas.",
   },
   quoi: {
-    titre: "À qui je donne quoi ?",
+    titre: "À qui je donne quoi\u00a0?",
     // La liste des formations n'est pas encore au dos du flyer : aucune phrase ne la suppose.
     moments: [
       {
@@ -46,22 +46,22 @@ export const TEXTES_KIT = {
       {
         titre: "Des tâches lui pèsent",
         cles: ["automatisations"],
-        phrase: "Quelle tâche vous pèse le plus ? Montrez-la-moi sur cette page.",
+        phrase: "Quelle tâche vous pèse le plus\u00a0? Montrez-la-moi sur cette page.",
       },
       {
         titre: "Ne sait pas par où commencer",
         cles: ["global"],
-        phrase: "Regardez au dos. Quelle phrase vous ressemble ?",
+        phrase: "Regardez au dos. Quelle phrase vous ressemble\u00a0?",
       },
       {
         titre: "Un salon, un club",
         cles: ["global", "carte"],
-        phrase: "Dites-moi ce qui vous pèse. On en parle cette semaine ?",
+        phrase: "Dites-moi ce qui vous pèse. On en parle cette semaine\u00a0?",
       },
     ] satisfies readonly Moment[],
   },
   combien: {
-    titre: "Combien en commander ?",
+    titre: "Combien en commander\u00a0?",
     conseil: "Ce sont des conseils. L’impression est à vos frais : commencez petit.",
     kits: [
       {
@@ -70,7 +70,7 @@ export const TEXTES_KIT = {
         fond: "peche",
         lignes: [
           [100, "cartes de visite"],
-          [25, "« Toutes nos offres »"],
+          [25, "«\u00a0Toutes nos offres\u00a0»"],
         ],
       },
       {
@@ -79,7 +79,7 @@ export const TEXTES_KIT = {
         fond: "jaune",
         lignes: [
           [100, "cartes de visite"],
-          [50, "« Toutes nos offres »"],
+          [50, "«\u00a0Toutes nos offres\u00a0»"],
           [25, "La Journée IA"],
           [25, "Les formations"],
           [25, "Les automatisations"],
@@ -91,7 +91,7 @@ export const TEXTES_KIT = {
         fond: "sable",
         lignes: [
           [250, "cartes de visite"],
-          [100, "« Toutes nos offres »"],
+          [100, "«\u00a0Toutes nos offres\u00a0»"],
           [25, "La Journée IA"],
         ],
       },
@@ -104,9 +104,9 @@ export const TEXTES_KIT = {
     imprimeurApres:
       ", sans partenariat avec Axion-IA.com. Un autre imprimeur, ou celui de votre quartier, convient aussi.",
     etapes: [
-      ["Téléchargez", "Le bouton « Tout télécharger »."],
+      ["Téléchargez", "Le bouton «\u00a0Tout télécharger\u00a0»."],
       ["Choisissez", "Le produit et le format écrits plus bas."],
-      ["Déposez", "Le PDF « imprimeur », sans le modifier."],
+      ["Déposez", "Le PDF «\u00a0imprimeur\u00a0», sans le modifier."],
       ["Vérifiez", "Nom, téléphone et QR code entiers."],
       ["Essayez", "Un petit tirage, puis scannez le QR code."],
     ],
@@ -126,6 +126,6 @@ export const TEXTES_KIT = {
   chezMoi: {
     titre: "Chez moi, sans rien commander",
     phrase:
-      "Prenez le PDF « pour chez moi ». Choisissez A4, « taille réelle » et recto verso. Un bord blanc est normal.",
+      "Prenez le PDF «\u00a0pour chez moi\u00a0». Choisissez A4, «\u00a0taille réelle\u00a0» et recto verso. Un bord blanc est normal.",
   },
 } as const;

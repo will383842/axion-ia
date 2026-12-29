@@ -13,7 +13,6 @@ import { OPTIONS_IMPRIMEUR } from "@/features/apporteurs-reseau/supports/kit-imp
 import { lienDocument, lienOnglet, type ContexteEspace } from "../../_vues/contexte";
 import { LienInerte } from "../../_vues/LienInerte";
 import { Bloc, type Fond } from "../blocs/Bloc";
-import { EnTeteSection } from "../blocs/EnTeteSection";
 import { Icone, type NomIcone } from "../icones";
 import { TEXTES_KIT as T } from "../textes-v10/kit-imprimer";
 import type { DonneesCarte } from "./CarteDeVisite";
@@ -43,6 +42,16 @@ function MiniCarte(): React.JSX.Element {
         <path d="M0 0h3v3H0zM4 0h3v3H4zM0 4h3v3H0zM4 4h1v1H4zM6 4h1v1H6zM5 5h1v1H5zM4 6h1v1H4zM6 6h1v1H6z" />
       </svg>
     </span>
+  );
+}
+
+/** Un titre de section précédé de son dessin, comme sur la maquette. */
+function Titre({ icone, texte }: { icone: NomIcone; texte: string }): React.JSX.Element {
+  return (
+    <h2 className="text-fg flex items-center gap-2 text-[24px] leading-tight font-extrabold md:text-[28px]">
+      <Icone nom={icone} taille={26} />
+      {texte}
+    </h2>
   );
 }
 
@@ -116,13 +125,13 @@ export function KitImprimer({
 
       <Bloc fond="safran">
         <div className="flex flex-col items-center gap-5 min-[900px]:flex-row">
-          <div aria-hidden="true" className="flex w-full max-w-sm items-center justify-center">
+          <div aria-hidden="true" className="flex w-full max-w-md items-center justify-center">
             {CLES_KIT.map((cle, i) => (
               <Vignette
                 key={cle}
                 cle={cle}
                 flyers={flyers}
-                className={`w-[24%] ${i ? "-ml-[5%]" : ""} ${i % 2 ? "rotate-3" : "-rotate-3"}`}
+                className={`w-[26%] ${i ? "-ml-[5%]" : ""} ${i % 2 ? "rotate-3" : "-rotate-3"}`}
               />
             ))}
           </div>
@@ -164,39 +173,42 @@ export function KitImprimer({
       </Bloc>
 
       <div className="mt-6">
-        <EnTeteSection titre={T.quoi.titre} />
+        <Titre icone="clients" texte={T.quoi.titre} />
         <ul className="mt-3 grid gap-3 min-[640px]:grid-cols-2 min-[1100px]:grid-cols-3">
           {T.quoi.moments.map((m) => (
-            <li
-              key={m.titre}
-              className="bg-paper border-border flex min-w-0 flex-col gap-2 rounded-3xl border p-4"
-            >
-              <div className="bg-sand flex h-36 items-center justify-center gap-3 rounded-2xl p-3">
-                {m.cles.map((cle) => (
-                  <Vignette
-                    key={cle}
-                    cle={cle}
-                    flyers={flyers}
-                    className={cle === "carte" ? "w-32" : "w-20"}
-                  />
-                ))}
-              </div>
-              <h3 className="text-[20px] leading-snug font-extrabold">{m.titre}</h3>
-              <p className="text-terracotta-deep text-[18px] leading-snug font-extrabold">
-                {m.cles.map((c) => DOCUMENTS_KIT[c].nom).join(" + ")}
-              </p>
-              {m.phrase ? (
-                <blockquote className="bg-terracotta-soft mt-auto rounded-2xl p-3 text-[18px] leading-snug font-bold">
-                  « {m.phrase} »
-                </blockquote>
-              ) : null}
+            <li key={m.titre} className="flex min-w-0 flex-col">
+              <Bloc className="h-full">
+                <div className="grid h-full grid-cols-[6rem_minmax(0,1fr)] content-start gap-x-3 gap-y-2 min-[640px]:flex min-[640px]:flex-col">
+                  <div className="bg-sand row-span-2 flex flex-col items-center justify-center gap-2 self-start rounded-2xl p-2 min-[640px]:h-36 min-[640px]:flex-row min-[640px]:gap-3 min-[640px]:self-stretch">
+                    {m.cles.map((cle) => (
+                      <Vignette
+                        key={cle}
+                        cle={cle}
+                        flyers={flyers}
+                        className={
+                          cle === "carte" ? "w-full min-[640px]:w-32" : "w-16 min-[640px]:w-20"
+                        }
+                      />
+                    ))}
+                  </div>
+                  <h3 className="text-[20px] leading-snug font-extrabold">{m.titre}</h3>
+                  <p className="text-terracotta-deep text-[18px] leading-snug font-extrabold">
+                    {m.cles.map((c) => DOCUMENTS_KIT[c].nom).join(" + ")}
+                  </p>
+                  {m.phrase ? (
+                    <blockquote className="bg-terracotta-soft col-span-2 mt-auto rounded-2xl p-3 text-[18px] leading-snug font-bold">
+                      {`«\u00a0${m.phrase}\u00a0»`}
+                    </blockquote>
+                  ) : null}
+                </div>
+              </Bloc>
             </li>
           ))}
         </ul>
       </div>
 
       <div className="mt-6">
-        <EnTeteSection titre={T.combien.titre} />
+        <Titre icone="imprimer" texte={T.combien.titre} />
         <ul className="mt-3 grid gap-3 min-[900px]:grid-cols-3">
           {T.combien.kits.map((k) => (
             <li key={k.titre} className="flex min-w-0 flex-col">
@@ -215,13 +227,21 @@ export function KitImprimer({
             </li>
           ))}
         </ul>
-        <p className="bg-paper border-border mt-3 rounded-2xl border p-4 text-[18px] leading-relaxed">
-          {T.combien.conseil}
-        </p>
+        <Bloc className="mt-3">
+          <p className="flex items-center gap-3 text-[18px] leading-relaxed">
+            <span
+              aria-hidden="true"
+              className="bg-mocha text-mocha-fg flex size-11 shrink-0 items-center justify-center rounded-full text-[20px] font-extrabold"
+            >
+              i
+            </span>
+            {T.combien.conseil}
+          </p>
+        </Bloc>
       </div>
 
       <div id="commander-mes-fiches" className="sb-ancre mt-6">
-        <EnTeteSection titre={T.commande.titre} />
+        <Titre icone="fiche" texte={T.commande.titre} />
         <Bloc fond="peche" className="mt-3">
           <p className="text-[18px] leading-relaxed">
             {T.commande.imprimeurAvant}
@@ -320,7 +340,10 @@ export function KitImprimer({
       </div>
 
       <Bloc fond="vertdoux" className="mt-6">
-        <h3 className="text-[20px] font-extrabold">{T.chezMoi.titre}</h3>
+        <h3 className="flex items-center gap-2 text-[20px] font-extrabold">
+          <Icone nom="accueil" taille={22} />
+          {T.chezMoi.titre}
+        </h3>
         <p className="text-[18px] leading-relaxed">{T.chezMoi.phrase}</p>
       </Bloc>
     </section>
