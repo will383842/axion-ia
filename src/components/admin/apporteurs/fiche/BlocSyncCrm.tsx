@@ -13,7 +13,9 @@ const le = (d: Date) =>
 function texte(s: SuiviReseau): string {
   switch (s.etat) {
     case "synchronise":
-      return `CRM Pro : synchronisé le ${le(s.acquitteLe)}`;
+      return s.etape
+        ? `CRM Pro : ${s.etape}, reçu le ${le(s.acquitteLe)}`
+        : `CRM Pro : synchronisé le ${le(s.acquitteLe)}`;
     case "en_attente":
       return s.dernierEssaiLe
         ? `CRM Pro : envoi en attente (dernier essai le ${le(s.dernierEssaiLe)})`
