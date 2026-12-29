@@ -152,6 +152,7 @@ describe("lireFicheProvisoire", () => {
       prenom: "Marie",
       departementCode: "38",
       ville: null,
+      accord: "n",
       signeAt: new Date("2026-12-16T08:00:00Z"),
       provisoireEnLigneAt: EN_LIGNE,
     });
@@ -407,5 +408,51 @@ describe("coupe-circuit « Retirer les pages génériques de Google »", () => {
     const cles = h.interrupteur.mock.calls.map((a: unknown[]) => a[0]);
     expect(cles).toContain("equipe.page_provisoire");
     expect(cles).not.toContain("equipe.pages_generiques_retirees");
+  });
+});
+
+describe("accord choisi en console : les deux lectures", () => {
+  const reponses = (presenteeComme: unknown) => ({
+    commun: { presenteeComme, metier: "METIER-SECRET" },
+    categorie: { citation: "CITATION-SECRETE" },
+  });
+  const CLES = [
+    "accord",
+    "departementCode",
+    "prenom",
+    "provisoireEnLigneAt",
+    "signeAt",
+    "slug",
+    "ville",
+  ];
+
+  beforeEach(() => {
+    h.appMany.mockResolvedValue([
+      { id: "a1", resilieAt: null, signeParSocieteAt: new Date("2026-12-16T08:00:00Z") },
+    ]);
+  });
+
+  it.each([
+    ["collaboratrice", "f"],
+    ["collaborateur", "m"],
+    ["autre", "n"],
+    [undefined, "n"],
+  ])("presenteeComme %j → %s, et aucune autre réponse ne sort", async (choix, accord) => {
+    const ligne = { ...LIGNE, category: "apporteur", categoryAnswers: reponses(choix) };
+    h.tmFind.mockResolvedValue(ligne);
+    h.tmMany.mockResolvedValue([ligne]);
+    const une = await lireFicheProvisoire("marie-isere", MAINTENANT);
+    const liste = await listFichesProvisoires(MAINTENANT);
+    expect(liste).toHaveLength(1);
+    for (const f of [une!, liste[0]!]) {
+      expect(f.accord).toBe(accord);
+      expect(Object.keys(f).sort()).toEqual(CLES);
+      expect(JSON.stringify(f)).not.toMatch(/SECRET|presenteeComme|categoryAnswers/);
+    }
+    // La base doit être interrogée sur la colonne, sinon l'accord resterait « n » en production.
+    expect(h.tmFind.mock.calls[0]![0].select.categoryAnswers).toBe(true);
+    expect(h.tmMany.mock.calls[0]![0].select.categoryAnswers).toBe(true);
+    const points = await listPointsProvisoires(MAINTENANT);
+    expect(JSON.stringify(points)).not.toMatch(/SECRET|presenteeComme|categoryAnswers/);
   });
 });

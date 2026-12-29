@@ -23,6 +23,7 @@ import { slugify } from "@/lib/slug";
 import { ORIGINES_QUESTION, briefSchema, type Brief, type Question } from "../../equipe/brief";
 import type { CodeRefus } from "../codes-refus";
 import { avecConsignes, type ConsignesRedaction } from "./consignes-editoriales";
+import { blocsConnaissances, systemeAvecFiche, type ConnaissancesInternes } from "./connaissances";
 import { blocsExemplesRecents, type ExemplesRecents } from "./exemples-recents";
 import { PROFILS_BESOIN, type ProfilBesoin } from "./chercheur-besoins";
 import {
@@ -457,6 +458,8 @@ export interface EntreeStrateg {
   readonly contextePlan?: ContextePlan365;
   /** Exemples récents du secteur (LOT 7), en DONNÉES ; absent = prompt inchangé. */
   readonly exemples?: ExemplesRecents;
+  /** Connaissances internes (hors dossier de preuves) ; absent = prompt inchangé. */
+  readonly connaissances?: ConnaissancesInternes;
   /** Questions réelles disponibles (réserve de besoins, Search Console, plan éditorial). */
   readonly questionsConnues: ReadonlyArray<Question>;
   /**
@@ -576,19 +579,23 @@ export const CONSIGNE_SANS_NOTE = [
   "AUCUNE note de terrain n'existe pour ce sujet, et personne n'en fournira. Ta matière est UNIQUEMENT ce que tu lis dans des pages publiques et officielles (textes de loi, administrations, statistiques publiques, éditeurs).",
   "N'invente JAMAIS une expérience vécue, un client, un témoignage, un cas réel, ni un chiffre : un apport de type A est un exemple type étiqueté comme tel, un apport de type B cite une page que tu as lue.",
   "Avant d'écrire le brief, LIS avec l'outil web_fetch au moins 2 des pages trouvées par web_search (les plus officielles) : un résultat de recherche seul ne suffit pas. pagesLues ne cite que des pages réellement ouvertes avec web_fetch.",
-  "L'angle et les sources du bloc plan-* sont une HYPOTHÈSE éditoriale à vérifier dans les pages lues, jamais un constat. Si les pages lues n'étayent pas cette hypothèse, construis l'angle avec ce que tu as lu (voir la consigne du sujet du plan) ; ne réponds « pas_d_angle » (avec aucuneSourcePublique à true) que si tu ne trouves AUCUNE source publique exploitable. Second motif admis (avec apportInsuffisant à true) : au moins 3 pages lues disent déjà tout, aucun bloc plan-situations n'est fourni et tu n'as aucun apport à ajouter ; explique-le précisément dans raison.",
+  "L'angle et les sources du bloc plan-* sont une HYPOTHÈSE éditoriale à vérifier dans les pages lues, jamais un constat. Si les pages lues n'étayent pas cette hypothèse, construis l'angle avec ce que tu as lu (voir la consigne du sujet du plan) ; si tu ne trouves AUCUNE source publique exploitable, écris quand même le brief (explications, méthodes, exemples étiquetés ; apports A et C ; aucun chiffre). Seul motif admis de « pas_d_angle » (avec apportInsuffisant à true) : au moins 3 pages lues disent déjà tout, aucun bloc plan-situations n'est fourni et tu n'as aucun apport à ajouter ; explique-le précisément dans raison.",
   "Remplis faitsACollecter (OBLIGATOIRE, jamais vide) avec les questions factuelles dont la réponse figure dans des sources officielles.",
 ].join("\n");
 
 /** Ajout au prompt pour tout besoin du plan 365 (titre déjà validé par le propriétaire). */
 export const CONSIGNE_ANGLE_PLAN = [
-  "SUJET DU PLAN ÉDITORIAL : le titre est déjà validé, ce n'est pas à toi d'en juger l'intérêt. Le verdict « pas_d_angle » est RÉSERVÉ au seul cas où tu ne trouves aucune source publique exploitable : mets alors aucuneSourcePublique à true et explique-le dans raison. Second motif admis : au moins 3 pages lues disent déjà tout, aucun bloc plan-situations n'est fourni et tu n'as aucun apport à ajouter ; mets alors apportInsuffisant à true et explique précisément dans raison (au moins 40 caractères).",
+  "SUJET DU PLAN ÉDITORIAL : le titre est déjà validé, ce n'est pas à toi d'en juger l'intérêt. L'absence de source publique n'est PAS un motif de refus : écris alors le brief avec des explications, des méthodes et des exemples étiquetés (apports A et C, aucun chiffre). Seul motif admis de « pas_d_angle » : au moins 3 pages lues disent déjà tout, aucun bloc plan-situations n'est fourni et tu n'as aucun apport à ajouter ; mets alors apportInsuffisant à true et explique précisément dans raison (au moins 40 caractères).",
   "Dans tous les autres cas, CONSTRUIS l'angle avec ce que tu as lu, même si les concurrents couvrent déjà le sujet : un calcul détaillé sur un exemple type CLAIREMENT étiqueté comme exemple (jamais présenté comme un cas client réel ; les paramètres sont posés comme hypothèses ou tirés d'une page lue, aucun chiffre inventé), l'erreur courante, l'étape souvent sautée, les obligations et le calendrier français.",
 ].join("\n");
 
 /** Ajout au prompt de l'UNE relance ciblée après un `pas_d_angle` non justifié sur un titre du plan. */
 export const CONSIGNE_RELANCE_ANGLE =
   "RELANCE : ta réponse précédente concluait « pas_d_angle » alors que des pages publiques ont été lues (voir les blocs). Pour un titre du plan, ce verdict n'est admis que sans aucune source publique exploitable (aucuneSourcePublique à true) ou, sans bloc plan-situations, si au moins 3 pages lues disent déjà tout (apportInsuffisant à true). Construis maintenant le brief complet (verdict « brief ») avec ces pages : exemple type étiqueté, erreur courante, étape sautée, obligations et calendrier français. Tu n'as plus d'outil web : appuie-toi uniquement sur les pages fournies. Si, vraiment, aucune de ces pages n'est exploitable, réponds « pas_d_angle » avec aucuneSourcePublique à true et la raison.";
+
+/** Relance quand le stratège refuse faute de toute source publique : peu de sources n'arrête rien. */
+export const CONSIGNE_RELANCE_SANS_SOURCE =
+  "RELANCE : ta réponse précédente concluait « pas_d_angle » faute de source publique. Ce n'est pas un motif de refus. Construis maintenant le brief complet (verdict « brief ») avec des explications, des méthodes et des exemples étiquetés comme tels : apports A et C, pagesLues vide si tu n'as lu aucune page, aucun chiffre, aucune règle de droit affirmée. Tu n'as plus d'outil web. Remplis faitsACollecter avec les questions à vérifier.";
 
 /** Ajout au prompt SEULEMENT quand des pages réelles sont fournies (lot 6). */
 const CONSIGNE_PAGES_REELLES =
@@ -751,6 +758,7 @@ function construireUser(e: EntreeStrateg, sansNote: boolean): string {
       ? [encadrerDonnees("pages-reelles-du-site", e.pagesReelles!.join("\n"))]
       : []),
     ...blocsExemplesRecents(e.exemples),
+    ...blocsConnaissances(e.connaissances),
     encadrerDonnees("questions-connues", connues),
     `Donnée propre Axion-IA.com (type D) disponible : ${e.donneePropreDisponible ? "oui" : "non"}.`,
   ].join("\n\n");
@@ -821,9 +829,12 @@ export async function strategeBrief(
     ...(planBesoin ? [CONSIGNE_ANGLE_PLAN] : []),
     ...(avecSituations ? [CONSIGNE_SITUATIONS_CATALOGUE] : []),
   ].join("\n\n");
-  const systemComplet = avecConsignes(
-    avecPagesReelles(e) ? `${systemBase}\n\n${CONSIGNE_PAGES_REELLES}` : systemBase,
-    e.consignes,
+  const systemComplet = systemeAvecFiche(
+    avecConsignes(
+      avecPagesReelles(e) ? `${systemBase}\n\n${CONSIGNE_PAGES_REELLES}` : systemBase,
+      e.consignes,
+    ),
+    e.connaissances,
   );
   const reponse = await appelerRole(appel, compteur, "strateg", {
     system: systemComplet,
@@ -906,7 +917,7 @@ export async function strategeBrief(
   // exploitable ». Sinon UNE relance ciblée (sans outil web, sous les plafonds de coût existants).
   // C44 : UNE seule relance payante pour tout le rôle (angle OU brief refusé), jamais les deux.
   let relanceFaite = false;
-  if (s.verdict === "pas_d_angle" && planBesoin && s.aucuneSourcePublique !== true) {
+  if (s.verdict === "pas_d_angle" && planBesoin) {
     const lues = (reponse.sources ?? []).filter((p) => (p.texte ?? "").trim().length > 0);
     // Vrai refus d'un sujet sans apport : les QUATRE conditions, sinon la relance ci-dessous.
     const sansApport =
@@ -915,8 +926,8 @@ export async function strategeBrief(
       (s.raison ?? "").trim().length >= APPORT_RAISON_MIN_CARACTERES &&
       !avecSituations;
     if (sansApport) diagnostic += "\napport insuffisant établi : refus sans relance";
-    // Aucune page lue : « aucune source » est établi par le code lui-même, pas de relance payée.
-    else if (lues.length > 0) {
+    // Aucune page lue : la relance demande un brief sans source (peu de sources n'arrête pas un article).
+    else {
       relanceFaite = true;
       const relance = await relancerAngle(e, systemComplet, sansNotePlan, s, lues, appel, compteur);
       if (relance !== null) {
@@ -960,19 +971,20 @@ export async function strategeBrief(
   }
   const notesCode: string[] = [];
   if (sansNotePlan) {
-    // Ordre du propriétaire du 21/12 : « beaucoup moins de contrôles, seul le fond grave bloque ».
-    // On ne refuse que sans aucune source web (ni page lue, ni résultat de recherche) ou sans fait
-    // à collecter. Des résultats de recherche non lus suffisent : la vérification des faits est
-    // faite plus loin par le vérificateur. Jamais de fait tiré des questions du brief.
-    // Apport C (C44/C45) : des situations du catalogue fournies tiennent lieu de fait à collecter ;
-    // le collecteur cherche alors les faits depuis les questions du brief.
+    // Peu ou pas de source web n'arrête plus l'article : sans aucune source, le brief est gardé et le
+    // collecteur cherche les faits depuis ses questions. Seul reste refusé le brief qui, AVEC des
+    // sources, n'a aucun fait à collecter (sauf situations du catalogue, apport C de C44/C45).
     const nbFaits = (s.faitsACollecter ?? []).length;
-    if ((bilan.avecTexte === 0 && bilan.nonLues === 0) || (nbFaits === 0 && !avecSituations)) {
+    const aucuneSource = bilan.avecTexte === 0 && bilan.nonLues === 0;
+    if (nbFaits === 0 && !avecSituations && !aucuneSource) {
       return avec({
         verdict: "pas_de_matiere",
-        raison: `Aucune note de terrain et aucune source publique exploitable lue pour ce sujet du plan. ${libelleBilan(bilan, nbFaits)}`,
+        raison: `Aucune note de terrain et aucun fait à collecter pour ce sujet du plan. ${libelleBilan(bilan, nbFaits)}`,
         codeRefus: "pas_de_matiere",
       });
+    }
+    if (aucuneSource) {
+      diagnostic += `\naucune source publique : ${libelleBilan(bilan, nbFaits)} ; le brief est gardé`;
     }
     if (nbFaits === 0) {
       const questionsBrief = (s.questions ?? []).map((q) => q.question);
@@ -981,7 +993,7 @@ export async function strategeBrief(
         .map((q) => tronquerProprement(`Quelle source officielle datée répond à : ${q}`, 300));
       s = { ...s, faitsACollecter: questionsFaits };
       notesCode.push(
-        `faitsACollecter vide : ${questionsFaits.length} question(s) du brief confiée(s) au collecteur (situations du catalogue fournies)`,
+        `faitsACollecter vide : ${questionsFaits.length} question(s) du brief confiée(s) au collecteur`,
       );
     }
   }
@@ -1132,7 +1144,7 @@ async function relancerAngle(
   let reponse;
   try {
     reponse = await appelerRole(appel, compteur, "strateg", {
-      system: `${system}\n\n${CONSIGNE_RELANCE_ANGLE}`,
+      system: `${system}\n\n${pages.length > 0 ? CONSIGNE_RELANCE_ANGLE : CONSIGNE_RELANCE_SANS_SOURCE}`,
       user: [
         construireUser(e, sansNote),
         encadrerDonnees(

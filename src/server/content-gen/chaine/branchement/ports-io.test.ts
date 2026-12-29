@@ -369,3 +369,45 @@ describe("lireCarteOuReporter : carte vide ou illisible = report, jamais « tout
     expect(await lireCarteOuReporter(async () => c, ctx)).toBe(c);
   });
 });
+
+describe("creerPortsChaine : un dossier de preuves VIDE se relit (pas de seconde collecte payée)", () => {
+  it("marque le dossier vide, le relit [], puis efface la marque quand des faits arrivent", async () => {
+    let enveloppe: Record<string, unknown> = { version: 1 };
+    Object.assign(prisma, {
+      contenuBrief: {
+        findFirst: vi.fn(async () => ({ id: "b1", brief: enveloppe })),
+        update: vi.fn(async ({ data }: { data: { brief: Record<string, unknown> } }) => {
+          enveloppe = data.brief;
+        }),
+      },
+      contenuFait: {
+        updateMany: vi.fn(async () => ({ count: 0 })),
+        createMany: vi.fn(async () => ({ count: 0 })),
+        findMany: vi.fn(async () => []),
+      },
+      $transaction: vi.fn(async (ops: unknown[]) => Promise.all(ops)),
+    });
+    vi.mocked(chargerCarteRequetes).mockResolvedValue({
+      carte: new Map(),
+      proprietaire: () => null,
+    } as never);
+    const ports = await creerPortsChaine("j-vide", "blog_article");
+    expect(await ports.relireFaits!("c1")).toBeNull();
+    await ports.memoriserFaits!("c1", []);
+    expect(await ports.relireFaits!("c1")).toEqual([]);
+    expect(enveloppe).toEqual({ version: 1, dossierVide: true });
+    await ports.memoriserFaits!("c1", [
+      {
+        enonce: "e",
+        valeur: null,
+        extrait: "x",
+        url: "https://a.fr",
+        editeur: null,
+        datePublication: "2026-01-01",
+        confiance: "haute",
+        texteReference: false,
+      },
+    ]);
+    expect(enveloppe).toEqual({ version: 1 });
+  });
+});

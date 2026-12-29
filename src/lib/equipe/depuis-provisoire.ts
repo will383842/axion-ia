@@ -21,7 +21,11 @@ export function membreDepuisProvisoire(f: FicheProvisoirePublique): MembrePublic
     bioMd: null,
     skills: [],
     languages: [],
-    categoryAnswers: {},
+    // Le seul choix repris : celui fait en console. Aucune autre réponse n'existe sur une page provisoire.
+    categoryAnswers:
+      f.accord === "n"
+        ? {}
+        : { commun: { presenteeComme: f.accord === "f" ? "collaboratrice" : "collaborateur" } },
     questionnaireVersion: "v2",
     linkedinUrl: null,
     websiteUrl: null,

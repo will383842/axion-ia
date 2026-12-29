@@ -152,6 +152,8 @@ export const CODES_FORME: ReadonlySet<string> = new Set([
   "texte_incomplet",
   // Avis du vérificateur : lien d'une source du dossier qui refuse les robots.
   "lien_non_testable",
+  // Dossier sous l'objectif de sources : noté, l'article reste publiable.
+  "peu_de_sources",
   // Avis du vérificateur : phrase anodine « à nuancer » (roles/nuance-sans-risque.ts).
   "affirmation_a_nuancer",
   "longueur_hors_fourchette",
