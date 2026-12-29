@@ -72,9 +72,9 @@ export const COPY_RELEVE_MENSUEL = {
   pasUneFacture:
     "Ce relevé est un récapitulatif, qui n'est pas une facture : vos autofactures restent les pièces qui font foi.",
   delaisIntro: "Rappel des délais prévus par votre contrat :",
-  forme: (d: string) => `pour contester une facture faite en votre nom : ${d}`,
-  calcul: (d: string) => `pour contester le calcul d'une commission : ${d}`,
-  reponse: (d: string) => `pour notre réponse, avec ses raisons : ${d}`,
+  forme: (d: string) => `pour contester une facture faite en votre nom : ${d}.`,
+  calcul: (d: string) => `pour contester le calcul d'une commission : ${d}.`,
+  reponse: (d: string) => `pour notre réponse, avec ses raisons : ${d}.`,
 } as const;
 
 function texteOuNull(v: unknown): string | null {

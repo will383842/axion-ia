@@ -92,7 +92,9 @@ describe("e-mail « prime validée »", () => {
     });
     const t = await texte();
     expect(t).toContain("factures@exemple.test");
-    expect(t).toContain("nous la payons au plus tard le 2027-04-09");
+    expect(t).toContain(
+      "au plus tard le 2027-04-09 si nous la recevons au plus tard le 2027-04-02",
+    );
     expect(t).toContain("article 293 B");
     expect(t).toContain("Prime du challenge Janvier 2027");
     expect(t).not.toContain("rien à faire");
@@ -108,19 +110,30 @@ describe("e-mail « prime validée »", () => {
     expect(t).not.toContain("293 B");
   });
 
-  it("facture établie par nous : rien à faire, date calculée pour une facture de demain", async () => {
+  it("facture établie par nous : rien à faire, la date d'une facture établie le jour même", async () => {
     await annoncerPrimeValidee(E);
-    expect(m.contrat.mock.calls[0]![2]).toEqual(new Date("2027-02-02T10:00:00Z"));
+    expect(m.contrat.mock.calls[0]![2]).toEqual(E.maintenant);
     const t = await texte();
     expect(t).toContain("Vous n'avez rien à faire");
     expect(t).toContain("au plus tard le 2027-03-10");
   });
 
-  it("pièces manquantes : aucune date", async () => {
+  it("date promise déjà passée : aucune date dite, la facture la porte", async () => {
+    m.contrat.mockResolvedValue(new Date("2027-02-01T12:00:00Z"));
+    await annoncerPrimeValidee(E);
+    const t = await texte();
+    expect(t).toContain("au plus tard à la date écrite sur cette facture");
+    expect(t).not.toContain("au plus tard le");
+  });
+
+  it("pièces manquantes : aucune date, et jamais « rien à faire »", async () => {
     m.commission.mockResolvedValue(ligne("en_attente_vigilance"));
     await annoncerPrimeValidee(E);
     const t = await texte();
     expect(t).toContain("Des pièces nous manquent encore");
+    expect(t).not.toContain("rien à faire");
+    const r = await renderEmailTemplate("apporteur-prime-validee", "fr", charge());
+    expect(r.subject).toBe("Prime validée : il nous manque des pièces");
     expect(t).not.toContain("au plus tard le");
   });
 

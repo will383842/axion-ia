@@ -124,25 +124,23 @@ export async function annoncerPrimeValidee(e: {
 
 /**
  * La date de versement d'une prime facturée par Axion-IA.com : la formule de la facture (`echeanceContratPiece`,
- * sinon 30 jours ou la date du règlement), comme si elle était établie DEMAIN (passage du matin) : une date dite
- * « au plus tard » n'est ainsi jamais plus proche que celle que la facture portera.
+ * sinon 30 jours ou la date du règlement), établie le jour même (passage de facturation chaque heure ; contrat 2.13,
+ * article 4.8.5) : l'e-mail et la facture disent la même date. Date promise déjà passée : `null`, la facture la dira.
  */
 async function dateDeVersement(
   c: { apporteurId: string; factureId: string; statut: string },
   maintenant: Date,
 ): Promise<string | null> {
   try {
-    const emission = new Date(maintenant.getTime() + 86_400_000);
     const ligne = {
       activite: ACTIVITE_PRIME_CHALLENGE,
       factureId: c.factureId,
       statut: c.statut,
     };
-    const auContrat = await echeanceContratPiece(c.apporteurId, [ligne], emission);
-    if (auContrat) return dateLongue(auContrat);
-    const [prime] = await echeancesPrimes([ligne], emission);
-    if (!prime?.promise) return null;
-    return dateLongue(echeancePaiement(emission, prime.depart));
+    const auContrat = await echeanceContratPiece(c.apporteurId, [ligne], maintenant);
+    const [prime] = auContrat ? [] : await echeancesPrimes([ligne], maintenant);
+    const le = auContrat ?? (prime?.promise ? echeancePaiement(maintenant, prime.depart) : null);
+    return le && jourParis(le) > jourParis(maintenant) ? dateLongue(le) : null;
   } catch (err) {
     signalerErreurReseau("annonce de prime validée : date illisible", err);
     return null;

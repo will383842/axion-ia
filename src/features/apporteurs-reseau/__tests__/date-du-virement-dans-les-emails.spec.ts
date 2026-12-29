@@ -28,6 +28,30 @@ describe("date du virement dans les e-mails", () => {
     expect(await phrase()).toBe(PHRASE_VIREMENT.dixDuMois);
   });
 
+  it("version du contrat illisible ou absente : les deux cas", async () => {
+    for (const signatureApporteur of [null, {}, { version: "x" }]) {
+      m.fiches.mockResolvedValue([{ id: "a", signatureApporteur }]);
+      expect(await phrase()).toBe(PHRASE_VIREMENT.selonContrat);
+    }
+  });
+
+  it("contrat 2.11 et avenant n° 4 : les deux cas le mois de sa prise d'effet, le 10 ensuite", async () => {
+    contrat("2.11");
+    const avenant = (enregistreAt: string) =>
+      m.avenants.mockResolvedValue(
+        new Map([
+          [
+            "a",
+            [{ statut: "enregistre", versionCible: "2.13", enregistreAt: new Date(enregistreAt) }],
+          ],
+        ]),
+      );
+    avenant("2027-01-08T10:00:00Z");
+    expect(await phrase()).toBe(PHRASE_VIREMENT.selonContrat);
+    avenant("2026-12-30T10:00:00Z");
+    expect(await phrase()).toBe(PHRASE_VIREMENT.dixDuMois);
+  });
+
   it("lecture en échec : les deux cas, et l'e-mail part quand même", async () => {
     m.fiches.mockRejectedValue(new Error("base"));
     expect(await phrase()).toBe(PHRASE_VIREMENT.selonContrat);

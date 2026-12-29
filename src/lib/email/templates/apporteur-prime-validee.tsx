@@ -39,10 +39,12 @@ const texte = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
 
 export const COPY_PRIME_VALIDEE = {
   title: "Votre prime est validée",
-  subject: (surFacture: boolean) =>
+  subject: (surFacture: boolean, piecesAttendues = false) =>
     surFacture
       ? "Prime validée : envoyez-nous votre facture"
-      : "Prime validée : vous n'avez rien à faire",
+      : piecesAttendues
+        ? "Prime validée : il nous manque des pièces"
+        : "Prime validée : vous n'avez rien à faire",
   preview: (surFacture: boolean) =>
     surFacture ? "Il reste une étape : votre facture." : "Nous établissons la facture pour vous.",
   annonce: (titre: string, montant: string) =>
@@ -50,9 +52,9 @@ export const COPY_PRIME_VALIDEE = {
   annonceComplement: (titre: string, montant: string) =>
     `Vous avez atteint un niveau plus élevé du challenge « ${titre} ». Complément de prime validé : ${montant} hors taxes, en plus de ce qui vous a déjà été accordé.`,
   envoyez: (adresse: string) =>
-    `Il reste une étape : envoyez-nous votre facture en PDF à ${adresse}. Nous ne pouvons pas la faire à votre place.`,
+    `Il reste une étape : envoyez-nous votre facture en PDF à ${adresse}.`,
   delaiAvecDate: (recevoirAvant: string, datePromise: string) =>
-    `Si nous la recevons au plus tard le ${recevoirAvant}, nous la payons au plus tard le ${datePromise}. Sinon, nous la payons dans les 30 jours qui suivent sa réception.`,
+    `Nous la payons dans les 30 jours qui suivent sa réception, et au plus tard le ${datePromise} si nous la recevons au plus tard le ${recevoirAvant}.`,
   delai: "Nous la payons dans les 30 jours qui suivent sa réception.",
   delaiPieces:
     "Des pièces nous manquent encore : envoyez votre facture dès maintenant, le virement se fera quand nous les aurons reçues et vérifiées.",
@@ -62,10 +64,9 @@ export const COPY_PRIME_VALIDEE = {
   sansAvenant: "Cette prime reste due même si vous n'avez pas accepté l'avenant à votre contrat.",
   rien: "Vous n'avez rien à faire : nous établissons la facture pour vous et vous la recevrez par e-mail.",
   versement: (le: string) => `Elle vous est versée au plus tard le ${le}.`,
-  versementSansDate:
-    "Elle vous est versée à la date prévue par le règlement du challenge et par votre contrat.",
+  versementSansDate: "Le virement se fait au plus tard à la date écrite sur cette facture.",
   versementPieces:
-    "Des pièces nous manquent encore : le virement se fera quand nous les aurons reçues et vérifiées.",
+    "Des pièces nous manquent encore : quand nous les aurons reçues et vérifiées, nous établirons la facture pour vous, puis nous ferons le virement.",
   manque:
     "S'il manque une information pour vous payer, le versement l'attend, et nous vous le disons.",
 } as const;
@@ -73,7 +74,10 @@ export const COPY_PRIME_VALIDEE = {
 export const apporteurPrimeValideeSubject = (
   _locale: Locale,
   payload: Record<string, unknown> = {},
-): string => COPY_PRIME_VALIDEE.subject((payload as PayloadPrimeValidee).surFacture === true);
+): string => {
+  const p = payload as PayloadPrimeValidee;
+  return COPY_PRIME_VALIDEE.subject(p.surFacture === true, p.piecesAttendues === true);
+};
 
 const para = emailStyles.paragraphStyle;
 
@@ -131,7 +135,7 @@ export function ApporteurPrimeValideeEmail({
         </>
       ) : (
         <>
-          <Text style={para}>{c.rien}</Text>
+          {p.piecesAttendues === true ? null : <Text style={para}>{c.rien}</Text>}
           <Text style={para}>
             {p.piecesAttendues === true
               ? c.versementPieces

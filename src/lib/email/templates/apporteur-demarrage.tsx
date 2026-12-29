@@ -36,6 +36,7 @@ import { objetLibreOuNull, remplirModele, type ValeursModele } from "./objet-lib
 import { ligneAPreparer } from "./_bareme-apporteur";
 import { PARRAINAGE_BPS, PARRAINAGE_MOIS } from "@/features/apporteurs-reseau/regles";
 import { formulesInterdites } from "@/features/apporteurs-reseau/challenge-textes-interdits";
+import { SLOGAN_AXION_COURT } from "@/lib/marque/slogan";
 import { FENETRE_ATTRIBUTION_APPORTEUR_MOIS } from "@/lib/commercial-application/kit-apporteur";
 import { IDENTITE_LEGALE, adresseSiegeSansComplement } from "@/lib/identite-legale-ssot";
 import { SITE_URL as SITE_URL_BRUT } from "@/lib/site-url";
@@ -317,9 +318,8 @@ export const COPY_DEMARRAGE = {
     bonjour: (civ: string | null, nom: string | null, prenom: string) =>
       civ && nom ? `Bonjour ${civ} ${nom},` : bonjour(prenom),
     presentation: (a: string, e: string | null) =>
-      `${a || "Une personne de notre réseau"} m'a parlé de vous${e ? ` et de ${e}` : ""}, et je me permets de vous écrire pour me présenter.`,
-    quiSommesNous:
-      "Je dirige Axion-IA.com. Nous transformons votre entreprise. L'IA est le moyen. Le but : de meilleures marges et plus d'activité, sans recruter au même rythme. Nous partons de vos comptes et de votre façon de travailler, nous formons vos équipes, puis nous mettons en place ce qui vous est utile.",
+      `${a || "Une personne de notre réseau"} m'a parlé de vous${e ? ` et de votre entreprise, ${e}` : ""}, et je me permets de vous écrire pour me présenter.`,
+    quiSommesNous: `Je dirige Axion-IA.com. ${SLOGAN_AXION_COURT} Le but : de meilleures marges et plus d'activité, sans recruter au même rythme. Nous partons de vos comptes et de votre façon de travailler, nous formons vos équipes, puis nous mettons en place ce qui vous est utile.`,
     proposition:
       "Si vous le souhaitez, je vous propose un premier échange, en visio ou par téléphone, gratuit : vous me dites où vous en êtes, je vous dis ce qui est possible.",
     info: (responsable: string, adresse: string) =>

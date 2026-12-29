@@ -45,7 +45,9 @@ describe("apporteur-resiliation-effective", () => {
       argentEnJeu: true,
       lienEspace: "https://exemple.test/espace",
     });
-    expect(r.t).toContain("Votre espace reste ouvert pour suivre vos commissions");
+    expect(r.t).toContain("Votre espace reste ouvert tant que des commissions vous restent dues");
+    // En mode restreint, l'espace actuel ne montre pas les commissions : l'e-mail ne le promet pas.
+    expect(r.t).not.toContain("suivre vos commissions");
     expect(r.t).not.toContain("prend fin avec votre contrat");
   });
 

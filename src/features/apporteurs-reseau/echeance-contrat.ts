@@ -14,6 +14,7 @@ import { contratAuDix, regleEcheance, type ContratLu } from "./echeance-contrat-
 import { echeancesPrimes, type EcheancePrime, type LigneAEcheance } from "./echeance-prime";
 import { lirePaiementsIntegrauxParFacture } from "./paiement-integral";
 import { estPrimeChallenge, facturesClientDesLignes } from "./prime-challenge";
+import { versionContratSignee } from "./regles";
 import { signalerErreurReseau } from "./signaler";
 import { dateLimite, moisDuPaiement, type MoisCivil } from "./versement-mensuel-regles";
 
@@ -62,8 +63,8 @@ const facturables = (lignes: readonly LigneDeContrat[]): LigneDeContrat[] =>
 
 /**
  * Ce que l'e-mail « commande signée » ou « contrat signé » dit du virement : `false` = 30 jours, `true` = le
- * 10 du mois qui suit. Absent (avenant qui prend effet le mois prochain, lecture en échec) : le gabarit dit les
- * deux cas, jamais une date fausse. Ne lève jamais.
+ * 10 du mois qui suit. Absent (avenant qui prend effet le mois prochain, version illisible, lecture en échec) :
+ * le gabarit dit les deux cas, jamais une date fausse. Ne lève jamais.
  */
 export async function auDixPourEmail(
   apporteurId: string,
@@ -71,7 +72,13 @@ export async function auDixPourEmail(
 ): Promise<{ auDix?: boolean }> {
   try {
     const contrat = (await lireContratsAuDix([apporteurId])).get(apporteurId);
-    if (!contrat) return { auDix: false };
+    if (!contrat) {
+      const [fiche] = await prisma.apporteurReseau.findMany({
+        where: { id: { in: [apporteurId] } },
+        select: { signatureApporteur: true },
+      });
+      return versionContratSignee(fiche?.signatureApporteur) === null ? {} : { auDix: false };
+    }
     return regleEcheance(contrat, maintenant) === "dix_du_mois_suivant" ? { auDix: true } : {};
   } catch {
     return {};
