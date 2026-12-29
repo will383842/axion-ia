@@ -43,3 +43,22 @@ describe("mots anglais relevés à l'écran", () => {
     expect(lire(chemin)).not.toMatch(motAnglais);
   });
 });
+
+describe("source RSS et suivi des publications", () => {
+  it("l'adresse d'un flux passe à la ligne sous le titre", () => {
+    expect(lire("src/components/admin/ui/AdminPageHeader.tsx")).toContain(
+      "[overflow-wrap:anywhere]",
+    );
+  });
+
+  it("les libellés d'une source sont en français", () => {
+    const source = lire(`${ECRANS}/rss/[id]/_v2/RssDetailV2.tsx`);
+    expect(source).not.toMatch(/Auto-publish si|Tags \(CSV\)/);
+  });
+
+  it("le compte d'articles en ligne ne renvoie plus à une page qui en montre moins", () => {
+    expect(lire(`${ECRANS}/publications-status/_v2/PublicationsStatusV2.tsx`)).toContain(
+      "la page Publications ne montre que ceux du générateur",
+    );
+  });
+});

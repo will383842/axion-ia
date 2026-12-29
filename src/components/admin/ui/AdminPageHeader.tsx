@@ -80,7 +80,8 @@ export function AdminPageHeader({
                 "mt-[var(--space-admin-2,4px)]",
                 "text-[length:var(--text-admin-base,14px)]",
                 "text-[color:var(--color-admin-fg-soft)]",
-                "max-w-prose",
+                // Une adresse longue (flux RSS) ne doit pas élargir la page sur téléphone.
+                "max-w-prose [overflow-wrap:anywhere]",
               )}
             >
               {description}

@@ -139,7 +139,7 @@ export async function PublicationsStatusV2({
     <AdminPageShell width="wide">
       <AdminPageHeader
         title="Suivi des publications"
-        description={`Vue d'ensemble : Brouillon → En relecture → Approuvé → Publié → Échec. « En relecture » = les mêmes contenus que la page Relecture. « Publié » compte les générations mises en ligne (${nbPublished}) ; le site compte ${nbArticles} articles en ligne (page Publications), car une régénération ne crée pas un nouvel article.`}
+        description={`Vue d'ensemble : Brouillon → En relecture → Approuvé → Publié → Échec. « En relecture » = les mêmes contenus que la page Relecture. « Publié » compte les générations mises en ligne (${nbPublished}) ; le site compte ${nbArticles} articles en ligne, écrits à la main compris (la page Publications ne montre que ceux du générateur), car une régénération ne crée pas un nouvel article.`}
         actions={
           // eslint-disable-next-line @next/next/no-html-link-for-pages
           <a
