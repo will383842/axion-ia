@@ -261,7 +261,8 @@ function Opposee() {
   return (
     <p className="flex flex-wrap items-center gap-2 text-[15px]">
       <AdminBadge tone="destructive">Personne opposée</AdminBadge>
-      Aucun e-mail vers l&apos;entreprise. Ne parlez pas d&apos;opposition à l&apos;apporteur.
+      Aucun e-mail vers l&apos;entreprise. À l&apos;apporteur, dites seulement la catégorie du refus
+      : le registre d&apos;opposition.
     </p>
   );
 }
