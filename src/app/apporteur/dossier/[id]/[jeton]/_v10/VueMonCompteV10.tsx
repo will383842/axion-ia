@@ -30,6 +30,9 @@ import { ACCUEIL } from "../_vues/textes-accueil";
 import { Carte } from "./blocs/Carte";
 import { Bloc } from "./blocs/Bloc";
 import { Contrat } from "./blocs/dessins";
+import { Chevron } from "./blocs/Chevron";
+import { EtiquetteEtat } from "./blocs/EtiquetteEtat";
+import { TEXTES_VUES_CONSOLE as ETATS } from "../_vues/textes-vues-console";
 import {
   BOUTON_CLAIR,
   BOUTON_SAFRAN,
@@ -48,6 +51,8 @@ import { TEXTES_COMPTE_V10 as T } from "./textes-v10/compte";
 import { TEXTES_BANQUE_V10 } from "./textes-v10/fin";
 
 export interface PropsVueMonCompteV10 {
+  /** Les sous-onglets de la rubrique, posés sous le bloc de tête. */
+  sousOnglets?: React.ReactNode;
   /** La carte du contrat porte le titre de la page (le cadre ne l'écrit pas). */
   titreDansLaVue?: boolean;
   readonly ctx: ContexteEspace;
@@ -67,6 +72,7 @@ export async function VueMonCompteV10({
   pieces,
   codeEmail,
   titreDansLaVue = false,
+  sousOnglets,
 }: PropsVueMonCompteV10): Promise<React.JSX.Element> {
   const enConsole = estConsole(ctx);
   const espace = ctx.base;
@@ -114,6 +120,72 @@ export async function VueMonCompteV10({
       </a>
     );
 
+  const carteAvenants = (
+    <CarteCompte
+      icone={propose ? "fiche" : "coche"}
+      fond={propose ? "terracotta" : "blanc"}
+      repli={!propose}
+      className={propose ? "" : "min-[900px]:!col-span-3"}
+      titre={T.avenants.titre}
+      phrase={
+        propose
+          ? T.avenants.propose
+          : avenants.items.length || facultatifs.length
+            ? T.avenants.liste
+            : T.avenants.aucun
+      }
+    >
+      {propose?.href ? lien(propose.href, T.avenants.repondre, false, BOUTON_CLAIR) : null}
+      {avenants.items.length ? (
+        <ul className={`grid gap-4 ${propose ? "bg-paper text-fg rounded-xl p-3" : ""}`}>
+          {avenants.items.map(({ id, version, vue, lienContrat, lienFiche }) => (
+            <li key={id} data-avenant={version} className="border-border grid gap-1 border-t pt-3">
+              <h3 className="text-fg text-[18px] font-bold">{vue.titre}</h3>
+              <p className="text-fg-soft text-[18px] leading-relaxed">{vue.description}</p>
+              {vue.href ? (
+                lien(vue.href, T.avenants.ouvrir(version), true)
+              ) : enConsole ? (
+                <LienInerte texte={T.avenants.ouvrir(version)} />
+              ) : (
+                <p className="text-fg-soft text-[18px]">{T.avenants.indisponible}</p>
+              )}
+              {lienContrat ? lien(lienContrat, T.avenants.ouvrirContrat(version), true) : null}
+              {lienFiche ? lien(lienFiche, T.avenants.ouvrirFiche, true) : null}
+              {vue.preuve ? (
+                <p className="text-fg-soft text-[18px] leading-relaxed [overflow-wrap:anywhere]">
+                  {T.documents.avenantSigne} : accepté le {dateFrancaise(vue.preuve.date)},
+                  empreinte du texte accepté{" "}
+                  <span className="font-mono">{vue.preuve.empreinteTexteRempli}</span>.
+                </p>
+              ) : null}
+              {vue.contratEnVigueur ? (
+                <p className="text-fg-soft text-[18px] leading-relaxed">
+                  Votre contrat en vigueur est la version {vue.contratEnVigueur.version}, à partir
+                  du {dateFrancaise(vue.contratEnVigueur.date)}.
+                </p>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {facultatifs.length ? (
+        <ul className={`grid gap-4 ${propose ? "bg-paper text-fg rounded-xl p-3" : ""}`}>
+          {facultatifs.map((a) => (
+            <li
+              key={a.cle}
+              data-avenant-facultatif={a.cle}
+              className="border-border grid gap-1 border-t pt-3"
+            >
+              <h3 className="text-fg text-[18px] font-bold">{a.titre}</h3>
+              <p className="text-fg-soft text-[18px]">{T.avenants.accepteLe(a.accepteLe)}</p>
+              {a.href ? lien(a.href, T.avenants.relire) : null}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </CarteCompte>
+  );
+
   return (
     <div
       data-v10="mon-compte"
@@ -150,80 +222,18 @@ export async function VueMonCompteV10({
         {aContratSigne
           ? lien(`${espace}/contrat?dl=1`, T.contrat.telecharger, true, BOUTON_SAFRAN)
           : lien(`${espace}/aide?sujet=contrat`, T.demanderContrat, false, BOUTON_SAFRAN)}
+        <p className="text-[18px] leading-relaxed">{T.intro}</p>
       </CarteCompte>
 
-      <p className="text-fg-soft text-[18px] leading-relaxed">{T.intro}</p>
+      {sousOnglets ? <div>{sousOnglets}</div> : null}
 
-      <CarteCompte
-        icone={propose ? "fiche" : "coche"}
-        fond={propose ? "terracotta" : "blanc"}
-        repli={!propose}
-        titre={T.avenants.titre}
-        phrase={
-          propose
-            ? T.avenants.propose
-            : avenants.items.length || facultatifs.length
-              ? T.avenants.liste
-              : T.avenants.aucun
-        }
-      >
-        {propose?.href ? lien(propose.href, T.avenants.repondre, false, BOUTON_CLAIR) : null}
-        {avenants.items.length ? (
-          <ul className={`grid gap-4 ${propose ? "bg-paper text-fg rounded-xl p-3" : ""}`}>
-            {avenants.items.map(({ id, version, vue, lienContrat, lienFiche }) => (
-              <li
-                key={id}
-                data-avenant={version}
-                className="border-border grid gap-1 border-t pt-3"
-              >
-                <h3 className="text-fg text-[18px] font-bold">{vue.titre}</h3>
-                <p className="text-fg-soft text-[18px] leading-relaxed">{vue.description}</p>
-                {vue.href ? (
-                  lien(vue.href, T.avenants.ouvrir(version), true)
-                ) : enConsole ? (
-                  <LienInerte texte={T.avenants.ouvrir(version)} />
-                ) : (
-                  <p className="text-fg-soft text-[18px]">{T.avenants.indisponible}</p>
-                )}
-                {lienContrat ? lien(lienContrat, T.avenants.ouvrirContrat(version), true) : null}
-                {lienFiche ? lien(lienFiche, T.avenants.ouvrirFiche, true) : null}
-                {vue.preuve ? (
-                  <p className="text-fg-soft text-[18px] leading-relaxed [overflow-wrap:anywhere]">
-                    {T.documents.avenantSigne} : accepté le {dateFrancaise(vue.preuve.date)},
-                    empreinte du texte accepté{" "}
-                    <span className="font-mono">{vue.preuve.empreinteTexteRempli}</span>.
-                  </p>
-                ) : null}
-                {vue.contratEnVigueur ? (
-                  <p className="text-fg-soft text-[18px] leading-relaxed">
-                    Votre contrat en vigueur est la version {vue.contratEnVigueur.version}, à partir
-                    du {dateFrancaise(vue.contratEnVigueur.date)}.
-                  </p>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        ) : null}
-        {facultatifs.length ? (
-          <ul className={`grid gap-4 ${propose ? "bg-paper text-fg rounded-xl p-3" : ""}`}>
-            {facultatifs.map((a) => (
-              <li
-                key={a.cle}
-                data-avenant-facultatif={a.cle}
-                className="border-border grid gap-1 border-t pt-3"
-              >
-                <h3 className="text-fg text-[18px] font-bold">{a.titre}</h3>
-                <p className="text-fg-soft text-[18px]">{T.avenants.accepteLe(a.accepteLe)}</p>
-                {a.href ? lien(a.href, T.avenants.relire) : null}
-              </li>
-            ))}
-          </ul>
-        ) : null}
-      </CarteCompte>
+      {propose ? carteAvenants : null}
 
       <CarteCompte
         icone="fiche"
         titre={T.pieces.titre}
+        // L'attestation demandée a deux colonnes à elle : elle garde toute la largeur.
+        className={attestation ? "" : "min-[900px]:!col-span-3"}
         phrase={piecesOffertes.length ? T.pieces.phrase : T.pieces.aucune}
       >
         {attestation && piecesOffertes.includes("vigilance") ? (
@@ -237,41 +247,71 @@ export async function VueMonCompteV10({
                 ? { statut: p.statut, motif: p.motif, nomFichier: p.nomFichier }
                 : null;
               const motifLibelle = p?.statut === "a_retransmettre" ? libelleMotif(p.motif) : null;
-              return enConsole ? (
-                <PieceEtat
-                  key={t}
-                  libelle={LIBELLE_PIECE[t]}
-                  piece={piece}
-                  motifLibelle={motifLibelle}
-                />
-              ) : (
-                <DepotPiece
-                  corps18
-                  key={t}
-                  id={ctx.id}
-                  jeton={ctx.jeton}
-                  type={t}
-                  libelle={LIBELLE_PIECE[t]}
-                  aide={AIDE_PIECE[t]}
-                  piece={piece}
-                  motifLibelle={motifLibelle}
-                  avecDate={t === "vigilance"}
-                />
+              if (enConsole)
+                return (
+                  <PieceEtat
+                    key={t}
+                    libelle={LIBELLE_PIECE[t]}
+                    piece={piece}
+                    motifLibelle={motifLibelle}
+                  />
+                );
+              const demandee =
+                piece?.statut === "a_retransmettre" ||
+                (t === "vigilance" && attestation !== null && attestation.genre !== "recue");
+              return (
+                <li key={t} className="bg-sand rounded-2xl">
+                  <details className="group" open={demandee || undefined}>
+                    <summary className="focus-visible:outline-terracotta flex min-h-[56px] cursor-pointer list-none items-center gap-3 rounded-2xl px-3 py-2 focus-visible:outline-2 focus-visible:outline-solid [&::-webkit-details-marker]:hidden">
+                      <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
+                        <span className="text-[18px] font-bold [overflow-wrap:anywhere]">
+                          {LIBELLE_PIECE[t]}
+                        </span>
+                        <EtiquetteEtat
+                          ton={
+                            piece === null
+                              ? "neutre"
+                              : piece.statut === "conforme"
+                                ? "fait"
+                                : piece.statut === "deposee"
+                                  ? "attente"
+                                  : "action"
+                          }
+                          mot={
+                            piece === null
+                              ? ETATS.pieceAbsente
+                              : piece.statut === "conforme"
+                                ? ETATS.pieceVerifiee
+                                : piece.statut === "deposee"
+                                  ? ETATS.pieceDeposee
+                                  : T.pieces.aRenvoyer
+                          }
+                        />
+                      </span>
+                      <Chevron />
+                    </summary>
+                    <ul className="p-2">
+                      <DepotPiece
+                        corps18
+                        id={ctx.id}
+                        jeton={ctx.jeton}
+                        type={t}
+                        libelle={LIBELLE_PIECE[t]}
+                        aide={AIDE_PIECE[t]}
+                        piece={piece}
+                        motifLibelle={motifLibelle}
+                        avecDate={t === "vigilance"}
+                      />
+                    </ul>
+                  </details>
+                </li>
               );
             })}
           </ul>
         ) : null}
       </CarteCompte>
 
-      {ribRefuse ? (
-        <p className="text-[18px]">
-          <a href="#compte" className={LIEN}>
-            {ACCUEIL.ribRefuse}
-          </a>
-        </p>
-      ) : null}
-
-      <div id="compte" className="scroll-mt-20">
+      <div id="compte" className={`scroll-mt-20 ${attestation ? "" : "min-[900px]:!col-span-3"}`}>
         {compte ? (
           enConsole ? (
             <Carte className="[&>section]:mt-0">
@@ -295,16 +335,12 @@ export async function VueMonCompteV10({
         )}
       </div>
 
-      {vueEmail ? (
-        <Carte className="[&>section]:mt-0">
-          <MonAdresseEmail
-            id={ctx.id}
-            jeton={enConsole ? null : ctx.jeton}
-            vue={vueEmail}
-            {...(codeEmail !== undefined ? { code: codeEmail } : {})}
-            console={enConsole}
-          />
-        </Carte>
+      {ribRefuse ? (
+        <p className="text-[18px]">
+          <a href="#compte" className={LIEN}>
+            {ACCUEIL.ribRefuse}
+          </a>
+        </p>
       ) : null}
 
       <Bloc
@@ -317,34 +353,12 @@ export async function VueMonCompteV10({
       </Bloc>
 
       <CarteCompte
-        icone="photo"
-        titre={T.photo.titre}
-        phrase={T.photo.phrase}
-        fond="pechevif"
-        className="min-[900px]:!col-span-2 min-[900px]:self-stretch"
-      >
-        {lien(`${espace}/photo`, T.photo.action, false, `${LIEN} !text-ink`)}
-      </CarteCompte>
-      <CarteCompte
-        icone="moi"
-        titre={T.page.titre}
-        phrase={T.page.phrase}
-        fond="peche"
-        className="min-[900px]:!col-span-2 min-[900px]:self-stretch"
-      >
-        {lien(`${espace}/ma-page`, T.page.action)}
-      </CarteCompte>
-
-      {enConsole ? null : <CarteAffichage />}
-      {enConsole ? null : <CarteSecurite id={ctx.id} jeton={ctx.jeton} />}
-
-      <CarteCompte
         icone="cadenas"
         titre={T.donnees.titre}
         phrase={T.donnees.phrase}
         fond="peche"
         repli
-        className="min-[900px]:!col-span-3"
+        className="min-[900px]:!col-span-2 min-[900px]:self-stretch"
       >
         <div data-rgpd="acces" className="grid gap-1">
           <h3 className="text-fg text-[18px] font-bold">{T.donnees.acces.titre}</h3>
@@ -365,6 +379,18 @@ export async function VueMonCompteV10({
         {demandesContact ? lien(`${espace}/ma-page/demandes-contact`, T.donnees.contacts) : null}
         {lien("/fr/politique-confidentialite", T.donnees.politique)}
       </CarteCompte>
+
+      <CarteCompte
+        icone="photo"
+        titre={T.photo.titre}
+        phrase={T.photo.phrase}
+        fond="pechevif"
+        className="min-[900px]:!col-span-2 min-[900px]:self-stretch"
+      >
+        {lien(`${espace}/photo`, T.photo.action, false, `${LIEN} !text-ink`)}
+      </CarteCompte>
+
+      {propose ? null : carteAvenants}
 
       <CarteCompte
         icone="fiche"
@@ -393,6 +419,40 @@ export async function VueMonCompteV10({
           ) : null}
         </ul>
       </CarteCompte>
+
+      {vueEmail ? (
+        <details
+          className="group bg-paper rounded-3xl p-4 min-[900px]:!col-span-3"
+          open={vueEmail.enAttente !== null || codeEmail !== undefined || undefined}
+        >
+          <summary className="focus-visible:outline-terracotta flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-3 text-[20px] font-extrabold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid [&::-webkit-details-marker]:hidden">
+            {T.email}
+            <Chevron />
+          </summary>
+          <div className="[&_#email-titre]:sr-only [&>section]:mt-0">
+            <MonAdresseEmail
+              id={ctx.id}
+              jeton={enConsole ? null : ctx.jeton}
+              vue={vueEmail}
+              {...(codeEmail !== undefined ? { code: codeEmail } : {})}
+              console={enConsole}
+            />
+          </div>
+        </details>
+      ) : null}
+
+      <CarteCompte
+        icone="moi"
+        titre={T.page.titre}
+        phrase={T.page.phrase}
+        repli
+        className="min-[900px]:!col-span-3"
+      >
+        {lien(`${espace}/ma-page`, T.page.action)}
+      </CarteCompte>
+
+      {enConsole ? null : <CarteAffichage />}
+      {enConsole ? null : <CarteSecurite id={ctx.id} jeton={ctx.jeton} />}
     </div>
   );
 }

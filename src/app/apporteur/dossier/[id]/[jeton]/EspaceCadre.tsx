@@ -282,6 +282,8 @@ export function EspaceCadre(p: {
   bandeau?: Bandeau;
   /** Nouvel espace seulement : la vue écrit elle-même le titre dans son bloc de tête. */
   titreDansLaVue?: boolean;
+  /** Nouvel espace seulement : la vue pose elle-même les sous-onglets, sous son bloc de tête. */
+  sousOngletsParLaVue?: boolean;
   /**
    * Absent : l'espace de l'apporteur, rendu exactement comme avant. `console` : la vue
    * administrateur en lecture seule : aucun formulaire, aucune déconnexion, liens sous

@@ -322,6 +322,34 @@ function TeteBandeau({
   );
 }
 
+/** Les sous-onglets de « Mes commissions » et « Mes documents » (menu simplifié). */
+function ongletsDeRubrique(actif: Onglet, lien: (o: Onglet) => string | null): OngletSouligne[] {
+  const entree = entreeDuMenu(actif);
+  if (!menuSimplifie() || (entree !== "commissions" && entree !== "documents")) return [];
+  const table: Partial<Record<Onglet, string>> = SOUS_ONGLETS[entree];
+  return (Object.keys(table) as Onglet[])
+    .filter((cle) => cle !== "challenge" || challengesEspaceActifs())
+    .map((cle) => ({
+      href: lien(cle),
+      libelle: cle === "challenge" ? T.challenge : (table[cle] ?? ONGLETS[cle]),
+      actif: cle === actif,
+    }));
+}
+
+/** Les mêmes sous-onglets, posés par une vue sous son bloc de tête (`sousOngletsParLaVue`). */
+export function SousOngletsRubrique({
+  actif,
+  contexte,
+}: {
+  actif: Onglet;
+  contexte: ContexteEspace;
+}) {
+  const onglets = ongletsDeRubrique(actif, (o) => lienOnglet(contexte, SUFFIXES[o]));
+  return onglets.length > 1 ? (
+    <OngletsSoulignes etiquette={SOUS_ONGLETS.titre} onglets={onglets} />
+  ) : null;
+}
+
 /** Le cadre commun des pages de l'espace, nouveau dessin. */
 export function CadreV10(p: PropsCadre): React.JSX.Element {
   const { actif, id, prenom, titre, sousTitre, signeLe, ongletsSansLien = [], children } = p;
@@ -387,20 +415,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
   const aAide = sansAide || visibles.includes("aide");
   const aMonCompte = visibles.includes("documents");
 
-  const sousOnglets: OngletSouligne[] = [];
-  const entree = entreeDuMenu(actif);
-  if (simplifie && !p.sousOngletsParLaVue && (entree === "commissions" || entree === "documents")) {
-    const table: Partial<Record<Onglet, string>> = SOUS_ONGLETS[entree];
-    for (const cle of Object.keys(table) as Onglet[]) {
-      if (cle === "challenge" && !challengesEspaceActifs()) continue;
-      sousOnglets.push({
-        href: lien(cle),
-        libelle: cle === "challenge" ? T.challenge : (table[cle] ?? ONGLETS[cle]),
-        actif: cle === actif,
-      });
-    }
-  }
-
+  const sousOnglets = p.sousOngletsParLaVue ? [] : ongletsDeRubrique(actif, lien);
   const depuis = moisAnnee(signeLe);
   const colonne = enConsole ? "min-h-[640px]" : "sticky top-3 h-[calc(100dvh-1.5rem)]";
   const groupe = (titreGroupe: string, liste: Onglet[]) =>

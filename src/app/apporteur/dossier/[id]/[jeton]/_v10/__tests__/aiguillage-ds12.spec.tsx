@@ -44,6 +44,9 @@ vi.mock("../../EspaceCadre", () => ({
   EspaceCadre: ({ children }: { children: React.ReactNode }) => children,
 }));
 
+// Le cadre est simulé ci-dessus : ses sous-onglets, posés par la vue, le sont aussi.
+vi.mock("../CadreV10", () => ({ SousOngletsRubrique: () => null }));
+
 import DocumentsPage from "../../documents/page";
 import AidePage from "../../aide/page";
 import { VueAide } from "../../_vues/VueAide";

@@ -4,6 +4,7 @@ export const TEXTES_COMPTE_V10 = {
   intro: "Vos documents, vos pièces et votre compte bancaire, au même endroit.",
   demanderContrat: "Le demander",
   factures: "Factures et relevés",
+  email: "Mon adresse e-mail",
   contrat: {
     titre: "Mon contrat",
     signe: "Votre contrat est signé, de votre côté comme du nôtre.",
@@ -34,6 +35,7 @@ export const TEXTES_COMPTE_V10 = {
     titre: "Mes pièces",
     phrase: "Déposez ici les documents qui vous sont demandés.",
     aucune: "Aucune pièce n'est demandée pour le moment.",
+    aRenvoyer: "À renvoyer",
   },
   compteBancaire: {
     titre: "Mon compte bancaire",

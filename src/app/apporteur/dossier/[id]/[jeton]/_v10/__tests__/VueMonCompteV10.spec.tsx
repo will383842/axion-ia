@@ -138,14 +138,14 @@ describe("Mon compte V10 : les cartes", () => {
     const t = texte(await rendre());
     const ordre = [
       "Mon contrat",
-      "Mes avenants",
       "Mes pièces",
       "Mon compte bancaire",
       "Ma photo",
+      "Mes avenants",
+      "Documents remis",
       "Ma page web",
       "Affichage",
       "Sécurité",
-      "Documents remis",
     ];
     const pos = ordre.map((m) => t.indexOf(m));
     expect(pos.every((p) => p >= 0)).toBe(true);
