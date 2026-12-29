@@ -446,7 +446,7 @@
 .esp .liste-p>li:last-child:nth-child(odd) .card.pc{flex-direction:row}
 .esp .liste-p>li:last-child:nth-child(odd) .pc-h{width:38%;flex:none}
 .esp .liste-p>li:last-child:nth-child(odd) .pc .tag{right:auto;left:calc(38% - 18px);transform:translateX(-100%)}
-.esp .sh-cli .card.etape{grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr)}
+.esp .sh-cli .card.etape{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}
 }
 @media (min-width:1181px){
 .esp .sh.sh-cli{grid-template-columns:284px minmax(0,1fr)}
