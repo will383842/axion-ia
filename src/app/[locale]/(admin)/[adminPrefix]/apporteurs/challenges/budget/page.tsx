@@ -27,6 +27,9 @@ import { erreurNeutre } from "@/features/apporteurs-reseau/nom-erreur-neutre";
 import { adminPath } from "@/lib/admin-path";
 import { gardePage } from "@/server/auth/garde-page";
 import { peutEngager } from "@/server/auth/habilitations";
+import { consoleDessinActif } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-dessin";
+
+import { VueBudget } from "./VueBudget";
 
 export const dynamic = "force-dynamic";
 
@@ -141,6 +144,20 @@ export default async function BudgetChallengesPage({ params, searchParams }: Pag
     budget.enveloppes.every((e) => e.consommeCents === 0);
   const sansEnveloppe = budget.enveloppes.every((e) => e.montantCents === null);
   const base = `/fr/${adminPrefix}/apporteurs/challenges`;
+
+  if (consoleDessinActif()) {
+    return (
+      <VueBudget
+        an={an}
+        base={base}
+        budget={budget}
+        peutModifier={peutModifier}
+        retour={RETOURS[sp.retour ?? ""]}
+        erreur={ERREURS[sp.erreur ?? ""]}
+        action={enregistrerEnveloppeAction}
+      />
+    );
+  }
 
   return (
     <div className="flex flex-col gap-[var(--space-admin-5)]">

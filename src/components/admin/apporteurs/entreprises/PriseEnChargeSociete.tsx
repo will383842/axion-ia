@@ -14,9 +14,14 @@ import { useAnnonceDuResultat } from "./ConfirmationReponse";
 
 const INITIAL: EtatAction = { etat: "initial" };
 
-export function PriseEnChargeSociete() {
+export function PriseEnChargeSociete({
+  ouvertDEmblee = false,
+}: {
+  /** Nouveau dessin : le formulaire est déjà dans un tiroir qu'on vient d'ouvrir. */
+  ouvertDEmblee?: boolean;
+} = {}) {
   const [etat, prendre, enCours] = useActionState(prendreEnChargeAction, INITIAL);
-  const [ouvert, setOuvert] = useState(false);
+  const [ouvert, setOuvert] = useState(ouvertDEmblee);
   const annonce = useAnnonceDuResultat(etat);
 
   if (etat.etat === "ok") {

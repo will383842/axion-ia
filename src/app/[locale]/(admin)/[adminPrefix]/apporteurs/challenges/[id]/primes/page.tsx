@@ -24,6 +24,7 @@ import {
 import { AdminBadge, AdminCard, AdminPageHeader, AdminTable } from "@/components/admin/ui";
 import type { AdminTableColumn } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
+import { consoleDessinActif } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-dessin";
 import { accordsDuChallenge } from "@/features/apporteurs-reseau/accord-facture-prime";
 import { accordFacturePrimeActif } from "@/features/apporteurs-reseau/interrupteur-accord-facture-prime";
 import { accordsManquants } from "@/features/apporteurs-reseau/acceptation-reglement";
@@ -69,6 +70,8 @@ import { gardeLectureEchanges } from "@/features/dossier-client/acces";
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { peutEngager } from "@/server/auth/habilitations";
+
+import { VuePrimesDessin } from "./VuePrimesDessin";
 
 export const metadata: Metadata = { title: "Primes du challenge | Axion-IA.com Admin" };
 
@@ -736,8 +739,149 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
         )
       : new Set<string>();
 
-  return (
-    <div className="flex flex-col gap-[var(--space-admin-5)]">
+  // Les gestes d'une prime : les mêmes formulaires dans les deux dessins.
+  const gestesDe = (l: LignePrime) => {
+    const decisions =
+      l.statut === "a_valider" ? (
+        <div className="flex flex-wrap items-center justify-end gap-[var(--space-admin-3)]">
+          <form action={validerPrimeAction}>
+            <input type="hidden" name="id" value={l.id} />
+            <input type="hidden" name="challengeId" value={id} />
+            <input type="hidden" name="montant" value={l.montantCents ?? ""} />
+            <label className="mr-[var(--space-admin-2)] inline-flex items-center gap-[var(--space-admin-2)] text-[length:var(--text-admin-sm)]">
+              <input type="checkbox" name="origine" required />
+              Origine de chaque Journée contrôlée à la main, selon le règlement de ce challenge
+            </label>
+            {l.lienAVerifier ? (
+              <label className="flex flex-col gap-1 text-left text-[length:var(--text-admin-sm)]">
+                Adresse ou domaine d&apos;e-mail en commun avec un client : ce que vous avez vérifié
+                <input
+                  type="text"
+                  name="lien"
+                  required
+                  minLength={3}
+                  maxLength={300}
+                  className="admin-input"
+                />
+              </label>
+            ) : null}
+            {l.surFacture && accordsFacture.has(l.apporteurId) ? (
+              <p className="text-left text-[length:var(--text-admin-sm)]">
+                {phraseAccordConsole(jourAccord(accordsFacture.get(l.apporteurId)!))}
+              </p>
+            ) : l.surFacture ? (
+              <p className="text-left text-[length:var(--text-admin-sm)]">
+                Due sans avenant : aucune autofacture ne partira. La personne vous envoie sa
+                facture.
+                {saisieAccord ? ` ${phraseAccordConsole(null)}` : ""}
+              </p>
+            ) : null}
+            {l.ferme || l.contratIllisible ? (
+              <p id={`ferme-${l.id}`} className="text-left text-[length:var(--text-admin-sm)]">
+                {l.ferme ? MESSAGE_CHALLENGE_FERME : MESSAGE_CONTRAT_ILLISIBLE}
+              </p>
+            ) : null}
+            <BoutonEnvoi
+              className="admin-button"
+              disabled={l.contratSansPrimes || l.ferme}
+              aria-describedby={
+                l.ferme || l.contratIllisible
+                  ? `ferme-${l.id}`
+                  : l.contratSansPrimes
+                    ? "blocage-contrat"
+                    : undefined
+              }
+            >
+              Valider
+            </BoutonEnvoi>
+          </form>
+          <form
+            action={refuserPrimeAction}
+            className="relative flex flex-wrap items-center gap-[var(--space-admin-2)]"
+          >
+            <input type="hidden" name="id" value={l.id} />
+            <input type="hidden" name="challengeId" value={id} />
+            <label className="sr-only" htmlFor={`motif-${l.id}`}>
+              Motif du refus
+            </label>
+            <input
+              id={`motif-${l.id}`}
+              type="text"
+              name="motif"
+              required
+              minLength={3}
+              maxLength={300}
+              placeholder="Motif du refus"
+              className="admin-input"
+            />
+            <BoutonEnvoi className="admin-button-danger">Refuser</BoutonEnvoi>
+          </form>
+        </div>
+      ) : l.statut === "a_reprendre" ? (
+        <div className="flex flex-wrap items-start justify-end gap-[var(--space-admin-3)]">
+          {[
+            {
+              action: confirmerReprisePrimeAction,
+              bouton: "Confirmer la reprise",
+              classe: "admin-button-danger",
+              // Tout est déjà viré : elle est acquise, le serveur refuserait.
+              cache: l.versee && !l.resteAReprendre,
+            },
+            {
+              action: garderPrimeAction,
+              bouton: "Garder la prime",
+              classe: "admin-button",
+              cache: false,
+            },
+          ]
+            .filter((f) => !f.cache)
+            .map((f) => (
+              <form
+                key={f.bouton}
+                action={f.action}
+                className="relative flex flex-wrap items-center gap-[var(--space-admin-2)]"
+              >
+                <input type="hidden" name="id" value={l.id} />
+                <input type="hidden" name="challengeId" value={id} />
+                <label className="sr-only" htmlFor={`motif-${f.bouton}-${l.id}`}>
+                  Motif : {f.bouton}
+                </label>
+                <input
+                  id={`motif-${f.bouton}-${l.id}`}
+                  type="text"
+                  name="motif"
+                  required
+                  minLength={3}
+                  maxLength={300}
+                  placeholder="Motif"
+                  className="admin-input"
+                />
+                <BoutonEnvoi className={f.classe}>{f.bouton}</BoutonEnvoi>
+              </form>
+            ))}
+          {l.versee ? <FormulaireFraude id={l.id} challengeId={id} /> : null}
+        </div>
+      ) : l.statut === "validee" && l.versee ? (
+        <FormulaireFraude id={l.id} challengeId={id} />
+      ) : null;
+    return paliers ? (
+      <div className="flex flex-col items-stretch gap-[var(--space-admin-3)]">
+        <Link
+          href={`${retour}/${id}/primes?pourquoi=${l.id}#pourquoi`}
+          className="min-h-[44px] content-center text-[length:var(--text-admin-sm)] underline"
+        >
+          Pourquoi ce montant ?
+        </Link>
+        {decisions}
+        <GestesAvantVersement l={l} challengeId={id} />
+      </div>
+    ) : (
+      decisions
+    );
+  };
+
+  const enTete = (
+    <>
       <Link href={`${retour}/${id}`} className="text-[length:var(--text-admin-sm)] underline">
         ← Challenge
       </Link>
@@ -846,6 +990,72 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
           </p>
         )
       ) : null}
+    </>
+  );
+  const enBas = (
+    <>
+      <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
+        {challengesPaliersActifs() && challengesEspaceActifs()
+          ? "Avant la validation, le nouvel espace de l'apporteur peut déjà afficher « Prime enregistrée »."
+          : "Rien n'est montré à l'apporteur avant la validation."}{" "}
+        Après la validation, la ligne « Prime exceptionnelle » apparaît dans l&apos;espace quand son
+        autofacture est établie. Une prime due sans avenant y apparaît aussi : la personne lit
+        qu&apos;elle doit vous envoyer sa facture. Aucun e-mail ne la prévient.
+      </p>
+      {peutDecider && paliers && challenge.statut !== "brouillon" ? (
+        <>
+          <p>
+            <Link
+              href={`${retour}/${id}/primes?simulation=1`}
+              className="inline-block min-h-[44px] content-center underline"
+            >
+              Qui toucherait quoi aujourd&apos;hui ?
+            </Link>
+          </p>
+          {simulation ? <SimulationPrimes s={simulation} noms={nomsSimules} /> : null}
+          {candidatsLisibles ? (
+            <CreerPrimeALaMain challengeId={id} apporteurs={candidats} />
+          ) : (
+            <p role="alert">La liste des apporteurs n&apos;a pas pu être lue.</p>
+          )}
+        </>
+      ) : null}
+    </>
+  );
+  if (consoleDessinActif()) {
+    return (
+      <VuePrimesDessin
+        enTete={enTete}
+        enBas={enBas}
+        cartes={lignes.map((l) => ({
+          id: l.id,
+          nom: l.nom || "Apporteur",
+          aValider: l.statut === "a_valider" || l.complement !== null,
+          aValiderCents: l.statut === "a_valider" ? l.montantCents : 0,
+          montantCents: l.montantCents,
+          complementCents: l.complement?.montantCents ?? null,
+          corrige: l.corrige,
+          nbJournees: l.nbJournees,
+          atteintLe: l.atteintLe,
+          niveau: l.niveau,
+          etat: colonnes[colonnes.length - 1]!.cell(l),
+          enLot: enLot.has(l.id) ? (
+            <CaseDuLot
+              id={l.id}
+              nom={l.nom || "Apporteur"}
+              nbJournees={l.nbJournees}
+              montantCents={l.montantCents}
+            />
+          ) : null,
+          gestes: peutDecider ? gestesDe(l) : null,
+          ouvert: sp.prime === l.id,
+        }))}
+      />
+    );
+  }
+  return (
+    <div className="flex flex-col gap-[var(--space-admin-5)]">
+      {enTete}
       <AdminCard as="section">
         <AdminTable
           columns={
@@ -880,182 +1090,10 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
           // Les libellés masqués restent dans le tableau : sans cela, la page déborde sur téléphone.
           className="relative"
           emptyState={<p>Aucune prime pour ce challenge.</p>}
-          {...(peutDecider
-            ? {
-                rowAction: (l: LignePrime) => {
-                  const decisions =
-                    l.statut === "a_valider" ? (
-                      <div className="flex flex-wrap items-center justify-end gap-[var(--space-admin-3)]">
-                        <form action={validerPrimeAction}>
-                          <input type="hidden" name="id" value={l.id} />
-                          <input type="hidden" name="challengeId" value={id} />
-                          <input type="hidden" name="montant" value={l.montantCents ?? ""} />
-                          <label className="mr-[var(--space-admin-2)] inline-flex items-center gap-[var(--space-admin-2)] text-[length:var(--text-admin-sm)]">
-                            <input type="checkbox" name="origine" required />
-                            Origine de chaque Journée contrôlée à la main, selon le règlement de ce
-                            challenge
-                          </label>
-                          {l.lienAVerifier ? (
-                            <label className="flex flex-col gap-1 text-left text-[length:var(--text-admin-sm)]">
-                              Adresse ou domaine d&apos;e-mail en commun avec un client : ce que
-                              vous avez vérifié
-                              <input
-                                type="text"
-                                name="lien"
-                                required
-                                minLength={3}
-                                maxLength={300}
-                                className="admin-input"
-                              />
-                            </label>
-                          ) : null}
-                          {l.surFacture && accordsFacture.has(l.apporteurId) ? (
-                            <p className="text-left text-[length:var(--text-admin-sm)]">
-                              {phraseAccordConsole(jourAccord(accordsFacture.get(l.apporteurId)!))}
-                            </p>
-                          ) : l.surFacture ? (
-                            <p className="text-left text-[length:var(--text-admin-sm)]">
-                              Due sans avenant : aucune autofacture ne partira. La personne vous
-                              envoie sa facture.
-                              {saisieAccord ? ` ${phraseAccordConsole(null)}` : ""}
-                            </p>
-                          ) : null}
-                          {l.ferme || l.contratIllisible ? (
-                            <p
-                              id={`ferme-${l.id}`}
-                              className="text-left text-[length:var(--text-admin-sm)]"
-                            >
-                              {l.ferme ? MESSAGE_CHALLENGE_FERME : MESSAGE_CONTRAT_ILLISIBLE}
-                            </p>
-                          ) : null}
-                          <BoutonEnvoi
-                            className="admin-button"
-                            disabled={l.contratSansPrimes || l.ferme}
-                            aria-describedby={
-                              l.ferme || l.contratIllisible
-                                ? `ferme-${l.id}`
-                                : l.contratSansPrimes
-                                  ? "blocage-contrat"
-                                  : undefined
-                            }
-                          >
-                            Valider
-                          </BoutonEnvoi>
-                        </form>
-                        <form
-                          action={refuserPrimeAction}
-                          className="relative flex flex-wrap items-center gap-[var(--space-admin-2)]"
-                        >
-                          <input type="hidden" name="id" value={l.id} />
-                          <input type="hidden" name="challengeId" value={id} />
-                          <label className="sr-only" htmlFor={`motif-${l.id}`}>
-                            Motif du refus
-                          </label>
-                          <input
-                            id={`motif-${l.id}`}
-                            type="text"
-                            name="motif"
-                            required
-                            minLength={3}
-                            maxLength={300}
-                            placeholder="Motif du refus"
-                            className="admin-input"
-                          />
-                          <BoutonEnvoi className="admin-button-danger">Refuser</BoutonEnvoi>
-                        </form>
-                      </div>
-                    ) : l.statut === "a_reprendre" ? (
-                      <div className="flex flex-wrap items-start justify-end gap-[var(--space-admin-3)]">
-                        {[
-                          {
-                            action: confirmerReprisePrimeAction,
-                            bouton: "Confirmer la reprise",
-                            classe: "admin-button-danger",
-                            // Tout est déjà viré : elle est acquise, le serveur refuserait.
-                            cache: l.versee && !l.resteAReprendre,
-                          },
-                          {
-                            action: garderPrimeAction,
-                            bouton: "Garder la prime",
-                            classe: "admin-button",
-                            cache: false,
-                          },
-                        ]
-                          .filter((f) => !f.cache)
-                          .map((f) => (
-                            <form
-                              key={f.bouton}
-                              action={f.action}
-                              className="relative flex flex-wrap items-center gap-[var(--space-admin-2)]"
-                            >
-                              <input type="hidden" name="id" value={l.id} />
-                              <input type="hidden" name="challengeId" value={id} />
-                              <label className="sr-only" htmlFor={`motif-${f.bouton}-${l.id}`}>
-                                Motif : {f.bouton}
-                              </label>
-                              <input
-                                id={`motif-${f.bouton}-${l.id}`}
-                                type="text"
-                                name="motif"
-                                required
-                                minLength={3}
-                                maxLength={300}
-                                placeholder="Motif"
-                                className="admin-input"
-                              />
-                              <BoutonEnvoi className={f.classe}>{f.bouton}</BoutonEnvoi>
-                            </form>
-                          ))}
-                        {l.versee ? <FormulaireFraude id={l.id} challengeId={id} /> : null}
-                      </div>
-                    ) : l.statut === "validee" && l.versee ? (
-                      <FormulaireFraude id={l.id} challengeId={id} />
-                    ) : null;
-                  return paliers ? (
-                    <div className="flex flex-col items-stretch gap-[var(--space-admin-3)]">
-                      <Link
-                        href={`${retour}/${id}/primes?pourquoi=${l.id}#pourquoi`}
-                        className="min-h-[44px] content-center text-[length:var(--text-admin-sm)] underline"
-                      >
-                        Pourquoi ce montant ?
-                      </Link>
-                      {decisions}
-                      <GestesAvantVersement l={l} challengeId={id} />
-                    </div>
-                  ) : (
-                    decisions
-                  );
-                },
-              }
-            : {})}
+          {...(peutDecider ? { rowAction: gestesDe } : {})}
         />
       </AdminCard>
-      <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
-        {challengesPaliersActifs() && challengesEspaceActifs()
-          ? "Avant la validation, le nouvel espace de l'apporteur peut déjà afficher « Prime enregistrée »."
-          : "Rien n'est montré à l'apporteur avant la validation."}{" "}
-        Après la validation, la ligne « Prime exceptionnelle » apparaît dans l&apos;espace quand son
-        autofacture est établie. Une prime due sans avenant y apparaît aussi : la personne lit
-        qu&apos;elle doit vous envoyer sa facture. Aucun e-mail ne la prévient.
-      </p>
-      {peutDecider && paliers && challenge.statut !== "brouillon" ? (
-        <>
-          <p>
-            <Link
-              href={`${retour}/${id}/primes?simulation=1`}
-              className="inline-block min-h-[44px] content-center underline"
-            >
-              Qui toucherait quoi aujourd&apos;hui ?
-            </Link>
-          </p>
-          {simulation ? <SimulationPrimes s={simulation} noms={nomsSimules} /> : null}
-          {candidatsLisibles ? (
-            <CreerPrimeALaMain challengeId={id} apporteurs={candidats} />
-          ) : (
-            <p role="alert">La liste des apporteurs n&apos;a pas pu être lue.</p>
-          )}
-        </>
-      ) : null}
+      {enBas}
     </div>
   );
 }

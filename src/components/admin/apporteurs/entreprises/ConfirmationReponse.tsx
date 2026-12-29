@@ -8,6 +8,7 @@
 
 import {
   createContext,
+  useActionState,
   useContext,
   useEffect,
   useMemo,
@@ -86,6 +87,22 @@ export function useAnnonceDuResultat(etat: { etat: string; message?: string }): 
     if (message && annoncer) annoncer(message);
   }, [message, annoncer, etat]);
   return c !== null;
+}
+
+/**
+ * `useActionState`, plus l'annonce faite dès le retour du serveur. Un geste réussi peut retirer son
+ * formulaire, ou sa carte, dans le même rendu : un effet de ce formulaire ne partirait jamais.
+ */
+export function useActionAnnoncee<E extends { etat: string; message?: string }>(
+  action: (prec: E, fd: FormData) => Promise<E>,
+  initial: Awaited<E>,
+) {
+  const annoncer = useContext(Contexte)?.annoncer;
+  return useActionState<E, FormData>(async (prec, fd) => {
+    const r = await action(prec, fd);
+    if (r.etat === "ok" && r.message) annoncer?.(r.message);
+    return r;
+  }, initial);
 }
 
 /** Zone toujours présente, vide au départ ; reçoit le focus à chaque nouvelle confirmation. */

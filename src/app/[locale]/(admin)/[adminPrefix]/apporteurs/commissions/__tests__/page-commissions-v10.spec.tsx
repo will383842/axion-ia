@@ -226,3 +226,38 @@ describe("interrupteur console allumé : onglets Argent", () => {
     expect(html).not.toMatch(/il vous reste|depuis 2023|Grenoble|Aucun gain garanti/i);
   });
 });
+
+describe("nouveau dessin (6-H8) : mêmes montants, mêmes gestes", () => {
+  const D = "APPORTEUR_CONSOLE_DESSIN_ENABLED";
+  afterEach(() => {
+    delete process.env[D];
+  });
+  const montants = (html: string) =>
+    [
+      ...new Set(
+        html
+          .replace(/<[^>]+>/g, " | ")
+          .replace(/&#x27;/g, "'")
+          .replace(/[\u00a0\u202f]/g, " ")
+          .match(/\d[\d ]*(,\d\d)? €/g) ?? [],
+      ),
+    ].sort();
+
+  for (const statut of ["due", "a_qualifier", "reprise"]) {
+    it(`statut ${statut} : montants et formulaires identiques`, async () => {
+      const actuel = await rendre("super_admin", statut, true);
+      process.env[D] = "true";
+      const neuf = await rendre("super_admin", statut, true);
+      expect(neuf).not.toBe(actuel);
+      expect(montants(neuf)).toEqual(montants(actuel));
+      expect(formes(neuf)).toEqual(formes(actuel));
+    });
+  }
+
+  it("sans le droit « facturer » : ni formulaire ni export", async () => {
+    process.env[D] = "true";
+    const html = await rendre("secretaire", "due", true);
+    expect(html).not.toContain("<form");
+    expect(html).not.toMatch(/DAS2|\/export|\/autofacture/);
+  });
+});
