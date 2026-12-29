@@ -380,6 +380,12 @@ describe("qui est envoyé", () => {
     expect(h.calculer).not.toHaveBeenCalled();
   });
 
+  it("fiche accusée AVANT la contresignature : le CRM la croit « en attente », rien", async () => {
+    suivi(1)["emisLe"] = new Date("2026-03-01T10:00:00Z");
+    await passage();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it("écarté (demande d'effacement) : rien", async () => {
     h.etat.oppositions = [{ emailHash: "empreinte-1", effacementDemandeLe: T0 }];
     await passage();

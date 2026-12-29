@@ -335,6 +335,13 @@ describe("revérifié au moment d'envoyer", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it("fiche accusée AVANT la contresignature : le CRM la croit « en attente », rien", async () => {
+    cas(1);
+    h.etat.photos[0]!["emisLe"] = new Date("2025-12-31T00:00:00.000Z");
+    await passage();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it("effacée entre la préparation et l'envoi de la précédente : ne part pas", async () => {
     cas(1);
     cas(2);

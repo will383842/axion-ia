@@ -412,6 +412,23 @@ describe.skipIf(!jetable)("réseau apporteurs : étapes des contrats sur Postgre
     expect([...(await lireEcartes([c.id]))]).toEqual([c.id]);
   });
 
+  it("opposée et jamais envoyée : contrat terminé, rien ; contrat en cours, sans son nom", async () => {
+    reglages({ CRM_SYNC_RESEAU_NOMS_ENABLED: "true" });
+    const fini = await semer({ contrat: "contresigne" });
+    await prisma.apporteurReseau.update({
+      where: { id: fini.id },
+      data: { statut: "resilie", resilieAt: new Date("2026-12-20T10:00:00Z") },
+    });
+    const enCours = await semer({ contrat: "contresigne" });
+    await opposer(fini.email);
+    await opposer(enCours.email);
+    await passage();
+    expect(de(fini.id)).toEqual([]);
+    expect(de(enCours.id)[0]).toMatchObject({ etape: "actif" });
+    expect(de(enCours.id)[0]).not.toHaveProperty("prenom");
+    expect(de(enCours.id)[0]).not.toHaveProperty("nom");
+  });
+
   it("opposition posée entre la préparation et l'envoi : rien ne part", async () => {
     const a = await semer();
     const b = await semer();
