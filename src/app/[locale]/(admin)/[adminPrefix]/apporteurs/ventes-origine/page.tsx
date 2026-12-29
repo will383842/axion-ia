@@ -15,6 +15,7 @@ import { challengesConsoleActifs } from "@/features/apporteurs-reseau/interrupte
 import { challengesPaliersActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-paliers";
 import { gardeLectureEchanges } from "@/features/dossier-client/acces";
 import { prisma } from "@/lib/prisma";
+import { cn } from "@/lib/utils";
 import { peutEngager } from "@/server/auth/habilitations";
 
 import { BoutonReprise, FormulaireOrigine, ZoneVentes } from "./FormulaireOrigine";
@@ -227,7 +228,7 @@ export default async function OrigineDesVentesPage({ params, searchParams }: Pag
   );
 
   return (
-    <div className="flex flex-col gap-[var(--space-admin-5)]">
+    <div className={cn("flex flex-col gap-[var(--space-admin-5)]", dessin && "px-4")}>
       <AdminPageHeader
         title="Origine des ventes"
         description="Qui a trouvé chaque vente. Quand le règlement d'un challenge le dit, une Journée trouvée par Axion-IA.com n'y compte pas. Les commissions ne changent pas."
@@ -243,7 +244,11 @@ export default async function OrigineDesVentesPage({ params, searchParams }: Pag
       {dessin ? <ResumeVentes total={ventes.length} aVerifier={aVerifier.length} /> : null}
       <nav
         aria-label="Ventes affichées"
-        className={`${petit} flex flex-wrap gap-4${dessin ? "[&>a]:inline-flex [&>a]:min-h-[44px] [&>a]:items-center" : ""}`}
+        className={cn(
+          petit,
+          "flex flex-wrap gap-4",
+          dessin && "[&>a]:inline-flex [&>a]:min-h-[44px] [&>a]:items-center",
+        )}
       >
         <Link
           href={`${base}?vue=verifier`}

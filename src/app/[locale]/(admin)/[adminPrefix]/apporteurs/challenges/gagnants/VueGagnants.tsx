@@ -128,10 +128,10 @@ export function VueGagnants({
   nbAlertes: number;
 }) {
   return (
-    <div className="flex flex-col gap-[var(--space-admin-5)]">
+    <div className="flex flex-col gap-[var(--space-admin-5)] px-4">
       <Link
         href={adminPath("fr", "apporteurs/challenges")}
-        className="text-[length:var(--text-admin-sm)] underline"
+        className="inline-flex min-h-[44px] items-center self-start underline"
       >
         ← Challenges
       </Link>

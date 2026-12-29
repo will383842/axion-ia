@@ -88,8 +88,8 @@ export function VueBudget({
     "admin-button-ghost inline-flex min-h-[44px] items-center justify-center rounded-[var(--radius-admin-md)] px-4";
 
   return (
-    <div className="flex flex-col gap-[var(--space-admin-5)]">
-      <Link href={base} className="text-[length:var(--text-admin-sm)] underline">
+    <div className="flex flex-col gap-[var(--space-admin-5)] px-4">
+      <Link href={base} className="inline-flex min-h-[44px] items-center self-start underline">
         ← Challenges
       </Link>
       <AdminPageHeader
@@ -234,7 +234,10 @@ export function VueBudget({
           {budget.coutJourneeCents === null ? (
             <p>
               Coût de production non réglé.{" "}
-              <Link href={`${base}/reglages`} className="underline">
+              <Link
+                href={`${base}/reglages`}
+                className="inline-flex min-h-[44px] items-center underline"
+              >
                 Le régler
               </Link>
             </p>

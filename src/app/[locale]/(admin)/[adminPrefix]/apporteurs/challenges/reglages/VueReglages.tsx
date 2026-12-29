@@ -44,8 +44,8 @@ export function VueReglages({
 }) {
   const enErreur = cleDemandee !== undefined && estCleReglage(cleDemandee) ? cleDemandee : null;
   return (
-    <div className="flex flex-col gap-[var(--space-admin-5)]">
-      <Link href={base} className="text-[length:var(--text-admin-sm)] underline">
+    <div className="flex flex-col gap-[var(--space-admin-5)] px-4">
+      <Link href={base} className="inline-flex min-h-[44px] items-center self-start underline">
         ← Challenges
       </Link>
       <AdminPageHeader

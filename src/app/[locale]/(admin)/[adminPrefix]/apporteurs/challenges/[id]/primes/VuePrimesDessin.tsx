@@ -61,7 +61,9 @@ function UneCarte({ c }: { c: CartePrime }) {
         {c.gestes ? (
           <div className="mt-auto">
             <Repli icone={ShieldCheck} titre="Décider ou corriger" ouvert={c.ouvert}>
-              <div className="relative">{c.gestes}</div>
+              <div className="relative [&_summary]:min-h-[44px] [&_summary]:content-center">
+                {c.gestes}
+              </div>
             </Repli>
           </div>
         ) : null}
@@ -100,7 +102,7 @@ export function VuePrimesDessin({
   const connus = aValider.every((c) => c.aValiderCents !== null);
   const total = aValider.reduce((s, c) => s + (c.aValiderCents ?? 0), 0);
   return (
-    <div className="flex flex-col gap-[var(--space-admin-5)]">
+    <div className="flex flex-col gap-[var(--space-admin-5)] px-4 [&>a]:inline-flex [&>a]:min-h-[44px] [&>a]:items-center [&>a]:self-start">
       {enTete}
       {connus && total > 0 ? (
         <Carte aria-label="Total">

@@ -29,8 +29,8 @@ export function VueEtat({
 }) {
   const prets = etat.conditions.filter((c) => c.etat === "ok").length;
   return (
-    <div className="flex flex-col gap-[var(--space-admin-5)]">
-      <Link href={base} className="text-[length:var(--text-admin-sm)] underline">
+    <div className="flex flex-col gap-[var(--space-admin-5)] px-4">
+      <Link href={base} className="inline-flex min-h-[44px] items-center self-start underline">
         ← Challenges
       </Link>
       <AdminPageHeader
