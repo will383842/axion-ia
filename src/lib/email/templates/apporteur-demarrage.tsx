@@ -93,6 +93,8 @@ interface Payload {
   motif?: MotifRefus;
   /** Refus « pas-disponible » seulement (art. 3.5) : facultatif, un gabarit plus ancien l'ignore. */
   attente?: "conservee" | "file_complete";
+  /** Refus « Sans suite » seulement : personne au registre d'opposition. Facultatif, ignoré d'un gabarit plus ancien. */
+  opposition?: boolean;
   /** A1.7 : motif de la constatation « produit non commissionné ». */
   motifNonCommissionne?: string;
   /** Lien du dossier seulement : 1 = rappel J+3, 2 = rappel J+7 (absent = premier envoi). */
@@ -142,6 +144,8 @@ interface Payload {
   /** Relevé : compensation intégrale par les reprises (art. 12.4), rien à virer. */
   compense?: boolean;
   numeroAutofacture?: string;
+  /** Jour de l'accord « faites la facture de ma prime », déjà écrit en français. */
+  accordDonneLe?: string;
   /** Virement fait : « n° AXI-APP-2026-0003 » (ou « n° A, n° B ») et « 7 octobre 2026 ». */
   numeros?: string;
   dateVirement?: string;
@@ -273,6 +277,11 @@ export const COPY_DEMARRAGE = {
     subject: (e: string) => (e ? `Votre présentation de ${e}` : "Votre présentation"),
     title: "Cette entreprise n'est pas disponible",
     preview: "Merci pour votre présentation. Voici pourquoi nous ne pouvons pas vous la réserver.",
+    // « Sans suite » (personne au registre d'opposition) : ce n'est pas l'entreprise qui est indisponible.
+    opposition: {
+      title: "Nous ne pouvons pas y donner suite",
+      preview: "Merci pour votre présentation. Voici pourquoi nous ne pouvons pas y donner suite.",
+    },
     merci: (e: string, d: string | null) =>
       `Merci pour votre présentation de ${e || "l'entreprise"}${d ? ` du ${d}` : ""}.`,
     motif: {
@@ -448,6 +457,9 @@ export const COPY_DEMARRAGE = {
     net: "Net : 0,00 €, rien à virer. Le solde des reprises qui n'ont pas encore été imputées s'imputera sur vos prochaines commissions.",
     facture: (n: string) =>
       `Votre facture${n ? ` n° ${n}` : ""} est établie en votre nom par Axion-IA.com (mandat d'autofacturation, annexe 2 de votre contrat). Vous disposez de trente jours pour la contester ; à défaut, elle est réputée acceptée.`,
+    /** Prime facturée avec l'accord donné depuis l'espace (et non avec le mandat du contrat). */
+    factureAccord: (n: string, date: string) =>
+      `Votre facture${n ? ` n° ${n}` : ""} est établie en votre nom par Axion-IA.com, avec l'accord que vous avez donné le ${date}. Vous avez trente jours pour la contester ; à défaut, elle est réputée acceptée.`,
   },
   // Les mêmes e-mails quand ils ne portent QUE des primes de challenge : le mot « prime » y est dit.
   relevePrime: {
@@ -812,11 +824,12 @@ export function ApporteurPresentationRefuseeEmail({ locale, payload }: Props) {
   const p = payload as Payload;
   const t = COPY_DEMARRAGE.presentationRefusee;
   const libres = paragraphesLibres(p.texteLibre);
+  const entete = p.opposition === true ? t.opposition : t;
   return (
     <EmailLayout
       famille="B"
-      preview={t.preview}
-      title={t.title}
+      preview={entete.preview}
+      title={entete.title}
       locale={locale === "fr" ? "fr" : "en"}
       sansReseauxSociaux
       signature="fondateur-court"
@@ -1312,7 +1325,12 @@ export function ApporteurReleveEmail({ locale, payload }: Props) {
         <Text style={emailStyles.paragraphStyle}>{t.echeance(texteOuNull(p.echeance) ?? "")}</Text>
       ) : null}
       <Text style={emailStyles.paragraphStyle}>
-        {t.facture(texteOuNull(p.numeroAutofacture) ?? "")}
+        {texteOuNull(p.accordDonneLe)
+          ? t.factureAccord(
+              texteOuNull(p.numeroAutofacture) ?? "",
+              texteOuNull(p.accordDonneLe) ?? "",
+            )
+          : t.facture(texteOuNull(p.numeroAutofacture) ?? "")}
       </Text>
     </EmailLayout>
   );

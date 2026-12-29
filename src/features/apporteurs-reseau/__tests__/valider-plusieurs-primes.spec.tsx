@@ -65,6 +65,7 @@ vi.mock("@/features/apporteurs-reseau/primes-contrat-en-vigueur", () => ({
 vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: unknown) => v }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    challengeMandatFacture: { findMany: async () => [] },
     challengePrime: {
       findMany: async ({ where }: { where: { id?: { in: string[] } } }) =>
         h.primes.filter((p) => !where.id || where.id.in.includes(p["id"] as string)),

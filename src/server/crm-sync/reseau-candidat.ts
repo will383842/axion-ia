@@ -235,7 +235,23 @@ const hashsDe = (p: Personne): string[] => [
 // ── Jugement ─────────────────────────────────────────────────────────────
 
 export type MotifNonEnvoye =
-  "non_informe" | "sans_adresse" | "illisible" | "anomalie" | "essai" | "opposition" | "hors";
+  | "non_informe"
+  | "sans_adresse"
+  | "illisible"
+  | "anomalie"
+  | "essai"
+  | "opposition"
+  | "offre"
+  | "corbeille"
+  | "sans_suite_jamais"
+  | "contrat"
+  | "hors";
+
+/** Pour le bilan : les dossiers de la personne et l'étape où la console la range. */
+interface Personnage {
+  dossiers: readonly string[];
+  etape: EtapeCrm;
+}
 
 export type VerdictCandidat =
   | {
@@ -246,10 +262,13 @@ export type VerdictCandidat =
       cle: string | null;
       submissionId: string | null;
       perimetre: Perimetre;
+      /** Clôture d'une ligne en trop : pas une personne de plus. */
+      doublon?: boolean;
+      etape: EtapeCrm;
     }
   /** La fiche apporteur a pris le relais, sans que le CRM ait jamais reçu le candidat. */
   | { genre: "repris"; ligne: LigneSuivi; apporteurId: string }
-  | { genre: "rien"; motif: MotifNonEnvoye };
+  | ({ genre: "rien"; motif: MotifNonEnvoye } & Personnage);
 
 /** Le CRM a accusé, a pu recevoir (envoi resté sans réponse), ou garde sa fiche (« ignoré »). */
 const peutAvoirRecu = (l: LigneSuivi | undefined): boolean =>
@@ -409,7 +428,7 @@ export async function evaluerCandidats(
   }
 
   const verdicts: VerdictCandidat[] = [];
-  const clore = (l: LigneSuivi, q: Perimetre): void => {
+  const clore = (l: LigneSuivi, q: Perimetre, doublon = false): void => {
     if (peutAvoirRecu(l))
       verdicts.push({
         genre: "envoi",
@@ -418,17 +437,22 @@ export async function evaluerCandidats(
         cle: l.clePersonne,
         submissionId: l.submissionId,
         perimetre: q,
+        etape: "sans_suite",
+        ...(doublon ? { doublon: true } : {}),
       });
   };
-  const rien = (motif: MotifNonEnvoye) => verdicts.push({ genre: "rien", motif });
 
   for (const l of orphelines)
-    clore(l, {
-      demandes: l.submissionId ? [l.submissionId] : [],
-      dossiers: [],
-      lignes: [l.id],
-      hashs: l.clePersonne ? [l.clePersonne] : [],
-    });
+    clore(
+      l,
+      {
+        demandes: l.submissionId ? [l.submissionId] : [],
+        dossiers: [],
+        lignes: [l.id],
+        hashs: l.clePersonne ? [l.clePersonne] : [],
+      },
+      true,
+    );
 
   const depuis = dateInformesDepuis();
   for (const p of personnes) {
@@ -457,12 +481,12 @@ export async function evaluerCandidats(
       hashs,
     };
     // Deux lignes reliées depuis : les autres sont closes.
-    for (const l of siennes) if (l !== principale) clore(l, q);
+    for (const l of siennes) if (l !== principale) clore(l, q, true);
 
     const accuse = p.dossiers.find((d) => accuses.has(d.id));
     if (accuse) {
       if (principale) {
-        if (peutAvoirRecu(principale)) clore(principale, q);
+        if (peutAvoirRecu(principale)) clore(principale, q, true);
         else verdicts.push({ genre: "repris", ligne: principale, apporteurId: accuse.id });
       }
       continue;
@@ -494,13 +518,6 @@ export async function evaluerCandidats(
       vivantes.length > 0 &&
       vivantes.every((d) => demandeBloquee(d, aAgi));
 
-    if (effacement || essai || corbeille || bloquee || (oppose && !enCours)) {
-      if (principale) clore(principale, q);
-      if (!principale || !peutAvoirRecu(principale))
-        rien(essai ? "essai" : effacement || oppose ? "opposition" : "hors");
-      continue;
-    }
-
     const derniere = recente[0];
     const contratDemandeLe = p.demandes.reduce<Date | null>((m, d) => {
       const x = contratDemandeLeDe(d.details);
@@ -521,12 +538,25 @@ export async function evaluerCandidats(
         suivi?.echange === "reserve" || !!suivi?.decision,
       );
     const etape = suiteDe(dossier);
+    const etapeConsole: EtapeCrm = effacement && enCours ? "suspendu" : etape;
+    const rien = (motif: MotifNonEnvoye) =>
+      verdicts.push({ genre: "rien", motif, dossiers: q.dossiers, etape: etapeConsole });
+
+    if (effacement || essai || corbeille || bloquee || (oppose && !enCours)) {
+      if (principale) clore(principale, q);
+      if (!principale || !peutAvoirRecu(principale))
+        rien(
+          essai ? "essai" : effacement || oppose ? "opposition" : corbeille ? "corbeille" : "offre",
+        );
+      continue;
+    }
+
     // Contrat parti : la voie des étapes du contrat s'en charge.
     if (
       p.dossiers.some((d) => d.signeParSocieteAt !== null) ||
       (etape !== "prospect" && etape !== "rendez_vous" && etape !== "sans_suite")
     ) {
-      rien("hors");
+      rien("contrat");
       continue;
     }
 
@@ -559,7 +589,7 @@ export async function evaluerCandidats(
     }
     // Jamais envoyé et déjà « sans suite » : le CRM n'a rien à en faire.
     if (etape === "sans_suite" && !peutAvoirRecu(principale)) {
-      rien("hors");
+      rien("sans_suite_jamais");
       continue;
     }
 
@@ -611,6 +641,7 @@ export async function evaluerCandidats(
       cle,
       submissionId: (porteuse ?? derniere)?.id ?? source?.submissionId ?? null,
       perimetre: q,
+      etape,
     });
   }
   return verdicts;
@@ -645,9 +676,9 @@ function nomDe(
 
 // ── Envoi ────────────────────────────────────────────────────────────────
 
-type Envoi = Extract<VerdictCandidat, { genre: "envoi" }>;
+export type Envoi = Extract<VerdictCandidat, { genre: "envoi" }>;
 
-function empreinteDe(v: Envoi, secret: string): string {
+export function empreinteDe(v: Envoi, secret: string): string {
   const fiche = v.fiche
     ? { reference_externe: referenceCandidat(v.ligne?.id ?? "neuve"), ...v.fiche }
     : ficheCloture(v.ligne!.id);
@@ -661,7 +692,7 @@ function ordre(a: Envoi, b: Envoi): number {
   return rang(a) - rang(b) || date(a) - date(b) || (a.cle ?? "").localeCompare(b.cle ?? "");
 }
 
-const du = (v: Envoi, secret: string, maintenant: Date): boolean =>
+export const du = (v: Envoi, secret: string, maintenant: Date): boolean =>
   !emiseDepuis(v.ligne, maintenant) &&
   aEnvoyer(
     { empreinte: empreinteDe(v, secret), retrait: v.fiche === null, suivi: v.ligne },
