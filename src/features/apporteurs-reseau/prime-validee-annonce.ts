@@ -8,6 +8,7 @@
  * Ne LÈVE jamais : la prime validée ne se défait pas si l'e-mail échoue.
  */
 
+import { ADRESSE_CONTACT } from "@/lib/email/enveloppe";
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { getOrganismeIdentite } from "@/server/qualiopi/documents/organisme";
@@ -80,7 +81,8 @@ export async function annoncerPrimeValidee(e: {
       const avant = promise ? joursOuvresAvant(promise, 5) : null;
       payload = {
         ...commun,
-        adresse: societe.email,
+        // Identité non configurée : l'adresse de contact, jamais une phrase à trou.
+        adresse: societe.email || ADRESSE_CONTACT,
         sansAvenant: e.sansAvenant,
         ...(promise && avant && avant >= jourParis(maintenant)
           ? { datePromise: jourEnClair(promise), recevoirAvant: jourEnClair(avant) }
@@ -95,7 +97,7 @@ export async function annoncerPrimeValidee(e: {
               societe: {
                 raisonSociale: societe.raisonSociale,
                 adresse: societe.adresseSiege,
-                siren: societe.siren ?? societe.siret.slice(0, 9),
+                siren: societe.siren || societe.siret.slice(0, 9),
                 tvaIntracom: societe.tvaIntracom ?? null,
               },
             })
@@ -164,7 +166,9 @@ export function lignesAEcrire(e: {
       : `« TVA non applicable, article 293 B du CGI », total ${montant}`;
   return [
     "Vos nom, adresse et numéro SIREN.",
-    `${e.societe.raisonSociale}, ${e.societe.adresse}, SIREN ${e.societe.siren}.`,
+    e.societe.adresse && e.societe.siren
+      ? `${e.societe.raisonSociale}, ${e.societe.adresse}, SIREN ${e.societe.siren}.`
+      : "Le nom, l'adresse et le numéro SIREN d'Axion-IA.com, écrits au bas de cet e-mail.",
     "Un numéro qui suit vos autres factures, et la date.",
     `« ${e.complement ? "Complément de prime" : "Prime"} du challenge ${e.titre} », quantité 1, ${montant} HT.`,
     ...(e.atteintLe
