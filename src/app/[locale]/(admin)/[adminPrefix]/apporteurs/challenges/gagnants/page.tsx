@@ -16,6 +16,7 @@ import { challengesNatureActifs } from "@/features/apporteurs-reseau/interrupteu
 import { challengesPrimesActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-primes";
 import { adminPath } from "@/lib/admin-path";
 import { prisma } from "@/lib/prisma";
+import { consoleDessinActif } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-dessin";
 import { gardePage } from "@/server/auth/garde-page";
 import { peutEngager } from "@/server/auth/habilitations";
 
@@ -32,6 +33,7 @@ import {
   lireRecompenses,
   type LigneRecompense,
 } from "./donnees";
+import { VueGagnants } from "./VueGagnants";
 
 export const metadata: Metadata = { title: "Gagnants et récompenses | Axion-IA.com Admin" };
 
@@ -306,6 +308,76 @@ export default async function GagnantsPage({ params, searchParams }: PageProps) 
     Object.entries(filtres).filter(([, v]) => v !== ""),
   ).toString();
 
+  const filtre = (
+    <form method="get" className="flex flex-wrap items-end gap-[var(--space-admin-3)]">
+      {[
+        { nom: "statut", libelle: "Statut", options: Object.entries(LIBELLE_STATUT) },
+        { nom: "type", libelle: "Type", options: Object.entries(LIBELLE_TYPE) },
+        {
+          nom: "challenge",
+          libelle: "Challenge",
+          options: challenges.map((c) => [c.id, c.titre] as [string, string]),
+        },
+      ].map((f) => (
+        <label
+          key={f.nom}
+          className="flex max-w-full flex-col gap-1 text-[length:var(--text-admin-sm)]"
+        >
+          {f.libelle}
+          <select
+            name={f.nom}
+            defaultValue={filtres[f.nom as keyof typeof filtres]}
+            className="admin-input max-w-full"
+          >
+            <option value="">Tous</option>
+            {f.options.map(([v, t]) => (
+              <option key={v} value={v}>
+                {t}
+              </option>
+            ))}
+          </select>
+        </label>
+      ))}
+      <button type="submit" className="admin-button">
+        Filtrer
+      </button>
+      {peutEngager(acces.role, "facturer") ? (
+        <a
+          href={`${adminPath("fr", "apporteurs/challenges/gagnants/export")}${requete ? `?${requete}` : ""}`}
+          className="underline"
+          download
+        >
+          Exporter en tableur (CSV)
+        </a>
+      ) : null}
+    </form>
+  );
+
+  if (consoleDessinActif()) {
+    return (
+      <VueGagnants
+        lignes={lignes}
+        historiqueDe={(l) =>
+          journal
+            .filter((j) => j.targetId === l.lotId && Object.hasOwn(HISTORIQUE, j.action))
+            .map((j) => ({
+              cle: `${j.action}-${j.createdAt.toISOString()}`,
+              texte: `${HISTORIQUE[j.action]} : saisi le ${dateFr(jourParisDe(j.createdAt))}`,
+            }))
+        }
+        gestesDe={(l) =>
+          peutDecider && l.lotId && ["lot_a_commander", "commande", "remis"].includes(l.statut) ? (
+            <Gestes l={l} filtres={requete} />
+          ) : null
+        }
+        filtre={filtre}
+        retour={lire(sp.retour, RETOURS)}
+        erreur={lire(sp.erreur, ERREURS)}
+        nbAlertes={nbAlertes}
+      />
+    );
+  }
+
   return (
     <div className="flex flex-col gap-[var(--space-admin-5)]">
       <Link
@@ -333,48 +405,7 @@ export default async function GagnantsPage({ params, searchParams }: PageProps) 
           {nbAlertes} ligne(s) à examiner.
         </p>
       ) : null}
-      <form method="get" className="flex flex-wrap items-end gap-[var(--space-admin-3)]">
-        {[
-          { nom: "statut", libelle: "Statut", options: Object.entries(LIBELLE_STATUT) },
-          { nom: "type", libelle: "Type", options: Object.entries(LIBELLE_TYPE) },
-          {
-            nom: "challenge",
-            libelle: "Challenge",
-            options: challenges.map((c) => [c.id, c.titre] as [string, string]),
-          },
-        ].map((f) => (
-          <label
-            key={f.nom}
-            className="flex max-w-full flex-col gap-1 text-[length:var(--text-admin-sm)]"
-          >
-            {f.libelle}
-            <select
-              name={f.nom}
-              defaultValue={filtres[f.nom as keyof typeof filtres]}
-              className="admin-input max-w-full"
-            >
-              <option value="">Tous</option>
-              {f.options.map(([v, t]) => (
-                <option key={v} value={v}>
-                  {t}
-                </option>
-              ))}
-            </select>
-          </label>
-        ))}
-        <button type="submit" className="admin-button">
-          Filtrer
-        </button>
-        {peutEngager(acces.role, "facturer") ? (
-          <a
-            href={`${adminPath("fr", "apporteurs/challenges/gagnants/export")}${requete ? `?${requete}` : ""}`}
-            className="underline"
-            download
-          >
-            Exporter en tableur (CSV)
-          </a>
-        ) : null}
-      </form>
+      {filtre}
       <AdminCard as="section">
         {/* L'en-tête « Actions », lu au lecteur d'écran, élargissait la page sur mobile. */}
         <div className="relative overflow-hidden">
