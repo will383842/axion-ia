@@ -59,6 +59,7 @@ export function VueApporteurs({
   message,
   erreur,
   aujourdhui,
+  sansEntete = false,
 }: {
   t: TableauApporteurs;
   adminPrefix: string;
@@ -66,6 +67,8 @@ export function VueApporteurs({
   message?: string | undefined;
   erreur?: string | undefined;
   aujourdhui: string;
+  /** Nouveau dessin : l'en-tête et la période sont posés au-dessus, par `TunnelDessin`. */
+  sansEntete?: boolean;
 }): React.ReactElement {
   const base = `/fr/${adminPrefix}/tunnels/apporteurs`;
   const { entonnoir } = t;
@@ -193,26 +196,28 @@ export function VueApporteurs({
 
   return (
     <>
-      <AdminPageHeader
-        title="Tunnel apporteurs"
-        description="De la publicité à l'apporteur qui présente une entreprise : où l'on perd les gens, et ce que ça coûte."
-        actions={
-          <nav aria-label="Période" className="flex gap-[var(--space-admin-2)]">
-            {PERIODES.map((p) => (
-              <Link
-                key={p.cle}
-                href={`${base}?periode=${p.cle}`}
-                className={
-                  p.cle === t.periode ? "admin-button admin-button-sm" : "admin-button-ghost"
-                }
-                aria-current={p.cle === t.periode ? "page" : undefined}
-              >
-                {p.libelle}
-              </Link>
-            ))}
-          </nav>
-        }
-      />
+      {sansEntete ? null : (
+        <AdminPageHeader
+          title="Tunnel apporteurs"
+          description="De la publicité à l'apporteur qui présente une entreprise : où l'on perd les gens, et ce que ça coûte."
+          actions={
+            <nav aria-label="Période" className="flex gap-[var(--space-admin-2)]">
+              {PERIODES.map((p) => (
+                <Link
+                  key={p.cle}
+                  href={`${base}?periode=${p.cle}`}
+                  className={
+                    p.cle === t.periode ? "admin-button admin-button-sm" : "admin-button-ghost"
+                  }
+                  aria-current={p.cle === t.periode ? "page" : undefined}
+                >
+                  {p.libelle}
+                </Link>
+              ))}
+            </nav>
+          }
+        />
+      )}
 
       <p className="admin-alert admin-alert-info">
         <span>

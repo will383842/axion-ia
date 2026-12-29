@@ -49,4 +49,22 @@ describe("layout des candidats : l'interrupteur console V10", () => {
     expect(html).not.toMatch(/<a[^>]*aria-current="page"/);
     expect(html).toMatch(/<span aria-current="page"[^>]*>Apporteurs<\/span>/);
   });
+
+  it("nouveau dessin ÉTEINT ou mal saisi : la console V10 à l'octet près", async () => {
+    vi.stubEnv("APPORTEUR_CONSOLE_V10_ENABLED", "true");
+    const sans = await rendre();
+    for (const valeur of ["", "TRUE", "1"]) {
+      vi.stubEnv("APPORTEUR_CONSOLE_DESSIN_ENABLED", valeur);
+      expect(await rendre()).toBe(sans);
+    }
+    expect(sans).not.toContain("console-dessin");
+  });
+
+  it("nouveau dessin ALLUMÉ : la peau est posée, la page reste servie", async () => {
+    vi.stubEnv("APPORTEUR_CONSOLE_V10_ENABLED", "true");
+    vi.stubEnv("APPORTEUR_CONSOLE_DESSIN_ENABLED", "true");
+    const html = await rendre();
+    expect(html).toContain("console-dessin");
+    expect(html).toContain("contenu-page");
+  });
 });
