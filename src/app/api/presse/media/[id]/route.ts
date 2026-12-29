@@ -47,11 +47,14 @@ export async function GET(
   const contentType = CONTENT_TYPES[ext] ?? "application/octet-stream";
   const fileName = asset.fileName ?? `media-${id}`;
 
+  // Un SVG peut porter du script : téléchargé, jamais ouvert dans le domaine. `<img>` l'affiche.
+  const disposition = contentType === "image/svg+xml" ? "attachment" : "inline";
+
   return new NextResponse(new Uint8Array(buffer), {
     status: 200,
     headers: {
       "Content-Type": contentType,
-      "Content-Disposition": `inline; filename="${fileName}"`,
+      "Content-Disposition": `${disposition}; filename="${fileName}"`,
       "Cache-Control": "public, max-age=3600",
     },
   });
