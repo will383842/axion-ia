@@ -1,8 +1,6 @@
 "use client";
 // use-client: trois petits formulaires (réponse de l'entreprise, démenti, note) avec retour sans recharger.
 
-import { useActionState } from "react";
-
 import {
   confirmerPresentationAction,
   constaterManquementAction,
@@ -12,7 +10,7 @@ import {
   type EtatAction,
 } from "@/features/apporteurs-reseau/actions-presentations";
 
-import { useAnnonceDuResultat } from "./ConfirmationReponse";
+import { useActionAnnoncee, useAnnonceDuResultat } from "./ConfirmationReponse";
 
 const INITIAL: EtatAction = { etat: "initial" };
 
@@ -51,11 +49,11 @@ export function ActionsPresentation({
   /** « AAAA-MM-JJ » à Paris. */
   aujourdhui: string;
 }) {
-  const [eC, confirmer, cEnCours] = useActionState(confirmerPresentationAction, INITIAL);
-  const [eD, dementir, dEnCours] = useActionState(dementirPresentationAction, INITIAL);
-  const [eN, noter, nEnCours] = useActionState(noterPresentationAction, INITIAL);
-  const [eR, rendre, rEnCours] = useActionState(rendreDisponibleAction, INITIAL);
-  const [eM, manquement, mEnCours] = useActionState(constaterManquementAction, INITIAL);
+  const [eC, confirmer, cEnCours] = useActionAnnoncee(confirmerPresentationAction, INITIAL);
+  const [eD, dementir, dEnCours] = useActionAnnoncee(dementirPresentationAction, INITIAL);
+  const [eN, noter, nEnCours] = useActionAnnoncee(noterPresentationAction, INITIAL);
+  const [eR, rendre, rEnCours] = useActionAnnoncee(rendreDisponibleAction, INITIAL);
+  const [eM, manquement, mEnCours] = useActionAnnoncee(constaterManquementAction, INITIAL);
 
   return (
     <div className="flex flex-col gap-[var(--space-admin-3)] text-[length:var(--text-admin-sm)]">

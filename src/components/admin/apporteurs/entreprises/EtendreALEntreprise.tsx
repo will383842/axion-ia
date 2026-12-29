@@ -4,7 +4,7 @@
 // « Étendre à toute l'entreprise » (contrat 2.6, art. 3.1) : à la demande de l'apporteur, Williams
 // seul décide d'étendre une attribution d'établissement à toute l'entreprise (SIREN).
 
-import { useActionState, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 
 import {
   apercuExtensionAction,
@@ -13,12 +13,12 @@ import {
 import type { EtatAction } from "@/features/apporteurs-reseau/actions-presentations";
 import { appelSur, appelSurEtat } from "@/features/apporteurs-reseau/appel-sur";
 
-import { useAnnonceDuResultat } from "./ConfirmationReponse";
+import { useActionAnnoncee, useAnnonceDuResultat } from "./ConfirmationReponse";
 
 const INITIAL: EtatAction = { etat: "initial" };
 
 export function EtendreALEntreprise({ id }: { id: string }) {
-  const [etat, etendre, enCours] = useActionState(
+  const [etat, etendre, enCours] = useActionAnnoncee(
     async (prec: EtatAction, fd: FormData): Promise<EtatAction> =>
       appelSurEtat(() => etendreALEntrepriseAction(prec, fd)),
     INITIAL,
