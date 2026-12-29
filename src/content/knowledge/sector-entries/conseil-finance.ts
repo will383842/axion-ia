@@ -407,7 +407,7 @@ En pratique, les deux approches sont souvent combinées : l'audit de maturité f
 
 ## Q : Quel retour sur investissement peut-on attendre d'un audit IA ?
 
-**R :** Le ROI d'un audit IA est indirect mais documenté sur trois axes :
+**R :** Le ROI d'un audit IA est indirect ; il tient à trois points :
 
 1. **Évitement de coûts réglementaires** : les sanctions AI Act pour les systèmes à haut risque non conformes peuvent atteindre **15 millions d'euros ou 3 % du chiffre d'affaires mondial** (le montant le plus élevé ; le plus bas pour les PME) selon l'article 99 de l'AI Act. Un audit préventif coûte en général bien moins que ce risque potentiel.
 
