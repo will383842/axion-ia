@@ -80,7 +80,7 @@ export const ETAPES_DU_FLYER = [
   "Déclarez l'entreprise qui dit oui",
 ] as const;
 
-export const NOTE_DES_FLYERS = `Nouveaux flyers, noms fictifs. Contrat signé, ${
+export const NOTE_DES_FLYERS = `Aperçu des nouveaux flyers, noms fictifs. Contrat signé, ${
   APERCU_CARTE_AFFICHE ? "vos fiches et votre carte portent" : "vos fiches portent"
 } votre nom.`;
 
