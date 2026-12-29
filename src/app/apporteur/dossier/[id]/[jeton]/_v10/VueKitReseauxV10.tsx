@@ -8,9 +8,13 @@ import {
 } from "@/features/apporteurs-reseau/supports/kit-reseaux-textes";
 import type { KitPersonne } from "@/features/apporteurs-reseau/supports/reseaux";
 
-import { lienOnglet, type ContexteEspace } from "../_vues/contexte";
+import { visuelExigePhoto } from "@/features/apporteurs-reseau/supports/kit-reseaux-photo";
+import { dimensionsApercu } from "@/features/apporteurs-reseau/supports/miniatures";
+
+import { CadreApercu } from "../_vues/CadreApercu";
+import { lienApercuKit, lienOnglet, type ContexteEspace } from "../_vues/contexte";
 import { EcranReseauKit } from "../_vues/EcranReseauKit";
-import { reseauxMontres, VisuelsReseaux } from "../_vues/VisuelsReseaux";
+import { reseauxMontres, VisuelsReseaux, visuelsPrincipaux } from "../_vues/VisuelsReseaux";
 import { Bloc, type Fond } from "./blocs/Bloc";
 import { Icone } from "./icones";
 import { TEXTES_SUPPORTS } from "./textes-v10/supports";
@@ -25,6 +29,53 @@ const TUILE =
   "bg-paper border-border text-fg inline-flex min-h-[56px] items-center gap-3 rounded-full border px-5 text-[18px] font-bold";
 const CHAMP =
   "border-border bg-paper mt-3 block w-full min-w-0 rounded-xl border p-4 text-[18px] leading-relaxed";
+
+/** Les vraies images de la personne sur la carte d'un réseau : sa photo de profil et sa bannière. Décoratif. */
+function ApercusReseau({
+  ctx,
+  kit,
+  reseau,
+}: {
+  ctx: ContexteEspace;
+  kit: KitPersonne;
+  reseau: KitPersonne["reseaux"][number];
+}): React.JSX.Element | null {
+  const { principal, profil } = visuelsPrincipaux(reseau);
+  const montres = [profil, principal].flatMap((v) =>
+    v && !(visuelExigePhoto(v.gabarit) && !kit.personne.sansPage && !kit.personne.jetonPhoto)
+      ? [v]
+      : [],
+  );
+  if (montres.length === 0) return null;
+  return (
+    <div aria-hidden="true" data-apercus-reseau="" className="flex items-center gap-3">
+      {montres.map((v) => {
+        const d = dimensionsApercu(v.largeur, v.hauteur);
+        const rond = v === profil;
+        return (
+          <CadreApercu
+            key={v.id}
+            src={lienApercuKit(ctx, reseau.cle, v.id)}
+            alt=""
+            largeur={rond ? 96 : d.largeur}
+            hauteur={rond ? 96 : d.hauteur}
+            idVisuel={v.id}
+            rond={rond}
+            texte=""
+            texteErreur=""
+            classe={
+              rond
+                ? "border-paper block size-24 shrink-0 rounded-full border-3"
+                : v.hauteur > v.largeur
+                  ? "border-paper block w-24 rounded-xl border-3"
+                  : "border-paper block min-w-0 flex-1 rounded-xl border-3"
+            }
+          />
+        );
+      })}
+    </div>
+  );
+}
 
 export interface PropsVueKitReseauxV10 {
   readonly ctx: ContexteEspace;
@@ -103,6 +154,7 @@ export function VueKitReseauxV10({
                   className="min-h-[120px] w-full"
                 >
                   <span className="text-[24px] font-extrabold">{r.nom}</span>
+                  {kit ? <ApercusReseau ctx={ctx} kit={kit} reseau={r} /> : null}
                   {r.dureeEstimee ? (
                     <span className="text-[18px]">{T.duree(r.dureeEstimee)}</span>
                   ) : null}

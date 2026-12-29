@@ -69,7 +69,7 @@ export async function VuePourMesClientsV10({
   const lienOutils = lienDocument(ctx, "/outils");
   const montreKit = kitReseaux && recherche === "";
 
-  // Sans recherche : quatre onglets, sans JavaScript (l'onglet ouvert est celui de l'ancre, voir la feuille de style).
+  // Sans recherche : un panneau par onglet, sans JavaScript (l'onglet ouvert est celui de l'ancre, voir la feuille de style).
   const onglets = recherche === "";
   const vuePourMoi = pourMoi.length > 0;
 
@@ -162,7 +162,15 @@ export async function VuePourMesClientsV10({
                     aria-hidden="true"
                     tabIndex={-1}
                   >
-                    <Icone nom="fiche" taille={48} />
+                    {/* eslint-disable-next-line @next/next/no-img-element -- SVG officiel, jamais redessiné. */}
+                    <img
+                      src="/images/axion-ia-logo-vectoriel-couleur.svg"
+                      alt=""
+                      width={1229}
+                      height={521}
+                      loading="lazy"
+                      className="h-auto w-3/5"
+                    />
                   </a>
                   <h3 className="text-fg text-[20px] leading-snug font-extrabold">
                     {T.carte.titre}
@@ -176,12 +184,22 @@ export async function VuePourMesClientsV10({
           </section>
         ) : null}
 
-        {montreKit ? (
+        {lienOutils ? (
+          <p className="mt-6">
+            <a href={lienOutils} data-lien-outils="" className={TUILE_LIEN}>
+              {T.ancres.outils}
+            </a>
+          </p>
+        ) : null}
+      </div>
+
+      {montreKit ? (
+        <div data-onglet="kit">
           <section
             id="kit-reseaux"
             aria-labelledby="titre-kit"
             data-kit-visuels=""
-            className="sb-ancre mt-10"
+            className="sb-ancre mt-8"
           >
             <EnTeteSection id="titre-kit" titre={KIT_RESEAUX.famille.titre} phrase={T.kit.phrase} />
             {kit ? (
@@ -196,16 +214,8 @@ export async function VuePourMesClientsV10({
               {KIT_RESEAUX.famille.ouvrir}
             </a>
           </section>
-        ) : null}
-
-        {lienOutils ? (
-          <p className="mt-6">
-            <a href={lienOutils} data-lien-outils="" className={TUILE_LIEN}>
-              {T.ancres.outils}
-            </a>
-          </p>
-        ) : null}
-      </div>
+        </div>
+      ) : null}
 
       {vuePourMoi ? (
         <div data-onglet="moi">

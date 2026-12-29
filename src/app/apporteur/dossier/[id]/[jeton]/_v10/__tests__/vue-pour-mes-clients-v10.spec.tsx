@@ -1,6 +1,9 @@
 // DS-11 (E-08, E-09, E-10) : « Pour mes clients », fiches et carte de visite, nouveau design. Serveur
 // seulement. Les fiches viennent du catalogue (audience « client »), les liens PDF sont ceux de l'ancienne vue,
 // la carte n'a jamais de photo, et rien ne se « commande » en ligne. Données fictives.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
@@ -273,6 +276,14 @@ describe("onglets sans JavaScript", () => {
       expect(html).toContain(`data-onglet="${p}"`);
     expect(html).toContain("data-onglets");
     expect(html).toContain('action="#ma-carte"');
+  });
+  it("le kit a son propre panneau, et chaque onglet a sa règle d'onglet ouvert", async () => {
+    const html = await rendre({ kitReseaux: true });
+    expect(html).toMatch(/<div data-onglet="kit"><section id="kit-reseaux"/);
+    const css = readFileSync(join(process.cwd(), "src/app/apporteur/espace-apporteur.css"), "utf8");
+    const nav = /<nav [\s\S]*?<\/nav>/.exec(html)![0];
+    for (const [, ancre] of nav.matchAll(/href="(#[^"]+)"/g))
+      expect(css, ancre).toContain(`.sb-onglet[href="${ancre}"]`);
   });
   it("pendant une recherche : pas d'onglets, tout est montré", async () => {
     expect(await rendre({ q: "virement" })).not.toContain("data-onglets");

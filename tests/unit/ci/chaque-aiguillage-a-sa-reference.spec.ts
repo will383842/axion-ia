@@ -98,6 +98,9 @@ const REFERENCES: Record<string, { spec: string; refs: string[] }[]> = {
     },
     lot("supports-complements", "supports-affiche"),
   ],
+  [`${J}/supports/kit-reseaux/page.tsx`]: [
+    activite("kit-indisponible", "kit-sans-accord", "kit-sans-page"),
+  ],
 };
 
 /** Pages sans aiguillage aujourd'hui : figées aussi, avant qu'un lot V10 ne les touche. */
@@ -109,9 +112,6 @@ const SANS_AIGUILLAGE: Record<string, { spec: string; refs: string[] }[]> = {
   [`${J}/avenant-appel/page.tsx`]: [avenant("avenant-appel")],
   [`${J}/avenant-page/page.tsx`]: [avenant("avenant-page")],
   [`${J}/outils/page.tsx`]: [compte("outils-sans-page", "outils-avec-page")],
-  [`${J}/supports/kit-reseaux/page.tsx`]: [
-    activite("kit-indisponible", "kit-sans-accord", "kit-sans-page"),
-  ],
   [`${J}/challenge/page.tsx`]: [activite("challenge-vide", "challenge")],
 };
 

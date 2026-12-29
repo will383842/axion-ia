@@ -88,7 +88,7 @@ describe("l'espace actuel n'importe pas _v10", () => {
     expect(FICHIERS.flatMap((f) => fautes(f, lire(f)))).toEqual([]);
   }, 60_000);
 
-  it("la liste compte 16 fichiers, et chacun importe encore _v10", () => {
+  it("la liste compte 17 fichiers, et chacun importe encore _v10", () => {
     expect(AIGUILLAGE.size).toBe(17);
     for (const f of AIGUILLAGE) expect(ciblesV10(f, lire(f)).length, f).toBeGreaterThan(0);
   });

@@ -39,6 +39,10 @@ describe("kit réseaux, nouvel espace", () => {
     expect(html).toContain(`href="${ctx.base}/photo"`);
     expect(html).toContain("data-prompt-photo");
     expect(html).not.toContain("data-visuels-reseaux");
+    // Les vraies images de la personne sur chaque carte, jamais une image qui attend sa photo.
+    expect(html.match(/data-apercus-reseau/g)?.length).toBeGreaterThan(0);
+    expect(html).toContain("?apercu=1");
+    expect(html).not.toContain("data-sans-photo");
   });
 
   it("un réseau : ses images, ses étapes, ses textes, le retour", () => {

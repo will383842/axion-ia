@@ -39,7 +39,7 @@ export function CarteSupport({
             href={lien}
             target="_blank"
             rel="noopener"
-            className="bg-terracotta hover:bg-terracotta-deep inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-4 text-[18px] font-bold text-white"
+            className="bg-terracotta hover:bg-terracotta-deep inline-flex min-h-[48px] items-center justify-center gap-1 rounded-full px-2 text-[18px] font-bold text-white min-[420px]:gap-2 min-[420px]:px-4"
           >
             <Icone nom="telecharger" taille={20} />
             {T.ouvrirPdf}
