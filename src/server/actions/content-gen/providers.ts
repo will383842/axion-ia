@@ -15,6 +15,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { writeAuditLog } from "@/server/content-gen/audit-log";
+import { rearmerApresCoupureCout } from "@/server/content-gen/lib/cost-tracker";
 import {
   CLES_PLAFONDS_BLOG,
   ErreurPlafondsBlog,
@@ -150,6 +151,7 @@ export async function updateProvider(input: UpdateProviderInput): Promise<Result
         monthlyCapUsd: true,
         rateLimitRpm: true,
         extraConfig: true,
+        currentMonthSpentUsd: true,
       },
     });
     // Audit CG-complétude, constat 10 : un plafond à 0 ouvrait le plafond (« illimité »).
@@ -190,6 +192,16 @@ export async function updateProvider(input: UpdateProviderInput): Promise<Result
       },
     });
 
+    // Plafond désormais au-dessus de la dépense du mois : ce que le plafond avait coupé repart
+    // (jamais une coupure ni un arrêt décidés à la main). Après l'update, qui garde la main.
+    let rearme: Awaited<ReturnType<typeof rearmerApresCoupureCout>> | undefined;
+    if (existing && input.monthlyCapUsd > Number(existing.currentMonthSpentUsd)) {
+      rearme = await rearmerApresCoupureCout({
+        seulement: existing.provider,
+        motif: "plafond mensuel relevé",
+      });
+    }
+
     // Audit log best-effort (helper writeAuditLog swallow déjà côté impl, mais
     // try/catch de défense en profondeur pour garantir que update n'échoue pas
     // si la table audit log devient indisponible).
@@ -198,7 +210,12 @@ export async function updateProvider(input: UpdateProviderInput): Promise<Result
         action: "updateProvider",
         settingKey: `provider:${input.id}`,
         oldValue,
-        newValue,
+        newValue: {
+          ...newValue,
+          ...(rearme && (rearme.reenabledProviders.length > 0 || rearme.killSwitchLifted)
+            ? { rearmement: rearme }
+            : {}),
+        },
         actorUserId: session.userId,
         actorEmail: session.email,
       });

@@ -23,6 +23,12 @@ import { PLAN_COMPLET } from "../../plan-365/plan-complet";
 import { debutJourParis, jourParis } from "../../plan-365/plan-365";
 import type { SujetPlan365 } from "../../plan-365/types";
 import { logStep } from "../../shared/generation-log";
+import {
+  estAbandonBudgetChaine,
+  motifAttenteBudget,
+  rallongeBudgetUsd,
+} from "../../queue/budget-article";
+import { signalerBudgetArticle } from "../../queue/budget-article-alerte";
 import type { CodeRefus } from "../codes-refus";
 import {
   CLE_REGLAGE_CHAINE,
@@ -216,10 +222,12 @@ export const dependancesReelles: DependancesFacade = {
       !Array.isArray(j.inputPayload)
         ? (j.inputPayload as Record<string, unknown>)
         : {};
-    if (charge["plafondJobUsd"] === PLAFOND_COUT_CONTENU_USD) return;
+    // 3 $, plus les rallonges accordées à la main : sans elles, la reprise serait refusée aussitôt.
+    const plafond = PLAFOND_COUT_CONTENU_USD + rallongeBudgetUsd(charge);
+    if (charge["plafondJobUsd"] === plafond) return;
     await prisma.contentGenJob.update({
       where: { id: jobId },
-      data: { inputPayload: { ...charge, plafondJobUsd: PLAFOND_COUT_CONTENU_USD } as never },
+      data: { inputPayload: { ...charge, plafondJobUsd: plafond } as never },
     });
   },
   coutParRole: async (jobId) => {
@@ -356,6 +364,7 @@ function ouProprietaire(jobId: string, jeton?: Date | null) {
  * ensuite le verrou du mot-clé et s'arrête. `a_relire` et `deja_traite` ne passent pas ici.
  *
  *  - `abandonne`  : `cancelled`, `chaine_abandon_<code>`, aucune relance, sujet pris (clé du plan) ;
+ *    sauf budget de l'article atteint : `needs_review`, en attente d'une rallonge ;
  *  - `reporte`    : le job repasse `queued` ; le worker le reporte au lendemain matin (BullMQ) ;
  *  - `en_attente` / `a_trancher` : `needs_review` avec le motif ; rien n'est publié ni détruit.
  */
@@ -390,6 +399,36 @@ export async function terminerJobChaine(
         }`.slice(0, 1000),
       },
     });
+  } else if (r.issue === "abandonne" && estAbandonBudgetChaine(r.code, r.raison)) {
+    // Budget de l'article : il attend. Aucune issue terminale écrite, la relance reprend le
+    // brief et les faits déjà payés.
+    const avecTexte = r.texteConserve !== undefined;
+    ecrit = await prisma.contentGenJob.updateMany({
+      where: ou,
+      data: {
+        ...commun,
+        status: "needs_review",
+        errorMessage: motifAttenteBudget(avecTexte, r.raison),
+        outputJsonRaw: {
+          chaine: { ...chaine, issue: "attente_budget" },
+          ...(r.texteConserve !== undefined ? { texteConserve: r.texteConserve } : {}),
+        } as never,
+      },
+    });
+    if (ecrit.count > 0) {
+      await prisma.contenuBrief
+        .updateMany({ where: { jobId, statut: "abandonne" }, data: { statut: "valide" } })
+        .catch(() => undefined);
+      if (avecTexte) {
+        await prisma.reviewQueue
+          .create({ data: { jobId, status: "pending" } })
+          .catch(() => undefined);
+      }
+      const j = await prisma.contentGenJob
+        .findUnique({ where: { id: jobId }, select: { inputPayload: true } })
+        .catch(() => null);
+      await signalerBudgetArticle(jobId, j?.inputPayload, avecTexte);
+    }
   } else if (r.issue === "abandonne") {
     ecrit = await prisma.contentGenJob.updateMany({
       where: ou,

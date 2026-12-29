@@ -185,6 +185,13 @@ import { reporterBorne } from "./lib-report-borne";
 import { prendrePlaceArticle } from "./lib-place-article";
 import { MOTIF_PLAFOND_ARTICLES } from "@/server/content-gen/queue/plafond-articles-jour";
 import { motifReportBudget } from "@/server/content-gen/queue/motif-report-budget";
+import {
+  aUnTexte,
+  estErreurBudgetArticle,
+  motifAttenteBudget,
+  rallongeBudgetUsd,
+} from "@/server/content-gen/queue/budget-article";
+import { signalerBudgetArticle } from "@/server/content-gen/queue/budget-article-alerte";
 import { PlafondMensuelError } from "@/server/content-gen/providers/plafond-mensuel-error";
 import {
   depenseDuJourParisUsd,
@@ -783,6 +790,38 @@ async function processJob(job: Job<ContentGenJobPayload>, token?: string): Promi
       await garderArticleChaineEnBase(contentGenJobId, porteur.jeton, message);
     },
   );
+}
+
+/**
+ * Budget de l'article atteint : `needs_review` avec motif lisible, fiche de relecture s'il y a un
+ * texte, coût inscrit, une seule alerte. Écriture conditionnée au jeton (`JobAnnuleError` sinon).
+ */
+async function mettreEnAttenteBudget(
+  contentGenJobId: string,
+  jeton: Date | null,
+  charge: unknown,
+  p: {
+    readonly detail: string;
+    readonly avecTexte: boolean;
+    readonly sortie?: Prisma.InputJsonValue | undefined;
+  },
+): Promise<void> {
+  const cout = await coutAEnregistrerPourEchec(contentGenJobId, coutCumuleJobUsd);
+  await ecrireSiProprietaire(contentGenJobId, jeton, {
+    status: "needs_review",
+    errorMessage: motifAttenteBudget(p.avecTexte, p.detail),
+    completedAt: new Date(),
+    ...(cout !== undefined ? { costUsd: cout } : {}),
+    ...(p.sortie !== undefined ? { outputJsonRaw: p.sortie } : {}),
+  });
+  if (p.avecTexte && !(await rendreFicheALaRelecture(contentGenJobId).catch(() => false))) {
+    await creerFicheRelecture(prisma, contentGenJobId, { status: "pending" }, (message, e) =>
+      logStepError(contentGenJobId, "error", message, {
+        error_name: e instanceof Error ? e.name : "Unknown",
+      }),
+    );
+  }
+  await signalerBudgetArticle(contentGenJobId, charge, p.avecTexte);
 }
 
 /** Balayage des `needs_review` sans fiche : au plus une fois par 10 min et par processus. */
@@ -1817,7 +1856,11 @@ async function processJobInterne(
     );
     const suiviEquipe =
       equipeOrchestree && !carteEchec
-        ? new SuiviEquipe(() => cumulEquipe(contentGenJobId))
+        ? new SuiviEquipe(
+            () => cumulEquipe(contentGenJobId),
+            Date.now,
+            rallongeBudgetUsd(dbJob.inputPayload),
+          )
         : undefined;
     // Plafond de 3,00 $ vérifié avant CHAQUE appel du routeur de ce job (générateur, réparation de
     // la réponse directe…). Retirée en sortie du traitement (finally plus bas).
@@ -1891,6 +1934,20 @@ async function processJobInterne(
       await addQualityLoopSpend(depenseUsd, contentGenJobId);
     };
     compterDepenseRepriseAnnulation = compterDepenseReprise;
+    // Budget de l'article atteint : jamais `cancelled`. Avec un texte, relecture ; sinon attente
+    // d'une rallonge (aucun balayage ne reprend `needs_review`). Une seule alerte.
+    const attendreBudgetArticle = async (
+      detail: string,
+      sortie?: Prisma.InputJsonValue,
+    ): Promise<void> => {
+      leverSiDelaiDepasse(contentGenJobId);
+      await leverSiAnnule(contentGenJobId, jeton);
+      await mettreEnAttenteBudget(contentGenJobId, jeton, dbJob.inputPayload, {
+        detail,
+        avecTexte: reprise || aUnTexte(dbJob.outputJsonRaw),
+        sortie,
+      });
+    };
     // Erreur avant la fin d'une étape de l'équipe : le journal est écrit AVANT l'échec du job
     // (le catch commun ne touche pas à `outputJsonRaw`), puis l'erreur repart telle quelle.
     const journaliserPuisRelancer = async (err: unknown): Promise<never> => {
@@ -1962,18 +2019,21 @@ async function processJobInterne(
         );
         leverSiDelaiDepasse(contentGenJobId);
         await leverSiAnnule(contentGenJobId, jeton);
+        if (avant.issue === "plafond") {
+          await attendreBudgetArticle(avant.raison, sortieArretFinal(journal));
+          await compterDepenseReprise();
+          if (!reprise) await libererVerrouMotCle();
+          return;
+        }
         await ecrireSiProprietaire(contentGenJobId, jeton, {
           // Reprise de la boucle qualité : l'article existe déjà, on le garde pour la relecture.
-          status:
-            reprise && (avant.issue === "relecture_humaine" || avant.issue === "plafond")
-              ? "needs_review"
-              : "cancelled",
+          status: reprise && avant.issue === "relecture_humaine" ? "needs_review" : "cancelled",
           errorMessage: `Équipe éditoriale (${avant.issue}) : ${avant.raison}`.slice(0, 1000),
           completedAt: new Date(),
           outputJsonRaw: sortieArretFinal(journal),
         });
         await compterDepenseReprise();
-        if (reprise && (avant.issue === "relecture_humaine" || avant.issue === "plafond")) {
+        if (reprise && avant.issue === "relecture_humaine") {
           if (!(await rendreFicheALaRelecture(contentGenJobId).catch(() => false))) {
             await prisma.reviewQueue
               .create({ data: { jobId: contentGenJobId, status: "pending" } })
@@ -2206,26 +2266,9 @@ async function processJobInterne(
         await logStep(contentGenJobId, "validation", `Équipe éditoriale : ${premiere.arret}`, {
           issue: "plafond",
         });
-        leverSiDelaiDepasse(contentGenJobId);
-        await leverSiAnnule(contentGenJobId, jeton);
-        await ecrireSiProprietaire(contentGenJobId, jeton, {
-          // Reprise de la boucle qualité : l'article existe déjà, on le garde pour la relecture.
-          status: reprise ? "needs_review" : "cancelled",
-          errorMessage: `Équipe éditoriale (plafond) : ${premiere.arret}`.slice(0, 1000),
-          completedAt: new Date(),
-          outputJsonRaw: sortieArretFinal(journal),
-        });
-        await inscrireCoutJobAnnule(contentGenJobId, jeton);
+        await attendreBudgetArticle(premiere.arret, sortieArretFinal(journal));
         await compterDepenseReprise();
-        if (reprise) {
-          if (!(await rendreFicheALaRelecture(contentGenJobId).catch(() => false))) {
-            await prisma.reviewQueue
-              .create({ data: { jobId: contentGenJobId, status: "pending" } })
-              .catch(() => undefined);
-          }
-        } else {
-          await libererVerrouMotCle();
-        }
+        if (!reprise) await libererVerrouMotCle();
         return;
       }
       output = premiere.output;
@@ -2255,37 +2298,14 @@ async function processJobInterne(
             // AUD-L5b-4 — vérification web active : ses réservations ne mangent pas le budget de
             // rédaction. Éteinte : le cumul d'avant.
             verificationWebActive(contentType) ? coutHorsVerificationWebJobUsd : coutCumuleJobUsd,
-            plafondJobUsd(process.env, plancherUsd),
+            plafondJobUsd(process.env, plancherUsd) + rallongeBudgetUsd(dbJob.inputPayload),
           );
         } catch (err) {
           if (!(err instanceof BudgetJobEpuiseError)) throw err;
           // Dépassement : jamais d'erreur (relancée, elle écraserait le job en `failed`).
-          // Reprise de la boucle qualité : l'article existe, on le garde en relecture.
-          // Sinon : annulé, verrou du mot-clé libéré.
           await logStep(contentGenJobId, "validation", err.message, { issue: "plafond_job" });
-          leverSiDelaiDepasse(contentGenJobId);
-          await leverSiAnnule(contentGenJobId, jeton);
-          await ecrireSiProprietaire(contentGenJobId, jeton, {
-            status: reprise ? "needs_review" : "cancelled",
-            errorMessage: err.message.slice(0, 1000),
-            completedAt: new Date(),
-          });
-          await inscrireCoutJobAnnule(contentGenJobId, jeton);
-          if (reprise) {
-            if (!(await rendreFicheALaRelecture(contentGenJobId).catch(() => false))) {
-              await creerFicheRelecture(
-                prisma,
-                contentGenJobId,
-                { status: "pending" },
-                (message, e) =>
-                  logStepError(contentGenJobId, "error", message, {
-                    error_name: e instanceof Error ? e.name : "Unknown",
-                  }),
-              );
-            }
-          } else {
-            await libererVerrouMotCle();
-          }
+          await attendreBudgetArticle(err.message);
+          if (!reprise) await libererVerrouMotCle();
           return;
         }
         output = await genererArticle();
@@ -3712,6 +3732,10 @@ async function processJobInterne(
     // `porte_…` périmée (régénération conforme après « Demander des modifications »).
     const codePorteGeneration = codePorteControleGeneration(barrieresRelecture);
     if (!codePorteGeneration) await purgerMessagePorteObsolete(contentGenJobId);
+    const retenuPourBudget =
+      !!journalEquipe &&
+      (journalEquipe.issue === "plafond" ||
+        barrieresEquipe.some((b) => /plafond de coût par article/i.test(JSON.stringify(b))));
     await ecrireSiProprietaire(contentGenJobId, jeton, {
       status: nextStatus,
       completedAt: nextStatus === "quality_improving" ? null : new Date(),
@@ -3725,8 +3749,15 @@ async function processJobInterne(
       tokensOutput: output.totalTokens,
       costUsd: depenseExecutionUsd,
       outputJsonRaw: persistedOutput as never,
-      ...(codePorteGeneration ? { errorMessage: codePorteGeneration } : {}),
+      ...(codePorteGeneration
+        ? { errorMessage: codePorteGeneration }
+        : retenuPourBudget
+          ? { errorMessage: motifAttenteBudget(true, journalEquipe?.raison ?? "équipe éditoriale") }
+          : {}),
     });
+    if (retenuPourBudget) {
+      await signalerBudgetArticle(contentGenJobId, dbJob.inputPayload, true);
+    }
     // La sortie finale est en base : un échec plus loin ne la remplace jamais par le brouillon.
     texteChaineEcrit = true;
     await logStep(contentGenJobId, "validation", `Job persisted to ${nextStatus}`, {
@@ -3978,6 +4009,36 @@ async function processJobInterne(
         throw err;
       }
       await compterDepenseArret().catch(() => undefined);
+      return;
+    }
+    // Budget de CET article atteint en cours de route (registre, routeur, équipe) : ni `failed` ni
+    // `cancelled`, aucune relance BullMQ. Le texte déjà écrit est gardé.
+    if (estErreurBudgetArticle(err)) {
+      const detail = err instanceof Error ? err.message : String(err);
+      if (sortieEcrite !== undefined) {
+        await sauvegarderBrouillon(
+          prisma,
+          contentGenJobId,
+          sortieEcrite,
+          contexteBrouillon ?? {},
+          jeton,
+          { ...clesPhotoDuBrouillon(photoBrouillon), ...clesVerificationPayee() },
+        );
+      }
+      await logStep(contentGenJobId, "validation", detail, { issue: "plafond_job" }).catch(
+        () => undefined,
+      );
+      try {
+        await mettreEnAttenteBudget(contentGenJobId, jeton, dbJob.inputPayload, {
+          detail,
+          avecTexte: sortieEcrite !== undefined || aUnTexte(dbJob.outputJsonRaw),
+        });
+      } catch (e) {
+        if (e instanceof JobAnnuleError) return;
+        throw e;
+      }
+      await compterDepenseArret().catch(() => undefined);
+      if (relacherVerrouMotCle) await relacherVerrouMotCle().catch(() => undefined);
       return;
     }
     // R3 — plafond du jour ou du mois atteint (Claude, réserve Qualiopi, plafond mensuel d'un

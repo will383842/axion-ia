@@ -16,6 +16,7 @@ vi.mock("@/server/actions/content-gen/jobs", () => ({
   retryJob: m.retryJob,
   cancelJob: m.cancelJob,
 }));
+vi.mock("@/server/actions/content-gen/jobs-rallonge", () => ({ accorderRallongeBudget: vi.fn() }));
 vi.mock("@/server/actions/content-gen/templates", () => ({ listTemplates: async () => [] }));
 vi.mock("@/components/admin/content-gen/JobLogStream", () => ({ JobLogStream: () => null }));
 vi.mock("@/components/admin/content-gen/JobsLiveStream", () => ({ JobsLiveStream: () => null }));
@@ -194,5 +195,25 @@ describe("détail d'une génération", () => {
     const html = detail({ status: "running" });
     expect(html).toContain("Annuler");
     expect(html).toContain('data-confirm="Annuler cette génération ?"');
+  });
+});
+
+describe("article arrêté par son budget", () => {
+  const attente = {
+    status: "needs_review",
+    errorMessage: "Budget de l'article atteint. Aucune nouvelle dépense sans votre accord.",
+  };
+
+  it("propose de continuer, avec le coût, et dit qu'il attend", () => {
+    const html = detail(attente);
+    expect(html).toContain("Continuer cet article (3 $ de plus au maximum)");
+    expect(html).toContain('data-confirm="Continuer cet article ?');
+    expect(html).toContain("En attente de budget");
+  });
+
+  it("aucun bouton pour un article ordinaire à relire", () => {
+    expect(detail({ status: "needs_review", errorMessage: null })).not.toContain(
+      "Continuer cet article",
+    );
   });
 });

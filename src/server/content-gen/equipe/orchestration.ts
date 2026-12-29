@@ -90,6 +90,8 @@ export class SuiviEquipe {
   constructor(
     private readonly lireCoutJob: () => Promise<number>,
     private readonly horloge: () => number = Date.now,
+    /** Rallonge accordée à la main à cet article : le plafond monte d'autant. */
+    private readonly rallongeUsd = 0,
   ) {}
 
   nouvellePasse(): void {
@@ -109,8 +111,9 @@ export class SuiviEquipe {
   /** Vérifie le plafond AVANT un appel payant. Lève `PlafondJobAtteint` (lecture en échec = lève aussi). */
   async verifierPlafond(avantRole: string): Promise<number> {
     const cout = await this.coutCourant();
-    if (cout >= PLAFOND_JOB_USD) throw new PlafondJobAtteint(cout, avantRole);
-    return cout;
+    if (cout >= PLAFOND_JOB_USD + this.rallongeUsd) throw new PlafondJobAtteint(cout, avantRole);
+    // Rendu hors rallonge : le rédacteur en chef compare à son plafond fixe.
+    return Math.max(0, cout - this.rallongeUsd);
   }
 
   /** Coût rendu par un rôle dont l'appel n'écrit pas au registre (rédacteur en chef). */
@@ -183,7 +186,7 @@ export class SuiviEquipe {
       ...(raison ? { raison: raison.slice(0, 500) } : {}),
       renvois,
       coutTotalUsd,
-      plafondUsd: PLAFOND_JOB_USD,
+      plafondUsd: PLAFOND_JOB_USD + this.rallongeUsd,
       entrees: [...this.entrees],
     };
   }

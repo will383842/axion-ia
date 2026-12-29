@@ -18,6 +18,8 @@ import { PanneauVerificationWeb } from "./PanneauVerificationWeb";
 import { JobLogStream } from "@/components/admin/content-gen/JobLogStream";
 import { JobsLiveStream } from "@/components/admin/content-gen/JobsLiveStream";
 import { cancelJob, retryJob } from "@/server/actions/content-gen/jobs";
+import { accorderRallongeBudget } from "@/server/actions/content-gen/jobs-rallonge";
+import { estAttenteBudget, peutContinuerArticle } from "@/server/content-gen/queue/budget-article";
 import { FormulaireAvecRefus } from "@/components/admin/content-gen/FormulaireAvecRefus";
 import { ConfirmSubmitButton } from "@/components/admin/ui/ConfirmSubmitButton";
 import type { ResultatAction } from "@/server/actions/content-gen/_roles";
@@ -135,6 +137,13 @@ export function JobDetailV2({ job, adminPrefix, dejaLancee = false }: Props): Re
     return cancelJob(job.id);
   }
 
+  async function continuer(_etat: ResultatAction | null): Promise<ResultatAction> {
+    "use server";
+    return accorderRallongeBudget(job.id);
+  }
+
+  const enAttenteBudget = job.status === "needs_review" && estAttenteBudget(job.errorMessage);
+
   const isRunning =
     job.status === "running" ||
     job.status === "queued" ||
@@ -142,7 +151,7 @@ export function JobDetailV2({ job, adminPrefix, dejaLancee = false }: Props): Re
     job.status === "generating_image" ||
     job.status === "quality_improving";
   // Même règle que `cancelJob` : tout sauf publié ou annulé ; un échec relançable se laisse arrêter.
-  const peutAnnuler = isRunning || job.status === "failed";
+  const peutAnnuler = isRunning || job.status === "failed" || enAttenteBudget;
 
   // Fix 2026-08-15 (audit e2e, E8) — les jobs en quarantaine n'avaient AUCUNE
   // issue : le bouton « Rejouer » n'apparaissait que pour failed/cancelled, la
@@ -173,7 +182,17 @@ export function JobDetailV2({ job, adminPrefix, dejaLancee = false }: Props): Re
         title={`Job ${job.id.slice(0, 12)}…`}
         description={`${contentTypeLabelFr(job.contentType)} · ${jobStatusLabelFr(job.status)} · créé ${formatDateFr(job.createdAt)}`}
         actions={
-          <div className="flex gap-[var(--space-admin-3)]">
+          <div className="flex flex-wrap gap-[var(--space-admin-3)]">
+            {peutContinuerArticle(job) ? (
+              <FormulaireAvecRefus action={continuer}>
+                <ConfirmSubmitButton
+                  className="admin-button h-auto max-w-full whitespace-normal"
+                  confirmMessage="Continuer cet article ? Jusqu'à 3 $ de plus pourront être dépensés, au maximum."
+                >
+                  Continuer cet article (3 $ de plus au maximum)
+                </ConfirmSubmitButton>
+              </FormulaireAvecRefus>
+            ) : null}
             {isRetryable ? (
               <FormulaireAvecRefus action={retry}>
                 <ConfirmSubmitButton
@@ -335,7 +354,7 @@ export function JobDetailV2({ job, adminPrefix, dejaLancee = false }: Props): Re
 
       {job.errorMessage ? (
         <AdminCard className="mb-[var(--space-admin-5)] border-l-4 border-l-[color:var(--color-admin-destructive)]">
-          <h2 className="admin-h2">Erreur</h2>
+          <h2 className="admin-h2">{enAttenteBudget ? "En attente de budget" : "Erreur"}</h2>
           <pre className="text-[length:var(--text-admin-sm)] whitespace-pre-wrap">
             {job.errorMessage}
           </pre>

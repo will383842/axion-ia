@@ -42,6 +42,8 @@ const h = vi.hoisted(() => {
     coutParEcriture: 0,
     /** Plafond Claude du jour atteint juste après la vérification finale. */
     plafondJourApresVerification: false,
+    /** Le registre refuse l'appel : plafond du job atteint. */
+    refusJob: false,
     /** L'article vient de la chaîne éditoriale. */
     chaine: false,
   };
@@ -218,6 +220,12 @@ vi.mock("@/server/content-gen/generators", async () => {
           () => "ok",
           (e: Error) => `refus : ${e.message}`,
         );
+        if (h.state.refusJob) {
+          throw Object.assign(new Error("Plafond du job atteint"), {
+            name: "BlogClaudeRefusError",
+            code: "plafond_job",
+          });
+        }
         h.state.cout += h.state.coutParEcriture;
         if (h.state.generateur === "ok") return { ...h.articleTest };
         throw Object.assign(new Error("STOP-TEST"), { entree: input });
@@ -242,6 +250,10 @@ vi.mock("@/server/content-gen/shared/content-gen-alerts", () => ({
   alertKbNotReady: vi.fn(),
   alertBatchFail: vi.fn(),
   alertNewReview: vi.fn(),
+}));
+const alerteBudget = vi.hoisted(() => vi.fn(async (_j: string, _c: unknown, _t: boolean) => {}));
+vi.mock("@/server/content-gen/queue/budget-article-alerte", () => ({
+  signalerBudgetArticle: alerteBudget,
 }));
 vi.mock("@/server/queue/lib/sentry-worker", () => ({ captureWorkerError: vi.fn() }));
 vi.mock("./../content-quality-improver-worker", () => ({
@@ -363,6 +375,7 @@ beforeEach(() => {
   h.state.annuleApresVerification = false;
   h.state.coutParEcriture = 0;
   h.state.plafondJourApresVerification = false;
+  h.state.refusJob = false;
   h.state.chaine = false;
   vi.mocked(addQualityLoopSpend).mockClear();
   h.prisma.contentGenJob.findUnique.mockResolvedValue({
@@ -415,7 +428,8 @@ describe("worker content-gen : équipe éditoriale allumée", () => {
     h.state.depasseDepuis = 3;
     await lancer();
     expect(h.ordre).toEqual(["strateg", "gardien"]);
-    const maj = miseAJours().find((m) => m.data["status"] === "cancelled");
+    // Budget de l'article : il attend une rallonge, il n'est jamais annulé.
+    const maj = miseAJours().find((m) => m.data["status"] === "needs_review");
     expect(maj).toBeDefined();
     const journal = (
       maj!.data["outputJsonRaw"] as { equipe: { issue: string; entrees: Array<{ role: string }> } }
@@ -1094,7 +1108,7 @@ describe("worker content-gen : vérification finale payée, puis job relancé", 
       h.state.appelsCout = 0;
       h.state.depasseDepuis = depasseDepuis;
       await lancer();
-      const arret = miseAJours().find((m) => m.data["status"] === "cancelled");
+      const arret = miseAJours().find((m) => m.data["status"] === "needs_review");
       expect(arret).toBeDefined();
       const { [CLE]: _m, ...reste } = JSON.parse(JSON.stringify(brouillon));
       void _m;
@@ -1124,5 +1138,49 @@ describe("worker content-gen : vérification finale payée, puis job relancé", 
     await lancer().catch(() => undefined);
     const ecrit = miseAJours().find((m) => m.data["outputJsonRaw"])!;
     expect(ecrit.data["outputJsonRaw"]).toHaveProperty(CLE, MEMOIRE);
+  });
+});
+
+describe("worker content-gen : budget de l'article atteint, jamais d'annulation", () => {
+  const statuts = () => miseAJours().map((m) => m.data["status"]);
+  const attente = () => miseAJours().find((m) => m.data["status"] === "needs_review")!;
+  beforeEach(() => {
+    alerteBudget.mockClear();
+    h.prisma.reviewQueue.create.mockClear();
+  });
+
+  it.each([
+    ["équipe éteinte", "false"],
+    ["équipe allumée", "true"],
+  ])("sans texte (%s) : en attente avec motif, aucune fiche, une alerte", async (_n, equipe) => {
+    process.env["CONTENT_EQUIPE_EDITORIALE"] = equipe;
+    h.state.cout = 1000;
+    await lancer();
+    expect(statuts()).not.toContain("cancelled");
+    expect(String(attente().data["errorMessage"])).toContain("Budget de l'article atteint");
+    expect(h.ordre).not.toContain("generateur");
+    expect(h.prisma.reviewQueue.create).not.toHaveBeenCalled();
+    expect(alerteBudget).toHaveBeenCalledTimes(1);
+    expect(alerteBudget.mock.calls[0]![2]).toBe(false);
+  });
+
+  it("avec texte (équipe éteinte) : relecture avec fiche, alerte « avec texte »", async () => {
+    process.env["CONTENT_EQUIPE_EDITORIALE"] = "false";
+    await jobEnReprise();
+    h.prisma.reviewQueue.updateMany.mockReset().mockResolvedValue({ count: 0 });
+    h.state.cout = 1000;
+    await lancer();
+    expect(statuts()).not.toContain("cancelled");
+    expect(h.prisma.reviewQueue.create).toHaveBeenCalledTimes(1);
+    expect(alerteBudget.mock.calls[0]![2]).toBe(true);
+  });
+
+  it("refus « plafond_job » en pleine écriture : en attente, jamais failed", async () => {
+    process.env["CONTENT_EQUIPE_EDITORIALE"] = "false";
+    h.state.refusJob = true;
+    await lancer();
+    expect(statuts()).not.toContain("failed");
+    expect(statuts()).not.toContain("cancelled");
+    expect(String(attente().data["errorMessage"])).toContain("Budget de l'article atteint");
   });
 });

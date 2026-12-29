@@ -665,3 +665,20 @@ export async function alertActualiteRecopiee(jobId: string, libelle: string): Pr
     // best-effort
   }
 }
+
+/** Budget d'un article atteint : il attend (ou part en relecture avec son texte). `true` si parti. */
+export async function alertBudgetArticle(jobId: string, avecTexte: boolean): Promise<boolean> {
+  try {
+    return await sendTelegram({
+      tag: "MONITORING",
+      body:
+        `*[⏸️ BUDGET D'UN ARTICLE]* le budget de cet article est atteint. ` +
+        (avecTexte
+          ? "Son texte est en relecture.\n"
+          : "Il attend votre décision : rien n'est dépensé.\n") +
+        `→ ${adminUrl(`/jobs/${jobId}`)}`,
+    });
+  } catch {
+    return false;
+  }
+}
