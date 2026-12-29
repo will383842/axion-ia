@@ -76,6 +76,8 @@ import { revoquerTokensDocument } from "../../../src/server/qualiopi/documents/s
 import { generateDocument } from "../../../src/server/qualiopi/documents/documents-service";
 import { acceptDevisAction, declineDevisAction } from "../../../src/server/actions/qualiopi/devis";
 import { annulerDocumentAction } from "../../../src/server/actions/qualiopi/documents";
+import { prolongerValiditeDevisAction } from "../../../src/server/actions/qualiopi/devis-prolonger-validite";
+import { enAttente } from "../../../src/server/qualiopi/documents/signature/pieces-en-attente";
 import { formationCronsHandler } from "../../../src/server/queue/workers/qualiopi-formation-crons-worker";
 
 const db = new PrismaClient();
@@ -293,6 +295,10 @@ describe("D1 : une pièce remplacée ne se signe plus", () => {
     expect(await signer(jeu)).toMatchObject({ ok: false, raison: "piece_remplacee" });
     expect(await contresigner(jeu)).toMatchObject({ ok: false, raison: "piece_remplacee" });
     expect(await signatures(jeu)).toBe(0);
+    // Refusée AVANT tout envoi d'image : rien à nettoyer.
+    expect(h.imagesSupprimees).toHaveLength(0);
+    // Et elle sort de la liste des pièces à signer.
+    expect(enAttente()).toMatchObject({ remplaceeParNumero: null });
   });
 
   it("la rectification révoque les liens de l'ancienne pièce, avec le numéro de la neuve", async () => {
@@ -493,6 +499,21 @@ describe("D2 : le geste attend la signature en cours, puis relit", () => {
     expect((await db.devis.findUniqueOrThrow({ where: { id: jeu.devisId! } })).statut).toBe(
       "envoye",
     );
+  });
+
+  it("prolongation de validité : refusée à son tour, la date ne bouge pas", async () => {
+    const avant = new Date(Date.now() + 2 * JOUR);
+    const jeu = await creer("devis", { dateValidite: avant });
+    const s = signatureEnCours(jeu);
+    await s.pret;
+    const dans = new Date(Date.now() + 20 * JOUR).toISOString().slice(0, 10);
+    const g = prolongerValiditeDevisAction({ devisId: jeu.devisId!, nouvelleDate: dans });
+    expect(await resteEnAttente(g)).toBe(true);
+    s.valider();
+    await s.resultat;
+    expect(await g).toHaveProperty("error");
+    const d = await db.devis.findUniqueOrThrow({ where: { id: jeu.devisId! } });
+    expect(d.dateValidite.getTime()).toBe(avant.getTime());
   });
 
   it("annulation par un rôle sans ce pouvoir : la signature recomptée la refuse", async () => {
