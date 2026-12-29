@@ -1,41 +1,36 @@
 import type { ReactNode } from "react";
 
-import { LienDiscret, MAILTO_CONTACT } from "../../_communs/LienDiscret";
+import { MAILTO_CONTACT } from "../../_communs/LienDiscret";
 import { TEXTES_ACCES } from "../../_communs/textes-acces";
-import { Coquille } from "../../Coquille";
 import { BoutonPrincipal } from "../blocs/BoutonPrincipal";
-import { Carte } from "../blocs/Carte";
+import { Porte } from "../blocs/dessins";
+import { Bandeau } from "../dernieres/Bandeau";
+import { CadreSeul } from "../dernieres/CadreSeul";
 
-/** Coquille d'un écran d'accès : un titre, une phrase de 18 px, puis les actions. Serveur. */
+/** Un écran d'accès au dessin des maquettes : la marque, un bandeau foncé (titre, phrase, actions) et une porte. */
 export function EcranAcces({
   titre,
   phrase,
   children,
-  integre = false,
 }: {
   titre: string;
   phrase?: string;
   children?: ReactNode;
-  /** Vrai : l'écran est posé dans une page qui a déjà sa coquille (pas de second bandeau). */
-  integre?: boolean;
 }) {
-  const carte = (
-    <Carte className="mt-4 p-6 sm:p-8">
-      <h1 className="text-fg text-[28px] leading-tight font-extrabold sm:text-[36px]">{titre}</h1>
-      {phrase ? <p className="text-fg-soft mt-3 text-[18px] leading-relaxed">{phrase}</p> : null}
-      <div className="mt-6 flex flex-col gap-3">{children}</div>
-    </Carte>
+  return (
+    <CadreSeul>
+      <Bandeau titre={titre} dessin={<Porte />}>
+        {phrase ? <p>{phrase}</p> : null}
+        <div className="sb-actions">{children}</div>
+      </Bandeau>
+    </CadreSeul>
   );
-  return integre ? carte : <Coquille>{carte}</Coquille>;
 }
 
-/** Action secondaire : bord brique, 56 px de haut. Un lien. */
+/** Action secondaire, sur le bandeau foncé. Un lien. */
 export function BoutonSecondaire({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <a
-      href={href}
-      className="border-terracotta text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[56px] items-center justify-center rounded-xl border-2 px-6 text-[18px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
-    >
+    <a href={href} className="sb-bouton" data-ton="bord">
       {children}
     </a>
   );
@@ -46,8 +41,10 @@ export function LienMalForme() {
   const t = TEXTES_ACCES.malForme;
   return (
     <EcranAcces titre={t.titre} phrase={t.phrase}>
-      <BoutonPrincipal href="/apporteur/dossier/retrouver">{t.retrouver}</BoutonPrincipal>
-      <LienDiscret href={MAILTO_CONTACT}>{TEXTES_ACCES.nousEcrire}</LienDiscret>
+      <BoutonPrincipal href="/apporteur/dossier/retrouver" variante="safran">
+        {t.retrouver}
+      </BoutonPrincipal>
+      <BoutonSecondaire href={MAILTO_CONTACT}>{TEXTES_ACCES.nousEcrire}</BoutonSecondaire>
     </EcranAcces>
   );
 }

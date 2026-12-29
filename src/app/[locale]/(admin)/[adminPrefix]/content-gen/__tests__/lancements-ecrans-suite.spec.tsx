@@ -16,6 +16,7 @@ vi.mock("@/server/actions/content-gen/geo", () => ({}));
 vi.mock("@/server/actions/content-gen/templates", () => ({}));
 vi.mock("@/server/actions/content-gen/template-versions", () => ({}));
 vi.mock("@/server/actions/content-gen/jobs", () => ({}));
+vi.mock("@/server/actions/content-gen/jobs-rallonge", () => ({}));
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock("@/components/admin/content-gen/JobLogStream", () => ({ JobLogStream: () => null }));
