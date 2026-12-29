@@ -1,0 +1,258 @@
+/*
+ * Nouveau dessin de la console apporteurs (lot 6-H1), d'après `maquettes-console-2-jugee`.
+ * Tout est rangé sous `.console-dessin` (ou ses tiroirs `.console-tiroir`) : sans le réglage,
+ * aucune page ne porte ces classes et rien ne change à l'écran. Couleurs de la charte, arrondis
+ * de 12 px (§ 13.8), aucun bleu.
+ */
+.console-dessin {
+  --cd-brique: #b23f16;
+  --cd-brique-fonce: #8c3010;
+  --cd-brique-clair: #eb8560;
+  --cd-brique-doux: #f5e3d8;
+  --cd-ambre: #ffb000;
+  --cd-ambre-doux: #fbeccb;
+  --cd-vert: #1c5b38;
+  --cd-vert-doux: #d9ecdf;
+  --cd-sable: #f0e9da;
+  --cd-trait: #e6dcc4;
+  --cd-controle: #7a6a5c;
+  --cd-texte: #1a1815;
+  --cd-doux: #524b41;
+  --cd-ivoire: #faf8f3;
+  --cd-mocha: #2a2520;
+
+  --color-admin-accent: #b23f16;
+  --color-admin-accent-strong: #8c3010;
+  --color-admin-accent-track: #f5e3d8;
+  --color-admin-ring: color-mix(in srgb, #b23f16 55%, transparent);
+  --color-admin-fg: #1a1815;
+  --color-admin-fg-soft: #524b41;
+  --color-admin-fg-muted: #5a4f44;
+  --color-admin-border: #e6dcc4;
+  --color-admin-border-strong: #7a6a5c;
+  --color-admin-control-border: #7a6a5c;
+  --color-admin-ghost-border: #7a6a5c;
+  --color-admin-paper-alt: #faf8f3;
+  --color-admin-surface-hover: #f0e9da;
+  --color-admin-surface-sunken: #f0e9da;
+  --color-admin-success: #1c5b38;
+  --color-admin-success-soft: #d9ecdf;
+  --color-admin-success-fg: #1c5b38;
+  /* Sert aussi de couleur de TEXTE dans les écrans : ocre foncé (charte), le safran y est illisible. */
+  --color-admin-warning: #7d4a0a;
+  --color-admin-warning-soft: #fbeccb;
+  --color-admin-warning-fg: #1a1815;
+  --color-admin-destructive: #b23f16;
+  --color-admin-destructive-soft: #f5e3d8;
+  --color-admin-destructive-fg: #8c3010;
+  --color-admin-neutral: #5a4f44;
+  --color-admin-neutral-soft: #f0e9da;
+  --radius-admin-md: 12px;
+  --radius-admin-lg: 12px;
+  --radius-admin-xl: 12px;
+  --radius-carte: 12px;
+  --shadow-admin-1: 0 2px 4px rgb(42 37 32 / 0.06), 0 10px 26px rgb(42 37 32 / 0.08);
+  color: var(--color-admin-fg);
+  font-variant-numeric: tabular-nums;
+}
+.admin-layout-v2 .admin-main.admin-main:has(.console-dessin) {
+  padding: 24px 16px 48px;
+}
+@media (max-width: 639.98px) {
+  .admin-layout-v2 .admin-main.admin-main:has(.console-dessin) {
+    padding: 12px 16px 40px;
+  }
+}
+/* Un seul fond et une seule marge : le fil, les onglets et la page s'alignent, comme la maquette. */
+.console-dessin > * {
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-inline: 0;
+}
+/* « Candidats » vit dans la page des contacts, qui pose déjà une marge. */
+.admin-page-shell:has(> .console-dessin) {
+  padding: 0;
+}
+.console-dessin nav.mx-auto {
+  padding-inline: 0;
+}
+.console-dessin nav.mx-auto:last-of-type {
+  margin-bottom: 16px;
+}
+.console-dessin > .admin-page-shell:nth-of-type(n) {
+  padding-block: 0;
+  background-color: transparent;
+}
+.console-dessin .admin-page-header {
+  margin-bottom: 16px;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+/* Dans une liste, un seul bouton plein : celui de la première ligne. */
+.console-dessin .un-seul-plein > li:nth-child(n + 2) .admin-button:not(dialog *) {
+  background: #fff;
+  color: var(--cd-texte);
+  border-color: var(--cd-controle);
+  box-shadow: none;
+}
+/* Dans la couche `base`, comme la maquette : une classe utilitaire (`min-w-*`, taille) l'emporte. */
+@layer base {
+  .console-dessin * {
+    min-width: 0;
+  }
+  /* Une rangée qui défile garde la largeur de ses onglets, sinon leurs textes se superposent. */
+  .console-dessin .overflow-x-auto > * {
+    min-width: auto;
+  }
+  .console-dessin h2 {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+}
+/* Les fonds alternés de la peau V10 ne s'appliquent pas aux cartes du nouveau dessin. */
+.console-dessin > section.carte:nth-of-type(n) {
+  background-color: #fff;
+}
+.console-dessin .carte {
+  background: #fff;
+  border: 1px solid var(--cd-trait);
+  border-radius: var(--radius-carte);
+  box-shadow: var(--shadow-admin-1);
+}
+.console-dessin .grand {
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.console-dessin .doux {
+  color: var(--cd-doux);
+  font-size: 15px;
+}
+.console-dessin summary {
+  cursor: pointer;
+}
+/* La flèche du navigateur ne disparaît que là où `Repli` pose la sienne. */
+.console-dessin .carte > summary {
+  list-style: none;
+}
+.console-dessin .carte > summary::-webkit-details-marker {
+  display: none;
+}
+.console-dessin :is(a, button, summary):focus-visible,
+.console-tiroir :is(a, button, summary):focus-visible {
+  outline: 3px solid var(--cd-brique, #b23f16);
+  outline-offset: 2px;
+}
+.console-dessin .touche {
+  transition:
+    box-shadow 0.16s,
+    transform 0.16s,
+    border-color 0.16s;
+}
+.console-dessin :is(a, button).touche:hover {
+  border-color: var(--cd-brique);
+  transform: translateY(-1px);
+}
+.console-dessin .monte {
+  transform-origin: bottom;
+  animation: console-monte 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes console-monte {
+  from {
+    transform: scaleY(0);
+  }
+}
+.console-dessin .hachure {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--cd-brique) 0 4px,
+    var(--cd-brique-doux) 4px 9px
+  );
+}
+.console-dessin .attend {
+  background: linear-gradient(90deg, var(--cd-sable), var(--cd-ivoire), var(--cd-sable));
+  background-size: 200% 100%;
+  animation: console-attend 1.4s linear infinite;
+  border-radius: var(--radius-carte);
+}
+@keyframes console-attend {
+  to {
+    background-position: -200% 0;
+  }
+}
+.console-dessin .admin-badge-plein--warning {
+  background-color: var(--cd-ambre);
+  color: var(--cd-texte);
+}
+.console-dessin .admin-input {
+  min-height: 46px;
+  font-size: 16px;
+  background: #fff;
+  border: 1px solid var(--cd-controle);
+  border-radius: var(--radius-carte);
+}
+.console-dessin textarea.admin-input {
+  padding: 10px 12px;
+  min-height: 110px;
+  line-height: 1.45;
+}
+/* Le bouton discret garde un fond sable ; la teinte brique reste au geste qui retire ou refuse. */
+.console-dessin .admin-button-ghost:not(.admin-button-ghost-danger) {
+  background: var(--cd-sable);
+  color: var(--cd-texte);
+  border-color: var(--cd-controle);
+}
+.console-dessin .admin-button-ghost:not(.admin-button-ghost-danger):hover {
+  background: var(--cd-trait);
+}
+/* Tous les filtres se voient, sans faire glisser. */
+.console-dessin .admin-filter-tabs > div {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+.console-dessin .admin-filter-tabs a {
+  min-height: 44px;
+  min-width: 44px;
+  justify-content: center;
+}
+/* Dans un repli, un bouton au long texte passe à la ligne au lieu d'élargir la page (téléphone). */
+@media (max-width: 639.98px) {
+  .console-dessin details .admin-button-secondary {
+    max-width: 100%;
+    height: auto;
+    padding-block: 8px;
+    white-space: normal;
+  }
+}
+dialog.console-tiroir {
+  margin: 0 0 0 auto;
+  height: 100dvh;
+  max-height: none;
+  width: min(480px, 100vw);
+  max-width: none;
+  border: 0;
+  padding: 0;
+  background: var(--cd-ivoire, #faf8f3);
+  color: var(--cd-texte, #1a1815);
+}
+dialog.console-tiroir::backdrop {
+  background: rgb(20 16 14 / 0.55);
+}
+@media (max-width: 639.98px) {
+  dialog.console-tiroir {
+    margin: auto 0 0;
+    width: 100vw;
+    height: auto;
+    max-height: 94dvh;
+    border-radius: var(--radius-carte, 12px) var(--radius-carte, 12px) 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .console-dessin *,
+  .console-tiroir * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

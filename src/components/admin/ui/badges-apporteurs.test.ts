@@ -106,3 +106,25 @@ describe("accord au singulier", () => {
     expect(libelleElementsATraiter(2)).toBe("2 éléments à traiter");
   });
 });
+
+describe("pastille des primes (nouveau dessin)", () => {
+  const vide = { presentations: 0, pieces: 0, virements: 0 };
+
+  it("sans la clé ou à zéro : aucune pastille sur « Challenges et primes »", () => {
+    expect(badgeApporteurs(`${BASE}/apporteurs/challenges`, BASE, vide)).toBeNull();
+    expect(
+      badgeApporteurs(`${BASE}/apporteurs/challenges`, BASE, { ...vide, primes: 0 }),
+    ).toBeNull();
+  });
+
+  it("avec des primes : le nombre, accordé, sur cette seule entrée", () => {
+    const c = { ...vide, primes: 2 };
+    expect(badgeApporteurs(`${BASE}/apporteurs/challenges`, BASE, c)).toEqual({
+      count: 2,
+      tone: "warn",
+      label: "primes à valider",
+    });
+    expect(badgeApporteurs(`${BASE}/apporteurs/challenges/budget`, BASE, c)).toBeNull();
+    expect(badgeApporteurs(`${BASE}/apporteurs`, BASE, c)).toBeNull();
+  });
+});

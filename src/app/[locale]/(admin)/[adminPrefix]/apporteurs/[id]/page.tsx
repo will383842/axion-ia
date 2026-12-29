@@ -8,6 +8,7 @@
 // modifié ni ajouté ; l'ancien onglet « Réseau » est réparti (parrainage → Dossier, vigilance et solde
 // → Contrat) et son adresse redirigée. ÉTEINT (défaut), la fiche reste strictement celle de `main`.
 
+import { lireEcartes } from "@/server/crm-sync/reseau-apporteur";
 import { contratDejaSigne } from "@/features/apporteurs-reseau/contrat-deja-signe";
 import { libellePalierFormation } from "@/features/apporteurs-reseau/regles";
 import {
@@ -45,6 +46,9 @@ import {
 } from "@/features/apporteurs-reseau/page-equipe-console";
 import { BlocSyncCrm } from "@/components/admin/apporteurs/fiche/BlocSyncCrm";
 import { lireSuiviReseau, type SuiviReseau } from "@/server/crm-sync/suivi-reseau";
+import { lireEtapeRecue } from "@/server/crm-sync/bilan-etapes";
+import { LIBELLE_ETAPE_CRM } from "@/lib/commercial-application/etapes-crm";
+import { isCrmReseauEtapesConsoleEnabled } from "@/server/crm-sync/config";
 import { LienCrm } from "@/components/admin/apporteurs/fiche/LienCrm";
 import { lireLienCrm } from "@/server/crm-sync/lien-crm";
 import { BlocRendezVousCalendly } from "@/components/admin/apporteurs/fiche/BlocRendezVousCalendly";
@@ -359,13 +363,21 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
   // contrat signé ou terminé et sur le seul onglet qui les montre. `null` si le canal ou le lien est éteint.
   const montreCrm =
     (d.statut === "signe" || d.statut === "resilie") && onglet === (v10 ? "dossier" : "reseau");
-  const [retireAt, siret, photo, suiviCrm, lienCrm] = await Promise.all([
+  const [retireAt, siret, photo, suiviLu, lienCrm] = await Promise.all([
     retraitDe(d.id),
     siretDe(d.id),
     peutPhoto ? lirePhotoCourante(d.id).catch(() => null) : Promise.resolve(null),
     montreCrm ? lireSuiviReseau(d.id) : Promise.resolve(null),
     montreCrm ? lireLienCrm(d.id) : Promise.resolve(null),
   ]);
+  const etapeRecue =
+    suiviLu?.etat === "synchronise" && isCrmReseauEtapesConsoleEnabled()
+      ? await lireEtapeRecue(d.id, new Date())
+      : null;
+  const suiviCrm: SuiviReseau | null =
+    suiviLu?.etat === "synchronise" && etapeRecue
+      ? { ...suiviLu, etape: LIBELLE_ETAPE_CRM[etapeRecue] }
+      : suiviLu;
   // Dernière connexion (en-tête) : lue seulement pour qui a le droit. Jamais d'exception.
   const resumeCnx = voitConnexions ? await resumeConnexions(d.id) : null;
   const principale = actionPrincipale(d.statut, ficheHref);
@@ -374,6 +386,17 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
   const finEnCours =
     d.statut === "signe" ? await lireResiliationEnCours(d.id).catch(() => null) : null;
   const enPreavis = finEnCours?.preavis === true;
+  // Demande d'effacement sur un contrat en cours : le CRM le reçoit « suspendu ». Aucun droit ne change ici.
+  const effacementDemande =
+    d.statut === "signe" &&
+    (await lireEcartes([d.id])
+      .then((ecartes) => ecartes.has(d.id))
+      .catch(() => false));
+  // « Suspendu au CRM » ne se dit que si le CRM a déjà reçu la personne (canal allumé) : le « suspendu » part
+  // alors au passage suivant. Jamais reçue ou canal éteint : le CRM n'en sait rien.
+  const suiviEcarte = effacementDemande ? await lireSuiviReseau(d.id).catch(() => null) : null;
+  const suspenduAuCrm =
+    suiviEcarte?.etat === "synchronise" || suiviEcarte?.etat === "dernier_essai_echoue";
   const statutAffiche = enPreavis
     ? { libelle: LIBELLE_EN_PREAVIS, ton: "warning" as const }
     : {
@@ -518,6 +541,13 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
           {PHRASE_ESPACE_OUVERT}
         </p>
       ) : null}
+      {effacementDemande ? (
+        <p role="status" className="admin-alert admin-alert-error">
+          {suspenduAuCrm ? "Suspendu au CRM : demande" : "Demande"} d&apos;effacement en cours. Ses
+          droits sur ce site ne changent pas.
+        </p>
+      ) : null}
+
       {enTeteV10 ?? (
         <div className="flex flex-col gap-[var(--space-admin-4)] sm:flex-row sm:items-start">
           {voitPii ? (

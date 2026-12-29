@@ -82,6 +82,7 @@ vi.mock("@/lib/prisma", () => ({
         reglement: h.reglement,
       }),
     },
+    challengeMandatFacture: { findMany: async () => [] },
     challengePrime: { findMany: async () => h.primes },
     challengeAcceptation: { findMany: async () => h.accords },
     // Lot 5-D12 : ni complément ni ligne à ramener dans ces scénarios.

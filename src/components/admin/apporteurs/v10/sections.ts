@@ -1,5 +1,7 @@
 /**
  * Console V10 — les sections de la barre (liste fermée, maquette console v4.4, écran C-01).
+ * Avec `dessin` (réglage `APPORTEUR_CONSOLE_DESSIN_ENABLED`, lot 6-H1), la liste suit la maquette
+ * console 2 jugée ; les onglets des pages pas encore livrées restent cachés (`pages-livrees/`).
  *
  * Les adresses sont les adresses ACTUELLES du code : rien n'est déplacé, rien n'est inventé.
  * `chemin` est relatif à `/fr/<adminPrefix>`. Un test relit l'arborescence et refuse toute
@@ -10,6 +12,8 @@
  * onglets qui ne diffèrent que par `?onglet=` (liste des apporteurs) n'ont donc pas d'état actif
  * ici ; la page porte déjà ses propres onglets.
  */
+
+import type { PagesDuDessin } from "./pages-livrees";
 
 export interface PageBarre {
   cle: string;
@@ -30,6 +34,8 @@ export interface SectionBarre {
   pages: ReadonlyArray<PageBarre>;
   /** « Autres pages » : en bout de rangée. */
   autres: ReadonlyArray<PageBarre>;
+  /** Nouveau dessin : écran seul de sa section, sans barre d'onglets ni maillon répété. */
+  seule?: boolean;
 }
 
 export interface Resolution {
@@ -85,6 +91,13 @@ export function sectionsConsoleV10(o: {
   peutValiderPrime?: boolean;
   /** Récompenses en nature ouvertes (`challengesNatureActifs()`) : sans elles, la page est introuvable. */
   natureActive?: boolean;
+  /**
+   * Nouveau dessin : présent seulement quand le réglage est allumé. Absent = barre inchangée.
+   * Porte les pages neuves déjà livrées.
+   */
+  dessin?: PagesDuDessin;
+  /** Nouveau dessin : « Pages web » (fiches à valider), à qui lit les échanges. */
+  peutVoirPagesWeb?: boolean;
 }): ReadonlyArray<SectionBarre> {
   const pagesArgent: PageBarre[] = [
     { cle: "commissions", libelle: "Commissions", chemin: "/apporteurs/commissions" },
@@ -235,9 +248,81 @@ export function sectionsConsoleV10(o: {
       autres: [],
     });
   }
-  return o.rubriqueOuverte === false
-    ? sections.filter((s) => s.cle === "challenges" || s.cle === "pilotage")
+  const finales = o.dessin
+    ? [A_TRAITER_DU_DESSIN, ...sections].map((s) =>
+        sectionDuDessin(s, o.dessin!, {
+          pagesWeb: o.peutVoirPagesWeb === true,
+          // Les primes existent sans les niveaux : seul le droit de valider compte.
+          primes: o.peutValiderPrime === true && o.rubriqueOuverte !== false,
+        }),
+      )
     : sections;
+  return o.rubriqueOuverte === false
+    ? finales.filter((s) => s.cle === "challenges" || s.cle === "pilotage")
+    : finales;
+}
+
+/** « À traiter » n'appartient à aucune section : sans cette entrée, il s'affiche sous « Apporteurs ». */
+const A_TRAITER_DU_DESSIN: SectionBarre = {
+  cle: "a-traiter",
+  libelle: "À traiter",
+  pages: [{ cle: "a-traiter", libelle: "À traiter", chemin: "/apporteurs/a-traiter" }],
+  autres: [],
+};
+
+/** Les trois sections que la maquette console 2 range autrement. Les droits restent ceux d'avant. */
+function sectionDuDessin(
+  s: SectionBarre,
+  livrees: PagesDuDessin,
+  droits: { pagesWeb: boolean; primes: boolean },
+): SectionBarre {
+  if (s.cle === "a-traiter" || s.cle === "pilotage") return { ...s, seule: true };
+  const toutes = [...s.pages, ...s.autres];
+  const prendre = (...cles: string[]) => cles.flatMap((cle) => toutes.filter((p) => p.cle === cle));
+  if (s.cle === "apporteurs") {
+    // Un seul onglet « Apporteurs » : la page de liste porte déjà ses onglets d'état.
+    return {
+      ...s,
+      pages: [
+        { cle: "liste", libelle: "Apporteurs", chemin: "/apporteurs" },
+        ...(livrees.messages
+          ? [{ cle: "messages", libelle: "Messages", chemin: "/apporteurs/messages" }]
+          : []),
+        ...(livrees.avenants
+          ? [{ cle: "avenants", libelle: "Avenants", chemin: "/apporteurs/avenants" }]
+          : []),
+        ...(droits.pagesWeb
+          ? [{ cle: "pages-web", libelle: "Pages web", chemin: "/collaborateurs/a-valider" }]
+          : []),
+        ...prendre("photos"),
+      ],
+      autres: prendre("documents", "modeles", "reglages"),
+    };
+  }
+  if (s.cle === "argent") {
+    return {
+      ...s,
+      pages: [
+        ...(livrees.versement
+          ? [{ cle: "versement", libelle: "Versement du mois", chemin: "/apporteurs/versement" }]
+          : []),
+        ...prendre("commissions", "releves", "comptes"),
+      ],
+      autres: prendre("journal", "das2"),
+    };
+  }
+  if (s.cle === "challenges") {
+    const primes =
+      livrees.primes && droits.primes
+        ? [{ cle: "primes", libelle: "Primes à valider", chemin: "/apporteurs/challenges/primes" }]
+        : [];
+    return {
+      ...s,
+      pages: [...prendre("challenges"), ...primes, ...prendre("calendrier", "budget")],
+      autres: prendre("origine", "etat", "reglages-challenges", "gagnants"),
+    };
+  }
+  return s;
 }
 
 export function hrefDe(base: string, p: PageBarre): string {

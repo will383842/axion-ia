@@ -145,4 +145,30 @@ describe("CSS .admin-ton-apporteurs-v10", () => {
     expect(bloc).toMatch(/section:nth-of-type\(3n \+ 2\)\s*\{[^}]*--fond-section-sable/);
     expect(bloc).toMatch(/section:nth-of-type\(3n\)\s*\{[^}]*--fond-section-blanc/);
   });
+
+  it("nouveau dessin ÉTEINT ou mal saisi : la console V10 à l'octet près", async () => {
+    vi.stubEnv("APPORTEUR_CONSOLE_V10_ENABLED", "true");
+    const sans = await rendre();
+    for (const valeur of ["", "TRUE", "1", " true "]) {
+      vi.stubEnv("APPORTEUR_CONSOLE_DESSIN_ENABLED", valeur);
+      expect(await rendre()).toBe(sans);
+    }
+    expect(sans).not.toContain("console-dessin");
+  });
+
+  it("nouveau dessin seul, console V10 éteinte : sans effet", async () => {
+    vi.stubEnv("APPORTEUR_CONSOLE_V10_ENABLED", undefined as unknown as string);
+    const sans = await rendre();
+    vi.stubEnv("APPORTEUR_CONSOLE_DESSIN_ENABLED", "true");
+    expect(await rendre()).toBe(sans);
+  });
+
+  it("nouveau dessin ALLUMÉ : la peau neuve et la barre de la maquette", async () => {
+    vi.stubEnv("APPORTEUR_CONSOLE_V10_ENABLED", "true");
+    vi.stubEnv("APPORTEUR_CONSOLE_DESSIN_ENABLED", "true");
+    const html = await rendre();
+    expect(html).toContain("admin-ton-apporteurs-v10 console-dessin");
+    expect(html).not.toContain(">Sous contrat<");
+    expect(html).toContain('href="/fr/secret/collaborateurs/a-valider"');
+  });
 });

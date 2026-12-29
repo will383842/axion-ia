@@ -116,7 +116,10 @@ export function VueMesCommissions({
   vue,
   releves,
   sousContrat,
+  accord,
 }: {
+  /** Carte « faites la facture de ma prime », en tête ; absente : la page d'avant. */
+  accord?: React.ReactNode;
   dossier: { id: string; prenom: string };
   contexte: ContexteEspace;
   vue: EspaceCommissionsVue;
@@ -135,6 +138,7 @@ export function VueMesCommissions({
         {T.retour}
       </a>
       <p className="text-fg-soft mt-2 text-[17px]">{T.sousTitre}</p>
+      {accord}
 
       {gele || illisible || vue.virements.length > 0 ? (
         <section className="mt-6" aria-labelledby="virement">
