@@ -6,10 +6,46 @@ import Link from "next/link";
 import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
 import { Bandeau } from "@/components/admin/ui/console/Bandeau";
 import { Repli } from "@/components/admin/ui/console/Repli";
-import { CircleCheck, TriangleAlert } from "lucide-react";
+import {
+  CalendarClock,
+  CircleCheck,
+  Eye,
+  FileCheck2,
+  Handshake,
+  Mail,
+  MousePointerClick,
+  PenLine,
+  Phone,
+  Play,
+  TriangleAlert,
+  UserCheck,
+  Video,
+  type LucideIcon,
+} from "lucide-react";
 import { coutParMarche, partDepuisPrecedente } from "@/features/admin-tunnels/apporteurs-entonnoir";
 import { PERIODES, type TableauApporteurs } from "@/features/admin-tunnels/apporteurs";
 import { VueApporteurs } from "./VueApporteurs";
+
+const ICONES: Readonly<Record<string, LucideIcon>> = {
+  visites: Eye,
+  film: Play,
+  clic: MousePointerClick,
+  etape1: Mail,
+  etape2: Phone,
+  merci: CircleCheck,
+  reserve: CalendarClock,
+  tenu: Video,
+  retenu: UserCheck,
+  dossier: FileCheck2,
+  contrat: PenLine,
+  presente: Handshake,
+};
+
+/** La couleur suit la maquette : les visites en clair, le contrat signé en vert. */
+const FONDS: Readonly<Record<string, string>> = {
+  visites: "var(--cd-brique-clair)",
+  contrat: "var(--cd-vert)",
+};
 
 const euros = (centimes: number): string =>
   new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(centimes / 100);
@@ -77,8 +113,14 @@ export function TunnelDessin({
           {marches.map((m, i) => {
             const part = i > 0 ? partDepuisPrecedente(m.total, marches[i - 1]!.total) : null;
             const cout = coutParMarche(depenseTotale, m.total);
+            const Icone = ICONES[m.cle] ?? CircleCheck;
             return (
               <li key={m.cle} className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <Icone
+                  size={20}
+                  aria-hidden="true"
+                  className="shrink-0 text-[color:var(--cd-brique-fonce)] max-sm:hidden"
+                />
                 <span className="basis-[230px] text-[16px] font-semibold max-sm:basis-full">
                   {m.libelle}
                   <span className="block text-[14px] font-normal text-[color:var(--cd-doux)]">
@@ -92,7 +134,7 @@ export function TunnelDessin({
                     style={{
                       width: `${(80 * (m.total ?? 0)) / max}%`,
                       minWidth: m.total ? 6 : 0,
-                      background: m.cle === "contrat" ? "var(--cd-vert)" : "var(--cd-brique)",
+                      background: FONDS[m.cle] ?? "var(--cd-brique)",
                     }}
                   />
                   <span className="font-bold whitespace-nowrap">

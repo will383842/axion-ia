@@ -138,6 +138,11 @@ test.describe("@apporteur parcours 11 — déconnexion", () => {
         exact: true,
       });
       await expect(bouton).toBeVisible();
+      // Une question précède la déconnexion ; sans réponse, le navigateur d'essai répond « Annuler ».
+      page.once("dialog", async (question) => {
+        expect(question.message()).toContain("Se déconnecter ?");
+        await question.accept();
+      });
       await bouton.click();
       await page.waitForURL(/\/apporteur\/dossier\/retrouver\?deconnecte=1/);
       await expect(

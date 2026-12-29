@@ -1,8 +1,8 @@
 /**
  * Fiches, technologies et code de réciprocité de « Retrouvez Axion-IA.com » : UN fichier de données, pas de code en dur
- * dans la page (liste vivante). Source : axion-plans-prive, 52-retrouvez/retrouvez.json (vérifié le 18/12/2026).
- * `en-ligne` = lien vérifié, affiché ; `bientot` = aucun lien (jamais d'adresse non vérifiée). Ne citer que ce qui est
- * réellement utilisé ou réellement publié.
+ * dans la page (liste vivante). Source : axion-plans-prive, 52-retrouvez/retrouvez.json (vérifié le 18/12/2026 ;
+ * Répertoire Formations, Kompass, F6S et Crunchbase vérifiés le 29/12/2026).
+ * `en-ligne` = lien vérifié, affiché ; `bientot` = aucun lien (jamais d'adresse non vérifiée). Ne citer que ce qui est réellement utilisé ou réellement publié.
  */
 export type StatutFiche = "en-ligne" | "bientot";
 export type GroupeFiche = "annuaires" | "parutions" | "reseaux";
@@ -31,7 +31,7 @@ export const FICHES: ReadonlyArray<Fiche> = [
     nom: "Kompass",
     texte: "Notre fiche dans l’annuaire d’entreprises Kompass.",
     url: "https://fr.kompass.com/c/axion-ia/fra0fjncq/",
-    statut: "bientot",
+    statut: "en-ligne",
   },
   {
     id: "crunchbase",
@@ -39,7 +39,7 @@ export const FICHES: ReadonlyArray<Fiche> = [
     nom: "Crunchbase",
     texte: "Notre fiche dans la base internationale d’entreprises.",
     url: "https://www.crunchbase.com/organization/axion-ia",
-    statut: "bientot",
+    statut: "en-ligne",
   },
   {
     id: "formaverse-fiche",
@@ -63,7 +63,7 @@ export const FICHES: ReadonlyArray<Fiche> = [
     nom: "F6S",
     texte: "Notre profil d’entreprise sur le site F6S.",
     url: "https://www.f6s.com/axion-ia1",
-    statut: "bientot",
+    statut: "en-ligne",
   },
   {
     id: "gralon",
@@ -77,9 +77,9 @@ export const FICHES: ReadonlyArray<Fiche> = [
     id: "repertoire-formations",
     groupe: "annuaires",
     nom: "Répertoire Formations",
-    texte: "Notre inscription est en attente de validation.",
-    url: null,
-    statut: "bientot",
+    texte: "Notre fiche d’organisme de formation sur Répertoire Formations.",
+    url: "https://www.repertoire-formations.fr/annuaire/organismes-de-formation/axion-ia-com.html",
+    statut: "en-ligne",
   },
   {
     id: "formaverse-interview",

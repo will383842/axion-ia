@@ -27,6 +27,7 @@ import { qrCategoryByRoute } from "@/features/admin-qr-codes/categories";
 
 import { consoleDessinActif } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-dessin";
 import { CartesDessin } from "./_dessin/CartesDessin";
+import { imagesDesCartes } from "./_dessin/images";
 
 export const dynamic = "force-dynamic";
 
@@ -86,6 +87,8 @@ export default async function Page({
   // Le message d'erreur n'est lu qu'APRÈS le contrôle des droits : un compte sans droit ne voit que AccesRefuse.
   const erreur = messageErreurQr((await searchParams)?.erreur);
   const lignes = await listerCartesApporteurs();
+  const dessin = consoleDessinActif();
+  const images = dessin ? await imagesDesCartes(lignes) : {};
 
   return (
     <AdminPageShell>
@@ -97,8 +100,8 @@ export default async function Page({
           title="Aucune carte de visite générée"
           description="Un QR apparaît ici dès qu'un apporteur ouvre son onglet Supports."
         />
-      ) : consoleDessinActif() ? (
-        <CartesDessin lignes={lignes} peutCouper={peutCouper} />
+      ) : dessin ? (
+        <CartesDessin images={images} lignes={lignes} peutCouper={peutCouper} />
       ) : (
         <AdminTable
           columns={COLONNES}

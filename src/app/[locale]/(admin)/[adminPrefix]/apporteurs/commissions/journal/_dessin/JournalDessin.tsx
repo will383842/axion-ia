@@ -5,7 +5,8 @@
 import Link from "next/link";
 import { Download, FileText, TriangleAlert } from "lucide-react";
 
-import { AdminPageHeader } from "@/components/admin/ui";
+import { AdminBadge, AdminPageHeader } from "@/components/admin/ui";
+import { Avatar } from "@/components/admin/ui/console/Avatar";
 import { Bandeau } from "@/components/admin/ui/console/Bandeau";
 import { Carte } from "@/components/admin/ui/console/Carte";
 import { EtatVide } from "@/components/admin/ui/console/Etats";
@@ -32,42 +33,50 @@ function Piece({
 }): React.ReactElement {
   const absent = totauxAbsents(l);
   return (
-    <Carte comme="li">
-      <div className="flex flex-wrap items-start gap-x-4 gap-y-2">
-        <p className="flex-1 basis-[220px] [overflow-wrap:anywhere]">
-          <span className="block text-[17px] font-bold">
-            {l.denomination ?? "—"} {l.siren ?? ""}
-          </span>
-          <span className="doux block">
-            {l.numero} · {jourFr(l.emiseAt)} ·{" "}
-            {l.genre === "avoir"
-              ? `Avoir (de ${l.factureRectifiee ?? "?"})`
-              : l.recue
-                ? libelleRecue(
-                    l.recue,
-                    peutExporter ? `/fr/${adminPrefix}/apporteurs/commissions` : null,
-                  )
-                : "Autofacture"}
-          </span>
-          <span className="doux block">
-            {l.regimeTva === "assujetti" ? "Assujetti" : "Franchise 293 B"}
-            {l.viree.length > 0 ? ` · Virée le ${l.viree.map(jourFr).join(" / ")}` : ""}
-          </span>
-        </p>
-        {absent ? (
-          <p>{LIBELLE_TOTAUX_ABSENTS}</p>
-        ) : (
-          <dl className="grid grid-cols-[auto_auto] gap-x-4 text-right">
-            <dt className="doux">HT</dt>
-            <dd>{montantFr(l.totalHtCents!)}</dd>
-            <dt className="doux">TVA</dt>
-            <dd>{montantFr(l.totalTvaCents!)}</dd>
-            <dt className="doux">TTC</dt>
-            <dd className="font-bold">{montantFr(l.totalTtcCents!)}</dd>
-          </dl>
-        )}
-      </div>
-    </Carte>
+    <li className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-5">
+      <Avatar nom={l.denomination ?? "?"} />
+      <p className="flex-1 basis-[200px] [overflow-wrap:anywhere]">
+        <span className="block text-[17px] font-bold">
+          {l.denomination ?? "—"} {l.siren ?? ""}
+        </span>
+        <span className="doux block">
+          {l.numero} · {jourFr(l.emiseAt)} ·{" "}
+          {l.genre === "avoir"
+            ? `Avoir (de ${l.factureRectifiee ?? "?"})`
+            : l.recue
+              ? libelleRecue(
+                  l.recue,
+                  peutExporter ? `/fr/${adminPrefix}/apporteurs/commissions` : null,
+                )
+              : "Autofacture"}
+        </span>
+        <span className="doux block">
+          {l.regimeTva === "assujetti" ? "Assujetti" : "Franchise 293 B"}
+          {l.viree.length > 0 ? ` · Virée le ${l.viree.map(jourFr).join(" / ")}` : ""}
+        </span>
+      </p>
+      {l.genre === "avoir" ? (
+        <AdminBadge plein tone="neutral">
+          Avoir
+        </AdminBadge>
+      ) : l.viree.length > 0 ? (
+        <AdminBadge plein tone="success">
+          Virée
+        </AdminBadge>
+      ) : null}
+      {absent ? (
+        <p>{LIBELLE_TOTAUX_ABSENTS}</p>
+      ) : (
+        <dl className="grid grid-cols-[auto_auto] gap-x-4 text-right">
+          <dt className="doux">HT</dt>
+          <dd>{montantFr(l.totalHtCents!)}</dd>
+          <dt className="doux">TVA</dt>
+          <dd>{montantFr(l.totalTvaCents!)}</dd>
+          <dt className="doux">TTC</dt>
+          <dd className="font-bold">{montantFr(l.totalTtcCents!)}</dd>
+        </dl>
+      )}
+    </li>
   );
 }
 
@@ -159,7 +168,10 @@ export function JournalDessin({
       {lignes.length === 0 ? (
         <EtatVide icone={FileText} mot="Aucune pièce sur la période." />
       ) : (
-        <ul className="flex flex-col gap-3" aria-label="Pièces de la période">
+        <ul
+          aria-label="Pièces de la période"
+          className="carte divide-y divide-[color:var(--cd-trait)] overflow-hidden"
+        >
           {lignes.map((l) => (
             <Piece
               key={l.numero}

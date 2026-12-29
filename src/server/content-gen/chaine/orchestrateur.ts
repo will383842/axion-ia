@@ -55,6 +55,17 @@ import {
 import { MARQUE_DESACCORD } from "./desaccord";
 import { collecterFaits, type FaitSource } from "./roles/collecteur-faits";
 import type { ConsignesRedaction } from "./roles/consignes-editoriales";
+import {
+  ligneJournalConnaissances,
+  type ConnaissancesInternes,
+  type PortConnaissances,
+} from "./roles/connaissances";
+import {
+  CODE_PEU_DE_SOURCES,
+  CODE_REGLEMENTATION_SANS_SOURCE,
+  avertissementSources,
+  sujetReglementaire,
+} from "./roles/peu-de-sources";
 import type { ExemplesRecents } from "./roles/exemples-recents";
 import { critiquerArticle, type ResultatExpert } from "./roles/expert-critique";
 import { secteurPourCritique } from "./roles/secteur-critique";
@@ -238,6 +249,8 @@ export interface PortsChaine {
   readonly appel: AppelModele;
   /** Consignes éditoriales (LOT 2), lues à chaque contenu par l'appelant ; absent = prompts inchangés. */
   readonly consignes?: ConsignesRedaction;
+  /** Base de connaissances interne, FACULTATIVE : absente = prompts identiques octet pour octet. */
+  readonly connaissances?: PortConnaissances;
   /**
    * Exemples récents du secteur (LOT 7), FACULTATIF : absent = comportement identique octet pour
    * octet. La lecture se fait dans le port (jamais en base ici) ; un échec rend « aucun exemple »,
@@ -779,6 +792,53 @@ async function lireExemplesRecents(
   }
 }
 
+/** Connaissances internes, lues UNE fois par contenu. Port absent : `undefined`. Base en panne : dite. */
+async function lireConnaissances(
+  ports: PortsChaine,
+  sujet: string,
+  secteur: string | null | undefined,
+): Promise<ConnaissancesInternes | undefined> {
+  if (ports.connaissances === undefined) return undefined;
+  try {
+    return await ports.connaissances({ sujet, secteur: secteur || null });
+  } catch (e) {
+    if (estAnnulationJob(e)) throw e;
+    return {
+      passages: [],
+      mode: "indisponible",
+      erreur: e instanceof Error ? e.message : "erreur",
+      ficheJourneeIA: "",
+    };
+  }
+}
+
+/** Ce qui manque au dossier : avertissement de forme, et doute si le sujet est de loi sans aucun fait. */
+interface ManqueDeSources {
+  readonly avertissement: string;
+  readonly reglementaireSansFait: boolean;
+}
+
+function noterManqueDeSources(liste: CorrectionARelire[], m: ManqueDeSources | null): void {
+  if (m === null) return;
+  noter(
+    liste,
+    { section: "global", probleme: CODE_PEU_DE_SOURCES, attendu: m.avertissement },
+    "collecteur",
+    false,
+    { motif: m.avertissement },
+  );
+  if (m.reglementaireSansFait) {
+    const motif = "Sujet de loi ou de réglementation sans aucune source retenue : à relire";
+    noter(
+      liste,
+      { section: "global", probleme: CODE_REGLEMENTATION_SANS_SOURCE, attendu: motif },
+      "collecteur",
+      true,
+      { motif },
+    );
+  }
+}
+
 /**
  * Un contenu, du besoin à la file de relecture. Toute erreur du cycle devient une issue (abandon
  * ou attente) ; seule une panne des ports d'écriture (journal, refus, file) remonte. Chaque
@@ -987,6 +1047,9 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       return false;
     });
 
+  /** Posé dès que le dossier est établi sous l'objectif de sources. */
+  let manqueSources: ManqueDeSources | null = null;
+
   /** Dernier geste commun : liens morts retirés, texte incomplet signalé, doutes complétés, dépôt. */
   async function finaliser(d: {
     article: ArticleRedige;
@@ -1004,6 +1067,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
     const article = sansMorts.article;
     articleCourant = article;
     noterLiensMorts(avertissements, sansMorts.liens);
+    noterManqueDeSources(avertissements, manqueSources);
     const incomplet = motifIncomplet(article);
     if (incomplet !== null) {
       noter(
@@ -1130,6 +1194,11 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
   }
 
   try {
+    const question = besoin.strateg.besoin?.question ?? "";
+    const connaissances = await lireConnaissances(ports, question, besoin.secteurSlug);
+    if (connaissances !== undefined) {
+      await journal("besoin", ligneJournalConnaissances(connaissances));
+    }
     // ── brief ─────────────────────────────────────────────────────────────
     // Reprise : un brief déjà écrit est relu, R2 n'est pas rappelé (pas de second paiement).
     const briefRelu =
@@ -1154,6 +1223,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           pageProprietaire: ports.pageProprietaire,
           ...(ports.consignes !== undefined ? { consignes: ports.consignes } : {}),
           ...(exemples !== undefined ? { exemples } : {}),
+          ...(connaissances !== undefined ? { connaissances } : {}),
         },
         ports.appel,
         compteur,
@@ -1205,10 +1275,13 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         ? await ecrire(() => ports.relireFaits!(besoin.contenuId))
         : null;
     let faits: ReadonlyArray<FaitSource>;
-    if (faitsRelus !== null && faitsRelus.length > 0) {
+    /** Avertissement de sources du dossier (`null` : objectif tenu). */
+    let manque: string | null = null;
+    if (faitsRelus !== null) {
       etat = "faits";
       await journal("faits", "faits relus (reprise)");
       faits = faitsRelus;
+      manque = avertissementSources(faits, besoin.sujetSensible, ports.maintenant());
     } else {
       await aller("faits");
       const collecte = await collecterFaits(
@@ -1226,7 +1299,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         if (collecte.bilan !== undefined) await journal("faits", collecte.bilan);
         throw new Abandon("panne_api", collecte.panne, "collecteur", false, collecte.diagnostic);
       }
-      if (collecte.verdict !== "dossier_complet") {
+      if (collecte.illisible) {
         throw new Abandon(
           "dossier_insuffisant",
           collecte.raison ?? "Dossier de preuves insuffisant",
@@ -1237,12 +1310,24 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       }
       faits = collecte.faits;
       if (collecte.bilan !== undefined) await journal("faits", collecte.bilan);
+      if (collecte.verdict !== "dossier_complet") {
+        manque =
+          avertissementSources(faits, besoin.sujetSensible, ports.maintenant()) ?? collecte.raison;
+      }
       if (ports.memoriserFaits !== undefined) {
         await ecrire(() => ports.memoriserFaits!(besoin.contenuId, collecte.faits));
       }
       for (const url of collecte.desaccordsSansPaire ?? []) {
         await journal("faits", `désaccord déclaré sans paire retrouvée : ${url.slice(0, 300)}`);
       }
+    }
+    if (manque !== null) {
+      manqueSources = {
+        avertissement: manque,
+        reglementaireSansFait:
+          faits.length === 0 && sujetReglementaire(structure.h1, brief.brief.motCle),
+      };
+      await journal("faits", `avertissement : ${manque}`);
     }
     // Sources en désaccord (faits relus compris) : l'article part en relecture humaine.
     const desaccord = faits.some((f) => f.enonce.startsWith(MARQUE_DESACCORD));
@@ -1257,6 +1342,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       maintenant: ports.maintenant(),
       ...(ports.consignes !== undefined ? { consignes: ports.consignes } : {}),
       ...(exemples !== undefined ? { exemples } : {}),
+      ...(connaissances !== undefined ? { connaissances } : {}),
     };
 
     contexte = {
@@ -1269,10 +1355,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
 
     // ── reprise après écriture (R4) : relue seulement avec le brief ET les faits relus ──
     const reprise =
-      briefRelu !== null &&
-      faitsRelus !== null &&
-      faitsRelus.length > 0 &&
-      ports.relireReprise !== undefined
+      briefRelu !== null && faitsRelus !== null && ports.relireReprise !== undefined
         ? await ecrire(() => ports.relireReprise!(besoin.contenuId))
         : null;
     // Le verdict mémorisé n'est réutilisé qu'une fois, et jamais s'il demande un report (l'état du
@@ -2349,6 +2432,8 @@ export interface ArticleDepose {
   /** Reconstituée : planHn depuis les H2, liensInternes depuis les liens /fr/ présents. */
   readonly structure: StructureBrief;
   readonly sujetSensible: boolean;
+  /** Secteur du sujet, quand il est connu (connaissances internes). */
+  readonly secteurSlug?: string;
   /**
    * R4 peut-il réécrire des sections d'un texte humain ? Défaut : oui (Q5). Quand c'est faux, R4
    * n'est jamais appelé et les corrections sortent en `a_relire`, listées, sans être appliquées.
@@ -2510,6 +2595,7 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
   /** Le texte existe dès le départ (celui de l'auteur) : il est toujours rendu à la relecture. */
   let articleCourant: ArticleRedige = d.article;
   let faitsConnus: ReadonlyArray<FaitSource> = [];
+  let manqueSources: ManqueDeSources | null = null;
   let liensMortsVus: ReadonlyArray<string> = [];
   /** Dernier verdict de la porte, avec le texte qu'elle a jugé. */
   let sortieConnue: { sortie: SortiePorte; article: ArticleRedige } | null = null;
@@ -2523,6 +2609,7 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
     const sansMorts = retirerLiensMorts(articleCourant, new Set(liensMortsVus));
     const article = sansMorts.article;
     noterLiensMorts(signalees, sansMorts.liens);
+    noterManqueDeSources(signalees, manqueSources);
     const incomplet = motifIncomplet(article);
     if (incomplet !== null) {
       noter(
@@ -2570,14 +2657,20 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
   const brief = d.brief ?? briefDepuis(d, ports.urlSite);
 
   try {
+    const connaissances = await lireConnaissances(ports, d.titre, d.secteurSlug);
+    if (connaissances !== undefined) {
+      await journal("besoin", ligneJournalConnaissances(connaissances));
+    }
     // ── faits (R3, mode dossier) : jamais de R2 ────────────────────────────
     const faitsRelus =
       ports.relireFaits !== undefined ? await ecrire(() => ports.relireFaits!(d.contenuId)) : null;
     let faits: ReadonlyArray<FaitSource>;
-    if (faitsRelus !== null && faitsRelus.length > 0) {
+    let manque: string | null = null;
+    if (faitsRelus !== null) {
       etat = "faits";
       await journal("faits", "faits relus (reprise)");
       faits = faitsRelus;
+      manque = avertissementSources(faits, d.sujetSensible, ports.maintenant());
     } else {
       await aller("faits");
       const collecte = await collecterFaits(
@@ -2595,7 +2688,7 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
         if (collecte.bilan !== undefined) await journal("faits", collecte.bilan);
         throw new Abandon("panne_api", collecte.panne, "collecteur", false, collecte.diagnostic);
       }
-      if (collecte.verdict !== "dossier_complet") {
+      if (collecte.illisible) {
         throw new Abandon(
           "dossier_insuffisant",
           collecte.raison ?? "Dossier de preuves insuffisant",
@@ -2606,17 +2699,29 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
       }
       faits = collecte.faits;
       if (collecte.bilan !== undefined) await journal("faits", collecte.bilan);
+      if (collecte.verdict !== "dossier_complet") {
+        manque =
+          avertissementSources(faits, d.sujetSensible, ports.maintenant()) ?? collecte.raison;
+      }
       if (ports.memoriserFaits !== undefined) {
         await ecrire(() => ports.memoriserFaits!(d.contenuId, collecte.faits));
       }
     }
     faitsConnus = faits;
+    if (manque !== null) {
+      manqueSources = {
+        avertissement: manque,
+        reglementaireSansFait: faits.length === 0 && sujetReglementaire(d.titre, d.motCle),
+      };
+      await journal("faits", `avertissement : ${manque}`);
+    }
     const entreeRedaction: EntreeRedaction = {
       brief,
       structure,
       faits,
       maintenant: ports.maintenant(),
       ...(ports.consignes !== undefined ? { consignes: ports.consignes } : {}),
+      ...(connaissances !== undefined ? { connaissances } : {}),
     };
 
     let article: ArticleRedige = d.article;

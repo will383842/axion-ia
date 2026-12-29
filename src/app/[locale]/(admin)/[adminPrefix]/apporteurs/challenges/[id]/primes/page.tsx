@@ -8,6 +8,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ChallengesEteints } from "@/components/admin/apporteurs/challenges/ChallengesEteints";
+import {
+  AccordsFacture,
+  phraseAccordConsole,
+  type LigneAccordFacture,
+} from "@/components/admin/apporteurs/challenges/AccordsFacture";
 import { CaseDuLot } from "@/components/admin/apporteurs/challenges/CaseDuLot";
 import { CreerPrimeALaMain } from "@/components/admin/apporteurs/challenges/CreerPrimeALaMain";
 import { PourquoiCeMontant } from "@/components/admin/apporteurs/challenges/PourquoiCeMontant";
@@ -20,6 +25,8 @@ import { AdminBadge, AdminCard, AdminPageHeader, AdminTable } from "@/components
 import type { AdminTableColumn } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { consoleDessinActif } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-dessin";
+import { accordsDuChallenge } from "@/features/apporteurs-reseau/accord-facture-prime";
+import { accordFacturePrimeActif } from "@/features/apporteurs-reseau/interrupteur-accord-facture-prime";
 import { accordsManquants } from "@/features/apporteurs-reseau/acceptation-reglement";
 import { accordRecuAction } from "@/features/apporteurs-reseau/actions-accord-recu";
 import {
@@ -57,7 +64,7 @@ import {
   commissionsDeLaPrime,
   STATUTS_COMMISSION_ETEINTE,
 } from "@/features/apporteurs-reseau/prime-challenge";
-import { versionContratSignee } from "@/features/apporteurs-reseau/regles";
+import { euros, versionContratSignee } from "@/features/apporteurs-reseau/regles";
 import { voiesDesPrimes } from "@/features/apporteurs-reseau/primes-contrat-en-vigueur";
 import { gardeLectureEchanges } from "@/features/dossier-client/acces";
 import { decryptPii } from "@/lib/pii-crypto";
@@ -92,6 +99,8 @@ const TON_STATUT: Readonly<Record<string, "neutral" | "warning" | "success" | "d
 
 const MESSAGES_RETOUR: Readonly<Record<string, string>> = {
   accord_recu: "Accord reçu par e-mail enregistré.",
+  accord_facture: "Accord enregistré : la facture partira au prochain passage.",
+  accord_facture_retire: "Accord retiré : la personne doit envoyer sa facture.",
   validee:
     "Prime validée : elle part au prochain passage horaire. Sans mandat accepté, ou si l'entreprise a fermé, aucune autofacture ne part : demandez sa facture à la personne.",
   refusee: "Prime refusée.",
@@ -128,6 +137,8 @@ const CONTRATS_ILLISIBLES =
 
 const MESSAGES_ERREUR: Readonly<Record<string, string>> = {
   accord_recu: "L'accord n'a pas pu être enregistré. Rechargez la page et réessayez.",
+  accord_facture: "L'accord n'a pas pu être enregistré. Rechargez la page et réessayez.",
+  accord_facture_retrait: "L'accord n'a pas pu être retiré. Choisissez un motif et réessayez.",
   accord_recu_case: "Cochez « J'ai son e-mail d'accord » avant d'enregistrer.",
   eteint: "La validation des primes est éteinte.",
   session: "Session expirée : reconnectez-vous.",
@@ -543,7 +554,7 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
   const primes = await prisma.challengePrime.findMany({ where: { challengeId: id } });
   const apporteurs = await prisma.apporteurReseau.findMany({
     where: { id: { in: [...new Set(primes.map((p) => p.apporteurId))] } },
-    select: { id: true, prenom: true, nom: true, signatureApporteur: true },
+    select: { id: true, prenom: true, nom: true, signatureApporteur: true, resilieAt: true },
   });
   const nomComplet = (a: { prenom: string | null; nom: string | null }) =>
     [decryptPii(a.prenom), decryptPii(a.nom)].filter(Boolean).join(" ").trim();
@@ -654,6 +665,36 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
     }))
     .sort((a, b) => a.nom.localeCompare(b.nom, "fr") || a.id.localeCompare(b.id));
 
+  // Accord « faites la facture » : réglage éteint et aucun accord, rien ne s'affiche.
+  const saisieAccord = accordFacturePrimeActif();
+  const accordsFacture = await accordsDuChallenge(id);
+  const jourAccord = (d: Date) =>
+    d.toLocaleDateString("fr-FR", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      timeZone: "Europe/Paris",
+    });
+  const lignesAccord: LigneAccordFacture[] = lignes
+    .filter(
+      (l) =>
+        (l.statut === "a_valider" || l.statut === "validee") &&
+        (accordsFacture.has(l.apporteurId) || (saisieAccord && l.surFacture)),
+    )
+    .filter((l, i, tout) => tout.findIndex((x) => x.apporteurId === l.apporteurId) === i)
+    .map((l) => {
+      const a = apporteurs.find((x) => x.id === l.apporteurId);
+      const accord = accordsFacture.get(l.apporteurId);
+      return {
+        apporteurId: l.apporteurId,
+        nom: l.nom,
+        donneLe: accord ? jourAccord(accord) : null,
+        contratFini: !!a?.resilieAt,
+        prenom: decryptPii(a?.prenom ?? null) ?? "",
+        montant: euros(l.montantCents ?? 0),
+      };
+    });
+
   // « Pourquoi ce montant ? » : une prime à la fois, à la demande (la lecture porte sur tout le réseau).
   const demandee = lignes.find((l) => l.id === sp.pourquoi) ?? null;
   const explication = demandee && paliers ? await expliquerPrime(demandee.id) : null;
@@ -724,10 +765,15 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
                 />
               </label>
             ) : null}
-            {l.surFacture ? (
+            {l.surFacture && accordsFacture.has(l.apporteurId) ? (
+              <p className="text-left text-[length:var(--text-admin-sm)]">
+                {phraseAccordConsole(jourAccord(accordsFacture.get(l.apporteurId)!))}
+              </p>
+            ) : l.surFacture ? (
               <p className="text-left text-[length:var(--text-admin-sm)]">
                 Due sans avenant : aucune autofacture ne partira. La personne vous envoie sa
                 facture.
+                {saisieAccord ? ` ${phraseAccordConsole(null)}` : ""}
               </p>
             ) : null}
             {l.ferme || l.contratIllisible ? (
@@ -922,6 +968,14 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
               </form>
             ))}
         </AdminCard>
+      ) : null}
+      {peutDecider ? (
+        <AccordsFacture
+          challengeId={id}
+          titre={challenge.titre}
+          lignes={lignesAccord}
+          saisieOuverte={saisieAccord}
+        />
       ) : null}
       {enLot.size > 0 ? <FormulaireDuLot challengeId={id} /> : null}
       {explication ? (

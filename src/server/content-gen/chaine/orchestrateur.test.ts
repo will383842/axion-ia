@@ -228,9 +228,10 @@ describe("lancerContenu : abandons", () => {
     expect(deposes).toHaveLength(0);
   });
 
-  it("dossier insuffisant : abandon", async () => {
+  it("réponse du collecteur illisible : abandon", async () => {
     vi.mocked(collecterFaits).mockResolvedValue({
       verdict: "dossier_insuffisant",
+      illisible: true,
       faits: [],
       ecartes: [],
       raison: "peu",
@@ -856,9 +857,10 @@ describe("lancerRelecture : ordre des rôles", () => {
     expect(critiquerArticle).not.toHaveBeenCalled();
   });
 
-  it("dossier insuffisant : le texte de l'auteur part à relire, ni critique ni réécriture", async () => {
+  it("collecteur illisible : le texte de l'auteur part à relire, ni critique ni réécriture", async () => {
     vi.mocked(collecterFaits).mockResolvedValue({
       verdict: "dossier_insuffisant",
+      illisible: true,
       faits: [],
       ecartes: [],
       raison: "peu",

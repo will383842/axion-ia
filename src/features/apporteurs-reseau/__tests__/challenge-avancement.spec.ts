@@ -306,6 +306,53 @@ describe("les deux dates (R73)", () => {
     expect(l.marches[1]).toMatchObject({ etat: "en_cours", verseeAuPlusTard: null });
   });
 
+  it("une seule commande étalée : chaque niveau a la date de SES Journées", async () => {
+    journees(A1, 8, null);
+    // Quatre rapports en janvier, deux fin mars, deux pas encore remis.
+    for (const [i, r] of ["2027-01-20", "2027-01-20", "2027-01-21", "2027-01-22"].entries())
+      h.e.garanties![i]!["rapportRemisLe"] = new Date(`${r}T00:00:00Z`);
+    await constater("2027-02-21");
+    const lire = async () =>
+      (await ligne()).marches.map((m) => [m.etat, m.validableAPartirDe, m.verseeAuPlusTard]);
+    expect(await lire()).toEqual([
+      ["en_cours", "2027-02-19", "2027-04-21"],
+      ["en_cours", "2027-02-21", "2027-04-21"],
+      ["en_cours", null, null],
+    ]);
+    // Tous remis, le dernier en mai : seul le troisième niveau l'attend.
+    for (const g of h.e.garanties!.slice(4)) g["rapportRemisLe"] = new Date("2027-05-03T00:00:00Z");
+    expect(await lire()).toEqual([
+      ["en_cours", "2027-02-19", "2027-04-21"],
+      ["en_cours", "2027-02-21", "2027-04-21"],
+      ["en_cours", "2027-06-02", "2027-07-07"],
+    ]);
+  });
+
+  it.each([
+    // Le texte d'avant le versement mensuel : une date fixe, ou 65 jours après le rapport.
+    [
+      "65 jours",
+      "Chaque niveau atteint est versé au plus tard le 21 avril 2027, ou 65 jours après la remise du dernier rapport nécessaire pour l’atteindre si cette date est plus tardive.",
+      "2027-04-21",
+      "2027-07-05",
+    ],
+    // Le texte du versement mensuel : le 10 du mois.
+    [
+      "le 10 du mois",
+      "Chaque niveau atteint est versé au plus tard le 10 avril 2027 ou, si la vérification du dernier rapport nécessaire finit après le mois de mars 2027, au plus tard le 10 du mois qui suit la fin de cette vérification.",
+      "2027-04-10",
+      "2027-06-10",
+    ],
+  ])("la date vient du règlement publié (%s), commande étalée", async (_, quand, acquis, reste) => {
+    h.e.challenges[0] = janvier({ reglement: `${ATTENTE} ${quand}` });
+    // Ce réglage ne déplace jamais une date écrite.
+    h.delai = 40;
+    journees(A1, 8, "2027-01-20");
+    for (const g of h.e.garanties!.slice(4)) g["rapportRemisLe"] = new Date("2027-05-01T00:00:00Z");
+    await constater("2027-02-21");
+    expect((await ligne()).marches.map((m) => m.verseeAuPlusTard)).toEqual([acquis, acquis, reste]);
+  });
+
   it("le délai se règle en base ; illisible ou trop court, la valeur de départ sert", async () => {
     journees(A1, 2);
     h.delai = 40;
@@ -317,7 +364,7 @@ describe("les deux dates (R73)", () => {
   it.each([
     ["court, rapport tôt", "2027-01-31", "2027-01-20", "2027-04-10"],
     ["court, vérification finie en avril", "2027-01-31", "2027-03-05", "2027-05-10"],
-    ["long", "2027-12-31", "2027-01-20", "2027-04-10"],
+    ["long", "2027-12-31", "2027-01-20", "2027-03-10"],
   ])(
     "règlement généré (%s) : le 10 du mois, jamais 35 jours ni le réglage",
     async (_n, finDuTexte, rapport, attendu) => {

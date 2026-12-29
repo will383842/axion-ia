@@ -6,6 +6,7 @@ import Link from "next/link";
 import { FileText, TriangleAlert } from "lucide-react";
 
 import { AdminBadge, AdminPageHeader } from "@/components/admin/ui";
+import { Avatar } from "@/components/admin/ui/console/Avatar";
 import { Bandeau } from "@/components/admin/ui/console/Bandeau";
 import { Carte } from "@/components/admin/ui/console/Carte";
 import { EtatVide } from "@/components/admin/ui/console/Etats";
@@ -47,9 +48,12 @@ function LigneReleve({
   peutAgir: boolean;
 }): React.ReactElement {
   return (
-    <Carte comme="li" {...(r.statut === "echec" || remiseEchouee(r) ? { lisere: "brique" } : {})}>
+    <li
+      className={`px-4 py-3 sm:px-5 ${r.statut === "echec" || remiseEchouee(r) ? "border-l-[6px] border-l-[color:var(--cd-brique)]" : ""}`}
+    >
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <p className="flex-1 basis-[220px] [overflow-wrap:anywhere]">
+        <Avatar nom={r.apporteurNom} />
+        <p className="flex-1 basis-[200px] [overflow-wrap:anywhere]">
           <Link
             href={`${base}/apporteurs/${r.apporteurId}`}
             className="inline-flex min-h-[44px] items-center text-[17px] font-bold underline"
@@ -61,7 +65,9 @@ function LigneReleve({
             {r.rang > 0 ? " (rectificatif)" : ""} · {r.nbLignes} ligne{r.nbLignes > 1 ? "s" : ""}
           </span>
         </p>
-        <AdminBadge tone={TON[r.statut]}>{LIBELLE[r.statut]}</AdminBadge>
+        <AdminBadge plein tone={TON[r.statut]}>
+          {LIBELLE[r.statut]}
+        </AdminBadge>
         <p className="text-right">
           <span className="doux block">Facturé HT</span>
           <span className="text-[18px] font-bold">{eur(r.facturesHtCents)}</span>
@@ -72,28 +78,28 @@ function LigneReleve({
       ) : null}
       {r.erreur ? <p className="text-[color:var(--cd-brique-fonce)]">{r.erreur}</p> : null}
       {r.motifEcart ? <p className="doux">{r.motifEcart}</p> : null}
-      <details className="mt-2">
-        <summary className="inline-flex min-h-[44px] items-center font-semibold underline">
-          Détail des montants
-        </summary>
-        <Couples
-          couples={[
-            ["Facturé HT", eur(r.facturesHtCents)],
-            ["Avoirs HT", eur(r.avoirsHtCents)],
-            ["TVA", r.tvaCents === null ? "—" : eur(r.tvaCents)],
-            ["TTC", r.ttcCents === null ? "—" : eur(r.ttcCents)],
-            ["Viré TTC", eur(r.viresTtcCents)],
-            ["En attente HT", eur(r.enAttenteHtCents)],
-            [
-              "Code de contrôle",
-              <span key="c" className="font-mono">
-                {r.empreinteCourte}
-              </span>,
-            ],
-          ]}
-        />
-      </details>
-      <div className="mt-2 flex flex-wrap gap-3">
+      <div className="mt-1 flex flex-wrap items-center gap-3 sm:pl-[56px]">
+        <details className="open:basis-full">
+          <summary className="inline-flex min-h-[44px] items-center font-semibold underline">
+            Détail des montants
+          </summary>
+          <Couples
+            couples={[
+              ["Facturé HT", eur(r.facturesHtCents)],
+              ["Avoirs HT", eur(r.avoirsHtCents)],
+              ["TVA", r.tvaCents === null ? "—" : eur(r.tvaCents)],
+              ["TTC", r.ttcCents === null ? "—" : eur(r.ttcCents)],
+              ["Viré TTC", eur(r.viresTtcCents)],
+              ["En attente HT", eur(r.enAttenteHtCents)],
+              [
+                "Code de contrôle",
+                <span key="c" className="font-mono">
+                  {r.empreinteCourte}
+                </span>,
+              ],
+            ]}
+          />
+        </details>
         {r.pdfDisponible && peutVoirPdf ? (
           <a
             href={`${base}/apporteurs/releves/${periode}/pdf?numero=${r.numero}`}
@@ -121,7 +127,7 @@ function LigneReleve({
           </BoutonTiroir>
         ) : null}
       </div>
-    </Carte>
+    </li>
   );
 }
 
@@ -179,7 +185,10 @@ export function PeriodeDessin({
       {releves.length === 0 ? (
         <EtatVide icone={FileText} mot="Aucun relevé préparé pour cette période." />
       ) : (
-        <ul className="flex flex-col gap-3" aria-label="Relevés de la période">
+        <ul
+          aria-label="Relevés de la période"
+          className="carte divide-y divide-[color:var(--cd-trait)] overflow-hidden"
+        >
           {ordreAffichage(releves).map((r) => (
             <LigneReleve
               key={r.id}

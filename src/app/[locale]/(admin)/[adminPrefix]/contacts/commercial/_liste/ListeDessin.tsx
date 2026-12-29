@@ -65,7 +65,7 @@ export function BarreEtapes({
           <li key={f.mot} className="flex items-center gap-2">
             <span
               aria-hidden="true"
-              className="h-3.5 w-3.5 rounded-[var(--radius-admin-md)] border border-[color:var(--cd-controle)]"
+              className="h-3.5 w-3.5 rounded-[4px] border border-[color:var(--cd-controle)]"
               style={{ background: f.fond }}
             />
             {f.mot}
@@ -113,6 +113,8 @@ export interface LigneDessin {
   readonly id: string;
   readonly nom: string;
   readonly onglet: OngletEtape;
+  /** `false` : aucun message, donc pas de seconde ligne vide. */
+  readonly avecMessage?: boolean;
   readonly cells: ReadonlyArray<React.ReactNode>;
 }
 
@@ -125,7 +127,10 @@ export function ListeDessin({
 }): React.ReactElement {
   if (lignes.length === 0) return <>{vide}</>;
   return (
-    <ul aria-label="Candidats apporteurs" className="carte divide-y divide-[color:var(--cd-trait)]">
+    <ul
+      aria-label="Candidats apporteurs"
+      className="carte un-seul-plein divide-y divide-[color:var(--cd-trait)]"
+    >
       {lignes.map((l) => {
         const [coche, personne, etape, date, message, action] = l.cells;
         return (
@@ -140,15 +145,17 @@ export function ListeDessin({
             <div className="min-w-0 flex-1 basis-[180px] [&_.truncate]:[overflow-wrap:anywhere] [&_.truncate]:whitespace-normal [&>div]:h-auto [&>div]:min-h-11">
               {personne}
             </div>
-            <div className="flex shrink-0 items-center gap-3 whitespace-nowrap [&_.admin-badge]:inline-flex [&_.admin-badge]:items-center">
+            <div className="flex shrink-0 items-center gap-3 whitespace-nowrap [&_.admin-badge-v2>span]:inline-flex [&_.admin-badge-v2>span]:items-center [&_.admin-badge-v2>span]:gap-1">
               <Avancement onglet={l.onglet} />
               {etape}
             </div>
             <div className="shrink-0">{date}</div>
             <div className="ml-auto shrink-0">{action}</div>
-            <div className="min-w-0 basis-full sm:pl-[100px] [&_button[aria-expanded]]:max-w-full">
-              {message}
-            </div>
+            {l.avecMessage !== false ? (
+              <div className="min-w-0 basis-full sm:pl-[100px] [&_button[aria-expanded]]:max-w-full">
+                {message}
+              </div>
+            ) : null}
           </li>
         );
       })}

@@ -42,6 +42,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join } from "node:path";
 import { PLAN_COMPLET } from "@/server/content-gen/plan-365/plan-complet";
 import { besoinDepuisSujetPlan365 } from "@/server/content-gen/chaine/branchement/adaptateurs";
+import { consigneJourneeIA } from "@/server/content-gen/knowledge/journee-ia-fiche";
 import { CODES_FOND, CODES_FORME } from "@/server/content-gen/chaine/fond-forme";
 import {
   PlafondAtteintError,
@@ -148,7 +149,7 @@ export function ligneDefautVerificateur(d: DefautVerificateur): string {
 
 /** Détails du journal repris tels quels dans le rapport, en plus des réparations. */
 const DETAILS_REPRIS =
-  /^(?:FAQ vide|réécriture coupée refusée|avertissement : Le site refuse les robots)/;
+  /^(?:FAQ vide|réécriture coupée refusée|connaissances internes|avertissement : (?:Le site refuse les robots|Peu de sources|Aucune source))/;
 
 const ARRET_BUDGET: VerdictEssai = "arrêté par le plafond de l'essai";
 export const DRAPEAU_FOND_PUBLIE = "FOND publié sans relecture";
@@ -1092,6 +1093,12 @@ export function creerLanceurAvecDependances(deps: DependancesLanceurVrai): Lance
     const ports: PortsChaine = {
       appel,
       consignes: { conviction: true, registre: "direct" },
+      // Base factice : aucun passage, et le compte rendu le dit. La fiche Journée IA sert quand même.
+      connaissances: async ({ sujet: titre }) => ({
+        passages: [],
+        mode: "aucun, essai sans base",
+        ficheJourneeIA: consigneJourneeIA(titre),
+      }),
       maintenant: () => new Date(),
       urlSite: "https://axion-ia.com",
       urlCouvrante: () => null,

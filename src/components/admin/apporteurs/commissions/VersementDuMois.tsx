@@ -129,7 +129,8 @@ export function preparerGeste(props: GesteProps) {
   const { c, compte, pieces, groupe } = props;
   if (!c.peutPayer || compte.gelee) return null;
   // Le montant n'est pas le bon tant qu'une reprise attend (la facture de la personne n'en porte pas).
-  if (compte.repriseEnAttenteCents > 0 && pieces.some((p) => !p.recue)) return null;
+  if (compte.repriseEnAttenteCents > 0 && pieces.some((p) => !p.recue && !p.sousAccord))
+    return null;
   const total = pieces.reduce((t, p) => t + p.totalCents, 0);
   const premiere = [...pieces].sort((a, b) => a.echeance.getTime() - b.echeance.getTime())[0]!;
   const forme = (

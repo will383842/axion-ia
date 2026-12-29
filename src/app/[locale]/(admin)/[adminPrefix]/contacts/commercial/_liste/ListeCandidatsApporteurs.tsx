@@ -335,6 +335,7 @@ export async function ListeCandidatsApporteurs({
               ...l,
               nom: nomPourLibelle(liste.items[i]!),
               onglet: liste.ongletDe.get(l.id)!,
+              avecMessage: Boolean(liste.items[i]!.messageExtrait),
             }))}
             vide={<AdminEmptyState title="Personne dans cet onglet" variant="card" />}
           />

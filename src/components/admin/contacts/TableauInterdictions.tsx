@@ -3,6 +3,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { UserX } from "lucide-react";
 import { AdminTable, type AdminTableColumn } from "@/components/admin/ui";
 import {
   afficherAdresseInterditeAction,
@@ -37,11 +38,17 @@ function Adresse({ ligne }: { readonly ligne: LigneInterdiction }): React.ReactE
   );
 }
 
+const levee = (l: LigneInterdiction): string =>
+  `${l.leveLe ? formatDateFrShort(new Date(l.leveLe)) : "—"}${l.levePar ? ` par ${l.levePar}` : ""} — ${l.motifLevee ?? ""}`;
+
 export function TableauInterdictions({
   lignes,
   peutEcrire,
   vue,
+  dessin = false,
 }: {
+  /** Nouveau dessin : une ligne par adresse, mêmes informations, même geste. */
+  readonly dessin?: boolean;
   readonly lignes: ReadonlyArray<LigneInterdiction>;
   readonly peutEcrire: boolean;
   readonly vue: "actives" | "levees";
@@ -63,28 +70,68 @@ export function TableauInterdictions({
     colonnes.push({
       key: "levee",
       header: "Levée",
-      cell: (l) =>
-        `${l.leveLe ? formatDateFrShort(new Date(l.leveLe)) : "—"}${l.levePar ? ` par ${l.levePar}` : ""} — ${l.motifLevee ?? ""}`,
+      cell: levee,
     });
   }
 
   return (
     <>
-      <AdminTable
-        caption={vue === "actives" ? "Adresses interdites actives" : "Interdictions levées"}
-        columns={colonnes}
-        rows={lignes}
-        getRowId={(l) => l.id}
-        {...(vue === "actives" && peutEcrire
-          ? {
-              rowAction: (l: LigneInterdiction) => (
-                <button type="button" className="admin-button-ghost" onClick={() => setALever(l)}>
+      {dessin ? (
+        <ul
+          aria-label={vue === "actives" ? "Adresses interdites actives" : "Interdictions levées"}
+          className="carte divide-y divide-[color:var(--cd-trait)] overflow-hidden"
+        >
+          {lignes.map((l) => (
+            <li
+              key={l.id}
+              className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-5"
+            >
+              <span
+                aria-hidden="true"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-admin-md)] bg-[color:var(--cd-brique-doux)] text-[color:var(--cd-brique-fonce)]"
+              >
+                <UserX size={20} />
+              </span>
+              <div className="flex-1 basis-[200px] [overflow-wrap:anywhere]">
+                <div className="text-[16px] font-semibold">
+                  <Adresse ligne={l} />
+                </div>
+                <p className="doux">{l.motif}</p>
+                <p className="doux">
+                  Interdite le {formatDateFrShort(new Date(l.creeLe))}
+                  {l.creePar ? ` par ${l.creePar}` : ""}
+                </p>
+                {vue === "levees" ? <p className="doux">Levée : {levee(l)}</p> : null}
+              </div>
+              {vue === "actives" && peutEcrire ? (
+                <button
+                  type="button"
+                  className="admin-button-secondary"
+                  onClick={() => setALever(l)}
+                >
                   Lever l&apos;interdiction
                 </button>
-              ),
-            }
-          : {})}
-      />
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <AdminTable
+          caption={vue === "actives" ? "Adresses interdites actives" : "Interdictions levées"}
+          columns={colonnes}
+          rows={lignes}
+          getRowId={(l) => l.id}
+          {...(vue === "actives" && peutEcrire
+            ? {
+                rowAction: (l: LigneInterdiction) => (
+                  <button type="button" className="admin-button-ghost" onClick={() => setALever(l)}>
+                    Lever l&apos;interdiction
+                  </button>
+                ),
+              }
+            : {})}
+        />
+      )}
       <DialogueMotif
         key={aLever?.id ?? "aucun"}
         ouvert={aLever !== null}

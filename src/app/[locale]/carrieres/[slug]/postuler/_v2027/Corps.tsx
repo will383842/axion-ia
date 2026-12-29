@@ -12,6 +12,7 @@ import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027"
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import type { TexteAccent } from "@/components/pages-2027/socle/texte";
 
+import { typo } from "../../../../presse/_v2027/Morceaux";
 import { CLE_POSTULER, FEUILLE_FORMULAIRE, marqueComplete } from "../../../_v2027/cles";
 import { ZoneFormulaire, type Repere } from "../../../_v2027/ZoneFormulaire";
 
@@ -88,11 +89,14 @@ export function CorpsPostuler2027({
   slug,
   titre,
   variante,
+  phraseVivier = null,
   children,
 }: {
   slug: string;
   titre: string;
   variante: VariantePostuler;
+  /** Offre en vivier : phrase visible avant le formulaire. */
+  phraseVivier?: string | null;
   /** Le formulaire de l'ancienne page, inchangé. */
   children: ReactNode;
 }) {
@@ -118,15 +122,18 @@ export function CorpsPostuler2027({
         }
         h1={H1[variante]}
         appui={
-          variante === "independant" ? (
-            <p>
-              <strong>{poste}</strong> · missions en entreprise, partout en France
-            </p>
-          ) : (
-            <p>
-              Vous postulez à <strong>{poste}</strong>.
-            </p>
-          )
+          <>
+            {variante === "independant" ? (
+              <p>
+                <strong>{poste}</strong> · missions en entreprise, partout en France
+              </p>
+            ) : (
+              <p>
+                Vous postulez à <strong>{poste}</strong>.
+              </p>
+            )}
+            {phraseVivier ? <p className="cpo-vivier">{typo(phraseVivier)}</p> : null}
+          </>
         }
         visuel={<Enveloppe />}
         reperes={REPERES[variante]}

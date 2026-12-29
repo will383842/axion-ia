@@ -69,7 +69,10 @@ export function VueMesCommissionsV10({
   releves,
   sousContrat,
   challenges = null,
+  accord,
 }: {
+  /** Carte « faites la facture de ma prime », en tête ; absente : la page d'avant. */
+  accord?: React.ReactNode;
   /** `pieces` : absent, les deux pièces du versement sont demandées. */
   dossier: {
     id: string;
@@ -224,6 +227,7 @@ export function VueMesCommissionsV10({
       {sousContrat || estConsole(contexte) ? <SousOngletsCommissions contexte={contexte} /> : null}
       <p className="text-fg-soft mt-3 text-[18px]">{T.sousTitre}</p>
       {vue.tronque ? <p className="mt-3 text-[18px] font-bold">{T.listeCoupee}</p> : null}
+      {accord}
 
       {habille && (tete || vue.virements.length > 0) ? (
         <section className="mt-4 grid gap-4" aria-label={T.prochainVersement}>

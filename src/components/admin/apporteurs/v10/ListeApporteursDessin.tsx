@@ -7,7 +7,17 @@
  * « versé », les pastilles seulement ce que la page a lu.
  */
 import Link from "next/link";
-import { Building2, ChevronRight, UserRoundX } from "lucide-react";
+import {
+  Building2,
+  ChevronRight,
+  Handshake,
+  PenLine,
+  ScrollText,
+  Send,
+  UserRoundX,
+  UserX,
+  type LucideIcon,
+} from "lucide-react";
 
 import { NouvelApporteurForm } from "@/components/admin/apporteurs/fiche/BlocsFiche";
 import { AdminBadge, AdminPageShell } from "@/components/admin/ui";
@@ -54,6 +64,13 @@ const TEINTE: Record<string, string> = {
   fermes: "border-[color:var(--cd-trait)] bg-[color:var(--cd-trait)]",
   retires: "border-[color:var(--cd-sable)] bg-[color:var(--cd-sable)]",
 };
+const ICONE: Record<string, LucideIcon> = {
+  en_cours: Send,
+  a_verifier: PenLine,
+  actifs: Handshake,
+  fermes: ScrollText,
+  retires: UserX,
+};
 const ORDRE = ["en_cours", "a_verifier", "actifs", "fermes", "retires"];
 
 function Montants({
@@ -73,15 +90,18 @@ function Montants({
   const part = (n: number) => `${max > 0 ? (n / max) * 100 : 0}%`;
   return (
     <div className="flex w-full flex-col gap-1 md:w-[260px]">
-      <span
-        aria-hidden="true"
-        className="flex h-4 overflow-hidden rounded-[4px] bg-[color:var(--cd-sable)]"
-      >
-        {voirVerse ? (
-          <span className="bg-[color:var(--cd-brique-clair)]" style={{ width: part(verse) }} />
-        ) : null}
-        {voirDu ? <span className="hachure" style={{ width: part(du) }} /> : null}
-      </span>
+      {/* Rien à verser ni versé : les montants suffisent, une barre vide ne dit rien. */}
+      {(voirVerse && verse > 0) || (voirDu && du > 0) ? (
+        <span
+          aria-hidden="true"
+          className="flex h-4 overflow-hidden rounded-[4px] bg-[color:var(--cd-sable)]"
+        >
+          {voirVerse ? (
+            <span className="bg-[color:var(--cd-brique-clair)]" style={{ width: part(verse) }} />
+          ) : null}
+          {voirDu ? <span className="hachure" style={{ width: part(du) }} /> : null}
+        </span>
+      ) : null}
       <span className="flex flex-wrap gap-x-3 text-[14px] text-[color:var(--cd-doux)]">
         {voirDu ? <span className="whitespace-nowrap">À verser {euros(du)}</span> : null}
         {voirVerse ? <span className="whitespace-nowrap">Versé {euros(verse)}</span> : null}
@@ -126,6 +146,7 @@ export function ListeApporteursDessin(p: ListeApporteursV10Props): React.ReactEl
           <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
             {onglets.map((o) => {
               const actif = o.cle === onglet.cle;
+              const Icone = ICONE[o.cle];
               return (
                 <li key={o.cle}>
                   <Link
@@ -133,7 +154,10 @@ export function ListeApporteursDessin(p: ListeApporteursV10Props): React.ReactEl
                     aria-current={actif ? "page" : undefined}
                     className={`touche flex h-full min-h-[84px] flex-col justify-between gap-2 rounded-[var(--radius-admin-md)] border-2 p-3 ${TEINTE[o.cle] ?? ""} ${actif ? "ring-2 ring-[color:var(--cd-texte)] ring-offset-2" : ""}`}
                   >
-                    <span className="grand text-[30px]">{compte(o.statuts, o.cle)}</span>
+                    <span className="flex items-start justify-between gap-2">
+                      <span className="grand text-[30px]">{compte(o.statuts, o.cle)}</span>
+                      {Icone ? <Icone size={20} aria-hidden="true" className="shrink-0" /> : null}
+                    </span>
                     <span className="text-[15px] font-semibold">{o.libelle}</span>
                   </Link>
                 </li>

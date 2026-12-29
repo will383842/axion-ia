@@ -46,8 +46,9 @@ export function BarreSection({
   /** `/fr/<adminPrefix>` */
   base: string;
   resolution: Resolution;
-}): React.ReactElement {
+}): React.ReactElement | null {
   const { section, page } = resolution;
+  if (section.seule) return null;
   const toutes = [...section.pages, ...section.autres];
   const ligneMenu =
     "flex min-h-[44px] items-center px-4 text-[length:var(--text-admin-md)] text-[color:var(--color-admin-fg-soft)]";

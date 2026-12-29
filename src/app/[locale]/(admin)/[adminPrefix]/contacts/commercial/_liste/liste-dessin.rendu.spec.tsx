@@ -48,6 +48,16 @@ describe("liste des candidats au nouveau dessin", () => {
       expect(html).toContain(`cellule-${c}`);
     }
     expect(html).not.toContain("<p>vide</p>");
+    const sansMessage = renderToStaticMarkup(
+      <ListeDessin
+        lignes={[
+          { id: "1", nom: "Camille Exemple", onglet: "nouveaux", avecMessage: false, cells },
+        ]}
+        vide={null}
+      />,
+    );
+    expect(sansMessage).not.toContain("cellule-message");
+    expect(sansMessage).toContain("cellule-action");
   });
 
   it("aucune ligne : l'état vide", () => {

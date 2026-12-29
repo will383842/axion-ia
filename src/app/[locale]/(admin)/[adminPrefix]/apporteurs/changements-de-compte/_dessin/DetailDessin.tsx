@@ -4,38 +4,19 @@
  * « Refuser » s'ouvrent dans un tiroir, où un refus du serveur est répété pour rester lisible.
  */
 import Link from "next/link";
-import { ArrowRight, Check, Hourglass, ShieldAlert, TriangleAlert, UserX } from "lucide-react";
+import { ArrowRight, Check, ShieldAlert, TriangleAlert, UserX } from "lucide-react";
 
 import { BoutonEnvoi } from "@/components/admin/apporteurs/BoutonEnvoi";
 import { BoutonTiroir } from "@/components/admin/apporteurs/releves/dessin/BoutonTiroir";
 import { AdminBadge, AdminButton, AdminPageHeader } from "@/components/admin/ui";
 import { Bandeau } from "@/components/admin/ui/console/Bandeau";
 import { Carte } from "@/components/admin/ui/console/Carte";
-import { Chemin, type Etape } from "@/components/admin/ui/console/Chemin";
+import { Chemin } from "@/components/admin/ui/console/Chemin";
 import { dateLisible } from "@/features/apporteurs-reseau/changement-email-regles";
 import type { DetailDemande } from "@/features/apporteurs-reseau/requetes-changements-iban";
 
+import { etapes } from "./etapes";
 import { LIBELLE, TON } from "./libelles";
-
-/** Les étapes d'une demande vivante ; aucune pour une demande contestée, annulée ou expirée. */
-function etapes(d: DetailDemande["demande"]): Etape[] | null {
-  if (!["a_confirmer", "confirmee", "validee", "refusee"].includes(d.statut)) return null;
-  const decidee = d.statut === "validee" || d.statut === "refusee";
-  const attend = d.statut === "confirmee" && !d.decidable;
-  return [
-    {
-      mot: "Confirmée",
-      etat: d.confirmeeAt ? "fait" : decidee ? "avenir" : "ici",
-      ...(d.confirmeeAt ? { date: dateLisible(d.confirmeeAt) } : {}),
-    },
-    {
-      mot: "72 heures",
-      etat: d.decidable || (decidee && d.confirmeeAt) ? "fait" : attend ? "ici" : "avenir",
-      icone: Hourglass,
-    },
-    { mot: "Décision", etat: decidee ? "fait" : d.decidable ? "ici" : "avenir", icone: Check },
-  ];
-}
 
 function Compte({
   mot,
@@ -100,7 +81,9 @@ export function DetailDessin({
         titreSurPlusieursLignes
         description={`Demande du ${dateLisible(d.demandeeAt)}, compte demandé se terminant par ${d.fin4}.`}
         meta={
-          <AdminBadge tone={TON[d.statut] ?? "neutral"}>{LIBELLE[d.statut] ?? d.statut}</AdminBadge>
+          <AdminBadge plein tone={TON[d.statut] ?? "neutral"}>
+            {LIBELLE[d.statut] ?? d.statut}
+          </AdminBadge>
         }
         actions={
           <AdminButton href={`/fr/${adminPrefix}/apporteurs/${d.apporteurId}`} variant="secondary">

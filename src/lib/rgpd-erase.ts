@@ -3254,6 +3254,11 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
       "acceptation d'un règlement : preuve gardée avec la prime (art. L.123-22 du code de commerce), sans nom ni adresse ; l'empreinte d'adresse IP est vidée et datée.",
   },
   {
+    modele: "ChallengeMandatFacture",
+    motif:
+      "accord pour faire la facture d'une prime : preuve gardée avec la pièce comptable (art. L.123-22 du code de commerce), sans nom ni adresse ; l'empreinte d'adresse IP est vidée et datée.",
+  },
+  {
     modele: "PresentationContact",
     motif:
       "lien « présenté par » : la ligne est gardée, sans coordonnée ; à l'effacement d'une des deux personnes son identifiant est vidé et le lien est coupé (couperPresentations).",
@@ -4528,6 +4533,15 @@ export async function eraseReseauApporteurForEmail(
   // une fois (`ipVideeLe: null` : la date du premier effacement ne se réécrit jamais).
   try {
     await prisma.challengeAcceptation.updateMany({
+      where: { apporteurId: a.id, ipVideeLe: null },
+      data: { ipHash: null, ipVideeLe: new Date() },
+    });
+  } catch (err) {
+    if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
+  }
+  // Accord pour faire la facture d'une prime : la preuve est gardée, seule l'empreinte d'adresse IP est vidée.
+  try {
+    await prisma.challengeMandatFacture.updateMany({
       where: { apporteurId: a.id, ipVideeLe: null },
       data: { ipHash: null, ipVideeLe: new Date() },
     });
