@@ -182,6 +182,8 @@ import { PLAFOND_COUT_ARTICLE_USD } from "@/server/content-gen/equipe/redacteur-
 import { enqueuePublish } from "@/server/content-gen/publication/enfiler-publication";
 import { reporterPourCoupeCircuit } from "./lib-pause-coupe-circuit";
 import { reporterBorne } from "./lib-report-borne";
+import { prendrePlaceArticle } from "./lib-place-article";
+import { MOTIF_PLAFOND_ARTICLES } from "@/server/content-gen/queue/plafond-articles-jour";
 import { motifReportBudget } from "@/server/content-gen/queue/motif-report-budget";
 import { PlafondMensuelError } from "@/server/content-gen/providers/plafond-mensuel-error";
 import {
@@ -502,6 +504,8 @@ export interface ContentGenJobPayload {
   readonly reports?: number;
   /** Reports pour plafond du jour ou du mois : comptés à part, sans limite. OPTIONNEL : absent = 0. */
   readonly reportsBudget?: number;
+  /** Relance à la main depuis la console : hors plafond d'articles du jour. OPTIONNEL. */
+  readonly lancementManuel?: boolean;
 }
 
 /**
@@ -1079,6 +1083,32 @@ async function processJobInterne(
     await inscrireCoutJobAnnule(contentGenJobId, dbJob.startedAt);
     return;
   }
+  // Plafond d'ARTICLES du jour : une place par article de campagne, prise avant de réserver l'argent.
+  const placeArticle = await prendrePlaceArticle({
+    jobId: contentGenJobId,
+    campaignId: dbJob.campaignId,
+    data: job.data,
+    inputPayload: dbJob.inputPayload,
+    outputJsonRaw: dbJob.outputJsonRaw,
+    brouillonDejaPaye,
+  });
+  if (placeArticle.retenu) {
+    await logStep(contentGenJobId, "validation", placeArticle.message, {
+      issue: MOTIF_PLAFOND_ARTICLES,
+    });
+    await reporterBorne(job, {
+      contentGenJobId,
+      contentType,
+      campaignId: dbJob.campaignId,
+      motif: MOTIF_PLAFOND_ARTICLES,
+      jeton: dbJob.startedAt,
+      majLe: dbJob.updatedAt,
+    });
+    await inscrireCoutJobAnnule(contentGenJobId, dbJob.startedAt);
+    return;
+  }
+  // Vrai dès qu'un appel payant a pu partir : la place est alors gardée, même en échec.
+  let appelPayantPossible = false;
   const portReservation = portReservationJourReel();
   let reservationJourPosee = false;
   if (!brouillonDejaPaye) {
@@ -1105,6 +1135,8 @@ async function processJobInterne(
         issue: "plafond_jour",
         motif: verdictJour.motif,
       });
+      // Rien n'a commencé : la place d'article est rendue.
+      await placeArticle.rendre();
       // Lève quand il reporte ; s'il revient, le job est arrêté : son coût déjà payé est inscrit.
       await reporterBorne(job, {
         contentGenJobId,
@@ -1676,6 +1708,7 @@ async function processJobInterne(
     const constituerPhaseA = async (): Promise<{ coutUsd: number; detail?: string }> => {
       // Hors du try : l'annulation ne doit pas être convertie en « dossier indisponible ».
       await leverSiAnnule(contentGenJobId, jeton);
+      appelPayantPossible = true;
       // Relance : le dossier qui a servi à la vérification payée est repris. Un dossier neuf serait
       // payé une seconde fois et changerait l'empreinte, donc ferait aussi repayer la vérification.
       if (verificationPayee?.dossier) {
@@ -1792,6 +1825,7 @@ async function processJobInterne(
     const retirerPlafondJob = inscrirePlafondJob(contentGenJobId, async () => {
       await leverSiAnnule(contentGenJobId, jeton);
       if (suiviEquipe) await suiviEquipe.verifierPlafond("appel du routeur");
+      appelPayantPossible = true;
     });
     cleanupPlafondJob = retirerPlafondJob;
     let briefEquipe: Brief | undefined;
@@ -1892,6 +1926,7 @@ async function processJobInterne(
                   } as unknown as Brief),
               }
             : (await leverSiAnnule(contentGenJobId, jeton),
+              (appelPayantPossible = true),
               produireBrief(
                 {
                   jobId: contentGenJobId,
@@ -2006,6 +2041,7 @@ async function processJobInterne(
     };
     const genererArticle = async (feedbackRenvoi?: string): Promise<GeneratorOutput> => {
       await leverSiAnnule(contentGenJobId, jeton);
+      appelPayantPossible = true;
       // Demande humaine sur un type corrigeable : correction ciblée, tous les contrôles en aval
       // rejouent sur le texte corrigé. Tout autre cas : `generator.generate`, arguments inchangés.
       if (
@@ -2104,6 +2140,7 @@ async function processJobInterne(
     let brouillonASauvegarder = false;
     if (parChaine && sujetChaine) {
       await leverSiAnnule(contentGenJobId, jeton);
+      appelPayantPossible = true;
       const r = await produireParChaine({
         jobId: contentGenJobId,
         contentType,
@@ -3912,6 +3949,7 @@ async function processJobInterne(
     if (etat === "relance") {
       // Relance : verrou et réservation ont la même clé (`jobId`), la nouvelle exécution les tient.
       reservationJourPosee = false;
+      appelPayantPossible = true;
       return;
     }
     if (etat === "annule") {
@@ -4063,6 +4101,8 @@ async function processJobInterne(
     cleanupPlafondJob?.();
     // R6 — réservation du jour relâchée : la dépense réelle est désormais au registre.
     if (reservationJourPosee) await portReservation.liberer(contentGenJobId).catch(() => undefined);
+    // Arrêté avant tout appel payant (annulation, doublon, erreur) : la place d'article est rendue.
+    if (!appelPayantPossible) await placeArticle.rendre();
   }
 }
 
