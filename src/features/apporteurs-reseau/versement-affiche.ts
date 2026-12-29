@@ -108,6 +108,28 @@ export interface GroupeDeVersement {
   dues?: { primes: number; commissions: boolean } | undefined;
 }
 
+/** Une pièce part-elle dans le même versement que ce groupe ? Même mois, même moment annoncé. */
+export const estDuVersement = (
+  g: Pick<GroupeDeVersement, "mois" | "court">,
+  f: FaitsDuVirement,
+  maintenant: Date,
+): boolean => moisDuPaiement(f.paiement) === g.mois && quandVerse(f, maintenant).court === g.court;
+
+/**
+ * Le prochain versement : TOUT ce qui part au même moment, commissions et primes ensemble. Les phrases
+ * restent séparées, le montant est celui du virement. Un montant en vérification : aucun total.
+ */
+export function premierVersement(
+  groupes: readonly GroupeDeVersement[],
+): { htCents: number | null; quand: string } | null {
+  const premier = groupes[0];
+  if (!premier) return null;
+  const htCents = groupes
+    .filter((g) => g.mois === premier.mois && g.court === premier.court)
+    .reduce<number | null>((s, g) => (s === null || g.htCents === null ? null : s + g.htCents), 0);
+  return { htCents, quand: premier.court };
+}
+
 /** Un groupe par mois de paiement et par date annoncée, du plus ancien au plus récent. */
 export function groupesDeVersement(
   virements: readonly VirementPourResume[],

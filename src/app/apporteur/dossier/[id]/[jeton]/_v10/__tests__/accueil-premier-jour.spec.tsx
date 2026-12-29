@@ -224,6 +224,17 @@ describe("Accueil V10 : choix de l'état", () => {
   });
 });
 
+async function sansVirement(): Promise<void> {
+  const { lireEspaceCommissions } = await import("@/features/apporteurs-reseau/espace-commissions");
+  vi.mocked(lireEspaceCommissions).mockResolvedValueOnce({
+    entreprises: [],
+    horsEntreprise: [],
+    virements: [],
+    pieces: [],
+    tronque: false,
+  } as never);
+}
+
 describe("Accueil V10 : premier jour", () => {
   it("trois raccourcis : fiche Journée IA, ma carte, déclarer ma première entreprise", async () => {
     const html = principal(await rendre());
@@ -243,7 +254,13 @@ describe("Accueil V10 : premier jour", () => {
     expect(html).not.toContain("/supports/carte/");
     expect(texte(html)).toContain("Déclarer ma première entreprise");
   });
+  it("un versement attend sans aucune entreprise : le montant se montre, pas l'activité vide", async () => {
+    const html = principal(await rendre());
+    expect(texte(html)).toContain("Prochain versement");
+    expect(html).not.toContain("data-activite-vide");
+  });
   it("activité vide : illustration en pointillé (SVG serveur) et une phrase", async () => {
+    await sansVirement();
     const html = principal(await rendre());
     const bloc = /data-activite-vide[\s\S]*?<\/section>/.exec(html)?.[0] ?? "";
     expect(bloc).toContain("<svg");

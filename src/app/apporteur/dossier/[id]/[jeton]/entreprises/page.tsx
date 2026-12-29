@@ -72,7 +72,12 @@ export default async function EntreprisesPage({
       ? {
           liensReservation: async (declarations) => {
             const liens = new Map<string, string>();
-            const reservees = declarations.filter((d) => d.etat === "reservee").map((d) => d.id);
+            // Une réservation en vérification (date portée) garde son lien, comme une réservée.
+            const reservees = declarations
+              .filter(
+                (d) => d.etat === "reservee" || (d.etat === "a_l_etude" && d.jusquAu !== null),
+              )
+              .map((d) => d.id);
             // UNE requête pour les codes déjà posés ; `assurerCodeReservation` seulement pour les manquants.
             // Une erreur sur un lien ne fait jamais tomber la page : la déclaration reste sans lien.
             const codes = await lireCodesReservation(reservees).catch(
@@ -103,13 +108,14 @@ export default async function EntreprisesPage({
       carnet: (await searchParams)?.carnet,
       ligne: (await searchParams)?.ligne,
       declarer: (await searchParams)?.declarer,
-      declaration: (l, depuisCarnet) => (
+      declaration: (l, depuisCarnet, prerempli) => (
         <DeclarationEntreprise
           id={dossier.id}
           jeton={jeton}
           lignesComment={l}
           confirmation={TEXTES_ENTREPRISES_V10.confirmationDeclaration}
           {...(depuisCarnet ? { depuisCarnet } : {})}
+          {...(prerempli ? { prerempli } : {})}
         />
       ),
     }); // V10 : interrupteur éteint = ce fichier tel quel

@@ -1991,6 +1991,20 @@ const ACTIONS: Action[] = [
       ),
     ecrit: false,
   },
+  // ── _v10/declarer/actions.ts (ESPACE COUV 2) ───────────────────────────────
+  {
+    nom: "declarerDepuisAction",
+    v10: true,
+    famille: "signe",
+    // Sans SIRET ni demande : le lien est contrôlé AVANT, aucun cookie n'est posé, rien n'est écrit.
+    appel: async (c) => {
+      const { declarerDepuisAction } = await import(`${D}/_v10/declarer/actions`);
+      return declarerDepuisAction(formulaire({ id: c.id, jeton: c.jeton }));
+    },
+    attendu: (i) =>
+      expect(i).toBe("LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises#declarer"),
+    ecrit: false,
+  },
   // ── _v10/carnet/actions.ts (lot 10-D3) ─────────────────────────────────────
   {
     nom: "ajouterContactAction",

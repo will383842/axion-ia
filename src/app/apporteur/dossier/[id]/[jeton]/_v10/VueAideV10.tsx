@@ -5,6 +5,12 @@
 import { cloneElement, isValidElement } from "react";
 
 import { documentsRemis } from "@/features/apporteurs-reseau/documents-remis";
+import { calculerEtapes } from "@/features/apporteurs-reseau/pour-demarrer/etat";
+import {
+  ETAPES_POUR_DEMARRER,
+  TITRE_POUR_DEMARRER,
+} from "@/features/apporteurs-reseau/pour-demarrer/textes";
+import { kitReseauxActif } from "@/features/apporteurs-reseau/supports/interrupteur-kit-reseaux";
 
 import { ActionReservee } from "../_vues/ActionReservee";
 import { estConsole, type ContexteEspace } from "../_vues/contexte";
@@ -38,6 +44,11 @@ export function VueAideV10({
     contratSigneDisponible: false,
     livretDisponible: false,
   }).filter((d) => (CLES_TUTORIELS as readonly string[]).includes(d.cle));
+  const demarrer = calculerEtapes(
+    { pageEnLigne: false, carteFaite: false, reseauxFaits: false },
+    ctx.base,
+    kitReseauxActif(),
+  );
   return (
     <div data-v10="aide" className="mt-4 grid gap-5">
       <p className="text-fg-soft text-[18px] leading-relaxed">{T.intro}</p>
@@ -72,6 +83,27 @@ export function VueAideV10({
             ))}
           </ul>
         </section>
+      </Carte>
+
+      {/* M-07 : les trois liens de « Pour démarrer » restent ici quand le bloc de l'accueil est replié. */}
+      <Carte>
+        <EnTeteSection titre={TITRE_POUR_DEMARRER} />
+        <ul className="mt-3 grid gap-1">
+          {demarrer.map((e) => {
+            const texte = ETAPES_POUR_DEMARRER.find((t) => t.cle === e.cle)!.bouton;
+            return (
+              <li key={e.cle}>
+                {enConsole ? (
+                  <LienInerte texte={texte} />
+                ) : (
+                  <a href={e.href} className={LIEN}>
+                    {texte}
+                  </a>
+                )}
+              </li>
+            );
+          })}
+        </ul>
       </Carte>
 
       <Carte>

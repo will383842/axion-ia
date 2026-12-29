@@ -12,6 +12,7 @@ import { Case, Mosaique } from "../blocs/Mosaique";
 import { Icone } from "../icones";
 import { PhotoCadre } from "../photo/PhotoCadre";
 import { TEXTES_ACCUEIL_V10 as T } from "../textes-v10/accueil";
+import { TEXTES_CADRE as CADRE } from "../textes-v10/cadre";
 
 export function HerosAccueil({
   prenom,
@@ -28,11 +29,21 @@ export function HerosAccueil({
         <Case largeur={8}>
           <Bloc fond="encre" decor={children ? <Pieces /> : null}>
             <div className="flex flex-wrap items-center gap-4">
-              <PhotoCadre
-                nom={prenom}
-                dossier={estConsole(contexte) ? null : { id: contexte.id, jeton: contexte.jeton }}
-                className="size-16 text-[24px]"
-              />
+              {estConsole(contexte) ? (
+                <PhotoCadre nom={prenom} dossier={null} className="size-16 text-[24px]" />
+              ) : (
+                <a
+                  href={`${contexte.base}/photo`}
+                  aria-label={CADRE.maPhoto}
+                  className="focus-visible:outline-terracotta shrink-0 rounded-full focus-visible:outline-2 focus-visible:outline-solid"
+                >
+                  <PhotoCadre
+                    nom={prenom}
+                    dossier={{ id: contexte.id, jeton: contexte.jeton }}
+                    className="size-16 text-[24px]"
+                  />
+                </a>
+              )}
               <p className="min-w-0 flex-1 basis-[14rem] leading-relaxed">{T.phraseHeros}</p>
             </div>
             {children}
