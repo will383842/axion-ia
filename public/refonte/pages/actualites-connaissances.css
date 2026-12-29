@@ -909,19 +909,3 @@
 .p27.p27[data-page="connaissances"] .ac-top .p27-h--1 {
   font-size: var(--fs-h1-long);
 }
-
-/* Bandeau de fin commun : micro-ligne en clair sur l'encre ; dès 768 px elle passe sous la rangée du bouton. */
-.p27[data-page="actualites"] .p27-nuit-act .p27-micro,
-.p27[data-page="actualite"] .p27-nuit-act .p27-micro,
-.p27[data-page="connaissances"] .p27-nuit-act .p27-micro {
-  margin: 0;
-  color: var(--color-hm-ivoire-doux);
-}
-@media (min-width: 768px) {
-  .p27[data-page="actualites"] .p27-nuit-act .p27-micro,
-  .p27[data-page="actualite"] .p27-nuit-act .p27-micro,
-  .p27[data-page="connaissances"] .p27-nuit-act .p27-micro {
-    order: 9;
-    flex-basis: 100%;
-  }
-}

@@ -1108,18 +1108,6 @@
   font-size: var(--fs-h1-long);
 }
 
-/* Bandeau de fin commun : micro-ligne en clair sur l'encre ; dès 768 px elle passe sous la rangée du bouton. */
-.p27[data-page="charte-editoriale"] .p27-nuit-act .p27-micro {
-  margin: 0;
-  color: var(--color-hm-ivoire-doux);
-}
-@media (min-width: 768px) {
-  .p27[data-page="charte-editoriale"] .p27-nuit-act .p27-micro {
-    order: 9;
-    flex-basis: 100%;
-  }
-}
-
 /* Titre : même nombre de lignes avant et après l'arrivée de la police (aucun décalage au chargement). */
 @media (max-width: 480px) {
   .p27[data-page="charte-editoriale"] .cc-hero .p27-h--1 {

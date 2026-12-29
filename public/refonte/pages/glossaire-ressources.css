@@ -619,15 +619,3 @@
 .p27[data-page="ressources"] .gr-hero .gr-maj {
   font-size: 1rem;
 }
-
-/* Bandeau de fin commun : micro-ligne en clair sur l'encre ; dès 768 px elle passe sous la rangée du bouton. */
-.p27[data-page="barometre"] .p27-nuit-act .p27-micro {
-  margin: 0;
-  color: var(--color-hm-ivoire-doux);
-}
-@media (min-width: 768px) {
-  .p27[data-page="barometre"] .p27-nuit-act .p27-micro {
-    order: 9;
-    flex-basis: 100%;
-  }
-}

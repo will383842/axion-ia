@@ -503,6 +503,11 @@
   max-width: 40ch;
   color: var(--color-hm-ivoire-doux);
 }
+/* Micro-ligne du bouton d'appel : claire sur l'encre (le gris des fonds clairs y est illisible). */
+.p27 .p27-nuit .p27-micro {
+  margin: 0;
+  color: var(--color-hm-ivoire-doux);
+}
 .p27 .p27-nuit-act {
   display: flex;
   flex-wrap: wrap;
@@ -539,6 +544,11 @@
   }
 }
 @media (min-width: 768px) {
+  /* La micro-ligne passe sous la rangée du bouton et des liens. */
+  .p27 .p27-nuit-act .p27-micro {
+    order: 9;
+    flex-basis: 100%;
+  }
   .p27 .p27-nuit-fen {
     aspect-ratio: 1440 / 300;
   }
