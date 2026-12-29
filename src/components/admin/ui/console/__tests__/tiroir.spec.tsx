@@ -32,6 +32,20 @@ describe("tiroir de la console", () => {
     expect(fermer).toHaveBeenCalledTimes(3);
   });
 
+  it("annuler le choix d'un fichier dans le tiroir ne le ferme pas", () => {
+    const fermer = vi.fn();
+    render(
+      <Tiroir titre="Pièce" ouvert fermer={fermer}>
+        <input type="file" aria-label="Pièce à déposer" />
+      </Tiroir>,
+    );
+    fireEvent(
+      screen.getByLabelText("Pièce à déposer"),
+      new Event("cancel", { bubbles: true, cancelable: false }),
+    );
+    expect(fermer).not.toHaveBeenCalled();
+  });
+
   it("fermé : le dialogue n'est pas ouvert", () => {
     const { container } = render(
       <Tiroir titre="T" ouvert={false} fermer={() => {}}>
