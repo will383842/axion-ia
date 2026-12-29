@@ -27,6 +27,7 @@ import { PAGES_DU_DESSIN } from "@/components/admin/apporteurs/v10/pages-livrees
 import { PeauConsole } from "@/components/admin/ui/console/PeauConsole";
 import { pilotageConsoleActif } from "@/features/apporteurs-reseau/console/pilotage/interrupteur";
 import { challengesConsoleActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-console";
+import { retoursActifs } from "@/features/apporteurs-reseau/interrupteur-retours";
 import { challengesNatureActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-nature";
 import { challengesPaliersActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-paliers";
 import { peutVoirLesAppels } from "@/features/admin-calendly/acces";
@@ -80,6 +81,9 @@ export default async function ApporteursLayout({
                       chemin: "/apporteurs/chez-les-apporteurs",
                     },
                   ]
+                : []),
+              ...(retoursActifs() && peutOuvrirRubriqueApporteurs(role)
+                ? [{ cle: "retours", libelle: "Retours", chemin: "/apporteurs/retours" }]
                 : []),
               ...(peutVoirLesAppels(role) && peutOuvrirRubriqueApporteurs(role)
                 ? [{ cle: "interdits", libelle: "Interdits", chemin: "/apporteurs/interdits" }]

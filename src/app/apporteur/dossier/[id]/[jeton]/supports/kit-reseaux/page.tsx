@@ -14,6 +14,8 @@ import {
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { kitDe, lirePersonneKit } from "@/features/apporteurs-reseau/supports/reseaux";
 import { kitReseauxActif } from "@/features/apporteurs-reseau/supports/interrupteur-kit-reseaux";
+import { outilsUnifiesActifs } from "@/features/apporteurs-reseau/supports/interrupteur-outils-communication";
+import { lireCouleurs } from "@/features/apporteurs-reseau/supports/reseaux/couleurs";
 
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 
@@ -65,9 +67,19 @@ export default async function KitReseauxPage({ params, searchParams }: PageProps
   const personne = etat.etat === "pret" || etat.etat === "sans-page" ? etat.personne : null;
   const kit = personne ? kitDe(personne) : null;
   const pageFaite = await lirePageEnLigne(dossier);
-  const demande = (await searchParams).reseau;
+  const requete = await searchParams;
+  const demande = requete.reseau;
   const reseau = Array.isArray(demande) ? demande[0] : demande;
-  const ctx = { mode: "apporteur", id: dossier.id, jeton, base } as const;
+  // [11-A1] Choix des couleurs : nouvel espace et seul moteur allumé seulement.
+  const choixOuvert = espaceV10Pour(dossier.id) && outilsUnifiesActifs();
+  const couleurs = choixOuvert ? lireCouleurs(requete.couleurs) : null;
+  const ctx = {
+    mode: "apporteur",
+    id: dossier.id,
+    jeton,
+    base,
+    ...(couleurs ? { couleurs } : {}),
+  } as const;
   const raison = personne
     ? undefined
     : (etat.etat as "page-hors-ligne" | "sans-accord" | "indisponible");
@@ -92,6 +104,7 @@ export default async function KitReseauxPage({ params, searchParams }: PageProps
           raison={raison}
           sansPage={sansPage}
           reseauDemande={reseau}
+          choixCouleurs={choixOuvert ? { actif: couleurs } : undefined}
         />
       ) : (
         <VueKitReseaux

@@ -19,6 +19,7 @@ export const GABARITS_APPORTEUR_ARGENT: readonly string[] = [
   "apporteur-releve",
   "apporteur-releve-mensuel",
   "apporteur-virement-fait",
+  "apporteur-prime-validee",
   "apporteur-commission-avoir-client",
   "apporteur-commission-suspension",
   "apporteur-non-commissionne",

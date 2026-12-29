@@ -17,6 +17,8 @@ import {
   texteDetail,
   virerAuPlusTard,
 } from "@/features/apporteurs-reseau/facture-recue-regles";
+import { regleFactureRecue } from "@/features/apporteurs-reseau/echeance-contrat";
+import type { RegleEcheance } from "@/features/apporteurs-reseau/echeance-contrat-regles";
 import { erreurNeutre } from "@/features/apporteurs-reseau/nom-erreur-neutre";
 import { euros } from "@/features/apporteurs-reseau/regles";
 import { regimeApplicableAu } from "@/features/apporteurs-reseau/tva-pieces";
@@ -49,7 +51,11 @@ async function lire() {
   const regimes = new Map<string, "assujetti" | "franchise_293b" | null>();
   for (const id of new Set(primes.map((p) => p.apporteurId)))
     regimes.set(id, (await regimeApplicableAu(id, aujourdhui)).regimeTva);
-  return { primes, factures, societe, envoyes, regimes };
+  // La règle de chaque contrat au jour de l'envoi : elle écrit le délai du détail à envoyer.
+  const regles = new Map<string, RegleEcheance>();
+  for (const id of new Set(primes.map((p) => p.apporteurId)))
+    regles.set(id, await regleFactureRecue(id, aujourdhui));
+  return { primes, factures, societe, envoyes, regimes, regles };
 }
 
 export async function BlocFacturesRecues({
@@ -77,7 +83,7 @@ export async function BlocFacturesRecues({
         </p>
       </AdminBloc>
     );
-  const { primes, factures, societe, envoyes, regimes } = donnees;
+  const { primes, factures, societe, envoyes, regimes, regles } = donnees;
   const enControle = new Set(
     factures.filter((f) => f.statut === "a_controler").flatMap((f) => f.commissionIds),
   );
@@ -138,6 +144,7 @@ export async function BlocFacturesRecues({
                         atteintLe: p.atteintLe,
                         datePromise: p.datePromise,
                         regimeTva: regimes.get(apporteurId)!,
+                        regle: regles.get(apporteurId),
                         societe: {
                           raisonSociale: societe.raisonSociale,
                           adresse: societe.adresseSiege,

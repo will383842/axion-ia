@@ -94,14 +94,22 @@ describe("version texte brut", () => {
 });
 
 describe("avenant d'appel enregistré", () => {
-  it("chaque paragraphe de la copie peut couper un mot trop long, et le texte signé est intact", () => {
+  it("chaque paragraphe de la copie peut couper un mot trop long, et tous les mots signés y sont, dans l'ordre", () => {
     const { html } = de("apporteur-avenant-appel-enregistre");
     const copie = [
       ...html.matchAll(/<p style="([^"]*white-space:pre-line[^"]*)">([\s\S]*?)<\/p>/g),
     ];
-    expect(copie.map((m) => decoderEntites((m[2] ?? "").replace(/<wbr\/>|<!-- -->/g, "")))).toEqual(
-      copieAvenantAppel(CHARGE.texteAvenant),
+    const mots = (t: string): string[] => t.match(/[\p{L}\p{N}]+/gu) ?? [];
+    const lu = copie.map((m) =>
+      decoderEntites((m[2] ?? "").replace(/<wbr\/>|<!-- -->/g, "").replace(/<\/?strong>/g, "")),
     );
+    // La case du texte signé (« [x] ») devient une puce : elle n'est pas un mot.
+    const signe = copieAvenantAppel(CHARGE.texteAvenant)
+      .join("\n")
+      .replace(/^- \[[ x]\] /gm, "");
+    expect(mots(lu.join("\n"))).toEqual(mots(signe));
+    // Aucun signe technique à l'écran.
+    expect(lu.join("\n")).not.toMatch(/\*\*|^#|^\||`|^- |\[[ x]\]/m);
     for (const m of copie) {
       expect(m[1]).toContain("overflow-wrap:anywhere");
       expect(m[1]).toContain("word-break:break-word");
