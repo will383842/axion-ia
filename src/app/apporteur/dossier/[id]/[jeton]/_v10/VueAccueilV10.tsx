@@ -478,7 +478,7 @@ export async function VueAccueilV10({
         {aFaire.length > 0 ? (
           <section className="mt-3.5" data-a-faire="">
             <h2 className="text-[length:var(--sb-carte)] font-extrabold">{ACCUEIL.afaireTitre}</h2>
-            <ul className="mt-3 grid gap-3.5">
+            <ul className="mt-3 grid gap-3.5 min-[1100px]:grid-cols-3">
               {aFaire.map((l, i) => (
                 <li key={l.texte} className="flex">
                   {l.href ? (
