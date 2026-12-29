@@ -425,7 +425,8 @@ describe("4. Les faits attendus sont là, lus dans les constantes", () => {
   it("llms.txt dit les deux portes : la Journée IA est l'offre phare, pas un passage obligé", async () => {
     const debut = section(await lireLlms(), SECTIONS_LLMS[0]);
     expect(debut).toMatch(/^- \[Un échange\]\(https:\/\/axion-ia\.com\/fr\/appel\): /m);
-    expect(debut).toContain("savent déjà où elles perdent du temps");
+    expect(debut).toContain("qui veut savoir où elle peut gagner plus, et par quoi commencer");
+    expect(debut).toContain("savent déjà ce qu’elles veulent changer");
     expect(debut).toMatch(/pas un passage obligé/);
   }, 30_000);
 
@@ -504,7 +505,8 @@ const INTERDITS = new RegExp(
     "formation obligatoire",
     "\\bsuivi\\b",
     "\\bsupport\\b",
-    "accompagnement",
+    // Levé le 22/12 pour la seule formule du guide (§ 6.5), écrite au catalogue ; le reste est refusé.
+    "accompagnement(?! du dirigeant)",
     "cabinets? de conseil",
     "société de conseil",
     "témoignage",
@@ -539,12 +541,18 @@ describe("6. Mots et sujets interdits", () => {
       "en code source dont l'entreprise reste propriétaire",
       "France métropolitaine",
       "un suivi mensuel",
+      "un accompagnement mensuel",
       "frais de déplacement",
       "conforme à l'AI Act",
     ]) {
       expect(mot, mot).toMatch(INTERDITS);
     }
-    for (const mot of ["suivies de 4 h de formation", "formation suivie", "un gain financier"]) {
+    for (const mot of [
+      "suivies de 4 h de formation",
+      "formation suivie",
+      "un gain financier",
+      "accompagnement du dirigeant",
+    ]) {
       expect(mot, mot).not.toMatch(INTERDITS);
     }
   });
@@ -883,7 +891,7 @@ describe("11. Lot L14 (audit GEO V2) : année, gain, slogan, cinq offres", () =>
       );
       expect(horsGlossaire).not.toMatch(/coaching|sites? (?:web|internet) (?:IA|augment)/i);
       expect(corps).toContain(
-        "Journée IA, audit IA approfondi, formations IA, automatisations, mise en place.",
+        "Journée IA, audit IA approfondi, formations IA, automatisations, mise en place, accompagnement du dirigeant, sites et outils sur mesure.",
       );
     },
     30_000,
