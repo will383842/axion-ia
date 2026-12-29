@@ -31,7 +31,7 @@ export default async function AccesInvalidePage() {
           <h1 className="text-sm font-semibold text-amber-800">Lien invalide ou expiré</h1>
           <p className="mt-2 text-sm text-amber-700">
             Ce lien n&apos;est plus valide (il expire au bout de 90 jours). Demandez-en un nouveau
-            ci-dessous, ou contactez l&apos;organisme de formation.
+            ci-dessous, ou contactez Axion-IA.com.
           </p>
         </div>
         <Link

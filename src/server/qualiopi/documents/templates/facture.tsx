@@ -1,6 +1,6 @@
 /**
  * Qualiopi — Facture de prestation de formation professionnelle (et AVOIR : même gabarit,
- * `estAvoir`) — version 2, style de la charte 2027 (`charte/v1`).
+ * `estAvoir`) — version 3, style de la charte 2027 (`charte/v1`).
  *
  * Conformité mentions obligatoires :
  *   - Identité + adresse du siège du vendeur (bandeau + pied via `PageCharte`).
@@ -19,6 +19,10 @@
  * conformité F25 / F26 / D9-3-02). Seul le taux de TVA s'écrit à la française (« 5,5 % »).
  * Une facture ou un avoir émis sous la v1 se re-rend par l'archive, jamais par ce fichier
  * (`__tests__/facture-v1-reproductible.spec.tsx`).
+ *
+ * 🔑 v3 (29/12/2026) : la formule de tête « Organisme de formation » (défaut de la charte)
+ * devient « L'IA au service de votre entreprise ». Rien d'autre ne change. v2 archivée
+ * (`archives/facture.v2.tsx`, `__tests__/facture-v2-reproductible.spec.tsx`).
  *
  * Montants en centimes d'euro (prixUnitaireHtCents, totalHtCents) pour éviter
  * les erreurs d'arrondi flottant.
@@ -210,6 +214,7 @@ export function FacturePdf({ data }: { data: FactureData }): React.ReactElement 
       <PageCharte
         docTitle={estAvoir ? "Avoir" : "Facture"}
         docNumber={data.numero}
+        eyebrow="L'IA au service de votre entreprise"
         identite={identite}
         {...(data.estCopie === true ? { estCopie: true } : {})}
         {...(data.estSpecimen ? { estSpecimen: true as const } : {})}

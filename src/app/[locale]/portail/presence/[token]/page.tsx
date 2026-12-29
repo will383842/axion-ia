@@ -42,12 +42,11 @@ function Cadre({ titre, children }: { titre: string; children?: React.ReactNode 
 const MESSAGES_REFUS: Record<string, { titre: string; detail: string }> = {
   session_commencee: {
     titre: "La formation a commencé",
-    detail:
-      "Il n'est plus possible de répondre depuis ce lien. Contactez votre organisme de formation.",
+    detail: "Il n'est plus possible de répondre depuis ce lien. Contactez Axion-IA.com.",
   },
   inscription_sortie: {
     titre: "Ce lien n'est plus actif",
-    detail: "Votre inscription ne permet plus de répondre. Contactez votre organisme de formation.",
+    detail: "Votre inscription ne permet plus de répondre. Contactez Axion-IA.com.",
   },
 };
 
@@ -62,8 +61,7 @@ export default async function PresencePage({ params, searchParams }: PageProps) 
   if (!etat.ok) {
     const m = MESSAGES_REFUS[etat.raison] ?? {
       titre: "Lien invalide ou expiré",
-      detail:
-        "Ce lien ne permet plus de confirmer une présence. Contactez votre organisme de formation.",
+      detail: "Ce lien ne permet plus de confirmer une présence. Contactez Axion-IA.com.",
     };
     // Refonte 2027 : clé « portail » (éteinte = page actuelle, inchangée).
     if (await pageNouvelle("portail", "fr")) {

@@ -95,6 +95,8 @@ export type TypeGabaritSignable =
  * | `devis` | 5 | 17/11 — bloc « Conditions particulières » (devis classique) : titre, texte saisi, phrase de primauté sur les CGV, imprimé AVANT « Conditions du devis », et mention dans le « Bon pour accord ». Sans ce texte, le texte imprimé est celui de la v4 ; l'incrément est gardé par prudence (branche de fond ajoutée). **v4 archivée** |
  * | `devis` | 6 | 18/11 — refonte au style de la charte 2027 (`charte/v1`) : cartes, libellés simplifiés (sens inchangé), Total TTC mis en avant. Phrases juridiques, montants et mentions repris mot pour mot. **v5 archivée** |
  * | `facture` | 2 | 18/11 — refonte au style de la charte 2027 (`charte/v1`) : tuiles, cartes, totaux mis en avant, taux de TVA écrits à la française (« 5,5 % »). Intitulés, montants et mentions inchangés. Facture ET avoir (même gabarit). **v1 archivée** |
+ * | `devis` | 7 | 29/12 — formule de tête du bandeau : « L'IA au service de votre entreprise » au lieu de « Organisme de formation » (un devis n'est pas toujours une formation). Aucun autre texte changé ; numéro de déclaration d'activité et mentions du pied gardés. **v6 archivée** |
+ * | `facture` | 3 | 29/12 — même formule de tête, facture ET avoir. **v2 archivée** |
  * | `convention` | 6 | 16/10 — L15 : même mention, section non numérotée « Accessibilité et situation de handicap » avant les signatures. **v5 archivée** |
  * | `convention_tripartite` | 6 | 16/10 — L15 : même mention, mot pour mot. **v5 archivée** |
  * | `convention` | 7 | 18/11 — refonte au style de la charte 2027 (`charte/v1`) : sections en cartes, lignes libellé / valeur, signatures en cadre. Aucun texte changé (mentions, clauses, intitulés, montants) ; taux écrits à la française. **v6 archivée** |
@@ -148,7 +150,8 @@ export const GABARIT_VERSIONS: Record<TypeGabaritSignable, number> = {
   /* v4 — 07/11/2026, bloc « Formule retenue par le client » sur l'exemplaire signé ; v3 archivée. */
   /* v5 — 17/11/2026, bloc « Conditions particulières » (devis classique) ; v4 archivée. */
   /* v6 — 18/11/2026, refonte au style de la charte 2027 (libellés simplifiés, même sens) ; v5 archivée. */
-  devis: 6,
+  /* v7 — 29/12/2026, formule de tête « L'IA au service de votre entreprise » ; v6 archivée. */
+  devis: 7,
   /*
     v5 — 04/10/2026, INT-T65-A : clause de condition suspensive OPCO.
 
@@ -251,7 +254,8 @@ export const GABARIT_VERSIONS: Record<TypeGabaritSignable, number> = {
     v2 — 18/11/2026, refonte au style de la charte 2027 ; v1 archivée. Mise en page seule :
     montants, TVA, intitulés et mentions légales identiques (prouvé par test contre l'archive).
   */
-  facture: 2,
+  /* v3 — 29/12/2026, même formule de tête (facture et avoir) ; v2 archivée. */
+  facture: 3,
 };
 
 /**

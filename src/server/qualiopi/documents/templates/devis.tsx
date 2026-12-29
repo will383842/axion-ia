@@ -1,5 +1,5 @@
 /**
- * Qualiopi — Devis de prestation (CRM) — version 6, style de la charte 2027 (`charte/v1`).
+ * Qualiopi — Devis de prestation (CRM) — version 7, style de la charte 2027 (`charte/v1`).
  *
  * Miroir commercial de la facture (facture.tsx) :
  *   - Identité + adresse du siège de l'émetteur (bandeau + pied via `PageCharte`).
@@ -11,6 +11,9 @@
  *   - Mention TVA dérivée du régime (exonération 261-4-4° / franchise 293 B).
  *   - Bloc signature « Bon pour accord » (nom/fonction, date, signature).
  *   - Mention « Devis gratuit, valable jusqu'au {dateValidite} ».
+ *
+ * 🔑 v7 (29/12/2026) : la formule de tête « Organisme de formation » (défaut de la charte)
+ * devient « L'IA au service de votre entreprise ». Rien d'autre ne change. v6 archivée.
  *
  * 🔑 v6 (18/11/2026) : seule la MISE EN PAGE et quelques libellés (simplifiés, sens inchangé)
  * changent. Les phrases juridiques, les montants et les mentions sont repris MOT POUR MOT de
@@ -606,6 +609,7 @@ export function DevisPdf({ data }: { data: DevisData }): React.ReactElement {
       <PageCharte
         docTitle="Devis"
         docNumber={data.numero}
+        eyebrow="L'IA au service de votre entreprise"
         identite={identite}
         {...(data.estCopie === true ? { estCopie: true } : {})}
       >

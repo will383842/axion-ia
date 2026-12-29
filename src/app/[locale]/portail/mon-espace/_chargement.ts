@@ -16,7 +16,7 @@
  *
  * Le refus d'accès doit rester DIFFÉRENCIÉ (absent / expiré / introuvable) : ces
  * trois cas n'appellent pas la même action de la part du bénéficiaire, et le
- * dernier doit continuer à dire « contactez l'organisme de formation ». Une
+ * dernier doit continuer à dire « contactez Axion-IA.com ». Une
  * exception uniforme effacerait cette distinction.
  *
  * 🔴 NE PAS transformer le cas `introuvable` en `notFound()` : il attrape aussi
