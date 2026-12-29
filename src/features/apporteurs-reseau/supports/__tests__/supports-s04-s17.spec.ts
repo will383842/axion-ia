@@ -204,6 +204,12 @@ describe("S04 · la loi européenne sur l'IA (client)", () => {
       expect(ligne.split(/\s+/).length).toBeLessThanOrEqual(40);
     }
   });
+  it("la vignette de « Comment je suis payé » ne montre aucun délai de versement", () => {
+    const f = fichePaiement(false, true);
+    expect(tout(f)).not.toMatch(/30 jours après|sous 30|10 du mois|mois suivant/);
+    expect(f.hero.arche).not.toMatch(/30|10/);
+  });
+
   it("faits de dates alignés sur VERIFICATION-LOI-IA.md : 02/12/2027 et 02/08/2028 (reports), 02/08/2026 en vigueur", () => {
     expect(texte).toContain("2 décembre 2027");
     expect(texte).toContain("2 août 2028");

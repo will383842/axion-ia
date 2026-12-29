@@ -12,6 +12,7 @@ import { prisma } from "@/lib/prisma";
 import { enqueueEmail } from "@/server/queue/queues";
 
 import { envoyer, type ResultatEnvoi } from "./envois";
+import { auDixPourEmail } from "./echeance-contrat";
 import { lireEtablissements } from "./etablissement-presentation";
 import { signalerErreurReseau } from "./signaler";
 
@@ -133,6 +134,7 @@ export async function notifierDecisionAttribution(e: {
           .filter(Boolean)
           .join(" "),
         entreprise: p.denomination,
+        ...(await auDixPourEmail(p.apporteurId)),
       },
       entityType: "PresentationEntreprise",
       entityId: p.id,

@@ -503,6 +503,7 @@ beforeEach(() => {
     "COMMISSION_TEST",
     "CONSOLE_V10",
     "PILOTAGE_CONSOLE",
+    "RETOURS",
   ])
     vi.stubEnv(`APPORTEUR_${nom}_ENABLED`, "true");
   vi.stubEnv("IBAN_EMPREINTE_SECRET", "secret-factice-de-test");

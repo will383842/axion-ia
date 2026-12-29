@@ -24,6 +24,7 @@ import {
 import { AdminBadge, AdminCard, AdminPageHeader, AdminTable } from "@/components/admin/ui";
 import type { AdminTableColumn } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
+import { emailPrimeValideeActif } from "@/features/apporteurs-reseau/interrupteur-email-prime-validee";
 import { consoleDessinActif } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-dessin";
 import { accordsDuChallenge } from "@/features/apporteurs-reseau/accord-facture-prime";
 import { accordFacturePrimeActif } from "@/features/apporteurs-reseau/interrupteur-accord-facture-prime";
@@ -1000,7 +1001,10 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
           : "Rien n'est montré à l'apporteur avant la validation."}{" "}
         Après la validation, la ligne « Prime exceptionnelle » apparaît dans l&apos;espace quand son
         autofacture est établie. Une prime due sans avenant y apparaît aussi : la personne lit
-        qu&apos;elle doit vous envoyer sa facture. Aucun e-mail ne la prévient.
+        qu&apos;elle doit vous envoyer sa facture.{" "}
+        {emailPrimeValideeActif()
+          ? "Un e-mail la prévient à la validation."
+          : "Aucun e-mail ne la prévient."}
       </p>
       {peutDecider && paliers && challenge.statut !== "brouillon" ? (
         <>

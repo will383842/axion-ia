@@ -45,6 +45,8 @@ import { lireDossierParLien } from "./donnees";
 import { signalerErreurReseau } from "./signaler";
 import { enregistrerDemandeAide } from "./messages-recus";
 import { alerterDemandeAide } from "./alerte-telegram";
+import { retoursActifs } from "./interrupteur-retours";
+import { creerRetour } from "./retours/creer";
 import { etatDeLaPage } from "./signature-regles";
 
 const CLES_SUJET = SUJETS_AIDE.map((s) => s.cle) as [SujetAide, ...SujetAide[]];
@@ -211,6 +213,21 @@ export async function envoyerDemandeAide(
   });
   // La demande est transmise, mais sans trace sur la fiche elle échappe à « À traiter » : on le dit.
   if (!tracee) signalerErreurReseau("apporteur-aide:trace", new Error("demande d'aide non tracée"));
+  // 6 bis. Retours (lot 6-E4, éteint) : la demande d'aide ouvre aussi un retour « difficulté » à suivre
+  //    en console. Fail-soft : la demande est déjà transmise et enregistrée.
+  if (retoursActifs()) {
+    try {
+      await creerRetour({
+        apporteurId: dossier.id,
+        type: "difficulte",
+        origine: "espace",
+        sujet,
+        texte: assainir(lu.data.message),
+      });
+    } catch (e) {
+      signalerErreurReseau("apporteur-aide:retour", e);
+    }
+  }
   // 7. Salon Telegram « 💬 Message apporteur » : sonne, prénom + initiale + sujet + lien console.
   //    Fail-soft : `alerterDemandeAide` ne lève pas ; la garde couvre le calcul du lien.
   try {

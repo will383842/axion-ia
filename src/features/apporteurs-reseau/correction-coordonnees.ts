@@ -375,7 +375,7 @@ export async function corrigerCoordonnees(e: CorrectionCoordonnees): Promise<Res
         return await envoyer({
           gabarit: "apporteur-lien-espace",
           destinataire: emailSaisi,
-          payload: { prenom, lien },
+          payload: { prenom, lien, origine: "securite" },
           entityType: "ApporteurReseau",
           entityId: e.apporteurId,
           jobId: `apporteur-coordonnees-lien-${correctionId}`,
