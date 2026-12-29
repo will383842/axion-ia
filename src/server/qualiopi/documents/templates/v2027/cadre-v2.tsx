@@ -30,7 +30,7 @@ import {
 } from "../../charte/v2";
 import type { DataColumn } from "@/server/qualiopi/documents/base-layout";
 
-export { SignatureZone } from "@/server/qualiopi/documents/base-layout";
+export { SignatureZone, assainirEspacesPdf } from "@/server/qualiopi/documents/base-layout";
 export type { PreuvesParPartie } from "@/server/qualiopi/documents/base-layout";
 export type { OrganismeIdentite } from "@/server/qualiopi/documents/organisme";
 
