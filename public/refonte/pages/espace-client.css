@@ -329,6 +329,11 @@
 @media (max-width:599px){
 .esp .sh-cli .mn :is(.card p.m,.m,.tag,.mf,.num,.sub,.micro,.type,.fct,.who,.ini,.msg,.det li,.bande p,.pt p,.ident,.dl dt),
 .esp .ec-feuille :is(.tag,.micro,.msg){font-size:1rem}
+/* Dessin du bandeau : la toile suit la largeur et le cercle descend, son haut reste rond et entier. */
+.esp .et-dsn{height:auto;aspect-ratio:440/290}
+.esp .etape .d-fond{cy:215px;r:160px}
+/* Onglets : la largeur suit le mot, « Documents » ne touche plus les bords. */
+.esp .sh-cli .tabs-m{grid-template-columns:repeat(4,auto);gap:2px;padding-left:4px;padding-right:4px}
 }
 @media (min-width:480px){
 .esp .sh-cli .hd-nom{display:block}
