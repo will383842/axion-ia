@@ -29,6 +29,12 @@ import { etatDeLaPage } from "@/features/apporteurs-reseau/signature";
 import { checkRateLimit } from "@/lib/rate-limit";
 
 import type { ReponseCarnet } from "../textes-v10/carnet";
+import {
+  COOKIE_RECHERCHE_CARNET,
+  COOKIE_RECHERCHE_CARNET_SECONDES,
+  LONGUEUR_RECHERCHE,
+  scellerRecherche,
+} from "./recherche";
 import { COOKIE_SAISIE_CARNET, COOKIE_SAISIE_SECONDES, scellerSaisie } from "./saisie-refusee";
 
 /** Une saisie trop longue est bornée ici, puis par le service. */
@@ -55,17 +61,22 @@ const personneSaisie = (fd: FormData) => ({
  * Lien personnel, contrat signé et non restreint, nouvel espace ouvert pour lui, interrupteur allumé
  * et contrat en vigueur qui prévoit le carnet, jamais en emprunt.
  */
-async function geste(
-  fd: FormData,
-  agir: (apporteurId: string, jeton: string) => Promise<ReponseCarnet>,
-  { plafonne = true, ligne = champ(fd, "ligne", 50) }: { plafonne?: boolean; ligne?: string } = {},
-): Promise<never> {
+async function acces(fd: FormData) {
   const jeton = champ(fd, "jeton", 200);
   if (jeton === JETON_EMPRUNT) notFound();
   const dossier = await lireDossierParLien(champ(fd, "id", 100), jeton);
   if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") notFound();
   if (!espaceV10Pour(dossier.id)) notFound();
   if (!(await carnetOuvertPour(dossier.id))) notFound();
+  return { dossier, jeton };
+}
+
+async function geste(
+  fd: FormData,
+  agir: (apporteurId: string, jeton: string) => Promise<ReponseCarnet>,
+  { plafonne = true, ligne = champ(fd, "ligne", 50) }: { plafonne?: boolean; ligne?: string } = {},
+): Promise<never> {
+  const { dossier, jeton } = await acces(fd);
   let reponse: ReponseCarnet = "indisponible";
   try {
     // Plafond technique contre l'écriture en rafale ; jamais montré comme un quota.
@@ -109,6 +120,22 @@ async function garderLaSaisie(apporteurId: string, jeton: string, fd: FormData) 
       maxAge: COOKIE_SAISIE_SECONDES,
     },
   );
+}
+
+/** Une lecture de SON carnet, filtrée à l'écran : ni écriture, ni plafond. Vide : tout le carnet. */
+export async function chercherCarnetAction(fd: FormData): Promise<void> {
+  const { dossier, jeton } = await acces(fd);
+  const texte = champ(fd, "q", LONGUEUR_RECHERCHE).trim();
+  const chemin = `/apporteur/dossier/${dossier.id}/${jeton}/entreprises`;
+  if (!texte) redirect(`${chemin}?vue=carnet#carnet`);
+  (await cookies()).set(COOKIE_RECHERCHE_CARNET, scellerRecherche(dossier.id, texte), {
+    httpOnly: true,
+    sameSite: "strict",
+    secure: process.env.NODE_ENV === "production",
+    path: chemin,
+    maxAge: COOKIE_RECHERCHE_CARNET_SECONDES,
+  });
+  redirect(`${chemin}?vue=carnet&cherche=1#carnet`);
 }
 
 /** L'entreprise, puis la personne si un de ses champs est rempli. Seul le nom est obligatoire. */
@@ -190,10 +217,15 @@ export async function transmettreContactAction(fd: FormData): Promise<void> {
 export async function effacerCarnetAction(fd: FormData): Promise<void> {
   await geste(
     fd,
-    async (apporteurId) =>
-      champ(fd, "confirme", 5) === "oui" && (await effacerCarnet(apporteurId))
-        ? "toutEfface"
-        : "indisponible",
+    async (apporteurId, jeton) => {
+      if (champ(fd, "confirme", 5) !== "oui" || !(await effacerCarnet(apporteurId)))
+        return "indisponible";
+      // La dernière recherche et la saisie refusée portent des noms : elles partent avec le carnet.
+      const path = `/apporteur/dossier/${apporteurId}/${jeton}/entreprises`;
+      for (const name of [COOKIE_RECHERCHE_CARNET, COOKIE_SAISIE_CARNET])
+        (await cookies()).delete({ name, path });
+      return "toutEfface";
+    },
     { plafonne: false },
   );
 }
