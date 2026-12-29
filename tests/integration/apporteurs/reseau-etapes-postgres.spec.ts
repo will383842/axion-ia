@@ -377,6 +377,41 @@ describe.skipIf(!jetable)("réseau apporteurs : étapes des contrats sur Postgre
     expect(bilan.anomalies).toBeGreaterThan(0);
   });
 
+  it("étapes éteintes : un contresigné effacé n'est jamais renvoyé « actif »", async () => {
+    const c = await semer({ contrat: "contresigne" });
+    const jamais = await semer({ contrat: "contresigne" });
+    reglages({ CRM_SYNC_RESEAU_ETAPES_ENABLED: "false" });
+    await passage();
+    expect(de(c.id)[0]).toMatchObject({ statut: "actif" });
+    await prisma.crmReseauSynchro.deleteMany({ where: { apporteurId: jamais.id } });
+    const { eraseReseauApporteurForEmail } = await import("@/lib/rgpd-erase");
+    // Contrat contresigné : dossier conservé, adresse inchangée, seule la trace d'effacement reste.
+    for (const x of [c, jamais]) {
+      expect((await eraseReseauApporteurForEmail(x.email)).apporteur).toBe(
+        "conserve_obligation_legale",
+      );
+    }
+    // Au-delà du renvoi périodique (7 jours).
+    horloge += 8 * 24 * 3_600_000;
+    await passage();
+    expect(de(c.id)).toHaveLength(1);
+    expect(de(c.id)[0]).toMatchObject({ statut: "suspendu" });
+    // Effacé et jamais tenté : le CRM n'apprend rien.
+    expect(de(jamais.id)).toEqual([]);
+    const { lireEcartes } = await import("@/server/crm-sync/reseau-apporteur");
+    expect([...(await lireEcartes([c.id, jamais.id]))].sort()).toEqual([c.id, jamais.id].sort());
+  });
+
+  it("dossier neutralisé (adresse remplacée, `effaceLe`) : écarté aussi", async () => {
+    const c = await semer({ contrat: "contresigne" });
+    await prisma.apporteurReseau.update({
+      where: { id: c.id },
+      data: { emailHash: `erased:${c.id}`, effaceLe: new Date("2026-12-27T00:00:00Z") },
+    });
+    const { lireEcartes } = await import("@/server/crm-sync/reseau-apporteur");
+    expect([...(await lireEcartes([c.id]))]).toEqual([c.id]);
+  });
+
   it("opposition posée entre la préparation et l'envoi : rien ne part", async () => {
     const a = await semer();
     const b = await semer();

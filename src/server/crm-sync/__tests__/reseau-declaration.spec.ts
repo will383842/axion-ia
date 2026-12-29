@@ -99,6 +99,7 @@ const h = vi.hoisted(() => {
       findFirst: vi.fn(async () => null),
       findMany: vi.fn(async () => []),
     },
+    empreinteInterdite: { findMany: vi.fn(async () => []) },
     emailOpposition: {
       ...table("oppositions", "emailHash"),
       findUnique: vi.fn(async (a: { where: { emailHash: string } }) => {

@@ -174,9 +174,12 @@ export async function evaluerEtapes(
   const empreintesFiche = new Map(ids.map((i) => [i, empreinteFiche("ApporteurReseau", i)]));
   const interdites = await prisma.empreinteInterdite.findMany({
     where: { empreinte: { in: [...tousHashs, ...empreintesFiche.values()] }, leveeLe: null },
-    select: { empreinte: true },
+    select: { empreinte: true, nature: true },
   });
   const interdit = new Set(interdites.map((i) => i.empreinte));
+  const efface = new Set(
+    interdites.filter((i) => i.nature === "effacement").map((i) => i.empreinte),
+  );
   const resiliations = new Map(
     (
       await prisma.apporteurResiliation.findMany({
@@ -207,7 +210,11 @@ export async function evaluerEtapes(
 
     const miennes = oppositions.filter((o) => hashs.get(f.id)!.includes(o.emailHash));
     const marques = miennes.flatMap((o) => (o.effacementDemandeLe ? [o.effacementDemandeLe] : []));
-    const effacement = f.effaceLe !== null || marques.length > 0;
+    const effacement =
+      f.effaceLe !== null ||
+      marques.length > 0 ||
+      efface.has(empreintesFiche.get(f.id)!) ||
+      hashs.get(f.id)!.some((h) => efface.has(h));
     const oppose =
       miennes.length > 0 ||
       interdit.has(empreintesFiche.get(f.id)!) ||

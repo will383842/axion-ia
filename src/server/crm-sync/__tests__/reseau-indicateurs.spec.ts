@@ -44,6 +44,7 @@ const h = vi.hoisted(() => {
     apporteurChangementEmail: {
       findMany: vi.fn(async (a: Ligne) => lire(etat.changements, a, "apporteurId")),
     },
+    empreinteInterdite: { findMany: vi.fn(async () => []) },
     emailOpposition: {
       findMany: vi.fn(async (a: Ligne) => lire(etat.oppositions, a, "emailHash")),
     },

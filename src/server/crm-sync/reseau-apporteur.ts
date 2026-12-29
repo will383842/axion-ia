@@ -27,6 +27,7 @@ import {
   idsDossiersEssai,
 } from "@/features/apporteurs-reseau/dossiers-essai-lecture";
 import { prisma } from "@/lib/prisma";
+import { empreinteFiche } from "@/lib/security/empreinte-fiche";
 
 import { alertCrmSync } from "./alerts";
 import { configReseau, isCrmSyncReseauEnabled, type ConfigReseau } from "./config";
@@ -268,14 +269,16 @@ export class OppositionsIllisibles extends Error {}
 
 /**
  * Parmi `ids`, les apporteurs qui ont demandé l'effacement : marque posée sur leur adresse
- * actuelle ou sur une adresse quittée par un changement CONFIRMÉ. Les empreintes ne sortent
- * jamais d'ici.
+ * actuelle ou sur une adresse quittée par un changement CONFIRMÉ ; trace d'effacement non levée
+ * (`empreintes_interdites` : l'effacement d'un dossier conservé ne pose que celle-là) ; fiche
+ * neutralisée (`effaceLe` : son adresse est remplacée, rien ne se retrouve plus par elle).
+ * Les empreintes ne sortent jamais d'ici.
  */
 export async function lireEcartes(ids: string[]): Promise<Set<string>> {
   try {
     const fiches = await prisma.apporteurReseau.findMany({
       where: { id: { in: ids } },
-      select: { id: true, emailHash: true },
+      select: { id: true, emailHash: true, effaceLe: true },
     });
     const changements = await prisma.apporteurChangementEmail.findMany({
       where: { apporteurId: { in: ids }, statut: "confirmee" },
@@ -294,8 +297,22 @@ export async function lireEcartes(ids: string[]): Promise<Set<string>> {
       },
       select: { emailHash: true },
     });
+    const parFiche = fiches.map((f) => [empreinteFiche("ApporteurReseau", f.id), f.id] as const);
+    const effacees = await prisma.empreinteInterdite.findMany({
+      where: {
+        empreinte: { in: [...adresses, ...parFiche].map(([e]) => e) },
+        nature: "effacement",
+        leveeLe: null,
+      },
+      select: { empreinte: true },
+    });
     const empreintes = new Set(marquees.map((m) => m.emailHash));
-    return new Set(adresses.filter(([e]) => empreintes.has(e)).map(([, id]) => id));
+    const interdites = new Set(effacees.map((i) => i.empreinte));
+    return new Set([
+      ...fiches.filter((f) => f.effaceLe).map((f) => f.id),
+      ...adresses.filter(([e]) => empreintes.has(e) || interdites.has(e)).map(([, id]) => id),
+      ...parFiche.filter(([e]) => interdites.has(e)).map(([, id]) => id),
+    ]);
   } catch {
     throw new OppositionsIllisibles();
   }
