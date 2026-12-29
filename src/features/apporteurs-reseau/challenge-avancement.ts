@@ -20,7 +20,7 @@ import {
   type PreuveJournee,
 } from "./challenge-constat";
 import { naitAuFranchissement } from "./challenge-carte-annee";
-import { controlerRapports } from "./challenge-controle-comptage";
+import { etatDesJournees } from "./challenge-controle-comptage";
 import { periodePremiersPas } from "./challenge-premiers-pas";
 import {
   attenteApresRapport,
@@ -131,9 +131,6 @@ function plusJours(jour: string, n: number): string {
   return enJour(d);
 }
 
-const ecartJours = (a: string, b: string): number =>
-  Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
-
 /** Versement mensuel (contrat 2.13). Un règlement publié avant garde son délai en jours. */
 const verseAuDixDuMois = (reglement: string): boolean =>
   /au plus tard le 10 du mois qui suit/i.test(reglement.replace(/\s+/g, " "));
@@ -159,59 +156,30 @@ export function verseeAuPlusTard(e: {
     : plusJours(depart, e.delaiJours);
 }
 
-/**
- * Le jour à partir duquel chaque Journée comptée est prête, lu dans le contrôle lui-même : on lui demande
- * « est-elle prête à telle date ? » et on cherche la première. Nul : date inconnue.
- */
+/** Pour chaque Journée comptée, commande par commande, le jour où elle est vérifiée. Nul : date inconnue. */
 async function joursPrets(
   reglement: string,
   preuves: readonly PreuveJournee[],
-  aujourdhui: string,
-): Promise<Array<string | null>> {
-  const attente = attenteApresRapport(reglement);
-  if (attente === null) return preuves.map((p) => p.payeeIntegralementLe);
-  const lus = new Map<string, Promise<Array<string | null>>>();
-  const codes = (jour: string) => {
-    let lu = lus.get(jour);
-    if (!lu) {
-      lu = controlerRapports({ reglement, preuves, aujourdhui: jour });
-      lus.set(jour, lu);
-    }
-    return lu;
-  };
-  // Aucun rapport n'est daté dans l'avenir : au-delà de ce jour, plus rien ne change.
-  const tard = plusJours(aujourdhui, attente + 1);
-  const resultats: Array<string | null> = [];
-  for (const [i, p] of preuves.entries()) {
-    const payee = p.payeeIntegralementLe;
-    if (payee === null || (await codes(tard))[i] !== null) {
-      resultats.push(null);
-      continue;
-    }
-    let bas = 0;
-    let haut = Math.max(0, ecartJours(payee, tard));
-    while (bas < haut) {
-      const milieu = Math.floor((bas + haut) / 2);
-      if ((await codes(plusJours(payee, milieu)))[i] === null) haut = milieu;
-      else bas = milieu + 1;
-    }
-    resultats.push(plusJours(payee, bas));
-  }
-  return resultats;
+): Promise<Array<Array<string | null>>> {
+  return (await etatDesJournees({ reglement, preuves })).map((l) => l.map((x) => x.pretLe));
 }
 
 /** Le premier jour où les Journées prêtes suffisent à ce seuil (même règle que le versement). */
 function validableAuSeuil(
   seuil: number,
   preuves: readonly PreuveJournee[],
-  jours: ReadonlyArray<string | null>,
+  jours: ReadonlyArray<ReadonlyArray<string | null>>,
   contrat: DatesContrat,
 ): string | null {
-  const dates = [...new Set(jours.filter((j): j is string => j !== null))].sort();
+  const dates = [...new Set(jours.flat().filter((j): j is string => j !== null))].sort();
   return (
     dates.find(
       (d) =>
-        journeesPretes(preuves, contrat, (_, i) => jours[i] !== null && jours[i]! <= d) >= seuil,
+        journeesPretes(
+          preuves,
+          contrat,
+          (_, i) => jours[i]!.filter((j) => j !== null && j <= d).length,
+        ) >= seuil,
     ) ?? null
   );
 }
@@ -572,8 +540,8 @@ async function calculer(
     etats.some((e) => e.etat !== "neutre" && !e.verseeLe) ||
     (direLaPrime && argent.prime?.etat !== "versee" && (auFranchissement || close));
   const contestees = aDater ? await ventesContestees(apporteurId, preuves) : new Set<string>();
-  const jours = (aDater ? await joursPrets(c.reglement, preuves, aujourdhui) : []).map((j, i) =>
-    contestees.has(preuves[i]!.factureCleId ?? preuves[i]!.factureId) ? null : j,
+  const jours = (aDater ? await joursPrets(c.reglement, preuves) : []).map((l, i) =>
+    contestees.has(preuves[i]!.factureCleId ?? preuves[i]!.factureId) ? l.map(() => null) : l,
   );
   // « Valider » refuse tant que l'accord demandé par le règlement manque : aucune date ne se promet.
   const accordDonne = !aDater || (await acceptationSuffisante(c, apporteurId));

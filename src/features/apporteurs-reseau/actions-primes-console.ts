@@ -56,7 +56,9 @@ import {
 } from "./challenge-cooptation";
 import {
   controlerComptage,
+  controlerJournees,
   controlerRapports,
+  etatDesJournees,
   lienAvecUnClient,
   premierRefus,
 } from "./challenge-controle-comptage";
@@ -646,24 +648,27 @@ export async function validerPrime(
     if (presentation) controle = presentation.lienClient ? "lien_client" : null;
     else if (parNiveau) {
       const contestees = await facturesContestees(prime.apporteurId, recompte.preuves);
-      const codes: Array<CodeErreurPrime | null> = (await controlerRapports(comptage)).map(
-        (code, i) =>
+      // Journée par Journée : dans une commande étalée, celles qui sont vérifiées n'attendent pas les autres.
+      const codes = (await controlerJournees(comptage)).map((journees, i) =>
+        journees.map((code): CodeErreurPrime | null =>
           contestees.has(factureCle(preuves[i]!))
             ? "litige"
             : nonEncaissees.has(i)
               ? "encaissement"
               : leveParUnePersonne(preuves[i]!, code),
+        ),
       );
-      const pretes = journeesPretes(preuves, contrat, (_, i) => codes[i] === null);
+      const nbPretes = (i: number) => codes[i]!.filter((c) => c === null).length;
+      const pretes = journeesPretes(preuves, contrat, (_, i) => nbPretes(i));
       retenu = candidats.filter((c) => pretes >= c.palier.seuil).at(-1) ?? null;
       controle = retenu
         ? (await lienAvecUnClient({
             ...comptage,
-            preuves: preuves.filter((_, i) => codes[i] === null),
+            preuves: preuves.filter((_, i) => nbPretes(i) > 0),
           }))
           ? "lien_client"
           : null
-        : (premierRefus(codes) ?? "contrat");
+        : (premierRefus(codes.flat()) ?? "contrat");
     } else if (preuves.some((p) => p.forcee)) {
       // Comptées à la main : leur rapport n'est plus exigé, tout le reste l'est.
       const codes = (await controlerRapports(comptage)).map((code, i) =>
@@ -762,14 +767,15 @@ export async function validerPrime(
       if (montant > montantVu) return refus("montant_plus_haut");
     }
 
-    // Jour du dernier rapport : la date de versement promise en dépend. Inscrit, il ne bouge plus.
+    // Jour du rapport de chaque Journée : la date de versement promise en dépend. Inscrit, il ne bouge plus.
     let preuvesEcrites: typeof preuves = recompte.preuves;
     if (attenteApresRapport(challenge.reglement) !== null) {
-      const rapports = new Map<number, string>();
-      await controlerRapports({ ...comptage, rapports });
+      const etats = await etatDesJournees(comptage);
       preuvesEcrites = recompte.preuves.map((p, i) => {
-        const rapportRemisLe = rapports.get(i);
-        return rapportRemisLe ? { ...p, rapportRemisLe } : p;
+        const rapportsRemisLe = etats[i]!.map((x) => x.rapportLe);
+        if (!rapportsRemisLe.some(Boolean)) return p;
+        const dernier = rapportsRemisLe.every(Boolean) ? [...rapportsRemisLe].sort().at(-1)! : null;
+        return { ...p, rapportsRemisLe, ...(dernier ? { rapportRemisLe: dernier } : {}) };
       });
     }
 

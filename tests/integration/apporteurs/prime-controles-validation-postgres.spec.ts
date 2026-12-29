@@ -10,9 +10,15 @@ import { randomUUID } from "node:crypto";
 
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-const h = vi.hoisted(() => ({ alertes: [] as string[] }));
+const h = vi.hoisted(() => ({ alertes: [] as string[], clics: 0 }));
 const ADMIN = vi.hoisted(() => "00000000-0000-4000-8000-00000000ad77");
-vi.mock("@/auth", () => ({ auth: async () => ({ user: { id: ADMIN, role: "super_admin" } }) }));
+const AUTRE_ADMIN = vi.hoisted(() => "00000000-0000-4000-8000-00000000ad78");
+// Un clic sur deux vient d'une autre personne.
+vi.mock("@/auth", () => ({
+  auth: async () => ({
+    user: { id: h.clics++ % 2 === 0 ? ADMIN : AUTRE_ADMIN, role: "super_admin" },
+  }),
+}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/features/apporteurs-reseau/avoir-client", async (original) => ({
   ...(await original<typeof import("@/features/apporteurs-reseau/avoir-client")>()),
@@ -161,17 +167,18 @@ describe.skipIf(!jetable)("contrôles à la validation d'une prime sur Postgres 
     constat = await import("@/features/apporteurs-reseau/challenge-constat");
     lot = await import("@/features/apporteurs-reseau/actions-primes-lot");
     // La trace pointe un vrai compte de la console.
-    await prisma.adminUser.upsert({
-      where: { id: ADMIN },
-      update: {},
-      create: {
-        id: ADMIN,
-        email: "controles@exemple.invalid",
-        name: "Essai",
-        passwordHash: "x",
-        role: "super_admin",
-      },
-    });
+    for (const id of [ADMIN, AUTRE_ADMIN])
+      await prisma.adminUser.upsert({
+        where: { id },
+        update: {},
+        create: {
+          id,
+          email: `controles-${id.slice(-4)}@exemple.invalid`,
+          name: "Essai",
+          passwordHash: "x",
+          role: "super_admin",
+        },
+      });
     await prisma.client.create({
       data: {
         id: clientId,
@@ -276,8 +283,10 @@ describe.skipIf(!jetable)("contrôles à la validation d'une prime sur Postgres 
     await prisma.devis.deleteMany({ where: { clientId } });
     await prisma.client.deleteMany({ where: { id: clientId } });
     await prisma.apporteurReseau.deleteMany({ where: { id: { in: apporteurs } } });
-    await prisma.activityLog.deleteMany({ where: { adminUserId: ADMIN } });
-    await prisma.adminUser.deleteMany({ where: { id: ADMIN } });
+    await prisma.activityLog.deleteMany({
+      where: { adminUserId: { in: [ADMIN, AUTRE_ADMIN] } },
+    });
+    await prisma.adminUser.deleteMany({ where: { id: { in: [ADMIN, AUTRE_ADMIN] } } });
     await prisma.$disconnect();
   });
 
@@ -487,6 +496,183 @@ describe.skipIf(!jetable)("contrôles à la validation d'une prime sur Postgres 
         ],
       }),
     ).toBe("2020-05-06");
+  });
+
+  describe("une commande de plusieurs Journées étalées", () => {
+    const ETALE =
+      "Règlement d'essai. La prime attend 30 jours après la remise du rapport de chaque Journée nécessaire au niveau versé. Le niveau que vous atteignez sans elle est versé normalement. Chaque niveau atteint est versé au plus tard le 31 mars 2020, ou 65 jours après la remise du dernier rapport nécessaire pour l'atteindre si cette date est plus tardive.";
+    const JOUR = (n: number) => new Date(Date.UTC(2020, 0, n));
+
+    /** Une commande, un dossier par Journée : le jour de chaque rapport, ou `null` s'il n'est pas remis. */
+    const etalee = async (rapports: ReadonlyArray<string | null>) => {
+      const factureId = await factureDe(await commande(a1, rapports.length));
+      const { devisId } = await prisma.factureFormation.findUniqueOrThrow({
+        where: { id: factureId },
+      });
+      const dossiers: string[] = [];
+      for (const [i, r] of rapports.entries())
+        dossiers.push(
+          (
+            await prisma.garantieJourneeIa.create({
+              data: {
+                clientId,
+                devisId,
+                prixHtCents: 100_000,
+                seuilHtCents: 500_000,
+                dateJournee: JOUR(i + 1),
+                rapportRemisLe: r ? new Date(r) : null,
+              },
+            })
+          ).id,
+        );
+      return { factureId, dossiers };
+    };
+    const remettre = (ids: readonly string[], le: string) =>
+      prisma.garantieJourneeIa.updateMany({
+        where: { id: { in: [...ids] } },
+        data: { rapportRemisLe: new Date(le) },
+      });
+    /** Comme en production, un avoir ne porte pas le devis. */
+    const avoir = async (v: { factureId: string }, journees: number) =>
+      prisma.factureFormation.create({
+        data: {
+          numero: `ESSAI-A-${randomUUID().slice(0, 18)}`,
+          clientId,
+          avoirDeId: v.factureId,
+          lignes: [],
+          montantHtCents: -100_000 * journees,
+          statut: "emise",
+          emiseAt: new Date("2020-02-01T10:00:00Z"),
+          activite: "audit",
+          destinataire: "entreprise",
+          destinataireNom: "Société d'essai",
+          montantTvaCents: -20_000 * journees,
+          montantTtcCents: -120_000 * journees,
+          tvaExoneree: false,
+          regimeTva: "assujetti",
+        },
+      });
+    const vues = async () => {
+      await constater();
+      const vue = await primeDe(a1);
+      const reste = await prisma.challengePrimeVersement.findFirst({
+        where: { primeId: vue.id, statut: "a_valider" },
+      });
+      return { vue, reste };
+    };
+    const valider = (id: string, montant: number, reste?: string) =>
+      actions.validerPrime(id, true, "", reste ?? null, montant);
+    /** Quatre clics ensemble, de deux personnes : ce qu'ils ont rendu. */
+    const quatreClics = async (id: string, montant: number, reste?: string) => {
+      const r = await Promise.all([1, 2, 3, 4].map(() => valider(id, montant, reste)));
+      return { oui: r.filter((x) => x.ok), non: r.filter((x) => !x.ok) };
+    };
+    const TOT = ["01", "02", "03", "04", "05", "06"].map((j) => `2020-02-${j}`);
+
+    beforeEach(async () => {
+      await prisma.garantieJourneeIa.deleteMany({ where: { clientId } });
+      reglement = ETALE;
+      await nouveauChallenge();
+    });
+
+    it("le niveau acquis se verse, puis le complément, une seule fois chacun", async () => {
+      const v = await etalee([...TOT, null, null, null, null, null]);
+      const { vue } = await vues();
+      expect(vue).toMatchObject({ nbJournees: 11, montantHtCents: 77_700 });
+
+      const premier = await quatreClics(vue.id, 77_700);
+      expect(premier.oui).toEqual([{ ok: true, verseCents: 33_300, attendCents: 44_400 }]);
+      expect(premier.non).toHaveLength(3);
+      expect(await commissions()).toEqual([33_300]);
+
+      // La date de cette facture, la plus proche de ses niveaux : le deuxième rapport (2 février) + 65 jours.
+      const { echeancesPrimes } = await import("@/features/apporteurs-reseau/echeance-prime");
+      const promise = async () => {
+        const c = await prisma.commissionApporteur.findFirstOrThrow({
+          where: { apporteurId: a1, factureId: vue.id },
+        });
+        const [e] = await echeancesPrimes([c], new Date("2020-03-10T10:00:00Z"));
+        return e!.promise!.toISOString().slice(0, 10);
+      };
+      expect(await promise()).toBe("2020-04-07");
+
+      // Il manque quatre rapports au dernier niveau : rien de plus.
+      const { reste } = await vues();
+      expect(reste?.montantHtCents).toBe(44_400);
+      expect(await valider(vue.id, 44_400, reste!.id)).toMatchObject({
+        ok: false,
+        code: "rapport_non_date",
+      });
+      expect(await commissions()).toEqual([33_300]);
+
+      // Le dixième rapport arrive, le onzième jamais : le complément suit, une fois.
+      await remettre(v.dossiers.slice(6, 10), "2020-05-20");
+      const second = await quatreClics(vue.id, 44_400, reste!.id);
+      expect(second.oui).toEqual([{ ok: true }]);
+      expect((await commissions()).sort()).toEqual([33_300, 44_400]);
+      expect(await promise()).toBe("2020-04-07");
+      await vues();
+      expect(await valider(vue.id, 44_400)).toMatchObject({ ok: false, code: "deja_decidee" });
+      expect((await commissions()).sort()).toEqual([33_300, 44_400]);
+    });
+
+    it("rapport remis depuis moins de 30 jours : la Journée attend, les autres se versent", async () => {
+      const recent = new Date(Date.now() - 10 * 86_400_000).toISOString().slice(0, 10);
+      await etalee(["2020-02-01", "2020-02-02", recent, recent, recent, recent]);
+      const { vue } = await vues();
+      expect(await valider(vue.id, 33_300)).toEqual({
+        ok: true,
+        verseCents: 11_100,
+        attendCents: 22_200,
+      });
+      const { reste } = await vues();
+      expect(await valider(vue.id, 22_200, reste!.id)).toMatchObject({ code: "attente_rapport" });
+      expect(await commissions()).toEqual([11_100]);
+    });
+
+    it("sous le premier niveau vérifié : rien", async () => {
+      await etalee(["2020-02-01", null, null]);
+      const { vue } = await vues();
+      expect(await valider(vue.id, 11_100)).toMatchObject({ code: "rapport_non_date" });
+      expect(await commissions()).toEqual([]);
+    });
+
+    it("avoir de cinq Journées après le premier versement : aucun complément", async () => {
+      const v = await etalee([...TOT, null, null, null, null, null]);
+      const { vue } = await vues();
+      expect(await valider(vue.id, 77_700)).toMatchObject({ ok: true, verseCents: 33_300 });
+      const attendait = (await vues()).reste!;
+      await avoir(v, 5);
+      await remettre(v.dossiers, "2020-02-10");
+      // Avant comme après le constat, le complément ne se verse plus.
+      expect(await valider(vue.id, 44_400, attendait.id)).toMatchObject({ ok: false });
+      expect((await vues()).reste).toBeNull();
+      expect(await commissions()).toEqual([33_300]);
+    });
+
+    it("Journée remboursée avant tout versement : les dix autres, une fois", async () => {
+      const v = await etalee([...TOT, ...TOT.slice(0, 4), null]);
+      await avoir(v, 1);
+      await prisma.garantieJourneeIa.update({
+        where: { id: v.dossiers[10]! },
+        data: { decision: "remboursement", demandeRecueLe: JOUR(20) },
+      });
+      const { vue } = await vues();
+      expect(vue).toMatchObject({ nbJournees: 10, montantHtCents: 77_700 });
+      const r = await quatreClics(vue.id, 77_700);
+      expect(r.oui).toEqual([{ ok: true }]);
+      expect(await commissions()).toEqual([77_700]);
+    });
+
+    it("commande annulée avant la validation : rien", async () => {
+      const v = await etalee([...TOT, null]);
+      const { vue } = await vues();
+      await avoir(v, 7);
+      expect(await valider(vue.id, 33_300)).toMatchObject({ ok: false });
+      await constater();
+      expect(await valider(vue.id, 33_300)).toMatchObject({ ok: false });
+      expect(await commissions()).toEqual([]);
+    });
   });
 
   it("C6 : un brouillon programmé réenregistré sans changement n'est pas annoncé comme perdu", async () => {

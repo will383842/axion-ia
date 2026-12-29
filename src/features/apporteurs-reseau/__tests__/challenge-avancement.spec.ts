@@ -305,6 +305,28 @@ describe("les deux dates (R73)", () => {
     expect(l.marches[1]).toMatchObject({ etat: "en_cours", verseeAuPlusTard: null });
   });
 
+  it("une seule commande étalée : chaque niveau a la date de SES Journées", async () => {
+    journees(A1, 8, null);
+    // Quatre rapports en janvier, deux fin mars, deux pas encore remis.
+    for (const [i, r] of ["2027-01-20", "2027-01-20", "2027-01-21", "2027-01-22"].entries())
+      h.e.garanties![i]!["rapportRemisLe"] = new Date(`${r}T00:00:00Z`);
+    await constater("2027-02-21");
+    const lire = async () =>
+      (await ligne()).marches.map((m) => [m.etat, m.validableAPartirDe, m.verseeAuPlusTard]);
+    expect(await lire()).toEqual([
+      ["en_cours", "2027-02-19", "2027-04-21"],
+      ["en_cours", "2027-02-21", "2027-04-21"],
+      ["en_cours", null, null],
+    ]);
+    // Tous remis, le dernier en mai : seul le troisième niveau l'attend.
+    for (const g of h.e.garanties!.slice(4)) g["rapportRemisLe"] = new Date("2027-05-03T00:00:00Z");
+    expect(await lire()).toEqual([
+      ["en_cours", "2027-02-19", "2027-04-21"],
+      ["en_cours", "2027-02-21", "2027-04-21"],
+      ["en_cours", "2027-06-02", "2027-07-07"],
+    ]);
+  });
+
   it("le délai se règle en base ; illisible ou trop court, la valeur de départ sert", async () => {
     journees(A1, 2);
     h.delai = 40;
