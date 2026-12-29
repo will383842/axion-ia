@@ -318,7 +318,8 @@ describe.skipIf(!jetable)("réseau apporteurs : prospects et rendez-vous sur Pos
 
   it("remplacement resté sans réponse, puis 409 « déjà connue » : la ligne est remplacée", async () => {
     const p = await demande();
-    await passage();
+    // Base partagée en CI : on compte ce que CE scénario ajoute aux anomalies déjà là.
+    const deja = (await passage()).a.anomalies;
     const id = await dossier(p.email, "envoye");
     // Le CRM remplace, mais la réponse se perd.
     avant = async (c) => {
@@ -333,14 +334,15 @@ describe.skipIf(!jetable)("réseau apporteurs : prospects et rendez-vous sur Pos
         ? new Response('{"erreur":"nouvelle_reference_deja_connue"}', { status: 409 })
         : undefined;
     const r = await passage();
-    expect(r.a.anomalies).toBe(0);
+    expect(r.a.anomalies).toBe(deja);
     expect((await ligne(p.email))!.remplacePar).toBe(id);
     expect(fiches()).toHaveLength(1);
   });
 
   it("409 « déjà connue » au premier essai : renvoi sans remplacement, candidat clos", async () => {
     const p = await demande();
-    await passage();
+    // Base partagée en CI : on compte ce que CE scénario ajoute aux anomalies déjà là.
+    const deja = (await passage()).a.anomalies;
     const ref = deLa(p.email)[0]!["reference_externe"] as string;
     await dossier(p.email, "envoye");
     avant = async (c) =>
@@ -348,7 +350,7 @@ describe.skipIf(!jetable)("réseau apporteurs : prospects et rendez-vous sur Pos
         ? new Response('{"erreur":"nouvelle_reference_deja_connue"}', { status: 409 })
         : undefined;
     const r = await passage();
-    expect(r.a.anomalies).toBe(1);
+    expect(r.a.anomalies).toBe(deja + 1);
     expect(crm.get(ref)).toMatchObject({ etape: "sans_suite", prenom: null, nom: null });
     expect(fiches().filter((f) => f["statut"] !== "termine")).toHaveLength(1);
   });

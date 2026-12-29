@@ -458,11 +458,12 @@ describe.skipIf(!jetable)("réseau apporteurs : étapes des contrats sur Postgre
 
   it("étapes éteintes après usage : ni anomalie ni envoi pour un pré-contrat", async () => {
     const a = await semer();
-    await passage();
+    // Base partagée en CI : le pré-contrat n’ajoute aucune anomalie à celles déjà là.
+    const deja = (await passage()).anomalies;
     reglages({ CRM_SYNC_RESEAU_ETAPES_ENABLED: "false" });
     const bilan = await passage();
     expect(de(a.id)).toEqual([]);
-    expect(bilan.anomalies).toBe(0);
+    expect(bilan.anomalies).toBe(deja);
   });
 
   it("cinq empreintes au plus, l'actuelle en tête, sans changement annulé", async () => {
