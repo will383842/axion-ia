@@ -29,8 +29,8 @@
 .p27 .dv-hero .p27-h--1 {
   order: 1;
   margin: 0;
-  font-size: clamp(2.125rem, 1rem + 4.4vw, 4.5rem);
-  max-width: 13ch;
+  font-size: var(--fs-h1-long);
+  max-width: 14ch;
 }
 /* Mot d'accent souligné à la main (trait safran, ondulé) */
 .p27 .dv-appui {
@@ -540,4 +540,27 @@
   .p27 .dv-porte:hover {
     transform: none;
   }
+}
+
+/* Choix « Devis » du formulaire partagé : brique et pêche sur cette page (le mauve est écarté par la charte). Apparence
+   seule ; les autres pages du formulaire gardent leur rendu. */
+.p27[data-page="demande-devis"] input[value="devis"] ~ .bg-plum {
+  background-color: var(--color-terracotta);
+}
+.p27[data-page="demande-devis"] input[value="devis"]:hover ~ span:last-child {
+  border-color: var(--color-terracotta);
+}
+.p27[data-page="demande-devis"] input[value="devis"]:checked ~ span:last-child {
+  border-color: var(--color-terracotta);
+  background-color: var(--color-terracotta-soft);
+  color: var(--color-terracotta-deep);
+}
+.p27[data-page="demande-devis"] input[value="devis"]:focus-visible ~ span:last-child {
+  --tw-ring-color: var(--color-terracotta);
+}
+.p27[data-page="demande-devis"] #unified-type-hint.bg-plum-soft {
+  background-color: var(--color-terracotta-soft);
+}
+.p27[data-page="demande-devis"] #unified-type-hint .text-plum-deep {
+  color: var(--color-terracotta-deep);
 }
