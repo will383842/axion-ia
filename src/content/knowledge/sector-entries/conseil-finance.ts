@@ -423,7 +423,7 @@ Les organisations ayant réalisé un audit de maturité avant de lancer un proje
 
 **R :**
 
-**Modalités de paiement** : elles figurent sur votre devis.
+**Modalités de paiement** : Un devis écrit, adapté à votre entreprise et à votre projet. Les conditions de paiement y figurent.
 
 **Délais** : ils dépendent du périmètre retenu (une activité ou plusieurs services) et de l'accès aux équipes ; ils sont précisés dans le devis, après un échange.
 
