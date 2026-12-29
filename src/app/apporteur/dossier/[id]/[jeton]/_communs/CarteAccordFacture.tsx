@@ -13,8 +13,7 @@ import { MESSAGE_ACTE_EMPRUNT } from "@/features/apporteurs-reseau/emprunt/messa
 import { euros } from "@/features/apporteurs-reseau/regles";
 
 import { autoriserFactureDePrimeAction } from "../mes-commissions/actions-accord-facture";
-import { TEXTES_ACCORD as T } from "../mes-commissions/textes-accord";
-import { TEXTES_VERSEMENTS_V10 as V } from "../_v10/textes-v10/versements";
+import { CONTENU_FACTURE, TEXTES_ACCORD as T } from "../mes-commissions/textes-accord";
 
 export type IssueAccord = "panne" | "ferme" | "emprunt" | undefined;
 
@@ -100,7 +99,7 @@ export function CartesAccordFacture({
               <input type="hidden" name="empreinte" value={empreinteAccord(texteAccord(d.titre))} />
               <button
                 type="submit"
-                className="bg-terracotta-deep text-paper focus-visible:outline-terracotta mt-4 min-h-[56px] w-full rounded-full px-6 text-[19px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid sm:w-auto"
+                className="bg-terracotta-deep text-paper focus-visible:outline-terracotta mt-4 min-h-[56px] w-full rounded-full px-6 py-3 text-[19px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid sm:w-auto"
               >
                 {T.bouton}
               </button>
@@ -119,7 +118,7 @@ export function CartesAccordFacture({
                   .
                 </summary>
                 <ul className="list-disc pl-6">
-                  {V.contenuFacture.map((l) => (
+                  {CONTENU_FACTURE.map((l) => (
                     <li key={l}>{l}</li>
                   ))}
                 </ul>

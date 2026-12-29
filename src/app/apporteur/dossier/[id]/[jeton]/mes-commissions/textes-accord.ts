@@ -23,3 +23,13 @@ export const TEXTES_ACCORD = {
     "Votre entreprise n'est plus active : nous ne pouvons pas faire cette facture à votre place. Écrivez-nous, nous vous dirons comment faire.",
   lien: "Un accord à donner pour votre prime",
 } as const;
+
+/** « Voir ce qu'il faut écrire » : la même liste que le nouvel espace (un essai les tient égales). */
+export const CONTENU_FACTURE: readonly string[] = [
+  "Votre nom, votre adresse et votre numéro SIREN.",
+  "Le nom, l'adresse et le numéro SIREN d'Axion-IA.com.",
+  "Un numéro de facture et une date.",
+  "Le nom du challenge et de la prime.",
+  "Le montant hors taxes, puis la TVA, ou la mention de franchise de TVA.",
+  "L'échéance et les pénalités de retard.",
+];

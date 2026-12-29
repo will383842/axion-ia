@@ -63,6 +63,7 @@ vi.mock("@/lib/prisma", () => {
     preuves: [],
   });
   const prisma = {
+    challengeMandatFacture: { findMany: async () => [] },
     challengePrime: {
       findMany: async () => [prime()],
       findUnique: async () => prime(),

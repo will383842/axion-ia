@@ -194,6 +194,7 @@ describe.skipIf(!jetable)("versement mensuel : alertes, relevé, espace, sur Pos
       await tx.pieceAutofactureApporteur.deleteMany({ where });
       await tx.apporteurChangementIban.deleteMany({ where });
       await tx.apporteurAvenant.deleteMany({ where });
+      await tx.challengeMandatFacture.deleteMany({ where: { challengeId: { in: challenges } } });
       await tx.challengePrime.deleteMany({ where: { challengeId: { in: challenges } } });
       await tx.challengeApporteur.deleteMany({ where: { id: { in: challenges } } });
       await tx.apporteurReseau.deleteMany({ where: { id: { in: apporteurs } } });
@@ -333,6 +334,17 @@ describe.skipIf(!jetable)("versement mensuel : alertes, relevé, espace, sur Pos
         factureHtCents: 0,
         montantCents: e.cents,
         statut: "due",
+      },
+    });
+    // Contrat sans les primes : la seule autofacture possible passe par l'accord de la personne.
+    await prisma.challengeMandatFacture.create({
+      data: {
+        apporteurId,
+        challengeId,
+        versionTexte: 1,
+        texte: "Accord d'essai",
+        texteSha256: "0".repeat(64),
+        canal: "espace_clic",
       },
     });
   }
