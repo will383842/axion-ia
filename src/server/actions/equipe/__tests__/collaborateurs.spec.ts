@@ -1326,6 +1326,25 @@ describe("choisirAccordCollaborateur", () => {
     );
   });
 
+  it("page provisoire en ligne : mêmes chemins qu'une fiche publiée", async () => {
+    m.tm.findUnique.mockResolvedValue(ligne({ status: "publie" }));
+    await choisirAccordCollaborateur(ID, "collaboratrice", VERSION);
+    const publiee = m.revalidatePath.mock.calls.map((c) => c[0]);
+    m.revalidatePath.mockClear();
+    m.tm.findUnique.mockResolvedValue(
+      ligne({ status: "provisoire", provisoireEnLigneAt: new Date("2026-12-10") }),
+    );
+    await choisirAccordCollaborateur(ID, "collaboratrice", VERSION);
+    expect(publiee).toContain("/fr/equipe/julie");
+    expect(m.revalidatePath.mock.calls.map((c) => c[0])).toEqual(publiee);
+  });
+
+  it("ni publiée ni provisoire : aucun rafraîchissement", async () => {
+    m.tm.findUnique.mockResolvedValue(ligne({ status: "provisoire", provisoireEnLigneAt: null }));
+    expect((await choisirAccordCollaborateur(ID, "collaboratrice", VERSION)).ok).toBe(true);
+    expect(m.revalidatePath).not.toHaveBeenCalled();
+  });
+
   it.each([["neutre"], ["Collaboratrice"], [""], [null], [true]])(
     "valeur %j refusée, rien n'est écrit",
     async (choix) => {
