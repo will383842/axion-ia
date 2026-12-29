@@ -381,7 +381,7 @@ header.h-14[class*="bg-mocha"] > :last-child {
     justify-content: space-between;
   }
   [data-cadre-v10] [data-activite] .sb-montant[data-taille="geant"] {
-    font-size: 10vw;
+    font-size: 8.4vw;
   }
 }
 
