@@ -81,6 +81,10 @@ Passage à la télévision (ou tout pic annoncé : radio, grand média, campagne
    `Set-Cookie` (`src/proxy.ts`) et contrôler la règle (`scripts/cf-cache-rule.mjs`, lecture seule sans
    `--apply`). Voir aussi [R20](./R20-cf-cache-stale.md).
 
+   ⚠️ Durées de garde relevées le 2026-12-29 sur un build local, base vide : `/fr` `s-maxage=60`,
+   `/fr/tarifs` 3600, `/fr/contact` 86400. Un `MISS` ou `EXPIRED` sur `/fr` une minute après n'est donc
+   pas une panne. Valeurs en production : **à vérifier** avec la commande ci-dessus.
+
 4. **Réchauffer le cache** : rejouer la boucle ci-dessus, et la répéter juste avant la diffusion. Le
    job `warm` de `deploy-coolify.yml` ne tourne qu'après une mise en ligne : ne pas en déclencher une pour
    cela. Le cache Cloudflare est propre à chaque centre de données : réchauffer depuis un poste en France.
