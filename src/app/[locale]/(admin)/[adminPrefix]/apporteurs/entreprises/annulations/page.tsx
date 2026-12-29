@@ -17,6 +17,8 @@ import {
 import { lireAnnulationsConsole } from "@/features/apporteurs-reseau/annulations-console";
 import { heureConsole } from "@/features/apporteurs-reseau/statut-rendez-vous";
 import { gardePage } from "@/server/auth/garde-page";
+import { consoleDessinActif } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-dessin";
+import { VueAnnulationsDessin } from "../_dessin/VueAnnulations";
 
 export const metadata: Metadata = { title: "Rendez-vous annulés | Axion-IA.com Admin" };
 
@@ -31,7 +33,18 @@ export default async function AnnulationsRendezVousPage({ params }: PageProps) {
   const acces = await gardePage("apporteurs_consultation", `/fr/${adminPrefix}/login`);
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
   const administrateur = acces.role === "super_admin" || acces.role === "admin";
-  const { aQualifier, enAttenteDeReport } = await lireAnnulationsConsole(new Date());
+  const maintenant = new Date();
+  const { aQualifier, enAttenteDeReport } = await lireAnnulationsConsole(maintenant);
+  if (consoleDessinActif()) {
+    return (
+      <VueAnnulationsDessin
+        aQualifier={aQualifier}
+        enAttenteDeReport={enAttenteDeReport}
+        administrateur={administrateur}
+        maintenant={maintenant}
+      />
+    );
+  }
   return (
     <FournisseurConfirmation onglet="page" className="flex flex-col gap-[var(--space-admin-5)]">
       <Link

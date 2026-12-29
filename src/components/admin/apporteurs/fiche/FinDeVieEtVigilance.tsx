@@ -2,6 +2,7 @@
 // enregistrement d'une reprise. RENDU SERVEUR, aucun JavaScript client : des formulaires qui
 // appellent des actions serveur, la confirmation est une case à cocher obligatoire.
 
+import { BoutonEnvoi } from "@/components/admin/apporteurs/BoutonEnvoi";
 import { AdminCard } from "@/components/admin/ui";
 import {
   enregistrerRepriseAction,
@@ -161,9 +162,7 @@ export function FinDeVie({
               Je confirme : l&apos;encaissement a été restitué au client.
             </label>
             <div>
-              <button type="submit" className="admin-button-secondary">
-                Enregistrer la reprise
-              </button>
+              <BoutonEnvoi className="admin-button-secondary">Enregistrer la reprise</BoutonEnvoi>
             </div>
           </form>
         </details>
@@ -243,9 +242,7 @@ export function FinDeVie({
               Je confirme la résiliation de ce contrat.
             </label>
             <div>
-              <button type="submit" className="admin-button-secondary">
-                Notifier la résiliation
-              </button>
+              <BoutonEnvoi className="admin-button-secondary">Notifier la résiliation</BoutonEnvoi>
             </div>
           </form>
         </details>
