@@ -17,7 +17,8 @@ export interface ClientResource {
   readonly slug: string;
   readonly title: string;
   readonly excerpt: string | null;
-  readonly url: string;
+  /** `null` pour une fiche d'audience « client » : sa page publique répond 404. */
+  readonly url: string | null;
   readonly publishedAt: Date | null;
   readonly audience: string;
 }
@@ -47,7 +48,7 @@ export async function listClientResources(locale: Locale): Promise<readonly Clie
         slug: t.slug,
         title: t.title,
         excerpt: t.excerpt,
-        url,
+        url: e.audience === "client" ? null : url,
         publishedAt: e.publishedAt,
         audience: e.audience,
       };
