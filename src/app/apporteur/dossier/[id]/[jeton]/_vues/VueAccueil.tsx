@@ -47,6 +47,7 @@ import {
   lireAnnoncePourEspace,
   lireEncartPourEspace,
 } from "../challenge/EncartChallenge";
+import { signatureNouvelle } from "../_v10/dernieres/Signature";
 import { ContratLisible } from "../ContratLisible";
 import { pageEquipeDemandable } from "@/features/apporteurs-reseau/page-equipe-lecture";
 import {
@@ -1276,6 +1277,9 @@ export async function VueAccueil({
   return (
     <Coquille titre={titre} styleB={espaceV10Pour(dossier.id)}>
       <DossierEnLigne
+        {...(espaceV10Pour(dossier.id)
+          ? { nouveau: signatureNouvelle(dossier.id, contexte.jeton) }
+          : {})}
         {...(departementsPageProvisoire ? { departementsPageProvisoire } : {})}
         dossier={publicDossier}
         etapeInitiale={etapeInitiale}

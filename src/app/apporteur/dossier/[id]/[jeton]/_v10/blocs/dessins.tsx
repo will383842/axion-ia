@@ -196,3 +196,71 @@ export function Facade({
     </span>
   );
 }
+
+/** Une porte et sa clé (accès). */
+export function Porte({ className = "w-28 shrink-0" }: Props) {
+  return (
+    <svg {...cadre("0 0 120 120", className)}>
+      <circle cx="18" cy="34" r="9" fill={C.corail} />
+      <path d="M32 108V36c0-30 46-30 46 0v72z" fill={C.safran} />
+      <path d="M40 108V38c0-22 30-22 30 0v70z" fill={C.briqueFonce} />
+      <circle cx="62" cy="72" r="4" fill={C.jaune} />
+      <circle cx="98" cy="54" r="10" fill="none" stroke={C.jaune} strokeWidth="6" />
+      <path d="M98 64v34h10M98 84h8" fill="none" stroke={C.jaune} strokeWidth="6" />
+      <path d="M12 108h90" stroke={C.clair} strokeWidth="4" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/** Un cadenas (page pas encore ouverte). */
+export function Cadenas({ className = "w-24 shrink-0" }: Props) {
+  return (
+    <svg {...cadre("0 0 100 120", className)}>
+      <path d="M28 54V34c0-30 44-30 44 0v20" fill="none" stroke={C.safran} strokeWidth="12" />
+      <rect x="10" y="52" width="80" height="62" rx="12" fill={C.safran} />
+      <circle cx="50" cy="76" r="9" fill={C.mocha} />
+      <path d="M46 80h8v18h-8z" fill={C.mocha} />
+    </svg>
+  );
+}
+
+/** Un bouclier coché (réponse reçue, signature). */
+export function Bouclier({ className = "w-28 shrink-0" }: Props) {
+  return (
+    <svg {...cadre("0 0 140 120", className)}>
+      <path d="M10 46l10-8M22 80l-12 6M28 24l4 10" stroke={C.corail} strokeWidth="6" />
+      <path d="M84 8l44 16v36c0 30-22 46-44 54-22-8-44-24-44-54V24z" fill={C.safran} />
+      <path d="M64 60l15 15 28-30" fill="none" stroke={C.mocha} strokeWidth="11" />
+    </svg>
+  );
+}
+
+/** Une boîte (souci technique). */
+export function Boite({ className = "w-24 shrink-0" }: Props) {
+  return (
+    <svg {...cadre("0 0 120 100", className)}>
+      <path d="M60 8l52 22-52 22L8 30z" fill={C.jaune} />
+      <path d="M8 30l52 22v42L8 72z" fill={C.safran} />
+      <path d="M112 30L60 52v42l52-22z" fill={C.brique} />
+    </svg>
+  );
+}
+
+/** Un combiné (option d'appel). */
+export function Telephone({ className = "w-24 shrink-0" }: Props) {
+  return (
+    <svg {...cadre("0 0 110 110", className)}>
+      <path
+        d="M24 10c6-4 12-2 15 4l8 17c2 5 1 9-3 12l-7 5c5 12 14 21 26 26l5-7c3-4 7-5 12-3l17 8c6 3 8 9 4 15l-6 9c-4 6-11 8-19 6C40 92 18 70 10 35c-2-8 0-15 6-19z"
+        fill={C.safran}
+      />
+      <path
+        d="M62 14c18 2 32 16 34 34M62 30c10 1 17 8 18 18"
+        fill="none"
+        stroke={C.corail}
+        strokeWidth="7"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}

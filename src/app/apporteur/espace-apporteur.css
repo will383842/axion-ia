@@ -920,3 +920,247 @@ header.h-14[class*="bg-mocha"] > :last-child {
   padding-block: 0.5rem;
   text-align: center;
 }
+
+/*
+ * Les dernières pages comme les maquettes jugées : bandeau et dessin, cartes de couleur, repli, boîte de réponse.
+ */
+[data-cadre-v10] .sb-pile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  min-width: 0;
+}
+[data-cadre-v10] .sb-pile > * {
+  min-width: 0;
+}
+[data-cadre-v10] main.sb-seul {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 43rem;
+  padding: 1rem 0.75rem 4rem;
+}
+[data-cadre-v10] .sb-seul-logo {
+  height: auto;
+  width: 7rem;
+  margin: 0 auto 0.5rem;
+}
+[data-cadre-v10] .sb-bandeau {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.5rem;
+}
+[data-cadre-v10] .sb-bandeau-texte {
+  display: flex;
+  flex: 1 1 15rem;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+[data-cadre-v10] .sb-bandeau-dessin svg {
+  width: 6.5rem;
+  height: auto;
+}
+[data-cadre-v10] .sb-bandeau-dessin .sb-decor {
+  position: static;
+  z-index: auto;
+}
+[data-cadre-v10] .sb-bandeau .sb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+[data-cadre-v10] .sb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+[data-cadre-v10] .sb-bouton {
+  display: inline-flex;
+  min-height: 56px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 2px solid transparent;
+  border-radius: var(--radius-full, 9999px);
+  padding: 0.5rem 1.5rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+}
+[data-cadre-v10] .sb-bouton[data-ton="safran"] {
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+}
+[data-cadre-v10] .sb-bouton[data-ton="brique"] {
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+}
+[data-cadre-v10] .sb-bouton[data-ton="clair"] {
+  background: var(--color-terracotta-soft);
+  color: var(--color-terracotta-deep);
+}
+[data-cadre-v10] .sb-bouton[data-ton="bord"] {
+  border-color: currentcolor;
+}
+[data-cadre-v10] .sb-bouton:disabled {
+  background: var(--color-sand-deep);
+  color: var(--color-fg-soft);
+  cursor: not-allowed;
+}
+[data-cadre-v10] .sb-bouton:focus-visible {
+  outline: 3px solid var(--sb-focus, var(--color-mocha));
+  outline-offset: 3px;
+}
+[data-cadre-v10] .sb-cartes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.875rem;
+}
+[data-cadre-v10] .sb-carte-rond {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-mocha);
+  color: var(--color-pep-safran);
+}
+[data-cadre-v10] .sb-moins ul {
+  display: grid;
+  gap: 0.5rem;
+  list-style: "– ";
+  padding-left: 1.25rem;
+}
+[data-cadre-v10] .sb-repli {
+  border-radius: var(--sb-rayon);
+  background: var(--color-paper);
+  box-shadow: var(--sb-ombre);
+}
+[data-cadre-v10] .sb-repli > summary {
+  display: flex;
+  min-height: 64px;
+  cursor: pointer;
+  list-style: none;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 1.25rem;
+  font-weight: 800;
+}
+[data-cadre-v10] .sb-repli > summary::-webkit-details-marker {
+  display: none;
+}
+[data-cadre-v10] .sb-repli > summary:focus-visible {
+  outline: 3px solid var(--color-mocha);
+  outline-offset: -4px;
+}
+[data-cadre-v10] .sb-repli-corps {
+  min-width: 0;
+  padding: 0 1.25rem 1.25rem;
+  overflow-wrap: break-word;
+}
+/* La boîte de réponse, sur fond mocha : les cases y gardent leur texte entier. */
+[data-cadre-v10] .sb-reponse {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  border-radius: var(--sb-rayon);
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+  padding: 1.25rem;
+  --sb-focus: var(--color-mocha-fg);
+}
+[data-cadre-v10] .sb-reponse :is(label, .sb-case-reponse) {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  border-radius: var(--sb-rayon-petit);
+  background: var(--color-mocha-soft);
+  color: var(--color-mocha-fg);
+  padding: 0.875rem;
+  margin: 0;
+  box-shadow: none;
+  cursor: pointer;
+}
+[data-cadre-v10] .sb-reponse :is(label, .sb-case-reponse) span {
+  color: inherit;
+}
+[data-cadre-v10] .sb-reponse :is(legend, p, h2) {
+  color: inherit;
+}
+[data-cadre-v10] .sb-reponse .sb-alerte {
+  border-radius: var(--sb-rayon-petit);
+  background: var(--color-terracotta-soft);
+  color: var(--color-fg);
+  padding: 0.75rem;
+}
+[data-cadre-v10] .sb-reponse a {
+  color: inherit;
+}
+[data-cadre-v10] [data-page-menu] h2 {
+  font-size: var(--sb-carte);
+}
+/* Les formulaires posés dans un bandeau foncé (nouveau lien) : bouton safran, comme les autres. */
+[data-cadre-v10] .sb-bandeau[data-fond="encre"] form button {
+  border-radius: var(--radius-full, 9999px);
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+  padding-inline: 1.5rem;
+}
+[data-cadre-v10] .sb-bandeau[data-fond="encre"] form button:disabled {
+  opacity: 0.6;
+}
+[data-cadre-v10] .sb-bandeau[data-fond="encre"] p {
+  color: inherit;
+}
+[data-cadre-v10] .sb-reponse label ul {
+  color: inherit;
+}
+/* Au téléphone, le dessin reste à droite du titre, comme sur les maquettes. */
+@media (max-width: 639px) {
+  [data-cadre-v10] .sb-bandeau {
+    padding: 1.25rem;
+    gap: 0.75rem;
+  }
+  [data-cadre-v10] .sb-bandeau-texte {
+    flex-basis: 11rem;
+  }
+  [data-cadre-v10] .sb-bandeau-dessin {
+    align-self: flex-start;
+  }
+  [data-cadre-v10] .sb-bandeau-dessin svg {
+    width: 4.5rem;
+  }
+}
+@media (max-width: 239px) {
+  [data-cadre-v10] .sb-bandeau-dessin {
+    display: none;
+  }
+}
+/* La boîte de réponse d'un avenant et de la signature : les boutons existants, lisibles sur le fond mocha. */
+[data-cadre-v10] .sb-reponse button {
+  min-height: 56px;
+  border: 2px solid currentcolor;
+  border-radius: var(--radius-full, 9999px);
+  background: transparent;
+  color: var(--color-mocha-fg);
+  padding-inline: 1.5rem;
+  font-size: 1.125rem;
+}
+[data-cadre-v10] .sb-reponse [data-barre-avenant] button:not(:disabled) {
+  border-color: var(--color-pep-safran);
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+}
+[data-cadre-v10] .sb-reponse [data-barre-avenant] a {
+  min-height: 56px;
+  border-radius: var(--radius-full, 9999px);
+}
+[data-cadre-v10] .sb-reponse button:disabled {
+  opacity: 0.6;
+}

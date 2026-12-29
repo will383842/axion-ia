@@ -62,6 +62,7 @@ export function AcceptationAvenant({
   ficheLue,
   version,
   cases: liste,
+  nouveau,
 }: {
   id: string;
   jeton: string;
@@ -76,6 +77,8 @@ export function AcceptationAvenant({
    * deux cases de l'avenant n° 1, écran inchangé.
    */
   cases?: readonly CaseAvenantListe[];
+  /** Nouvel espace : les écrans de réponse rendus par le serveur ; la boîte de réponse change de dessin. */
+  nouveau?: { accepte: React.ReactNode; decline: React.ReactNode };
 }) {
   const router = useRouter();
   // Le premier rendu reste celui du serveur (aucune case) : pas d'écart d'hydratation. L'état réel des cases est relu
@@ -127,6 +130,8 @@ export function AcceptationAvenant({
       }
     });
   }
+
+  if (nouveau && fini) return <>{fini === "accepte" ? nouveau.accepte : nouveau.decline}</>;
 
   if (fini === "accepte") {
     // L'acceptation vient d'être reçue : l'enregistrement (et donc la date d'effet) est
@@ -193,7 +198,9 @@ export function AcceptationAvenant({
       {liste.map((c) => (
         <label
           key={c.cle}
-          className={`${carte} hover:bg-sand mt-4 flex cursor-pointer items-start gap-3`}
+          className={
+            nouveau ? "" : `${carte} hover:bg-sand mt-4 flex cursor-pointer items-start gap-3`
+          }
         >
           <input
             type="checkbox"
@@ -215,7 +222,7 @@ export function AcceptationAvenant({
   ) : null;
 
   return (
-    <section aria-labelledby="avenant-cases">
+    <section aria-labelledby="avenant-cases" className={nouveau ? "sb-reponse" : undefined}>
       <h2 id="avenant-cases" className="font-serif text-[22px] font-medium">
         Votre choix
       </h2>
@@ -231,7 +238,9 @@ export function AcceptationAvenant({
         : CASES_AVENANT.map((c) => (
             <label
               key={c.cle}
-              className={`${carte} hover:bg-sand mt-4 flex cursor-pointer items-start gap-3`}
+              className={
+                nouveau ? "" : `${carte} hover:bg-sand mt-4 flex cursor-pointer items-start gap-3`
+              }
             >
               <input
                 type="checkbox"
@@ -297,11 +306,15 @@ export function AcceptationAvenant({
             </button>
           </div>
           {/* Réserve de place : la barre fixe ne cache jamais la fin de la page. */}
-          <div aria-hidden="true" className="h-24" />
+          <div aria-hidden="true" className={nouveau ? "hidden" : "h-24"} />
           {/* Barre collante : « Accepter » reste à portée du pouce, sans descendre tout le texte. */}
           <div
             data-barre-avenant=""
-            className="bg-paper border-border fixed inset-x-0 bottom-0 z-40 flex gap-3 border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+            className={
+              nouveau
+                ? "flex flex-wrap gap-3"
+                : "bg-paper border-border fixed inset-x-0 bottom-0 z-40 flex gap-3 border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+            }
           >
             <button
               type="button"

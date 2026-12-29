@@ -28,8 +28,8 @@ it("A9 : le titre visible porte l'identifiant que cite `aria-labelledby`", () =>
 
 describe("branchements", () => {
   it.each([
-    ["A5, barre du bas", "_v10/CadreV10.tsx", "fixed max-[239px]:static"],
-    ["A5, en-tête", "_v10/CadreV10.tsx", "sticky top-0 max-[239px]:relative"],
+    ["A5, barre du bas", "_v10/CadreBase.tsx", "fixed max-[239px]:static"],
+    ["A5, en-tête", "_v10/CadreBase.tsx", "sticky top-0 max-[239px]:relative"],
     ["A8, bande", "demandes/appel/FeuilleContact.tsx", "sticky bottom-[calc(-1.25rem-"],
     ["A10, titre du dépôt", "_v10/VueAccueilV10.tsx", '<EnTeteSection id="titre-depot"'],
     ["A11, onglet", "stats/page.tsx", 'espaceV10Pour(id) ? "Mon activité" : "Mes statistiques"'],

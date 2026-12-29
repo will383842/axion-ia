@@ -39,9 +39,9 @@ describe("lot 2-G : branchements", () => {
     ["accueil/PourMesClientsCarte.tsx", /flex-wrap/],
     ["supports/CarteSupport.tsx", /\[overflow-wrap:anywhere\]/],
     ["graphiques/Entonnoir.tsx", /\bgrid-cols-2\b/],
-    ["CadreV10.tsx", /data-cadre-v10=""/],
-    ["CadreV10.tsx", /\[\.\.\.horsBarre, "aide"\]/],
-    ["CadreV10.tsx", /sansAide && actif === "aide" \? o === "aide" : o === actifMenu/],
+    ["CadreBase.tsx", /data-cadre-v10=""/],
+    ["CadreBase.tsx", /\[\.\.\.horsBarre, "aide"\]/],
+    ["CadreBase.tsx", /sansAide && actif === "aide" \? o === "aide" : o === actifMenu/],
   ])("%s : %s", (fichier, motif) => {
     expect(lire(fichier)).toMatch(motif);
   });

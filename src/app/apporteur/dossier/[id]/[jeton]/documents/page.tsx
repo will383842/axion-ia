@@ -19,10 +19,14 @@ import type { Metadata } from "next";
 
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
-import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
+import {
+  espaceV10Actif,
+  espaceV10Pour,
+} from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { DOCUMENTS_RESERVES, DOCUMENTS_TITRE } from "@/features/apporteurs-reseau/documents-remis";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 
+import { EcranReserve } from "../_v10/dernieres/EcranReserve";
 import { Coquille, EcranEtat } from "../Coquille";
 import { EspaceCadre } from "../EspaceCadre";
 import { TEXTES } from "../textes";
@@ -53,6 +57,16 @@ export default async function MesDocumentsPage({ params, searchParams }: PagePro
     id.toLowerCase() === ID_DOSSIER_EXEMPLE ? null : await lireDossierOuAccueil(id, jeton);
   const etat = dossier && !dossier.restreint ? etatDeLaPage(dossier.statut) : "neutre";
   if (!dossier || etat === "neutre") {
+    if (espaceV10Actif())
+      return (
+        <EcranReserve
+          id={id}
+          jeton={jeton}
+          pastille="Réservé"
+          titre={DOCUMENTS_RESERVES.titre}
+          ligne={DOCUMENTS_RESERVES.texte}
+        />
+      );
     return (
       <Coquille>
         <EcranEtat

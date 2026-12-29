@@ -52,6 +52,8 @@ import { PasDeMessage } from "../../_communs/PasDeMessage";
 import { TEXTES_ACCES } from "../../_communs/textes-acces";
 
 const html = (n: React.ReactElement | null) => (n ? renderToStaticMarkup(n) : "");
+/** Le titre tel qu'on le lit : le bandeau met son dernier mot en italique, sans changer le texte. */
+const lu = (h: string) => h.replace(/<\/?em[^>]*>/g, "");
 const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
 
 beforeEach(() => {
@@ -90,7 +92,7 @@ describe("textes d'accès", () => {
 describe("lien expiré (V10)", () => {
   it("« Recevoir le lien de mon espace », « Nous écrire », conseil d'écran d'accueil", () => {
     const h1 = html(<LienNeFonctionnePlus id={ID} jeton="x" />);
-    expect(h1).toContain("Ce lien ne fonctionne plus");
+    expect(lu(h1)).toContain("Ce lien ne fonctionne plus");
     expect(h1).toContain("Recevoir le lien de mon espace");
     expect(h1).toContain("Nous écrire");
     expect(h1).toContain("mailto:contact@axion-ia.com");
@@ -107,7 +109,7 @@ describe("lien expiré (V10)", () => {
     expect(ancien).not.toContain("Recevoir le lien de mon espace");
     process.env.APPORTEUR_ESPACE_V10_ENABLED = "true";
     const neuf = html(await Page({ params: Promise.resolve({ id: ID, jeton: "x" }) }));
-    expect(neuf).toContain("Ce lien ne fonctionne plus");
+    expect(lu(neuf)).toContain("Ce lien ne fonctionne plus");
   });
 
   it("les pilotes seuls n'allument rien aux écrans d'accès (aucun identifiant connu)", async () => {
@@ -121,10 +123,10 @@ describe("lien expiré (V10)", () => {
 describe("lien mal formé (V10)", () => {
   it("éteint : l'ancienne page neutre ; allumé : « Ce lien ne fonctionne pas. », sans requête", () => {
     const ancien = html(<DossierIntrouvable />);
-    expect(ancien).not.toContain("Ce lien ne fonctionne pas.");
+    expect(lu(ancien)).not.toContain("Ce lien ne fonctionne pas.");
     process.env.APPORTEUR_ESPACE_V10_ENABLED = "true";
     const neuf = html(<DossierIntrouvable />);
-    expect(neuf).toContain("Ce lien ne fonctionne pas.");
+    expect(lu(neuf)).toContain("Ce lien ne fonctionne pas.");
     expect(neuf).toContain("Retrouver mon espace");
     expect(neuf).toContain("/apporteur/dossier/retrouver");
     expect(h.prisma).not.toHaveBeenCalled();

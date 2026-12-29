@@ -6,6 +6,9 @@
 
 import { useSyncExternalStore } from "react";
 
+import { Boite } from "./_v10/blocs/dessins";
+import { Bandeau } from "./_v10/dernieres/Bandeau";
+import { CadreSeul } from "./_v10/dernieres/CadreSeul";
 import { Coquille } from "./Coquille";
 import { ADRESSE_CONTACT, TEXTES } from "./textes";
 
@@ -16,6 +19,26 @@ export default function ErreurDossier({ retry }: { error: Error; retry: () => vo
   // Composant client : le réglage est lu sur le repère de `body`. Page ouverte directement en panne : ce repère
   // n'arrive qu'avec le premier affichage, d'où une lecture refaite juste après par React.
   const styleB = useSyncExternalStore(sansAbonnement, nouvelEspace, () => false);
+  if (styleB) {
+    return (
+      <CadreSeul>
+        <Bandeau fond="sable" id="erreur-titre" titre={TEXTES.erreurTitre} dessin={<Boite />}>
+          <p>
+            {TEXTES.erreurLigne}{" "}
+            <a href={`mailto:${ADRESSE_CONTACT}`} className="font-semibold underline">
+              {ADRESSE_CONTACT}
+            </a>
+            .
+          </p>
+          <div className="sb-actions">
+            <button type="button" className="sb-bouton" data-ton="brique" onClick={() => retry()}>
+              {TEXTES.reessayer}
+            </button>
+          </div>
+        </Bandeau>
+      </CadreSeul>
+    );
+  }
   return (
     <Coquille styleB={styleB}>
       <section
