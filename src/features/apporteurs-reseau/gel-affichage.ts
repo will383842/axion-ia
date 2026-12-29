@@ -17,3 +17,14 @@ export function argentEnAttente(vue: EspaceCommissionsVue): boolean {
     )
   );
 }
+
+/** Lecture en panne : aucun virement, ni le total du mois (l'accueil l'annoncerait sinon tout seul). */
+export function sansVirements(vue: EspaceCommissionsVue): EspaceCommissionsVue {
+  const mois = vue.versementMensuel;
+  return {
+    ...vue,
+    ...(mois ? { versementMensuel: { auDix: mois.auDix, resume: [], prochain: null } } : {}),
+    virements: [],
+    virementsIndisponibles: true,
+  };
+}

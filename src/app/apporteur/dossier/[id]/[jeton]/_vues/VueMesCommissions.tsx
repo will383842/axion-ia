@@ -48,7 +48,7 @@ function lienPiece(ctx: ContexteEspace, numero: string, libelle: string) {
   );
 }
 
-/** `gele` : changement de compte en cours, aucune date de versement. */
+/** `gele` : changement de compte en cours ou illisible, aucune date de versement. */
 function Ligne({ c, gele }: { c: CommissionVue; gele: boolean }) {
   const texte = texteEtat(c.etat, {
     facture: c.numeroFacture,
@@ -127,6 +127,8 @@ export function VueMesCommissions({
   const hrefGrille = lienDocument(contexte, "/commissions");
   // Virements gelés : ni montant annoncé ni date, la phrase d'attente à leur place.
   const gele = !!vue.virementsGeles && argentEnAttente(vue);
+  // Changement de compte illisible : on ne sait pas, donc aucune date non plus.
+  const illisible = !!vue.gelIllisible && argentEnAttente(vue);
   const contenu = (
     <>
       <a href={lienOnglet(contexte, "")} className={LIEN}>
@@ -134,13 +136,15 @@ export function VueMesCommissions({
       </a>
       <p className="text-fg-soft mt-2 text-[17px]">{T.sousTitre}</p>
 
-      {gele || vue.virements.length > 0 ? (
+      {gele || illisible || vue.virements.length > 0 ? (
         <section className="mt-6" aria-labelledby="virement">
           <h2 id="virement" className="font-serif text-[22px] font-medium">
             {T.virementTitre}
           </h2>
-          {gele ? (
-            <p className="mt-2 text-[17px] font-bold">{ACCUEIL.virementGele}</p>
+          {gele || illisible ? (
+            <p className="mt-2 text-[17px] font-bold">
+              {gele ? ACCUEIL.virementGele : ACCUEIL.virementIndisponible}
+            </p>
           ) : (
             <>
               {vue.versementMensuel?.resume.map((l) => (
@@ -183,7 +187,7 @@ export function VueMesCommissions({
                 {e.commissions.length > 0 ? (
                   <ul>
                     {e.commissions.map((c) => (
-                      <Ligne key={c.cle} c={c} gele={gele} />
+                      <Ligne key={c.cle} c={c} gele={gele || illisible} />
                     ))}
                   </ul>
                 ) : null}
@@ -211,7 +215,7 @@ export function VueMesCommissions({
                   </p>
                 ) : (
                   <ul>
-                    <Ligne c={c} gele={gele} />
+                    <Ligne c={c} gele={gele || illisible} />
                   </ul>
                 )}
               </li>

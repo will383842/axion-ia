@@ -79,6 +79,7 @@ export function VueMesCommissionsV10({
   const maintenant = new Date();
   // Virements gelés : aucune date ni virement annoncé, les commissions restent affichées.
   const gele = argentEnAttente(vueLue) ? vueLue.virementsGeles : undefined;
+  const illisible = !!vueLue.gelIllisible && argentEnAttente(vueLue);
   const vue = sansDatesSiGel(vueLue);
   // Hors entreprise, tout ce qui n'est pas une prime est une part de parrainage. Seul le titre change.
   const nommerLaPart = challengesPaliersActifs();
@@ -167,6 +168,7 @@ export function VueMesCommissionsV10({
       {vue.tronque ? <p className="mt-3 text-[18px] font-bold">{T.listeCoupee}</p> : null}
 
       {gele ? <p className="mt-6 text-[18px] font-bold">{V.gel[gele]}</p> : null}
+      {illisible ? <p className="mt-6 text-[18px] font-bold">{V.versementIndisponible}</p> : null}
 
       {attendPiece && contexte.mode === "apporteur" ? (
         <div className="bg-terracotta-soft mt-6 rounded-2xl p-4">

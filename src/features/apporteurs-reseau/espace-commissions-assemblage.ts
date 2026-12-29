@@ -8,10 +8,10 @@
  */
 
 import {
-  cleDe,
-  cleDuGroupe,
+  estDuVersement,
   groupesDeVersement,
   phraseDuGroupe,
+  premierVersement,
   quandVerse,
 } from "./versement-affiche";
 import { PREFIXE_PALIER_REPRISE } from "./releve-mensuel/calcul";
@@ -175,6 +175,8 @@ export interface EspaceCommissionsVue {
   virementsIndisponibles?: boolean;
   /** Changement de compte bancaire ouvert, aucun virement ne part : la personne doit le confirmer, ou nous répondre. */
   virementsGeles?: "a_confirmer" | "confirmee";
+  /** Le changement de compte n'a pas pu être lu : aucune date ni virement ne se promet. */
+  gelIllisible?: true;
   pieces: PieceVue[];
   tronque: boolean;
 }
@@ -771,7 +773,7 @@ export function assemblerEspaceCommissions(e: {
           versementMensuel: {
             auDix: e.versementMensuel!.auDix,
             resume: groupes.map((g) => phraseDuGroupe(g, eurosDeResume)),
-            prochain: groupes[0] ? { htCents: groupes[0].htCents, quand: groupes[0].court } : null,
+            prochain: premierVersement(groupes),
           },
         }
       : {}),
@@ -785,7 +787,7 @@ export function assemblerEspaceCommissions(e: {
         return {
           ...v,
           versement: quandVerse(f, e.maintenant).phrase,
-          ...(premier && cleDuGroupe(f, e.maintenant) === cleDe(premier)
+          ...(premier && estDuVersement(premier, f, e.maintenant)
             ? { duProchain: true as const }
             : {}),
         };

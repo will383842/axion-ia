@@ -108,16 +108,27 @@ export interface GroupeDeVersement {
   dues?: { primes: number; commissions: boolean } | undefined;
 }
 
-const cle = (mois: string, court: string, x: Pick<FaitsDuVirement, "verifiees" | "dues">) =>
-  `${mois}|${court}|${x.verifiees ? "verifiees" : x.dues ? `dues-${x.dues.commissions}` : ""}`;
+/** Une pièce part-elle dans le même versement que ce groupe ? Même mois, même moment annoncé. */
+export const estDuVersement = (
+  g: Pick<GroupeDeVersement, "mois" | "court">,
+  f: FaitsDuVirement,
+  maintenant: Date,
+): boolean => moisDuPaiement(f.paiement) === g.mois && quandVerse(f, maintenant).court === g.court;
 
-/** La clé d'un groupe : le mois de paiement, le moment annoncé et ce qui a rendu la somme due. */
-export function cleDuGroupe(f: FaitsDuVirement, maintenant: Date): string {
-  return cle(moisDuPaiement(f.paiement), quandVerse(f, maintenant).court, f);
+/**
+ * Le prochain versement : TOUT ce qui part au même moment, commissions et primes ensemble. Les phrases
+ * restent séparées, le montant est celui du virement. Un montant en vérification : aucun total.
+ */
+export function premierVersement(
+  groupes: readonly GroupeDeVersement[],
+): { htCents: number | null; quand: string } | null {
+  const premier = groupes[0];
+  if (!premier) return null;
+  const htCents = groupes
+    .filter((g) => g.mois === premier.mois && g.court === premier.court)
+    .reduce<number | null>((s, g) => (s === null || g.htCents === null ? null : s + g.htCents), 0);
+  return { htCents, quand: premier.court };
 }
-
-/** La clé d'un groupe déjà formé. */
-export const cleDe = (g: GroupeDeVersement): string => cle(g.mois, g.court, g);
 
 /** Un groupe par mois de paiement et par date annoncée, du plus ancien au plus récent. */
 export function groupesDeVersement(
@@ -128,7 +139,8 @@ export function groupesDeVersement(
   for (const v of virements) {
     const q = quandVerse(v, maintenant);
     const mois = moisDuPaiement(v.paiement);
-    const cle = cleDuGroupe(v, maintenant);
+    const genre = v.verifiees ? "verifiees" : v.dues ? `dues-${v.dues.commissions}` : "";
+    const cle = `${mois}|${q.court}|${genre}`;
     const connu = groupes.get(cle);
     const g = connu ?? { mois, htCents: 0, echeance: v.echeance, ...q };
     if (v.verifiees) g.verifiees = (connu?.verifiees ?? 0) + v.verifiees;

@@ -171,6 +171,13 @@ describe("versement mensuel allumé : deux factures du même mois, contrat au 10
     expect(t).not.toContain("Prochain versement");
   });
 
+  it("gel illisible : « indisponible », plus aucune date, les commissions restent", () => {
+    const t = rendre({ ...deux(), virements: [], gelIllisible: true });
+    expect(t).toContain("Prochain versement : information indisponible pour le moment.");
+    expect(t).not.toContain("10 janvier 2027");
+    expect(t).toContain("Entreprise c0001");
+  });
+
   it("virements gelés : l'explication d'une prime reste retrouvée par sa ligne", () => {
     const gelee = { ...deux(), virementsGeles: "confirmee" as const };
     const lue = gelee.entreprises[0]!.commissions[0]!;

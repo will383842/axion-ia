@@ -29,6 +29,7 @@ export const TEXTES_VERSEMENTS_V10 = {
     confirmee:
       "Vous changez de compte bancaire : vos virements sont en attente de notre réponse. Vos commissions restent enregistrées.",
   } satisfies Record<NonNullable<EspaceCommissionsVue["virementsGeles"]>, string>,
+  versementIndisponible: "Prochain versement : information indisponible pour le moment.",
   contenu: "Ce que contient ce versement",
   suivants: "Les versements d'après",
   factureRefusee: (motif: string) =>

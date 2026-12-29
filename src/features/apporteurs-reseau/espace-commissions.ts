@@ -50,6 +50,7 @@ import {
   lireLignesAControler,
 } from "./facture-recue-lecture";
 import { moisDuPaiement } from "./versement-mensuel-regles";
+import { sansVirements } from "./gel-affichage";
 import { gelDe } from "./virement-compte";
 
 /** Un numéro d'autofacture ou d'avoir bien formé, 40 caractères au plus. */
@@ -431,9 +432,12 @@ export async function lireEspaceCommissions(
   });
   // « Aucun virement » et « information indisponible » ne se disent pas pareil : une liste tronquée ou un examen
   // illisible vident les virements sans que rien ne soit su.
-  const lue = gel ? { ...vue, virementsGeles: gel } : vue;
-  if (lectureExamenEnPanne || gelIllisible)
-    return { ...lue, virements: [], virementsIndisponibles: true };
+  const lue: EspaceCommissionsVue = {
+    ...vue,
+    ...(gel ? { virementsGeles: gel } : {}),
+    ...(gelIllisible ? { gelIllisible: true as const } : {}),
+  };
+  if (lectureExamenEnPanne || gelIllisible) return sansVirements(lue);
   return tronque ? { ...lue, virementsIndisponibles: true } : lue;
 }
 

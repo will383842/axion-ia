@@ -9,6 +9,8 @@ import {
   type EspaceCommissionsVue,
 } from "@/features/apporteurs-reseau/espace-commissions-assemblage";
 
+import { sansVirements } from "@/features/apporteurs-reseau/gel-affichage";
+
 import { VueMesCommissions } from "../VueMesCommissions";
 
 const PAYE = new Date("2026-12-03T10:00:00Z");
@@ -86,6 +88,7 @@ const rendre = (v: EspaceCommissionsVue) =>
     .replace(/&#x27;/g, "'")
     .replace(/\s+/g, " ");
 
+const INDISPONIBLE = "Prochain virement : information indisponible pour le moment.";
 const PHRASE = "Vos virements sont en attente pendant le changement de compte.";
 
 describe("espace actuel, « Mes commissions » et virements gelés", () => {
@@ -110,4 +113,22 @@ describe("espace actuel, « Mes commissions » et virements gelés", () => {
       expect(t).toContain("Télécharger la facture AXI-APP-2026-0001");
     },
   );
+
+  it("lecture en panne : le total du mois se tait avec les virements", () => {
+    expect(vue().versementMensuel?.prochain?.htCents).toBe(50_000);
+    expect(sansVirements(vue())).toMatchObject({
+      virements: [],
+      virementsIndisponibles: true,
+      versementMensuel: { auDix: true, resume: [], prochain: null },
+    });
+  });
+
+  it("gel illisible : « indisponible », et aucune date ni délai sur les lignes", () => {
+    const t = rendre({ ...sansVirements(vue()), gelIllisible: true });
+    expect(t).toContain(INDISPONIBLE);
+    expect(t).not.toContain(PHRASE);
+    expect(t).not.toContain("10 janvier");
+    expect(t).not.toContain("30 jours après sa réception");
+    expect(t).toContain("Commission : 500,00 €");
+  });
 });

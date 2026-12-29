@@ -55,11 +55,11 @@ const originales = new WeakMap<CommissionVue, CommissionVue>();
 export const commissionLue = (c: CommissionVue): CommissionVue => originales.get(c) ?? c;
 
 /**
- * Virements gelés (changement de compte) : plus aucune date de versement ni virement annoncé. Les
+ * Virements gelés (changement de compte), ou gel illisible : plus aucune date de versement ni virement annoncé. Les
  * commissions restent. Sans gel, la vue est rendue telle quelle.
  */
 export function sansDatesSiGel(vue: EspaceCommissionsVue): EspaceCommissionsVue {
-  if (!vue.virementsGeles) return vue;
+  if (!vue.virementsGeles && !vue.gelIllisible) return vue;
   const sans = (c: CommissionVue): CommissionVue => {
     if (c.etat === "versee") return c;
     const copie: CommissionVue = {

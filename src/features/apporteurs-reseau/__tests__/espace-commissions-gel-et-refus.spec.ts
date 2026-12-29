@@ -135,7 +135,11 @@ describe("virements gelés par un changement de compte", () => {
   it("lecture du gel en panne : aucun virement annoncé, « indisponible », et la panne est signalée", async () => {
     expect((await lire()).virementsIndisponibles).toBeFalsy();
     h.gelEnPanne = true;
-    expect(await lire()).toMatchObject({ virements: [], virementsIndisponibles: true });
+    expect(await lire()).toMatchObject({
+      virements: [],
+      virementsIndisponibles: true,
+      gelIllisible: true,
+    });
     expect(signalerErreurReseau).toHaveBeenCalledTimes(1);
   });
 });
