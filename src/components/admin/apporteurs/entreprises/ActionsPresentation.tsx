@@ -10,6 +10,8 @@ import {
   type EtatAction,
 } from "@/features/apporteurs-reseau/actions-presentations";
 
+import { Repli } from "@/components/admin/ui/console/Repli";
+
 import { useActionAnnoncee, useAnnonceDuResultat } from "./ConfirmationReponse";
 
 const INITIAL: EtatAction = { etat: "initial" };
@@ -39,6 +41,7 @@ export function ActionsPresentation({
   peutRendreDisponible = false,
   note,
   aujourdhui,
+  separes,
 }: {
   id: string;
   peutConfirmer: boolean;
@@ -48,6 +51,8 @@ export function ActionsPresentation({
   note: string | null;
   /** « AAAA-MM-JJ » à Paris. */
   aujourdhui: string;
+  /** Nouveau dessin : un repli par geste. Absent : tout à plat, comme avant. */
+  separes?: boolean;
 }) {
   const [eC, confirmer, cEnCours] = useActionAnnoncee(confirmerPresentationAction, INITIAL);
   const [eD, dementir, dEnCours] = useActionAnnoncee(dementirPresentationAction, INITIAL);
@@ -89,28 +94,33 @@ export function ActionsPresentation({
       ) : null}
 
       {peutDementir ? (
-        <form action={dementir} className="flex flex-wrap items-center gap-[var(--space-admin-2)]">
-          <input type="hidden" name="id" value={id} />
-          <fieldset className="flex flex-wrap items-center gap-[var(--space-admin-2)]">
-            <legend>Qui le dit ?</legend>
+        <AuBesoinReplie titre="Noter un démenti…" separes={separes}>
+          <form
+            action={dementir}
+            className="flex flex-wrap items-center gap-[var(--space-admin-2)]"
+          >
+            <input type="hidden" name="id" value={id} />
+            <fieldset className="flex flex-wrap items-center gap-[var(--space-admin-2)]">
+              <legend>Qui le dit ?</legend>
+              <label className="inline-flex items-center gap-[var(--space-admin-2)]">
+                <input type="radio" name="dementiPar" value="entreprise" required />
+                L&apos;entreprise
+              </label>
+              <label className="inline-flex items-center gap-[var(--space-admin-2)]">
+                <input type="radio" name="dementiPar" value="personne" required />
+                La personne contactée
+              </label>
+            </fieldset>
             <label className="inline-flex items-center gap-[var(--space-admin-2)]">
-              <input type="radio" name="dementiPar" value="entreprise" required />
-              L&apos;entreprise
+              <input type="checkbox" name="confirmer" value="oui" required />
+              On nous a dit ne pas connaître l&apos;apporteur
             </label>
-            <label className="inline-flex items-center gap-[var(--space-admin-2)]">
-              <input type="radio" name="dementiPar" value="personne" required />
-              La personne contactée
-            </label>
-          </fieldset>
-          <label className="inline-flex items-center gap-[var(--space-admin-2)]">
-            <input type="checkbox" name="confirmer" value="oui" required />
-            On nous a dit ne pas connaître l&apos;apporteur
-          </label>
-          <button type="submit" className="admin-button-secondary" disabled={dEnCours}>
-            Noter le démenti
-          </button>
-          <Retour etat={eD} />
-        </form>
+            <button type="submit" className="admin-button-secondary" disabled={dEnCours}>
+              Noter le démenti
+            </button>
+            <Retour etat={eD} />
+          </form>
+        </AuBesoinReplie>
       ) : null}
 
       <details>
@@ -150,23 +160,42 @@ export function ActionsPresentation({
         </form>
       </details>
 
-      <form action={noter} className="flex flex-wrap items-end gap-[var(--space-admin-2)]">
-        <input type="hidden" name="id" value={id} />
-        <label className="flex min-w-[16rem] flex-1 flex-col gap-1">
-          Note
-          <textarea
-            name="note"
-            rows={2}
-            defaultValue={note ?? ""}
-            maxLength={4000}
-            className="admin-input"
-          />
-        </label>
-        <button type="submit" className="admin-button-secondary" disabled={nEnCours}>
-          Enregistrer
-        </button>
-        <Retour etat={eN} />
-      </form>
+      <AuBesoinReplie titre="Note interne…" separes={separes}>
+        <form action={noter} className="flex flex-wrap items-end gap-[var(--space-admin-2)]">
+          <input type="hidden" name="id" value={id} />
+          <label className="flex min-w-[16rem] flex-1 flex-col gap-1">
+            Note
+            <textarea
+              name="note"
+              rows={2}
+              defaultValue={note ?? ""}
+              maxLength={4000}
+              className="admin-input"
+            />
+          </label>
+          <button type="submit" className="admin-button-secondary" disabled={nEnCours}>
+            Enregistrer
+          </button>
+          <Retour etat={eN} />
+        </form>
+      </AuBesoinReplie>
     </div>
+  );
+}
+
+function AuBesoinReplie({
+  titre,
+  separes,
+  children,
+}: {
+  titre: string;
+  separes: boolean | undefined;
+  children: React.ReactNode;
+}) {
+  if (!separes) return <>{children}</>;
+  return (
+    <Repli titre={titre}>
+      <div className="pt-[var(--space-admin-3)]">{children}</div>
+    </Repli>
   );
 }
