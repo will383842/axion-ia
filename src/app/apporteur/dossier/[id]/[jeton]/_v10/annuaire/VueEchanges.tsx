@@ -97,7 +97,7 @@ export async function VueEchanges({
       titre={T.titre}
       sousTitre={T.sousTitre}
     >
-      <div className="mt-4 space-y-4">
+      <div className="mt-4 space-y-4" data-vue-b="">
         <OngletsEntreprises contexte={contexte} actif="echanges" {...onglets} />
         {!montres ? (
           <p role="alert" className="bg-sand text-fg rounded-2xl px-4 py-3 text-[18px] font-bold">

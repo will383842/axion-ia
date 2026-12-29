@@ -6,12 +6,19 @@ export const TEXTES_CARNET = {
   titre: "Mon carnet",
   onglet: "Mon carnet",
   intro: "Vos contacts, au même endroit.",
+  privePastille: "Privé",
+  priveTitre: "Votre carnet est privé",
   prive:
     "Votre carnet est privé : notre équipe ne le consulte pas depuis sa console. Rien ne part sans votre geste. Noter une entreprise ici ne la déclare pas.",
   vide: "Votre carnet est vide. Ajoutez un contact auquel vous pensez.",
   erreur: "Votre carnet ne s'affiche pas pour le moment. Réessayez dans quelques minutes.",
 
   ajouter: "Ajouter un contact",
+  nomOuVille: "Nom ou ville",
+  chercher: "Chercher",
+  toutVoir: "Voir tout le carnet",
+  aucunResultat: "Aucune fiche ne correspond.",
+  appeler: "Appeler",
   entreprise: "Nom de l'entreprise",
   ville: "Ville (facultatif)",
   numero: "SIREN ou SIRET (facultatif)",
@@ -34,7 +41,8 @@ export const TEXTES_CARNET = {
     "Elle sortira de votre carnet. Les personnes notées dessous seront effacées, sans retour possible.",
   confirmerRetrait: "Retirer de mon carnet",
 
-  gestes: "Modifier ou effacer",
+  gestesPersonne: "Modifier ou effacer la personne",
+  gestesEntreprise: "Modifier ou effacer l'entreprise",
   effaceSurDemande:
     "À la demande de la personne concernée, sa fiche a été effacée de votre carnet le",
 
