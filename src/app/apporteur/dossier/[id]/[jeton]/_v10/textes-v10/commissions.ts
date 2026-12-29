@@ -232,6 +232,7 @@ export const TEXTES_PART_PARRAINAGE_V10 = {
 
 /** « Factures et relevés » (E-05b). Les phrases de l'ancienne page sont reprises mot pour mot (`TEXTES_ANCIENS`). */
 export const TEXTES_FACTURES_V10 = {
+  verseLe: "versé le",
   titre: "Factures et relevés",
   intro:
     "Vos factures sont établies par nous, à votre nom, quand le client a tout réglé et que votre dossier est complet. Vous les recevez aussi par e-mail.",
@@ -267,6 +268,9 @@ export const TEXTES_GRILLE_V10 = {
   sousContrat:
     "Pour un produit créé après la signature de votre contrat, la commission est celle que la grille publiée lui donne à la date de la vente (annexe 1 de votre contrat). Les produits de votre contrat gardent la commission qui y figure.",
   parPrestation: "Commission par prestation",
+  sansCommission: "Sans commission",
+  /** Le mot que la grille publiée écrit à la place d'un montant : sert à relire ses lignes. */
+  aucune: "Aucune",
   /** La règle commune cite « contrat 2.8 » seul, même à qui a signé une version plus récente. */
   regles: {
     "A1.1":

@@ -14,6 +14,10 @@ import { Coquille } from "../Coquille";
 import { estConsole, lienOnglet, type ContexteEspace } from "../_vues/contexte";
 import { PiecesDuResilie, RetourAccueil } from "./commissions/PiecesDuResilie";
 import { CadreV10 } from "./CadreV10";
+import type { Fond } from "./blocs/Bloc";
+import { DateCalendrier } from "./blocs/DateCalendrier";
+import { Montant } from "./blocs/Montant";
+import { Pieces } from "./blocs/dessins";
 import { EtatVide } from "./blocs/EtatVide";
 import { ChiffreProchainVersement } from "./commissions/ChiffreProchainVersement";
 import type { ChallengesDesCommissions } from "./commissions/lecture-challenges";
@@ -27,11 +31,14 @@ import { piecesADeposer } from "./commissions/pieces-attendues";
 import {
   argentEnAttente,
   commissionLue,
+  feuilleDuVersement,
   prochainVersement,
   sansDatesSiGel,
   virementsParEcheance,
 } from "./commissions/prochain-versement";
+import { Repli, Signe } from "./commissions/Repli";
 import { SousOngletsCommissions } from "./commissions/SousOngletsCommissions";
+import { TEXTES_ACCUEIL_V10 as ACC } from "./textes-v10/accueil";
 import {
   dateLongue,
   TEXTES_ANCIENS as A,
@@ -121,6 +128,7 @@ export function VueMesCommissionsV10({
           c={l.c}
           entreprise={l.entreprise}
           contexte={contexte}
+          facade={habille}
           auDix={!!vue.versementMensuel?.auDix}
           piecesRecues={aDeposer.length === 0}
           origine={challenges?.origines.get(commissionLue(l.c))}
@@ -129,6 +137,46 @@ export function VueMesCommissionsV10({
       ))}
     </ul>
   );
+  // Le style B habille la page entière ; un résilié garde la coquille simple, sans blocs colorés.
+  const habille = sousContrat || estConsole(contexte);
+  // La tête de page porte le seul grand montant : le total du mois, sinon le premier virement.
+  const premier = virements[0];
+  const tete = !habille
+    ? null
+    : gele
+      ? { phrase: V.gel[gele] }
+      : illisible
+        ? { phrase: V.versementIndisponible }
+        : total
+          ? { htCents: total.htCents, quand: total.quand }
+          : premier
+            ? {
+                htCents: premier.montants?.htCents ?? null,
+                quand: prochainVersement(vue, maintenant)!.quand,
+              }
+            : null;
+  const feuille = tete && "quand" in tete ? feuilleDuVersement(vue, maintenant) : null;
+  const carteVirement = (v: (typeof virements)[number]) => (
+    <ChiffreProchainVersement key={v.numero} v={v} contexte={contexte} titre={null} />
+  );
+  const section = (id: string, titre: string, fond: Fond, enfants: React.ReactNode) =>
+    habille ? (
+      <section className="mt-4" aria-labelledby={id}>
+        <div className="sb-bloc" data-fond={fond}>
+          <h2 id={id} className="font-extrabold">
+            {titre}
+          </h2>
+          {enfants}
+        </div>
+      </section>
+    ) : (
+      <section className="mt-8" aria-labelledby={id}>
+        <h2 id={id} className="text-fg text-[24px] leading-tight font-extrabold md:text-[28px]">
+          {titre}
+        </h2>
+        {enfants}
+      </section>
+    );
   // Les 20 plus récentes à l'écran, les plus anciennes repliées : sinon une page sans fin au téléphone.
   const liste = (xs: Ligne[], titre: string) => {
     if (xs.length <= LIGNES_MONTREES) return cartes(xs);
@@ -147,8 +195,11 @@ export function VueMesCommissionsV10({
       <>
         {cartes(xs.filter((l) => recentes.has(l)))}
         <details className="mt-3">
-          <summary className="focus-visible:outline-terracotta text-terracotta-deep flex min-h-[48px] cursor-pointer items-center text-[18px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid">
-            {titre} ({xs.length - recentes.size})
+          <summary className="focus-visible:outline-terracotta text-terracotta-deep bg-paper flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-4 text-[18px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid [&::-webkit-details-marker]:hidden">
+            <span>
+              {titre} ({xs.length - recentes.size})
+            </span>
+            <Signe />
           </summary>
           {cartes(xs.filter((l) => !recentes.has(l)))}
         </details>
@@ -167,8 +218,81 @@ export function VueMesCommissionsV10({
       <p className="text-fg-soft mt-3 text-[18px]">{T.sousTitre}</p>
       {vue.tronque ? <p className="mt-3 text-[18px] font-bold">{T.listeCoupee}</p> : null}
 
-      {gele ? <p className="mt-6 text-[18px] font-bold">{V.gel[gele]}</p> : null}
-      {illisible ? <p className="mt-6 text-[18px] font-bold">{V.versementIndisponible}</p> : null}
+      {habille && (tete || vue.virements.length > 0) ? (
+        <section className="mt-4 grid gap-4" aria-label={T.prochainVersement}>
+          {tete ? (
+            <div className="sb-bloc sb-tete min-h-[9rem]" data-fond="encre">
+              <Pieces />
+              {"phrase" in tete ? (
+                <p className="font-bold">{tete.phrase}</p>
+              ) : (
+                <div data-prochain-versement="" className="sb-tete-bas">
+                  <div className="min-w-0">
+                    <p className="font-bold">{T.prochainVersement}</p>
+                    {tete.htCents === null ? (
+                      <p className="text-[22px] font-extrabold">{A.montantEnVerification}</p>
+                    ) : (
+                      <p>
+                        <Montant taille="geant" texte={euros(tete.htCents)} unite={T.hors} />
+                      </p>
+                    )}
+                  </div>
+                  {feuille ? (
+                    <DateCalendrier
+                      entete={ACC.auPlusTardLe}
+                      jour={feuille.jour}
+                      mois={feuille.mois}
+                    />
+                  ) : (
+                    <p className="max-w-[28ch]">{tete.quand}</p>
+                  )}
+                </div>
+              )}
+            </div>
+          ) : null}
+          {vue.virements.length > 0 ? (
+            <div className="sb-bloc" data-fond="safran">
+              {vue.versementMensuel?.resume.map((l) => (
+                <p key={l} className="font-bold">
+                  {l}
+                </p>
+              ))}
+              <h2 className="font-extrabold">{V.contenu}</h2>
+              <div className="grid gap-3">
+                {total ? (
+                  dedans.map(carteVirement)
+                ) : premier ? (
+                  <ChiffreProchainVersement
+                    v={premier}
+                    contexte={contexte}
+                    titre={null}
+                    sansMontant
+                  />
+                ) : null}
+              </div>
+              {(total ? apres : virements.slice(1)).length > 0 ? (
+                <>
+                  <h2 className="font-extrabold">{V.suivants}</h2>
+                  <div className="grid gap-3">
+                    {total
+                      ? apres.map(carteVirement)
+                      : virements
+                          .slice(1)
+                          .map((v) => (
+                            <ChiffreProchainVersement key={v.numero} v={v} contexte={contexte} />
+                          ))}
+                  </div>
+                </>
+              ) : null}
+            </div>
+          ) : null}
+        </section>
+      ) : null}
+
+      {!habille && gele ? <p className="mt-6 text-[18px] font-bold">{V.gel[gele]}</p> : null}
+      {!habille && illisible ? (
+        <p className="mt-6 text-[18px] font-bold">{V.versementIndisponible}</p>
+      ) : null}
 
       {attendPiece && contexte.mode === "apporteur" ? (
         <div className="bg-terracotta-soft mt-6 rounded-2xl p-4">
@@ -186,7 +310,7 @@ export function VueMesCommissionsV10({
         </div>
       ) : null}
 
-      {vue.virements.length > 0 ? (
+      {vue.virements.length > 0 && !habille ? (
         <section className="mt-6 grid gap-3" aria-label={T.prochainVersement}>
           {vue.versementMensuel?.resume.map((l) => (
             <p key={l} className="text-[18px] font-bold">
@@ -208,15 +332,11 @@ export function VueMesCommissionsV10({
                 <p className="mt-2 text-[18px]">{total.quand}</p>
               </div>
               <h2 className="text-fg mt-2 text-[20px] font-extrabold">{V.contenu}</h2>
-              {dedans.map((v) => (
-                <ChiffreProchainVersement key={v.numero} v={v} contexte={contexte} titre={null} />
-              ))}
+              {dedans.map(carteVirement)}
               {apres.length > 0 ? (
                 <h2 className="text-fg mt-2 text-[20px] font-extrabold">{V.suivants}</h2>
               ) : null}
-              {apres.map((v) => (
-                <ChiffreProchainVersement key={v.numero} v={v} contexte={contexte} titre={null} />
-              ))}
+              {apres.map(carteVirement)}
             </>
           ) : (
             virements.map((v, i) => (
@@ -240,77 +360,59 @@ export function VueMesCommissionsV10({
         </section>
       ) : null}
 
-      {aVenir.length > 0 ? (
-        <section className="mt-8" aria-labelledby="a-venir">
-          <h2
-            id="a-venir"
-            className="text-fg text-[24px] leading-tight font-extrabold md:text-[28px]"
-          >
-            {T.avenirTitre}
-          </h2>
-          {liste(aVenir, T.avenirTitre)}
-        </section>
-      ) : null}
+      {aVenir.length > 0
+        ? section("a-venir", T.avenirTitre, "sable", liste(aVenir, T.avenirTitre))
+        : null}
 
-      {versees.length > 0 ? (
-        <section className="mt-8" aria-labelledby="verse">
-          <h2
-            id="verse"
-            className="text-fg text-[24px] leading-tight font-extrabold md:text-[28px]"
-          >
-            {T.verseTitre}
-          </h2>
-          {liste(versees, T.verseTitre)}
-        </section>
-      ) : null}
+      {versees.length > 0
+        ? section("verse", T.verseTitre, "vertdoux", liste(versees, T.verseTitre))
+        : null}
 
-      {closes.length > 0 ? (
-        <section className="mt-8" aria-labelledby="sans-versement">
-          <h2
-            id="sans-versement"
-            className="text-fg text-[24px] leading-tight font-extrabold md:text-[28px]"
-          >
-            {T.sansVersementTitre}
-          </h2>
-          {liste(closes, T.sansVersementTitre)}
-        </section>
-      ) : null}
+      {closes.length > 0
+        ? section(
+            "sans-versement",
+            T.sansVersementTitre,
+            "sable",
+            liste(closes, T.sansVersementTitre),
+          )
+        : null}
 
-      {sansCommission.length > 0 ? (
-        <section className="mt-8" aria-labelledby="sans-commission">
-          <h2
-            id="sans-commission"
-            className="text-fg text-[24px] leading-tight font-extrabold md:text-[28px]"
-          >
-            {vue.tronque ? T.autresEntreprisesTitre : T.sansCommissionTitre}
-          </h2>
-          <ul className="mt-3 grid gap-3">
-            {sansCommission.map((e) => (
-              <li key={e.cle} className="bg-paper border-border rounded-2xl border p-4 text-[18px]">
-                <p className="text-fg text-[18px] font-bold">{e.denomination}</p>
-                <p className="text-fg-soft">{A.presentee(dateLongue(e.presenteeLe))}</p>
-                <p>{texteDeLEntreprise(e)}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
+      {sansCommission.length > 0
+        ? section(
+            "sans-commission",
+            vue.tronque ? T.autresEntreprisesTitre : T.sansCommissionTitre,
+            "peche",
+            <ul className="mt-3 grid gap-3">
+              {sansCommission.map((e) => (
+                <li key={e.cle} data-fond="blanc" className="rounded-2xl p-4 text-[18px]">
+                  <p className="text-fg text-[18px] font-bold">{e.denomination}</p>
+                  <p className="text-fg-soft">{A.presentee(dateLongue(e.presenteeLe))}</p>
+                  <p>{texteDeLEntreprise(e)}</p>
+                </li>
+              ))}
+            </ul>,
+          )
+        : null}
 
       {resilie ? <PiecesDuResilie contexte={contexte} vue={vue} releves={releves} /> : null}
 
-      <section className="mt-8" aria-labelledby="comment">
-        <h2
-          id="comment"
-          className="text-fg text-[24px] leading-tight font-extrabold md:text-[28px]"
+      <section className="mt-4" aria-labelledby="comment">
+        <Repli
+          titre={
+            <h2 id="comment" className="text-[18px] font-extrabold">
+              {T.commentTitre}
+            </h2>
+          }
         >
-          {T.commentTitre}
-        </h2>
-        {(vue.versementMensuel?.auDix ? D.comment : A.comment).map((l) => (
-          <p key={l} className="mt-2 text-[18px]">
-            {l}
-          </p>
-        ))}
-        {releves.length > 0 ? <p className="mt-2 text-[18px]">{A.relevesPhrase}</p> : null}
+          <div className="sb-bloc" data-fond="blanc">
+            {(vue.versementMensuel?.auDix ? D.comment : A.comment).map((l) => (
+              <p key={l} className="text-[18px]">
+                {l}
+              </p>
+            ))}
+            {releves.length > 0 ? <p className="text-[18px]">{A.relevesPhrase}</p> : null}
+          </div>
+        </Repli>
       </section>
     </>
   );

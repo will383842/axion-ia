@@ -22,18 +22,21 @@ export function ChiffreProchainVersement({
   contexte,
   principal = false,
   titre,
+  sansMontant = false,
 }: {
   v: VirementAVenirVue;
   contexte: ContexteEspace;
   principal?: boolean;
   /** `null` : pièce listée sous le total du versement, sans titre ni grand montant. */
   titre?: null;
+  /** Le montant est déjà écrit en grand dans la tête de page. */
+  sansMontant?: boolean;
 }) {
   const m = v.montants;
   const dateMax = dateAffichable(v.echeanceLe, v.factureLe);
   const href = lienDocument(contexte, `/factures/${v.numero}`);
   return (
-    <Carte {...(titre === null ? {} : { className: "bg-terracotta-soft" })}>
+    <Carte {...(principal ? { className: "bg-terracotta-soft" } : {})}>
       {titre === null ? null : (
         <p className="text-fg-soft text-[18px] font-bold">
           {principal ? T.prochainVersement : T.autreVersement}
@@ -43,11 +46,14 @@ export function ChiffreProchainVersement({
         <p className="mt-1 text-[22px] font-extrabold">{A.montantEnVerification}</p>
       ) : (
         <>
-          <p
-            className={`text-fg mt-1 leading-none font-extrabold ${titre === null ? "text-[22px]" : "text-[clamp(2.25rem,1.6rem+2vw,3.5rem)]"}`}
-          >
-            {euros(m.htCents)} <span className="text-fg-soft text-[18px] font-bold">{T.hors}</span>
-          </p>
+          {sansMontant ? null : (
+            <p
+              className={`text-fg mt-1 leading-none font-extrabold ${principal ? "text-[clamp(2.25rem,1.6rem+2vw,3.5rem)]" : "text-[22px]"}`}
+            >
+              {euros(m.htCents)}{" "}
+              <span className="text-fg-soft text-[18px] font-bold">{T.hors}</span>
+            </p>
+          )}
           <p className="mt-3 text-[18px]">
             {v.regime === "assujetti" && m.tvaCents !== null
               ? A.assujetti(euros(m.htCents), euros(m.tvaCents), euros(m.ttcCents))

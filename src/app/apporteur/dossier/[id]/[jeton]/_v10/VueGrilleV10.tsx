@@ -17,6 +17,7 @@ import { lienDocument, type ContexteEspace } from "../_vues/contexte";
 import { LienInerte } from "../_vues/LienInerte";
 import { CadreV10 } from "./CadreV10";
 import { Carte } from "./blocs/Carte";
+import { Repli } from "./commissions/Repli";
 import { SousOngletsCommissions } from "./commissions/SousOngletsCommissions";
 import { Icone } from "./icones";
 import { TEXTES_GRILLE_V10 as T, TEXTES_VERSEMENT_AU_DIX as D } from "./textes-v10/commissions";
@@ -133,6 +134,31 @@ function Tableaux({ grille }: { grille: readonly TableauGrille[] }) {
   );
 }
 
+/**
+ * Le résumé de la grille, relu dans ses lignes : un bloc n'est montré que si TOUTES les lignes qu'il résume
+ * portent la même commission. Aucun chiffre n'est écrit ici.
+ */
+function resume(grille: readonly TableauGrille[]) {
+  const unique = (xs: readonly string[]) =>
+    xs.length > 0 && xs.every((x) => x === xs[0]) ? xs[0]! : null;
+  const derniere = (l: TableauGrille["lignes"][number]) => l.cellules.at(-1) ?? "";
+  const sansRien = (t: TableauGrille) => t.lignes.every((l) => derniere(l) === T.aucune);
+  const formation = grille.find((t) => t.cle === "A1.1");
+  const durees = [...new Set(formation?.lignes.map((l) => l.cellules[1] ?? "") ?? [])].flatMap(
+    (duree) => {
+      const c = unique(formation!.lignes.filter((l) => l.cellules[1] === duree).map(derniere));
+      return c ? [{ duree, commission: c }] : [];
+    },
+  );
+  const taux = grille
+    .filter((t) => t !== formation && !sansRien(t))
+    .flatMap((t) => {
+      const c = unique(t.lignes.map(derniere));
+      return c ? [{ titre: t.titre, commission: c }] : [];
+    });
+  return { durees, taux, sans: grille.filter(sansRien).map((t) => t.titre) };
+}
+
 export function VueGrilleV10({
   dossier,
   contexte,
@@ -152,6 +178,7 @@ export function VueGrilleV10({
     return regle === undefined ? t : { ...t, regle };
   });
   const fiche = lienDocument(contexte, "/fiche-commissions?dl=1");
+  const r = resume(grille);
   const contenu = (
     <>
       {sousContrat ? <SousOngletsCommissions contexte={contexte} actif="grille" /> : null}
@@ -161,33 +188,75 @@ export function VueGrilleV10({
         {T.hors} {T.publiee(dateFr(DATE_PUBLICATION_GRILLE))}
       </p>
 
-      <section className="mt-8 min-w-0" aria-labelledby="par-prestation">
-        <h2
-          id="par-prestation"
-          className="text-fg text-[24px] leading-tight font-extrabold md:text-[28px]"
-        >
-          {T.parPrestation}
-        </h2>
-        <div className="mt-4 grid gap-8">
-          <Cartes grille={grille} />
-          <Tableaux grille={grille} />
+      {sousContrat || contexte.mode === "console" ? (
+        <div className="mt-4 grid gap-3">
+          {r.durees.length > 0 ? (
+            <div className="sb-bloc" data-fond="safran">
+              <h2 className="font-extrabold">{grille.find((t) => t.cle === "A1.1")?.titre}</h2>
+              <ul className="grid grid-cols-2 gap-3 min-[900px]:grid-cols-3">
+                {r.durees.map((d) => (
+                  <li key={d.duree} className="bg-paper text-fg rounded-2xl p-3 text-center">
+                    <b className="block text-[24px] font-extrabold">{d.commission}</b>
+                    <span className="text-[18px]">{d.duree}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+          <ul className="grid gap-3 min-[900px]:grid-cols-2">
+            {r.taux.map((t) => (
+              <li key={t.titre} className="sb-bloc" data-fond="peche">
+                <b className="text-[28px] font-extrabold">{t.commission}</b>
+                <span>{t.titre}</span>
+              </li>
+            ))}
+          </ul>
+          {r.sans.length > 0 ? (
+            <div className="sb-bloc" data-fond="sable">
+              <h2 className="font-extrabold">{T.sansCommission}</h2>
+              <ul className="grid gap-1">
+                {r.sans.map((t) => (
+                  <li key={t}>{t}</li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
         </div>
+      ) : null}
+
+      <section className="mt-4 min-w-0" aria-labelledby="par-prestation">
+        <Repli
+          titre={
+            <h2 id="par-prestation" className="text-[18px] font-extrabold">
+              {T.parPrestation}
+            </h2>
+          }
+        >
+          <div className="mt-2 grid gap-8">
+            <Cartes grille={grille} />
+            <Tableaux grille={grille} />
+          </div>
+        </Repli>
       </section>
 
-      <section className="mt-8 min-w-0" aria-labelledby="versement">
-        <h2
-          id="versement"
-          className="text-fg text-[24px] leading-tight font-extrabold md:text-[28px]"
+      <section className="mt-3 min-w-0" aria-labelledby="versement">
+        <Repli
+          titre={
+            <h2 id="versement" className="text-[18px] font-extrabold">
+              {T.versementTitre}
+            </h2>
+          }
         >
-          {T.versementTitre}
-        </h2>
-        {T.versementLignes
-          .map((l, i) => (auDix && i === 1 ? D.versementGrille : l))
-          .map((l) => (
-            <p key={l} className="mt-2 text-[18px]">
-              {l}
-            </p>
-          ))}
+          <div className="bg-paper text-fg rounded-2xl px-5 py-3">
+            {T.versementLignes
+              .map((l, i) => (auDix && i === 1 ? D.versementGrille : l))
+              .map((l) => (
+                <p key={l} className="mt-2 text-[18px]">
+                  {l}
+                </p>
+              ))}
+          </div>
+        </Repli>
       </section>
 
       <p className="mt-8">

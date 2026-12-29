@@ -15,6 +15,7 @@ import type { OrigineAffichee } from "@/features/apporteurs-reseau/origine-vente
 
 import { TEXTES_VERSEMENTS_V10 } from "../textes-v10/versements";
 import type { PrimeExpliquee } from "./lecture-challenges";
+import { Signe } from "./Repli";
 
 /** Un jour « AAAA-MM-JJ » en toutes lettres (midi UTC : le même jour à Paris). */
 const jourLong = (j: string): string => dateLongue(new Date(`${j}T12:00:00Z`));
@@ -22,8 +23,9 @@ const jourLong = (j: string): string => dateLongue(new Date(`${j}T12:00:00Z`));
 function Lignes({ lignes }: { lignes: Array<[string, React.ReactNode]> }) {
   return (
     <details className="border-border mt-3 border-t pt-1 md:col-span-3">
-      <summary className="text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] cursor-pointer list-none items-center text-[18px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid [&::-webkit-details-marker]:hidden">
-        {T.pourquoi}
+      <summary className="text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] cursor-pointer list-none items-center gap-2 text-[18px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid [&::-webkit-details-marker]:hidden">
+        <span className="underline underline-offset-4">{T.pourquoi}</span>
+        <Signe />
       </summary>
       <dl className="bg-sand mt-2 grid gap-3 rounded-xl p-4 text-[18px] md:grid-cols-[10rem_1fr]">
         {lignes.map(([titre, texte]) => (
