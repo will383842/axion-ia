@@ -33,6 +33,7 @@ import { classifyFailure } from "@/server/content-gen/recovery/failure-classifie
 import { lireFiltresJobs } from "@/server/content-gen/shared/lire-filtres-jobs";
 import { FENETRE_ECHECS_RECENTS_JOURS } from "@/server/content-gen/shared/fenetre-echecs-recents";
 import { formatDateFr } from "@/lib/format-date-fr";
+import { estReportAffiche, motifAffichable } from "@/server/content-gen/queue/motif-affichable";
 import { listTemplates } from "@/server/actions/content-gen/templates";
 import { libelleInstructionIA } from "@/components/admin/content-gen/template-labels";
 import {
@@ -225,7 +226,10 @@ export async function JobsListV2({
       // une intervention. Même classifieur que la reprise → l'écran dit
       // exactement ce que le système fera.
       cell: (r) => {
-        if (!r.errorMessage) return "—";
+        const message = motifAffichable(r.errorMessage, r.status);
+        if (!r.errorMessage || !message) return "—";
+        // Un report n'est pas un échec : ni étiquette de cause, ni message brut.
+        if (estReportAffiche(r.errorMessage)) return <span>{message}</span>;
         const cause = classifyFailure(r.errorMessage);
         return (
           <span title={r.errorMessage} className="flex items-center gap-[var(--space-admin-2)]">

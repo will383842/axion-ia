@@ -95,7 +95,8 @@ describe("relance en lot", () => {
     );
     m.jobFindMany.mockResolvedValue([]);
     const r = await retryAllFailed();
-    expect(m.jobFindMany.mock.calls[0]![0].where).toMatchObject(JOB_HORS_CAMPAGNE_ARRETEE);
+    // La dernière lecture est celle des jobs à relancer (la première cherche les détachés).
+    expect(m.jobFindMany.mock.calls.at(-1)![0].where).toMatchObject(JOB_HORS_CAMPAGNE_ARRETEE);
     expect(r).toMatchObject({
       ok: true,
       count: 0,
