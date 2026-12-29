@@ -36,7 +36,9 @@ const v2 = (d: FactureData) =>
 const v1 = (d: FactureData) =>
   collectPdfTextNormalized(React.createElement(FacturePdfV1, { data: d }));
 
-const FORMULE = "L'IA au service de votre entreprise";
+// Recopié exprès : une pièce versionnée ne change pas en silence. Si le slogan change, cet essai rougit
+// et il faut passer la facture et le devis à la version suivante.
+const FORMULE = "Nous transformons votre entreprise. L’IA est le moyen.";
 
 /** Tous les montants en euros d'un texte, triés (multi-ensemble). */
 const eur = (c: number): string => formatEurosFromCents(c).replace(/\s+/g, " ");
@@ -151,7 +153,7 @@ describe("v3 — seule la formule de tête change par rapport à la v2", () => {
       const apres = v2(data);
       expect(apres).toContain(FORMULE);
       expect(apres).not.toContain("Organisme de formation");
-      // « de » est commun aux deux formules : la différence de multi-ensembles l'annule.
+      // Différence de multi-ensembles : un mot commun aux deux formules s'annule.
       const ancienne = mots("Organisme de formation");
       expect(moins(mots(apres), mots(avant))).toEqual(moins(mots(FORMULE), ancienne));
       expect(moins(mots(avant), mots(apres))).toEqual(moins(ancienne, mots(FORMULE)));

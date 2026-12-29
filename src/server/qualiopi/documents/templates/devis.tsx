@@ -13,7 +13,7 @@
  *   - Mention « Devis gratuit, valable jusqu'au {dateValidite} ».
  *
  * 🔑 v7 (29/12/2026) : la formule de tête « Organisme de formation » (défaut de la charte)
- * devient « L'IA au service de votre entreprise ». Rien d'autre ne change. v6 archivée.
+ * devient le slogan d'Axion-IA.com (`SLOGAN_AXION_COURT`). Rien d'autre ne change. v6 archivée.
  *
  * 🔑 v6 (18/11/2026) : seule la MISE EN PAGE et quelques libellés (simplifiés, sens inchangé)
  * changent. Les phrases juridiques, les montants et les mentions sont repris MOT POUR MOT de
@@ -29,6 +29,8 @@
 
 import React from "react";
 import { Document, View, Text, StyleSheet } from "@react-pdf/renderer";
+import { SLOGAN_AXION_COURT } from "@/lib/marque/slogan";
+import { SEGMENT_ESSAI } from "@/server/qualiopi/essai/numerotation";
 import {
   formatEurosFromCents,
   SignatureZone,
@@ -609,12 +611,17 @@ export function DevisPdf({ data }: { data: DevisData }): React.ReactElement {
       <PageCharte
         docTitle="Devis"
         docNumber={data.numero}
-        eyebrow="L'IA au service de votre entreprise"
+        // Une phrase par ligne : le bandeau ne tient pas tout sur une seule.
+        eyebrow={SLOGAN_AXION_COURT.replace(". ", ".\n")}
         identite={identite}
         {...(data.estCopie === true ? { estCopie: true } : {})}
       >
         {/* Titre de la pièce */}
-        <Titre>Votre devis</Titre>
+        {/* Le slogan prend une ligne de plus : le titre remonte d'autant, pour garder le même nombre
+            de pages. Pas sur une pièce d'essai ou un spécimen, qui ont un avis sous le bandeau. */}
+        <View style={data.numero.includes(SEGMENT_ESSAI) ? {} : { marginTop: -14 }}>
+          <Titre>Votre devis</Titre>
+        </View>
         <Chapo>{`Pour ${data.client.raisonSociale} · valable jusqu'au ${data.dateValidite}`}</Chapo>
 
         {/* Tuiles : numéro, dates, référence, type de prestation */}

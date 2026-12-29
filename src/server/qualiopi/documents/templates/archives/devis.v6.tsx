@@ -3,7 +3,7 @@
  *
  * Copie conforme de `templates/devis.tsx` tel qu'il était sur `main` (a3ada121) le 2026-12-29,
  * avant le remplacement de la formule de tête « Organisme de formation » par
- * « L'IA au service de votre entreprise », qui fait passer la pièce en v7.
+ * le slogan d'Axion-IA.com (`SLOGAN_AXION_COURT`), qui fait passer la pièce en v7.
  *
  * Aucune différence avec le gabarit d'origine. La formule de tête est le texte par défaut de la
  * charte gelée `charte/v1`.

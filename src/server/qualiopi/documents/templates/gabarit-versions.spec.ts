@@ -98,7 +98,7 @@ describe("le scénario réel qui a motivé le mécanisme", () => {
     // 17/11 : le bloc « Conditions particulières » passe la pièce en v5 ; la v4 (choix imprimé)
     // est archivée telle quelle.
     // 18/11 : la refonte au style de la charte 2027 passe la pièce en v6 ; la v5 est archivée telle quelle.
-    // 29/12 : la formule de tête « L'IA au service de votre entreprise » passe la pièce en v7 ; v6 archivée.
+    // 29/12 : la formule de tête le slogan court passe la pièce en v7 ; v6 archivée.
     expect(versionGabaritCourante("devis")).toBe(7);
   });
 });

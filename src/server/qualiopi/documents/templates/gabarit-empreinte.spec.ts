@@ -111,9 +111,9 @@ const EMPREINTES: Readonly<
     // (v5 — 17/11/2026 : bloc « Conditions particulières », sha d6eb37c8… : voir EMPREINTES_ARCHIVES.)
     // Taux de TVA décimaux à la française (« 5,5 % », 18/11/2026) : v6 PAS ENCORE EN LIGNE,
     // aucun exemplaire signé sous v6 → empreinte reportée SANS incrément (version 6 conservée).
-    // v7 — 29/12/2026 : formule de tête « L'IA au service de votre entreprise » au lieu du défaut
+    // v7 — 29/12/2026 : formule de tête le slogan court (`SLOGAN_AXION_COURT`) au lieu du défaut
     // « Organisme de formation » ; v6 archivée (`archives/devis.v6.tsx`, sha 7177c2a2…).
-    sha: "e1eafc6319e6f2a3d7e79152002c25143b0c1b1d5ffee37df5db807500f6c78e",
+    sha: "e010bde8249c07edd86caafdd5ad46b41c1997eda53c28b4772a752f4764e627",
     version: 7,
   },
   convention: {
@@ -188,7 +188,7 @@ const EMPREINTES: Readonly<
     // v2 — 18/11/2026 : refonte au style de la charte 2027 (mise en page seule, intitulés,
     // montants et mentions inchangés ; facture ET avoir) ; v1 archivée (`archives/facture.v1.tsx`).
     // v3 — 29/12/2026 : même formule de tête, facture ET avoir ; v2 archivée.
-    sha: "5ef92575a3589109a06208679eab82bd5e159e1344b65f65f8fbe9ffb5375718",
+    sha: "d4f1df7afbc920209a2ebb79413290a494917b0d6ab8dcdaaf1cb5f894fb0e27",
     version: 3,
   },
 };
