@@ -51,6 +51,13 @@ import { PREFIXE_INTERROMPU_FIGE } from "../plan-365/reprise";
 import { effacerBrouillon } from "../queue/effacer-brouillon";
 import { motifAnnulationHumain } from "../quality/demande-humaine";
 import { rendreFicheSansEchec } from "../quality/demande-humaine-io";
+import {
+  JOB_DE_CAMPAGNE_FERMEE,
+  JOB_HORS_CAMPAGNE_ARRETEE,
+  MOTIF_CAMPAGNE_FERMEE,
+  porteMotifArret,
+  sansMotifArret,
+} from "../campaigns/campagne-arretee";
 
 /** Réglages de la reprise, surchargeables via la clé ContentGenConfig `backlog_recovery`. */
 export interface BacklogRecoverySettings {
@@ -300,6 +307,8 @@ export async function requeueContentGenJob(
      * encore ; sinon, elle refuse tout job devenu annulé, publié ou en relecture entre-temps.
      */
     readonly status?: string;
+    /** Message lu : après l'arrêt de sa campagne, un job ne compte qu'un essai, même après N pauses. */
+    readonly errorMessage?: string | null;
   },
   /**
    * `effacerBrouillon` : rejeu VOLONTAIRE depuis la console (texte neuf voulu). Faux par défaut :
@@ -407,8 +416,12 @@ export async function requeueContentGenJob(
         },
         data: {
           status: "queued",
-          retryCount: { increment: 1 },
-          errorMessage: null,
+          // Après une pause : au moins 1, sinon le plafond du jour ne le compte pas. Les cycles ne
+          // s'additionnent pas.
+          retryCount: porteMotifArret(job.errorMessage)
+            ? Math.max(1, job.retryCount)
+            : { increment: 1 },
+          errorMessage: porteMotifArret(job.errorMessage) ? sansMotifArret(job.errorMessage) : null,
           startedAt: null,
           completedAt: null,
           ...(marquer ? { inputPayload: payloadRelance as never } : {}),
@@ -518,7 +531,9 @@ export async function drainFailedJobs(
     retryCount: { lt: settings.maxRetries },
     createdAt: { gte: creeApres },
     NOT: { idempotencyKey: { startsWith: PREFIXE_CLE_PLAN_365 } },
-  } as const;
+    // Campagne en pause, archivée ou annulée : écartée ICI, pas après lecture (famine de fenêtre).
+    ...JOB_HORS_CAMPAGNE_ARRETEE,
+  } satisfies Prisma.ContentGenJobWhereInput;
   const candidatesSelect = {
     id: true,
     contentType: true,
@@ -780,11 +795,14 @@ export async function sweepStuckJobs(
     where: {
       status: { in: ["queued", "running", "generating_text", "generating_image", "running_qa"] },
       updatedAt: { lt: threshold },
+      // Campagne arrêtée : écartée dans la requête, sans quoi elle occuperait la fenêtre.
+      ...JOB_HORS_CAMPAGNE_ARRETEE,
     },
     orderBy: { updatedAt: "asc" },
     take: Math.max(1, settings.maxPerTick) * 4,
     select: {
       id: true,
+      errorMessage: true,
       contentType: true,
       targetSearchIntent: true,
       inputPayload: true,
@@ -863,7 +881,12 @@ export async function sweepStuckJobs(
     //    budget et sans `break` : clore ne déclenche aucun appel provider, donc
     //    ne dépense rien. Un budget serré ne doit pas laisser la tête de fenêtre
     //    se re-remplir des mêmes cadavres au tick suivant.
-    const closure = resolveStuckClosure(job, settings);
+    //    Un job mis en attente par l'arrêt de sa campagne n'a pas tourné : ses tentatives passées
+    //    ne le closent pas à la reprise.
+    const closure = resolveStuckClosure(
+      porteMotifArret(job.errorMessage) ? { ...job, retryCount: 0 } : job,
+      settings,
+    );
     if (closure) {
       try {
         if (await closeStuckJob(queue, job.id, closure, job.status)) {
@@ -943,12 +966,67 @@ export async function sweepStrandedQualityJobs(
 ): Promise<RecoveryOutcome> {
   const threshold = new Date(Date.now() - settings.stuckAfterMinutes * MS_PER_MINUTE);
 
+  // Campagne en pause : le job attend la reprise, le juge n'est pas rappelé.
   const stranded = await prisma.contentGenJob.findMany({
-    where: { status: "quality_improving", updatedAt: { lt: threshold } },
+    where: {
+      status: "quality_improving",
+      updatedAt: { lt: threshold },
+      ...JOB_HORS_CAMPAGNE_ARRETEE,
+    },
     orderBy: { updatedAt: "asc" },
     take: Math.max(1, settings.maxPerTick) * 4,
     select: { id: true, qualityScore: true, qualityImprovementAttempts: true },
   });
+
+  // Campagne fermée : l'article, déjà écrit, revient à la relecture (sans juge, sans dépense).
+  try {
+    // Ligne par ligne pour garder `updatedAt` : rien ne tourne, le plafond du jour ne les compte pas.
+    const fermes = await prisma.contentGenJob.findMany({
+      where: {
+        status: "quality_improving",
+        updatedAt: { lt: threshold },
+        ...JOB_DE_CAMPAGNE_FERMEE,
+      },
+      orderBy: { updatedAt: "asc" },
+      take: Math.max(1, settings.maxPerTick) * 4,
+      select: { id: true, updatedAt: true, outputJsonRaw: true },
+    });
+    for (const { id, updatedAt, outputJsonRaw } of fermes) {
+      // Statut et fiche ensemble : `updatedAt` gardé, un article de plus de 30 jours sans fiche ne
+      // serait plus rattrapé par `sweepNeedsReviewSansFiche`. Un échec n'arrête pas les autres.
+      try {
+        await prisma.$transaction(async (tx) => {
+          const r = await tx.contentGenJob.updateMany({
+            where: { id, status: "quality_improving", updatedAt },
+            data: { status: "needs_review", errorMessage: MOTIF_CAMPAGNE_FERMEE, updatedAt },
+          });
+          if (r.count === 1 && estUnArticle(outputJsonRaw)) {
+            await tx.reviewQueue.createMany({
+              data: [{ jobId: id, status: "pending" }],
+              skipDuplicates: true,
+            });
+          }
+        });
+      } catch (err) {
+        console.warn(
+          `[backlog-recovery] retour à la relecture échoué job=${id}:`,
+          err instanceof Error ? err.message : err,
+        );
+      }
+    }
+    await prisma.reviewQueue.updateMany({
+      where: {
+        status: "needs_edits",
+        job: { status: "needs_review", errorMessage: MOTIF_CAMPAGNE_FERMEE },
+      },
+      data: { status: "pending", reviewedBy: null, reviewedAt: null },
+    });
+  } catch (err) {
+    console.warn(
+      "[backlog-recovery] retour à la relecture (campagne fermée) échoué:",
+      err instanceof Error ? err.message : err,
+    );
+  }
 
   let requeued = 0;
   let skipped = 0;
