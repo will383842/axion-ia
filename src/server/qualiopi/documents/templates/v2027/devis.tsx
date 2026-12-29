@@ -277,21 +277,32 @@ function FormuleColonne({ f }: { f: VueFormule }): React.ReactElement {
         <FRow label="Total TTC" value={eur(f.totalTtcCents)} />
       </View>
 
-      <Text style={styles.formuleSousTitre}>Calendrier de paiement, hors abonnement (HT)</Text>
-      {f.phases.map((p) => (
-        <View key={p.rang}>
+      {/* Le titre part avec la première échéance, chaque échéance avec son déclencheur. */}
+      {f.phases.map((p, i) => (
+        <View key={p.rang} wrap={false}>
+          {i === 0 ? (
+            <Text style={styles.formuleSousTitre}>
+              Calendrier de paiement, hors abonnement (HT)
+            </Text>
+          ) : null}
           <FRow label={`${p.libelle} — ${p.pourcentage} %`} value={eur(p.montantHtCents)} />
           <Text style={styles.fNote}>{p.declencheur}</Text>
         </View>
       ))}
+      {f.phases.length === 0 ? (
+        <Text style={styles.formuleSousTitre}>Calendrier de paiement, hors abonnement (HT)</Text>
+      ) : null}
 
       {a ? (
         <View>
-          <Text style={styles.formuleSousTitre}>Abonnement</Text>
-          <FRow
-            label={`Prix par mois (TVA ${pct(a.tauxTvaPercent)} %)`}
-            value={`${eur(a.mensuelCatalogueHtCents)} HT`}
-          />
+          {/* Le titre ne reste jamais seul en bas de page : il part avec sa première ligne. */}
+          <View wrap={false}>
+            <Text style={styles.formuleSousTitre}>Abonnement</Text>
+            <FRow
+              label={`Prix par mois (TVA ${pct(a.tauxTvaPercent)} %)`}
+              value={`${eur(a.mensuelCatalogueHtCents)} HT`}
+            />
+          </View>
           {a.periodes.map((p) => (
             <View key={p.mois}>
               <FRow

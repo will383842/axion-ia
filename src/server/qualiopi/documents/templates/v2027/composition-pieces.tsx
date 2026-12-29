@@ -106,7 +106,17 @@ function preparerPolices(): void {
   }
 }
 
-const nePasCouper = (mot: string): string[] => [mot];
+/**
+ * Au-delà, ce n'est plus un mot français mais un identifiant ou une adresse plus large que sa
+ * colonne : mieux vaut le passer à la ligne après un « @ », un point, une barre ou un tiret que le
+ * laisser sortir de la page. L'adresse du site, elle, n'est jamais coupée.
+ */
+const LONGUEUR_INSECABLE = 34;
+
+export function decouperMot(mot: string): string[] {
+  if (mot.length <= LONGUEUR_INSECABLE || mot.startsWith("http")) return [mot];
+  return mot.split(/(?<=[@./_-])/).flatMap((morceau) => morceau.match(/.{1,34}/g) ?? []);
+}
 
 type Style = Record<string, unknown>;
 
@@ -141,7 +151,7 @@ function adapter(noeud: React.ReactNode): React.ReactNode {
   }
   const props: Record<string, unknown> = {};
   if (element.props["style"] !== undefined) props["style"] = adapterStyle(element.props["style"]);
-  if ((element.type as unknown) === "TEXT") props["hyphenationCallback"] = nePasCouper;
+  if ((element.type as unknown) === "TEXT") props["hyphenationCallback"] = decouperMot;
   const enfants = element.props["children"] as React.ReactNode;
   return Array.isArray(enfants)
     ? React.cloneElement(element, props, ...enfants.map(adapter))

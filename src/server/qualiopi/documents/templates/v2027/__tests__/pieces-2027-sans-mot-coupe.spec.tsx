@@ -17,6 +17,7 @@ import { LEGAL_MENTIONS } from "@/server/qualiopi/legal/legal-mentions";
 import { DevisPdf, type DevisData } from "../../devis";
 import { FacturePdf } from "../../facture";
 import { CAS_FACTURE, IDENTITE_FACTURE } from "../../__tests__/facture-cas.spec-util";
+import { decouperMot } from "../composition-pieces";
 import { DevisPdf2027 } from "../devis";
 import { FacturePdf2027 } from "../facture";
 
@@ -132,4 +133,23 @@ describe("devis, facture et avoir v2027 — aucun mot coupé en fin de ligne", (
       60_000,
     );
   }
+});
+
+describe("découpe des seuls identifiants très longs", () => {
+  it("ni un mot français ni l'adresse du site ne sont coupés", () => {
+    for (const mot of [
+      "intracommunautaire",
+      "compta@invest-sun.example",
+      "https://www.axion-ia.com/conditions-generales",
+    ]) {
+      expect(decouperMot(mot)).toEqual([mot]);
+    }
+  });
+
+  it("une adresse plus large que sa carte passe à la ligne à ses séparateurs, sans rien perdre", () => {
+    const adresse = "service.comptabilite-fournisseurs@grand-groupe.example";
+    const morceaux = decouperMot(adresse);
+    expect(morceaux.length).toBeGreaterThan(1);
+    expect(morceaux.join("")).toBe(adresse);
+  });
 });

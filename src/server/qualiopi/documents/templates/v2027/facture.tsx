@@ -58,6 +58,15 @@ const styles = StyleSheet.create({
     lineHeight: T.corps.interligne,
     marginBottom: 4,
   },
+  // Champ « libellé au-dessus, valeur dessous » : la valeur garde toute la largeur de la carte.
+  champEmpile: {
+    paddingVertical: 3,
+    marginBottom: 2,
+    borderBottomWidth: 0.6,
+    borderBottomColor: C.sableProfond,
+  },
+  champEmpileLibelle: { fontSize: T.libelle.taille, fontWeight: G.grasse, color: C.doux },
+  champEmpileValeur: { fontSize: T.courant.taille, fontWeight: G.moyenne, color: C.texte },
   noteRib: {
     fontSize: T.libelle.taille,
     color: C.texte,
@@ -70,6 +79,19 @@ const FORMAT_TAUX_FR = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2
 const pct = (n: number): string => FORMAT_TAUX_FR.format(n);
 
 export type { FactureData } from "@/server/qualiopi/documents/templates/facture";
+
+/**
+ * Pour une valeur d'un seul tenant (e-mail, référence de commande) : la colonne de `LigneChamp` est
+ * trop étroite pour elle, et un mot n'est plus coupé, il dépasserait de la carte.
+ */
+function ChampEmpile({ label, value }: { label: string; value: string }): React.ReactElement {
+  return (
+    <View style={styles.champEmpile}>
+      <Text style={styles.champEmpileLibelle}>{label}</Text>
+      <Text style={styles.champEmpileValeur}>{value}</Text>
+    </View>
+  );
+}
 
 // ============================================================
 // Composant principal
@@ -139,7 +161,7 @@ export function FacturePdf2027({ data }: { data: FactureData }): React.ReactElem
                   <LigneChamp label="Motif de la rectification" value={data.motifAvoir} />
                 )}
                 {data.refClient !== undefined && data.refClient !== "" && (
-                  <LigneChamp label="Référence client / commande" value={data.refClient} />
+                  <ChampEmpile label="Référence client / commande" value={data.refClient} />
                 )}
                 <LigneChamp
                   label="Date de réalisation de la prestation"
@@ -209,7 +231,7 @@ export function FacturePdf2027({ data }: { data: FactureData }): React.ReactElem
                     value={data.client.numeroTvaIntracom}
                   />
                 ) : null}
-                {data.client.email ? <LigneChamp label="Email" value={data.client.email} /> : null}
+                {data.client.email ? <ChampEmpile label="Email" value={data.client.email} /> : null}
               </View>
             </Carte>
           </View>
