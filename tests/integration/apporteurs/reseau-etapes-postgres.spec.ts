@@ -1,0 +1,473 @@
+/**
+ * Étapes des contrats vers le CRM (ADR 0051 § m), contre un vrai Postgres ; le CRM est une doublure.
+ *
+ *   DATABASE_URL=postgresql://…/axion_test pnpm exec vitest run --config vitest.integration.config.ts tests/integration/apporteurs/reseau-etapes-postgres.spec.ts
+ *
+ * Sème ses propres lignes. Sans `DATABASE_URL` jetable, il est sauté. Aucune donnée réelle.
+ */
+import { createHash, randomUUID } from "node:crypto";
+
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+
+// Les alertes passent par Redis, absent ici.
+vi.mock("@/server/crm-sync/alerts", () => ({ alertCrmSync: vi.fn(async () => undefined) }));
+
+const url = process.env["DATABASE_URL"];
+const jetable = (() => {
+  if (!url) return false;
+  try {
+    const u = new URL(url);
+    const base = decodeURIComponent(u.pathname.replace(/^\//, ""));
+    return (
+      ["localhost", "127.0.0.1", "postgres"].includes(u.hostname) &&
+      (/test/i.test(base) || base === "axion_ia_ci") &&
+      process.env["NODE_ENV"] !== "production"
+    );
+  } catch {
+    return false;
+  }
+})();
+
+const sha = (s: string) => createHash("sha256").update(s).digest("hex");
+type Corps = Record<string, unknown>;
+
+describe.skipIf(!jetable)("réseau apporteurs : étapes des contrats sur Postgres réel", () => {
+  let prisma: typeof import("@/lib/prisma").prisma;
+  let balayer: typeof import("@/server/crm-sync/reseau-apporteur").balayerReseauApporteurs;
+  let hacher: typeof import("@/lib/security/email-hash").hashEmailForLookup;
+  let connusActifs: typeof import("@/server/crm-sync/apporteurs-actifs-connus").apporteursConnusActifs;
+  const semes: string[] = [];
+  let envoyes: Corps[] = [];
+  let avantReponse: ((c: Corps) => Promise<void>) | null = null;
+  let horloge = Date.parse("2026-12-28T10:00:00.000Z");
+  const passage = async () => {
+    envoyes = [];
+    horloge += 3_600_000;
+    return balayer(new Date(horloge));
+  };
+
+  const reglages = (x: Record<string, string> = {}) => {
+    const tout = {
+      PII_ENCRYPTION_KEY: "a".repeat(64),
+      CRM_SYNC_ENABLED: "true",
+      CRM_SYNC_RESEAU_ENABLED: "true",
+      CRM_SYNC_RESEAU_ETAPES_ENABLED: "true",
+      CRM_SYNC_RESEAU_EMPREINTES_ENABLED: "true",
+      CRM_SYNC_RESEAU_NOMS_ENABLED: "false",
+      CRM_SYNC_RESEAU_NOMS_RETIRER_ENABLED: "false",
+      CRM_RESEAU_INFORMES_DEPUIS: "2026-01-01T00:00:00+01:00",
+      CRM_RESEAU_URL:
+        "https://crm.exemple.invalid/api/internal/partners/v1/reseau-apporteur-synchro",
+      CRM_RESEAU_KID: "kid-1",
+      CRM_RESEAU_SECRET: "x".repeat(40),
+      ...x,
+    };
+    for (const [k, v] of Object.entries(tout)) vi.stubEnv(k, v);
+  };
+
+  beforeAll(async () => {
+    reglages();
+    ({ prisma } = await import("@/lib/prisma"));
+    ({ balayerReseauApporteurs: balayer } = await import("@/server/crm-sync/reseau-apporteur"));
+    ({ hashEmailForLookup: hacher } = await import("@/lib/security/email-hash"));
+    ({ apporteursConnusActifs: connusActifs } =
+      await import("@/server/crm-sync/apporteurs-actifs-connus"));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_u: string, init: RequestInit) => {
+        const c = JSON.parse(init.body as string) as Corps;
+        envoyes.push(c);
+        if (avantReponse) await avantReponse(c);
+        return new Response(JSON.stringify({ ok: true, resultat: "cree" }), { status: 200 });
+      }),
+    );
+  });
+
+  beforeEach(async () => {
+    avantReponse = null;
+    reglages();
+    // Chaque essai repart d'une base vide de dossiers semés (le journal des changements reste).
+    await prisma.crmReseauSynchro.deleteMany({ where: { apporteurId: { in: semes } } });
+    await prisma.emailOpposition.deleteMany({});
+    await prisma.emailLog.deleteMany({ where: { entityId: { in: semes } } });
+    await prisma.apporteurReseauRetrait.deleteMany({ where: { apporteurId: { in: semes } } });
+    await prisma.submission.deleteMany({ where: { companyName: "essai-etapes" } });
+    await prisma.apporteurReseau.deleteMany({
+      where: { id: { in: semes }, NOT: { id: { in: avecJournal } } },
+    });
+    semes.length = 0;
+  });
+  const avecJournal: string[] = [];
+
+  afterAll(async () => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+    await prisma?.$disconnect();
+  });
+
+  interface Semis {
+    contrat?: "envoye" | "signe" | "contresigne";
+    informe?: boolean;
+    forme?: string | null;
+  }
+
+  async function semer(x: Semis = {}) {
+    const id = randomUUID();
+    const email = `essai-${id}@exemple.invalid`;
+    const contrat = x.contrat ?? "envoye";
+    semes.push(id);
+    await prisma.apporteurReseau.create({
+      data: {
+        id,
+        prenom: "Camille",
+        nom: "Sentinelle",
+        email,
+        emailHash: hacher(email)!,
+        statut: contrat === "contresigne" ? "signe" : "dossier_en_cours",
+        statutJuridique: x.forme === undefined ? "sas" : x.forme,
+        ...(contrat !== "envoye" ? { signeParApporteurAt: new Date("2026-12-01T10:00:00Z") } : {}),
+        ...(contrat === "contresigne"
+          ? {
+              statut: "signe",
+              signeParSocieteAt: new Date("2026-12-02T10:00:00Z"),
+              contratSigneCle: "essai/contrat.pdf",
+            }
+          : {}),
+      },
+    });
+    await prisma.emailLog.create({
+      data: {
+        template: "apporteur-dossier-lien",
+        recipient: email,
+        entityType: "ApporteurReseau",
+        entityId: id,
+        status: "sent",
+        sentAt: new Date("2026-11-20T10:00:00Z"),
+      },
+    });
+    if (x.informe !== false) {
+      await prisma.submission.create({
+        data: {
+          type: "contact",
+          companyName: "essai-etapes",
+          contactName: "Camille",
+          contactEmail: email,
+          contactEmailHash: hacher(email)!,
+          details: { unifiedType: "recrutement", subType: "candidature-commerciale" },
+          submittedAt: new Date("2026-10-01T10:00:00Z"),
+        },
+      });
+    }
+    return { id, email };
+  }
+
+  const de = (id: string) =>
+    envoyes.filter((c) => c["reference_externe"] === `site:apporteur:${id}`);
+
+  const marquerEffacement = (email: string) =>
+    prisma.emailOpposition.create({
+      data: { emailHash: hacher(email)!, effacementDemandeLe: new Date("2026-12-27T00:00:00Z") },
+    });
+  const opposer = (email: string) =>
+    prisma.emailOpposition.create({ data: { emailHash: hacher(email)! } });
+
+  it("réglages neufs éteints, ou empreintes éteintes : mêmes octets qu'avant, aucun pré-contrat", async () => {
+    const c = await semer({ contrat: "contresigne" });
+    const p = await semer({ contrat: "signe" });
+    const attendu = (le: unknown) =>
+      JSON.stringify({
+        reference_externe: `site:apporteur:${c.id}`,
+        type: "societe",
+        statut: "actif",
+        contrat_signe_le: "2026-12-02",
+        contrat_fin_le: null,
+        emis_le: le,
+      });
+    for (const x of [
+      { CRM_SYNC_RESEAU_ETAPES_ENABLED: "false" },
+      {
+        CRM_SYNC_RESEAU_EMPREINTES_ENABLED: "false",
+        CRM_SYNC_RESEAU_NOMS_ENABLED: "true",
+      },
+    ]) {
+      reglages(x);
+      await prisma.crmReseauSynchro.deleteMany({ where: { apporteurId: c.id } });
+      await passage();
+      expect(JSON.stringify(de(c.id)[0])).toBe(attendu(de(c.id)[0]!["emis_le"]));
+      expect(de(p.id)).toEqual([]);
+      const suivi = await prisma.crmReseauSynchro.findUnique({ where: { apporteurId: c.id } });
+      expect(suivi!.empreinte).toBe(
+        sha(JSON.stringify([`site:apporteur:${c.id}`, "societe", "actif", "2026-12-02", null])),
+      );
+    }
+  });
+
+  it("envoyé, signé, actif, résilié : une référence, quatre étapes", async () => {
+    const a = await semer();
+    await passage();
+    expect(de(a.id)[0]).toMatchObject({
+      statut: "en_attente",
+      etape: "contrat_envoye",
+      etape_le: "2026-11-20",
+      contrat_signe_le: null,
+      empreintes: [sha(a.email)],
+    });
+    expect(de(a.id)[0]).not.toHaveProperty("prenom");
+
+    await prisma.apporteurReseau.update({
+      where: { id: a.id },
+      data: { signeParApporteurAt: new Date("2026-12-10T10:00:00Z") },
+    });
+    await passage();
+    expect(de(a.id)[0]).toMatchObject({ etape: "contrat_signe", etape_le: "2026-12-10" });
+
+    await prisma.apporteurReseau.update({
+      where: { id: a.id },
+      data: {
+        statut: "signe",
+        signeParSocieteAt: new Date("2026-12-12T10:00:00Z"),
+        contratSigneCle: "essai/contrat.pdf",
+      },
+    });
+    await passage();
+    expect(de(a.id)[0]).toMatchObject({
+      statut: "actif",
+      etape: "actif",
+      etape_le: "2026-12-12",
+      contrat_signe_le: "2026-12-12",
+    });
+
+    await prisma.apporteurReseau.update({
+      where: { id: a.id },
+      data: { statut: "resilie", resilieAt: new Date("2026-12-20T10:00:00Z") },
+    });
+    await passage();
+    expect(de(a.id)[0]).toMatchObject({
+      statut: "termine",
+      etape: "termine",
+      etape_le: "2026-12-20",
+      contrat_fin_le: "2026-12-20",
+    });
+  });
+
+  it("sans forme juridique : type inconnu", async () => {
+    const a = await semer({ forme: null });
+    await passage();
+    expect(de(a.id)[0]).toMatchObject({ type: "inconnu", etape: "contrat_envoye" });
+  });
+
+  it("personne non informée : ne part pas", async () => {
+    const a = await semer({ informe: false });
+    const c = await semer({ contrat: "contresigne", informe: false });
+    await prisma.apporteurReseau.update({
+      where: { id: c.id },
+      data: { signeParApporteurAt: new Date("2025-01-01T00:00:00Z") },
+    });
+    await passage();
+    expect(de(a.id)).toEqual([]);
+    expect(de(c.id)).toEqual([]);
+  });
+
+  it("opposition avant contrat : jamais envoyé rien, déjà envoyé clôture sans empreinte", async () => {
+    const jamais = await semer();
+    const envoye = await semer({ contrat: "signe" });
+    await opposer(jamais.email);
+    await passage();
+    expect(de(jamais.id)).toEqual([]);
+    expect(de(envoye.id)).toHaveLength(1);
+
+    reglages({ CRM_SYNC_RESEAU_NOMS_ENABLED: "true" });
+    await opposer(envoye.email);
+    await passage();
+    expect(de(envoye.id)[0]).toMatchObject({
+      statut: "termine",
+      etape: "sans_suite",
+      prenom: null,
+      nom: null,
+    });
+    expect(de(envoye.id)[0]).not.toHaveProperty("empreintes");
+    // Une clôture accusée n'est pas renvoyée.
+    await passage();
+    expect(de(envoye.id)).toEqual([]);
+  });
+
+  it("opposition avec un contrat en cours : le contrat continue", async () => {
+    const c = await semer({ contrat: "contresigne" });
+    await opposer(c.email);
+    await passage();
+    expect(de(c.id)[0]).toMatchObject({ etape: "actif", empreintes: [sha(c.email)] });
+  });
+
+  it("effacement : jamais envoyé rien ; déjà envoyé sans suite, ou suspendu sous contrat", async () => {
+    const jamais = await semer();
+    const avant = await semer();
+    const sous = await semer({ contrat: "contresigne" });
+    await marquerEffacement(jamais.email);
+    await passage();
+    expect(de(jamais.id)).toEqual([]);
+    await marquerEffacement(avant.email);
+    await marquerEffacement(sous.email);
+    await passage();
+    expect(de(avant.id)[0]).toMatchObject({ etape: "sans_suite", nom: null });
+    expect(de(sous.id)[0]).toMatchObject({
+      statut: "suspendu",
+      etape: "suspendu",
+      etape_le: "2026-12-27",
+      nom: null,
+    });
+    expect(de(sous.id)[0]).not.toHaveProperty("empreintes");
+  });
+
+  it("dossier devenu essai : jamais envoyé rien, déjà envoyé clôture", async () => {
+    const a = await semer();
+    await passage();
+    const { NOTE_ESSAI } = await import("@/features/apporteurs-reseau/dossier-essai");
+    await prisma.apporteurReseau.update({ where: { id: a.id }, data: { noteInterne: NOTE_ESSAI } });
+    await passage();
+    expect(de(a.id)[0]).toMatchObject({ etape: "sans_suite", prenom: null, nom: null });
+  });
+
+  it("effacement complet : l'adresse et sa marque ne se retrouvent plus, la clôture part quand même", async () => {
+    const a = await semer();
+    reglages({ CRM_SYNC_RESEAU_NOMS_ENABLED: "true" });
+    await passage();
+    expect(de(a.id)[0]).toMatchObject({ nom: "Sentinelle" });
+    const { eraseReseauApporteurForEmail } = await import("@/lib/rgpd-erase");
+    expect((await eraseReseauApporteurForEmail(a.email)).apporteur).toBe("efface");
+    await passage();
+    expect(de(a.id)).toHaveLength(1);
+    expect(de(a.id)[0]).toMatchObject({ etape: "sans_suite", prenom: null, nom: null });
+    expect(de(a.id)[0]).not.toHaveProperty("empreintes");
+    await passage();
+    expect(de(a.id)).toEqual([]);
+  });
+
+  it("dossier d'essai en préavis : clos sans date future", async () => {
+    const c = await semer({ contrat: "contresigne" });
+    await passage();
+    const { NOTE_ESSAI } = await import("@/features/apporteurs-reseau/dossier-essai");
+    await prisma.apporteurReseau.update({ where: { id: c.id }, data: { noteInterne: NOTE_ESSAI } });
+    await prisma.apporteurResiliation.create({
+      data: {
+        apporteurId: c.id,
+        fondement: "11.1",
+        initiative: "societe",
+        notifieeLe: new Date("2026-12-28T00:00:00Z"),
+        effetLe: new Date("2027-01-28T00:00:00Z"),
+        parId: "essai",
+      },
+    });
+    await passage();
+    expect(de(c.id)[0]).toMatchObject({
+      statut: "termine",
+      etape: "termine",
+      etape_le: null,
+      contrat_fin_le: null,
+    });
+  });
+
+  it("contresigné incohérent (daté résilié sans résiliation) : jamais annoncé « actif »", async () => {
+    const c = await semer({ contrat: "contresigne" });
+    await prisma.apporteurReseau.update({
+      where: { id: c.id },
+      data: { resilieAt: new Date("2026-12-20T10:00:00Z") },
+    });
+    const bilan = await passage();
+    expect(de(c.id)).toEqual([]);
+    expect(bilan.anomalies).toBeGreaterThan(0);
+  });
+
+  it("opposition posée entre la préparation et l'envoi : rien ne part", async () => {
+    const a = await semer();
+    const b = await semer();
+    avantReponse = async (c) => {
+      const autre = c["reference_externe"] === `site:apporteur:${a.id}` ? b : a;
+      await opposer(autre.email);
+      avantReponse = null;
+    };
+    await passage();
+    expect(de(a.id).length + de(b.id).length).toBe(1);
+  });
+
+  it("noms : seulement avec leur réglage, `null` au retrait", async () => {
+    const a = await semer();
+    reglages({ CRM_SYNC_RESEAU_NOMS_ENABLED: "true" });
+    await passage();
+    expect(de(a.id)[0]).toMatchObject({ prenom: "Camille", nom: "Sentinelle" });
+    reglages({
+      CRM_SYNC_RESEAU_NOMS_ENABLED: "true",
+      CRM_SYNC_RESEAU_NOMS_RETIRER_ENABLED: "true",
+    });
+    await passage();
+    expect(de(a.id)[0]).toMatchObject({ prenom: null, nom: null });
+    reglages({ CRM_SYNC_RESEAU_ETAPES_ENABLED: "false", CRM_SYNC_RESEAU_NOMS_ENABLED: "true" });
+    await prisma.crmReseauSynchro.deleteMany({ where: { apporteurId: a.id } });
+    await passage();
+    expect(de(a.id)).toEqual([]);
+  });
+
+  it("étapes éteintes après usage : ni anomalie ni envoi pour un pré-contrat", async () => {
+    const a = await semer();
+    await passage();
+    reglages({ CRM_SYNC_RESEAU_ETAPES_ENABLED: "false" });
+    const bilan = await passage();
+    expect(de(a.id)).toEqual([]);
+    expect(bilan.anomalies).toBe(0);
+  });
+
+  it("cinq empreintes au plus, l'actuelle en tête, sans changement annulé", async () => {
+    const a = await semer();
+    avecJournal.push(a.id);
+    const anciennes = [1, 2, 3, 4, 5, 6].map((n) => `ancienne${n}-${a.id}@exemple.invalid`);
+    const annulee = `annulee-${a.id}@exemple.invalid`;
+    const { encryptPii } = await import("@/lib/pii-crypto");
+    for (const [adresse, statut] of [
+      ...anciennes.map((x) => [x, "confirmee"] as const),
+      [annulee, "annulee_retour"] as const,
+    ]) {
+      const ligne = randomUUID();
+      await prisma.apporteurChangementEmail.create({
+        data: {
+          id: ligne,
+          apporteurId: a.id,
+          statut,
+          origine: "espace",
+          ancienMasque: "a***",
+          nouveauMasque: "b***",
+          ancienEmail: encryptPii(adresse, { aad: `changement-email:${ligne}:ancien` })!,
+          nouvelEmail: encryptPii("nouvelle@exemple.invalid", {
+            aad: `changement-email:${ligne}:nouveau`,
+          })!,
+          ancienEmailHash: hacher(adresse)!,
+        },
+      });
+    }
+    await passage();
+    const liste = de(a.id)[0]!["empreintes"] as string[];
+    expect(liste).toHaveLength(5);
+    expect(liste[0]).toBe(sha(a.email));
+    expect(liste).not.toContain(sha(annulee));
+  });
+
+  it("contresigné : connu actif seulement après un message émis après la contresignature", async () => {
+    const c = await semer({ contrat: "contresigne" });
+    const signe = new Date("2026-12-02T10:00:00Z");
+    const ligne = { apporteurId: c.id, emisLe: new Date(signe.getTime() - 1) };
+    expect(await connusActifs([ligne])).toEqual([]);
+    expect(await connusActifs([{ ...ligne, emisLe: signe }])).toHaveLength(1);
+  });
+
+  it("le journal ne contient ni nom ni empreinte", async () => {
+    const espions = (["log", "info", "warn", "error"] as const).map((m) =>
+      vi.spyOn(console, m).mockImplementation(() => undefined),
+    );
+    reglages({ CRM_SYNC_RESEAU_NOMS_ENABLED: "true" });
+    const a = await semer();
+    await passage();
+    const dit = JSON.stringify(espions.map((e) => e.mock.calls));
+    for (const e of espions) e.mockRestore();
+    expect(dit).not.toContain("Sentinelle");
+    expect(dit).not.toContain(sha(a.email));
+    expect(dit).not.toContain(a.id);
+  });
+});

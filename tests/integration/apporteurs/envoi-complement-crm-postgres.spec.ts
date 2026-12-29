@@ -81,7 +81,9 @@ beforeAll(async () => {
     select: { id: true },
   });
   apporteurId = a.id;
-  await prisma.crmReseauSynchro.create({ data: { apporteurId, acquitteLe: new Date() } });
+  await prisma.crmReseauSynchro.create({
+    data: { apporteurId, emisLe: new Date(), acquitteLe: new Date() },
+  });
   const p = await prisma.presentationEntreprise.create({
     data: {
       apporteurId,

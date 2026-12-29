@@ -69,7 +69,7 @@ import { TEXTES } from "../textes";
 import { texteEtatAvecReste } from "../textes-declaration";
 import { dateAffichable, echeancePassee, TEXTES_COMMISSIONS_V10 } from "./textes-v10/commissions";
 import { TEXTES_COMPTE_V10 } from "./textes-v10/compte";
-import { AccueilPremierJour } from "./accueil/AccueilPremierJour";
+import { AccueilPremierJour, TetePremierJour } from "./accueil/AccueilPremierJour";
 import { ActiviteEnBref, type ChiffreVersement } from "./accueil/ActiviteEnBref";
 import { EtatPageWeb } from "./accueil/EtatPageWeb";
 import { TEXTES_ETAT_PAGE_WEB } from "./accueil/etat-page-web";
@@ -82,7 +82,6 @@ import { PageSurLeSite, RetirerMaPage } from "./accueil/PageSurLeSite";
 import { PourMesClientsCarte, type EntreeClients } from "./accueil/PourMesClientsCarte";
 import { Raccourcis, type Raccourci } from "./accueil/Raccourcis";
 import { HerosAccueil } from "./accueil/HerosAccueil";
-import { Carte } from "./blocs/Carte";
 import { lireVosChallenges } from "./challenge/lecture";
 import { horsPremiersPas, PremiersPasPremierJour } from "./challenge/PremiersPas";
 import { VosChallenges } from "./challenge/VosChallenges";
@@ -312,6 +311,13 @@ export async function VueAccueilV10({
     if (max && echeancePassee(max, maintenant)) return TEXTES_COMMISSIONS_V10.sansDateDeVersement;
     return max ? T.versementAuPlusTardLe(jourParis(max)) : TEXTES_COMMISSIONS_V10.virementGroupe;
   };
+  // La même date, en feuille de calendrier, seulement quand la phrase dit « au plus tard le … ».
+  const feuilleDe = (v: NonNullable<typeof prochain>) => {
+    const max = v.prime ? null : dateAffichable(v.echeanceLe, v.factureLe);
+    if (!max || echeancePassee(max, maintenant)) return {};
+    const [jour = "", ...reste] = jourParis(max).split(" ");
+    return { feuille: { jour, mois: reste.join(" ") } };
+  };
   const chiffreLu: ChiffreVersement | null = !commissions
     ? null
     : prochain === null
@@ -325,6 +331,7 @@ export async function VueAccueilV10({
             genre: "montant",
             montant: `${euros(prochain.montants.htCents)} HT`,
             quand: quandVirement(prochain),
+            ...feuilleDe(prochain),
           };
 
   // Gelé : seule la phrase d'attente, et seulement si un virement était prévu.
@@ -412,11 +419,24 @@ export async function VueAccueilV10({
             console={false}
           />
         ) : null}
-        {pourDemarrer ? <BlocPourDemarrer etapes={pourDemarrer} v10 /> : null}
+        {/* La tête d'abord (l'argent, puis « Déclarer ») : « Pour démarrer » reste affiché longtemps, il vient après. */}
+        {premierJour ? (
+          <TetePremierJour contexte={contexte} />
+        ) : (
+          <HerosAccueil prenom={dossier.prenom} contexte={contexte}>
+            {chiffre ? (
+              <ActiviteEnBref
+                chiffre={chiffre}
+                versesParMois={stats ? stats.mois.slice(-6).map((m) => m.verseCents) : null}
+                href={lienOnglet(contexte, "/stats")}
+              />
+            ) : null}
+          </HerosAccueil>
+        )}
 
         {/* DEM-1e : un encart neutre quand une fenêtre de rappel est ouverte. Aucun nombre. */}
         {demandes && demandes.offresEnCours > 0 && !enConsole ? (
-          <p className="bg-paper border-border mt-4 rounded-2xl border p-4 text-[18px]">
+          <p className="sb-bloc mt-3.5" data-fond="peche">
             {TEXTES_GARDE.accueilOffres(demandes.offresEnCours, demandes.offreLimite)}{" "}
             <a href={`${base}/demandes`} className={LIEN_LIGNE}>
               {TEXTES_GARDE.accueilOffresLien}
@@ -425,7 +445,7 @@ export async function VueAccueilV10({
         ) : null}
 
         {demandes?.fenetreOuverte && !enConsole ? (
-          <p className="bg-paper border-border mt-4 rounded-2xl border p-4 text-[18px]">
+          <p className="sb-bloc mt-3.5" data-fond="peche">
             {TEXTES_DEMANDES.accueilEncart}{" "}
             <a href={`${base}/demandes`} className={LIEN_LIGNE}>
               {TEXTES_DEMANDES.accueilEncartLien}
@@ -433,30 +453,34 @@ export async function VueAccueilV10({
           </p>
         ) : null}
 
-        {premierJour ? null : <HerosAccueil prenom={dossier.prenom} contexte={contexte} />}
-
         {aFaire.length > 0 ? (
-          <section className="mt-8" data-a-faire="">
-            <EnTeteSection titre={ACCUEIL.afaireTitre} />
-            <Carte className="mt-3">
-              <ul className="grid gap-1">
-                {aFaire.map((l) => (
-                  <li key={l.texte}>
-                    {l.href ? (
-                      <a href={l.href} className={LIEN_LIGNE}>
-                        {l.texte} →
-                      </a>
-                    ) : l.info ? (
-                      <p className="py-2 text-[18px]">{l.texte}</p>
-                    ) : (
-                      <p className="py-2 text-[18px] font-bold">
-                        <LienInerte texte={l.texte} />
-                      </p>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </Carte>
+          <section className="mt-3.5" data-a-faire="">
+            <h2 className="text-[length:var(--sb-carte)] font-extrabold">{ACCUEIL.afaireTitre}</h2>
+            <ul className="mt-3 grid gap-3.5">
+              {aFaire.map((l, i) => (
+                <li key={l.texte} className="flex">
+                  {l.href ? (
+                    <a
+                      href={l.href}
+                      className="sb-bloc min-h-[64px] w-full justify-center font-extrabold"
+                      data-fond={i === 0 ? "terracotta" : "pechevif"}
+                    >
+                      {l.texte} →
+                    </a>
+                  ) : (
+                    <div className="sb-bloc w-full" data-fond="sable">
+                      {l.info ? (
+                        <p>{l.texte}</p>
+                      ) : (
+                        <p className="font-bold">
+                          <LienInerte texte={l.texte} />
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
           </section>
         ) : null}
 
@@ -507,12 +531,12 @@ export async function VueAccueilV10({
         ) : null}
 
         {fin && !fichesActives ? (
-          <Carte className="mt-4">
-            <p className="text-[18px]">
-              {TEXTES.finDeContratLigne(fin.dernierJourCourt, fin.preavis)}
-            </p>
-          </Carte>
+          <div className="sb-bloc mt-3.5" data-fond="sable">
+            <p>{TEXTES.finDeContratLigne(fin.dernierJourCourt, fin.preavis)}</p>
+          </div>
         ) : null}
+
+        {pourDemarrer ? <BlocPourDemarrer etapes={pourDemarrer} v10 /> : null}
 
         {surLeSite && !enConsole ? <PageSurLeSite base={base} /> : null}
         {page === null ? (
@@ -538,17 +562,17 @@ export async function VueAccueilV10({
 
         {/* Fiches éteintes : les deux chiffres que l'accueil actuel porte en vignettes. */}
         {fichesActives ? null : (
-          <dl className="mt-8 grid grid-cols-2 gap-3">
-            <Carte>
-              <dt className="text-[18px] font-semibold">{T.entreprisesSuivies}</dt>
-              <dd className="text-[24px] font-extrabold">
+          <dl className="mt-3.5 grid grid-cols-2 gap-3.5">
+            <div className="sb-bloc" data-fond="vert">
+              <dt className="font-semibold">{T.entreprisesSuivies}</dt>
+              <dd className="text-[length:var(--sb-chiffre)] font-extrabold">
                 {declarations.filter((d) => estEnCours(d.etat)).length}
               </dd>
-            </Carte>
+            </div>
             {stats ? (
-              <Carte>
-                <dt className="text-[18px] font-semibold">{T.verseDouzeMois}</dt>
-                <dd className="text-[24px] font-extrabold">
+              <div className="sb-bloc" data-fond="vert">
+                <dt className="font-semibold">{T.verseDouzeMois}</dt>
+                <dd className="text-[length:var(--sb-chiffre)] font-extrabold">
                   {stats.verseCentsPeriode === 0 && !stats.reprisesCentsPeriode
                     ? "—"
                     : montantSigne(stats.verseCentsPeriode, euros)}
@@ -562,18 +586,10 @@ export async function VueAccueilV10({
                     </span>
                   ) : null}
                 </dd>
-              </Carte>
+              </div>
             ) : null}
           </dl>
         )}
-
-        {chiffre && !premierJour ? (
-          <ActiviteEnBref
-            chiffre={chiffre}
-            versesParMois={stats ? stats.mois.slice(-6).map((m) => m.verseCents) : null}
-            href={lienOnglet(contexte, "/stats")}
-          />
-        ) : null}
 
         {premierJour ? null : (
           <EntreprisesEnCours
@@ -598,15 +614,6 @@ export async function VueAccueilV10({
             </a>
           </p>
         ) : null}
-        {premierJour ? null : <PourMesClientsCarte entrees={entreesClients} />}
-        {premierJour ? null : <Raccourcis raccourcis={raccourcis} />}
-        {aCommander ? (
-          <p className="mt-3">
-            <a href={lienOnglet(contexte, "/supports#bien-imprimer")} className={LIEN_LIGNE}>
-              {ACCUEIL.commander} →
-            </a>
-          </p>
-        ) : null}
         {/* Premier jour : la carte de la prime, avec son règlement, reste celle de toujours. */}
         {!premierJour && vosChallenges ? (
           <VosChallenges challenges={vosChallenges} contexte={contexte} />
@@ -623,13 +630,25 @@ export async function VueAccueilV10({
           }
           contexte={contexte}
         />
+        {premierJour ? null : <PourMesClientsCarte entrees={entreesClients} />}
+        {premierJour ? null : <Raccourcis raccourcis={raccourcis} />}
+        {aCommander ? (
+          <p className="mt-3">
+            <a href={lienOnglet(contexte, "/supports#bien-imprimer")} className={LIEN_LIGNE}>
+              {ACCUEIL.commander} →
+            </a>
+          </p>
+        ) : null}
         <Nouveautes items={[]} />
 
-        <section className="mt-8">
-          <EnTeteSection titre={T.questionTitre} phrase={T.questionLigne} />
-          <a href={lienOnglet(contexte, "/aide")} className={`${LIEN_LIGNE} mt-2`}>
-            {T.allerAide} →
-          </a>
+        <section className="mt-3.5">
+          <div className="sb-bloc" data-fond="sable">
+            <h2 className="font-extrabold">{T.questionTitre}</h2>
+            <p>{T.questionLigne}</p>
+            <a href={lienOnglet(contexte, "/aide")} className={`${LIEN_LIGNE} self-start`}>
+              {T.allerAide} →
+            </a>
+          </div>
         </section>
 
         {/* Tant que « Mon compte » (DS-12) n'est pas fusionné : le dépôt des attestations et le compte bancaire. */}

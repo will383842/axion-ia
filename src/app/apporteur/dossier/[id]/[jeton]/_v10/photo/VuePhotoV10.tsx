@@ -1,7 +1,7 @@
 import type { DossierVue } from "@/features/apporteurs-reseau/donnees";
 
 import { EspaceCadre } from "../../EspaceCadre";
-import { Carte } from "../blocs/Carte";
+import { Bloc } from "../blocs/Bloc";
 import { TEXTES_PHOTOS_RECENTES_V10, TEXTES_PHOTO_V10 as T } from "../textes-v10/photo";
 import { CarteEtat } from "./EtatsPhoto";
 import { FeuillePhoto } from "./FeuillePhoto";
@@ -11,7 +11,7 @@ import type { VuePhoto } from "./lecture";
 import { retirerPhotoAction, revenirPhotoAction } from "./actions-photo";
 
 const BOUTON_SECOND =
-  "border-border text-fg bg-paper focus-visible:outline-terracotta inline-flex min-h-[48px] cursor-pointer items-center rounded-xl border px-5 text-[18px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid";
+  "border-border text-fg bg-paper focus-visible:outline-terracotta inline-flex min-h-[48px] cursor-pointer items-center rounded-full border-2 px-5 text-[18px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid";
 
 /** « Ma photo » (E-20). Une seule action pleine : « Changer de photo » / « Choisir une photo ». Serveur. */
 export function VuePhotoV10({
@@ -36,23 +36,23 @@ export function VuePhotoV10({
       prenom={dossier.prenom}
       titre={T.titre}
     >
-      <div className="mt-5 grid max-w-[480px] gap-5">
-        <Carte className="flex items-center gap-5">
+      <div className="mt-5 grid max-w-[640px] gap-4">
+        <Bloc fond="encre" className="items-center text-center">
           <PhotoCadre
             nom={dossier.prenom}
             dossier={{ id: dossier.id, jeton }}
-            className="size-28 text-[36px]"
+            className="size-40 text-[52px]"
           />
           {/* Sans photo, c'est la carte d'état qui le dit : la phrase n'est écrite qu'une fois. */}
-          {vue.aPhoto ? <p className="text-fg-soft text-[18px]">{T.photoActuelle}</p> : null}
-        </Carte>
+          {vue.aPhoto ? <p className="font-bold">{T.photoActuelle}</p> : null}
+        </Bloc>
 
         {vue.retireeParAxionRemise && resultat.etat === null ? (
-          <Carte>
-            <p role="status" className="text-fg text-[18px]" data-etat="retiree_remise">
+          <Bloc fond="jaune">
+            <p role="status" data-etat="retiree_remise">
               {T.retireeParAxionRemise}
             </p>
-          </Carte>
+          </Bloc>
         ) : null}
 
         <CarteEtat
@@ -102,7 +102,7 @@ export function VuePhotoV10({
             {T.lienMaPage}
           </a>
         )}
-        <a href={`${base}/photo/recentes`} className={BOUTON_SECOND}>
+        <a href={`${base}/photo/recentes`} className={`${BOUTON_SECOND} justify-self-start`}>
           {TEXTES_PHOTOS_RECENTES_V10.titre}
         </a>
       </div>

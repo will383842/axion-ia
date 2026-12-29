@@ -87,6 +87,8 @@ const texteSeul = (html: string) =>
     html
       .replace(/<script[\s\S]*?<\/script>/g, " ")
       .replace(/<style[\s\S]*?<\/style>/g, " ")
+      // Le mot d'accent est en ligne : son `<em>` n'ajoute aucune espace à l'écran.
+      .replace(/<\/?em\b[^>]*>/g, "")
       .replace(/<[^>]+>/g, " "),
   ).replace(/[ \t\r\n]+/g, " ");
 const dedans = (html: string, motif: RegExp) =>

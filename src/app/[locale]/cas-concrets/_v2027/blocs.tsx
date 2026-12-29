@@ -108,6 +108,47 @@ export function motAccent(texte: TexteAccent): TexteAccent {
   return { avant, accent, apres };
 }
 
+/** « avec l'IA », « grâce à l'IA », « par l'IA » en fin de titre : le moyen, jamais accentué. */
+const FIN_PAR_LE_MOYEN = /\s(?:avec|grâce\sà|par)\sl['’]IA[\s?!.:…]*$/i;
+
+/** Petits mots qui ne portent jamais l'accent d'un H1. */
+const PETITS_MOTS = new Set(
+  (
+    "a à au aux avec ce ces chez comme d dans de des du elle en entre est et fois grâce il ils l la le les leur " +
+    "leurs lui mais moins ne ni on ou où par pas peu plus pour qu que qui sa sans se ses si son sous sur tout " +
+    "toute tous toutes très un une vers y"
+  ).split(" "),
+);
+
+/** Mots composés sans trait d'union : l'accent les prend entiers (« food truck »). */
+const DEBUT_COMPOSE = /food\s$/i;
+
+/**
+ * Mot d'accent du H1 d'une fiche (charte § 7) : la règle de `motAccent`, appliquée AVANT « avec l'IA » quand le titre
+ * finit ainsi. Un petit mot (« en plus », « à la fois ») est sauté : l'accent va au mot plein qui le précède. Sans mot
+ * qui convienne, le titre reste tel quel. Le texte ne change pas d'un caractère.
+ */
+export function accentH1(titre: string): TexteAccent {
+  const fin = FIN_PAR_LE_MOYEN.exec(titre);
+  let tete = fin ? titre.slice(0, fin.index) : titre;
+  for (;;) {
+    const r = motAccent(tete);
+    if (typeof r === "string") return titre;
+    const avant = r.avant ?? "";
+    // « suffit pas » : le premier mot du groupe décide.
+    if (!PETITS_MOTS.has(r.accent.split(/\s/)[0]!.toLowerCase())) {
+      const debut = avant.length - (DEBUT_COMPOSE.exec(avant)?.[0].length ?? 0);
+      const fini = avant.length + r.accent.length;
+      return {
+        avant: titre.slice(0, debut),
+        accent: titre.slice(debut, fini),
+        apres: titre.slice(fini),
+      };
+    }
+    tete = avant;
+  }
+}
+
 /**
  * Titre d'une bande. Avec un contenu enrichi, les liens et l'appel ne sont pas des H2 (modèle § 1) : même dessin,
  * balise `<p>` ; la bande reste nommée par `aria-labelledby`.
@@ -208,7 +249,7 @@ export function TexteHero({ cas, enrichi }: { cas: CasConcret; enrichi?: Enrichi
         <EtiquetteGain gain={cas.gain_principal} />
         <MentionExemple />
       </div>
-      <Titre niveau={1} id="hero-heading" texte={titrePage(cas, enrichi)} />
+      <Titre niveau={1} id="hero-heading" texte={accentH1(titrePage(cas, enrichi))} />
       {/* Contenu enrichi : la question en H1, le titre du cas (le gain) en ligne d'appui. */}
       <p className="cc-appui">{enrichi ? cas.titre : cas.tache}</p>
       <div className="cc-actions">

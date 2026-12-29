@@ -8,6 +8,7 @@
  * est RÉUTILISÉ TEL QUEL. Aucun chiffre de résultat hors de l'outil ; les nombres du modèle viennent de `ROI_MODEL_CONSTANTS`.
  * CSS : `public/refonte/pages/simulateur.css` (fichier statique, sous `.p27 .roi27`), lié par `FeuillePage2027`.
  */
+import { BandeauNuit } from "@/components/pages-2027/socle/BandeauNuit";
 import Link from "next/link";
 
 import { InfographiesDeLaPage } from "@/components/epingles/InfographiesDeLaPage";
@@ -433,40 +434,12 @@ export async function CorpsSimulateur2027({
         <InfographiesDeLaPage chemin="/fr/roi" locale="fr" />
 
         {/* 9. Dernier écran : un seul bouton principal */}
-        <section className="nuit" id="appel-final" aria-labelledby="t-final">
-          <div className="in">
-            <h2 className="h2" id="t-final">
-              {APPEL_FINAL.titre.avant}
-              <em className="acc">{APPEL_FINAL.titre.accent}</em>
-              {APPEL_FINAL.titre.apres}
-            </h2>
-            <p className="st">{APPEL_FINAL.appui}</p>
-            <div className="actions">
-              <BoutonAppel depuis="simulateur" classe="btn-p" fleche={<Picto nom="arrow" />} />
-              <Link className="l lien-f" href="/fr/contact" prefetch={false}>
-                {APPEL_FINAL.contact}
-              </Link>
-            </div>
-          </div>
-          <picture>
-            <source
-              media="(max-width:767px)"
-              srcSet="/refonte/pages/simulateur/nuit-m.svg"
-              width="390"
-              height="180"
-            />
-            {}
-            <img
-              className="fen"
-              src="/refonte/pages/simulateur/nuit-d.svg"
-              alt=""
-              width="1440"
-              height="300"
-              loading="lazy"
-              decoding="async"
-            />
-          </picture>
-        </section>
+        <BandeauNuit titre={APPEL_FINAL.titre} appui={APPEL_FINAL.appui}>
+          <BoutonAppel depuis="simulateur" />
+          <Link href="/fr/contact" prefetch={false}>
+            {APPEL_FINAL.contact}
+          </Link>
+        </BandeauNuit>
       </div>
     </CadrePage2027>
   );

@@ -14,6 +14,7 @@ vi.mock("@/features/dossier-client/acces", () => ({
   gardeLectureEchanges: async () => ({ autorise: true, role: "super_admin" }),
 }));
 vi.mock("@/features/apporteurs-reseau/actions-primes-console", () => ({
+  creerPrimeManuelleAction: vi.fn(),
   validerPrimeAction: vi.fn(),
   refuserPrimeAction: vi.fn(),
   confirmerReprisePrimeAction: vi.fn(),

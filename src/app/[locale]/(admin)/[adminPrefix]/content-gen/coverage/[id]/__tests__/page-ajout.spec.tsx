@@ -7,7 +7,7 @@ const h = vi.hoisted(() => ({
 }));
 
 vi.mock("next/navigation", () => ({ notFound: vi.fn(), redirect: vi.fn() }));
-vi.mock("@/auth", () => ({ auth: async () => ({ user: { id: "u1" } }) }));
+vi.mock("@/auth", () => ({ auth: async () => ({ user: { id: "u1", role: "admin" } }) }));
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 vi.mock("@/server/actions/content-gen/coverage", () => ({
   getCampaign: async () => ({ id: "c1" }),
