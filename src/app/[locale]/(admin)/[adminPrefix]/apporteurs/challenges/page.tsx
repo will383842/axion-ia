@@ -6,6 +6,8 @@ import { libelleNiveaux } from "@/features/apporteurs-reseau/mots-reseau";
 import Link from "next/link";
 
 import { ChallengesEteints } from "@/components/admin/apporteurs/challenges/ChallengesEteints";
+import { ListeDessin } from "@/components/admin/apporteurs/challenges/dessin/ListeDessin";
+import { consoleDessinActif } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-dessin";
 import { AdminBadge, AdminCard, AdminPageHeader } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { jourParis } from "@/features/apporteurs-reseau/autofacture-donnees";
@@ -75,6 +77,52 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
   );
   // Carte réservée aux administrateurs.
   const moisSansChallenge = peutEcrire ? await moisSuivantSansChallenge() : null;
+
+  if (consoleDessinActif()) {
+    const enJour = (d: string) => d.slice(0, 10);
+    return (
+      <ListeDessin
+        base={base}
+        aujourdhui={aujourdhui}
+        peutEcrire={peutEcrire}
+        peutPublier={peutEngager(acces.role, "publier_challenge")}
+        challenges={tous.map((c) => ({
+          id: c.id,
+          titre: c.titre,
+          produit: LIBELLE_PRODUIT[c.produit],
+          statut: c.statut,
+          suspendu: Boolean(c.suspendu),
+          debutLe: enJour(c.debutLe),
+          finLe: enJour(c.finLe),
+          niveaux: niveaux.get(c.id) ?? [{ seuil: c.seuil, montantHtCents: c.primeHtCents }],
+          primes: enAttente?.get(c.id),
+        }))}
+        liens={
+          liensProgramme
+            ? [
+                { libelle: "État du programme", href: `${base}/etat` },
+                { libelle: "Réglages", href: `${base}/reglages` },
+                ...(peutEcrire ? [{ libelle: "Budget des primes", href: `${base}/budget` }] : []),
+                ...(peutEngager(acces.role, "valider_prime")
+                  ? [
+                      {
+                        libelle: "Origine des ventes",
+                        href: `/fr/${adminPrefix}/apporteurs/ventes-origine`,
+                      },
+                    ]
+                  : []),
+              ]
+            : etatSeul
+              ? [{ libelle: "État du programme", href: `${base}/etat` }]
+              : []
+        }
+        retour={messageRetour(sp.retour)}
+        erreur={messageErreur(sp.erreur)}
+        moisSansChallenge={moisSansChallenge}
+        primesIndisponibles={enAttente === null}
+      />
+    );
+  }
 
   return (
     <div className="flex flex-col gap-[var(--space-admin-5)]">

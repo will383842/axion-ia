@@ -10,6 +10,13 @@ import {
   ProgrammerPublication,
 } from "@/components/admin/apporteurs/challenges/CalendrierChallenges";
 import { ChallengesEteints } from "@/components/admin/apporteurs/challenges/ChallengesEteints";
+import {
+  barresDe,
+  CalendrierDessin,
+  type BarreCalendrier,
+} from "@/components/admin/apporteurs/challenges/dessin/CalendrierDessin";
+import { Repli } from "@/components/admin/ui/console";
+import { consoleDessinActif } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-dessin";
 import { AdminCard, AdminPageHeader } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { annulerProgrammationAction } from "@/features/apporteurs-reseau/actions-calendrier-console";
@@ -85,6 +92,150 @@ export default async function CalendrierPage({
   const retour = sp.retour && Object.hasOwn(RETOURS, sp.retour) ? RETOURS[sp.retour] : null;
   const erreur = sp.erreur && Object.hasOwn(ERREURS, sp.erreur) ? ERREURS[sp.erreur] : null;
 
+  // Blocs communs aux deux dessins : un seul exemplaire des formulaires.
+  const sectionProgrammees =
+    details.length > 0 ? (
+      <section className="flex flex-col gap-[var(--space-admin-3)]">
+        <h2 className="text-[length:var(--text-admin-lg)] font-semibold">
+          Publications programmées
+        </h2>
+        {details.map(({ c, d }) => (
+          <AdminCard key={c.id}>
+            <h3 className="font-semibold break-words">{libelle(c)}</h3>
+            <p>
+              {jourParisDe(c.publicationProgrammeeLe!) < jourParisDe(new Date())
+                ? "Date passée, rien ne sera publié : "
+                : "Programmé le "}
+              {jourParisDe(c.publicationProgrammeeLe!).split("-").reverse().join("/")}.
+            </p>
+            <p className="break-words">
+              Accord : {d.accord ?? "introuvable"}. Programmé par {d.auteur ?? "un compte inconnu"}.
+            </p>
+            {d.niveaux.length > 0 ? (
+              <ul aria-label="Niveaux">
+                {d.niveaux.map((n) => (
+                  <li key={n.rang}>
+                    À partir de {n.seuilJournees} Journée(s) : {montantEnLettres(n.montantHtCents)}{" "}
+                    HT en tout
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            {peutAnnuler ? (
+              <form action={annulerProgrammationAction} className="mt-2">
+                <input type="hidden" name="id" value={c.id} />
+                <button type="submit" className="rounded border px-3 py-1">
+                  Annuler la programmation
+                </button>
+              </form>
+            ) : (
+              <p>Seul le super administrateur peut l’annuler.</p>
+            )}
+          </AdminCard>
+        ))}
+      </section>
+    ) : null;
+  const sectionProgrammer = peutProgrammer ? (
+    <section className="flex flex-col gap-[var(--space-admin-3)]">
+      <h2 className="text-[length:var(--text-admin-lg)] font-semibold">
+        Programmer une publication
+      </h2>
+      <p>
+        Le oui vaut pour ce challenge, ce règlement et cette date. Si le challenge change, ou si le
+        jour passe, rien n’est publié.
+      </p>
+      <p>Aucun e-mail d’annonce ne part : décidez-le ensuite sur la fiche du challenge.</p>
+      {brouillons.length === 0 ? <p>Aucun brouillon à programmer.</p> : null}
+      {brouillons.map(({ c, empreinte }) => (
+        <AdminCard key={c.id}>
+          <h3 className="font-semibold break-words">{libelle(c)}</h3>
+          <details>
+            <summary>Lire le règlement</summary>
+            <p className="break-words whitespace-pre-line">{c.reglement}</p>
+          </details>
+          <ProgrammerPublication
+            id={c.id}
+            version={c.majAt.toISOString()}
+            empreinte={empreinte}
+            accordMax={MOTIF_ACCORD_MAX}
+          />
+        </AdminCard>
+      ))}
+    </section>
+  ) : null;
+
+  if (consoleDessinActif()) {
+    const aujourdhui = jourParisDe(new Date());
+    const barres: BarreCalendrier[] = challenges
+      .filter((c) => c.statut !== "archive")
+      .map((c) => ({
+        id: c.id,
+        titre: c.titre,
+        debutLe: enJour(c.debutLe),
+        finLe: enJour(c.finLe),
+        etat:
+          c.statut === "publie"
+            ? enJour(c.finLe) < aujourdhui
+              ? "termine"
+              : "en_ligne"
+            : c.publicationProgrammeeLe !== null
+              ? "programme"
+              : "brouillon",
+      }));
+    // L'année demandée ; sinon l'année en cours, ou la suivante qui a des challenges.
+    const courante = Number(aujourdhui.slice(0, 4));
+    const demandee = /^\d{4}$/.test(sp.annee ?? "") ? Number(sp.annee) : null;
+    const annee =
+      demandee ??
+      (barresDe(barres, courante).length === 0 && barresDe(barres, courante + 1).length > 0
+        ? courante + 1
+        : courante);
+    return (
+      <div className="flex flex-col gap-5">
+        <Link href={base} className="inline-flex min-h-[44px] items-center underline">
+          ← Challenges
+        </Link>
+        <AdminPageHeader
+          title="Calendrier des challenges"
+          titreSurPlusieursLignes
+          description="Tout ce qui est créé ici est un brouillon : rien n'est visible des apporteurs avant la publication."
+          actions={
+            <Link href={`${base}/nouveau`} className="admin-button">
+              Nouveau challenge
+            </Link>
+          }
+        />
+        {retour ? (
+          <p role="status" className="admin-alert admin-alert-success">
+            {retour}
+          </p>
+        ) : null}
+        {erreur ? (
+          <p role="alert" className="admin-alert admin-alert-error">
+            {erreur}
+          </p>
+        ) : null}
+        <CalendrierDessin
+          barres={barres}
+          annee={annee}
+          base={base}
+          adresse={`${base}/calendrier`}
+        />
+        {sectionProgrammees}
+        {sectionProgrammer ? (
+          <Repli titre="Programmer une publication">{sectionProgrammer}</Repli>
+        ) : null}
+        <Repli titre="Importer, exporter, dupliquer">
+          <div className="flex flex-col gap-5">
+            <CalendrierChallenges
+              challenges={challenges.map((c) => ({ id: c.id, libelle: libelle(c) }))}
+            />
+          </div>
+        </Repli>
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-[var(--space-admin-5)]">
       <Link href={base} className="text-[length:var(--text-admin-sm)] underline">
@@ -107,76 +258,8 @@ export default async function CalendrierPage({
       <CalendrierChallenges
         challenges={challenges.map((c) => ({ id: c.id, libelle: libelle(c) }))}
       />
-      {details.length > 0 ? (
-        <section className="flex flex-col gap-[var(--space-admin-3)]">
-          <h2 className="text-[length:var(--text-admin-lg)] font-semibold">
-            Publications programmées
-          </h2>
-          {details.map(({ c, d }) => (
-            <AdminCard key={c.id}>
-              <h3 className="font-semibold break-words">{libelle(c)}</h3>
-              <p>
-                {jourParisDe(c.publicationProgrammeeLe!) < jourParisDe(new Date())
-                  ? "Date passée, rien ne sera publié : "
-                  : "Programmé le "}
-                {jourParisDe(c.publicationProgrammeeLe!).split("-").reverse().join("/")}.
-              </p>
-              <p className="break-words">
-                Accord : {d.accord ?? "introuvable"}. Programmé par{" "}
-                {d.auteur ?? "un compte inconnu"}.
-              </p>
-              {d.niveaux.length > 0 ? (
-                <ul aria-label="Niveaux">
-                  {d.niveaux.map((n) => (
-                    <li key={n.rang}>
-                      À partir de {n.seuilJournees} Journée(s) :{" "}
-                      {montantEnLettres(n.montantHtCents)} HT en tout
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-              {peutAnnuler ? (
-                <form action={annulerProgrammationAction} className="mt-2">
-                  <input type="hidden" name="id" value={c.id} />
-                  <button type="submit" className="rounded border px-3 py-1">
-                    Annuler la programmation
-                  </button>
-                </form>
-              ) : (
-                <p>Seul le super administrateur peut l’annuler.</p>
-              )}
-            </AdminCard>
-          ))}
-        </section>
-      ) : null}
-      {peutProgrammer ? (
-        <section className="flex flex-col gap-[var(--space-admin-3)]">
-          <h2 className="text-[length:var(--text-admin-lg)] font-semibold">
-            Programmer une publication
-          </h2>
-          <p>
-            Le oui vaut pour ce challenge, ce règlement et cette date. Si le challenge change, ou si
-            le jour passe, rien n’est publié.
-          </p>
-          <p>Aucun e-mail d’annonce ne part : décidez-le ensuite sur la fiche du challenge.</p>
-          {brouillons.length === 0 ? <p>Aucun brouillon à programmer.</p> : null}
-          {brouillons.map(({ c, empreinte }) => (
-            <AdminCard key={c.id}>
-              <h3 className="font-semibold break-words">{libelle(c)}</h3>
-              <details>
-                <summary>Lire le règlement</summary>
-                <p className="break-words whitespace-pre-line">{c.reglement}</p>
-              </details>
-              <ProgrammerPublication
-                id={c.id}
-                version={c.majAt.toISOString()}
-                empreinte={empreinte}
-                accordMax={MOTIF_ACCORD_MAX}
-              />
-            </AdminCard>
-          ))}
-        </section>
-      ) : null}
+      {sectionProgrammees}
+      {sectionProgrammer}
     </div>
   );
 }

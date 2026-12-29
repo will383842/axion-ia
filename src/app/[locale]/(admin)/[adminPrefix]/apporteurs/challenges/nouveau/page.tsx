@@ -9,6 +9,8 @@ import { BrouillonsAPaliers } from "@/components/admin/apporteurs/challenges/Bro
 import { FormulaireChallengePaliers } from "@/components/admin/apporteurs/challenges/FormulaireChallengePaliers";
 import { AdminPageHeader } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
+import { Carte } from "@/components/admin/ui/console";
+import { consoleDessinActif } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-dessin";
 import { periodeEnLettres } from "@/features/apporteurs-reseau/challenge-regles";
 import {
   LIBELLES_RECOMPENSE,
@@ -122,7 +124,14 @@ export default async function NouveauChallengePage({
           </p>
         ) : null}
         {reglages.prix_net_minimum_cents.valeur === null ? (
-          <p role="alert" className="admin-alert admin-alert-error">
+          <p
+            role="alert"
+            className={
+              consoleDessinActif()
+                ? "admin-alert admin-alert-error flex-wrap"
+                : "admin-alert admin-alert-error"
+            }
+          >
             Aucun prix minimum n&apos;est réglé : réglez-le avant de générer le règlement.{" "}
             <Link href={`${base}/reglages`} className="underline">
               Réglages
@@ -132,6 +141,7 @@ export default async function NouveauChallengePage({
         <FormulaireChallengePaliers
           key={modele?.c.id ?? "neuf"}
           depuis={modele?.c.id}
+          dessin={consoleDessinActif()}
           marchesMax={marchesMax}
           niveaux={niveauxAProposer(challengesCooptationActifs())}
           types={TYPES_CREABLES.map((t) => ({ value: t, label: LIBELLES_RECOMPENSE[t] }))}
@@ -192,19 +202,26 @@ export default async function NouveauChallengePage({
         title="Nouveau challenge"
         description="Enregistré en brouillon : rien n'est visible des apporteurs avant la publication."
       />
-      <FormulaireChallenge
-        initial={{
-          titre: "",
-          debutLe: "",
-          finLe: "",
-          paiementJusquAu: "",
-          produit: "journee-ia",
-          critere: "facturees_dans_la_periode",
-          seuil: "",
-          primeHt: "",
-          reglement: "",
-        }}
-      />
+      <EnCarte>
+        <FormulaireChallenge
+          initial={{
+            titre: "",
+            debutLe: "",
+            finLe: "",
+            paiementJusquAu: "",
+            produit: "journee-ia",
+            critere: "facturees_dans_la_periode",
+            seuil: "",
+            primeHt: "",
+            reglement: "",
+          }}
+        />
+      </EnCarte>
     </div>
   );
+}
+
+/** Au nouveau dessin, le formulaire à un seuil est posé sur une carte ; sinon, rien n'est ajouté. */
+function EnCarte({ children }: { children: React.ReactNode }) {
+  return consoleDessinActif() ? <Carte>{children}</Carte> : <>{children}</>;
 }
