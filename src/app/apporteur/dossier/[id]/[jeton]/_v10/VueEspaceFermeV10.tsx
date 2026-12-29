@@ -20,9 +20,11 @@ import type { ContexteEspace } from "../_vues/contexte";
 import { TEXTES } from "../textes";
 import { Bloc } from "./blocs/Bloc";
 import { BlocTete } from "./blocs/BlocTete";
+import { BoutonPrincipal } from "./blocs/BoutonPrincipal";
 import { DateCalendrier } from "./blocs/DateCalendrier";
 import { Montant } from "./blocs/Montant";
 import { Case, Mosaique } from "./blocs/Mosaique";
+import { Pastille } from "./blocs/Pastille";
 import { Pieces } from "./blocs/dessins";
 import { lireAvenantsV10, type AvenantCompte } from "./compte/lireAvenantsV10";
 import { Icone } from "./icones";
@@ -33,6 +35,9 @@ import { lireFin, type FaitsFin } from "./fin/lireFin";
 
 const LIEN =
   "text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid";
+
+const LIEN_SUR_ENCRE =
+  "border-mocha-fg inline-flex min-h-[56px] items-center justify-center rounded-full border-2 px-6 text-[19px] font-bold";
 
 const mois = (d: Date) =>
   d.toLocaleDateString("fr-FR", { month: "long", year: "numeric", timeZone: "Europe/Paris" });
@@ -163,8 +168,8 @@ function Versement({ faits }: { faits: FaitsFin }) {
   return (
     <>
       {faits.resilieLe ? (
-        <p className="w-full text-[18px] font-bold">
-          {T.termine.depuis(dateFrancaise(faits.resilieLe))}
+        <p className="w-full">
+          <Pastille mot={T.termine.depuis(dateFrancaise(faits.resilieLe))} ton="safran" />
         </p>
       ) : null}
       {v?.genre === "montant" ? (
@@ -217,13 +222,18 @@ export async function VueEspaceFermeV10({
       <Cadre dossier={dossier}>
         <div data-v10="fiche-retiree" className="grid gap-3">
           <BlocTete fond="encre" titre={T.retiree.titre} accent={T.retiree.accent}>
-            <p className="text-[18px] leading-relaxed">{T.retiree.phrase}</p>
+            <p className="w-full text-[18px] leading-relaxed">{T.retiree.phrase}</p>
+            <BoutonPrincipal href="#depot" variante="safran">
+              {T.retiree.deposer}
+            </BoutonPrincipal>
+            <a href={aide} className={LIEN_SUR_ENCRE}>
+              {T.retiree.question}
+            </a>
           </BlocTete>
           <Bloc id="depot">
             <h2 className="font-extrabold">{T.retiree.deposer}</h2>
             <Depots dossier={dossier} contexte={contexte} />
           </Bloc>
-          <LienDiscret href={aide}>{T.retiree.question}</LienDiscret>
           <Deconnexion id={contexte.id} jeton={contexte.jeton} />
         </div>
       </Cadre>

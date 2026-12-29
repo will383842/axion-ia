@@ -98,7 +98,7 @@ export function MonCompteBancaireB({
     <section aria-labelledby={`${uid}-t`} className="grid gap-3" data-compte-b={vue.etat}>
       <Bloc fond="encre">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="min-w-0 flex-1 basis-60">
+          <div className="min-w-0 flex-1 basis-44">
             <h2 id={`${uid}-t`} className="text-[22px] leading-tight font-extrabold">
               {titre}
             </h2>
@@ -110,10 +110,10 @@ export function MonCompteBancaireB({
             <div
               aria-hidden="true"
               data-carte-bancaire=""
-              className="border-paper text-paper grid h-28 w-48 shrink-0 content-between rounded-2xl border-2 bg-[linear-gradient(135deg,var(--color-terracotta-deep),var(--color-terracotta))] p-3"
+              className="border-paper text-paper grid h-20 w-32 shrink-0 content-between rounded-2xl border-2 bg-[linear-gradient(135deg,var(--color-terracotta-deep),var(--color-terracotta))] p-3 md:h-28 md:w-48"
             >
-              <span className="block h-7 w-10 rounded-md bg-[var(--color-pep-safran)]" />
-              <span className="text-right text-[24px] font-extrabold tracking-wide">
+              <span className="block h-5 w-7 rounded-md bg-[var(--color-pep-safran)] md:h-7 md:w-10" />
+              <span className="text-right text-[18px] font-extrabold tracking-wide whitespace-nowrap md:text-[24px]">
                 •••• {vue.fin4}
               </span>
             </div>
