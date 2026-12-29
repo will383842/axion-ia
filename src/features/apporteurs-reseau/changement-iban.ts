@@ -132,7 +132,7 @@ async function envoyerLienNeuf(apporteurId: string, demandeId: string, etape: st
   await envoyer({
     gabarit: "apporteur-lien-espace",
     destinataire: f.email,
-    payload: { prenom: f.prenom, lien },
+    payload: { prenom: f.prenom, lien, origine: "securite" },
     entityType: "ApporteurReseau",
     entityId: apporteurId,
     jobId: `apporteur-compte-lien-${etape}-${demandeId}`,

@@ -1077,6 +1077,13 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     destinataire: "l'apporteur dont la commission vient d'être virée",
     source: "features/apporteurs-reseau/envois.ts",
   },
+  "apporteur-prime-validee": {
+    categorie: "recrutement",
+    quand:
+      "Console : validation d'une prime de challenge (envoi éteint tant que APPORTEURS_EMAIL_PRIME_VALIDEE_ENABLED n'est pas « true »)",
+    destinataire: "l'apporteur dont la prime vient d'être validée",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
   // Annonce d'un challenge (fiches A2 et A3) : envoyée par l'étape du worker, éteinte par défaut
   // (`APPORTEUR_CHALLENGES_ANNONCE_ENABLED`).
   "apporteur-challenge-annonce": {
