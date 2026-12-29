@@ -276,15 +276,14 @@ export async function etatDesJournees(e: {
     }
     // Une Journée remboursée ne compte plus : la première à sortir.
     let enTrop = siennes.size + enCommun.length - preuve.journees;
-    for (const [le, siens] of siennes)
-      if (enTrop > 0 && siens.some((g) => g.decision === "remboursement")) {
-        siennes.delete(le);
-        enTrop -= 1;
-      }
-    const etats = [
-      ...[...siennes.values()].map((siens) => etatDe(siens, payeeLe, attente)),
-      ...enCommun,
-    ].sort(parDate);
+    const gardees = [...siennes.values()].filter((siens) => {
+      const sort = enTrop > 0 && siens.some((g) => g.decision === "remboursement");
+      if (sort) enTrop -= 1;
+      return !sort;
+    });
+    const etats = [...gardees.map((siens) => etatDe(siens, payeeLe, attente)), ...enCommun].sort(
+      parDate,
+    );
     if (enTrop > 0) return etats.slice(enTrop);
     while (etats.length < preuve.journees) etats.push(sansPreuve());
     return etats;
