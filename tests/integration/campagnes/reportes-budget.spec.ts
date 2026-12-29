@@ -113,4 +113,72 @@ describe("places du jour contre un vrai Postgres", () => {
     expect((await lireReveilsDuLendemain(DEBUT)).sort()).toEqual(attendus.sort());
     await nettoyer();
   });
+
+  it("même résultat que le filtre sur la relation `logs`, sur toutes les combinaisons", async () => {
+    const pause = await campagne("eq-pause", "paused");
+    const active = await campagne("eq-active", "running");
+    let n = 0;
+    for (const status of ["queued", "needs_review", "quality_improving", "cancelled"]) {
+      for (const startedAt of [null, HIER, CE_MATIN]) {
+        for (const errorMessage of [null, "autre", "report_plafond_jour: 1"]) {
+          for (const qualityImprovementAttempts of [0, 1]) {
+            for (const journal of [[], [HIER], [CE_MATIN], [HIER, CE_MATIN]]) {
+              n += 1;
+              await article(
+                `eq-${n}`,
+                {
+                  status,
+                  startedAt,
+                  errorMessage,
+                  qualityImprovementAttempts,
+                  campaignId: [null, active.id, pause.id][n % 3],
+                  ...(n % 7 === 0 ? { retryCount: 1, updatedAt: CE_MATIN } : {}),
+                },
+                journal,
+              );
+            }
+          }
+        }
+      }
+    }
+    const marque = { startsWith: "report_plafond_" };
+    const reference = await prisma.contentGenJob.findMany({
+      where: {
+        createdAt: { lt: DEBUT },
+        status: { not: "cancelled" },
+        OR: [
+          {
+            startedAt: { gte: DEBUT },
+            OR: [
+              { errorMessage: marque },
+              { qualityImprovementAttempts: 0 },
+              { logs: { none: { step: "kb_retrieve", timestamp: { lt: DEBUT } } } },
+            ],
+          },
+          {
+            status: "queued",
+            errorMessage: marque,
+            OR: [
+              { campaignId: null },
+              {
+                campaign: {
+                  status: { in: ["running", "scheduled", "completed"] },
+                  archivedAt: null,
+                },
+              },
+            ],
+          },
+        ],
+        NOT: { retryCount: { gt: 0 }, updatedAt: { gte: DEBUT } },
+      },
+      select: { id: true, startedAt: true },
+    });
+    const r = await lireReportesBudget(DEBUT);
+    const enAttente = reference.filter((j) => !j.startedAt || j.startedAt < DEBUT).map((j) => j.id);
+    expect(reference.length).toBeGreaterThan(50);
+    expect(r.total).toBe(reference.length);
+    expect(r.ecrits).toBe(reference.length - enAttente.length);
+    expect([...r.enAttente].sort()).toEqual(enAttente.sort());
+    await nettoyer();
+  });
 });

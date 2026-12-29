@@ -29,12 +29,10 @@
  * IProvider wrapper), pas un cron périodique. Sprint dédié.
  */
 
+import { plafondArticlesDuJour } from "@/server/content-gen/queue/plafond-articles-jour";
 import { lireReportesBudget } from "@/server/content-gen/queue/reportes-budget";
 import { MAX_DEMARRAGES_CRON } from "@/server/queue/lib/max-demarrages-cron";
-import {
-  plafondGenerationEffectif,
-  type PolitiquesRelecture,
-} from "@/server/content-gen/quality/relecture-obligatoire";
+import { type PolitiquesRelecture } from "@/server/content-gen/quality/relecture-obligatoire";
 import { Worker, type Job } from "bullmq";
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
 import { prisma } from "@/lib/prisma";
@@ -49,7 +47,6 @@ import {
   DEFAULT_DAILY_GENERATION_CAP,
   computeCampaignTickBudget,
   msSinceStartOfDay,
-  resolveCapPerDay,
   type DailyGenerationCap,
 } from "@/server/content-gen/scheduler/anti-burst";
 import {
@@ -467,10 +464,7 @@ async function checkAnomalies(): Promise<void> {
   ]);
   // C2 (2026-11) : même plafond que l'orchestrateur (3/jour tant que la relecture est obligatoire).
   const politiquesRelecture = await readContentGenConfig<PolitiquesRelecture>("policies", {});
-  const capPerDay = plafondGenerationEffectif(
-    { maxPerDay: resolveCapPerDay(dailyCap) },
-    politiquesRelecture,
-  );
+  const capPerDay = plafondArticlesDuJour(dailyCap, politiquesRelecture);
   const roomAt = (msSince: number) =>
     computeCampaignTickBudget({
       dailyTarget: capPerDay,

@@ -17,17 +17,20 @@ import { TEXTES_CADRE as CADRE } from "../textes-v10/cadre";
 export function HerosAccueil({
   prenom,
   contexte,
+  courbe = false,
   children,
 }: {
   prenom: string;
   contexte: ContexteEspace;
+  /** La mini-courbe des versements est montrée : les piles de pièces passeraient derrière elle. */
+  courbe?: boolean;
   children?: ReactNode;
 }) {
   return (
     <div className="mt-4">
       <Mosaique>
         <Case largeur={8}>
-          <Bloc fond="encre" decor={children ? <Pieces /> : null}>
+          <Bloc fond="encre" decor={children && !courbe ? <Pieces /> : null}>
             <div className="flex flex-wrap items-center gap-4">
               {estConsole(contexte) ? (
                 <PhotoCadre nom={prenom} dossier={null} className="size-16 text-[24px]" />
