@@ -11,7 +11,7 @@
  */
 
 import { Queue, QueueEvents } from "bullmq";
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { prisma } from "@/lib/prisma";
 import {
   DEFAULT_RECOVERY_SETTINGS,
@@ -28,6 +28,10 @@ import {
   stopQualityImproverWorker,
 } from "@/server/queue/workers/content-quality-improver-worker";
 import { startContentGenWorker } from "@/server/queue/workers/content-gen-worker";
+import {
+  startOrchestratorWorker,
+  stopOrchestratorWorker,
+} from "@/server/queue/workers/content-orchestrator-worker";
 
 // La session n'est pas jouée ici : `next-auth` ne se charge pas hors de Next.
 vi.mock("@/auth", () => ({ auth: async () => null }));
@@ -379,13 +383,13 @@ describe("mise en pause puis reprise d'articles jamais exécutés", () => {
     expect(await sweepStuckJobs(queue, REGLAGES)).toMatchObject({ requeued: 1, closed: 0 });
   }
 
-  it("trois cycles sans tourner : aucun essai compté, jamais clos", async () => {
+  it("trois cycles sans tourner : un seul essai compté, jamais clos", async () => {
     const c = await campagne("active");
     const id = await job(c);
 
     for (let i = 0; i < 3; i++) await cycle(c, id);
 
-    expect(await ligne(id)).toMatchObject({ status: "queued", retryCount: 0, errorMessage: null });
+    expect(await ligne(id)).toMatchObject({ status: "queued", retryCount: 1, errorMessage: null });
   });
 
   it("déjà à 3 essais : pas clos à la reprise, et le report de plafond est gardé", async () => {
@@ -448,5 +452,52 @@ describe("juge qualité : campagne arrêtée", () => {
     await events.close();
     await stopQualityImproverWorker();
     await juge.close();
+  });
+});
+
+describe("plafond du jour après une reprise", () => {
+  const DIX_HEURES_TRENTE = new Date("2026-06-15T18:30:00Z");
+  afterEach(async () => {
+    vi.useRealTimers();
+    await stopOrchestratorWorker();
+    await prisma.contentGenConfig.deleteMany({ where: { key: "daily_generation_cap" } });
+  });
+
+  it("plafond 2, huit articles de l'avant-veille : huit passages n'en relancent qu'un", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(DIX_HEURES_TRENTE);
+    // Le contenu ne s'écrit pas ici : le worker reste en pause, seuls les enfilages comptent.
+    await startContentGenWorker().pause();
+    await prisma.contentGenConfig.upsert({
+      where: { key: "daily_generation_cap" },
+      create: { key: "daily_generation_cap", value: { maxPerDay: 2 } },
+      update: { value: { maxPerDay: 2 } },
+    });
+    const c = await campagne("active");
+    await prisma.coverageCampaign.update({ where: { id: c }, data: { generatedCount: 9 } });
+    const ids: string[] = [];
+    for (let i = 0; i < 8; i++) ids.push(await job(c, { ageHeures: 48 }));
+
+    await pauseCampaign(c);
+    await prisma.coverageCampaign.update({ where: { id: c }, data: etatCampagne("active") });
+    await prisma.contentGenJob.updateMany({
+      where: { id: { in: ids } },
+      data: { updatedAt: new Date(Date.now() - 2 * 3_600_000) },
+    });
+
+    const orchestrateur = new Queue("content-orchestrator", { connection });
+    await orchestrateur.obliterate({ force: true });
+    const evenements = new QueueEvents("content-orchestrator", { connection });
+    await evenements.waitUntilReady();
+    startOrchestratorWorker();
+    const enFileApres: number[] = [];
+    for (let i = 0; i < 8; i++) {
+      await (await orchestrateur.add("tick", {})).waitUntilFinished(evenements);
+      enFileApres.push((await Promise.all(ids.map(enFile))).filter(Boolean).length);
+    }
+    await evenements.close();
+    await orchestrateur.close();
+
+    expect(enFileApres).toEqual([1, 1, 1, 1, 1, 1, 1, 1]);
   });
 });

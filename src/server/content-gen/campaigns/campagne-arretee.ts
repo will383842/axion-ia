@@ -56,7 +56,7 @@ export const MOTIF_CAMPAGNE_FERMEE = "campagne_fermee : campagne annulée ou arc
 
 /**
  * `errorMessage` d'un job mis en attente parce que sa campagne est arrêtée (posé à la mise en pause
- * et par le worker). Ce n'est pas un échec : aucun essai n'est compté à la reprise.
+ * et par le worker). Ce n’est pas un échec : à la reprise, un seul essai compte (plafond du jour).
  */
 export const MOTIF_CAMPAGNE_ARRETEE = "campagne_arretee : en attente de la reprise de la campagne";
 

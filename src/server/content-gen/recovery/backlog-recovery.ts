@@ -307,7 +307,7 @@ export async function requeueContentGenJob(
      * encore ; sinon, elle refuse tout job devenu annulé, publié ou en relecture entre-temps.
      */
     readonly status?: string;
-    /** Message lu : un job mis en attente par l'arrêt de sa campagne ne compte pas d'essai. */
+    /** Message lu : après l'arrêt de sa campagne, un job ne compte qu'un essai, même après N pauses. */
     readonly errorMessage?: string | null;
   },
   /**
@@ -416,7 +416,11 @@ export async function requeueContentGenJob(
         },
         data: {
           status: "queued",
-          ...(porteMotifArret(job.errorMessage) ? {} : { retryCount: { increment: 1 } }),
+          // Après une pause : au moins 1, sinon le plafond du jour ne le compte pas. Les cycles ne
+          // s'additionnent pas.
+          retryCount: porteMotifArret(job.errorMessage)
+            ? Math.max(1, job.retryCount)
+            : { increment: 1 },
           errorMessage: porteMotifArret(job.errorMessage) ? sansMotifArret(job.errorMessage) : null,
           startedAt: null,
           completedAt: null,
