@@ -18,6 +18,7 @@ export const TEXTES_SUPPORTS = {
     imprimer: "Bien imprimer",
     outils: "Mes outils de communication",
   },
+  onglets: { fiches: "Fiches", carte: "Ma carte", pourMoi: "Pour moi", imprimer: "Imprimer" },
   recherche: { libelle: "Chercher une fiche", exemple: "journée, formation, audit…", bouton: "OK" },
   vedette: {
     titre: "La fiche la plus remise",

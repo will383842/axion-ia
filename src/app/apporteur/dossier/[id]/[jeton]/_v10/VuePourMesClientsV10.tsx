@@ -104,17 +104,17 @@ export async function VuePourMesClientsV10({
       <nav aria-label={T.titre} className="sb-onglets mt-4">
         {montreFiches ? (
           <a href="#fiches" className={PILULE}>
-            {T.ancres.fiches}
+            {T.onglets.fiches}
           </a>
         ) : null}
         {carte ? (
           <a href="#ma-carte" className={PILULE}>
-            {T.ancres.carte}
+            {T.onglets.carte}
           </a>
         ) : null}
         {vuePourMoi ? (
           <a href="#pour-moi" className={PILULE}>
-            {T.ancres.pourMoi}
+            {T.onglets.pourMoi}
           </a>
         ) : null}
         {montreKit ? (
@@ -123,7 +123,7 @@ export async function VuePourMesClientsV10({
           </a>
         ) : null}
         <a href="#bien-imprimer" className={PILULE}>
-          {T.ancres.imprimer}
+          {T.onglets.imprimer}
         </a>
       </nav>
 
