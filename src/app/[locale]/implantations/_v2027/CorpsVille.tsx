@@ -187,7 +187,7 @@ export function CorpsVille2027({ ville }: { ville: Ville }) {
           {fiche ? (
             <Section>
               <div id="fiche-locale">
-                <VilleFicheLocale fiche={fiche} />
+                <VilleFicheLocale fiche={fiche} accent />
               </div>
             </Section>
           ) : null}
@@ -202,7 +202,7 @@ export function CorpsVille2027({ ville }: { ville: Ville }) {
         />
 
         <div className="im-alt">
-          <Section etiquette="prix-titre">
+          <Section fond="encre" etiquette="prix-titre">
             <h2 id="prix-titre" className="im-sr">
               Le prix de la Journée IA {a}
             </h2>
@@ -274,7 +274,7 @@ export function CorpsVille2027({ ville }: { ville: Ville }) {
             <LienFleche href={cheminRegion}>{`Toute la région ${region.nameFr}`}</LienFleche>
           </Section>
 
-          <VilleCommunesProches ville={ville} isFr />
+          <VilleCommunesProches ville={ville} isFr accent />
 
           {ville.copy ? (
             <>
@@ -302,17 +302,15 @@ export function CorpsVille2027({ ville }: { ville: Ville }) {
           {ville.copy ? <BlocAvis portee={porteeVille(ville.slug, ville.departement)} /> : null}
         </div>
 
-        <Section fond="mocha" etiquette="appel-titre" appelFinal>
-          <AppelFinal
-            titre={{
-              avant: `Une journée chez vous, ${a}\u00a0: `,
-              accent: "parlons-en",
-              apres: "\u00a0?",
-            }}
-            depuis={`ville-${ville.slug}-bas`.slice(0, 60)}
-            titreId="appel-titre"
-          />
-        </Section>
+        <AppelFinal
+          titre={{
+            avant: `Une journée chez vous, ${a}\u00a0: `,
+            accent: "parlons-en",
+            apres: "\u00a0?",
+          }}
+          depuis={`ville-${ville.slug}-bas`.slice(0, 60)}
+          titreId="appel-titre"
+        />
         <SignaturePageLocale className="p27-micro im-signature" />
       </div>
     </CadrePage2027>

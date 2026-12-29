@@ -23,8 +23,7 @@
   padding-inline: 6px;
 }
 .p27 .pv-pg .p27-h--1 {
-  font: 800 clamp(1.9rem, 0.9rem + 5vw, 3.4rem) / 1.03 var(--font-sans);
-  letter-spacing: -0.045em;
+  font-size: var(--fs-h1-long);
   text-wrap: balance;
   overflow-wrap: anywhere;
   max-width: 24ch;
@@ -325,34 +324,6 @@
   height: 18px;
   color: var(--color-terracotta);
 }
-.p27 .pv-appel {
-  display: grid;
-  justify-items: center;
-  text-align: center;
-}
-.p27 .pv-pg .pv-appel .pv-actions {
-  justify-content: center;
-}
-.p27 .pv-pg .pv-appel .p27-h--2 {
-  max-width: 20ch;
-  color: var(--color-pep-safran);
-}
-.p27 .pv-pg .p27-sec--mocha .pv-appel .p27-acc {
-  color: var(--color-pep-jaune-clair);
-}
-.p27 .pv-pg .pv-appel .p27-micro {
-  max-width: 40ch;
-  font-size: var(--fs-body);
-  color: var(--color-hm-ivoire-doux);
-}
-.p27 .pv-pg .pv-appel .p27-btn {
-  background: var(--color-mocha-fg);
-  color: var(--color-terracotta-deep);
-}
-.p27 .pv-pg .pv-appel .p27-btn:hover {
-  background: var(--color-paper);
-}
-
 /* ── Fonds de la maquette : héros ivoire vers pêche avec filet brique, blocs sombres en encre et accent safran ── */
 .p27 .pv-pg .p27-sec--peche {
   padding-block: clamp(20px, 2.4vw, 40px) clamp(40px, 3.4vw, 60px);
@@ -384,11 +355,6 @@
 .p27 .pv-pg [aria-labelledby="pv-autres"] {
   background: var(--color-bg);
 }
-.p27 .pv-pg .p27-faq details[open] {
-  border-color: transparent;
-  background: var(--color-terracotta-soft);
-}
-
 /* ── Barre d'appel fixe : TÉLÉPHONE seulement ── */
 .p27 .pv-barre {
   position: fixed;
@@ -453,7 +419,6 @@
   }
   .p27 .pv-pg .p27-h--1 {
     max-width: 16ch;
-    font-size: clamp(2.6rem, 1rem + 3.4vw, 4.6rem);
   }
   .p27 .pv-carte {
     flex: 0 0 27.5rem;

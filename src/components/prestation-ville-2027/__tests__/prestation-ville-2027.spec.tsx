@@ -191,12 +191,19 @@ describe("prestation × ville v2027 : apparence de la maquette", () => {
     }
   });
 
-  it("feuille : blocs sombres en encre, accent safran, appel final centré à bouton ivoire", () => {
+  it("feuille : blocs sombres en encre, accent safran ; appel final = le bandeau de nuit commun", () => {
     const css = readFileSync(resolve(RACINE, "public/refonte/pages/prestation-ville.css"), "utf8");
     expect(css).toMatch(/\.pv-pg \.p27-sec--mocha \{\s*background: var\(--color-ink\)/);
     expect(css).toMatch(/\.p27-sec--mocha \.p27-acc \{\s*color: var\(--color-pep-safran\)/);
-    expect(css).toMatch(/\.pv-appel \{[^}]*justify-items: center/);
-    expect(css).toMatch(/\.pv-appel \.p27-btn \{\s*background: var\(--color-mocha-fg\)/);
+    // Centrage et bouton ivoire viennent du socle : la feuille de la page ne les redessine plus.
+    const socle = readFileSync(resolve(RACINE, "public/refonte/socle-2027.css"), "utf8");
+    expect(socle).toMatch(/\.p27 \.p27-nuit \{[^}]*text-align: center/);
+    expect(socle).toMatch(/\.p27 \.p27-nuit \.p27-btn \{\s*background: var\(--color-mocha-fg\)/);
+    for (const { html } of pages) {
+      const bandeaux = html.match(/<section[^>]*class="p27-nuit[" ][\s\S]*?<\/section>/g);
+      expect(bandeaux).toHaveLength(1);
+      expect(bandeaux![0]).toContain('href="/fr/appel"');
+    }
   });
 });
 
@@ -358,12 +365,12 @@ describe("prestation × ville v2027 : garde des sources", () => {
     }
   });
 
-  it("appel final : l'accent jaune l'emporte sur l'accent safran des blocs sombres", () => {
-    const css = readFileSync(resolve(RACINE, "public/refonte/pages/prestation-ville.css"), "utf8");
-    // Sélecteur plus précis que « .p27-sec--mocha .p27-acc » : à force égale, la règle safran, plus bas, gagnerait.
-    expect(css).toMatch(
-      /\.p27 \.pv-pg \.p27-sec--mocha \.pv-appel \.p27-acc \{\s*color: var\(--color-pep-jaune-clair\);/,
-    );
+  it("appel final : l'accent jaune du bandeau l'emporte sur l'accent safran des blocs sombres", () => {
+    // Le bandeau n'est pas une section `--mocha` : la règle safran de la feuille ne l'atteint pas.
+    const socle = readFileSync(resolve(RACINE, "public/refonte/socle-2027.css"), "utf8");
+    expect(socle).toMatch(/\.p27 \.p27-nuit \.p27-acc \{\s*color: var\(--color-pep-jaune-clair\);/);
+    for (const { html } of pages)
+      expect(html).not.toMatch(/class="[^"]*p27-sec--mocha[^"]*p27-nuit/);
   });
 
   it("Grenoble garde l'ancienne page (hors maillage)", () => {
