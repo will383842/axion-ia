@@ -11,6 +11,8 @@ import { lireMessagesRecus } from "@/features/apporteurs-reseau/messages-recus";
 import { marquerMessageReponduAction } from "@/features/apporteurs-reseau/actions-messages";
 import { lireHistoriqueEmailsApporteurDetail } from "@/features/apporteurs-reseau/requetes-console";
 import { ReserveAdmin, type Fiche } from "./communs";
+import { EchangesDessin } from "@/components/admin/apporteurs/v10/fiche/dessin/EchangesDessin";
+import { consoleDessinActif } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-dessin";
 
 // ───────────────────────── Onglet « Échanges » ─────────────────────────
 export async function OngletEchanges({
@@ -67,6 +69,70 @@ export async function OngletEchanges({
   const emailsEnvoyes = voitEmails && v10 ? await lireEmailsEnvoyesDeLApporteur(d.id) : null;
 
   if (!messagesRecus && !voitEmails) return <ReserveAdmin quoi="Messages et e-mails" />;
+  // Lot 6-H6 : nouveau dessin, mêmes données et mêmes gestes ; éteint, la suite est inchangée.
+  if (consoleDessinActif()) {
+    const rdv = rendezVousCalendly;
+    return (
+      <EchangesDessin
+        messages={messagesRecus}
+        panneMessages={panneMessages}
+        apporteurId={d.id}
+        erreur={erreur}
+        {...(peutAgir ? { repondre: marquerMessageReponduAction } : {})}
+        nombreEmails={
+          voitEmails && !panneEmails
+            ? `${historique.emails.length}${historique.tronque ? "+" : ""}`
+            : null
+        }
+        rendezVousAVenir={
+          rdv?.etat === "rattaches"
+            ? rdv.rendezVous.filter((r) => r.statut === "a_venir").length
+            : rdv?.etat === "aucun"
+              ? 0
+              : null
+        }
+        rendezVous={
+          rdv ? (
+            <BlocRendezVousCalendly lecture={rdv} hrefBase={`/fr/${adminPrefix}/contacts/appels`} />
+          ) : null
+        }
+        envoyes={
+          voitEmails ? (
+            <>
+              <HistoriqueEmails
+                emails={historique.emails}
+                tronque={historique.tronque}
+                adresses={historique.adresses}
+                panne={panneEmails}
+                base={`/fr/${adminPrefix}`}
+                apporteurId={d.id}
+                peutOuvrirContrat={voitContratEtPieces}
+                peutOuvrirDocuments={peutAgir}
+              />
+              {!v10 ? (
+                <DocumentsRemis
+                  documents={documentsRemis.documents}
+                  panne={documentsRemis.panne}
+                  peutOuvrir={peutAgir}
+                  baseDocuments={`/fr/${adminPrefix}/apporteurs/documents`}
+                />
+              ) : null}
+              {emailsEnvoyes ? (
+                <EmailsEnvoyesApporteur
+                  emails={emailsEnvoyes.emails}
+                  tronque={emailsEnvoyes.tronque}
+                  panne={emailsEnvoyes.panne}
+                  apporteurId={d.id}
+                  base={`/fr/${adminPrefix}`}
+                />
+              ) : null}
+            </>
+          ) : null
+        }
+        envoyesEnPanne={panneEmails || documentsRemis.panne || Boolean(emailsEnvoyes?.panne)}
+      />
+    );
+  }
   return (
     <div className="flex flex-col gap-[var(--space-admin-5)]">
       {rendezVousCalendly ? (

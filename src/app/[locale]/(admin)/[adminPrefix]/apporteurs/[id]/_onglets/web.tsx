@@ -6,6 +6,8 @@ import {
 } from "@/features/apporteurs-reseau/page-equipe-console";
 import { peutVoirPhotoApporteur } from "@/server/auth/habilitations";
 import { type Fiche } from "./communs";
+import { WebDessin } from "@/components/admin/apporteurs/v10/fiche/dessin/WebDessin";
+import { consoleDessinActif } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-dessin";
 
 // ───────────────────────── Onglet « Page web » (IMP-19) ─────────────────────────
 export async function OngletWeb({
@@ -28,7 +30,7 @@ export async function OngletWeb({
       ? await lireFichesEquipeALier().catch(() => [])
       : [];
   if (!pageEquipe) return null;
-  return (
+  const bloc = (
     <BlocPageEquipe
       page={pageEquipe}
       base={`/fr/${adminPrefix}`}
@@ -38,4 +40,6 @@ export async function OngletWeb({
       candidats={candidats}
     />
   );
+  // Lot 6-H6 : nouveau dessin, mêmes gestes ; éteint, le bloc seul, inchangé.
+  return consoleDessinActif() ? <WebDessin page={pageEquipe} details={bloc} /> : bloc;
 }
