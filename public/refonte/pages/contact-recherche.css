@@ -807,32 +807,6 @@ body:has(.p27[data-page="contact"]) .pd-pied {
   contain: none;
 }
 
-/* FAQ : signe « + » (« − » ouverte), comme la maquette 30 ; le groupe « Plus de questions » n'en porte pas. */
-.p27 .cr-faq-g .p27-faq details:not(.p27-faq-autres) > summary {
-  list-style: none;
-  gap: var(--s-2);
-  justify-content: space-between;
-}
-.p27 .cr-faq-g .p27-faq details:not(.p27-faq-autres) > summary::-webkit-details-marker {
-  display: none;
-}
-.p27 .cr-faq-g .p27-faq details:not(.p27-faq-autres) > summary::after {
-  content: "+";
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  width: 28px;
-  height: 28px;
-  border: 1.5px solid var(--color-terracotta-deep);
-  border-radius: 50%;
-  color: var(--color-terracotta-deep);
-  font-weight: 800;
-  line-height: 1;
-}
-.p27 .cr-faq-g .p27-faq details[open]:not(.p27-faq-autres) > summary::after {
-  content: "\2212";
-}
-
 /* « En bref » ouvert à l'ordinateur sans JavaScript ; replié au téléphone. */
 @media (min-width: 1000px) {
   .p27 .cr-bref-pl[data-ouvert-ordi]::details-content {
@@ -1038,5 +1012,18 @@ body:has(.p27[data-page="contact"]) .pd-pied {
 @media (max-width: 359px) {
   .p27[data-page="recherche"] .cr-recherche .p27-h--1 {
     font-size: 1.625rem;
+  }
+}
+
+/* Harmonie avec l'accueil (28/12/2026) : taille de titre commune ; titre à gauche au téléphone (« Nous écrire »). */
+.p27[data-page="contact"] .p27-sec--peche .p27-h--1 {
+  font-size: var(--fs-h1);
+}
+@media (max-width: 999px) {
+  .p27[data-page="contact"] .cr-titre {
+    text-align: left;
+  }
+  .p27[data-page="contact"] .cr-titre .p27-h--1 {
+    margin-inline: 0;
   }
 }

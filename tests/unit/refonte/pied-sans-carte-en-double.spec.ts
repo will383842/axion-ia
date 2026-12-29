@@ -44,6 +44,29 @@ describe("règle CSS de la carte d'appel du pied", () => {
   });
 });
 
+describe("pages qui finissent par « Nous écrire » (aide, légales, Presse)", () => {
+  const regle = [...css.matchAll(/([^{}]*\.ai-nuit[^{}]*)\{([^{}]*)\}/g)];
+
+  it("une règle à part : trois marqueurs, chacun avec son lien de contact, la carte seule masquée", () => {
+    expect(regle).toHaveLength(1);
+    expect(regle[0]![1]!.replace(/\s+/g, " ").trim()).toBe(
+      'body:has(main :is(.ai-nuit a[href$="/contact"], .l-final a[href$="/contact"], .pr-final a[href^="mailto:"])) .pd-pied .pd-appel',
+    );
+    expect(regle[0]![2]!.trim()).toBe("display: none;");
+  });
+
+  it.each([
+    ["ai-nuit", `${PAGES}/centre-aide/_v2027/CorpsAide.tsx`, 'href="/fr/contact"'],
+    ["l-final", `${PAGES}/mentions-legales/_v2027/CorpsLegal.tsx`, 'href="/fr/contact"'],
+    ["pr-final", `${PAGES}/presse/_v2027/Corps.tsx`, "href={mailto("],
+  ])("`.%s` contient le lien de contact visé", (classe, fichier, lien) => {
+    const source = lire(fichier);
+    const debut = source.indexOf(`className="${classe}"`);
+    expect(debut).toBeGreaterThan(-1);
+    expect(source.slice(debut, debut + 900)).toContain(lien);
+  });
+});
+
 describe("encadré de fin marqué sur les pages 2027", () => {
   // Le bandeau de nuit commun porte le marqueur `.p27-nuit` (liste ci-dessus) : il doit contenir le bouton d'appel.
   it.each([
@@ -63,12 +86,16 @@ describe("encadré de fin marqué sur les pages 2027", () => {
   });
 
   it.each([
-    ["méthode", "methodologie/_v2027/Corps.tsx", "t-final"],
-    ["transparence", "transparence/_v2027/Corps.tsx", "t-final"],
-  ])("%s : la dernière section, et elle seule", (_page, fichier, etiquette) => {
-    const sections = balises(lire(`${PAGES}/${fichier}`), "Section");
-    expect(sections.filter((s) => /\sappelFinal\b/.test(s))).toEqual([sections.at(-1)]);
-    expect(sections.at(-1)).toContain(`etiquette="${etiquette}"`);
+    ["méthode", "methodologie/_v2027/Corps.tsx"],
+    ["transparence", "transparence/_v2027/Corps.tsx"],
+  ])("%s : le bandeau de nuit commun, après la dernière section, et lui seul", (_page, fichier) => {
+    const source = lire(`${PAGES}/${fichier}`);
+    expect(balises(source, "BandeauNuit")).toHaveLength(1);
+    expect(balises(source, "Section").filter((s) => /\sappelFinal\b/.test(s))).toEqual([]);
+    expect(source.indexOf("<BandeauNuit")).toBeGreaterThan(source.lastIndexOf("<Section"));
+    // Le bandeau porte la classe que la règle CSS reconnaît, et son bouton mène à l'appel.
+    expect(source.slice(source.indexOf("<BandeauNuit"))).toContain("<BoutonAppel ");
+    expect(lire("src/components/pages-2027/socle/BandeauNuit.tsx")).toContain('"p27-nuit"');
   });
 
   // Lot 4 (harmonie) : ces appels finals sont le bandeau commun, classe `.p27-nuit` (dans la liste ci-dessus).
