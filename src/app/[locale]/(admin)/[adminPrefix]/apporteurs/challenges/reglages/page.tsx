@@ -30,6 +30,9 @@ import { erreurNeutre } from "@/features/apporteurs-reseau/nom-erreur-neutre";
 import { adminPath } from "@/lib/admin-path";
 import { gardePage } from "@/server/auth/garde-page";
 import { peutEngager } from "@/server/auth/habilitations";
+import { consoleDessinActif } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-dessin";
+
+import { VueReglages } from "./VueReglages";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Réglages des challenges | Axion-IA.com Admin" };
@@ -110,6 +113,22 @@ export default async function ReglagesChallengesPage({ params, searchParams }: P
   const retour = message(RETOURS, sp.retour);
   const enErreur = sp.cle !== undefined && estCleReglage(sp.cle) ? sp.cle : null;
   const erreur = message(ERREURS, sp.erreur);
+
+  if (consoleDessinActif()) {
+    return (
+      <VueReglages
+        base={`/fr/${adminPrefix}/apporteurs/challenges`}
+        reglages={reglages}
+        peutModifier={peutModifier}
+        retour={retour}
+        erreur={erreur}
+        codeErreur={sp.erreur}
+        cle={sp.cle}
+        origines={ORIGINES}
+        action={enregistrerReglageAction}
+      />
+    );
+  }
 
   return (
     <div className="flex flex-col gap-[var(--space-admin-5)]">

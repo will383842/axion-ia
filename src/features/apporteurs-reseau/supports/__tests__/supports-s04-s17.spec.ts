@@ -212,6 +212,17 @@ describe("S04 · la loi européenne sur l'IA (client)", () => {
   });
 });
 
+describe("S17 · contrat « au 10 du mois qui suit » (2.13)", () => {
+  const texte = tout(fichePaiement(true));
+  it("dit la date de SON contrat, avec un exemple juste, et aucun délai de virement de 30 jours", () => {
+    expect(texte).toContain("au plus tard le 10 du mois qui suit cet encaissement.");
+    expect(texte).toContain("Payé en janvier, versé au plus tard le 10 février.");
+    expect(texte).not.toMatch(/30 jours après|Virement sous 30/);
+    expect(texte).toContain("Vous avez 30 jours pour la contester");
+    expect(fichePaiement(true).hero.arche).toBe("le 10");
+  });
+});
+
 describe("S17 · comment je suis payé (apporteur seul)", () => {
   const f = fichePaiement();
   const texte = tout(f);

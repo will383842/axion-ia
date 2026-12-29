@@ -228,6 +228,12 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     effet: "Les fiches de supports apparaissent dans « Mes supports ».",
   },
   {
+    nom: "APPORTEUR_FLYERS_PRIX_ENABLED",
+    libelle: "Flyers avec un prix",
+    effet:
+      "Le nouvel espace propose aussi les flyers qui impriment un prix (La Journée IA, Toutes nos offres).",
+  },
+  {
     nom: "APPORTEUR_KIT_RESEAUX_ENABLED",
     libelle: "Kit réseaux",
     effet: "Le kit réseaux sociaux est proposé à l'apporteur.",

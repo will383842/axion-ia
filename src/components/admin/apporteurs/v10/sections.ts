@@ -34,6 +34,8 @@ export interface SectionBarre {
   pages: ReadonlyArray<PageBarre>;
   /** « Autres pages » : en bout de rangée. */
   autres: ReadonlyArray<PageBarre>;
+  /** Nouveau dessin : écran seul de sa section, sans barre d'onglets ni maillon répété. */
+  seule?: boolean;
 }
 
 export interface Resolution {
@@ -247,7 +249,7 @@ export function sectionsConsoleV10(o: {
     });
   }
   const finales = o.dessin
-    ? sections.map((s) =>
+    ? [A_TRAITER_DU_DESSIN, ...sections].map((s) =>
         sectionDuDessin(s, o.dessin!, {
           pagesWeb: o.peutVoirPagesWeb === true,
           // Les primes existent sans les niveaux : seul le droit de valider compte.
@@ -260,12 +262,21 @@ export function sectionsConsoleV10(o: {
     : finales;
 }
 
+/** « À traiter » n'appartient à aucune section : sans cette entrée, il s'affiche sous « Apporteurs ». */
+const A_TRAITER_DU_DESSIN: SectionBarre = {
+  cle: "a-traiter",
+  libelle: "À traiter",
+  pages: [{ cle: "a-traiter", libelle: "À traiter", chemin: "/apporteurs/a-traiter" }],
+  autres: [],
+};
+
 /** Les trois sections que la maquette console 2 range autrement. Les droits restent ceux d'avant. */
 function sectionDuDessin(
   s: SectionBarre,
   livrees: PagesDuDessin,
   droits: { pagesWeb: boolean; primes: boolean },
 ): SectionBarre {
+  if (s.cle === "a-traiter" || s.cle === "pilotage") return { ...s, seule: true };
   const toutes = [...s.pages, ...s.autres];
   const prendre = (...cles: string[]) => cles.flatMap((cle) => toutes.filter((p) => p.cle === cle));
   if (s.cle === "apporteurs") {
