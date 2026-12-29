@@ -317,14 +317,17 @@ export async function SubmissionDetailContent({
                 Créer le devis · {clientExistant.raisonSociale}
               </a>
             ) : null}
-            <ReplyComposer
-              submissionId={submission.id}
-              contactName={submission.contactName}
-              contactEmail={submission.contactEmail}
-              defaultSubject={
-                estContactApporteur ? "Re: votre candidature" : `Re: votre demande ${typeLabel}`
-              }
-            />
+            {/* Demande « À rappeler » : aucune adresse, donc aucune réponse par e-mail à proposer. */}
+            {submission.contactEmail ? (
+              <ReplyComposer
+                submissionId={submission.id}
+                contactName={submission.contactName}
+                contactEmail={submission.contactEmail}
+                defaultSubject={
+                  estContactApporteur ? "Re: votre candidature" : `Re: votre demande ${typeLabel}`
+                }
+              />
+            ) : null}
           </div>
         }
       />
@@ -453,14 +456,22 @@ export async function SubmissionDetailContent({
             <DD>{submission.contactName}</DD>
             <DT>Email</DT>
             <DD>
-              <a href={`mailto:${submission.contactEmail}`} className="admin-link">
-                {submission.contactEmail}
-              </a>
+              {submission.contactEmail ? (
+                <a href={`mailto:${submission.contactEmail}`} className="admin-link">
+                  {submission.contactEmail}
+                </a>
+              ) : (
+                "Non laissé"
+              )}
             </DD>
             {submission.contactPhone && (
               <>
                 <DT>Téléphone</DT>
-                <DD>{submission.contactPhone}</DD>
+                <DD>
+                  <a href={`tel:${submission.contactPhone}`} className="admin-link">
+                    {submission.contactPhone}
+                  </a>
+                </DD>
               </>
             )}
             {submission.contactRole && (

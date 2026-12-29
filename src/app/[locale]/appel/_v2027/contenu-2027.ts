@@ -210,6 +210,24 @@ export const FORMULAIRE = {
   titreEtapes: "Ce qui va se passer",
 } as const;
 
+/** « On vous rappelle » : le formulaire de la page de rendez-vous (textes de Williams, 29/12/2026). */
+export const RAPPEL = {
+  invite: "Aucun horaire ne vous convient ? On vous rappelle.",
+  titre: "On vous rappelle",
+  sansCreneau: "Les créneaux ne s’affichent pas pour le moment. Laissez-nous votre numéro.",
+  nom: "Votre nom",
+  entreprise: "Votre entreprise",
+  telephone: "Votre téléphone",
+  moment: "Quand vous appeler ?",
+  envoi: "Être rappelé",
+  information: "Vos coordonnées servent uniquement à vous rappeler et à suivre votre demande.",
+  aCorriger: "Votre demande n’est pas encore envoyée.",
+  retour: "Voir les créneaux",
+  h1: { avant: "On vous ", accent: "rappelle", apres: "" },
+  h1Envoye: { avant: "C’est ", accent: "noté", apres: "" },
+  envoye: "Votre demande est enregistrée. Nous vous rappelons au numéro que vous avez laissé.",
+} as const;
+
 export const CONFIRMATION = {
   h1: "Votre échange est réservé",
   creneau: "Votre créneau",

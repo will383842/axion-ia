@@ -32,3 +32,8 @@ export const metaConfirme2027: Metadata = {
   title: { absolute: "Votre échange est réservé | Axion-IA.com" },
   robots: { index: false, follow: true },
 };
+
+export const metaRappel2027: Metadata = {
+  title: { absolute: "On vous rappelle | Axion-IA.com" },
+  robots: { index: false, follow: true },
+};

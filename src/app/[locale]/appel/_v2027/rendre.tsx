@@ -5,6 +5,7 @@
  */
 import type { ReactNode } from "react";
 
+import { rappelActif } from "@/lib/appel/rappel";
 import { fetchAvailableSlots } from "@/server/calendly/availability";
 import {
   parametresDuChoix,
@@ -73,6 +74,9 @@ export async function rendreAppel2027({
       parametresCreneau={parametresDeLaPorte(porte, depuis, suivi)}
       suiteDesPortes={suite ? `?${suite}` : ""}
       locale={locale}
+      actionRappel={
+        rappelActif() ? (await import("../rappel/actions")).demanderUnRappel : undefined
+      }
     />
   );
 }
