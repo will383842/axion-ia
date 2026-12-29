@@ -79,3 +79,32 @@ describe("scénario : campagne de 15 titres, puis les 10 sujets proposés", () =
     }
   });
 });
+
+describe("article en correction : il ne s'annule pas face à un doublon arrivé après lui", () => {
+  const creeLe = new Date("2026-12-01T10:00:00Z");
+  type Where = { NOT?: { status: string; createdAt: { gt: Date } } };
+  const corpus = (status: string, createdAt: Date) =>
+    trouver.mockImplementation(async (a: { where: Where }) => {
+      const non = a.where.NOT;
+      return non && non.status === status && createdAt > non.createdAt.gt
+        ? []
+        : [{ ...autrePublic, targetAudienceSize: "PME" }];
+    });
+  const avant = new Date("2026-11-30T10:00:00Z");
+  const apres = new Date("2026-12-02T10:00:00Z");
+
+  it.each([
+    ["en file, créé après : écrit quand même", "queued", apres, true],
+    ["en file, créé avant : refusé", "queued", avant, false],
+    ["déjà en cours, créé après : refusé", "running", apres, false],
+  ])("%s", async (_cas, status, createdAt, passe) => {
+    corpus(status, createdAt);
+    const r = await checkDedup({ ...entree, excludeJobId: "j2", reecritDepuis: creeLe });
+    expect(r.passed).toBe(passe);
+  });
+
+  it("premier passage : le travail en file créé après reste comparé", async () => {
+    corpus("queued", apres);
+    expect((await checkDedup({ ...entree, excludeJobId: "j2" })).passed).toBe(false);
+  });
+});
