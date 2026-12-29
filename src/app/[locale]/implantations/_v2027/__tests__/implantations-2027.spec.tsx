@@ -313,9 +313,14 @@ describe("pages rendues", () => {
 });
 
 describe("contrôle à l'écran du 27/12/2026", () => {
-  it("un seul encadré d'appel en bas : la section finale fait effacer la carte du pied", () => {
-    for (const { nom, html } of toutes.filter((x) => x.nom !== "hub"))
-      expect(html.match(/data-appel-final/g), nom).toHaveLength(1);
+  it("un seul encadré d'appel en bas : le bandeau de nuit, qui fait effacer la carte du pied", () => {
+    for (const { nom, html } of toutes.filter((x) => x.nom !== "hub")) {
+      const bandeaux = html.match(/<section[^>]*class="p27-nuit[" ][\s\S]*?<\/section>/g);
+      expect(bandeaux, nom).toHaveLength(1);
+      // Condition de la règle de `nav-2027.css` : un lien vers /appel DANS `.p27-nuit`.
+      expect(bandeaux![0], nom).toContain('href="/fr/appel"');
+      expect(html, nom).not.toContain("data-appel-final");
+    }
   });
 
   it("la signature est alignée sur la colonne du texte", () => {

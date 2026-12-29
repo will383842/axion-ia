@@ -1404,6 +1404,11 @@
 body:has(main :is(.nuit, .p27-nuit, .sc-nuit, .gr-nuit, .pv-appel, .fq-fin, .cc-appel, .cs-appel, [data-appel-final]) a[href$="/appel"]) .pd-pied .pd-appel {
   display: none;
 }
+/* Aide, pages légales et Presse finissent par « Nous écrire » : pas de second appel sous lui (la salle du kit média,
+   sans lien de contact, garde sa carte). */
+body:has(main :is(.ai-nuit a[href$="/contact"], .l-final a[href$="/contact"], .pr-final a[href^="mailto:"])) .pd-pied .pd-appel {
+  display: none;
+}
 .pd-appel-t {
   font-size: max(1.25rem, clamp(1.25rem, 1rem + 1vw, 1.75rem));
   font-weight: 800;

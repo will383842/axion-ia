@@ -95,7 +95,7 @@
 .p27 .cof-hero .p27-h--1 {
   order: 2;
   margin: 0;
-  font-size: clamp(2rem, 1.2rem + 3.6vw, 4.25rem);
+  font-size: var(--fs-h1-long);
   max-width: 18ch;
 }
 .p27 .cof-billet {
@@ -693,14 +693,19 @@
   }
 }
 
-/* 7. Appel final */
+/* 7. Appel final : la nuit de l'accueil (encre, titre safran centré), sans l'immeuble, l'action étant « Postuler ». */
 .p27 .cof-final {
   display: grid;
-  justify-items: start;
+  justify-items: center;
   gap: var(--s-2);
+  text-align: center;
 }
 .p27 .cof-final .p27-h {
   margin: 0;
+  color: var(--color-pep-safran);
+}
+.p27 .cof-final .p27-h .p27-acc {
+  color: var(--color-pep-jaune-clair);
 }
 .p27 .cof-final p {
   margin: 0;
@@ -716,8 +721,12 @@
 .p27 .cof-btn-clair:hover {
   background: var(--color-paper);
 }
-.p27 .p27-sec--brique :focus-visible {
-  outline-color: var(--color-mocha-fg);
+.p27 #postuler :focus-visible {
+  outline-color: var(--color-pep-safran);
+}
+/* La page finit par « Postuler » : la carte « Réserver un appel » du pied ne s'ajoute pas dessous. */
+body:has(.p27 #postuler) .pd-pied .pd-appel {
+  display: none;
 }
 
 /* Barre collante, téléphone seulement */
