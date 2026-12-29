@@ -38,6 +38,13 @@ export interface CadreEspace {
   readonly aSigner?: number;
   /** Emplacement : bouton « Quitter » de l'en-tête (lot L4). */
   readonly quitter?: ReactNode;
+  /**
+   * « Mes prestations » dans la barre latérale. Rempli SEULEMENT par la page qui lit déjà cette liste (l'accueil) :
+   * ailleurs la section n'existe pas, pour n'ajouter aucune requête.
+   */
+  readonly prestations?: ReadonlyArray<
+    Pick<PrestationResumee, "cle" | "href" | "libelle" | "type">
+  >;
 }
 
 export interface Lien {

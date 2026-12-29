@@ -1,6 +1,7 @@
 /** Accueil de l'espace client : la prochaine étape, puis les prestations. */
-import { CartePrestation } from "./CartePrestation";
+import { CartePrestation, TEINTE_TYPE } from "./CartePrestation";
 import { ChassisClient } from "./ChassisClient";
+import { DessinAJour, DessinDate, DessinSignature } from "./Dessins";
 import { Etiquette, LienAction } from "./Elements";
 import { TitreDocument } from "./LigneDocument";
 import { Picto } from "./Pictos";
@@ -30,6 +31,8 @@ export interface ProchaineDate {
   /** « 18 janvier 2027 ». Jamais d'heure, de lieu ni de participant. */
   readonly date: string;
   readonly texte: string;
+  /** La même date de début, découpée pour la vignette (décor : `date` la dit en entier). */
+  readonly vignette?: { readonly jour: string; readonly mois: string };
 }
 
 export interface AccueilProps {
@@ -50,43 +53,50 @@ export interface AccueilProps {
   offresHref: string;
 }
 
+/** Bandeau brique quand il reste une chose à faire ; variante calme sinon. */
 function CarteEtape({ etape }: { etape: ProchaineEtape }) {
   const aFaire = etape.etat === "a_faire";
+  const Dessin = aFaire ? DessinSignature : etape.etat === "a_venir" ? DessinDate : DessinAJour;
   return (
-    <section className={`card etape ${aFaire ? "ouvert" : ""}`} aria-labelledby="ec-etape">
-      <h2 className="surt2" id="ec-etape">
-        Votre prochaine étape
-      </h2>
-      {aFaire ? (
-        <Etiquette ton="att" picto="clock">
-          À faire
-        </Etiquette>
-      ) : etape.etat === "a_venir" ? (
-        <Etiquette ton="neu" picto="cal">
-          À venir
-        </Etiquette>
-      ) : (
-        <Etiquette ton="ok" picto="ok">
-          À jour
-        </Etiquette>
-      )}
-      <p className="tache">
-        <TitreDocument titre={etape.titre} />
-      </p>
-      {etape.texte ? (
-        <p className="m">
-          <TitreDocument titre={etape.texte} />
+    <section className={`card etape ${aFaire ? "ouvert" : "calme"}`} aria-labelledby="ec-etape">
+      <div className="et-tx">
+        <h2 className="surt2" id="ec-etape">
+          Votre prochaine étape
+        </h2>
+        {aFaire ? (
+          <Etiquette ton="att" picto="clock">
+            À faire
+          </Etiquette>
+        ) : etape.etat === "a_venir" ? (
+          <Etiquette ton="neu" picto="cal">
+            À venir
+          </Etiquette>
+        ) : (
+          <Etiquette ton="ok" picto="ok">
+            À jour
+          </Etiquette>
+        )}
+        <p className="tache">
+          <TitreDocument titre={etape.titre} />
         </p>
-      ) : null}
-      {etape.action ? <LienAction lien={etape.action} /> : null}
-      {etape.autres && etape.autres.total > 1 ? (
-        <p className="micro">
-          <strong>{`1 sur ${etape.autres.total}.`}</strong>{" "}
-          <a className="lnk" href={etape.autres.href}>
-            {`Voir les ${etape.autres.total} à faire`}
-          </a>
-        </p>
-      ) : null}
+        {etape.texte ? (
+          <p className="m">
+            <TitreDocument titre={etape.texte} />
+          </p>
+        ) : null}
+        {etape.action ? <LienAction lien={etape.action} /> : null}
+        {etape.autres && etape.autres.total > 1 ? (
+          <p className="micro">
+            <strong>{`1 sur ${etape.autres.total}.`}</strong>{" "}
+            <a className="lnk" href={etape.autres.href}>
+              {`Voir les ${etape.autres.total} à faire`}
+            </a>
+          </p>
+        ) : null}
+      </div>
+      <div className="et-dsn">
+        <Dessin />
+      </div>
     </section>
   );
 }
@@ -96,12 +106,22 @@ function ProchainesDates({ dates }: { dates: readonly ProchaineDate[] }) {
   return (
     <section className="bloc" aria-labelledby="ec-dates">
       <h2 id="ec-dates">Prochaines dates</h2>
-      <ul className="card docs-c">
+      <ul className="dates">
         {dates.map((d) => (
           <li key={d.cle}>
-            <span className="pic sd">
-              <Picto nom="cal" />
-            </span>
+            {d.vignette ? (
+              // Écrite par la feuille (`attr()`) : la date en toutes lettres à côté reste le seul texte.
+              <span
+                className="jr"
+                aria-hidden="true"
+                data-mois={d.vignette.mois}
+                data-jour={d.vignette.jour}
+              />
+            ) : (
+              <span className="jr sans">
+                <Picto nom="cal" />
+              </span>
+            )}
             <div className="grow">
               <b>{d.date}</b>
               <span className="sub">
@@ -119,7 +139,7 @@ function Liste({ prestations }: { prestations: readonly PrestationResumee[] }) {
   return (
     <ul className="liste-p">
       {prestations.map((p) => (
-        <li key={p.cle}>
+        <li key={p.cle} className={TEINTE_TYPE[p.type]}>
           <CartePrestation prestation={p} />
         </li>
       ))}
@@ -146,7 +166,7 @@ export function Accueil({
     <ChassisClient cadre={cadre} courant="accueil">
       <header className="pt id">
         <h1>
-          Bonjour <em>{prenom}</em>
+          Bonjour <em className="acc">{prenom}</em>
         </h1>
         <p className="ident">{`${cadre.entreprise} · ${LIBELLE_ROLE[cadre.role]}`}</p>
       </header>
@@ -180,9 +200,6 @@ export function Accueil({
               <ProchainesDates dates={prochainesDates} />
             </div>
           ) : null}
-          <div className="zone-rdv g-rdv">
-            <LienAction lien={ecrire} allure={ouvertes.length > 0 ? "contour" : "plein"} />
-          </div>
           <section className="g-prest" aria-labelledby="ec-prest">
             <h2 className="hh" id="ec-prest">
               Mes prestations
@@ -210,6 +227,9 @@ export function Accueil({
               </details>
             ) : null}
           </section>
+          <div className="zone-rdv g-rdv">
+            <LienAction lien={ecrire} allure={ouvertes.length > 0 ? "contour" : "plein"} />
+          </div>
         </div>
       )}
     </ChassisClient>

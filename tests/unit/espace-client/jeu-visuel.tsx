@@ -111,8 +111,18 @@ const aSignerEtape = (total: number): AccueilProps["prochaineEtape"] => ({
 });
 
 const dates: AccueilProps["prochainesDates"] = [
-  { cle: "1", date: "Du 18 au 19 janvier 2027", texte: "Formations IA, N°\u00a0SES-EXEMPLE-0001" },
-  { cle: "2", date: "25 janvier 2027", texte: "Rencontre avec l’équipe Axion-IA.com" },
+  {
+    cle: "1",
+    vignette: { jour: "18", mois: "janvier" },
+    date: "Du 18 au 19 janvier 2027",
+    texte: "Formations IA, N°\u00a0SES-EXEMPLE-0001",
+  },
+  {
+    cle: "2",
+    vignette: { jour: "25", mois: "janvier" },
+    date: "25 janvier 2027",
+    texte: "Rencontre avec l’équipe Axion-IA.com",
+  },
   {
     cle: "3",
     date: "Du 29 septembre au 2 octobre 2027",
@@ -355,7 +365,7 @@ const feuilleInviter = (erreurEmail?: string): FeuilleCompte => ({
 /** Clé = `<page>-<état>`, comme les captures des maquettes. */
 export const ETATS: Readonly<Record<string, ReactElement>> = {
   "accueil-signature": accueil({
-    cadre: cadre("responsable", 1),
+    cadre: { ...cadre("responsable", 1), prestations: [formation, journee, site] },
     prochaineEtape: aSignerEtape(2),
     ouvertes: [formation, journee, site],
     terminees: [audit],
