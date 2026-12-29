@@ -643,8 +643,13 @@ async function processSequentialCampaign(
       return 0;
     }
 
-    await prisma.coverageCampaign.update({
-      where: { id: campaign.id },
+    // Gardé sur les valeurs lues : un ajout d'articles fait entre-temps remet l'index à 0.
+    await prisma.coverageCampaign.updateMany({
+      where: {
+        id: campaign.id,
+        currentCityIndex: campaign.currentCityIndex,
+        totalTargetCount: campaign.totalTargetCount,
+      },
       data: { currentCityIndex: currentCityIdx + 1 },
     });
     console.log(

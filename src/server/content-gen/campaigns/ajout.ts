@@ -81,6 +81,7 @@ export async function lireAjout(
     { ...c, totalTargetCount: total, nonEcrits: 0 },
     maintenant,
     maintenant,
+    "d'ajouter des articles",
   );
   if (sansProduction !== null) return refus(sansProduction);
   const nonEcrits = await db.contentGenJob.count({

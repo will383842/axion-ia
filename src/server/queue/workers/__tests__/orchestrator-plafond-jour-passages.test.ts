@@ -12,7 +12,7 @@ type Ligne = Record<string, unknown>;
 const h = vi.hoisted(() => ({
   jobs: [] as Ligne[],
   campagnes: [] as Ligne[],
-  entrees: new Map<string, { id: string; differe: boolean }>(),
+  entrees: new Map<string, { id: string; differe: boolean; reveil?: number }>(),
   cap: 15,
   processeur: null as null | ((job: unknown) => Promise<void>),
   suite: 0,
@@ -127,27 +127,41 @@ vi.mock("@/server/content-gen/shared/content-gen-alerts", () => ({
 vi.mock("@/server/queue/lib/sentry-worker", () => ({ captureWorkerError: () => undefined }));
 vi.mock("bullmq", async (importOriginal) => ({
   ...(await importOriginal<typeof import("bullmq")>()),
-  Queue: vi.fn().mockImplementation((nom: string) => ({
-    getJob: async (cle: string) => {
-      if (nom !== "content-gen") return undefined;
-      const e = h.entrees.get(cle);
-      if (!e) return undefined;
-      return {
-        getState: async () => (e.differe ? "delayed" : "waiting"),
-        remove: async () => void h.entrees.delete(cle),
-      };
-    },
-    add: async (_n: string, d: { contentGenJobId: string }, o?: { jobId?: string }) => {
-      const cle = o?.jobId ?? `gen-${d.contentGenJobId}`;
-      if (!h.entrees.has(cle)) h.entrees.set(cle, { id: d.contentGenJobId, differe: false });
-    },
-  })),
+  // Pas de `vi.fn` : `restoreAllMocks` viderait la file créée après le premier essai.
+  Queue: function (nom: string) {
+    return {
+      getJob: async (cle: string) => {
+        if (nom !== "content-gen") return undefined;
+        const e = h.entrees.get(cle);
+        if (!e) return undefined;
+        return {
+          getState: async () => (e.differe ? "delayed" : "waiting"),
+          remove: async () => void h.entrees.delete(cle),
+        };
+      },
+      add: async (
+        _n: string,
+        d: { contentGenJobId: string },
+        o?: { jobId?: string; delay?: number },
+      ) => {
+        const cle = o?.jobId ?? `gen-${d.contentGenJobId}`;
+        const delai = o?.delay ?? 0;
+        if (!h.entrees.has(cle))
+          h.entrees.set(cle, {
+            id: d.contentGenJobId,
+            differe: delai > 0,
+            reveil: Date.now() + delai,
+          });
+      },
+    };
+  },
   Worker: vi.fn().mockImplementation((_n: string, f: (job: unknown) => Promise<void>) => {
     h.processeur = f;
     return { on: vi.fn(), close: vi.fn() };
   }),
 }));
 
+import { remettreEnFileReportes } from "@/server/content-gen/campaigns/reprise-reportes";
 import { startOrchestratorWorker } from "../content-orchestrator-worker";
 
 const HEURE = 3_600_000;
@@ -182,7 +196,7 @@ const reporte = (id: string, extra: Ligne = {}) =>
 /** Écrit ce que la file contient sans délai ; la chaîne d'article efface le marqueur une fois sur deux. */
 function ecrireLaFile(): void {
   for (const [cle, e] of h.entrees) {
-    if (e.differe) continue;
+    if (e.differe && !(e.reveil !== undefined && e.reveil <= Date.now())) continue;
     const j = h.jobs.find((x) => x["id"] === e.id)!;
     ecrire(j, {
       status: "needs_review",
@@ -321,6 +335,94 @@ describe("plafond d'articles du jour, sur tous les passages de la journée", () 
         expect(lances(jour)).toBe(cap);
       }
       expect(h.jobs.filter((j) => String(j["id"]).startsWith("r") && !j["startedAt"])).toEqual([]);
+    },
+  );
+
+  it.each([
+    ["créés aujourd'hui puis reportés", {}],
+    [
+      "d'avant, commencés aujourd'hui puis reportés",
+      { createdAt: heureParis(-2, 12), startedAt: heureParis(0, 8) },
+    ],
+  ])("reprise avec 15 reportés du jour (%s) : jamais plus de 15 par jour", async (_cas, extra) => {
+    h.cap = 15;
+    h.campagnes = [campagne(), { ...campagne(), id: "c2" }];
+    h.jobs = [
+      // Autre campagne : reportés ce matin, leur entrée les réveille demain à 8 h.
+      ...Array.from({ length: 15 }, (_, i) =>
+        reporte(`jour${i}`, { campaignId: "c2", createdAt: heureParis(0, 6), ...extra }),
+      ),
+      // Campagne reprise : reportés d'avant, entrées retirées par la pause.
+      ...Array.from({ length: 15 }, (_, i) => reporte(`avant${i}`, { campaignId: "c1" })),
+    ];
+    for (let i = 0; i < 15; i++) {
+      h.entrees.set(`gen-jour${i}`, {
+        id: `jour${i}`,
+        differe: true,
+        reveil: heureParis(1, 8).getTime(),
+      });
+    }
+    vi.setSystemTime(heureParis(0, 9));
+    expect(await remettreEnFileReportes("c1", new Date())).toBe(15);
+    await passages(0);
+    await passages(1);
+    expect(lances(1)).toBe(15);
+    await passages(2);
+    expect(lances(2)).toBe(15);
+    expect(
+      h.jobs.filter((j) => /^(jour|avant)/.test(String(j["id"])) && j["status"] === "queued"),
+    ).toEqual([]);
+  });
+
+  // RESTE À CORRIGER, dans le worker d'écriture (hors de ce lot, modifié par #5560) : compter, à la
+  // prise d'un travail, les articles déjà commencés ce jour (Paris) et reporter au lendemain au-delà
+  // du plafond, sans essai compté. La reprise ne peut pas prévoir ces réveils.
+  it.fails(
+    "15 articles encore en cours à la reprise, reportés ensuite : 30 le lendemain",
+    async () => {
+      h.cap = 15;
+      h.campagnes = [campagne()];
+      h.jobs = [
+        ...Array.from({ length: 15 }, (_, i) =>
+          nouvelle(`vol${i}`, {
+            status: "running",
+            createdAt: heureParis(0, 6),
+            startedAt: heureParis(0, 8),
+          }),
+        ),
+        ...Array.from({ length: 15 }, (_, i) => reporte(`avant${i}`, { campaignId: "c1" })),
+      ];
+      vi.setSystemTime(heureParis(0, 9));
+      expect(await remettreEnFileReportes("c1", new Date())).toBe(15);
+      for (let i = 0; i < 15; i++) {
+        const j = h.jobs.find((x) => x["id"] === `vol${i}`)!;
+        ecrire(j, { status: "queued", errorMessage: "report_plafond_jour: 1" });
+        h.entrees.set(`gen-vol${i}`, {
+          id: `vol${i}`,
+          differe: true,
+          reveil: heureParis(1, 8).getTime(),
+        });
+      }
+      await passages(0);
+      await passages(1);
+      expect(lances(1)).toBe(15);
+    },
+  );
+
+  it.fails(
+    "30 reportés qui ont leur entrée (plafond abaissé) : tous réveillés le matin",
+    async () => {
+      h.cap = 15;
+      h.jobs = Array.from({ length: 30 }, (_, i) => reporte(`r${i}`));
+      for (let i = 0; i < 30; i++) {
+        h.entrees.set(`gen-r${i}`, {
+          id: `r${i}`,
+          differe: true,
+          reveil: heureParis(0, 8).getTime(),
+        });
+      }
+      await passages(0);
+      expect(lances(0)).toBe(15);
     },
   );
 });
