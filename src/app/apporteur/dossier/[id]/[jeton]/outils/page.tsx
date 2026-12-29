@@ -25,6 +25,10 @@ import {
 import { SITE_URL } from "@/lib/site-url";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 
+import { outilsUnifiesActifs } from "@/features/apporteurs-reseau/supports/interrupteur-outils-communication";
+import { lireCouleurs } from "@/features/apporteurs-reseau/supports/reseaux/couleurs";
+
+import { VueOutilsUnifiesV10 } from "../_v10/VueOutilsUnifiesV10";
 import { Coquille, EcranEtat } from "../Coquille";
 import { EspaceCadre } from "../EspaceCadre";
 
@@ -42,9 +46,10 @@ export const metadata: Metadata = {
 
 interface PageProps {
   params: Promise<{ id: string; jeton: string }>;
+  searchParams?: Promise<{ [cle: string]: string | string[] | undefined }>;
 }
 
-export default async function OutilsCommunicationPage({ params }: PageProps) {
+export default async function OutilsCommunicationPage({ params, searchParams }: PageProps) {
   const { id, jeton } = await params;
   const dossier =
     id.toLowerCase() === ID_DOSSIER_EXEMPLE ? null : await lireDossierOuAccueil(id, jeton);
@@ -68,6 +73,10 @@ export default async function OutilsCommunicationPage({ params }: PageProps) {
       ? textePageEnLigne(await lireAccordPage(dossier), `${SITE_URL}/fr/equipe/${vuePage.slug}`)
       : null;
 
+  // [11-A1] Un seul moteur : nouvel espace ET interrupteur allumé ; sinon l'écran d'aujourd'hui.
+  const unifie = espaceV10Pour(dossier.id) && outilsUnifiesActifs();
+  const choix = unifie ? await searchParams : undefined;
+
   return (
     <EspaceCadre
       actif="documents"
@@ -77,7 +86,15 @@ export default async function OutilsCommunicationPage({ params }: PageProps) {
       prenom={dossier.prenom}
       titre="Mes outils de communication"
     >
-      {espaceV10Pour(dossier.id) ? (
+      {unifie ? (
+        <VueOutilsUnifiesV10
+          base={base}
+          nomComplet={nomComplet}
+          textePage={textePage}
+          accord={choix?.accord === "f" ? "f" : "m"}
+          couleurs={lireCouleurs(choix?.couleurs)}
+        />
+      ) : espaceV10Pour(dossier.id) ? (
         // Nouvel espace : les mêmes pièces, recomposées au style B.
         <VueOutilsV10
           nomComplet={nomComplet}

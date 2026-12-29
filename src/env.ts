@@ -202,6 +202,9 @@ export const env = createEnv({
     APPORTEUR_SUPPORTS_FICHES_ENABLED: z.string().optional(),
     // APPORTEUR_KIT_RESEAUX_ENABLED : site, éteint par défaut (4e famille « Mon kit réseaux » de « Mes supports »).
     APPORTEUR_KIT_RESEAUX_ENABLED: z.string().optional(),
+    // APPORTEUR_OUTILS_COMMUNICATION_ENABLED : site, éteint par défaut (« Mes outils » par le moteur du kit,
+    // nouvel espace ; choix des couleurs des images).
+    APPORTEUR_OUTILS_COMMUNICATION_ENABLED: z.string().optional(),
     // APPORTEUR_FLYERS_PRIX_ENABLED : site, éteint par défaut (flyers 2027 qui impriment un prix).
     APPORTEUR_FLYERS_PRIX_ENABLED: z.string().optional(),
     // APPORTEUR_ONGLET_JOURNEE_IA_ENABLED : site, éteint par défaut (onglet « La Journée IA » du nouvel espace).
@@ -1012,6 +1015,7 @@ export const env = createEnv({
     APPORTEUR_CARTE_VISITE_ENABLED: process.env.APPORTEUR_CARTE_VISITE_ENABLED,
     APPORTEUR_SUPPORTS_FICHES_ENABLED: process.env.APPORTEUR_SUPPORTS_FICHES_ENABLED,
     APPORTEUR_KIT_RESEAUX_ENABLED: process.env.APPORTEUR_KIT_RESEAUX_ENABLED,
+    APPORTEUR_OUTILS_COMMUNICATION_ENABLED: process.env.APPORTEUR_OUTILS_COMMUNICATION_ENABLED,
     APPORTEUR_FLYERS_PRIX_ENABLED: process.env.APPORTEUR_FLYERS_PRIX_ENABLED,
     APPORTEUR_ONGLET_JOURNEE_IA_ENABLED: process.env.APPORTEUR_ONGLET_JOURNEE_IA_ENABLED,
     RESERVATION_DIRECTE_ACTIVE: process.env.RESERVATION_DIRECTE_ACTIVE,
