@@ -3,6 +3,10 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
+const opposition = vi.hoisted(() => ({ opposees: new Set<string>() }));
+vi.mock("@/features/apporteurs-reseau/opposition-adresse", () => ({
+  presentationsOpposees: async () => opposition.opposees,
+}));
 vi.mock("@/features/apporteurs-reseau/completer/actions", () => ({}));
 vi.mock("@/server/auth/garde-page", () => ({
   gardePage: async () => ({ autorise: true, role: "admin", peutEcrire: true }),
@@ -136,5 +140,14 @@ describe("console : coordonnées d'une entreprise présentée", () => {
     expect(html).not.toContain(">Adresse<");
     // Sans ligne neuve : le repli d'avant, inchangé.
     expect(html).toContain('data-suggere="DEVINE:Jean Pierre Dupont"');
+  });
+});
+
+describe("console : repère « Personne opposée »", () => {
+  it("absent sans opposition, présent avec", async () => {
+    expect(await rendre({ onglet: "toutes" })).not.toContain("Personne opposée");
+    opposition.opposees = new Set(["p1"]);
+    expect(await rendre({ onglet: "toutes" })).toContain("Personne opposée");
+    opposition.opposees = new Set();
   });
 });

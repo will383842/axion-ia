@@ -2,7 +2,8 @@
 export const TEXTES_ACCES = {
   malForme: {
     titre: "Ce lien ne fonctionne pas.",
-    phrase: "Il est peut-être incomplet. Retrouvez votre espace avec votre adresse e-mail.",
+    phrase:
+      "Il est peut-être incomplet, ou votre accès a pris fin. Retrouvez votre espace avec votre adresse e-mail.",
     retrouver: "Retrouver mon espace",
   },
   expire: {
