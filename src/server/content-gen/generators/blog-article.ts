@@ -103,7 +103,7 @@ const MIN_WORD_COUNT = 850;
 // APPEL 1 — PLAN : produit l'ossature (métadonnées + FAQ + outline 8 sections).
 // PAS de bodyHtml ici (c'est l'appel 2 qui développe).
 const SYSTEM_PROMPT_PLAN = injectBrandVoice(
-  `Tu rédiges pour Axion-IA.com (article signé Williams Jullin ; aucun prénom de persona dans le texte), qui transforme les petites et moyennes entreprises françaises ; l'IA est le moyen.
+  `Tu rédiges pour Axion-IA.com (article signé Williams Jullin ; aucun prénom de persona dans le texte), qui transforme les entreprises, associations et collectivités ; l'IA est le moyen.
 Tu prépares le PLAN d'un article de blog FR optimisé SEO/AEO 2026 (le corps sera rédigé séparément). Règles :
 - Ancré sur les « Sources internes Axion-IA » fournies (faits KB). Rien d'inventé : ni cas client fictif, ni chiffre non sourcé. ${EXCEPTION_EXEMPLE_HEURES}
 - INTERDIT : article purement définitionnel. L'angle est TOUJOURS la question du lecteur et une tâche précise de son métier (exemples concrets signalés comme illustratifs).

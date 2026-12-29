@@ -1,7 +1,7 @@
 /**
  * Version du Guide de conviction, pour la provenance et la recherche des contenus.
  *
- * Module PUR. La version complète (`v2.0-xxxxxxxx`) porte une empreinte du texte des consignes :
+ * Module PUR. La version complète (`v2.1-xxxxxxxx`) porte une empreinte du texte des consignes :
  * si le texte change, `VERSION_GUIDE` doit monter (test `version-guide.spec.ts`).
  */
 
@@ -13,7 +13,7 @@ import {
   type EnvGuideConviction,
 } from "./guide-conviction";
 
-export const VERSION_GUIDE = "v2.0";
+export const VERSION_GUIDE = "v2.1";
 
 /** Forme d'une version complète. */
 export const FORMAT_VERSION_GUIDE = /^v\d+\.\d+-[0-9a-f]{8}$/;

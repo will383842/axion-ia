@@ -254,7 +254,7 @@ const CATALOG: Catalog = {
         {
           question: "Qu'est-ce qu'un audit IA Axion-IA.com ?",
           answer:
-            "Un audit IA Axion-IA.com est un état des lieux de vos processus, données et outils visant à identifier les cas d'usage IA à plus fort ROI. Il aboutit à une feuille de route priorisée, qui distingue les quick-wins immédiats des chantiers de fond à planifier.",
+            "Un audit IA Axion-IA.com regarde toute votre entreprise, service par service : ce qui la freine, ce qui lui coûte, ce qui peut lui rapporter plus. Tout est ensuite chiffré en heures et en euros dans votre rapport.",
         },
         {
           question: "Combien de temps dure un audit IA ?",

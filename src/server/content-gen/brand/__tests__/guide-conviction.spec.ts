@@ -4,6 +4,7 @@ import { detecterInterdits } from "@/lib/contenu/interdits-publication";
 import {
   avecConsigneConviction,
   CONSIGNE_CONVICTION,
+  CONSIGNE_CONVICTION_COURTE,
   guideConvictionActif,
   MARQUEUR_GUIDE_CONVICTION,
 } from "../guide-conviction";
@@ -322,5 +323,30 @@ describe("guide de conviction : positionnement v2 (22/12, fiche 1)", () => {
     ]) {
       expect(CONSIGNE_CONVICTION).not.toContain(x);
     }
+  });
+});
+
+describe("guide de conviction : v2.1", () => {
+  it.each([
+    ["longue", CONSIGNE_CONVICTION],
+    ["courte", CONSIGNE_CONVICTION_COURTE],
+  ])("forme %s : vision globale, trésorerie et slogan, sans « 3 à 5 »", (_, consigne) => {
+    expect(consigne.toLowerCase()).toContain("toute l'entreprise, service par service");
+    expect(consigne).toContain("(la trésorerie)");
+    expect(consigne).toContain("« Nous transformons votre entreprise. L'IA est le moyen. »");
+    expect(consigne).not.toContain("3 à 5");
+  });
+
+  it("la forme longue écrit « TOUTE l'entreprise, service par service »", () => {
+    expect(CONSIGNE_CONVICTION).toContain("TOUTE l'entreprise, service par service");
+  });
+
+  it("la forme courte reste sans interdit de publication", () => {
+    expect(
+      detecterInterdits(CONSIGNE_CONVICTION_COURTE, {
+        actualite: false,
+        financementPublicAutorise: false,
+      }),
+    ).toEqual([]);
   });
 });

@@ -118,13 +118,13 @@ export function construireFicheJourneeIA(): string {
   const prix = remplacerJetons(JETON_PRIX);
   return [
     "FICHE JOURNÉE IA — faits à respecter à la lettre :",
-    "- Format : une seule journée en présentiel, dans les locaux de l'entreprise, partout en France.",
-    "- Audience : les TPE, PME, associations, fédérations, collectivités et administrations qui partent de zéro, sans prérequis.",
+    "- Format : une seule journée en présentiel, dans les locaux de l'entreprise, partout en France : le matin, audit de toute l'entreprise, service par service (ce qui la freine, ce qui lui coûte, ce qui peut lui rapporter plus) ; l'après-midi, formation des équipes sur leurs tâches. Jamais un nombre de tâches, de priorités ou d'axes.",
+    "- Audience : les TPE, PME, associations, fédérations, collectivités et administrations de la personne seule à la PME avec direction financière, ressources humaines et informatique, sans prérequis.",
     `- Prix : prix unique, un seul montant jamais comparé à un autre. À écrire par le jeton \`${JETON_PRIX_JOURNEE_IA}\` (résolu au rendu en « ${prix} »), jamais recopié en chiffres.`,
     `- Rapport : remis après la journée (aucun délai annoncé dans les textes publics).`,
     `- Remboursement : ${GARANTIE_PHRASE} Les gains identifiés sont une estimation du rapport, jamais une promesse. Le seuil est un montant fixe (${SEUIL_TEXTE} € HT par an), jamais un multiple du prix.`,
     `- ${CONDITION_GARANTIE} Citer cette condition chaque fois que le remboursement est cité.`,
-    "- Pour le paiement, la réservation et les modalités contractuelles : renvoyer aux CGV et au rendez-vous avec l'équipe.",
+    "- Pour le paiement, la réservation et les modalités contractuelles : renvoyer au devis écrit et à l'échange avec l'équipe, sans rien détailler.",
   ].join("\n");
 }
 
@@ -162,10 +162,10 @@ export function faitsJourneeIAPourRelecture(): string {
     `- Remboursement : ${GARANTIE_PHRASE} Il porte sur les gains IDENTIFIÉS dans le rapport, jamais sur des gains obtenus. Aucun autre seuil, aucun multiple du prix.`,
     `- ${CONDITION_GARANTIE} La présence du décideur est exigée pendant l'audit.`,
     `- Rapport remis après la journée (aucun délai annoncé dans les textes publics).`,
-    "- Format : une seule journée en présentiel, dans les locaux de l'entreprise (audit le matin, formation l'après-midi). La Journée IA elle-même n'est jamais à distance.",
+    "- Format : une seule journée en présentiel, dans les locaux de l'entreprise (le matin, audit de toute l'entreprise, service par service ; l'après-midi, formation des équipes). Dire que l'audit couvre tous les services est exact. La Journée IA elle-même n'est jamais à distance.",
     "- Zone : partout en France. Les pages n'annoncent aucune ville d'implantation comme base d'intervention : en annoncer une est une contradiction. Grenoble (le siège) peut être citée, jamais comme seule zone d'action.",
     "- Déplacement : sujet interdit. Un article ne mentionne jamais de frais de déplacement, d'hébergement ou de repas, quels qu'ils soient (gratuits, inclus, compris dans une région, facturés, en sus). Toute mention est une contradiction. Seule formule permise : « dans vos locaux, partout en France ».",
-    "- Acompte : les pages renvoient aux CGV. Aucun montant ni taux d'acompte n'est annoncé : en annoncer un est une contradiction. Écrire qu'un acompte est demandé, ou qu'il n'est pas remboursé en cas d'annulation, est permis et n'est PAS une contradiction. Selon les CGV (art. 47.6), l'acompte versé par un client professionnel ou une personne morale non professionnelle reste acquis en cas d'annulation par le client, quel que soit le délai ; seule la personne physique non professionnelle est remboursée (inutile de le mentionner). Un article qui promet un remboursement de l'acompte à un client professionnel est une contradiction.",
+    "- Acompte : les pages renvoient aux CGV. Aucun montant ni taux d'acompte n'est annoncé : en annoncer un est une contradiction. Un article n'a pas à parler d'acompte (sujet du devis) ; s'il le fait, c'est une simple remarque, PAS une contradiction. Selon les CGV (art. 47.6), l'acompte versé par un client professionnel ou une personne morale non professionnelle reste acquis en cas d'annulation par le client, quel que soit le délai ; seule la personne physique non professionnelle est remboursée (inutile de le mentionner). Un article qui promet un remboursement de l'acompte à un client professionnel est une contradiction.",
   ].join("\n");
   if (texte.includes("{{")) throw new Error("jeton non résolu dans les faits de l'offre");
   return texte;
@@ -199,5 +199,5 @@ function savoirInternePrix(): string {
 /** Même bloc, sans test du sujet : pour les générateurs dont la consigne cite toujours la Journée IA. */
 export function consigneJourneeIAForcee(): string {
   const interdits = INTERDITS_JOURNEE_IA.map((i) => `  • ${i.libelle}`).join("\n");
-  return `\n\n${construireFicheJourneeIA()}\n${savoirInternePrix()}\nINTERDITS sur la Journée IA — ne jamais écrire :\n${interdits}\n(Conditions d'annulation, acompte et paiement : renvoyer aux CGV, sans les détailler.)`;
+  return `\n\n${construireFicheJourneeIA()}\n${savoirInternePrix()}\nINTERDITS sur la Journée IA — ne jamais écrire :\n${interdits}\n(Conditions d'annulation, acompte et paiement : renvoyer au devis écrit et à l'échange avec l'équipe, sans rien détailler.)`;
 }

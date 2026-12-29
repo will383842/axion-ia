@@ -423,7 +423,7 @@ Les organisations ayant réalisé un audit de maturité avant de lancer un proje
 
 **R :**
 
-**Modalités de paiement** : Axion-IA.com facture en deux ou trois acomptes selon l'ampleur de la mission (par exemple 50 % à la commande et 50 % à la remise du rapport final, ou 30 % / 40 % / 30 % pour une mission plus longue) ; l'échéancier est précisé dans le devis.
+**Modalités de paiement** : elles figurent sur votre devis.
 
 **Délais** : ils dépendent du périmètre retenu (une activité ou plusieurs services) et de l'accès aux équipes ; ils sont précisés dans le devis, après un échange.
 

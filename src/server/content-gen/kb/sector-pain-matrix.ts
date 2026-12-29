@@ -53,7 +53,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     painStatement:
       "Vous passez des heures à chercher pourquoi vos chiffres ne tombent pas juste, sans savoir par où commencer avec l'IA.",
     benefitMeasured:
-      "Identifier en 1 journée les 3 tâches qui font perdre le plus de temps à votre cabinet — et chiffrer le gain récupérable.",
+      "Regarder tout votre cabinet en une journée, service par service, et chiffrer en heures et en euros ce qui peut lui rapporter plus.",
     beforeScenario:
       "Votre équipe ressaisit des données entre Excel, votre logiciel comptable et les mails clients. Chaque mois, 2 à 3 jours partent en corrections d'erreurs de saisie.",
     afterScenario:
@@ -560,7 +560,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     beforeScenario:
       "Vous visitez un client mardi matin. Vous faites le devis mardi soir, vous le relisez mercredi, vous l'envoyez jeudi. Le client a signé avec quelqu'un d'autre mercredi.",
     afterScenario:
-      "L'audit identifie vos frictions : où vous perdez du temps, pourquoi vos devis sont lents, ce qui peut être automatisé. La solution sort de là.",
+      "L'audit regarde toute l'entreprise : ce qui la freine, pourquoi vos devis sont lents, ce qui peut vous rapporter plus. La solution sort de là.",
     sectorLexicon: [
       "devis",
       "facturation",

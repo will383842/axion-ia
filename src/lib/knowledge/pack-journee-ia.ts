@@ -363,7 +363,7 @@ function reglesDuPack(texte: string): string[] {
  */
 /** Phrase de garantie encadrée (D03 révisée) : le chatbot n'est autorisé que sur la réponse qui la porte, rien d'autre. */
 export const PHRASE_GARANTIE_CHATBOT = REGLE_REMBOURSEMENT.phrase;
-export const REPONSE_GARANTIE_CHATBOT = `Non, nous ne promettons aucune augmentation de chiffre d’affaires et nous n’annonçons jamais un gain à l’avance : l’audit identifie et chiffre, avec ses hypothèses, les gains possibles. En revanche, ${PHRASE_GARANTIE_CHATBOT.charAt(0).toLowerCase()}${PHRASE_GARANTIE_CHATBOT.slice(1)} Le remboursement porte sur les gains identifiés, jamais sur des gains obtenus.`;
+export const REPONSE_GARANTIE_CHATBOT = `Non, nous ne promettons aucune augmentation de chiffre d’affaires : l’audit identifie et chiffre, avec ses hypothèses, les gains possibles. En revanche, ${PHRASE_GARANTIE_CHATBOT.charAt(0).toLowerCase()}${PHRASE_GARANTIE_CHATBOT.slice(1)} Le remboursement porte sur les gains identifiés, jamais sur des gains obtenus.`;
 const normaliserTexte = (t: string): string =>
   t
     .replace(/[\u00a0\u202f]/g, " ")

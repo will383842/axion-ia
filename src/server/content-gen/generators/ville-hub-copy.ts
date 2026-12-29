@@ -678,7 +678,7 @@ export async function generateVilleHubCopy(
   let kbDoctrineContext = "";
   try {
     const kbChunks = await kbRetrieve({
-      query: `cabinet IA opérationnel ${ville.nameFr} audit intervention implementation méthodologie`,
+      query: `audit IA formation IA entreprise ${ville.nameFr}`,
       locale: "fr",
       k: 6,
       filters: {
