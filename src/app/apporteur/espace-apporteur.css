@@ -868,3 +868,8 @@ header.h-14[class*="bg-mocha"] > :last-child {
 [data-cadre-v10] [data-etat-page] .sb-titre-page {
   font-size: var(--sb-carte);
 }
+/* « Aide » : sans JavaScript, la page revient avec le repli fermé ; la confirmation ou l'erreur reste lisible. */
+[data-cadre-v10] #question:has([role="status"], [role="alert"])::details-content {
+  content-visibility: visible;
+  display: block;
+}
