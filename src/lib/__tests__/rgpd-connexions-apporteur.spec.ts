@@ -43,6 +43,10 @@ vi.mock("@/lib/prisma", () => ({
     },
     apporteurTransmission: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
     presentationContact: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
+    crmReseauCandidatSynchro: {
+      findUnique: async () => null,
+      updateMany: async () => ({ count: 0 }),
+    },
     submission: { findMany: async () => [] },
     apporteurCarteCode: { updateMany: async () => ({ count: 0 }) },
     teamMemberDemande: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
