@@ -48,7 +48,7 @@ function Repere({
       <p className="doux">{mot}</p>
       <div className="mt-auto">
         {lien ? (
-          <a href={lien.href} className="admin-button-ghost inline-flex min-h-[44px] items-center">
+          <a href={lien.href} className="admin-button-ghost">
             {lien.mot}
           </a>
         ) : (

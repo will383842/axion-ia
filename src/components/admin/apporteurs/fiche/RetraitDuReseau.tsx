@@ -99,19 +99,21 @@ export function RetraitDuReseau({
         </form>
       ) : sousContrat ? (
         <p className="admin-alert" role="note">
-          Contrat en cours : un dossier sous contrat ne peut pas être classé.{" "}
-          {resiliationHref ? (
-            <>
-              Pour y mettre fin, utilisez{" "}
-              <a href={resiliationHref} className="underline">
-                « Résilier le contrat »
-              </a>{" "}
-              (préavis de 30 jours, art. 11.1).
-            </>
-          ) : (
-            "Le dossier doit d'abord être tranché dans l'onglet Dossier."
-          )}{" "}
-          Les commissions dues restent dues.
+          <span>
+            Contrat en cours : un dossier sous contrat ne peut pas être classé.{" "}
+            {resiliationHref ? (
+              <>
+                Pour y mettre fin, utilisez{" "}
+                <a href={resiliationHref} className="underline">
+                  « Résilier le contrat »
+                </a>{" "}
+                (préavis de 30 jours, art. 11.1).
+              </>
+            ) : (
+              "Le dossier doit d'abord être tranché dans l'onglet Dossier."
+            )}{" "}
+            Les commissions dues restent dues.
+          </span>
         </p>
       ) : (
         <details>
