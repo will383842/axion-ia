@@ -34,6 +34,8 @@ export function Tiroir({
       className="console-tiroir"
       aria-labelledby={idTitre}
       onCancel={(e) => {
+        // Annuler le choix d'un fichier émet aussi `cancel`, qui remonte jusqu'ici.
+        if (e.target !== ref.current) return;
         e.preventDefault();
         fermer();
       }}

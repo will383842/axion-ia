@@ -38,7 +38,8 @@
   --color-admin-success: #1c5b38;
   --color-admin-success-soft: #d9ecdf;
   --color-admin-success-fg: #1c5b38;
-  --color-admin-warning: #ffb000;
+  /* Sert aussi de couleur de TEXTE dans les écrans : ocre foncé (charte), le safran y est illisible. */
+  --color-admin-warning: #7d4a0a;
   --color-admin-warning-soft: #fbeccb;
   --color-admin-warning-fg: #1a1815;
   --color-admin-destructive: #b23f16;
@@ -59,20 +60,27 @@
 }
 @media (max-width: 639.98px) {
   .admin-main:has(.console-dessin) {
-    padding: 12px 0 40px;
+    padding: 12px 16px 40px;
   }
 }
-.console-dessin * {
-  min-width: 0;
+/* Dans la couche `base`, comme la maquette : une classe utilitaire (`min-w-*`, taille) l'emporte. */
+@layer base {
+  .console-dessin * {
+    min-width: 0;
+  }
+  /* Une rangée qui défile garde la largeur de ses onglets, sinon leurs textes se superposent. */
+  .console-dessin .overflow-x-auto > * {
+    min-width: auto;
+  }
+  .console-dessin h2 {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
 }
 /* Les fonds alternés de la peau V10 ne s'appliquent pas aux cartes du nouveau dessin. */
 .console-dessin > section.carte:nth-of-type(n) {
   background-color: #fff;
-}
-.console-dessin h2 {
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
 }
 .console-dessin .carte {
   background: #fff;
@@ -91,10 +99,13 @@
   font-size: 15px;
 }
 .console-dessin summary {
-  list-style: none;
   cursor: pointer;
 }
-.console-dessin summary::-webkit-details-marker {
+/* La flèche du navigateur ne disparaît que là où `Repli` pose la sienne. */
+.console-dessin .carte > summary {
+  list-style: none;
+}
+.console-dessin .carte > summary::-webkit-details-marker {
   display: none;
 }
 .console-dessin :is(a, button, summary):focus-visible,
