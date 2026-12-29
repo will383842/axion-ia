@@ -70,11 +70,11 @@ const MESSAGES: Record<string, string> = {
 
 const ORIGINE: Record<string, string> = {
   espace: "depuis son espace",
-  console: "saisi en console",
-  email: "reçu par e-mail",
+  console: "en console",
+  email: "par e-mail",
 };
 
-const CHAMP = "admin-input w-full";
+const CHAMP = "admin-input";
 
 interface PageProps {
   params: Promise<{ adminPrefix: string }>;
@@ -189,21 +189,19 @@ export default async function RetoursPage({ params, searchParams }: PageProps) {
                   dessin={dessin}
                   icone={MessageSquare}
                   titre={
-                    <span className="[overflow-wrap:anywhere]">
+                    <span className="min-w-0 py-2 [overflow-wrap:anywhere]">
                       {r.sujet}
                       <span className="block text-[15px] font-normal">
                         {r.apporteur} · {DATE.format(r.creeLe)}
                       </span>
-                    </span>
-                  }
-                  bout={
-                    <span className="flex flex-wrap justify-end gap-2">
-                      {r.priorite === "haute" ? (
-                        <AdminBadge tone="destructive">Priorité haute</AdminBadge>
-                      ) : null}
-                      <AdminBadge tone={r.statut === "nouveau" ? "warning" : "neutral"}>
-                        {LIBELLE_STATUT[r.statut]}
-                      </AdminBadge>
+                      <span className="mt-1 flex flex-wrap gap-2">
+                        {r.priorite === "haute" ? (
+                          <AdminBadge tone="destructive">Priorité haute</AdminBadge>
+                        ) : null}
+                        <AdminBadge tone={r.statut === "nouveau" ? "warning" : "neutral"}>
+                          {LIBELLE_STATUT[r.statut]}
+                        </AdminBadge>
+                      </span>
                     </span>
                   }
                 >
@@ -211,7 +209,7 @@ export default async function RetoursPage({ params, searchParams }: PageProps) {
                     retour={r}
                     equipe={equipe}
                     filtres={filtres}
-                    base={`/fr/${adminPrefix}`}
+                    racine={`/fr/${adminPrefix}`}
                   />
                 </Volet>
               </li>
@@ -256,18 +254,16 @@ function Volet({
   dessin,
   titre,
   icone,
-  bout,
   children,
 }: {
   dessin: boolean;
   titre: React.ReactNode;
   icone: typeof Inbox;
-  bout?: React.ReactNode;
   children: React.ReactNode;
 }): React.ReactElement {
   if (dessin) {
     return (
-      <Repli icone={icone} titre={titre} {...(bout ? { bout } : {})}>
+      <Repli icone={icone} titre={titre}>
         {children}
       </Repli>
     );
@@ -276,7 +272,6 @@ function Volet({
     <details className="admin-card">
       <summary className="flex min-h-[44px] flex-wrap items-center justify-between gap-3">
         <span className="font-semibold">{titre}</span>
-        {bout}
       </summary>
       <div className="mt-3">{children}</div>
     </details>
@@ -287,19 +282,19 @@ function Detail({
   retour,
   equipe,
   filtres,
-  base,
+  racine,
 }: {
   retour: RetourLu;
   equipe: Personne[];
   filtres: string;
-  base: string;
+  racine: string;
 }): React.ReactElement {
   const assigneAbsent = retour.assigneA && !equipe.some((p) => p.id === retour.assigneA);
   return (
     <div className="grid gap-4">
       <p>
         {LIBELLE_TYPE[retour.type]}, {ORIGINE[retour.origine] ?? retour.origine} ·{" "}
-        <Link href={`${base}/apporteurs/${retour.apporteurId}`}>Ouvrir sa fiche</Link>
+        <Link href={`${racine}/apporteurs/${retour.apporteurId}`}>Ouvrir sa fiche</Link>
       </p>
       <p className="[overflow-wrap:anywhere] whitespace-pre-wrap">
         {retour.texte ?? "Texte effacé ou illisible."}

@@ -6,7 +6,7 @@ const m = vi.hoisted(() => ({
   redirect: vi.fn((u: string) => {
     throw new Error(`REDIRECT ${u}`);
   }),
-  retour: { create: vi.fn(), findUnique: vi.fn(), update: vi.fn() },
+  retour: { createMany: vi.fn(), findUnique: vi.fn(), update: vi.fn() },
   fiche: vi.fn(),
   compte: vi.fn(),
   journal: vi.fn(),
@@ -46,7 +46,7 @@ beforeEach(() => {
   process.env.APPORTEUR_RETOURS_ENABLED = "true";
   role("admin");
   m.fiche.mockResolvedValue({ id: ID });
-  m.retour.create.mockResolvedValue({ id: ID });
+  m.retour.createMany.mockResolvedValue({ count: 1 });
   m.retour.findUnique.mockResolvedValue({
     statut: "nouveau",
     priorite: "normale",
@@ -63,12 +63,12 @@ describe("retours : droits", () => {
   it("éteint : rien n'est écrit", async () => {
     delete process.env.APPORTEUR_RETOURS_ENABLED;
     await expect(creerRetourConsole(fd(saisie))).rejects.toThrow("REDIRECT");
-    expect(m.retour.create).not.toHaveBeenCalled();
+    expect(m.retour.createMany).not.toHaveBeenCalled();
   });
   it.each(["super_admin", "admin", "responsable_qualite", "secretaire"])("%s écrit", async (r) => {
     role(r);
     await expect(creerRetourConsole(fd(saisie))).rejects.toThrow("ok=cree");
-    expect(m.retour.create).toHaveBeenCalledTimes(1);
+    expect(m.retour.createMany).toHaveBeenCalledTimes(1);
   });
   it.each(["editor", "reader"])("%s est refusé sur les deux gestes", async (r) => {
     role(r);
@@ -76,7 +76,7 @@ describe("retours : droits", () => {
     await expect(suivreRetour(fd({ id: ID, statut: "clos", priorite: "normale" }))).rejects.toThrow(
       "erreur=role",
     );
-    expect(m.retour.create).not.toHaveBeenCalled();
+    expect(m.retour.createMany).not.toHaveBeenCalled();
     expect(m.retour.update).not.toHaveBeenCalled();
   });
   it("sans session : connexion", async () => {
@@ -88,15 +88,17 @@ describe("retours : droits", () => {
 describe("retours : écriture", () => {
   it("le texte est chiffré et le journal ne le porte pas", async () => {
     await expect(creerRetourConsole(fd(saisie))).rejects.toThrow("ok=cree");
-    expect(m.retour.create.mock.calls[0]![0].data.texteChiffre).toBe("chiffré:Texte d'essai");
+    expect(m.retour.createMany.mock.calls[0]![0].data[0].texteChiffre).toBe(
+      "chiffré:Texte d'essai",
+    );
     expect(JSON.stringify(m.journal.mock.calls)).not.toContain("essai");
   });
   it("double clic : même identifiant, une seule trace", async () => {
     await expect(creerRetourConsole(fd(saisie))).rejects.toThrow("ok=cree");
-    m.retour.create.mockRejectedValueOnce({ code: "P2002" });
+    m.retour.createMany.mockResolvedValueOnce({ count: 0 });
     await expect(creerRetourConsole(fd(saisie))).rejects.toThrow("ok=cree");
-    const [a, b] = m.retour.create.mock.calls;
-    expect(a![0].data.id).toBe(b![0].data.id);
+    const [a, b] = m.retour.createMany.mock.calls;
+    expect(a![0].data[0].id).toBe(b![0].data[0].id);
     expect(m.journal).toHaveBeenCalledTimes(1);
   });
   it.each([
@@ -105,7 +107,7 @@ describe("retours : écriture", () => {
     ["type inconnu", { type: "autre" }],
   ])("%s : refusé", async (_n, change) => {
     await expect(creerRetourConsole(fd({ ...saisie, ...change }))).rejects.toThrow("erreur=saisie");
-    expect(m.retour.create).not.toHaveBeenCalled();
+    expect(m.retour.createMany).not.toHaveBeenCalled();
   });
   it("réglé : la date de clôture est posée ; rouvert : retirée", async () => {
     await expect(suivreRetour(fd({ id: ID, statut: "resolu", priorite: "haute" }))).rejects.toThrow(

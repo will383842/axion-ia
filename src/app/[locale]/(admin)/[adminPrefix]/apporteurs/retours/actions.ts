@@ -37,9 +37,10 @@ const page = () => adminPath("fr", "apporteurs/retours");
 
 /** Retour à la liste, sur les mêmes filtres, avec un code de message. */
 function vers(fd: FormData, cle: "ok" | "erreur", code: string): never {
-  const q = new URLSearchParams(champ(fd, "filtres"));
-  q.delete("ok");
-  q.delete("erreur");
+  // Un message précédent ne s'empile pas sur le nouveau.
+  const q = new URLSearchParams(
+    [...new URLSearchParams(champ(fd, "filtres"))].filter(([k]) => k !== "ok" && k !== "erreur"),
+  );
   q.set(cle, code);
   redirect(`${page()}?${q.toString()}`);
 }

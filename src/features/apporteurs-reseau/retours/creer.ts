@@ -34,9 +34,10 @@ export async function creerRetour(r: NouveauRetour): Promise<{ id: string; cree:
   const sujet = r.sujet.trim().slice(0, SUJET_MAX);
   const texte = r.texte.trim().slice(0, TEXTE_MAX);
   const id = idDeRetour([r.apporteurId, r.type, r.origine, sujet, texte], maintenant);
-  try {
-    await prisma.apporteurRetour.create({
-      data: {
+  // `skipDuplicates` : le second envoi est ignoré par la base, sans erreur au journal.
+  const { count } = await prisma.apporteurRetour.createMany({
+    data: [
+      {
         id,
         apporteurId: r.apporteurId,
         type: r.type,
@@ -46,11 +47,8 @@ export async function creerRetour(r: NouveauRetour): Promise<{ id: string; cree:
         priorite: r.priorite ?? "normale",
         creeAt: maintenant,
       },
-      select: { id: true },
-    });
-  } catch (e) {
-    if ((e as { code?: unknown } | null)?.code === "P2002") return { id, cree: false };
-    throw e;
-  }
-  return { id, cree: true };
+    ],
+    skipDuplicates: true,
+  });
+  return { id, cree: count > 0 };
 }
