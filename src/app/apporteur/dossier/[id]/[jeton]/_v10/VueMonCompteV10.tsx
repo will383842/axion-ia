@@ -256,9 +256,13 @@ export async function VueMonCompteV10({
         </Carte>
       ) : null}
 
-      <Bloc fond="jaune" className="min-[900px]:!col-span-2">
-        {lien(`${espace}/factures`, T.factures, false, `${LIEN} !text-ink`)}
+      <Bloc
+        fond="jaune"
+        href={enConsole ? undefined : `${espace}/factures`}
+        className="text-[19px] font-bold"
+      >
         <Icone nom="fiche" taille={32} />
+        {enConsole ? <LienInerte texte={T.factures} /> : T.factures}
       </Bloc>
 
       <CarteCompte
