@@ -597,7 +597,7 @@
 /* Fiche de connaissance au titre long (plus de 60 caractères, sans la variante « large ») : 3 lignes à l'ordinateur */
 .p27[data-page="connaissances"] .ac-top .p27-h--1:not(.p27-h--large) {
   max-width: 30ch;
-  font-size: clamp(1.75rem, 1.2rem + 2.4vw, 2.75rem);
+  font-size: var(--fs-h1-long);
   line-height: 1.1;
 }
 /* Téléphone : le fil d'Ariane (liens de 44 px) suffit, sans le titre de la page ni le lien de retour en double */
@@ -900,9 +900,28 @@
   line-height: 1.35;
 }
 
-/* Dernier écran : la micro-ligne passe sous le bouton et les liens */
-.p27:not([data-page^="galerie"]) #appel-final .ac-act .p27-micro {
-  order: 9;
-  flex-basis: 100%;
+/* Actualités et connaissances : titres longs, jeton commun (les autres pages de la feuille gardent leur taille). */
+.p27.p27[data-page="actualites"] .ac-hero .p27-h--1,
+.p27.p27[data-page="actualites"] .ac-top .p27-h--1,
+.p27.p27[data-page="actualite"] .ac-hero .p27-h--1,
+.p27.p27[data-page="actualite"] .ac-top .p27-h--1,
+.p27.p27[data-page="connaissances"] .ac-hero .p27-h--1,
+.p27.p27[data-page="connaissances"] .ac-top .p27-h--1 {
+  font-size: var(--fs-h1-long);
+}
+
+/* Bandeau de fin commun : micro-ligne en clair sur l'encre ; dès 768 px elle passe sous la rangée du bouton. */
+.p27[data-page="actualites"] .p27-nuit-act .p27-micro,
+.p27[data-page="actualite"] .p27-nuit-act .p27-micro,
+.p27[data-page="connaissances"] .p27-nuit-act .p27-micro {
   margin: 0;
+  color: var(--color-hm-ivoire-doux);
+}
+@media (min-width: 768px) {
+  .p27[data-page="actualites"] .p27-nuit-act .p27-micro,
+  .p27[data-page="actualite"] .p27-nuit-act .p27-micro,
+  .p27[data-page="connaissances"] .p27-nuit-act .p27-micro {
+    order: 9;
+    flex-basis: 100%;
+  }
 }

@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
+import { BandeauNuit } from "@/components/pages-2027/socle/BandeauNuit";
 import Image from "next/image";
 import Link from "next/link";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
-import { Section, type FondSection } from "@/components/pages-2027/socle/Section";
+import type { FondSection } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 import type { TexteAccent } from "@/components/pages-2027/socle/texte";
 import { UnsplashCreditTexte } from "@/components/media/UnsplashCredit";
@@ -414,18 +415,15 @@ export function AppelFinal2027({
   titre?: TexteAccent;
 }) {
   return (
-    <Section fond="mocha" id="appel-final" etiquette="t-final">
-      <Titre niveau={2} texte={titre} id="t-final" large />
-      <p className="p27-micro">
-        Un échange, en visio ou par téléphone, gratuit et sans engagement.
-      </p>
-      <div className="bl-act">
-        <BoutonAppel depuis={depuis} />
-        <Link className="bl-lien" href="/fr/journee-ia" prefetch={false}>
-          Voir la Journée IA
-        </Link>
-      </div>
-    </Section>
+    <BandeauNuit
+      titre={titre}
+      appui="Un échange, en visio ou par téléphone, gratuit et sans engagement."
+    >
+      <BoutonAppel depuis={depuis} />
+      <Link href="/fr/journee-ia" prefetch={false}>
+        Voir la Journée IA
+      </Link>
+    </BandeauNuit>
   );
 }
 
