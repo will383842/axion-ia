@@ -92,6 +92,8 @@
 /* FAQ : la question repliable du socle ; ici, seulement la place du bloc. */
 .p27 .sc-pg .pub-faq .sc-faq{max-width:900px;margin-top:var(--s-5)}
 .p27 .sc-pg .pub-faq .p27-faq{gap:12px}
+/* L'anneau de focus se dessine sur la carte claire de la question : le safran de la section mocha y restait sous 3:1. */
+.p27 .sc-pg .pub-faq .p27-faq summary:focus-visible{outline-color:var(--color-terracotta)}
 @media(min-width:1100px){
 .p27 .sc-pg .pub-faq{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);column-gap:var(--s-8);align-items:start}
 .p27 .sc-pg .pub-faq .sc-faq{margin-top:0}

@@ -68,13 +68,6 @@ describe("pages qui finissent par « Nous écrire » (aide, légales, Presse)", 
 });
 
 describe("encadré de fin marqué sur les pages 2027", () => {
-  it.each([["gr-nuit", `${PAGES}/glossaire/_v2027/commun.tsx`]])(
-    "le marqueur `.%s` désigne un encadré final existant",
-    (classe, fichier) => {
-      expect(lire(fichier)).toContain(`className="${classe}"`);
-    },
-  );
-
   // Le bandeau de nuit commun porte le marqueur `.p27-nuit` (liste ci-dessus) : il doit contenir le bouton d'appel.
   it.each([
     ["public", `${PAGES}/pour/[public]/_v2027/CorpsPour.tsx`],
@@ -90,9 +83,6 @@ describe("encadré de fin marqué sur les pages 2027", () => {
     const section = lire("src/components/pages-2027/socle/Section.tsx");
     expect(section).toContain("appelFinal = false");
     expect(section).toContain('data-appel-final={appelFinal ? "" : undefined}');
-    const commun = lire(`${PAGES}/actualites/_v2027/commun.tsx`);
-    expect(commun).toContain("sansCartePied = false");
-    expect(commun).toContain("appelFinal={sansCartePied}");
   });
 
   it.each([
@@ -108,13 +98,26 @@ describe("encadré de fin marqué sur les pages 2027", () => {
     expect(lire("src/components/pages-2027/socle/BandeauNuit.tsx")).toContain('"p27-nuit"');
   });
 
+  // Lot 4 (harmonie) : ces appels finals sont le bandeau commun, classe `.p27-nuit` (dans la liste ci-dessus).
   it.each([
-    ["actualités", "actualites/_v2027/Corps.tsx"],
-    ["connaissances", "connaissances/_v2027/CorpsListe.tsx"],
-  ])("%s (liste) : l'appel final commun", (_page, fichier) => {
-    const appels = balises(lire(`${PAGES}/${fichier}`), "AppelFinal2027");
-    expect(appels).toHaveLength(1);
-    expect(appels[0]).toMatch(/\ssansCartePied\b/);
+    ["actualités et connaissances", "actualites/_v2027/commun.tsx"],
+    ["blog, rubrique et facette", "blog/_v2027/commun.tsx"],
+    ["blog, hub et article", "blog/_v2027/nv.tsx"],
+    ["FAQ", "faq/_v2027/commun.tsx"],
+    ["glossaire et ressources", "glossaire/_v2027/commun.tsx"],
+    ["baromètre", "ressources/_v2027/final-2027.tsx"],
+    ["connaissances (pages suivantes)", "connaissances/page/[num]/_v2027/Corps.tsx"],
+    ["charte éditoriale", "charte-editoriale/_v2027/Corps.tsx"],
+    ["simulateur", "roi/_v2027/Corps.tsx"],
+    ["tarifs", "tarifs/_v2027/Corps.tsx"],
+  ])("%s : l'appel final est le bandeau commun", (_page, fichier) => {
+    const source = lire(`${PAGES}/${fichier}`);
+    expect(source).toMatch(/<BandeauNuit\b/);
+    expect(source).toContain("<BoutonAppel");
+  });
+
+  it("le bandeau commun porte la classe `p27-nuit`", () => {
+    expect(lire("src/components/pages-2027/socle/BandeauNuit.tsx")).toContain('"p27-nuit"');
   });
 
   it("sites web : le bandeau de fin, jamais le héros", () => {

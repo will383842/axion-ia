@@ -31,12 +31,6 @@
 .p27 .tete{display:flex;flex-direction:column;gap:var(--s-5);margin-bottom:var(--s-7)}
 .p27 .tete .st{color:var(--color-fg-soft)}
 .p27 .encre .tete .st{color:var(--color-hm-ivoire-doux)}
-.p27 .btn-p{display:inline-flex;align-items:center;gap:10px;min-height:56px;padding:0 28px;border-radius:999px;background:var(--color-terracotta);color:var(--color-paper);font:800 1.0625rem/1 var(--font-sans);text-decoration:none;box-shadow:0 10px 24px -10px color-mix(in srgb,var(--color-terracotta) 55%,transparent);transition:background .18s var(--ease),transform .18s var(--ease)}
-.p27 .btn-p svg{width:20px;height:20px;transition:transform .18s var(--ease)}
-.p27 .btn-p:hover{background:var(--color-terracotta-deep)}
-.p27 .btn-p:hover svg{transform:translateX(4px)}
-.p27 .btn-p.clair{background:var(--color-mocha-fg);color:var(--color-terracotta-deep);box-shadow:0 10px 24px -12px color-mix(in srgb,var(--color-ink) 50%,transparent)}
-.p27 .btn-p.clair:hover{background:var(--color-paper)}
 .p27 .lien-f{font-weight:700;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 .p27 .lien-fl{display:inline-flex;align-items:center;gap:8px;font:700 1rem/1.3 var(--font-sans);color:var(--color-terracotta);text-decoration:none;min-height:44px}
 .p27 .lien-fl:hover{text-decoration:underline;text-underline-offset:4px}
