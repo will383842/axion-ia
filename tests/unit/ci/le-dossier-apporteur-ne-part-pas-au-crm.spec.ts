@@ -120,6 +120,19 @@ describe("le tunnel apporteur n'envoie rien lui-même au CRM (ADR 0051)", () => 
       "ces fichiers envoient au CRM depuis le tunnel ; seul le worker le fait (ADR 0051 § m) :",
     ).toEqual([]);
   });
+  it("dans crm-sync, seuls le rapprochement et les lecteurs du réseau connaissent un dossier apporteur", () => {
+    const TUNNEL = /["'`]@\/(?:lib|features)\/commercial-application\/[^"'`]*["'`]/;
+    const lecteurs = sources("src/server/crm-sync")
+      .map((f) => f.split(path.sep).join("/"))
+      .filter((f) => TUNNEL.test(readFileSync(path.join(RACINE, f), "utf8")));
+    expect(lecteurs.sort()).toEqual([
+      "src/server/crm-sync/instantane-etape.ts",
+      "src/server/crm-sync/reconcile.ts",
+      "src/server/crm-sync/reseau-avant-contrat.ts",
+      "src/server/crm-sync/reseau-candidat.ts",
+    ]);
+  });
+
   // ── 2026-09-21 — la doctrine « jamais de NOT: » devient EXÉCUTABLE ───────
   //
   // `est-apporteur.ts` interdit, en commentaire, d'écrire

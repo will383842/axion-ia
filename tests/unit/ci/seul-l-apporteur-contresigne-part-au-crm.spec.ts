@@ -35,6 +35,9 @@ const SIGNATURE = "src/server/crm-sync/reseau-signature.ts";
 const AVANT_CONTRAT = "src/server/crm-sync/reseau-avant-contrat.ts";
 const ETAPE = "src/server/crm-sync/instantane-etape.ts";
 const ACTIFS = "src/server/crm-sync/apporteurs-actifs-connus.ts";
+const CANDIDAT = "src/server/crm-sync/reseau-candidat.ts";
+const REMPLACEMENT = "src/server/crm-sync/reseau-remplacement.ts";
+const WORKER = "src/server/queue/workers/crm-sync-worker.ts";
 
 /** Toute spécification de module : `from`, `import "…"`, `import("…")`, `require("…")`. */
 const importe = (nom: string) =>
@@ -45,6 +48,7 @@ const importe = (nom: string) =>
 const AVANT_CONTRAT_IMPORTE = importe("reseau-avant-contrat(?:\\.[jt]s)?");
 const ETAPE_IMPORTEE = importe("instantane-etape(?:\\.[jt]s)?");
 const ACTIFS_IMPORTE = importe("apporteurs-actifs-connus(?:\\.[jt]s)?");
+const CANDIDAT_IMPORTE = importe("reseau-candidat(?:\\.[jt]s)?");
 /** Ce qu'un corps élargi ne porte jamais. */
 const JAMAIS_DANS_UNE_ETAPE =
   /\b\w*(?:telephone|adresse|siren|siret|iban|montant|commission|besoin|note|offre)\w*\s*:/i;
@@ -361,11 +365,13 @@ describe("qui part au CRM, et par quel fichier", () => {
     expect(sources("src/features/apporteurs-reseau").filter((f) => CRM.test(lire(f)))).toEqual([]);
   });
 
-  it("un dossier avant contrat : un seul lecteur, un seul appelant, éteint par défaut", () => {
-    expect(tous.filter((f) => AVANT_CONTRAT_IMPORTE.test(lire(f)))).toEqual([EMETTEUR]);
-    // Le corps élargi : l'émetteur, le lecteur (le type) et la copie RGPD (la marque de suivi).
+  it("un dossier avant contrat : deux lecteurs fermés, éteints par défaut", () => {
+    expect(tous.filter((f) => AVANT_CONTRAT_IMPORTE.test(lire(f))).sort()).toEqual(
+      [EMETTEUR, CANDIDAT].sort(),
+    );
+    // Le corps élargi : les émetteurs, le lecteur (le type) et la copie RGPD (la marque de suivi).
     expect(tous.filter((f) => ETAPE_IMPORTEE.test(lire(f))).sort()).toEqual(
-      ["src/lib/rgpd-reseau-apporteur.ts", EMETTEUR, AVANT_CONTRAT].sort(),
+      ["src/lib/rgpd-reseau-apporteur.ts", EMETTEUR, AVANT_CONTRAT, CANDIDAT].sort(),
     );
     const code = sansCommentaires(lire(AVANT_CONTRAT));
     expect(code).toMatch(/signeParSocieteAt\s*:\s*null/);
@@ -376,6 +382,23 @@ describe("qui part au CRM, et par quel fichier", () => {
     expect(code).not.toMatch(SQL_BRUT);
     expect([...code.matchAll(ECRITURE)]).toEqual([]);
     expect(code).not.toMatch(OUTBOX);
+  });
+
+  it("les prospects : une seule table écrite, référence au hasard, jamais une candidature à un emploi", () => {
+    expect(tous.filter((f) => CANDIDAT_IMPORTE.test(lire(f)))).toEqual([WORKER]);
+    const code = sansCommentaires(lire(CANDIDAT));
+    expect(code).toMatch(/\bisCrmSyncReseauCandidatsEnabled\(/);
+    expect(code).toMatch(/\bORIGINE_CANDIDATURE_OFFRE\b/);
+    expect(code).toMatch(/\bficheDeTestProbable\(/);
+    expect(code).not.toMatch(/\bjobApplication\b/);
+    expect(code).not.toMatch(OUTBOX);
+    expect(code).not.toMatch(SQL_BRUT);
+    expect(code).not.toMatch(/\.\s*delete(?:Many)?\s*\(/);
+    for (const f of [CANDIDAT, REMPLACEMENT])
+      expect(
+        [...new Set([...sansCommentaires(lire(f)).matchAll(ECRITURE)].map((m) => m[1]))],
+        f,
+      ).toEqual(["crmReseauCandidatSynchro"]);
   });
 
   it("le corps élargi : clés fermées, ni coordonnée, ni argent, ni réponse au dossier", () => {

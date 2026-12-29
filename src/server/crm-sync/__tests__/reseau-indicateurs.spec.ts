@@ -44,6 +44,7 @@ const h = vi.hoisted(() => {
     apporteurChangementEmail: {
       findMany: vi.fn(async (a: Ligne) => lire(etat.changements, a, "apporteurId")),
     },
+    empreinteInterdite: { findMany: vi.fn(async () => []) },
     emailOpposition: {
       findMany: vi.fn(async (a: Ligne) => lire(etat.oppositions, a, "emailHash")),
     },
@@ -377,6 +378,12 @@ describe("qui est envoyé", () => {
     await passage();
     expect(fetchMock).not.toHaveBeenCalled();
     expect(h.calculer).not.toHaveBeenCalled();
+  });
+
+  it("fiche accusée AVANT la contresignature : le CRM la croit « en attente », rien", async () => {
+    suivi(1)["emisLe"] = new Date("2026-03-01T10:00:00Z");
+    await passage();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("écarté (demande d'effacement) : rien", async () => {

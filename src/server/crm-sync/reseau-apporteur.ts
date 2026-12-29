@@ -18,6 +18,9 @@
  * ÉTAPES (ADR 0051 § m, éteint par défaut, commandé par les empreintes) : contrat envoyé, contrat
  * signé, et l'étape des contresignés (`reseau-avant-contrat.ts`). Éteint : rien ne change.
  *
+ * PROSPECTS (réglage à part) : le premier message d'un apporteur qui avait une fiche candidat
+ * porte `remplace_ref` (`reseau-remplacement.ts`). La fiche candidat part par `reseau-candidat.ts`.
+ *
  * Ne lève JAMAIS. Journal et alertes : compteurs et codes seulement, jamais le corps envoyé,
  * un identifiant d'apporteur ni le secret.
  */
@@ -27,9 +30,15 @@ import {
   idsDossiersEssai,
 } from "@/features/apporteurs-reseau/dossiers-essai-lecture";
 import { prisma } from "@/lib/prisma";
+import { empreinteFiche } from "@/lib/security/empreinte-fiche";
 
 import { alertCrmSync } from "./alerts";
-import { configReseau, isCrmSyncReseauEnabled, type ConfigReseau } from "./config";
+import {
+  configReseau,
+  isCrmSyncReseauCandidatsEnabled,
+  isCrmSyncReseauEnabled,
+  type ConfigReseau,
+} from "./config";
 import {
   SELECT_APPORTEUR,
   SELECT_RESILIATION,
@@ -49,6 +58,14 @@ import {
   type Connu,
   type Verdict,
 } from "./reseau-avant-contrat";
+import {
+  annulerTentative,
+  avecRemplacement,
+  lireRemplacements,
+  noterRemplacement,
+  noterTentative,
+  type Remplacement,
+} from "./reseau-remplacement";
 import { cleIdempotence, entetesReseau } from "./reseau-signature";
 
 export const PLAFOND_ENVOIS = 50;
@@ -105,11 +122,11 @@ interface AEnvoyer {
   retrait: boolean;
 }
 
-type Issue =
+export type Issue =
   | { genre: "acquitte"; code: string }
   | { genre: "ignore"; code: string }
   | { genre: "refus"; code: "422" }
-  | { genre: "conflit"; code: "409" }
+  | { genre: "conflit"; code: "409"; nouvelleConnue?: boolean }
   | { genre: "canal"; code: string };
 
 /** Lit au plus `TAILLE_REPONSE_MAX` octets ; au-delà, `null`. */
@@ -131,7 +148,7 @@ export async function lireBorne(reponse: Response): Promise<string | null> {
   return Buffer.concat(morceaux).toString("utf8");
 }
 
-async function envoyer(config: ConfigReseau, id: string, corps: string): Promise<Issue> {
+export async function envoyer(config: ConfigReseau, id: string, corps: string): Promise<Issue> {
   try {
     const reponse = await fetch(config.url, {
       method: "POST",
@@ -149,10 +166,16 @@ async function envoyer(config: ConfigReseau, id: string, corps: string): Promise
       },
       body: corps,
     });
+    if (reponse.status === 409) {
+      // Deux 409 : clé d'idempotence réutilisée, ou nouvelle référence déjà connue.
+      const corps409 = await lireBorne(reponse).catch(() => null);
+      return corps409?.includes('"nouvelle_reference_deja_connue"')
+        ? { genre: "conflit", code: "409", nouvelleConnue: true }
+        : { genre: "conflit", code: "409" };
+    }
     if (reponse.status !== 200) {
       await reponse.body?.cancel().catch(() => undefined);
       if (reponse.status === 422) return { genre: "refus", code: "422" };
-      if (reponse.status === 409) return { genre: "conflit", code: "409" };
       return { genre: "canal", code: String(reponse.status) };
     }
     const texte = await lireBorne(reponse);
@@ -172,7 +195,7 @@ async function envoyer(config: ConfigReseau, id: string, corps: string): Promise
  * Un autre passage, commencé en même temps ou après, a déjà émis pour cette ligne : ce que ce
  * passage a lu est peut-être périmé. Elle sera reprise au passage suivant.
  */
-function emiseDepuis(suivi: Suivi | undefined, maintenant: Date): boolean {
+export function emiseDepuis(suivi: { emisLe: Date | null } | undefined, maintenant: Date): boolean {
   return !!suivi?.emisLe && suivi.emisLe.getTime() >= maintenant.getTime();
 }
 
@@ -196,7 +219,21 @@ async function noter(id: string, data: Record<string, unknown>): Promise<void> {
   await prisma.crmReseauSynchro.update({ where: { apporteurId: id }, data });
 }
 
-function aEnvoyer(item: AEnvoyer, maintenant: Date): boolean {
+export function aEnvoyer(
+  item: {
+    empreinte: string;
+    retrait: boolean;
+    suivi:
+      | {
+          empreinte: string | null;
+          acquitteLe: Date | null;
+          empreinteRefusee: string | null;
+          refuseLe: Date | null;
+        }
+      | undefined;
+  },
+  maintenant: Date,
+): boolean {
   const s = item.suivi;
   if (!s) return true;
   if (
@@ -268,14 +305,16 @@ export class OppositionsIllisibles extends Error {}
 
 /**
  * Parmi `ids`, les apporteurs qui ont demandé l'effacement : marque posée sur leur adresse
- * actuelle ou sur une adresse quittée par un changement CONFIRMÉ. Les empreintes ne sortent
- * jamais d'ici.
+ * actuelle ou sur une adresse quittée par un changement CONFIRMÉ ; trace d'effacement non levée
+ * (`empreintes_interdites` : l'effacement d'un dossier conservé ne pose que celle-là) ; fiche
+ * neutralisée (`effaceLe` : son adresse est remplacée, rien ne se retrouve plus par elle).
+ * Les empreintes ne sortent jamais d'ici.
  */
 export async function lireEcartes(ids: string[]): Promise<Set<string>> {
   try {
     const fiches = await prisma.apporteurReseau.findMany({
       where: { id: { in: ids } },
-      select: { id: true, emailHash: true },
+      select: { id: true, emailHash: true, effaceLe: true },
     });
     const changements = await prisma.apporteurChangementEmail.findMany({
       where: { apporteurId: { in: ids }, statut: "confirmee" },
@@ -294,8 +333,22 @@ export async function lireEcartes(ids: string[]): Promise<Set<string>> {
       },
       select: { emailHash: true },
     });
+    const parFiche = fiches.map((f) => [empreinteFiche("ApporteurReseau", f.id), f.id] as const);
+    const effacees = await prisma.empreinteInterdite.findMany({
+      where: {
+        empreinte: { in: [...adresses, ...parFiche].map(([e]) => e) },
+        nature: "effacement",
+        leveeLe: null,
+      },
+      select: { empreinte: true },
+    });
     const empreintes = new Set(marquees.map((m) => m.emailHash));
-    return new Set(adresses.filter(([e]) => empreintes.has(e)).map(([, id]) => id));
+    const interdites = new Set(effacees.map((i) => i.empreinte));
+    return new Set([
+      ...fiches.filter((f) => f.effaceLe).map((f) => f.id),
+      ...adresses.filter(([e]) => empreintes.has(e) || interdites.has(e)).map(([, id]) => id),
+      ...parFiche.filter(([e]) => interdites.has(e)).map(([, id]) => id),
+    ]);
   } catch {
     throw new OppositionsIllisibles();
   }
@@ -514,7 +567,29 @@ export async function balayerReseauApporteurs(maintenant: Date): Promise<BilanRe
     const { file, anomalies } = await preparer(maintenant, config.secret);
     bilan.anomalies = anomalies;
 
-    for (let item of file.slice(0, PLAFOND_ENVOIS)) {
+    // Prospects allumés : le premier message d'un apporteur remplace sa fiche candidat. Lecture
+    // en échec : aucun apporteur concerné (jamais accusé) ne part, sinon la personne serait double.
+    const lot = file.slice(0, PLAFOND_ENVOIS);
+    let remplacements = new Map<string, Remplacement>();
+    let remplacementsIllisibles = false;
+    if (isCrmSyncReseauCandidatsEnabled()) {
+      try {
+        remplacements = await lireRemplacements(
+          lot.filter((i) => !i.suivi?.acquitteLe).map((i) => i.id),
+        );
+      } catch {
+        remplacementsIllisibles = true;
+        console.error("[crm-reseau] fiches candidats illisibles");
+        await alertCrmSync({
+          kind: "reseau_canal",
+          nature: "candidats_illisibles",
+          detail: "candidats_illisibles",
+        });
+      }
+    }
+
+    for (let item of lot) {
+      if (remplacementsIllisibles && !item.suivi?.acquitteLe) continue;
       // Corps élargi : opposition, effacement, essai et statut relus juste avant l'envoi.
       if (item.etape) {
         let v: Verdict | undefined;
@@ -539,14 +614,44 @@ export async function balayerReseauApporteurs(maintenant: Date): Promise<BilanRe
         if (!admis) continue;
       }
       const essai = new Date();
+      const remplacement = remplacements.get(item.id);
+      // Le CRM connaît déjà la personne par sa fiche candidat : marqué AVANT l'envoi, pour qu'une
+      // opposition ou un effacement ferme la fiche même si la réponse se perd.
+      const suivi = {
+        dernierEssaiLe: essai,
+        ...(remplacement?.accuse && !porteUneEmpreinte(item.suivi?.empreinte)
+          ? { empreinte: marquer(item.empreinte) }
+          : {}),
+      };
       await prisma.crmReseauSynchro.upsert({
         where: { apporteurId: item.id },
-        create: { apporteurId: item.id, dernierEssaiLe: essai },
-        update: { dernierEssaiLe: essai },
+        create: { apporteurId: item.id, ...suivi },
+        update: suivi,
       });
 
-      const issue = await envoyer(config, item.id, item.corps(maintenant));
+      const corps = item.corps(maintenant);
+      if (remplacement) await noterTentative(remplacement, essai);
+      let issue = await envoyer(
+        config,
+        item.id,
+        remplacement ? avecRemplacement(corps, remplacement.id) : corps,
+      );
       bilan.envoyes += 1;
+
+      if (remplacement) {
+        if (issue.genre === "conflit" && issue.nouvelleConnue) {
+          // La fiche apporteur existe. Un essai resté sans réponse avait donc réussi ; sinon la
+          // fiche candidat sera close par son passage.
+          if (remplacement.dejaTente) await noterRemplacement(remplacement, item.id, new Date());
+          else bilan.anomalies += 1;
+          issue = await envoyer(config, item.id, corps);
+        } else if (issue.genre === "acquitte") {
+          // Écrit AVANT l'accusé de l'apporteur : sinon l'ancienne référence serait close.
+          await noterRemplacement(remplacement, item.id, new Date());
+        } else if (issue.genre === "ignore" || issue.genre === "refus") {
+          await annulerTentative(remplacement);
+        }
+      }
 
       if (issue.genre === "acquitte") {
         // Compté AVANT l'écriture : le CRM a reçu le retrait même si la base lâche ensuite.
