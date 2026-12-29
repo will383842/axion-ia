@@ -190,15 +190,3 @@ describe("style B : le décor suit les données du serveur", () => {
     expect(await vue()).toContain('value="90000000100012"');
   });
 });
-
-describe("carte d'entreprise : le libellé ne doit jamais écraser le nom", () => {
-  it("le nom garde une largeur de base et le libellé passe à la ligne, aligné à droite", async () => {
-    const html = await vue();
-    const nom = html.match(/<span class="min-w-0 flex-1[^"]*"/g) ?? [];
-    expect(nom.length).toBeGreaterThan(0);
-    for (const n of nom) expect(n).toContain("sm:basis-48");
-    const libelles = html.match(/class="[^"]*shrink-0[^"]*sm:w-auto[^"]*"/g) ?? [];
-    expect(libelles).toHaveLength(nom.length);
-    for (const l of libelles) expect(l).toContain("sm:ml-auto");
-  });
-});

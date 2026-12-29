@@ -127,12 +127,12 @@ export function CarteEntreprise({
         data-fond={fond}
         className={`group rounded-2xl ${indisponible ? "text-fg-soft" : ""}`}
       >
-        <summary className="focus-visible:outline-terracotta flex min-h-[48px] cursor-pointer list-none flex-wrap items-start gap-x-3 rounded-2xl p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid sm:flex-nowrap [&::-webkit-details-marker]:hidden">
+        <summary className="focus-visible:outline-terracotta flex min-h-[48px] cursor-pointer list-none flex-wrap items-start gap-x-3 rounded-2xl p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid [&::-webkit-details-marker]:hidden">
           <Facade
             initiales={initiales(d.denomination)}
             ton={groupe === "protegees" ? "vert" : groupe === "suivre" ? "brique" : "neutre"}
           />
-          <span className="min-w-0 flex-1 sm:basis-48">
+          <span className="min-w-0 flex-1">
             <span className="block text-[18px] font-bold break-words">{d.denomination}</span>
             <span className="text-fg-soft mt-1 flex items-start gap-2 text-[18px] font-semibold">
               {forme ? (
@@ -174,7 +174,7 @@ export function CarteEntreprise({
               </span>
             ))}
           </span>
-          <span className="text-terracotta-deep inline-flex min-h-[48px] w-full shrink-0 items-center justify-end text-[18px] font-bold underline underline-offset-4 sm:ml-auto sm:w-auto">
+          <span className="text-terracotta-deep inline-flex min-h-[48px] w-full shrink-0 items-center justify-end text-[18px] font-bold underline underline-offset-4">
             {lienReservation ? T.voirLienEtDetail : T.voirDetail}
           </span>
         </summary>

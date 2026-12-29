@@ -72,7 +72,7 @@ export function ListeGroupee({
             {g.titre}
           </h2>
           <ul
-            className={`mt-3 grid items-start gap-3 p-0 ${g.cle === "protegees" ? "min-[900px]:grid-cols-2" : ""}`}
+            className={`mt-3 grid items-start gap-3 p-0 ${g.cle === "protegees" ? "min-[1200px]:grid-cols-2" : ""}`}
           >
             {g.cartes.map((d) => (
               <CarteEntreprise
