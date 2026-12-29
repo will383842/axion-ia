@@ -4,6 +4,9 @@
 
 import { notFound, redirect } from "next/navigation";
 import { auth } from "@/auth";
+import { AdminPageHeader, AdminPageShell } from "@/components/admin/ui";
+import { SansAccesCampagnes } from "@/features/console-contenus/campagnes/acces";
+import { peutLancerCampagne } from "@/features/console-contenus/campagnes/droit-lancer";
 import {
   cancelCampaign,
   getCampaign,
@@ -36,6 +39,15 @@ export default async function CampaignDetailPage({ params, searchParams }: PageP
   const { adminPrefix, id } = await params;
   const session = await auth();
   if (!session?.user) redirect(`/fr/${adminPrefix}/login`);
+
+  if (!peutLancerCampagne(session.user.role)) {
+    return (
+      <AdminPageShell>
+        <AdminPageHeader title="Campagne" />
+        <SansAccesCampagnes />
+      </AdminPageShell>
+    );
+  }
 
   const campaign = await getCampaign(id);
   if (!campaign) notFound();
