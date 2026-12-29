@@ -163,17 +163,6 @@ describe.skipIf(!jetable)("échéance selon le contrat, sur Postgres réel", () 
         statut: "due",
       },
     });
-    // Contrat sans les primes : la seule autofacture possible passe par l'accord de la personne.
-    await prisma.challengeMandatFacture.create({
-      data: {
-        apporteurId,
-        challengeId,
-        versionTexte: 1,
-        texte: "Accord d'essai",
-        texteSha256: "0".repeat(64),
-        canal: "espace_clic",
-      },
-    });
   }
 
   async function apporteur(version: string, avenantLe?: string): Promise<string> {
@@ -317,7 +306,6 @@ describe.skipIf(!jetable)("échéance selon le contrat, sur Postgres réel", () 
         await tx.$executeRaw`DELETE FROM apporteur_numeros_reserves WHERE apporteur_id::text = ${id}`;
       await tx.pieceAutofactureApporteur.deleteMany({ where });
       await tx.apporteurAvenant.deleteMany({ where });
-      await tx.challengeMandatFacture.deleteMany({ where: { challengeId: { in: challenges } } });
       await tx.challengePrime.deleteMany({ where: { challengeId: { in: challenges } } });
       await tx.challengeApporteur.deleteMany({ where: { id: { in: challenges } } });
       await tx.apporteurReseau.deleteMany({ where: { id: { in: apporteurs } } });

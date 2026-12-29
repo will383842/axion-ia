@@ -19,6 +19,7 @@ import { paiementsIntegrauxParFacture } from "./paiement-integral";
 import {
   ACTIVITE_PRIME_CHALLENGE,
   LIBELLE_PRIME_PAR_DEFAUT,
+  PREFIXE_PALIER_CHALLENGE,
   challengeIdDuPalier,
   estPrimeChallenge,
   facturesClientDesLignes,
@@ -1048,7 +1049,12 @@ async function accordDeLaPiece(
   const { dernierAccord, piecesSousAccord } = await import("./accord-facture-prime");
   if (!(await piecesSousAccord([numero])).has(numero)) return null;
   const ligne = await prisma.commissionApporteur.findFirst({
-    where: { apporteurId, autofactureNumero: numero },
+    // La ligne d'un avoir porte aussi ce numéro : seule celle de la prime nomme le challenge.
+    where: {
+      apporteurId,
+      autofactureNumero: numero,
+      palier: { startsWith: PREFIXE_PALIER_CHALLENGE },
+    },
     select: { palier: true },
   });
   const challengeId = challengeIdDuPalier(ligne?.palier);

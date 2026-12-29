@@ -54,6 +54,27 @@ const SELECTION = {
 /** Table pas encore migrée (fenêtre app/worker) : aucun accord ne peut exister. */
 const tableAbsente = (e: unknown): boolean => (e as { code?: unknown } | null)?.code === "P2021";
 
+/**
+ * La table est-elle en base ? Seule la PRÉSENCE est mémorisée (comme `piecesFigeesDisponible`). Dans une
+ * TRANSACTION, lire une table absente la fait échouer en entier, même si l'erreur est rattrapée : on
+ * demande donc d'abord, hors d'elle.
+ */
+let presence: { lu: number } | null = null;
+const RELIRE_MS = 10 * 60 * 1000;
+
+async function accordsDisponibles(): Promise<boolean> {
+  if (presence && Date.now() - presence.lu < RELIRE_MS) return true;
+  try {
+    await prisma.challengeMandatFacture.findFirst({ select: { id: true } });
+    presence = { lu: Date.now() };
+    return true;
+  } catch (e) {
+    if (!tableAbsente(e)) throw e;
+    presence = null;
+    return false;
+  }
+}
+
 /** L'accord ACTIF de cette prime, ou `null`. */
 export async function accordActif(
   db: Db,
@@ -68,6 +89,7 @@ export async function accordsActifs(
   db: Db,
   apporteurId: string,
 ): Promise<Map<string, AccordFacturePrime>> {
+  if (db !== prisma && !(await accordsDisponibles())) return new Map();
   try {
     const lus = await db.challengeMandatFacture.findMany({
       where: { apporteurId, retireLe: null },
@@ -131,9 +153,11 @@ export interface ClassementPrimes {
 }
 
 /**
- * Garde avant émission : une prime d'un contrat qui ne la prévoit pas n'est facturée qu'avec un accord
- * actif, même si aucun motif d'attente ne la retient. `null` : aucune ligne n'est concernée (aucune prime,
- * ou contrat qui les prévoit), et rien d'autre n'est lu. Contrats illisibles : tout est retenu.
+ * Garde avant émission, RÉGLAGE ALLUMÉ : une prime d'un contrat qui ne la prévoit pas n'est facturée
+ * qu'avec un accord actif, même si aucun motif d'attente ne la retient. Réglage éteint : comme avant ce
+ * lot, seul le motif retient une prime ; un accord déjà donné reste suivi. `null` : aucune ligne n'est
+ * concernée (aucune prime, contrat qui les prévoit, ou réglage éteint sans accord). Contrats illisibles :
+ * tout est retenu, sauf réglage éteint sans accord.
  */
 export async function classerPrimesDues(
   apporteur: { id: string; signatureApporteur: unknown },
@@ -145,18 +169,17 @@ export async function classerPrimesDues(
     return challengeId ? [{ id: l.id, challengeId }] : [];
   });
   if (primes.length === 0) return null;
+  const garde = accordFacturePrimeActif();
+  const accords = await accordsActifs(prisma, apporteur.id);
+  if (!garde && !primes.some((p) => accords.has(p.challengeId))) return null;
   const couverts = await apporteursCouvertsParLesPrimes([apporteur], maintenant);
   if (couverts?.has(apporteur.id)) return null;
-  const accords =
-    couverts === null
-      ? new Map<string, AccordFacturePrime>()
-      : await accordsActifs(prisma, apporteur.id);
   const parChallenge = new Map<string, { accord: AccordFacturePrime; ids: string[] }>();
   const sansMandat: string[] = [];
   for (const p of primes) {
     const accord = accords.get(p.challengeId);
-    if (!accord) {
-      sansMandat.push(p.id);
+    if (!accord || couverts === null) {
+      if (garde || accord) sansMandat.push(p.id);
       continue;
     }
     const lot = parChallenge.get(p.challengeId) ?? { accord, ids: [] };

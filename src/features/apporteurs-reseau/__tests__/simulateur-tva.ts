@@ -227,6 +227,7 @@ export const prisma = {
       return { count: cibles.length };
     },
   },
+  challengeMandatFacture: { findMany: async () => [] },
   pieceAutofactureApporteur: {
     findFirst: async () => {
       tableAbsente();

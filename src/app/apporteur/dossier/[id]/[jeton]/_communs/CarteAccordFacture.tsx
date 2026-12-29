@@ -58,7 +58,7 @@ export function CartesAccordFacture({
           data-accord={d.etat}
           className="bg-paper border-terracotta text-fg rounded-2xl border-2 p-5 text-[18px] leading-relaxed"
         >
-          {d.etat === "a_donner" && d.montantHtCents !== null ? (
+          {d.montantHtCents !== null ? (
             <h2 className="text-[24px] leading-tight font-extrabold">
               {T.titre(euros(d.montantHtCents))}
             </h2>

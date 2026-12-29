@@ -41,11 +41,6 @@ vi.mock("@/lib/prisma", async () => {
     },
   };
 });
-// Ces primes sont celles d'un contrat qui les prévoit : sans lui ni accord, rien n'est facturé.
-vi.mock("../primes-contrat-en-vigueur", () => ({
-  apporteursCouvertsParLesPrimes: async (a: ReadonlyArray<{ id: string }>) =>
-    new Set(a.map((x) => x.id)),
-}));
 vi.mock("../annuaire", () => ({
   lireEntrepriseParSiren: vi.fn(async (siren: string) => ({
     ok: true,

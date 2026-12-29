@@ -47,6 +47,8 @@ describe("carte de l'accord", () => {
   ])("accord donné, attente %s : la phrase juste, plus de bouton", (attente, phrase) => {
     const h = rendre({ etat: "donne", donneLe: new Date("2027-01-12T10:00:00Z"), attente });
     expect(h).toContain("Vous avez donné votre accord le 12 janvier 2027.");
+    // La somme reste lisible : la ligne « à venir » disparaît jusqu'à la facture.
+    expect(h).toContain("Votre prime : 713 € hors taxes");
     expect(h).toContain(phrase);
     expect(h).not.toContain("<form");
   });

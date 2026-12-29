@@ -12,6 +12,7 @@
 "use server";
 
 import * as Sentry from "@sentry/nextjs";
+import { revalidatePath } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 
 import { donnerAccord } from "@/features/apporteurs-reseau/accord-facture-prime";
@@ -77,5 +78,7 @@ export async function autoriserFactureDePrimeAction(fd: FormData): Promise<void>
     );
     issue = "?accord=panne";
   }
+  // Même adresse, seule l'ancre change : sans cela, le navigateur garderait la carte d'avant le clic.
+  revalidatePath(retour);
   redirect(`${retour}${issue}#accord`);
 }

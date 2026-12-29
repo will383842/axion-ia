@@ -105,6 +105,9 @@ describe.skipIf(!jetable)("accord pour faire la facture d'une prime", () => {
     await prisma.$transaction(async (tx) => {
       await tx.$executeRaw`SET LOCAL session_replication_role = replica`;
       await tx.challengeMandatFacture.deleteMany({ where: { challengeId } });
+      // Sans ce ménage, un second passage sur la même base reprendrait ces numéros et serait refusé.
+      for (const id of personnes)
+        await tx.$executeRaw`DELETE FROM apporteur_numeros_reserves WHERE apporteur_id::text = ${id}`;
       await tx.pieceAutofactureApporteur.deleteMany({ where: { apporteurId: { in: personnes } } });
       await tx.challengePrime.deleteMany({ where: { challengeId } });
       await tx.challengeApporteur.deleteMany({ where: { id: challengeId } });
@@ -326,5 +329,103 @@ describe.skipIf(!jetable)("accord pour faire la facture d'une prime", () => {
       "a_donner",
     ]);
     expect((await accord.lireDemandesAccord(a, maintenant)).map((d) => d.etat)).toEqual(["donne"]);
+  });
+
+  it("réglage éteint : une prime sans motif part comme avant ce lot, et un accord déjà donné reste suivi", async () => {
+    const sans = await personne();
+    await prime(sans, 7_000, null);
+    const avec = await personne();
+    await prime(avec);
+    expect((await clic(avec)).ok).toBe(true);
+    vi.stubEnv("APPORTEUR_PRIMES_ACCORD_FACTURE_ENABLED", "false");
+    try {
+      expect((await facturation.facturerApporteur(sans, maintenant)).ok).toBe(true);
+      expect((await facturation.facturerApporteur(avec, maintenant)).ok).toBe(true);
+      expect(await clic(sans)).toEqual({ ok: false, code: "indisponible" });
+    } finally {
+      vi.stubEnv("APPORTEUR_PRIMES_ACCORD_FACTURE_ENABLED", "true");
+    }
+    expect((await piecesDe(sans)).map((p) => p.origine)).toEqual(["emission"]);
+    expect((await piecesDe(avec)).map((p) => p.origine)).toEqual(["accord_prime"]);
+  });
+
+  it("avoir d'une prime facturée sous accord : il cite l'accord, jamais l'annexe du contrat", async () => {
+    const { retenir } = await import("@/features/apporteurs-reseau/manquement");
+    const a = await personne();
+    const id = await prime(a);
+    await clic(a);
+    await facturation.facturerApporteur(a, maintenant);
+    const l = await ligne(id);
+    const r = await retenir(
+      {
+        id,
+        apporteurId: a,
+        statut: "due",
+        montantCents: l.montantCents,
+        autofactureNumero: l.autofactureNumero,
+        autofactureEmiseAt: l.autofactureEmiseAt,
+        parrainage: false,
+        presentationId: null,
+        factureId: l.factureId,
+      } as unknown as Parameters<typeof retenir>[0],
+      "essai",
+      maintenant,
+    );
+    expect(r.ok).toBe(true);
+    expect(h.pieces.at(-1)!["mandatReference"]).toContain("pour la prime du challenge");
+    // La ligne de l'avoir porte le même numéro : lue la première, elle ferait citer le contrat.
+    await prisma.commissionApporteur.update({ where: { id }, data: { regleAppliquee: "essai" } });
+    const { genererPdfAutofacture } = await import("@/features/apporteurs-reseau/commissions");
+    const repriseId = (
+      await prisma.commissionApporteur.findFirstOrThrow({
+        where: { apporteurId: a, avoirNumero: r.numero! },
+      })
+    ).id;
+    await genererPdfAutofacture({
+      apporteurId: a,
+      numero: r.numero!,
+      periodeLibelle: "essai",
+      commissionIds: [repriseId],
+      totalCents: 7_000,
+      maintenant,
+      avoir: {
+        factureInitiale: l.autofactureNumero!,
+        dateFactureInitiale: null,
+        imputation: "essai",
+      },
+    });
+    expect(h.pieces.at(-1)!["mandatReference"]).toContain("pour la prime du challenge");
+  });
+
+  it("entreprise fermée entre l'accord et la facture : rien n'est émis ; accord retiré, la personne facture", async () => {
+    const a = await personne();
+    const id = await prime(a);
+    await clic(a);
+    h.active = false;
+    facturation.oublierCacheRegistre();
+    try {
+      expect((await facturation.facturerApporteur(a, maintenant)).ok).toBe(false);
+      expect((await accord.lireDemandesAccord(a, maintenant))[0]).toMatchObject({
+        etat: "donne",
+        attente: "ferme",
+      });
+      const retrait = {
+        apporteurId: a,
+        challengeId,
+        motif: "activite_cessee",
+        par: "adm",
+      } as const;
+      // Deux administrateurs : un seul retrait.
+      const deux = await Promise.all([
+        accord.retirerAccord(retrait),
+        accord.retirerAccord(retrait),
+      ]);
+      expect(deux.map((r) => r.ok).sort()).toEqual([false, true]);
+    } finally {
+      h.active = true;
+      facturation.oublierCacheRegistre();
+    }
+    expect((await ligne(id)).autofactureAttenteMotif).toBe(MOTIF);
+    expect(await piecesDe(a)).toEqual([]);
   });
 });
