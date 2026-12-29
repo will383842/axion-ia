@@ -358,7 +358,7 @@
     },
     {
       "question": "Un visiteur en matériel dentaire peut-il présenter des cabinets ?",
-      "reponse": "Oui, avec un SIREN actif et un contrat signé. Salarié, demandez l'accord de votre employeur et ne présentez aucun cabinet que vous connaissez par son activité.",
+      "reponse": "Oui, vos visites vous font connaître les cabinets ; il vous faut un SIREN actif et un contrat signé. Salarié, demandez l'accord de votre employeur et ne présentez aucun cabinet que vous connaissez par son activité.",
       "sources": [
         {
           "type": "plan12A",

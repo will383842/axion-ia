@@ -10,7 +10,7 @@
   "misAJour": "2026-12-29",
   "illustration": {
     "nom": "deux-cartes",
-    "mots": ["Mandat", "Signalement"],
+    "mots": ["Signalement", "Mandat"],
     "taille": "pme"
   },
   "sections": [
@@ -396,6 +396,10 @@
     }
   ],
   "liens": [
+    {
+      "type": "page",
+      "slug": "vrp-ou-apporteur-d-affaires"
+    },
     {
       "type": "page",
       "slug": "vdi-ou-apporteur-d-affaires"

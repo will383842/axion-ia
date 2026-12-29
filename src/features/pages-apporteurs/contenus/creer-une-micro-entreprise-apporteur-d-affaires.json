@@ -361,6 +361,14 @@
   "liens": [
     {
       "type": "page",
+      "slug": "code-ape-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "demandeur-d-emploi-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
       "slug": "siren-apporteur-d-affaires"
     },
     {

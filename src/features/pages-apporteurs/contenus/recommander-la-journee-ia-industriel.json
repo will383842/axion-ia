@@ -144,8 +144,8 @@
     },
     {
       "id": "eviter",
-      "intertitre": "Que vaut-il mieux ne pas dire à l'usine ?",
-      "accent": "pas",
+      "intertitre": "Comment bien choisir vos mots ?",
+      "accent": "mots",
       "fond": "ivoire",
       "bloc": {
         "type": "coches",
@@ -299,7 +299,7 @@
     },
     {
       "question": "Un consultant qualité peut-il apporter des industriels à Axion-IA.com ?",
-      "reponse": "Oui, avec un SIREN actif et un contrat signé. Obtenez l'accord du dirigeant et tenez votre mission en cours à l'écart de la recommandation.",
+      "reponse": "Oui, un consultant qualité peut présenter les usines qu'il connaît, avec un SIREN actif et un contrat signé. Obtenez l'accord du dirigeant et tenez votre mission en cours à l'écart de la recommandation.",
       "sources": [
         {
           "type": "plan12A",

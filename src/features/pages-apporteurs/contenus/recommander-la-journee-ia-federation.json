@@ -466,7 +466,7 @@
     },
     {
       "question": "Peut-on devenir apporteur quand on travaille avec plusieurs syndicats professionnels ?",
-      "reponse": "Oui, avec un SIREN actif et un contrat signé. Aucune exclusivité n'est demandée ; vous gardez votre activité de conseil ou de service.",
+      "reponse": "Oui, travailler avec plusieurs syndicats ne l'empêche pas : il faut un SIREN actif et un contrat signé. Aucune exclusivité n'est demandée ; vous gardez votre activité de conseil ou de service.",
       "sources": [
         {
           "type": "plan12A",
@@ -480,6 +480,10 @@
     }
   ],
   "liens": [
+    {
+      "type": "page",
+      "slug": "recommander-la-journee-ia-cooperative-agricole"
+    },
     {
       "type": "cas",
       "id": "OR-02"

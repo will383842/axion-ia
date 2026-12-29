@@ -10,7 +10,7 @@
   "misAJour": "2026-12-29",
   "illustration": {
     "nom": "balance",
-    "mots": ["Vente à domicile", "Apport d'affaires"],
+    "mots": ["Apport d'affaires", "Vente à domicile"],
     "taille": "pme"
   },
   "sections": [
@@ -19,7 +19,7 @@
       "intertitre": "Sur quels critères comparer les deux activités ?",
       "accent": "critères",
       "fond": "ivoire",
-      "chapo": "La colonne de droite résume la fiche publique citée plus bas. Votre contrat peut préciser ces points.",
+      "chapo": "Les lignes « Vendeur à domicile indépendant » résument la fiche publique citée plus bas. Votre contrat peut préciser ces points.",
       "bloc": {
         "type": "tableau",
         "sources": [

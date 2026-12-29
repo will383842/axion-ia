@@ -1,7 +1,7 @@
 {
   "slug": "recommander-la-journee-ia-entreprise-de-nettoyage",
   "titre": "Apporteur d'affaires : La Journée IA et le nettoyage",
-  "description": "Factures bloquées, rejets sur les marchés publics, échéances oubliées, renforts mal répartis : de quoi parler de La Journée IA à un dirigeant de la propreté.",
+  "description": "Factures bloquées, marchés publics, échéances oubliées, renforts mal répartis : de quoi parler de La Journée IA à un dirigeant de la propreté.",
   "h1": "Présenter La Journée IA à une entreprise de nettoyage",
   "h1Accent": "nettoyage",
   "accroche": "Ils font briller les bureaux des autres. Éclairez le leur.",
@@ -387,7 +387,7 @@
     },
     {
       "question": "Un fournisseur de produits d'entretien peut-il recommander ses clients ?",
-      "reponse": "Oui, avec un SIREN actif et un contrat signé. Demandez l'accord de chaque dirigeant et gardez cette démarche distincte de vos ventes.",
+      "reponse": "Oui, un fournisseur peut présenter ses clients s'il a un SIREN actif et un contrat signé. Demandez l'accord de chaque dirigeant et gardez cette démarche distincte de vos ventes.",
       "sources": [
         {
           "type": "plan12A",

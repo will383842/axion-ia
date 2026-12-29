@@ -10,7 +10,7 @@
   "fil": "Salarié ou apporteur",
   "illustration": {
     "nom": "balance",
-    "mots": ["Poste salarié", "Activité indépendante"],
+    "mots": ["Activité indépendante", "Poste salarié"],
     "taille": "pme"
   },
   "sections": [
@@ -19,7 +19,7 @@
       "intertitre": "Qu'est-ce qui sépare les deux cadres ?",
       "accent": "sépare",
       "fond": "ivoire",
-      "chapo": "La colonne de droite décrit le cas courant : votre contrat de travail peut prévoir autre chose.",
+      "chapo": "Les lignes « Commercial salarié » décrivent le cas courant : votre contrat de travail peut prévoir autre chose.",
       "bloc": {
         "type": "tableau",
         "sources": [
@@ -337,6 +337,10 @@
     }
   ],
   "liens": [
+    {
+      "type": "page",
+      "slug": "vrp-ou-apporteur-d-affaires"
+    },
     {
       "type": "page",
       "slug": "salarie-apporteur-d-affaires"

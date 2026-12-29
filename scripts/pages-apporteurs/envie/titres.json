@@ -4,11 +4,11 @@
     "description": "À titre indicatif, selon le contrat : {{commission}} HT par Journée IA payée et {{taux}} des frais de mise en service payés. Calcul, exemples et challenges."
   },
   "offre-apporteur-d-affaires-independant": {
-    "title": "Offre d'apporteur d'affaires indépendant, partout en France",
+    "title": "Offre d'apporteur d'affaires indépendant, à la commission",
     "description": "Offre aux indépendants, sans frais d'entrée ni exclusivité : {{commission}} HT par Journée IA payée et {{taux}} des mises en service, à titre indicatif, selon le contrat."
   },
   "comment-fonctionne-l-apport-d-affaires": {
-    "title": "Comment devenir apporteur d'affaires : les 4 étapes",
+    "title": "Apport d'affaires : comment ça marche, en 4 étapes",
     "description": "Déclarer une entreprise, laisser Axion-IA.com mener le rendez-vous, suivre la signature, recevoir la commission. Partout en France, sans frais d'entrée."
   },
   "siren-apporteur-d-affaires": {
@@ -57,7 +57,7 @@
   },
   "accord-du-dirigeant-avant-de-donner-son-contact": {
     "title": "Apporteur d'affaires : faut-il l'accord du dirigeant ?",
-    "description": "Avant de transmettre les coordonnées d'un dirigeant à Axion-IA.com : ce que demande le formulaire, ce que la personne reçoit ensuite, et où lire les règles."
+    "description": "Avant de transmettre les coordonnées d'un dirigeant à Axion-IA.com : ce que demande le formulaire, ce que la personne reçoit ensuite, où lire les règles."
   },
   "agence-web-freelance-apporteur-d-affaires": {
     "title": "Agence web ou freelance : devenir apporteur d'affaires ?",
@@ -281,7 +281,7 @@
   },
   "recommander-la-journee-ia-entreprise-de-nettoyage": {
     "title": "Apporteur d'affaires : La Journée IA et le nettoyage",
-    "description": "Factures bloquées, rejets sur les marchés publics, échéances oubliées, renforts mal répartis : de quoi parler de La Journée IA à un dirigeant de la propreté."
+    "description": "Factures bloquées, marchés publics, échéances oubliées, renforts mal répartis : de quoi parler de La Journée IA à un dirigeant de la propreté."
   },
   "recommander-la-journee-ia-entreprise-du-batiment": {
     "title": "Apporteur d'affaires : La Journée IA et le bâtiment",

@@ -50,7 +50,7 @@ export const TEMPS_DU_CHALLENGE = [
   "Une prime peut s'ajouter",
 ] as const;
 
-/** Les cinq flyers 2027, dans l'ordre de lecture (rectos, `public/images/apporteurs/guide-communs`). */
+/** Les flyers remis aux apporteurs, dans l'ordre de lecture (`public/images/apporteurs/supports/miniatures`). */
 export const FLYERS = [
   {
     fichier: "services",

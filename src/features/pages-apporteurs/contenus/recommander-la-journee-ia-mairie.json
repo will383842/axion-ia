@@ -217,8 +217,8 @@
     },
     {
       "id": "ecarter",
-      "intertitre": "Qui ne doit pas présenter la commune ?",
-      "accent": "commune",
+      "intertitre": "Quelle collectivité pouvez-vous présenter ?",
+      "accent": "collectivité",
       "fond": "sable",
       "bloc": {
         "type": "coches",

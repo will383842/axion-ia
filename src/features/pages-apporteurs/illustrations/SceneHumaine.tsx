@@ -189,14 +189,17 @@ function Humain({
   sens = 1,
   assis = false,
   bras,
+  haut,
 }: {
   nom: NomPersonne;
+  /** Couleur du vêtement, choisie par `tenues` pour ressortir sur le décor. */
+  haut: string;
   x: number;
   sens?: 1 | -1;
   assis?: boolean;
   bras: keyof typeof BRAS;
 }) {
-  const a = ALLURES[nom];
+  const a = { ...ALLURES[nom], haut };
   const b = BRAS[bras];
   const peau = PEAU[a.peau];
   return (
@@ -777,15 +780,34 @@ const DECORS: Record<Decor, { fond: string; sol: string; dessin: ReactNode }> = 
   },
 };
 
-function Duo({ pose, a, b }: { pose: Pose; a: NomPersonne; b: NomPersonne }) {
+/** Les deux vêtements : jamais la couleur du décor, jamais la même couleur l'un que l'autre. */
+function tenues(a: NomPersonne, b: NomPersonne, evite?: string): [string, string] {
+  const choisir = (voulue: string, refusees: (string | undefined)[]) =>
+    [voulue, C.safran, C.vert, C.brique].find((c) => !refusees.includes(c)) ?? voulue;
+  const hautA = choisir(ALLURES[a].haut, [evite]);
+  return [hautA, choisir(ALLURES[b].haut, [evite, hautA])];
+}
+
+function Duo({
+  pose,
+  a,
+  b,
+  evite,
+}: {
+  pose: Pose;
+  a: NomPersonne;
+  b: NomPersonne;
+  evite?: string | undefined;
+}) {
+  const [hautA, hautB] = tenues(a, b, evite);
   if (pose === "table")
     return (
       <>
         <g fill="none" stroke={C.brun} strokeWidth="7" strokeLinecap="round">
           <path d="M212 408v116M212 478h50M260 478v46M508 408v116M508 478h-50M460 478v46" />
         </g>
-        <Humain nom={a} x={236} assis bras="raconte" />
-        <Humain nom={b} x={484} sens={-1} assis bras="ecoute" />
+        <Humain nom={a} haut={hautA} x={236} assis bras="raconte" />
+        <Humain nom={b} haut={hautB} x={484} sens={-1} assis bras="ecoute" />
         <rect x="355" y="436" width="10" height="84" fill={C.mocha} />
         <ellipse cx="360" cy="520" rx="34" ry="6" fill={C.mocha} />
         <rect x="286" y="426" width="148" height="12" rx="6" fill={C.mocha} />
@@ -796,14 +818,14 @@ function Duo({ pose, a, b }: { pose: Pose; a: NomPersonne; b: NomPersonne }) {
   if (pose === "main")
     return (
       <>
-        <Humain nom={a} x={290} bras="serre" />
-        <Humain nom={b} x={430} sens={-1} bras="serre" />
+        <Humain nom={a} haut={hautA} x={290} bras="serre" />
+        <Humain nom={b} haut={hautB} x={430} sens={-1} bras="serre" />
       </>
     );
   return (
     <>
-      <Humain nom={a} x={286} bras="tend" />
-      <Humain nom={b} x={436} sens={-1} bras="accueille" />
+      <Humain nom={a} haut={hautA} x={286} bras="tend" />
+      <Humain nom={b} haut={hautB} x={436} sens={-1} bras="accueille" />
       <g transform="translate(356 378) rotate(10)">
         <rect x="-19" y="-26" width="38" height="52" rx="4" fill={C.papier} />
         <rect x="-13" y="-20" width="26" height="16" rx="2" fill={C.safran} />
@@ -813,17 +835,20 @@ function Duo({ pose, a, b }: { pose: Pose; a: NomPersonne; b: NomPersonne }) {
   );
 }
 
+/** Décors d'une seule grande couleur derrière les personnages. */
+const DOMINANTE: Partial<Record<Decor, string>> = { route: C.vert, studio: C.safran };
+
 const FONDS: Record<Pose, string> = { table: C.peche, flyer: C.safran, main: C.corail };
 
 /** Les deux mêmes personnes que dans le haut de page, dans une autre pose. Décor : le texte est à côté. */
 export function PetitDuo({ slug, pose }: { slug: string; pose: Pose }) {
-  const { a, b } = sceneDe(slug);
+  const { a, b, decor } = sceneDe(slug);
   return (
     <svg className="aa-amb-p" viewBox="130 262 460 290" aria-hidden="true" focusable="false">
       <rect x="130" y="262" width="460" height="290" fill={FONDS[pose]} />
       <circle cx="360" cy="420" r="150" fill={C.ivoire} opacity=".55" />
       <rect x="130" y="522" width="460" height="30" fill={C.brun} />
-      <Duo pose={pose} a={a} b={b} />
+      <Duo pose={pose} a={a} b={b} evite={DOMINANTE[decor]} />
     </svg>
   );
 }
@@ -838,7 +863,7 @@ export function SceneHumaine({ slug }: { slug: string }) {
         {d.dessin}
         <rect y="520" width="760" height="120" fill={d.sol} />
         <g transform="translate(360 526) scale(1.24) translate(-360 -524)">
-          <Duo pose={s.pose} a={s.a} b={s.b} />
+          <Duo pose={s.pose} a={s.a} b={s.b} evite={DOMINANTE[s.decor]} />
         </g>
       </svg>
     </div>

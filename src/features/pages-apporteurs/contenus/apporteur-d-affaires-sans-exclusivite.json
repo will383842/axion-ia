@@ -335,13 +335,13 @@
       ]
     },
     {
-      "question": "Que veut dire un contrat d'apporteur sans exclusivité territoriale ?",
-      "reponse": "Aucun secteur ni aucune zone ne vous est réservé, et aucun n'est réservé à un autre. La priorité porte sur l'entreprise que vous déclarez.",
+      "question": "Puis-je mettre fin au contrat si une autre offre me plaît davantage ?",
+      "reponse": "Oui, à tout moment et sans donner de raison : un courrier électronique suffit, avec un préavis de 30 jours. Rien ne vous oblige à choisir, puisque vous pouvez aussi garder les deux.",
       "sources": [
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "**2.4** **Aucune exclusivité n'est consentie**"
+          "citation": "**11.1** Chaque partie peut résilier le contrat à tout moment, sans avoir à motiver sa décision"
         }
       ]
     },

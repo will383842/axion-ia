@@ -441,6 +441,10 @@
   ],
   "liens": [
     {
+      "type": "page",
+      "slug": "recommander-la-journee-ia-aide-a-domicile"
+    },
+    {
       "type": "cas",
       "id": "OR-01"
     },

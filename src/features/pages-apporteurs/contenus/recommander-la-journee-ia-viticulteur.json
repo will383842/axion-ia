@@ -5,7 +5,7 @@
   "h1": "Comment présenter La Journée IA à un viticulteur ?",
   "h1Accent": "viticulteur",
   "accroche": "Du caveau au bureau, partagez un peu plus qu'un verre.",
-  "reponse": "Entre la vigne et la cave, il reste peu de temps pour suivre les commandes, réunir l'équipe et lire ses chiffres. Entrez par ce travail de bureau, à une période où le domaine respire.",
+  "reponse": "Parlez au vigneron, quand le domaine respire, d'une tâche de bureau comme la relance des cavistes. S'il se reconnaît, demandez-lui s'il accepte d'être contacté par Axion-IA.com.",
   "fil": "Auprès d'un viticulteur",
   "misAJour": "2026-12-29",
   "illustration": {
@@ -269,6 +269,10 @@
     "carte": "Glissez près des bouteilles dégustées une carte à imprimer qui renvoie, par son code QR, à votre présentation."
   },
   "liens": [
+    {
+      "type": "page",
+      "slug": "recommander-la-journee-ia-cooperative-agricole"
+    },
     {
       "type": "cas",
       "id": "SP-37"

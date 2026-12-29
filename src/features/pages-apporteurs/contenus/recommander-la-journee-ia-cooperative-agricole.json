@@ -175,8 +175,8 @@
     },
     {
       "id": "prudence",
-      "intertitre": "Qu'est-ce qui ne vous revient pas ?",
-      "accent": "pas",
+      "intertitre": "Comment rester à votre place ?",
+      "accent": "place",
       "fond": "sable",
       "bloc": {
         "type": "coches",

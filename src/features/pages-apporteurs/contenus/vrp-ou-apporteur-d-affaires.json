@@ -12,7 +12,7 @@
   "fil": "VRP ou apporteur",
   "illustration": {
     "nom": "balance",
-    "mots": ["Salarié", "Indépendant"],
+    "mots": ["Indépendant", "Salarié"],
     "taille": "pme"
   },
   "sections": [
