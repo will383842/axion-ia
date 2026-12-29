@@ -1,6 +1,7 @@
 // Lecture de « Mon compte bancaire » pour la vue V10 : même lecture et même forme que l'Accueil
-// (`VueAccueil`, non touchée). Une erreur de lecture ne casse pas l'écran : la carte dit « aucun compte ».
+// (`VueAccueil`, non touchée). Une erreur de lecture ne casse pas l'écran, et n'affirme jamais « aucun compte ».
 import { dateReponseAuPlusTot } from "@/features/apporteurs-reseau/changement-iban-espace";
+import { signalerErreurReseau } from "@/features/apporteurs-reseau/signaler";
 import { lireSectionCompte } from "@/features/apporteurs-reseau/changement-iban-espace-lecture";
 
 import type { VueCompte } from "../../MonCompteBancaire";
@@ -14,7 +15,7 @@ const jourParis = (d: Date): string =>
   });
 
 /** Lecture filtrée par l'identifiant du dossier résolu par le jeton, jamais par un autre. */
-export async function lireCompteV10(apporteurId: string): Promise<VueCompte | null> {
+export async function lireCompteV10(apporteurId: string): Promise<VueCompte | "panne" | null> {
   try {
     const s = await lireSectionCompte(apporteurId, false);
     const base = { fin4: s.fin4, demandeId: s.demandeId };
@@ -33,7 +34,8 @@ export async function lireCompteV10(apporteurId: string): Promise<VueCompte | nu
       default:
         return { ...base, etat: s.etat.etat };
     }
-  } catch {
-    return null;
+  } catch (e) {
+    signalerErreurReseau("mon compte : lecture du compte bancaire impossible", e);
+    return "panne";
   }
 }

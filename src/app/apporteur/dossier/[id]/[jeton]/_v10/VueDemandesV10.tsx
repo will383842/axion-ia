@@ -7,6 +7,7 @@
 import type { DossierVue } from "@/features/apporteurs-reseau/donnees";
 import { etatRappel, type EtatRappel } from "@/lib/equipe/etat-rappel";
 
+import { BoutonDeclarer } from "./declarer/BoutonDeclarer";
 import {
   EncartAvenantAppel,
   type EtatEncartAvenantAppel,
@@ -69,6 +70,7 @@ function BlocRappel({
 }
 
 function CarteDemande({
+  declarable = false,
   d,
   maintenant,
   dossierId,
@@ -84,6 +86,8 @@ function CarteDemande({
   refus?: { demandeId: string; code: string } | null;
   resultat?: ResultatLu | null;
   messageDisponible?: boolean;
+  /** EN-B19 : cette demande peut pré-remplir une déclaration. */
+  declarable?: boolean;
 }) {
   if (d.appel) {
     // Régime « appel » : la carte d'appel remplace l'ancien bloc ; en console, lecture seule (aucun formulaire).
@@ -199,6 +203,11 @@ function CarteDemande({
             {d.message ? <p>{D.message(d.message)}</p> : null}
           </div>
         )}
+        {declarable && !reprise && contexte.mode === "apporteur" ? (
+          <div className="mt-4">
+            <BoutonDeclarer id={dossierId} jeton={contexte.jeton} demandeId={d.id} />
+          </div>
+        ) : null}
       </Carte>
     </li>
   );
@@ -287,7 +296,10 @@ export function VueDemandesV10({
   resultat = null,
   messageDisponible = true,
   avecCarnet = false,
+  declarables,
 }: {
+  /** Les demandes reçues, pas encore déclarées, dont le SIRET est connu (calculé par la page). */
+  declarables?: ReadonlySet<string>;
   dossier: DossierVue;
   /** « Mon carnet » ouvert pour lui (`carnetOuvertPour`), calculé par la page. */
   avecCarnet?: boolean;
@@ -350,6 +362,7 @@ export function VueDemandesV10({
                 refus={refus}
                 resultat={resultat}
                 messageDisponible={messageDisponible}
+                declarable={declarables?.has(d.id) ?? false}
               />
             ))}
           </ul>

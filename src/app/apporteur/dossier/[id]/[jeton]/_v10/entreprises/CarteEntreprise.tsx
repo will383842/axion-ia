@@ -1,13 +1,11 @@
 import type { DeclarationVue } from "@/features/apporteurs-reseau/declaration-entreprise";
 import type { EtatDeclaration } from "@/features/apporteurs-reseau/declaration-regles";
 import type { CommissionDeLaPresentation } from "@/features/apporteurs-reseau/prestation-presentation";
+import { TEXTES_VERIFICATION } from "@/features/apporteurs-reseau/textes-verification";
 
 import { BlocLienReservation } from "../../BlocLienReservation";
-import {
-  SEUIL_PASTILLE_ORANGE_JOURS,
-  TEXTES_DECLARATION,
-  texteEtatAvecReste,
-} from "../../textes-declaration";
+import { SEUIL_PASTILLE_ORANGE_JOURS, TEXTES_DECLARATION } from "../../textes-declaration";
+import { texteEtatAvecResteV10 } from "../textes-v10/etats";
 import { PastilleInitiales } from "../blocs/PastilleInitiales";
 import { Icone, type NomIcone } from "../icones";
 import { TEXTES_ENTREPRISES as T } from "../textes-v10/entreprises";
@@ -46,6 +44,7 @@ export function CarteEntreprise({
   declaration: d,
   contratDepuis2_8,
   commissions,
+  enExamen = false,
   lienReservation,
   prenomApporteur,
   completer,
@@ -53,10 +52,12 @@ export function CarteEntreprise({
 }: {
   declaration: DeclarationVue;
   contratDepuis2_8: boolean;
-  /** Les commissions ENREGISTRÉES de cette déclaration (groupe « Terminées » seulement). */
+  /** Les commissions ENREGISTRÉES de cette déclaration (« Réservées et confirmées », « Terminées »). */
   commissions?: ReadonlyArray<
     Pick<CommissionDeLaPresentation, "montantCents" | "statut" | "suspendue">
   >;
+  /** L'équipe examine cette vente : la commission due se montre sans coche, avec la même phrase que « Mes commissions ». */
+  enExamen?: boolean;
   /** Lien personnel de réservation (déclaration réservée, interrupteur allumé) : bloc réemployé tel quel. */
   lienReservation?: string | undefined;
   prenomApporteur: string;
@@ -68,7 +69,7 @@ export function CarteEntreprise({
   const indisponible = d.etat === "non_disponible";
   const forme = FORME[d.etat];
   // La MÊME phrase que « Vos déclarations » de l'espace actuel (jours restants calculés côté serveur).
-  const phrase = texteEtatAvecReste(d.etat, d.jusquAu, d.joursRestants, date, d.rendezVousPris);
+  const phrase = texteEtatAvecResteV10(d.etat, d.jusquAu, d.joursRestants, date, d.rendezVousPris);
   const orange =
     d.etat === "reservee" &&
     d.joursRestants != null &&
@@ -76,17 +77,25 @@ export function CarteEntreprise({
   // Un montant n'est écrit que pour « due » et « versée », distinguées ; tout autre statut est écrit
   // en toutes lettres, sans montant.
   const lignesCommission = (commissions ?? []).flatMap((c) => {
-    if (c.suspendue) return [{ texte: T.commissionSuspendue, montant: false }];
+    if (c.suspendue) return [{ texte: T.commissionSuspendue, montant: false, acquis: false }];
     if (c.statut === "due" || c.statut === "versee") {
       if (c.montantCents === null) return [];
       const m = euros(c.montantCents);
       return [
-        { texte: c.statut === "due" ? T.commissionDue(m) : T.commissionVersee(m), montant: true },
+        c.statut === "due"
+          ? { texte: T.commissionDue(m), montant: true, acquis: !enExamen }
+          : { texte: T.commissionVersee(m), montant: true, acquis: true },
       ];
     }
     const t = T.commissionSansMontant[c.statut];
-    return t ? [{ texte: t, montant: false }] : [];
+    return t ? [{ texte: t, montant: false, acquis: false }] : [];
   });
+  if (lignesCommission.some((l) => l.montant && !l.acquis))
+    lignesCommission.push({
+      texte: TEXTES_VERIFICATION.enCoursSansDate,
+      montant: false,
+      acquis: false,
+    });
   return (
     <li data-carte={d.id} className="list-none">
       <details
@@ -113,9 +122,9 @@ export function CarteEntreprise({
             {lignesCommission.map((l, i) => (
               <span
                 key={i}
-                className={`${l.montant ? "text-sage" : "text-fg-soft"} mt-1 flex items-center gap-2 text-[18px] font-bold`}
+                className={`${l.acquis ? "text-sage" : "text-fg-soft"} mt-1 flex items-center gap-2 text-[18px] font-bold`}
               >
-                {l.montant ? <Icone nom="coche" taille={18} /> : null}
+                {l.acquis ? <Icone nom="coche" taille={18} /> : null}
                 <span className={l.montant ? "whitespace-nowrap" : undefined}>{l.texte}</span>
               </span>
             ))}
