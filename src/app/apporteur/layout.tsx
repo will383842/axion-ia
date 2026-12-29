@@ -34,6 +34,22 @@ const fraunces = localFont({
   adjustFontFallback: "Times New Roman",
 });
 
+// Le mot d'accent du nouvel espace (italique). Déclaré ici, et non dans la feuille de style, pour que
+// l'adresse du fichier soit celle que Next fabrique. Non préchargé : seul le navigateur qui l'écrit le lit.
+const frauncesAccent = localFont({
+  src: [
+    {
+      path: "../../fonts/fraunces-latin-var-italic.woff2",
+      weight: "400 600",
+      style: "italic",
+    },
+  ],
+  variable: "--font-fraunces-accent",
+  display: "swap",
+  preload: false,
+  adjustFontFallback: false,
+});
+
 export function generateMetadata(): Metadata {
   return {
     // Valeur fixe pour taire l'avertissement de Next sur l'image OG racine héritée.
@@ -64,7 +80,10 @@ function messageLienIntrouvable(): { titre: string; texte: string } {
 
 export default function ApporteurLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className={`${manrope.variable} ${fraunces.variable}`}>
+    <html
+      lang="fr"
+      className={`${manrope.variable} ${fraunces.variable} ${frauncesAccent.variable}`}
+    >
       <body className="bg-bg text-fg min-h-screen font-sans antialiased">
         {/* AVANT les pages : il doit être rendu même quand la page échoue. */}
         <MessageSansScript {...messageLienIntrouvable()} />

@@ -173,7 +173,7 @@ describe("blocs V10", () => {
     expect(html(<PastilleInitiales nom="  " />)).toContain(">?<");
   });
 
-  it("icônes : les 26 tracés demandés, 24 × 24, trait 2 px, currentColor, aucun emoji", () => {
+  it("icônes : les 27 tracés demandés, 24 × 24, trait 2 px, currentColor, aucun emoji", () => {
     const attendues = [
       "accueil",
       "entreprises",
@@ -201,6 +201,7 @@ describe("blocs V10", () => {
       "horloge",
       "journee",
       "plus",
+      "telephone",
     ];
     expect(Object.keys(ICONES).sort()).toEqual([...attendues].sort());
     const h = html(<Icone nom="coche" />);
