@@ -291,7 +291,7 @@ export async function CorpsPresse2027({
       </Section>
 
       {/* 5. Porte-parole */}
-      <Section fond="mocha" id="porte-parole" etiquette="t-pp">
+      <Section fond="encre" id="porte-parole" etiquette="t-pp">
         <Titre niveau={2} id="t-pp" texte={TITRE_PORTE_PAROLE} />
         <div className="pr-pp">
           <div className="pr-arche">
@@ -380,7 +380,7 @@ export async function CorpsPresse2027({
       <FormulaireSalle />
 
       {/* 7. Appel final (maquette) : une question, une seule action */}
-      <Section fond="mocha" id="appel-final" etiquette="t-final">
+      <Section fond="encre" id="appel-final" etiquette="t-final">
         <div className="pr-final">
           <Titre niveau={2} id="t-final" texte={APPEL_FINAL_SALLE.titre} />
           <p>{APPEL_FINAL_SALLE.appui}</p>

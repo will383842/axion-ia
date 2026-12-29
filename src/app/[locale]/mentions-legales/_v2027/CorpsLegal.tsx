@@ -11,6 +11,7 @@
  */
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { FileText } from "lucide-react";
 
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
@@ -183,7 +184,12 @@ export function CorpsLegal2027({
                 { nom: nomPage, href: canonicalPath ?? "/" },
               ]}
             />
-            <p className="l-chip">{isFr ? "Légal" : "Legal"}</p>
+            <p className="l-chip">
+              <span className="l-chip-ic" aria-hidden="true">
+                <FileText focusable="false" />
+              </span>
+              {isFr ? "Légal" : "Legal"}
+            </p>
             <Titre
               id="l-h1"
               niveau={1}
@@ -297,7 +303,7 @@ export function CorpsLegal2027({
         </section>
       ) : null}
 
-      <Section fond="mocha" etiquette="t-final">
+      <Section fond="encre" etiquette="t-final">
         <div className="l-final">
           <Titre
             niveau={2}

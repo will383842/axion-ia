@@ -15,6 +15,9 @@
  * à chaque passage. Jamais tenté : aucun envoi, quel que soit le statut. Déjà tenté : l'état
  * actuel part (« suspendu », ou « termine » si résilié).
  *
+ * ÉTAPES (ADR 0051 § m, éteint par défaut, commandé par les empreintes) : contrat envoyé, contrat
+ * signé, et l'étape des contresignés (`reseau-avant-contrat.ts`). Éteint : rien ne change.
+ *
  * Ne lève JAMAIS. Journal et alertes : compteurs et codes seulement, jamais le corps envoyé,
  * un identifiant d'apporteur ni le secret.
  */
@@ -38,6 +41,14 @@ import {
   type LigneResiliation,
   type PhotoApporteur,
 } from "./instantane-apporteur";
+import { corpsEtape, empreinteSuiviEtape, marquer, porteUneEmpreinte } from "./instantane-etape";
+import {
+  etapesActives,
+  evaluerEtapes,
+  pageAvantContrat,
+  type Connu,
+  type Verdict,
+} from "./reseau-avant-contrat";
 import { cleIdempotence, entetesReseau } from "./reseau-signature";
 
 export const PLAFOND_ENVOIS = 50;
@@ -81,7 +92,13 @@ const SELECT_SUIVI = {
 
 interface AEnvoyer {
   id: string;
-  photo: PhotoApporteur;
+  /** La chaîne à envoyer, datée du passage. */
+  corps: (emisLe: Date) => string;
+  statut: PhotoApporteur["statut"] | "en_attente";
+  /** Corps élargi : relu par `evaluerEtapes` juste avant l'envoi. */
+  etape: boolean;
+  /** Ordre de la file : clôtures et suspensions, contresignés, avant contrat. */
+  rang: number;
   empreinte: string;
   suivi: Suivi | undefined;
   /** Dernière photo d'un apporteur qui n'est plus candidat. */
@@ -114,14 +131,8 @@ export async function lireBorne(reponse: Response): Promise<string | null> {
   return Buffer.concat(morceaux).toString("utf8");
 }
 
-async function envoyer(
-  config: ConfigReseau,
-  id: string,
-  photo: PhotoApporteur,
-  emisLe: Date,
-): Promise<Issue> {
+async function envoyer(config: ConfigReseau, id: string, corps: string): Promise<Issue> {
   try {
-    const corps = corpsReseau(photo, emisLe);
     const reponse = await fetch(config.url, {
       method: "POST",
       redirect: "error",
@@ -204,11 +215,41 @@ function dejaTente(suivi: Suivi | undefined): boolean {
   return Boolean(suivi?.acquitteLe || suivi?.dernierEssaiLe);
 }
 
+const connuDe = (suivi: Suivi | undefined): Connu => ({
+  tente: dejaTente(suivi),
+  empreinte: porteUneEmpreinte(suivi?.empreinte),
+});
+
+/** Le suivi garde la marque « le CRM tient une empreinte » d'un message à l'autre. */
+const suiviMarque = (condensat: string, suivi: Suivi | undefined, porte: boolean): string =>
+  porte || porteUneEmpreinte(suivi?.empreinte) ? marquer(condensat) : condensat;
+
+function itemEtape(
+  id: string,
+  v: Extract<Verdict, { genre: "etape" }>,
+  suivi: Suivi | undefined,
+  secret: string,
+): AEnvoyer {
+  const { fiche } = v;
+  return {
+    id,
+    corps: (emisLe) => corpsEtape(fiche, emisLe),
+    statut: fiche.statut,
+    etape: true,
+    rang: v.cloture || fiche.statut === "suspendu" ? 0 : fiche.contrat_signe_le ? 1 : 2,
+    empreinte: suiviMarque(
+      empreinteSuiviEtape(fiche, secret),
+      suivi,
+      fiche.empreintes !== undefined,
+    ),
+    suivi,
+    retrait: v.cloture,
+  };
+}
+
 /** Les « suspendu » d'abord ; puis les jamais essayés, puis le dernier essai le plus ancien. */
 function ordre(a: AEnvoyer, b: AEnvoyer): number {
-  const sa = a.photo.statut === "suspendu" ? 0 : 1;
-  const sb = b.photo.statut === "suspendu" ? 0 : 1;
-  if (sa !== sb) return sa - sb;
+  if (a.rang !== b.rang) return a.rang - b.rang;
   const ta = a.suivi?.dernierEssaiLe?.getTime() ?? -1;
   const tb = b.suivi?.dernierEssaiLe?.getTime() ?? -1;
   return ta - tb || a.id.localeCompare(b.id);
@@ -261,7 +302,10 @@ export async function lireEcartes(ids: string[]): Promise<Set<string>> {
 }
 
 /** Les photos à envoyer : candidats, puis apporteurs déjà transmis qui ne le sont plus. */
-async function preparer(maintenant: Date): Promise<{ file: AEnvoyer[]; anomalies: number }> {
+async function preparer(
+  maintenant: Date,
+  secret: string,
+): Promise<{ file: AEnvoyer[]; anomalies: number }> {
   const file: AEnvoyer[] = [];
   const candidats = new Set<string>();
   let anomalies = 0;
@@ -283,14 +327,30 @@ async function preparer(maintenant: Date): Promise<{ file: AEnvoyer[]; anomalies
     }
     // Identité illisible : ce peut être un essai, on n'annonce jamais « actif ».
     if (illisible && resultat.photo.statut === "actif") return;
-    const item = {
+    const { photo } = resultat;
+    const item: AEnvoyer = {
       id: ligne.id,
-      photo: resultat.photo,
-      empreinte: empreintePhoto(resultat.photo),
+      corps: (emisLe) => corpsReseau(photo, emisLe),
+      statut: photo.statut,
+      etape: false,
+      rang: photo.statut === "suspendu" ? 0 : 1,
+      empreinte: suiviMarque(empreintePhoto(photo), suivi, false),
       suivi,
       retrait,
     };
     if (aEnvoyer(item, maintenant)) file.push(item);
+  };
+
+  /** Étapes allumées : le verdict remplace la photo ; `true` = la photo à six clés reste due. */
+  const parEtape = (id: string, v: Verdict | undefined, suivi: Suivi | undefined): boolean => {
+    if (!v || v.genre === "photo") return true;
+    if (v.genre === "rien") {
+      if (v.motif === "anomalie" || v.motif === "illisible") anomalies += 1;
+      return false;
+    }
+    const item = itemEtape(id, v, suivi, secret);
+    if (aEnvoyer(item, maintenant)) file.push(item);
+    return false;
   };
 
   for (let apres: string | null = null; ;) {
@@ -316,6 +376,10 @@ async function preparer(maintenant: Date): Promise<{ file: AEnvoyer[]; anomalies
     const ecartes = await lireEcartes(ids);
     const illisibles = new Set<string>();
     const horsEssai = await idsApporteursHorsEssai(ids, illisibles);
+    const verdicts = await evaluerEtapes(
+      new Map(ids.map((id) => [id, connuDe(parId.get(id))])),
+      maintenant,
+    );
     for (const l of lignes) {
       // Illisible : on ne sait pas si c'est un essai. Candidat quand même, pour ne pas le retirer.
       const illisible = illisibles.has(l.id);
@@ -325,6 +389,7 @@ async function preparer(maintenant: Date): Promise<{ file: AEnvoyer[]; anomalies
       candidats.add(l.id);
       const suivi = parId.get(l.id);
       if (emiseDepuis(suivi, maintenant)) continue;
+      if (!illisible && !parEtape(l.id, verdicts.get(l.id), suivi)) continue;
       const ecarte = ecartes.has(l.id);
       // Effacement demandé, ou identité illisible, et jamais tenté : on n'apprend rien au CRM.
       // Après un essai, même sans réponse, l'état actuel part.
@@ -362,15 +427,47 @@ async function preparer(maintenant: Date): Promise<{ file: AEnvoyer[]; anomalies
       });
       const parId = new Map(lignes.map((l) => [l.id, l]));
       const resiliations = await lireResiliations(ids);
+      const verdicts = await evaluerEtapes(
+        new Map(partis.map((s) => [s.apporteurId, connuDe(s)])),
+        maintenant,
+      );
       for (const s of partis) {
         const ligne = parId.get(s.apporteurId);
         // Ligne disparue : on n'invente rien, alerte seulement.
         if (!ligne) anomalies += 1;
-        else ajouter(ligne, resiliations.get(ligne.id) ?? null, s, true);
+        // Jamais contresigné : la voie des étapes s'en charge ; éteinte, on laisse en paix.
+        else if (!ligne.signeParSocieteAt && (porteUneEmpreinte(s.empreinte) || !s.acquitteLe)) {
+          continue;
+        } else if (parEtape(ligne.id, verdicts.get(ligne.id), s)) {
+          ajouter(ligne, resiliations.get(ligne.id) ?? null, s, true);
+        }
       }
     }
     if (suivis.length < PAGE) break;
     apres = suivis[suivis.length - 1]!.apporteurId;
+  }
+
+  if (etapesActives()) {
+    for (let apres: string | null = null; ;) {
+      const ids: string[] = await pageAvantContrat(apres, PAGE);
+      if (ids.length === 0) break;
+      const suivis = await prisma.crmReseauSynchro.findMany({
+        where: { apporteurId: { in: ids } },
+        select: SELECT_SUIVI,
+      });
+      const parId = new Map(suivis.map((s) => [s.apporteurId, s]));
+      const verdicts = await evaluerEtapes(
+        new Map(ids.map((id) => [id, connuDe(parId.get(id))])),
+        maintenant,
+      );
+      for (const id of ids) {
+        const suivi = parId.get(id);
+        const v = verdicts.get(id);
+        if (v && v.genre !== "photo" && !emiseDepuis(suivi, maintenant)) parEtape(id, v, suivi);
+      }
+      if (ids.length < PAGE) break;
+      apres = ids[ids.length - 1]!;
+    }
   }
 
   return { file: file.sort(ordre), anomalies };
@@ -414,17 +511,30 @@ export async function balayerReseauApporteurs(maintenant: Date): Promise<BilanRe
     }
 
     // `emis_le` vient de `maintenant`, pris par l'appelant AVANT la lecture : il date l'état lu.
-    const { file, anomalies } = await preparer(maintenant);
+    const { file, anomalies } = await preparer(maintenant, config.secret);
     bilan.anomalies = anomalies;
 
-    for (const item of file.slice(0, PLAFOND_ENVOIS)) {
+    for (let item of file.slice(0, PLAFOND_ENVOIS)) {
+      // Corps élargi : opposition, effacement, essai et statut relus juste avant l'envoi.
+      if (item.etape) {
+        let v: Verdict | undefined;
+        try {
+          v = (await evaluerEtapes(new Map([[item.id, connuDe(item.suivi)]]), maintenant)).get(
+            item.id,
+          );
+        } catch {
+          throw new OppositionsIllisibles();
+        }
+        if (v?.genre !== "etape") continue;
+        item = itemEtape(item.id, v, item.suivi, config.secret);
+      }
       // Relu juste avant l'envoi, même règle qu'à la préparation : marqué essai, rien ne part ;
       // illisible, « suspendu » et « termine » seulement, et s'il a déjà été tenté.
-      if (!item.retrait) {
+      else if (!item.retrait) {
         const illisibles = new Set<string>();
         const horsEssai = await idsApporteursHorsEssai([item.id], illisibles);
         const admis = illisibles.has(item.id)
-          ? item.photo.statut !== "actif" && dejaTente(item.suivi)
+          ? item.statut !== "actif" && dejaTente(item.suivi)
           : horsEssai.has(item.id);
         if (!admis) continue;
       }
@@ -435,15 +545,14 @@ export async function balayerReseauApporteurs(maintenant: Date): Promise<BilanRe
         update: { dernierEssaiLe: essai },
       });
 
-      const issue = await envoyer(config, item.id, item.photo, maintenant);
+      const issue = await envoyer(config, item.id, item.corps(maintenant));
       bilan.envoyes += 1;
 
       if (issue.genre === "acquitte") {
         // Compté AVANT l'écriture : le CRM a reçu le retrait même si la base lâche ensuite.
         if (item.retrait) retraits += 1;
         // Alerte quand une photo suspendue est nouvelle ou modifiée, pas à un renvoi identique.
-        if (item.photo.statut === "suspendu" && item.suivi?.empreinte !== item.empreinte)
-          ecarte += 1;
+        if (item.statut === "suspendu" && item.suivi?.empreinte !== item.empreinte) ecarte += 1;
         await acquitter(item, maintenant, issue.code);
         bilan.acquittes += 1;
         continue;

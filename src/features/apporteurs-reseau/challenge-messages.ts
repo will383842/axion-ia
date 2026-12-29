@@ -25,10 +25,15 @@ export const MESSAGES_RETOUR = {
     "Challenge suspendu : plus aucune annonce. Seul ce qui a été facturé et payé avant la suspension compte pour les primes.",
   repris: "Challenge repris.",
   cartes_ajoutees: "Cartes ajoutées à l'affiche. Le règlement et son empreinte n'ont pas bougé.",
+  ameliore: "Challenge amélioré : nouvelle version du règlement publiée.",
 } as const;
 
 export const MESSAGES_ERREUR = {
   eteint: "Les challenges sont éteints.",
+  amelioration_refusee:
+    "Amélioration refusée, rien n'a changé. Les niveaux doivent monter, aucun ne baisse ni ne disparaît, un niveau déjà versé ne change pas, le paragraphe ajouté est obligatoire et ne pose aucune nouvelle condition, et la case doit être cochée.",
+  amelioration_impossible:
+    "Amélioration impossible, rien n'a changé : rôle, réglage des primes ou des niveaux, motif trop court, ou niveaux modifiés depuis la publication.",
   session: "Session expirée : reconnectez-vous.",
   role: "Gérer les brouillons est réservé aux administrateurs ; publier ou archiver un challenge, au rôle le plus élevé (super administrateur).",
   inconnu: "Challenge inconnu.",

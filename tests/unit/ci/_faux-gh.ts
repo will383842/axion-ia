@@ -3,6 +3,7 @@
  * `gh`. Le faux applique le vrai filtre `-q`/`--jq` (par `jq`) à des réponses d'API fournies par le
  * test, et note chaque appel. Une route à `null`, ou absente, répond en erreur comme une API muette
  * (`{ coupe }` : réponse partielle puis erreur, comme un appel tué par `timeout`).
+ * `{ successives: [r1, r2] }` : r1 au premier appel de la route, r2 aux suivants.
  */
 import { spawnSync } from "node:child_process";
 import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -23,6 +24,10 @@ const chemin = args[1];
 const i = args.findIndex((a) => a === "-q" || a === "--jq");
 const route = JSON.parse(fs.readFileSync(process.env.FAUX_ROUTES, "utf8"))
   .find(([motif]) => new RegExp(motif).test(chemin));
+if (route && route[1] && route[1].successives) {
+  const n = fs.readFileSync(process.env.FAUX_APPELS, "utf8").split("\\n").filter((l) => new RegExp(route[0]).test(l)).length;
+  route[1] = route[1].successives[Math.min(n, route[1].successives.length) - 1];
+}
 if (!route || route[1] === null) { process.stderr.write("HTTP 500\\n"); process.exit(1); }
 // \`{ coupe: "…" }\` : appel interrompu (délai dépassé) après avoir écrit une réponse partielle.
 if (route[1].coupe !== undefined) { process.stdout.write(route[1].coupe); process.exit(124); }

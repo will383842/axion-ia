@@ -56,6 +56,7 @@ const REFERENCES: Record<string, { spec: string; refs: string[] }[]> = {
   ],
   [`${J}/not-found.tsx`]: [acces],
   [`${J}/aide/page.tsx`]: [compte("aide")],
+  [`${J}/challenge/page.tsx`]: [activite("challenge-vide", "challenge")],
   [`${J}/commissions/page.tsx`]: [compte("grille")],
   [`${J}/demandes/page.tsx`]: [
     lot("demandes", "demandes-vide", "demandes-ancien-regime", "demandes-appel", "demandes-offre"),
@@ -116,7 +117,6 @@ const SANS_AIGUILLAGE: Record<string, { spec: string; refs: string[] }[]> = {
   [`${J}/supports/kit-reseaux/page.tsx`]: [
     activite("kit-indisponible", "kit-sans-accord", "kit-sans-page"),
   ],
-  [`${J}/challenge/page.tsx`]: [activite("challenge-vide", "challenge")],
 };
 
 /** Les fichiers importés par une source, en chemins du dépôt (sans extension). */

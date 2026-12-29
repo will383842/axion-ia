@@ -88,7 +88,9 @@ describe("Score IA TPE-PME : le cadran", () => {
     expect(html).toContain('data-test="flux-reel"');
     expect(html).toContain("data-en-bref");
     expect(html).toContain('<table class="fo-table">');
-    expect(html).not.toContain('class="p27-nuit');
+    // Harmonie avec l'accueil (28/12) : un seul appel final, le bandeau de nuit commun, qui mène à la prise de rendez-vous.
+    expect(html.match(/class="p27-nuit"/g)).toHaveLength(1);
+    expect(html.slice(html.indexOf('class="p27-nuit"'))).toContain('href="/fr/appel"');
   });
   it("aucun interdit du 22/12, jamais « Diagnostic IA »", () => {
     const t = texteDe(score());
