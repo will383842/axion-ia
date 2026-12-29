@@ -112,7 +112,10 @@ const SALARIAT = mot("poste|entretien|recrutement|salaire|vous devez|embauche");
 
 /** Ce qu'un novice ne devrait pas lire dans ce texte (vide = rien à redire). */
 export function problemesDuTexte(texte: string): string[] {
-  const sansLiens = texte.replace(/https?:\/\/\S+/g, " ");
+  // Le CONTENU des balises <style> n'est pas lu par la personne (sélecteurs CSS entre crochets).
+  const sansLiens = texte
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ")
+    .replace(/https?:\/\/\S+/g, " ");
   const p: string[] = [];
   const a = ANGLAIS.exec(sansLiens);
   if (a) p.push(`anglais « ${a[0]} »`);

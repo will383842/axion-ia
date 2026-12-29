@@ -360,7 +360,8 @@ async function controlerExemplaire(pieceId: string, email: string, selfHashClien
   const texte = await textePdf(buffer);
   expect(texte).toContain("Camille Durand");
   expect(texte).toContain("Gérante");
-  expect(texte.replace(/\s/g, "")).toContain(selfHashClient);
+  // La mise en page peut couper l'empreinte par un trait d'union en fin de ligne.
+  expect(texte.replace(/[\s-]/g, "")).toContain(selfHashClient);
   const jour = new Date().toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" });
   expect(texte).toContain(jour);
 }
