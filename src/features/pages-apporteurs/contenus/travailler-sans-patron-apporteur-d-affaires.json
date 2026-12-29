@@ -1,0 +1,461 @@
+{
+  "slug": "travailler-sans-patron-apporteur-d-affaires",
+  "misAJour": "2026-12-29",
+  "titre": "Travailler sans patron : devenir apporteur d'affaires",
+  "description": "Vous ne supportez pas d'être dirigé ? Horaires, méthode, commission : ce que vous décidez seul comme apporteur d'affaires, et ce qui reste à respecter.",
+  "h1": "Travailler sans patron : devenir apporteur d'affaires ?",
+  "h1Accent": "sans patron",
+  "accroche": "Personne au-dessus de vous. Toute une équipe à vos côtés.",
+  "reponse": "Oui, un apporteur d'affaires travaille sans patron : il reste à son compte, choisit ses horaires et ne reçoit ni ordre ni objectif. Il présente des entreprises, et Axion-IA.com lui règle une commission selon le contrat.",
+  "chapo": "Vous avez tenu un restaurant, un atelier, un cabinet, et recevoir des consignes ne vous ressemble pas. Cette page s'adresse à vous.",
+  "fil": "Travailler sans patron",
+  "illustration": {
+    "nom": "chemin",
+    "mots": ["Votre route, votre allure", "Une équipe sur qui compter"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "decider",
+      "intertitre": "Qu'est-ce que vous décidez seul ?",
+      "accent": "décidez seul",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Il organise librement son activité, ses horaires,"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "instruction, une directive, une consigne de méthode ou une demande de compte rendu"
+          }
+        ],
+        "points": [
+          "L'heure à laquelle commence votre journée.",
+          "Les entreprises dont vous avez envie de parler.",
+          "Votre façon d'aborder les gens.",
+          "Les semaines où vous préférez faire autre chose.",
+          "Vos autres activités, que vous gardez toutes."
+        ]
+      }
+    },
+    {
+      "id": "comparer",
+      "intertitre": "Salarié ou à votre compte : qui commande ?",
+      "accent": "commande",
+      "fond": "sable",
+      "bloc": {
+        "type": "tableau",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Il organise librement son activité, ses horaires,"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**Aucun objectif, aucun quota, aucun volume minimum ne lui est assigné.**"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "instruction, une directive, une consigne de méthode ou une demande de compte rendu"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**Aucune exclusivité n'est consentie**"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Chaque partie peut résilier le contrat à tout moment, sans avoir à motiver sa décision"
+          }
+        ],
+        "entetes": ["La question", "Avec un employeur", "Comme apporteur d'affaires"],
+        "lignes": [
+          ["Qui fixe les horaires ?", "L'employeur", "Vous"],
+          ["Y a-t-il un objectif à tenir ?", "Souvent", "Non, c'est écrit au contrat"],
+          [
+            "Faut-il rendre des comptes ?",
+            "Oui, à un responsable",
+            "Non, aucun compte rendu demandé"
+          ],
+          ["Peut-on travailler ailleurs ?", "Selon le contrat de travail", "Oui, sans exclusivité"],
+          ["Comment part-on ?", "Démission ou accord", "Un courriel, sans motif à donner"],
+          ["D'où vient l'argent ?", "Un salaire", "Des commissions sur vos présentations payées"]
+        ]
+      }
+    },
+    {
+      "id": "profils",
+      "intertitre": "Vous reconnaissez-vous dans ces parcours ?",
+      "accent": "parcours",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "cartes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Il organise librement son activité, ses horaires,"
+          }
+        ],
+        "cartes": [
+          {
+            "titre": "Vous avez vendu votre affaire",
+            "texte": "Le fonds est cédé, les relations sont restées. Pointer quelque part à huit heures ? Hors de question.",
+            "dessin": "accord"
+          },
+          {
+            "titre": "Vous tenez encore la vôtre",
+            "texte": "Fournisseurs, voisins, confrères : vous parlez d'égal à égal avec des gens qui dirigent, toute la semaine.",
+            "dessin": "atelier"
+          },
+          {
+            "titre": "Vous enchaînez les projets",
+            "texte": "Une activité ne vous a jamais suffi. Celle-ci s'ajoute aux autres et ne réclame ni local ni stock.",
+            "dessin": "route"
+          },
+          {
+            "titre": "Vous avez quitté le salariat",
+            "texte": "Trop de validations, trop de réunions. Vous êtes parti pour respirer, pas pour retrouver un organigramme.",
+            "dessin": "ecran"
+          }
+        ]
+      }
+    },
+    {
+      "id": "journee",
+      "intertitre": "À quoi ressemble un mardi sans consigne ?",
+      "accent": "sans consigne",
+      "fond": "peche",
+      "bloc": {
+        "type": "frise",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Il organise librement son activité, ses horaires,"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "de la transmission de ses coordonnées et de sa finalité"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "La réservation naît de la **déclaration** de l'entreprise"
+          }
+        ],
+        "etapes": [
+          {
+            "titre": "Le matin est à vous",
+            "texte": "Sport, enfants, atelier : personne n'attend votre connexion."
+          },
+          {
+            "titre": "Un déjeuner entre pairs",
+            "texte": "Une amie qui dirige une société de nettoyage raconte ses plannings refaits chaque soir."
+          },
+          {
+            "titre": "Son accord, puis son nom",
+            "texte": "Elle veut bien qu'on la rappelle. Vous inscrivez son entreprise dans votre espace."
+          },
+          {
+            "titre": "Vous passez à autre chose",
+            "texte": "Notre équipe prend contact avec elle. Vous suivez l'avancée quand le cœur vous en dit."
+          }
+        ]
+      }
+    },
+    {
+      "id": "relais",
+      "intertitre": "Que devient l'entreprise que vous présentez ?",
+      "accent": "devient",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "ne discute, ne présente, ne chiffre et ne commente"
+          }
+        ],
+        "paragraphes": [
+          "Elle découvre La Journée IA : notre équipe se rend dans ses locaux, étudie le travail le matin et forme les équipes l'après-midi.",
+          "Prix, devis, réalisation, facture : tout cela nous revient. Vous restez celui ou celle qui a eu la bonne idée au bon moment."
+        ]
+      }
+    },
+    {
+      "id": "gagner",
+      "intertitre": "Bien gagner sa vie sans supérieur, comment ?",
+      "accent": "sa vie",
+      "fond": "sable",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "forme": "courte"
+      }
+    },
+    {
+      "id": "franchise",
+      "intertitre": "Que faut-il accepter malgré tout ?",
+      "accent": "accepter",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "c'est une condition de la signature du présent contrat"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Il informe la Société de toute relation d'affaires ou"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "de la transmission de ses coordonnées et de sa finalité"
+          }
+        ],
+        "points": [
+          "Vos rentrées suivent vos présentations : certains mois sont pleins, d'autres calmes.",
+          "Vos cotisations, vos impôts et vos assurances restent votre affaire, comme pour toute activité à son compte.",
+          "Un numéro SIREN actif est demandé avant la signature.",
+          "Une entreprise se présente avec l'accord de la personne, jamais dans son dos.",
+          "Si un lien vous unit à elle, associé ou famille, vous le dites simplement."
+        ]
+      }
+    },
+    {
+      "id": "exemples",
+      "intertitre": "Quelles rencontres font une bonne présentation ?",
+      "accent": "rencontres",
+      "fond": "peche",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur n'est investi d'aucun mandat"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Un ancien hôtelier et un traiteur de réception",
+            "texte": "Ils ont partagé des mariages pendant des années. Le traiteur chiffre toujours ses menus à la main, tard le soir.",
+            "taille": "pme",
+            "dessin": "table"
+          },
+          {
+            "titre": "Une gérante de pressing et une société de sécurité",
+            "texte": "Elle entretient leurs uniformes. Le responsable se plaint des absences annoncées au dernier moment.",
+            "taille": "pme",
+            "dessin": "conversation"
+          },
+          {
+            "titre": "Un menuisier et une fédération de chasse",
+            "texte": "Il a refait leurs bureaux. L'équipe y saisit encore chaque adhésion depuis un formulaire papier.",
+            "taille": "association-collectivite",
+            "artisan": true,
+            "dessin": "reunion"
+          }
+        ]
+      }
+    }
+  ],
+  "vitrine": {
+    "intertitre": "Un tableau de bord, ou un surveillant ?",
+    "accent": "surveillant",
+    "espace": "Cet espace travaille pour vous, il ne vous surveille pas : vous y voyez vos entreprises avancer, et personne n'y compte vos heures.",
+    "pageWeb": "Votre prénom en grand, votre adresse à vous : une page que vous envoyez à qui vous voulez, comme une enseigne posée sur votre route.",
+    "carte": "Une carte à votre nom, sans titre ni échelon : vous la tendez d'égal à égal, et la conversation continue autour d'un verre."
+  },
+  "premierClient": {
+    "intertitre": "Par qui commencer quand on choisit tout ?",
+    "accent": "choisit",
+    "connaissances": "Un ancien confrère, votre banquier d'autrefois, le voisin d'atelier : prenez celui que vous avez envie de revoir, et apportez-lui un flyer.",
+    "visites": "Une zone d'activité vous intrigue ? Poussez deux ou trois portes, flyer en main, en indépendant qui parle à un autre indépendant."
+  },
+  "questionsIntertitre": "Que se demande-t-on quand on ne veut plus de chef ?",
+  "questions": [
+    {
+      "question": "Quel métier choisir quand on ne supporte pas la hiérarchie ?",
+      "reponse": "Une activité à son compte, où l'on choisit ses horaires, ses partenaires et ses méthodes. L'apport d'affaires en fait partie : il demande surtout des relations et de l'écoute, sans local ni stock à financer.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il organise librement son activité, ses horaires,"
+        }
+      ]
+    },
+    {
+      "question": "Axion-IA.com deviendrait-elle mon supérieur ?",
+      "reponse": "Non. Le contrat vous laisse organiser votre activité et ne prévoit ni lien hiérarchique ni compte rendu. Nous sommes deux entreprises qui travaillent ensemble, chacune maîtresse chez elle.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "instruction, une directive, une consigne de méthode ou une demande de compte rendu"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il organise librement son activité, ses horaires,"
+        }
+      ]
+    },
+    {
+      "question": "Va-t-on m'appeler pour savoir où j'en suis ?",
+      "reponse": "Non, aucun objectif ni volume minimum ne vous est fixé, donc il n'y a rien à justifier. C'est vous qui nous écrivez lorsque vous avez une question ou une entreprise à présenter.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**Aucun objectif, aucun quota, aucun volume minimum ne lui est assigné.**"
+        }
+      ]
+    },
+    {
+      "question": "Combien gagne un apporteur d'affaires qui travaille sans patron ?",
+      "reponse": "À titre indicatif, selon le contrat : {{commission}} HT pour chaque Journée IA payée au prix public, et {{taux}} des frais de mise en service payés. Le total dépend du nombre de présentations qui aboutissent.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Forfait de 500 € HT par Journée IA"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**15 % du montant hors taxes facturé** : (a) des frais de mise en service"
+        }
+      ]
+    },
+    {
+      "question": "Puis-je garder mon commerce, mon atelier ou mes autres missions ?",
+      "reponse": "Oui, le contrat ne comporte aucune exclusivité. Beaucoup d'activités se combinent avec l'apport d'affaires, et vous restez libre de travailler avec d'autres entreprises que la nôtre.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**Aucune exclusivité n'est consentie**"
+        }
+      ]
+    },
+    {
+      "question": "Et si un jour cette collaboration ne me plaît plus ?",
+      "reponse": "Vous l'arrêtez quand vous le souhaitez, avec un préavis de 30 jours et sans avoir à expliquer pourquoi. Les règles pour les affaires en cours figurent au contrat, à lire avant de signer.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Chaque partie peut résilier le contrat à tout moment, sans avoir à motiver sa décision"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "moyennant un préavis de **30 jours**"
+        }
+      ]
+    },
+    {
+      "question": "Quel est le principal inconvénient de travailler sans patron ?",
+      "reponse": "L'absence de salaire régulier. Vos rentrées varient avec vos présentations, et vous gérez vous-même vos cotisations. En échange, personne ne décide de votre emploi du temps ni de votre façon de faire.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il organise librement son activité, ses horaires,"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "commercant-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "apporteur-d-affaires-sans-exclusivite"
+    },
+    {
+      "type": "page",
+      "slug": "chef-d-entreprise-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "combien-gagne-un-apporteur-d-affaires"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "Voir La Journée IA"
+    }
+  ],
+  "appel": {
+    "intertitre": "On en parle entre indépendants ?",
+    "accent": "entre indépendants",
+    "texte": "Ni entretien d'embauche, ni dossier à défendre. Vous racontez votre parcours, on vous montre comment on travaille, et vous décidez."
+  },
+  "avantages": [],
+  "challenges": {
+    "intertitre": "Un défi, seulement s'il vous amuse ?",
+    "accent": "amuse",
+    "texte": "De temps en temps, un challenge s'ouvre avec ses dates et son règlement. Vos Journées IA payées peuvent y ajouter une prime. Vous relevez le défi par plaisir, ou vous le laissez passer sans un mot."
+  },
+  "ambiance": {
+    "intertitre": "Libre, donc seul ?",
+    "accent": "seul",
+    "parler": "On se tutoie ou on se vouvoie, comme vous préférez. Vous écrivez, quelqu'un vous répond, et personne ne vous donne la leçon.",
+    "avancer": "Vous ouvrez la porte, nous faisons le travail derrière. La confiance va dans les deux sens, sans contrôle ni reproche.",
+    "simples": "Un café quand on se croise, des mots francs, et chacun repart à ses occupations. Voilà toute l'organisation."
+  }
+}

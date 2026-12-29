@@ -1,11 +1,11 @@
 {
   "slug": "apporteur-d-affaires-sans-experience",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "titre": "Apporteur d'affaires sans expérience : est-ce réaliste ?",
   "description": "Sans diplôme, sans expérience de vente, sans réseau : les trois cas triés un par un, avec ce qui est demandé pour signer et ce qui ne l'est pas.",
   "h1": "Apporteur d'affaires sans expérience : est-ce réaliste ?",
   "h1Accent": "réaliste",
-  "accroche": "Vous n'avez jamais vendu et cela vous retient : écouter un dirigeant puis le présenter suffit pour commencer.",
+  "accroche": "Jamais vendu de votre vie. Vous savez déjà présenter quelqu'un.",
   "reponse": "Sans diplôme et sans expérience de vente, oui. Il faut connaître au moins un dirigeant, puis disposer d'un SIREN actif pour signer le contrat.",
   "chapo": "Vous débutez ? Aucun droit d'entrée, et une offre claire à prix public que l'équipe explique à votre place.",
   "fil": "Sans expérience",
@@ -306,14 +306,14 @@
   "vitrine": {
     "intertitre": "Peut-on débuter sans avoir jamais vendu ?",
     "accent": "jamais vendu",
-    "espace": "Pour un premier pas, votre espace propose de déclarer une entreprise, de prendre une fiche ou de consulter vos commissions.",
-    "pageWeb": "Sans discours à inventer, la page web à votre nom présente votre démarche aux dirigeants que vous croisez près de chez vous.",
+    "espace": "Votre premier dirigeant présenté apparaît dans votre espace personnel, et vous voyez son avancement sans devoir deviner ce qui se passe.",
+    "pageWeb": "Les mots vous manquent encore ? La page à votre prénom vous présente proprement, et le dirigeant peut y laisser sa question.",
     "carte": "Proposez la carte à imprimer au commerçant qui vous salue : elle parle pour vous quand les mots manquent encore."
   },
   "premierClient": {
     "intertitre": "Comment réussir sa première présentation ?",
     "accent": "première présentation",
-    "connaissances": "Entraînez-vous avec un dirigeant bienveillant : un ancien collègue, un voisin, un ami. Lisez le flyer ensemble et notez ses questions.",
+    "connaissances": "Le mari de votre cousine monte des cuisines à son compte. Au dîner de famille, montrez-lui le flyer et laissez-le raconter ses soirées de devis.",
     "visites": "Préparez une seule phrase : « Je vous laisse ce document sur l'IA en entreprise. » Le flyer explique le reste, vous écoutez."
   },
   "questionsIntertitre": "Comment débuter quand on part de zéro ?",
@@ -445,12 +445,19 @@
   "appel": {
     "intertitre": "Vous avez au moins un dirigeant en tête ?",
     "accent": "dirigeant",
-    "texte": "Prenez rendez-vous pour voir si ce premier contact peut être déclaré, et comment l'aborder."
+    "texte": "Personne ne vous fera passer d'examen. Le rendez-vous sert à nous connaître, à rappeler qu'un SIREN actif est demandé pour signer et à dissiper vos inquiétudes."
   },
   "avantages": [],
   "challenges": {
     "intertitre": "Un débutant peut-il viser une prime ?",
     "accent": "prime",
     "texte": "Oui : aucun parcours n'est exigé pour entrer dans un challenge. Votre première entreprise qui règle sa Journée IA peut déjà peser vers une prime, ajoutée à la commission. Les règles et les dates sont écrites dans votre espace."
+  },
+  "ambiance": {
+    "intertitre": "Débutant, et un peu intimidé ?",
+    "accent": "Débutant",
+    "parler": "Toutes les questions sont les bienvenues, surtout celles que vous croyez naïves. Écrivez-nous comme vous le feriez à un ami.",
+    "avancer": "Votre ancien voisin dirige une entreprise de chauffage et vous l'aimez bien. Vous lui demandez son accord, vous nous donnez son nom, nous expliquons le métier.",
+    "simples": "Bafouiller n'a rien de grave. Vous n'avez aucune démonstration à faire, seulement à rester poli, sincère et à l'écoute."
   }
 }

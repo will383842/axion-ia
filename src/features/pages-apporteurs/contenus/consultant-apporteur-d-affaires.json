@@ -1,12 +1,12 @@
 {
   "slug": "consultant-apporteur-d-affaires",
   "publieLe": "2026-12-27",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "titre": "Consultant : devenir apporteur d'affaires en IA ?",
   "description": "Consultant indépendant : recommandez La Journée IA à vos clients, annoncez votre commission, sans exclusivité. Les règles de votre activité à vérifier.",
   "h1": "Consultant : recommander La Journée IA à vos clients ?",
   "h1Accent": "clients",
-  "accroche": "Vos clients demandent quoi faire avec l'IA et vous craignez de sortir de votre rôle : orientez-les clairement.",
+  "accroche": "Vous conseillez, nous mettons en place. Votre client y gagne.",
   "reponse": "Un consultant indépendant peut recommander La Journée IA à un client si ses engagements et les règles de son activité le permettent. Il déclare l'entreprise et informe Axion-IA.com du lien qui les unit.",
   "chapo": "Cette page donne une information générale, pas un conseil.",
   "fil": "Consultant",
@@ -287,14 +287,14 @@
   "vitrine": {
     "intertitre": "Comment répondre à vos clients sur l'IA ?",
     "accent": "vos clients",
-    "espace": "Après avoir informé votre client de ce lien, déclarez son entreprise dans votre espace et suivez la réponse donnée.",
-    "pageWeb": "Transparente, la page web à votre nom indique que vous recommandez Axion-IA.com, à distinguer de vos missions de conseil.",
+    "espace": "Entre deux livrables, un coup d'œil à votre espace personnel vous dit où en est le client orienté vers nous, sans relance gênante.",
+    "pageWeb": "Votre client aime vérifier par lui-même : une page web, sous votre prénom, expose votre rôle auprès de nous et reçoit ses questions.",
     "carte": "Lors d'un comité de direction, la carte à imprimer désigne un interlocuteur sans que la journée entre dans votre devis."
   },
   "premierClient": {
     "intertitre": "Quel client en mission pourrait dire oui ?",
     "accent": "en mission",
-    "connaissances": "En fin de mission, vos recommandations touchent souvent à l'organisation. Le flyer de l'audit IA propose une suite que vous n'avez pas à réaliser.",
+    "connaissances": "Cette directrice d'association que vous croisez au cercle d'entrepreneurs, et qui jongle avec tout : glissez-lui un flyer en reprenant vos manteaux.",
     "visites": "Allez voir les entreprises rencontrées en salon ou en avant-vente. Une mission perdue peut devenir une présentation, avec le bon flyer."
   },
   "questionsIntertitre": "Que se demande un consultant avant de signer ?",
@@ -397,7 +397,7 @@
   "appel": {
     "intertitre": "Un doute sur votre situation de consultant ?",
     "accent": "doute",
-    "texte": "Prenez rendez-vous avec vos questions, puis lisez le contrat à tête reposée."
+    "texte": "Prenons le temps d'un rendez-vous entre gens du conseil. Venez avec vos engagements de mission et les règles de votre métier, vérifiées de votre côté."
   },
   "avantages": ["contrat-lisible", "entreprise-reservee"],
   "droit": [
@@ -412,5 +412,12 @@
     "intertitre": "Un consultant peut-il viser une prime ?",
     "accent": "prime",
     "texte": "Vos missions ouvrent des portes : quand une Journée IA chez un client que vous avez déclaré est facturée puis payée, elle compte pour le challenge publié, dont le règlement et les dates précisent la prime."
+  },
+  "ambiance": {
+    "intertitre": "Un confrère de confiance, ça vous dit ?",
+    "accent": "confiance",
+    "parler": "Secret professionnel, neutralité, lien à déclarer : ces scrupules vous honorent. Parlons-en ouvertement, sans enjoliver ce que nous savons faire.",
+    "avancer": "En réunion de clôture, le directeur évoque l'IA. Si vos engagements l'autorisent, vous annoncez le lien, puis nous animons La Journée IA.",
+    "simples": "Votre réputation passe avant tout. Ne proposez que là où vous le sentez juste, et taisez-vous ailleurs sans aucun embarras."
   }
 }

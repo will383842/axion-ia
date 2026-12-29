@@ -31,6 +31,7 @@ import {
   SEPARATEUR_MOTIF,
 } from "@/server/content-gen/campaigns/campagne-arretee";
 import { retirerRegenerationQualite } from "@/server/content-gen/recovery/backlog-recovery";
+import { memoriserLancementManuel } from "@/server/content-gen/queue/marque-lancement-manuel";
 import { libererIntentionsDeJobsEcartes } from "@/server/content-gen/porte-qualite-contexte-reel-io";
 // Fix 2026-08-15 (audit e2e) — options par défaut partagées des files content-gen.
 import { CONTENT_GEN_JOB_OPTIONS } from "@/server/content-gen/queue/job-options";
@@ -678,6 +679,8 @@ async function purgerFileCampagne(
               state === "waiting-children" ||
               state === "prioritized"
             ) {
+              // La reprise recréera la tâche : sa marque « à la main » est notée avant le retrait.
+              await memoriserLancementManuel(queue, job.id, bullJob);
               await bullJob.remove();
               purgeBullJobs++;
             }

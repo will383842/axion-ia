@@ -420,3 +420,12 @@ describe("règle avocat : nom et adresse d'une source du dossier (C44)", () => {
     expect(codes(`<a href="${url}">x</a>`, [url])).toContain("calendly");
   });
 });
+
+describe("consigne de marque : exemple chiffré sans mention de déplacement (essai 8)", () => {
+  it("nomme les formules interdites et donne la tournure à écrire", () => {
+    expect(REGLES_MARQUE_PROMPT).toContain("Même dans un exemple chiffré");
+    expect(REGLES_MARQUE_PROMPT).toContain("« déplacement compris »");
+    expect(REGLES_MARQUE_PROMPT).toContain("« trajet inclus »");
+    expect(REGLES_MARQUE_PROMPT).toContain("« temps total de reprise : 1 heure »");
+  });
+});

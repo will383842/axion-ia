@@ -83,7 +83,7 @@ export const FAQ: ReadonlyArray<QuestionFaq> = [
   },
   {
     q: "Pourquoi des fiches marquées « Bientôt »\u00a0?",
-    r: "Une fiche est marquée « Bientôt » quand l’annuaire n’a pas encore validé notre inscription, comme Gralon ou Répertoire Formations, ou quand son adresse reste à vérifier. Axion-IA.com n’affiche aucun lien non vérifié\u00a0: la carte passe en « En ligne » dès que son lien a été vérifié.",
+    r: "Une fiche est marquée « Bientôt » quand l’annuaire n’a pas encore validé notre inscription, comme Gralon, ou quand son adresse reste à vérifier. Axion-IA.com n’affiche aucun lien non vérifié\u00a0: la carte passe en « En ligne » dès que son lien a été vérifié.",
   },
 ];
 export const TITRE_FAQ: TexteAccent = { avant: "Questions sur nos fiches ", accent: "en ligne" };

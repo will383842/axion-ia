@@ -235,3 +235,49 @@ describe("article arrêté par son budget", () => {
     );
   });
 });
+
+describe("report faute de place : en français, et plus rien une fois l'article écrit", () => {
+  const motif = "report_plafond_articles: en attente d'une place du jour";
+  const phrase = "Reporté à demain : nombre d&#x27;articles du jour atteint";
+
+  it("liste", async () => {
+    const ligne = { ...BASE, status: "queued", errorMessage: motif };
+    m.listJobs.mockResolvedValue({ ...VIDE, rows: [ligne], total: 1 });
+    const attente = await rendreListe({});
+    expect(attente).toContain(phrase);
+    expect(attente).not.toContain("report_plafond");
+    expect(attente).not.toContain("Indéterminée");
+
+    m.listJobs.mockResolvedValue({
+      ...VIDE,
+      rows: [{ ...ligne, status: "published" }],
+      total: 1,
+    });
+    const ecrit = await rendreListe({});
+    expect(ecrit).not.toContain(phrase);
+    expect(ecrit).not.toContain("report_plafond");
+  });
+
+  it("détail", () => {
+    const attente = detail({ status: "queued", errorMessage: motif });
+    expect(attente).toContain(phrase);
+    expect(attente).not.toContain("report_plafond");
+    expect(attente).not.toContain(">Erreur<");
+    const ecrit = detail({ status: "needs_review", errorMessage: motif });
+    expect(ecrit).not.toContain(phrase);
+    expect(ecrit).not.toContain("report_plafond");
+  });
+
+  it("budget du jour et campagne en pause", () => {
+    const html = detail({
+      status: "queued",
+      errorMessage:
+        "report_plafond_jour: 2 | campagne_arretee : en attente de la reprise de la campagne",
+    });
+    expect(html).toContain("Reporté à demain : budget du jour atteint (campagne en pause)");
+  });
+
+  it("une vraie erreur reste affichée telle quelle", () => {
+    expect(detail({ errorMessage: "quality_gate" })).toContain("quality_gate");
+  });
+});

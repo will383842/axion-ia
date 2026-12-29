@@ -39,6 +39,7 @@ vi.mock("@/lib/prisma", () => ({
 import {
   controlerComptage,
   controlerRapports,
+  etatDesJournees,
   memeAdresse,
   memeDomainePro,
 } from "../challenge-controle-comptage";
@@ -249,6 +250,102 @@ describe("de quelle Journée parle un dossier sans devis", () => {
         preuves: [preuve(1, 1), preuve(2, 1)],
       }),
     ).toEqual([null, "rapport_non_date"]);
+  });
+});
+
+describe("une commande de plusieurs Journées : une date par Journée", () => {
+  const D1 = { devisId: "D1" };
+  const etats = async (preuves: Array<ReturnType<typeof preuve> & { journeesDevis?: number }>) =>
+    (await etatDesJournees({ reglement: REGLEMENT, preuves })).map((l) =>
+      l.map((x) => x.code ?? x.pretLe),
+    );
+  it("les vérifiées d'abord, puis l'attendue ; jamais plus que les Journées comptées", async () => {
+    h.garanties = [
+      dossier("2027-05-20", D1),
+      dossier("2027-02-18", D1),
+      dossier(null, D1),
+      dossier("2027-02-20", D1),
+    ];
+    expect(await etats([preuve(1, 5)])).toEqual([
+      ["2027-03-20", "2027-03-22", "2027-06-19", "rapport_non_date", "rapport_non_date"],
+    ]);
+    // La même Journée saisie deux fois : une seule, au jour du dernier rapport.
+    const jour = { ...D1, dateJournee: new Date("2027-01-12") };
+    h.garanties = [dossier("2027-02-18", jour), dossier("2027-02-20", jour)];
+    expect(await etats([preuve(1, 2)])).toEqual([["2027-03-22", "rapport_non_date"]]);
+  });
+  it("demande de remboursement sans réponse : elle seule attend", async () => {
+    h.garanties = [
+      dossier("2027-02-18", { ...D1, demandeRecueLe: new Date("2027-02-25") }),
+      dossier("2027-02-20", D1),
+    ];
+    expect(await etats([preuve(1, 2)])).toEqual([["2027-03-22", "demande_en_cours"]]);
+  });
+  it("moins de Journées comptées que de dossiers : la remboursée sort, sinon les plus tardives restent", async () => {
+    h.garanties = [dossier("2027-02-18", D1), dossier("2027-02-20", D1), dossier("2027-05-20", D1)];
+    expect(await etats([preuve(1, 2)])).toEqual([["2027-03-22", "2027-06-19"]]);
+    h.garanties[2]!["decision"] = "remboursement";
+    expect(await etats([preuve(1, 2)])).toEqual([["2027-03-20", "2027-03-22"]]);
+  });
+  it("Journée remboursée, d'autres dossiers pas encore ouverts : elle ne prouve rien", async () => {
+    const rendue = { decision: "remboursement", demandeRecueLe: new Date("2027-02-25") };
+    // Quatre commandées, une rendue par avoir : trois comptent, une seule est vérifiée.
+    const p = { ...preuve(1, 3), journeesDevis: 4 };
+    const attendu = [["2027-03-20", "rapport_non_date", "rapport_non_date"]];
+    h.garanties = [dossier("2027-02-18", D1), dossier("2027-02-10", { ...D1, ...rendue })];
+    expect(await etats([p])).toEqual(attendu);
+    h.garanties = [dossier("2027-02-18"), dossier("2027-02-10", rendue)];
+    expect(await etats([p])).toEqual(attendu);
+    // Autant de dossiers que de Journées comptées : la rendue n'en remplace toujours aucune.
+    h.garanties = [
+      dossier("2027-02-18", D1),
+      dossier("2027-02-19", D1),
+      dossier("2027-02-10", { ...D1, ...rendue }),
+    ];
+    expect(await etats([p])).toEqual([["2027-03-20", "2027-03-21", "rapport_non_date"]]);
+    // Deux commandes : le dossier rendu, sans devis, ne complète pas l'autre.
+    h.devis = [
+      { id: "D1", clientId: "C1" },
+      { id: "D2", clientId: "C1" },
+    ];
+    h.garanties = [dossier("2027-02-18"), dossier("2027-02-10", rendue)];
+    expect(await etats([{ ...preuve(1, 1), journeesDevis: 2 }, preuve(2, 1)])).toEqual([
+      ["rapport_non_date"],
+      ["rapport_non_date"],
+    ]);
+  });
+  it("prix minimum : le compte garde la Journée remboursée ; en entier elle ne prouve rien, en partie si", async () => {
+    const rendue = (cents: number) =>
+      dossier("2027-02-10", {
+        ...D1,
+        decision: "remboursement",
+        prixHtCents: 149_000,
+        montantRembourseCents: cents,
+      });
+    const p = { ...preuve(1, 2), journeesDevis: 2 };
+    h.garanties = [dossier("2027-02-18", D1), rendue(178_800)];
+    expect(await etats([p])).toEqual([["2027-03-20", "rapport_non_date"]]);
+    h.garanties = [dossier("2027-02-18", D1), rendue(10_000)];
+    expect(await etats([p])).toEqual([["2027-03-12", "2027-03-20"]]);
+  });
+  it("dossiers sans devis : une seule commande les reçoit, deux commandes les attendent tous", async () => {
+    h.garanties = [dossier("2027-02-18"), dossier("2027-02-20")];
+    expect(await etats([preuve(1, 3)])).toEqual([["2027-03-20", "2027-03-22", "rapport_non_date"]]);
+    h.devis = [
+      { id: "D1", clientId: "C1" },
+      { id: "D2", clientId: "C1" },
+    ];
+    expect(await etats([preuve(1, 1), preuve(2, 1)])).toEqual([["2027-03-22"], ["2027-03-22"]]);
+    expect(await etats([preuve(1, 2), preuve(2, 1)])).toEqual([
+      ["rapport_non_date", "rapport_non_date"],
+      ["rapport_non_date"],
+    ]);
+  });
+  it("règlement sans attente : le jour du paiement, aucune lecture", async () => {
+    expect(
+      await etatDesJournees({ reglement: "Dix Journées payées.", preuves: [preuve(1, 2)] }),
+    ).toEqual([[0, 1].map(() => ({ code: null, pretLe: "2027-02-03", rapportLe: null }))]);
+    expect(h.lectures).toBe(0);
   });
 });
 

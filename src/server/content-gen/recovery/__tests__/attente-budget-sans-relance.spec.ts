@@ -47,11 +47,20 @@ const h = vi.hoisted(() => {
 });
 vi.mock("@/lib/prisma", () => ({ prisma: h.prisma }));
 vi.mock("@/lib/telegram", () => ({ sendTelegram: vi.fn(async () => true) }));
+vi.mock("@/auth", () => ({
+  auth: async () => ({ user: { id: "u", email: "a@exemple.test", role: "super_admin" } }),
+}));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("@/server/content-gen/shared/activity-log", () => ({ logActivity: vi.fn() }));
 
+import { deleteFailedJobs, retryAllFailed } from "@/server/actions/content-gen/jobs";
+import { remettreEnFileReportes } from "@/server/content-gen/campaigns/reprise-reportes";
+import { MOTIF_RALLONGE_EN_COURS } from "@/server/content-gen/queue/budget-article";
 import {
   DEFAULT_RECOVERY_SETTINGS,
   drainFailedJobs,
   sweepNeedsReviewSansFiche,
+  sweepStrandedQualityJobs,
   sweepStuckJobs,
 } from "../backlog-recovery";
 
@@ -66,4 +75,27 @@ describe("article en attente de rallonge", () => {
     expect(h.ecritures).toEqual([]);
     expect(h.prisma.reviewQueue.createMany).not.toHaveBeenCalled();
   });
+});
+
+describe("attente de budget et rallonge en cours : reprise de campagne et lots", () => {
+  it.each(["Budget de l'article atteint.", MOTIF_RALLONGE_EN_COURS])(
+    "%s : ni relancé, ni clos, ni effacé",
+    async (motif) => {
+      process.env["REDIS_URL"] = "redis://exemple.invalid:6379";
+      h.job.errorMessage = motif;
+      h.ecritures.length = 0;
+      const add = vi.fn();
+      const deleteMany = vi.fn();
+      Object.assign(h.prisma.contentGenJob, { deleteMany });
+      Object.assign(h.prisma, { article: { findMany: vi.fn(async () => []) } });
+      const queue = { add, getJob: vi.fn(async () => null) } as never;
+      await sweepStrandedQualityJobs(queue, DEFAULT_RECOVERY_SETTINGS, queue);
+      expect(await remettreEnFileReportes("campagne-1")).toBe(0);
+      expect(await retryAllFailed()).toMatchObject({ ok: true, count: 0 });
+      expect(await deleteFailedJobs(0)).toMatchObject({ ok: true, count: 0 });
+      expect(add).not.toHaveBeenCalled();
+      expect(deleteMany).not.toHaveBeenCalled();
+      expect(h.ecritures).toEqual([]);
+    },
+  );
 });
