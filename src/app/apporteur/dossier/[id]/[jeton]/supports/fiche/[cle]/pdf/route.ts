@@ -17,6 +17,8 @@ import { lireContexteCarte } from "@/features/apporteurs-reseau/carte-visite-don
 import { nomErreurNeutre } from "@/features/apporteurs-reseau/nom-erreur-neutre";
 import { apparenceCarte } from "@/features/apporteurs-reseau/carte-visite-palettes";
 import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
+import { contratAuDixDe } from "@/features/apporteurs-reseau/espace-commissions";
+import { versementMensuelActif } from "@/features/apporteurs-reseau/interrupteur-versement-mensuel";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import {
@@ -33,6 +35,7 @@ import {
   sortieDe,
 } from "@/features/apporteurs-reseau/supports/fiche-prospect-pdf";
 import { textesAideMemoire, textesDeLaFiche } from "@/features/apporteurs-reseau/supports/fiches";
+import { fichePaiement } from "@/features/apporteurs-reseau/supports/fiches/paiement";
 import { supportsFichesActifs } from "@/features/apporteurs-reseau/supports/interrupteur";
 import { modeleFiche } from "@/features/apporteurs-reseau/supports/modele-fiche";
 
@@ -113,7 +116,11 @@ export async function GET(
       );
       return reponseFichePdf(octets, fiche.cle, q.get("dl") === "1", sortieAffiche, fiche.format);
     }
-    const textes = textesDeLaFiche(fiche.cle);
+    // « Comment je suis payé » dit la date de SON contrat ; contrat illisible : 404, jamais une date au hasard.
+    const textes =
+      fiche.cle === "paiement" && versementMensuelActif() && (await contratAuDixDe(dossier.id))
+        ? fichePaiement(true)
+        : textesDeLaFiche(fiche.cle);
     if (!textes) return introuvable();
     // `?sortie=imprimeur` (A4 + 1,5 mm de fond perdu) ou `?sortie=bureau` (A4 exact, défaut) ; une sortie que
     // la fiche ne propose pas (S17 : bureau seulement) est un 404.

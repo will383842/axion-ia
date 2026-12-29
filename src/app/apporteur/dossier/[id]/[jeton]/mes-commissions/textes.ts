@@ -75,7 +75,14 @@ export interface DonneesEtat {
   piecesAttendues?: true | undefined;
   /** Aucune date de versement ne se promet (virements gelés, examen) : la phrase s'arrête avant. */
   sansDate?: boolean | undefined;
+  /** Versement mensuel allumé et contrat 2.13 : le délai d'une prime facturée par la personne. */
+  auDix?: boolean | undefined;
 }
+
+const delaiFactureRecue = (auDix: boolean | undefined): string =>
+  auDix
+    ? "au plus tard le 10 du mois qui suit sa réception"
+    : "au plus tard 30 jours après sa réception";
 
 export function texteEtat(etat: EtatAffiche, d: DonneesEtat): string | null {
   switch (etat) {
@@ -113,12 +120,12 @@ export function texteEtat(etat: EtatAffiche, d: DonneesEtat): string | null {
       if (d.sansDate) return `Prime validée. Envoyez-nous votre facture à ${ADRESSE_CONTACT}.`;
       return d.piecesAttendues
         ? `Prime validée. Envoyez-nous votre facture à ${ADRESSE_CONTACT}. Nous ferons le virement quand nous aurons aussi vos pièces.`
-        : `Prime validée. Envoyez-nous votre facture à ${ADRESSE_CONTACT} : nous la payons au plus tard 30 jours après sa réception, ou plus tôt si le règlement du challenge le prévoit.`;
+        : `Prime validée. Envoyez-nous votre facture à ${ADRESSE_CONTACT} : nous la payons ${delaiFactureRecue(d.auDix)}, ou plus tôt si le règlement du challenge le prévoit.`;
     case "facture_a_controler":
       if (d.sansDate) return "Prime validée. Nous avons reçu votre facture.";
       return d.piecesAttendues
         ? "Prime validée. Nous avons reçu votre facture. Nous ferons le virement quand nous aurons aussi vos pièces."
-        : "Prime validée. Nous avons reçu votre facture et nous la vérifions. Nous la payons au plus tard 30 jours après sa réception, ou plus tôt si le règlement du challenge le prévoit.";
+        : `Prime validée. Nous avons reçu votre facture et nous la vérifions. Nous la payons ${delaiFactureRecue(d.auDix)}, ou plus tôt si le règlement du challenge le prévoit.`;
     case "masquee":
       return null;
   }
