@@ -1,0 +1,189 @@
+name: Test de charge isolé (pic télé)
+
+# Combien de visites le site tient-il lors d'un passage à la télévision ? Le serveur de production
+# héberge aussi le staging et d'autres services : on ne le charge JAMAIS. Ici, l'image de
+# production publiée sur GHCR démarre dans la machine GitHub, avec un Postgres et un Redis jetables,
+# sur un réseau Docker SANS sortie (`--internal`) : aucun e-mail ni appel externe n'est possible.
+# k6 partage l'espace réseau du conteneur et ne vise que 127.0.0.1 (gardé par le script).
+#
+# Aucun secret, aucune clé. Résultat : un ORDRE DE GRANDEUR (voir « Limites » dans le résumé).
+# Procédure : docs/runbooks/R43-mode-tele.md.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Étiquette de l'image ghcr.io/<propriétaire>/axion-ia (main, sha-1234567…)"
+        required: true
+        default: "main"
+        type: string
+      mode:
+        description: "Tout arrive au serveur, ou seulement /appel et les adresses uniques"
+        required: true
+        default: "les-deux"
+        type: choice
+        options: ["les-deux", "tout-serveur", "appel-et-uniques"]
+      paliers:
+        description: "Visites par seconde, paliers croissants séparés par des virgules"
+        required: true
+        default: "10,25,50,100,200,400"
+        type: string
+      duree:
+        description: "Durée d'un palier en secondes (30 à 600)"
+        required: true
+        default: "60"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-de-charge
+  cancel-in-progress: false
+
+env:
+  # Versions figées par leur empreinte (mêmes images chez Docker Hub et sur le miroir).
+  K6_IMAGE: mirror.gcr.io/grafana/k6:2.4.0@sha256:d41bb79cd8de5a7ad619b53570e3712633e8bff0937010a5c6c57a4747e7a276
+
+jobs:
+  charge:
+    name: Charge · ${{ matrix.mode }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: ${{ fromJSON(inputs.mode == 'les-deux' && '["tout-serveur","appel-et-uniques"]' || format('["{0}"]', inputs.mode)) }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Contrôler l'étiquette et récupérer les images
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          [[ "${TAG}" =~ ^[A-Za-z0-9_][A-Za-z0-9._-]{0,127}$ ]] || { echo "::error::Étiquette d'image invalide."; exit 1; }
+          image="ghcr.io/${GITHUB_REPOSITORY_OWNER}/axion-ia:${TAG}"
+          echo "IMAGE_SITE=${image}" >> "$GITHUB_ENV"
+          df -h /
+          docker pull --quiet "${image}"
+          docker pull --quiet mirror.gcr.io/pgvector/pgvector:pg16
+          docker pull --quiet mirror.gcr.io/library/redis:7-alpine
+          docker pull --quiet "${K6_IMAGE}"
+          echo "IMAGE_EMPREINTE=$(docker image inspect "${image}" --format '{{index .RepoDigests 0}}')" >> "$GITHUB_ENV"
+
+      - name: Démarrer Postgres, Redis et le site (réseau sans sortie)
+        run: |
+          set -euo pipefail
+          # Valeurs jetables, tirées à chaque passage : aucun secret du dépôt n'est lu.
+          base="$(openssl rand -hex 24)"
+          docker network create --internal charge
+          docker run -d --name charge-postgres --network charge \
+            -e POSTGRES_USER=charge -e POSTGRES_PASSWORD="${base}" -e POSTGRES_DB=charge \
+            mirror.gcr.io/pgvector/pgvector:pg16
+          docker run -d --name charge-redis --network charge mirror.gcr.io/library/redis:7-alpine
+          for _ in $(seq 1 60); do
+            docker exec charge-postgres pg_isready -h 127.0.0.1 -U charge && break
+            sleep 2
+          done
+          url="postgresql://charge:${base}@charge-postgres:5432/charge?schema=public"
+          docker run -d --name charge-site --network charge \
+            -e NODE_ENV=production \
+            -e PORT=3000 \
+            -e HOSTNAME=0.0.0.0 \
+            -e AUTH_TRUST_HOST=true \
+            -e AUTH_SECRET="$(openssl rand -hex 32)" \
+            -e ADMIN_URL_PREFIX="console-jetable-$(openssl rand -hex 8)" \
+            -e BACKUP_ENCRYPTION_PASSPHRASE="$(openssl rand -hex 32)" \
+            -e IP_HASH_SALT="$(openssl rand -hex 32)" \
+            -e PII_ENCRYPTION_KEY="$(openssl rand -hex 32)" \
+            -e DATABASE_URL="${url}" \
+            -e DIRECT_URL="${url}" \
+            -e REDIS_URL=redis://charge-redis:6379/0 \
+            -e BULLMQ_DISABLED=true \
+            "${IMAGE_SITE}"
+
+      - name: Attendre le site et vérifier qu'il est isolé
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 90); do
+            etat=$(docker inspect --format='{{.State.Health.Status}}' charge-site)
+            [ "${etat}" = healthy ] && break
+            if [ "${etat}" = unhealthy ] || [ "$i" = 90 ]; then
+              echo "::error::Le site n'a pas démarré (${etat})."; docker logs --tail 100 charge-site; exit 1
+            fi
+            sleep 5
+          done
+          docker logs charge-site > journal-site.txt 2>&1
+          grep -q "Migrations applied successfully" journal-site.txt || {
+            echo "::error::Les migrations ne sont pas passées : la mesure n'aurait aucun sens."
+            tail -100 journal-site.txt; exit 1
+          }
+          if docker exec charge-site curl -s -m 5 -o /dev/null https://1.1.1.1; then
+            echo "::error::Le conteneur du site a une sortie vers Internet : test refusé."; exit 1
+          fi
+
+      - name: Vérifier les pages avant la charge
+        run: |
+          set -euo pipefail
+          for chemin in / /fr /fr/tarifs /fr/contact /fr/appel "/fr?fbclid=essai"; do
+            code=$(docker exec charge-site curl -s -m 60 -o /dev/null -w '%{http_code}' "http://127.0.0.1:3000${chemin}")
+            echo "${chemin} -> ${code}"
+            case "${chemin} ${code}" in
+              "/ 301" | "/ 302" | "/ 307" | "/ 308") ;;
+              "/fr"*" 200") ;;
+              *) echo "::error::${chemin} répond ${code} avant toute charge."; docker logs --tail 100 charge-site; exit 1 ;;
+            esac
+          done
+
+      - name: Jouer les paliers
+        env:
+          MODE: ${{ matrix.mode }}
+          PALIERS: ${{ inputs.paliers }}
+          DUREE_S: ${{ inputs.duree }}
+        run: |
+          set -euo pipefail
+          mkdir -p resultats && chmod 777 resultats
+          : > resultats/releves.txt
+          (
+            while true; do
+              mesure=$(docker stats --no-stream --format '{{.CPUPerc}};{{.MemUsage}}' charge-site || true)
+              echo "$(date +%s%3N);${mesure}" >> resultats/releves.txt
+              sleep 1
+            done
+          ) &
+          releveur=$!
+          code=0
+          docker run --rm --name charge-k6 --network container:charge-site \
+            -e K6_NO_USAGE_REPORT=true \
+            -e CIBLE=http://127.0.0.1:3000 \
+            -e MODE -e PALIERS -e DUREE_S \
+            -e SORTIE=/resultats/resume.json \
+            -v "${PWD}/scripts:/scripts:ro" \
+            -v "${PWD}/resultats:/resultats" \
+            "${K6_IMAGE}" run --quiet /scripts/load-test-pic-tele.js || code=$?
+          kill "${releveur}"
+          # 99 = un seuil a été franchi : c'est le résultat cherché, pas une panne.
+          if [ "${code}" != 0 ] && [ "${code}" != 99 ]; then
+            echo "::error::k6 a échoué (code ${code})."; exit 1
+          fi
+
+      - name: Rapport
+        run: |
+          set -euo pipefail
+          node scripts/ci/rapport-test-de-charge.mjs resultats/resume.json resultats/releves.txt "${IMAGE_EMPREINTE}" > rapport-charge.md
+          cat rapport-charge.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publier le rapport
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-de-charge-${{ matrix.mode }}
+          path: rapport-charge.md
+          if-no-files-found: error
+
+      - name: Journal du site (fin)
+        if: always()
+        run: docker logs --tail 60 charge-site 2>&1 || true
