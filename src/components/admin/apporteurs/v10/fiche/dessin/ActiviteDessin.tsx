@@ -8,6 +8,7 @@ import Link from "next/link";
 import { AdminBadge } from "@/components/admin/ui";
 import { Avatar, Carte, Chemin, Repli } from "@/components/admin/ui/console";
 import { douzeDerniersMois } from "@/features/apporteurs-reseau/design-v10/douze-derniers-mois";
+import { MOTS_RESEAU } from "@/features/apporteurs-reseau/mots-reseau";
 import { euros } from "@/features/apporteurs-reseau/regles";
 import type { FicheApporteur } from "@/features/apporteurs-reseau/requetes-console";
 import { DEFINITION_VERSE_CONSOLE } from "@/features/apporteurs-reseau/totaux-commissions";
@@ -39,10 +40,11 @@ export interface PropsActiviteDessin {
   nombreAffectations: number;
 }
 
+/** Les mots de la table des entreprises (console V10) ; le reste est compté sous « Autres ». */
 const ETAT_ENTREPRISE: ReadonlyArray<readonly [string, string, string]> = [
-  ["confirmee", "Confirmées", "var(--cd-vert)"],
-  ["reservee", "Réservées", "var(--cd-ambre)"],
-  ["terminee", "Terminées", "var(--cd-controle)"],
+  ["confirmee", MOTS_RESEAU.confirmee, "var(--cd-vert)"],
+  ["reservee", MOTS_RESEAU.reservee, "var(--cd-ambre)"],
+  ["terminee", "Terminée", "var(--cd-controle)"],
 ];
 
 export function ActiviteDessin(p: PropsActiviteDessin): React.ReactElement {
@@ -51,6 +53,9 @@ export function ActiviteDessin(p: PropsActiviteDessin): React.ReactElement {
   const ouvertes = fiche.commissions.filter((c) => !REGLEES.has(c.statut));
   const versees = fiche.commissions.filter((c) => REGLEES.has(c.statut));
   const mois = douzeDerniersMois(fiche.commissions, fiche.creeAt, new Date());
+  const autres = fiche.entreprises.filter(
+    (e) => !ETAT_ENTREPRISE.some(([statut]) => statut === e.statut),
+  ).length;
   const titreCourbe = "Commissions versées sur douze mois (HT)";
 
   const ligne = (c: Commission) => {
@@ -139,9 +144,14 @@ export function ActiviteDessin(p: PropsActiviteDessin): React.ReactElement {
                       className="h-3 w-3 rounded-[3px]"
                       style={{ background: couleur }}
                     />
-                    <b>{fiche.entreprises.filter((e) => e.statut === statut).length}</b> {mot}
+                    {mot} : <b>{fiche.entreprises.filter((e) => e.statut === statut).length}</b>
                   </span>
                 ))}
+                {autres > 0 ? (
+                  <span>
+                    Autres états : <b>{autres}</b>
+                  </span>
+                ) : null}
               </p>
               <details className="group">
                 <summary className="inline-flex min-h-[44px] items-center text-[16px] font-bold text-[color:var(--cd-brique-fonce)]">

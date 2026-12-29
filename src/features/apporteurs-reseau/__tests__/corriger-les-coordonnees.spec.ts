@@ -200,7 +200,7 @@ describe("(a bis) l'écran ne propose le bouton qu'au super_admin", () => {
   it("la page fiche conditionne CorrigerCoordonnees à `valider_changement_iban`", async () => {
     const { readFileSync } = await import("node:fs");
     const src = readFileSync(
-      "src/app/[locale]/(admin)/[adminPrefix]/apporteurs/[id]/page.tsx",
+      "src/app/[locale]/(admin)/[adminPrefix]/apporteurs/[id]/_onglets/dossier.tsx",
       "utf8",
     );
     expect(src).toMatch(
