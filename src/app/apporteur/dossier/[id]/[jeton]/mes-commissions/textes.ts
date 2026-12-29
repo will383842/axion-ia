@@ -84,6 +84,13 @@ const delaiFactureRecue = (auDix: boolean | undefined): string =>
     ? "au plus tard le 10 du mois qui suit sa réception"
     : "au plus tard 30 jours après sa réception";
 
+/**
+ * Facture DÉJÀ reçue : envoyée avant l'avenant, elle garde ses 30 jours (avenant, 6.4), et le 10 du mois
+ * suivant peut tomber plus tard. Le jour de réception n'est pas lu ici : aucune date n'est promise.
+ */
+const delaiFactureDejaRecue = (auDix: boolean | undefined): string =>
+  auDix ? "dans le délai prévu par votre contrat" : delaiFactureRecue(false);
+
 export function texteEtat(etat: EtatAffiche, d: DonneesEtat): string | null {
   switch (etat) {
     case "suspendue":
@@ -125,7 +132,7 @@ export function texteEtat(etat: EtatAffiche, d: DonneesEtat): string | null {
       if (d.sansDate) return "Prime validée. Nous avons reçu votre facture.";
       return d.piecesAttendues
         ? "Prime validée. Nous avons reçu votre facture. Nous ferons le virement quand nous aurons aussi vos pièces."
-        : `Prime validée. Nous avons reçu votre facture et nous la vérifions. Nous la payons ${delaiFactureRecue(d.auDix)}, ou plus tôt si le règlement du challenge le prévoit.`;
+        : `Prime validée. Nous avons reçu votre facture et nous la vérifions. Nous la payons ${delaiFactureDejaRecue(d.auDix)}, ou plus tôt si le règlement du challenge le prévoit.`;
     case "masquee":
       return null;
   }

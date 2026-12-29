@@ -173,6 +173,7 @@ export function TiroirPourquoi({
                 avoir: null,
                 montant: null,
                 piecesAttendues: c.piecesAttendues,
+                auDix,
               }) ?? T.sansDateDeVersement)
             : estPrime
               ? T.primeAVenir(c.numeroFacture)
