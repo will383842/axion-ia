@@ -450,7 +450,11 @@ export async function VueAccueilV10({
             ) : null}
           </>
         ) : (
-          <HerosAccueil prenom={dossier.prenom} contexte={contexte}>
+          <HerosAccueil
+            prenom={dossier.prenom}
+            contexte={contexte}
+            courbe={stats?.mois.slice(-6).some((m) => m.verseCents > 0) ?? false}
+          >
             {activite}
           </HerosAccueil>
         )}
