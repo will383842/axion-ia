@@ -27,6 +27,25 @@ export const TEXTES_ENTREPRISES = {
 
   videPhrase: "Déclarez votre première entreprise",
 
+  /** Décor des cartes : la phrase complète est toujours écrite à côté. */
+  jours: (n: number) => (n > 1 ? "jours" : "jour"),
+  expireeLe: "expirée le",
+  termineeLe: "terminée le",
+  siret: "SIRET",
+  cheminTitre: "Le chemin d'une vente",
+  etapes: {
+    declaree: "Déclarée",
+    rendez_vous: "Rendez-vous",
+    payee: "Payée",
+    versee: "Versée",
+  },
+  aucuneEntreprise: "aucune",
+  dejaTraitees: "Déjà traitées",
+  clientAppele: "Client appelé",
+  axionSOccupe: "Axion-IA.com s'en occupe",
+  /** En-tête de la feuille de calendrier d'une demande. */
+  jusqua: "jusqu'à",
+
   /** Intertitres des groupes de cartes (les trois premiers sont aussi les tuiles de la bande de résumé). */
   groupeSuivre: "À suivre en ce moment",
   groupeProtegees: "Réservées et protégées",
