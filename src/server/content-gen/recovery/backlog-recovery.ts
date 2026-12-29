@@ -49,6 +49,7 @@ import { PREFIXE_CLE_PLAN_365 } from "../plan-365/plan-365";
 import { idTacheRelecture, replierEnRelectureHumaine } from "../chaine/branchement/repli-depot-io";
 import { PREFIXE_INTERROMPU_FIGE } from "../plan-365/reprise";
 import { effacerBrouillon } from "../queue/effacer-brouillon";
+import { estLancementManuel } from "../queue/marque-lancement-manuel";
 import { motifAnnulationHumain } from "../quality/demande-humaine";
 import { rendreFicheSansEchec } from "../quality/demande-humaine-io";
 import {
@@ -235,6 +236,9 @@ export function computeRecoveryRoom(input: {
 }
 
 const MS_PER_MINUTE = 60_000;
+/** Lignes lues par page, et au plus sur un passage, par le balayage des jobs figés. */
+const PAGE_BALAYAGE = 100;
+const LECTURE_MAX_BALAYAGE = 600;
 const MS_PER_DAY = 24 * 60 * MS_PER_MINUTE;
 
 /**
@@ -272,6 +276,18 @@ export async function retirerRegenerationQualite(queue: Queue, jobId: string): P
   } catch {
     // Entrée prise ou retirée entre-temps : rien à défaire.
   }
+}
+
+/** Vrai si une tâche en vol porte déjà cet article (écriture ou régénération de la boucle). */
+async function porteeParLaFile(queue: Queue, jobId: string, passes: number): Promise<boolean> {
+  const cles = [`gen-${jobId}`, ...(passes > 0 ? [`content-gen-improve-${passes}-${jobId}`] : [])];
+  for (const cle of cles) {
+    const entree = await queue.getJob(cle);
+    if (!entree) continue;
+    const etat = (await entree.getState()) as BullJobState;
+    if (resolveReenqueueAction(etat) === "skip-in-flight") return true;
+  }
+  return false;
 }
 
 /** Levée dans la transaction de relance : le job n'a pas été réveillé, la fiche reste inchangée. */
@@ -314,7 +330,11 @@ export async function requeueContentGenJob(
    * `effacerBrouillon` : rejeu VOLONTAIRE depuis la console (texte neuf voulu). Faux par défaut :
    * toute reprise automatique garde le brouillon déjà payé.
    */
-  options: { readonly effacerBrouillon?: boolean } = {},
+  options: {
+    readonly effacerBrouillon?: boolean;
+    /** Balayage : la tâche recréée garde la marque « lancement à la main » de l'ancienne. */
+    readonly garderMarqueManuelle?: boolean;
+  } = {},
 ): Promise<boolean> {
   // Un brouillon d'essai (script essai-blog-claude-brouillon) ne se rejoue JAMAIS : le worker
   // le régénérerait via OpenAI puis le publierait seul. Point commun de tous les rejeux.
@@ -325,6 +345,10 @@ export async function requeueContentGenJob(
   const action = resolveReenqueueAction(state);
 
   if (action === "skip-in-flight") return false;
+  // Lue avant le `remove` : ensuite l'ancienne tâche n'existe plus.
+  const manuel =
+    options.effacerBrouillon === true ||
+    (options.garderMarqueManuelle === true && (await estLancementManuel(queue, job.id, existing)));
   if (action === "remove-then-enqueue" && existing) {
     await existing.remove();
   }
@@ -450,7 +474,7 @@ export async function requeueContentGenJob(
       targetSearchIntent: job.targetSearchIntent,
       inputPayload: payloadRelance,
       // Relance à la main depuis la console : jamais retenue par le plafond d'articles du jour.
-      ...(options.effacerBrouillon === true ? { lancementManuel: true } : {}),
+      ...(manuel ? { lancementManuel: true } : {}),
     },
     { jobId },
   );
@@ -793,33 +817,63 @@ export async function sweepStuckJobs(
 ): Promise<RecoveryOutcome & { readonly requeuedGardes: number }> {
   const threshold = new Date(Date.now() - settings.stuckAfterMinutes * MS_PER_MINUTE);
 
-  const stuck = await prisma.contentGenJob.findMany({
-    where: {
-      status: { in: ["queued", "running", "generating_text", "generating_image", "running_qa"] },
-      updatedAt: { lt: threshold },
-      // Campagne arrêtée : écartée dans la requête, sans quoi elle occuperait la fenêtre.
-      ...JOB_HORS_CAMPAGNE_ARRETEE,
-    },
-    orderBy: { updatedAt: "asc" },
-    take: Math.max(1, settings.maxPerTick) * 4,
-    select: {
-      id: true,
-      errorMessage: true,
-      contentType: true,
-      targetSearchIntent: true,
-      inputPayload: true,
-      retryCount: true,
-      status: true,
-      idempotencyKey: true,
-      createdBy: true,
-    },
-  });
+  // Seules les relances comptent dans la limite : les lignes saines ou en panne ne la consomment
+  // pas. Lecture par pages avec curseur (jamais deux fois la même ligne), bornée par passage.
+  const limiteRelances = Math.max(1, settings.maxPerTick) * 4;
+  const lirePage = (apres: { id: string; updatedAt: Date } | null, take: number) =>
+    prisma.contentGenJob.findMany({
+      where: {
+        status: { in: ["queued", "running", "generating_text", "generating_image", "running_qa"] },
+        updatedAt: { lt: threshold },
+        // Campagne arrêtée : écartée dans la requête, sans quoi elle occuperait la fenêtre.
+        ...JOB_HORS_CAMPAGNE_ARRETEE,
+        ...(apres
+          ? {
+              AND: [
+                {
+                  OR: [
+                    { updatedAt: { gt: apres.updatedAt } },
+                    { updatedAt: apres.updatedAt, id: { gt: apres.id } },
+                  ],
+                },
+              ],
+            }
+          : {}),
+      },
+      orderBy: [{ updatedAt: "asc" }, { id: "asc" }],
+      take,
+      select: {
+        id: true,
+        updatedAt: true,
+        errorMessage: true,
+        contentType: true,
+        targetSearchIntent: true,
+        inputPayload: true,
+        retryCount: true,
+        qualityImprovementAttempts: true,
+        status: true,
+        idempotencyKey: true,
+        createdBy: true,
+      },
+    });
 
   let requeued = 0;
   let skipped = 0;
   let closed = 0;
   let requeuedGardes = 0;
-  for (const job of stuck) {
+  async function* lignesFigees() {
+    let apres: { id: string; updatedAt: Date } | null = null;
+    for (let lues = 0; lues < LECTURE_MAX_BALAYAGE;) {
+      const take = Math.min(PAGE_BALAYAGE, LECTURE_MAX_BALAYAGE - lues);
+      const page: Awaited<ReturnType<typeof lirePage>> = await lirePage(apres, take);
+      yield* page;
+      const derniere = page.at(-1);
+      if (!derniere || page.length < take) return;
+      lues += page.length;
+      apres = { id: derniere.id, updatedAt: derniere.updatedAt };
+    }
+  }
+  for await (const job of lignesFigees()) {
     // -1. Dépôt manuel (article rédigé hors de l'application) : un texte humain n'est JAMAIS régénéré
     //     ni clos « figé ». `running_qa` = la chaîne le relit (tâche `chaine-relecture-<id>`) : tant
     //     que cette tâche est vivante, il est en vol ; sinon il part en relecture humaine (fiche).
@@ -879,6 +933,21 @@ export async function sweepStuckJobs(
       continue;
     }
 
+    // Saine : sa tâche (écriture ou régénération) est encore en file. Ni close ni remplacée.
+    try {
+      if (await porteeParLaFile(queue, job.id, job.qualityImprovementAttempts)) {
+        skipped++;
+        continue;
+      }
+    } catch (err) {
+      skipped++;
+      console.warn(
+        `[backlog-recovery] file illisible job=${job.id}:`,
+        err instanceof Error ? err.message : err,
+      );
+      continue;
+    }
+
     // 1. Irrécupérable → état terminal. Volontairement AVANT le contrôle de
     //    budget et sans `break` : clore ne déclenche aucun appel provider, donc
     //    ne dépense rien. Un budget serré ne doit pas laisser la tête de fenêtre
@@ -913,15 +982,16 @@ export async function sweepStuckJobs(
     // 2. Récupérable → remise en file, dans la limite du budget partagé.
     const garde = gardes?.ids.has(job.id) === true;
     if (
-      garde
+      requeued >= limiteRelances ||
+      (garde
         ? requeuedGardes >= gardes.place
-        : sharedBudget !== undefined && requeued - requeuedGardes >= sharedBudget
+        : sharedBudget !== undefined && requeued - requeuedGardes >= sharedBudget)
     ) {
       skipped++;
       continue;
     }
     try {
-      const ok = await requeueContentGenJob(queue, job);
+      const ok = await requeueContentGenJob(queue, job, { garderMarqueManuelle: true });
       if (ok) {
         requeued++;
         if (garde) requeuedGardes++;
