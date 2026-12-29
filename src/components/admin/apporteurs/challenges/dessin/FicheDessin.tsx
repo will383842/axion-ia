@@ -5,10 +5,10 @@
 import Link from "next/link";
 import { FileText, Gift, Mail, Printer, Trophy } from "lucide-react";
 
+import { BoutonTiroir } from "@/components/admin/apporteurs/releves/dessin/BoutonTiroir";
 import { AdminBadge, AdminPageHeader } from "@/components/admin/ui";
 import { Bandeau, Carte, Repli } from "@/components/admin/ui/console";
 
-import { BoutonTiroir } from "./BoutonTiroir";
 import { FriseDates } from "./FriseDates";
 import { MOTS_MOMENT, type Moment } from "./mots";
 import { Paliers, type NiveauDessin } from "./Paliers";
@@ -131,7 +131,7 @@ export function FicheDessin({
               {primes === null
                 ? "Primes (nombre indisponible)"
                 : primes
-                  ? `Valider les primes (${primes})`
+                  ? `Primes à valider (${primes})`
                   : "Primes"}
             </Link>
           ) : null}
@@ -140,7 +140,7 @@ export function FicheDessin({
               key={p.libelle}
               libelle={p.libelle}
               titre={p.titre}
-              {...(p.classe ? { classe: p.classe } : {})}
+              classe={`${p.classe ?? "admin-button-secondary"} min-h-[46px]`}
             >
               {p.contenu}
             </BoutonTiroir>

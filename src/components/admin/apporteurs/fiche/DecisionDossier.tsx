@@ -125,7 +125,9 @@ export function DecisionDossier({
       );
       // Refus compris : un autre administrateur a pu décider, et ce bloc disparaît alors avec le rechargement.
       onReussite(r.message, r.ok);
+      // Et au bouton : le message du haut est loin de l'aperçu qu'on vient d'envoyer.
       if (r.ok) fermer();
+      else setRetour(r);
     });
 
   if (!peutJuger) return null;

@@ -78,6 +78,7 @@ export async function OngletFin({
       <FinDessin
         nombreVersees={versees.length}
         signe={d.statut === "signe"}
+        contratTermine={d.statut === "resilie"}
         effetNotifie={resiliationNotifiee?.effetLe ?? null}
         effaceLe={etatSuppr?.effaceLe ? jour(etatSuppr.effaceLe) : null}
         refusSuppression={refusSuppr}

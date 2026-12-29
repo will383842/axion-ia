@@ -64,7 +64,7 @@ export default async function PrimesAValiderPage({ params, searchParams }: PageP
     "inline-flex min-h-[44px] items-center gap-2 rounded-[var(--radius-admin-md)] border px-4 font-semibold";
 
   return (
-    <div className="flex flex-col gap-[var(--space-admin-5)] px-4">
+    <div className="flex flex-col gap-[var(--space-admin-5)]">
       <AdminPageHeader
         title="Primes à valider"
         description="Tous les challenges, triés par nom. Chaque décision se prend sur la page des primes du challenge."

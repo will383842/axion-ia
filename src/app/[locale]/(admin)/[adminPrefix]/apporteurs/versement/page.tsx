@@ -45,7 +45,7 @@ export default async function VersementPage({
 
   if (!versementMensuelActif()) {
     return (
-      <div className="flex flex-col gap-[var(--space-admin-5)] px-4 [--color-admin-warning:var(--cd-brique-fonce)]">
+      <div className="flex flex-col gap-[var(--space-admin-5)]">
         <AdminPageHeader title="Versement du mois" />
         <Bandeau
           icone={Lock}
@@ -91,7 +91,7 @@ export default async function VersementPage({
   const peutPayer = peutEngager(acces.role, "facturer");
 
   return (
-    <div className="flex flex-col gap-[var(--space-admin-5)] px-4 [--color-admin-warning:var(--cd-brique-fonce)]">
+    <div className="flex flex-col gap-[var(--space-admin-5)]">
       <AdminPageHeader
         title={lu ? `Versement ${deMois(lu.moisVersement)}` : "Versement du mois"}
         {...(lu ? { description: `Clients payés en ${nomDuMois(lu.mois)}.` } : {})}

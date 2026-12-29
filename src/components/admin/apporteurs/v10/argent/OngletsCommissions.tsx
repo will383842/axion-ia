@@ -4,6 +4,7 @@
  */
 import Link from "next/link";
 
+import { AdminFilterTabs } from "@/components/admin/ui/AdminFilterTabs";
 import type { StatutCommissionApporteur } from "../../../../../../prisma/generated/client";
 import {
   LIBELLE_AUTRES,
@@ -25,34 +26,51 @@ export function OngletsCommissions({
   base,
   comptes,
   statutActif,
+  dessin = false,
 }: {
   /** Adresse de la page, sans paramètre. */
   base: string;
   comptes: ComptesParStatut;
   statutActif: StatutCommissionApporteur;
+  /** Nouveau dessin : les onglets en pastilles foncées, comme sur les autres listes. */
+  dessin?: boolean;
 }): React.ReactElement {
   const actif = ongletDe(statutActif);
   const par = sommeParOnglet(comptes);
   return (
     <div className="flex flex-col gap-[var(--space-admin-2)]">
-      <nav
-        aria-label="Commissions par état"
-        className="flex overflow-x-auto border-b border-[color:var(--color-admin-border)]"
-      >
-        {ONGLETS_V10.map((o) => (
-          <Link
-            key={o.cle}
-            href={`${base}?statut=${o.cle}`}
-            data-onglet={o.cle}
-            data-compte={par[o.cle]}
-            aria-current={actif === o.cle ? "page" : undefined}
-            className={actif === o.cle ? ACTIF : REPOS}
-          >
-            {o.libelle}
-            <span className={NOMBRE}>{par[o.cle]}</span>
-          </Link>
-        ))}
-      </nav>
+      {dessin ? (
+        <nav aria-label="Commissions par état">
+          <AdminFilterTabs
+            current={actif}
+            options={ONGLETS_V10.map((o) => ({
+              value: o.cle,
+              label: o.libelle,
+              href: `${base}?statut=${o.cle}`,
+              count: par[o.cle],
+            }))}
+          />
+        </nav>
+      ) : (
+        <nav
+          aria-label="Commissions par état"
+          className="flex overflow-x-auto border-b border-[color:var(--color-admin-border)]"
+        >
+          {ONGLETS_V10.map((o) => (
+            <Link
+              key={o.cle}
+              href={`${base}?statut=${o.cle}`}
+              data-onglet={o.cle}
+              data-compte={par[o.cle]}
+              aria-current={actif === o.cle ? "page" : undefined}
+              className={actif === o.cle ? ACTIF : REPOS}
+            >
+              {o.libelle}
+              <span className={NOMBRE}>{par[o.cle]}</span>
+            </Link>
+          ))}
+        </nav>
+      )}
       {actif === "autres" ? (
         <nav
           aria-label="Détail des autres commissions"

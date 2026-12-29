@@ -55,7 +55,7 @@ import {
   GestesDeLaPresentation,
   statutDeLaPresentation,
 } from "../_communs/presentation";
-import { feuille, joursDepuis, jourMois } from "./commun";
+import { feuille, joursDepuis } from "./commun";
 import { EnTete } from "./EnTete";
 
 const ONGLETS: ReadonlyArray<{ cle: OngletPresentations; libelle: string }> = [
@@ -106,6 +106,10 @@ export interface VuePresentationsProps {
 export function VuePresentationsDessin(v: VuePresentationsProps) {
   const lignes = v.page.lignes;
   const listeATraiter = v.onglet === "a-traiter";
+  // À examiner, illisibles et validés non rangés dans le CRM : tous attendent un geste.
+  const nbComplements = v.complements
+    ? v.complements.lignes.length + v.complements.illisibles.length + v.nonTransmis.length
+    : 0;
   return (
     <FournisseurConfirmation onglet={v.onglet} className="flex flex-col gap-5">
       <EnTete
@@ -146,6 +150,9 @@ export function VuePresentationsDessin(v: VuePresentationsProps) {
       ) : null}
 
       <ZoneConfirmation />
+
+      {/* Un rendez-vous à valider passe devant la liste, comme à l'écran actuel. */}
+      {v.validationActive && v.propositions.length > 0 ? <RendezVousProposes v={v} /> : null}
 
       <AdminFilterTabs
         current={v.onglet}
@@ -206,17 +213,18 @@ export function VuePresentationsDessin(v: VuePresentationsProps) {
         />
       ) : null}
 
-      {v.validationActive ? <RendezVousProposes v={v} /> : null}
+      {v.validationActive && v.propositions.length === 0 ? <RendezVousProposes v={v} /> : null}
 
       {v.complements ? (
         <Repli
           icone={FilePen}
           titre="Compléments proposés"
           bout={
-            <AdminBadge tone={v.complements.lignes.length > 0 ? "warning" : "neutral"}>
-              {v.complements.lignes.length + v.complements.illisibles.length}
+            <AdminBadge tone={nbComplements > 0 ? "warning" : "neutral"}>
+              {nbComplements}
             </AdminBadge>
           }
+          ouvert={nbComplements > 0}
         >
           <SectionComplements aTraiter={v.complements} nonTransmis={v.nonTransmis} />
         </Repli>
@@ -387,9 +395,10 @@ function LigneDeListe({ v, p }: { v: VuePresentationsProps; p: PresentationVue }
   const borne =
     p.statut === "confirmee" ? p.protegeeJusquAt : p.statut === "reservee" ? reservee : null;
   // La pastille dit déjà « Déjà connue » ou « Hors champ » : seule la date s'ajoute.
-  const bout = borne ? jourMois(borne) : null;
+  const bout = borne ? dateCourte(borne) : null;
   return (
     <TiroirDeclencheur
+      retour={v.retourPrestation}
       declencheur={{
         type: "ligne",
         debut: <Avatar nom={p.denomination} entreprise />,
@@ -451,7 +460,7 @@ function RendezVousProposes({ v }: { v: VuePresentationsProps }) {
   const aujourdhuiLocal = toParisLocalInput(v.maintenant);
   return (
     <section aria-label="Rendez-vous proposés" className="flex flex-col gap-3">
-      <h2>Rendez-vous proposés</h2>
+      <h2>Rendez-vous proposés{v.propositions.length > 0 ? ` (${v.propositions.length})` : ""}</h2>
       <p className="doux">
         L&apos;outil propose, vous validez : rien n&apos;est validé tant que vous n&apos;avez pas
         cliqué « Il a eu lieu ».

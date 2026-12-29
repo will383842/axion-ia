@@ -10,11 +10,6 @@ export function joursDepuis(d: Date, maintenant: Date): number {
   return Math.max(0, Math.round((t(maintenant) - t(d)) / 86_400_000));
 }
 
-/** « 07/02 ». */
-export function jourMois(d: Date): string {
-  return d.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit", timeZone: PARIS });
-}
-
 /** Pour `FeuilleDate` : « janv. », « 12 » et la date en toutes lettres. */
 export function feuille(d: Date): { mois: string; jour: string; dit: string } {
   return {

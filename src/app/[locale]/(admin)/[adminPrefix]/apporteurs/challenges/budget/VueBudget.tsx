@@ -4,10 +4,10 @@
 import Link from "next/link";
 import { Coins, Trophy } from "lucide-react";
 
+import { BoutonTiroir } from "@/components/admin/apporteurs/releves/dessin/BoutonTiroir";
 import { AdminPageHeader } from "@/components/admin/ui";
 import { Bandeau } from "@/components/admin/ui/console/Bandeau";
 import { Carte } from "@/components/admin/ui/console/Carte";
-import { Repli } from "@/components/admin/ui/console/Repli";
 import {
   auDessus,
   BLOCS_ENVELOPPE,
@@ -87,7 +87,7 @@ export function VueBudget({
   const lienAn = "admin-button-ghost min-h-[44px]";
 
   return (
-    <div className="flex flex-col gap-[var(--space-admin-5)] px-4">
+    <div className="flex flex-col gap-[var(--space-admin-5)]">
       <Link href={base} className="inline-flex min-h-[44px] items-center self-start underline">
         ← Challenges
       </Link>
@@ -155,62 +155,71 @@ export function VueBudget({
             const e = budget.enveloppes.find((x) => x.bloc === bloc)!;
             return (
               <li key={bloc} className="flex min-w-0 flex-col gap-2 py-4">
-                <h3 className="flex items-center gap-2 font-semibold">
-                  <Coins size={20} aria-hidden="true" />
-                  {LIBELLES_BLOCS[bloc]}
-                </h3>
-                <p>
-                  Engagé : {euros(e.consommeCents)} · Enveloppe :{" "}
-                  {e.montantCents === null ? "non posée" : euros(e.montantCents)}
-                </p>
-                {e.montantCents === null ? null : (
-                  <Jauge
-                    valeur={e.consommeCents}
-                    max={e.montantCents}
-                    couleur={e.palier === null ? "var(--cd-vert)" : "var(--cd-ambre)"}
-                  />
-                )}
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-admin-md)] bg-[color:var(--cd-sable)]">
+                    <Coins size={20} aria-hidden="true" />
+                  </span>
+                  <h3 className="flex-[1_1_12rem] font-semibold">{LIBELLES_BLOCS[bloc]}</h3>
+                  {e.montantCents === null ? null : (
+                    <span className="block w-[180px]">
+                      <Jauge
+                        valeur={e.consommeCents}
+                        max={e.montantCents}
+                        couleur={e.palier === null ? "var(--cd-vert)" : "var(--cd-ambre)"}
+                      />
+                    </span>
+                  )}
+                  <p>
+                    Engagé : {euros(e.consommeCents)} · Enveloppe :{" "}
+                    {e.montantCents === null ? "non posée" : euros(e.montantCents)}
+                  </p>
+                  {peutModifier ? (
+                    <BoutonTiroir
+                      libelle={e.montantCents === null ? "Poser" : "Changer"}
+                      nom={`${e.montantCents === null ? "Poser" : "Changer"} l'enveloppe « ${LIBELLES_BLOCS[bloc]} »`}
+                      titre={LIBELLES_BLOCS[bloc]}
+                      classe="admin-button-secondary min-h-[44px]"
+                    >
+                      <form
+                        aria-label={`Enveloppe « ${LIBELLES_BLOCS[bloc]} »`}
+                        action={action}
+                        className="flex flex-wrap items-end gap-[var(--space-admin-3)]"
+                      >
+                        <input type="hidden" name="annee" value={an} />
+                        <input type="hidden" name="bloc" value={bloc} />
+                        <label className="flex min-w-0 flex-col gap-1">
+                          <span>Montant HT en euros</span>
+                          <input
+                            name="montant"
+                            type="text"
+                            inputMode="decimal"
+                            required
+                            className="admin-input max-w-full"
+                          />
+                        </label>
+                        <label className="flex min-w-0 grow flex-col gap-1">
+                          <span>Motif (n&apos;écrivez aucun nom)</span>
+                          <input
+                            name="motif"
+                            type="text"
+                            required
+                            maxLength={MOTIF_ENVELOPPE_MAX}
+                            className="admin-input"
+                          />
+                        </label>
+                        <button type="submit" className="admin-button">
+                          Enregistrer
+                        </button>
+                      </form>
+                    </BoutonTiroir>
+                  ) : null}
+                </div>
                 {e.palier !== null ? (
                   <Bandeau
                     titre={`${e.palier} % de l’enveloppe atteint.`}
                     icone={Coins}
                     annonce="alert"
                   />
-                ) : null}
-                {peutModifier ? (
-                  <Repli titre={e.montantCents === null ? "Poser" : "Changer"}>
-                    <form
-                      aria-label={`Enveloppe « ${LIBELLES_BLOCS[bloc]} »`}
-                      action={action}
-                      className="flex flex-wrap items-end gap-[var(--space-admin-3)]"
-                    >
-                      <input type="hidden" name="annee" value={an} />
-                      <input type="hidden" name="bloc" value={bloc} />
-                      <label className="flex min-w-0 flex-col gap-1">
-                        <span>Montant HT en euros</span>
-                        <input
-                          name="montant"
-                          type="text"
-                          inputMode="decimal"
-                          required
-                          className="admin-input max-w-full"
-                        />
-                      </label>
-                      <label className="flex min-w-0 grow flex-col gap-1">
-                        <span>Motif (n&apos;écrivez aucun nom)</span>
-                        <input
-                          name="motif"
-                          type="text"
-                          required
-                          maxLength={MOTIF_ENVELOPPE_MAX}
-                          className="admin-input"
-                        />
-                      </label>
-                      <button type="submit" className="admin-button">
-                        Enregistrer
-                      </button>
-                    </form>
-                  </Repli>
                 ) : null}
               </li>
             );

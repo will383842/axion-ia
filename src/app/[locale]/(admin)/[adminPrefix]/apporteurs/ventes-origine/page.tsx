@@ -228,7 +228,7 @@ export default async function OrigineDesVentesPage({ params, searchParams }: Pag
   );
 
   return (
-    <div className={cn("flex flex-col gap-[var(--space-admin-5)]", dessin && "px-4")}>
+    <div className="flex flex-col gap-[var(--space-admin-5)]">
       <AdminPageHeader
         title="Origine des ventes"
         description="Qui a trouvé chaque vente. Quand le règlement d'un challenge le dit, une Journée trouvée par Axion-IA.com n'y compte pas. Les commissions ne changent pas."

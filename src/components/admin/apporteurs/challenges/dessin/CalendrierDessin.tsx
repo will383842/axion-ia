@@ -5,7 +5,7 @@ import { Carte } from "@/components/admin/ui/console";
 
 import { periodeCourte } from "./mots";
 
-export type EtatBarre = "en_ligne" | "programme" | "brouillon" | "termine";
+export type EtatBarre = "en_ligne" | "a_venir" | "suspendu" | "programme" | "brouillon" | "termine";
 
 export interface BarreCalendrier {
   id: string;
@@ -18,6 +18,11 @@ export interface BarreCalendrier {
 const INITIALES = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"] as const;
 const STYLES: Record<EtatBarre, { mot: string; classe: string }> = {
   en_ligne: { mot: "En ligne", classe: "bg-[color:var(--cd-vert)]" },
+  a_venir: {
+    mot: "À venir",
+    classe: "border-2 border-[color:var(--cd-vert)] bg-white",
+  },
+  suspendu: { mot: "Suspendu", classe: "bg-[color:var(--cd-brique)]" },
   programme: { mot: "Programmé", classe: "bg-[color:var(--cd-ambre)]" },
   brouillon: {
     mot: "Brouillon",

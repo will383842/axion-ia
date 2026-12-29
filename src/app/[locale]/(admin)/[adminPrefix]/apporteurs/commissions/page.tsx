@@ -11,6 +11,7 @@ import type { Metadata } from "next";
 import { Fragment } from "react";
 import * as Sentry from "@sentry/nextjs";
 import Link from "next/link";
+import { FileText } from "lucide-react";
 
 import { AdminBadge, AdminCard, AdminPageHeader, AdminStatCard } from "@/components/admin/ui";
 import { AdminBloc } from "@/components/admin/ui/AdminBloc";
@@ -60,8 +61,8 @@ import { anneesDas2Proposees } from "@/features/apporteurs-reseau/annees-das2";
 import { AttenteExamen } from "@/components/admin/apporteurs/commissions/AttenteExamen";
 import { VersementDuMois } from "@/components/admin/apporteurs/commissions/VersementDuMois";
 import { Avatar } from "@/components/admin/ui/console/Avatar";
-import { Carte } from "@/components/admin/ui/console/Carte";
-import { Repli } from "@/components/admin/ui/console/Repli";
+import { ListeLignes } from "@/components/admin/ui/console/Listes";
+import { LigneOuvrable } from "@/components/admin/apporteurs/commissions/LigneOuvrable";
 import { consoleDessinActif } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-dessin";
 import { versementMensuelActif } from "@/features/apporteurs-reseau/interrupteur-versement-mensuel";
 import { messageScelle } from "@/features/apporteurs-reseau/message-scelle";
@@ -194,6 +195,14 @@ function Echeances({
       </span>
     </p>
   );
+}
+
+function GrilleCommissions({ children }: { children: React.ReactNode }) {
+  return <div className="grid gap-[var(--space-admin-3)] lg:grid-cols-2">{children}</div>;
+}
+
+function ListeCommissions({ children }: { children: React.ReactNode }) {
+  return <ListeLignes nom="Commissions">{children}</ListeLignes>;
 }
 
 /**
@@ -358,6 +367,8 @@ export default async function CommissionsApporteursPage({ params, searchParams }
     return new Set<string>();
   });
 
+  // Nouveau dessin : une liste de lignes qui s'ouvrent. Écran actuel : les cartes, inchangées.
+  const Conteneur = dessin ? ListeCommissions : GrilleCommissions;
   const blocOutils = (
     <>
       {apporteursDeTest ? <BlocCommissionTest apporteurs={apporteursDeTest} /> : null}
@@ -382,7 +393,7 @@ export default async function CommissionsApporteursPage({ params, searchParams }
     <div
       className={
         dessin
-          ? "flex flex-col gap-[var(--space-admin-5)] px-4 [--color-admin-warning:var(--cd-brique-fonce)]"
+          ? "flex flex-col gap-[var(--space-admin-5)]"
           : "flex flex-col gap-[var(--space-admin-5)]"
       }
     >
@@ -684,7 +695,7 @@ export default async function CommissionsApporteursPage({ params, searchParams }
       )}
 
       {v10 ? (
-        <OngletsCommissions base={base} comptes={comptes} statutActif={onglet} />
+        <OngletsCommissions base={base} comptes={comptes} statutActif={onglet} dessin={dessin} />
       ) : (
         <AdminFilterTabs
           current={CARTES.includes(onglet) ? "" : onglet}
@@ -700,7 +711,7 @@ export default async function CommissionsApporteursPage({ params, searchParams }
       {lignes.length === 0 ? (
         <p className="text-[color:var(--color-admin-fg-muted)]">Rien ici.</p>
       ) : (
-        <div className="grid gap-[var(--space-admin-3)] lg:grid-cols-2">
+        <Conteneur>
           {lignes.map((c) => {
             const actif = STATUTS_ACTIFS.includes(c.statut);
             const formation = c.activite === "formation";
@@ -892,57 +903,46 @@ export default async function CommissionsApporteursPage({ params, searchParams }
               const prime_ = c.activite === "prime_challenge";
               const titre = prime_ ? c.apporteur : (c.entreprise ?? "?");
               const gestes = [...secondaires, ...autres];
+              const repere = c.autofactureNumero ? c.autofactureNumero.slice(-4) : null;
               return (
-                <Carte
+                <LigneOuvrable
                   key={c.id}
-                  comme="article"
-                  {...(c.litigeDepuis
-                    ? { lisere: "brique" as const }
-                    : qualifiable
-                      ? { lisere: "ambre" as const }
-                      : {})}
-                >
-                  <div className="flex h-full flex-col gap-[var(--space-admin-3)]">
-                    <div className="flex flex-wrap items-center gap-[var(--space-admin-3)]">
-                      <Avatar nom={titre} {...(prime_ ? {} : { entreprise: true })} />
-                      <div className="flex-1">
-                        <h2 className="leading-tight">{titre}</h2>
-                        <p className="doux">
-                          {prime_
-                            ? LIBELLE_ACTIVITE[c.activite]
-                            : `${c.apporteur} · ${LIBELLE_ACTIVITE[c.activite] ?? c.activite} · facture ${
-                                c.factureNumero ?? "?"
-                              } (${euros(c.factureHtCents)} HT)`}
-                        </p>
-                      </div>
-                      <p className="grand text-[26px]">
-                        {c.montantCents !== null ? euros(c.montantCents) : "—"}
-                      </p>
-                    </div>
-                    <div className="flex flex-wrap gap-[var(--space-admin-1)]">
+                  alerte={c.litigeDepuis !== null}
+                  debut={<Avatar nom={titre} {...(prime_ ? {} : { entreprise: true })} />}
+                  titre={titre}
+                  sous={
+                    prime_
+                      ? LIBELLE_ACTIVITE[c.activite]
+                      : `${c.apporteur} · ${LIBELLE_ACTIVITE[c.activite] ?? c.activite} · facture ${
+                          c.factureNumero ?? "?"
+                        } (${euros(c.factureHtCents)} HT)`
+                  }
+                  pastilles={
+                    <>
+                      {c.litigeDepuis ? <AdminBadge tone="warning">Suspendue</AdminBadge> : null}
                       {c.parrainage ? <AdminBadge tone="neutral">Parrainage</AdminBadge> : null}
-                      {c.autofactureNumero ? (
-                        <AdminBadge tone="outline">{c.autofactureNumero}</AdminBadge>
-                      ) : null}
                       {c.autofactureNumero && payesViaTelegram.has(c.autofactureNumero) ? (
                         <AdminBadge tone="neutral">Payé via Telegram</AdminBadge>
                       ) : null}
+                      {repere ? (
+                        <span className="doux inline-flex items-center gap-1">
+                          <FileText size={16} aria-hidden="true" />
+                          <span className="sr-only">Autofacture </span>…{repere}
+                        </span>
+                      ) : null}
+                    </>
+                  }
+                  bout={c.montantCents !== null ? euros(c.montantCents) : "—"}
+                  geste={qualifiable ? (formation ? "Choisir" : "Classer") : null}
+                >
+                  {faits}
+                  {principale}
+                  {gestes.length > 0 ? (
+                    <div className="flex flex-col items-start gap-[var(--space-admin-3)] border-t border-[color:var(--cd-trait)] pt-[var(--space-admin-3)] [&_summary]:flex [&_summary]:min-h-[44px] [&_summary]:items-center">
+                      {gestes}
                     </div>
-                    {faits}
-                    {principale || gestes.length > 0 ? (
-                      <div className="mt-auto flex flex-col gap-[var(--space-admin-3)]">
-                        {principale}
-                        {gestes.length > 0 ? (
-                          <Repli titre="Autres gestes">
-                            <div className="flex flex-col items-start gap-[var(--space-admin-3)] [&_summary]:flex [&_summary]:min-h-[44px] [&_summary]:items-center">
-                              {gestes}
-                            </div>
-                          </Repli>
-                        ) : null}
-                      </div>
-                    ) : null}
-                  </div>
-                </Carte>
+                  ) : null}
+                </LigneOuvrable>
               );
             }
             return (
@@ -987,7 +987,7 @@ export default async function CommissionsApporteursPage({ params, searchParams }
               </AdminCard>
             );
           })}
-        </div>
+        </Conteneur>
       )}
       {pages > 1 ? (
         <nav aria-label="Pages" className="flex items-center gap-[var(--space-admin-3)]">

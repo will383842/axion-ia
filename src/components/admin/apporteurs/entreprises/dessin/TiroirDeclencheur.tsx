@@ -33,10 +33,16 @@ const CLASSE = {
 export function TiroirDeclencheur({
   declencheur,
   titre,
+  retour = null,
   children,
 }: {
   declencheur: Declencheur;
   titre: React.ReactNode;
+  /**
+   * Message de la page après une redirection. Il est écrit SOUS la fenêtre modale : son arrivée la
+   * ferme. Objet neuf à chaque réponse du serveur, donc deux refus identiques se voient aussi.
+   */
+  retour?: { message: string } | null;
   children: React.ReactNode;
 }): React.ReactElement {
   const [ouvert, setOuvert] = useState(false);
@@ -45,10 +51,18 @@ export function TiroirDeclencheur({
   const version = useConfirmation()?.version ?? 0;
   const [versionVue, setVersionVue] = useState(version);
   const [aMontrer, setAMontrer] = useState(false);
+  const [retourVu, setRetourVu] = useState(retour);
+  // Après une réussite, le contenu repart neuf : un formulaire vidé ne laisse pas un tiroir vide.
+  const [passage, setPassage] = useState(0);
+  if (retourVu !== retour) {
+    setRetourVu(retour);
+    if (retour && ouvert) setOuvert(false);
+  }
   if (versionVue !== version) {
     setVersionVue(version);
     if (ouvert) {
       setOuvert(false);
+      setPassage((n) => n + 1);
       setAMontrer(true);
     }
   }
@@ -68,7 +82,11 @@ export function TiroirDeclencheur({
   };
   const tiroir = (
     <Tiroir titre={titre} ouvert={ouvert} fermer={() => setOuvert(false)}>
-      {monte ? <div className="flex flex-col gap-4">{children}</div> : null}
+      {monte ? (
+        <div key={passage} className="flex flex-col gap-4">
+          {children}
+        </div>
+      ) : null}
     </Tiroir>
   );
 

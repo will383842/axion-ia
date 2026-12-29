@@ -59,7 +59,10 @@ export function VueAnnulationsDessin({
                   </p>
                 </div>
               </div>
-              <Anciennete jours={joursDepuis(a.constateeAt, maintenant)} delai={5} />
+              <Anciennete
+                jours={joursDepuis(a.constateeAt, maintenant)}
+                delai={joursDepuis(a.constateeAt, a.echeance)}
+              />
               {administrateur ? <QualifierAnnulation id={a.id} /> : null}
             </Carte>
           ))}

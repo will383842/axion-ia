@@ -14,7 +14,7 @@ import {
   type EtatAction,
 } from "@/features/apporteurs-reseau/actions-presentations";
 
-import { useActionAnnoncee } from "./ConfirmationReponse";
+import { useActionAnnoncee, useConfirmation } from "./ConfirmationReponse";
 
 const INITIAL: EtatAction = { etat: "initial" };
 
@@ -23,7 +23,9 @@ export const PHRASE_EMAIL_APPORTEUR =
   "Un e-mail part automatiquement à l'apporteur, avec la date de validation et la fin de la protection (sauf s'il est retiré du réseau).";
 
 function Retour({ etat }: { etat: EtatAction }) {
-  if (etat.etat === "initial") return null;
+  // La zone de la page annonce déjà la réussite : jamais deux fois le même message.
+  const annonce = useConfirmation() !== null;
+  if (etat.etat === "initial" || (annonce && etat.etat === "ok")) return null;
   return (
     <span
       role={etat.etat === "ok" ? "status" : "alert"}

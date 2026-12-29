@@ -15,6 +15,8 @@ export interface CartePrime {
   /** Part à valider de la prime elle-même ; `null` : montant inconnu. */
   aValiderCents: number | null;
   montantCents: number | null;
+  /** Complément qui attend une décision, en plus de la prime. */
+  complementCents: number | null;
   corrige: boolean;
   nbJournees: number;
   atteintLe: string;
@@ -56,6 +58,11 @@ function UneCarte({ c }: { c: CartePrime }) {
           {c.niveau === null ? "" : `Niveau ${c.niveau}. `}Seuil atteint le {c.atteintLe}
           {c.corrige ? ". Montant corrigé à la main" : ""}.
         </p>
+        {c.complementCents === null ? null : (
+          <p className="font-semibold">
+            Complément à valider : {montantEnLettres(c.complementCents)} HT
+          </p>
+        )}
         <div>{c.etat}</div>
         {c.enLot ? <div className="flex min-h-[44px] items-center">{c.enLot}</div> : null}
         {c.gestes ? (
@@ -102,7 +109,7 @@ export function VuePrimesDessin({
   const connus = aValider.every((c) => c.aValiderCents !== null);
   const total = aValider.reduce((s, c) => s + (c.aValiderCents ?? 0), 0);
   return (
-    <div className="flex flex-col gap-[var(--space-admin-5)] px-4 [&>a]:inline-flex [&>a]:min-h-[44px] [&>a]:items-center [&>a]:self-start">
+    <div className="flex flex-col gap-[var(--space-admin-5)] [&>a]:inline-flex [&>a]:min-h-[44px] [&>a]:items-center [&>a]:self-start">
       {enTete}
       {connus && total > 0 ? (
         <Carte aria-label="Total">

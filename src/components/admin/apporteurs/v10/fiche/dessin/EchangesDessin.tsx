@@ -156,7 +156,7 @@ export function EchangesDessin(p: PropsEchangesDessin): React.ReactElement {
         </div>
       </div>
       {p.envoyes ? (
-        <Repli icone={Mail} titre="E-mails envoyés et documents remis" ouvert={p.envoyesEnPanne}>
+        <Repli icone={Mail} titre="E-mails envoyés" ouvert={p.envoyesEnPanne}>
           <div className="flex flex-col gap-4">{p.envoyes}</div>
         </Repli>
       ) : null}

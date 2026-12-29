@@ -16,9 +16,14 @@ const premiere = (dates: ReadonlyArray<Date | null | undefined>): Date | null =>
 export function etapesDuParcours(
   fiche: Pick<FicheApporteur, "dossier" | "entreprises" | "commissions">,
 ): EtapeParcours[] {
-  // Une vente : une commission positive de l'apporteur, ni parrainage ni reprise.
+  // Une vente : une commission de l'apporteur, ni parrainage, ni prime, ni reprise. Montant encore
+  // inconnu (« à qualifier ») : la vente a bien eu lieu.
   const ventes = fiche.commissions.filter(
-    (c) => !c.parrainage && c.statut !== "annulee" && (c.montantCents ?? 0) > 0,
+    (c) =>
+      !c.parrainage &&
+      c.activite !== "prime_challenge" &&
+      c.statut !== "annulee" &&
+      (c.montantCents === null || c.montantCents > 0),
   );
   const dates: ReadonlyArray<readonly [string, Date | null]> = [
     ["Contrat", fiche.dossier.signeParSocieteAt ?? null],

@@ -11,6 +11,8 @@ import { Carte } from "@/components/admin/ui/console";
 export interface PropsFinDessin {
   nombreVersees: number;
   signe: boolean;
+  /** Résilié, effet passé : rien à résilier, mais un contrat a bien existé. */
+  contratTermine: boolean;
   /** Résiliation déjà notifiée : date d'effet formatée. */
   effetNotifie: string | null;
   effaceLe: string | null;
@@ -81,7 +83,9 @@ export function FinDessin(p: PropsFinDessin): React.ReactElement {
               ? `Résiliation notifiée, effet le ${p.effetNotifie}.`
               : p.signe
                 ? "Résiliation du contrat."
-                : "Aucun contrat signé."
+                : p.contratTermine
+                  ? "Contrat déjà terminé."
+                  : "Aucun contrat en cours."
           }
           lien={p.signe ? { href: "#resiliation", mot: "Voir la résiliation" } : null}
         />

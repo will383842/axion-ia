@@ -16,7 +16,7 @@ import type { FileEntreprise } from "@/features/apporteurs-reseau/file-attente-c
 import type { lirePrisesEnChargeEnCours } from "@/features/apporteurs-reseau/prise-en-charge-societe";
 import { heureConsole } from "@/features/apporteurs-reseau/statut-rendez-vous";
 
-import { feuille, jourMois } from "./commun";
+import { feuille } from "./commun";
 import { EnTete } from "./EnTete";
 
 type Prise = Awaited<ReturnType<typeof lirePrisesEnChargeEnCours>>[number];
@@ -121,12 +121,12 @@ export function VueFileAttenteDessin({
                     <span className="doux block">
                       Prise en charge le {heureConsole(p.enregistreeAt)}
                       {p.reposJusquAt
-                        ? `, échue : repos jusqu'au ${jourMois(p.reposJusquAt)}`
+                        ? `, échue : repos jusqu'au ${heureConsole(p.reposJusquAt)}`
                         : p.protegeeJusquAt
-                          ? `, protégée${p.prolongeeAt ? " (prolongée)" : ""}`
+                          ? `, protégée jusqu'au ${heureConsole(p.protegeeJusquAt)}${p.prolongeeAt ? " (prolongée)" : ""}`
                           : p.rendezVousPrisAt
                             ? ", rendez-vous pris, à tenir"
-                            : ", réservée"}
+                            : `, réservée jusqu'au ${heureConsole(p.reserveeJusquAt)}`}
                       {p.motif ? ` — ${p.motif}` : ""}
                     </span>
                   </span>

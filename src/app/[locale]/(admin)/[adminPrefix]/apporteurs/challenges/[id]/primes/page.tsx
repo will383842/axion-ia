@@ -979,6 +979,7 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
           aValider: l.statut === "a_valider" || l.complement !== null,
           aValiderCents: l.statut === "a_valider" ? l.montantCents : 0,
           montantCents: l.montantCents,
+          complementCents: l.complement?.montantCents ?? null,
           corrige: l.corrige,
           nbJournees: l.nbJournees,
           atteintLe: l.atteintLe,

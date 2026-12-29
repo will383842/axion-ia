@@ -177,8 +177,14 @@ export default async function CalendrierPage({
           c.statut === "publie"
             ? enJour(c.finLe) < aujourdhui
               ? "termine"
-              : "en_ligne"
-            : c.publicationProgrammeeLe !== null
+              : c.suspenduLe !== null
+                ? "suspendu"
+                : aujourdhui < enJour(c.debutLe)
+                  ? "a_venir"
+                  : "en_ligne"
+            : // Date passée : rien ne sera publié, la carte du dessous le dit.
+              c.publicationProgrammeeLe !== null &&
+                jourParisDe(c.publicationProgrammeeLe) >= aujourdhui
               ? "programme"
               : "brouillon",
       }));
