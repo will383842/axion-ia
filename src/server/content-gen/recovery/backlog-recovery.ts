@@ -56,6 +56,7 @@ import {
   JOB_DE_CAMPAGNE_FERMEE,
   JOB_HORS_CAMPAGNE_ARRETEE,
   MOTIF_CAMPAGNE_FERMEE,
+  idsJobsCampagneSupprimee,
   porteMotifArret,
   sansMotifArret,
 } from "../campaigns/campagne-arretee";
@@ -481,6 +482,14 @@ export async function requeueContentGenJob(
   return true;
 }
 
+/** `where` sans les jobs d'une campagne supprimée : aucune reprise automatique ne les paie. */
+async function sansCampagneSupprimee(
+  where: Prisma.ContentGenJobWhereInput,
+): Promise<Prisma.ContentGenJobWhereInput> {
+  const ids = await idsJobsCampagneSupprimee(prisma, where);
+  return ids.length > 0 ? { ...where, id: { notIn: ids } } : where;
+}
+
 /**
  * Relance un lot d'échecs de cause externe et passagère.
  *
@@ -552,7 +561,7 @@ export async function drainFailedJobs(
   // Date limite calculée UNE fois par passage, hors de la boucle de pagination :
   // une borne qui glisserait entre deux pages fausserait l'offset `scanned - requeued`.
   const creeApres = new Date(Date.now() - AGE_MAX_REPRISE_AUTO_JOURS * MS_PER_DAY);
-  const candidatesWhere = {
+  const echecsRepris = {
     status: "failed",
     retryCount: { lt: settings.maxRetries },
     createdAt: { gte: creeApres },
@@ -560,6 +569,8 @@ export async function drainFailedJobs(
     // Campagne en pause, archivée ou annulée : écartée ICI, pas après lecture (famine de fenêtre).
     ...JOB_HORS_CAMPAGNE_ARRETEE,
   } satisfies Prisma.ContentGenJobWhereInput;
+  // Campagne supprimée : de même, écartée dans la requête.
+  const candidatesWhere = await sansCampagneSupprimee(echecsRepris);
   const candidatesSelect = {
     id: true,
     contentType: true,
@@ -820,13 +831,16 @@ export async function sweepStuckJobs(
   // Seules les relances comptent dans la limite : les lignes saines ou en panne ne la consomment
   // pas. Lecture par pages avec curseur (jamais deux fois la même ligne), bornée par passage.
   const limiteRelances = Math.max(1, settings.maxPerTick) * 4;
+  const figes = await sansCampagneSupprimee({
+    status: { in: ["queued", "running", "generating_text", "generating_image", "running_qa"] },
+    updatedAt: { lt: threshold },
+    // Campagne arrêtée : écartée dans la requête, sans quoi elle occuperait la fenêtre.
+    ...JOB_HORS_CAMPAGNE_ARRETEE,
+  });
   const lirePage = (apres: { id: string; updatedAt: Date } | null, take: number) =>
     prisma.contentGenJob.findMany({
       where: {
-        status: { in: ["queued", "running", "generating_text", "generating_image", "running_qa"] },
-        updatedAt: { lt: threshold },
-        // Campagne arrêtée : écartée dans la requête, sans quoi elle occuperait la fenêtre.
-        ...JOB_HORS_CAMPAGNE_ARRETEE,
+        ...figes,
         ...(apres
           ? {
               AND: [
@@ -1040,11 +1054,11 @@ export async function sweepStrandedQualityJobs(
 
   // Campagne en pause : le job attend la reprise, le juge n'est pas rappelé.
   const stranded = await prisma.contentGenJob.findMany({
-    where: {
+    where: await sansCampagneSupprimee({
       status: "quality_improving",
       updatedAt: { lt: threshold },
       ...JOB_HORS_CAMPAGNE_ARRETEE,
-    },
+    }),
     orderBy: { updatedAt: "asc" },
     take: Math.max(1, settings.maxPerTick) * 4,
     select: { id: true, qualityScore: true, qualityImprovementAttempts: true },

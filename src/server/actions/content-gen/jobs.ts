@@ -51,6 +51,7 @@ import {
   JOB_DE_CAMPAGNE_EN_PAUSE,
   JOB_DE_CAMPAGNE_FERMEE,
   JOB_HORS_CAMPAGNE_ARRETEE,
+  idsJobsCampagneSupprimee,
   MESSAGE_CAMPAGNE_EN_PAUSE,
   MESSAGE_CAMPAGNE_FERMEE,
 } from "@/server/content-gen/campaigns/campagne-arretee";
@@ -502,21 +503,8 @@ export async function retryAllFailed(): Promise<ResultatLot> {
       // Les sujets du plan 365 ont leur reprise (cadence de 5 par jour + budget) : jamais en rafale ici.
       NOT: { idempotencyKey: { startsWith: PREFIXE_CLE_PLAN_365 } },
     } as const;
-    // Campagne SUPPRIMÉE : ses jobs sont détachés (campagne nulle), seul `campaignName` dans leur
-    // charge le dit. Jamais relancés en lot (la relance à l'unité reste possible). Une régénération
-    // d'article publié (`refreshArticleId`) a été demandée à la main : elle n'est pas écartée.
-    const detaches = (
-      await prisma.contentGenJob.findMany({
-        where: {
-          ...echecs,
-          campaignId: null,
-          inputPayload: { path: ["campaignName"], string_starts_with: "" },
-        },
-        select: { id: true, inputPayload: true },
-      })
-    )
-      .filter((j) => !(j.inputPayload as { refreshArticleId?: unknown } | null)?.refreshArticleId)
-      .map((j) => j.id);
+    // Campagne supprimée : jamais relancée en lot.
+    const detaches = await idsJobsCampagneSupprimee(prisma, echecs);
     // Campagnes annulées ou archivées : écartées dans la requête (ni effacement ni relance), et dites.
     const [fermes, enPause] = await Promise.all([
       prisma.contentGenJob.count({ where: { ...echecs, ...JOB_DE_CAMPAGNE_FERMEE } }),
