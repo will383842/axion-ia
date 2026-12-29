@@ -379,7 +379,7 @@ export function VueMesCommissionsV10({
           <h2 className="sr-only">{T.videTitre}</h2>
           <EtatVide
             icone="commissions"
-            dessin={<Vitrine className="static! w-40" />}
+            dessin={<Vitrine className="static! z-0! w-40" />}
             phrase={T.videPhrase}
           />
         </section>

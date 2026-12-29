@@ -397,6 +397,7 @@ export async function VueCarnet({
 
           {carnet.length === 0 ? (
             <Bloc fond="peche" className="items-center text-center">
+              <DessinCarnet className="static! z-0! w-36" />
               <p className="text-[22px] leading-tight font-extrabold">{T.vide}</p>
             </Bloc>
           ) : (
