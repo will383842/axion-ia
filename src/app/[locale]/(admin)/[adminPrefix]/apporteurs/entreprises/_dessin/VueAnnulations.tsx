@@ -74,7 +74,7 @@ export function VueAnnulationsDessin({
           {enAttenteDeReport.map((a) => (
             <li key={a.id} className="flex flex-wrap items-center gap-3 py-3">
               <Avatar nom={a.denomination} entreprise />
-              <span className="flex-1 [overflow-wrap:anywhere]">
+              <span className="flex-[1_1_12rem] [overflow-wrap:anywhere]">
                 <span className="block font-semibold">{a.denomination}</span>
                 <span className="doux block">
                   La réservation cesse d&apos;être retenue après le {heureConsole(a.echeance)} sans

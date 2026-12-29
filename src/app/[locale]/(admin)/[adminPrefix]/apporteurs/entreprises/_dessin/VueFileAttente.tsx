@@ -114,7 +114,7 @@ export function VueFileAttenteDessin({
               const borne = p.reposJusquAt ?? p.protegeeJusquAt ?? p.reserveeJusquAt;
               return (
                 <li key={p.id} className="flex flex-wrap items-center gap-3 py-3">
-                  <span className="flex-1 [overflow-wrap:anywhere]">
+                  <span className="flex-[1_1_12rem] [overflow-wrap:anywhere]">
                     <span className="block font-semibold">
                       {p.siret ?? "Toute l'entreprise"} ({p.siren})
                     </span>

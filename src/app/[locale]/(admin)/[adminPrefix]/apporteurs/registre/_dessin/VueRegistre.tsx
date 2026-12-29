@@ -1,11 +1,14 @@
 // Nouveau dessin (lot 6-H7) : le contrôle du registre. Lecture seule, comme l'écran actuel.
 // Le nombre total d'apporteurs contrôlés n'existe pas côté lecture : seul le nombre en défaut est dit.
 
+import { ChevronRight } from "lucide-react";
+import Link from "next/link";
+
 import { AdminBadge } from "@/components/admin/ui";
 import { SuiteDeLaListe } from "@/components/admin/ui/SuiteDeLaListe";
 import { Avatar } from "@/components/admin/ui/console/Avatar";
 import { Carte } from "@/components/admin/ui/console/Carte";
-import { Ligne, ListeLignes } from "@/components/admin/ui/console/Listes";
+import { ListeLignes } from "@/components/admin/ui/console/Listes";
 import {
   INTERVALLE_CONTROLE_JOURS,
   libelleValideSurJustificatif,
@@ -79,18 +82,22 @@ export function VueRegistreDessin({
             const nom = noms.get(l.apporteurId) ?? `Apporteur ${l.apporteurId.slice(0, 8)}`;
             const validee = valides.get(l.apporteurId);
             return (
-              <Ligne
-                key={l.apporteurId}
-                href={`${base}/${l.apporteurId}`}
-                debut={<Avatar nom={nom} />}
-                titre={nom}
-                sous={
-                  validee
-                    ? libelleValideSurJustificatif(validee)
-                    : `Depuis le ${DATE.format(l.etatDepuis)} (${l.consecutifs} contrôle${l.consecutifs > 1 ? "s" : ""})`
-                }
-                bout={
-                  <span className="flex flex-wrap justify-end gap-2">
+              // Ligne propre à cet écran : au téléphone les pastilles passent sous le nom.
+              <li key={l.apporteurId}>
+                <Link
+                  href={`${base}/${l.apporteurId}`}
+                  className="flex min-h-[64px] flex-wrap items-center gap-3 px-4 py-2 hover:bg-[color:var(--cd-ivoire)] sm:px-5"
+                >
+                  <Avatar nom={nom} />
+                  <span className="flex-[1_1_12rem] [overflow-wrap:anywhere]">
+                    <span className="block text-[16px] leading-tight font-semibold">{nom}</span>
+                    <span className="block text-[15px] text-[color:var(--cd-doux)]">
+                      {validee
+                        ? libelleValideSurJustificatif(validee)
+                        : `Depuis le ${DATE.format(l.etatDepuis)} (${l.consecutifs} contrôle${l.consecutifs > 1 ? "s" : ""})`}
+                    </span>
+                  </span>
+                  <span className="flex flex-wrap gap-2">
                     {validee ? (
                       <AdminBadge tone="success" dot>
                         Justificatif validé
@@ -104,8 +111,13 @@ export function VueRegistreDessin({
                       </AdminBadge>
                     ) : null}
                   </span>
-                }
-              />
+                  <ChevronRight
+                    size={18}
+                    aria-hidden="true"
+                    className="shrink-0 text-[color:var(--cd-controle)]"
+                  />
+                </Link>
+              </li>
             );
           })}
         </ListeLignes>

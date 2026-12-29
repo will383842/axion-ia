@@ -79,10 +79,10 @@ export function TiroirDeclencheur({
         <button
           type="button"
           onClick={ouvrir}
-          className="flex min-h-[64px] w-full flex-wrap items-center gap-3 px-4 py-2 text-left hover:bg-[color:var(--cd-ivoire)] sm:flex-nowrap sm:px-5"
+          className="flex min-h-[64px] w-full flex-wrap items-center gap-3 px-4 py-2 text-left hover:bg-[color:var(--cd-ivoire)] sm:px-5"
         >
           {declencheur.debut}
-          <span className="flex-1 [overflow-wrap:anywhere]">
+          <span className="flex-[1_1_12rem] [overflow-wrap:anywhere]">
             <span className="block text-[16px] leading-tight font-semibold">
               {declencheur.titre}
             </span>

@@ -385,14 +385,8 @@ function LigneDeListe({ v, p }: { v: VuePresentationsProps; p: PresentationVue }
   const reservee = v.reservations.get(p.id)?.reserveeJusquAt ?? null;
   const borne =
     p.statut === "confirmee" ? p.protegeeJusquAt : p.statut === "reservee" ? reservee : null;
-  const bout =
-    p.statut === "deja_connue"
-      ? "connue"
-      : p.statut === "hors_champ"
-        ? "hors champ"
-        : borne
-          ? jourMois(borne)
-          : null;
+  // La pastille dit déjà « Déjà connue » ou « Hors champ » : seule la date s'ajoute.
+  const bout = borne ? jourMois(borne) : null;
   return (
     <TiroirDeclencheur
       declencheur={{
@@ -401,7 +395,7 @@ function LigneDeListe({ v, p }: { v: VuePresentationsProps; p: PresentationVue }
         titre: p.denomination,
         sous: p.apporteur,
         bout: (
-          <span className="flex items-center gap-3 max-sm:w-full max-sm:pl-[52px]">
+          <span className="flex items-center gap-3">
             <AdminBadge tone={statut.ton}>{statut.libelle}</AdminBadge>
             {bout ? <span className="font-bold">{bout}</span> : null}
           </span>
