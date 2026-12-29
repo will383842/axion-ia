@@ -89,7 +89,7 @@ export const FAQ: ReadonlyArray<{ q: string; r: string }> = [
   },
   {
     q: "Comment rejoindre l’équipe d’Axion-IA.com\u00a0?",
-    r: "Les offres ouvertes sont sur la page Carrières. Si vous connaissez des dirigeants d’entreprise, vous pouvez aussi rejoindre les collaborateurs d’Axion-IA.com.",
+    r: "Les offres sont sur la page Carrières. Si vous connaissez des dirigeants d’entreprise, vous pouvez aussi rejoindre les collaborateurs d’Axion-IA.com.",
   },
 ];
 
