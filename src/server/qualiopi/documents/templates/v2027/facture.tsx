@@ -29,6 +29,7 @@ import {
   Tuile,
   type LigneTotal,
 } from "@/server/qualiopi/documents/charte/v2";
+import { composerPiece } from "./composition-pieces";
 import type { FactureData, LigneFacture } from "@/server/qualiopi/documents/templates/facture";
 import { LEGAL_MENTIONS } from "@/server/qualiopi/legal/legal-mentions";
 import { computeTotauxFacture, mentionTva, TAUX_TVA_STANDARD } from "@/server/qualiopi/legal/tva";
@@ -102,7 +103,7 @@ export function FacturePdf2027({ data }: { data: FactureData }): React.ReactElem
     { libelle: "Total TTC", montant: formatEurosFromCents(totaux.totalTtcCents) },
   ];
 
-  return (
+  return composerPiece(
     <Document>
       <PageCharte
         docTitle={estAvoir ? "Avoir" : "Facture"}
@@ -144,7 +145,12 @@ export function FacturePdf2027({ data }: { data: FactureData }): React.ReactElem
                   label="Date de réalisation de la prestation"
                   value={data.periodePrestation ?? data.dateEmission}
                 />
-                <LigneChamp label="SIRET de l'organisme" value={identite.siret} required />
+                <LigneChamp
+                  label={`SIRET d'${identite.raisonSociale}`}
+                  value={identite.siret}
+                  required
+                />
+                <LigneChamp label="Catégorie de l'opération" value="prestation de services" />
                 {/* F26 / D9-3-02 : forme juridique, capital, RCS, TVA intracom — `required`, jamais
                 masqués (une mention absente est une irrégularité, pas une donnée perdue). La TVA
                 intracommunautaire n'est exigée qu'en régime assujetti. Historique complet :
@@ -276,6 +282,6 @@ export function FacturePdf2027({ data }: { data: FactureData }): React.ReactElem
           )}
         </EncadreDoux>
       </PageCharte>
-    </Document>
+    </Document>,
   );
 }

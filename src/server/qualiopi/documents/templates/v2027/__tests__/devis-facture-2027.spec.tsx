@@ -22,7 +22,7 @@ import { CAS_FACTURE, IDENTITE_FACTURE } from "../../__tests__/facture-cas.spec-
 import { DevisPdf2027 } from "../devis";
 import { FacturePdf2027 } from "../facture";
 import { PDF_V2027 } from "../interrupteur";
-import { exigerTexteIdentique } from "./texte-identique";
+import { comparerTexteIdentique } from "./texte-identique";
 
 const DEVIS: DevisData = {
   numero: "AXI-DEV-2026-014",
@@ -93,15 +93,50 @@ const VARIANTES_FACTURE = [
   ] as const,
 ];
 
-describe("devis et facture v2027 — même texte que la pièce actuelle", () => {
+/**
+ * Les SEULES différences de texte voulues avec la pièce actuelle (REFONTE-431), une à une. Chacune
+ * doit trouver sa cible exactement une fois ; tout le reste doit être identique, mot pour mot.
+ */
+const RAISON = IDENTITE_FACTURE.raisonSociale;
+type Difference = readonly [nom: string, avant: string, apres: string];
+const DIFFERENCES_DEVIS: readonly Difference[] = [
+  ["zone de signature", "Pour l'organisme", `Pour ${RAISON}`],
+];
+const DIFFERENCES_FACTURE: readonly Difference[] = [
+  [
+    "libellé du SIRET, puis catégorie de l'opération",
+    `SIRET de l'organisme ${IDENTITE_FACTURE.siret}`,
+    `SIRET d'${RAISON} ${IDENTITE_FACTURE.siret} Catégorie de l'opération prestation de services`,
+  ],
+];
+
+function exigerMemeTexte(
+  ancien: React.ReactElement,
+  nouveau: React.ReactElement,
+  differences: readonly Difference[],
+): void {
+  const r = comparerTexteIdentique(ancien, nouveau);
+  let attendu = r.ancien;
+  for (const [nom, avant, apres] of differences) {
+    expect(attendu.split(avant), nom).toHaveLength(2);
+    attendu = attendu.replace(avant, () => apres);
+  }
+  expect(r.nouveau).toBe(attendu);
+}
+
+describe("devis et facture v2027 — même texte, aux différences nommées près", () => {
   for (const [nom, data] of CAS_DEVIS) {
     it(`devis : ${nom}`, () => {
-      exigerTexteIdentique(<DevisPdf data={data} />, <DevisPdf2027 data={data} />);
+      exigerMemeTexte(<DevisPdf data={data} />, <DevisPdf2027 data={data} />, DIFFERENCES_DEVIS);
     });
   }
   for (const [nom, data] of VARIANTES_FACTURE) {
     it(`facture : ${nom}`, () => {
-      exigerTexteIdentique(<FacturePdf data={data} />, <FacturePdf2027 data={data} />);
+      exigerMemeTexte(
+        <FacturePdf data={data} />,
+        <FacturePdf2027 data={data} />,
+        DIFFERENCES_FACTURE,
+      );
     });
   }
 
@@ -116,7 +151,7 @@ describe("devis et facture v2027 — même texte que la pièce actuelle", () => 
   }, 60_000);
 
   it("aucune couleur en dur, aucune lecture de la charte v1 (donc aucun bleu)", () => {
-    for (const fichier of ["devis.tsx", "facture.tsx"]) {
+    for (const fichier of ["devis.tsx", "facture.tsx", "composition-pieces.tsx"]) {
       const source = fs.readFileSync(path.join(__dirname, "..", fichier), "utf8");
       expect(source).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
       expect(source).not.toMatch(/charte\/v1|C\.bleu/);

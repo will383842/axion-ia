@@ -29,6 +29,7 @@ import {
   Tuile,
   type LigneTotal,
 } from "@/server/qualiopi/documents/charte/v2";
+import { composerPiece } from "./composition-pieces";
 import type { DevisData } from "@/server/qualiopi/documents/templates/devis";
 import type { LigneFacture } from "@/server/qualiopi/documents/templates/facture";
 import { computeTotauxFacture, mentionTva, TAUX_TVA_STANDARD } from "@/server/qualiopi/legal/tva";
@@ -483,7 +484,7 @@ export function DevisPdf2027({ data }: { data: DevisData }): React.ReactElement 
   const aRef = data.refClient !== undefined && data.refClient !== "";
   const aActivite = data.activiteLabel !== undefined && data.activiteLabel !== "";
 
-  return (
+  return composerPiece(
     <Document>
       <PageCharte
         docTitle="Devis"
@@ -724,7 +725,7 @@ export function DevisPdf2027({ data }: { data: DevisData }): React.ReactElement 
                 // L'organisme CONCLUT : il contresigne ce que le client a
                 // accepté. L'ordre suit le SSOT (`parties-requises.ts`), où
                 // `axionia` figure en dernier — ce n'est pas décoratif.
-                titre: "Pour l'organisme",
+                titre: `Pour ${identite.raisonSociale}`,
                 nom: identite.raisonSociale,
                 mention: "Nom, qualité, signature et cachet",
                 signature: data.signatures?.axionia ?? null,
@@ -733,6 +734,6 @@ export function DevisPdf2027({ data }: { data: DevisData }): React.ReactElement 
           />
         </View>
       </PageCharte>
-    </Document>
+    </Document>,
   );
 }
