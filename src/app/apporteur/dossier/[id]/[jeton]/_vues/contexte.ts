@@ -8,7 +8,8 @@
  * Dossier privé `_vues` : non routé par Next.
  */
 export type ContexteEspace =
-  | { mode: "apporteur"; id: string; jeton: string; base: string } // base = /apporteur/dossier/<id>/<jeton>
+  // base = /apporteur/dossier/<id>/<jeton> ; `couleurs` : le choix des images du kit (absent : celles de sa page).
+  | { mode: "apporteur"; id: string; jeton: string; base: string; couleurs?: string }
   | { mode: "console"; id: string; base: string }; // base = /fr/<adminPrefix>/apporteurs/<id>/espace
 
 export function estConsole(
@@ -36,5 +37,6 @@ export function lienDocument(ctx: ContexteEspace, chemin: string): string | null
  */
 export function lienApercuKit(ctx: ContexteEspace, reseau: string, visuel: string): string {
   if (estConsole(ctx)) return `${ctx.base.replace(/\/espace$/, "")}/kit-apercu/${reseau}/${visuel}`;
-  return `${ctx.base}/supports/kit-reseaux/${reseau}/${visuel}/png?apercu=1`;
+  const couleurs = ctx.couleurs ? `&couleurs=${ctx.couleurs}` : "";
+  return `${ctx.base}/supports/kit-reseaux/${reseau}/${visuel}/png?apercu=1${couleurs}`;
 }

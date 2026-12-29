@@ -245,6 +245,12 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     effet: "Le kit réseaux sociaux est proposé à l'apporteur.",
   },
   {
+    nom: "APPORTEUR_OUTILS_COMMUNICATION_ENABLED",
+    libelle: "Mes outils : un seul moteur",
+    effet:
+      "Dans le nouvel espace, « Mes outils » est dessiné par le moteur du kit réseaux et les couleurs se choisissent.",
+  },
+  {
     nom: "APPORTEUR_ONGLET_JOURNEE_IA_ENABLED",
     libelle: "Onglet « La Journée IA »",
     effet: "Le nouvel espace propose l'onglet « La Journée IA ».",
