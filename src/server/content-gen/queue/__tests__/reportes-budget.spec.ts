@@ -30,6 +30,40 @@ describe("reportés pour budget : déduits du volume du jour", () => {
     });
   });
 
+  // Chaque filtre compte : sans celui de la campagne, 15 reportés d'une campagne en pause
+  // prendraient tout le plafond et aucune autre campagne ne produirait.
+  it("ne retient que les places dues (campagne active, article non annulé, hors boucle qualité)", async () => {
+    findMany.mockResolvedValue([]);
+    await lireReportesBudget(DEBUT);
+    expect(findMany.mock.calls[0]![0].where).toEqual({
+      createdAt: { lt: DEBUT },
+      status: { not: "cancelled" },
+      OR: [
+        {
+          startedAt: { gte: DEBUT },
+          OR: [
+            { errorMessage: { startsWith: "report_plafond_" } },
+            { qualityImprovementAttempts: 0 },
+          ],
+        },
+        {
+          status: "queued",
+          errorMessage: { startsWith: "report_plafond_" },
+          OR: [
+            { campaignId: null },
+            {
+              campaign: {
+                status: { in: ["running", "scheduled", "completed"] },
+                archivedAt: null,
+              },
+            },
+          ],
+        },
+      ],
+      NOT: { retryCount: { gt: 0 }, updatedAt: { gte: DEBUT } },
+    });
+  });
+
   it("10 reportés et plafond 15 : 5 créations au plus", async () => {
     findMany.mockResolvedValue(
       Array.from({ length: 10 }, (_, i) => ({
