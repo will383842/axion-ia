@@ -77,13 +77,6 @@ import {
   PREFIXES_GEL_RECOMPTE,
   seuilAtteint,
 } from "./challenge-regles";
-import {
-  annulerRemiseLot,
-  marquerLotCommande,
-  marquerLotRemis,
-  refuserLot,
-} from "./challenge-recompenses";
-import type { ResultatLot } from "./challenge-recompenses";
 import { alertePlafondAnnuel, lireReglagesChallenges } from "./challenge-reglages";
 import { PrixMinimumNonRegle } from "./challenge-reglages-defaut";
 import { sousVerrouPrime, verrouillerFacturesDesPreuves } from "./challenge-verrou";
@@ -2750,67 +2743,6 @@ export async function ramenerAuNiveauAction(fd: FormData): Promise<void> {
   redirect(`${primesListe(challengeId)}?retour=ramenee`);
 }
 
-// ── Récompenses en nature (lot 5-G1) : commande, remise, refus d'un lot. Éteint : aucun effet. ──
-
-async function gesteSurLot(
-  fd: FormData,
-  action: string,
-  geste: (id: string, adminId: string) => Promise<ResultatLot>,
-): Promise<never> {
-  const challengeId = texte(fd, "challengeId");
-  const s = await sessionPrime();
-  if (!s.ok) return redirect(`${primesListe(challengeId)}?erreur=${s.code}`);
-  const id = texte(fd, "lotId");
-  if (!UUID.test(id)) return redirect(`${primesListe(challengeId)}?erreur=inconnu`);
-  let r: ResultatLot | null = null;
-  try {
-    r = await geste(id, s.adminId);
-  } catch (err) {
-    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
-      tags: { action: "apporteurs-lot" },
-    });
-  }
-  if (!r) return redirect(`${primesListe(challengeId)}?erreur=technique`);
-  if (!r.ok) return redirect(`${primesListe(challengeId)}?erreur=lot_${r.code}`);
-  await tracer(action, id, s.adminId, r.avant ? { avant: r.avant } : {}, "challenge_lot");
-  revalidatePath(primesListe(challengeId));
-  return redirect(`${primesListe(challengeId)}?retour=lot`);
-}
-
-export async function marquerLotCommandeAction(fd: FormData): Promise<void> {
-  await gesteSurLot(fd, "challenge_lot.commande", (id, adminId) =>
-    marquerLotCommande(id, adminId, {
-      fournisseur: texte(fd, "fournisseur"),
-      commandeLe: texte(fd, "commandeLe"),
-      montantTtcCents: Number(texte(fd, "montantTtcCents")),
-    }),
-  );
-}
-
-export async function marquerLotRemisAction(fd: FormData): Promise<void> {
-  await gesteSurLot(fd, "challenge_lot.remis", (id, adminId) =>
-    marquerLotRemis(id, adminId, {
-      remisLe: texte(fd, "remisLe"),
-      preuve: texte(fd, "preuve"),
-      factureNumero: texte(fd, "factureNumero"),
-      factureAuNomDeLApporteur: texte(fd, "factureAuNom") === "on",
-      coutReelTtcCents: Number(texte(fd, "coutReelTtcCents")),
-    }),
-  );
-}
-
-export async function annulerRemiseLotAction(fd: FormData): Promise<void> {
-  await gesteSurLot(fd, "challenge_lot.remise_annulee", (id, adminId) =>
-    annulerRemiseLot(id, adminId, texte(fd, "motif")),
-  );
-}
-
-export async function refuserLotAction(fd: FormData): Promise<void> {
-  await gesteSurLot(fd, "challenge_lot.refuse", (id, adminId) =>
-    refuserLot(id, adminId, texte(fd, "motif"), texte(fd, "commandeRemboursee") === "on"),
-  );
-}
-
 // ── Lot 5-D5 : prime créée à la main, et amélioration pour tous ───────────────────────────────
 
 /**
@@ -3040,4 +2972,53 @@ export async function appliquerAmelioration(
     });
     return refus("technique");
   }
+}
+
+// ── Les gestes d'écran des lots 5-D5 et 5-E1. Aucun texte libre ne passe par l'adresse. ──
+
+/** Crée la prime « à valider » ; la validation reste un autre geste. */
+export async function creerPrimeManuelleAction(fd: FormData): Promise<void> {
+  const challengeId = texte(fd, "challengeId");
+  const r = await creerPrimeManuelle(
+    challengeId,
+    texte(fd, "apporteurId"),
+    texte(fd, "factures").split(/[\n,;]+/),
+    texte(fd, "motif"),
+  );
+  if (!r.ok) return redirect(`${primesListe(challengeId)}?erreur=${r.code}`);
+  revalidatePath(primesListe(challengeId));
+  redirect(`${primesListe(challengeId)}?retour=creee_a_la_main`);
+}
+
+export async function appliquerAmeliorationAction(fd: FormData): Promise<void> {
+  const challengeId = texte(fd, "challengeId");
+  const fiche = UUID.test(challengeId)
+    ? adminPath("fr", `apporteurs/challenges/${challengeId}`)
+    : liste();
+  // Le rôle avant toute lecture du formulaire : un rôle refusé n'apprend rien de la suite.
+  const s = await sessionPrime();
+  if (!s.ok) return redirect(`${fiche}?erreur=amelioration_impossible`);
+  if (texte(fd, "confirmer") !== "oui") return redirect(`${fiche}?erreur=amelioration_refusee`);
+  const seuils = fd.getAll("seuil").map(String);
+  const montants = fd.getAll("montant").map(String);
+  const paliers = seuils
+    .map((t, i) => ({ t: t.trim(), m: (montants[i] ?? "").trim() }))
+    .filter((l) => l.t !== "" || l.m !== "")
+    .map((l) => ({ seuil: Number(l.t), montantHtCents: centimesSaisis(l.m) }));
+  const r = await appliquerAmelioration(
+    challengeId,
+    {
+      paliers,
+      complement: texte(fd, "complement"),
+      entrantsDepuis: texte(fd, "entrantsDepuis") || null,
+      entrantsJusquAu: texte(fd, "entrantsJusquAu") || null,
+    },
+    texte(fd, "motif"),
+  );
+  if (!r.ok)
+    return redirect(
+      `${fiche}?erreur=${r.code === "amelioration" ? "amelioration_refusee" : "amelioration_impossible"}`,
+    );
+  revalidatePath(fiche);
+  redirect(`${fiche}?retour=ameliore`);
 }

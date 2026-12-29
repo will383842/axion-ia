@@ -1,8 +1,6 @@
 // Carte « L'état de ma page web » : trois étapes, l'étape courante en gras et cochée, un lien vers la page
 // selon l'état ; refusée ou retirée : pas d'étapes. SERVEUR. Un lien `null` (vue administrateur) devient un texte inerte.
 import { LienInerte } from "../../_vues/LienInerte";
-import { Carte } from "../blocs/Carte";
-import { EnTeteSection } from "../blocs/EnTeteSection";
 import {
   ETAPES_PAGE_WEB,
   TEXTES_ETAT_PAGE_WEB as T,
@@ -29,9 +27,9 @@ export function EtatPageWeb({
   const rang = courante === null ? -1 : ETAPES_PAGE_WEB.indexOf(courante);
   const texteLien = T.liens[etat];
   return (
-    <section className="mt-8" data-etat-page-web={courante ?? "aucune"} data-etat-page={etat}>
-      <EnTeteSection titre={T.titre} />
-      <Carte className="mt-3">
+    <section className="mt-3.5" data-etat-page-web={courante ?? "aucune"} data-etat-page={etat}>
+      <div className="sb-bloc" data-fond="blanc">
+        <h2 className="font-extrabold">{T.titre}</h2>
         {courante === null ? null : (
           <ol className="grid gap-2 sm:grid-cols-3 sm:gap-3">
             {ETAPES_PAGE_WEB.map((e, i) => {
@@ -79,7 +77,7 @@ export function EtatPageWeb({
             )}
           </p>
         )}
-      </Carte>
+      </div>
     </section>
   );
 }

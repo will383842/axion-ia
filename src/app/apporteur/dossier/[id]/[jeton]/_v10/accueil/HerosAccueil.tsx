@@ -1,37 +1,63 @@
-// Héros de l'Accueil V10 : la photo (les initiales à défaut), une phrase, et la seule action
-// pleine de la zone. Serveur. En vue administrateur : le bouton est remplacé par un encart inerte.
+// La tête de l'Accueil V10 (style B) : le bloc mocha (photo, phrase, puis le contenu clé passé en enfant :
+// le prochain versement) et, à côté, la carte safran « Déclarer une entreprise ». Serveur. En vue
+// administrateur : la carte est remplacée par un encart inerte.
+import type { ReactNode } from "react";
+
 import { ActionReservee } from "../../_vues/ActionReservee";
 import { estConsole, type ContexteEspace } from "../../_vues/contexte";
 import { TEXTES_VUES_CONSOLE } from "../../_vues/textes-vues-console";
-import { BoutonPrincipal } from "../blocs/BoutonPrincipal";
+import { Bloc } from "../blocs/Bloc";
+import { Pieces, Vitrine } from "../blocs/dessins";
+import { Case, Mosaique } from "../blocs/Mosaique";
 import { Icone } from "../icones";
 import { PhotoCadre } from "../photo/PhotoCadre";
 import { TEXTES_ACCUEIL_V10 as T } from "../textes-v10/accueil";
 
-export function HerosAccueil({ prenom, contexte }: { prenom: string; contexte: ContexteEspace }) {
+export function HerosAccueil({
+  prenom,
+  contexte,
+  children,
+}: {
+  prenom: string;
+  contexte: ContexteEspace;
+  children?: ReactNode;
+}) {
   return (
-    <section className="bg-sand mt-4 flex flex-wrap items-center gap-4 rounded-2xl p-5 md:p-6">
-      <PhotoCadre
-        nom={prenom}
-        dossier={estConsole(contexte) ? null : { id: contexte.id, jeton: contexte.jeton }}
-        className="size-16 text-[24px]"
-      />
-      <p className="text-fg min-w-0 flex-1 basis-[16rem] text-[18px] leading-relaxed">
-        {T.phraseHeros}
-      </p>
-      {estConsole(contexte) ? (
-        <div className="w-full">
-          <ActionReservee libelle={TEXTES_VUES_CONSOLE.declarer} />
-        </div>
-      ) : (
-        <BoutonPrincipal
-          href={`${contexte.base}/entreprises#declarer`}
-          className="w-full md:w-auto"
-        >
-          <Icone nom="declarer" taille={22} />
-          {T.declarer}
-        </BoutonPrincipal>
-      )}
-    </section>
+    <div className="mt-4">
+      <Mosaique>
+        <Case largeur={8}>
+          <Bloc fond="encre" decor={children ? <Pieces /> : null}>
+            <div className="flex flex-wrap items-center gap-4">
+              <PhotoCadre
+                nom={prenom}
+                dossier={estConsole(contexte) ? null : { id: contexte.id, jeton: contexte.jeton }}
+                className="size-16 text-[24px]"
+              />
+              <p className="min-w-0 flex-1 basis-[14rem] leading-relaxed">{T.phraseHeros}</p>
+            </div>
+            {children}
+          </Bloc>
+        </Case>
+        <Case largeur={4}>
+          {estConsole(contexte) ? (
+            <Bloc fond="sable">
+              <ActionReservee libelle={TEXTES_VUES_CONSOLE.declarer} />
+            </Bloc>
+          ) : (
+            <Bloc
+              fond="safran"
+              href={`${contexte.base}/entreprises#declarer`}
+              decor={<Vitrine />}
+              className="min-h-[132px]"
+            >
+              <h2 className="max-w-[70%] font-extrabold">{T.declarer}</h2>
+              <span className="bg-mocha grid size-12 place-items-center rounded-full text-[var(--color-pep-safran)]">
+                <Icone nom="declarer" taille={24} />
+              </span>
+            </Bloc>
+          )}
+        </Case>
+      </Mosaique>
+    </div>
   );
 }

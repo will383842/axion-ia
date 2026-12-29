@@ -4,7 +4,7 @@
  */
 
 import { renderToStaticMarkup } from "react-dom/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const d = vi.hoisted(() => ({
   gardePage: vi.fn(),
@@ -124,5 +124,23 @@ describe("Synchro CRM — données personnelles des lignes en erreur", () => {
     expect(html).toContain("Voir le corps envoyé");
     expect(html).toContain("REF-PERSONNE");
     expect(d.getCrmSyncHealth).toHaveBeenCalledWith({ avecDonnees: true });
+  });
+});
+
+describe("Synchro CRM — étapes des contrats", () => {
+  beforeEach(() => d.lireEtatTableReseau.mockResolvedValue("presente"));
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("canal éteint : rien", async () => {
+    vi.stubEnv("CRM_SYNC_RESEAU_ENABLED", "false");
+    expect(await rendre()).not.toContain("Étapes des contrats");
+  });
+
+  it("empreintes éteintes : l'écran le dit", async () => {
+    vi.stubEnv("CRM_SYNC_ENABLED", "true");
+    vi.stubEnv("CRM_SYNC_RESEAU_ENABLED", "true");
+    vi.stubEnv("CRM_SYNC_RESEAU_ETAPES_ENABLED", "true");
+    vi.stubEnv("CRM_SYNC_RESEAU_EMPREINTES_ENABLED", "false");
+    expect(await rendre()).toContain("ni étape, ni nom, ni contrat non contresigné ne partent");
   });
 });

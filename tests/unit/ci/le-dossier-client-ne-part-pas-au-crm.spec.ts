@@ -342,6 +342,75 @@ function horsExceptionHistorique(texte: string): string[] {
 }
 
 /**
+ * DIXIÈME EXCEPTION (ADR 0051 § m) : « connu actif ». Une lecture, deux colonnes : l'identifiant
+ * et la date de contresignature. Rien n'en sort vers le CRM.
+ */
+const FICHIER_DES_ACTIFS = "src/server/crm-sync/apporteurs-actifs-connus.ts";
+const LECTURES_DES_ACTIFS = [
+  `.apporteurReseau.findMany({
+    where: { id: { in: lignes.map((l) => l.apporteurId) } },
+    select: { id: true, signeParSocieteAt: true },
+  })`,
+];
+
+/**
+ * ONZIÈME EXCEPTION (ADR 0051 § m, décision du propriétaire du 28/12/2026 : le CRM reçoit tous les
+ * apporteurs avec leur étape, leur prénom et leur nom ; éteint par défaut). UN fichier, les lectures
+ * de la fiche sous leur forme ENTIÈRE : ni téléphone, ni IBAN, ni SIREN, ni adresse postale, ni
+ * note. L'adresse e-mail ne sert qu'à calculer l'empreinte envoyée.
+ */
+const FICHIER_DES_ETAPES = "src/server/crm-sync/reseau-avant-contrat.ts";
+const LECTURES_DES_ETAPES = [
+  `.apporteurReseau.findMany({
+    where: { signeParSocieteAt: null, ...(apres ? { id: { gt: apres } } : {}) },
+    select: { id: true },
+    orderBy: { id: "asc" },
+    take: taille,
+  })`,
+  `.apporteurReseau.findMany({
+    where: { id: { in: ids } },
+    select: {
+      id: true,
+      statut: true,
+      signeParSocieteAt: true,
+      signeParApporteurAt: true,
+      resilieAt: true,
+      effaceLe: true,
+      statutJuridique: true,
+      emailHash: true,
+      email: true,
+      prenom: true,
+      nom: true,
+    },
+  })`,
+  `.apporteurChangementEmail.findMany({
+    where: { apporteurId: { in: ids }, statut: "confirmee" },
+    select: { id: true, apporteurId: true, ancienEmail: true, ancienEmailHash: true },
+  })`,
+  `.empreinteInterdite.findMany({
+    where: { empreinte: { in: [...tousHashs, ...empreintesFiche.values()] }, leveeLe: null },
+    select: { empreinte: true },
+  })`,
+  `.apporteurResiliation.findMany({
+    where: { apporteurId: { in: ids } },
+    select: { apporteurId: true, fondement: true, effetLe: true, executeeAt: true },
+  })`,
+  `.apporteurReseauRetrait.findMany({
+    where: { remisLe: null, apporteurId: { in: ids } },
+    select: { apporteurId: true, retireAt: true },
+  })`,
+];
+
+/** Les lectures hors des formes admises, une fois chacune (vide = conforme). */
+function horsFormes(texte: string, formes: readonly string[]): string[] {
+  const source = formes.reduce((s, forme) => s.replace(compacter(forme), ";"), compacter(texte));
+  return [
+    ...[...source.matchAll(new RegExp(lectureDuDossier().source, "g"))].map((m) => m[0]),
+    ...(/include:|prisma\[|\$(?:queryRaw|executeRaw)/.test(source) ? ["interdit"] : []),
+  ];
+}
+
+/**
  * La liste fermée doit être CELLE d'`instantane-apporteur` : importée, jamais redéclarée ni
  * remplacée sur place par une liste plus large du même nom.
  */
@@ -556,10 +625,26 @@ describe("le dossier client ne part pas au CRM", () => {
           f !== FICHIER_DES_DEMENTIS &&
           f !== FICHIER_DES_ABSTENTIONS &&
           f !== FICHIER_DE_L_HISTORIQUE &&
-          f !== FICHIER_DES_COMPLEMENTS,
+          f !== FICHIER_DES_COMPLEMENTS &&
+          f !== FICHIER_DES_ACTIFS &&
+          f !== FICHIER_DES_ETAPES,
       )
       .filter((f) => motif.test(sansCommentaires(lire(f))));
     expect(fautifs, "la synchro CRM lit le dossier client (PA-12) :").toEqual([]);
+  });
+
+  it.each([
+    [FICHIER_DES_ACTIFS, LECTURES_DES_ACTIFS],
+    [FICHIER_DES_ETAPES, LECTURES_DES_ETAPES],
+  ])("l'exception des étapes (%s) : lectures fermées", (fichier, formes) => {
+    const source = sansCommentaires(lire(fichier));
+    expect(horsFormes(source, formes)).toEqual([]);
+    // Contre-témoins : une colonne de plus, une lecture de plus.
+    for (const faute of [
+      source.replace("id: true,", "id: true, iban: true,"),
+      `${source}\nawait prisma.apporteurReseau.findMany({});`,
+    ])
+      expect(horsFormes(faute, formes), faute.slice(-200)).not.toEqual([]);
   });
 
   it("l'exception du réseau apporteurs : la fiche seule, par la liste fermée", () => {
