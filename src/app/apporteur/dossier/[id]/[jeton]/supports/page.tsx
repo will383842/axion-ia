@@ -16,6 +16,7 @@ import { ongletJourneeIaActif } from "@/features/apporteurs-reseau/interrupteur-
 import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { afficheJourneeIaActive } from "@/features/apporteurs-reseau/supports/affiche-journee-ia-donnees";
+import { lireFlyersPourVue } from "@/features/apporteurs-reseau/supports/flyers-2027/vue";
 import { supportsFichesActifs } from "@/features/apporteurs-reseau/supports/interrupteur";
 import { kitReseauxActif } from "@/features/apporteurs-reseau/supports/interrupteur-kit-reseaux";
 import { lireKitPourVue } from "@/features/apporteurs-reseau/supports/kit-pour-vue";
@@ -56,6 +57,11 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
   return (await searchParams).vue === VUE_JOURNEE_IA
     ? { ...METADONNEES, title: { absolute: `${TEXTES_JOURNEE_IA.titre} — Axion-IA.com` } }
     : METADONNEES;
+}
+
+/** Le code du QR, créé ici aussi quand la carte de visite est éteinte. */
+async function codeFlyers(id: string, code: string | null): Promise<string | null> {
+  return code ?? (await assurerCodeCarte(id).catch(() => null));
 }
 
 export default async function MesSupportsPage({ params, searchParams }: PageProps) {
@@ -120,6 +126,10 @@ export default async function MesSupportsPage({ params, searchParams }: PageProp
           kitReseaux: kitReseauxActif(),
           ...(kitReseauxActif() ? await lireKitPourVue(dossier.id, dossier.prenom) : {}),
           afficheJourneeIa: await afficheJourneeIaActive(),
+          // Flyers 2027 : le QR est le lien de la carte ; sans code (table absente), pas de flyers.
+          flyers: await codeFlyers(dossier.id, code).then((c) =>
+            c ? lireFlyersPourVue(dossier, c) : null,
+          ),
         }),
       );
     const carte =
