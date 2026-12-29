@@ -33,7 +33,9 @@ function lire(args: {
 vi.mock("@/lib/prisma", () => {
   const prisma: Record<string, unknown> = {
     contentGenJob: {
-      findMany: async (args: Parameters<typeof lire>[0]) => lire(args),
+      // La requête des campagnes supprimées (filtre sur la charge) n'est pas une page : aucune.
+      findMany: async (args: Parameters<typeof lire>[0]) =>
+        "inputPayload" in args.where ? [] : lire(args),
       findUnique: async () => ({ qualityImprovementAttempts: 0 }),
       updateMany: async () => ({ count: 1 }),
     },
