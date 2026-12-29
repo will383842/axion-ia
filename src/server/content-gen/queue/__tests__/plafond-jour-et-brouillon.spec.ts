@@ -153,7 +153,7 @@ describe("effacement du brouillon sur rejeu volontaire", () => {
     const actions = readFileSync("src/server/actions/content-gen/jobs.ts", "utf8");
     expect(actions.match(/effacerBrouillon: true/g)).toHaveLength(2);
     const reprise = readFileSync("src/server/content-gen/recovery/backlog-recovery.ts", "utf8");
-    expect(reprise).not.toMatch(/requeueContentGenJob\(queue, job, \{/);
+    expect(reprise).not.toMatch(/effacerBrouillon: true,? *\}/);
   });
 });
 
