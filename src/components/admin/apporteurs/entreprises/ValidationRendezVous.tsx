@@ -5,7 +5,7 @@
 // dirigeant valide ou écarte. Rien n'est validé automatiquement ; aucun texte n'est envoyé d'ici
 // (l'annonce à l'apporteur est celle, existante, de l'attribution).
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 
 import {
   ecarterPropositionAction,
@@ -14,6 +14,8 @@ import {
   type EtatAction,
 } from "@/features/apporteurs-reseau/actions-presentations";
 
+import { useActionAnnoncee, useConfirmation } from "./ConfirmationReponse";
+
 const INITIAL: EtatAction = { etat: "initial" };
 
 /** Sous chaque confirmation : ce que l'apporteur recevra. */
@@ -21,7 +23,9 @@ export const PHRASE_EMAIL_APPORTEUR =
   "Un e-mail part automatiquement à l'apporteur, avec la date de validation et la fin de la protection (sauf s'il est retiré du réseau).";
 
 function Retour({ etat }: { etat: EtatAction }) {
-  if (etat.etat === "initial") return null;
+  // La zone de la page annonce déjà la réussite : jamais deux fois le même message.
+  const annonce = useConfirmation() !== null;
+  if (etat.etat === "initial" || (annonce && etat.etat === "ok")) return null;
   return (
     <span
       role={etat.etat === "ok" ? "status" : "alert"}
@@ -57,8 +61,8 @@ export function ActionsProposition({
   /** « AAAA-MM-JJThh:mm » à Paris : date de prise actuelle de la proposition (préremplissage). */
   prisLocal?: string;
 }) {
-  const [eV, valider, vEnCours] = useActionState(validerPropositionAction, INITIAL);
-  const [eE, ecarter, eEnCours] = useActionState(ecarterPropositionAction, INITIAL);
+  const [eV, valider, vEnCours] = useActionAnnoncee(validerPropositionAction, INITIAL);
+  const [eE, ecarter, eEnCours] = useActionAnnoncee(ecarterPropositionAction, INITIAL);
   const [demande, setDemande] = useState(false);
   const [demandeEcart, setDemandeEcart] = useState(false);
   if (eV.etat === "ok" || eE.etat === "ok") return <Retour etat={eV.etat === "ok" ? eV : eE} />;
@@ -173,7 +177,7 @@ export function SaisirRendezVous({
   /** « AAAA-MM-JJThh:mm » à Paris : date et heure préremplies. */
   aujourdhuiLocal: string;
 }) {
-  const [etat, saisir, enCours] = useActionState(saisirRendezVousAction, INITIAL);
+  const [etat, saisir, enCours] = useActionAnnoncee(saisirRendezVousAction, INITIAL);
   const [demande, setDemande] = useState(false);
   if (entreprises.length === 0)
     return (
