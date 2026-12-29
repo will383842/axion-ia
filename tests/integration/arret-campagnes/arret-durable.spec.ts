@@ -778,3 +778,160 @@ describe("lot de régénération : les campagnes en pause ne prennent pas de pla
     expect(second.results[0]?.articleId).toBe(active);
   });
 });
+
+/** Fait échouer, dans la vraie base, la création de la fiche de relecture d'un seul job. */
+async function refuserLaFiche(jobId: string): Promise<void> {
+  if (!/^[0-9a-z-]+$/i.test(jobId)) throw new Error("identifiant inattendu");
+  await prisma.$executeRawUnsafe(`
+    CREATE OR REPLACE FUNCTION essai_refus_fiche() RETURNS trigger AS $$
+    BEGIN
+      IF NEW."jobId"::text = '${jobId}' THEN RAISE EXCEPTION 'essai : fiche refusée'; END IF;
+      RETURN NEW;
+    END $$ LANGUAGE plpgsql`);
+  await prisma.$executeRawUnsafe(
+    `CREATE TRIGGER essai_refus_fiche BEFORE INSERT ON "review_queue"
+     FOR EACH ROW EXECUTE FUNCTION essai_refus_fiche()`,
+  );
+}
+
+async function accepterLesFiches(): Promise<void> {
+  await prisma.$executeRawUnsafe(`DROP TRIGGER IF EXISTS essai_refus_fiche ON "review_queue"`);
+  await prisma.$executeRawUnsafe(`DROP FUNCTION IF EXISTS essai_refus_fiche()`);
+}
+
+describe("campagne fermée : l'article rendu à la relecture a toujours sa fiche", () => {
+  beforeEach(async () => {
+    await queue.removeRateLimitKey();
+  });
+  afterEach(accepterLesFiches);
+
+  const AGES = [2, 29, 31, 40] as const;
+  const fiches = (jobId: string) => prisma.reviewQueue.findMany({ where: { jobId } });
+
+  /** Article en boucle qualité depuis `jours` jours, campagne mise en pause puis archivée. */
+  async function enAttente(
+    jours: number,
+    sortie: Record<string, unknown> = BROUILLON,
+  ): Promise<string> {
+    const c = await campagne("pause");
+    const id = await job(c, {
+      ageHeures: jours * 24,
+      retryCount: 1,
+      status: "quality_improving",
+      sortie,
+    });
+    await prisma.coverageCampaign.update({ where: { id: c }, data: etatCampagne("archivee") });
+    return id;
+  }
+
+  async function balayer(): Promise<void> {
+    const juge = new Queue("content-quality-improver", { connection });
+    await sweepStrandedQualityJobs(juge, REGLAGES);
+    await juge.close();
+  }
+
+  const VOIES = [
+    ["balayage", (_id: string) => balayer()],
+    ["worker d'écriture", passerAuWorker],
+  ] as const;
+
+  describe.each(VOIES)("par le %s", (_nom, passer) => {
+    it.each(AGES)("%i jours : fiche créée, updatedAt gardé, plafond intact", async (jours) => {
+      const id = await enAttente(jours);
+      const avant = await ligne(id);
+
+      await passer(id);
+
+      const l = await ligne(id);
+      expect(l.status).toBe("needs_review");
+      expect(l.updatedAt).toEqual(avant.updatedAt);
+      expect(await fiches(id)).toMatchObject([{ status: "pending" }]);
+      expect(await consommes()).toBe(0);
+    });
+
+    it.each(["approved", "rejected"] as const)("fiche %s déjà là : inchangée", async (status) => {
+      const id = await enAttente(40);
+      const fiche = await prisma.reviewQueue.create({
+        data: { jobId: id, status, reviewedBy: null, reviewedAt: new Date(), reviewNotes: "note" },
+      });
+
+      await passer(id);
+
+      expect((await ligne(id)).status).toBe("needs_review");
+      expect(await fiches(id)).toEqual([fiche]);
+    });
+
+    it("sans vrai article : aucune fiche", async () => {
+      const id = await enAttente(40, { generationTerminee: true, title: "Titre seul" });
+
+      await passer(id);
+
+      expect((await ligne(id)).status).not.toBe("quality_improving");
+      expect(await fiches(id)).toEqual([]);
+    });
+
+    it("deux passages de suite : une seule fiche", async () => {
+      const id = await enAttente(40);
+
+      await passer(id);
+      await queue.obliterate({ force: true });
+      await passer(id);
+
+      expect(await fiches(id)).toHaveLength(1);
+    });
+
+    it("la fiche ne peut pas être créée : rien n'est écrit à moitié", async () => {
+      const id = await enAttente(40);
+      const avant = await ligne(id);
+      await refuserLaFiche(id);
+
+      await passer(id);
+
+      const l = await ligne(id);
+      expect(l.status).toBe("quality_improving");
+      expect(l.updatedAt).toEqual(avant.updatedAt);
+      expect(await fiches(id)).toEqual([]);
+    });
+  });
+
+  it("balayage : un article en échec n'arrête pas les autres", async () => {
+    const refuse = await enAttente(40);
+    const suivant = await enAttente(31);
+    await refuserLaFiche(refuse);
+
+    await balayer();
+
+    expect((await ligne(refuse)).status).toBe("quality_improving");
+    expect((await ligne(suivant)).status).toBe("needs_review");
+    expect(await fiches(suivant)).toHaveLength(1);
+  });
+
+  it("tâche du juge, 40 jours, fiche impossible à créer : rien n'est écrit à moitié", async () => {
+    const id = await enAttente(40);
+    const avant = await ligne(id);
+    await refuserLaFiche(id);
+    const juge = new Queue("content-quality-improver", { connection });
+    await juge.obliterate({ force: true });
+    await juge.removeRateLimitKey();
+    const events = new QueueEvents("content-quality-improver", { connection });
+    await events.waitUntilReady();
+    startQualityImproverWorker();
+
+    const tache = await juge.add(
+      "improve",
+      { contentGenJobId: id, previousScore: 40 },
+      { jobId: `quality-${id}-a0`, attempts: 1 },
+    );
+    await tache.waitUntilFinished(events, 30_000).catch(() => undefined);
+    // La tâche a bien tourné : sans cela, « rien n'a changé » ne prouverait rien.
+    expect(["completed", "failed"]).toContain(await tache.getState());
+    await events.close();
+    await stopQualityImproverWorker();
+    await juge.close();
+
+    const l = await ligne(id);
+    expect(l.status).toBe("quality_improving");
+    expect(l.updatedAt).toEqual(avant.updatedAt);
+    expect(await fiches(id)).toEqual([]);
+  });
+});

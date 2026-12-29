@@ -987,13 +987,32 @@ export async function sweepStrandedQualityJobs(
         updatedAt: { lt: threshold },
         ...JOB_DE_CAMPAGNE_FERMEE,
       },
-      select: { id: true, updatedAt: true },
+      orderBy: { updatedAt: "asc" },
+      take: Math.max(1, settings.maxPerTick) * 4,
+      select: { id: true, updatedAt: true, outputJsonRaw: true },
     });
-    for (const { id, updatedAt } of fermes) {
-      await prisma.contentGenJob.updateMany({
-        where: { id, status: "quality_improving", updatedAt },
-        data: { status: "needs_review", errorMessage: MOTIF_CAMPAGNE_FERMEE, updatedAt },
-      });
+    for (const { id, updatedAt, outputJsonRaw } of fermes) {
+      // Statut et fiche ensemble : `updatedAt` gardé, un article de plus de 30 jours sans fiche ne
+      // serait plus rattrapé par `sweepNeedsReviewSansFiche`. Un échec n'arrête pas les autres.
+      try {
+        await prisma.$transaction(async (tx) => {
+          const r = await tx.contentGenJob.updateMany({
+            where: { id, status: "quality_improving", updatedAt },
+            data: { status: "needs_review", errorMessage: MOTIF_CAMPAGNE_FERMEE, updatedAt },
+          });
+          if (r.count === 1 && estUnArticle(outputJsonRaw)) {
+            await tx.reviewQueue.createMany({
+              data: [{ jobId: id, status: "pending" }],
+              skipDuplicates: true,
+            });
+          }
+        });
+      } catch (err) {
+        console.warn(
+          `[backlog-recovery] retour à la relecture échoué job=${id}:`,
+          err instanceof Error ? err.message : err,
+        );
+      }
     }
     await prisma.reviewQueue.updateMany({
       where: {

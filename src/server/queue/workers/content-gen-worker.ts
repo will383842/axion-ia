@@ -287,7 +287,7 @@ import {
   alertActualiteRecopiee,
 } from "@/server/content-gen/shared/content-gen-alerts";
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
-import type { ContentType, SearchIntent } from "../../../../prisma/generated/client";
+import type { ContentType, Prisma, SearchIntent } from "../../../../prisma/generated/client";
 // B.5 P1.5 — Rotation 747 keyword seeds.
 import {
   selectKeywordRich,
@@ -934,8 +934,12 @@ async function processJobInterne(
     if (campagne && campagneArretee(campagne)) {
       const fermee = campagneFermee(campagne);
       const dejaEcrit = fermee && estUnArticle(dbJob.outputJsonRaw);
-      const { count } = await prisma.contentGenJob.updateMany({
-        where: { id: contentGenJobId, startedAt: dbJob.startedAt, status: { not: "cancelled" } },
+      const ecriture: Prisma.ContentGenJobUpdateManyArgs = {
+        where: {
+          id: contentGenJobId,
+          startedAt: dbJob.startedAt,
+          status: { not: "cancelled" },
+        },
         // `updatedAt` gardé hors clôture : rien n'a tourné ici, le plafond du jour ne doit pas le
         // compter. Un article commencé aujourd'hui l'a déjà d'aujourd'hui, il reste compté.
         data: !fermee
@@ -951,7 +955,21 @@ async function processJobInterne(
               completedAt: new Date(),
               ...(dejaEcrit ? { updatedAt: dbJob.updatedAt } : {}),
             },
-      });
+      };
+      // Article rendu à la relecture : statut et fiche ensemble. `updatedAt` étant gardé, un job de
+      // plus de 30 jours sans fiche ne serait plus rattrapé par `sweepNeedsReviewSansFiche`.
+      const { count } = dejaEcrit
+        ? await prisma.$transaction(async (tx) => {
+            const r = await tx.contentGenJob.updateMany(ecriture);
+            if (r.count > 0) {
+              await tx.reviewQueue.createMany({
+                data: [{ jobId: contentGenJobId, status: "pending" }],
+                skipDuplicates: true,
+              });
+            }
+            return r;
+          })
+        : await prisma.contentGenJob.updateMany(ecriture);
       if (count === 0) return;
       if (fermee) {
         await rendreFicheSansEchec(contentGenJobId);

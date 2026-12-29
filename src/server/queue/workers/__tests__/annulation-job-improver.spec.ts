@@ -42,7 +42,9 @@ const h = vi.hoisted(() => {
       upsert: vi.fn(async () => ({ id: "rq-1" })),
       findUnique: async () => null,
       updateMany: vi.fn(async () => ({ count: 0 })),
+      createMany: vi.fn(async () => ({ count: 1 })),
     },
+    $transaction: async (fn: (tx: unknown) => unknown): Promise<unknown> => fn(prisma),
     costLedger: { aggregate: vi.fn(async () => ({ _sum: { costUsd: 0 } })) },
     coverageCampaign: { findUnique: vi.fn(async () => null) },
   };
