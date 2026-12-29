@@ -858,15 +858,15 @@ describe("strategeBrief (R2) : besoin du plan 365 sans note de terrain", () => {
     expect(r.verdict).toBe("brief_pret");
   });
 
-  it("refuse toujours si aucune source publique exploitable n'a été lue", async () => {
+  it("aucune source publique lue : le brief est gardé", async () => {
     const { appel, vus } = espion({}, []);
     const r = await strategeBrief(entreePlan(), appel, new CompteurCout());
     expect(vus).toHaveLength(1);
-    expect(r).toMatchObject({ verdict: "pas_de_matiere", codeRefus: "pas_de_matiere" });
-    // Une page « lue » sans texte ne vaut pas une source exploitable.
+    expect(r.verdict).toBe("brief_pret");
+    // Une page « lue » sans texte : même chose, le collecteur cherchera les faits.
     const vide = espion({}, [{ url: "https://a.fr/1", titre: "A", texte: "   " }]);
     const r2 = await strategeBrief(entreePlan(), vide.appel, new CompteurCout());
-    expect(r2).toMatchObject({ verdict: "pas_de_matiere", codeRefus: "pas_de_matiere" });
+    expect(r2.verdict).toBe("brief_pret");
   });
 
   it("ne refuse plus quand seuls des résultats de recherche (sans texte) existent et que les faits sont présents", async () => {
@@ -948,9 +948,12 @@ describe("strategeBrief (R2) : besoin du plan 365 sans note de terrain", () => {
 
   it("pas_de_matiere : pages avec texte, sans texte et codes d'erreur web_fetch comptés à part", async () => {
     const appel: AppelModele = async () => ({
-      texte: JSON.stringify(sortie()),
+      texte: JSON.stringify(sortie({ faitsACollecter: [] })),
       coutUsd: 0.3,
-      sources: [{ url: "https://a.fr/1", titre: "A", texte: "  " }],
+      sources: [
+        { url: "https://a.fr/1", titre: "A", texte: "  " },
+        { url: "https://b.fr/2", titre: "B" },
+      ],
       erreursLecture: ["url_not_accessible", "url_not_accessible", "too_many_requests"],
       arret: "end_turn",
     });
@@ -959,9 +962,9 @@ describe("strategeBrief (R2) : besoin du plan 365 sans note de terrain", () => {
     if (r.verdict === "pas_de_matiere") {
       expect(r.raison).toContain("pages lues avec texte : 0");
       expect(r.raison).toContain("pages lues sans texte : 1");
-      expect(r.raison).toContain("résultats de recherche non lus : 0");
+      expect(r.raison).toContain("résultats de recherche non lus : 1");
       expect(r.raison).toContain("erreurs web_fetch : 3 (url_not_accessible, too_many_requests)");
-      expect(r.raison).toContain("faits à collecter : 1");
+      expect(r.raison).toContain("faits à collecter : 0");
       expect(r.diagnostic).toContain("lectures de pages : pages lues avec texte : 0");
     }
   });
@@ -1550,18 +1553,19 @@ describe("pas_d_angle sur un titre du plan : angle construit, une seule relance"
     if (r.verdict === "pas_d_angle") expect(r.diagnostic).toContain("relance ciblée");
   });
 
-  it("aucuneSourcePublique: true : pas_d_angle admis, aucune relance", async () => {
+  it("aucuneSourcePublique: true : une relance, et l'abandon reste si elle refuse encore", async () => {
     const { appel, requetes } = sequence([{ ...pasAngle, aucuneSourcePublique: true }]);
     const r = await strategeBrief(entreePlan(), appel, new CompteurCout());
-    expect(requetes).toHaveLength(1);
+    expect(requetes).toHaveLength(2);
     expect(r.verdict).toBe("pas_d_angle");
   });
 
-  it("aucune page lue par le code : « aucune source » est établi, aucune relance payée", async () => {
-    const { appel, requetes } = sequence([pasAngle], []);
+  it("aucune page lue par le code : une relance demande un brief sans source", async () => {
+    const { appel, requetes } = sequence([pasAngle, sortie()], []);
     const r = await strategeBrief(entreePlan(), appel, new CompteurCout());
-    expect(requetes).toHaveLength(1);
-    expect(r.verdict).toBe("pas_d_angle");
+    expect(requetes).toHaveLength(2);
+    expect(requetes[1]!.system).toContain("faute de source publique");
+    expect(r.verdict).toBe("brief_pret");
   });
 
   it("hors plan : pas_d_angle reste un abandon direct (une seule requête)", async () => {
@@ -1824,8 +1828,8 @@ describe("C27sexies : les 3 refus vus en production sur le stratège", () => {
     expect(r2).toMatchObject({ verdict: "pas_d_angle", raison: "rien de nouveau à dire" });
   });
 
-  it("RESTE STRICT : un vrai pas_de_matiere (titre du plan, aucune page lue ni fait) n'est jamais masqué", async () => {
-    const { appel } = sequence([sortie({ faitsACollecter: [] })], []);
+  it("RESTE STRICT : un vrai pas_de_matiere (titre du plan, pages lues mais aucun fait) n'est jamais masqué", async () => {
+    const { appel } = sequence([sortie({ faitsACollecter: [] })]);
     const r = await strategeBrief(entreePlan(), appel, new CompteurCout());
     expect(r.verdict).toBe("pas_de_matiere");
     const r2 = await strategeBrief(entree({ noteTerrain: null }), appelant(), new CompteurCout());
