@@ -858,12 +858,21 @@ export function SceneHumaine({ slug }: { slug: string }) {
   const d = DECORS[s.decor];
   return (
     <div className="aa-scene-h">
-      <svg viewBox="0 0 760 640" role="img" aria-label={libelleDeScene(s)} focusable="false">
-        <rect width="760" height="640" fill={d.fond} />
-        {d.dessin}
-        <rect y="520" width="760" height="120" fill={d.sol} />
-        <g transform="translate(360 526) scale(1.24) translate(-360 -524)">
-          <Duo pose={s.pose} a={s.a} b={s.b} evite={DOMINANTE[s.decor]} />
+      <svg
+        viewBox="0 0 760 640"
+        preserveAspectRatio="xMidYMax slice"
+        role="img"
+        aria-label={libelleDeScene(s)}
+        focusable="false"
+      >
+        {/* Au téléphone, la feuille agrandit ce groupe : l'image, elle, ne sort jamais de l'écran. */}
+        <g className="aa-scene-z">
+          <rect width="760" height="640" fill={d.fond} />
+          {d.dessin}
+          <rect y="520" width="760" height="120" fill={d.sol} />
+          <g transform="translate(360 526) scale(1.24) translate(-360 -524)">
+            <Duo pose={s.pose} a={s.a} b={s.b} evite={DOMINANTE[s.decor]} />
+          </g>
         </g>
       </svg>
     </div>

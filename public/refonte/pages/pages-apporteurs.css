@@ -108,6 +108,7 @@
   display: flex;
   gap: 14px;
   margin-block: 6px;
+  padding-inline: 5px;
 }
 .p27 .aa .aa-past li {
   flex: 1 1 0;
@@ -662,26 +663,27 @@
   .p27 .aa .aa-hero .aa-fil {
     max-width: 100%;
   }
-  .p27 .aa .aa-hero .aa-fil ol {
-    flex-wrap: nowrap;
-    overflow: hidden;
-    white-space: nowrap;
+  /* La page en cours est déjà dite par le titre, juste dessous. */
+  .p27 .aa .aa-hero .aa-fil li:last-child {
+    display: none;
   }
   .p27 .aa .aa-scene-h {
     order: 1;
     width: 100vw;
     margin-inline: calc(50% - 50vw);
-    display: flex;
-    align-items: flex-end;
     aspect-ratio: 5 / 4;
     max-height: 34vh;
     border-radius: 0 0 36px 36px;
   }
   .p27 .aa .aa-scene-h svg {
-    flex: none;
-    width: 128%;
-    max-width: none;
-    margin: 0 0 -14% -10.5%;
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    margin: 0;
+  }
+  .p27 .aa .aa-scene-z {
+    transform: scale(1.28);
+    transform-origin: 285px 260px;
   }
   .p27 .aa .aa-past {
     order: 2;
@@ -715,11 +717,15 @@
     gap: 28px;
     padding-top: 20px;
   }
+  /* Marge pour la carte inclinée : elle reste dans son cadre. */
+  .p27 .aa .aa-scene-h {
+    padding: 14px;
+  }
   .p27 .aa .aa-scene-h::before {
     content: "";
     position: absolute;
     z-index: -1;
-    inset: 0;
+    inset: 14px;
     border-radius: 36px;
     background: var(--color-terracotta);
     transform: rotate(-2.5deg);
@@ -1593,5 +1599,24 @@
   /* Deux cartes seulement : elles se partagent toute la largeur. */
   .p27 .aa .aa-g--3:has(> :nth-child(2):last-child) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Très petits téléphones : pastilles plus étroites, mots des tableaux coupés plutôt que sortis de l'écran */
+@media (max-width: 359px) {
+  .p27 .aa .aa-past {
+    gap: 10px;
+  }
+  .p27 .aa .aa-past li {
+    padding: 10px;
+  }
+  .p27 .aa .aa-past b {
+    font-size: var(--aa-t-h3);
+  }
+  .p27 .aa .aa-table:not(.aa-table--fiches) th,
+  .p27 .aa .aa-table:not(.aa-table--fiches) td {
+    padding-inline: 8px;
+    hyphens: auto;
+    overflow-wrap: anywhere;
   }
 }
