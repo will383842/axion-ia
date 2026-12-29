@@ -45,9 +45,9 @@ import { CadreMenu } from "../_v10/dernieres/CadreMenu";
 import { EtatAvenantV10 } from "../_v10/dernieres/EtatAvenant";
 import { Repli } from "../_v10/dernieres/Repli";
 import { RetourBoutons } from "../_v10/dernieres/RetourBoutons";
-import { aererTexte, pointsDuResume, titreDuPoint } from "../_v10/dernieres/affichage";
+import { aererTexte, ligneDuPoint, pointsDuResume } from "../_v10/dernieres/affichage";
 import { CartesResume, EncadreMoinsFavorable } from "../_v10/dernieres/Cartes";
-import { Bouclier, Contrat, Telephone } from "../_v10/blocs/dessins";
+import { Bouclier, Combine, Contrat } from "../_v10/blocs/dessins";
 import { ContratLisible } from "../ContratLisible";
 import { Coquille, EcranEtat } from "../Coquille";
 import { RetourEspace } from "../RetourEspace";
@@ -262,7 +262,7 @@ export default async function AvenantAppelPage({ params, searchParams }: PagePro
     const points = pointsDuResume(resume);
     return (
       <CadreMenu {...dessus} titre={T.titre}>
-        <Bandeau id="avenant-appel-titre" titre={T.titre} dessin={<Telephone />}>
+        <Bandeau id="avenant-appel-titre" titre={T.titre} dessin={<Combine />}>
           <p>{T.facultatif}</p>
         </Bandeau>
         <section aria-labelledby="avenant-appel-resume" className="sb-pile">
@@ -272,7 +272,7 @@ export default async function AvenantAppelPage({ params, searchParams }: PagePro
           <CartesResume lignes={points.apporte} />
           <EncadreMoinsFavorable
             titre="Ce qui vous est moins favorable"
-            lignes={points.moins.map(titreDuPoint)}
+            lignes={points.moins.map(ligneDuPoint)}
           />
         </section>
         <Repli titre="Lire le résumé complet, avant de répondre">

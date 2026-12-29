@@ -1,13 +1,14 @@
 // Lot 9 : ouvrir une demande de changement de compte AU NOM d'un apporteur retiré ou résilié avec de
 // l'argent dû. Une personne saisit l'IBAN ; il n'est jamais rendu. Mêmes barrières que la demande de l'espace.
 
+import { BoutonEnvoi } from "@/components/admin/apporteurs/BoutonEnvoi";
 import { messageScelle, requeteScellee } from "@/features/apporteurs-reseau/message-scelle";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import Link from "next/link";
 
-import { AdminButton, AdminCard, AdminPageHeader, AdminPageShell } from "@/components/admin/ui";
+import { AdminCard, AdminPageHeader, AdminPageShell } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { ouvrirDemandeConsoleAction } from "@/features/apporteurs-reseau/actions-changement-iban";
 import { gardePage } from "@/server/auth/garde-page";
@@ -87,9 +88,7 @@ export default async function NouvelleDemandePage({
               />
             </label>
             <div>
-              <AdminButton type="submit" variant="primary">
-                Ouvrir la demande
-              </AdminButton>
+              <BoutonEnvoi className="admin-button">Ouvrir la demande</BoutonEnvoi>
             </div>
           </form>
         ) : (

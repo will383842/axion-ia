@@ -21,6 +21,7 @@ import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import { signalerErreurReseau } from "@/features/apporteurs-reseau/signaler";
 
+import { lienAccordFacture } from "../_communs/lien-accord-facture";
 import { lireAffichePourEspace } from "./EncartChallenge";
 import { Coquille, EcranEtat } from "../Coquille";
 import { EspaceCadre } from "../EspaceCadre";
@@ -75,6 +76,9 @@ export default async function ChallengePage({
   // Éteint : `null`, la page est inchangée.
   const presenter = await SectionPresenterUnContact({ id: dossier.id, base });
 
+  // Éteint : `null`, la page est inchangée.
+  const lienAccord = await lienAccordFacture(dossier.id, base);
+
   // Nouvel espace : même garde que le reste de ses écrans. Éteint : la page actuelle, inchangée.
   const nouveau = espaceV10Pour(dossier.id);
   const challenges = nouveau ? await lireVosChallenges(dossier.id) : null;
@@ -88,6 +92,7 @@ export default async function ChallengePage({
       prenom={dossier.prenom}
       titre={TITRE}
     >
+      {lienAccord}
       {nouveau ? (
         <VueChallengeV10
           contexte={{ mode: "apporteur", id: dossier.id, jeton, base }}

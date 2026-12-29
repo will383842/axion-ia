@@ -62,6 +62,7 @@ import { ficheEnService } from "@/features/apporteurs-reseau/avenant/fiche-accep
 import { AcceptationAvenant } from "./AcceptationAvenant";
 import { Bandeau } from "../_v10/dernieres/Bandeau";
 import { CadreMenu } from "../_v10/dernieres/CadreMenu";
+import { partagerResume } from "../_v10/dernieres/affichage";
 import { CartesResume, EncadreMoinsFavorable } from "../_v10/dernieres/Cartes";
 import { EtatAvenantV10 } from "../_v10/dernieres/EtatAvenant";
 import { Repli } from "../_v10/dernieres/Repli";
@@ -388,8 +389,7 @@ export default async function AvenantPage({ params }: PageProps) {
     </>
   );
   if (styleB) {
-    const moins = (resume ?? []).filter((l) => /moins favorable/i.test(l));
-    const autres = (resume ?? []).filter((l) => !/moins favorable/i.test(l));
+    const { autres, moins } = partagerResume(resume ?? []);
     return (
       <CadreMenu {...dessus} titre={AVENANT.titre}>
         <Bandeau id="avenant-titre" titre={AVENANT.titre} dessin={<Contrat />}>
@@ -405,7 +405,9 @@ export default async function AvenantPage({ params }: PageProps) {
             <p className="text-fg-soft">{AVENANT.resumeNote}</p>
           </section>
         ) : null}
-        <Repli titre="Lire le texte complet">{textes}</Repli>
+        <Repli titre="Lire le texte complet" ouvert={!resume}>
+          {textes}
+        </Repli>
         {ficheLien}
         <AcceptationAvenant
           id={dossier.id}

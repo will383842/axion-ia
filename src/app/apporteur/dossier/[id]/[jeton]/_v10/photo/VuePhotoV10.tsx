@@ -47,7 +47,7 @@ export function VuePhotoV10({
           {vue.aPhoto ? <p className="font-bold">{T.photoActuelle}</p> : null}
         </Bloc>
 
-        {vue.retireeParAxionRemise && resultat.etat === null ? (
+        {vue.changementOuvert && vue.retireeParAxionRemise && resultat.etat === null ? (
           <Bloc fond="jaune">
             <p role="status" data-etat="retiree_remise">
               {T.retireeParAxionRemise}
@@ -61,12 +61,15 @@ export function VuePhotoV10({
           note={resultat.note}
           pagePubliee={vue.pagePubliee}
           aPhoto={vue.aPhoto}
+          changementOuvert={vue.changementOuvert}
         />
 
         {vue.aFiche ? (
           <div className="flex flex-col items-start gap-3">
-            <FeuillePhoto id={dossier.id} jeton={jeton} aPhoto={vue.aPhoto} />
-            {vue.aPrecedente ? (
+            {vue.changementOuvert ? (
+              <FeuillePhoto id={dossier.id} jeton={jeton} aPhoto={vue.aPhoto} />
+            ) : null}
+            {vue.changementOuvert && vue.aPrecedente ? (
               <form action={revenirPhotoAction}>
                 <input type="hidden" name="id" value={dossier.id} />
                 <input type="hidden" name="jeton" value={jeton} />
@@ -85,7 +88,9 @@ export function VuePhotoV10({
                 </summary>
                 <div className="bg-paper border-border mt-2 rounded-xl border p-4">
                   <p className="text-[18px] font-bold">{T.retirerQuestion}</p>
-                  <p className="text-fg-soft mt-1 text-[18px]">{T.retirerExplication}</p>
+                  <p className="text-fg-soft mt-1 text-[18px]">
+                    {vue.changementOuvert ? T.retirerExplication : T.retirerExplicationFerme}
+                  </p>
                   <form action={retirerPhotoAction} className="mt-3">
                     <input type="hidden" name="id" value={dossier.id} />
                     <input type="hidden" name="jeton" value={jeton} />
@@ -96,6 +101,11 @@ export function VuePhotoV10({
                 </div>
               </details>
             ) : null}
+            {vue.changementOuvert ? null : (
+              <a href={`${base}/ma-page`} className={BOUTON_SECOND}>
+                {T.lienMaPage}
+              </a>
+            )}
           </div>
         ) : (
           <a href={`${base}/ma-page`} className={BOUTON_SECOND}>

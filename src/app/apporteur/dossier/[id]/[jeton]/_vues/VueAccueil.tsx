@@ -66,6 +66,7 @@ import {
   EncartAvenantAppel,
   lireEtatEncartAvenantAppel,
 } from "../avenant-appel/EncartAvenantAppel";
+import { lienAccordFacture } from "../_communs/lien-accord-facture";
 import { EspaceCadre } from "../EspaceCadre";
 import { TEXTES } from "../textes";
 import { TEXTES_DECLARATION, texteEtatAvecReste } from "../textes-declaration";
@@ -764,6 +765,8 @@ export async function VueAccueil({
       // « Pour démarrer » (DS-26) : seulement chez la personne, avec SON id et SON jeton.
       const pourDemarrer =
         contexte.mode === "apporteur" ? await lirePourDemarrer(dossier, base) : null;
+      const lienAccord =
+        contexte.mode === "apporteur" ? await lienAccordFacture(dossier.id, base) : null;
       return (
         <EspaceCadre
           actif="accueil"
@@ -774,6 +777,7 @@ export async function VueAccueil({
           titre={TEXTES_ESPACE.bonjour(dossier.prenom)}
         >
           <EncartAvenantAppel etat={encartAppel} base={base} />
+          {lienAccord}
           <AccueilSimple
             dossier={dossier}
             contexte={contexte}
@@ -900,6 +904,8 @@ export async function VueAccueil({
     );
     const encartAppelAncien =
       contexte.mode === "apporteur" ? await lireEtatEncartAvenantAppel(dossier.id) : null;
+    const lienAccordAncien =
+      contexte.mode === "apporteur" ? await lienAccordFacture(dossier.id, base) : null;
     return (
       <EspaceCadre
         actif="accueil"
@@ -910,6 +916,7 @@ export async function VueAccueil({
         titre={TEXTES_ESPACE.bonjour(dossier.prenom)}
       >
         <EncartAvenantAppel etat={encartAppelAncien} base={base} />
+        {lienAccordAncien}
         {accueilAppel?.attendUnGeste ? (
           <section
             aria-labelledby="a-faire"

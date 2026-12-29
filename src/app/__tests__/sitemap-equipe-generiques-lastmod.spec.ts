@@ -47,6 +47,7 @@ const generique = (enLigne: string) => ({
   prenom: "Camille",
   departementCode: "69",
   ville: null,
+  accord: "n" as const,
   signeAt: new Date("2026-11-01T00:00:00Z"),
   provisoireEnLigneAt: new Date(enLigne),
 });

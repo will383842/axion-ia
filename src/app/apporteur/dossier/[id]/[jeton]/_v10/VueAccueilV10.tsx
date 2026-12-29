@@ -47,6 +47,7 @@ import {
   EncartAvenantAppel,
   lireEtatEncartAvenantAppel,
 } from "../avenant-appel/EncartAvenantAppel";
+import { lienAccordFacture } from "../_communs/lien-accord-facture";
 import { lireVueEmail } from "../changement-email-lecture";
 import { BlocPourDemarrer } from "../_communs/BlocPourDemarrer";
 import { vueCarteAppel } from "../demandes/appel/appel-vue";
@@ -408,6 +409,7 @@ export async function VueAccueilV10({
     />
   ) : null;
 
+  const lienAccord = enConsole ? null : await lienAccordFacture(dossier.id, base);
   return (
     <EspaceCadre
       actif="accueil"
@@ -419,6 +421,7 @@ export async function VueAccueilV10({
     >
       <div data-accueil-v10="">
         <EncartAvenantAppel etat={encartAvenantAppel} base={base} corps18 />
+        {lienAccord}
         {encartAvenantPage ? <EncartAvenantPage base={base} /> : null}
         {vueEmail && !enConsole ? (
           <MonAdresseEmail

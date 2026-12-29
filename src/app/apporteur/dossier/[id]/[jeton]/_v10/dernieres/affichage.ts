@@ -37,7 +37,29 @@ export function pointsDuResume(resume: string): {
   return { apporte, moins };
 }
 
-/** La première phrase en gras d'un point (le titre du point) ; le point entier à défaut. */
-export function titreDuPoint(point: string): string {
-  return /^\*\*[^*]+\*\*/.exec(point)?.[0] ?? point;
+/**
+ * La ligne courte d'un point moins favorable : un DÉBUT du point, mot pour mot, qui se comprend seul. Sa première
+ * phrase entière (pas seulement le gras, parfois coupé avant le verbe) ; le point entier dès que la suite parle de
+ * commission ou de réservation : une telle perte ne se lit jamais seulement dans le texte replié.
+ */
+export function ligneDuPoint(point: string): string {
+  const premiere = /^(?:\*\*[^*]+\.\*\*|.+?\.)(?=\s|$)/.exec(point)?.[0] ?? point;
+  return /commission|réserv/i.test(point.slice(premiere.length)) ? point : premiere;
+}
+
+/**
+ * Le résumé d'un avenant de contrat, ses lignes moins favorables à part. Une ligne qui commence par « Elle » parle de
+ * la précédente : elles restent ensemble, sinon on ne sait plus de quoi elle parle.
+ */
+export function partagerResume(lignes: readonly string[]): { autres: string[]; moins: string[] } {
+  const groupes: string[][] = [];
+  for (const l of lignes) {
+    if (/^Elles? /.test(l) && groupes.length > 0) groupes.at(-1)!.push(l);
+    else groupes.push([l]);
+  }
+  const estMoins = (g: string[]) => g.some((l) => /moins favorable/i.test(l));
+  return {
+    autres: groupes.filter((g) => !estMoins(g)).flat(),
+    moins: groupes.filter(estMoins).flat(),
+  };
 }

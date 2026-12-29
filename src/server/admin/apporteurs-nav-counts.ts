@@ -10,6 +10,8 @@
  * Prisma seul (pas d'`@/auth`, pas de rendu) : fail-soft, chaque compteur retombe à 0.
  */
 
+import { lireComplementsAValider } from "@/features/apporteurs-reseau/complements-a-valider";
+import { consoleDessinActif } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-dessin";
 import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
 import { WHERE_PIECE_A_JUGER } from "@/features/apporteurs-reseau/pieces-a-juger";
 import { validationParRendezVousActive } from "@/features/apporteurs-reseau/interrupteur-rendez-vous";
@@ -28,6 +30,8 @@ export interface ApporteursNavCounts {
   aAppeler?: number;
   /** Total des files « À traiter » (lot IMP-17) : clé présente SEULEMENT console V10 allumée. */
   aTraiter?: number;
+  /** Primes à valider (lot 6-H1) : clé présente SEULEMENT nouveau dessin allumé. */
+  primes?: number;
 }
 
 export const APPORTEURS_NAV_VIDES: ApporteursNavCounts = {
@@ -40,7 +44,7 @@ export const APPORTEURS_NAV_VIDES: ApporteursNavCounts = {
 export async function compterApporteursNav(
   maintenant: Date = new Date(),
   /** Mêmes droits que l'écran « À traiter » : la pastille compte les lignes que le rôle voit. */
-  options: { contrats?: boolean; origines?: boolean } = {},
+  options: { contrats?: boolean; origines?: boolean; primes?: boolean } = {},
 ): Promise<ApporteursNavCounts> {
   if (process.env["DATABASE_URL"]?.includes("stub.invalid")) return APPORTEURS_NAV_VIDES;
   // Les pièces d'un apporteur RETIRÉ du réseau ne comptent pas dans la pastille (relecture de
@@ -62,8 +66,21 @@ export async function compterApporteursNav(
     virementsAFaire().catch(() => 0),
   ]);
   if (!consoleV10Active()) return { presentations, propositions, pieces, virements };
-  const lourds = await compteATraiterEnCache(maintenant, options);
-  return { presentations, propositions, pieces, virements, ...lourds };
+  const [lourds, primes] = await Promise.all([
+    compteATraiterEnCache(maintenant, options),
+    // Panne : pas de pastille, jamais un zéro inventé.
+    options.primes === true && consoleDessinActif()
+      ? primesAValider().catch(() => null)
+      : Promise.resolve(null),
+  ]);
+  return {
+    presentations,
+    propositions,
+    pieces,
+    virements,
+    ...lourds,
+    ...(primes === null ? {} : { primes }),
+  };
 }
 
 /** Comme la file d'appels : les lectures lourdes ne sont pas refaites à chaque page de la console. */
@@ -96,6 +113,15 @@ async function compteATraiterEnCache(
   // Une panne n'est pas gardée : la page suivante relit.
   if (candidats !== null && total !== null) cacheATraiter.set(cle, { at: t, valeur });
   return valeur;
+}
+
+/** Même compte que la liste des challenges : primes et compléments à valider. */
+async function primesAValider(): Promise<number> {
+  const [primes, complements] = await Promise.all([
+    prisma.challengePrime.count({ where: { statut: "a_valider" } }),
+    lireComplementsAValider(),
+  ]);
+  return primes + complements.length;
 }
 
 async function virementsAFaire(): Promise<number> {

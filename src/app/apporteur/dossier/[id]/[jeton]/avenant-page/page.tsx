@@ -214,7 +214,7 @@ export default async function AvenantPagePage({ params, searchParams }: PageProp
         <Bandeau id="avenant-page-titre" titre={T.titre} dessin={<Enveloppe />}>
           <p>{PHRASE_FACULTATIF_AVENANT_PAGE}</p>
         </Bandeau>
-        <Repli titre="Lire le texte complet">
+        <Repli titre="Lire le texte complet" ouvert>
           <dl className="grid gap-2">
             <div className="flex flex-wrap gap-x-2">
               <dt className="font-semibold">{T.proposeLe}</dt>

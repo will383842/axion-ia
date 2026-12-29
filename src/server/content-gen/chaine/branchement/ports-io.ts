@@ -61,6 +61,7 @@ import { pageExiste } from "./page-existe";
 import { reparerFormeAvantPorte } from "./reparation-forme";
 import { creerAppelModeleChaine } from "./appel-modele-io";
 import { lireExemplesRecentsSecteur } from "./exemples-io";
+import { lireConnaissancesInternes } from "./connaissances-io";
 import { contenuPorteDepuisEntree, sortiePorteDepuisVerdict } from "./porte-adaptateur";
 
 /** C44 : note de la fiche de relecture quand un défaut de FOND n'a pas pu être réécrit. */
@@ -490,6 +491,33 @@ async function memoriserFaits(jobId: string, faits: ReadonlyArray<FaitSource>): 
       })),
     }),
   ]);
+  await marquerDossierVide(brief.id, faits.length === 0);
+}
+
+/** Un dossier VIDE n'a aucune ligne : la marque évite de repayer la collecte à la reprise. */
+async function marquerDossierVide(briefId: string, vide: boolean): Promise<void> {
+  const ligne = await prisma.contenuBrief.findFirst({
+    where: { id: briefId },
+    select: { brief: true },
+  });
+  const env =
+    typeof ligne?.brief === "object" && ligne.brief !== null
+      ? (ligne.brief as Record<string, unknown>)
+      : {};
+  if (vide === (env["dossierVide"] === true)) return;
+  const { dossierVide: _ancien, ...reste } = env;
+  await prisma.contenuBrief.update({
+    where: { id: briefId },
+    data: { brief: (vide ? { ...reste, dossierVide: true } : reste) as never },
+  });
+}
+
+async function dossierMarqueVide(briefId: string): Promise<boolean> {
+  const ligne = await prisma.contenuBrief.findFirst({
+    where: { id: briefId },
+    select: { brief: true },
+  });
+  return (ligne?.brief as { dossierVide?: unknown } | null | undefined)?.dossierVide === true;
 }
 
 async function relireFaits(jobId: string): Promise<ReadonlyArray<FaitSource> | null> {
@@ -499,7 +527,7 @@ async function relireFaits(jobId: string): Promise<ReadonlyArray<FaitSource> | n
     where: { briefId: brief.id, statut: { not: "retire" } },
     orderBy: { createdAt: "asc" },
   });
-  if (lignes.length === 0) return null;
+  if (lignes.length === 0) return (await dossierMarqueVide(brief.id)) ? [] : null;
   const faits: FaitSource[] = [];
   for (const l of lignes) {
     // Une ligne illisible rend le dossier entier inutilisable : on repaie R3 plutôt que de rejouer à moitié.
@@ -691,6 +719,7 @@ export async function creerPortsChaine(jobId: string, contentType: string): Prom
     // Interrupteur relu à chaque contenu (valeur exactement « true »).
     consignes: { conviction: guideConvictionActif(), registre: "direct" },
     exemplesRecents: (secteur) => lireExemplesRecentsSecteur(secteur, jobId),
+    connaissances: lireConnaissancesInternes,
     maintenant: () => new Date(),
     urlSite,
     urlCouvrante: (requete) => carteOuLever().proprietaire(requete),

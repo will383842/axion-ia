@@ -46,12 +46,18 @@ export const ORIGINES_SANS_INFORMATION: ReadonlySet<string> = new Set([
 ]);
 export const EMPREINTES_MAX = 5;
 
-export type Verdict =
+export type MotifContrat =
+  "non_informe" | "sans_adresse" | "illisible" | "anomalie" | "essai" | "opposition" | "hors";
+
+/** `etape` : celle où la console range la personne (lue par le bilan, pas par l'envoi). */
+export type Verdict = { etape: EtapeCrm } &
   /** Corps élargi à envoyer ; `cloture` : jamais renvoyé périodiquement. */
-  | { genre: "etape"; fiche: FicheEtape; cloture: boolean }
-  /** Contresigné déjà connu du CRM sans empreinte : la photo à six clés continue, inchangée. */
-  | { genre: "photo" }
-  | { genre: "rien"; motif: "non_informe" | "sans_adresse" | "illisible" | "anomalie" | "hors" };
+  (
+    | { genre: "etape"; fiche: FicheEtape; cloture: boolean }
+    /** Contresigné déjà connu du CRM sans empreinte : la photo à six clés continue, inchangée. */
+    | { genre: "photo" }
+    | { genre: "rien"; motif: MotifContrat }
+  );
 
 export interface Connu {
   /** Un envoi a déjà été tenté, accusé ou non. */
@@ -135,13 +141,17 @@ async function informes(
   return resultat;
 }
 
-/** Le verdict de chaque apporteur de `connus`. N'écrit rien. */
+/**
+ * Le verdict de chaque apporteur de `connus`. N'écrit rien. `aBlanc` : le bilan de la console juge
+ * comme si les étapes étaient allumées ; l'envoi ne le passe jamais.
+ */
 export async function evaluerEtapes(
   connus: ReadonlyMap<string, Connu>,
   maintenant: Date,
+  aBlanc = false,
 ): Promise<Map<string, Verdict>> {
   const resultat = new Map<string, Verdict>();
-  if (!isCrmSyncReseauEtapesEnabled() || connus.size === 0) return resultat;
+  if (!(aBlanc || isCrmSyncReseauEtapesEnabled()) || connus.size === 0) return resultat;
   const ids = [...connus.keys()];
 
   const fiches = await prisma.apporteurReseau.findMany({
@@ -222,14 +232,18 @@ export async function evaluerEtapes(
       hashs.get(f.id)!.some((h) => interdit.has(h));
     const essai = essais.has(f.id);
     const cloture = effacement || essai || (oppose && !enCours && !resilie);
+    let etape: EtapeCrm = etapePourCrm(etapeDuSuivi({ dossier: resume }, maintenant), false);
+    const etapeConsole: EtapeCrm = effacement && enCours ? "suspendu" : etape;
+    const motifHors: MotifContrat = essai ? "essai" : effacement || oppose ? "opposition" : "hors";
+    const rien = (motif: MotifContrat) =>
+      resultat.set(f.id, { genre: "rien", motif, etape: etapeConsole });
+    const photo = () => resultat.set(f.id, { genre: "photo", etape: etapeConsole });
 
     // Clôture ou dossier d'essai jamais porté au CRM avec une empreinte : rien à dire.
     if (cloture && !connu.empreinte) {
       // Contresigné déjà connu sans empreinte : la photo à six clés (et ses retraits) continue.
-      resultat.set(
-        f.id,
-        contresigne && connu.tente ? { genre: "photo" } : { genre: "rien", motif: "hors" },
-      );
+      if (contresigne && connu.tente) photo();
+      else rien(motifHors);
       continue;
     }
 
@@ -237,11 +251,10 @@ export async function evaluerEtapes(
     const prenom = lire(f.prenom);
     const nom = lire(f.nom);
     if (!cloture && !f.effaceLe && (email === null || prenom === null || nom === null)) {
-      resultat.set(f.id, { genre: "rien", motif: "illisible" });
+      rien("illisible");
       continue;
     }
 
-    let etape: EtapeCrm = etapePourCrm(etapeDuSuivi({ dossier: resume }, maintenant), false);
     if (cloture) {
       if (effacement && enCours) etape = "suspendu";
       else if (resilie) etape = "termine";
@@ -251,31 +264,27 @@ export async function evaluerEtapes(
     // Opposée et jamais envoyée : elle ne part pas, contrat terminé compris (ADR 0051 § m). Seul
     // le contrat en cours fait exception, sans son nom. La photo à six clés déjà connue continue.
     if (!cloture && !connu.empreinte && oppose && !enCours) {
-      resultat.set(
-        f.id,
-        contresigne && connu.tente ? { genre: "photo" } : { genre: "rien", motif: "hors" },
-      );
+      if (contresigne && connu.tente) photo();
+      else rien("opposition");
       continue;
     }
 
     if (!cloture && !connu.empreinte) {
       // Jamais envoyé : un non contresigné ne part que pour un contrat envoyé ou signé.
       if (!contresigne && etape !== "contrat_envoye" && etape !== "contrat_signe") {
-        resultat.set(f.id, { genre: "rien", motif: "hors" });
+        rien("hors");
         continue;
       }
       if (!informesIds.has(f.id)) {
-        resultat.set(
-          f.id,
-          contresigne && connu.tente ? { genre: "photo" } : { genre: "rien", motif: "non_informe" },
-        );
+        if (contresigne && connu.tente) photo();
+        else rien("non_informe");
         continue;
       }
     }
 
     const type = typeDe(f.statutJuridique);
     if (type === null || (contresigne && type === "inconnu")) {
-      resultat.set(f.id, { genre: "rien", motif: "anomalie" });
+      rien("anomalie");
       continue;
     }
 
@@ -300,7 +309,7 @@ export async function evaluerEtapes(
       (resilie && !f.resilieAt) ||
       (finLe && signeLe && finLe < signeLe);
     if (!cloture && incoherent) {
-      resultat.set(f.id, { genre: "rien", motif: "anomalie" });
+      rien("anomalie");
       continue;
     }
 
@@ -335,7 +344,7 @@ export async function evaluerEtapes(
           .map((c) => lire(c.ancienEmail, `changement-email:${c.id}:ancien`)),
       ].filter((a): a is string => !!a && a.includes("@"));
       if (email === null || !email.includes("@")) {
-        resultat.set(f.id, { genre: "rien", motif: "sans_adresse" });
+        rien("sans_adresse");
         continue;
       }
       fiche.empreintes = [...new Set(adresses.map(empreinteSha256))].slice(0, EMPREINTES_MAX);
@@ -353,7 +362,7 @@ export async function evaluerEtapes(
       fiche.nom = nom;
     }
 
-    resultat.set(f.id, { genre: "etape", fiche, cloture });
+    resultat.set(f.id, { genre: "etape", fiche, cloture, etape });
   }
   return resultat;
 }

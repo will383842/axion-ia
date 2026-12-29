@@ -33,10 +33,12 @@ export const TEXTES_PHOTO_V10 = {
   retirerQuestion: "Retirer votre photo ?",
   retirerExplication:
     "Vos initiales s'affichent à la place. Vous pourrez en choisir une autre quand vous voulez.",
+  retirerExplicationFerme: "Vos initiales s'affichent à la place.",
   retirerConfirmer: "Oui, retirer ma photo",
   retraitFait: "Votre photo est retirée. Vos initiales s'affichent à sa place.",
   retireeParAxion:
     "Votre photo a été retirée de votre page par l'équipe d'Axion-IA.com. Vous pouvez en choisir une autre, ou revenir à la précédente si elle est proposée.",
+  retireeParAxionFerme: "Votre photo a été retirée de votre page par l'équipe d'Axion-IA.com.",
   retireeParAxionRemise:
     "L'équipe d'Axion-IA.com a retiré votre dernière photo. Votre photo précédente est de nouveau en place. Vous pouvez en choisir une autre quand vous voulez.",
   refusGenerique:

@@ -140,8 +140,13 @@ describe("DevisLifecycleButtons — confirmations et rôles (accepter / refuser)
     expect(refuser).not.toHaveBeenCalled();
     expect(screen.getByText("Marquer le devis AXI-7 refusé ?")).toBeTruthy();
     expect(
-      screen.getByText("Le lien de signature envoyé au client est désactivé immédiatement."),
+      screen.getByText(
+        "Si un lien de signature a été envoyé au client, il est désactivé immédiatement.",
+      ),
     ).toBeTruthy();
+    // Le bouton de la fenêtre porte une classe qui a une marge et des coins arrondis.
+    const confirmer = screen.getByRole("button", { name: "Marquer refusé" });
+    expect(confirmer.className).toBe("admin-button-danger");
     await userEvent.click(screen.getByRole("button", { name: "Annuler" }));
     expect(refuser).not.toHaveBeenCalled();
     await userEvent.click(screen.getByText("Marquer refusé"));

@@ -167,7 +167,8 @@ describe("besoinDepuisSujetPlan365", () => {
       appel,
       new CompteurCout(),
     );
-    expect(vus).toHaveLength(1);
+    // Sans aucune source publique, une relance demande un brief sans source ; refusé encore : abandon.
+    expect(vus).toHaveLength(2);
     expect(r.verdict).toBe("pas_d_angle");
     const { user, system } = vus[0]!;
     expect(user).toContain('source="plan-angle-propose"');
@@ -177,7 +178,7 @@ describe("besoinDepuisSujetPlan365", () => {
     expect(system).toContain("N'invente JAMAIS une expérience vécue, un client");
   });
 
-  it("et refuse toujours (pas_de_matiere) quand aucune source publique exploitable n'est lue", async () => {
+  it("aucune source publique lue : jamais pas_de_matiere pour ce seul manque", async () => {
     const b = besoinDepuisSujetPlan365(sujet(), "job-1");
     const appel: AppelModele = async () => ({
       texte: JSON.stringify({ verdict: "brief", intention: "informational" }),
@@ -194,7 +195,8 @@ describe("besoinDepuisSujetPlan365", () => {
       appel,
       new CompteurCout(),
     );
-    expect(r).toMatchObject({ verdict: "pas_de_matiere", codeRefus: "pas_de_matiere" });
+    // Le brief reste jugé sur le reste (ici incomplet).
+    expect(r.verdict).not.toBe("pas_de_matiere");
   });
 });
 

@@ -36,6 +36,8 @@ const AVANT_CONTRAT = "src/server/crm-sync/reseau-avant-contrat.ts";
 const ETAPE = "src/server/crm-sync/instantane-etape.ts";
 const ACTIFS = "src/server/crm-sync/apporteurs-actifs-connus.ts";
 const CANDIDAT = "src/server/crm-sync/reseau-candidat.ts";
+// Comptage de la console (SITE D) : lit avec les fonctions de l'envoi, n'écrit ni n'envoie rien.
+const BILAN = "src/server/crm-sync/bilan-etapes.ts";
 const REMPLACEMENT = "src/server/crm-sync/reseau-remplacement.ts";
 const WORKER = "src/server/queue/workers/crm-sync-worker.ts";
 
@@ -367,11 +369,11 @@ describe("qui part au CRM, et par quel fichier", () => {
 
   it("un dossier avant contrat : deux lecteurs fermés, éteints par défaut", () => {
     expect(tous.filter((f) => AVANT_CONTRAT_IMPORTE.test(lire(f))).sort()).toEqual(
-      [EMETTEUR, CANDIDAT].sort(),
+      [EMETTEUR, CANDIDAT, BILAN].sort(),
     );
     // Le corps élargi : les émetteurs, le lecteur (le type) et la copie RGPD (la marque de suivi).
     expect(tous.filter((f) => ETAPE_IMPORTEE.test(lire(f))).sort()).toEqual(
-      ["src/lib/rgpd-reseau-apporteur.ts", EMETTEUR, AVANT_CONTRAT, CANDIDAT].sort(),
+      ["src/lib/rgpd-reseau-apporteur.ts", EMETTEUR, AVANT_CONTRAT, CANDIDAT, BILAN].sort(),
     );
     const code = sansCommentaires(lire(AVANT_CONTRAT));
     expect(code).toMatch(/signeParSocieteAt\s*:\s*null/);
@@ -385,7 +387,9 @@ describe("qui part au CRM, et par quel fichier", () => {
   });
 
   it("les prospects : une seule table écrite, référence au hasard, jamais une candidature à un emploi", () => {
-    expect(tous.filter((f) => CANDIDAT_IMPORTE.test(lire(f)))).toEqual([WORKER]);
+    expect(tous.filter((f) => CANDIDAT_IMPORTE.test(lire(f))).sort()).toEqual(
+      [BILAN, WORKER].sort(),
+    );
     const code = sansCommentaires(lire(CANDIDAT));
     expect(code).toMatch(/\bisCrmSyncReseauCandidatsEnabled\(/);
     expect(code).toMatch(/\bORIGINE_CANDIDATURE_OFFRE\b/);
@@ -399,6 +403,27 @@ describe("qui part au CRM, et par quel fichier", () => {
         [...new Set([...sansCommentaires(lire(f)).matchAll(ECRITURE)].map((m) => m[1]))],
         f,
       ).toEqual(["crmReseauCandidatSynchro"]);
+  });
+
+  it("le comptage de la console : aucune écriture, aucun appel, aucun nom lu", () => {
+    const code = sansCommentaires(lire(BILAN));
+    expect([...code.matchAll(ECRITURE)]).toEqual([]);
+    expect(code).not.toMatch(SQL_BRUT);
+    expect(code).not.toMatch(OUTBOX);
+    expect(code).not.toMatch(/\bfetch\s*\(|\benvoyer\b|\bbalayer\w+/);
+    expect(code).not.toMatch(/\b(?:prenom|nom|email|contactName)\b\s*:\s*true/);
+    // « À blanc » juge comme si tout était allumé : seul le comptage le demande, jamais l'envoi.
+    const emetteur = sansCommentaires(lire(EMETTEUR));
+    expect(
+      [...emetteur.matchAll(/\bpreparer\((?!\s*maintenant: Date)[^)]*\)/g)].map((m) => m[0]),
+    ).toEqual(["preparer(maintenant, config.secret)"]);
+    expect(tous.filter((f) => importe("bilan-etapes(?:\\.[jt]s)?").test(lire(f))).sort()).toEqual(
+      [
+        "src/app/[locale]/(admin)/[adminPrefix]/apporteurs/[id]/page.tsx",
+        "src/app/[locale]/(admin)/[adminPrefix]/synchro-crm/_components/TableauEtapes.tsx",
+        "src/app/[locale]/(admin)/[adminPrefix]/synchro-crm/page.tsx",
+      ].sort(),
+    );
   });
 
   it("le corps élargi : clés fermées, ni coordonnée, ni argent, ni réponse au dossier", () => {

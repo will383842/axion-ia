@@ -247,7 +247,7 @@ export function Boite({ className = "w-24 shrink-0" }: Props) {
 }
 
 /** Un combiné (option d'appel). */
-export function Telephone({ className = "w-24 shrink-0" }: Props) {
+export function Combine({ className = "w-24 shrink-0" }: Props) {
   return (
     <svg {...cadre("0 0 110 110", className)}>
       <path

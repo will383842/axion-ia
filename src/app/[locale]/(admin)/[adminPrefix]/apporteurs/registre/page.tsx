@@ -18,6 +18,8 @@ import { demanderPageConsole } from "@/lib/admin/curseur-console";
 import { decryptPii, PII_DECRYPT_PLACEHOLDER } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { gardePage } from "@/server/auth/garde-page";
+import { consoleDessinActif } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-dessin";
+import { VueRegistreDessin } from "./_dessin/VueRegistre";
 
 export const metadata: Metadata = { title: "Contrôle du registre | Axion-IA.com Admin" };
 
@@ -60,6 +62,21 @@ export default async function RegistreApporteursPage({
   const valides = await validesSurJustificatif(
     lignes.filter((l) => l.etat === "introuvable").map((l) => l.apporteurId),
   );
+  if (consoleDessinActif()) {
+    return (
+      <VueRegistreDessin
+        base={`/fr/${adminPrefix}/apporteurs`}
+        lignes={lignes}
+        total={total}
+        noms={noms}
+        valides={valides}
+        curseur={sp.curseur}
+        curseurRefuse={curseurRefuse}
+        suite={page.suite}
+        curseurSuivant={page.curseurSuivant}
+      />
+    );
+  }
   return (
     <AdminPageShell width="wide">
       <AdminPageHeader

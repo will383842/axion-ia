@@ -895,7 +895,7 @@ header.h-14[class*="bg-mocha"] > :last-child {
 [data-cadre-v10] .sb-reponse :is(legend, p, h2) {
   color: inherit;
 }
-[data-cadre-v10] .sb-reponse .sb-alerte {
+[data-cadre-v10] .sb-reponse :is(.sb-alerte, [role="alert"]) {
   border-radius: var(--sb-rayon-petit);
   background: var(--color-terracotta-soft);
   color: var(--color-fg);
@@ -922,6 +922,10 @@ header.h-14[class*="bg-mocha"] > :last-child {
 }
 [data-cadre-v10] .sb-reponse label ul {
   color: inherit;
+}
+/* Les cases d'un groupe : séparées, comme les autres enfants de la boîte. */
+[data-cadre-v10] .sb-reponse fieldset :is(label, .sb-case-reponse) {
+  margin-top: 0.75rem;
 }
 /* Au téléphone, le dessin reste à droite du titre, comme sur les maquettes. */
 @media (max-width: 639px) {

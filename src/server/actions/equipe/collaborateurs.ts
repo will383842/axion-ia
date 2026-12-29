@@ -1042,7 +1042,8 @@ export async function choisirAccordCollaborateur(
     await tx.teamMemberEvent.create({
       data: { memberId: m.id, action: "accord_choisi", actor: admin.userId },
     });
-    if (m.status === "publie") {
+    // Une page provisoire en ligne porte aussi l'accord : mêmes chemins, sinon une heure d'ancien texte.
+    if (m.status === "publie" || m.provisoireEnLigneAt) {
       // Le nom du fichier de la photo porte le mot de l'accord : les adresses à l'ANCIEN mot sont purgées.
       const jeton = jetonDeUrl(m.photoUrl256);
       const photo = jeton ? { jeton, accord: accordPourPhoto(m.categoryAnswers) } : null;
