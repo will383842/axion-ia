@@ -64,12 +64,8 @@ describe("flyers 2027", () => {
   });
 
   it("garde cachés les flyers à prix tant que le réglage est éteint", async () => {
-    expect(flyersVisibles(false).map((f) => f.cle)).toEqual([
-      "automatisations",
-      "formations",
-      "ce-que-l-ia-apporte",
-    ]);
-    for (const cle of ["journee-ia", "global", "inconnu"]) {
+    expect(flyersVisibles(false).map((f) => f.cle)).toEqual(["formations", "automatisations"]);
+    for (const cle of ["journee-ia", "global", "ce-que-l-ia-apporte", "inconnu"]) {
       expect((await appel(cle)).status).toBe(404);
     }
     expect(etat.lus).toBe(0);

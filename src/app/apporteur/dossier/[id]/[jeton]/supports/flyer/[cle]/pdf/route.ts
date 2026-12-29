@@ -6,6 +6,7 @@
 // téléphone au dossier : 404 neutre. Jamais en cache partagé, jamais indexé, nom de fichier neutre.
 
 import { getClientIp } from "@/lib/client-ip";
+import { dispositionDemandee } from "@/lib/content-disposition";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { hashIp } from "@/lib/security/ip-hash";
 import { assurerCodeCarte, urlCarte } from "@/features/apporteurs-reseau/carte-code";
@@ -77,12 +78,11 @@ export async function GET(
       sortie,
     );
     const nomFichier = `axion-ia-flyer-${flyer.cle}${sortie === "imprimeur" ? "-imprimeur" : ""}.pdf`;
-    const mode = q.get("dl") === "1" ? "attachment" : "inline";
     return new Response(new Uint8Array(octets), {
       status: 200,
       headers: {
         "Content-Type": "application/pdf",
-        "Content-Disposition": `${mode}; filename="${nomFichier}"`,
+        "Content-Disposition": `${dispositionDemandee(requete.url)}; filename="${nomFichier}"`,
         ...ENTETES_PRIVES,
       },
     });

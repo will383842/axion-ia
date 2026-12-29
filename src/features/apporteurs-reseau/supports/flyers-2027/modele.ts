@@ -17,11 +17,11 @@ export interface Flyer2027 {
 
 export const FLYERS_2027: readonly Flyer2027[] = [
   {
-    cle: "automatisations",
-    titre: "Automatisations et mise en place",
-    phrase: "Pour une entreprise à qui une tâche coûte trop cher.",
-    montrePrix: false,
-    decalage: 0,
+    cle: "journee-ia",
+    titre: "La Journée IA",
+    phrase: "Pour présenter la Journée IA.",
+    montrePrix: true,
+    decalage: -3,
   },
   {
     cle: "formations",
@@ -31,18 +31,11 @@ export const FLYERS_2027: readonly Flyer2027[] = [
     decalage: 0,
   },
   {
-    cle: "ce-que-l-ia-apporte",
-    titre: "Ce que l’IA apporte à une entreprise",
-    phrase: "Pour ouvrir la conversation, en partant des comptes.",
+    cle: "automatisations",
+    titre: "Automatisations et mise en place",
+    phrase: "Pour une entreprise à qui une tâche coûte trop cher.",
     montrePrix: false,
     decalage: 0,
-  },
-  {
-    cle: "journee-ia",
-    titre: "La Journée IA",
-    phrase: "Pour présenter la Journée IA.",
-    montrePrix: true,
-    decalage: -3,
   },
   {
     cle: "global",

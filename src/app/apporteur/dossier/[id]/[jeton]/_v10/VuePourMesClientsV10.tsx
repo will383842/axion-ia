@@ -20,7 +20,7 @@ import { Icone } from "./icones";
 import { BienImprimer } from "./supports/BienImprimer";
 import { CarteDeVisite, type DonneesCarte } from "./supports/CarteDeVisite";
 import { CarteFicheVedette } from "./supports/CarteFicheVedette";
-import { CarteFlyer } from "./supports/CarteFlyer";
+import { CarteFlyer, CarteFlyerVedette } from "./supports/CarteFlyer";
 import { CarteSupport } from "./supports/CarteSupport";
 import { TEXTES_SUPPORTS as T } from "./textes-v10/supports";
 
@@ -56,25 +56,31 @@ export async function VuePourMesClientsV10({
   flyers = null,
 }: PropsVuePourMesClientsV10): Promise<React.JSX.Element> {
   const recherche = q.trim();
-  const toutes = fichesAffichables().filter(
-    (f) => f.cle !== CLE_AFFICHE_JOURNEE_IA || afficheJourneeIa,
+  // Les flyers 2027 remplacent les anciennes fiches à remettre : restent les fiches « Pour moi » et, tant que le
+  // flyer La Journée IA n'est pas proposé (réglage des prix éteint, ou pas de téléphone), l'affiche à son nom.
+  const personne = flyers?.personne ?? null;
+  const proposes = (flyers?.flyers ?? []).filter(
+    (f) => f.cle !== CLE_AFFICHE_JOURNEE_IA || personne !== null || !afficheJourneeIa,
   );
-  const clientes = toutes.filter((f) => f.audience === "client");
+  const affiche = afficheJourneeIa && !proposes.some((f) => f.cle === CLE_AFFICHE_JOURNEE_IA);
+  const toutes = fichesAffichables().filter(
+    (f) => f.audience === "apporteur" || (f.cle === CLE_AFFICHE_JOURNEE_IA && affiche),
+  );
   const correspondantes = fichesCorrespondantes(toutes, recherche);
-  const trouvees = correspondantes.filter((f) => f.audience === "client");
   const pourMoi = correspondantes.filter((f) => f.audience === "apporteur");
-  const vedette = trouvees.find((f) => f.cle === CLE_AFFICHE_JOURNEE_IA) ?? null;
-  const autres = trouvees.filter((f) => f !== vedette);
-  const lesFlyers = (flyers?.flyers ?? []).filter(
+  const vedette = correspondantes.find((f) => f.audience === "client") ?? null;
+  const lesFlyers = proposes.filter(
     (f) =>
       recherche === "" ||
       `flyer ${f.titre} ${f.phrase}`
         .toLocaleLowerCase("fr")
         .includes(recherche.toLocaleLowerCase("fr")),
   );
+  const flyerVedette = lesFlyers.find((f) => f.cle === CLE_AFFICHE_JOURNEE_IA) ?? null;
+  const autresFlyers = lesFlyers.filter((f) => f !== flyerVedette);
   const sansResultat = recherche !== "" && correspondantes.length === 0 && lesFlyers.length === 0;
-  // Recherche sans fiche à remettre sous ce titre : ni section vide ni ancre qui y mène.
-  const montreFiches = recherche === "" || autres.length > 0 || lesFlyers.length > 0;
+  // Recherche sans support à remettre sous ce titre : ni section vide ni ancre qui y mène.
+  const montreFiches = recherche === "" || autresFlyers.length > 0;
   // Appelée comme une fonction : un composant asynchrone imbriqué ne se rend pas en HTML statique.
   const sectionCarte = carte ? await CarteDeVisite({ ctx, carte, q: recherche }) : null;
   const accordCache = carte && carte.contexteCarte.accordPage === "n" ? carte.accord : null;
@@ -155,19 +161,19 @@ export async function VuePourMesClientsV10({
 
       <div data-onglet="fiches">
         {vedette ? <CarteFicheVedette fiche={vedette} ctx={ctx} /> : null}
+        {flyerVedette ? (
+          <CarteFlyerVedette flyer={flyerVedette} personne={personne} ctx={ctx} />
+        ) : null}
 
         {montreFiches ? (
           <section id="fiches" aria-labelledby="titre-fiches" className="sb-ancre mt-8">
             <EnTeteSection id="titre-fiches" titre={T.fichesTitre} phrase={T.fichesPhrase} />
-            {!sansResultat && clientes.length === 0 ? (
+            {!sansResultat && !vedette && lesFlyers.length === 0 ? (
               <p className="mt-4 text-[18px] leading-relaxed">{T.aucuneFiche}</p>
             ) : null}
             <ul className="sb-mur mt-4">
-              {autres.map((f, i) => (
-                <CarteSupport key={f.cle} fiche={f} ctx={ctx} prioritaire={i === 0 && !vedette} />
-              ))}
-              {lesFlyers.map((f) => (
-                <CarteFlyer key={f.cle} flyer={f} personne={flyers?.personne ?? null} ctx={ctx} />
+              {autresFlyers.map((f) => (
+                <CarteFlyer key={f.cle} flyer={f} personne={personne} ctx={ctx} />
               ))}
               {carte && recherche === "" ? (
                 <li className="flex min-w-0 flex-col justify-end gap-2">
@@ -253,7 +259,7 @@ export async function VuePourMesClientsV10({
 
       {sectionCarte ? <div data-onglet="carte">{sectionCarte}</div> : null}
       <div data-onglet="imprimer">
-        <BienImprimer ctx={ctx} fiches={toutes} afficheJourneeIa={afficheJourneeIa} />
+        <BienImprimer ctx={ctx} fiches={toutes} flyers={personne ? proposes : []} />
       </div>
     </div>
   );

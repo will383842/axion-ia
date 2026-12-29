@@ -10,6 +10,7 @@ import type {
 
 import { lienDocument, type ContexteEspace } from "../../_vues/contexte";
 import { LienInerte } from "../../_vues/LienInerte";
+import { Bloc } from "../blocs/Bloc";
 import { Icone } from "../icones";
 import { TEXTES_SUPPORTS as T } from "../textes-v10/supports";
 
@@ -140,5 +141,91 @@ export function CarteFlyer({
         ) : null}
       </div>
     </li>
+  );
+}
+
+/** Le flyer La Journée IA en tête, dans le bloc safran : la mise en avant de la maquette jugée. */
+export function CarteFlyerVedette({
+  flyer,
+  personne,
+  ctx,
+}: {
+  flyer: FlyerPourVue;
+  personne: DonneesFlyers["personne"];
+  ctx: ContexteEspace;
+}): React.JSX.Element {
+  const lien = personne ? lienDocument(ctx, `/supports/flyer/${flyer.cle}/pdf`) : null;
+  return (
+    <section
+      data-fiche-vedette=""
+      data-carte-flyer={flyer.cle}
+      aria-labelledby="fiche-vedette"
+      className="mt-6"
+    >
+      <Bloc fond="safran">
+        <div className="flex flex-col items-start gap-5 sm:flex-row">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={flyer.recto}
+            alt={`Première page : ${flyer.titre}`}
+            width={640}
+            height={898}
+            decoding="async"
+            className="h-auto w-32 shrink-0 rounded-xl"
+          />
+          <div className="min-w-0">
+            <p className="bg-mocha text-mocha-fg inline-flex items-center gap-2 rounded-full px-4 py-1 text-[18px] font-bold">
+              <Icone nom="etoile" taille={20} />
+              {T.vedette.titre}
+            </p>
+            <h2 id="fiche-vedette" className="mt-2 text-[28px]! leading-tight font-extrabold">
+              {flyer.titre}
+            </h2>
+            <p className="mt-1 text-[18px] leading-relaxed">{T.vedette.phrase}</p>
+            {personne ? (
+              <>
+                {lien ? (
+                  <a
+                    href={lien}
+                    target="_blank"
+                    rel="noopener"
+                    className="bg-mocha text-mocha-fg mt-4 inline-flex min-h-[56px] items-center justify-center gap-2 rounded-full px-6 text-[18px] font-bold"
+                  >
+                    <Icone nom="imprimer" taille={22} />
+                    {T.vedette.imprimer}
+                  </a>
+                ) : (
+                  <p className="mt-4 text-[18px] font-bold">
+                    <LienInerte texte={T.vedette.imprimer} />
+                  </p>
+                )}
+                <details className="mt-2">
+                  <summary className="min-h-[48px] cursor-pointer py-3 text-[18px] font-bold">
+                    {T.flyers.apercu}
+                  </summary>
+                  <div className="max-w-[320px]">
+                    <ApercuVerso flyer={flyer} personne={personne} />
+                  </div>
+                </details>
+                {lien ? (
+                  <a
+                    href={`${lien}?sortie=imprimeur`}
+                    target="_blank"
+                    rel="noopener"
+                    className={LIEN}
+                  >
+                    {T.imprimeur.lien}
+                  </a>
+                ) : null}
+              </>
+            ) : (
+              <p data-sans-telephone="" className="mt-2 text-[18px]">
+                {T.flyers.sansTelephone}
+              </p>
+            )}
+          </div>
+        </div>
+      </Bloc>
+    </section>
   );
 }

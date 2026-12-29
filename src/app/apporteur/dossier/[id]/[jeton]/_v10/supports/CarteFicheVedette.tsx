@@ -25,7 +25,10 @@ export function CarteFicheVedette({
             <Miniature fiche={fiche} prioritaire />
           </div>
           <div className="min-w-0">
-            <p className="text-[18px] font-bold">{T.vedette.titre}</p>
+            <p className="bg-mocha text-mocha-fg inline-flex items-center gap-2 rounded-full px-4 py-1 text-[18px] font-bold">
+              <Icone nom="etoile" taille={20} />
+              {T.vedette.titre}
+            </p>
             <h2 id="fiche-vedette" className="text-[28px]! leading-tight font-extrabold">
               {fiche.titre}
             </h2>
@@ -35,7 +38,7 @@ export function CarteFicheVedette({
                 href={lien}
                 target="_blank"
                 rel="noopener"
-                className="bg-terracotta hover:bg-terracotta-deep mt-4 inline-flex min-h-[56px] items-center justify-center gap-2 rounded-full px-6 text-[18px] font-bold text-white"
+                className="bg-mocha text-mocha-fg mt-4 inline-flex min-h-[56px] items-center justify-center gap-2 rounded-full px-6 text-[18px] font-bold"
               >
                 <Icone nom="imprimer" taille={22} />
                 {T.vedette.imprimer}

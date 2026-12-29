@@ -173,7 +173,7 @@ describe("blocs V10", () => {
     expect(html(<PastilleInitiales nom="  " />)).toContain(">?<");
   });
 
-  it("icônes : les 27 tracés demandés, 24 × 24, trait 2 px, currentColor, aucun emoji", () => {
+  it("icônes : les 28 tracés demandés, 24 × 24, trait 2 px, currentColor, aucun emoji", () => {
     const attendues = [
       "accueil",
       "entreprises",
@@ -188,6 +188,7 @@ describe("blocs V10", () => {
       "declarer",
       "imprimer",
       "telecharger",
+      "etoile",
       "copier",
       "partager",
       "recherche",
