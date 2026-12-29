@@ -1684,3 +1684,41 @@ describe("lancerRelecture : voie de reprise, défauts non graves (C37d)", () => 
     });
   });
 });
+
+describe("lancerContenu : plafond franchi par un appel déjà payé", () => {
+  const collecteACent = () =>
+    vi.mocked(collecterFaits).mockImplementation(async (_e, _a, compteur) => {
+      compteur.ajouter("collecteur", 1.46);
+      return { verdict: "dossier_complet", faits: [], ecartes: [], raison: null } as never;
+    });
+
+  it("l'article continue, l'avertissement est au dossier, relecture humaine obligatoire", async () => {
+    collecteACent();
+    const details: string[] = [];
+    const { p, deposes, refus } = ports(async () => porteOk);
+    const r = await lancerContenu(besoin, {
+      ...p,
+      journaliser: async (e) => void details.push(String(e.detail ?? "")),
+    });
+    expect(r.issue).toBe("a_relire");
+    expect(redigerArticle).toHaveBeenCalled();
+    expect(refus).toHaveLength(0);
+    expect(deposes[0]).toMatchObject({
+      relectureObligatoire: true,
+      correctionsARelire: [expect.objectContaining({ probleme: "budget_depasse" })],
+    });
+    expect(details.filter((d) => d.includes("rôle collecteur à 1.46 $"))).toHaveLength(1);
+  });
+
+  it("reprise : un dépassement d'un passage précédent impose aussi la relecture", async () => {
+    const { p, deposes } = ports(async () => porteOk);
+    await lancerContenu(besoin, { ...p, depensesAnterieures: async () => ({ collecteur: 1.46 }) });
+    expect(deposes[0]).toMatchObject({ relectureObligatoire: true });
+  });
+
+  it("sans dépassement : rien n'est ajouté", async () => {
+    const { p, deposes } = ports(async () => porteOk);
+    await lancerContenu(besoin, { ...p, depensesAnterieures: async () => ({ collecteur: 0.5 }) });
+    expect(deposes[0]).toMatchObject({ relectureObligatoire: false });
+  });
+});
