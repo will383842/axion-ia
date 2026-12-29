@@ -31,6 +31,7 @@ import {
 } from "@/server/qualiopi/devis/date-validite";
 import { emailDevisEnAttente } from "@/server/qualiopi/devis/email-devis-en-attente";
 import { pasSigneParLeClient } from "@/server/qualiopi/devis/pas-signe-par-le-client";
+import { verrouillerDevis } from "@/server/qualiopi/documents/signature/garde-signature-piece";
 import { prendreVerrouEnvoiDevis } from "@/server/qualiopi/devis/marquer-devis-envoye";
 import {
   SELECT_SIGNATURES_PIECE,
@@ -152,6 +153,8 @@ export async function prolongerValiditeDevisAction(
       if (!(await prendreVerrouEnvoiDevis(tx, devisId))) throw new RefusDansTransaction(MSG_VERROU);
       // 2. E-mail en attente, lu DANS la transaction, sous le verrou.
       if (await emailDevisEnAttente(tx, devisId)) throw new RefusDansTransaction(MSG_EMAIL_ATTENTE);
+      // Verrou de la ligne AVANT l'écriture : une signature en cours est attendue, puis vue.
+      await verrouillerDevis(tx, devisId);
       // 3. Écriture (statut LU dans le `where`, `statut` littéral dans `data`).
       const { count } = await tx.devis.updateMany({
         where: {

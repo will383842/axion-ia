@@ -14,6 +14,7 @@
  * skip toutes les opérations DB et retourne un objet minimal.
  */
 
+import * as Sentry from "@sentry/nextjs";
 import React from "react";
 import { prisma } from "@/lib/prisma";
 import type { DocumentType, Prisma } from "../../../../prisma/generated/client";
@@ -23,7 +24,11 @@ import { DOCUMENT_REGISTER_TYPES } from "@/server/qualiopi/numbering/formats";
 import { DOCUMENT_RETENTION_YEARS } from "@/server/qualiopi/legal/legal-mentions";
 import { evaluerIdentite, exigeIdentiteComplete } from "@/server/qualiopi/documents/conformite";
 import { getOrganismeIdentite } from "@/server/qualiopi/documents/organisme";
-import { pieceSignable } from "@/server/qualiopi/documents/signature/parties-requises";
+import {
+  partiesRequisesPour,
+  pieceSignable,
+} from "@/server/qualiopi/documents/signature/parties-requises";
+import { revoquerTokensDocument } from "@/server/qualiopi/documents/signature/token-document";
 import {
   verifierVersionDuComposant,
   versionGabaritAEcrire,
@@ -845,6 +850,16 @@ export async function generateDocument(
         err instanceof Error ? err.message : String(err),
       );
     }
+    // Les liens de l'ANCIENNE pièce meurent. Bloc SÉPARÉ de la contre-trace : l'échec de l'une
+    // n'empêche pas l'autre. Fail-soft : `signerDocument` refuse de toute façon une pièce remplacée.
+    try {
+      await revoquerLiensPieceRemplacee(piecePrecedente.id, input.type, created.numero);
+    } catch (err) {
+      Sentry.captureException(err, {
+        tags: { action: "generateDocument:revocation_liens_remplacee" },
+        extra: { numero: piecePrecedente.numero },
+      });
+    }
   }
 
   // 5. Audit (best-effort — logQualiopiActivity est fail-silent).
@@ -877,6 +892,33 @@ export async function generateDocument(
     pdfUrl: created.pdfUrl,
     hashSha256: created.hashSha256,
   };
+}
+
+/**
+ * Révoque les liens d'une pièce remplacée, partie par partie pour celles qui n'ont PAS signé : qui a
+ * déjà signé garde son lien (et la relecture de ce qu'il a signé).
+ */
+async function revoquerLiensPieceRemplacee(
+  documentGenereId: string,
+  type: string,
+  numeroNeuf: string,
+): Promise<void> {
+  const parties = partiesRequisesPour(type);
+  if (parties === null) return;
+  const signees = await prisma.documentSignature.findMany({
+    where: { documentGenereId, revokedAt: null },
+    select: { partie: true },
+  });
+  const motif = `Pièce remplacée par ${numeroNeuf}`;
+  if (signees.length === 0) {
+    await revoquerTokensDocument({ documentGenereId, motif });
+    return;
+  }
+  const dejaSigne = new Set<string>(signees.map((s) => s.partie));
+  for (const partie of parties) {
+    if (dejaSigne.has(partie)) continue;
+    await revoquerTokensDocument({ documentGenereId, partie, motif });
+  }
 }
 
 // 🔴 `getNumberingPrefixSegment` a été SUPPRIMÉE (V19).

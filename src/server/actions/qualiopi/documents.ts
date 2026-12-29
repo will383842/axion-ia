@@ -148,6 +148,7 @@ import {
   revoquerTokensDocument,
   TokenDocumentError,
 } from "@/server/qualiopi/documents/signature/token-document";
+import { verrouillerPiece } from "@/server/qualiopi/documents/signature/garde-signature-piece";
 import { peutEngager, MOTIF_REFUS } from "@/server/auth/habilitations";
 import {
   MandatOpcoPdf,
@@ -3481,37 +3482,48 @@ export async function annulerDocumentAction(input: {
   const verrou = await assertDossierOuvert({ documentId });
   if (!verrou.ok) return verrou;
 
-  // 🔴 ADR 0060 (D7) — annuler une pièce qui porte une signature retire sa
-  // valeur à un engagement SIGNÉ : même exigence que la révocation d'une
-  // signature (direction seule), même hors verrou.
-  const signaturesVivantes = await prisma.documentSignature.count({
-    where: { documentGenereId: documentId, revokedAt: null },
-  });
-  if (signaturesVivantes > 0 && !peutEngager(adminSession.role, "revoquer_signature")) {
-    return {
-      error:
-        `Cette pièce porte ${signaturesVivantes} signature${signaturesVivantes > 1 ? "s" : ""} : ` +
-        MOTIF_REFUS.revoquer_signature,
-    };
-  }
-
-  const doc = await prisma.documentGenere.findUnique({
-    where: { id: documentId },
-    select: { id: true, numero: true, annuleeAt: true },
-  });
-  if (doc === null) return { error: "Pièce introuvable" };
-  // Refus explicite plutôt que ré-écriture silencieuse : réannuler écraserait
-  // la date et le motif d'origine, c'est-à-dire la trace même qu'on cherche à
-  // produire.
-  if (doc.annuleeAt !== null) return { error: `La pièce ${doc.numero} est déjà annulée.` };
-
   // L'auteur est nommé, jamais réduit à un identifiant (cf. `nomAuteurAnnulation`).
   const annuleePar = await nomAuteurAnnulation(adminSession);
 
-  await prisma.documentGenere.update({
-    where: { id: documentId },
-    data: { annuleeAt: new Date(), annuleeMotif: motif, annuleePar },
-  });
+  // Verrou de la pièce, puis relecture et recompte SOUS ce verrou : une signature en cours est
+  // attendue et comptée ; une signature suivante relira la pièce annulée.
+  const ecrit = await prisma.$transaction(
+    async (tx): Promise<{ error: string } | { numero: string }> => {
+      await verrouillerPiece(tx, documentId);
+
+      // 🔴 ADR 0060 (D7) — annuler une pièce qui porte une signature retire sa
+      // valeur à un engagement SIGNÉ : même exigence que la révocation d'une
+      // signature (direction seule), même hors verrou.
+      const signaturesVivantes = await tx.documentSignature.count({
+        where: { documentGenereId: documentId, revokedAt: null },
+      });
+      if (signaturesVivantes > 0 && !peutEngager(adminSession.role, "revoquer_signature")) {
+        return {
+          error:
+            `Cette pièce porte ${signaturesVivantes} signature${signaturesVivantes > 1 ? "s" : ""} : ` +
+            MOTIF_REFUS.revoquer_signature,
+        };
+      }
+
+      const doc = await tx.documentGenere.findUnique({
+        where: { id: documentId },
+        select: { id: true, numero: true, annuleeAt: true },
+      });
+      if (doc === null) return { error: "Pièce introuvable" };
+      // Refus explicite plutôt que ré-écriture silencieuse : réannuler écraserait
+      // la date et le motif d'origine, c'est-à-dire la trace même qu'on cherche à
+      // produire.
+      if (doc.annuleeAt !== null) return { error: `La pièce ${doc.numero} est déjà annulée.` };
+
+      await tx.documentGenere.update({
+        where: { id: documentId },
+        data: { annuleeAt: new Date(), annuleeMotif: motif, annuleePar },
+      });
+      return { numero: doc.numero };
+    },
+  );
+  if ("error" in ecrit) return ecrit;
+  const doc = ecrit;
 
   // Les liens de signature encore vivants meurent avec la valeur de la pièce.
   //
