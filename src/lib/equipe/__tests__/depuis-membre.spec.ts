@@ -254,3 +254,21 @@ describe("F2 : type créé en console (catégorie inconnue du code)", () => {
     expect(texte).toContain("axion-ia.com");
   });
 });
+
+describe("ficheDepuisMembre : accord choisi en console", () => {
+  const choisi = { commun: { presenteeComme: "collaboratrice" } };
+
+  it("fiche d'un collaborateur d'ancien questionnaire : l'accord choisi est appliqué", () => {
+    for (const questionnaireVersion of [null, "v1", "v2"]) {
+      const { fiche } = ficheDepuisMembre(
+        membre({ category: "apporteur", questionnaireVersion, categoryAnswers: choisi }),
+      );
+      expect(fiche.accord).toBe("f");
+    }
+  });
+
+  it("sans réponse : neutre ; autre catégorie : neutre", () => {
+    expect(ficheDepuisMembre(membre({ category: "apporteur" })).fiche.accord).toBe("n");
+    expect(ficheDepuisMembre(membre({ categoryAnswers: choisi })).fiche.accord).toBe("n");
+  });
+});

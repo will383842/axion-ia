@@ -4,10 +4,10 @@
   "description": "Dix questions à poser à chaque société avant de choisir, avec nos réponses écrites : paiement, contrat, frais, exclusivité, réservation et arrêt.",
   "h1": "Comment comparer deux offres d'apporteur d'affaires ?",
   "h1Accent": "comparer",
-  "accroche": "Deux offres se ressemblent sur le papier et vous ne savez plus trancher : comparez les réponses écrites côte à côte.",
+  "accroche": "Posez toutes vos questions. Une bonne offre aime la lumière.",
   "reponse": "Posez les mêmes dix questions aux deux sociétés et notez les réponses côte à côte. Voici la liste, avec ce que nous répondons par écrit.",
   "fil": "Comparer deux offres",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "journee",
     "mots": ["Dix questions", "Nos réponses"],
@@ -268,14 +268,14 @@
   "vitrine": {
     "intertitre": "Quels outils chaque société vous remet-elle ?",
     "accent": "outils",
-    "espace": "Dans la comparaison, regardez l'espace proposé : déclaration des entreprises, fiches à remettre et suivi des commissions en un lieu.",
-    "pageWeb": "Demandez à l'autre société si elle prévoit une page web à votre nom, puis comparez ce qu'elle y affiche.",
+    "espace": "Jugez sur pièces : l'espace personnel rend visible le parcours de vos entreprises déclarées, sans que vous ayez à nous relancer.",
+    "pageWeb": "Ajoutez une ligne à votre grille : chez nous, le dirigeant intéressé vous écrit directement depuis une page web marquée de votre prénom.",
     "carte": "Vérifiez aussi qui fournit une carte à imprimer avec code QR, ou si les supports restent entièrement à votre charge."
   },
   "premierClient": {
     "intertitre": "Comment tester une offre sur le terrain ?",
     "accent": "sur le terrain",
-    "connaissances": "Montrez le flyer à un dirigeant proche et écoutez sa première réaction. S'il comprend tout de suite, l'offre se présente facilement.",
+    "connaissances": "Le directeur de l'imprimerie avec qui vous travaillez depuis des lustres : montrez-lui le flyer en validant une épreuve et observez.",
     "visites": "Faites le même essai dans quelques entreprises que vous ne connaissez pas. Leurs questions vous en apprendront plus que n'importe quel comparatif."
   },
   "questionsIntertitre": "Comment garder et utiliser cette liste ?",
@@ -358,6 +358,10 @@
   "liens": [
     {
       "type": "page",
+      "slug": "entreprises-qui-recherchent-des-apporteurs-d-affaires"
+    },
+    {
+      "type": "page",
       "slug": "offre-apporteur-d-affaires-serieuse"
     },
     {
@@ -377,12 +381,19 @@
   "appel": {
     "intertitre": "Voulez-vous remplir la colonne avec nous ?",
     "accent": "colonne",
-    "texte": "Venez avec votre grille et l'autre offre en tête : nous répondons ligne par ligne."
+    "texte": "Rencontrons-nous et remplissez votre tableau en direct. Vous verrez qui répond, comment nous parlons, et si le courant passe entre nous."
   },
   "avantages": [],
   "challenges": {
     "intertitre": "Comment comparer les challenges de deux offres ?",
     "accent": "challenges",
     "texte": "Demandez à chaque société le règlement écrit de ses challenges. Chez nous, les dates sont dans l'espace apporteur ; selon ce règlement, des Journées IA facturées puis payées peuvent ajouter une prime à la commission."
+  },
+  "ambiance": {
+    "intertitre": "Envie de nous cuisiner un peu ?",
+    "accent": "cuisiner",
+    "parler": "Arrivez avec votre liste, même longue, même piquante. Nous lisons chaque ligne et nous vous disons aussi ce que nous ne faisons pas.",
+    "avancer": "Votre ancien voisin de bureau dirige une agence : si notre offre vous convainc, présentez-le, et nous lui parlons de ses usages.",
+    "simples": "Choisir ailleurs reste une issue parfaitement respectable. Nous préférons une relation libre à un oui arraché au bout d'une conversation."
   }
 }

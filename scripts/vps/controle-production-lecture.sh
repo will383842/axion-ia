@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Contrôle de la production, STRICTEMENT EN LECTURE. Envoyé au serveur derrière `traefik-lecture.sh` et
-# `r2-lecture.sh` par `.github/workflows/controle-production-lecture.yml`. Journal PUBLIC : dix lignes et une note.
+# `r2-lecture.sh` par `.github/workflows/controle-production-lecture.yml`. Journal PUBLIC : onze lignes et une note.
 # « illisible » ou « inconnu » veut dire « pas de réponse » : jamais « non », « éteint » ni 0. Le script sort alors en
 # échec, après avoir joué tous les contrôles.
 # Arguments : <uuid du site> <uuid du worker>.
@@ -62,7 +62,11 @@ espace_base() {
   r2_lire "$ESPACE_BASE" docker exec "$1"
 }
 
-# Deux nombres, dans une transaction en lecture seule. Même client que les autres workflows : l'adresse de la base
+# Deux nombres et un oui ou non, dans une seule transaction en lecture seule. Le oui ou non : la version suivante du
+# contrat apporteur (2.13) a-t-elle déjà laissé une trace ? On la cherche partout où la base garde une version : avenant,
+# quel que soit son statut (cible ou départ), signature de l'apporteur, commission. La signature est un JSON libre : on y
+# cherche « version … 2.13 » dans tout le texte, pour ne pas manquer une forme inattendue. Jamais de nombre ni de nom :
+# le journal est public. Les doubles dollars sont les guillemets de PostgreSQL, permis entre apostrophes. Même client que les autres workflows : l'adresse de la base
 # reste dans le conteneur, et tout message d'erreur est jeté (il pourrait la contenir).
 # shellcheck disable=SC2016 # du JavaScript : rien à développer ici
 SONDE_BASE='const {PrismaClient}=require("/app/prisma/generated/client");setTimeout(()=>process.exit(1),25000);
@@ -70,12 +74,16 @@ new PrismaClient({log:[]}).$transaction(async(t)=>{await t.$executeRawUnsafe("SE
 await t.$executeRawUnsafe("SET LOCAL statement_timeout = 5000");
 return t.$queryRawUnsafe("SELECT (SELECT count(*)::int FROM training_sessions WHERE est_test_interne) AS sessions, "+
 "(SELECT count(*)::int FROM enrollments i JOIN training_sessions s ON s.id = i.session_id "+
-"WHERE i.est_test_interne AND NOT s.est_test_interne) AS inscriptions");},{maxWait:5000,timeout:15000})
-.then(([r])=>{console.log(r.sessions+" "+r.inscriptions);process.exit(0);},()=>process.exit(1));'
+"WHERE i.est_test_interne AND NOT s.est_test_interne) AS inscriptions, "+
+"(EXISTS (SELECT 1 FROM apporteur_avenants WHERE version_cible ~ $$(^|[^0-9.])2[.]13($|[^0-9])$$ "+
+"OR version_depart ~ $$(^|[^0-9.])2[.]13($|[^0-9])$$) "+
+"OR EXISTS (SELECT 1 FROM apporteurs_reseau WHERE signature_apporteur::text ~* $$version[^0-9]{1,12}2[.]13($|[^0-9])$$) "+
+"OR EXISTS (SELECT 1 FROM commissions_apporteur WHERE version_contrat ~ $$(^|[^0-9.])2[.]13($|[^0-9])$$)) AS suivante");},{maxWait:5000,timeout:15000})
+.then(([r])=>{console.log(r.sessions+" "+r.inscriptions+" "+r.suivante);process.exit(0);},()=>process.exit(1));'
 
-tests_internes() {
+lire_base() {
   [ -n "$1" ] || return 0
-  docker exec "$1" node -e "$SONDE_BASE" 2>/dev/null </dev/null | grep -xE '[0-9]+ [0-9]+'
+  docker exec "$1" node -e "$SONDE_BASE" 2>/dev/null </dev/null | grep -xE '[0-9]+ [0-9]+ (true|false)'
 }
 
 CT_SITE="$(conteneur "$SITE")"
@@ -89,9 +97,11 @@ dire "Traefik, dossier dynamique surveillé" "$(traefik_surveille)"
 dire "Traefik, points d'entrée" "$(traefik_points_entree)"
 dire "Miroir des documents, dernier passage" "$(miroir)"
 dire "Espace $ESPACE_BASE, depuis le serveur (clés de la sauvegarde quotidienne)" "$(espace_base "$CT_SITE")" inconnu
-NOMBRES="$(tests_internes "$CT_SITE")"
-dire "Sessions de test interne" "${NOMBRES% *}" inconnu
-dire "Inscriptions de test interne dont la session ne l'est pas" "${NOMBRES#* }" inconnu
+read -r SESSIONS INSCRIPTIONS SUIVANTE <<<"$(lire_base "$CT_SITE")"
+case "$SUIVANTE" in true) SUIVANTE="au moins une" ;; false) SUIVANTE="aucune" ;; *) SUIVANTE="" ;; esac
+dire "Sessions de test interne" "$SESSIONS" inconnu
+dire "Inscriptions de test interne dont la session ne l'est pas" "$INSCRIPTIONS" inconnu
+dire "Contrat apporteur, version suivante déjà signée ou proposée" "$SUIVANTE" inconnu
 echo "$NOTE_ESPACES"
 
 [ "$ILLISIBLES" -eq 0 ]

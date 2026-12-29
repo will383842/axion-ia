@@ -4,11 +4,11 @@
   "description": "Exemple type d'un VDI : parmi ses hôtes et ses relations, un dirigeant parle de paperasse. Voici comment la présentation se déroule.",
   "h1": "Comment un VDI présente-t-il une entreprise ?",
   "h1Accent": "entreprise",
-  "accroche": "Vos soirées de vente croisent des décideurs, sans lien avec vos produits : gardez les deux activités bien séparées.",
+  "accroche": "Une cliente fidèle, son entreprise, et votre idée au bon moment.",
   "reponse": "Un VDI présente une entreprise quand une de ses relations, qui y décide, accepte d'être contactée au sujet de l'IA. La déclaration tient en un formulaire, et la société conduit seule la suite des échanges.",
   "chapo": "La scène qui suit est un exemple type, ce n'est pas un témoignage : aucune personne réelle n'y est décrite.",
   "fil": "Un VDI présente une entreprise",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "situation",
     "mots": ["Une réunion à domicile", "Une confidence", "Un formulaire"],
@@ -178,14 +178,14 @@
   "vitrine": {
     "intertitre": "Quels repères pour ne rien mélanger ?",
     "accent": "mélanger",
-    "espace": "Les entreprises déclarées dans cet espace restent à part de vos commandes de particuliers et de vos démonstrations.",
-    "pageWeb": "Envoyez la directrice administrative vers votre page d'apporteur, sans passer par la boutique de votre marque.",
+    "espace": "Vos commandes restent chez votre marque ; cet espace, lui, n'accueille que les entreprises signalées et leur avancée, bien à l'écart de vos ventes.",
+    "pageWeb": "Pour une décideuse croisée en soirée, rien de tel que la page à votre prénom : elle vous écrit sans passer par votre marque.",
     "carte": "Prévoyez une carte à imprimer différente de celle de vos ventes, pour les rencontres qui concernent une entreprise."
   },
   "premierClient": {
     "intertitre": "Et si une cliente dirige une entreprise ?",
     "accent": "une cliente",
-    "connaissances": "En fin de rendez-vous, elle évoque ses devis en retard. Vous lui donnez le flyer, à lire tranquillement au bureau.",
+    "connaissances": "En rangeant vos échantillons, une invitée raconte les soirées passées sur ses factures. Donnez-lui un flyer avec son manteau.",
     "visites": "Vous savez déjà entrer, sourire et vous présenter. Essayez avec les bureaux et les PME du quartier, un flyer à la main."
   },
   "questionsIntertitre": "Que se demande un VDI avant de se lancer ?",
@@ -292,12 +292,19 @@
   "appel": {
     "intertitre": "Une invitée vous a parlé de ses soirées de saisie ?",
     "accent": "saisie",
-    "texte": "Prenez rendez-vous pour voir comment le contrat encadre ce genre de présentation."
+    "texte": "Autour d'un rendez-vous, parlez-nous de vos soirées et de vos envies. Vérifiez au préalable ce que prévoit votre contrat de vente directe."
   },
   "avantages": [],
   "challenges": {
     "intertitre": "Des challenges pour un VDI, aussi ?",
     "accent": "VDI",
     "texte": "La vente à domicile vous a habitué aux animations commerciales. Un challenge en reprend le plaisir : des dates claires, un règlement à lire dans l'espace, une prime en complément pour les Journées IA payées."
+  },
+  "ambiance": {
+    "intertitre": "On papote, loin des catalogues ?",
+    "accent": "papote",
+    "parler": "Entre deux réunions à domicile, une interrogation vous trotte ? Envoyez-la-nous. Une personne vous répond avec le même naturel.",
+    "avancer": "Votre hôtesse gère aussi une auto-école. Elle souhaite en savoir plus : vous la déclarez, et la société conduit les échanges.",
+    "simples": "Vos produits d'un côté, ce projet de l'autre. Vous choisissez quand parler de l'un, et vous pouvez oublier l'autre."
   }
 }

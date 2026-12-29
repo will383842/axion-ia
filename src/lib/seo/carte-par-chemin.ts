@@ -327,7 +327,7 @@ const REGLES_RUBRIQUES: readonly Regle[] = [
     prefixes: ["/presse"],
     role: "article",
     rubrique: "actualite",
-    titre: "La salle de presse Axion-IA.com",
+    titre: "L'espace presse Axion-IA.com",
     accent: "presse",
     motif: "arches",
   },

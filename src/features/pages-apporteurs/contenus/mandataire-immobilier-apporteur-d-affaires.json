@@ -1,11 +1,11 @@
 {
   "slug": "mandataire-immobilier-apporteur-d-affaires",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "titre": "Mandataire immobilier : être apporteur d'affaires ?",
   "description": "Mandataire immobilier indépendant : passer des particuliers aux dirigeants, à partir des locaux et des voisins d'entreprise que vous croisez.",
   "h1": "Mandataire immobilier : présenter une offre aux dirigeants ?",
   "h1Accent": "dirigeants",
-  "accroche": "Les ventes immobilières vont et viennent, tandis que les dirigeants que vous croisez pour leurs locaux restent une piste inexploitée.",
+  "accroche": "Vous ouvrez des portes chaque jour. Ouvrez-en une autre.",
   "reponse": "Oui, si votre immatriculation est active. Vous présentez des dirigeants que vous croisez pour leurs locaux, sans lien avec vos mandats.",
   "chapo": "Vos journées se passent surtout avec des familles. Quelques rencontres, pourtant, mettent un chef d'entreprise en face de vous.",
   "fil": "Mandataire immobilier",
@@ -296,14 +296,14 @@
   "vitrine": {
     "intertitre": "Que faire des dirigeants croisés en visite ?",
     "accent": "croisés en visite",
-    "espace": "Rangez à part de vos mandats, dans l'espace personnel, les chefs d'entreprise qui acceptent d'être présentés.",
-    "pageWeb": "Partagez votre page web après la visite d'un entrepôt, pour aborder leurs équipes sans parler d'immobilier.",
+    "espace": "Les dirigeants présentés ont leur coin à eux : votre espace personnel montre où en est chaque entreprise, bien à l'écart de vos mandats.",
+    "pageWeb": "Un commerçant garde votre carte après une recherche de local. Avec votre page web à votre prénom, il peut vous écrire sur l'IA.",
     "carte": "Différente de celle du réseau, cette carte à imprimer porte un QR qui ouvre votre page d'apporteur."
   },
   "premierClient": {
     "intertitre": "Quel professionnel de votre secteur visiter ?",
     "accent": "votre secteur",
-    "connaissances": "Artisans du bâtiment structurés, gestionnaires de biens, promoteurs : vous travaillez déjà avec eux. Le flyer se glisse entre deux dossiers.",
+    "connaissances": "Le menuisier chez qui vous envoyez vos acquéreurs vous reçoit dans son atelier : parmi les copeaux, laissez-lui un flyer et écoutez-le raconter.",
     "visites": "Vous connaissez chaque rue de votre secteur. Ajoutez les bureaux et les entreprises à votre parcours, avec un flyer pour chaque dirigeant rencontré."
   },
   "questionsIntertitre": "Mandataire immobilier : que veut-on savoir avant de commencer ?",
@@ -398,6 +398,10 @@
   "liens": [
     {
       "type": "page",
+      "slug": "recommander-la-journee-ia-entreprise-du-batiment"
+    },
+    {
+      "type": "page",
       "slug": "siren-apporteur-d-affaires"
     },
     {
@@ -421,12 +425,19 @@
   "appel": {
     "intertitre": "Un local visité vous a fait penser à quelqu'un ?",
     "accent": "local",
-    "texte": "Prenez un rendez-vous, après avoir relu votre contrat de réseau."
+    "texte": "Relisez votre contrat de réseau, puis prenez rendez-vous : nous ferons connaissance et regarderons ensemble comment votre métier s'accorde avec ces présentations."
   },
   "avantages": [],
   "challenges": {
     "intertitre": "Vos visites peuvent-elles nourrir un challenge ?",
     "accent": "challenge",
     "texte": "Un local visité peut mener à une Journée IA : facturée puis payée pendant un challenge, elle peut ajouter une prime à la commission, selon le règlement publié dans votre espace apporteur."
+  },
+  "ambiance": {
+    "intertitre": "Après la visite, on discute boutique ?",
+    "accent": "boutique",
+    "parler": "Entre un compromis et un état des lieux, envoyez-nous un mot. Nous écoutons vos situations de terrain, avec leurs petites nuances.",
+    "avancer": "Un gérant vous montre son entrepôt et râle contre ses devis en retard. Vous notez son accord, nous venons parler métier.",
+    "simples": "Vos mandats passent d'abord, c'est entendu. Les présentations se font quand une conversation s'y prête, sans calendrier à tenir."
   }
 }

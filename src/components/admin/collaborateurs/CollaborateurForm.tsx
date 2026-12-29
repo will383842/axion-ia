@@ -1,7 +1,7 @@
 "use client";
 // use-client: formulaire de saisie à état local (aperçu et pastille d'indexation en direct, recherche de lieu, appels aux actions serveur).
 
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
 import { appelSurErreur } from "@/features/apporteurs-reseau/appel-sur";
@@ -9,6 +9,7 @@ import { NOTE_PREUVE_MIN as NOTE_REFUS_MIN } from "@/lib/equipe/console/schemas"
 import { AdminButton } from "@/components/admin/ui/AdminButton";
 import { AdminBadge } from "@/components/admin/ui/AdminBadge";
 import { TextesDeLaPage } from "./TextesDeLaPage";
+import { BlocPresentationSite, consommerSaisie, reprendreSaisie } from "./BlocPresentationSite";
 import type { TextesConsole } from "./textes-de-la-page-donnees";
 import { TEAM_CATEGORIES, evaluerCompletude } from "@/lib/equipe/donnees";
 import {
@@ -165,7 +166,8 @@ export function CollaborateurForm({
   modeValidation?: boolean;
 }) {
   const router = useRouter();
-  const [f, setF] = useState(initial);
+  const [f, setF] = useState(() => reprendreSaisie(initial) ?? initial);
+  useEffect(() => consommerSaisie(initial), [initial]);
   const [lieux, setLieux] = useState<LieuTrouve[]>([]);
   const [recherche, setRecherche] = useState("");
   const [erreur, setErreur] = useState<string | null>(() => reprendreRefus(initial.id));
@@ -471,6 +473,15 @@ export function CollaborateurForm({
               ))}
           </select>
         </label>
+        {f.id && initial.category === "apporteur" && f.category === "apporteur" ? (
+          <BlocPresentationSite
+            saisie={f}
+            disabled={enCours || efface}
+            onEnregistre={(version, categoryAnswers) =>
+              setF((p) => ({ ...p, categoryAnswers, ...(version ? { version } : {}) }))
+            }
+          />
+        ) : null}
         <label className="flex flex-col gap-1">
           Prénom (seul affiché, jamais de nom de famille)
           <input

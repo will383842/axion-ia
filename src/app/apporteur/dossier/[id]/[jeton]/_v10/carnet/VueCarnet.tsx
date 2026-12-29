@@ -1,5 +1,7 @@
 // « Mon carnet » (lot 10-D3, MC-12) : les entreprises de l'apporteur et les personnes qu'il y note,
 // en un seul écran, classées par nom. Serveur, aucun JavaScript client : formulaires et `<details>`.
+// Style B : une fiche repliée par entreprise (façade, personnes, suivi), le téléphone à côté, et la
+// recherche « Nom ou ville ».
 // Ni note libre, ni compteur, ni date, ni rappel. Rien ne s'efface tout seul.
 // Jamais rendue en console ni en « voir en tant que ».
 
@@ -26,11 +28,15 @@ import {
 import { gesteTransmissionOuvert } from "@/features/apporteurs-reseau/interrupteur-carnet";
 import { LONGUEUR_NOM, LONGUEUR_VILLE } from "@/features/apporteurs-reseau/ma-liste";
 
-import { EtatVide } from "../blocs/EtatVide";
+import { Bloc } from "../blocs/Bloc";
+import { Carnet as DessinCarnet, Facade } from "../blocs/dessins";
+import { initiales } from "../blocs/PastilleInitiales";
+import { Icone } from "../icones";
 import { TEXTES_CARNET as T, type ReponseCarnet } from "../textes-v10/carnet";
 import {
   ajouterContactAction,
   ajouterPersonneAction,
+  chercherCarnetAction,
   effacerCarnetAction,
   effacerPersonneAction,
   modifierEntrepriseAction,
@@ -38,10 +44,16 @@ import {
   retirerEntrepriseAction,
   transmettreContactAction,
 } from "./actions";
+import {
+  chercherDansLeCarnet,
+  COOKIE_RECHERCHE_CARNET,
+  LONGUEUR_RECHERCHE,
+  ouvrirRecherche,
+} from "./recherche";
 import { COOKIE_SAISIE_CARNET, ouvrirSaisie, type SaisieRefusee } from "./saisie-refusee";
 
 const CHAMP =
-  "border-border focus-visible:outline-terracotta bg-paper mt-1 min-h-[48px] w-full rounded-xl border px-3 text-[18px] focus-visible:outline-2 focus-visible:outline-solid";
+  "border-border-strong focus-visible:outline-terracotta bg-paper mt-1 min-h-[48px] w-full rounded-xl border px-3 text-[18px] focus-visible:outline-2 focus-visible:outline-solid";
 const FOCUS =
   "focus-visible:outline-terracotta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid";
 const PLEIN = `bg-terracotta-deep text-paper ${FOCUS} min-h-[48px] w-full rounded-xl px-5 text-[18px] font-bold min-[500px]:w-auto`;
@@ -169,6 +181,18 @@ const JOUR = new Intl.DateTimeFormat("fr-FR", {
   timeZone: "Europe/Paris",
 });
 
+/** Où en est un envoi, en une ligne. */
+const ligneDeSuivi = (suivi: SuiviTransmission | undefined) =>
+  !suivi
+    ? null
+    : suivi.etat === "attente"
+      ? T.attente
+      : suivi.etat === "echec"
+        ? T.echec
+        : suivi.etat === "pris"
+          ? T.prisEnCompte
+          : `${T.transmisLe} ${JOUR.format(suivi.le)}`;
+
 /** Ce qui est parti, puis le geste, s'il reste quelque chose à transmettre. */
 function Transmettre({
   e,
@@ -185,15 +209,7 @@ function Transmettre({
   children: React.ReactNode;
 }) {
   const contenu = contenuATransmettre(e, p);
-  const ligneSuivi = !suivi
-    ? null
-    : suivi.etat === "attente"
-      ? T.attente
-      : suivi.etat === "echec"
-        ? T.echec
-        : suivi.etat === "pris"
-          ? T.prisEnCompte
-          : `${T.transmisLe} ${JOUR.format(suivi.le)}`;
+  const ligneSuivi = ligneDeSuivi(suivi);
   return (
     <>
       {ligneSuivi ? (
@@ -252,6 +268,7 @@ export async function VueCarnet({
   base,
   reponse,
   ligne: ligneDuGeste,
+  cherche,
 }: {
   id: string;
   jeton: string;
@@ -260,6 +277,8 @@ export async function VueCarnet({
   reponse?: string | undefined;
   /** `?ligne=` brut : l'entreprise du geste, qui porte alors le message. */
   ligne?: string | undefined;
+  /** `?cherche=1` : la recherche en cours, lue du cookie ; sans lui, tout le carnet. */
+  cherche?: string | undefined;
 }): Promise<React.JSX.Element> {
   let carnet: EntrepriseCarnet[] | null = null;
   try {
@@ -290,7 +309,13 @@ export async function VueCarnet({
   }
   const message =
     reponse && Object.hasOwn(T.reponses, reponse) ? T.reponses[reponse as ReponseCarnet] : null;
-  const surLaLigne = carnet?.some((e) => e.id === ligneDuGeste) ? ligneDuGeste : null;
+  const recherche =
+    cherche === "1"
+      ? ouvrirRecherche(id, (await cookies()).get(COOKIE_RECHERCHE_CARNET)?.value)
+      : null;
+  // L'écran montre ce qui correspond ; l'export et « Tout effacer » portent toujours sur TOUT le carnet.
+  const montrees = carnet && recherche ? chercherDansLeCarnet(carnet, recherche) : carnet;
+  const surLaLigne = montrees?.some((e) => e.id === ligneDuGeste) ? ligneDuGeste : null;
   const saisie =
     reponse && AJOUT_REFUSE.includes(reponse)
       ? ouvrirSaisie(id, (await cookies()).get(COOKIE_SAISIE_CARNET)?.value)
@@ -306,8 +331,19 @@ export async function VueCarnet({
   const ligne = (e: EntrepriseCarnet) => <input type="hidden" name="ligne" value={e.id} />;
 
   return (
-    <section id="carnet" className="min-w-0 space-y-4 text-[18px] wrap-anywhere">
-      <p className="text-fg-soft">{T.intro}</p>
+    <section
+      id="carnet"
+      data-vue-b=""
+      data-carnet=""
+      className="min-w-0 space-y-4 text-[18px] wrap-anywhere"
+    >
+      <Bloc fond="encre" decor={<DessinCarnet />} className="sb-carnet-tete">
+        <p className="font-bold">{T.intro}</p>
+        <p className="bg-mocha-soft text-mocha-fg inline-flex w-fit items-center gap-2 rounded-full px-4 py-1 font-bold">
+          <Icone nom="cadenas" taille={20} />
+          {T.privePastille}
+        </p>
+      </Bloc>
       {/* Toujours rendue : un lecteur d'écran n'annonce que les changements d'une zone déjà là. */}
       <p role="status" className="font-bold empty:!m-0">
         {surLaLigne ? null : message}
@@ -319,22 +355,25 @@ export async function VueCarnet({
         </p>
       ))}
 
-      {carnet === null ? (
+      {carnet === null || montrees === null ? (
         <p role="alert" className="bg-paper border-border-strong rounded-2xl border-2 px-4 py-3">
           {T.erreur}
         </p>
       ) : (
         <>
           <details
-            className="bg-paper border-border rounded-2xl border"
+            data-ajouter=""
             open={saisie !== null || (reponse !== undefined && A_CORRIGER.includes(reponse))}
           >
             <summary
-              className={`bg-terracotta-deep text-paper ${FOCUS} flex min-h-[48px] cursor-pointer items-center justify-center rounded-2xl px-4 font-bold`}
+              className={`text-ink bg-[var(--color-pep-safran)] ${FOCUS} flex min-h-[56px] cursor-pointer items-center justify-center rounded-full px-5 font-extrabold`}
             >
               + {T.ajouter}
             </summary>
-            <form action={ajouterContactAction} className="space-y-3 px-4 py-3">
+            <form
+              action={ajouterContactAction}
+              className="bg-paper border-border mt-2 space-y-3 rounded-2xl border px-4 py-3"
+            >
               {caches}
               <ChampsEntreprise saisie={saisie} />
               <fieldset className="space-y-3">
@@ -346,127 +385,223 @@ export async function VueCarnet({
               </button>
             </form>
           </details>
-          <p className="bg-sand rounded-2xl px-4 py-3">{T.prive}</p>
 
           {carnet.length === 0 ? (
-            <EtatVide icone="entreprises" phrase={T.vide} />
+            <Bloc fond="peche" className="items-center text-center">
+              <p className="text-[22px] leading-tight font-extrabold">{T.vide}</p>
+            </Bloc>
           ) : (
-            <ul className="space-y-3">
-              {carnet.map((e) => (
-                <li
-                  key={e.id}
-                  id={`ligne-${e.id}`}
-                  className="bg-paper border-border scroll-mt-[72px] rounded-2xl border px-4 py-3 min-[900px]:scroll-mt-4"
-                >
-                  {surLaLigne === e.id && message ? (
-                    <p role="status" className="bg-sand mb-2 rounded-xl px-3 py-2 font-bold">
-                      {message}
-                    </p>
-                  ) : null}
-                  <h2 className="text-fg text-[19px] font-bold">{e.entreprise}</h2>
-                  {e.ville ? <p className="text-fg-soft">{e.ville}</p> : null}
+            <>
+              <form
+                key={recherche ?? ""}
+                action={chercherCarnetAction}
+                role="search"
+                className="flex flex-wrap items-end gap-2"
+              >
+                {caches}
+                <label className="min-w-0 flex-1 basis-40">
+                  <span className="block font-bold">{T.nomOuVille}</span>
+                  <input
+                    name="q"
+                    maxLength={LONGUEUR_RECHERCHE}
+                    defaultValue={recherche ?? ""}
+                    autoComplete="off"
+                    className={CHAMP}
+                  />
+                </label>
+                <button type="submit" className={`${PLEIN} rounded-full!`}>
+                  {T.chercher}
+                </button>
+              </form>
+              {recherche ? (
+                <p>
+                  <a href={`${base}/entreprises?vue=carnet#carnet`} className={LIEN}>
+                    {T.toutVoir}
+                  </a>
+                </p>
+              ) : null}
+              {montrees.length === 0 ? <p role="status">{T.aucunResultat}</p> : null}
+            </>
+          )}
 
-                  {e.personnes.map((p) => {
-                    const nomComplet = [p.prenom, p.nom].filter(Boolean).join(" ");
-                    return (
-                      <div key={p.id} className="border-border mt-3 border-t pt-3">
-                        <h3 className="font-bold">{nomComplet}</h3>
-                        {p.fonction ? <p className="text-fg-soft">{p.fonction}</p> : null}
-                        {p.email ? (
-                          <p>
-                            <a href={`mailto:${p.email}`} className={`${LIEN} break-all`}>
-                              {p.email}
-                            </a>
-                          </p>
-                        ) : null}
-                        {p.telephone ? (
-                          <p>
-                            <a href={`tel:${p.telephone}`} className={LIEN}>
-                              {p.telephone}
-                            </a>
-                          </p>
-                        ) : null}
-                        <div className="flex flex-col items-start">
-                          {suivis ? (
-                            <Transmettre e={e} p={p} quoi={nomComplet} suivi={suivis.get(p.id)}>
-                              {caches}
-                              {ligne(e)}
-                            </Transmettre>
+          {montrees.length === 0 ? null : (
+            <ul className="sb-fiches">
+              {montrees.map((e) => {
+                const noms = e.personnes.map((p) => [p.prenom, p.nom].filter(Boolean).join(" "));
+                const joignable = e.personnes.find((p) => p.telephone);
+                const suivi = e.personnes
+                  .map((p) => ligneDeSuivi(suivis?.get(p.id)))
+                  .find((l) => l !== null && l !== undefined);
+                return (
+                  <li
+                    key={e.id}
+                    id={`ligne-${e.id}`}
+                    data-fond="blanc"
+                    className="relative min-w-0 scroll-mt-[72px] rounded-2xl min-[900px]:scroll-mt-4"
+                  >
+                    {surLaLigne === e.id && message ? (
+                      <p role="status" className="bg-sand mx-3 mt-3 rounded-xl px-3 py-2 font-bold">
+                        {message}
+                      </p>
+                    ) : null}
+                    <details open={surLaLigne === e.id}>
+                      <summary
+                        {...(joignable ? { "data-tel": "" } : {})}
+                        className={`${FOCUS} flex min-h-[72px] cursor-pointer list-none items-start gap-3 rounded-2xl p-3 [&::-webkit-details-marker]:hidden`}
+                      >
+                        <Facade initiales={initiales(e.entreprise)} />
+                        <span className="min-w-0 flex-1">
+                          <h2 className="text-fg text-[19px]! font-bold">{e.entreprise}</h2>
+                          <span className="text-fg-soft block">
+                            {noms.length > 0 ? noms.join(", ") : e.ville}
+                          </span>
+                          {suivi ? (
+                            <span className="bg-sand text-fg mt-1 inline-block rounded-xl px-3 font-bold">
+                              {suivi}
+                            </span>
                           ) : null}
-                          <Pli libelle={T.gestes} quoi={nomComplet}>
-                            <form action={modifierPersonneAction} className="space-y-3">
+                        </span>
+                      </summary>
+                      <div className="px-3 pb-3">
+                        {e.ville ? <p className="text-fg-soft">{e.ville}</p> : null}
+
+                        {e.personnes.map((p) => {
+                          const nomComplet = [p.prenom, p.nom].filter(Boolean).join(" ");
+                          return (
+                            <div key={p.id} className="border-border mt-3 border-t pt-3">
+                              <h3 className="font-bold">{nomComplet}</h3>
+                              {p.fonction ? <p className="text-fg-soft">{p.fonction}</p> : null}
+                              {p.email ? (
+                                <p>
+                                  <a href={`mailto:${p.email}`} className={`${LIEN} break-all`}>
+                                    {p.email}
+                                  </a>
+                                </p>
+                              ) : null}
+                              {p.telephone ? (
+                                <p>
+                                  <a href={`tel:${p.telephone}`} className={LIEN}>
+                                    {p.telephone}
+                                  </a>
+                                </p>
+                              ) : null}
+                              <div className="flex flex-col items-start">
+                                {suivis ? (
+                                  <Transmettre
+                                    e={e}
+                                    p={p}
+                                    quoi={nomComplet}
+                                    suivi={suivis.get(p.id)}
+                                  >
+                                    {caches}
+                                    {ligne(e)}
+                                  </Transmettre>
+                                ) : null}
+                                <Pli libelle={T.gestesPersonne} quoi={nomComplet}>
+                                  <form action={modifierPersonneAction} className="space-y-3">
+                                    {caches}
+                                    {ligne(e)}
+                                    <input type="hidden" name="personne" value={p.id} />
+                                    <ChampsPersonne p={p} />
+                                    <button type="submit" className={PLEIN}>
+                                      {T.enregistrer}
+                                    </button>
+                                  </form>
+                                  <Pli libelle={T.effacerPersonne} quoi={nomComplet}>
+                                    <form action={effacerPersonneAction} className="space-y-3">
+                                      {caches}
+                                      {ligne(e)}
+                                      <input type="hidden" name="personne" value={p.id} />
+                                      <p>{T.avertissementPersonne}</p>
+                                      <button type="submit" className={PLEIN}>
+                                        {T.confirmerPersonne}
+                                      </button>
+                                    </form>
+                                  </Pli>
+                                </Pli>
+                              </div>
+                            </div>
+                          );
+                        })}
+
+                        <div className="border-border mt-3 flex flex-col items-start border-t pt-2">
+                          <a
+                            href={`${base}/entreprises?declarer=${e.id}#declarer`}
+                            className={`text-ink bg-[var(--color-pep-safran)] ${FOCUS} inline-flex min-h-[48px] items-center rounded-full px-5 font-extrabold`}
+                          >
+                            {T.declarer}
+                            <span className="sr-only"> : {e.entreprise}</span>
+                          </a>
+                          <Pli libelle={T.ajouterPersonne} quoi={e.entreprise}>
+                            <form action={ajouterPersonneAction} className="space-y-3">
                               {caches}
                               {ligne(e)}
-                              <input type="hidden" name="personne" value={p.id} />
-                              <ChampsPersonne p={p} />
+                              <ChampsPersonne />
                               <button type="submit" className={PLEIN}>
                                 {T.enregistrer}
                               </button>
                             </form>
-                            <Pli libelle={T.effacerPersonne} quoi={nomComplet}>
-                              <form action={effacerPersonneAction} className="space-y-3">
+                          </Pli>
+                          <Pli libelle={T.gestesEntreprise} quoi={e.entreprise}>
+                            <form action={modifierEntrepriseAction} className="space-y-3">
+                              {caches}
+                              {ligne(e)}
+                              <ChampsEntreprise e={e} />
+                              <button type="submit" className={PLEIN}>
+                                {T.enregistrer}
+                              </button>
+                            </form>
+                            <Pli libelle={T.retirer} quoi={e.entreprise}>
+                              <form action={retirerEntrepriseAction} className="space-y-3">
                                 {caches}
                                 {ligne(e)}
-                                <input type="hidden" name="personne" value={p.id} />
-                                <p>{T.avertissementPersonne}</p>
+                                <p>{T.avertissementRetrait}</p>
                                 <button type="submit" className={PLEIN}>
-                                  {T.confirmerPersonne}
+                                  {T.confirmerRetrait}
                                 </button>
                               </form>
                             </Pli>
                           </Pli>
                         </div>
                       </div>
-                    );
-                  })}
-
-                  <div className="border-border mt-3 flex flex-col items-start border-t pt-2">
-                    <a href={`${base}/entreprises?declarer=${e.id}#declarer`} className={LIEN}>
-                      {T.declarer}
-                      <span className="sr-only"> : {e.entreprise}</span>
-                    </a>
-                    <Pli libelle={T.ajouterPersonne} quoi={e.entreprise}>
-                      <form action={ajouterPersonneAction} className="space-y-3">
-                        {caches}
-                        {ligne(e)}
-                        <ChampsPersonne />
-                        <button type="submit" className={PLEIN}>
-                          {T.enregistrer}
-                        </button>
-                      </form>
-                    </Pli>
-                    <Pli libelle={T.gestes} quoi={e.entreprise}>
-                      <form action={modifierEntrepriseAction} className="space-y-3">
-                        {caches}
-                        {ligne(e)}
-                        <ChampsEntreprise e={e} />
-                        <button type="submit" className={PLEIN}>
-                          {T.enregistrer}
-                        </button>
-                      </form>
-                      <Pli libelle={T.retirer} quoi={e.entreprise}>
-                        <form action={retirerEntrepriseAction} className="space-y-3">
-                          {caches}
-                          {ligne(e)}
-                          <p>{T.avertissementRetrait}</p>
-                          <button type="submit" className={PLEIN}>
-                            {T.confirmerRetrait}
-                          </button>
-                        </form>
-                      </Pli>
-                    </Pli>
-                  </div>
-                </li>
-              ))}
+                    </details>
+                    {joignable ? (
+                      <a
+                        href={`tel:${joignable.telephone}`}
+                        data-appel=""
+                        aria-label={`${T.appeler} ${[joignable.prenom, joignable.nom].filter(Boolean).join(" ")}`}
+                        className={`bg-terracotta-soft text-terracotta-deep ${FOCUS} inline-flex size-12 items-center justify-center rounded-full`}
+                      >
+                        <Icone nom="telephone" taille={22} />
+                      </a>
+                    ) : null}
+                  </li>
+                );
+              })}
             </ul>
           )}
         </>
       )}
 
+      <details data-ligne-repliee="">
+        <summary
+          className={`${FOCUS} flex min-h-[64px] cursor-pointer items-center gap-3 px-4 py-2 font-bold [&>svg]:shrink-0`}
+        >
+          <Icone nom="cadenas" taille={24} />
+          <span className="min-w-0">{T.priveTitre}</span>
+        </summary>
+        <p className="px-4 pb-4">{T.prive}</p>
+      </details>
+
       {/* Toujours là, même si la lecture échoue : effacer reste possible. */}
-      <details>
-        <summary className={LIEN}>{T.donnees}</summary>
-        <div className="space-y-3 py-2">
+      <details data-ligne-repliee="">
+        <summary
+          className={`${FOCUS} flex min-h-[64px] cursor-pointer items-center gap-3 px-4 py-2 font-bold [&>svg]:shrink-0`}
+        >
+          <Icone nom="fiche" taille={24} />
+          <span className="min-w-0">{T.donnees}</span>
+        </summary>
+        <div className="space-y-3 px-4 pb-4">
           {carnet && carnet.length > 0 ? (
             <p>
               {/* Fichier fabriqué avec la page : aucune adresse de téléchargement à protéger. */}

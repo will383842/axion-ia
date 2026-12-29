@@ -11,11 +11,9 @@ import {
   erreursDeTexte,
   genererReglement,
   joursEntre,
-  JOURS_AVANT_VERSEMENT,
   niveauxDuReglement,
   plusJours,
   validerReglementPaliers,
-  versementAuPlusTard,
   type Marche,
   type ReglesPropres,
 } from "./challenge-reglement-genere";
@@ -48,8 +46,6 @@ const JOURNEES_PRESENTATION = 2;
 /** Bornes de la durée de chacun, celles du réglage. */
 const { min: DUREE_MIN_JOURS, max: DUREE_MAX_JOURS } =
   DEFINITIONS_REGLAGES.duree_premiers_pas_jours;
-/** Jours pour payer une facture reçue de l'apporteur (contrat), comme dans le règlement à paliers. */
-const JOURS_POUR_PAYER = 30;
 
 const estPropre = (niveau: string): boolean => niveau === "demarrage" || niveau === "cooptation";
 
@@ -130,7 +126,6 @@ export function ecrireReglement(d: RegleComplete & { marches: readonly Marche[] 
 function phrasesCalculees(d: RegleComplete) {
   const montant = `${montantEnLettres(d.marches[0]!.montantHtCents)} HT`;
   const fin = jourEnLettres(d.finLe, true);
-  const apresRapport = (d.carenceJours ?? 0) + JOURS_AVANT_VERSEMENT;
   return {
     objet: `${montant} pour vous et ${montant} pour la personne que vous présentez, quand elle a apporté deux Journées IA`,
     avenant: `il peut le faire au plus tard le ${fin}`,
@@ -141,7 +136,7 @@ function phrasesCalculees(d: RegleComplete) {
     commandes: `dont les commandes sont signées dans les ${d.propres.fenetreMois} mois qui suivent le jour où Axion-IA.com signe à son tour son contrat, et payées en entier au plus tard le ${jourEnLettres(d.paiementJusquAu, true)}`,
     combien: `${montant} pour vous et ${montant} pour la personne présentée, une seule fois par personne présentée`,
     plafond: `Vous pouvez recevoir cette prime pour ${d.propres.plafondBeneficiaires} personnes au plus`,
-    versement: `au plus tard ${JOURS_AVANT_VERSEMENT} jours après le paiement en entier de la deuxième Journée, ou ${apresRapport} jours après la remise du dernier des deux rapports si cette date est plus tardive`,
+    versement: `au plus tard le 10 du mois qui suit le paiement en entier de la deuxième Journée ou, si elle est plus tardive, la fin de la vérification du dernier des deux rapports (${d.carenceJours} jours après sa remise)`,
   };
 }
 
@@ -149,7 +144,6 @@ function phrasesCalculees(d: RegleComplete) {
 function reglementPresentation(d: RegleComplete): string {
   const p = phrasesCalculees(d);
   const prix = `${montantEnLettres(d.prixNetMinimumCents!)} HT`;
-  const { payee, rapport, versement } = exemplePresentation(d);
   return [
     `Présenter un contact : ${p.objet}, aux conditions ci-dessous. Dans ce texte, « vous » est l’apporteur qui présente.`,
     "Participation libre et gratuite, sans objectif et sans classement. Présenter quelqu’un ne coûte rien, ni à vous ni à cette personne. Ces primes s’ajoutent aux commissions et aux primes des autres challenges publiés, pour chacun de vous. Ne pas les obtenir ne change rien à vos contrats ni à vos commissions.",
@@ -161,22 +155,13 @@ function reglementPresentation(d: RegleComplete): string {
     `Combien : ${p.combien}. ${p.plafond}. Au-delà, la personne présentée reçoit toujours la sienne. Votre part de ${PARRAINAGE_BPS / 100} % prévue par votre contrat ne change pas : elle est versée à part, selon votre contrat.`,
     `Remboursement avant le versement : une Journée remboursée en entier ne compte plus. Après un remboursement partiel, le prix net restant de la commande est divisé par le nombre de Journées. S’il reste au moins ${prix} par Journée, toutes les Journées de la commande comptent ; en dessous, aucune ne compte. S’il reste moins de deux Journées, il n’y a pas de prime, sauf si une autre Journée remplit les conditions.`,
     `Vérification : ces primes ne sont pas automatiques. Une personne d’Axion-IA.com vérifie chaque condition avant chaque versement, et attend ${d.carenceJours} jours après la remise du rapport de chacune des deux Journées. Si un client conteste par écrit une de ces Journées ou sa facture, le versement attend la fin de la contestation.`,
-    `Quand : rien n’est versé avant que les clients aient payé. Chaque prime est versée ${p.versement}. Le jour du paiement et celui de la remise ne comptent pas. Les Journées se comptent dans l’ordre où elles sont payées en entier. Exemple : deuxième Journée payée le ${payee}, dernier rapport remis le ${rapport} : les primes sont versées au plus tard le ${versement}. Si l’un de vous accepte l’avenant après cette date, les primes sont versées dans les cinq jours ouvrés qui suivent sa prise d’effet.`,
+    `Quand : rien n’est versé avant que les clients aient payé. Chaque prime est versée ${p.versement}. Les Journées se comptent dans l’ordre où elles sont payées en entier. Elle peut être versée plus tôt : nous réunissons les versements de chacun une fois par mois, au début du mois. Si l’un de vous accepte l’avenant après cette date, les primes sont versées dans les cinq jours ouvrés qui suivent sa prise d’effet.`,
     "Ce que chacun peut savoir : si vous recevez cette prime, vous comprenez que la personne présentée a apporté deux Journées. Nous ne vous donnons ni montant, ni nom d’entreprise, ni date. La personne présentée est informée de cette règle par le présent règlement.",
     "Facture : nous établissons la facture pour chacun de vous, comme le prévoient vos contrats.",
-    `Informations pour le versement : pour chacun de vous, comme pour les commissions, il faut une entreprise active au registre public, un régime de TVA déclaré, un compte bancaire à son nom et les autres pièces prévues par son contrat. S’il en manque une, le versement attend ; la prime n’est pas perdue. Si un contrat a pris fin parce que l’entreprise a fermé, la prime est versée comme le prévoit ce contrat pour les commissions, même sans entreprise active. Le versement a lieu dans les ${JOURS_POUR_PAYER} jours qui suivent la réception de ce qui manquait ou la fin d’une contestation, ou à la date de versement ci-dessus si elle est plus tardive.`,
+    "Informations pour le versement : pour chacun de vous, comme pour les commissions, il faut une entreprise active au registre public, un régime de TVA déclaré, un compte bancaire à son nom et les autres pièces prévues par son contrat. S’il en manque une, le versement attend ; la prime n’est pas perdue. Si un contrat a pris fin parce que l’entreprise a fermé, la prime est versée comme le prévoit ce contrat pour les commissions, même sans entreprise active. Le versement a lieu au plus tard le 10 du mois qui suit la réception de ce qui manquait ou la fin d’une contestation, ou à la date de versement ci-dessus si elle est plus tardive.",
     "Somme versée : elle reste acquise à celui qui l’a reçue, même si une Journée est remboursée ensuite, sauf fraude, erreur de calcul ou somme versée deux fois.",
     "Évolution : une règle déjà publiée n’est jamais durcie en cours de challenge, sauf si la loi l’impose.",
   ].join("\n\n");
-}
-
-/** Un exemple daté, vers la fin de la période de signature. */
-function exemplePresentation(d: RegleComplete) {
-  const payee = plusJours(d.finLe, -80);
-  const rapport = plusJours(payee, -11);
-  const versement = versementAuPlusTard(payee, rapport, d.carenceJours!);
-  const lettres = (j: string) => jourEnLettres(j, true);
-  return { payee: lettres(payee), rapport: lettres(rapport), versement: lettres(versement) };
 }
 
 const comparable = (t: string): string => aPlat(t).replace(/’/g, "'").toLowerCase();
@@ -209,11 +194,13 @@ function ecartsPresentation(reglement: string, d: RegleComplete): string[] {
     erreurs.push("Le règlement cite un autre nombre de mois que celui saisi.");
   if (autre(/(\d+) personnes/g, d.propres.plafondBeneficiaires!))
     erreurs.push("Le règlement cite un autre nombre de personnes que celui saisi.");
-  // Les dates de l'exemple ne promettent rien : elles sont mises de côté.
-  const dates = texte.replace(/exemple : [^.]*\./g, "").match(/\d{1,2}(?:er)? [a-zéû]+ \d{4}/g);
+  const dates = texte.match(/\d{1,2}(?:er)? [a-zéû]+ \d{4}/g);
   const connues = [d.finLe, d.paiementJusquAu].map((j) => jourEnLettres(j, true));
   if (dates?.some((j) => !connues.includes(j)))
     erreurs.push("Le règlement cite une autre date que celles saisies.");
+  // Ancienne règle : un nombre de jours au lieu du 10 du mois suivant.
+  if (/\d+ jours après (?:la remise du dernier|le paiement en entier)/.test(texte))
+    erreurs.push("Le versement se compte en mois : au plus tard le 10 du mois qui suit.");
   return erreurs;
 }
 

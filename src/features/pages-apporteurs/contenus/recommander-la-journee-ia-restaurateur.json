@@ -4,10 +4,10 @@
   "description": "Marge de chaque plat, commandes, plannings, plateformes de livraison : de quoi parler à la direction de plusieurs restaurants ou à un traiteur.",
   "h1": "Comment présenter La Journée IA à un restaurateur ?",
   "h1Accent": "restaurateur",
-  "accroche": "Coûts des plats mal connus, horaires bricolés : votre restaurateur se confie, et vous repartez sans rien proposer.",
+  "accroche": "Votre table préférée mérite bien une bonne nouvelle.",
   "reponse": "Commencez par ce qui se calcule mal entre la cuisine et le bureau : coût des plats, achats, horaires. Si la personne qui dirige veut y voir clair, faites-la connaître à Axion-IA.com.",
   "fil": "Auprès d'un restaurateur",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "magasin",
     "mots": ["Carte", "Cuisine", "Salle"],
@@ -295,8 +295,8 @@
   "vitrine": {
     "intertitre": "Qu'est-ce qui ronge la marge en salle ?",
     "accent": "marge",
-    "espace": "La personne qui dirige veut y voir clair ? Déclarez son restaurant dans votre espace personnel, puis reprenez votre repas.",
-    "pageWeb": "Après le service, la personne qui dirige consulte votre page web au calme et choisit de vous répondre ou non.",
+    "espace": "Retournez déjeuner l'esprit libre : ce que devient chaque restaurant présenté se consulte dans votre espace personnel, quand l'envie vous prend.",
+    "pageWeb": "Chaises retournées sur les tables, le restaurateur ouvre enfin ce lien vers une page où figure votre prénom, et vous envoie quelques mots.",
     "carte": "Posée avec l'addition, la carte à imprimer invite le restaurateur à scanner le code après le coup de feu."
   },
   "liens": [
@@ -341,17 +341,24 @@
   "appel": {
     "intertitre": "Avez-vous une bonne table dans vos relations ?",
     "accent": "table",
-    "texte": "Prenez rendez-vous pour nous parler d'elle. Nous vérifierons avec vous qu'elle peut être déclarée."
+    "texte": "Parlez-nous de votre adresse favorite autour d'un rendez-vous. Vous verrez à qui vous avez affaire, et vos questions trouveront une oreille attentive."
   },
   "challenges": {
     "intertitre": "Des primes à la table d'un restaurateur ?",
     "accent": "primes",
     "texte": "Vos bonnes adresses ont de la valeur. Quand la maison présentée paie sa Journée IA, elle peut aussi compter dans un challenge et vous valoir une prime."
   },
+  "ambiance": {
+    "intertitre": "Vous prendrez bien un peu de convivialité ?",
+    "accent": "convivialité",
+    "parler": "Le sujet vous paraît délicat entre le plat et l'addition ? Venez nous le dire, on cherche la bonne formule à vos côtés.",
+    "avancer": "Le chef griffonne ses achats au dos d'un bon de livraison. Vous demandez à la gérante si elle veut nous connaître, puis nous détaillons.",
+    "simples": "Continuez à venir pour la cuisine. En plein coup de feu, savourez et taisez-vous : la causerie attendra la fermeture."
+  },
   "premierClient": {
     "intertitre": "Quand parler à un restaurateur ?",
     "accent": "restaurateur",
-    "connaissances": "Vous êtes un habitué ? Attendez la fin du service, félicitez l'équipe et remettez le flyer au gérant.",
+    "connaissances": "Pendant qu'il essuie les verres, le maître des lieux peste contre le prix du beurre. Posez un flyer sur le zinc et écoutez-le.",
     "visites": "Visez les groupes de plusieurs établissements, vers quinze heures. Parlez des plannings et des avis en ligne avant de donner le flyer."
   },
   "questionsIntertitre": "Que demander avant d'en parler en cuisine ?",
