@@ -279,6 +279,19 @@ describe("campagne à titres", () => {
     expect(charges().map((d) => d.inputPayload["title"])).toEqual([TITRES[2]]);
   });
 
+  // Dernier filet si le total dépassait la liste : jamais plus d'articles que de titres.
+  it.each([
+    [2, [TITRES[2]]],
+    [3, []],
+  ])("total 50, 3 titres, %i déjà en file : bornée à la liste", async (deja, attendus) => {
+    configFindUniqueMock.mockResolvedValue(liste());
+    campaignFindManyMock.mockResolvedValue([
+      aTitres({ totalTargetCount: 50, generatedCount: deja }),
+    ]);
+    await getProcessor()(MOCK_JOB);
+    expect(charges().map((d) => d.inputPayload["title"])).toEqual(attendus);
+  });
+
   it.each([
     ["liste abîmée", () => configFindUniqueMock.mockResolvedValue({ value: { titres: 1 } })],
     [
