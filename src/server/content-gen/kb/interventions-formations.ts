@@ -22,7 +22,7 @@ export const KB_INTERVENTIONS_FORMATIONS: readonly KbFact[] = [
   {
     id: "form-001",
     text: "Axion-IA.com propose un format demi-journée (4 h) pour initier les équipes aux outils IA — conçu pour s'intégrer dans une demi-journée de travail sans immobiliser l'équipe, en intra-entreprise (2 à 15 participants).",
-    source: "Axion-IA — Catalogue formations 2026",
+    source: "Axion-IA.com — Catalogue formations 2026",
     sourceUrl: "https://axion-ia.com/interventions-formations",
     verifiedAt: "2026-05-01",
     verticales: ["interventions_formations"],
@@ -31,7 +31,7 @@ export const KB_INTERVENTIONS_FORMATIONS: readonly KbFact[] = [
   {
     id: "form-002",
     text: "Les formations complètes Axion-IA.com durent 1 à 3 jours selon le niveau des participants et les outils ciblés — niveau débutant, intermédiaire ou avancé.",
-    source: "Axion-IA — Catalogue formations 2026",
+    source: "Axion-IA.com — Catalogue formations 2026",
     sourceUrl: "https://axion-ia.com/interventions-formations",
     verifiedAt: "2026-05-01",
     verticales: ["interventions_formations"],
@@ -40,7 +40,7 @@ export const KB_INTERVENTIONS_FORMATIONS: readonly KbFact[] = [
   {
     id: "form-003",
     text: "L'accompagnement Axion-IA.com dans la durée combine une formation intensive (1 à 3 jours) puis le coaching 1-to-1 régulier — structuré en 3 phases : découverte, expérimentation, intégration opérationnelle.",
-    source: "Axion-IA — Catalogue formations 2026",
+    source: "Axion-IA.com — Catalogue formations 2026",
     sourceUrl: "https://axion-ia.com/interventions-formations",
     verifiedAt: "2026-05-01",
     verticales: ["interventions_formations"],
@@ -50,7 +50,7 @@ export const KB_INTERVENTIONS_FORMATIONS: readonly KbFact[] = [
   {
     id: "form-004",
     text: "Outils IA enseignés en formation Axion-IA.com : ChatGPT (OpenAI), Claude (Anthropic), Copilot Microsoft 365, Perplexity, Make (ex-Integromat), Zapier, Notion AI — couvrant rédaction, automatisation et recherche.",
-    source: "Axion-IA — Catalogue formations 2026",
+    source: "Axion-IA.com — Catalogue formations 2026",
     sourceUrl: "https://axion-ia.com/interventions-formations",
     verifiedAt: "2026-05-01",
     verticales: ["interventions_formations"],
@@ -60,7 +60,7 @@ export const KB_INTERVENTIONS_FORMATIONS: readonly KbFact[] = [
   {
     id: "form-006",
     text: "Formations Axion-IA.com adaptées à 5 profils : dirigeants (de TPE ou de PME, d'association ou de collectivité ; décision stratégique), managers (pilotage équipe IA), marketing (génération de contenu), commerciaux (prospection IA) et RH (recrutement + administration).",
-    source: "Axion-IA — Catalogue formations 2026",
+    source: "Axion-IA.com — Catalogue formations 2026",
     sourceUrl: "https://axion-ia.com/interventions-formations",
     verifiedAt: "2026-05-01",
     verticales: ["interventions_formations"],
@@ -75,10 +75,10 @@ export const KB_INTERVENTIONS_FORMATIONS: readonly KbFact[] = [
     // alimentent le grounding des articles générés ET le chatbot public —
     // l'allégation y devient auto-publiée. Reformulé sur ce qui est réellement
     // vérifiable : la méthode, pas un résultat inventé.
-    text: "Les formations Axion-IA.com ciblent en priorité les tâches où le gain de temps est le plus direct : rédaction, résumé de documents et préparation de réunions. Le gain réel dépend du poste et de la régularité de la pratique — il est mesuré avec le client, pas promis à l'avance.",
-    source: "Axion-IA — Retours participants formations 2026",
+    text: "Les formations Axion-IA.com ciblent en priorité les tâches où le gain de temps est le plus direct : rédaction, résumé de documents et préparation de réunions. Le gain réel dépend du poste et de la régularité de la pratique ; il se mesure avec vous.",
+    source: "Axion-IA.com — Catalogue des offres 2026",
     sourceUrl: "https://axion-ia.com/interventions-formations",
-    verifiedAt: "2026-05-01",
+    verifiedAt: "2026-12-29",
     verticales: ["interventions_formations"],
     confidence: 0.87,
   },
@@ -97,7 +97,7 @@ export const KB_INTERVENTIONS_FORMATIONS: readonly KbFact[] = [
     id: "form-010",
     // R7 (08/11/2026) : plus aucun prix public hors Journée IA — sur devis.
     text: "Formation découverte IA en entreprise (demi-journée de 4 h, groupe de 2 à 15 personnes) — sur devis, supports pédagogiques inclus.",
-    source: "Axion-IA — Catalogue des offres 2026",
+    source: "Axion-IA.com — Catalogue des offres 2026",
     sourceUrl: "https://axion-ia.com/interventions-formations",
     verifiedAt: "2026-05-01",
     verticales: ["interventions_formations"],
@@ -106,7 +106,7 @@ export const KB_INTERVENTIONS_FORMATIONS: readonly KbFact[] = [
   {
     id: "form-011",
     text: "Formation journée complète en entreprise (1 journée, groupe de 2 à 15 personnes) — sur devis selon la catégorie (offre générale, par métier ou par secteur d'activité) ; parlons-en lors d'un premier échange gratuit et sans engagement.",
-    source: "Axion-IA — Catalogue des offres 2026",
+    source: "Axion-IA.com — Catalogue des offres 2026",
     sourceUrl: "https://axion-ia.com/interventions-formations",
     verifiedAt: "2026-05-01",
     verticales: ["interventions_formations"],
@@ -117,7 +117,7 @@ export const KB_INTERVENTIONS_FORMATIONS: readonly KbFact[] = [
   {
     id: "form-017",
     text: "La méthode Axion-IA.com repose sur le « cas réel d'entreprise » : chaque exercice pratique utilise les données, documents et enjeux propres à l'entreprise cliente — zéro simulation générique.",
-    source: "Axion-IA — Méthode pédagogique v2.0",
+    source: "Axion-IA.com — Méthode pédagogique v2.0",
     sourceUrl: "https://axion-ia.com/interventions-formations",
     verifiedAt: "2026-05-01",
     verticales: ["interventions_formations"],
@@ -133,7 +133,7 @@ export const KB_INTERVENTIONS_FORMATIONS: readonly KbFact[] = [
     // auto-publiée. Réécrit en énoncé qualitatif, sans chiffre de résultat ni
     // référence aux avis clients (retirés le 2026-10-09).
     text: "Les interventions ponctuelles (conférences, keynotes, tables rondes) constituent un format court adapté à la sensibilisation des COMEX et instances dirigeantes, en amont d'un programme de formation structuré.",
-    source: "Axion-IA — Reporting activité 2026",
+    source: "Axion-IA.com — Catalogue des offres 2026",
     sourceUrl: "https://axion-ia.com/interventions-formations",
     verifiedAt: "2026-05-01",
     verticales: ["interventions_formations"],
@@ -142,7 +142,7 @@ export const KB_INTERVENTIONS_FORMATIONS: readonly KbFact[] = [
   {
     id: "form-021",
     text: "Une conférence Axion-IA.com sur l'IA appliquée à votre secteur (format plénière sur 1 journée, grands effectifs — séminaires, kick-off annuels) — sur devis selon le périmètre, le format (présentiel, distanciel, hybride) et les déplacements.",
-    source: "Axion-IA — Catalogue des offres 2026",
+    source: "Axion-IA.com — Catalogue des offres 2026",
     sourceUrl: "https://axion-ia.com/interventions-formations",
     verifiedAt: "2026-05-01",
     verticales: ["interventions_formations"],
@@ -153,9 +153,99 @@ export const KB_INTERVENTIONS_FORMATIONS: readonly KbFact[] = [
     // page /journee-ia (`src/app/[locale]/journee-ia/contenu.ts`), sans la garantie.
     id: "form-081",
     text: `La Journée IA d'Axion-IA.com, pour les personnes seules, les couples, les TPE et les PME de tous les métiers, ainsi que les associations, collectivités et administrations : une journée dans vos locaux, partout en France, en français ou en anglais. Le matin, nous regardons toute votre entreprise avec vous, service par service : ce qui la freine, ce qui lui coûte, ce qui peut lui rapporter plus ; l'après-midi, pendant 4 heures de formation, vos équipes apprennent sur leurs propres tâches ce qu'on confie à l'IA et ce qu'on garde. Tout est ensuite chiffré en heures et en euros dans votre rapport, avec un plan d'action sur 90 jours, et chaque personne formée repart avec une attestation. {{price:journee-ia|flat}} la journée, dans vos locaux. On commence, si vous le souhaitez, par un échange gratuit, facultatif et sans engagement, en visio ou par téléphone.`,
-    source: "Axion-IA — La Journée IA",
+    source: "Axion-IA.com — La Journée IA",
     sourceUrl: "https://axion-ia.com/fr/journee-ia",
     verifiedAt: "2026-11-18",
+    verticales: ["interventions_formations"],
+    confidence: 0.95,
+  },
+  {
+    id: "form-082",
+    text: "Au moins 10 000 € HT de gains identifiés par an. Si les gains identifiés dans votre rapport n'atteignent pas 10 000 € HT par an, la journée vous est remboursée intégralement (hors heures de dépassement ; conditions : CGV art. 47.10), sur demande écrite. Condition : le décideur et les personnes prévues sont présents pendant l'audit. Cette garantie est celle de la Journée IA d'Axion-IA.com." /* price-exempt: montant de l'offre validé (garantie, exemple ou seuil), hors grille de prix */,
+    source: "Axion-IA.com — La Journée IA",
+    sourceUrl: "https://axion-ia.com/fr/journee-ia",
+    verifiedAt: "2026-12-29",
+    verticales: ["interventions_formations"],
+    confidence: 0.95,
+  },
+  {
+    id: "form-084",
+    text: "La Journée IA occupe vos équipes une seule journée. Le matin, chaque service nous reçoit à son tour. L'après-midi, jusqu'à 15 personnes sont formées. Le soir, nous faisons le point avec vous sur toute l'entreprise. La date et les horaires sont fixés avec vous.",
+    source: "Axion-IA.com — La Journée IA",
+    sourceUrl: "https://axion-ia.com/fr/journee-ia",
+    verifiedAt: "2026-12-29",
+    verticales: ["interventions_formations"],
+    confidence: 0.95,
+  },
+  {
+    id: "form-085",
+    text: "La Journée IA convient à l'artisan, au commerçant et à l'indépendant. Vos journées sont pleines. Votre compte, pas toujours. Nous cherchons ce qui peut vous laisser plus à la fin du mois.",
+    source: "Axion-IA.com — La Journée IA",
+    sourceUrl: "https://axion-ia.com/fr/journee-ia",
+    verifiedAt: "2026-12-29",
+    verticales: ["interventions_formations"],
+    confidence: 0.95,
+  },
+  {
+    id: "form-086",
+    text: "La Journée IA convient aussi à une PME de plusieurs services. Direction : nous regardons ce qui peut avancer sans vous attendre. Direction financière : chaque gain identifié est chiffré en euros, avec son calcul, et vous pouvez tout vérifier. Ressources humaines : chacun reçoit une attestation, et vos règles d'usage sont écrites. Direction informatique : nous partons de vos outils et de vos règles ; ce qui peut être confié à l'IA, et ce qui ne doit pas l'être, est écrit noir sur blanc.",
+    source: "Axion-IA.com — La Journée IA",
+    sourceUrl: "https://axion-ia.com/fr/journee-ia",
+    verifiedAt: "2026-12-29",
+    verticales: ["interventions_formations"],
+    confidence: 0.95,
+  },
+  {
+    id: "form-087",
+    text: "Après la Journée IA, il vous reste votre plan pour gagner plus, chiffré en euros, sur 90 jours, vos équipes formées, vos règles d'usage de l'IA écrites, le Bras droit IA, et votre entreprise sur Axion-IA.com, avec votre accord écrit.",
+    source: "Axion-IA.com — La Journée IA",
+    sourceUrl: "https://axion-ia.com/fr/journee-ia",
+    verifiedAt: "2026-12-29",
+    verticales: ["interventions_formations"],
+    confidence: 0.95,
+  },
+  {
+    id: "form-088",
+    text: "Le Bras droit IA, votre assistant intelligent, est mis à votre disposition dès la fin de votre Journée IA. Toute personne qui suit une de nos formations y a accès, comme les équipes des entreprises, associations et collectivités clientes. Chacun s'y connecte avec son identifiant, une fois son accès autorisé. Son but : vous faire gagner des heures de travail chaque semaine, avec plus de productivité et de rentabilité. Il sert à tous les métiers et à tous les secteurs, et s'enrichit semaine après semaine des dernières avancées de l'IA ; d'autres services s'y ajoutent au fur et à mesure.",
+    source: "Axion-IA.com — La Journée IA",
+    sourceUrl: "https://axion-ia.com/fr/journee-ia",
+    verifiedAt: "2026-12-29",
+    verticales: ["interventions_formations"],
+    confidence: 0.95,
+  },
+  {
+    id: "form-089",
+    text: `Si, dans les 60 jours après la journée, vous signez un devis de mise en place d'une automatisation ou d'une intégration recommandée dans votre rapport, et que son prix de mise en place atteint au moins 5 000 € HT (hors abonnements, hébergement et maintenance), les {{price:journee-ia|flat}} de la journée sont déduits de ce devis. Une seule fois. Les formations et les audits ne sont pas concernés. Pas de déduction si la journée vous a été remboursée.` /* price-exempt: montant de l'offre validé (garantie, exemple ou seuil), hors grille de prix */,
+    source: "Axion-IA.com — La Journée IA",
+    sourceUrl: "https://axion-ia.com/fr/journee-ia",
+    verifiedAt: "2026-12-29",
+    verticales: ["interventions_formations"],
+    confidence: 0.95,
+  },
+  {
+    id: "form-090",
+    text: "L'après-midi de la Journée IA, Axion-IA.com forme vos équipes à bien utiliser l'IA, jusqu'à 15 personnes, même si elles partent de zéro. Une attestation par personne, et vos règles d'usage écrites. Cette formation s'inscrit dans l'article 4 du règlement européen sur l'IA (AI Act).",
+    source: "Axion-IA.com — La Journée IA",
+    sourceUrl: "https://axion-ia.com/fr/journee-ia",
+    verifiedAt: "2026-12-29",
+    verticales: ["interventions_formations"],
+    confidence: 0.95,
+  },
+  {
+    id: "form-091",
+    text: "Comment Axion-IA.com chiffre un gain ? Exemple, pas le vôtre. Chiffres fictifs : 10 h identifiées par semaine au total × 45 semaines × 35 €/h = 15 750 € HT par an, avant déduction des abonnements. Les vôtres sont dans votre rapport, tâche par tâche, abonnements déduits." /* price-exempt: montant de l'offre validé (garantie, exemple ou seuil), hors grille de prix */,
+    source: "Axion-IA.com — La Journée IA",
+    sourceUrl: "https://axion-ia.com/fr/journee-ia",
+    verifiedAt: "2026-12-29",
+    verticales: ["interventions_formations"],
+    confidence: 0.95,
+  },
+  {
+    id: "form-093",
+    text: "Et après la Journée IA : formations, automatisations, accompagnement du dirigeant, sites et outils sur mesure. Vous choisissez la suite, Axion-IA.com peut la réaliser avec vous. Un devis écrit, adapté à votre entreprise et à votre projet ; les conditions de paiement y figurent.",
+    source: "Axion-IA.com — La Journée IA",
+    sourceUrl: "https://axion-ia.com/fr/journee-ia",
+    verifiedAt: "2026-12-29",
     verticales: ["interventions_formations"],
     confidence: 0.95,
   },
@@ -163,7 +253,7 @@ export const KB_INTERVENTIONS_FORMATIONS: readonly KbFact[] = [
   {
     id: "form-023",
     text: "À l'issue d'une formation Axion-IA.com, les participants maîtrisent : la construction de prompts efficaces, l'évaluation critique des sorties IA, l'intégration dans leur workflow quotidien et les bonnes pratiques RGPD.",
-    source: "Axion-IA — Référentiel de compétences formation IA v1.5",
+    source: "Axion-IA.com — Référentiel de compétences formation IA v1.5",
     sourceUrl: "https://axion-ia.com/interventions-formations",
     verifiedAt: "2026-05-01",
     verticales: ["interventions_formations"],
@@ -190,7 +280,7 @@ export const KB_INTERVENTIONS_FORMATIONS: readonly KbFact[] = [
     // l'allégation y devient auto-publiée. Reformulé sur ce qui est réellement
     // vérifiable : la méthode, pas un résultat inventé.
     text: "L'ancrage d'une formation IA dans les pratiques quotidiennes dépend fortement de la désignation d'un « champion IA » interne : sans relais identifié, les acquis retombent. Axion-IA.com fait donc de cette désignation un point de la restitution de fin de formation.",
-    source: "Axion-IA — Bilan qualité formations 2026",
+    source: "Axion-IA.com — Catalogue des offres 2026",
     sourceUrl: "https://axion-ia.com/interventions-formations",
     verifiedAt: "2026-05-01",
     verticales: ["interventions_formations"],
@@ -199,7 +289,7 @@ export const KB_INTERVENTIONS_FORMATIONS: readonly KbFact[] = [
   {
     id: "form-028",
     text: "Le programme de formation Axion-IA.com peut être complété par la désignation et le coaching d'un « référent IA » interne — facilitateur clé de l'adoption post-formation et de la montée en compétences autonome.",
-    source: "Axion-IA — Catalogue formations 2026",
+    source: "Axion-IA.com — Catalogue formations 2026",
     sourceUrl: "https://axion-ia.com/interventions-formations",
     verifiedAt: "2026-05-01",
     verticales: ["interventions_formations"],
@@ -208,7 +298,7 @@ export const KB_INTERVENTIONS_FORMATIONS: readonly KbFact[] = [
   {
     id: "form-030",
     text: "Axion-IA.com forme également les dirigeants à la gouvernance IA : définition d'une politique d'utilisation acceptable, gestion des risques de biais et traçabilité des décisions aidées par l'IA.",
-    source: "Axion-IA — Programme dirigeants IA v1.3",
+    source: "Axion-IA.com — Programme dirigeants IA v1.3",
     sourceUrl: "https://axion-ia.com/interventions-formations",
     verifiedAt: "2026-11-08",
     verticales: ["interventions_formations"],
@@ -225,7 +315,7 @@ export const KB_INTERVENTIONS_FORMATIONS: readonly KbFact[] = [
     // `prisma/seeds/content-gen/seed-kb-facts.ts`) : l'ancienne phrase y reste
     // tant que le seed n'a pas été relancé.
     text: `${DELAI_ACCES_PHRASE} La date est convenue avec l'entreprise lors d'un échange gratuit et sans engagement.`,
-    source: "Axion-IA — Délai d'accès publié sur les fiches formation",
+    source: "Axion-IA.com — Délai d'accès publié sur les fiches formation",
     sourceUrl: "https://axion-ia.com/interventions-formations",
     verifiedAt: "2026-10-02",
     verticales: ["interventions_formations"],
@@ -234,7 +324,7 @@ export const KB_INTERVENTIONS_FORMATIONS: readonly KbFact[] = [
   {
     id: "form-032",
     text: "Axion-IA.com intervient partout en France, en français ou en anglais. La Journée IA se déroule toujours dans vos locaux ; le premier échange, gratuit et sans engagement, se fait en visio ou par téléphone.",
-    source: "Axion-IA — Zones d'intervention 2026",
+    source: "Axion-IA.com — Zones d'intervention 2026",
     sourceUrl: "https://axion-ia.com/interventions-formations",
     verifiedAt: "2026-10-24",
     verticales: ["interventions_formations"],
@@ -283,7 +373,7 @@ export const KB_INTERVENTIONS_FORMATIONS: readonly KbFact[] = [
   {
     id: "form-063",
     text: "Axion-IA.com propose des formations IA sectorielles spécialisées pour 8 secteurs : immobilier (IA et estimation/annonces), juridique (analyse contractuelle), RH (recrutement augmenté), finance (reporting automatisé), marketing (copy et SEO), logistique, santé et e-commerce.",
-    source: "Axion-IA — Catalogue formations sectorielles 2026",
+    source: "Axion-IA.com — Catalogue formations sectorielles 2026",
     sourceUrl: "https://axion-ia.com/interventions-formations",
     verifiedAt: "2026-05-22",
     verticales: ["interventions_formations"],
@@ -291,10 +381,10 @@ export const KB_INTERVENTIONS_FORMATIONS: readonly KbFact[] = [
   },
   {
     id: "form-064",
-    text: "Les formations IA pour les équipes RH incluent : rédaction d'offres d'emploi optimisées (IA), tri automatique de CV (avec attention aux biais), onboarding augmenté par chatbot, et tableaux de bord RH générés automatiquement — cas d'usage les plus ROI-positifs en 2024.",
-    source: "Axion-IA — Programme formation RH augmentée 2026",
+    text: "Les formations IA pour les équipes RH incluent : rédaction d'offres d'emploi, aide à la lecture des CV (avec attention aux biais, la décision restant humaine), accueil des nouveaux salariés et tableaux de bord RH.",
+    source: "Axion-IA.com — Programme formation RH augmentée 2026",
     sourceUrl: "https://axion-ia.com/interventions-formations",
-    verifiedAt: "2026-05-22",
+    verifiedAt: "2026-12-29",
     verticales: ["interventions_formations"],
     confidence: 0.92,
   },
@@ -303,7 +393,7 @@ export const KB_INTERVENTIONS_FORMATIONS: readonly KbFact[] = [
   {
     id: "form-067",
     text: "Le format demi-journée (4 h) Axion-IA.com est idéal pour initier un premier groupe pilote sans mobiliser un budget formation complet — supports pédagogiques remis aux participants à l'issue de la session.",
-    source: "Axion-IA — Formats innovants formation IA 2026",
+    source: "Axion-IA.com — Formats innovants formation IA 2026",
     sourceUrl: "https://axion-ia.com/interventions-formations",
     verifiedAt: "2026-05-22",
     verticales: ["interventions_formations"],
@@ -312,7 +402,7 @@ export const KB_INTERVENTIONS_FORMATIONS: readonly KbFact[] = [
   {
     id: "form-068",
     text: "Le format « Bootcamp IA intensif » de 3 jours consécutifs permet à une équipe de 2 à 15 personnes de maîtriser les fondamentaux de l'IA générative et de produire un premier prototype d'automatisation opérationnel à l'issue du bootcamp.",
-    source: "Axion-IA — Programme Bootcamp IA 2026",
+    source: "Axion-IA.com — Programme Bootcamp IA 2026",
     sourceUrl: "https://axion-ia.com/interventions-formations",
     verifiedAt: "2026-05-22",
     verticales: ["interventions_formations"],
@@ -321,10 +411,10 @@ export const KB_INTERVENTIONS_FORMATIONS: readonly KbFact[] = [
   // ── Indicateurs de performance formation ─────────────────────────────────
   {
     id: "form-069",
-    text: "Axion-IA.com mesure l'impact de ses formations via 4 indicateurs à 90 jours : nombre d'outils IA utilisés quotidiennement, temps économisé par semaine déclaré, projets IA lancés, et score de maturité IA de l'équipe (grille de 20 critères propriétaire).",
-    source: "Axion-IA — Protocole mesure impact formations 2026",
+    text: "L'effet d'une formation à l'IA se suit avec vous : outils d'IA utilisés dans le travail de tous les jours, temps gagné par semaine, projets lancés ensuite.",
+    source: "Axion-IA.com — Protocole mesure impact formations 2026",
     sourceUrl: "https://axion-ia.com/interventions-formations",
-    verifiedAt: "2026-05-22",
+    verifiedAt: "2026-12-29",
     verticales: ["interventions_formations"],
     confidence: 0.92,
   },
@@ -337,7 +427,7 @@ export const KB_INTERVENTIONS_FORMATIONS: readonly KbFact[] = [
     // auto-publiée. Réécrit en énoncé qualitatif, sans chiffre de résultat ni
     // référence aux avis clients (retirés le 2026-10-09).
     text: "Chaque formation Axion-IA.com est précédée d'un questionnaire de positionnement envoyé aux participants, permettant d'adapter le contenu pédagogique au niveau réel et aux cas d'usage propres à l'équipe.",
-    source: "Axion-IA — Méthode pédagogique v2.0",
+    source: "Axion-IA.com — Méthode pédagogique v2.0",
     sourceUrl: "https://axion-ia.com/interventions-formations",
     verifiedAt: "2026-05-22",
     verticales: ["interventions_formations"],
@@ -346,7 +436,7 @@ export const KB_INTERVENTIONS_FORMATIONS: readonly KbFact[] = [
   {
     id: "form-072",
     text: "Les supports de formation Axion-IA.com sont mis à jour tous les 90 jours pour intégrer les modèles de dernière génération des principaux fournisseurs (OpenAI, Anthropic, Google) — garantissant que les participants travaillent avec les outils en production au moment de la formation.",
-    source: "Axion-IA — Politique mise à jour contenus pédagogiques 2026",
+    source: "Axion-IA.com — Politique mise à jour contenus pédagogiques 2026",
     sourceUrl: "https://axion-ia.com/interventions-formations",
     verifiedAt: "2026-08-11",
     verticales: ["interventions_formations"],
@@ -356,7 +446,7 @@ export const KB_INTERVENTIONS_FORMATIONS: readonly KbFact[] = [
   {
     id: "form-073",
     text: "Les formations Axion-IA.com sont dispensées en intra-entreprise, sur site partout en France ou à distance — le programme est calibré sur le secteur et les cas réels de l'entreprise, plutôt que sur des sessions inter-entreprises génériques.",
-    source: "Axion-IA — Modalités formations 2026",
+    source: "Axion-IA.com — Modalités formations 2026",
     sourceUrl: "https://axion-ia.com/interventions-formations",
     verifiedAt: "2026-05-22",
     verticales: ["interventions_formations"],
@@ -378,7 +468,7 @@ export const KB_INTERVENTIONS_FORMATIONS: readonly KbFact[] = [
     // On ne mentionne AUCUN partenariat réseau : la table `partenariats` est vide
     // en production, et l'annoncer serait rejouer la sur-déclaration corrigée ici.
     text: "Axion-IA.com désigne un référent handicap, joignable avant l'entrée en formation. Chaque situation est étudiée au cas par cas : le référent convient avec le bénéficiaire des adaptations possibles (supports, rythme, modalités, exercices pratiques) et l'oriente vers les acteurs spécialisés lorsque le besoin dépasse ces adaptations.",
-    source: "Axion-IA — Référent handicap désigné (RNQ indicateur 26)",
+    source: "Axion-IA.com — Référent handicap désigné (RNQ indicateur 26)",
     sourceUrl: "https://axion-ia.com/interventions-formations",
     verifiedAt: "2026-07-26",
     verticales: ["interventions_formations"],
@@ -393,7 +483,7 @@ export const KB_INTERVENTIONS_FORMATIONS: readonly KbFact[] = [
     // auto-publiée. Réécrit en énoncé qualitatif, sans chiffre de résultat ni
     // référence aux avis clients (retirés le 2026-10-09).
     text: "Axion-IA.com forme également les équipes commerciales à la prospection IA augmentée : utilisation de LinkedIn Sales Navigator assisté par IA, génération de messages personnalisés à grande échelle et qualification automatique des leads.",
-    source: "Axion-IA — Programme formation commerciaux IA 2026",
+    source: "Axion-IA.com — Programme formation commerciaux IA 2026",
     sourceUrl: "https://axion-ia.com/interventions-formations",
     verifiedAt: "2026-05-22",
     verticales: ["interventions_formations"],

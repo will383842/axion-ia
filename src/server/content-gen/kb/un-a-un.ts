@@ -20,17 +20,17 @@ export const KB_UN_A_UN: readonly KbFact[] = [
   // ── Format et structure ──────────────────────────────────────────────────
   {
     id: "ua-001",
-    text: "Le coaching individuel Axion-IA.com (1-to-1) est conçu pour les CEO, fondateurs et directeurs généraux souhaitant intégrer l'IA dans leur stratégie et leur pratique quotidienne de dirigeant.",
-    source: "Axion-IA — Programme Un-à-un 2026",
+    text: "Le coaching individuel d'Axion-IA.com (1-to-1) s'adresse à toute personne qui dirige : indépendant, artisan, commerçant, gérant, dirigeant de PME ou responsable d'association. Il sert à faire entrer l'IA dans ses décisions et dans son travail de tous les jours.",
+    source: "Axion-IA.com — Programme Un-à-un 2026",
     sourceUrl: "https://axion-ia.com/un-a-un",
-    verifiedAt: "2026-05-01",
+    verifiedAt: "2026-12-29",
     verticales: ["un_a_un"],
     confidence: 0.95,
   },
   {
     id: "ua-002",
     text: "Le 1-to-1 Axion-IA.com existe en deux formats : une journée complète consacrée à un dirigeant ou à un collaborateur clé (présentiel ou visioconférence), et un coaching régulier par sessions individuelles à raison d'une session par mois ou tous les deux mois.",
-    source: "Axion-IA — Programme Un-à-un 2026",
+    source: "Axion-IA.com — Programme Un-à-un 2026",
     sourceUrl: "https://axion-ia.com/un-a-un",
     verifiedAt: "2026-08-11",
     verticales: ["un_a_un"],
@@ -39,7 +39,7 @@ export const KB_UN_A_UN: readonly KbFact[] = [
   {
     id: "ua-003",
     text: "Le coaching régulier 1-to-1 Axion-IA.com s'inscrit dans un contrat de 6, 12 ou 24 mois — une session par mois ou tous les deux mois, pour une montée en compétences progressive et une intégration durable des pratiques IA dans le quotidien du dirigeant.",
-    source: "Axion-IA — Programme Un-à-un 2026",
+    source: "Axion-IA.com — Programme Un-à-un 2026",
     sourceUrl: "https://axion-ia.com/un-a-un",
     verifiedAt: "2026-08-11",
     verticales: ["un_a_un"],
@@ -48,7 +48,7 @@ export const KB_UN_A_UN: readonly KbFact[] = [
   {
     id: "ua-004",
     text: "Chaque accompagnement 1-to-1 débute par un échange gratuit avec une personne de l'équipe : cartographie des tâches du poste, identification des cas d'usage IA à ROI rapide et calibrage de la journée sur le poste réel de la personne accompagnée.",
-    source: "Axion-IA — Programme Un-à-un 2026",
+    source: "Axion-IA.com — Programme Un-à-un 2026",
     sourceUrl: "https://axion-ia.com/appel",
     verifiedAt: "2026-08-11",
     verticales: ["un_a_un"],
@@ -57,17 +57,17 @@ export const KB_UN_A_UN: readonly KbFact[] = [
   // ── Profils bénéficiaires ─────────────────────────────────────────────────
   {
     id: "ua-005",
-    text: "Les profils qui bénéficient le plus du coaching 1-to-1 Axion-IA.com sont les dirigeants de PME en phase de transformation digitale.",
-    source: "Axion-IA — Retours programme Un-à-un 2026",
+    text: "Le coaching individuel d'Axion-IA.com aide le dirigeant dont l'entreprise grandit alors que tout passe encore par lui : il travaille sur ce qui peut avancer sans l'attendre.",
+    source: "Axion-IA.com — Programme Un-à-un 2026",
     sourceUrl: "https://axion-ia.com/un-a-un",
-    verifiedAt: "2026-05-01",
+    verifiedAt: "2026-12-29",
     verticales: ["un_a_un"],
     confidence: 0.88,
   },
   {
     id: "ua-006",
     text: "Le coaching 1-to-1 IA est également adapté aux directeurs fonctionnels (DAF, DRH, DSI, DAM) souhaitant maîtriser les outils IA spécifiques à leur périmètre : reporting financier IA, recrutement augmenté, cybersécurité IA.",
-    source: "Axion-IA — Programme Un-à-un 2026",
+    source: "Axion-IA.com — Programme Un-à-un 2026",
     sourceUrl: "https://axion-ia.com/un-a-un",
     verifiedAt: "2026-05-01",
     verticales: ["un_a_un"],
@@ -78,7 +78,7 @@ export const KB_UN_A_UN: readonly KbFact[] = [
     id: "ua-007",
     // R7 (08/11/2026) : plus aucun prix public hors Journée IA — sur devis.
     text: "La journée 1-to-1 Axion-IA.com, pour un collaborateur clé ou pour un dirigeant, est sur devis — 1 journée complète calibrée sur le poste réel, supports personnalisés inclus.",
-    source: "Axion-IA — Catalogue des offres 2026",
+    source: "Axion-IA.com — Catalogue des offres 2026",
     sourceUrl: "https://axion-ia.com/un-a-un",
     verifiedAt: "2026-08-11",
     verticales: ["un_a_un"],
@@ -87,7 +87,7 @@ export const KB_UN_A_UN: readonly KbFact[] = [
   {
     id: "ua-008",
     text: "Le coaching régulier 1-to-1 Axion-IA.com est sur devis (contrat 6, 12 ou 24 mois, 1 session/mois ou tous les 2 mois) — format recommandé pour une transformation profonde et l'accompagnement d'un projet IA stratégique dans la durée.",
-    source: "Axion-IA — Catalogue des offres 2026",
+    source: "Axion-IA.com — Catalogue des offres 2026",
     sourceUrl: "https://axion-ia.com/un-a-un",
     verifiedAt: "2026-08-11",
     verticales: ["un_a_un"],
@@ -102,7 +102,7 @@ export const KB_UN_A_UN: readonly KbFact[] = [
     // auto-publiée. Réécrit en énoncé qualitatif, sans chiffre de résultat ni
     // référence aux avis clients (retirés le 2026-10-09).
     text: "Le coaching régulier 1-to-1 Axion-IA.com (contrat de 6, 12 ou 24 mois) vise la mise en production d'un premier cas d'usage IA dans l'organisation du dirigeant accompagné.",
-    source: "Axion-IA — Bilan programme Un-à-un 2026",
+    source: "Axion-IA.com — Programme Un-à-un 2026",
     sourceUrl: "https://axion-ia.com/un-a-un",
     verifiedAt: "2026-05-01",
     verticales: ["un_a_un"],
@@ -116,10 +116,10 @@ export const KB_UN_A_UN: readonly KbFact[] = [
     // alimentent le grounding des articles générés ET le chatbot public —
     // l'allégation y devient auto-publiée. Reformulé sur ce qui est réellement
     // vérifiable : la méthode, pas un résultat inventé.
-    text: "Le coaching 1-to-1 Axion-IA.com porte sur les tâches où un dirigeant passe le plus de temps sans valeur ajoutée : synthèse, reporting et préparation de décision. Le gain se constate poste par poste, il n'est pas garanti à l'avance.",
-    source: "Axion-IA — Bilan programme Un-à-un 2026",
+    text: "Le coaching 1-to-1 Axion-IA.com porte sur les tâches où un dirigeant passe le plus de temps sans valeur ajoutée : synthèse, reporting et préparation de décision. Le gain se constate poste par poste.",
+    source: "Axion-IA.com — Programme Un-à-un 2026",
     sourceUrl: "https://axion-ia.com/un-a-un",
-    verifiedAt: "2026-05-01",
+    verifiedAt: "2026-12-29",
     verticales: ["un_a_un"],
     confidence: 0.82,
   },
@@ -137,7 +137,7 @@ export const KB_UN_A_UN: readonly KbFact[] = [
   {
     id: "ua-013",
     text: "Le coaching 1-to-1 Axion-IA.com aborde 5 domaines clés : (1) productivité personnelle du dirigeant, (2) aide à la décision IA, (3) communication augmentée, (4) veille stratégique automatisée, (5) pilotage de projets IA internes.",
-    source: "Axion-IA — Programme Un-à-un 2026",
+    source: "Axion-IA.com — Programme Un-à-un 2026",
     sourceUrl: "https://axion-ia.com/un-a-un",
     verifiedAt: "2026-05-01",
     verticales: ["un_a_un"],
@@ -146,7 +146,7 @@ export const KB_UN_A_UN: readonly KbFact[] = [
   {
     id: "ua-014",
     text: "Chaque session de coaching régulier 1-to-1 Axion-IA.com se structure en 3 temps : bilan de la période écoulée, travail pratique sur un cas réel du poste du coaché, puis plan d'action et objectifs jusqu'à la session suivante (mensuelle ou bimestrielle).",
-    source: "Axion-IA — Méthode coaching Un-à-un v1.2",
+    source: "Axion-IA.com — Méthode coaching Un-à-un v1.2",
     sourceUrl: "https://axion-ia.com/un-a-un",
     verifiedAt: "2026-08-11",
     verticales: ["un_a_un"],
@@ -155,7 +155,7 @@ export const KB_UN_A_UN: readonly KbFact[] = [
   {
     id: "ua-015",
     text: "Le coaching 1-to-1 intègre la maîtrise de Claude (Anthropic) pour la synthèse de documents stratégiques et la préparation de décisions complexes — outil privilégié pour les textes longs et l'analyse de données.",
-    source: "Axion-IA — Programme Un-à-un 2026",
+    source: "Axion-IA.com — Programme Un-à-un 2026",
     sourceUrl: "https://axion-ia.com/un-a-un",
     verifiedAt: "2026-05-01",
     verticales: ["un_a_un"],
@@ -165,7 +165,7 @@ export const KB_UN_A_UN: readonly KbFact[] = [
   {
     id: "ua-016",
     text: "Le coaching 1-to-1 Axion-IA.com est soumis à un accord de confidentialité strict (NDA) — aucune information partagée par le dirigeant ne peut être utilisée à d'autres fins ni divulguée à des tiers.",
-    source: "Axion-IA — CGV et NDA coaching 2026",
+    source: "Axion-IA.com — CGV et NDA coaching 2026",
     sourceUrl: "https://axion-ia.com/un-a-un",
     verifiedAt: "2026-05-01",
     verticales: ["un_a_un"],
@@ -184,7 +184,7 @@ export const KB_UN_A_UN: readonly KbFact[] = [
   {
     id: "ua-018",
     text: "Le coaching 1-to-1 Axion-IA.com est disponible en 3 formats : dans vos locaux (partout en France), en visioconférence (Zoom/Teams, enregistrement optionnel), ou hybride selon la semaine.",
-    source: "Axion-IA — Programme Un-à-un 2026",
+    source: "Axion-IA.com — Programme Un-à-un 2026",
     sourceUrl: "https://axion-ia.com/un-a-un",
     verifiedAt: "2026-05-01",
     verticales: ["un_a_un"],
@@ -193,7 +193,7 @@ export const KB_UN_A_UN: readonly KbFact[] = [
   {
     id: "ua-019",
     text: "Un espace de travail partagé (Notion ou Obsidian) est créé pour chaque coaché Axion-IA.com — centralisant les comptes rendus de séances, les prompts testés, les ressources recommandées et les OKRs du programme.",
-    source: "Axion-IA — Programme Un-à-un 2026",
+    source: "Axion-IA.com — Programme Un-à-un 2026",
     sourceUrl: "https://axion-ia.com/un-a-un",
     verifiedAt: "2026-05-01",
     verticales: ["un_a_un"],
@@ -209,7 +209,7 @@ export const KB_UN_A_UN: readonly KbFact[] = [
     // l'allégation y devient auto-publiée. Reformulé sur ce qui est réellement
     // vérifiable : la méthode, pas un résultat inventé.
     text: "Un dirigeant accompagné en coaching 1-to-1 IA devient un vecteur de diffusion des pratiques dans son organisation : l'exemplarité du dirigeant est l'un des leviers d'adoption les plus cités par les équipes.",
-    source: "Axion-IA — Étude d'impact programme Un-à-un 2026",
+    source: "Axion-IA.com — Programme Un-à-un 2026",
     sourceUrl: "https://axion-ia.com/un-a-un",
     verifiedAt: "2026-05-01",
     verticales: ["un_a_un"],
@@ -219,7 +219,7 @@ export const KB_UN_A_UN: readonly KbFact[] = [
   {
     id: "ua-022",
     text: "Le coaching 1-to-1 Axion-IA.com se distingue du coaching exécutif traditionnel par son ancrage opérationnel : chaque séance produit un livrable concret (prompt, workflow, tableau de bord) utilisable dès le lendemain.",
-    source: "Axion-IA — Programme Un-à-un 2026",
+    source: "Axion-IA.com — Programme Un-à-un 2026",
     sourceUrl: "https://axion-ia.com/un-a-un",
     verifiedAt: "2026-05-01",
     verticales: ["un_a_un"],
@@ -228,7 +228,7 @@ export const KB_UN_A_UN: readonly KbFact[] = [
   {
     id: "ua-023",
     text: "Le 1-to-1 Axion-IA.com s'adresse aussi bien au dirigeant (structurer l'entreprise, chiffrer les gains IA) qu'à un collaborateur clé (monter en compétence sur ses propres cas) — deux journées distinctes qui peuvent se combiner pour aligner la vision stratégique et l'exécution opérationnelle.",
-    source: "Axion-IA — Programme Un-à-un 2026",
+    source: "Axion-IA.com — Programme Un-à-un 2026",
     sourceUrl: "https://axion-ia.com/un-a-un",
     verifiedAt: "2026-08-11",
     verticales: ["un_a_un"],
@@ -238,7 +238,7 @@ export const KB_UN_A_UN: readonly KbFact[] = [
   {
     id: "ua-027",
     text: "Chaque programme 1-to-1 Axion-IA.com se clôt par une « Feuille de route IA 12 mois » personnalisée : liste priorisée des projets IA à lancer, KPIs associés, budget indicatif et plan de montée en compétences des équipes.",
-    source: "Axion-IA — Programme Un-à-un 2026",
+    source: "Axion-IA.com — Programme Un-à-un 2026",
     sourceUrl: "https://axion-ia.com/un-a-un",
     verifiedAt: "2026-05-01",
     verticales: ["un_a_un"],
@@ -247,7 +247,7 @@ export const KB_UN_A_UN: readonly KbFact[] = [
   {
     id: "ua-028",
     text: "Pour un cadrage rapide avant une décision IA critique (choix d'outil, lancement de projet, réponse à un appel d'offres IA), Axion-IA.com propose un échange gratuit sur rendez-vous — la journée 1-to-1 dirigeant prend ensuite le relais pour structurer la décision en profondeur.",
-    source: "Axion-IA — Programme Un-à-un 2026",
+    source: "Axion-IA.com — Programme Un-à-un 2026",
     sourceUrl: "https://axion-ia.com/appel",
     verifiedAt: "2026-08-11",
     verticales: ["un_a_un"],
@@ -260,7 +260,7 @@ export const KB_UN_A_UN: readonly KbFact[] = [
   {
     id: "ua-038",
     text: "L'approche GROW (Goal, Reality, Options, Will) adaptée à l'IA est utilisée par Axion-IA.com pour structurer les séances de coaching dirigeant : définir l'objectif IA, analyser la situation actuelle, explorer les options technologiques, et engager sur un plan d'action concret.",
-    source: "Axion-IA — Méthode coaching Un-à-un v1.2",
+    source: "Axion-IA.com — Méthode coaching Un-à-un v1.2",
     sourceUrl: "https://axion-ia.com/un-a-un",
     verifiedAt: "2026-05-22",
     verticales: ["un_a_un"],
@@ -270,7 +270,7 @@ export const KB_UN_A_UN: readonly KbFact[] = [
   {
     id: "ua-040",
     text: "Pour les dirigeants dont l'agenda ne permet pas de libérer plusieurs jours consécutifs pour une formation, le coaching régulier 1-to-1 (une session par mois ou tous les deux mois) offre le meilleur compromis entre profondeur d'apprentissage et contraintes opérationnelles.",
-    source: "Axion-IA — Étude comparée formats accompagnement IA 2026",
+    source: "Axion-IA.com — Programme Un-à-un 2026",
     sourceUrl: "https://axion-ia.com/un-a-un",
     verifiedAt: "2026-08-11",
     verticales: ["un_a_un"],
@@ -280,7 +280,7 @@ export const KB_UN_A_UN: readonly KbFact[] = [
   {
     id: "ua-041",
     text: "Le coaching régulier 1-to-1 Axion-IA.com inclut la construction d'outils IA personnels adaptés à l'activité du coaché — prompts, assistants et automatisations conçus pendant les sessions pour faire sauter les tâches répétitives et alléger la charge mentale.",
-    source: "Axion-IA — Programme Un-à-un 2026",
+    source: "Axion-IA.com — Programme Un-à-un 2026",
     sourceUrl: "https://axion-ia.com/un-a-un",
     verifiedAt: "2026-08-11",
     verticales: ["un_a_un"],
@@ -291,7 +291,7 @@ export const KB_UN_A_UN: readonly KbFact[] = [
   {
     id: "ua-046",
     text: "Axion-IA.com accompagne les dirigeants dans la définition de leur stratégie IA à 18 mois : priorisation des cas d'usage, modèle de gouvernance, budget et ressources humaines nécessaires — livrée sous forme d'un plan stratégique IA en 20 à 30 pages.",
-    source: "Axion-IA — Programme Un-à-un 2026",
+    source: "Axion-IA.com — Programme Un-à-un 2026",
     sourceUrl: "https://axion-ia.com/un-a-un",
     verifiedAt: "2026-05-22",
     verticales: ["un_a_un"],
@@ -300,7 +300,7 @@ export const KB_UN_A_UN: readonly KbFact[] = [
   {
     id: "ua-047",
     text: "Le coaching IA dirigeant Axion-IA.com inclut un module dédié à la communication interne sur l'IA : comment présenter la stratégie IA aux équipes, gérer les craintes de remplacement, et créer une culture d'innovation collaborative autour de l'IA.",
-    source: "Axion-IA — Module communication IA interne v1.1",
+    source: "Axion-IA.com — Module communication IA interne v1.1",
     sourceUrl: "https://axion-ia.com/un-a-un",
     verifiedAt: "2026-05-22",
     verticales: ["un_a_un"],
@@ -310,7 +310,7 @@ export const KB_UN_A_UN: readonly KbFact[] = [
   {
     id: "ua-049",
     text: "Les sessions de coaching 1-to-1 Axion-IA.com n'utilisent aucun outil IA pour traiter les informations confidentielles partagées par le coaché — rien de confidentiel ne part sans votre accord.",
-    source: "Axion-IA — Politique confidentialité coaching IA 2026",
+    source: "Axion-IA.com — Politique confidentialité coaching IA 2026",
     sourceUrl: "https://axion-ia.com/un-a-un",
     verifiedAt: "2026-05-22",
     verticales: ["un_a_un"],
@@ -325,7 +325,7 @@ export const KB_UN_A_UN: readonly KbFact[] = [
     // auto-publiée. Réécrit en énoncé qualitatif, sans chiffre de résultat ni
     // référence aux avis clients (retirés le 2026-10-09).
     text: "L'adoption de l'IA par le dirigeant produit un effet d'entraînement sur son comité de direction : le coaching 1-to-1 prévoit explicitement la transmission des pratiques aux managers de niveau N-1.",
-    source: "Axion-IA — Étude d'impact programme Un-à-un 2026",
+    source: "Axion-IA.com — Programme Un-à-un 2026",
     sourceUrl: "https://axion-ia.com/un-a-un",
     verifiedAt: "2026-05-22",
     verticales: ["un_a_un"],
@@ -335,7 +335,7 @@ export const KB_UN_A_UN: readonly KbFact[] = [
   {
     id: "ua-052",
     text: "Le coaching 1-to-1 Axion-IA.com inclut un module « Décisions IA augmentées » : utilisation de ChatGPT et Claude pour structurer des arbres de décision complexes, simuler des scénarios stratégiques et identifier les angles morts d'une réflexion.",
-    source: "Axion-IA — Module aide à la décision IA v1.3",
+    source: "Axion-IA.com — Module aide à la décision IA v1.3",
     sourceUrl: "https://axion-ia.com/un-a-un",
     verifiedAt: "2026-05-22",
     verticales: ["un_a_un"],
@@ -344,7 +344,7 @@ export const KB_UN_A_UN: readonly KbFact[] = [
   {
     id: "ua-053",
     text: "Axion-IA.com coache les dirigeants sur la pratique du « red teaming IA » — utiliser un LLM comme avocat du diable pour challenger ses propres décisions stratégiques avant de les soumettre au conseil d'administration.",
-    source: "Axion-IA — Méthode coaching Un-à-un v1.2",
+    source: "Axion-IA.com — Méthode coaching Un-à-un v1.2",
     sourceUrl: "https://axion-ia.com/un-a-un",
     verifiedAt: "2026-05-22",
     verticales: ["un_a_un"],
@@ -353,10 +353,10 @@ export const KB_UN_A_UN: readonly KbFact[] = [
   // ── Tendances coaching exécutif IA 2025-2026 ─────────────────────────────
   {
     id: "ua-055",
-    text: "Axion-IA.com inclut dans ses programmes de coaching dirigeant un module « Gestion du changement IA » : comprendre les résistances des équipes, communiquer sur les bénéfices IA sans créer d'anxiété, et engager les sceptiques via des quick wins visibles.",
-    source: "Axion-IA — Module gestion du changement IA v1.0",
+    text: "Axion-IA.com inclut dans ses programmes de coaching dirigeant un module « Gestion du changement IA » : comprendre les résistances des équipes, communiquer sur les bénéfices de l'IA sans créer d'anxiété, et convaincre les sceptiques par de premiers résultats concrets.",
+    source: "Axion-IA.com — Module gestion du changement IA v1.0",
     sourceUrl: "https://axion-ia.com/un-a-un",
-    verifiedAt: "2026-05-22",
+    verifiedAt: "2026-12-29",
     verticales: ["un_a_un"],
     confidence: 0.94,
   },
@@ -364,7 +364,7 @@ export const KB_UN_A_UN: readonly KbFact[] = [
   {
     id: "ua-056",
     text: "La séance de clôture du programme Axion-IA.com 1-to-1 produit 3 livrables : (1) bilan des compétences IA acquises vs objectifs initiaux, (2) feuille de route IA 12 mois, (3) kit de veille autonome (newsletters, podcasts, outils de monitoring IA).",
-    source: "Axion-IA — Protocole séance de clôture 1-to-1 v1.1",
+    source: "Axion-IA.com — Protocole séance de clôture 1-to-1 v1.1",
     sourceUrl: "https://axion-ia.com/un-a-un",
     verifiedAt: "2026-05-22",
     verticales: ["un_a_un"],
@@ -379,7 +379,7 @@ export const KB_UN_A_UN: readonly KbFact[] = [
     // auto-publiée. Réécrit en énoncé qualitatif, sans chiffre de résultat ni
     // référence aux avis clients (retirés le 2026-10-09).
     text: "Le programme 1-to-1 Axion-IA.com vise l'autonomie du dirigeant sur un socle d'outils IA utilisés de façon hebdomadaire dans son travail quotidien.",
-    source: "Axion-IA — Mesure d'impact pré/post programme Un-à-un 2026",
+    source: "Axion-IA.com — Programme Un-à-un 2026",
     sourceUrl: "https://axion-ia.com/un-a-un",
     verifiedAt: "2026-05-22",
     verticales: ["un_a_un"],
@@ -388,7 +388,7 @@ export const KB_UN_A_UN: readonly KbFact[] = [
   {
     id: "ua-060",
     text: "Le format 1-to-1 Axion-IA.com s'adapte aux fondateurs de startups early-stage (Seed à Série A) : journée intensive pour intégrer l'IA au product roadmap et crédibiliser le discours IA, puis coaching régulier (contrat 6 à 24 mois) pour accompagner l'exécution dans la durée.",
-    source: "Axion-IA — Programme Un-à-un 2026",
+    source: "Axion-IA.com — Programme Un-à-un 2026",
     sourceUrl: "https://axion-ia.com/un-a-un",
     verifiedAt: "2026-08-11",
     verticales: ["un_a_un"],
