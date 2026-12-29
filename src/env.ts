@@ -169,6 +169,8 @@ export const env = createEnv({
     // ÉTEINT ; seule « true » allume. Texte libre : une valeur mal saisie ne fait jamais planter.
     APPORTEUR_MES_COMMISSIONS_ENABLED: z.string().optional(),
     // Challenges d'apporteurs (invitation libre) : absents = éteints, valeur exacte "true".
+    // Nouveau dessin de la console apporteurs (lot 6-H1) : absent = éteint, valeur exacte "true".
+    APPORTEUR_CONSOLE_DESSIN_ENABLED: z.string().optional(),
     APPORTEUR_CHALLENGES_CONSOLE_ENABLED: z.string().optional(),
     APPORTEUR_CHALLENGES_ESPACE_ENABLED: z.string().optional(),
     // Constat des primes de challenge (worker, étape « challenges-constat ») : absent = éteint, valeur exacte "true".
@@ -990,6 +992,7 @@ export const env = createEnv({
     APPORTEURS_VALIDATION_RDV: process.env.APPORTEURS_VALIDATION_RDV,
     APPORTEURS_LIEN_RESERVATION_ENABLED: process.env.APPORTEURS_LIEN_RESERVATION_ENABLED,
     APPORTEUR_MES_COMMISSIONS_ENABLED: process.env.APPORTEUR_MES_COMMISSIONS_ENABLED,
+    APPORTEUR_CONSOLE_DESSIN_ENABLED: process.env.APPORTEUR_CONSOLE_DESSIN_ENABLED,
     APPORTEUR_CHALLENGES_CONSOLE_ENABLED: process.env.APPORTEUR_CHALLENGES_CONSOLE_ENABLED,
     APPORTEUR_CHALLENGES_ESPACE_ENABLED: process.env.APPORTEUR_CHALLENGES_ESPACE_ENABLED,
     APPORTEUR_CHALLENGES_PRIMES_ENABLED: process.env.APPORTEUR_CHALLENGES_PRIMES_ENABLED,
