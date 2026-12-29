@@ -800,3 +800,62 @@ header.h-14[class*="bg-mocha"] > :last-child {
   min-width: 48px;
   min-height: 48px;
 }
+
+/*
+ * NOUVEL espace : les pages qui gardent leurs textes et leurs gestes (avenants, signature, accès, règlements),
+ * habillées au style B sous `[data-page-b]`. Aucun mot ne change ; l'espace actuel n'a pas cette marque.
+ */
+[data-cadre-v10] [data-page-b-tete] em[data-accent] {
+  font-family: "Fraunces accent", var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  color: var(--color-pep-safran);
+}
+[data-cadre-v10] [data-page-b-tete] .sb-titre-page {
+  font-size: clamp(1.625rem, 1.611rem + 0.571vw, 2.125rem);
+}
+[data-cadre-v10] [data-page-b] {
+  font-size: 1.125rem;
+}
+[data-cadre-v10] [data-page-b] .text-xs,
+[data-cadre-v10] [data-page-b] .text-sm,
+[data-cadre-v10] [data-page-b] .text-base,
+[data-cadre-v10] [data-page-b] [class*="text-[1"]:not([class*="text-[18"]) {
+  font-size: 1.125rem;
+  line-height: 1.55;
+}
+[data-cadre-v10] [data-page-b] :is(h1, h2, h3) {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  font-variation-settings: "wght" 800;
+  letter-spacing: -0.025em;
+  overflow-wrap: break-word;
+}
+[data-cadre-v10] [data-page-b] h1 {
+  font-size: clamp(1.625rem, 1.611rem + 0.571vw, 2.125rem);
+  line-height: 1.1;
+}
+[data-cadre-v10] [data-page-b] :is(.rounded-2xl, .rounded-3xl) {
+  border-radius: var(--sb-rayon);
+}
+/* Les boutons : en pilule, à portée de doigt. */
+[data-cadre-v10] [data-page-b] :is(a, button).inline-flex[class*="rounded-"] {
+  border-radius: var(--radius-full, 9999px);
+  min-height: 56px;
+}
+[data-cadre-v10] [data-page-b] :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+  font-size: 1.125rem;
+}
+[data-cadre-v10] [data-page-b] :is(input[type="checkbox"], input[type="radio"]) {
+  width: 1.5rem;
+  height: 1.5rem;
+  flex-shrink: 0;
+}
+[data-cadre-v10] [data-page-b] table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+[data-cadre-v10] [data-page-b] :is(dd, dt, p, li, label, a) {
+  overflow-wrap: break-word;
+}

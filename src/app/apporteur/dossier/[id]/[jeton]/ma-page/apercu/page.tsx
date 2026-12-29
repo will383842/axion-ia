@@ -14,12 +14,14 @@ import { paletteDe } from "@/lib/equipe/palette";
 import { redirect } from "next/navigation";
 
 import { maPageV2Active } from "@/features/apporteurs-reseau/interrupteur-ma-page-v2";
+import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { lireApercu } from "@/features/apporteurs-reseau/page-equipe-apercu";
 import { pageEquipeDemandable } from "@/features/apporteurs-reseau/page-equipe-lecture";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 
+import { CorpsB } from "../../_v10/CorpsB";
 import { Coquille, EcranInvalide } from "../../Coquille";
 import { validerApercuAction } from "../actions-v2";
 import { TEXTES_MA_PAGE_V2 as T } from "../textes-v2";
@@ -78,28 +80,30 @@ export default async function ApercuMaPage({
 
   return (
     <main className="w-full" data-apercu-plein-ecran>
-      <div className="mx-auto flex w-full max-w-[1100px] flex-wrap items-center gap-3 px-4 py-4">
-        <p
-          role="status"
-          className="bg-sand min-w-0 flex-1 rounded-xl p-3 text-[17px] font-bold"
-          data-bandeau-apercu
-        >
-          {T.bandeauApercu}
-        </p>
-        <nav aria-label={T.vueChoix} className="flex gap-2">
-          {bascules.map((b) => (
-            <a
-              key={b.cle}
-              href={b.href}
-              aria-current={b.actif ? "page" : undefined}
-              data-vue={b.cle}
-              className={`${BASCULE} ${b.actif ? "border-terracotta bg-terracotta text-white" : "border-border text-fg"}`}
-            >
-              {b.texte}
-            </a>
-          ))}
-        </nav>
-      </div>
+      <CorpsB v10={espaceV10Pour(dossier.id)} seul>
+        <div className="mx-auto flex w-full max-w-[1100px] flex-wrap items-center gap-3 px-4 py-4">
+          <p
+            role="status"
+            className="bg-sand min-w-0 flex-1 rounded-xl p-3 text-[17px] font-bold"
+            data-bandeau-apercu
+          >
+            {T.bandeauApercu}
+          </p>
+          <nav aria-label={T.vueChoix} className="flex gap-2">
+            {bascules.map((b) => (
+              <a
+                key={b.cle}
+                href={b.href}
+                aria-current={b.actif ? "page" : undefined}
+                data-vue={b.cle}
+                className={`${BASCULE} ${b.actif ? "border-terracotta bg-terracotta text-white" : "border-border text-fg"}`}
+              >
+                {b.texte}
+              </a>
+            ))}
+          </nav>
+        </div>
+      </CorpsB>
 
       {mobile ? (
         <div className="flex justify-center px-4 py-6" data-cadre-telephone>
@@ -131,25 +135,27 @@ export default async function ApercuMaPage({
         </div>
       )}
 
-      <div className="mx-auto flex w-full max-w-[1100px] flex-col items-start gap-3 px-4 py-6">
-        {apercu.statut === "en_apercu" ? (
-          <form action={validerApercuAction}>
-            <input type="hidden" name="id" value={dossier.id} />
-            <input type="hidden" name="jeton" value={jeton} />
-            <button type="submit" className={BOUTON_PLEIN}>
-              {T.envoyer}
-            </button>
-          </form>
-        ) : null}
-        {apercu.statut === "en_apercu" ? (
-          <a href={`${base}/ma-page/corriger`} className={LIEN}>
-            {T.corriger}
+      <CorpsB v10={espaceV10Pour(dossier.id)} seul>
+        <div className="mx-auto flex w-full max-w-[1100px] flex-col items-start gap-3 px-4 py-6">
+          {apercu.statut === "en_apercu" ? (
+            <form action={validerApercuAction}>
+              <input type="hidden" name="id" value={dossier.id} />
+              <input type="hidden" name="jeton" value={jeton} />
+              <button type="submit" className={BOUTON_PLEIN}>
+                {T.envoyer}
+              </button>
+            </form>
+          ) : null}
+          {apercu.statut === "en_apercu" ? (
+            <a href={`${base}/ma-page/corriger`} className={LIEN}>
+              {T.corriger}
+            </a>
+          ) : null}
+          <a href={`${base}/ma-page`} className={LIEN}>
+            {T.revenir}
           </a>
-        ) : null}
-        <a href={`${base}/ma-page`} className={LIEN}>
-          {T.revenir}
-        </a>
-      </div>
+        </div>
+      </CorpsB>
     </main>
   );
 }

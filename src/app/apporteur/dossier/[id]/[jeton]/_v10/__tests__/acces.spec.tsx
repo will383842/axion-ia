@@ -137,11 +137,19 @@ describe("retrouver mon espace", () => {
   const rendre = async (p: Record<string, string> = {}) =>
     html(await RetrouverPage({ searchParams: Promise.resolve(p) }));
 
-  it("un seul rendu : l'interrupteur du nouvel espace ne change rien", async () => {
+  it("interrupteur du nouvel espace : style choisi, mêmes mots ; éteint, la page d'avant", async () => {
     const eteint = await rendre({ deconnecte: "1" });
     expect(eteint).toContain("text-[28px]");
+    expect(eteint).not.toContain("data-page-b");
     process.env.APPORTEUR_ESPACE_V10_ENABLED = "true";
-    expect(await rendre({ deconnecte: "1" })).toBe(eteint);
+    const allume = await rendre({ deconnecte: "1" });
+    expect(allume).toContain("data-page-b");
+    const mots = (h: string) =>
+      h
+        .replace(/<[^>]*>/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    expect(mots(allume)).toBe(mots(eteint));
   });
 });
 

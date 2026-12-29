@@ -7,6 +7,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
+import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import {
@@ -18,6 +19,7 @@ import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 
 import { Coquille, EcranInvalide } from "../../Coquille";
+import { CorpsB } from "../../_v10/CorpsB";
 import { EspaceCadre } from "../../EspaceCadre";
 import { FormulaireSurLeSite } from "./FormulaireSurLeSite";
 import { MessageApresAccord } from "./MessageApresAccord";
@@ -83,24 +85,26 @@ export default async function SurLeSite({ params, searchParams }: PageProps) {
       titre={T.titre}
       sousTitre={T.sousTitre}
     >
-      <MessageApresAccord ok={ok} slug={slug} />
-      {erreur ? (
-        <p role="alert" className="text-terracotta-deep mt-5 text-[17px] font-bold">
-          {erreur}
-        </p>
-      ) : null}
-      {proposable ? (
-        <div className="mt-5">
-          <FormulaireSurLeSite
-            id={dossier.id}
-            jeton={jeton}
-            departements={departementsProposes()}
-          />
-        </div>
-      ) : null}
-      <a href={base} className={`${LIEN} mt-4`}>
-        {T.retourEspace}
-      </a>
+      <CorpsB v10={espaceV10Pour(dossier.id)}>
+        <MessageApresAccord ok={ok} slug={slug} />
+        {erreur ? (
+          <p role="alert" className="text-terracotta-deep mt-5 text-[17px] font-bold">
+            {erreur}
+          </p>
+        ) : null}
+        {proposable ? (
+          <div className="mt-5">
+            <FormulaireSurLeSite
+              id={dossier.id}
+              jeton={jeton}
+              departements={departementsProposes()}
+            />
+          </div>
+        ) : null}
+        <a href={base} className={`${LIEN} mt-4`}>
+          {T.retourEspace}
+        </a>
+      </CorpsB>
     </EspaceCadre>
   );
 }

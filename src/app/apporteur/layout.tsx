@@ -65,7 +65,10 @@ function messageLienIntrouvable(): { titre: string; texte: string } {
 export default function ApporteurLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="fr" className={`${manrope.variable} ${fraunces.variable}`}>
-      <body className="bg-bg text-fg min-h-screen font-sans antialiased">
+      <body
+        className="bg-bg text-fg min-h-screen font-sans antialiased"
+        {...(espaceV10Actif() ? { "data-espace-v10": "" } : {})}
+      >
         {/* AVANT les pages : il doit être rendu même quand la page échoue. */}
         <MessageSansScript {...messageLienIntrouvable()} />
         {children}

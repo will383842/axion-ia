@@ -14,6 +14,7 @@ import {
 import { jourParis } from "@/features/apporteurs-reseau/autofacture-donnees";
 import { lireReglementChallenge } from "@/features/apporteurs-reseau/challenge-donnees";
 import { MENTION_SUSPENDU } from "@/features/apporteurs-reseau/challenge-encart";
+import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-espace";
 import { challengesPaliersActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-paliers";
@@ -21,6 +22,7 @@ import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature";
 import { prisma } from "@/lib/prisma";
 
+import { CorpsB } from "../../../_v10/CorpsB";
 import { Coquille } from "../../../Coquille";
 import { EspaceCadre } from "../../../EspaceCadre";
 import { accepterReglementAction } from "../../actions";
@@ -154,7 +156,7 @@ export default async function ReglementChallengePage({ params, searchParams }: P
   // Sans le menu de l'espace : ses pages sont fermées à un contrat fini.
   if (enLecture)
     return (
-      <Coquille>
+      <Coquille styleB={espaceV10Pour(dossier.id)}>
         <h1 className="font-serif text-[26px] font-medium">{vue.titre}</h1>
         {contenu}
       </Coquille>
@@ -168,7 +170,7 @@ export default async function ReglementChallengePage({ params, searchParams }: P
       prenom={dossier.prenom}
       titre={vue.titre}
     >
-      {contenu}
+      <CorpsB v10={espaceV10Pour(dossier.id)}>{contenu}</CorpsB>
     </EspaceCadre>
   );
 }

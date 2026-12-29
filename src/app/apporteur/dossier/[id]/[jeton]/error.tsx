@@ -8,8 +8,11 @@ import { Coquille } from "./Coquille";
 import { ADRESSE_CONTACT, TEXTES } from "./textes";
 
 export default function ErreurDossier({ retry }: { error: Error; retry: () => void }) {
+  // Composant client : la variable du nouvel espace est lue sur le repère posé par le serveur.
   return (
-    <Coquille>
+    <Coquille
+      styleB={typeof document !== "undefined" && document.body.hasAttribute("data-espace-v10")}
+    >
       <section
         aria-labelledby="erreur-titre"
         className="bg-paper bg-halo-warm shadow-card rounded-3xl p-6 sm:p-8"
