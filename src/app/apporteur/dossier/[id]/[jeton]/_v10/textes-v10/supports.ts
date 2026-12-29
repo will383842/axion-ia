@@ -9,6 +9,7 @@ import { MES_SUPPORTS } from "../../_vues/textes-mes-supports";
 
 export const TEXTES_SUPPORTS = {
   titre: "Mes supports",
+  bandeau: { titre: "Mes", accent: "supports" },
   intro: "Ce que vous remettez à vos clients, et ce qui est pour vous.",
   ancres: {
     pourMoi: "Pour moi",

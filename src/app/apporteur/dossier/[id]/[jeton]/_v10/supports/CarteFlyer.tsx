@@ -13,6 +13,7 @@ import { LienInerte } from "../../_vues/LienInerte";
 import { Bloc } from "../blocs/Bloc";
 import { Icone } from "../icones";
 import { TEXTES_SUPPORTS as T } from "../textes-v10/supports";
+import { PastilleVedette } from "./PastilleVedette";
 
 const PT_EN_MM = 25.4 / 72;
 const LIEN =
@@ -174,10 +175,7 @@ export function CarteFlyerVedette({
             className="h-auto w-32 shrink-0 rounded-xl"
           />
           <div className="min-w-0">
-            <p className="bg-mocha text-mocha-fg inline-flex items-center gap-2 rounded-full px-4 py-1 text-[18px] font-bold">
-              <Icone nom="etoile" taille={20} />
-              {T.vedette.titre}
-            </p>
+            <PastilleVedette />
             <h2 id="fiche-vedette" className="mt-2 text-[28px]! leading-tight font-extrabold">
               {flyer.titre}
             </h2>

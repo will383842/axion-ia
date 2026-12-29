@@ -93,31 +93,43 @@ export async function VuePourMesClientsV10({
 
   return (
     <div data-supports-v10="" data-onglets={onglets ? "" : undefined}>
-      <p className="mt-3 text-[18px] leading-relaxed">{T.intro}</p>
+      {/* Le bandeau mocha de la maquette jugée. Le `h1` reste celui du cadre, masqué à l'œil (feuille de style). */}
+      <div className="sb-bloc sb-tete" data-fond="encre">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <h2 aria-hidden="true" className="sb-titre-page">
+            {T.bandeau.titre} <em data-accent="">{T.bandeau.accent}</em>
+          </h2>
+          {estConsole(ctx) ? null : (
+            <form
+              method="get"
+              className="flex min-w-0 flex-1 basis-full gap-2 min-[900px]:max-w-md min-[900px]:basis-[24rem]"
+              role="search"
+            >
+              {accordCache ? <input type="hidden" name="accord" value={accordCache} /> : null}
+              <label htmlFor="q-pour-mes-clients" className="sr-only">
+                {T.recherche.libelle}
+              </label>
+              <input
+                id="q-pour-mes-clients"
+                name="q"
+                type="search"
+                defaultValue={recherche}
+                placeholder={T.recherche.exemple}
+                autoComplete="off"
+                className="border-border bg-paper text-fg min-h-[56px] min-w-0 flex-1 rounded-full border px-5 text-[18px]"
+              />
+              <button
+                type="submit"
+                className="bg-terracotta min-h-[56px] rounded-full px-6 text-[18px] font-bold text-white"
+              >
+                {T.recherche.bouton}
+              </button>
+            </form>
+          )}
+        </div>
+      </div>
 
-      {estConsole(ctx) ? null : (
-        <form method="get" className="mt-4 flex gap-2" role="search">
-          {accordCache ? <input type="hidden" name="accord" value={accordCache} /> : null}
-          <label htmlFor="q-pour-mes-clients" className="sr-only">
-            {T.recherche.libelle}
-          </label>
-          <input
-            id="q-pour-mes-clients"
-            name="q"
-            type="search"
-            defaultValue={recherche}
-            placeholder={T.recherche.exemple}
-            autoComplete="off"
-            className="border-border bg-paper min-h-[56px] min-w-0 flex-1 rounded-full border px-5 text-[18px]"
-          />
-          <button
-            type="submit"
-            className="bg-terracotta min-h-[56px] rounded-full px-6 text-[18px] font-bold text-white"
-          >
-            {T.recherche.bouton}
-          </button>
-        </form>
-      )}
+      <p className="mt-4 text-[18px] leading-relaxed">{T.intro}</p>
 
       <nav aria-label={T.titre} className="sb-onglets mt-4">
         {montreFiches ? (

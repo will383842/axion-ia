@@ -7,6 +7,7 @@ import { Icone } from "../icones";
 import { TEXTES_SUPPORTS as T } from "../textes-v10/supports";
 import { Miniature } from "./Miniature";
 import { LiensImprimeur } from "./LiensImprimeur";
+import { PastilleVedette } from "./PastilleVedette";
 
 /** La fiche la plus remise (Journée IA), en tête : aperçu, « Imprimer » direct vers le PDF, avis dessous. */
 export function CarteFicheVedette({
@@ -25,11 +26,8 @@ export function CarteFicheVedette({
             <Miniature fiche={fiche} prioritaire />
           </div>
           <div className="min-w-0">
-            <p className="bg-mocha text-mocha-fg inline-flex items-center gap-2 rounded-full px-4 py-1 text-[18px] font-bold">
-              <Icone nom="etoile" taille={20} />
-              {T.vedette.titre}
-            </p>
-            <h2 id="fiche-vedette" className="text-[28px]! leading-tight font-extrabold">
+            <PastilleVedette />
+            <h2 id="fiche-vedette" className="mt-2 text-[28px]! leading-tight font-extrabold">
               {fiche.titre}
             </h2>
             <p className="mt-1 text-[18px] leading-relaxed">{T.vedette.phrase}</p>
