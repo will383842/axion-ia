@@ -162,7 +162,7 @@ describe("Mon compte V10 : les cartes", () => {
     expect(t).toContain("le temps de notre relation et des obligations légales");
     const rgpd = t.slice(t.indexOf("Mes données personnelles"), t.indexOf("Documents remis"));
     expect(rgpd).not.toMatch(/6 mois|24 mois|5 ans/);
-    expect(html).toContain(`${BASE}/aide?sujet=autre`);
+    expect(html).toContain(`${BASE}/aide?sujet=donnees`);
     expect(t.indexOf("Mes données personnelles")).toBeLessThan(t.indexOf("Documents remis"));
   });
 

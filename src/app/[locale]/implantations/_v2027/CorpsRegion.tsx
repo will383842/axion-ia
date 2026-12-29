@@ -15,6 +15,7 @@ import { Titre } from "@/components/pages-2027/socle/Titre";
 import { REGIONS, getRegion } from "@/content/regions";
 import { getVillesByRegion } from "@/content/villes";
 import { villesPrincipalesIndexees } from "@/content/villes/principales-region";
+import { siegeJamaisEnTeteNiSeul } from "@/content/villes/villes-indexees";
 import {
   aVille,
   codeDepartement,
@@ -61,9 +62,9 @@ export function CorpsRegion2027({ slug }: { slug: string }) {
     const code = codeDepartement(v);
     parDepartement.set(code, [...(parDepartement.get(code) ?? []), v]);
   }
-  const groupes = [...parDepartement.entries()].sort(([a], [b]) =>
-    a.localeCompare(b, undefined, { numeric: true }),
-  );
+  const groupes = [...parDepartement.entries()]
+    .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))
+    .map(([code, liste]) => [code, siegeJamaisEnTeteNiSeul(liste, (v) => v.slug)] as const);
   const faq = faqRegion(region).map((f) => ({ q: f.question, r: f.answer }));
   const en = enRegion(region);
   const fil = [
@@ -227,7 +228,7 @@ export function CorpsRegion2027({ slug }: { slug: string }) {
 
           <CollaborateursProches regionSlug={region.slug} />
 
-          <Section etiquette="matin-titre">
+          <Section fond="encre" etiquette="matin-titre">
             <Titre
               niveau={2}
               id="matin-titre"
@@ -279,17 +280,15 @@ export function CorpsRegion2027({ slug }: { slug: string }) {
           </Section>
         </div>
 
-        <Section fond="mocha" etiquette="appel-titre" appelFinal>
-          <AppelFinal
-            titre={{
-              avant: `Une journée chez vous, ${en}\u00a0: `,
-              accent: "parlons-en",
-              apres: "\u00a0?",
-            }}
-            depuis={`region-${region.slug}-bas`}
-            titreId="appel-titre"
-          />
-        </Section>
+        <AppelFinal
+          titre={{
+            avant: `Une journée chez vous, ${en}\u00a0: `,
+            accent: "parlons-en",
+            apres: "\u00a0?",
+          }}
+          depuis={`region-${region.slug}-bas`}
+          titreId="appel-titre"
+        />
         <SignaturePageLocale className="p27-micro im-signature" />
       </div>
     </CadrePage2027>

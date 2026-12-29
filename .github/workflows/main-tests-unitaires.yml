@@ -38,7 +38,7 @@ jobs:
     name: Ce commit est-il déjà testé ?
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     permissions:
       actions: read
       contents: read
@@ -72,45 +72,61 @@ jobs:
           [ "${GITHUB_EVENT_NAME}" = "push" ] || exit 0
           arbre=$(timeout 30 gh api "${depot}/git/commits/${GITHUB_SHA}" --jq '.tree.sha') || arbre=""
           [[ "${arbre}" =~ ${hexa} ]] || { echo "Arbre du commit illisible : on teste."; exit 0; }
-          # Les PR de ce commit ne servent qu'à TROUVER des runs candidats ; la preuve est l'arbre.
-          tetes=$(timeout 30 gh api "${depot}/commits/${GITHUB_SHA}/pulls?per_page=3" --jq '.[].head.sha') || tetes=""
           journal=$(mktemp) || exit 0
-          for tete in ${tetes}; do
-            [[ "${tete}" =~ ${hexa} ]] || continue
-            runs=$(timeout 30 gh api "${depot}/actions/workflows/ci.yml/runs?head_sha=${tete}&event=pull_request&per_page=5" \
-              --jq '.workflow_runs[] | select(.status == "completed") | .id') || runs=""
-            for run in ${runs}; do
-              [[ "${run}" =~ ^[0-9]+$ ]] || continue
-              # Les cinq morceaux, réellement lancés (étape Vitest réussie), et le verdict vert.
-              jobs=$(timeout 30 gh api "${depot}/actions/runs/${run}/jobs?per_page=100" --jq '
-                ([.jobs[] | select(.conclusion == "success")
-                  | select(.name | test("^Gate A · couverture \\(morceau [1-5]/5\\)$"))
-                  | select(any(.steps[]?; .name == "Vitest (with coverage) — morceau" and .conclusion == "success"))]
-                 | unique_by(.name)) as $m
-                | if ($m | length) == 5 and any(.jobs[]; .name == "Gate A · couverture" and .conclusion == "success")
-                  then $m[].id else empty end') || jobs=""
-              [ -n "${jobs}" ] || continue
-              prouves=0
-              vu=""
-              for job in ${jobs}; do
-                # La CI d'une PR teste le commit de FUSION, que l'API des runs ne donne pas : on le lit
-                # dans le journal du checkout (PREMIER `git log -1`, avant tout code du dépôt).
-                # Par un fichier : dans un tube, l'échec ou le délai de `gh` passerait inaperçu.
-                timeout 30 gh api "${depot}/actions/jobs/${job}/logs" > "${journal}" 2>/dev/null || break
-                commit=$(tr -d '\r' < "${journal}" \
-                  | awk '/git log -1 --format=%H$/ { getline; print $2; exit }') || commit=""
-                [[ "${commit}" =~ ${hexa} ]] || break
-                if [ "${commit}" != "${vu}" ]; then
-                  teste=$(timeout 30 gh api "${depot}/git/commits/${commit}" --jq '.tree.sha') || teste=""
-                  [ "${teste}" = "${arbre}" ] || break
-                  vu="${commit}"
+          # À la fusion, GitHub met quelques secondes à dire que la CI de la PR est terminée (mesuré le
+          # 2026-12-29 : lu 14 s après sa fin, rien trouvé, puis tout trouvé). On relit donc deux fois,
+          # sauf réponse sûre. La raison du dernier essai est écrite dans le journal.
+          for essai in 1 2 3; do
+            raison="preuve incomplète"
+            sur=""
+            # Les PR de ce commit ne servent qu'à TROUVER des runs candidats ; la preuve est l'arbre.
+            tetes=$(timeout 30 gh api "${depot}/commits/${GITHUB_SHA}/pulls?per_page=3" --jq '.[].head.sha') || tetes=""
+            [ -n "${tetes}" ] || raison="aucune PR trouvée pour ce commit"
+            for tete in ${tetes}; do
+              [[ "${tete}" =~ ${hexa} ]] || continue
+              # Le statut du run n'est PAS lu : 98 s après sa fin, la liste ne le donnait pas encore terminé
+              # (mesuré le 2026-12-29, #5594). La preuve est faite des jobs et de l'arbre, plus bas.
+              runs=$(timeout 30 gh api "${depot}/actions/workflows/ci.yml/runs?head_sha=${tete}&event=pull_request&per_page=5" \
+                --jq '.workflow_runs[].id') || runs=""
+              [ -n "${runs}" ] || raison="aucune CI trouvée pour la tête ${tete}"
+              for run in ${runs}; do
+                [[ "${run}" =~ ^[0-9]+$ ]] || continue
+                # Les cinq morceaux, réellement lancés (étape Vitest réussie), et le verdict vert.
+                jobs=$(timeout 30 gh api "${depot}/actions/runs/${run}/jobs?per_page=100" --jq '
+                  ([.jobs[] | select(.conclusion == "success")
+                    | select(.name | test("^Gate A · couverture \\(morceau [1-5]/5\\)$"))
+                    | select(any(.steps[]?; .name == "Vitest (with coverage) — morceau" and .conclusion == "success"))]
+                   | unique_by(.name)) as $m
+                  | if ($m | length) == 5 and any(.jobs[]; .name == "Gate A · couverture" and .conclusion == "success")
+                    then $m[].id else empty end') || jobs=""
+                [ -n "${jobs}" ] || { raison="CI ${run} : cinq morceaux verts non constatés"; echo "${raison}"; continue; }
+                prouves=0
+                vu=""
+                for job in ${jobs}; do
+                  # La CI d'une PR teste le commit de FUSION, que l'API des runs ne donne pas : on le lit
+                  # dans le journal du checkout (PREMIER `git log -1`, avant tout code du dépôt).
+                  # Par un fichier : dans un tube, l'échec ou le délai de `gh` passerait inaperçu.
+                  timeout 30 gh api "${depot}/actions/jobs/${job}/logs" > "${journal}" 2>/dev/null || { raison="journal du job ${job} illisible"; break; }
+                  commit=$(tr -d '\r' < "${journal}" \
+                    | awk '/git log -1 --format=%H$/ { getline; print $2; exit }') || commit=""
+                  [[ "${commit}" =~ ${hexa} ]] || { raison="commit testé introuvable (job ${job})"; break; }
+                  if [ "${commit}" != "${vu}" ]; then
+                    teste=$(timeout 30 gh api "${depot}/git/commits/${commit}" --jq '.tree.sha') || teste=""
+                    [[ "${teste}" =~ ${hexa} ]] || { raison="arbre testé illisible (job ${job})"; break; }
+                    # Arbre lu et différent (main a avancé) : réponse sûre, réessayer ne sert à rien.
+                    [ "${teste}" = "${arbre}" ] || { sur="arbre différent (CI ${run})"; break; }
+                    vu="${commit}"
+                  fi
+                  prouves=$((prouves + 1))
+                done
+                if [ "${prouves}" -eq "$(wc -w <<< "${jobs}")" ]; then
+                  saute "Arbre ${arbre} déjà couvert vert (5 morceaux) : ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${run}"
                 fi
-                prouves=$((prouves + 1))
               done
-              if [ "${prouves}" -eq "$(wc -w <<< "${jobs}")" ]; then
-                saute "Arbre ${arbre} déjà couvert vert (5 morceaux) : ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${run}"
-              fi
             done
+            echo "Essai ${essai}/3 : ${sur:-${raison}}."
+            [ -z "${sur}" ] || break
+            [ "${essai}" -eq 3 ] || sleep "${PAUSE_RELECTURE_S:-30}"
           done
           echo "Aucune couverture verte prouvée sur l'arbre ${arbre} : on teste."
 

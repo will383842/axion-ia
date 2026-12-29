@@ -26,6 +26,9 @@ export const TEXTES_MA_PAGE_V2 = {
   enLigne: {
     titre: "Votre page web est en ligne.",
     qrAlt: "QR code de votre page",
+    copier: "Copier l'adresse",
+    copiee: "Adresse copiée",
+    partager: "Partager",
     qrSvg: "Télécharger le QR code (SVG)",
     qrPng: "Télécharger le QR code (image PNG)",
     qrLigne: "Ce QR code mène directement à votre page. Il ne compte rien et ne suit personne.",
@@ -156,6 +159,10 @@ export const TEXTES_MA_PAGE_V2 = {
   accordTexte:
     "Nous avons fait évoluer les pages et leur accord de publication. Vos réponses sont gardées. Quelques questions nouvelles complètent la page ; vous la voyez ensuite telle qu'elle sera publiée, avant de l'envoyer.",
   refusAnnuler: "Finalement, je souhaite créer ma page web",
+  erreurRetrait:
+    "Votre page n'a pas été retirée : un souci de notre côté. Réessayez dans quelques minutes.",
+  erreurChoix:
+    "Cela n'a pas été enregistré : un souci de notre côté. Réessayez dans quelques minutes.",
   erreurs: {
     prenom: "Indiquez votre prénom seulement, sans votre nom de famille.",
     presenteeComme: "Répondez « Une femme » ou « Un homme ».",

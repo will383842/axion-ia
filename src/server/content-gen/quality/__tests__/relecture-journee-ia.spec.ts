@@ -148,3 +148,19 @@ describe("statutApresJugeJourneeIA (boucle qualité, verdict « publish » du ju
     },
   );
 });
+
+describe("campagne Journée IA à titres : verrouillage de la relecture", () => {
+  const output = { title: "Comment organiser la journée dans vos locaux ?", bodyHtml: "<p>x</p>" };
+
+  it("la charge utile avec `offre` seule suffit", () => {
+    expect(exigeRelectureHumaine({ output, inputPayload: { offre: "Journée IA" } })).toBe(true);
+  });
+  it("le nom de campagne seul suffit", () => {
+    expect(
+      exigeRelectureHumaine({ output, campaignName: "Journée IA · Guides · janvier 2027" }),
+    ).toBe(true);
+  });
+  it("sans l'un ni l'autre : rien", () => {
+    expect(exigeRelectureHumaine({ output, inputPayload: {}, campaignName: "Autre" })).toBe(false);
+  });
+});

@@ -110,6 +110,8 @@ function formulaire(champs: Record<string, string | string[]> = {}): FormData {
     nombre: "20",
     rythme: "1",
     debut: DEBUT,
+    // Le récapitulatif envoie toujours le maximum affiché ; large par défaut.
+    maxAffiche: "999999999",
     jeton: `jeton-${++compteurJeton}-abcdefghijklmnop`,
     ...champs,
   };
@@ -412,6 +414,47 @@ describe("nouvelle campagne : dépense au-dessus du budget", () => {
     await destination(
       lancerNouvelleCampagne(formulaire({ confirmeDepense: "oui", montantsAffiches: vus })),
     );
+    expect(lancer).toHaveBeenCalledTimes(1);
+  });
+
+  const cher = () => ({ ...contexteParDefaut(), coutMaxParContenuUsd: 6 });
+
+  it.each([
+    ["avant le verrou", 0],
+    ["sous le verrou", 1],
+  ])(
+    "total plus élevé que celui affiché, sans avertissement (%s) : redemandé",
+    async (_n, avant) => {
+      contexte.mockReset();
+      for (let i = 0; i < avant; i += 1) contexte.mockImplementationOnce(contexteParDefaut);
+      contexte.mockImplementation(cher);
+      const vers = await destination(
+        lancerNouvelleCampagne(
+          formulaire({ confirmeDepense: "oui", montantsAffiches: montants(), maxAffiche: "60" }),
+        ),
+      );
+      expect(decode(vers)).toContain("Les chiffres ont changé");
+      expect(vers).toContain("recap=1");
+      expect(creer).not.toHaveBeenCalled();
+      expect(lancer).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([undefined, "", "Infinity", "1e9", "-5"])(
+    "maximum affiché %s : redemandé pour lancer, rien n'est créé",
+    async (max) => {
+      const f = formulaire({ confirmeDepense: "oui", montantsAffiches: montants() });
+      if (max === undefined) f.delete("maxAffiche");
+      else f.set("maxAffiche", max);
+      const vers = await destination(lancerNouvelleCampagne(f));
+      expect(decode(vers)).toContain("Les chiffres ont changé");
+      expect(vers).toContain("recap=1");
+      expect(creer).not.toHaveBeenCalled();
+    },
+  );
+
+  it("total affiché inchangé : lancé", async () => {
+    await destination(lancerNouvelleCampagne(formulaire({ maxAffiche: "60" })));
     expect(lancer).toHaveBeenCalledTimes(1);
   });
 

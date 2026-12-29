@@ -52,7 +52,10 @@ export function ListeDeclarations({
   declarations,
   contratDepuis2_8 = false,
   prenomApporteur = "",
+  peutDeclarer = false,
 }: {
+  /** Vrai dans l'espace de l'apporteur seulement : la console est en lecture seule. */
+  peutDeclarer?: boolean;
   /** Prénom de l'apporteur : signature des messages du lien de réservation. */
   prenomApporteur?: string;
   /**
@@ -80,6 +83,7 @@ export function ListeDeclarations({
     sansRealisation?: true;
     /** Lien personnel de réservation (calculé côté serveur, interrupteur allumé, déclaration réservée). */
     lienReservation?: string;
+    redeclarableJusquAu?: Date;
   }>;
 }) {
   return (
@@ -94,7 +98,7 @@ export function ListeDeclarations({
           {declarations.map((d) => (
             <li
               key={d.id}
-              className={`bg-paper border-border flex min-w-0 items-start justify-between gap-3 rounded-2xl border ${d.lienReservation ? "flex-wrap p-4" : "p-4"}`}
+              className={`bg-paper border-border flex min-w-0 items-start justify-between gap-3 rounded-2xl border ${d.lienReservation || d.redeclarableJusquAu ? "flex-wrap p-4" : "p-4"}`}
             >
               <div className="min-w-0">
                 <p className="text-[17px] font-bold break-words">{d.denomination}</p>
@@ -108,17 +112,34 @@ export function ListeDeclarations({
                 ) : null}
                 {d.horsGrille ? <p className="text-fg-soft text-[15px]">{T.horsGrille}</p> : null}
               </div>
-              <span
-                className={`${pastille(d.etat, d.joursRestants)} rounded-full px-3 py-1 text-[18px] font-bold`}
-              >
-                {texteEtatAvecReste(
-                  d.etat,
-                  d.jusquAu,
-                  d.joursRestants,
-                  dateCourte,
-                  d.rendezVousPris,
-                )}
-              </span>
+              {d.redeclarableJusquAu ? (
+                <div className="w-full basis-full">
+                  <p className="text-[18px] font-bold">
+                    {T.deNouveauDisponible(date(d.redeclarableJusquAu))}
+                  </p>
+                  {peutDeclarer ? (
+                    <a
+                      href="#declarer"
+                      className="text-terracotta-deep inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4"
+                    >
+                      {T.declarer}
+                      <span className="sr-only"> : {d.denomination}</span>
+                    </a>
+                  ) : null}
+                </div>
+              ) : (
+                <span
+                  className={`${pastille(d.etat, d.joursRestants)} rounded-full px-3 py-1 text-[18px] font-bold`}
+                >
+                  {texteEtatAvecReste(
+                    d.etat,
+                    d.jusquAu,
+                    d.joursRestants,
+                    dateCourte,
+                    d.rendezVousPris,
+                  )}
+                </span>
+              )}
               {d.lienReservation ? (
                 <div className="w-full basis-full">
                   <details className="mt-1">

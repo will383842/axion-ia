@@ -192,7 +192,7 @@ describe.skipIf(!jetable)("types de challenge à règle propre, sur Postgres ré
       case3: "oui",
       // La case d'annonce n'est à l'écran que pour un challenge qui s'annonce.
       ...(c.niveau === "annuel" || process.env["APPORTEUR_CHALLENGES_PALIERS_ENABLED"] !== "true"
-        ? { case5: "oui" }
+        ? { case6: "oui" }
         : {}),
     }))
       fd.set(k, v);

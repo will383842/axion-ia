@@ -118,14 +118,15 @@ const JAMAIS_CITE = tousLesCas().find(
 describe("hub des cas concrets", () => {
   it("éteint : ni bloc ni lien", () => {
     const html = hub();
-    expect(html).not.toContain("Partir de votre situation");
+    expect(html.replace(/<\/?em[^>]*>/g, "")).not.toContain("Partir de votre situation");
     expect(adresses(html)).toEqual([]);
   });
 
   it("allumé : toutes les situations ouvertes, une fois chacune, six visibles et les autres repliées", () => {
     h.situations = true;
     const html = hub();
-    expect(html).toContain("Partir de votre situation");
+    // Le dernier mot du titre porte l’accent (`<em>`) : la phrase est lue sans les balises.
+    expect(html.replace(/<\/?em[^>]*>/g, "")).toContain("Partir de votre situation");
     const liens = adresses(html);
     expect([...liens].sort()).toEqual(
       situationsOuvertes()

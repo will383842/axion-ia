@@ -7,6 +7,9 @@
 // tenu hors de ce dépôt, qui est PUBLIC). La décision B2 du 19/09 coupe cet
 // envoi.
 //
+// Révision du 28/12/2026 (ADR 0051 § m) : le CRM reçoit une fiche de suivi, envoyée par le worker
+// seulement. Le tunnel n'envoie toujours rien lui-même.
+//
 // Le test de `submitCommercialApplicationAction` prouve que l'action ne l'appelle
 // plus. Il ne dit rien du fichier voisin : une nouvelle action du tunnel (une
 // relance, une saisie manuelle, un bouton « transmettre ») pourrait rouvrir le
@@ -85,7 +88,7 @@ function sources(dossier: string): string[] {
   return trouves.filter((f) => !estUnTest(f));
 }
 
-describe("le dossier apporteur ne part pas au CRM (décision B2, 19/09)", () => {
+describe("le tunnel apporteur n'envoie rien lui-même au CRM (ADR 0051)", () => {
   it("la garde regarde bien quelque chose — sinon elle serait verte pour rien", () => {
     // Un renommage de dossier rendrait la liste vide, et la garde verte en
     // cessant de lire. On exige les deux fichiers qui portaient ou pourraient
@@ -114,7 +117,7 @@ describe("le dossier apporteur ne part pas au CRM (décision B2, 19/09)", () => 
     );
     expect(
       fautifs,
-      "ces fichiers rouvrent l'envoi au CRM coupé le 19/09 (décision B2, ADR 0051) :",
+      "ces fichiers envoient au CRM depuis le tunnel ; seul le worker le fait (ADR 0051 § m) :",
     ).toEqual([]);
   });
   // ── 2026-09-21 — la doctrine « jamais de NOT: » devient EXÉCUTABLE ───────

@@ -11,7 +11,12 @@ import { depotAutorise } from "@/features/apporteurs-reseau/dossier-ferme";
 import type { PieceVue } from "@/features/apporteurs-reseau/donnees";
 import { AIDE_PIECE, LIBELLE_PIECE, PIECES_VIGILANCE } from "@/features/apporteurs-reseau/regles";
 import { DUREE_COMPTABLE_ANS } from "@/features/apporteurs-reseau/purge-rgpd-regles";
-import { dateFrancaise, libelleMotif } from "@/features/apporteurs-reseau/signature-regles";
+import {
+  dateFrancaise,
+  libelleMotif,
+  piecesRefuseesApresSignature,
+} from "@/features/apporteurs-reseau/signature-regles";
+import { accesDemandesContactAllume } from "@/server/equipe/demandes/acces-collaborateur";
 
 import { lireVueEmail } from "../changement-email-lecture";
 import { DepotPiece } from "../DepotPiece";
@@ -21,8 +26,10 @@ import { CompteEtat } from "../_vues/CompteEtat";
 import { estConsole, type ContexteEspace } from "../_vues/contexte";
 import { LienInerte } from "../_vues/LienInerte";
 import { PieceEtat } from "../_vues/PieceEtat";
+import { ACCUEIL } from "../_vues/textes-accueil";
 import { Carte } from "./blocs/Carte";
 import { CarteAffichage, CarteCompte, CarteSecurite, LIEN } from "./compte/CartesCompte";
+import { lireAvenantsFacultatifs } from "./compte/lireAvenantsFacultatifs";
 import { lireAvenantsV10 } from "./compte/lireAvenantsV10";
 import { lireCompteV10 } from "./compte/lireCompteV10";
 import { TEXTES_COMPTE_V10 as T } from "./textes-v10/compte";
@@ -56,7 +63,12 @@ export async function VueMonCompteV10({
     enConsole,
     versionActive: avenant?.versionCible,
   });
-  const compte = await lireCompteV10(dossierId);
+  const facultatifs = await lireAvenantsFacultatifs(dossierId, espace);
+  const lu = await lireCompteV10(dossierId);
+  const comptePanne = lu === "panne";
+  const compte = lu === "panne" ? null : lu;
+  // AC-B10 : « Mes demandes de contact », seulement réglage allumé (éteint par défaut).
+  const demandesContact = !enConsole && (await accesDemandesContactAllume().catch(() => false));
   const vueEmail = await lireVueEmail(dossierId);
   const documents = documentsRemis({
     espace,
@@ -65,7 +77,12 @@ export async function VueMonCompteV10({
     livretDisponible: (await lireLivret()) !== null,
     versionSignee: avenants.versionSignee,
   }).filter((d) => d.cle !== "contrat");
-  const piecesOffertes = PIECES_VIGILANCE.filter((t) => depotAutorise(statut, t));
+  // Les attestations, plus l'identité ou la RC pro refusée après la signature.
+  const piecesOffertes = [
+    ...PIECES_VIGILANCE,
+    ...(statut === "signe" ? piecesRefuseesApresSignature(pieces) : []),
+  ].filter((t) => depotAutorise(statut, t));
+  const ribRefuse = pieces.some((p) => p.type === "rib" && p.statut === "a_retransmettre");
   const lien = (href: string, texte: string, nouvelOnglet = false) =>
     enConsole ? (
       <LienInerte texte={texte} />
@@ -108,7 +125,11 @@ export async function VueMonCompteV10({
         icone="coche"
         titre={T.avenants.titre}
         phrase={
-          propose ? T.avenants.propose : avenants.items.length ? T.avenants.liste : T.avenants.aucun
+          propose
+            ? T.avenants.propose
+            : avenants.items.length || facultatifs.length
+              ? T.avenants.liste
+              : T.avenants.aucun
         }
       >
         {propose?.href ? lien(propose.href, T.avenants.repondre) : null}
@@ -144,6 +165,21 @@ export async function VueMonCompteV10({
                     du {dateFrancaise(vue.contratEnVigueur.date)}.
                   </p>
                 ) : null}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {facultatifs.length ? (
+          <ul className="grid gap-4">
+            {facultatifs.map((a) => (
+              <li
+                key={a.cle}
+                data-avenant-facultatif={a.cle}
+                className="border-border grid gap-1 border-t pt-3"
+              >
+                <h3 className="text-fg text-[18px] font-bold">{a.titre}</h3>
+                <p className="text-fg-soft text-[18px]">{T.avenants.accepteLe(a.accepteLe)}</p>
+                {a.href ? lien(a.href, T.avenants.relire) : null}
               </li>
             ))}
           </ul>
@@ -189,6 +225,14 @@ export async function VueMonCompteV10({
         ) : null}
       </CarteCompte>
 
+      {ribRefuse ? (
+        <p className="text-[18px]">
+          <a href="#compte" className={LIEN}>
+            {ACCUEIL.ribRefuse}
+          </a>
+        </p>
+      ) : null}
+
       <div id="compte" className="scroll-mt-20">
         {compte ? (
           <Carte className="[&>section]:mt-0">
@@ -208,7 +252,7 @@ export async function VueMonCompteV10({
           <CarteCompte
             icone="compte"
             titre={T.compteBancaire.titre}
-            phrase={T.compteBancaire.absent}
+            phrase={comptePanne ? T.compteBancaire.panne : T.compteBancaire.absent}
           />
         )}
       </div>
@@ -251,7 +295,8 @@ export async function VueMonCompteV10({
             <li>{T.donnees.durees.autres}</li>
           </ul>
         </div>
-        {lien(`${espace}/aide?sujet=autre`, T.donnees.demander)}
+        {lien(`${espace}/aide?sujet=donnees`, T.donnees.demander)}
+        {demandesContact ? lien(`${espace}/ma-page/demandes-contact`, T.donnees.contacts) : null}
         {lien("/fr/politique-confidentialite", T.donnees.politique)}
       </CarteCompte>
 

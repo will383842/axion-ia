@@ -9,6 +9,7 @@ import { useState, useTransition } from "react";
 
 import {
   apercuReponseAction,
+  renvoyerReponseAction,
   repondreAction,
   type ApercuReponse,
   type EtatAction,
@@ -105,8 +106,23 @@ export function ReponsePresentation({
         return;
       }
       // La carte peut déjà avoir quitté la liste : le message part dans la zone de la page.
-      if (r.etat === "ok")
-        confirmation?.annoncer(entreprise ? `${entreprise} : ${r.message}` : r.message);
+      if (r.etat === "ok") {
+        const saisie = { id, reponse: choix, civilite, nomFamille, textes };
+        confirmation?.annoncer(
+          entreprise ? `${entreprise} : ${r.message}` : r.message,
+          r.aRenvoyer
+            ? {
+                libelle: "Renvoyer l'e-mail de réponse",
+                agir: async () => {
+                  const x = await appelSurEtat(() => renvoyerReponseAction(saisie));
+                  return "coupure" in x
+                    ? { ok: false, message: x.message }
+                    : { ok: x.etat === "ok", message: x.etat === "initial" ? "" : x.message };
+                },
+              }
+            : undefined,
+        );
+      }
       setRetour(r);
       setApercu(null);
     });
@@ -116,7 +132,14 @@ export function ReponsePresentation({
     // Avec la zone de la page, la carte n'affiche plus rien (pas de doublon).
     if (confirmation) return null;
     return (
-      <p role="status" className="text-[color:var(--color-admin-success)]">
+      <p
+        role="status"
+        className={
+          retour.aRenvoyer
+            ? "text-[color:var(--color-admin-warning)]"
+            : "text-[color:var(--color-admin-success)]"
+        }
+      >
         {retour.message}
       </p>
     );

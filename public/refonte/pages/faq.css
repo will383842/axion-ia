@@ -1054,7 +1054,7 @@
   text-underline-offset: 3px;
 }
 .p27 .fq-hero--brique .p27-h--1 {
-  font: 800 clamp(2.25rem, 0.9rem + 6.2vw, 4.75rem) / 1 var(--font-sans);
+  font: 800 var(--fs-h1) / 1 var(--font-sans);
   letter-spacing: -0.05em;
   max-width: 17ch;
   margin: 0;
@@ -2853,13 +2853,6 @@
 
 /* Fiche : seconde phrase de la réponse courte, sous le titre à l'ordinateur, dans « La suite » au téléphone */
 @media (max-width: 767px) {
-  .p27 .fq-hero--fiche .p27-h--1 {
-    font-size: clamp(2.25rem, 0.9rem + 6.2vw, 4.75rem);
-    line-height: 1;
-    letter-spacing: -0.05em;
-    max-width: 17ch;
-    text-wrap: balance;
-  }
   .p27 .fq-hero--fiche {
     padding-top: calc(var(--s-3, 24px) + 32px);
   }
@@ -2919,7 +2912,7 @@
 
 /* Fiche : titre, encadré « À retenir » et mention IA comme la maquette 24-faq */
 .p27 .fq-hero--fiche .p27-h--1 {
-  font-size: clamp(2.25rem, 0.9rem + 6.2vw, 4.75rem);
+  font-size: var(--fs-h1-long);
   line-height: 1;
   letter-spacing: -0.05em;
   max-width: 17ch;
@@ -3165,5 +3158,12 @@
 @media (max-width: 359px) {
   .p27 .fq-tuiles .fq-n {
     font-size: 3rem;
+  }
+}
+
+/* Titre : même nombre de lignes avant et après l'arrivée de la police (aucun décalage au chargement). */
+@media (min-width: 1024px) {
+  .p27 .fq-hero--brique .p27-h--1 {
+    min-height: 3lh;
   }
 }

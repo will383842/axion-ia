@@ -13,6 +13,7 @@
  * Sans JavaScript : « En bref » replié au téléphone (`<details>`), ouvert à l'ordinateur (`::details-content`) ;
  * « Voir les autres questions » = case à cocher + étiquette (CSS seul).
  */
+import { BandeauNuit } from "@/components/pages-2027/socle/BandeauNuit";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -147,9 +148,6 @@ function Carte({ p, i }: { p: Prestation; i: number }) {
   );
 }
 
-const NUIT_TELEPHONE = "/refonte/pages/accueil/visuels/dir-a/nuit-m.svg";
-const NUIT_ORDINATEUR = "/refonte/pages/accueil/visuels/dir-a/nuit-d.svg";
-
 export function CorpsTarifs2027() {
   const autres = Math.max(0, FAQ.length - 3);
   return (
@@ -282,43 +280,25 @@ export function CorpsTarifs2027() {
       </section>
 
       {/* 5. Appel final : scène de nuit de l'accueil, calendrier à droite (ordinateur) */}
-      <section className="nuit fin-c t-fin" id="appel-final" aria-labelledby="t-final">
-        <div className="in c-flex">
-          <div className="fc-t">
-            <h2 className="h2" id="t-final">
-              <Accent t={APPEL_FINAL.titre} />
-            </h2>
-            <div className="actions">
-              <BoutonAppel depuis="tarifs-fin" classe="btn-p p27-btn" fleche={<Fleche />} />
-              <Link className="l lien-f" href={`/fr${APPEL_FINAL.ecrire.href}`} prefetch={false}>
-                {APPEL_FINAL.ecrire.libelle}
-              </Link>
-            </div>
-          </div>
-          <div className="vis" aria-hidden="true">
-            {/* eslint-disable-next-line @next/next/no-img-element -- illustration décorative statique */}
-            <img
-              src="/refonte/pages/tarifs/calendrier.svg"
-              alt=""
-              width={360}
-              height={240}
-              loading="lazy"
-            />
-          </div>
-        </div>
-        <picture>
-          <source media="(max-width:767px)" srcSet={NUIT_TELEPHONE} width="390" height="200" />
+      <BandeauNuit
+        classe="t-fin"
+        titre={APPEL_FINAL.titre}
+        visuel={
+          /* eslint-disable-next-line @next/next/no-img-element -- illustration décorative statique */
           <img
-            className="fen"
-            src={NUIT_ORDINATEUR}
+            src="/refonte/pages/tarifs/calendrier.svg"
             alt=""
-            width="1440"
-            height="300"
+            width={360}
+            height={240}
             loading="lazy"
-            decoding="async"
           />
-        </picture>
-      </section>
+        }
+      >
+        <BoutonAppel depuis="tarifs-fin" classe="p27-btn btn-p" fleche={<Fleche />} />
+        <Link href={`/fr${APPEL_FINAL.ecrire.href}`} prefetch={false}>
+          {APPEL_FINAL.ecrire.libelle}
+        </Link>
+      </BandeauNuit>
     </CadrePage2027>
   );
 }

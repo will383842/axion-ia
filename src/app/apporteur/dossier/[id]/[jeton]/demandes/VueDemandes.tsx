@@ -6,6 +6,7 @@ import { fromParisLocalInput } from "@/lib/calendar-grid";
 import { enteteAppel } from "./appel/appel-vue";
 import type { ResultatLu } from "./appel/lecture-resultat";
 import { BoutonRappel } from "./BoutonRappel";
+import { RefusGeste } from "./RetourGeste";
 import { CarteAppelEspace } from "./CarteAppelEspace";
 import { CompteARebours } from "./CompteARebours";
 import { dureeCourte, hhmm, jjmm, jourLong, jourRelatif, numeroJourParis } from "./format";
@@ -125,6 +126,9 @@ function Carte({
       <h2 className="font-serif text-[22px] font-medium">{entreprise}</h2>
       <p className="text-fg-soft mt-1 text-[16px]">{T.recue(jourLong(d.creeAt), hhmm(d.creeAt))}</p>
       <BlocRappel d={d} etat={etat} maintenant={maintenant} />
+      {aucunAppelNote ? (
+        <RefusGeste lu={resultat} demandeId={d.id} essaiNote={!!d.essaiAt} />
+      ) : null}
       {aucunAppelNote ? (
         <BoutonRappel
           id={id}

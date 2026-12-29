@@ -32,6 +32,7 @@ import {
   resumeDesChangementsAppel,
   texteLisibleAppel,
 } from "@/features/apporteurs-reseau/avenant-page/texte-option-appel";
+import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import {
   dateFrancaise,
   dateHeureParis,
@@ -42,6 +43,7 @@ import { prisma } from "@/lib/prisma";
 import { ContratLisible } from "../ContratLisible";
 import { Coquille, EcranEtat } from "../Coquille";
 import { RetourEspace } from "../RetourEspace";
+import { TexteAccepte } from "../TexteAccepte";
 import { TEXTES } from "../textes";
 import { accepterAvenantAppelAction, refuserAvenantAppelAction } from "./actions";
 
@@ -140,6 +142,7 @@ export default async function AvenantAppelPage({ params, searchParams }: PagePro
           titre={T.finTitre}
           ligne={T.finLigne(ligne.retireAt ? dateFrancaise(ligne.retireAt) : "—")}
         />
+        <RetourEspace id={id} jeton={jeton} />
       </Coquille>
     );
   }
@@ -157,6 +160,12 @@ export default async function AvenantAppelPage({ params, searchParams }: PagePro
           }
           succes
         />
+        {espaceV10Pour(dossier.id) ? (
+          <>
+            <TexteAccepte titre={T.texteTitre} texte={texteLisibleAppel(ligne.texte)} />
+            <RetourEspace id={id} jeton={jeton} />
+          </>
+        ) : null}
       </Coquille>
     );
   }
@@ -176,6 +185,7 @@ export default async function AvenantAppelPage({ params, searchParams }: PagePro
     return (
       <Coquille titre={titre}>
         <EcranEtat pastilleTexte={T.titre} titre={T.indisponible} ligne={T.facultatif} />
+        <RetourEspace id={id} jeton={jeton} />
       </Coquille>
     );
   }

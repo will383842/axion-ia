@@ -74,12 +74,6 @@
 .p27 .tete{display:flex;flex-direction:column;gap:var(--s-5);margin-bottom:var(--s-7)}
 .p27 .tete .st{color:var(--color-fg-soft)}
 .p27 .mocha .tete .st{color:var(--color-hm-ivoire-doux)}
-.p27 .btn-p{display:inline-flex;align-items:center;gap:10px;min-height:56px;padding:0 28px;border-radius:999px;background:var(--color-terracotta);color:var(--color-paper);font:800 1.0625rem/1 var(--font-sans);text-decoration:none;box-shadow:0 10px 24px -10px color-mix(in srgb, var(--color-terracotta) 55%, transparent);transition:background .18s var(--ease),transform .18s var(--ease)}
-.p27 .btn-p svg{width:20px;height:20px;transition:transform .18s var(--ease)}
-.p27 .btn-p:hover{background:var(--color-terracotta-deep)}
-.p27 .btn-p:hover svg{transform:translateX(4px)}
-.p27 .btn-p.clair{background:var(--color-mocha-fg);color:var(--color-terracotta-deep);box-shadow:0 10px 24px -12px color-mix(in srgb, var(--color-ink) 50%, transparent)}
-.p27 .btn-p.clair:hover{background:var(--color-paper)}
 .p27 .lien-f{font-weight:700;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 .p27 .h1 .soul{position:relative;display:inline-block}
 .p27 .h1 .soul svg{position:absolute;left:0;right:0;bottom:-.12em;width:100%;height:.22em;overflow:visible}
@@ -134,7 +128,7 @@
 @media(min-width:900px){.p27 .fm-fiche .in{grid-template-columns:1.15fr .85fr}}
 .p27 .fm-fiche .h1{font-size:clamp(2.4rem,.6rem + 8.4vw,4.8rem);max-width:13ch}
 .p27 .fm-fiche .appui{font:600 clamp(1.15rem,1rem + .8vw,1.5rem)/1.3 var(--font-sans);margin-top:var(--s-4);max-width:28ch;color:var(--color-fg-soft)}
-.p27 .fm-fil{display:flex;flex-wrap:wrap;gap:6px;font:600 .9375rem/1.3 var(--font-sans);color:var(--color-fg-soft);margin-bottom:var(--s-5)}
+.p27 .fm-fil{display:flex;flex-wrap:wrap;gap:6px;font:600 1rem/1.3 var(--font-sans);color:var(--color-fg-soft);margin-bottom:var(--s-5)}
 .p27 .fm-fil a{text-decoration:underline;text-underline-offset:3px;min-height:24px;display:inline-flex;align-items:center}
 .p27 .fm-pills{display:flex;flex-wrap:wrap;gap:var(--s-2);margin-top:var(--s-5)}
 .p27 .fm-pills i{font-style:normal;font:800 .875rem/1 var(--font-sans);padding:9px 14px;border-radius:999px;background:var(--color-ink);color:var(--color-paper)}
@@ -206,7 +200,7 @@
 .p27 .fm-voisines a{gap:8px}
 .p27 .fm-voisines svg{width:20px;height:20px;--ac:var(--color-pep-braise)}
 .p27 .fm-plus dd ul li{font:400 .9375rem/1.45 var(--font-sans)}
-.p27 .h1,.p27 .h2,.p27 .btn-p{font-family:var(--font-sans)}
+.p27 .h1,.p27 .h2{font-family:var(--font-sans)}
 @media(prefers-reduced-motion:reduce){.p27 a.fm-etape:hover,.p27 .fm-etape:hover{transform:none}}
 .p27 .au-ill{width:100%;height:auto;display:block;max-width:520px;margin-inline:auto}
 .p27 .au-note{font:700 1.0625rem/1.4 var(--font-sans)}
@@ -351,7 +345,7 @@
 .p27 .au-form .l-court{display:none}
 @media(max-width:359px){.p27 .au-form .l-long{display:none}.p27 .au-form .l-court{display:inline}.p27 .au-form .btn-p{justify-self:stretch;justify-content:center;white-space:nowrap}}
 @media (max-width:1100px),(pointer:coarse) and (max-width:1280px){.p27 .fm-fil li{min-height:44px}.p27 .fm-fil a{min-height:44px;display:inline-flex;align-items:center}.p27 .fm-maj,.p27 .fm-maj *,.p27 .micro,.p27 .au-rgpd,.p27 .au-rgpd *,.p27 .au-form small{font-size:1rem}.p27 .au-rgpd label{min-height:48px}.p27 .fm-pills li,.p27 .fm-plus dt,.p27 .fm-plus dd{font-size:1rem!important}}
-.p27 #hero-heading{font-size:clamp(2.5rem,1rem + 4.4vw,4.75rem);line-height:1;letter-spacing:-.05em;max-width:15ch;text-wrap:balance}
+.p27 #hero-heading{font-size:var(--fs-h1);line-height:1;letter-spacing:-.05em;max-width:15ch;text-wrap:balance}
 .p27 p,.p27 li{text-wrap:pretty}
 .p27 h2,.p27 h3,.p27 .h2{text-wrap:balance}
 .p27 .h2l-vis{position:relative;margin:0;width:100%;max-width:580px;justify-self:end;align-self:center}
@@ -409,3 +403,5 @@
   .p27 .au-p { min-height: 168px; }
   .p27 .au-p .t { padding-right: 56px; }
 }
+/* Titre : même nombre de lignes avant et après l'arrivée de la police (aucun décalage au chargement). */
+@media (max-width:767px){.p27 #hero-heading{max-width:none}}

@@ -5,9 +5,9 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { BandeauNuit } from "@/components/pages-2027/socle/BandeauNuit";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
-import { Titre } from "@/components/pages-2027/socle/Titre";
 import type { TexteAccent } from "@/components/pages-2027/socle/texte";
 import {
   CHEMIN_JOURNEE_IA,
@@ -127,7 +127,7 @@ export function BandeauPrix({ outreMer }: { outreMer: boolean }) {
   );
 }
 
-/** Appel final : un seul bouton « Réserver un appel » + lien d'écriture. */
+/** Appel final : le bandeau de nuit commun, un seul bouton « Réserver un appel » + lien d'écriture. */
 export function AppelFinal({
   titre,
   depuis,
@@ -138,18 +138,16 @@ export function AppelFinal({
   titreId: string;
 }) {
   return (
-    <div className="im-appel">
-      <Titre niveau={2} large id={titreId} texte={avecEspacesInsecables(titre)} />
-      <p className="p27-micro">
-        Un échange, en visio ou par téléphone, gratuit et sans engagement.
-      </p>
-      <div className="im-actions">
-        <BoutonAppel depuis={depuis} />
-        <Link href={adresse("/contact")} prefetch={false} className="im-lien">
-          Une question ? Nous écrire
-        </Link>
-      </div>
-    </div>
+    <BandeauNuit
+      etiquette={titreId}
+      titre={avecEspacesInsecables(titre)}
+      appui="Un échange, en visio ou par téléphone, gratuit et sans engagement."
+    >
+      <BoutonAppel depuis={depuis} />
+      <Link href={adresse("/contact")} prefetch={false}>
+        Une question ? Nous écrire
+      </Link>
+    </BandeauNuit>
   );
 }
 

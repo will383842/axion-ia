@@ -59,16 +59,13 @@ describe("M1 : « Mon activité » sans aucune déclaration", () => {
     expect((await page("6")).jamaisRien).toBe(true);
   });
   it("rien sur la période, mais une activité avant : la phrase de la période reste", async () => {
-    h.stats
-      .mockResolvedValueOnce({ vide: true })
-      .mockResolvedValueOnce({ vide: false })
-      .mockResolvedValue({ vide: false });
+    h.stats.mockResolvedValueOnce({ vide: true }).mockResolvedValue({ vide: false });
     expect((await page("3")).jamaisRien).toBe(false);
   });
   it("des chiffres sur la période : aucune lecture de plus", async () => {
     h.stats.mockResolvedValue({ vide: false });
     expect((await page("6")).jamaisRien).toBe(false);
-    expect(h.stats).toHaveBeenCalledTimes(2);
+    expect(h.stats).toHaveBeenCalledTimes(1);
   });
 });
 

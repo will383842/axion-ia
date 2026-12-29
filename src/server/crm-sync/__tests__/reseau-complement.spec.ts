@@ -75,6 +75,15 @@ const h = vi.hoisted(() => {
     },
     presentationEntreprise: lecture(() => etat.presentations),
     presentationEtablissement: lecture(() => etat.etablissements),
+    apporteurReseau: {
+      // Contresigné avant toute émission : la fiche est « connue active » (ADR 0051 § m).
+      findMany: vi.fn(async (a: { where: { id: { in: string[] } } }) =>
+        a.where.id.in.map((id) => ({
+          id,
+          signeParSocieteAt: new Date("2026-01-01T00:00:00.000Z"),
+        })),
+      ),
+    },
     crmReseauSynchro: lecture(() => etat.photos),
     emailOpposition: lecture(() => etat.oppositions),
   };
@@ -157,7 +166,7 @@ function cas(
     },
     ...x.presentation,
   });
-  h.etat.photos.push({ apporteurId: appId(n), acquitteLe: T0, refuseLe: null });
+  h.etat.photos.push({ apporteurId: appId(n), emisLe: T0, acquitteLe: T0, refuseLe: null });
 }
 
 const json = (status: number, corps: unknown) => new Response(JSON.stringify(corps), { status });
@@ -553,32 +562,117 @@ const LINKEDIN = {
   valeur: "chiffre:https://www.linkedin.com/company/exemple",
 };
 
-describe("siret : jamais sans savoir que la fiche est celle du CRM", () => {
+const UN_ETAB = "10000000100014";
+const AUTRE_ETAB = "10000000100022";
+const VALEURS = [
+  ["adresse", "12 rue des Fleurs"],
+  ["code_postal", "38000"],
+  ["ville", "Grenoble"],
+  ["telephone", "+33476000000"],
+];
+const CLES = ["apporteur_ref", "complement_ref", "emis_le", "siren", "siret", "complements"];
+
+describe("siret : celui de l'établissement présenté", () => {
+  it.each(VALEURS)("%s : siret juste après siren, même corps au nouvel essai", async (type, v) => {
+    cas(1, { complement: { type, valeur: `chiffre:${v}` } });
+    etablir(1, UN_ETAB);
+    fetchMock.mockImplementationOnce(async () => statut(503));
+    await passage();
+    await passage(10 * MINUTE);
+    expect(Object.keys(corps(0))).toEqual(CLES);
+    expect(corps(0)).toMatchObject({ siren: "100000001", siret: UN_ETAB });
+    expect(corpsBrut(1)).toBe(corpsBrut(0));
+    expect(entetes(1)["Idempotency-Key"]).toBe(entetes(0)["Idempotency-Key"]);
+    expect(JSON.stringify(vi.mocked(console.warn).mock.calls)).not.toContain(UN_ETAB);
+  });
+
+  it("sans établissement : le siren seul", async () => {
+    cas(1);
+    await passage();
+    expect(corps(0)).not.toHaveProperty("siret");
+  });
+
   it("page LinkedIn d'un établissement : part avec le siren seul", async () => {
     cas(1, { complement: LINKEDIN });
-    etablir(1, "10000000100011");
+    etablir(1, UN_ETAB);
     await passage();
     expect(corps(0)["siren"]).toBe("100000001");
     expect(corps(0)).not.toHaveProperty("siret");
   });
 
   it.each([
-    ["adresse", "12 rue des Fleurs"],
-    ["code_postal", "38000"],
-    ["ville", "Grenoble"],
-    ["telephone", "+33476000000"],
-  ])("%s d'un établissement : jamais rabattu sur le siren, gardé", async (type, valeur) => {
-    cas(1, { complement: { type, valeur: `chiffre:${valeur}` } });
-    etablir(1, "10000000100011");
+    ["illisible", "illisible"],
+    ["clé de contrôle fausse", "10000000100015"],
+    ["d'une autre entreprise", "98765432100015"],
+  ])("établissement %s : rien ne part, la ligne reste au site", async (_nom, siret) => {
+    cas(1);
+    etablir(1, siret);
     await passage();
     await passage(60 * JOUR);
     expect(fetchMock).not.toHaveBeenCalled();
-    expect(ligne()).toMatchObject({
-      statut: "valide",
-      valeur: `chiffre:${valeur}`,
-      acquitteLe: null,
-      refuseLe: null,
+    expect(ligne()).toMatchObject({ statut: "valide", acquitteLe: null, refuseLe: null });
+  });
+
+  it("deux établissements d'une entreprise : chacun sa valeur, aucune n'écrase l'autre", async () => {
+    cas(1);
+    cas(2, {
+      complement: { decideLe: new Date(T0.getTime() + MINUTE), valeur: "chiffre:69000" },
+      presentation: { siren: "100000001" },
     });
+    etablir(1, UN_ETAB);
+    etablir(2, AUTRE_ETAB);
+    await passage(2 * MINUTE);
+    expect([0, 1].map((i) => corps(i)["siret"]).sort()).toEqual([UN_ETAB, AUTRE_ETAB].sort());
+  });
+
+  it("valeur remplacée sur le même établissement : la dernière seulement", async () => {
+    cas(1);
+    cas(2, {
+      complement: { decideLe: new Date(T0.getTime() + MINUTE), valeur: "chiffre:69000" },
+      presentation: { siren: "100000001" },
+    });
+    etablir(1, UN_ETAB);
+    etablir(2, UN_ETAB);
+    await passage(2 * MINUTE);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(corps(0)["complements"]).toEqual([{ type: "code_postal", valeur: "69000" }]);
+  });
+
+  it("La Poste : un SIRET à la règle de contrôle particulière part", async () => {
+    cas(1, { presentation: { siren: "356000000" } });
+    etablir(1, "35600000000001");
+    await passage();
+    expect(corps(0)["siret"]).toBe("35600000000001");
+  });
+
+  it("valeur plus récente d'un établissement invalide : ne retient pas celle au siren seul", async () => {
+    cas(1, { presentation: { siren: "100000002" } });
+    cas(2, { complement: { decideLe: new Date(T0.getTime() + MINUTE) } });
+    etablir(2, "illisible");
+    await passage(2 * MINUTE);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(corps(0)["complement_ref"]).toBe(`site:complement:${id(1)}`);
+  });
+
+  it("siren seul et siret : la valeur la plus récente arrive en dernier", async () => {
+    cas(2, { presentation: { siren: "100000001" } });
+    cas(1, {
+      complement: { decideLe: new Date(T0.getTime() + MINUTE), valeur: "chiffre:69000" },
+    });
+    etablir(1, UN_ETAB);
+    await passage(2 * MINUTE);
+    expect([0, 1].map((i) => corps(i)["siret"])).toEqual([undefined, UN_ETAB]);
+  });
+
+  it("établissement changé entre deux essais : rien ne repart sous la même clé", async () => {
+    cas(1);
+    etablir(1, UN_ETAB);
+    fetchMock.mockImplementationOnce(async () => statut(503));
+    await passage();
+    h.etat.etablissements[0]!["siret"] = AUTRE_ETAB;
+    await passage(10 * MINUTE);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(ligne()).toMatchObject({ dernierCode: "corps_change" });
   });
 
   it("page LinkedIn de deux établissements : la plus récente seulement", async () => {
@@ -587,8 +681,8 @@ describe("siret : jamais sans savoir que la fiche est celle du CRM", () => {
       complement: { ...LINKEDIN, decideLe: new Date(T0.getTime() + MINUTE) },
       presentation: { siren: "100000001" },
     });
-    etablir(1, "10000000100011");
-    etablir(2, "10000000100029");
+    etablir(1, UN_ETAB);
+    etablir(2, AUTRE_ETAB);
     await passage(2 * MINUTE);
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(corps(0)["complement_ref"]).toBe(`site:complement:${id(2)}`);

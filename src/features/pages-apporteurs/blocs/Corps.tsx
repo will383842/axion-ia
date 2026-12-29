@@ -12,6 +12,7 @@ import type { Contexte } from "./Bloc";
 import { Challenges } from "./Challenges";
 import { Liens } from "./Liens";
 import { Mention } from "./Mention";
+import { Infographie } from "./Infographie";
 import { PremierClient } from "./PremierClient";
 import { Questions } from "./Questions";
 import { Vitrine } from "./Vitrine";
@@ -56,6 +57,7 @@ export function Trame({
       <Corps depuis={depuis}>
         {avant}
         {sections[0]}
+        <Infographie slug={page.slug} />
         <Vitrine page={page} depuis={depuis} />
         {sections.slice(1, 3)}
         <Challenges page={page} depuis={depuis} />

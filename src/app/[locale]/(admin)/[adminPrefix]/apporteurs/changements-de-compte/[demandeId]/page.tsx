@@ -2,6 +2,7 @@
 // L'IBAN n'est jamais affiché : l'administrateur le lit sur le RIB (document) et le recopie ; le
 // serveur compare l'empreinte, sans rien rendre.
 
+import { messageScelle, requeteScellee } from "@/features/apporteurs-reseau/message-scelle";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -57,16 +58,17 @@ export default async function DetailChangementPage({
   const peutDecider = peutEngager(acces.role, "valider_changement_iban");
   const base = `/fr/${adminPrefix}/apporteurs/changements-de-compte/${d.id}`;
   const sp = await searchParams;
+  const erreur = messageScelle("erreur", sp.erreur, sp.sceau);
 
   async function valider(fd: FormData) {
     "use server";
     const r = await validerChangementCompteAction(fd);
-    redirect(`${base}?${r.ok ? "retour=validee" : `erreur=${encodeURIComponent(r.message)}`}`);
+    redirect(`${base}?${r.ok ? "retour=validee" : requeteScellee("erreur", r.message)}`);
   }
   async function refuser(fd: FormData) {
     "use server";
     const r = await refuserChangementCompteAction(fd);
-    redirect(`${base}?${r.ok ? "retour=refusee" : `erreur=${encodeURIComponent(r.message)}`}`);
+    redirect(`${base}?${r.ok ? "retour=refusee" : requeteScellee("erreur", r.message)}`);
   }
 
   return (
@@ -92,9 +94,9 @@ export default async function DetailChangementPage({
           Décision enregistrée.
         </p>
       ) : null}
-      {sp.erreur ? (
+      {erreur ? (
         <p role="alert" className="admin-alert admin-alert-error">
-          {sp.erreur.slice(0, 200)}
+          {erreur.slice(0, 200)}
         </p>
       ) : null}
       {accesCoupeApresContestation ? (

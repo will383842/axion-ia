@@ -18,6 +18,7 @@ const m = vi.hoisted(() => ({
   city: { findUnique: vi.fn(), findMany: vi.fn(), groupBy: vi.fn() },
   ap: { findUnique: vi.fn() },
   sendEmail: vi.fn(),
+  alerte: vi.fn(async () => true),
   red: { findUnique: vi.fn(), createMany: vi.fn() },
   signaler: vi.fn(),
   signalerRetrait: vi.fn(),
@@ -50,6 +51,7 @@ vi.mock("@/lib/equipe/signaler-retrait", () => ({
 vi.mock("@/auth", () => ({ auth: m.auth }));
 vi.mock("next/cache", () => ({ revalidatePath: m.revalidatePath }));
 vi.mock("@/server/queue/queues", () => ({ enqueueEmail: m.sendEmail }));
+vi.mock("@/features/apporteurs-reseau/alerte-interne", () => ({ alerteInterne: m.alerte }));
 vi.mock("@/features/apporteurs-reseau/interrupteur-ma-page-v2", () => ({
   maPageV2Active: m.maPageV2,
 }));
@@ -1009,6 +1011,21 @@ describe("publier / dépublier", () => {
     expect(m.ev.create.mock.calls[0]![0].data.action).toBe("depublication");
     expect(m.revalidatePath).toHaveBeenCalledWith("/fr/equipe/julie");
     expect(m.revalidatePath).toHaveBeenCalledWith("/fr/equipe");
+  });
+
+  it("page d'un apporteur dépubliée : alerte interne à Williams, jamais d'e-mail à la personne", async () => {
+    m.tm.findUnique.mockResolvedValue({
+      id: ID,
+      slug: "julie",
+      status: "publie",
+      apporteurReseauId: "app-1",
+    });
+    await depublierCollaborateur(ID);
+    expect(m.alerte).toHaveBeenCalledWith(
+      expect.objectContaining({ code: "apporteur_page_depubliee", cibleId: "app-1" }),
+    );
+    // Rien n'est envoyé à la personne.
+    expect(m.sendEmail).not.toHaveBeenCalled();
   });
 
   it("L-REG : la dépublication purge aussi la région et la ville, la ville masquée seulement comme grande ville de la région (G9)", async () => {

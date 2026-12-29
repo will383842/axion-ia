@@ -18,6 +18,7 @@ export const TEXTES_SUPPORTS = {
     imprimer: "Bien imprimer",
     outils: "Mes outils de communication",
   },
+  onglets: { fiches: "Fiches", carte: "Ma carte", pourMoi: "Pour moi", imprimer: "Imprimer" },
   recherche: { libelle: "Chercher une fiche", exemple: "journée, formation, audit…", bouton: "OK" },
   vedette: {
     titre: "La fiche la plus remise",
@@ -28,6 +29,9 @@ export const TEXTES_SUPPORTS = {
   fichesTitre: "Pour mes clients",
   fichesPhrase: "Les fiches à remettre : choisissez la fiche, regardez l'aperçu, ouvrez le PDF.",
   ouvrirPdf: "Ouvrir le PDF",
+  voirCarte: "Voir ma carte",
+  maPhoto: "Ma photo",
+  tousMesReseaux: "Tous mes réseaux",
   vide: (q: string) =>
     `Aucune fiche ne correspond à «\u00a0${q}\u00a0». Essayez «\u00a0journée\u00a0», «\u00a0formation\u00a0» ou «\u00a0audit\u00a0».`,
   voirToutes: "Voir toutes les fiches",
@@ -38,6 +42,9 @@ export const TEXTES_SUPPORTS = {
     phrase: MES_SUPPORTS.familles["Pour moi"].sousTitre,
     pastille: MES_SUPPORTS.pourVousSeul,
   },
+  chezMoi: "Chez moi",
+  chezImprimeur: "Chez un imprimeur",
+  pdfImprimeur: "Les PDF pour l'imprimeur",
   imprimeur: {
     lien: MES_SUPPORTS.telechargerImprimeur,
     commentCommander: MES_SUPPORTS.commentCommander,

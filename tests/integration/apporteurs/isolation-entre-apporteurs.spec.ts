@@ -1991,6 +1991,20 @@ const ACTIONS: Action[] = [
       ),
     ecrit: false,
   },
+  // ── _v10/declarer/actions.ts (ESPACE COUV 2) ───────────────────────────────
+  {
+    nom: "declarerDepuisAction",
+    v10: true,
+    famille: "signe",
+    // Sans SIRET ni demande : le lien est contrôlé AVANT, aucun cookie n'est posé, rien n'est écrit.
+    appel: async (c) => {
+      const { declarerDepuisAction } = await import(`${D}/_v10/declarer/actions`);
+      return declarerDepuisAction(formulaire({ id: c.id, jeton: c.jeton }));
+    },
+    attendu: (i) =>
+      expect(i).toBe("LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises#declarer"),
+    ecrit: false,
+  },
   // ── _v10/carnet/actions.ts (lot 10-D3) ─────────────────────────────────────
   {
     nom: "ajouterContactAction",
@@ -2338,7 +2352,11 @@ const ACTIONS: Action[] = [
         formulaire({ id: c.id, jeton: c.jeton, demandeId: donnees.demandeId! }),
       );
     },
-    attendu: (i) => expect(i).toBe("undefined"),
+    // Réussite : retour à la page, sur la carte de la demande (sans `?geste=`).
+    attendu: (i) =>
+      expect(i).toMatch(
+        /^LEVE:NEXT_REDIRECT:\/apporteur\/dossier\/<ID>\/<JETON>\/demandes#demande-[0-9a-f-]{36}$/,
+      ),
     ecrit: true,
   },
   // « J'ai essayé, pas de réponse » : n'écrit qu'un événement de journal (table enfant de la fiche, couverte par l'instantané).
@@ -2363,7 +2381,11 @@ const ACTIONS: Action[] = [
         formulaire({ id: c.id, jeton: c.jeton, demandeId: donnees.demandeId! }),
       );
     },
-    attendu: (i) => expect(i).toBe("undefined"),
+    // Réussite : retour à la page, sur la carte de la demande (sans `?geste=`).
+    attendu: (i) =>
+      expect(i).toMatch(
+        /^LEVE:NEXT_REDIRECT:\/apporteur\/dossier\/<ID>\/<JETON>\/demandes#demande-[0-9a-f-]{36}$/,
+      ),
     ecrit: true,
   },
   // Régime garde (lot L3) : interrupteur éteint dans ce test, donc refus neutre et aucune écriture.

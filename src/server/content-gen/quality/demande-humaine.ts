@@ -158,6 +158,7 @@ export function approuvéeParHumainAvant(fiche: FicheSortie | null, debut: Date)
 const MOTIFS_ANNULATION_HUMAINE: readonly RegExp[] = [
   /^Annulé manuellement par admin$/,
   /^Campagne .+ annulée \(mode=/,
+  /^Campagne .+ : (archivage|suppression)$/,
   /^review_rejected$/,
 ];
 

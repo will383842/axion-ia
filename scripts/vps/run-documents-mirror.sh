@@ -61,6 +61,12 @@ docker run --rm \
   postgres:16-alpine \
   bash -c '
     set -e
+    # Avant la bibliothèque, rien ne sait prévenir : une préparation ratée le dit elle-même.
+    demarrage_rate() {
+      code=$?
+      [ "$code" -eq 0 ] || wget -q -T 10 -O /dev/null --post-data "chat_id=${TELEGRAM_CHAT_ID:-}&text=🔴 Miroir des pièces légales : préparation en échec (code ${code}), rien n a été fait" "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN:-}/sendMessage" || true
+    }
+    trap demarrage_rate EXIT
     # openssl : exige par backup-lib.sh (_hmac_hex, report_backup_run). Sans lui,
     # le compte rendu partirait en silence et aucun BackupRun ne serait enregistre.
     apk add --no-cache aws-cli curl bash openssl >/dev/null
@@ -70,5 +76,6 @@ docker run --rm \
     curl -fsS "${BASE}/backup-lib.sh"            -o /tmp/scripts/backup-lib.sh
     curl -fsS "${BASE}/backup-documents-r2.sh"   -o /tmp/scripts/backup-documents-r2.sh
     export HOSTNAME_TAG=vps
+    trap - EXIT # le script prend le relais
     bash /tmp/scripts/backup-documents-r2.sh --type "$BACKUP_TYPE"
   '

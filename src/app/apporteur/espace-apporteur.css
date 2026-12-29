@@ -132,3 +132,564 @@ header.h-14[class*="bg-mocha"] > :last-child {
   );
   box-shadow: 0 8px 18px -8px var(--color-terracotta);
 }
+
+/*
+ * NOUVEL espace, STYLE B (choisi le 28/12/2026) : les briques partagées de `_v10/blocs`.
+ * Une seule échelle de tailles, de 390 à 1440 px. Couleurs : jetons de la charte uniquement.
+ */
+[data-cadre-v10] main {
+  --sb-montant: clamp(2.5rem, 2.471rem + 1.143vw, 3.5rem);
+  --sb-page: clamp(1.625rem, 1.611rem + 0.571vw, 2.125rem);
+  --sb-chiffre: clamp(1.375rem, 1.407rem + 0.381vw, 1.75rem);
+  --sb-carte: clamp(1.25rem, 1.227rem + 0.095vw, 1.3125rem);
+  --sb-texte: 1.125rem;
+  --sb-rayon: 1.5rem;
+  --sb-rayon-petit: 1rem;
+  --sb-ombre: 0 12px 24px -18px color-mix(in srgb, var(--color-mocha) 55%, transparent);
+}
+
+/* Mosaïque et cartes. */
+[data-cadre-v10] .sb-mosaique {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 0.875rem;
+}
+[data-cadre-v10] .sb-case {
+  grid-column: span 12;
+  display: flex;
+  min-width: 0;
+}
+[data-cadre-v10] .sb-case > * {
+  flex: 1;
+  min-width: 0;
+}
+[data-cadre-v10] .sb-case[data-moitie] {
+  grid-column: span 6;
+}
+@media (min-width: 900px) {
+  [data-cadre-v10] .sb-case[data-largeur="3"] {
+    grid-column: span 6;
+  }
+}
+@media (min-width: 1240px) {
+  [data-cadre-v10] .sb-case[data-largeur="3"] {
+    grid-column: span 3;
+  }
+  [data-cadre-v10] .sb-case[data-largeur="4"] {
+    grid-column: span 4;
+  }
+  [data-cadre-v10] .sb-case[data-largeur="5"] {
+    grid-column: span 5;
+  }
+  [data-cadre-v10] .sb-case[data-largeur="6"] {
+    grid-column: span 6;
+  }
+  [data-cadre-v10] .sb-case[data-largeur="7"] {
+    grid-column: span 7;
+  }
+  [data-cadre-v10] .sb-case[data-largeur="8"] {
+    grid-column: span 8;
+  }
+}
+[data-cadre-v10] .sb-bloc {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-radius: var(--sb-rayon);
+  font-size: var(--sb-texte);
+}
+@media (min-width: 900px) {
+  [data-cadre-v10] .sb-bloc {
+    padding: 1.25rem;
+  }
+}
+[data-cadre-v10] .sb-bloc h2:not(.sb-titre-page) {
+  font-size: var(--sb-carte);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+[data-cadre-v10] a.sb-bloc:hover {
+  box-shadow: var(--sb-ombre);
+}
+[data-cadre-v10] .sb-bloc:focus-visible,
+[data-cadre-v10] .sb-bloc :focus-visible {
+  outline: 3px solid var(--sb-focus, var(--color-mocha));
+  outline-offset: 3px;
+}
+/* Une carte entière en lien : l'anneau est tracé DANS la carte, seul endroit où sa couleur se voit à coup sûr. */
+[data-cadre-v10] .sb-bloc:focus-visible {
+  outline-offset: -6px;
+}
+/* Chaque fond repart de zéro : une carte claire posée dans un bloc sombre ne garde pas ses accents. */
+[data-cadre-v10] [data-fond] {
+  --sb-accent: var(--color-terracotta-deep);
+  --sb-montant-couleur: currentColor;
+  --sb-focus: var(--color-mocha);
+  --sb-fait: var(--color-pep-vert);
+  --sb-fait-texte: var(--color-paper);
+  --sb-arc: var(--color-terracotta);
+  --sb-piste: var(--color-sand-deep);
+}
+[data-cadre-v10] [data-fond="blanc"] {
+  background: var(--color-paper);
+  color: var(--color-fg);
+  box-shadow: var(--sb-ombre);
+}
+[data-cadre-v10] [data-fond="sable"] {
+  color: var(--color-fg);
+  background: var(--color-sand);
+}
+[data-cadre-v10] [data-fond="peche"] {
+  color: var(--color-fg);
+  background: var(--color-terracotta-soft);
+}
+[data-cadre-v10] [data-fond="pechevif"] {
+  background: var(--color-pep-peche);
+  color: var(--color-ink);
+}
+[data-cadre-v10] [data-fond="jaune"] {
+  background: var(--color-pep-jaune-clair);
+  color: var(--color-ink);
+}
+[data-cadre-v10] [data-fond="safran"] {
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+  --sb-accent: var(--color-terracotta-deep);
+}
+[data-cadre-v10] [data-fond="encre"] {
+  --sb-focus: var(--color-mocha-fg);
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+  --sb-accent: var(--color-pep-safran);
+  --sb-montant-couleur: var(--color-pep-safran);
+  --sb-fait: var(--color-pep-vert-light);
+  --sb-fait-texte: var(--color-ink);
+  --sb-arc: var(--color-pep-safran);
+  --sb-piste: var(--color-mocha-soft);
+}
+[data-cadre-v10] [data-fond="terracotta"] {
+  --sb-focus: var(--color-mocha-fg);
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  --sb-accent: var(--color-pep-jaune-clair);
+  --sb-fait: var(--color-pep-jaune-clair);
+  --sb-fait-texte: var(--color-ink);
+  --sb-arc: var(--color-pep-jaune-clair);
+  --sb-piste: var(--color-terracotta-deep);
+}
+[data-cadre-v10] [data-fond="vert"] {
+  --sb-focus: var(--color-mocha-fg);
+  background: var(--color-pep-vert);
+  color: var(--color-mocha-fg);
+  --sb-accent: var(--color-pep-jaune-clair);
+  --sb-fait: var(--color-pep-vert-light);
+  --sb-fait-texte: var(--color-ink);
+  --sb-arc: var(--color-pep-jaune-clair);
+  --sb-piste: var(--color-mocha);
+}
+[data-cadre-v10] [data-fond="vertdoux"] {
+  color: var(--color-fg);
+  background: var(--color-pep-vert-soft);
+}
+
+/*
+ * « Mes supports » (nouvel espace, style B) : onglets sans JavaScript, mur de vraies vignettes.
+ * L'onglet ouvert est celui qui contient l'ancre de l'adresse ; sans ancre, « Fiches ». Sans `:has`, tout reste
+ * affiché, l'un sous l'autre : aucune fonction n'est perdue.
+ */
+[data-cadre-v10] .sb-onglets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+@media (min-width: 640px) {
+  [data-cadre-v10] .sb-onglets {
+    display: flex;
+    flex-wrap: wrap;
+  }
+}
+[data-cadre-v10] .sb-onglet {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 1.125rem;
+  border-radius: var(--radius-full, 9999px);
+  background: var(--color-sand);
+  color: var(--color-fg);
+}
+/* La rangée d'onglets reste visible sous l'en-tête collant : trois lignes au téléphone, une au-dessus. */
+[data-cadre-v10] .sb-ancre {
+  scroll-margin-top: 16rem;
+}
+@media (min-width: 640px) {
+  [data-cadre-v10] .sb-ancre {
+    scroll-margin-top: 9rem;
+  }
+}
+/* Chaque règle porte `:has` : un navigateur qui l'ignore écarte la règle entière, rien n'est donc masqué. */
+[data-cadre-v10] [data-onglets]:has([data-onglet] :target) > [data-onglet]:not(:has(:target)),
+[data-cadre-v10]
+  [data-onglets]:not(:has([data-onglet] :target))
+  > [data-onglet]:not([data-onglet="fiches"]) {
+  display: none;
+}
+[data-cadre-v10] [data-onglets]:not(:has([data-onglet] :target)) .sb-onglet[href="#fiches"],
+[data-cadre-v10] [data-onglets]:has([data-onglet="fiches"] :target) .sb-onglet[href="#fiches"],
+[data-cadre-v10] [data-onglets]:has([data-onglet="carte"] :target) .sb-onglet[href="#ma-carte"],
+[data-cadre-v10] [data-onglets]:has([data-onglet="kit"] :target) .sb-onglet[href="#kit-reseaux"],
+[data-cadre-v10] [data-onglets]:has([data-onglet="moi"] :target) .sb-onglet[href="#pour-moi"],
+[data-cadre-v10]
+  [data-onglets]:has([data-onglet="imprimer"] :target)
+  .sb-onglet[href="#bien-imprimer"] {
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+[data-cadre-v10] .sb-mur {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem 0.875rem;
+}
+@media (max-width: 339px) {
+  [data-cadre-v10] .sb-mur {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (min-width: 900px) {
+  [data-cadre-v10] .sb-mur {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.625rem 1.25rem;
+  }
+}
+[data-cadre-v10] .sb-miniature {
+  box-shadow: var(--sb-ombre);
+}
+[data-cadre-v10] .sb-vignette-carte {
+  display: flex;
+  aspect-ratio: 85 / 55;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--sb-rayon-petit);
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  box-shadow: var(--sb-ombre);
+}
+
+/* « Mes outils » dans le nouvel espace : le même écran, au corps de 18 px et aux formes du style B. */
+[data-cadre-v10] [data-outils-v10] :is(p, button, a, label, legend, li) {
+  font-size: 1.125rem;
+}
+[data-cadre-v10] [data-outils-v10] :is(li, fieldset label, section) .rounded-2xl,
+[data-cadre-v10] [data-outils-v10] .rounded-2xl {
+  border-radius: var(--sb-rayon);
+}
+[data-cadre-v10] [data-outils-v10] :is(button, a).rounded-xl {
+  border-radius: var(--radius-full, 9999px);
+  min-height: 56px;
+}
+/* Ordinateur : deux pièces par ligne, trois visuels ; un bouton à la largeur de son texte. */
+@media (min-width: 900px) {
+  [data-cadre-v10] [data-outils-v10] ul.grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  [data-cadre-v10] [data-outils-v10] ul.grid[class*="grid-cols-2"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  [data-cadre-v10] [data-outils-v10] :is(button, a).rounded-xl {
+    justify-self: start;
+    padding-inline: 1.5rem;
+  }
+}
+
+/* Le bloc de tête. */
+[data-cadre-v10] .sb-titre-page {
+  font-size: var(--sb-page);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+[data-cadre-v10] .sb-tete h1 em[data-accent],
+[data-cadre-v10] .sb-tete h2 em[data-accent] {
+  font-family: "Fraunces accent", var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-variation-settings:
+    "opsz" 144,
+    "SOFT" 100;
+  color: var(--sb-accent, var(--color-terracotta));
+}
+[data-cadre-v10] .sb-tete-bas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.875rem 1.75rem;
+}
+
+/* Les montants. */
+[data-cadre-v10] .sb-montant {
+  display: block;
+  font-variation-settings: "wght" 800;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+  font-size: var(--sb-chiffre);
+}
+[data-cadre-v10] .sb-montant[data-taille="geant"] {
+  font-size: min(var(--sb-montant), 13vw);
+  letter-spacing: -0.05em;
+  color: var(--sb-montant-couleur, inherit);
+}
+[data-cadre-v10] .sb-montant small {
+  font-size: var(--sb-texte);
+  letter-spacing: 0;
+}
+
+/* Les pastilles. */
+[data-cadre-v10] .sb-pastille {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: fit-content;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--radius-full, 9999px);
+  background: var(--color-sand);
+  color: var(--color-fg);
+  font-size: var(--sb-texte);
+  font-weight: 800;
+}
+[data-cadre-v10] .sb-pastille[data-ton="vert"] {
+  background: var(--color-pep-vert-soft);
+  color: var(--color-pep-vert);
+}
+[data-cadre-v10] .sb-pastille[data-ton="safran"] {
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+}
+[data-cadre-v10] .sb-pastille[data-ton="brique"] {
+  background: var(--color-terracotta-soft);
+  color: var(--color-terracotta-deep);
+}
+
+/* La barre d'étapes. */
+[data-cadre-v10] .sb-etapes {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 19rem;
+}
+[data-cadre-v10] .sb-trait {
+  flex: 1;
+  height: 5px;
+  background: var(--color-sand-deep);
+}
+[data-cadre-v10] .sb-trait[data-fait] {
+  background: var(--sb-fait, var(--color-pep-vert));
+}
+[data-cadre-v10] .sb-point {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 50%;
+  background: var(--color-sand-deep);
+}
+[data-cadre-v10] .sb-point[data-etat="fait"] {
+  background: var(--sb-fait, var(--color-pep-vert));
+}
+[data-cadre-v10] .sb-point[data-etat="ici"],
+[data-cadre-v10] .sb-point[data-etat="fini"] {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  box-shadow: 0 0 0 3px var(--color-paper);
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+}
+[data-cadre-v10] .sb-point[data-etat="fini"] {
+  background: var(--sb-fait, var(--color-pep-vert));
+  color: var(--sb-fait-texte, var(--color-paper));
+}
+
+/* La jauge ronde. */
+[data-cadre-v10] .sb-jauge {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 6.5rem;
+  height: 6.5rem;
+  text-align: center;
+  line-height: 1.05;
+  font-weight: 800;
+}
+[data-cadre-v10] .sb-jauge svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  rotate: -90deg;
+  fill: none;
+  stroke-width: 11;
+}
+[data-cadre-v10] .sb-jauge-piste {
+  stroke: var(--sb-piste, var(--color-sand-deep));
+}
+[data-cadre-v10] .sb-jauge-arc {
+  stroke: var(--sb-arc, var(--color-terracotta));
+  stroke-linecap: round;
+}
+[data-cadre-v10] .sb-jauge b {
+  display: block;
+  font-size: var(--sb-chiffre);
+}
+
+/* La date en feuille de calendrier. */
+[data-cadre-v10] .sb-date {
+  display: block;
+  flex: none;
+  width: max-content;
+  min-width: 7.5rem;
+  overflow: clip;
+  border-radius: var(--sb-rayon-petit);
+  background: var(--color-mocha-fg);
+  color: var(--color-ink);
+  box-shadow: var(--sb-ombre);
+  text-align: center;
+  font-weight: 800;
+  line-height: 1.1;
+}
+[data-cadre-v10] .sb-date-entete {
+  display: block;
+  padding: 0.5rem 0.75rem 0.375rem;
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+}
+[data-cadre-v10] [data-fond="terracotta"] .sb-date-entete {
+  background: var(--color-mocha);
+}
+[data-cadre-v10] .sb-date[data-ton="vert"] .sb-date-entete {
+  background: var(--color-pep-vert);
+}
+[data-cadre-v10] .sb-date[data-ton="safran"] .sb-date-entete {
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+}
+[data-cadre-v10] .sb-date-jour {
+  display: block;
+  padding-top: 0.25rem;
+  font-size: 2.125rem;
+  letter-spacing: -0.05em;
+}
+[data-cadre-v10] .sb-date[data-petite] .sb-date-jour {
+  font-size: var(--sb-chiffre);
+}
+[data-cadre-v10] .sb-date[data-petite] {
+  min-width: 6.5rem;
+}
+[data-cadre-v10] .sb-date-mois {
+  display: block;
+  padding: 0 0.75rem 0.625rem;
+}
+
+/* La façade d'une entreprise (auvent rayé). */
+[data-cadre-v10] .sb-facade {
+  --sb-auvent: var(--color-terracotta);
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3.375rem;
+  height: 3.125rem;
+  padding-top: 1.0625rem;
+  border-radius: 0.4375rem 0.4375rem 0.5625rem 0.5625rem;
+  background: var(--color-mocha-fg);
+  color: var(--color-ink);
+  font-weight: 800;
+  line-height: 1;
+}
+[data-cadre-v10] [data-fond="blanc"] > .sb-facade {
+  background: var(--color-sand);
+}
+[data-cadre-v10] .sb-facade::before {
+  content: "";
+  position: absolute;
+  inset: 0 -4px auto;
+  height: 1.125rem;
+  border-radius: 0.4375rem 0.4375rem 0 0;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--sb-auvent) 0 10.33px,
+    var(--color-paper) 10.33px 20.66px
+  );
+}
+[data-cadre-v10] .sb-facade[data-ton="vert"] {
+  --sb-auvent: var(--color-pep-vert);
+}
+[data-cadre-v10] .sb-facade[data-ton="neutre"] {
+  --sb-auvent: var(--color-chart-6);
+}
+[data-cadre-v10] .sb-facade[data-ton="fonce"] {
+  --sb-auvent: var(--color-terracotta-deep);
+}
+
+/* Les dessins posés dans un bloc : derrière le contenu, cachés quand la place manque. */
+[data-cadre-v10] .sb-decor {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  right: 0;
+  bottom: -0.5rem;
+  height: auto;
+}
+[data-cadre-v10] .sb-decor-pieces {
+  width: 11rem;
+  right: 1.25rem;
+}
+[data-cadre-v10] .sb-decor-vitrine {
+  width: min(60%, 14rem);
+  bottom: 0;
+}
+[data-cadre-v10] .sb-decor-trophee {
+  width: 7rem;
+}
+[data-cadre-v10] .sb-decor-carnet {
+  width: 9rem;
+}
+@media (max-width: 899px) {
+  [data-cadre-v10] .sb-decor-pieces {
+    display: none;
+  }
+  [data-cadre-v10] .sb-decor-vitrine {
+    width: 7.5rem;
+  }
+  [data-cadre-v10] .sb-decor-carnet {
+    width: 5.5rem;
+  }
+}
+@media (max-width: 239px) {
+  [data-cadre-v10] .sb-decor {
+    display: none;
+  }
+  [data-cadre-v10] .sb-etapes {
+    max-width: 100%;
+  }
+}
+/* Sous 320 px (zoom), deux cases côte à côte coupaient les dates et les états. */
+@media (max-width: 319px) {
+  [data-cadre-v10] .sb-case[data-moitie] {
+    grid-column: span 12;
+  }
+}
+
+/* « Ma page web » au style B : les formulaires partagés avec l'espace actuel passent à 18 px ici seulement. */
+[data-cadre-v10] .sb-plancher .text-base,
+[data-cadre-v10] .sb-plancher [class~="text-[14px]"],
+[data-cadre-v10] .sb-plancher [class~="text-[16px]"],
+[data-cadre-v10] .sb-plancher [class~="text-[17px]"] {
+  font-size: 1.125rem;
+}

@@ -13,18 +13,25 @@ import {
   type DeclarationVue,
 } from "@/features/apporteurs-reseau/declaration-entreprise";
 import type { DossierVue } from "@/features/apporteurs-reseau/donnees";
-import { lireCommissionsDesPresentations } from "@/features/apporteurs-reseau/prestation-presentation";
+import { etatExamenPresentations } from "@/features/apporteurs-reseau/examen-commission";
+import {
+  lireCommissionsDesPresentations,
+  type CommissionDeLaPresentation,
+} from "@/features/apporteurs-reseau/prestation-presentation";
+import { signalerErreurReseau } from "@/features/apporteurs-reseau/signaler";
 import { verifierActif } from "@/features/apporteurs-reseau/interrupteur-verifier";
 import { reservationSuffitActive } from "@/features/apporteurs-reseau/interrupteur-reservation-suffit";
 import { RESERVATION_PROVISOIRE_JOURS } from "@/features/apporteurs-reseau/regle-attribution";
 import { PROTECTION_MOIS } from "@/features/apporteurs-reseau/regles";
+import { prisma } from "@/lib/prisma";
 
 import { EspaceCadre } from "../EspaceCadre";
 import { lignesComment } from "../textes-comment";
 import { lienOnglet, type ContexteEspace } from "../_vues/contexte";
-import type { DepuisCarnet } from "../DeclarationEntreprise";
+import type { DepuisCarnet, Prerempli } from "../DeclarationEntreprise";
 import { EtatVide } from "./blocs/EtatVide";
 import { lireDepuisCarnet } from "./carnet/depuis-carnet";
+import { lirePreremplissage } from "./declarer/lire";
 import { VueCarnet } from "./carnet/VueCarnet";
 import { BandeResume, filtreDepuis, grouperDeclarations } from "./entreprises/BandeResume";
 import { CompleterEntreprise } from "./entreprises/CompleterEntreprise";
@@ -36,6 +43,28 @@ import { VerifierEntreprise } from "./entreprises/VerifierEntreprise";
 import { TEXTES_CARNET } from "./textes-v10/carnet";
 import { TEXTES_ENTREPRISES as T } from "./textes-v10/entreprises";
 import { COOKIE_COMPLEMENT, lireRetourComplement } from "./entreprises/textes-completer";
+
+/**
+ * Parmi les ventes à commission due, celles que l'équipe examine : même source que « Mes commissions ». Lecture
+ * en panne : signalée, la carte s'affiche comme sans examen (même règle que « Mes commissions »).
+ */
+async function ventesEnExamen(
+  commissions: ReadonlyMap<string, readonly CommissionDeLaPresentation[]>,
+): Promise<ReadonlySet<string>> {
+  const dues = [...commissions].filter(([, cs]) => cs.some((c) => c.statut === "due"));
+  if (dues.length === 0) return new Set();
+  try {
+    return (
+      await etatExamenPresentations(
+        prisma,
+        dues.map(([id]) => id),
+      )
+    ).enExamen;
+  } catch (err) {
+    signalerErreurReseau("espace entreprises : lecture de l'examen impossible", err);
+    return new Set();
+  }
+}
 
 export async function VueEntreprisesV10({
   dossier,
@@ -55,6 +84,7 @@ export async function VueEntreprisesV10({
   declaration?: (
     lignes: ReturnType<typeof lignesComment>,
     depuisCarnet?: DepuisCarnet,
+    prerempli?: Prerempli,
   ) => React.ReactNode;
   /** `?etat=` brut : « suivre », « protegees », « terminees » ; toute autre valeur ne filtre rien. */
   etat?: string | undefined;
@@ -114,15 +144,23 @@ export async function VueEntreprisesV10({
     RESERVATION_PROVISOIRE_JOURS,
     reservation2_11,
   );
+  // Depuis « Mon carnet », ou depuis « Déclarer cette entreprise » (Trouver, Vérifier, demandes).
+  const choisi =
+    contexte.mode === "apporteur" ? await lirePreremplissage(dossier.id, declarer) : null;
   const depuisCarnet =
-    contexte.mode === "apporteur"
+    choisi?.depuisCarnet ??
+    (contexte.mode === "apporteur"
       ? await lireDepuisCarnet(dossier.id, contexte.jeton, declarer)
-      : null;
+      : null);
   // Les montants de « Terminées » : lus du figé, pour les seules déclarations de CET apporteur (celles
   // qu'on vient de lire), et seulement si le groupe est affiché.
   const idsTerminees = !filtre || filtre === "terminees" ? groupes.terminees.map((d) => d.id) : [];
-  const commissions =
-    idsTerminees.length > 0 ? await lireCommissionsDesPresentations(idsTerminees) : new Map();
+  // « Réservées et confirmées » aussi : une vente payée y reste des mois, l'argent gagné doit s'y voir.
+  const idsReservees = !filtre || filtre === "protegees" ? groupes.protegees.map((d) => d.id) : [];
+  const idsAvecArgent = [...idsReservees, ...idsTerminees];
+  const commissions: ReadonlyMap<string, CommissionDeLaPresentation[]> =
+    idsAvecArgent.length > 0 ? await lireCommissionsDesPresentations(idsAvecArgent) : new Map();
+  const enExamen = await ventesEnExamen(commissions);
 
   // « Compléter » : `null` interrupteur éteint (aucune lecture) ; jamais en console.
   const complements = contexte.mode === "apporteur" ? await lireMesComplements(dossier.id) : null;
@@ -194,7 +232,7 @@ export async function VueEntreprisesV10({
           contexte={contexte}
           formulaire={
             declaration && contexte.mode === "apporteur"
-              ? declaration(lignes, depuisCarnet ?? undefined)
+              ? declaration(lignes, depuisCarnet ?? undefined, choisi?.prerempli)
               : null
           }
         />
@@ -207,6 +245,7 @@ export async function VueEntreprisesV10({
             indisponibles={indisponibles}
             filtre={filtre}
             commissions={commissions}
+            enExamen={enExamen}
             contratDepuis2_8={dossier.contratDepuis2_8 ?? false}
             {...(liens ? { liens } : {})}
             prenomApporteur={dossier.prenom}

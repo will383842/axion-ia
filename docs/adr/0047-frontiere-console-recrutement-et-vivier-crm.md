@@ -211,6 +211,8 @@ ne les touche, et aucune session ne les touche côté CRM.
 `/carrieres` n'est pas concerné : ses candidatures aux offres suivent toujours ce qui
 précède. _(Ce n'est plus vrai depuis la révision du § 4 ter.)_
 
+> **Mise à jour (2026-12-28).** Les apporteurs repartent au CRM par une autre route, avec une fiche de suivi minimale (ADR 0051 § m). Rien ne change ici : aucune candidature à un emploi ne part, ni une fiche apporteur créée par nous depuis une candidature.
+
 ## 4 ter. 🔴 RÉVISION (2026-09-24) — aucune candidature ne franchit la frontière
 
 **Décision de Will : les candidatures aux offres d'emploi ne partent plus au CRM

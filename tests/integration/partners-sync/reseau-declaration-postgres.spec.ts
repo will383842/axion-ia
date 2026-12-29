@@ -76,7 +76,9 @@ describe.skipIf(!jetable)("déclarations vers le CRM sur Postgres réel", () => 
         contratSigneCle: "essai/contrat.pdf",
       },
     });
-    await prisma.crmReseauSynchro.create({ data: { apporteurId, acquitteLe: CONTACT } });
+    await prisma.crmReseauSynchro.create({
+      data: { apporteurId, emisLe: CONTACT, acquitteLe: CONTACT },
+    });
     for (const [id, contactEnvoyeAt, status] of [
       [attendue, CONTACT, "sent"],
       [ancienne, new Date("2026-06-01T10:00:00Z"), "sent"],

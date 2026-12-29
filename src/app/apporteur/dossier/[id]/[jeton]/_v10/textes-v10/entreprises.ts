@@ -1,3 +1,5 @@
+import { MOTS_RESEAU } from "@/features/apporteurs-reseau/mots-reseau";
+
 /**
  * Textes visibles de « Mes entreprises » et de « Demandes reçues » dans le nouveau design (V10).
  * Un seul endroit. Aucune formule de pression (« encore », « plus que »), aucun point d'exclamation (les jours restants,
@@ -14,9 +16,11 @@ export const TEXTES_ENTREPRISES = {
   ongletEchanges: "Mes échanges",
 
   declarer: "Déclarer une entreprise",
+  declarerCette: "Déclarer cette entreprise",
+  voirMesDeclarations: "Voir mes déclarations",
   etiquetteResume: "Résumé de mes entreprises",
   tuileSuivre: "À suivre en ce moment",
-  tuileProtegees: "Réservées et confirmées",
+  tuileProtegees: "Réservées et protégées",
   tuileTerminees: "Terminées",
   voirToutes: "Voir toutes mes entreprises",
   filtreVide: "Aucune entreprise dans cette liste pour l'instant.",
@@ -25,9 +29,9 @@ export const TEXTES_ENTREPRISES = {
 
   /** Intertitres des groupes de cartes (les trois premiers sont aussi les tuiles de la bande de résumé). */
   groupeSuivre: "À suivre en ce moment",
-  groupeProtegees: "Réservées et confirmées",
+  groupeProtegees: "Réservées et protégées",
   groupeTerminees: "Terminées",
-  groupeIndisponibles: "Pas disponible",
+  groupeIndisponibles: MOTS_RESEAU.nonDisponible,
 
   voirDetail: "Voir le détail",
   voirLienEtDetail: "Voir le lien de réservation et le détail",

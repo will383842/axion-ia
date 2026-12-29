@@ -9,6 +9,7 @@
 import { prisma } from "@/lib/prisma";
 import type { Locale } from "../../../prisma/generated/client";
 import { buildKbPublicUrl } from "@/content/knowledge/routes";
+import { publicEntryFilter } from "./public-fetch";
 
 export interface ClientResource {
   readonly entryId: string;
@@ -16,22 +17,20 @@ export interface ClientResource {
   readonly slug: string;
   readonly title: string;
   readonly excerpt: string | null;
-  readonly url: string;
+  /** `null` pour une fiche d'audience « client » : sa page publique répond 404. */
+  readonly url: string | null;
   readonly publishedAt: Date | null;
   readonly audience: string;
 }
 
 /**
  * Liste les ressources accessibles à un client connecté.
- * V1 : public + client audiences (pas de matching booking).
+ * V1 : public + client audiences (pas de matching booking), publiées seulement.
  */
 export async function listClientResources(locale: Locale): Promise<readonly ClientResource[]> {
   const entries = await prisma.knowledgeEntry.findMany({
-    where: {
-      audience: { in: ["public", "client"] },
-      status: { in: ["published", "deprecated"] },
-      deletedAt: null,
-    },
+    // Filtre public des pages ; l'audience « client » reste admise ici (surface connectée).
+    where: publicEntryFilter(new Date(), ["public", "client"]),
     include: { translations: { where: { locale } } },
     orderBy: [{ publishedAt: "desc" }, { updatedAt: "desc" }],
     take: 100,
@@ -49,7 +48,7 @@ export async function listClientResources(locale: Locale): Promise<readonly Clie
         slug: t.slug,
         title: t.title,
         excerpt: t.excerpt,
-        url,
+        url: e.audience === "client" ? null : url,
         publishedAt: e.publishedAt,
         audience: e.audience,
       };

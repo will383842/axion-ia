@@ -178,7 +178,10 @@ describe("fusion d'un thème kb-fact (P-dc-3)", () => {
       confidentiality: "public",
       deletedAt: null,
       publishedAt: { lte: expect.any(Date) },
-      OR: [{ embargoUntil: null }, { embargoUntil: { lte: expect.any(Date) } }],
+      AND: [
+        { OR: [{ embargoUntil: null }, { embargoUntil: { lte: expect.any(Date) } }] },
+        { OR: [{ expiresAt: null }, { expiresAt: { gt: expect.any(Date) } }] },
+      ],
     });
   });
 

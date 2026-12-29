@@ -56,7 +56,6 @@
 .p27 .car-hero .p27-h--1 {
   grid-area: h1;
   margin: var(--s-2) 0 0;
-  font-size: clamp(2.125rem, 1.2rem + 4.2vw, 4.5rem);
   max-width: 16ch;
 }
 .p27 .car-gros {
@@ -350,6 +349,10 @@
 }
 .p27 .car-offres-tete .p27-h {
   margin: 0;
+}
+/* À 320 px la recherche (champ + bouton) élargissait la page de 3 px. */
+.p27 .car-offres-tete > * {
+  min-width: 0;
 }
 .p27 .car-rech {
   display: flex;

@@ -31,6 +31,11 @@ vi.mock("@/lib/prisma", () => ({
     coverageCampaign: {
       findMany: () => campaignFindManyMock(),
       update: (args: unknown) => campaignUpdateMock(args),
+      // La clôture d'une campagne est conditionnelle (`updateMany`) : même espion.
+      updateMany: async (args: unknown) => {
+        await campaignUpdateMock(args);
+        return { count: 1 };
+      },
     },
     contentGenJob: {
       create: (args: unknown) => contentGenJobCreateMock(args),

@@ -2,6 +2,11 @@
 // Virements à faire (autofactures émises dès l'encaissement : « Virement fait »), puis la liste
 // par statut, avec « Qualifier » pour une formation. Export annuel des versements (DAS2).
 
+import {
+  LIBELLE_ACTIVITE,
+  MOTS_RESEAU,
+  PREFIXE_PALIER_REPRISE_MOT,
+} from "@/features/apporteurs-reseau/mots-reseau";
 import type { Metadata } from "next";
 import { Fragment } from "react";
 import * as Sentry from "@sentry/nextjs";
@@ -133,16 +138,6 @@ const STATUTS_ACTIFS: ReadonlyArray<StatutCommissionApporteur> = [
   "a_qualifier",
   "en_attente_vigilance",
 ];
-
-const ACTIVITE: Record<string, string> = {
-  formation: "Formation",
-  un_a_un: "1-to-1",
-  audit: "Audit",
-  implementation: "Intégration",
-  site_web: "Site web",
-  conference: "Conférence",
-  prime_challenge: "Prime de challenge",
-};
 
 /** Pourquoi une commission est gelée : l'outil le dit, un client n'a pas toujours contesté. */
 function raisonDuGel(motif: string | null): string {
@@ -764,8 +759,8 @@ export default async function CommissionsApporteursPage({ params, searchParams }
                       <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
                         {/* Une prime n'a ni entreprise ni facture de client. */}
                         {c.activite === "prime_challenge"
-                          ? ACTIVITE[c.activite]
-                          : `${c.entreprise ?? "?"} · ${ACTIVITE[c.activite] ?? c.activite} · facture ${
+                          ? LIBELLE_ACTIVITE[c.activite]
+                          : `${c.entreprise ?? "?"} · ${LIBELLE_ACTIVITE[c.activite] ?? c.activite} · facture ${
                               c.factureNumero ?? "?"
                             } (${euros(c.factureHtCents)} HT)`}
                       </p>
@@ -878,12 +873,14 @@ export default async function CommissionsApporteursPage({ params, searchParams }
                   ) : null}
                   {c.palier && c.activite !== "prime_challenge" ? (
                     <p className="text-[length:var(--text-admin-sm)]">
-                      {c.palier === PALIER_CONFERENCE
-                        ? "Conférence"
-                        : c.palier === PALIER_JOURNEE_IA
-                          ? "Journée IA"
-                          : (libellePalierFormation(c.palier) ??
-                            (c.palier === PALIER_HORS_GRILLE ? LIBELLE_HORS_GRILLE : c.palier))}
+                      {c.palier.startsWith(PREFIXE_PALIER_REPRISE_MOT)
+                        ? MOTS_RESEAU.repriseSurVersee
+                        : c.palier === PALIER_CONFERENCE
+                          ? "Conférence"
+                          : c.palier === PALIER_JOURNEE_IA
+                            ? "Journée IA"
+                            : (libellePalierFormation(c.palier) ??
+                              (c.palier === PALIER_HORS_GRILLE ? LIBELLE_HORS_GRILLE : c.palier))}
                     </p>
                   ) : null}
                   {c.statut === "a_qualifier" && !c.parrainage

@@ -37,13 +37,15 @@ import { nomAffiche } from "./coordonnees-presentation";
 import {
   aujourdhuiParis,
   composerAdresse,
+  etatAvantReponse,
   etatPourApporteur,
   validerDeclaration,
   type EtatDeclaration,
 } from "./declaration-regles";
+import { espaceV10Pour } from "./design-v10/interrupteur-espace-v10";
 import { lireDemandeDeclarable, lireFenetreDemandeDuSiret, uuidOuNull } from "./fenetre-page";
 import { envoyerAccuseDeclaration } from "./emails-reservation";
-import { consommerSiRedeclaration, lireIdsEnAttente } from "./file-attente";
+import { consommerSiRedeclaration, lireIdsEnAttente, lireRedeclarables } from "./file-attente";
 import { lireEtablissements, memePerimetre } from "./etablissement-presentation";
 import { programmerContactAuto } from "./contact-auto";
 import { creerPresentation, presentationOccupe } from "./presentations";
@@ -98,6 +100,8 @@ export interface DeclarationVue {
   sansRealisation?: true;
   /** A1.7 : une commission de cette entreprise attend sa qualification « hors grille ». */
   horsGrille: boolean;
+  /** En attente, mais l'entreprise s'est libérée : dernier instant pour la déclarer à nouveau. */
+  redeclarableJusquAu?: Date;
 }
 
 /** Les déclarations d'UN apporteur (jamais celles des autres), de la plus récente. */
@@ -117,12 +121,17 @@ export async function lireDeclarationsDe(apporteurId: string): Promise<Declarati
   });
   const commissions = await lireCommissionsDesPresentations(l.map((p) => p.id));
   const enAttente = await lireIdsEnAttente(l.map((p) => p.id));
+  const redeclarables =
+    enAttente.size > 0
+      ? await lireRedeclarables(apporteurId, [...enAttente], new Date())
+      : new Map<string, Date>();
   const reservations = await lireReservations(l.map((p) => p.id));
   const rendezVousPris = await lireRendezVousPris(
     reservations,
     l.filter((p) => p.statut === "reservee").map((p) => p.id),
   );
   const avenants = (await lireAvenantsEnregistres([apporteurId])).get(apporteurId);
+  const v10 = espaceV10Pour(apporteurId);
   const out: DeclarationVue[] = [];
   for (const p of l) {
     const e = enAttente.has(p.id)
@@ -140,10 +149,11 @@ export async function lireDeclarationsDe(apporteurId: string): Promise<Declarati
         id: p.id,
         denomination: p.denomination,
         recueAt: p.recueAt,
-        etat: pris ? "reservee" : e.etat,
+        etat: pris ? "reservee" : v10 ? etatAvantReponse(e.etat, p.contactEnvoyeAt, pris) : e.etat,
         jusquAu: pris && suspendue ? null : e.jusquAu,
         joursRestants: pris ? null : (e.joursRestants ?? null),
         ...(pris ? { rendezVousPris: true as const } : {}),
+        ...(redeclarables.has(p.id) ? { redeclarableJusquAu: redeclarables.get(p.id)! } : {}),
         prestation: etatPrestation(commissions.get(p.id) ?? []),
         horsGrille: horsGrilleEnCours(commissions.get(p.id) ?? []),
         // Avenant en vigueur le jour de CETTE déclaration (13.5) : les anciennes gardent leur règle.

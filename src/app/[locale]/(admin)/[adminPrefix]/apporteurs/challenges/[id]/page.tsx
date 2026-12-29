@@ -1,21 +1,27 @@
 // Challenges d'apporteurs — la fiche d'un challenge : brouillon (modifiable, publiable), publié
-// (règlement figé, archivable) ou archivé. Aucune donnée d'apporteur n'est lue ici.
+// (règlement figé, archivable) ou archivé. Seuls les noms du registre des accords sont lus, pour les
+// rôles qui voient les primes.
 
+import { libelleNiveaux } from "@/features/apporteurs-reseau/mots-reseau";
 import { BoutonEnvoi } from "@/components/admin/apporteurs/BoutonEnvoi";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ChallengesEteints } from "@/components/admin/apporteurs/challenges/ChallengesEteints";
+import { AccordsDuReglement } from "@/components/admin/apporteurs/challenges/AccordsDuReglement";
+import { AmeliorerPourTous } from "@/components/admin/apporteurs/challenges/AmeliorerPourTous";
 import { EncartApercu } from "@/components/admin/apporteurs/challenges/EncartApercu";
 import { EtatEtGestesChallenge } from "@/components/admin/apporteurs/challenges/EtatEtGestesChallenge";
 import { FormulaireChallenge } from "@/components/admin/apporteurs/challenges/FormulaireChallenge";
 import { AdminCard, AdminPageHeader } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { acceptationDemandee } from "@/features/apporteurs-reseau/acceptation-reglement";
+import { lireAccordsDonnes } from "@/features/apporteurs-reseau/accords-console";
 import { ajouterCartesAfficheAction } from "@/features/apporteurs-reseau/actions-cartes-affiche-console";
 import { deciderAnnonceAction } from "@/features/apporteurs-reseau/actions-annonce-console";
 import {
   archiverChallengeAction,
+  ecarterBrouillonAction,
   publierChallengeAction,
 } from "@/features/apporteurs-reseau/actions-challenges-console";
 import { jourParis } from "@/features/apporteurs-reseau/autofacture-donnees";
@@ -115,7 +121,9 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
       afficheBrute: c.affiche,
       reglement: c.reglement,
     }).ok;
-  const voirAnnonce = annonceActive && (c.statut === "brouillon" || peutDeciderAnnonce);
+  // La liste des destinataires n'est lue que pour qui peut publier.
+  const voirAnnonce =
+    annonceActive && peutPublier && (c.statut === "brouillon" || peutDeciderAnnonce);
   const nbDestinataires = voirAnnonce
     ? await compterDestinataires(aAnnoncer, maintenant).catch(() => null)
     : null;
@@ -145,6 +153,19 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
           .findMany({ where: { challengeId: c.id }, orderBy: { rang: "asc" } })
           .catch(() => [])
       : [];
+  // Noms : mêmes rôles que la page des primes. Panne : le bloc n'est pas montré.
+  const registre =
+    c.statut !== "brouillon" && peutVoirLesEchanges(acces.role)
+      ? await lireAccordsDonnes(c.id).catch(() => null)
+      : null;
+  const paliersPublies =
+    c.statut === "publie" &&
+    peutPublier &&
+    challengesPrimesActifs() &&
+    challengesPaliersActifs() &&
+    etat
+      ? etat.paliers.map((x) => ({ seuil: x.seuilJournees, montantHtCents: x.montantHtCents }))
+      : null;
   const vue = { ...vueDeChallenge(c), ...(suspendu ? { suspendu: true as const } : {}) };
   // Aperçu « comme l'apporteur » (5-D11) : réglage des paliers allumé seulement. Panne : pas d'aperçu.
   const accueil =
@@ -209,7 +230,11 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
       </Link>
       <AdminPageHeader
         title={c.titre}
-        description={`${LIBELLE_PRODUIT[c.produit]} · du ${dateFr(c.debutLe)} au ${dateFr(c.finLe)} · ${montantEnLettres(c.primeHtCents)} HT`}
+        description={`${LIBELLE_PRODUIT[c.produit]} · du ${dateFr(c.debutLe)} au ${dateFr(c.finLe)} · ${
+          c.niveaux
+            ? libelleNiveaux(c.niveaux.map((n) => montantEnLettres(n.montantHtCents)))
+            : `${montantEnLettres(c.primeHtCents)} HT`
+        }`}
         actions={
           lienPrimes ? (
             <Link href={`${retour}/${c.id}/primes`} className="admin-button-secondary">
@@ -234,6 +259,9 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
       ) : null}
 
       {etat ? <EtatEtGestesChallenge c={c} e={etat} peutPublier={peutPublier} /> : null}
+
+      {registre ? <AccordsDuReglement lignes={registre} /> : null}
+      {paliersPublies ? <AmeliorerPourTous challengeId={c.id} paliers={paliersPublies} /> : null}
 
       {c.statut === "brouillon" && peutEcrire ? (
         <>
@@ -285,6 +313,25 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
               />
             )}
           </AdminCard>
+          {challengesPaliersActifs() ? (
+            <AdminCard as="section">
+              <details>
+                <summary className="min-h-[44px] cursor-pointer content-center">
+                  Mettre ce brouillon à l&apos;écart
+                </summary>
+                <form action={ecarterBrouillonAction} className="flex flex-col gap-2">
+                  <input type="hidden" name="id" value={c.id} />
+                  <label className="flex min-h-[44px] items-center gap-3">
+                    <input type="checkbox" name="confirmer" value="oui" required />
+                    <span>Je le mets à l&apos;écart : il n&apos;est jamais supprimé.</span>
+                  </label>
+                  <div>
+                    <BoutonEnvoi className="admin-button-danger">Mettre à l&apos;écart</BoutonEnvoi>
+                  </div>
+                </form>
+              </details>
+            </AdminCard>
+          ) : null}
           {peutPublier ? (
             <AdminCard as="section">
               <h2 className="mb-[var(--space-admin-3)] font-semibold">Publier</h2>
@@ -355,7 +402,7 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
                       </Link>
                     </p>
                     <label className="flex items-start gap-2">
-                      <input type="checkbox" name="case5" value="oui" required />
+                      <input type="checkbox" name="case6" value="oui" required />
                       <span>
                         Je sais qu&apos;un e-mail d&apos;annonce partira aux apporteurs sous contrat
                         le {jourEnvoi}, une seule fois.
@@ -399,7 +446,8 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
           <dl className="mt-[var(--space-admin-3)] grid gap-1">
             <dt className="font-semibold">Condition</dt>
             <dd>
-              {LIBELLE_CRITERE[c.critere]}, seuil : {c.seuil}
+              {LIBELLE_CRITERE[c.critere]}, seuil :{" "}
+              {c.niveaux ? c.niveaux.map((n) => n.seuil).join(", puis ") : c.seuil}
             </dd>
             {c.paiementJusquAu ? (
               <>

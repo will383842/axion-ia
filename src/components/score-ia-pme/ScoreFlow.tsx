@@ -167,7 +167,7 @@ export function ScoreFlow({
         <button
           type="button"
           onClick={commencer}
-          className="bg-terracotta inline-flex min-h-[48px] items-center rounded-lg px-6 text-base font-semibold text-white"
+          className="bg-terracotta hover:bg-terracotta-deep text-paper inline-flex min-h-14 items-center justify-center rounded-full px-8 text-lg font-bold"
         >
           {BOUTON_COMMENCER}
         </button>

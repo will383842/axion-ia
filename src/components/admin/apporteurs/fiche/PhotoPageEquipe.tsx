@@ -67,7 +67,8 @@ export function PhotoPageEquipe({
         <div role="group" aria-label="Confirmer le retrait de la photo" className="space-y-2">
           <p>
             La photo n&apos;apparaîtra plus, ni ici ni sur la page publique. Elle est mise à
-            l&apos;écart, rien n&apos;est effacé. L&apos;accord de la personne est gardé.
+            l&apos;écart, rien n&apos;est effacé. L&apos;accord de la personne est gardé. Aucun
+            e-mail ne part.
           </p>
           <label className="block">
             Motif

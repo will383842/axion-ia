@@ -373,3 +373,8 @@
     transform: translateY(-3px);
   }
 }
+
+/* Grand titre : le jeton commun (la famille le plafonnait à 72 px). */
+.p27 .imp-h1 {
+  font-size: var(--fs-h1);
+}

@@ -9,6 +9,7 @@
 // attestations (#depot) et le compte bancaire (#compte) restent en bas tant que « Mon compte » (DS-12) n'est
 // pas fusionné. Vue administrateur : même rendu, lecture seule, aucun formulaire.
 
+import { avenantPageEnAttente } from "@/features/apporteurs-reseau/avenant-page/en-attente";
 import { lireSectionCompte } from "@/features/apporteurs-reseau/changement-iban-espace-lecture";
 import { dateReponseAuPlusTot } from "@/features/apporteurs-reseau/changement-iban-espace";
 import { lireDeclarationsDe } from "@/features/apporteurs-reseau/declaration-entreprise";
@@ -31,6 +32,7 @@ import { signalerErreurReseau } from "@/features/apporteurs-reseau/signaler";
 import { AIDE_PIECE, LIBELLE_PIECE, PIECES_VIGILANCE } from "@/features/apporteurs-reseau/regles";
 import { lireResiliationEnCours } from "@/features/apporteurs-reseau/resiliation";
 import { libelleMotif } from "@/features/apporteurs-reseau/signature";
+import { piecesRefuseesApresSignature } from "@/features/apporteurs-reseau/signature-regles";
 import { fichesAffichables } from "@/features/apporteurs-reseau/supports/catalogue";
 import { supportsFichesActifs } from "@/features/apporteurs-reseau/supports/interrupteur";
 import { afficheJourneeIaActive } from "@/features/apporteurs-reseau/supports/affiche-journee-ia-donnees";
@@ -63,10 +65,17 @@ import { LienInerte } from "../_vues/LienInerte";
 import { PieceEtat } from "../_vues/PieceEtat";
 import { TEXTES_ESPACE } from "../textes-espace";
 import { TEXTES } from "../textes";
-import { texteEtatAvecReste } from "../textes-declaration";
-import { dateAffichable, echeancePassee, TEXTES_COMMISSIONS_V10 } from "./textes-v10/commissions";
+import { texteEtatAvecResteV10 } from "./textes-v10/etats";
+import { dateAffichable, echeancePassee } from "./textes-v10/commissions";
+import { piecesADeposer } from "./commissions/pieces-attendues";
+import {
+  argentEnAttente,
+  prochainVersement,
+  virementsParEcheance,
+} from "./commissions/prochain-versement";
+import { TEXTES_VERSEMENTS_V10 as V } from "./textes-v10/versements";
 import { TEXTES_COMPTE_V10 } from "./textes-v10/compte";
-import { AccueilPremierJour } from "./accueil/AccueilPremierJour";
+import { AccueilPremierJour, TetePremierJour } from "./accueil/AccueilPremierJour";
 import { ActiviteEnBref, type ChiffreVersement } from "./accueil/ActiviteEnBref";
 import { EtatPageWeb } from "./accueil/EtatPageWeb";
 import { TEXTES_ETAT_PAGE_WEB } from "./accueil/etat-page-web";
@@ -78,8 +87,9 @@ import { AnnonceEtReglements } from "./accueil/AnnonceEtReglements";
 import { PageSurLeSite, RetirerMaPage } from "./accueil/PageSurLeSite";
 import { PourMesClientsCarte, type EntreeClients } from "./accueil/PourMesClientsCarte";
 import { Raccourcis, type Raccourci } from "./accueil/Raccourcis";
+import { EncartAvenantPage, lireEncartAvenantPage } from "./accueil/EncartAvenantPage";
 import { HerosAccueil } from "./accueil/HerosAccueil";
-import { Carte } from "./blocs/Carte";
+import { Bloc } from "./blocs/Bloc";
 import { lireVosChallenges } from "./challenge/lecture";
 import { horsPremiersPas, PremiersPasPremierJour } from "./challenge/PremiersPas";
 import { VosChallenges } from "./challenge/VosChallenges";
@@ -116,6 +126,12 @@ async function demandesDAppel(apporteurId: string, maintenant: Date) {
   } catch {
     return { ...lu, ancre: "" };
   }
+}
+
+/** La page de l'avenant qui attend une réponse (contrat d'abord), ou `null`. */
+async function avenantAOuvrir(apporteurId: string): Promise<"/avenant" | "/avenant-page" | null> {
+  if (await avenantAttend(apporteurId)) return "/avenant";
+  return (await avenantPageEnAttente(apporteurId)) ? "/avenant-page" : null;
 }
 
 /** Un avenant « proposé » attend l'accord (une erreur de lecture : rien). */
@@ -206,6 +222,7 @@ export async function VueAccueilV10({
     slugProvisoire,
     demandesAppel,
     encartAvenantAppel,
+    encartAvenantPage,
     vueEmail,
     afficheAllumee,
   ] = await Promise.all([
@@ -223,7 +240,7 @@ export async function VueAccueilV10({
         )
       : Promise.resolve(null),
     commissions ? lireStatsEspace(dossier.id, maintenant, 12) : Promise.resolve(null),
-    enConsole ? Promise.resolve(false) : avenantAttend(dossier.id),
+    enConsole ? Promise.resolve(null) : avenantAOuvrir(dossier.id),
     enConsole ? Promise.resolve(null) : lireAccueilDemandes(dossier.id, maintenant),
     etatReelDeLaPage(dossier),
     // « Pour démarrer » (DS-26) : seulement chez la personne, avec SON id et SON jeton.
@@ -243,71 +260,85 @@ export async function VueAccueilV10({
     // Demandes d'appel et avenant « option d'appel » : jamais en console (aucun geste possible).
     enConsole ? Promise.resolve(null) : demandesDAppel(dossier.id, maintenant),
     enConsole ? Promise.resolve(null) : lireEtatEncartAvenantAppel(dossier.id),
+    enConsole ? Promise.resolve(false) : lireEncartAvenantPage(dossier.id),
     // Lu seulement au retour d'un changement d'adresse : sinon la carte vit dans « Mon compte ».
     enConsole || codeEmail === undefined ? Promise.resolve(null) : lireVueEmail(dossier.id),
     // L'affiche éteinte, son PDF répond « introuvable » : le lien ne doit pas exister.
     fichesActives ? afficheJourneeIaActive() : Promise.resolve(false),
   ]);
 
-  // « À faire maintenant » : MÊMES lignes, même ordre et même lecture que l'ancien accueil ; trois au plus.
+  // Identité ou RC pro refusée après la signature : redéposée ici. Le RIB passe par « Mon compte bancaire ».
+  const refusees = piecesRefuseesApresSignature(dossier.pieces);
+  const ribRefuse = dossier.pieces.some((p) => p.type === "rib" && p.statut === "a_retransmettre");
+
+  // « À faire maintenant » : MÊMES lignes, même ordre et même lecture que l'ancien accueil. Trois au plus,
+  // sauf les gestes qui bloquent un contrat ou un versement : aucun n'est jamais coupé.
   const lignes: { texte: string; href: string | null; info?: boolean }[] = [];
-  // En tête, comme sur l'accueil actuel : une demande d'appel a une heure limite, et la liste est coupée à trois.
+  // En tête, comme sur l'accueil actuel : une demande d'appel a une heure limite.
   if (demandesAppel?.attendUnGeste)
     lignes.push({
       texte: ACCUEIL.demandeAppel,
       href: `${lienDocument(contexte, "/demandes")}${demandesAppel.ancre}`,
     });
-  if (avenant) lignes.push({ texte: ACCUEIL.avenant, href: lienDocument(contexte, "/avenant") });
-  if (vigilance) lignes.push({ texte: ACCUEIL.pieces, href: "#depot" });
+  // Les gestes qui bloquent une prime : accord sur le règlement, puis la facture.
+  if (!enConsole && vosChallenges?.some((c) => c.aAccepter))
+    lignes.push({
+      texte: V.aFaireReglement,
+      href: lienDocument(contexte, "/challenge"),
+    });
+  const aFacturer = (espaceCommissions?.horsEntreprise ?? []).filter(
+    (c) => c.etat === "facture_a_envoyer",
+  );
+  if (aFacturer.length > 0)
+    lignes.push({
+      texte: aFacturer.some((c) => c.factureRefusee) ? V.aFaireRefaire : V.aFaireFacture,
+      href: lienDocument(contexte, "/mes-commissions"),
+    });
+  if (avenant) lignes.push({ texte: ACCUEIL.avenant, href: lienDocument(contexte, avenant) });
+  if (vigilance && piecesADeposer(dossier.pieces, maintenant).length > 0)
+    lignes.push({ texte: ACCUEIL.pieces, href: "#depot" });
+  if (refusees.length > 0) lignes.push({ texte: ACCUEIL.pieceRefusee, href: "#pieces-refusees" });
   if (!dossier.ibanSaisi) lignes.push({ texte: ACCUEIL.compteBancaire, href: "#compte" });
+  const gestes = lignes.length;
   if (demandes?.fenetreOuverte && !enConsole)
     lignes.push({ texte: ACCUEIL.rappel, href: lienDocument(contexte, "/demandes") });
   // Fiches éteintes : l'accueil actuel écrit la phrase complète du préavis, plus bas.
   if (fin && fichesActives)
     lignes.push({ texte: ACCUEIL.preavis(fin.dernierJourLe), href: null, info: true });
-  const aFaire = lignes.slice(0, 3);
+  const aFaire = lignes.slice(0, Math.max(3, gestes));
 
-  // Le prochain versement : le plus proche par échéance, valeur lue telle quelle. Lecture impossible ou liste
+  // Le prochain versement : le MÊME calcul que « Mes commissions ». Lecture impossible ou liste
   // coupée : « information indisponible », jamais « aucun virement ».
   const virementIndisponible =
     espaceCommissions === null || !!espaceCommissions.virementsIndisponibles;
   const prochain =
-    espaceCommissions === null
-      ? null
-      : ([...espaceCommissions.virements].sort(
-          (a, b) => a.echeanceLe.getTime() - b.echeanceLe.getTime(),
-        )[0] ?? null);
-  // Versement mensuel allumé : le montant du prochain groupe et le moment, selon le contrat.
-  const annonce = espaceCommissions?.versementMensuel?.prochain ?? null;
-  // La date suit la règle de « Mes commissions » (`ChiffreProchainVersement`) : une prime tient sa date du
-  // règlement ; sinon « au plus tard », et rien de daté au-delà de la limite.
-  const quandVirement = (v: NonNullable<typeof prochain>): string => {
-    if (v.prime) return TEXTES_COMMISSIONS_V10.virementPrime;
-    const max = dateAffichable(v.echeanceLe, v.factureLe);
-    if (max && echeancePassee(max, maintenant)) return TEXTES_COMMISSIONS_V10.sansDateDeVersement;
-    return max ? T.versementAuPlusTardLe(jourParis(max)) : TEXTES_COMMISSIONS_V10.virementGroupe;
+    espaceCommissions === null ? null : prochainVersement(espaceCommissions, maintenant);
+  // La date en feuille de calendrier, lue de la pièce, seulement quand la phrase dit « au plus tard le … » :
+  // jamais quand le total du mois est affiché (et jamais pendant un gel, traité avant).
+  const feuilleDe = (vue: NonNullable<typeof espaceCommissions>) => {
+    const v = vue.versementMensuel?.prochain ? undefined : virementsParEcheance(vue)[0];
+    const max = !v || v.prime ? null : dateAffichable(v.echeanceLe, v.factureLe);
+    if (!max || echeancePassee(max, maintenant)) return {};
+    const [jour = "", ...reste] = jourParis(max).split(" ");
+    return { feuille: { jour, mois: reste.join(" ") } };
   };
-  const chiffreLu: ChiffreVersement | null = !commissions
+  const chiffre: ChiffreVersement | null = !commissions
     ? null
-    : prochain === null
-      ? {
-          genre: "aucun",
-          phrase: virementIndisponible ? ACCUEIL.virementIndisponible : ACCUEIL.aucunVirement,
-        }
-      : prochain.montants === null
-        ? { genre: "verification", quand: quandVirement(prochain) }
-        : {
-            genre: "montant",
-            montant: `${euros(prochain.montants.htCents)} HT`,
-            quand: quandVirement(prochain),
-          };
-
-  const chiffre: ChiffreVersement | null =
-    chiffreLu === null || chiffreLu.genre === "aucun" || annonce === null
-      ? chiffreLu
-      : annonce.htCents === null
-        ? { genre: "verification", quand: annonce.quand }
-        : { genre: "montant", montant: `${euros(annonce.htCents)} HT`, quand: annonce.quand };
+    : espaceCommissions?.virementsGeles && argentEnAttente(espaceCommissions)
+      ? { genre: "gele", phrase: V.gel[espaceCommissions.virementsGeles] }
+      : prochain === null
+        ? {
+            genre: "aucun",
+            phrase: virementIndisponible ? ACCUEIL.virementIndisponible : ACCUEIL.aucunVirement,
+          }
+        : prochain.htCents === null
+          ? { genre: "verification", quand: prochain.quand }
+          : {
+              genre: "montant",
+              montant: `${euros(prochain.htCents)} HT`,
+              quand: prochain.quand,
+              ...feuilleDe(espaceCommissions!),
+            };
 
   const fiche = fichesActives
     ? (fichesAffichables().find((f) => f.cle === "journee-ia") ?? null)
@@ -363,6 +394,28 @@ export async function VueAccueilV10({
 
   // Premier jour : aucune déclaration. L'état « chargement » est `loading.tsx` ; l'état « erreur », `EtatErreur`.
   const premierJour = declarations.length === 0;
+  // Sans entreprise, l'argent (parrainage, prime) et un challenge où la personne a déjà une prime ou un
+  // accord se montrent quand même.
+  const activiteMontree = !!chiffre && (!premierJour || chiffre.genre !== "aucun");
+  const challengesMontres =
+    !!vosChallenges &&
+    (!premierJour ||
+      vosChallenges.some(
+        (c) =>
+          c.genre !== "premiers_pas" &&
+          ((c.avancement !== null &&
+            c.avancement !== "indisponible" &&
+            c.avancement.prime !== null) ||
+            (c.acceptation.demandee && c.acceptation.accepteLe !== null)),
+      ));
+
+  const activite = chiffre ? (
+    <ActiviteEnBref
+      chiffre={chiffre}
+      versesParMois={stats ? stats.mois.slice(-6).map((m) => m.verseCents) : null}
+      href={lienOnglet(contexte, "/stats")}
+    />
+  ) : null;
 
   return (
     <EspaceCadre
@@ -375,6 +428,7 @@ export async function VueAccueilV10({
     >
       <div data-accueil-v10="">
         <EncartAvenantAppel etat={encartAvenantAppel} base={base} corps18 />
+        {encartAvenantPage ? <EncartAvenantPage base={base} /> : null}
         {vueEmail && !enConsole ? (
           <MonAdresseEmail
             id={dossier.id}
@@ -384,11 +438,26 @@ export async function VueAccueilV10({
             console={false}
           />
         ) : null}
-        {pourDemarrer ? <BlocPourDemarrer etapes={pourDemarrer} v10 /> : null}
+        {/* La tête d'abord (l'argent, puis « Déclarer ») : « Pour démarrer » reste affiché longtemps, il vient après. */}
+        {premierJour ? (
+          <>
+            <TetePremierJour contexte={contexte} />
+            {/* Sans entreprise, l'argent (parrainage, prime) se montre quand même. */}
+            {activiteMontree ? (
+              <div className="mt-3.5">
+                <Bloc fond="encre">{activite}</Bloc>
+              </div>
+            ) : null}
+          </>
+        ) : (
+          <HerosAccueil prenom={dossier.prenom} contexte={contexte}>
+            {activite}
+          </HerosAccueil>
+        )}
 
         {/* DEM-1e : un encart neutre quand une fenêtre de rappel est ouverte. Aucun nombre. */}
         {demandes && demandes.offresEnCours > 0 && !enConsole ? (
-          <p className="bg-paper border-border mt-4 rounded-2xl border p-4 text-[18px]">
+          <p className="sb-bloc mt-3.5" data-fond="peche">
             {TEXTES_GARDE.accueilOffres(demandes.offresEnCours, demandes.offreLimite)}{" "}
             <a href={`${base}/demandes`} className={LIEN_LIGNE}>
               {TEXTES_GARDE.accueilOffresLien}
@@ -397,7 +466,7 @@ export async function VueAccueilV10({
         ) : null}
 
         {demandes?.fenetreOuverte && !enConsole ? (
-          <p className="bg-paper border-border mt-4 rounded-2xl border p-4 text-[18px]">
+          <p className="sb-bloc mt-3.5" data-fond="peche">
             {TEXTES_DEMANDES.accueilEncart}{" "}
             <a href={`${base}/demandes`} className={LIEN_LIGNE}>
               {TEXTES_DEMANDES.accueilEncartLien}
@@ -405,39 +474,94 @@ export async function VueAccueilV10({
           </p>
         ) : null}
 
-        {premierJour ? null : <HerosAccueil prenom={dossier.prenom} contexte={contexte} />}
-
         {aFaire.length > 0 ? (
-          <section className="mt-8" data-a-faire="">
-            <EnTeteSection titre={ACCUEIL.afaireTitre} />
-            <Carte className="mt-3">
-              <ul className="grid gap-1">
-                {aFaire.map((l) => (
-                  <li key={l.texte}>
-                    {l.href ? (
-                      <a href={l.href} className={LIEN_LIGNE}>
-                        {l.texte} →
-                      </a>
-                    ) : l.info ? (
-                      <p className="py-2 text-[18px]">{l.texte}</p>
-                    ) : (
-                      <p className="py-2 text-[18px] font-bold">
-                        <LienInerte texte={l.texte} />
-                      </p>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </Carte>
+          <section className="mt-3.5" data-a-faire="">
+            <h2 className="text-[length:var(--sb-carte)] font-extrabold">{ACCUEIL.afaireTitre}</h2>
+            <ul className="mt-3 grid gap-3.5">
+              {aFaire.map((l, i) => (
+                <li key={l.texte} className="flex">
+                  {l.href ? (
+                    <a
+                      href={l.href}
+                      className="sb-bloc min-h-[64px] w-full justify-center font-extrabold"
+                      data-fond={i === 0 ? "terracotta" : "pechevif"}
+                    >
+                      {l.texte} →
+                    </a>
+                  ) : (
+                    <div className="sb-bloc w-full" data-fond="sable">
+                      {l.info ? (
+                        <p>{l.texte}</p>
+                      ) : (
+                        <p className="font-bold">
+                          <LienInerte texte={l.texte} />
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
+        {refusees.length > 0 || ribRefuse ? (
+          <section
+            id="pieces-refusees"
+            aria-labelledby="titre-pieces-refusees"
+            className="mt-8 grid scroll-mt-20 gap-3"
+          >
+            <EnTeteSection id="titre-pieces-refusees" titre={ACCUEIL.piecesRefuseesTitre} />
+            {ribRefuse ? (
+              <p>
+                <a href="#compte" className={LIEN_LIGNE}>
+                  {ACCUEIL.ribRefuse}
+                </a>
+              </p>
+            ) : null}
+            <ul className="grid gap-3">
+              {refusees.map((t) => {
+                const p = dossier.pieces.find((x) => x.type === t) ?? null;
+                const piece = p
+                  ? { statut: p.statut, motif: p.motif, nomFichier: p.nomFichier }
+                  : null;
+                const motifLibelle = p ? libelleMotif(p.motif) : null;
+                return contexte.mode === "console" ? (
+                  <PieceEtat
+                    key={t}
+                    libelle={LIBELLE_PIECE[t]}
+                    piece={piece}
+                    motifLibelle={motifLibelle}
+                  />
+                ) : (
+                  <DepotPiece
+                    corps18
+                    key={t}
+                    id={contexte.id}
+                    jeton={contexte.jeton}
+                    type={t}
+                    libelle={LIBELLE_PIECE[t]}
+                    aide={AIDE_PIECE[t]}
+                    piece={piece}
+                    motifLibelle={motifLibelle}
+                  />
+                );
+              })}
+            </ul>
           </section>
         ) : null}
 
         {fin && !fichesActives ? (
-          <Carte className="mt-4">
-            <p className="text-[18px]">
-              {TEXTES.finDeContratLigne(fin.dernierJourCourt, fin.preavis)}
-            </p>
-          </Carte>
+          <div className="sb-bloc mt-3.5" data-fond="sable">
+            <p>{TEXTES.finDeContratLigne(fin.dernierJourCourt, fin.preavis)}</p>
+          </div>
+        ) : null}
+
+        {/* M-07 : le bloc se replie quand la page est en ligne et qu'une entreprise est déclarée
+            (les trois liens restent dans l'Aide). */}
+        {pourDemarrer &&
+        !(pourDemarrer.some((e) => e.cle === "page" && e.fait) && declarations.length > 0) ? (
+          <BlocPourDemarrer etapes={pourDemarrer} v10 />
         ) : null}
 
         {surLeSite && !enConsole ? <PageSurLeSite base={base} /> : null}
@@ -459,22 +583,23 @@ export async function VueAccueilV10({
             affiche={afficheAllumee}
             carte={carteVisiteActive()}
             premiersPas={<PremiersPasPremierJour challenges={vosChallenges} contexte={contexte} />}
+            sansActiviteVide={activiteMontree}
           />
         ) : null}
 
         {/* Fiches éteintes : les deux chiffres que l'accueil actuel porte en vignettes. */}
         {fichesActives ? null : (
-          <dl className="mt-8 grid grid-cols-2 gap-3">
-            <Carte>
-              <dt className="text-[18px] font-semibold">{T.entreprisesSuivies}</dt>
-              <dd className="text-[24px] font-extrabold">
+          <dl className="mt-3.5 grid grid-cols-2 gap-3.5">
+            <div className="sb-bloc" data-fond="vert">
+              <dt className="font-semibold">{T.entreprisesSuivies}</dt>
+              <dd className="text-[length:var(--sb-chiffre)] font-extrabold">
                 {declarations.filter((d) => estEnCours(d.etat)).length}
               </dd>
-            </Carte>
+            </div>
             {stats ? (
-              <Carte>
-                <dt className="text-[18px] font-semibold">{T.verseDouzeMois}</dt>
-                <dd className="text-[24px] font-extrabold">
+              <div className="sb-bloc" data-fond="vert">
+                <dt className="font-semibold">{T.verseDouzeMois}</dt>
+                <dd className="text-[length:var(--sb-chiffre)] font-extrabold">
                   {stats.verseCentsPeriode === 0 && !stats.reprisesCentsPeriode
                     ? "—"
                     : montantSigne(stats.verseCentsPeriode, euros)}
@@ -488,25 +613,18 @@ export async function VueAccueilV10({
                     </span>
                   ) : null}
                 </dd>
-              </Carte>
+              </div>
             ) : null}
           </dl>
         )}
 
-        {chiffre && !premierJour ? (
-          <ActiviteEnBref
-            chiffre={chiffre}
-            versesParMois={stats ? stats.mois.slice(-6).map((m) => m.verseCents) : null}
-            href={lienOnglet(contexte, "/stats")}
-          />
-        ) : null}
-
         {premierJour ? null : (
           <EntreprisesEnCours
+            aDejaDeclare={declarations.length > 0}
             entreprises={dernieresEnCours(declarations).map((d) => ({
               id: d.id,
               nom: d.denomination,
-              etat: texteEtatAvecReste(
+              etat: texteEtatAvecResteV10(
                 d.etat,
                 d.jusquAu,
                 d.joursRestants,
@@ -524,6 +642,29 @@ export async function VueAccueilV10({
             </a>
           </p>
         ) : null}
+        {/* Premier jour : la carte de la prime, avec son règlement, reste celle de toujours. */}
+        {challengesMontres ? (
+          <VosChallenges
+            challenges={
+              premierJour
+                ? vosChallenges!.filter((c) => c.genre !== "premiers_pas")
+                : vosChallenges!
+            }
+            contexte={contexte}
+          />
+        ) : (
+          // Déjà en carte « Premiers pas » au premier jour : sa règle n'est pas dite deux fois.
+          <PrimeDuMois vue={horsPremiersPas(encartChallenge, vosChallenges)} contexte={contexte} />
+        )}
+        {/* Un challenge déjà en carte dans « Vos challenges » n'est pas annoncé une seconde fois. */}
+        <AnnonceEtReglements
+          annonce={
+            challengesMontres && vosChallenges?.some((c) => c.vue.id === annonceChallenge?.id)
+              ? null
+              : annonceChallenge
+          }
+          contexte={contexte}
+        />
         {premierJour ? null : <PourMesClientsCarte entrees={entreesClients} />}
         {premierJour ? null : <Raccourcis raccourcis={raccourcis} />}
         {aCommander ? (
@@ -533,29 +674,16 @@ export async function VueAccueilV10({
             </a>
           </p>
         ) : null}
-        {/* Premier jour : la carte de la prime, avec son règlement, reste celle de toujours. */}
-        {!premierJour && vosChallenges ? (
-          <VosChallenges challenges={vosChallenges} contexte={contexte} />
-        ) : (
-          // Déjà en carte « Premiers pas » au premier jour : sa règle n'est pas dite deux fois.
-          <PrimeDuMois vue={horsPremiersPas(encartChallenge, vosChallenges)} contexte={contexte} />
-        )}
-        {/* Un challenge déjà en carte dans « Vos challenges » n'est pas annoncé une seconde fois. */}
-        <AnnonceEtReglements
-          annonce={
-            !premierJour && vosChallenges?.some((c) => c.vue.id === annonceChallenge?.id)
-              ? null
-              : annonceChallenge
-          }
-          contexte={contexte}
-        />
         <Nouveautes items={[]} />
 
-        <section className="mt-8">
-          <EnTeteSection titre={T.questionTitre} phrase={T.questionLigne} />
-          <a href={lienOnglet(contexte, "/aide")} className={`${LIEN_LIGNE} mt-2`}>
-            {T.allerAide} →
-          </a>
+        <section className="mt-3.5">
+          <div className="sb-bloc" data-fond="sable">
+            <h2 className="font-extrabold">{T.questionTitre}</h2>
+            <p>{T.questionLigne}</p>
+            <a href={lienOnglet(contexte, "/aide")} className={`${LIEN_LIGNE} self-start`}>
+              {T.allerAide} →
+            </a>
+          </div>
         </section>
 
         {/* Tant que « Mon compte » (DS-12) n'est pas fusionné : le dépôt des attestations et le compte bancaire. */}

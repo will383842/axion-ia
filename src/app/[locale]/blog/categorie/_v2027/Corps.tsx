@@ -185,11 +185,7 @@ export async function CorpsCategories2027() {
 
         <NuitB
           depuis="blog-rubrique"
-          titre={
-            <>
-              Votre question n’est pas dans la liste ? <em className="acc">Parlons-en.</em>
-            </>
-          }
+          titre={{ avant: "Votre question n’est pas dans la liste ? ", accent: "Parlons-en." }}
         />
       </div>
     </CadrePage2027>

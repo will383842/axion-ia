@@ -7,6 +7,7 @@
 // (`features/apporteurs-reseau/retrait.ts`) : l'écran ne fait que proposer.
 // Composant À PART de `BlocsFiche.tsx` (une autre session y travaille).
 
+import { adminPath } from "@/lib/admin-path";
 import { AdminCard } from "@/components/admin/ui";
 import {
   remettreDansLeReseauFormAction,
@@ -50,6 +51,15 @@ export function RetraitDuReseau({
   return (
     <AdminCard as="section">
       <h2 className="mb-[var(--space-admin-3)] font-semibold">Place dans le réseau</h2>
+
+      {sousContrat || refusSuppression ? (
+        <p className={PETIT}>
+          Demande RGPD :{" "}
+          <a href={adminPath("fr", "conformite-rgpd")} className="underline">
+            ouvrir Conformité RGPD
+          </a>
+        </p>
+      ) : null}
 
       {retour ? (
         <p

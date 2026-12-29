@@ -17,11 +17,39 @@
 
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
+const h = vi.hoisted(() => ({ mensuel: false }));
+vi.mock("@/features/apporteurs-reseau/interrupteur-versement-mensuel", () => ({
+  versementMensuelActif: () => h.mensuel,
+}));
+vi.mock("@/features/apporteurs-reseau/facturation", () => ({
+  lireVirementsAFaire: async () => [
+    {
+      numero: "AXI-APP-ESSAI-1",
+      apporteurId: "a1",
+      apporteur: "Camille Essai",
+      totalCents: 1_000,
+      emissionAt: new Date("2027-01-11T09:00:00Z"),
+      paiementIntegralAt: new Date("2027-01-08T09:00:00Z"),
+    },
+  ],
+}));
+vi.mock("@/features/apporteurs-reseau/virement-compte", () => ({
+  enrichirVirements: async () => new Map(),
+}));
+vi.mock("@/lib/prisma", () => ({ prisma: { trainerStatement: { findMany: async () => [] } } }));
+
+import { etatEcheances, jourParis } from "@/features/apporteurs-reseau/autofacture-donnees";
 import { construireDas2Commune, regrouperRelevesPayes } from "../das2";
 import { SEUIL_DAS2_COMMUN_CENTS } from "../parametres";
-import { couleurDe, ordonnerVirements, totauxVirements, type VirementLu } from "../virements";
+import {
+  couleurDe,
+  lireVirementsSortants,
+  ordonnerVirements,
+  totauxVirements,
+  type VirementLu,
+} from "../virements";
 
 const v = (o: Partial<VirementLu> & Pick<VirementLu, "flux" | "montantCents">): VirementLu => ({
   pieceId: `${o.flux}-${o.montantCents}`,
@@ -151,5 +179,26 @@ describe("DAS 2 commune", () => {
       "2026;formateur;Bob;;;;;1200,00;1;non",
     ]);
     expect(csv.startsWith("﻿")).toBe(true);
+  });
+});
+
+describe("E-M8 : l'échéance d'un apporteur et le versement mensuel", () => {
+  const maintenant = new Date("2027-01-12T09:00:00Z");
+
+  it("sans échéance figée : la même échéance que l'écran des commissions", async () => {
+    h.mensuel = false;
+    const [v] = await lireVirementsSortants(maintenant, () => null);
+    const attendue = etatEcheances(
+      new Date("2027-01-11T09:00:00Z"),
+      maintenant,
+      new Date("2027-01-08T09:00:00Z"),
+    ).echeance;
+    expect(v?.echeance).toBe(jourParis(attendue));
+    expect(v?.couleur).not.toBe("sans_echeance");
+  });
+
+  it("mensuel allumé : les apporteurs ne sont plus proposés ici", async () => {
+    h.mensuel = true;
+    expect(await lireVirementsSortants(maintenant, () => null)).toEqual([]);
   });
 });
