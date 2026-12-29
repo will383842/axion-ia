@@ -179,7 +179,7 @@ describe("les définitions disent ce que le calcul compte", () => {
     expect(t).toContain("360 € HT Commissions versées");
   });
   it("le chemin dit les mêmes chiffres, avec les mêmes mots", () => {
-    expect(t).toMatch(/4 Déclarées 3 Validées 2 Ayant acheté 1 Versées/);
+    expect(t).toMatch(/4 Déclarées 3 Protégées 2 Ayant acheté 1 Versées/);
     expect(t).not.toMatch(/Rendez-vous tenus|Réglées/);
   });
   it("le montant est dit hors taxes, primes comprises, déductions faites", () => {

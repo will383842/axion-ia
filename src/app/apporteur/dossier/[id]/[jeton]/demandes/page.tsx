@@ -12,6 +12,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { carnetOuvertPour } from "@/features/apporteurs-reseau/carnet/ouverture";
+import { lireDeclarables } from "@/features/apporteurs-reseau/demandes-declarables";
 import { JETON_EMPRUNT } from "@/features/apporteurs-reseau/emprunt/jeton-emprunt";
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
@@ -121,6 +122,7 @@ export default async function DemandesPage({
         refus={refus}
         resultat={resultat}
         messageDisponible={messageDisponible}
+        declarables={await lireDeclarables(dossier.id, demandes)}
       />
     ); // V10 : interrupteur éteint = ce fichier tel quel
 

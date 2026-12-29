@@ -261,6 +261,20 @@ function LienBarre({ c }: { c: CaseBarre }) {
   );
 }
 
+/** La photo du panneau : un lien vers « Ma photo » quand il y en a un. */
+function PhotoLien({ href, ...photo }: { href: string | null } & Parameters<typeof PhotoCadre>[0]) {
+  if (href === null) return <PhotoCadre {...photo} />;
+  return (
+    <a
+      href={href}
+      aria-label={T.maPhoto}
+      className="focus-visible:outline-terracotta shrink-0 rounded-full focus-visible:outline-2 focus-visible:outline-solid"
+    >
+      <PhotoCadre {...photo} />
+    </a>
+  );
+}
+
 /** Le cadre commun des pages de l'espace, nouveau dessin. */
 export function CadreV10(p: PropsCadre): React.JSX.Element {
   const { actif, id, prenom, titre, sousTitre, signeLe, ongletsSansLien = [], children } = p;
@@ -275,6 +289,9 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
   const dossierPhoto = enConsole ? null : { id, jeton };
   const lien = (o: Onglet): string | null =>
     enConsole && ongletsSansLien.includes(o) ? null : lienOnglet(contexte, SUFFIXES[o]);
+  /** AC-B05 : la photo du cadre mène à « Ma photo » (jamais en console, ni sans contrat signé). */
+  const versPhoto = (aPhoto: boolean) =>
+    !enConsole && aPhoto ? lienOnglet(contexte, "/photo") : null;
 
   const visibles = ongletsVisibles();
   const simplifie = menuSimplifie();
@@ -417,7 +434,12 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
           <Logo className="mx-auto h-auto w-[108px] shrink-0" />
           <div className="mt-2 flex shrink-0 flex-col items-center rounded-3xl bg-white/[0.07] px-3 py-2 text-center">
             <span className="rounded-full shadow-[0_0_0_3px_var(--color-pep-safran),0_10px_18px_-6px_var(--color-ink)]">
-              <PhotoCadre nom={prenom} dossier={dossierPhoto} className="size-16 text-[26px]" />
+              <PhotoLien
+                href={versPhoto(visibles.includes("documents"))}
+                nom={prenom}
+                dossier={dossierPhoto}
+                className="size-16 text-[26px]"
+              />
             </span>
             <p className="mt-1.5 max-w-full truncate text-[20px] font-extrabold">{prenom}</p>
             {depuis ? <p className="text-mocha-fg-muted text-[18px]">{T.depuis(depuis)}</p> : null}
@@ -475,12 +497,11 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
               {T.aide}
             </a>
           ) : null}
-          {aMonCompte && lien("documents") !== null ? (
+          {aMonCompte && versPhoto(true) !== null ? (
             <a
-              href={lien("documents") ?? undefined}
-              aria-label={T.mesDocuments}
-              aria-current={allume("documents") ? "page" : undefined}
-              className="flex size-[48px] items-center justify-center"
+              href={versPhoto(true) ?? undefined}
+              aria-label={T.maPhoto}
+              className="focus-visible:outline-terracotta flex size-[48px] items-center justify-center focus-visible:outline-2 focus-visible:outline-solid"
             >
               <span className="rounded-full shadow-[0_0_0_2px_var(--color-pep-safran)]">
                 <PhotoCadre

@@ -37,10 +37,12 @@ import { nomAffiche } from "./coordonnees-presentation";
 import {
   aujourdhuiParis,
   composerAdresse,
+  etatAvantReponse,
   etatPourApporteur,
   validerDeclaration,
   type EtatDeclaration,
 } from "./declaration-regles";
+import { espaceV10Pour } from "./design-v10/interrupteur-espace-v10";
 import { lireDemandeDeclarable, lireFenetreDemandeDuSiret, uuidOuNull } from "./fenetre-page";
 import { envoyerAccuseDeclaration } from "./emails-reservation";
 import { consommerSiRedeclaration, lireIdsEnAttente, lireRedeclarables } from "./file-attente";
@@ -129,6 +131,7 @@ export async function lireDeclarationsDe(apporteurId: string): Promise<Declarati
     l.filter((p) => p.statut === "reservee").map((p) => p.id),
   );
   const avenants = (await lireAvenantsEnregistres([apporteurId])).get(apporteurId);
+  const v10 = espaceV10Pour(apporteurId);
   const out: DeclarationVue[] = [];
   for (const p of l) {
     const e = enAttente.has(p.id)
@@ -146,7 +149,7 @@ export async function lireDeclarationsDe(apporteurId: string): Promise<Declarati
         id: p.id,
         denomination: p.denomination,
         recueAt: p.recueAt,
-        etat: pris ? "reservee" : e.etat,
+        etat: pris ? "reservee" : v10 ? etatAvantReponse(e.etat, p.contactEnvoyeAt, pris) : e.etat,
         jusquAu: pris && suspendue ? null : e.jusquAu,
         joursRestants: pris ? null : (e.joursRestants ?? null),
         ...(pris ? { rendezVousPris: true as const } : {}),

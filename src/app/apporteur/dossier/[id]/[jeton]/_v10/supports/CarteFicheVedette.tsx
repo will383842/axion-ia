@@ -5,7 +5,7 @@ import { LienInerte } from "../../_vues/LienInerte";
 import { Carte } from "../blocs/Carte";
 import { Icone } from "../icones";
 import { TEXTES_SUPPORTS as T } from "../textes-v10/supports";
-import { ApercuFiche } from "./ApercuFiche";
+import { VignetteFiche } from "./VignetteFiche";
 import { LiensImprimeur } from "./LiensImprimeur";
 
 /** La fiche la plus remise (Journée IA), en tête : aperçu, « Imprimer » direct vers le PDF, avis dessous. */
@@ -21,7 +21,7 @@ export function CarteFicheVedette({
     <section data-fiche-vedette="" aria-labelledby="fiche-vedette" className="mt-6">
       <Carte className="flex flex-col items-start gap-5 sm:flex-row">
         <div className="w-32 shrink-0">
-          <ApercuFiche fiche={fiche} />
+          <VignetteFiche fiche={fiche} prioritaire />
         </div>
         <div className="min-w-0">
           <p className="text-fg-soft text-[18px]">{T.vedette.titre}</p>

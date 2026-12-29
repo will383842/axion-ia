@@ -34,7 +34,7 @@ export const TEXTES_ACTIVITE = {
   cheminTitre: "Le chemin de vos entreprises",
   etapes: {
     declarees: "Déclarées",
-    validees: "Validées",
+    validees: "Protégées",
     reglees: "Ayant acheté",
     versees: "Versées",
   },

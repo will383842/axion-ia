@@ -3,7 +3,10 @@ import type {
   EntrepriseVue,
 } from "@/features/apporteurs-reseau/espace-commissions-assemblage";
 
-import { texteEtat as texteEtatDeclaration, texteEtatAvecReste } from "../../textes-declaration";
+import {
+  texteEtatAvecResteV10 as texteEtatAvecReste,
+  texteEtatV10 as texteEtatDeclaration,
+} from "../textes-v10/etats";
 import type { OrigineAffichee } from "@/features/apporteurs-reseau/origine-vente-types";
 import { texteVerification } from "@/features/apporteurs-reseau/textes-verification";
 
@@ -27,16 +30,19 @@ const LIEN =
 type EntrepriseLigne = Pick<
   EntrepriseVue,
   "denomination" | "presenteeLe" | "etat" | "jusquAu" | "valideeLe" | "rendezVousPris"
->;
+> &
+  Partial<Pick<EntrepriseVue, "joursRestants">>;
 
-/** L'état de l'entreprise et sa date, mêmes mots que « Vos déclarations » (sans compte à rebours). */
+/** L'état de l'entreprise et sa date, mêmes mots que « Vos déclarations » (jours restants compris, V-04). */
 export function texteDeLEntreprise(e: Omit<EntrepriseLigne, "denomination">): string {
   const phrase =
     e.etat === "reservee" && e.rendezVousPris
       ? texteEtatAvecReste(e.etat, e.jusquAu, null, dateLongue, true)
-      : texteEtatDeclaration(e.etat, e.jusquAu, dateLongue, e.valideeLe);
+      : e.etat === "reservee" || e.etat === "a_l_etude"
+        ? texteEtatAvecReste(e.etat, e.jusquAu, e.joursRestants, dateLongue)
+        : texteEtatDeclaration(e.etat, e.jusquAu, dateLongue, e.valideeLe);
   return e.valideeLe && e.etat !== "validee"
-    ? `${TEXTES_ANCIENS.validee(dateLongue(e.valideeLe))} · ${phrase}`
+    ? `${T.protectionObtenue(dateLongue(e.valideeLe))} · ${phrase}`
     : phrase;
 }
 

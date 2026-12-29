@@ -66,7 +66,7 @@ import { LienInerte } from "../_vues/LienInerte";
 import { PieceEtat } from "../_vues/PieceEtat";
 import { TEXTES_ESPACE } from "../textes-espace";
 import { TEXTES } from "../textes";
-import { texteEtatAvecReste } from "../textes-declaration";
+import { texteEtatAvecResteV10 } from "./textes-v10/etats";
 import { dateAffichable, echeancePassee, TEXTES_COMMISSIONS_V10 } from "./textes-v10/commissions";
 import { TEXTES_COMPTE_V10 } from "./textes-v10/compte";
 import { AccueilPremierJour, TetePremierJour } from "./accueil/AccueilPremierJour";
@@ -81,6 +81,7 @@ import { AnnonceEtReglements } from "./accueil/AnnonceEtReglements";
 import { PageSurLeSite, RetirerMaPage } from "./accueil/PageSurLeSite";
 import { PourMesClientsCarte, type EntreeClients } from "./accueil/PourMesClientsCarte";
 import { Raccourcis, type Raccourci } from "./accueil/Raccourcis";
+import { EncartAvenantPage, lireEncartAvenantPage } from "./accueil/EncartAvenantPage";
 import { HerosAccueil } from "./accueil/HerosAccueil";
 import { lireVosChallenges } from "./challenge/lecture";
 import { horsPremiersPas, PremiersPasPremierJour } from "./challenge/PremiersPas";
@@ -214,6 +215,7 @@ export async function VueAccueilV10({
     slugProvisoire,
     demandesAppel,
     encartAvenantAppel,
+    encartAvenantPage,
     vueEmail,
     afficheAllumee,
     virementGele,
@@ -252,6 +254,7 @@ export async function VueAccueilV10({
     // Demandes d'appel et avenant « option d'appel » : jamais en console (aucun geste possible).
     enConsole ? Promise.resolve(null) : demandesDAppel(dossier.id, maintenant),
     enConsole ? Promise.resolve(null) : lireEtatEncartAvenantAppel(dossier.id),
+    enConsole ? Promise.resolve(false) : lireEncartAvenantPage(dossier.id),
     // Lu seulement au retour d'un changement d'adresse : sinon la carte vit dans « Mon compte ».
     enConsole || codeEmail === undefined ? Promise.resolve(null) : lireVueEmail(dossier.id),
     // L'affiche éteinte, son PDF répond « introuvable » : le lien ne doit pas exister.
@@ -410,6 +413,7 @@ export async function VueAccueilV10({
     >
       <div data-accueil-v10="">
         <EncartAvenantAppel etat={encartAvenantAppel} base={base} corps18 />
+        {encartAvenantPage ? <EncartAvenantPage base={base} /> : null}
         {vueEmail && !enConsole ? (
           <MonAdresseEmail
             id={dossier.id}
@@ -536,7 +540,12 @@ export async function VueAccueilV10({
           </div>
         ) : null}
 
-        {pourDemarrer ? <BlocPourDemarrer etapes={pourDemarrer} v10 /> : null}
+        {/* M-07 : le bloc se replie quand la page est en ligne et qu'une entreprise est déclarée
+            (les trois liens restent dans l'Aide). */}
+        {pourDemarrer &&
+        !(pourDemarrer.some((e) => e.cle === "page" && e.fait) && declarations.length > 0) ? (
+          <BlocPourDemarrer etapes={pourDemarrer} v10 />
+        ) : null}
 
         {surLeSite && !enConsole ? <PageSurLeSite base={base} /> : null}
         {page === null ? (
@@ -596,7 +605,7 @@ export async function VueAccueilV10({
             entreprises={dernieresEnCours(declarations).map((d) => ({
               id: d.id,
               nom: d.denomination,
-              etat: texteEtatAvecReste(
+              etat: texteEtatAvecResteV10(
                 d.etat,
                 d.jusquAu,
                 d.joursRestants,

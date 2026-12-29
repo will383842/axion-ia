@@ -645,7 +645,7 @@ describe("Accueil V10 : parité avec l'ancien accueil (PARITE-V10, lot DS-3)", (
     h.declarations = [
       { ...decl("v", "validee", "Entreprise Validée"), jusquAu: new Date("2027-03-01T10:00:00Z") },
     ];
-    expect(texte(principal(await rendre()))).toContain("Validée, à vous jusqu'au 1 mars 2027");
+    expect(texte(principal(await rendre()))).toContain("Protégée, à vous jusqu'au 1 mars 2027");
   });
 
   it("les terminées, expirées et non disponibles sortent des « en cours »", async () => {
@@ -668,11 +668,17 @@ describe("Accueil V10 : parité avec l'ancien accueil (PARITE-V10, lot DS-3)", (
 
   it("« Pour démarrer » après la tête (l'argent d'abord), trois étapes ; coche de la page en ligne", async () => {
     h.pageEnLigne = true;
+    h.declarations = [];
     const html = principal(await rendre());
     expect(html).toContain("data-pour-demarrer");
     expect(html.indexOf("Voici ce qui compte")).toBeLessThan(html.indexOf("data-pour-demarrer"));
     expect((html.match(/data-etape=/g) ?? []).length).toBe(3);
     expect(/data-etape="page"[^>]*data-fait="oui"/.test(html)).toBe(true);
+  });
+
+  it("M-07 : page en ligne ET une entreprise déclarée : le bloc est replié", async () => {
+    h.pageEnLigne = true;
+    expect(principal(await rendre())).not.toContain("data-pour-demarrer");
   });
 
   it("le préavis « Votre contrat prend fin le … » reste une phrase sans lien", async () => {

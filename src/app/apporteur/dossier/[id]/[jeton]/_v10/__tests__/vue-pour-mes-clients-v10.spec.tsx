@@ -95,22 +95,17 @@ describe("E-08 : les fiches", () => {
     expect(texte(await rendre())).not.toContain("La fiche La Journée IA");
   });
 
-  it("chaque fiche a un aperçu SVG déclaré width/height, jamais plus large que la carte", async () => {
+  it("chaque fiche montre sa vraie première page, dimensions déclarées (AO-M03)", async () => {
     const html = await rendre();
-    const apercus = [...html.matchAll(/<svg[^>]*data-apercu-fiche[^>]*>/g)].map((m) => m[0]);
+    const apercus = [...html.matchAll(/<img[^>]*data-miniature[^>]*>/g)].map((m) => m[0]);
     expect(apercus.length).toBeGreaterThan(1);
     for (const a of apercus) {
+      expect(a).toContain("/images/apporteurs/supports/miniatures/");
       expect(a).toMatch(/width="\d+"/);
       expect(a).toMatch(/height="\d+"/);
       expect(a).toContain("max-w-full");
     }
-    expect(html).not.toMatch(/<img[^>]*data-apercu-fiche/);
-  });
-
-  it("une famille = un jeton --color-pep-*, aucune couleur en dur", async () => {
-    const html = await rendre({ carte: null });
-    expect(html).toMatch(/var\(--color-pep-[a-z-]+\)/);
-    expect(html).not.toMatch(/#[0-9a-fA-F]{3,6}\b(?![\w-])/);
+    expect(await rendre({ carte: null })).not.toMatch(/style="[^"]*#[0-9a-fA-F]{3,6}\b/);
   });
 
   it("recherche GET conservée, avec le choix d'accord ; sans résultat : un message et « Voir toutes »", async () => {
@@ -214,9 +209,9 @@ describe("E-10 : la carte de visite", () => {
     // Le QR en `data:` ; le logo de la marque (fichier SVG du site, ajouté par main) n'est pas une photo.
     for (const i of images)
       expect(i).toMatch(
-        /src="(data:image\/svg\+xml;base64,|\/images\/axion-ia-logo-vectoriel-couleur\.svg")/,
+        /src="(data:image\/svg\+xml;base64,|\/images\/axion-ia-logo-vectoriel-couleur\.svg"|\/images\/apporteurs\/supports\/miniatures\/)/,
       );
-    expect(html).not.toMatch(/<img[^>]*(?:photo|\.jpe?g|\.png|\.webp)/i);
+    expect(html).not.toMatch(/<img(?![^>]*miniatures)[^>]*(?:photo|\.jpe?g|\.png|\.webp)/i);
   });
 
   it("recto et verso côte à côte dès 768 px (md), empilés dessous", async () => {

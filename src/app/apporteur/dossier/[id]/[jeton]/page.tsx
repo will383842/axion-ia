@@ -32,6 +32,7 @@ import { etatDeLaPage } from "@/features/apporteurs-reseau/signature";
 
 import { LienNeFonctionnePlus } from "./_v10/acces/LienNeFonctionnePlus";
 import { VueAccueilV10 } from "./_v10/VueAccueilV10";
+import { VueAvenantsResilieV10 } from "./_v10/VueAvenantsResilieV10";
 import { LienExpire } from "./LienExpire";
 import { VueAccueil } from "./_vues/VueAccueil";
 import type { ContexteEspace } from "./_vues/contexte";
@@ -91,8 +92,13 @@ export default async function DossierApporteurPage({ params, searchParams }: Pag
   };
   if (espaceV10Pour(dossier.id) && !dossier.restreint && etatDeLaPage(dossier.statut) === "signe")
     return await VueAccueilV10({ dossier, contexte, ...(codeEmail ? { codeEmail } : {}) }); // V10 : interrupteur éteint = ce fichier tel quel
+  const avenantsResilie =
+    dossier.statut === "resilie" && espaceV10Pour(dossier.id)
+      ? await VueAvenantsResilieV10({ dossierId: dossier.id, espace: contexte.base })
+      : null;
   return await VueAccueil({
     dossier,
+    ...(avenantsResilie ? { avenantsResilie } : {}),
     ...(codeEmail !== undefined ? { codeEmail } : {}),
     contexte,
   });

@@ -501,11 +501,14 @@ export async function VueAccueil({
   dossier,
   contexte,
   codeEmail,
+  avenantsResilie,
 }: {
   dossier: DossierVue;
   contexte: ContexteEspace;
   /** La valeur de `?email=` (retour de « Mon adresse e-mail ») : un code fermé, jamais une adresse. */
   codeEmail?: string;
+  /** AC-B11 : les avenants d'un contrat terminé, rendus par le nouvel espace (construits par la page). */
+  avenantsResilie?: React.ReactNode;
 }): Promise<React.JSX.Element | null> {
   // MODE RESTREINT (2026-10-07) : retiré du réseau ou contrat résilié, avec de l'argent
   // encore en jeu. Seul le dépôt des attestations de vigilance reste ouvert — ni signature,
@@ -551,6 +554,7 @@ export async function VueAccueil({
             </a>
           </p>
         ) : null}
+        {avenantsResilie}
         {/* Nouvel espace allumé : un résilié à qui l'on doit de l'argent atteint ses pièces. */}
         {dossier.statut === "resilie" && espaceV10Pour(dossier.id) && mesCommissionsActive() ? (
           <p className="mt-4">

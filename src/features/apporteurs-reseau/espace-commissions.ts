@@ -14,6 +14,7 @@ import "server-only";
 import { prisma } from "@/lib/prisma";
 
 import { lireAvenantsEnregistres } from "./avenant/depot";
+import { espaceV10Pour } from "./design-v10/interrupteur-espace-v10";
 import { regleEcheance } from "./echeance-contrat-regles";
 import { versementMensuelActif } from "./interrupteur-versement-mensuel";
 import { detailExamenPresentations, type EtatExamenDetail } from "./examen-commission";
@@ -396,6 +397,7 @@ export async function lireEspaceCommissions(
     echeancesVerification,
     maintenant,
     presentations: mesPresentations,
+    nouvelEspace: espaceV10Pour(apporteurId),
     reservations,
     examenIllisible: lectureExamenEnPanne,
     commissions: mesCommissions.map(({ presentation, factureId, motifNul, ...c }) => ({
