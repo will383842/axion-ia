@@ -570,7 +570,7 @@ export function BlogListingContent({
               </h2>
               <p className="text-fg-soft m-0 mx-auto mt-4 max-w-[56ch] text-[16px]">
                 {isFr
-                  ? "Une journée sur place pour repérer ce que l’IA peut faire chez vous, et former vos équipes."
+                  ? "Une journée sur place pour repérer ce que l’IA peut faire dans votre entreprise, et former vos équipes."
                   : "A one-day session on site to identify what AI can do for you, and train your teams."}
               </p>
               <div className="mt-7 flex flex-wrap justify-center gap-3">

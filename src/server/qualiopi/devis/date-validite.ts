@@ -64,20 +64,21 @@ function finDuJour(msMinuitUtc: number): Date {
 }
 
 /**
- * Date de validité par défaut : la fin de la journée, 30 jours plus tard. Le jour est celui que le
- * PDF imprime (le serveur formate les dates en UTC).
+ * Date de validité par défaut : la fin de la journée, 30 jours après le jour civil de Paris. Un devis
+ * créé à 0 h 30 compte donc à partir de ce jour-là, pas de la veille encore en cours sur le serveur.
  */
 export function dateValiditeParDefaut(maintenant: Date = new Date()): Date {
-  const cible = maintenant.getTime() + JOURS_VALIDITE_DEVIS * JOUR_MS;
-  return finDuJour(cible - (cible % JOUR_MS));
+  return finDuJour(minuitParisUtc(maintenant) + JOURS_VALIDITE_DEVIS * JOUR_MS);
 }
 
 /**
  * « Valable jusqu'au [jour] » : la limite (EXCLUE) est minuit, heure de Paris, à la fin de ce jour,
- * quelle que soit l'heure enregistrée. Règle unique : signature, lien, relance, expiration.
+ * quelle que soit l'heure enregistrée. Le jour est celui que le PDF, la page de signature et l'e-mail
+ * impriment (jour UTC de la date enregistrée). Règle unique : signature, lien, relance, expiration.
  */
 export function limiteValiditeDevis(dateValidite: Date): Date {
-  return new Date(finDuJour(minuitParisUtc(dateValidite)).getTime() + 1000);
+  const jourImprime = dateValidite.getTime() - (dateValidite.getTime() % JOUR_MS);
+  return new Date(finDuJour(jourImprime).getTime() + 1000);
 }
 
 /** Vrai tant que le dernier jour de validité n'est pas terminé. */
@@ -85,7 +86,7 @@ export function devisDansSaValidite(dateValidite: Date, maintenant: Date): boole
   return maintenant.getTime() < limiteValiditeDevis(dateValidite).getTime();
 }
 
-/** Toute `dateValidite` antérieure à ce seuil (minuit ce matin à Paris) est échue. */
+/** Toute `dateValidite` antérieure à ce seuil (00:00 UTC du jour civil de Paris) est échue. */
 export function seuilExpirationDevis(maintenant: Date): Date {
-  return new Date(finDuJour(minuitParisUtc(maintenant) - JOUR_MS).getTime() + 1000);
+  return new Date(minuitParisUtc(maintenant));
 }

@@ -36,7 +36,11 @@ import {
 } from "@/server/qualiopi/devis/email-devis-envoi";
 import { resoudreMode } from "@/server/email/outbox-service";
 import { devisRemisEnMainPropre } from "@/server/qualiopi/devis/canal-emission";
-import { limiteValiditeDevis } from "@/server/qualiopi/devis/date-validite";
+import { devisDansSaValidite, limiteValiditeDevis } from "@/server/qualiopi/devis/date-validite";
+import {
+  messageValiditeBrouillon,
+  messageValiditeEnvoye,
+} from "@/server/qualiopi/devis/message-validite-depassee";
 import { CLE_MARQUEUR } from "@/server/qualiopi/documents/signature/lien-a-l-envoi";
 import { rendreLienPrecedent } from "@/server/qualiopi/documents/signature/lien-precedent";
 import { formulesActives } from "@/server/qualiopi/devis/interrupteur-formules";
@@ -54,7 +58,6 @@ import { preparerEnvoiFactureEmail } from "@/server/qualiopi/financements/factur
 
 const eur = (cents: number): string =>
   new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(cents / 100);
-const dateFr = (d: Date): string => d.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" });
 
 const MSG_RENVOI_DEJA_GARE =
   "Un e-mail de ce devis attend dans « E-mails à valider » ou est en cours d'envoi. S'il est encore à valider, approuvez-le ou refusez-le ; s'il est en cours d'envoi, patientez quelques minutes puis rechargez la page ; si rien ne change au bout d'une heure, voyez la page « E-mails envoyés » de la console. Rien n'a été renvoyé.";
@@ -160,6 +163,16 @@ export async function envoyerDevisEmailAction(
   if (signatureClientDuDevis(devis).clientASigne) {
     return {
       error: "Ce devis est déjà signé par le client : le renvoyer lui redemanderait de signer.",
+    };
+  }
+  // Validité passée : refus avant tout jeton (un jeton neuf révoquerait l'ancien lien) et tout e-mail.
+  if (!devisDansSaValidite(devis.dateValidite, new Date())) {
+    return {
+      error: `${
+        devis.statut === "brouillon"
+          ? messageValiditeBrouillon(devis, "envoyez-le")
+          : messageValiditeEnvoye(devis, "renvoyez-le")
+      } Rien n'a été envoyé.`,
     };
   }
   // Devis à formules : échec FERMÉ si l'interrupteur est éteint. Sinon un renvoi émettrait un
@@ -307,7 +320,8 @@ export async function envoyerDevisEmailAction(
         numero: devis.numero,
         montantTotalHtCents: devis.montantTotalHtCents,
         montantLabel: `${eur(devis.montantTotalHtCents)} HT`,
-        dateValiditeLabel: dateFr(devis.dateValidite),
+        // Même jour que le PDF, qui formate en UTC.
+        dateValiditeLabel: devis.dateValidite.toLocaleDateString("fr-FR", { timeZone: "UTC" }),
         // Formules figées dans la pièce déjà envoyée : l'e-mail décrit le PDF joint.
         formules: formulesDepuisMetadata(pieceEnvoyee?.metadata),
         // Même si les formules figées sont illisibles : un devis à formules n'annonce jamais de montant.

@@ -196,7 +196,7 @@ export const AI_ACT = {
     },
     {
       q: "Où se passe la formation ?",
-      r: "Chez vous, dans vos locaux, partout en France, avec vos outils habituels. Les personnes formées travaillent sur leurs propres tâches.",
+      r: "Dans vos locaux, partout en France, avec vos outils habituels. Les personnes formées travaillent sur leurs propres tâches.",
     },
     {
       q: "Que reçoit chaque personne formée ?",

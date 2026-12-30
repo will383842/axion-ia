@@ -57,7 +57,7 @@
       "reponse": "Un message urgent peut être classé à ignorer par erreur, surtout au début ou quand un client écrit de façon inhabituelle. Rien n'est supprimé : la catégorie reste consultable. Jetez-y un œil chaque jour, déplacez le message concerné, puis précisez la consigne pour les suivants."
     },
     {
-      "question": "Comment dire à l'IA ce qui est urgent chez vous ?",
+      "question": "Comment dire à l'IA ce qui est urgent dans votre entreprise ?",
       "reponse": "Pour dire à l'IA ce qui est urgent, décrivez vos situations réelles : un client sans eau chaude, un chantier arrêté, une banque qui attend une réponse. Citez aussi les personnes dont les messages passent toujours en haut. Partez de quelques anciens messages classés par vous, puis ajustez après les premiers jours."
     },
     {
@@ -97,7 +97,7 @@
     "resume_court": "Chaque message du dirigeant est rangé par urgence, avec une ligne qui explique son classement.",
     "ce_que_ca_change": "Vous commencez par la réclamation ou le devis qui attend, et les publicités restent rangées à part.",
     "situation_depart": "À 8 heures, vous ouvrez votre messagerie : une réclamation, des publicités, un devis à retourner et une facture fournisseur sont mêlés. Vous lisez dans l'ordre d'arrivée, et le message d'un client mécontent peut rester enfoui sous des promotions.",
-    "moyen": "Vous expliquez ce qui presse chez vous, avec quelques exemples. Chaque nouveau message est ensuite lu et placé dans une catégorie, avec sa raison en une ligne. Quand vous le déplacez, la consigne peut être précisée pour les messages suivants.",
+    "moyen": "Vous expliquez ce qui presse dans votre équipe, avec quelques exemples. Chaque nouveau message est ensuite lu et placé dans une catégorie, avec sa raison en une ligne. Quand vous le déplacez, la consigne peut être précisée pour les messages suivants.",
     "etapes": [
       "Vous décrivez ce qui est urgent",
       "Le tri est branché sur votre messagerie",

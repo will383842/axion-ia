@@ -13,9 +13,17 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { champDuRefus, messageZod, ongletDuRefus } from "@/lib/formulaire/message-zod";
+import { langueDuSlugPris } from "@/lib/formulaire/slug-pris";
 import { getClientIp } from "@/lib/client-ip";
 import { adminPath } from "@/lib/admin-path";
 import { pingIndexNow } from "@/lib/indexnow";
+import {
+  aContenuVisible,
+  champEnManquant,
+  classerTraductionEn,
+  MESSAGE_EN_PARTIEL,
+} from "@/features/admin-blog/traduction-en";
 import type { PublishStatus } from "../../../prisma/generated/client";
 
 async function requireAdminWrite() {
@@ -147,6 +155,25 @@ const resultEntrySchema = z.object({
   unit: z.string().max(40).optional(),
 });
 
+/** Libellés tels qu'affichés à l'écran. */
+const LIBELLES = {
+  sector: "Secteur",
+  companySizeRange: "Taille société",
+  region: "Région",
+  modulesUsed: "Modules utilisés",
+  resultsQuantified: "Résultats chiffrés (JSON)",
+  durationWeeks: "Durée projet (semaines)",
+  roiWeeks: "ROI atteint (semaines)",
+  status: "Statut",
+  publishedAt: "Date publication",
+  title: "Titre",
+  slug: "Slug",
+  problem: "Problème (contexte initial)",
+  solution: "Solution mise en œuvre",
+  metaTitle: "Méta-titre",
+  metaDescription: "Méta-description",
+};
+
 const upsertSchema = z.object({
   id: z.string().uuid().optional(),
   sector: z.string().min(2).max(100),
@@ -159,10 +186,12 @@ const upsertSchema = z.object({
   status: z.enum(["draft", "published", "archived"]).default("draft"),
   publishedAt: z.string().optional(),
   fr: translationSchema,
-  en: translationSchema,
+  // Anglais facultatif (site en français seul) : absent = rien n'est écrit en anglais.
+  en: translationSchema.optional(),
 });
 export type UpsertCaseStudyState =
-  { ok: true; id: string; created: boolean } | { ok: false; error: string };
+  | { ok: true; id: string; created: boolean; anglaisGarde?: true }
+  | { ok: false; error: string; onglet?: "fr" | "en" | undefined; champ?: string | undefined };
 
 export async function upsertCaseStudyAction(
   _prev: UpsertCaseStudyState,
@@ -183,11 +212,39 @@ export async function upsertCaseStudyAction(
       resultsQuantified = JSON.parse(raw);
     }
   } catch {
-    return { ok: false, error: "JSON resultsQuantified invalide." };
+    return {
+      ok: false,
+      error: "Résultats chiffrés (JSON) : le format JSON n'est pas valide.",
+      champ: "resultsJson",
+    };
   }
 
   const modulesRaw = formData.getAll("modulesUsed");
   const modulesUsed = modulesRaw.filter((v): v is string => typeof v === "string");
+
+  const texteEn = (cle: string) => {
+    const v = formData.get(cle);
+    return typeof v === "string" ? v : "";
+  };
+  const probleme = texteEn("en_problem_html");
+  const solution = texteEn("en_solution_html");
+  const unSeulTexte = aContenuVisible(probleme) !== aContenuVisible(solution);
+  const etatEn = classerTraductionEn({
+    title: texteEn("en_title"),
+    slug: texteEn("en_slug"),
+    body: aContenuVisible(probleme) ? probleme : solution,
+    metaTitle: texteEn("en_metaTitle"),
+    metaDescription: texteEn("en_metaDescription"),
+  });
+  if (etatEn === "partielle" || (etatEn === "complete" && unSeulTexte)) {
+    const champ = champEnManquant({
+      en_title: texteEn("en_title"),
+      en_slug: texteEn("en_slug"),
+      en_problem_html: probleme,
+      en_solution_html: solution,
+    });
+    return { ok: false, error: MESSAGE_EN_PARTIEL, onglet: "en", champ };
+  }
 
   const parsed = upsertSchema.safeParse({
     id: formData.get("id") || undefined,
@@ -213,22 +270,39 @@ export async function upsertCaseStudyAction(
       metaTitle: formData.get("fr_metaTitle") || undefined,
       metaDescription: formData.get("fr_metaDescription") || undefined,
     },
-    en: {
-      locale: "en",
-      title: formData.get("en_title"),
-      slug: formData.get("en_slug"),
-      problem: formData.get("en_problem_html"),
-      problemJson: formData.get("en_problem_json") || undefined,
-      problemText: formData.get("en_problem_text") || undefined,
-      solution: formData.get("en_solution_html"),
-      solutionJson: formData.get("en_solution_json") || undefined,
-      solutionText: formData.get("en_solution_text") || undefined,
-      metaTitle: formData.get("en_metaTitle") || undefined,
-      metaDescription: formData.get("en_metaDescription") || undefined,
-    },
+    en:
+      etatEn === "vide"
+        ? undefined
+        : {
+            locale: "en",
+            title: formData.get("en_title"),
+            slug: formData.get("en_slug"),
+            problem: formData.get("en_problem_html"),
+            problemJson: formData.get("en_problem_json") || undefined,
+            problemText: formData.get("en_problem_text") || undefined,
+            solution: formData.get("en_solution_html"),
+            solutionJson: formData.get("en_solution_json") || undefined,
+            solutionText: formData.get("en_solution_text") || undefined,
+            metaTitle: formData.get("en_metaTitle") || undefined,
+            metaDescription: formData.get("en_metaDescription") || undefined,
+          },
   });
   if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? "Champs invalides." };
+    // JSON lisible mais de mauvaise forme : le champ visible est `resultsJson`, pas le champ caché.
+    if (parsed.error.issues[0]?.path[0] === "resultsQuantified") {
+      return {
+        ok: false,
+        error:
+          "Résultats chiffrés (JSON) : il faut une liste, avec « label » et « value » pour chaque résultat.",
+        champ: "resultsJson",
+      };
+    }
+    return {
+      ok: false,
+      error: messageZod(parsed.error, LIBELLES),
+      onglet: ongletDuRefus(parsed.error),
+      champ: champDuRefus(parsed.error),
+    };
   }
 
   const csData = {
@@ -245,11 +319,20 @@ export async function upsertCaseStudyAction(
 
   try {
     const created = !parsed.data.id;
+    let anglaisGarde = false;
     const cs = await prisma.$transaction(async (tx) => {
       const c = parsed.data.id
         ? await tx.caseStudy.update({ where: { id: parsed.data.id }, data: csData })
         : await tx.caseStudy.create({ data: csData });
-      for (const tr of [parsed.data.fr, parsed.data.en]) {
+      // Anglais vidé sur une fiche qui en avait un : rien n'est effacé, on le dit à l'écran.
+      if (parsed.data.id && !parsed.data.en) {
+        anglaisGarde = !!(await tx.caseStudyTranslation.findUnique({
+          where: { caseStudyId_locale: { caseStudyId: c.id, locale: "en" } },
+          select: { locale: true },
+        }));
+      }
+      const traductions = [parsed.data.fr, ...(parsed.data.en ? [parsed.data.en] : [])];
+      for (const tr of traductions) {
         await tx.caseStudyTranslation.upsert({
           where: { caseStudyId_locale: { caseStudyId: c.id, locale: tr.locale } },
           create: {
@@ -303,17 +386,34 @@ export async function upsertCaseStudyAction(
       pingIndexNow(
         [
           `${baseUrl}/fr/cas-concrets/${parsed.data.fr.slug}`,
-          `${baseUrl}/en/case-studies/${parsed.data.en.slug}`,
+          ...(parsed.data.en ? [`${baseUrl}/en/case-studies/${parsed.data.en.slug}`] : []),
         ],
         `admin-case-studies:${cs.id}`,
       );
     }
 
-    return { ok: true, id: cs.id, created };
+    return {
+      ok: true,
+      id: cs.id,
+      created,
+      ...(anglaisGarde ? { anglaisGarde: true as const } : {}),
+    };
   } catch (err) {
     const msg = err instanceof Error ? err.message : "internal";
     if (msg.includes("Unique") || msg.includes("unique")) {
-      return { ok: false, error: "Slug déjà utilisé pour cette langue." };
+      const designe = await langueDuSlugPris(
+        [parsed.data.fr, ...(parsed.data.en ? [parsed.data.en] : [])],
+        ({ locale, slug }) =>
+          prisma.caseStudyTranslation.findFirst({
+            where: {
+              locale,
+              slug,
+              ...(parsed.data.id ? { caseStudyId: { not: parsed.data.id } } : {}),
+            },
+            select: { locale: true },
+          }),
+      );
+      return { ok: false, error: "Slug déjà utilisé pour cette langue.", ...designe };
     }
     return { ok: false, error: "Erreur interne." };
   }
