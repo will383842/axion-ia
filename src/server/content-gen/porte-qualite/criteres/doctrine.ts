@@ -14,6 +14,7 @@ import {
   UN_A_UN_TIERS,
   type PricingTier,
 } from "@/content/pricing";
+import { marquerBlocsExemple, refuseLAdmission } from "../../fact-check/blocs-exemple";
 import { detecterInterditsSurface, raisonInterdit } from "@/lib/contenu/interdits-publication";
 import { nettoyer, texteDe, titres } from "../html";
 import { estMontantAffichable, findNonSsotPrices } from "../../quality/price-gate";
@@ -338,6 +339,50 @@ function repererExemples(html: string, titreArticle: string): string {
     });
 }
 
+/** Maison, offre ou journée vendue : l'exception d'un bloc d'hypothèses est refusée. */
+const annonceLaMaison = (texte: string): boolean => {
+  const lu = comparable(texte);
+  return (
+    MOTS_MAISON.test(lu) ||
+    resteUneOffre(lu.replace(OFFRE_DU_LECTEUR, " ")) ||
+    JOURNEE_SUR_PLACE.test(lu) ||
+    PRIX_A_LA_JOURNEE.test(lu)
+  );
+};
+
+/**
+ * Entoure des mêmes repères les blocs d'un exemple « Hypothèses de calcul » À TABLEAU (règle
+ * partagée `marquerBlocsExemple`) : ses montants sont ceux du lecteur. Refusé sans tableau, dans un
+ * exemple type déjà refusé, ou si le bloc, ses titres ou le texte qui le précède annoncent la maison,
+ * une offre ou une journée vendue. Dans un bloc admis, un tarif actuel ou ancien et toute phrase qui
+ * nomme la maison ou une offre restent jugés.
+ */
+function repererHypotheses(html: string, titreArticle: string): string {
+  const segments = html.split(/(?=<(?:p|li|td|h2|h3)[\s>])/i);
+  const marques = marquerBlocsExemple(segments);
+  const BLOC = /^<(p|li|td|h2|h3)(?=[\s>])[\s\S]*?<\/\1>/i;
+  const admis = marques.map(() => false);
+  for (let debut = 0; debut < segments.length; debut++) {
+    if (!marques[debut] || marques[debut - 1]) continue;
+    let fin = debut;
+    while (marques[fin + 1]) fin += 1;
+    const bloc = segments.slice(debut, fin + 1);
+    const contexte = contexteDuBloc(segments.slice(0, debut).join(""), "", titreArticle);
+    const avant = segments.slice(0, fin + 1).join("");
+    const refuse =
+      !/<table[\s>]/i.test(bloc.join("")) ||
+      avant.split(DEBUT_FERME).length !== avant.split(FIN_FERME).length ||
+      bloc.join("").includes(DEBUT_FERME) ||
+      contexte === null ||
+      [...contexte.titres, ...contexte.avant].some(annonceLaMaison) ||
+      annonceLaMaison(texteLu(nettoyer(bloc.join(""))) ?? "nous");
+    if (!refuse) bloc.forEach((s, i) => (admis[debut + i] = !refuseLAdmission(s)));
+  }
+  return segments
+    .map((s, k) => (admis[k] ? s.replace(BLOC, `${DEBUT_EXEMPLE}$&${FIN_EXEMPLE}`) : s))
+    .join("");
+}
+
 interface Phrase {
   readonly texte: string;
   /** Vrai si tout son texte est dans un exemple étiqueté qui respecte les bornes. */
@@ -463,7 +508,7 @@ function phrasesSituees(c: ContenuPorte): Phrase[] {
     )
     .flatMap((v) =>
       texteDe(
-        nettoyer(repererExemples(v, c.titre)).replace(
+        nettoyer(repererHypotheses(repererExemples(v, c.titre), c.titre)).replace(
           /<\/(?:h[1-6]|p|li|td|th|tr|dd|dt|blockquote|figcaption|div|section)\s*>/gi,
           "$&. ",
         ),

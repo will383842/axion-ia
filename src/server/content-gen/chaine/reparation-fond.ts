@@ -24,7 +24,7 @@ import { extraireApports } from "../porte-qualite/apports";
 import { baliseEquilibree } from "../quality/faits-avant-publication";
 import { estCorrectionGrave, hrefsDe, type Correction } from "./roles/commun";
 import { LONGUEUR_MIN_AFFIRMATION, correspond } from "./roles/correspondance-phrases";
-import { marquerBlocsHypotheses, nombresDe } from "./roles/nombres";
+import { nombresDe } from "./roles/nombres";
 import {
   analyserArticle,
   creerControleChiffres,
@@ -35,7 +35,7 @@ import {
   type ArticleRedige,
   type EntreeRedaction,
 } from "./roles/redacteur";
-import { chiffresPosesDansLExemple } from "./roles/chiffres-admis";
+import { chiffresPosesDansLExemple, marquerBlocsExemple } from "./roles/chiffres-admis";
 import { compterMotsContenu, normaliserTitre } from "./roles/structure-hn";
 
 export const PART_MAX_MOTS_RETIRES = 0.2;
@@ -111,7 +111,7 @@ const RENVOI =
   /(?<![\p{L}\p{N}])(?:voir|voyez|consultez|consulter|lisez|lire|découvrez|cliquez|retrouvez|rendez-vous\s+sur|ici|ci-dessous|ci-dessus|ci-contre|ce\s+lien|cette\s+page|ce\s+guide|cet\s+article|cette\s+étude|ce\s+rapport|notre\s+page|notre\s+guide|notre\s+article|en\s+savoir\s+plus)(?![\p{L}\p{N}])/iu;
 /** Début de phrase qui reprend la précédente (testé sur le texte sans balises). */
 const REPRISE =
-  /^[«"“(\s]*(?:ce\s+chiffre|ces\s+chiffres|cette\s+part|cette\s+proportion|ce\s+taux|ce\s+résultat|cet\s+écart|cette\s+hausse|cette\s+baisse|cela|ceci|c(?:['’]|&apos;)\s*est|ce\s+qui|soit|autrement\s+dit|en\s+d(?:['’]|&apos;)\s*autres\s+termes|ainsi|donc|par\s+conséquent|à\s+l(?:['’]|&apos;)\s*inverse|en\s+revanche|mais|ils|elles?|il(?!\s+(?:faut|y\s+a)(?![\p{L}])))(?![\p{L}\p{N}])/iu;
+  /^[«"“(\s]*(?:ce\s+chiffre|ces\s+chiffres|cette\s+part|cette\s+proportion|ce\s+taux|ce\s+résultat|cet\s+écart|cette\s+hausse|cette\s+baisse|cela|ceci|c(?:['’]|&apos;)\s*est|ce|cet|cette|ces|celle|celui|celles|ceux|l(?:['’]|&apos;)\s*autre|les\s+autres|la\s+seconde|le\s+second|ce\s+qui|soit|autrement\s+dit|en\s+d(?:['’]|&apos;)\s*autres\s+termes|ainsi|donc|par\s+conséquent|à\s+l(?:['’]|&apos;)\s*inverse|en\s+revanche|mais|ils|elles?|il(?!\s+(?:faut|y\s+a|existe|suffit)(?![\p{L}])))(?![\p{L}\p{N}])/iu;
 /** « Condition : … » : ne vaut que pour la phrase qui la précède. */
 const CONDITION = /^[«"“(\s]*conditions?(?:\s|&nbsp;|&#160;)*:/iu;
 /** Sigle d'organisme (INSEE, CNIL, OCDE…). */
@@ -268,11 +268,9 @@ const estVide = (html: string) => !/[\p{L}\p{N}]/u.test(sansBalises(html));
 /** Un fragment (introduction ou section) : seuls les `<p>` et `<li>` hors tableau sont touchés. */
 function nettoyerFragment(x: Contexte, html: string, section: Correction["section"]): string {
   const segments = segmenter(html);
-  const hypotheses = marquerBlocsHypotheses(segments);
-  const poses = chiffresPosesDansLExemple(
-    segments,
-    x.e.faits.map((f) => f.editeur),
-  );
+  const editeurs = x.e.faits.map((f) => f.editeur);
+  const hypotheses = marquerBlocsExemple(segments, editeurs);
+  const poses = chiffresPosesDansLExemple(segments, editeurs);
   let profondeurTable = 0;
   return segments
     .map((seg, k) => {
@@ -557,7 +555,7 @@ interface Unite {
 
 const norme = (html: string) => normaliserTitre(sansBalises(html));
 
-function unitesDe(a: ArticleRedige): Unite[] {
+function unitesDe(a: ArticleRedige, editeurs: ReadonlyArray<string | null | undefined>): Unite[] {
   const unites: Unite[] = [];
   const ajouter = (html: string, section: Correction["section"], retirable: boolean) => {
     for (const p of phrasesDe(html)) {
@@ -570,7 +568,7 @@ function unitesDe(a: ArticleRedige): Unite[] {
   [avant, ...sections].forEach((html, n) => {
     const section = n === 0 ? ("global" as const) : n - 1;
     const segments = segmenter(html);
-    const hypotheses = marquerBlocsHypotheses(segments);
+    const hypotheses = marquerBlocsExemple(segments, editeurs);
     let profondeurTable = 0;
     segments.forEach((seg, k) => {
       const dansTable = profondeurTable > 0;
@@ -715,7 +713,8 @@ export function reparerDefautsDuVerificateur(
     };
   }
   try {
-    const unites = unitesDe(article);
+    const editeurs = e.faits.map((f) => f.editeur);
+    const unites = unitesDe(article, editeurs);
     const vises = new Map<string, string>();
     const cherches = new Map<string, string>();
     const morts = new Set<string>();
@@ -757,7 +756,7 @@ export function reparerDefautsDuVerificateur(
     };
     return appliquer(x, article, cumul, morts, gardes, (repare, retenues) => {
       // Rien de ce qui est retiré ne doit survivre ailleurs dans l'article.
-      const restantes = unitesDe(repare);
+      const restantes = unitesDe(repare, editeurs);
       const cibles = [...cherches].filter(([cle]) => retenues.has(cle)).map(([, a]) => a);
       if (cibles.some((a) => restantes.some((u) => contient(u.texte, a) || correspond(u.texte, a))))
         throw new Renoncer("affirmation encore présente ailleurs dans l'article");

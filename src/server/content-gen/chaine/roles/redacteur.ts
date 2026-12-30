@@ -44,12 +44,13 @@ import {
   raisonTexteCoupe,
 } from "./html-coupe";
 import { schemaJsonDe } from "./schema-json";
-import { marquerBlocsHypotheses, nombresDe } from "./nombres";
+import { nombresDe } from "./nombres";
 import { porteUnPrixMaison } from "./natures-sensibles";
 import {
   chiffresAdmis,
   chiffresDeLIntertitre,
   chiffresPosesDansLExemple,
+  marquerBlocsExemple,
   cleAdmise,
   refuseLAdmission,
 } from "./chiffres-admis";
@@ -127,8 +128,9 @@ export const PROMPT_REDACTEUR_SYSTEME = [
   "Tu suis le PLAN du brief : exactement les H2 donnés, dans l'ordre, sans en ajouter ni en retirer. Pas de <h1>. Pas de numéro d'étape écrit.",
   "Réponse directe (directAnswer) : 40 à 60 mots, qui répond tout de suite à la question du titre. Elle et le premier H2 disent ce que le dirigeant y gagne (marge, trésorerie, chiffre d'affaires ou temps rendu ; association ou collectivité : budget, délais, service rendu), comme un but, sans chiffre inventé. Sous chaque H2 informatif : un premier paragraphe <p data-aeo='answer'> dont les 1 à 2 premières phrases répondent directement à la question du titre ; 40 à 60 mots en tout, en phrases courtes (jamais plus de 30 mots), compréhensible seul, sans pronom de reprise en tête. Rien de caché (pas de <details>).",
   "CONTRAT DE FAITS : tu n'énonces aucun chiffre hors du dossier de preuves. Un chiffre du dossier se cite avec son année et un lien <a href='URL du dossier'>éditeur</a> dans le même paragraphe. Sinon, écris sans chiffre. Un exemple se décrit sans aucun chiffre (ni montant, ni durée, ni pourcentage), sauf un chiffre du dossier ou un calcul dans un bloc qui commence par « Hypothèses de calcul : ». Les petits décomptes (3 étapes) restent permis.",
+  "Sans source au dossier, un constat de métier s'écrit comme une vérification que le lecteur fait chez lui (« Vérifiez si vos régleurs notent ces temps au moment du réglage ou après coup »), jamais comme une fréquence ou une généralité (« souvent », « la plupart des ateliers », « dans les ateliers »).",
   `Un fait du dossier précédé de « ${MARQUE_DESACCORD.trim()} » : ne tranche pas. Donne les deux valeurs, une phrase par valeur, chacune avec son lien et son année, jamais les deux valeurs dans la même phrase. Si l'autre valeur ne figure pas au dossier, n'en invente pas. Et ne recopie jamais la marque dans l'article.`,
-  "FAQ (affichée en fin d'article) : 5 à 8 questions (4 si le brief n'en fournit que 4), seulement celles du brief marquées pour la FAQ, avec une réponse de 25 à 200 mots. Si le brief n'en fournit pas 4, laisse la FAQ vide : n'invente jamais une question. Quand il en fournit au moins 4, réponds à chacune des questions marquées (8 au plus), recopiée mot pour mot. Quand une question reprend celle d'un H2, la réponse est courte, avec d'autres mots, et ne répète pas la section.",
+  "FAQ (affichée en fin d'article) : 5 à 8 questions (4 si le brief n'en fournit que 4), seulement celles du brief marquées pour la FAQ, avec une réponse de 25 à 200 mots. Si le brief n'en fournit pas 4, laisse la FAQ vide : n'invente jamais une question. Quand il en fournit au moins 4, réponds à chacune des questions marquées (8 au plus), recopiée mot pour mot. Dans la FAQ, aucune question ne reprend un intertitre de l'article, ni ne redit une autre question : laisse de côté la question marquée qui le ferait. Seulement s'il en restait alors moins de 5, garde-la : la réponse est courte, avec d'autres mots, et ne répète pas la section.",
   "Longueur : vise le milieu de la fourchette du brief ; écris moins si les questions sont couvertes. Quand un terme technique apparaît, donne à sa première apparition une définition courte (« X est… », une phrase). Utilise une liste ou un tableau quand c'est le bon format.",
   "Apports originaux (critère B07) : marque au moins deux apports distincts avec EXACTEMENT ces commentaires HTML, seuls commentaires permis : <!--apport:A-->…<!--/apport--> (A = exemple concret, B = chiffre sourcé du dossier, C = angle propre aux organisations françaises, D = donnée propre). Aucun autre commentaire HTML. L'apport C tient dans une phrase d'au moins 12 mots qui nomme le point français et dit ce qu'il change.",
   "Liens internes : place dans le corps les liens internes de la liste « liens-internes » fournie (au moins trois s'il y en a trois ou plus), avec <a href='/chemin'> exactement tel quel ; aucun autre lien interne.",
@@ -367,7 +369,7 @@ export function analyserArticle(e: EntreeRedaction, a: ArticleRedige): Correctio
   // Un exemple de calcul étiqueté « hypothèses » pose ses propres chiffres : seul ce bloc est exempté.
   const editeurs = e.faits.map((f) => f.editeur);
   const verifierSegments = (segs: string[], section: Correction["section"]) => {
-    const hypotheses = marquerBlocsHypotheses(segs);
+    const hypotheses = marquerBlocsExemple(segs, editeurs);
     const poses = chiffresPosesDansLExemple(segs, editeurs);
     // Un plan reconstruit depuis l'article ne l'autorise jamais à se sourcer lui-même.
     const intitule =
