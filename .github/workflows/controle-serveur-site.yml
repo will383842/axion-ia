@@ -1,0 +1,79 @@
+name: Serveur du site — contrôle quotidien (lecture seule)
+
+# Joue `scripts/vps/controle-serveur-site.sh` sur le serveur, lu sur l'entrée standard (rien n'y est copié).
+# Il n'arrête, ne redémarre et ne modifie rien ; son compte rendu détaillé RESTE sur le serveur.
+# Dépôt PUBLIC : le journal ne porte qu'une ligne, sans nom, port, chemin ni adresse.
+#
+# Le passage quotidien ne fait rien tant que la variable de dépôt CONTROLE_SERVEUR_ACTIF ne vaut pas "true".
+# Première référence : voir scripts/vps/README.md, « Contrôle quotidien du serveur ». Jamais créée d'ici.
+#
+# Secrets : HETZNER_SSH_KEY, HETZNER_HOST, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID.
+# Variable obligatoire : EMPREINTE_HOTE_SSH.
+
+on:
+  schedule:
+    # Hors des heures de sauvegarde, pour ne pas relever leurs programmes de passage.
+    - cron: "47 10 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: controle-serveur-site
+  cancel-in-progress: false
+
+jobs:
+  controle:
+    name: Contrôler le serveur
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' || vars.CONTROLE_SERVEUR_ACTIF == 'true')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Préparer SSH
+        env:
+          HETZNER_SSH_KEY: ${{ secrets.HETZNER_SSH_KEY }}
+          HOTE: ${{ secrets.HETZNER_HOST }}
+          EMPREINTE_HOTE: ${{ vars.EMPREINTE_HOTE_SSH }}
+        run: bash scripts/ci/preparer-ssh-serveur.sh
+
+      - name: Contrôler (lecture seule)
+        id: controle
+        run: |
+          set -euo pipefail
+          # Les erreurs de la connexion et du serveur ne sont jamais affichées.
+          brut=$(timeout 420 ssh serveur 'timeout -k 10 360 nice -n 19 bash -s' <scripts/vps/controle-serveur-site.sh 2>/dev/null) || true
+          # Liste blanche : seule une ligne de forme prévue passe.
+          verdict=$(printf '%s\n' "$brut" |
+            grep -xE 'rien à signaler|[0-9]+ écarts?, détail sur le serveur|référence absente, détail sur le serveur' |
+            tail -n 1) || verdict="contrôle impossible"
+          echo "$verdict"
+          echo "$verdict" >>"$GITHUB_STEP_SUMMARY"
+          echo "verdict=$verdict" >>"$GITHUB_OUTPUT"
+          [ "$verdict" = "rien à signaler" ]
+
+      - name: Retirer la clé SSH
+        if: always()
+        run: rm -f ~/.ssh/id_rsa
+
+      - name: Alerter (Telegram)
+        if: failure()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          VERDICT: ${{ steps.controle.outputs.verdict || 'contrôle impossible' }}
+        run: |
+          set -euo pipefail
+          [ -n "${TELEGRAM_BOT_TOKEN:-}" ] && [ -n "${TELEGRAM_CHAT_ID:-}" ] ||
+            { echo "::error::alerte non envoyée : secrets Telegram absents."; exit 1; }
+          reponse=$(curl -sS -m 25 -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            -d "chat_id=${TELEGRAM_CHAT_ID}" \
+            --data-urlencode "text=🔧 Contrôle du serveur du site : ${VERDICT}." 2>/dev/null) || reponse=""
+          printf '%s' "$reponse" | grep -q '"ok":true' || { echo "::error::alerte refusée par Telegram."; exit 1; }
+          echo "Alerte envoyée."

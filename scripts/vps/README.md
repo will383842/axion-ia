@@ -248,3 +248,25 @@ Les deux scripts ont un mode `--essai`. `menage-tmp.sh` ne touche jamais à `pub
 (`DEPOTS_REF`, défaut `/opt/studio-axion-ia/source`, ou `/etc/axion-disque/menage-tmp.conf`).
 Les copies `.avant-<date>` de l'installeur sont rangées dans `/var/lib/axion-disque/avant/` (jamais à côté du fichier : logrotate et cron lisent leurs dossiers) ; l'export du journal exige 2 Go libres. Le journal `menage-tmp.log` est gardé 2 ans (logrotate `rotate 104`). Avant la limite journald, l'installeur archive le journal (`/root/archives-journal/journal-<date>.tar.gz`, vérifié) et un export hebdomadaire recouvre les 8 derniers jours. `menage-tmp.sh` refuse tout `TMP_DIR` autre que `/tmp` ou `/var/tmp`, met le dossier de côté par renommage atomique avant de le supprimer, et ne réarchive pas un dossier qui a déjà une archive `.partiel` (anomalie à traiter à la main). Un dossier dont l'archive ne se vérifie pas (renommée `.partiel`), ou dont un contrôle d'usage (lsof, docker, find) échoue ou dépasse le délai, est laissé en place. `retirer-anciennes-images-site.sh` (D8, appelé par l'étape « Retirer l'ancienne image du site » de `deploy-coolify.yml`, ou à la main : `--essai <APP_UUID>` n'efface rien, `--appliquer <APP_UUID>` retire) ne retire que les anciennes images du site (`<APP_UUID>:*`, `ghcr.io/will383842/axion-ia:*`) dont la création est antérieure à celle de l'image du conteneur sain, garde l'image servie plus la plus récente des précédentes `<APP_UUID>:*` non servies (retour arrière Coolify, N=1), jamais celle d'un conteneur ni `latest` (le workflow attend jusqu'à 10 min, relevé toutes les 30 s, que plus aucun déploiement Coolify ne soit actif ; le worker n'est lancé qu'après, par le job `deploy_worker` (D8b), donc la boucle passe en général tout de suite ; sinon le retrait est ignoré sans rien retirer ; un retrait par référence dont l'image subsiste est journalisé « étiquette retirée, image gardée » et non compté), abandonne sur une liste noire (studio, sauvegardes, coolify, postgres…), tient un verrou `flock` et journalise dans `/var/log/axion-retrait-images.log` ; **faire un `--essai` sur le serveur avant la première mise en service**. `docker-nettoyage.sh` (cron :15 du
 serveur) n'est toujours PAS versionné ici (son contenu n'était pas accessible depuis le dépôt) : à reprendre tel quel depuis le serveur dans une PR dédiée.
+
+## Contrôle quotidien du serveur (lecture seule)
+
+`controle-serveur-site.sh`, joué depuis GitHub par `.github/workflows/controle-serveur-site.yml` (rien n'est copié
+sur le serveur). Il signale les programmes, ports ouverts, conteneurs, tâches programmées, clés SSH autorisées et
+comptes absents de la liste de référence, plus tout programme de minage, lancé depuis un dossier temporaire ou dont
+le fichier a été effacé (ceux-là ne s'attendent jamais, même inscrits à la référence). Seules écritures, dans
+`/root/controle-serveur-site/` (700) : le compte rendu du jour (`compte-rendu-JJ.txt`, réécrit le mois suivant).
+
+**Première référence** (à la main, depuis un poste qui a l'accès SSH, à la racine du dépôt ; jamais dans le dépôt) :
+
+```bash
+# 1. Relever l'état actuel (à répéter à quelques heures d'écart : les passages se cumulent).
+ssh root@<serveur> 'bash -s -- proposer' < scripts/vps/controle-serveur-site.sh
+# 2. Relire CHAQUE ligne ; retirer ce qui ne doit pas être là.
+ssh -t root@<serveur> 'nano /root/controle-serveur-site/reference.proposee.txt'
+# 3. L'adopter.
+ssh root@<serveur> 'cd /root/controle-serveur-site && mv reference.proposee.txt reference.txt && chmod 600 reference.txt'
+```
+
+« * » est permis dans une ligne (ex. `conteneur|*|ghcr.io/coollabsio/coolify-helper`). Puis lancer le workflow à la
+main ; le passage quotidien ne s'allume qu'avec la variable de dépôt `CONTROLE_SERVEUR_ACTIF=true`.
