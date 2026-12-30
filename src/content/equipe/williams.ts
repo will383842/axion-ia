@@ -526,7 +526,7 @@ export const WILLIAMS_VOUS_ETES: {
       titre: "PME, de 10 à 249 salariés",
       cout: "Plusieurs services, plusieurs outils, et des comptes rendus ou des relances qui dépendent de chacun.",
       action:
-        "Nous repérons service par service les tâches utiles et leur coût, puis nous mettons l'IA en place et formons vos équipes.",
+        "Nous prenons la vue d'ensemble de votre entreprise, repérons les tâches utiles et leur coût, puis mettons l'IA en place et formons vos équipes.",
       gain: "Vous décidez avec des chiffres sous les yeux, et vos services travaillent de la même façon.",
       icone: "Building2",
     },

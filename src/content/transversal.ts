@@ -2698,7 +2698,6 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
       ],
       facts: [
         { figure: "1 journée", label: "pour voir où votre entreprise peut gagner plus" },
-        { figure: "1 j", label: "d'audit IA au maximum" },
         { figure: "6-8 sem.", label: "pour une implémentation" },
       ],
       steps: [

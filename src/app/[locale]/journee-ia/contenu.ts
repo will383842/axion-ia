@@ -204,7 +204,10 @@ export const CONTENU = {
         texte: "Chaque participant repart avec une attestation de formation nominative et datée.",
         vedette: true,
       },
-      { icone: "audit", titre: "La carte de vos services\u202f: où partent vos heures" },
+      {
+        icone: "audit",
+        titre: "La vue d’ensemble de votre entreprise\u202f: où partent vos heures",
+      },
       {
         icone: "calcul",
         titre: "Vos plus gros gains, repérés et classés par priorité pendant la journée",

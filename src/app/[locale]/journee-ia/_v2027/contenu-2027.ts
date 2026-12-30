@@ -345,7 +345,8 @@ export const BRAS_DROIT = {
 
 export const QUI_VIENT = {
   titre: { avant: "Qui vient dans votre ", accent: "entreprise" },
-  phrase: "Un spécialiste de l’équipe Axion-IA.com vient dans votre entreprise.",
+  phrase:
+    "Un spécialiste de l’équipe Axion-IA.com vient dans votre entreprise. Dans vos locaux, partout en France.",
   lien: { href: "/fr/equipe#carte", libelle: "Voir l’équipe d’Axion-IA.com" },
 } as const;
 
