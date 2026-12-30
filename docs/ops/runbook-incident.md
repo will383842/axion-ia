@@ -84,6 +84,8 @@ docker restart axion-ia-caddy-prod
 docker logs --tail 200 axion-ia-app-prod | grep -E "(ERROR|FATAL|UnhandledPromiseRejection)"
 
 # Rollback rapide vers image précédente
+# ⚠️ Les lignes `docker compose` ne valent QUE pour une installation sans Coolify. En production
+# (Coolify), suivre docs/runbooks/retour-arriere-mise-en-ligne.md.
 docker compose -f /var/www/axion-ia/axionia/docker/docker-compose.production.yml down app
 docker tag axion-ia-app:<previous-sha> axion-ia-app:latest
 docker compose -f /var/www/axion-ia/axionia/docker/docker-compose.production.yml up -d app
@@ -139,9 +141,10 @@ docker exec axion-ia-redis-prod redis-cli -a "${REDIS_PASSWORD}" INFO stats | gr
 
 ### 3.5 Restart app si OOM
 
-Si `docker stats` montre app à 95%+ memory :
+Si `docker stats` montre app à 95%+ memory : en production, Coolify › application du site › Restart.
 
 ```bash
+# Seulement pour une installation sans Coolify
 docker compose -f /var/www/axion-ia/axionia/docker/docker-compose.production.yml restart app
 ```
 
@@ -167,42 +170,99 @@ On ne restaure **jamais par-dessus** la base en service : on restaure dans une b
 on vérifie, puis on échange les noms en **gardant** l'ancienne base. La restauration s'arrête à la
 première erreur et n'écrit alors rien (`ON_ERROR_STOP=1`, une seule transaction).
 
-**Avant de commencer** : la machine qui lance le script doit joindre le serveur PostgreSQL et avoir un
-client `psql` de **même version majeure que le serveur**. Les variables `BACKUP_ENCRYPTION_PASSPHRASE`,
-`HETZNER_STORAGE_USER` et `HETZNER_STORAGE_HOST` doivent être exportées. Lancer les blocs un par un,
-dans le même terminal, et **s'arrêter à la première commande en échec**.
+**La production est lancée par Coolify**, pas par `docker compose` : le site et le worker sont deux
+applications Coolify distinctes. Pendant toute la restauration, ne rien fusionner sur `main` et ne lancer
+aucun déploiement (un déploiement relancerait le site ou le worker).
+
+**D'où lancer le script** : d'un conteneur jetable branché sur le réseau Docker du serveur (étape 5), avec
+`bash`, `psql` de la **même version majeure que le serveur**, `rsync`, `ssh`, `openssl` et `gunzip`. L'image
+`postgres:<majeure>-alpine` convient, les outils manquants étant ajoutés au lancement. La production est
+relevée en PostgreSQL 16 dans `_AUDIT/CRON-VPS-INVENTORY.md` : **à vérifier sur place** (étape 1). Sont
+aussi **à vérifier sur place** : le nom du réseau Docker (`coolify` dans `scripts/vps/run-r2-backup.sh`) et
+l'accès SSH du serveur à la Storage Box (clé, port).
+
+Les variables `BACKUP_ENCRYPTION_PASSPHRASE`, `HETZNER_STORAGE_USER` et `HETZNER_STORAGE_HOST` doivent être
+définies. Lancer les blocs un par un, sur le serveur, dans le même terminal, et **s'arrêter à la première
+commande en échec**.
 
 ```bash
 # 0. Les valeurs de la panne (à remplacer entre les chevrons)
-PG='<conteneur postgres>'          # compose : voir container_name du service postgres
+docker ps --format '{{.Names}}\t{{.Image}}\t{{.Status}}'   # repérer PostgreSQL, le site et le worker
+PG='<conteneur postgres>'
+WORKER='<conteneur du worker>'
 PGU='<utilisateur postgres>'
 BASE_PROD='<base en service>'
 BASE_NEUVE='<base neuve, ex. restauration_AAAAMMJJ>'
 BASE_GARDEE='<nom donné à l ancienne base, ex. avant_restauration_AAAAMMJJ>'
+DEPOT='<dossier d un clone à jour du dépôt sur le serveur>'
+MAJ='<version majeure du serveur, ex. 16>'
 
-# 1. Versions du client et du serveur : le numéro majeur doit être le même
-psql --version
+# 1. Versions du serveur et du client qui lancera le script : le numéro majeur doit être le même
 docker exec -i "$PG" psql -U "$PGU" -d postgres -Atc 'SHOW server_version'
+docker run --rm "postgres:$MAJ-alpine" psql --version
 
-# 2. Stop app + worker (la base ne doit plus recevoir d'écritures)
-docker compose -f /var/www/axion-ia/axionia/docker/docker-compose.production.yml stop app worker
+# 2. Préparer le conteneur de rejeu (étape 9) AVANT l'arrêt : il reprend l'image et les variables
+#    du worker, et n'est pas démarré. À vérifier sur place : le réseau, et qu'une variable qui tient
+#    sur plusieurs lignes est bien reprise.
+docker inspect -f '{{range $k,$v := .NetworkSettings.Networks}}{{$k}} {{end}}' "$WORKER"
+docker create --name axion-rejeu --no-healthcheck --network coolify \
+  --env-file <(docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$WORKER") \
+  -v "$DEPOT/scripts/rgpd-rejouer-effacements.ts:/app/scripts/rgpd-rejouer-effacements.ts:ro" \
+  "$(docker inspect -f '{{.Config.Image}}' "$WORKER")" sleep 86400
 
-# 3. Choisir la sauvegarde (dossiers daily/, weekly/, monthly/)
+# 3. Arrêter le site ET le worker dans Coolify : chaque application › bouton « Stop ».
+#    Puis contrôler : ni le site ni le worker ne doivent être listés. Sinon, ne pas continuer.
+docker ps --format '{{.Names}}\t{{.Image}}\t{{.Status}}'
+
+# 4. Choisir la sauvegarde (dossiers daily/, weekly/, monthly/), noter sa date, créer la base neuve
 ssh "${HETZNER_STORAGE_USER}@${HETZNER_STORAGE_HOST}" "ls -lh /backups/postgres/daily/ | tail -10"
-
-# 4. Créer la base neuve et vide
 docker exec -i "$PG" psql -U "$PGU" -d postgres -v ON_ERROR_STOP=1 \
   -c "CREATE DATABASE \"$BASE_NEUVE\" TEMPLATE template0;"
+```
 
-# 5. Restaurer DANS LA BASE NEUVE (adresse saisie sans l'écrire dans l'historique du terminal)
+Saisir **seule** la commande suivante (l'adresse ne reste pas dans l'historique ; l'hôte est le conteneur
+PostgreSQL) :
+
+```bash
 read -rsp 'Adresse de la base NEUVE (postgresql://<utilisateur>:<mot de passe>@<hôte>:<port>/<base neuve>) : ' URL_NEUVE; echo
-DATABASE_URL="$URL_NEUVE" bash /var/www/axion-ia/axionia/scripts/backup-postgres.sh \
-  --restore axion-ia-pg-daily-<AAAAMMJJ>-<HHMMSS>-<hôte>.sql.gz.enc
-#    Continuer SEULEMENT si le script finit par « Restore terminé ».
+```
 
+```bash
+# 5. Restaurer DANS LA BASE NEUVE, depuis le conteneur jetable
+export BACKUP_ENCRYPTION_PASSPHRASE HETZNER_STORAGE_USER HETZNER_STORAGE_HOST
+DATABASE_URL="$URL_NEUVE" docker run --rm -it --network coolify \
+  -e DATABASE_URL -e BACKUP_ENCRYPTION_PASSPHRASE -e BACKUP_ENCRYPTION_PASSPHRASE_PRECEDENTE \
+  -e HETZNER_STORAGE_USER -e HETZNER_STORAGE_HOST \
+  -v "$DEPOT/scripts:/scripts:ro" -v "$HOME/.ssh:/root/.ssh:ro" \
+  "postgres:$MAJ-alpine" sh -c 'apk add --no-cache bash openssl rsync openssh-client >/dev/null &&
+    bash /scripts/backup-postgres.sh --restore axion-ia-pg-daily-<AAAAMMJJ>-<HHMMSS>-<hôte>.sql.gz.enc'
+#    Continuer SEULEMENT si le script finit par « Restore terminé ».
+```
+
+> **Si la restauration s'arrête sur `unrecognized configuration parameter "transaction_timeout"`**
+>
+> - Cause : la copie a été faite par un `pg_dump` 17 ou plus récent que le serveur ; elle contient un
+>   `SET transaction_timeout` que PostgreSQL 16 refuse. Rien n'a été gardé.
+> - Ne pas retirer `ON_ERROR_STOP` du script. Le script déchiffre et restaure d'une traite : il ne permet pas
+>   de retirer cette seule ligne.
+> - Passer par la copie R2 (autre format, restaurée par `pg_restore`), voir
+>   `docs/runbooks/R33-disaster-recovery-cold-start.md`, voie B, étape 2. Le mode `--restore` de
+>   `scripts/backup-postgres-r2.sh` valide la copie mais efface son dossier de travail en sortant. Donc :
+>   télécharger l'objet `postgres/<type>/<nom>.dump.gz.enc`, puis, avec le `pg_restore` du serveur :
+>
+>   ```bash
+>   openssl enc -d -aes-256-cbc -pbkdf2 -salt -pass env:BACKUP_ENCRYPTION_PASSPHRASE -in <nom>.dump.gz.enc \
+>     | gunzip | docker exec -i "$PG" pg_restore -U "$PGU" -d "$BASE_NEUVE" \
+>       --no-owner --no-acl --single-transaction --exit-on-error
+>   ```
+>
+>   **À vérifier sur place** : cette commande reprend les options des scripts, elle n'a pas été jouée ici.
+>   Puis reprendre à l'étape 6.
+
+```bash
 # 6. Index de recherche (sans effet s'ils sont déjà dans la sauvegarde)
 docker exec -i "$PG" psql -U "$PGU" -d "$BASE_NEUVE" \
-  < /var/www/axion-ia/axionia/prisma/migrations_fts/0002_fts_setup.sql
+  < "$DEPOT/prisma/migrations_fts/0002_fts_setup.sql"
 
 # 7. Vérifier : nombre de tables, puis quelques comptages (un zéro inattendu = ne pas basculer)
 docker exec -i "$PG" psql -U "$PGU" -d "$BASE_NEUVE" -v ON_ERROR_STOP=1 \
@@ -217,16 +277,66 @@ docker exec -i "$PG" psql -U "$PGU" -d postgres -v ON_ERROR_STOP=1 --single-tran
   -c "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname IN ('$BASE_PROD', '$BASE_NEUVE') AND pid <> pg_backend_pid();" \
   -c "ALTER DATABASE \"$BASE_PROD\" RENAME TO \"$BASE_GARDEE\";" \
   -c "ALTER DATABASE \"$BASE_NEUVE\" RENAME TO \"$BASE_PROD\";"
+```
 
-# 9. Restart app + worker
-docker compose -f /var/www/axion-ia/axionia/docker/docker-compose.production.yml up -d app worker
+#### Étape 9 — OBLIGATOIRE : rejouer les effacements et les oppositions
 
-# 10. Vérifier healthz + login admin
+La copie ne connaît pas les demandes d'effacement ni les oppositions aux e-mails reçues **après sa date**.
+**Ne pas redémarrer le worker avant la fin de cette étape** : des e-mails pourraient partir à des personnes
+qui s'y sont opposées.
+
+C'est l'étape 3 ter de `docs/runbooks/R33-disaster-recovery-cold-start.md` (à lire : contrôles et angles
+morts). Les journaux nécessaires se lisent dans l'**ancienne base gardée**, `$BASE_GARDEE`.
+
+```bash
+umask 077
+# 9a. Sauver les trois tables et les marques depuis l'ancienne base
+for T in effacements_journal email_oppositions empreintes_interdites; do
+  docker exec -i "$PG" pg_dump -U "$PGU" -d "$BASE_GARDEE" --data-only --inserts --on-conflict-do-nothing -t "$T" \
+    > "/root/$T.sql" || { echo "ÉCHEC $T : ne pas continuer"; break; }
+done
+docker exec -i "$PG" psql -U "$PGU" -d "$BASE_GARDEE" -v ON_ERROR_STOP=1 -Atc "SELECT format('UPDATE email_oppositions SET effacement_demande_le = COALESCE(effacement_demande_le, %L), crm_interdit_le = COALESCE(crm_interdit_le, %L) WHERE email_hash = %L;', effacement_demande_le, crm_interdit_le, email_hash) FROM email_oppositions WHERE effacement_demande_le IS NOT NULL OR crm_interdit_le IS NOT NULL" > /root/email_oppositions_marques.sql
+
+# 9b. Réinjecter dans la base restaurée, dans cet ordre
+for F in effacements_journal email_oppositions email_oppositions_marques empreintes_interdites; do
+  docker exec -i "$PG" psql -U "$PGU" -d "$BASE_PROD" -v ON_ERROR_STOP=1 < "/root/$F.sql" \
+    || { echo "ÉCHEC $F : ne pas continuer"; break; }
+done
+
+# 9c. Comparer : chaque nombre de la base restaurée doit valoir AU MOINS celui de l'ancienne
+for B in "$BASE_GARDEE" "$BASE_PROD"; do
+  echo "$B"
+  docker exec -i "$PG" psql -U "$PGU" -d "$B" -Atc "SELECT (SELECT count(*) FROM effacements_journal), (SELECT count(*) FROM email_oppositions), (SELECT count(*) FROM email_oppositions WHERE effacement_demande_le IS NOT NULL), (SELECT count(*) FROM empreintes_interdites), (SELECT count(*) FROM empreintes_interdites WHERE nature = 'effacement' AND levee_le IS NULL)"
+done
+
+# 9d. Rejouer depuis le conteneur préparé à l'étape 2 (le worker reste arrêté)
+docker start axion-rejeu
+docker exec axion-rejeu node_modules/.bin/tsx scripts/rgpd-rejouer-effacements.ts              # à blanc
+docker exec axion-rejeu node_modules/.bin/tsx scripts/rgpd-rejouer-effacements.ts --appliquer
+docker exec axion-rejeu node_modules/.bin/tsx scripts/rgpd-rejouer-effacements.ts              # « Cibles revenues » = 0
+```
+
+Si la copie est antérieure au rattrapage R34, faire aussi l'**étape 3 bis** de R33 (précision de santé
+remise en chiffré), avec `axion-rejeu` à la place de `<worker>`. Si l'ancienne base est illisible, **ne pas
+conclure que tout est rejoué** : appliquer les « angles morts » de l'étape 3 ter (demandes reçues sur
+contact@axion-ia.com).
+
+```bash
+# 9e. Une fois tout vérifié
+docker rm -f axion-rejeu
+
+# 10. Relancer le site PUIS le worker dans Coolify : chaque application › « Start » (ou « Redeploy »).
+#     Puis contrôler : les deux conteneurs sont listés et « healthy ».
+docker ps --format '{{.Names}}\t{{.Image}}\t{{.Status}}'
+
+# 11. Vérifier healthz + login admin
 curl -fsS https://axion-ia.com/api/healthz | jq .
 ```
 
-Retour arrière : arrêter app + worker, puis échanger de nouveau les noms. Ne supprimer l'ancienne base
-(`$BASE_GARDEE`) qu'après plusieurs jours sans anomalie, sur décision explicite.
+Retour arrière : arrêter le site et le worker dans Coolify, contrôler avec `docker ps`, puis échanger de
+nouveau les noms. Ne supprimer l'ancienne base (`$BASE_GARDEE`) qu'après plusieurs jours sans anomalie, sur
+décision explicite. Les fichiers `/root/*.sql` de l'étape 9 contiennent des données : les supprimer une
+fois la restauration validée.
 
 ### 4.3 RGPD obligation
 

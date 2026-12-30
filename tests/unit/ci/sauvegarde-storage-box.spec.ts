@@ -35,7 +35,7 @@ case "$dst" in *@*:*) dst="$FAUX/distant\${dst#*:}"; mkdir -p "$(dirname "$dst")
 cp "$src" "$dst"`,
   ssh: `printf 'ssh %s\\n' "$2" >>"$FAUX/appels"
 case "$2" in "stat -c%s "*) stat -c%s "$FAUX/distant\${2#stat -c%s }" ;; esac`,
-  curl: `exit 0`,
+  curl: `printf '%s\\n' "$*" >>"$FAUX/telegram"`,
 };
 
 let bac: string;
@@ -110,10 +110,19 @@ describe("backup-postgres.sh", { timeout: DELAI }, () => {
   );
 
   it("--restore : psql en échec, le script échoue et la copie en clair est effacée", () => {
-    const r = lancer(["--restore", archiveDistante("daily")], { PSQL_CODE: "3" });
+    const r = lancer(["--restore", archiveDistante("daily")], {
+      PSQL_CODE: "3",
+      TELEGRAM_BOT_TOKEN: "jeton-essai",
+      TELEGRAM_CHAT_ID: "salon-essai",
+    });
     expect(r.code).not.toBe(0);
     expect(r.tout).not.toContain("Restore terminé");
     expect(r.tout).toContain("Restauration en échec");
+    // Telegram reçoit l'échec, et aucun message de réussite.
+    const telegram = readFileSync(path.join(bac, "telegram"), "utf8");
+    expect(telegram).toContain("Restore KO");
+    expect(telegram).not.toContain("Restore terminé");
+    expect(telegram).not.toContain("🟢");
     expect(existsSync(path.join(bac, "local/restore.sql"))).toBe(false);
   });
 

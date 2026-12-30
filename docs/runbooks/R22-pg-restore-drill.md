@@ -41,7 +41,7 @@ Voir `coolify-procedures.md` §7. Snapshot complet VM avant manipulation DB.
 
 ```bash
 ssh root@178.105.55.15
-docker exec axion-ia-postgres-prod psql -U axion_ia -c "CREATE DATABASE axion_ia_drill_$(date +%Y%m);"
+docker exec axion-ia-postgres-prod psql -U axion_ia -d postgres -c "CREATE DATABASE axion_ia_drill_$(date +%Y%m) TEMPLATE template0;"
 ```
 
 ### 4. Lister backups disponibles
@@ -124,7 +124,7 @@ Différence attendue : < 1 jour de data (RPO).
 ### 10. Cleanup DB drill
 
 ```bash
-docker exec axion-ia-postgres-prod psql -U axion_ia -c "DROP DATABASE axion_ia_drill_$(date +%Y%m);"
+docker exec axion-ia-postgres-prod psql -U axion_ia -d postgres -c "DROP DATABASE axion_ia_drill_$(date +%Y%m);"
 ```
 
 ### 11. Documenter résultats
@@ -150,12 +150,16 @@ curl -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
 Suivre la suite complète et copiable de `docs/ops/runbook-incident.md` §4.2, dans cet ordre :
 
 1. Vérifier que le client `psql` a la même version majeure que le serveur.
-2. Stopper app + worker.
+2. Préparer le conteneur de rejeu, puis arrêter le site et le worker **dans Coolify** ; contrôler avec `docker ps`.
 3. Créer une base **neuve et vide**.
 4. Restaurer avec `DATABASE_URL=<adresse de la base neuve>` placé devant la commande.
 5. Re-apply FTS migrations, puis vérifier (nombre de tables, quelques comptages).
 6. Basculer par renommage, en **gardant** l'ancienne base.
-7. Re-start app + worker, vérifier `curl /api/healthz`.
+7. **OBLIGATOIRE** : rejouer les demandes d'effacement et les oppositions aux e-mails reçues après la date de
+   la copie (`docs/runbooks/R33-disaster-recovery-cold-start.md`, étapes 3 bis et 3 ter). Les journaux se
+   lisent dans l'ancienne base gardée (`$BASE_GARDEE`). **Ne pas redémarrer le worker avant** : des e-mails
+   pourraient partir à des personnes qui s'y sont opposées.
+8. Relancer le site et le worker dans Coolify, contrôler avec `docker ps`, vérifier `curl /api/healthz`.
 
 ## Vérifications post-drill
 
