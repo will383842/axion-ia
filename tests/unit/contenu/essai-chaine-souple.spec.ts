@@ -32,7 +32,7 @@ import {
   TARIFS_ESSAI,
   type Lanceur,
 } from "../../../scripts/contenu/essai-chaine-souple";
-import { SUJETS_ESSAI_HORS_PLAN } from "../../../scripts/contenu/sujets-essai-hors-plan";
+import { SUJETS_ESSAI_HORS_PLAN } from "../../../scripts/content-gen/sujets-essai-hors-plan";
 import { pageExiste } from "../../../scripts/contenu/titres-2027-vers-ts.mjs";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";

@@ -48,7 +48,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join } from "node:path";
 import { PLAN_COMPLET } from "@/server/content-gen/plan-365/plan-complet";
-import { SUJETS_ESSAI_HORS_PLAN } from "./sujets-essai-hors-plan";
+import { SUJETS_ESSAI_HORS_PLAN } from "../content-gen/sujets-essai-hors-plan";
 import { besoinDepuisSujetPlan365 } from "@/server/content-gen/chaine/branchement/adaptateurs";
 import { consigneJourneeIA } from "@/server/content-gen/knowledge/journee-ia-fiche";
 import { CODES_FOND, CODES_FORME } from "@/server/content-gen/chaine/fond-forme";
