@@ -4,6 +4,8 @@
 import { bylineAuteurArticle } from "@/lib/blog/auteur-article-byline";
 import { altImageArticle } from "@/lib/image-alt-fr";
 import { gabaritPourJob, type GabaritArticle } from "@/server/content-gen/blog/gabarits";
+import { getVille } from "@/content/villes";
+import { chargerReleve, type Releve } from "@/server/content-gen/blog/charger-releve";
 import type { BlogArticleView } from "@/server/content-gen/blog/loader";
 
 /** Signature visible : Williams Jullin (décision du 02/12). */
@@ -40,4 +42,15 @@ export function gabarit2027(
   titre: string,
 ): GabaritArticle {
   return gabaritPourJob(job, html, titre);
+}
+
+/** Données propres au gabarit, chargées de la même façon par la page et par l'aperçu de la console. */
+export async function donneesGabarit2027(
+  gabarit: GabaritArticle,
+  view: Pick<BlogArticleView, "villeSlug" | "generatedByJobId">,
+): Promise<{ villeNom: string | null; releve: Releve | null }> {
+  return {
+    villeNom: view.villeSlug ? (getVille(view.villeSlug)?.nameFr ?? null) : null,
+    releve: gabarit === "chiffres" ? await chargerReleve(view.generatedByJobId) : null,
+  };
 }
