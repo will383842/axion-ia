@@ -27,7 +27,7 @@ import { Coquille, EcranEtat } from "../Coquille";
 import { TEXTES } from "../textes";
 import { VueMesCommissions } from "../_vues/VueMesCommissions";
 import { lireChallengesDesCommissions, VueMesCommissionsV10 } from "../_v10/VueMesCommissionsV10";
-import { reserveAvantSignature } from "../_v10/reserve-avant-signature";
+import { reserveAvantSignature } from "../_v10/dernieres/reserve-avant-signature";
 
 export const dynamic = "force-dynamic";
 

@@ -13,7 +13,7 @@ import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import { lireVuePhoto } from "../_v10/photo/lecture";
 import { lireResultat } from "../_communs/resultat-photo";
 import { VuePhotoV10 } from "../_v10/photo/VuePhotoV10";
-import { reserveAvantSignature } from "../_v10/reserve-avant-signature";
+import { reserveAvantSignature } from "../_v10/dernieres/reserve-avant-signature";
 
 export const dynamic = "force-dynamic";
 

@@ -25,6 +25,7 @@ import { BlocTete, type FondTete } from "./blocs/BlocTete";
 import { BoutonPrincipal } from "./blocs/BoutonPrincipal";
 import { Contrat } from "./blocs/dessins";
 import { OngletsSoulignes, type OngletSouligne } from "./blocs/OngletsSoulignes";
+import { SousOngletsCommissions } from "./commissions/SousOngletsCommissions";
 import { PhotoCadre } from "./photo/PhotoCadre";
 import { Icone, type NomIcone } from "./icones";
 import { SUFFIXE_JOURNEE_IA } from "./journee-ia/lien";
@@ -666,7 +667,10 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
             {sousTitre ? <p className="mt-1 text-[1.125rem] opacity-80">{sousTitre}</p> : null}
           </>
         )}
-        {sousOnglets.length > 1 ? (
+        {actif === "challenge" && rubriqueDe(actif) === "commissions" && !p.sousOngletsParLaVue ? (
+          // Mêmes onglets que le reste de « Mes commissions ».
+          <SousOngletsCommissions contexte={contexte} actif="challenge" />
+        ) : sousOnglets.length > 1 ? (
           <div className="mt-4">
             <OngletsSoulignes etiquette={SOUS_ONGLETS.titre} onglets={sousOnglets} />
           </div>

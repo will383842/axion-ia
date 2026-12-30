@@ -19,7 +19,7 @@ import { VueDemandesContactV10 } from "../../_v10/VueDemandesContactV10";
 import { EspaceCadre } from "../../EspaceCadre";
 import { demanderEffacementDemandesContactAction } from "./actions";
 import { TEXTES_ACCES_DEMANDES as T, libelleDemandeMasquee } from "./textes";
-import { reserveAvantSignature } from "../../_v10/reserve-avant-signature";
+import { reserveAvantSignature } from "../../_v10/dernieres/reserve-avant-signature";
 
 export const dynamic = "force-dynamic";
 

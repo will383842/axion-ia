@@ -11,7 +11,7 @@ import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 
 import { lirePhotosRecentes } from "../../_v10/photo/lecture";
 import { VuePhotosRecentesV10 } from "../../_v10/photo/VuePhotosRecentesV10";
-import { reserveAvantSignature } from "../../_v10/reserve-avant-signature";
+import { reserveAvantSignature } from "../../_v10/dernieres/reserve-avant-signature";
 
 export const dynamic = "force-dynamic";
 

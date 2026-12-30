@@ -4,8 +4,8 @@
 import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { etatDeLaPage, type StatutDossier } from "@/features/apporteurs-reseau/signature-regles";
 
-import { TEXTES_ACCES } from "../_communs/textes-acces";
-import { EcranReserve } from "./dernieres/EcranReserve";
+import { TEXTES_ACCES } from "../../_communs/textes-acces";
+import { EcranReserve } from "./EcranReserve";
 
 export function reserveAvantSignature(
   id: string,

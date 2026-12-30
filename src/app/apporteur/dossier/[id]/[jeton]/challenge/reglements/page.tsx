@@ -19,7 +19,7 @@ import { signalerErreurReseau } from "@/features/apporteurs-reseau/signaler";
 
 import { CorpsB } from "../../_communs/CorpsB";
 import { EspaceCadre } from "../../EspaceCadre";
-import { reserveAvantSignature } from "../../_v10/reserve-avant-signature";
+import { reserveAvantSignature } from "../../_v10/dernieres/reserve-avant-signature";
 
 export const dynamic = "force-dynamic";
 

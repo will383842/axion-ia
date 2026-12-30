@@ -42,7 +42,7 @@ import { RetourEspace } from "../RetourEspace";
 import { TexteAccepte } from "../TexteAccepte";
 import { TEXTES } from "../textes";
 import { accepterAvenantPageAction, declinerAvenantPageAction } from "./actions";
-import { reserveAvantSignature } from "../_v10/reserve-avant-signature";
+import { reserveAvantSignature } from "../_v10/dernieres/reserve-avant-signature";
 
 export const dynamic = "force-dynamic";
 

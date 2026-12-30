@@ -25,7 +25,7 @@ import { TEXTES } from "../textes";
 import { lireMontantsPieces } from "@/features/apporteurs-reseau/design-v10/montants-pieces";
 import { VueFacturesV10 } from "../_v10/VueFacturesV10";
 import { VueFactures } from "../_vues/VueFactures";
-import { reserveAvantSignature } from "../_v10/reserve-avant-signature";
+import { reserveAvantSignature } from "../_v10/dernieres/reserve-avant-signature";
 
 export const dynamic = "force-dynamic";
 

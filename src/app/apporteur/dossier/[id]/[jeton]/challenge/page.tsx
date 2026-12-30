@@ -31,7 +31,7 @@ import { SectionPresenterUnContact } from "../_v10/challenge/SectionPresenterUnC
 import { SousOngletsRubrique } from "../_v10/CadreV10";
 import { VueChallengeV10 } from "../_v10/VueChallengeV10";
 import { VueChallenge } from "../_vues/VueChallenge";
-import { reserveAvantSignature } from "../_v10/reserve-avant-signature";
+import { reserveAvantSignature } from "../_v10/dernieres/reserve-avant-signature";
 
 export const dynamic = "force-dynamic";
 

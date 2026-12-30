@@ -129,13 +129,6 @@ export const EXCEPTIONS_PARITE: readonly ExceptionParite[] = [
     note: "Liens de sous-menu : passent par « Mon compte ».",
   },
   {
-    manque: "commissions | lien | ~/challenge",
-    ligne: "FORME",
-    depuis,
-    dossiers: ["preavis", "sansSiren", "signe"],
-    note: "Liens de sous-menu : passent par « Mon compte ».",
-  },
-  {
     manque: "entreprises | bouton | Comment ça se passe",
     ligne: "FORME",
     depuis,

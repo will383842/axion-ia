@@ -26,7 +26,7 @@ import { CorpsB } from "../../../_communs/CorpsB";
 import { Coquille } from "../../../Coquille";
 import { EspaceCadre } from "../../../EspaceCadre";
 import { accepterReglementAction } from "../../actions";
-import { reserveAvantSignature } from "../../../_v10/reserve-avant-signature";
+import { reserveAvantSignature } from "../../../_v10/dernieres/reserve-avant-signature";
 
 export const dynamic = "force-dynamic";
 

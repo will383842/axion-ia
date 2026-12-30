@@ -78,6 +78,7 @@ export const TEXTES_COMMISSIONS_V10 = {
   onglets: {
     avenirEtVerse: "À venir et versé",
     activite: "Mon activité",
+    challenge: "Challenge",
     factures: "Factures et relevés",
     grille: "Grille",
   },

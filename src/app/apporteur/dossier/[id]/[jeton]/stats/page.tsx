@@ -24,7 +24,7 @@ import { Coquille, EcranEtat } from "../Coquille";
 import { TEXTES } from "../textes";
 import { PageActiviteV10 } from "../_v10/PageActiviteV10";
 import { VueStats } from "../_vues/VueStats";
-import { reserveAvantSignature } from "../_v10/reserve-avant-signature";
+import { reserveAvantSignature } from "../_v10/dernieres/reserve-avant-signature";
 
 export const dynamic = "force-dynamic";
 
