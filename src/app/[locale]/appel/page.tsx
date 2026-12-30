@@ -62,26 +62,26 @@ import { partageCarte } from "@/lib/images/cartes";
  * `SLOTS_REVALIDATE_SECONDS` (`src/server/calendly/availability.ts`) ; la valeur
  * doit être un littéral, Next exige qu'elle soit analysable statiquement.
  *
- * 🔴 CET EXPORT EST INERTE AUJOURD'HUI — rectifié le 2026-08-27. Le paragraphe
- * retiré raisonnait sur une page prérendue qui n'existe pas en production.
+ * 🔴 CET EXPORT EST INERTE : la route est rendue DYNAMIQUEMENT, parce qu'elle `await`
+ * `searchParams` (extraction UTM, plus bas). Il n'y a AUCUNE entrée de page à revalider, et la
+ * fraîcheur des créneaux vient du cache de données du `fetch` (`CALENDLY_SLOTS_TAG` et chemin).
  *
- * Cette route est rendue DYNAMIQUEMENT, parce qu'elle `await` `searchParams`
- * (extraction UTM, plus bas) — une API de temps de requête, qui sort la page du
- * prérendu. Mesuré en production le 2026-08-27 :
- * `Cache-Control: private, no-cache, no-store`, `cf-cache-status: BYPASS`,
- * aucun `x-nextjs-cache`. Il n'y a donc AUCUNE entrée de page à revalider, et
- * la seule fraîcheur réelle vient du cache de données du `fetch`, piloté par
- * `CALENDLY_SLOTS_TAG` et par le chemin.
+ * Ce que reçoit le visiteur se décide dans `src/proxy.ts` :
+ *  - par défaut : `Cache-Control: private, no-cache, no-store` (Cloudflare ne garde rien) ;
+ *  - `APPEL_CACHE_COURT="true"` (pic de visiteurs) : `public, max-age=0, s-maxage=60`, sans
+ *    `Set-Cookie`, pour le seul GET anonyme de `/fr/appel` sans paramètre
+ *    (`src/lib/http/cache-court-appel.ts`). Tout ce que cette page lit du visiteur (cookie,
+ *    en-tête, paramètre) doit donc être écarté par cette fonction, sinon la copie d'un visiteur
+ *    serait servie à un autre. Et un créneau pris peut y rester affiché 60 s de plus.
  *
- * ⚠️ ON LE GARDE QUAND MÊME, et c'est délibéré : il est inerte SOUS CONDITION.
+ * ⚠️ ON GARDE L'EXPORT QUAND MÊME, et c'est délibéré : il est inerte SOUS CONDITION.
  * Le jour où quelqu'un déplace l'extraction UTM côté client, la page redevient
  * prérendable et cet export reprend son sens — l'avoir retiré ferait alors
  * servir un repli figé.
  *
- * ⚠️ RÈGLE D'ORDRE : tout lot qui touche ce fichier rejoue la mesure
- * (`curl -I https://axion-ia.com/fr/appel`) AVANT de fusionner. La prémisse de
- * l'invalidation des créneaux repose sur elle, et un changement de rendu la
- * casserait sans qu'aucune gate ne le voie.
+ * ⚠️ RÈGLE D'ORDRE : tout lot qui touche ce fichier rejoue la mesure en GET
+ * (`curl -s -D - -o /dev/null -H 'Accept: text/html' https://axion-ia.com/fr/appel`)
+ * AVANT de fusionner. La prémisse de l'invalidation des créneaux repose sur elle.
  */
 export const revalidate = 900;
 
