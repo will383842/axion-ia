@@ -8,7 +8,10 @@ const { lue, trace } = vi.hoisted(() => ({ lue: vi.fn(), trace: vi.fn() }));
 vi.mock("@/auth", () => ({ auth: async () => ({ user: { id: "a", role: "admin" } }) }));
 vi.mock("@/server/auth/garde-route-console", () => ({ refuserSiHorsConsole: async () => null }));
 vi.mock("@/lib/prisma", () => ({
-  prisma: { apporteurFactureRecue: { findUnique: lue }, activityLog: { create: trace } },
+  prisma: {
+    apporteurFactureRecue: { findUnique: lue },
+    activityLog: { create: trace, findMany: async () => [] },
+  },
 }));
 vi.mock("@/lib/r2-storage", () => ({ getObjectBufferR2: async () => Buffer.from("x") }));
 vi.mock("@/features/apporteurs-reseau/pieces-chiffrement", () => ({

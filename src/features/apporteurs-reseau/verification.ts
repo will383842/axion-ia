@@ -92,6 +92,8 @@ import {
   type PreuveImmatriculation,
 } from "./preuve-immatriculation";
 import { retraitDe } from "./retrait";
+import { MESSAGE_A_CONTROLER, MESSAGE_INFECTE } from "@/server/securite/fichiers-a-controler";
+import { verifierFichier } from "@/server/securite/reprise-fichiers-a-controler";
 import { assurerCodeCarte } from "./carte-code";
 import { invitationAutoActive } from "./page-equipe-invitation";
 import { CLAUSE_PAGE_EQUIPE_EN_VIGUEUR } from "./page-equipe-regles";
@@ -145,6 +147,14 @@ export async function jugerPiece(
   if (p.type === "photo") return { ok: false, message: "Une photo ne se vérifie pas." };
   if (verdict === "a_retransmettre" && !MOTIFS_A_RETRANSMETTRE.some((m) => m.valeur === motif)) {
     return { ok: false, message: "Choisissez un motif." };
+  }
+  // ARGENT : « Conforme » ouvre la contresignature et les commissions. Jamais sur un fichier
+  // sans verdict « sain » de l'antivirus.
+  if (verdict === "conforme") {
+    const controle = await verifierFichier("PieceApporteur", p.id);
+    if (controle !== "ok") {
+      return { ok: false, message: controle === "infecte" ? MESSAGE_INFECTE : MESSAGE_A_CONTROLER };
+    }
   }
   const maintenant = new Date();
   const data = {

@@ -31,6 +31,13 @@ import { hashIp } from "@/lib/security/ip-hash";
 import { peutEngager } from "@/server/auth/habilitations";
 import { journaliser } from "@/server/journal/journaliser";
 import { controlerPiece } from "@/server/pieces/depot-controle";
+import {
+  MESSAGE_A_CONTROLER,
+  MESSAGE_INFECTE,
+  marquerAControler,
+  prevenirFichierAControler,
+} from "@/server/securite/fichiers-a-controler";
+import { verifierFichier } from "@/server/securite/reprise-fichiers-a-controler";
 import { enqueueEmail } from "@/server/queue/queues";
 
 import {
@@ -307,6 +314,8 @@ export async function demanderChangementIban(
 
   const controle = await controlerPiece(extensionRib(e.rib.nom), e.rib.octets, {
     photosMobile: true,
+    // L'apporteur n'est jamais refusé pour une panne ; une demande ouverte en console, si.
+    accepterSiMuet: origine === "espace",
     alerterAntivirusIndisponible: () =>
       signalerErreurReseau(
         "antivirus muet (RIB d'un changement de compte)",
@@ -372,6 +381,7 @@ export async function demanderChangementIban(
           nomFichier: `rib.${controle.typeMime === "application/pdf" ? "pdf" : controle.typeMime === "image/png" ? "png" : "jpg"}`,
         },
       });
+      if (controle.aControler) await marquerAControler(tx, "ApporteurChangementIbanRib", id);
     });
   } catch (err) {
     if (tableAbsente(err)) return FERME;
@@ -384,6 +394,8 @@ export async function demanderChangementIban(
     signalerErreurReseau("demande de changement d'IBAN", err);
     return refus("La demande n'a pas pu être enregistrée. Réessayez.");
   }
+
+  if (controle.aControler) await prevenirFichierAControler("ApporteurChangementIbanRib");
 
   // L'adresse vient de la FICHE (lue plus haut), jamais de la requête.
   const email = decryptPii(fiche.email);
@@ -624,6 +636,11 @@ export async function validerDemande(e: {
     ))
   ) {
     return refus("Le dossier n'est plus dans un état qui permet ce changement.");
+  }
+  // ARGENT : aucun compte n'est changé au vu d'un RIB sans verdict « sain » de l'antivirus.
+  const controleRib = await verifierFichier("ApporteurChangementIbanRib", d.id);
+  if (controleRib !== "ok") {
+    return refus(controleRib === "infecte" ? MESSAGE_INFECTE : MESSAGE_A_CONTROLER);
   }
   // Contrôle par saisie : l'empreinte seule parle.
   const saisi = empreinteIban(ibanNormalise(e.ibanRecopie));

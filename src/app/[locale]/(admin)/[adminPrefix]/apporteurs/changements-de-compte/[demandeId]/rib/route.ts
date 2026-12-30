@@ -13,6 +13,7 @@ import { prisma } from "@/lib/prisma";
 import { refuserSiHorsConsole } from "@/server/auth/garde-route-console";
 import { analyserOctets } from "@/server/careers/clamav";
 import { journaliser } from "@/server/journal/journaliser";
+import { noterVerdict } from "@/server/securite/fichiers-a-controler";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -43,9 +44,9 @@ export async function GET(
   const rib = await lireRibDemande(demandeId.toLowerCase());
   if (!rib || !rib.apporteurId) return refus(404, "RIB introuvable.");
   const verdict = await analyserOctets(rib.octets, 30_000, "RIB, à l'ouverture");
-  if (verdict.issue === "infecte")
-    return refus(409, "L'antivirus a trouvé un risque dans ce fichier.");
-  if (verdict.issue === "indisponible") {
+  const suite = await noterVerdict("ApporteurChangementIbanRib", demandeId.toLowerCase(), verdict);
+  if (suite === "infecte") return refus(409, "L'antivirus a trouvé un risque dans ce fichier.");
+  if (suite === "muet") {
     return refus(
       503,
       "La vérification antivirus est momentanément indisponible. Réessayez dans quelques minutes.",

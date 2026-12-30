@@ -410,6 +410,17 @@ export async function traiterTacheRetention(job: { name: string }): Promise<void
       `[retention-purge][pieces-jointes-contact] demandesReprises=${bilan.demandesReprises} ` +
         `temporairesSupprimes=${bilan.temporairesSupprimes}`,
     );
+    // Même passage horaire : les fichiers acceptés pendant une panne d'antivirus sont repris.
+    try {
+      const { reprendreFichiersAControler } =
+        await import("@/server/securite/reprise-fichiers-a-controler");
+      const r = await reprendreFichiersAControler();
+      console.log(
+        `[retention-purge][fichiers-a-controler] sains=${r.sains} infectes=${r.infectes} muets=${r.muets}`,
+      );
+    } catch (err) {
+      captureWorkerError("retention-purge", "retention-purge", undefined, err);
+    }
     return;
   }
   await executerPurgeRetention();
@@ -431,7 +442,7 @@ export function startRetentionPurgeWorker(): Worker<RetentionPurgeJobData> {
   worker.on("ready", () => console.log("[retention-purge-worker] ready"));
   worker.on("failed", (job, err) => {
     console.error(`[retention-purge-worker] failed: ${err.message}`);
-    captureWorkerError("retention-purge", "retention-purge", job, err);
+    captureWorkerError("retention-purge", "retention-purge", undefined, err);
   });
 
   return worker;

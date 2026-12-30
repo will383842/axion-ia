@@ -21,6 +21,8 @@ import {
 } from "@/server/actions/qualiopi/_guards";
 import { MOTIF_REFUS, peutEngager } from "@/server/auth/habilitations";
 import { motifPieceNonProbante } from "@/server/qualiopi/trainers/piece-competence";
+import { MESSAGE_A_CONTROLER, MESSAGE_INFECTE } from "@/server/securite/fichiers-a-controler";
+import { verifierFichier } from "@/server/securite/reprise-fichiers-a-controler";
 import {
   ACTION_DEPOT_FORMATEUR,
   ACTIONS_CREATION_PIECE,
@@ -236,6 +238,19 @@ export async function validateTrainerDocumentAction(
     if (piece === null) return { error: "Pièce introuvable." };
     if (estPieceArchivee(piece.rejetMotif)) {
       return { error: "Cette pièce est archivée : elle ne peut plus être validée." };
+    }
+
+    // Fichier reçu pendant une panne d'antivirus : jamais validé sans un verdict sain.
+    if (piece.contenu) {
+      let controle: "ok" | "infecte" | "muet";
+      try {
+        controle = await verifierFichier("TrainerDocument", id);
+      } catch {
+        return { error: "Erreur lors de la validation de la pièce." };
+      }
+      if (controle !== "ok") {
+        return { error: controle === "infecte" ? MESSAGE_INFECTE : MESSAGE_A_CONTROLER };
+      }
     }
 
     // 🔴 Lot S1 (ADR 0066) — QUATRE YEUX sur les pièces que lit la garde
