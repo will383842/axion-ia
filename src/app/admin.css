@@ -1624,6 +1624,8 @@
 }
 .admin-infra-card-head {
   display: flex;
+  /* Une étiquette trop large passe à la ligne au lieu de sortir de la carte. */
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 12px;

@@ -6,7 +6,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { lireCvVerifie } from "@/server/careers/cv-storage";
-import { refusOuverture } from "@/server/careers/refus-ouverture";
+import { refusFichierAbsent, refusOuverture } from "@/server/careers/refus-ouverture";
 import { peutOuvrirDossierCandidat } from "@/server/auth/habilitations";
 import { getClientIp } from "@/lib/client-ip";
 import { refuserSiHorsConsole } from "@/server/auth/garde-route-console";
@@ -82,7 +82,8 @@ export async function GET(
         "Cache-Control": "private, no-store",
       },
     });
-  } catch {
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === "ENOENT") return refusFichierAbsent();
     return new NextResponse("File unavailable", { status: 404 });
   }
 }

@@ -657,7 +657,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
                 A
               </span>
               <span className="text-[length:var(--text-admin-base)] font-bold tracking-tight text-[color:var(--color-admin-fg)]">
-                Axion-IA
+                Axion-IA.com
               </span>
             </span>
           }

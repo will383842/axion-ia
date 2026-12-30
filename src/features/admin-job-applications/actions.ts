@@ -21,7 +21,7 @@ import { getClientIp } from "@/lib/client-ip";
 import { adminPath } from "@/lib/admin-path";
 import { EVENEMENTS_VERIFICATION, resteNonVerifiee } from "@/lib/careers/antispam-non-verifie";
 import { estSuperAdmin } from "@/server/auth/habilitations";
-import { deleteCv } from "@/server/careers/cv-storage";
+import { deleteCv, fichierAbsent } from "@/server/careers/cv-storage";
 import { supprimerVideosCandidature } from "@/server/careers/videos-candidat";
 import { CANDIDATURE_COMMERCIALE_SUBTYPE } from "@/lib/commercial-application/model";
 // La lecture SANS session, et les trois valeurs qu'un module `"use server"` ne
@@ -307,6 +307,9 @@ export interface JobApplicationDetail {
   salaryExpectation: string | null;
   hasPhoto: boolean;
   photoOriginalName: string | null;
+  /** Le dossier pointe vers un fichier que le disque n'a plus. */
+  cvAbsent?: boolean;
+  photoAbsent?: boolean;
   /**
    * Type de la photo. Sert à savoir si un navigateur sait l'AFFICHER : le
    * téléversement accepte le HEIC (format par défaut des iPhone), qu'aucun
@@ -371,6 +374,10 @@ export async function getApplicationDetailAction(id: string): Promise<JobApplica
     a.answers && typeof a.answers === "object" && !Array.isArray(a.answers)
       ? (a.answers as Record<string, string>)
       : {};
+  const [cvAbsent, photoAbsent] = await Promise.all([
+    fichierAbsent(a.cvStoragePath),
+    fichierAbsent(a.photoStoragePath),
+  ]);
   return {
     id: a.id,
     offerId: a.offerId,
@@ -396,6 +403,8 @@ export async function getApplicationDetailAction(id: string): Promise<JobApplica
     hasPhoto: Boolean(a.photoStoragePath),
     photoOriginalName: a.photoOriginalName,
     photoMimeType: a.photoMimeType,
+    cvAbsent,
+    photoAbsent,
     internalNotes: a.internalNotes,
     assignedTo: a.assignedTo,
     // Sans ce champ, le formulaire rouvrait toujours sur « — Choisir un motif — »

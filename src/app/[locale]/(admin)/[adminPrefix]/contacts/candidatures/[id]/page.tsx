@@ -58,6 +58,7 @@ import { EmailsEnvoyesDeLaFiche } from "@/components/admin/emails/EmailsEnvoyesD
 import { peutVoirEmailsDesFiches } from "@/features/admin-emails/emails-de-la-personne";
 import { estLienCalendlyValide } from "@/lib/commercial-application/kit-apporteur";
 import { adminPath } from "@/lib/admin-path";
+import { MESSAGE_FICHIER_ABSENT } from "@/server/careers/refus-ouverture";
 import {
   EFFET_D_UNE_ACTION,
   LIBELLE_ANTISPAM_NON_VERIFIE,
@@ -379,7 +380,11 @@ export default async function ApplicationDetailPage({ params }: PageProps) {
           ) : null}
           <dt className="font-medium">CV</dt>
           <dd>
-            {a.hasCv ? (
+            {a.hasCv && a.cvAbsent ? (
+              <span className="font-semibold text-[color:var(--color-admin-destructive)]">
+                {MESSAGE_FICHIER_ABSENT}
+              </span>
+            ) : a.hasCv ? (
               // Pas de <Link> : le préchargement écrirait un faux accès au CV à chaque ouverture de la fiche.
               // Pas de `download` : le texte d'un refus de l'antivirus ne s'afficherait pas. La route
               // impose déjà le téléchargement.
@@ -397,7 +402,11 @@ export default async function ApplicationDetailPage({ params }: PageProps) {
             <>
               <dt className="font-medium">Photo</dt>
               <dd>
-                {a.hasPhoto ? (
+                {a.hasPhoto && a.photoAbsent ? (
+                  <span className="font-semibold text-[color:var(--color-admin-destructive)]">
+                    {MESSAGE_FICHIER_ABSENT}
+                  </span>
+                ) : a.hasPhoto ? (
                   <PhotoCandidat
                     href={`/fr/${adminPrefix}/contacts/candidatures/${a.id}/photo`}
                     mimeType={a.photoMimeType}

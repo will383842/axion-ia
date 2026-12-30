@@ -19,3 +19,17 @@ export function refusOuverture(etat: Exclude<LectureVerifiee["etat"], "ok">): Ne
     },
   );
 }
+
+export const MESSAGE_FICHIER_ABSENT = "Fichier absent du serveur, à redemander au candidat.";
+
+/** Le dossier pointe vers un fichier que le disque n'a plus. */
+export function refusFichierAbsent(): NextResponse {
+  return new NextResponse(MESSAGE_FICHIER_ABSENT, {
+    status: 404,
+    headers: {
+      "Content-Type": "text/plain; charset=utf-8",
+      "Cache-Control": "private, no-store",
+      "X-Content-Type-Options": "nosniff",
+    },
+  });
+}
