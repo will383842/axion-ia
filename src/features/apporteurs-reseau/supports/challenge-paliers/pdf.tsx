@@ -2,6 +2,7 @@
 // SERVEUR. Sorties « bureau » (A4) et « imprimeur » (A4 + fond perdu de 3 mm). Les textes viennent
 // du modèle ; couleurs, tailles et marches de `mise-en-forme.ts`.
 
+import { poserBoitesImpression } from "../boites-impression";
 import path from "node:path";
 
 import {
@@ -429,5 +430,8 @@ export function rendreFicheChallengePdf(
 ): Promise<Buffer> | null {
   const { paliers } = modele;
   if (!paliers) return null;
-  return enBuffer(PaliersPdf({ modele: { ...modele, paliers }, gabarit: "fiche", sortie }));
+  const rendu = enBuffer(PaliersPdf({ modele: { ...modele, paliers }, gabarit: "fiche", sortie }));
+  return sortie === "imprimeur"
+    ? rendu.then((pdf) => poserBoitesImpression(pdf, FOND_PERDU_MM))
+    : rendu;
 }
