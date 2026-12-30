@@ -249,3 +249,35 @@ describe("POST /api/internal/deploy-notify — alerte du job warm", () => {
     expect(journalMock).not.toHaveBeenCalled();
   });
 });
+
+describe("une alerte par panne", () => {
+  const KO = { ...OK_BODY, success: false, deployResult: "failure" };
+
+  it("silencieux : journalisé, jamais notifié", async () => {
+    const res = await POST(req({ ...KO, silencieux: true }) as never);
+    expect(res.status).toBe(200);
+    expect(notifyMock).not.toHaveBeenCalled();
+    expect(journalMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("un échec est envoyé en attendant la réponse, et dit s'il est parti", async () => {
+    notifyMock.mockResolvedValueOnce({ ok: true, channels: { telegram: "failed" } });
+    const res = await POST(req(KO) as never);
+    expect(notifyMock.mock.calls[0]?.[0]).toMatchObject({ sync: true });
+    expect(await res.json()).toMatchObject({ livree: false });
+  });
+
+  it("parti, ou déjà parti (doublon) : livrée", async () => {
+    notifyMock.mockResolvedValueOnce({ ok: true, channels: { telegram: "sent" } });
+    expect(await (await POST(req(KO) as never)).json()).toMatchObject({ livree: true });
+    notifyMock.mockResolvedValueOnce({ ok: true, deduped: true, channels: {} });
+    expect(await (await POST(req(KO) as never)).json()).toMatchObject({ livree: true });
+  });
+});
+
+it("retour après panne : envoi attendu, et dit s'il est parti", async () => {
+  notifyMock.mockResolvedValueOnce({ ok: false, channels: { telegram: "failed" } });
+  const res = await POST(req({ ...OK_BODY, retour: true }) as never);
+  expect(notifyMock.mock.calls[0]?.[0]).toMatchObject({ sync: true });
+  expect(await res.json()).toMatchObject({ livree: false });
+});
