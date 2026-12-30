@@ -30,8 +30,8 @@ export const SAINT_MALO_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "À Saint-Malo, l'audit IA examine les flux d'un hôtel-restaurant d'Intra-Muros, d'un acteur du nautisme ou d'une PME agroalimentaire, repère les tâches saisonnières lourdes, puis priorise 3 à 5 automatisations à fort ROI.",
-      en: "À Saint-Malo, l'audit IA examine les flux d'un hôtel-restaurant d'Intra-Muros, d'un acteur du nautisme ou d'une PME agroalimentaire, repère les tâches saisonnières lourdes, puis priorise 3 à 5 automatisations à fort ROI.",
+      fr: "À Saint-Malo, l'audit IA examine les flux d'un hôtel-restaurant d'Intra-Muros, d'un acteur du nautisme ou d'une PME agroalimentaire, repère les tâches saisonnières lourdes, prend la mesure de l'établissement sur toute l'année, puis retient les automatisations à fort ROI au gain potentiel le plus élevé.",
+      en: "À Saint-Malo, l'audit IA examine les flux d'un hôtel-restaurant d'Intra-Muros, d'un acteur du nautisme ou d'une PME agroalimentaire, repère les tâches saisonnières lourdes, prend la mesure de l'établissement sur toute l'année, puis retient les automatisations à fort ROI au gain potentiel le plus élevé.",
     },
     interventions: {
       fr: "Nos interventions à Saint-Malo automatisent réservations, devis, relances et facturation chez les hôtels, restaurants, commerces touristiques et PME agroalimentaires, sur leurs outils déjà en place.",

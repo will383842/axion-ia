@@ -30,8 +30,8 @@ export const SAINT_NAZAIRE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "À Saint-Nazaire, l'audit IA examine les flux d'un sous-traitant naval ou aéronautique, repère les ressaisies et reporting qualité chronophages, puis priorise 3 à 5 automatisations à fort ROI alignées sur les exigences de la filière.",
-      en: "À Saint-Nazaire, l'audit IA examine les flux d'un sous-traitant naval ou aéronautique, repère les ressaisies et reporting qualité chronophages, puis priorise 3 à 5 automatisations à fort ROI alignées sur les exigences de la filière.",
+      fr: "À Saint-Nazaire, l'audit IA examine les flux d'un sous-traitant naval ou aéronautique, repère les ressaisies et reporting qualité chronophages, situe chacun dans la marche complète de votre société, puis avance les automatisations à fort ROI les plus payantes, alignées sur les exigences de la filière.",
+      en: "À Saint-Nazaire, l'audit IA examine les flux d'un sous-traitant naval ou aéronautique, repère les ressaisies et reporting qualité chronophages, situe chacun dans la marche complète de votre société, puis avance les automatisations à fort ROI les plus payantes, alignées sur les exigences de la filière.",
     },
     interventions: {
       fr: "Nos interventions à Saint-Nazaire automatisent devis, ordres de fabrication, reporting qualité et relances chez les sous-traitants naval-aéro et PME de services, directement sur leurs outils en place.",
