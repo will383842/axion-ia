@@ -136,6 +136,13 @@ describe("🔴 la redirection ne suit pas une valeur arbitraire", () => {
   });
 });
 
+describe("adresse de retour", () => {
+  it("même adresse de retour partout, succès compris", async () => {
+    const url = await urlDeRedirection(formulaire({ retour: "//exemple.test/liste" }));
+    expect(url).toBe("/?revocation=ok");
+  });
+});
+
 describe("🔴 un refus du service remonte comme un CODE, jamais comme un message", () => {
   it("relaie la raison typée sans recopier le message", async () => {
     // Un texte libre repris dans l'URL puis réaffiché est une injection en

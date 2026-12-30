@@ -28,7 +28,12 @@ function dateLisible(iso: string | null): string | null {
   if (!iso) return null;
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return null;
-  return d.toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric" });
+  return d.toLocaleDateString("fr-FR", {
+    timeZone: "Europe/Paris",
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+  });
 }
 
 export function SimilarityMonitorV2({ adminPrefix, paires, detecteLe }: Props): React.ReactElement {

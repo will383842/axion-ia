@@ -3,6 +3,7 @@
 // appellent des actions serveur, la confirmation est une case à cocher obligatoire.
 
 import { BoutonEnvoi } from "@/components/admin/apporteurs/BoutonEnvoi";
+import { precisionDernierJour } from "@/features/apporteurs-reseau/preavis-textes";
 import { AdminCard } from "@/components/admin/ui";
 import {
   enregistrerRepriseAction,
@@ -76,6 +77,7 @@ export function FinDeVie({
     | {
         notifieeLe: string;
         effetLe: string;
+        dernierJourLe?: string;
         /** IMP-24 : dernier jour du contrat (JJ/MM/AAAA) et préavis de 30 jours (11.1). */
         dernierJourCourt?: string;
         preavis?: boolean;
@@ -171,7 +173,8 @@ export function FinDeVie({
       {signe && resiliationNotifiee ? (
         <div id="resiliation" className={CARTE_SENSIBLE}>
           Résiliation notifiée le {resiliationNotifiee.notifieeLe}, effet le{" "}
-          {resiliationNotifiee.effetLe}. Le contrat reste signé jusqu&apos;à la veille au soir.
+          {resiliationNotifiee.effetLe}.{" "}
+          {precisionDernierJour(resiliationNotifiee.dernierJourLe, resiliationNotifiee.effetLe)}
           {resiliationNotifiee.emailNotifEnvoye === false ? (
             resiliationNotifiee.emailNotifEnAttente ? (
               <span className="mt-[var(--space-admin-2)] block">

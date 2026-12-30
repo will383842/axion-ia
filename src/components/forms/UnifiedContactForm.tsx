@@ -654,7 +654,10 @@ function UnifiedContactFormBody({
       if (pieces.length > 0) {
         fd.set(
           CHAMP_PIECES_ANNONCEES,
-          JSON.stringify(pieces.map((f) => ({ nom: f.name, taille: f.size }))),
+          // `modifie` : un fichier corrigé de même nom et même taille est une autre demande.
+          JSON.stringify(
+            pieces.map((f) => ({ nom: f.name, taille: f.size, modifie: f.lastModified })),
+          ),
         );
       }
       if (champsEquipe) {
@@ -666,7 +669,6 @@ function UnifiedContactFormBody({
       const envoyer = action ?? submitUnifiedContactAction;
       const result = await envoyer({ ok: false, error: "" }, fd);
       if (!result.ok) {
-        resetTurnstile();
         const message = result.error || t.failure;
         setServerError(message);
         throw new Error(message);
@@ -684,6 +686,8 @@ function UnifiedContactFormBody({
       setIssueEquipe(champsEquipe && result.equipe ? result.equipe : null);
       setEnvoye(true);
     } catch (err) {
+      // Le jeton est à usage unique : refus ou réponse perdue, le prochain essai en veut un neuf.
+      resetTurnstile();
       // Deploy-skew (Server Action introuvable car page chargée avant un
       // déploiement) → message « rechargez » plutôt que générique.
       if (isStaleServerActionError(err)) {
@@ -710,6 +714,8 @@ function UnifiedContactFormBody({
       envoi.envois.map((e, i) => {
         const f = fichiers[i];
         if (!f || f.size !== e.taille) return null;
+        // Pas d'URL : le serveur a déjà ce fichier (second envoi), rien à redéposer.
+        if (!e.url) return null;
         return envoyerFichier(e.url, f, (pct) =>
           setProgression((p) => p.map((v, j) => (j === i ? pct : v))),
         ).catch(() => null);

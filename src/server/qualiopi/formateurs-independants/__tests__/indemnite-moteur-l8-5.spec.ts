@@ -62,7 +62,9 @@ const h = vi.hoisted(() => {
     },
     $transaction: vi.fn(
       async (f: ((tx: unknown) => unknown) | Promise<unknown>[]): Promise<unknown> =>
-        Array.isArray(f) ? Promise.all(f) : f({ ...prisma, $executeRaw: vi.fn() }),
+        Array.isArray(f)
+          ? Promise.all(f)
+          : f({ ...prisma, $queryRaw: vi.fn(async () => []), $executeRaw: vi.fn() }),
     ),
   };
   return {
@@ -392,6 +394,7 @@ describe("corrections de relecture — annulation de la lettre et marqueur", () 
       let enAttente = false;
       const resultat = await f({
         ...h.prisma,
+        $queryRaw: vi.fn(async () => []),
         $executeRaw: vi.fn(),
         documentGenere: {
           ...h.prisma.documentGenere,

@@ -130,3 +130,20 @@ describe("avis-publie — l'interrupteur", () => {
     expect(m.transaction.mock.calls[0]![0]).toHaveLength(1);
   });
 });
+
+describe("avis reçu sans vérification anti-spam", () => {
+  it("publication : aucun e-mail à l'adresse saisie", async () => {
+    allume();
+    m.client.mockResolvedValue({
+      contactEmailEnc: "tiers@example.invalid",
+      authorFirstName: "Léa",
+      source: "form-non-verifie",
+    });
+    const r = await notifierPublicationAvis(
+      { avisId: "a1", publicCible: "client", premierePublicationAvant: null },
+      NOW,
+    );
+    expect(r).toBe("non_verifie");
+    expect(m.enqueue).not.toHaveBeenCalled();
+  });
+});

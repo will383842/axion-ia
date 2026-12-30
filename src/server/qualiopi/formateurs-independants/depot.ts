@@ -27,6 +27,10 @@ import {
   chiffrerPieceAuRepos,
   controlerPiece,
 } from "@/server/pieces/depot-controle";
+import {
+  marquerAControler,
+  prevenirFichierAControler,
+} from "@/server/securite/fichiers-a-controler";
 
 import type { TrainerDocumentType } from "../../../../prisma/generated/client";
 import { echeanceCalculee, estPieceGardee } from "./gardes";
@@ -72,7 +76,7 @@ export const MESSAGES_DEPOT_FORMATEUR = {
 // Antivirus muet : une alerte au plus par quart d'heure, sans donnée personnelle.
 const alerteAntivirus = alerteAntivirusLimitee(() => {
   try {
-    Sentry.captureException(new Error("pièce formateur refusée : antivirus muet"), {
+    Sentry.captureException(new Error("pièce formateur reçue : antivirus muet"), {
       tags: { action: "formateur-depot:antivirus_muet" },
     });
   } catch {
@@ -134,6 +138,7 @@ export async function deposerPieceFormateur(entree: EntreeDepot): Promise<Result
 
   const controle = await controlerPiece(entree.nomFichier, entree.octets, {
     alerterAntivirusIndisponible: () => alerteAntivirus.alerter(),
+    accepterSiMuet: true,
   });
   if (!controle.ok) return controle;
 
@@ -193,8 +198,10 @@ export async function deposerPieceFormateur(entree: EntreeDepot): Promise<Result
         },
         { exiger: true },
       );
+      if (controle.aControler) await marquerAControler(tx, "TrainerDocument", doc.id);
       return doc.id;
     });
+    if (controle.aControler) await prevenirFichierAControler("TrainerDocument");
     return { ok: true, documentId };
   } catch {
     return { ok: false, message: MESSAGES_DEPOT_FORMATEUR.erreur };

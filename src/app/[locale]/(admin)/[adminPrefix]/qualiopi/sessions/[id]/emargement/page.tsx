@@ -66,6 +66,7 @@ export const metadata: Metadata = {
 
 function formatDateFR(d: Date): string {
   return d.toLocaleDateString("fr-FR", {
+    timeZone: "Europe/Paris",
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
@@ -157,7 +158,7 @@ export default async function EmargementPage({ params, searchParams }: PageProps
     enrollmentId: c.enrollmentId,
     date:
       c.date instanceof Date
-        ? c.date.toLocaleDateString("fr-CA") // "YYYY-MM-DD" via locale fr-CA
+        ? c.date.toLocaleDateString("fr-CA", { timeZone: "Europe/Paris" }) // "YYYY-MM-DD" via locale fr-CA
         : String(c.date),
     demiJournee: c.demiJournee as DemiJourneeLabel,
     libelle: c.libelle,

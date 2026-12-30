@@ -161,6 +161,8 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // l'assemblage des prestations sont des règles UNIQUES du domaine ; les recopier les ferait diverger, donc
   // montrerait à une entreprise les salariés d'une autre. Nommés un par un : un nouveau fichier se déclare.
   "src/server/espace-client/lecture/alerte-perimetre.ts",
+  // Ce que chaque session a remis à ses inscrits : la règle et ses clauses sont celles du périmètre (REFONTE-472).
+  "src/server/espace-client/lecture/informations.ts",
   "src/server/espace-client/lecture/perimetre.ts",
   "src/server/espace-client/lecture/pieces.ts",
   "src/server/espace-client/lecture/presentation.ts",
@@ -886,6 +888,9 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   //    verrous de ligne sont une propriété de la vraie base. Même raison que ci-dessus.
   "tests/integration/devis/signature-defauts.spec.ts",
   "tests/integration/signature-recette/bout-en-bout.spec.ts",
+  // ── Annulations automatiques pendant une signature (REFONTE-446) : VRAIS services contre un vrai
+  //    Postgres, même raison que ci-dessus.
+  "tests/integration/devis/annulations-sous-verrou.spec.ts",
   // ── Commande signée entre la réception d'une demande d'appel et la déclaration (Postgres réel). Le test
   //    appelle la VRAIE `factureCommissionneeParApporteur` (garde de l'avoir) après le passage quotidien réel :
   //    c'est elle qui doit voir la commission à venir. Même dossier que les tests ci-dessus, même raison.
@@ -1032,6 +1037,9 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // avec l'émission de facture ne se prouvent que sur un vrai Postgres, et Gate D ne lit que
   // `tests/integration/`. Le test appelle les vraies actions du domaine. Nommé seul.
   "tests/integration/verrou-dossier/reaffectations-postgres.spec.ts",
+  // Recette console (FIN-3) : ce test appelle la VRAIE règle « fiche client incomplète » contre un
+  // vrai Postgres, pour prouver que le filtre des essais n'écarte aucune vraie alerte. Nommé seul.
+  "tests/integration/alertes/essais-et-fermeture-postgres.spec.ts",
   // Changement de type d'une fiche client (ADR 0086, point 7) : ce test appelle la VRAIE
   // `changerTypeClientAction` contre un vrai Postgres, car l'annulation commune du type et de sa trace
   // est une propriété de la vraie base ; un double ne prouverait rien. Il vit dans ce dossier parce que

@@ -18,6 +18,7 @@ import { COMMENT_AU_DIX, TEXTES_COMMISSIONS as T, texteEtat } from "../mes-commi
 import {
   texteEtat as texteEtatSeul,
   texteEtatAvecReste as texteEtatDeclaration,
+  TEXTES_DECLARATION,
 } from "../textes-declaration";
 import { ACCUEIL } from "./textes-accueil";
 import { estConsole, lienDocument, lienOnglet, type ContexteEspace } from "./contexte";
@@ -175,20 +176,22 @@ export function VueMesCommissions({
         ) : (
           <ul className="mt-2 grid gap-3">
             {vue.entreprises.map((e) => (
-              <li key={e.cle} className="bg-paper border-border rounded-2xl border p-4">
-                <h3 className="text-[18px] font-bold">{e.denomination}</h3>
+              <li key={e.cle} className="bg-paper border-border min-w-0 rounded-2xl border p-4">
+                <h3 className="text-[18px] font-bold [overflow-wrap:anywhere]">{e.denomination}</h3>
                 <p className="text-fg-soft text-[16px]">{T.presentee(date(e.presenteeLe))}</p>
                 <p className="text-[16px]">
                   {e.valideeLe && e.etat !== "validee" ? `${T.validee(date(e.valideeLe))} · ` : ""}
-                  {e.etat === "reservee"
-                    ? texteEtatDeclaration(
-                        e.etat,
-                        e.jusquAu,
-                        e.joursRestants,
-                        date,
-                        e.rendezVousPris,
-                      )
-                    : texteEtatSeul(e.etat, e.jusquAu, date, e.valideeLe)}
+                  {e.droitGarde
+                    ? TEXTES_DECLARATION.droitGarde
+                    : e.etat === "reservee"
+                      ? texteEtatDeclaration(
+                          e.etat,
+                          e.jusquAu,
+                          e.joursRestants,
+                          date,
+                          e.rendezVousPris,
+                        )
+                      : texteEtatSeul(e.etat, e.jusquAu, date, e.valideeLe)}
                 </p>
                 {e.commissions.length > 0 ? (
                   <ul>

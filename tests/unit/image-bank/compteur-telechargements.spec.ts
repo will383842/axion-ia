@@ -10,18 +10,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const executeRaw = vi.hoisted(() => vi.fn());
 const journaliser = vi.hoisted(() => vi.fn());
+const chercher = vi.hoisted(() => vi.fn());
 const limite = vi.hoisted(() => ({ allowed: true, remaining: 9, resetAt: 0 }));
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     imageAsset: {
-      findFirst: async () => ({
-        id: "11111111-1111-4111-8111-111111111111",
-        filePath: "/image-bank/x",
-        watermarkEnabled: false,
-        createdAt: new Date("2026-01-01T00:00:00Z"),
-        translations: [{ slug: "photo" }],
-      }),
+      findFirst: chercher,
     },
     imageDownloadLog: { create: journaliser },
     $executeRaw: executeRaw,
@@ -34,19 +29,38 @@ vi.mock("@/lib/rate-limit", () => ({
 vi.mock("@/server/image-bank/utils/ip-hash", () => ({ hashImageBankIp: () => "empreinte-ip" }));
 vi.mock("node:fs/promises", () => ({ default: { readFile: async () => Buffer.from("image") } }));
 
-async function telecharger(methode: "GET" | "HEAD" = "GET", requete = "") {
+const IMAGE = {
+  id: "11111111-1111-4111-8111-111111111111",
+  filePath: "/image-bank/x",
+  watermarkEnabled: false,
+  createdAt: new Date("2026-01-01T00:00:00Z"),
+  translations: [{ slug: "photo" }],
+};
+
+async function telecharger(methode: "GET" | "HEAD" = "GET", requete = "", locale = "fr") {
   const route = await import("../../../src/app/[locale]/galerie/[slug]/telecharger/route");
   return route[methode](
     new NextRequest(`http://localhost/fr/galerie/photo/telecharger${requete}`, { method: methode }),
-    { params: Promise.resolve({ locale: "fr", slug: "photo" }) },
+    { params: Promise.resolve({ locale, slug: "photo" }) },
   );
 }
 
 describe("compteur de téléchargements", () => {
   beforeEach(() => {
+    chercher.mockReset().mockResolvedValue(IMAGE);
     executeRaw.mockReset().mockResolvedValue(1);
     journaliser.mockReset().mockResolvedValue({});
     limite.allowed = true;
+  });
+
+  it("une langue inconnue est cherchée telle quelle et rend 404, sans rien compter", async () => {
+    chercher.mockResolvedValue(null);
+    const reponse = await telecharger("GET", "", "de");
+    expect(reponse.status).toBe(404);
+    expect(await reponse.json()).toEqual({ error: "Image not found" });
+    expect(chercher.mock.calls[0]?.[0].where.translations.some.languageCode).toBe("de");
+    expect(executeRaw).not.toHaveBeenCalled();
+    expect(journaliser).not.toHaveBeenCalled();
   });
 
   it("compare l'identifiant comme un UUID", async () => {

@@ -9,6 +9,8 @@
 
 "use server";
 
+import { verifierAuDepot } from "@/server/careers/cv-storage";
+import { signalerAccepteSansControle } from "@/server/securite/alertes-fichiers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -124,6 +126,8 @@ function pageDeRetour(fd: FormData): string {
   redirect(adminPath("fr", "/rendez-vous"));
 }
 
+const CIRCUIT_ANTIVIRUS = "questionnaire HTML déposé en console";
+
 function retourVers(page: string, cle: "message" | "erreur", texte: string): never {
   redirect(avecMessageDeRetour(page, cle, texte));
 }
@@ -133,6 +137,7 @@ export async function deposerQuestionnaireAction(fd: FormData): Promise<void> {
   let ancienLienMort = false;
   let emailsRejetes = 0;
   let creeId: string | undefined;
+  let reserve = "";
   try {
     // Le HTML déposé porte du JavaScript servi aux prospects : réservé à Williams.
     const { role } = await exigerAccesEchanges();
@@ -146,10 +151,26 @@ export async function deposerQuestionnaireAction(fd: FormData): Promise<void> {
       throw new MessagePourWill("Choisissez d'abord le questionnaire.");
     }
     if (f.size > 900_000) throw new MessagePourWill("Ce fichier est trop lourd (max. 900 Ko).");
+    // Ce fichier est servi aux prospects par un lien envoyé par e-mail.
+    // Contrôlé tel qu'il sera enregistré : le texte.
+    const texte = await f.text();
+    const controle = await verifierAuDepot(Buffer.from(texte), CIRCUIT_ANTIVIRUS);
+    if (controle === "infecte") {
+      throw new MessagePourWill("L'antivirus a refusé ce fichier : il n'a pas été enregistré.");
+    }
+    if (controle === "muet") {
+      // La marque précède l'enregistrement : elle reste même si la suite échoue.
+      await signalerAccepteSansControle(CIRCUIT_ANTIVIRUS, {
+        type: cible.genre === "client" ? "Client" : "Rencontre",
+        id: cible.id,
+      });
+      reserve =
+        " Antivirus sans réponse : fichier accepté sans contrôle, c'est signalé à l'équipe.";
+    }
     if (cible.genre === "client") {
-      creeId = (await deposerQuestionnaireClient(cible.id, await f.text())).id;
+      creeId = (await deposerQuestionnaireClient(cible.id, texte)).id;
     } else {
-      const depot = await deposerQuestionnaire(cible.id, await f.text());
+      const depot = await deposerQuestionnaire(cible.id, texte);
       ancienLienMort = depot.ancienLienMort;
       emailsRejetes = depot.emailsRejetes;
     }
@@ -166,13 +187,13 @@ export async function deposerQuestionnaireAction(fd: FormData): Promise<void> {
   retour(
     apres,
     "message",
-    ancienLienMort
+    (ancienLienMort
       ? "Questionnaire remplacé (brouillon) : l'ancien lien ne marche plus." +
-          (emailsRejetes > 0
-            ? ` ${emailsRejetes} e-mail(s) en attente avec l'ancien lien ont été rejetés.`
-            : "") +
-          " Testez le questionnaire avant de l'envoyer."
-      : "Questionnaire ajouté (brouillon). Testez-le avant de l'envoyer.",
+        (emailsRejetes > 0
+          ? ` ${emailsRejetes} e-mail(s) en attente avec l'ancien lien ont été rejetés.`
+          : "") +
+        " Testez le questionnaire avant de l'envoyer."
+      : "Questionnaire ajouté (brouillon). Testez-le avant de l'envoyer.") + reserve,
   );
 }
 

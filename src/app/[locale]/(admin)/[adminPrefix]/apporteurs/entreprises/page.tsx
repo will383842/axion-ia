@@ -54,6 +54,10 @@ import {
 } from "@/features/apporteurs-reseau/completer/complements";
 import { completerActif } from "@/features/apporteurs-reseau/interrupteur-completer";
 import { SectionComplements } from "./_completer/SectionComplements";
+import {
+  lireRegistres,
+  type EtatRegistre,
+} from "@/features/apporteurs-reseau/registre-presentation";
 import { presentationsOpposees } from "@/features/apporteurs-reseau/opposition-adresse";
 import { presentationsRetablissables } from "@/features/apporteurs-reseau/contact-auto";
 import { validationParRendezVousActive } from "@/features/apporteurs-reseau/interrupteur-rendez-vous";
@@ -82,6 +86,7 @@ import {
   GestesDeLaPresentation,
   statutDeLaPresentation,
 } from "./_communs/presentation";
+import { constatAffiche, REGISTRE_PAS_VERIFIE } from "./_communs/registre";
 import { VuePresentationsDessin } from "./_dessin/VuePresentations";
 import { consoleDessinActif } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-dessin";
 import {
@@ -143,6 +148,8 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
   // « Compléter » : éteint ou rôle non administrateur, aucune requête et rien à l'écran.
   const complements = completerActif() && peutAgir ? await lireComplementsATraiter() : null;
   const opposees = await presentationsOpposees(lignes);
+  // Ce que le registre public a dit des entreprises à traiter : une seule lecture pour la page.
+  const registres = await lireRegistres(lignes.filter((p) => p.aTraiter).map((p) => p.id));
   const nonTransmis = complements ? await lireComplementsNonTransmis() : [];
   const commissions = await lireCommissionsDesPresentations(lignes.map((p) => p.id));
   // B4 : « Rendre disponible » seulement pour l'écartement automatique, sans ligne de file vivante.
@@ -230,6 +237,7 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
         peutMarquer={peutMarquer}
         retourPrestation={retourPrestation}
         signalements={signalements}
+        registres={registres}
       />
     );
   }
@@ -352,6 +360,7 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
               p={p}
               opposee={opposees.has(p.id)}
               signalements={signalements.get(p.id) ?? []}
+              etatRegistre={registres.get(p.id)?.etat}
               peutEcrire={peutAgir}
               voitPii={voitPii}
               aujourdhui={dayKeyInParis(maintenant)}
@@ -388,6 +397,7 @@ function Carte({
   p,
   opposee,
   signalements,
+  etatRegistre,
   peutEcrire,
   voitPii,
   aujourdhui,
@@ -404,6 +414,8 @@ function Carte({
   /** La personne présentée est au registre d'opposition (l'apporteur ne reçoit que la catégorie du refus). */
   opposee: boolean;
   signalements: string[];
+  /** Constat du registre public ; `undefined` : jamais contrôlé ou illisible. */
+  etatRegistre: EtatRegistre | undefined;
   peutEcrire: boolean;
   /** Les coordonnées des personnes présentées sont réservées aux rôles autorisés. */
   voitPii: boolean;
@@ -424,6 +436,7 @@ function Carte({
 }) {
   const statut = statutDeLaPresentation(p);
   const libelleStatut = statut.libelle;
+  const registre = constatAffiche(etatRegistre);
   return (
     <AdminCard as="article">
       <div className="flex flex-col gap-[var(--space-admin-3)]">
@@ -451,7 +464,11 @@ function Carte({
 
         {p.aTraiter ? (
           <div className="flex flex-wrap gap-[var(--space-admin-2)]">
-            {signalements.length === 0 ? (
+            {registre.alerte ? <AdminBadge tone="destructive">{registre.alerte}</AdminBadge> : null}
+            {registre.pasVerifie ? (
+              <AdminBadge tone="neutral">{REGISTRE_PAS_VERIFIE}</AdminBadge>
+            ) : null}
+            {signalements.length === 0 && !registre.alerte && !registre.pasVerifie ? (
               <AdminBadge tone="success">Rien de connu sur cet établissement</AdminBadge>
             ) : (
               signalements.map((s) => (

@@ -69,7 +69,7 @@ describe("aperçus", () => {
       ...Object.keys(ECRANS).flatMap((n) =>
         [n, `${n}-telephone`].map((f) => `${DOSSIER_COMMUN}/${f}.webp`),
       ),
-      ...FLYERS.map((f) => `/images/apporteurs/supports/miniatures/${f.fichier}.webp`),
+      ...FLYERS.map((f) => `/images/apporteurs/guide-flyers/${f.fichier}.webp`),
     ];
     expect(chemins).toHaveLength(8);
     for (const c of chemins) expect(existsSync(join(RACINE, "public", c)), c).toBe(true);

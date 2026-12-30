@@ -23,6 +23,9 @@ const {
   redisExpireMock,
   cgUpdateMock,
   rqUpdateMock,
+  rqRetenueMock,
+  intentionMock,
+  jobFindMock,
   planAllumeMock,
   revalidateMock,
   etatLecture,
@@ -47,6 +50,10 @@ const {
     redisExpireMock: vi.fn().mockResolvedValue(1),
     cgUpdateMock: vi.fn().mockResolvedValue(undefined),
     rqUpdateMock: vi.fn().mockResolvedValue(undefined),
+    // Vrai tant que personne n'a signé la fiche : la retenue conditionnelle la touche.
+    rqRetenueMock: vi.fn().mockResolvedValue({ count: 1 }),
+    intentionMock: { declarer: vi.fn(), liberer: vi.fn() },
+    jobFindMock: vi.fn(),
     planAllumeMock: vi.fn().mockResolvedValue(true),
     revalidateMock: vi.fn().mockResolvedValue({ ok: true }),
     etatLecture: { impossible: false },
@@ -71,14 +78,26 @@ vi.mock("bullmq", () => ({
   Worker: workerCtorMock,
   Queue: queueCtorMock,
   DelayedError: MockDelayedError,
+  // Lue par le client du vérificateur (question fermée), chargé à la demande.
+  UnrecoverableError: class extends Error {},
 }));
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     article: { count: articleCountMock, findFirst: vi.fn().mockResolvedValue(null) },
-    reviewQueue: { findUnique: reviewFindMock, update: rqUpdateMock },
+    reviewQueue: {
+      findUnique: reviewFindMock,
+      update: rqUpdateMock,
+      // Retenue conditionnelle à `reviewedBy` vide : rejouée vers `rqUpdateMock` si elle touche.
+      updateMany: async (a: { where: { id: string }; data: unknown }) => {
+        const r = await rqRetenueMock(a);
+        if (r.count > 0) await rqUpdateMock({ where: { id: a.where.id }, data: a.data });
+        return r;
+      },
+    },
     contentGenJob: {
       update: cgUpdateMock,
+      findUnique: jobFindMock,
       // Retenue conditionnelle au statut lu à l'entrée : rejouée vers `cgUpdateMock`, count 1.
       updateMany: async (a: { where: { id: string }; data: unknown }) => {
         await cgUpdateMock({ where: { id: a.where.id }, data: a.data });
@@ -298,10 +317,12 @@ describe("content-publish-worker — plan 365, publication automatique", () => {
     cgUpdateMock.mockClear();
     rqUpdateMock.mockClear();
     readConfigMock.mockReset();
-    // Politique « obligatoire » (rien d'autorisé) : seul le réglage dédié peut ouvrir le plan.
-    // C44 lot 2 : interrupteur du blog coupé, pour figer le comportement d'avant (R7 testé plus bas).
+    // Relecture levée dans la console : sans cela, aucun titre approuvé automatiquement ne part
+    // (testé dans « relecture remise »). Interrupteur du blog coupé (R7 testé plus bas).
     readConfigMock.mockImplementation(async (k: string, def: unknown) =>
-      k === "policies" ? { publicationAutoBlog: false } : def,
+      k === "policies"
+        ? { publicationAutoBlog: false, publicationSansRelectureAutorisee: true }
+        : def,
     );
     redisIncrMock.mockResolvedValue(1);
     process.env.MAX_PUBLISH_PER_DAY = "30";
@@ -422,6 +443,8 @@ describe("content-publish-worker — plan 365, publication automatique", () => {
   });
 
   it("autre origine que le plan 365 : le réglage n'ouvre rien (relecture obligatoire)", async () => {
+    // Relecture obligatoire (rien d'autorisé dans la console).
+    readConfigMock.mockImplementation(async (_k: string, def: unknown) => def);
     reviewFindMock.mockResolvedValue(revue(true, false));
     await lancer({ action: "publier", verdict: publiable });
     expect(codes()).toContain("relecture_humaine_obligatoire");
@@ -450,6 +473,8 @@ describe("content-publish-worker — plan 365, publication automatique", () => {
 
   it("contenu hors plan 365, plan éteint : inchangé (relecture obligatoire de la politique)", async () => {
     planAllumeMock.mockResolvedValue(false);
+    // Relecture obligatoire (rien d'autorisé dans la console).
+    readConfigMock.mockImplementation(async (_k: string, def: unknown) => def);
     reviewFindMock.mockResolvedValue(revue(true, false));
     await lancer({ action: "publier", verdict: publiable });
     expect(codes()).toContain("relecture_humaine_obligatoire");
@@ -525,7 +550,7 @@ describe("content-publish-worker — publication automatique du blog (R7)", () =
     cgUpdateMock.mockClear();
     rqUpdateMock.mockClear();
     readConfigMock.mockReset();
-    policies({ publicationAutoBlog: true });
+    policies({ publicationAutoBlog: true, publicationSansRelectureAutorisee: true });
     etatLecture.impossible = false;
     redisIncrMock.mockResolvedValue(1);
     process.env.MAX_PUBLISH_PER_DAY = "30";
@@ -576,6 +601,7 @@ describe("content-publish-worker — publication automatique du blog (R7)", () =
 
   it('interrupteur : erreur de lecture, "false" en chaîne, null, 0 = ÉTEINT (échec fermé)', async () => {
     etatLecture.impossible = true;
+    policies({ publicationAutoBlog: true });
     reviewFindMock.mockResolvedValue(blog());
     await lancer({ action: "publier", verdict: publiable });
     expect(codes()).toContain("relecture_humaine_obligatoire");
@@ -589,6 +615,7 @@ describe("content-publish-worker — publication automatique du blog (R7)", () =
   });
 
   it("un type qui n'est pas du blog garde la relecture obligatoire", async () => {
+    policies({ publicationAutoBlog: true });
     reviewFindMock.mockResolvedValue(blog({ type: "comparison" }));
     await lancer({ action: "publier", verdict: publiable });
     expect(codes()).toContain("relecture_humaine_obligatoire");
@@ -797,5 +824,356 @@ describe("content-publish-worker — texte publié = texte jugé", () => {
   it("publication qui passe la porte : aucune invalidation de la pastille", async () => {
     await lancerAvec({ action: "inerte" });
     expect(appelsPastille()).toHaveLength(0);
+  });
+});
+
+// ─── Défauts 1, 2, 6 et 8 : ce qui garde un article approuvé automatiquement ─────────────────────
+
+describe("content-publish-worker — article approuvé automatiquement, pas encore en ligne", () => {
+  const ENV_AUTO: Record<string, string> = {
+    CONTENT_PLAN_365_PUBLICATION_AUTO: "true",
+    CONTENT_GEN_FACTCHECK_CLAUDE: "true",
+    CONTENT_GEN_BLOG_CLAUDE: "true",
+    CONTENT_GEN_CLAUDE_TYPES: "blog_from_title",
+  };
+  const LEVEE = { publicationSansRelectureAutorisee: true, factoryAutoPublishAllBlogTypes: true };
+  const verdict = (criteres: ReadonlyArray<{ id: string; statut: string }>) => ({
+    action: "publier",
+    verdict: {
+      verdict: "publiable",
+      note: 100,
+      seuilsFiges: { seuilBloque: 70, seuilPublication: 85 },
+      motifs: [],
+      criteres,
+    },
+  });
+  const PORTE_OK = verdict([{ id: "B01", statut: "ok" }]);
+  const porteMock = vi.fn();
+  /** La question fermée au vérificateur : par défaut « il ne reste rien ». */
+  const questionMock = vi.fn();
+  const codes = () =>
+    cgUpdateMock.mock.calls.map(
+      (c) => (c[0] as { data: { errorMessage?: string } }).data.errorMessage,
+    );
+  const notes = () =>
+    rqUpdateMock.mock.calls
+      .map((c) => (c[0] as { data: { reviewNotes?: string } }).data.reviewNotes ?? "")
+      .join("\n");
+
+  interface Cas {
+    readonly plan?: boolean;
+    readonly par?: string | null;
+    readonly html?: string;
+    readonly chaine?: Record<string, unknown>;
+    readonly politiques?: Record<string, unknown>;
+    readonly porte?: unknown;
+    /** Sortie déjà écrite sur le job par une tentative précédente. */
+    readonly memoire?: Record<string, unknown> | undefined;
+    readonly motCle?: string;
+  }
+  /** Joue la publication ; rend vrai si l'article a atteint la porte sans être gardé ensuite. */
+  async function publier(cas: Cas): Promise<boolean> {
+    const r = review(cas.par ?? null);
+    if (cas.plan === false) r.job.inputPayload = { title: "Titre" } as never;
+    r.job.outputJsonRaw = {
+      title: "Titre",
+      slug: "titre",
+      body: "x",
+      bodyHtml: cas.html ?? "<p>Commencez par une seule tâche.</p>",
+      factCheckClaudePasse: true,
+      ...(cas.motCle ? { primaryKeyword: cas.motCle } : {}),
+      ...(cas.chaine ? { chaine: cas.chaine } : {}),
+      ...(cas.memoire
+        ? { questionFinaleSansRelecture: cas.memoire["questionFinaleSansRelecture"] }
+        : {}),
+    } as never;
+    reviewFindMock.mockResolvedValue(r);
+    readConfigMock.mockImplementation(async (k: string, def: unknown) =>
+      k === "policies" ? (cas.politiques ?? LEVEE) : def,
+    );
+    porteMock.mockReset();
+    porteMock.mockResolvedValue(cas.porte ?? PORTE_OK);
+    cgUpdateMock.mockClear();
+    rqUpdateMock.mockClear();
+    vi.resetModules();
+    vi.doMock("@/server/content-gen/porte-qualite-point-final-io", () => ({
+      appliquerPointFinalPorte: porteMock,
+    }));
+    if (cas.motCle) {
+      vi.doMock("@/server/content-gen/porte-qualite-contexte-reel-io", async (original) => ({
+        ...(await original<object>()),
+        declarerIntentionReelle: intentionMock.declarer,
+        libererIntentionReelle: intentionMock.liberer,
+      }));
+    }
+    vi.doMock("@/server/content-gen/fact-check/verificateur-deux-phases", async (original) => ({
+      ...(await original<
+        typeof import("@/server/content-gen/fact-check/verificateur-deux-phases")
+      >()),
+      poserQuestionAuVerificateur: questionMock,
+    }));
+    // La suite de la publication n'est pas simulée : elle peut lever, ce n'est pas le sujet.
+    vi.doMock("@/server/content-gen/publication/adresse-prise", () => ({
+      adresseEstPrise: vi.fn().mockResolvedValue(false),
+    }));
+    await (await getProcessor())(JOB).catch(() => undefined);
+    const garde = cgUpdateMock.mock.calls.some(
+      (c) => (c[0] as { data: { status?: string } }).data.status === "needs_review",
+    );
+    return porteMock.mock.calls.length > 0 && !garde;
+  }
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-02T09:00:00.000Z"));
+    reviewFindMock.mockReset();
+    readConfigMock.mockReset();
+    etatLecture.impossible = false;
+    redisIncrMock.mockResolvedValue(1);
+    planAllumeMock.mockReset();
+    planAllumeMock.mockResolvedValue(true);
+    process.env.MAX_PUBLISH_PER_DAY = "30";
+    Object.assign(process.env, ENV_AUTO);
+    questionMock.mockReset();
+    questionMock.mockResolvedValue('{"reste": false}');
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.doUnmock("@/server/content-gen/porte-qualite-point-final-io");
+    vi.doUnmock("@/server/content-gen/fact-check/verificateur-deux-phases");
+    vi.doUnmock("@/server/content-gen/publication/adresse-prise");
+    for (const k of Object.keys(ENV_AUTO)) delete process.env[k];
+  });
+
+  describe("question fermée au vérificateur avant une publication sans relecture", () => {
+    it("« il ne reste rien » : l'article part, question posée une fois sur le texte entier", async () => {
+      const html = "<p>Commencez par une seule tâche, puis mesurez.</p>";
+      expect(await publier({ html })).toBe(true);
+      expect(questionMock).toHaveBeenCalledTimes(1);
+      const demande = questionMock.mock.calls[0]![0] as { user: string; jobId: string };
+      expect(demande.jobId).toBe("cg-1");
+      expect(demande.user).toContain("Titre");
+      expect(demande.user).toContain("Commencez par une seule tâche");
+    });
+
+    it.each([
+      ["oui", '{"reste": true, "phrases": ["Une phrase douteuse."]}', "Une phrase douteuse."],
+      ["absente", "", "illisible"],
+      ["illisible", "Je ne vois rien de gênant.", "illisible"],
+      ["« non » suivi d'une phrase", '{"reste": false, "phrases": ["x"]}', "illisible"],
+    ])("réponse %s : gardé à relire, avec le motif", async (_n, reponse, attendu) => {
+      questionMock.mockResolvedValue(reponse);
+      expect(await publier({})).toBe(false);
+      expect(codes()).toEqual(["question_finale"]);
+      expect(notes()).toContain(attendu);
+    });
+
+    it.each(["plafond_appel : appel refusé avant dépense", "API Anthropic : HTTP 529"])(
+      "vérificateur en erreur ou plafond atteint (%s) : gardé à relire",
+      async (message) => {
+        questionMock.mockRejectedValue(new Error(message));
+        expect(await publier({})).toBe(false);
+        expect(codes()).toEqual(["question_finale"]);
+        expect(notes()).toContain(message);
+      },
+    );
+
+    it.each([
+      ["relecture obligatoire (réglages d'aujourd'hui)", {}],
+      ["relecture remise", { politiques: { ...LEVEE, publicationSansRelectureAutorisee: false } }],
+    ])("%s : aucun appel", async (_n, cas) => {
+      await publier({ politiques: {}, ...cas });
+      expect(questionMock).not.toHaveBeenCalled();
+    });
+
+    it("approuvé par une personne : aucun appel, rien ne bloque", async () => {
+      questionMock.mockResolvedValue('{"reste": true}');
+      expect(await publier({ par: "will" })).toBe(true);
+      expect(questionMock).not.toHaveBeenCalled();
+    });
+
+    it("approuvé par une personne pendant la question : pas retenu, sa décision reste", async () => {
+      // La personne signe pendant que le vérificateur répond.
+      questionMock.mockImplementation(async () => {
+        const signee = review("will");
+        signee.job.inputPayload = { title: "Titre" } as never;
+        signee.job.outputJsonRaw = {
+          title: "Titre",
+          slug: "titre",
+          body: "x",
+          bodyHtml: "<p>Commencez par une seule tâche.</p>",
+          factCheckClaudePasse: true,
+        } as never;
+        reviewFindMock.mockResolvedValue(signee);
+        rqRetenueMock.mockResolvedValueOnce({ count: 0 });
+        return '{"reste": true, "phrases": ["p"]}';
+      });
+      expect(await publier({ plan: false })).toBe(true);
+      expect(questionMock).toHaveBeenCalledTimes(1);
+      expect(codes()).not.toContain("question_finale");
+      // La fiche n'est ni remise à relire ni réécrite dans son statut.
+      expect(
+        rqUpdateMock.mock.calls.filter((c) => (c[0] as { data: { status?: string } }).data.status),
+      ).toEqual([]);
+      expect(rqRetenueMock.mock.calls.at(-1)![0]).toMatchObject({
+        where: { reviewedBy: null },
+      });
+    });
+
+    it("écarté par une personne pendant la question : rien n'est réécrit", async () => {
+      questionMock.mockImplementation(async () => {
+        reviewFindMock.mockResolvedValue({ ...review("will"), status: "rejected" });
+        rqRetenueMock.mockResolvedValueOnce({ count: 0 });
+        return '{"reste": true}';
+      });
+      await publier({});
+      expect(codes()).not.toContain("question_finale");
+      // La fiche n'est ni remise à relire ni réécrite dans son statut.
+      expect(
+        rqUpdateMock.mock.calls.filter((c) => (c[0] as { data: { status?: string } }).data.status),
+      ).toEqual([]);
+    });
+
+    it("écarté par une personne pendant la question : le mot-clé réservé est rendu", async () => {
+      process.env.CONTENT_PORTE_QUALITE = "true";
+      intentionMock.declarer.mockResolvedValue({ issue: "declaree", cle: "mot cle" });
+      intentionMock.liberer.mockReset();
+      questionMock.mockImplementation(async () => {
+        reviewFindMock.mockResolvedValue({ ...review("will"), status: "rejected" });
+        rqRetenueMock.mockResolvedValueOnce({ count: 0 });
+        return '{"reste": true}';
+      });
+      await publier({ memoire: undefined, motCle: "mot clé" });
+      delete process.env.CONTENT_PORTE_QUALITE;
+      expect(codes()).not.toContain("question_finale");
+      expect(intentionMock.liberer).toHaveBeenCalledWith("cg-1", "mot cle");
+    });
+
+    it("retenu par la question : le mot-clé réservé juste avant est rendu", async () => {
+      process.env.CONTENT_PORTE_QUALITE = "true";
+      intentionMock.declarer.mockResolvedValue({ issue: "declaree", cle: "mot cle" });
+      intentionMock.liberer.mockReset();
+      questionMock.mockResolvedValue('{"reste": true}');
+      await publier({ memoire: undefined, motCle: "mot clé" });
+      delete process.env.CONTENT_PORTE_QUALITE;
+      expect(codes()).toContain("question_finale");
+      expect(intentionMock.liberer).toHaveBeenCalledWith("cg-1", "mot cle");
+    });
+
+    it("verdict gardé sur le job : le même texte n'est pas repayé, un autre texte l'est", async () => {
+      questionMock.mockResolvedValue('{"reste": true, "phrases": ["p"]}');
+      const sortie = () => ({
+        title: "Titre",
+        slug: "titre",
+        body: "x",
+        bodyHtml: "<p>Commencez par une seule tâche.</p>",
+        factCheckClaudePasse: true,
+      });
+      jobFindMock.mockResolvedValue({ outputJsonRaw: sortie() });
+      expect(await publier({})).toBe(false);
+      const ecrit = cgUpdateMock.mock.calls
+        .map((c) => (c[0] as { data: { outputJsonRaw?: Record<string, unknown> } }).data)
+        .find((d) => d.outputJsonRaw)?.outputJsonRaw;
+      expect(ecrit?.["questionFinaleSansRelecture"]).toMatchObject({ reste: true });
+      questionMock.mockClear();
+      expect(await publier({ memoire: ecrit })).toBe(false);
+      expect(questionMock).not.toHaveBeenCalled();
+      expect(codes()).toContain("question_finale");
+      expect(await publier({ memoire: ecrit, html: "<p>Un autre texte.</p>" })).toBe(false);
+      expect(questionMock).toHaveBeenCalledTimes(1);
+      jobFindMock.mockReset();
+    });
+  });
+
+  describe("relecture remise dans la console (défaut 6)", () => {
+    const REMISE = {
+      ...LEVEE,
+      publicationAutoBlog: true,
+      publicationSansRelectureAutorisee: false,
+    };
+    it.each([
+      ["titre 2027", { plan: true }],
+      ["article du blog", { plan: false }],
+    ])("%s approuvé automatiquement : revient à relire, avec le motif", async (_n, cas) => {
+      expect(await publier({ ...cas, politiques: REMISE })).toBe(false);
+      expect(codes()).toEqual(["relecture_humaine_obligatoire"]);
+      expect(notes()).toContain("approuvé automatiquement");
+    });
+    it.each([true, false])(
+      "approuvé par une personne (plan : %s) : part toujours",
+      async (plan) => {
+        expect(await publier({ plan, par: "will", politiques: REMISE })).toBe(true);
+      },
+    );
+    it("relecture levée : l'article sain part, comme avant", async () => {
+      expect(await publier({ plan: true })).toBe(true);
+      expect(await publier({ plan: false })).toBe(true);
+    });
+  });
+
+  describe("promesse ou client nommé sans preuve (défauts 1 et 2)", () => {
+    const PROMESSE =
+      "<p>Votre chiffre d'affaires va doubler en trois mois, c'est garanti, sinon vous êtes remboursé.</p>";
+    const CLIENT =
+      "<p>La société Duval, à Lyon, a récupéré deux jours par semaine grâce à cette méthode.</p>";
+    it.each([
+      ["promesse, titre 2027", PROMESSE, true],
+      ["promesse, campagne", PROMESSE, false],
+      ["client nommé, titre 2027", CLIENT, true],
+      ["client nommé, campagne", CLIENT, false],
+    ])("%s : gardé à relire, la phrase est citée", async (_n, html, plan) => {
+      expect(await publier({ html, plan })).toBe(false);
+      expect(codes()).toEqual(["phrase_sans_preuve"]);
+      expect(notes()).toContain("article gardé à relire");
+      expect(notes()).toContain(html.replace(/<[^>]+>/g, ""));
+    });
+    it.each([PROMESSE, CLIENT])("approuvé par une personne : rien ne bloque", async (html) => {
+      expect(await publier({ html, par: "will" })).toBe(true);
+    });
+  });
+
+  describe("titres 2027 de la nouvelle chaîne (défaut 8)", () => {
+    const PROPRE = { issue: "a_relire", relectureObligatoire: true, sansReserve: true };
+    const ALLUME = { ...LEVEE, publicationAutoChaine: true };
+    it("réglage éteint : tout reste à relire, même un article sans réserve", async () => {
+      expect(await publier({ chaine: PROPRE })).toBe(false);
+      expect(codes()).toEqual(["relecture_humaine_obligatoire"]);
+    });
+    it("allumé : l'article sans réserve part", async () => {
+      expect(await publier({ chaine: PROPRE, politiques: ALLUME })).toBe(true);
+    });
+    it("allumé : défaut de fond, doute noté ou preuve absente restent à relire", async () => {
+      for (const chaine of [
+        { issue: "a_relire", relectureObligatoire: true },
+        { ...PROPRE, corrections: [{ nature: "doute", probleme: "x" }] },
+      ]) {
+        expect(await publier({ chaine, politiques: ALLUME })).toBe(false);
+      }
+    });
+    it("allumé : un contrôle non évalué à la mise en ligne, même de forme, garde l'article", async () => {
+      const porte = verdict([
+        { id: "B01", statut: "ok" },
+        { id: "B13", statut: "non_evalue" },
+      ]);
+      expect(await publier({ chaine: PROPRE, politiques: ALLUME, porte })).toBe(false);
+      expect(codes()).toEqual(["plan365_auto_porte_non_evalue"]);
+      // Ancien générateur : ce même contrôle de forme reste une simple note, comme avant.
+      expect(await publier({ porte })).toBe(true);
+    });
+    it("allumé, mais relecture remise ou réglage illisible : à relire", async () => {
+      expect(
+        await publier({
+          chaine: PROPRE,
+          politiques: { ...ALLUME, publicationSansRelectureAutorisee: false },
+        }),
+      ).toBe(false);
+      etatLecture.impossible = true;
+      expect(await publier({ chaine: PROPRE, politiques: ALLUME })).toBe(false);
+    });
+    it("allumé : la promesse sans preuve garde aussi l'article de la chaîne", async () => {
+      const html = "<p>Vos ventes vont doubler.</p>";
+      expect(await publier({ chaine: PROPRE, politiques: ALLUME, html })).toBe(false);
+      expect(codes()).toEqual(["phrase_sans_preuve"]);
+    });
   });
 });

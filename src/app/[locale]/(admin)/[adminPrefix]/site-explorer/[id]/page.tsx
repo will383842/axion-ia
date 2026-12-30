@@ -203,7 +203,9 @@ export default async function SiteRouteDetailPage({ params, searchParams }: Page
               label="Dernière inspection"
               value={
                 route.lastInspectedAt
-                  ? new Date(route.lastInspectedAt).toLocaleString("fr-FR")
+                  ? new Date(route.lastInspectedAt).toLocaleString("fr-FR", {
+                      timeZone: "Europe/Paris",
+                    })
                   : "Jamais"
               }
             />
@@ -232,7 +234,7 @@ export default async function SiteRouteDetailPage({ params, searchParams }: Page
               label="Indexation GSC"
               value={
                 route.gscIndexationRequested
-                  ? `Demandée${route.gscIndexationRequestedAt ? ` le ${new Date(route.gscIndexationRequestedAt).toLocaleDateString("fr-FR")}` : ""}`
+                  ? `Demandée${route.gscIndexationRequestedAt ? ` le ${new Date(route.gscIndexationRequestedAt).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}` : ""}`
                   : "Non demandée"
               }
             />
@@ -250,11 +252,18 @@ export default async function SiteRouteDetailPage({ params, searchParams }: Page
             <Row
               label="Vue/découverte"
               value={
-                route.lastSeenAt ? new Date(route.lastSeenAt).toLocaleString("fr-FR") : "jamais"
+                route.lastSeenAt
+                  ? new Date(route.lastSeenAt).toLocaleString("fr-FR", { timeZone: "Europe/Paris" })
+                  : "jamais"
               }
             />
             {route.removedAt && (
-              <Row label="Disparue le" value={new Date(route.removedAt).toLocaleString("fr-FR")} />
+              <Row
+                label="Disparue le"
+                value={new Date(route.removedAt).toLocaleString("fr-FR", {
+                  timeZone: "Europe/Paris",
+                })}
+              />
             )}
           </dl>
           <form action={handleToggleGsc}>
@@ -294,7 +303,8 @@ export default async function SiteRouteDetailPage({ params, searchParams }: Page
           </form>
           {route.reviewedAt && (
             <p className="text-xs text-[color:var(--color-admin-fg-disabled)]">
-              Dernière revue : {new Date(route.reviewedAt).toLocaleString("fr-FR")}
+              Dernière revue :{" "}
+              {new Date(route.reviewedAt).toLocaleString("fr-FR", { timeZone: "Europe/Paris" })}
             </p>
           )}
           <form action={handleSetNotes} className="space-y-2">
@@ -346,7 +356,10 @@ export default async function SiteRouteDetailPage({ params, searchParams }: Page
             </div>
             {route.lighthouseRunAt && (
               <p className="text-xs text-[color:var(--color-admin-fg-disabled)]">
-                Audit du {new Date(route.lighthouseRunAt).toLocaleString("fr-FR")}
+                Audit du{" "}
+                {new Date(route.lighthouseRunAt).toLocaleString("fr-FR", {
+                  timeZone: "Europe/Paris",
+                })}
               </p>
             )}
           </section>

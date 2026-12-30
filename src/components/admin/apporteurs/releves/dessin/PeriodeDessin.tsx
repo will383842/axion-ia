@@ -14,6 +14,7 @@ import { Couples } from "@/components/admin/ui/console/Listes";
 import {
   remiseEchouee,
   type AnomalieEcran,
+  titreAnomalies,
   type ReleveEcran,
 } from "@/features/apporteurs-reseau/releve-mensuel/statistiques";
 import { ActionsLigneReleve, BoutonPreparer } from "../ActionsPreparation";
@@ -168,7 +169,7 @@ export function PeriodeDessin({
           ton="alerte"
           annonce="alert"
           icone={TriangleAlert}
-          titre={`${anomalies.length} anomalie(s) à corriger avant tout envoi`}
+          titre={titreAnomalies(anomalies)}
         >
           <ul className="list-disc pl-[var(--space-admin-5)]">
             {anomalies.map((a, i) => (

@@ -736,6 +736,14 @@
 .cc-app .cc-etat-txt.cc-pause {
   color: var(--cc-framboise);
 }
+.cc-app .cc-avertissement {
+  background: var(--cc-or-pale);
+  color: var(--cc-encre);
+  border: 2px solid var(--cc-or);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin: 0 0 20px;
+}
 .cc-app .cc-vide-carte {
   background: transparent;
   border: 2px dashed var(--cc-sable-f);

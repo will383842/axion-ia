@@ -6,6 +6,26 @@ import { jourAnnonce, jourParisDe } from "./challenge-regles";
 
 const dateFr = (iso: string): string => iso.split("-").reverse().join("/");
 
+/** Heure UTC du passage quotidien (`PATTERN_RESEAU_QUOTIDIEN`, « 0 7 * * * ») : un essai les compare. */
+export const HEURE_UTC_PASSAGE_ANNONCE = 7;
+
+/**
+ * Le jour où l'e-mail partira vraiment : le jour d'annonce, jamais avant le premier passage du matin qui
+ * suit la décision. Une annonce décidée après ce passage part donc le lendemain.
+ */
+export function jourEnvoiAnnonce(c: {
+  debutLe: string;
+  finLe?: string;
+  annonceDecideeAt: Date;
+}): string {
+  const passage = new Date(c.annonceDecideeAt);
+  if (passage.getUTCHours() >= HEURE_UTC_PASSAGE_ANNONCE)
+    passage.setUTCDate(passage.getUTCDate() + 1);
+  const premier = passage.toISOString().slice(0, 10);
+  const jour = jourAnnonce(c);
+  return jour > premier ? jour : premier;
+}
+
 export function libelleEtatAnnonce(
   c: {
     debutLe: string;
@@ -19,7 +39,7 @@ export function libelleEtatAnnonce(
   switch (c.annonceDecision) {
     case "a_envoyer":
       return c.annonceDecideeAt
-        ? `Annonce prévue le ${dateFr(jourAnnonce({ ...c, annonceDecideeAt: c.annonceDecideeAt }))}.`
+        ? `Annonce prévue le ${dateFr(jourEnvoiAnnonce({ ...c, annonceDecideeAt: c.annonceDecideeAt }))}.`
         : "Aucune annonce.";
     case "envoyee": {
       const quand = c.annonceTermineeAt ? ` le ${dateFr(jourParisDe(c.annonceTermineeAt))}` : "";

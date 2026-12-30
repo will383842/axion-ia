@@ -1,5 +1,5 @@
 // Interrupteurs posables par `coolify-drapeau.yml` et lisibles par `coolify-lire-drapeaux.yml` :
-// `CV_ANTIVIRUS_OUVERTURE` (lu par le site seulement) et `SECURITE_ALERTES_ENABLED` (site et worker).
+// `CV_ANTIVIRUS_OUVERTURE` (site, et worker pour l'import ZIP des kits) et `SECURITE_ALERTES_ENABLED` (site et worker).
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -38,7 +38,7 @@ function valider(cle: string, valeur: string, cible: string, confirmer = "false"
 }
 
 describe.each([
-  { cle: "CV_ANTIVIRUS_OUVERTURE", cible: "site", refusees: ["worker", "les-deux"] },
+  { cle: "CV_ANTIVIRUS_OUVERTURE", cible: "site", refusees: ["worker"] },
   { cle: "SECURITE_ALERTES_ENABLED", cible: "les-deux", refusees: ["site", "worker"] },
 ])("$cle", ({ cle, cible, refusees }) => {
   it("est dans les deux listes fermées, une fois", () => {
@@ -65,6 +65,10 @@ it("éteindre SECURITE_ALERTES_ENABLED exige la confirmation, pas l'antivirus", 
   expect(valider("SECURITE_ALERTES_ENABLED", "false", "les-deux", "true")).toBe(0);
   expect(valider("SECURITE_ALERTES_ENABLED", "true", "les-deux")).toBe(0);
   expect(valider("CV_ANTIVIRUS_OUVERTURE", "false", "site")).toBe(0);
+});
+
+it("l'antivirus se pose aussi sur les deux applications (import ZIP sur le worker)", () => {
+  expect(valider("CV_ANTIVIRUS_OUVERTURE", "true", "les-deux")).toBe(0);
 });
 
 it("EMAILS_NON_RANGES_ENABLED est lisible aussi", () => {

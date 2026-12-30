@@ -53,7 +53,9 @@ const h = vi.hoisted(() => {
         return { count: 1 };
       }),
     },
+    $queryRaw: vi.fn(async () => []),
     documentGenere: {
+      findMany: vi.fn(async () => [{ id: "lettre-1" }]),
       updateMany: vi.fn(async (a: unknown) => {
         etat.ecritures.push(`document.updateMany ${JSON.stringify(a)}`);
         return { count: 1 };

@@ -45,6 +45,10 @@ import { creerAppelModeleChaine } from "@/server/content-gen/chaine/branchement/
 import { computeCost } from "@/server/content-gen/providers/anthropic";
 import type { Besoin, IssueContenu } from "@/server/content-gen/chaine/orchestrateur";
 import { PLAN_COMPLET } from "@/server/content-gen/plan-365/plan-complet";
+import { MARQUE_DESACCORD } from "@/server/content-gen/chaine/desaccord";
+import { evaluerB05 } from "@/server/content-gen/porte-qualite/criteres/intention";
+import { evaluerB06 } from "@/server/content-gen/porte-qualite/criteres/unicite";
+import { REGLAGES_PAR_DEFAUT } from "@/server/content-gen/porte-qualite/reglages";
 
 const catalogue = lireIdentifiantsCatalogue(
   readFileSync("docs/contenu/titres-2027-priorite.csv", "utf8"),
@@ -352,6 +356,210 @@ describe("verdict aligné sur la production", () => {
     expect(md).toContain("CostLedger");
     expect(md).toContain("aucun appel ne part si son pire coût calculé dépasse le reste");
     expect(md.indexOf("ne reproduit pas")).toBeLessThan(md.indexOf("## Publiés"));
+  });
+});
+
+describe("B06 non branché dans l'essai : non jugé, pas un défaut de fond", () => {
+  const VERDICT = "bon, sauf B06 non jugé dans l'essai";
+  const porte = (probleme: string, nature: "doute" | undefined = "doute") => ({
+    section: "global",
+    probleme,
+    attendu: "Critère non évalué : à vérifier avant toute publication",
+    demandeePar: "porte",
+    ...(nature ? { nature } : {}),
+  });
+  const raisonB06 = evaluerB06({} as never, {} as never, REGLAGES_PAR_DEFAUT).raison!;
+  const raisonB05 = evaluerB05({} as never, {} as never).raison!;
+  const B06 = porte(`B06 : ${raisonB06}`);
+  const B05 = porte(`B05 : ${raisonB05}`);
+  const arret = (criteres: string) => ({
+    ...porte("arret_chaine : autre"),
+    attendu: `Critères non évalués : ${criteres}`,
+  });
+  const mesure = (corrections: unknown[], extra: Record<string, unknown> = {}) => ({
+    issue: {
+      issue: "a_relire" as const,
+      contenu: {
+        coutUsd: 0.5,
+        reecrituresFaites: 0,
+        relectureObligatoire: true,
+        correctionsARelire: corrections,
+        article: { directAnswer: "r", bodyHtml: "<p>c</p>", faq: [] },
+      } as never,
+    },
+    jetonsEntree: 1,
+    jetonsSortie: 1,
+    ...extra,
+  });
+  const analyser = (corrections: unknown[], extra: Record<string, unknown> = {}) =>
+    analyserIssue("X", "t", mesure(corrections, extra));
+
+  it("seule cause : nouveau verdict, ligne visible, code de sortie 0", async () => {
+    const corr = [B05, B06, arret("B05, B06")];
+    const l = analyser(corr);
+    expect(l.verdict).toBe(VERDICT);
+    expect(l.problemesFond).toEqual([]);
+    expect(l.nonJuges).toEqual([`porte : B06 : ${raisonB06}`]);
+    expect(l.fondPublieSansRelecture).toBe(false);
+    expect(analyser([B06]).verdict).toBe(VERDICT);
+    expect(analyser([B06, arret("B06")]).verdict).toBe(VERDICT);
+    const b = await executerEssai({
+      mode: "vrai",
+      ids: catalogue.slice(0, 1),
+      lancer: async () => mesure(corr),
+    });
+    for (const sortie of [afficherBilan(b), resumeMarkdown(b, "2026-12-30")]) {
+      expect(sortie).toContain(VERDICT);
+      expect(sortie.toLowerCase()).toContain("non jugé dans l'essai");
+      expect(sortie).not.toContain(DRAPEAU_FOND_PUBLIE);
+    }
+    expect(resumeMarkdown(b, "2026-12-30")).toContain("## Non jugé dans l'essai");
+    expect(codeSortie(b)).toBe(0);
+  });
+
+  it("un autre problème de fond : reste retenu, B06 à part", () => {
+    const l = analyser([B06, porte("B01 : interdit de publication"), arret("B06")]);
+    expect(l.verdict).toBe("retenu pour le FOND");
+    expect(l.problemesFond).toEqual(["porte : B01 : interdit de publication"]);
+    expect(l.nonJuges).toHaveLength(1);
+  });
+
+  it("B06 indisponible ou illisible : reste du fond", () => {
+    for (const r of ["indisponible : panne", "illisible"]) {
+      const l = analyser([porte(`B06 : Comparaison sémantique ${r}`)]);
+      expect(l.verdict).toBe("retenu pour le FOND");
+      expect(l.problemesFond).toHaveLength(1);
+      expect(l.nonJuges).toBeUndefined();
+    }
+  });
+
+  it("toute autre cause de relecture, même sans détail de fond : reste retenu", () => {
+    const retenus = [
+      analyser([B06, porte("B17 : coupe-circuit illisible")]),
+      analyser([B06, arret("B06, B17")]),
+      analyser([B06, { ...arret("B06"), attendu: "Erreur inattendue : réseau" }]),
+      analyser([B06, { section: 1, probleme: "phrase_retiree", attendu: "x" }]),
+      analyser([B06, { section: 1, probleme: "affirmation_a_nuancer : x", attendu: "x" }]),
+      analyser([B06], {
+        refus: [{ role: "redacteur", code: "plafond_atteint", motif: "Plafond de réécritures" }],
+      }),
+      analyser([B06], { trace: { brief: { relectureHumaineObligatoire: true } } }),
+      analyser([B06], { trace: { faits: [{ enonce: `${MARQUE_DESACCORD}Un chiffre.` }] } }),
+      // Sans la ligne B06 non branchée : « relecture obligatoire » sans détail.
+      analyser([]),
+      analyser([B05, arret("B05")]),
+    ];
+    for (const l of retenus) {
+      expect(l.verdict).toBe("retenu pour le FOND");
+      expect(l.problemesFond.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("un refus écrit par la porte seule ne bloque pas le nouveau verdict", () => {
+    const refus = [{ role: "porte", code: "autre", motif: "note" }];
+    expect(analyser([B06], { refus }).verdict).toBe(VERDICT);
+  });
+
+  it("de bout en bout : vraie chaîne, vraie porte sans base, rôles simulés", async () => {
+    const article = {
+      directAnswer: "Réponse sur kw.",
+      bodyHtml: `<h2>kw ?</h2>${`<p>${"Un conseil simple à suivre pas à pas. ".repeat(40)}</p>`}`,
+      faq: [],
+      h1DansSortieBrute: false,
+    };
+    const roles: Record<string, Record<string, unknown>> = {
+      "strateg-brief": {
+        strategeBrief: {
+          verdict: "brief_pret",
+          brief: { motCle: "kw", intention: "information" },
+          structure: {
+            h1: "Titre",
+            lecteur: { profil: "pme", metier: "services" },
+            faitsACollecter: ["q"],
+            planHn: [{ type: "reponse" }],
+            gabaritCible: "guide",
+          },
+          relectureHumaineObligatoire: false,
+        },
+      },
+      "collecteur-faits": {
+        collecterFaits: { verdict: "dossier_complet", faits: [], ecartes: [], raison: null },
+      },
+      redacteur: {
+        redigerArticle: { verdict: "redige", article, problemes: [] },
+        reecrireSections: { verdict: "redige", article, problemes: [] },
+      },
+      "expert-critique": {
+        critiquerArticle: { verdict: "ok", notes: {}, corrections: [], codeRefus: null },
+      },
+      "verificateur-faits": {
+        verifierFaits: {
+          verdict: "verifie",
+          tableau: [],
+          corrections: [],
+          liensMorts: [],
+          codeRefus: null,
+        },
+      },
+      "editeur-forme": {
+        editerForme: {
+          verdict: "inchange",
+          article,
+          motifRejet: null,
+          renvoiR4: [],
+          problemesResiduels: [],
+          avertissements: [],
+        },
+      },
+    };
+    const chemins = Object.keys(roles).map((r) => `@/server/content-gen/chaine/roles/${r}`);
+    vi.resetModules();
+    Object.values(roles).forEach((fonctions, i) => {
+      vi.doMock(chemins[i]!, async (original) => ({
+        ...(await original<object>()),
+        ...Object.fromEntries(Object.entries(fonctions).map(([n, v]) => [n, async () => v])),
+      }));
+    });
+    vi.stubEnv("CONTENT_CHAINE_EDITORIALE", "true");
+    for (const r of ["STRATEG", "COLLECTEUR", "REDACTEUR", "EXPERT", "VERIFICATEUR", "EDITEUR"])
+      vi.stubEnv(`CONTENT_CHAINE_ROLE_${r}`, "true");
+    try {
+      const { lancerContenu } = await import("@/server/content-gen/chaine/orchestrateur");
+      const adaptateur = await import("@/server/content-gen/chaine/branchement/porte-adaptateur");
+      const obs = await import("@/server/content-gen/porte-qualite/observation");
+      const { evaluerPorte } = await import("@/server/content-gen/porte-qualite/porte");
+      const maintenant = new Date("2026-12-30T10:00:00Z");
+      const refus: Array<{ role: string; code: string; motif: string }> = [];
+      const issue = await lancerContenu(
+        { contenuId: "c1", sujetSensible: false, strateg: {} } as unknown as Besoin,
+        {
+          appel: vi.fn(),
+          maintenant: () => maintenant,
+          urlSite: "https://axion-ia.com",
+          urlCouvrante: () => null,
+          pageProprietaire: () => null,
+          testerLien: vi.fn(),
+          appelerPorte: async (e) => {
+            const c = adaptateur.contenuPorteDepuisEntree(e, "blog_article", maintenant)!;
+            const ctx = obs.contexteDepuisEnv(obs.reglagesDepuisConfig(null), maintenant, {});
+            const s = adaptateur.sortiePorteDepuisVerdict(evaluerPorte(c, ctx));
+            return { etat: "ok", sortie: s, coutUsd: 0 };
+          },
+          enregistrerRefus: async (l) =>
+            void refus.push({ role: l.role, code: l.code, motif: l.raison }),
+          journaliser: async () => {},
+          deposerEnRelecture: async () => {},
+        },
+      );
+      expect(issue.issue).toBe("a_relire");
+      const l = analyserIssue("X", "t", { issue, jetonsEntree: 0, jetonsSortie: 0, refus });
+      expect(l.problemesFond).toEqual([]);
+      expect(l.verdict).toBe(VERDICT);
+    } finally {
+      for (const c of chemins) vi.doUnmock(c);
+      vi.unstubAllEnvs();
+      vi.resetModules();
+    }
   });
 });
 
