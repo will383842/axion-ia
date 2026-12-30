@@ -28,6 +28,7 @@ import {
   type CarteArticle2027,
   EtatVide,
 } from "./commun";
+import { illustrerCartes } from "./images-des-cartes";
 import { collectionBlog2027, itemListBlog2027 } from "./jsonld-2027";
 import {
   FilB,
@@ -132,7 +133,7 @@ export function facettesLiables() {
 /** Hub /fr/blog (page 1) v2027 : corps serveur, aucun JavaScript client. Les articles viennent de l'index existant. */
 export async function CorpsBlog2027() {
   const index = (await loadBlogIndexForView("fr")).slice(0, INDEX_MAX);
-  const page = index.slice(0, ARTICLES_PAR_PAGE_2027).map(carteDepuisVue);
+  const page = await illustrerCartes(index.slice(0, ARTICLES_PAR_PAGE_2027).map(carteDepuisVue));
   const [une, ...suite] = page;
   const totalPages = Math.max(1, Math.ceil(index.length / ARTICLES_PAR_PAGE_2027));
   const maj = dateLaPlusRecente(index.map(carteDepuisVue));

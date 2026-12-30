@@ -93,8 +93,8 @@ export interface CarteArticle2027 {
   /** Faux = affiché mais absent de l'ItemList (articles non indexables des facettes). */
   readonly indexable?: boolean;
   /**
-   * Photo de l'article (F122) : présente seulement si `featuredImage` existe ET qu'elle est
-   * affichable (photo Unsplash avec crédit complet, ou chemin local). Sinon : illustration.
+   * Image propre de l'article : tête (Unsplash créditée ou fichier local, `photoDeCarte`), sinon
+   * photo créditée de son texte (`illustrerCartes`). Sinon : dessin.
    */
   readonly photo?: PhotoCarte | undefined;
 }
@@ -104,7 +104,13 @@ export interface PhotoCarte {
   readonly alt: string;
   /** Nom du photographe (texte simple sur la carte) ; `null` pour une image locale. */
   readonly credit: string | null;
+  /** Image locale (souvent un schéma avec du texte) : montrée entière, jamais recadrée. */
+  readonly entiere?: boolean;
 }
+
+/** Fichier servi par le site (pas `//hôte`, pas de paramètre : `next/image` le refuserait). */
+const estImageLocale = (src: string) =>
+  /^\/(?!\/)[^?#\s\\]+\.(?:png|jpe?g|webp|avif|svg)$/i.test(src);
 
 /** Photo d'une carte depuis les champs de la base, ou `undefined` (illustration de rubrique). */
 export function photoDeCarte(
@@ -114,6 +120,10 @@ export function photoDeCarte(
   photographerName: string | null | undefined,
   photographerUrl: string | null | undefined,
 ): PhotoCarte | undefined {
+  const local = (featuredImage ?? "").trim();
+  if (estImageLocale(local)) {
+    return { src: local, alt: altImageArticle(alt, titre, "fr"), credit: null, entiere: true };
+  }
   if (!photoAffichable(featuredImage, { nom: photographerName, url: photographerUrl })) {
     return undefined;
   }
@@ -182,6 +192,15 @@ export function ImagePhoto({
       height={675}
       sizes="(max-width: 767px) 90vw, (max-width: 1100px) 45vw, 400px"
       unoptimized={unsplash}
+      {...(photo.entiere
+        ? {
+            style: {
+              aspectRatio: "16 / 9",
+              objectFit: "contain" as const,
+              background: "var(--color-bg)",
+            },
+          }
+        : {})}
       {...(priorite ? { priority: true } : { loading: "lazy" as const })}
     />
   );

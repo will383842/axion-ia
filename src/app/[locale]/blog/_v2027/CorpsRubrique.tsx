@@ -28,6 +28,7 @@ import {
   type CarteArticle2027,
   EtatVide,
 } from "./commun";
+import { illustrerCartes } from "./images-des-cartes";
 import { facettesLiables } from "./Corps";
 import { faqRetrouveeRubrique } from "./faq-retrouvee-rubriques";
 import { FiltreRubrique } from "./FiltreRubrique";
@@ -84,7 +85,7 @@ export async function articlesDeRubrique(slug: string): Promise<CarteArticle2027
       ...(photo ? { photo } : {}),
     };
   });
-  return [...base, ...fichiers];
+  return illustrerCartes([...base, ...fichiers]);
 }
 
 export function libelleDeLaRubrique(slug: string): string | null {

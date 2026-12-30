@@ -24,6 +24,7 @@ import {
   type CarteArticle2027,
 } from "../../../_v2027/commun";
 import { ARTICLES_PAR_PAGE_2027, carteDepuisVue } from "../../../_v2027/Corps";
+import { illustrerCartes } from "../../../_v2027/images-des-cartes";
 import { collectionBlog2027, itemListBlog2027 } from "../../../_v2027/jsonld-2027";
 import { FilB, Ico, MetaB, NuitB, SpriteBlog, TitreB } from "../../../_v2027/nv";
 import { typo } from "../../../../presse/_v2027/Morceaux";
@@ -111,7 +112,9 @@ export async function CorpsBlogPage2027({ page }: { page: number }) {
   if (page > totalPages && !auBuildStub) notFound();
 
   const debut = (page - 1) * ARTICLES_PAR_PAGE_2027;
-  const cartes = index.slice(debut, debut + ARTICLES_PAR_PAGE_2027).map(carteDepuisVue);
+  const cartes = await illustrerCartes(
+    index.slice(debut, debut + ARTICLES_PAR_PAGE_2027).map(carteDepuisVue),
+  );
   const scenes = scenesVariees(cartes);
   const [une, ...suite] = cartes;
   const maj = dateLaPlusRecente(cartes);
