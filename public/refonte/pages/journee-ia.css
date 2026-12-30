@@ -452,3 +452,8 @@ body:has(.p27[data-page="journee-ia"]) .pd-appel {
     text-align: center;
   }
 }
+
+/* L'astérisque vise le contenu du bloc « Conditions » (pour l'ouvrir) : la marge laisse aussi son titre sous l'en-tête. */
+.p27 #conditions {
+  scroll-margin-top: calc(var(--header-h) + 80px);
+}
