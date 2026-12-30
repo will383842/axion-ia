@@ -61,7 +61,8 @@ import { peutVoirLesAppels, masqueLesCandidats } from "@/features/admin-calendly
 import { peutVoirEmailsNonRanges } from "@/features/emails-non-ranges/acces";
 import { compterEmailsNonRanges } from "@/features/emails-non-ranges/lecture";
 import { entreesApporteursV10 } from "@/features/apporteurs-reseau/design-v10/entrees-console-v10";
-import { buildAdminNav, type AdminNavItem } from "@/lib/admin-nav";
+import { ADMIN_LIENS_EPINGLES, buildAdminNav, type AdminNavItem } from "@/lib/admin-nav";
+import { ecransFermes } from "@/server/auth/ecrans-par-role";
 import { AdminCommandPalette } from "./AdminCommandPalette";
 import { getDateDernierEchec, getFailedJobsCount } from "@/server/actions/content-gen/jobs";
 import { notificationEchecs } from "@/server/content-gen/shared/notification-echecs";
@@ -258,6 +259,7 @@ function buildNav(
   virementsAFaire = false,
   apporteursV10?: ReturnType<typeof entreesApporteursV10>,
   emailsNonRanges = false,
+  fermes: ReadonlyArray<string> = [],
 ): NavItem[] {
   // Délègue à la SSOT (src/lib/admin-nav.ts) pour éviter le drift avec
   // AdminCommandPalette qui consomme la même source. Copie mutable (la SSOT
@@ -277,6 +279,7 @@ function buildNav(
       // Lot DS-20 : `undefined` tant que la console V10 est éteinte = la barre d'avant.
       apporteursV10,
       emailsNonRanges,
+      fermes,
     }),
   ];
 }
@@ -397,6 +400,8 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
   };
   // « E-mails non rangés » : la barre et ⌘K ne montrent pas un écran que le rôle ne peut pas ouvrir.
   const emailsNonRanges = peutVoirEmailsNonRanges(roleSession);
+  // Les écrans que leur page refuse à ce rôle sortent de la barre et de ⌘K (même règle).
+  const fermes = [...ecransFermes(adminPrefix, roleSession)];
   const nav: NavItem[] = buildNav(
     adminPrefix,
     formateursFreelance,
@@ -405,6 +410,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
     virementsAFaire,
     apporteursV10,
     emailsNonRanges,
+    fermes,
   );
   const adminBase = `/fr/${adminPrefix}`;
 
@@ -671,6 +677,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
               // Lot IMP-17 : « À traiter » dans ⌘K, comme dans le rail (undefined si V10 éteinte).
               apporteursV10={apporteursV10}
               emailsNonRanges={emailsNonRanges}
+              fermes={fermes}
             />
           }
           notifications={
@@ -693,6 +700,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
             qualiopiCounts={qualiopiCounts}
             staleJobOffersCount={staleJobOffersCount}
             rendezVousAFaireCount={rendezVousAFaireCount}
+            rendezVousFerme={fermes.includes(`${adminBase}${ADMIN_LIENS_EPINGLES.rendezVous}`)}
             contenusARelireCount={contenusARelireCount}
             apporteursCounts={apporteursCounts}
             formateursCounts={formateursCounts}

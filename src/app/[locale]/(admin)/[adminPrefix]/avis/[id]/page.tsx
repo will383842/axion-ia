@@ -1,8 +1,10 @@
 // Détail + modération complète d’un avis client (admin).
 
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
-import { auth } from "@/auth";
+import { notFound } from "next/navigation";
+import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
+import { gardeRole } from "@/server/auth/garde-page";
+import { peutOuvrirLesAvis } from "@/server/auth/habilitations";
 import { AdminPageShell, AdminPageHeader, AdminCard, AdminBadge } from "@/components/admin/ui";
 import { getReviewDetailAction } from "@/features/admin-reviews/actions";
 import { clientSectorLabel } from "@/content/sectors";
@@ -53,11 +55,11 @@ export default async function AvisDetailPage({ params, searchParams }: PageProps
   const { adminPrefix, id } = await params;
   const sp = await searchParams;
   const erreur = Array.isArray(sp["erreur"]) ? sp["erreur"][0] : sp["erreur"];
-  const session = await auth();
-  if (!session?.user) redirect(`/fr/${adminPrefix}/login`);
-  const role = (session.user as { role?: string }).role;
-  // Garde de rôle posée sur la page elle-même (et non plus sur la seule session).
-  if (role !== "super_admin" && role !== "admin" && role !== "editor") notFound();
+  const acces = await gardeRole(`/fr/${adminPrefix}/login`, peutOuvrirLesAvis);
+  if (!acces.autorise) {
+    return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
+  }
+  const role = acces.role;
   const isSuperAdmin = role === "super_admin";
 
   const r = await getReviewDetailAction(id);

@@ -2,8 +2,10 @@
 // réponse, archivage. Décisions réservées au super administrateur.
 
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
-import { auth } from "@/auth";
+import { notFound } from "next/navigation";
+import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
+import { gardeRole } from "@/server/auth/garde-page";
+import { peutOuvrirLesAvis } from "@/server/auth/habilitations";
 import { AdminPageShell, AdminPageHeader, AdminCard, AdminBadge } from "@/components/admin/ui";
 import { detailAvisCollaborateur } from "@/features/admin-avis-collaborateurs/actions";
 import { MOTIFS_REFUS } from "@/lib/reviews/motifs-refus";
@@ -35,10 +37,11 @@ export default async function AvisCollaborateurDetailPage({ params, searchParams
   const { adminPrefix, id } = await params;
   const sp = await searchParams;
   const erreur = Array.isArray(sp["erreur"]) ? sp["erreur"][0] : sp["erreur"];
-  const session = await auth();
-  if (!session?.user) redirect(`/fr/${adminPrefix}/login`);
-  const role = (session.user as { role?: string }).role;
-  if (role !== "super_admin" && role !== "admin" && role !== "editor") notFound();
+  const acces = await gardeRole(`/fr/${adminPrefix}/login`, peutOuvrirLesAvis);
+  if (!acces.autorise) {
+    return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
+  }
+  const role = acces.role;
   const peutDecider = role === "super_admin";
 
   const a = await detailAvisCollaborateur(id);
