@@ -21,6 +21,7 @@ import {
   CartePrestige,
   Champ,
   GrandTitre,
+  hauteurPied,
   LogoPrestige,
   NomEnVedette,
   PagePrestige,
@@ -173,7 +174,8 @@ export function CertificatRealisationPdf({
     ...(data.estSpecimen === true ? { estSpecimen: true } : {}),
     ...(data.specimenMotif !== undefined ? { specimenMotif: data.specimenMotif } : {}),
   };
-  // Le certificat tient sur UNE page : on resserre quand le contenu est long.
+  // Le certificat vise UNE page : on resserre quand le contenu est long. Au-delà, le contenu pousse
+  // la signature, et le bloc de signature passe ENTIER en page 2 (jamais de recouvrement).
   const volume =
     data.intituleAction.length +
     data.entreprise.raisonSociale.length +
@@ -190,10 +192,29 @@ export function CertificatRealisationPdf({
   // Marges intérieures des cartes resserrées quand le contenu est long.
   const bords = serre ? { paddingVertical: mm(1.6) } : {};
   const nda = typeof identite.nda === "string" ? identite.nda.trim() : "";
+  // Marge haute (page 2) ; la page 1 la reprend, son bandeau et son titre sont posés en absolu.
+  const marge = mm(10);
+  // Le bas est réservé au pied, dont les lignes d'identification peuvent passer à la ligne.
+  const reserve = Math.max(mm(24), mm(6) + hauteurPied(identite, 210 - 28) + mm(1.5));
 
   return (
     <Document>
-      <PagePrestige etat={etat}>
+      <PagePrestige etat={etat} style={{ paddingTop: marge, paddingBottom: reserve }}>
+        {/* Pages suivantes seulement : la feuille détachée reste rattachée à son certificat. */}
+        <Text
+          style={{
+            position: "absolute",
+            left: mm(14),
+            top: mm(4),
+            fontSize: 8,
+            lineHeight: 0,
+            color: C.doux,
+          }}
+          render={({ pageNumber }) =>
+            pageNumber > 1 ? `Certificat de réalisation · N° ${data.numero}` : ""
+          }
+          fixed
+        />
         <BandeauCertificat hauteur={bandeau} />
         <View
           style={{ position: "absolute", left: mm(14), top: mm(serre ? 5 : 9), width: mm(130) }}
@@ -214,10 +235,8 @@ export function CertificatRealisationPdf({
 
         <View
           style={{
-            position: "absolute",
-            left: mm(14),
-            right: mm(14),
-            top: mm(bandeau + (serre ? 2.5 : 4)),
+            marginTop: mm(bandeau + (serre ? 2.5 : 4)) - marge,
+            paddingHorizontal: mm(14),
           }}
         >
           <AvisEtat {...etat} />
@@ -225,7 +244,7 @@ export function CertificatRealisationPdf({
           <NomEnVedette nom={nomEnPhrase} corps={serre ? 24 : 32} largeurMax={mm(182)} />
           <Text style={[phrase, { marginTop: mm(1), marginBottom: espace }]}>{phraseApres}</Text>
 
-          <View style={{ flexDirection: "row", marginBottom: espace }}>
+          <View style={{ flexDirection: "row", marginBottom: espace }} wrap={false}>
             {/*
               F30 — la nature de l'action et sa modalité figurent au modèle annexé à l'arrêté du
               21 décembre 2018 : un certificat muet oblige le financeur à le supposer.
@@ -285,7 +304,7 @@ export function CertificatRealisationPdf({
           </View>
 
           {/* Identifiants jamais masqués (pièce d'audit). F29 : ligne absente sans numéro. */}
-          <View style={{ flexDirection: "row", marginBottom: espace }}>
+          <View style={{ flexDirection: "row", marginBottom: espace }} wrap={false}>
             <CartePrestige
               titre="Organisme de formation"
               teinte="peche"
@@ -339,70 +358,63 @@ export function CertificatRealisationPdf({
               ) : null}
             </CartePrestige>
           </View>
-          <CartePrestige style={{ marginBottom: espace, ...bords }}>
-            <View style={{ flexDirection: "row", alignItems: "center" }}>
-              <Text style={{ width: mm(32), fontSize: 13, fontWeight: 800, lineHeight: 1.25 }}>
-                Stagiaire
-              </Text>
-              <Champ libelle="Nom / Prénom" valeur={prenomNom} largeur="42%" corps={corps} />
-              {data.stagiaire.fonction ? (
-                <Champ
-                  libelle="Fonction"
-                  valeur={data.stagiaire.fonction}
-                  largeur="40%"
-                  corps={corps}
-                />
-              ) : null}
-            </View>
-          </CartePrestige>
+          <View wrap={false}>
+            <CartePrestige style={{ marginBottom: espace, ...bords }}>
+              <View style={{ flexDirection: "row", alignItems: "center" }}>
+                <Text style={{ width: mm(32), fontSize: 13, fontWeight: 800, lineHeight: 1.25 }}>
+                  Stagiaire
+                </Text>
+                <Champ libelle="Nom / Prénom" valeur={prenomNom} largeur="42%" corps={corps} />
+                {data.stagiaire.fonction ? (
+                  <Champ
+                    libelle="Fonction"
+                    valeur={data.stagiaire.fonction}
+                    largeur="40%"
+                    corps={corps}
+                  />
+                ) : null}
+              </View>
+            </CartePrestige>
+          </View>
+        </View>
 
+        {/* Le vide éventuel pousse la signature en bas ; il ne passe jamais sous le contenu. */}
+        <View style={{ flexGrow: 1 }} />
+        <View style={{ paddingHorizontal: mm(14) }} wrap={false}>
           {/* Engagement de conservation — verbatim du modèle du ministère. */}
           <Text style={{ fontSize: mention, lineHeight: 1.3, color: C.doux }}>
             {ENGAGEMENT_CONSERVATION_CERTIFICAT}
           </Text>
-        </View>
-
-        <View
-          style={{
-            position: "absolute",
-            left: mm(14),
-            right: mm(14),
-            bottom: mm(32),
-            flexDirection: "row",
-            justifyContent: "space-between",
-            alignItems: "flex-end",
-          }}
-        >
-          <Signature
-            faitA={`Fait à ${identite.rcsVille || identite.adresseSiege || "—"}, le ${data.dateEmission}`}
-            signataire={`Cachet et signature du responsable du dispensateur de formation : ${identificationSignataire(signataire)}`}
-            largeurSignature={72}
-            largeurCachet={26}
-            serre={serre}
-          />
-          {verifyUrl && data.qrToken ? (
-            <Verification
-              qrDataUrl={data.qrDataUrl}
-              qrToken={data.qrToken}
-              url={verifyUrl}
-              explication="Scannez le QR code ou saisissez l'URL ci-dessus pour vérifier l'authenticité de ce certificat."
-              largeur={78}
+          <View
+            style={{
+              marginTop: mm(1.5),
+              flexDirection: "row",
+              justifyContent: "space-between",
+              alignItems: "flex-end",
+              marginBottom: mm(0.7),
+            }}
+          >
+            <Signature
+              faitA={`Fait à ${identite.rcsVille || identite.adresseSiege || "—"}, le ${data.dateEmission}`}
+              signataire={`Cachet et signature du responsable du dispensateur de formation : ${identificationSignataire(signataire)}`}
+              largeurSignature={72}
+              largeurCachet={26}
+              serre={serre}
             />
-          ) : null}
+            {verifyUrl && data.qrToken ? (
+              <Verification
+                qrDataUrl={data.qrDataUrl}
+                qrToken={data.qrToken}
+                url={verifyUrl}
+                explication="Scannez le QR code ou saisissez l'URL ci-dessus pour vérifier l'authenticité de ce certificat."
+                largeur={78}
+              />
+            ) : null}
+          </View>
+          <Text style={{ fontSize: 8, lineHeight: 1.3, color: C.doux }}>
+            {LEGAL_MENTIONS.certificatRealisation}
+          </Text>
         </View>
-        <Text
-          style={{
-            position: "absolute",
-            left: mm(14),
-            right: mm(14),
-            bottom: mm(24),
-            fontSize: 8,
-            lineHeight: 1.3,
-            color: C.doux,
-          }}
-        >
-          {LEGAL_MENTIONS.certificatRealisation}
-        </Text>
         <PiedPrestige identite={identite} gauche={14} droite={14} bas={6} />
       </PagePrestige>
     </Document>

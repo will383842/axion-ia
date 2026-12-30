@@ -501,9 +501,20 @@ export function Champ({
 }
 
 /** Une compétence, précédée d'une coche dessinée. */
-export function Coche({ texte, corps }: { texte: string; corps: number }): React.ReactElement {
+export function Coche({
+  texte,
+  corps,
+  interligne = 1.3,
+  ecart = 1.6,
+}: {
+  texte: string;
+  corps: number;
+  interligne?: number;
+  /** Espace sous la compétence, en mm. */
+  ecart?: number;
+}): React.ReactElement {
   return (
-    <View style={{ flexDirection: "row", marginBottom: mm(1.6) }} wrap={false}>
+    <View style={{ flexDirection: "row", marginBottom: mm(ecart) }} wrap={false}>
       <Svg width={mm(5)} height={mm(5)} viewBox="0 0 20 20">
         <Circle cx={10} cy={10} r={10} fill={PEPS_PRESTIGE["pep-vert"]} />
         <Path d="M5.5 10.4l3 3 6-6.4" fill="none" stroke={C.papier} strokeWidth={2.2} />
@@ -514,7 +525,7 @@ export function Coche({ texte, corps }: { texte: string; corps: number }): React
           marginLeft: mm(3),
           fontSize: corps,
           fontWeight: 700,
-          lineHeight: 1.3,
+          lineHeight: interligne,
           color: C.texte,
         }}
       >
@@ -643,6 +654,33 @@ function lignesIdentite(identite: OrganismeIdentite): string[] {
     ),
     joindre([identite.email, identite.telephone, identite.site], "  ·  "),
   ].filter((l) => l !== "");
+}
+
+/**
+ * Nombre de lignes qu'un texte occupera, estimé par excès (chasse moyenne de Manrope, un peu plus
+ * large pour les capitales). Sert à réserver la place AVANT le rendu : react-pdf ne mesure pas.
+ */
+export function lignesEstimees(
+  texte: string,
+  largeur: number,
+  corps: number,
+  chasseMoyenne = 0.55,
+): number {
+  const capitales = texte.replace(/[^\p{Lu}]/gu, "").length / Math.max(1, texte.length);
+  const parLigne = Math.max(1, Math.floor(largeur / (corps * (chasseMoyenne + 0.13 * capitales))));
+  return Math.max(1, Math.ceil(texte.length / parLigne));
+}
+
+/** Hauteur du pied (points), filet compris, pour des marges latérales données en mm. */
+export function hauteurPied(
+  identite: OrganismeIdentite,
+  largeurMm: number,
+  compact = false,
+): number {
+  const largeur = mm(largeurMm) - 70; // numéro de page et son écart
+  const lignes = compact ? [lignesIdentite(identite).join(" · ")] : lignesIdentite(identite);
+  const n = lignes.reduce((s, l) => s + lignesEstimees(l, largeur, 8, 0.5), 0);
+  return mm(1.4) + 0.85 + 8 * 1.35 + n * 8 * 1.3;
 }
 
 export function PiedPrestige({
