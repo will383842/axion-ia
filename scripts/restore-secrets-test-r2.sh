@@ -70,10 +70,13 @@ echo "   la plus récente, du $(printf '%s' "${LATEST}" | sed -nE 's/.*([0-9]{8}
 fi
 
 echo "── 2/4 · téléchargement ────────────────────────────────────────────────"
-if ! s3 s3 cp "s3://${R2_BUCKET_NAME}/secrets/${LATEST}" "${WORK}/archive.enc" >/dev/null 2>&1; then
-  echo "❌ Téléchargement impossible"
+# La sortie d'aws cite la clé : elle reste dans le dossier de travail, seul le code R2 est affiché.
+s3 s3 cp "s3://${R2_BUCKET_NAME}/secrets/${LATEST}" "${WORK}/archive.enc" >/dev/null 2>"${WORK}/r2.err" || {
+  rc=$?
+  code="$(sed -nE 's/.*An error occurred (\([A-Za-z0-9]+\)) when calling.*/\1/p' "${WORK}/r2.err" | tail -1)"
+  echo "❌ Téléchargement impossible (code ${rc} ${code})"
   exit 1
-fi
+}
 echo "   $(stat -c%s "${WORK}/archive.enc") octets"
 
 echo "── 3/4 · déchiffrement AES + extraction ────────────────────────────────"

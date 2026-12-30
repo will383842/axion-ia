@@ -53,7 +53,7 @@ ssh "${HETZNER_STORAGE_USER}@${HETZNER_STORAGE_HOST}" "ls -lh /backups/postgres/
 Choisir backup `< 24h` :
 
 ```
-axion-ia-pg-daily-2026-05-14-cpx42.sql.gz.enc
+axion-ia-pg-daily-20260514-030000-<hôte>.sql.gz.enc
 ```
 
 ### 5. Mesurer début restore
@@ -67,18 +67,20 @@ echo "Drill start: $(date)"
 
 La base restaurée est celle de `DATABASE_URL`, et elle seule (le script n'a pas d'option `--target-db`
 et refuse tout argument en trop). Avant de lancer, mettre dans `DRILL_DATABASE_URL` l'adresse de la base
-`axion_ia_drill_YYYYMM`, **jamais celle de la production** :
+`axion_ia_drill_YYYYMM`, **jamais celle de la production**. La base doit être vide, et le client `psql`
+de même version majeure que le serveur (`psql --version`). La restauration s'arrête à la première erreur
+et n'écrit alors rien :
 
 ```bash
 DATABASE_URL="${DRILL_DATABASE_URL:?adresse de la base drill}" \
   bash /var/www/axion-ia/axionia/scripts/backup-postgres.sh \
-  --restore axion-ia-pg-daily-<AAAAMMJJ-HHMMSS>-<HOST>.sql.gz.enc
+  --restore axion-ia-pg-daily-<AAAAMMJJ>-<HHMMSS>-<hôte>.sql.gz.enc
 ```
 
 ### 7. Re-apply FTS migrations (raw SQL hors Prisma)
 
 ```bash
-docker exec -T axion-ia-postgres-prod psql -U axion_ia -d axion_ia_drill_$(date +%Y%m) \
+docker exec -i axion-ia-postgres-prod psql -U axion_ia -d axion_ia_drill_$(date +%Y%m) \
   < /var/www/axion-ia/axionia/prisma/migrations_fts/0002_fts_setup.sql
 ```
 
@@ -101,10 +103,11 @@ Critère succès :
 ```bash
 docker exec axion-ia-postgres-prod psql -U axion_ia -d axion_ia_drill_$(date +%Y%m) -c "
   SELECT
-    (SELECT COUNT(*) FROM \"Article\") AS articles,
-    (SELECT COUNT(*) FROM \"KnowledgeEntry\") AS kb_entries,
-    (SELECT COUNT(*) FROM \"Booking\") AS bookings,
-    (SELECT MAX(\"createdAt\") FROM \"Article\") AS last_article;
+    (SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'public') AS tables,
+    (SELECT COUNT(*) FROM articles) AS articles,
+    (SELECT COUNT(*) FROM knowledge_entries) AS kb_entries,
+    (SELECT COUNT(*) FROM submissions) AS demandes,
+    (SELECT MAX(created_at) FROM articles) AS last_article;
 "
 ```
 
@@ -112,7 +115,7 @@ Comparer avec DB prod live :
 
 ```bash
 docker exec axion-ia-postgres-prod psql -U axion_ia -d axion_ia_prod -c "
-  SELECT COUNT(*) FROM \"Article\";
+  SELECT COUNT(*) FROM articles;
 "
 ```
 
@@ -144,15 +147,15 @@ curl -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
 
 ## Étapes restore réel (incident)
 
-Bascule sur `docs/ops/runbook-incident.md` §4.2 — restore directement sur `axion_ia_prod` (pas DB drill).
+Suivre la suite complète et copiable de `docs/ops/runbook-incident.md` §4.2, dans cet ordre :
 
-Différences :
-
-- Stop app + worker **avant** restore.
-- Restore = remplace DB live (DESTRUCTIF — vérifier snapshot Hetzner pré-action).
-- Re-apply FTS migrations.
-- Re-start app + worker.
-- Vérifier `curl /api/healthz` + 1 booking smoke test.
+1. Vérifier que le client `psql` a la même version majeure que le serveur.
+2. Stopper app + worker.
+3. Créer une base **neuve et vide**.
+4. Restaurer avec `DATABASE_URL=<adresse de la base neuve>` placé devant la commande.
+5. Re-apply FTS migrations, puis vérifier (nombre de tables, quelques comptages).
+6. Basculer par renommage, en **gardant** l'ancienne base.
+7. Re-start app + worker, vérifier `curl /api/healthz`.
 
 ## Vérifications post-drill
 
@@ -165,7 +168,7 @@ Différences :
 ## Rollback
 
 - Drill sur DB isolée → pas de rollback nécessaire.
-- Restore réel → rollback = restore d'un backup précédent.
+- Restore réel → rollback = redonner son nom à l'ancienne base gardée (§4.2).
 
 ## Escalation
 

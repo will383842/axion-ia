@@ -368,6 +368,28 @@ case "$2" in *integrity_check*) echo ok ;; *sqlite_master*) echo submissions ;; 
       }
     });
 
+    it.each(["secrets", "docuseal"])(
+      "test %s : téléchargement refusé, seul le code R2 est affiché",
+      (nom) => {
+        writeFileSync(
+          path.join(bac, "bin/aws"),
+          `#!/usr/bin/env bash
+echo "fatal error: An error occurred (AccessDenied) when calling the GetObject operation: nom-secret.enc" >&2
+exit 1
+`,
+        );
+        writeFileSync(path.join(bac, "bin/sqlite3"), "#!/usr/bin/env bash\n");
+        chmodSync(path.join(bac, "bin/sqlite3"), 0o755);
+        const r = bash(`bash "${script(`restore-${nom}-test-r2.sh`)}"`, {
+          ...COURANTE_A,
+          DRILL_ARCHIVE: `${nom}${nom === "docuseal" ? "/daily" : ""}/axion-ia-${nom}-nom-secret.tar.gz.enc`,
+        });
+        expect(r.code).toBe(1);
+        expect(r.tout).toContain("(code 1 (AccessDenied))");
+        expect(r.tout).not.toContain("nom-secret");
+      },
+    );
+
     it("lecture en flux : l'avertissement ne se mêle pas aux données", () => {
       archive("flux.enc", "lib");
       const r = flux("flux.enc", ROTATION, "");

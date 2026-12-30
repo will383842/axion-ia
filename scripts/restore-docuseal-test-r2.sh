@@ -97,9 +97,11 @@ echo "  Archive ciblée : ${BACKUP_TYPE} du $(printf '%s' "${LATEST}" | sed -nE 
 fi
 
 # ─── 2. Télécharger ──────────────────────────────────────────────────────────
-# La sortie d'aws cite la clé : elle est tue.
-s3 s3 cp "s3://${R2_BUCKET_NAME}/${CLE}" "${WORK_DIR}/backup.enc" >/dev/null 2>&1 || {
-  echo "❌ Téléchargement de la sauvegarde en échec (code $?)"
+# La sortie d'aws cite la clé : elle reste dans le dossier de travail, seul le code R2 est affiché.
+s3 s3 cp "s3://${R2_BUCKET_NAME}/${CLE}" "${WORK_DIR}/backup.enc" >/dev/null 2>"${WORK_DIR}/r2.err" || {
+  rc=$?
+  code="$(sed -nE 's/.*An error occurred (\([A-Za-z0-9]+\)) when calling.*/\1/p' "${WORK_DIR}/r2.err" | tail -1)"
+  echo "❌ Téléchargement de la sauvegarde en échec (code ${rc} ${code})"
   notify_telegram "🔴 [DOCUSEAL-DRILL] Téléchargement en échec"
   exit 1
 }

@@ -51,9 +51,14 @@ if [[ "${1:-}" == "--restore" ]]; then
     echo "❌ Argument en trop après --restore <filename> : la base cible se choisit avec DATABASE_URL"
     exit 1
   fi
-  # Le type (dossier sur la Storage Box) se lit dans le nom : axion-ia-pg-<type>-…
-  BACKUP_TYPE=daily
-  [[ "${RESTORE_FILE}" =~ ^axion-ia-pg-(weekly|monthly)- ]] && BACKUP_TYPE="${BASH_REMATCH[1]}"
+  # Seul un nom produit par ce script est accepté (ni chemin, ni `;`), avant tout appel.
+  # Le type (dossier sur la Storage Box) se lit dans ce nom : axion-ia-pg-<type>-<date>-<heure>-<hôte>.
+  MOTIF_NOM='^axion-ia-pg-(daily|weekly|monthly)-[0-9]{8}-[0-9]{6}-[A-Za-z0-9._-]+\.sql\.gz\.enc$'
+  if [[ ! "${RESTORE_FILE}" =~ ${MOTIF_NOM} ]]; then
+    echo "❌ Nom de sauvegarde refusé : attendu axion-ia-pg-<daily|weekly|monthly>-<AAAAMMJJ>-<HHMMSS>-<hôte>.sql.gz.enc"
+    exit 1
+  fi
+  BACKUP_TYPE="${BASH_REMATCH[1]}"
 fi
 
 DATE_TAG="$(date -u +%Y%m%d-%H%M%S)"
@@ -126,6 +131,8 @@ if [[ "${1:-}" == "--restore" ]]; then
   echo "▶ Restore depuis ${RESTORE_FILE}…"
   require_env BACKUP_ENCRYPTION_PASSPHRASE
   require_env DATABASE_URL
+  # La copie en clair n'est lisible que par son propriétaire.
+  umask 077
 
   if [[ ! -f "${BACKUP_DIR}/${RESTORE_FILE}" ]]; then
     echo "  ⤓ Téléchargement Hetzner Storage Box…"
@@ -149,13 +156,20 @@ if [[ "${1:-}" == "--restore" ]]; then
   export BACKUP_ENCRYPTION_PASSPHRASE
   # La copie en clair ne reste pas sur le disque, même si psql échoue.
   trap 'rm -f "${BACKUP_DIR}/restore.sql"' EXIT
+  # Un reste d'un essai précédent garderait ses anciens droits : on repart d'un fichier neuf.
+  rm -f "${BACKUP_DIR}/restore.sql"
   openssl enc -aes-256-cbc -d -pbkdf2 -iter 100000 \
     -in "${BACKUP_DIR}/${RESTORE_FILE}" \
     -pass "env:${PHRASE_SAUVEGARDE_VAR}" \
     | gunzip > "${BACKUP_DIR}/restore.sql"
 
-  echo "  ⏳ pg_restore…"
-  psql "${DATABASE_URL}" < "${BACKUP_DIR}/restore.sql"
+  echo "  ⏳ psql (arrêt à la première erreur, tout ou rien)…"
+  # `?schema=public` est un réglage Prisma que psql refuse (comme dans backup-postgres-r2.sh).
+  if ! psql -X -v ON_ERROR_STOP=1 --single-transaction "${DATABASE_URL%%\?*}" < "${BACKUP_DIR}/restore.sql"; then
+    echo "❌ Restauration en échec : arrêt à la première erreur, rien n'a été gardé."
+    notify_telegram "Restore KO depuis ${RESTORE_FILE}" "🔴"
+    exit 1
+  fi
 
   rm -f "${BACKUP_DIR}/restore.sql"
   echo "✅ Restore terminé. Vérifier les données critiques."

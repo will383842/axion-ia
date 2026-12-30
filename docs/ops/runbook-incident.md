@@ -163,29 +163,70 @@ docker exec axion-ia-postgres-prod psql -U axion_ia -d axion_ia_prod -c "REINDEX
 
 ### 4.2 Restore depuis backup chiffré
 
+On ne restaure **jamais par-dessus** la base en service : on restaure dans une base **neuve et vide**,
+on vérifie, puis on échange les noms en **gardant** l'ancienne base. La restauration s'arrête à la
+première erreur et n'écrit alors rien (`ON_ERROR_STOP=1`, une seule transaction).
+
+**Avant de commencer** : la machine qui lance le script doit joindre le serveur PostgreSQL et avoir un
+client `psql` de **même version majeure que le serveur**. Les variables `BACKUP_ENCRYPTION_PASSPHRASE`,
+`HETZNER_STORAGE_USER` et `HETZNER_STORAGE_HOST` doivent être exportées. Lancer les blocs un par un,
+dans le même terminal, et **s'arrêter à la première commande en échec**.
+
 ```bash
-# 1. Stop app + worker (database doit être idle)
+# 0. Les valeurs de la panne (à remplacer entre les chevrons)
+PG='<conteneur postgres>'          # compose : voir container_name du service postgres
+PGU='<utilisateur postgres>'
+BASE_PROD='<base en service>'
+BASE_NEUVE='<base neuve, ex. restauration_AAAAMMJJ>'
+BASE_GARDEE='<nom donné à l ancienne base, ex. avant_restauration_AAAAMMJJ>'
+
+# 1. Versions du client et du serveur : le numéro majeur doit être le même
+psql --version
+docker exec -i "$PG" psql -U "$PGU" -d postgres -Atc 'SHOW server_version'
+
+# 2. Stop app + worker (la base ne doit plus recevoir d'écritures)
 docker compose -f /var/www/axion-ia/axionia/docker/docker-compose.production.yml stop app worker
 
-# 2. Lister backups disponibles sur Hetzner Storage Box
+# 3. Choisir la sauvegarde (dossiers daily/, weekly/, monthly/)
 ssh "${HETZNER_STORAGE_USER}@${HETZNER_STORAGE_HOST}" "ls -lh /backups/postgres/daily/ | tail -10"
 
-# 3. Restaurer le backup le plus récent (ou un ciblé)
-#    ⚠️ Écrit dans la base de DATABASE_URL. La copie ne vide rien : la base visée doit être VIDE.
-#    psql continue après une erreur et le script annonce quand même « terminé » : lire la sortie.
-bash /var/www/axion-ia/axionia/scripts/backup-postgres.sh \
-  --restore axion-ia-pg-daily-<DATE>-<HOST>.sql.gz.enc
+# 4. Créer la base neuve et vide
+docker exec -i "$PG" psql -U "$PGU" -d postgres -v ON_ERROR_STOP=1 \
+  -c "CREATE DATABASE \"$BASE_NEUVE\" TEMPLATE template0;"
 
-# 4. Re-run FTS migration (raw SQL pas dans le dump Prisma)
-docker exec -T axion-ia-postgres-prod psql -U axion_ia -d axion_ia_prod \
+# 5. Restaurer DANS LA BASE NEUVE (adresse saisie sans l'écrire dans l'historique du terminal)
+read -rsp 'Adresse de la base NEUVE (postgresql://<utilisateur>:<mot de passe>@<hôte>:<port>/<base neuve>) : ' URL_NEUVE; echo
+DATABASE_URL="$URL_NEUVE" bash /var/www/axion-ia/axionia/scripts/backup-postgres.sh \
+  --restore axion-ia-pg-daily-<AAAAMMJJ>-<HHMMSS>-<hôte>.sql.gz.enc
+#    Continuer SEULEMENT si le script finit par « Restore terminé ».
+
+# 6. Index de recherche (sans effet s'ils sont déjà dans la sauvegarde)
+docker exec -i "$PG" psql -U "$PGU" -d "$BASE_NEUVE" \
   < /var/www/axion-ia/axionia/prisma/migrations_fts/0002_fts_setup.sql
 
-# 5. Restart app + worker
+# 7. Vérifier : nombre de tables, puis quelques comptages (un zéro inattendu = ne pas basculer)
+docker exec -i "$PG" psql -U "$PGU" -d "$BASE_NEUVE" -v ON_ERROR_STOP=1 \
+  -c "SELECT count(*) AS tables FROM information_schema.tables WHERE table_schema = 'public';" \
+  -c "SELECT (SELECT count(*) FROM articles) AS articles,
+             (SELECT count(*) FROM submissions) AS demandes,
+             (SELECT count(*) FROM admin_users) AS comptes_console,
+             (SELECT max(created_at) FROM articles) AS dernier_article;"
+
+# 8. Basculer par renommage, en GARDANT l'ancienne base (les deux renommages ou aucun)
+docker exec -i "$PG" psql -U "$PGU" -d postgres -v ON_ERROR_STOP=1 --single-transaction \
+  -c "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname IN ('$BASE_PROD', '$BASE_NEUVE') AND pid <> pg_backend_pid();" \
+  -c "ALTER DATABASE \"$BASE_PROD\" RENAME TO \"$BASE_GARDEE\";" \
+  -c "ALTER DATABASE \"$BASE_NEUVE\" RENAME TO \"$BASE_PROD\";"
+
+# 9. Restart app + worker
 docker compose -f /var/www/axion-ia/axionia/docker/docker-compose.production.yml up -d app worker
 
-# 6. Vérifier healthz + login admin
+# 10. Vérifier healthz + login admin
 curl -fsS https://axion-ia.com/api/healthz | jq .
 ```
+
+Retour arrière : arrêter app + worker, puis échanger de nouveau les noms. Ne supprimer l'ancienne base
+(`$BASE_GARDEE`) qu'après plusieurs jours sans anomalie, sur décision explicite.
 
 ### 4.3 RGPD obligation
 
