@@ -277,6 +277,16 @@ describe("Y36 : finitions de la reprise de saisie", () => {
     },
   );
 
+  it("depuis un lien à jeton, le retour au calendrier garde le jeton", async () => {
+    await refuserPrive("apporteur");
+    const { container } = render(await pageDe(B, "apporteur", "lien-b"));
+    const retours = [...container.querySelectorAll("a")]
+      .map((a) => a.getAttribute("href") ?? "")
+      .filter((h) => h.includes("/appel/apporteur"));
+    expect(retours.length).toBeGreaterThan(0);
+    for (const h of retours) expect(h).toContain("j=lien-b");
+  });
+
   it("rendez-vous pris au mauvais format : la saisie est effacée", async () => {
     await refuser("creneau_pris");
     expect(etat.cookies.size).toBe(1);

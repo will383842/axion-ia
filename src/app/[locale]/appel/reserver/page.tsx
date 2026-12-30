@@ -145,7 +145,14 @@ export default async function ReserverPage({ params, searchParams }: Props) {
   const suivi = lireSuiviArrivee(sp);
   // Le calendrier DU BON TYPE : l'adresse historique pour les deux types publics,
   // la leur pour l'échange apporteur et le salon (`lienDuCalendrier`).
-  const calendrier = lienDuCalendrier(locale, choix, depuis, suivi);
+  // Le jeton d'un lien personnel suit le retour au calendrier : sans lui, le créneau suivant reprendrait
+  // la saisie laissée par un autre lien.
+  const lienAJeton =
+    choix !== "projet" && choix !== "diagnostic" && sp[PARAM_JETON_VSL] !== undefined;
+  const retourNu = lienDuCalendrier(locale, choix, depuis, suivi);
+  const calendrier = lienAJeton
+    ? `${retourNu}${retourNu.includes("?") ? "&" : "?"}${PARAM_JETON_VSL}=${encodeURIComponent(sp[PARAM_JETON_VSL] ?? "")}`
+    : retourNu;
 
   // Le drapeau d'abord : tant qu'il est éteint, cette route n'existe pas pour
   // le visiteur, et les créneaux continuent de pointer vers Calendly.
@@ -189,8 +196,6 @@ export default async function ReserverPage({ params, searchParams }: Props) {
 
   // Un lien à jeton (formateur, apporteur, tour) ne reçoit jamais la saisie laissée par un autre : son
   // préremplissage l'emporte. Après un refus, l'adresse ne porte plus le jeton : la reprise revient.
-  const lienAJeton =
-    choix !== "projet" && choix !== "diagnostic" && sp[PARAM_JETON_VSL] !== undefined;
   const reprise = lienAJeton ? null : await lireLaRepriseDuCreneau(debutBrut, choix);
   // Un refus à montrer. Dessin 2027 : le message n'est pas en haut de page, on l'amène à l'écran ; la clé
   // neuve rejoue le geste à CHAQUE refus (sans elle, le second refus ne bougeait plus rien).
