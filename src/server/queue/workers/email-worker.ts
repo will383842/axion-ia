@@ -55,8 +55,10 @@ import {
   noterTentativeEchouee,
   noterIssueInconnue,
 } from "@/server/email/email-log";
-import { NOMS_ESPACE_CLIENT } from "@/lib/email/templates/espace-client-noms";
-import { cloreTacheEspaceClientBloquee } from "@/server/email/tache-espace-client-bloquee";
+import {
+  cloreTacheEspaceClientBloquee,
+  estGabaritDAccesEspace,
+} from "@/server/email/tache-espace-client-bloquee";
 import { motifIssueDouteuse } from "@/server/email/motif-issue-inconnue";
 import {
   effacerEnvoiCommence,
@@ -1034,7 +1036,7 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
     if (job && err.message === MESSAGE_BLOCAGE_BULLMQ) {
       void cloreTacheEspaceClientBloquee({ id: job.id, gabarit: job.data.template });
       // Autres gabarits : si une transmission avait commencé, la ligne dit son issue.
-      const idTrace = NOMS_ESPACE_CLIENT.includes(job.data.template) ? null : idTraceEnvoi(job);
+      const idTrace = estGabaritDAccesEspace(job.data.template) ? null : idTraceEnvoi(job);
       if (idTrace) {
         solderEnvoiInterrompu(job, idTrace)
           .then(async (issue) => {
