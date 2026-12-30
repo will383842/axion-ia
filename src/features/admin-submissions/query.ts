@@ -223,14 +223,27 @@ export function normalizeSearch(search: string | undefined): string | null {
  * filtré par nom ramenait toute la boîte.
  */
 export function matchSubmissionSearch(
-  row: { contactEmail: string | null; contactName: string | null; companyName: string | null },
+  row: {
+    contactEmail: string | null;
+    contactName: string | null;
+    companyName: string | null;
+    contactPhone: string | null;
+  },
   terme: string,
 ): boolean {
   return (
     (row.contactEmail ?? "").toLowerCase().includes(terme) ||
     (row.contactName ?? "").toLowerCase().includes(terme) ||
-    (row.companyName ?? "").toLowerCase().includes(terme)
+    (row.companyName ?? "").toLowerCase().includes(terme) ||
+    memeTelephone(row.contactPhone, terme)
   );
+}
+
+/** `06 39 98`, `+33 6 39 98` et `0033639…` trouvent le même numéro ; au moins quatre chiffres. */
+function memeTelephone(telephone: string | null, terme: string): boolean {
+  if (!telephone || !/^[+\d\s().-]+$/.test(terme)) return false;
+  const cherche = terme.replace(/\D/g, "").replace(/^0+/, "");
+  return cherche.length >= 4 && telephone.replace(/\D/g, "").includes(cherche);
 }
 
 /**

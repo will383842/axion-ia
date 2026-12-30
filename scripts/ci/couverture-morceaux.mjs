@@ -23,6 +23,10 @@
  * tests MESURÉ par fichier (journaux) ; préparation, collecte et jsdom ESTIMÉS depuis les totaux mesurés de chaque
  * morceau. On reste à 5 morceaux : à 6, une seule CI met 8 tâches en file et déclenche `garde-file-pret.yml`.
  *
+ * 2026-12-30 : durées relevées par fichier dans les rapports blob des runs 52696932759, 52695718548, 52594690542 et
+ * 52589312517 (`durees-depuis-blobs.mjs`). Avant : 3951 / 3512 / 3256 / 3845 / 2638 s de travail ; après : 3440 s
+ * partout (405 fichiers neufs n'avaient qu'une durée présumée).
+ *
  * Usage :
  *   node scripts/ci/couverture-morceaux.mjs <n>            fichiers du morceau n (1 à 5), un par ligne
  *   node scripts/ci/couverture-morceaux.mjs repartir <durees.json>
