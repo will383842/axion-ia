@@ -3297,11 +3297,6 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
       "dates et empreinte d'un jeton, aucune donnée nominative ; aucune session ne peut encore être " +
       "ouverte ; la révocation à l'effacement est livrée avec l'invitation (lot L4).",
   },
-  {
-    modele: "ApporteurVerification",
-    motif:
-      "table créée par migration seule, sans écrivain ; son effacement (numéros vidés, ligne datée et gardée) arrive avec le code qui l'écrit.",
-  },
 ];
 
 // ═════════════════════════════════════════════════════════════════════════════
@@ -4517,6 +4512,16 @@ export async function eraseReseauApporteurForEmail(
         messageRecuId: null,
         majAt: new Date(),
       },
+    });
+  } catch (err) {
+    if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
+  }
+  // Vérifications d'entreprise (article 3.5) : les numéros sont vidés et la ligne datée ; la réponse et la
+  // date restent, sans dire quelle entreprise. Table pas encore migrée (fenêtre app/worker) : rien à vider.
+  try {
+    await prisma.apporteurVerification.updateMany({
+      where: { apporteurId: a.id, effaceeAt: null },
+      data: { siren: null, siret: null, effaceeAt: new Date() },
     });
   } catch (err) {
     if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;

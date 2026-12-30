@@ -1,7 +1,8 @@
 /**
  * Réseau d'apporteurs — « Vérifier une entreprise » : le calcul (V3-01).
  *
- * Trois réponses seulement, jamais la cause ni l'occupant. LECTURE SEULE : rien n'est écrit, rien
+ * Trois réponses seulement, jamais la cause ni l'occupant. LECTURE SEULE : rien n'est écrit ici
+ * (l'appelant enregistre, `verifications-enregistrees.ts`), rien
  * n'est envoyé, le registre public n'est pas consulté (sa durée varie d'une entreprise à l'autre).
  * Mêmes règles que la déclaration et « Bien reçu » : `occupation.ts`, demandes d'appel, file d'attente
  * (premier rang informé ou sur le point de l'être), fenêtre d'une demande venue d'une page, entreprise

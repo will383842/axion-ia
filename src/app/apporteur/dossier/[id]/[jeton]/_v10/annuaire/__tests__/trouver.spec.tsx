@@ -18,6 +18,7 @@ const DOSSIERS = {
   "jeton-b": { id: "b2", statut: "signe", prenom: "Billie", adresse: null },
   "jeton-attente": { id: "c3", statut: "dossier_en_cours", prenom: "Cam", adresse: null },
   "jeton-restreint": { id: "d4", statut: "signe", restreint: true, prenom: "Dom", adresse: null },
+  "jeton-ancien": { id: "e5", statut: "signe", prenom: "Eli", adresse: null },
 } as Record<string, { id: string }>;
 const lien = (id: string, jeton: string) => (DOSSIERS[jeton]?.id === id ? DOSSIERS[jeton] : null);
 
@@ -44,6 +45,10 @@ vi.mock("@/features/apporteurs-reseau/donnees", () => ({
 }));
 vi.mock("@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil", () => ({
   lireDossierOuAccueil: async (id: string, jeton: string) => lien(id, jeton),
+}));
+// Contrat en vigueur : seul « contrat ancien » (d'avant la 2.13) n'ouvre pas l'annuaire.
+vi.mock("@/features/apporteurs-reseau/contrat-en-vigueur-parmi", () => ({
+  contratEnVigueurParmi: async (id: string) => id !== "e5",
 }));
 vi.mock("@/features/apporteurs-reseau/annuaire/lecture", () => ({
   rechercherEntreprises: h.rechercher,
@@ -128,6 +133,7 @@ describe("accès", () => {
     [null, "a1", "jeton-b"],
     [null, "c3", "jeton-attente"],
     [null, "d4", "jeton-restreint"],
+    [null, "e5", "jeton-ancien"],
   ])("refus neutre (%s éteint, %s, %s) : ni écran, ni cookie, ni lecture", async (r, id, jeton) => {
     if (r) vi.stubEnv(r, "");
     h.cookies.set(COOKIE_RECHERCHE, ecrireRecherche({ departement: "69", texte: "", page: 1 }));

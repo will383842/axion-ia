@@ -35,7 +35,7 @@ export default async function TrouverPage({
 }) {
   const { id, jeton } = await params;
   if (!annuaireActif()) notFound();
-  const dossier = accesAnnuaire(await lireDossierOuAccueil(id, jeton));
+  const dossier = await accesAnnuaire(await lireDossierOuAccueil(id, jeton));
   const bocal = await cookies();
   const lu = await searchParams;
   const fiche = lu?.vue === "fiche";

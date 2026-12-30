@@ -382,11 +382,6 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
       "adresse ni IP) : rendu avec vos accès, sans l'identifiant de la personne qui a fait le geste. " +
       "L'espace n'est pas ouvert, aucun accès n'est donné à ce jour.",
   },
-  {
-    modele: "ApporteurVerification",
-    motif:
-      "table créée par migration seule, sans écrivain ; son export arrive avec le code qui l'écrit.",
-  },
 ];
 
 /** M-CH1 : tables pas encore en service, hors notice. Les retirer d'ici avec leur export. */
@@ -404,8 +399,6 @@ const MODELES_CHALLENGES_HORS_NOTICE: ReadonlyArray<string> = [
   "EspaceClientLien",
   "EspaceClientSession",
   "EspaceClientJournal",
-  // Vérifications d'entreprise des apporteurs : à retirer d'ici avec leur export.
-  "ApporteurVerification",
 ];
 
 /** Le texte de la notice, pour `notice.excludedTables` de l'export. */

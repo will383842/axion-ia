@@ -7,6 +7,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
   statut: "signe",
+  ouvert: true,
+  ecrire: vi.fn(async (..._a: unknown[]) => undefined),
   lectures: vi.fn(),
   calcul: vi.fn(async (..._a: unknown[]) => "disponible" as string),
   zsets: new Map<string, Map<string, number>>(),
@@ -34,6 +36,8 @@ vi.mock("../../verifier-disponibilite", () => ({
   aDureeFixe: h.duree,
   verifierDisponibilite: h.calcul,
 }));
+vi.mock("../../verifications-enregistrees", () => ({ enregistrerDisponiblesMontres: h.ecrire }));
+vi.mock("../ouverture", () => ({ annuaireOuvertPour: async () => h.ouvert }));
 vi.mock("@/lib/rate-limit", () => ({
   checkRateLimit: async (cle: string, c: { limit: number; surPanne?: string }) => {
     h.debits.push({ cle, ...c });
@@ -113,6 +117,8 @@ let crm = repondre(200, RESULTAT);
 
 beforeEach(() => {
   h.statut = "signe";
+  h.ouvert = true;
+  h.ecrire.mockReset().mockResolvedValue(undefined);
   h.panneMemoire = false;
   h.debit = { allowed: true, panne: false };
   h.zsets.clear();
@@ -320,6 +326,34 @@ describe("réponse", () => {
     h.statut = "resilie";
     expect(await rechercherEntreprises("a", demande)).toEqual({ etat: "indisponible" });
     expect(crm).not.toHaveBeenCalled();
+  });
+});
+
+describe("article 3.5 : « disponible » est enregistré", () => {
+  it("recherche et fiche : les établissements montrés « disponible », eux seuls", async () => {
+    await rechercherEntreprises("a", demande);
+    crm = repondre(200, { ...FICHE, siren: SIRET.slice(0, 9), siret: SIRET });
+    await lireFicheEntreprise("a", SIRET);
+    expect(h.ecrire.mock.calls).toEqual([
+      ["a", ["10000000900017"]],
+      ["a", [SIRET]],
+    ]);
+    h.calcul.mockResolvedValue("non_disponible");
+    await rechercherEntreprises("b", demande);
+    expect(h.ecrire).toHaveBeenLastCalledWith("b", []);
+  });
+
+  it("écriture en échec : rien n'est montré", async () => {
+    h.ecrire.mockRejectedValue(new Error("base"));
+    expect(await rechercherEntreprises("a", demande)).toEqual({ etat: "indisponible" });
+    expect(await lireFicheEntreprise("a", SIRET)).toEqual({ etat: "indisponible" });
+  });
+
+  it("contrat qui n'ouvre pas l'annuaire : ni CRM, ni écriture", async () => {
+    h.ouvert = false;
+    expect(await rechercherEntreprises("a", demande)).toEqual({ etat: "indisponible" });
+    expect(crm).not.toHaveBeenCalled();
+    expect(h.ecrire).not.toHaveBeenCalled();
   });
 });
 

@@ -18,6 +18,16 @@ quatre derniers caractères gardés comme preuve du compte payé).
 | Mêmes données — dossier jamais contresigné et inactif                                                                                                   | 24 mois sans activité                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `DUREE_INACTIF_MOIS`        | aligné sur la règle « 2 ans » des candidatures |
 | Pièces (identité, Kbis, RIB, autres) gardées après vérification, remplacement (l'ancienne version est conservée) et refus : décision du 03/12/2026      | Aucune mise à l'écart automatique à durée (éteinte par décision du 03/12/2026). Seuls le droit à l'effacement, sur demande (intention : traitée à la main après décision de Will, dans les limites des obligations légales, pièces mises à l'écart ; circuit non codé, rien n'est promis), et la mise à l'écart d'un dossier non contresigné, à la demande de la personne, les neutralisent. Toutes les pièces : conservées chiffrées pendant la durée nécessaire à la relation et aux obligations légales et comptables d'Axion IA (aucune durée chiffrée promise) | —                           | décision du 03/12/2026                         |
 
+## Vérifications d'entreprise (article 3.5 du contrat)
+
+« Vérifier une entreprise » (toute réponse) et « Trouver des entreprises » (réponse « Disponible ») écrivent une ligne dans `apporteur_verifications` : l'apporteur, le SIREN et le SIRET, la réponse, la date, l'écran. Aucun nom de personne, aucune adresse.
+
+- **Pourquoi** : pendant les 30 jours qui suivent une vérification, la Société ne démarche pas l'entreprise et ne la prend pas en charge. La ligne en est la preuve.
+- **Durée proposée, à valider avant l'allumage** : 5 ans après la vérification (C. com. L.110-4, C. civ. 2224). L'effet dure 30 jours ; le reste ne sert qu'à répondre à une contestation.
+- **Aucune mise à l'écart automatique**, comme pour le reste du dossier (décision du 03/12/2026).
+- **À la demande de la personne** : l'export rend ses lignes ; l'effacement vide les deux numéros et date la ligne, sans la supprimer.
+- **Avant d'allumer** : dire cette donnée et sa durée dans la notice de confidentialité (`src/content/legal.ts`).
+
 ## Garde-fous
 
 - **Aucune mise à l'écart** si de l'argent est en jeu (commission ni versée ni annulée), si un litige est ouvert, ou si un changement de compte est en cours.

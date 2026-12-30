@@ -80,7 +80,7 @@ async function semer(nom: string): Promise<string> {
       statut: "signe",
       signeParApporteurAt: new Date(),
       signeParSocieteAt: new Date(),
-      signatureApporteur: { version: "2.6", nom },
+      signatureApporteur: { version: "2.13", nom },
     },
     select: { id: true },
   });
