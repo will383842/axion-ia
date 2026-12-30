@@ -23,6 +23,7 @@ const {
   redisExpireMock,
   cgUpdateMock,
   rqUpdateMock,
+  jobFindMock,
   planAllumeMock,
   revalidateMock,
   etatLecture,
@@ -47,6 +48,7 @@ const {
     redisExpireMock: vi.fn().mockResolvedValue(1),
     cgUpdateMock: vi.fn().mockResolvedValue(undefined),
     rqUpdateMock: vi.fn().mockResolvedValue(undefined),
+    jobFindMock: vi.fn(),
     planAllumeMock: vi.fn().mockResolvedValue(true),
     revalidateMock: vi.fn().mockResolvedValue({ ok: true }),
     etatLecture: { impossible: false },
@@ -71,6 +73,8 @@ vi.mock("bullmq", () => ({
   Worker: workerCtorMock,
   Queue: queueCtorMock,
   DelayedError: MockDelayedError,
+  // Lue par le client du vérificateur (question fermée), chargé à la demande.
+  UnrecoverableError: class extends Error {},
 }));
 
 vi.mock("@/lib/prisma", () => ({
@@ -79,6 +83,7 @@ vi.mock("@/lib/prisma", () => ({
     reviewQueue: { findUnique: reviewFindMock, update: rqUpdateMock },
     contentGenJob: {
       update: cgUpdateMock,
+      findUnique: jobFindMock,
       // Retenue conditionnelle au statut lu à l'entrée : rejouée vers `cgUpdateMock`, count 1.
       updateMany: async (a: { where: { id: string }; data: unknown }) => {
         await cgUpdateMock({ where: { id: a.where.id }, data: a.data });
@@ -830,6 +835,8 @@ describe("content-publish-worker — article approuvé automatiquement, pas enco
   });
   const PORTE_OK = verdict([{ id: "B01", statut: "ok" }]);
   const porteMock = vi.fn();
+  /** La question fermée au vérificateur : par défaut « il ne reste rien ». */
+  const questionMock = vi.fn();
   const codes = () =>
     cgUpdateMock.mock.calls.map(
       (c) => (c[0] as { data: { errorMessage?: string } }).data.errorMessage,
@@ -846,6 +853,8 @@ describe("content-publish-worker — article approuvé automatiquement, pas enco
     readonly chaine?: Record<string, unknown>;
     readonly politiques?: Record<string, unknown>;
     readonly porte?: unknown;
+    /** Sortie déjà écrite sur le job par une tentative précédente. */
+    readonly memoire?: Record<string, unknown> | undefined;
   }
   /** Joue la publication ; rend vrai si l'article a atteint la porte sans être gardé ensuite. */
   async function publier(cas: Cas): Promise<boolean> {
@@ -858,6 +867,9 @@ describe("content-publish-worker — article approuvé automatiquement, pas enco
       bodyHtml: cas.html ?? "<p>Commencez par une seule tâche.</p>",
       factCheckClaudePasse: true,
       ...(cas.chaine ? { chaine: cas.chaine } : {}),
+      ...(cas.memoire
+        ? { questionFinaleSansRelecture: cas.memoire["questionFinaleSansRelecture"] }
+        : {}),
     } as never;
     reviewFindMock.mockResolvedValue(r);
     readConfigMock.mockImplementation(async (k: string, def: unknown) =>
@@ -871,7 +883,16 @@ describe("content-publish-worker — article approuvé automatiquement, pas enco
     vi.doMock("@/server/content-gen/porte-qualite-point-final-io", () => ({
       appliquerPointFinalPorte: porteMock,
     }));
+    vi.doMock("@/server/content-gen/fact-check/verificateur-deux-phases", async (original) => ({
+      ...(await original<
+        typeof import("@/server/content-gen/fact-check/verificateur-deux-phases")
+      >()),
+      poserQuestionAuVerificateur: questionMock,
+    }));
     // La suite de la publication n'est pas simulée : elle peut lever, ce n'est pas le sujet.
+    vi.doMock("@/server/content-gen/publication/adresse-prise", () => ({
+      adresseEstPrise: vi.fn().mockResolvedValue(false),
+    }));
     await (await getProcessor())(JOB).catch(() => undefined);
     const garde = cgUpdateMock.mock.calls.some(
       (c) => (c[0] as { data: { status?: string } }).data.status === "needs_review",
@@ -890,11 +911,87 @@ describe("content-publish-worker — article approuvé automatiquement, pas enco
     planAllumeMock.mockResolvedValue(true);
     process.env.MAX_PUBLISH_PER_DAY = "30";
     Object.assign(process.env, ENV_AUTO);
+    questionMock.mockReset();
+    questionMock.mockResolvedValue('{"reste": false}');
   });
   afterEach(() => {
     vi.useRealTimers();
     vi.doUnmock("@/server/content-gen/porte-qualite-point-final-io");
+    vi.doUnmock("@/server/content-gen/fact-check/verificateur-deux-phases");
+    vi.doUnmock("@/server/content-gen/publication/adresse-prise");
     for (const k of Object.keys(ENV_AUTO)) delete process.env[k];
+  });
+
+  describe("question fermée au vérificateur avant une publication sans relecture", () => {
+    it("« il ne reste rien » : l'article part, question posée une fois sur le texte entier", async () => {
+      const html = "<p>Commencez par une seule tâche, puis mesurez.</p>";
+      expect(await publier({ html })).toBe(true);
+      expect(questionMock).toHaveBeenCalledTimes(1);
+      const demande = questionMock.mock.calls[0]![0] as { user: string; jobId: string };
+      expect(demande.jobId).toBe("cg-1");
+      expect(demande.user).toContain("Titre");
+      expect(demande.user).toContain("Commencez par une seule tâche");
+    });
+
+    it.each([
+      ["oui", '{"reste": true, "phrases": ["Une phrase douteuse."]}', "Une phrase douteuse."],
+      ["absente", "", "illisible"],
+      ["illisible", "Je ne vois rien de gênant.", "illisible"],
+      ["« non » suivi d'une phrase", '{"reste": false, "phrases": ["x"]}', "illisible"],
+    ])("réponse %s : gardé à relire, avec le motif", async (_n, reponse, attendu) => {
+      questionMock.mockResolvedValue(reponse);
+      expect(await publier({})).toBe(false);
+      expect(codes()).toEqual(["question_finale"]);
+      expect(notes()).toContain(attendu);
+    });
+
+    it.each(["plafond_appel : appel refusé avant dépense", "API Anthropic : HTTP 529"])(
+      "vérificateur en erreur ou plafond atteint (%s) : gardé à relire",
+      async (message) => {
+        questionMock.mockRejectedValue(new Error(message));
+        expect(await publier({})).toBe(false);
+        expect(codes()).toEqual(["question_finale"]);
+        expect(notes()).toContain(message);
+      },
+    );
+
+    it.each([
+      ["relecture obligatoire (réglages d'aujourd'hui)", {}],
+      ["relecture remise", { politiques: { ...LEVEE, publicationSansRelectureAutorisee: false } }],
+    ])("%s : aucun appel", async (_n, cas) => {
+      await publier({ politiques: {}, ...cas });
+      expect(questionMock).not.toHaveBeenCalled();
+    });
+
+    it("approuvé par une personne : aucun appel, rien ne bloque", async () => {
+      questionMock.mockResolvedValue('{"reste": true}');
+      expect(await publier({ par: "will" })).toBe(true);
+      expect(questionMock).not.toHaveBeenCalled();
+    });
+
+    it("verdict gardé sur le job : le même texte n'est pas repayé, un autre texte l'est", async () => {
+      questionMock.mockResolvedValue('{"reste": true, "phrases": ["p"]}');
+      const sortie = () => ({
+        title: "Titre",
+        slug: "titre",
+        body: "x",
+        bodyHtml: "<p>Commencez par une seule tâche.</p>",
+        factCheckClaudePasse: true,
+      });
+      jobFindMock.mockResolvedValue({ outputJsonRaw: sortie() });
+      expect(await publier({})).toBe(false);
+      const ecrit = cgUpdateMock.mock.calls
+        .map((c) => (c[0] as { data: { outputJsonRaw?: Record<string, unknown> } }).data)
+        .find((d) => d.outputJsonRaw)?.outputJsonRaw;
+      expect(ecrit?.["questionFinaleSansRelecture"]).toMatchObject({ reste: true });
+      questionMock.mockClear();
+      expect(await publier({ memoire: ecrit })).toBe(false);
+      expect(questionMock).not.toHaveBeenCalled();
+      expect(codes()).toContain("question_finale");
+      expect(await publier({ memoire: ecrit, html: "<p>Un autre texte.</p>" })).toBe(false);
+      expect(questionMock).toHaveBeenCalledTimes(1);
+      jobFindMock.mockReset();
+    });
   });
 
   describe("relecture remise dans la console (défaut 6)", () => {

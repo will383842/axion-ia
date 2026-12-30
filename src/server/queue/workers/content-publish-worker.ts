@@ -2183,6 +2183,46 @@ async function executePublishPipeline(
   // lieu d'annoncer une publication tier-2/noindex qui n'existe pas.
   // C2 (2026-11) : seul un contenu relu par un humain naît indexable ; un contenu non relu
   // (possible uniquement en retour arrière explicite) naît `noindex,follow`.
+  // Dernier filet SANS relecture humaine (on n'arrive ici sans `reviewedBy` que relecture levée dans
+  // la console) : question fermée au vérificateur sur le texte entier. Posée après toutes les autres
+  // gardes, pour ne payer que ce qui partirait. Une personne qui approuve n'est jamais retenue.
+  if (!review.reviewedBy) {
+    // Import différé : le client du vérificateur (et ses dépendances) n'est chargé qu'ici.
+    const { retenueParQuestionFinale } =
+      await import("@/server/content-gen/quality/question-finale-io");
+    const motif = await retenueParQuestionFinale({
+      jobId: cgJob.id,
+      contentType: cgJob.contentType,
+      output,
+      inputPayload: cgJob.inputPayload,
+      textesFinaux: [title, metaTitle, metaDescription, directAnswer ?? "", bodyHtml],
+    });
+    if (motif) {
+      await logStepError(cgJob.id, "validation", `Publication refusée : ${motif}`, {
+        question_finale: true,
+      });
+      if (
+        !(await retenirJobSiInchange(cgJob, reviewQueueId, {
+          status: "needs_review",
+          errorMessage: "question_finale",
+        }))
+      )
+        return;
+      await prisma.reviewQueue.update({
+        where: { id: reviewQueueId },
+        data: {
+          status: "pending",
+          reviewNotes: [review.reviewNotes?.slice(0, 500), motif]
+            .filter(Boolean)
+            .join("\n")
+            .slice(0, 2000),
+        },
+      });
+      rafraichirPastillesConsole();
+      return;
+    }
+  }
+
   const indexationTier = tierNaissancePublication({
     reviewedBy: review.reviewedBy,
     doubleConditionPlan365Verifiee: doubleConditionVerifiee,

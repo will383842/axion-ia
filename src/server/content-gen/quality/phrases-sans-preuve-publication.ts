@@ -30,7 +30,7 @@ const LIBELLE: Readonly<Record<GenrePhraseSansPreuve, string>> = {
 const PHRASES_CITEES = 3;
 
 /** Texte de la dépêche : pour une actualité seulement. */
-function texteDepeche(e: EntreePhrasesSansPreuve): string {
+export function texteDepeche(e: EntreePhrasesSansPreuve): string {
   if (e.contentType !== "blog_from_rss") return "";
   if (typeof e.inputPayload !== "object" || e.inputPayload === null) return "";
   const p = e.inputPayload as Record<string, unknown>;
