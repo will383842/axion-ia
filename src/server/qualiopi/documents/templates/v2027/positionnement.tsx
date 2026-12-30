@@ -193,7 +193,7 @@ export function PositionnementPdf({
           <CheckOption label="TPE (1–10 personnes)" />
           <CheckOption label="PME (11–250 personnes)" />
           <CheckOption label="ETI (251–4 999 personnes)" />
-          <CheckOption label="Grande entreprise (≥ 5 000 personnes)" />
+          <CheckOption label="Grande entreprise (au moins 5 000 personnes)" />
 
           <View style={{ marginTop: 8 }}>
             <FreeTextField label="Contraintes spécifiques à signaler (handicap, aménagement, autre)" />

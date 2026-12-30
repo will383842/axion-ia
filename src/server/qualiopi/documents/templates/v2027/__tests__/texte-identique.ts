@@ -42,6 +42,16 @@ export function teteCommeAvant(texte: string): string {
   return texte.split(SLOGAN_AXION_COURT).join("Organisme de formation");
 }
 
+/** REFONTE-480 : « ≥ » manque aux polices ; ces deux libellés, et eux seuls, disent « au moins ». */
+const AU_MOINS: ReadonlyArray<readonly [string, string]> = [
+  ["(au moins 5 Mbit/s recommandé)", "(≥ 5 Mbit/s recommandé)"],
+  ["(au moins 5 000 personnes)", "(≥ 5 000 personnes)"],
+];
+
+export function signeCommeAvant(texte: string): string {
+  return AU_MOINS.reduce((t, [neuf, ancien]) => t.split(neuf).join(ancien), texte);
+}
+
 export function sansEcartsPermis(texte: string): string {
   let sortie = texte;
   for (const { motif } of ECARTS_PERMIS) sortie = sortie.replace(motif, " ");
@@ -61,7 +71,7 @@ export function comparerTexteIdentique(
   nouveau: React.ReactNode,
 ): ResultatComparaison {
   const a = sansEcartsPermis(collectPdfTextNormalized(ancien));
-  const brut = sansEcartsPermis(collectPdfTextNormalized(nouveau));
+  const brut = signeCommeAvant(sansEcartsPermis(collectPdfTextNormalized(nouveau)));
   // L'échange ne vaut que si la pièce actuelle ne porte pas déjà le slogan (devis, factures).
   const n = a.includes(SLOGAN_AXION_COURT) ? brut : teteCommeAvant(brut);
   if (a === n) return { identique: true, ancien: a, nouveau: n, premiereDifference: null };
