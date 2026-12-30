@@ -418,7 +418,7 @@ export function ParrainEtNote({
     <div className="flex flex-col gap-[var(--space-admin-3)]">
       <label className="flex flex-col gap-[var(--space-admin-1)]">
         <span className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
-          Parrain (10 % de ses commissions pendant 6 mois)
+          Parrain (10 % sur ses commandes signées dans les 6 mois)
         </span>
         <div className="flex flex-wrap gap-[var(--space-admin-2)]">
           <select

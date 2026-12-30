@@ -308,7 +308,7 @@ export default async function RoiPage({ params, searchParams }: Props) {
           id: "que-contient-rapport",
           question: "Que contient le rapport final ?",
           answer:
-            "Le temps et l'argent récupérables sur l'année avec leur fourchette, vos cinq premières tâches à automatiser avec pour chacune le volume constaté, le gain annuel et le délai de mise en œuvre, une feuille de route en trois vagues, la ventilation du gain par fonction, et ce qui ne s'automatise pas chez vous. Le rapport a une adresse permanente : vous pouvez le transmettre à votre associé ou à votre expert-comptable.",
+            "Le temps et l'argent récupérables sur l'année avec leur fourchette, vos cinq premières tâches à automatiser avec pour chacune le volume constaté, le gain annuel et le délai de mise en œuvre, une feuille de route en trois vagues, la ventilation du gain par fonction, et ce qui ne s'automatise pas dans votre entreprise. Le rapport a une adresse permanente : vous pouvez le transmettre à votre associé ou à votre expert-comptable.",
         },
         {
           id: "donnees-collectees",

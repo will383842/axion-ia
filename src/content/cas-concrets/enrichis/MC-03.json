@@ -6,7 +6,7 @@
   "reponse_directe": "Oui, l'IA peut suivre les pièces en stock entre garages d'une même entreprise dans une liste commune, tenue d'après les factures. Axion-IA.com met en place ce stock commun avec les TPE et les PME, et les transferts restent à confirmer.",
   "definition": "Partager les pièces en stock entre garages, c'est permettre à chaque atelier de voir, avant d'acheter, ce que les autres sites ont déjà en rayon et peuvent céder.",
   "intertitres": {
-    "gain": "Regarder chez vous avant d'acheter",
+    "gain": "Regarder en interne avant d'acheter",
     "demonstration": "Trois besoins, trois réponses différentes",
     "situation": "La même pièce, à vingt minutes",
     "moyen": "Des factures au stock commun",

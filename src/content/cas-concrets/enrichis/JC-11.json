@@ -53,7 +53,7 @@
   "questions_longues": [
     {
       "question": "L'IA calcule-t-elle l'échéance d'un acte ?",
-      "reponse": "Non, l'IA ne calcule pas l'échéance d'un acte à signifier : elle reprend la date saisie par l'étude. La détermination de cette date reste entièrement chez vous. La liste sert à la garder sous les yeux pendant la préparation, et à placer les dates proches en tête."
+      "reponse": "Non, l'IA ne calcule pas l'échéance d'un acte à signifier : elle reprend la date saisie par l'étude. La détermination de cette date reste entièrement du ressort de votre étude. La liste sert à la garder sous les yeux pendant la préparation, et à placer les dates proches en tête."
     },
     {
       "question": "Comment sont traitées les adresses incomplètes ?",

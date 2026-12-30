@@ -76,7 +76,7 @@ export const TEXTES = {
   },
   liens: {
     titre: "Pour aller plus loin",
-    journee: "La Journée IA : audit et formation IA chez vous",
+    journee: "La Journée IA : audit et formation IA dans votre entreprise",
     diagnostic: "Premier pas gratuit : un échange, sans engagement",
   },
   cta: "Réserver un échange gratuit",
