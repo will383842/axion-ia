@@ -228,6 +228,22 @@ describe("terminerCollaboration", () => {
     }
   });
 
+  it("contrats visés : en attente ou signés en partie, jamais entièrement signés", async () => {
+    await terminerCollaboration(
+      { ...base, motif: "siret_cesse", dateEffet: MAINTENANT },
+      MAINTENANT,
+    );
+    const lecture = appels.find(
+      (a) =>
+        a.modele === "documentGenere" &&
+        a.methode === "findMany" &&
+        (a.args as { where: { type?: unknown } }).where.type === "contrat_sous_traitance",
+    );
+    expect(lecture?.args).toMatchObject({
+      where: { statutSignature: { in: ["en_attente", "partielle"] } },
+    });
+  });
+
   it("avec préavis : la fiche reste active jusqu'à la date d'effet", async () => {
     const r = await terminerCollaboration(
       { ...base, motif: "initiative_axion", dateEffet: new Date("2026-11-12T00:00:00Z") },

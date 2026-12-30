@@ -299,7 +299,11 @@ export async function genererLettreMissionV2(input: {
     lettreAnnuleeId = await prisma.$transaction(async (tx) => {
       await verrouillerPieces(tx, aAnnuler);
       const encore = await tx.documentGenere.findMany({
-        where: { id: { in: aAnnuler }, annuleeAt: null, signatures: { none: { revokedAt: null } } },
+        where: {
+          id: { in: aAnnuler },
+          annuleeAt: null,
+          signatures: { none: { revokedAt: null, partie: "formateur" } },
+        },
         select: { id: true },
       });
       // Sous le verrou, cette liste ne change plus jusqu'à l'écriture.

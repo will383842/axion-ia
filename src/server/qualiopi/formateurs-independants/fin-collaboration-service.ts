@@ -201,8 +201,9 @@ async function cloreDansTransaction(
   if (fermee.count === 0) throw new DejaClose();
 
   // Verrou de TOUTES les pièces visées (contrats et lettres, triées en une fois), AVANT tout jeton.
-  // Les lectures qui suivent voient alors une signature qui était en cours : une pièce signée
-  // reste au registre.
+  // Les lectures qui suivent voient alors une signature qui était en cours : un contrat
+  // ENTIÈREMENT signé reste au registre (signé en partie, il est annulé), comme une lettre qui
+  // porte la signature du formateur.
   const visees = await tx.documentGenere.findMany({
     where: {
       trainerId: c.trainerId,
