@@ -1572,7 +1572,7 @@ describe("documents de projet", () => {
   const INTERNE = "TITRE-INTERNE-DE-L-EQUIPE";
   const avant = (t: Date) => new Date(t.getTime() - 1);
   const ROLES: Role[] = ["responsable", "facturation", "formation_rh", "lecteur"];
-  const ONT_DROIT: Role[] = ["responsable", "formation_rh", "lecteur"];
+  const ONT_DROIT: Role[] = ["responsable", "formation_rh"];
 
   async function projet(
     clientId: string,
@@ -1825,7 +1825,7 @@ describe("documents de projet", () => {
     const p = await projet(autre);
     await session({ clientId: autre, projetId: p });
     const piece = await documentDe(autre, p);
-    const m = await membre(autre, "lecteur");
+    const m = await membre(autre, "formation_rh");
     const ma = await lireMaPrestation(m, `projet-${p}`);
     expect(ma?.pieces.map(cle)).toEqual([cle(piece)]);
     expect(ma?.pieces[0]?.prestation?.libelle).toBe("Formations IA");

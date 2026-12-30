@@ -246,24 +246,27 @@ export function Prestation({
               <div className="card ctc seul">{lienEcrire}</div>
             </Bloc>
           )}
-          <Bloc id="ec-documents" titre="Documents de cette prestation">
-            <div className="card">
-              {documents.length > 0 ? (
-                <ListeCourte documents={documents} />
-              ) : documentsFinaux.length > 0 ? null : (
-                <p className="m">{phraseVide("Aucun document", tronque)}</p>
-              )}
-              {tronque && (documents.length > 0 || documentsFinaux.length > 0) ? (
-                <p className="m">Des documents plus anciens peuvent manquer.</p>
-              ) : null}
-              {remisAutrement ? <p className="m">{PHRASE_REMIS_AUTREMENT}</p> : null}
-              <p className="tous">
-                <a className="lnk" href={cadre.liens.documents}>
-                  Voir tous les documents
-                </a>
-              </p>
-            </div>
-          </Bloc>
+          {/* Le Lecteur n’a droit à aucun document : un bloc « Aucun document » ferait croire qu’ils viendront. */}
+          {cadre.role === "lecteur" ? null : (
+            <Bloc id="ec-documents" titre="Documents de cette prestation">
+              <div className="card">
+                {documents.length > 0 ? (
+                  <ListeCourte documents={documents} />
+                ) : documentsFinaux.length > 0 ? null : (
+                  <p className="m">{phraseVide("Aucun document", tronque)}</p>
+                )}
+                {tronque && (documents.length > 0 || documentsFinaux.length > 0) ? (
+                  <p className="m">Des documents plus anciens peuvent manquer.</p>
+                ) : null}
+                {remisAutrement ? <p className="m">{PHRASE_REMIS_AUTREMENT}</p> : null}
+                <p className="tous">
+                  <a className="lnk" href={cadre.liens.documents}>
+                    Voir tous les documents
+                  </a>
+                </p>
+              </div>
+            </Bloc>
+          )}
         </div>
       </div>
     </ChassisClient>

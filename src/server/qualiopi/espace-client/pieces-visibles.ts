@@ -50,7 +50,7 @@ const DROITS: Readonly<Record<RoleEspaceClient, Readonly<Record<FamillePiece, bo
     devis_factures: false,
     conventions: false,
     certificats: false,
-    documents_projet: true,
+    documents_projet: false,
     agregats: true,
   },
 };

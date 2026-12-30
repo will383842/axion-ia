@@ -20,7 +20,7 @@ const DROITS: Readonly<Record<RoleEspace, string>> = {
     "voit les prestations et, parmi les documents de l’espace, les devis, les factures et les conventions.",
   formation_rh:
     "voit les prestations et, parmi les documents de l’espace, les conventions, les certificats de réalisation et les comptes rendus.",
-  lecteur: "voit les prestations et, parmi les documents de l’espace, les comptes rendus.",
+  lecteur: "voit les prestations, sans aucun document.",
 };
 
 export interface PersonneEspace {

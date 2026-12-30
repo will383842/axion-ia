@@ -473,7 +473,7 @@ describe("documents", () => {
     ["responsable", ["devis", "factures", "conventions", "attestations", "livrables"]],
     ["facturation", ["devis", "factures", "conventions"]],
     ["formation_rh", ["conventions", "attestations", "livrables"]],
-    ["lecteur", ["livrables"]],
+    ["lecteur", []],
   ])("%s : ses familles, et pas une de plus", async (role, familles) => {
     d.session.mockResolvedValue(membre(role));
     const h = await html(Documents as Page);
@@ -490,6 +490,18 @@ describe("documents", () => {
     expect(h).not.toMatch(/CONV-EXEMPLE|INTERDIT|N°/);
     const vide = texte(await html(Documents as Page, { famille: "devis" }));
     expect(vide).toContain("Aucun devis");
+  });
+
+  it("Lecteur : l'écran le dit, et sa prestation n'a pas de bloc « Documents » vide", async () => {
+    d.session.mockResolvedValue(membre("lecteur"));
+    mesPieces([]);
+    expect(texte(await html(Documents as Page))).toContain(
+      "Votre rôle ne donne pas accès aux documents.",
+    );
+    maPrestation({ prestation: prestation(1) });
+    expect(await html(Prestation as Page)).not.toContain("ec-documents");
+    d.session.mockResolvedValue(membre());
+    expect(await html(Prestation as Page)).toContain("ec-documents");
   });
 
   it("famille interdite au rôle : comme une valeur inconnue", async () => {

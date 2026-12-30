@@ -32,7 +32,7 @@ describe("matrice des rôles", () => {
     devis_factures: [true, true, false, false],
     conventions: [true, true, true, false],
     certificats: [true, false, true, false],
-    documents_projet: [true, false, true, true],
+    documents_projet: [true, false, true, false],
     agregats: [true, false, true, true],
   };
 
