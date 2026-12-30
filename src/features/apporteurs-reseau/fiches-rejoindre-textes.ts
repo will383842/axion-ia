@@ -19,9 +19,9 @@ import { JOURNEE_IA_TIER } from "@/content/pricing";
 import { SEUIL_VIGILANCE_CENTS } from "@/lib/vigilance";
 
 import { ECHEANCE_JOURS, OBJECTIF_VIREMENT_JOURS_OUVRES } from "./autofacture-donnees";
-import { departPropose } from "./depart-six-mois";
 import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
 import { RESERVATION_PROVISOIRE_JOURS } from "./regle-attribution";
+import { departPropose } from "./depart-six-mois";
 import {
   FORFAIT_JOURNEE_IA_CENTS,
   PARRAINAGE_BPS,
