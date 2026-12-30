@@ -10,7 +10,12 @@
  * `devis_expire_j7`. « Préparer une relance » (geste manuel) reste permis.
  */
 
-import { finDeJourneeParis, JOUR_MS, minuitParisUtc } from "@/server/qualiopi/devis/date-validite";
+import {
+  finDeJourneeParis,
+  JOUR_MS,
+  minuitParisUtc,
+  devisDansSaValidite,
+} from "@/server/qualiopi/devis/date-validite";
 
 export const ACTION_DELAI_CLIENT_DEMANDE = "qualiopi.devis.delai_client.demande";
 export const ACTION_DELAI_CLIENT_LEVE = "qualiopi.devis.delai_client.leve";
@@ -134,6 +139,6 @@ export function peutDemanderDelai(e: {
     !e.signeParClient &&
     !e.signeDesDeuxParties &&
     !e.repriseParRelance &&
-    e.dateValidite.getTime() >= e.maintenant.getTime()
+    devisDansSaValidite(e.dateValidite, e.maintenant)
   );
 }

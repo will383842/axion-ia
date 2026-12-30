@@ -40,6 +40,7 @@ import {
   finDeJourneeParis,
   lireJourIso,
   minuitParisUtc,
+  devisDansSaValidite,
 } from "@/server/qualiopi/devis/date-validite";
 
 export type ResultatVersementScan =
@@ -326,7 +327,7 @@ export async function verserScanDevisSigneAction(
           dateEcriteParClient: dateEcrite === "" ? null : dateEcrite,
           statutDevisAuVersement: devis.statut,
           dateValidite: devis.dateValidite.toISOString(),
-          validiteDepassee: devis.dateValidite.getTime() < Date.now(),
+          validiteDepassee: !devisDansSaValidite(devis.dateValidite, new Date()),
           dateEcriteApresValidite:
             jourEcrit !== null &&
             finDeJourneeParis(jourEcrit.y, jourEcrit.mo, jourEcrit.d).getTime() >

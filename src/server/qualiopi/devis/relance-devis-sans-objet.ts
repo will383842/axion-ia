@@ -9,6 +9,7 @@
 import type { Prisma } from "../../../../prisma/generated/client";
 import { devisRemisEnMainPropre } from "./canal-emission";
 import { pasSigneParLeClient } from "./pas-signe-par-le-client";
+import { devisDansSaValidite } from "@/server/qualiopi/devis/date-validite";
 
 export const MOTIF_RELANCE_DEVIS_INTROUVABLE = "Devis introuvable : cette relance est sans objet.";
 export const MOTIF_RELANCE_DEVIS_BROUILLON =
@@ -52,7 +53,7 @@ export async function motifRelanceDevisSansObjet(
   // Signé avant périmé : le cron n'expire jamais un devis signé, la vraie raison est la signature.
   const nonSigne = await lecteur.devis.count({ where: { id: devisId, ...pasSigneParLeClient } });
   if (nonSigne === 0) return MOTIF_RELANCE_DEVIS_SIGNE;
-  if (devis.statut === "expire" || devis.dateValidite < maintenant)
+  if (devis.statut === "expire" || !devisDansSaValidite(devis.dateValidite, maintenant))
     return MOTIF_RELANCE_DEVIS_PERIME;
   if (await devisRemisEnMainPropre(lecteur, devisId)) return MOTIF_RELANCE_DEVIS_MAIN_PROPRE;
   return null;

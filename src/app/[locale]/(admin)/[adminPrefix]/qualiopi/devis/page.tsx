@@ -38,6 +38,7 @@ import {
   filtrerDevisParEtat,
   lireFiltreEtatDevis,
 } from "@/server/qualiopi/devis/a-contresigner";
+import { devisDansSaValidite } from "@/server/qualiopi/devis/date-validite";
 
 export const dynamic = "force-dynamic";
 // B6b-1 : avant la certification, le titre n'emploie pas le mot « Qualiopi ».
@@ -210,7 +211,7 @@ export default async function QualiopiDevisPage({ params, searchParams }: PagePr
               {devisAffiches.map((devis) => {
                 const isExpired =
                   devis.statut === "brouillon" || devis.statut === "envoye"
-                    ? devis.dateValidite < new Date()
+                    ? !devisDansSaValidite(devis.dateValidite, new Date())
                     : false;
 
                 return (
