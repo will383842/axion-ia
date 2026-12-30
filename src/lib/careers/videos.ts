@@ -97,3 +97,10 @@ export function tailleLisible(octets: number): string {
     ? `${(octets / (1024 * 1024)).toFixed(octets >= 10 * 1024 * 1024 ? 0 : 1).replace(".", ",")} Mo`
     : `${Math.max(1, Math.round(octets / 1024))} Ko`;
 }
+
+/** Le motif tel que le candidat le lit : sans le nom technique de la signature antivirus. */
+export function motifPourLeCandidat(motif: string | null): string | null {
+  return motif?.startsWith("Refusée par l'antivirus")
+    ? "Refusée par l'antivirus : choisissez un autre fichier."
+    : motif;
+}

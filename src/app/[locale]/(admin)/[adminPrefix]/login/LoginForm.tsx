@@ -12,6 +12,10 @@ export function LoginForm() {
   const [show2FA, setShow2FA] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [modeSecours, setModeSecours] = useState(false);
+  // React vide le formulaire après l'action : les deux saisies vivent ici, en mémoire seulement,
+  // pour rester à l'écran du second code.
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
 
   // Si l'action retourne requires2FA, on bascule en step 2
   if (!state.ok && "requires2FA" in state && state.requires2FA && !show2FA) {
@@ -30,6 +34,8 @@ export function LoginForm() {
           type="email"
           required
           autoComplete="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
           className="admin-input"
           disabled={pending}
         />
@@ -46,6 +52,8 @@ export function LoginForm() {
             required
             autoComplete="current-password"
             minLength={8}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
             className="admin-input"
             disabled={pending}
           />
