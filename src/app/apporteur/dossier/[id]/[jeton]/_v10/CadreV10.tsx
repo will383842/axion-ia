@@ -604,7 +604,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
             <BoutonPrincipal
               variante="safran"
               href={`${lien("entreprises")}#declarer`}
-              className="mt-3 w-full px-1! text-[16px]! whitespace-nowrap [@media(max-height:800px)]:mt-1 [@media(max-height:800px)]:min-h-[44px]! [@media(max-height:800px)]:py-0!"
+              className="mt-3 w-full gap-1! px-1! text-[15px]! whitespace-nowrap [@media(max-height:800px)]:mt-1 [@media(max-height:800px)]:min-h-[44px]! [@media(max-height:800px)]:py-0!"
             >
               <Icone nom="declarer" taille={20} className="shrink-0" />
               {T.declarer}

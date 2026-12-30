@@ -484,5 +484,6 @@ describe("menu de gauche : tailles accordées aux autres menus", () => {
     const hors = html.slice(html.indexOf("</aside>"));
     expect(hors).toContain("text-[1.125rem]");
     expect(hors).toContain("text-[18px]");
+    expect(hors).not.toMatch(/text-\[1[0-7]px\]/);
   });
 });
