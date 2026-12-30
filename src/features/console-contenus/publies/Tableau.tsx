@@ -63,7 +63,14 @@ export function Tableau({
                   </time>
                 </td>
                 <td>
-                  <b>{FORMAT_NOMBRE.format(l.vues)}</b>
+                  {l.vues > 0 ? (
+                    <b>{FORMAT_NOMBRE.format(l.vues)}</b>
+                  ) : (
+                    <span title="Visites pas encore mesurées">
+                      <span aria-hidden="true">—</span>
+                      <span className="cc-pub-sr">pas encore mesurées</span>
+                    </span>
+                  )}
                 </td>
                 <td>
                   <a className="cc-lien-voir cc-pub-voir" href={lien}>

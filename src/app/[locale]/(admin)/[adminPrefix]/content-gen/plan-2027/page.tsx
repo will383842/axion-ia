@@ -227,31 +227,38 @@ export default async function Plan2027Page({ params }: PageProps): Promise<React
             .map(([k, v]) => `${LIBELLE_ETAT_TITRE[k as keyof typeof LIBELLE_ETAT_TITRE]} : ${v}`)
             .join(" · ")}
         </p>
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">N°</th>
-              <th scope="col">Jour cible</th>
-              <th scope="col">Type</th>
-              <th scope="col">Titre</th>
-              <th scope="col">État</th>
-            </tr>
-          </thead>
-          <tbody>
-            {e.file.map((l) => (
-              <tr key={l.id}>
-                <td>{l.id}</td>
-                <td>{l.jourCible}</td>
-                <td>{l.modele}</td>
-                <td>{l.question}</td>
-                <td>
-                  {LIBELLE_ETAT_TITRE[l.etat]}
-                  {l.detail ? ` — ${l.detail}` : ""}
-                </td>
+        <div
+          className="admin-table-wrapper overflow-x-auto"
+          role="region"
+          aria-label="File des titres"
+          tabIndex={0}
+        >
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">N°</th>
+                <th scope="col">Jour cible</th>
+                <th scope="col">Type</th>
+                <th scope="col">Titre</th>
+                <th scope="col">État</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {e.file.map((l) => (
+                <tr key={l.id}>
+                  <td>{l.id}</td>
+                  <td>{l.jourCible}</td>
+                  <td>{l.modele}</td>
+                  <td>{l.question}</td>
+                  <td>
+                    {LIBELLE_ETAT_TITRE[l.etat]}
+                    {l.detail ? ` — ${l.detail}` : ""}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </AdminCard>
     </AdminPageShell>
   );

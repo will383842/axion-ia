@@ -3647,6 +3647,19 @@ a.admin-card-inline {
   }
 }
 
+/* Les libellés « sr-only » des tableaux sont en position absolue : sans ce repère ils
+   échappent au défilement du tableau et élargissent toute la page sur téléphone. */
+@layer components {
+  .admin-table-wrapper {
+    position: relative;
+  }
+
+  /* Une adresse longue (flux RSS) sous le titre ne doit pas élargir la page sur téléphone. */
+  .admin-page-header p {
+    overflow-wrap: anywhere;
+  }
+}
+
 /* =============================================================
  * PEAU APPORTEURS V10 (lot DS-19) — console des apporteurs, interrupteur
  * APPORTEUR_CONSOLE_V10_ENABLED. Posée avec `admin-ton-dossier admin-ton-apporteurs` par

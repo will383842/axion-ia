@@ -28,6 +28,7 @@ import { join, resolve } from "node:path";
 
 const RACINE = resolve(__dirname, "../../../..", "src");
 const COLONNE = "handicapDetailsChiffre";
+const REGISTRE = "src/lib/pii-colonnes-chiffrees.ts";
 
 function fichiersSource(dossier: string, acc: string[] = []): string[] {
   for (const entree of readdirSync(dossier)) {
@@ -135,6 +136,12 @@ function violationsDeLaPorte(): { violations: string[]; ecrituresJugees: number 
       // Mention en PROSE : le dépôt cite toujours la colonne entre accents
       // graves dans les commentaires et les docblocks. Le code, jamais.
       if (apres.startsWith("`")) continue;
+      // NOM seul dans le registre des colonnes chiffrées (`["handicapDetailsChiffre"]`) :
+      // ce fichier ne contient que des noms de colonnes, aucune valeur ni appel à Prisma
+      // (voir son en-tête). Admis SEULEMENT pour ce fichier et SEULEMENT sous cette forme
+      // (chaîne littérale entre guillemets) : partout ailleurs, la forme reste jugée.
+      if (court.replaceAll("\\", "/") === REGISTRE && avant.endsWith('"') && apres.startsWith('"'))
+        continue;
 
       const valeurBrute = apres.trimStart();
       if (!valeurBrute.startsWith(":")) {
