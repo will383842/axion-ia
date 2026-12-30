@@ -44,6 +44,7 @@ import { seuilMinDepuisReglage } from "@/server/content-gen/quality/reglages-bou
 import { FormulaireAvecRefus } from "@/components/admin/content-gen/FormulaireAvecRefus";
 import { BoutonRepasserPorte } from "@/components/admin/content-gen/BoutonRepasserPorte";
 import type { ResultatAction } from "@/server/actions/content-gen/_roles";
+import { cheminApercuContenu } from "@/lib/apercu-contenu";
 import { createPreviewToken } from "@/server/content-gen/shared/preview-token";
 import {
   REVIEW_STATUS_LABELS_FR,
@@ -338,7 +339,7 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
         </p>
         {review.job.outputJsonRaw ? (
           <iframe
-            src={`/api/content-gen/preview/${review.jobId}?t=${createPreviewToken(review.jobId)}`}
+            src={cheminApercuContenu(review.jobId, createPreviewToken(review.jobId))}
             sandbox="allow-same-origin"
             title="Aperçu contenu"
             className="h-[600px] w-full rounded-[var(--radius-admin-sm)] border border-[color:var(--color-admin-border)] bg-[color:var(--color-admin-paper)]"

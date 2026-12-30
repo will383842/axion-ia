@@ -260,6 +260,14 @@ export default async function PageFiche({
             (retoucher le texte à la main avant d&apos;approuver)
           </p>
         ) : null}
+        {peutDecider && fiche.genre === "j" && fiche.relectureId ? (
+          <p className="cc-meta">
+            <a href={`/fr/${adminPrefix}/content-gen/review-queue/${fiche.relectureId}`}>
+              Écran de relecture complet
+            </a>{" "}
+            (rejeter, promouvoir, versions précédentes, historique)
+          </p>
+        ) : null}
         {fiche.genre === "j" && !fiche.aRelire ? (
           <p className="cc-meta">
             {libelleHorsListe(fiche.statutRelecture, fiche.quarantaine === true)}
