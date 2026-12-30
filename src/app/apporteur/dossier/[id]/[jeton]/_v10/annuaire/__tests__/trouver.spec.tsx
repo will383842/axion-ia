@@ -18,6 +18,7 @@ const DOSSIERS = {
   "jeton-b": { id: "b2", statut: "signe", prenom: "Billie", adresse: null },
   "jeton-attente": { id: "c3", statut: "dossier_en_cours", prenom: "Cam", adresse: null },
   "jeton-restreint": { id: "d4", statut: "signe", restreint: true, prenom: "Dom", adresse: null },
+  "jeton-ancien": { id: "e5", statut: "signe", prenom: "Eli", adresse: null },
 } as Record<string, { id: string }>;
 const lien = (id: string, jeton: string) => (DOSSIERS[jeton]?.id === id ? DOSSIERS[jeton] : null);
 
@@ -44,6 +45,10 @@ vi.mock("@/features/apporteurs-reseau/donnees", () => ({
 }));
 vi.mock("@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil", () => ({
   lireDossierOuAccueil: async (id: string, jeton: string) => lien(id, jeton),
+}));
+// Contrat en vigueur : seul « contrat ancien » (d'avant la 2.13) n'ouvre pas l'annuaire.
+vi.mock("@/features/apporteurs-reseau/contrat-en-vigueur-parmi", () => ({
+  contratEnVigueurParmi: async (id: string) => id !== "e5",
 }));
 vi.mock("@/features/apporteurs-reseau/annuaire/lecture", () => ({
   rechercherEntreprises: h.rechercher,
@@ -128,6 +133,7 @@ describe("accès", () => {
     [null, "a1", "jeton-b"],
     [null, "c3", "jeton-attente"],
     [null, "d4", "jeton-restreint"],
+    [null, "e5", "jeton-ancien"],
   ])("refus neutre (%s éteint, %s, %s) : ni écran, ni cookie, ni lecture", async (r, id, jeton) => {
     if (r) vi.stubEnv(r, "");
     h.cookies.set(COOKIE_RECHERCHE, ecrireRecherche({ departement: "69", texte: "", page: 1 }));
@@ -218,6 +224,28 @@ describe("écran", () => {
     expect(h.lireFiche).toHaveBeenCalledWith("a1", "90000000100012");
     for (const t of ["900 000 001 00012", "10 à 19 salariés", "9 mars 2015", "Revenir aux"])
       expect(texte).toContain(t);
+  });
+
+  it("fiche « Disponible » : ce que l'ouverture donne, sans promettre plus que l'article 3.5", async () => {
+    h.cookies.set(COOKIE_FICHE, "90000000100012");
+    const texte = texteVisible(await page("a1", "jeton-a", "fiche"));
+    for (const t of ["30 jours", "article 3.5", "Rien n&#x27;est réservé", "nous lui répondons"])
+      expect(texte).toContain(t);
+    expect(texte).not.toMatch(/garanti|exclusi|protég/i);
+  });
+
+  it.each(["non_disponible", "deja_a_vous", null])(
+    "fiche %j : aucune réserve annoncée",
+    async (d) => {
+      h.lireFiche.mockResolvedValue({ etat: "ok", fiche: entreprise(1, d, "Atelier Exemple") });
+      h.cookies.set(COOKIE_FICHE, "90000000100012");
+      expect(texteVisible(await page("a1", "jeton-a", "fiche"))).not.toMatch(/30 jours|3\.5/);
+    },
+  );
+
+  it("la liste n'annonce aucune réserve", async () => {
+    h.cookies.set(COOKIE_RECHERCHE, ecrireRecherche({ departement: "69", texte: "", page: 1 }));
+    expect(texteVisible(await page("a1", "jeton-a"))).not.toMatch(/30 jours|3\.5/);
   });
 
   it("l'emplacement du carnet rend ce qu'on lui donne, sur la carte et sur la fiche", async () => {

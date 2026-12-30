@@ -6,9 +6,10 @@
   "h1Accent": "gagne",
   "accroche": "Une présentation qui aboutit, et votre commission est là.",
   "reponse": "{{formule}} La commission est due quand le client a tout payé.",
-  "fil": "La commission de l'apporteur",
+  "chapo": "Un apporteur d'affaires touche, selon son contrat, un forfait par Journée IA payée, plus un pourcentage quand l'entreprise présentée fait installer une automatisation. Le total suit les ventes payées : personne ne peut l'annoncer d'avance.",
+  "fil": "Combien gagne un apporteur d'affaires",
   "publieLe": "2026-12-27",
-  "misAJour": "2026-12-29",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "recu",
     "mots": ["Journée IA payée", "Mise en service payée"],
@@ -168,7 +169,7 @@
           },
           {
             "titre": "Une suite de commandes",
-            "texte": "Pendant l'attribution, les nouvelles commandes signées par l'entreprise comptent aussi pour vous.",
+            "texte": "Pendant l'attribution, les nouvelles commandes prévues à la grille du contrat comptent aussi pour vous.",
             "dessin": "relais"
           },
           {
@@ -269,8 +270,8 @@
     }
   ],
   "vitrine": {
-    "intertitre": "Comment vos commissions se calculent-elles vraiment ?",
-    "accent": "vraiment",
+    "intertitre": "Où voir avancer vos commissions ?",
+    "accent": "commissions",
     "espace": "Envie de savoir où cela en est ? Votre espace personnel montre l'avancement de chaque entreprise présentée, depuis la déclaration jusqu'au règlement.",
     "pageWeb": "Un dirigeant intrigué par votre nouvelle activité ouvre la page à votre prénom, puis vous envoie un message pour en savoir davantage.",
     "carte": "Chaque commission part d'une rencontre : la carte à imprimer aide à la provoquer avec les responsables que vous connaissez."
@@ -285,17 +286,21 @@
   "questions": [
     {
       "question": "Combien touche un apporteur d'affaires pour une Journée IA recommandée ?",
-      "reponse": "Pour une journée vendue au prix public, sa part atteint {{commission}} HT, montant donné à titre indicatif et calculé selon le contrat signé.",
+      "reponse": "Pour une Journée IA vendue au prix public et payée, {{commission}} HT. Si une mise en service suit, {{taux}} du montant HT de ces frais, une fois payés. À titre indicatif, selon le contrat, sans revenu promis.",
       "sources": [
         {
           "type": "plan12A",
           "ref": "A.2"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
         }
       ]
     },
     {
       "question": "Quand la commission d'apporteur d'affaires est-elle payée ?",
-      "reponse": "Après encaissement de la totalité de la facture, au terme fixé par votre contrat. Gardez simplement vos pièces à jour pour que le virement parte.",
+      "reponse": "Chez Axion-IA.com, après l'encaissement de toute la facture du client, au terme fixé par le contrat de l'apporteur. Gardez simplement vos pièces à jour pour que le virement parte.",
       "sources": [
         {
           "type": "plan12A",
@@ -314,12 +319,16 @@
       ]
     },
     {
-      "question": "Un apporteur d'affaires gagne-t-il aussi sur les automatisations vendues ensuite ?",
-      "reponse": "Oui : à titre indicatif, selon le contrat, {{taux}} du prix hors taxes de la mise en service s'ajoutent quand une entreprise attribuée la règle.",
+      "question": "Un apporteur d'affaires est-il payé si la même entreprise commande à nouveau ?",
+      "reponse": "Oui, pendant la période où cette entreprise lui est attribuée, pour les prestations prévues à la grille du contrat. Une maintenance, par exemple, n'en ouvre pas. La commission suit le paiement complet de la commande.",
       "sources": [
         {
           "type": "plan12A",
           "ref": "A.3"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.8"
         }
       ]
     },
@@ -339,8 +348,8 @@
       ]
     },
     {
-      "question": "Où voir chaque vente et la somme qui lui correspond ?",
-      "reponse": "Dans votre espace personnel : l'écran des commissions montre l'état de votre compte, et vos factures comme vos relevés s'y téléchargent.",
+      "question": "Où un apporteur d'affaires voit-il ses ventes et ses commissions ?",
+      "reponse": "Dans son espace personnel Axion-IA.com : l'écran des commissions montre l'état de son compte, et ses factures comme ses relevés s'y téléchargent.",
       "sources": [
         {
           "type": "plan12A",
@@ -359,8 +368,8 @@
       ]
     },
     {
-      "question": "Peut-on vivre de l'apport d'affaires ?",
-      "reponse": "Cela dépend des ventes réellement payées par les entreprises que vous présentez, et personne ne peut les prévoir. Commencez à côté de votre activité actuelle, puis jugez sur vos propres résultats.",
+      "question": "Quel est le revenu moyen d'un apporteur d'affaires ?",
+      "reponse": "Axion-IA.com ne publie pas de moyenne : elle ne dirait rien de vos propres contacts. Le calcul fiable part des Journées IA et des mises en service que vos entreprises présentées ont vraiment payées.",
       "sources": [
         {
           "type": "plan12A",
@@ -391,14 +400,22 @@
       "slug": "retraite-apporteur-d-affaires"
     },
     {
+      "type": "page",
+      "slug": "commission-fixe-ou-pourcentage-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "vivre-de-l-apport-d-affaires"
+    },
+    {
       "type": "site",
       "href": "/fr/devenir-commercial-ia",
-      "libelle": "Devenir apporteur d'affaires"
+      "libelle": "Devenir apporteur d'affaires chez Axion-IA.com"
     },
     {
       "type": "site",
       "href": "/fr/journee-ia",
-      "libelle": "La page de La Journée IA"
+      "libelle": "La Journée IA : programme et prix"
     }
   ],
   "appel": {

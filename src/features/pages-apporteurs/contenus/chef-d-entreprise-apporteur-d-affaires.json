@@ -1,14 +1,14 @@
 {
   "slug": "chef-d-entreprise-apporteur-d-affaires",
-  "misAJour": "2026-12-29",
+  "misAJour": "2026-12-30",
   "titre": "Chef d'entreprise : devenir apporteur d'affaires ?",
   "description": "Dirigeant de société : votre entreprise peut signer le contrat d'apporteur avec son propre SIREN et présenter des entreprises autres que la vôtre.",
   "h1": "Chef d'entreprise : devenir apporteur d'affaires ?",
   "h1Accent": "Chef d'entreprise",
   "accroche": "Entre dirigeants, une bonne adresse se partage avec plaisir.",
-  "reponse": "Oui : votre société peut signer le contrat d'apporteur avec son propre numéro SIREN actif. Vous présentez d'autres entreprises que la vôtre, celles de dirigeants que vous côtoyez déjà.",
+  "reponse": "Oui, un chef d'entreprise peut devenir apporteur d'affaires : sa société signe le contrat avec son propre SIREN actif. Elle présente à Axion-IA.com d'autres entreprises que la sienne, dirigées par des pairs qui l'acceptent.",
   "chapo": "Entre dirigeants, on se dit ce qui marche. Cette page explique comment une recommandation à un pair peut passer par un contrat écrit.",
-  "fil": "Chef d'entreprise et apport d'affaires",
+  "fil": "Chef d'entreprise apporteur d'affaires",
   "illustration": {
     "nom": "table",
     "mots": ["Votre société signe", "Vos pairs vous écoutent"],
@@ -238,7 +238,7 @@
   "questions": [
     {
       "question": "Puis-je présenter ma propre société à Axion-IA.com ?",
-      "reponse": "Non, le contrat vise les entreprises autres que la vôtre. Votre société signe avec son numéro SIREN, puis présente des entreprises dirigées par des pairs.",
+      "reponse": "Non, le contrat d'apporteur d'Axion-IA.com porte sur d'autres sociétés que celle qui signe. Votre société peut en revanche présenter des entreprises dirigées par des pairs.",
       "sources": [
         {
           "type": "site",
@@ -249,7 +249,7 @@
     },
     {
       "question": "Et une autre société où je suis associé, comment la présenter ?",
-      "reponse": "Signalez ce lien à Axion-IA.com avant de la déclarer : le contrat le demande. Vous la déclarez ensuite comme toute autre entreprise, avec son numéro d'établissement.",
+      "reponse": "Prévenez Axion-IA.com de votre participation dans cette société avant de la déclarer, comme le contrat le demande. La déclaration se fait ensuite avec son numéro d'établissement, comme pour toute entreprise.",
       "sources": [
         {
           "type": "site",
@@ -260,7 +260,7 @@
     },
     {
       "question": "Un chef d'entreprise doit-il consacrer beaucoup de temps à l'apport d'affaires ?",
-      "reponse": "Non, vous choisissez le rythme : le contrat ne fixe ni volume ni horaires. Une conversation avec un pair, puis une déclaration au formulaire, suffisent pour démarrer.",
+      "reponse": "Non, un chef d'entreprise choisit son rythme : le contrat d'apporteur ne fixe ni volume ni horaires. Une conversation avec un pair, puis une déclaration au formulaire, suffisent pour démarrer.",
       "sources": [
         {
           "type": "site",
@@ -292,7 +292,7 @@
     },
     {
       "question": "Combien une société touche-t-elle quand un pair commande La Journée IA ?",
-      "reponse": "À titre indicatif, selon le contrat : {{commission}} HT par Journée IA payée au prix public, et {{taux}} des frais de mise en service payés.",
+      "reponse": "La société reçoit {{commission}} HT par Journée IA payée au prix public par ce pair et, à part, {{taux}} des frais de mise en service qu'il paie. À titre indicatif, selon le contrat.",
       "sources": [
         {
           "type": "site",
@@ -308,7 +308,7 @@
     },
     {
       "question": "Faut-il signer au nom de ma société pour toucher la commission ?",
-      "reponse": "Oui, votre entreprise signe le contrat d'apporteur avec son numéro SIREN actif, avant de déclarer une première entreprise. Vous le lisez en entier avant de signer.",
+      "reponse": "Oui, si c'est votre société qui touche la commission, c'est elle qui signe avec Axion-IA.com, avec son SIREN actif. Elle le fait avant de déclarer une première entreprise.",
       "sources": [
         {
           "type": "site",
@@ -338,6 +338,10 @@
     {
       "type": "page",
       "slug": "contrat-apporteur-d-affaires-clause-par-clause"
+    },
+    {
+      "type": "page",
+      "slug": "recommander-la-journee-ia-societe-de-services"
     },
     {
       "type": "site",

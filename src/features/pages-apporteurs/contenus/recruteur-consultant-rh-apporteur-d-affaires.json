@@ -1,12 +1,12 @@
 {
   "slug": "recruteur-consultant-rh-apporteur-d-affaires",
-  "misAJour": "2026-12-29",
-  "titre": "Consultant RH : devenir apporteur d'affaires ?",
+  "misAJour": "2026-12-30",
+  "titre": "Recruteur, consultant RH : devenir apporteur d'affaires ?",
   "description": "Recruteur ou consultant RH : quand un poste manque ou change, présenter l'entreprise à Axion-IA.com sans sortir de votre mission.",
   "h1": "Recruteur ou consultant RH : devenir apporteur d'affaires ?",
   "h1Accent": "apporteur",
   "accroche": "Vous savez réunir les bonnes personnes. Continuez avec nous.",
-  "reponse": "Oui, un recruteur ou un consultant RH peut le devenir. Vous rencontrez des dirigeants quand un poste manque ou change, et c'est souvent là que la question de l'organisation se pose.",
+  "reponse": "Oui, un recruteur ou un consultant RH peut devenir apporteur d'affaires d'Axion-IA.com, avec un SIREN actif. Vous rencontrez des dirigeants quand un poste manque ou change : la question de l'organisation se pose souvent là.",
   "chapo": "Le moment de l'embauche ouvre des conversations qu'un catalogue ne provoque pas.",
   "fil": "Recruteur ou consultant RH",
   "illustration": {
@@ -41,6 +41,41 @@
       }
     },
     {
+      "id": "brief",
+      "intertitre": "Que demander après la description du poste ?",
+      "accent": "après la description",
+      "fond": "peche",
+      "bloc": {
+        "type": "tableau",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "a effectivement rencontré ou joint un"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "entetes": ["Ce que dit le dirigeant", "La question à lui poser"],
+        "lignes": [
+          [
+            "« Il nous faut quelqu'un de très organisé »",
+            "Quelles tâches débordent aujourd'hui, et chez qui ?"
+          ],
+          [
+            "« La personne devra tout reprendre »",
+            "Qui sait comment le travail se fait, et est-ce écrit quelque part ?"
+          ],
+          [
+            "« Nous cherchons depuis longtemps »",
+            "Que fait l'équipe en attendant, et qu'est-ce qui pourrait l'alléger ?"
+          ]
+        ]
+      }
+    },
+    {
       "id": "vacant",
       "intertitre": "Que dire quand un poste reste vacant ?",
       "accent": "vacant",
@@ -61,7 +96,7 @@
         "cartes": [
           {
             "titre": "L'équipe en place",
-            "texte": "La journée sert à comprendre où le temps se perd et à former les personnes présentes.",
+            "texte": "La journée sert à repérer les tâches qui encombrent l'équipe, puis à former les personnes présentes.",
             "dessin": "reunion"
           },
           {
@@ -350,6 +385,10 @@
     {
       "type": "page",
       "slug": "situation-type-consultant"
+    },
+    {
+      "type": "page",
+      "slug": "temps-partage-apporteur-d-affaires"
     },
     {
       "type": "site",

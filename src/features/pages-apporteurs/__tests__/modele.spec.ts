@@ -5,10 +5,10 @@ import { pageSchema } from "../types";
 import { temoin } from "./essais";
 
 describe("registre et schéma", () => {
-  it("106 pages (27, 41, 16, 20 puis 1), sujets, numéros et étiquettes uniques", () => {
-    expect(REGISTRE).toHaveLength(106);
+  it("107 pages (27, 41, 16, 20, puis les ajouts), sujets, numéros et étiquettes uniques", () => {
+    expect(REGISTRE).toHaveLength(107);
     for (const cle of ["slug", "numero", "depuis"] as const) {
-      expect(new Set(REGISTRE.map((e) => e[cle])).size).toBe(106);
+      expect(new Set(REGISTRE.map((e) => e[cle])).size).toBe(107);
     }
   });
 

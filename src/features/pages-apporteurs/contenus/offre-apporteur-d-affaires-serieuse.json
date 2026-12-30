@@ -1,13 +1,13 @@
 {
   "slug": "offre-apporteur-d-affaires-serieuse",
   "titre": "Offre d'apporteur d'affaires : est-elle sérieuse ?",
-  "description": "Quatre points à contrôler avant de s'engager : ce que l'on vous demande de payer, ce qui est écrit, quand l'argent arrive et ce que vous pouvez lire.",
-  "h1": "Une offre d'apporteur d'affaires est-elle sérieuse ?",
+  "description": "Offre sérieuse ou arnaque ? Quatre points à contrôler avant de signer : les frais demandés, le montant écrit, le moment du paiement et le contrat.",
+  "h1": "Comment savoir si une offre d'apporteur d'affaires est sérieuse ?",
   "h1Accent": "sérieuse",
   "accroche": "Une équipe qui répond, un contrat écrit, une vraie poignée de main.",
-  "reponse": "Regardez quatre choses : rien à payer pour entrer, un montant écrit, un paiement lié à une vente réelle et un contrat consultable d'avance. Si l'une manque, demandez pourquoi avant d'aller plus loin.",
-  "fil": "Une offre sérieuse",
-  "misAJour": "2026-12-29",
+  "reponse": "Dans une offre d'apporteur d'affaires, vérifiez quatre points : rien à payer pour entrer, un montant écrit, un paiement lié à une vente réelle, un contrat lisible d'avance. S'il en manque un, demandez pourquoi avant de signer.",
+  "fil": "Reconnaître une offre sérieuse",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "loupe",
     "mots": ["Frais", "Montant", "Paiement", "Contrat"],
@@ -130,6 +130,32 @@
       }
     },
     {
+      "id": "qui",
+      "intertitre": "Qui est Axion-IA.com, derrière cette offre ?",
+      "accent": "Qui",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/lib/identite-legale-ssot.ts",
+            "citation": "SIREN à 9 chiffres"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "numéro SIREN 108"
+          }
+        ],
+        "paragraphes": [
+          "La société qui exploite la marque Axion-IA.com est immatriculée sous le numéro SIREN {{siren}}. C'est elle qui signe le contrat d'apporteur et qui règle les commissions.",
+          "L'adresse de son siège figure en tête du contrat, à côté de ce numéro. Vous lisez le tout avant de signer et pouvez le rapprocher des registres publics."
+        ],
+        "dessin": "siege"
+      }
+    },
+    {
       "id": "remuneration",
       "intertitre": "Qu'est-ce qu'un montant écrit, en pratique ?",
       "accent": "écrit",
@@ -242,8 +268,8 @@
   "questionsIntertitre": "Que demander à une offre d'apporteur avant de signer ?",
   "questions": [
     {
-      "question": "Comment savoir si une offre d'apporteur d'affaires est une arnaque ?",
-      "reponse": "Méfiez-vous d'une offre qui réclame un droit d'entrée, ne montre aucun contrat ou promet un revenu. Une offre sérieuse écrit la commission et le moment où elle est due.",
+      "question": "Quels signes trahissent une arnaque dans une offre d'apporteur d'affaires ?",
+      "reponse": "Un droit d'entrée réclamé, un contrat que l'on refuse de montrer ou un revenu promis. À l'inverse, une offre sérieuse écrit la commission et le moment où elle est due.",
       "sources": [
         {
           "type": "plan12A",
@@ -276,7 +302,7 @@
     },
     {
       "question": "Quelle somme est annoncée dans l'offre d'apporteur d'Axion-IA.com ?",
-      "reponse": "{{commission}} HT par Journée IA payée, et {{taux}} des frais de mise en service payés, à titre indicatif, selon le contrat que vous lisez avant de signer.",
+      "reponse": "Axion-IA.com annonce {{commission}} HT par Journée IA payée, et {{taux}} des frais de mise en service payés, à titre indicatif, selon le contrat que vous lisez avant de signer.",
       "sources": [
         {
           "type": "plan12A",
@@ -314,7 +340,7 @@
     },
     {
       "question": "Comment quitter une collaboration d'apporteur d'affaires si elle ne me convient plus ?",
-      "reponse": "Par courriel, sans donner de motif, avec 30 jours de préavis. La même règle vaut pour les deux parties, et elle est écrite dans le contrat.",
+      "reponse": "Chez Axion-IA.com, par courriel, sans donner de motif, avec 30 jours de préavis. La même règle vaut pour les deux parties, et elle est écrite dans le contrat.",
       "sources": [
         {
           "type": "plan12A",
@@ -357,12 +383,20 @@
     {
       "type": "site",
       "href": "/fr/devenir-commercial-ia",
-      "libelle": "La page d'entrée des apporteurs"
+      "libelle": "Le rôle et les conditions d'un apporteur d'affaires"
     },
     {
       "type": "site",
       "href": "/fr/journee-ia",
-      "libelle": "Voir l'offre de La Journée IA"
+      "libelle": "La Journée IA, avec son prix public"
+    },
+    {
+      "type": "page",
+      "slug": "comparer-les-offres-d-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "contrat-apporteur-d-affaires-clause-par-clause"
     }
   ],
   "appel": {

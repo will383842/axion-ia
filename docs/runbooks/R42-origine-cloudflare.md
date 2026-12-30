@@ -8,9 +8,9 @@ Le secret `HETZNER_HOST` (adresse du serveur) doit exister : aucune adresse n'es
 simple variable de dépôt s'afficherait dans le journal. Sans lui, ils s'arrêtent avant toute connexion. `HETZNER_SSH_KEY`,
 `COOLIFY_URL`, `COOLIFY_API_TOKEN`, `COOLIFY_APP_UUID`, `COOLIFY_WORKER_APP_UUID` et les secrets `R2_*` servent déjà à d'autres workflows.
 
-Facultatif : la variable de dépôt `EMPREINTE_HOTE_SSH`, empreinte de la clé d'hôte du serveur (`SHA256:…`, rendue sur le
-serveur par `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`). Posée, elle est exigée ; absente, la clé d'hôte est
-relevée à chaque run, comme dans les autres workflows.
+Obligatoire : la variable de dépôt `EMPREINTE_HOTE_SSH`, empreinte de la clé d'hôte du serveur (`SHA256:…`, rendue sur le
+serveur par `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`). Seule la clé d'hôte qui porte cette empreinte est
+acceptée ; variable absente, les deux workflows s'arrêtent avant toute connexion.
 
 ## `controle-production-lecture.yml`
 

@@ -35,6 +35,7 @@ import {
   type ArticleRedige,
   type EntreeRedaction,
 } from "./roles/redacteur";
+import { chiffresPosesDansLExemple } from "./roles/chiffres-admis";
 import { compterMotsContenu, normaliserTitre } from "./roles/structure-hn";
 
 export const PART_MAX_MOTS_RETIRES = 0.2;
@@ -170,6 +171,8 @@ function nettoyer(
   citation: string,
   /** Le bloc qui suit est une liste : la dernière phrase l'annonce. */
   avantListe = false,
+  /** Chiffres de l'exemple de la même section (`chiffres-admis.ts`). */
+  admis?: ReadonlySet<string>,
 ): string {
   const gardees: string[] = [];
   let change = false;
@@ -179,7 +182,7 @@ function nettoyer(
   const toutes = phrasesDe(contenu);
   for (const [i, phrase] of toutes.entries()) {
     const texte = sansBalises(phrase);
-    const chiffres = x.chiffres(texte, html, contexte);
+    const chiffres = x.chiffres(texte, html, contexte, admis);
     const mauvais = hrefsDe(phrase).filter((h) => !x.lienPermis(h));
     const vise = x.viser?.(texte, section) ?? null;
     const reprise = precedenteRetiree && (REPRISE.test(texte) || CONDITION.test(texte));
@@ -266,6 +269,10 @@ const estVide = (html: string) => !/[\p{L}\p{N}]/u.test(sansBalises(html));
 function nettoyerFragment(x: Contexte, html: string, section: Correction["section"]): string {
   const segments = segmenter(html);
   const hypotheses = marquerBlocsHypotheses(segments);
+  const poses = chiffresPosesDansLExemple(
+    segments,
+    x.e.faits.map((f) => f.editeur),
+  );
   let profondeurTable = 0;
   return segments
     .map((seg, k) => {
@@ -282,7 +289,7 @@ function nettoyerFragment(x: Contexte, html: string, section: Correction["sectio
       ];
       // La liste ouvre après le bloc, dans le même segment (`segmenter` coupe avant `<li>`).
       const avantListe = /^(?:\s|<!--[\s\S]*?-->)*<(?:ul|ol)[\s>]/i.test(seg.slice(entier.length));
-      const propre = nettoyer(x, contenu ?? "", section, seg, "", avantListe);
+      const propre = nettoyer(x, contenu ?? "", section, seg, "", avantListe, poses);
       if (propre === (contenu ?? "")) return seg;
       if (dansTable) throw new Renoncer("le défaut est dans un tableau");
       if (estVide(propre)) throw new Renoncer("un paragraphe deviendrait vide");

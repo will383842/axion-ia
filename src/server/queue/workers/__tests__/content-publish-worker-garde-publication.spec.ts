@@ -246,7 +246,7 @@ describe("publication : article déjà créé pour ce job (idempotence)", () => 
     expect(articleCreateMock).not.toHaveBeenCalled();
     expect(cgUpdateMock).toHaveBeenCalledWith({
       where: { id: "cg-1" },
-      data: { status: "published", outputBlogPostId: "art-9" },
+      data: { status: "published", outputBlogPostId: "art-9", errorMessage: null },
     });
     // Comportement voulu (constat 3) : la relance rejoue revalidation et indexation d'un article EN LIGNE.
     expect(revalidateMock).toHaveBeenCalled();

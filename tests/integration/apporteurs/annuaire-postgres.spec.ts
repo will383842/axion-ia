@@ -56,6 +56,7 @@ import { siretValide } from "@/features/apporteurs-reseau/etablissement-presenta
 import {
   lireFicheEntreprise,
   rechercherEntreprises,
+  viderMemoireAnnuaire,
 } from "@/features/apporteurs-reseau/annuaire/lecture";
 
 /** SIRET fictif à clé juste, tiré au sort. */
@@ -67,6 +68,9 @@ function siretAuHasard(): string {
 }
 const SIRET = siretAuHasard();
 const SIREN = SIRET.slice(0, 9);
+/** Libre : ni présentation, ni prise en charge. */
+const LIBRE = siretAuHasard();
+let courant = SIRET;
 const ids: string[] = [];
 const sauvegarde = { ...process.env };
 
@@ -80,7 +84,7 @@ async function semer(nom: string): Promise<string> {
       statut: "signe",
       signeParApporteurAt: new Date(),
       signeParSocieteAt: new Date(),
-      signatureApporteur: { version: "2.6", nom },
+      signatureApporteur: { version: "2.13", nom },
     },
     select: { id: true },
   });
@@ -114,20 +118,21 @@ beforeAll(async () => {
     tranche_effectif: null,
     site_web: null,
   };
-  vi.stubGlobal("fetch", async (url: string) =>
-    Response.json(
+  vi.stubGlobal("fetch", async (url: string) => {
+    const lue = { ...reponse, siren: courant.slice(0, 9), siret: courant };
+    return Response.json(
       url.endsWith("/fiche")
-        ? { ...reponse, adresse_commune: "Lyon", date_creation: null }
+        ? { ...lue, adresse_commune: "Lyon", date_creation: null }
         : {
             version: "v1",
             page: 1,
             par_page: 20,
             total_borne: 1,
             avertissement: null,
-            entreprises: [reponse],
+            entreprises: [lue],
           },
-    ),
-  );
+    );
+  });
   await prisma.presentationEntreprise.create({
     data: {
       apporteurId: a,
@@ -144,6 +149,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  await prisma.apporteurVerification.deleteMany({ where: { apporteurId: { in: ids } } });
   await prisma.presentationEntreprise.deleteMany({ where: { apporteurId: { in: ids } } });
   await prisma.apporteurReseau.deleteMany({ where: { id: { in: ids } } });
   await prisma.$disconnect();
@@ -164,6 +170,26 @@ describe("annuaire : deux apporteurs", () => {
     const fiche = await lireFicheEntreprise(b, SIRET);
     expect(fiche.etat === "ok" && fiche.fiche.disponibilite).toBe("non_disponible");
     expect(JSON.stringify(fiche)).not.toContain(a);
+  }, 30_000);
+
+  it("la liste n'enregistre rien ; la fiche ouverte, une fois par jour, pour celui qui l'ouvre", async () => {
+    courant = LIBRE;
+    viderMemoireAnnuaire();
+    const lignes = () =>
+      prisma.apporteurVerification.findMany({
+        where: { apporteurId: { in: ids } },
+        select: { apporteurId: true, origine: true, siret: true, reponse: true },
+      });
+    expect(await disponibilite(a)).toEqual(["disponible"]);
+    expect(await disponibilite(b)).toEqual(["disponible"]);
+    expect(await lignes()).toEqual([]);
+    for (let i = 0; i < 2; i++) {
+      const r = await lireFicheEntreprise(b, LIBRE);
+      expect(r.etat === "ok" && r.fiche.disponibilite).toBe("disponible");
+    }
+    expect(await lignes()).toEqual([
+      { apporteurId: b, origine: "trouver", siret: LIBRE, reponse: "disponible" },
+    ]);
   }, 30_000);
 
   it("chaque apporteur a son propre compte de fiches", () => {

@@ -30,8 +30,8 @@ export const POISSY_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "À Poissy, l'audit IA passe au crible les flux d'un sous-traitant automobile ou d'une PME de services, identifie les ressaisies et reporting chronophages, puis priorise 3 à 5 automatisations à ROI rapide.",
-      en: "À Poissy, l'audit IA passe au crible les flux d'un sous-traitant automobile ou d'une PME de services, identifie les ressaisies et reporting chronophages, puis priorise 3 à 5 automatisations à ROI rapide.",
+      fr: "À Poissy, l'audit IA passe au crible les flux d'un sous-traitant automobile ou d'une PME de services, identifie les ressaisies et reporting chronophages, les replace dans le fonctionnement d'ensemble, puis met en tête les automatisations à ROI rapide les plus profitables.",
+      en: "À Poissy, l'audit IA passe au crible les flux d'un sous-traitant automobile ou d'une PME de services, identifie les ressaisies et reporting chronophages, les replace dans le fonctionnement d'ensemble, puis met en tête les automatisations à ROI rapide les plus profitables.",
     },
     interventions: {
       fr: "Nos interventions à Poissy automatisent devis, ordres de fabrication, relances et suivi qualité chez les sous-traitants de la filière auto et les commerces du centre, sur vos outils déjà en place.",
