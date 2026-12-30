@@ -11,7 +11,7 @@ import type { ReactNode } from "react";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 
-import { FORMULAIRE, SIGNATURE_EQUIPE } from "./contenu-2027";
+import { FORMULAIRE } from "./contenu-2027";
 import { FEUILLE_CONFIRME } from "./EcranConfirme";
 
 export const INCERTAIN = {
@@ -23,12 +23,10 @@ export const INCERTAIN = {
   contact: "Écrire depuis la page Contact",
   accueil: "Retour à l’accueil",
   titreSuite: "Ce que vous faites maintenant",
+  // Titre seul sur les deux cartes claires : la feuille ne teinte le texte que pour la troisième, sombre.
   suite: [
-    {
-      titre: "Merci de ne pas réserver à nouveau",
-      texte: "Vous pourriez avoir deux rendez-vous.",
-    },
-    { titre: "Une confirmation vous arrive ?", texte: "Votre rendez-vous est bien pris." },
+    { titre: "Merci de ne pas réserver à nouveau", texte: null },
+    { titre: "Une confirmation arrive ? C’est réservé.", texte: null },
     { titre: "Rien reçu ?", texte: "Écrivez-nous depuis la page Contact." },
   ],
 } as const;
@@ -52,10 +50,6 @@ export function CorpsIncertain2027(): ReactNode {
                     <p className="cf-b-k">{FORMULAIRE.creneau}</p>
                     <p className="cf-b-q">{INCERTAIN.etat}</p>
                     <p className="cf-b-s">{INCERTAIN.precision}</p>
-                  </div>
-                  <div className="cf-b-perf" aria-hidden="true" />
-                  <div className="cf-b-haut">
-                    <p className="cf-b-qui">{SIGNATURE_EQUIPE}</p>
                   </div>
                 </div>
               </div>
@@ -88,7 +82,7 @@ export function CorpsIncertain2027(): ReactNode {
                   </span>
                   <span>
                     <b>{e.titre}</b>
-                    <span className="cf-t">{e.texte}</span>
+                    {e.texte ? <span className="cf-t">{e.texte}</span> : null}
                   </span>
                 </li>
               ))}
