@@ -62,8 +62,22 @@ describe("gabarit v2027 Sélection", () => {
     const apres = tout(s.blocs.slice(i));
     expect(avant).not.toContain("<table");
     expect(apres).toContain("<table");
-    expect(apres).toContain("Tableau de synthèse");
+    // Le titre d'origine du tableau, et son ancre, partent avec lui.
+    expect(apres).toContain('<h2 id="t">Tableau récapitulatif</h2>');
+    expect(avant).not.toContain("Tableau récapitulatif");
     expect(tout(s.blocs).match(/<table/g)).toHaveLength(1);
+  });
+
+  it("la phrase d'introduction du tableau n'est pas perdue ; sans titre d'origine, titre de repli", () => {
+    const options = h2("a", "A") + h2("b", "B");
+    const avec = tout(
+      preparerSelection2027(
+        entree(`${options}<h2 id="t">Tableau comparatif</h2><p>Les mêmes critères.</p>${TABLEAU}`),
+      ).blocs,
+    );
+    expect(avec).toContain("Les mêmes critères.");
+    const sans = tout(preparerSelection2027(entree(options + TABLEAU)).blocs);
+    expect(sans).toContain('<h2 id="tableau-de-synthese">Tableau de synthèse</h2>');
   });
 
   it("ItemList des options visibles", () => {

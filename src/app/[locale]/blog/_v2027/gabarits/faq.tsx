@@ -16,6 +16,9 @@ const TITRE_FAQ_RE =
 const QUESTION_RE =
   /<h[34]\b[^>]*>[\s\S]*?<\/h[34]>|<p\b[^>]*>\s*<strong>[^<]*\?\s*<\/strong>\s*<\/p>/gi;
 
+/** Le titre de la FAQ reste un titre simple : les réponses qui suivent se déplient déjà une à une. */
+const titrePlat = (h: string) => h.replace(/^<h2\b/i, "<h2 data-plat");
+
 /**
  * Gabarit « Questions-réponses » : la grille « Les N questions » (liens `#q-N`) précède les
  * réponses, en `<details>` natifs (la première ouverte). Les questions et réponses sont celles
@@ -50,7 +53,7 @@ export const preparerFaq2027: PreparerGabarit2027 = (entree) => {
     return abaisserH1(section.slice(debut, fin));
   };
   const carte = (i: number) => (
-    <details key={`q-${i + 1}`} id={`q-${i + 1}`} {...(i === 0 ? { open: true } : {})}>
+    <details key={`q-${i + 1}`} id={`q-${i + 1}`} {...(i === 0 ? { open: true } : {})} data-m="">
       <summary data-n={i + 1}>{questions[i]}</summary>
       <div className="r" dangerouslySetInnerHTML={{ __html: reponseHtml(i) }} />
     </details>
@@ -77,7 +80,7 @@ export const preparerFaq2027: PreparerGabarit2027 = (entree) => {
       </section>
     ),
   });
-  blocs.push({ type: "html", html: abaisserH1(m[0] + intro) });
+  blocs.push({ type: "html", html: abaisserH1(titrePlat(m[0]) + intro) });
   blocs.push({
     type: "noeud",
     cle: "faq-reponses-1",

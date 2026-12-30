@@ -55,7 +55,7 @@ import { ArticlePrevNext } from "@/components/content-gen/ArticlePrevNext";
 import { ArticlePeopleAlsoAsk } from "@/components/content-gen/ArticlePeopleAlsoAsk";
 import { ArticleNewsletterInline } from "@/components/content-gen/ArticleNewsletterInline";
 import { gabaritsV2Actifs } from "@/lib/blog/gabarits-v2";
-import { gabaritPourJob, type GabaritArticle } from "@/server/content-gen/blog/gabarits";
+import { gabaritPourJob } from "@/server/content-gen/blog/gabarits";
 import { ArticleGabarit } from "@/components/article-v2/ArticleGabarit";
 import { findArticleTombstone } from "@/server/content-gen/tombstone";
 import { Tombstone } from "@/components/content-gen/Tombstone";
@@ -646,24 +646,18 @@ export default async function BlogArticle({ params }: Props) {
       auteurArticle2027,
       photoArticle2027,
       gabarit2027: choisirGabarit2027,
+      donneesGabarit2027,
     } = await import("../_v2027/rendu-commun");
     // Gabarit (C30) : derrière le même drapeau que le bloc des gabarits ; éteint, aucune requête
     // et rendu identique à avant.
-    let gabarit2027: GabaritArticle | undefined;
-    let jsonLdGabarit2027: Array<Record<string, unknown>> = [];
+    let propsGabarit2027 = {};
     if (gabaritsV2Actifs()) {
-      const { jsonLdDuGabarit2027 } = await import("../_v2027/gabarit-presentation");
-      gabarit2027 = choisirGabarit2027(await chargerJobGabarit(view), dbBodyHtml, view.title);
-      jsonLdGabarit2027 = jsonLdDuGabarit2027(gabarit2027, {
-        html: dbBodyHtml,
-        titre: view.title,
-        pageUrl,
-        categorySlug: view.categorySlug,
-      });
+      const gabarit = choisirGabarit2027(await chargerJobGabarit(view), dbBodyHtml, view.title);
+      propsGabarit2027 = { gabarit, ...(await donneesGabarit2027(gabarit, view)) };
     }
     return (
       <CorpsArticle2027
-        {...(gabarit2027 ? { gabarit: gabarit2027, jsonLdGabarit: jsonLdGabarit2027 } : {})}
+        {...propsGabarit2027}
         titre={view.title}
         chapo={chapo}
         categorySlug={view.categorySlug}

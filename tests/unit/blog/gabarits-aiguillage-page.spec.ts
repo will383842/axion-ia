@@ -31,6 +31,13 @@ describe("aiguillage dans page.tsx", () => {
     });
   });
 
+  it("le rendu 2027 reçoit le gabarit et ses données (ville, relevé), pas seulement son JSON-LD", () => {
+    expect(src).toMatch(
+      /propsGabarit2027 = \{ gabarit, \.\.\.\(await donneesGabarit2027\(gabarit, view\)\) \};/,
+    );
+    expect(src).toMatch(/<CorpsArticle2027\s+\{\.\.\.propsGabarit2027\}/);
+  });
+
   it("le JSX V1 garde ses marqueurs : max-w-[52rem], « Mis à jour », aucun data-gabarit", () => {
     const debut = src.indexOf("return (\n    <>\n      {/* Refonte templates 2026-06-22");
     const v1 = src.slice(debut);

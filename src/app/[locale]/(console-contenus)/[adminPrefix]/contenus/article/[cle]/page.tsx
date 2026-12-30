@@ -29,6 +29,7 @@ import { lireFiche, type Fiche } from "@/features/console-contenus/fiche/lire-fi
 import { DeplacerDate } from "@/features/console-contenus/fiche/DeplacerDate";
 import { PointsEnDoute } from "@/features/console-contenus/relire/PointsEnDoute";
 import { jourParis } from "@/server/content-gen/plan-365/jour";
+import { donneesGabarit2027 } from "@/app/[locale]/blog/_v2027/rendu-commun";
 import { gabaritsV2Actifs } from "@/lib/blog/gabarits-v2";
 import { peutEcrire } from "@/server/auth/habilitations";
 import { SubmitButton } from "@/components/admin/content-gen/SubmitButton";
@@ -283,6 +284,7 @@ export default async function PageFiche({
           chapo={fiche.chapo}
           tldr={fiche.tldr}
           gabarit={fiche.gabarit}
+          donnees={await donneesGabarit2027(fiche.gabarit, fiche.view)}
           lienSite={fiche.genre === "a" ? fiche.lienSite : undefined}
         />
         {fiche.genre === "j" ? <p className="cc-fiche-voisins">{MENTION_VOISINS}</p> : null}
