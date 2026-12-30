@@ -29,7 +29,7 @@
   },
   "consultant-apporteur-d-affaires": {
     "title": "Consultant : devenir apporteur d'affaires en IA ?",
-    "description": "Consultant indépendant : recommandez La Journée IA à vos clients, annoncez votre commission, sans exclusivité. Les règles de votre activité à vérifier."
+    "description": "Consultant indépendant : présenter La Journée IA à un client en mission, annoncer votre commission et vérifier les règles de votre activité."
   },
   "prestataire-informatique-apporteur-d-affaires": {
     "title": "Prestataire informatique : devenir apporteur d'affaires IA",
@@ -61,7 +61,7 @@
   },
   "agence-web-freelance-apporteur-d-affaires": {
     "title": "Agence web ou freelance : devenir apporteur d'affaires ?",
-    "description": "Agence web ou freelance du numérique : présenter à La Journée IA un client qui vous consulte sur l'IA, sans l'ajouter à votre catalogue."
+    "description": "Un client de votre agence web vous questionne sur l'IA ? Présentez-le à Axion-IA.com et touchez une commission, sans ajouter de prestation à votre catalogue."
   },
   "agent-commercial-ou-apporteur-d-affaires": {
     "title": "Agent commercial ou apporteur d'affaires ?",
@@ -69,7 +69,7 @@
   },
   "ancien-banquier-apporteur-d-affaires": {
     "title": "Ancien banquier : devenir apporteur d'affaires ?",
-    "description": "Vous avez suivi des dirigeants depuis une agence ou un centre d'affaires : ce que ce carnet permet, et ce que le contrat demande avant de les présenter."
+    "description": "Ancien banquier ou chargé d'affaires : présenter les dirigeants que vous connaissez, ce que votre ancien contrat permet, et ce que le nôtre demande."
   },
   "apport-d-affaires-complement-de-revenu": {
     "title": "Apporteur d'affaires : un complément de revenu ?",
@@ -93,7 +93,7 @@
   },
   "assistante-independante-apporteur-d-affaires": {
     "title": "Assistante indépendante : devenir apporteur d'affaires ?",
-    "description": "Assistante indépendante ou office manager : partir des tâches qui reviennent chaque semaine pour présenter une entreprise à Axion-IA.com."
+    "description": "Assistante, secrétaire externalisée ou office manager : présenter un client à Axion-IA.com, toucher une commission et garder vos missions."
   },
   "assurance-et-responsabilite-apporteur-d-affaires": {
     "title": "Apporteur d'affaires : faut-il une assurance ?",
@@ -113,7 +113,7 @@
   },
   "coach-de-dirigeants-apporteur-d-affaires": {
     "title": "Coach de dirigeants : devenir apporteur d'affaires ?",
-    "description": "Coach de dirigeants : recommander La Journée IA à la personne que vous accompagnez, en disant clairement que vous serez rémunéré."
+    "description": "Coach de dirigeants : présenter La Journée IA à la personne que vous accompagnez, annoncer votre commission et protéger la confiance."
   },
   "code-ape-apporteur-d-affaires": {
     "title": "Apporteur d'affaires : quel code APE ?",
@@ -148,8 +148,8 @@
     "description": "Courtier ou agent d'assurance : que vérifier dans vos mandats avant d'ajouter l'apport d'affaires, et ce que demande notre contrat."
   },
   "courtier-energie-telecoms-apporteur-d-affaires": {
-    "title": "Courtier en énergie : devenir apporteur d'affaires ?",
-    "description": "Courtier en énergie ou en télécoms : un sujet de plus chez les dirigeants que vous voyez déjà, sans toucher à vos contrats en cours."
+    "title": "Courtier en énergie, télécoms : être apporteur d'affaires ?",
+    "description": "Courtier en énergie ou en télécoms : présenter à Axion-IA.com les dirigeants que vous voyez déjà, sans toucher à vos contrats en cours."
   },
   "creer-une-micro-entreprise-apporteur-d-affaires": {
     "title": "Apporteur d'affaires : créer sa micro-entreprise",
@@ -312,32 +312,32 @@
     "description": "Demandes des habitants, actes, conseil municipal : comment aborder les services d'une mairie et la laisser mener son achat."
   },
   "recommander-la-journee-ia-organisme-de-formation": {
-    "title": "Apporteur d'affaires : La Journée IA et la formation",
-    "description": "Preuves de session, conventions, planning des formateurs : des exemples types pour présenter La Journée IA au dirigeant d'un centre de formation."
+    "title": "Apporteur d'affaires : présenter un centre de formation",
+    "description": "Vous connaissez le dirigeant d'un centre de formation, d'un CFA ou d'une auto-école ? Quoi lui demander et comment le présenter à Axion-IA.com."
   },
   "recommander-la-journee-ia-reseau-de-magasins": {
-    "title": "Apporteur d'affaires : La Journée IA et les magasins",
-    "description": "Promotions, remontées des points de vente, marge de chaque magasin : de quoi ouvrir la discussion avec la direction d'un réseau."
+    "title": "Apporteur d'affaires : présenter une enseigne de magasins",
+    "description": "Promotions, remontées des boutiques, marge de chaque magasin : quoi dire à la direction d'une enseigne, et qui joindre, du siège au franchisé."
   },
   "recommander-la-journee-ia-restaurateur": {
-    "title": "Apporteur d'affaires : La Journée IA au restaurant",
-    "description": "Marge de chaque plat, commandes, plannings, plateformes de livraison : de quoi parler à la direction de plusieurs restaurants ou à un traiteur."
+    "title": "Apporteur d'affaires en restauration : par où commencer ?",
+    "description": "Coût d'un plat, commandes, plannings, plateformes de livraison : quoi demander à un restaurateur ou à un traiteur avant de le présenter."
   },
   "recommander-la-journee-ia-societe-de-services": {
-    "title": "Apporteur d'affaires : La Journée IA et les services",
-    "description": "Appels d'offres, questionnaires de grands comptes, contrats clients : parler à une société de services du travail qu'elle ne facture pas."
+    "title": "Apporteur d'affaires : présenter une société de services",
+    "description": "Appels d'offres, questionnaires de grands clients, contrats : comment parler à une société de services du travail qu'elle ne facture pas."
   },
   "recommander-la-journee-ia-transporteur": {
-    "title": "Apporteur d'affaires : La Journée IA chez un transporteur",
-    "description": "Coût d'une tournée, attentes non facturées, réception au quai : trois exemples types pour recommander La Journée IA à un transporteur."
+    "title": "Apporteur d'affaires en transport : parler d'IA au dépôt",
+    "description": "Coût d'une tournée, attente non facturée, colis manquant au quai : quoi demander à un transporteur, un entrepôt ou un déménageur."
   },
   "recommander-la-journee-ia-vente-en-ligne": {
-    "title": "Apporteur d'affaires : La Journée IA et la vente en ligne",
-    "description": "Ressaisies après commande, retours, colis abîmés, avis d'acheteurs : de quoi aborder qui dirige une boutique en ligne ou une marque en vente directe."
+    "title": "Apporteur d'affaires en e-commerce : présenter un marchand",
+    "description": "Ressaisies après commande, retours, colis abîmés, avis d'acheteurs : quoi demander au dirigeant d'une boutique en ligne avant de le présenter."
   },
   "recommander-la-journee-ia-viticulteur": {
-    "title": "Apporteur d'affaires : La Journée IA chez un viticulteur",
-    "description": "Cavistes à relancer, saisonniers à réunir, coût d'une parcelle : parler à un domaine viticole du travail de bureau, au bon moment de l'année."
+    "title": "Apporteur d'affaires auprès des vignerons et des domaines",
+    "description": "Cavistes à relancer, vendangeurs à réunir, coût d'une parcelle : quoi demander à un viticulteur, et à quel moment de l'année lui parler d'IA."
   },
   "reconversion-apporteur-d-affaires": {
     "title": "Reconversion : devenir apporteur d'affaires",
