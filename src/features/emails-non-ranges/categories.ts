@@ -25,12 +25,13 @@ export function estCategorie(v: unknown): v is Categorie {
 }
 
 /** Pourquoi une ligne a été retirée automatiquement (`rangeMotif`). */
-export const MOTIFS_RANGEMENT = ["message-range", "fiche-creee"] as const;
+export const MOTIFS_RANGEMENT = ["message-range", "fiche-creee", "rapport-automatique"] as const;
 export type MotifRangement = (typeof MOTIFS_RANGEMENT)[number];
 
 export const LIBELLES_MOTIFS: Readonly<Record<MotifRangement, string>> = {
   "message-range": "Message rangé dans un dossier",
   "fiche-creee": "Une fiche existe désormais pour cet expéditeur",
+  "rapport-automatique": "Rapport automatique de messagerie",
 };
 
 /** Pourquoi un message n'est pas gardé : seul le nombre l'est, par jour. */

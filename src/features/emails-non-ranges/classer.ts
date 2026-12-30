@@ -228,6 +228,40 @@ function nosAdresses(m: MessageATrier, entetes: Entetes | null): string[] {
 /** Boîtes réservées : demandes de droits, handicap, accessibilité. Ni objet ni extrait gardés. */
 const BOITES_RESERVEES = /^(?:dpo|handicap|accessibilite)(?:\+[^@]*)?@/;
 
+// Rapports envoyés par les serveurs de messagerie (DMARC, RFC 7489 ; TLS, RFC 8460). Il faut l'objet normalisé
+// ET une seconde preuve. L'objet est ancré au début : une réponse ou un transfert écrit par une personne reste.
+const OBJET_RAPPORT = /^(?:\[preview\]\s*)?report domain:\s*\S.*?\breport-id:/i;
+const BOITE_DMARC = /^dmarc(?:\+[^@]*)?@/;
+/** Types qu'aucun logiciel de courrier ne donne à un message écrit par une personne. */
+const TYPE_RAPPORT =
+  /^\s*(?:application\/(?:x-)?(?:gzip|zip|zip-compressed|tlsrpt\+(?:gzip|json))\b|multipart\/report\s*;[^]*report-type\s*=\s*"?(?:feedback-report|tlsrpt)\b)/i;
+
+function objetDeRapport(objet: string | null | undefined): boolean {
+  return OBJET_RAPPORT.test(enClair(objet));
+}
+
+function enTeteDeRapport(e: Entetes): boolean {
+  return (
+    (e["tls-report-domain"]?.length ?? 0) > 0 ||
+    (e["tls-report-submitter"]?.length ?? 0) > 0 ||
+    (e["content-type"] ?? []).some((v) => TYPE_RAPPORT.test(v))
+  );
+}
+
+/** Rapport automatique ? Ne vaut pas pour une boîte réservée : l'appelant le vérifie d'abord. */
+export function estRapportAutomatique(m: MessageATrier, entetes: Entetes | null): boolean {
+  return (
+    objetDeRapport(m.subject) &&
+    (nosAdresses(m, entetes).some((a) => BOITE_DMARC.test(a)) ||
+      (entetes !== null && enTeteDeRapport(entetes)))
+  );
+}
+
+/** Même règle sur une ligne déjà inscrite, dont les en-têtes ne sont pas gardés : objet ET boîte dmarc@. */
+export function estLigneDeRapport(objet: string, destinataire: string): boolean {
+  return objetDeRapport(objet) && BOITE_DMARC.test(destinataire);
+}
+
 const MOTS: ReadonlyArray<readonly [Categorie, RegExp]> = [
   [
     "candidature",
@@ -294,6 +328,9 @@ export function classer(m: MessageATrier, entetes: Entetes | null): Tri {
   const { categorie, destinataire } = categoriser(m, entetes);
   const exclu = categorie === CATEGORIE_SANS_TEXTE ? null : exclusionSansReseau(m);
   if (exclu) return { exclu };
+  if (categorie !== CATEGORIE_SANS_TEXTE && estRapportAutomatique(m, entetes)) {
+    return { exclu: "robot" };
+  }
   const code = porteUnCode(m);
   if (entetes && categorie !== CATEGORIE_SANS_TEXTE) {
     if (estAutomatique(entetes)) return { exclu: code ? "code-connexion" : "robot" };

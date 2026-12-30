@@ -67,6 +67,7 @@ import {
   aRetenirDuSpam,
   adresseDe,
   classer,
+  estRapportAutomatique,
   exclusionSansReseau,
   pourBoiteReservee,
   sansCaractereInvalide,
@@ -351,7 +352,7 @@ function masque(): { nomChiffre: null; adresseChiffree: string } {
 
 /**
  * La copie réservée d'un message déjà inscrit : la ligne perd son texte et suit les règles des boîtes
- * réservées. Retirée pour une fiche créée, ou écartée par un effacement sans avoir été traitée : elle revient.
+ * réservées. Retirée pour une fiche créée ou comme rapport, ou écartée par un effacement sans avoir été traitée : elle revient.
  */
 async function passerEnReservee(
   ligne: {
@@ -366,10 +367,12 @@ async function passerEnReservee(
   const efface = async (): Promise<boolean> =>
     (await effacements([fromEmailHash])).has(fromEmailHash);
   const effaceAvant = await efface();
-  const parFiche = ligne.rangeMotif === ("fiche-creee" satisfies MotifRangement);
+  const retiree =
+    ligne.rangeMotif === ("fiche-creee" satisfies MotifRangement) ||
+    ligne.rangeMotif === ("rapport-automatique" satisfies MotifRangement);
   // Personne effacée, demande ouverte : visible dès CETTE écriture. Si la base coupe avant la suivante, la ligne
   // est déjà réservée et ne repasse plus ici : écartée, la demande resterait cachée.
-  const aRouvrir = effaceAvant && !ligne.traiteLe && (!ligne.rangeLe || parFiche);
+  const aRouvrir = effaceAvant && !ligne.traiteLe && (!ligne.rangeLe || retiree);
   await prisma.emailNonRange.update({
     where: { id: ligne.id },
     data: {
@@ -377,7 +380,7 @@ async function passerEnReservee(
       destinataire,
       objetChiffre: null,
       extraitChiffre: null,
-      ...(parFiche ? { rangeLe: null, rangeMotif: null } : {}),
+      ...(retiree ? { rangeLe: null, rangeMotif: null } : {}),
       ...(effaceAvant ? masque() : {}),
       ...(aRouvrir ? { ecarteLe: null } : {}),
     },
@@ -608,6 +611,7 @@ async function releverDossier(p: Passage, dossier: Dossier): Promise<BilanDossie
     const raison =
       exclusionSansReseau(m) ??
       (effaceLe ? "mise-a-l-ecart" : null) ??
+      (estRapportAutomatique(m, null) ? "robot" : null) ??
       (dossier === "spam" && !aRetenirDuSpam(m) ? "spam-autre" : null);
     if (p.lectures >= lecturesMax || Date.now() >= p.finMs) {
       if (retrouve) break; // la relecture reprendra ; le relevé ordinaire, lui, est à jour
