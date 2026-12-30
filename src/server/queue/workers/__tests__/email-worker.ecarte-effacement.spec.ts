@@ -95,9 +95,12 @@ function processeur(): Processeur {
   return d.ctor.mock.calls.at(-1)?.[1] as Processeur;
 }
 
+// Une date de création par tâche : chaque essai a sa propre trace d'envoi (REFONTE-447).
+let creation = 0;
 function job(template: string, over: Record<string, unknown> = {}, to = "nadia@exemple.fr") {
   return {
     id: "job-1",
+    timestamp: ++creation,
     name: template,
     data: { template, to, locale: "fr", payload: { replyId: "r-1" } },
     attemptsMade: 2, // en attente de réessai
