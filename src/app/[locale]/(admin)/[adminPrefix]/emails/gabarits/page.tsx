@@ -54,12 +54,14 @@ import {
 } from "@/server/email/textes-formateurs-a-valider";
 import { estTexteValide } from "@/server/email/textes-valides";
 import { lireEtatsTextes } from "@/server/email/textes-valides-lecture";
+import { ESSAIS_APPORTEUR } from "@/server/email/essai-apporteur";
 import {
   COMPTEURS_VIDES,
   FENETRE_COMPTEURS_JOURS,
   lireCompteursGabarits,
 } from "@/server/email/compteurs-gabarits";
 
+import { BoutonEssaiApporteur } from "./BoutonEssaiApporteur";
 import { ValiderTousTextesFormateurs } from "./ValiderTousTextesFormateurs";
 
 export const dynamic = "force-dynamic";
@@ -223,6 +225,24 @@ export default async function GabaritsEmailPage({
           </div>
         ) : null}
       </section>
+
+      {peutValider ? (
+        <section
+          aria-labelledby="essai-apporteur"
+          className="border-border bg-paper mb-8 rounded-lg border p-4"
+        >
+          <h2 id="essai-apporteur" className="text-fg text-base font-semibold tracking-tight">
+            Essai des e-mails aux apporteurs
+          </h2>
+          <p className="text-fg-soft mt-1 mb-3 text-sm">
+            {ESSAIS_APPORTEUR.map((e) => e.libelle).join(", ")}. Personnes et sommes inventées,
+            objet « [ESSAI] », tous les liens mènent à la page d&apos;accueil, aucune pièce jointe.
+            Ils partent à la seule adresse d&apos;essai réglée sur le serveur, au plus un lot toutes
+            les dix minutes.
+          </p>
+          <BoutonEssaiApporteur />
+        </section>
+      ) : null}
 
       <div className="space-y-12">
         {groupes.map(({ cat, items }) => (
