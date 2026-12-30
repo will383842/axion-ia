@@ -6,6 +6,7 @@ import "server-only";
 // Garanties : examen synchrone (20 s) ; au moindre doute, refus poli et RIEN de publié ; 3 changements par jour de
 // Paris sous verrou de fiche ; `TeamMember` pointeur unique ; aucun fichier effacé (mise à l'écart seulement) ;
 // aucun traitement de photo dans le worker ; journaux sans nom, chemin ni réponse de modèle.
+import { controlerFichierRecu } from "@/server/careers/cv-storage";
 import { randomBytes } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -165,6 +166,7 @@ export async function changerPhotoApporteur(e: {
   let jetonEcrit: string | null = null;
   try {
     const originalPath = await ecrireOriginalPrive(cand.original, cand.format);
+    await controlerFichierRecu(e.octets, "photo d'apporteur");
     const ligne = await prisma.teamMemberPhoto.create({
       data: {
         memberId: fiche.id,
