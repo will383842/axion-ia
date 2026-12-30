@@ -183,6 +183,16 @@ function TableauResserre({ columns, rows }: TableauDense): React.ReactElement {
 /** Au-delà, un tableau d'annexe peut dépasser une page : il reste sécable. */
 const LIGNES_D_ANNEXE_MAX = 16;
 
+/** Un tableau de cette taille, titre compris, tient toujours dans une page. */
+const LIGNES_COURTES_MAX = 6;
+
+function aUnTableau(children: React.ReactNode, lignesMax: number): boolean {
+  return React.Children.toArray(children).some((enfant) => {
+    const rows = React.isValidElement<{ rows?: unknown[] }>(enfant) ? enfant.props.rows : null;
+    return Array.isArray(rows) && rows.length <= lignesMax;
+  });
+}
+
 /** Section : titre de niveau 2 puis contenu. */
 export function DocSection({
   title,
@@ -191,13 +201,17 @@ export function DocSection({
   title: string;
   children: React.ReactNode;
 }): React.ReactElement {
-  // Une annexe en tableau court reste d'un bloc : son titre et son en-tête partent avec les lignes.
-  const annexe =
-    /^Annexe /.test(title) &&
-    React.Children.toArray(children).some((enfant) => {
-      const rows = React.isValidElement<{ rows?: unknown[] }>(enfant) ? enfant.props.rows : null;
-      return Array.isArray(rows) && rows.length <= LIGNES_D_ANNEXE_MAX;
-    });
+  // Un tableau court ne quitte pas son titre ; en annexe, plus long, ses lignes sont resserrées.
+  const annexe = /^Annexe /.test(title) && aUnTableau(children, LIGNES_D_ANNEXE_MAX);
+  if (!annexe && aUnTableau(children, LIGNES_COURTES_MAX)) {
+    return (
+      <View wrap={false}>
+        <Titre niveau={2}>{title}</Titre>
+        {children}
+        <View style={local.section} />
+      </View>
+    );
+  }
   if (annexe) {
     return (
       <View wrap={false}>
