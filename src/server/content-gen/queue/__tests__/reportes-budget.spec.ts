@@ -44,6 +44,8 @@ describe("reportés pour budget : déduits du volume du jour", () => {
     expect(findMany.mock.calls[0]![0].where).toEqual({
       createdAt: { lt: DEBUT },
       status: { not: "cancelled" },
+      // Les actualités sont à part : elles ne prennent aucune place aux articles.
+      contentType: { not: "blog_from_rss" },
       OR: [
         { startedAt: { gte: DEBUT } },
         {

@@ -34,6 +34,7 @@ import {
   FactCheckClaudeError,
   PRIX_RECHERCHE_USD,
   recherchesFacturees,
+  rienDeFacture,
   sourcesDeLaRecherche,
   urlValide,
   type AppelMessages,
@@ -99,6 +100,11 @@ export function estRefusDeSchema(err: unknown): boolean {
     /output_config|json_schema|schema|structured|grammar|citation/i.test(err.message) &&
     !/credit balance|insufficient/i.test(err.message)
   );
+}
+
+/** Aucune requête partie (clé absente) ou refus avant tout traitement (429, crédit, clé) : rien à compter. */
+function rienDePaye(err: unknown): boolean {
+  return (err instanceof FactCheckClaudeError && err.code === "cle_absente") || rienDeFacture(err);
 }
 
 /** Plafond du JOB : réservation refusée « plafond_job », ou garde de l'équipe (reconnue par son nom). */
@@ -391,7 +397,7 @@ export function creerAppelModeleChaine(
           role,
         ));
 
-      // Appel. Échec : réservation laissée au maximum, sauf clé absente (aucune requête partie).
+      // Appel. Échec : réservation laissée au maximum, sauf si rien n'a pu être facturé (`rienDePaye`).
       const corps = (avecFormat: boolean): Record<string, unknown> => ({
         model: modele,
         max_tokens: requete.maxTokens,
@@ -430,7 +436,7 @@ export function creerAppelModeleChaine(
           rep = await appeler(corps(false));
         }
       } catch (err) {
-        if (err instanceof FactCheckClaudeError && err.code === "cle_absente") {
+        if (rienDePaye(err)) {
           await solder(accord.reservation.id, 0, { input: 0, output: 0 });
         }
         throw err;
@@ -632,9 +638,9 @@ export function creerAppelModeleChaine(
           }
         }
       } catch (err) {
-        // Clé absente : aucune requête partie, réservation soldée à 0. Autre échec : réservation
+        // Rien n'a pu être facturé (`rienDePaye`) : réservation soldée à 0. Autre échec : réservation
         // laissée au maximum (on compte trop, jamais trop peu).
-        if (err instanceof FactCheckClaudeError && err.code === "cle_absente") {
+        if (rienDePaye(err)) {
           await solder(groupe.reservation.id, 0, { input: 0, output: 0 });
         }
         throw err;
