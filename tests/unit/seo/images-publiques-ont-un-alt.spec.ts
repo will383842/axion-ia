@@ -19,6 +19,7 @@ const PROPS_DEJA_TYPEES = new Set(["src/components/marketing/ZoomableImage.tsx"]
 const DOCUMENTS_PDF = new Set([
   "src/features/apporteurs-reseau/supports/rendu/carte-presentation.tsx",
   "src/features/apporteurs-reseau/supports/flyers-2027/rendu/pdf.tsx",
+  "src/lib/pdf/decor-2027.tsx",
 ]);
 
 function fichiers(dir: string, out: string[] = []): string[] {
