@@ -22,6 +22,8 @@ const m = vi.hoisted(() => ({
   reencoder: vi.fn(),
 }));
 vi.mock("server-only", () => ({}));
+const controle = vi.hoisted(() => ({ recu: vi.fn(async () => undefined) }));
+vi.mock("@/server/careers/cv-storage", () => ({ controlerFichierRecu: controle.recu }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     teamPageBrouillon: {
@@ -291,5 +293,15 @@ describe("viderBrouillon", () => {
     expect(m.del).not.toHaveBeenCalled();
     expect(m.delMany).not.toHaveBeenCalled();
     expect(fichiers()).toHaveLength(0);
+  });
+});
+
+describe("antivirus sur la photo du brouillon", () => {
+  it("la photo gardée part au contrôle ; le texte seul, non", async () => {
+    await enregistrerBrouillon(ID, { reponses: {}, afficherVille: false, photo: null });
+    expect(controle.recu).not.toHaveBeenCalled();
+    const original = Buffer.from("octets reçus");
+    await enregistrerBrouillon(ID, { reponses: {}, afficherVille: false, photo: original });
+    expect(controle.recu.mock.calls).toEqual([[original, "photo d'apporteur"]]);
   });
 });
