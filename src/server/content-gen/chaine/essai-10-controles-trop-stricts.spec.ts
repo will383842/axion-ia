@@ -1,6 +1,7 @@
 /**
  * Essai 10 (C575) : un bon article retenu à tort puis abîmé. Rejeu de l'article exact et des verdicts
- * de la trace, sans aucun appel payant. Chaque contre-exemple part de cet article juste et exige que
+ * de la trace, sans aucun appel payant (une phrase de l'article, variante d'un ancien slogan, est
+ * réécrite dans la copie). Chaque contre-exemple part de cet article juste et exige que
  * SEUL l'ajout faux soit refusé.
  */
 import { describe, expect, it } from "vitest";
