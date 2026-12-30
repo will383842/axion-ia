@@ -183,6 +183,20 @@
   color: var(--hd-fg);
   transition: background-color var(--duration-fast);
 }
+/* CLS = 0 : « La Journée IA » est plus étroite en Manrope qu'avec le repli général, les entrées suivantes glissaient
+   de 4 px à l'arrivée de la police. Repli réglé sur les libellés du menu ; rien ne change une fois Manrope chargée. */
+@font-face {
+  font-family: "Manrope Menu Repli";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 600;
+  size-adjust: 98.3%;
+  ascent-override: 108.44%;
+  descent-override: 30.52%;
+  line-gap-override: 0%;
+}
+.nv-nav .nv-ni {
+  font-family: var(--font-manrope), "Manrope Menu Repli", var(--font-sans);
+}
 .nv-ni:hover,
 .nv-ni[aria-expanded="true"] {
   background: var(--hd-hover);
@@ -211,6 +225,11 @@
   align-items: center;
   gap: 16px;
   flex: none;
+}
+/* CLS = 0 : calé à droite, ce groupe s'élargit vers la gauche tant que son HTML n'est pas lu en entier. Pas peint avant
+   que le bloc suivant existe. Navigateur sans `:has()` : comme avant. */
+.nv-right:not(:has(+ .nv-mright)) {
+  visibility: hidden;
 }
 .nv-sep {
   width: 1px;

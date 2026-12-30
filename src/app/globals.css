@@ -1537,6 +1537,13 @@
   font-family: var(--font-sans);
 }
 
+/* Bandeau des cookies : fixé en bas, il GRANDIT vers le haut tant que le navigateur n'a pas lu tout son HTML (page
+   longue, machine chargée) ; peint à moitié, il décalait la page (CLS mesuré jusqu'à 0,025). Son script en ligne le
+   suit : tant qu'il n'est pas lu, le bandeau n'est pas peint. Navigateur sans `:has()` : comme avant. */
+#cookie-consent-banner:not(:has(+ script)) {
+  visibility: hidden;
+}
+
 /* Bandeau des cookies (`CookieConsent`, fixé en bas de l'écran) : tant qu'il est affiché, la page lui réserve sa
    hauteur. Sans cette place, il couvrait le bouton final des pages sans pied de page (portail), même défilées au bout.
    Valeurs = bandeau le plus haut mesuré avec Inter, Liberation Sans et DejaVu Sans : 153 px sous 640 px de large,
