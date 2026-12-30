@@ -28,6 +28,7 @@ import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound, redirect } from "next/navigation";
+import { randomUUID } from "node:crypto";
 import { ArrowLeft, Check } from "lucide-react";
 
 import { routing } from "@/i18n/routing";
@@ -67,6 +68,7 @@ import {
 import { champVilleDuTour, identiteDuJetonTour } from "@/features/tour-de-france/identite-visio";
 import { identiteDuJetonReservation } from "@/server/qualiopi/formateurs-independants/identite-reservation";
 import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
+import { ID_RECAP_RDV, ID_REFUS_RDV } from "@/components/booking/ids-refus";
 
 /**
  * Rendu à chaque requête.
@@ -185,7 +187,17 @@ export default async function ReserverPage({ params, searchParams }: Props) {
     redirect(calendrier);
   }
 
-  const reprise = await lireLaRepriseDuCreneau(debutBrut);
+  const reprise = await lireLaRepriseDuCreneau(debutBrut, choix);
+  // Un refus à montrer. Dessin 2027 : le message n'est pas en haut de page, on l'amène à l'écran ; la clé
+  // neuve rejoue le geste à CHAQUE refus (sans elle, le second refus ne bougeait plus rien).
+  const enErreur = reprise && Object.keys(reprise.erreurs).length > 0;
+  const remonterAuRefus2027 = enErreur ? (
+    <RemonterAuMessage
+      key={randomUUID()}
+      vers={reprise.erreurs[CHAMPS.debut] ? ID_REFUS_RDV : ID_RECAP_RDV}
+      voir
+    />
+  ) : null;
 
   // Échange apporteur venu de la page vidéo (`?j=<jeton>`, 2026-10-07) : le prénom
   // et l'e-mail de l'étape 1 (et le téléphone de l'étape 2) sont proposés d'office. Le même e-mail rattache la
@@ -218,25 +230,30 @@ export default async function ReserverPage({ params, searchParams }: Props) {
       await import("../_v2027/rendre-reserver");
     const porte = porteDuFormulaire(sp["porte"], reprise?.valeurs[CHAMPS.porte]);
     const champsDuSuivi = suiviSelonAccord(suivi, await provenanceAccepteeDuVisiteur(suivi));
-    return rendreReserver2027({
-      debut,
-      porte,
-      questions: et.questions,
-      formats: formatsProposes(choix, et.lieux?.formats),
-      ...(reprise
-        ? { erreurs: reprise.erreurs, valeurs: reprise.valeurs, abandonnes: reprise.abandonnes }
-        : {}),
-      action: soumettreLaReservation,
-      locale,
-      champLocale: CHAMP_LOCALE,
-      champLeurre: CHAMP_LEURRE,
-      retourAuCalendrier: adresseDeLaPorte(locale, porte, depuis, suivi),
-      champsCaches: {
-        ...(choixExplicite ? { [CHAMP_RDV]: choixExplicite } : {}),
-        ...(depuis ? { [CHAMP_DEPUIS]: depuis } : {}),
-        ...champsDuSuivi,
-      },
-    });
+    return (
+      <>
+        {remonterAuRefus2027}
+        {rendreReserver2027({
+          debut,
+          porte,
+          questions: et.questions,
+          formats: formatsProposes(choix, et.lieux?.formats),
+          ...(reprise
+            ? { erreurs: reprise.erreurs, valeurs: reprise.valeurs, abandonnes: reprise.abandonnes }
+            : {}),
+          action: soumettreLaReservation,
+          locale,
+          champLocale: CHAMP_LOCALE,
+          champLeurre: CHAMP_LEURRE,
+          retourAuCalendrier: adresseDeLaPorte(locale, porte, depuis, suivi),
+          champsCaches: {
+            ...(choixExplicite ? { [CHAMP_RDV]: choixExplicite } : {}),
+            ...(depuis ? { [CHAMP_DEPUIS]: depuis } : {}),
+            ...champsDuSuivi,
+          },
+        })}
+      </>
+    );
   }
 
   // Ce que le jeton vérifié propose d'office ; une reprise l'emporte toujours (les deux sont nuls dans ce cas).
@@ -262,7 +279,7 @@ export default async function ReserverPage({ params, searchParams }: Props) {
     const champsDuSuivi = suiviSelonAccord(suivi, await provenanceAccepteeDuVisiteur(suivi));
     return (
       <>
-        {reprise && Object.keys(reprise.erreurs).length > 0 ? <RemonterAuMessage /> : null}
+        {remonterAuRefus2027}
         {await rendreReserverPrive2027({
           choix,
           debut,

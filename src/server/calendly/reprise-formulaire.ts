@@ -48,7 +48,8 @@ import type { Erreurs, Valeurs } from "./formulaire-reservation";
 export const COOKIE_REPRISE = "__Host-axion-reserv";
 
 /**
- * Deux minutes.
+ * Cinq minutes : le temps de retourner au calendrier et d'y choisir un autre créneau, comme le message de
+ * refus le propose (« le reste de votre saisie est conservé »). Deux minutes à l'origine.
  *
  * ## ⚠️ POURQUOI SI COURT, ET POURQUOI CE N'EST PAS UN CHOIX DE CONFORT
  *
@@ -61,16 +62,16 @@ export const COOKIE_REPRISE = "__Host-axion-reserv";
  * Deux protections remplacent celle qu'on croyait avoir :
  * — la reprise porte le CRÉNEAU auquel elle appartient, et la page ignore une
  *   reprise qui ne correspond pas au créneau affiché ;
- * — le délai est ramené à deux minutes, ce qui suffit très largement à une
- *   redirection et laisse peu de place à une saisie oubliée sur un appareil
- *   partagé.
+ * — le délai reste court, ce qui laisse peu de place à une saisie oubliée sur un
+ *   appareil partagé. Sur un AUTRE créneau du même type de rendez-vous, seules
+ *   les valeurs reviennent, jamais les erreurs.
  *
  * Reste un cas résiduel, assumé et écrit : revenir en arrière sur le MÊME
- * créneau dans les deux minutes réaffiche les erreurs précédentes. C'est
+ * créneau dans ce délai réaffiche les erreurs précédentes. C'est
  * inesthétique, ce n'est pas une perte de données, et le corriger exigerait de
  * faire passer l'effacement par le proxy — trop de machinerie pour ce gain.
  */
-export const REPRISE_TTL_SECONDES = 120;
+export const REPRISE_TTL_SECONDES = 300;
 
 /**
  * Budget d'écriture, sous le plafond réel de 4 096 octets.
@@ -117,6 +118,13 @@ export interface Reprise {
   readonly valeurs: Valeurs;
   /** Champs dont la valeur n'a PAS pu être conservée. Jamais silencieux. */
   readonly abandonnes: readonly string[];
+  /** Le type de rendez-vous (`famille`) : la saisie ne passe jamais d'un type à un autre. */
+  readonly type?: string;
+}
+
+/** Les deux rendez-vous publics posent le même formulaire ; chaque type privé a le sien. */
+function famille(choix: string): string {
+  return choix === "projet" || choix === "diagnostic" ? "public" : choix;
 }
 
 /**
@@ -131,7 +139,7 @@ export interface Reprise {
  * puisse le faire sans dépendre de Next.
  */
 export function tailleDeLEnTete(charge: unknown): number {
-  const attributs = "; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=120";
+  const attributs = `; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${REPRISE_TTL_SECONDES}`;
   const entete = `${COOKIE_REPRISE}=${encodeURIComponent(JSON.stringify(charge))}${attributs}`;
   return new TextEncoder().encode(entete).length;
 }
@@ -146,13 +154,24 @@ function taille(o: unknown): number {
  * Exporté pour être éprouvé sans cookie ni requête : c'est ici que vit la seule
  * décision non triviale du module.
  */
-export function composerReprise(debut: string, erreurs: Erreurs, valeurs: Valeurs): Reprise {
+export function composerReprise(
+  debut: string,
+  erreurs: Erreurs,
+  valeurs: Valeurs,
+  choix?: string,
+): Reprise {
   const abandonnes: string[] = [];
   const retenues: Record<string, string> = { ...valeurs };
 
   // Les erreurs ne se sacrifient jamais : sans elles, le visiteur retrouverait
   // son formulaire tel quel, sans savoir ce qui a été refusé ni pourquoi.
-  const essai = (): Reprise => ({ debut, erreurs, valeurs: retenues, abandonnes });
+  const essai = (): Reprise => ({
+    debut,
+    erreurs,
+    valeurs: retenues,
+    abandonnes,
+    ...(choix ? { type: famille(choix) } : {}),
+  });
 
   if (taille(essai()) <= BUDGET_OCTETS) return essai();
 
@@ -181,9 +200,10 @@ export async function deposerLaReprise(
   debut: string,
   erreurs: Erreurs,
   valeurs: Valeurs,
+  choix?: string,
 ): Promise<void> {
   const jar = await cookies();
-  jar.set(COOKIE_REPRISE, JSON.stringify(composerReprise(debut, erreurs, valeurs)), {
+  jar.set(COOKIE_REPRISE, JSON.stringify(composerReprise(debut, erreurs, valeurs, choix)), {
     httpOnly: true,
     secure: true,
     sameSite: "strict",
@@ -192,21 +212,43 @@ export async function deposerLaReprise(
   });
 }
 
+/** Réservation faite : la saisie n'a plus à attendre nulle part. */
+export async function effacerLaReprise(): Promise<void> {
+  const jar = await cookies();
+  // `set` à durée nulle, et non `delete` : un cookie `__Host-` n'est accepté qu'avec `Secure` et `Path=/`.
+  jar.set(COOKIE_REPRISE, "", {
+    httpOnly: true,
+    secure: true,
+    sameSite: "strict",
+    path: "/",
+    maxAge: 0,
+  });
+}
+
 /**
- * Lit la reprise DU CRÉNEAU DEMANDÉ, et rien d'autre.
+ * Lit la reprise pour le créneau affiché.
+ *
+ * — même créneau : tout revient (erreurs et valeurs) ;
+ * — autre créneau, même type de rendez-vous : les VALEURS seules. Une erreur d'un
+ *   ancien créneau ne se colle pas sur le nouveau, mais le visiteur ne retape rien.
  *
  * ⚠️ Cette fonction ne peut pas effacer le cookie : une page Next n'a le droit
- * que de lire. C'est précisément pour ça que l'appariement sur le créneau
- * existe — c'est lui qui empêche une reprise abandonnée de se coller sur une
- * tentative qui n'est pas la sienne. Voir `REPRISE_TTL_SECONDES`.
+ * que de lire. Voir `REPRISE_TTL_SECONDES`.
  */
-export async function lireLaRepriseDuCreneau(debut: string): Promise<Reprise | null> {
+export async function lireLaRepriseDuCreneau(
+  debut: string,
+  choix: string,
+): Promise<Reprise | null> {
   const jar = await cookies();
   const brut = jar.get(COOKIE_REPRISE)?.value;
   if (!brut) return null;
   const reprise = lireLaReprise(brut);
-  if (!reprise || reprise.debut !== debut) return null;
-  return reprise;
+  if (!reprise) return null;
+  if (reprise.debut === debut) return reprise;
+  if (reprise.type !== famille(choix)) return null;
+  const valeurs: Record<string, string> = { ...reprise.valeurs };
+  delete valeurs["debut"];
+  return { debut, erreurs: {}, valeurs, abandonnes: [], type: reprise.type };
 }
 
 /**
@@ -245,5 +287,6 @@ export function lireLaReprise(brut: string): Reprise | null {
     abandonnes: Array.isArray(o["abandonnes"])
       ? o["abandonnes"].filter((x): x is string => typeof x === "string")
       : [],
+    ...(typeof o["type"] === "string" ? { type: o["type"] } : {}),
   };
 }
