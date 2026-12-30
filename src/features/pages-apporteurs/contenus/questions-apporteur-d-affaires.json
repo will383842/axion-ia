@@ -8,7 +8,7 @@
   "reponse": "Avant de devenir apporteur d'affaires chez Axion-IA.com, les questions portent sur l'argent, le statut, le déroulé, l'offre et votre propre cas. Chaque entrée ci-dessous ouvre la page qui y répond.",
   "fil": "Toutes les questions",
   "publieLe": "2026-12-27",
-  "misAJour": "2026-12-29",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "mosaique",
     "mots": ["L'argent", "Le statut", "Le déroulé", "La Journée IA", "Votre cas"],
@@ -164,6 +164,33 @@
           "Pour un point juridique, le texte du contrat fait foi."
         ],
         "dessin": "agenda"
+      }
+    },
+    {
+      "id": "officiel",
+      "intertitre": "Quels sites publics répondent aux questions de droit ?",
+      "accent": "droit",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "sites-officiels",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "sites": [
+          {
+            "nom": "Entreprendre, le portail de l'État",
+            "adresse": "https://entreprendre.service-public.gouv.fr",
+            "texte": "Pour toute question sur la création ou la vie d'une activité."
+          },
+          {
+            "nom": "L'Urssaf",
+            "adresse": "https://www.urssaf.fr",
+            "texte": "Pour ce qui touche aux cotisations de votre propre activité."
+          }
+        ]
       }
     }
   ],

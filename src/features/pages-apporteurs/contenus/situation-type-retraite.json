@@ -186,6 +186,28 @@
           "Plusieurs mois sans rien déclarer ne ferment aucune porte."
         ]
       }
+    },
+    {
+      "id": "officiel",
+      "intertitre": "Où lire les règles de cumul avec une pension ?",
+      "accent": "cumul",
+      "fond": "sable",
+      "bloc": {
+        "type": "sites-officiels",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "sites": [
+          {
+            "nom": "Le cumul d'un emploi et d'une retraite",
+            "adresse": "https://www.service-public.gouv.fr/particuliers/vosdroits/F13243",
+            "texte": "Une première lecture, avant d'appeler votre caisse avec vos questions."
+          }
+        ]
+      }
     }
   ],
   "vitrine": {

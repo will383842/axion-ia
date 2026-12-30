@@ -247,6 +247,38 @@
           "Pour signer, Axion-IA.com demande un SIREN actif. Votre ordre ou organisme vous indique les règles propres à votre métier."
         ]
       }
+    },
+    {
+      "id": "officiel",
+      "intertitre": "Où trouver la règle officielle pour votre cas ?",
+      "accent": "officielle",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "sites-officiels",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "sites": [
+          {
+            "nom": "Vous êtes en poste",
+            "adresse": "https://entreprendre.service-public.gouv.fr/vosdroits/F23264",
+            "texte": "Ce que dit l'administration du cumul entre un emploi et une micro-entreprise."
+          },
+          {
+            "nom": "Vous étudiez",
+            "adresse": "https://entreprendre.service-public.gouv.fr/vosdroits/F36612",
+            "texte": "Le cumul des études et d'une petite activité déclarée."
+          },
+          {
+            "nom": "Vous touchez une pension",
+            "adresse": "https://www.service-public.gouv.fr/particuliers/vosdroits/F13243",
+            "texte": "Le cumul avec une retraite, selon votre situation."
+          }
+        ]
+      }
     }
   ],
   "vitrine": {
