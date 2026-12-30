@@ -13,6 +13,12 @@ Autre procédure, par le workflow (`forcer=true`, avec reconstruction) : [`R10-c
   et le worker récent : voir `AGENTS.md`, « RÈGLE SYMÉTRIQUE ». Ne jamais ramener le worker sous #2057.
 - Il ne note rien en base (aucune trace dans `SeoDeploiement`) : noter à la main qui, quand, quels SHA.
 
+## Clé des Server Actions (`NEXT_SERVER_ACTIONS_ENCRYPTION_KEY`)
+
+- Depuis que l'image ne la porte plus, la variable doit exister dans l'env RUN Coolify **avant** la mise en ligne, sinon le conteneur refuse de démarrer.
+- La vérifier sans afficher la valeur : comparer les empreintes `sha256` de la variable du serveur et de la valeur de référence, et n'afficher que « identique », « différente » ou « absente ».
+- Revenir à une image plus ancienne marche sans rien changer tant que la clé n'a pas été renouvelée.
+
 ## Pas à pas
 
 1. `git fetch origin` dans un clone à jour, puis `docker login ghcr.io` (jeton avec écriture des paquets).
