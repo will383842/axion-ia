@@ -36,6 +36,9 @@ vi.mock("@/lib/prisma", () => ({
     presentationEntreprise: { findMany: h.presentations },
   },
 }));
+vi.mock("@/features/apporteurs-reseau/contrat-en-vigueur-parmi", () => ({
+  contratEnVigueurParmi: async () => true,
+}));
 vi.mock("../../../EspaceCadre", () => ({
   EspaceCadre: ({ titre, children }: { titre: string; children: React.ReactNode }) => (
     <main>

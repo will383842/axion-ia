@@ -11,6 +11,7 @@ const h = vi.hoisted(() => {
     propositions: [] as Ligne[],
     attentes: [] as Ligne[],
     apporteurs: [] as Ligne[],
+    verifications: [] as Ligne[],
     priseSociete: false,
     horsEssai: null as null | Set<string>,
     lectures: 0,
@@ -54,6 +55,7 @@ const h = vi.hoisted(() => {
       propositionRendezVousPresentation: table("propositions"),
       declarationEnAttente: table("attentes"),
       apporteurReseau: table("apporteurs"),
+      apporteurVerification: table("verifications"),
     },
     redis: {
       get: vi.fn(async (k: string) => etat.redis.get(k) ?? null),
@@ -130,6 +132,7 @@ beforeEach(() => {
     propositions: [],
     attentes: [],
     apporteurs: [],
+    verifications: [],
     priseSociete: false,
     horsEssai: null,
     lectures: 0,
@@ -330,6 +333,63 @@ describe("balayerAbstentionsReseau", () => {
     h.etat.priseSociete = true;
     await balayerAbstentionsReseau(MAINTENANT);
     expect(appels).toEqual([]);
+  });
+
+  describe("vérifications « disponible » de moins de 30 jours", () => {
+    const verifiee = (n: number, extra: Record<string, unknown> = {}) =>
+      h.etat.verifications.push({
+        apporteurId: "a1",
+        siren: String(100000000 + n),
+        siret: `${100000000 + n}00011`,
+        reponse: "disponible",
+        verifieeAt: paris("2027-03-01T10:00:00+01:00"),
+        effaceeAt: null,
+        ...extra,
+      });
+
+    it("partent seules ou avec les autres, au format inchangé ; la fin la plus tardive l'emporte", async () => {
+      verifiee(1);
+      await balayerAbstentionsReseau(MAINTENANT);
+      expect(String(appels[0]!.init.body)).toBe(
+        '{"entreprises":[{"siret":"10000000100011","fin_le":"2027-03-31"}]}',
+      );
+      const id = finie(1);
+      h.etat.etablissements.push({
+        presentationId: id,
+        siret: "10000000100011",
+        entreprise: false,
+      });
+      finie(2);
+      await balayerAbstentionsReseau(MAINTENANT);
+      expect(lignes(1)).toEqual([
+        { siret: "10000000100011", fin_le: "2027-04-09" },
+        { siren: "100000002", fin_le: "2027-04-09" },
+      ]);
+    });
+
+    it("autre réponse, essai, plus de 30 jours : rien", async () => {
+      verifiee(1, { reponse: "non_disponible" });
+      verifiee(2, { apporteurId: "essai" });
+      verifiee(3, { verifieeAt: paris("2027-02-09T10:00:00+01:00") });
+      h.etat.horsEssai = new Set(["a1"]);
+      await balayerAbstentionsReseau(MAINTENANT);
+      expect(appels).toEqual([]);
+    });
+
+    it("table pas encore migrée : la liste d'avant part ; autre panne : rien ne part", async () => {
+      finie(1);
+      const panne = (code: string) => ({
+        table: "verifications",
+        erreur: Object.assign(new Error("x"), { code }),
+      });
+      h.etat.panne = panne("P2021");
+      await balayerAbstentionsReseau(MAINTENANT);
+      expect(lignes()).toEqual([{ siren: "100000001", fin_le: "2027-04-09" }]);
+      h.etat.redis.clear();
+      h.etat.panne = panne("P1001");
+      expect((await balayerAbstentionsReseau(MAINTENANT)).arret).toBe("P1001");
+      expect(appels).toHaveLength(1);
+    });
   });
 
   it("une fin passée n'est plus envoyée ; liste vide : aucun appel", async () => {

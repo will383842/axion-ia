@@ -1,14 +1,14 @@
 {
   "slug": "situation-type-club",
-  "titre": "Apporteur d'affaires : un exemple en club d'affaires",
-  "description": "Exemple type : lors d'une réunion de club d'affaires, un membre propose à un autre d'être contacté au sujet de La Journée IA.",
-  "h1": "Comment un membre de club d'affaires propose-t-il La Journée IA ?",
+  "titre": "Exemple : recommander un membre de son club d'affaires",
+  "description": "Exemple type, du tour de table à la déclaration : un apporteur d'affaires recommande un autre membre de son club, avec son accord et sans gêne.",
+  "h1": "Exemple : comment recommander un membre de son club d'affaires ?",
   "h1Accent": "club d'affaires",
   "accroche": "Un petit-déjeuner entre membres, et une idée passe à table.",
-  "reponse": "Il demande en tête-à-tête à un autre membre s'il accepte d'être contacté par Axion-IA.com, sans en faire une offre du club. L'accord obtenu, il déclare l'établissement, puis l'équipe explique la journée.",
+  "reponse": "L'apporteur d'affaires demande en tête-à-tête à un autre membre du club s'il accepte d'être contacté par Axion-IA.com. L'accord obtenu, il déclare son entreprise, puis l'équipe explique La Journée IA.",
   "chapo": "Ce qui suit reste un exemple type, ce n'est pas un témoignage : aucun club n'est nommé ni visé.",
-  "fil": "Un membre de club d'affaires",
-  "misAJour": "2026-12-29",
+  "fil": "Exemple : un membre de club",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "situation",
     "mots": ["La réunion du mois", "Un aparté", "Une recommandation"],
@@ -103,7 +103,7 @@
     },
     {
       "id": "regles",
-      "intertitre": "Que vérifier avant d'en parler ?",
+      "intertitre": "Que vérifier avant de recommander un membre ?",
       "accent": "vérifier",
       "fond": "sable",
       "bloc": {
@@ -132,7 +132,7 @@
     },
     {
       "id": "rare",
-      "intertitre": "Et si deux membres visent la même entreprise ?",
+      "intertitre": "Et si deux membres du club visent la même entreprise ?",
       "accent": "deux membres",
       "fond": "mocha",
       "bloc": {
@@ -217,7 +217,7 @@
       ]
     },
     {
-      "question": "Peut-on présenter La Journée IA devant tout le groupe ?",
+      "question": "Peut-on parler de La Journée IA devant tout le club ?",
       "reponse": "Oui, pour dire à qui elle s'adresse et renvoyer vers la page officielle. Axion-IA.com explique ensuite le contenu, le prix et le financement.",
       "sources": [
         {
@@ -255,8 +255,8 @@
       ]
     },
     {
-      "question": "Mon club peut-il toucher la commission à ma place ?",
-      "reponse": "La commission revient à l'apporteur qui a signé le contrat avec un SIREN actif. Vérifiez le règlement de votre club avant de mêler les deux.",
+      "question": "Un club d'affaires peut-il toucher la commission à la place du membre ?",
+      "reponse": "Elle revient à celui qui a signé le contrat d'apporteur avec un SIREN actif. Vérifiez le règlement du club avant de mêler les deux.",
       "sources": [
         {
           "type": "site",

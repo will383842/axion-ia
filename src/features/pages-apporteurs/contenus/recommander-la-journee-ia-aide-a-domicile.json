@@ -1,13 +1,13 @@
 {
   "slug": "recommander-la-journee-ia-aide-a-domicile",
-  "titre": "Apporteur d'affaires : La Journée IA et l'aide à domicile",
-  "description": "Plannings, absences, heures non faites : parlez du bureau à un service d'aide à domicile, jamais des personnes accompagnées.",
+  "titre": "Aide à domicile et IA : en parler au responsable",
+  "description": "Plannings, absences, heures non faites : comment un apporteur d'affaires présente La Journée IA à un service d'aide à domicile, sans citer personne.",
   "h1": "Présenter La Journée IA à un service d'aide à domicile",
   "h1Accent": "domicile",
   "accroche": "Elles prennent soin des autres. Prenez soin d'elles.",
-  "reponse": "Parlez des plannings qui sautent et des heures prévues qui ne se font pas. L'accompagnement des personnes reste hors de la conversation, et il vaut mieux le dire d'entrée.",
-  "fil": "Auprès d'une aide à domicile",
-  "misAJour": "2026-12-29",
+  "reponse": "Parlez du bureau, jamais des personnes accompagnées : plannings qui sautent, heures prévues restées sans intervenante. Si la direction du service d'aide à domicile est d'accord, l'apporteur d'affaires la présente à Axion-IA.com.",
+  "fil": "La Journée IA dans l'aide à domicile",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "tournee",
     "mots": ["Planning", "Tournée", "Absences"],
@@ -119,6 +119,30 @@
             "question": "Qui ressaisit les changements une fois la tournée refaite ?",
             "origine": "piste"
           }
+        ]
+      }
+    },
+    {
+      "id": "heures",
+      "intertitre": "Que devient une heure prévue au planning ?",
+      "accent": "heure prévue",
+      "fond": "sable",
+      "chapo": "L'exemple type sur les heures non faites range chacune dans l'une de ces quatre cases. Au bureau, une question suffit pour chacune.",
+      "bloc": {
+        "type": "tableau",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Chaque heure prévue finit dans l'une de ces cases : faite, annulée par le client, non pourvue, à reporter"
+          }
+        ],
+        "entetes": ["La case", "La question à poser au bureau"],
+        "lignes": [
+          ["Faite", "Qui confirme le passage, et le jour même ?"],
+          ["Annulée par le client", "Où notez-vous une annulation de la veille ?"],
+          ["Non pourvue", "Qui voit les créneaux vides des prochains jours ?"],
+          ["À reporter", "Qui propose une autre date à la famille ?"]
         ]
       }
     },
@@ -292,6 +316,10 @@
       "slug": "secteurs-apporteur-d-affaires"
     },
     {
+      "type": "page",
+      "slug": "recommander-la-journee-ia-association"
+    },
+    {
       "type": "site",
       "href": "/fr/journee-ia",
       "libelle": "La page de La Journée IA"
@@ -358,7 +386,7 @@
     },
     {
       "question": "Faut-il donner des informations sur les personnes aidées pour présenter la structure ?",
-      "reponse": "Non, aucune. La présentation porte sur l'organisation du bureau et sur les coordonnées du responsable, jamais sur une personne accompagnée.",
+      "reponse": "Non, aucune. Présenter un service d'aide à domicile à Axion-IA.com demande seulement les coordonnées du responsable et un mot sur l'organisation du bureau, jamais sur une personne accompagnée.",
       "sources": [
         {
           "type": "plan12A",

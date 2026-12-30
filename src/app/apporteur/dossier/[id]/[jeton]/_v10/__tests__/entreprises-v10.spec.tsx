@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 const h = vi.hoisted(() => ({
+  annuaire: true,
   dossier: null as Record<string, unknown> | null,
   declarations: [] as Array<{ id: string; etat: string; denomination: string }>,
   fenetre: true,
@@ -34,6 +35,9 @@ vi.mock("../annuaire/echanges", async (original) => ({
 }));
 vi.mock("@/features/apporteurs-reseau/carnet/ouverture", () => ({
   carnetOuvertPour: vi.fn(async () => h.carnet),
+}));
+vi.mock("@/features/apporteurs-reseau/contrat-en-vigueur-parmi", () => ({
+  contratEnVigueurParmi: vi.fn(async () => h.annuaire),
 }));
 vi.mock("@/features/apporteurs-reseau/prestation-presentation", () => ({
   lireCommissionsDesPresentations: vi.fn(async () => new Map()),
@@ -494,6 +498,17 @@ describe("les mêmes onglets sur les cinq écrans", () => {
     expect(ecrans).toEqual(
       Array(5).fill("Vos déclarations Trouver Mes échanges Demandes reçues Mon carnet"),
     );
+  });
+
+  it("contrat d'avant la 2.13 : ni « Trouver » ni « Mes échanges », nulle part", async () => {
+    vi.stubEnv("APPORTEUR_ANNUAIRE_ENABLED", "true");
+    vi.stubEnv("APPORTEUR_ESPACE_V10_ENABLED", "true");
+    h.annuaire = false;
+    const ecrans = [await VueEntreprisesV10(commun), await DemandesPage({ params })].map((e) =>
+      onglets(renderToStaticMarkup(e)),
+    );
+    h.annuaire = true;
+    expect(ecrans).toEqual(Array(2).fill("Vos déclarations Demandes reçues"));
   });
 
   it("dossier restreint : ni « Trouver » ni « Mes échanges », qui répondraient 404", async () => {
