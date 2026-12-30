@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import type { LectureVerifiee } from "@/server/careers/cv-storage";
+import { MESSAGE_TROP_GROS } from "@/server/securite/fichiers-a-controler";
 
 /** Page sans script, lisible au téléphone. Textes fixes seulement : rien n'est échappé. */
 function pageDeRefus(titre: string, phrase: string): string {
@@ -25,6 +26,7 @@ function reponsePage(
 
 /** Réponse d'une route de la console quand un fichier reçu n'est pas servi. Rien n'est supprimé. */
 export function refusOuverture(etat: Exclude<LectureVerifiee["etat"], "ok">): NextResponse {
+  if (etat === "trop_gros") return reponsePage("Fichier bloqué", MESSAGE_TROP_GROS, 409, false);
   const infecte = etat === "infecte";
   return reponsePage(
     infecte ? "Fichier refusé" : "Fichier pas encore vérifié",

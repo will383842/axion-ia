@@ -9,7 +9,6 @@ import {
   analyserFlux,
   analyserOctets,
   type DossierFichier,
-  type SourceFichier,
   type VerdictAntivirus,
 } from "@/server/careers/clamav";
 
@@ -106,7 +105,12 @@ export type LectureVerifiee =
   /** Refusé par l'antivirus : le fichier reste sur le disque, il n'est ni servi ni publié. */
   | { readonly etat: "infecte" }
   /** Pas de verdict : on peut réessayer. */
-  | { readonly etat: "muet" };
+  | { readonly etat: "muet" }
+  /** Plus gros que ce que l'antivirus lit : pas de verdict possible, inutile de réessayer. */
+  | { readonly etat: "trop_gros" };
+
+/** Ce qu'un dépôt apprend : un fichier trop gros y reste « sans verdict », comme avant. */
+export type EtatDepot = "ok" | "infecte" | "muet";
 
 /**
  * SEULE lecture d'un fichier reçu (CV, photo). Interrupteur allumé, le fichier passe à
@@ -121,11 +125,16 @@ export async function lireCvVerifie(
   const octets = await readFile(storagePath);
   if (!controleOuvertureActif()) return { etat: "ok", octets };
 
-  const etat = await attendreVerdict(
-    octets,
-    { circuit: origine, ...(dossier ? { dossier } : {}) },
-    delaiMs,
-  );
+  let tropGros = false;
+  const analyse = analyserOctets(octets, delaiMs, {
+    circuit: origine,
+    ...(dossier ? { dossier } : {}),
+  }).then((verdict) => {
+    tropGros = verdict.issue === "indisponible" && /size limit exceeded/i.test(verdict.raison);
+    return verdict;
+  });
+  const etat = await borner(analyse, delaiMs);
+  if (etat === "muet" && tropGros) return { etat: "trop_gros" };
   return etat === "ok" ? { etat, octets } : { etat };
 }
 
@@ -138,12 +147,12 @@ export async function verifierAuDepot(
   octets: Buffer,
   circuit: string,
   delaiMs: number = DELAI_OUVERTURE_MS,
-): Promise<LectureVerifiee["etat"]> {
+): Promise<EtatDepot> {
   if (!controleOuvertureActif()) {
     await controlerFichierRecu(octets, circuit);
     return "ok";
   }
-  return attendreVerdict(octets, { circuit }, delaiMs);
+  return borner(analyserOctets(octets, delaiMs, { circuit }), delaiMs);
 }
 
 /** Sous la coupure du relais HTTP (environ deux minutes), réponse comprise. */
@@ -162,7 +171,7 @@ export async function verifierFluxAuDepot(
   circuit: string,
   delaiMs: number = DELAI_FLUX_MS,
   surTropGros?: () => void,
-): Promise<LectureVerifiee["etat"]> {
+): Promise<EtatDepot> {
   if (!controleOuvertureActif()) return "ok";
   const analyse = ouvrir().then(async (flux) => {
     const verdict = await analyserFlux(flux, delaiMs, circuit);
@@ -172,18 +181,7 @@ export async function verifierFluxAuDepot(
   return borner(analyse, delaiMs);
 }
 
-async function attendreVerdict(
-  octets: Buffer,
-  source: SourceFichier,
-  delaiMs: number,
-): Promise<LectureVerifiee["etat"]> {
-  return borner(analyserOctets(octets, delaiMs, source), delaiMs);
-}
-
-async function borner(
-  analyse: Promise<VerdictAntivirus>,
-  delaiMs: number,
-): Promise<LectureVerifiee["etat"]> {
+async function borner(analyse: Promise<VerdictAntivirus>, delaiMs: number): Promise<EtatDepot> {
   // Le délai du client antivirus est un délai d'INACTIVITÉ ; celui-ci borne l'attente totale.
   let minuteur: NodeJS.Timeout | undefined;
   const verdict = await Promise.race<VerdictAntivirus>([

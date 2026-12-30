@@ -15,7 +15,7 @@
  * l'antivirus lue comme « sain » serait exactement la porte qu'il doit fermer.
  */
 
-import { createReadStream } from "node:fs";
+import { createReadStream, statSync } from "node:fs";
 import { connect } from "node:net";
 
 export type VerdictAntivirus =
@@ -51,6 +51,24 @@ export interface SourceFichier {
 const HOTE = process.env.CLAMAV_HOST ?? "axion-clamav";
 const PORT = Number(process.env.CLAMAV_PORT ?? 3310);
 const DELAI_MS = 5 * 60 * 1000;
+
+/** Prudente : les réglages d'origine de l'antivirus, les plus bas. */
+const LIMITE_PAR_DEFAUT_MO = 25;
+
+/**
+ * Taille maximale que l'antivirus est réputé LIRE en entier (`ANTIVIRUS_TAILLE_SURE_MO`). Il peut
+ * répondre « sain » à un fichier qu'il n'a pas lu : au-delà, on ne lui demande pas, et il n'y a
+ * pas de verdict. À ne relever qu'après avoir relevé les réglages de l'antivirus lui-même.
+ */
+export function limiteAnalyseOctets(): number {
+  const mo = Number(process.env.ANTIVIRUS_TAILLE_SURE_MO);
+  return (Number.isFinite(mo) && mo > 0 ? mo : LIMITE_PAR_DEFAUT_MO) * 1024 * 1024;
+}
+
+const AU_DELA: VerdictAntivirus = {
+  issue: "indisponible",
+  raison: "size limit exceeded (réglage ANTIVIRUS_TAILLE_SURE_MO)",
+};
 
 /**
  * Transmet le verdict au journal et aux messages internes, sans l'attendre : le
@@ -95,6 +113,10 @@ export function analyserOctets(
       signaler(v, origine);
       resolve(v);
     };
+    if (octets.length > limiteAnalyseOctets()) {
+      signaler(AU_DELA, origine);
+      return resolve(AU_DELA);
+    }
     const socket = connect({ host: HOTE, port: PORT });
     socket.setTimeout(delaiMs, () => finir({ issue: "indisponible", raison: "délai dépassé" }));
     socket.on("error", (e) => finir({ issue: "indisponible", raison: e.message }));
@@ -140,6 +162,12 @@ export function analyserFichier(
       signaler(v, origine);
       resolve(v);
     };
+    const limite = limiteAnalyseOctets();
+    // Taille illisible : la lecture du flux dira l'erreur.
+    if ((statSync(chemin, { throwIfNoEntry: false })?.size ?? 0) > limite) {
+      signaler(AU_DELA, origine);
+      return resolve(AU_DELA);
+    }
     const socket = connect({ host: HOTE, port: PORT });
     socket.setTimeout(DELAI_MS, () => finir({ issue: "indisponible", raison: "délai dépassé" }));
     socket.on("error", (e) => finir({ issue: "indisponible", raison: e.message }));
@@ -200,8 +228,13 @@ export function analyserFlux(
       socket.write("zINSTREAM\0");
       void (async () => {
         try {
+          const limite = limiteAnalyseOctets();
+          let envoyes = 0;
           for await (const bloc of flux) {
             if (fini) return;
+            envoyes += bloc.byteLength;
+            // Avant la fin de l'envoi : aucun « sain » possible sur un fichier coupé.
+            if (envoyes > limite) return finir(AU_DELA);
             const b = Buffer.from(bloc.buffer, bloc.byteOffset, bloc.byteLength);
             const entete = Buffer.alloc(4);
             entete.writeUInt32BE(b.length, 0);
