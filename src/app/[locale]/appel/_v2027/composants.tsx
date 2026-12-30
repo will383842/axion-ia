@@ -15,6 +15,7 @@ import {
   ETAPES_AVANT,
   ETAPES_FIL,
   INDISPONIBLE,
+  RAPPEL,
   MENTION_RESERVE,
   PICTO_ETAPE_3,
   PORTES,
@@ -315,6 +316,7 @@ export function CarteCreneaux({
   jours,
   parametres,
   locale,
+  sansCreneau,
   children,
 }: {
   surtitre: string;
@@ -323,8 +325,11 @@ export function CarteCreneaux({
   jours: readonly CalendlyAvailabilityDay[] | null;
   parametres: string;
   locale: string;
+  /** Ce qui remplace « Nous écrire » quand aucun créneau ne s'affiche (« On vous rappelle »). */
+  sansCreneau?: ReactNode;
   children?: ReactNode;
 }) {
+  const avecCreneaux = jours !== null && jours.length > 0;
   return (
     <section className="carte" aria-labelledby="t-creneaux" id="creneaux">
       <div className="cbande">
@@ -332,29 +337,31 @@ export function CarteCreneaux({
         {surtitre}
       </div>
       <h2 className="h2" id="t-creneaux">
-        Choisissez un créneau
+        {avecCreneaux || !sansCreneau ? "Choisissez un créneau" : RAPPEL.titre}
       </h2>
-      {jours && jours.length > 0 ? (
+      {avecCreneaux ? (
         <>
           <p className="tz">{duree ? `${duree} · heure de Paris` : "Heure de Paris"}</p>
           <Creneaux jours={jours} parametres={parametres} locale={locale} />
         </>
       ) : (
-        <>
-          <div className="vide" role="status">
-            <Ico nom="i-agenda" />
-            <div>
-              <b>{INDISPONIBLE.titre}</b>
-              <br />
-              {INDISPONIBLE.texte}
+        (sansCreneau ?? (
+          <>
+            <div className="vide" role="status">
+              <Ico nom="i-agenda" />
+              <div>
+                <b>{INDISPONIBLE.titre}</b>
+                <br />
+                {INDISPONIBLE.texte}
+              </div>
             </div>
-          </div>
-          <p className="vide-lien">
-            <Link className="btn-p" href={INDISPONIBLE.href} prefetch={false}>
-              {INDISPONIBLE.lien} <Ico nom="i-fl" />
-            </Link>
-          </p>
-        </>
+            <p className="vide-lien">
+              <Link className="btn-p" href={INDISPONIBLE.href} prefetch={false}>
+                {INDISPONIBLE.lien} <Ico nom="i-fl" />
+              </Link>
+            </p>
+          </>
+        ))
       )}
       {children}
     </section>

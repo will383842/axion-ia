@@ -93,6 +93,7 @@ const COMMON_DISALLOW = [
   "/*/appel/reporter",
   "/*/appel/annuler",
   "/*/appel/confirme",
+  "/*/appel/rappel",
   "/*/appel?*utm_",
   "/*/appel?*ref=",
   "/*/appel/*?",
