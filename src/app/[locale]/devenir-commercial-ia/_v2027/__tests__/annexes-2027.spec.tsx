@@ -99,7 +99,10 @@ describe.each(NOMS)("rendu de l'annexe %s", (a) => {
 
   it("un seul H1 de la maquette, marqueur data-refonte, feuille de la landing, aucun repère « main »", () => {
     expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
-    expect(texteDe(html.match(/<h1[\s\S]*?<\/h1>/)![0])).toContain("Présentez. Soyez payé.");
+    expect(texteDe(html.match(/<h1[\s\S]*?<\/h1>/)![0])).toContain(
+      // La page des apporteurs a son propre h1 (`deux-entrees-2027.spec.tsx`).
+      a === "facebook" ? "Apporteur d’affaires : présentez un dirigeant" : "Présentez. Soyez payé.",
+    );
     expect(html).toContain('data-refonte="2027"');
     expect(html).toContain("/refonte/pages/landing-apporteurs.css");
     const doc = new DOMParser().parseFromString(html, "text/html");
