@@ -660,6 +660,32 @@ describe("metaDescriptionDepuis", () => {
     expect(m.length).toBeGreaterThanOrEqual(140);
   });
 
+  it("garde la dernière phrase entière, même sous 140 caractères", () => {
+    const phrase1 =
+      "Les petites séries en usinage sont rentables quand le temps de réglage est compté dans chaque devis et revu après.";
+    const m = metaDescriptionDepuis(
+      `${phrase1} Sur un petit lot, la programmation, la préparation et le réglage pèsent lourd sur chaque pièce produite.`,
+    );
+    expect(m).toBe(phrase1);
+    expect(m.length).toBeLessThan(140);
+  });
+
+  it("ne prend ni « etc. » ni « M. » pour une fin de phrase", () => {
+    const m = metaDescriptionDepuis(
+      "Voici le cas. Les devis, plannings, etc. sont suivis par M. Durand chaque semaine avec toute son équipe et revus ensuite par la direction au complet " +
+        "pour décider de la suite à donner.",
+    );
+    expect(m).toBe("Voici le cas.");
+  });
+
+  it("première phrase trop longue : ni mot de liaison ni virgule en fin", () => {
+    // La coupe tombe juste après « la programmation, la ».
+    const debut = `${"calcul ".repeat(19)}la programmation, la`;
+    const m = metaDescriptionDepuis(`${debut} préparation et le réglage de la machine comptent.`);
+    expect(m).toBe(`${"calcul ".repeat(19)}la programmation.`);
+    expect(m.length).toBeLessThanOrEqual(160);
+  });
+
   it("un texte court sans point final reçoit un point", () => {
     expect(metaDescriptionDepuis("Une réponse courte")).toBe("Une réponse courte.");
   });
