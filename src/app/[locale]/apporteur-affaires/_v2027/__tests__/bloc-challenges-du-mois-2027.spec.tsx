@@ -73,6 +73,7 @@ describe("bloc « Challenges du mois »", () => {
 
     expect(cartes[0]!.querySelector("h3")?.textContent).toBe(MARS.titre);
     expect(mars).toContain("Du 1er mars 2027 au 31 mars 2027");
+    expect(mars).toContain("Sur le CA encaissé, à titre indicatif et selon le contrat.");
     expect(mars).toMatch(/300 € HT\s*À partir de 3 ventes, selon les conditions ci-dessous/);
     expect(mars).toMatch(/1 234,50 € HT\s*À partir de 7 ventes, selon les conditions ci-dessous/);
     for (const c of MARS.conditions) expect(mars).toContain(c);
@@ -138,7 +139,7 @@ describe("branchement", () => {
     lire.mockResolvedValue([]);
     const vide = docDe(await page());
     expect(vide.querySelector("#challenges-du-mois")).toBeNull();
-    expect(vide.querySelector("#primes")?.nextElementSibling?.id).toBe("espace");
+    expect(vide.querySelector("#primes")?.nextElementSibling?.id).toBe("profils");
   });
 
   it("la route branche le bloc en import dynamique, dans la version 2027 seulement", () => {

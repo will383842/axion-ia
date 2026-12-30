@@ -246,7 +246,8 @@ export function CorpsCommunApporteurs2027({
         </p>
       </Section>
 
-      {/* 3. Les primes et les challenges, sans montant ni palier */}
+      {/* 3. Les primes et les challenges : cette section n'écrit ni montant ni palier. Les seuls montants viennent du
+          challenge publié, par `challenges` (`/apporteur-affaires`), juste en dessous. */}
       <Section fond="safran" id="primes" etiquette="lap-t-primes">
         <Titre niveau={2} id="lap-t-primes" texte={PRIMES.titre} />
         <p className="lap-lead2">

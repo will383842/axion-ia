@@ -25,6 +25,7 @@ export async function BlocChallengesDuMois() {
             <p className="lap-ct">
               Du {jourEnLettres(c.premierJour, true)} au {jourEnLettres(c.dernierJour, true)}
             </p>
+            <p className="lap-ct">Sur le CA encaissé, à titre indicatif et selon le contrat.</p>
             {c.paliers.map((p) => (
               <div key={p.seuil}>
                 <p className="lap-n">
