@@ -34,6 +34,8 @@ export interface SortieGabarit2027 {
   pointEncart?: number;
   systemeInterdit?: boolean;
   sansSommaire?: boolean;
+  /** L'article ne tient pas la promesse de l'étiquette (rien à comparer, aucune option). */
+  sansPastille?: boolean;
 }
 
 export type PreparerGabarit2027 = (e: EntreeGabarit2027) => SortieGabarit2027;

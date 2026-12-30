@@ -75,7 +75,7 @@ const DISTINCTIF: Record<GabaritArticle, ReadonlyArray<string>> = {
   analyse: ['class="g-trio"', 'class="a-cit bl-cit"'],
   guide: ['<ol class="g-et">', 'id="etape-3"', '<section class="a-ver"'],
   comparatif: ['class="cmp-duel"', 'class="cmp-tab"', "cellule cellule--partiel"],
-  selection: ['class="g-neutre"', "<small>1 sur 4</small>", 'class="g-synthese"'],
+  selection: ["<small>1 sur 4</small>", 'class="g-synthese"'],
   cas: ['class="g-ctx"', 'class="g-frise"', 'class="g-coches"'],
   definition: ['class="g-def"', 'class="g-conf"', 'class="g-lies"'],
   faq: ['class="g-qs"', 'class="g-qn"', 'class="g-enc"'],
@@ -128,6 +128,31 @@ describe.each(GABARITS_ARTICLE)("gabarit 2027 « %s » affiché", (gabarit) => {
     expect(types.filter((t) => t === "BlogPosting")).toHaveLength(1);
     expect(types.filter((t) => t === "BreadcrumbList")).toHaveLength(1);
     expect(types.filter((t) => t === "FAQPage").length).toBeLessThanOrEqual(1);
+  });
+
+  // Repris de l'ancien `gabarits-gardiens-structure.spec.tsx`, retiré avec les anciens modèles.
+  it("titres : un seul h1, en premier ; aucun niveau sauté, aucun titre vide", () => {
+    const titres = [...a.matchAll(/<h([1-6])\b[^>]*>([\s\S]*?)<\/h\1>/g)];
+    const niveaux = titres.map((m) => Number(m[1]));
+    expect(niveaux[0]).toBe(1);
+    expect(niveaux.filter((n) => n === 1)).toHaveLength(1);
+    niveaux.slice(1).forEach((n, i) => expect(n - niveaux[i]!).toBeLessThanOrEqual(1));
+    for (const m of titres) expect(texteLisible(m[2] ?? "")).not.toBe("");
+  });
+
+  it("chaque image a un texte alternatif", () => {
+    const images = [...a.matchAll(/<img\b[^>]*>/g)].map((m) => m[0]);
+    expect(images.length).toBeGreaterThan(0);
+    for (const i of images) expect(i).toMatch(/\balt="[^"]+"/);
+  });
+
+  it("JSON-LD : aucun `@id` défini deux fois, ni note, ni avis, ni prix", () => {
+    const noeuds = graphe(h);
+    const ids = noeuds.map((n) => n["@id"]).filter(Boolean);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(JSON.stringify(noeuds)).not.toMatch(
+      /"(?:aggregateRating|review|reviewRating|ratingValue|offers|price|priceCurrency)"/,
+    );
   });
 
   it("aucun JSON-LD dans l'aperçu", () => {
@@ -223,5 +248,118 @@ describe("une seule FAQ, un texte montré une fois", () => {
     const html = `<p>${texte}</p><h2 id="a">Suite</h2><p>x</p>`;
     for (const g of ["analyse", "definition"] as const)
       expect(compter(article(rendre(g, { html, essentiel: texte, releve: null })), texte)).toBe(1);
+  });
+});
+
+describe("corps réalistes : aucune phrase ni étiquette inventée", () => {
+  const corpsDe = (gabarit: GabaritArticle, titre: string, html: string) =>
+    article(rendre(gabarit, { titre, html, sommaire: [], releve: null, essentiel: null }));
+  const section = (id: string, titre: string, dedans = "<p>Texte.</p>") =>
+    `<h2 id="${id}">${titre}</h2>${dedans}`;
+  const tableau = (tetes: string[], cellules: string[]) =>
+    `<table><thead><tr>${tetes.map((t) => `<th>${t}</th>`).join("")}</tr></thead>` +
+    `<tbody><tr>${cellules.map((c) => `<td>${c}</td>`).join("")}</tr></tbody></table>`;
+
+  it("top 10 avec Axion-IA en n° 1 : aucune phrase de méthode ajoutée", () => {
+    const html = ["Axion-IA", ..."BCDEFGHIJ"].map((n, i) => section(`o${i}`, `${n}`)).join("");
+    const a = corpsDe("selection", "Top 10 du coaching IA", html);
+    expect(a).not.toContain("n’est classée dans cette liste");
+    expect(a).not.toContain("nous ne notons aucun produit");
+    expect(a).not.toContain('data-aeo="neutrality"');
+    expect(a).toContain("1 sur 10");
+  });
+
+  it("comparatif à 6 colonnes dont « Coût » : ni « aucun prix » ni « aucune note »", () => {
+    const html =
+      "<p>Intro.</p>" +
+      section("a", "Contexte") +
+      tableau(
+        ["Critère", "Zapier", "Make", "Coût", "Délai", "Pour qui"],
+        ["a", "b", "c", "d", "e", "f"],
+      );
+    const a = corpsDe("comparatif", "Zapier ou Make : lequel choisir ?", html);
+    expect(a).toContain("Mêmes critères pour les deux, aucun gagnant désigné.");
+    expect(a).not.toContain("aucun prix");
+    expect(a).not.toContain("aucune note");
+  });
+
+  it("titre « compar… » sans duel : aucune phrase « pour les deux »", () => {
+    const a = corpsDe(
+      "comparatif",
+      "Comparer les outils de transcription",
+      section("a", "Outils") + tableau(["Outil", "Usage"], ["x", "y"]),
+    );
+    expect(a).not.toContain("Mêmes critères pour les deux");
+    expect(a).toContain("data-pastille-gabarit");
+  });
+
+  it("sélection : un tableau annoncé par sa section reste à sa place", () => {
+    const html =
+      section("a", "Cadrer le besoin") +
+      section(
+        "b",
+        "Les questions",
+        `<p>Le tableau suivant résume les questions à poser.</p>${tableau(["Question"], ["q"])}<p>Ensuite.</p>`,
+      ) +
+      section("c", "Décider");
+    const a = corpsDe("selection", "Choisir un prestataire", html);
+    const annonce = a.indexOf("Le tableau suivant");
+    const table = a.indexOf("<table");
+    expect(table).toBeGreaterThan(annonce);
+    expect(table).toBeLessThan(a.indexOf("Ensuite."));
+    expect(a).toContain('class="g-tab"');
+    expect(a).not.toContain('class="g-synthese"');
+    expect(compter(a, "<table")).toBe(1);
+  });
+
+  it("faux duel avec « contre » : ni face-à-face, ni ItemList, ni étiquette", () => {
+    const html = section("a", "Usages") + tableau(["Usage", "Effet"], ["x", "y"]);
+    const titre = "Lutter contre la fraude : 5 usages de l’IA";
+    const h = rendre("comparatif", { titre, html, sommaire: [] });
+    expect(article(h)).not.toContain('class="cmp-duel"');
+    expect(article(h)).not.toContain("data-pastille-gabarit");
+    expect(article(h)).not.toContain("Mêmes critères");
+    expect(graphe(h).map((n) => n["@type"])).not.toContain("ItemList");
+  });
+
+  it("« contre » avec les deux camps en en-têtes : vrai duel", () => {
+    const a = corpsDe(
+      "comparatif",
+      "Cloud contre local : que choisir ?",
+      section("a", "Critères") + tableau(["Critère", "Cloud", "Local"], ["x", "y", "z"]),
+    );
+    expect(a).toContain('class="cmp-duel"');
+  });
+
+  it("sélection sans vraie option : pas d'étiquette", () => {
+    const a = corpsDe("selection", "Un titre", section("a", "Seule"));
+    expect(a).not.toContain("data-pastille-gabarit");
+  });
+
+  it("définition : l'ancre #definition reste quand la section est vidée", () => {
+    const html = section("definition", "Définition") + section("b", "Suite");
+    const a = corpsDe("definition", "Le mot", html);
+    expect(a).toContain('id="definition"');
+    expect(compter(a, 'id="definition"')).toBe(1);
+  });
+
+  it("définition : un <li> qui contient déjà un lien est gardé tel quel", () => {
+    const li = '<li><a href="/fr/blog/hallucination">Hallucination</a></li>';
+    const html =
+      "<p>Def.</p>" + section("t", "Termes liés", `<ul>${li}<li>IA générative</li></ul>`);
+    const a = corpsDe("definition", "Le mot", html);
+    expect(a).toContain(li);
+    expect(a).toContain('href="/fr/glossaire/ia-generative"');
+  });
+
+  it("questions-réponses : l'encart ne coupe pas la liste, l'encadré suit la dernière question", () => {
+    const a = article(rendre("faq"));
+    const derniere = a.indexOf('id="q-5"');
+    expect(derniere).toBeGreaterThan(0);
+    expect(a.indexOf('class="g-enc"')).toBeGreaterThan(derniere);
+    expect(a.slice(a.indexOf('id="q-1"'), derniere)).not.toMatch(
+      /class="(?:pa-encart|sy-enc|g-enc)/,
+    );
+    expect(a.indexOf('class="pa-encart')).toBeGreaterThan(a.indexOf('class="g-enc"'));
   });
 });

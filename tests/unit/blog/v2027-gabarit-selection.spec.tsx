@@ -33,14 +33,14 @@ describe("gabarit v2027 Sélection", () => {
     expect(GABARITS_2027.selection).toBe(preparerSelection2027);
   });
 
-  it("feuille, texte conservé, neutralité, options « n sur N », systemeInterdit", () => {
+  it("feuille, texte conservé, options « n sur N », systemeInterdit", () => {
     const s = preparerSelection2027(entree(HTML));
     const t = tout(s.blocs);
     expect(s.feuille).toBe("blog-gabarit-selection");
     expect(s.systemeInterdit).toBe(true);
     for (const x of ["texte a", "texte b", "texte c", "texte f", "L’assistant", "Assistant"])
       expect(t).toContain(x);
-    expect(t).toContain('data-aeo="neutrality"');
+    expect(t).not.toContain('data-aeo="neutrality"');
     expect(t).toContain('data-sur="sur 3"');
     expect(t).not.toContain("<h1");
     expect(t).not.toContain("use client");
@@ -68,7 +68,7 @@ describe("gabarit v2027 Sélection", () => {
     expect(tout(s.blocs).match(/<table/g)).toHaveLength(1);
   });
 
-  it("la phrase d'introduction du tableau n'est pas perdue ; sans titre d'origine, titre de repli", () => {
+  it("la phrase d'introduction du tableau n'est pas perdue ; sans titre d'origine, le tableau reste en place", () => {
     const options = h2("a", "A") + h2("b", "B");
     const avec = tout(
       preparerSelection2027(
@@ -77,7 +77,8 @@ describe("gabarit v2027 Sélection", () => {
     );
     expect(avec).toContain("Les mêmes critères.");
     const sans = tout(preparerSelection2027(entree(options + TABLEAU)).blocs);
-    expect(sans).toContain('<h2 id="tableau-de-synthese">Tableau de synthèse</h2>');
+    expect(sans).toContain('class="g-tab"');
+    expect(sans).not.toContain("Tableau de synthèse");
   });
 
   it("ItemList des options visibles", () => {
@@ -93,11 +94,10 @@ describe("gabarit v2027 Sélection", () => {
     expect(tout(s.blocs)).not.toContain("data-option");
   });
 
-  it("phrase de neutralité de la maquette, même si le corps cite Axion-IA.com", () => {
+  it("aucune phrase de méthode ajoutée d’office", () => {
     const t = tout(preparerSelection2027(entree(h2("a", "Axion-IA.com") + h2("b", "Autre"))).blocs);
-    expect(t).toContain("Nous décrivons des familles d’outils et nous ne notons aucun produit.");
-    expect(t).toContain("Aucune offre d’Axion-IA.com n’est classée dans cette liste.");
-    expect(t).not.toContain("financée par aucun éditeur");
+    expect(t).not.toContain("nous ne notons aucun produit");
+    expect(t).not.toContain("n’est classée dans cette liste");
   });
 
   it("pas de seconde phrase de neutralité si le corps porte déjà la sienne", () => {

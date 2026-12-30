@@ -1,24 +1,20 @@
 import { createElement } from "react";
-import { ancreLibre, echapper, extrairePremierTableau, marquerOptions } from "@/lib/blog/selection";
-import { marquerCellules } from "@/lib/blog/comparatif";
+import { ancreLibre, extrairePremierTableau, marquerOptions } from "@/lib/blog/selection";
+import { habillerTableaux, marquerCellules } from "@/lib/blog/comparatif";
 import { listeVisible, optionsAffichees } from "@/lib/seo/gabarits-articles-jsonld";
 import { abaisserH1 } from "@/server/content-gen/blog/transformations";
 import type { BlocCorps2027, PreparerGabarit2027 } from "./types";
 
 export const FEUILLE_SELECTION_2027 = "blog-gabarit-selection";
 
-const TITRE_SYNTHESE = "Tableau de synthèse";
-const METHODE = "Notre méthode.";
-const NEUTRALITE =
-  "Nous décrivons des familles d’outils et nous ne notons aucun produit. Aucune offre d’Axion-IA.com n’est classée dans cette liste.";
 /** Titre d'origine du tableau, puis sa phrase d'introduction. */
 const RE_ENTETE = /^<h2\b[^>]*>([\s\S]*?)<\/h2>([\s\S]*)$/i;
-const RE_NEUTRALITE = /data-aeo=["']neutrality["']/i;
 
 /**
  * Gabarit « Sélection » : le texte du générateur n'est jamais réécrit, seulement découpé et
- * habillé (phrase de neutralité, options « n sur N » en compteur CSS, tableau de synthèse
- * déplacé après les options). Aucune note, aucun classement chiffré, aucun prix.
+ * habillé (options « n sur N » en compteur CSS, tableau de synthèse déplacé après les options).
+ * Aucune phrase ajoutée : l'encadré de méthode n'existe que si le corps le porte déjà.
+ * Un tableau sans titre de tableau reste à sa place, sous le texte qui l'annonce.
  * Le titre d'origine du tableau et sa phrase d'introduction partent avec lui : rien n'est perdu.
  * L'encart du milieu s'insère AVANT le tableau (`pointEncart`), jamais dans la liste.
  */
@@ -31,16 +27,12 @@ export const preparerSelection2027: PreparerGabarit2027 = ({ html, titre, pageUr
     total > 0
       ? marquerOptions(corps, { libelleSur: `sur ${total}`, bandeau: "" })
       : { html: corps, total: 0 };
-  const synthese = extrairePremierTableau(options.html);
-  const reste = abaisserH1(synthese ? synthese.reste : options.html);
+  const trouve = extrairePremierTableau(options.html);
+  const synthese = trouve?.enteteRetire ? trouve : null;
+  const reste = abaisserH1(synthese ? synthese.reste : habillerTableaux(options.html, "g-tab"));
 
-  // Phrase de la maquette, toujours montrée, sauf si le corps porte déjà la sienne.
-  const neutralite = RE_NEUTRALITE.test(html)
-    ? ""
-    : `<p class="g-neutre" data-aeo="neutrality"><span><strong>${echapper(METHODE)}</strong> ${echapper(NEUTRALITE)}</span></p>`;
-
-  const blocs: BlocCorps2027[] = [{ type: "html", html: neutralite + reste }];
-  // Sans tableau : après TOUTES les options, jamais entre deux options.
+  const blocs: BlocCorps2027[] = [{ type: "html", html: reste }];
+  // Sans tableau déplacé : après TOUTES les options, jamais entre deux options.
   let pointEncart: number | undefined = blocs.length;
   if (synthese) {
     const entete = RE_ENTETE.exec(synthese.enteteRetire ?? "");
@@ -55,7 +47,7 @@ export const preparerSelection2027: PreparerGabarit2027 = ({ html, titre, pageUr
         { className: "g-synthese", "aria-labelledby": ancre },
         createElement("h2", {
           id: ancre,
-          dangerouslySetInnerHTML: { __html: entete?.[1] ?? TITRE_SYNTHESE },
+          dangerouslySetInnerHTML: { __html: entete?.[1] ?? "" },
         }),
         intro
           ? createElement("div", {
@@ -87,5 +79,6 @@ export const preparerSelection2027: PreparerGabarit2027 = ({ html, titre, pageUr
     feuille: FEUILLE_SELECTION_2027,
     pointEncart,
     systemeInterdit: true,
+    sansPastille: options.total === 0,
   };
 };
