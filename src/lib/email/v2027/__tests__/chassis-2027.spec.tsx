@@ -174,7 +174,7 @@ describe("mise en page : maquette 00 et règles du plan § 4", () => {
     const imgs = [...html.matchAll(/<img\b[^>]*>/g)].map((m) => m[0]);
     expect(imgs).toHaveLength(1);
     expect(imgs[0]).toContain('alt="Axion-IA.com"');
-    expect(imgs[0]).toContain('width="180"');
+    expect(imgs[0]).toContain('width="120"');
     expect(imgs[0]).toContain('data-skip-in-text="true"');
     expect(imgs[0]).toContain("/email/axion-ia-logo-pill.png");
     expect(html).toContain("<!--[if mso]><v:roundrect");
@@ -200,7 +200,7 @@ describe("mise en page : maquette 00 et règles du plan § 4", () => {
   it("couleurs de la charte, aucun bleu, LinkedIn seul", async () => {
     const { html } = await rendre(propsB("fr"), { chassis2027: true });
     expect(html).toContain(COULEURS_MARQUE.terracotta);
-    expect(html).toContain(COULEURS_MARQUE.bg);
+    expect(html).toContain(COULEURS_MARQUE.paper);
     expect(couleursBleues(html)).toEqual([]);
     expect(html).toContain("linkedin.com/company/");
     expect(html).not.toMatch(/facebook\.com|x\.com|twitter\.com/);
@@ -458,11 +458,11 @@ describe("choix du châssis et jetons", () => {
   });
   it("les jetons de marque viennent de `COULEURS_MARQUE`, le mode sombre n'a aucun bleu", () => {
     expect(COULEURS.brique).toBe(COULEURS_MARQUE.terracotta);
-    expect(COULEURS.page).toBe(COULEURS_MARQUE.bg);
+    expect(COULEURS.page).toBe(COULEURS_MARQUE.paper);
     expect(COULEURS.texte).toBe(COULEURS_MARQUE.fg);
     expect(COULEURS.texteDoux).toBe(COULEURS_MARQUE["fg-soft"]);
     expect(COULEURS.brique).toBe("#b23f16");
-    expect(COULEURS.page).toBe("#faf8f3");
+    expect(COULEURS.page).toBe("#ffffff");
     expect(couleursBleues(Object.values({ ...COULEURS, ...SOMBRE }).join(" "))).toEqual([]);
   });
 });

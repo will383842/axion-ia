@@ -5,8 +5,9 @@
  * date l'accusé ; `crm-sync/inbound` l'appelle sans toucher les tables, et rien ne repart au CRM.
  * Lot 10-E2 : au geste de l'apporteur, une copie d'UN contact est figée ; `crm-sync/reseau-transmission`
  * envoie cette copie seule, par `carnet/transmission`. Le reste du carnet ne part jamais.
- * Gestes de la console (`carnet/console`, `carnet/comptage`) : effacer à la demande d'une personne (la
- * console ne reçoit qu'un nombre), copie ou effacement après la fin du contrat, relancer un envoi.
+ * Gestes de la console (`carnet/console`, `carnet/comptage`) : effacer à la demande d'une personne (un
+ * nombre par e-mail ; par téléphone, le nom noté et l'entreprise, pour cocher), copie ou effacement après
+ * la fin du contrat, relancer un envoi.
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";

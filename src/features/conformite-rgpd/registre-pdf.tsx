@@ -24,6 +24,7 @@ import {
 } from "@react-pdf/renderer";
 
 import { IDENTITE_LEGALE, adresseSiegeUneLigne } from "@/lib/identite-legale-ssot";
+import { garantirGlyphesJustes } from "@/lib/pdf/glyphes-justes";
 import {
   brandColor,
   QUALIOPI_BRAND_FONTS as F,
@@ -187,6 +188,7 @@ export async function rendreRegistreEnPdf(
 
 /** Un document React-PDF rendu en `Buffer` — partagé avec le journal des incidents. */
 export async function enBuffer(document: React.ReactElement<DocumentProps>): Promise<Buffer> {
+  garantirGlyphesJustes();
   const stream = await pdf(document).toBuffer();
   return new Promise<Buffer>((resolve, reject) => {
     const morceaux: Buffer[] = [];

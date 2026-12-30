@@ -1373,7 +1373,9 @@ describe("Accueil V10 : demandes et informations reliées (lot 2-B)", () => {
       delete process.env.APPORTEUR_ESPACE_V10_ENABLED;
       const ancien = chiffre(texte(await rendre()));
       expect(ancien).toMatch(new RegExp(`^${attendu}`.replace(/\s/g, "\\s")));
-      expect(nouveau).toBe(ancien);
+      // Même total ; le nouvel espace écrit « HT », comme « Mon activité » et « Mes commissions ».
+      expect(nouveau).toContain(" HT ");
+      expect(nouveau?.replace(" HT ", " ")).toBe(ancien);
     },
   );
 
@@ -1466,5 +1468,44 @@ describe("Accueil V10 : virement gelé et pièce refusée", () => {
 
   it("rien de refusé : aucun bloc", async () => {
     expect(await rendreV10()).not.toContain('id="pieces-refusees"');
+  });
+});
+
+describe("recette finale : une seule consigne par prime, et une carte à sa hauteur", () => {
+  beforeEach(() => {
+    process.env.APPORTEUR_ESPACE_V10_ENABLED = "true";
+    process.env.APPORTEUR_CHALLENGES_ESPACE_ENABLED = "true";
+    vos.lire.mockResolvedValue(null);
+  });
+
+  it("accord possible : la ligne « Envoyez votre facture » ne s'affiche pas", async () => {
+    h.vueArgent = vueAvecPrime({ accordPossible: true });
+    expect(lignesAFaire(await rendre()).join("|")).not.toContain("Envoyez votre facture");
+  });
+
+  it("sans accord possible : la ligne reste", async () => {
+    h.vueArgent = vueAvecPrime({});
+    expect(lignesAFaire(await rendre()).join("|")).toContain("Envoyez votre facture");
+  });
+
+  const carte = (html: string) =>
+    /<div class="(min-w-0 \[&amp;&gt;div\]:mt-0[^"]*)"/.exec(html)?.[1] ?? "";
+  const autre = {
+    ...REGLEMENT_A_ACCEPTER,
+    vue: { ...REGLEMENT_A_ACCEPTER.vue, id: "ch-10" },
+  };
+
+  it("deux challenges : « Mes entreprises en cours » ne s'étire pas", async () => {
+    h.declarations = TROIS;
+    vos.lire.mockResolvedValue([REGLEMENT_A_ACCEPTER, autre]);
+    const c = carte(await rendre());
+    expect(c).toContain("min-[1100px]:self-start");
+    expect(c).not.toContain("h-full");
+  });
+
+  it("un seul challenge : les deux colonnes gardent la même hauteur", async () => {
+    h.declarations = TROIS;
+    vos.lire.mockResolvedValue([REGLEMENT_A_ACCEPTER]);
+    expect(carte(await rendre())).toContain("h-full");
   });
 });

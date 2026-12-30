@@ -19,6 +19,8 @@
  * Pur : aucune I/O, aucune dépendance Prisma runtime. Testable seul.
  */
 
+import { VALEUR_ILLISIBLE } from "@/features/admin-submissions/pii-tolerante";
+
 import type { CompanySize } from "./types";
 
 /** Sous-ensemble d'une Submission déchiffrée, suffisant au pré-remplissage. */
@@ -78,7 +80,8 @@ export function mapEmployeesCountToTaille(raw: string | null | undefined): Compa
 }
 
 function str(v: unknown): string {
-  return typeof v === "string" ? v.trim() : "";
+  // Une coordonnée non déchiffrée ne doit jamais entrer dans une fiche client.
+  return typeof v === "string" && v !== VALEUR_ILLISIBLE ? v.trim() : "";
 }
 
 /** Extrait `ville` et `message` du JSON `details` (formulaire unifié). */

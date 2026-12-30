@@ -45,6 +45,11 @@ vi.mock("@/lib/client-ip", () => ({ getClientIp: vi.fn(async () => "203.0.113.1"
 vi.mock("@/lib/auth-password", () => ({ hashPassword: vi.fn(async () => "empreinte") }));
 vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: vi.fn(async () => ({ allowed: true })) }));
 
+// La confirmation d'identité a ses propres essais (compte-propre.spec.ts).
+vi.mock("@/features/admin-auth/verifier-identite", () => ({
+  refusIdentiteAppelant: async () => null,
+}));
+
 const { SESSION_ID } = h;
 const CIBLE_ID = "00000000-0000-4000-8000-000000000002";
 
@@ -76,7 +81,7 @@ const ACTIONS = {
       formulaire({
         name: "Nom Test",
         email: "a@example.test",
-        password: "mot de passe essai",
+        newPassword: "mot de passe essai",
         role: "admin",
       }),
     );

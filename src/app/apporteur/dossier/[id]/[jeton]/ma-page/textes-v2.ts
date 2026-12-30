@@ -171,6 +171,7 @@ export const TEXTES_MA_PAGE_V2 = {
     presentation: `Pour publier la page, « Présentez-vous en quelques lignes » doit faire au moins ${MINIMUMS_MA_PAGE_V2.presentation} caractères.`,
     etape: "Pour publier la page, indiquez au moins une étape de votre parcours, avec sa période.",
     etape_courte: `Pour publier la page, « Ce que vous faisiez, et où » doit faire au moins ${MINIMUMS_MA_PAGE_V2.parcours} caractères : décrivez un peu plus votre première étape.`,
+    langues: "Écrivez chaque langue en quelques lettres, séparées par des virgules (huit au plus).",
     secteur_autre: "Précisez votre secteur.",
     secteurs_nombre: "Cochez de 2 à 5 secteurs.",
     secteur: "Pour publier la page, cochez de 2 à 5 secteurs et écrivez une phrase sur le premier.",

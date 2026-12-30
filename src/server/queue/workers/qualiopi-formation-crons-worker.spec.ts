@@ -1593,7 +1593,16 @@ describe("handleDevisExpiration — expiration + relance J+3 (via formationCrons
     mockPrisma.devis.findMany.mockResolvedValue([]);
     mockPrisma.relanceProposee.findFirst.mockResolvedValue(null);
     mockPrisma.relanceProposee.create.mockResolvedValue({ id: "relance-1" });
+    // L'expiration écrit dans une transaction : la doublure exécute la fonction reçue avec un
+    // `tx` qui porte la lecture verrouillante et les mêmes `devis.*` que `prisma`.
+    queryRaw.mockResolvedValue([]);
+    mockPrisma.$transaction.mockImplementation(
+      async (fn: (tx: { $queryRaw: typeof queryRaw; devis: typeof mockPrisma.devis }) => unknown) =>
+        fn({ $queryRaw: queryRaw, devis: mockPrisma.devis }),
+    );
   });
+
+  const queryRaw = vi.fn();
 
   const devisDormant = (joursDepuisEnvoi: number) => ({
     id: "dev-1",
@@ -1618,6 +1627,16 @@ describe("handleDevisExpiration — expiration + relance J+3 (via formationCrons
     };
     expect(arg.where.statut).toBe("envoye");
     expect(arg.data.statut).toBe("expire");
+  });
+
+  it("verrouille les devis candidats AVANT de les faire expirer", async () => {
+    await lancer();
+
+    expect(queryRaw).toHaveBeenCalledOnce();
+    expect(String(queryRaw.mock.calls[0]![0])).toMatch(/FOR NO KEY UPDATE/);
+    expect(queryRaw.mock.invocationCallOrder[0]!).toBeLessThan(
+      mockPrisma.devis.updateMany.mock.invocationCallOrder[0]!,
+    );
   });
 
   it("propose UNE relance J+3 pour un devis envoyé sans réponse depuis 3 jours", async () => {

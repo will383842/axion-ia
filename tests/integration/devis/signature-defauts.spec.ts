@@ -7,8 +7,8 @@
  * Simulé : stockage R2 (et de l'image de signature, PILOTABLE : c'est la fenêtre réelle où le geste
  * d'un administrateur peut tomber), session d'administration, e-mails, journal.
  *
- * Numéros uniques : le fichier se rejoue sur la même base. Les preuves ne se suppriment pas (base
- * jetable). Sans `DATABASE_URL`, le fichier ÉCHOUE — il ne se saute pas.
+ * Numéros uniques : le fichier se rejoue sur la même base. Ses lignes sont retirées en `afterAll`,
+ * par identifiant : la suite de la Gate D attend une base sans client. Sans `DATABASE_URL`, le fichier ÉCHOUE — il ne se saute pas.
  */
 import { randomUUID } from "node:crypto";
 import React from "react";
@@ -101,7 +101,32 @@ beforeAll(async () => {
   });
 });
 
+/** Clients créés par ce fichier : le ménage part d'eux. */
+const clientsCrees: string[] = [];
+
 afterAll(async () => {
+  const clients = { clientId: { in: clientsCrees } };
+  const pieces = (await db.documentGenere.findMany({ where: clients, select: { id: true } })).map(
+    (p) => p.id,
+  );
+  const devis = (await db.devis.findMany({ where: clients, select: { id: true } })).map(
+    (d) => d.id,
+  );
+  await db.$transaction(
+    async (tx) => {
+      // Les preuves et les pièces signées sont protégées par la base : protection suspendue
+      // pour ces seules lignes, dans cette transaction, comme les essais voisins.
+      await tx.$executeRawUnsafe("SET LOCAL session_replication_role = replica");
+      await tx.documentSignature.deleteMany({ where: { documentGenereId: { in: pieces } } });
+      await tx.documentSignatureToken.deleteMany({ where: { documentGenereId: { in: pieces } } });
+      await tx.devis.deleteMany({ where: { id: { in: devis } } });
+      await tx.documentGenere.deleteMany({ where: { id: { in: pieces } } });
+      // Le reste avec les clés étrangères : une ligne liée oubliée ferait échouer le ménage.
+      await tx.$executeRawUnsafe("SET LOCAL session_replication_role = origin");
+      await tx.client.deleteMany({ where: { id: { in: clientsCrees } } });
+    },
+    { timeout: 60_000 },
+  );
   await db.$disconnect();
 });
 
@@ -143,6 +168,7 @@ async function creer(
   const client = await db.client.create({
     data: { numero: `T429-CLI-${s}`, raisonSociale: `Client essai ${s}` },
   });
+  clientsCrees.push(client.id);
   const piece = await db.documentGenere.create({
     data: {
       type,

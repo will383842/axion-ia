@@ -11,6 +11,7 @@ import { montantEnLettres } from "@/features/apporteurs-reseau/challenge-regles"
 export interface CartePrime {
   id: string;
   nom: string;
+  precision?: string | null;
   aValider: boolean;
   /** Part à valider de la prime elle-même ; `null` : montant inconnu. */
   aValiderCents: number | null;
@@ -40,6 +41,9 @@ function UneCarte({ c }: { c: CartePrime }) {
           <Avatar nom={c.nom} taille={48} />
           <h3 className="flex-1 text-[18px] leading-tight font-bold [overflow-wrap:anywhere]">
             {c.nom}
+            {c.precision ? (
+              <span className="doux block text-[16px] font-normal">{c.precision}</span>
+            ) : null}
           </h3>
         </div>
         <div className="flex flex-wrap items-end justify-between gap-2">

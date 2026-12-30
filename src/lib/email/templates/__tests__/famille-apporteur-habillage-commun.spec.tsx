@@ -138,7 +138,7 @@ describe("famille apporteur : un habillage, une salutation, une signature", () =
       expect(r.text, `${nom} : signature`).toContain("Williams Jullin");
       expect(r.text, `${nom} : pas de signature d'équipe`).not.toMatch(/L'équipe Axion-IA\s*$/m);
       expect(r.text, `${nom} : pas de positionnement client`).not.toContain(
-        "On fait le tri, et on s’en occupe",
+        "Nous repérons où votre entreprise",
       );
       expect(r.text, `${nom} : pas d'agenda client`).not.toContain("Prendre rendez-vous");
 

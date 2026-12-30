@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
-import { NOTICE_EXCLUSIONS_DOSSIER } from "../rgpd-dossier-client";
+import { noticeExclusionsDossier } from "../rgpd-dossier-client";
 
 describe("notice de l'export : compte bancaire", () => {
   it.each([
@@ -12,7 +12,7 @@ describe("notice de l'export : compte bancaire", () => {
     "ApporteurIbanHistorique",
     "ApporteurVirementCompte",
   ])("%s est annoncé, avec la marche à suivre", (modele) => {
-    const ligne = NOTICE_EXCLUSIONS_DOSSIER.find((n) =>
+    const ligne = noticeExclusionsDossier().find((n) =>
       n.startsWith(`dossier client — ${modele} (`),
     );
     expect(ligne).toContain("contact@axion-ia.com");

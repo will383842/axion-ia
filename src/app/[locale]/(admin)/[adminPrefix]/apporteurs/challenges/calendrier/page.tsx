@@ -5,6 +5,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { BoutonEnvoi } from "@/components/admin/apporteurs/BoutonEnvoi";
 import {
   CalendrierChallenges,
   ProgrammerPublication,
@@ -124,9 +125,9 @@ export default async function CalendrierPage({
             {peutAnnuler ? (
               <form action={annulerProgrammationAction} className="mt-2">
                 <input type="hidden" name="id" value={c.id} />
-                <button type="submit" className="rounded border px-3 py-1">
+                <BoutonEnvoi className="rounded border px-3 py-1">
                   Annuler la programmation
-                </button>
+                </BoutonEnvoi>
               </form>
             ) : (
               <p>Seul le super administrateur peut l’annuler.</p>

@@ -59,6 +59,8 @@ const s = vi.hoisted(() => {
     limiteAtteinte: [] as string[],
     retire: null as Date | null,
     envoiEchoue: false,
+    /** Adresse mise à l'écart : tous ses messages sont retenus. */
+    ecartee: null as Date | null,
   };
 });
 
@@ -291,6 +293,11 @@ vi.mock("../envois", () => ({
     return "envoye";
   }),
 }));
+vi.mock("@/server/email/verdict-envoi", () => ({
+  dateDeMiseAEcart: vi.fn(async (adresse: string) =>
+    adresse === ADRESSE_ANCIENNE ? s.ecartee : null,
+  ),
+}));
 vi.mock("../retrait", () => ({ retraitDe: vi.fn(async () => s.retire) }));
 vi.mock("../jeton", () => ({
   urlDossier: (id: string, v: number) => `https://exemple.test/apporteur/dossier/${id}/v${v}`,
@@ -416,6 +423,7 @@ beforeEach(() => {
   s.limiteAtteinte = [];
   s.retire = null;
   s.envoiEchoue = false;
+  s.ecartee = null;
   s.dansTx = false;
   semer();
 });
@@ -625,6 +633,24 @@ describe("demande puis confirmation", () => {
 });
 
 // ── Gardes de la demande ───────────────────────────────────────────────────────────────────────────────────────
+
+describe("adresse actuelle mise à l'écart : l'alerte n'arriverait pas, rien ne change", () => {
+  it("la demande est refusée, sans ligne ni message", async () => {
+    s.ecartee = new Date();
+    expect(await demander()).toMatchObject({ ok: false, code: "impossible" });
+    expect(s.bd.changements).toEqual([]);
+    expect(s.envois).toEqual([]);
+  });
+
+  it("mise à l'écart entre la demande et le clic : la confirmation ne change rien", async () => {
+    expect((await demander()).ok).toBe(true);
+    const l = parLien(envoisDe("apporteur-email-a-confirmer")[0]!["payload"].lienConfirmerEmail);
+    s.ecartee = new Date();
+    expect((await confirmer(l.id, l.signature)).ok).toBe(false);
+    expect(ligne()["statut"]).toBe("a_confirmer");
+    expect(fiche()["emailHash"]).toBe(hash(ADRESSE_ANCIENNE));
+  });
+});
 
 describe("demande : refus", () => {
   const rien = () => {

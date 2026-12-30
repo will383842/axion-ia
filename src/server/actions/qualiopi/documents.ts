@@ -3485,25 +3485,32 @@ export async function annulerDocumentAction(input: {
   // L'auteur est nommé, jamais réduit à un identifiant (cf. `nomAuteurAnnulation`).
   const annuleePar = await nomAuteurAnnulation(adminSession);
 
+  // 🔴 ADR 0060 (D7) — annuler une pièce qui porte une signature retire sa valeur à un
+  // engagement SIGNÉ : même exigence que la révocation d'une signature (direction seule),
+  // même hors verrou. Refus AVANT toute transaction quand les signatures existent déjà.
+  const refusSignee = (nb: number) => ({
+    error:
+      `Cette pièce porte ${nb} signature${nb > 1 ? "s" : ""} : ` + MOTIF_REFUS.revoquer_signature,
+  });
+  const peutRevoquer = peutEngager(adminSession.role, "revoquer_signature");
+  if (!peutRevoquer) {
+    const dejaSignees = await prisma.documentSignature.count({
+      where: { documentGenereId: documentId, revokedAt: null },
+    });
+    if (dejaSignees > 0) return refusSignee(dejaSignees);
+  }
+
   // Verrou de la pièce, puis relecture et recompte SOUS ce verrou : une signature en cours est
   // attendue et comptée ; une signature suivante relira la pièce annulée.
   const ecrit = await prisma.$transaction(
     async (tx): Promise<{ error: string } | { numero: string }> => {
       await verrouillerPiece(tx, documentId);
 
-      // 🔴 ADR 0060 (D7) — annuler une pièce qui porte une signature retire sa
-      // valeur à un engagement SIGNÉ : même exigence que la révocation d'une
-      // signature (direction seule), même hors verrou.
+      // Recompte sous verrou : une signature a pu arriver depuis le premier contrôle.
       const signaturesVivantes = await tx.documentSignature.count({
         where: { documentGenereId: documentId, revokedAt: null },
       });
-      if (signaturesVivantes > 0 && !peutEngager(adminSession.role, "revoquer_signature")) {
-        return {
-          error:
-            `Cette pièce porte ${signaturesVivantes} signature${signaturesVivantes > 1 ? "s" : ""} : ` +
-            MOTIF_REFUS.revoquer_signature,
-        };
-      }
+      if (signaturesVivantes > 0 && !peutRevoquer) return refusSignee(signaturesVivantes);
 
       const doc = await tx.documentGenere.findUnique({
         where: { id: documentId },
