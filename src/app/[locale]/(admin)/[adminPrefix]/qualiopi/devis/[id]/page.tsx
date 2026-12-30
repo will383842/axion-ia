@@ -89,6 +89,7 @@ import {
   formatDateParis,
   validiteBrouillonModifiable,
   devisAEstimationTiersFigee,
+  formatJourValidite,
 } from "@/components/admin/qualiopi/devis-validite";
 import { SiretEtablissementDevis } from "@/components/admin/qualiopi/SiretEtablissementDevis";
 import { lireSiretsDevis } from "@/features/apporteurs-reseau/etablissement-presentation";
@@ -776,7 +777,7 @@ export default async function QualiopiDevisDetailPage({ params, searchParams }: 
                   : infoValueCls
               }
             >
-              {formatDate(devis.dateValidite)}
+              {formatJourValidite(devis.dateValidite)}
               {validiteAfficheeExpiree && (
                 <span className="ml-[var(--space-admin-1)] text-[length:var(--text-admin-xs)]">
                   (expiré)
@@ -1145,7 +1146,7 @@ export default async function QualiopiDevisDetailPage({ params, searchParams }: 
             devisId={devis.id}
             signataireNom={signataireNomFiche}
             organismeNom={identiteOrganisme.raisonSociale}
-            validiteDepassee={validiteDepasseeScan ? formatDate(devis.dateValidite) : null}
+            validiteDepassee={validiteDepasseeScan ? formatJourValidite(devis.dateValidite) : null}
             verserAction={verserScanDevisSigneAction}
           />
         </section>

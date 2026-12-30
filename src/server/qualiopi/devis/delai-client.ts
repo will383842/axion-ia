@@ -114,7 +114,8 @@ export function bornesDelaiClient(
 ): { min: string; max: string; defaut: string } | null {
   const aujourdhui = minuitParisUtc(maintenant);
   const min = jourIso(aujourdhui + JOUR_MS);
-  const jourValidite = jourIso(minuitParisUtc(dateValidite));
+  // Jour IMPRIMÉ (jour UTC de la date enregistrée), celui qui fait foi.
+  const jourValidite = jourIso(dateValidite.getTime());
   const plafond = jourIso(aujourdhui + DELAI_CLIENT_MAX_JOURS * JOUR_MS);
   const max = jourValidite < plafond ? jourValidite : plafond;
   if (max < min) return null;

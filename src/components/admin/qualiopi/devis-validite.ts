@@ -14,6 +14,19 @@ export function formatDateParis(date: Date): string {
 }
 
 /**
+ * Jour de VALIDITÉ au format JJ/MM/AAAA : le jour IMPRIMÉ sur le devis (jour UTC de la date
+ * enregistrée), même pour les anciennes dates enregistrées à 23 h 59 UTC.
+ */
+export function formatJourValidite(date: Date): string {
+  return new Intl.DateTimeFormat("fr-FR", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(date);
+}
+
+/**
  * Le champ de modification de la validité n'est pas proposé pour un ancien devis classique
  * qui porte une estimation de financement OPCO : l'action serveur le refuse.
  */
