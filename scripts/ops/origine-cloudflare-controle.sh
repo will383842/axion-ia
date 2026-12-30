@@ -10,6 +10,8 @@
 # Une absence de réponse (000) n'est jamais « inchangé » : refus avant, échec après. Seule exception, dite telle
 # quelle : l'IPv6, que le runner n'a pas toujours ; sans réponse, le résultat est « non vérifié ».
 #
+# Une adresse que Coolify crée seul (identifiant.adresse.sslip.io) et muette avant la pose est celle d'un conteneur
+# sans page web : elle est écartée (<dossier>/ecartes), seul son nombre est dit.
 # <dossier>/hotes : domaines publiés par le proxy. <dossier>/serveur : lanceur du script du serveur.
 # Variables : HOTE, COOLIFY_URL, COOLIFY_API_TOKEN.
 set -uo pipefail
@@ -121,7 +123,13 @@ bilan_v6() { # <fichier> <mots si tout a répondu>
     echo "IPv6, depuis $nom : $mots."
   done
 }
-autres() { grep -vxF "$CIBLE" "$D/hotes" | grep -xE '[a-z0-9-]+(\.[a-z0-9-]+)+'; }
+autres() {
+  grep -vxF "$CIBLE" "$D/hotes" | grep -xE '[a-z0-9-]+(\.[a-z0-9-]+)+' |
+    { if [ -s "$D/ecartes" ]; then grep -vxFf "$D/ecartes"; else cat; fi; }
+}
+# Parmi les lignes du relevé, les adresses automatiques de Coolify sans réponse.
+AUTO='^[a-z0-9]{20,32}\.([0-9]{1,3}[.-]){3}[0-9]{1,3}\.sslip\.io'
+automatiques_muettes() { grep -E "$AUTO .*\b000\b" "$1" | cut -d' ' -f1; }
 
 if [ -z "${HOTE:-}" ] || [ -z "${COOLIFY_API_TOKEN:-}" ]; then echouer "HOTE ou COOLIFY_API_TOKEN absent."; fi
 # Le jeton ne part que vers le domaine contrôlé.
@@ -142,6 +150,13 @@ case "$ACTION" in
       [ "$(sans_reponse "$D/avant")" -ne 0 ] || break
       sleep "$PAUSE"
     done
+    # Après les essais : les mêmes adresses resteront écartées « après » et au retour.
+    automatiques_muettes "$D/avant" >"$D/ecartes"
+    if [ -s "$D/ecartes" ]; then
+      awk 'NR == FNR { e[$1]; next } !($1 in e)' "$D/ecartes" "$D/avant" >"$D/avant.tri"
+      mv "$D/avant.tri" "$D/avant"
+      echo "$(wc -l <"$D/ecartes") adresse(s) automatique(s) sans réponse, écartée(s)."
+    fi
     [ "$(sans_reponse "$D/avant")" -eq 0 ] ||
       echouer "$(sans_reponse "$D/avant") contrôle(s) sans réponse avant la pose : rien n'est écrit."
     port80_redirige "$D/avant" || echouer "le port 80 ne redirige pas toujours vers HTTPS : rien n'est écrit."

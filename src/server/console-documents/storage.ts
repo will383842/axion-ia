@@ -5,6 +5,7 @@
 // Helper DÉDIÉ (ne pas réutiliser getCvStorageBasePath ni l'image-bank) — même
 // doctrine que `src/server/careers/cv-storage.ts` : volume Coolify en prod,
 // dossier git-ignoré hors public/ en dev.
+import { controlerFichierRecu } from "@/server/careers/cv-storage";
 import { mkdir, writeFile, readFile, unlink } from "node:fs/promises";
 import { join, extname } from "node:path";
 import { createHash, randomUUID } from "node:crypto";
@@ -115,6 +116,7 @@ export async function storeConsoleDoc(
   await mkdir(dir, { recursive: true });
   const filePath = join(dir, sanitizeConsoleDocFileName(originalName));
   await writeFile(filePath, buffer);
+  await controlerFichierRecu(buffer, "document ajouté en console");
   const hashSha256 = createHash("sha256").update(buffer).digest("hex");
   return { storagePath: filePath, hashSha256 };
 }

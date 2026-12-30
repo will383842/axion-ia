@@ -13,7 +13,7 @@
  */
 
 import { prisma } from "@/lib/prisma";
-import { viderListeEtCarnet } from "@/lib/rgpd-erase";
+import { copiesAuNumero, viderCopiesTransmises, viderListeEtCarnet } from "@/lib/rgpd-erase";
 import { journaliser } from "@/server/journal/journaliser";
 
 import {
@@ -70,7 +70,20 @@ export async function effacerDesCarnets(
       const apporteurs = [...new Set([...parAdresse, ...cochees.map((f) => f.apporteurId)])];
       for (const id of apporteurs) await tracer(adminUserId, id, EFFACEMENT_DEMANDE);
       if (personne.emailHash) await viderListeEtCarnet({ emailHash: personne.emailHash });
-      for (const f of cochees) await viderListeEtCarnet({ apporteurId: f.apporteurId, id: f.id });
+      for (const f of cochees) {
+        if (!f.copieSeule) {
+          await viderListeEtCarnet({ apporteurId: f.apporteurId, id: f.id });
+          continue;
+        }
+        // La fiche porte un autre numéro : seules les copies à CE numéro partent.
+        const copies = await copiesAuNumero({
+          phoneHash: personne.phoneHash!,
+          nom: personne.nom ?? "",
+        });
+        await viderCopiesTransmises({
+          id: { in: copies.filter((c) => c.interlocuteurId === f.id).map((c) => c.id) },
+        });
+      }
       for (const id of apporteurs) await tracer(adminUserId, id, EFFACE_SUR_DEMANDE);
       return apporteurs.length;
     },

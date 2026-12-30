@@ -12,6 +12,8 @@
 
 import { prisma } from "@/lib/prisma";
 
+import { HORS_ESSAI, SESSION_REELLE } from "@/server/qualiopi/essai/perimetre";
+
 import { jourParis, type JourCivil } from "../argent/dates";
 import { cleSettingSignature, dateAllumageDurableSignature } from "../interrupteurs";
 import { satisfactionDeLaMission, type FaitsSuiviQualite, type MissionLue } from "./regles";
@@ -48,6 +50,7 @@ const SELECT_SESSION = {
   dateFin: true,
   statut: true,
   enrollments: {
+    where: HORS_ESSAI,
     select: {
       questionnaires: {
         where: { type: "satisfaction_chaud", reponduAt: { not: null }, noteGlobale: { not: null } },
@@ -80,6 +83,8 @@ export async function lireFaitsSuiviQualite(
       statut: true,
       habilitations: { where: { retireAt: null }, select: { habiliteAt: true } },
       grillesSuiviQualite: {
+        // La réévaluation ne porte pas de session : elle compte toujours.
+        where: { OR: [{ sessionId: null }, { session: SESSION_REELLE }] },
         select: {
           type: true,
           sessionId: true,
@@ -107,6 +112,8 @@ export async function lireFaitsSuiviQualite(
 
   const sessions = await prisma.trainingSession.findMany({
     where: {
+      // Une session d'essai ne mesure pas un vrai formateur : ni mission, ni note.
+      ...SESSION_REELLE,
       OR: [{ formateurPrincipalId: trainerId }, { sessionFormateurs: { some: { trainerId } } }],
       // Jamais rétroactif : seules les missions commencées le jour de l'allumage ou après.
       dateFin: { gte: new Date(`${allumeLe}T00:00:00Z`) },

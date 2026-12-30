@@ -9,7 +9,7 @@
  *   · « rouge » : même tout le chiffre d'affaires complémentaire ne couvrirait pas le manque ;
  *   · « a_trancher » : la réponse dépend de la marge des ventes complémentaires ;
  *   · « pas_assez_de_recul » : trop peu de personnes, ou une donnée manque.
- * Seul « rouge » doit faire suspendre une validation.
+ * « rouge » alerte l'équipe ; il ne bloque aucune validation.
  *
  * Lecture stricte : une source en échec lève, jamais un état supposé.
  */
@@ -355,7 +355,7 @@ export async function mesurerPresentations(
   return { ensemble: await mesurerGroupe(null, mures, argent), groupes };
 }
 
-/** L'indicateur du jalon (lot 5-F3) ; `null` : réglage éteint. Seul « rouge » suspend. */
+/** L'indicateur du jalon (lot 5-F3) ; `null` : réglage éteint. « rouge » alerte seulement. */
 export async function lireIndicateurPresentations(
   maintenant: Date = new Date(),
 ): Promise<IndicateurPresentations | null> {

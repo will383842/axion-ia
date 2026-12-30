@@ -58,21 +58,25 @@ echo "── 1/4 · dernière archive de secrets/ ──────────
 if [ -n "${DRILL_ARCHIVE:-}" ]; then
   archive_choisie_valide secrets || { echo "❌ L'archive demandée n'est pas une archive secrets/"; exit 1; }
   LATEST="${DRILL_ARCHIVE#secrets/}"
-  echo "   ${LATEST}"
+  # Journaux publics : jamais le nom du fichier.
+  echo "   l'archive choisie à la main dans secrets/"
 else
 LATEST=$(s3 s3 ls "s3://${R2_BUCKET_NAME}/secrets/" | awk '{print $4}' | sort | tail -1)
 if [ -z "${LATEST}" ]; then
   echo "❌ Aucune archive sous secrets/ dans ${R2_BUCKET_NAME}"
   exit 1
 fi
-echo "   ${LATEST}"
+echo "   la plus récente, du $(printf '%s' "${LATEST}" | sed -nE 's/.*([0-9]{8}-[0-9]{6}).*/\1/p') UTC"
 fi
 
 echo "── 2/4 · téléchargement ────────────────────────────────────────────────"
-if ! s3 s3 cp "s3://${R2_BUCKET_NAME}/secrets/${LATEST}" "${WORK}/archive.enc" >/dev/null; then
-  echo "❌ Téléchargement impossible"
+# La sortie d'aws cite la clé : elle reste dans le dossier de travail, seul le code R2 est affiché.
+s3 s3 cp "s3://${R2_BUCKET_NAME}/secrets/${LATEST}" "${WORK}/archive.enc" >/dev/null 2>"${WORK}/r2.err" || {
+  rc=$?
+  code="$(sed -nE 's/.*An error occurred (\([A-Za-z0-9]+\)) when calling.*/\1/p' "${WORK}/r2.err" | tail -1)"
+  echo "❌ Téléchargement impossible (code ${rc} ${code})"
   exit 1
-fi
+}
 echo "   $(stat -c%s "${WORK}/archive.enc") octets"
 
 echo "── 3/4 · déchiffrement AES + extraction ────────────────────────────────"

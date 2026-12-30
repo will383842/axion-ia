@@ -15,13 +15,15 @@ import { getOrganismeIdentite } from "@/server/qualiopi/documents/organisme";
 
 import { echeancePaiement, jourParis, totalTtcPieceCents } from "./autofacture-donnees";
 import { dejaEnvoye } from "./commissions";
-import { echeanceContratPiece } from "./echeance-contrat";
+import { challengesAvecAccordADonner } from "./accord-facture-prime";
+import { echeanceContratPiece, regleFactureRecue } from "./echeance-contrat";
+import type { RegleEcheance } from "./echeance-contrat-regles";
 import { echeancesPrimes } from "./echeance-prime";
 import { envoyer } from "./envois";
 import { lirePrimesAttendues } from "./facture-recue";
-import { joursOuvresAvant } from "./facture-recue-regles";
+import { delaiEcritSurLaFacture, joursOuvresAvant } from "./facture-recue-regles";
 import { emailPrimeValideeActif } from "./interrupteur-email-prime-validee";
-import { ACTIVITE_PRIME_CHALLENGE } from "./prime-challenge";
+import { ACTIVITE_PRIME_CHALLENGE, challengeIdDuPalier } from "./prime-challenge";
 import { euros } from "./regles";
 import { dateLongue } from "./reponse-presentation";
 import { signalerErreurReseau } from "./signaler";
@@ -50,6 +52,7 @@ export async function annoncerPrimeValidee(e: {
       select: {
         apporteurId: true,
         factureId: true,
+        palier: true,
         statut: true,
         montantCents: true,
         autofactureAttenteMotif: true,
@@ -77,6 +80,11 @@ export async function annoncerPrimeValidee(e: {
     if (attendue) {
       const societe = await getOrganismeIdentite();
       const { regimeTva } = await regimeApplicableAu(c.apporteurId, jourParis(maintenant));
+      const regle = await regleFactureRecue(c.apporteurId, jourParis(maintenant));
+      const challengeId = challengeIdDuPalier(c.palier);
+      const accordPossible =
+        challengeId !== null &&
+        (await challengesAvecAccordADonner(c.apporteurId, maintenant)).has(challengeId);
       const promise = attendue.datePromise;
       const avant = promise ? joursOuvresAvant(promise, 5) : null;
       payload = {
@@ -84,6 +92,9 @@ export async function annoncerPrimeValidee(e: {
         // Identité non configurée : l'adresse de contact, jamais une phrase à trou.
         adresse: societe.email || ADRESSE_CONTACT,
         sansAvenant: e.sansAvenant,
+        // Facultatifs : un worker plus ancien les ignore.
+        ...(regle === "dix_du_mois_suivant" ? { auDix: true } : {}),
+        ...(accordPossible ? { accordPossible: true } : {}),
         ...(promise && avant && avant >= jourParis(maintenant)
           ? { datePromise: jourEnClair(promise), recevoirAvant: jourEnClair(avant) }
           : {}),
@@ -94,6 +105,7 @@ export async function annoncerPrimeValidee(e: {
               montantHtCents: c.montantCents,
               atteintLe: attendue.atteintLe,
               regimeTva,
+              regle,
               societe: {
                 raisonSociale: societe.raisonSociale,
                 adresse: societe.adresseSiege,
@@ -154,6 +166,7 @@ export function lignesAEcrire(e: {
   montantHtCents: number;
   atteintLe: string | null;
   regimeTva: "assujetti" | "franchise_293b";
+  regle?: RegleEcheance;
   societe: { raisonSociale: string; adresse: string; siren: string; tvaIntracom: string | null };
 }): string[] {
   const montant = euros(e.montantHtCents);
@@ -173,6 +186,6 @@ export function lignesAEcrire(e: {
       ? [`Date de la prestation : ${e.atteintLe.split("-").reverse().join("/")}.`]
       : []),
     `${tva}.`,
-    "« Paiement à 30 jours. Pas d'escompte pour paiement anticipé. Pénalités de retard : taux de la Banque centrale européenne majoré de dix points. Indemnité forfaitaire pour frais de recouvrement : 40 €. »",
+    `« ${delaiEcritSurLaFacture(e.regle)}. Pas d'escompte pour paiement anticipé. Pénalités de retard : taux de la Banque centrale européenne majoré de dix points. Indemnité forfaitaire pour frais de recouvrement : 40 €. »`,
   ];
 }
