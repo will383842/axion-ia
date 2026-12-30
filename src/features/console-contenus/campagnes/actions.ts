@@ -99,6 +99,13 @@ type ModeNouvelle = "lancer" | "brouillon" | "affiner";
 /** Un montant tel que le récapitulatif l'écrit : ni vide, ni « Infinity », ni « 1e9 ». */
 const MONTANT = /^\d{1,12}(\.\d+)?$/;
 
+const JOUR_LONG = new Intl.DateTimeFormat("fr-FR", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
 /**
  * Vrai si le maximum d'aujourd'hui dépasse celui que l'écran montrait (avertissement ou non).
  * Pour lancer, un montant absent ou illisible se redemande aussi : rien n'aurait été comparé.
@@ -209,12 +216,14 @@ async function ecrireNouvelle(
     };
   }
   const lancees: string[] = [];
+  let programmees = 0;
   for (const id of ids) {
     try {
       // Déjà sous verrou et déjà contrôlé : le cœur, pas `launchCampaign` (qui reprendrait le
       // verrou). La garde de rôle de `launchCampaign` est faite par l'appelant (`admin`).
       const bascule = await basculerLancement(id, "draft");
       lancees.push(id);
+      if (bascule.statut === "scheduled") programmees += 1;
       repetables.push([id, bascule.recurringSchedule]);
       await logActivity({
         session: admin,
@@ -251,6 +260,13 @@ async function ecrireNouvelle(
               }, l'autre reste en brouillon, dans Campagnes.`,
       };
     }
+  }
+  // Début futur : la campagne est programmée, rien ne s'écrit avant ce jour.
+  if (programmees === ids.length) {
+    const jour = JOUR_LONG.format(new Date(`${plan.recap.debutJour}T12:00:00.000Z`));
+    return {
+      message: `${ids.length > 1 ? "Deux campagnes programmées" : "Campagne programmée"}, début le ${jour} : ${plan.recap.resume}.`,
+    };
   }
   return {
     message: `${ids.length > 1 ? "Deux campagnes lancées" : "Campagne lancée"} : ${plan.recap.resume}.`,

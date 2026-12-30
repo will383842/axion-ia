@@ -33,8 +33,8 @@ export const DRANCY_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "À Drancy, nos audits IA s'adressent aux dirigeants de TPE/PME du commerce, du BTP et de la logistique souhaitant identifier 2 à 3 cas d'usage prioritaires avant tout investissement.",
-      en: "À Drancy, nos audits IA s'adressent aux dirigeants de TPE/PME du commerce, du BTP et de la logistique souhaitant identifier 2 à 3 cas d'usage prioritaires avant tout investissement.",
+      fr: "À Drancy, nos audits IA s'adressent aux dirigeants de TPE/PME du commerce, du BTP et de la logistique souhaitant faire le point sur l'ensemble de leur activité, puis repérer les cas d'usage où il y a le plus à gagner, avant tout investissement.",
+      en: "À Drancy, nos audits IA s'adressent aux dirigeants de TPE/PME du commerce, du BTP et de la logistique souhaitant faire le point sur l'ensemble de leur activité, puis repérer les cas d'usage où il y a le plus à gagner, avant tout investissement.",
     },
     interventions: {
       fr: "Nos interventions à Drancy ciblent typiquement les tâches répétitives des PME locales : traitement de devis BTP, suivi de tournées de livraison, ou réponses aux demandes clients commerce.",

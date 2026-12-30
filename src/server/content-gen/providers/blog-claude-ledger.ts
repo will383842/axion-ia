@@ -257,6 +257,31 @@ async function cumulPilotage(tx: Prisma.TransactionClient, depuis: Date): Promis
   return total;
 }
 
+/** Préfixe de `CostLedger.role` : réservation gardée après une panne, coût réel inconnu. */
+export const PREFIXE_ROLE_DOUTE = "doute:";
+/** Borne de garde : au-delà, les réservations douteuses recomptent dans le plafond de l'article. */
+export const DOUTE_HORS_PLAFOND_MAX_USD = 3;
+
+/**
+ * Marque une réservation gardée après un 5xx, un 529 ou une coupure. Le montant ne bouge pas (jour,
+ * mois, compteur du fournisseur) ; seul le plafond de l'article cesse de la compter. Un échec de
+ * la marque est sans risque : la ligne reste comptée partout, comme avant.
+ */
+export async function marquerReservationDouteuse(id: string, role: string): Promise<void> {
+  try {
+    await prisma.costLedger.update({
+      select: { id: true },
+      where: { id },
+      data: { role: `${PREFIXE_ROLE_DOUTE}${role}`.slice(0, 40) },
+    });
+  } catch (err) {
+    console.warn(
+      "[blog-claude] réservation douteuse non marquée (elle reste comptée partout) :",
+      err instanceof Error ? err.message : String(err),
+    );
+  }
+}
+
 /**
  * Crée la ligne de réservation et incrémente le compteur dans UNE transaction
  * sous verrou consultatif. Lève (`BlogClaudeRefusError`) si un plafond serait
@@ -364,8 +389,18 @@ export async function reserverCout(p: ParamsReservation): Promise<Reservation> {
           const lignes = await tx.$queryRaw<Array<{ total: number | string | null }>>(
             Prisma.sql`SELECT COALESCE(SUM("costUsd"), 0)::float8 AS total FROM cost_ledger WHERE "jobId" = ${p.jobId}`,
           );
-          const total = Number(lignes[0]?.total ?? 0);
+          let total = Number(lignes[0]?.total ?? 0);
           const plafond = Math.min(...bornes);
+          // Réservations gardées après une panne du fournisseur : hors du plafond de l'ARTICLE (dans la
+          // limite de `DOUTE_HORS_PLAFOND_MAX_USD`), toujours comptées au jour et au mois. Lues
+          // seulement quand le cumul atteint le plafond.
+          if (total >= plafond) {
+            const douteuses = await tx.$queryRaw<Array<{ doute?: number | string | null }>>(
+              Prisma.sql`SELECT COALESCE(SUM("costUsd"), 0)::float8 AS doute FROM cost_ledger WHERE "jobId" = ${p.jobId} AND role LIKE ${`${PREFIXE_ROLE_DOUTE}%`}`,
+            );
+            const doute = Number(douteuses[0]?.doute ?? 0);
+            total -= Math.min(Number.isFinite(doute) ? doute : 0, DOUTE_HORS_PLAFOND_MAX_USD);
+          }
           // `total` inclut la ligne posée plus haut : on la retire (4 décimales, comme la colonne).
           const engageAvant = Math.round((total - coutMaxUsd) * 1e4) / 1e4;
           if (surEngageAvant ? !(engageAvant < plafond) : total > plafond) {

@@ -19,9 +19,10 @@
  */
 
 import { prisma } from "@/lib/prisma";
+import type { SESSION_REELLE } from "@/server/qualiopi/essai/perimetre";
+import { lireParPages, trierParDate } from "@/server/qualiopi/socle/lire-par-pages";
 
 const JOUR_MS = 24 * 60 * 60 * 1000;
-const PLAFOND_SESSIONS = 500;
 
 export type ClientOpcoLu = {
   id: string;
@@ -47,37 +48,43 @@ export type SessionOpcoAVenir = {
 export async function sessionsOpcoAVenir(
   now: Date,
   horizonJours: number,
+  /** `SESSION_REELLE` pour une règle dont l'alerte vise la session elle-même. */
+  filtre: Partial<typeof SESSION_REELLE> = {},
 ): Promise<SessionOpcoAVenir[]> {
-  return prisma.trainingSession.findMany({
-    where: {
-      statut: "planifiee",
-      dateDebut: { gt: now, lte: new Date(now.getTime() + horizonJours * JOUR_MS) },
-      OR: [
-        { financementType: { in: ["opco", "mixte"] } },
-        { opcoSubrogation: true },
-        { dossiersFinancement: { some: { type: { in: ["opco", "mixte"] } } } },
-      ],
-    },
-    orderBy: { dateDebut: "asc" },
-    take: PLAFOND_SESSIONS,
-    select: {
-      id: true,
-      numero: true,
-      dateDebut: true,
-      client: {
-        select: {
-          id: true,
-          type: true,
-          opco: true,
-          opcoIdentifie: true,
-          idcc: true,
-          effectif: true,
+  const sessions = await lireParPages(({ apres, bornes }) =>
+    prisma.trainingSession.findMany({
+      where: {
+        ...apres,
+        ...filtre,
+        statut: "planifiee",
+        dateDebut: { gt: now, lte: new Date(now.getTime() + horizonJours * JOUR_MS) },
+        OR: [
+          { financementType: { in: ["opco", "mixte"] } },
+          { opcoSubrogation: true },
+          { dossiersFinancement: { some: { type: { in: ["opco", "mixte"] } } } },
+        ],
+      },
+      select: {
+        id: true,
+        numero: true,
+        dateDebut: true,
+        client: {
+          select: {
+            id: true,
+            type: true,
+            opco: true,
+            opcoIdentifie: true,
+            idcc: true,
+            effectif: true,
+          },
+        },
+        dossiersFinancement: {
+          where: { type: { in: ["opco", "mixte"] } },
+          select: { depotFaitLe: true, accordAt: true, accordEcritLe: true },
         },
       },
-      dossiersFinancement: {
-        where: { type: { in: ["opco", "mixte"] } },
-        select: { depotFaitLe: true, accordAt: true, accordEcritLe: true },
-      },
-    },
-  });
+      ...bornes,
+    }),
+  );
+  return trierParDate(sessions, (s) => s.dateDebut);
 }
