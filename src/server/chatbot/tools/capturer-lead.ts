@@ -102,6 +102,9 @@ const memeTexte = (a: string, b: string): boolean =>
 /** `ancien` s'il dit déjà `neuf` ; sinon les deux : une valeur remplie n'est jamais écrasée. */
 function reunir(ancien: string, neuf: string | undefined, separateur = " / "): string {
   if (!neuf || ancien.split(separateur).some((v) => memeTexte(v, neuf))) return ancien;
+  // Un texte qui contient lui-même le séparateur (deux paragraphes) n'est jamais un morceau seul.
+  const borne = (t: string) => `${separateur}${t.trim().toLowerCase()}${separateur}`;
+  if (borne(ancien).includes(borne(neuf))) return ancien;
   return ancien.trim() ? `${ancien}${separateur}${neuf}` : neuf;
 }
 

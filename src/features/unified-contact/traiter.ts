@@ -53,7 +53,7 @@ import { hashIp } from "@/lib/security/ip-hash";
 import type { NotifyInput } from "@/server/notifications";
 import { notifCategoryFor } from "./categorie-notification";
 import { notifyApresReponse } from "@/server/notifications/apres-reponse";
-import { enqueueEmail } from "@/server/queue/queues";
+import { enqueueEmail, retirerJobEmailEchoue } from "@/server/queue/queues";
 import type { EmailJobName } from "@/server/queue/types";
 import { parseLocale } from "@/lib/schemas/locale";
 import { getClientIp } from "@/lib/client-ip";
@@ -796,6 +796,9 @@ async function enregistrerEtPrevenir(recue: DemandeRecue): Promise<UnifiedContac
           };
         }
         const lien = { entityType: ENTITE_MESSAGE, entityId: submission.id };
+        const jobId = `accuse-contact-${submission.id}`;
+        // Demande reprise : un accusé resté en échec dans la file bloquerait le nouvel ajout.
+        if (reprise) await retirerJobEmailEchoue(jobId);
         await enqueueEmail(
           equipe ? "contact-confirmed" : emailTemplateFor(data.type),
           data.email,
@@ -814,7 +817,7 @@ async function enregistrerEtPrevenir(recue: DemandeRecue): Promise<UnifiedContac
           // 🔑 L'entité liée (2026-09-18) : la fiche du message dit alors EXACTEMENT
           // si l'accusé est parti — cf. `admin-submissions/accuse-reception.ts`.
           // `jobId` : le même que l'accusé différé, un seul accusé par demande.
-          { ...lien, jobId: `accuse-contact-${submission.id}` },
+          { ...lien, jobId },
         );
       }
     } catch (mailErr) {

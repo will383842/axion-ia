@@ -102,6 +102,19 @@ describe("Lead chatbot : deux envois d'une même session", () => {
     expect(await leads()).toEqual([{ ...lead!, updatedAt: expect.any(Date) }]);
   });
 
+  it("besoin en deux paragraphes, double envoi : écrit une fois, une seule alerte de plus", async () => {
+    const besoin = "Nous voulons revoir nos devis.\n\nEt former l'équipe.";
+    await Promise.all([
+      envoyer({ besoin, telephone: "0611223344" }),
+      envoyer({ besoin, telephone: "0611223344" }),
+    ]);
+    await envoyer({ besoin, telephone: "0611223344" });
+    const [lead, ...autres] = await leads();
+    expect(autres).toEqual([]);
+    expect((lead!.details as { besoin: string }).besoin).toBe(besoin);
+    expect(uniques(h.alertes.map((a) => a.dedupKey))).toBe(1);
+  });
+
   it("deux personnes sur la même session : deux leads", async () => {
     const autre = `autre-${email}`;
     const r = await Promise.all([envoyer(), envoyer({ email: autre })]);

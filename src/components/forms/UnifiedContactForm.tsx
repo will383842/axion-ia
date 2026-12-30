@@ -666,7 +666,6 @@ function UnifiedContactFormBody({
       const envoyer = action ?? submitUnifiedContactAction;
       const result = await envoyer({ ok: false, error: "" }, fd);
       if (!result.ok) {
-        resetTurnstile();
         const message = result.error || t.failure;
         setServerError(message);
         throw new Error(message);
@@ -684,6 +683,8 @@ function UnifiedContactFormBody({
       setIssueEquipe(champsEquipe && result.equipe ? result.equipe : null);
       setEnvoye(true);
     } catch (err) {
+      // Le jeton est à usage unique : refus ou réponse perdue, le prochain essai en veut un neuf.
+      resetTurnstile();
       // Deploy-skew (Server Action introuvable car page chargée avant un
       // déploiement) → message « rechargez » plutôt que générique.
       if (isStaleServerActionError(err)) {
