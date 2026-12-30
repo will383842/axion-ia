@@ -49,7 +49,14 @@ export async function demandesARevoir(maintenant: Date = new Date()): Promise<De
     where: {
       submittedAt: { lt: seuil },
       AND: [
-        { OR: [{ replies: { some: {} } }, { inboundReplies: { some: {} } }] },
+        {
+          OR: [
+            { replies: { some: {} } },
+            { inboundReplies: { some: {} } },
+            // Une demande de rappel se traite au téléphone : aucun échange écrit, mais elle se revoit aussi.
+            { details: { path: ["unifiedType"], equals: "rappel" } },
+          ],
+        },
         { replies: { none: { repliedAt: { gte: seuil } } } },
         { inboundReplies: { none: { receivedAt: { gte: seuil } } } },
       ],

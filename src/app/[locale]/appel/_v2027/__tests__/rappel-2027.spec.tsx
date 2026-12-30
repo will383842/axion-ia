@@ -90,3 +90,21 @@ describe("On vous rappelle", () => {
     expect(ok).toContain("enregistrée");
   });
 });
+
+describe("On vous rappelle : accessibilité du formulaire", () => {
+  it("l'aide du téléphone est reliée au champ", () => {
+    const h = page(false);
+    const champ = h.match(new RegExp(`<input[^>]*name="${C.telephone}"[^>]*>`))?.[0] ?? "";
+    const id = champ.match(/aria-describedby="([^" ]+)/)?.[1];
+    expect(id).toBeTruthy();
+    expect(h).toContain(`id="${id}"`);
+    expect(h).toContain("Hors de France");
+  });
+
+  it("le lien de l'erreur du moment mène à un champ qui prend le focus", () => {
+    const h = page(false, { [C.moment]: "Choisissez un moment." });
+    expect(h).toContain(`href="#${C.moment}"`);
+    const cible = h.match(new RegExp(`<(\\w+)[^>]*\\sid="${C.moment}"`))?.[1];
+    expect(cible).toBe("input");
+  });
+});

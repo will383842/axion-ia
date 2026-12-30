@@ -30,11 +30,13 @@
  *
  * Usage :
  *   pnpm tsx scripts/rgpd-rechercher-personne.ts jean.dupont@example.com
+ *   pnpm tsx scripts/rgpd-rechercher-personne.ts "06 39 98 12 34"   (demandes du site seulement)
  */
 
 import { PrismaClient } from "../prisma/generated/client";
 import { decryptPii } from "../src/lib/pii-crypto";
 import { hashEmailForLookup } from "../src/lib/security/email-hash";
+import { lireTelephone } from "../src/lib/telephone";
 
 const prisma = new PrismaClient();
 
@@ -46,6 +48,16 @@ function memeEmail(chiffre: string | null, recherche: string): boolean {
   return clair.trim().toLowerCase() === recherche;
 }
 
+function memeTelephone(stocke: string | null, e164: string): boolean {
+  if (!stocke) return false;
+  try {
+    const lu = lireTelephone(decryptPii(stocke));
+    return lu.ok && lu.e164 === e164;
+  } catch {
+    return false;
+  }
+}
+
 interface Trouvaille {
   readonly table: string;
   readonly id: string;
@@ -55,19 +67,33 @@ interface Trouvaille {
 
 async function main(): Promise<void> {
   const argument = process.argv[2];
-  if (!argument || !argument.includes("@")) {
-    console.error("Usage : pnpm tsx scripts/rgpd-rechercher-personne.ts <email>");
+  const numero = argument && !argument.includes("@") ? lireTelephone(argument) : null;
+  if (!argument || (numero && !numero.ok)) {
+    console.error("Usage : pnpm tsx scripts/rgpd-rechercher-personne.ts <email ou téléphone>");
     process.exit(1);
   }
   const recherche = argument.trim().toLowerCase();
   const trouvailles: Trouvaille[] = [];
+  if (numero) {
+    console.log("⚠️ Un téléphone n'est cherché que dans les demandes du site (submissions).");
+  }
 
   // ── Soumissions du formulaire de contact unifié ────────────────────────────
   const soumissions = await prisma.submission.findMany({
-    select: { id: true, contactEmail: true, contactName: true, submittedAt: true, type: true },
+    select: {
+      id: true,
+      contactEmail: true,
+      contactName: true,
+      contactPhone: true,
+      submittedAt: true,
+      type: true,
+    },
   });
   for (const s of soumissions) {
-    if (memeEmail(s.contactEmail, recherche)) {
+    const trouvee = numero?.ok
+      ? memeTelephone(s.contactPhone, numero.e164)
+      : memeEmail(s.contactEmail, recherche);
+    if (trouvee) {
       trouvailles.push({
         table: "submissions",
         id: s.id,

@@ -218,6 +218,7 @@ export const RAPPEL = {
   nom: "Votre nom",
   entreprise: "Votre entreprise",
   telephone: "Votre téléphone",
+  telephoneAide: "Hors de France, commencez par + et l’indicatif du pays.",
   moment: "Quand vous appeler ?",
   envoi: "Être rappelé",
   information: "Vos coordonnées servent uniquement à vous rappeler et à suivre votre demande.",

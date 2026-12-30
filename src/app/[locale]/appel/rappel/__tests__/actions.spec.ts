@@ -30,6 +30,7 @@ vi.mock("next/navigation", () => ({
 
 import {
   CHAMPS_RAPPEL as C,
+  COOKIE_RAPPEL_ENVOYE,
   GENERAL_RAPPEL,
   LEURRE_RAPPEL,
   LOCALE_RAPPEL,
@@ -124,6 +125,33 @@ describe("demanderUnRappel", () => {
     expect(await envoyer(saisie())).toBe(RETOUR);
     expect(m.create).not.toHaveBeenCalled();
     for (const [cle] of m.limite.mock.calls) expect(cle).not.toContain("639981234");
+  });
+
+  it("plafond global atteint : refus dit à la personne, rien d'enregistré", async () => {
+    m.limite.mockImplementation(async (cle: string) => ({ allowed: cle !== "rappel-total" }));
+    expect(await envoyer(saisie())).toBe(RETOUR);
+    expect(erreursRendues()).toHaveProperty(GENERAL_RAPPEL);
+    expect(m.create).not.toHaveBeenCalled();
+  });
+
+  it("double envoi : même clé, aucune seconde alerte, et la personne lit « enregistrée »", async () => {
+    await envoyer(saisie());
+    m.create.mockRejectedValueOnce(Object.assign(new Error("unique"), { code: "P2002" }));
+    expect(await envoyer(saisie())).toBe("REDIRECT /fr/appel/rappel?envoye=1");
+    const cles = m.create.mock.calls.map(([a]) => a.data.idempotencyKey);
+    expect(cles[0]).toMatch(/^rappel:/);
+    expect(cles[0]!.length).toBeLessThanOrEqual(64);
+    expect(m.notifier).toHaveBeenCalledTimes(1);
+    expect(m.capture).not.toHaveBeenCalled();
+  });
+
+  it("le cookie de preuve n'est posé qu'au succès", async () => {
+    await envoyer(saisie());
+    expect(m.set.mock.calls.map(([nom]) => nom)).toEqual([COOKIE_RAPPEL_ENVOYE]);
+    m.set.mockClear();
+    m.create.mockRejectedValue(new Error("base"));
+    await envoyer(saisie());
+    expect(m.set.mock.calls.map(([nom]) => nom)).not.toContain(COOKIE_RAPPEL_ENVOYE);
   });
 
   it("panne de la base : jamais « c'est noté », et aucune alerte", async () => {

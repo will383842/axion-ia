@@ -464,7 +464,7 @@ function estFormulaireRecrutement(details: unknown): boolean {
 }
 
 /** « On vous rappelle » : aucune adresse e-mail, donc jamais émis vers le CRM ; ne compte pas comme manquant. */
-function estDemandeDeRappel(details: unknown): boolean {
+export function estDemandeDeRappel(details: unknown): boolean {
   if (!details || typeof details !== "object" || Array.isArray(details)) return false;
   return (details as Record<string, unknown>).unifiedType === TYPE_RAPPEL;
 }

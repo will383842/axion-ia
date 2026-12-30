@@ -104,10 +104,14 @@ export function FormulaireRappel2027({
         label={RAPPEL.telephone}
         picto="i-tel"
         requis
+        aide={RAPPEL.telephoneAide}
         erreur={erreurs[telephone]}
       >
         <input
           {...attributs(telephone)}
+          aria-describedby={
+            erreurs[telephone] ? `${telephone}-erreur ${telephone}-aide` : `${telephone}-aide`
+          }
           type="tel"
           inputMode="tel"
           autoComplete="tel"
@@ -116,16 +120,24 @@ export function FormulaireRappel2027({
         />
       </Champ>
       <fieldset
-        id={moment}
         className={erreurs[moment] ? "f err" : "f"}
         aria-describedby={erreurs[moment] ? `${moment}-erreur` : undefined}
       >
-        <legend>{RAPPEL.moment}</legend>
+        <legend>
+          {RAPPEL.moment}
+          <span className="rd-requis" aria-hidden="true">
+            {" "}
+            *
+          </span>
+        </legend>
         <Erreur id={`${moment}-erreur`} message={erreurs[moment]} />
         <div className="choix c3">
-          {MOMENTS.map((m) => (
+          {MOMENTS.map((m, i) => (
             <label key={m.valeur} className="opt">
               <input
+                // Le premier porte la cible du lien d'erreur : un <fieldset> ne reçoit pas le focus.
+                id={i === 0 ? moment : `${moment}-${m.valeur}`}
+                aria-describedby={erreurs[moment] ? `${moment}-erreur` : undefined}
                 type="radio"
                 name={moment}
                 value={m.valeur}

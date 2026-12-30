@@ -58,6 +58,21 @@ export type LectureTelephone =
 const SEPARATEURS = /[\s().\-\u00A0\u202F]/g;
 
 /**
+ * Deux corrections sûres sur la forme internationale :
+ *  · le « 0 » national laissé après l'indicatif (`+33 (0)6…`, `+262 0692…`) est retiré ;
+ *  · un numéro d'outre-mer écrit à la française (`0692…`) prend SON indicatif : `+33692…` ne sonne nulle part.
+ * `63998…` reste français : c'est la plage de fiction de l'ARCEP, celle de nos exemples.
+ */
+function corrigerFrancais(e164: string): string {
+  return e164
+    .replace(/^\+(33|262|590|594|596)0(?=\d{9}$)/, "+$1")
+    .replace(/^\+33(?=(?:262|263|269|639(?!98)|69[23])\d{6}$)/, "+262")
+    .replace(/^\+33(?=(?:590|69[01])\d{6}$)/, "+590")
+    .replace(/^\+33(?=[56]94\d{6}$)/, "+594")
+    .replace(/^\+33(?=(?:596|69[67])\d{6}$)/, "+596");
+}
+
+/**
  * Lit une saisie libre et rend la forme internationale, ou dit pourquoi non.
  *
  * ⚠️ Ne lève JAMAIS : un champ de formulaire doit pouvoir être mal rempli sans
@@ -67,15 +82,15 @@ export function lireTelephone(saisie: string): LectureTelephone {
   const nu = saisie.replace(SEPARATEURS, "");
   if (nu === "") return { ok: false, motif: FORMES_ACCEPTEES };
 
-  // Forme internationale explicite — on la garde telle quelle, quel que soit
+  // Forme internationale explicite — gardée telle quelle hors de France, quel que soit
   // le pays. C'est le cas de tous les numéros étrangers reçus jusqu'ici.
   const international = /^(?:\+|00)([1-9][0-9]{7,16})$/.exec(nu);
-  if (international !== null) return { ok: true, e164: `+${international[1]}` };
+  if (international !== null) return { ok: true, e164: corrigerFrancais(`+${international[1]}`) };
 
   // Forme nationale française : 0 puis neuf chiffres, le premier non nul.
   // `01`…`09` couvre fixes, mobiles et numéros non géographiques.
   const francais = /^0([1-9][0-9]{8})$/.exec(nu);
-  if (francais !== null) return { ok: true, e164: `+33${francais[1]}` };
+  if (francais !== null) return { ok: true, e164: corrigerFrancais(`+33${francais[1]}`) };
 
   return { ok: false, motif: FORMES_ACCEPTEES };
 }

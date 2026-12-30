@@ -17,6 +17,8 @@ import {
   GENERAL_RAPPEL,
   LEURRE_RAPPEL,
   LOCALE_RAPPEL,
+  COOKIE_RAPPEL_ENVOYE,
+  COOKIE_RAPPEL_ENVOYE_SECONDES,
   TYPE_RAPPEL,
   messageDuRappel,
   rappelActif,
@@ -26,6 +28,7 @@ import {
   type Textes,
 } from "@/lib/appel/rappel";
 import { getClientIp } from "@/lib/client-ip";
+import { cleDeComptage } from "@/lib/client-ip-core";
 import { ORIGINE_RAPPEL } from "@/lib/contact/accuse-attendu";
 import { encryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
@@ -42,7 +45,12 @@ import { notifyApresReponse } from "@/server/notifications/apres-reponse";
  * consommé que par une saisie valide.
  */
 const ANTI_INONDATION = { limit: 60, windowSec: 600 } as const;
-const QUOTA_NUMERO = { limit: 3, windowSec: 3_600 } as const;
+const QUOTA_NUMERO = { limit: 3, windowSec: 86_400 } as const;
+/** Toutes connexions confondues : borne un envoi en masse depuis beaucoup d'adresses. */
+const PLAFOND_GLOBAL = { limit: 500, windowSec: 3_600 } as const;
+
+/** Un double envoi dans la même tranche ne crée qu'une demande. */
+const TRANCHE_DOUBLON_MS = 600_000;
 
 const SOURCE = "/appel";
 
@@ -70,18 +78,33 @@ async function refuser(locale: string, erreurs: Textes, fd: FormData): Promise<n
   redirect(`/${locale}/appel/rappel`);
 }
 
-/** Écrit la demande. Rend son identifiant, ou `null` si la base a refusé (la personne en est prévenue). */
+function cleAntiDoublon(d: DemandeRappel): string | null {
+  const tranche = Math.floor(Date.now() / TRANCHE_DOUBLON_MS);
+  const cle = empreinte(JSON.stringify([d.nom, d.entreprise, d.telephone, d.moment, tranche]));
+  return cle ? `rappel:${cle}` : null;
+}
+
+function estDoublon(err: unknown): boolean {
+  return typeof err === "object" && err !== null && (err as { code?: unknown }).code === "P2002";
+}
+
+/**
+ * Écrit la demande. Rend son identifiant, `"doublon"` si la même vient d'être enregistrée, ou `null` si la base a
+ * refusé (la personne en est prévenue).
+ */
 async function enregistrer(
   locale: "fr" | "en",
   demande: DemandeRappel,
   ip: string,
-): Promise<string | null> {
+): Promise<{ readonly id: string } | "doublon" | null> {
+  const idempotencyKey = cleAntiDoublon(demande);
   const utm = readUtmCookie((await cookies()).get(UTM_COOKIE_NAME)?.value);
   const userAgent = (await headers()).get("user-agent");
   try {
-    const { id } = await prisma.submission.create({
+    return await prisma.submission.create({
       data: {
         type: "contact",
+        idempotencyKey,
         locale,
         companyName: demande.entreprise,
         contactName: encryptPii(demande.nom),
@@ -105,8 +128,8 @@ async function enregistrer(
       },
       select: { id: true },
     });
-    return id;
   } catch (err) {
+    if (idempotencyKey && estDoublon(err)) return "doublon";
     Sentry.captureException(err, { tags: { action: "demanderUnRappel" } });
     return null;
   }
@@ -118,7 +141,7 @@ export async function demanderUnRappel(fd: FormData): Promise<void> {
   if (!rappelActif()) redirect(`/${locale}/contact`);
 
   const ip = await getClientIp();
-  if (!(await checkRateLimit(`rappel-flot:${ip}`, ANTI_INONDATION)).allowed) {
+  if (!(await checkRateLimit(`rappel-flot:${cleDeComptage(ip)}`, ANTI_INONDATION)).allowed) {
     await refuser(
       locale,
       {
@@ -154,8 +177,19 @@ export async function demanderUnRappel(fd: FormData): Promise<void> {
     );
   }
 
-  const id = await enregistrer(locale, demande, ip);
-  if (id === null) {
+  if (!(await checkRateLimit("rappel-total", PLAFOND_GLOBAL)).allowed) {
+    await refuser(
+      locale,
+      {
+        [GENERAL_RAPPEL]:
+          "Nous recevons beaucoup de demandes en ce moment. Réessayez dans une heure, ou choisissez un créneau.",
+      },
+      fd,
+    );
+  }
+
+  const resultat = await enregistrer(locale, demande, ip);
+  if (resultat === null) {
     return refuser(
       locale,
       {
@@ -166,26 +200,37 @@ export async function demanderUnRappel(fd: FormData): Promise<void> {
     );
   }
 
-  notifyApresReponse(
-    {
-      category: "CONTACT_FORM_SUBMITTED",
-      payload: {
-        submissionId: id,
-        contactName: demande.nom,
-        contactEmail: "",
-        contactPhone: demande.telephone,
-        formType: TYPE_RAPPEL,
-        companyName: demande.entreprise,
-        message: messageDuRappel(demande.moment),
-        source: SOURCE,
-        locale,
-        rappelSouhaite: true,
+  // Doublon : la première demande a déjà alerté.
+  if (resultat !== "doublon") {
+    notifyApresReponse(
+      {
+        category: "CONTACT_FORM_SUBMITTED",
+        payload: {
+          submissionId: resultat.id,
+          contactName: demande.nom,
+          contactEmail: "",
+          contactPhone: demande.telephone,
+          formType: TYPE_RAPPEL,
+          companyName: demande.entreprise,
+          message: messageDuRappel(demande.moment),
+          source: SOURCE,
+          locale,
+          rappelSouhaite: true,
+        },
+        dedupKey: resultat.id,
       },
-      dedupKey: id,
-    },
-    "appel-rappel",
-  );
+      "appel-rappel",
+    );
+  }
 
-  (await cookies()).delete({ name: COOKIE_RAPPEL, path: "/", secure: true });
+  const jar = await cookies();
+  jar.delete({ name: COOKIE_RAPPEL, path: "/", secure: true });
+  jar.set(COOKIE_RAPPEL_ENVOYE, "1", {
+    httpOnly: true,
+    secure: true,
+    sameSite: "strict",
+    path: "/",
+    maxAge: COOKIE_RAPPEL_ENVOYE_SECONDES,
+  });
   redirect(`/${locale}/appel/rappel?envoye=1`);
 }

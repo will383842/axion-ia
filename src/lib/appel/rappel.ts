@@ -61,14 +61,20 @@ function ligne(v: FormDataEntryValue | null): string {
     : "";
 }
 
+/** Préfixe réservé au stockage : une saisie qui le porte serait prise pour une valeur déjà protégée. */
+const PREFIXE_RESERVE = /^enc:v/i;
+
 export function validerRappel(fd: FormData): Validation {
   const erreurs: Record<string, string> = {};
   const nom = ligne(fd.get(CHAMPS_RAPPEL.nom));
   if (nom === "") erreurs[CHAMPS_RAPPEL.nom] = "Indiquez votre nom.";
+  else if (PREFIXE_RESERVE.test(nom)) erreurs[CHAMPS_RAPPEL.nom] = "Vérifiez votre nom.";
   else if (nom.length > NOM_MAX) erreurs[CHAMPS_RAPPEL.nom] = `${NOM_MAX} caractères au maximum.`;
 
   const entreprise = ligne(fd.get(CHAMPS_RAPPEL.entreprise));
   if (entreprise === "") erreurs[CHAMPS_RAPPEL.entreprise] = "Indiquez votre entreprise.";
+  else if (PREFIXE_RESERVE.test(entreprise))
+    erreurs[CHAMPS_RAPPEL.entreprise] = "Vérifiez le nom de votre entreprise.";
   else if (entreprise.length > ENTREPRISE_MAX)
     erreurs[CHAMPS_RAPPEL.entreprise] = `${ENTREPRISE_MAX} caractères au maximum.`;
 
@@ -126,3 +132,7 @@ function chaines(v: unknown): Textes {
 /** `__Host-` : lié à l'origine, HTTPS exigé. Deux minutes, le temps d'une redirection. */
 export const COOKIE_RAPPEL = "__Host-axion-rappel";
 export const COOKIE_RAPPEL_SECONDES = 120;
+
+/** Posé au succès seulement : sans lui, `?envoye=1` ne suffit pas à afficher « C’est noté ». */
+export const COOKIE_RAPPEL_ENVOYE = "__Host-axion-rappel-envoye";
+export const COOKIE_RAPPEL_ENVOYE_SECONDES = 1_800;

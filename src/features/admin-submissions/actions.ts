@@ -31,6 +31,7 @@ import {
 import { getClientIp } from "@/lib/client-ip";
 import { adminPath } from "@/lib/admin-path";
 import { decryptPii } from "@/lib/pii-crypto";
+import { lirePii } from "./pii-tolerante";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { csvEscape } from "@/lib/csv";
 import { creerOuDedup } from "@/server/qualiopi/alertes/alertes-service";
@@ -159,10 +160,10 @@ export async function getSubmissionDetailAction(id: string) {
   // Déchiffre le PII stocké chiffré (enc:v1). No-op sur les valeurs en clair.
   return {
     ...submission,
-    contactName: decryptPii(submission.contactName),
-    contactEmail: decryptPii(submission.contactEmail),
-    contactPhone: decryptPii(submission.contactPhone),
-    address: decryptPii(submission.address),
+    contactName: lirePii(submission.contactName, "fiche"),
+    contactEmail: lirePii(submission.contactEmail, "fiche"),
+    contactPhone: lirePii(submission.contactPhone, "fiche"),
+    address: lirePii(submission.address, "fiche"),
   };
 }
 
@@ -754,16 +755,21 @@ export async function exportSubmissionsCsvAction(
     raw: Prisma.SubmissionGetPayload<{ select: typeof selection }>,
   ): {
     csv: string;
-    recherche: { contactEmail: string; contactName: string; companyName: string };
+    recherche: {
+      contactEmail: string;
+      contactName: string;
+      companyName: string;
+      contactPhone: string;
+    };
   } => {
     const d = raw.details;
     // Déchiffre le PII (enc:v1) pour un export lisible. No-op sur le clair.
     const r: Record<string, unknown> = {
       ...raw,
-      contactName: decryptPii(raw.contactName),
-      contactEmail: decryptPii(raw.contactEmail),
-      contactPhone: decryptPii(raw.contactPhone),
-      address: decryptPii(raw.address),
+      contactName: lirePii(raw.contactName, "export"),
+      contactEmail: lirePii(raw.contactEmail, "export"),
+      contactPhone: lirePii(raw.contactPhone, "export"),
+      address: lirePii(raw.address, "export"),
       // Les noms de clés viennent de `ROI_DETAILS_KEYS`, partagé avec
       // l'écriture : un renommage côté simulateur casse le typecheck au lieu
       // de vider ces colonnes en silence.
@@ -782,6 +788,7 @@ export async function exportSubmissionsCsvAction(
         contactEmail: String(r["contactEmail"] ?? ""),
         contactName: String(r["contactName"] ?? ""),
         companyName: String(r["companyName"] ?? ""),
+        contactPhone: String(r["contactPhone"] ?? ""),
       },
     };
   };

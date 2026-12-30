@@ -86,3 +86,13 @@ describe("On vous rappelle : module pur", () => {
     expect(messageDuRappel("apres-midi")).toContain("après-midi");
   });
 });
+
+describe("On vous rappelle : une saisie qui imite une valeur chiffrée", () => {
+  it.each([C.nom, C.entreprise])("%s : refusée", (champ) => {
+    for (const v of ["enc:v1:x", "ENC:V2:x"]) {
+      const r = validerRappel(fd({ ...VALIDE, [champ]: v }));
+      expect(r.ok).toBe(false);
+      if (!r.ok) expect(Object.keys(r.erreurs)).toHaveLength(1);
+    }
+  });
+});
