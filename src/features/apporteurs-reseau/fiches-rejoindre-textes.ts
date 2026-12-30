@@ -30,6 +30,7 @@ import {
   PROTECTION_MOIS,
   euros,
 } from "./regles";
+import { AVANTAGE_AUCUN_FRAIS, AVANTAGE_SANS_EXCLUSIVITE } from "./textes-communs/avantages";
 
 export const NOM_FICHIER_REJOINDRE = "Axion-IA.com-Rejoindre-le-reseau.pdf";
 
@@ -74,8 +75,8 @@ export const FICHE_DEVENIR_APPORTEUR = {
   reponseCourte:
     "Vous présentez la Journée IA d'Axion-IA.com aux entreprises que vous connaissez. Notre équipe s'occupe du rendez-vous, du devis, de la journée et de la facture. Vous touchez une commission sur chaque commande payée. Vous travaillez à votre rythme.",
   pastilles: [
-    "Sans exclusivité",
-    "Aucun frais d'entrée",
+    AVANTAGE_SANS_EXCLUSIVITE,
+    AVANTAGE_AUCUN_FRAIS,
     "À votre rythme",
     "Aucune connaissance en IA nécessaire",
   ],
@@ -97,7 +98,7 @@ export const FICHE_DEVENIR_APPORTEUR = {
         ),
         l(
           "Vous restez libre.",
-          "Sans exclusivité : vous gardez vos autres activités. Vous pouvez arrêter à tout moment, sans motif, avec 30 jours de préavis.",
+          `${AVANTAGE_SANS_EXCLUSIVITE} : vous gardez vos autres activités. Vous pouvez arrêter à tout moment, sans motif, avec 30 jours de préavis.`,
         ),
       ],
       note: "Vous êtes indépendant : aucun lien de subordination, aucun horaire, aucun salaire fixe.",
@@ -233,7 +234,7 @@ export const FICHE_DEVENIR_APPORTEUR = {
       note: "Pas encore de numéro SIREN ? La micro-entreprise se crée gratuitement en ligne, en une vingtaine de minutes, sur formalites.entreprises.gouv.fr.",
     },
     bas: {
-      pastilles: "Sans exclusivité · Aucun frais d'entrée",
+      pastilles: `${AVANTAGE_SANS_EXCLUSIVITE} · ${AVANTAGE_AUCUN_FRAIS}`,
       mentions:
         "Les apporteurs d'affaires d'Axion-IA.com exercent sous leur propre statut (micro-entreprise ou société) et résident fiscalement en France. Montants hors taxes, à titre indicatif : seul le contrat fait foi. contact@axion-ia.com · axion-ia.com/fr/apporteur-affaires",
     },
