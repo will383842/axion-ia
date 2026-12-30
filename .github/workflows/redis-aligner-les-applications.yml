@@ -81,6 +81,8 @@ jobs:
           # Clé d'hôte du serveur connue d'avance (variable de dépôt).
           [ -n "${CLE_HOTE:-}" ] || { echo "::error::variable CLE_HOTE_SSH absente."; exit 1; }
           printf '%s\n' "$CLE_HOTE" > ~/.ssh/known_hosts
+          # Une clé refusée doit échouer ici, pas plus loin.
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=10 root@178.105.55.15 'echo SSH_OK'
 
       - name: Trouver le mot de passe que Redis ACCEPTE, et le prouver
         id: lire

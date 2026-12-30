@@ -61,6 +61,8 @@ jobs:
           # Clé d'hôte du serveur connue d'avance (variable de dépôt).
           [ -n "${CLE_HOTE:-}" ] || { echo "::error::variable CLE_HOTE_SSH absente."; exit 1; }
           printf '%s\n' "$CLE_HOTE" > ~/.ssh/known_hosts
+          # Essai sans tuyau : `| head` plus bas masquerait un refus.
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=10 root@178.105.55.15 'echo SSH_OK'
           ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 'echo SSH_OK; uname -a' 2>&1 | head -3
 
       - name: docker pull GHCR latest image

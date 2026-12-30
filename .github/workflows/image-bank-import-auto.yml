@@ -113,6 +113,8 @@ jobs:
           printf '%s\n' "$CLE_HOTE" > ~/.ssh/known_hosts
           printf 'Host prod\n  HostName %s\n  User root\n  BatchMode yes\n  StrictHostKeyChecking yes\n  ConnectTimeout 10\n  HostKeyAlias %s\n' \
             "$HOTE" "$HOTE" > ~/.ssh/config
+          # Une clé refusée doit échouer ici, pas plus loin.
+          ssh prod 'echo SSH_OK'
 
       - name: Trouver le conteneur sain et attendre la base
         id: conteneur

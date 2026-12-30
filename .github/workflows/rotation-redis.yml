@@ -187,6 +187,26 @@ jobs:
           echo "::error::etat_de_depart = deja-en-panne."
           exit 1
 
+      - name: Accès SSH au serveur (pour PROUVER l'écriture)
+        env:
+          HETZNER_SSH_KEY: ${{ secrets.HETZNER_SSH_KEY }}
+          CLE_HOTE: ${{ vars.CLE_HOTE_SSH }}
+        run: |
+          set -euo pipefail
+          if [ -z "${HETZNER_SSH_KEY:-}" ]; then
+            echo "::error::HETZNER_SSH_KEY absent : on ne pourrait prouver l'écriture que par un"
+            echo "::error::code de retour, ce qui ne prouve rien. On s'arrête — rien n'a été modifié."
+            exit 1
+          fi
+          mkdir -p ~/.ssh
+          printf '%s\n' "$HETZNER_SSH_KEY" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          # Clé d'hôte du serveur connue d'avance (variable de dépôt).
+          [ -n "${CLE_HOTE:-}" ] || { echo "::error::variable CLE_HOTE_SSH absente."; exit 1; }
+          printf '%s\n' "$CLE_HOTE" > ~/.ssh/known_hosts
+          # Une clé refusée doit échouer ici, pas dans une étape tolérante.
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=10 root@178.105.55.15 'echo SSH_OK'
+
       # ── 2. LE MOT DE PASSE, FABRIQUÉ ICI ────────────────────────────────
       - name: Fabriquer le nouveau mot de passe (jamais affiché)
         id: secret
@@ -269,26 +289,6 @@ jobs:
             exit 1
           fi
           echo "REDIS_PASSWORD écrit (HTTP $code), une seule variable de ce nom."
-
-      - name: Accès SSH au serveur (pour PROUVER l'écriture)
-        env:
-          HETZNER_SSH_KEY: ${{ secrets.HETZNER_SSH_KEY }}
-          CLE_HOTE: ${{ vars.CLE_HOTE_SSH }}
-        run: |
-          set -euo pipefail
-          if [ -z "${HETZNER_SSH_KEY:-}" ]; then
-            echo "::error::HETZNER_SSH_KEY absent : on ne pourrait prouver l'écriture que par un"
-            echo "::error::code de retour, ce qui ne prouve rien. On s'arrête — applications intactes."
-            exit 1
-          fi
-          mkdir -p ~/.ssh
-          printf '%s\n' "$HETZNER_SSH_KEY" > ~/.ssh/id_rsa
-          chmod 600 ~/.ssh/id_rsa
-          # Clé d'hôte du serveur connue d'avance (variable de dépôt).
-          [ -n "${CLE_HOTE:-}" ] || { echo "::error::variable CLE_HOTE_SSH absente."; exit 1; }
-          printf '%s\n' "$CLE_HOTE" > ~/.ssh/known_hosts
-          # Une clé refusée doit échouer ici, pas dans une étape tolérante.
-          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=10 root@178.105.55.15 'echo SSH_OK'
 
       - name: Redémarrer Redis et PROUVER qu'il a pris le nouveau mot de passe
         env:
