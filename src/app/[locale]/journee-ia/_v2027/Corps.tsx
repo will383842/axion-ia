@@ -7,8 +7,8 @@
  * `public/refonte/pages/journee-ia.css` est celle de la maquette, sous `.p27` (fichier statique, `FeuillePage2027`).
  * Ce qui diffère (liste commentée dans la PR) : chiffres et conditions lus dans `src/content`, JSON-LD inchangé,
  * carte « Qui vient dans votre entreprise » = composant du site (membres publiés), aucune personne écrite ici.
- * Sans JavaScript : « En bref », la fourche et la légende sont des `<details>` natifs, ouverts à l'ordinateur par
- * `::details-content` (CSS).
+ * Sans JavaScript : « En bref », la fourche et la légende sont des `<details>` natifs. La fourche et la légende
+ * sont ouvertes à l'ordinateur par `::details-content` (CSS) ; « En bref » est replié aussi sur ordinateur.
  */
 import Image from "next/image";
 import Link from "next/link";
@@ -501,9 +501,9 @@ export async function CorpsJourneeIA2027() {
           </div>
         </div>
         <div className="in">
-          <details className="repli" id="conditions">
+          <details className="repli">
             <summary>{CONDITIONS.resume}</summary>
-            <div className="cont">
+            <div className="cont" id="conditions">
               {CONDITIONS.paragraphes.map((p) => (
                 <p key={p.slice(0, 40)}>{p}</p>
               ))}

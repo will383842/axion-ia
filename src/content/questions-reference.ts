@@ -19,11 +19,14 @@
  *
  * Volontairement absent : l'audit approfondi (durée non décidée) et le nom du fondateur.
  */
-import { remplacerJetons, seuilGarantieEur } from "./journee-ia-commun";
+import { remplacerJetons, SEUIL_DEVIS_DEDUCTION_EUR, seuilGarantieEur } from "./journee-ia-commun";
 import { formatAmount } from "./pricing";
 
 /** Seuil de remboursement (gains identifiés par an, € HT), lu dans la règle unique, jamais tapé. */
 const SEUIL = formatAmount(seuilGarantieEur(), "fr");
+
+/** Montant minimal du devis pour la déduction (CGV art. 47.7), lu dans la règle unique, jamais tapé. */
+const SEUIL_DEVIS = formatAmount(SEUIL_DEVIS_DEDUCTION_EUR, "fr", { compact: true });
 
 /** Phrase unique sur l'audit approfondi : importée par la page /prix-audit-ia pour ne jamais diverger. */
 export const PHRASE_AUDIT_APPROFONDI =
@@ -114,8 +117,7 @@ export const QUESTIONS_REFERENCE: Readonly<Record<string, QuestionReference>> = 
   "ref-automatisation-prix": {
     id: "ref-automatisation-prix",
     question: "Combien coûte une automatisation IA pour une PME ?",
-    reponse:
-      "Une automatisation IA pour une PME est facturée sur devis écrit et forfaitaire, fixé avant de commencer, sans heures qui tournent, selon les outils à relier et le volume traité. Les {{PRIX}} de la Journée IA sont déduits d’un devis d’automatisation ou de mise en place signé dans les 60 jours suivant la Journée IA, jamais d’une formation. Premier pas : un échange gratuit et sans engagement.",
+    reponse: `Une automatisation IA pour une PME est facturée sur devis écrit et forfaitaire, fixé avant de commencer, sans heures qui tournent, selon les outils à relier et le volume traité. Les {{PRIX}} de la Journée IA sont déduits d’un devis d’automatisation ou de mise en place d’au moins ${SEUIL_DEVIS} HT, pour une solution recommandée dans votre rapport, signé dans les 60 jours, jamais d’une formation. Premier pas : un échange gratuit et sans engagement.`,
     sujet: "automatisation IA",
     source: "src/content/implementation-fr-overrides.ts",
   },

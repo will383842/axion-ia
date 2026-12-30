@@ -193,7 +193,7 @@ const PAGES_BRUTES: readonly PagePour[] = [
       },
     ],
     etapes: [
-      "Un spécialiste de l’équipe vient chez vous et passe en revue vos tâches : devis, factures, messages, rendez-vous.",
+      "Un spécialiste de l’équipe vient dans votre entreprise et passe en revue vos tâches : devis, factures, messages, rendez-vous.",
       "Quatre heures de pratique sur vos propres dossiers, pour vous et votre équipe, avec une attestation pour chacun.",
       "Les gains identifiés et un plan sur 90 jours, classé du plus simple au plus rentable.",
     ],
@@ -352,7 +352,7 @@ const PAGES_BRUTES: readonly PagePour[] = [
       },
     ],
     etapes: [
-      "Un spécialiste de l’équipe vient chez vous et suit vos flux avec les responsables : ventes, achats, comptabilité, planning.",
+      "Un spécialiste de l’équipe vient dans votre entreprise et suit vos flux avec les responsables : ventes, achats, comptabilité, planning.",
       "Quatre heures de pratique pour des personnes de plusieurs services, chacune sur ses propres dossiers, avec attestation.",
       "Les gains là où vous pouvez gagner le plus, chiffrés, et un plan sur 90 jours, classé par effort et par rapport.",
     ],

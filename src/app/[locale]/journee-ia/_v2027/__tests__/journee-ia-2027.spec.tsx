@@ -17,6 +17,7 @@ import {
   REGLE_REMBOURSEMENT,
   CONDITION_GARANTIE,
   prixJourneeTtcEur,
+  SEUIL_DEVIS_DEDUCTION_EUR,
 } from "@/content/journee-ia-commun";
 import { PREMIER_CONTACT } from "@/content/offre";
 import { JOURNEE_IA_TIER, formatAmount, formatTierPrice } from "@/content/pricing";
@@ -103,7 +104,9 @@ describe("rendu du corps", () => {
     const t = texteDe(sansLibelleSiege(html)).replace(/\s+/g, " ");
     expect(sansPrixEnDur(trouverInterdits(t))).toEqual([]);
     expect(t).not.toMatch(/williams/i);
-    expect(t).toContain("Un spécialiste de l’équipe Axion-IA.com vient dans votre entreprise.");
+    expect(t).toContain(
+      "Un spécialiste de l’équipe Axion-IA.com vient dans vos locaux, partout en France.",
+    );
     expect(t).not.toMatch(/1[\s\u00a0\u202f]?690|outre-mer|étranger/i);
   });
 
@@ -277,11 +280,13 @@ describe("textes validés le 29/12/2026", () => {
   it("la promesse des 10 000 € n'est écrite qu'une fois dans le corps visible", async () => {
     // Hors conditions et questions (les métadonnées et le balisage sont retirés par `texteDe`).
     const corps = (await rendu())
-      .replace(/<details class="repli" id="conditions">[\s\S]*?<\/details>/, " ")
+      .replace(/<details class="repli">[\s\S]*?<\/details>/, " ")
       .replace(/<section class="band faq"[\s\S]*?<\/section>/, " ");
     const t = texteDe(corps.slice(0, corps.indexOf("data-faq-retrouvee"))).replace(/\s+/g, " ");
-    expect(t.match(/10 000 € HT de gains identifiés par an, sinon remboursée/g)).toHaveLength(1);
-    expect(t).not.toMatch(/Au moins 10 000 €|remboursée intégralement/);
+    expect(
+      t.match(/10 000 € HT de gains identifiés par an au moins, sinon remboursée/g),
+    ).toHaveLength(1);
+    expect(t).not.toMatch(/remboursée intégralement/);
     expect(await plat()).toContain("elles ne comptent pas dans les 10 000 €.");
   });
 
@@ -298,6 +303,24 @@ describe("textes validés le 29/12/2026", () => {
     ]) {
       expect(html, id).toContain(` id="${id}"`);
     }
+  });
+
+  it("l’astérisque ouvre les conditions : l’ancre est DANS le bloc replié, pas sur lui", async () => {
+    const html = await rendu();
+    expect(html).toMatch(
+      /<details class="repli"><summary>[^<]*<\/summary><div class="cont" id="conditions">/,
+    );
+  });
+
+  it("déduction : le seuil du devis est dans la ligne visible au téléphone, une seule fois", async () => {
+    const html = await rendu();
+    const seuil = `d’au moins ${formatAmount(SEUIL_DEVIS_DEDUCTION_EUR, "fr", { compact: true })} HT`;
+    const ligne = [...html.matchAll(/<li class="ligne">[\s\S]*?<\/li>/g)]
+      .map((m) => m[0])
+      .find((l) => l.includes("déduits de la suite"))!;
+    expect(ligne).toContain(seuil);
+    const note = html.match(/<p class="g-note">[\s\S]*?<\/p>/)![0];
+    expect(note).not.toMatch(/5\s000/);
   });
 
   it("AI Act : bloc formation et question, jamais dans le titre ni les métadonnées", async () => {

@@ -74,8 +74,8 @@ export const DESCRIPTION_META = `Journée IA dans votre entreprise : audit puis 
 export const OG_IMAGE_ALT = `Journée IA d’Axion-IA.com : ${PRIX_HT}, au moins ${SEUIL_HT} de gains identifiés par an, sinon la journée est remboursée sous conditions.`;
 
 /** Date de dernière mise à jour éditoriale de ce corps (visible, `dateModified`). */
-export const DATE_MAJ_ISO = "2026-12-29";
-export const DATE_MAJ_LISIBLE = "29 décembre 2026";
+export const DATE_MAJ_ISO = "2026-12-30";
+export const DATE_MAJ_LISIBLE = "30 décembre 2026";
 
 export const FIL = [
   { nom: "Accueil", href: "/" },
@@ -120,7 +120,7 @@ export const PILIERS = [
     id: "p1",
     icone: "j-euro",
     gros: SEUIL_EUR,
-    court: "HT de gains identifiés par an, sinon remboursée",
+    court: "HT de gains identifiés par an au moins, sinon remboursée",
     long: null,
     conditions: true,
   },
@@ -211,7 +211,7 @@ export const RECEVEZ = {
     {
       icone: "j-retour",
       fort: `${PRIX_HT} déduits de la suite.`,
-      detail: `Si vous nous confiez une automatisation ou une intégration dans les ${DELAI_DEDUCTION_JOURS} jours (pas les formations ni les audits).`,
+      detail: `Si vous nous confiez une automatisation ou une intégration d’au moins ${eur(SEUIL_DEVIS_DEDUCTION_EUR)} HT dans les ${DELAI_DEDUCTION_JOURS} jours (pas les formations ni les audits).`,
       conditions: "**",
     },
   ],
@@ -221,7 +221,7 @@ export const RECEVEZ = {
   gratuit: PREMIER_ECHANGE_ET,
   note: {
     lien: "Conditions de remboursement et de la suite",
-    suite: ` · devis de mise en place recommandée dans votre rapport, au moins ${eur(SEUIL_DEVIS_DEDUCTION_EUR)} HT sur la mise en service seulement, une seule fois ; ni les formations ni les audits ; pas si la journée est remboursée.`,
+    suite: ` · devis de mise en place recommandée dans votre rapport, sur la mise en service seulement, une seule fois ; ni les formations ni les audits ; pas si la journée est remboursée.`,
   },
 } as const;
 
@@ -345,9 +345,8 @@ export const BRAS_DROIT = {
 
 export const QUI_VIENT = {
   titre: { avant: "Qui vient dans votre ", accent: "entreprise" },
-  phrase:
-    "Un spécialiste de l’équipe Axion-IA.com vient dans votre entreprise. Dans vos locaux, partout en France.",
-  lien: { href: "/fr/equipe#carte", libelle: "Voir l’équipe d’Axion-IA.com" },
+  phrase: "Un spécialiste de l’équipe Axion-IA.com vient dans vos locaux, partout en France.",
+  lien: { href: "/fr/equipe#eq-carte", libelle: "Voir l’équipe d’Axion-IA.com" },
 } as const;
 
 // ── Questions fréquentes (texte visible = FAQPage) ──────────────────────────────────────────────────────────────────
