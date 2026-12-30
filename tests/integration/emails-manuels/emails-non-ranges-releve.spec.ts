@@ -13,6 +13,7 @@ import { PrismaClient } from "../../../prisma/generated/client";
 import { REMETTRE_A_TRAITER, ROUVRIR } from "../../../src/features/emails-non-ranges/categories";
 import { exclusionsTrenteJours } from "../../../src/features/emails-non-ranges/compte-rendu";
 import { chargerCompteRendu } from "../../../src/features/emails-non-ranges/compte-rendu-lecture";
+import { conditionOnglet } from "../../../src/features/emails-non-ranges/onglets";
 import {
   CLES_ETAT,
   passerEmailsNonRanges,
@@ -1013,7 +1014,7 @@ describe("reprise et curseur", () => {
 });
 
 describe("dossier Spam", () => {
-  it("ne garde que candidature, dpo/handicap et « Re : » ; compte le reste", async () => {
+  it("candidature, dpo/handicap et « Re : » gardés ; un message sans rapport est compté", async () => {
     const { client, lus } = boite(
       [],
       [
@@ -1030,6 +1031,36 @@ describe("dossier Spam", () => {
     expect((await lignes()).every((l) => l.dossier === "spam")).toBe(true);
     // Les en-têtes du reste sont lus aussi : eux seuls disent une copie cachée à une boîte réservée.
     expect(lus).toHaveLength(4);
+  });
+
+  it("client, prospect, partenaire ou presse : inscrit dans « Spam à vérifier », jamais à traiter", async () => {
+    const { client } = boite(
+      [],
+      [
+        msg("p1", { subject: "Demande de devis" }),
+        msg("p2", { subject: "Partenariat local" }),
+        msg("p3", {
+          subject: "Nos formations",
+          entetes: { "list-unsubscribe": ["<mailto:x@exemple-fictif.fr>"] },
+        }),
+        msg("p4", { subject: "-50 % sur nos formations" }),
+        msg("p5", { subject: "Gagnez un lot" }),
+      ],
+    );
+    expect((await passer(client)).spam).toMatchObject({
+      enregistres: 2,
+      exclus: { newsletter: 1, "spam-autre": 2 },
+    });
+    expect((await lignes()).map((l) => [l.dossier, l.categorie]).sort()).toEqual([
+      ["spam", "client-prospect"],
+      ["spam", "partenaire-presse"],
+    ]);
+    const compter = (onglet: "a-traiter" | "spam") =>
+      db.emailNonRange.count({
+        where: { ...conditionOnglet(onglet), zohoMessageId: { startsWith: P } },
+      });
+    expect(await compter("a-traiter")).toBe(0);
+    expect(await compter("spam")).toBe(2);
   });
 
   it("une panne du Spam ne bloque pas la réception, et inversement", async () => {
@@ -1052,7 +1083,7 @@ describe("dossier Spam", () => {
 describe("relecture quotidienne de la réception (30 jours)", () => {
   const JOUR = 24 * 60;
   const sortiTard = (plusDe: Partial<Msg> = {}) =>
-    msg("sorti-tard", { subject: "Demande de devis", receivedAt: plus(T0, -JOUR), ...plusDe });
+    msg("sorti-tard", { subject: "Question", receivedAt: plus(T0, -JOUR), ...plusDe });
 
   it("remis du Spam à la réception plusieurs jours après : retrouvé, une seule fois", async () => {
     const m = sortiTard();

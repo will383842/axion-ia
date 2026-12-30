@@ -294,13 +294,31 @@ export function categoriser(
   };
 }
 
-/** Dans le Spam, seuls ces messages sont gardés ; le reste est un nombre. */
+// Publicité que les en-têtes ne disent pas. Peu de marques, et nettes : une personne écartée à tort ne serait
+// vue nulle part, alors qu'une publicité gardée ne coûte qu'une ligne de plus.
+const OBJET_PUBLICITAIRE =
+  /(?:^|\s)[-−]\s?\d{1,2}\s?%|\bjusqu'a\s+[-−]?\s?\d{1,2}\s?%|\b(?:offres? (?:exclusive|limitee|flash)s?|ventes? flash)\b/;
+const DESABONNEMENT = /\b(?:(?:se|vous) desabonner|desabonnez[- ]vous|unsubscribe)\b/;
+
+function ressembleAUnePublicite(m: MessageATrier): boolean {
+  const objet = normaliser(enClair(m.subject));
+  return (
+    OBJET_PUBLICITAIRE.test(objet) ||
+    DESABONNEMENT.test(`${objet}\n${normaliser(enClair(m.summary))}`)
+  );
+}
+
+/**
+ * Dans le Spam, ces messages sont gardés (onglet « Spam à vérifier ») ; le reste est un nombre. Une lettre que
+ * ses en-têtes désignent est écartée ensuite, par `classer`.
+ */
 export function aRetenirDuSpam(m: MessageATrier): boolean {
   const { categorie } = categoriser(m, null);
+  if (categorie === "candidature" || categorie === "dpo-handicap") return true;
+  if (objetEstUneReponse(enClair(m.subject))) return true;
   return (
-    categorie === "candidature" ||
-    categorie === "dpo-handicap" ||
-    objetEstUneReponse(enClair(m.subject))
+    (categorie === "client-prospect" || categorie === "partenaire-presse") &&
+    !ressembleAUnePublicite(m)
   );
 }
 
