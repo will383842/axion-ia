@@ -161,6 +161,8 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // l'assemblage des prestations sont des règles UNIQUES du domaine ; les recopier les ferait diverger, donc
   // montrerait à une entreprise les salariés d'une autre. Nommés un par un : un nouveau fichier se déclare.
   "src/server/espace-client/lecture/alerte-perimetre.ts",
+  // Ce que chaque session a remis à ses inscrits : la règle et ses clauses sont celles du périmètre (REFONTE-472).
+  "src/server/espace-client/lecture/informations.ts",
   "src/server/espace-client/lecture/perimetre.ts",
   "src/server/espace-client/lecture/pieces.ts",
   "src/server/espace-client/lecture/presentation.ts",

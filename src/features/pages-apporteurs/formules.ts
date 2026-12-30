@@ -50,23 +50,23 @@ export const TEMPS_DU_CHALLENGE = [
   "Une prime peut s'ajouter",
 ] as const;
 
-/** Les flyers remis aux apporteurs, dans l'ordre de lecture (`public/images/apporteurs/supports/miniatures`). */
+/** Les flyers remis aux apporteurs, dans l'ordre de lecture (`public/images/apporteurs/guide-flyers`). */
 export const FLYERS = [
   {
-    fichier: "services",
-    alt: "Flyer « Tous nos services, en une page » : La Journée IA, audit, formation, mise en place et dirigeants",
+    fichier: "la-journee-ia",
+    alt: "Flyer « La Journée IA » : trouver où gagner plus et mettre les équipes à l'IA, en une journée",
   },
   {
-    fichier: "formation",
-    alt: "Flyer « Former vos équipes à l'IA » : trois niveaux, des durées, les métiers et les secteurs concernés",
+    fichier: "formations-ia",
+    alt: "Flyer « Formez vos équipes à l'IA » : une équipe en formation",
   },
   {
-    fichier: "audit",
-    alt: "Flyer « L'audit IA de votre entreprise » : audit ciblé ou stratégique et le déroulé en trois temps",
+    fichier: "automatisations",
+    alt: "Flyer « Confiez les tâches répétitives à l'IA » : planning, alerte de stock et demande d'un client sur un téléphone",
   },
   {
-    fichier: "mise-en-place",
-    alt: "Flyer « Mettre l'IA au travail » : assistants, chatbot, CRM, documents, intégrations et formats de mission",
+    fichier: "toutes-nos-offres",
+    alt: "Flyer « Mettez votre entreprise à l'IA » : un grand interrupteur et toutes les offres",
   },
 ] as const;
 
@@ -76,7 +76,7 @@ export const ETAPES_DU_FLYER = [
   "Déclarez l'entreprise qui dit oui",
 ] as const;
 
-export const NOTE_DES_FLYERS = `Noms fictifs. Contrat signé, ${
+export const NOTE_DES_FLYERS = `Contrat signé, ${
   APERCU_CARTE_AFFICHE ? "vos fiches et votre carte portent" : "vos fiches portent"
 } votre nom.`;
 

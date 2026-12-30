@@ -383,17 +383,17 @@ function filtreMemePiece(input: GenerateDocumentInput): Prisma.DocumentGenereWhe
 }
 
 /**
- * La pièce que cette génération RECTIFIE : la plus récente du même type et des
- * mêmes références, annulées exclues.
+ * La pièce que cette génération RECTIFIE : le dernier ORIGINAL (jamais une
+ * copie) du même type et des mêmes références, annulées exclues.
  *
- * ⚠️ La plus RÉCENTE, pas la première. Le kit OPCO en est l'illustration : trois
- * tirages existent (`018` original au rendu cassé, `024` copie corrigée, puis la
- * rectification). Déclarer rectifier `018` laisserait `024` vivante au registre
- * sans que rien ne dise qu'elle est morte — soit exactement les deux pièces
- * concurrentes que tout ce mécanisme existe pour empêcher.
+ * Le kit OPCO en est l'illustration : un original (`018`, rendu cassé), une
+ * copie corrigée (`024`), puis la rectification. La nouvelle pièce déclare
+ * rectifier `018`, l'original ; `024` n'est pas visée ici, mais la contre-trace
+ * la marque elle aussi remplacée (`marquerCopiesRemplacees`). Ni l'une ni
+ * l'autre ne reste en concurrence avec la nouvelle.
  *
  * ⚠️ Les pièces DÉJÀ annulées sont exclues : rectifier une pièce annulée n'a pas
- * de sens, et la chaîne de remplacement doit désigner la dernière qui faisait foi.
+ * de sens, et la chaîne de remplacement doit désigner un original qui faisait foi.
  */
 async function piecePrecedenteDe(
   input: GenerateDocumentInput,
@@ -401,10 +401,62 @@ async function piecePrecedenteDe(
   const filtre = filtreMemePiece(input);
   if (filtre === null) return null;
   return prisma.documentGenere.findFirst({
-    where: { ...filtre, annuleeAt: null },
+    // Une rectification remplace un original : une copie, même plus récente, n'est pas visée.
+    where: { ...filtre, annuleeAt: null, estCopie: false },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     select: { id: true, numero: true },
   });
+}
+
+/**
+ * Les COPIES de la pièce rectifiée, tirées avant la nouvelle : elles sont
+ * remplacées comme l'original.
+ *
+ * Sans filtre (factures, devis, avoirs…), rien ne dit qu'une copie est celle de
+ * CETTE pièce : aucune n'est marquée. De même quand la pièce nommée par
+ * l'appelant n'entre pas dans le filtre.
+ *
+ * Rend les identifiants des copies marquées, pour révoquer aussi leurs liens.
+ *
+ * `trainerId` s'ajoute ici quand il est connu : deux lettres de mission d'une
+ * même session ne diffèrent que par lui.
+ */
+async function marquerCopiesRemplacees(
+  input: GenerateDocumentInput,
+  rectifiee: { id: string },
+  nouvelle: { id: string; numero: string; createdAt: Date },
+): Promise<string[]> {
+  const filtre = filtreMemePiece(input);
+  if (filtre === null) return [];
+  // Un appelant explicite (`rectifie`) nomme la pièce : encore faut-il que ce
+  // soit la même que celle qu'il génère.
+  if (input.rectifie !== undefined) {
+    const memePiece = await prisma.documentGenere.findFirst({
+      where: { ...filtre, id: rectifiee.id },
+      select: { id: true },
+    });
+    if (memePiece === null) return [];
+  }
+  const trainerId = input.refs?.trainerId;
+  const copies = await prisma.documentGenere.findMany({
+    where: {
+      ...filtre,
+      ...(trainerId != null ? { trainerId } : {}),
+      estCopie: true,
+      annuleeAt: null,
+      remplaceeParNumero: null,
+      createdAt: { lt: nouvelle.createdAt },
+      id: { not: nouvelle.id },
+    },
+    select: { id: true },
+  });
+  if (copies.length === 0) return [];
+  const ids = copies.map((c) => c.id);
+  await prisma.documentGenere.updateMany({
+    where: { id: { in: ids }, remplaceeParNumero: null },
+    data: { remplaceeParNumero: nouvelle.numero },
+  });
+  return ids;
 }
 
 async function estUneRegenerationDe(input: GenerateDocumentInput): Promise<boolean> {
@@ -580,8 +632,13 @@ export async function generateDocument(
       ? { numero: piecePrecedente.numero, motif: input.rectificationMotif }
       : undefined);
 
-  let created: { id: string; numero: string; pdfUrl: string | null; hashSha256: string } | null =
-    null;
+  let created: {
+    id: string;
+    numero: string;
+    pdfUrl: string | null;
+    hashSha256: string;
+    createdAt: Date;
+  } | null = null;
   let attempt = 0;
   const MAX_ATTEMPTS = 5;
 
@@ -798,7 +855,7 @@ export async function generateDocument(
               }
             : {}),
         },
-        select: { id: true, numero: true, pdfUrl: true, hashSha256: true },
+        select: { id: true, numero: true, pdfUrl: true, hashSha256: true, createdAt: true },
       });
 
       created = doc;
@@ -850,6 +907,15 @@ export async function generateDocument(
         err instanceof Error ? err.message : String(err),
       );
     }
+    let copies: string[] = [];
+    try {
+      copies = await marquerCopiesRemplacees(input, piecePrecedente, created);
+    } catch (err) {
+      console.error(
+        `[generateDocument] contre-trace non écrite sur les copies de ${piecePrecedente.numero}:`,
+        err instanceof Error ? err.message : String(err),
+      );
+    }
     // Les liens de l'ANCIENNE pièce meurent. Bloc SÉPARÉ de la contre-trace : l'échec de l'une
     // n'empêche pas l'autre. Fail-soft : `signerDocument` refuse de toute façon une pièce remplacée.
     try {
@@ -859,6 +925,16 @@ export async function generateDocument(
         tags: { action: "generateDocument:revocation_liens_remplacee" },
         extra: { numero: piecePrecedente.numero },
       });
+    }
+    for (const copie of copies) {
+      try {
+        await revoquerLiensPieceRemplacee(copie, input.type, created.numero);
+      } catch (err) {
+        capturerException(err, {
+          tags: { action: "generateDocument:revocation_liens_remplacee" },
+          extra: { numero: piecePrecedente.numero },
+        });
+      }
     }
   }
 
