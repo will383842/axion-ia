@@ -142,12 +142,7 @@ export async function POST(req: NextRequest): Promise<Response> {
     signingKey,
   );
   if (!verdict.ok) {
-    // Une signature invalide sur un endpoint public, c'est soit une clé
-    // désynchronisée après rotation, soit quelqu'un qui tente sa chance. Les
-    // deux méritent d'être vus — mais l'alerte est plafonnée par le
-    // `rateLimitPerHour` de la catégorie, sinon un scanner ferait 1000 alertes.
-    // Une alerte par quart d'heure : le plafond horaire de la catégorie est partagé, des
-    // fausses signatures en série ne doivent pas masquer les autres alertes de sécurité.
+    // Alerte plafonnée : le quota horaire de la catégorie est partagé.
     const alerte = await checkRateLimit("calendly-webhook-alerte-signature", {
       limit: 1,
       windowSec: 900,
