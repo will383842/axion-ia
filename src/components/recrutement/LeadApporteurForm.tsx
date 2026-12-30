@@ -134,7 +134,9 @@ export function LeadApporteurForm() {
   const verifierDomaine = async (email: string) => {
     const inexistant = await domaineEmailInexistant(email);
     // Réponse tardive : le champ a changé de domaine entre-temps, l'avertissement serait périmé.
-    if (memeDomaineEmail(emailCourant.current, email)) setDomaineSuspect(inexistant);
+    apresLeClic(() => {
+      if (memeDomaineEmail(emailCourant.current, email)) setDomaineSuspect(inexistant);
+    });
   };
 
   const validerAuBlur = (cle: keyof Champs) => {
