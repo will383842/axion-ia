@@ -1,13 +1,14 @@
 {
   "slug": "a-quelle-entreprise-proposer-la-journee-ia",
-  "titre": "Apporteur d'affaires : quelle entreprise viser ?",
-  "description": "Comment reconnaître la bonne structure : des tâches qui reviennent, plusieurs personnes concernées, et les signes à observer avant d'en parler.",
+  "titre": "Apporteur d'affaires : repérer la bonne entreprise",
+  "description": "Apporteur d'affaires : cinq signes pour reconnaître une entreprise à qui proposer La Journée IA, la taille qui convient et quoi observer avant d'en parler.",
   "h1": "À quelle entreprise proposer La Journée IA ?",
   "h1Accent": "entreprise",
   "accroche": "Regardez autour de vous : la bonne entreprise est peut-être voisine.",
-  "reponse": "À une entreprise ou une structure où des tâches reviennent chaque semaine et occupent plusieurs personnes. La taille compte moins que ce signe.",
+  "reponse": "Proposez La Journée IA à une entreprise, une association ou une collectivité où des tâches reviennent chaque semaine et occupent plusieurs personnes. La taille compte moins que ce signe.",
+  "chapo": "Saisie en double, relances à la main, questions répétées : ces indices se remarquent en discutant, sans rien connaître à l'informatique.",
   "fil": "Quelle entreprise",
-  "misAJour": "2026-12-29",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "reperes",
     "mots": ["Tâches répétées", "Plusieurs personnes"],
@@ -325,6 +326,10 @@
     {
       "type": "page",
       "slug": "secteurs-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "accord-du-dirigeant-avant-de-donner-son-contact"
     },
     {
       "type": "site",

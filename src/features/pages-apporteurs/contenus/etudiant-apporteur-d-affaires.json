@@ -1,12 +1,12 @@
 {
   "slug": "etudiant-apporteur-d-affaires",
-  "misAJour": "2026-12-29",
+  "misAJour": "2026-12-30",
   "titre": "Étudiant : peut-on être apporteur d'affaires ?",
   "description": "Étudiant majeur avec un SIREN actif : ce que disent les fiches officielles sur la micro-entreprise, la bourse et le titre de séjour avant de commencer.",
   "h1": "Un étudiant peut-il être apporteur d'affaires ?",
   "h1Accent": "étudiant",
   "accroche": "Votre premier réseau professionnel commence maintenant, entre deux cours.",
-  "reponse": "Oui si vous êtes majeur et que vous avez un numéro SIREN actif, demandé pour signer chez Axion-IA.com. Vérifiez d'abord votre bourse, votre titre de séjour et votre contrat d'alternance si vous en avez un.",
+  "reponse": "Un étudiant majeur peut être apporteur d'affaires avec un numéro SIREN actif, demandé pour signer chez Axion-IA.com. Vérifiez d'abord votre bourse, votre titre de séjour et votre contrat d'alternance, si vous êtes concerné.",
   "chapo": "Un stage, une alternance ou votre famille vous ont déjà fait croiser des dirigeants. Voici ce qu'il faut regarder avant d'en présenter un.",
   "fil": "Étudiant et apport d'affaires",
   "illustration": {
@@ -293,7 +293,7 @@
   "questions": [
     {
       "question": "Peut-on être étudiant et apporteur d'affaires en même temps ?",
-      "reponse": "Oui si vous êtes majeur avec un SIREN actif. Vérifiez d'abord votre bourse, votre titre de séjour et votre contrat d'alternance, le cas échéant.",
+      "reponse": "L'activité peut tenir entre deux cours : Axion-IA.com ne fixe ni horaire ni objectif. Il faut être majeur, avoir un SIREN actif, et avoir vérifié bourse, titre de séjour et contrat d'alternance.",
       "sources": [
         {
           "type": "site",
@@ -393,7 +393,7 @@
   "liens": [
     {
       "type": "page",
-      "slug": "recommander-la-journee-ia-restaurateur"
+      "slug": "apport-d-affaires-complement-de-revenu"
     },
     {
       "type": "page",

@@ -5,7 +5,8 @@
   "h1": "Qu'est-ce qu'un apporteur d'affaires ?",
   "h1Accent": "apporteur",
   "accroche": "Vous présentez deux personnes. Une belle histoire peut commencer.",
-  "reponse": "C'est une personne indépendante qui signale à une société un acheteur possible pour ses services. Elle ouvre la porte, et la société mène seule la discussion, la signature et la facturation.",
+  "reponse": "Un apporteur d'affaires est une personne indépendante qui signale à une société un acheteur possible pour ses services. Elle ouvre la porte, et la société mène seule la discussion, la signature et la facturation.",
+  "chapo": "Exemple : vous connaissez la gérante d'un hôtel, elle accepte, vous donnez son nom. L'affaire est apportée ; la vente revient à la société.",
   "fil": "La définition",
   "misAJour": "2026-12-30",
   "illustration": {
@@ -291,7 +292,7 @@
   "questions": [
     {
       "question": "Que veut dire exactement « apporteur d'affaires » ?",
-      "reponse": "Une personne indépendante qui signale à une société un acheteur possible, sans pouvoir négocier ni signer à sa place. La société mène seule la discussion et la facturation.",
+      "reponse": "Apporter une affaire, c'est donner à une société le nom d'un client possible, avec l'accord de cette personne. L'apporteur ne négocie pas et ne signe pas à la place de la société.",
       "sources": [
         {
           "type": "site",
@@ -438,6 +439,14 @@
     {
       "type": "page",
       "slug": "combien-gagne-un-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "glossaire-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "prescripteur-definition"
     },
     {
       "type": "site",
