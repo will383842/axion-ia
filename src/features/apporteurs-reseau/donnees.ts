@@ -19,6 +19,10 @@ import {
   alerteAntivirusLimitee,
   controlerPiece,
 } from "@/server/pieces/depot-controle";
+import {
+  marquerAControler,
+  prevenirFichierAControler,
+} from "@/server/securite/fichiers-a-controler";
 import { detecterType } from "@/server/pieces/photo-mobile";
 import type {
   ApporteurReseauStatut,
@@ -72,7 +76,7 @@ import { depotAutorise, MESSAGE_DOSSIER_FERME } from "./dossier-ferme";
 // Antivirus muet : une alerte Sentry par 15 minutes au plus (garde en mémoire), sans donnée
 // personnelle — la garde est celle du dépôt commun (FAC-6), le canal celui du réseau.
 const alerteAntivirus = alerteAntivirusLimitee(() =>
-  signalerErreurReseau("antivirus indisponible", new Error("pièce refusée : antivirus muet")),
+  signalerErreurReseau("antivirus indisponible", new Error("pièce reçue : antivirus muet")),
 );
 
 /** Antivirus muet : une alerte Sentry par 15 minutes au plus (garde en mémoire), sans donnée personnelle. */
@@ -694,9 +698,9 @@ export interface OrigineDepotAdmin {
 
 /**
  * Dépose une pièce. Contrôles : format (PDF, JPG, PNG, WebP, HEIC iPhone ; photos converties en JPEG,
- * EXIF/GPS retirés) par les premiers octets, taille (25 Mo), antivirus (le verdict « sain » est OBLIGATOIRE : un fichier infecté est
- * refusé, et si l'antivirus ne répond pas la pièce est refusée aussi — jamais de pièce
- * gardée sans verdict). Un nouveau dépôt remplace la pièce courante du même type ; une
+ * EXIF/GPS retirés) par les premiers octets, taille (25 Mo), antivirus (un fichier infecté est
+ * refusé). Antivirus muet : la pièce de l'APPORTEUR est acceptée, marquée « à contrôler » (ni
+ * ouverte ni jugée conforme avant un verdict sain) ; le dépôt en console reste refusé. Un nouveau dépôt remplace la pièce courante du même type ; une
  * ancienne version est gardée (marquée remplacée).
  */
 export async function deposerPiece(
@@ -720,6 +724,8 @@ export async function deposerPiece(
   const controle = await controlerPiece(nomFichier, octets, {
     alerterAntivirusIndisponible,
     photosMobile: true,
+    // L'apporteur, personne extérieure, n'est jamais refusé pour une panne. La console, si.
+    accepterSiMuet: !origine && type !== "photo",
   });
   if (!controle.ok) return controle;
   const maintenant = new Date();
@@ -783,11 +789,13 @@ export async function deposerPiece(
         // Chiffrées au repos (07/10), comme l'IBAN : l'empreinte `sha256` reste celle du clair.
         data: { pieceId: p.id, octets: chiffrerContenuPiece(controle.octets) },
       });
+      if (controle.aControler) await marquerAControler(tx, "PieceApporteur", p.id);
     },
     { timeout: 15_000 },
   );
   if (dossierFermeRefuse) return { ok: false, message: MESSAGE_DOSSIER_FERME };
   if (introuvable) return { ok: false, message: "Pièce à remplacer introuvable." };
+  if (controle.aControler) await prevenirFichierAControler("PieceApporteur");
   // Attestation URSSAF ou immatriculation : Williams est alerté tout de suite (une seule fois par
   // pièce). Une panne d'envoi ne doit jamais faire échouer le dépôt de l'apporteur.
   if (origine) return { ok: true, pieceId, remplacees };

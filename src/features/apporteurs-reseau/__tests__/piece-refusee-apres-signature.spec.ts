@@ -23,6 +23,9 @@ vi.mock("../envois", async (orig) => ({
   envoyer: m.envoyer,
 }));
 
+// Antivirus des pièces « à contrôler » : « ok » par défaut (fichier jamais marqué).
+const verifier = vi.hoisted(() => vi.fn(async () => "ok" as "ok" | "infecte" | "muet"));
+vi.mock("@/server/securite/reprise-fichiers-a-controler", () => ({ verifierFichier: verifier }));
 import { encryptPii } from "@/lib/pii-crypto";
 import { jugerPiece } from "../verification";
 
@@ -124,5 +127,23 @@ describe("pièce refusée après la signature : ce que la console doit annoncer"
     const texte = m.envoyer.mock.calls[0]![0].payload.texteLibre as string;
     expect(texte).toContain("Mon compte bancaire");
     expect(texte).not.toContain("déposez");
+  });
+});
+
+describe("pièce « à contrôler » : jamais jugée conforme sans verdict sain", () => {
+  it.each([
+    ["muet", "à contrôler"],
+    ["infecte", "risque"],
+  ] as const)("antivirus %s : refus, rien d'écrit", async (etat, mot) => {
+    verifier.mockResolvedValueOnce(etat);
+    const r = await jugerPiece("p1", "conforme", null);
+    expect(r).toMatchObject({ ok: false, message: expect.stringContaining(mot) });
+    expect(m.transaction).not.toHaveBeenCalled();
+  });
+
+  it("elle peut toujours être refusée à l'apporteur", async () => {
+    verifier.mockResolvedValue("muet");
+    expect((await jugerPiece("p1", "a_retransmettre", "illisible")).ok).toBe(true);
+    verifier.mockResolvedValue("ok");
   });
 });
