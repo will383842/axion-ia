@@ -216,6 +216,9 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // données fictives, jamais émis). Elle rend les gabarits du domaine pour les montrer à Williams ; même
   // rôle que l'aperçu admin des devis. N'importe que ce module. Nommée seule.
   "src/app/api/admin/refonte-pdf/[piece]/route.ts",
+  // PDF des apporteurs demandés en rafale (30/12/2026) : le test rend la vraie autofacture à côté des affiches,
+  // car c'est elle qui pouvait dérégler les suivants. N'importe que ce gabarit. Nommé seul.
+  "src/features/apporteurs-reseau/__tests__/pdf-en-rafale.spec.tsx",
   // Campagne de tests par l'interface des apporteurs (27/11/2026) — l'outillage du bac à sable LOCAL pose
   // une identité d'organisme FICTIVE (SIRET, adresse du siège) par `setQualiopiConfig`, seule voie qui
   // chiffre le SIRET comme la production ; sans elle l'émission d'un avoir est refusée par la conformité.
