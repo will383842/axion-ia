@@ -33,7 +33,44 @@ absente du registre et des cas spéciaux. Elle lit le code : une recopie d'un ch
 ou vers un JSON, lui échappe. L'inventaire sur la vraie base reste donc obligatoire ; il ne vérifie pas le chemin à
 l'intérieur d'un JSON déjà déclaré.
 
-**Pas encore jouable en production** : `Dockerfile.worker` ne copie pas `scripts/` (fiche 5).
+**Jouable en production** dans le conteneur du worker, une fois l'image qui porte le script mise en ligne (voir
+ci-dessous). L'inventaire, lui, n'est **pas** dans l'image : il se lance depuis un clone du dépôt.
+
+## Contrôle en lecture seule dans le conteneur du worker (production)
+
+N'écrit rien, ne demande aucune clé à saisir (le conteneur a déjà les siennes). Sur le serveur :
+
+```bash
+# 1. Nom du conteneur du worker (préfixe = identifiant de l'application worker dans Coolify).
+docker ps --format '{{.Names}}' | grep '^<UUID_APPLICATION_WORKER>'
+
+# 2. Le script est-il dans l'image en service ?
+docker exec <CONTENEUR_WORKER> test -f /app/scripts/securite/rotation-cle-pii.ts && echo présent
+
+# 3. Contrôle.
+docker exec <CONTENEUR_WORKER> sh -c 'cd /app && node_modules/.bin/tsx scripts/securite/rotation-cle-pii.ts --controle'; echo "code=$?"
+```
+
+Avec un sel (facultatif, voir « Mode contrôle ») : `read -rs PII_CONTROLE_SEL && export PII_CONTROLE_SEL`, puis
+ajouter `-e PII_CONTROLE_SEL` à `docker exec` (la valeur ne passe pas sur la ligne de commande).
+
+**Ce qu'on doit lire** :
+
+- `MODE : CONTRÔLE (lecture seule …)` en première ligne ;
+- une ligne par colonne : `modele.champ : lues=… valeurs=… illisibles=… vides=… empreinte=…` (ou `IGNORÉE`) ;
+- `EMPREINTE GLOBALE : …` : à noter, avec les lignes, pour comparer après la phase C ;
+- `Colonnes : … ; illisibles : 0 ; non parcourues : …` ;
+- les lignes `NON COUVERT par l'empreinte …` : attendues tant que les cas spéciaux existent ;
+- `code=0`. **`code=1`** : au moins une valeur illisible, ou le script a échoué (`rotation-cle-pii : échec : <code>`).
+  **`code=2`** : refus (argument ou clé), rien n'a été lu.
+
+L'essai (même commande sans `--controle`) n'écrit rien non plus et donne les **identifiants** des lignes illisibles.
+
+Le script tourne dans le conteneur du worker et partage sa limite mémoire : le lancer hors d'une grosse tâche
+(transcription en cours), et jamais pendant une mise en ligne (le conteneur est remplacé : relancer).
+
+⛔ **Un contrôle réussi n'autorise PAS à retirer l'ancienne clé** : interdit tant que les cas spéciaux et les fichiers
+chiffrés hors base (R2 : son des visios, factures des apporteurs) ne sont pas traités (voir phase D).
 
 ### Inventaire (lecture seule) : à lancer avant la phase C et avant la phase D
 
@@ -45,7 +82,7 @@ registre (après avoir vérifié son AAD dans le code qui écrit), jamais l'igno
 
 ### Mode contrôle : prouver que la rotation ne change aucun clair
 
-`pnpm tsx scripts/securite/rotation-cle-pii.ts --controle` (incompatible avec `--appliquer`, n'écrit rien). Pour
+`node_modules/.bin/tsx scripts/securite/rotation-cle-pii.ts --controle` (incompatible avec `--appliquer`, n'écrit rien). Pour
 chaque colonne : nombre de valeurs lisibles et empreinte SHA-256 de tous les clairs, triés par identifiant, calculée en
 mémoire ; plus une « EMPREINTE GLOBALE ». Rien de clair n'est affiché. Les valeurs illisibles sont comptées, jamais
 hachées. **Lancer le contrôle juste avant la phase C et juste après : les empreintes doivent être identiques**, même
@@ -90,13 +127,18 @@ et chaque calcul d'empreinte lève `EmpreinteSecretManquantError`, au lieu de re
 
 ## Phase C — Réécrire l'existant
 
-Depuis un clone du dépôt, avec `DATABASE_URL` de production, `PII_ENCRYPTION_KEY` = nouvelle et
+Dans le conteneur du worker (`docker exec <CONTENEUR_WORKER> sh -c 'cd /app && …'`, ses clés sont celles de la
+phase B), ou depuis un clone du dépôt avec `DATABASE_URL` de production, `PII_ENCRYPTION_KEY` = nouvelle et
 `PII_ENCRYPTION_KEYS_LECTURE` = ancienne :
 
-1. Essai (par défaut, n'écrit rien) : `pnpm tsx scripts/securite/rotation-cle-pii.ts`
+1. Essai (par défaut, n'écrit rien) : `node_modules/.bin/tsx scripts/securite/rotation-cle-pii.ts`
 2. Lire le rapport : `lecture` = lignes à réécrire ; `illisibles` = chiffrées par une clé inconnue (listées par
    **identifiant**, jamais modifiées : à instruire une par une, ne jamais forcer) ; `claires` = pas chiffrées (hors rotation).
-3. Appliquer table par table : `pnpm tsx scripts/securite/rotation-cle-pii.ts --appliquer --table apporteurReseau`, etc.
+3. Appliquer table par table : `node_modules/.bin/tsx scripts/securite/rotation-cle-pii.ts --appliquer --accepter-non-couverts --table apporteurReseau`, etc.
+   `--appliquer` est refusé sans ancienne clé de lecture, si elle est identique à la nouvelle, ou sans
+   `--accepter-non-couverts` (ce drapeau dit « je sais que l'ancienne clé doit rester »).
+   En cas d'arrêt (coupure, mise en ligne, erreur `ÉCHEC … (id)`) : relancer la même commande, les lignes déjà
+   réécrites sont passées.
    Lots de 200, reprise par curseur. Chaque écriture est conditionnelle sur l'ancienne valeur : une écriture concurrente
    fait échouer la mise à jour, la ligne est relue et reprise. Relançable sans risque (idempotent).
 4. Les tables à déclencheur (`apporteur_changements_iban`, `apporteur_changements_iban_rib`, `apporteur_iban_historique`)

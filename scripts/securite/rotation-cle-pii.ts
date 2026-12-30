@@ -1,12 +1,19 @@
 /**
  * ROTATION DE LA CLÉ DE CHIFFREMENT PII (#2464 PR P). Procédure : docs/runbooks/R30-rotation-cle-pii.md.
  *
- * Usage (depuis un clone du dépôt, avec DATABASE_URL, PII_ENCRYPTION_KEY = NOUVELLE clé et
- * PII_ENCRYPTION_KEYS_LECTURE = ANCIENNE clé) :
- *   pnpm tsx scripts/securite/rotation-cle-pii.ts                          # essai (par défaut) : compte, n'écrit rien
- *   pnpm tsx scripts/securite/rotation-cle-pii.ts --appliquer              # réécrit
- *   pnpm tsx scripts/securite/rotation-cle-pii.ts --appliquer --table apporteurReseau
- *   pnpm tsx scripts/securite/rotation-cle-pii.ts --controle               # PR-2 : empreinte des CLAIRS, lecture seule
+ * Usage (dans le conteneur du worker, depuis /app, ou depuis un clone du dépôt ; avec DATABASE_URL, PII_ENCRYPTION_KEY =
+ * NOUVELLE clé et PII_ENCRYPTION_KEYS_LECTURE = ANCIENNE clé) :
+ *   node_modules/.bin/tsx scripts/securite/rotation-cle-pii.ts             # essai (par défaut) : compte, n'écrit rien
+ *   … rotation-cle-pii.ts --appliquer --accepter-non-couverts              # réécrit
+ *   … rotation-cle-pii.ts --appliquer --accepter-non-couverts --table apporteurReseau
+ *   … rotation-cle-pii.ts --controle                                       # PR-2 : empreinte des CLAIRS, lecture seule
+ *
+ * `--appliquer` est REFUSÉ (code 2) sans ancienne clé de lecture, si une clé de lecture est mal formée ou identique à
+ * la clé courante, ou sans `--accepter-non-couverts` tant qu'il reste des cas non couverts. Tout argument inconnu est
+ * refusé. Code 1 : au moins une valeur illisible ou en conflit, ou échec en cours de route (relançable).
+ *
+ * L'image du worker ne copie que CE fichier de `scripts/` : ne lui ajouter un import hors de `src/` et de
+ * `node_modules` qu'en le copiant aussi (`Dockerfile.worker`).
  *
  * Mode `--controle` (à lancer AVANT puis APRÈS la phase C, avec les mêmes clés) : pour chaque colonne du registre,
  * nombre de valeurs déchiffrées et empreinte SHA-256 de tous les clairs triés par identifiant, calculés EN MÉMOIRE ;
@@ -217,42 +224,48 @@ export async function rotationPii(opts: {
         const id = String(ligne[col.cle]);
         curseur = id;
         r.lues += 1;
-        let courant: Ligne | null = ligne;
-        let premiere = true;
-        for (let essai = 0; essai < TENTATIVES && courant; essai += 1) {
-          const classe = classer(col, valeurChiffree(col, courant), id);
-          if (premiere) {
-            premiere = false;
-            if (classe === "courante") r.courante += 1;
-            else if (classe === "lecture") r.lecture += 1;
-            else if (classe === "illisible") {
-              r.illisibles += 1;
-              r.idsIllisibles.push(id);
-            } else if (classe === "claire") r.claires += 1;
-            else if (classe === "vide") r.vides += 1;
-            else r.purgees += 1;
+        try {
+          let courant: Ligne | null = ligne;
+          let premiere = true;
+          for (let essai = 0; essai < TENTATIVES && courant; essai += 1) {
+            const classe = classer(col, valeurChiffree(col, courant), id);
+            if (premiere) {
+              premiere = false;
+              if (classe === "courante") r.courante += 1;
+              else if (classe === "lecture") r.lecture += 1;
+              else if (classe === "illisible") {
+                r.illisibles += 1;
+                r.idsIllisibles.push(id);
+              } else if (classe === "claire") r.claires += 1;
+              else if (classe === "vide") r.vides += 1;
+              else r.purgees += 1;
+            }
+            // `nonReecrivable` (JSON) : comptée « lecture » mais JAMAIS écrite.
+            if (classe !== "lecture" || mode === "essai" || col.nonReecrivable) break;
+            const ancien = courant[col.champ];
+            if (
+              (await ecrire(
+                id,
+                ancien,
+                rechiffrer(col, ancien, id),
+                col.majAt ? courant[col.majAt] : undefined,
+              )) === 1
+            ) {
+              r.reecrites += 1;
+              break;
+            }
+            // Une autre écriture est passée : on relit la ligne et on recommence (sans jamais écraser).
+            r.reprises += 1;
+            courant = await delegat.findUnique({ where: { [col.cle]: id }, select });
+            if (essai === TENTATIVES - 1) {
+              r.conflits += 1;
+              r.idsConflits.push(id);
+            }
           }
-          // `nonReecrivable` (JSON) : comptée « lecture » mais JAMAIS écrite.
-          if (classe !== "lecture" || mode === "essai" || col.nonReecrivable) break;
-          const ancien = courant[col.champ];
-          if (
-            (await ecrire(
-              id,
-              ancien,
-              rechiffrer(col, ancien, id),
-              col.majAt ? courant[col.majAt] : undefined,
-            )) === 1
-          ) {
-            r.reecrites += 1;
-            break;
-          }
-          // Une autre écriture est passée : on relit la ligne et on recommence (sans jamais écraser).
-          r.reprises += 1;
-          courant = await delegat.findUnique({ where: { [col.cle]: id }, select });
-          if (essai === TENTATIVES - 1) {
-            r.conflits += 1;
-            r.idsConflits.push(id);
-          }
+        } catch (e) {
+          // L'identifiant seul : l'erreur elle-même n'est jamais affichée (elle peut citer des arguments).
+          journal(`ÉCHEC ${col.modele}.${col.champ} (id) : ${id}`);
+          throw e;
         }
       }
       if (lot.length < TAILLE_LOT) break;
@@ -441,47 +454,110 @@ function lireTable(args: readonly string[]): string | undefined {
   return nom;
 }
 
-async function principal(): Promise<void> {
-  const args = process.argv.slice(2);
+const DRAPEAUX = ["--appliquer", "--controle", "--accepter-non-couverts"];
+const CLE_HEXA = /^[0-9a-fA-F]{64}$/;
+
+/** Les arguments compris. Un argument inconnu est REFUSÉ : « --tabel x » réécrivait toutes les tables. */
+function lireArguments(args: readonly string[]) {
+  const table = lireTable(args);
+  const iTable = args.indexOf("--table");
+  const inconnus = args.filter(
+    (a, i) => !DRAPEAUX.includes(a) && a !== "--table" && !(iTable >= 0 && i === iTable + 1),
+  ).length;
+  // Le mot lui-même n'est pas répété : il pourrait être une clé collée par erreur.
+  if (inconnus > 0)
+    throw new RefusArgument(
+      `${inconnus} argument(s) inconnu(s) (connus : ${DRAPEAUX.join(", ")}, --table <modèle>). Rien n'a été écrit.`,
+    );
   const appliquer = args.includes("--appliquer");
   const controle = args.includes("--controle");
   if (appliquer && controle)
-    throw new Error("--controle est en lecture seule : incompatible avec --appliquer.");
-  const table = lireTable(args);
-  if (!process.env["PII_ENCRYPTION_KEY"])
-    throw new Error("PII_ENCRYPTION_KEY absente : rien à faire.");
-  const { prisma } = await import("@/lib/prisma");
+    throw new RefusArgument("--controle est en lecture seule : incompatible avec --appliquer.");
+  return { table, appliquer, controle, accepte: args.includes("--accepter-non-couverts") };
+}
+
+/** Refus décidés AVANT toute connexion à la base. Aucun message ne contient une clé. */
+function verifierCles(appliquer: boolean, accepte: boolean): void {
+  const courante = process.env["PII_ENCRYPTION_KEY"] ?? "";
+  if (!CLE_HEXA.test(courante))
+    throw new RefusArgument(
+      "PII_ENCRYPTION_KEY absente ou mal formée (64 caractères hexadécimaux). Rien n'a été écrit.",
+    );
+  if (!appliquer) return;
+  const lecture = (process.env["PII_ENCRYPTION_KEYS_LECTURE"] ?? "")
+    .split(",")
+    .map((c) => c.trim())
+    .filter((c) => c !== "");
+  if (lecture.length === 0)
+    throw new RefusArgument(
+      "--appliquer exige PII_ENCRYPTION_KEY = nouvelle clé ET PII_ENCRYPTION_KEYS_LECTURE = ancienne clé. Rien n'a été écrit.",
+    );
+  if (lecture.some((c) => !CLE_HEXA.test(c)))
+    throw new RefusArgument("PII_ENCRYPTION_KEYS_LECTURE : clé mal formée. Rien n'a été écrit.");
+  if (lecture.some((c) => c.toLowerCase() === courante.toLowerCase()))
+    throw new RefusArgument(
+      "la nouvelle clé est identique à une clé de lecture (ancienne). Rien n'a été écrit.",
+    );
+  const bloquees = colonnesALire().filter((c) => c.nonReecrivable || c.nonParcourable).length;
+  if ((CAS_SPECIAUX.length > 0 || bloquees > 0) && !accepte)
+    throw new RefusArgument(
+      `${CAS_SPECIAUX.length} cas non couvert(s) et ${bloquees} colonne(s) non réécrite(s) (lancer l'essai pour les lire) : ajouter --accepter-non-couverts, et NE PAS retirer l'ancienne clé. Rien n'a été écrit.`,
+    );
+}
+
+/** Lance le mode demandé et rend le code de sortie. La base n'est ouverte qu'après tous les refus. */
+export async function executer(
+  args: readonly string[],
+  ouvrirClient: () => Promise<ClientRotation>,
+  journal: (ligne: string) => void,
+): Promise<number> {
+  const { table, appliquer, controle, accepte } = lireArguments(args);
+  verifierCles(appliquer, accepte);
+  const client = await ouvrirClient();
   if (controle) {
-    console.log("MODE : CONTRÔLE (lecture seule ; seuls des nombres et des empreintes sortent)");
-    const rapportControle = await controlePii({
-      client: prisma as unknown as ClientRotation,
-      ...(table ? { table } : {}),
-      journal: (l) => console.log(l),
-    });
+    journal("MODE : CONTRÔLE (lecture seule ; seuls des nombres et des empreintes sortent)");
+    const rapportControle = await controlePii({ client, ...(table ? { table } : {}), journal });
     const illisibles = rapportControle.colonnes.reduce((n, c) => n + c.illisibles, 0);
     const ignorees = rapportControle.colonnes.filter((c) => c.ignoree).length;
-    console.log(`EMPREINTE GLOBALE : ${rapportControle.empreinteGlobale}`);
-    console.log(
+    journal(`EMPREINTE GLOBALE : ${rapportControle.empreinteGlobale}`);
+    journal(
       `Colonnes : ${rapportControle.colonnes.length} ; illisibles : ${illisibles} ; non parcourues : ${ignorees}`,
     );
     for (const c of CAS_SPECIAUX.filter((x) => !x.lecture || x.lecture.nonParcourable))
-      console.log(`NON COUVERT par l'empreinte [${c.genre}] ${c.nom} : ${c.raison}`);
-    return;
+      journal(`NON COUVERT par l'empreinte [${c.genre}] ${c.nom} : ${c.raison}`);
+    if (illisibles === 0) return 0;
+    journal(
+      `⛔ ${illisibles} valeur(s) illisible(s) : code de sortie 1 (l'essai, sans --controle, donne les identifiants).`,
+    );
+    return 1;
   }
-  console.log(appliquer ? "MODE : APPLIQUER" : "MODE : ESSAI (rien n'est écrit)");
+  journal(appliquer ? "MODE : APPLIQUER" : "MODE : ESSAI (rien n'est écrit)");
   const rapport = await rotationPii({
-    client: prisma as unknown as ClientRotation,
+    client,
     mode: appliquer ? "appliquer" : "essai",
     ...(table ? { table } : {}),
-    journal: (l) => console.log(l),
+    journal,
   });
   for (const c of rapport.colonnes) {
     if (c.idsIllisibles.length)
-      console.log(`ILLISIBLES ${c.modele}.${c.champ} (ids) : ${c.idsIllisibles.join(", ")}`);
+      journal(`ILLISIBLES ${c.modele}.${c.champ} (ids) : ${c.idsIllisibles.join(", ")}`);
     if (c.idsConflits.length)
-      console.log(`CONFLITS ${c.modele}.${c.champ} (ids) : ${c.idsConflits.join(", ")}`);
+      journal(`CONFLITS ${c.modele}.${c.champ} (ids) : ${c.idsConflits.join(", ")}`);
   }
-  for (const l of conclusion(rapport, CAS_SPECIAUX, table)) console.log(l);
+  for (const l of conclusion(rapport, CAS_SPECIAUX, table)) journal(l);
+  return rapport.colonnes.some((c) => c.illisibles > 0 || c.conflits > 0) ? 1 : 0;
+}
+
+async function principal(): Promise<number> {
+  return executer(
+    process.argv.slice(2),
+    async () => {
+      // Client propre au script, journal de Prisma COUPÉ : une erreur SQL peut citer le contenu d'une ligne.
+      const { PrismaClient } = await import("../../prisma/generated/client");
+      return new PrismaClient({ log: [], errorFormat: "minimal" }) as unknown as ClientRotation;
+    },
+    (l) => console.log(l),
+  );
 }
 
 /**
@@ -515,7 +591,7 @@ export function conclusion(
 
 if (process.argv[1]?.endsWith("rotation-cle-pii.ts")) {
   principal().then(
-    () => process.exit(0),
+    (code) => process.exit(code),
     (e: unknown) => {
       if (e instanceof RefusArgument) {
         console.error(`rotation-cle-pii : refus : ${e.message}`);
