@@ -42,4 +42,12 @@ describe("FormationForm — création", () => {
     expect(champ(/^Titre/).value).toBe("IA express");
     expect(champ(/Slug/).value).toBe("ia-express");
   });
+
+  it("refuse un slug mal écrit sans appeler le serveur", async () => {
+    remplir();
+    fireEvent.change(champ(/Slug/), { target: { value: "Mauvais Slug !" } });
+    envoyer();
+    expect(screen.getByRole("alert").textContent).toMatch(/minuscules/);
+    expect(creer).not.toHaveBeenCalled();
+  });
 });

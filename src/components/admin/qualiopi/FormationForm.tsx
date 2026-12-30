@@ -20,6 +20,11 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createFormationAction, updateFormationAction } from "@/server/actions/qualiopi/formations";
 import { setMoyensFormationAction } from "@/server/actions/qualiopi/financements";
+import {
+  FORME_SLUG_FORMATION,
+  LONGUEUR_MAX_SLUG_FORMATION,
+  MESSAGE_SLUG_MAL_FORME,
+} from "@/server/qualiopi/formations/slug";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Types
@@ -101,7 +106,9 @@ function slugify(str: string): string {
     .replace(/[̀-ͯ]/g, "")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+    .replace(/^-+/, "")
+    .slice(0, LONGUEUR_MAX_SLUG_FORMATION)
+    .replace(/-+$/, "");
 }
 
 /**
@@ -204,10 +211,16 @@ export function FormationForm(props: FormationFormProps): React.ReactElement {
       return;
     }
 
+    const slugEnvoye = slug || slugify(titre.trim());
+    if (!FORME_SLUG_FORMATION.test(slugEnvoye)) {
+      setErreurSlug(MESSAGE_SLUG_MAL_FORME);
+      return;
+    }
+
     startTransition(async () => {
       const result = await createFormationAction({
         titre: titre.trim(),
-        slug: slug || slugify(titre.trim()),
+        slug: slugEnvoye,
         offreSiteId,
         dureeHeures: dureeHeures as number,
         modalite,
@@ -389,7 +402,7 @@ export function FormationForm(props: FormationFormProps): React.ReactElement {
             aria-invalid={erreurSlug !== null}
             aria-describedby={erreurSlug !== null ? "ff-slug-erreur" : undefined}
             required
-            maxLength={180}
+            maxLength={LONGUEUR_MAX_SLUG_FORMATION}
             placeholder="Auto-généré depuis le titre"
             className={inputCls}
           />

@@ -1,6 +1,6 @@
 /**
- * REFONTE-502 (D1) — slug d'une formation déjà pris = refus sous le champ, jamais
- * une page d'erreur.
+ * REFONTE-502 (D1, D2) — le slug d'une formation : déjà pris = refus sous le champ
+ * (jamais une page d'erreur), mal écrit = refus en français.
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
@@ -66,5 +66,20 @@ describe("createFormationAction — slug déjà pris", () => {
     const r = await createFormationAction(saisie("ia-express"));
     expect(r).toEqual({ data: { id: "f1", numero: "AXI-FORM-2026-002" } });
     expect(m.formation.create).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("createFormationAction — forme du slug", () => {
+  it.each(["Mauvais Slug !", "Éàç / espace", "-debut", "fin-", "deux--tirets", "a_b"])(
+    "refuse « %s » en français, sous le champ",
+    async (slug) => {
+      const r = await createFormationAction(saisie(slug));
+      expect(r).toEqual({ error: expect.stringMatching(/minuscules/), champ: "slug" });
+      expect(m.formation.create).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each(["ia", "ia-express-2", "7-heures"])("accepte « %s »", async (slug) => {
+    await expect(createFormationAction(saisie(slug))).resolves.toHaveProperty("data");
   });
 });
