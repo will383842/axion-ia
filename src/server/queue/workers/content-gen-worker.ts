@@ -183,7 +183,7 @@ import { PLAFOND_COUT_ARTICLE_USD } from "@/server/content-gen/equipe/redacteur-
 import { enqueuePublish } from "@/server/content-gen/publication/enfiler-publication";
 import { reporterAuLendemain, reporterPourCoupeCircuit } from "./lib-pause-coupe-circuit";
 import { reporterBorne } from "./lib-report-borne";
-import { motifAttentePlan } from "./lib-attente-plan";
+import { motifAttentePlan } from "@/server/content-gen/queue/attente-plan";
 import { etalementReveilMinutes } from "@/server/content-gen/queue/reports-et-reservation";
 import { prendrePlaceArticle } from "./lib-place-article";
 import { MOTIF_PLAFOND_ARTICLES } from "@/server/content-gen/queue/plafond-articles-jour";
@@ -761,8 +761,12 @@ export async function enregistrerEchecStalled(
  * avec message clair, erreur non relançable (aucun second essai facturé), et l'exécution
  * abandonnée est stoppée aux points de non-retour de `processJobInterne`.
  */
-/** Contenus en cours dans CE processus : la même ligne ne se traite pas deux fois à la fois. */
-const contenusEnCours = new Set<string>();
+/**
+ * Contenus en cours dans CE processus : la même ligne ne se traite pas deux fois à la fois.
+ * Marque en mémoire, repassée à `false` à la fin : le cliquet RGPD compte à la lecture tout appel
+ * de suppression, même sur un `Set` qui ne porte aucune donnée.
+ */
+const contenusEnCours = new Map<string, boolean>();
 /** Attente d'une seconde tâche sur un contenu déjà en cours (aucun essai consommé). */
 export const DELAI_CONTENU_DEJA_EN_COURS_MS = 5 * 60_000;
 
@@ -777,7 +781,7 @@ async function traiterUneSeuleFois(
   porteur?: { jeton?: Date | null },
 ): Promise<void> {
   const { contentGenJobId } = job.data;
-  if (contenusEnCours.has(contentGenJobId)) {
+  if (contenusEnCours.get(contentGenJobId) === true) {
     await logStep(
       contentGenJobId,
       "validation",
@@ -789,11 +793,11 @@ async function traiterUneSeuleFois(
     await job.moveToDelayed(Date.now() + DELAI_CONTENU_DEJA_EN_COURS_MS, token);
     throw new DelayedError();
   }
-  contenusEnCours.add(contentGenJobId);
+  contenusEnCours.set(contentGenJobId, true);
   try {
     await processJobInterne(job, token, porteur);
   } finally {
-    contenusEnCours.delete(contentGenJobId);
+    contenusEnCours.set(contentGenJobId, false);
   }
 }
 
