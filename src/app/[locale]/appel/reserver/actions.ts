@@ -26,6 +26,7 @@
  * `reserverCreneau` rend une raison typée plutôt qu'un booléen.
  */
 
+import { createHash } from "node:crypto";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import {
@@ -36,7 +37,7 @@ import {
 
 import { prevenir, signalerRepliPermanent } from "@/server/calendly/alertes-reservation";
 import { readArriveeCookie, readUtmCookie, UTM_COOKIE_NAME } from "@/lib/utm";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimit, reserverTentative } from "@/lib/rate-limit";
 import { getClientIp } from "@/lib/client-ip";
 import { signalerHoneypot } from "@/lib/security/honeypot-observable";
 import {
@@ -88,12 +89,21 @@ import { enregistrerPageOrigine } from "@/server/calendly/page-origine-ecriture"
  *
  * — **ANTI-INONDATION**, large, consommé à chaque envoi. Il n'existe que pour
  *   arrêter une machine, et 30 envois en dix minutes ne sont jamais humains.
- * — **QUOTA DE RÉSERVATION**, serré, consommé UNIQUEMENT quand on s'apprête à
+ * — **QUOTA DE RÉSERVATION**, consommé UNIQUEMENT quand on s'apprête à
  *   écrire chez Calendly. Une saisie refusée ne l'entame pas : le visiteur peut
  *   se tromper autant qu'il lui faut sans perdre son droit de réserver.
+ *
+ * Ce quota est double : serré PAR ADRESSE E-MAIL, large PAR CONNEXION, car
+ * plusieurs personnes d'une même entreprise partagent la même connexion.
  */
 const ANTI_INONDATION = { limit: 30, windowSec: 600 } as const;
-const QUOTA_RESERVATION = { limit: 3, windowSec: 3_600 } as const;
+const QUOTA_PAR_ADRESSE = { limit: 3, windowSec: 3_600 } as const;
+const QUOTA_PAR_CONNEXION = { limit: 20, windowSec: 3_600 } as const;
+
+/** L'adresse e-mail n'est jamais écrite en clair dans la clé du compteur. */
+function cleDeLAdresse(email: string): string {
+  return `reserv-adresse:${createHash("sha256").update(email.trim().toLowerCase()).digest("hex")}`;
+}
 
 /**
  * L'identifiant d'un `eventUri`, extrait d'UNE seule façon.
@@ -329,17 +339,36 @@ export async function soumettreLaReservation(fd: FormData): Promise<void> {
     );
   }
 
-  // 3. Quota de reservation, consomme SEULEMENT ici : la saisie est valide et
+  // 3. Quotas de reservation, consommes SEULEMENT ici : la saisie est valide et
   //    on s'apprete a ecrire chez Calendly. Une tentative refusee plus haut ne
-  //    l'a pas entame — voir le commentaire de `QUOTA_RESERVATION`.
-  const quota = await checkRateLimit(`reserv:${ip}`, QUOTA_RESERVATION);
-  if (!quota.allowed) {
+  //    les a pas entames. L'adresse d'abord : ses refus ne doivent pas user la
+  //    limite partagee par toute la connexion.
+  const parAdresse = await reserverTentative(
+    cleDeLAdresse(validation.demande.email),
+    QUOTA_PAR_ADRESSE,
+  );
+  if (!parAdresse.allowed) {
     await replier(
       locale,
       debutBrut,
       {
         [CHAMPS.debut]:
-          "Vous avez déjà réservé plusieurs rendez-vous récemment. Si vous en avez besoin d'un autre, écrivez-nous depuis la page Contact.",
+          "Cette adresse e-mail a déjà servi à plusieurs réservations dans la dernière heure. Pour un autre rendez-vous, écrivez-nous depuis la page Contact.",
+      },
+      validation.valeurs,
+      choix,
+      params,
+    );
+  }
+  const parConnexion = await checkRateLimit(`reserv:${ip}`, QUOTA_PAR_CONNEXION);
+  if (!parConnexion.allowed) {
+    await parAdresse.rendre();
+    await replier(
+      locale,
+      debutBrut,
+      {
+        [CHAMPS.debut]:
+          "Beaucoup de réservations viennent de votre connexion depuis une heure. Réessayez un peu plus tard, ou écrivez-nous depuis la page Contact.",
       },
       validation.valeurs,
       choix,
