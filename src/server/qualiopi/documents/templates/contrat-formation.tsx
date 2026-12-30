@@ -218,6 +218,7 @@ export function ContratFormationPdf({
 
   return (
     <Document>
+      {/* Titre légal du contrat d'un particulier (L.6353-3 et suivants du Code du travail) : ne pas renommer. */}
       <PageCharte
         docTitle="Contrat de formation professionnelle"
         docNumber={data.numero}
