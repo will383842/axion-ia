@@ -14,6 +14,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { findNonSsotPrices } from "./price-gate";
+import { estMotDeStyle, phrasesControlees } from "./mots-de-style";
 import { formulesRefuseesTrouvees } from "@/server/content-gen/brand/formules-refusees";
 import { FORMULE_SUR_DEVIS } from "@/server/content-gen/brand/consigne-prix";
 import {
@@ -43,6 +44,8 @@ export interface DoctrineViolation {
   readonly champ?: string;
   /** `phrase-base` = phrase de la table BannedPhrase ; absent = règle du code. */
   readonly origine?: "phrase-base";
+  /** Mot de style banal réglé sur « bloquer » : la phrase en cause (avertissement seulement). */
+  readonly phraseCitee?: string;
 }
 
 const SIREN_REGEX = /\b\d{9}\b|\b\d{14}\b|RCS\s+[A-Z]/i;
@@ -264,22 +267,21 @@ export async function checkDoctrine(
   // `\b` ne voit pas « é » comme une lettre de mot, donc « instantané » ne
   // pouvait jamais être trouvé.
   const lower = normaliserPourControle(text);
+  const phrases = phrasesControlees(text);
   for (const phrase of bannedPhrases) {
     const motif = normaliserPourControle(phrase.pattern).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     if (!motif) continue;
-    const re = new RegExp(`(?<![a-z0-9])${motif}(?![a-z0-9])`, "g");
-    const matches = lower.match(re);
-    if (!matches) continue;
-
-    // Soustraction des occurrences couvertes par une exception doctrinaire.
-    let occurrences = matches.length;
     const exception = DOCTRINE_EXCEPTIONS.find(
       (e) => e.pattern.toLowerCase() === phrase.pattern.toLowerCase(),
     );
-    if (exception) {
-      const exemptMatches = lower.match(new RegExp(exception.allowedRegex.source, "g"));
-      if (exemptMatches) occurrences = Math.max(0, occurrences - exemptMatches.length);
-    }
+    // Occurrences d'un texte, moins celles couvertes par une exception doctrinaire.
+    const compter = (t: string): number => {
+      const trouvees = t.match(new RegExp(`(?<![a-z0-9])${motif}(?![a-z0-9])`, "g"))?.length ?? 0;
+      if (!exception) return trouvees;
+      const exemptees = t.match(new RegExp(exception.allowedRegex.source, "g"))?.length ?? 0;
+      return Math.max(0, trouvees - exemptees);
+    };
+    const occurrences = compter(lower);
     if (occurrences === 0) continue;
 
     const violation: DoctrineViolation = {
@@ -289,6 +291,26 @@ export async function checkDoctrine(
       occurrences,
       origine: "phrase-base",
     };
+    if (phrase.severity === "block" && estMotDeStyle(phrase.pattern)) {
+      // Mot de style : ne bloque que la phrase qui promet une supériorité de la maison.
+      const citees = phrases.filter((p) => compter(p.normalisee) > 0);
+      const graves = citees.filter((p) => p.superiorite);
+      const total = (liste: typeof citees) => liste.reduce((n, p) => n + compter(p.normalisee), 0);
+      if (graves.length > 0) {
+        blocking.push({ ...violation, occurrences: total(graves) });
+        continue;
+      }
+      if (citees.length > 0) {
+        const citee = citees[0]!.texte.slice(0, 200);
+        warnings.push({
+          ...violation,
+          severity: "warn",
+          reason: `${violation.reason} (mot de style, sans perte de points) : « ${citee} »`,
+          phraseCitee: citee,
+        });
+        continue;
+      }
+    }
     if (phrase.severity === "block") blocking.push(violation);
     else if (phrase.severity === "warn") warnings.push(violation);
     else infos.push(violation);

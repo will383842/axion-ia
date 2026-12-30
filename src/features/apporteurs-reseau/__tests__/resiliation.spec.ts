@@ -130,8 +130,13 @@ describe("résiliation : effets de l'article 12", () => {
 
   it("résilier : statut, date, lien RÉVOQUÉ (versionLien incrémentée, décision du 27/11), attributions terminées", async () => {
     etat.presentations = [
-      { id: "r", statut: "reservee", protegeeJusquAt: null },
-      { id: "c", statut: "confirmee", protegeeJusquAt: new Date("2027-01-01T00:00:00Z") },
+      { id: "r", statut: "reservee", protegeeJusquAt: null, recueAt: MAINTENANT },
+      {
+        id: "c",
+        statut: "confirmee",
+        protegeeJusquAt: new Date("2027-01-01T00:00:00Z"),
+        recueAt: MAINTENANT,
+      },
     ];
     const r = await executerResiliation("APP1", MAINTENANT, MAINTENANT);
     expect(r.ok).toBe(true);

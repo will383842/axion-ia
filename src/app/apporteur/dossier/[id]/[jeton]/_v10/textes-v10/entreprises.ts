@@ -59,8 +59,8 @@ export const TEXTES_ENTREPRISES = {
   voirLienEtDetail: "Voir le lien de réservation et le détail",
   declareeLe: (date: string) => `Déclarée le ${date}`,
   commission: "Commission",
-  commissionDue: (montant: string) => `Commission due ${montant}`,
-  commissionVersee: (montant: string) => `Commission versée ${montant}`,
+  commissionDue: (montant: string) => `Commission due ${montant} HT`,
+  commissionVersee: (montant: string) => `Commission versée ${montant} HT`,
   commissionSuspendue: "Commission suspendue",
   /** Statuts sans montant : le statut en toutes lettres, jamais un chiffre. */
   commissionSansMontant: {

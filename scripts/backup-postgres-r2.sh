@@ -198,6 +198,8 @@ if [ -n "${RESTORE_KEY:-}" ]; then
     # shellcheck source=scripts/lib-dechiffrer-sauvegarde.sh
     source "$(dirname "$0")/lib-dechiffrer-sauvegarde.sh"
     choisir_phrase_sauvegarde "${WORK_DIR}/restore.enc"
+  elif [ -n "${BACKUP_ENCRYPTION_PASSPHRASE_PRECEDENTE:-}" ]; then
+    echo "⚠️ lib-dechiffrer-sauvegarde.sh absente à côté du script : la phrase précédente ne sera pas essayée" >&2
   fi
   openssl enc -d -aes-256-cbc -pbkdf2 -salt \
     -pass "env:${PHRASE_SAUVEGARDE_VAR}" \
