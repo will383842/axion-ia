@@ -52,6 +52,15 @@ describe("carte de l'accord", () => {
     expect(h).toContain(phrase);
     expect(h).not.toContain("<form");
   });
+  it("accord donné AVANT la validation : la facture n'est pas promise", () => {
+    const h = rendre({
+      etat: "donne",
+      montantHtCents: null,
+      donneLe: new Date("2027-01-05T10:00:00Z"),
+    });
+    expect(h).toContain("Si elle est validée, nous ferons votre facture");
+    expect(h).not.toContain("Nous préparons votre facture.");
+  });
   it("facture déjà reçue : rien d'autre à faire", () => {
     expect(rendre({ etat: "deja_recue" })).toContain("Vous n'avez rien d'autre à faire.");
   });
