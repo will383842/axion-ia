@@ -216,7 +216,7 @@ export function VersementDuMoisDessin({
     <ZoneVirements>
       <div className="flex flex-col gap-[var(--space-admin-5)]">
         <Carte aria-label="Où en est le versement" className="flex flex-col gap-6 md:flex-row">
-          <div className="flex items-center gap-5">
+          <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center">
             {total > 0 ? (
               <Anneau
                 valeur={faits}

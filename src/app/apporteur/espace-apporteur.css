@@ -469,6 +469,10 @@ header.h-14[class*="bg-mocha"] > :last-child {
   font-size: var(--sb-texte);
   letter-spacing: 0;
 }
+/* Sur le vert, le safran du grand montant ne suffit pas à 18 px (4,4 pour 1) : « HT » prend l'ivoire. */
+[data-cadre-v10] [data-fond="vert"] .sb-montant small {
+  color: var(--color-mocha-fg);
+}
 
 /* Les pastilles. */
 [data-cadre-v10] .sb-pastille {
