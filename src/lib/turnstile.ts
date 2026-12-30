@@ -5,7 +5,8 @@
 // CLAUDE.md §15 — anti-spam multi-couches (Turnstile + honeypot + rate limit).
 //
 // Fail-soft en dev : si TURNSTILE_SECRET_KEY absent ou egal a la cle de test
-// publique Cloudflare, on accepte tout (pour faciliter le dev).
+// publique Cloudflare, on accepte tout (pour faciliter le dev). Hors développement
+// et hors intégration continue, une clé de test n'accepte RIEN.
 
 const VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 
@@ -40,13 +41,14 @@ export async function verifyTurnstile(
     return false;
   }
 
-  // Dev keys (Cloudflare test secrets publics) → bypass TOTAL, même sans token.
-  // Sprint 14.10.7 fix Will 2026-05-11 : en dev local le widget invisible peut
-  // ne pas générer de token (réseau lent, AdBlock, première frappe rapide).
-  // Comme la dev key est publique et explicitement « always passes » côté CF,
-  // on accepte la soumission sans token côté serveur aussi. Risque sécuritaire :
-  // nul (la dev key ne peut pas être utilisée en prod — clé publique connue).
-  if (DEV_KEYS.has(secret)) return true;
+  // Clés de test publiques : elles acceptent tout, même sans jeton, en développement et en
+  // intégration continue (`CI`). Sur un site en ligne, elles ne prouvent rien : tout est refusé.
+  if (DEV_KEYS.has(secret)) {
+    const appEnv = process.env.NEXT_PUBLIC_APP_ENV ?? "development";
+    if (appEnv === "development" || process.env.CI === "true") return true;
+    journaliserRefus(["cle-de-test-en-ligne"]);
+    return false;
+  }
 
   if (!token) {
     journaliserRefus(["jeton-absent"]);

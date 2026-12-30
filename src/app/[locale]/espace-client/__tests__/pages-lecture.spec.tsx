@@ -150,7 +150,13 @@ const mesPieces = (pieces: PieceVue[], tronque = false, remisAutrement = false) 
 const mesPrestations = (prestations: Prestation[], tronque = false) =>
   d.prestations.mockResolvedValue({ prestations, tronque });
 const maPrestation = (p: Partial<MaPrestation> = {}) =>
-  d.maPrestation.mockResolvedValue({ prestation: prestation(), pieces: [], tronque: false, ...p });
+  d.maPrestation.mockResolvedValue({
+    prestation: prestation(),
+    pieces: [],
+    tronque: false,
+    remisAutrement: false,
+    ...p,
+  });
 
 const journal = vi.spyOn(console, "error");
 beforeEach(() => {
@@ -428,8 +434,6 @@ describe("accueil", () => {
 describe("documents de session remis hors de l'espace", () => {
   const PHRASE =
     "comme la convention, la facture ou les certificats, vous sont remis par votre interlocuteur habituel.";
-  const session = (nomsOuverts: boolean) => [{ ...prestation().sessions[0]!, nomsOuverts }];
-
   it("la page des documents le dit, vide ou non, et seulement alors", async () => {
     for (const pieces of [[], [facture]]) {
       mesPieces(pieces, false, true);
@@ -441,14 +445,47 @@ describe("documents de session remis hors de l'espace", () => {
     }
   });
 
-  it("la page d'une prestation aussi, si l'une de ses sessions est fermée ; pas au Lecteur", async () => {
-    maPrestation({ prestation: prestation(1, { sessions: session(false) }) });
+  it("la page d'une prestation aussi, et seulement si la lecture le dit ; pas au Lecteur", async () => {
+    maPrestation({ remisAutrement: true });
     expect(texte(await html(Prestation as Page))).toContain(PHRASE);
     d.session.mockResolvedValue(membre("lecteur"));
     expect(texte(await html(Prestation as Page))).not.toContain(PHRASE);
     d.session.mockResolvedValue(membre());
-    maPrestation({ prestation: prestation(1, { sessions: session(true) }) });
+    maPrestation();
     expect(texte(await html(Prestation as Page))).not.toContain(PHRASE);
+  });
+});
+
+describe("la phrase « remis autrement » ne nomme que les pièces du rôle", () => {
+  it.each([
+    ["responsable", "comme la convention, la facture ou les certificats,"],
+    ["facturation", "comme la convention ou la facture,"],
+    ["formation_rh", "comme la convention ou les certificats,"],
+  ])("%s", async (role, attendu) => {
+    d.session.mockResolvedValue(membre(role));
+    mesPieces([facture], false, true);
+    maPrestation({ remisAutrement: true });
+    for (const page of [Documents, Prestation]) {
+      expect(texte(await html(page as Page))).toContain(
+        `Certains documents de session, ${attendu}`,
+      );
+    }
+  });
+
+  it("filtre « Conventions » vide, pièce fermée : la phrase, une seule fois, à la place de « Aucune »", async () => {
+    const PHRASE = "vous sont remis par votre interlocuteur habituel.";
+    mesPieces([facture], false, true);
+    const t = texte(await html(Documents as Page, { famille: "conventions" }));
+    expect(t).not.toContain("Aucune convention");
+    expect(t.split(PHRASE)).toHaveLength(2);
+    mesPieces([facture]);
+    expect(texte(await html(Documents as Page, { famille: "conventions" }))).toContain(
+      "Aucune convention pour l’instant.",
+    );
+    mesPieces([piece()], false, true);
+    expect(texte(await html(Documents as Page, { famille: "factures" }))).toContain(
+      "Aucune facture pour l’instant.",
+    );
   });
 });
 
@@ -475,7 +512,7 @@ describe("documents", () => {
     ["responsable", ["devis", "factures", "conventions", "attestations", "livrables"]],
     ["facturation", ["devis", "factures", "conventions"]],
     ["formation_rh", ["conventions", "attestations", "livrables"]],
-    ["lecteur", ["livrables"]],
+    ["lecteur", []],
   ])("%s : ses familles, et pas une de plus", async (role, familles) => {
     d.session.mockResolvedValue(membre(role));
     const h = await html(Documents as Page);
@@ -492,6 +529,18 @@ describe("documents", () => {
     expect(h).not.toMatch(/CONV-EXEMPLE|INTERDIT|N°/);
     const vide = texte(await html(Documents as Page, { famille: "devis" }));
     expect(vide).toContain("Aucun devis");
+  });
+
+  it("Lecteur : l'écran le dit, et sa prestation n'a pas de bloc « Documents » vide", async () => {
+    d.session.mockResolvedValue(membre("lecteur"));
+    mesPieces([]);
+    expect(texte(await html(Documents as Page))).toContain(
+      "Votre rôle ne donne pas accès aux documents.",
+    );
+    maPrestation({ prestation: prestation(1) });
+    expect(await html(Prestation as Page)).not.toContain("ec-documents");
+    d.session.mockResolvedValue(membre());
+    expect(await html(Prestation as Page)).toContain("ec-documents");
   });
 
   it("famille interdite au rôle : comme une valeur inconnue", async () => {

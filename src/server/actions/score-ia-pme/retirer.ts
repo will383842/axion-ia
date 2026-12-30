@@ -12,7 +12,11 @@ import { checkRateLimit } from "@/lib/rate-limit";
 import { getClientIp } from "@/lib/client-ip";
 import { hashIp } from "@/lib/security/ip-hash";
 import { verifyTurnstile } from "@/lib/turnstile";
-import { RATE_LIMIT_PREFIX, SOURCE_SCORE } from "@/lib/score-ia-pme/constantes";
+import {
+  RATE_LIMIT_PREFIX,
+  SOURCE_SCORE,
+  SOURCE_SCORE_NON_VERIFIEE,
+} from "@/lib/score-ia-pme/constantes";
 
 export type RetraitState = { ok: true; message: string } | { ok: false; error: string };
 
@@ -45,7 +49,10 @@ export async function retirerReponsesScore(input: unknown): Promise<RetraitState
     }
 
     await prisma.barometerResponse.deleteMany({
-      where: { codeRetraitHash: parsed.data.empreinte, source: SOURCE_SCORE },
+      where: {
+        codeRetraitHash: parsed.data.empreinte,
+        source: { in: [SOURCE_SCORE, SOURCE_SCORE_NON_VERIFIEE] },
+      },
     });
     return { ok: true, message: MESSAGE };
   } catch (e) {

@@ -12,7 +12,7 @@ import { LIBELLE_ROLE, MAX_AFFICHES, ROLES, type CadreEspace, type RoleEspace } 
 
 /**
  * Ce que chaque rôle voit en V1 (`pieces-visibles.ts`) et peut faire. « De l’espace » : certaines pièces de session
- * sont remises autrement (`PHRASE_REMIS_AUTREMENT`), un rôle ne les promet donc pas toutes.
+ * sont remises autrement (`phraseRemisAutrement`), un rôle ne les promet donc pas toutes.
  */
 const DROITS: Readonly<Record<RoleEspace, string>> = {
   responsable: "voit les prestations et tous les documents de l’espace, invite et retire.",
@@ -20,7 +20,7 @@ const DROITS: Readonly<Record<RoleEspace, string>> = {
     "voit les prestations et, parmi les documents de l’espace, les devis, les factures et les conventions.",
   formation_rh:
     "voit les prestations et, parmi les documents de l’espace, les conventions, les certificats de réalisation et les comptes rendus.",
-  lecteur: "voit les prestations et, parmi les documents de l’espace, les comptes rendus.",
+  lecteur: "voit les prestations, sans aucun document.",
 };
 
 export interface PersonneEspace {
@@ -81,7 +81,12 @@ export interface CompteProps {
   /** « Demander un lien » : une autre entreprise s'ouvre par son propre lien. Montré à TOUS, sans rien révéler. */
   demanderLienHref: string;
   /** Sans `nom` après un retrait : la personne n'est plus dans la liste. */
-  confirmation?: { readonly genre: "invitation" | "retrait"; readonly nom?: string };
+  confirmation?: {
+    readonly genre: "invitation" | "retrait";
+    readonly nom?: string;
+    /** L'adresse invitée ne finit pas comme celles de l'entreprise. */
+    readonly autreDomaine?: boolean;
+  };
   /** Ce qu'un geste a donné, hors confirmation. `ecrire` : propose « Nous écrire ». Au Responsable seulement. */
   avis?: { readonly ton: "ok" | "err" | "neu"; readonly titre: string; readonly ecrire?: boolean };
   droitsOuverts?: boolean;
@@ -379,6 +384,11 @@ export function Compte({
       </header>
       {responsable && confirmation ? (
         <Bandeau ton="ok" titre={titreConfirmation(confirmation)} />
+      ) : null}
+      {responsable && confirmation?.autreDomaine ? (
+        <Bandeau ton="neu" titre="Cette adresse ne permet pas de reconnaître votre entreprise.">
+          <p>Vérifiez que c’est la bonne personne. Sinon, annulez son invitation.</p>
+        </Bandeau>
       ) : null}
       {responsable && avis ? (
         <Bandeau ton={avis.ton} titre={avis.titre}>

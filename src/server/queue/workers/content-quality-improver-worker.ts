@@ -27,6 +27,7 @@ import {
   lireStatutFiche,
 } from "@/server/content-gen/quality/demande-humaine-io";
 import { verifierConditionsAvantPorte } from "@/server/content-gen/plan-365/publication-auto";
+import { sansRelectureAutorisee } from "@/server/content-gen/quality/relecture-obligatoire";
 import { Queue, Worker, type Job } from "bullmq";
 import { campagneArretee } from "@/server/content-gen/campaigns/campagne-arretee";
 import { reporterPourCoupeCircuit } from "./lib-pause-coupe-circuit";
@@ -593,12 +594,15 @@ async function processJob(job: Job<QualityImproveJobPayload>): Promise<void> {
     doctrineCheckPassed: dbJob.doctrineCheckPassed,
     isRss,
     policies,
-    plan365AutoPublication: verifierConditionsAvantPorte({
-      inputPayload: dbJob.inputPayload,
-      contentType: dbJob.contentType,
-      output: dbJob.outputJsonRaw,
-      env: process.env,
-    }).autorise,
+    // Relecture obligatoire dans la console : aucun titre du plan n'est approuvé sans une personne.
+    plan365AutoPublication:
+      sansRelectureAutorisee(policies) &&
+      verifierConditionsAvantPorte({
+        inputPayload: dbJob.inputPayload,
+        contentType: dbJob.contentType,
+        output: dbJob.outputJsonRaw,
+        env: process.env,
+      }).autorise,
   });
   // Offre « Journée IA » : jamais d'auto-publication sur verdict du juge, quelle que soit la
   // note. Le contenu reste en relecture humaine (et ne squatte pas la clé `publish-<id>`).

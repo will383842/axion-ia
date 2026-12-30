@@ -94,6 +94,8 @@ export interface SessionLue extends Execution {
   readonly interEntreprises: boolean;
   readonly projetId: string | null;
   readonly inscriptions: readonly InscriptionLue[];
+  /** Sa convention ne sort pas : un inscrit pas informé, effacé, ou qui paie lui-même. */
+  readonly piecesNominativesFermees?: boolean;
   /** Les lignes figées de cette session. Vide : rien de publié, ou un rôle qui n'y a pas droit. */
   readonly restitutions: readonly LigneFigee[];
 }
@@ -128,6 +130,8 @@ export interface SessionVue extends ExecutionVue {
    * pièce, ni effectif, ni chiffre.
    */
   readonly nomsOuverts: boolean;
+  /** Au moins une de ses pièces nommant les inscrits est remise autrement. */
+  readonly piecesFermees?: boolean;
   /** Les inscrits de l'entreprise seulement. `null` : session fermée. */
   readonly nbInscrits: number | null;
   readonly presence: PresenceRestituee | null;
@@ -283,7 +287,8 @@ export function assemblerPrestations(
         sessions: g.sessions.map((s) => {
           const nomsOuverts = sessionAuxNomsOuverts(s.dateDebut);
           const nbInscrits = nomsOuverts ? s.inscriptions.length : null;
-          const vue = { ...executionVue(s), nomsOuverts, nbInscrits };
+          const piecesFermees = !nomsOuverts || s.piecesNominativesFermees === true;
+          const vue = { ...executionVue(s), nomsOuverts, nbInscrits, piecesFermees };
           if (!peutVoir(role, "agregats")) return { ...vue, presence: null };
           const ligne = nomsOuverts ? ligneMontree(perimetre, s.restitutions) : null;
           return {

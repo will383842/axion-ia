@@ -4,10 +4,15 @@
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import JSZip from "jszip";
+import { createHash } from "node:crypto";
 
+vi.mock("@/server/careers/clamav", () => ({
+  analyserOctets: async () => ({ issue: "indisponible", raison: "délai" }),
+}));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     documentGenere: { findFirst: vi.fn() },
+    activityLog: { findMany: vi.fn(async () => []) },
     trainerDocumentContenu: { findUnique: vi.fn() },
   },
 }));
@@ -27,6 +32,7 @@ import { ssrfSafeFetch } from "@/lib/ssrf-safe-fetch";
 import {
   dossierIntervenant,
   joindreFichiersPiecesCompetence,
+  lireContenuDepose,
   recupererFichierPiece,
   type PieceFormateurZip,
 } from "./pieces-competence-zip";
@@ -280,5 +286,23 @@ describe("joindreFichiersPiecesCompetence", () => {
   it("dossierIntervenant : sans accents ni séparateurs", () => {
     expect(dossierIntervenant("Élodie D'Arc-Marie")).toBe("elodie-d-arc-marie");
     expect(dossierIntervenant("  ")).toBe("intervenant");
+  });
+});
+
+describe("pièce déposée « à contrôler »", () => {
+  it("antivirus muet : jamais remise au certificateur", async () => {
+    const c = prisma.trainerDocumentContenu.findUnique as unknown as ReturnType<typeof vi.fn>;
+    const journal = prisma.activityLog.findMany as unknown as ReturnType<typeof vi.fn>;
+    c.mockResolvedValueOnce({
+      octets: Buffer.concat([Buffer.from("AXB1"), PDF]),
+      sha256: createHash("sha256").update(PDF).digest("hex"),
+      mime: "application/pdf",
+    });
+    journal.mockResolvedValue([{ targetId: ID, action: "securite.fichier.a_controler" }]);
+    expect(await lireContenuDepose(ID)).toEqual({
+      ok: false,
+      motif: "pièce à contrôler par l'antivirus",
+    });
+    journal.mockResolvedValue([]);
   });
 });

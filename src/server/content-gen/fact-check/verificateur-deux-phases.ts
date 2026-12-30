@@ -179,7 +179,8 @@ async function appelUnique(
       output_config: { effort: "low" },
       system: a.system,
       messages: [{ role: "user", content: a.user }],
-      tools,
+      // Question sans outil (`poserQuestionAuVerificateur`) : la clé est omise.
+      ...(tools.length > 0 ? { tools } : {}),
     });
   } catch (err) {
     // Réservation laissée au maximum (on compte trop, jamais trop peu), sauf refus non facturé.
@@ -338,6 +339,29 @@ function nombresPresents(phrase: string, texte: string): boolean {
     ]),
   );
   return nombresDe(phrase).every((n) => presents.has(n));
+}
+
+/**
+ * Question posée au vérificateur sans recherche ni lecture : même porte de dépense, même reprise,
+ * même registre que la vérification finale. Lève au moindre problème. Rend le texte de la réponse.
+ */
+export async function poserQuestionAuVerificateur(
+  a: {
+    readonly jobId: string;
+    readonly contentType: string;
+    readonly system: string;
+    readonly user: string;
+    readonly maxTokens: number;
+  },
+  deps: DependancesDeuxPhases = {},
+  maintenant: Date = new Date(),
+): Promise<string> {
+  const r = await appelerAvecReservation(
+    { ...a, recherchesMax: 0, lecturesMax: 0, roleLedger: ROLE_LEDGER_VERIFICATION },
+    deps,
+    maintenant,
+  );
+  return texteDe(r.reponse);
 }
 
 // ── Phase A ──────────────────────────────────────────────────────────────────

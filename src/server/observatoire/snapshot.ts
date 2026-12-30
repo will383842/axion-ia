@@ -12,6 +12,7 @@
  * du typage `groupBy` dynamique de Prisma.
  */
 
+import { SOURCE_SCORE_NON_VERIFIEE } from "@/lib/score-ia-pme/constantes";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "../../../prisma/generated/client";
 import { BAROMETER_QUESTIONS, SECTOR_SLUGS, REGION_SLUGS } from "@/content/observatoire/questions";
@@ -144,7 +145,7 @@ async function aggregateSegment(dimCol: string): Promise<SegmentMetric[]> {
       COUNT(*) FILTER (WHERE maturity_level::text = 'production')::int AS m_production,
       COUNT(*) FILTER (WHERE maturity_level::text = 'scaled')::int AS m_scaled
     FROM barometer_responses
-    WHERE ${col} IS NOT NULL
+    WHERE ${col} IS NOT NULL AND ${horsNonVerifiees()}
     GROUP BY ${col}
     HAVING COUNT(*) >= ${MIN_SEGMENT_N}
   `);
@@ -203,9 +204,14 @@ function orderEntries(questionId: string, entries: DistributionEntry[]): Distrib
   return [...entries].sort((a, b) => (idx.get(a.value) ?? 999) - (idx.get(b.value) ?? 999));
 }
 
+/** Réponses reçues sans vérification anti-robot : hors de tout chiffre publié (`source` nulle gardée). */
+function horsNonVerifiees(): Prisma.Sql {
+  return Prisma.sql`source IS DISTINCT FROM ${SOURCE_SCORE_NON_VERIFIEE}`;
+}
+
 /** Conditions WHERE paramétrées issues du filtre (valeurs bindées). */
 function whereConds(f: BarometerFilter): Prisma.Sql[] {
-  const c: Prisma.Sql[] = [];
+  const c: Prisma.Sql[] = [horsNonVerifiees()];
   if (f.companySize) c.push(Prisma.sql`company_size = ${f.companySize}::"CompanySize"`);
   if (f.sector) c.push(Prisma.sql`sector = ${f.sector}`);
   if (f.region) c.push(Prisma.sql`region = ${f.region}`);
@@ -438,11 +444,12 @@ export async function readSnapshotHistory(
  * que le dashboard admin (réel = total − seedé). Stub-safe (count → 0 au build).
  */
 export async function countRealResponses(): Promise<number> {
-  const [total, seeded] = await Promise.all([
+  const [total, seeded, nonVerifiees] = await Promise.all([
     prisma.barometerResponse.count(),
     prisma.barometerResponse.count({ where: { visitorId: { startsWith: "seed:" } } }),
+    prisma.barometerResponse.count({ where: { source: SOURCE_SCORE_NON_VERIFIEE } }),
   ]);
-  return total - seeded;
+  return total - seeded - nonVerifiees;
 }
 
 /**
