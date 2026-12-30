@@ -154,7 +154,7 @@
         "paragraphes": [
           "Lisez les dates, le nombre de journées demandé, la date limite de paiement, le prix minimum éventuel et ce qui ne compte pas, comme vos propres commandes.",
           "Regardez si votre contrat prévoit les primes. Sinon, le règlement dit comment participer : avec un avenant à accepter, ou avec une facture que vous établissez.",
-          "La prime n'est pas automatique : nous vérifions chaque condition. Au moment de la payer, chaque Journée comptée doit toujours être réglée, sans annulation ni remboursement.",
+          "La prime n'est pas automatique : nous vérifions chaque condition. Au moment de la payer, chaque Journée comptée doit toujours être réglée, sans annulation ni remboursement total.",
           "La page du règlement reste lisible après la fin."
         ],
         "dessin": "contrat"
@@ -277,7 +277,7 @@
     "intertitre": "Comment prendre de l'élan pour un challenge ?",
     "accent": "l'élan",
     "connaissances": "Le traiteur de vos fêtes de voisinage parle d'alléger ses devis : en récupérant vos plateaux, laissez-lui un flyer, challenge ouvert ou non.",
-    "visites": "Vous organisez vos visites comme vous le souhaitez, avec ou sans flyers. Une entreprise se déclare dès que vous avez échangé avec un de ses représentants."
+    "visites": "Vous organisez vos visites comme vous voulez, avec ou sans flyers. Vous déclarez une entreprise après avoir échangé avec un de ses représentants et l'avoir prévenu que vous transmettez son contact."
   },
   "questionsIntertitre": "Des questions sur les challenges d'apporteurs ?",
   "questions": [
