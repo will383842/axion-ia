@@ -419,6 +419,13 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     conteneur: "site-et-worker",
   },
   {
+    nom: "APPORTEUR_SUITE_ACCUEIL_ENABLED",
+    libelle: "Suite d'accueil",
+    effet:
+      "Une semaine après la contresignature, l'apporteur reçoit un seul e-mail de repères (jamais pour un contrat signé avant l'allumage). La « Bienvenue » ne répète plus un lien de dossier déjà parti. À poser sur le site ET sur le worker.",
+    conteneur: "site-et-worker",
+  },
+  {
     nom: "APPORTEUR_VERSEMENT_MENSUEL_ENABLED",
     libelle: "Versement mensuel",
     effet:
