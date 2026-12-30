@@ -97,9 +97,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!label) return {};
   if (await pageNouvelle("blog-rubrique", locale)) {
     const { metaRubrique2027 } = await import("../../_v2027/meta-2027");
-    const { articlesDeRubrique } = await import("../../_v2027/CorpsRubrique");
+    const { listeDeRubrique } = await import("../../_v2027/CorpsRubrique");
     const auBuildStub = process.env.DATABASE_URL?.includes("stub.invalid") ?? false;
-    const vide = !auBuildStub && (await articlesDeRubrique(slug)).length === 0;
+    const vide = !auBuildStub && (await listeDeRubrique(slug)).length === 0;
     return avecApercu("blog-rubrique", await metaRubrique2027(slug, vide));
   }
   const isFr = locale === "fr";

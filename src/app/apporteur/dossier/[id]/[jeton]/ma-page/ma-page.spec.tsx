@@ -130,3 +130,26 @@ describe("Ma page web", () => {
     expect(html).not.toContain("en relecture. Nous");
   });
 });
+
+// « Changer de compte bancaire » ramenait à l'accueil, où le nouvel espace n'a pas le bloc du compte.
+describe("Ma page web : changer de compte bancaire", () => {
+  const BASE = `/apporteur/dossier/${ID}/jeton`;
+  const lien = async () =>
+    /<a href="([^"]*)"[^>]*>Changer de compte bancaire<\/a>/.exec(await rendre())?.[1];
+
+  it.each([
+    [
+      "nouvel espace, changement allumé : le bloc de « Mes documents »",
+      "true",
+      "true",
+      "/documents#compte",
+    ],
+    ["nouvel espace, changement éteint : « Nous écrire »", "true", "false", "/aide?sujet=autre"],
+    ["espace actuel : inchangé", "false", "true", ""],
+  ])("%s", async (_n, v10, iban, suite) => {
+    vi.stubEnv("APPORTEUR_ESPACE_V10_ENABLED", v10);
+    vi.stubEnv("APPORTEUR_CHANGEMENT_IBAN_ENABLED", iban);
+    expect(await lien()).toBe(`${BASE}${suite}`);
+    vi.unstubAllEnvs();
+  });
+});

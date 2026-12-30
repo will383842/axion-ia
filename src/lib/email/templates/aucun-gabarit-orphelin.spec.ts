@@ -184,6 +184,19 @@ describe("registre des gabarits — les dormants sont vraiment dormants", () => 
       ],
       "src/lib/commercial-application/relance-invitation.ts": ["apporteur-invitation-relance"],
     };
+    // Lot 11-C1 : ces fichiers CLASSENT le gabarit d'accueil avant son émetteur (lot 11-C2).
+    for (const f of [
+      "src/lib/email/v2027/familles.ts",
+      "src/lib/email/v2027/familles/apporteurs-recap.ts",
+      "src/server/email/templates-reglables.ts",
+      "src/server/email/droit-corps-email.ts",
+      "src/server/email/verdict-envoi.ts",
+    ]) {
+      (EXEMPTIONS as Record<string, ReadonlyArray<string>>)[f] = [
+        ...(EXEMPTIONS[f] ?? []),
+        "apporteur-accueil",
+      ];
+    }
     const exempte = (fichier: string, nom: string): boolean =>
       Object.entries(EXEMPTIONS).some(
         ([f, noms]) => fichier.replace(/\\/g, "/").endsWith(f) && noms.includes(nom),
