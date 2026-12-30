@@ -27,7 +27,7 @@ vi.mock("@/server/content-gen/plan-365/plan-complet", () => {
   return { PLAN_COMPLET: [sujet(1, "C1", true), sujet(2, "C2", true), sujet(3, "P1", false)] };
 });
 
-import { lireCalendrier, lireSansDate } from "../calendrier-io";
+import { lireCalendrier, lireSansDate } from "@/features/console-contenus/calendrier-io";
 import { CLE_PLAN_2027_REGLAGES } from "@/server/content-gen/plan-365/reglages-console";
 import { CLE_INSTANTANE_DRAPEAUX_PLAN_2027 } from "@/server/content-gen/plan-365/instantane-drapeaux";
 import { CLE_JOURS_DEPLACES_PLAN_365 } from "@/server/content-gen/plan-365/jours-deplaces";
