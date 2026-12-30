@@ -523,7 +523,8 @@
 /* ---- Nous écrire : formulaire court (3 champs), repris de la maquette 30-contact-recherche ---- */
 /* CLS = 0 : quand Manrope arrive après le premier affichage, le texte qui suit un libellé glissait de 3 à 8 px
    (repli général réglé sur la graisse 600). Repli réglé par graisse sur les textes de CE formulaire. Rien ne change
-   une fois Manrope chargée. Verrouillé par tests/e2e/equipe-repli-contact.spec.ts. */
+   une fois Manrope chargée. Zéro mesuré quand les largeurs de lettres ne sont pas arrondies ;
+   là où elles le sont au pixel entier (Chromium sans écran sous Linux, donc la CI), il reste un écart de 5 px au plus. */
 @font-face {
   font-family: "Manrope Formulaire Repli";
   src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans");
