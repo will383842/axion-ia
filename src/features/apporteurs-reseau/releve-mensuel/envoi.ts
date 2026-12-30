@@ -57,6 +57,7 @@ export function payloadEmailReleve(
     mois: libelleMois(contenu.periode),
     totalMois: `${euros(contenu.totaux.netHtCents)} HT`,
     nombreCommissions: t.nbLignes,
+    ...(t.viresTtcCents > 0 ? { virementsMois: `${euros(t.viresTtcCents)} TTC` } : {}),
     ...(t.enAttenteHtCents > 0 ? { report: `${euros(t.enAttenteHtCents)} HT` } : {}),
     aucunMouvement: contenu.aucunMouvement,
     delaiForme: `${DELAI_CONTESTATION_APPORTEUR_JOURS} jours`,
