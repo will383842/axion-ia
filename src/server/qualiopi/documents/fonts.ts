@@ -77,6 +77,53 @@ function resolveFont(filename: string): string | null {
   return null;
 }
 
+interface Glyphe {
+  codePoints: number[];
+}
+interface PoliceChargee {
+  _glyphs: Record<number, unknown>;
+  getGlyph(id: number, codePoints?: number[]): Glyphe | null;
+}
+interface SourcePolice {
+  _load(): Promise<void>;
+  data: PoliceChargee | null;
+  suitSesCaracteres?: boolean;
+}
+
+/**
+ * Deux autres pertes de lettres en série, dans un même fichier de police : le lecteur de polices
+ * garde un dessin avec les caractères de sa PREMIÈRE demande, pour toute la vie du processus.
+ *  - une lettre demandée d'abord comme morceau d'une lettre accentuée (E dans É) est gardée SANS
+ *    caractère, et manque ensuite à la couche texte ;
+ *  - un dessin atteint par deux caractères (' remplacé par le dessin de ’) garde le premier.
+ * Ici, un dessin redemandé pour d'autres caractères est recréé avec ceux-ci.
+ */
+export function faireSuivreLesCaracteres(famille: string): void {
+  const sources = (Font.getRegisteredFonts?.()[famille]?.sources ??
+    []) as unknown as SourcePolice[];
+  for (const source of sources) {
+    if (source.suitSesCaracteres) continue;
+    source.suitSesCaracteres = true;
+    const charger = source._load.bind(source);
+    source._load = async () => {
+      await charger();
+      const police = source.data;
+      if (!police?.getGlyph) return;
+      const lire = police.getGlyph.bind(police);
+      police.getGlyph = (id, codePoints = []) => {
+        const glyphe = lire(id, codePoints);
+        if (!glyphe || codePoints.length === 0) return glyphe;
+        const memes =
+          glyphe.codePoints.length === codePoints.length &&
+          codePoints.every((c, i) => glyphe.codePoints[i] === c);
+        if (memes) return glyphe;
+        delete police._glyphs[id];
+        return lire(id, codePoints);
+      };
+    };
+  }
+}
+
 /**
  * Enregistre Fraunces / Manrope / Inconsolata pour @react-pdf/renderer.
  * Idempotent (flag module-level). Si les .ttf sont absents → warn + skip
@@ -97,6 +144,11 @@ export function registerQualiopiPdfFonts(): void {
   const inconsolata = resolveFont("Inconsolata-Regular.ttf");
   const inconsolataBold = resolveFont("Inconsolata-Bold.ttf");
 
+  // Les variantes « italiques » sont des copies des fichiers droits (mêmes dessins) avec un AUTRE
+  // nom interne (PostScript) : le moteur PDF réunit deux fichiers de même nom interne, et des
+  // lettres disparaissent alors des PDF suivants du même processus. Copie absente : on retombe
+  // sur le fichier droit, sans jamais jeter.
+
   try {
     if (fraunces) {
       Font.register({
@@ -108,7 +160,7 @@ export function registerQualiopiPdfFonts(): void {
           ...(frauncesBold ? [{ src: frauncesBold, fontWeight: "bold" as const }] : []),
           // bold-italic synthétique pour couvrir toutes les combinaisons.
           {
-            src: frauncesBold ?? fraunces,
+            src: resolveFont("Fraunces-BdIt.ttf") ?? frauncesBold ?? fraunces,
             fontWeight: "bold" as const,
             fontStyle: "italic" as const,
           },
@@ -158,9 +210,12 @@ export function registerQualiopiPdfFonts(): void {
           // upright). Les templates appliquent fontStyle:"italic" sur la famille
           // sans par défaut (legalNote, signatureLu, notes…) : sans ces variantes
           // @react-pdf throw "Could not resolve font for Manrope … italic".
-          { src: manrope, fontStyle: "italic" as const },
           {
-            src: manropeBold ?? manrope,
+            src: resolveFont("Manrope-Oblique.ttf") ?? manrope,
+            fontStyle: "italic" as const,
+          },
+          {
+            src: resolveFont("Manrope-BdIt.ttf") ?? manropeBold ?? manrope,
             fontWeight: "bold" as const,
             fontStyle: "italic" as const,
           },
@@ -205,9 +260,12 @@ export function registerQualiopiPdfFonts(): void {
           { src: inconsolata, fontWeight: "normal" },
           ...(inconsolataBold ? [{ src: inconsolataBold, fontWeight: "bold" as const }] : []),
           // Inconsolata sans italique dédié → italique synthétique (upright).
-          { src: inconsolata, fontStyle: "italic" as const },
           {
-            src: inconsolataBold ?? inconsolata,
+            src: resolveFont("Inconsolata-Oblique.ttf") ?? inconsolata,
+            fontStyle: "italic" as const,
+          },
+          {
+            src: resolveFont("Inconsolata-BdIt.ttf") ?? inconsolataBold ?? inconsolata,
             fontWeight: "bold" as const,
             fontStyle: "italic" as const,
           },
@@ -241,4 +299,6 @@ export function registerQualiopiPdfFonts(): void {
   } catch (err) {
     console.warn("[qualiopi-pdf-fonts] Font.register Inconsolata échoué :", err);
   }
+
+  Object.values(QUALIOPI_BRAND_FONTS).forEach(faireSuivreLesCaracteres);
 }

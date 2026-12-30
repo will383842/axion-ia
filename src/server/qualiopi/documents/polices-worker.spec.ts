@@ -47,7 +47,17 @@ describe("🔴 Dockerfile.worker — les polices de marque suivent le worker", (
 
   it("les .ttf de marque sont bien versionnés — sinon le COPY échouerait", () => {
     // La garde ci-dessus ne vaut que si la source existe vraiment.
-    for (const f of ["Fraunces-Regular.ttf", "Manrope-Regular.ttf", "Inconsolata-Regular.ttf"]) {
+    for (const f of [
+      "Fraunces-Regular.ttf",
+      "Manrope-Regular.ttf",
+      "Inconsolata-Regular.ttf",
+      // Copies « italiques » à nom interne distinct (REFONTE-437).
+      "Fraunces-BdIt.ttf",
+      "Manrope-Oblique.ttf",
+      "Manrope-BdIt.ttf",
+      "Inconsolata-Oblique.ttf",
+      "Inconsolata-BdIt.ttf",
+    ]) {
       expect(fs.existsSync(path.join(process.cwd(), "public", "fonts", f)), f).toBe(true);
     }
   });
