@@ -12,13 +12,17 @@ import { prisma } from "@/lib/prisma";
 import type { RoleEspaceClient } from "@/server/qualiopi/espace-client/acces-membre";
 import { HORS_ESSAI } from "@/server/qualiopi/essai/perimetre";
 import {
+  certificatsRemisAutrement,
+  conventionsRetenues,
   DEVIS_DE_COACHING,
+  informationsDe,
   inscriptionsVisiblesPar,
   projetsADocuments,
   SELECT_INSCRIPTION,
   SELECT_PROJET_A_DOCUMENTS,
   sessionsAuxNomsOuverts,
   sessionsSansAutreEntreprise,
+  type InformationsSessions,
   type InscriptionLue,
   type PerimetreClient,
   type ProjetADocuments,
@@ -31,6 +35,7 @@ import {
 import type { PrestationVue } from "@/server/qualiopi/espace-client/vue-prestations";
 
 import { Prisma, type DocumentType } from "../../../../prisma/generated/client";
+import { lireInformations } from "./informations";
 import { lirePerimetre } from "./perimetre";
 import { documentsRemisAutrement } from "./presentation";
 import { chargerPrestations, lireMesPrestations } from "./prestations";
@@ -51,6 +56,7 @@ type Lecteur = Pick<
   | "devis"
   | "documentGenere"
   | "documentProjet"
+  | "emailLog"
   | "enrollment"
   | "factureFormation"
   | "projet"
@@ -87,8 +93,9 @@ function clausesServables(
   role: RoleEspaceClient,
   inscriptions: readonly InscriptionLue[],
   projets: readonly ProjetADocuments[],
+  informations: InformationsSessions,
 ) {
-  const c = clausesPiecesPour(perimetre, role, inscriptions, projets);
+  const c = clausesPiecesPour(perimetre, role, inscriptions, projets, informations);
   return {
     devis: c.devis,
     factures: c.factures,
@@ -142,7 +149,14 @@ const SELECT_FACTURE = {
   documentId: true,
   sessionId: true,
   enrollmentId: true,
-  avoirDe: { select: { sessionId: true, enrollmentId: true } },
+  enrollment: { select: { traineeId: true, trainee: { select: { deletedAt: true } } } },
+  avoirDe: {
+    select: {
+      sessionId: true,
+      enrollmentId: true,
+      enrollment: { select: { traineeId: true, trainee: { select: { deletedAt: true } } } },
+    },
+  },
 } as const satisfies Prisma.FactureFormationSelect;
 type FactureLue = Prisma.FactureFormationGetPayload<{ select: typeof SELECT_FACTURE }>;
 
@@ -156,20 +170,54 @@ function sessionNommee(f: FactureLue): string | null {
 }
 
 /**
- * Le fichier d'une facture de session, ou d'une place, nomme des stagiaires. Toutes les sessions d'où peut
- * venir un nom, celle de l'avoir et celle de sa facture d'origine ; `null` : aucune, il ne nomme personne.
+ * Le fichier d'une facture de session, ou d'une place, nomme des stagiaires. Toutes les factures d'où peut
+ * venir un nom, l'avoir et sa facture d'origine ; `null` : aucune, il ne nomme personne.
  */
-function sessionsDesNoms(f: FactureLue): readonly (string | null)[] | null {
+function sourcesDesNoms(f: FactureLue) {
   const liees = [f, ...(f.avoirDe ? [f.avoirDe] : [])].filter(
     (x) => x.sessionId !== null || x.enrollmentId !== null,
   );
-  return liees.length === 0 ? null : liees.map((x) => x.sessionId);
+  return liees.length === 0 ? null : liees;
+}
+
+/**
+ * Chaque stagiaire que le fichier nomme a-t-il reçu l'information, et aucun n'est-il effacé ? Une place n'en
+ * nomme qu'un ; au niveau de la session, tous. Une place sans session connue : rien ne le prouve.
+ */
+function nomsDeFactureOuverts(
+  f: FactureLue,
+  ouvertes: ReadonlySet<string>,
+  informations: InformationsSessions,
+): boolean {
+  return (sourcesDesNoms(f) ?? []).every((x) => {
+    if (x.sessionId === null || !ouvertes.has(x.sessionId)) return false;
+    const information = informations.get(x.sessionId);
+    if (x.enrollmentId === null) return information?.tousInformes === true;
+    const place = x.enrollment;
+    return (
+      place !== null &&
+      place.trainee.deletedAt === null &&
+      information?.informes.has(place.traineeId) === true
+    );
+  });
+}
+
+/** Pour les conventions et les certificats : les sessions de l'entreprise, et celles de ces inscriptions. */
+function lireInformationsDesDocuments(
+  db: Lecteur,
+  perimetre: PerimetreClient,
+  inscriptions: readonly InscriptionLue[],
+): Promise<InformationsSessions> {
+  const ids = [...new Set(inscriptions.map((i) => i.sessionId))];
+  return lireInformations(db, {
+    OR: [sessionsSansAutreEntreprise(perimetre), { id: { in: ids }, ...sessionsAuxNomsOuverts() }],
+  });
 }
 
 /**
  * Le fichier de chaque facture DÉJÀ autorisée, s'il est du type annoncé, ne nomme le salarié d'aucune autre
- * entreprise, ni un stagiaire d'une session d'avant leur information. Sinon elle n'y est pas : la ligne et
- * ses montants restent, sans bouton.
+ * entreprise, ni un stagiaire effacé ou qui n'a pas reçu l'information ; au niveau d'une session, ni un
+ * stagiaire qui paie lui-même. Sinon elle n'y est pas : la ligne et ses montants restent, sans bouton.
  */
 async function lireFichiersDeFactures(
   db: Lecteur,
@@ -177,7 +225,11 @@ async function lireFichiersDeFactures(
   factures: readonly FactureLue[],
 ): Promise<ReadonlyMap<string, Fichier>> {
   const ids = [
-    ...new Set(factures.flatMap((f) => (sessionsDesNoms(f) ?? []).filter((id) => id !== null))),
+    ...new Set(
+      factures.flatMap((f) =>
+        (sourcesDesNoms(f) ?? []).flatMap((x) => (x.sessionId === null ? [] : [x.sessionId])),
+      ),
+    ),
   ];
   const sessionsDe = (regle: Prisma.TrainingSessionWhereInput) =>
     ids.length === 0
@@ -186,7 +238,7 @@ async function lireFichiersDeFactures(
           where: { AND: [regle, { id: { in: ids } }] },
           select: { id: true },
         });
-  const [fichiers, sansAutre, ouvertes] = await Promise.all([
+  const [fichiers, sansAutre, ouvertes, informations] = await Promise.all([
     lireFichiersLies(
       db,
       factures.map((f) => f.documentId),
@@ -194,6 +246,9 @@ async function lireFichiersDeFactures(
     ),
     sessionsDe(sessionsSansAutreEntreprise(perimetre)),
     sessionsDe(sessionsAuxNomsOuverts()),
+    ids.length === 0
+      ? Promise.resolve(informationsDe([], []))
+      : lireInformations(db, { id: { in: ids } }),
   ]);
   const propres = new Set(sansAutre.map((s) => s.id));
   const auxNomsOuverts = new Set(ouvertes.map((s) => s.id));
@@ -201,9 +256,7 @@ async function lireFichiersDeFactures(
     factures.flatMap((f): [string, Fichier][] => {
       const d = fichiers.get(f.documentId ?? "");
       if (d?.type !== typeDeFacture(f)) return [];
-      // Une place sans session connue : rien ne prouve que le stagiaire a été informé.
-      const noms = sessionsDesNoms(f) ?? [];
-      if (!noms.every((id) => id !== null && auxNomsOuverts.has(id))) return [];
+      if (!nomsDeFactureOuverts(f, auxNomsOuverts, informations)) return [];
       const nommee = sessionNommee(f);
       return nommee === null || propres.has(nommee) ? [[f.id, d]] : [];
     }),
@@ -287,7 +340,7 @@ export async function trouverPiece(
   db: Lecteur = prisma,
 ): Promise<PieceTrouvee | null> {
   if (genre === "devis") {
-    const { devis } = clausesServables(perimetre, role, [], []);
+    const { devis } = clausesServables(perimetre, role, [], [], informationsDe([], []));
     const d = await db.devis.findFirst({
       where: { AND: [devis, { id }] },
       select: { numero: true, documentGenereId: true },
@@ -302,7 +355,7 @@ export async function trouverPiece(
   }
 
   if (genre === "facture") {
-    const { factures } = clausesServables(perimetre, role, [], []);
+    const { factures } = clausesServables(perimetre, role, [], [], informationsDe([], []));
     const f = await db.factureFormation.findFirst({
       where: { AND: [factures, { id }] },
       select: SELECT_FACTURE,
@@ -314,7 +367,13 @@ export async function trouverPiece(
 
   if (genre === "document_projet") {
     const projets = await lireProjetsADocuments(db, perimetre, role);
-    const { documentsProjet } = clausesServables(perimetre, role, [], projets);
+    const { documentsProjet } = clausesServables(
+      perimetre,
+      role,
+      [],
+      projets,
+      informationsDe([], []),
+    );
     const d = await db.documentProjet.findFirst({
       where: { AND: [documentsProjet, { id }] },
       select: {
@@ -336,7 +395,8 @@ export async function trouverPiece(
   }
 
   const inscriptions = await lireInscriptions(db, perimetre, role, { id });
-  const { documents } = clausesServables(perimetre, role, inscriptions, []);
+  const informations = await lireInformationsDesDocuments(db, perimetre, inscriptions);
+  const { documents } = clausesServables(perimetre, role, inscriptions, [], informations);
   const d = await db.documentGenere.findFirst({
     where: { AND: [documents, { id }] },
     select: SELECT_FICHIER,
@@ -401,15 +461,45 @@ const PAGE = {
   take: MAX_AFFICHES + 1,
 };
 
+/** Une pièce retenue hors de l'espace : la facture, ou la session d'un certificat ou d'une convention. */
+interface Retenues {
+  readonly factures: readonly string[];
+  readonly sessions: readonly string[];
+}
+
+/** Les sessions dont un certificat ou une convention de CETTE entreprise reste hors de l'espace. */
+async function lireSessionsRetenues(
+  perimetre: PerimetreClient,
+  role: RoleEspaceClient,
+  inscriptions: readonly InscriptionLue[],
+  informations: InformationsSessions,
+): Promise<readonly string[]> {
+  const retenues = [
+    certificatsRemisAutrement(perimetre, typesDocumentVisibles(role, "certificats"), inscriptions),
+    conventionsRetenues(perimetre, typesDocumentVisibles(role, "conventions"), informations),
+  ];
+  const documents = { AND: [DOCUMENT_SERVABLE, { OR: retenues }] };
+  const lus = await prisma.documentGenere.findMany({
+    where: documents,
+    select: { sessionId: true },
+  });
+  return [...new Set(lus.flatMap((d) => (d.sessionId === null ? [] : [d.sessionId])))];
+}
+
 async function listerPieces(
   perimetre: PerimetreClient,
   role: RoleEspaceClient,
-): Promise<{ readonly lignes: readonly Ligne[]; readonly tronque: boolean }> {
+): Promise<{
+  readonly lignes: readonly Ligne[];
+  readonly tronque: boolean;
+  readonly retenues: Retenues;
+}> {
   const [inscriptions, projets] = await Promise.all([
     lireInscriptions(prisma, perimetre, role, {}),
     lireProjetsADocuments(prisma, perimetre, role),
   ]);
-  const clauses = clausesServables(perimetre, role, inscriptions, projets);
+  const informations = await lireInformationsDesDocuments(prisma, perimetre, inscriptions);
+  const clauses = clausesServables(perimetre, role, inscriptions, projets, informations);
   const [devis, factures, documents, documentsProjet] = await Promise.all([
     prisma.devis.findMany({
       where: clauses.devis,
@@ -455,7 +545,14 @@ async function listerPieces(
     ),
     lireFichiersDeFactures(prisma, perimetre, factures),
   ]);
-  const liens = await lireLiensDeSignature([...documents, ...pdfDevis.values()]);
+  const [liens, sessionsRetenues] = await Promise.all([
+    lireLiensDeSignature([...documents, ...pdfDevis.values()]),
+    lireSessionsRetenues(perimetre, role, inscriptions, informations),
+  ]);
+  // Celles qui nomment un stagiaire et restent sans bouton.
+  const facturesRetenues = factures.flatMap((f) =>
+    sourcesDesNoms(f) !== null && !pdfFactures.has(f.id) ? [f.id] : [],
+  );
 
   const lignes: Ligne[] = [
     ...devis.map((d): Ligne => {
@@ -537,7 +634,11 @@ async function listerPieces(
   const depasse = [devis, factures, documents, documentsProjet, lignes].some(
     (l) => l.length > MAX_AFFICHES,
   );
-  return { lignes: lignes.slice(0, MAX_AFFICHES), tronque: depasse };
+  return {
+    lignes: lignes.slice(0, MAX_AFFICHES),
+    tronque: depasse,
+    retenues: { factures: facturesRetenues, sessions: sessionsRetenues },
+  };
 }
 
 /** Identifiant d'objet → prestation qui le montre. Les identifiants sont des UUID : aucun ne se répète. */
@@ -556,7 +657,7 @@ function prestationParObjet(prestations: readonly PrestationVue[]) {
 const lirePourRole = cache(async (clientId: string, role: RoleEspaceClient) => {
   const perimetre = await lirePerimetre(clientId);
   if (perimetre === null) return null;
-  const [{ lignes, tronque }, { prestations }] = await Promise.all([
+  const [{ lignes, tronque, retenues }, { prestations }] = await Promise.all([
     listerPieces(perimetre, role),
     chargerPrestations(perimetre, role),
   ]);
@@ -565,21 +666,44 @@ const lirePourRole = cache(async (clientId: string, role: RoleEspaceClient) => {
     const lien = liens.find((id) => id !== null && index.has(id));
     return { ...piece, prestation: index.get(lien ?? "") ?? null };
   });
-  return { pieces, tronque, remisAutrement: documentsRemisAutrement(role, prestations) };
+  /** La prestation de chaque pièce retenue hors de l'espace ; `null` : aucune prestation montrée. */
+  const retenuesPar: (string | null)[] = [
+    ...pieces.flatMap((p) => (retenues.factures.includes(p.id) ? [p.prestation?.cle ?? null] : [])),
+    ...retenues.sessions.map((id) => index.get(id)?.cle ?? null),
+  ];
+  return {
+    pieces,
+    tronque,
+    remisAutrement: documentsRemisAutrement(role, prestations, retenuesPar),
+    retenuesPar,
+  };
 });
 
-export const lireMesPieces: LireMesPieces = (membre) => lirePourRole(membre.clientId, membre.role);
+export const lireMesPieces: LireMesPieces = async (membre) => {
+  const lues = await lirePourRole(membre.clientId, membre.role);
+  return (
+    lues && { pieces: lues.pieces, tronque: lues.tronque, remisAutrement: lues.remisAutrement }
+  );
+};
 
 /** La clé vient de l'adresse : elle se cherche dans la liste montrée, jamais directement en base. */
 export const lireMaPrestation: LireMaPrestation = async (membre, segment) => {
   const cle = cleDepuisAdresse(segment);
   if (cle === null) return null;
-  const [lues, mesPieces] = await Promise.all([lireMesPrestations(membre), lireMesPieces(membre)]);
+  const [lues, mesPieces] = await Promise.all([
+    lireMesPrestations(membre),
+    lirePourRole(membre.clientId, membre.role),
+  ]);
   const prestation = lues?.prestations.find((p) => p.cle === cle);
   if (prestation === undefined || mesPieces === null) return null;
   return {
     prestation,
     pieces: mesPieces.pieces.filter((p) => p.prestation?.cle === cle),
     tronque: mesPieces.tronque,
+    remisAutrement: documentsRemisAutrement(
+      membre.role,
+      [prestation],
+      mesPieces.retenuesPar.filter((c) => c === cle),
+    ),
   };
 };

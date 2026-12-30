@@ -22,7 +22,11 @@ import {
   type MembreComplet,
   type Tx,
 } from "./membre";
-import { refermerSiEffacementDemande, renvoyerDansTransaction } from "./modifier";
+import {
+  adresseDunAutreDomaine,
+  refermerSiEffacementDemande,
+  renvoyerDansTransaction,
+} from "./modifier";
 import { aFormeDeJeton, empreinteDeLaListe, estBoitePartagee, sessionVivante } from "./regles";
 import { retirerDansTransaction } from "./retirer";
 import { lireSession } from "./session";
@@ -179,7 +183,8 @@ const INVITATION = z.object({
 export type ChampInvitation = keyof z.infer<typeof INVITATION>;
 
 export type ResultatInvitationCollegue =
-  | { readonly ok: true; readonly membreId: string }
+  /** `autreDomaine` : l'adresse ne finit pas comme celles de la fiche. L'invitation est partie. */
+  | { readonly ok: true; readonly membreId: string; readonly autreDomaine: boolean }
   | (Refuse & { readonly champs?: readonly ChampInvitation[] });
 
 /**
@@ -254,12 +259,14 @@ export async function inviterCollegue(
     if (role === "responsable" && estBoitePartagee(adresse)) {
       throw new GesteRefuse("boite_partagee");
     }
+    // AVANT d'enregistrer la personne : sa propre adresse ferait toujours la même fin.
+    const autreDomaine = await adresseDunAutreDomaine(tx, clientId, adresse);
     const contactId = await personneAInviter(tx, { clientId, prenom, nom, adresse, empreinte });
     const acces = { clientId, contactId, empreinte };
     const cree = await inviterDansTransaction(tx, { ...acces, role, acteur, remplacer: false });
     if (!cree.ok) throw await refusDInvitation(tx, { ...acces, refus: cree.refus });
     await exigerQuota(tx, clientId);
-    return { ...cree, contactId, acteurId: acteur.id };
+    return { ...cree, contactId, acteurId: acteur.id, autreDomaine };
   });
   if (!fait.ok) return fait;
   // Une demande d'effacement a pu arriver sans voir une adresse qui n'était pas encore validée.
@@ -272,7 +279,8 @@ export async function inviterCollegue(
     noter("inviter", motif, fait.acteurId);
     return non("envoi_impossible");
   }
-  return envoyer(fait);
+  const envoi = await envoyer(fait);
+  return envoi.ok ? { ...envoi, autreDomaine: fait.autreDomaine } : envoi;
 }
 
 // ── Renvoyer, retirer ────────────────────────────────────────────────────────
@@ -288,7 +296,9 @@ function exigerIdentifiant(membreId: unknown): string {
 export async function renvoyerInvitation(
   jeton: unknown,
   e: { readonly membreId: unknown },
-): Promise<{ readonly ok: true; readonly membreId: string } | Refuse> {
+): Promise<
+  { readonly ok: true; readonly membreId: string; readonly autreDomaine: boolean } | Refuse
+> {
   const fait = await sousSaResponsabilite(jeton, "renvoyer", async (tx, { clientId, acteur }) => {
     const membreId = exigerIdentifiant(e.membreId);
     const vise = await tx.espaceClientMembre.findFirst({
@@ -302,9 +312,11 @@ export async function renvoyerInvitation(
       throw cree.refus === "lien_recent" ? new GesteRefuse("deja_envoye") : neutre(cree.refus);
     }
     await exigerQuota(tx, clientId);
-    return cree;
+    return { ...cree, autreDomaine: await adresseDunAutreDomaine(tx, clientId, cree.adresse) };
   });
-  return fait.ok ? envoyer(fait) : fait;
+  if (!fait.ok) return fait;
+  const envoi = await envoyer(fait);
+  return envoi.ok ? { ...envoi, autreDomaine: fait.autreDomaine } : envoi;
 }
 
 /** Partir n'est permis que si un AUTRE Responsable, capable d'entrer, est déjà venu. */
