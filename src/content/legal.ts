@@ -16,7 +16,10 @@ import {
   ARRIVEE_JOUR_FR,
 } from "./arrivee-notice";
 import { PLAFOND_CONSERVATION_EN, PLAFOND_CONSERVATION_FR } from "./conservation-commissions";
-import { ESPACE_CLIENT_POLITIQUE } from "./information-espace-client";
+import {
+  ACCES_ESPACE_CLIENT_POLITIQUE,
+  ESPACE_CLIENT_POLITIQUE,
+} from "./information-espace-client";
 import { complementsNotice, sectionRendezVousDecouverte } from "./visio-annonce-textes";
 import { TITRE_ARTICLE_VIOLENCES, VIOLENCES_PROCEDURE } from "./prevention-violences";
 import { CGV_VERSION_LIBELLE, CGV_VERSION_LIBELLE_EN } from "./cgv-version";
@@ -751,6 +754,11 @@ export const LEGAL_PAGES: ReadonlyArray<LegalContent> = [
           body: ESPACE_CLIENT_POLITIQUE.fr.corps,
         },
         {
+          title: ACCES_ESPACE_CLIENT_POLITIQUE.fr.titre,
+          anchor: ACCES_ESPACE_CLIENT_POLITIQUE.ancre,
+          body: ACCES_ESPACE_CLIENT_POLITIQUE.fr.corps,
+        },
+        {
           // 2026-09-27 (Will) — information art. 14 des organisateurs
           // d'événements professionnels dont les coordonnées ont été
           // collectées sur des pages publiques. `anchor` est un identifiant
@@ -914,6 +922,11 @@ export const LEGAL_PAGES: ReadonlyArray<LegalContent> = [
           body: ESPACE_CLIENT_POLITIQUE.en.corps,
         },
         {
+          title: ACCES_ESPACE_CLIENT_POLITIQUE.en.titre,
+          anchor: ACCES_ESPACE_CLIENT_POLITIQUE.ancre,
+          body: ACCES_ESPACE_CLIENT_POLITIQUE.en.corps,
+        },
+        {
           title: "Professional event organisers",
           anchor: "organisateurs-evenements",
           body: "Axion-IA identifies professional events (trade fairs, conferences, entrepreneur clubs and networks, discussion cafés, business meetings…) and their organisers, in order to offer them talks by Williams Jullin, founder of Axion-IA, and to introduce our services to them. Data collected: the name of the organisation; the surname, first name and job title of the person presented as the contact; their business e-mail address and telephone number; the address of the contact form; information about the event (name, dates, venue, audience). Source: public pages only — the website of the event or of the organisation, online event calendars, public business directories. No data is purchased. Legal basis: our legitimate interest (GDPR art. 6.1.f) in offering our talks and services to organisers of professional events, in the context of their professional role. Information: every first message we send you states where your contact details come from and how to object (art. 14). Recipients: the Axion-IA team; our internal customer relationship management software (CRM), hosted in the European Union; the provider that delivers our e-mails. Your data is neither sold nor transferred. Retention: for the duration of our exchanges with professional event organisers; you may request its erasure at any time. If you object, we keep only a fingerprint (hash) of your address, so that we never write to you again. You have the rights of access, rectification, erasure and objection — at any time and without having to give a reason, by replying “STOP” to any of our messages or by writing to contact@axion-ia.com —, restriction and portability, as well as the right to lodge a complaint with the CNIL (French data protection authority).",
@@ -980,7 +993,7 @@ export const LEGAL_PAGES: ReadonlyArray<LegalContent> = [
       sections: [
         {
           title: "Cookies strictement nécessaires",
-          body: "Cookies de session pour l'authentification admin (durée de session), cookie de reconnaissance de l'appareil, déposé après une connexion à la console d'administration (180 jours, renouvelés à chaque connexion), et préférence de langue (12 mois). Ces cookies sont strictement nécessaires au service demandé : aucun consentement requis (RGPD art. 5.3 exception). Le cookie de provenance de campagne axion_utm n'en fait pas partie : il est décrit dans la section suivante.",
+          body: "Cookies de session pour l'authentification admin (durée de session), cookie de reconnaissance de l'appareil, déposé après une connexion à la console d'administration (180 jours, renouvelés à chaque connexion), et préférence de langue (12 mois). Espace client des entreprises : un cookie d'entrée (10 minutes) et un cookie de connexion (30 jours au plus, sans effet après 7 jours sans visite). Ils servent seulement à vous connecter. Ces cookies sont strictement nécessaires au service demandé : aucun consentement requis (exception prévue par la directive 2002/58/CE, article 5.3, et l'article 82 de la loi Informatique et Libertés). Le cookie de provenance de campagne axion_utm n'en fait pas partie : il est décrit dans la section suivante.",
         },
         {
           title: "Cookie de provenance de campagne (axion_utm)",
@@ -1031,7 +1044,7 @@ export const LEGAL_PAGES: ReadonlyArray<LegalContent> = [
       sections: [
         {
           title: "Strictly necessary cookies",
-          body: "Session cookies for admin authentication (session duration), a device recognition cookie set after signing in to the admin console (180 days, renewed at each sign-in), and language preference (12 months). These cookies are strictly necessary for the service requested: no consent required (GDPR art. 5.3 exception). The axion_utm campaign-origin cookie is not one of them: it is described in the next section.",
+          body: "Session cookies for admin authentication (session duration), a device recognition cookie set after signing in to the admin console (180 days, renewed at each sign-in), and language preference (12 months). Company client area: an entry cookie (10 minutes) and a sign-in cookie (30 days at most, no longer valid after 7 days without a visit). They are only used to sign you in. These cookies are strictly necessary for the service requested: no consent required (exception under Directive 2002/58/EC, article 5(3), and article 82 of the French Data Protection Act). The axion_utm campaign-origin cookie is not one of them: it is described in the next section.",
         },
         {
           title: "Campaign-origin cookie (axion_utm)",

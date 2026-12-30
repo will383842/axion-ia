@@ -42,3 +42,24 @@ export const ESPACE_CLIENT_POLITIQUE = {
       "If your employer ordered the training you attend, it may have an online client area. Access is opened company by company. If you pay yourself for your place in a session ordered by your employer, your name may appear in the agreement and the invoices of that session. Your last name, first name and job title are given to us by your employer or by you. What your employer may see about you there: your last name and first name, in the training documents (agreement, invoices, certificate of completion); your job title, if we know it, in the agreement and the certificate of completion; the title, the dates and the duration of the training you attended, in the certificate of completion. It may also see, for all of its employees trained in the same session, their number and, only from five people onwards, an average attendance rate and an average satisfaction score. What this area does not show it: your answers to questionnaires, your assessment results, your adaptation needs related to a disability and your complaints. Purpose: allowing the company to find the documents and the follow-up of the training it ordered. Legal basis: our legitimate interest (GDPR art. 6.1.f) in following the relationship with the client company. Recipients: the Axion-IA team and the people who have access to your employer's area, each according to their role. Retention: that of client data, stated in the « Retention period » section. You have the rights of access, rectification, erasure and restriction, and the right to object to this processing: write to the address given in the « Your rights » section. You may also lodge a complaint with the CNIL.",
   },
 } as const;
+
+/**
+ * Politique de confidentialité : les personnes qui ont UN ACCÈS à l'espace (Responsable, Facturation,
+ * Formation-RH, Lecteur). Preuves : `espace-client/acces/journal.ts` (journal sans adresse IP),
+ * `espace-client/pieces/servir.ts` (pièce ouverte), `espace-client/lecture/personnes.ts` (ce que voit un
+ * Responsable : l'adresse invitée tient lieu de nom avant la première connexion), `acces/console.ts`
+ * (journal lu par l'équipe). Aucune purge : la durée ne chiffre rien.
+ */
+export const ACCES_ESPACE_CLIENT_POLITIQUE = {
+  ancre: "acces-espace-client",
+  fr: {
+    titre: "Personnes qui ont un accès à l'espace client de leur entreprise",
+    corps:
+      "Votre entreprise ou Axion-IA peut vous ouvrir un accès à son espace client. Vos nom, prénom et adresse e-mail nous sont donnés par vous-même ou par votre entreprise, par exemple à la commande ou par un responsable de l'espace qui vous invite. La personne qui vous invite choisit votre rôle. Nous enregistrons aussi les dates d'invitation, de connexion et de retrait, et les documents que vous ouvrez. Nous n'enregistrons pas votre adresse IP dans ce journal. But : donner à l'entreprise l'accès à ses documents, et protéger cet accès. Base légale : notre intérêt légitime (RGPD, art. 6.1.f). Les responsables de l'espace voient votre nom (ou, tant que vous ne vous êtes pas connecté, l'adresse e-mail invitée), votre rôle et la date de votre dernière connexion, jamais les documents que vous ouvrez. L'équipe d'Axion-IA voit le journal. Conservation : le temps de votre accès, puis le temps nécessaire pour prouver qui avait accès. Vous pouvez demander l'accès, la rectification, l'effacement ou la limitation, ou vous opposer : contact@axion-ia.com. Vous pouvez aussi saisir la CNIL.",
+  },
+  en: {
+    titre: "People with access to their company's client area",
+    corps:
+      "Your company or Axion-IA may give you access to its client area. Your last name, first name and email address are given to us by you or by your company, for example when ordering or by a manager of the area who invites you. The person who invites you chooses your role. We also record the dates of invitation, sign-in and removal, and the documents you open. We do not record your IP address in this log. Purpose: giving the company access to its documents, and protecting that access. Legal basis: our legitimate interest (GDPR art. 6.1.f). The managers of the area see your name (or, until you have signed in, the invited email address), your role and the date of your last sign-in, never the documents you open. The Axion-IA team sees the log. Retention: as long as you have access, then as long as needed to prove who had access. You may request access, rectification, erasure or restriction, or object: contact@axion-ia.com. You may also lodge a complaint with the CNIL.",
+  },
+} as const;
