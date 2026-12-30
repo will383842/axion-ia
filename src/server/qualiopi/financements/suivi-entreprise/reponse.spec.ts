@@ -313,3 +313,35 @@ describe("réponse (POST)", () => {
     expect(f.transition).not.toHaveBeenCalled();
   });
 });
+
+describe("accord joint pendant une panne d'antivirus", () => {
+  it("gardé et marqué « à contrôler » ; la personne voit un envoi réussi", async () => {
+    db.opcoSuiviMessage.findUnique.mockResolvedValue(message({ question: "reponse" }));
+    db.opcoSuiviMessage.updateMany.mockResolvedValue({ count: 1 });
+    db.dossierFinancement.findUniqueOrThrow.mockResolvedValue({
+      statut: "envoye",
+      depotFaitLe: null,
+      accordEcritLe: null,
+      accordAt: null,
+    });
+    f.accord.mockResolvedValue({ transitions: [], partsAJour: true });
+    const r = await enregistrerReponse(
+      {
+        jeton: JETON,
+        reponse: "accord",
+        dateAccord: "2026-10-05",
+        fichier: new Uint8Array(Buffer.from("%PDF-1.7 accord")),
+      },
+      NOW,
+      async () => ({ issue: "indisponible", raison: "délai" }),
+    );
+    expect(r).toMatchObject({ fichier: "conserve" });
+    expect(db.activityLog.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        action: "securite.fichier.a_controler",
+        targetType: "OpcoSuiviMessage",
+        targetId: "m1",
+      }),
+    });
+  });
+});

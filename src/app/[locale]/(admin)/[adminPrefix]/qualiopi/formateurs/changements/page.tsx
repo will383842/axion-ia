@@ -40,6 +40,8 @@ const ISSUES: Readonly<Record<string, string>> = {
     "Validation impossible : l'avis de changement d'IBAN n'est pas parti à l'adresse connue du formateur. Sans cet avis, il n'a pas pu s'y opposer ; refusez la demande, il pourra en faire une nouvelle.",
   rib_absent:
     "Validation impossible : aucun RIB récent du nouveau compte n'est au dossier du formateur (ou il a été rejeté). Refusez la demande ; il pourra en refaire une avec son RIB.",
+  rib_a_controler:
+    "Validation impossible : le RIB le plus récent est « à contrôler » (l'antivirus n'a pas encore répondu) ou bloqué par l'antivirus. Réessayez plus tard ; s'il est bloqué, refusez la demande.",
   fiche_close:
     "Validation impossible : la fiche du formateur n'est plus active, ou la collaboration est terminée.",
   deja_traitee: "Cette demande a déjà été traitée.",

@@ -3,6 +3,7 @@
 import type {
   FicheLue,
   FusionLue,
+  InformationsSessions,
   InscriptionLue,
   ProjetADocuments,
 } from "../perimetre-espace-client";
@@ -81,6 +82,8 @@ const session = (
 export const INTER = session("inter", true, "A");
 export const INTRA_A = session("intra-a", false, "A");
 export const INTRA_B = session("intra-b", false, "B");
+/** Intra de A avec ceux qu'une convention ne doit pas nommer : CPF, facturé à lui-même, effacé. */
+export const INTRA_A_PARTICULIERS = session("intra-a-particuliers", false, "A");
 /** Repassée d'inter à intra : elle garde ses anciennes inscriptions. */
 export const REPASSEE = session("repassee", false, "A");
 const SEANCE_D_ESSAI = { ...INTRA_A, id: "seance-d-essai", estTestInterne: true };
@@ -118,11 +121,11 @@ export const INSCRIPTIONS = [
   inscription("inter-b", INTER, "B", { financementType: "opco" }),
   inscription("inter-sans-client", INTER, null, { financementType: "cpf" }),
   inscription("intra-a", INTRA_A),
-  inscription("intra-a-cpf", INTRA_A, null, { financementType: "cpf" }),
-  inscription("intra-a-facturee-au-stagiaire", INTRA_A, null, {
+  inscription("intra-a-cpf", INTRA_A_PARTICULIERS, null, { financementType: "cpf" }),
+  inscription("intra-a-facturee-au-stagiaire", INTRA_A_PARTICULIERS, null, {
     facturesFormation: [{ destinataire: "stagiaire" }],
   }),
-  inscription("intra-a-efface", INTRA_A, null, { trainee: { deletedAt: APRES } }),
+  inscription("intra-a-efface", INTRA_A_PARTICULIERS, null, { trainee: { deletedAt: APRES } }),
   inscription("intra-b", INTRA_B),
   inscription("repassee-a", REPASSEE, "A"),
   inscription("repassee-b", REPASSEE, "B"),
@@ -138,6 +141,7 @@ export const INSCRIPTIONS = [
 export const SESSIONS = [
   INTER,
   INTRA_A,
+  INTRA_A_PARTICULIERS,
   INTRA_B,
   REPASSEE,
   INTRA_C,
@@ -146,6 +150,14 @@ export const SESSIONS = [
   INTRA_E_APRES,
   SEANCE_D_ESSAI,
 ].map((s) => ({ ...s, enrollments: INSCRIPTIONS.filter((i) => i.sessionId === s.id) }));
+
+/** Chacun a reçu l'information : les sessions qui ne l'ont pas donnée ont leurs propres essais. */
+export const INFORMES: InformationsSessions = new Map(
+  SESSIONS.map((s) => [
+    s.id,
+    { informes: new Set(s.enrollments.map((e) => e.traineeId)), tousInformes: true },
+  ]),
+);
 
 const inscrit = (id: string): InscriptionJeu => INSCRIPTIONS.find((i) => i.id === id)!;
 

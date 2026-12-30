@@ -22,6 +22,7 @@ import { prisma } from "@/lib/prisma";
 import { adminPath } from "@/lib/admin-path";
 import {
   storeConsoleDoc,
+  refusAntivirus,
   deleteConsoleDocFile,
   sanitizeConsoleDocFileName,
   mimeAutorise,
@@ -125,7 +126,9 @@ async function accepterFichier(
     return { ok: false, error: "Type de fichier non autorisé (PDF, Office ou image)." };
   }
   const buffer = Buffer.from(await file.arrayBuffer());
-  const { storagePath, hashSha256 } = await storeConsoleDoc(buffer, file.name);
+  const depot = await storeConsoleDoc(buffer, file.name).catch(refusAntivirus);
+  if ("refus" in depot) return { ok: false, error: depot.refus };
+  const { storagePath, hashSha256 } = depot;
   return { ok: true, storagePath, hashSha256, file, mimeType: mimeStocke };
 }
 

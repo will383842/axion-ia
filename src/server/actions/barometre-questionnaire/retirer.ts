@@ -12,7 +12,11 @@ import { checkRateLimit } from "@/lib/rate-limit";
 import { getClientIp } from "@/lib/client-ip";
 import { hashIp } from "@/lib/security/ip-hash";
 import { verifyTurnstile } from "@/lib/turnstile";
-import { CAMPAGNE, RATE_LIMIT_PREFIX } from "@/lib/barometre-questionnaire/constantes";
+import {
+  CAMPAGNE,
+  CAMPAGNE_NON_VERIFIEE,
+  RATE_LIMIT_PREFIX,
+} from "@/lib/barometre-questionnaire/constantes";
 
 export type RetraitState = { ok: true; message: string } | { ok: false; error: string };
 
@@ -48,7 +52,10 @@ export async function retirerReponsesQuestionnaire(input: unknown): Promise<Retr
     }
 
     await prisma.barometreQuestionnaireReponse.deleteMany({
-      where: { codeRetraitHash: parsed.data.empreinte, campagne: CAMPAGNE },
+      where: {
+        codeRetraitHash: parsed.data.empreinte,
+        campagne: { in: [CAMPAGNE, CAMPAGNE_NON_VERIFIEE] },
+      },
     });
     return { ok: true, message: MESSAGE };
   } catch (e) {

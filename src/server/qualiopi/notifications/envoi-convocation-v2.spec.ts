@@ -27,13 +27,17 @@ const evaluerBlocage = vi.fn();
 const journaliserRetenue = vi.fn(async (..._a: unknown[]) => undefined);
 const assurerPieces = vi.fn();
 const marquerEnvoyees = vi.fn(async (..._a: unknown[]) => undefined);
+const enrollmentUpdateMany = vi.fn(async (_a: unknown) => ({ count: 1 }));
+const documentFindMany = vi.fn();
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     enrollment: {
       findUnique: (a: unknown) => enrollmentFindUnique(a),
       update: (a: unknown) => enrollmentUpdate(a),
+      updateMany: (a: unknown) => enrollmentUpdateMany(a),
     },
+    documentGenere: { findMany: (a: unknown) => documentFindMany(a) },
     activityLog: { create: (a: unknown) => activityCreate(a) },
     client: { findUnique: (a: unknown) => clientFindUnique(a) },
   },
@@ -67,7 +71,8 @@ vi.mock("@/server/qualiopi/convocation-v2/pieces", async () => ({
   marquerPiecesEnvoyees: (...a: unknown[]) => marquerEnvoyees(...a),
 }));
 
-import { envoyerConvocation } from "./notifications-service";
+import { envoyerConvocation, tracerConvocationApprouvee } from "./notifications-service";
+import { documentPdfKey } from "@/lib/r2-storage";
 import {
   libelleModalite,
   libelleModaliteMinuscule,
@@ -376,5 +381,56 @@ describe("trace de l'envoi : destinataire, canal et accès remis", () => {
         }),
       }),
     });
+  });
+});
+
+describe("convocation approuvée en corbeille : tracée comme l'envoi automatique", () => {
+  const CREE = new Date("2027-01-05T08:00:00Z");
+  const DOC = { id: "d-conv", numero: "AXI-DOC-2027-001", type: "convocation", createdAt: CREE };
+  const demande = (plus: Partial<Parameters<typeof tracerConvocationApprouvee>[0]> = {}) => ({
+    enrollmentId: "e1",
+    numeroSession: "AXI-SESS-2026-001",
+    r2Keys: [documentPdfKey({ type: "convocation", numero: DOC.numero, createdAt: CREE })],
+    instant: new Date("2027-01-06T08:00:00Z"),
+    ...plus,
+  });
+  beforeEach(() => {
+    enrollmentUpdateMany.mockResolvedValue({ count: 1 });
+    documentFindMany.mockResolvedValue([DOC, { ...DOC, id: "autre", numero: "AXI-DOC-2027-009" }]);
+  });
+
+  it("pose convocationEnvoyeeAt et marque les seules pièces jointes", async () => {
+    await tracerConvocationApprouvee(demande());
+    expect(enrollmentUpdateMany).toHaveBeenCalledWith({
+      where: { id: "e1", convocationEnvoyeeAt: null },
+      data: { convocationEnvoyeeAt: new Date("2027-01-06T08:00:00Z") },
+    });
+    expect(marquerEnvoyees).toHaveBeenCalledWith(["d-conv"], new Date("2027-01-06T08:00:00Z"));
+    expect(activityCreate).toHaveBeenCalledTimes(1);
+    expect(enqueueEmail).not.toHaveBeenCalled();
+  });
+
+  it("déjà tracée : aucune seconde ligne au journal", async () => {
+    enrollmentUpdateMany.mockResolvedValue({ count: 0 });
+    await tracerConvocationApprouvee(demande());
+    expect(marquerEnvoyees).toHaveBeenCalledTimes(1);
+    expect(activityCreate).not.toHaveBeenCalled();
+  });
+
+  it("sans pièce jointe (convocation simple) : la date seule", async () => {
+    await tracerConvocationApprouvee(demande({ r2Keys: [] }));
+    expect(enrollmentUpdateMany).toHaveBeenCalledTimes(1);
+    expect(marquerEnvoyees).not.toHaveBeenCalled();
+  });
+
+  it("session reportée depuis la mise en corbeille : rien n'est posé", async () => {
+    await tracerConvocationApprouvee(demande({ numeroSession: "AXI-SESS-2026-099" }));
+    expect(enrollmentUpdateMany).not.toHaveBeenCalled();
+    expect(marquerEnvoyees).not.toHaveBeenCalled();
+  });
+
+  it("une panne ne remonte pas : l'e-mail est déjà parti", async () => {
+    enrollmentFindUnique.mockRejectedValue(new Error("base"));
+    await expect(tracerConvocationApprouvee(demande())).resolves.toBeUndefined();
   });
 });

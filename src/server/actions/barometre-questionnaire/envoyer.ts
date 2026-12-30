@@ -15,6 +15,7 @@ import { verifyTurnstile } from "@/lib/turnstile";
 import { reponsesSchema } from "@/lib/barometre-questionnaire/schema";
 import {
   CAMPAGNE,
+  CAMPAGNE_NON_VERIFIEE,
   CONSENT_VERSION,
   QUESTIONNAIRE_VERSION,
   RATE_LIMIT_PREFIX,
@@ -44,20 +45,31 @@ export async function envoyerReponsesBarometre(input: unknown): Promise<EnvoiSta
 
     // Limite de débit par EMPREINTE d'IP (jamais l'IP en clair dans la clé Redis).
     const ip = await getClientIp();
-    // Sans IP lisible (getClientIp rend null), tout le monde partagerait un seau de 5 essais :
+    // Sans IP lisible (getClientIp rend null), tout le monde partagerait le même seau :
     // le seau « inconnu » a donc une limite plus large (filet global, pas une limite par personne).
     const empreinte = hashIp(ip);
-    const rl = await checkRateLimit(`${RATE_LIMIT_PREFIX}:${empreinte ?? "inconnu"}`, {
-      limit: empreinte ? 5 : 60,
+    const connexion = empreinte ?? "inconnu";
+    const trop = { ok: false as const, error: "Trop de tentatives. Merci de réessayer plus tard." };
+
+    // Anti-martèlement, avant la vérification : large.
+    const essais = await checkRateLimit(`${RATE_LIMIT_PREFIX}:essai:${connexion}`, {
+      limit: empreinte ? 30 : 120,
       windowSec: 600,
     });
-    if (!rl.allowed) {
-      return { ok: false, error: "Trop de tentatives. Merci de réessayer plus tard." };
-    }
+    if (!essais.allowed) return trop;
 
-    if (!(await verifyTurnstile(d.turnstileToken, ip))) {
-      return { ok: false, error: "Vérification anti-robot refusée. Rien n'a été enregistré." };
-    }
+    // Turnstile, souple : une vraie personne n'est jamais bloquée. Sans vérification, la réponse
+    // est enregistrée, marquée et écartée des chiffres publiés.
+    const verifie = await verifyTurnstile(d.turnstileToken, ip).catch(() => false);
+
+    // Limite d'ENVOIS : plus large si vérifié, pour ne pas gêner les collègues.
+    const envois = await checkRateLimit(
+      verifie
+        ? `${RATE_LIMIT_PREFIX}:${connexion}`
+        : `${RATE_LIMIT_PREFIX}:non-verifie:${connexion}`,
+      { limit: empreinte ? (verifie ? 12 : 5) : 60, windowSec: 600 },
+    );
+    if (!envois.allowed) return trop;
 
     const reponses = {
       q1: d.q1,
@@ -78,7 +90,7 @@ export async function envoyerReponsesBarometre(input: unknown): Promise<EnvoiSta
 
     await prisma.barometreQuestionnaireReponse.create({
       data: {
-        campagne: CAMPAGNE,
+        campagne: verifie ? CAMPAGNE : CAMPAGNE_NON_VERIFIEE,
         questionnaireVersion: QUESTIONNAIRE_VERSION,
         consentVersion: CONSENT_VERSION,
         codeRetraitHash: d.codeRetraitHash,

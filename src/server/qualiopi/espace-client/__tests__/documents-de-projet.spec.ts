@@ -19,6 +19,7 @@ import {
   B,
   DOCUMENT_CACHE,
   DOCUMENTS_PROJET,
+  INFORMES,
   E,
   FUSION_D,
   FUSION_F,
@@ -51,7 +52,7 @@ describe("ce qui est montré", () => {
   });
 
   it.each(ROLES_ESPACE_CLIENT)("%s : selon son rôle, jamais un cas caché", (role) => {
-    const c = clausesPiecesPour(P_A, role, [], PROJETS_A_DOCUMENTS).documentsProjet;
+    const c = clausesPiecesPour(P_A, role, [], PROJETS_A_DOCUMENTS, INFORMES).documentsProjet;
     const attendu = ["a", "projet-venu-de-c", "projet-venu-de-d", "projet-venu-de-f"];
     expect(lire(DOCUMENTS_PROJET, c)).toEqual(peutVoir(role, "documents_projet") ? attendu : []);
   });

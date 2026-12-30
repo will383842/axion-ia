@@ -3,6 +3,7 @@
 // Une panne de base remonte à `error.tsx` : jamais de faux « Tout est à jour ».
 import Link from "next/link";
 import { auth } from "@/auth";
+import { AvertissementBrouillons } from "@/features/console-contenus/AvertissementBrouillons";
 import { CampagnesEnCours } from "@/features/console-contenus/accueil/CampagnesEnCours";
 import { lireAccueil } from "@/features/console-contenus/accueil/lire-accueil";
 import { Semaine } from "@/features/console-contenus/accueil/Semaine";
@@ -65,6 +66,10 @@ export default async function PageAccueil({
         ) : null}
       </div>
       <div style={{ marginTop: 12 }}>
+        <AvertissementBrouillons
+          adminPrefix={adminPrefix}
+          brouillons={d.campagnesEnCours > 0 ? d.aRelire : null}
+        />
         <CampagnesEnCours
           adminPrefix={adminPrefix}
           campagnes={d.campagnes}

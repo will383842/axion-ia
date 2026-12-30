@@ -86,8 +86,8 @@ export async function demanderGuideAction(
     return {
       ok: false,
       error: fr
-        ? "La vérification anti-robot n'a pas abouti. Rechargez la page, puis réessayez."
-        : "The anti-bot check did not complete. Reload the page, then try again.",
+        ? "Vérification anti-robot non aboutie. Rechargez la page, ou demandez le guide à contact@axion-ia.com."
+        : "The anti-bot check did not complete. Reload the page, or ask contact@axion-ia.com for the guide.",
     };
   }
 

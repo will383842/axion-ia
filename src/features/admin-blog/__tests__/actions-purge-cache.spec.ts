@@ -60,6 +60,7 @@ vi.mock("@/server/content-gen/porte-qualite-mise-a-jour-io", () => ({
 }));
 vi.mock("@/server/actions/content-gen/article-purge", () => ({
   purgerArticleRetire: (a: unknown, c: unknown) => purgeMock(a, c),
+  rafraichirFaqDeLArticle: vi.fn(async () => undefined),
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 

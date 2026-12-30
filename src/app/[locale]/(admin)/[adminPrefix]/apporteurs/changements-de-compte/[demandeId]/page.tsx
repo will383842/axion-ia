@@ -2,6 +2,10 @@
 // L'IBAN n'est jamais affiché : l'administrateur le lit sur le RIB (document) et le recopie ; le
 // serveur compare l'empreinte, sans rien rendre.
 
+import {
+  FichiersAControler,
+  lireFichiersMarques,
+} from "@/components/admin/securite/FichiersAControler";
 import { BoutonEnvoi } from "@/components/admin/apporteurs/BoutonEnvoi";
 import { messageScelle, requeteScellee } from "@/features/apporteurs-reseau/message-scelle";
 import type { Metadata } from "next";
@@ -74,17 +78,25 @@ export default async function DetailChangementPage({
     redirect(`${base}?${r.ok ? "retour=refusee" : requeteScellee("erreur", r.message)}`);
   }
 
+  // RIB reçu pendant une panne d'antivirus : la marque se voit avant de décider.
+  const marquees = await lireFichiersMarques("ApporteurChangementIbanRib", [
+    { id: d.id, libelle: "RIB de la demande" },
+  ]);
+
   if (consoleDessinActif()) {
     return (
-      <DetailDessin
-        adminPrefix={adminPrefix}
-        detail={detail}
-        peutDecider={peutDecider}
-        decidee={Boolean(sp.retour)}
-        erreur={erreur}
-        valider={valider}
-        refuser={refuser}
-      />
+      <>
+        <FichiersAControler fichiers={marquees} />
+        <DetailDessin
+          adminPrefix={adminPrefix}
+          detail={detail}
+          peutDecider={peutDecider}
+          decidee={Boolean(sp.retour)}
+          erreur={erreur}
+          valider={valider}
+          refuser={refuser}
+        />
+      </>
     );
   }
 
@@ -158,6 +170,7 @@ export default async function DetailChangementPage({
           {d.confirmeeAt ? ` Confirmée le ${dateLisible(d.confirmeeAt)}.` : null}
         </p>
         {d.motifRefus ? <p>Motif du refus : {d.motifRefus}</p> : null}
+        <FichiersAControler fichiers={marquees} />
         {peutDecider ? (
           <p>
             <a href={`${base}/rib`} target="_blank" rel="noopener" className="underline">

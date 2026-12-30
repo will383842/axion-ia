@@ -3,8 +3,9 @@
  *
  * Fichier infecté : une ligne de journal, et un message interne par circuit puis par heure, avec
  * le nombre de détections depuis le précédent. Antivirus muet : un message, puis « rétabli ».
- * Un message porte la signature et le circuit, jamais le nom du fichier, la personne ni le
- * dossier ; l'identifiant interne du dossier est dans la ligne de journal.
+ * Un message porte la signature et le circuit, jamais le nom du fichier ni la personne ;
+ * l'identifiant interne du dossier est dans la ligne de journal, et dans le message seulement
+ * pour un fichier gardé qu'il faut retrouver (`nommerDossier`).
  *
  * Aucune fonction ne lève. Interrupteur des messages : `SECURITE_ALERTES_ENABLED` (`alertes.ts`).
  */
@@ -111,6 +112,10 @@ async function signalerInfecte(signature: string, source: SourceFichier): Promis
   const kind = source.conserve
     ? "Fichier infecté reçu, conservé : ne pas l'ouvrir"
     : "Fichier reçu refusé par l'antivirus";
+  const ou =
+    source.nommerDossier && source.dossier
+      ? { dossier: `${source.dossier.type} ${source.dossier.id}` }
+      : {};
   const cleSilence = `${PREFIXE}silence:${origine}`;
   const cleCumul = `${PREFIXE}cumul:${origine}`;
   let nombre: number;
@@ -122,10 +127,10 @@ async function signalerInfecte(signature: string, source: SourceFichier): Promis
     const dernier = dernierSansCompteur.get(origine);
     if (dernier !== undefined && Date.now() - dernier < HEURE_S * 1000) return;
     dernierSansCompteur.set(origine, Date.now());
-    await envoyer(kind, null, { origine, signature });
+    await envoyer(kind, null, { origine, signature, ...ou });
     return;
   }
-  if (await envoyer(kind, null, { nombre, origine, signature })) return;
+  if (await envoyer(kind, null, { nombre, origine, signature, ...ou })) return;
   raccourcir(cleSilence, REPRISE_S);
   await ajouter(cleCumul, JOUR_S, nombre);
 }
@@ -148,9 +153,40 @@ async function signalerRetour(): Promise<void> {
   await envoyer("Antivirus : rétabli", null, {}, "warn");
 }
 
+/**
+ * Contrôle demandé, antivirus sans réponse, fichier accepté quand même : une ligne de journal par
+ * fichier (la marque, à repasser plus tard) et un message interne par circuit et par jour.
+ * `dejaSignale` : le verdict a déjà envoyé son message (fichier trop gros), seule la marque reste.
+ */
+export async function signalerAccepteSansControle(
+  circuit: string,
+  cible?: { type: string; id: string },
+  { dejaSignale = false }: { dejaSignale?: boolean } = {},
+): Promise<void> {
+  try {
+    await prisma.activityLog.create({
+      data: {
+        adminUserId: null,
+        action: "securite.fichier.non_controle",
+        ...(cible ? { targetType: cible.type, targetId: cible.id } : {}),
+        changes: { origine: circuit },
+      },
+    });
+  } catch {
+    // Le journal n'empêche pas le message.
+  }
+  try {
+    if (!dejaSignale && actives()) {
+      await signalerNonControle("accepte", "Antivirus : fichier accepté sans contrôle", circuit);
+    }
+  } catch {
+    // Compteurs en panne : déjà signalés par `rate-limit.ts`.
+  }
+}
+
 /** Fichier resté sans contrôle : un message par jour, par motif et par circuit. */
 async function signalerNonControle(
-  motif: "trop-gros" | "coupe",
+  motif: "trop-gros" | "coupe" | "accepte",
   kind: string,
   circuit: string,
 ): Promise<void> {
