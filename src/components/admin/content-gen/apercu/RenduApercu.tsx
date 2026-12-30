@@ -48,6 +48,9 @@ export interface JobApercu {
   readonly outputJsonRaw: unknown;
 }
 
+/** Aucun article n'a cet identifiant : la lecture des citations (colonne UUID) ne rend rien. */
+const ARTICLE_ABSENT = "00000000-0000-0000-0000-000000000000";
+
 const texte = (v: unknown): string => (typeof v === "string" ? v : "");
 const objet = (v: unknown): Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
@@ -78,7 +81,7 @@ export async function RenduApercu({ job }: { job: JobApercu }) {
       ogImage: null,
       updatedAt: null,
       article: {
-        id: `apercu-${job.id}`,
+        id: ARTICLE_ABSENT,
         publishedAt: publie,
         createdAt: publie,
         featuredImage: view.featuredImage,
