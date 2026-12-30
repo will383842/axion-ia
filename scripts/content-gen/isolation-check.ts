@@ -849,8 +849,6 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   "src/server/queue/workers/lib-report-borne.ts",
   // Aide du worker des contenus (place d'un article dans une campagne). DETTE : même motif.
   "src/server/queue/workers/lib-place-article.ts",
-  // Aide du worker des contenus (attente d'un titre du plan 2027 reporté). DETTE : même motif.
-  "src/server/queue/workers/lib-attente-plan.ts",
   // Worker du pilotage SEO : client Search Console partagé.
   "src/server/queue/workers/seo-pilotage-worker.ts",
   // Assistant et réalisations du site : lecture seule (filtre des documents internes, matrice des besoins par secteur).
