@@ -591,15 +591,19 @@ describe("accès SSH", () => {
   }
   const EMPREINTE = `SHA256:${"B".repeat(43)}`;
 
-  it("sans empreinte attendue : comme les autres workflows", () => {
-    const r = preparer();
-    expect(r.code).toBe(0);
-    expect(r.connus.trim().split("\n")).toHaveLength(2);
-    expect(r.sortie).not.toContain(CLE);
+  it.each<[string, Record<string, string>]>([
+    ["non posée", {}],
+    ["vide", { EMPREINTE_HOTE: "" }],
+  ])("🔴 empreinte attendue %s : refus", (_n, env) => {
+    const r = preparer(env);
+    expect(r.code).not.toBe(0);
+    expect(r.sortie).toContain("variable EMPREINTE_HOTE_SSH absente");
+    expect(r.connus).toBe("");
   });
   it("empreinte attendue : seule la clé qui correspond est retenue", () => {
     const r = preparer({ EMPREINTE_HOTE: EMPREINTE });
     expect([r.code, r.connus]).toEqual([0, "|1|x ssh-ed25519 BBBB\n"]);
+    expect(r.sortie).not.toContain(CLE);
   });
   it.each([`SHA256:${"C".repeat(43)}`, "BBBB"])("🔴 empreinte « %s » : refus", (EMPREINTE_HOTE) => {
     const r = preparer({ EMPREINTE_HOTE });

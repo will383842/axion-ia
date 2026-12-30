@@ -159,10 +159,10 @@ jobs:
           sql="SELECT (value::jsonb->>'active') || '|' || COALESCE(value::jsonb->>'reason', '') FROM content_gen_config WHERE key = 'kill_switch';"
           erreur_ssh="$(mktemp)"
           brut="$(ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=20 "${SERVEUR}" \
-            "docker exec ${DB_CONTAINER} env PGOPTIONS='-c default_transaction_read_only=on' psql -U axionia -d axionia -At -c \"${sql}\"" 2>"${erreur_ssh}" | tr -d '\r' | head -1)"
+            "docker exec ${DB_CONTAINER} env PGOPTIONS='-c default_transaction_read_only=on' psql -U axionia -d axionia -At -c \"${sql}\"" 2>"${erreur_ssh}" | tr -d '\r' | head -1)" || true
 
           # Une clé d'hôte refusée n'est pas un « drapeau illisible » : l'étape échoue.
-          if grep -q 'Host key verification failed' "${erreur_ssh}"; then
+          if grep -qE 'Host key verification failed|REMOTE HOST IDENTIFICATION HAS CHANGED' "${erreur_ssh}"; then
             echo "::error::clé d'hôte du serveur refusée : vérifier la variable CLE_HOTE_SSH."
             exit 1
           fi
