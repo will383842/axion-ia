@@ -68,4 +68,25 @@ describe("réparation mécanique (C44)", () => {
     expect(r.article.bodyHtml).toBe(html);
     expect(r.reparations).toEqual([]);
   });
+
+  it.each([
+    "Quand le dossier du client ne donne pas le délai, nous vous aidons à le demander.",
+    "Si le dossier ne dit rien du prix, appelez-nous.",
+    "Le dossier de consultation ne cite pas toujours les pénalités : nous les cherchons avec vous.",
+    "Notre dossier de candidature ne dit pas tout, nous le complétons avec vous.",
+  ])("relecture 5 : une phrase légitime reste : %s", (phrase) => {
+    const html = `<p>Relisez le texte. ${phrase}</p>`;
+    const r = reparerMecaniquement({ article: article(html) as never, metaDescription: "Courte." });
+    expect(r.article.bodyHtml).toBe(html);
+  });
+
+  it("relecture 5 : « notre dossier de preuves » reste retiré", () => {
+    const r = reparerMecaniquement({
+      article: article(
+        "<p>Relisez le texte. Notre dossier de preuves ne donne pas ce seuil, nous le disons.</p>",
+      ) as never,
+      metaDescription: "Courte.",
+    });
+    expect(r.article.bodyHtml).toBe("<p>Relisez le texte.</p>");
+  });
 });

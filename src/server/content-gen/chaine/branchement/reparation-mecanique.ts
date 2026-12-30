@@ -41,9 +41,12 @@ export interface SortieMecanique extends EntreeMecanique {
   readonly reparations: string[];
 }
 
-/** « Notre dossier / le dossier … ne cite, ne donne ou ne dit pas » : le lecteur n'en sait rien. */
+/**
+ * « Notre dossier » ou « dossier de preuves / de sources » … « ne cite, ne donne ou ne dit pas » : le
+ * lecteur n'en sait rien. « Le dossier » seul, ou le dossier d'autre chose, peut être le sien.
+ */
 const COULISSES =
-  /(?<![\p{L}])(?:notre|le)\s+dossier(?![\p{L}])[^.!?]*?(?<![\p{L}])n(?:e\s+|['’])[^.!?]{0,20}?(?<![\p{L}])(?:cite|donne|dit)(?![\p{L}])/iu;
+  /(?<![\p{L}])(?:notre\s+dossier(?!\s+(?:de\s|du\s|des\s|d['’])(?!\s*(?:preuves?|sources?)(?![\p{L}])))|dossier\s+des?\s+(?:preuves?|sources?))(?![\p{L}])[^.!?]*?(?<![\p{L}])n(?:e\s+|['’])[^.!?]{0,20}?(?<![\p{L}])(?:cite|donne|dit)(?![\p{L}])/iu;
 const NOUS = /(?<![\p{L}])(?:nous|notre|nos)(?![\p{L}])/iu;
 
 function estPhraseInterne(phrase: string): boolean {
