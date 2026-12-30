@@ -105,6 +105,7 @@ import {
 } from "./voie-et-plafond";
 import { budgetPermetUnArticle } from "./reprise";
 import { PLAN_COMPLET } from "./plan-complet";
+import { secteurDuSujet } from "./rubrique";
 import type { SujetPlan365 } from "./types";
 import { lirePlanEffectif } from "./jours-deplaces-io";
 
@@ -824,6 +825,7 @@ export async function genererArticleTest2027(
           primaryProvider: "openai",
           fallbackProvider: "anthropic",
           createdBy: CREE_PAR_ESSAI_PLAN_2027,
+          ...secteurDuSujet(sujet),
         },
         select: { id: true },
       });
