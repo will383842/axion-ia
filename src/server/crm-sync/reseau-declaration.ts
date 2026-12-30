@@ -31,6 +31,7 @@ import {
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 
+import { apporteursConnusActifs } from "./apporteurs-actifs-connus";
 import { alertCrmSync } from "./alerts";
 import {
   configReseauDeclaration,
@@ -215,9 +216,9 @@ async function candidats(
           acquitteLe: { not: null },
           OR: [{ refuseLe: null }, { dernierCode: "200_ignore" }],
         },
-        select: { apporteurId: true },
+        select: { apporteurId: true, emisLe: true },
       });
-      const connus = new Set(photos.map((p) => p.apporteurId));
+      const connus = new Set((await apporteursConnusActifs(photos)).map((p) => p.apporteurId));
       const ecartes = await lireEcartes(apporteurs);
       const rebonds = await idsPriseDeContactRebondie(ids);
       const parties = await idsPriseDeContactPartie(

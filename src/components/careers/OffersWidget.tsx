@@ -16,6 +16,7 @@
 //   - "compact" : liste verticale dense (logo + N lignes) — idéal sidebar.
 //   - "large"   : grille de cartes avec visuel — idéal page carrières partenaire.
 
+import { estOffreVivier } from "@/lib/careers/offre-ouverte";
 import { isNew, salaryLabel, workModeLabel } from "@/lib/careers/format";
 import { filterOffersByCity } from "@/lib/careers/city-widget";
 import { careerImage } from "@/content/careers/careers-images";
@@ -97,6 +98,7 @@ function metaLine(o: JobOffer, isFr: boolean): string {
   const parts: string[] = [];
   parts.push(o.city ?? workModeLabel(o.workMode, isFr));
   if (o.city && o.workMode !== "on_site") parts.push(workModeLabel(o.workMode, isFr));
+  if (estOffreVivier(o)) parts.unshift(isFr ? "Vivier" : "Talent pool");
   if (o.contractLabel) parts.push(o.contractLabel);
   const sal = salaryLabel(o, isFr);
   if (sal) parts.push(sal);
@@ -162,7 +164,7 @@ export function OffersWidget({
         </a>
         {total > 0 ? (
           <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${t.badge}`}>
-            {total} {isFr ? (total > 1 ? "postes" : "poste") : total > 1 ? "roles" : "role"}
+            {total} {isFr ? (total > 1 ? "métiers" : "métier") : total > 1 ? "roles" : "role"}
           </span>
         ) : null}
       </header>

@@ -1426,7 +1426,7 @@
   },
   {
     "source": "/en/case-studies/:path*",
-    "destination": "/fr/methodologie",
+    "destination": "/fr/cas-concrets",
     "statusCode": 301
   },
   {

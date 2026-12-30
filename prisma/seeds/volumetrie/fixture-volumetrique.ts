@@ -458,6 +458,23 @@ export async function purgerFixture(prisma: PrismaClient): Promise<void> {
   await prisma.offreSite.deleteMany({ where: { code: prefixe } });
 }
 
+/**
+ * Recalcule les statistiques de Postgres, une fois TOUT écrit.
+ *
+ * 🔴 Sans cet appel, Gate D rougissait par moments (60 ms au lieu de 7) sur des PR
+ * étrangères aux sessions. Les essais d'intégration qui précèdent écrivent puis
+ * effacent des inscriptions ; si l'autovacuum passe à ce moment-là, Postgres retient
+ * « `enrollments` : presque vide ». La mesure part 2 s après le semis, avant le
+ * passage suivant (toutes les 60 s) : il choisit alors une boucle imbriquée et relit
+ * le même regroupement pour chacune des 1 200 sessions.
+ *
+ * En production les statistiques suivent les données : c'est cet état-là qu'on mesure.
+ * Ne change ni la référence, ni la tolérance, ni le budget.
+ */
+async function rafraichirStatistiques(prisma: PrismaClient): Promise<void> {
+  await prisma.$executeRaw`ANALYZE`;
+}
+
 /** Écrit la fixture. Suppose les deux verrous déjà franchis par l'appelant. */
 export async function ecrireFixture(
   prisma: PrismaClient,
@@ -525,6 +542,7 @@ export async function ecrireFixture(
     (d) => prisma.dossierPayeur.createMany({ data: d, skipDuplicates: true }),
     f.dossiers.flatMap((d) => d.payeurs),
   );
+  await rafraichirStatistiques(prisma);
   return compte;
 }
 

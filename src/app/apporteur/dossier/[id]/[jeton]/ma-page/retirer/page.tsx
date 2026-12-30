@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
+import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { maPageV2Active } from "@/features/apporteurs-reseau/interrupteur-ma-page-v2";
 import {
@@ -16,6 +17,7 @@ import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 
 import { Coquille, EcranInvalide } from "../../Coquille";
 import { EspaceCadre } from "../../EspaceCadre";
+import { VueRetraitV10 } from "../../_v10/ma-page/VueRetraitV10";
 import { retirerMaPageAction } from "../actions-v2";
 import { TEXTES_MA_PAGE_V2 as T } from "../textes-v2";
 
@@ -74,6 +76,15 @@ export default async function RetirerMaPage({ params }: PageProps) {
         : R.texteProvisoire
       : R.texte;
   const demande = !provisoire && vue.etat !== "en_ligne";
+  if (espaceV10Pour(dossier.id))
+    return (
+      <VueRetraitV10
+        dossier={dossier}
+        jeton={jeton}
+        texte={texte}
+        confirmer={demande ? R.oui_demande : R.oui}
+      />
+    );
   return (
     <EspaceCadre
       actif="mapage"

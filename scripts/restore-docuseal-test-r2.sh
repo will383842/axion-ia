@@ -67,11 +67,18 @@ require_var BACKUP_ENCRYPTION_PASSPHRASE
 
 command -v sqlite3 >/dev/null || { echo "❌ sqlite3 absent" >&2; exit 1; }
 
+# shellcheck source=scripts/lib-dechiffrer-sauvegarde.sh
+source "$(dirname "$0")/lib-dechiffrer-sauvegarde.sh"
+
 WORK_DIR="$(mktemp -d -t axion-ia-docuseal-drill-XXXXXX)"
 trap 'rm -rf "${WORK_DIR}"' EXIT
 START_TS=$(date +%s)
 
 # ─── 1. Trouver la dernière archive ──────────────────────────────────────────
+if [ -n "${DRILL_ARCHIVE:-}" ]; then
+  archive_choisie_valide docuseal || { echo "❌ L'archive demandée n'est pas une archive docuseal/"; exit 1; }
+  CLE="${DRILL_ARCHIVE}"
+else
 echo "▶ Listing R2 docuseal/${BACKUP_TYPE}…"
 LATEST=$(s3 s3 ls "s3://${R2_BUCKET_NAME}/docuseal/${BACKUP_TYPE}/" \
   | awk '{print $4}' \
@@ -83,10 +90,12 @@ if [ -z "${LATEST}" ]; then
   notify_telegram "🔴 [DOCUSEAL-DRILL] Aucune sauvegarde ${BACKUP_TYPE} à tester"
   exit 1
 fi
-echo "  Archive ciblée : docuseal/${BACKUP_TYPE}/${LATEST}"
+CLE="docuseal/${BACKUP_TYPE}/${LATEST}"
+fi
+echo "  Archive ciblée : ${CLE}"
 
 # ─── 2. Télécharger ──────────────────────────────────────────────────────────
-s3 s3 cp "s3://${R2_BUCKET_NAME}/docuseal/${BACKUP_TYPE}/${LATEST}" "${WORK_DIR}/backup.enc"
+s3 s3 cp "s3://${R2_BUCKET_NAME}/${CLE}" "${WORK_DIR}/backup.enc"
 SIZE_MB=$(( $(stat -c%s "${WORK_DIR}/backup.enc" 2>/dev/null || stat -f%z "${WORK_DIR}/backup.enc") / 1024 / 1024 ))
 echo "  Téléchargé : ${SIZE_MB} MB"
 
@@ -109,11 +118,12 @@ echo "▶ Déchiffrement…"
 # On tente donc 100 000 (le cas réel), puis la valeur par défaut en repli, pour
 # rester compatible avec d'éventuelles archives plus anciennes encore sur R2.
 # La sauvegarde n'est déclarée en cause que si LES DEUX échouent.
+choisir_phrase_sauvegarde "${WORK_DIR}/backup.enc"
 decrypt_ok=""
 for iter_args in "-iter 100000" ""; do
   # shellcheck disable=SC2086
   if openssl enc -d -aes-256-cbc -pbkdf2 -salt ${iter_args} \
-    -pass "env:BACKUP_ENCRYPTION_PASSPHRASE" \
+    -pass "env:${PHRASE_SAUVEGARDE_VAR}" \
     -in "${WORK_DIR}/backup.enc" -out "${WORK_DIR}/backup.tar.gz" 2>"${WORK_DIR}/openssl.err"; then
     decrypt_ok="${iter_args:-défaut}"
     break

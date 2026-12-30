@@ -12,9 +12,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 
 import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
 import { refusActeEnEmprunt } from "@/features/apporteurs-reseau/emprunt/garde-acte";
+import { MESSAGE_ACTE_EMPRUNT } from "@/features/apporteurs-reseau/emprunt/message-signature";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature";
 import { getClientIp } from "@/lib/client-ip";
 import { prisma } from "@/lib/prisma";
@@ -24,6 +26,7 @@ import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupte
 import { ISSUE_ACCEPTEE, REGIME_GARDE } from "@/server/equipe/demandes/garde-repository";
 import { enregistrerClicGarde } from "@/server/equipe/demandes/garde-clic";
 
+import { adresseApresReussite, adresseRetourDemandes, type CodeGeste } from "./retour-geste";
 import { TEXTES_DEMANDES as T } from "./textes-demandes";
 
 export type ResultatRappelPersonne = { ok: true } | { ok: false; message: string };
@@ -208,13 +211,40 @@ export async function indiquerClicGardeAction(fd: FormData): Promise<ResultatRap
   }
 }
 
-/** Pour le formulaire de la page : même action, sans valeur rendue (la page se recharge). */
+/**
+ * Un refus n'est jamais muet : retour à la page avec son code. Un succès se voit dans la carte : retour à la page
+ * sans code, pour effacer le message d'un échec précédent.
+ */
+function direLeResultat(fd: FormData, r: ResultatRappelPersonne, defaut: CodeGeste): void {
+  if (r.ok) {
+    const propre = adresseApresReussite(
+      texte(fd, "id", 100),
+      texte(fd, "jeton", 100),
+      texte(fd, "demandeId", 40),
+    );
+    if (propre) redirect(propre);
+    return;
+  }
+  const code =
+    r.message === T.nonDisponible
+      ? "geste_indisponible"
+      : r.message === MESSAGE_ACTE_EMPRUNT
+        ? "geste_emprunt"
+        : defaut;
+  const adresse = adresseRetourDemandes(texte(fd, "id", 100), texte(fd, "jeton", 100), {
+    code,
+    demandeId: texte(fd, "demandeId", 40),
+  });
+  if (adresse) redirect(adresse);
+}
+
+/** Pour le formulaire de la page : même action, sans valeur rendue. */
 export async function formulaireRappelPersonne(fd: FormData): Promise<void> {
-  await indiquerRappelPersonneAction(fd);
+  direLeResultat(fd, await indiquerRappelPersonneAction(fd), "geste_refuse");
 }
 
 export async function formulaireEssaiPersonne(fd: FormData): Promise<void> {
-  await indiquerEssaiPersonneAction(fd);
+  direLeResultat(fd, await indiquerEssaiPersonneAction(fd), "essai_refuse");
 }
 
 export async function formulaireClicGarde(fd: FormData): Promise<void> {

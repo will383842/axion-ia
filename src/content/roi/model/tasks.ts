@@ -380,7 +380,7 @@ export const AUTOMATABLE_TASKS: readonly AutomatableTask[] = [
   {
     id: "candidature_tri",
     fn: "rh",
-    labelFr: "Trier une candidature",
+    labelFr: "Lire et résumer une candidature",
     volumeKey: "candidatures_recues_mois",
     minutesPerUnit: 8,
     automationRate: 0.7,

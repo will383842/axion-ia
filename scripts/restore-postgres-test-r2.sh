@@ -97,12 +97,21 @@ require_var R2_ENDPOINT
 require_var R2_BUCKET_NAME
 require_var BACKUP_ENCRYPTION_PASSPHRASE
 
+# shellcheck source=scripts/lib-dechiffrer-sauvegarde.sh
+source "$(dirname "$0")/lib-dechiffrer-sauvegarde.sh"
+
 WORK_DIR="$(mktemp -d -t axion-ia-restore-test-XXXXXX)"
 trap 'rm -rf "$WORK_DIR"' EXIT
 
 # ─── 1. Lister les backups daily disponibles ─────────────────────────────────
 
-echo "▶ Listing R2 daily backups…"
+if [ -n "${DRILL_ARCHIVE:-}" ]; then
+  archive_choisie_valide postgres || { echo "❌ L'archive demandée n'est pas une archive postgres/"; exit 1; }
+  REMOTE_PATH="${DRILL_ARCHIVE}"
+  # Journaux publics : le dossier seulement, jamais le nom du fichier.
+  echo "  Backup ciblé : l'archive choisie à la main dans ${REMOTE_PATH%/*}/"
+else
+  echo "▶ Listing R2 daily backups…"
 LATEST_KEY=$(s3 s3 ls "s3://${R2_BUCKET_NAME}/postgres/daily/" \
   | awk '{print $4}' \
   | grep -E '^axion-ia-pg-daily-.*\.dump\.gz\.enc$' \
@@ -117,6 +126,7 @@ fi
 
 REMOTE_PATH="postgres/daily/${LATEST_KEY}"
 echo "  Backup ciblé : le quotidien du $(printf '%s' "${LATEST_KEY}" | sed -nE 's/^axion-ia-pg-daily-([0-9]{8}-[0-9]{6})-.*$/\1/p') UTC"
+fi
 
 # ─── 2. Télécharger ──────────────────────────────────────────────────────────
 
@@ -135,8 +145,9 @@ echo "  Téléchargé : ${SIZE_MB} MB en ${DL_DURATION}s"
 # ─── 3. Decrypt + decompress ─────────────────────────────────────────────────
 
 echo "▶ Decrypt + decompress…"
+choisir_phrase_sauvegarde "${WORK_DIR}/backup.enc"
 openssl enc -d -aes-256-cbc -pbkdf2 -salt \
-  -pass "env:BACKUP_ENCRYPTION_PASSPHRASE" \
+  -pass "env:${PHRASE_SAUVEGARDE_VAR}" \
   -in "${WORK_DIR}/backup.enc" -out "${WORK_DIR}/backup.dump.gz"
 gunzip "${WORK_DIR}/backup.dump.gz" 2>/dev/null || {
   echo "❌ Décompression en échec : sauvegarde illisible"

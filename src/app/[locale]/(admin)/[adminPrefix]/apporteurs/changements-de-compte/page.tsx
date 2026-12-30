@@ -19,6 +19,8 @@ import {
 } from "@/features/apporteurs-reseau/requetes-changements-iban";
 import { gardePage } from "@/server/auth/garde-page";
 import { ComptesBancairesV10 } from "@/components/admin/apporteurs/v10/argent/ComptesBancairesV10";
+import { ComptesDessin } from "./_dessin/ComptesDessin";
+import { consoleDessinActif } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-dessin";
 import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
 
 export const metadata: Metadata = { title: "Changements de compte bancaire | Axion-IA.com Admin" };
@@ -45,6 +47,8 @@ export default async function ChangementsDeComptePage({
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
   const etat = etatConsole();
   const lignes = await listerDemandesConsole();
+  if (consoleDessinActif())
+    return <ComptesDessin adminPrefix={adminPrefix} lignes={lignes} etat={etat} />;
   if (consoleV10Active())
     return <ComptesBancairesV10 adminPrefix={adminPrefix} lignes={lignes} etat={etat} />;
   const base = `/fr/${adminPrefix}/apporteurs/changements-de-compte`;

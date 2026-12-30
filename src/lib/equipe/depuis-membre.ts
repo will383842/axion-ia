@@ -450,7 +450,8 @@ export function ficheDepuisMembre(m: MembrePublic, options: OptionsFiche = {}): 
     categorie: categoriePublique(m.category),
     prenom: m.firstName,
     estDirigeantPrincipal: false,
-    accord: v2 ? accordDe(m) : "n",
+    // Le choix vaut quel que soit le questionnaire ; sans réponse, `accordDe` rend « n ».
+    accord: m.category === "apporteur" ? accordDe(m) : "n",
     // Un collaborateur (« apporteur ») n'a JAMAIS d'intitulé libre en public : on dit « collaboratrice /
     // collaborateur d'Axion-IA.com » (`libelleRole`, `jobTitleV2`), jamais ce que la personne a saisi.
     fonction:

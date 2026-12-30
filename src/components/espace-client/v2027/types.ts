@@ -38,6 +38,13 @@ export interface CadreEspace {
   readonly aSigner?: number;
   /** Emplacement : bouton « Quitter » de l'en-tête (lot L4). */
   readonly quitter?: ReactNode;
+  /**
+   * « Mes prestations » dans la barre latérale. Rempli SEULEMENT par la page qui lit déjà cette liste (l'accueil) :
+   * ailleurs la section n'existe pas, pour n'ajouter aucune requête.
+   */
+  readonly prestations?: ReadonlyArray<
+    Pick<PrestationResumee, "cle" | "href" | "libelle" | "type">
+  >;
 }
 
 export interface Lien {
@@ -46,7 +53,7 @@ export interface Lien {
   readonly picto?: NomPicto;
 }
 
-export type StatutPrestation = "a_faire" | "en_cours" | "terminee";
+export type StatutPrestation = "a_faire" | "a_venir" | "en_cours" | "terminee";
 
 export type TypePrestation =
   | "journee_ia"
@@ -74,7 +81,7 @@ export interface PrestationResumee {
 export type FamilleDocument = "devis" | "conventions" | "factures" | "attestations" | "livrables";
 
 export type EtatDocument =
-  "a_signer" | "signe" | "signee" | "a_regler" | "reglee" | "nouveau" | "facture_opco";
+  "a_signer" | "signe" | "signee" | "a_regler" | "reglee" | "nouveau" | "facture_opco" | "refuse";
 
 export interface DocumentClient {
   readonly cle: string;

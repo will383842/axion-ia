@@ -1,6 +1,9 @@
 // DS-11 (E-08, E-09, E-10) : « Pour mes clients », fiches et carte de visite, nouveau design. Serveur
 // seulement. Les fiches viennent du catalogue (audience « client »), les liens PDF sont ceux de l'ancienne vue,
 // la carte n'a jamais de photo, et rien ne se « commande » en ligne. Données fictives.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
@@ -68,10 +71,10 @@ describe("E-08 : les fiches", () => {
     }
   });
 
-  it("les liens PDF (bureau et imprimeur) sont ceux de l'ancienne vue", async () => {
+  it("les liens PDF montrés sont ceux de l'ancienne vue, sans les fiches remplacées par les flyers", async () => {
     const liens = (h: string) =>
       new Set(
-        [...h.matchAll(/href="([^"]*\/supports\/fiche\/[^"]+\/pdf[^"]*)"/g)].map((m) => m[1]),
+        [...h.matchAll(/href="([^"]*\/supports\/fiche\/[^"]+\/pdf[^"]*)"/g)].map((m) => m[1]!),
       );
     for (const afficheJourneeIa of [false, true]) {
       const v10 = liens(await rendre({ afficheJourneeIa }));
@@ -80,8 +83,11 @@ describe("E-08 : les fiches", () => {
           <VueMesSupports ctx={apporteur} q="" carte={null} afficheJourneeIa={afficheJourneeIa} />,
         ),
       );
-      expect([...v10].some((l) => l!.endsWith("?sortie=imprimeur"))).toBe(true);
-      expect(v10).toEqual(ancienne);
+      const gardees = CATALOGUE_FICHES.filter(
+        (f) => f.audience === "apporteur" || (afficheJourneeIa && f.cle === "journee-ia"),
+      ).map((f) => `/fiche/${f.cle}/`);
+      expect(v10).toEqual(new Set([...ancienne].filter((l) => gardees.some((g) => l.includes(g)))));
+      expect([...v10].some((l) => l.endsWith("?sortie=imprimeur"))).toBe(afficheJourneeIa);
     }
   });
 
@@ -92,19 +98,19 @@ describe("E-08 : les fiches", () => {
     const guide = /<div id="commander-mes-fiches"[\s\S]*?<\/ol>/.exec(html)![0];
     expect([...guide.matchAll(/<li/g)]).toHaveLength(5);
     expect(texte(guide)).toContain("recto-verso");
-    expect(texte(await rendre())).not.toContain("La fiche La Journée IA");
+    expect(texte(await rendre())).not.toContain("La Journée IA");
   });
 
-  it("chaque fiche a un aperçu SVG déclaré width/height, jamais plus large que la carte", async () => {
-    const html = await rendre();
-    const apercus = [...html.matchAll(/<svg[^>]*data-apercu-fiche[^>]*>/g)].map((m) => m[0]);
-    expect(apercus.length).toBeGreaterThan(1);
-    for (const a of apercus) {
-      expect(a).toMatch(/width="\d+"/);
-      expect(a).toMatch(/height="\d+"/);
-      expect(a).toContain("max-w-full");
+  it("chaque fiche montre sa vraie vignette, width/height déclarés, jamais plus large que la carte", async () => {
+    const html = await rendre({ afficheJourneeIa: true });
+    const vignettes = [...html.matchAll(/<img[^>]*data-miniature[^>]*>/g)].map((m) => m[0]);
+    expect(vignettes.length).toBeGreaterThan(1);
+    for (const v of vignettes) {
+      expect(v).toMatch(/src="\/images\/apporteurs\/supports\/miniatures\/[a-z-]+\.webp"/);
+      expect(v).toMatch(/width="\d+"/);
+      expect(v).toMatch(/height="\d+"/);
+      expect(v).toContain("max-w-full");
     }
-    expect(html).not.toMatch(/<img[^>]*data-apercu-fiche/);
   });
 
   it("une famille = un jeton --color-pep-*, aucune couleur en dur", async () => {
@@ -138,10 +144,10 @@ describe("E-08 : les fiches", () => {
     expect(texte(html)).not.toMatch(/Présentations|Bientôt/);
   });
 
-  it("« Bien imprimer » est présent, le papier suit le format de la fiche (A4 ou A5)", async () => {
+  it("« Bien imprimer » est présent, en A4, avec le nom du lien de cet écran", async () => {
     const t = texte(await rendre());
     expect(t).toContain("Bien imprimer");
-    expect(t).toContain("A5 pour une fiche A5");
+    expect(t).toContain("imprimez-le en A4, à la taille réelle");
     expect(t).toContain("Ouvrir le PDF");
     expect(t).not.toContain("Papier A4 blanc");
     expect(t).not.toContain("Télécharger le PDF");
@@ -207,16 +213,16 @@ describe("E-10 : la carte de visite", () => {
       );
   });
 
-  it("aucune photo : la seule image est le QR code en `data:`", async () => {
-    const html = await rendre();
+  it("aucune photo sur la carte : la seule image est le QR code en `data:`", async () => {
+    const html = /<section id="ma-carte"[\s\S]*<\/figure>/.exec(await rendre())![0];
     const images = [...html.matchAll(/<img[^>]*>/g)].map((m) => m[0]);
     expect(images.length).toBeGreaterThan(0);
     // Le QR en `data:` ; le logo de la marque (fichier SVG du site, ajouté par main) n'est pas une photo.
     for (const i of images)
       expect(i).toMatch(
-        /src="(data:image\/svg\+xml;base64,|\/images\/axion-ia-logo-vectoriel-couleur\.svg")/,
+        /src="(data:image\/svg\+xml;base64,|\/images\/axion-ia-logo-vectoriel-couleur\.svg"|\/images\/apporteurs\/supports\/miniatures\/)/,
       );
-    expect(html).not.toMatch(/<img[^>]*(?:photo|\.jpe?g|\.png|\.webp)/i);
+    expect(html).not.toMatch(/<img(?![^>]*miniatures)[^>]*(?:photo|\.jpe?g|\.png|\.webp)/i);
   });
 
   it("recto et verso côte à côte dès 768 px (md), empilés dessous", async () => {
@@ -256,6 +262,34 @@ describe("vue administrateur : lecture seule", () => {
     expect(html).not.toMatch(/\/supports\/fiche\/[^"]+\/pdf/);
     expect(html).not.toContain("jeton");
     expect(html).toContain("data-lien-inerte");
+  });
+});
+
+describe("onglets sans JavaScript", () => {
+  it("quatre onglets vers les ancres ; chaque ancre est dans son panneau", async () => {
+    const html = await rendre();
+    const nav = /<nav [\s\S]*?<\/nav>/.exec(html)![0];
+    expect([...nav.matchAll(/href="(#[^"]+)"/g)].map((m) => m[1])).toEqual([
+      "#fiches",
+      "#ma-carte",
+      "#pour-moi",
+      "#bien-imprimer",
+    ]);
+    for (const p of ["fiches", "carte", "moi", "imprimer"])
+      expect(html).toContain(`data-onglet="${p}"`);
+    expect(html).toContain("data-onglets");
+    expect(html).toContain('action="#ma-carte"');
+  });
+  it("le kit a son propre panneau, et chaque onglet a sa règle d'onglet ouvert", async () => {
+    const html = await rendre({ kitReseaux: true });
+    expect(html).toMatch(/<div data-onglet="kit"><section id="kit-reseaux"/);
+    const css = readFileSync(join(process.cwd(), "src/app/apporteur/espace-apporteur.css"), "utf8");
+    const nav = /<nav [\s\S]*?<\/nav>/.exec(html)![0];
+    for (const [, ancre] of nav.matchAll(/href="(#[^"]+)"/g))
+      expect(css, ancre).toContain(`.sb-onglet[href="${ancre}"]`);
+  });
+  it("pendant une recherche : pas d'onglets, tout est montré", async () => {
+    expect(await rendre({ q: "virement" })).not.toContain("data-onglets");
   });
 });
 

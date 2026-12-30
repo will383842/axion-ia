@@ -201,7 +201,7 @@ describe("pages rendues", () => {
     const maquette = norm("Un échange, en visio ou par téléphone, gratuit et sans engagement.");
     for (const { nom, html } of toutes)
       expect(norm(texteDe(html)), nom).toContain(
-        html.includes('class="nuit"') ? maquette : attendu,
+        html.includes('class="p27-nuit"') ? maquette : attendu,
       );
   });
 

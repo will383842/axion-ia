@@ -125,6 +125,16 @@ describe("approveReviewEnForcant (C52)", () => {
     },
   );
 
+  it.each([
+    ["en pause", { status: "paused", archivedAt: null }],
+    ["annulée", { status: "cancelled", archivedAt: null }],
+    ["archivée", { status: "running", archivedAt: new Date() }],
+  ])("reste possible quand la campagne est %s", async (_n, campaign) => {
+    reviewFindUnique.mockResolvedValue({ ...fiche(), job: { ...fiche().job, campaign } });
+    expect(await approveReviewEnForcant("rev-1", MOTIF)).toEqual({ ok: true });
+    expect(queueAdd).toHaveBeenCalledTimes(1);
+  });
+
   it("n'exige pas la note qualité : aucune condition de seuil dans l'écriture", async () => {
     await approveReviewEnForcant("rev-1", MOTIF);
     const where = (reviewUpdateMany.mock.calls[0]![0] as { where: { job: object } }).where;

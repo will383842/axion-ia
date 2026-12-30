@@ -28,7 +28,7 @@ const PAGES_ECRITES_EN_DUR: ReadonlyArray<{ page: string; title: string; descrip
     page: "/fr/carrieres",
     title: "Emploi IA : nos offres ouvertes · Axion-IA",
     description:
-      "Axion-IA, entreprise française de l’IA, recrute. Voyez les postes ouverts et postulez sur le site, ou envoyez une candidature spontanée.",
+      "Axion-IA.com recrute. Voyez nos métiers et rejoignez notre vivier de candidatures, ou postulez aux missions ouvertes aux indépendants.",
   },
   {
     page: "/fr/audit/cible",

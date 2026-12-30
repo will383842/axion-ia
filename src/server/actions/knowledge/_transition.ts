@@ -168,7 +168,7 @@ export async function executeTransition(input: TransitionInput): Promise<Transit
     const willBePublished = input.toStatus === "published";
     const willBeDeprecated = input.toStatus === "deprecated";
     if (willBePublished || willBeDeprecated || wasPublished) {
-      await revalidatePublicKbRoutes(entry.type);
+      await revalidatePublicKbRoutes(entry.type, entry.translations);
 
       // Audit indexation 2026-05-15 P0-4 — KB V4 lifecycle ping IndexNow + Google
       // Indexing pour chaque traduction publique (FR canonique + EN miroir si

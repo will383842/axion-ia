@@ -4,10 +4,10 @@
   "description": "La définition en mots courants : ce que fait un apporteur d'affaires, ce qu'il ne fait pas et les mots voisins à ne pas confondre.",
   "h1": "Qu'est-ce qu'un apporteur d'affaires ?",
   "h1Accent": "apporteur",
-  "accroche": "Le terme paraît flou et beaucoup n'osent pas se lancer : il s'agit simplement d'ouvrir une porte à quelqu'un.",
+  "accroche": "Vous présentez deux personnes. Une belle histoire peut commencer.",
   "reponse": "C'est une personne indépendante qui signale à une société un acheteur possible pour ses services. Elle ouvre la porte, et la société mène seule la discussion, la signature et la facturation.",
   "fil": "La définition",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "porte",
     "mots": ["Signaler", "Laisser conclure"],
@@ -277,14 +277,14 @@
   "vitrine": {
     "intertitre": "À quoi ressemble ce rôle en pratique ?",
     "accent": "en pratique",
-    "espace": "Voici la définition en action : un espace pour déclarer un établissement, puis suivre son avancement et la commission correspondante.",
-    "pageWeb": "La page web à votre nom explique à un interlocuteur que vous l'introduisez, tandis que la société conclut et facture.",
+    "espace": "La théorie devient visible dans votre espace personnel : chaque entreprise présentée y figure, et vous voyez à quelle étape se trouve son dossier.",
+    "pageWeb": "En clair, votre page web porte votre prénom et dit que vous ouvrez la porte : le dirigeant peut vous écrire avant de la franchir.",
     "carte": "Sur la carte à imprimer, votre nom accompagne celui d'Axion-IA.com, et le code QR mène vers votre présentation."
   },
   "premierClient": {
     "intertitre": "Comment un apporteur trouve-t-il un client ?",
     "accent": "trouve-t-il",
-    "connaissances": "Il parle à un dirigeant qu'il connaît et lui remet un flyer. Si le dirigeant est intéressé, l'apporteur le présente à Axion-IA.com.",
+    "connaissances": "Au club de sport, la directrice d'une société de maintenance parle de ses rendez-vous oubliés. Voilà un apport possible : un flyer, quelques mots, et vous écoutez.",
     "visites": "Il peut aussi pousser la porte d'entreprises qu'il ne connaît pas encore, se présenter simplement et laisser un document clair."
   },
   "questionsIntertitre": "Que veut-on souvent savoir sur ce terme ?",
@@ -412,7 +412,7 @@
   "appel": {
     "intertitre": "Ce rôle ressemble-t-il à ce que vous faites déjà ?",
     "accent": "déjà",
-    "texte": "Prenez rendez-vous pour confronter cette définition à votre situation."
+    "texte": "Voyons en rendez-vous si ce mot vous ressemble. Nous ferons connaissance et vous vérifierez votre statut auprès d'un organisme officiel ou d'un professionnel."
   },
   "avantages": [],
   "droit": [
@@ -445,5 +445,12 @@
     "intertitre": "Le rôle ouvre-t-il droit à une prime ?",
     "accent": "prime",
     "texte": "Oui : au-delà de la commission, un challenge peut attribuer une prime à ceux dont les clients ont réglé la facture de leur Journée IA. Règles et échéances figurent dans l'espace apporteur ; y participer relève de chacun."
+  },
+  "ambiance": {
+    "intertitre": "Au fond, c'est quoi entre nous ?",
+    "accent": "nous",
+    "parler": "La définition reste floue pour vous ? Demandez-nous des exemples concrets, nous les expliquons avec des mots de tous les jours.",
+    "avancer": "Votre ancienne collègue dirige une société de maintenance et cherche à souffler sur ses relances. Avec son accord, vous nous donnez son nom et nous prenons la suite.",
+    "simples": "Ni vitrine à tenir, ni discours appris par cœur. Une personne curieuse et honnête a déjà tout pour comprendre ce rôle."
   }
 }

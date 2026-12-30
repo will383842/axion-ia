@@ -387,6 +387,8 @@ export async function CoverageListV2({
             rows={rows}
             getRowId={(r) => r.id}
             caption="Liste des campagnes de couverture"
+            // Le libellé caché « Actions » reste dans le cadre qui défile (mobile).
+            className="relative"
             rowAction={(r) => (
               <div className="flex items-center gap-[var(--space-admin-2)]">
                 {r.archivedAt ? (

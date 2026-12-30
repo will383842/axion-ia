@@ -856,7 +856,7 @@ export function CampaignWizardV2({
                   </label>
                   <WeightEditor
                     ariaLabel="Pondération par taille d'entreprise"
-                    options={WIZARD_COMPANY_SIZES}
+                    options={WIZARD_COMPANY_SIZES.filter((o) => o.value !== "ETI")}
                     value={state.audienceSizeWeights}
                     onChange={(next) => update("audienceSizeWeights", next)}
                     inactiveHint="Inactif → audience par défaut."
@@ -1109,7 +1109,7 @@ export function CampaignWizardV2({
           {confirmation ? (
             <div className="mt-[var(--space-admin-5,12px)]">
               <p role="alert" className="font-semibold">
-                Cette dépense peut dépasser le budget restant.
+                {confirmation.titre ?? "Cette dépense peut dépasser le budget restant."}
               </p>
               <ul>
                 {confirmation.phrases.map((p) => (

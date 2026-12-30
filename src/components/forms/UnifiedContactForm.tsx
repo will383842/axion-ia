@@ -955,7 +955,7 @@ function UnifiedContactFormBody({
           </p>
 
           {errors.type ? (
-            <p role="alert" className="text-error text-xs">
+            <p role="alert" className="text-error text-[16px]">
               {errors.type.message ?? t.typeRequired}
             </p>
           ) : null}
@@ -982,7 +982,7 @@ function UnifiedContactFormBody({
             <option value="monsieur">{t.monsieur}</option>
           </select>
           {errors.civilite ? (
-            <p id="unified-civilite-err" role="alert" className="text-error text-xs">
+            <p id="unified-civilite-err" role="alert" className="text-error text-[16px]">
               {errors.civilite.message}
             </p>
           ) : null}
@@ -1005,7 +1005,7 @@ function UnifiedContactFormBody({
             aria-describedby={errors.prenom ? "unified-prenom-err" : undefined}
           />
           {errors.prenom ? (
-            <p id="unified-prenom-err" role="alert" className="text-error text-xs">
+            <p id="unified-prenom-err" role="alert" className="text-error text-[16px]">
               {errors.prenom.message}
             </p>
           ) : null}
@@ -1028,7 +1028,7 @@ function UnifiedContactFormBody({
             aria-describedby={errors.nomFamille ? "unified-nom-famille-err" : undefined}
           />
           {errors.nomFamille ? (
-            <p id="unified-nom-famille-err" role="alert" className="text-error text-xs">
+            <p id="unified-nom-famille-err" role="alert" className="text-error text-[16px]">
               {errors.nomFamille.message}
             </p>
           ) : null}
@@ -1058,7 +1058,7 @@ function UnifiedContactFormBody({
             aria-describedby={errors.email ? "unified-email-err" : undefined}
           />
           {errors.email ? (
-            <p id="unified-email-err" role="alert" className="text-error text-xs">
+            <p id="unified-email-err" role="alert" className="text-error text-[16px]">
               {errors.email.message}
             </p>
           ) : null}
@@ -1103,7 +1103,7 @@ function UnifiedContactFormBody({
             }
           />
           {errors.telephone ? (
-            <p id="unified-tel-err" role="alert" className="text-error text-xs">
+            <p id="unified-tel-err" role="alert" className="text-error text-[16px]">
               {errors.telephone.message}
             </p>
           ) : (
@@ -1131,7 +1131,7 @@ function UnifiedContactFormBody({
             aria-describedby={errors.ville ? "unified-ville-err" : undefined}
           />
           {errors.ville ? (
-            <p id="unified-ville-err" role="alert" className="text-error text-xs">
+            <p id="unified-ville-err" role="alert" className="text-error text-[16px]">
               {errors.ville.message}
             </p>
           ) : null}
@@ -1190,7 +1190,7 @@ function UnifiedContactFormBody({
           aria-describedby={errors.message ? "unified-msg-err" : undefined}
         />
         {errors.message ? (
-          <p id="unified-msg-err" role="alert" className="text-error text-xs">
+          <p id="unified-msg-err" role="alert" className="text-error text-[16px]">
             {errors.message.message}
           </p>
         ) : null}
@@ -1272,7 +1272,7 @@ function UnifiedContactFormBody({
           </ul>
         ) : null}
         {erreurPieces ? (
-          <p id="unified-pieces-err" role="alert" className="text-error text-xs">
+          <p id="unified-pieces-err" role="alert" className="text-error text-[16px]">
             {erreurPieces}
           </p>
         ) : null}
@@ -1388,7 +1388,7 @@ function UnifiedContactFormBody({
         </Label>
       </div>
       {errors.consent ? (
-        <p role="alert" className="text-error text-xs">
+        <p role="alert" className="text-error text-[16px]">
           {errors.consent.message}
         </p>
       ) : null}

@@ -334,14 +334,7 @@ export async function CorpsBlogPage2027({ page }: { page: number }) {
           </div>
         </section>
 
-        <NuitB
-          depuis="blog"
-          titre={
-            <>
-              De la lecture à <em className="acc">vos marges</em>
-            </>
-          }
-        />
+        <NuitB depuis="blog" titre={{ avant: "De la lecture à ", accent: "vos marges" }} />
       </div>
     </CadrePage2027>
   );

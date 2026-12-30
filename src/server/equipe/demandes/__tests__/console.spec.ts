@@ -138,7 +138,15 @@ describe("pastille #12 [E3]", () => {
 
 describe("lecture de la liste [E3]", () => {
   const maintenant = paris("2026-12-08T20:00");
-  function db(opts: { occupant?: boolean; rappelPar?: string; admins?: boolean } = {}) {
+  function db(
+    opts: {
+      occupant?: boolean;
+      rappelPar?: string;
+      admins?: boolean;
+      issue?: string;
+      rappelPersonneAt?: Date;
+    } = {},
+  ) {
     return {
       teamMemberDemande: {
         findMany: async (a: { where?: { calendlyEventId?: unknown } }) =>
@@ -159,7 +167,8 @@ describe("lecture de la liste [E3]", () => {
                   calendlyEventId: null,
                   presentationId: null,
                   declareeAt: null,
-                  issue: "en_cours",
+                  issue: opts.issue ?? "en_cours",
+                  rappelPersonneAt: opts.rappelPersonneAt ?? null,
                   creeAt: paris("2026-12-08T10:00"),
                 },
               ],
@@ -255,6 +264,12 @@ describe("lecture de la liste [E3]", () => {
     const json = JSON.stringify(r);
     expect(json).not.toMatch(/"(moyenne|taux|rang|delaiCollaborateur)"/);
     expect(json).not.toContain("Jullin");
+  });
+  it("close ou déjà appelée par la personne : plus d'étiquette « non rappelée », comme le menu", async () => {
+    for (const opts of [{ issue: "sans_suite" }, { rappelPersonneAt: maintenant }]) {
+      const r = await lireDemandesPages({}, maintenant, db(opts));
+      expect(r.lignes.find((l) => l.origine === "Demande écrite")?.pastille).toBe(false);
+    }
   });
   it("affiche le nom de l'administrateur qui a noté le rappel", async () => {
     const r = await lireDemandesPages({}, maintenant, db({ rappelPar: "adm-uuid", admins: true }));

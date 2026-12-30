@@ -23,6 +23,7 @@
  * Tous les appels génèrent un ActivityLog `gdpr.erase.<table>` (forensique).
  */
 
+import { SUJET_EFFACE } from "@/features/apporteurs-reseau/retours/modele";
 import { peutEtreLaMeme } from "@/features/apporteurs-reseau/carnet/meme-personne";
 import {
   viderOriginesVentes,
@@ -170,6 +171,22 @@ export async function eraseSubmissionsForEmail(email: string): Promise<EraseSubm
       { submissionId: { in: fiches.map((f) => f.id) } },
       { submissionId: null, presenteId: null },
     );
+  }
+  // Fiche « candidat » au CRM (ADR 0051 § m) : la clé et le lien sont coupés ; la ligne reste, et
+  // le passage suivant du worker clôt la fiche (nom vidé) si le CRM l'a reçue.
+  try {
+    await prisma.crmReseauCandidatSynchro.updateMany({
+      where: {
+        OR: [
+          ...(lookupHash ? [{ clePersonne: lookupHash }] : []),
+          { submissionId: { in: fiches.map((f) => f.id) } },
+        ],
+      },
+      data: { clePersonne: null, submissionId: null },
+    });
+  } catch (e) {
+    // Table pas encore migrée (fenêtre app/worker) : rien à couper.
+    if ((e as { code?: unknown } | null)?.code !== "P2021") throw e;
   }
   const result = await prisma.submission.updateMany({
     where: ouFiche,
@@ -403,13 +420,19 @@ export interface EraseSignatureTokensResult {
 export async function eraseSignatureTokensForEmail(
   email: string,
 ): Promise<EraseSignatureTokensResult> {
+  const cible = email.trim().toLowerCase();
+  if (cible === "") return { revoques: 0, pseudonymises: 0 };
+  // Le seul émetteur (`creerTokenDocument`) écrit l'adresse élaguée et en minuscules : égalité
+  // exacte sur ces formes, jamais `mode: "insensitive"` (ILIKE, `_` et `%` non échappés).
+  const formes = [...new Set([email, cible])];
+
   const revocation = await prisma.documentSignatureToken.updateMany({
-    where: { signataireEmail: email, revokedAt: null, usedAt: null },
+    where: { signataireEmail: { in: formes }, revokedAt: null, usedAt: null },
     data: { revokedAt: new Date(), revokedMotif: "Effacement RGPD (art. 17)" },
   });
 
   const pseudonymisation = await prisma.documentSignatureToken.updateMany({
-    where: { signataireEmail: email },
+    where: { signataireEmail: { in: formes } },
     data: {
       signataireEmail: `erased:${hashEmail(email)}@erased.local`,
       destinataireEmailSha256: null,
@@ -1377,8 +1400,20 @@ export async function eraseCoachingSignaturesForEmail(
 ): Promise<EraseCoachingSignaturesResult> {
   const hashedEmail = `erased:${hashEmail(email)}@erased.local`;
 
+  // Ici l'adresse était écrite telle que saisie sur la fiche. `contains` ne fait que présélectionner
+  // (ILIKE : `_` et `%` y sont des jokers) ; l'égalité se décide dans le code, l'écriture par id.
+  const cible = email.trim().toLowerCase();
+  if (cible === "") return { anonymises: 0 };
+  const candidats = await prisma.coachingSeanceSignature.findMany({
+    where: { signataireEmail: { contains: cible, mode: "insensitive" } },
+    select: { id: true, signataireEmail: true },
+  });
+  const ids = candidats
+    .filter((c) => c.signataireEmail?.trim().toLowerCase() === cible)
+    .map((c) => c.id);
+
   const maj = await prisma.coachingSeanceSignature.updateMany({
-    where: { signataireEmail: email },
+    where: { id: { in: ids } },
     data: { signataireEmail: hashedEmail, signataireNom: "Personne effacée" },
   });
 
@@ -3220,6 +3255,11 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
       "acceptation d'un règlement : preuve gardée avec la prime (art. L.123-22 du code de commerce), sans nom ni adresse ; l'empreinte d'adresse IP est vidée et datée.",
   },
   {
+    modele: "ChallengeMandatFacture",
+    motif:
+      "accord pour faire la facture d'une prime : preuve gardée avec la pièce comptable (art. L.123-22 du code de commerce), sans nom ni adresse ; l'empreinte d'adresse IP est vidée et datée.",
+  },
+  {
     modele: "PresentationContact",
     motif:
       "lien « présenté par » : la ligne est gardée, sans coordonnée ; à l'effacement d'une des deux personnes son identifiant est vidé et le lien est coupé (couperPresentations).",
@@ -4458,6 +4498,24 @@ export async function eraseReseauApporteurForEmail(
   await prisma.apporteurMessageRecu.deleteMany({
     where: { OR: [{ apporteurId: a.id }, { fromEmailHash: empreinte }] },
   });
+  // Retours (suggestion, difficulté, retour client) : « on ne purge pas les personnes ». Le texte, le sujet et
+  // le résumé sont vidés et la ligne datée ; le type, l'état et les dates restent, sans nom.
+  // Table pas encore migrée (fenêtre app/worker) : rien à vider.
+  try {
+    await prisma.apporteurRetour.updateMany({
+      where: { apporteurId: a.id },
+      data: {
+        texteChiffre: "",
+        sujet: SUJET_EFFACE,
+        resumeApporteur: null,
+        visibleApporteur: false,
+        messageRecuId: null,
+        majAt: new Date(),
+      },
+    });
+  } catch (err) {
+    if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
+  }
   // Appels de relance « À appeler » : « on ne purge pas les personnes ». Les notes (texte libre) et le nom
   // de l'auteur sont neutralisés ; la ligne (date, décision, joint ou non) reste, sans donnée personnelle.
   // Table pas encore migrée (fenêtre app/worker) : rien à neutraliser.
@@ -4494,6 +4552,15 @@ export async function eraseReseauApporteurForEmail(
   // une fois (`ipVideeLe: null` : la date du premier effacement ne se réécrit jamais).
   try {
     await prisma.challengeAcceptation.updateMany({
+      where: { apporteurId: a.id, ipVideeLe: null },
+      data: { ipHash: null, ipVideeLe: new Date() },
+    });
+  } catch (err) {
+    if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
+  }
+  // Accord pour faire la facture d'une prime : la preuve est gardée, seule l'empreinte d'adresse IP est vidée.
+  try {
+    await prisma.challengeMandatFacture.updateMany({
       where: { apporteurId: a.id, ipVideeLe: null },
       data: { ipHash: null, ipVideeLe: new Date() },
     });

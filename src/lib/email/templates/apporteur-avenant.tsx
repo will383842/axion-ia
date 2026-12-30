@@ -213,7 +213,8 @@ export const ApporteurAvenantProposeEmail = (props: Props) => (
 export const ApporteurAvenantRelanceEmail = (props: Props) => <Proposition {...props} relance />;
 
 /**
- * Paragraphe de la copie de l'avenant : le texte signé est rendu tel quel (preuve). Une empreinte de
+ * Paragraphe de la copie de l'avenant : tous les MOTS du texte signé, dans l'ordre ; seuls les signes de
+ * mise en forme (« ## », « ** », « - », « | ») deviennent des titres, du gras, des puces. Une empreinte de
  * 64 caractères n'a pas de point de coupure : sans ces règles, la page débordait à 375 et à 600 px.
  */
 const PARAGRAPHE_COPIE = {
@@ -243,6 +244,56 @@ function avecPointsDeCoupure(paragraphe: string): ReactNode {
   );
 }
 
+const TITRE_COPIE = { ...PARAGRAPHE_COPIE, fontWeight: 700 } as const;
+
+/** Une ligne de la copie : gras et accents graves lus, jamais montrés. */
+function enLigne(ligne: string): ReactNode {
+  return ligne
+    .replace(/`/g, "")
+    .split(/\*\*(.+?)\*\*/)
+    .map((m, i) =>
+      i % 2 === 1 ? (
+        <strong key={i}>{avecPointsDeCoupure(m)}</strong>
+      ) : (
+        <Fragment key={i}>{avecPointsDeCoupure(m)}</Fragment>
+      ),
+    );
+}
+
+/** Les cases du texte signé sont celles que la personne a cochées pour accepter. */
+const PUCE = /^- (?:\[[ x]\] )?/;
+
+/** Un paragraphe de la copie, ligne par ligne : titre, puce, ligne de tableau ou texte. */
+function blocCopie(paragraphe: string, cle: number): ReactNode {
+  if (/^-{3,}$/.test(paragraphe)) return null;
+  return paragraphe.split("\n").map((ligne, i) => {
+    const l = ligne.trim();
+    // Ligne « |---|---| » : le trait sous l'en-tête d'un tableau, aucun mot.
+    if (/^\|[\s|:-]+\|$/.test(l)) return null;
+    const titre = /^#{1,6} (.+)$/.exec(l);
+    if (titre)
+      return (
+        <Text key={`${cle}-${i}`} style={TITRE_COPIE}>
+          {enLigne(titre[1] ?? "")}
+        </Text>
+      );
+    const cellules = /^\|(.+)\|$/.exec(l);
+    const lu = cellules
+      ? (cellules[1] ?? "")
+          .split("|")
+          .map((c) => c.trim())
+          .join(" : ")
+      : PUCE.test(l)
+        ? `• ${l.replace(PUCE, "")}`
+        : l;
+    return (
+      <Text key={`${cle}-${i}`} style={PARAGRAPHE_COPIE}>
+        {enLigne(lu)}
+      </Text>
+    );
+  });
+}
+
 export function ApporteurAvenantAppelEnregistreEmail({ locale, payload }: Props) {
   const p = payload as Partial<Payload>;
   const prenom = texte(p.prenom);
@@ -263,11 +314,7 @@ export function ApporteurAvenantAppelEnregistreEmail({ locale, payload }: Props)
       </Text>
       <Text style={emailStyles.paragraphStyle}>{c.effet}</Text>
       <Text style={emailStyles.paragraphStyle}>{c.copie}</Text>
-      {paragraphes.map((x, i) => (
-        <Text key={i} style={PARAGRAPHE_COPIE}>
-          {avecPointsDeCoupure(x)}
-        </Text>
-      ))}
+      {paragraphes.map(blocCopie)}
     </EmailLayout>
   );
 }

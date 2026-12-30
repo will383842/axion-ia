@@ -43,6 +43,7 @@ const RETRAIT: Record<string, string> = {
   personne: "à la demande de l'apporteur",
   fin_contrat: "à la fin du contrat",
   retrait_reseau: "au retrait du réseau",
+  admin: "par Axion-IA.com",
 };
 
 const JOUR = (d: Date) => d.toISOString().slice(0, 10);
@@ -116,6 +117,9 @@ export function BlocPageEquipe({
                 <dd className="inline">
                   {JOUR(page.retireLe)}
                   {page.retirePar && RETRAIT[page.retirePar] ? ` (${RETRAIT[page.retirePar]})` : ""}
+                  {page.retirePar === "admin" ? (
+                    <p>Aucun e-mail n&apos;a prévenu la personne. Écrivez-lui.</p>
+                  ) : null}
                 </dd>
               </div>
             ) : null}

@@ -21,6 +21,7 @@ import {
   type RefusAvenantPage,
 } from "@/features/apporteurs-reseau/avenant-page/regles";
 import { texteLisibleAvenantPage } from "@/features/apporteurs-reseau/avenant-page/texte";
+import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import {
   dateFrancaise,
   dateHeureParis,
@@ -28,9 +29,17 @@ import {
 } from "@/features/apporteurs-reseau/signature-regles";
 import { prisma } from "@/lib/prisma";
 
+import { Bandeau } from "../_v10/dernieres/Bandeau";
+import { CadreMenu } from "../_v10/dernieres/CadreMenu";
+import { EtatAvenantV10 } from "../_v10/dernieres/EtatAvenant";
+import { Repli } from "../_v10/dernieres/Repli";
+import { RetourBoutons } from "../_v10/dernieres/RetourBoutons";
+import { aererTexte } from "../_v10/dernieres/affichage";
+import { Bouclier, Contrat, Enveloppe } from "../_v10/blocs/dessins";
 import { ContratLisible } from "../ContratLisible";
 import { Coquille, EcranEtat } from "../Coquille";
 import { RetourEspace } from "../RetourEspace";
+import { TexteAccepte } from "../TexteAccepte";
 import { TEXTES } from "../textes";
 import { accepterAvenantPageAction, declinerAvenantPageAction } from "./actions";
 
@@ -85,18 +94,47 @@ export default async function AvenantPagePage({ params, searchParams }: PageProp
 
   const ligne = await lireAvenantPage(dossier.id);
   const titre = TEXTES.bonjour(dossier.prenom);
+  const styleB = espaceV10Pour(dossier.id);
+  const dessus = {
+    id: dossier.id,
+    jeton,
+    prenom: dossier.prenom,
+    signeLe: dossier.signeParSocieteAt,
+  };
 
   if (!ligne || ligne.statut === "retire") {
+    if (styleB)
+      return (
+        <EtatAvenantV10
+          {...dessus}
+          fond="sable"
+          pastille={T.titre}
+          titre={T.aucun}
+          ligne={PHRASE_FACULTATIF_AVENANT_PAGE}
+          dessin={<Contrat />}
+        />
+      );
     return (
-      <Coquille titre={titre}>
+      <Coquille titre={titre} styleB={styleB}>
         <EcranEtat pastilleTexte={T.titre} titre={T.aucun} ligne={PHRASE_FACULTATIF_AVENANT_PAGE} />
         <RetourEspace id={id} jeton={jeton} />
       </Coquille>
     );
   }
   if (ligne.statut === "decline") {
+    if (styleB)
+      return (
+        <EtatAvenantV10
+          {...dessus}
+          fond="sable"
+          pastille={T.declinePastille}
+          titre={T.declineTitre}
+          ligne={T.declineLigne}
+          dessin={<Contrat />}
+        />
+      );
     return (
-      <Coquille titre={titre}>
+      <Coquille titre={titre} styleB={styleB}>
         <EcranEtat
           pastilleTexte={T.declinePastille}
           titre={T.declineTitre}
@@ -106,18 +144,36 @@ export default async function AvenantPagePage({ params, searchParams }: PageProp
     );
   }
   if (ligne.statut === "accepte") {
-    return (
-      <Coquille titre={titre}>
-        <EcranEtat
-          pastilleTexte={T.acceptePastille}
+    const recu = ligne.accepteAt
+      ? `Accepté le ${dateHeureParis(ligne.accepteAt)}.`
+      : "Votre acceptation est enregistrée.";
+    if (styleB)
+      return (
+        <EtatAvenantV10
+          {...dessus}
+          fond="vert"
+          pastille={T.acceptePastille}
           titre={T.accepteTitre}
-          ligne={
-            ligne.accepteAt
-              ? `Accepté le ${dateHeureParis(ligne.accepteAt)}.`
-              : "Votre acceptation est enregistrée."
+          ligne={recu}
+          dessin={<Bouclier />}
+          relire={
+            <TexteAccepte
+              titre={T.titre}
+              texte={aererTexte(texteLisibleAvenantPage(ligne.texte))}
+            />
           }
-          succes
+          relireTitre="Relire mon accord"
         />
+      );
+    return (
+      <Coquille titre={titre} styleB={styleB}>
+        <EcranEtat pastilleTexte={T.acceptePastille} titre={T.accepteTitre} ligne={recu} succes />
+        {espaceV10Pour(dossier.id) ? (
+          <>
+            <TexteAccepte titre={T.titre} texte={texteLisibleAvenantPage(ligne.texte)} />
+            <RetourEspace id={id} jeton={jeton} />
+          </>
+        ) : null}
       </Coquille>
     );
   }
@@ -128,20 +184,96 @@ export default async function AvenantPagePage({ params, searchParams }: PageProp
     select: { id: true, statut: true, signatureApporteur: true },
   });
   if (!a || !(await avenantPageEligible(a))) {
+    if (styleB)
+      return (
+        <EtatAvenantV10
+          {...dessus}
+          fond="sable"
+          pastille={T.titre}
+          titre={T.indisponible}
+          ligne={PHRASE_FACULTATIF_AVENANT_PAGE}
+          dessin={<Contrat />}
+        />
+      );
     return (
-      <Coquille titre={titre}>
+      <Coquille titre={titre} styleB={styleB}>
         <EcranEtat
           pastilleTexte={T.titre}
           titre={T.indisponible}
           ligne={PHRASE_FACULTATIF_AVENANT_PAGE}
         />
+        <RetourEspace id={id} jeton={jeton} />
       </Coquille>
     );
   }
 
   const refus = messageDeRefus((await searchParams)?.refus);
+  if (styleB) {
+    return (
+      <CadreMenu {...dessus} titre={T.titre}>
+        <Bandeau id="avenant-page-titre" titre={T.titre} dessin={<Enveloppe />}>
+          <p>{PHRASE_FACULTATIF_AVENANT_PAGE}</p>
+        </Bandeau>
+        <Repli titre="Lire le texte complet" ouvert>
+          <dl className="grid gap-2">
+            <div className="flex flex-wrap gap-x-2">
+              <dt className="font-semibold">{T.proposeLe}</dt>
+              <dd>{dateFrancaise(ligne.proposeAt)}</dd>
+            </div>
+            <div className="min-w-0">
+              <dt className="font-semibold">{T.empreinte}</dt>
+              <dd className="font-mono break-all">{ligne.texteSha256}</dd>
+            </div>
+          </dl>
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label={T.titre}
+            className="mt-3 max-h-[60vh] overflow-y-auto"
+          >
+            <ContratLisible texte={aererTexte(texteLisibleAvenantPage(ligne.texte))} />
+          </div>
+        </Repli>
+        <form className="sb-reponse">
+          <input type="hidden" name="id" value={dossier.id} />
+          <input type="hidden" name="jeton" value={jeton} />
+          <input type="hidden" name="empreinteLue" value={ligne.texteSha256} />
+          {refus ? (
+            <p role="alert" className="sb-alerte font-bold">
+              {refus}
+            </p>
+          ) : null}
+          <label>
+            <input type="checkbox" name="cases" value={CASE_AVENANT_PAGE.cle} className="mt-1" />
+            <span>{CASE_AVENANT_PAGE.texte}</span>
+          </label>
+          <div className="sb-actions">
+            <button
+              type="submit"
+              formMethod="post"
+              formAction={accepterAvenantPageAction}
+              className="sb-bouton"
+              data-ton="safran"
+            >
+              {T.accepter}
+            </button>
+            <button
+              type="submit"
+              formMethod="post"
+              formAction={declinerAvenantPageAction}
+              className="sb-bouton"
+              data-ton="bord"
+            >
+              {T.refuser}
+            </button>
+          </div>
+        </form>
+        <RetourBoutons id={id} jeton={jeton} />
+      </CadreMenu>
+    );
+  }
   return (
-    <Coquille titre={titre}>
+    <Coquille titre={titre} styleB={styleB}>
       <section aria-labelledby="avenant-page-titre">
         <h1
           id="avenant-page-titre"

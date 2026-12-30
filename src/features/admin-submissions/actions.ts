@@ -31,6 +31,7 @@ import {
 import { getClientIp } from "@/lib/client-ip";
 import { adminPath } from "@/lib/admin-path";
 import { decryptPii } from "@/lib/pii-crypto";
+import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { csvEscape } from "@/lib/csv";
 import { creerOuDedup } from "@/server/qualiopi/alertes/alertes-service";
 import { ROI_DETAILS_KEYS as K } from "@/lib/roi/submission-details";
@@ -528,6 +529,7 @@ async function effacerUneSubmission(
   // un fichier effacé pour une ligne qui survit serait une perte sans effacement.
   await deleteCv(cheminCv);
   await supprimerObjetsPiecesJointes(clesPieces);
+  await couperFicheCandidatCrm(id, adresseClaire, parsed.data.motif);
 
   // Rien ne s'efface tout seul : la fiche reste, Will en est prévenu (aucune donnée de la
   // personne dans l'alerte, seulement la cible). `creerOuDedup` absorbe une alerte déjà ouverte ;
@@ -554,6 +556,36 @@ async function effacerUneSubmission(
 
   revalidateEcransDesDemandes();
   return { ok: true };
+}
+
+/**
+ * Suivi CRM des prospects (ADR 0051 § m) : la demande est supprimée, l'empreinte de l'adresse ne
+ * doit pas lui survivre. La ligne reste, sans clé : le passage suivant du worker clôt la fiche.
+ * Ménage d'un doublon : la clé reste tant qu'une autre demande ou un dossier la porte.
+ */
+async function couperFicheCandidatCrm(
+  submissionId: string,
+  adresse: string | null,
+  motif: MotifEffacement,
+): Promise<void> {
+  try {
+    const cle = adresse ? hashEmailForLookup(adresse) : null;
+    const encoreVivante =
+      motif !== "demande_personne" &&
+      cle !== null &&
+      ((await prisma.submission.count({ where: { contactEmailHash: cle } })) > 0 ||
+        (await prisma.apporteurReseau.count({ where: { emailHash: cle } })) > 0);
+    await prisma.crmReseauCandidatSynchro.updateMany({
+      where: { OR: [{ submissionId }, ...(cle && !encoreVivante ? [{ clePersonne: cle }] : [])] },
+      data: { submissionId: null, ...(encoreVivante ? {} : { clePersonne: null }) },
+    });
+  } catch (err) {
+    // Table pas encore migrée : rien à couper. Sinon signalé, sans défaire l'effacement validé.
+    if ((err as { code?: unknown } | null)?.code !== "P2021")
+      Sentry.captureException(err, {
+        tags: { action: "eraseSubmissionAction", step: "fiche-candidat-crm" },
+      });
+  }
 }
 
 /**

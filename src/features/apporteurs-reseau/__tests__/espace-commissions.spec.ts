@@ -35,6 +35,7 @@ vi.mock("@/lib/prisma", () => {
   });
   return {
     prisma: {
+      apporteurChangementIban: { findMany: async () => [] },
       presentationEntreprise: modele("presentation", () => h.pres),
       commissionApporteur: modele("commission", () => h.comm),
       presentationReservation: modele("reservation", () => {

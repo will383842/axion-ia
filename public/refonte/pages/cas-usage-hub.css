@@ -201,7 +201,7 @@
 /* Titre principal, au téléphone et à la tablette (une colonne) : l'incise en italique tient sur une ligne et passe à la
    ligne d'un bloc (plus de « et ce » laissé seul en fin de ligne). Sous 380 px et sur deux colonnes, elle reste dans
    le fil du titre : mesuré, la mettre en bloc y ajouterait une ligne. */
-@media(min-width:380px) and (max-width:899.98px){.p27 .hb-h1 .acc{display:block}}
+@media(min-width:380px) and (max-width:899.98px){.p27 .hb-h1 .acc{display:block}.p27 h1.hb-h1 em.acc{margin-inline:auto}}
 /* Mot composé qui ne se coupe pas au trait d'union (« prépare- / t-elle », « e- / mails »). En `inline-block` et non
    en `white-space:nowrap` : ce dernier coupe l'équilibrage des lignes du titre (`text-wrap:balance`, mesuré). */
 .p27 .cu-ins{display:inline-block}

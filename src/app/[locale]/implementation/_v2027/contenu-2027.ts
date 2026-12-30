@@ -637,29 +637,29 @@ export const FONCTIONS: ReadonlyArray<FonctionV2027> = [
     icone: "t-people",
     title: "Automatiser vos tâches RH avec l’IA · Axion-IA.com",
     benefice:
-      "Candidatures classées, réponses préparées, arrivées organisées : l’IA allège vos ressources humaines.",
+      "Candidatures résumées, réponses préparées, arrivées organisées : l’IA allège vos ressources humaines.",
     h1: { avant: "RH et IA : la même équipe accueille ", accent: "mieux", apres: "." },
-    appui: "Des candidatures triées, des arrivées préparées.",
+    appui: "Des candidatures résumées, des arrivées préparées.",
     enBref:
-      "Côté ressources humaines, l’IA classe les candidatures, prépare les réponses et répond aux questions courantes des équipes. Axion-IA.com l’installe dans vos outils, partout en France, sur devis écrit ; vous décidez, l’IA prépare.",
+      "Côté ressources humaines, l’IA résume les candidatures, prépare les réponses et répond aux questions courantes des équipes. Axion-IA.com l’installe dans vos outils, partout en France, sur devis écrit ; vous lisez et vous décidez.",
     scene: [
       ["t-people", "Des candidatures arrivent"],
-      ["t-spark", "L’IA les classe"],
+      ["t-spark", "L’IA les résume"],
       ["t-shield", "Vous choisissez qui rencontrer"],
     ],
     coches: ["CV", "Accueil", "Plannings"],
     tuiles: [
       {
-        titre: "Tri des CV reçus",
+        titre: "Résumé des CV reçus",
         texte:
-          "Les candidatures sont classées selon le poste, avec les raisons de chaque classement ; vous décidez qui rencontrer.",
+          "Chaque CV est lu, résumé et mis en forme selon votre grille ; vous le lisez et vous décidez qui rencontrer.",
         public: "Entreprises qui recrutent",
         icone: "t-people",
       },
       {
         titre: "Réponse aux candidats",
         texte:
-          "Accusé de réception, convocation ou refus argumenté : chaque réponse est préparée, vous la relisez.",
+          "Accusé de réception, convocation ou refus : la réponse est préparée selon votre choix, vous la relisez.",
         public: "Tous recruteurs",
         icone: "t-mail",
       },
@@ -692,9 +692,9 @@ export const FONCTIONS: ReadonlyArray<FonctionV2027> = [
         icone: "t-bell",
       },
       {
-        titre: "Tendances d’absences et de départs",
+        titre: "Préparation des entretiens annuels",
         texte:
-          "Un tableau de synthèse fait ressortir les tendances pour en parler à temps ; le cadre est fixé avec vous.",
+          "L’IA prépare la trame de l’entretien et met vos notes au propre ; le manager relit et décide.",
         public: "Grandes équipes, services RH",
         icone: "t-chart",
       },
@@ -705,15 +705,19 @@ export const FONCTIONS: ReadonlyArray<FonctionV2027> = [
       prepare: "Fiche préparée par l’IA",
       texte:
         "Expérience en vente et en gestion de dossiers. Deux critères du poste à vérifier : le logiciel de gestion et la disponibilité.",
-      etat: "Classée, à valider par vous",
+      etat: "Résumée, à lire et décider par vous",
     },
     h2Faq: { avant: "Vos ", accent: "questions", apres: " sur les ressources humaines" },
     contexte: "dans les ressources humaines",
-    fin: { avant: "Des candidatures triées, des arrivées ", accent: "préparées", apres: "\u00a0?" },
+    fin: {
+      avant: "Des candidatures résumées, des arrivées ",
+      accent: "préparées",
+      apres: "\u00a0?",
+    },
     faq: [
       {
         q: "Qui décide de retenir un candidat ?",
-        r: "Vous. L’IA classe les candidatures et explique chaque classement ; elle ne décide ni d’un refus ni d’une embauche. Chaque réponse aux candidats est préparée puis relue par vous. Les critères de classement sont écrits avec vous avant l’installation, et vous pouvez les modifier à tout moment si votre besoin de recrutement change.",
+        r: "Vous. L’IA lit et résume les candidatures selon une grille écrite avec vous ; elle ne les classe pas, ne les note pas et n’écarte personne. Chaque réponse aux candidats est préparée puis relue par vous. La grille est écrite avant l’installation, et vous pouvez la modifier à tout moment si votre besoin de recrutement change.",
       },
       {
         q: "Les données des salariés et des candidats sont-elles protégées ?",
@@ -725,7 +729,7 @@ export const FONCTIONS: ReadonlyArray<FonctionV2027> = [
       },
       {
         q: "Par quelle tâche RH commencer ?",
-        r: "Par celle qui occupe le plus votre équipe : souvent le tri des candidatures ou les réponses aux candidats en période de recrutement. La Journée IA chiffre le gain de chaque tâche, en heures et en euros, et son rapport recommande l’ordre d’installation le plus rentable.",
+        r: "Par celle qui occupe le plus votre équipe : souvent la lecture des candidatures ou les réponses aux candidats en période de recrutement. La Journée IA chiffre le gain de chaque tâche, en heures et en euros, et son rapport recommande l’ordre d’installation le plus rentable.",
       },
     ],
   },

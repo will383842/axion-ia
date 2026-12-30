@@ -516,7 +516,7 @@
 .p27[data-page="connaissances"] .kv-h1 .p27-h--1:not(.p27-h--large) {
   max-width: 22ch;
   margin-top: 0.75rem;
-  font-size: clamp(2rem, 1.1rem + 3.6vw, 3.5rem);
+  font-size: var(--fs-h1-long);
   line-height: 1.05;
   overflow-wrap: break-word;
 }

@@ -92,6 +92,9 @@ openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 100000 \
   -pass env:BACKUP_ENCRYPTION_PASSPHRASE -in <archive>.tar.gz.enc | tar -xzf -
 ```
 
+> 🔁 **Après une rotation de la phrase**, une archive ancienne s'ouvre avec la phrase précédente : la même
+> commande avec `-pass env:BACKUP_ENCRYPTION_PASSPHRASE_PRECEDENTE`.
+
 > ⚠️ **`-iter 100000` n'est pas décoratif.** Ce runbook a documenté jusqu'au 2026-09-03 une
 > commande sans cette option. `openssl -pbkdf2` retombe alors sur 10 000 itérations, dérive
 > une autre clé, et le déchiffrement échoue — avec la bonne passphrase. En pleine reprise,

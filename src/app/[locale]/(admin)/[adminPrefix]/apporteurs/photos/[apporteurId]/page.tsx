@@ -7,9 +7,11 @@ import { notFound } from "next/navigation";
 
 import { AdminCard, AdminPageHeader } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
+import { consoleDessinActif } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-dessin";
 
 import { gardePhotos } from "../acces";
 import { journaliserConsultation, lireHistoriqueApporteur, lireNoms } from "../lecture";
+import { CartesPhotosDessin } from "../CartesPhotosDessin";
 import { LignePhotoConsole } from "../LignePhotoConsole";
 
 export const dynamic = "force-dynamic";
@@ -93,6 +95,8 @@ export default async function HistoriquePhotosPage({ params, searchParams }: Pag
         <AdminCard as="section">
           <p>Aucune photo dans l&apos;historique.</p>
         </AdminCard>
+      ) : consoleDessinActif() ? (
+        <CartesPhotosDessin lignes={vue.lignes} adminPrefix={adminPrefix} avecNom={false} />
       ) : (
         vue.lignes.map((l) => (
           <LignePhotoConsole key={l.id} ligne={l} adminPrefix={adminPrefix} avecNom={false} />

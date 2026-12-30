@@ -10,6 +10,7 @@
  */
 
 import { revalidatePath } from "next/cache";
+import { contratDejaSigne } from "./contrat-deja-signe";
 import { lireIbanClair } from "./iban-purge";
 import * as Sentry from "@sentry/nextjs";
 
@@ -271,12 +272,22 @@ async function jugerPieceActionInterne(input: {
     }
   }
   rafraichir(input.apporteurId);
+  if (input.verdict === "conforme") return { ok: true, message: "Pièce conforme." };
+  if (!r.signe)
+    return {
+      ok: true,
+      message: "Pièce à retransmettre. Rien n'est encore parti : envoyez la demande ci-dessous.",
+    };
+  // Dossier signé : l'e-mail part tout seul au refus, il n'y a aucun bloc « demande ».
   return {
     ok: true,
-    message:
-      input.verdict === "conforme"
-        ? "Pièce conforme."
-        : "Pièce à retransmettre. Rien n'est encore parti : envoyez la demande ci-dessous.",
+    message: !r.envoi
+      ? "Pièce refusée."
+      : r.envoi === "envoye"
+        ? "Pièce refusée. L'apporteur est prévenu par e-mail."
+        : r.envoi === "en-validation"
+          ? "Pièce refusée. L'e-mail à l'apporteur attend votre validation."
+          : "Pièce refusée, mais l'e-mail à l'apporteur n'est pas parti : prévenez-le.",
   };
 }
 
@@ -710,8 +721,10 @@ async function enregistrerNoteActionInterne(input: {
 async function rattacherParrainActionInterne(input: {
   apporteurId: string;
   parrainId: string | null;
+  /** Coché quand le contrat est déjà signé : « il l'avait présentée avant sa signature ». */
+  presenteAvantSignature?: boolean;
 }): Promise<Retour> {
-  const refus = await exigerAdmin();
+  const { refus, adminId } = await exigerAdminAvecId();
   if (refus) return { ok: false, message: refus };
   if (!UUID.test(input.apporteurId)) return { ok: false, message: "Apporteur inconnu." };
   if (input.parrainId !== null) {
@@ -753,9 +766,40 @@ async function rattacherParrainActionInterne(input: {
       : "Apporteur inconnu.";
     if (refusParrain) return { ok: false, message: refusParrain };
   }
-  await prisma.apporteurReseau.update({
+  const avant = await prisma.apporteurReseau.findUnique({
     where: { id: input.apporteurId },
-    data: { parrainId: input.parrainId },
+    select: { parrainId: true, statut: true, signeParApporteurAt: true },
+  });
+  if (!avant) return { ok: false, message: "Apporteur inconnu." };
+  if (avant.parrainId === input.parrainId) return { ok: true, message: "Rien à changer." };
+  const signe = contratDejaSigne(avant);
+  if (signe && input.parrainId !== null && input.presenteAvantSignature !== true)
+    return {
+      ok: false,
+      message:
+        "Contrat déjà signé : cochez « Il l'avait présentée avant sa signature » (article 4.6).",
+    };
+  // Ce geste crée ou retire de l'argent (part du parrain) : changement et trace s'écrivent ensemble,
+  // ou pas du tout.
+  await prisma.$transaction(async (tx) => {
+    await tx.apporteurReseau.update({
+      where: { id: input.apporteurId },
+      data: { parrainId: input.parrainId },
+    });
+    await tx.activityLog.create({
+      data: {
+        adminUserId: adminId && UUID.test(adminId) ? adminId : null,
+        action: "apporteur_reseau.parrain_change",
+        targetType: "apporteur_reseau",
+        targetId: input.apporteurId.toLowerCase(),
+        changes: {
+          ancien: avant.parrainId,
+          nouveau: input.parrainId,
+          contratSigne: signe,
+          presenteAvantSignature: input.presenteAvantSignature === true,
+        },
+      },
+    });
   });
   rafraichir(input.apporteurId);
   return { ok: true, message: input.parrainId ? "Parrain rattaché." : "Parrain retiré." };

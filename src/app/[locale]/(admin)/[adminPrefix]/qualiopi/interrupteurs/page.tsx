@@ -64,46 +64,48 @@ export default async function QualiopiInterrupteursPage({ params }: PageProps) {
             <strong>Lecture seule.</strong> {MOTIF_REFUS.piloter_interrupteurs}
           </p>
         ) : null}
-        <table className="admin-table">
-          <thead>
-            <tr>
-              <th>Lot</th>
-              <th>Ce qu&apos;il allume</th>
-              <th>État actuel</th>
-              <th>Changer l&apos;état</th>
-            </tr>
-          </thead>
-          <tbody>
-            {lignes.map((l) => (
-              <tr key={l.lot}>
-                <td>
-                  <strong>{l.libelle}</strong>
-                  <div className="admin-meta-small">qualiopi.{l.lot}.actif</div>
-                </td>
-                <td className="admin-meta-small">{l.description}</td>
-                <td>
-                  <AdminBadge
-                    tone={
-                      l.etat === "actif" ? "success" : l.etat === "essai" ? "warning" : "neutral"
-                    }
-                  >
-                    {l.etat === "actif" ? "Actif" : l.etat === "essai" ? "Essai" : "Éteint"}
-                  </AdminBadge>
-                </td>
-                <td>
-                  <InterrupteurQualiopiSelecteur
-                    lot={l.lot}
-                    libelle={l.libelle}
-                    etat={l.etat}
-                    confirmationActif={l.confirmationActif}
-                    action={basculerInterrupteurQualiopiAction}
-                    desactive={!peutPiloter}
-                  />
-                </td>
+        <div className="overflow-x-auto">
+          <table className="admin-table">
+            <thead>
+              <tr>
+                <th>Lot</th>
+                <th>Ce qu&apos;il allume</th>
+                <th>État actuel</th>
+                <th>Changer l&apos;état</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {lignes.map((l) => (
+                <tr key={l.lot}>
+                  <td>
+                    <strong>{l.libelle}</strong>
+                    <div className="admin-meta-small">qualiopi.{l.lot}.actif</div>
+                  </td>
+                  <td className="admin-meta-small">{l.description}</td>
+                  <td>
+                    <AdminBadge
+                      tone={
+                        l.etat === "actif" ? "success" : l.etat === "essai" ? "warning" : "neutral"
+                      }
+                    >
+                      {l.etat === "actif" ? "Actif" : l.etat === "essai" ? "Essai" : "Éteint"}
+                    </AdminBadge>
+                  </td>
+                  <td>
+                    <InterrupteurQualiopiSelecteur
+                      lot={l.lot}
+                      libelle={l.libelle}
+                      etat={l.etat}
+                      confirmationActif={l.confirmationActif}
+                      action={basculerInterrupteurQualiopiAction}
+                      desactive={!peutPiloter}
+                    />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </AdminCard>
       <CarteEspaceClient
         etat={espaceClient}

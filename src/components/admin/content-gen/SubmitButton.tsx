@@ -25,6 +25,9 @@ interface SubmitButtonProps {
   readonly pendingLabel?: string;
   readonly disabled?: boolean;
   readonly ariaLabel?: string;
+  /** Second bouton d'un même formulaire : son action, sans les champs obligatoires du premier. */
+  readonly formAction?: (formData: FormData) => void | Promise<void>;
+  readonly formNoValidate?: boolean;
 }
 
 const VARIANT_CLASS: Record<NonNullable<SubmitButtonProps["variant"]>, string> = {
@@ -40,6 +43,8 @@ export function SubmitButton({
   pendingLabel,
   disabled,
   ariaLabel,
+  formAction,
+  formNoValidate,
 }: SubmitButtonProps) {
   const { pending } = useFormStatus();
   const cls = className ?? VARIANT_CLASS[variant];
@@ -50,6 +55,8 @@ export function SubmitButton({
       disabled={disabled || pending}
       aria-busy={pending || undefined}
       aria-label={ariaLabel}
+      {...(formAction ? { formAction } : {})}
+      formNoValidate={formNoValidate}
     >
       {pending ? (pendingLabel ?? "Envoi…") : children}
     </button>

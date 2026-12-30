@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { getNearbyVilles } from "@/lib/geo";
 import { VILLES_CORE } from "@/content/villes/core";
-import { VILLES_HORS_MAILLAGE, VILLES_INDEXEES } from "@/content/villes/villes-indexees";
+import { VILLE_DU_SIEGE, VILLES_INDEXEES } from "@/content/villes/villes-indexees";
 import { villesPrincipalesIndexees } from "@/content/villes/principales-region";
 
 describe("getNearbyVilles — option indexeesSeulement", () => {
@@ -21,11 +21,14 @@ describe("getNearbyVilles — option indexeesSeulement", () => {
     }
   });
 
-  it("la ville du siège n'apparaît dans aucune liste de voisines", () => {
+  it("la ville du siège n'est jamais en tête ni seule dans une liste de voisines", () => {
     for (const slug of VILLES_INDEXEES) {
       const v = VILLES_CORE.find((x) => x.slug === slug)!;
       const proches = getNearbyVilles(v.geo, 50, { excludeSlug: slug, indexeesSeulement: true });
-      for (const p of proches) expect(VILLES_HORS_MAILLAGE.has(p.ville.slug)).toBe(false);
+      if (proches.some((p) => p.ville.slug === VILLE_DU_SIEGE)) {
+        expect(proches.length, slug).toBeGreaterThan(1);
+        expect(proches[0]!.ville.slug, slug).not.toBe(VILLE_DU_SIEGE);
+      }
     }
   });
 
@@ -61,8 +64,7 @@ describe("villesPrincipalesIndexees — pages région", () => {
         VILLES_CORE.filter((v) => v.region === r),
         12,
       );
-      for (const v of liste)
-        expect(VILLES_HORS_MAILLAGE.has(v.slug), `${r} : ${v.slug}`).toBe(false);
+      for (const v of liste) expect(v.slug, r).not.toBe(VILLE_DU_SIEGE);
     }
   });
 

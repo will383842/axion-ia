@@ -254,7 +254,8 @@ const INFORMATIONS: Record<string, RegExp> = {
   "entreprise expirée (nom)": /Fleuriste Fictive/,
   "entreprise non disponible (nom)": /Imprimerie Chimère/,
   "état « réservée »": /[Rr]éservée/,
-  "état « à l'étude »": /[àÀ] l.étude/,
+  // Le nouvel espace dit « Reçue, en vérification » (défaut 3).
+  "état « à l'étude »": /[àÀ] l.étude|Reçue, en vérification/,
   "état « expirée »": /[Ee]xpirée|a expiré/,
   "état « non disponible »": /(pas|non) disponible/i,
   "état « versée »": /[Vv]ersée/,

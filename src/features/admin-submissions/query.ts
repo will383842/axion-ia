@@ -57,7 +57,7 @@ export type PerimetreSubmissions = (typeof PERIMETRES_SUBMISSIONS)[number];
  *    (`not`, qui rend `<>` et ignore les absents). SQL relevé sur Postgres 16
  *    le 2026-09-19 : `(x = 'null' OR x IS NULL)` et `x <> 'valeur'`.
  */
-const FILTRE_HORS_APPORTEUR_PRISMA: Prisma.SubmissionWhereInput = {
+export const FILTRE_HORS_APPORTEUR_PRISMA: Prisma.SubmissionWhereInput = {
   OR: [
     { details: { path: ["unifiedType"], equals: Prisma.AnyNull } },
     { details: { path: ["unifiedType"], not: "recrutement" } },

@@ -93,7 +93,7 @@ export function CorpsCommunique2027({ release }: { release: PressReleaseFull }) 
           <FilAriane
             items={[
               { nom: "Accueil", href: "/" },
-              { nom: "Salle de presse", href: CHEMIN_SALLE },
+              { nom: "Espace presse", href: CHEMIN_SALLE },
               { nom: NOM_FIL, href: `/presse/${release.slug}` },
             ]}
           />

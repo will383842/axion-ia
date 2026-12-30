@@ -179,6 +179,10 @@ export function baseEnMemoire(projets: Etat["projets"]) {
         return args.data;
       },
     },
+    /** `SET CONSTRAINTS` de fin de transaction : rien à contrôler en mémoire. */
+    async $executeRawUnsafe(_sql: string): Promise<number> {
+      return 0;
+    },
     async $transaction<T>(fn: (tx: unknown) => Promise<T>): Promise<T> {
       const instantane = {
         documents: etat.documents.map((d) => ({ ...d })),

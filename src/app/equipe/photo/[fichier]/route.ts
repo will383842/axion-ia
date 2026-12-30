@@ -2,7 +2,8 @@
 // `/equipe/photo/<slug>-<collaboratrice|collaborateur>-axion-ia-<version>[-l2]-<largeur>.<avif|webp>` (`-l2`
 // seulement si l'interrupteur `equipe.logo_photo` est allumé).
 // La base est relue à CHAQUE requête : la photo n'est servie que si la fiche est publiée, sans demande
-// d'effacement et si `photoAffichable` le permet. Une seule adresse valide par photo (version ET mot).
+// d'effacement et si `photoAffichable` le permet. Une seule adresse valide par photo (version ET mot) ; une
+// adresse à l'ancien mot redirige vers la bonne.
 // Le chemin disque ne vient jamais du nom demandé : il est reconstruit par `nomDisque`.
 
 import { prisma } from "@/lib/prisma";
@@ -76,10 +77,25 @@ export async function GET(
       const jeton = jetonDeUrl(m.photoUrl256);
       if (!jeton || versionPhoto(jeton) !== nom.version) return NON_TROUVE();
       const accordM = accordPourPhoto(m.categoryAnswers);
-      if (nom.mot !== motPhoto(accordM)) return NON_TROUVE();
       // État du logo lu UNE fois pour toute la requête (adresse, redirection, ETag, fichier servi).
       const interrupteur = await interrupteurEquipeActif(CLES_EQUIPE.logoPhoto);
       const logoActif = logoPourLargeur(nom.largeur, interrupteur);
+      // Ancien mot (l'accord a été changé) : 301 vers l'adresse au bon mot, déjà dans son état de logo, donc
+      // servie sans autre redirection. La courte durée de cache évite une boucle si l'accord change encore.
+      if (nom.mot !== motPhoto(accordM)) {
+        return new Response(null, {
+          status: 301,
+          headers: {
+            Location: adressePhoto(
+              { slug: m.slug, accord: accordM, jeton },
+              nom.largeur,
+              nom.format,
+              logoActif,
+            ),
+            "Cache-Control": CACHE_COURT,
+          },
+        });
+      }
       // Une seule adresse est servie selon l'état : allumé = `l2`, éteint = l'adresse d'avant. L'autre forme
       // redirige vers elle (mêmes largeur et format) : 301 vers `l2` (adresse durable), 302 vers l'ancienne
       // (provisoire, tant que l'interrupteur est éteint). Chaque cible est servie, jamais redirigée : aucune boucle.
@@ -134,7 +150,6 @@ export async function GET(
     const jeton = jetonDeUrl(apres.photoUrl256);
     if (!jeton || versionPhoto(jeton) !== nom.version) return NON_TROUVE();
     const accord = accordPourPhoto(apres.categoryAnswers);
-    if (nom.mot !== motPhoto(accord)) return NON_TROUVE();
     const logoApres = logoPourLargeur(
       nom.largeur,
       await interrupteurEquipeActif(CLES_EQUIPE.logoPhoto),

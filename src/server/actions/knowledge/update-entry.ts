@@ -152,7 +152,16 @@ export async function updateEntryAction(input: UpdateEntryInput): Promise<Update
 
     await revalidateAdminKbRoutes(data.id);
     const newType = (data.type ?? existing.type) as KbType;
-    await revalidatePublicKbRoutes(newType);
+    // Ancienne ET nouvelle adresse : l'adresse de la fiche (`slug`) sert d'adresse
+    // aux lecteurs unifiés ; les traductions portent celle de `/connaissances`.
+    const adresses = [...existing.translations];
+    if (data.slug && data.slug !== existing.slug) {
+      adresses.push({ locale: "fr", slug: existing.slug }, { locale: "fr", slug: data.slug });
+    }
+    await revalidatePublicKbRoutes(newType, adresses);
+    if (newType !== existing.type) {
+      await revalidatePublicKbRoutes(existing.type, adresses);
+    }
 
     // Audit indexation 2026-05-15 P0-4 — ping IndexNow + Google Indexing si l'entry
     // est published. Si slug a changé, ping ancien URL en `delete` + nouveau URL

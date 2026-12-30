@@ -2,7 +2,7 @@
  * Lecteur public de la page PROVISOIRE d'un collaborateur (conception « page provisoire », PR 5).
  *
  * Même contrat que `collaborateurs.ts` : base stub ⇒ `null` sans appeler Prisma, table absente ⇒ vide. Ne lit que
- * ce qui s'affiche (prénom, lieu, date d'arrivée) : jamais de contact, de photo, de nom de famille ni de lien vers le
+ * ce qui s'affiche (prénom, lieu, accord choisi en console, date d'arrivée) : jamais de contact, de photo, de nom de famille ni de lien vers le
  * dossier. La visibilité est décidée par `etatPublic` (règle unique, testée) : mise en ligne posée, statut de
  * parcours, aucun effacement demandé, dossier toujours signé, accord non retiré (pas d'accord n'est pas un retrait). Aucune limite de durée.
  */
@@ -17,6 +17,8 @@ import { exclusionsDePage } from "@/features/apporteurs-reseau/page-provisoire-e
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { baseAbsente } from "./base-absente";
 import type { PointCarteMembre } from "./collaborateurs";
+import { accordDe } from "./depuis-membre";
+import type { Accord } from "./types";
 
 export interface FicheProvisoirePublique {
   slug: string;
@@ -24,6 +26,8 @@ export interface FicheProvisoirePublique {
   departementCode: string;
   /** Nom de la commune, seulement si la personne l'a choisie (sinon `null` : le département seul). */
   ville: string | null;
+  /** Accord choisi en console (`accordDe`). La seule chose qui sorte de `categoryAnswers`. */
+  accord: Accord;
   /** Date de la contresignature (mois et année seuls affichés). */
   signeAt: Date;
   provisoireEnLigneAt: Date;
@@ -83,6 +87,7 @@ export async function lireFicheProvisoire(
         provisoireEnLigneAt: true,
         erasureRequestedAt: true,
         apporteurReseauId: true,
+        categoryAnswers: true,
       },
     });
     if (!m || !m.provisoireEnLigneAt || !m.apporteurReseauId || !m.departmentCode) return null;
@@ -133,6 +138,7 @@ export async function lireFicheProvisoire(
       departementCode: accord?.departementCode ?? m.departmentCode,
       ville:
         m.afficherVille && accord?.afficherVille === true ? nomDeLaVille(m.locationLabel) : null,
+      accord: accordDe(m),
       signeAt: dossier.signeParSocieteAt,
       provisoireEnLigneAt: m.provisoireEnLigneAt,
     };
@@ -209,6 +215,7 @@ async function provisoiresVisibles(
         provisoireEnLigneAt: true,
         erasureRequestedAt: true,
         apporteurReseauId: true,
+        categoryAnswers: true,
       },
       orderBy: [{ firstName: "asc" }],
       take: 2000,
@@ -292,6 +299,7 @@ async function provisoiresVisibles(
           prenom: point.firstName,
           departementCode: point.departmentCode ?? m.departmentCode!,
           ville: ville ? nomDeLaVille(m.locationLabel) : null,
+          accord: accordDe(m),
           signeAt: datesSigne.get(m.apporteurReseauId!)!,
           provisoireEnLigneAt: m.provisoireEnLigneAt!,
         };

@@ -33,7 +33,7 @@ export const phraseVide = (aucun: string, tronque: boolean): string =>
     : `${aucun} pour l’instant.`;
 
 export const PHRASE_LIEN_ENVOYE =
-  "Le lien vous a été envoyé par e-mail, à la personne désignée pour signer.";
+  "Le lien de signature a été envoyé par e-mail à la personne désignée pour signer.";
 
 /** Vraie que la prestation soit à venir ou passée. Aucune date : rien n'en fixe une. */
 export const PHRASE_REMIS_AUTREMENT =
@@ -106,10 +106,12 @@ function ASigner({
             ) : (
               <>
                 Pour recevoir le lien de signature,{" "}
-                <a className="lnk" href={ecrire}>
-                  écrivez-nous
-                </a>
-                .
+                <span className="nw">
+                  <a className="lnk" href={ecrire}>
+                    écrivez-nous
+                  </a>
+                  .
+                </span>
               </>
             )}
           </p>
@@ -148,7 +150,7 @@ export function Documents({
     <ChassisClient cadre={cadre} courant="documents">
       <header className="pt">
         <h1>
-          Mes <em>documents</em>
+          Mes <em className="acc">documents</em>
         </h1>
         <p>Consultez et téléchargez vos documents.</p>
       </header>

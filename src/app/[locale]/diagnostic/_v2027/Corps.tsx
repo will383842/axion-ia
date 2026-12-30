@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 
 import { Faq } from "@/components/pages-2027/socle/Faq";
 import { Icone, Pastille } from "@/components/pages-2027/formulaires/Parties";
+import { BandeauNuit } from "@/components/pages-2027/socle/BandeauNuit";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
@@ -272,30 +273,15 @@ export function CorpsDiagnostic2027({ flux, dateMaj }: { flux: ReactNode; dateMa
         </div>
       </Section>
 
-      {/* 8. Appel final : aplat brique, le cadran en filigrane */}
-      <section
-        className="p27-sec p27-sec--brique dg-final"
-        aria-labelledby="t-final"
-        id="appel-final"
-      >
-        <div className="p27-in dg-final-in">
-          <div>
-            <Titre niveau={2} texte={c.FINAL.titre} id="t-final" large />
-            <p className="dg-final-a">{c.FINAL.appui}</p>
-            <div className="dg-actions">
-              <Link className="p27-btn dg-btn-clair" href="/fr/appel" prefetch={false}>
-                {c.FINAL.bouton}
-              </Link>
-              <Link className="dg-lien" href={c.FINAL.lien.href} prefetch={false}>
-                {c.FINAL.lien.nom}
-              </Link>
-            </div>
-          </div>
-          <div className="dg-final-vis" aria-hidden="true">
-            <Cadran compact />
-          </div>
-        </div>
-      </section>
+      {/* 8. Appel final : le bandeau de nuit commun */}
+      <BandeauNuit titre={c.FINAL.titre} appui={c.FINAL.appui}>
+        <Link className="p27-btn" href="/fr/appel" prefetch={false}>
+          {c.FINAL.bouton}
+        </Link>
+        <Link href={c.FINAL.lien.href} prefetch={false}>
+          {c.FINAL.lien.nom}
+        </Link>
+      </BandeauNuit>
     </CadrePage2027>
   );
 }

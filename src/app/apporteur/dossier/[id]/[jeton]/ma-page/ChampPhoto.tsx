@@ -18,6 +18,8 @@ export function ChampPhoto({
   tropLourde,
   cadrageRequis = "Cadrez votre photo, puis cliquez sur Valider ce cadrage",
   recadrageImpossible = "Cette photo ne peut pas être recadrée ici, essayez une autre photo",
+  nom = "photo",
+  capture,
 }: {
   choisir: string;
   changer: string;
@@ -26,6 +28,10 @@ export function ChampPhoto({
   tropLourde: string;
   cadrageRequis?: string;
   recadrageImpossible?: string;
+  /** Nom du champ envoyé (« photo_prise » pour l'appareil photo). */
+  nom?: string;
+  /** Ouvre l'appareil photo du téléphone au lieu de la galerie. */
+  capture?: "user";
 }) {
   const [apercu, setApercu] = useState<string | null>(null);
   const [prepare, setPrepare] = useState(false);
@@ -99,8 +105,9 @@ export function ChampPhoto({
       <label className="border-terracotta text-terracotta-deep hover:bg-terracotta-soft focus-within:outline-terracotta inline-flex min-h-[52px] w-full cursor-pointer items-center justify-center rounded-xl border-2 border-dashed px-4 text-[18px] font-bold focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-solid">
         <input
           type="file"
-          name="photo"
+          name={nom}
           accept="image/jpeg,image/png,image/webp"
+          {...(capture ? { capture } : {})}
           className="sr-only"
           onChange={(e) => {
             inputPhoto.current = e.target;

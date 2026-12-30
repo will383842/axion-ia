@@ -17,6 +17,17 @@ interface Props {
   readonly reessayer: Action;
   /** Faux : « Enregistrer l'appel » est un bouton cerclé (l'action attendue est ailleurs sur la fiche). Vrai par défaut. */
   readonly principal?: boolean;
+  /** Correction d'une ligne notée : son identifiant. « Ne plus être contacté » n'est alors pas proposé. */
+  readonly ligneId?: string;
+  /** La ligne à corriger : sa saisie est reprise ; `remplacee` retire le formulaire, pas la confirmation. */
+  readonly ligne?: {
+    readonly nature: string;
+    readonly moyen: string;
+    readonly suite: string | null;
+    readonly suiteAt?: Date | null;
+    readonly motifSansSuite?: string | null;
+    readonly remplacee: boolean;
+  };
 }
 
 const REPONSE: [string, string][] = [
@@ -52,6 +63,9 @@ const CIBLE: Record<string, string> = {
   date_invalide: "appel-rappel",
   confirmation_manquante: "appel-confirme",
 };
+/** Jour de Paris, au format du champ date (AAAA-MM-JJ). */
+const jourParis = (d: Date): string =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(d);
 const CHAMP = "block w-full min-h-11 rounded border border-current/30 bg-white px-3 py-2";
 const Choix = ({ liste }: { liste: [string, string][] }) =>
   liste.map(([v, l]) => (
@@ -67,15 +81,30 @@ export function FormulaireAppel({
   action,
   reessayer,
   principal = true,
+  ligneId,
+  ligne,
 }: Props) {
+  // Plusieurs formulaires sur la même fiche : chaque identifiant de champ porte la ligne corrigée.
+  const idc = (nom: string) => (ligneId ? `${nom}-${ligneId}` : nom);
   const router = useRouter();
   const [etat, envoyer, enCours] = useActionState(action, null);
   const [r, ro, ropt] = useActionState(reessayer, null);
-  const [resultat, setResultat] = useState("parle");
-  const [moyen, setMoyen] = useState("telephone");
-  const [souhait, setSouhait] = useState("");
-  const [motif, setMotif] = useState("");
-  const [rappel, setRappel] = useState("");
+  const [resultat, setResultat] = useState(ligne?.nature === "essai" ? "sans_reponse" : "parle");
+  const [moyen, setMoyen] = useState(ligne?.moyen ?? "telephone");
+  // Ancienne écriture « rdv » de « rendez_vous ».
+  const [souhait, setSouhait] = useState(
+    ligne?.suite === "rdv" ? "rendez_vous" : (ligne?.suite ?? ""),
+  );
+  // Correction : la raison et la date notées sont reprises, pour ne rien perdre sans le dire.
+  const aujourdhui = jourParis(new Date());
+  const motifNote = RIEN.some(([v]) => v === ligne?.motifSansSuite) ? ligne!.motifSansSuite! : "";
+  const jourNote = ligne?.suiteAt ? jourParis(ligne.suiteAt) : "";
+  // Une date passée est refusée (champ et serveur) : on l'affiche et on en demande une nouvelle.
+  const datePassee = jourNote !== "" && jourNote < aujourdhui;
+  const jourRepris = datePassee ? "" : jourNote;
+  const [motif, setMotif] = useState(motifNote);
+  const [rappel, setRappel] = useState(jourRepris);
+  const [sansRappel, setSansRappel] = useState(false);
   const [resume, setResume] = useState("");
   const [confirme, setConfirme] = useState(false);
   const [cle, setCle] = useState(cleEnvoi);
@@ -100,6 +129,7 @@ export function FormulaireAppel({
     } else if (etat.derniereLigneId !== undefined) setDerniere(etat.derniereLigneId ?? "");
   }
   const parle = resultat === "parle";
+  const demanderDate = datePassee && !(parle && souhait === "rien");
   const sortie = r ?? etat;
   const code = etat && !etat.ok ? etat.code : "";
   // Après un refus « conflit » : le journal affiché est relu ; la saisie reste dans le formulaire.
@@ -108,13 +138,22 @@ export function FormulaireAppel({
   }, [etat, code, router]);
   const invalide = (c: string) => code === c;
   useEffect(() => {
-    if (code) document.getElementById(CIBLE[code] ?? "appel-erreur")?.focus();
+    if (code) document.getElementById(idc(CIBLE[code] ?? "appel-erreur"))?.focus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `idc` ne dépend que de `ligneId`, stable.
   }, [etat, code]);
-  const aujourdhui = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(
-    new Date(),
-  );
+  const corrigee = ligne?.remplacee ?? false;
+  useEffect(() => {
+    if (corrigee) document.getElementById(idc("appel-corrige"))?.focus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `idc` ne dépend que de `ligneId`, stable.
+  }, [etat, corrigee]);
+  if (corrigee)
+    return etat?.ok ? (
+      <p id={idc("appel-corrige")} tabIndex={-1} role="status">
+        {etat.message}
+      </p>
+    ) : null;
 
-  return (
+  const formulaire = (
     <div className="max-w-xl space-y-4">
       <form
         action={envoyer}
@@ -123,6 +162,7 @@ export function FormulaireAppel({
         onChange={() => setModifie(true)}
       >
         <input type="hidden" name="demandeId" value={demandeId} />
+        {ligneId ? <input type="hidden" name="ligneId" value={ligneId} /> : null}
         <input type="hidden" name="cleEnvoi" value={cle} />
         <input type="hidden" name="derniereLigneId" value={derniere} />
         <label className="block">
@@ -137,6 +177,7 @@ export function FormulaireAppel({
               setSouhait("");
               setMotif("");
               setConfirme(false);
+              setRappel((r) => r || (sansRappel ? "" : jourRepris));
             }}
           >
             <option value="parle">{"J'ai parlé au client"}</option>
@@ -157,7 +198,7 @@ export function FormulaireAppel({
         <label className="block">
           Que souhaite le client ?
           <select
-            id="appel-souhait"
+            id={idc("appel-souhait")}
             name="souhait"
             aria-required={parle}
             aria-invalid={invalide("motif_manquant")}
@@ -165,13 +206,17 @@ export function FormulaireAppel({
             disabled={!parle}
             value={parle ? souhait : ""}
             onChange={(e) => {
-              setSouhait(e.target.value);
-              setMotif("");
+              const v = e.target.value;
+              setSouhait(v);
+              setMotif(v === "rien" ? motifNote : "");
+              // Correction : « Rien » n'attend pas de rappel ; en revenir remet la date notée.
+              if (ligneId)
+                setRappel((r) => (v === "rien" ? "" : r || (sansRappel ? "" : jourRepris)));
               setConfirme(false);
             }}
           >
             <option value="">Choisir…</option>
-            <Choix liste={SOUHAITS} />
+            <Choix liste={ligneId ? SOUHAITS.filter(([v]) => v !== "opposition") : SOUHAITS} />
           </select>
         </label>
         {parle && souhait === "rien" && (
@@ -192,7 +237,7 @@ export function FormulaireAppel({
           <label className="flex min-h-11 items-start gap-2">
             <input
               type="checkbox"
-              id="appel-confirme"
+              id={idc("appel-confirme")}
               aria-invalid={invalide("confirmation_manquante")}
               name="confirmeOpposition"
               className="mt-1 size-5"
@@ -202,17 +247,42 @@ export function FormulaireAppel({
             Cette personne ne recevra plus nos e-mails commerciaux. Ses données sont gardées.
           </label>
         )}
+        {demanderDate && (
+          <div id={idc("appel-rappel-passe")}>
+            <p>
+              Rappel noté au {jourNote.split("-").reverse().join("/")}, date passée : choisissez une
+              nouvelle date.
+            </p>
+            <label className="flex min-h-11 items-center gap-2">
+              <input
+                type="checkbox"
+                className="size-5"
+                checked={sansRappel}
+                onChange={(e) => {
+                  setSansRappel(e.target.checked);
+                  if (e.target.checked) setRappel("");
+                }}
+              />
+              Ne plus prévoir de rappel
+            </label>
+          </div>
+        )}
         <label className="block">
-          Rappeler le (facultatif)
+          {demanderDate && !sansRappel ? "Rappeler le" : "Rappeler le (facultatif)"}
           <input
             type="date"
-            id="appel-rappel"
+            id={idc("appel-rappel")}
             min={aujourdhui}
+            required={demanderDate && !sansRappel}
+            aria-describedby={demanderDate ? idc("appel-rappel-passe") : undefined}
             aria-invalid={invalide("date_invalide")}
             name="rappelLe"
             className={CHAMP}
             value={rappel}
-            onChange={(e) => setRappel(e.target.value)}
+            onChange={(e) => {
+              setRappel(e.target.value);
+              if (e.target.value) setSansRappel(false);
+            }}
           />
         </label>
         <label className="block">
@@ -222,11 +292,11 @@ export function FormulaireAppel({
             rows={4}
             maxLength={500}
             className={CHAMP}
-            aria-describedby="aide-resume"
+            aria-describedby={idc("aide-resume")}
             value={resume}
             onChange={(e) => setResume(e.target.value)}
           />
-          <span id="aide-resume" className="text-sm">
+          <span id={idc("aide-resume")} className="text-sm">
             {"Pas d'information de santé ni d'avis personnel"}
           </span>
         </label>
@@ -237,12 +307,12 @@ export function FormulaireAppel({
             principal ? "bg-[var(--color-terracotta)] text-white" : "border border-current"
           }`}
         >
-          {enCours ? "Un instant…" : "Enregistrer l'appel"}
+          {enCours ? "Un instant…" : ligneId ? "Enregistrer la correction" : "Enregistrer l'appel"}
         </button>
       </form>
       <div role="alert" className="min-h-12">
         {sortie && !sortie.ok && (
-          <p id="appel-erreur" tabIndex={-1}>
+          <p id={idc("appel-erreur")} tabIndex={-1}>
             {sortie.message}
           </p>
         )}
@@ -263,5 +333,13 @@ export function FormulaireAppel({
         )}
       </div>
     </div>
+  );
+  return ligneId ? (
+    <details>
+      <summary className="min-h-11 cursor-pointer py-2 underline">Corriger</summary>
+      {formulaire}
+    </details>
+  ) : (
+    formulaire
   );
 }

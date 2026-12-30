@@ -4,11 +4,12 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const h = vi.hoisted(() => ({ repondre: vi.fn(), apercu: vi.fn() }));
+const h = vi.hoisted(() => ({ repondre: vi.fn(), apercu: vi.fn(), renvoyer: vi.fn() }));
 
 vi.mock("@/features/apporteurs-reseau/actions-presentations", () => ({
   apercuReponseAction: (...a: unknown[]) => h.apercu(...a),
   repondreAction: (...a: unknown[]) => h.repondre(...a),
+  renvoyerReponseAction: (...a: unknown[]) => h.renvoyer(...a),
 }));
 vi.mock("@/components/admin/ui/LecteurEmail", () => ({
   LecteurEmail: ({ titre }: { titre: string }) => <div>{titre}</div>,
@@ -139,5 +140,40 @@ describe("confirmation d'une réponse à une entreprise présentée", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Envoyer" }));
     expect((await screen.findByRole("alert")).textContent).toBe("Envoi impossible.");
     expect(screen.getByRole("status").textContent).toBe("");
+  });
+});
+
+describe("réponse enregistrée mais e-mail non parti", () => {
+  it("avertissement et « Renvoyer l'e-mail de réponse », qui survivent à la carte", async () => {
+    const { FournisseurConfirmation, ZoneConfirmation } = await import("./ConfirmationReponse");
+    h.apercu.mockResolvedValue({
+      etat: "apercu",
+      emails: [{ destinataire: "x@exemple.invalid", sujet: "Sujet", apercu: {} }],
+    });
+    h.repondre.mockResolvedValue({
+      etat: "ok",
+      message: "Statut enregistré, mais l'e-mail n'est pas parti (indisponible).",
+      aRenvoyer: true,
+    });
+    h.renvoyer.mockResolvedValue({ etat: "ok", message: "E-mail de réponse envoyé." });
+    render(
+      <FournisseurConfirmation onglet="a-traiter">
+        <ZoneConfirmation />
+        <ReponsePresentation id="p1" nomFamilleSuggere="Dupont" />
+      </FournisseurConfirmation>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Déjà connue" }));
+    fireEvent.click(screen.getByRole("button", { name: "Voir les e-mails avant envoi" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Envoyer" }));
+    const renvoyer = await screen.findByRole("button", { name: "Renvoyer l'e-mail de réponse" });
+    expect(screen.getByRole("status").className).toContain("warning");
+    fireEvent.click(renvoyer);
+    await waitFor(() =>
+      expect(screen.getByRole("status").textContent).toContain("E-mail de réponse envoyé."),
+    );
+    expect(h.renvoyer).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "p1", reponse: "deja_connue" }),
+    );
+    expect(screen.queryByRole("button", { name: "Renvoyer l'e-mail de réponse" })).toBeNull();
   });
 });

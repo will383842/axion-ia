@@ -38,7 +38,6 @@ import { getPublishedPressReleases } from "@/server/press/queries";
 import { buildPageImageGraphJsonLd } from "@/lib/seo";
 import { PRESS_SPOKESPERSONS } from "@/content/press";
 
-import { PhotosFondateur2027 } from "./PhotosFondateur";
 import {
   BanqueImages,
   Etude,
@@ -244,8 +243,6 @@ export async function CorpsPresse2027({
         {await IdentiteLegale()}
       </Section>
 
-      <PhotosFondateur2027 />
-
       {/* 4. Communiqués : ceux publiés en console, du plus récent au plus ancien */}
       <Section fond="sable" id="communiques" etiquette="t-com">
         <Titre niveau={2} id="t-com" texte={aucun ? TITRE_COMMUNIQUES_VIDE : TITRE_COMMUNIQUES} />
@@ -291,7 +288,7 @@ export async function CorpsPresse2027({
       </Section>
 
       {/* 5. Porte-parole */}
-      <Section fond="mocha" id="porte-parole" etiquette="t-pp">
+      <Section fond="encre" id="porte-parole" etiquette="t-pp">
         <Titre niveau={2} id="t-pp" texte={TITRE_PORTE_PAROLE} />
         <div className="pr-pp">
           <div className="pr-arche">
@@ -380,7 +377,7 @@ export async function CorpsPresse2027({
       <FormulaireSalle />
 
       {/* 7. Appel final (maquette) : une question, une seule action */}
-      <Section fond="mocha" id="appel-final" etiquette="t-final">
+      <Section fond="encre" id="appel-final" etiquette="t-final">
         <div className="pr-final">
           <Titre niveau={2} id="t-final" texte={APPEL_FINAL_SALLE.titre} />
           <p>{APPEL_FINAL_SALLE.appui}</p>

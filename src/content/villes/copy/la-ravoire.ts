@@ -57,7 +57,7 @@ export const LA_RAVOIRE_COPY: VilleCopy = {
     },
     {
       q: "Accompagnez-vous les agences immobilières et acteurs résidentiels ?",
-      a: "Oui, nous accompagnons les acteurs de l'immobilier résidentiel à La Ravoire : agents conversationnels prospects, automatisation gestion locative, estimation assistée IA, tri de candidatures, diffusion multicanale annonces.",
+      a: "Oui, nous accompagnons les acteurs de l'immobilier résidentiel à La Ravoire : agents conversationnels prospects, automatisation gestion locative, estimation assistée IA, mise en forme des dossiers de location, diffusion multicanale annonces.",
     },
     {
       q: "Quels tarifs pour les TPE artisans et commerçants ?",

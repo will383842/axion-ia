@@ -100,6 +100,14 @@ import { MOTIF_FACTURE_APPORTEUR } from "./contrat-primes-reglement";
 import { lireEcheancesRecues } from "./facture-recue-lecture";
 import { PREFIXE_FACTURE_RECUE } from "./facture-recue-regles";
 import {
+  accordsActifs,
+  classerPrimesDues,
+  ORIGINE_ACCORD_PRIME,
+  piecesSousAccord,
+  piecesSousAccordDe,
+  type AccordFacturePrime,
+} from "./accord-facture-prime";
+import {
   ACTIVITE_PRIME_CHALLENGE,
   estPrimeChallenge,
   facturesClientDesLignes,
@@ -302,10 +310,84 @@ export type ResultatFacturation =
  *     aucun PDF tenté ni Sentry ; dès que la fiche est complète, le passage suivant facture ;
  *   · une erreur TECHNIQUE (PDF, stockage) : Sentry et nouvel essai à chaque passage.
  */
+export const MESSAGE_PRIME_SANS_ACCORD =
+  "Une prime attend l'accord de la personne (ou sa facture) : aucune autofacture n'est émise pour elle.";
+
+/** Ce qu'une émission retient : un accord et ses seules lignes, ou tout le reste. */
+type Lot =
+  | { accord: AccordFacturePrime; titre: string; ids: ReadonlySet<string> }
+  | { hors: ReadonlySet<string> };
+
+const duLot = (lot: Lot | null, c: { id: string; statut: string }): boolean =>
+  !lot || ("accord" in lot ? c.statut === "due" && lot.ids.has(c.id) : !lot.hors.has(c.id));
+
+/**
+ * Facture les commissions dues d'UN apporteur. Une prime sous accord part sur SA PROPRE pièce, sans
+ * aucune reprise de commission ; une prime sans contrat qui la prévoie ni accord n'est jamais facturée.
+ */
 export async function facturerApporteur(
   apporteurId: string,
   maintenant: Date = new Date(),
 ): Promise<ResultatFacturation> {
+  const [a, lignes] = await Promise.all([
+    prisma.apporteurReseau.findUnique({
+      where: { id: apporteurId },
+      select: { id: true, signatureApporteur: true },
+    }),
+    lireAFacturer(prisma, apporteurId, await horsLitige()),
+  ]);
+  const classement = a
+    ? await classerPrimesDues(
+        a,
+        lignes.filter((l) => l.statut === "due"),
+        maintenant,
+      )
+    : null;
+  if (!classement) return emettreAutofacture(apporteurId, maintenant, null);
+
+  const titres = new Map(
+    (
+      await prisma.challengeApporteur.findMany({
+        where: { id: { in: classement.accords.map((x) => x.accord.challengeId) } },
+        select: { id: true, titre: true },
+      })
+    ).map((c) => [c.id, c.titre]),
+  );
+  const resultats: ResultatFacturation[] = [];
+  for (const { accord, ids } of classement.accords) {
+    resultats.push(
+      await emettreAutofacture(apporteurId, maintenant, {
+        accord,
+        titre: titres.get(accord.challengeId) ?? "",
+        ids: new Set(ids),
+      }),
+    );
+  }
+  const reste = await emettreAutofacture(apporteurId, maintenant, {
+    hors: new Set([...classement.sansMandat, ...classement.accords.flatMap((x) => x.ids)]),
+  });
+  resultats.push(reste);
+  const faites = resultats.filter((r) => r.ok);
+  if (faites.length > 0)
+    return { ...faites[0]!, commissions: faites.reduce((n, r) => n + r.commissions, 0) };
+  // Rien d'émis : le motif le plus utile est celui d'une prime, quand le reste n'avait rien à dire.
+  const vide = !reste.ok && reste.message === MESSAGE_RIEN_A_FACTURER;
+  if (!vide) return reste;
+  const autre = resultats.find((r) => !r.ok && r.message !== MESSAGE_RIEN_A_FACTURER);
+  if (autre) return autre;
+  return classement.sansMandat.length > 0
+    ? { ok: false, message: MESSAGE_PRIME_SANS_ACCORD }
+    : reste;
+}
+
+const MESSAGE_RIEN_A_FACTURER = "Aucune commission due à facturer.";
+
+async function emettreAutofacture(
+  apporteurId: string,
+  maintenant: Date,
+  lot: Lot | null,
+): Promise<ResultatFacturation> {
+  const accordDuLot = lot && "accord" in lot ? lot : null;
   const apporteur = await prisma.apporteurReseau.findUnique({
     where: { id: apporteurId },
     select: {
@@ -343,9 +425,9 @@ export async function facturerApporteur(
   const etat = examen ? await etatExamenPresentations(prisma) : null;
   const nonRetenues = [...(etat?.nonRetenues ?? [])];
   let exclus = nonRetenues;
-  let avant = await lireAFacturer(prisma, apporteurId, hors, exclus);
+  let avant = (await lireAFacturer(prisma, apporteurId, hors, exclus)).filter((c) => duLot(lot, c));
   let dues = avant.filter((c) => c.statut === "due");
-  if (dues.length === 0) return { ok: false, message: "Aucune commission due à facturer." };
+  if (dues.length === 0) return { ok: false, message: MESSAGE_RIEN_A_FACTURER };
   // Une prime de challenge n'a pas de facture client : son échéance suit la date promise au règlement.
   let { depart: paiementIntegral, primes } = await departDeLaPiece(dues, maintenant);
   // Régime de l'autofacture à ÉMETTRE : celui applicable aujourd'hui (changement daté, sinon fiche).
@@ -438,8 +520,8 @@ export async function facturerApporteur(
       ...plan.imputees,
       ...(plan.scinder ? [plan.scinder.id] : []),
     ]);
-    avant = (await lireAFacturer(prisma, apporteurId, hors, exclus)).filter((c) =>
-      garder.has(c.id),
+    avant = (await lireAFacturer(prisma, apporteurId, hors, exclus)).filter(
+      (c) => garder.has(c.id) && duLot(lot, c),
     );
     dues = avant.filter((c) => c.statut === "due");
     if (dues.length === 0) return { ok: false, message: "Aucune commission due à facturer." };
@@ -512,7 +594,8 @@ export async function facturerApporteur(
   const numeros = await allouerNumerosAutofacture(annee, 1 + groupes.length);
   const numero = numeros[0]!;
   const brut = dues.reduce((s, c) => s + (c.montantCents ?? 0), 0);
-  const echeanceFigee = await echeanceAFiger(apporteurId, dues, maintenant);
+  // Sous accord, la date reste celle du règlement : ni figée ni repoussée.
+  const echeanceFigee = accordDuLot ? null : await echeanceAFiger(apporteurId, dues, maintenant);
   const echeance =
     echeanceFigee ?? echeanceContrat ?? echeancePaiement(maintenant, paiementIntegral);
   // Identifiant propre à CETTE tentative : les PDF sont déposés sous une clé de tentative, puis
@@ -528,6 +611,9 @@ export async function facturerApporteur(
     maintenant,
     echeanceContrat,
     ...(echeanceFigee ? { echeanceFigee } : {}),
+    ...(accordDuLot
+      ? { accord: { donneLe: accordDuLot.accord.donneLe, titre: accordDuLot.titre } }
+      : {}),
   });
   const avoirsPdf: Array<
     (typeof groupes)[number] & {
@@ -625,6 +711,13 @@ export async function facturerApporteur(
   try {
     await prisma.$transaction(
       async (tx) => {
+        // Accord relu sous le verrou que prend son retrait : retiré entre-temps, rien n'est émis.
+        if (accordDuLot) {
+          await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`facture-recue:${apporteurId}`}))`;
+          const actif = (await accordsActifs(tx, apporteurId)).get(accordDuLot.accord.challengeId);
+          if (!actif || actif.id !== accordDuLot.accord.id)
+            throw new Error("L'accord de la personne a changé pendant la facturation : réessai.");
+        }
         // Numéros contrôlés SOUS VERROU dans la transaction qui les écrit (jamais deux fois le même).
         await verrouillerSerieAutofacture(tx, numeros);
         // Examen : verrou partagé des demandes concernées, PUIS relecture. Une décision qui ouvre un
@@ -702,6 +795,7 @@ export async function facturerApporteur(
             totalTtcCents: pdf.totalTtcCents,
             emiseAt: maintenant,
             echeanceAt: echeanceFigee,
+            ...(accordDuLot ? { origine: ORIGINE_ACCORD_PRIME } : {}),
           });
           for (const a of avoirsPdf)
             await figerPiece(tx, {
@@ -761,6 +855,7 @@ export async function facturerApporteur(
           regimeTva: pdf.regimeTva,
           ...(compense ? { compense: true } : {}),
           ...(dues.every(estPrimeChallenge) ? { prime: true } : {}),
+          ...(accordDuLot ? { accordDonneLe: dateFr(accordDuLot.accord.donneLe) } : {}),
         },
         entityType: "ApporteurReseau",
         entityId: apporteurId,
@@ -1233,6 +1328,7 @@ export async function imputerReprisesSurPiecesEmises(
   });
   if (enAttente.length === 0) return 0;
   const virements = await lireVirementsAFaire();
+  const sousAccord = await piecesSousAccord(virements.map((v) => v.numero));
   let imputees = 0;
   for (const x of enAttente) {
     // Jamais sur une facture reçue de la personne, ni sur une pièce à ne pas virer.
@@ -1241,6 +1337,7 @@ export async function imputerReprisesSurPiecesEmises(
         (v) =>
           v.apporteurId === x.apporteurId &&
           !v.numero.startsWith(PREFIXE_FACTURE_RECUE) &&
+          !sousAccord.has(v.numero) &&
           !v.facturesNonCouvertes,
       )
       .sort((a, b) => a.emissionAt.getTime() - b.emissionAt.getTime());
@@ -1977,8 +2074,11 @@ export async function marquerVerse(
 
   // Une reprise encore en attente est d'abord déduite : le montant affiché n'est alors plus le bon.
   // La facture REÇUE de la personne se vire telle quelle : aucune reprise n'y est imputée.
-  const surFactureRecue = typeof numero === "string" && numero.startsWith(PREFIXE_FACTURE_RECUE);
-  if (!surFactureRecue && versementMensuelActif()) {
+  // Une pièce établie sous un accord se vire de la même façon : seule, aucune reprise n'y est déduite.
+  const seule =
+    typeof numero === "string" &&
+    (numero.startsWith(PREFIXE_FACTURE_RECUE) || (await piecesSousAccord([numero])).has(numero));
+  if (!seule && versementMensuelActif()) {
     if ((await imputerReprisesSurPiecesEmises(apporteurId, maintenant)) > 0) {
       return { ok: false, message: "Le montant a changé, rechargez la page." };
     }
@@ -2001,9 +2101,11 @@ export async function marquerVerse(
   const nonRetenues = [...(etat?.nonRetenues ?? [])];
   const retenues = etat ? [...etat.nonRetenues, ...etat.enExamen] : [];
   const liste = numero === undefined || typeof numero === "string" ? null : [...numero];
+  const listeSousAccord = liste ? await piecesSousAccord(liste) : new Set<string>();
   if (
     liste &&
-    (liste.length === 0 || liste.some((n) => !n || n.startsWith(PREFIXE_FACTURE_RECUE)))
+    (liste.length === 0 ||
+      liste.some((n) => !n || n.startsWith(PREFIXE_FACTURE_RECUE) || listeSousAccord.has(n)))
   ) {
     return { ok: false, message: "Liste de factures refusée : rien n'est confirmé." };
   }
@@ -2025,7 +2127,12 @@ export async function marquerVerse(
     if (sansPiece > 0) {
       const f = await facturerApporteur(apporteurId, maintenant);
       // « Attendent l'examen » ne bloque pas la confirmation des pièces déjà émises ; toute autre erreur bloque.
-      if (!f.ok && f.message !== MESSAGE_FACTURATION_EN_EXAMEN) return f;
+      if (
+        !f.ok &&
+        f.message !== MESSAGE_FACTURATION_EN_EXAMEN &&
+        f.message !== MESSAGE_PRIME_SANS_ACCORD
+      )
+        return f;
     }
   }
 
@@ -2035,6 +2142,7 @@ export async function marquerVerse(
   // Seules les lignes SUSPENDUES (contestation écrite, art. 4.2 bis) restent à verser plus tard :
   // les autres lignes de l'autofacture sont versées (art. 5.4).
   const hors = await horsLitige();
+  const aPart = unSeul || liste ? [] : [...(await piecesSousAccordDe(apporteurId))];
   const lireAVerser = async (db: Db, exclus: readonly string[]) => {
     const sansAvoirsEnAttente = await horsAvoirsDesLignesEnAttente(db, apporteurId, exclus);
     return db.commissionApporteur.findMany({
@@ -2042,10 +2150,18 @@ export async function marquerVerse(
         apporteurId,
         montantCents: { not: null },
         autofactureNumero: filtreNumeros,
-        // Une facture REÇUE de la personne se vire toujours seule, par son numéro.
+        // Une facture REÇUE de la personne, ou établie sous un accord, se vire toujours seule, par son numéro.
         ...(unSeul || liste
           ? {}
-          : { NOT: { autofactureNumero: { startsWith: PREFIXE_FACTURE_RECUE } } }),
+          : {
+              NOT:
+                aPart.length === 0
+                  ? { autofactureNumero: { startsWith: PREFIXE_FACTURE_RECUE } }
+                  : [
+                      { autofactureNumero: { startsWith: PREFIXE_FACTURE_RECUE } },
+                      { autofactureNumero: { in: aPart } },
+                    ],
+            }),
         OR: [
           { statut: "due", ...hors, ...filtreHorsExamen(exclus) },
           { statut: "reprise", verseeAt: null, ...sansAvoirsEnAttente },

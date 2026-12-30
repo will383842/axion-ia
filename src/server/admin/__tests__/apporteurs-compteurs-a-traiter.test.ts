@@ -39,8 +39,8 @@ vi.mock("@/lib/prisma", () => ({
     },
   },
 }));
-vi.mock("@/server/equipe/demandes/console", () => ({
-  compterPastilleDemandes: vi.fn(async () => etat.demandes),
+vi.mock("@/server/admin/demandes-nav-counts", () => ({
+  compterDemandesNav: vi.fn(async () => ({ maintenant: etat.demandes, nonRecontactes: 0 })),
 }));
 vi.mock("@/features/apporteurs-reseau/surveillance-passages", async (orig) => ({
   ...(await orig<typeof import("@/features/apporteurs-reseau/surveillance-passages")>()),
@@ -148,15 +148,15 @@ describe("compteursATraiter : chaque compte égale sa liste filtrée", () => {
     expect((await compteursATraiter(MAINTENANT))["passage-quotidien-en-erreur"].compte).toBe(1);
   });
 
-  it("une file en erreur retombe à 0 sans emporter les autres", async () => {
+  it("une file en erreur vaut null (jamais 0) sans emporter les autres", async () => {
     const { prisma } = await import("@/lib/prisma");
     vi.mocked(prisma.commissionApporteur.count).mockRejectedValueOnce(new Error("base muette"));
     const c = await compteursATraiter(MAINTENANT);
-    const enErreur = [c["a-qualifier"].compte, c["a-verser"].compte];
-    expect(enErreur).toContain(0);
-    expect(enErreur.reduce((a, b) => a + b, 0)).toBeGreaterThan(0);
+    const lus = [c["a-qualifier"].compte, c["a-verser"].compte];
+    expect(lus.filter((n) => n === null)).toHaveLength(1);
     expect(c["pages-web-a-valider"].compte).toBe(1);
     expect(c["demandes-non-rappelees"].compte).toBe(3);
+    expect(totalATraiter(c)).toBeGreaterThan(0);
   });
 
   it("Redis en stub : le passage quotidien vaut 0, pas « en erreur »", async () => {

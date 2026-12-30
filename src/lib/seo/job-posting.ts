@@ -12,6 +12,7 @@ import {
   normalizeApplicantCountries,
   salaryLabel,
 } from "@/lib/careers/format";
+import { PHRASE_VIVIER, estOffreVivier } from "@/lib/careers/offre-ouverte";
 import { alerterOffreSansLieu } from "@/lib/seo/offres-sans-lieu";
 import type { JobOffer } from "../../../prisma/generated/client";
 
@@ -71,8 +72,9 @@ export function buildJobPostingJsonLd(
    */
   options: { readonly formateurFreelance?: boolean } = {},
 ): Record<string, unknown> | null {
-  // Décision de Will (09/12/2026) : toute offre publiée reste une annonce, y compris
-  // « vivier » (recrutement permanent) et à commission. Seules les gardes ci-dessous coupent.
+  // Décision de Will (29/12/2026) : Google Emploi est gardé. Toute offre publiée reste une
+  // annonce, vivier et commission compris ; un vivier le dit en tête de `description`, comme sa
+  // page. Freelances et indépendants exceptés. Seules les gardes ci-dessous coupent.
   // Garde-fou cohérent avec l'indexabilité : pas de JobPosting si non-publiée,
   // pourvue, noindex (tier≠1) ou expirée (sinon Google for Jobs indexe une offre
   // qu'on a voulu cacher/clôturer).
@@ -88,7 +90,10 @@ export function buildJobPostingJsonLd(
   const isFr = locale === "fr";
   const title = isFr ? offer.titleFr : offer.titleEn;
   // Description sanitizée (whitelist) — le composant JsonLd n'échappe pas </script>.
-  const description = sanitizeContentGenHtml(isFr ? offer.bodyFr : offer.bodyEn);
+  const corps = sanitizeContentGenHtml(isFr ? offer.bodyFr : offer.bodyEn);
+  const description = estOffreVivier(offer)
+    ? `<p>${PHRASE_VIVIER[isFr ? "fr" : "en"]}</p>${corps}`
+    : corps;
   const posted = offer.publishedAt ?? offer.datePosted;
 
   const jsonLd: Record<string, unknown> = {

@@ -2,6 +2,8 @@
 // L'IBAN n'est jamais affiché : l'administrateur le lit sur le RIB (document) et le recopie ; le
 // serveur compare l'empreinte, sans rien rendre.
 
+import { BoutonEnvoi } from "@/components/admin/apporteurs/BoutonEnvoi";
+import { messageScelle, requeteScellee } from "@/features/apporteurs-reseau/message-scelle";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -14,15 +16,17 @@ import {
   AdminPageShell,
 } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
-import { jourParis } from "@/features/apporteurs-reseau/autofacture-donnees";
 import {
   refuserChangementCompteAction,
   validerChangementCompteAction,
 } from "@/features/apporteurs-reseau/actions-changement-iban";
 import { dateLisible } from "@/features/apporteurs-reseau/changement-email-regles";
 import { lireDetailDemande } from "@/features/apporteurs-reseau/requetes-changements-iban";
+import { consoleDessinActif } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-dessin";
 import { peutEngager } from "@/server/auth/habilitations";
 import { gardePage } from "@/server/auth/garde-page";
+
+import { DetailDessin } from "../_dessin/DetailDessin";
 
 export const metadata: Metadata = { title: "Changement de compte bancaire | Axion-IA.com Admin" };
 
@@ -57,16 +61,31 @@ export default async function DetailChangementPage({
   const peutDecider = peutEngager(acces.role, "valider_changement_iban");
   const base = `/fr/${adminPrefix}/apporteurs/changements-de-compte/${d.id}`;
   const sp = await searchParams;
+  const erreur = messageScelle("erreur", sp.erreur, sp.sceau);
 
   async function valider(fd: FormData) {
     "use server";
     const r = await validerChangementCompteAction(fd);
-    redirect(`${base}?${r.ok ? "retour=validee" : `erreur=${encodeURIComponent(r.message)}`}`);
+    redirect(`${base}?${r.ok ? "retour=validee" : requeteScellee("erreur", r.message)}`);
   }
   async function refuser(fd: FormData) {
     "use server";
     const r = await refuserChangementCompteAction(fd);
-    redirect(`${base}?${r.ok ? "retour=refusee" : `erreur=${encodeURIComponent(r.message)}`}`);
+    redirect(`${base}?${r.ok ? "retour=refusee" : requeteScellee("erreur", r.message)}`);
+  }
+
+  if (consoleDessinActif()) {
+    return (
+      <DetailDessin
+        adminPrefix={adminPrefix}
+        detail={detail}
+        peutDecider={peutDecider}
+        decidee={Boolean(sp.retour)}
+        erreur={erreur}
+        valider={valider}
+        refuser={refuser}
+      />
+    );
   }
 
   return (
@@ -79,7 +98,7 @@ export default async function DetailChangementPage({
       </Link>
       <AdminPageHeader
         title="Changement de compte bancaire"
-        description={`Demande du ${jourParis(d.demandeeAt)}, compte demandé se terminant par ${d.fin4}.`}
+        description={`Demande du ${dateLisible(d.demandeeAt)}, compte demandé se terminant par ${d.fin4}.`}
         meta={<AdminBadge>{LIBELLE[d.statut] ?? d.statut}</AdminBadge>}
         actions={
           <AdminButton href={`/fr/${adminPrefix}/apporteurs/${d.apporteurId}`} variant="secondary">
@@ -92,9 +111,9 @@ export default async function DetailChangementPage({
           Décision enregistrée.
         </p>
       ) : null}
-      {sp.erreur ? (
+      {erreur ? (
         <p role="alert" className="admin-alert admin-alert-error">
-          {sp.erreur.slice(0, 200)}
+          {erreur.slice(0, 200)}
         </p>
       ) : null}
       {accesCoupeApresContestation ? (
@@ -136,7 +155,7 @@ export default async function DetailChangementPage({
         </p>
         <p>
           <AdminBadge>{LIBELLE[d.statut] ?? d.statut}</AdminBadge>
-          {d.confirmeeAt ? ` Confirmée le ${jourParis(d.confirmeeAt)}.` : null}
+          {d.confirmeeAt ? ` Confirmée le ${dateLisible(d.confirmeeAt)}.` : null}
         </p>
         {d.motifRefus ? <p>Motif du refus : {d.motifRefus}</p> : null}
         {peutDecider ? (
@@ -175,14 +194,13 @@ export default async function DetailChangementPage({
                 />
               </label>
               <div>
-                <AdminButton
-                  type="submit"
-                  variant="primary"
+                <BoutonEnvoi
+                  className="admin-button"
                   disabled={!d.decidable}
                   {...(!d.decidable ? { "aria-describedby": "valider-raison" } : {})}
                 >
                   Valider le changement
-                </AdminButton>
+                </BoutonEnvoi>
                 {!d.decidable ? (
                   <p id="valider-raison" className="mt-2">
                     Le délai d&apos;opposition de 72 heures n&apos;est pas écoulé.
@@ -206,9 +224,7 @@ export default async function DetailChangementPage({
                 />
               </label>
               <div>
-                <AdminButton type="submit" variant="danger">
-                  Refuser la demande
-                </AdminButton>
+                <BoutonEnvoi className="admin-button-danger">Refuser la demande</BoutonEnvoi>
               </div>
             </form>
           </AdminCard>

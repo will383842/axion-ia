@@ -226,12 +226,12 @@ describe("texte « Comment ça se passe » selon le contrat signé", () => {
 });
 
 describe("le mot « réservée »", () => {
-  it("tuile, intertitre et carte ne disent jamais « protégée »", async () => {
+  it("tuile et intertitre disent « Réservées et protégées », la carte confirmée « Protégée » (EN-B8)", async () => {
     h.declarations.set(A, [decl("e", "confirmee", { jusquAu: new Date("2027-04-14T10:00:00Z") })]);
     const t = texte(await rendre());
     expect(t).toContain("Réservées");
-    expect(t).toContain("Confirmée jusqu'au 14 avril 2027");
-    expect(t).not.toMatch(/protégée/i);
+    expect(t).toContain("Protégée jusqu'au 14 avril 2027");
+    expect(t).not.toMatch(/Confirmée|Validée/);
   });
 });
 

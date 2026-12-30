@@ -191,7 +191,7 @@ describe("console : compléments proposés", () => {
     const html = await rendre();
     expect(html).toContain("non rangés dans le CRM (2)");
     expect(html).toContain("Voiron-témoin");
-    expect(html).toContain("établissement non reconnu");
+    expect(html).toContain("SIRET de l&#x27;établissement présenté invalide");
     expect(html).toContain("trois essais, plus aucun envoi");
   });
 
@@ -222,5 +222,25 @@ describe("console : compléments proposés", () => {
     vi.stubEnv("APPORTEUR_COMPLETER_ENABLED", "");
     expect(await rendre()).not.toContain("Compléments proposés");
     expect(h.complements).not.toHaveBeenCalled();
+  });
+});
+
+describe("console : qui propose le complément", () => {
+  it("la ligne nomme l'apporteur", async () => {
+    h.complements.mockResolvedValue({
+      lignes: [
+        {
+          id: "c3",
+          entreprise: "Entreprise Test",
+          siren: "123456789",
+          apporteur: "Alice Témoin",
+          type: "ville",
+          valeur: "Lyon",
+          proposeLe: new Date("2026-11-02T09:00:00Z"),
+        },
+      ],
+      illisibles: [],
+    });
+    expect(await rendre()).toContain("par Alice Témoin");
   });
 });

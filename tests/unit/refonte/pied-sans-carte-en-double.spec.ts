@@ -28,11 +28,14 @@ describe("règle CSS de la carte d'appel du pied", () => {
     expect(regles[0]!.selecteur.replace(/:is\([^)]*\)/g, "")).not.toContain(",");
   });
 
-  it("les six marqueurs, et seulement s'ils contiennent un lien vers /appel", () => {
+  it("les neuf marqueurs, et seulement s'ils contiennent un lien vers /appel", () => {
     const marqueurs = /:is\(([^)]*)\) a\[href\$="\/appel"\]\)/.exec(regles[0]!.selecteur)?.[1];
     expect(marqueurs?.split(",").map((m) => m.trim())).toEqual([
       ".nuit",
       ".p27-nuit",
+      ".sc-nuit",
+      ".gr-nuit",
+      ".pv-appel",
       ".fq-fin",
       ".cc-appel",
       ".cs-appel",
@@ -41,41 +44,89 @@ describe("règle CSS de la carte d'appel du pied", () => {
   });
 });
 
+describe("pages qui finissent par « Nous écrire » (aide, légales, Presse)", () => {
+  const regle = [...css.matchAll(/([^{}]*\.ai-nuit[^{}]*)\{([^{}]*)\}/g)];
+
+  it("une règle à part : trois marqueurs, chacun avec son lien de contact, la carte seule masquée", () => {
+    expect(regle).toHaveLength(1);
+    expect(regle[0]![1]!.replace(/\s+/g, " ").trim()).toBe(
+      'body:has(main :is(.ai-nuit a[href$="/contact"], .l-final a[href$="/contact"], .pr-final a[href^="mailto:"])) .pd-pied .pd-appel',
+    );
+    expect(regle[0]![2]!.trim()).toBe("display: none;");
+  });
+
+  it.each([
+    ["ai-nuit", `${PAGES}/centre-aide/_v2027/CorpsAide.tsx`, 'href="/fr/contact"'],
+    ["l-final", `${PAGES}/mentions-legales/_v2027/CorpsLegal.tsx`, 'href="/fr/contact"'],
+    ["pr-final", `${PAGES}/presse/_v2027/Corps.tsx`, "href={mailto("],
+  ])("`.%s` contient le lien de contact visé", (classe, fichier, lien) => {
+    const source = lire(fichier);
+    const debut = source.indexOf(`className="${classe}"`);
+    expect(debut).toBeGreaterThan(-1);
+    expect(source.slice(debut, debut + 900)).toContain(lien);
+  });
+});
+
 describe("encadré de fin marqué sur les pages 2027", () => {
+  // Le bandeau de nuit commun porte le marqueur `.p27-nuit` (liste ci-dessus) : il doit contenir le bouton d'appel.
+  it.each([
+    ["public", `${PAGES}/pour/[public]/_v2027/CorpsPour.tsx`],
+    ["prestation par ville", "src/components/prestation-ville-2027/CorpsPrestationVille.tsx"],
+  ])("%s : le bandeau de nuit commun ferme la page, avec le bouton d'appel", (_page, fichier) => {
+    const source = lire(fichier);
+    const bandeaux = [...source.matchAll(/<BandeauNuit\b[\s\S]*?<\/BandeauNuit>/g)];
+    expect(bandeaux).toHaveLength(1);
+    expect(bandeaux[0]![0]).toContain("<BoutonAppel");
+  });
+
   it("les composants communs posent l'attribut sur demande seulement", () => {
     const section = lire("src/components/pages-2027/socle/Section.tsx");
     expect(section).toContain("appelFinal = false");
     expect(section).toContain('data-appel-final={appelFinal ? "" : undefined}');
-    const commun = lire(`${PAGES}/actualites/_v2027/commun.tsx`);
-    expect(commun).toContain("sansCartePied = false");
-    expect(commun).toContain("appelFinal={sansCartePied}");
   });
 
   it.each([
-    ["méthode", "methodologie/_v2027/Corps.tsx", "t-final"],
-    ["transparence", "transparence/_v2027/Corps.tsx", "t-final"],
-  ])("%s : la dernière section, et elle seule", (_page, fichier, etiquette) => {
-    const sections = balises(lire(`${PAGES}/${fichier}`), "Section");
-    expect(sections.filter((s) => /\sappelFinal\b/.test(s))).toEqual([sections.at(-1)]);
-    expect(sections.at(-1)).toContain(`etiquette="${etiquette}"`);
+    ["méthode", "methodologie/_v2027/Corps.tsx"],
+    ["transparence", "transparence/_v2027/Corps.tsx"],
+  ])("%s : le bandeau de nuit commun, après la dernière section, et lui seul", (_page, fichier) => {
+    const source = lire(`${PAGES}/${fichier}`);
+    expect(balises(source, "BandeauNuit")).toHaveLength(1);
+    expect(balises(source, "Section").filter((s) => /\sappelFinal\b/.test(s))).toEqual([]);
+    expect(source.indexOf("<BandeauNuit")).toBeGreaterThan(source.lastIndexOf("<Section"));
+    // Le bandeau porte la classe que la règle CSS reconnaît, et son bouton mène à l'appel.
+    expect(source.slice(source.indexOf("<BandeauNuit"))).toContain("<BoutonAppel ");
+    expect(lire("src/components/pages-2027/socle/BandeauNuit.tsx")).toContain('"p27-nuit"');
   });
 
+  // Lot 4 (harmonie) : ces appels finals sont le bandeau commun, classe `.p27-nuit` (dans la liste ci-dessus).
   it.each([
-    ["actualités", "actualites/_v2027/Corps.tsx"],
-    ["connaissances", "connaissances/_v2027/CorpsListe.tsx"],
-  ])("%s (liste) : l'appel final commun", (_page, fichier) => {
-    const appels = balises(lire(`${PAGES}/${fichier}`), "AppelFinal2027");
-    expect(appels).toHaveLength(1);
-    expect(appels[0]).toMatch(/\ssansCartePied\b/);
+    ["actualités et connaissances", "actualites/_v2027/commun.tsx"],
+    ["blog, rubrique et facette", "blog/_v2027/commun.tsx"],
+    ["blog, hub et article", "blog/_v2027/nv.tsx"],
+    ["FAQ", "faq/_v2027/commun.tsx"],
+    ["glossaire et ressources", "glossaire/_v2027/commun.tsx"],
+    ["baromètre", "ressources/_v2027/final-2027.tsx"],
+    ["connaissances (pages suivantes)", "connaissances/page/[num]/_v2027/Corps.tsx"],
+    ["charte éditoriale", "charte-editoriale/_v2027/Corps.tsx"],
+    ["simulateur", "roi/_v2027/Corps.tsx"],
+    ["tarifs", "tarifs/_v2027/Corps.tsx"],
+  ])("%s : l'appel final est le bandeau commun", (_page, fichier) => {
+    const source = lire(`${PAGES}/${fichier}`);
+    expect(source).toMatch(/<BandeauNuit\b/);
+    expect(source).toContain("<BoutonAppel");
+  });
+
+  it("le bandeau commun porte la classe `p27-nuit`", () => {
+    expect(lire("src/components/pages-2027/socle/BandeauNuit.tsx")).toContain('"p27-nuit"');
   });
 
   it("sites web : le bandeau de fin, jamais le héros", () => {
-    const marquees = balises(
-      lire(`${PAGES}/sites-web-augmentes/_v2027/Corps.tsx`),
-      "section",
-    ).filter((s) => s.includes("data-appel-final"));
-    expect(marquees).toHaveLength(1);
-    expect(marquees[0]).toContain("sw-fin");
+    // Le bandeau de nuit commun (`.p27-nuit`, dans la liste ci-dessus) porte le bouton d'appel : pas d'attribut.
+    const source = lire(`${PAGES}/sites-web-augmentes/_v2027/Corps.tsx`);
+    const bandeaux = [...source.matchAll(/<BandeauNuit\b[\s\S]*?<\/BandeauNuit>/g)];
+    expect(bandeaux).toHaveLength(1);
+    expect(bandeaux[0]![0]).toContain("<BoutonAppel");
+    expect(source).not.toContain("data-appel-final");
   });
 
   it("automatisations (/implementation) : l'appel final porte déjà la classe `nuit`", () => {

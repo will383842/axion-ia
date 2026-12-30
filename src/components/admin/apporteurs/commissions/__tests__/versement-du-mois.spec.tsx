@@ -1,9 +1,9 @@
 /** La liste du mois à l'écran : vide, normale, en erreur. Noms et montants inventés. */
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/features/apporteurs-reseau/actions-commissions", () => ({
-  marquerVerseAction: vi.fn(),
+  marquerVerseAction: vi.fn(async () => ({ etat: "ok", message: "Virement confirmé (essai)." })),
   ouvrirRibAVirerAction: vi.fn(),
   qualifierCommissionAction: vi.fn(),
 }));
@@ -114,5 +114,25 @@ describe("versement du mois à l'écran", () => {
     expect(screen.getByRole("alert").textContent).toBe(
       "La liste n'a pas pu être lue. Rien n'a été modifié.",
     );
+  });
+});
+
+describe("E-M5 : la réussite d'un virement du mois reste à l'écran", () => {
+  it("le message s'affiche au-dessus de la liste, même quand la ligne virée la quitte", async () => {
+    Element.prototype.scrollIntoView = vi.fn();
+    const { container, rerender } = monter(LU);
+    fireEvent.submit(container.querySelector('input[name="numeros"]')!.closest("form")!);
+    await screen.findByRole("status");
+    rerender(
+      <VersementDuMois
+        lu={{ ...LU, personnes: [], totalCents: 0 }}
+        examens={0}
+        adminPrefix="x"
+        peutPayer
+        v10={false}
+        controleFin4={false}
+      />,
+    );
+    expect(screen.getByRole("status").textContent).toContain("Virement confirmé (essai).");
   });
 });

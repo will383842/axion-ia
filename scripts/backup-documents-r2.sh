@@ -45,6 +45,9 @@ for i in "${!args[@]}"; do
 done
 BACKUP_TYPE="${BACKUP_TYPE:-daily}"
 source "$(dirname "$0")/backup-lib.sh"
+DEST="r2_immutable"
+# `|| true` : juste après une fusion, la bibliothèque téléchargée peut être plus ancienne que ce script.
+trap 'code=$?; signaler_sortie "${code}" || true' EXIT
 
 # ⚠️ Cette liste est GARDÉE : `tests/unit/ci/sauvegardes-couvrent-le-bucket.spec.ts`
 # extrait les préfixes réellement écrits par le code applicatif et exige que
@@ -188,7 +191,6 @@ done
 DURATION=$(( $(date +%s) - START_TS ))
 SIZE_HUMAN=$(awk -v b="${SIZE_BYTES}" 'BEGIN{ if (b>1073741824) printf "%.1fG", b/1073741824; else if (b>1048576) printf "%.1fM", b/1048576; else printf "%.0fK", b/1024 }')
 REMOTE_KEY="${COMPONENT}/"
-DEST="r2_immutable"
 
 record_success
 report_backup_run "success" "${SIZE_BYTES}" "${DURATION}" "${DEST}" "${REMOTE_KEY}"

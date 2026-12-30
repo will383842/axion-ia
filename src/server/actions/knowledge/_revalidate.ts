@@ -28,24 +28,26 @@ export async function revalidateAdminKbRoutes(entryId?: string): Promise<void> {
 }
 
 /**
- * Revalide les routes publiques préservées + hub `/ressources/` selon le type.
- * En KB-3 V1, on revalide systématiquement les routes connues — KB-6 affinera.
+ * Revalide les routes publiques préservées + hub `/ressources/` selon le type, et
+ * la page de LA fiche pour chaque adresse transmise (sinon elle reste servie par
+ * le cache ISR jusqu'à 1 h après un retrait ou un changement).
  * `async` conservé (contrat d'appel des Server Actions appelantes) — ce n'est
  * plus une contrainte Next depuis le retrait de la directive.
  */
 export async function revalidatePublicKbRoutes(
   type: KbType,
-  translationSlug?: string,
+  translations: ReadonlyArray<{ readonly locale: string; readonly slug: string }> = [],
 ): Promise<void> {
   const route = KB_PUBLIC_ROUTES[type];
   if (route) {
     revalidatePath(`/fr${route.fr}`);
     revalidatePath(`/en${route.en}`);
-    // Audit KB 2026-08-11 — page de DÉTAIL : publier/dépublier depuis l'admin
-    // purgeait le hub mais laissait la page `/…/[slug]` en cache ISR jusqu'à 1 h.
-    if (translationSlug) {
-      revalidatePath(`/fr${route.fr}/${translationSlug}`);
-    }
+  }
+  for (const { locale, slug } of translations) {
+    if (locale !== "fr" && locale !== "en") continue;
+    if (route) revalidatePath(`/${locale}${route[locale]}/${slug}`);
+    // `/connaissances/[slug]` sert TOUTE fiche publique, quel que soit son type.
+    if (locale === "fr") revalidatePath(`/fr/connaissances/${slug}`);
   }
   // Hub connaissances (pages réelles servant les types factory — décision
   // « public assumé » 2026-08-11) + hub agrégateur /ressources (KB-8).

@@ -84,7 +84,7 @@ export function CorpsGalerie2027(p: PropsGalerie2027) {
       <RelanceImages />
       <JsonLd graphe={p.graphe} />
       <Heros2027
-        fond="peche"
+        fond="ivoire"
         fil={p.fil}
         retour={{ nom: "Accueil", href: "" }}
         // « : » jamais en tête de ligne (règle des fiches) : sinon Manrope et son repli coupaient différemment.

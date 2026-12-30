@@ -35,6 +35,8 @@ interface VilleCommunesProchesProps {
   readonly verticale?: VerticaleSlug;
   /** Locale active (FR canonique, EN miroir). */
   readonly isFr: boolean;
+  /** Pages v2027 : « proches » en accent (même phrase). */
+  readonly accent?: boolean;
 }
 
 /** Nombre de communes proches affichées (cap supérieur — JSON-LD ItemList Google). */
@@ -70,7 +72,7 @@ function buildItemListJsonLd(args: {
  * Retourne `null` si aucune commune proche n'est trouvée (anti-section-vide).
  */
 export async function VilleCommunesProches(props: VilleCommunesProchesProps) {
-  const { ville, verticale, isFr } = props;
+  const { ville, verticale, isFr, accent } = props;
 
   // ADR 0026 — early-exit en build stub (no DB available). Le helper actuel
   // est in-memory donc immune, mais on garde le guard par défensivité.
@@ -129,7 +131,16 @@ export async function VilleCommunesProches(props: VilleCommunesProchesProps) {
             id={headingId}
             className="text-fg text-xl leading-tight font-semibold tracking-tight sm:text-2xl"
           >
-            {isFr ? `Communes proches ${deVille(ville.nameFr)}` : `Cities near ${ville.nameFr}`}
+            {isFr && accent ? (
+              <>
+                Communes <em className="p27-acc">proches</em>
+                {` ${deVille(ville.nameFr)}`}
+              </>
+            ) : isFr ? (
+              `Communes proches ${deVille(ville.nameFr)}`
+            ) : (
+              `Cities near ${ville.nameFr}`
+            )}
           </h2>
           <p className="text-fg-soft mt-3 max-w-2xl text-base leading-relaxed">
             {isFr

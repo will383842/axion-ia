@@ -139,6 +139,27 @@ describe("document", () => {
   });
 });
 
+describe("devis refusé en console", () => {
+  const devis = (statut: string, plus: Partial<PieceVue> = {}) =>
+    piece({ genre: "devis", type: "devis", famille: "devis", statut, ...plus });
+
+  it("le dit : « refusé », même si sa pièce porte une signature", () => {
+    expect(versDocumentClient(devis("refuse")).etat).toBe("refuse");
+    expect(versDocumentClient(devis("refuse", { signature: { etat: "signee" } })).etat).toBe(
+      "refuse",
+    );
+  });
+
+  it("ne change rien à un devis signé, à signer ou expiré", () => {
+    const signe = devis("accepte", { signature: { etat: "signee" } });
+    expect(versDocumentClient(signe).etat).toBe("signe");
+    const aSigner = devis("envoye", { signature: { etat: "a_signer", lienEnvoye: false } });
+    expect(versDocumentClient(aSigner).etat).toBe("a_signer");
+    expect(versDocumentClient(devis("expire")).etat).toBeUndefined();
+    expect(versDocumentClient(devis("envoye")).etat).toBeUndefined();
+  });
+});
+
 describe("prestation", () => {
   const aSigner = piece({ signature: { etat: "a_signer", lienEnvoye: false } });
 
@@ -148,6 +169,28 @@ describe("prestation", () => {
     expect(statutDePrestation(prestation(), [aSigner])).toBe("a_faire");
     expect(statutDePrestation(prestation({ cle: `devis:${ID}` }), [aSigner])).toBe("en_cours");
     expect(statutDePrestation(prestation({ etape: "terminee" }), [])).toBe("terminee");
+  });
+
+  it("« à venir » tant que rien n'a commencé, jour de Paris compris", () => {
+    const seance = (jour: string) => ({ ...objet, statut: "planifiee", dateDebut: new Date(jour) });
+    const avec = (jour: string, maintenant: string) =>
+      statutDePrestation(prestation({ missions: [seance(jour)] }), [], new Date(maintenant));
+    expect(avec("2027-02-01T08:00:00Z", "2027-01-31T22:00:00Z")).toBe("a_venir");
+    // Le jour même, à Paris, la prestation a commencé.
+    expect(avec("2027-02-01T08:00:00Z", "2027-01-31T23:00:00Z")).toBe("en_cours");
+  });
+
+  it("pas « à venir » : projet en pause, ou séance déjà en cours", () => {
+    const maintenant = new Date("2027-01-15T12:00:00Z");
+    const seance = (statut: string) => ({
+      ...objet,
+      statut,
+      dateDebut: new Date("2027-02-01T08:00:00Z"),
+    });
+    const de = (plus: Partial<PrestationVue>) =>
+      statutDePrestation(prestation(plus), [], maintenant);
+    expect(de({ etape: "en_pause", missions: [seance("planifiee")] })).toBe("en_cours");
+    expect(de({ missions: [seance("en_cours")] })).toBe("en_cours");
   });
 
   it("numéro du projet, sinon du premier objet, sinon vide ; jamais d'étape", () => {

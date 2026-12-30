@@ -27,7 +27,7 @@ import {
   type JourneeNonReconnue,
   type RecomptePrime,
 } from "./challenge-constat";
-import { creationCarteOuverte, estCarteDeLAnnee } from "./challenge-carte-annee";
+import { creationCarteOuverte, naitAuFranchissement } from "./challenge-carte-annee";
 import { lirePaliers, niveauDe, palierDu, paliersCouverts, type Palier } from "./challenge-paliers";
 import {
   challengeConstatable,
@@ -400,7 +400,7 @@ export async function simulerChallenge(
     return { ok: false, code: "source" };
   }
   const comptes = [...compte.comptes].filter(([, r]) => seuilAtteint(r.nbJournees, periode.seuil));
-  const carte = estCarteDeLAnnee(c);
+  const carte = naitAuFranchissement(c);
   /** La fenêtre de création de CETTE personne est passée : le constat ne créerait plus rien. */
   const creationPassee = (f: Fenetre | null): boolean =>
     !f ||

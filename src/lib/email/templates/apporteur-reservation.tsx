@@ -58,14 +58,14 @@ export const COPY_RESERVATION = {
     preview: "Un simple point, rien n'est attendu de vous.",
     title: "Point sur la réservation",
     corps: (e: string, d: string | null) =>
-      `${e} : ${d ? `réservée jusqu'au ${d}` : "réservation en cours"}. Aucun rendez-vous réservé pour l'instant. Rien n'est attendu de vous.`,
+      `Un petit point sur ${e} : l'entreprise vous est ${d ? `réservée jusqu'au ${d}` : "toujours réservée"}. Aucun rendez-vous n'est encore pris avec nous. Rien n'est attendu de vous : si un rendez-vous est pris d'ici là, la réservation se poursuit.`,
   },
   terminee: {
     subject: (e: string) => objetCompose("Réservation terminée :", e),
     preview: "Ce n'est jamais un manquement.",
     title: "Réservation terminée",
     corps: (e: string, d: string | null) =>
-      `${e} : la réservation est terminée. Ce n'est jamais un manquement. Pendant les 30 jours qui suivent, personne d'autre ne peut la déclarer. Vous pourrez la déclarer à nouveau après un nouveau contact${d ? ` daté après le ${d}` : " avec elle, daté après le terme"}.`,
+      `Merci de nous avoir présenté ${e}. La réservation est terminée, sans rendez-vous cette fois : cela arrive souvent, et ce n'est jamais un manquement. Pendant les 30 jours qui suivent, personne d'autre ne peut la déclarer. Vous pourrez la déclarer à nouveau après un nouveau contact${d ? ` daté après le ${d}` : " avec elle, daté après le terme"}.`,
   },
 } as const;
 

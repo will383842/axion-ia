@@ -5,7 +5,7 @@ const m = vi.hoisted(() => ({ findMany: vi.fn(), deleteMany: vi.fn(), articleFin
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
-    contentGenJob: { findMany: m.findMany, deleteMany: m.deleteMany },
+    contentGenJob: { count: async () => 0, findMany: m.findMany, deleteMany: m.deleteMany },
     article: { findMany: m.articleFindMany },
   },
 }));

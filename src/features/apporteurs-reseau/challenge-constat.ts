@@ -14,7 +14,11 @@ import type { Prisma } from "../../../prisma/generated/client";
 import { prisma } from "@/lib/prisma";
 
 import { alerteInterne } from "./alerte-interne";
-import { creationCarteOuverte, estCarteDeLAnnee, ordreDePaiement } from "./challenge-carte-annee";
+import {
+  creationCarteOuverte,
+  naitAuFranchissement,
+  ordreDePaiement,
+} from "./challenge-carte-annee";
 import {
   challengeConstatable,
   dernierJourDeCreation,
@@ -1134,7 +1138,7 @@ export async function recompterPrime(
     excluAutoAchat,
     excluVentesAxion: reglementExclutVentesAxion(challenge.reglement),
     produits,
-    parPaiement: paliersActifs && estCarteDeLAnnee(challenge),
+    parPaiement: paliersActifs && naitAuFranchissement(challenge),
   };
   const regles = reglesFenetreDe(challenge);
   const enregistree = challenge.fenetreEnregistree ?? null;
@@ -1591,7 +1595,7 @@ export async function compteDuChallenge(
     excluVentesAxion: reglementExclutVentesAxion(c.reglement),
     produits: o.produits,
     prises: o.prises,
-    parPaiement: paliersActifs && estCarteDeLAnnee(c),
+    parPaiement: paliersActifs && naitAuFranchissement(c),
   };
   // Lot 5-B6 : la fenêtre de chaque apporteur, la même à la création et à chaque recompte.
   const regles = reglesDuConstat(c, paliersActifs);
@@ -1779,7 +1783,7 @@ export async function constaterChallengesAvecEtat(
           // Avec une durée individuelle, des fenêtres finissent avant la fin du challenge.
           (!!reglesDe(c).dureeIndividuelleJours && aujourdhui > jour(c.debutLe)) ||
           // Lot 5-E4 : la Carte de l'année se constate en cours de période.
-          (paliersActifs && estCarteDeLAnnee(c) && aujourdhui >= jour(c.debutLe))),
+          (paliersActifs && naitAuFranchissement(c) && aujourdhui >= jour(c.debutLe))),
     );
     if (aConstater.length === 0) return { creees: 0, interrompu };
     // Lot 5-D5 : la répartition des ventes regarde aussi les challenges que ce passage ne constate pas
@@ -1931,7 +1935,8 @@ export async function constaterChallengesAvecEtat(
         });
       const creationOuverte = (id: string) => {
         const f = fenetreDe(id);
-        if (paliersActifs && estCarteDeLAnnee(c)) return !!f && creationCarteOuverte(f, aujourdhui);
+        if (paliersActifs && naitAuFranchissement(c))
+          return !!f && creationCarteOuverte(f, aujourdhui);
         // Entrants : leur fin recule, jamais le jour où une prime déjà gagnée peut naître (fin publiée).
         const finie = regles.dureeIndividuelleJours ? f?.finLe : regles.finLe;
         return !!f && aujourdhui > finie! && aujourdhui <= dernierJourDeCreation(f);
@@ -1982,7 +1987,7 @@ export async function constaterChallengesAvecEtat(
           maintenant,
         });
       }
-      const carte = paliersActifs && estCarteDeLAnnee(c);
+      const carte = paliersActifs && naitAuFranchissement(c);
       if (
         c.paiementJusquAu === null &&
         (carte

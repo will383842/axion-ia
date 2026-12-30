@@ -80,6 +80,28 @@ describe("Retrouvez Axion-IA.com v2027", () => {
     expect(html).toContain("FAQPage");
   });
 
+  it("Répertoire Formations est en ligne, avec son lien, et n'est plus cité comme en attente", () => {
+    const url =
+      "https://www.repertoire-formations.fr/annuaire/organismes-de-formation/axion-ia-com.html";
+    const fiche = FICHES.find((f) => f.id === "repertoire-formations");
+    expect(fiche?.statut).toBe("en-ligne");
+    expect(fiche?.url).toBe(url);
+    expect(html).toContain(`href="${url}"`);
+    const attente = contenu.FAQ.find((q) => q.q.includes("Bientôt"));
+    expect(attente?.r).toContain("comme Gralon,");
+    expect(attente?.r).not.toContain("Répertoire Formations");
+  });
+
+  it("Kompass, F6S et Crunchbase sont en ligne avec leur lien ; Gralon est la seule fiche « Bientôt »", () => {
+    for (const id of ["kompass", "f6s", "crunchbase"]) {
+      const fiche = FICHES.find((f) => f.id === id);
+      expect(fiche?.statut, id).toBe("en-ligne");
+      expect(html, id).toContain(`href="${fiche?.url}"`);
+    }
+    expect(FICHES.filter((f) => f.statut === "bientot").map((f) => f.id)).toEqual(["gralon"]);
+    expect(FICHES.find((f) => f.id === "gralon")?.url).toBeNull();
+  });
+
   it("aucun JavaScript client", () => {
     expect(html).not.toContain("<script src");
     for (const f of ["Corps.tsx", "visuels.tsx", "../page.tsx"])

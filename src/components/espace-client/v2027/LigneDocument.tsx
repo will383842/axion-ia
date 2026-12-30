@@ -12,6 +12,7 @@ const ETATS: Readonly<
   reglee: { ton: "ok", picto: "ok", libelle: "Réglée" },
   nouveau: { ton: "neu", picto: "info", libelle: "Nouveau" },
   facture_opco: { ton: "neu", picto: "info", libelle: "Facturé à l’OPCO" },
+  refuse: { ton: "neu", picto: "info", libelle: "Refusé" },
 };
 
 const PICTO_FAMILLE: Readonly<Record<FamilleDocument, NomPicto>> = {
@@ -70,7 +71,7 @@ export function LigneDocument({ document: d }: { document: DocumentClient }) {
   const titre = d.remplaceePar ? <s>{intitule}</s> : intitule;
   return (
     <li className="doc">
-      <span className="pic sd">
+      <span className={`pic sd f-${d.famille}`}>
         <Picto nom={d.picto ?? PICTO_FAMILLE[d.famille]} />
       </span>
       <div className="grow">
@@ -82,10 +83,12 @@ export function LigneDocument({ document: d }: { document: DocumentClient }) {
           <span className="tl">{titre}</span>
         )}
         {contexte ? <span className="sub">{contexte}</span> : null}
-        <EtiquetteDocument document={d} />
         <MentionRemplacement document={d} />
         {d.signature ? <span className="sub">{d.signature}</span> : null}
       </div>
+      <span className="etq">
+        <EtiquetteDocument document={d} />
+      </span>
       {d.hrefTelechargement ? (
         <a
           className="dlb"
@@ -93,6 +96,7 @@ export function LigneDocument({ document: d }: { document: DocumentClient }) {
           aria-label={`Télécharger ${d.titreAvecArticle}, ${d.format}`}
         >
           <Picto nom="dl" />
+          <span>Télécharger</span>
         </a>
       ) : null}
     </li>

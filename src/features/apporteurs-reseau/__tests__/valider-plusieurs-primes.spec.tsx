@@ -37,6 +37,7 @@ vi.mock("@/features/apporteurs-reseau/actions-primes-console", () => ({
   ramenerAuNiveauAction: vi.fn(),
   retablirPrimeAction: vi.fn(),
   retirerCorrectionAction: vi.fn(),
+  creerPrimeManuelleAction: vi.fn(),
 }));
 vi.mock("@/features/apporteurs-reseau/acceptation-reglement", () => ({
   accordsManquants: async () => new Set<string>(),
@@ -64,6 +65,7 @@ vi.mock("@/features/apporteurs-reseau/primes-contrat-en-vigueur", () => ({
 vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: unknown) => v }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    challengeMandatFacture: { findMany: async () => [] },
     challengePrime: {
       findMany: async ({ where }: { where: { id?: { in: string[] } } }) =>
         h.primes.filter((p) => !where.id || where.id.in.includes(p["id"] as string)),

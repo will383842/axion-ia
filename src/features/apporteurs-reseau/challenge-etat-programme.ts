@@ -31,6 +31,11 @@ const ALERTES_DU_CONSTAT: ReadonlyArray<readonly [prefixe: string, etape: string
   ["challenge-prix-minimum-absent-", "constat des primes : prix minimum non réglé"],
   ["challenge-sans-date-limite-", "constat des primes : date limite de paiement absente"],
   ["challenge-prime-refusee:", "constat des primes : prime refusée par la base"],
+  ["challenge-constat-technique-", "constat des primes : panne technique"],
+  ["challenge-produits-illisibles-", "constat des primes : produits illisibles"],
+  ["challenge-prime-non-recomptee-", "constat des primes : prime non recomptée"],
+  ["challenge-publication-programmee-", "publication programmée"],
+  ["challenge-annonce-", "annonce par e-mail"],
 ];
 export const JOURS_ETAPES_EN_ERREUR = 7;
 

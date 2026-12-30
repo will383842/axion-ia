@@ -1,6 +1,6 @@
-// Décision de Will (09/12/2026) : une offre « vivier » reste une ANNONCE pour Google.
+// Décision de Will (29/12/2026) : Google Emploi est gardé, une offre « vivier » reste une ANNONCE.
 // Le JobPosting est émis pour toute offre publiée, non pourvue, non archivée, tier 1, non expirée ;
-// le texte visible concorde (« Recrutement permanent ») ; validThrough jamais inventée.
+// le texte visible concorde (« Vivier de candidatures ») ; validThrough jamais inventée.
 import { readFileSync } from "node:fs";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { JobOffer } from "../../../prisma/generated/client";
@@ -10,14 +10,9 @@ vi.mock("@/lib/prisma", () => ({
   prisma: { jobOffer: { findMany: (a: unknown) => findMany(a) } },
 }));
 
-// Aucun slug n'est « ouvert » : tout est vivier — et pourtant le JobPosting est émis.
-vi.mock("@/lib/careers/offre-ouverte", () => ({
-  estOffreExplicitementOuverte: () => false,
-  estOffreVivier: () => true,
-}));
-
 import { buildJobPostingJsonLd } from "@/lib/seo/job-posting";
-import { buildOfferFaq, RECRUTEMENT_REGULIER } from "@/lib/careers/faq-offre";
+import { buildOfferFaq } from "@/lib/careers/faq-offre";
+import { PHRASE_VIVIER, estOffreVivier } from "@/lib/careers/offre-ouverte";
 
 const VIVIER = "offre-vivier-test";
 
@@ -125,18 +120,18 @@ describe("offre vivier : le JobPosting reste émis", () => {
 });
 
 describe("concordance texte visible / balisage", () => {
-  it("le texte du vivier dit « Recrutement permanent », honnêtement", () => {
-    expect(RECRUTEMENT_REGULIER.fr).toBe(
-      "Recrutement permanent : nous recevons les candidatures en continu.",
-    );
+  it("le texte du vivier le dit clairement, sans promesse", () => {
+    expect(estOffreVivier(offre())).toBe(true);
     const texte = JSON.stringify(buildOfferFaq(offre(), "Développeur", true));
-    expect(texte).toContain("Recrutement permanent");
-    expect(texte).not.toMatch(/gain garanti|prochains recrutements|s'ouvrira/i);
+    expect(texte).toContain(PHRASE_VIVIER.fr);
+    expect(texte).not.toContain("Recrutement permanent");
+    expect(texte).not.toMatch(/gain garanti|prochains recrutements/i);
+    expect(String(buildJobPostingJsonLd(offre())?.description)).toContain(PHRASE_VIVIER.fr);
   });
 
-  it("la page affiche le badge de recrutement permanent et émet le JobPosting construit", () => {
+  it("la page affiche le badge de vivier et émet le JobPosting construit", () => {
     const src = readFileSync("src/app/[locale]/carrieres/[slug]/page.tsx", "utf8");
-    expect(src).toContain('"Recrutement permanent"');
+    expect(src).toContain('"Vivier de candidatures"');
     expect(src).not.toContain('"Vivier de talents"');
     expect(src).toMatch(/jobPosting \? <JsonLd data=\{jobPosting\}/);
     expect(src).toContain("France entière");

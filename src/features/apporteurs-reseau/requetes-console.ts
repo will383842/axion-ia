@@ -124,8 +124,8 @@ export const LIMITE_RECHERCHE = 2000;
 /**
  * Recherche dans la liste des apporteurs (lot L11) : un seul mot ou morceau de mot, qui peut être
  * un nom, un prénom, une partie d'e-mail, une ville (dans l'adresse), une dénomination ou un SIREN.
- * Reste dans l'onglet demandé ; renvoie les identifiants qui correspondent, du plus récent au plus
- * ancien, et `partielle` quand la limite ci-dessus a été atteinte.
+ * Reste dans l'onglet demandé ; renvoie les identifiants qui correspondent (noms, puis e-mails, puis
+ * dénominations, adresses et SIREN ; du plus récent au plus ancien dans chaque groupe), et `partielle` quand la limite ci-dessus a été atteinte.
  */
 export async function rechercherApporteurs(
   o: PerimetreListe & { q: string; identiteSeulement?: boolean },
@@ -165,13 +165,13 @@ export async function rechercherApporteurs(
     }),
   ]);
   const cherche = sansAccent(q);
+  const contient = (t: string) => sansAccent(t).includes(cherche);
   const parNom = candidats.filter((c) =>
-    [
-      `${decryptPii(c.prenom) ?? ""} ${decryptPii(c.nom) ?? ""}`,
-      ...(restreint ? [] : [decryptPii(c.email) ?? ""]),
-    ].some((t) => sansAccent(t).includes(cherche)),
+    contient(`${decryptPii(c.prenom) ?? ""} ${decryptPii(c.nom) ?? ""}`),
   );
-  const ids = new Set([...parBase.map((x) => x.id), ...parNom.map((x) => x.id)]);
+  const parEmail = restreint ? [] : candidats.filter((c) => contient(decryptPii(c.email) ?? ""));
+  // Les noms d'abord : la palette ⌘K n'en montre que les premiers.
+  const ids = new Set([...parNom, ...parEmail, ...parBase].map((x) => x.id));
   return { ids: [...ids], partielle: candidats.length >= LIMITE_RECHERCHE };
 }
 

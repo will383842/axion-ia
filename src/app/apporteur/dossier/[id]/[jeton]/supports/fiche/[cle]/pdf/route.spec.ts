@@ -20,6 +20,14 @@ const h = vi.hoisted(() => ({
   toutValide: false,
   /** Session d'emprunt valide (« voir en tant que »). */
   emprunt: false,
+  versement: false,
+  contrat: vi.fn(async (): Promise<boolean> => false),
+}));
+vi.mock("@/features/apporteurs-reseau/interrupteur-versement-mensuel", () => ({
+  versementMensuelActif: () => h.versement,
+}));
+vi.mock("@/features/apporteurs-reseau/espace-commissions", () => ({
+  contratAuDixDe: h.contrat,
 }));
 vi.mock("@/lib/client-ip", () => ({ getClientIp: async () => "203.0.113.9" }));
 vi.mock("@/lib/security/ip-hash", () => ({ hashIp: () => "hash" }));
@@ -106,6 +114,8 @@ beforeEach(() => {
   h.permis = true;
   h.toutValide = false;
   h.emprunt = false;
+  h.versement = false;
+  h.contrat.mockReset().mockResolvedValue(false);
   vi.mocked(assurerCodeCarte).mockClear();
 });
 
@@ -271,6 +281,34 @@ describe("S04 « loi-ia » et S17 « paiement » : enregistrées, servies seulem
     expect((await appel("paiement", "", ID_DOSSIER_EXEMPLE)).status).toBe(404);
     h.actif = false;
     expect((await appel("paiement")).status).toBe(404);
+  });
+});
+
+describe("S17 : la date de SON contrat", () => {
+  const titre = () => (h.modeles.at(-1) as { textes: { hero: { arche: string } } }).textes.hero;
+  it("réglage éteint : 30 jours, le contrat n'est même pas lu", async () => {
+    h.toutValide = true;
+    h.contrat.mockResolvedValue(true);
+    expect((await appel("paiement")).status).toBe(200);
+    expect(titre().arche).toBe("30 j");
+    expect(h.contrat).not.toHaveBeenCalled();
+  });
+  it("deux apporteurs, deux contrats : chacun lit sa date", async () => {
+    h.toutValide = true;
+    h.versement = true;
+    h.contrat.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+    await appel("paiement");
+    expect(titre().arche).toBe("le 10");
+    await appel("paiement");
+    expect(titre().arche).toBe("30 j");
+    expect(h.contrat).toHaveBeenCalledWith(ID);
+  });
+  it("contrat illisible : 404, aucune date au hasard", async () => {
+    h.toutValide = true;
+    h.versement = true;
+    h.contrat.mockRejectedValue(new Error("base"));
+    expect((await appel("paiement")).status).toBe(404);
+    expect(h.modeles).toEqual([]);
   });
 });
 

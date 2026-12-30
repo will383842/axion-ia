@@ -35,6 +35,7 @@ import {
   virementsFaitsFormAction,
 } from "@/server/actions/qualiopi/virements-a-faire";
 import { gardePage } from "@/server/auth/garde-page";
+import { versementMensuelActif } from "@/features/apporteurs-reseau/interrupteur-versement-mensuel";
 import { peutOuvrirRubriqueApporteurs } from "@/server/auth/habilitations";
 import {
   lireVirementsSortants,
@@ -133,6 +134,16 @@ export default async function VirementsAFairePage({ params, searchParams }: Page
         title="Virements à faire"
         description={`${vue.length} virement${vue.length > 1 ? "s" : ""} · ${montantEnTexte(totaux.total)} € · ${totaux.enRetard} en retard`}
       />
+
+      {voitApporteurs && versementMensuelActif() ? (
+        <p className="admin-alert">
+          Les apporteurs se virent une fois par mois :{" "}
+          <Link href={`${base}/apporteurs/commissions`} className="underline">
+            Versement du mois
+          </Link>
+          .
+        </p>
+      ) : null}
 
       {sp.ok !== undefined && (
         <div className="admin-alert admin-alert-success" role="status">

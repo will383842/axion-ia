@@ -22,6 +22,10 @@ const CLAUSE_NON_CUMUL =
 
 const aPlat = (t: string) => t.replace(/’/g, "'").replace(/\s+/g, " ").toLowerCase();
 
+/** Le règlement dit-il que les primes de challenges différents se cumulent ? */
+export const reglementDitCumul = (reglement: string | undefined): boolean =>
+  aPlat(reglement ?? "").includes("les primes de challenges différents se cumulent");
+
 /**
  * Le règlement DU challenge porte-t-il cette clause, mot pour mot ? Sinon (autre formulation
  * comprise), l'encart ne la dit jamais : il n'ajoute rien au règlement publié.

@@ -448,7 +448,11 @@ async function lignesDesDemandes(
           : null,
       issue,
       issueModifiable: true,
-      pastille: pastilleDemandeNonRappelee(recueAt, d.rappelAxionAt, maintenant),
+      // Comme le menu : une demande close, ou déjà appelée par la personne, n'attend plus de rappel.
+      pastille:
+        issue === "en_cours" &&
+        !d.rappelPersonneAt &&
+        pastilleDemandeNonRappelee(recueAt, d.rappelAxionAt, maintenant),
       affectation: null,
     });
   }
@@ -853,17 +857,23 @@ export async function lireDemande(
 }
 
 /** Nombre pour l'entrée de menu (une lecture, tolérante à l'absence de table et au build stub). */
-export async function compterPastilleDemandes(maintenant: Date, db: Db = prisma): Promise<number> {
+export async function compterPastilleDemandes(
+  maintenant: Date,
+  db: Db = prisma,
+  options: { propagerPanne?: boolean } = {},
+): Promise<number> {
   if (process.env["DATABASE_URL"]?.includes("stub.invalid")) return 0;
   try {
     const ouvertes = await db.teamMemberDemande.findMany({
-      where: { rappelAxionAt: null },
+      // Une demande close, ou déjà appelée par la personne, n'attend plus de rappel.
+      where: { rappelAxionAt: null, rappelPersonneAt: null, issue: "en_cours" },
       select: { submissionId: true, creeAt: true },
       orderBy: { creeAt: "desc" },
       take: 500,
     });
     return ouvertes.filter((d) => pastilleDemandeNonRappelee(d.creeAt, null, maintenant)).length;
-  } catch {
+  } catch (e) {
+    if (options.propagerPanne && !codeAbsent(e)) throw e;
     return 0;
   }
 }

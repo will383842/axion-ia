@@ -44,6 +44,9 @@ import { entrepriseApporteurBloquee } from "../registre-apporteur-actif";
 import { AvenantErreur, changerStatut } from "./depot";
 import { rendreAvenantPdf } from "./acceptation-pdf";
 import { signalerErreurReseau } from "../signaler";
+import { alerterAvenantAccepte } from "../alerte-telegram";
+import { adminPath } from "@/lib/admin-path";
+import { SITE_URL } from "@/lib/site-url";
 import { poserContratAccepte } from "./pieces";
 import { remplirTexteAvenant2_8, sha256Texte, type ValeursAvenant2_8 } from "./console-texte";
 import {
@@ -315,6 +318,18 @@ export async function lireAvenantDeuxEnVigueur(apporteurId: string) {
   };
 }
 
+/** Alerte interne. Jamais bloquante : l'acceptation est déjà écrite. */
+async function prevenirEquipe(apporteurId: string, avenantId: string): Promise<void> {
+  try {
+    await alerterAvenantAccepte({
+      avenantId,
+      lienConsole: `${SITE_URL.replace(/\/+$/, "")}${adminPath("fr", `apporteurs/${apporteurId}?onglet=contrat`)}`,
+    });
+  } catch (err) {
+    signalerErreurReseau("avenant : alerte à l'équipe", err);
+  }
+}
+
 /** Ce qui distingue les avenants n° 2, 3 et 4 à l'acceptation ; `null` : avenant n° 1. */
 function choixDe(versionCible: string | undefined, versionDepart = "") {
   if (versionCible === CONTRAT_VERSION_2_13) {
@@ -556,6 +571,7 @@ export async function deciderAvenant(e: {
 
     try {
       await changerStatut(avenant.id, "accepte", { preuve, accepteAt: maintenant, pdfCle });
+      await prevenirEquipe(dossier.id, avenant.id);
       return { ok: true, statut: "accepte" };
     } catch (err) {
       return rattraperCourse("accepte", err);

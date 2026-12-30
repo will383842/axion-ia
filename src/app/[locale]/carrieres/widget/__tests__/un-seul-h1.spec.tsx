@@ -94,6 +94,6 @@ describe("widget d'offres : offres ouvertes seulement", () => {
     m.offres = [];
     expect(html).toContain("Poste ouverte");
     expect(html).not.toMatch(/Poste (?:pourvue|expiree)/);
-    if (v) expect(html).toContain("<b>1</b> poste<");
+    if (v) expect(html).toContain("<b>1</b> métier<");
   });
 });

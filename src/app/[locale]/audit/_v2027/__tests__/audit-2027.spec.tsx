@@ -37,6 +37,8 @@ const texteDe = (html: string) =>
     .replace(/&#x27;|&#39;/g, "’")
     .replace(/&amp;/g, "&")
     .replace(/\s+/g, " ");
+/** Puce de Grenoble dans la liste des villes (28/12/2026) : une ville parmi les autres, jamais en tête. */
+const LIEN_DU_SIEGE = /<a [^>]*href="[^"]*par-ville\/grenoble"[^>]*>[\s\S]*?<\/a>/g;
 const sansPrixEnDur = (liste: string[]) => liste.filter((n) => !n.includes("1 490"));
 
 async function hub() {
@@ -127,7 +129,14 @@ describe("rendu des trois pages", () => {
   });
 
   it("le texte rendu ne porte aucune valeur interdite du registre ni heure, durée, nombre de pages", async () => {
-    for (const [nom, html] of Object.entries(await toutes())) {
+    for (const [nom, page] of Object.entries(await toutes())) {
+      const liensVilles = page.match(/href="[^"]*par-ville\/[a-z0-9-]+"/g) ?? [];
+      if (nom !== "hub") {
+        const rang = liensVilles.findIndex((l) => l.includes("par-ville/grenoble"));
+        expect(rang, nom).toBeGreaterThan(0);
+        expect(page.match(LIEN_DU_SIEGE), nom).toHaveLength(1);
+      }
+      const html = page.replace(LIEN_DU_SIEGE, "");
       expect(sansPrixEnDur(trouverInterdits(texteDe(sansLibelleSiege(html)))), nom).toEqual([]);
       const t = texteDe(horsCarte(html));
       expect(t, nom).not.toMatch(/Grenoble/);

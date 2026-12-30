@@ -42,7 +42,7 @@ function rendre(montant: string | null, film = false): string {
       sousTitres={undefined}
       transcription={[]}
       commission={commissionVsl(montant)}
-      faq={faqVsl(montant)}
+      faq={faqVsl(montant, "15 %")}
       capturer={refus as never}
       completer={refus as never}
     />,
@@ -73,7 +73,7 @@ describe("vidéo apporteurs v2027", () => {
   it("reprend les contenus de la page d'origine", () => {
     for (const t of [...VSL_POUR_QUI, ...VSL_PAS_CA, ...VSL_ETAPES.map((e) => e.titre)])
       expect(texte).toContain(t);
-    for (const f of faqVsl("500 €")) expect(texte).toContain(f.question);
+    for (const f of faqVsl("500 €", "15 %")) expect(texte).toContain(f.question);
   });
 
   it("le seul montant est celui reçu en paramètre ; sans montant, aucun chiffre en euros", () => {

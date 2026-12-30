@@ -6,6 +6,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { BandeauNuit } from "@/components/pages-2027/socle/BandeauNuit";
 import { Faq } from "@/components/pages-2027/socle/Faq";
 import { FeuillePage2027, FeuillePages2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
@@ -78,6 +79,74 @@ function marque(texte: string): ReactNode {
       m
     ),
   );
+}
+
+/** Un mot : « aujourd'hui » (apostrophe droite ou courbe) n'en fait qu'un, comme un mot à trait d'union. */
+const MOT = String.raw`(?:[Aa]ujourd['’]hui|[A-Za-zÀ-ÿŒœ]+(?:-[A-Za-zÀ-ÿŒœ]+)*)`;
+const DERNIER_MOT = new RegExp(String.raw`^([\s\S]*?)(${MOT})([\s\u00a0\u202f]*[?!.:…]?)$`);
+const MOT_AVANT = new RegExp(String.raw`^([\s\S]*?)(${MOT})([\s\u00a0\u202f]+)$`);
+
+/**
+ * Intertitre venu des données du cas, sans mot d'accent : son dernier mot passe en italique (charte § 7, un seul mot).
+ * « pas » ne porte jamais l'accent seul : le mot qui le précède vient avec lui. La phrase ne change pas. « IA » n'est
+ * jamais l'accent (un moyen), et l'accent ne couvre jamais tout le titre.
+ */
+export function motAccent(texte: TexteAccent): TexteAccent {
+  if (typeof texte !== "string") return texte;
+  const m = DERNIER_MOT.exec(texte);
+  if (!m) return texte;
+  let avant = m[1]!;
+  let accent = m[2]!;
+  const apres = m[3]!;
+  if (accent.toLowerCase() === "pas") {
+    const p = MOT_AVANT.exec(avant);
+    if (!p) return texte;
+    avant = p[1]!;
+    accent = `${p[2]!}${p[3]!}${accent}`;
+  }
+  if (!avant.trim() || /\bIA\b/.test(accent)) return texte;
+  return { avant, accent, apres };
+}
+
+/** « avec l'IA », « grâce à l'IA », « par l'IA » en fin de titre : le moyen, jamais accentué. */
+const FIN_PAR_LE_MOYEN = /\s(?:avec|grâce\sà|par)\sl['’]IA[\s?!.:…]*$/i;
+
+/** Petits mots qui ne portent jamais l'accent d'un H1. */
+const PETITS_MOTS = new Set(
+  (
+    "a à au aux avec ce ces chez comme d dans de des du elle en entre est et fois grâce il ils l la le les leur " +
+    "leurs lui mais moins ne ni on ou où par pas peu plus pour qu que qui sa sans se ses si son sous sur tout " +
+    "toute tous toutes très un une vers y"
+  ).split(" "),
+);
+
+/** Mots composés sans trait d'union : l'accent les prend entiers (« food truck »). */
+const DEBUT_COMPOSE = /food\s$/i;
+
+/**
+ * Mot d'accent du H1 d'une fiche (charte § 7) : la règle de `motAccent`, appliquée AVANT « avec l'IA » quand le titre
+ * finit ainsi. Un petit mot (« en plus », « à la fois ») est sauté : l'accent va au mot plein qui le précède. Sans mot
+ * qui convienne, le titre reste tel quel. Le texte ne change pas d'un caractère.
+ */
+export function accentH1(titre: string): TexteAccent {
+  const fin = FIN_PAR_LE_MOYEN.exec(titre);
+  let tete = fin ? titre.slice(0, fin.index) : titre;
+  for (;;) {
+    const r = motAccent(tete);
+    if (typeof r === "string") return titre;
+    const avant = r.avant ?? "";
+    // « suffit pas » : le premier mot du groupe décide.
+    if (!PETITS_MOTS.has(r.accent.split(/\s/)[0]!.toLowerCase())) {
+      const debut = avant.length - (DEBUT_COMPOSE.exec(avant)?.[0].length ?? 0);
+      const fini = avant.length + r.accent.length;
+      return {
+        avant: titre.slice(0, debut),
+        accent: titre.slice(debut, fini),
+        apres: titre.slice(fini),
+      };
+    }
+    tete = avant;
+  }
 }
 
 /**
@@ -180,7 +249,7 @@ export function TexteHero({ cas, enrichi }: { cas: CasConcret; enrichi?: Enrichi
         <EtiquetteGain gain={cas.gain_principal} />
         <MentionExemple />
       </div>
-      <Titre niveau={1} id="hero-heading" texte={titrePage(cas, enrichi)} />
+      <Titre niveau={1} id="hero-heading" texte={accentH1(titrePage(cas, enrichi))} />
       {/* Contenu enrichi : la question en H1, le titre du cas (le gain) en ligne d'appui. */}
       <p className="cc-appui">{enrichi ? cas.titre : cas.tache}</p>
       <div className="cc-actions">
@@ -271,7 +340,11 @@ export function BlocGain({
     <Section fond={fond ?? "ivoire"} id="gain" etiquette="cc-t-gain">
       <div className="cc-gain-g">
         <div className="cc-gain-t">
-          <Titre niveau={2} id="cc-t-gain" texte={enrichi?.intertitres.gain ?? SECTIONS.gain} />
+          <Titre
+            niveau={2}
+            id="cc-t-gain"
+            texte={motAccent(enrichi?.intertitres.gain ?? SECTIONS.gain)}
+          />
           <p className="cc-fort">{marque(cas.ce_que_ca_change)}</p>
           {enrichi ? null : (
             <Pastilles valeurs={pastillesResultat(cas.resultat)} classe="cc-pastilles--res" />
@@ -338,7 +411,7 @@ export function BlocSituation({
           <Titre
             niveau={2}
             id="cc-t-situation"
-            texte={enrichi?.intertitres.situation ?? SECTIONS.situation}
+            texte={motAccent(enrichi?.intertitres.situation ?? SECTIONS.situation)}
           />
           <p className="cc-vecu">
             <span className="cc-vecu-e">{LIBELLES.avant}</span>
@@ -389,7 +462,12 @@ export function BlocDemonstration({
       <div className="cc-demo">
         <div className="cc-demo-tete">
           <p className="cc-fictif">{LIBELLES.fictif}</p>
-          <Titre niveau={2} id="cc-t-demo" texte={enrichi.intertitres.demonstration} large />
+          <Titre
+            niveau={2}
+            id="cc-t-demo"
+            texte={motAccent(enrichi.intertitres.demonstration)}
+            large
+          />
         </div>
         <figure className="cc-demo-img">
           {/* eslint-disable-next-line @next/next/no-img-element -- PNG statique 1 200 × 630, dimensions posées (CLS 0) */}
@@ -473,7 +551,12 @@ export function BlocConditions({
   if (!enrichi) return null;
   return (
     <Section fond={fond ?? "ivoire"} id="conditions" etiquette="cc-t-conditions">
-      <Titre niveau={2} id="cc-t-conditions" texte={enrichi.intertitres.conditions} large />
+      <Titre
+        niveau={2}
+        id="cc-t-conditions"
+        texte={motAccent(enrichi.intertitres.conditions)}
+        large
+      />
       <div className="cc-cond">
         <div className="cc-cond-c cc-cond-c--pre">
           <h3>{LIBELLES.prerequis}</h3>
@@ -517,7 +600,7 @@ export function BlocMoyen({
           <Titre
             niveau={2}
             id="cc-t-moyen"
-            texte={enrichi?.intertitres.moyen ?? SECTIONS.moyen}
+            texte={motAccent(enrichi?.intertitres.moyen ?? SECTIONS.moyen)}
             large
           />
           <p className="cc-texte">{marque(cas.moyen)}</p>
@@ -543,7 +626,11 @@ export function BlocMoyen({
 function CarteMain({ cas, enrichi }: { cas: CasConcret; enrichi?: Enrichi }) {
   return (
     <div className="cc-main">
-      <Titre niveau={2} id="cc-t-main" texte={enrichi?.intertitres.validation ?? SECTIONS.main} />
+      <Titre
+        niveau={2}
+        id="cc-t-main"
+        texte={motAccent(enrichi?.intertitres.validation ?? SECTIONS.main)}
+      />
       <p className="cc-texte">{marque(cas.validation_humaine)}</p>
     </div>
   );
@@ -647,7 +734,7 @@ export function BlocQuestions({ cas, enrichi, fond }: PropsBande) {
         <Titre
           niveau={2}
           id="cc-t-questions"
-          texte={enrichi?.intertitres.questions ?? SECTIONS.questions}
+          texte={motAccent(enrichi?.intertitres.questions ?? SECTIONS.questions)}
         />
         <Faq
           id="faq"
@@ -834,6 +921,59 @@ export function BlocProches({
 }
 
 /**
+ * Appel final : le bandeau de nuit commun (`BandeauNuit`). Avec un contenu enrichi, l'appel n'est pas un H2 (modèle
+ * § 1) : mêmes classes et même scène, le titre en `<p>`.
+ */
+function NuitCas({
+  id,
+  libelle,
+  titre,
+  appui,
+  children,
+}: {
+  id: string;
+  libelle: boolean;
+  titre: TexteAccent;
+  appui: ReactNode;
+  children: ReactNode;
+}) {
+  if (!libelle)
+    return (
+      <BandeauNuit id="echange" etiquette={id} titre={titre} appui={appui}>
+        {children}
+      </BandeauNuit>
+    );
+  return (
+    <section id="echange" aria-labelledby={id} className="p27-nuit">
+      <div className="p27-in p27-nuit-in">
+        <div className="p27-nuit-t">
+          <TitreBande libelle id={id} texte={titre} large />
+          <p className="p27-nuit-st">{appui}</p>
+          <div className="p27-nuit-act">{children}</div>
+        </div>
+      </div>
+      <picture>
+        <source
+          media="(max-width:767px)"
+          srcSet="/refonte/pages/accueil/visuels/dir-a/nuit-m.svg"
+          width="390"
+          height="200"
+        />
+        <img
+          className="p27-nuit-fen"
+          src="/refonte/pages/accueil/visuels/dir-a/nuit-d.svg"
+          alt=""
+          width="1440"
+          height="300"
+          loading="lazy"
+          decoding="async"
+        />
+      </picture>
+    </section>
+  );
+}
+
+/**
  * Appel final : un échange, les offres liées du cas. Puis la ligne de date et la mention.
  * Avec un contenu enrichi (budget de mots communs, modèle § 3) : le bouton, « sur devis, après un échange », deux
  * offres au plus (le nom seul, en lien), puis la SIGNATURE de l'auteur et la date. Jamais de ligne « Relu par ».
@@ -842,47 +982,46 @@ export function BlocAppel({
   cas,
   enrichi,
   dates,
-  fond = "mocha",
 }: {
   cas: CasConcret;
   enrichi?: Enrichi;
   dates: DonneesPageCas["dates"];
-  fond?: FondSection | undefined;
 }) {
   const offres = enrichi ? cas.offres_liees.slice(0, 2) : cas.offres_liees;
   return (
     <>
-      <Section fond={fond ?? "ivoire"} id="echange" etiquette="cc-t-appel">
-        <div className="cc-appel">
-          <div className="cc-appel-t">
-            <TitreBande libelle={Boolean(enrichi)} id="cc-t-appel" texte={SECTIONS.appel} />
-            <p className="cc-texte">{marque(enrichi ? APPEL_FINAL.devis : APPEL_FINAL.texte)}</p>
-            <Link className="p27-btn cc-btn-clair" href={APPEL.href} prefetch={false}>
-              {APPEL.libelle}
-            </Link>
-            {enrichi ? null : <p className="cc-micro">{MICRO_APPEL}</p>}
+      {offres.length > 0 ? (
+        <Section>
+          <div className="cc-offres">
+            {enrichi ? (
+              <p className="cc-offres-h">{LIBELLES.offres}</p>
+            ) : (
+              <h3>{LIBELLES.offres}</h3>
+            )}
+            <ul>
+              {offres.map((o) => (
+                <li key={o}>
+                  <Link href={OFFRES[o].href} prefetch={false}>
+                    {OFFRES[o].nom}
+                  </Link>
+                  {enrichi ? null : <span>{OFFRES[o].ligne}</span>}
+                </li>
+              ))}
+            </ul>
           </div>
-          {offres.length > 0 ? (
-            <div className="cc-offres">
-              {enrichi ? (
-                <p className="cc-offres-h">{LIBELLES.offres}</p>
-              ) : (
-                <h3>{LIBELLES.offres}</h3>
-              )}
-              <ul>
-                {offres.map((o) => (
-                  <li key={o}>
-                    <Link href={OFFRES[o].href} prefetch={false}>
-                      {OFFRES[o].nom}
-                    </Link>
-                    {enrichi ? null : <span>{OFFRES[o].ligne}</span>}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-        </div>
-      </Section>
+        </Section>
+      ) : null}
+      <NuitCas
+        id="cc-t-appel"
+        libelle={Boolean(enrichi)}
+        titre={SECTIONS.appel}
+        appui={marque(enrichi ? APPEL_FINAL.devis : APPEL_FINAL.texte)}
+      >
+        <Link className="p27-btn cc-btn-clair" href={APPEL.href} prefetch={false}>
+          {APPEL.libelle}
+        </Link>
+        {enrichi ? null : <p className="cc-micro">{MICRO_APPEL}</p>}
+      </NuitCas>
       <div className="cc-pied">
         <div className="p27-in">
           {enrichi ? (
