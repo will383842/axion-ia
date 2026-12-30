@@ -18,6 +18,7 @@ import {
   DEVIS,
   DOCUMENTS,
   DOCUMENTS_PROJET,
+  INFORMES,
   FACTURES,
   INSCRIPTIONS,
   PROJETS_A_DOCUMENTS,
@@ -66,7 +67,7 @@ describe("matrice des rôles", () => {
   });
 
   it.each(ROLES_ESPACE_CLIENT)("%s : les clauses suivent la matrice, pièce par pièce", (role) => {
-    const c = clausesPiecesPour(P_A, role, INSCRIPTIONS, PROJETS_A_DOCUMENTS);
+    const c = clausesPiecesPour(P_A, role, INSCRIPTIONS, PROJETS_A_DOCUMENTS, INFORMES);
     const vues = {
       devis: lire(DEVIS, c.devis).length > 0,
       factures: lire(FACTURES, c.factures).length > 0,
@@ -84,14 +85,14 @@ describe("matrice des rôles", () => {
   });
 
   it("le Lecteur ne voit ni facture, ni devis, ni certificat", () => {
-    const c = clausesPiecesPour(P_A, "lecteur", INSCRIPTIONS, PROJETS_A_DOCUMENTS);
+    const c = clausesPiecesPour(P_A, "lecteur", INSCRIPTIONS, PROJETS_A_DOCUMENTS, INFORMES);
     expect(lire(FACTURES, c.factures)).toEqual([]);
     expect(lire(DEVIS, c.devis)).toEqual([]);
     expect(lire(DOCUMENTS, c.certificats)).toEqual([]);
   });
 
   it("hors liste blanche, aucun type ne sort, même pour le Responsable", () => {
-    const c = clausesPiecesPour(P_A, "responsable", INSCRIPTIONS, PROJETS_A_DOCUMENTS);
+    const c = clausesPiecesPour(P_A, "responsable", INSCRIPTIONS, PROJETS_A_DOCUMENTS, INFORMES);
     const vus = [...lire(DOCUMENTS, c.conventions), ...lire(DOCUMENTS, c.certificats)];
     const types = new Set(DOCUMENTS.filter((d) => vus.includes(d.id)).map((d) => d.type));
     expect([...types].sort()).toEqual(["certificat_realisation", "convention", "programme"]);
@@ -108,7 +109,7 @@ describe("aucune attestation en V1", () => {
         type: "attestation_partielle",
       }));
       const tous = [...DOCUMENTS, ...partielles];
-      const c = clausesPiecesPour(P_A, role, INSCRIPTIONS, PROJETS_A_DOCUMENTS);
+      const c = clausesPiecesPour(P_A, role, INSCRIPTIONS, PROJETS_A_DOCUMENTS, INFORMES);
       const vus = [...lire(tous, c.conventions), ...lire(tous, c.certificats)];
       expect(partielles.length).toBeGreaterThan(5);
       expect(vus.filter((id) => id.includes("attestation"))).toEqual([]);

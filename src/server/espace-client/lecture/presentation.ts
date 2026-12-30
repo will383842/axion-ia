@@ -53,7 +53,7 @@ export const documentsRemisAutrement = (
   prestations: readonly Pick<PrestationVue, "sessions">[],
 ): boolean =>
   (peutVoir(role, "conventions") || peutVoir(role, "certificats")) &&
-  prestations.some((p) => p.sessions.some((s) => !s.nomsOuverts));
+  prestations.some((p) => p.sessions.some((s) => !s.nomsOuverts || s.piecesFermees === true));
 
 // ── Prestations ──────────────────────────────────────────────────────────────
 

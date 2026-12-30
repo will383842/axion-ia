@@ -29,6 +29,7 @@ import {
   DEVIS,
   DOCUMENTS,
   DOCUMENTS_PROJET,
+  INFORMES,
   FACTURES,
   INSCRIPTIONS,
   INTRA_A,
@@ -54,7 +55,7 @@ describe("la constante livrée", () => {
 
 describe("stagiaires pas informés", () => {
   const vues = () => {
-    const c = clausesPiecesPour(P_A, "responsable", INSCRIPTIONS, PROJETS_A_DOCUMENTS);
+    const c = clausesPiecesPour(P_A, "responsable", INSCRIPTIONS, PROJETS_A_DOCUMENTS, INFORMES);
     return {
       devis: lire(DEVIS, c.devis),
       factures: lire(FACTURES, c.factures),
@@ -100,7 +101,7 @@ describe("un type que personne n'a classé", () => {
     id: "de-demain",
     type: inconnu,
   }));
-  const vus = () => lire(documents, documentsDeSessionVisiblesPar(P_A, types));
+  const vus = () => lire(documents, documentsDeSessionVisiblesPar(P_A, types, INFORMES));
 
   it("est tenu pour nominatif : fermé, puis soumis à la même date", () => {
     expect(vus()).toEqual([]);
@@ -120,9 +121,11 @@ function ouverte(debut: Date): boolean {
   const reponses = [
     sessionAuxNomsOuverts(debut),
     lire([s], sessionsAuxNomsOuverts()).length === 1,
-    lire(documents, documentsDeSessionVisiblesPar(P_A, ["convention"])).length === 1,
-    lire(documents, documentsNominatifsVisiblesPar(P_A, ["certificat_realisation"], INSCRIPTIONS))
-      .length === 1,
+    lire(documents, documentsDeSessionVisiblesPar(P_A, ["convention"], INFORMES)).length === 1,
+    lire(
+      documents,
+      documentsNominatifsVisiblesPar(P_A, ["certificat_realisation"], INSCRIPTIONS, INFORMES),
+    ).length === 1,
   ];
   expect(new Set(reponses).size, `${debut.toISOString()} : ${reponses}`).toBe(1);
   return reponses[0]!;
@@ -183,7 +186,7 @@ describe("la vue d'une session fermée", () => {
     expect(vue().presence).toEqual({ phrase: "Formation réalisée", taux: null });
     expect(vue().satisfaction).toBeUndefined();
     etat.depuis = AVANT;
-    expect(vue()).toMatchObject({ nomsOuverts: true, nbInscrits: 2 });
+    expect(vue()).toMatchObject({ nomsOuverts: true, nbInscrits: 1 });
     expect(vue().presence?.taux?.valeur).toBe(87);
     expect(vue().satisfaction?.valeur).toBe(4.5);
   });

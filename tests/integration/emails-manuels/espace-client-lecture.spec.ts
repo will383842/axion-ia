@@ -209,14 +209,25 @@ async function session(plus: Record<string, unknown>): Promise<string> {
 const convention = async (clientId: string, plus: Record<string, unknown> = {}): Promise<Piece> =>
   document("convention", { clientId, sessionId: await session({ clientId }), ...plus });
 
-/** Une inscription et son certificat de réalisation. */
-async function inscrire(sessionId: string, clientId: string | null = null) {
+/** La convocation de ce stagiaire pour cette session, partie : sa preuve d'information. */
+const convoquer = (sessionId: string, traineeId: string, plus: Record<string, unknown> = {}) =>
+  document("convocation", {
+    sessionId,
+    traineeId,
+    envoyeAt: new Date(),
+    createdAt: new Date("2027-01-05T08:00:00Z"),
+    ...plus,
+  });
+
+/** Une inscription, informée, et son certificat de réalisation. */
+async function inscrire(sessionId: string, clientId: string | null = null, informe = true) {
   const t = await prisma.trainee.create({
     data: { nom: "Essai", prenom: "Alix", email: `${numero()}@exemple.invalid` },
   });
   const { id } = await prisma.enrollment.create({
     data: { sessionId, traineeId: t.id, clientId, financementType: "opco", tauxPresencePct: 40 },
   });
+  if (informe) await convoquer(sessionId, t.id);
   const certificat = await document("certificat_realisation", { sessionId, traineeId: t.id });
   return { id, traineeId: t.id, certificat };
 }
@@ -659,6 +670,149 @@ describe("pièces au nom des stagiaires", () => {
     expect((await ouvrir(m, x.nominatives[0]!)).statut).toBe(404);
     expect(d.signer).not.toHaveBeenCalled();
     expect(await ouvertures(m)).toEqual([]);
+  });
+});
+
+// ── Chaque inscrit informé, aucun effacé ni payant lui-même ──────────────────
+
+describe("une pièce qui nomme les inscrits", () => {
+  /** Une session intra à deux inscrits, sa convention et sa facture, plus une place facturée. */
+  async function decor(dates: Record<string, unknown> = {}) {
+    const s = siren();
+    const a = await fiche({ siren: s });
+    const intra = await session({ clientId: a, ...dates });
+    const un = await inscrire(intra);
+    const deux = await inscrire(intra, a, false);
+    const convention = await document("convention", { clientId: a, sessionId: intra });
+    const deSession = await facture({ clientId: a, sessionId: intra });
+    const dePlace = await facture({
+      sessionId: intra,
+      enrollmentId: deux.id,
+      destinataireSiret: `${s}00011`,
+    });
+    return { a, s, intra, un, deux, convention, deSession, dePlace };
+  }
+  type Decor = Awaited<ReturnType<typeof decor>>;
+
+  /** La liste, le téléchargement et le bouton disent la même chose. */
+  async function sorties(x: Decor) {
+    const m = await membre(x.a);
+    const lues = (await lireMesPieces(m))!;
+    const servable = new Set(lues.pieces.filter((p) => p.servable).map(cle));
+    const toutes = {
+      convention: x.convention,
+      certificatUn: x.un.certificat,
+      certificatDeux: x.deux.certificat,
+      factureDeSession: x.deSession,
+      factureDePlace: x.dePlace,
+    };
+    const out: string[] = [];
+    for (const [nom, p] of Object.entries(toutes)) {
+      const r = await ouvrir(m, p);
+      expect(servable.has(cle(p)), nom).toBe(r.vers === URL_SIGNEE);
+      if (servable.has(cle(p))) out.push(nom);
+    }
+    return { out, remisAutrement: lues.remisAutrement };
+  }
+  const TOUTES = [
+    "convention",
+    "certificatUn",
+    "certificatDeux",
+    "factureDeSession",
+    "factureDePlace",
+  ];
+
+  it("tous informés, aucun financement saisi : tout sort (NULL n'écarte rien)", async () => {
+    const x = await decor();
+    await convoquer(x.intra, x.deux.traineeId);
+    await prisma.enrollment.updateMany({
+      where: { sessionId: x.intra },
+      data: { financementType: null },
+    });
+    expect(await sorties(x)).toEqual({ out: TOUTES, remisAutrement: false });
+  });
+
+  it.each([
+    ["aucune convocation", null],
+    ["convocation jamais partie", { envoyeAt: null }],
+    ["convocation produite avant la phrase", { createdAt: new Date("2026-12-20T08:00:00Z") }],
+  ])("un inscrit avec %s : seul le certificat de l'autre sort", async (_cas, plus) => {
+    const x = await decor();
+    if (plus !== null) await convoquer(x.intra, x.deux.traineeId, plus);
+    expect(await sorties(x)).toEqual({ out: ["certificatUn"], remisAutrement: true });
+  });
+
+  it("la convocation d'une AUTRE session n'informe pas pour celle-ci", async () => {
+    const x = await decor();
+    await convoquer(await session({ clientId: x.a }), x.deux.traineeId);
+    expect((await sorties(x)).out).toEqual(["certificatUn"]);
+  });
+
+  it("un inscrit parti sans avoir été informé ferme aussi la pièce de session", async () => {
+    const x = await decor();
+    await prisma.enrollment.update({
+      where: { id: x.deux.id },
+      data: { statut: "abandon", sortieAt: new Date(), sortieMotif: "Essai" },
+    });
+    expect((await sorties(x)).out).toEqual(["certificatUn"]);
+  });
+
+  it("inscrit effacé : ni convention, ni facture de session, ni facture de sa place", async () => {
+    const x = await decor();
+    await convoquer(x.intra, x.deux.traineeId);
+    await prisma.trainee.update({
+      where: { id: x.deux.traineeId },
+      data: { deletedAt: new Date() },
+    });
+    expect(await sorties(x)).toEqual({ out: ["certificatUn"], remisAutrement: true });
+  });
+
+  it.each([
+    ["CPF sur l'inscription", { financementType: "cpf" as const }, null],
+    ["CPF sur la session, rien sur l'inscription", { financementType: null }, "cpf" as const],
+  ])("%s : ni convention ni facture de session", async (_cas, inscription, deLaSession) => {
+    const x = await decor();
+    await convoquer(x.intra, x.deux.traineeId);
+    await prisma.enrollment.update({ where: { id: x.deux.id }, data: inscription });
+    await prisma.trainingSession.update({
+      where: { id: x.intra },
+      data: { financementType: deLaSession },
+    });
+    const { out } = await sorties(x);
+    expect(out).not.toContain("convention");
+    expect(out).not.toContain("factureDeSession");
+    expect(out).toContain("certificatUn");
+  });
+
+  it("facture au nom d'un stagiaire : ni convention ni facture de session", async () => {
+    const x = await decor();
+    await convoquer(x.intra, x.deux.traineeId);
+    await facture({ sessionId: x.intra, enrollmentId: x.deux.id, destinataire: "stagiaire" });
+    const { out } = await sorties(x);
+    expect(out).toEqual(["certificatUn", "factureDePlace"]);
+  });
+
+  it("fiche absorbée au même SIREN : la règle vaut aussi pour ses sessions", async () => {
+    const commun = siren();
+    const a = await fiche({ siren: commun });
+    const c = await fiche({ siren: commun });
+    await prisma.clientFusion.create({
+      data: {
+        absorbantId: a,
+        absorbeId: c,
+        parAdminId: randomUUID(),
+        motif: "essai",
+        sirenAbsorbeAvant: commun,
+      },
+    });
+    const intra = await session({ clientId: c });
+    await inscrire(intra);
+    const deux = await inscrire(intra, c, false);
+    const convention = await document("convention", { clientId: c, sessionId: intra });
+    const m = await membre(a);
+    expect(await servies(m, [convention])).toEqual([]);
+    await convoquer(intra, deux.traineeId);
+    expect(await servies(m, [convention])).toEqual([cle(convention)]);
   });
 });
 

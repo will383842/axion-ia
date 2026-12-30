@@ -11,10 +11,13 @@ import type { RoleEspaceClient } from "@/server/qualiopi/espace-client/acces-mem
 import {
   contratsCoachingVisiblesPar,
   devisVisiblesPar,
+  informationsDe,
   inscriptionsVisiblesPar,
   missionsVisiblesPar,
   projetsVisiblesPar,
   SELECT_INSCRIPTION,
+  SELECT_SESSION_A_INFORMER,
+  sessionsSansAutreEntreprise,
   sessionsVisiblesPar,
   type PerimetreClient,
 } from "@/server/qualiopi/espace-client/perimetre-espace-client";
@@ -127,6 +130,19 @@ async function lireSources(
     }),
   ]);
 
+  // Celles dont la convention peut sortir : la même règle que la liste des pièces.
+  const nommables = informationsDe(
+    await prisma.trainingSession.findMany({
+      where: {
+        AND: [
+          sessionsSansAutreEntreprise(perimetre),
+          { id: { in: sessionsLues.map((s) => s.id) } },
+        ],
+      },
+      select: SELECT_SESSION_A_INFORMER,
+    }),
+  );
+
   const herites = await lireRattachementsHerites(sessionsLues);
   const sessions = sessionsLues.map(({ sessionReporteeId: _, ...s }) => ({
     ...s,
@@ -169,6 +185,7 @@ async function lireSources(
       sessions: sessions.map(({ enrollments, ...s }) => ({
         ...s,
         inscriptions: enrollments,
+        piecesNominativesFermees: !s.interEntreprises && !nommables.get(s.id)?.tousInformes,
         restitutions: restitutions.get(s.id) ?? [],
       })),
       missions,

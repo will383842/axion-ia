@@ -14,6 +14,7 @@ import {
   documentsNominatifsVisiblesPar,
   documentsProjetVisiblesPar,
   facturesVisiblesPar,
+  type InformationsSessions,
   type InscriptionLue,
   type PerimetreClient,
   type ProjetADocuments,
@@ -93,6 +94,7 @@ export function clausesPiecesPour(
   role: RoleEspaceClient,
   inscriptions: readonly InscriptionLue[],
   projets: readonly ProjetADocuments[],
+  informations: InformationsSessions,
 ) {
   const conventions = typesDocumentVisibles(role, "conventions");
   const certificats = typesDocumentVisibles(role, "certificats");
@@ -100,10 +102,12 @@ export function clausesPiecesPour(
     devis: peutVoir(role, "devis_factures") ? devisVisiblesPar(perimetre) : AUCUNE_LIGNE,
     factures: peutVoir(role, "devis_factures") ? facturesVisiblesPar(perimetre) : AUCUNE_LIGNE,
     conventions:
-      conventions.length > 0 ? documentsDeSessionVisiblesPar(perimetre, conventions) : AUCUNE_LIGNE,
+      conventions.length > 0
+        ? documentsDeSessionVisiblesPar(perimetre, conventions, informations)
+        : AUCUNE_LIGNE,
     certificats:
       certificats.length > 0
-        ? documentsNominatifsVisiblesPar(perimetre, certificats, inscriptions)
+        ? documentsNominatifsVisiblesPar(perimetre, certificats, inscriptions, informations)
         : AUCUNE_LIGNE,
     documentsProjet: peutVoir(role, "documents_projet")
       ? documentsProjetVisiblesPar(perimetre, projets)
