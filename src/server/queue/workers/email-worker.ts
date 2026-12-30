@@ -55,8 +55,16 @@ import {
   noterTentativeEchouee,
   noterIssueInconnue,
 } from "@/server/email/email-log";
+import { NOMS_ESPACE_CLIENT } from "@/lib/email/templates/espace-client-noms";
 import { cloreTacheEspaceClientBloquee } from "@/server/email/tache-espace-client-bloquee";
 import { motifIssueDouteuse } from "@/server/email/motif-issue-inconnue";
+import {
+  effacerEnvoiCommence,
+  idTraceEnvoi,
+  lireEnvoiPrecedent,
+  noterEnvoiAccepte,
+  noterEnvoiCommence,
+} from "@/server/email/trace-envoi";
 import { enregistrerCopieEnvoi } from "@/server/email/copie-envoi";
 import { GABARITS_A_CODE_UNIQUE } from "@/lib/email/gabarits-a-code";
 import { GABARITS_COPIE_SANS_COORDONNEES } from "@/lib/email/gabarits-copie-sans-coordonnees";
@@ -293,6 +301,47 @@ const jobsIssueInconnue = new WeakSet<object>();
 /** Reprise qui a trouvé le marqueur « le relais a accepté » et remis la ligne en `sent`. */
 const jobsEtatRepare = new WeakSet<object>();
 
+function ligneJournal(job: Job<EmailJobData>) {
+  const { template, to, locale, marketing, entityType, entityId } = job.data;
+  return {
+    template,
+    recipient: to,
+    locale,
+    marketing: marketing === true,
+    attempts: job.attemptsMade + 1,
+    ...(entityType ? { entityType } : {}),
+    ...(entityId ? { entityId } : {}),
+    ...(job.id ? { jobId: job.id } : {}),
+  };
+}
+
+/** Ligne « en attente » marquée : la console refuse « Renvoyer », l'alerte existante la signale. */
+const noterIssueInconnueDeLaTache = (job: Job<EmailJobData>) =>
+  noterIssueInconnue({ ...ligneJournal(job), error: MOTIF_ISSUE_INCONNUE });
+
+/** REFONTE-447 — solde ce qu'un passage interrompu a laissé. N'envoie rien ; lève si illisible. */
+async function solderEnvoiInterrompu(
+  job: Job<EmailJobData>,
+  idTrace: string,
+): Promise<"aucun" | "accepte" | "inconnu"> {
+  const precedent = await lireEnvoiPrecedent(idTrace, job);
+  if (precedent.etat === "inconnu") await noterIssueInconnueDeLaTache(job);
+  if (precedent.etat !== "accepte") return precedent.etat;
+  const { template, payload, entityType, entityId } = job.data;
+  if (!precedent.auJournal) {
+    await cloturerJournal({
+      ...ligneJournal(job),
+      status: EmailLogStatus.sent,
+      providerMessageId: precedent.messageId,
+      sentAt: new Date(),
+    });
+    if (entityType === ENTITE_GUIDE && entityId) await marquerGuideEnvoye(entityId);
+  }
+  // Le jeton nouveau ne vaut qu'après l'accord du relais : écriture rattrapée ici.
+  await apresEnvoiEquipe(template, payload).catch(() => undefined);
+  return "accepte";
+}
+
 export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, EmailJobName> {
   const worker = new Worker<EmailJobData, EmailRetenu | void, EmailJobName>(
     "emails",
@@ -517,6 +566,25 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
       }
       if (retenu) return { retenu: motifRetenu };
 
+      // REFONTE-447 — tâche reprise après un arrêt du worker : si une transmission avait commencé,
+      // elle n'est jamais refaite. Avant les gardes du lien, qui cloraient la ligne en « échec ».
+      const idTrace = idTraceEnvoi(job);
+      if (idTrace && job.stalledCounter > 0) {
+        let issue: "aucun" | "accepte" | "inconnu";
+        try {
+          issue = await solderEnvoiInterrompu(job, idTrace);
+        } catch (err) {
+          if (attempts < (job.opts.attempts ?? 1)) return echecAuDepart(err);
+          await noterIssueInconnueDeLaTache(job);
+          issue = "inconnu";
+        }
+        if (issue === "accepte") {
+          jobsEtatRepare.add(job);
+          return;
+        }
+        if (issue === "inconnu") throw new UnrecoverableError(MOTIF_ISSUE_INCONNUE);
+      }
+
       // Garde du lien de signature AU RENDU : un lien que ce serveur refuserait masquerait le
       // bouton, l'e-mail partirait sans lien alors que l'ancien est révoqué. Échec définitif visible.
       if (lienSignatureRefuseAuRendu(template, payload)) {
@@ -670,6 +738,7 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
         const unsubscribeToken = corpsPorteLienDeDesabonnement(html)
           ? (jetonNewsletter ?? jetonOppositionPage ?? jetonOpposition(to))
           : undefined;
+        if (idTrace) await noterEnvoiCommence(idTrace);
         transmissionTentee = true;
         jobsSansTransmission.set(job, false);
         const result = await sendEmail({
@@ -682,6 +751,7 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
           ...(attachments ? { attachments } : {}),
         });
         jobsAyantEnvoye.add(job);
+        if (idTrace) await noterEnvoiAccepte(idTrace, result.messageId);
         // Journalisation fail-soft : ne jamais rethrow après un envoi réussi
         // (sinon retry BullMQ → email renvoyé).
         await cloturerJournal({
@@ -772,6 +842,8 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
           err.name = "UnrecoverableError";
           throw err;
         }
+        // Refus certain : la trace est levée, l'essai suivant (ou « Renvoyer ») part.
+        if (idTrace && transmissionTentee) await effacerEnvoiCommence(idTrace);
         const tentativesMax = job.opts.attempts ?? 1;
         const definitif = texteRetenu || attempts >= tentativesMax;
         if (!definitif) {
@@ -934,6 +1006,13 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
     // du journal resterait « en attente ». Les autres gabarits ne changent pas.
     if (job && err.message === MESSAGE_BLOCAGE_BULLMQ) {
       void cloreTacheEspaceClientBloquee({ id: job.id, gabarit: job.data.template });
+      // Autres gabarits : si une transmission avait commencé, la ligne dit son issue.
+      const idTrace = NOMS_ESPACE_CLIENT.includes(job.data.template) ? null : idTraceEnvoi(job);
+      if (idTrace) {
+        solderEnvoiInterrompu(job, idTrace).catch((e) =>
+          captureWorkerError("email", "emails", job, e),
+        );
+      }
     }
     // Échec FINAL d'une réponse (plus aucun essai) ou job tué deux fois : BullMQ ne rappelle pas
     // le processeur, la ligne resterait `pending`. `finishedOn` n'est posé que si le job ne sera

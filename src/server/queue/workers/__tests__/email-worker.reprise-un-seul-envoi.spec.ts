@@ -75,6 +75,7 @@ vi.mock("@/server/email/email-log", () => ({
 }));
 
 import { startEmailWorker } from "../email-worker";
+import { idTraceEnvoi } from "@/server/email/trace-envoi";
 import { MOTIF_ISSUE_INCONNUE } from "@/lib/email/reponse-manuelle-etat";
 
 type Options = {
@@ -243,4 +244,16 @@ describe("hors périmètre : comportement inchangé", () => {
       expect(d.redis.size).toBe(0);
     },
   );
+
+  it("règle « appel réel » et dossiers d'apporteur : aucune trace", () => {
+    const job = (template: string, entityType?: string) => ({
+      id: "j",
+      timestamp: 1,
+      data: { template, entityType },
+    });
+    expect(idTraceEnvoi(job("demande-appel-offre"))).toBeNull();
+    expect(idTraceEnvoi(job("quelconque", "ApporteurReseau"))).toBeNull();
+    expect(idTraceEnvoi(job("quelconque", "PresentationEntreprise"))).toBeNull();
+    expect(idTraceEnvoi(job("qualiopi-convocation", "Session"))).toBe("j:1");
+  });
 });

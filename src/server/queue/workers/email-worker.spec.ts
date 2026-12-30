@@ -34,6 +34,10 @@ vi.mock("bullmq", () => ({
 }));
 vi.mock("../connection", () => ({ getBullConnectionOrThrow: () => ({ host: "localhost" }) }));
 vi.mock("../lib/sentry-worker", () => ({ captureWorkerError: vi.fn() }));
+// Redis factice : la trace d'envoi du worker (`trace-envoi.ts`) n'est pas le sujet ici.
+vi.mock("@/lib/redis", () => ({
+  redis: { get: async () => null, set: async () => "OK", del: async () => 0 },
+}));
 vi.mock("@/lib/email/client", () => ({
   sendEmail: vi.fn(),
   verifyTransport: vi.fn().mockResolvedValue({ ok: true }),

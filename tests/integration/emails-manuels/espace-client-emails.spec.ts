@@ -56,6 +56,10 @@ vi.mock("@/server/queue/connection", () => ({
   getBullConnection: () => ({}),
   getBullConnectionOrThrow: () => ({}),
 }));
+// Redis factice : la trace d'envoi du worker (`trace-envoi.ts`) n'est pas le sujet ici.
+vi.mock("@/lib/redis", () => ({
+  redis: { get: async () => null, set: async () => "OK", del: async () => 0 },
+}));
 vi.mock("@/lib/email/client", async (vrai) => ({
   ...(await vrai<typeof import("@/lib/email/client")>()),
   sendEmail: d.envoyer,
