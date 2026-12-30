@@ -5,7 +5,7 @@ import {
   marquerCellules,
   remonterPremierTableau,
 } from "@/lib/blog/comparatif";
-import { listeVisible, texteLisible } from "@/lib/seo/gabarits-articles-jsonld";
+import { listeVisible } from "@/lib/seo/gabarits-articles-jsonld";
 import { abaisserH1 } from "@/server/content-gen/blog/transformations";
 import type { BlocCorps2027, PreparerGabarit2027 } from "./types";
 
@@ -45,10 +45,6 @@ function marquerEnBref(html: string): string {
   const debut = m.index;
   return `${html.slice(0, debut)}<p data-en-bref${m[1] ?? ""}>${m[2] ?? ""}</p>${html.slice(debut + m[0].length)}`;
 }
-
-/** Un prix ou une note dans l'article : la phrase de méthode ne prétend plus qu'il n'y en a pas. */
-const RE_PRIX_OU_NOTE =
-  /\b(?:co[uû]ts?|prix|tarifs?|tarification|budgets?|notes?|notation|euros?|EUR)\b|€/i;
 
 /** Titre qui annonce une comparaison, même sans « A ou B ». */
 const RE_COMPARAISON = /compar|versus|\bvs\b|diff[ée]rence|\bface à\b/i;
@@ -98,14 +94,14 @@ function trouverH2(html: string, regle: RegExp): { debut: number; fin: number } 
  * Gabarit « Comparatif » : le texte du générateur n'est jamais réécrit. Le face-à-face A / ou / B
  * vient du titre, le premier tableau du corps est remonté sous l'introduction (avec sa légende,
  * les coches Oui / Non / Partiel restant du texte), l'encart du milieu suit « Quand choisir ».
- * Aucun gagnant, aucune note : rien n'est inventé.
+ * Aucune phrase de méthode ajoutée : seul le paragraphe de neutralité du corps s'affiche, tel quel.
  */
 export const preparerComparatif2027: PreparerGabarit2027 = ({ html, titre, pageUrl }) => {
   const corps = abaisserH1(html);
   const duel = extraireDuel(titre, corps);
   const compare = duel !== null || RE_COMPARAISON.test(titre);
   // Gabarit deviné d'après un simple tableau : l'article ne compare rien. Le tableau reste alors à sa
-  // place, avec le texte qui l'annonce, et la phrase de neutralité (fausse ici) n'est pas affichée.
+  // place, avec le texte qui l'annonce.
   const extrait = compare ? remonterPremierTableau(corps) : null;
   const orphelin = extrait ? titreOrphelin(corps, extrait.reste) : null;
   const reste = orphelin?.reste ?? extrait?.reste ?? habillerTableaux(corps, "cmp-tab");
@@ -118,19 +114,6 @@ export const preparerComparatif2027: PreparerGabarit2027 = ({ html, titre, pageU
   const blocs: BlocCorps2027[] = [];
   if (intro.trim() !== "") blocs.push({ type: "html", html: intro });
 
-  if (duel) {
-    const sansPrixNiNote = !RE_PRIX_OU_NOTE.test(texteLisible(corps));
-    blocs.push({
-      type: "noeud",
-      cle: "neutralite",
-      noeud: (
-        <p className="cmp-neutre" data-aeo="neutrality">
-          <strong>Notre méthode.</strong> Mêmes critères pour les deux, aucun gagnant désigné
-          {sansPrixNiNote ? ", aucune note, aucun prix" : ""}.
-        </p>
-      ),
-    });
-  }
   if (duel) {
     blocs.push({
       type: "noeud",

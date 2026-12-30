@@ -1,4 +1,4 @@
-/* Blog 2027 : gabarit Cas (g-ctx, g-tampon, g-note, g-frise, g-coches). Jetons seulement. */
+/* Blog 2027 : gabarit Cas (g-ctx, g-tampon, g-frise, g-coches). Jetons seulement. */
 .p27 .bgp .bl-prose .g-ctx {
   background: var(--color-mocha, #2a2520);
   color: var(--color-mocha-fg, #faf8f3);
@@ -36,15 +36,6 @@
 .p27 .bgp .bl-prose .g-ctx dd {
   margin: 2px 0 0;
   font: 700 1.125rem/1.35 var(--font-sans);
-}
-.p27 .bgp .bl-prose .g-note {
-  margin: var(--s-4, 16px) 0 0;
-  padding: 14px 18px;
-  border-radius: 16px;
-  background: var(--color-sand, #f1ebdd);
-  font: 500 1rem/1.5 var(--font-sans);
-  color: var(--color-fg-soft, #4a4239);
-  max-width: 70ch;
 }
 .p27 .bgp .bl-prose .g-sect {
   margin-top: var(--s-7, 48px);

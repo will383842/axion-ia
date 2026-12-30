@@ -278,9 +278,24 @@ describe("corps réalistes : aucune phrase ni étiquette inventée", () => {
         ["a", "b", "c", "d", "e", "f"],
       );
     const a = corpsDe("comparatif", "Zapier ou Make : lequel choisir ?", html);
-    expect(a).toContain("Mêmes critères pour les deux, aucun gagnant désigné.");
+    expect(a).toContain('class="cmp-duel"');
+    expect(a).not.toContain("Notre méthode");
+    expect(a).not.toContain("aucun gagnant désigné");
+    expect(a).not.toContain('data-aeo="neutrality"');
     expect(a).not.toContain("aucun prix");
     expect(a).not.toContain("aucune note");
+  });
+
+  it("duel qui conseille une option : seule la phrase de neutralité du corps, telle quelle", () => {
+    const phrase = '<p data-aeo="neutrality">Ici, nous conseillons Make.</p>';
+    const a = corpsDe(
+      "comparatif",
+      "Zapier ou Make : lequel choisir ?",
+      phrase + section("a", "Contexte") + tableau(["Critère", "Zapier", "Make"], ["a", "b", "c"]),
+    );
+    expect(compter(a, 'data-aeo="neutrality"')).toBe(1);
+    expect(a).toContain("Ici, nous conseillons Make.");
+    expect(a).not.toContain("aucun gagnant désigné");
   });
 
   it("titre « compar… » sans duel : aucune phrase « pour les deux »", () => {
