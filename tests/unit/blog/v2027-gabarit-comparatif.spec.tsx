@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { GABARITS_2027 } from "@/app/[locale]/blog/_v2027/gabarits";
@@ -74,6 +76,26 @@ describe("gabarit comparatif v2027", () => {
     expect(r).not.toContain("Comparaison :");
   });
 
+  it("légende dont la balise a disparu : remise en <caption>, jamais deux légendes", () => {
+    const t = TABLEAU.replace("<table>", "<table>Ma légende nue");
+    const r = rendu(preparerComparatif2027(entree(t)).blocs);
+    expect(r).toContain("<caption>Ma légende nue</caption>");
+    expect(r.match(/<caption/g)).toHaveLength(1);
+    expect(r).not.toContain("Comparaison :");
+  });
+
+  it("feuille commune : 3 colonnes au plus tiennent au téléphone, ombre au-delà", () => {
+    const css = readFileSync(
+      resolve(__dirname, "../../../public/refonte/pages/blog-gabarits-commun.css"),
+      "utf8",
+    );
+    const tel = css.slice(css.indexOf("@media (max-width: 767px)"));
+    expect(tel).toMatch(
+      /table:not\(:has\(tr > :nth-child\(4\)\)\) \{\s*min-width: 0;\s*table-layout: fixed;/,
+    );
+    expect(tel).toMatch(/:has\(tr > :nth-child\(4\)\) \{\s*background:/);
+  });
+
   it("ItemList de deux éléments", () => {
     expect(s.jsonLdEnPlus).toHaveLength(1);
     const l = s.jsonLdEnPlus[0] as { "@type": string; numberOfItems: number };
@@ -109,5 +131,33 @@ describe("gabarit comparatif v2027", () => {
 
   it("n'invente aucune section Sources", () => {
     expect(tout).not.toMatch(/Sources/);
+  });
+
+  it("un titre laissé seul par le tableau remonté part avec lui, ancre comprise", () => {
+    const r = rendu(
+      preparerComparatif2027(
+        entree(
+          `<h2 id="a">Contexte</h2><p>x</p><h2 id="t">Le tableau</h2>${TABLEAU}<h2 id="b">Fin</h2><p>y</p>`,
+        ),
+      ).blocs,
+    );
+    expect(r.match(/Le tableau/g)).toHaveLength(1);
+    expect(r.indexOf('id="t"')).toBeLessThan(r.indexOf("<table"));
+    expect(r).not.toContain("Tableau récapitulatif");
+  });
+
+  it("article qui ne compare rien : tableau à sa place, aucune phrase « pour les deux »", () => {
+    const s = preparerComparatif2027(
+      entree(
+        `<h2 id="a">Six blocs</h2><p>Les voici.</p>${TABLEAU}<p>Suite.</p>`,
+        "Budget IA en une page",
+      ),
+    );
+    const r = rendu(s.blocs);
+    expect(r).not.toContain("Mêmes critères pour les deux");
+    expect(r.indexOf("Les voici.")).toBeLessThan(r.indexOf("<table"));
+    expect(r.indexOf("<table")).toBeLessThan(r.indexOf("Suite."));
+    expect(r).toContain('class="cmp-tab"');
+    expect((r.match(/<div/g) ?? []).length).toBe((r.match(/<\/div>/g) ?? []).length);
   });
 });

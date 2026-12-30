@@ -51,11 +51,11 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" v
   </g>
 
   <g font-family="Fraunces" font-size="60" fill="${C.ivoire}">
-    <text x="80" y="210">Vous entendez parler d’IA partout</text>
-    <text x="80" y="290">et ne savez plus par où commencer ?</text>
-    <text x="80" y="378" font-style="italic" fill="${C.terracottaSurMocha}" font-size="72">Nous, si.</text>
+    <text x="80" y="210">Nous repérons où votre entreprise</text>
+    <text x="80" y="290">peut gagner plus, puis nous le</text>
+    <text x="80" y="378" font-style="italic" fill="${C.terracottaSurMocha}" font-size="72">mettons en place avec vous.</text>
   </g>
-  <rect x="80" y="394" width="262" height="7" fill="${C.terracotta}"/>
+  <rect x="80" y="394" width="862" height="7" fill="${C.terracotta}"/>
 
   <rect x="80" y="468" width="1040" height="2" fill="${C.ivoire}" fill-opacity="0.18"/>
   <text xml:space="preserve" x="80" y="528" font-family="Manrope" font-weight="700" font-size="32" fill="${C.ivoire}">Audit offert<tspan fill="${C.terracottaSurMocha}">  ·  </tspan>Formation de 4 h offerte<tspan fill="${C.terracottaSurMocha}">  ·  </tspan>De la TPE à l’ETI</text>

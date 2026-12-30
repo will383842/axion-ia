@@ -49,7 +49,11 @@ import { controlerMiseAJourPorte } from "@/server/content-gen/porte-qualite-mise
 // `tx.articleSlugHistory.create` dans la transaction `updateArticle` ci-dessous
 // pour atomicité avec l'update slug.
 import { requireAdmin } from "./_auth";
-import { purgerArticleRetire } from "./article-purge";
+import {
+  adressesFaqDeLArticle,
+  purgerArticleRetire,
+  rafraichirFaqDeLArticle,
+} from "./article-purge";
 import { refusEditeur, type ResultatAction } from "./_roles";
 
 // Sprint Final P1-3 — Zod runtime validation des inputs Server Actions.
@@ -726,6 +730,7 @@ export async function archiveArticle(articleId: string): Promise<ResultatAction>
       revalidatePath("/sitemap.xml");
       revalidatePath("/sitemap-news.xml");
       await purgerArticleRetire({ slug: t.slug, isNews: article.isNews }, "article-archive");
+      await rafraichirFaqDeLArticle(articleId, "article-archive");
       // Audit indexation 2026-05-15 P0-6 — archive → URL retirée du sitemap +
       // status=archived → 410 Gone côté route handler. Signal Google `URL_DELETED`.
       await pingIndexing(article.id, t.slug, article.isNews, "delete");
@@ -807,6 +812,7 @@ export async function unarchiveArticle(articleId: string): Promise<ResultatActio
       revalidatePath("/sitemap-news.xml");
       // Comme à l'archivage : sans purge, le CDN garde la page « Ressource retirée ».
       await purgerArticleRetire({ slug: t.slug, isNews: article.isNews }, "article-unarchive");
+      await rafraichirFaqDeLArticle(articleId, "article-unarchive");
     }
     revalidatePath(`${adminBase()}/publications`);
     await logActivity({
@@ -852,10 +858,18 @@ export async function deleteArticle(
     if (!article) return { ok: false, message: "Cet article n'existe plus." };
 
     // Cascade Prisma : ArticleTranslation supprimée (onDelete: Cascade).
-    // FAQ.parentArticleId → SetNull (préserve les Q/R post-process).
+    // FAQ.parentArticleId → SetNull (préserve les Q/R post-process). Sans parent, une question
+    // redeviendrait publique : elle est archivée d'abord (rien n'est supprimé).
     // ContentCitation.articleId → SetNull.
     // ContentGenJob.outputBlogPostId reste (audit trail).
-    await prisma.article.delete({ where: { id: articleId } });
+    const adressesFaq = await adressesFaqDeLArticle(articleId);
+    await prisma.$transaction([
+      prisma.fAQ.updateMany({
+        where: { parentArticleId: articleId, status: "published" },
+        data: { status: "archived" },
+      }),
+      prisma.article.delete({ where: { id: articleId } }),
+    ]);
 
     const t = article.translations[0];
     if (t) {
@@ -864,6 +878,7 @@ export async function deleteArticle(
       revalidatePath("/sitemap.xml");
       revalidatePath("/sitemap-news.xml");
       await purgerArticleRetire({ slug: t.slug, isNews: article.isNews }, "article-delete");
+      await rafraichirFaqDeLArticle(articleId, "article-delete", adressesFaq);
       // Audit indexation 2026-05-15 P0-6 — delete = disparition définitive. Signal
       // Google `URL_DELETED` pour désindexation rapide (la table DB est purgée,
       // la page renvoie 404 ; les pages archived renvoient 410, cf. P0-7).
@@ -926,6 +941,7 @@ export async function rollbackArticle(articleId: string): Promise<ResultatAction
       revalidatePath("/sitemap.xml");
       revalidatePath("/sitemap-news.xml");
       await purgerArticleRetire({ slug: t.slug, isNews: article.isNews }, "article-rollback");
+      await rafraichirFaqDeLArticle(articleId, "article-rollback");
       // Audit indexation 2026-05-15 P0-6 — rollback published→draft+tier_3 = page
       // sort du sitemap indexable. Signal Google `URL_DELETED`.
       await pingIndexing(article.id, t.slug, article.isNews, "delete");

@@ -78,7 +78,7 @@ export const LINKS_NATIONAL_FR: ReadonlyArray<ExternalLink> = [
   {
     id: "fr-nat-france-num-001",
     url: "https://www.francenum.gouv.fr/",
-    title: "France Num — Plateforme transformation digitale TPE/PME",
+    title: "France Num, la transformation numérique des petites et moyennes entreprises",
     organization: "France Num",
     category: "gov_fr",
     scope: "national",

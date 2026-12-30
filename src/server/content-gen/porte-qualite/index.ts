@@ -84,7 +84,10 @@ export {
   retirerMarqueursApport,
 } from "./apports";
 export {
+  BORNES_PLAFOND_DEPART,
   CLE_PLAFOND_SECURITE,
+  configPlafondDepart,
+  plafondDepartValide,
   PLAFOND_SECURITE_PAR_DEFAUT,
   calculerPlafondSecurite,
   plafondDepuisCapGeneration,
