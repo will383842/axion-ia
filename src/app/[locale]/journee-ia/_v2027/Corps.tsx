@@ -6,13 +6,13 @@
  * codée la reproduit à l'identique, à 1 440 et à 390 px. Balisage et noms de classes = ceux de la maquette ; la feuille
  * `public/refonte/pages/journee-ia.css` est celle de la maquette, sous `.p27` (fichier statique, `FeuillePage2027`).
  * Ce qui diffère (liste commentée dans la PR) : chiffres et conditions lus dans `src/content`, JSON-LD inchangé,
- * carte « Qui vient chez vous » = composant du site (membres publiés), aucune personne écrite ici.
- * Sans JavaScript : « En bref », la fourche et la légende sont des `<details>` natifs, ouverts à l'ordinateur par
- * `::details-content` (CSS).
+ * carte « Qui vient dans votre entreprise » = composant du site (membres publiés), aucune personne écrite ici.
+ * Sans JavaScript : « En bref », la fourche et la légende sont des `<details>` natifs. La fourche et la légende
+ * sont ouvertes à l'ordinateur par `::details-content` (CSS) ; « En bref » est replié aussi sur ordinateur.
  */
 import Image from "next/image";
 import Link from "next/link";
-import { Fragment, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { preload } from "react-dom";
 
 import { CarteFranceUnique } from "@/components/carte-france/CarteFranceUnique";
@@ -41,12 +41,16 @@ import {
   FAQ_VISIBLES_D_EMBLEE,
   FIL,
   H1,
+  ILLUSTRATION,
+  PHRASE_HERO,
   PILIERS,
+  POUR_QUI,
+  PREMIER_ECHANGE_ET,
   PRIX_HERO,
   PRIX_HT,
   QUI_VIENT,
   RECEVEZ,
-  STRUCTURES,
+  REGARD,
   type QuestionJournee,
 } from "./contenu-2027";
 import { ImagesGalerieService } from "@/components/galerie/ImagesGalerieService";
@@ -55,6 +59,10 @@ import { FAQ_RETROUVEE_JOURNEE, SUJET_FAQ_RETROUVEE_JOURNEE } from "./faq-retrou
 import { jsonLdJourneeIa2027 } from "./jsonld-2027";
 
 const BASE = "/refonte/pages/journee-ia";
+const HERO_TELEPHONE = `${BASE}/hero-journee-m.svg`;
+const HERO_ORDINATEUR = `${BASE}/hero-journee-d.svg`;
+/** Le grand immeuble de l'accueil, le même fichier (jamais une copie). */
+const IMMEUBLE = "/refonte/pages/accueil/visuels/dir-a/hero-d.svg";
 
 /** Pictogramme du sprite statique : traits en `currentColor`, aucune couleur écrite ici. */
 function Pic({ id, className }: { id: string; className?: string }) {
@@ -152,6 +160,9 @@ export async function CorpsJourneeIA2027() {
     type: "font/woff2",
     crossOrigin: "anonymous",
   });
+  // Illustration du haut (LCP) : annoncée dans <head>, la bonne seulement selon la largeur.
+  preload(HERO_TELEPHONE, { as: "image", fetchPriority: "high", media: "(max-width:767px)" });
+  preload(HERO_ORDINATEUR, { as: "image", fetchPriority: "high", media: "(min-width:768px)" });
   const { fiches } = await lireCarteCollaborateurs();
   const miniFiches = await lireMiniFichesCarte();
   const premieres = FAQ_VISIBLES.slice(0, FAQ_VISIBLES_D_EMBLEE);
@@ -163,65 +174,123 @@ export async function CorpsJourneeIA2027() {
       <FeuillePage2027 cle={CLE_PAGE} />
       <JsonLd graphe={jsonLdJourneeIa2027()} />
 
-      {/* 1. Premier écran : titre, quatre piliers, prix, tampon, bouton, « En bref » */}
-      <section className="hero2" id="journee-ia" aria-labelledby="hero-heading">
+      {/* 1. Premier écran : titre, grande illustration, prix, bouton ; puis les quatre cartes et « En bref » */}
+      <section className="hero2 hj" id="journee-ia" aria-labelledby="hero-heading">
         <div className="in hero-in">
           <FilAriane items={FIL} classe="fil" iconeAccueil={<Pic id="j-maison" />} />
-          <div className="hero-t">
-            <h1 className="h1" id="hero-heading">
-              <span className="pre">{H1.pre}</span>{" "}
-              <span className="l1">
-                <Accent t={H1} />
-              </span>
-            </h1>
-            <ul className="piliers" aria-label="Ce que vous recevez avec la Journée IA">
-              {PILIERS.map((p) => (
-                <li key={p.id} className={`pil ${p.id}`}>
-                  <span className="pic" aria-hidden="true">
-                    <Pic id={p.icone} />
+          <div className="hj-g">
+            <div className="hj-t">
+              <h1 className="h1" id="hero-heading">
+                <span className="pre">{H1.pre}</span>{" "}
+                <span className="l1">
+                  {H1.avant}
+                  <span className="soul">
+                    <em className="acc">{H1.accent}</em>
+                    <svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true">
+                      <path
+                        d="M3 9C30 3 60 12 100 6S170 4 197 8"
+                        vectorEffect="non-scaling-stroke"
+                      />
+                    </svg>
                   </span>
-                  <p className="pt">
-                    <b>{p.gros}</b>{" "}
-                    <span>
-                      {p.court}
-                      {p.conditions ? <Etoile /> : null}
-                      {p.long ? <span className="l">{p.long}</span> : null}
-                    </span>
+                  {H1.apres}
+                </span>
+              </h1>
+              <p className="hj-phrase">{PHRASE_HERO}</p>
+              <div className="hj-act">
+                <BoutonAppel depuis="journee-ia-heros" classe="btn-p p27-btn" fleche={<Fleche />} />
+                <p className="hj-note">{PREMIER_ECHANGE_ET}</p>
+              </div>
+            </div>
+            <div className="hj-vis">
+              <picture>
+                <source
+                  media="(max-width:767px)"
+                  srcSet={HERO_TELEPHONE}
+                  width={900}
+                  height={760}
+                />
+                {}
+                <img
+                  src={HERO_ORDINATEUR}
+                  width={1200}
+                  height={856}
+                  alt={ILLUSTRATION.alt}
+                  fetchPriority="high"
+                />
+              </picture>
+              <span className="hj-e e1" aria-hidden="true">
+                {ILLUSTRATION.matin}
+              </span>
+              <span className="hj-e e2" aria-hidden="true">
+                {ILLUSTRATION.apresMidi}
+              </span>
+              <p className="hj-prix">
+                <b>{PRIX_HT}</b> <small>{PRIX_HERO.petit}</small>
+              </p>
+            </div>
+          </div>
+          <ul className="piliers" aria-label="Ce que vous recevez avec la Journée IA">
+            {PILIERS.map((p) => (
+              <li key={p.id} className={`pil ${p.id}`}>
+                <span className="pic" aria-hidden="true">
+                  <Pic id={p.icone} />
+                </span>
+                <p className="pt">
+                  <b>{p.gros}</b>{" "}
+                  <span>
+                    {p.court}
+                    {p.conditions ? <Etoile /> : null}
+                    {p.long ? <span className="l">{p.long}</span> : null}
+                  </span>
+                </p>
+              </li>
+            ))}
+          </ul>
+          <details className="enbref-d" id="enbref">
+            <summary>En bref</summary>
+            <p className="enbref" data-en-bref>
+              {EN_BREF}
+              <Etoile libelle="Voir les conditions" />
+            </p>
+          </details>
+        </div>
+      </section>
+
+      {/* 2. La vue d’ensemble : la liste et le grand immeuble */}
+      <section className="band regard" id="regard" aria-labelledby="t-regard">
+        <div className="in hj-rg">
+          <div>
+            <h2 className="h2" id="t-regard">
+              <Accent t={REGARD.titre} />
+            </h2>
+            <p className="hj-rg-p">{REGARD.chapeau}</p>
+            <ul className="hj-l">
+              {REGARD.lignes.map((l) => (
+                <li key={l.fort} className="ligne">
+                  <Pic id={l.icone} className="lp" />
+                  <p>
+                    <b>{l.fort}</b> <span>{l.detail}</span>
                   </p>
                 </li>
               ))}
             </ul>
-            <div className="hero-prix">
-              <p className="prix-h" role="img" aria-label={PRIX_HERO.phrase}>
-                <b aria-hidden="true">{PRIX_HT}</b>
-                <small aria-hidden="true">{PRIX_HERO.petit}</small>
-              </p>
-              <a className="tampon" href="#conditions" aria-label={PRIX_HERO.tamponAlt}>
-                <Image
-                  src={`${BASE}/tampon.svg`}
-                  width={140}
-                  height={140}
-                  alt=""
-                  loading="eager"
-                  unoptimized
-                />
-              </a>
-              <div className="hero-act">
-                <BoutonAppel depuis="journee-ia-heros" classe="btn-p p27-btn" fleche={<Fleche />} />
-              </div>
-            </div>
-            <details className="enbref-d" id="enbref">
-              <summary>En bref</summary>
-              <p className="enbref" data-en-bref>
-                {EN_BREF}
-                <Etoile libelle="Voir les conditions" />
-              </p>
-            </details>
+            <p className="hj-rg-p">{REGARD.plusieursSites}</p>
+            <p className="note-v">{REGARD.note}</p>
           </div>
+          <Image
+            className="hj-bat"
+            src={IMMEUBLE}
+            width={960}
+            height={640}
+            alt={REGARD.alt}
+            unoptimized
+            loading="lazy"
+          />
         </div>
       </section>
 
-      {/* 1 bis. Le Bras droit IA, remonté sous le héros : la phrase validée, aucune fonction, un outil qui s'enrichit */}
+      {/* 3. Le Bras droit IA, la phrase validée, aucune fonction */}
       <section className="band encre bras" id="bras-droit" aria-labelledby="t-bras">
         <div className="in">
           <h2 className="h2" id="t-bras">
@@ -247,7 +316,7 @@ export async function CorpsJourneeIA2027() {
         </div>
       </section>
 
-      {/* 2. Tout ce que vous recevez */}
+      {/* 4. Ce qui vous reste, puis le prix (la promesse n'est pas répétée) */}
       <section className="band safran gains" id="gains" aria-labelledby="t-gains">
         <div className="in">
           <h2 className="h2" id="t-gains">
@@ -267,10 +336,7 @@ export async function CorpsJourneeIA2027() {
                 </div>
                 <p className="h3">
                   <span className="ck" aria-hidden="true" />
-                  <span className="gt">
-                    {c.texte}
-                    {"conditions" in c && c.conditions ? <Etoile /> : null}
-                  </span>
+                  <span className="gt">{c.texte}</span>
                 </p>
               </li>
             ))}
@@ -283,7 +349,6 @@ export async function CorpsJourneeIA2027() {
                 <p>
                   <b>
                     <SansCoupure texte={l.fort} />
-                    {"liaison" in l ? <span className="liaison">{l.liaison}</span> : null}
                   </b>
                   {l.detail ? (
                     <>
@@ -307,15 +372,6 @@ export async function CorpsJourneeIA2027() {
             <p className="tc-s">{RECEVEZ.parPersonne}</p>
             <p className="tc-s tc-p">{RECEVEZ.perimetre}</p>
           </div>
-          <div className="rembourse">
-            <p>
-              <b>
-                {RECEVEZ.rembourse.fort}
-                <Etoile />
-              </b>{" "}
-              <span>{RECEVEZ.rembourse.detail}</span>
-            </p>
-          </div>
           <p className="g-act">
             <BoutonAppel depuis="journee-ia-recevez" classe="btn-p p27-btn" fleche={<Fleche />} />
             <span className="g-gr">{RECEVEZ.gratuit}</span>
@@ -327,7 +383,7 @@ export async function CorpsJourneeIA2027() {
         </div>
       </section>
 
-      {/* 3. Le déroulé : matin, après-midi, soir, rapport */}
+      {/* 5. La journée : matin, après-midi, soir, rapport */}
       <section className="band peche deroule" id="deroule" aria-labelledby="t-deroule">
         <div className="in">
           <h2 className="h2" id="t-deroule">
@@ -355,6 +411,7 @@ export async function CorpsJourneeIA2027() {
                   unoptimized
                   loading="lazy"
                 />
+                {"accroche" in c ? <p className="chap-cit">«&nbsp;{c.accroche}&nbsp;»</p> : null}
               </div>
               <div className="chap-t">
                 <h3 className="h3">{c.titre}</h3>
@@ -364,9 +421,8 @@ export async function CorpsJourneeIA2027() {
                     {c.geant.apres}
                   </p>
                 ) : null}
-                {"texte" in c ? (
-                  <p className={"geant" in c ? undefined : "dtl"}>{c.texte}</p>
-                ) : null}
+                <p>{c.texte}</p>
+                {"reglement" in c ? <p>{c.reglement}</p> : null}
                 {"exemple" in c ? (
                   <div className="graphe" role="img" aria-label={c.exemple.alt}>
                     <Image
@@ -392,7 +448,7 @@ export async function CorpsJourneeIA2027() {
         </div>
       </section>
 
-      {/* 4. Avant de signer, rien à perdre */}
+      {/* 6. Avant de signer, rien à perdre */}
       <section className="band sable avant" id="avant" aria-labelledby="t-avant">
         <div className="in avant-g">
           <div className="avant-t">
@@ -445,9 +501,9 @@ export async function CorpsJourneeIA2027() {
           </div>
         </div>
         <div className="in">
-          <details className="repli" id="conditions">
+          <details className="repli">
             <summary>{CONDITIONS.resume}</summary>
-            <div className="cont">
+            <div className="cont" id="conditions">
               {CONDITIONS.paragraphes.map((p) => (
                 <p key={p.slice(0, 40)}>{p}</p>
               ))}
@@ -475,41 +531,31 @@ export async function CorpsJourneeIA2027() {
         </div>
       </section>
 
-      {/* 5. Du dirigeant seul au grand groupe */}
+      {/* 7. De l'artisan à la collectivité : la scène des structures, un titre, une phrase */}
       <section className="band struct" id="structures" aria-labelledby="t-struct">
         <div className="in">
           <h2 className="h2" id="t-struct">
-            <Accent t={STRUCTURES.titre} />
+            <Accent t={POUR_QUI.titre} />
           </h2>
           <div className="rue">
-            <div className="scene-b rue-d">
+            <div className="rue-d">
               <Image
                 src={`${BASE}/scene-structures.svg`}
                 width={1200}
                 height={420}
-                alt={STRUCTURES.alt}
+                alt={POUR_QUI.alt}
                 unoptimized
                 loading="lazy"
               />
             </div>
-            {[STRUCTURES.ligne1, STRUCTURES.ligne2].map((ligne, k) => (
-              <Fragment key={k}>
-                <div className={k === 0 ? "crop crop-g" : "crop crop-d"} aria-hidden="true" />
-                <ul className={`rue-l rue-l${k + 1}`}>
-                  {ligne.map((s) => (
-                    <li key={s.nom}>
-                      <p className="h3">{s.nom}</p>
-                      <p>{s.exemple}</p>
-                    </li>
-                  ))}
-                </ul>
-              </Fragment>
-            ))}
+            <div className="crop crop-g" aria-hidden="true" />
+            <div className="crop crop-d" aria-hidden="true" />
           </div>
+          <p className="note-v">{POUR_QUI.suite}</p>
         </div>
       </section>
 
-      {/* 7. Qui vient chez vous : la carte du site (membres publiés), aucune personne écrite ici */}
+      {/* 8. Qui vient dans votre entreprise : la carte du site (membres publiés), aucune personne écrite ici */}
       <section className="band vient" id="qui-vient" aria-labelledby="t-vient">
         <div className="in">
           <div className="vient-c">
@@ -536,7 +582,7 @@ export async function CorpsJourneeIA2027() {
         </div>
       </section>
 
-      {/* 8. Questions fréquentes */}
+      {/* 9. Questions fréquentes */}
       <section className="band faq" id="faq" aria-labelledby="t-faq">
         <div className="in faq-g">
           <div className="tete">
@@ -571,12 +617,14 @@ export async function CorpsJourneeIA2027() {
         </div>
       </section>
 
+      <FaqRetrouvee sujet={SUJET_FAQ_RETROUVEE_JOURNEE} questions={FAQ_RETROUVEE_JOURNEE} />
+
       <ImagesGalerieService
         fiches={fichesGalerie}
         titre={{ avant: "La Journée IA ", accent: "en images" }}
         fond="sable"
       />
-      {/* 9. Appel final : la scène de nuit de la maquette 17 (lune et fenêtre) */}
+      {/* 11. Appel final : la scène de nuit de la maquette 17 (lune et fenêtre) */}
       <section className="nuit" id="appel-final" aria-labelledby="t-final">
         <div className="in">
           <h2 className="h2" id="t-final">
@@ -609,7 +657,6 @@ export async function CorpsJourneeIA2027() {
         />
         {/* eslint-enable @next/next/no-img-element */}
       </section>
-      <FaqRetrouvee sujet={SUJET_FAQ_RETROUVEE_JOURNEE} questions={FAQ_RETROUVEE_JOURNEE} />
     </CadrePage2027>
   );
 }

@@ -72,17 +72,12 @@ export function sirenFormate(siren: string): string {
  */
 export const RAISON_SOCIALE_LLMS = `raison sociale : ${IDENTITE_LEGALE.legalName.toUpperCase()}, SIREN ${sirenFormate(IDENTITE_LEGALE.siren)}`;
 
-/**
- * « Ce qui change » : les trois exemples types de l'accueil, puis sa phrase « L'IA prépare, vous
- * validez ». Lus dans le contenu de l'accueil, jamais recopiés.
- */
+/** « Ce qui change » : les trois exemples types de l'accueil, lus dans son contenu, jamais recopiés. */
 export function ceQuiChangeLlms(): string {
   const exemples = ACCUEIL.miseEnPlace.cartes.map((c) =>
     c.titre.replace(/[.\s]+$/, "").toLowerCase(),
   );
-  const phrases = ACCUEIL.miseEnPlace.chapeau.match(/[^.]+\./g) ?? [];
-  const validez = phrases.find((p) => /valid/i.test(p))?.trim() ?? "";
-  return `Ce qui change, exemples types : ${exemples.join(" ; ")}. ${validez}`.trim();
+  return `Ce qui change, exemples types : ${exemples.join(" ; ")}.`;
 }
 
 /** Les conditions de vente : là où la garantie est définie (art. 47.10). */
@@ -142,7 +137,7 @@ export function faitsClesLlms(siteUrl: string): string[] {
     `Pour qui : les ${CIBLE_PUBLIQUE}, de tous les secteurs. Seule la formation de l’après-midi de la Journée IA est limitée : jusqu’à 15 personnes.`,
     `Où : dans les locaux de l’organisation, ${ZONE_LANGUES_JOURNEE_IA}.`,
     `${ceQuiChangeLlms()}`,
-    "Prestations, chacune vendue seule : Journée IA, audit IA approfondi, formations IA, automatisations, mise en place.",
+    "Prestations, chacune vendue seule : Journée IA, audit IA approfondi, formations IA, automatisations, mise en place, accompagnement du dirigeant, sites et outils sur mesure.",
     `Outil pour nos clients : ${BRAS_DROIT_IA.ligne}`,
     `Premier pas : un échange, ${rendezVousLlms()}.`,
     `Prix : la Journée IA coûte ${remplacerJetons("{{PRIX}}")}, prix unique. C’est le seul prix publié ; les autres prestations sont sur devis écrit, fixé avant de commencer.`,
@@ -179,7 +174,7 @@ export function parOuCommencerLlms(siteUrl: string): string {
     "## Par où commencer",
     "",
     `- [Un échange](${siteUrl}/fr/appel): le premier pas, dans tous les cas : un appel ${rendezVousLlms()}.`,
-    `- [Accueil](${siteUrl}/fr): deux portes d’entrée. L’entreprise qui ne sait pas encore où l’IA lui ferait gagner du temps commence par la Journée IA. Certaines entreprises savent déjà où elles perdent du temps : elles prennent directement une formation, une automatisation ou une intégration. La Journée IA est l’offre phare, pas un passage obligé.`,
+    `- [Accueil](${siteUrl}/fr): deux portes d’entrée. L’entreprise qui veut savoir où elle peut gagner plus, et par quoi commencer, choisit la Journée IA. Certaines entreprises savent déjà ce qu’elles veulent changer : elles prennent directement une formation, une automatisation ou une intégration. La Journée IA est l’offre phare, pas un passage obligé.`,
   ].join("\n");
 }
 
