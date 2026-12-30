@@ -74,6 +74,7 @@ vi.mock("@/lib/prisma", () => ({
     teamMember: { findMany: async () => [] },
     teamMemberPhoto: { findMany: async () => [] },
     apporteurRetour: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
+    apporteurVerification: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
     apporteurMessageRecu: {
       findMany: (...a: unknown[]) => h.messagesFindMany(...a),
       deleteMany: async () => ({ count: 0 }),

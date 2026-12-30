@@ -881,6 +881,11 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   //    est une propriété de la vraie base, un double ne prouverait rien. Même raison, même dossier
   //    que `versions-concurrentes.spec.ts` ci-dessus.
   "tests/integration/devis/signature-version-remplacee.spec.ts",
+  // ── Courses entre un geste d'administration et une signature (REFONTE-429) et recette de la
+  //    signature (REFONTE-426) : VRAIES actions et VRAI service contre un vrai Postgres, car les
+  //    verrous de ligne sont une propriété de la vraie base. Même raison que ci-dessus.
+  "tests/integration/devis/signature-defauts.spec.ts",
+  "tests/integration/signature-recette/bout-en-bout.spec.ts",
   // ── Commande signée entre la réception d'une demande d'appel et la déclaration (Postgres réel). Le test
   //    appelle la VRAIE `factureCommissionneeParApporteur` (garde de l'avoir) après le passage quotidien réel :
   //    c'est elle qui doit voir la commission à venir. Même dossier que les tests ci-dessus, même raison.

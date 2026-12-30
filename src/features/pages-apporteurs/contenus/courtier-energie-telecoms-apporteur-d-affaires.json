@@ -1,14 +1,14 @@
 {
   "slug": "courtier-energie-telecoms-apporteur-d-affaires",
-  "misAJour": "2026-12-29",
-  "titre": "Courtier en énergie : devenir apporteur d'affaires ?",
-  "description": "Courtier en énergie ou en télécoms : un sujet de plus chez les dirigeants que vous voyez déjà, sans toucher à vos contrats en cours.",
-  "h1": "Courtier en énergie : ajouter l'apport d'affaires ?",
-  "h1Accent": "ajouter",
+  "misAJour": "2026-12-30",
+  "titre": "Courtier en énergie, télécoms : être apporteur d'affaires ?",
+  "description": "Courtier en énergie ou en télécoms : présenter à Axion-IA.com les dirigeants que vous voyez déjà, sans toucher à vos contrats en cours.",
+  "h1": "Courtier en énergie ou télécoms : devenir apporteur d'affaires ?",
+  "h1Accent": "apporteur d'affaires",
   "accroche": "Vous allégez leurs factures. Allez plus loin avec eux.",
-  "reponse": "Oui, le contrat ne demande aucune exclusivité. Vous êtes déjà payé à la commission et vous voyez déjà les dirigeants pour leurs contrats.",
+  "reponse": "Oui, un courtier en énergie ou en télécoms peut devenir apporteur d'affaires si ses mandats le permettent. Il présente à Axion-IA.com, avec leur accord, des dirigeants qu'il voit déjà pour leurs contrats.",
   "chapo": "Factures d'électricité, forfaits de lignes, renouvellements : vos visites ouvrent souvent sur la manière dont la maison travaille.",
-  "fil": "Courtier en énergie",
+  "fil": "Courtier en énergie ou télécoms apporteur",
   "illustration": {
     "nom": "chemin",
     "mots": ["Déjà dans le bureau", "Un sujet de plus", "Des factures ouvertes"],
@@ -206,7 +206,7 @@
     },
     {
       "id": "paiement",
-      "intertitre": "Quand êtes-vous payé ?",
+      "intertitre": "Quand un courtier en énergie est-il payé ?",
       "accent": "payé",
       "fond": "mocha",
       "bloc": {
@@ -293,7 +293,7 @@
   "questions": [
     {
       "question": "Puis-je passer par mes commerciaux ?",
-      "reponse": "Oui, à condition de déclarer à Axion-IA.com les personnes qui rencontrent des contacts pour vous. Vous répondez d'elles.",
+      "reponse": "Oui, un courtier peut passer par ses commerciaux s'il déclare à Axion-IA.com les personnes qui rencontrent des contacts pour lui. Il répond d'elles.",
       "sources": [
         {
           "type": "site",
@@ -309,7 +309,7 @@
     },
     {
       "question": "Mon client doit-il citer mon nom pour que la commission me revienne ?",
-      "reponse": "Non, Axion-IA.com retrouve dans ses propres données les rendez-vous et les commandes de l'entreprise : votre client n'a pas à citer votre nom.",
+      "reponse": "Non, le client n'a pas à citer le courtier. Axion-IA.com retrouve dans ses propres données les rendez-vous et les commandes de l'entreprise qui lui est attribuée.",
       "sources": [
         {
           "type": "site",
@@ -352,7 +352,7 @@
     },
     {
       "question": "Comment parler d'IA pendant un rendez-vous sur un contrat d'énergie ?",
-      "reponse": "Terminez d'abord votre sujet, puis écoutez : une saisie en double ou une relance oubliée ouvre la porte. Demandez alors son accord.",
+      "reponse": "Terminez d'abord le contrat d'énergie, puis écoutez : une saisie en double ou une relance oubliée ouvre la porte. Demandez alors au dirigeant son accord pour le présenter à Axion-IA.com.",
       "sources": [
         {
           "type": "site",
@@ -367,7 +367,7 @@
     },
     {
       "question": "Faut-il connaître l'IA pour ajouter cette activité à mes contrats télécoms ?",
-      "reponse": "Non, vous présentez le dirigeant et Axion-IA.com explique La Journée IA, son prix et son contenu. Vous n'annoncez aucune remise.",
+      "reponse": "Non, un courtier en télécoms présente le dirigeant et Axion-IA.com explique La Journée IA, son prix et son contenu. Le courtier n'annonce aucune remise.",
       "sources": [
         {
           "type": "site",

@@ -11,11 +11,13 @@ import { z } from "zod";
 import type { Prisma } from "../../../prisma/generated/client";
 import { auth } from "@/auth";
 import { adminPath } from "@/lib/admin-path";
+import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { peutEcrire } from "@/server/auth/habilitations";
 import { CIBLE_JOURNAL, conditionRole, peutVoirEmailsNonRanges } from "./acces";
 import { REMETTRE_A_TRAITER, ROUVRIR } from "./categories";
 import { ONGLETS, ongletOuvert } from "./onglets";
+import { ADRESSE_EFFACEE } from "./valeurs";
 
 export type ResultatGeste =
   | { readonly ok: true; readonly nombre: number; readonly message: string }
@@ -31,6 +33,16 @@ interface Geste {
   readonly ecrire: (auteur: string) => Prisma.EmailNonRangeUpdateManyMutationInput;
   /** `dossier` : celui du message, pour dire dans quel onglet il arrive. */
   readonly message: (nombre: number, demandes: number, dossier: string) => string;
+  /** Vide l'identifiant du message des lignes masquées par un effacement (il peut montrer un domaine). */
+  readonly videIdentifiant?: true;
+}
+
+function masqueeParEffacement(chiffre: string): boolean {
+  try {
+    return decryptPii(chiffre) === ADRESSE_EFFACEE;
+  } catch {
+    return false;
+  }
 }
 
 const RIEN = { nombre: 0, dossier: "" } as const;
@@ -64,7 +76,7 @@ async function executer(brut: unknown, geste: Geste): Promise<ResultatGeste> {
         SELECT id FROM emails_non_ranges WHERE id = ANY(${demandes}::uuid[]) ORDER BY id FOR UPDATE`;
       const lignes = await tx.emailNonRange.findMany({
         where: { id: { in: demandes }, ...condition },
-        select: { id: true, dossier: true },
+        select: { id: true, dossier: true, adresseChiffree: true },
       });
       if (lignes.length === 0) return RIEN;
       const ids = lignes.map((l) => l.id);
@@ -73,6 +85,15 @@ async function executer(brut: unknown, geste: Geste): Promise<ResultatGeste> {
         data: geste.ecrire(auteur),
       });
       if (count === 0) return RIEN;
+      const masquees = geste.videIdentifiant
+        ? lignes.filter((l) => masqueeParEffacement(l.adresseChiffree)).map((l) => l.id)
+        : [];
+      if (masquees.length > 0) {
+        await tx.emailNonRange.updateMany({
+          where: { id: { in: masquees } },
+          data: { internetMessageId: null },
+        });
+      }
       await tx.activityLog.createMany({
         data: ids.map((targetId) => ({
           adminUserId: auteur,
@@ -101,6 +122,7 @@ export async function marquerTraitesAction(ids: string[]): Promise<ResultatGeste
   return executer(ids, {
     trace: "emails_non_ranges.traite",
     condition: { traiteLe: null, rangeLe: null },
+    videIdentifiant: true,
     ecrire: (auteur) => ({ traiteLe: new Date(), traitePar: auteur }),
     message: (n, demandes) =>
       (n > 1 ? `${n} messages marqués comme traités.` : "1 message marqué comme traité.") +

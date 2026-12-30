@@ -328,6 +328,21 @@ export async function verifierTokenDocument(
 }
 
 /**
+ * Type de la pièce d'un lien DÉJÀ refusé (révoqué ou périmé) — lecture seule, pour accorder le
+ * message de la page. Mêmes conditions que `statutDevisDuLien` ; rien d'autre n'est rendu.
+ */
+export async function typePieceDuLien(token: string): Promise<string | null> {
+  if (estStub()) return null;
+  const verified = await verifyMagicToken(token, { scope: "document_signature" });
+  if (!verified.ok && verified.reason !== "expired") return null;
+  const ligne = await prisma.documentSignatureToken.findUnique({
+    where: { tokenHash: await sha256Hex(token) },
+    select: { documentGenere: { select: { type: true } } },
+  });
+  return ligne?.documentGenere?.type ?? null;
+}
+
+/**
  * Statut du devis auquel se rattache un lien DÉJÀ refusé (révoqué ou périmé) — lecture seule.
  *
  * Sert au message de la page de signature : un lien révoqué parce que le devis a été REFUSÉ

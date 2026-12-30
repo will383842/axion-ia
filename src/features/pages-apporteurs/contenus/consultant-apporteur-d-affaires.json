@@ -1,15 +1,15 @@
 {
   "slug": "consultant-apporteur-d-affaires",
   "publieLe": "2026-12-27",
-  "misAJour": "2026-12-29",
+  "misAJour": "2026-12-30",
   "titre": "Consultant : devenir apporteur d'affaires en IA ?",
-  "description": "Consultant indépendant : recommandez La Journée IA à vos clients, annoncez votre commission, sans exclusivité. Les règles de votre activité à vérifier.",
+  "description": "Consultant indépendant : présenter La Journée IA à un client en mission, annoncer votre commission et vérifier les règles de votre activité.",
   "h1": "Consultant : recommander La Journée IA à vos clients ?",
   "h1Accent": "clients",
   "accroche": "Vous conseillez, nous mettons en place. Votre client y gagne.",
-  "reponse": "Un consultant indépendant peut recommander La Journée IA à un client si ses engagements et les règles de son activité le permettent. Il déclare l'entreprise et informe Axion-IA.com du lien qui les unit.",
+  "reponse": "Un consultant peut devenir apporteur d'affaires et recommander La Journée IA à un client, si ses engagements et les règles de son activité le permettent. Il déclare l'entreprise et signale leur relation à Axion-IA.com.",
   "chapo": "Cette page donne une information générale, pas un conseil.",
-  "fil": "Consultant",
+  "fil": "Consultant apporteur d'affaires",
   "illustration": {
     "nom": "carnet",
     "mots": ["Mission en cours", "Comité de direction", "Feuille de route"],
@@ -18,8 +18,8 @@
   "sections": [
     {
       "id": "confiance",
-      "intertitre": "Pourquoi vos clients vous en parlent-ils ?",
-      "accent": "parlent",
+      "intertitre": "À quel moment d'une mission l'IA arrive-t-elle sur la table ?",
+      "accent": "mission",
       "fond": "ivoire",
       "bloc": {
         "type": "coches",
@@ -36,7 +36,7 @@
         ],
         "points": [
           "Vous êtes dans la pièce quand la direction fixe ses priorités de l'année.",
-          "Vos missions montrent où le temps se perd, service par service.",
+          "Vos missions montrent quelles tâches pèsent, service par service.",
           "Si l'IA entre dans les questions posées, vous pouvez désigner quelqu'un sans changer d'offre."
         ]
       }
@@ -297,7 +297,7 @@
     "connaissances": "Cette directrice d'association que vous croisez au cercle d'entrepreneurs, et qui jongle avec tout : glissez-lui un flyer en reprenant vos manteaux.",
     "visites": "Allez voir les entreprises rencontrées en salon ou en avant-vente. Une mission perdue peut devenir une présentation, avec le bon flyer."
   },
-  "questionsIntertitre": "Que se demande un consultant avant de signer ?",
+  "questionsIntertitre": "Honoraires, secret, accord du client : que vérifie un consultant ?",
   "questions": [
     {
       "question": "Un consultant indépendant peut-il toucher une commission d'apporteur d'affaires ?",
@@ -315,7 +315,7 @@
     },
     {
       "question": "Comment proposer La Journée IA à un client en pleine mission de conseil ?",
-      "reponse": "Attendez que le sujet vienne, par exemple les tâches répétées qui pèsent sur l'équipe, puis signalez qu'une équipe peut intervenir une journée sur place.",
+      "reponse": "Attendez que le client évoque lui-même des tâches répétées qui pèsent sur son équipe. Dites alors que La Journée IA existe, sur place, et que vous serez rémunéré s'il l'achète.",
       "sources": [
         {
           "type": "plan12A",
@@ -329,7 +329,7 @@
     },
     {
       "question": "Puis-je facturer à mon client le temps passé à cette recommandation ?",
-      "reponse": "Non : le contrat écarte toute rémunération ou avantage reçu de l'entreprise pour cette recommandation. Vos honoraires de mission restent, eux, inchangés.",
+      "reponse": "Non, le contrat d'apporteur d'Axion-IA.com écarte toute somme reçue du client pour cette recommandation. Les honoraires de la mission de conseil, eux, restent inchangés.",
       "sources": [
         {
           "type": "site",
@@ -340,7 +340,7 @@
     },
     {
       "question": "Les informations confidentielles de mes missions doivent-elles remonter à Axion-IA.com ?",
-      "reponse": "Non. La fiche se limite à l'établissement, à la personne rencontrée, à ses coordonnées et à la date de votre échange.",
+      "reponse": "Non, un consultant ne transmet rien de ses missions. La déclaration à Axion-IA.com contient l'établissement, la personne rencontrée, ses coordonnées et la date de l'échange.",
       "sources": [
         {
           "type": "site",
@@ -351,7 +351,7 @@
     },
     {
       "question": "Mon client de conseil saura-t-il que ses coordonnées viennent de moi ?",
-      "reponse": "Oui, et c'est un atout : le premier message qu'il reçoit cite vos prénom et nom. Demandez-lui son accord avant de le déclarer.",
+      "reponse": "Oui, le premier message d'Axion-IA.com au client cite les prénom et nom du consultant. C'est pourquoi il lui demande son accord avant de le déclarer.",
       "sources": [
         {
           "type": "site",
@@ -362,7 +362,7 @@
     },
     {
       "question": "Un consultant doit-il maîtriser l'intelligence artificielle pour recommander cette journée ?",
-      "reponse": "Non. Vous signalez qu'une équipe peut venir ; Axion-IA.com porte le contenu, répond aux questions techniques et anime la journée.",
+      "reponse": "Non, le consultant signale seulement qu'une équipe peut venir. Axion-IA.com porte le contenu de La Journée IA, répond aux questions techniques et anime la journée.",
       "sources": [
         {
           "type": "plan12A",
@@ -387,6 +387,10 @@
     {
       "type": "page",
       "slug": "combien-gagne-un-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "coach-de-dirigeants-apporteur-d-affaires"
     },
     {
       "type": "site",

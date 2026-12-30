@@ -301,3 +301,26 @@ describe("lireDevisASigner — date de validité imprimée sur le PDF (lot E2)",
     expect((await lireDevisASigner("doc1"))?.dateValiditeImprimee).toBeNull();
   });
 });
+
+describe("devis classique périmé (REFONTE-429)", () => {
+  const passe = new Date(Date.now() - 2 * 86_400_000);
+
+  it("date dépassée, non signé : bloqué comme expiré", async () => {
+    findFirst.mockResolvedValue(devisAvec({ dateValidite: passe }));
+    expect((await lireDevisASigner("doc1"))?.statutBloquant).toBe("expire");
+  });
+
+  it("date dépassée mais déjà signé par le client : la relecture reste ouverte", async () => {
+    const d = devisAvec({ dateValidite: passe });
+    findFirst.mockResolvedValue({
+      ...d,
+      documentGenere: { ...d.documentGenere, signatures: [{ id: "s1" }] },
+    });
+    expect((await lireDevisASigner("doc1"))?.statutBloquant).toBeNull();
+  });
+
+  it("dernier jour de validité : encore signable", async () => {
+    findFirst.mockResolvedValue(devisAvec({ dateValidite: new Date() }));
+    expect((await lireDevisASigner("doc1"))?.statutBloquant).toBeNull();
+  });
+});

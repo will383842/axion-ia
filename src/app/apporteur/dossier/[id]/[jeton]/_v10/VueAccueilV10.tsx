@@ -9,11 +9,11 @@
 // attestations (#depot) et le compte bancaire (#compte) restent en bas tant que « Mon compte » (DS-12) n'est
 // pas fusionné. Vue administrateur : même rendu, lecture seule, aucun formulaire.
 
+import { annuaireOuvert } from "@/features/apporteurs-reseau/annuaire/ouverture";
 import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-espace";
 import { kitReseauxActif } from "@/features/apporteurs-reseau/supports/interrupteur-kit-reseaux";
 import { ChallengeCourt } from "./accueil/ChallengeCourt";
 import { MesSupports, Verses } from "./accueil/VersesEtSupports";
-import { annuaireOuvert } from "./entreprises/lire-onglets";
 import { grouperDeclarations } from "./entreprises/BandeResume";
 import { TEXTES_CHALLENGE_V10 as TC } from "./textes-v10/challenge";
 import { avenantPageEnAttente } from "@/features/apporteurs-reseau/avenant-page/en-attente";
@@ -369,7 +369,7 @@ export async function VueAccueilV10({
 
   // Les quatre de la maquette ; un raccourci dont la page est éteinte cède sa place aux suivants.
   const possibles: Array<Raccourci | false> = [
-    annuaireOuvert(dossier) && {
+    (await annuaireOuvert(dossier)) && {
       cle: "trouver",
       libelle: T.raccourciTrouver,
       icone: "entreprises",

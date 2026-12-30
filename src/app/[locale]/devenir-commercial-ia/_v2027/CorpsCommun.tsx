@@ -25,31 +25,19 @@ import { liensCommission, liensComprendre } from "@/features/pages-apporteurs/li
 
 import { CAPTURES, type CaptureEcran } from "./captures-2027";
 import {
-  APPEL_FINAL,
   CLE_PAGE,
-  COMMENCER,
-  COMMENT,
   COMMISSION,
   COMMISSION_VISIBLE,
-  COMMISSIONS,
-  DATE_MAJ_ISO,
-  DATE_MAJ_LISIBLE,
-  ESPACE,
   FAQ,
-  FAQ_TITRE,
-  H1,
-  HERO,
   LIENS,
   LIBELLE_BOUTON,
-  PAGE_WEB,
-  PRIMES,
-  PROFILS,
+  QUI_EST,
   RESERVATION,
   STATUT_PIED,
-  SURTITRE,
   TAUX_MISE_EN_SERVICE,
-  UN_OU_DIX,
+  TEXTES_PRINCIPAUX,
   type QuestionApporteur,
+  type TextesCorpsApporteurs,
 } from "./contenu-2027";
 import {
   ICONE_MISE_EN_SERVICE,
@@ -72,10 +60,16 @@ export interface ReglagesCorpsApporteurs {
   depuis: Readonly<Record<Place, string>>;
   /** Données structurées de la page : la principale seulement (une annexe n'en émet pas). */
   donnees?: ReactNode;
+  /** Textes affichés ; absents : ceux de la page principale. */
+  textes?: TextesCorpsApporteurs;
   /** Questions affichées ; absentes : celles de la page principale. */
   questions?: ReadonlyArray<QuestionApporteur>;
   /** Fil d'Ariane : la principale seulement. */
   fil?: ReactNode;
+  /** Bloc « Qui est Axion-IA.com » au pied : la principale seulement (pas de texte en double). */
+  identite?: boolean;
+  /** Bloc « Challenges du mois », après les primes : `/apporteur-affaires` seulement. */
+  challenges?: ReactNode;
 }
 
 /** Libellé du bouton coupé avant son dernier mot (« Axion-IA.com »), pour le garder d'un seul tenant à l'écran. */
@@ -163,7 +157,22 @@ export function CorpsCommunApporteurs2027({
   donnees = null,
   questions = FAQ,
   fil = null,
+  identite = false,
+  challenges = null,
+  textes = TEXTES_PRINCIPAUX,
 }: ReglagesCorpsApporteurs) {
+  const {
+    hero,
+    unOuDix,
+    primes,
+    profils,
+    comment,
+    pageWeb,
+    espace,
+    commissions,
+    commencer,
+    appelFinal,
+  } = textes;
   return (
     <CadrePage2027 cle={CLE_PAGE}>
       <FeuillePage2027 cle={CLE_PAGE} />
@@ -175,27 +184,23 @@ export function CorpsCommunApporteurs2027({
           {fil}
           <div className="lap-hero-g">
             <div className="lap-hero-t">
-              <p className="lap-kick">{SURTITRE}</p>
-              <Titre niveau={1} id="lap-h1" texte={H1} />
+              <p className="lap-kick">{textes.surtitre}</p>
+              <Titre niveau={1} id="lap-h1" texte={textes.h1} />
               {COMMISSION_VISIBLE ? (
-                <p
-                  className="lap-gros"
-                  role="img"
-                  aria-label={`${COMMISSION} hors taxes sur chaque Journée IA payée, à titre indicatif`}
-                >
+                <p className="lap-gros" role="img" aria-label={`${COMMISSION} ${textes.montantLu}`}>
                   <b aria-hidden="true">{COMMISSION}</b>
                   <small aria-hidden="true"> HT</small>
                 </p>
               ) : null}
               <p className="lap-lead" data-en-bref>
-                <span className="lap-m">{COMMISSION_VISIBLE ? HERO.court : HERO.sansMontant}</span>
-                <span className="lap-d">{COMMISSION_VISIBLE ? HERO.long : HERO.sansMontant}</span>
+                <span className="lap-m">{COMMISSION_VISIBLE ? hero.court : hero.sansMontant}</span>
+                <span className="lap-d">{COMMISSION_VISIBLE ? hero.long : hero.sansMontant}</span>
               </p>
-              <p className="lap-prudence">{HERO.prudence}</p>
+              <p className="lap-prudence">{hero.prudence}</p>
               <div className="lap-actions">
                 <BoutonDevenir place="haut" depuis={depuis} />
                 <a className="p27-btn p27-btn--contour lap-d" href="#comment">
-                  {HERO.secondaire}
+                  {hero.secondaire}
                 </a>
               </div>
             </div>
@@ -209,9 +214,9 @@ export function CorpsCommunApporteurs2027({
       {/* 2. Une ou dix Journées IA payées : la condition est DANS chaque carte (exception charte : B3 à deux chiffres,
           plus un taux posé à part) */}
       <Section fond="sable" id="un-ou-dix" etiquette="lap-t-un-ou-dix">
-        <Titre niveau={2} id="lap-t-un-ou-dix" texte={UN_OU_DIX.titre} />
+        <Titre niveau={2} id="lap-t-un-ou-dix" texte={unOuDix.titre} />
         <div className="lap-ud">
-          {UN_OU_DIX.cartes.map((c) => (
+          {unOuDix.cartes.map((c) => (
             <article key={c.id} className={`lap-ud-c lap-ud-c--${c.id}`} data-carte={c.id}>
               {SCENES_UN_OU_DIX[c.id]}
               <h3>{c.titre}</h3>
@@ -228,30 +233,31 @@ export function CorpsCommunApporteurs2027({
           {TAUX_MISE_EN_SERVICE ? (
             <aside className="lap-ud-c lap-ud-c--part" data-carte="mise-en-service">
               {ICONE_MISE_EN_SERVICE}
-              <h3>{UN_OU_DIX.miseEnService.titre}</h3>
+              <h3>{unOuDix.miseEnService.titre}</h3>
               <p className="lap-ud-n">{TAUX_MISE_EN_SERVICE}</p>
-              <p className="lap-ud-cond">{UN_OU_DIX.miseEnService.condition}</p>
-              <p className="lap-ud-mention">{UN_OU_DIX.cartes[0]!.mention}</p>
+              <p className="lap-ud-cond">{unOuDix.miseEnService.condition}</p>
+              <p className="lap-ud-mention">{unOuDix.cartes[0]!.mention}</p>
             </aside>
           ) : null}
         </div>
-        <p className="lap-detail">{UN_OU_DIX.regle}</p>
+        <p className="lap-detail">{unOuDix.regle}</p>
         <p className="lap-rythme">
-          {UN_OU_DIX.rythme.avant}
-          <b>{UN_OU_DIX.rythme.fort}</b>
-          {UN_OU_DIX.rythme.apres}
+          {unOuDix.rythme.avant}
+          <b>{unOuDix.rythme.fort}</b>
+          {unOuDix.rythme.apres}
         </p>
       </Section>
 
-      {/* 3. Les primes et les challenges, sans montant ni palier */}
+      {/* 3. Les primes et les challenges : cette section n'écrit ni montant ni palier. Les seuls montants viennent du
+          challenge publié, par `challenges` (`/apporteur-affaires`), juste en dessous. */}
       <Section fond="safran" id="primes" etiquette="lap-t-primes">
-        <Titre niveau={2} id="lap-t-primes" texte={PRIMES.titre} />
+        <Titre niveau={2} id="lap-t-primes" texte={primes.titre} />
         <p className="lap-lead2">
-          <span className="lap-m">{PRIMES.court}</span>
-          <span className="lap-d">{PRIMES.long}</span>
+          <span className="lap-m">{primes.court}</span>
+          <span className="lap-d">{primes.long}</span>
         </p>
         <ul className="lap-cartes">
-          {PRIMES.cartes.map((c) => (
+          {primes.cartes.map((c) => (
             <li key={c.id} className={`lap-carte lap-carte--${c.id}`}>
               <h3>{c.titre}</h3>
               <p className="lap-n">{c.gros}</p>
@@ -264,17 +270,19 @@ export function CorpsCommunApporteurs2027({
             <circle cx="12" cy="12" r="9" />
             <path d="M8 12.5l3 3 5-6" />
           </svg>
-          {PRIMES.regle}
+          {primes.regle}
         </p>
-        <p className="lap-detail">{PRIMES.detail}</p>
-        <Duo tel={CAPTURES.primesTel} pc={CAPTURES.primesBureau} legende={PRIMES.legende} inverse />
+        <p className="lap-detail">{primes.detail}</p>
+        <Duo tel={CAPTURES.primesTel} pc={CAPTURES.primesBureau} legende={primes.legende} inverse />
       </Section>
+
+      {challenges}
 
       {/* 4. Trois profils */}
       <Section id="profils" etiquette="lap-t-profils">
-        <Titre niveau={2} id="lap-t-profils" texte={PROFILS.titre} />
+        <Titre niveau={2} id="lap-t-profils" texte={profils.titre} />
         <ul className="lap-cartes lap-profils">
-          {PROFILS.cartes.map((c, i) => (
+          {profils.cartes.map((c, i) => (
             <li key={c.titre} className="lap-carte">
               {SCENES_PROFILS[i]}
               <h3>{c.titre}</h3>
@@ -283,11 +291,11 @@ export function CorpsCommunApporteurs2027({
           ))}
         </ul>
         {liensComprendre()
-          .filter((l) => l.href.endsWith(`/${PROFILS.guide}`))
+          .filter((l) => l.href.endsWith(`/${profils.guide}`))
           .map((l) => (
             <p key={l.href} className="lap-lien">
               <Link href={l.href} prefetch={false}>
-                {PROFILS.lien}
+                {profils.lien}
               </Link>
             </p>
           ))}
@@ -295,9 +303,9 @@ export function CorpsCommunApporteurs2027({
 
       {/* 5. Comment ça marche */}
       <Section fond="mocha" id="comment" etiquette="lap-t-comment">
-        <Titre niveau={2} id="lap-t-comment" texte={COMMENT.titre} />
+        <Titre niveau={2} id="lap-t-comment" texte={comment.titre} />
         <ol className="lap-etapes">
-          {COMMENT.etapes.map((e, i) => (
+          {comment.etapes.map((e, i) => (
             <li key={e.titre}>
               {SCENES_ETAPES[i]}
               <span className="lap-num" aria-hidden="true">
@@ -314,34 +322,34 @@ export function CorpsCommunApporteurs2027({
 
       {/* 6. Votre page web */}
       <Section fond="peche" id="page-web" etiquette="lap-t-page">
-        <Titre niveau={2} id="lap-t-page" texte={PAGE_WEB.titre} />
+        <Titre niveau={2} id="lap-t-page" texte={pageWeb.titre} />
         <p className="lap-lead2">
-          <span className="lap-m">{PAGE_WEB.court}</span>
-          <span className="lap-d">{PAGE_WEB.long}</span>
+          <span className="lap-m">{pageWeb.court}</span>
+          <span className="lap-d">{pageWeb.long}</span>
         </p>
-        <Duo tel={CAPTURES.pageTel} pc={CAPTURES.pageBureau} legende={PAGE_WEB.legende} />
+        <Duo tel={CAPTURES.pageTel} pc={CAPTURES.pageBureau} legende={pageWeb.legende} />
       </Section>
 
       {/* 7. Votre espace */}
       <Section fond="sable" id="espace" etiquette="lap-t-espace">
-        <Titre niveau={2} id="lap-t-espace" texte={ESPACE.titre} />
+        <Titre niveau={2} id="lap-t-espace" texte={espace.titre} />
         <p className="lap-lead2">
-          <span className="lap-m">{ESPACE.court}</span>
-          <span className="lap-d">{ESPACE.long}</span>
+          <span className="lap-m">{espace.court}</span>
+          <span className="lap-d">{espace.long}</span>
         </p>
-        <Duo tel={CAPTURES.espaceTel} pc={CAPTURES.espaceBureau} legende={ESPACE.legende} />
+        <Duo tel={CAPTURES.espaceTel} pc={CAPTURES.espaceBureau} legende={espace.legende} />
       </Section>
 
       {/* 8. La commission (montant public seulement si l'interrupteur R7 le permet) */}
       <Section fond="brique" id="commission" etiquette="lap-t-commission">
-        <Titre niveau={2} id="lap-t-commission" texte={COMMISSIONS.titre} />
+        <Titre niveau={2} id="lap-t-commission" texte={commissions.titre} />
         {COMMISSION_VISIBLE ? (
           <p className="lap-com">
             <b>{COMMISSION}</b>
-            <span> HT {COMMISSIONS.libelle}</span>
+            <span> HT {commissions.libelle}</span>
           </p>
         ) : null}
-        <p className="lap-detail">{COMMISSIONS.regle}</p>
+        <p className="lap-detail">{commissions.regle}</p>
         <p className="lap-lien">
           <Link href={LIENS.journee.href} prefetch={false}>
             {LIENS.journee.libelle}
@@ -358,18 +366,18 @@ export function CorpsCommunApporteurs2027({
 
       {/* 9. Pour commencer, questions */}
       <Section id="commencer" etiquette="lap-t-commencer">
-        <Titre niveau={2} id="lap-t-commencer" texte={COMMENCER.titre} />
+        <Titre niveau={2} id="lap-t-commencer" texte={commencer.titre} />
         <ul className="lap-trois">
-          {COMMENCER.items.map((t, i) => (
+          {commencer.items.map((t, i) => (
             <li key={t}>
               {ICONES_COMMENCER[i]}
               <b>{t}</b>
             </li>
           ))}
         </ul>
-        <p className="lap-detail lap-detail--sombre">{COMMENCER.statut}</p>
+        <p className="lap-detail lap-detail--sombre">{commencer.statut}</p>
         <div className="lap-faq">
-          <h3 className="lap-faq-t">{FAQ_TITRE}</h3>
+          <h3 className="lap-faq-t">{textes.faqTitre}</h3>
           <FaqListe id="faq-apporteurs" questions={questions} />
         </div>
         {liensComprendre().map((l) => (
@@ -384,16 +392,27 @@ export function CorpsCommunApporteurs2027({
       {/* 10. Appel final */}
       <Section fond="mocha" id="devenir" etiquette="lap-t-fin">
         <div className="lap-final">
-          <Titre niveau={2} id="lap-t-fin" texte={APPEL_FINAL.titre} />
+          <Titre niveau={2} id="lap-t-fin" texte={appelFinal.titre} />
           <BoutonDevenir place="bas" depuis={depuis} clair />
           <p className="lap-lien">
             <Link href={LIENS.dossier.href} prefetch={false}>
               {LIENS.dossier.libelle}
             </Link>
           </p>
+          {identite ? (
+            <>
+              <h3>{QUI_EST.titre}</h3>
+              <p className="lap-src">{QUI_EST.texte}</p>
+              <p className="lap-lien">
+                <Link href={QUI_EST.lien.href} prefetch={false}>
+                  {QUI_EST.lien.libelle}
+                </Link>
+              </p>
+            </>
+          ) : null}
           <p className="lap-src">
             {STATUT_PIED} Page mise à jour le{" "}
-            <time dateTime={DATE_MAJ_ISO}>{DATE_MAJ_LISIBLE}</time>.
+            <time dateTime={textes.dateMajIso}>{textes.dateMajLisible}</time>.
           </p>
         </div>
       </Section>

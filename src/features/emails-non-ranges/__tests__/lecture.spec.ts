@@ -157,3 +157,15 @@ describe("liste", () => {
     expect(m.alerte).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("adresses de remplacement", () => {
+  it.each([
+    ["adresse-effacee@message.invalid", "Adresse effacée"],
+    ["expediteur-illisible@message.invalid", "Adresse illisible"],
+  ])("%s n'est jamais montrée comme un contact", async (fictive, affiche) => {
+    m.findMany.mockResolvedValue([ligne({ adresseChiffree: `enc:${fictive}` })]);
+    const r = await lireEmailsNonRanges(demande, "admin");
+    expect(r).toMatchObject({ etat: "ok", lignes: [{ adresse: affiche }] });
+    expect(JSON.stringify(r)).not.toContain("message.invalid");
+  });
+});

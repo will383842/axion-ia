@@ -1,13 +1,13 @@
 {
   "slug": "recommander-la-journee-ia-etude-notariale",
-  "titre": "Apporteur d'affaires : La Journée IA en étude notariale",
-  "description": "Pièces attendues, formalités en suspens : comment parler à une étude notariale sans demander un dossier ni citer un de ses clients.",
-  "h1": "Comment présenter La Journée IA à une étude notariale ?",
-  "h1Accent": "notariale",
+  "titre": "Notaire et IA : comment aborder une étude ?",
+  "description": "Pièces attendues, formalités en suspens : comment un apporteur d'affaires présente La Journée IA à un notaire sans demander un dossier ni citer un client.",
+  "h1": "Comment présenter La Journée IA à un notaire et à son étude ?",
+  "h1Accent": "notaire",
   "accroche": "Une étude de confiance écoute les gens de confiance.",
-  "reponse": "Parlez des pièces qu'on attend et des formalités qu'on suit, jamais du contenu d'un acte. Ne citez aucun client de l'étude et n'acceptez aucun dossier, même pour illustrer.",
-  "fil": "Auprès d'une étude notariale",
-  "misAJour": "2026-12-29",
+  "reponse": "Avec un notaire, parlez des pièces attendues et des formalités à suivre, jamais du contenu d'un acte. L'apporteur d'affaires présente l'étude à Axion-IA.com sans citer un client ni accepter un dossier.",
+  "fil": "La Journée IA en étude notariale",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "cabinet",
     "mots": ["Pièces", "Formalités", "Étude"],
@@ -354,7 +354,7 @@
     },
     {
       "question": "Faut-il transmettre des actes pour présenter un notaire à Axion-IA.com ?",
-      "reponse": "Aucun acte ni nom de client ne passe par vous. La déclaration identifie seulement l'office et la personne que vous avez rencontrée.",
+      "reponse": "Non. Aucun acte ni nom de client ne passe par l'apporteur d'affaires : la déclaration à Axion-IA.com identifie seulement l'office et la personne rencontrée.",
       "sources": [
         {
           "type": "plan12A",
@@ -368,7 +368,7 @@
     },
     {
       "question": "Qui contacter dans une étude notariale à plusieurs associés ?",
-      "reponse": "Un responsable administratif prépare souvent le terrain avant la décision des associés. Commencez par la personne que vous connaissez réellement.",
+      "reponse": "Un responsable administratif prépare souvent le terrain avant la décision des notaires associés. Commencez par la personne de l'étude que vous connaissez réellement.",
       "sources": [
         {
           "type": "site",
@@ -431,6 +431,10 @@
     {
       "type": "page",
       "slug": "recommander-la-journee-ia-cabinet-d-avocats"
+    },
+    {
+      "type": "page",
+      "slug": "recommander-la-journee-ia-agence-immobiliere"
     },
     {
       "type": "site",
