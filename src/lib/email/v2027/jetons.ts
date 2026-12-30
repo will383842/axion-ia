@@ -11,16 +11,10 @@
 import { COULEURS_MARQUE as M } from "@/lib/brand/couleurs-marque";
 
 export const COULEURS = {
-  /** Fond de page : ivoire. */
-  page: M.bg,
-  /** Carte : blanc. */
-  carte: M.paper,
-  /** Fond d'un bloc d'information : ivoire sur la carte blanche. */
-  bloc: M.bg,
-  /** Bandeau d'appoint : pêche. */
-  peche: M["terracotta-soft"],
+  /** Fond du message : blanc (version légère, REFONTE-432). */
+  page: M.paper,
   trait: M.border,
-  /** Orange brique : bouton, liens, puces, barre du haut. */
+  /** Orange brique : bouton, liens, surtitre, numéros d'étape, valeur en vedette. */
   brique: M.terracotta,
   briqueProfond: M["terracotta-deep"],
   /** Texte courant (charte : #1a1815) et texte secondaire (#524b41). */
@@ -32,7 +26,6 @@ export const COULEURS = {
 /** Mode sombre (maquette 00, bloc `prefers-color-scheme: dark`). */
 export const SOMBRE = {
   page: "#14100e",
-  carte: M.mocha,
   bloc: M["mocha-soft"],
   trait: "#4a4239",
   texte: M["mocha-fg"],
@@ -52,20 +45,22 @@ export const TAILLES = {
   corps: 16,
   recapCle: 14,
   recapValeur: 15,
-  note: 13,
+  vedette: 36,
+  vedetteMobile: 30,
+  note: 14,
   pied: 12,
   piedLien: 14,
-  pastille: 13,
+  pastille: 14,
   bouton: 16,
 } as const;
 
 /** Largeur du message : 600 px, une colonne. */
 export const LARGEUR = 600;
 
-/** Logo officiel (31 Ko, 1 257 × 533) affiché à 180 px : la hauteur garde le ratio. */
+/** Logo officiel (31 Ko, 1 257 × 533) affiché à 120 px : la hauteur garde le ratio. */
 export const LOGO = {
-  largeur: 180,
-  hauteur: Math.round((180 * 533) / 1257),
+  largeur: 120,
+  hauteur: Math.round((120 * 533) / 1257),
   chemin: "/email/axion-ia-logo-pill.png",
 } as const;
 

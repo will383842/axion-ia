@@ -23,6 +23,8 @@ export const HABILLAGE_EQUIPE: Habillage = {
   },
   avantCorps: (c): ReactNode => {
     const recap = recapEquipe(c.nom, c.payload);
-    return recap === null ? null : <Recapitulatif titre={recap.titre} lignes={recap.lignes} />;
+    return recap === null ? null : (
+      <Recapitulatif titre={recap.titre} lignes={recap.lignes} locale={c.locale} />
+    );
   },
 };

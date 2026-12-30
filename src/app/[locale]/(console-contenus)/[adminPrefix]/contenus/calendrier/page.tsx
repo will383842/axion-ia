@@ -7,8 +7,9 @@ import {
   bornesMois,
   type JourCalendrier,
 } from "@/features/console-contenus/contrat";
-import { Cadre, lireCalendrier } from "@/features/console-contenus/contrat-serveur";
+import { Cadre, lireCalendrier, lireSansDate } from "@/features/console-contenus/contrat-serveur";
 import { Mois, moisDemande } from "@/features/console-contenus/calendrier/Mois";
+import { SansDate } from "@/features/console-contenus/calendrier/SansDate";
 import { CampagnesDuMois } from "@/features/console-contenus/calendrier/CampagnesDuMois";
 import {
   lireCampagnesDuMois,
@@ -31,12 +32,20 @@ export default async function PageCalendrier({
   const { debut, fin } = bornesMois(annee, numero);
   const session = (await auth()) as { user?: { role?: string | null } | null } | null;
   const ecriture = peutLancerCampagne(session?.user?.role);
-  const [jours, campagnes]: [ReadonlyArray<JourCalendrier>, DonneesCampagnesMois] =
-    await Promise.all([lireCalendrier(debut, fin), lireCampagnesDuMois(debut, fin, maintenant)]);
+  const [jours, campagnes, sansDate]: [
+    ReadonlyArray<JourCalendrier>,
+    DonneesCampagnesMois,
+    Awaited<ReturnType<typeof lireSansDate>>,
+  ] = await Promise.all([
+    lireCalendrier(debut, fin),
+    lireCampagnesDuMois(debut, fin, maintenant),
+    lireSansDate(),
+  ]);
   return (
     <Cadre adminPrefix={adminPrefix} actif="calendrier">
       <Mois adminPrefix={adminPrefix} mois={mois} aujourdhui={aujourdhui} jours={jours} />
       <CampagnesDuMois adminPrefix={adminPrefix} donnees={campagnes} ecriture={ecriture} />
+      <SansDate adminPrefix={adminPrefix} elements={sansDate} />
     </Cadre>
   );
 }
