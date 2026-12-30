@@ -14,11 +14,13 @@ vi.mock("@/i18n/navigation", () => ({
 }));
 
 import { VILLES } from "@/content/villes";
+import { VILLES_INDEXEES } from "@/content/villes/villes-indexees";
 import { VilleCommunesProches } from "../VilleCommunesProches";
 
 describe("VilleCommunesProches : poids", () => {
   it("aucun lien ni libellé ne répète de classe ; le <ul> porte le style", async () => {
-    const ville = VILLES.find((v) => v.slug === "lyon")!;
+    // Une page non indexée près de Paris : ses voisines à 60 km au plus sont nombreuses (REFONTE-476).
+    const ville = VILLES.find((v) => v.departement === "92" && !VILLES_INDEXEES.has(v.slug))!;
     const html = renderToStaticMarkup(await VilleCommunesProches({ ville, isFr: true }));
     const liste = html.slice(html.indexOf("<ul"), html.indexOf("</ul>"));
     expect((liste.match(/<a /g) ?? []).length).toBeGreaterThanOrEqual(5);
