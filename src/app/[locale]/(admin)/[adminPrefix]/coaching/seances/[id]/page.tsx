@@ -12,7 +12,7 @@ import { sumHeuresReelles } from "@/server/qualiopi/coaching-1to1/heures";
 import { CoachingFacturationPanel } from "@/components/admin/coaching/CoachingFacturationPanel";
 import { gardePage } from "@/server/auth/garde-page";
 
-const dateFmt = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium" });
+const dateFmt = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", dateStyle: "medium" });
 
 function Block({
   title,

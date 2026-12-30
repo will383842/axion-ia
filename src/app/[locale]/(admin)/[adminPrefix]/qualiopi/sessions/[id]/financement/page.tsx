@@ -231,11 +231,13 @@ export default async function FinancementSessionPage({ params }: PageProps) {
     "mt-0.5 text-[length:var(--text-admin-sm)] font-medium text-[color:var(--color-admin-fg)]";
 
   const dateDebut = trainingSession.dateDebut.toLocaleDateString("fr-FR", {
+    timeZone: "Europe/Paris",
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
   });
   const dateFin = trainingSession.dateFin.toLocaleDateString("fr-FR", {
+    timeZone: "Europe/Paris",
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
@@ -365,7 +367,10 @@ export default async function FinancementSessionPage({ params }: PageProps) {
                 <p className={infoValueCls}>
                   {trainingSession.edofVerifieAt != null ? (
                     <span className="text-[color:var(--color-admin-success)]">
-                      Oui — {new Date(trainingSession.edofVerifieAt).toLocaleDateString("fr-FR")}
+                      Oui —{" "}
+                      {new Date(trainingSession.edofVerifieAt).toLocaleDateString("fr-FR", {
+                        timeZone: "Europe/Paris",
+                      })}
                     </span>
                   ) : (
                     <span className="text-[color:var(--color-admin-error)]">Non vérifié</span>
@@ -402,7 +407,10 @@ export default async function FinancementSessionPage({ params }: PageProps) {
               <p className={infoLabelCls}>Convention tripartite</p>
               <p className={infoValueCls}>
                 Signée —{" "}
-                {new Date(trainingSession.conventionTripartiteSigneeAt).toLocaleDateString("fr-FR")}
+                {new Date(trainingSession.conventionTripartiteSigneeAt).toLocaleDateString(
+                  "fr-FR",
+                  { timeZone: "Europe/Paris" },
+                )}
               </p>
             </div>
           )}
@@ -592,7 +600,9 @@ export default async function FinancementSessionPage({ params }: PageProps) {
                     <td className="px-[var(--space-admin-4)] py-[var(--space-admin-3)]">
                       {f.emiseAt != null ? (
                         <span className="whitespace-nowrap">
-                          {new Date(f.emiseAt).toLocaleDateString("fr-FR")}
+                          {new Date(f.emiseAt).toLocaleDateString("fr-FR", {
+                            timeZone: "Europe/Paris",
+                          })}
                         </span>
                       ) : (
                         <span className="text-[color:var(--color-admin-fg-muted)]">—</span>

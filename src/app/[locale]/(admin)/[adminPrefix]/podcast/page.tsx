@@ -30,7 +30,11 @@ interface PageProps {
 }
 
 const fmtDateTime = (d: Date) =>
-  new Intl.DateTimeFormat("fr-FR", { dateStyle: "short", timeStyle: "short" }).format(d);
+  new Intl.DateTimeFormat("fr-FR", {
+    timeZone: "Europe/Paris",
+    dateStyle: "short",
+    timeStyle: "short",
+  }).format(d);
 
 export default async function PodcastRequestsListPage({ params, searchParams }: PageProps) {
   const { locale, adminPrefix } = await params;

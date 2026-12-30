@@ -278,6 +278,7 @@ export default async function QualiopiAlertesPage({ params, searchParams }: Page
   // Formater la date en français
   function fmtDate(d: Date): string {
     return d.toLocaleDateString("fr-FR", {
+      timeZone: "Europe/Paris",
       day: "2-digit",
       month: "2-digit",
       year: "numeric",

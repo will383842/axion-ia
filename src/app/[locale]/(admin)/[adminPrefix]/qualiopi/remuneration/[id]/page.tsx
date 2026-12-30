@@ -109,7 +109,11 @@ export default async function ReleveDetailPage({ params, searchParams }: PagePro
     : null;
   const f59 = TEXTES_FORMATEUR["formateur-desaccord-non-retenu"].variantes[0].paragraphes.map((p) =>
     p
-      .replace("[date]", releve.autofacture.contesteeAt?.toLocaleDateString("fr-FR") ?? "[date]")
+      .replace(
+        "[date]",
+        releve.autofacture.contesteeAt?.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" }) ??
+          "[date]",
+      )
       .replace("[numéro]", releve.numeroFacture ?? "[numéro]"),
   );
   const ecartFacture =
@@ -180,14 +184,17 @@ export default async function ReleveDetailPage({ params, searchParams }: PagePro
                 role={releve.retardJours === null ? undefined : "alert"}
               >
                 {releve.retardJours === null ? (
-                  <>À régler avant le {releve.echeance.toLocaleDateString("fr-FR")}.</>
+                  <>
+                    À régler avant le{" "}
+                    {releve.echeance.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}.
+                  </>
                 ) : (
                   <>
                     Échéance dépassée depuis {releve.retardJours} jour
                     {releve.retardJours > 1 ? "s" : ""} (le{" "}
-                    {releve.echeance.toLocaleDateString("fr-FR")}). Les pénalités au taux BCE majoré
-                    de 10 points et l&apos;indemnité forfaitaire de 40 € courent de plein droit,
-                    sans mise en demeure.
+                    {releve.echeance.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}).
+                    Les pénalités au taux BCE majoré de 10 points et l&apos;indemnité forfaitaire de
+                    40 € courent de plein droit, sans mise en demeure.
                   </>
                 )}
               </p>
@@ -200,7 +207,7 @@ export default async function ReleveDetailPage({ params, searchParams }: PagePro
             )}
             {releve.payeAt !== null && (
               <p className="admin-muted">
-                Payé le {releve.payeAt.toLocaleDateString("fr-FR")}
+                Payé le {releve.payeAt.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}
                 {releve.moyenPaiement !== null && <> par {releve.moyenPaiement}</>}
               </p>
             )}
@@ -259,7 +266,10 @@ export default async function ReleveDetailPage({ params, searchParams }: PagePro
               <>
                 <p>
                   Facture <strong>{releve.numeroFacture ?? "—"}</strong> établie le{" "}
-                  {releve.autofacture.emiseAt.toLocaleDateString("fr-FR")} au nom du formateur.
+                  {releve.autofacture.emiseAt.toLocaleDateString("fr-FR", {
+                    timeZone: "Europe/Paris",
+                  })}{" "}
+                  au nom du formateur.
                 </p>
 
                 {/*
@@ -319,13 +329,18 @@ export default async function ReleveDetailPage({ params, searchParams }: PagePro
                   </>
                 ) : (
                   <p className="admin-muted">
-                    Transmise le {releve.autofacture.transmiseAt.toLocaleDateString("fr-FR")}
+                    Transmise le{" "}
+                    {releve.autofacture.transmiseAt.toLocaleDateString("fr-FR", {
+                      timeZone: "Europe/Paris",
+                    })}
                     {releve.autofacture.contestationAvantAt !== null && (
                       <>
                         {" "}
                         — contestation possible jusqu&apos;au{" "}
-                        {releve.autofacture.contestationAvantAt.toLocaleDateString("fr-FR")} inclus,
-                        après quoi la facture est réputée acceptée.
+                        {releve.autofacture.contestationAvantAt.toLocaleDateString("fr-FR", {
+                          timeZone: "Europe/Paris",
+                        })}{" "}
+                        inclus, après quoi la facture est réputée acceptée.
                       </>
                     )}
                   </p>
@@ -335,15 +350,24 @@ export default async function ReleveDetailPage({ params, searchParams }: PagePro
                 releve.desaccord.closeIssue === "non_retenue" ? (
                   <div className="admin-alert admin-alert-success" role="status">
                     <strong>
-                      Désaccord du {releve.autofacture.contesteeAt.toLocaleDateString("fr-FR")} non
-                      retenu le {releve.desaccord.closeAt?.toLocaleDateString("fr-FR")}
+                      Désaccord du{" "}
+                      {releve.autofacture.contesteeAt.toLocaleDateString("fr-FR", {
+                        timeZone: "Europe/Paris",
+                      })}{" "}
+                      non retenu le{" "}
+                      {releve.desaccord.closeAt?.toLocaleDateString("fr-FR", {
+                        timeZone: "Europe/Paris",
+                      })}
                     </strong>{" "}
                     — le paiement est débloqué. Motif envoyé : « {releve.desaccord.closeMotif} »
                   </div>
                 ) : releve.autofacture.contesteeAt !== null ? (
                   <div className="admin-alert admin-alert-error" role="alert">
                     <strong>
-                      Contestée le {releve.autofacture.contesteeAt.toLocaleDateString("fr-FR")}
+                      Contestée le{" "}
+                      {releve.autofacture.contesteeAt.toLocaleDateString("fr-FR", {
+                        timeZone: "Europe/Paris",
+                      })}
                     </strong>{" "}
                     — le paiement est bloqué.
                     {releve.autofacture.contestationMotif !== null && (
@@ -395,7 +419,10 @@ export default async function ReleveDetailPage({ params, searchParams }: PagePro
                   <strong>{LIBELLE_ANOMALIE_MISSION[a.code].pourquoi}</strong>{" "}
                   <span className="admin-muted">
                     ({a.detail} · constaté le{" "}
-                    {new Date(`${a.constateLe}T12:00:00Z`).toLocaleDateString("fr-FR")})
+                    {new Date(`${a.constateLe}T12:00:00Z`).toLocaleDateString("fr-FR", {
+                      timeZone: "Europe/Paris",
+                    })}
+                    )
                   </span>
                   <br />
                   {LIBELLE_ANOMALIE_MISSION[a.code].quoiFaire}
@@ -455,9 +482,12 @@ export default async function ReleveDetailPage({ params, searchParams }: PagePro
           <AdminBloc teinte="ambre" titre="Désaccord du formateur : à trancher">
             <div className="flex flex-col gap-[var(--space-admin-4)]">
               <p className="admin-alert admin-alert-warning" role="status">
-                Reçu le {releve.autofacture.contesteeAt?.toLocaleDateString("fr-FR")} : «{" "}
-                {releve.autofacture.contestationMotif ?? "non précisé"} ». Le paiement de ce relevé
-                est bloqué.
+                Reçu le{" "}
+                {releve.autofacture.contesteeAt?.toLocaleDateString("fr-FR", {
+                  timeZone: "Europe/Paris",
+                })}{" "}
+                : « {releve.autofacture.contestationMotif ?? "non précisé"} ». Le paiement de ce
+                relevé est bloqué.
               </p>
 
               <h3 className="admin-h3">Désaccord accepté</h3>

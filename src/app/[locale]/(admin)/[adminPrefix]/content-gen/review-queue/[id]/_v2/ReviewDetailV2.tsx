@@ -463,13 +463,16 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
             ) : null}
             {review.reviewedAt ? (
               <li>
-                <strong>Révisé le :</strong> {new Date(review.reviewedAt).toLocaleString("fr-FR")}
+                <strong>Révisé le :</strong>{" "}
+                {new Date(review.reviewedAt).toLocaleString("fr-FR", { timeZone: "Europe/Paris" })}
               </li>
             ) : null}
             {review.promotedToTier1At ? (
               <li>
                 <strong>Rendu visible sur Google le :</strong>{" "}
-                {new Date(review.promotedToTier1At).toLocaleString("fr-FR")}
+                {new Date(review.promotedToTier1At).toLocaleString("fr-FR", {
+                  timeZone: "Europe/Paris",
+                })}
               </li>
             ) : null}
             {review.reviewNotes ? (

@@ -60,7 +60,9 @@ function AlertCard({ alert }: { alert: Alert }) {
       </div>
       <p className="admin-meta-block">{alert.detail}</p>
       {alert.createdAt && (
-        <p className="admin-meta">{new Date(alert.createdAt).toLocaleString("fr-FR")}</p>
+        <p className="admin-meta">
+          {new Date(alert.createdAt).toLocaleString("fr-FR", { timeZone: "Europe/Paris" })}
+        </p>
       )}
     </>
   );

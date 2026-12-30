@@ -572,7 +572,7 @@ export async function verifierSanteEmails(maintenant: Date = new Date()): Promis
       `${resumeSerie(s, maintenant)} ` +
       `Aucun envoi n'a abouti depuis ${
         resultat.dernierSuccesAt
-          ? `le ${new Date(resultat.dernierSuccesAt).toLocaleString("fr-FR")}`
+          ? `le ${new Date(resultat.dernierSuccesAt).toLocaleString("fr-FR", { timeZone: "Europe/Paris" })}`
           : "toujours (aucun succès au journal)"
       }. ` +
       (s.motif ? `Motif rendu par le relais : « ${s.motif} ». ` : "") +

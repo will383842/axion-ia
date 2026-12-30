@@ -55,7 +55,7 @@ const STATUT_DOC: Record<string, string> = {
 function dateFrCourte(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleDateString("fr-FR");
+  return d.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" });
 }
 
 function extOf(name: string): string {
