@@ -100,8 +100,12 @@ vi.mock("@/lib/prisma", () => {
     emailZohoEnvoye: modele("emailZohoEnvoye"),
     // E-mails reçus « non rangés » : mis à l'écart hors dossier (non enregistré ici, comme le guide).
     emailNonRange: {
-      updateMany: async (args: { where: { fromEmailHash: { in: string[] } } }) => {
-        etat.nonRanges.push(args.where.fromEmailHash.in);
+      updateMany: async (args: {
+        where: { fromEmailHash: { in: string[] } };
+        data: { ecarteLe?: Date };
+      }) => {
+        // Seule la mise à l'écart est comptée (le masquage des demandes réservées suit le même appel).
+        if (args.data.ecarteLe) etat.nonRanges.push(args.where.fromEmailHash.in);
         return { count: 0 };
       },
     },

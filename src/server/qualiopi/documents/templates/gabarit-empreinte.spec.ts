@@ -113,8 +113,13 @@ const EMPREINTES: Readonly<
     // aucun exemplaire signé sous v6 → empreinte reportée SANS incrément (version 6 conservée).
     // v7 — 29/12/2026 : formule de tête le slogan court (`SLOGAN_AXION_COURT`) au lieu du défaut
     // « Organisme de formation » ; v6 archivée (`archives/devis.v6.tsx`, sha 7177c2a2…).
-    sha: "e010bde8249c07edd86caafdd5ad46b41c1997eda53c28b4772a752f4764e627",
-    version: 7,
+    // v8 — 30/12/2026 : nouveau dessin (charte v2), « l'organisme » remplacé par la raison sociale ;
+    // v7 archivée (`archives/devis.v7.tsx`).
+    // Empreinte relevée sans changer la version (REFONTE-467) : le total de ligne passe par
+    // `htLigneCents`, comme les totaux. La v8 n'est pas encore en service (branche non
+    // fusionnée) : aucune pièce signée ou émise ne la porte.
+    sha: "08e953a569e2b2665db94f49b750428e376152eb43fe2e113d86a7ae28deac7d",
+    version: 8,
   },
   convention: {
     // v9 — 25/11/2026 : § 3, paragraphe de la garantie de remboursement de la Journée IA
@@ -188,8 +193,12 @@ const EMPREINTES: Readonly<
     // v2 — 18/11/2026 : refonte au style de la charte 2027 (mise en page seule, intitulés,
     // montants et mentions inchangés ; facture ET avoir) ; v1 archivée (`archives/facture.v1.tsx`).
     // v3 — 29/12/2026 : même formule de tête, facture ET avoir ; v2 archivée.
-    sha: "d4f1df7afbc920209a2ebb79413290a494917b0d6ab8dcdaaf1cb5f894fb0e27",
-    version: 3,
+    // v4 — 30/12/2026 : nouveau dessin (charte v2), facture ET avoir ; v3 archivée.
+    // Empreinte relevée sans changer la version (REFONTE-467) : le total de ligne passe par
+    // `htLigneCents`, comme les totaux. La v4 n'est pas encore en service (branche non
+    // fusionnée) : aucune pièce signée ou émise ne la porte.
+    sha: "00809df170524415c06e550087fe5a10cbf7372b3256f7218289570e88561a1c",
+    version: 4,
   },
 };
 
@@ -367,6 +376,10 @@ const EMPREINTES_ARCHIVES: Readonly<Record<string, string>> = {
   // (empreintes identiques à celles des anciennes v6 et v2 courantes).
   "devis.v6.tsx": "7177c2a2e65e795710c5c7621ec55fcc1400801a93ccffcd5a3b8d18793d57e5",
   "facture.v2.tsx": "1b610d823f1a3e64328eb021e61c698dcebccce5f5b4764d53c8181341d9ce6b",
+  // 30/12/2026 : copies conformes des gabarits courants d'avant la charte v2 (slogan figé en
+  // toutes lettres dans le fichier).
+  "devis.v7.tsx": "2bb59b2cebf0b78cb14f4313a162d64949aff08391203da99bcc7324efa97635",
+  "facture.v3.tsx": "5f7d4c10e5dd981bb0faed2e673221540bca9a43ce49d2ebfe70f683e70eb129",
   // 18/11/2026 : copie conforme du gabarit courant d'avant la refonte charte 2027.
   "facture.v1.tsx": "457cd2272ed81f208e85388ba401a138dbb48a6b8454a817facdee3b91fc8d39",
   // 18/11/2026 : copies conformes des gabarits courants d'avant la refonte charte 2027 (seule
@@ -547,5 +560,53 @@ describe("⛔ le module de style charte/v1 est gelé", () => {
     const source = readFileSync(join(dossier, "couleurs.ts"), "utf8");
     expect(texteMesurable(source.replace("#B23F16", "#B23F17"))).not.toBe(texteMesurable(source));
     expect(texteMesurable(source.replace("FIGÉES", "figées"))).toBe(texteMesurable(source));
+  });
+});
+
+/**
+ * 🔑 Ce dont dépend le DESSIN des devis v8 et des factures v4 (avec `charte/v2`, partagée avec des
+ * familles non encore émises). Changer une de ces sources peut changer une pièce DÉJÀ ÉMISE à sa
+ * régénération, ou l'exemplaire d'un devis signé. Un fichier AJOUTÉ à `charte/v2` ne rougit pas.
+ */
+const EMPREINTES_DESSIN_V8: Readonly<Record<string, string>> = {
+  "src/server/qualiopi/documents/templates/v2027/composition-pieces.tsx":
+    "177e4f3cfbb15a59c61665125918244859bf6cf1841d8bf34188c4a4b2d9cb31",
+  "src/lib/brand/couleurs-marque.ts":
+    "11076f1d5617affb1e7ef23df69bdc2b77e91ade78ddff7be59bec4cf9301e0e",
+  "src/server/qualiopi/documents/charte/v2/composants.tsx":
+    "e370c1a031c1ec92c98c2adeb958c26346fd2ec7641ac2b136461ff5ae2bfb4e",
+  "src/server/qualiopi/documents/charte/v2/couleurs.ts":
+    "3f0def1de8db74088970128a900fda8587caacffce683130b0e0110d269f4656",
+  "src/server/qualiopi/documents/charte/v2/typo.ts":
+    "1f8ad353c3d899f6bc9ee088f9928fc5beaed79dd06480d958cb479eef4e3b09",
+  // Relevée de nouveau le 30/12/2026 (REFONTE-454) : ajout de `faireSuivreLesCaracteres` (449) ;
+  // devis, facture et avoir rendus seuls : mêmes octets avant et après, v8 et v4 pas encore en ligne.
+  "src/server/qualiopi/documents/charte/v2/polices.ts":
+    "8c816caf109b1e956e3dc96243165d09c258ab91f0f34b335a9a091442f1e5fe",
+  "src/server/qualiopi/documents/charte/v2/logo.ts":
+    "e520a52a9430a3225a788cb30c15d0b896c9ce193599a69ca8b302c8a9693b17",
+  "src/server/qualiopi/documents/charte/v2/index.ts":
+    "d0db4d9b6b492ec19d73087a106bdfa7f66fdc1e63d39cc8164140d7689050eb",
+};
+
+describe("⛔ le dessin des devis v8 et des factures v4 ne change pas sans qu'on tranche", () => {
+  const mesure = (chemin: string): string =>
+    createHash("sha256")
+      .update(texteMesurable(readFileSync(join(process.cwd(), chemin), "utf8")), "utf8")
+      .digest("hex");
+
+  it("🔴 aucune dépendance du dessin n'a changé", () => {
+    const modifies = Object.entries(EMPREINTES_DESSIN_V8)
+      .filter(([chemin, sha]) => mesure(chemin) !== sha)
+      .map(([chemin]) => `${chemin} → ${mesure(chemin)}`);
+    expect(
+      modifies,
+      "Une source du dessin des devis et factures émis a changé.\n" +
+        "  · Si le rendu de ces pièces est INCHANGÉ (ajout d'un composant ou d'une propriété " +
+        "facultative pour une autre famille, renommage, commentaire) : vérifiez-le en comparant le " +
+        "PDF avant et après, puis reportez l'empreinte ci-dessus, sans changer de version.\n" +
+        "  · Sinon : n'écrasez pas le rendu. Archivez le devis v8 et la facture v4 avec leur dessin " +
+        "actuel (copie des dépendances comprise), puis montez les versions dans `GABARIT_VERSIONS`.",
+    ).toEqual([]);
   });
 });

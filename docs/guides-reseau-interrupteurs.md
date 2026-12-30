@@ -430,8 +430,9 @@ en-têtes le montrent (`Delivered-To`, `Received … for`, adresse de groupe…)
 d'après leur expéditeur, et de tout le « Spam », sont donc lus aussi, sur le même plafond.
 
 **Personne effacée.** Rien n'est inscrit, que l'effacement vienne d'une demande ou d'un effacement ciblé par
-adresse. Seule exception : un message pour une boîte réservée, **postérieur** à l'effacement, inscrit sans objet,
-extrait ni nom.
+adresse. Seule exception : un message pour une boîte réservée, inscrit sans objet, extrait, nom ni adresse
+(« Adresse effacée » à l'écran), qu'il soit antérieur ou postérieur à l'effacement. Une demande réservée déjà
+inscrite et ouverte reste à traiter, masquée de même ; « Traité » vide alors l'identifiant du message.
 
 **Relecture quotidienne.** Une fois par jour, la liste de la réception sur 30 jours (10 pages au plus) est comparée
 aux messages déjà vus : un message remis du « Spam » à la réception est ainsi retrouvé en un jour environ. Au-delà de

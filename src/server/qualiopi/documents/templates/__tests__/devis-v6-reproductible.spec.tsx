@@ -161,8 +161,8 @@ describe("🔴 un devis signé sous la v6 se re-rend à l'identique", () => {
     }, 60_000);
   }
 
-  it("la v6 est archivée : la version courante est la v7", () => {
-    expect(versionGabaritCourante("devis")).toBe(7);
+  it("la v6 est archivée : la version courante est la v8", () => {
+    expect(versionGabaritCourante("devis")).toBe(8);
     expect(gabaritArchive("devis", 6)).not.toBeNull();
   });
 });
