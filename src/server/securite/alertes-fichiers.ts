@@ -151,10 +151,12 @@ async function signalerRetour(): Promise<void> {
 /**
  * Contrôle demandé, antivirus sans réponse, fichier accepté quand même : une ligne de journal par
  * fichier (la marque, à repasser plus tard) et un message interne par circuit et par jour.
+ * `dejaSignale` : le verdict a déjà envoyé son message (fichier trop gros), seule la marque reste.
  */
 export async function signalerAccepteSansControle(
   circuit: string,
   cible?: { type: string; id: string },
+  { dejaSignale = false }: { dejaSignale?: boolean } = {},
 ): Promise<void> {
   try {
     await prisma.activityLog.create({
@@ -169,7 +171,7 @@ export async function signalerAccepteSansControle(
     // Le journal n'empêche pas le message.
   }
   try {
-    if (actives()) {
+    if (!dejaSignale && actives()) {
       await signalerNonControle("accepte", "Antivirus : fichier accepté sans contrôle", circuit);
     }
   } catch {

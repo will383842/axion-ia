@@ -146,22 +146,30 @@ export async function verifierAuDepot(
   return attendreVerdict(octets, { circuit }, delaiMs);
 }
 
-const DELAI_FLUX_MS = 120_000;
+/** Sous la coupure du relais HTTP (environ deux minutes), réponse comprise. */
+export const DELAI_FLUX_MS = 45_000;
+
+/** Raisons d'un antivirus qui a coupé ou refusé un fichier pour sa taille. */
+const REFUS_DE_TAILLE = /size limit exceeded|^(read|write) (ECONNRESET|EPIPE)$/i;
 
 /**
  * Comme `verifierAuDepot`, pour un fichier déjà posé au stockage et trop gros pour la mémoire :
- * il est relu en flux. Interrupteur éteint : « ok » sans rien lire.
+ * il est relu en flux. Interrupteur éteint : « ok » sans rien lire. `surTropGros` est appelé quand
+ * le « muet » vient de la taille du fichier.
  */
 export async function verifierFluxAuDepot(
   ouvrir: () => Promise<AsyncIterable<Uint8Array>>,
   circuit: string,
   delaiMs: number = DELAI_FLUX_MS,
+  surTropGros?: () => void,
 ): Promise<LectureVerifiee["etat"]> {
   if (!controleOuvertureActif()) return "ok";
-  return borner(
-    ouvrir().then((flux) => analyserFlux(flux, delaiMs, circuit)),
-    delaiMs,
-  );
+  const analyse = ouvrir().then(async (flux) => {
+    const verdict = await analyserFlux(flux, delaiMs, circuit);
+    if (verdict.issue === "indisponible" && REFUS_DE_TAILLE.test(verdict.raison)) surTropGros?.();
+    return verdict;
+  });
+  return borner(analyse, delaiMs);
 }
 
 async function attendreVerdict(

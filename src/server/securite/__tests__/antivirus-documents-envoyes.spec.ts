@@ -18,6 +18,9 @@ const m = vi.hoisted(() => ({
   depot: vi.fn(),
   version: vi.fn(),
   majVersion: vi.fn(),
+  docConsole: vi.fn(),
+  docSociete: vi.fn(),
+  auth: vi.fn(),
   transaction: vi.fn(),
   notifier: vi.fn(async () => ({ enqueued: 0 })),
   lireR2: vi.fn(),
@@ -34,13 +37,19 @@ vi.mock("next/server", async (original) => ({
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/navigation", () => ({ redirect: m.redirect }));
-vi.mock("@/auth", () => ({ auth: vi.fn() }));
+vi.mock("@/auth", () => ({ auth: m.auth }));
+vi.mock("@/server/documents-organisme/documents-organisme", () => ({
+  archivageDocumentsOrganismeActif: vi.fn(async () => false),
+  verrouillerVersionDocument: vi.fn(),
+}));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     activityLog: { create: m.journal },
     documentAnnexeVersion: { findMany: vi.fn(async () => []) },
     documentEnvoyeVersion: { findMany: vi.fn(async () => []) },
-    interventionDocumentVersion: { findUnique: m.version, update: m.majVersion },
+    interventionDocumentVersion: { findUnique: m.version, updateMany: m.majVersion },
+    consoleDocument: { findUnique: m.docConsole, findFirst: vi.fn(), create: m.docConsole },
+    societeDocument: { findUnique: m.docSociete, findFirst: vi.fn(), create: m.docSociete },
     $transaction: m.transaction,
   },
 }));
@@ -123,6 +132,10 @@ beforeEach(async () => {
   clamd.recus = [];
   vi.stubEnv("CV_ANTIVIRUS_OUVERTURE", "true");
   m.depot.mockResolvedValue({ dejaDeposee: false });
+  m.auth.mockResolvedValue({ user: { id: "u1", role: "super_admin" } });
+  m.majVersion.mockResolvedValue({ count: 1 });
+  m.transaction.mockResolvedValue(true);
+  m.docSociete.mockResolvedValue({ type: "kbis", storagePath: "x", hashSha256: "h" });
   m.version.mockResolvedValue({
     id: ID,
     documentId: "d",
@@ -130,6 +143,8 @@ beforeEach(async () => {
     statut: "brouillon",
     sourceKey: "interventions/source.pptx",
     pdfKey: "interventions/fige.pdf",
+    sourceSizeBytes: 10,
+    pdfSizeBytes: 10,
     document: { currentVersionId: null },
   });
   m.lireR2.mockImplementation(async () =>
@@ -179,7 +194,7 @@ describe("fichier refusé par l'antivirus", () => {
     expect(m.transaction).not.toHaveBeenCalled();
     expect(m.notifier).not.toHaveBeenCalled();
     expect(m.majVersion).toHaveBeenCalledWith({
-      where: { id: ID },
+      where: expect.objectContaining({ id: ID, statut: "brouillon" }),
       data: { sourceKey: null, sourceFormat: null, pdfKey: null },
     });
   });
@@ -188,6 +203,41 @@ describe("fichier refusé par l'antivirus", () => {
     const avant = readdirSync(dossier).length;
     await expect(console_.storeConsoleDoc(PDF, "a.pdf")).rejects.toThrow("antivirus a refusé");
     expect(readdirSync(dossier)).toHaveLength(avant);
+  });
+
+  const formulaire = (champs: Record<string, string>) => {
+    const fd = new FormData();
+    for (const [k, v] of Object.entries(champs)) fd.set(k, v);
+    fd.set("file", new File([new Uint8Array(PDF)], "a.pdf", { type: "application/pdf" }));
+    return fd;
+  };
+
+  it("ajout d'un document en console : refus lisible, aucune ligne", async () => {
+    const actions = await import("@/server/actions/console-documents/documents.actions");
+    const r = await actions.uploadConsoleDocAction(
+      formulaire({ section: "autres", title: "Essai" }),
+    );
+    expect(r).toEqual({ ok: false, error: expect.stringContaining("antivirus a refusé") });
+    expect(m.docConsole).not.toHaveBeenCalled();
+  });
+
+  it("remplacement d'un document en console : refus lisible, aucune ligne", async () => {
+    const d = await import("@/server/documents-organisme/documents-organisme");
+    vi.mocked(d.archivageDocumentsOrganismeActif).mockResolvedValueOnce(true);
+    const actions = await import("@/server/actions/console-documents/documents.actions");
+    const r = await actions.remplacerConsoleDocAction(formulaire({ id: ID }));
+    expect(r).toEqual({ ok: false, error: expect.stringContaining("antivirus a refusé") });
+    expect(m.transaction).not.toHaveBeenCalled();
+  });
+
+  it("import d'une pièce société : refus lisible, aucune ligne", async () => {
+    const actions = await import("@/server/actions/societe-documents/documents.actions");
+    const { SOCIETE_DOC_TYPES } = await import("@/server/societe-documents/rubriques");
+    const r = await actions.importerSocieteDocAction(
+      formulaire({ type: SOCIETE_DOC_TYPES[0]!.key, titre: "Essai" }),
+    );
+    expect(r).toEqual({ ok: false, error: expect.stringContaining("antivirus a refusé") });
+    expect(m.docSociete).not.toHaveBeenCalled();
   });
 
   it("questionnaire : pas enregistré", async () => {
@@ -234,6 +284,36 @@ it("fichier d'intervention illisible au stockage : publié comme non contrôlé"
   const r = await publier();
   expect(r.ok).toBe(true);
   expect(r.avertissement).toContain("sans contrôle");
+});
+
+describe("document d'intervention", () => {
+  it("antivirus figé : les deux fichiers attendus ensemble, sous la coupure du relais", async () => {
+    await clamd.passer("lent");
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      let fini = false;
+      const p = publier().then((r) => ((fini = true), r));
+      for (let i = 0; i < 60 && !fini; i++) {
+        await vi.advanceTimersByTimeAsync(1_000);
+        await new Promise((r) => setImmediate(r));
+      }
+      expect(fini).toBe(true);
+      expect((await p).avertissement).toContain("sans réponse");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("fichier trop gros : message exact, un seul message à l'équipe, marque posée", async () => {
+    await clamd.passer("coupe");
+    const r = await publier();
+    expect(r.avertissement).toContain("trop gros");
+    expect(r.avertissement).not.toContain("sans réponse");
+    expect(marques()).toHaveLength(1);
+    await vi.waitFor(() => expect(m.envoyer).toHaveBeenCalled());
+    await new Promise((res) => setTimeout(res, 50));
+    expect(m.envoyer).toHaveBeenCalledTimes(1);
+  });
 });
 
 it("fichier sain : publié sans réserve ni marque, les deux fichiers analysés", async () => {
