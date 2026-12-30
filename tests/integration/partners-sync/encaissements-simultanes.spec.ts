@@ -213,3 +213,35 @@ describe.each([
     expect([f.statut, f.paidAt]).toEqual(["payee", jour("12")]);
   });
 });
+
+describe("trop-perçu confirmé deux fois (facture déjà soldée)", () => {
+  const envoyer = (factureId: string, encaisseCents: number) =>
+    enregistrerPaiementFacture({
+      factureId,
+      montantCents: 500,
+      paidAt: jour("15"),
+      mode: "manual_wire",
+      recordedByAdminId: adminId,
+      gardeTropPercu: { confirme: { resteCents: 0, encaisseCents } },
+    });
+
+  it("deux envois simultanés ou rejoués : un seul encaissement ; un second versement reste possible", async () => {
+    const id = await facture();
+    await encaisser(id, 1000, "05");
+    let deux!: Promise<PromiseSettledResult<unknown>[]>;
+    await enRetenant(
+      (tx) => tx.$queryRaw`SELECT id FROM "factures_formation" WHERE id = ${id}::uuid FOR UPDATE`,
+      async () => {
+        deux = Promise.allSettled([envoyer(id, 1000), envoyer(id, 1000)]);
+        await enAttenteDeVerrou(2);
+      },
+    );
+    expect((await deux).map((i) => i.status).sort()).toEqual(["fulfilled", "rejected"]);
+    const nb = () => prisma.payment.count({ where: { factureFormationId: id } });
+    expect(await nb()).toBe(2);
+    await expect(envoyer(id, 1000)).rejects.toMatchObject({ tropPercu: { encaisseCents: 1500 } });
+    // Un vrai second versement identique : confirmé sur le nouveau total, il passe.
+    await envoyer(id, 1500);
+    expect(await nb()).toBe(3);
+  });
+});

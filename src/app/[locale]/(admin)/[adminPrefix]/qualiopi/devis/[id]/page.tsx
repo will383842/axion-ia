@@ -61,6 +61,7 @@ import {
   motifEcheancierRompu,
   totalHtLignesDevis,
 } from "@/server/qualiopi/devis/palier-suivant";
+import { facturesDesSessions, sessionsDuDevis } from "@/server/qualiopi/sessions/reaffectation";
 import { FacturerDevisButtons } from "@/components/admin/qualiopi/FacturerDevisButtons";
 import { getDevis } from "@/server/qualiopi/crm/devis";
 import { bandeauEtatFonds } from "@/server/qualiopi/financements/etat-fonds-opco";
@@ -73,6 +74,7 @@ import { libelleReglementDevis } from "@/server/qualiopi/devis/libelles-reglemen
 import { prisma } from "@/lib/prisma";
 import {
   factureEteinteSansPaiement,
+  factureVivante,
   htCompteSurDevisCents,
   SELECT_FACTURE_LIEE_DEVIS,
 } from "@/server/qualiopi/financements/facture-vivante";
@@ -251,6 +253,12 @@ export default async function QualiopiDevisDetailPage({ params, searchParams }: 
   // Même filtre que l'action : une facture non payée annulée par avoir ne compte plus.
   const comptees = facturesLiees.filter((f) => !factureEteinteSansPaiement(f));
   const dejaFactureHtCents = comptees.reduce((acc, f) => acc + htCompteSurDevisCents(f), 0);
+  // Parts facturées depuis les sessions : le bouton dit alors « solde », pas « totalité ».
+  // Libellé seul : une lecture en panne ne bloque rien, l'action recompte de son côté.
+  const partsDejaFacturees = await sessionsDuDevis(prisma, devis.id)
+    .then((ids) => (ids.length === 0 ? [] : facturesDesSessions(prisma, ids)))
+    .then((parts) => parts.some(factureVivante))
+    .catch(() => false);
 
   // Devis à formules : palier d'échéancier suivant (pré-remplit le bloc de facturation).
   // Inerte interrupteur éteint ou sans offre/formule retenue : le bloc reste celui d'avant.
@@ -1269,6 +1277,7 @@ export default async function QualiopiDevisDetailPage({ params, searchParams }: 
               ? { palierSuivant: lecturePalier.palier }
               : {})}
             {...(palierIndisponible !== null ? { palierIndisponible } : {})}
+            partsDejaFacturees={partsDejaFacturees}
           />
         </section>
       )}

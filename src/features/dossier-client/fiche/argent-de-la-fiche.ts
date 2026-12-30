@@ -15,6 +15,7 @@ import { estFactureOuverte } from "@/server/qualiopi/financements/statuts-factur
 
 // Point d'entrée UNIQUE du domaine pour les cartes et tuiles du lot B7 : elles ne l'importent pas elles-mêmes.
 export { estFactureOuverte, factureEteinteParAvoir, resteDuNetCents, resteReclamableCents };
+export { echeanceDepassee, statutAffiche } from "@/server/qualiopi/financements/retard-facture";
 
 export interface FacturePourArgent {
   statut: string;

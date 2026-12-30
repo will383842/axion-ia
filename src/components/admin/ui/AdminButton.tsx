@@ -120,7 +120,14 @@ export function AdminButton({
     const { href, loading: _loading, ...linkProps } = rest as AdminButtonAsLink;
     void _loading;
     return (
-      <Link {...linkProps} href={href} className={classes}>
+      <Link
+        {...linkProps}
+        // Un lien ouvert dans un nouvel onglet (PDF, export) n'est pas préchargé : le préchargement
+        // irait chercher le fichier sur le stockage à chaque ouverture de l'écran.
+        {...(linkProps.target === "_blank" ? { prefetch: false } : {})}
+        href={href}
+        className={classes}
+      >
         {leadingIcon}
         {children}
         {trailingIcon}
