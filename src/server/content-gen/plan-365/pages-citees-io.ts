@@ -7,6 +7,7 @@
  * erreur), les jobs restent intacts, donc non repris.
  */
 
+import { FAQ_ARTICLE_EN_LIGNE } from "@/lib/knowledge/faq-article-en-ligne";
 import { prisma } from "@/lib/prisma";
 import { lirePageCitee } from "../quality/garde-doublon-sujet";
 import type { JobPlanVue } from "./reprise";
@@ -45,7 +46,7 @@ export async function enrichirPagesCitees(jobs: JobPlanVue[]): Promise<JobPlanVu
         : Promise.resolve([]),
       slugsFaq.length
         ? prisma.fAQ.findMany({
-            where: { status: "published", slug: { in: slugsFaq } },
+            where: { status: "published", slug: { in: slugsFaq }, AND: [FAQ_ARTICLE_EN_LIGNE] },
             select: { slug: true },
           })
         : Promise.resolve([]),
