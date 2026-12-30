@@ -99,6 +99,7 @@ export async function OngletFin({
         signe={d.statut === "signe"}
         contratTermine={d.statut === "resilie"}
         effetNotifie={resiliationNotifiee?.effetLe ?? null}
+        dernierJour={resiliationNotifiee?.dernierJourLe}
         effaceLe={etatSuppr?.effaceLe ? jour(etatSuppr.effaceLe) : null}
         refusSuppression={refusSuppr}
         finDeContrat={finDeContrat}
