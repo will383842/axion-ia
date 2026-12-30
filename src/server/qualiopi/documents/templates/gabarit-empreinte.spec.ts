@@ -580,6 +580,9 @@ const EMPREINTES_DESSIN_V8: Readonly<Record<string, string>> = {
   // Rendu des devis, factures et avoirs comparé au pixel avant et après (28 pièces, 62 pages) : identique.
   "src/server/qualiopi/documents/charte/v2/composants.tsx":
     "ff97eb4213c6f103752ae08ad4e4bee73f3538758a7b56136b426bfedaa508e3",
+  // Texte sans coupure (REFONTE-433), lu par `composants.tsx` : il fait partie du dessin.
+  "src/server/qualiopi/documents/charte/v2/texte.tsx":
+    "4e316f24ad5a37f4f64f2ce4555e489c539e8dd15b35ef3f31b169183495ce94",
   "src/server/qualiopi/documents/charte/v2/couleurs.ts":
     "e7acc58f92bdfde93fe80523d5395bc48856030ccd7643d14e357c5f91227f1d",
   "src/server/qualiopi/documents/charte/v2/typo.ts":
