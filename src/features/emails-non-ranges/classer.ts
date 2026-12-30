@@ -230,7 +230,8 @@ const BOITES_RESERVEES = /^(?:dpo|handicap|accessibilite)(?:\+[^@]*)?@/;
 
 // Rapports envoyés par les serveurs de messagerie (DMARC, RFC 7489 ; TLS, RFC 8460). Il faut l'objet normalisé
 // ET une seconde preuve. L'objet est ancré au début : une réponse ou un transfert écrit par une personne reste.
-const OBJET_RAPPORT = /^(?:\[preview\]\s*)?report domain:\s*\S.*?\breport-id:/i;
+const OBJET_RAPPORT =
+  /^(?:\[preview\]\s*)?(?:dmarc aggregate\s+)?report domain:\s*\S.*?\breport-id:/i;
 const BOITE_DMARC = /^dmarc(?:\+[^@]*)?@/;
 /** Types qu'aucun logiciel de courrier ne donne à un message écrit par une personne. */
 const TYPE_RAPPORT =
@@ -309,17 +310,14 @@ function ressembleAUnePublicite(m: MessageATrier): boolean {
 }
 
 /**
- * Dans le Spam, ces messages sont gardés (onglet « Spam à vérifier ») ; le reste est un nombre. Une lettre que
- * ses en-têtes désignent est écartée ensuite, par `classer`.
+ * Dans le Spam, tout message est gardé (onglet « Spam à vérifier ») sauf une publicité reconnue, seulement
+ * comptée. Lettres d'information et messages automatiques sont écartés par leurs en-têtes, dans `classer`.
+ * Une candidature, une demande réservée et une réponse ne sont jamais prises pour une publicité.
  */
 export function aRetenirDuSpam(m: MessageATrier): boolean {
   const { categorie } = categoriser(m, null);
   if (categorie === "candidature" || categorie === "dpo-handicap") return true;
-  if (objetEstUneReponse(enClair(m.subject))) return true;
-  return (
-    (categorie === "client-prospect" || categorie === "partenaire-presse") &&
-    !ressembleAUnePublicite(m)
-  );
+  return objetEstUneReponse(enClair(m.subject)) || !ressembleAUnePublicite(m);
 }
 
 /** Adressé à une boîte réservée ? `entetes: null` : d'après la liste Zoho seule, donc sans les copies cachées. */
@@ -346,7 +344,8 @@ export function classer(m: MessageATrier, entetes: Entetes | null): Tri {
   const { categorie, destinataire } = categoriser(m, entetes);
   const exclu = categorie === CATEGORIE_SANS_TEXTE ? null : exclusionSansReseau(m);
   if (exclu) return { exclu };
-  if (categorie !== CATEGORIE_SANS_TEXTE && estRapportAutomatique(m, entetes)) {
+  // En-têtes illisibles : une copie cachée à une boîte réservée ne se verrait pas. Inscrit, sans texte.
+  if (entetes && categorie !== CATEGORIE_SANS_TEXTE && estRapportAutomatique(m, entetes)) {
     return { exclu: "robot" };
   }
   const code = porteUnCode(m);

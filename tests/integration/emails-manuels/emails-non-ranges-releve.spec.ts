@@ -449,7 +449,7 @@ describe("boîtes réservées : jamais écartées ni seulement comptées", () =>
           toAddress: "",
           entetes: { received: ["from a by b for <dpo@axion-ia.com>; Mon, 21 Dec 2026"] },
         }),
-        msg("pub"),
+        msg("pub", { subject: "-50 % sur tout" }),
       ],
     );
     expect((await passer(client)).spam).toMatchObject({
@@ -1014,14 +1014,14 @@ describe("reprise et curseur", () => {
 });
 
 describe("dossier Spam", () => {
-  it("candidature, dpo/handicap et « Re : » gardés ; un message sans rapport est compté", async () => {
+  it("candidature, dpo/handicap et « Re : » gardés ; une publicité est comptée", async () => {
     const { client, lus } = boite(
       [],
       [
         msg("s1", { subject: "Ma candidature" }),
         msg("s2", { toAddress: "handicap@axion-ia.com" }),
         msg("s3", { subject: "RE: notre échange" }),
-        msg("s4", { subject: "Gagnez un lot" }),
+        msg("s4", { subject: "Vente flash" }),
       ],
     );
     expect((await passer(client)).spam).toMatchObject({
@@ -1044,14 +1044,17 @@ describe("dossier Spam", () => {
           entetes: { "list-unsubscribe": ["<mailto:x@exemple-fictif.fr>"] },
         }),
         msg("p4", { subject: "-50 % sur nos formations" }),
-        msg("p5", { subject: "Gagnez un lot" }),
+        msg("p5", { subject: "Votre passage de mardi" }),
+        msg("p6", { fromAddress: "noreply@exemple-fictif.fr" }),
+        msg("p7", { entetes: { "auto-submitted": ["auto-replied"] } }),
       ],
     );
     expect((await passer(client)).spam).toMatchObject({
-      enregistres: 2,
-      exclus: { newsletter: 1, "spam-autre": 2 },
+      enregistres: 3,
+      exclus: { newsletter: 1, "spam-autre": 1, robot: 2 },
     });
     expect((await lignes()).map((l) => [l.dossier, l.categorie]).sort()).toEqual([
+      ["spam", "autre"],
       ["spam", "client-prospect"],
       ["spam", "partenaire-presse"],
     ]);
@@ -1060,7 +1063,72 @@ describe("dossier Spam", () => {
         where: { ...conditionOnglet(onglet), zohoMessageId: { startsWith: P } },
       });
     expect(await compter("a-traiter")).toBe(0);
-    expect(await compter("spam")).toBe(2);
+    expect(await compter("spam")).toBe(3);
+  });
+
+  /** Un état laissé par l'ancienne règle : curseur avancé, « Autre » seulement compté. */
+  const ancienneRegle = async (): Promise<void> => {
+    await db.setting.create({
+      data: {
+        key: CLES_ETAT.spam,
+        value: { depuis: plus(T0, -60).toISOString(), vus: [], echecs: {} },
+        description: "essai",
+      },
+    });
+    await db.setting.create({
+      data: {
+        key: CLES_ETAT.compteRendu,
+        value: {
+          exclusions: { "2026-12-20": { spam: { "spam-autre": 3 }, reception: { robot: 4 } } },
+        },
+        description: "essai",
+      },
+    });
+  };
+  const exclus = async (dossier: "reception" | "spam") =>
+    exclusionsTrenteJours(await chargerCompteRendu(db), dossier, T0);
+
+  it("le Spam compté avant le changement de règle est relu une fois, sans doublon", async () => {
+    const deja = msg("deja", { subject: "Demande de devis" });
+    const { client } = boite(
+      [],
+      [deja, msg("ancien", { subject: "Question libre" }), msg("pub", { subject: "Vente flash" })],
+    );
+    await passer(boite([], [deja]).client);
+    await db.setting.deleteMany({ where: { key: { in: CLES } } });
+    await ancienneRegle();
+
+    expect((await passer(client)).spam).toMatchObject({ enregistres: 1, dejaConnus: 1 });
+    expect(await lignes()).toHaveLength(2);
+    // Recompté, pas ajouté à ce qui l'était déjà ; la réception n'est pas touchée.
+    expect(await exclus("spam")).toEqual({ "spam-autre": 1 });
+    expect(await exclus("reception")).toEqual({ robot: 4 });
+
+    expect((await passer(client, plus(T0, 15))).spam).toMatchObject({ enregistres: 0 });
+    expect(await lignes()).toHaveLength(2);
+    expect(await exclus("spam")).toEqual({ "spam-autre": 1 });
+  });
+
+  it("essai : la relecture du Spam est annoncée, rien n'est écrit", async () => {
+    const { client } = boite([], [msg("ancien", { subject: "Question libre" })]);
+    await ancienneRegle();
+    const avant = await db.setting.findUnique({ where: { key: CLES_ETAT.spam } });
+    const r = await passer(client, T0, { EMAILS_NON_RANGES_ENABLED: "essai" });
+    expect(r.spam).toMatchObject({ enregistres: 1 });
+    expect(await lignes()).toEqual([]);
+    expect(await db.setting.findUnique({ where: { key: CLES_ETAT.spam } })).toEqual(avant);
+  });
+
+  it("relecture plus longue qu'un passage : elle se termine aux suivants, chaque message une fois", async () => {
+    const receivedAt = new Date("2026-12-20T10:00:00Z");
+    const spam = Array.from({ length: 230 }, (_, i) =>
+      msg(`lot-${i}`, { subject: "Question libre", receivedAt: plus(receivedAt, i) }),
+    );
+    const { client } = boite([], spam);
+    await ancienneRegle();
+    expect((await passer(client)).spam).toMatchObject({ enregistres: 200, plafond: true });
+    expect((await passer(client, plus(T0, 15))).spam).toMatchObject({ enregistres: 30 });
+    expect(await lignes()).toHaveLength(230);
   });
 
   it("une panne du Spam ne bloque pas la réception, et inversement", async () => {
@@ -1086,7 +1154,8 @@ describe("relecture quotidienne de la réception (30 jours)", () => {
     msg("sorti-tard", { subject: "Question", receivedAt: plus(T0, -JOUR), ...plusDe });
 
   it("remis du Spam à la réception plusieurs jours après : retrouvé, une seule fois", async () => {
-    const m = sortiTard();
+    // Une publicité du Spam n'est que comptée : remise en réception, elle doit être retrouvée.
+    const m = sortiTard({ subject: "Vente flash" });
     await passer(boite([], [m]).client);
     await passer(boite([], []).client, plus(T0, JOUR));
     const apres = boite([{ ...m, folderId: "10" }]);
@@ -1321,6 +1390,13 @@ describe("rapports DMARC", () => {
     "Report Domain: axion-ia.com Submitter: exemple-fictif.fr Report-ID: <1234.5678@exemple-fictif.fr>";
   const rapport = (qui: string, p: Partial<Msg> = {}): Msg =>
     msg(qui, { toAddress: "dmarc@axion-ia.com", subject: OBJET, ...p });
+
+  it("en-têtes illisibles plus de 24 h : inscrit sans texte, pas seulement compté", async () => {
+    const { client } = boite([rapport("panne", { entetes: "panne" })]);
+    for (const min of [0, 15, 30, 45]) await passer(client, plus(T0, min));
+    await passer(client, plus(T0, 25 * 60));
+    expect(await lignes()).toMatchObject([{ objetChiffre: null, extraitChiffre: null }]);
+  });
 
   it("objet et boîte dmarc@ : compté comme message automatique, aucune ligne ; Spam compris", async () => {
     const { client } = boite(

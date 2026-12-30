@@ -259,9 +259,13 @@ describe("rapports de messagerie (DMARC, TLS)", () => {
   const OBJET = "Report Domain: axion-ia.com Submitter: exemple-fictif.fr Report-ID: 42";
   const rapport = { subject: OBJET, toAddress: "dmarc@axion-ia.com" };
 
-  it("objet et boîte dmarc@ : message automatique, même sans en-têtes lisibles", () => {
+  it("objet et boîte dmarc@ : message automatique", () => {
     expect(tri(rapport)).toEqual({ exclu: "robot" });
-    expect(tri(rapport, null)).toEqual({ exclu: "robot" });
+    expect(tri({ ...rapport, subject: `DMARC Aggregate ${OBJET}` })).toEqual({ exclu: "robot" });
+  });
+
+  it("en-têtes illisibles : une copie cachée ne se verrait pas, inscrit sans texte", () => {
+    expect(tri(rapport, null)).toMatchObject({ garde: { objet: null, extrait: null } });
   });
 
   it.each([

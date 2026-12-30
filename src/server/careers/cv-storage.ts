@@ -212,6 +212,14 @@ export async function fichierAbsent(storagePath: string | null | undefined): Pro
   }
 }
 
+/**
+ * Vrai si tout le dossier des fichiers manque (volume non monté) : un fichier « absent » ne dit alors rien,
+ * et il ne faut rien redemander au candidat.
+ */
+export async function stockageInaccessible(): Promise<boolean> {
+  return fichierAbsent(getCvStorageBasePath());
+}
+
 /** Supprime un CV du disque (droit à l'effacement RGPD). Best-effort, idempotent. */
 export async function deleteCv(storagePath: string | null | undefined): Promise<void> {
   if (!storagePath) return;

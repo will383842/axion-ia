@@ -53,7 +53,7 @@ export const LIBELLES_EXCLUSIONS: Readonly<Record<RaisonExclusion, string>> = {
   "code-connexion": "Codes et liens de connexion automatiques",
   "mise-a-l-ecart": "Adresses mises à l'écart",
   "expediteur-illisible": "Expéditeur illisible",
-  "spam-autre": "Autres messages du dossier Spam",
+  "spam-autre": "Publicités du dossier Spam",
 };
 
 /**

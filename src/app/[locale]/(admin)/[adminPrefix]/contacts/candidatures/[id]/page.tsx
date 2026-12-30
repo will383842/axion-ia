@@ -59,7 +59,10 @@ import { EmailsEnvoyesDeLaFiche } from "@/components/admin/emails/EmailsEnvoyesD
 import { peutVoirEmailsDesFiches } from "@/features/admin-emails/emails-de-la-personne";
 import { estLienCalendlyValide } from "@/lib/commercial-application/kit-apporteur";
 import { adminPath } from "@/lib/admin-path";
-import { MESSAGE_FICHIER_ABSENT } from "@/server/careers/refus-ouverture";
+import {
+  MESSAGE_FICHIER_ABSENT,
+  MESSAGE_STOCKAGE_INACCESSIBLE,
+} from "@/server/careers/refus-ouverture";
 import {
   EFFET_D_UNE_ACTION,
   LIBELLE_ANTISPAM_NON_VERIFIE,
@@ -383,7 +386,7 @@ export default async function ApplicationDetailPage({ params }: PageProps) {
           <dd>
             {a.hasCv && a.cvAbsent ? (
               <span className="font-semibold text-[color:var(--color-admin-destructive)]">
-                {MESSAGE_FICHIER_ABSENT}
+                {a.stockageInaccessible ? MESSAGE_STOCKAGE_INACCESSIBLE : MESSAGE_FICHIER_ABSENT}
               </span>
             ) : a.hasCv ? (
               // Pas de <Link> : le préchargement écrirait un faux accès au CV à chaque ouverture de la fiche.
@@ -405,7 +408,9 @@ export default async function ApplicationDetailPage({ params }: PageProps) {
               <dd>
                 {a.hasPhoto && a.photoAbsent ? (
                   <span className="font-semibold text-[color:var(--color-admin-destructive)]">
-                    {MESSAGE_FICHIER_ABSENT}
+                    {a.stockageInaccessible
+                      ? MESSAGE_STOCKAGE_INACCESSIBLE
+                      : MESSAGE_FICHIER_ABSENT}
                   </span>
                 ) : a.hasPhoto ? (
                   <PhotoCandidat

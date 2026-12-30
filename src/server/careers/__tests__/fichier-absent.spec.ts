@@ -4,8 +4,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { fichierAbsent } from "@/server/careers/cv-storage";
-import { MESSAGE_FICHIER_ABSENT, refusFichierAbsent } from "@/server/careers/refus-ouverture";
+import { fichierAbsent, stockageInaccessible } from "@/server/careers/cv-storage";
+import {
+  MESSAGE_FICHIER_ABSENT,
+  MESSAGE_STOCKAGE_INACCESSIBLE,
+  refusFichierAbsent,
+} from "@/server/careers/refus-ouverture";
 
 let dossier: string;
 beforeAll(async () => {
@@ -26,11 +30,33 @@ describe("fichier absent du serveur", () => {
     expect(await fichierAbsent(null)).toBe(false);
   });
 
-  it("répond une phrase claire, jamais une page nue", async () => {
-    const reponse = refusFichierAbsent();
-    expect(reponse.status).toBe(404);
-    expect(reponse.headers.get("Content-Type")).toContain("charset=utf-8");
-    expect(await reponse.text()).toBe(MESSAGE_FICHIER_ABSENT);
-    expect(MESSAGE_FICHIER_ABSENT).toBe("Fichier absent du serveur, à redemander au candidat.");
+  it("tout le dossier des fichiers manque : on ne fait rien redemander", async () => {
+    const avant = process.env["CV_STORAGE_PATH"];
+    try {
+      process.env["CV_STORAGE_PATH"] = join(dossier, "non-monte");
+      expect(await stockageInaccessible()).toBe(true);
+      process.env["CV_STORAGE_PATH"] = dossier;
+      expect(await stockageInaccessible()).toBe(false);
+    } finally {
+      if (avant === undefined) delete process.env["CV_STORAGE_PATH"];
+      else process.env["CV_STORAGE_PATH"] = avant;
+    }
   });
+
+  it.each([
+    [false, 404, MESSAGE_FICHIER_ABSENT],
+    [true, 503, MESSAGE_STOCKAGE_INACCESSIBLE],
+  ])(
+    "page lisible au téléphone, jamais une page nue (inaccessible : %s)",
+    async (hs, statut, m) => {
+      const reponse = refusFichierAbsent(hs);
+      expect(reponse.status).toBe(statut);
+      expect(reponse.headers.get("Content-Type")).toBe("text/html; charset=utf-8");
+      expect(reponse.headers.get("Cache-Control")).toBe("private, no-store");
+      const page = await reponse.text();
+      expect(page).toContain('name="viewport"');
+      expect(page).toContain(m);
+      expect(page).not.toContain("<script");
+    },
+  );
 });

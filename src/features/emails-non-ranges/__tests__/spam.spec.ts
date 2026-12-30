@@ -31,9 +31,12 @@ describe("Spam : clients, prospects, partenaires et presse", () => {
     expect(garde(x)).toBe(false),
   );
 
-  it("mesure : ce que la règle ne sait pas distinguer, et ce qu'elle manque", () => {
-    expect(gardes(DEMARCHAGES)).toEqual(DEMARCHAGES.slice(0, 5).map((x) => x.subject));
-    expect(gardes(PERSONNES_SANS_MOT_RECONNU)).toEqual([]);
+  it.each(PERSONNES_SANS_MOT_RECONNU)("sans mot reconnu, visible aussi : $subject", (x) =>
+    expect(garde(x)).toBe(true),
+  );
+
+  it("mesure : les démarchages sans marque de publicité sont inscrits eux aussi", () => {
+    expect(gardes(DEMARCHAGES)).toEqual(DEMARCHAGES.map((x) => x.subject));
   });
 
   it("une réponse, une candidature, une demande réservée : la règle des publicités ne s'applique pas", () => {
