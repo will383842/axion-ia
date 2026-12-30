@@ -240,10 +240,12 @@ export function GrilleEvaluationPdf({
             <View style={{ marginBottom: 8 }}>
               <Ligne entete cellules={["Compétence", "Note /3", "Observations"]} />
               {data.competences.map((comp, i) => (
-                <Ligne
-                  key={i}
-                  cellules={[comp.libelle, noteToText(comp.note), comp.observations ?? ""]}
-                />
+                // La ligne passe entière à la page suivante, note comprise.
+                <View key={i} wrap={false}>
+                  <Ligne
+                    cellules={[comp.libelle, noteToText(comp.note), comp.observations ?? ""]}
+                  />
+                </View>
               ))}
             </View>
             <V3.Carte teinte="safran">
