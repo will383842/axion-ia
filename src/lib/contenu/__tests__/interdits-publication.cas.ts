@@ -56,6 +56,16 @@ export const CAS_BLOQUANTS: ReadonlyArray<readonly [CodeInterdit, string]> = [
   ["promesse-garantie", "Des gains garantis chaque trimestre."],
   ["promesse-garantie", "Satisfait ou remboursé, sans discussion."],
   ["faites-le-vous-meme", "Faites-le vous-même en trois étapes."],
+  ["faites-le-vous-meme", "Faites-le vous-mêmes avec vos équipes."],
+  ["faites-le-vous-meme", "Faites-le seul, sans aide extérieure."],
+  ["faites-le-vous-meme", "Faites-le seule en une soirée."],
+  ["faites-le-vous-meme", "Faites-le seuls, à votre rythme."],
+  ["faites-le-vous-meme", "Faites-le seules si vous préférez."],
+  ["faites-le-vous-meme", "Faites le vous même dès lundi."],
+  ["faites-le-vous-meme", "Faites-le-vous-même."],
+  ["faites-le-vous-meme", "faites-le vous-memes."],
+  ["faites-le-vous-meme", "Vous pouvez faire vous-même ce réglage."],
+  ["faites-le-vous-meme", "Apprenez à faire soi-même."],
   ["faites-le-vous-meme", "Une approche do it yourself pour tous."],
   ["etiquette-tpe-pme", "Un guide pour les TPE/PME qui débutent."],
   ["etiquette-tpe-pme", "Des offres pensées pour les TPE / PME."],
@@ -181,6 +191,9 @@ export const CAS_NON_ATTRAPES: ReadonlyArray<string> = [
 
 /** Phrases saines qui doivent passer (liste minimale du plan, section 4.3 et plus). */
 export const CAS_SAINS: ReadonlyArray<string> = [
+  "Faites-le seulement si vous tenez vos chiffres à jour.",
+  "Faites le seulement après avoir relu le devis.",
+  "Faites-le seulement avec des données anonymisées.",
   "Source : Baromètre France Num 2026 : quatre TPE-PME sur dix utilisent désormais l'IA.",
   "Source : https://www.exemple.fr/barometre-2026-quatre-tpe-pme-sur-dix-utilisent-l-ia",
   "garantir la conformité RGPD de vos données",

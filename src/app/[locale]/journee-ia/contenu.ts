@@ -44,7 +44,7 @@ export const LIBELLE_CTA = "Réserver un appel";
 export const TITRE = "Journée IA : gains chiffrés, dans vos locaux · Axion-IA.com";
 
 /** Description de la page, de l'aperçu social et de `WebPage.description` (décision 19). */
-export const DESCRIPTION_META = `Une journée dans vos locaux pour voir ce que l’IA change chez vous, service par service. Gains chiffrés dans un rapport. {{PRIX}}.`;
+export const DESCRIPTION_META = `Une journée dans vos locaux pour voir où votre entreprise peut gagner plus. Gains chiffrés dans un rapport. {{PRIX}}.`;
 
 /** Texte alternatif de l'image d'aperçu (Open Graph et Twitter). */
 export const OG_IMAGE_ALT =
@@ -73,7 +73,7 @@ export const CONTENU = {
         attestation: true,
       },
       {
-        valeur: "3 à 5 priorités",
+        valeur: "Vos priorités",
         legende: "chiffrées dans le rapport détaillé",
       },
       {
@@ -85,8 +85,7 @@ export const CONTENU = {
     ],
     carteDesGains: {
       titre: "Votre entreprise, cartographiée",
-      sousTitre:
-        "Un exemple, pas le vôtre\u202f: vos chiffres sont relevés sur place avec vous, service par service.",
+      sousTitre: "Un exemple, pas le vôtre\u202f: vos chiffres sont relevés sur place avec vous.",
       lignes: [
         {
           libelle: "Veille concurrentielle",
@@ -174,7 +173,7 @@ export const CONTENU = {
         jalons: [
           {
             moment: "De 2 à 4\u00a0h",
-            texte: "La cartographie, service par service, selon la structuration de l’entreprise",
+            texte: "La vue d’ensemble, puis l’essentiel, selon la structuration de l’entreprise",
           },
         ],
       },
@@ -188,7 +187,7 @@ export const CONTENU = {
           { moment: "17\u00a0h 30", texte: "Fin de la journée\u202f: le point final avec vous" },
           {
             moment: "Ensuite",
-            texte: "Le rapport détaillé, avec vos 3 à 5 priorités",
+            texte: "Le rapport détaillé, avec vos priorités",
           },
         ],
       },
@@ -205,10 +204,13 @@ export const CONTENU = {
         texte: "Chaque participant repart avec une attestation de formation nominative et datée.",
         vedette: true,
       },
-      { icone: "audit", titre: "La carte de vos services\u202f: où partent vos heures" },
+      {
+        icone: "audit",
+        titre: "La vue d’ensemble de votre entreprise\u202f: où partent vos heures",
+      },
       {
         icone: "calcul",
-        titre: "Vos 3 à 5 plus gros gains, repérés et classés par priorité pendant la journée",
+        titre: "Vos plus gros gains, repérés et classés par priorité pendant la journée",
       },
       { icone: "formation", titre: "Formation sur vos tâches" },
       { icone: "regles", titre: "Vos règles d’usage de l’IA" },
@@ -322,7 +324,7 @@ export const CONTENU = {
       id: "faq-temps",
       question: "Combien de temps cela prend-il à nos équipes\u202f?",
       reponse:
-        "Le matin, de 2 à 4\u00a0h selon la structuration de l’entreprise (les horaires et la date sont fixés avec vous), chaque service nous reçoit à son tour, puis le total et les 3 à 5 tâches prioritaires sont validés avec vous. L’après-midi, de 13\u00a0h 30 à 17\u00a0h 30, les personnes formées travaillent 4 heures sur leurs propres tâches.",
+        "Le matin, de 2 à 4\u00a0h selon la structuration de l’entreprise (les horaires et la date sont fixés avec vous), nous faisons le point avec vous et vos responsables de service, puis nous allons voir là où il y a le plus à gagner ; le total et les tâches prioritaires sont validés avec vous. L’après-midi, de 13\u00a0h 30 à 17\u00a0h 30, les personnes formées travaillent 4 heures sur leurs propres tâches.",
     },
     {
       id: "faq-rapport",
@@ -382,7 +384,7 @@ export const CONTENU = {
       liens: [{ href: "/implantations", libelle: "Voir où nous intervenons" }],
       question: "Où intervenez-vous\u202f?",
       reponse:
-        "Oui. La Journée IA se déroule dans vos locaux, partout en France, en français ou en anglais\u202f: l’audit du matin, service par service, puis la formation de l’après-midi sur vos propres tâches. La date est fixée avec vous pendant l’appel. Voir où nous intervenons.",
+        "Oui. La Journée IA se déroule dans vos locaux, partout en France, en français ou en anglais\u202f: l’audit du matin, puis la formation de l’après-midi sur vos propres tâches. La date est fixée avec vous pendant l’appel. Voir où nous intervenons.",
     },
   ],
   rendezVous: {

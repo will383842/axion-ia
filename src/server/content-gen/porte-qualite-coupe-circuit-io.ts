@@ -15,7 +15,10 @@ import {
 } from "@/server/content-gen/config-store";
 import { DRAPEAU_POINT_FINAL } from "@/server/content-gen/porte-qualite/point-final";
 import {
+  BORNES_PLAFOND_DEPART,
   CLE_PLAFOND_SECURITE,
+  configPlafondDepart,
+  plafondDepartValide,
   pasRelevementDepuisConfig,
   reglagePlafondDepuisConfig,
 } from "@/server/content-gen/porte-qualite";
@@ -288,6 +291,44 @@ export async function releverPlafondSecurite(
     acteur,
   );
   return { ok: true, plafond: resultat.plafondPropose };
+}
+
+/**
+ * Plafond de DÉPART choisi par le propriétaire (1 à 20 mises en ligne par jour). Au démarrage, aucun
+ * résultat Google n'existe : le relèvement par paliers est impossible. Rien n'est écrit tant qu'il
+ * n'enregistre pas. Coupe-circuit déclenché ou illisible : on peut baisser, jamais augmenter.
+ */
+export async function choisirPlafondDepart(
+  acteur: ActeurPorte,
+  choisi: number | null,
+): Promise<IssueActionCoupeCircuit> {
+  if (!plafondDepartValide(choisi)) {
+    const { min, max } = BORNES_PLAFOND_DEPART;
+    return {
+      ok: false,
+      raison: `Choisissez un nombre entier de ${min} à ${max}. Rien n’a changé.`,
+    };
+  }
+  const lecture = await chargerLecture();
+  if (lecture.plafondActuel === null) {
+    return { ok: false, raison: "Le réglage actuel est illisible. Rien n’a changé." };
+  }
+  if (choisi === lecture.plafondActuel) return { ok: true, plafond: choisi };
+  if (choisi > lecture.plafondActuel && (lecture.etat.etat !== "ok" || lecture.etat.valeur.actif)) {
+    return {
+      ok: false,
+      raison:
+        "Les mises en ligne sont en pause (coupe-circuit) ou leur état est inconnu : vous pouvez baisser ce nombre, pas l’augmenter.",
+    };
+  }
+  await persistContentGenConfig(
+    CLE_PLAFOND_SECURITE,
+    configPlafondDepart(lecture.plafondConfig, lecture.plafondActuel, choisi),
+    acteur.userId,
+    `Porte qualité — plafond de départ choisi dans la console : ${choisi} par jour`,
+    acteur,
+  );
+  return { ok: true, plafond: choisi };
 }
 
 /**

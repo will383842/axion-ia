@@ -25,6 +25,7 @@ interface PoliciesConfig {
   newsAutoPublish: boolean;
   publicationSansRelectureAutorisee?: boolean;
   publicationAutoBlog?: boolean;
+  publicationAutoChaine?: boolean;
   articlesMaxJourSousRelecture?: number;
 }
 
@@ -106,6 +107,7 @@ export function PoliciesV2({ cfg, volume, adminPrefix }: Props): React.ReactElem
       newsAutoPublish: formData.get("newsAutoPublish") === "on",
       publicationSansRelectureAutorisee: formData.get("publicationSansRelectureAutorisee") === "on",
       publicationAutoBlog: formData.get("publicationAutoBlog") === "on",
+      publicationAutoChaine: formData.get("publicationAutoChaine") === "on",
       ...(sousRelecture === undefined ? {} : { articlesMaxJourSousRelecture: sousRelecture }),
     });
   }
@@ -212,10 +214,28 @@ export function PoliciesV2({ cfg, volume, adminPrefix }: Props): React.ReactElem
                 name="publicationAutoBlog"
                 defaultChecked={cfg.publicationAutoBlog === true}
               />{" "}
-              Publication automatique des articles du BLOG (éteinte par défaut). Un article du blog
-              qui passe le fond (marque, faits sourcés, interdits, prix) se publie sans relecture
-              humaine, à la cadence habituelle. Décoché : les articles du blog attendent une
-              relecture. Les réseaux sociaux et les e-mails ne sont pas concernés.
+              Contrôle de plus pour les articles du blog publiés automatiquement (éteint par
+              défaut). Cette case ne publie rien à elle seule. Pour qu’un article du blog parte sans
+              relecture, il faut cocher les deux cases « Autoriser la publication SANS relecture
+              humaine » et « Full auto-publish », plus bas. Celle-ci ajoute alors un dernier
+              contrôle avant la mise en ligne. Les réseaux sociaux et les e-mails ne sont pas
+              concernés.
+            </label>
+          </div>
+
+          <div className="admin-field">
+            <label className="admin-label">
+              <input
+                type="checkbox"
+                name="publicationAutoChaine"
+                defaultChecked={cfg.publicationAutoChaine === true}
+              />{" "}
+              Publier sans relecture les titres 2027 qui passent tous les contrôles (éteint par
+              défaut). Décoché : tous les titres écrits par la nouvelle chaîne attendent votre
+              relecture. Coché : seuls partent les articles sans défaut de fond, sans doute noté et
+              dont tous les contrôles ont pu être faits ; les autres restent à relire. Sans effet
+              tant que la case ci-dessous n’est pas cochée et que la publication automatique du plan
+              2027 n’est pas allumée sur le serveur.
             </label>
           </div>
 
@@ -228,8 +248,10 @@ export function PoliciesV2({ cfg, volume, adminPrefix }: Props): React.ReactElem
               />{" "}
               Autoriser la publication SANS relecture humaine (retour arrière). Décoché (par défaut)
               = tout contenu généré attend sa validation dans /review-queue, les deux cases
-              d’auto-publication ci-dessous n’ont alors aucun effet, et la génération est plafonnée
-              au nombre réglé ci-dessous (3 par jour par défaut).
+              d’auto-publication ci-dessous n’ont alors aucun effet, les articles approuvés
+              automatiquement et pas encore en ligne reviennent à relire (titres 2027 compris ; un
+              article approuvé par une personne part toujours), et la génération est plafonnée au
+              nombre réglé ci-dessous (3 par jour par défaut).
             </label>
           </div>
 

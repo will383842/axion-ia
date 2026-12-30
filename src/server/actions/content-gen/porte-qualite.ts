@@ -18,6 +18,7 @@ import {
 } from "@/server/content-gen/porte-qualite-io";
 import { lireVueCohortes } from "@/server/content-gen/porte-qualite-cohortes-io";
 import {
+  choisirPlafondDepart,
   enregistrerActionManuelle,
   lireVueCoupeCircuitIo,
   rearmerCoupeCircuit,
@@ -79,6 +80,19 @@ export async function releverPlafondSecuriteAction(formData: FormData): Promise<
       : null;
   const r = await releverPlafondSecurite(session, plafondAttendu).catch(() => null);
   if (r === null) redirect(versErreur("Le relèvement du plafond a échoué. Réessayez."));
+  if (!r.ok) redirect(versErreur(r.raison));
+  revalidatePath(retourPorte());
+  redirect(versSucces());
+}
+
+/** Plafond de départ des mises en ligne par jour, choisi par le propriétaire (1 à 20). */
+export async function choisirPlafondDepartAction(formData: FormData): Promise<void> {
+  const session = await requireSuperAdminWriteRateLimited("porte-qualite:plafond-depart");
+  const brut = formData.get("plafondDepart");
+  const choisi =
+    typeof brut === "string" && /^\d{1,3}$/.test(brut.trim()) ? Number(brut.trim()) : null;
+  const r = await choisirPlafondDepart(session, choisi).catch(() => null);
+  if (r === null) redirect(versErreur("L’enregistrement a échoué. Réessayez."));
   if (!r.ok) redirect(versErreur(r.raison));
   revalidatePath(retourPorte());
   redirect(versSucces());

@@ -5,6 +5,10 @@
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+// Dossier sans contrat : jugé sur Postgres (`effacement-et-copie-complets-postgres.spec.ts`).
+vi.mock("@/lib/rgpd-apporteur-sans-contrat", () => ({
+  viderIdentiteProfessionnelle: async () => {},
+}));
 vi.mock("server-only", () => ({}));
 
 const h = vi.hoisted(() => {

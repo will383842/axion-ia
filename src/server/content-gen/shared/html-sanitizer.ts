@@ -56,6 +56,7 @@ const ALLOWED_TAGS = [
   "li",
   // Tableaux (rares mais utiles en comparatifs)
   "table",
+  "caption",
   "thead",
   "tbody",
   "tr",

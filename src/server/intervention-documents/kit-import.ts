@@ -9,6 +9,9 @@
  * (intervention-documents-catalog.ts via getSlot) — jamais codés ici — pour ne
  * pas diverger de l'UI manuelle. La visibilité est RÉÉCRITE à chaque maj.
  *
+ * ANTIVIRUS, sous `CV_ANTIVIRUS_OUVERTURE` posée sur le worker : un fichier refusé écarte le
+ * document (listé dans les erreurs) ; sans réponse, il est importé et marqué.
+ *
  * GARDES anti-OOM / anti-zip-bomb : plafonds de taille (ZIP, fichier, total
  * décompressé) et de nombre d'entrées AVANT extraction — le worker tourne dans
  * un process partagé avec ~40 autres workers, une OOM les tuerait tous.
@@ -20,8 +23,12 @@ import { createHash } from "node:crypto";
 import JSZip from "jszip";
 import { prisma } from "@/lib/prisma";
 import { uploadToR2, getObjectBufferR2 } from "@/lib/r2-storage";
+import { DELAI_FLUX_MS, verifierAuDepot } from "@/server/careers/cv-storage";
+import { signalerAccepteSansControle } from "@/server/securite/alertes-fichiers";
 import { getSlot, type InterventionFamille } from "@/content/intervention-documents-catalog";
 import { classifyEntry, buildKitR2Key, isKnownTopFolder } from "./kit-mapping";
+
+const CIRCUIT_ANTIVIRUS = "kit d'intervention importé";
 
 const MIME: Record<string, string> = {
   docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
@@ -169,6 +176,20 @@ export async function importKitFromZip(
         continue;
       }
 
+      // Avant toute écriture. Variable absente : rien n'est analysé.
+      let sansControle = false;
+      if (process.env.CV_ANTIVIRUS_OUVERTURE === "true") {
+        const etats: string[] = [];
+        for (const buf of [pdfBuf, srcBuf]) {
+          if (buf) etats.push(await verifierAuDepot(buf, CIRCUIT_ANTIVIRUS, DELAI_FLUX_MS));
+        }
+        if (etats.includes("infecte")) {
+          summary.errors.push(`${b.slug}/${b.slot} : refusé par l'antivirus, document écarté`);
+          continue;
+        }
+        sansControle = etats.includes("muet");
+      }
+
       const isNew = !existing;
       let docId = existing?.id;
       if (!docId) {
@@ -216,7 +237,7 @@ export async function importKitFromZip(
 
       const prevCurrentId = existing?.currentVersionId ?? null;
       // Transaction : crée la version + archive l'ancienne courante + pointe la nouvelle.
-      await prisma.$transaction(async (tx) => {
+      const versionId = await prisma.$transaction(async (tx) => {
         const ver = await tx.interventionDocumentVersion.create({
           data: {
             documentId: docId!,
@@ -243,7 +264,14 @@ export async function importKitFromZip(
           where: { id: docId! },
           data: { currentVersionId: ver.id },
         });
+        return ver.id;
       });
+      if (sansControle) {
+        await signalerAccepteSansControle(CIRCUIT_ANTIVIRUS, {
+          type: "InterventionDocumentVersion",
+          id: versionId,
+        });
+      }
 
       if (isNew) {
         summary.created++;

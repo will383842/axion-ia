@@ -247,7 +247,7 @@
   "questions": [
     {
       "question": "Qu'est-ce que La Journée IA d'Axion-IA.com ?",
-      "reponse": "Une journée de travail dans l'entreprise : le matin, un spécialiste de l'équipe observe les tâches ; l'après-midi, les salariés apprennent à s'aider de l'IA. Son prix est public.",
+      "reponse": "Une journée de travail dans l'entreprise : le matin, l'audit cherche où elle peut gagner plus ; l'après-midi, les salariés apprennent à s'aider de l'IA. Son prix est public.",
       "sources": [
         {
           "type": "site",
@@ -301,7 +301,7 @@
     },
     {
       "question": "Une entreprise doit-elle déjà utiliser l'IA pour réserver La Journée IA ?",
-      "reponse": "Non, une gêne concrète dans le travail suffit pour commencer. La journée débute par un audit des tâches, puis les équipes sont formées à s'aider de l'IA.",
+      "reponse": "Non, une gêne concrète dans le travail suffit pour commencer. La journée débute par l'audit de l'entreprise, puis les équipes sont formées à s'aider de l'IA.",
       "sources": [
         {
           "type": "plan12A",

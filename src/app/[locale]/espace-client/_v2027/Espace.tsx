@@ -7,6 +7,7 @@ import {
   type ProchaineDate,
   type ProchaineEtape,
 } from "@/components/espace-client/v2027/Accueil";
+import { ASavoir } from "@/components/espace-client/v2027/ASavoir";
 import {
   Documents,
   PHRASE_LIEN_ENVOYE,
@@ -20,6 +21,7 @@ import type {
   DocumentClient,
   PageEspace,
 } from "@/components/espace-client/v2027/types";
+import { NOM_NON_RENSEIGNE } from "@/server/espace-client/acces/membre";
 import type { MembreConnecte } from "@/server/espace-client/acces/session";
 import {
   datesAVenir,
@@ -28,7 +30,6 @@ import {
 } from "@/server/espace-client/lecture/dates";
 import {
   documentsASigner,
-  documentsRemisAutrement,
   famillesVisibles,
   statutDePrestation,
   versDocumentClient,
@@ -103,7 +104,8 @@ const quitter = (
 /** Liste tronquée : le nombre à signer serait peut-être trop bas, donc aucune pastille. */
 export function cadreDe(membre: MembreConnecte, mesPieces?: MesPieces): CadreEspace {
   return {
-    personne: membre.personne,
+    // Libellé de la barre : sans nom, le bloc reste (il porte « Quitter »).
+    personne: membre.personne || NOM_NON_RENSEIGNE,
     entreprise: membre.entreprise,
     role: membre.role,
     liens,
@@ -121,13 +123,20 @@ export function Panne2027({
   reessayerHref,
 }: {
   membre: MembreConnecte | null;
-  courant: PageEspace;
+  courant?: PageEspace;
   reessayerHref: string;
 }) {
   const cadre: CadreEspace = membre
     ? cadreDe(membre)
     : { personne: "", entreprise: "", role: "lecteur", liens };
-  return <EcranErreur cadre={cadre} courant={courant} reessayerHref={reessayerHref} />;
+  return (
+    <EcranErreur cadre={cadre} {...(courant ? { courant } : {})} reessayerHref={reessayerHref} />
+  );
+}
+
+/** « À savoir » : texte fixe, dans le même châssis. */
+export function ASavoirEspace2027({ membre }: { membre: MembreConnecte }) {
+  return <ASavoir cadre={cadreDe(membre)} />;
 }
 
 /** Le programme est rangé avec les conventions, mais il ne se signe pas : il garde son propre picto. */
@@ -313,7 +322,7 @@ function etapesProuvees(p: PrestationLue, pieces: readonly PieceVue[]): EtapeFri
 
 export function PrestationEspace2027({
   membre,
-  maPrestation: { prestation, pieces, tronque },
+  maPrestation: { prestation, pieces, tronque, remisAutrement },
   mesPieces,
 }: {
   membre: MembreConnecte;
@@ -339,7 +348,7 @@ export function PrestationEspace2027({
       documentsFinaux={finaux.map(enDocument)}
       documents={pieces.filter((p) => !finaux.includes(p)).map(enDocument)}
       tronque={tronque}
-      remisAutrement={documentsRemisAutrement(membre.role, [prestation])}
+      remisAutrement={remisAutrement}
       restitutions={realisees.map((s) => ({
         cle: s.id,
         dates: plage(s.dateDebut, s.dateFin),

@@ -45,6 +45,7 @@ import {
 } from "@/server/equipe/demandes/copie-interne";
 import { alerterDemandeARattraper } from "@/features/apporteurs-reseau/alerte-telegram";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { cleDeComptage } from "@/lib/client-ip-core";
 import { verifyTurnstile } from "@/lib/turnstile";
 import { encryptPii } from "@/lib/pii-crypto";
 import { CLE_IDENTITE, identitePourDetails } from "@/server/contact/identite-contact";
@@ -238,9 +239,14 @@ export async function traiterContactUnifie(
   const equipe = options?.equipe;
   const ip = await getClientIp();
 
-  // 1. Rate-limit
-  const rl = await checkRateLimit(`unified-contact:${ip}`, { limit: 3, windowSec: 600 });
-  if (!rl.allowed) {
+  // 1. Anti-martèlement : compteur de TENTATIVES, large. Il borne le coût d'un flot ; la limite
+  // d'envois, plus bas, n'est consommée que par une demande complète.
+  const connexion = cleDeComptage(ip);
+  const essais = await checkRateLimit(`unified-contact:essai:${connexion}`, {
+    limit: 30,
+    windowSec: 600,
+  });
+  if (!essais.allowed) {
     return { ok: false, error: "Trop de tentatives. Réessayez plus tard." };
   }
 
@@ -317,6 +323,20 @@ export async function traiterContactUnifie(
       champ: "telephone",
     };
   }
+  // Limite d'ENVOIS. Vérifié : par adresse exacte et large, plusieurs personnes d'une même
+  // entreprise ne se gênent pas. Non vérifié : par connexion et serrée.
+  const envois = await checkRateLimit(
+    turnstilePassed ? `unified-contact:${ip}` : `unified-contact:non-verifie:${connexion}`,
+    { limit: turnstilePassed ? 12 : 3, windowSec: 600 },
+  );
+  if (!envois.allowed) {
+    return {
+      ok: false,
+      error:
+        "Plusieurs demandes viennent d'être envoyées depuis cette connexion. Réessayez dans quelques minutes, ou écrivez à contact@axion-ia.com.",
+    };
+  }
+
   const data = parsed.data;
   // `contactName` reste « Prénom Nom » (plus de trente consommateurs le lisent) ;
   // prénom et nom de famille vont, chiffrés, dans `details.identite`.

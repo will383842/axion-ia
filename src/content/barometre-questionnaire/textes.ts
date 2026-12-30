@@ -94,8 +94,6 @@ export const FORMULAIRE = {
   caseManquante: "Cochez la case pour envoyer vos réponses.",
   champsManquants:
     "Merci de répondre à toutes les questions obligatoires (marquées d'un astérisque).",
-  antiRobotBloque: "La vérification anti-robot n'a pas pu se charger. Rien n'a été envoyé.",
-  antiRobotEnCours: "La vérification anti-robot est en cours. Réessayez dans un instant.",
   echec: "Une erreur est survenue. Rien n'a été enregistré.",
   dejaEnvoye: "Vous avez déjà envoyé vos réponses depuis ce navigateur. Merci !",
   confirmation: "Merci, vos réponses sont enregistrées.",

@@ -12,6 +12,7 @@
 
 import { revalidatePath } from "next/cache";
 import { revalidateAndPurge } from "@/server/cache/revalidate-and-purge";
+import { prisma } from "@/lib/prisma";
 import { buildArticlePath } from "@/server/content-gen/indexing/url-builder";
 
 export function cheminsArticleRetire(input: {
@@ -42,5 +43,41 @@ export async function purgerArticleRetire(
     await revalidateAndPurge(cheminsArticleRetire(input), (c) => revalidatePath(c), contexte);
   } catch (err) {
     console.warn(`[article-purge] ${contexte} — purge échouée pour ${input.slug} :`, err);
+  }
+}
+
+/** Adresses des questions de FAQ publiées tirées d'un article. Panne : aucune, sans lever. */
+export async function adressesFaqDeLArticle(articleId: string): Promise<string[]> {
+  try {
+    const lignes = await prisma.fAQ.findMany({
+      where: { parentArticleId: articleId, status: "published" },
+      select: { slug: true },
+    });
+    return lignes.map((l) => `/fr/faq/${l.slug}`);
+  } catch (err) {
+    console.warn(`[article-purge] questions de FAQ illisibles pour ${articleId} :`, err);
+    return [];
+  }
+}
+
+/**
+ * Rafraîchit la FAQ publique après le retrait ou la remise en ligne d'un article : les lectures
+ * publiques suivent l'état de l'article (`faq-article-en-ligne`), les pages en cache non. Au mieux.
+ */
+export async function rafraichirFaqDeLArticle(
+  articleId: string,
+  contexte: string,
+  adresses?: ReadonlyArray<string>,
+): Promise<void> {
+  const pages = adresses ?? (await adressesFaqDeLArticle(articleId));
+  if (pages.length === 0) return;
+  try {
+    await revalidateAndPurge(
+      ["/fr/faq", "/fr/faq/par-thematique", "/fr/faq/par-thematique/general", ...pages],
+      (c) => revalidatePath(c),
+      `${contexte}-faq`,
+    );
+  } catch (err) {
+    console.warn(`[article-purge] ${contexte} : FAQ non rafraîchie pour ${articleId} :`, err);
   }
 }

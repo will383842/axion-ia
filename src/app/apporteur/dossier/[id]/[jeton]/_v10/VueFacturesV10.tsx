@@ -190,7 +190,7 @@ export function VueFacturesV10({
   montants,
   maintenant = new Date(),
 }: {
-  dossier: { id: string; prenom: string };
+  dossier: { id: string; prenom: string; signeParSocieteAt?: Date | null };
   contexte: ContexteEspace;
   vue: EspaceCommissionsVue;
   releves: readonly ReleveDeLEspace[];
@@ -207,6 +207,7 @@ export function VueFacturesV10({
       id={dossier.id}
       {...(contexte.mode === "apporteur" ? { jeton: contexte.jeton } : {})}
       prenom={dossier.prenom}
+      signeLe={dossier.signeParSocieteAt}
       titre={T.titre}
       contexte={contexte}
       bandeau={{ decor: <Contrat className="sb-decor sb-decor-bandeau" /> }}

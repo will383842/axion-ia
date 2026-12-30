@@ -585,6 +585,10 @@ function formatBody(event: NotificationEvent): string {
         p.city ? formatKV("Ville", p.city) : null,
         p.serviceLine ? formatKV("Service", p.serviceLine) : null,
         formatKV("Photo", p.hasPhoto ? "jointe ✅" : "aucune"),
+        p.antispamNonVerifie ? formatKV("Anti-spam", "non vérifié") : null,
+        p.autresEnAttente
+          ? formatKV("Attention", "d'autres envois attendent en console, sans alerte")
+          : null,
         formatKV("Modérer en console", lienConsole(`avis/${p.reviewId}`)),
       ]
         .filter((v): v is string => v !== null)
@@ -620,6 +624,10 @@ function formatBody(event: NotificationEvent): string {
         formatKV("Dirigeant", prenomEtInitialeDepuisNomComplet(p.leaderName)),
         formatKV("Ville du tournage", p.city),
         p.source ? formatKV("Source", p.source) : null,
+        p.antispamNonVerifie ? formatKV("Anti-spam", "non vérifié") : null,
+        p.autresEnAttente
+          ? formatKV("Attention", "d'autres envois attendent en console, sans alerte")
+          : null,
         formatKV("Voir en console", lienConsole(`podcast/${p.requestId}`)),
       ]
         .filter((v): v is string => v !== null)

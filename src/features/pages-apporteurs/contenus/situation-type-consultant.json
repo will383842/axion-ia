@@ -191,6 +191,28 @@
           }
         ]
       }
+    },
+    {
+      "id": "officiel",
+      "intertitre": "Comment vérifier si votre métier de conseil est réglementé ?",
+      "accent": "réglementé",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "sites-officiels",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "sites": [
+          {
+            "nom": "Les activités réglementées",
+            "adresse": "https://entreprendre.service-public.gouv.fr/vosdroits/F35897",
+            "texte": "Certains conseils demandent un titre ou une inscription : cette fiche aide à le savoir."
+          }
+        ]
+      }
     }
   ],
   "vitrine": {
@@ -205,6 +227,10 @@
     "accent": "donner au client",
     "connaissances": "Au déjeuner qui suit un comité de pilotage, la présidente demande à qui s'adresser. Sortez un flyer de votre sacoche, en toute transparence.",
     "visites": "Quand une mission s'achève, prenez une journée pour visiter des entreprises du même secteur. Votre expérience donne du poids au flyer."
+  },
+  "flyersMetier": {
+    "choix": ["audit"],
+    "accroche": "Si la présidente demande d'abord un état des lieux de ses services, remettez aussi ce flyer sur l'audit."
   },
   "questionsIntertitre": "Quels doutes une consultante peut-elle avoir ?",
   "questions": [

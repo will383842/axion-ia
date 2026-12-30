@@ -15,6 +15,7 @@ export function VuePageLienCompteV10({
   fin4,
   children,
   reessayer,
+  aide,
 }: {
   titre: string;
   ligne?: string;
@@ -23,6 +24,8 @@ export function VuePageLienCompteV10({
   children?: ReactNode;
   /** Panne : l'adresse à rouvrir. */
   reessayer?: string;
+  /** Une ligne sous le bouton. */
+  aide?: string;
 }) {
   return (
     <Coquille>
@@ -42,6 +45,7 @@ export function VuePageLienCompteV10({
             ) : null}
           </BlocTete>
           {children ? <Bloc>{children}</Bloc> : null}
+          {aide ? <p>{aide}</p> : null}
           {reessayer ? (
             <BoutonPrincipal href={reessayer}>{TEXTES_COMMUNS.reessayer}</BoutonPrincipal>
           ) : null}

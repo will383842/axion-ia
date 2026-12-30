@@ -94,6 +94,11 @@ describe("« À traiter » au nouveau dessin", () => {
     expect(html).not.toContain("/collaborateurs/");
   });
 
+  it("cartes en retard : le titre est toujours sous le nombre, court ou long", () => {
+    const html = rendre({ ajouts: [ajout("pieces-a-juger", 2, ilYA(5))] });
+    expect(html).toMatch(/<p class="[^"]*\bflex-col\b[^"]*"><span class="grand /);
+  });
+
   it("passage quotidien en erreur : un message en tête, sans lien", () => {
     const html = rendre({ compteurs: compteurs({ "passage-quotidien-en-erreur": 1 }) });
     expect(html).toContain("Passage quotidien en erreur");

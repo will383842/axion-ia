@@ -24,6 +24,7 @@ import {
 import { AdminBadge, AdminCard, AdminPageHeader, AdminTable } from "@/components/admin/ui";
 import type { AdminTableColumn } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
+import { MESSAGE_REGISTRE_PRIME } from "@/features/apporteurs-reseau/message-registre-prime";
 import { emailPrimeValideeActif } from "@/features/apporteurs-reseau/interrupteur-email-prime-validee";
 import { consoleDessinActif } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-dessin";
 import { accordsDuChallenge } from "@/features/apporteurs-reseau/accord-facture-prime";
@@ -41,6 +42,7 @@ import {
   reprendrePrimePourFraudeAction,
   retablirPrimeAction,
   retirerCorrectionAction,
+  validerPrime,
   validerPrimeAction,
 } from "@/features/apporteurs-reseau/actions-primes-console";
 import { precisionDeCooptation } from "@/features/apporteurs-reseau/precision-cooptation";
@@ -154,7 +156,7 @@ const MESSAGES_ERREUR: Readonly<Record<string, string>> = {
   contrat_primes: CONTRAT_SANS_PRIMES,
   contrat_illisible: MESSAGE_CONTRAT_ILLISIBLE,
   avenant_refuse: MESSAGE_CHALLENGE_FERME,
-  registre: "L'entreprise n'est pas active au registre public.",
+  registre: MESSAGE_REGISTRE_PRIME,
   sous_seuil: "Le recompte est repassé sous le seuil : la prime n'est plus due.",
   compte_baisse:
     "Le compte a baissé pendant la validation (encaissement rejeté) : rien n'a été versé. Relancez le constat, puis validez de nouveau si la prime reste due.",
@@ -769,6 +771,29 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
         )
       : new Set<string>();
 
+  // Ce qu'un clic verserait aujourd'hui, lu par la validation elle-même, sans rien écrire.
+  const verifiables = new Map<string, number>();
+  if (peutDecider && paliers) {
+    for (const l of lignes) {
+      if (l.statut !== "a_valider" || l.niveau === null || l.montantCents === null) continue;
+      // Une lecture en échec ne dit rien : la page et ses boutons restent, le clic revérifie tout.
+      try {
+        const r = await validerPrime(l.id, true, "", undefined, undefined, true);
+        if (r.ok && r.verifiableHtCents !== undefined && r.verifiableHtCents < l.montantCents)
+          verifiables.set(l.id, r.verifiableHtCents);
+      } catch {
+        // Rien à afficher pour cette ligne.
+      }
+    }
+  }
+  const phraseVerifiable = (id: string): string | null => {
+    const v = verifiables.get(id);
+    if (v === undefined) return null;
+    return v === 0
+      ? "Rien n'est vérifiable aujourd'hui (rapport, délai ou contrôle en attente)."
+      : `${montantEnLettres(v)} HT vérifiables aujourd'hui : un clic ne verse que cette somme.`;
+  };
+
   // Les gestes d'une prime : les mêmes formulaires dans les deux dessins.
   const gestesDe = (l: LignePrime) => {
     const decisions =
@@ -809,6 +834,11 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
             {l.ferme || l.contratIllisible ? (
               <p id={`ferme-${l.id}`} className="text-left text-[length:var(--text-admin-sm)]">
                 {l.ferme ? MESSAGE_CHALLENGE_FERME : MESSAGE_CONTRAT_ILLISIBLE}
+              </p>
+            ) : null}
+            {!consoleDessinActif() && phraseVerifiable(l.id) ? (
+              <p className="text-left text-[length:var(--text-admin-sm)] font-semibold">
+                {phraseVerifiable(l.id)}
               </p>
             ) : null}
             <BoutonEnvoi
@@ -1082,6 +1112,7 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
             />
           ) : null,
           gestes: peutDecider ? gestesDe(l) : null,
+          verifiable: phraseVerifiable(l.id),
           ouvert: sp.prime === l.id,
         }))}
       />
