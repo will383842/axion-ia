@@ -1,13 +1,13 @@
 {
   "slug": "client-rembourse-commission-apporteur-d-affaires",
-  "titre": "Apporteur d'affaires : quand la commission est-elle due ?",
-  "description": "Quand la commission d'un apporteur est-elle due chez Axion-IA.com : au paiement complet de la facture par le client, avec un décompte écrit.",
-  "h1": "Apporteur d'affaires : quand la commission est-elle due ?",
+  "titre": "Commission d'apporteur d'affaires : quand est-elle due ?",
+  "description": "Devis signé, acompte, solde, remboursement : à chaque étape, ce que devient la commission d'un apporteur d'affaires chez Axion-IA.com.",
+  "h1": "Client facturé, payé ou remboursé : quand la commission est-elle due ?",
   "h1Accent": "due",
   "accroche": "Des règles claires dès le départ, et l'esprit tranquille.",
-  "reponse": "La commission est due quand le client a payé toute sa facture. La société établit alors la facture à votre nom, et toutes les conditions sont écrites dans votre contrat.",
+  "reponse": "Chez Axion-IA.com, la commission d'un apporteur d'affaires est due une fois la facture du client entièrement payée. La société établit alors la facture de commission à votre nom, selon les conditions écrites dans votre contrat.",
   "fil": "Quand la commission est due",
-  "misAJour": "2026-12-29",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "pieces",
     "mots": ["Facture émise", "Facture payée", "Commission due"],
@@ -30,8 +30,39 @@
           }
         ],
         "paragraphes": [
-          "La commission est due quand le client a payé toute sa facture. Elle suit le prix finalement payé.",
+          "Un seul fait compte : l'encaissement complet du prix par Axion-IA.com. La commission suit ce prix finalement payé.",
           "Si ce prix change ensuite, l'article 4.5 du contrat, à lire avant de signer, dit ce que devient la commission."
+        ]
+      }
+    },
+    {
+      "id": "etapes-du-paiement",
+      "intertitre": "À chaque étape, la commission est-elle déjà due ?",
+      "accent": "chaque étape",
+      "fond": "peche",
+      "bloc": {
+        "type": "tableau",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Elle est acquise et due dès que la Société a encaissé l'intégralité"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Aucune part de commission n'est due au titre d'un paiement partiel"
+          }
+        ],
+        "entetes": ["Où en est le client", "Et votre commission"],
+        "lignes": [
+          ["Il a signé le devis", "Pas encore due : la signature fixe la base du calcul."],
+          ["Il a réglé un acompte", "Pas encore due : le solde reste attendu."],
+          [
+            "Il a tout payé, le travail continue",
+            "Due : le contrat n'attend pas la fin du travail."
+          ],
+          ["Il a tout payé, le travail est fini", "Due, au même titre."]
         ]
       }
     },
@@ -185,6 +216,14 @@
     {
       "type": "page",
       "slug": "facturer-une-commission-d-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "commission-fixe-ou-pourcentage-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "impot-sur-les-commissions-d-apporteur-d-affaires"
     }
   ],
   "appel": {
@@ -214,7 +253,7 @@
   "questions": [
     {
       "question": "Un devis accepté suffit-il pour être payé comme apporteur d'affaires ?",
-      "reponse": "Non, la commission est due quand le client a payé toute sa facture. La signature du devis fixe la base du calcul, et le paiement complet déclenche la somme.",
+      "reponse": "Non. La signature du devis fixe la base du calcul ; c'est le paiement complet de la facture, reçu par Axion-IA.com, qui rend la commission due.",
       "sources": [
         {
           "type": "site",
@@ -236,7 +275,7 @@
     },
     {
       "question": "Faut-il envoyer soi-même la facture de sa commission à Axion-IA.com ?",
-      "reponse": "Non, la société établit la facture à votre nom après le paiement du client. Vous la retrouvez dans votre dossier et vérifiez vos coordonnées bancaires.",
+      "reponse": "Non, Axion-IA.com établit la facture à votre nom après le paiement du client. Vous la retrouvez dans votre dossier et vérifiez vos coordonnées bancaires.",
       "sources": [
         {
           "type": "site",
@@ -251,7 +290,7 @@
     },
     {
       "question": "Le paiement d'un acompte rend-il la commission d'apporteur exigible ?",
-      "reponse": "La commission est due quand le client a payé toute sa facture, acompte et solde compris. Toutes les conditions sont écrites dans votre contrat.",
+      "reponse": "Pas à lui seul : Axion-IA.com attend le paiement de toute la facture, acompte et solde compris. La commission entière devient due à ce moment-là.",
       "sources": [
         {
           "type": "site",
@@ -261,8 +300,8 @@
       ]
     },
     {
-      "question": "Et si le client est remboursé ensuite ?",
-      "reponse": "Votre commission se calcule sur ce que le client a réellement payé au bout du compte. Le contrat explique ce calcul à l'article 4.5 ; lisez-le avant de vous engager.",
+      "question": "Que devient la commission d'un apporteur d'affaires si le client est remboursé ?",
+      "reponse": "Elle se calcule sur ce que le client a réellement payé à Axion-IA.com au bout du compte. Le contrat explique ce calcul à l'article 4.5 ; lisez-le avant de vous engager.",
       "sources": [
         {
           "type": "plan12A",
@@ -276,7 +315,7 @@
       ]
     },
     {
-      "question": "Une commande de mise en service compte-t-elle aussi pour la commission ?",
+      "question": "Une mise en service commandée après la Journée IA ouvre-t-elle aussi une commission ?",
       "reponse": "Oui, pendant la période où l'entreprise vous est rattachée. À titre indicatif, selon le contrat, les frais de mise en service payés ouvrent {{taux}} de leur montant hors taxes.",
       "sources": [
         {

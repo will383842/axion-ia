@@ -5,9 +5,9 @@
   "h1": "Quelles entreprises recherchent des apporteurs d'affaires ?",
   "h1Accent": "recherchent",
   "accroche": "Vous cherchez une équipe accueillante. La porte est ouverte.",
-  "reponse": "Pensez d'abord aux sociétés qui vendent à d'autres organisations une prestation décidée après une rencontre. Axion-IA.com en fait partie, partout en France.",
-  "fil": "Qui recherche des apporteurs",
-  "misAJour": "2026-12-29",
+  "reponse": "Cherchez parmi les sociétés qui vendent à d'autres entreprises une prestation décidée après une rencontre : logiciel, conseil, travaux ou formation, par exemple. Axion-IA.com en fait partie et cherche des apporteurs d'affaires partout en France.",
+  "fil": "Entreprises qui cherchent des apporteurs",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "immeubles",
     "mots": ["Offre", "Public", "Contrat", "Contact"],
@@ -380,7 +380,7 @@
     {
       "type": "site",
       "href": "/fr/devenir-commercial-ia",
-      "libelle": "La page d'entrée des apporteurs"
+      "libelle": "Devenir apporteur d'affaires chez Axion-IA.com"
     }
   ],
   "appel": {
