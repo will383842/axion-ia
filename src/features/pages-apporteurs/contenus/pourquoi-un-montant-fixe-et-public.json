@@ -1,13 +1,14 @@
 {
   "slug": "pourquoi-un-montant-fixe-et-public",
-  "titre": "Apporteur d'affaires : pourquoi un montant public ?",
+  "titre": "Commission d'apporteur d'affaires : pourquoi l'afficher ?",
   "description": "Pourquoi Axion-IA.com affiche la commission de La Journée IA avant tout échange, ce que ce chiffre public vaut face au contrat, et comment le vérifier.",
-  "h1": "Pourquoi un montant fixe et public pour les apporteurs ?",
+  "h1": "Pourquoi afficher un montant fixe et public aux apporteurs d'affaires ?",
   "h1Accent": "public",
-  "accroche": "Le même montant pour tous, écrit noir sur blanc.",
-  "reponse": "Parce qu'une personne qui hésite doit pouvoir juger l'offre avant de nous écrire. Le chiffre affiché reste indicatif : celui qui vous engage est écrit dans votre contrat, à lire avant de signer.",
-  "fil": "Un montant public",
-  "misAJour": "2026-12-29",
+  "accroche": "Un montant écrit noir sur blanc, avant le premier échange.",
+  "reponse": "Axion-IA.com affiche sa commission d'apporteur d'affaires pour que vous puissiez juger l'offre avant de nous écrire. Ce chiffre public reste indicatif : celui qui engage est écrit dans votre contrat, à lire avant de signer.",
+  "chapo": "Le montant de La Journée IA, la règle pour le reste, les points à vérifier : tout se lit ici, sans inscription.",
+  "fil": "Une commission affichée",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "affiche",
     "mots": ["Affiché ici", "Écrit au contrat"],
@@ -16,8 +17,8 @@
   "sections": [
     {
       "id": "avant",
-      "intertitre": "Que peut-on lire avant même de nous écrire ?",
-      "accent": "lire",
+      "intertitre": "Quelle commission peut-on lire avant de nous écrire ?",
+      "accent": "commission",
       "fond": "ivoire",
       "bloc": {
         "type": "paragraphes",
@@ -46,8 +47,8 @@
     },
     {
       "id": "raisons",
-      "intertitre": "Quelles raisons avons-nous de l'afficher ?",
-      "accent": "raisons",
+      "intertitre": "Pourquoi Axion-IA.com affiche-t-elle sa commission ?",
+      "accent": "affiche",
       "fond": "sable",
       "bloc": {
         "type": "coches",
@@ -217,8 +218,8 @@
         ],
         "exemples": [
           {
-            "titre": "Un cabinet d'expertise comptable",
-            "texte": "Ses associés connaissent beaucoup de dirigeants et veulent savoir à quoi s'en tenir avant d'en parler.",
+            "titre": "Une société d'équipement de bureau",
+            "texte": "Ses commerciaux visitent des dirigeants toute l'année. La gérante veut connaître la somme avant d'en parler à son équipe.",
             "taille": "pme",
             "dessin": "reunion"
           },
@@ -282,7 +283,7 @@
     },
     {
       "question": "La commission d'apporteur est-elle négociable d'une personne à l'autre ?",
-      "reponse": "La grille de votre contrat est celle qui s'applique à vous ; un écart avec la grille publiée vous est signalé, avec son motif, avant la signature.",
+      "reponse": "Chaque apporteur d'affaires suit la grille écrite dans son contrat. Si elle s'écarte de la grille publiée par Axion-IA.com, l'écart et son motif sont signalés avant la signature.",
       "sources": [
         {
           "type": "site",
@@ -293,7 +294,7 @@
     },
     {
       "question": "Le montant affiché sur le site d'Axion-IA.com engage-t-il la société ?",
-      "reponse": "Le chiffre public est indicatif : ce qui engage est la grille de votre contrat, qui ne change ensuite que par un avenant que vous acceptez.",
+      "reponse": "Non, le chiffre public est indicatif. Ce qui engage Axion-IA.com est la grille de votre contrat d'apporteur, qui ne change ensuite que par un avenant que vous acceptez.",
       "sources": [
         {
           "type": "site",

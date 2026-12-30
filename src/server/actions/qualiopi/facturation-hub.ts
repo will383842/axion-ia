@@ -89,7 +89,7 @@ import { htLigneCents, isRegimeTva, type RegimeTva } from "@/server/qualiopi/leg
 /** Formatage monétaire des centimes (relance : montants lus par le client). */
 const eur = (cents: number): string =>
   new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(cents / 100);
-const dateFr = (d: Date): string => d.toLocaleDateString("fr-FR");
+const dateFr = (d: Date): string => d.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" });
 
 const ActiviteSchema = z.enum(["formation", "un_a_un", "audit", "implementation", "site_web"]);
 

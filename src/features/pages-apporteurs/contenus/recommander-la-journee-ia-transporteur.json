@@ -1,13 +1,13 @@
 {
   "slug": "recommander-la-journee-ia-transporteur",
-  "titre": "Apporteur d'affaires : La Journée IA chez un transporteur",
-  "description": "Coût d'une tournée, attentes non facturées, réception au quai : trois exemples types pour recommander La Journée IA à un transporteur.",
+  "titre": "Apporteur d'affaires en transport : parler d'IA au dépôt",
+  "description": "Coût d'une tournée, attente non facturée, colis manquant au quai : quoi demander à un transporteur, un entrepôt ou un déménageur.",
   "h1": "Comment recommander La Journée IA à un transporteur ?",
   "h1Accent": "transporteur",
   "accroche": "Un café au dépôt, et la route s'éclaire.",
-  "reponse": "Interrogez l'exploitant sur ce qui lui coûte sans apparaître sur ses factures, comme l'attente à quai. S'il veut creuser, présentez-le à Axion-IA.com, qui se charge de tout détailler.",
-  "fil": "Auprès d'un transporteur",
-  "misAJour": "2026-12-29",
+  "reponse": "Interrogez l'exploitant sur ce qui lui coûte sans figurer sur ses factures, comme l'attente à quai ou le retour à vide. S'il veut creuser, l'apporteur d'affaires le présente à Axion-IA.com, avec son accord.",
+  "fil": "La Journée IA chez un transporteur",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "plateforme",
     "mots": ["Tournée", "Quai", "Facture"],
@@ -214,8 +214,8 @@
         "points": [
           "Les réponses sur le gazole et les tournées.",
           "Les précautions autour des données des chauffeurs.",
-          "Le déroulé, le prix et les conditions de la journée.",
-          "Le rendez-vous et la proposition écrite."
+          "Le prix affiché sur la page de La Journée IA.",
+          "Le choix de la date, selon les départs et les retours de camions."
         ]
       }
     },
@@ -244,8 +244,7 @@
     },
     {
       "id": "commission",
-      "intertitre": "Combien vaut une présentation qui aboutit ?",
-      "accent": "aboutit",
+      "intertitre": "Que touchez-vous quand un transporteur achète ?",
       "fond": "peche",
       "bloc": {
         "type": "formule",
@@ -312,6 +311,10 @@
       "slug": "devenir-apporteur-d-affaires-dans-l-ia"
     },
     {
+      "type": "page",
+      "slug": "recommander-la-journee-ia-grossiste"
+    },
+    {
       "type": "site",
       "href": "/fr/journee-ia",
       "libelle": "La page de La Journée IA"
@@ -354,7 +357,7 @@
     },
     {
       "question": "Un courtier en fret peut-il recommander La Journée IA aux transporteurs qu'il affrète ?",
-      "reponse": "Oui, avec leur accord. Signalez votre relation d'affaires à Axion-IA.com et présentez La Journée IA sans la rattacher à vos affrètements.",
+      "reponse": "Oui, un courtier en fret peut présenter les transporteurs qu'il affrète, avec leur accord. Il signale cette relation d'affaires à Axion-IA.com et ne rattache jamais La Journée IA à ses affrètements.",
       "sources": [
         {
           "type": "plan12A",
@@ -382,7 +385,7 @@
     },
     {
       "question": "Un ancien chauffeur ou exploitant peut-il devenir apporteur d'affaires ?",
-      "reponse": "Oui, avec un SIREN actif et sans frais d'entrée. Vos anciens contacts du métier sont un bon point de départ, si vos engagements passés le permettent.",
+      "reponse": "Oui, un ancien chauffeur ou exploitant peut signer le contrat d'apporteur avec un SIREN actif. Ses contacts du métier sont un bon point de départ, si ses engagements passés le permettent.",
       "sources": [
         {
           "type": "plan12A",
@@ -396,7 +399,7 @@
     },
     {
       "question": "La Journée IA peut-elle se tenir dans un entrepôt ?",
-      "reponse": "Elle a lieu dans les locaux du client : l'audit du matin porte sur les tâches réelles, et l'équipe est formée l'après-midi.",
+      "reponse": "Oui, La Journée IA a lieu dans les locaux du client, entrepôt compris. L'audit du matin porte sur les tâches réelles, comme la réception des marchandises, et l'équipe est formée l'après-midi.",
       "sources": [
         {
           "type": "plan12A",
@@ -406,7 +409,7 @@
     },
     {
       "question": "Faut-il connaître les logiciels de tournées pour présenter un transporteur ?",
-      "reponse": "Non. Il suffit d'avoir rencontré ou joint un responsable qui accepte d'être contacté. Axion-IA.com se charge de tout ce qui touche à l'offre.",
+      "reponse": "Non, l'apporteur d'affaires n'a aucun logiciel de tournées à connaître. Il a rencontré ou joint un responsable du transport qui accepte d'être contacté, et Axion-IA.com explique l'offre.",
       "sources": [
         {
           "type": "plan12A",

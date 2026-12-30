@@ -1,13 +1,13 @@
 {
   "slug": "recommander-la-journee-ia-cabinet-d-avocats",
-  "titre": "Apporteur d'affaires : La Journée IA en cabinet d'avocats",
-  "description": "Heures oubliées, pièces attendues, échéances : ouvrir la discussion avec un associé, en sachant que c'est le cabinet que vous présentez.",
+  "titre": "Parler d'IA à un cabinet d'avocats, secret respecté",
+  "description": "Heures oubliées, pièces attendues, échéances : comment un apporteur d'affaires présente La Journée IA à un associé, sans citer un seul client du cabinet.",
   "h1": "Comment présenter La Journée IA à un cabinet d'avocats ?",
   "h1Accent": "avocats",
   "accroche": "Votre tact ouvre des portes que d'autres ne voient pas.",
-  "reponse": "Vous présentez le cabinet à Axion-IA.com comme acheteur, sans transmettre le nom d'aucun de ses clients. Ouvrez le sujet par le temps qui échappe à la facture : chercher une pièce, réclamer un document, surveiller une date.",
-  "fil": "Auprès d'un cabinet d'avocats",
-  "misAJour": "2026-12-29",
+  "reponse": "Vous présentez le cabinet d'avocats à Axion-IA.com comme acheteur, sans nommer aucun de ses clients. Apporteur d'affaires, ouvrez le sujet par le temps jamais facturé : pièces à retrouver, dates à surveiller.",
+  "fil": "La Journée IA en cabinet d'avocats",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "cabinet",
     "mots": ["Dossiers", "Délais", "Honoraires", "Pièces"],
@@ -336,7 +336,7 @@
     },
     {
       "question": "Comment aborder l'intelligence artificielle avec un associé d'un cabinet d'avocats ?",
-      "reponse": "Partez du temps qui échappe à la facture : une pièce à retrouver, un document à réclamer, une date à surveiller. Puis proposez la présentation.",
+      "reponse": "Partez du temps jamais facturé : une pièce à retrouver, un document à réclamer, une date à surveiller. Demandez ensuite à l'associé s'il accepte d'être présenté à Axion-IA.com.",
       "sources": [
         {
           "type": "site",
@@ -357,7 +357,7 @@
     },
     {
       "question": "La Journée IA convient-elle à un avocat installé seul ?",
-      "reponse": "Oui, elle se tient à son cabinet et part de ses propres tâches de recherche, de facturation et d'accueil. L'avocat décide ensuite de la suite.",
+      "reponse": "Oui, La Journée IA d'Axion-IA.com se tient à son cabinet et part de ses propres tâches de recherche, de facturation et d'accueil. L'avocat choisit ensuite ce qu'il veut poursuivre.",
       "sources": [
         {
           "type": "site",
@@ -439,6 +439,10 @@
     {
       "type": "page",
       "slug": "recommander-la-journee-ia-cabinet-dentaire"
+    },
+    {
+      "type": "page",
+      "slug": "recommander-la-journee-ia-etude-notariale"
     },
     {
       "type": "site",

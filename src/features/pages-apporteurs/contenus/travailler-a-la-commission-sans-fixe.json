@@ -1,13 +1,14 @@
 {
   "slug": "travailler-a-la-commission-sans-fixe",
   "titre": "Apporteur d'affaires à la commission, sans fixe",
-  "description": "Le quotidien d'un indépendant payé à la commission : le rythme entre présentation et paiement, la liberté gardée et les règles du contrat.",
-  "h1": "Travailler à la commission, sans fixe : comment faire ?",
+  "description": "Le quotidien d'un apporteur d'affaires payé à la commission : le rythme entre présentation et paiement, la liberté gardée et les règles du contrat.",
+  "h1": "Travailler à la commission comme apporteur d'affaires : comment faire ?",
   "h1Accent": "commission",
-  "accroche": "Votre liberté d'abord, et chaque réussite se fête.",
-  "reponse": "En travaillant à votre rythme : votre commission naît quand le client présenté a payé toute sa facture. Entre-temps, vous gardez vos horaires, vos autres activités et le choix de vos contacts.",
-  "fil": "Sans fixe",
-  "misAJour": "2026-12-29",
+  "accroche": "Une activité libre d'apporteur d'affaires, pas un emploi.",
+  "reponse": "Un apporteur d'affaires d'Axion-IA.com avance à son rythme : sa commission naît quand le client présenté a payé toute sa facture. Entre-temps, il garde ses horaires, ses autres activités et le choix de ses contacts.",
+  "chapo": "Il s'agit d'une activité d'indépendant, pas d'une embauche ni d'un poste de vendeur. Vous présentez des entreprises, Axion-IA.com leur vend ses services.",
+  "fil": "Travailler à la commission, sans fixe",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "trajet",
     "mots": ["Présenter", "Attendre", "Facture payée", "Commission"],
@@ -205,7 +206,7 @@
         ],
         "exemples": [
           {
-            "titre": "Une société de nettoyage industriel",
+            "titre": "Une entreprise d'espaces verts",
             "texte": "La direction veut alléger ses plannings, mais tranche après sa période la plus chargée.",
             "taille": "pme",
             "dessin": "quai"
@@ -267,7 +268,7 @@
     },
     {
       "question": "Faut-il payer des frais d'inscription pour travailler à la commission ?",
-      "reponse": "Aucun ticket d'entrée ni cotisation au réseau : vous ne dépensez que pour vos propres déplacements, votre matériel et vos charges d'indépendant.",
+      "reponse": "Chez Axion-IA.com, aucun ticket d'entrée ni cotisation au réseau : vous ne dépensez que pour vos propres déplacements, votre matériel et vos charges d'indépendant.",
       "sources": [
         {
           "type": "site",
@@ -349,6 +350,19 @@
     {
       "type": "page",
       "slug": "combien-gagne-un-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "commercial-salarie-ou-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "offre-apporteur-d-affaires-independant"
+    },
+    {
+      "type": "site",
+      "href": "/fr/devenir-commercial-ia",
+      "libelle": "Apporteur d'affaires : l'activité en bref"
     }
   ],
   "appel": {

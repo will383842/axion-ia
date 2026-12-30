@@ -23,6 +23,7 @@ export function CorpsLandingApporteurs2027() {
       depuis={DEPUIS_PRINCIPALE}
       donnees={<JsonLd graphe={jsonLdLandingApporteurs2027()} />}
       fil={<FilAriane items={FIL} />}
+      identite
     />
   );
 }

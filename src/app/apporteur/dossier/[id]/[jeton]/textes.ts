@@ -37,6 +37,8 @@ export const TEXTES = {
   recherche: "Recherche…",
   trouve: "Trouvé",
   active: "active",
+  activiteDeclaree:
+    "Votre activité déclarée doit couvrir l'apport d'affaires. Sinon, ajoutez-la par une modification sur le guichet unique des entreprises (formalites.entreprises.gouv.fr).",
   sirenInvalide: "Ce numéro SIREN n'est pas valide : vérifiez les 9 chiffres.",
   siretInvalide: "Ce numéro SIRET n'est pas valide : vérifiez les 14 chiffres.",
   introuvable: "Entreprise introuvable dans le registre : indiquez-la ci-dessous.",
