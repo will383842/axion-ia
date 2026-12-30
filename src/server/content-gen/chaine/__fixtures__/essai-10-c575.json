@@ -1,0 +1,214 @@
+{
+  "article": {
+    "directAnswer": "Une petite série en usinage est rentable quand son prix couvre le coût réellement passé, pas le coût prévu au devis. Sur un petit lot, la programmation, la mise au point des premières pièces, le minimum du traiteur et l'administratif pèsent lourd. Comparez prévu et réalisé, pièce par pièce, avant de fixer vos prix.",
+    "bodyHtml": "<h2>Comment juger la rentabilité des petites séries en usinage ?</h2><p data-aeo=\"answer\">La rentabilité d'une petite série se juge sur le coût réalisé, pas sur le devis. Le devis dit ce que vous pensiez dépenser. Le coût réalisé dit ce que l'atelier a vraiment consommé. Sur un petit lot, l'écart entre les deux décide de votre marge.</p><p>Beaucoup d'ateliers chiffrent avec une formule propre et juste en apparence. Le problème vient d'ailleurs. Certaines lignes ne figurent jamais au devis. Elles existent pourtant à chaque commande, quelle que soit la quantité.</p><p>Sur une grande série, ces lignes se diluent. Sur une série de dix pièces, elles peuvent absorber toute la marge. Un lot qui semble bien vendu au moment du devis peut finir à perte une fois la pièce livrée.</p><p>Le bon réflexe tient en une question : pour cette commande précise, qu'est-ce qui est entré, qu'est-ce qui est sorti, qu'est-ce qui est resté ? C'est la seule façon de savoir si vos petites séries font gagner de l'argent à l'atelier, ou si elles en coûtent.</p><p>Le contexte rend la question plus présente. <!--apport:B-->Selon l'<a href=\"https://www.insee.fr/fr/statistiques/2107840\">Insee</a>, la production manufacturière a augmenté de 2,2 % en octobre 2026.<!--/apport--> Plus de production veut dire plus de commandes à chiffrer, et souvent plus de petits lots à arbitrer.</p><h2>Quels temps relever : réglage, cycle, contrôle ?</h2><p data-aeo=\"answer\">Il faut relever tous les temps d'une commande, pas seulement le réglage, le cycle et le contrôle. La programmation, la mise au point des premières pièces et le travail administratif comptent aussi. Ces trois postes disparaissent souvent du devis, alors qu'ils reviennent à chaque lot.</p><p>Le temps de réglage est le temps passé à préparer la machine avant la première pièce : montage des outils, du montage d'usinage, prise d'origine. Le temps de cycle est le temps d'usinage d'une pièce, une fois la machine lancée.</p><table><thead><tr><th>Temps à relever</th><th>Quand il tombe</th><th>Souvent oublié au devis ?</th></tr></thead><tbody><tr><td>Programmation</td><td>Une fois par référence, parfois à chaque reprise</td><td>Oui</td></tr><tr><td>Réglage machine</td><td>Une fois par lot</td><td>Non</td></tr><tr><td>Mise au point des premières pièces</td><td>Une fois par lot</td><td>Oui</td></tr><tr><td>Cycle d'usinage</td><td>À chaque pièce</td><td>Non</td></tr><tr><td>Contrôle</td><td>À chaque pièce ou par échantillon</td><td>Parfois</td></tr><tr><td>Sous-traitance (traitement thermique, surface)</td><td>Une fois par lot, avec un minimum facturé</td><td>Oui</td></tr><tr><td>Administratif : devis, commande, bon de livraison, facture</td><td>Une fois par commande</td><td>Oui</td></tr></tbody></table><p>La mise au point des premières pièces mérite une attention particulière. Les premières pièces sortent rarement bonnes du premier coup. Il faut mesurer, corriger, relancer. Ce temps est réel, mais personne ne l'inscrit sur le bon de travail.</p><p>Le traiteur est le sous-traitant qui fait le traitement thermique ou le traitement de surface. Il applique souvent un minimum de facturation par lot. Pour dix pièces, vous payez ce minimum en entier.</p><h2>Pourquoi séparer le temps machine et le temps opérateur ?</h2><p data-aeo=\"answer\">Le temps machine et le temps opérateur ne coûtent pas la même chose. Une machine peut tourner seule pendant qu'une personne règle un autre poste. À l'inverse, un réglage mobilise la personne et la machine en même temps. Les séparer donne un coût juste pour chaque lot.</p><p>Le site orgavision.fr rappelle cette distinction dans ses contenus sur l'organisation de la production. L'idée est simple. Chaque ressource a son propre taux horaire. On l'applique au temps où elle est vraiment occupée.</p><p>Sur une petite série, la part du temps opérateur grimpe. Le réglage, la mise au point et le contrôle des premières pièces demandent une présence constante. Le cycle d'usinage, lui, est court puisque les pièces sont peu nombreuses.</p><p>Si vous appliquez un seul taux horaire à tout, vous sous-estimez les petits lots. Vous surestimez au contraire les grandes séries où la machine tourne longtemps sans surveillance. Résultat : vos prix découragent les bonnes commandes et attirent celles qui coûtent.</p><h2>Comment amortir le temps de réglage sur la série ?</h2><p data-aeo=\"answer\">Le temps de réglage s'amortit en le divisant par le nombre de pièces du lot. Plus le lot est petit, plus chaque pièce porte une part lourde du réglage. Appliquez la même logique à la programmation, à la mise au point, au minimum du traiteur et à l'administratif.</p><p>La formule tient en trois lignes :</p><ul><li>coût par pièce = (coûts fixes du lot ÷ nombre de pièces) + coût variable par pièce ;</li><li>coûts fixes du lot = programmation + réglage + mise au point + minimum du traiteur + administratif de la commande ;</li><li>coût variable par pièce = cycle + contrôle + matière.</li></ul><p>L'erreur la plus fréquente vient d'un client qui a négocié un prix pour une grande série. Il commande ensuite une poignée de pièces et attend le même prix unitaire. Le prix négocié répartissait le réglage sur un grand nombre de pièces. Appliqué à un petit lot, il laisse presque tout le réglage à votre charge. Ce qui sort de votre trésorerie reste le même, mais ce qui rentre fond.</p><p>La parade se prépare en amont, dans vos documents commerciaux. Selon la <a href=\"https://www.entreprises.cci-paris-idf.fr/fiches-pratiques/les-conditions-generales-de-vente-entre-professionnels\">CCI Paris Ile-de-France</a> (2026), les conditions générales de vente sont le socle unique de la négociation commerciale. Elles servent de base aux barèmes de prix et aux réductions. Un barème par tranche de quantité y a donc toute sa place.</p><h2>Faut-il chiffrer la matière au poids de la pièce finie ?</h2><p data-aeo=\"answer\">Non, la matière se chiffre au poids acheté, pas au poids de la pièce finie. Vous payez le brut entier, copeaux compris. Le chiffrage doit partir de la barre, du lopin ou de la tôle achetés, puis intégrer le taux de chute.</p><p>Le taux de chute est la part de matière achetée qui ne finit pas dans la pièce livrée : copeaux, chutes de barre, surépaisseurs, pièces de réglage rebutées.</p><p>Sur les petites séries, deux effets s'ajoutent :</p><ul><li>les premières pièces de mise au point consomment de la matière qui ne sera jamais facturée ;</li><li>le fournisseur de matière impose souvent une longueur ou une quantité minimum, dont le reste dort en stock ou part en chute.</li></ul><p>Sur un lot de dix pièces, une seule pièce rebutée change déjà la part de matière portée par chaque pièce vendue. Sur un lot de cinquante, la même pièce rebutée se dilue. C'est la même logique que le réglage, appliquée à la matière.</p><h2>Combien coûte vraiment une pièce en lot de 10 ou de 50 ?</h2><p data-aeo=\"answer\">Une pièce en petit lot coûte nettement plus cher qu'en lot plus grand, une fois toutes les lignes comptées. L'écart vient des coûts fixes oubliés au devis. L'exemple ci-dessous compare le prévu et le réalisé, ligne par ligne, sur une même pièce.</p><!--apport:A--><p><strong>Exemple type, non tiré d'un client réel.</strong> Une même pièce tournée-fraisée, envoyée chez un traiteur, est commandée une fois en petit lot, une fois en lot plus grand. Le devis n'amortit que le réglage.</p><p>Hypothèses de calcul : taux horaire machine et opérateur réunis de 60 € de l'heure ; programmation 2 heures ; réglage 1,5 heure ; mise au point des premières pièces 1 heure ; administratif de la commande 1 heure, soit 60 € ; minimum de facturation du traiteur par lot 90 € ; cycle et contrôle 15 € par pièce ; matière achetée, chute comprise, 8 € par pièce ; coûts fixes réels du lot 5,5 heures × 60 € = 330 €, plus 90 € de traiteur, soit 420 € ; coûts fixes prévus au devis : réglage seul, soit 90 € ; lots comparés : 10 pièces et 50 pièces.</p><table><thead><tr><th>Ligne</th><th>Lot de 10 : prévu</th><th>Lot de 10 : réalisé</th><th>Lot de 50 : prévu</th><th>Lot de 50 : réalisé</th></tr></thead><tbody><tr><td>Réglage par pièce</td><td>9,00 €</td><td>9,00 €</td><td>1,80 €</td><td>1,80 €</td></tr><tr><td>Programmation par pièce</td><td>absent</td><td>12,00 €</td><td>absent</td><td>2,40 €</td></tr><tr><td>Mise au point par pièce</td><td>absent</td><td>6,00 €</td><td>absent</td><td>1,20 €</td></tr><tr><td>Minimum du traiteur par pièce</td><td>absent</td><td>9,00 €</td><td>absent</td><td>1,80 €</td></tr><tr><td>Administratif par pièce</td><td>absent</td><td>6,00 €</td><td>absent</td><td>1,20 €</td></tr><tr><td>Cycle, contrôle, matière</td><td>23,00 €</td><td>23,00 €</td><td>23,00 €</td><td>23,00 €</td></tr><tr><td><strong>Coût par pièce</strong></td><td><strong>32,00 €</strong></td><td><strong>65,00 €</strong></td><td><strong>24,80 €</strong></td><td><strong>31,40 €</strong></td></tr></tbody></table><p>Hypothèses de calcul (suite) : écart du lot de 10 : 65,00 € − 32,00 € = 33,00 € manquants par pièce ; écart du lot de 50 : 31,40 € − 24,80 € = 6,60 € manquants par pièce.</p><!--/apport--><p>La leçon ne porte pas sur un chiffre exact. Elle porte sur la méthode. Les mêmes lignes oubliées pèsent peu sur le grand lot et beaucoup sur le petit. Si ce petit lot part au prix négocié pour une grande série, l'écart se creuse encore. Votre marge sur petite série dépend de ce que vous mettez, ou non, dans le devis.</p><h2>Comment réutiliser les coûts réels de pièces similaires ?</h2><p data-aeo=\"answer\">Les coûts réels de pièces similaires se réutilisent en rangeant, pour chaque commande passée, le prévu et le réalisé côte à côte. Au devis suivant, vous partez d'une pièce proche déjà fabriquée. Le chiffrage repose alors sur des temps constatés, pas sur une estimation de mémoire.</p><p>Avant, le chiffreur ouvre une feuille de calcul, retrouve une pièce ressemblante de mémoire, et ajuste à l'œil. Les temps de mise au point et l'administratif restent oubliés. Après, chaque devis s'appuie sur un historique propre : temps pointés en atelier, factures du traiteur, matière consommée.</p><p>C'est là que l'IA devient un moyen utile. L'IA branchée sur vos outils, c'est-à-dire reliée à votre logiciel de gestion de production, à vos pointages et à vos factures fournisseurs, peut :</p><ul><li>retrouver les pièces les plus proches d'un nouveau plan ;</li><li>afficher, pour chacune, le prévu, le réalisé et l'écart ligne par ligne ;</li><li>proposer un prix par tranche de quantité, cohérent avec votre barème.</li></ul><p>Rien ne part chez le client sans l'accord de la personne qui chiffre. L'outil prépare, le chiffreur décide. Le but reste le même : des marges tenues sur chaque lot, petit ou grand. Pour aller plus loin sur ce suivi, voyez notre page sur <a href=\"/fr/implementation/par-fonction/donnees-pilotage\">les données et le pilotage</a>.</p><p>L'administratif par commande compte aussi dans ce suivi. <!--apport:C-->En France, l'obligation de facture électronique pour les PME, TPE et micro-entreprises, à compter du 1er septembre 2027 selon <a href=\"https://www.legifiscal.fr/reperes-fiscaux/facturation-electronique-calendrier-obligations.html\">LégiFiscal</a> (2026), change le coût administratif de chaque petite commande : autant revoir ce poste en même temps que vos devis.<!--/apport--></p><p>Axion-IA.com, entreprise française avec ses équipes, fondée par Williams Jullin, intervient dans les locaux des ateliers, partout en France, depuis son siège de Grenoble. Nous partons de vos comptes et de votre fonctionnement réel, puis nous formons, mettons en place et accompagnons le dirigeant. La Journée IA se tient dans vos locaux, partout en France ; en français ou en anglais ; audit de toute l'entreprise le matin, formation des équipes sur leurs tâches l'après-midi, rapport chiffré en heures et en euros. Pour estimer ce que ça vous rapporte, comparé à ce que ça coûte, consultez notre page <a href=\"/fr/roi\">sur le retour attendu</a>, ou notre page dédiée <a href=\"/fr/secteurs/industrie_logistique\">à l'industrie et à la logistique</a>. Le premier pas reste un échange avec une personne de l'équipe, en visio ou par téléphone, gratuit et sans engagement.</p>",
+    "faq": [
+      {
+        "question": "À combien ventiler les frais généraux ?",
+        "answer": "Les frais généraux sont les charges qui ne se rattachent à aucune pièce précise : loyer, chauffage, comptabilité, assurances. Il n'existe pas de taux universel. La méthode juste consiste à partir de vos comptes de l'année, à additionner ces charges, puis à les répartir sur les heures productives réellement vendues. Le résultat s'ajoute à votre taux horaire machine et opérateur. Revoyez ce calcul chaque année, avec votre expert-comptable, car il bouge avec votre activité."
+      },
+      {
+        "question": "Taux de marge et taux de marque, quelle différence ?",
+        "answer": "Les deux comparent la marge à une base différente. Le taux de marge rapporte la marge au coût de revient. Le taux de marque rapporte la marge au prix de vente hors taxes. Pour une même pièce, le taux de marge est donc toujours plus élevé que le taux de marque. Confondre les deux au moment du devis conduit à vendre moins cher que prévu."
+      },
+      {
+        "question": "Quel nombre de pièces correspond à une petite série ?",
+        "answer": "Aucun seuil officiel ne définit une petite série. Tout dépend de la pièce et de votre parc machine. Un bon repère pratique : une série est petite quand les coûts fixes du lot, réglage, programmation, mise au point, minimum du traiteur et administratif, pèsent plus que le temps de cycle dans le coût de chaque pièce."
+      },
+      {
+        "question": "Le petit lot est-il le nouveau grand lot ?",
+        "answer": "Beaucoup de donneurs d'ordre commandent plus souvent et en plus petites quantités, pour limiter leur stock. Pour l'atelier, ce n'est ni bon ni mauvais en soi. Un petit lot bien chiffré, avec ses coûts fixes répartis et un barème par quantité, peut être rentable. Un petit lot vendu au prix d'une grande série ne l'est presque jamais."
+      },
+      {
+        "question": "Le prix de revient doit-il inclure le transport ?",
+        "answer": "Oui, dès que le transport est à votre charge. Comptez les allers-retours chez le traiteur et la livraison au client. Sur un petit lot, ces frais restent souvent fixes, quelle que soit la quantité : ils se répartissent alors sur peu de pièces. Si le transport est à la charge du client, précisez-le clairement dans vos conditions générales de vente et sur le devis."
+      }
+    ],
+    "h1DansSortieBrute": false
+  },
+  "faits": [
+    {
+      "enonce": "Selon la page LégiFiscal (qui cite impots.gouv.fr et le BOFiP), les PME, TPE et micro-entreprises devront émettre leurs factures électroniques à compter du 1er septembre 2027.",
+      "valeur": "1er septembre 2027",
+      "extrait": "Les PME, TPE et micro-entreprises devront les émettre à compter du 1er septembre 2027.",
+      "url": "https://www.legifiscal.fr/reperes-fiscaux/facturation-electronique-calendrier-obligations.html",
+      "editeur": "LégiFiscal",
+      "datePublication": "2026-12-10",
+      "confiance": "moyenne",
+      "texteReference": false
+    },
+    {
+      "enonce": "Les conditions générales de vente constituent le socle unique de la négociation commerciale. Elles servent de base aux barèmes de prix et aux réductions communiqués à l'acheteur.",
+      "valeur": null,
+      "extrait": "Elles constituent le socle unique de la négociation commerciale.",
+      "url": "https://www.entreprises.cci-paris-idf.fr/fiches-pratiques/les-conditions-generales-de-vente-entre-professionnels",
+      "editeur": "CCI Paris Ile-de-France",
+      "datePublication": "2026-06-25",
+      "confiance": "moyenne",
+      "texteReference": false
+    },
+    {
+      "enonce": "Selon l'Insee, la production manufacturière a augmenté fortement en octobre 2026, de 2,2 %.",
+      "valeur": "+2,2 %",
+      "extrait": "En octobre 2026, la production manufacturière augmente fortement (+2,2 %)",
+      "url": "https://www.insee.fr/fr/statistiques/2107840",
+      "editeur": "Insee",
+      "datePublication": "2026-12-17",
+      "confiance": "haute",
+      "texteReference": false
+    }
+  ],
+  "structure": {
+    "h1": "Les petites séries en usinage sont-elles vraiment rentables ?",
+    "planHn": [
+      {
+        "type": "informatif",
+        "intitule": "Comment juger la rentabilité des petites séries en usinage ?"
+      },
+      {
+        "type": "etape",
+        "intitule": "Quels temps relever : réglage, cycle, contrôle ?"
+      },
+      {
+        "type": "etape",
+        "intitule": "Pourquoi séparer le temps machine et le temps opérateur ?"
+      },
+      {
+        "type": "etape",
+        "intitule": "Comment amortir le temps de réglage sur la série ?"
+      },
+      {
+        "type": "etape",
+        "intitule": "Faut-il chiffrer la matière au poids de la pièce finie ?"
+      },
+      {
+        "type": "informatif",
+        "intitule": "Combien coûte vraiment une pièce en lot de 10 ou de 50 ?"
+      },
+      {
+        "type": "informatif",
+        "intitule": "Comment réutiliser les coûts réels de pièces similaires ?"
+      }
+    ],
+    "liensInternes": [
+      "/fr/implementation/par-fonction/donnees-pilotage",
+      "/fr/roi",
+      "/fr/secteurs/industrie_logistique"
+    ],
+    "fourchetteMots": {
+      "min": 1950,
+      "max": 2200
+    },
+    "faqPrevue": [4, 5, 10, 11, 12],
+    "gabaritCible": "analyse"
+  },
+  "brief": {
+    "motCle": "rentabilité petites séries usinage",
+    "questions": [
+      {
+        "question": "Les petites séries en usinage sont-elles vraiment rentables ?"
+      },
+      {
+        "question": "Comment amortir le temps de réglage ?"
+      },
+      {
+        "question": "Pourquoi séparer le temps machine et le temps opérateur ?"
+      },
+      {
+        "question": "Faut-il chiffrer la matière au poids de la pièce finie ?"
+      },
+      {
+        "question": "À combien ventiler les frais généraux ?"
+      },
+      {
+        "question": "Taux de marge et taux de marque, quelle différence ?"
+      },
+      {
+        "question": "Quels temps estimer : réglage, cycle, contrôle ?"
+      },
+      {
+        "question": "Comment réutiliser gammes et coûts réels de pièces similaires ?"
+      },
+      {
+        "question": "Comment calculer le coût réel d'une petite série ?"
+      },
+      {
+        "question": "Quand la fabrication en petite série devient-elle rentable ?"
+      },
+      {
+        "question": "Quel nombre de pièces correspond à une petite série ?"
+      },
+      {
+        "question": "Le petit lot est-il le nouveau grand lot ?"
+      },
+      {
+        "question": "Le prix de revient doit-il inclure le transport ?"
+      }
+    ]
+  },
+  "maintenant": "2026-12-30T06:02:08.925Z",
+  "affirmations": [
+    {
+      "affirmation": "Selon l'Insee, la production manufacturière a augmenté de 2,2 % en octobre 2026.",
+      "section": 0,
+      "verdict": "confirme",
+      "sourceUrl": "https://www.insee.fr/fr/statistiques/2107840",
+      "extrait": "En octobre 2026, la production manufacturière augmente fortement (+2,2 %)"
+    },
+    {
+      "affirmation": "Selon la CCI Paris Ile-de-France (2026), les conditions générales de vente sont le socle unique de la négociation commerciale.",
+      "section": 3,
+      "verdict": "confirme",
+      "sourceUrl": "https://www.entreprises.cci-paris-idf.fr/fiches-pratiques/les-conditions-generales-de-vente-entre-professionnels",
+      "extrait": "Elles constituent le socle unique de la négociation commerciale."
+    },
+    {
+      "affirmation": "Elles servent de base aux barèmes de prix et aux réductions.",
+      "section": 3,
+      "verdict": "confirme",
+      "sourceUrl": "https://www.entreprises.cci-paris-idf.fr/fiches-pratiques/les-conditions-generales-de-vente-entre-professionnels",
+      "extrait": "Elles servent de base aux barèmes de prix et aux réductions communiqués à l'acheteur."
+    },
+    {
+      "affirmation": "En France, l'obligation de facture électronique pour les PME, TPE et micro-entreprises, à compter du 1er septembre 2027 selon LégiFiscal (2026), change le coût administratif de chaque petite commande : autant revoir ce poste en même temps que vos devis.",
+      "section": 5,
+      "verdict": "a_nuancer",
+      "sourceUrl": "https://www.legifiscal.fr/reperes-fiscaux/facturation-electronique-calendrier-obligations.html",
+      "extrait": "Les PME, TPE et micro-entreprises devront les émettre à compter du 1er septembre 2027."
+    },
+    {
+      "affirmation": "Axion-IA.com, entreprise française avec ses équipes, fondée par Williams Jullin, intervient dans les locaux des ateliers, partout en France, depuis son siège de Grenoble.",
+      "section": 5,
+      "verdict": "a_retirer"
+    },
+    {
+      "affirmation": "La Journée IA se tient dans vos locaux, partout en France ; en français ou en anglais ; audit de toute l'entreprise le matin, formation des équipes sur leurs tâches l'après-midi, rapport chiffré en heures et en euros.",
+      "section": 5,
+      "verdict": "a_retirer"
+    },
+    {
+      "affirmation": "Le site orgavision.fr rappelle cette distinction dans ses contenus sur l'organisation de la production.",
+      "section": 2,
+      "verdict": "a_retirer"
+    },
+    {
+      "affirmation": "coûts fixes réels du lot 5,5 heures × 60 € = 330 €, plus 90 € de traiteur, soit 420 € ;",
+      "section": 4,
+      "verdict": "confirme",
+      "sourceUrl": null,
+      "extrait": ""
+    },
+    {
+      "affirmation": "Coût par pièce",
+      "section": 4,
+      "verdict": "a_nuancer"
+    },
+    {
+      "affirmation": "Le taux de marge rapporte la marge au coût de revient.",
+      "section": "faq",
+      "verdict": "confirme",
+      "sourceUrl": null,
+      "extrait": ""
+    }
+  ]
+}

@@ -47,6 +47,12 @@ import { schemaJsonDe } from "./schema-json";
 import { marquerBlocsHypotheses, nombresDe } from "./nombres";
 import { porteUnPrixMaison } from "./natures-sensibles";
 import {
+  chiffresDeLIntertitre,
+  chiffresPosesDansLExemple,
+  cleAdmise,
+  refuseLAdmission,
+} from "./chiffres-admis";
+import {
   compterMotsContenu,
   motsSignificatifs,
   normaliserTitre,
@@ -197,6 +203,7 @@ export const segmenter = (html: string): string[] => html.split(/(?=<(?:p|li|td|
  * Contrat de faits sur un texte. `html` = le bloc où le lien de la source doit figurer ; `null`
  * (réponse directe, FAQ) : le nom de l'éditeur doit figurer dans `contexte` (le texte entier).
  * Partagé avec la réparation mécanique (`reparation-fond.ts`) : un seul contrôle, jamais deux.
+ * `admis` : voir `chiffres-admis.ts` ; sans effet si le bloc invoque une source ou un prix maison.
  */
 export function creerControleChiffres(e: EntreeRedaction) {
   const nombresDossier = new Map<string, FaitSource[]>();
@@ -208,7 +215,14 @@ export function creerControleChiffres(e: EntreeRedaction) {
       if (n.annee) anneesDossier.add(n.valeur);
     }
   }
-  return (texte: string, html: string | null, contexte: string = texte) => {
+  const editeurs = e.faits.map((f) => f.editeur);
+  return (
+    texte: string,
+    html: string | null,
+    contexte: string = texte,
+    admis?: ReadonlySet<string>,
+  ) => {
+    const permis = admis && !refuseLAdmission(html ?? texte, editeurs) ? admis : undefined;
     const defauts: Array<Omit<Correction, "section">> = [];
     for (const n of nombresDe(texte)) {
       if (n.annee) {
@@ -220,7 +234,7 @@ export function creerControleChiffres(e: EntreeRedaction) {
         }
         continue;
       }
-      if (!n.notable) continue;
+      if (!n.notable || permis?.has(cleAdmise(n))) continue;
       if (n.minutes && n.valeur === 45 && /diagnostic/i.test(contexte)) continue;
       const proprietaires = nombresDossier.get(n.cle);
       if (!proprietaires) {
@@ -332,19 +346,34 @@ export function analyserArticle(e: EntreeRedaction, a: ArticleRedige): Correctio
 
   // Chiffres : contrat de faits.
   const controlerChiffres = creerControleChiffres(e);
-  const verifierSegment = (texte: string, html: string | null, section: Correction["section"]) => {
-    for (const d of controlerChiffres(texte, html)) pb.push({ section, ...d });
+  const verifierSegment = (
+    texte: string,
+    html: string | null,
+    section: Correction["section"],
+    admis?: ReadonlySet<string>,
+  ) => {
+    for (const d of controlerChiffres(texte, html, texte, admis)) pb.push({ section, ...d });
   };
   verifierSegment(a.directAnswer, null, "directAnswer");
   for (const f of a.faq) verifierSegment(`${f.question} ${f.answer}`, null, "faq");
   // Un exemple de calcul étiqueté « hypothèses » pose ses propres chiffres : seul ce bloc est exempté.
+  const editeurs = e.faits.map((f) => f.editeur);
   const verifierSegments = (segs: string[], section: Correction["section"]) => {
     const hypotheses = marquerBlocsHypotheses(segs);
+    const poses = chiffresPosesDansLExemple(segs, editeurs);
+    const intitule = typeof section === "number" ? (plan[section]?.intitule ?? "") : "";
     segs.forEach((seg, k) => {
       // Un prix de la maison n'est jamais exempté, même dans un bloc d'exemple.
-      if (!hypotheses[k] || porteUnPrixMaison(sansBalises(seg))) {
-        verifierSegment(sansBalises(seg), seg, section);
+      if (hypotheses[k] && !porteUnPrixMaison(sansBalises(seg))) return;
+      const titre = /^<h2[^>]*>[\s\S]*?<\/h2>/i.exec(seg)?.[0];
+      if (titre === undefined) {
+        verifierSegment(sansBalises(seg), seg, section, poses);
+        return;
       }
+      const admis = new Set([...poses, ...chiffresDeLIntertitre(intitule)]);
+      verifierSegment(sansBalises(titre), titre, section, admis);
+      const suite = seg.slice(titre.length);
+      verifierSegment(sansBalises(suite), suite, section, poses);
     });
   };
   sections.forEach((s, i) => verifierSegments(segmenter(s), i));
