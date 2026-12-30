@@ -186,3 +186,27 @@ describe("workflow test-de-charge.yml", () => {
     }
   });
 });
+
+describe("dépôt public : aucune mesure en clair", () => {
+  const yml = sansCommentaires(lire(".github/workflows/test-de-charge.yml"));
+
+  it("ne joint au run que le rapport chiffré", () => {
+    expect(yml.match(/^\s+path: .*$/gm)?.map((l) => l.trim())).toEqual([
+      "path: rapport-charge.cms",
+    ]);
+    expect(yml).toContain("openssl cms -encrypt");
+  });
+
+  it("n'écrit ni le rapport ni la sortie de k6 dans le journal ou le résumé", () => {
+    const resume = yml.split("\n").filter((l) => l.includes("GITHUB_STEP_SUMMARY"));
+    expect(resume).toHaveLength(1);
+    expect(resume[0]).toContain('echo "Rapport chiffré');
+    expect(yml).toContain("> resultats/k6.txt 2>&1");
+  });
+
+  it("le certificat du dépôt ne contient aucune clé privée", () => {
+    const pem = lire("scripts/ci/test-de-charge-certificat.crt");
+    expect(pem).toContain("BEGIN CERTIFICATE");
+    expect(pem).not.toContain("PRIVATE KEY");
+  });
+});

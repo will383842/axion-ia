@@ -31,8 +31,9 @@ Passage à la télévision (ou tout pic annoncé : radio, grand média, campagne
 ### J-7
 
 1. **Mesurer** (hors production) : `gh workflow run test-de-charge.yml`
-   (`.github/workflows/test-de-charge.yml`, script `scripts/load-test-pic-tele.js`). Lire le résumé des
-   deux modes. C'est un **ordre de grandeur**, jamais une garantie (limites écrites dans le résumé).
+   (`.github/workflows/test-de-charge.yml`, script `scripts/load-test-pic-tele.js`). Le dépôt
+   est public : le rapport de chaque mode est joint au run **chiffré** (`rapport-charge.cms`). Le lire avec
+   la clé privée, gardée hors du dépôt : `openssl cms -decrypt -inform PEM -in rapport-charge.cms -inkey <clé>`. C'est un **ordre de grandeur**, jamais une garantie (limites écrites dans le résumé).
 2. **Décider d'agrandir le serveur, et le faire maintenant si c'est oui.** Un changement de type Hetzner
    **arrête le serveur** (site et tous les autres services) : jamais le jour même. Pour pouvoir revenir en
    arrière, **ne pas agrandir le disque**. **À VÉRIFIER** dans Hetzner : types disponibles, durée de

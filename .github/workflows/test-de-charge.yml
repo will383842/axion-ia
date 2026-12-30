@@ -164,26 +164,31 @@ jobs:
             -e SORTIE=/resultats/resume.json \
             -v "${PWD}/scripts:/scripts:ro" \
             -v "${PWD}/resultats:/resultats" \
-            "${K6_IMAGE}" run --quiet /scripts/load-test-pic-tele.js || code=$?
+            "${K6_IMAGE}" run --quiet /scripts/load-test-pic-tele.js > resultats/k6.txt 2>&1 || code=$?
           kill "${releveur}"
           # 99 = un seuil a été franchi : c'est le résultat cherché, pas une panne.
           if [ "${code}" != 0 ] && [ "${code}" != 99 ]; then
-            echo "::error::k6 a échoué (code ${code})."; exit 1
+            echo "::error::k6 a échoué (code ${code})."; tail -20 resultats/k6.txt; exit 1
           fi
 
-      - name: Rapport
+      # Dépôt public : le journal, le résumé et les artefacts se lisent sans accès. Les mesures ne sortent
+      # donc que chiffrées ; la clé privée n'est ni dans le dépôt ni dans GitHub.
+      - name: Rapport chiffré
         run: |
           set -euo pipefail
           node scripts/ci/rapport-test-de-charge.mjs resultats/resume.json resultats/releves.txt "${IMAGE_EMPREINTE}" > rapport-charge.md
-          cat rapport-charge.md >> "$GITHUB_STEP_SUMMARY"
+          {
+            cat rapport-charge.md
+            printf '\n## Fin du journal du site\n\n'
+            docker logs --tail 60 charge-site 2>&1 || true
+          } > rapport-complet.md
+          openssl cms -encrypt -binary -aes256 -outform PEM -in rapport-complet.md \
+            -out rapport-charge.cms scripts/ci/test-de-charge-certificat.crt
+          echo "Rapport chiffré joint au run (lecture : docs/runbooks/R43-mode-tele.md)." >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Publier le rapport
+      - name: Publier le rapport chiffré
         uses: actions/upload-artifact@v7
         with:
           name: test-de-charge-${{ matrix.mode }}
-          path: rapport-charge.md
+          path: rapport-charge.cms
           if-no-files-found: error
-
-      - name: Journal du site (fin)
-        if: always()
-        run: docker logs --tail 60 charge-site 2>&1 || true
