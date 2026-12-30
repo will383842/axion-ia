@@ -289,7 +289,6 @@
 
   /* ----- Compatibilité v1/v2 (ne pas supprimer — composants existants) ----- */
   --color-primary-400: #4a73e0;
-  --color-primary-300: #1a4dd9;
   --color-accent-purple: #7a3dff;
   --color-accent-pink: #ed52cb;
   --color-accent-green: #00d722;
@@ -304,7 +303,6 @@
   --color-success: #5e7050;
   --color-warning: #c24a1b;
   --color-error: #b8341c;
-  --color-info: #1a4dd9;
 
   /* ----- Charte Axion-IA.com : couleurs d'appoint (docs/charte/CHARTE-AXION-IA-COM.md § 3 et § 11) -----
      Ajoutées le 2026-12-05 SANS être utilisées : aucun changement visuel. Elles viennent des maquettes

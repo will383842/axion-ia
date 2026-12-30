@@ -150,7 +150,10 @@ export default async function PageEnregistreur({
                     />
                     <form action={revoquerJetonAction}>
                       <input type="hidden" name="appareilId" value={a.id} />
-                      <button type="submit" className="admin-button-refuse min-h-[44px]">
+                      <button
+                        type="submit"
+                        className="admin-button admin-button-refuse admin-button-tactile"
+                      >
                         Révoquer
                       </button>
                     </form>
