@@ -53,6 +53,17 @@ describe("ce que lit la personne", () => {
     expect(html).toContain("Ouvrir mon espace");
   });
 
+  it("invitation : d'où vient l'adresse, ce qui est gardé, et un vrai lien vers les droits", async () => {
+    const { plat, html } = await rendre(INVITATION);
+    expect(plat).toContain(
+      "Votre adresse nous a été donnée par votre entreprise ou par vous-même.",
+    );
+    expect(plat).toContain("la date de vos connexions et les documents que vous ouvrez");
+    expect(html).toContain(`href="${SITE_URL}/fr/politique-confidentialite"`);
+    expect(plat.indexOf("Vos droits")).toBeLessThan(plat.indexOf("Vous n'attendiez pas"));
+    expect((await rendre(LIEN)).plat).not.toContain("Vos droits");
+  });
+
   it("lien redemandé : objet, entreprise, durée, usage unique, quoi faire si l'on n'a rien demandé", async () => {
     const { subject, plat, html } = await rendre(LIEN);
     expect(subject).toBe("Votre lien vers l'espace client");

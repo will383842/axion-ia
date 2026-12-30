@@ -378,7 +378,8 @@ export function LivretAccueilPdf({
           ))}
           <Text style={local.bodyText}>
             Vous disposez des droits d'accès, de rectification, d'effacement, de limitation et de
-            portabilité de vos données, ainsi que du droit de vous opposer à leur traitement.
+            portabilité, quand le traitement repose sur un contrat ou votre accord, ainsi que du
+            droit de vous opposer au traitement de vos données.
           </Text>
           <FieldRow
             label="Exercice de vos droits (RGPD)"
