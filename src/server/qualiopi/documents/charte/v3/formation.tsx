@@ -44,6 +44,20 @@ export const PEP_VERT = "#1c5b38";
 /** Ni mot, ni adresse ne se coupe d'un trait d'union. */
 export const sansCesure = (mot: string): string[] => [mot];
 
+/**
+ * Adresse ou lien plus large que sa case : points de coupure APRÈS un séparateur (ou tous les douze
+ * caractères), sans trait d'union ajouté — le morceau vide est lu par react-pdf comme un espace de
+ * largeur nulle. Un mot ordinaire n'est jamais coupé.
+ */
+export function coupeLesLiens(mot: string): string[] {
+  if (mot.length <= 18 || !/[@/]/.test(mot)) return [mot];
+  const morceaux = mot.match(/[^/@.?&=_%-]{1,12}[/@.?&=_%-]*|[/@.?&=_%-]+/g) ?? [mot];
+  return morceaux.flatMap((m, i) => (i === 0 ? [m] : ["", m]));
+}
+
+/** Slogan sur deux lignes dans les grands en-têtes : la coupe suit la première phrase. */
+const SLOGAN_DEUX_LIGNES = SLOGAN_AXION_COURT.replace(". ", ".\n");
+
 const MARGE = mm(16);
 const LARGEUR = 210;
 /** Haut du contenu des pages à en-tête réduit. */
@@ -145,14 +159,16 @@ export function T({
   style,
   children,
   minPresenceAhead,
+  coupure = sansCesure,
 }: {
   style?: Style | Style[];
   children?: React.ReactNode;
   minPresenceAhead?: number;
+  coupure?: (mot: string) => string[];
 }): React.ReactElement {
   return (
     <Text
-      hyphenationCallback={sansCesure}
+      hyphenationCallback={coupure}
       style={style ?? styles.texte}
       {...(minPresenceAhead !== undefined ? { minPresenceAhead } : {})}
     >
@@ -221,7 +237,7 @@ export function Champ({
   return (
     <View style={[{ marginBottom: 6 }, style ?? {}]}>
       <T style={styles.libelle}>{libelle}</T>
-      <T style={manquant ? styles.valeurManquante : styles.valeur}>
+      <T style={manquant ? styles.valeurManquante : styles.valeur} coupure={coupeLesLiens}>
         {manquant ? "Non renseigné" : valeur}
       </T>
     </View>
@@ -506,7 +522,7 @@ function Logo({ largeur }: { largeur: number }): React.ReactElement {
 }
 
 /** Cachet safran dentelé qui reprend la durée. */
-function Cachet({ heures, haut }: { heures: number; haut: number }): React.ReactElement {
+function Cachet({ heures }: { heures: number }): React.ReactElement {
   const points: string[] = [];
   const N = 30;
   for (let i = 0; i <= N * 2; i += 1) {
@@ -516,7 +532,9 @@ function Cachet({ heures, haut }: { heures: number; haut: number }): React.React
   }
   const taille = mm(27);
   return (
-    <View style={{ position: "absolute", left: mm(119), top: haut, width: taille, height: taille }}>
+    <View
+      style={{ position: "absolute", left: mm(119), bottom: -mm(3), width: taille, height: taille }}
+    >
       <Svg width={taille} height={taille} viewBox="0 0 100 100">
         <Path d={`${points.join("")}Z`} fill={C.safran} stroke={C.clair} strokeWidth={2} />
         <Circle cx={50} cy={50} r={38} fill="none" stroke={C.briqueProfonde} strokeWidth={1.2} />
@@ -556,7 +574,10 @@ export interface TitreBandeau {
   mot: string;
 }
 
-/** Bandeau de la première page (absolu : il ne prend pas de place dans le flux). */
+/**
+ * Bandeau de la première page. Il est dans le flux et grandit avec le titre : `hauteur` est un
+ * minimum, le titre et le numéro restent dans le brique quel que soit le nombre de lignes.
+ */
 function Bandeau({
   titre,
   numero,
@@ -571,22 +592,39 @@ function Bandeau({
   const h = (hauteur * 25.4) / 72;
   const e = Math.min(0.46, (h - 14) / 112);
   return (
-    <View style={{ position: "absolute", top: 0, left: 0, width: mm(LARGEUR), height: hauteur }}>
-      <Svg width={mm(LARGEUR)} height={hauteur} viewBox={`0 0 210 ${h}`}>
-        {defs()}
-        <Path d={`M0 0H210V${h}H14A14 14 0 0 1 0 ${h - 14}Z`} fill="url(#fbr)" />
-        {portail(180, h, e, true)}
-        {portail(153, h, e * 0.66, false)}
-        <Path
-          d="M139 13q5-5 10 0t10 0"
-          fill="none"
-          stroke={C.safran}
-          strokeWidth={1}
-          strokeLinecap="round"
-        />
-        <Circle cx={131} cy={23} r={2.2} fill={C.safran} />
-        <Path d="M199 9l6 2-5 4z" fill={PEP_VERT} stroke={C.clair} strokeWidth={0.6} />
-      </Svg>
+    <View
+      style={{
+        marginTop: -HAUT_SUITE,
+        marginHorizontal: -MARGE,
+        marginBottom: mm(4),
+        minHeight: hauteur,
+      }}
+      wrap={false}
+    >
+      {/* Fond : étiré à la hauteur réelle. */}
+      <View style={{ position: "absolute", top: 0, bottom: 0, left: 0, width: mm(LARGEUR) }}>
+        <Svg width={mm(LARGEUR)} height="100%" viewBox={`0 0 210 ${h}`} preserveAspectRatio="none">
+          {defs()}
+          <Path d={`M0 0H210V${h}H14A14 14 0 0 1 0 ${h - 14}Z`} fill="url(#fbr)" />
+        </Svg>
+      </View>
+      {/* Décor : jamais déformé, posé sur le bas. */}
+      <View style={{ position: "absolute", bottom: 0, left: 0, width: mm(LARGEUR) }}>
+        <Svg width={mm(LARGEUR)} height={hauteur} viewBox={`0 0 210 ${h}`}>
+          {defs()}
+          {portail(180, h, e, true)}
+          {portail(153, h, e * 0.66, false)}
+          <Path
+            d="M139 13q5-5 10 0t10 0"
+            fill="none"
+            stroke={C.safran}
+            strokeWidth={1}
+            strokeLinecap="round"
+          />
+          <Circle cx={131} cy={23} r={2.2} fill={C.safran} />
+          <Path d="M199 9l6 2-5 4z" fill={PEP_VERT} stroke={C.clair} strokeWidth={0.6} />
+        </Svg>
+      </View>
       <View
         style={{
           position: "absolute",
@@ -599,7 +637,7 @@ function Bandeau({
         <Logo largeur={mm(33)} />
         <T
           style={{
-            width: 190,
+            width: 230,
             marginLeft: mm(5),
             fontSize: 9.5,
             fontWeight: 800,
@@ -607,10 +645,12 @@ function Bandeau({
             lineHeight: 1.4,
           }}
         >
-          {SLOGAN_AXION_COURT}
+          {SLOGAN_DEUX_LIGNES}
         </T>
       </View>
-      <View style={{ position: "absolute", left: MARGE, top: mm(26), width: mm(112) - MARGE }}>
+      <View
+        style={{ marginLeft: MARGE, marginTop: mm(26), width: mm(112) - MARGE, paddingBottom: 8 }}
+      >
         <T
           style={{
             fontSize: 25,
@@ -637,7 +677,7 @@ function Bandeau({
           {`N° ${numero}`}
         </T>
       </View>
-      {cachetHeures !== undefined ? <Cachet heures={cachetHeures} haut={hauteur - mm(24)} /> : null}
+      {cachetHeures !== undefined ? <Cachet heures={cachetHeures} /> : null}
     </View>
   );
 }
@@ -833,7 +873,6 @@ export function PageFormation({
         hauteur: hauteurBandeau,
         ...(cachetHeures !== undefined ? { cachetHeures } : {}),
       })}
-      <View style={{ height: hauteurBandeau - HAUT_SUITE + mm(4) }} />
       {Avis(etat)}
       {children}
       {Pied({ identite })}
@@ -917,7 +956,7 @@ export function PageCouverture({
         <Logo largeur={mm(42)} />
         <T
           style={{
-            width: 200,
+            width: 240,
             marginLeft: mm(6),
             fontSize: 10,
             fontWeight: 800,
@@ -925,7 +964,7 @@ export function PageCouverture({
             lineHeight: 1.4,
           }}
         >
-          {SLOGAN_AXION_COURT}
+          {SLOGAN_DEUX_LIGNES}
         </T>
       </View>
       <View style={{ position: "absolute", left: MARGE, top: mm(46), width: mm(160) }}>

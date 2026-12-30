@@ -490,9 +490,6 @@ function ConvocationDessin({
                 {data.modalite !== "distanciel" && data.lieu ? (
                   <V3.Champ libelle="Lieu" valeur={data.lieu} />
                 ) : null}
-                {isDistanciel && data.lienVisio ? (
-                  <V3.Champ libelle="Lien visioconférence" valeur={data.lienVisio} />
-                ) : null}
                 {isDistanciel && data.outilVisio ? (
                   <V3.Champ libelle="Outil de visioconférence" valeur={data.outilVisio} />
                 ) : null}
@@ -508,6 +505,10 @@ function ConvocationDessin({
                   <V3.Champ libelle="Téléphone contact" valeur={data.contactTelephone} />
                 ) : null}
               </V3.Grille>
+              {/* Toute la largeur : un lien réel dépasse une colonne. */}
+              {isDistanciel && data.lienVisio ? (
+                <V3.Champ libelle="Lien visioconférence" valeur={data.lienVisio} />
+              ) : null}
             </V3.Carte>
 
             <V3.Carte style={serre} titre="Vos informations" teinte="peche">
