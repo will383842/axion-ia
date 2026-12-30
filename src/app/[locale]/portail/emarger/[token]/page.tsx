@@ -67,12 +67,11 @@ export default async function EmargerPage({ params }: PageProps) {
       expire: {
         titre: "Ce lien a expiré",
         detail:
-          "La période de signature de cette session est terminée. Contactez votre organisme de formation pour régulariser votre émargement.",
+          "La période de signature de cette session est terminée. Contactez Axion-IA.com pour régulariser votre émargement.",
       },
       revoque: {
         titre: "Ce lien a été désactivé",
-        detail:
-          "La session a peut-être été annulée ou reportée. Contactez votre organisme de formation.",
+        detail: "La session a peut-être été annulée ou reportée. Contactez Axion-IA.com.",
       },
     };
     const m = messages[verif.raison] ?? {

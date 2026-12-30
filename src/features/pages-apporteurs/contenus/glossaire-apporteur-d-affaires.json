@@ -4,11 +4,11 @@
   "description": "Un lexique court pour débuter : argent, contrat, structure et noms voisins, chaque mot défini simplement avec la page qui le détaille.",
   "h1": "Glossaire de l'apporteur d'affaires : quels mots connaître ?",
   "h1Accent": "Glossaire",
-  "accroche": "Autofacture, réservation, attribution : ce vocabulaire rebute et fait croire que l'activité serait réservée aux initiés.",
+  "accroche": "Chaque mot compliqué cache une idée toute simple.",
   "reponse": "Une vingtaine de mots suffisent pour lire un contrat d'apport d'affaires sans se perdre. Chacun est défini ici en peu de lignes, puis relié à la page qui le développe quand elle existe.",
   "chapo": "Ces définitions suivent le contrat d'Axion-IA.com : ailleurs, un mot peut recouvrir autre chose. Information générale, pas un conseil.",
   "fil": "Glossaire",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "mosaique",
     "mots": ["Argent", "Contrat", "Structure"],
@@ -813,8 +813,8 @@
   "vitrine": {
     "intertitre": "Où retrouver ces mots en pratique ?",
     "accent": "en pratique",
-    "espace": "Plusieurs termes du lexique prennent corps dans l'espace personnel, à travers vos entreprises déclarées et vos commissions.",
-    "pageWeb": "Le mot prescripteur devient concret dès que votre page web dit clairement qui vous êtes auprès des dirigeants.",
+    "espace": "Les définitions prennent vie dans votre espace personnel : une entreprise présentée, une étape franchie, et le vocabulaire devient soudain très concret à vos yeux.",
+    "pageWeb": "Pas besoin de jargon pour vous présenter : votre page web, signée de votre prénom, dit simplement qui vous êtes aux dirigeants qui souhaitent écrire.",
     "carte": "Même sans maîtriser tout le jargon, une carte à imprimer avec QR amène votre contact sur votre page."
   },
   "liens": [
@@ -839,7 +839,7 @@
   "appel": {
     "intertitre": "Les mots sont clairs, et maintenant ?",
     "accent": "maintenant",
-    "texte": "Prenez un rendez-vous pour relier ces définitions à votre propre situation."
+    "texte": "Apportez les termes qui vous chiffonnent au rendez-vous : nous les relions à votre propre situation, contrat sous les yeux, en faisant connaissance."
   },
   "avantages": [],
   "droit": [
@@ -885,10 +885,17 @@
     "accent": "challenge",
     "texte": "Un challenge est une période avec ses dates et son règlement, publiés dans l'espace apporteur. Selon ce règlement, des Journées IA facturées puis payées peuvent ajouter une prime à la commission. Participer reste libre."
   },
+  "ambiance": {
+    "intertitre": "Un mot bizarre, on en sourit ?",
+    "accent": "sourit",
+    "parler": "Autofacture vous fait froncer les sourcils ? Envoyez-nous le terme qui coince, et quelqu'un de chez nous vous l'explique avec des mots ordinaires.",
+    "avancer": "Vous lisez une clause à voix haute, nous la reformulons avec vous. Ensuite vous présentez un dirigeant, et nous portons la suite.",
+    "simples": "Personne ne vous interrogera sur le lexique. Vous pouvez tout oublier entre la lecture et le café, et demander de nouveau."
+  },
   "premierClient": {
     "intertitre": "Et « premier client », en pratique ?",
     "accent": "en pratique",
-    "connaissances": "C'est le premier dirigeant qui lit votre flyer, accepte d'être présenté, puis commande. Il fait souvent déjà partie de vos relations.",
+    "connaissances": "Dans le train, une ancienne collègue devenue directrice vous demande ce que signifie ce drôle de mot. Expliquez-lui simplement, puis sortez un flyer.",
     "visites": "« Visite » veut dire ici : entrer, se présenter, remettre un document. Aucune vente sur place, aucun bon de commande."
   },
   "questionsIntertitre": "Vocabulaire de l'apport d'affaires : que demande-t-on ?",

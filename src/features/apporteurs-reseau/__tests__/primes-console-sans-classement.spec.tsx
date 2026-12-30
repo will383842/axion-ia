@@ -25,6 +25,7 @@ vi.mock("@/features/dossier-client/acces", () => ({
   gardeLectureEchanges: async () => ({ autorise: true, role: "super_admin" }),
 }));
 vi.mock("@/features/apporteurs-reseau/actions-primes-console", () => ({
+  creerPrimeManuelleAction: vi.fn(),
   corrigerMontantPrimeAction: vi.fn(),
   deciderJourneeAction: vi.fn(),
   ramenerAuNiveauAction: vi.fn(),
@@ -81,6 +82,7 @@ vi.mock("@/lib/prisma", () => ({
         reglement: h.reglement,
       }),
     },
+    challengeMandatFacture: { findMany: async () => [] },
     challengePrime: { findMany: async () => h.primes },
     challengeAcceptation: { findMany: async () => h.accords },
     // Lot 5-D12 : ni complément ni ligne à ramener dans ces scénarios.
@@ -158,10 +160,10 @@ describe("primes de la console : contrat sans les primes", () => {
 });
 
 describe("primes de la console : ce que l'apporteur voit après la validation", () => {
-  it("une prime due sans avenant n'apparaît pas dans l'espace : la page dit de prévenir la personne", async () => {
+  it("une prime due sans avenant apparaît dans l'espace : la page le dit", async () => {
     const html = (await rendre()).replace(/\s+/g, " ");
     expect(html).toContain("apparaît dans l&#x27;espace quand son autofacture est établie");
-    expect(html).toContain("prévenez la personne et demandez-lui sa facture");
+    expect(html).toContain("la personne lit qu&#x27;elle doit vous envoyer sa facture");
     expect(html).not.toContain("comme une commission ordinaire");
   });
 });

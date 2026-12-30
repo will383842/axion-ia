@@ -73,15 +73,21 @@ export async function enregistrerDemandeContrat(input: {
     await tx.$queryRaw`SELECT id FROM "submissions" WHERE id = ${id}::uuid FOR UPDATE`;
     const ligne = await tx.submission.findUnique({
       where: { id },
-      select: { details: true, deletedAt: true },
+      select: { details: true, deletedAt: true, archivedAt: true, status: true },
     });
     if (!ligne || ligne.deletedAt) return "absente" as const;
     const details = (ligne.details ?? {}) as Record<string, unknown>;
     const deja = details["contratDemande"];
     if (deja && typeof deja === "object") return "deja" as const;
+    // Fiche rangée : la personne vient de se manifester, elle revient dans la liste (sinon « Contrat à
+    // envoyer » annoncerait une personne que l'onglet ne montre pas).
+    const rangee = !!ligne.archivedAt || ligne.status === "archived";
     await tx.submission.update({
       where: { id },
-      data: { details: { ...details, contratDemande: { le: maintenant.toISOString() } } },
+      data: {
+        details: { ...details, contratDemande: { le: maintenant.toISOString() } },
+        ...(rangee ? { status: "in_progress" as const, archivedAt: null } : {}),
+      },
     });
     // Le journal ne porte AUCUNE donnée personnelle : l'identifiant de la fiche seulement.
     await tx.activityLog.create({
@@ -89,7 +95,10 @@ export async function enregistrerDemandeContrat(input: {
         action: "apporteur.contrat_demande",
         targetType: "submission",
         targetId: id,
-        changes: { canal: "bouton-email-apres-echange" },
+        changes: {
+          canal: "bouton-email-apres-echange",
+          ...(rangee ? { sortieDesArchives: true } : {}),
+        },
       },
     });
     return "enregistree" as const;
@@ -120,7 +129,7 @@ export async function enregistrerDemandeContrat(input: {
       cibleType: "CandidatApporteur",
       cibleId: id,
       niveau: "important",
-      chemin: "apporteurs",
+      chemin: `contacts/commercial/${id}`,
       maintenant,
     });
   } catch (err) {

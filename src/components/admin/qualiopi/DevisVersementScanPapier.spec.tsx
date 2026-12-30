@@ -56,6 +56,14 @@ async function remplir(
 const verser = (user: ReturnType<typeof userEvent.setup>) =>
   user.click(screen.getByRole("button", { name: "Verser le scan signé" }));
 
+describe("titre de l'encart fermé", () => {
+  it("ne répète pas le titre « Devis signé sur papier » déjà posé par la section", () => {
+    monter(vi.fn());
+    expect(screen.queryByRole("heading", { name: "Devis signé sur papier" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Verser le devis signé (scan PDF)" })).toBeTruthy();
+  });
+});
+
 describe("F2 — validité dépassée et date écrite par le client", () => {
   it("avertissement_texte_exact", async () => {
     const user = monter(vi.fn(), "10/11/2026");

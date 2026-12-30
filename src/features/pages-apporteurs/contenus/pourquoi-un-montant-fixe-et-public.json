@@ -4,10 +4,10 @@
   "description": "Pourquoi Axion-IA.com affiche la commission de La Journée IA avant tout échange, ce que ce chiffre public vaut face au contrat, et comment le vérifier.",
   "h1": "Pourquoi un montant fixe et public pour les apporteurs ?",
   "h1Accent": "public",
-  "accroche": "Des barèmes cachés ou négociés au cas par cas empêchent de savoir si l'effort en vaut la peine.",
+  "accroche": "Le même montant pour tous, écrit noir sur blanc.",
   "reponse": "Parce qu'une personne qui hésite doit pouvoir juger l'offre avant de nous écrire. Le chiffre affiché reste indicatif : celui qui vous engage est écrit dans votre contrat, à lire avant de signer.",
   "fil": "Un montant public",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "affiche",
     "mots": ["Affiché ici", "Écrit au contrat"],
@@ -235,14 +235,14 @@
   "vitrine": {
     "intertitre": "Que voyez-vous une fois votre choix fait ?",
     "accent": "choix fait",
-    "espace": "Après le montant lu publiquement, l'espace personnel vous laisse suivre les commissions liées à vos propres entreprises déclarées.",
-    "pageWeb": "Dirigeants et proches comprennent votre rôle en lisant la page web à votre nom, sans rien de dissimulé.",
+    "espace": "La clarté continue après la lecture : dans votre espace personnel, les entreprises que vous avez nommées avancent à découvert, étape par étape.",
+    "pageWeb": "Votre entourage aime savoir à qui il a affaire. Une page web portant votre prénom le dit simplement et recueille les mots des dirigeants.",
     "carte": "Votre démarche reste au grand jour avec une carte à imprimer, et un QR ouvert vers votre page."
   },
   "premierClient": {
     "intertitre": "Comment présenter une offre aussi claire ?",
     "accent": "aussi claire",
-    "connaissances": "Le prix de la journée figure sur le flyer. Votre connaissance sait tout de suite de quoi vous parlez, sans détour.",
+    "connaissances": "Au club de pétanque, le gérant de la pharmacie voisine pose toujours la question du prix : sortez le flyer après la partie et laissez-le lire.",
     "visites": "D'une entreprise à l'autre, vous présentez la même journée au même prix. Le flyer reste identique, votre explication aussi."
   },
   "questionsIntertitre": "Pourquoi ce montant est-il visible avant inscription ?",
@@ -349,6 +349,14 @@
   "liens": [
     {
       "type": "page",
+      "slug": "primes-et-challenges-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "commission-pour-recommander-une-journee-d-ia"
+    },
+    {
+      "type": "page",
       "slug": "offre-apporteur-d-affaires-serieuse"
     },
     {
@@ -364,12 +372,19 @@
   "appel": {
     "intertitre": "Le chiffre vous convient-il assez pour lire la suite ?",
     "accent": "suite",
-    "texte": "Prenez rendez-vous : vous pourrez comparer le contrat avec le chiffre que vous venez de lire."
+    "texte": "Un rendez-vous permet de poser le contrat à côté de ce que vous avez lu, de tout comparer et de voir qui nous sommes."
   },
   "avantages": ["contrat-lisible", "pas-de-frais"],
   "challenges": {
     "intertitre": "Et les primes, sont-elles affichées ?",
     "accent": "primes",
     "texte": "Les primes ne figurent pas dans le montant public : chaque challenge a son règlement et ses dates dans l'espace apporteur, et une prime peut s'ajouter à la commission sur des Journées IA facturées puis payées."
+  },
+  "ambiance": {
+    "intertitre": "Jouer cartes sur table, ça vous parle ?",
+    "accent": "table",
+    "parler": "Vous vous demandez ce qui se cache derrière le chiffre affiché ? Interrogez-nous, nous vous l'expliquons, contrat à l'appui.",
+    "avancer": "Votre voisine gérante vous demande ce que vous y gagnez. Vous répondez franchement, et nous lui présentons la journée.",
+    "simples": "Pas de marchandage à mener ni de petits arrangements à deviner. Lisez à tête reposée et décidez comme bon vous semble."
   }
 }

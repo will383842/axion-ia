@@ -1,11 +1,11 @@
 {
   "slug": "formateur-independant-apporteur-d-affaires",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "titre": "Formateur indépendant : devenir apporteur d'affaires ?",
   "description": "Formateur indépendant : orienter un client vers La Journée IA après une session, garder vos stages et toucher une commission écrite au contrat.",
   "h1": "Formateur indépendant : recommander La Journée IA ?",
   "h1Accent": "recommander",
-  "accroche": "En session, des participants racontent des saisies sans fin, et vous repartez sans pouvoir aider leur direction.",
+  "accroche": "Après la formation, les langues se délient. Tendez l'oreille.",
   "reponse": "Oui, un formateur indépendant peut orienter un client vers La Journée IA. Vous présentez l'entreprise, vous n'animez pas la journée et vous n'en parlez pas comme d'une de vos formations.",
   "chapo": "La salle de formation est un endroit où les salariés disent ce qui leur prend du temps.",
   "fil": "Formateur indépendant",
@@ -202,14 +202,14 @@
   "vitrine": {
     "intertitre": "Comment relayer ce que racontent vos stagiaires ?",
     "accent": "stagiaires",
-    "espace": "Après la formation, et avec l'accord du dirigeant, déclarez l'entreprise depuis votre espace personnel sans changer de métier.",
-    "pageWeb": "Orientez la direction vers votre page web, pour que la Journée IA ne soit pas confondue avec vos propres modules de formation.",
+    "espace": "Vos carnets de formation sont déjà bien remplis. Dans votre espace personnel, chaque entreprise présentée garde sa place, et vous voyez où elle en est.",
+    "pageWeb": "À la fin d'un module, une directrice veut en savoir davantage : donnez-lui votre page web, où votre prénom l'accueille et d'où elle vous écrit.",
     "carte": "Glissée hors du support de cours, la carte à imprimer offre au responsable un QR menant à votre page."
   },
   "premierClient": {
     "intertitre": "Que remettre à la fin d'une formation ?",
     "accent": "la fin",
-    "connaissances": "Un client satisfait de votre session demande une suite sur l'IA ? Le flyer des formations lui montre ce qu'Axion-IA.com peut prendre en charge.",
+    "connaissances": "La responsable qui vous accueille chaque automne avec des viennoiseries : en rangeant la salle ensemble, montrez-lui le flyer et demandez ce qu'elle en pense.",
     "visites": "Présentez-vous aux entreprises voisines de vos lieux de formation. Vous savez parler à un groupe : parler à un dirigeant sera naturel."
   },
   "questionsIntertitre": "Formateur indépendant : que se demande-t-on avant de signer ?",
@@ -343,12 +343,19 @@
   "appel": {
     "intertitre": "Une session vous a donné une idée ?",
     "accent": "idée",
-    "texte": "Prenez un rendez-vous et parlons-en avant que vous en parliez au dirigeant."
+    "texte": "Venez au rendez-vous comme à un premier jour de stage, côté participant cette fois : vous posez les questions, nous répondons, et chacun se découvre."
   },
   "avantages": [],
   "challenges": {
     "intertitre": "Un formateur a-t-il ses chances aux challenges ?",
     "accent": "challenges",
     "texte": "Vos sessions vous font rencontrer des directions : suivez dans l'espace apporteur le règlement et les dates du challenge en cours. Toute Journée IA facturée puis payée peut y déclencher une prime, ajoutée à votre commission."
+  },
+  "ambiance": {
+    "intertitre": "Et après la session, on papote ?",
+    "accent": "papote",
+    "parler": "Vous savez écouter une salle ; ici, c'est nous qui vous écoutons. Racontez ce qui revient de session en session, sans nommer personne.",
+    "avancer": "Un stagiaire soupire devant ses saisies, vous en touchez un mot à la direction. Nous présentons la journée, vous gardez votre pupitre.",
+    "simples": "Vos modules restent les vôtres. Si le moment ne s'y prête pas, vous rangez vos marqueurs et personne ne vous relance."
   }
 }

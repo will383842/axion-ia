@@ -21,7 +21,7 @@ export async function alerteInterne(a: {
   cibleType: string;
   cibleId: string;
   niveau?: "important" | "critique";
-  /** Page de la console à ouvrir (défaut : les entreprises) ; doit commencer par `apporteurs`. */
+  /** Page de la console à ouvrir (défaut : les entreprises) : `apporteurs…` ou `contacts/commercial/<id>`. */
   chemin?: string;
   maintenant: Date;
 }): Promise<boolean> {

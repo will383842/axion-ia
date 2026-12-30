@@ -63,4 +63,13 @@ export const TEXTES_DEMANDES = {
   retour: "← Retour à l'accueil",
   nonDisponible: "Cette fonction n'est pas disponible.",
   refus: "Cette action n'est pas disponible.",
+  // Retour d'un geste (`?geste=`) : une phrase par code de la liste fermée.
+  gestes: {
+    geste_refuse: "Votre geste n'a pas été enregistré. Réessayez dans un instant.",
+    essai_refuse: "Votre geste n'a pas été enregistré. Réessayez dans un instant.",
+    geste_indisponible: "Cette fonction n'est pas disponible.",
+    geste_emprunt: "Cette action doit être faite par l'apporteur lui-même.",
+    rappel_enregistre: "Votre choix est enregistré.",
+    rappel_echec: "Votre choix n'a pas été enregistré. Réessayez dans un instant.",
+  },
 } as const;

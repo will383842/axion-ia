@@ -16,6 +16,7 @@ vi.mock("@/server/actions/content-gen/jobs", () => ({
   retryJob: m.retryJob,
   cancelJob: m.cancelJob,
 }));
+vi.mock("@/server/actions/content-gen/jobs-rallonge", () => ({ accorderRallongeBudget: vi.fn() }));
 vi.mock("@/server/actions/content-gen/templates", () => ({ listTemplates: async () => [] }));
 vi.mock("@/components/admin/content-gen/JobLogStream", () => ({ JobLogStream: () => null }));
 vi.mock("@/components/admin/content-gen/JobsLiveStream", () => ({ JobsLiveStream: () => null }));
@@ -194,5 +195,89 @@ describe("détail d'une génération", () => {
     const html = detail({ status: "running" });
     expect(html).toContain("Annuler");
     expect(html).toContain('data-confirm="Annuler cette génération ?"');
+  });
+});
+
+describe("article arrêté par son budget", () => {
+  const attente = {
+    status: "needs_review",
+    errorMessage: "Budget de l'article atteint. Aucune nouvelle dépense sans votre accord.",
+  };
+
+  it("propose de continuer, avec le coût, et dit qu'il attend", () => {
+    const html = detail(attente);
+    expect(html).toContain("Continuer cet article (total autorisé : 6,00\u00a0$)");
+    expect(html).toContain('data-confirm="Continuer cet article ?');
+    expect(html).toContain("En attente de budget");
+  });
+
+  it("dit le vrai maximum : total autorisé moins ce qui est déjà dépensé", () => {
+    const html = renderToStaticMarkup(
+      <JobDetailV2 job={{ ...BASE, ...attente }} adminPrefix="admin" depenseUsd={0.9} />,
+    );
+    expect(html).toContain("Continuer cet article (jusqu&#x27;à 5,10\u00a0$ de plus)");
+    expect(html).toContain("6,00\u00a0$, dont 0,90\u00a0$ déjà dépensés");
+  });
+
+  it("relance restée en plan : le bouton revient, sans annoncer de rallonge de plus", () => {
+    const html = detail({
+      status: "needs_review",
+      errorMessage: "Rallonge accordée : relance en cours",
+      inputPayload: { plafondJobUsd: 6, rallongeBudgetUsd: 3 },
+      updatedAt: new Date(0),
+    });
+    expect(html).toContain("Reprendre la relance (total autorisé : 6,00\u00a0$)");
+  });
+
+  it("aucun bouton pour un article ordinaire à relire", () => {
+    expect(detail({ status: "needs_review", errorMessage: null })).not.toContain(
+      "Continuer cet article",
+    );
+  });
+});
+
+describe("report faute de place : en français, et plus rien une fois l'article écrit", () => {
+  const motif = "report_plafond_articles: en attente d'une place du jour";
+  const phrase = "Reporté à demain : nombre d&#x27;articles du jour atteint";
+
+  it("liste", async () => {
+    const ligne = { ...BASE, status: "queued", errorMessage: motif };
+    m.listJobs.mockResolvedValue({ ...VIDE, rows: [ligne], total: 1 });
+    const attente = await rendreListe({});
+    expect(attente).toContain(phrase);
+    expect(attente).not.toContain("report_plafond");
+    expect(attente).not.toContain("Indéterminée");
+
+    m.listJobs.mockResolvedValue({
+      ...VIDE,
+      rows: [{ ...ligne, status: "published" }],
+      total: 1,
+    });
+    const ecrit = await rendreListe({});
+    expect(ecrit).not.toContain(phrase);
+    expect(ecrit).not.toContain("report_plafond");
+  });
+
+  it("détail", () => {
+    const attente = detail({ status: "queued", errorMessage: motif });
+    expect(attente).toContain(phrase);
+    expect(attente).not.toContain("report_plafond");
+    expect(attente).not.toContain(">Erreur<");
+    const ecrit = detail({ status: "needs_review", errorMessage: motif });
+    expect(ecrit).not.toContain(phrase);
+    expect(ecrit).not.toContain("report_plafond");
+  });
+
+  it("budget du jour et campagne en pause", () => {
+    const html = detail({
+      status: "queued",
+      errorMessage:
+        "report_plafond_jour: 2 | campagne_arretee : en attente de la reprise de la campagne",
+    });
+    expect(html).toContain("Reporté à demain : budget du jour atteint (campagne en pause)");
+  });
+
+  it("une vraie erreur reste affichée telle quelle", () => {
+    expect(detail({ errorMessage: "quality_gate" })).toContain("quality_gate");
   });
 });

@@ -75,12 +75,21 @@ describe("retirerReponsesQuestionnaire", () => {
     expect(deleteMock).not.toHaveBeenCalled();
   });
 
-  it("Turnstile refusé ou débit dépassé : aucune suppression", async () => {
+  it("🔴 vérification anti-spam absente, refusée ou en panne : le retrait est fait", async () => {
+    deleteMock.mockResolvedValue({ count: 1 });
     tsMock.mockResolvedValue(false);
+    expect((await retirerReponsesQuestionnaire({ empreinte: HASH_OK })).ok).toBe(true);
     expect(
       (await retirerReponsesQuestionnaire({ empreinte: HASH_OK, turnstileToken: "j" })).ok,
-    ).toBe(false);
-    tsMock.mockResolvedValue(true);
+    ).toBe(true);
+    tsMock.mockRejectedValue(new Error("x"));
+    expect(
+      (await retirerReponsesQuestionnaire({ empreinte: HASH_OK, turnstileToken: "" })).ok,
+    ).toBe(true);
+    expect(deleteMock).toHaveBeenCalledTimes(3);
+  });
+
+  it("débit dépassé : aucune suppression", async () => {
     rlMock.mockResolvedValue({ allowed: false });
     expect(
       (await retirerReponsesQuestionnaire({ empreinte: HASH_OK, turnstileToken: "j" })).ok,

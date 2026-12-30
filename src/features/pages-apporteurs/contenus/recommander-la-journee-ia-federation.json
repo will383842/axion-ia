@@ -4,7 +4,7 @@
   "description": "Cotisations, questions des adhérents, formations, renouvellements : comment parler de La Journée IA au responsable d'une fédération ou d'une union.",
   "h1": "Comment présenter La Journée IA à une fédération ?",
   "h1Accent": "fédération",
-  "accroche": "Vous siégez près d'une fédération aux relances interminables, et ce lien ne vous sert aujourd'hui à rien.",
+  "accroche": "Vous connaissez la maison. Apportez-lui une idée neuve.",
   "reponse": "Parlez des services rendus aux membres : cotisations, réponses, formations, renouvellements. Cherchez d'abord qui décide, puis proposez de présenter ce responsable à Axion-IA.com.",
   "chapo": "Une fédération vit par ses adhérents. Ce qui pèse sur son secrétariat se voit rarement de l'extérieur, et c'est pourtant là que la conversation commence.",
   "fil": "Auprès d'une fédération",
@@ -337,8 +337,8 @@
   "vitrine": {
     "intertitre": "Que proposer à votre fédération ?",
     "accent": "fédération",
-    "espace": "Une fois la direction d'accord, la fédération rejoint la liste de vos entreprises dans l'espace à votre nom.",
-    "pageWeb": "Pour un bureau qui décide à plusieurs, votre page web se transmet et montre à chacun la même chose.",
+    "espace": "Entre deux réunions de bureau, les semaines passent : votre espace personnel garde la mémoire de chaque fédération présentée et de son cheminement.",
+    "pageWeb": "Les élus aiment en discuter avant de trancher. Faites circuler votre page, prénom compris : chacun d'eux a ainsi un moyen de vous écrire.",
     "carte": "Lors d'un congrès, distribuez à la bonne personne une carte à imprimer qui mène à vos coordonnées."
   },
   "challenges": {
@@ -346,10 +346,17 @@
     "accent": "fédéral",
     "texte": "Élus, anciens permanents, prestataires d'une union : un challenge reste une option. Règlement et dates figurent dans votre espace ; chaque Journée IA facturée puis payée compte, et la prime obtenue complète votre commission."
   },
+  "ambiance": {
+    "intertitre": "Envie d'échanger avec des gens qui écoutent ?",
+    "accent": "écoutent",
+    "parler": "Les circuits de décision vous semblent compliqués ? Démêlons-les ensemble : décrivez-nous les rôles, nous vous dirons comment nous procédons.",
+    "avancer": "La permanente relance les cotisations un vendredi soir. Vous en parlez au président, et s'il veut voir, nous présentons La Journée IA.",
+    "simples": "Votre place d'adhérent ou d'ami reste la même. Pas de tribune à prendre : une conversation à la machine à café convient."
+  },
   "premierClient": {
     "intertitre": "Quelle fédération contacter en premier ?",
     "accent": "fédération",
-    "connaissances": "Celle de votre métier ou de votre sport, dont vous connaissez un élu ou un permanent. Remettez-lui le flyer avant une réunion de bureau.",
+    "connaissances": "Sur le bord du terrain, le secrétaire du comité sportif vous raconte ses licences à renouveler. Glissez-lui un flyer avant le coup de sifflet.",
     "visites": "Congrès et assemblées générales rassemblent les responsables. Un flyer remis pendant la pause trouve un lecteur bien placé."
   },
   "questionsIntertitre": "Fédération et adhérents : quelles réponses ?",
@@ -459,7 +466,7 @@
     },
     {
       "question": "Peut-on devenir apporteur quand on travaille avec plusieurs syndicats professionnels ?",
-      "reponse": "Oui, avec un SIREN actif et un contrat signé. Aucune exclusivité n'est demandée ; vous gardez votre activité de conseil ou de service.",
+      "reponse": "Oui, travailler avec plusieurs syndicats ne l'empêche pas : il faut un SIREN actif et un contrat signé. Aucune exclusivité n'est demandée ; vous gardez votre activité de conseil ou de service.",
       "sources": [
         {
           "type": "plan12A",
@@ -473,6 +480,10 @@
     }
   ],
   "liens": [
+    {
+      "type": "page",
+      "slug": "recommander-la-journee-ia-cooperative-agricole"
+    },
     {
       "type": "cas",
       "id": "OR-02"
@@ -514,7 +525,7 @@
   "appel": {
     "intertitre": "Un responsable de fédération vous écoute volontiers ?",
     "accent": "fédération",
-    "texte": "Prenez rendez-vous : nous verrons avec vous comment aborder le sujet devant ses élus."
+    "texte": "Vous avez un élu ou un permanent en tête ? Racontez-nous cela en rendez-vous, faisons connaissance et voyons comment aborder le sujet."
   },
   "droit": [
     {
@@ -525,5 +536,5 @@
     }
   ],
   "avantages": [],
-  "misAJour": "2026-12-27"
+  "misAJour": "2026-12-29"
 }

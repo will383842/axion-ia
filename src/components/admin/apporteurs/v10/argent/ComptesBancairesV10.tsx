@@ -11,7 +11,7 @@ import {
   AdminPageHeader,
   AdminPageShell,
 } from "@/components/admin/ui";
-import { jourParis } from "@/features/apporteurs-reseau/autofacture-donnees";
+import { dateLisible } from "@/features/apporteurs-reseau/changement-email-regles";
 import type {
   DemandeConsole,
   EtatConsole,
@@ -87,7 +87,7 @@ export function ComptesBancairesV10({
                     key={d.id}
                     className="relative border-t border-[color:var(--color-admin-border)] hover:bg-[color:var(--color-admin-bg)]"
                   >
-                    <td className="py-2 pr-4">{jourParis(d.demandeeAt)}</td>
+                    <td className="py-2 pr-4">{dateLisible(d.demandeeAt)}</td>
                     <td className="pr-4">compte se terminant par {d.fin4}</td>
                     <td className="pr-4">
                       <span className="inline-flex flex-wrap gap-2">
@@ -101,7 +101,7 @@ export function ComptesBancairesV10({
                         data-ligne-lien
                         className="inline-flex min-h-[44px] items-center underline after:absolute after:inset-0 after:content-[''] focus-visible:after:outline focus-visible:after:outline-2"
                       >
-                        Ouvrir la demande du {jourParis(d.demandeeAt)}
+                        Ouvrir la demande du {dateLisible(d.demandeeAt)}
                       </Link>
                     </td>
                   </tr>

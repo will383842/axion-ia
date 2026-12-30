@@ -247,7 +247,7 @@ describe("interrupteur et poids", () => {
 describe("fidélité à la maquette (décision de Will, 19/12/2026)", () => {
   it("balisage de la maquette : héros, six tuiles, cartes, feuille d'étapes, FAQ à signature, appel final de nuit", () => {
     const html = rendu();
-    for (const c of ["hero c-hero t-hero", "t-six", "p-l", "papier", "b12-g", "nuit fin-c t-fin"])
+    for (const c of ["hero c-hero t-hero", "t-six", "p-l", "papier", "b12-g", "p27-nuit t-fin"])
       expect(html).toContain(c);
     const t = texteDe(html).replace(/\s+/g, " ");
     expect(t).toContain("Six prestations, dont la Journée IA à");

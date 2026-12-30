@@ -156,10 +156,14 @@ export type LireMaPrestation = (membre: Membre, segment: string) => Promise<MaPr
 export type LireMesPieces = (membre: Membre) => Promise<MesPieces | null>;
 export type LireMonCompte = (membre: MembreConnecte) => Promise<MonCompte | null>;
 
-/** `pieces` : celles de l'espace. Une pièce à signer met sa prestation « à faire ». */
+/**
+ * `pieces` : celles de l'espace. Une pièce à signer met sa prestation « à faire ». `maintenant` : une
+ * prestation dont toutes les dates sont après ce jour (Paris) est « à venir ».
+ */
 export type StatutDePrestation = (
   p: PrestationVue,
   pieces: readonly PieceVue[],
+  maintenant?: Date,
 ) => StatutPrestation;
 /**
  * `numero` est vide quand le seul numéro est celui d'un devis que ce rôle ne voit pas : ne pas écrire « N° ».
@@ -168,6 +172,7 @@ export type StatutDePrestation = (
 export type VersPrestationResumee = (
   p: PrestationVue,
   pieces: readonly PieceVue[],
+  maintenant?: Date,
 ) => PrestationResumee;
 export type VersDocumentClient = (p: PieceVue) => DocumentClient;
 /** Les familles que ce rôle peut voir, dans l'ordre des filtres. Une famille interdite en est absente. */

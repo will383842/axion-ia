@@ -20,6 +20,7 @@
  * dans l'appel de test.
  */
 
+import { envoiAutomatiquePermis } from "@/lib/careers/antispam-non-verifie";
 import { prisma } from "@/lib/prisma";
 import { decryptPii } from "@/lib/pii-crypto";
 import { normalizeEmail } from "@/lib/security/email-hash";
@@ -66,7 +67,12 @@ export async function sendVivierInformationBatch(
   const rows = await prisma.jobApplication.findMany({
     // L0c-3 : une candidature saisie en console n'a rempli aucun formulaire —
     // elle ne reçoit aucun envoi automatique (seule son invitation, cochée).
-    where: { vivierInfoSentAt: null, vivierOpposedAt: null, origine: "formulaire" },
+    where: {
+      vivierInfoSentAt: null,
+      vivierOpposedAt: null,
+      origine: "formulaire",
+      AND: [envoiAutomatiquePermis()],
+    },
     orderBy: { submittedAt: "asc" },
     take: limit,
     select: {

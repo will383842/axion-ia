@@ -13,6 +13,7 @@
 import Link from "next/link";
 import { classeEvenementAppel, repereAppel } from "@/lib/appel/evenement-appel";
 
+import { BandeauNuit } from "@/components/pages-2027/socle/BandeauNuit";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
@@ -248,29 +249,21 @@ export function CorpsPrestationVille2027({
           </Section>
         ) : null}
 
-        <Section fond="mocha" etiquette="pv-appel">
-          <div className="pv-appel">
-            <Titre
-              niveau={2}
-              id="pv-appel"
-              texte={{ avant: "Une prestation ", accent: a, apres: "\u00a0: parlons-en\u00a0?" }}
-            />
-            <p className="p27-micro">
-              Un échange, en visio ou par téléphone, gratuit et sans engagement.
-            </p>
-            <div className="pv-actions">
-              <BoutonAppel depuis={`pv-${famille}-${ville.slug}-bas`.slice(0, 60)} />
-              <Link href={adresse("/contact")} prefetch={false} className="pv-lien">
-                {"Une question\u00a0? Nous écrire"}
-              </Link>
-              {pageVille ? (
-                <Link href={adresse(pageVille.href)} prefetch={false} className="pv-lien">
-                  {pageVille.ancre}
-                </Link>
-              ) : null}
-            </div>
-          </div>
-        </Section>
+        <BandeauNuit
+          etiquette="pv-appel"
+          titre={{ avant: "Une prestation ", accent: a, apres: "\u00a0: parlons-en\u00a0?" }}
+          appui="Un échange, en visio ou par téléphone, gratuit et sans engagement."
+        >
+          <BoutonAppel depuis={`pv-${famille}-${ville.slug}-bas`.slice(0, 60)} />
+          <Link href={adresse("/contact")} prefetch={false}>
+            {"Une question\u00a0? Nous écrire"}
+          </Link>
+          {pageVille ? (
+            <Link href={adresse(pageVille.href)} prefetch={false}>
+              {pageVille.ancre}
+            </Link>
+          ) : null}
+        </BandeauNuit>
 
         <div className="pv-barre">
           <Link

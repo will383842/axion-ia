@@ -33,6 +33,7 @@ vi.mock("@/lib/prisma", () => ({
     coverageCampaign: {
       findMany: () => campaignFindManyMock(),
       update: (args: unknown) => campaignUpdateMock(args),
+      updateMany: (args: unknown) => campaignUpdateMock(args),
     },
     contentGenJob: {
       create: (args: unknown) => contentGenJobCreateMock(args),
@@ -308,6 +309,30 @@ describe("Orchestrator — sequential city processing", () => {
     expect(contentGenJobCreateMock).not.toHaveBeenCalled();
     expect(readCityIndexUpdate()).toBe(1);
   });
+
+  // Un ajout d'articles entre la lecture et l'écriture remet l'index à 0 : il ne doit pas être écrasé.
+  it.each([0, null])(
+    "C3ter: l'index n'avance que si l'index (%s) et le total lus n'ont pas changé",
+    async (index) => {
+      const campaign = makeCampaign({
+        cityProcessingMode: "sequential",
+        currentCityIndex: index,
+      });
+      campaignFindManyMock.mockResolvedValue([campaign]);
+      routeCounts({ cityCreated: 10, cityPending: 0 });
+
+      await getProcessor()(MOCK_JOB);
+
+      expect(campaignUpdateMock).toHaveBeenCalledWith({
+        where: {
+          id: campaign.id,
+          currentCityIndex: index,
+          totalTargetCount: campaign.totalTargetCount,
+        },
+        data: { currentCityIndex: 1 },
+      });
+    },
+  );
 
   it("C4: mode sequential, currentCityIndex = villes.length → skip (toutes villes terminées)", async () => {
     const campaign = makeCampaign({

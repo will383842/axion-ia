@@ -5,7 +5,10 @@
 import Link from "next/link";
 
 import { CopiesVersement } from "@/components/admin/apporteurs/commissions/CopiesVersement";
-import { VerserForm } from "@/components/admin/apporteurs/commissions/FormulairesCommission";
+import {
+  VerserForm,
+  ZoneVirements,
+} from "@/components/admin/apporteurs/commissions/FormulairesCommission";
 import { TiroirVerse } from "@/components/admin/apporteurs/v10/argent/TiroirVerse";
 import { AdminBadge } from "@/components/admin/ui";
 import { AdminBloc } from "@/components/admin/ui/AdminBloc";
@@ -28,17 +31,17 @@ const LISTE = "flex flex-col divide-y divide-[color:var(--color-admin-border)]";
 const format = (d: Date, o: Intl.DateTimeFormatOptions): string =>
   d.toLocaleDateString("fr-FR", { ...o, timeZone: "Europe/Paris" });
 const midi = (jour: string): Date => new Date(`${jour}T12:00:00Z`);
-const nomDuMois = (mois: string): string => format(midi(`${mois}-15`), { month: "long" });
-const deMois = (mois: string): string =>
+export const nomDuMois = (mois: string): string => format(midi(`${mois}-15`), { month: "long" });
+export const deMois = (mois: string): string =>
   /^[aeiouyéè]/i.test(nomDuMois(mois)) ? `d'${nomDuMois(mois)}` : `de ${nomDuMois(mois)}`;
-const jourLong = (jour: string): string => {
+export const jourLong = (jour: string): string => {
   const s = format(midi(jour), { weekday: "long", day: "numeric", month: "long" });
   return jour.endsWith("-01") ? s.replace(" 1 ", " 1er ") : s;
 };
 /** Le montant à coller dans la banque, sans symbole. */
 const montantACopier = (cents: number): string => (cents / 100).toFixed(2).replace(".", ",");
 
-interface Commun {
+export interface Commun {
   adminPrefix: string;
   peutPayer: boolean;
   v10: boolean;
@@ -46,7 +49,7 @@ interface Commun {
   reference: string;
 }
 
-function Numero({ piece, c }: { piece: PieceDuMois; c: Commun }) {
+export function Numero({ piece, c }: { piece: PieceDuMois; c: Commun }) {
   const libelle = piece.numeroPersonne
     ? `facture n° ${piece.numeroPersonne} de la personne`
     : piece.numero;
@@ -63,7 +66,7 @@ function Numero({ piece, c }: { piece: PieceDuMois; c: Commun }) {
   );
 }
 
-function Nom({ id, nom, c }: { id: string; nom: string; c: Commun }) {
+export function Nom({ id, nom, c }: { id: string; nom: string; c: Commun }) {
   return (
     <Link href={`/fr/${c.adminPrefix}/apporteurs/${id}`} className="font-medium">
       {nom}
@@ -74,7 +77,7 @@ function Nom({ id, nom, c }: { id: string; nom: string; c: Commun }) {
 /** La référence du virement porte le mois des paiements. */
 const referenceDe = (mois: string): string => `Axion-IA.com ${mois.slice(5)}/${mois.slice(0, 4)}`;
 
-function Compte({ compte }: { compte: CompteDuVirement }) {
+export function Compte({ compte }: { compte: CompteDuVirement }) {
   return (
     <>
       <EtatDuCompte compte={compte} />
@@ -101,7 +104,7 @@ function EtatDuCompte({ compte }: { compte: CompteDuVirement }) {
   ) : null;
 }
 
-function OuvrirRib({ apporteurId }: { apporteurId: string }) {
+export function OuvrirRib({ apporteurId }: { apporteurId: string }) {
   return (
     <form action={ouvrirRibAVirerAction}>
       <input type="hidden" name="apporteurId" value={apporteurId} />
@@ -112,20 +115,22 @@ function OuvrirRib({ apporteurId }: { apporteurId: string }) {
   );
 }
 
-/** Le formulaire « Virement fait », pour le groupe d'une personne ou pour une pièce seule. */
-function Geste(props: {
+interface GesteProps {
   c: Commun;
   apporteurId: string;
   siren: string | null;
   compte: CompteDuVirement;
   pieces: readonly PieceDuMois[];
   groupe: boolean;
-  resume: string;
-}) {
+}
+
+/** Les pièces d'un geste « Virement fait », ou `null` quand aucun virement ne doit partir. */
+export function preparerGeste(props: GesteProps) {
   const { c, compte, pieces, groupe } = props;
   if (!c.peutPayer || compte.gelee) return null;
   // Le montant n'est pas le bon tant qu'une reprise attend (la facture de la personne n'en porte pas).
-  if (compte.repriseEnAttenteCents > 0 && pieces.some((p) => !p.recue)) return null;
+  if (compte.repriseEnAttenteCents > 0 && pieces.some((p) => !p.recue && !p.sousAccord))
+    return null;
   const total = pieces.reduce((t, p) => t + p.totalCents, 0);
   const premiere = [...pieces].sort((a, b) => a.echeance.getTime() - b.echeance.getTime())[0]!;
   const forme = (
@@ -151,21 +156,33 @@ function Geste(props: {
         : {})}
     />
   );
-  return (
-    <div className="flex flex-col gap-[var(--space-admin-2)]">
+  const copies = (
+    <>
       <OuvrirRib apporteurId={props.apporteurId} />
       <CopiesVersement
         montant={montantACopier(total)}
         reference={groupe ? c.reference : referenceDe(premiere.mois)}
       />
-      {c.v10 ? (
-        <TiroirVerse montant={euros(total)}>{forme}</TiroirVerse>
+    </>
+  );
+  return { total, forme, copies };
+}
+
+/** Le formulaire « Virement fait », pour le groupe d'une personne ou pour une pièce seule. */
+function Geste(props: GesteProps & { resume: string }) {
+  const g = preparerGeste(props);
+  if (!g) return null;
+  return (
+    <div className="flex flex-col gap-[var(--space-admin-2)]">
+      {g.copies}
+      {props.c.v10 ? (
+        <TiroirVerse montant={euros(g.total)}>{g.forme}</TiroirVerse>
       ) : (
         <details>
           <summary className="flex min-h-[44px] cursor-pointer items-center font-medium">
             {props.resume}
           </summary>
-          {forme}
+          {g.forme}
         </details>
       )}
     </div>
@@ -282,95 +299,98 @@ export function VersementDuMois({
     lu.primesAValider > 0 ? `${lu.primesAValider} prime(s) à valider` : null,
   ].filter((x) => x !== null);
   return (
-    <AdminBloc
-      teinte="terracotta"
-      titre={`Versement ${deMois(lu.moisVersement)} : clients payés en ${nomDuMois(lu.mois)}`}
-    >
-      <p>
-        À virer entre le {jourLong(lu.fenetre.premier)} et le {jourLong(lu.fenetre.dernier)} ·{" "}
-        {lu.personnes.length} personne(s) · <strong>{euros(lu.totalCents)}</strong>
-      </p>
-
-      {lu.aPart.length > 0 ? (
-        <section data-section="a-part">
-          <h3 className="font-semibold">À régler à part</h3>
-          <ul className={LISTE}>
-            {lu.aPart.map(({ piece: x, ...compte }) => (
-              <li key={x.numero} className={LIGNE}>
-                <p>
-                  <Nom id={x.apporteurId} nom={x.apporteur} c={commun} /> ·{" "}
-                  <strong>{euros(x.totalCents)}</strong> · <Numero piece={x} c={commun} /> ·
-                  paiement du client en {nomDuMois(x.mois)} ·{" "}
-                  <span
-                    style={
-                      x.echeanceDepassee ? { color: "var(--color-admin-destructive)" } : undefined
-                    }
-                  >
-                    due le {dateFr(x.echeance)}
-                    {x.echeanceDepassee ? " (dépassée)" : ""}
-                  </span>
-                </p>
-                <Compte compte={compte} />
-                {x.facturesNonCouvertes ? (
-                  <p role="alert" className="font-semibold">
-                    Ne pas virer : encaissement non enregistré (n°{" "}
-                    {x.facturesNonCouvertes.join(", ")}).
-                  </p>
-                ) : (
-                  <Geste
-                    c={commun}
-                    apporteurId={x.apporteurId}
-                    siren={x.siren}
-                    compte={compte}
-                    pieces={[x]}
-                    groupe={false}
-                    resume="Virement fait"
-                  />
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-
-      {aDecider.length > 0 ? <p>À décider avant : {aDecider.join(", ")}.</p> : null}
-
-      <section data-section="a-virer">
-        <h3 className="font-semibold">À virer</h3>
-        {lu.personnes.length === 0 ? (
-          <p className={DISCRET}>Rien à virer pour les paiements {deMois(lu.mois)}.</p>
-        ) : (
-          <ul className={LISTE}>
-            {lu.personnes.map((p) => (
-              <Personne key={p.apporteurId} p={p} c={commun} />
-            ))}
-          </ul>
-        )}
-      </section>
-
-      {lu.dejaVire.length > 0 ? (
-        <p className={DISCRET}>
-          Déjà viré ce mois-ci : {lu.dejaVire.length} personne(s) ·{" "}
-          {euros(lu.dejaVire.reduce((t, x) => t + x.totalCents, 0))}
+    // E-M5 : la réussite d'un virement se dit au-dessus de la liste, la ligne virée la quitte.
+    <ZoneVirements>
+      <AdminBloc
+        teinte="terracotta"
+        titre={`Versement ${deMois(lu.moisVersement)} : clients payés en ${nomDuMois(lu.mois)}`}
+      >
+        <p>
+          À virer entre le {jourLong(lu.fenetre.premier)} et le {jourLong(lu.fenetre.dernier)} ·{" "}
+          {lu.personnes.length} personne(s) · <strong>{euros(lu.totalCents)}</strong>
         </p>
-      ) : null}
 
-      {lu.arrive.length > 0 ? (
-        <section data-section="arrive">
-          <p className={DISCRET}>
-            Arrive en {nomDuMois(moisSuivant(lu.moisVersement))} (clients payés en{" "}
-            {nomDuMois(lu.moisVersement)}) :{" "}
-            {euros(lu.arrive.reduce((t, x) => t + x.totalCents, 0))} · pour information
-          </p>
-          <ul className={DISCRET}>
-            {lu.arrive.map((x) => (
-              <li key={x.apporteurId}>
-                {x.apporteur} : {euros(x.totalCents)}
-              </li>
-            ))}
-          </ul>
+        {lu.aPart.length > 0 ? (
+          <section data-section="a-part">
+            <h3 className="font-semibold">À régler à part</h3>
+            <ul className={LISTE}>
+              {lu.aPart.map(({ piece: x, ...compte }) => (
+                <li key={x.numero} className={LIGNE}>
+                  <p>
+                    <Nom id={x.apporteurId} nom={x.apporteur} c={commun} /> ·{" "}
+                    <strong>{euros(x.totalCents)}</strong> · <Numero piece={x} c={commun} /> ·
+                    paiement du client en {nomDuMois(x.mois)} ·{" "}
+                    <span
+                      style={
+                        x.echeanceDepassee ? { color: "var(--color-admin-destructive)" } : undefined
+                      }
+                    >
+                      due le {dateFr(x.echeance)}
+                      {x.echeanceDepassee ? " (dépassée)" : ""}
+                    </span>
+                  </p>
+                  <Compte compte={compte} />
+                  {x.facturesNonCouvertes ? (
+                    <p role="alert" className="font-semibold">
+                      Ne pas virer : encaissement non enregistré (n°{" "}
+                      {x.facturesNonCouvertes.join(", ")}).
+                    </p>
+                  ) : (
+                    <Geste
+                      c={commun}
+                      apporteurId={x.apporteurId}
+                      siren={x.siren}
+                      compte={compte}
+                      pieces={[x]}
+                      groupe={false}
+                      resume="Virement fait"
+                    />
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
+        {aDecider.length > 0 ? <p>À décider avant : {aDecider.join(", ")}.</p> : null}
+
+        <section data-section="a-virer">
+          <h3 className="font-semibold">À virer</h3>
+          {lu.personnes.length === 0 ? (
+            <p className={DISCRET}>Rien à virer pour les paiements {deMois(lu.mois)}.</p>
+          ) : (
+            <ul className={LISTE}>
+              {lu.personnes.map((p) => (
+                <Personne key={p.apporteurId} p={p} c={commun} />
+              ))}
+            </ul>
+          )}
         </section>
-      ) : null}
-    </AdminBloc>
+
+        {lu.dejaVire.length > 0 ? (
+          <p className={DISCRET}>
+            Déjà viré ce mois-ci : {lu.dejaVire.length} personne(s) ·{" "}
+            {euros(lu.dejaVire.reduce((t, x) => t + x.totalCents, 0))}
+          </p>
+        ) : null}
+
+        {lu.arrive.length > 0 ? (
+          <section data-section="arrive">
+            <p className={DISCRET}>
+              Arrive en {nomDuMois(moisSuivant(lu.moisVersement))} (clients payés en{" "}
+              {nomDuMois(lu.moisVersement)}) :{" "}
+              {euros(lu.arrive.reduce((t, x) => t + x.totalCents, 0))} · pour information
+            </p>
+            <ul className={DISCRET}>
+              {lu.arrive.map((x) => (
+                <li key={x.apporteurId}>
+                  {x.apporteur} : {euros(x.totalCents)}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+      </AdminBloc>
+    </ZoneVirements>
   );
 }

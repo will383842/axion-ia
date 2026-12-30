@@ -10,7 +10,9 @@ import {
 } from "@/lib/jours-ouvres";
 
 import { totalTtcPieceCents } from "./autofacture-donnees";
+import type { RegleEcheance } from "./echeance-contrat-regles";
 import { euros } from "./regles";
+import { dateLimite } from "./versement-mensuel-regles";
 
 /** Référence interne d'une facture reçue, portée par `autofactureNumero` : jamais celle d'une autofacture. */
 export const PREFIXE_FACTURE_RECUE = "AXI-FRA-";
@@ -100,11 +102,19 @@ export function controlerSaisie(s: SaisieFacture, a: AttenduFacture): string | n
 }
 
 /**
- * Jour limite du virement : réception + 30 jours ; si la facture arrive au moins cinq jours ouvrés avant la
- * date promise, la plus proche des deux. Date promise illisible : la base seule.
+ * Jour limite du virement : réception + 30 jours, ou le 10 du mois qui suit la réception quand le contrat le
+ * promet (2.13, `regleEcheance` au jour de réception). Si la facture arrive au moins cinq jours ouvrés avant
+ * la date promise, la plus proche des deux. Date promise illisible : la base seule.
  */
-export function echeanceFactureRecue(recueLe: string, datePromise: string | null): string {
-  const base = ajouterJours(recueLe, 30);
+export function echeanceFactureRecue(
+  recueLe: string,
+  datePromise: string | null,
+  regle: RegleEcheance = "trente_jours",
+): string {
+  const base =
+    regle === "dix_du_mois_suivant"
+      ? dateLimite(recueLe.slice(0, 7)).jour
+      : ajouterJours(recueLe, 30);
   if (datePromise && ajouterJoursOuvres(recueLe, 5) <= datePromise && datePromise < base)
     return datePromise;
   return base;
@@ -141,6 +151,8 @@ export function texteDetail(e: {
   atteintLe: string | null;
   datePromise: string | null;
   regimeTva: "assujetti" | "franchise_293b" | null;
+  /** La règle de SON contrat au jour de l'envoi ; absente : trente jours. */
+  regle?: RegleEcheance | undefined;
   societe: {
     raisonSociale: string;
     adresse: string;
@@ -155,9 +167,13 @@ export function texteDetail(e: {
   const periode = jours.length
     ? `, facturées du ${jourLisible(jours[0]!)} au ${jourLisible(jours.at(-1)!)} et payées en entier`
     : ", payées en entier";
+  const auDix = e.regle === "dix_du_mois_suivant";
+  const sansDatePromise = auDix
+    ? "au plus tard le 10 du mois qui suit sa réception."
+    : "dans les 30 jours qui suivent sa réception.";
   const delai = e.datePromise
-    ? `Si nous la recevons au plus tard le ${jourLisible(joursOuvresAvant(e.datePromise, 5))}, nous la payons au plus tard le ${jourLisible(e.datePromise)}. Sinon, nous la payons dans les 30 jours qui suivent sa réception.`
-    : "Nous la payons dans les 30 jours qui suivent sa réception.";
+    ? `Si nous la recevons au plus tard le ${jourLisible(joursOuvresAvant(e.datePromise, 5))}, nous la payons au plus tard le ${jourLisible(e.datePromise)}${auDix ? `, ou le 10 du mois qui suit sa réception si cette date est plus proche` : ""}. Sinon, nous la payons ${sansDatePromise}`
+    : `Nous la payons ${sansDatePromise}`;
   const ttc = e.regimeTva ? totalTtcPieceCents(e.regimeTva, [e.montantHtCents]) : 0;
   const tva =
     e.regimeTva === "assujetti"
@@ -181,7 +197,7 @@ export function texteDetail(e: {
     `- « ${e.complement ? "Complément de prime" : "Prime"} du challenge ${e.titre} », quantité 1, ${montant} HT ;`,
     ...(e.atteintLe ? [`- date de la prestation : ${jourLisible(e.atteintLe)} ;`] : []),
     `- ${tva} ;`,
-    "- « Paiement à 30 jours. Pas d'escompte pour paiement anticipé. Pénalités de retard : taux de la Banque centrale européenne majoré de dix points. Indemnité forfaitaire pour frais de recouvrement : 40 €. »",
+    `- « ${auDix ? "Paiement au plus tard le 10 du mois qui suit la réception de la facture" : "Paiement à 30 jours"}. Pas d'escompte pour paiement anticipé. Pénalités de retard : taux de la Banque centrale européenne majoré de dix points. Indemnité forfaitaire pour frais de recouvrement : 40 €. »`,
     "",
     "Cette prime reste due même si vous n'avez pas accepté l'avenant à votre contrat.",
   ].join("\n");

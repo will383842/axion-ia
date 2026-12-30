@@ -362,7 +362,10 @@ export function filtreRetraitsPublics(keptSlugs: string[], now: Date) {
     confidentiality: "public" as const,
     deletedAt: null,
     publishedAt: { lte: now },
-    OR: [{ embargoUntil: null }, { embargoUntil: { lte: now } }],
+    AND: [
+      { OR: [{ embargoUntil: null }, { embargoUntil: { lte: now } }] },
+      { OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] },
+    ],
   };
 }
 

@@ -15,6 +15,8 @@ const AIGUILLAGE = new Set([
   ...["EspaceCadre.tsx", "page.tsx", "not-found.tsx"].map((f) => `${J}/${f}`),
   ...[
     "aide",
+    // Lot 2-H4c : l'écran « Challenge » du nouvel espace, derrière `espaceV10Pour`.
+    "challenge",
     "commissions",
     "demandes",
     "documents",
@@ -24,17 +26,32 @@ const AIGUILLAGE = new Set([
     // Lot 10-F3 : page neuve, 404 tant que l'annuaire est éteint.
     "entreprises/trouver",
     "factures",
+    // Lot 2-H5e : « Mes demandes de contact » au style B, sous `espaceV10Pour`.
+    "ma-page/demandes-contact",
+    // Lot 2-H5d : « Ma page web » au style B, sous `espaceV10Pour`.
+    "ma-page",
+    "ma-page/retirer",
     "mes-commissions",
+    // VUE OUTILS : « Mes outils » recomposé au style B, sous `espaceV10Pour`.
+    "outils",
     "photo",
     "photo/recentes",
     "stats",
     "supports",
+    "supports/kit-reseaux",
   ].map((d) => `${J}/${d}/page.tsx`),
+  // 2-H7 : avenants, page d'erreur et « Recevoir mon contrat » comme les maquettes, sous le réglage du nouvel espace.
+  ...["avenant/page.tsx", "avenant-appel/page.tsx", "avenant-page/page.tsx", "error.tsx"].map(
+    (f) => `${J}/${f}`,
+  ),
+  "src/app/apporteur/dossier/demande-contrat/[fiche]/[signature]/page.tsx",
+  // 2-H5b : la page des liens de l'e-mail de changement de compte, au style B nouvel espace allumé.
+  "src/app/apporteur/dossier/compte/[demande]/[signature]/page.tsx",
 ]);
 
 /** Ce qu'un fichier d'aiguillage a le droit de prendre dans `_v10`. */
 const PERMIS =
-  /^(Vue\w*V10|CadreV10|PageActiviteV10|(acces|annuaire|journee-ia|photo|textes-v10)\/[\w-]+)$/;
+  /^(Vue\w*V10|CadreV10|PageActiviteV10|(acces|annuaire|dernieres|journee-ia|ma-page|photo|textes-v10)\/[\w-]+|blocs\/dessins)$/;
 
 /**
  * Lot 5-D11 : la console montre à l'équipe la carte « Vos challenges » ELLE-MÊME, pour un aperçu exact
@@ -47,7 +64,8 @@ const APERCU_CONSOLE = "src/components/admin/apporteurs/challenges/EncartApercu.
  */
 const EXCEPTIONS = new Set([
   ...["lecture", "VosChallenges"].map((c) => `${APERCU_CONSOLE}|challenge/${c}`),
-  `${J}/challenge/page.tsx|challenge/SectionPresenterUnContact`,
+  // Lot 2-H4c : la même page lit aussi les challenges de la personne, pour le nouvel espace seulement.
+  ...["SectionPresenterUnContact", "lecture"].map((c) => `${J}/challenge/page.tsx|challenge/${c}`),
 ]);
 
 /** Les cibles dans `_v10` (chemin relatif à `_v10`) importées par la source d'un fichier. */
@@ -87,8 +105,8 @@ describe("l'espace actuel n'importe pas _v10", () => {
     expect(FICHIERS.flatMap((f) => fautes(f, lire(f)))).toEqual([]);
   }, 60_000);
 
-  it("la liste compte 16 fichiers, et chacun importe encore _v10", () => {
-    expect(AIGUILLAGE.size).toBe(16);
+  it("la liste compte 28 fichiers, et chacun importe encore _v10", () => {
+    expect(AIGUILLAGE.size).toBe(28);
     for (const f of AIGUILLAGE) expect(ciblesV10(f, lire(f)).length, f).toBeGreaterThan(0);
   });
 

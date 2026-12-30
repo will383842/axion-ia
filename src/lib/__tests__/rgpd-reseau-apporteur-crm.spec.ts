@@ -15,6 +15,10 @@ vi.mock("@/lib/prisma", () => ({
     },
     apporteurTransmission: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
     presentationContact: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
+    crmReseauCandidatSynchro: {
+      findUnique: async () => null,
+      updateMany: async () => ({ count: 0 }),
+    },
     submission: { findMany: async () => [] },
     crmReseauSynchro: { findUnique: h.crm },
     apporteurReseauSiret: { findUnique: async () => null },
@@ -40,6 +44,7 @@ vi.mock("@/lib/prisma", () => ({
     challengeAcceptation: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
     teamMember: { findMany: async () => [] },
     teamMemberPhoto: { findMany: async () => [] },
+    apporteurRetour: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
     apporteurMessageRecu: { findMany: async () => [] },
     apporteurAppel: { findMany: async () => [] },
     apporteurConnexion: { findMany: async () => [] },
@@ -114,6 +119,14 @@ describe("export apporteur : sa fiche dans le CRM", () => {
     expect(r.apporteur).not.toHaveProperty("ficheCrmPro");
   });
 
+  it("fiche par étape reçue (suivi marqué) : la liste le dit", async () => {
+    h.crm.mockResolvedValue({ ...LIGNE, empreinte: "Etechnique" });
+    const donnees = (await exporter()).apporteur!.ficheCrmPro!.donnees;
+    expect(donnees).toContain("étape du parcours et sa date");
+    expect(donnees).toContain("empreinte codée de l'adresse e-mail");
+    expect(JSON.stringify(donnees)).not.toContain("Etechnique");
+  });
+
   it("ligne acquittée : « recue », avec les dates et la liste des informations transmises", async () => {
     h.crm.mockResolvedValue(LIGNE);
     const r = await exporter();
@@ -136,6 +149,7 @@ describe("export apporteur : sa fiche dans le CRM", () => {
       "dernierCode",
       "dernierEssaiLe",
       "emisLe",
+      "empreinte",
     ]);
   });
 

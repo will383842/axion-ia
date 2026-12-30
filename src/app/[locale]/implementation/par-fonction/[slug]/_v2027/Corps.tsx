@@ -33,7 +33,6 @@ import {
   FeuillesImp,
   FinImp,
   HeroImp,
-  Raccord,
   VoisinesImp,
 } from "../../../_v2027/famille/kit";
 
@@ -134,7 +133,6 @@ export function CorpsFonctionImp2027({ slug }: { slug: string }) {
           <CartesImp items={f.tuiles} variante="bento" classe="fn-tuiles" />
         </Section>
 
-        <Raccord de="ivoire" vers="mocha" forme="biais" />
         <Section id="exemple" etiquette="t-ex" fond="mocha">
           <figure className="fn-ex">
             <figcaption id="t-ex">
@@ -169,7 +167,6 @@ export function CorpsFonctionImp2027({ slug }: { slug: string }) {
             </div>
           </figure>
         </Section>
-        <Raccord de="mocha" vers="ivoire" forme="vague" />
 
         <FaqImp
           id={`faq-${f.slug}`}

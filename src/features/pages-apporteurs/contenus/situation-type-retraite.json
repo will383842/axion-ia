@@ -4,11 +4,11 @@
   "description": "Exemple type : un retraité reste en contact avec d'anciens confrères dirigeants et en présente un à Axion-IA.com, à son rythme.",
   "h1": "Que fait un retraité de son réseau de dirigeants ?",
   "h1Accent": "réseau",
-  "accroche": "Les anciens confrères vous parlent encore de leurs tracas ; sans rien à proposer, la conversation s'arrête là.",
+  "accroche": "Un ancien collègue au café, et les souvenirs ouvrent la suite.",
   "reponse": "Il peut reprendre des nouvelles, écouter les préoccupations et, avec l'accord du dirigeant, déclarer son entreprise. Rien ne l'oblige ensuite à assister aux rendez-vous ni à tenir un calendrier de relances.",
   "chapo": "Cet itinéraire est un exemple type, ce n'est pas un témoignage. Avant de commencer, vérifiez auprès de votre caisse de retraite les règles de cumul.",
   "fil": "Un retraité et son réseau",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "situation",
     "mots": ["Un déjeuner d'anciens", "Une inquiétude", "Un accord"],
@@ -191,14 +191,14 @@
   "vitrine": {
     "intertitre": "Que faire une fois rentré chez vous ?",
     "accent": "chez vous",
-    "espace": "Chez vous, au calme, saisissez dans votre espace l'usine ou l'association dont le responsable vient d'accepter.",
-    "pageWeb": "Si la réponse tarde, votre ancien confrère garde une page à votre nom pour revenir vers vous quand il veut.",
+    "espace": "Inutile de tout noter sur un papier : l'espace personnel se souvient pour vous de chaque entreprise signalée, à consulter quand l'envie vous prend.",
+    "pageWeb": "Votre ancien confrère a égaré votre numéro ? Avec la page à votre prénom, il vous retrouve et vous écrit à son heure.",
     "carte": "Lors d'un déjeuner entre anciens, la carte à imprimer évite de griffonner vos coordonnées sur la nappe."
   },
   "premierClient": {
     "intertitre": "Comment renouer autour d'un flyer ?",
     "accent": "renouer",
-    "connaissances": "Un ancien partenaire fête un départ, un confrère inaugure ses locaux : vous êtes invité. Glissez un flyer dans la conversation.",
+    "connaissances": "Une partie de pétanque, un ancien sous-traitant qui dirige toujours sa société : entre deux boules, parlez-lui et tendez-lui un flyer.",
     "visites": "Les entreprises que vous visiez jadis ont changé de dirigeant. Repassez vous présenter : votre histoire commune intéresse souvent le successeur."
   },
   "questionsIntertitre": "Quelles précautions avant d'appeler un ancien confrère ?",
@@ -303,12 +303,19 @@
   "appel": {
     "intertitre": "Un ancien confrère dirige encore une entreprise ?",
     "accent": "confrère",
-    "texte": "Avant de l'appeler, venez regarder le contrat avec nous lors d'un rendez-vous."
+    "texte": "Passez nous voir à l'occasion d'un rendez-vous, sans cravate. Avant cela, renseignez-vous auprès de votre caisse de retraite sur le cumul."
   },
   "avantages": [],
   "challenges": {
     "intertitre": "Challenges et primes : à votre rythme ?",
     "accent": "rythme",
     "texte": "Un retraité suit un challenge seulement s'il en a envie : son règlement et ses dates figurent dans l'espace apporteur, et une prime peut s'ajouter à la commission sur les Journées IA payées."
+  },
+  "ambiance": {
+    "intertitre": "Des nouvelles à prendre, et à donner ?",
+    "accent": "nouvelles",
+    "parler": "Vous avez du temps pour une vraie conversation ? Nous aussi la préférons. Écrivez comme vous parlez, nous vous lirons avec attention.",
+    "avancer": "Vous retrouvez l'ancien responsable des achats à la brocante. Il accepte qu'on le contacte, et nous faisons tout le reste.",
+    "simples": "Pas de calendrier de relances ni de présence imposée. Le jardin, les cartes, les amis gardent leur priorité, évidemment."
   }
 }

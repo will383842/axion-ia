@@ -4,11 +4,11 @@
   "description": "Le contrat d'apporteur d'affaires d'Axion-IA.com, clause par clause : votre rôle, la commission, l'entreprise réservée à votre nom et la façon d'arrêter.",
   "h1": "Que contient le contrat d'apporteur d'affaires ?",
   "h1Accent": "contrat",
-  "accroche": "Un contrat flou laisse toujours la même inquiétude, celle de présenter un client sans savoir ce qui vous revient.",
+  "accroche": "Un contrat qui se lit tranquillement, autour d'un café.",
   "reponse": "Il écrit ce que vous faites, ce qui vous est payé et quand, ce qui est réservé à votre nom, et comment arrêter. Il se lit en entier avant de signer.",
   "chapo": "Voici dans quel ordre le parcourir, article par article, et ce que chaque passage change pour vous.",
   "fil": "Le contrat, clause par clause",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "trajet",
     "mots": ["Lire", "Vérifier", "Signer"],
@@ -409,14 +409,14 @@
   "vitrine": {
     "intertitre": "Que retrouvez-vous une fois le contrat signé ?",
     "accent": "contrat signé",
-    "espace": "Après signature, votre espace personnel rassemble les entreprises déclarées et les commissions, pour relire votre situation face au texte.",
-    "pageWeb": "La page web à votre nom vous présente comme apporteur d'affaires indépendant, un rôle que le contrat écrit précisément.",
+    "espace": "Le texte pose les règles, votre espace personnel raconte la vie réelle : quel dossier s'ouvre, lequel mûrit, lequel aboutit.",
+    "pageWeb": "Indépendant sur le papier, vous l'êtes aussi à l'écran : les dirigeants curieux vous laissent un message sur une page web bien à vous.",
     "carte": "Sur votre carte à imprimer, un QR renvoie vers votre page, tandis que les engagements restent écrits dans le contrat."
   },
   "premierClient": {
     "intertitre": "Contrat signé : par où commencer ?",
     "accent": "par où commencer",
-    "connaissances": "Relisez votre liste de contacts et choisissez un dirigeant à qui remettre un flyer. Avec son accord, vous déclarez son entreprise.",
+    "connaissances": "Au club de pétanque, votre adversaire préféré dirige une entreprise de peinture : après la partie, offrez la revanche et glissez-lui un flyer.",
     "visites": "Vous organisez vos visites librement : le contrat n'impose ni secteur ni quantité de rendez-vous. Notez chaque entreprise où un flyer est remis."
   },
   "questionsIntertitre": "Que demande-t-on souvent avant de parapher ?",
@@ -545,7 +545,7 @@
   "appel": {
     "intertitre": "Une clause vous arrête encore ?",
     "accent": "clause",
-    "texte": "Prenez rendez-vous : nous relisons la clause avec vous, le contrat sous les yeux."
+    "texte": "Fixons un rendez-vous, contrat ouvert devant vous. Signalez chaque clause à vérifier, notamment au regard de vos engagements actuels, et nous l'expliquons."
   },
   "avantages": [],
   "droit": [
@@ -560,5 +560,12 @@
     "intertitre": "Où lire le règlement des challenges ?",
     "accent": "challenges",
     "texte": "Chaque challenge a son règlement et ses dates, publiés dans l'espace apporteur. Il compte les Journées IA facturées puis payées ; une prime peut s'ajouter à la commission, et la participation reste libre."
+  },
+  "ambiance": {
+    "intertitre": "Une ligne qui vous chiffonne, on regarde ?",
+    "accent": "chiffonne",
+    "parler": "Surlignez, annotez, renvoyez-nous vos remarques. Un juriste de votre choix peut aussi relire, nous trouvons cette prudence tout à fait saine.",
+    "avancer": "Vous signez, puis votre ancienne propriétaire, devenue gérante d'hôtel, vous parle de réservations. Avec son accord, vous la déclarez, puis nous la rencontrons.",
+    "simples": "Aucune signature ne s'arrache ici. Posez le document, reprenez-le demain, parlez-en chez vous : nous serons toujours contents de vous lire."
   }
 }

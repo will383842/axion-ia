@@ -1,12 +1,12 @@
 {
   "avantages": [],
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "slug": "code-ape-apporteur-d-affaires",
   "titre": "Apporteur d'affaires : quel code APE ?",
   "description": "Le code APE décrit l'activité principale : ce qu'il montre, pourquoi il change avec la NAF 2025, et ce que le contrat d'apporteur demande vraiment.",
   "h1": "Quel code APE pour une activité d'apporteur d'affaires ?",
   "h1Accent": "APE",
-  "accroche": "Chercher le bon numéro administratif bloque bien des projets, alors que le contrat regarde surtout votre SIREN actif.",
+  "accroche": "Une formalité de réglée, et la place est aux rencontres.",
   "reponse": "Aucun code n'est à viser pour apporter des affaires chez Axion-IA.com : le contrat demande un SIREN actif. Le code qui vous est attribué décrit votre activité principale.",
   "chapo": "Beaucoup cherchent un numéro à recopier. Mieux vaut comprendre ce qu'il dit et décrire clairement ce que vous faites.",
   "fil": "Code APE",
@@ -197,14 +197,14 @@
   "vitrine": {
     "intertitre": "Un code précis doit-il vous arrêter ?",
     "accent": "vous arrêter",
-    "espace": "Une fois votre situation en ordre, l'espace personnel accueille vos déclarations d'entreprises et les documents liés au contrat.",
-    "pageWeb": "Décrivez votre activité réelle, et laissez la page web à votre nom expliquer que vous présentez des entreprises.",
+    "espace": "Une fois vos papiers en règle, l'espace personnel réunit les entreprises que vous présentez et vous montre où chacune en est.",
+    "pageWeb": "Quel que soit votre métier principal, une page web signée de votre prénom explique cette activité en clair et laisse un dirigeant vous écrire.",
     "carte": "Votre nom figure sur la carte à imprimer, pas un code administratif que le dirigeant ne lira jamais."
   },
   "premierClient": {
     "intertitre": "Une fois immatriculé, qui aller voir ?",
     "accent": "qui aller voir",
-    "connaissances": "Prévenez vos relations que votre activité démarre et montrez-leur un flyer. Un premier contact aime savoir ce que vous présentez.",
+    "connaissances": "Le libraire de votre rue vous demande des nouvelles de votre immatriculation. Profitez-en pour lui montrer un flyer et dire ce que vous présentez.",
     "visites": "Préparez une petite tournée dans votre commune : une dizaine d'entreprises, un flyer pour chacune, et un carnet pour noter les réactions."
   },
   "questionsIntertitre": "Que faire si le code reçu vous surprend ?",
@@ -301,7 +301,7 @@
   "appel": {
     "intertitre": "Votre activité est déjà enregistrée quelque part ?",
     "accent": "enregistrée",
-    "texte": "Prenez rendez-vous pour vérifier ensemble ce que le contrat vous demandera de fournir."
+    "texte": "Un rendez-vous vaut mieux qu'une soirée sur les forums. Nous ferons connaissance, et vous vérifierez les points administratifs auprès de l'organisme compétent."
   },
   "droit": [
     {
@@ -321,5 +321,12 @@
     "intertitre": "Un code change-t-il l'accès aux challenges ?",
     "accent": "challenges",
     "texte": "Votre code APE ne décide de rien ici : les challenges s'ouvrent selon votre contrat et leur règlement. Les Journées IA facturées puis payées peuvent y ajouter une prime à la commission. La participation reste libre."
+  },
+  "ambiance": {
+    "intertitre": "Perdu dans les codes administratifs ?",
+    "accent": "codes",
+    "parler": "Envoyez-nous votre question telle qu'elle vient, même mal formulée. Nous vous disons ce que le contrat demande, et ce qu'il ne demande pas.",
+    "avancer": "Vous dépannez des machines et un client, gérant d'une société, parle d'IA. Votre SIREN actif en poche, vous nous le présentez avec son accord.",
+    "simples": "Nul besoin de connaître la nomenclature par cœur. Votre activité réelle, dite avec vos mots, nous suffit pour commencer à discuter."
   }
 }

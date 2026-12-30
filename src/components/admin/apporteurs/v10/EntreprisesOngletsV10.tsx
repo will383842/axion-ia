@@ -49,10 +49,12 @@ export function TiroirRepondreV10({
   id,
   nomFamilleSuggere,
   entreprise,
+  opposee = false,
 }: {
   id: string;
   nomFamilleSuggere: string;
   entreprise?: string | undefined;
+  opposee?: boolean;
 }): React.ReactElement {
   return (
     <details className="rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-border)]">
@@ -64,6 +66,7 @@ export function TiroirRepondreV10({
           id={id}
           nomFamilleSuggere={nomFamilleSuggere}
           entreprise={entreprise}
+          opposee={opposee}
         />
       </div>
     </details>

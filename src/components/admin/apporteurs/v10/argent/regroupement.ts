@@ -1,6 +1,6 @@
 /**
  * Console V10 — Argent : les 7 statuts de commission regroupés en 5 onglets (lecture pure).
- * À qualifier · À verser · Suspendues (Attente vigilance) · Versées · Autres
+ * À qualifier · À verser · Attend les pièces URSSAF · Versées · Autres
  * (Reprises, Annulées, Retenues). Aucune commission perdue ni comptée deux fois : chaque statut
  * appartient à UN onglet. Les 7 valeurs de `?statut=` restent lisibles (anciens liens).
  */
@@ -34,7 +34,7 @@ export const ONGLETS_V10: ReadonlyArray<{
   { cle: "due", libelle: MOTS_RESEAU.aVerser, statuts: ["due"] },
   {
     cle: "en_attente_vigilance",
-    libelle: "Suspendues (Attente vigilance)",
+    libelle: "Attend les pièces URSSAF",
     statuts: ["en_attente_vigilance"],
   },
   { cle: "versee", libelle: "Versées", statuts: ["versee"] },

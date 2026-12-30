@@ -39,6 +39,8 @@ import {
 } from "@/lib/seo";
 import { listPublishedJobOffers } from "@/lib/careers/job-offers";
 import { WORKMODE_LABELS, isNew, salaryLabel } from "@/lib/careers/format";
+import { estOffreVivier, ligneRepartition } from "@/lib/careers/offre-ouverte";
+import { DESCRIPTION_CARRIERES } from "@/content/careers/description";
 import { OffersEmbedPromo } from "@/components/careers/OffersEmbedPromo";
 import { BlocAvisCollaborateurs } from "@/components/reviews/BlocAvisCollaborateurs";
 import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
@@ -64,8 +66,8 @@ export async function generateMetadata({
       ? "Emploi IA à Grenoble et en France · Axion-IA.com"
       : "Careers · join Axion-IA.com",
     description: isFr
-      ? "Axion-IA.com recrute : communication, juridique, technique, commerce. Postes à Grenoble et partout en France. Candidature en ligne en quelques minutes."
-      : "Join Axion-IA.com, the operational AI firm. Browse our open positions and apply in minutes — on-site, hybrid or remote across France.",
+      ? DESCRIPTION_CARRIERES
+      : "Join Axion-IA.com, the operational AI firm. Browse our roles, join our talent pool or apply to freelance missions across France.",
   });
   // FR-only : EN désactivé → noindex explicite (ceinture + bretelles avec le 301).
   if (!isFr) return { ...base, robots: { index: false, follow: true } };
@@ -180,12 +182,16 @@ export default async function CarrieresHubPage({
       <ServiceHero
         eyebrow={
           isFr
-            ? `Offres d'emploi · ${all.length} poste${all.length > 1 ? "s" : ""} ouvert${all.length > 1 ? "s" : ""} 🚀`
-            : `Job openings · ${all.length} open role${all.length > 1 ? "s" : ""} 🚀`
+            ? `Offres d'emploi · ${all.length} métier${all.length > 1 ? "s" : ""}`
+            : `Job openings · ${all.length} role${all.length > 1 ? "s" : ""}`
         }
         title={isFr ? "Emploi IA :" : "We're hiring — build the AI that"}
         titleEm={isFr ? "rejoignez Axion-IA.com" : "actually changes how companies work"}
-        description={isFr ? EMPLOYER_BRAND.heroIntroFr : EMPLOYER_BRAND.heroIntroEn}
+        description={
+          isFr
+            ? `${ligneRepartition(all)}${all.length > 0 ? ". " : ""}${EMPLOYER_BRAND.heroIntroFr}`
+            : EMPLOYER_BRAND.heroIntroEn
+        }
         ctas={
           <>
             <Cta href="#offres" track="careers-hero-see-offers">
@@ -443,6 +449,11 @@ export default async function CarrieresHubPage({
                                   <h4 className="group-hover:text-terracotta font-serif text-lg font-semibold transition-colors">
                                     {isFr ? o.titleFr : o.titleEn}
                                   </h4>
+                                  {estOffreVivier(o) ? (
+                                    <span className="text-fg-muted border-border mt-1 self-start rounded-full border px-2 py-0.5 text-xs">
+                                      {isFr ? "Vivier" : "Talent pool"}
+                                    </span>
+                                  ) : null}
                                   <p className="text-fg-muted mt-2 line-clamp-2 text-sm">
                                     {isFr ? o.summaryFr : o.summaryEn}
                                   </p>

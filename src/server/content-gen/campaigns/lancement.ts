@@ -18,6 +18,7 @@ import {
   refusSansProduction,
   type Controle,
 } from "./controle-lancement-pur";
+import { lireEtatTitres, poidsBlogFromTitreSeul, refusTitres } from "./titres-campagne";
 
 export type Tx = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
 
@@ -67,6 +68,11 @@ export async function controlerSousVerrou(
   }
   if (campagne.archivedAt) {
     return { ok: false, message: "Cette campagne est archivée : elle ne peut plus être lancée." };
+  }
+  // Liste de titres AVANT le budget (lancement, programmation et reprise).
+  if (poidsBlogFromTitreSeul(campagne)) {
+    const invalides = refusTitres(await lireEtatTitres(id, tx), campagne);
+    if (invalides !== null) return { ok: false, message: invalides };
   }
   const nonEcrits = await tx.contentGenJob.count({
     where: { campaignId: id, status: { in: [...STATUTS_NON_ECRITS] } },

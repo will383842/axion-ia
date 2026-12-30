@@ -56,7 +56,8 @@ describe("lot 7-B1 : affichage", () => {
     expect(vue("_vues/VueKitReseaux.tsx")).toContain(
       "const afficher = v10 ? insecable : undefined",
     );
-    expect(vue("supports/kit-reseaux/page.tsx")).toContain("v10={espaceV10Pour(dossier.id)}");
+    expect(vue("supports/kit-reseaux/page.tsx")).toContain("espaceV10Pour(dossier.id) ? (");
+    expect(vue("_v10/VueKitReseauxV10.tsx")).toContain("afficher={insecable}");
   });
 
   it("N7 : titre du compte bancaire en gras dans le nouvel espace seulement", () => {

@@ -9,10 +9,11 @@
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 
-import { aVirerPartielCents, etatEcheances } from "./autofacture-donnees";
+import { aVirerPartielCents, etatEcheances, jourParis } from "./autofacture-donnees";
 import { ACTIVITE_NEUTRALISATION } from "./commissions";
 import { echeancesPrimes } from "./echeance-prime";
 import { etatExamenPresentations, examenDisponible, filtreHorsExamen } from "./examen-commission";
+import { piecesSousAccord } from "./accord-facture-prime";
 import { PREFIXE_FACTURE_RECUE } from "./facture-recue-regles";
 import {
   horsAvoirsDesLignesEnAttente,
@@ -49,6 +50,8 @@ export interface PieceDuMois extends VirementAFaire {
   avoirs: string[];
   /** Facture reçue de la personne : elle se marque toujours à part. */
   recue: boolean;
+  /** Pièce établie sous l'accord d'une prime : à part elle aussi, aucune reprise n'y est déduite. */
+  sousAccord?: true;
 }
 
 export interface CompteDuVirement {
@@ -97,6 +100,8 @@ export function moisPrecedent(mois: MoisCivil): MoisCivil {
 interface FaitsDePiece {
   paye: Date;
   primeDuReglement: boolean;
+  /** Des primes 2027 seules : validées après leur mois, elles peuvent attendre le versement suivant. */
+  primesSeules: boolean;
   dejaEnPartieVersee: boolean;
   avoirs: string[];
 }
@@ -148,13 +153,18 @@ async function lireFaits(pieces: readonly VirementAFaire[]): Promise<Map<string,
     );
     const dates = lignes.map((l) => {
       const paye = estPrimeChallenge(l)
-        ? primes.get(l.factureId)?.seuilPayeLe
+        ? primes.get(l.factureId)?.conditionsLe
         : paiements.get(l.factureId);
       return (paye ?? emissions.get(p.numero)!).getTime();
     });
     out.set(p.numero, {
       paye: dates.length ? new Date(Math.min(...dates)) : p.emissionAt,
       primeDuReglement: [...primes.values()].some((x) => x.reglementSeul),
+      primesSeules:
+        lignes.length > 0 &&
+        lignes.every(
+          (l) => estPrimeChallenge(l) && primes.get(l.factureId)?.reglementSeul === false,
+        ),
       dejaEnPartieVersee: versees.some((l) => l.autofactureNumero === p.numero),
       avoirs: [
         ...new Set(
@@ -248,6 +258,7 @@ export async function lireVersementDuMois(
   maintenant: Date = new Date(),
 ): Promise<VersementDuMoisLu> {
   const virements = await lireVirementsAFaire();
+  const sousAccord = await piecesSousAccord(virements.map((v) => v.numero));
   const [faits, comptes, reprises, dejaVire, primesAValider] = await Promise.all([
     lireFaits(virements),
     enrichirVirements(virements, maintenant),
@@ -275,6 +286,7 @@ export async function lireVersementDuMois(
       echeanceAvantFinDePeriode: signal !== "aucun",
       avoirs: f.avoirs,
       recue: v.numero.startsWith(PREFIXE_FACTURE_RECUE),
+      ...(sousAccord.has(v.numero) ? { sousAccord: true as const } : {}),
     };
     const c = comptes.get(v.numero);
     const compte: CompteDuVirement = {
@@ -283,7 +295,14 @@ export async function lireVersementDuMois(
       precedentFin4: c?.precedentFin4 ?? null,
       repriseEnAttenteCents: reprises.get(v.apporteurId) ?? 0,
     };
-    const classe = classer(somme, maintenant);
+    const lue = classer(somme, maintenant);
+    // Validée après le versement de son mois : elle suit la liste si sa date limite le permet.
+    const classe =
+      lue === "a_regler_a_part" &&
+      f.primesSeules &&
+      jourParis(e.echeance) >= fenetreDeVersement(mois).dernier
+        ? "a_virer"
+        : lue;
     // La date limite est lue AVANT le classement « mois en cours » : la prime de décembre payée le
     // 01/01 est due le 31/01, avant le versement de février.
     const pressee = signal === "toujours" && (classe === "mois_en_cours" || f.primeDuReglement);
@@ -307,7 +326,7 @@ export async function lireVersementDuMois(
         totalGroupeCents: 0,
         autres: [],
       };
-      if (piece.recue || v.facturesNonCouvertes) p.autres.push(piece);
+      if (piece.recue || piece.sousAccord || v.facturesNonCouvertes) p.autres.push(piece);
       else {
         p.groupees.push(piece);
         p.totalGroupeCents += v.totalCents;

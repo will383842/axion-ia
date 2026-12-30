@@ -5,6 +5,8 @@ export const TEXTES_AIDE_V10 = {
   poser: { titre: "Poser une question", phrase: "Un doute sur un document, une règle, un outil." },
   tutoriels: { titre: "Tous les tutoriels", phrase: "Les guides remis avec votre contrat." },
   faq: { titre: "Questions fréquentes" },
+  ecrire: "Poser une question",
+  reservation: "Durée de réservation",
   retour: "Retour à mon espace",
   questions: [
     {

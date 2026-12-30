@@ -233,3 +233,16 @@ describe("fiche candidature — refonte branchée", () => {
     expect(c.textContent).not.toMatch(/inconnu_x/);
   });
 });
+
+describe("fiche candidature — anti-spam non vérifié", () => {
+  it("🔴 dit clairement l'effet d'une note", async () => {
+    const c = await rendre({ antispamNonVerifie: true });
+    expect(c.textContent).toContain("Anti-spam non vérifié");
+    expect(c.textContent).toContain("quel que soit son texte, vaut vérification");
+  });
+
+  it("rien de tel sur une candidature vérifiée", async () => {
+    const c = await rendre();
+    expect(c.textContent).not.toContain("vaut vérification");
+  });
+});

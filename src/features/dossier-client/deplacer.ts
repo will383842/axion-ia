@@ -27,6 +27,7 @@
  */
 
 import { reessayerSiInterblocage } from "@/features/questionnaire-preaudit/interblocage";
+import { controlerAvantDeValider } from "@/lib/controles-differes";
 
 import type { BaseTransactionnelle } from "./base";
 import { estClientTestInterne } from "./client-test";
@@ -171,6 +172,7 @@ async function deplacerDansUneTransaction(
         parAdminId: e.parAdminId,
       },
     });
+    await controlerAvantDeValider(tx);
     return { faits: faits.length, participants };
   });
 }

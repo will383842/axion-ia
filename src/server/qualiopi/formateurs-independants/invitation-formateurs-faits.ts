@@ -19,6 +19,8 @@ import { prisma } from "@/lib/prisma";
 import { ERASED_PLACEHOLDER } from "@/lib/rgpd-erase";
 import { estCandidatureFreelance } from "@/server/calendly/rattachement-formateur";
 
+import { EVENEMENTS_VERIFICATION, resteNonVerifiee } from "@/lib/careers/antispam-non-verifie";
+
 import { siretDuFormulaire } from "./controle-siret-candidature";
 
 export const SELECT_CANDIDATURE_INVITATION = {
@@ -36,6 +38,7 @@ export const SELECT_CANDIDATURE_INVITATION = {
   clotureSansSuiteAt: true,
   trainerId: true,
   answers: true,
+  events: EVENEMENTS_VERIFICATION,
   offer: {
     select: { slug: true, titleFr: true, employmentType: true, secondaryEmploymentType: true },
   },
@@ -57,6 +60,8 @@ export interface CandidatureInvitation {
   trainerId: string | null;
   /** Les réponses du formulaire (le SIRET y est, pour un formateur indépendant). */
   answers?: unknown;
+  /** Marque « anti-spam non vérifié » et gestes de l'équipe. */
+  events?: ReadonlyArray<{ authorId: string | null }>;
   offer: {
     slug: string | null;
     titleFr: string | null;
@@ -73,6 +78,8 @@ export interface FaitsInvitation {
   /** Identifiant de la personne : l'empreinte, sinon la candidature. */
   readonly personneId: string;
   readonly freelance: boolean;
+  /** Anti-spam non vérifié, et personne n'a encore agi sur le dossier. */
+  readonly antispamNonVerifie: boolean;
   /** Une candidature de la personne a déjà reçu F1 ou F55. */
   readonly dejaInvitee: boolean;
   /** Un échange (formateur OU apporteur) a été réservé par la personne, même annulé. */
@@ -209,6 +216,7 @@ export async function lireFaitsInvitation(
       prenom: prenomBrut,
       personneId: c.emailHash ?? c.id,
       freelance: estCandidatureFreelance(c),
+      antispamNonVerifie: resteNonVerifiee(c.events ?? []),
       dejaInvitee:
         soeurs.some(
           (s) => lignes.has(s.id) && (s.invitationFormateurAt !== null || s.rattrapageAt !== null),
@@ -252,6 +260,7 @@ export function motifNePasInviter(f: FaitsInvitation): string | null {
   if (f.opposition) return "opposition";
   if (f.adresseMorte) return "adresse-morte";
   if (f.decidee) return "decidee";
+  if (f.antispamNonVerifie) return "antispam-non-verifie";
   if (f.dejaInvitee) return "deja-invitee";
   if (f.reserve) return "deja-reserve";
   // Will a déjà échangé avec la personne (réponse reçue ou « répondu ailleurs ») : ni F1 ni

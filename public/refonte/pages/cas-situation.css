@@ -33,6 +33,9 @@
 .p27.cs .cs-hero .p27-h--1 {
   max-width: 17ch;
   font-size: clamp(1.9rem, 1.05rem + 3.4vw, 3.9rem);
+  /* Réglages gardés tels quels : la fiche de cas, qui les posait, suit désormais le socle. */
+  line-height: 1.05;
+  letter-spacing: -0.035em;
 }
 .p27 .cs-reponse {
   max-width: 52ch;

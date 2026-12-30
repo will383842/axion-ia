@@ -228,9 +228,10 @@ describe("lancerContenu : abandons", () => {
     expect(deposes).toHaveLength(0);
   });
 
-  it("dossier insuffisant : abandon", async () => {
+  it("réponse du collecteur illisible : abandon", async () => {
     vi.mocked(collecterFaits).mockResolvedValue({
       verdict: "dossier_insuffisant",
+      illisible: true,
       faits: [],
       ecartes: [],
       raison: "peu",
@@ -856,9 +857,10 @@ describe("lancerRelecture : ordre des rôles", () => {
     expect(critiquerArticle).not.toHaveBeenCalled();
   });
 
-  it("dossier insuffisant : le texte de l'auteur part à relire, ni critique ni réécriture", async () => {
+  it("collecteur illisible : le texte de l'auteur part à relire, ni critique ni réécriture", async () => {
     vi.mocked(collecterFaits).mockResolvedValue({
       verdict: "dossier_insuffisant",
+      illisible: true,
       faits: [],
       ecartes: [],
       raison: "peu",
@@ -1680,5 +1682,72 @@ describe("lancerRelecture : voie de reprise, défauts non graves (C37d)", () => 
     expect(deposes[0]).toMatchObject({
       correctionsARelire: [expect.objectContaining({ probleme: "liste trop longue" })],
     });
+  });
+});
+
+describe("lancerContenu : plafond franchi par un appel déjà payé", () => {
+  const collecteACent = () =>
+    vi.mocked(collecterFaits).mockImplementation(async (_e, _a, compteur) => {
+      compteur.ajouter("collecteur", 1.46);
+      return { verdict: "dossier_complet", faits: [], ecartes: [], raison: null } as never;
+    });
+
+  it("l'article continue, l'avertissement est au dossier, relecture humaine obligatoire", async () => {
+    collecteACent();
+    const details: string[] = [];
+    const { p, deposes, refus } = ports(async () => porteOk);
+    const r = await lancerContenu(besoin, {
+      ...p,
+      journaliser: async (e) => void details.push(String(e.detail ?? "")),
+    });
+    expect(r.issue).toBe("a_relire");
+    expect(redigerArticle).toHaveBeenCalled();
+    expect(refus).toHaveLength(0);
+    expect(deposes[0]).toMatchObject({
+      relectureObligatoire: true,
+      correctionsARelire: [expect.objectContaining({ probleme: "budget_depasse" })],
+    });
+    expect(details.filter((d) => d.includes("rôle collecteur à 1.46 $"))).toHaveLength(1);
+  });
+
+  it("reprise : un dépassement d'un passage précédent impose aussi la relecture", async () => {
+    const { p, deposes } = ports(async () => porteOk);
+    await lancerContenu(besoin, { ...p, depensesAnterieures: async () => ({ collecteur: 1.46 }) });
+    expect(deposes[0]).toMatchObject({ relectureObligatoire: true });
+  });
+
+  it("reprise : un total passé au-dessus de 3 $ sans rôle dépassé impose aussi la relecture", async () => {
+    const { p, deposes } = ports(async () => porteOk);
+    await lancerContenu(besoin, {
+      ...p,
+      depensesAnterieures: async () => ({
+        strateg: 0.9,
+        collecteur: 1,
+        redacteur: 0.9,
+        expert: 0.6,
+      }),
+    });
+    expect(deposes[0]).toMatchObject({ relectureObligatoire: true });
+  });
+
+  it("registre illisible : l'article continue, relecture humaine par prudence", async () => {
+    const { p, deposes } = ports(async () => porteOk);
+    const r = await lancerContenu(besoin, {
+      ...p,
+      depensesAnterieures: async () => {
+        throw new Error("base injoignable");
+      },
+    });
+    expect(r.issue).toBe("a_relire");
+    expect(deposes[0]).toMatchObject({
+      relectureObligatoire: true,
+      correctionsARelire: [expect.objectContaining({ probleme: "budget_depasse" })],
+    });
+  });
+
+  it("sans dépassement : rien n'est ajouté", async () => {
+    const { p, deposes } = ports(async () => porteOk);
+    await lancerContenu(besoin, { ...p, depensesAnterieures: async () => ({ collecteur: 0.5 }) });
+    expect(deposes[0]).toMatchObject({ relectureObligatoire: false });
   });
 });

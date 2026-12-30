@@ -72,7 +72,7 @@ export function GabaritEquipe({ cas, proches, dates, enrichi, situation }: Donne
       <BlocPourQui cas={cas} enrichi={enrichi} />
       <BlocQuestions cas={cas} enrichi={enrichi} fond="sable" />
       <BlocProches situation={situation} cas={cas} enrichi={enrichi} proches={proches} />
-      <BlocAppel cas={cas} enrichi={enrichi} dates={dates} fond="mocha" />
+      <BlocAppel cas={cas} enrichi={enrichi} dates={dates} />
     </CadreCas>
   );
 }

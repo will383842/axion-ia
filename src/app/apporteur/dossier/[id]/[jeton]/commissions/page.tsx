@@ -14,7 +14,10 @@ import { contratAuDixDe } from "@/features/apporteurs-reseau/espace-commissions"
 import { versementMensuelActif } from "@/features/apporteurs-reseau/interrupteur-versement-mensuel";
 import type { Metadata } from "next";
 
-import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
+import {
+  espaceV10Actif,
+  espaceV10Pour,
+} from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import {
   DATE_PUBLICATION_GRILLE,
@@ -25,6 +28,7 @@ import historique from "@/features/apporteurs-reseau/grille-reference-historique
 import { GRILLE_RESERVEE } from "@/features/apporteurs-reseau/grille-reservee";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 
+import { EcranReserve } from "../_v10/dernieres/EcranReserve";
 import { Coquille, EcranEtat } from "../Coquille";
 import { VueGrilleV10 } from "../_v10/VueGrilleV10";
 import { EspaceCadre } from "../EspaceCadre";
@@ -54,6 +58,16 @@ export default async function GrilleDesCommissionsPage({ params }: PageProps) {
   const dossier =
     id.toLowerCase() === ID_DOSSIER_EXEMPLE ? null : await lireDossierOuAccueil(id, jeton);
   if (!dossier || dossier.restreint) {
+    if (espaceV10Actif())
+      return (
+        <EcranReserve
+          id={id}
+          jeton={jeton}
+          pastille="Réservé"
+          titre={GRILLE_RESERVEE.titre}
+          ligne={GRILLE_RESERVEE.texte}
+        />
+      );
     return (
       <Coquille>
         <EcranEtat

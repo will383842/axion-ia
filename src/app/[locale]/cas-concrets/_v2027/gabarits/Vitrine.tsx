@@ -55,7 +55,7 @@ export function GabaritVitrine({ cas, proches, dates, enrichi, situation }: Donn
         proches={proches}
         fond="sable"
       />
-      <BlocAppel cas={cas} enrichi={enrichi} dates={dates} fond="brique" />
+      <BlocAppel cas={cas} enrichi={enrichi} dates={dates} />
     </CadreCas>
   );
 }

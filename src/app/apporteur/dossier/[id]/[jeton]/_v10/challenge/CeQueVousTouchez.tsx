@@ -5,6 +5,7 @@ import { challengesCooptationActifs } from "@/features/apporteurs-reseau/interru
 
 import { Carte } from "../blocs/Carte";
 import { EtatErreur } from "../blocs/EtatErreur";
+import { TEXTES_VERSEMENTS_V10 } from "../textes-v10/versements";
 import type { GainsPresentation, MaPrimePresentation } from "./lecture-gains-presentation";
 
 const TEXTE = "text-fg mt-3 text-[18px] leading-relaxed";
@@ -49,6 +50,7 @@ export function CeQueVousTouchez({
           la personne, en disant que vous êtes son parrain, avant qu’elle signe son contrat (article
           4.6). Suivre votre lien ne suffit pas.
         </p>
+        <p className={TEXTE}>{TEXTES_VERSEMENTS_V10.parrainContact}</p>
         {offre ? (
           <>
             <p className={TEXTE}>

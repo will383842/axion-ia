@@ -1,11 +1,11 @@
 {
   "slug": "chef-d-entreprise-apporteur-d-affaires",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "titre": "Chef d'entreprise : devenir apporteur d'affaires ?",
   "description": "Dirigeant de société : votre entreprise peut signer le contrat d'apporteur avec son propre SIREN et présenter des entreprises autres que la vôtre.",
   "h1": "Chef d'entreprise : devenir apporteur d'affaires ?",
   "h1Accent": "Chef d'entreprise",
-  "accroche": "Entre pairs, vos conseils circulent déjà sans rien rapporter à votre société : un contrat écrit peut les encadrer.",
+  "accroche": "Entre dirigeants, une bonne adresse se partage avec plaisir.",
   "reponse": "Oui : votre société peut signer le contrat d'apporteur avec son propre numéro SIREN actif. Vous présentez d'autres entreprises que la vôtre, celles de dirigeants que vous côtoyez déjà.",
   "chapo": "Entre dirigeants, on se dit ce qui marche. Cette page explique comment une recommandation à un pair peut passer par un contrat écrit.",
   "fil": "Chef d'entreprise et apport d'affaires",
@@ -224,14 +224,14 @@
   "vitrine": {
     "intertitre": "Vos recommandations entre dirigeants comptent-elles vraiment ?",
     "accent": "vraiment",
-    "espace": "Au nom de votre société, l'espace recense les confrères et fournisseurs présentés, avec l'état de chaque démarche en cours.",
-    "pageWeb": "La page web permet à un pair de savoir qui le recommande, avant d'accepter que ses coordonnées soient transmises.",
+    "espace": "L'espace personnel, ouvert au nom de votre société, suit les démarches de chaque confrère présenté, de quoi lui serrer la main sans gêne.",
+    "pageWeb": "Un fournisseur veut comprendre avant de dire oui ? La page à votre prénom lui explique qui vous êtes et recueille son message.",
     "carte": "Lors d'une réunion professionnelle, la carte à imprimer accompagne la conversation sans la transformer en argumentaire commercial."
   },
   "premierClient": {
     "intertitre": "À quel confrère en parler d'abord ?",
     "accent": "confrère",
-    "connaissances": "Vos fournisseurs et vos partenaires dirigent aussi une entreprise. Remettez un flyer au prochain rendez-vous, entre dirigeants qui se respectent.",
+    "connaissances": "Votre fournisseur d'emballages passe au dépôt et peste contre ses devis. Gardez-le pour un sandwich, donnez-lui un flyer et dites votre intérêt.",
     "visites": "Commencez par les entreprises de votre zone d'activités. Vous êtes leur voisin : un café, un flyer, et la discussion démarre facilement."
   },
   "questionsIntertitre": "Et si votre situation est particulière ?",
@@ -348,12 +348,19 @@
   "appel": {
     "intertitre": "Vous dirigez une entreprise et vous en connaissez d'autres ?",
     "accent": "entreprise",
-    "texte": "Prenez rendez-vous pour parcourir le contrat avec nous avant que votre société ne signe."
+    "texte": "Parlons de vous, de votre société et de votre entourage pendant un rendez-vous. Vous lirez le contrat avec nous avant de décider quoi que ce soit."
   },
   "avantages": [],
   "challenges": {
     "intertitre": "Que gagne un dirigeant avec les challenges ?",
     "accent": "challenges",
     "texte": "Entre pairs, une recommandation peut en amener d'autres. Lors d'un challenge, avec son règlement et ses dates, les Journées IA facturées puis payées peuvent ajouter une prime à la commission de votre société. Participer reste libre."
+  },
+  "ambiance": {
+    "intertitre": "Entre confrères, on s'entraide, non ?",
+    "accent": "s'entraide",
+    "parler": "Vous savez ce que pèse une décision quand on dirige. Parlez-nous de vos réserves, nous les entendons et répondons sans enjoliver.",
+    "avancer": "Après la réunion de la zone artisanale, votre transporteur évoque ses plannings. Vous nous présentez avec son accord, nous étudions la question avec lui.",
+    "simples": "Votre société passe d'abord, évidemment. Un nom de temps en temps, quand la conversation s'y prête, cela nous convient très bien."
   }
 }

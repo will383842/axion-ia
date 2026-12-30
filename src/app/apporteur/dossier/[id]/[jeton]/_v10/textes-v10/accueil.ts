@@ -2,6 +2,9 @@
 export const TEXTES_ACCUEIL_V10 = {
   phraseHeros: "Voici ce qui compte aujourd'hui pour vos entreprises.",
   declarer: "Déclarer une entreprise",
+  aVotreRythme: "À votre rythme.",
+  // L'en-tête de la feuille de calendrier : avec le jour et le mois, lit « au plus tard le 10 janvier 2027 ».
+  auPlusTardLe: "au plus tard le",
   activiteTitre: "Mon activité en bref",
   activitePeriode: "Les six derniers mois de versements",
   prochainVersement: "Prochain versement",
@@ -12,6 +15,8 @@ export const TEXTES_ACCUEIL_V10 = {
   entreprisesTitre: "Mes entreprises en cours",
   entreprisesVide:
     "Vous n'avez encore déclaré aucune entreprise. Commencez par une que vous connaissez bien.",
+  entreprisesAucuneEnCours:
+    "Aucune entreprise en cours. Vos entreprises terminées sont dans Mes entreprises.",
   voirToutes: "Voir toutes mes entreprises",
   clientsTitre: "Pour mes clients",
   ficheJourneeIa: "Fiche Journée IA",
@@ -22,6 +27,13 @@ export const TEXTES_ACCUEIL_V10 = {
   imprimerFiche: "Imprimer une fiche",
   partagerPage: "Partager ma page",
   lireReglement: "Lire le règlement",
+  reglementFaitFoi: "Le règlement fait foi.",
+  supportsTitre: "Mes supports",
+  declareesEtProtegees: (d: number, p: number) =>
+    `${d} déclarée${d > 1 ? "s" : ""}, ${p} protégée${p > 1 ? "s" : ""}`,
+  raccourciTrouver: "Trouver une entreprise",
+  raccourciImages: "Mes images",
+  raccourciEcrire: "Écrire à l'équipe",
   nouveautesTitre: "Nouveautés",
   questionTitre: "Une question ?",
   questionLigne: "Notre équipe vous répond.",

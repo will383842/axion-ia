@@ -59,10 +59,20 @@ describe("retirerReponsesScore", () => {
     );
   });
 
-  it("entrée invalide ou Turnstile refusé : aucune suppression", async () => {
+  it("🔴 vérification anti-spam absente, refusée ou en panne : le retrait est fait", async () => {
+    deleteManyMock.mockResolvedValue({ count: 1 });
+    turnstileMock.mockResolvedValue(false);
+    expect((await retirerReponsesScore({ empreinte: HASH_OK })).ok).toBe(true);
+    expect((await retirerReponsesScore({ empreinte: HASH_OK, turnstileToken: "j" })).ok).toBe(true);
+    turnstileMock.mockRejectedValue(new Error("x"));
+    expect((await retirerReponsesScore({ empreinte: HASH_OK, turnstileToken: "" })).ok).toBe(true);
+    expect(deleteManyMock).toHaveBeenCalledTimes(3);
+  });
+
+  it("entrée invalide ou débit dépassé : aucune suppression", async () => {
     await retirerReponsesScore({ empreinte: "pas-un-hash", turnstileToken: "j" });
     await retirerReponsesScore({ empreinte: HASH_OK, turnstileToken: "j", extra: 1 });
-    turnstileMock.mockResolvedValue(false);
+    rlMock.mockResolvedValue({ allowed: false });
     await retirerReponsesScore({ empreinte: HASH_OK, turnstileToken: "j" });
     expect(deleteManyMock).not.toHaveBeenCalled();
   });

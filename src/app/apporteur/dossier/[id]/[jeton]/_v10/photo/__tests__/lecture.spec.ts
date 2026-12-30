@@ -3,7 +3,13 @@
 // précédente après un retrait de la console se reconnaît à l'ordre des dates, jamais à un texte.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const m = vi.hoisted(() => ({ fiche: vi.fn(), precedente: vi.fn(), histo: vi.fn() }));
+const m = vi.hoisted(() => ({
+  fiche: vi.fn(),
+  precedente: vi.fn(),
+  histo: vi.fn(),
+  ouvert: vi.fn(),
+}));
+vi.mock("@/server/equipe/interrupteurs", () => ({ photoAutoActive: m.ouvert }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
@@ -32,6 +38,7 @@ beforeEach(() => {
   m.fiche.mockResolvedValue(FICHE);
   m.precedente.mockResolvedValue(null);
   m.histo.mockResolvedValue([]);
+  m.ouvert.mockResolvedValue(true);
 });
 
 describe("lireVuePhoto", () => {
@@ -91,5 +98,14 @@ describe("lireVuePhoto", () => {
     const v = await lireVuePhoto("d", null);
     expect(v.aFiche).toBe(false);
     expect(v.retireeParAxionRemise).toBe(false);
+  });
+});
+
+describe("changement de photo fermé (equipe.photo_auto éteint)", () => {
+  it("le dit à l'écran et ne garde aucun état qui invite à réessayer", async () => {
+    m.ouvert.mockResolvedValue(false);
+    const v = await lireVuePhoto("d", "verification_indisponible");
+    expect(v.changementOuvert).toBe(false);
+    expect(v.etat).toBe("photo_en_place");
   });
 });

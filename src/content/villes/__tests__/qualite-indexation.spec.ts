@@ -2,7 +2,7 @@
 // locale sourcée, complète et distincte des autres. Test seul, sans effet sur le site.
 import { existsSync, readFileSync } from "node:fs";
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished } from "vitest";
 
 import { FICHES_LOCALES } from "@/content/villes/fiches-locales";
 import type { FicheLocale } from "@/content/villes/fiches-locales/types";
@@ -17,7 +17,11 @@ import {
   partSuitesCommunes,
   villePasseLaPorte,
 } from "@/content/villes/qualite-indexation";
-import { VILLES_HORS_MAILLAGE, VILLES_INDEXEES_SLUGS } from "@/content/villes/villes-indexees";
+import {
+  VILLE_DU_SIEGE,
+  VILLES_HORS_MAILLAGE,
+  VILLES_INDEXEES_SLUGS,
+} from "@/content/villes/villes-indexees";
 
 const FICHES = Object.values(FICHES_LOCALES);
 const base = FICHES_LOCALES.lyon!;
@@ -137,7 +141,12 @@ describe("porte de qualité · critères", () => {
   });
 
   it("le nom de la ville du siège dans le texte fait échouer la porte", () => {
-    const siege = [...VILLES_HORS_MAILLAGE][0]!;
+    // L'ensemble est vide depuis le 28/12/2026 : on y remet le siège le temps du test, pour
+    // garder le mécanisme vérifié.
+    const horsMaillage = VILLES_HORS_MAILLAGE as Set<string>;
+    const siege = VILLE_DU_SIEGE;
+    horsMaillage.add(siege);
+    onTestFinished(() => void horsMaillage.delete(siege));
     const m = FICHES_LOCALES.rennes!;
     const fautive = clone("ville-fautive", "Villefautive", {
       prose: { ...m.prose, zone: `${m.prose.zone} ${siege}` },
@@ -217,11 +226,11 @@ describe("porte de qualité · villes indexées et cliquet", () => {
   });
 
   it("cliquet par nombre : jamais plus de 13 sans fiche ; la ville du siège a désormais la sienne", () => {
-    expect(VILLES_HORS_MAILLAGE.size).toBe(1);
+    expect(VILLES_HORS_MAILLAGE.size).toBe(0);
     expect(VILLES_INDEXEES_SANS_FICHE.length).toBeLessThanOrEqual(13);
     const sansFiche = VILLES_INDEXEES_SLUGS.filter((s) => !FICHES_LOCALES[s]);
     expect(sansFiche.sort()).toEqual([...VILLES_INDEXEES_SANS_FICHE].sort());
-    for (const s of VILLES_HORS_MAILLAGE) expect(FICHES_LOCALES[s], s).toBeDefined();
+    expect(FICHES_LOCALES[VILLE_DU_SIEGE]).toBeDefined();
   });
 
   it("cliquet par contenu : tout slug de la liste figurait dans la liste du 27/11/2026", () => {

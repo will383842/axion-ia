@@ -54,3 +54,23 @@
     white-space: normal;
   }
 }
+
+/* Cases à cocher et bouton : les mêmes que sur « postuler » (carriere-postuler.css). */
+.p27 .csp .cfo-feuille label:has(> input[type="checkbox"]) {
+  min-height: 44px;
+  gap: 0.75rem;
+}
+.p27 .csp .cfo-feuille input[type="checkbox"] {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  accent-color: var(--color-terracotta);
+}
+@media (max-width: 599px) {
+  .p27 .csp .cfo-feuille button[type="submit"] {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+  }
+}

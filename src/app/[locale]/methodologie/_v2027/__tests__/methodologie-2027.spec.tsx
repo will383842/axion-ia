@@ -165,19 +165,35 @@ describe("rendu du corps", () => {
     expect(t).not.toMatch(/anonymis/i);
   });
 
-  it("le « 4 » du parcours porte sa propre classe, sur le texte (pas sur un frère de cercle)", () => {
+  it("le « 4 » du schéma porte sa propre case, sur la case (pas sur un frère de cercle)", () => {
     const css = readFileSync(
       resolve(process.cwd(), "public/refonte/pages/methodo-transparence.css"),
       "utf8",
     );
-    expect(css).not.toContain(".mt-route-fin + .mt-route-n");
-    expect(css).toMatch(/\.mt-route-n-fin\s*\{[^}]*fill:\s*var\(--color-ink\)/);
-    expect(
-      readFileSync(
-        resolve(process.cwd(), "src/app/[locale]/methodologie/_v2027/visuels.tsx"),
-        "utf8",
-      ),
-    ).toContain("mt-route-n mt-route-n-fin");
+    expect(css).not.toMatch(/\.mt-tuile--fin\s*[+~]/);
+    expect(css).toMatch(
+      /\.mt-tuile--fin \.mt-tuile-fond\s*\{[^}]*fill:\s*var\(--color-pep-jaune-clair\)/,
+    );
+    const html = rendu();
+    const fins = [
+      ...html.matchAll(/<g class="mt-tuile mt-tuile--fin">([\s\S]*?<\/text>)\s*<text/g),
+    ];
+    expect(fins).toHaveLength(1);
+    expect(texteDe(fins[0]![1]!).replace(/\s+/g, "")).toBe("4");
+  });
+
+  it("dessins de la maquette : schéma à 4 cases, une illustration par temps, le Bras droit, tous décoratifs", () => {
+    const html = rendu();
+    expect(html.match(/<g class="mt-tuile(?: mt-tuile--fin)?">/g)).toHaveLength(4);
+    expect(html.match(/<svg class="mt-scene"/g)).toHaveLength(contenu.TEMPS.length);
+    expect(html.match(/<svg class="mt-espace"/g)).toHaveLength(1);
+    for (const [svg] of html.matchAll(/<svg\b[^>]*>/g)) expect(svg).toContain('aria-hidden="true"');
+  });
+
+  it("un seul appel en bas : le bandeau de nuit commun", () => {
+    const html = rendu();
+    expect(html.match(/class="p27-nuit"/g)).toHaveLength(1);
+    expect(html).not.toContain("data-appel-final");
   });
 
   it("deux boutons d'appel au plus, tous vers /fr/appel nu ; l'emplacement part dans l'événement (H10)", () => {

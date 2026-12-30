@@ -19,6 +19,7 @@ import {
 } from "@/server/email-manuel/trace-refus";
 import { getClientIp } from "@/lib/client-ip";
 import { adminPath } from "@/lib/admin-path";
+import { EVENEMENTS_VERIFICATION, resteNonVerifiee } from "@/lib/careers/antispam-non-verifie";
 import { estSuperAdmin } from "@/server/auth/habilitations";
 import { deleteCv } from "@/server/careers/cv-storage";
 import { supprimerVideosCandidature } from "@/server/careers/videos-candidat";
@@ -323,13 +324,18 @@ export interface JobApplicationDetail {
   /** Fiche formateur née de ce dossier (L10), ou `null`. */
   trainerId: string | null;
   needsAttention: boolean;
+  /** Vérification anti-spam non aboutie au dépôt. */
+  antispamNonVerifie?: boolean;
   locale: Locale;
   submittedAt: Date;
 }
 
 export async function getApplicationDetailAction(id: string): Promise<JobApplicationDetail | null> {
   const acteur = await requireAdminRead();
-  const a = await prisma.jobApplication.findUnique({ where: { id } });
+  const a = await prisma.jobApplication.findUnique({
+    where: { id },
+    include: { events: EVENEMENTS_VERIFICATION },
+  });
   if (!a) return null;
   // 🔑 La TRACE, pas la liste de rôles, est ce qui rend cet accès défendable
   // devant la CNIL. Une liste de rôles dit qui A LE DROIT ; seul le journal dit
@@ -399,6 +405,7 @@ export async function getApplicationDetailAction(id: string): Promise<JobApplica
     hiredAt: a.hiredAt,
     trainerId: a.trainerId,
     needsAttention: a.needsAttention,
+    antispamNonVerifie: resteNonVerifiee(a.events ?? []),
     locale: a.locale,
     submittedAt: a.submittedAt,
   };

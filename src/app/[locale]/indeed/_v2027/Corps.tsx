@@ -44,7 +44,7 @@ function Bouton({
   return (
     <Link
       className={clair ? "p27-btn btn lp-app lp-cta li-btn--clair" : "p27-btn btn lp-app lp-cta"}
-      href={`${DOSSIER_COMPLET_PATH}?depuis=${depuis}`}
+      href={`/fr${DOSSIER_COMPLET_PATH}?depuis=${depuis}`}
       prefetch={false}
     >
       {LIBELLE_BOUTON}

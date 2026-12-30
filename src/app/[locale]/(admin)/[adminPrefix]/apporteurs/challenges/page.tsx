@@ -6,6 +6,8 @@ import { libelleNiveaux } from "@/features/apporteurs-reseau/mots-reseau";
 import Link from "next/link";
 
 import { ChallengesEteints } from "@/components/admin/apporteurs/challenges/ChallengesEteints";
+import { ListeDessin } from "@/components/admin/apporteurs/challenges/dessin/ListeDessin";
+import { consoleDessinActif } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-dessin";
 import { AdminBadge, AdminCard, AdminPageHeader } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { jourParis } from "@/features/apporteurs-reseau/autofacture-donnees";
@@ -20,6 +22,10 @@ import { challengesPaliersActifs } from "@/features/apporteurs-reseau/interrupte
 import { messageErreur, messageRetour } from "@/features/apporteurs-reseau/challenge-messages";
 import { moisSuivantSansChallenge } from "@/features/apporteurs-reseau/challenge-mois-suivant";
 import { challengesConsoleActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-console";
+import { lireComplementsAValider } from "@/features/apporteurs-reseau/complements-a-valider";
+import { challengesPrimesActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-primes";
+import { peutVoirLesEchanges } from "@/features/dossier-client/roles-echanges";
+import { prisma } from "@/lib/prisma";
 import { peutEngager, peutOuvrirRubriqueApporteurs } from "@/server/auth/habilitations";
 import { gardePage } from "@/server/auth/garde-page";
 
@@ -48,6 +54,12 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
   const peutEcrire = peutEngager(acces.role, "facturer");
   // La liste est ouverte plus largement que ces deux pages : ne pas montrer un lien qui refuse.
   const liensProgramme = challengesPaliersActifs() && peutOuvrirRubriqueApporteurs(acces.role);
+  const etatSeul =
+    !liensProgramme && challengesPrimesActifs() && peutOuvrirRubriqueApporteurs(acces.role);
+  // Combien de primes attendent, challenge par challenge : un nombre seul, jamais un nom.
+  const voitLesPrimes = challengesPrimesActifs() && peutVoirLesEchanges(acces.role);
+  // Même compte que la fiche : primes et compléments. `null` : panne, jamais montrée comme un zéro.
+  const enAttente = voitLesPrimes ? await compterPrimesAValider().catch(() => null) : new Map();
   const sp = await searchParams;
   const base = `/fr/${adminPrefix}/apporteurs/challenges`;
   const aujourdhui = jourParis(new Date());
@@ -65,6 +77,52 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
   );
   // Carte réservée aux administrateurs.
   const moisSansChallenge = peutEcrire ? await moisSuivantSansChallenge() : null;
+
+  if (consoleDessinActif()) {
+    const enJour = (d: string) => d.slice(0, 10);
+    return (
+      <ListeDessin
+        base={base}
+        aujourdhui={aujourdhui}
+        peutEcrire={peutEcrire}
+        peutPublier={peutEngager(acces.role, "publier_challenge")}
+        challenges={tous.map((c) => ({
+          id: c.id,
+          titre: c.titre,
+          produit: LIBELLE_PRODUIT[c.produit],
+          statut: c.statut,
+          suspendu: Boolean(c.suspendu),
+          debutLe: enJour(c.debutLe),
+          finLe: enJour(c.finLe),
+          niveaux: niveaux.get(c.id) ?? [{ seuil: c.seuil, montantHtCents: c.primeHtCents }],
+          primes: enAttente?.get(c.id),
+        }))}
+        liens={
+          liensProgramme
+            ? [
+                { libelle: "État du programme", href: `${base}/etat` },
+                { libelle: "Réglages", href: `${base}/reglages` },
+                ...(peutEcrire ? [{ libelle: "Budget des primes", href: `${base}/budget` }] : []),
+                ...(peutEngager(acces.role, "valider_prime")
+                  ? [
+                      {
+                        libelle: "Origine des ventes",
+                        href: `/fr/${adminPrefix}/apporteurs/ventes-origine`,
+                      },
+                    ]
+                  : []),
+              ]
+            : etatSeul
+              ? [{ libelle: "État du programme", href: `${base}/etat` }]
+              : []
+        }
+        retour={messageRetour(sp.retour)}
+        erreur={messageErreur(sp.erreur)}
+        moisSansChallenge={moisSansChallenge}
+        primesIndisponibles={enAttente === null}
+      />
+    );
+  }
 
   return (
     <div className="flex flex-col gap-[var(--space-admin-5)]">
@@ -93,6 +151,13 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
           aucun décompte, aucun objectif individuel.
         </p>
       </AdminCard>
+      {etatSeul ? (
+        <p className="text-[length:var(--text-admin-sm)]">
+          <Link href={`${base}/etat`} className="underline">
+            État du programme
+          </Link>
+        </p>
+      ) : null}
       {liensProgramme ? (
         <p className="flex flex-wrap gap-[var(--space-admin-4)] text-[length:var(--text-admin-sm)]">
           <Link href={`${base}/etat`} className="underline">
@@ -131,6 +196,11 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
           </p>
         </AdminCard>
       ) : null}
+      {enAttente === null ? (
+        <p role="alert">
+          Le nombre de primes à valider est indisponible : ouvrez les primes de chaque challenge.
+        </p>
+      ) : null}
       {tous.length === 0 ? <p>Aucun challenge pour l&apos;instant.</p> : null}
       {GROUPES.map(({ cle, titre }) => {
         const lignes = tous.filter((c) => etatDansLaListe(c, aujourdhui) === cle);
@@ -158,6 +228,14 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
                     <AdminBadge>Non visible des apporteurs</AdminBadge>
                   ) : null}
                   {c.suspendu ? <AdminBadge tone="warning">Suspendu</AdminBadge> : null}
+                  {enAttente?.has(c.id) ? (
+                    <Link
+                      href={`${base}/${c.id}/primes`}
+                      className="inline-flex min-h-[44px] items-center underline"
+                    >
+                      {enAttente.get(c.id)} prime(s) à valider
+                    </Link>
+                  ) : null}
                 </li>
               ))}
             </ul>
@@ -166,4 +244,19 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
       })}
     </div>
   );
+}
+
+// Placée après la page : l'essai des gardes lit l'ordre du fichier (rôle consulté avant lecture).
+async function compterPrimesAValider(): Promise<Map<string, number>> {
+  const [primes, complements] = await Promise.all([
+    prisma.challengePrime.groupBy({
+      by: ["challengeId"],
+      where: { statut: "a_valider" },
+      _count: { _all: true },
+    }),
+    lireComplementsAValider(),
+  ]);
+  const nombres = new Map(primes.map((g) => [g.challengeId, g._count._all]));
+  for (const c of complements) nombres.set(c.challengeId, (nombres.get(c.challengeId) ?? 0) + 1);
+  return nombres;
 }

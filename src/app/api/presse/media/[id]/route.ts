@@ -8,6 +8,7 @@
  */
 
 import { NextResponse } from "next/server";
+import { CONSULTATION, ENREGISTREMENT, enTeteContentDisposition } from "@/lib/content-disposition";
 import { prisma } from "@/lib/prisma";
 import { readConsoleDoc } from "@/server/console-documents/storage";
 
@@ -47,11 +48,14 @@ export async function GET(
   const contentType = CONTENT_TYPES[ext] ?? "application/octet-stream";
   const fileName = asset.fileName ?? `media-${id}`;
 
+  // Un SVG peut porter du script : téléchargé, jamais ouvert dans le domaine. `<img>` l'affiche.
+  const disposition = contentType === "image/svg+xml" ? ENREGISTREMENT : CONSULTATION;
+
   return new NextResponse(new Uint8Array(buffer), {
     status: 200,
     headers: {
       "Content-Type": contentType,
-      "Content-Disposition": `inline; filename="${fileName}"`,
+      "Content-Disposition": enTeteContentDisposition(disposition, fileName),
       "Cache-Control": "public, max-age=3600",
     },
   });

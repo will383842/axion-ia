@@ -4,10 +4,10 @@
   "description": "Tenir une activité d'apporteur à côté d'une autre : la place qu'elle prend dans une semaine, ce que vaut une vente et comment s'arrêter.",
   "h1": "L'apport d'affaires peut-il compléter un revenu ?",
   "h1Accent": "compléter",
-  "accroche": "Un revenu qui varie d'une saison à l'autre inquiète : présenter vos contacts peut s'ajouter à votre activité déclarée.",
+  "accroche": "Vos conversations du quotidien peuvent aussi vous rapporter.",
   "reponse": "Oui, à côté d'une activité déjà déclarée, sans volume demandé. Chaque entreprise présentée qui achète puis paie toute sa facture vous ouvre une commission.",
   "fil": "En complément",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "journee",
     "mots": ["À côté", "Vente par vente"],
@@ -276,14 +276,14 @@
   "vitrine": {
     "intertitre": "Comment ajouter une activité sans alourdir vos journées ?",
     "accent": "alourdir",
-    "espace": "Votre espace garde la trace de vos déclarations, pour reprendre où vous en étiez quand une occasion se présente à nouveau.",
-    "pageWeb": "Pendant que vous faites autre chose, votre page web à votre nom reste consultable par les personnes que vous avez rencontrées.",
+    "espace": "Ouvrez votre espace personnel un soir au calme : vous y retrouvez où en est chaque entreprise présentée, sans fouiller dans vos messages.",
+    "pageWeb": "Pendant votre service ou vos cours, la page à votre prénom reste en ligne, et un dirigeant peut y déposer son message.",
     "carte": "Glissée dans votre portefeuille, la carte à imprimer attend la conversation imprévue où un dirigeant parle de ses tâches répétées."
   },
   "premierClient": {
     "intertitre": "Comment trouver un client sur son temps libre ?",
     "accent": "temps libre",
-    "connaissances": "Un déjeuner, un anniversaire, une réunion d'école : les dirigeants sont déjà autour de vous. Gardez deux flyers dans votre sac.",
+    "connaissances": "Au bord du terrain de foot, le père d'un joueur raconte les soucis de son entreprise. Sortez un flyer du coffre après le coup de sifflet.",
     "visites": "Réservez une matinée à quelques entreprises voisines. Trois visites préparées, avec un flyer remis en main propre, valent mieux qu'une longue liste."
   },
   "questionsIntertitre": "Comment tenir ce complément à côté de votre métier ?",
@@ -410,12 +410,19 @@
   "appel": {
     "intertitre": "Quelques contacts vous viennent-ils déjà en tête ?",
     "accent": "contacts",
-    "texte": "Prenez rendez-vous pour voir comment cette activité s'installe à côté de la vôtre."
+    "texte": "Choisissons un rendez-vous pour faire connaissance. Dites-nous comment sont faites vos semaines, et nous verrons ce qui peut s'y glisser en douceur."
   },
   "avantages": ["espace-personnel", "liberte", "arret-libre"],
   "challenges": {
     "intertitre": "Un complément peut-il aussi rapporter des primes ?",
     "accent": "primes",
     "texte": "Même avec quelques heures libres, un challenge reste à votre portée : une Journée IA réglée par votre contact peut y compter, et la prime vient en complément de la commission. Entrez-y quand votre agenda le permet."
+  },
+  "ambiance": {
+    "intertitre": "Un petit plus, sans changer de vie ?",
+    "accent": "plus",
+    "parler": "Vous vous demandez si cela tient avec votre métier actuel ? Posez la question sans gêne, nous vous répondons en toute franchise.",
+    "avancer": "À la pause, un parent d'élève qui dirige une menuiserie parle de ses devis du soir. Vous proposez de nous le présenter, nous poursuivons.",
+    "simples": "Des semaines entières sans rien déclarer, cela arrive et ce n'est pas grave. Vous revenez quand votre agenda respire un peu."
   }
 }

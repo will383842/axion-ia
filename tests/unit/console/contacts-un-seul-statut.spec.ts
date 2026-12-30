@@ -18,7 +18,11 @@ import {
   VALEURS_FILTRE_STATUT,
   lireFiltreStatut,
 } from "@/features/admin-submissions/filtre-statut";
-import { buildSubmissionsWhere, listSubmissionsSchema } from "@/features/admin-submissions/query";
+import {
+  FILTRE_HORS_APPORTEUR_PRISMA,
+  buildSubmissionsWhere,
+  listSubmissionsSchema,
+} from "@/features/admin-submissions/query";
 import { attendUneReponse, statutAffiche } from "@/features/admin-submissions/statut-affiche";
 
 type Ligne = Parameters<typeof statutAffiche>[0];
@@ -96,6 +100,11 @@ describe("« À traiter » : badge = filtre = compteur", () => {
         const { notIn, ...reste } = attendu as { notIn: string[] };
         expect(reste).toEqual({});
         return !notIn.includes(l.status);
+      }
+      if (cle === "AND") {
+        // Le compteur écarte les candidats apporteurs ; aucune ligne du jeu n'en est un.
+        expect(attendu).toEqual([FILTRE_HORS_APPORTEUR_PRISMA]);
+        return true;
       }
       throw new Error(`clause inattendue : ${cle}`);
     });

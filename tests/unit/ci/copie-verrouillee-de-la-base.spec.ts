@@ -496,7 +496,8 @@ describe("run-pg-hourly-backup.sh et run-files-backup.sh : un tube cassé n'est 
     const r = lancer(HORAIRE);
     expect(r.code, r.sortie).toBe(0);
     expect(envois(r.appels)).toHaveLength(1);
-    expect(comptesRendus(r.appels)[0]).toContain('"status":"success"');
+    // La console refusait déjà ce type : voir sauvegardes-echecs-visibles.spec.ts.
+    expect(comptesRendus(r.appels)).toHaveLength(0);
   });
 
   it("horaire : export en échec, rien n'est envoyé, l'échec est rapporté", () => {

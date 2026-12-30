@@ -18,7 +18,7 @@ relevée à chaque run, comme dans les autres workflows.
 gh workflow run controle-production-lecture.yml
 ```
 
-Douze lignes et une note, rien d'autre : antivirus depuis le site et depuis le worker (oui / non),
+Treize lignes et une note, rien d'autre : antivirus depuis le site et depuis le worker (oui / non),
 `CANDIDATS_REPONSES_RECUES_ENABLED` dans le worker (allumé / éteint), version majeure de Traefik (« 3.x »), dossier dynamique surveillé
 (oui / non), noms des points d'entrée, date du dernier passage du miroir des documents, puis :
 
@@ -28,7 +28,9 @@ Douze lignes et une note, rien d'autre : antivirus depuis le site et depuis le w
   réponse, panne, ou espace introuvable à cette adresse). **La lecture ne prouve pas l'écriture** : aucun objet d'essai
   n'est déposé, il y resterait ;
 - **deux nombres**, lus dans une transaction en lecture seule : sessions de test interne, et inscriptions de test
-  interne dont la session ne l'est pas.
+  interne dont la session ne l'est pas ;
+- **contrat apporteur, version suivante déjà signée ou proposée** (même transaction) : « aucune » ou « au moins une »,
+  jamais un nombre. Un avenant décliné ou retiré compte aussi. « au moins une » laisse le run vert : lire la ligne.
 
 Comment lire :
 

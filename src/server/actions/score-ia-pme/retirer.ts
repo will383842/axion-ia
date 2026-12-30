@@ -21,7 +21,7 @@ const MESSAGE = "Si ce code correspond à une réponse, elle est retirée.";
 const inputSchema = z
   .object({
     empreinte: z.string().regex(/^[0-9a-f]{64}$/),
-    turnstileToken: z.string().min(1).max(4096),
+    turnstileToken: z.string().max(4096).optional(),
   })
   .strict();
 
@@ -38,8 +38,10 @@ export async function retirerReponsesScore(input: unknown): Promise<RetraitState
     if (!rl.allowed)
       return { ok: false, error: "Trop de tentatives. Merci de réessayer plus tard." };
 
-    if (!(await verifyTurnstile(parsed.data.turnstileToken, ip))) {
-      return { ok: false, error: "Vérification anti-robot refusée." };
+    // Turnstile, souple : un retrait n'est jamais perdu. Le code suffit à le prouver ; la limite
+    // de débit ci-dessus reste stricte.
+    if (!(await verifyTurnstile(parsed.data.turnstileToken, ip).catch(() => false))) {
+      console.warn("[score-ia-pme] retrait sans vérification anti-spam");
     }
 
     await prisma.barometerResponse.deleteMany({

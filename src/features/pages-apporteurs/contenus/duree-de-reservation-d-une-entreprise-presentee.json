@@ -4,11 +4,11 @@
   "description": "De votre déclaration à la fin de l'attribution : les durées du contrat d'apporteur d'Axion-IA.com, les conditions de prolongation et ce qui suit.",
   "h1": "Combien de temps une entreprise vous est-elle réservée ?",
   "h1Accent": "réservée",
-  "accroche": "Présenter un dirigeant puis perdre le fil de sa réservation, voilà comment un effort bien mené finit oublié.",
+  "accroche": "Votre présentation porte votre nom, et chacun le sait.",
   "reponse": "Dès que votre déclaration est enregistrée, l'entreprise vous est réservée 60 jours. Si son dirigeant réserve un premier rendez-vous pendant ce délai, elle vous est attribuée 6 mois.",
   "chapo": "Deux périodes se suivent : un rendez-vous réservé par l'entreprise, ou une commande signée, fait passer de la première à la seconde. Voici le calendrier complet.",
   "fil": "Durée de réservation",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "marches",
     "mots": ["Déclaration", "Rendez-vous réservé", "Attribution"],
@@ -301,14 +301,14 @@
   "vitrine": {
     "intertitre": "Où suivre vos entreprises réservées ?",
     "accent": "réservées",
-    "espace": "La liste de vos entreprises, dans l'espace personnel, vous permet de revoir chaque déclaration et de penser à la suite.",
-    "pageWeb": "Encouragez le dirigeant à passer par votre page web, puis à réserver son premier rendez-vous sans attendre.",
+    "espace": "Votre mémoire peut souffler : noms déclarés et étapes en cours restent réunis dans l'espace personnel, pour savoir qui mérite un signe.",
+    "pageWeb": "Entre votre conversation et son choix de créneau, le dirigeant garde sous la main votre page web pour vous glisser un mot.",
     "carte": "Avec la carte à imprimer en poche, il retrouve par le QR votre page au moment de se décider."
   },
   "premierClient": {
     "intertitre": "Comment bien utiliser ces soixante jours ?",
     "accent": "soixante jours",
-    "connaissances": "Déclarez quand le dirigeant a lu le flyer et donné son accord. Il choisit alors son rendez-vous pendant que le sujet est frais.",
+    "connaissances": "Au jardin partagé, votre voisin de parcelle dirige une société de transport : entre les tomates, tendez-lui un flyer et parlez de ses semaines.",
     "visites": "Après une visite, proposez au dirigeant intéressé de regarder tout de suite les créneaux. Une entreprise déclarée avance mieux avec une date."
   },
   "questionsIntertitre": "Réservation d'entreprise : quelles questions sur les délais ?",
@@ -402,11 +402,18 @@
   "appel": {
     "intertitre": "Une entreprise attend-elle votre déclaration ?",
     "accent": "déclaration",
-    "texte": "Prenez un rendez-vous : nous regardons ensemble à quel moment la déclarer et ce que vous suivrez dans votre espace."
+    "texte": "Regardons ensemble votre agenda et le nôtre lors d'un rendez-vous. Vous comprendrez la réservation pas à pas, et nous découvrirons vos contacts."
   },
   "challenges": {
     "intertitre": "Les dates comptent-elles aux challenges ?",
     "accent": "challenges",
     "texte": "Elles aident à viser juste : le règlement et les dates du challenge sont publiés dans votre espace. Une Journée IA facturée puis payée pendant la période peut vous valoir une prime en plus de la commission."
+  },
+  "ambiance": {
+    "intertitre": "Un doute sur le calendrier, on vérifie ?",
+    "accent": "calendrier",
+    "parler": "Quand une échéance vous paraît floue, posez la question noir sur blanc. Nous relisons la règle avec vous, sans vous faire la leçon.",
+    "avancer": "La directrice de la crèche voisine accepte d'être présentée avant les congés. Vous la déclarez au bon moment, elle choisit son créneau.",
+    "simples": "Inutile de la relancer chaque matin. Un mot amical suffit, et si elle préfère attendre, respectez son agenda avec bonne humeur."
   }
 }

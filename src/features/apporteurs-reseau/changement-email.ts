@@ -1085,7 +1085,7 @@ async function ecrireALaFiche(d: Demande): Promise<boolean> {
       {
         gabarit: "apporteur-lien-espace",
         destinataire: f.email,
-        payload: { prenom: f.prenom, lien },
+        payload: { prenom: f.prenom, lien, origine: "securite" },
         entityType: "ApporteurReseau",
         entityId: d.apporteurId,
         jobId: `apporteur-email-lien-opposition-${d.id}`,

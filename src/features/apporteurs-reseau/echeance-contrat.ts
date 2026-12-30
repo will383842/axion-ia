@@ -10,10 +10,16 @@ import { prisma } from "@/lib/prisma";
 
 import { echeancePaiement, jourParis } from "./autofacture-donnees";
 import { lireAvenantsEnregistres } from "./avenant/depot";
-import { contratAuDix, regleEcheance, type ContratLu } from "./echeance-contrat-regles";
+import {
+  contratAuDix,
+  regleEcheance,
+  type ContratLu,
+  type RegleEcheance,
+} from "./echeance-contrat-regles";
 import { echeancesPrimes, type EcheancePrime, type LigneAEcheance } from "./echeance-prime";
 import { lirePaiementsIntegrauxParFacture } from "./paiement-integral";
 import { estPrimeChallenge, facturesClientDesLignes } from "./prime-challenge";
+import { versionContratSignee } from "./regles";
 import { signalerErreurReseau } from "./signaler";
 import { dateLimite, moisDuPaiement, type MoisCivil } from "./versement-mensuel-regles";
 
@@ -57,8 +63,44 @@ async function lireContratsAuDix(ids: readonly string[]): Promise<Map<string, Co
   return out;
 }
 
+/**
+ * La règle d'une facture que l'apporteur établit lui-même, au jour où nous la recevons (« AAAA-MM-JJ »).
+ * Une lecture en échec LÈVE, comme pour toute échéance.
+ */
+export async function regleFactureRecue(
+  apporteurId: string,
+  recueLe: string,
+): Promise<RegleEcheance> {
+  const contrat = (await lireContratsAuDix([apporteurId])).get(apporteurId);
+  return contrat ? regleEcheance(contrat, new Date(`${recueLe}T12:00:00Z`)) : "trente_jours";
+}
+
 const facturables = (lignes: readonly LigneDeContrat[]): LigneDeContrat[] =>
   lignes.filter((l) => l.statut !== "reprise");
+
+/**
+ * Ce que l'e-mail « commande signée » ou « contrat signé » dit du virement : `false` = 30 jours, `true` = le
+ * 10 du mois qui suit. Absent (avenant qui prend effet le mois prochain, version illisible, lecture en échec) :
+ * le gabarit dit les deux cas, jamais une date fausse. Ne lève jamais.
+ */
+export async function auDixPourEmail(
+  apporteurId: string,
+  maintenant: Date = new Date(),
+): Promise<{ auDix?: boolean }> {
+  try {
+    const contrat = (await lireContratsAuDix([apporteurId])).get(apporteurId);
+    if (!contrat) {
+      const [fiche] = await prisma.apporteurReseau.findMany({
+        where: { id: { in: [apporteurId] } },
+        select: { signatureApporteur: true },
+      });
+      return versionContratSignee(fiche?.signatureApporteur) === null ? {} : { auDix: false };
+    }
+    return regleEcheance(contrat, maintenant) === "dix_du_mois_suivant" ? { auDix: true } : {};
+  } catch {
+    return {};
+  }
+}
 
 interface SommeLue {
   ligne: LigneDeContrat;
@@ -77,7 +119,8 @@ function lireSomme(
   if (estPrimeChallenge(ligne)) {
     const prime = primes.get(ligne.factureId);
     const paye = prime?.seuilPayeLe ?? null;
-    const mois = moisDuPaiement(paye ?? emission);
+    // Le mois du versement : la dernière condition remplie. La règle du contrat, elle, suit le paiement.
+    const mois = moisDuPaiement(prime?.conditionsLe ?? paye ?? emission);
     const trente = echeancePaiement(emission, prime?.depart);
     if (!prime || prime.reglementSeul || regleEcheance(contrat, paye) === "trente_jours")
       return { ligne, echeance: trente, auDix: false, mois };

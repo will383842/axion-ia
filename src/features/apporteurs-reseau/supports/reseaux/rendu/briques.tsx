@@ -87,7 +87,12 @@ export const FAMILLES_KIT: Readonly<Record<PersonneKit["palette"], FamilleKit>> 
   collaborateur: famille("collaborateur", "collaborateur", "#d4efb4"),
 };
 
-export const familleDe = (ctx: ContexteGabarit): FamilleKit => FAMILLES_KIT[ctx.p.palette];
+export const familleDe = (ctx: ContexteGabarit): FamilleKit => {
+  const { palette, couleurs } = ctx.p;
+  return couleurs === undefined
+    ? FAMILLES_KIT[palette]
+    : { ...FAMILLES_KIT[couleurs], accord: FAMILLES_KIT[palette].accord };
+};
 
 // ── Outils ────────────────────────────────────────────────────────────────────────────────────
 const rgba = ([r, g, b, a]: RVBA): string => `rgba(${r},${g},${b},${+a.toFixed(3)})`;

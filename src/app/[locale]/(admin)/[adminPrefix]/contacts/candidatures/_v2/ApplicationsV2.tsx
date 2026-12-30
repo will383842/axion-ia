@@ -52,6 +52,7 @@ import {
 } from "@/content/recrutement/statuts";
 import { PLAFOND_EN_MASSE } from "@/features/admin-job-applications/en-masse";
 import { MODELES_REPONSE } from "@/content/recrutement/modeles-reponse";
+import { LIBELLE_ANTISPAM_NON_VERIFIE } from "@/lib/careers/antispam-non-verifie";
 import { FormulaireEnMasse } from "./FormulaireEnMasse";
 
 /**
@@ -238,6 +239,12 @@ export function ApplicationsV2({
         <>
           {a.contactName ?? MASQUE}
           {a.needsAttention ? <span className="admin-meta-small"> · à traiter</span> : null}
+          {a.antispamNonVerifie ? (
+            <>
+              {" "}
+              <AdminBadge tone="warning">{LIBELLE_ANTISPAM_NON_VERIFIE}</AdminBadge>
+            </>
+          ) : null}
         </>
       ),
     },

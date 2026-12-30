@@ -149,14 +149,25 @@ export async function lireVirementsSortants(
   maintenant: Date,
   echeanceFormateur: (r: ReleveADater) => Date | null,
 ): Promise<VirementSortant[]> {
-  const [{ lireVirementsAFaire }, { prisma }, { enrichirVirements }] = await Promise.all([
+  const [
+    { lireVirementsAFaire },
+    { prisma },
+    { enrichirVirements },
+    { etatEcheances },
+    { versementMensuelActif },
+  ] = await Promise.all([
     import("@/features/apporteurs-reseau/facturation"),
     import("@/lib/prisma"),
     import("@/features/apporteurs-reseau/virement-compte"),
+    import("@/features/apporteurs-reseau/autofacture-donnees"),
+    import("@/features/apporteurs-reseau/interrupteur-versement-mensuel"),
   ]);
   const [apporteurs, releves] = await Promise.all([
     // 3-G3 : une pièce dont le client n'a pas payé n'est pas proposée au virement.
-    lireVirementsAFaire().then((l) => l.filter((x) => !x.facturesNonCouvertes)),
+    // E-M8 : versement mensuel allumé, les apporteurs se virent dans « Versement du mois » seulement.
+    versementMensuelActif()
+      ? Promise.resolve([])
+      : lireVirementsAFaire().then((l) => l.filter((x) => !x.facturesNonCouvertes)),
     prisma.trainerStatement.findMany({
       where: {
         statut: { in: [...STATUTS_RELEVE_A_VIRER] },
@@ -204,7 +215,10 @@ export async function lireVirementsSortants(
       reference: a.numeroPersonne ? `${a.numero} (facture n° ${a.numeroPersonne})` : a.numero,
       montantCents: a.totalCents,
       emissionAt: a.emissionAt,
-      echeance: a.echeanceFigee ? jourParis(a.echeanceFigee) : null,
+      // E-M8 : la même échéance que l'écran des commissions (contrat à 30 jours compris).
+      echeance: jourParis(
+        etatEcheances(a.emissionAt, maintenant, a.paiementIntegralAt, a.echeanceFigee).echeance,
+      ),
     })),
     ...releves.map((r): VirementLu => {
       const echeance = echeanceFormateur({

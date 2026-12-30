@@ -745,6 +745,18 @@ export function validableAPartirDe(payeeLe: string, rapportRemisLe: string, jour
   return apresRapport > payeeLe ? apresRapport : payeeLe;
 }
 
+/** Au-delà de deux mois, le contrat (article 4.8.5) demande une date de versement par niveau. Même seuil que le règlement généré. */
+const JOURS_PERIODE_LONGUE = 62;
+
+export const periodeLongue = (debutLe: string, finLe: string): boolean =>
+  (Date.parse(`${finLe}T00:00:00Z`) - Date.parse(`${debutLe}T00:00:00Z`)) / 86_400_000 >=
+  JOURS_PERIODE_LONGUE;
+
+/** Le règlement DU challenge promet-il une date de versement par niveau, comptée depuis SON paiement ? */
+export function reglementDateChaqueNiveau(reglement: string | undefined): boolean {
+  return /chaque niveau a sa propre date/.test(aPlat(reglement));
+}
+
 /** Chaque apporteur qui atteint le seuil gagne : aucun palier, aucun classement. */
 export function seuilAtteint(n: number, seuil: number): boolean {
   return n >= seuil;

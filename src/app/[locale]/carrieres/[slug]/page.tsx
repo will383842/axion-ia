@@ -27,7 +27,7 @@ import { buildProductMetadata, buildWebPageJsonLd } from "@/lib/seo";
 import { modeFormateurFreelance } from "@/lib/careers/formulaire-formateur-freelance";
 import { lireEtatsEntree } from "@/server/qualiopi/formateurs-independants/etats-entree";
 import { buildJobPostingJsonLd } from "@/lib/seo/job-posting";
-import { estOffreVivier } from "@/lib/careers/offre-ouverte";
+import { PHRASE_VIVIER, estOffreVivier, statutOffre } from "@/lib/careers/offre-ouverte";
 import { CAREER_VERTICALS } from "@/content/careers/categories";
 import { EMPLOYER_BRAND } from "@/content/careers/employer-brand";
 import { careerImage, CAREERS_HERO } from "@/content/careers/careers-images";
@@ -185,8 +185,22 @@ export default async function JobOfferDetailPage({
   const sal = salaryLabel(offer, isFr);
   const applyHref = `/carrieres/${offer.slug}/postuler`;
   const isClosed = isOfferClosed(offer);
-  // Vivier (défaut) : JobPosting émis comme pour toute offre ; texte « recrutement permanent ».
-  const vivier = estOffreVivier(offer.slug);
+  // JobPosting émis pour toute offre. Vivier : dit clairement en haut de page. Freelances et
+  // indépendants : textes inchangés (« recrutement permanent »).
+  const statut = statutOffre(offer);
+  const vivier = statut === "vivier";
+  const independant = statut === "independant";
+  const etatOffre = vivier
+    ? isFr
+      ? "Vivier de candidatures"
+      : "Talent pool"
+    : independant
+      ? isFr
+        ? "Recrutement permanent"
+        : "Ongoing recruitment"
+      : isFr
+        ? "Poste ouvert"
+        : "Open position";
 
   const perks: PerkItem[] = Array.isArray(offer.perks) ? (offer.perks as PerkItem[]) : [];
   const suggested = await listSuggestedOffers(offer, 4);
@@ -307,14 +321,15 @@ export default async function JobOfferDetailPage({
           resume: summary,
           corpsHtml: bodyHtml,
           faits: heroFacts,
-          etat: vivier ? "Recrutement permanent" : "Poste ouvert",
+          etat: etatOffre,
           lieu:
             jobCities.length > 0
               ? `France entière${offer.city ? ` · basé à ${offer.city}` : ""}`
               : `${WORKMODE_LABELS[offer.workMode]?.fr ?? ""}${offer.city ? ` · ${offer.city}` : ""}`,
           paysEligibles: eligibleCountries.map((c) => applicantCountryLabel(c, true)),
           mentionDate,
-          mentionVivier: !isClosed && vivier ? RECRUTEMENT_REGULIER.fr : null,
+          phraseVivier: !isClosed && vivier ? PHRASE_VIVIER.fr : null,
+          mentionReguliere: !isClosed && independant ? RECRUTEMENT_REGULIER.fr : null,
           cloturee: isClosed,
           pourvue: Boolean(offer.filledAt),
           lienPostuler: applyHref,
@@ -379,13 +394,7 @@ export default async function JobOfferDetailPage({
                   aria-hidden="true"
                   className="bg-terracotta inline-block h-1.5 w-1.5 rounded-full"
                 />
-                {vivier
-                  ? isFr
-                    ? "Recrutement permanent"
-                    : "Ongoing recruitment"
-                  : isFr
-                    ? "Poste ouvert"
-                    : "Open position"}
+                {etatOffre}
                 <span aria-hidden="true" className="text-fg-muted">
                   ·
                 </span>
@@ -430,6 +439,12 @@ export default async function JobOfferDetailPage({
                 </p>
               ) : null}
 
+              {!isClosed && vivier ? (
+                <p data-speakable className="text-fg mt-5 text-lg font-semibold">
+                  {PHRASE_VIVIER[isFr ? "fr" : "en"]}
+                </p>
+              ) : null}
+
               {!isClosed ? (
                 <div className="mt-6">
                   <Cta href={applyHref} track="career-apply-hero">
@@ -442,7 +457,7 @@ export default async function JobOfferDetailPage({
                   petit texte (décision de Will, 2026-10-11). */}
               <p className="text-fg-muted mt-4 text-xs">
                 {mentionDate}
-                {!isClosed && vivier ? (
+                {!isClosed && independant ? (
                   <>
                     <br />
                     {isFr ? RECRUTEMENT_REGULIER.fr : RECRUTEMENT_REGULIER.en}
@@ -760,6 +775,7 @@ export default async function JobOfferDetailPage({
                         <h3 className="truncate font-medium">{isFr ? s.titleFr : s.titleEn}</h3>
                         <p className="text-fg-muted mt-0.5 text-xs">
                           {s.city ?? WORKMODE_LABELS[s.workMode]?.[isFr ? "fr" : "en"]}
+                          {estOffreVivier(s) ? (isFr ? " · Vivier" : " · Talent pool") : ""}
                         </p>
                       </div>
                     </Link>

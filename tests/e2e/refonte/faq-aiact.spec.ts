@@ -159,9 +159,9 @@ test.describe("FAQ et AI Act v2027, aperçu allumé", () => {
   }) => {
     await activerApercu(page);
     await page.goto("/fr/faq");
-    // Le bouton du bloc final de la FAQ porte la classe `fq-btn` (BoutonAppel classe="fq-btn"), plus `p27-btn`.
+    // Lot 4 : le bloc final de la FAQ est le bandeau commun (`BandeauNuit`), bouton `p27-btn`.
     // H10 : lien nu ; l'emplacement part dans l'événement Plausible « Appel clic » (classe du lien).
-    const bouton = page.locator("#appel-final a.fq-btn").first();
+    const bouton = page.locator("#appel-final a.p27-btn").first();
     await expect(bouton).toHaveAttribute("href", "/fr/appel");
     await expect(bouton).toHaveClass(new RegExp(`plausible-event-depuis=faq-fin(\\s|$)`));
     await eteindreApercu(page);

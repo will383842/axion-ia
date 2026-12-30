@@ -64,14 +64,14 @@ case "$1" in
     if [ "$c" = coolify-proxy ]; then printf 'Version:      %s\\nGo version:   go1\\n' "$VERSION"; exit 0; fi
     [ "$c" = "$MUET-SENTINELLE" ] && { echo "SENTINELLE erreur" >&2; exit 1; }
     [ "$c" = "$SANS_CLES-SENTINELLE" ] && unset R2_SECRET_ACCESS_KEY
-    exec env -i PATH="$PATH" CLAMAV_HOST=127.0.0.1 CLAMAV_PORT="$PORT" BAC="$BAC" BASE_MUETTE="$BASE_MUETTE" \\
+    exec env -i PATH="$PATH" CLAMAV_HOST=127.0.0.1 CLAMAV_PORT="$PORT" BAC="$BAC" BASE_MUETTE="$BASE_MUETTE" SUIVANTE="$SUIVANTE" \\
       R2_ENDPOINT="$R2_ENDPOINT" R2_ACCESS_KEY_ID="$R2_ACCESS_KEY_ID" R2_SECRET_ACCESS_KEY="$R2_SECRET_ACCESS_KEY" \\
       \${VALEUR+${INTERRUPTEUR}="$VALEUR"} "\${@//\\/app\\/prisma/$BAC/prisma}" ;;
 esac
 `,
     { mode: 0o755 },
   );
-  // Faux client Prisma : note chaque ordre reçu dans la transaction, rend les deux nombres.
+  // Faux client Prisma : note chaque ordre reçu dans la transaction, rend les deux nombres et le oui ou non.
   mkdirSync(join(racine, "prisma/generated/client"), { recursive: true });
   writeFileSync(
     join(racine, "prisma/generated/client/index.js"),
@@ -83,7 +83,7 @@ exports.PrismaClient = class {
     if (process.env.BASE_MUETTE) throw new Error("SENTINELLE postgresql://u:p@hote/base");
     return f({
       $executeRawUnsafe: async (q) => note(q),
-      $queryRawUnsafe: async (q) => (note(q), [{ sessions: 4, inscriptions: 0 }]),
+      $queryRawUnsafe: async (q) => (note(q), [{ sessions: 4, inscriptions: 0, suivante: JSON.parse(process.env.SUIVANTE || "false") }]),
     });
   }
 };
@@ -151,7 +151,7 @@ function jouer(
 }
 
 describe("ce que le contrôle affiche", () => {
-  it("tout répond : dix lignes et une note, rien d'autre", async () => {
+  it("tout répond : onze lignes et une note, rien d'autre", async () => {
     const r = await jouer({ VALEUR: "true" });
     expect(r.sortie.trim().split("\n")).toEqual([
       "Antivirus, depuis le site : oui",
@@ -164,6 +164,7 @@ describe("ce que le contrôle affiche", () => {
       `Espace ${BASE}, depuis le serveur (clés de la sauvegarde quotidienne) : lisible`,
       "Sessions de test interne : 4",
       "Inscriptions de test interne dont la session ne l'est pas : 0",
+      "Contrat apporteur, version suivante déjà signée ou proposée : aucune",
       NOTE,
     ]);
     expect(r.code).toBe(0);
@@ -353,7 +354,7 @@ describe("espaces de copie", () => {
   });
 });
 
-describe("les deux nombres", () => {
+describe("ce qui est lu dans la base", () => {
   it("🔴 une transaction en lecture seule, délai court, une seule lecture", async () => {
     await jouer();
     const [debut, ...ordres] = readFileSync(join(racine, "sql"), "utf8").trim().split("\n");
@@ -383,6 +384,39 @@ describe("les deux nombres", () => {
     }
     expect(modele("Enrollment")).toMatch(/sessionId\s+String\s.*@map\("session_id"\)/);
     expect(sql).toContain("ON s.id = i.session_id");
+    // Version suivante du contrat apporteur : toutes les colonnes qui gardent une version.
+    for (const [nom, table, champ, colonne] of [
+      ["ApporteurAvenant", "apporteur_avenants", "versionCible", "version_cible"],
+      ["ApporteurAvenant", "apporteur_avenants", "versionDepart", "version_depart"],
+      ["ApporteurReseau", "apporteurs_reseau", "signatureApporteur", "signature_apporteur"],
+      ["CommissionApporteur", "commissions_apporteur", "versionContrat", "version_contrat"],
+    ] as const) {
+      expect(modele(nom)).toContain(`@@map("${table}")`);
+      expect(modele(nom)).toMatch(new RegExp(`${champ}\\s.*@map\\("${colonne}"\\)`));
+      expect(sql).toMatch(new RegExp(`(FROM ${table} WHERE|OR) ${colonne}(::text)? ~`));
+    }
+    // Aucun filtre de statut : un avenant décliné ou retiré est une trace aussi.
+    expect(sql).not.toMatch(/statut/);
+  });
+
+  it("🔴 la version cherchée est celle du contrat suivant", async () => {
+    await jouer();
+    const { CONTRAT_VERSION_2_13 } = await import("@/features/apporteurs-reseau/contrat-v2-13");
+    const sql = readFileSync(join(racine, "sql"), "utf8");
+    expect(sql.split(CONTRAT_VERSION_2_13.replace(".", "[.]"))).toHaveLength(5);
+  });
+
+  it.each([
+    ["false", "aucune", 0],
+    ["true", "au moins une", 0],
+    ["null", "inconnu", 1],
+    ["7", "inconnu", 1],
+  ])("🔴 version suivante, la base rend « %s » : « %s »", async (SUIVANTE, attendu, code) => {
+    const r = await jouer({ SUIVANTE });
+    expect(r.sortie).toContain(
+      `Contrat apporteur, version suivante déjà signée ou proposée : ${attendu}\n`,
+    );
+    expect(r.code).toBe(code);
   });
 
   it("🔴 base muette : « inconnu », jamais 0 ni l'adresse, et les autres lignes sortent", async () => {
@@ -390,6 +424,7 @@ describe("les deux nombres", () => {
     expect(r.code).toBe(1);
     expect(r.sortie).toContain("Sessions de test interne : inconnu");
     expect(r.sortie).toContain("dont la session ne l'est pas : inconnu");
+    expect(r.sortie).toContain("version suivante déjà signée ou proposée : inconnu");
     expect(r.sortie).toContain("(clés de la sauvegarde quotidienne) : lisible");
     expect(r.sortie).not.toMatch(/SENTINELLE|postgresql/);
   });

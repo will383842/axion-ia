@@ -6,7 +6,8 @@
  *  - jeton de 32 octets aléatoires ; seul son sha256 est stocké (`withdrawTokenHash`) ; un jeton mal
  *    formé ne touche pas la base ;
  *  - UN SEUL message neutre pour inconnu, déjà utilisé, fiche déjà retirée ou en cours d'effacement ;
- *  - le retrait exige Turnstile, une limite par IP hachée et par jeton ;
+ *  - le retrait exige le jeton, sous une limite par IP hachée et par jeton ; Turnstile est souple
+ *    (vérifié et noté, jamais bloquant : une demande de retrait ne doit pas être perdue) ;
  *  - retrait TOTAL : statut « retire », accord de publication retiré, hors carte, jeton consommé ;
  *    retrait PARTIEL (photo seule, LinkedIn seul) : le jeton reste valable pour la suite ;
  *  - IDOR impossible : la fiche est trouvée PAR l'empreinte du jeton, jamais par un identifiant fourni ;
@@ -169,7 +170,7 @@ export interface EntreeRetrait {
 
 export type ResultatRetrait =
   | { readonly ok: true; readonly portee: PorteeRetrait }
-  | { readonly ok: false; readonly motif: "neutre" | "limite" | "turnstile" | "invalide" };
+  | { readonly ok: false; readonly motif: "neutre" | "limite" | "invalide" };
 
 async function alerterAdministrateur(portee: PorteeRetrait): Promise<void> {
   try {
@@ -197,7 +198,7 @@ export async function retirerParLien(entree: EntreeRetrait): Promise<ResultatRet
   const tokenHash = hacherJetonQuestionnaire(entree.jeton);
 
   // Sans empreinte (adresse absente ou illisible), pas de limite par IP : une clé commune « inconnue »
-  // laisserait 10 retraits bloquer les demandes RGPD de tous (audit ZA S3). Restent : jeton + Turnstile.
+  // laisserait 10 retraits bloquer les demandes RGPD de tous (audit ZA S3). Reste : le jeton.
   const empreinteIp = hashIp(entree.ip);
   if (empreinteIp) {
     const parIp = await checkRateLimit(`equipe-retrait:ip:${empreinteIp}`, {
@@ -207,7 +208,7 @@ export async function retirerParLien(entree: EntreeRetrait): Promise<ResultatRet
     if (!parIp.allowed) return { ok: false, motif: "limite" };
   }
   const humain = await verifyTurnstile(entree.turnstile, entree.ip).catch(() => false);
-  if (!humain) return { ok: false, motif: "turnstile" };
+  if (!humain) console.warn("[equipe-retrait] retrait sans vérification anti-spam");
   const parJeton = await checkRateLimit(`equipe-retrait:jeton:${tokenHash}`, {
     limit: TENTATIVES_PAR_JETON,
     windowSec: HEURE,

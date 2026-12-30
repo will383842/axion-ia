@@ -58,7 +58,7 @@ describe("LigneEtat", () => {
 
 describe("CampagnesEnCours", () => {
   it("barre publiés / cibles et date de fin", () => {
-    render(<CampagnesEnCours adminPrefix={P} campagnes={[campagne({})]} />);
+    render(<CampagnesEnCours adminPrefix={P} campagnes={[campagne({})]} peutLancer />);
     const barre = screen.getByRole("progressbar");
     expect(barre.getAttribute("aria-valuenow")).toBe("5");
     expect(barre.getAttribute("aria-valuemax")).toBe("20");
@@ -67,10 +67,15 @@ describe("CampagnesEnCours", () => {
   });
 
   it("aucune campagne : lien vers la création", () => {
-    render(<CampagnesEnCours adminPrefix={P} campagnes={[]} />);
+    render(<CampagnesEnCours adminPrefix={P} campagnes={[]} peutLancer />);
     expect(screen.getByRole("link").getAttribute("href")).toBe(
       `/fr/${P}/contenus/campagnes#nouvelle`,
     );
+  });
+
+  it("sans le droit de lancer : aucun bouton de création", () => {
+    render(<CampagnesEnCours adminPrefix={P} campagnes={[]} peutLancer={false} />);
+    expect(screen.queryByRole("link")).toBeNull();
   });
 
   it("pourcentage borné, sans division par zéro", () => {

@@ -1,11 +1,12 @@
 // GDPR self-service token (Sprint 24 / D2).
 //
-// HMAC-SHA256 signed compact token { email, exp, jti }. Permet à un
+// HMAC-SHA256 signed compact token { scope: "gdpr", email, exp, jti }. Permet à un
 // utilisateur d'authentifier une demande d'export RGPD via un lien envoyé
 // par email (sans login admin), sans réinventer JOSE.
 //
 // Format compact : base64url(payload).base64url(sig).
-// Payload JSON : { email, exp (unix ms), jti }.
+// Payload JSON : { scope: "gdpr", email, exp (unix ms), jti }.
+// L'usage (`scope`) est exigé : d'autres jetons sont signés avec la même clé.
 //
 // Web Crypto API (Edge-safe) — pas de dépendance externe.
 
@@ -14,7 +15,26 @@ const DECODER = new TextDecoder();
 
 const TOKEN_TTL_MS = 24 * 60 * 60 * 1000; // 24 h
 
+const SCOPE = "gdpr";
+
+/**
+ * Transition : les liens envoyés avant l'ajout de `scope` sont acceptés jusqu'à cette date,
+ * et seulement s'ils ont exactement l'ancienne forme. Après la date, ce code peut être retiré.
+ */
+export const FIN_TRANSITION_SANS_USAGE_MS = Date.UTC(2027, 0, 15);
+
+function ancienLienEncoreAdmis(payload: TokenPayload): boolean {
+  const maintenant = Date.now();
+  return (
+    maintenant < FIN_TRANSITION_SANS_USAGE_MS &&
+    Object.keys(payload).sort().join(",") === "email,exp,jti" &&
+    payload.exp <= maintenant + TOKEN_TTL_MS
+  );
+}
+
 interface TokenPayload {
+  /** Absent des seuls jetons émis avant l'ajout de l'usage. */
+  scope?: string;
   email: string;
   exp: number;
   jti: string;
@@ -64,6 +84,7 @@ function randomJti(): string {
 
 export async function signGdprToken(email: string): Promise<string> {
   const payload: TokenPayload = {
+    scope: SCOPE,
     email: email.toLowerCase().trim(),
     exp: Date.now() + TOKEN_TTL_MS,
     jti: randomJti(),
@@ -112,6 +133,9 @@ export async function verifyGdprToken(
   }
   if (typeof payload.exp !== "number" || payload.exp < Date.now()) {
     return { ok: false, reason: "expired" };
+  }
+  if (payload.scope !== SCOPE && !ancienLienEncoreAdmis(payload)) {
+    return { ok: false, reason: "scope_mismatch" };
   }
   return { ok: true, email: payload.email, jti: payload.jti };
 }

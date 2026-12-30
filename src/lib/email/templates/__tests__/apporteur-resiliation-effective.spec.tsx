@@ -38,6 +38,19 @@ describe("apporteur-resiliation-effective", () => {
     }
   });
 
+  it("de l'argent reste dû et la page reste ouverte (`lienEspace` posé) : l'e-mail le dit, sans se contredire avec son bouton", async () => {
+    const r = await rendu({
+      prenom: "Claire",
+      effetLe: "25 décembre 2026",
+      argentEnJeu: true,
+      lienEspace: "https://exemple.test/espace",
+    });
+    expect(r.t).toContain("Votre espace reste ouvert tant que des commissions vous restent dues");
+    // En mode restreint, l'espace actuel ne montre pas les commissions : l'e-mail ne le promet pas.
+    expect(r.t).not.toContain("suivre vos commissions");
+    expect(r.t).not.toContain("prend fin avec votre contrat");
+  });
+
   it("dit que autofactures, avoirs et décomptes continuent d'arriver par e-mail (art. 12.3) : la coupure de l'espace n'est pas celle des commissions", async () => {
     for (const argentEnJeu of [false, true]) {
       const r = await rendu({ prenom: "Claire", effetLe: "25 décembre 2026", argentEnJeu });

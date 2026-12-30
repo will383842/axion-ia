@@ -75,4 +75,19 @@ describe("console — cartes de visite des apporteurs : contrôle de rôle côt�
       expect(html).not.toContain("Désactiver");
     },
   );
+
+  it.each([
+    ["admin", true],
+    ["secretaire", false],
+  ])("nouveau dessin, rôle %s : mêmes droits sur le geste", async (role, peut) => {
+    vi.stubEnv("APPORTEUR_CONSOLE_V10_ENABLED", "true");
+    vi.stubEnv("APPORTEUR_CONSOLE_DESSIN_ENABLED", "true");
+    auth.mockResolvedValue({ user: { id: "u", role } });
+    lister.mockResolvedValueOnce([LIGNE] as never);
+    const html = renderToStaticMarkup(await Page({ params }));
+    vi.unstubAllEnvs();
+    expect(html).toContain("Cartes de visite des apporteurs");
+    expect(html).toContain("Camille Exemple");
+    expect(html.includes("Désactiver")).toBe(peut);
+  });
 });

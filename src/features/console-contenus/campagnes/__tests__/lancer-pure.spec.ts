@@ -110,6 +110,60 @@ describe("planifierLancement", () => {
   });
 });
 
+describe("planifierLancement — campagne à titres", () => {
+  const titre = (n: number) => `Journée IA : un sujet de travail très concret numéro ${n}`;
+  const titres = (t: string[]) => ({
+    etat: "ok" as const,
+    liste: { offre: "Journée IA", titres: t },
+  });
+  const liste = [titre(1), titre(2)];
+
+  it("liste valide : empreinte, vue modifiable en brouillon, relecture obligatoire", () => {
+    const p = planifierLancement(
+      camp({ totalTargetCount: 2, titres: titres(liste) }),
+      ctx({ relectureObligatoire: false }),
+    );
+    expect(p.ok && p.recap.titresEmpreinte).toMatch(/^[0-9a-f]{16}$/);
+    expect(p.ok && p.recap.relectureObligatoire).toBe(true);
+    expect(p.titres).toMatchObject({ titres: liste, problemes: [], modifiable: true });
+  });
+
+  it("titre invalide : refus, la liste et la ligne fautive restent visibles", () => {
+    const p = planifierLancement(
+      camp({ totalTargetCount: 2, titres: titres([titre(1), "court"]) }),
+      ctx(),
+    );
+    expect(p.ok).toBe(false);
+    expect(!p.ok && p.message).toMatch(/liste de titres valide/);
+    expect(p.titres?.problemes.map((x) => x.ligne)).toEqual([2]);
+  });
+
+  it("total différent du nombre de titres : refus ; en pause, plus modifiable", () => {
+    const p = planifierLancement(
+      camp({ status: "paused", totalTargetCount: 5, titres: titres(liste) }),
+      ctx(),
+    );
+    expect(p.ok).toBe(false);
+    expect(p.titres?.modifiable).toBe(false);
+  });
+
+  it("titres très proches : la paire est transmise à l'écran, sans bloquer", () => {
+    const proches = [
+      "Facturer sans ressaisie au bureau : par où commencer ?",
+      "Facturer sans ressaisie au bureau : par où commencer !!",
+      "Facturer sans ressaisies au bureau : par où commencer ?",
+    ];
+    const p = planifierLancement(camp({ totalTargetCount: 3, titres: titres(proches) }), ctx());
+    expect(p.titres?.ressemblances?.map((r) => r.ligne)).toContain(3);
+  });
+
+  it("sans clé : comportement inchangé", () => {
+    const p = planifierLancement(camp({ titres: { etat: "absente" } }), ctx());
+    expect(p.ok && p.recap.titresEmpreinte).toBeNull();
+    expect(p.titres).toBeUndefined();
+  });
+});
+
 describe("planifierLancement — relectures", () => {
   it("coût décimal : maximum arrondi au centime", () => {
     const r = recap(camp({ totalTargetCount: 7 }), { coutMaxParContenuUsd: 1.1 });

@@ -45,6 +45,16 @@ import { PREFIXE_CLE_PLAN_365 } from "@/server/content-gen/plan-365/plan-365";
 // tant que le job n'a pas fini de générer, cf. docblock `extractJobTitle`).
 import { CONTENT_TYPE_LABELS_FR, extractJobTitle } from "@/server/content-gen/shared/admin-labels";
 import type { ResultatAction } from "./_roles";
+import {
+  campagneArretee,
+  campagneFermee,
+  JOB_DE_CAMPAGNE_EN_PAUSE,
+  JOB_DE_CAMPAGNE_FERMEE,
+  JOB_HORS_CAMPAGNE_ARRETEE,
+  idsJobsCampagneSupprimee,
+  MESSAGE_CAMPAGNE_EN_PAUSE,
+  MESSAGE_CAMPAGNE_FERMEE,
+} from "@/server/content-gen/campaigns/campagne-arretee";
 import { filtreEchecsRecents } from "@/server/content-gen/shared/fenetre-echecs-recents";
 import { requireAdmin, requireSuperAdmin } from "./_auth";
 
@@ -298,6 +308,7 @@ export async function retryJob(id: string): Promise<ResultatAction> {
         inputPayload: true,
         retryCount: true,
         outputJsonRaw: true,
+        campaign: { select: { status: true, archivedAt: true } },
       },
     });
     if (!dbJob) {
@@ -344,6 +355,14 @@ export async function retryJob(id: string): Promise<ResultatAction> {
         ok: true,
         message: "Article déjà rédigé : il est remis en relecture, sans nouvel appel payant.",
       };
+    }
+    // Campagne annulée ou archivée : refus AVANT toute écriture et tout effacement du brouillon.
+    if (campagneFermee(dbJob.campaign)) {
+      return { ok: false, message: MESSAGE_CAMPAGNE_FERMEE };
+    }
+    // En pause : de même, le brouillon reste, et l'on dit de reprendre la campagne.
+    if (dbJob.campaign && campagneArretee(dbJob.campaign)) {
+      return { ok: false, message: MESSAGE_CAMPAGNE_EN_PAUSE };
     }
     const queue = getContentGenQueue();
     if (!queue) {
@@ -478,12 +497,32 @@ export async function retryAllFailed(): Promise<ResultatLot> {
     // Fix 2026-08-15 (audit e2e, E1/E2) — les `landing_ville` sont exclus dès la
     // requête : CLI-only, l'enqueue les refusait en silence tout en les comptant
     // comme « relancés » (compteur menteur) et en les laissant zombies.
+    const echecs = {
+      status: "failed",
+      contentType: { not: "landing_ville" },
+      // Les sujets du plan 365 ont leur reprise (cadence de 5 par jour + budget) : jamais en rafale ici.
+      NOT: { idempotencyKey: { startsWith: PREFIXE_CLE_PLAN_365 } },
+    } as const;
+    // Campagne supprimée : jamais relancée en lot.
+    const detaches = await idsJobsCampagneSupprimee(prisma, echecs);
+    // Campagnes annulées ou archivées : écartées dans la requête (ni effacement ni relance), et dites.
+    const [fermes, enPause] = await Promise.all([
+      prisma.contentGenJob.count({ where: { ...echecs, ...JOB_DE_CAMPAGNE_FERMEE } }),
+      prisma.contentGenJob.count({ where: { ...echecs, ...JOB_DE_CAMPAGNE_EN_PAUSE } }),
+    ]);
+    const mentionIgnores =
+      (detaches.length > 0
+        ? ` ${detaches.length} échec(s) ignoré(s) : leur campagne a été supprimée (relance un par un possible).`
+        : "") +
+      (fermes > 0 ? ` ${fermes} échec(s) ignoré(s) : leur campagne est annulée ou archivée.` : "") +
+      (enPause > 0
+        ? ` ${enPause} échec(s) ignoré(s) : leur campagne est en pause, reprenez-la d'abord.`
+        : "");
     const failed = await prisma.contentGenJob.findMany({
       where: {
-        status: "failed",
-        contentType: { not: "landing_ville" },
-        // Les sujets du plan 365 ont leur reprise (cadence de 5 par jour + budget) : jamais en rafale ici.
-        NOT: { idempotencyKey: { startsWith: PREFIXE_CLE_PLAN_365 } },
+        ...echecs,
+        ...JOB_HORS_CAMPAGNE_ARRETEE,
+        ...(detaches.length > 0 ? { id: { notIn: detaches } } : {}),
       },
       select: {
         id: true,
@@ -497,7 +536,7 @@ export async function retryAllFailed(): Promise<ResultatLot> {
     });
     if (failed.length === 0) {
       revalidatePath(adminBase());
-      return { ok: true, count: 0, message: "Aucun job en échec à relancer." };
+      return { ok: true, count: 0, message: `Aucun job en échec à relancer.${mentionIgnores}` };
     }
     // Fix 2026-08-15 (audit e2e, E2) — plus d'`updateMany` en amont : chaque job
     // ne passe à `queued` qu'au moment de son PROPRE enfilage réussi (via le
@@ -563,7 +602,8 @@ export async function retryAllFailed(): Promise<ResultatLot> {
           : "") +
         (notEnqueued.length > 0
           ? ` ${notEnqueued.length} non remis en file (repris par le balayage).`
-          : ""),
+          : "") +
+        mentionIgnores,
     };
   } catch (e) {
     Sentry.captureException(e, { tags: { area: "content-gen", action: "retryAllFailed" } });

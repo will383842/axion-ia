@@ -2,10 +2,12 @@
 // ce qui sort cette semaine. Server Component, lectures seules, aucune écriture.
 // Une panne de base remonte à `error.tsx` : jamais de faux « Tout est à jour ».
 import Link from "next/link";
+import { auth } from "@/auth";
 import { CampagnesEnCours } from "@/features/console-contenus/accueil/CampagnesEnCours";
 import { lireAccueil } from "@/features/console-contenus/accueil/lire-accueil";
 import { Semaine } from "@/features/console-contenus/accueil/Semaine";
 import { LigneEtat, Tuiles } from "@/features/console-contenus/accueil/Tuiles";
+import { peutLancerCampagne } from "@/features/console-contenus/campagnes/droit-lancer";
 import { Cadre } from "@/features/console-contenus/contrat-serveur";
 import { lienConsole } from "@/features/console-contenus/liens";
 
@@ -32,6 +34,8 @@ export default async function PageAccueil({
   const { adminPrefix } = await params;
   // UN instant figé pour toute la requête.
   const d = await lireAccueil(new Date());
+  const session = (await auth()) as { user?: { role?: string | null } | null } | null;
+  const peutLancer = peutLancerCampagne(session?.user?.role);
   return (
     <Cadre adminPrefix={adminPrefix} actif="accueil">
       <h1>
@@ -51,15 +55,21 @@ export default async function PageAccueil({
         <h2>
           Campagnes <em>en cours</em>
         </h2>
-        <Link
-          href={lienConsole(adminPrefix, "campagnes", undefined, "nouvelle")}
-          className="cc-btn cc-btn-p"
-        >
-          + Nouvelle campagne
-        </Link>
+        {peutLancer ? (
+          <Link
+            href={lienConsole(adminPrefix, "campagnes", undefined, "nouvelle")}
+            className="cc-btn cc-btn-p"
+          >
+            + Nouvelle campagne
+          </Link>
+        ) : null}
       </div>
       <div style={{ marginTop: 12 }}>
-        <CampagnesEnCours adminPrefix={adminPrefix} campagnes={d.campagnes} />
+        <CampagnesEnCours
+          adminPrefix={adminPrefix}
+          campagnes={d.campagnes}
+          peutLancer={peutLancer}
+        />
       </div>
       <h2>
         Ce qui sort <em>cette semaine</em>

@@ -9,6 +9,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
+import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { maPageV2Active } from "@/features/apporteurs-reseau/interrupteur-ma-page-v2";
 import {
@@ -27,11 +28,13 @@ import {
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import { QUESTIONNAIRES, QUESTIONS_COMMUNES_V1 } from "@/lib/equipe/donnees";
 import { prisma } from "@/lib/prisma";
+import { accesDemandesContactAllume } from "@/server/equipe/demandes/acces-collaborateur";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { REDEMANDES_MA_PAGE_PAR_MOIS, debutDuMoisParis } from "@/server/equipe/textes/plafonds";
 
 import { Coquille, EcranInvalide } from "../Coquille";
 import { EspaceCadre } from "../EspaceCadre";
+import { VueMaPageV10 } from "../_v10/ma-page/VueMaPageV10";
 
 import { BandeauPageWeb } from "../_communs/BandeauPageWeb";
 import { LienAvenantPage } from "../_communs/LienAvenantPage";
@@ -126,12 +129,16 @@ export default async function MaPageApporteur({ params, searchParams }: PageProp
 
   // « Ma page web » v2 (interrupteur `equipe.ma_page_v2`) : formulaire pour les états « à remplir » ; les autres
   // états gardent l'écran v1 tant que leurs fiches ne sont pas en ligne.
+  // Nouvel espace (éteint par défaut) : la même vue au style B, avec les mêmes props.
+  const nouvelEspace = espaceV10Pour(dossier.id);
+  const Vue = nouvelEspace ? VueMaPageV10 : MaPageV2;
   if (await maPageV2Active()) {
     let vueV2 = await lireVuePageEquipeV2(dossier);
     const recherche = (await searchParams) ?? {};
     if (vueV2.etat === "en_ligne" && vueV2.slug) {
       return (
-        <MaPageV2
+        <Vue
+          {...(nouvelEspace ? { demandesContact: await accesDemandesContactAllume() } : {})}
           avenantPage={avenantPage}
           dossier={dossier}
           jeton={jeton}
@@ -171,7 +178,7 @@ export default async function MaPageApporteur({ params, searchParams }: PageProp
       vueV2.etat === "en_relecture"
     ) {
       return (
-        <MaPageV2
+        <Vue
           avenantPage={avenantPage}
           dossier={dossier}
           jeton={jeton}

@@ -34,6 +34,7 @@ describe("relevesDeLEspace", () => {
       "numero",
       "periode",
       "rang",
+      "viresTtcCents",
     ]);
   });
 

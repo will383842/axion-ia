@@ -121,7 +121,7 @@ export async function createEntryAction(input: CreateEntryInput): Promise<Create
 
     await revalidateAdminKbRoutes(entry.id);
     if (data.status === "published" || data.status === "deprecated") {
-      await revalidatePublicKbRoutes(entry.type);
+      await revalidatePublicKbRoutes(entry.type, data.translations);
     }
 
     return { ok: true, entryId: entry.id };

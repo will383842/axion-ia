@@ -21,7 +21,9 @@ docker run --rm \
   -e TELEGRAM_CHAT_ID="$(docker exec $APP_CT printenv TELEGRAM_CHAT_ID)" \
   -v /opt/axion-ia:/work -w /work \
   postgres:16-alpine \
-  sh -c "apk add --no-cache aws-cli openssl curl >/dev/null && \
+  sh -c "{ apk add --no-cache aws-cli openssl curl >/dev/null && \
     wget -q https://raw.githubusercontent.com/will383842/axion-ia/main/scripts/backup-lib.sh -O /tmp/backup-lib.sh && \
     wget -q https://raw.githubusercontent.com/will383842/axion-ia/main/scripts/backup-postgres-r2.sh -O /tmp/backup.sh && \
-    chmod +x /tmp/backup.sh && /tmp/backup.sh ${1:-daily}"
+    chmod +x /tmp/backup.sh; } || { \
+    wget -q -T 10 -O /dev/null --post-data \"chat_id=\$TELEGRAM_CHAT_ID&text=🔴 Sauvegarde de la base (${1:-daily}) : préparation en échec, rien n a été fait\" \"https://api.telegram.org/bot\$TELEGRAM_BOT_TOKEN/sendMessage\"; exit 1; }; \
+    /tmp/backup.sh ${1:-daily}"

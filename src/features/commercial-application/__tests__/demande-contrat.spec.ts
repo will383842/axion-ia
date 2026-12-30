@@ -189,3 +189,19 @@ describe("premier clic", () => {
     expect(tx.maj).not.toHaveBeenCalled();
   });
 });
+
+describe("fiche rangée aux Archivés", () => {
+  it("le clic la ramène dans la liste, avec trace", async () => {
+    tx.lire.mockResolvedValue({
+      details: { unifiedType: "recrutement" },
+      status: "archived",
+      archivedAt: new Date("2026-12-01T00:00:00Z"),
+    });
+    expect(await clic()).toEqual({ ok: true, etat: "enregistree" });
+    const maj = tx.maj.mock.calls[0]![0] as { data: Record<string, unknown> };
+    expect(maj.data["status"]).toBe("in_progress");
+    expect(maj.data["archivedAt"]).toBeNull();
+    const log = tx.journal.mock.calls[0]![0] as { data: { changes: Record<string, unknown> } };
+    expect(log.data.changes["sortieDesArchives"]).toBe(true);
+  });
+});

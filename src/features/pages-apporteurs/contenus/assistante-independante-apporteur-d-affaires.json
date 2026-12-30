@@ -1,11 +1,11 @@
 {
   "slug": "assistante-independante-apporteur-d-affaires",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "titre": "Assistante indépendante : devenir apporteur d'affaires ?",
   "description": "Assistante indépendante ou office manager : partir des tâches qui reviennent chaque semaine pour présenter une entreprise à Axion-IA.com.",
   "h1": "Assistante indépendante : devenir apporteur d'affaires ?",
   "h1Accent": "apporteur",
-  "accroche": "Vous voyez de près les tâches qui débordent chez vos clients, sans pouvoir leur proposer de vraie solution jusqu'ici.",
+  "accroche": "Les dirigeants vous font confiance. Faites-en une belle occasion.",
   "reponse": "Oui, avec un SIREN actif. Vous voyez de près les tâches qui reviennent chaque semaine : c'est un bon point de départ pour présenter une entreprise.",
   "chapo": "La page s'adresse à vous, assistante ou assistant, secrétaire externalisée, office manager en mission.",
   "fil": "Assistante indépendante",
@@ -230,14 +230,14 @@
   "vitrine": {
     "intertitre": "Et si vos observations ouvraient une porte ?",
     "accent": "une porte",
-    "espace": "Entre deux comptes rendus, votre espace permet de déclarer, avec son accord, l'entreprise dont vous connaissez le dirigeant de près.",
-    "pageWeb": "Avec une page web à votre nom, cette recommandation se distingue clairement de vos prestations d'assistance facturées au même dirigeant.",
+    "espace": "Habituée à tout suivre pour vos clients, vous trouvez dans votre espace personnel, déjà rangé, l'avancement de chaque entreprise que vous présentez.",
+    "pageWeb": "La page web à votre prénom sépare joliment cette activité de vos prestations, et un dirigeant peut vous y écrire à ce sujet.",
     "carte": "Au moment de quitter une mission, la carte à imprimer rappelle que vous pouvez aussi présenter La Journée IA."
   },
   "premierClient": {
     "intertitre": "Lequel de vos clients choisir d'abord ?",
     "accent": "vos clients",
-    "connaissances": "Pensez au dirigeant qui vous confie ses comptes rendus et ses tableaux. Le flyer des formations IA prolonge une conversation que vous avez déjà.",
+    "connaissances": "L'artisan dont vous classez les factures vous offre un café entre deux cartons. Posez le flyer sur la pile et parlez de ce qui l'encombre.",
     "visites": "Dans un centre d'affaires ou un espace partagé, les bureaux se suivent. Présentez-vous entre voisins d'activité et laissez un flyer à chaque dirigeant."
   },
   "questionsIntertitre": "Que demande souvent une assistante indépendante ?",
@@ -341,6 +341,10 @@
   "liens": [
     {
       "type": "page",
+      "slug": "recommander-la-journee-ia-aide-a-domicile"
+    },
+    {
+      "type": "page",
       "slug": "temps-partage-apporteur-d-affaires"
     },
     {
@@ -360,12 +364,19 @@
   "appel": {
     "intertitre": "Une tâche vous vient déjà en tête ?",
     "accent": "tête",
-    "texte": "Prenez rendez-vous et racontez-nous cette tâche avant d'en parler à votre client."
+    "texte": "Pour une fois, c'est nous qui prenons note. Fixez un rendez-vous, parlez-nous de vos missions et relisez avant vos engagements envers vos clients."
   },
   "avantages": [],
   "challenges": {
     "intertitre": "Vos missions mènent-elles à des primes ?",
     "accent": "primes",
     "texte": "Ce que vous voyez chaque semaine peut conduire à une prime. Une Journée IA réglée par votre client peut compter pour un challenge, selon son règlement publié dans votre espace. Participer reste libre."
+  },
+  "ambiance": {
+    "intertitre": "Et si votre client débordait ?",
+    "accent": "débordait",
+    "parler": "Vous craignez de froisser un client fidèle ? Exposez-nous le contexte, nous réfléchissons avec vous à la façon la plus délicate d'aborder la chose.",
+    "avancer": "Chaque lundi vous ressaisissez les mêmes feuilles d'heures. Vous en parlez au dirigeant, puis, s'il le veut, nous regardons cela avec lui.",
+    "simples": "Votre réserve est une qualité. Rien ne vous pousse à parler de nous à chaque mission, et vos confidences de travail restent chez vous."
   }
 }

@@ -1,11 +1,11 @@
 {
   "slug": "courtier-energie-telecoms-apporteur-d-affaires",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "titre": "Courtier en énergie : devenir apporteur d'affaires ?",
   "description": "Courtier en énergie ou en télécoms : un sujet de plus chez les dirigeants que vous voyez déjà, sans toucher à vos contrats en cours.",
   "h1": "Courtier en énergie : ajouter l'apport d'affaires ?",
   "h1Accent": "ajouter",
-  "accroche": "Entre deux renouvellements de fournisseur, vos visites rapportent peu alors que les dirigeants vous confient leurs autres soucis.",
+  "accroche": "Vous allégez leurs factures. Allez plus loin avec eux.",
   "reponse": "Oui, le contrat ne demande aucune exclusivité. Vous êtes déjà payé à la commission et vous voyez déjà les dirigeants pour leurs contrats.",
   "chapo": "Factures d'électricité, forfaits de lignes, renouvellements : vos visites ouvrent souvent sur la manière dont la maison travaille.",
   "fil": "Courtier en énergie",
@@ -279,14 +279,14 @@
   "vitrine": {
     "intertitre": "Que gagnent vos visites de courtier ?",
     "accent": "visites",
-    "espace": "Au sortir d'un rendez-vous énergie, notez l'entreprise dans votre espace personnel, avec l'accord du signataire rencontré.",
-    "pageWeb": "Envoyez au décideur votre page web à son retour au bureau : il y découvre un autre sujet que ses factures.",
+    "espace": "Fibre, gaz, et maintenant l'IA : avant de repasser chez un client, relisez dans votre espace personnel le point sur son dossier.",
+    "pageWeb": "Le décideur n'a pas retenu votre explication ? Il la retrouve posément sur la page web à votre prénom et peut vous écrire.",
     "carte": "À la fin de l'entretien, une carte à imprimer avec QR ouvre la porte vers votre page, sans allonger la visite."
   },
   "premierClient": {
     "intertitre": "Quelle facture ouvre la discussion ?",
     "accent": "facture",
-    "connaissances": "Vous aidez déjà un client à revoir ses charges d'énergie. Le flyer de l'audit IA continue la conversation du côté de l'organisation.",
+    "connaissances": "La directrice de l'atelier industriel dont vous avez renégocié le contrat vous fait confiance. Repassez la saluer avec un flyer.",
     "visites": "Vos tournées passent par des sites industriels, des bureaux, des commerces. Après votre étude, laissez un flyer au dirigeant intéressé."
   },
   "questionsIntertitre": "Que demandent les courtiers avant d'ajouter cette activité ?",
@@ -380,6 +380,14 @@
   "liens": [
     {
       "type": "page",
+      "slug": "recommander-la-journee-ia-entreprise-du-batiment"
+    },
+    {
+      "type": "page",
+      "slug": "courtier-assurance-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
       "slug": "commercial-independant-apporteur-d-affaires"
     },
     {
@@ -399,12 +407,19 @@
   "appel": {
     "intertitre": "Vos prochaines visites sont déjà planifiées ?",
     "accent": "visites",
-    "texte": "Prenez rendez-vous pour voir comment ce contrat se range à côté de vos mandats actuels."
+    "texte": "Calons un rendez-vous entre deux relevés de compteur. Racontez-nous votre portefeuille, nous vous montrerons comment La Journée IA s'y glisse sans bousculer."
   },
   "avantages": [],
   "challenges": {
     "intertitre": "Énergie et télécoms : quelle prime en plus ?",
     "accent": "prime",
     "texte": "En plus de la commission, un challenge ouvert peut vous apporter une prime. Son règlement et ses dates figurent dans l'espace apporteur ; il compte les Journées IA facturées puis payées par vos contacts. Vous participez librement."
+  },
+  "ambiance": {
+    "intertitre": "Une autre ligne à votre arc ?",
+    "accent": "arc",
+    "parler": "Vous parlez contrats toute la journée, ici nous parlons aussi de vous. Quels clients aimez-vous revoir, lesquels vous inquiètent un peu ?",
+    "avancer": "Le comparatif électricité signé, la directrice d'une blanchisserie industrielle soupire sur ses messages en retard. Vous nous présentez, nous creusons le sujet avec elle.",
+    "simples": "Si le moment tombe mal, rangez l'idée dans la sacoche. Un client agacé par sa facture mérite d'abord qu'on règle sa facture."
   }
 }

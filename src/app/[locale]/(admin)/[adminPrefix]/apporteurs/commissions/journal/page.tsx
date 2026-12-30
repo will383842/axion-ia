@@ -18,8 +18,11 @@ import {
   totauxAbsents,
   type LigneJournal,
 } from "@/features/apporteurs-reseau/journal-autofactures-types";
+import { consoleDessinActif } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-dessin";
 import { gardePage } from "@/server/auth/garde-page";
 import { peutEngager } from "@/server/auth/habilitations";
+
+import { JournalDessin } from "./_dessin/JournalDessin";
 
 export const metadata: Metadata = { title: "Journal des autofactures | Axion-IA.com Admin" };
 
@@ -71,6 +74,24 @@ export default async function JournalAutofacturesPage({ params, searchParams }: 
   const signe = (c: number) => `${c < 0 ? "−" : ""}${montantFr(c)} €`;
   const base = `/fr/${adminPrefix}/apporteurs/commissions/journal/export?du=${du}&au=${au}`;
   const absents = lignes.filter(totauxAbsents).length;
+
+  if (consoleDessinActif()) {
+    return (
+      <JournalDessin
+        adminPrefix={adminPrefix}
+        du={du}
+        au={au}
+        valide={valide}
+        lignes={lignes}
+        trous={trous}
+        absents={absents}
+        total={{ ht: signe(ht), tva: signe(tva), ttc: signe(ttc) }}
+        peutExporter={peutExporter}
+        hrefExport={base}
+        libelleRecue={libelleRecue}
+      />
+    );
+  }
 
   return (
     <div className="flex flex-col gap-[var(--space-admin-5)]">

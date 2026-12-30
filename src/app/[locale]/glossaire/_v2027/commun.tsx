@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
+import { BandeauNuit } from "@/components/pages-2027/socle/BandeauNuit";
 import Link from "next/link";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
-import { Section, type FondSection } from "@/components/pages-2027/socle/Section";
+import type { FondSection } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 import type { TexteAccent } from "@/components/pages-2027/socle/texte";
 
@@ -96,24 +97,9 @@ export function Heros2027({
   );
 }
 
-/** Dernier écran : un seul bouton « Réserver un appel » (adresse du registre), jamais de durée. */
-export function AppelFinal2027({ titre, depuis }: { titre: TexteAccent; depuis: string }) {
-  return (
-    <Section fond="mocha" id="appel-final" etiquette="t-final">
-      <Titre niveau={2} texte={titre} id="t-final" large />
-      <div className="gr-act">
-        <BoutonAppel depuis={depuis} micro />
-        <Link className="gr-lien" href="/fr/contact" prefetch={false}>
-          Une question ? Nous écrire
-        </Link>
-      </div>
-    </Section>
-  );
-}
-
 /**
- * Bandeau d'appel final des maquettes 29 : titre, phrase d'appui, UN seul « Réserver un appel » (adresse du registre),
- * lien d'écriture, puis la scène de nuit de la maquette (`public/refonte/pages/glossaire/`, décorative).
+ * Appel final du glossaire et des ressources : bandeau commun (`BandeauNuit`), titre, phrase d'appui, un seul
+ * « Réserver un appel » (adresse du registre) et le lien d'écriture.
  */
 export function NuitFinale2027({
   depuis,
@@ -125,50 +111,11 @@ export function NuitFinale2027({
   titre?: TexteAccent;
 }) {
   return (
-    <section id="appel-final" aria-labelledby="t-final" className="gr-nuit">
-      <div className="p27-in">
-        <Titre niveau={2} texte={titre} id="t-final" />
-        <p className="gr-nuit-st">{appui}</p>
-        <div className="gr-nuit-act">
-          <BoutonAppel
-            depuis={depuis}
-            classe="p27-btn btn-p gr-btn"
-            fleche={
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-                focusable="false"
-              >
-                <path d="M5 12h14M13 6l6 6-6 6" />
-              </svg>
-            }
-          />
-          <Link className="gr-lf" href="/fr/contact" prefetch={false}>
-            Une question ? Nous écrire
-          </Link>
-        </div>
-      </div>
-      <picture>
-        <source
-          media="(max-width:767px)"
-          srcSet="/refonte/pages/glossaire/nuit-m.svg"
-          width="390"
-          height="180"
-        />
-        <img
-          src="/refonte/pages/glossaire/nuit-d.svg"
-          alt=""
-          width="1440"
-          height="300"
-          loading="lazy"
-          decoding="async"
-        />
-      </picture>
-    </section>
+    <BandeauNuit titre={titre} appui={appui}>
+      <BoutonAppel depuis={depuis} />
+      <Link href="/fr/contact" prefetch={false}>
+        Une question ? Nous écrire
+      </Link>
+    </BandeauNuit>
   );
 }

@@ -227,7 +227,8 @@ describe("le jeu de données d'exemple couvre tous les gabarits", () => {
     // RELEVÉ À 120 : `email-manuel` (message écrit à la main) ; tous ses champs sont facultatifs.
     // RELEVÉ À 121 : `espace-client-acces` (espace client, lot L3, deux gabarits dans un fichier, sans émetteur) ;
     // son seul champ requis, `lienEspaceClient`, a sa valeur d'exemple.
-    expect(tous.length).toBe(121);
+    // RELEVÉ À 122 : `apporteur-prime-validee` (prime de challenge validée, éteint) ; champs tous facultatifs.
+    expect(tous.length).toBe(122);
   });
 
   it.each(tous.map((g) => g.nom))("%s : tous ses champs requis ont une valeur d'exemple", (nom) => {

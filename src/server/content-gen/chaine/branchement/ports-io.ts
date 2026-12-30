@@ -52,7 +52,9 @@ import type { FaitSource } from "../roles/collecteur-faits";
 import { hotePublic, type ResultatLien } from "../roles/verificateur-faits";
 import { guideConvictionActif } from "../../brand/guide-conviction";
 import { BlogClaudeRefusError } from "../../providers/blog-claude-ledger";
-import { PlafondAtteintError, type AppelModele } from "../roles/commun";
+import { PlafondAtteintError, type AppelModele, type RoleChaine } from "../roles/commun";
+import { ROLES_VOIE_API } from "./selection";
+import { lireDepensesParRoleDuJob } from "@/server/seo-pilotage/lecture-unique/depenses";
 import { ChaineEteinteError } from "../roles/interrupteur";
 import { pagesProchesDuTitre } from "../roles/pages-reelles";
 import { hotesSiteChaine, pagesReellesActif } from "./pages-reelles-env";
@@ -61,6 +63,7 @@ import { pageExiste } from "./page-existe";
 import { reparerFormeAvantPorte } from "./reparation-forme";
 import { creerAppelModeleChaine } from "./appel-modele-io";
 import { lireExemplesRecentsSecteur } from "./exemples-io";
+import { lireConnaissancesInternes } from "./connaissances-io";
 import { contenuPorteDepuisEntree, sortiePorteDepuisVerdict } from "./porte-adaptateur";
 
 /** C44 : note de la fiche de relecture quand un défaut de FOND n'a pas pu être réécrit. */
@@ -264,6 +267,13 @@ async function memoriserBrief(jobId: string, brief: BriefPret): Promise<void> {
   const existant = await ligneBrief(jobId);
   if (existant) await prisma.contenuBrief.update({ where: { id: existant.id }, data: donnees });
   else await prisma.contenuBrief.create({ data: { jobId, ...donnees } });
+}
+
+/** Budget de l'article atteint : le brief abandonné redevient valide pour la relance. */
+export async function revaliderBriefAbandonne(jobId: string): Promise<void> {
+  await prisma.contenuBrief
+    .updateMany({ where: { jobId, statut: "abandonne" }, data: { statut: "valide" } })
+    .catch(() => undefined);
 }
 
 async function relireBrief(jobId: string): Promise<BriefPret | null> {
@@ -490,6 +500,33 @@ async function memoriserFaits(jobId: string, faits: ReadonlyArray<FaitSource>): 
       })),
     }),
   ]);
+  await marquerDossierVide(brief.id, faits.length === 0);
+}
+
+/** Un dossier VIDE n'a aucune ligne : la marque évite de repayer la collecte à la reprise. */
+async function marquerDossierVide(briefId: string, vide: boolean): Promise<void> {
+  const ligne = await prisma.contenuBrief.findFirst({
+    where: { id: briefId },
+    select: { brief: true },
+  });
+  const env =
+    typeof ligne?.brief === "object" && ligne.brief !== null
+      ? (ligne.brief as Record<string, unknown>)
+      : {};
+  if (vide === (env["dossierVide"] === true)) return;
+  const { dossierVide: _ancien, ...reste } = env;
+  await prisma.contenuBrief.update({
+    where: { id: briefId },
+    data: { brief: (vide ? { ...reste, dossierVide: true } : reste) as never },
+  });
+}
+
+async function dossierMarqueVide(briefId: string): Promise<boolean> {
+  const ligne = await prisma.contenuBrief.findFirst({
+    where: { id: briefId },
+    select: { brief: true },
+  });
+  return (ligne?.brief as { dossierVide?: unknown } | null | undefined)?.dossierVide === true;
 }
 
 async function relireFaits(jobId: string): Promise<ReadonlyArray<FaitSource> | null> {
@@ -499,7 +536,7 @@ async function relireFaits(jobId: string): Promise<ReadonlyArray<FaitSource> | n
     where: { briefId: brief.id, statut: { not: "retire" } },
     orderBy: { createdAt: "asc" },
   });
-  if (lignes.length === 0) return null;
+  if (lignes.length === 0) return (await dossierMarqueVide(brief.id)) ? [] : null;
   const faits: FaitSource[] = [];
   for (const l of lignes) {
     // Une ligne illisible rend le dossier entier inutilisable : on repaie R3 plutôt que de rejouer à moitié.
@@ -537,6 +574,17 @@ async function enregistrerRefus(jobId: string, l: LigneRefusChaine): Promise<voi
       versionPorte: l.versionPorte?.slice(0, 60) ?? null,
     },
   });
+}
+
+/** Dépense du registre pour ce contenu, par rôle de la chaîne (passages précédents). */
+async function depensesAnterieures(jobId: string): Promise<Partial<Record<RoleChaine, number>>> {
+  const sortie: Partial<Record<RoleChaine, number>> = {};
+  for (const l of await lireDepensesParRoleDuJob(prisma, jobId)) {
+    if ((ROLES_VOIE_API as ReadonlyArray<string>).includes(l.role)) {
+      sortie[l.role as RoleChaine] = l.usd;
+    }
+  }
+  return sortie;
 }
 
 async function journaliser(jobId: string, e: EvenementJournal): Promise<void> {
@@ -691,6 +739,7 @@ export async function creerPortsChaine(jobId: string, contentType: string): Prom
     // Interrupteur relu à chaque contenu (valeur exactement « true »).
     consignes: { conviction: guideConvictionActif(), registre: "direct" },
     exemplesRecents: (secteur) => lireExemplesRecentsSecteur(secteur, jobId),
+    connaissances: lireConnaissancesInternes,
     maintenant: () => new Date(),
     urlSite,
     urlCouvrante: (requete) => carteOuLever().proprietaire(requete),
@@ -703,6 +752,7 @@ export async function creerPortsChaine(jobId: string, contentType: string): Prom
     appelerPorte: (entree) => appelerPorteReelle(jobId, contentType, entree),
     enregistrerRefus: (l) => enregistrerRefus(jobId, l),
     journaliser: (e) => journaliser(jobId, e),
+    depensesAnterieures: () => depensesAnterieures(jobId),
     // Sur la voie API, le worker continue avec la sortie et pose lui-même `needs_review` et la
     // fiche de relecture : ce port ne confirme que le brief (idempotent), ne dépose rien.
     deposerEnRelecture: async (contenu) => {

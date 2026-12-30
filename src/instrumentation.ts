@@ -12,6 +12,10 @@ import {
 export async function register() {
   if (process.env["NEXT_RUNTIME"] === "nodejs") {
     await import("./sentry.server.config");
+    // Cache court de /fr/appel (éteint) : il ne sort que sur une page 200 en HTML, jamais sur une
+    // erreur ni sur du RSC. Import dans la branche (`node:http` refusé par edge).
+    const { reserverLeCacheCourtAuxPages } = await import("@/lib/http/cache-court-sortie");
+    reserverLeCacheCourtAuxPages();
     // Enfileur d'e-mails du hub de notifications (doublon des demandes de clients) : chargeur
     // PARESSEUX, `queues.ts` n'est importé qu'au premier envoi. Dans la branche pour la même raison
     // que ci-dessous (bundle edge).
@@ -117,6 +121,8 @@ export const MODELES_DECRAN: readonly string[] = [
     "/ma-page/sur-le-site",
     "/mes-commissions",
     "/outils",
+    "/outils/[visuel]/png",
+    "/outils/zip",
     "/photo",
     "/photo/recentes",
     "/photo/vignette",
@@ -124,9 +130,12 @@ export const MODELES_DECRAN: readonly string[] = [
     "/stats",
     "/supports",
     "/supports/carte/pdf",
+    "/supports/dossier-media/pdf",
     "/supports/fiche/[cle]/pdf",
+    "/supports/flyer/[cle]/pdf",
     "/supports/kit-reseaux",
     "/supports/kit-reseaux/[reseau]/[visuel]/png",
+    "/supports/kit/zip",
   ].map((ecran) => D + ecran),
   "/apporteur/dossier/compte/[demande]/[signature]",
   "/apporteur/dossier/demande-contrat/[fiche]/[signature]",

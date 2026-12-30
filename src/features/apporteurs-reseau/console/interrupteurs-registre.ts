@@ -118,7 +118,6 @@ export const MENTION_NON_BRANCHE = "Pas encore branché : sans effet";
  */
 export const VARIABLES_NON_BRANCHEES: ReadonlySet<string> = new Set([
   "APPORTEUR_ESPACE_DEMARRAGE_ENABLED",
-  "APPORTEUR_RETOURS_ENABLED",
   // Purge automatique neutralisée dans le code : quelle que soit la valeur, rien n'est effacé.
   "APPORTEURS_PURGE_RGPD",
 ]);
@@ -170,6 +169,27 @@ export const LIBELLE_CONTENEUR: Readonly<Record<Conteneur, string>> = {
 };
 
 /**
+ * Réglages utiles qui ne sont pas des interrupteurs de l'espace : l'écran dit seulement « posé » ou
+ * « absent », jamais la valeur (identifiants et montants). `booleen` : posé = exactement « true ».
+ */
+export const AUTRES_REGLAGES: readonly { nom: string; libelle: string; booleen?: boolean }[] = [
+  {
+    nom: "APPORTEUR_CHALLENGES_PRIX_MINIMUM_CENTS",
+    libelle: "Challenges : prix minimum d'une Journée",
+  },
+  { nom: "APPORTEUR_VERIFIER_PLAFOND", libelle: "Vérifier une entreprise : plafond" },
+  { nom: "APPORTEUR_ANNUAIRE_PLAFOND", libelle: "Annuaire des entreprises : plafond" },
+  { nom: "APPORTEUR_PAIEMENT_TELEGRAM_ADMINS", libelle: "Paiement Telegram : comptes autorisés" },
+  { nom: "TELEGRAM_CHAT_ID_PAIEMENTS_APPORTEURS", libelle: "Paiement Telegram : salon" },
+  { nom: "CRM_SYNC_ENABLED", libelle: "Synchronisation vers le CRM (générale)", booleen: true },
+  {
+    nom: "CRM_SYNC_RESEAU_ENABLED",
+    libelle: "Synchronisation du réseau d'apporteurs vers le CRM",
+    booleen: true,
+  },
+];
+
+/**
  * Variables `APPORTEUR_*` et `APPORTEURS_*` : vraies seulement si la valeur est exactement « true ». Lecture seule.
  */
 export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
@@ -185,6 +205,12 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
       "La console passe au nouveau design : menu latéral, barre de section et fil d'Ariane, fiche d'un apporteur, listes (apporteurs, entreprises), argent (commissions, relevés, changements de compte) et écran « À traiter » (introuvable tant que c'est éteint).",
   },
   {
+    nom: "APPORTEUR_CONSOLE_DESSIN_ENABLED",
+    libelle: "Nouveau dessin de la console apporteurs",
+    effet:
+      "La console apporteurs change de dessin (onglets « Versement du mois », « Primes à valider », pastille des primes, puis chaque écran au fil des lots). Sans effet si la console V10 est éteinte.",
+  },
+  {
     nom: "APPORTEUR_ESPACE_DEMARRAGE_ENABLED",
     libelle: "Carte « Bien démarrer »",
     effet: "Le premier jour, l'apporteur voit la carte « Bien démarrer ».",
@@ -193,6 +219,7 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     nom: "APPORTEUR_CARTE_VISITE_ENABLED",
     libelle: "Carte de visite",
     effet: "L'apporteur accède à sa carte de visite.",
+    conteneur: "site-et-worker",
   },
   {
     nom: "APPORTEUR_SUPPORTS_FICHES_ENABLED",
@@ -200,9 +227,33 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     effet: "Les fiches de supports apparaissent dans « Mes supports ».",
   },
   {
+    nom: "APPORTEUR_FLYERS_PRIX_ENABLED",
+    libelle: "Flyers avec un prix",
+    effet:
+      "Le nouvel espace propose aussi les flyers qui impriment un prix (La Journée IA, Toutes nos offres).",
+  },
+  {
+    nom: "APPORTEUR_KIT_IMPRIMER_ENABLED",
+    libelle: "Mon kit à imprimer",
+    effet:
+      "Le nouvel espace propose « Mon kit » (quoi remettre, quoi commander, tout télécharger) à la place d'« Imprimer ». Sans effet si les flyers avec un prix sont éteints.",
+  },
+  {
+    nom: "APPORTEUR_GUIDES_ENABLED",
+    libelle: "Guides et dossier pour les médias",
+    effet:
+      "Le nouvel espace propose les guides « Pour moi » (page Facebook, médias, publications) et le dossier média au nom de l'apporteur.",
+  },
+  {
     nom: "APPORTEUR_KIT_RESEAUX_ENABLED",
     libelle: "Kit réseaux",
     effet: "Le kit réseaux sociaux est proposé à l'apporteur.",
+  },
+  {
+    nom: "APPORTEUR_OUTILS_COMMUNICATION_ENABLED",
+    libelle: "Mes outils : un seul moteur",
+    effet:
+      "Dans le nouvel espace, « Mes outils » est dessiné par le moteur du kit réseaux et les couleurs se choisissent.",
   },
   {
     nom: "APPORTEUR_ONGLET_JOURNEE_IA_ENABLED",
@@ -220,6 +271,7 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     libelle: "Ma liste et carnet",
     effet:
       "Le nouvel espace propose « Ma liste » : la liste personnelle de l'apporteur, que la console ne lit pas.",
+    conteneur: "site-et-worker",
   },
   {
     nom: "APPORTEUR_CARNET_TRANSMISSION_ENABLED",
@@ -234,6 +286,7 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     libelle: "Compléter une entreprise",
     effet:
       "L'apporteur propose un complément sur une entreprise qu'il a présentée ; un administrateur le valide ou le refuse dans la console.",
+    conteneur: "site-et-worker",
   },
   {
     nom: "APPORTEUR_COMPLETER_ENVOI_ENABLED",
@@ -252,7 +305,8 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
   {
     nom: "APPORTEUR_ANNUAIRE_ENABLED",
     libelle: "Annuaire des entreprises",
-    effet: "L'espace peut lire l'annuaire des entreprises ; aucun écran ne l'utilise encore.",
+    effet:
+      "Le nouvel espace propose « Trouver des entreprises » et « Mes échanges » aux apporteurs sous contrat.",
   },
   {
     nom: "APPORTEUR_CHALLENGES_CONSOLE_ENABLED",
@@ -263,6 +317,7 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     nom: "APPORTEUR_CHALLENGES_ESPACE_ENABLED",
     libelle: "Challenges : espace apporteur",
     effet: "Les challenges publiés sont visibles dans l'espace apporteur.",
+    conteneur: "site-et-worker",
   },
   {
     nom: "APPORTEUR_CHALLENGES_PRIMES_ENABLED",
@@ -272,9 +327,23 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     conteneur: "site-et-worker",
   },
   {
+    nom: "APPORTEURS_EMAIL_PRIME_VALIDEE_ENABLED",
+    libelle: "Challenges : e-mail « prime validée » à l'apporteur",
+    effet: "La personne reçoit un e-mail quand sa prime est validée.",
+    conteneur: "site",
+  },
+  {
     nom: "APPORTEUR_PRIMES_SUR_FACTURE_ENABLED",
     libelle: "Challenges : primes payées sur la facture de la personne",
     effet: "Les factures reçues des apporteurs peuvent être enregistrées, contrôlées puis virées.",
+    risque: "argent",
+    conteneur: "site-et-worker",
+  },
+  {
+    nom: "APPORTEUR_PRIMES_ACCORD_FACTURE_ENABLED",
+    libelle: "Challenges : faire la facture de la prime avec l'accord de la personne",
+    effet:
+      "La personne peut autoriser, d'un clic, la facture de sa prime ; la console peut saisir un accord reçu par courriel.",
     risque: "argent",
     conteneur: "site-et-worker",
   },
@@ -313,6 +382,7 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
       ? "Une prime peut être réglée par un lot acheté au nom de l'apporteur."
       : "Rien pour l'instant : les lots restent fermés tant que le virement ne sait pas les déduire.",
     risque: "argent",
+    conteneur: "site-et-worker",
   },
   {
     nom: "APPORTEUR_CHALLENGES_ANNONCE_ENABLED",
@@ -331,6 +401,7 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     libelle: "Changement de compte bancaire",
     effet: "L'apporteur peut demander à changer le compte sur lequel il est payé.",
     risque: "argent",
+    conteneur: "site-et-worker",
   },
   {
     nom: "APPORTEUR_COMMISSION_TEST_ENABLED",
@@ -359,6 +430,7 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     libelle: "Paiement : annonce Telegram",
     effet: "Les paiements sont annoncés sur Telegram.",
     risque: "argent",
+    conteneur: "site-et-worker",
   },
   {
     nom: "APPORTEUR_PAIEMENT_TELEGRAM_BOUTON_ENABLED",
@@ -374,7 +446,8 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
   {
     nom: "APPORTEUR_RETOURS_ENABLED",
     libelle: "Retours des apporteurs",
-    effet: "Pas encore construit : sans effet.",
+    effet:
+      "La console propose l'écran « Retours », et une demande d'aide envoyée depuis l'espace y ouvre un retour.",
   },
   {
     nom: "APPORTEURS_CONTRAT_2_11",

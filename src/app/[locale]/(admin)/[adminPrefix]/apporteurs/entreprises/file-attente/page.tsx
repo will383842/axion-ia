@@ -17,6 +17,8 @@ import { lirePrisesEnChargeEnCours } from "@/features/apporteurs-reseau/prise-en
 import { heureConsole } from "@/features/apporteurs-reseau/statut-rendez-vous";
 import { toParisLocalInput } from "@/lib/calendar-grid";
 import { gardePage } from "@/server/auth/garde-page";
+import { consoleDessinActif } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-dessin";
+import { VueFileAttenteDessin } from "../_dessin/VueFileAttente";
 
 export const metadata: Metadata = { title: "File d'attente | Axion-IA.com Admin" };
 
@@ -37,6 +39,16 @@ export default async function FileAttentePage({ params }: PageProps) {
     lireFilesAttente(),
     lirePrisesEnChargeEnCours(maintenant),
   ]);
+  if (consoleDessinActif()) {
+    return (
+      <VueFileAttenteDessin
+        files={files}
+        prises={prises}
+        estAdmin={estAdmin}
+        aujourdhuiLocal={toParisLocalInput(maintenant)}
+      />
+    );
+  }
   return (
     <FournisseurConfirmation onglet="page" className="flex flex-col gap-[var(--space-admin-5)]">
       <Link

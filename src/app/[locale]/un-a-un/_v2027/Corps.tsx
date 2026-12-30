@@ -382,11 +382,11 @@ export async function CorpsCoaching2027() {
               Mise à jour le <time dateTime={DATE_MAJ_ISO}>{DATE_MAJ_LISIBLE}</time>
             </p>
           </div>
-          <div className="cch-qs">
+          <div className="cch-qs p27-faq">
             {premieres.map((q) => (
               <QuestionFaq key={q.q} q={q} />
             ))}
-            <details className="cch-autres" id="plus-de-questions">
+            <details className="cch-autres p27-faq-autres" id="plus-de-questions">
               <summary>Plus de questions</summary>
               {autres.map((q) => (
                 <QuestionFaq key={q.q} q={q} />

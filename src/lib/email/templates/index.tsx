@@ -253,6 +253,10 @@ import {
   apporteurChallengeAnnonceSubject,
 } from "./apporteur-challenge-annonce";
 import {
+  ApporteurPrimeValideeEmail,
+  apporteurPrimeValideeSubject,
+} from "./apporteur-prime-validee";
+import {
   ApporteurDeclarationAccuseEmail,
   apporteurDeclarationAccuseSubject,
   ApporteurReservationJ10Email,
@@ -1086,6 +1090,10 @@ const TEMPLATES: TemplateMap = {
   "apporteur-virement-fait": {
     subject: apporteurVirementFaitSubject,
     component: ApporteurVirementFaitEmail,
+  },
+  "apporteur-prime-validee": {
+    subject: apporteurPrimeValideeSubject,
+    component: ApporteurPrimeValideeEmail,
   },
   // Lot S4 (#2512) : avenant 2.8, gabarits livrés au worker AVANT leur émetteur (lot S3).
   "apporteur-avenant-propose": {

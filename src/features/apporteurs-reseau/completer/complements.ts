@@ -12,7 +12,7 @@ import {
   estRange,
   lireSansFiche,
   normaliserComplement,
-  resteAuSite,
+  siretDuComplement,
   TYPES_COMPLEMENT,
   type TypeComplement,
 } from "./regles";
@@ -23,6 +23,8 @@ export interface ComplementATraiter {
   id: string;
   entreprise: string;
   siren: string;
+  /** Qui propose : prénom et nom, vide si illisible. */
+  apporteur?: string;
   type: TypeComplement;
   valeur: string;
   proposeLe: Date;
@@ -219,7 +221,12 @@ export async function lireComplementsATraiter(): Promise<ComplementsATraiter> {
     if (lignes.length === 0) return rien;
     const presentations = await prisma.presentationEntreprise.findMany({
       where: { id: { in: lignes.map((l) => l.presentationId) } },
-      select: { id: true, denomination: true, siren: true },
+      select: {
+        id: true,
+        denomination: true,
+        siren: true,
+        apporteur: { select: { prenom: true, nom: true } },
+      },
     });
     const parId = new Map(presentations.map((p) => [p.id, p]));
     const illisibles: string[] = [];
@@ -234,6 +241,9 @@ export async function lireComplementsATraiter(): Promise<ComplementsATraiter> {
               id: l.id,
               entreprise: p.denomination,
               siren: p.siren,
+              apporteur: [dechiffrer(p.apporteur?.prenom), dechiffrer(p.apporteur?.nom)]
+                .filter(Boolean)
+                .join(" "),
               type,
               valeur,
               proposeLe: l.proposeLe,
@@ -261,8 +271,8 @@ export interface ComplementNonTransmis {
 }
 
 /**
- * Les compléments validés que le CRM n'a pas rangés dans une fiche : ceux d'un établissement, qui ne
- * partent pas, et ceux dont le CRM n'a pas trouvé la fiche. La console les montre.
+ * Les compléments validés que le CRM n'a pas rangés dans une fiche : ceux d'un établissement invalide,
+ * qui ne partent pas, et ceux dont le CRM n'a pas trouvé la fiche. La console les montre.
  */
 export async function lireComplementsNonTransmis(): Promise<ComplementNonTransmis[]> {
   if (!completerActif()) return [];
@@ -307,7 +317,7 @@ export async function lireComplementsNonTransmis(): Promise<ComplementNonTransmi
       }),
       prisma.presentationEtablissement.findMany({
         where: { presentationId: { in: ids } },
-        select: { presentationId: true },
+        select: { presentationId: true, siret: true },
       }),
     ]);
     const parId = new Map(presentations.map((p) => [p.id, p]));
@@ -325,7 +335,7 @@ export async function lireComplementsNonTransmis(): Promise<ComplementNonTransmi
         })
       ).map((o) => o.emailHash),
     );
-    const avecEtablissement = new Set(etablissements.map((e) => e.presentationId));
+    const siretDe = new Map(etablissements.map((e) => [e.presentationId, e.siret]));
     return lignes.flatMap((l): ComplementNonTransmis[] => {
       const p = parId.get(l.presentationId);
       const type = TYPES_COMPLEMENT.find((t) => t === l.type);
@@ -336,7 +346,7 @@ export async function lireComplementsNonTransmis(): Promise<ComplementNonTransmi
       const motif =
         sansFiche?.motif ??
         (l.acquitteLe && !estRange(l.resultat) ? "entreprise_inconnue" : null) ??
-        (!l.acquitteLe && resteAuSite(type, avecEtablissement.has(l.presentationId))
+        (!l.acquitteLe && siretDuComplement(type, siretDe.get(l.presentationId), p.siren) === null
           ? "etablissement"
           : null) ??
         (l.refuseLe ? "fige" : null);

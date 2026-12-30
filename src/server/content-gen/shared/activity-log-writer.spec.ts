@@ -2,7 +2,7 @@
  * Le journal `ActivityLog` a désormais DEUX appelants, et ce fichier vérifie que
  * le second n'a rien coûté au premier.
  *
- *  - la console passe par `logActivity` (`activity-log.ts`, `"use server"`), qui
+ *  - la console passe par `logActivity` (`activity-log.ts`, enveloppe de la console), qui
  *    lit `headers()` puis délègue. Champs, troncatures et forme de `changes`
  *    doivent être ceux d'avant le 2026-09-16, à l'identique ;
  *  - le worker passe par `ecrireJournalActivite` directement, sans requête.

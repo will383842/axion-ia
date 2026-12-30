@@ -27,12 +27,6 @@
   font-size: clamp(2.75rem, 1rem + 7vw, 6rem);
   line-height: 1;
 }
-.p27 .dc-hero .p27-acc {
-  text-decoration: underline wavy var(--color-pep-safran);
-  text-decoration-thickness: 0.05em;
-  text-underline-offset: 0.16em;
-  text-decoration-skip-ink: none;
-}
 .p27 .dc-appui {
   order: 2;
   margin: 0;
