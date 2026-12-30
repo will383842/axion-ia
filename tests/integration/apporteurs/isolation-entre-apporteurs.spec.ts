@@ -725,6 +725,16 @@ const ROUTES: Route[] = [
     temoin200: true,
   },
   {
+    // Flyer 2027 : nouvel espace seulement ; le nom et le téléphone viennent du dossier du lien.
+    nom: "supports/flyer/[cle]/pdf",
+    v10: true,
+    appel: faire(
+      () => import("@/app/apporteur/dossier/[id]/[jeton]/supports/flyer/[cle]/pdf/route"),
+    ),
+    fixe: () => ({ cle: "formations" }),
+    temoin200: true,
+  },
+  {
     nom: "challenge/affiche/[challengeId]",
     appel: faire(
       () => import("@/app/apporteur/dossier/[id]/[jeton]/challenge/affiche/[challengeId]/route"),
@@ -1901,6 +1911,30 @@ const ACTIONS: Action[] = [
         `LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/challenge/reglement/${CHALLENGE_ID}#accord`,
       ),
     ecrit: true,
+  },
+  // ── mes-commissions/actions-accord-facture.ts (accord « faites la facture » ; réglage allumé le temps de l'appel) ──
+  {
+    nom: "autoriserFactureDePrimeAction",
+    famille: "signe",
+    appel: async (c) => {
+      const { autoriserFactureDePrimeAction } = await import(
+        `${D}/mes-commissions/actions-accord-facture`
+      );
+      const avant = process.env["APPORTEUR_PRIMES_ACCORD_FACTURE_ENABLED"];
+      process.env["APPORTEUR_PRIMES_ACCORD_FACTURE_ENABLED"] = "true";
+      try {
+        return await autoriserFactureDePrimeAction(
+          formulaire({ id: c.id, jeton: c.jeton, challengeId: CHALLENGE_ID, empreinte: "0" }),
+        );
+      } finally {
+        if (avant === undefined) delete process.env["APPORTEUR_PRIMES_ACCORD_FACTURE_ENABLED"];
+        else process.env["APPORTEUR_PRIMES_ACCORD_FACTURE_ENABLED"] = avant;
+      }
+    },
+    // Empreinte fausse : la page se recharge, rien n'est enregistré.
+    attendu: (i) =>
+      expect(i).toBe(`LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/mes-commissions#accord`),
+    ecrit: false,
   },
   // ── actions-declaration.ts ─────────────────────────────────────────────────
   {
@@ -3306,24 +3340,28 @@ describe("page d'accueil V10 à paliers allumés (lot 5-E5) : deux apporteurs, u
       });
     }
 
-    const { default: Page } = await import("@/app/apporteur/dossier/[id]/[jeton]/page");
+    // L'Accueil montre le challenge en bref ; la carte complète est sur la page « Challenge ».
+    const { default: Accueil } = await import("@/app/apporteur/dossier/[id]/[jeton]/page");
+    const { default: Challenge } =
+      await import("@/app/apporteur/dossier/[id]/[jeton]/challenge/page");
     const { renderToStaticMarkup } = await import("react-dom/server");
     for (const [a, b] of [
       [moi, autre],
       [autre, moi],
     ] as const) {
-      const html = renderToStaticMarkup(
-        (await Page({
-          params: Promise.resolve({ id: a.id, jeton: a.jeton }),
-        })) as React.ReactElement,
-      );
+      const params = Promise.resolve({ id: a.id, jeton: a.jeton });
+      const accueil = renderToStaticMarkup((await Accueil({ params })) as React.ReactElement);
+      const html = renderToStaticMarkup((await Challenge({ params })) as React.ReactElement);
+      expect(accueil).toContain(`data-challenge-court="${challenge.id}"`);
       const carte = html.split(`data-challenge="${challenge.id}"`)[1]!.split("</section>")[0]!;
       expect(carte).toContain(noms.get(a.id)!);
       expect(carte).toContain("Accepter le règlement");
-      expect(html).not.toContain(noms.get(b.id)!);
-      expect(html).not.toContain(b.id);
       expect(carte).toContain(`Lot-Accueil-${a.marque}`);
-      expect(html).not.toContain(`Lot-Accueil-${b.marque}`);
+      for (const ecran of [accueil, html]) {
+        expect(ecran).not.toContain(noms.get(b.id)!);
+        expect(ecran).not.toContain(b.id);
+        expect(ecran).not.toContain(`Lot-Accueil-${b.marque}`);
+      }
     }
   });
 });

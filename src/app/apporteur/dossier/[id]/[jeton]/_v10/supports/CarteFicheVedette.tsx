@@ -7,6 +7,7 @@ import { Icone } from "../icones";
 import { TEXTES_SUPPORTS as T } from "../textes-v10/supports";
 import { Miniature } from "./Miniature";
 import { LiensImprimeur } from "./LiensImprimeur";
+import { PastilleVedette } from "./PastilleVedette";
 
 /** La fiche la plus remise (Journée IA), en tête : aperçu, « Imprimer » direct vers le PDF, avis dessous. */
 export function CarteFicheVedette({
@@ -20,13 +21,13 @@ export function CarteFicheVedette({
   return (
     <section data-fiche-vedette="" aria-labelledby="fiche-vedette" className="mt-6">
       <Bloc fond="safran">
-        <div className="flex flex-col items-start gap-5 sm:flex-row">
-          <div className="w-32 shrink-0">
+        <div className="flex flex-col items-start gap-4 min-[380px]:flex-row sm:gap-5">
+          <div className="w-24 shrink-0 sm:w-32">
             <Miniature fiche={fiche} prioritaire />
           </div>
           <div className="min-w-0">
-            <p className="text-[18px] font-bold">{T.vedette.titre}</p>
-            <h2 id="fiche-vedette" className="text-[28px]! leading-tight font-extrabold">
+            <PastilleVedette />
+            <h2 id="fiche-vedette" className="mt-2 text-[28px]! leading-tight font-extrabold">
               {fiche.titre}
             </h2>
             <p className="mt-1 text-[18px] leading-relaxed">{T.vedette.phrase}</p>
@@ -35,7 +36,7 @@ export function CarteFicheVedette({
                 href={lien}
                 target="_blank"
                 rel="noopener"
-                className="bg-terracotta hover:bg-terracotta-deep mt-4 inline-flex min-h-[56px] items-center justify-center gap-2 rounded-full px-6 text-[18px] font-bold text-white"
+                className="bg-mocha text-mocha-fg mt-4 inline-flex min-h-[56px] items-center justify-center gap-2 rounded-full px-6 text-[18px] font-bold"
               >
                 <Icone nom="imprimer" taille={22} />
                 {T.vedette.imprimer}

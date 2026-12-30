@@ -11,6 +11,10 @@
 
 import type { Metadata } from "next";
 
+import { Contrat } from "@/app/apporteur/dossier/[id]/[jeton]/_v10/blocs/dessins";
+import { Bandeau } from "@/app/apporteur/dossier/[id]/[jeton]/_v10/dernieres/Bandeau";
+import { CadreSeul } from "@/app/apporteur/dossier/[id]/[jeton]/_v10/dernieres/CadreSeul";
+import { espaceV10Actif } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { signatureDemandeValide } from "@/features/commercial-application/jeton-demande-contrat";
 
 import { Coquille, EcranEtat } from "../../../[id]/[jeton]/Coquille";
@@ -40,6 +44,24 @@ export default async function PageDemandeContrat({
       <Coquille>
         <EcranEtat pastilleTexte="" titre={T.lienMort} ligne="" />
       </Coquille>
+    );
+  }
+  if (espaceV10Actif()) {
+    return (
+      <CadreSeul>
+        <Bandeau titre={T.titre} dessin={<Contrat />}>
+          <p>{T.ligne}</p>
+          <FormulaireLien
+            action={demanderContratAction}
+            demande={fiche}
+            signature={signature}
+            libelle={T.bouton}
+            fait={T.merci}
+            lienMort={T.lienMort}
+          />
+          <p>{T.engagement}</p>
+        </Bandeau>
+      </CadreSeul>
     );
   }
   return (

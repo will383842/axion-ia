@@ -7,18 +7,25 @@
 
 import type { Metadata } from "next";
 
-import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
+import {
+  espaceV10Actif,
+  espaceV10Pour,
+} from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { kitDe, lirePersonneKit } from "@/features/apporteurs-reseau/supports/reseaux";
 import { kitReseauxActif } from "@/features/apporteurs-reseau/supports/interrupteur-kit-reseaux";
+import { outilsUnifiesActifs } from "@/features/apporteurs-reseau/supports/interrupteur-outils-communication";
+import { lireCouleurs } from "@/features/apporteurs-reseau/supports/reseaux/couleurs";
 
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 
 import { lirePageEnLigne } from "@/features/apporteurs-reseau/pour-demarrer/etat";
 
 import { BandeauPageWeb } from "../../_communs/BandeauPageWeb";
+import { EcranReserve } from "../../_v10/dernieres/EcranReserve";
 import { Coquille, EcranEtat } from "../../Coquille";
 import { EspaceCadre } from "../../EspaceCadre";
+import { Bulles } from "../../_v10/blocs/dessins";
 import { VueKitReseauxV10 } from "../../_v10/VueKitReseauxV10";
 import { VueKitReseaux } from "../../_vues/VueKitReseaux";
 import { KIT_RESEAUX } from "@/features/apporteurs-reseau/supports/kit-reseaux-textes";
@@ -46,6 +53,10 @@ export default async function KitReseauxPage({ params, searchParams }: PageProps
   const cas = casReserveSupports({ active, exemple, dossier });
   if (!dossier || cas) {
     const r = SUPPORTS_RESERVE[cas ?? "lien"];
+    if (espaceV10Actif() && cas === "non-signe")
+      return (
+        <EcranReserve id={id} jeton={jeton} pastille={r.pastille} titre={r.titre} ligne={r.texte} />
+      );
     return (
       <Coquille>
         <EcranEtat pastilleTexte={r.pastille} titre={r.titre} ligne={r.texte} />
@@ -57,9 +68,19 @@ export default async function KitReseauxPage({ params, searchParams }: PageProps
   const personne = etat.etat === "pret" || etat.etat === "sans-page" ? etat.personne : null;
   const kit = personne ? kitDe(personne) : null;
   const pageFaite = await lirePageEnLigne(dossier);
-  const demande = (await searchParams).reseau;
+  const requete = await searchParams;
+  const demande = requete.reseau;
   const reseau = Array.isArray(demande) ? demande[0] : demande;
-  const ctx = { mode: "apporteur", id: dossier.id, jeton, base } as const;
+  // [11-A1] Choix des couleurs : nouvel espace et seul moteur allumé seulement.
+  const choixOuvert = espaceV10Pour(dossier.id) && outilsUnifiesActifs();
+  const couleurs = choixOuvert ? lireCouleurs(requete.couleurs) : null;
+  const ctx = {
+    mode: "apporteur",
+    id: dossier.id,
+    jeton,
+    base,
+    ...(couleurs ? { couleurs } : {}),
+  } as const;
   const raison = personne
     ? undefined
     : (etat.etat as "page-hors-ligne" | "sans-accord" | "indisponible");
@@ -75,6 +96,7 @@ export default async function KitReseauxPage({ params, searchParams }: PageProps
       jeton={jeton}
       prenom={dossier.prenom}
       titre={KIT_RESEAUX.titre}
+      bandeau={{ decor: <Bulles className="sb-decor sb-decor-bandeau" /> }}
     >
       {pageFaite ? null : <BandeauPageWeb base={base} />}
       {espaceV10Pour(dossier.id) ? (
@@ -84,6 +106,7 @@ export default async function KitReseauxPage({ params, searchParams }: PageProps
           raison={raison}
           sansPage={sansPage}
           reseauDemande={reseau}
+          choixCouleurs={choixOuvert ? { actif: couleurs } : undefined}
         />
       ) : (
         <VueKitReseaux

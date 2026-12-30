@@ -64,18 +64,22 @@ describe("CompteurCout", () => {
     expect(c.totalUsd).toBeCloseTo(0.3);
     expect(c.parRole.redacteur).toBeCloseTo(0.2);
   });
-  it("lève PlafondAtteintError au-delà de 3 $ au total", () => {
+  it("au-delà de 3 $ au total : ne lève pas, compte et avertit", () => {
     const c = new CompteurCout();
     c.ajouter("collecteur", 1.0);
     c.ajouter("redacteur", 0.9);
     c.ajouter("verificateur", 0.8);
-    expect(() => c.ajouter("expert", 0.4)).toThrow(PlafondAtteintError);
+    expect(c.avertissements).toEqual([]);
+    c.ajouter("expert", 0.4);
+    expect(c.totalUsd).toBeCloseTo(3.1);
+    expect(c.avertissements.join(" ")).toContain("contenu à 3.10 $");
   });
-  it("lève au-delà du plafond d'un rôle", () => {
+  it("au-delà du plafond d'un rôle : ne lève pas, avertit avec rôle, coût et plafond", () => {
     const c = new CompteurCout();
-    expect(() => c.ajouter("editeur", PLAFOND_ROLE_USD.editeur + 0.01)).toThrow(
-      PlafondAtteintError,
-    );
+    c.ajouter("collecteur", 1.46);
+    expect(c.avertissements).toEqual([
+      "Budget dépassé après un appel déjà payé : rôle collecteur à 1.46 $ pour un plafond de 1 $ ; réponse gardée et utilisée",
+    ]);
   });
   it("refuse un coût négatif ou non fini (échec fermé)", () => {
     const c = new CompteurCout();
@@ -115,12 +119,34 @@ describe("appelerRole", () => {
     ).rejects.toBeInstanceOf(PlafondAtteintError);
     expect(appels).toBe(0);
   });
-  it("compte le coût même quand l'appel dépasse, puis abandonne", async () => {
+  it("réponse payée qui dépasse : rendue ; ensuite aucun nouvel appel", async () => {
     const c = new CompteurCout();
-    await expect(
-      appelerRole(faux("x", 5), c, "editeur", { system: "s", user: "u", maxTokens: 10 }),
-    ).rejects.toBeInstanceOf(PlafondAtteintError);
+    const requete = { system: "s", user: "u", maxTokens: 10 };
+    const r = await appelerRole(faux("x", 5), c, "editeur", requete);
+    expect(r.texte).toBe("x");
     expect(c.totalUsd).toBe(5);
+    let appels = 0;
+    const suivant: AppelModele = async () => {
+      appels++;
+      return { texte: "y", coutUsd: 0.01 };
+    };
+    for (const role of ["chercheur", "redacteur"] as const) {
+      await expect(appelerRole(suivant, c, role, requete)).rejects.toBeInstanceOf(
+        PlafondAtteintError,
+      );
+    }
+    expect(appels).toBe(0);
+  });
+  it("le dépassement d'un rôle ne bloque pas un autre rôle tant que le total le permet", async () => {
+    const c = new CompteurCout();
+    c.ajouter("collecteur", 1.46);
+    const requete = { system: "s", user: "u", maxTokens: 100 };
+    await expect(appelerRole(faux("x", 0.1), c, "collecteur", requete)).rejects.toBeInstanceOf(
+      PlafondAtteintError,
+    );
+    await expect(appelerRole(faux("ok", 0.1), c, "redacteur", requete)).resolves.toMatchObject({
+      texte: "ok",
+    });
   });
 });
 
@@ -427,5 +453,8 @@ describe("consigne de marque : exemple chiffré sans mention de déplacement (es
     expect(REGLES_MARQUE_PROMPT).toContain("« déplacement compris »");
     expect(REGLES_MARQUE_PROMPT).toContain("« trajet inclus »");
     expect(REGLES_MARQUE_PROMPT).toContain("« temps total de reprise : 1 heure »");
+    expect(REGLES_MARQUE_PROMPT).toMatch(
+      /« Hypothèses de calcul : »[^.]*« temps total de reprise : 1 heure »/,
+    );
   });
 });

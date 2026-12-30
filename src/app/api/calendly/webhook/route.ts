@@ -142,21 +142,24 @@ export async function POST(req: NextRequest): Promise<Response> {
     signingKey,
   );
   if (!verdict.ok) {
-    // Une signature invalide sur un endpoint public, c'est soit une clé
-    // désynchronisée après rotation, soit quelqu'un qui tente sa chance. Les
-    // deux méritent d'être vus — mais l'alerte est plafonnée par le
-    // `rateLimitPerHour` de la catégorie, sinon un scanner ferait 1000 alertes.
-    void notify({
-      category: "SECURITY_ALERT",
-      payload: {
-        kind: "calendly_webhook_signature_invalid",
-        // IP hachée et pas en clair : une alerte de sécurité n'a pas besoin de
-        // l'adresse elle-même pour être exploitable, seulement de savoir si
-        // c'est toujours la même source. Cohérent avec le reste du projet
-        // (`lib/security/ip-hash.ts`, registre RGPD).
-        details: { reason: verdict.reason, ipHash: hashIp(ip) ?? "unknown" },
-      },
+    // Alerte plafonnée : le quota horaire de la catégorie est partagé.
+    const alerte = await checkRateLimit("calendly-webhook-alerte-signature", {
+      limit: 1,
+      windowSec: 900,
     });
+    if (alerte.allowed) {
+      void notify({
+        category: "SECURITY_ALERT",
+        payload: {
+          kind: "calendly_webhook_signature_invalid",
+          // IP hachée et pas en clair : une alerte de sécurité n'a pas besoin de
+          // l'adresse elle-même pour être exploitable, seulement de savoir si
+          // c'est toujours la même source. Cohérent avec le reste du projet
+          // (`lib/security/ip-hash.ts`, registre RGPD).
+          details: { reason: verdict.reason, ipHash: hashIp(ip) ?? "unknown" },
+        },
+      });
+    }
     return new Response("invalid_signature", { status: 401 });
   }
 

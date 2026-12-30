@@ -269,7 +269,13 @@ export async function VueCarnet({
   reponse,
   ligne: ligneDuGeste,
   cherche,
+  titreDansLaVue = false,
+  onglets = null,
 }: {
+  /** Le bloc de tête du carnet porte le titre de la page (le cadre ne l'écrit pas). */
+  titreDansLaVue?: boolean;
+  /** Les onglets de la rubrique, posés sous le bloc de tête. */
+  onglets?: React.ReactNode;
   id: string;
   jeton: string;
   base: string;
@@ -337,13 +343,20 @@ export async function VueCarnet({
       data-carnet=""
       className="min-w-0 space-y-4 text-[18px] wrap-anywhere"
     >
-      <Bloc fond="encre" decor={<DessinCarnet />} className="sb-carnet-tete">
+      <Bloc fond="encre" decor={<DessinCarnet />} className="sb-tete sb-carnet-tete">
+        {titreDansLaVue ? (
+          <h1 className="sb-titre-page">
+            {T.titre.slice(0, T.titre.lastIndexOf(" ") + 1)}
+            <em data-accent="">{T.titre.slice(T.titre.lastIndexOf(" ") + 1)}</em>
+          </h1>
+        ) : null}
         <p className="font-bold">{T.intro}</p>
         <p className="bg-mocha-soft text-mocha-fg inline-flex w-fit items-center gap-2 rounded-full px-4 py-1 font-bold">
           <Icone nom="cadenas" taille={20} />
           {T.privePastille}
         </p>
       </Bloc>
+      {onglets}
       {/* Toujours rendue : un lecteur d'écran n'annonce que les changements d'une zone déjà là. */}
       <p role="status" className="font-bold empty:!m-0">
         {surLaLigne ? null : message}
@@ -388,6 +401,7 @@ export async function VueCarnet({
 
           {carnet.length === 0 ? (
             <Bloc fond="peche" className="items-center text-center">
+              <DessinCarnet className="static! z-0! w-36" />
               <p className="text-[22px] leading-tight font-extrabold">{T.vide}</p>
             </Bloc>
           ) : (

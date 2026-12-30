@@ -170,6 +170,12 @@
       "lot": null
     },
     {
+      "surface": "dossier/[id]/[jeton]/mes-commissions/actions-accord-facture.ts#autoriserFactureDePrimeAction",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
       "surface": "dossier/[id]/[jeton]/challenge/affiche/[challengeId]/pdf/route.ts",
       "ecranV10": [],
       "etat": "present",
@@ -488,6 +494,18 @@
       "lot": "3-B, 3-C, 3-E"
     },
     {
+      "surface": "dossier/[id]/[jeton]/outils/[visuel]/png/route.ts",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/outils/zip/route.ts",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
       "surface": "dossier/[id]/[jeton]/outils/page.tsx",
       "ecranV10": [],
       "etat": "present",
@@ -539,10 +557,28 @@
       "lot": null
     },
     {
+      "surface": "dossier/[id]/[jeton]/supports/dossier-media/pdf/route.ts",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
       "surface": "dossier/[id]/[jeton]/supports/fiche/[cle]/pdf/route.ts",
       "ecranV10": [],
       "etat": "faux",
       "lot": "2-E"
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/supports/flyer/[cle]/pdf/route.ts",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/supports/kit/zip/route.ts",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
     },
     {
       "surface": "dossier/[id]/[jeton]/supports/kit-reseaux/[reseau]/[visuel]/png/route.ts",

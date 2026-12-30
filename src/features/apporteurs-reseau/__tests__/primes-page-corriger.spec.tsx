@@ -84,6 +84,7 @@ vi.mock("@/lib/prisma", () => ({
     challengeApporteur: {
       findUnique: async () => ({ id: CH, acceptationRequise: false, version: null, reglement: "" }),
     },
+    challengeMandatFacture: { findMany: async () => [] },
     challengePrime: {
       findMany: async () => [
         prime("p1", "a_valider", { montantCorrigeHtCents: 15_000 }),

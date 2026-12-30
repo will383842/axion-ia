@@ -3,6 +3,7 @@
  * Aucune migration : `ContentGenJob` et `ContentGenConfig` existants.
  */
 
+import { HORS_ATTENTE_SANS_TEXTE } from "../queue/budget-article-motif";
 import type { Queue } from "bullmq";
 import { prisma } from "@/lib/prisma";
 import { requeueContentGenJob } from "../recovery/backlog-recovery";
@@ -205,12 +206,15 @@ export function creerPortsPlan365(queue: Queue | null): PortsPlan365 {
       prisma.contentGenJob.count({
         where: {
           status: "needs_review",
+          ...HORS_ATTENTE_SANS_TEXTE,
           idempotencyKey: { startsWith: PREFIXE_CLE_PLAN_365 },
           createdAt: { gte: new Date(Date.now() - FILE_RELECTURE_FENETRE_JOURS * 86_400_000) },
         },
       }),
     compterFileRelectureTotale: () =>
-      prisma.contentGenJob.count({ where: { status: "needs_review" } }),
+      prisma.contentGenJob.count({
+        where: { status: "needs_review", ...HORS_ATTENTE_SANS_TEXTE },
+      }),
     compterPlanCreesDepuis: (debut) =>
       prisma.contentGenJob.count({
         where: {

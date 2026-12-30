@@ -18,7 +18,7 @@ import type { Fond } from "./blocs/Bloc";
 import { BoutonPrincipal } from "./blocs/BoutonPrincipal";
 import { DateCalendrier } from "./blocs/DateCalendrier";
 import { Montant } from "./blocs/Montant";
-import { Pieces } from "./blocs/dessins";
+import { Cible, Pieces, Vitrine } from "./blocs/dessins";
 import { EtatVide } from "./blocs/EtatVide";
 import { ChiffreProchainVersement } from "./commissions/ChiffreProchainVersement";
 import type { ChallengesDesCommissions } from "./commissions/lecture-challenges";
@@ -69,7 +69,10 @@ export function VueMesCommissionsV10({
   releves,
   sousContrat,
   challenges = null,
+  accord,
 }: {
+  /** Carte « faites la facture de ma prime », en tête ; absente : la page d'avant. */
+  accord?: React.ReactNode;
   /** `pieces` : absent, les deux pièces du versement sont demandées. */
   dossier: {
     id: string;
@@ -120,6 +123,8 @@ export function VueMesCommissionsV10({
     ...vue.horsEntreprise,
   ].some((c) => c.piecesAttendues || c.etat === "en_attente_pieces");
   const aDeposer = piecesADeposer(dossier.pieces);
+  // « Mes documents » est fermée à un contrat terminé : son dépôt est sur l'accueil de l'espace fermé.
+  const hrefDepot = `${lienOnglet(contexte, sousContrat || estConsole(contexte) ? "/documents" : "")}#depot`;
   const rien = vueLue.virements.length === 0 && lignes.length === 0;
   const cartes = (xs: Ligne[]) => (
     <ul className="mt-3 grid gap-3">
@@ -129,6 +134,7 @@ export function VueMesCommissionsV10({
           c={l.c}
           entreprise={l.entreprise}
           contexte={contexte}
+          hrefDepot={hrefDepot}
           facade={habille}
           auDix={!!vue.versementMensuel?.auDix}
           piecesRecues={aDeposer.length === 0}
@@ -170,9 +176,18 @@ export function VueMesCommissionsV10({
     habille ? (
       <section className="mt-4" aria-labelledby={id}>
         <div className="sb-bloc" data-fond={fond}>
-          <h2 id={id} className="font-extrabold">
-            {titre}
-          </h2>
+          {id === "verse" ? (
+            <div data-fond="vert" className="sb-bloc flex-row! items-center gap-4!">
+              <Cible />
+              <h2 id={id} className="font-extrabold">
+                {titre}
+              </h2>
+            </div>
+          ) : (
+            <h2 id={id} className="font-extrabold">
+              {titre}
+            </h2>
+          )}
           {enfants}
         </div>
       </section>
@@ -218,45 +233,61 @@ export function VueMesCommissionsV10({
   // ses pièces, ses relevés, la grille et le retour à l'accueil, comme l'espace actuel.
   const resilie = !sousContrat && !estConsole(contexte);
 
+  // Le bloc d'argent porte le titre de la page et passe avant les onglets, comme sur la maquette.
+  const titreEnTete = Boolean(habille && tete);
+  const blocDeTete =
+    habille && tete ? (
+      <div className="sb-bloc sb-tete min-h-[9rem]" data-fond="encre">
+        <Pieces />
+        {titreEnTete ? (
+          <h1 className="sb-titre-page">
+            {T.titre.slice(0, T.titre.lastIndexOf(" ") + 1)}
+            <em data-accent="">{T.titre.slice(T.titre.lastIndexOf(" ") + 1)}</em>
+          </h1>
+        ) : null}
+        {"phrase" in tete ? (
+          <p className="font-bold">{tete.phrase}</p>
+        ) : (
+          <div data-prochain-versement="" className="sb-tete-bas">
+            <div className="min-w-0">
+              <p className="font-bold">{T.prochainVersement}</p>
+              {tete.htCents === null ? (
+                <p className="text-[22px] font-extrabold">{A.montantEnVerification}</p>
+              ) : (
+                <p>
+                  <Montant taille="geant" texte={euros(tete.htCents)} unite={T.hors} />
+                </p>
+              )}
+            </div>
+            {feuille ? (
+              <DateCalendrier entete={ACC.auPlusTardLe} jour={feuille.jour} mois={feuille.mois} />
+            ) : (
+              <p className="max-w-[28ch]">{tete.quand}</p>
+            )}
+          </div>
+        )}
+      </div>
+    ) : null;
+
   const contenu = (
     <>
+      {titreEnTete ? (
+        <section className="mt-4" aria-label={T.prochainVersement}>
+          {blocDeTete}
+        </section>
+      ) : null}
       {resilie ? <RetourAccueil contexte={contexte} /> : null}
       {sousContrat || estConsole(contexte) ? <SousOngletsCommissions contexte={contexte} /> : null}
       <p className="text-fg-soft mt-3 text-[18px]">{T.sousTitre}</p>
       {vue.tronque ? <p className="mt-3 text-[18px] font-bold">{T.listeCoupee}</p> : null}
+      {accord}
 
       {habille && (tete || vue.virements.length > 0) ? (
-        <section className="mt-4 grid gap-4" aria-label={T.prochainVersement}>
-          {tete ? (
-            <div className="sb-bloc sb-tete min-h-[9rem]" data-fond="encre">
-              <Pieces />
-              {"phrase" in tete ? (
-                <p className="font-bold">{tete.phrase}</p>
-              ) : (
-                <div data-prochain-versement="" className="sb-tete-bas">
-                  <div className="min-w-0">
-                    <p className="font-bold">{T.prochainVersement}</p>
-                    {tete.htCents === null ? (
-                      <p className="text-[22px] font-extrabold">{A.montantEnVerification}</p>
-                    ) : (
-                      <p>
-                        <Montant taille="geant" texte={euros(tete.htCents)} unite={T.hors} />
-                      </p>
-                    )}
-                  </div>
-                  {feuille ? (
-                    <DateCalendrier
-                      entete={ACC.auPlusTardLe}
-                      jour={feuille.jour}
-                      mois={feuille.mois}
-                    />
-                  ) : (
-                    <p className="max-w-[28ch]">{tete.quand}</p>
-                  )}
-                </div>
-              )}
-            </div>
-          ) : null}
+        <section
+          className="mt-4 grid gap-4"
+          aria-label={titreEnTete ? V.contenu : T.prochainVersement}
+        >
+          {titreEnTete ? null : blocDeTete}
           {vue.virements.length > 0 ? (
             <div className="sb-bloc" data-fond="safran">
               {vue.versementMensuel?.resume.map((l) => (
@@ -313,16 +344,12 @@ export function VueMesCommissionsV10({
             {aDeposer.length > 0 ? V.piecesAttendues(aDeposer) : V.piecesRecues}
           </p>
           {aDeposer.length > 0 && habille ? (
-            <BoutonPrincipal
-              href={`${lienOnglet(contexte, "")}#depot`}
-              variante="safran"
-              className="mt-3"
-            >
+            <BoutonPrincipal href={hrefDepot} variante="safran" className="mt-3">
               {V.deposerPieces}
             </BoutonPrincipal>
           ) : aDeposer.length > 0 ? (
             <a
-              href={`${lienOnglet(contexte, "")}#depot`}
+              href={hrefDepot}
               className="text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
             >
               {V.deposerPieces} →
@@ -377,7 +404,11 @@ export function VueMesCommissionsV10({
       {rien && !vue.tronque && sansCommission.length === 0 ? (
         <section className="mt-6">
           <h2 className="sr-only">{T.videTitre}</h2>
-          <EtatVide icone="commissions" phrase={T.videPhrase} />
+          <EtatVide
+            icone="commissions"
+            dessin={<Vitrine className="static! z-0! w-40" />}
+            phrase={T.videPhrase}
+          />
         </section>
       ) : null}
 
@@ -449,6 +480,11 @@ export function VueMesCommissionsV10({
       titre={T.titre}
       contexte={contexte}
       sousOngletsParLaVue
+      titreDansLaVue={titreEnTete}
+      // Sans montant en tête (rien à venir), le titre prend le bandeau ; sinon le bloc d'argent suffit.
+      {...(habille && tete
+        ? {}
+        : { bandeau: { decor: <Pieces className="sb-decor sb-decor-bandeau" /> } })}
     >
       {contenu}
     </CadreV10>

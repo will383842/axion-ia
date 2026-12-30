@@ -21,12 +21,14 @@ import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import { signalerErreurReseau } from "@/features/apporteurs-reseau/signaler";
 
+import { lienAccordFacture } from "../_communs/lien-accord-facture";
 import { lireAffichePourEspace } from "./EncartChallenge";
 import { Coquille, EcranEtat } from "../Coquille";
 import { EspaceCadre } from "../EspaceCadre";
 import { TEXTES } from "../textes";
 import { lireVosChallenges } from "../_v10/challenge/lecture";
 import { SectionPresenterUnContact } from "../_v10/challenge/SectionPresenterUnContact";
+import { SousOngletsRubrique } from "../_v10/CadreV10";
 import { VueChallengeV10 } from "../_v10/VueChallengeV10";
 import { VueChallenge } from "../_vues/VueChallenge";
 
@@ -75,6 +77,9 @@ export default async function ChallengePage({
   // Éteint : `null`, la page est inchangée.
   const presenter = await SectionPresenterUnContact({ id: dossier.id, base });
 
+  // Éteint : `null`, la page est inchangée.
+  const lienAccord = await lienAccordFacture(dossier.id, base);
+
   // Nouvel espace : même garde que le reste de ses écrans. Éteint : la page actuelle, inchangée.
   const nouveau = espaceV10Pour(dossier.id);
   const challenges = nouveau ? await lireVosChallenges(dossier.id) : null;
@@ -87,7 +92,10 @@ export default async function ChallengePage({
       jeton={jeton}
       prenom={dossier.prenom}
       titre={TITRE}
+      titreDansLaVue={nouveau}
+      sousOngletsParLaVue={nouveau}
     >
+      {lienAccord}
       {nouveau ? (
         <VueChallengeV10
           contexte={{ mode: "apporteur", id: dossier.id, jeton, base }}
@@ -96,6 +104,12 @@ export default async function ChallengePage({
           challenges={challenges}
           aAccepter={aAccepter}
           suiviEnPanne={challenges === null && challengesPaliersActifs()}
+          sousOnglets={
+            <SousOngletsRubrique
+              actif="challenge"
+              contexte={{ mode: "apporteur", id: dossier.id, jeton, base }}
+            />
+          }
         />
       ) : (
         <>

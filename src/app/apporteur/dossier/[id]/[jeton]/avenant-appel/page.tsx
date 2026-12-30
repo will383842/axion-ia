@@ -40,6 +40,14 @@ import {
 } from "@/features/apporteurs-reseau/signature-regles";
 import { prisma } from "@/lib/prisma";
 
+import { Bandeau } from "../_v10/dernieres/Bandeau";
+import { CadreMenu } from "../_v10/dernieres/CadreMenu";
+import { EtatAvenantV10 } from "../_v10/dernieres/EtatAvenant";
+import { Repli } from "../_v10/dernieres/Repli";
+import { RetourBoutons } from "../_v10/dernieres/RetourBoutons";
+import { aererTexte, ligneDuPoint, pointsDuResume } from "../_v10/dernieres/affichage";
+import { CartesResume, EncadreMoinsFavorable } from "../_v10/dernieres/Cartes";
+import { Bouclier, Combine, Contrat } from "../_v10/blocs/dessins";
 import { ContratLisible } from "../ContratLisible";
 import { Coquille, EcranEtat } from "../Coquille";
 import { RetourEspace } from "../RetourEspace";
@@ -114,18 +122,47 @@ export default async function AvenantAppelPage({ params, searchParams }: PagePro
 
   const ligne = await lireAvenantPage(dossier.id, VERSION_AVENANT_APPEL);
   const titre = TEXTES.bonjour(dossier.prenom);
+  const styleB = espaceV10Pour(dossier.id);
+  const dessus = {
+    id: dossier.id,
+    jeton,
+    prenom: dossier.prenom,
+    signeLe: dossier.signeParSocieteAt,
+  };
 
   if (!ligne || (ligne.statut === "retire" && !ligne.accepteAt)) {
+    if (styleB)
+      return (
+        <EtatAvenantV10
+          {...dessus}
+          fond="sable"
+          pastille={T.titre}
+          titre={T.aucun}
+          ligne={T.facultatif}
+          dessin={<Contrat />}
+        />
+      );
     return (
-      <Coquille titre={titre}>
+      <Coquille titre={titre} styleB={styleB}>
         <EcranEtat pastilleTexte={T.titre} titre={T.aucun} ligne={T.facultatif} />
         <RetourEspace id={id} jeton={jeton} />
       </Coquille>
     );
   }
   if (ligne.statut === "decline") {
+    if (styleB)
+      return (
+        <EtatAvenantV10
+          {...dessus}
+          fond="sable"
+          pastille={T.declinePastille}
+          titre={T.declineTitre}
+          ligne={T.declineLigne}
+          dessin={<Contrat />}
+        />
+      );
     return (
-      <Coquille titre={titre}>
+      <Coquille titre={titre} styleB={styleB}>
         <EcranEtat
           pastilleTexte={T.declinePastille}
           titre={T.declineTitre}
@@ -135,13 +172,21 @@ export default async function AvenantAppelPage({ params, searchParams }: PagePro
     );
   }
   if (ligne.statut === "retire") {
-    return (
-      <Coquille titre={titre}>
-        <EcranEtat
-          pastilleTexte={T.finPastille}
+    const fin = T.finLigne(ligne.retireAt ? dateFrancaise(ligne.retireAt) : "—");
+    if (styleB)
+      return (
+        <EtatAvenantV10
+          {...dessus}
+          fond="sable"
+          pastille={T.finPastille}
           titre={T.finTitre}
-          ligne={T.finLigne(ligne.retireAt ? dateFrancaise(ligne.retireAt) : "—")}
+          ligne={fin}
+          dessin={<Contrat />}
         />
+      );
+    return (
+      <Coquille titre={titre} styleB={styleB}>
+        <EcranEtat pastilleTexte={T.finPastille} titre={T.finTitre} ligne={fin} />
         <RetourEspace id={id} jeton={jeton} />
       </Coquille>
     );
@@ -150,16 +195,26 @@ export default async function AvenantAppelPage({ params, searchParams }: PagePro
     const notifie =
       lireNotifieAt(ligne.preuve) ?? (await constaterNotificationAppel(ligne.id).catch(() => null));
     const jour = ligne.accepteAt ? dateHeureParis(ligne.accepteAt) : null;
-    return (
-      <Coquille titre={titre}>
-        <EcranEtat
-          pastilleTexte={T.acceptePastille}
+    const suite = notifie
+      ? T.accepteEnVigueur(jour, dateFrancaise(notifie))
+      : T.accepteAttente(jour);
+    if (styleB)
+      return (
+        <EtatAvenantV10
+          {...dessus}
+          fond="vert"
+          pastille={T.acceptePastille}
           titre={T.accepteTitre}
-          ligne={
-            notifie ? T.accepteEnVigueur(jour, dateFrancaise(notifie)) : T.accepteAttente(jour)
+          ligne={suite}
+          dessin={<Bouclier />}
+          relire={
+            <TexteAccepte titre={T.texteTitre} texte={aererTexte(texteLisibleAppel(ligne.texte))} />
           }
-          succes
         />
+      );
+    return (
+      <Coquille titre={titre} styleB={styleB}>
+        <EcranEtat pastilleTexte={T.acceptePastille} titre={T.accepteTitre} ligne={suite} succes />
         {espaceV10Pour(dossier.id) ? (
           <>
             <TexteAccepte titre={T.texteTitre} texte={texteLisibleAppel(ligne.texte)} />
@@ -182,8 +237,19 @@ export default async function AvenantAppelPage({ params, searchParams }: PagePro
     },
   });
   if (!a || (await nonEligibiliteAvenantAppel(a)) !== null) {
+    if (styleB)
+      return (
+        <EtatAvenantV10
+          {...dessus}
+          fond="sable"
+          pastille={T.titre}
+          titre={T.indisponible}
+          ligne={T.facultatif}
+          dessin={<Contrat />}
+        />
+      );
     return (
-      <Coquille titre={titre}>
+      <Coquille titre={titre} styleB={styleB}>
         <EcranEtat pastilleTexte={T.titre} titre={T.indisponible} ligne={T.facultatif} />
         <RetourEspace id={id} jeton={jeton} />
       </Coquille>
@@ -192,8 +258,91 @@ export default async function AvenantAppelPage({ params, searchParams }: PagePro
 
   const refus = messageDeRefus((await searchParams)?.refus);
   const resume = resumeDesChangementsAppel(ligne.texte);
+  if (styleB) {
+    const points = pointsDuResume(resume);
+    return (
+      <CadreMenu {...dessus} titre={T.titre}>
+        <Bandeau id="avenant-appel-titre" titre={T.titre} dessin={<Combine />}>
+          <p>{T.facultatif}</p>
+        </Bandeau>
+        <section aria-labelledby="avenant-appel-resume" className="sb-pile">
+          <h2 id="avenant-appel-resume" className="font-extrabold">
+            {T.resumeTitre}
+          </h2>
+          <CartesResume lignes={points.apporte} />
+          <EncadreMoinsFavorable
+            titre="Ce qui vous est moins favorable"
+            lignes={points.moins.map(ligneDuPoint)}
+          />
+        </section>
+        <Repli titre="Lire le résumé complet, avant de répondre">
+          <ContratLisible
+            texte={aererTexte(resume.replace(/^### Résumé des changements\n*/, ""))}
+          />
+        </Repli>
+        <Repli titre={T.texteTitre}>
+          <dl className="grid gap-2">
+            <div className="flex flex-wrap gap-x-2">
+              <dt className="font-semibold">{T.proposeLe}</dt>
+              <dd>{dateFrancaise(ligne.proposeAt)}</dd>
+            </div>
+            <div className="min-w-0">
+              <dt className="font-semibold">{T.empreinte}</dt>
+              <dd className="font-mono break-all">{ligne.texteSha256}</dd>
+            </div>
+          </dl>
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label={T.texteTitre}
+            className="mt-3 max-h-[70vh] overflow-y-auto"
+          >
+            <ContratLisible texte={aererTexte(texteLisibleAppel(ligne.texte))} />
+          </div>
+        </Repli>
+        <form className="sb-reponse">
+          <input type="hidden" name="id" value={dossier.id} />
+          <input type="hidden" name="jeton" value={jeton} />
+          <input type="hidden" name="empreinteLue" value={ligne.texteSha256} />
+          {refus ? (
+            <p role="alert" className="sb-alerte font-bold">
+              {refus}
+            </p>
+          ) : null}
+          {CASES_AVENANT_APPEL.map((c) => (
+            <label key={c.cle}>
+              <input type="checkbox" name="cases" value={c.cle} required className="mt-1" />
+              <span>{c.texte}</span>
+            </label>
+          ))}
+          <div className="sb-actions">
+            <button
+              type="submit"
+              formMethod="post"
+              formAction={accepterAvenantAppelAction}
+              className="sb-bouton"
+              data-ton="safran"
+            >
+              {T.accepter}
+            </button>
+            <button
+              type="submit"
+              formMethod="post"
+              formNoValidate
+              formAction={refuserAvenantAppelAction}
+              className="sb-bouton"
+              data-ton="bord"
+            >
+              {T.refuser}
+            </button>
+          </div>
+        </form>
+        <RetourBoutons id={id} jeton={jeton} />
+      </CadreMenu>
+    );
+  }
   return (
-    <Coquille titre={titre}>
+    <Coquille titre={titre} styleB={styleB}>
       <section aria-labelledby="avenant-appel-titre" className="min-w-0">
         <h1
           id="avenant-appel-titre"

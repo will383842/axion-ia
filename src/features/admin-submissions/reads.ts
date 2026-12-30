@@ -39,7 +39,7 @@ import {
   etapeLaPlusAvancee,
   type EtapeApporteur,
 } from "@/lib/commercial-application/etape-apporteur";
-import { decryptPii } from "@/lib/pii-crypto";
+import { lirePii } from "./pii-tolerante";
 
 import {
   listSubmissionsSchema,
@@ -227,9 +227,9 @@ const mapRow = (s: Prisma.SubmissionGetPayload<{ select: typeof SELECT_LISTE }>)
     status: s.status,
     locale: s.locale,
     companyName: s.companyName,
-    contactName: decryptPii(s.contactName),
-    contactEmail: decryptPii(s.contactEmail),
-    contactPhone: s.contactPhone ? decryptPii(s.contactPhone) : null,
+    contactName: lirePii(s.contactName, "liste"),
+    contactEmail: lirePii(s.contactEmail, "liste"),
+    contactPhone: s.contactPhone ? lirePii(s.contactPhone, "liste") : null,
     messageExtrait: rawMessage
       ? rawMessage.length > 300
         ? `${rawMessage.slice(0, 300)}…`

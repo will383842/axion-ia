@@ -126,6 +126,8 @@ describe("le tunnel apporteur n'envoie rien lui-même au CRM (ADR 0051)", () => 
       .map((f) => f.split(path.sep).join("/"))
       .filter((f) => TUNNEL.test(readFileSync(path.join(RACINE, f), "utf8")));
     expect(lecteurs.sort()).toEqual([
+      // Comptage de la console, lecture seule (SITE D).
+      "src/server/crm-sync/bilan-etapes.ts",
       "src/server/crm-sync/instantane-etape.ts",
       "src/server/crm-sync/reconcile.ts",
       "src/server/crm-sync/reseau-avant-contrat.ts",

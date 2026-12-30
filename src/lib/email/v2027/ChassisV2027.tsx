@@ -7,8 +7,8 @@
  * sont en service depuis le 28/12/2026. Une famille remise à « ancienne » n'exécute plus ce fichier.
  *
  * Maquette `31-emails/maquettes/00-chassis.html`, charte § 13.2 : 600 px, tableaux `role="presentation"`,
- * styles en ligne, fond ivoire, carte blanche arrondie, titre Manrope 800, bouton brique 52 px (VML pour
- * Outlook), liens brique (aucun bleu), logo officiel 180 px (`data-skip-in-text` : le texte brut commence
+ * styles en ligne, fond blanc sans carte ni barre (version légère, REFONTE-432), titre Manrope 800, bouton
+ * brique 52 px aligné à gauche (VML pour Outlook), liens brique (aucun bleu), logo officiel 120 px à gauche (`data-skip-in-text` : le texte brut commence
  * par le titre), LinkedIn de la société seul.
  *
  * Ce que le châssis ne change PAS : la logique de contenu de l'ancien (qui voit le bandeau d'avis, le bloc
@@ -31,6 +31,7 @@ import {
   type EmailLayoutProps,
 } from "../templates/_layout";
 import { EMAIL_SIGNATURE } from "../legal-footer";
+import { TexteSeul } from "../texte-seul";
 import { AGGREGATE_MIN_COUNT } from "@/lib/reviews/config";
 import { Bandeau, Pastille } from "./blocs";
 import { Bouton } from "./bouton";
@@ -156,7 +157,7 @@ export function ChassisV2027(
         width: `${LOGO.largeur}px`,
         height: "auto",
         maxWidth: "100%",
-        margin: "0 auto",
+        margin: "0",
         border: "0",
         textDecoration: "none",
       }}
@@ -199,7 +200,7 @@ export function ChassisV2027(
         >
           <tbody>
             <tr>
-              <td align="center" className="gutter" style={{ padding: "0 12px 32px 12px" }}>
+              <td align="center" style={{ padding: "0 0 32px 0" }}>
                 <table
                   role="presentation"
                   width="100%"
@@ -210,20 +211,18 @@ export function ChassisV2027(
                 >
                   <tbody>
                     <tr>
-                      <td
-                        style={{
-                          height: "4px",
-                          lineHeight: "4px",
-                          fontSize: "1px",
-                          backgroundColor: COULEURS.brique,
-                          borderRadius: "0 0 4px 4px",
-                        }}
-                      >
-                        &nbsp;
+                      {/* L'ancienne barre brique laissait une ligne vide en texte brut : il reste identique. */}
+                      <td style={{ fontSize: 0, lineHeight: 0 }}>
+                        <TexteSeul>&nbsp;</TexteSeul>
                       </td>
                     </tr>
                     <tr>
-                      <td align="center" style={{ padding: "24px 0 20px 0" }} data-bloc="logo">
+                      <td
+                        align="left"
+                        className="ax-marge"
+                        style={{ padding: "28px 20px 0 20px" }}
+                        data-bloc="logo"
+                      >
                         {regime.logoCliquable ? (
                           <Link
                             href={BASE_URL}
@@ -241,11 +240,8 @@ export function ChassisV2027(
                       <td
                         className="ax-card"
                         style={{
-                          backgroundColor: COULEURS.carte,
-                          border: `1px solid ${COULEURS.trait}`,
-                          borderRadius: "24px",
-                          padding: "28px 22px",
-                          // Une longue adresse écrite dans le corps se coupe au lieu d'élargir la carte (320 px).
+                          padding: "28px 20px 0 20px",
+                          // Une longue adresse écrite dans le corps se coupe au lieu d'élargir le message (320 px).
                           overflowWrap: "anywhere",
                           wordBreak: "break-word",
                         }}
@@ -284,7 +280,7 @@ export function ChassisV2027(
                         {cta ? (
                           <div
                             data-bloc="action"
-                            style={{ margin: "26px 0 8px 0", textAlign: "center" }}
+                            style={{ margin: "26px 0 8px 0", textAlign: "left" }}
                           >
                             <Bouton href={cta.href} libelle={cta.label} />
                             {noteSousBouton ? (
@@ -323,20 +319,13 @@ export function ChassisV2027(
                         {habillage.apresAction?.(ctx)}
                         {apresCta}
                         {lienEspace && cta?.href !== lienEspace ? (
-                          <div
-                            data-bloc="lienEspace"
-                            style={{ textAlign: "center", margin: "22px 0 4px 0" }}
-                          >
+                          <div data-bloc="lienEspace" style={{ margin: "22px 0 4px 0" }}>
                             <Link
                               href={lienEspace}
                               style={{
-                                display: "inline-block",
-                                border: `2px solid ${COULEURS.brique}`,
-                                borderRadius: "999px",
-                                padding: "10px 18px",
-                                color: COULEURS.briqueProfond,
+                                color: COULEURS.brique,
                                 fontWeight: 700,
-                                textDecoration: "none",
+                                textDecoration: "underline",
                               }}
                             >
                               {t.ouvrirMonEspace}
@@ -374,12 +363,10 @@ export function ChassisV2027(
                         ) : null}
                         {regime.soupapeReponse && interne !== true ? (
                           <p
-                            className="ax-muted rule"
+                            className="ax-muted"
                             data-bloc="soupape"
                             style={texte({
                               margin: "26px 0 0 0",
-                              paddingTop: "16px",
-                              borderTop: `1px solid ${COULEURS.trait}`,
                               fontSize: "15px",
                               lineHeight: 1.55,
                               color: COULEURS.texteDoux,
@@ -401,7 +388,7 @@ export function ChassisV2027(
                       </td>
                     </tr>
                     <tr>
-                      <td>
+                      <td className="ax-marge" style={{ padding: "32px 20px 0 20px" }}>
                         <Pied
                           t={t}
                           decision={decision}
@@ -448,15 +435,7 @@ function PartageCarte({
     >
       <tbody>
         <tr>
-          <td
-            className="ax-bloc"
-            style={{
-              backgroundColor: COULEURS.bloc,
-              border: `1px solid ${COULEURS.trait}`,
-              borderRadius: "16px",
-              padding: "16px 18px",
-            }}
-          >
+          <td>
             <p style={texte({ margin: "0 0 6px 0", fontSize: "15px", fontWeight: 800 })}>{titre}</p>
             <p
               className="ax-muted"
@@ -516,8 +495,6 @@ function Signature({
         <tr>
           <td
             style={{
-              borderLeft: `3px solid ${COULEURS.brique}`,
-              padding: "2px 0 2px 14px",
               fontFamily: POLICE_TEXTE,
               fontSize: "15px",
               lineHeight: 1.5,

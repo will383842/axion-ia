@@ -53,6 +53,8 @@ import {
 import { gardePage } from "@/server/auth/garde-page";
 import { ListeApporteursV10 } from "@/components/admin/apporteurs/v10/ListeApporteursV10";
 import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
+import { consoleDessinActif } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-dessin";
+import { ListeApporteursDessin } from "@/components/admin/apporteurs/v10/ListeApporteursDessin";
 import { lireCriteres } from "@/components/admin/apporteurs/v10/criteres-liste";
 import { enregistrerVueListe, retirerVueListe } from "./_listes/actions";
 import { executerActionGroupee } from "./_listes/actions-masse";
@@ -188,9 +190,11 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
     onglet.cle === "actifs" && (await interrupteurEquipeActif(CLES_EQUIPE.invitationGroupee));
 
   const enCours = ["dossier_en_cours", "a_verifier", "a_completer"] as const;
+  // Nouveau dessin (lot 6-H4) : mêmes données et mêmes gestes, autre mise en page.
+  const Liste = consoleDessinActif() ? ListeApporteursDessin : ListeApporteursV10;
   if (criteres)
     return (
-      <ListeApporteursV10
+      <Liste
         {...{
           base,
           adminPrefix,

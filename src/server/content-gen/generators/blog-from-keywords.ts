@@ -109,7 +109,7 @@ const MIN_WORD_COUNT = 850;
 // modèle d'investir tous ses tokens dans le développement à l'appel 2 au lieu
 // de tout compresser en un seul objet JSON (cause du contenu court).
 const SYSTEM_PROMPT_PLAN = injectBrandVoice(
-  `Tu rédiges pour Axion-IA.com (article signé Williams Jullin ; aucun prénom de persona dans le texte), qui transforme les petites et moyennes entreprises françaises ; l'IA est le moyen.
+  `Tu rédiges pour Axion-IA.com (article signé Williams Jullin ; aucun prénom de persona dans le texte), qui transforme les entreprises, associations et collectivités ; l'IA est le moyen.
 Tu prépares le PLAN d'un article de blog FR optimisé SEO/AEO 2026 (le corps sera rédigé séparément). Règles :
 - Ancré sur les « Sources internes Axion-IA » fournies (faits KB). Rien d'inventé : ni cas client fictif, ni chiffre non sourcé. ${EXCEPTION_EXEMPLE_HEURES}
 - INTERDIT : angle purement définitionnel. L'angle est TOUJOURS ce que le lecteur peut faire concrètement.

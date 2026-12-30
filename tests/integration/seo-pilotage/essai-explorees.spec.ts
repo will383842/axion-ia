@@ -91,9 +91,20 @@ describe.skipIf(!URL_BASE)("essai O8 (Postgres)", () => {
     await db.$disconnect();
   });
 
-  it("cinq démarrages simultanés : un seul essai", async () => {
+  it("un administrateur clique cinq fois d'un coup : un seul essai, aucun refus affiché", async () => {
     const r = await Promise.all(
       Array.from({ length: 5 }, () => demarrerEssai(deps(), theme, "u1")),
+    );
+    // Même auteur à moins d'une minute : un double clic, qui rend le résultat du premier envoi.
+    expect(r).toEqual(Array.from({ length: 5 }, () => "demarre"));
+    const lu = await lireDernierEssai(db);
+    if (lu === "illisible") throw new Error("illisible");
+    expect(lu.essais).toHaveLength(1);
+  }, 30_000);
+
+  it("cinq démarrages simultanés : un seul essai", async () => {
+    const r = await Promise.all(
+      Array.from({ length: 5 }, (_, i) => demarrerEssai(deps(), theme, `u${i + 1}`)),
     );
     expect(r.filter((x) => x === "demarre")).toHaveLength(1);
     expect(r.filter((x) => x === "deja_en_cours")).toHaveLength(4);

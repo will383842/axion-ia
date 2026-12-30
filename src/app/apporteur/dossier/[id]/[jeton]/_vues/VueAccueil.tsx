@@ -66,6 +66,7 @@ import {
   EncartAvenantAppel,
   lireEtatEncartAvenantAppel,
 } from "../avenant-appel/EncartAvenantAppel";
+import { lienAccordFacture } from "../_communs/lien-accord-facture";
 import { EspaceCadre } from "../EspaceCadre";
 import { TEXTES } from "../textes";
 import { TEXTES_DECLARATION, texteEtatAvecReste } from "../textes-declaration";
@@ -501,11 +502,14 @@ export async function VueAccueil({
   dossier,
   contexte,
   codeEmail,
+  signature,
 }: {
   dossier: DossierVue;
   contexte: ContexteEspace;
   /** La valeur de `?email=` (retour de « Mon adresse e-mail ») : un code fermé, jamais une adresse. */
   codeEmail?: string;
+  /** Nouvel espace : les écrans de signature, posés par la page. */
+  signature?: { contrat: React.ReactNode; signe: React.ReactNode };
 }): Promise<React.JSX.Element | null> {
   // MODE RESTREINT (2026-10-07) : retiré du réseau ou contrat résilié, avec de l'argent
   // encore en jeu. Seul le dépôt des attestations de vigilance reste ouvert — ni signature,
@@ -761,6 +765,8 @@ export async function VueAccueil({
       // « Pour démarrer » (DS-26) : seulement chez la personne, avec SON id et SON jeton.
       const pourDemarrer =
         contexte.mode === "apporteur" ? await lirePourDemarrer(dossier, base) : null;
+      const lienAccord =
+        contexte.mode === "apporteur" ? await lienAccordFacture(dossier.id, base) : null;
       return (
         <EspaceCadre
           actif="accueil"
@@ -771,6 +777,7 @@ export async function VueAccueil({
           titre={TEXTES_ESPACE.bonjour(dossier.prenom)}
         >
           <EncartAvenantAppel etat={encartAppel} base={base} />
+          {lienAccord}
           <AccueilSimple
             dossier={dossier}
             contexte={contexte}
@@ -897,6 +904,8 @@ export async function VueAccueil({
     );
     const encartAppelAncien =
       contexte.mode === "apporteur" ? await lireEtatEncartAvenantAppel(dossier.id) : null;
+    const lienAccordAncien =
+      contexte.mode === "apporteur" ? await lienAccordFacture(dossier.id, base) : null;
     return (
       <EspaceCadre
         actif="accueil"
@@ -907,6 +916,7 @@ export async function VueAccueil({
         titre={TEXTES_ESPACE.bonjour(dossier.prenom)}
       >
         <EncartAvenantAppel etat={encartAppelAncien} base={base} />
+        {lienAccordAncien}
         {accueilAppel?.attendUnGeste ? (
           <section
             aria-labelledby="a-faire"
@@ -1274,8 +1284,9 @@ export async function VueAccueil({
     : undefined;
 
   return (
-    <Coquille titre={titre}>
+    <Coquille titre={titre} styleB={espaceV10Pour(dossier.id)}>
       <DossierEnLigne
+        {...(signature ? { nouveau: signature } : {})}
         {...(departementsPageProvisoire ? { departementsPageProvisoire } : {})}
         dossier={publicDossier}
         etapeInitiale={etapeInitiale}

@@ -47,6 +47,7 @@ vi.mock("@/lib/prisma", () => ({
     presentationCoordonnees: { findMany: async () => [] },
     pieceApporteur: { findMany: async () => [] },
     commissionApporteur: { findMany: async () => [] },
+    apporteurRetour: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
     apporteurMessageRecu: { findMany: async () => [] },
     apporteurReseauOpposition: { findUnique: async () => null },
     apporteurAppel: { findMany: async () => [] },

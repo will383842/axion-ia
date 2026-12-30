@@ -19,12 +19,17 @@ describe("suitLaRegleRendezVous", () => {
 });
 
 describe("page « Entreprises présentées »", () => {
-  const src = readFileSync(
-    join(process.cwd(), "src/app/[locale]/(admin)/[adminPrefix]/apporteurs/entreprises/page.tsx"),
-    "utf8",
-  );
+  // Les gestes d'une présentation sont dans `_communs`, partagés par l'écran et le nouveau dessin.
+  const src = ["page.tsx", "_communs/presentation.tsx"]
+    .map((f) =>
+      readFileSync(
+        join(process.cwd(), "src/app/[locale]/(admin)/[adminPrefix]/apporteurs/entreprises", f),
+        "utf8",
+      ),
+    )
+    .join("\n");
   it("n'affiche pas ConfirmerAttribution et passe peutConfirmer faux pour la règle par rendez-vous", () => {
-    expect(src).toMatch(/!parRendezVous \? \(\s*<ConfirmerAttribution/);
+    expect(src).toMatch(/!parRendezVous \? \(?\s*<ConfirmerAttribution/);
     expect(src).toContain('peutConfirmer={p.statut === "reservee" && !parRendezVous}');
     expect(src).toContain("Validation par rendez-vous ou par commande signée");
     expect(src).toContain("suitLaRegleRendezVous");

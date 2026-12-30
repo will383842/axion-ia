@@ -196,3 +196,138 @@ export function Facade({
     </span>
   );
 }
+
+/** Les dessins des bandeaux et des états vides (maquettes B) : une boîte aux lettres. */
+export function BoiteAuxLettres({ className = "w-24 shrink-0" }: Props) {
+  return (
+    <svg viewBox="0 0 160 140" className={className} aria-hidden focusable={false}>
+      <path d="M68 86h20v50H68z" fill={C.briqueFonce} />
+      <path d="M20 90V58a36 36 0 0 1 36-36h58a28 28 0 0 1 28 28v40z" fill={C.brique} />
+      <path d="M20 90V58a36 36 0 0 1 72 0v32z" fill={C.mocha} />
+      <path d="M38 56h36v10H38z" fill={C.clair} />
+      <path d="M118 8h24v18h-16v28h-8z" fill={C.safran} />
+    </svg>
+  );
+}
+
+/** Deux bulles de conversation. */
+export function Bulles({ className = "w-24 shrink-0" }: Props) {
+  return (
+    <svg viewBox="0 0 180 140" className={className} aria-hidden focusable={false}>
+      <path d="M8 12h96v62H44L22 94V74H8z" fill={C.brique} />
+      <path d="M64 44h108v70h-18v22l-24-22H64z" fill={C.safran} />
+      <path d="M84 66h68M84 88h44" stroke={C.mocha} strokeWidth="9" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/** Un téléphone qui sonne. */
+export function Telephone({ className = "w-24 shrink-0" }: Props) {
+  return (
+    <svg viewBox="0 0 180 150" className={className} aria-hidden focusable={false}>
+      <rect x="58" y="6" width="64" height="138" rx="12" fill={C.brique} />
+      <rect x="66" y="20" width="48" height="104" rx="4" fill={C.clair} />
+      <circle cx="90" cy="56" r="13" fill={C.mocha} />
+      <path d="M68 100c0-18 10-24 22-24s22 6 22 24z" fill={C.mocha} />
+      <path
+        d="M40 46c-10 16-10 40 0 56M20 32c-18 26-18 60 0 86M140 46c10 16 10 40 0 56M160 32c18 26 18 60 0 86"
+        fill="none"
+        stroke={C.safran}
+        strokeWidth="8"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+/** Une loupe sur une vitrine. */
+export function Loupe({ className = "w-24 shrink-0" }: Props) {
+  return (
+    <svg viewBox="0 0 160 160" className={className} aria-hidden focusable={false}>
+      <path d="M100 100l44 44" stroke={C.briqueFonce} strokeWidth="18" strokeLinecap="round" />
+      <circle cx="68" cy="68" r="52" fill={C.clair} stroke={C.brique} strokeWidth="14" />
+      <path d="M42 62h52v34H42z" fill={C.mocha} />
+      <path d="M38 46h60l4 18H34z" fill={C.safran} />
+      <path d="M60 72h18v24H60z" fill={C.jaune} />
+    </svg>
+  );
+}
+
+/** La cible de « Versé ». */
+export function Cible({ className = "w-24 shrink-0" }: Props) {
+  return (
+    <svg viewBox="0 0 120 120" className={className} aria-hidden focusable={false}>
+      <circle cx="60" cy="60" r="56" fill="none" stroke={C.safran} strokeWidth="8" />
+      <circle cx="60" cy="60" r="36" fill="none" stroke={C.vertClair} strokeWidth="10" />
+      <circle cx="60" cy="60" r="14" fill={C.safran} />
+    </svg>
+  );
+}
+
+/** Une porte et sa clé (accès). */
+export function Porte({ className = "w-28 shrink-0" }: Props) {
+  return (
+    <svg {...cadre("0 0 120 120", className)}>
+      <circle cx="18" cy="34" r="9" fill={C.corail} />
+      <path d="M32 108V36c0-30 46-30 46 0v72z" fill={C.safran} />
+      <path d="M40 108V38c0-22 30-22 30 0v70z" fill={C.briqueFonce} />
+      <circle cx="62" cy="72" r="4" fill={C.jaune} />
+      <circle cx="98" cy="54" r="10" fill="none" stroke={C.jaune} strokeWidth="6" />
+      <path d="M98 64v34h10M98 84h8" fill="none" stroke={C.jaune} strokeWidth="6" />
+      <path d="M12 108h90" stroke={C.clair} strokeWidth="4" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/** Un cadenas (page pas encore ouverte). */
+export function Cadenas({ className = "w-24 shrink-0" }: Props) {
+  return (
+    <svg {...cadre("0 0 100 120", className)}>
+      <path d="M28 54V34c0-30 44-30 44 0v20" fill="none" stroke={C.safran} strokeWidth="12" />
+      <rect x="10" y="52" width="80" height="62" rx="12" fill={C.safran} />
+      <circle cx="50" cy="76" r="9" fill={C.mocha} />
+      <path d="M46 80h8v18h-8z" fill={C.mocha} />
+    </svg>
+  );
+}
+
+/** Un bouclier coché (réponse reçue, signature). */
+export function Bouclier({ className = "w-28 shrink-0" }: Props) {
+  return (
+    <svg {...cadre("0 0 140 120", className)}>
+      <path d="M10 46l10-8M22 80l-12 6M28 24l4 10" stroke={C.corail} strokeWidth="6" />
+      <path d="M84 8l44 16v36c0 30-22 46-44 54-22-8-44-24-44-54V24z" fill={C.safran} />
+      <path d="M64 60l15 15 28-30" fill="none" stroke={C.mocha} strokeWidth="11" />
+    </svg>
+  );
+}
+
+/** Une boîte (souci technique). */
+export function Boite({ className = "w-24 shrink-0" }: Props) {
+  return (
+    <svg {...cadre("0 0 120 100", className)}>
+      <path d="M60 8l52 22-52 22L8 30z" fill={C.jaune} />
+      <path d="M8 30l52 22v42L8 72z" fill={C.safran} />
+      <path d="M112 30L60 52v42l52-22z" fill={C.brique} />
+    </svg>
+  );
+}
+
+/** Un combiné (option d'appel). */
+export function Combine({ className = "w-24 shrink-0" }: Props) {
+  return (
+    <svg {...cadre("0 0 110 110", className)}>
+      <path
+        d="M24 10c6-4 12-2 15 4l8 17c2 5 1 9-3 12l-7 5c5 12 14 21 26 26l5-7c3-4 7-5 12-3l17 8c6 3 8 9 4 15l-6 9c-4 6-11 8-19 6C40 92 18 70 10 35c-2-8 0-15 6-19z"
+        fill={C.safran}
+      />
+      <path
+        d="M62 14c18 2 32 16 34 34M62 30c10 1 17 8 18 18"
+        fill="none"
+        stroke={C.corail}
+        strokeWidth="7"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}

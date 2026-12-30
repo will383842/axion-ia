@@ -124,6 +124,14 @@ export function dateInformesDepuis(): Date | null {
   return lireDateAvecFuseau(process.env.CRM_RESEAU_INFORMES_DEPUIS);
 }
 
+/**
+ * Le tableau « Apporteurs au CRM » de la console (lecture seule, site seul). FERMÉ par défaut ;
+ * indépendant des réglages d'envoi : il sert aussi de comptage avant l'allumage.
+ */
+export function isCrmReseauEtapesConsoleEnabled(): boolean {
+  return process.env.CRM_RESEAU_ETAPES_CONSOLE_ENABLED === "true";
+}
+
 /** Ce que dit l'écran d'état des étapes ; `null` si le canal réseau est éteint. */
 export function etatEtapesReseau(): string | null {
   if (!isCrmSyncReseauEnabled()) return null;

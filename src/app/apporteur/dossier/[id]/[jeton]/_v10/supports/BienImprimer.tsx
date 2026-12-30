@@ -13,19 +13,25 @@ const LIEN =
 export function BienImprimer({
   ctx,
   fiches,
-  afficheJourneeIa = false,
+  flyers = [],
 }: {
   ctx: ContexteEspace;
   fiches: readonly SupportCatalogue[];
-  afficheJourneeIa?: boolean;
+  flyers?: readonly { cle: string; titre: string }[];
 }): React.JSX.Element {
   const [chezMoi, ...autresConseils] = T.imprimer.conseils;
-  const pourImprimeur = fiches.flatMap((f) => {
-    const lien = f.sorties.includes("imprimeur")
-      ? lienDocument(ctx, `/supports/fiche/${f.cle}/pdf`)
-      : null;
-    return lien ? [{ cle: f.cle, titre: f.titre, lien }] : [];
-  });
+  const pourImprimeur = [
+    ...fiches.flatMap((f) => {
+      const lien = f.sorties.includes("imprimeur")
+        ? lienDocument(ctx, `/supports/fiche/${f.cle}/pdf`)
+        : null;
+      return lien ? [{ cle: f.cle, titre: f.titre, lien }] : [];
+    }),
+    ...flyers.flatMap((f) => {
+      const lien = lienDocument(ctx, `/supports/flyer/${f.cle}/pdf`);
+      return lien ? [{ cle: `flyer-${f.cle}`, titre: f.titre, lien }] : [];
+    }),
+  ];
   return (
     <section id="bien-imprimer" aria-label={T.imprimer.titre} className="sb-ancre mt-8">
       <EnTeteSection titre={T.imprimer.titre} />
@@ -48,7 +54,7 @@ export function BienImprimer({
               >
                 {i + 1}
               </span>
-              <span>{i === 0 && afficheJourneeIa ? `${e} ${T.imprimeur.journeeIa}` : e}</span>
+              <span>{e}</span>
             </li>
           ))}
         </ol>

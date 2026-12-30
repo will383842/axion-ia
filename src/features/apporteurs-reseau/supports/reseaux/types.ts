@@ -146,6 +146,8 @@ export interface PersonneKit {
   accord: "f" | "m";
   /** `defaut` : kit « sans page », aux couleurs par défaut du site (aucune palette de fiche). */
   palette: PaletteFiche | "defaut";
+  /** Couleurs choisies pour les images (`couleurs.ts`) ; absentes : celles de `palette`. Aucun mot n'en dépend. */
+  couleurs?: PaletteFiche | "defaut";
   /** « à Lyon » ou « dans le Rhône » (`lieuApres`), ou null. */
   lieu: string | null;
   /** Ville ou nom du département, nu, pour les visuels (« Lyon », « Rhône »), ou null. */

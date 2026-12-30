@@ -16,6 +16,12 @@ const alertMock = vi.fn();
 
 vi.mock("../../config-store", () => ({
   persistContentGenConfig: (...args: unknown[]) => persistMock(...args),
+  poserArretSiAucun: async (value: unknown, updatedBy: string) => {
+    const vu = (await readDirectMock("kill_switch")) as { active?: boolean };
+    if (vu.active) return false;
+    await persistMock("kill_switch", value, updatedBy);
+    return true;
+  },
   readContentGenConfigDirect: (...args: unknown[]) => readDirectMock(...args),
 }));
 

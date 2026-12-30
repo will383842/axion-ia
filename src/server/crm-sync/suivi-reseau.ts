@@ -36,7 +36,8 @@ export type EtatSuivi =
   | { etat: "refuse"; refuseLe: Date }
   | { etat: "ignore"; ignoreLe: Date }
   | { etat: "dernier_essai_echoue"; dernierSuccesLe: Date; dernierEssaiLe: Date }
-  | { etat: "synchronise"; acquitteLe: Date };
+  /** `etape` (le mot) : posée par la fiche quand le CRM l'a reçue telle qu'elle est aujourd'hui. */
+  | { etat: "synchronise"; acquitteLe: Date; etape?: string };
 
 export type SuiviReseau = EtatSuivi | { etat: "non_disponible" };
 

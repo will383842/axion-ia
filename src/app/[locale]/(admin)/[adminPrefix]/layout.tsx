@@ -20,6 +20,7 @@
 //   - Mount AdminSessionExpiryWarning (mitigation §3.6 — heartbeat 5min).
 // V1 visuel intact ; les ajouts sont passifs jusqu'à la PR 5/6.
 
+import { challengesPrimesActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-primes";
 import { challengesPaliersActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-paliers";
 import { LIBELLE_ROLE } from "@/server/auth/garde-page";
 import type { RoleAdmin } from "@/server/auth/habilitations";
@@ -43,7 +44,9 @@ import { ID_BANNIERE_CONSENTEMENT } from "@/lib/analytics/surface-console";
 import localFont from "next/font/local";
 import { redirect, notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
-import { auth, signOut } from "@/auth";
+import { auth, authActivation, signOut } from "@/auth";
+import { headers } from "next/headers";
+import { destinationSansSession } from "@/lib/garde-console-sans-session";
 import type { Locale } from "@/i18n/routing";
 import {
   AdminSessionExpiryWarning,
@@ -55,6 +58,8 @@ import {
 import type { AdminNotificationItem } from "@/components/admin/ui";
 import { unstable_cache } from "next/cache";
 import { peutVoirLesAppels, masqueLesCandidats } from "@/features/admin-calendly/acces";
+import { peutVoirEmailsNonRanges } from "@/features/emails-non-ranges/acces";
+import { compterEmailsNonRanges } from "@/features/emails-non-ranges/lecture";
 import { entreesApporteursV10 } from "@/features/apporteurs-reseau/design-v10/entrees-console-v10";
 import { buildAdminNav, type AdminNavItem } from "@/lib/admin-nav";
 import { AdminCommandPalette } from "./AdminCommandPalette";
@@ -251,6 +256,7 @@ function buildNav(
   entreesFormateurs: { missions: boolean } = { missions: false },
   virementsAFaire = false,
   apporteursV10?: ReturnType<typeof entreesApporteursV10>,
+  emailsNonRanges = false,
 ): NavItem[] {
   // Délègue à la SSOT (src/lib/admin-nav.ts) pour éviter le drift avec
   // AdminCommandPalette qui consomme la même source. Copie mutable (la SSOT
@@ -269,6 +275,7 @@ function buildNav(
       virementsAFaire,
       // Lot DS-20 : `undefined` tant que la console V10 est éteinte = la barre d'avant.
       apporteursV10,
+      emailsNonRanges,
     }),
   ];
 }
@@ -353,6 +360,21 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
     );
   }
 
+  // Sans session utilisable : le proxy ne relit pas le compte, on tranche ici.
+  if (!session?.user) {
+    let chemin: string | null = null;
+    try {
+      chemin = (await headers()).get("x-pathname");
+    } catch {
+      chemin = null; // hors d'une requête
+    }
+    if (chemin !== null) {
+      const restreinte = Boolean((await authActivation())?.user);
+      const destination = destinationSansSession(chemin, `/fr/${expectedPrefix}`, restreinte);
+      if (destination) redirect(destination);
+    }
+  }
+
   const showSidebar = Boolean(session?.user);
   // Lot L0h — groupe « Formateurs freelance », interrupteur `formateurs.menu_freelance`.
   // Lot L8 — entrée « Dossiers et contrats », interrupteur `formateurs.dossiers_contrats`.
@@ -372,6 +394,8 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
     rubriqueOuverte: peutOuvrirRubriqueApporteurs(roleSession),
     trameOuverte: peutVoirLesAppels(roleSession),
   };
+  // « E-mails non rangés » : la barre et ⌘K ne montrent pas un écran que le rôle ne peut pas ouvrir.
+  const emailsNonRanges = peutVoirEmailsNonRanges(roleSession);
   const nav: NavItem[] = buildNav(
     adminPrefix,
     formateursFreelance,
@@ -379,6 +403,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
     { missions: missionsConsole },
     virementsAFaire,
     apporteursV10,
+    emailsNonRanges,
   );
   const adminBase = `/fr/${adminPrefix}`;
 
@@ -414,6 +439,8 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
   let collaborateursAValider = 0;
   // Pastille « Demandes reçues » : à rappeler maintenant (calculée à la lecture, fail-soft → 0).
   let demandesARappeler = { maintenant: 0, nonRecontactes: 0 };
+  // Pastille « E-mails non rangés » : comptée selon le rôle ; table absente ou panne → 0.
+  let emailsNonRangesCount = 0;
 
   if (showSidebar) {
     // Fetch failedJobsCount + DB-stored anomaly alerts in parallel.
@@ -438,6 +465,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
       avisNavCounts,
       collaborateursNavAValider,
       demandesNavARappeler,
+      emailsNonRangesNav,
       contenusARelire,
     ] = await Promise.all([
       getFailedJobsCount().catch(() => 0),
@@ -460,6 +488,9 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
         ? APPORTEURS_NAV_VIDES
         : compterApporteursNav(new Date(), {
             contrats: peutAgirSurLesApporteurs(roleSession),
+            ...(challengesPrimesActifs() && peutEngager(roleSession, "valider_prime")
+              ? { primes: true }
+              : {}),
             ...(challengesPaliersActifs() && peutEngager(roleSession, "valider_prime")
               ? { origines: true }
               : {}),
@@ -474,6 +505,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
       compterAvisAValider().catch(() => AVIS_A_VALIDER_VIDES),
       compterCollaborateursAValider().catch(() => 0),
       compterDemandesNav(new Date()).catch(() => ({ maintenant: 0, nonRecontactes: 0 })),
+      compterEmailsNonRanges(roleSession),
       compterMenu()
         .then((c) => c.aRelire)
         .catch(() => 0),
@@ -491,6 +523,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
     avisCounts = avisNavCounts;
     collaborateursAValider = collaborateursNavAValider;
     demandesARappeler = demandesNavARappeler;
+    emailsNonRangesCount = emailsNonRangesNav;
     contenusARelireCount = contenusARelire;
 
     // Build notification items from DB anomaly alerts.
@@ -633,6 +666,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
               adminPrefix={adminPrefix}
               // Lot IMP-17 : « À traiter » dans ⌘K, comme dans le rail (undefined si V10 éteinte).
               apporteursV10={apporteursV10}
+              emailsNonRanges={emailsNonRanges}
             />
           }
           notifications={
@@ -661,6 +695,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
             avisCounts={avisCounts}
             collaborateursCounts={{ aValider: collaborateursAValider }}
             demandesCounts={demandesARappeler}
+            emailsNonRangesCount={emailsNonRangesCount}
             userEmail={session.user.email ?? null}
             roleLibelle={libelleDeRole(roleSession)}
             accountHref={adminBase}

@@ -8,10 +8,12 @@ import {
 } from "@/features/apporteurs-reseau/supports/kit-reseaux-textes";
 import type { KitPersonne } from "@/features/apporteurs-reseau/supports/reseaux";
 
+import { CHOIX_COULEURS } from "@/features/apporteurs-reseau/supports/reseaux/couleurs";
 import { visuelExigePhoto } from "@/features/apporteurs-reseau/supports/kit-reseaux-photo";
 import { dimensionsApercu } from "@/features/apporteurs-reseau/supports/miniatures";
 
 import { CadreApercu } from "../_vues/CadreApercu";
+import { T_UNIFIES } from "../outils/textes-unifies";
 import { lienApercuKit, lienOnglet, type ContexteEspace } from "../_vues/contexte";
 import { reseauxMontres, VisuelsReseaux, visuelsPrincipaux } from "../_vues/VisuelsReseaux";
 import { Bloc, type Fond } from "./blocs/Bloc";
@@ -83,6 +85,8 @@ export interface PropsVueKitReseauxV10 {
   readonly raison?: keyof typeof T.pasDeKit | undefined;
   readonly reseauDemande?: string | undefined;
   readonly sansPage?: { readonly refus: boolean; readonly photo?: boolean } | undefined;
+  /** Présent seulement quand le choix des couleurs est ouvert (seul moteur allumé). */
+  readonly choixCouleurs?: { readonly actif: string | null } | undefined;
 }
 
 export function VueKitReseauxV10({
@@ -91,13 +95,35 @@ export function VueKitReseauxV10({
   raison = "indisponible",
   reseauDemande,
   sansPage,
+  choixCouleurs,
 }: PropsVueKitReseauxV10): React.JSX.Element {
   const reseaux = kit ? reseauxMontres(kit) : [];
   const choisi = reseaux.find((r) => r.cle === reseauDemande) ?? null;
   const base = lienOnglet(ctx, "/supports/kit-reseaux");
+  const couleurs = choixCouleurs?.actif ?? null;
+  const suite = couleurs ? `&couleurs=${couleurs}` : "";
   return (
     <>
       <p className="mt-3 text-[18px] leading-relaxed">{insecable(T.intro)}</p>
+
+      {choixCouleurs && kit ? (
+        <div className="bg-paper border-border mt-4 rounded-2xl border p-4" data-choix-couleurs="">
+          <p className="text-[18px] font-bold">{T_UNIFIES.couleurs}</p>
+          <ul className="mt-2 flex flex-wrap gap-2">
+            {CHOIX_COULEURS.map((c) => (
+              <li key={c.cle}>
+                <a
+                  href={`${base}?${new URLSearchParams({ ...(choisi ? { reseau: choisi.cle } : {}), couleurs: c.cle })}`}
+                  aria-current={couleurs === c.cle ? "true" : undefined}
+                  className={`${TUILE} ${couleurs === c.cle ? "!bg-mocha !text-mocha-fg" : ""}`}
+                >
+                  {c.nom}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
 
       {kit && sansPage ? (
         <Bloc fond="peche" className="mt-4">
@@ -136,7 +162,7 @@ export function VueKitReseauxV10({
           <VisuelsReseaux ctx={ctx} kit={{ ...kit, reseaux: [choisi] }} tous afficher={insecable} />
           <EcranReseauKitV10 reseau={choisi} kit={kit} afficher={insecable} />
           <p className="mt-6">
-            <a href={base} className={TUILE}>
+            <a href={couleurs ? `${base}?couleurs=${couleurs}` : base} className={TUILE}>
               {TEXTES_SUPPORTS.tousMesReseaux}
             </a>
           </p>
@@ -149,7 +175,7 @@ export function VueKitReseauxV10({
               <li key={r.cle} className="flex min-w-0">
                 <Bloc
                   fond={FONDS[r.cle] ?? "blanc"}
-                  href={`${base}?reseau=${r.cle}`}
+                  href={`${base}?reseau=${r.cle}${suite}`}
                   className="min-h-[120px] w-full"
                 >
                   <span className="text-[24px] font-extrabold">{r.nom}</span>

@@ -58,6 +58,7 @@ import {
   type RoleChaine,
   type SourceLue,
 } from "../roles/commun";
+import { HOTES_PDF_LOURDS } from "../roles/adresses-pdf";
 import { schemaZodDe, type SchemaJson } from "../roles/schema-json";
 import { cleUrl, normaliserEnums, retirerSourcesNonRenvoyees } from "../roles/sortie-structuree";
 
@@ -282,7 +283,10 @@ function enOutils(requete: RequeteModele): Array<Record<string, unknown>> {
       type: OUTIL_LECTURE_CHAINE,
       name: "web_fetch",
       max_uses: Math.max(1, requete.maxLectures ?? 1),
+      // Borne le texte seulement, PAS les PDF (doc « Content limits »).
       max_content_tokens: JETONS_PAR_LECTURE_CHAINE,
+      // Aucun `allowed_domains` ici : l'API refuse les deux ensemble.
+      blocked_domains: [...HOTES_PDF_LOURDS],
       // Sans cela, les lectures passent par l'exécution de code (filtrage dynamique) : elles ne
       // reviennent pas en blocs directs et le code ne voit aucun texte de page.
       allowed_callers: ["direct"],
