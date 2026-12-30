@@ -34,8 +34,7 @@ export const TEXTES_KIT = {
       {
         titre: "Première rencontre",
         cles: ["carte", "depliant"],
-        phrase:
-          "Je présente Axion-IA.com, en indépendant. Gardez ce document, mon numéro est au dos.",
+        phrase: "Je vous présente Axion-IA.com. Gardez ce document, mon numéro est au dos.",
       },
       {
         titre: "La Journée IA l’intéresse",

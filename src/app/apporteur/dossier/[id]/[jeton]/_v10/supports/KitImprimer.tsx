@@ -129,13 +129,13 @@ export function KitImprimer({
 
       <Bloc fond="safran">
         <div className="flex flex-col items-center gap-5 min-[900px]:flex-row">
-          <div aria-hidden="true" className="flex w-full max-w-md items-center justify-center">
+          <div aria-hidden="true" className="flex w-full max-w-md items-center justify-center px-2">
             {CLES_KIT.map((cle, i) => (
               <Vignette
                 key={cle}
                 cle={cle}
                 flyers={flyers}
-                className={`w-[26%] ${i ? "-ml-[5%]" : ""} ${i % 2 ? "rotate-3" : "-rotate-3"}`}
+                className={`w-[23%] ${i ? "-ml-[5%]" : ""} ${i % 2 ? "rotate-3" : "-rotate-3"}`}
               />
             ))}
           </div>
