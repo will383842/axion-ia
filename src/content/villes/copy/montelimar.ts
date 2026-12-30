@@ -226,7 +226,7 @@ export const MONTELIMAR_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Montélimar et dans le sud-drômois ?",
-      a: "Oui, Axion-IA.com intervient à Montélimar et dans les communes voisines (Ancône, Châteauneuf-du-Rhône, Sauzet, Savasse, Allan, Le Teil, Rochemaure). Nous nous déplaçons chez vous, partout en France.",
+      a: "Oui, Axion-IA.com intervient à Montélimar et dans les communes voisines (Ancône, Châteauneuf-du-Rhône, Sauzet, Savasse, Allan, Le Teil, Rochemaure). Nous nous déplaçons dans votre entreprise, partout en France.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour une TPE nougatière à Montélimar ?",

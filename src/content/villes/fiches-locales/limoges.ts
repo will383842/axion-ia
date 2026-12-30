@@ -130,7 +130,7 @@ export const FICHE_LIMOGES: FicheLocale = {
     tissu:
       "Limoges pèse 4 205 employeurs du secteur privé, soit 52 088 salariés à la fin de 2025 d’après l’Urssaf. Le commerce domine avec 924 établissements, devant le pôle scientifique et technique (805), les autres services (506) et l’hébergement-restauration (447). Le pôle santé-enseignement du privé réunit 420 établissements et 9 231 salariés, un niveau comparable à celui du commerce (8 756). Côté industrie, 76 établissements agroalimentaires et 4 établissements de matériels de transport, ces derniers employant 983 salariés.",
     ecosysteme:
-      "Limoges s’appuie sur l’Université de Limoges, qui regroupe facultés, écoles et instituts, dont l’ENSIL-ENSCI, une école publique et transdisciplinaire d’ingénierie. ESTER Technopole se présente comme un écosystème au service des entreprises et de l’innovation, et son site affiche le logo de Limoges Métropole. Ces trois repères sont tirés de leurs pages officielles, à la date de consultation ; aucun accord ne nous lie à eux.",
+      "Limoges s’appuie sur l’Université de Limoges, qui regroupe facultés, écoles et instituts, dont l’ENSIL-ENSCI, une école publique et transdisciplinaire d’ingénierie. ESTER Technopole se présente comme un écosystème au service des entreprises et de l’innovation, et son site affiche le logo de Limoges Métropole. Université et technopole : deux repères limousins bien distincts.",
     zone: "Limoges Métropole compte 207 707 habitants dans ses 20 communes, parmi lesquels Aureil, Chaptelat, Eyjeaux, Le Palais-sur-Vienne, Panazol, Saint-Gence et Verneuil-sur-Vienne. La journée se tient dans vos locaux, au centre de Limoges ou dans une commune voisine, puisque nous ne disposons d’aucune adresse en Limousin. Une entreprise de zone d’activités et un cabinet de centre-ville suivent la même trame, adaptée à leurs dossiers.",
   },
   faqLocale: [
@@ -143,8 +143,8 @@ export const FICHE_LIMOGES: FicheLocale = {
       a: "Oui, nous couvrons les 20 communes de Limoges Métropole, d’Aureil à Verneuil-sur-Vienne. Aucune adresse limousine n’est à rejoindre : c’est l’équipe qui vient jusqu’à vos bureaux ou votre atelier. Le entretien préalable gratuit arrête le lieu, la date et la liste des participants.",
     },
     {
-      q: "Qu’est-ce qui est cité comme repères publics à Limoges ?",
-      a: "L’Université de Limoges, l’ENSIL-ENSCI, école publique d’ingénierie, et ESTER Technopole, qui se décrit comme un écosystème d’innovation. Ces formules viennent de leurs sites officiels. Nous ne touchons rien d’eux et ne les recommandons pas : leurs liens sont en bas de page, pour que vous lisiez vous-même leurs offres.",
+      q: "Quels sont les repères publics à Limoges ?",
+      a: "L’Université de Limoges, l’ENSIL-ENSCI, école publique d’ingénierie, et ESTER Technopole, qui se décrit comme un écosystème d’innovation. Si leurs offres vous intéressent, adressez-vous directement à eux : la Journée IA, de son côté, s’appuie sur les tâches, les documents et les outils de votre entreprise.",
     },
   ],
   identite: {

@@ -10,11 +10,12 @@ import { AdminBadge } from "@/components/admin/ui/AdminBadge";
 import { AdminButton } from "@/components/admin/ui/AdminButton";
 import { BadgeEmailDevis } from "@/components/admin/qualiopi/BadgeEmailDevis";
 import { PastilleAContresigner } from "@/components/admin/qualiopi/PastilleAContresigner";
-import { dayKeyInParis } from "@/lib/calendar-grid";
 import { htEtTtc } from "./montants";
 import {
   dateCourte,
+  echeanceDepassee,
   estFactureOuverte,
+  statutAffiche,
   encaisseCents,
   factureEteinteParAvoir,
   resteDuNetCents,
@@ -134,10 +135,10 @@ export function CartesFactures({
         // Le statut stocké reste « en_retard » ; l'affichage ne le réclame plus.
         const plusEnRetard = !estAvoir && f.statut === "en_retard" && !aReclamer;
         const tropPercu = !estAvoir && estFactureOuverte(f.statut) && reste < 0;
-        const echeanceDepassee =
-          f.echeanceAt !== null && dayKeyInParis(f.echeanceAt) < dayKeyInParis(new Date());
+        const enRetardParDate = echeanceDepassee(f.echeanceAt, new Date());
+        const statut = estAvoir ? f.statut : statutAffiche(f, new Date());
         const avant = f.echeanceAt
-          ? `${echeanceDepassee ? ", en retard depuis le" : " avant le"} ${dateCourte(f.echeanceAt)}`
+          ? `${enRetardParDate ? ", en retard depuis le" : " avant le"} ${dateCourte(f.echeanceAt)}`
           : "";
         // Sans TTC en base, le chiffre est reconstitué (HT + TVA) : on le signale à côté du montant.
         const somme = (c: number): string =>
@@ -162,7 +163,7 @@ export function CartesFactures({
                   </AdminBadge>
                 )
               ) : (
-                <Statut map={statuts} statut={f.statut} />
+                <Statut map={statuts} statut={statut} />
               )}
             </div>
             <p className="mt-[var(--space-admin-2)] font-semibold tabular-nums">
@@ -188,7 +189,7 @@ export function CartesFactures({
                 Trop-perçu : {somme(-reste)}.
               </p>
             ) : null}
-            {ouverteDue && (partiel !== null || f.statut === "en_retard") ? (
+            {ouverteDue && (partiel !== null || statut === "en_retard") ? (
               <div className="mt-[var(--space-admin-3)]">
                 <AdminButton
                   href={`${qBase}/facturation/${f.id}`}

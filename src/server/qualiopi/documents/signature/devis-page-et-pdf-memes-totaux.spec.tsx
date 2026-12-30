@@ -6,7 +6,7 @@
  * rendu par le gabarit (`DevisPdf`). Toute divergence future rougit ici.
  */
 
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import React from "react";
 
 const findFirst = vi.hoisted(() => vi.fn());
@@ -21,6 +21,12 @@ import { registerPdfTestFontsFallback } from "../register-pdf-test-fonts";
 
 beforeAll(() => {
   registerPdfTestFontsFallback();
+  // Horloge figée avant la validité du jeu d'essai (31/12/2026).
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-11-10T10:00:00Z"));
+});
+afterAll(() => {
+  vi.useRealTimers();
 });
 
 beforeEach(() => {

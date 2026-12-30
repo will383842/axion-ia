@@ -12,8 +12,9 @@ import { lireRibDemande } from "@/features/apporteurs-reseau/requetes-changement
 import { prisma } from "@/lib/prisma";
 import { refuserSiHorsConsole } from "@/server/auth/garde-route-console";
 import { analyserOctets } from "@/server/careers/clamav";
+import { refusControle } from "@/server/careers/refus-ouverture";
 import { journaliser } from "@/server/journal/journaliser";
-import { MESSAGE_TROP_GROS, noterVerdict } from "@/server/securite/fichiers-a-controler";
+import { noterVerdict } from "@/server/securite/fichiers-a-controler";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -45,14 +46,7 @@ export async function GET(
   if (!rib || !rib.apporteurId) return refus(404, "RIB introuvable.");
   const verdict = await analyserOctets(rib.octets, 30_000, "RIB, à l'ouverture");
   const suite = await noterVerdict("ApporteurChangementIbanRib", demandeId.toLowerCase(), verdict);
-  if (suite === "infecte") return refus(409, "L'antivirus a trouvé un risque dans ce fichier.");
-  if (suite === "trop_gros") return refus(409, MESSAGE_TROP_GROS);
-  if (suite === "muet") {
-    return refus(
-      503,
-      "La vérification antivirus est momentanément indisponible. Réessayez dans quelques minutes.",
-    );
-  }
+  if (suite !== "ok") return refusControle(suite);
   // L'ouverture est tracée : qui, quand, quelle demande. Jamais l'IBAN.
   await journaliser(prisma, {
     action: "apporteur.changement_iban.rib_ouvert",
