@@ -1,0 +1,37 @@
+/*
+ * Console au téléphone et sur tablette : la page ne glisse jamais de côté (Y22, défaut G5).
+ *
+ * Importée par `AdminTopbar` (donc sur tous les écrans de la console connectée).
+ * Règles hors couche, comme `admin.css` : elles l'emportent sur les utilitaires.
+ * Au-delà de 1023 px, rien ne change.
+ */
+@media (max-width: 1023px) {
+  /* Un tableau large défile seul, dans son propre cadre. `position: relative` retient aussi
+     les textes `sr-only` (absolus), qui sinon s'échappent du cadre et élargissent la page. */
+  .admin-main .overflow-x-auto,
+  .admin-main .admin-table-wrapper,
+  .admin-main :is(div, section):has(> table) {
+    position: relative;
+    overflow-x: auto;
+  }
+
+  /* Les rangées d'actions passent à la ligne. */
+  .admin-main .admin-page-header .flex:not(.flex-col),
+  .admin-main .flex.justify-between,
+  .admin-main .flex.justify-between > .flex:not(.flex-col),
+  .admin-main .admin-infra-card-head,
+  .admin-main .admin-alert {
+    flex-wrap: wrap;
+  }
+
+  /* Une colonne de fiche (libellé, valeur) rétrécit avec l'écran. */
+  .admin-main dl.grid > dd {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* Un champ ou une liste ne dépasse jamais son cadre. */
+  .admin-main :is(select, input, textarea) {
+    max-width: 100%;
+  }
+}

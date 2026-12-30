@@ -78,6 +78,12 @@ export function MissionReponseForm({
         return;
       }
       setEtat({ phase: "fait", statut: reponse });
+      // Refus depuis l'espace connecté : la fiche de la session n'est plus lisible, la
+      // recharger donnerait « page introuvable ». Le lien par jeton, lui, se relit.
+      if (reponse === "refusee" && "missionId" in cible) {
+        router.replace("/fr/espace-formateur/mission-refusee");
+        return;
+      }
       router.refresh();
     });
   }
