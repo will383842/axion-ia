@@ -104,7 +104,7 @@
   display: grid;
   gap: 32px;
 }
-/* À qui la page parle : la première chose lue, juste au-dessus du titre. */
+/* À qui la page parle, juste au-dessus du titre (au téléphone : après la scène, dans le premier écran). */
 .p27 .aa .aa-pour {
   padding: 8px 16px;
   border-radius: 20px;
@@ -114,10 +114,16 @@
   font-weight: 600;
   line-height: 1.35;
 }
+.p27 .aa--comparatif .aa-pour {
+  background: var(--color-terracotta-deep);
+}
 .p27 .aa .aa-pour b {
   color: var(--color-pep-safran);
   font-weight: 800;
   white-space: nowrap;
+}
+.p27 .aa--comparatif .aa-pour b {
+  color: var(--color-paper);
 }
 .p27 .aa .aa-past {
   display: flex;

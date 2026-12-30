@@ -76,7 +76,7 @@
           [
             "Immatriculation demandée",
             "Un SIREN actif, avec l'apport d'affaires déclaré",
-            "Une déclaration qui vaut pour la vente à domicile, pas pour l'apport d'affaires"
+            "Inscription à un registre seulement après trois années de suite au-dessus d'un seuil de revenus"
           ]
         ]
       }
@@ -109,9 +109,9 @@
           }
         ],
         "paragraphes": [
-          "Non, un SIRET obtenu pour la seule vente à domicile ne suffit pas. La loi réserve ce statut à la vente à des consommateurs. Présenter une entreprise à Axion-IA.com est une autre activité.",
-          "Vous pouvez faire les deux : déclarez d'abord l'apport d'affaires au guichet des formalités des entreprises, par exemple en micro-entreprise, puis signez le contrat.",
-          "Votre numéro SIREN peut rester le même : c'est l'activité déclarée qui compte. Information générale, pas un conseil."
+          "Non, un SIRET obtenu pour la seule vente à domicile ne suffit pas. Ce statut vise la vente à des consommateurs, pour une entreprise de vente directe. Présenter une entreprise à Axion-IA.com est une autre activité.",
+          "Vous pouvez faire les deux. Déjà un SIREN ? Ajoutez l'apport d'affaires à votre entreprise, au guichet des formalités des entreprises. Sinon, déclarez cette activité, par exemple en micro-entreprise. Puis signez le contrat.",
+          "En entreprise individuelle, votre numéro SIREN reste le même : c'est l'activité déclarée qui compte. Information générale, pas un conseil."
         ],
         "dessin": "contrat"
       }
@@ -134,6 +134,11 @@
             "nom": "Devenir vendeur à domicile indépendant",
             "adresse": "https://entreprendre.service-public.gouv.fr/vosdroits/F23962",
             "texte": "La fiche publique sur cette activité."
+          },
+          {
+            "nom": "Le numéro SIREN",
+            "adresse": "https://entreprendre.service-public.gouv.fr/vosdroits/F32135",
+            "texte": "À quoi il sert, et quand il reste le même."
           }
         ]
       }
@@ -413,7 +418,13 @@
     {
       "phrase": "Un consommateur, chez lui ou à son travail",
       "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F23962",
-      "luLe": "2026-12-27",
+      "luLe": "2026-12-30",
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+    },
+    {
+      "phrase": "En entreprise individuelle, votre numéro SIREN reste le même",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F32135",
+      "luLe": "2026-12-30",
       "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     }
   ],
