@@ -12,6 +12,7 @@ import {
   Compte,
   Nom,
   Numero,
+  NumerosNonCouverts,
   deMois,
   jourLong,
   nomDuMois,
@@ -163,7 +164,8 @@ function Personne({ p, c, principal }: { p: PersonneDuMois; c: Commun; principal
             x.facturesNonCouvertes ? (
               <p key={x.numero} role="alert" className={ALERTE}>
                 Ne pas virer {x.numero} : encaissement non enregistré (n°{" "}
-                {x.facturesNonCouvertes.join(", ")}).
+                <NumerosNonCouverts numeros={x.facturesNonCouvertes} c={c} />
+                ).
               </p>
             ) : (
               <div key={x.numero} className={PLEIN}>
@@ -297,7 +299,8 @@ export function VersementDuMoisDessin({
                     {x.facturesNonCouvertes ? (
                       <p role="alert" className={ALERTE}>
                         Ne pas virer : encaissement non enregistré (n°{" "}
-                        {x.facturesNonCouvertes.join(", ")}).
+                        <NumerosNonCouverts numeros={x.facturesNonCouvertes} c={commun} />
+                        ).
                       </p>
                     ) : (
                       <Geste

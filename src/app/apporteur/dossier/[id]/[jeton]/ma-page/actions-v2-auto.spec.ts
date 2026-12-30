@@ -150,6 +150,14 @@ beforeEach(() => {
   m.photoEspace.mockResolvedValue(null);
 });
 
+describe("langues trop longues", () => {
+  it("le champ est nommé, jamais « un souci de notre côté »", async () => {
+    const u = await destination(preparerMaPageAction(fd({ ...COMPLET, q_langues: longue(50) })));
+    expect(u).toContain("langues");
+    expect(u).not.toMatch(/[=,]erreur/);
+  });
+});
+
 describe("enregistrerBrouillonAutoAction", () => {
   it("rend { ok:true, heure } à l'heure de Paris, sans redirection", async () => {
     vi.useFakeTimers();

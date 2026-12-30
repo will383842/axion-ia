@@ -134,6 +134,15 @@ export function joursOuvresAvant(jour: string, n: number): string {
   return x;
 }
 
+export const PHRASE_ACCORD_POSSIBLE =
+  "Vous préférez ne pas écrire de facture ? Donnez votre accord dans votre espace, page « Mes commissions » : nous l'établissons pour vous.";
+
+/** Le délai que la personne écrit sur SA facture, selon son contrat. */
+export const delaiEcritSurLaFacture = (regle: RegleEcheance | undefined): string =>
+  regle === "dix_du_mois_suivant"
+    ? "Paiement au plus tard le 10 du mois qui suit la réception de la facture"
+    : "Paiement à 30 jours";
+
 const jourLisible = (j: string): string => j.split("-").reverse().join("/");
 
 /**
@@ -153,6 +162,8 @@ export function texteDetail(e: {
   regimeTva: "assujetti" | "franchise_293b" | null;
   /** La règle de SON contrat au jour de l'envoi ; absente : trente jours. */
   regle?: RegleEcheance | undefined;
+  /** La personne peut aussi donner son accord dans son espace, sans écrire de facture. */
+  accordPossible?: boolean | undefined;
   societe: {
     raisonSociale: string;
     adresse: string;
@@ -188,7 +199,9 @@ export function texteDetail(e: {
     "",
     `Le calcul : ${e.nbJournees} Journées IA apportées par vous comptent${periode}.`,
     "",
-    `Votre contrat actuel ne nous permet pas de faire cette facture pour vous. Merci de nous l'envoyer en PDF à ${e.societe.email}. ${delai}`,
+    // Contrat 2.13 : il prévoit la facture par nous ; ici, un autre motif l'empêche (entreprise fermée).
+    `${auDix ? "Cette facture est à établir par vous." : "Votre contrat actuel ne nous permet pas de faire cette facture pour vous."} Merci de nous l'envoyer en PDF à ${e.societe.email}. ${delai}`,
+    ...(e.accordPossible ? ["", PHRASE_ACCORD_POSSIBLE] : []),
     "",
     "À écrire sur votre facture :",
     "- vos nom, adresse et numéro SIREN ;",
@@ -197,8 +210,9 @@ export function texteDetail(e: {
     `- « ${e.complement ? "Complément de prime" : "Prime"} du challenge ${e.titre} », quantité 1, ${montant} HT ;`,
     ...(e.atteintLe ? [`- date de la prestation : ${jourLisible(e.atteintLe)} ;`] : []),
     `- ${tva} ;`,
-    `- « ${auDix ? "Paiement au plus tard le 10 du mois qui suit la réception de la facture" : "Paiement à 30 jours"}. Pas d'escompte pour paiement anticipé. Pénalités de retard : taux de la Banque centrale européenne majoré de dix points. Indemnité forfaitaire pour frais de recouvrement : 40 €. »`,
-    "",
-    "Cette prime reste due même si vous n'avez pas accepté l'avenant à votre contrat.",
+    `- « ${delaiEcritSurLaFacture(e.regle)}. Pas d'escompte pour paiement anticipé. Pénalités de retard : taux de la Banque centrale européenne majoré de dix points. Indemnité forfaitaire pour frais de recouvrement : 40 €. »`,
+    ...(auDix
+      ? []
+      : ["", "Cette prime reste due même si vous n'avez pas accepté l'avenant à votre contrat."]),
   ].join("\n");
 }

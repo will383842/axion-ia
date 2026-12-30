@@ -535,7 +535,16 @@ async function complementsDe(
       },
     }),
   );
-  return lignes.map((l) => ({ ...l, valeur: decryptPii(l.valeur) }));
+  return lignes.map((l) => ({ ...l, valeur: dechiffrerOuDire(l.valeur) }));
+}
+
+/** Une valeur abîmée ne prive pas la personne de toute sa copie : l'export le dit et continue. */
+function dechiffrerOuDire(v: string | null): string | null {
+  try {
+    return decryptPii(v);
+  } catch {
+    return "(illisible)";
+  }
 }
 
 /** Table « présenté par » : absente (fenêtre app/worker) = liste vide. */
