@@ -26,7 +26,11 @@ import {
   Carte,
   Cartouches,
   CHARTE3_COULEURS as C,
+  finDeTableau,
+  HAUTEUR_BLOC_MAX,
+  lignesImprimees,
   mm,
+  nomBandeau,
   PagePiece,
   Tableau,
   TitreSection,
@@ -173,7 +177,8 @@ function Ligne({
  * repousser laisserait la page 1 vide.
  */
 const LIGNES_BLOC_INSECABLE = 6;
-const CARACTERES_PAR_LIGNE_DESIGNATION = 34;
+/** Hauteur (pt) prudente du bas (subrogation, coordonnées bancaires, mentions). */
+const HAUTEUR_BAS = 260;
 
 // ============================================================
 // Composant principal
@@ -193,10 +198,10 @@ export function FacturePdf({ data }: { data: FactureData }): React.ReactElement 
         ? tauxStandard
         : 0;
   const mentionRegimeTva = mentionTva(data.regimeTva);
-  const lignesImprimees = data.lignes.reduce(
-    (n, l) => n + Math.max(1, Math.ceil(l.designation.length / CARACTERES_PAR_LIGNE_DESIGNATION)),
-    0,
-  );
+  const totalLignesImprimees = data.lignes.reduce((n, l) => n + lignesImprimees(l.designation), 0);
+  // Un particulier sous régime assujetti n'a ni mention de TVA ni mentions entre professionnels :
+  // pas de carte au titre seul.
+  const aMentions = Boolean(mentionRegimeTva) || data.client.estPersonnePhysique !== true;
 
   // 🔑 Totaux : UNE seule liste, construite UNE fois. Le Total TTC mis en grand par
   // `CarteTotaux` est la dernière ligne de cette liste — la même valeur, jamais un second calcul.
@@ -228,50 +233,61 @@ export function FacturePdf({ data }: { data: FactureData }): React.ReactElement 
       ) : null}
 
       {/* Règlement (RIB) et conditions de règlement, côte à côte */}
-      <View style={styles.rangee} wrap={false}>
-        {data.rib ? (
-          <>
-            <View style={styles.colonne}>
-              <Carte titre="Coordonnées bancaires" teinte="anis">
+      {data.rib || aMentions ? (
+        <View style={styles.rangee} wrap={false}>
+          {data.rib ? (
+            <>
+              <View style={styles.colonne}>
+                <Carte titre="Coordonnées bancaires" teinte="anis">
+                  <View>
+                    <Ligne label="Titulaire" value={data.rib.titulaire} />
+                    {data.rib.banque ? <Ligne label="Banque" value={data.rib.banque} /> : null}
+                    <Ligne label="IBAN" value={data.rib.iban} dessous />
+                    <Ligne label="BIC" value={data.rib.bic} />
+                    {/* 🔴 La consigne de RÉFÉRENCE, sans laquelle tout rapprochement est une
+                          devinette : rendue DANS le bloc RIB. */}
+                    <Text style={styles.noteRib}>
+                      {/* Espaces insécables : le guillemet ne reste pas seul en fin de ligne. */}
+                      {`Merci de rappeler la référence «\u00a0${data.numero}\u00a0» dans le libellé de votre virement.`}
+                    </Text>
+                  </View>
+                </Carte>
+              </View>
+              {aMentions ? <View style={styles.separateur} /> : null}
+            </>
+          ) : null}
+          {aMentions ? (
+            <View style={styles.colonneMentions}>
+              <Carte titre="Conditions de règlement et mentions légales" teinte="peche">
                 <View>
-                  <Ligne label="Titulaire" value={data.rib.titulaire} />
-                  {data.rib.banque ? <Ligne label="Banque" value={data.rib.banque} /> : null}
-                  <Ligne label="IBAN" value={data.rib.iban} dessous />
-                  <Ligne label="BIC" value={data.rib.bic} />
-                  {/* 🔴 La consigne de RÉFÉRENCE, sans laquelle tout rapprochement est une
-                        devinette : rendue DANS le bloc RIB. */}
-                  <Text style={styles.noteRib}>
-                    {`Merci de rappeler la référence « ${data.numero} » dans le libellé de votre virement.`}
-                  </Text>
+                  {/* Mention de TVA selon le régime (261-4-4° ou 293 B). En régime assujetti : pas de
+                        mention d'exonération, la TVA figure dans les totaux. */}
+                  {mentionRegimeTva ? <Text style={styles.mention}>{mentionRegimeTva}</Text> : null}
+                  {/* 🔴 Les trois mentions ci-dessous relèvent du Code de commerce ENTRE
+                        PROFESSIONNELS (L.441-10, D.441-5, L.441-9) : pour un particulier elles sont
+                        OMISES, pas remplacées. */}
+                  {data.client.estPersonnePhysique === true ? null : (
+                    <>
+                      <Text style={styles.mention}>{LEGAL_MENTIONS.facturePenalitesRetard}</Text>
+                      <Text style={styles.mention}>
+                        {LEGAL_MENTIONS.factureIndemniteRecouvrement}
+                      </Text>
+                      <Text style={styles.mention}>{LEGAL_MENTIONS.factureEscompte}</Text>
+                    </>
+                  )}
                 </View>
               </Carte>
             </View>
-            <View style={styles.separateur} />
-          </>
-        ) : null}
-        <View style={styles.colonneMentions}>
-          <Carte titre="Conditions de règlement et mentions légales" teinte="peche">
-            <View>
-              {/* Mention de TVA selon le régime (261-4-4° ou 293 B). En régime assujetti : pas de
-                    mention d'exonération, la TVA figure dans les totaux. */}
-              {mentionRegimeTva ? <Text style={styles.mention}>{mentionRegimeTva}</Text> : null}
-              {/* 🔴 Les trois mentions ci-dessous relèvent du Code de commerce ENTRE
-                    PROFESSIONNELS (L.441-10, D.441-5, L.441-9) : pour un particulier elles sont
-                    OMISES, pas remplacées. */}
-              {data.client.estPersonnePhysique === true ? null : (
-                <>
-                  <Text style={styles.mention}>{LEGAL_MENTIONS.facturePenalitesRetard}</Text>
-                  <Text style={styles.mention}>{LEGAL_MENTIONS.factureIndemniteRecouvrement}</Text>
-                  <Text style={styles.mention}>{LEGAL_MENTIONS.factureEscompte}</Text>
-                </>
-              )}
-            </View>
-          </Carte>
+          ) : null}
         </View>
-      </View>
+      ) : null}
     </View>
   );
-  const longue = lignesImprimees > LIGNES_BLOC_INSECABLE;
+  const longue = totalLignesImprimees > LIGNES_BLOC_INSECABLE;
+  // Le bas accompagne les totaux d'un long tableau, sauf si le bloc ainsi formé dépassait la page.
+  const basAvecTotaux =
+    longue &&
+    finDeTableau(data.lignes.map((l) => l.designation)).hauteur + HAUTEUR_BAS <= HAUTEUR_BLOC_MAX;
 
   return composerPiece(
     <Document>
@@ -279,7 +295,7 @@ export function FacturePdf({ data }: { data: FactureData }): React.ReactElement 
         bandeau={{
           titre: "Votre",
           mot: estAvoir ? "avoir" : "facture",
-          sousTitre: `Pour ${data.client.raisonSociale} · ${nature} N° ${data.numero}`,
+          sousTitre: `Pour ${nomBandeau(data.client.raisonSociale)} · ${nature} N° ${data.numero}`,
         }}
         reference={`${nature} N° ${data.numero}`}
         docNumber={data.numero}
@@ -380,11 +396,11 @@ export function FacturePdf({ data }: { data: FactureData }): React.ReactElement 
           <TitreSection debut="Détail des" mot="prestations" />
           <Tableau
             columns={[
-              { key: "designation", header: "Désignation", flex: 5.4 },
+              { key: "designation", header: "Désignation", flex: 5.2 },
               { key: "qte", header: "Qté", flex: 0.8, align: "right" },
               { key: "pu", header: "P.U. HT", flex: 1.4, align: "right" },
               { key: "tva", header: "TVA", flex: 0.8, align: "right" },
-              { key: "total", header: "Total HT", flex: 1.4, align: "right" },
+              { key: "total", header: "Total HT", flex: 1.6, align: "right" },
             ]}
             rows={data.lignes.map((ligne) => ({
               designation: ligne.designation,
@@ -397,13 +413,13 @@ export function FacturePdf({ data }: { data: FactureData }): React.ReactElement 
             suite={
               <View>
                 <Totaux lignes={lignesTotaux} />
-                {longue ? bas : null}
+                {basAvecTotaux ? bas : null}
               </View>
             }
           />
         </View>
 
-        {longue ? null : bas}
+        {basAvecTotaux ? null : bas}
       </PagePiece>
     </Document>,
   );

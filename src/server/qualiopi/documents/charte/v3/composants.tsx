@@ -38,13 +38,13 @@ export const s = StyleSheet.create({
     bottom: M.piedBas,
     left: M.margeCote,
     right: M.margeCote,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "flex-end",
     borderTopWidth: 0.85,
     borderTopColor: C.filet,
-    paddingTop: mm(2),
+    paddingTop: mm(1.5),
   },
+  // Les longues lignes du pied (adresse, numéro d'activité) prennent TOUTE la largeur ; seule la
+  // dernière partage sa rangée avec la pagination (REFONTE-490 : pied plus bas que sa réserve).
+  piedRangee: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end" },
   piedGauche: { flex: 1, paddingRight: 10 },
   piedSlogan: { fontSize: 8.5, fontWeight: 800, color: C.brique, lineHeight: 1.35 },
   piedLigne: { fontSize: 8, color: C.doux, lineHeight: 1.35 },
@@ -143,7 +143,7 @@ export const s = StyleSheet.create({
   tableEnteteCellule: { fontSize: 9, fontWeight: 700, color: C.papier },
   tableLigne: {
     flexDirection: "row",
-    paddingVertical: mm(1.2),
+    paddingVertical: mm(1),
     paddingHorizontal: mm(3),
     borderBottomWidth: 0.85,
     borderBottomColor: C.filet,
@@ -152,7 +152,7 @@ export const s = StyleSheet.create({
   tableCelluleForte: { fontWeight: 700 },
   colonneGap: { width: 6 },
 
-  totaux: { marginLeft: "auto", width: mm(86), marginTop: mm(2), marginBottom: mm(2) },
+  totaux: { marginLeft: "auto", width: mm(86), marginTop: mm(1.4), marginBottom: mm(1.4) },
   totauxLigne: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -183,12 +183,13 @@ export const s = StyleSheet.create({
   accord: {
     backgroundColor: C.rose,
     borderRadius: M.rayonBloc,
-    paddingVertical: mm(2),
+    paddingVertical: mm(1.6),
     paddingHorizontal: mm(5),
   },
 
   // ── Zones de signature habillées (voir `habillerSignatures`) ──
-  sigZone: { flexDirection: "row", marginTop: 0 },
+  // Les cadres vont d'un bord à l'autre du bloc qui les porte (un seul écart, entre les deux).
+  sigZone: { flexDirection: "row", marginTop: 0, columnGap: mm(3) },
   sigBox: {
     flex: 1,
     backgroundColor: C.papier,
@@ -196,7 +197,6 @@ export const s = StyleSheet.create({
     paddingVertical: mm(2),
     paddingHorizontal: mm(3),
     minHeight: mm(16),
-    marginHorizontal: mm(1.5),
   },
   sigTitre: { fontSize: 9.5, fontWeight: 800, color: C.texte, marginBottom: 1 },
   sigNom: { fontSize: 9, color: C.texte, marginBottom: 1 },
@@ -307,6 +307,7 @@ export function PagePiece({
 }: PagePieceProps): React.ReactElement {
   // Une pièce d'essai se reconnaît à son numéro (même détection que les chartes précédentes).
   const estEssai = docNumber.includes(SEGMENT_ESSAI);
+  const pied = lignesPied(identite);
   return (
     <Page size="A4" style={s.page}>
       {BandeauReduit({ libelle: reference })}
@@ -332,21 +333,24 @@ export function PagePiece({
       ) : null}
       {children}
       <View style={s.pied} fixed>
-        <View style={s.piedGauche}>
-          <Text style={s.piedSlogan}>{SLOGAN_AXION_COURT}</Text>
-          {lignesPied(identite).map((l, i) => (
-            <Text key={i} style={s.piedLigne}>
-              {l}
-            </Text>
-          ))}
+        <Text style={s.piedSlogan}>{SLOGAN_AXION_COURT}</Text>
+        {pied.slice(0, -1).map((l, i) => (
+          <Text key={i} style={s.piedLigne}>
+            {l}
+          </Text>
+        ))}
+        <View style={s.piedRangee}>
+          <View style={s.piedGauche}>
+            <Text style={s.piedLigne}>{pied.at(-1) ?? ""}</Text>
+          </View>
+          <Text
+            style={s.piedPage}
+            render={({ pageNumber, totalPages }) =>
+              textePagination(identite.raisonSociale, pageNumber, totalPages)
+            }
+            fixed
+          />
         </View>
-        <Text
-          style={s.piedPage}
-          render={({ pageNumber, totalPages }) =>
-            textePagination(identite.raisonSociale, pageNumber, totalPages)
-          }
-          fixed
-        />
       </View>
       {estEssai ? (
         <Text style={s.filigrane} fixed>
@@ -439,9 +443,36 @@ export function TitreSection({ debut, mot }: { debut: string; mot?: string }): R
 // Tableau et totaux
 // ============================================================
 
+/** Largeur prudente de la colonne des désignations, en caractères. */
+const CARACTERES_PAR_LIGNE_DESIGNATION = 34;
+
+/** Lignes IMPRIMÉES estimées d'une désignation : les retours à la ligne comptent. */
+export function lignesImprimees(designation: string): number {
+  return designation
+    .split("\n")
+    .reduce((n, p) => n + Math.max(1, Math.ceil(p.length / CARACTERES_PAR_LIGNE_DESIGNATION)), 0);
+}
+
+const hauteurLigne = (designation: string): number => lignesImprimees(designation) * 14 + 8;
+
+/** Hauteur (pt) qu'un bloc insécable peut prendre sous la tête du tableau, avec une marge. */
+export const HAUTEUR_BLOC_MAX = 600;
+const HAUTEUR_TOTAUX = 120;
+
+/**
+ * Dernières désignations gardées avec les totaux : deux, ou une si les deux ne tiennent pas sur une
+ * page (un bloc insécable plus haut que la page est ROGNÉ). `hauteur` = lignes gardées + totaux.
+ */
+export function finDeTableau(designations: string[]): { gardees: number; hauteur: number } {
+  const dernieres = designations.slice(-2).map(hauteurLigne);
+  const somme = (h: number[]) => h.reduce((a, b) => a + b, 0) + HAUTEUR_TOTAUX;
+  const gardees = somme(dernieres) <= HAUTEUR_BLOC_MAX ? dernieres.length : 1;
+  return { gardees, hauteur: somme(dernieres.slice(dernieres.length - gardees)) };
+}
+
 /**
  * Tableau à tête brique. La tête est répétée sur chaque page, une ligne n'est jamais coupée, et
- * `suite` (les totaux) reste avec les deux dernières lignes.
+ * `suite` (les totaux) reste avec les deux dernières lignes (une seule si elles sont très hautes).
  */
 export function Tableau({
   columns,
@@ -474,7 +505,11 @@ export function Tableau({
       ))}
     </View>
   ));
-  const coupure = suite === undefined ? corps.length : Math.max(0, corps.length - 2);
+  const premiere = columns[0]?.key ?? "";
+  const coupure =
+    suite === undefined
+      ? corps.length
+      : Math.max(0, corps.length - finDeTableau(rows.map((r) => r[premiere] ?? "")).gardees);
   return (
     <View>
       <View style={s.tableEntete} fixed wrap={false}>

@@ -117,10 +117,11 @@ const EMPREINTES: Readonly<
     // v7 archivée (`archives/devis.v7.tsx`).
     // v9 — 30/12/2026 : dessin accepté (charte v3, REFONTE-481), contenu inchangé ; v8 archivée
     // (`archives/devis.v8.tsx`).
+    // Relevée de nouveau (REFONTE-490) : retouches de mise en page, v9 et v5 pas encore en service.
     // Empreinte relevée sans changer la version (REFONTE-467) : le total de ligne passe par
     // `htLigneCents`, comme les totaux. La v8 n'est pas encore en service (branche non
     // fusionnée) : aucune pièce signée ou émise ne la porte.
-    sha: "dd5e58478332cdd48f1427322ce88f6c29354d0c95021e74a07f3f4f5319bd0e",
+    sha: "d27d37084381146eca35ca948f4bd2d6d81e365d4e464c3abf364a213eeb2cd2",
     version: 9,
   },
   convention: {
@@ -200,7 +201,8 @@ const EMPREINTES: Readonly<
     // Empreinte relevée sans changer la version (REFONTE-467) : le total de ligne passe par
     // `htLigneCents`, comme les totaux. La v4 n'est pas encore en service (branche non
     // fusionnée) : aucune pièce signée ou émise ne la porte.
-    sha: "a5b1c48d6fc6e858299125ecf408df77bfc7ffd85efaadc8edaf9803c9b96231",
+    // Relevée de nouveau (REFONTE-490) : retouches de mise en page, v5 pas encore en service.
+    sha: "c9dbe54eaf2128f8e3585f0fc7527834adc07b85d9a9e9810989c8d02d6b24fc",
     version: 5,
   },
 };
@@ -602,15 +604,18 @@ const EMPREINTES_DESSIN_V8: Readonly<Record<string, string>> = {
     "d0db4d9b6b492ec19d73087a106bdfa7f66fdc1e63d39cc8164140d7689050eb",
   // 30/12/2026 (REFONTE-481) : dessin des devis v9 et factures v5 (charte v3).
   "src/server/qualiopi/documents/charte/v3/bandeau.tsx":
-    "e4491b98c85c9d330d4ccaead80bcba024d15d639823791616ff211cf52ef883",
+    "0a8fbe23ae42d891a9df5c6b919c2e7bcdf9d583342d013deb6dd7cfa20e31a8",
   "src/server/qualiopi/documents/charte/v3/composants.tsx":
-    "cc1a49acc75f7c2d1344e2011c62f641c5e498cf77926656d14bb35b3f6d628a",
+    "483970c32ff35987230b7e0601e94daf156f9cedb401a6949d1e831a3dc255f1",
   "src/server/qualiopi/documents/charte/v3/couleurs.ts":
     "cbd514c124919b81929f170f95267a9269830c3e53c1c246324f48c94c3f401f",
   "src/server/qualiopi/documents/charte/v3/typo.ts":
-    "771ff6bc8f631474a2b744c8f50c2b3fe4b5314707449268fbbc4ffc9e328c30",
+    "da56c0e663702c4fd492813e9d96ed2505b84324b98bea37cadaed948baf1d4f",
   "src/server/qualiopi/documents/charte/v3/index.ts":
     "bf65c4f6d6d3de64119c0e6eed2e0aeb56f22ff935ea741d23990ca0bec21b29",
+  // Les zones de signature du devis viennent du socle (REFONTE-490).
+  "src/server/qualiopi/documents/base-layout.tsx":
+    "00cbb47125b52d38d8636b6a924031827d86ff7ed54de8ba679f35c0b4902806",
 };
 
 describe("⛔ le dessin des devis (v8, v9) et factures (v4, v5) ne change pas sans qu'on tranche", () => {

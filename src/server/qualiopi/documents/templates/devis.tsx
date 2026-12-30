@@ -29,6 +29,7 @@ import {
   CHARTE3_MESURES as M,
   habillerSignatures,
   mm,
+  nomBandeau,
   PagePiece,
   s,
   Tableau,
@@ -160,7 +161,7 @@ const styles = StyleSheet.create({
     borderWidth: 0.85,
     borderColor: C.filet,
     borderRadius: M.rayonBloc,
-    paddingVertical: mm(3),
+    paddingVertical: mm(2.4),
     paddingHorizontal: mm(4),
   },
   formuleTitre: { fontSize: 12, fontWeight: 800, color: C.texte, marginBottom: 3 },
@@ -344,7 +345,7 @@ function FormulesBloc({ v }: { v: VueFormules }): React.ReactElement {
   return (
     <View>
       <TitreSection debut={v.formules.length > 1 ? "Nos formules au choix" : "Formule proposée"} />
-      <View style={[styles.rangee, { marginBottom: mm(3) }]}>
+      <View style={[styles.rangee, { marginBottom: mm(2) }]}>
         {v.formules.map((f, i) => (
           <React.Fragment key={f.formule}>
             {i > 0 ? <View style={styles.separateur} /> : null}
@@ -555,7 +556,7 @@ export function DevisPdf({ data }: { data: DevisData }): React.ReactElement {
         bandeau={{
           titre: "Votre",
           mot: "devis",
-          sousTitre: `Pour ${data.client.raisonSociale} · Devis N° ${data.numero} · valable jusqu'au ${data.dateValidite}`,
+          sousTitre: `Pour ${nomBandeau(data.client.raisonSociale)} · Devis N° ${data.numero} · valable jusqu'au ${data.dateValidite}`,
         }}
         reference={`Devis N° ${data.numero}`}
         docNumber={data.numero}
@@ -607,11 +608,11 @@ export function DevisPdf({ data }: { data: DevisData }): React.ReactElement {
             <TitreSection debut="Ce que nous ferons pour" mot="vous" />
             <Tableau
               columns={[
-                { key: "designation", header: "Prestation", flex: 5.4 },
+                { key: "designation", header: "Prestation", flex: 5.2 },
                 { key: "qte", header: "Quantité", flex: 0.9, align: "right" },
                 { key: "pu", header: "Prix unitaire HT", flex: 1.4, align: "right" },
                 { key: "tva", header: "TVA", flex: 0.8, align: "right" },
-                { key: "total", header: "Total HT", flex: 1.4, align: "right" },
+                { key: "total", header: "Total HT", flex: 1.6, align: "right" },
               ]}
               rows={data.lignes.map((ligne) => ({
                 designation: ligne.designation,
