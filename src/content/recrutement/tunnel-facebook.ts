@@ -25,6 +25,8 @@
 // (réservée au dossier complet, `invitation-auto.ts`). Il envoie le kit, puis des rappels pour
 // compléter le dossier.
 
+import { SLOGAN_AXION_COURT } from "@/lib/marque/slogan";
+
 export const TUNNEL_FACEBOOK_META = {
   title: "Apporteur d’affaires IA : présentez la Journée IA",
   description:
@@ -81,5 +83,5 @@ export const MERCI = {
 } as const;
 
 export const PIED = {
-  ligne: "Axion-IA.com · organisme de formation IA pour les entreprises",
+  ligne: `Axion-IA.com · ${SLOGAN_AXION_COURT}`,
 } as const;

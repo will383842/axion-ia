@@ -33,7 +33,11 @@ import { classifyFailure } from "@/server/content-gen/recovery/failure-classifie
 import { lireFiltresJobs } from "@/server/content-gen/shared/lire-filtres-jobs";
 import { FENETRE_ECHECS_RECENTS_JOURS } from "@/server/content-gen/shared/fenetre-echecs-recents";
 import { formatDateFr } from "@/lib/format-date-fr";
-import { estReportAffiche, motifAffichable } from "@/server/content-gen/queue/motif-affichable";
+import {
+  estReportAffiche,
+  motifAffichable,
+  motifCourt,
+} from "@/server/content-gen/queue/motif-affichable";
 import { listTemplates } from "@/server/actions/content-gen/templates";
 import { libelleInstructionIA } from "@/components/admin/content-gen/template-labels";
 import {
@@ -244,7 +248,7 @@ export async function JobsListV2({
                   ? "Définitive"
                   : "Indéterminée"}
             </AdminBadge>
-            <span>{r.errorMessage.slice(0, 40)}</span>
+            <span>{motifCourt(r.errorMessage, r.status) ?? r.errorMessage.slice(0, 40)}</span>
           </span>
         );
       },

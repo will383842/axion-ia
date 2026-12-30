@@ -138,7 +138,7 @@ const INDIRECTS: Readonly<Record<string, Indirect>> = {
     colonnes: noms("emailNonRange", "adresseChiffree nomChiffre objetChiffre extraitChiffre"),
   },
   "src/features/emails-non-ranges/releve.ts": {
-    appels: 6,
+    appels: 7,
     colonnes: noms("emailNonRange", "adresseChiffree nomChiffre objetChiffre extraitChiffre"),
   },
   "src/features/job-application/actions.ts": {
@@ -166,7 +166,10 @@ const INDIRECTS: Readonly<Record<string, Indirect>> = {
     appels: 1,
     horsBase: "enveloppe commune : ses appelants sont relevés un par un",
   },
-  "src/lib/rgpd-erase.ts": { appels: 1, colonnes: ["emailManuel.destinataireChiffre"] },
+  "src/lib/rgpd-erase.ts": {
+    appels: 2,
+    colonnes: ["emailManuel.destinataireChiffre", "emailNonRange.adresseChiffree"],
+  },
   "src/scripts/qualiopi/chiffrer-details-adaptation-positionnement.ts": {
     appels: 2,
     colonnes: ["questionnaire.reponses"],

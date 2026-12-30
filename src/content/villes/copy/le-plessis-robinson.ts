@@ -30,8 +30,8 @@ export const LE_PLESSIS_ROBINSON_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA au Plessis-Robinson : cartographie des tâches chronophages d'un commerce, d'un bureau d'études ou d'une PME prestataire. Nous priorisons 2-3 cas d'usage à fort ROI et chiffrons les gains.",
-      en: "Audit IA au Plessis-Robinson : cartographie des tâches chronophages d'un commerce, d'un bureau d'études ou d'une PME prestataire. Nous priorisons 2-3 cas d'usage à fort ROI et chiffrons les gains.",
+      fr: "Audit IA au Plessis-Robinson : cartographie des tâches chronophages d'un commerce, d'un bureau d'études ou d'une PME prestataire. Nous partons d'une vue d'ensemble, puis mettons en avant les cas d'usage à fort ROI là où le gain peut compter le plus, chiffrage à l'appui.",
+      en: "Audit IA au Plessis-Robinson : cartographie des tâches chronophages d'un commerce, d'un bureau d'études ou d'une PME prestataire. Nous partons d'une vue d'ensemble, puis mettons en avant les cas d'usage à fort ROI là où le gain peut compter le plus, chiffrage à l'appui.",
     },
     interventions: {
       fr: "Interventions IA sur site au Plessis-Robinson : formats courts pour TPE, commerces et indépendants. Vos équipes maîtrisent les outils IA (rédaction, synthèse, documentation technique) et repartent autonomes.",

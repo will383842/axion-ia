@@ -162,6 +162,21 @@ export const NAF_EXCLUS = [
 /** Codes NAF qui exigent une attestation spécifique (REQ-JUR-022 de Partners) : revue humaine. */
 export const NAF_A_REVOIR = ["69.20Z", "66.19B", "66.22Z"] as const;
 
+/**
+ * Codes NAF admis, où le métier déclaré ne couvre pas forcément l'apport d'affaires : vendeur à domicile.
+ * Liste à part de `NAF_A_REVOIR` (attestations) : jamais un refus ni un blocage, l'équipe regarde.
+ * Code de la NAF rév. 2, celui que le registre rend dans `activite_principale`.
+ */
+export const NAF_ACTIVITE_A_VERIFIER = ["47.99A"] as const;
+
+export const LIBELLE_ACTIVITE_A_VERIFIER =
+  "Vendeur à domicile : vérifier que l'apport d'affaires figure dans l'activité déclarée";
+
+export function activiteAVerifier(codeNaf: string | null | undefined): boolean {
+  const naf = normaliserNaf(codeNaf);
+  return !!naf && (NAF_ACTIVITE_A_VERIFIER as readonly string[]).includes(naf);
+}
+
 /** « 6920Z », « 69.20z » → « 69.20Z » (validateur neutre, FAC-5). */
 export { normaliserNaf };
 
@@ -188,7 +203,8 @@ export function jugerAdmission(e: {
   if (naf && (NAF_EXCLUS as readonly string[]).includes(naf)) {
     return { ok: false, motif: "profession_exclue" };
   }
-  return { ok: true, aRevoir: !!naf && (NAF_A_REVOIR as readonly string[]).includes(naf) };
+  const aRevoir = !!naf && (NAF_A_REVOIR as readonly string[]).includes(naf);
+  return { ok: true, aRevoir: aRevoir || activiteAVerifier(naf) };
 }
 
 export const LIBELLE_REFUS_ADMISSION: Readonly<Record<RefusAdmission, string>> = {

@@ -140,6 +140,9 @@ beforeAll(async () => {
 afterAll(async () => {
   verifierBaseJetable();
   await prisma.$transaction(async (tx) => {
+    await tx.documentSignatureToken.deleteMany({
+      where: { documentGenere: { sessionId: { in: sessions } } },
+    });
     await tx.documentGenere.deleteMany({ where: { sessionId: { in: sessions } } });
     await tx.trainingSession.deleteMany({ where: { id: { in: sessions } } });
     await tx.trainee.deleteMany({ where: { id: { in: stagiaires } } });
@@ -178,6 +181,29 @@ describe("rectification d'une pièce : les copies suivent l'original", () => {
     expect((await lue(apres.id)).estCopie).toBe(true);
     expect(await remplaceePar(apres.id)).toBeNull();
     expect(await servie(client, apres.id)).toBe(true);
+  });
+
+  it("les liens de signature d'une copie remplacée meurent, comme ceux de l'original", async () => {
+    const demande: Demande = {
+      type: "convention",
+      refs: { sessionId: await session(await fiche()) },
+    };
+    await generer(demande);
+    const copie = await generer(demande);
+    const { id } = await prisma.documentSignatureToken.create({
+      data: {
+        documentGenereId: copie.id,
+        partie: "client",
+        tokenHash: randomUUID().replaceAll("-", "").padEnd(64, "0"),
+        signataireNom: "Camille Dupré",
+        expiresAt: new Date(Date.now() + 86_400_000),
+      },
+    });
+
+    await generer({ ...demande, rectificationMotif: MOTIF });
+
+    const lien = await prisma.documentSignatureToken.findUniqueOrThrow({ where: { id } });
+    expect(lien.revokedAt).not.toBeNull();
   });
 
   it("kit OPCO : original, copie corrigée, rectification : l'original est visé, la copie remplacée", async () => {

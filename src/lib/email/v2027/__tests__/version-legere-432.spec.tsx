@@ -6,6 +6,7 @@
  * texte brut.
  */
 import { render } from "@react-email/render";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { PAYLOAD_EXEMPLE } from "@/server/email/apercu/payloads-exemple";
 import { renderEmailTemplate } from "../../templates";
@@ -80,5 +81,21 @@ describe("REFONTE-432 : version légère", () => {
     const brut = (vedette?: string) =>
       render(<Recapitulatif lignes={lignes} vedette={vedette} />, { plainText: true });
     expect(await brut("Montant")).toBe(await brut());
+  });
+});
+
+describe("REFONTE-450 : « : » jamais seul à la ligne", () => {
+  const bloc = (locale: "fr" | "en") =>
+    renderToStaticMarkup(
+      <Recapitulatif locale={locale} lignes={[{ cle: "Libellé", valeur: "valeur" }]} />,
+    );
+
+  it("français : espace insécable à l'écran, espace ordinaire réservée au texte brut", () => {
+    expect(bloc("fr")).toContain('Libellé<span data-skip-in-text="true">\u00a0</span><span');
+    expect(bloc("fr")).not.toContain("Libellé : ");
+  });
+
+  it("anglais : aucune espace à l'écran avant les deux-points", () => {
+    expect(bloc("en")).not.toContain("\u00a0");
   });
 });

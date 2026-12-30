@@ -27,3 +27,9 @@ export function lireChampNumerique(
   }
   return { ok: true, valeur: n };
 }
+
+/** Champ vide ou absent : la valeur en vigueur ; sinon le nombre saisi, validé ensuite par l'action. */
+export function nombreSaisi(brut: unknown, actuelle: number): number {
+  const t = typeof brut === "string" ? brut.trim().replace(",", ".") : "";
+  return t === "" ? actuelle : Number(t);
+}

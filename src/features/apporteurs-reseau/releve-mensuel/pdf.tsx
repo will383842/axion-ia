@@ -103,6 +103,7 @@ const LIBELLE_INDICATIF: Record<string, string> = {
   a_qualifier: "à qualifier",
   en_attente_vigilance: "en attente de vigilance",
   litige: "en litige",
+  suspendue_paiement: "suspendue, le paiement du client n'a pas abouti",
 };
 
 /** Mêmes mots que « Mes commissions » (`texteEtat("suspendue_recompte")`), tenus par un test. */

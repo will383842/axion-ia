@@ -11,7 +11,8 @@ import { describe, expect, it } from "vitest";
 import { FAMILLES_PDF_2027, PDF_V2027, pdfNouveau } from "../interrupteur";
 
 /** Familles basculées en « nouvelle ». Vide au socle ; une PB y ajoute SA famille, avec le oui écrit. */
-const BASCULEES: readonly string[] = [];
+// Devis et facture : accord de Will du 29/12/2026 (REFONTE-436).
+const BASCULEES: readonly string[] = ["devis", "facture"];
 
 describe("interrupteur PDF v2027", () => {
   it("une clé par lot du plan (P1 à P6c), sans clé apporteur (P5, zone d'une autre session)", () => {
@@ -38,7 +39,7 @@ describe("interrupteur PDF v2027", () => {
   });
 
   it("éteint : jamais la v2027, ni sans contexte, ni avec un aperçu absent ou faux", () => {
-    for (const famille of FAMILLES_PDF_2027) {
+    for (const famille of FAMILLES_PDF_2027.filter((f) => !BASCULEES.includes(f))) {
       expect(pdfNouveau(famille)).toBe(false);
       expect(pdfNouveau(famille, {})).toBe(false);
       expect(pdfNouveau(famille, { apercu: false })).toBe(false);
@@ -61,9 +62,8 @@ describe("interrupteur PDF v2027", () => {
 
   it("aucun gabarit actuel n'importe l'interrupteur ni le dossier v2027 (rien n'est branché)", () => {
     const racine = join(process.cwd(), "src/server/qualiopi/documents/templates");
+    // `devis.tsx` et `facture.tsx` sont basculés : ils portent la charte v2.
     const gabarits = [
-      "devis.tsx",
-      "facture.tsx",
       "convention.tsx",
       "attestation.tsx",
       "convocation.tsx",

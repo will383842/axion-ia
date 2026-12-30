@@ -461,16 +461,15 @@
     gap: 8px;
   }
   .p27 .aa--sommaire .aa-b1-mosaique li {
-    grid-template-columns: auto minmax(0, 1fr);
+    gap: 6px;
     align-content: center;
-    align-items: center;
-    padding: 14px;
+    padding: 14px 12px;
     border-radius: 16px;
     hyphens: manual;
   }
   .p27 .aa--sommaire .aa-b1-mosaique li .aa-b1-grande-ic {
-    width: 28px;
-    height: 28px;
+    width: 24px;
+    height: 24px;
   }
   .p27 .aa--sommaire .aa-b1-mosaique li:nth-child(1) {
     grid-row: auto;

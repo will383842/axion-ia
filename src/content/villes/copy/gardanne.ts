@@ -31,8 +31,8 @@ export const GARDANNE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit sur place IA sur site à Gardanne dès {{price:audit-flash|flat}} : analyse des process des TPE et PME industrielles (sous-traitants Alteo, BTP, bureaux d'études microélectronique) pour cibler 3 à 5 cas d'usage prioritaires en code custom.",
-      en: "Audit sur place IA sur site à Gardanne dès {{price:audit-flash|flat}} : analyse des process des TPE et PME industrielles (sous-traitants Alteo, BTP, bureaux d'études microélectronique) pour cibler 3 à 5 cas d'usage prioritaires en code custom.",
+      fr: "Audit sur place IA sur site à Gardanne dès {{price:audit-flash|flat}} : analyse des process des TPE et PME industrielles (sous-traitants Alteo, BTP, bureaux d'études microélectronique) avec une vue complète de chaque structure, afin de cibler en code custom les usages prioritaires, ceux dont elle peut tirer le plus.",
+      en: "Audit sur place IA sur site à Gardanne dès {{price:audit-flash|flat}} : analyse des process des TPE et PME industrielles (sous-traitants Alteo, BTP, bureaux d'études microélectronique) avec une vue complète de chaque structure, afin de cibler en code custom les usages prioritaires, ceux dont elle peut tirer le plus.",
     },
     interventions: {
       fr: "Interventions IA à Gardanne dès {{price:intervention-4h|flat}} : automatisation devis-commandes pour la sous-traitance industrielle, outils de suivi pour artisans BTP des ZA Morandat-Bompertuis-Novactis, assistants tertiaires pour TPE métropolitaines.",

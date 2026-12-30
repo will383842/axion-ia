@@ -1,13 +1,13 @@
 {
   "slug": "recommander-la-journee-ia-federation",
-  "titre": "Apporteur d'affaires : La Journée IA en fédération",
-  "description": "Cotisations, questions des adhérents, formations, renouvellements : comment parler de La Journée IA au responsable d'une fédération ou d'une union.",
-  "h1": "Comment présenter La Journée IA à une fédération ?",
+  "titre": "Fédération, union, syndicat : présenter La Journée IA",
+  "description": "Cotisations, questions des membres, renouvellements : comment un apporteur d'affaires parle de La Journée IA au responsable d'une fédération ou d'une union.",
+  "h1": "Comment présenter La Journée IA à une fédération ou à une union professionnelle ?",
   "h1Accent": "fédération",
   "accroche": "Vous connaissez la maison. Apportez-lui une idée neuve.",
-  "reponse": "Parlez des services rendus aux membres : cotisations, réponses, formations, renouvellements. Cherchez d'abord qui décide, puis proposez de présenter ce responsable à Axion-IA.com.",
+  "reponse": "Cherchez d'abord qui décide dans la fédération, puis parlez des services rendus aux membres : cotisations, réponses, formations. Comme apporteur d'affaires, proposez ensuite de présenter ce responsable à Axion-IA.com.",
   "chapo": "Une fédération vit par ses adhérents. Ce qui pèse sur son secrétariat se voit rarement de l'extérieur, et c'est pourtant là que la conversation commence.",
-  "fil": "Auprès d'une fédération",
+  "fil": "La Journée IA dans une fédération",
   "illustration": {
     "nom": "cabinet",
     "mots": ["Adhérents", "Cotisations", "Services"],
@@ -419,7 +419,7 @@
     },
     {
       "question": "Un élu bénévole peut-il recommander sa fédération à Axion-IA.com ?",
-      "reponse": "Signalez d'abord ce lien à Axion-IA.com et aux autres élus, et restez hors du vote. Le contrat demande cette transparence.",
+      "reponse": "Oui, à condition de le dire : cet élu signale son lien à Axion-IA.com et aux autres élus de la fédération, et ne prend pas part au vote. Le contrat demande cette transparence.",
       "sources": [
         {
           "type": "plan12A",
@@ -429,7 +429,7 @@
     },
     {
       "question": "La Journée IA peut-elle servir au secrétariat d'une fédération sportive ?",
-      "reponse": "Elle part du travail réel du siège : licences, remontées des clubs, cotisations. Axion-IA.com précise avec eux ce qui peut être simplifié.",
+      "reponse": "Oui. La Journée IA d'Axion-IA.com part du travail réel du siège : licences, remontées des clubs, cotisations. L'équipe précise avec la fédération sportive ce qui peut être simplifié.",
       "sources": [
         {
           "type": "site",
@@ -536,5 +536,5 @@
     }
   ],
   "avantages": [],
-  "misAJour": "2026-12-29"
+  "misAJour": "2026-12-30"
 }

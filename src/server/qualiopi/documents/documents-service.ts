@@ -15,6 +15,7 @@
  */
 
 import React from "react";
+import { capturerException } from "@/lib/observability/sentry-capture";
 import { prisma } from "@/lib/prisma";
 import type { DocumentType, Prisma } from "../../../../prisma/generated/client";
 import { renderPdfToBuffer, storeAndSignPdf } from "@/server/qualiopi/documents/render";
@@ -23,7 +24,11 @@ import { DOCUMENT_REGISTER_TYPES } from "@/server/qualiopi/numbering/formats";
 import { DOCUMENT_RETENTION_YEARS } from "@/server/qualiopi/legal/legal-mentions";
 import { evaluerIdentite, exigeIdentiteComplete } from "@/server/qualiopi/documents/conformite";
 import { getOrganismeIdentite } from "@/server/qualiopi/documents/organisme";
-import { pieceSignable } from "@/server/qualiopi/documents/signature/parties-requises";
+import {
+  partiesRequisesPour,
+  pieceSignable,
+} from "@/server/qualiopi/documents/signature/parties-requises";
+import { revoquerTokensDocument } from "@/server/qualiopi/documents/signature/token-document";
 import {
   verifierVersionDuComposant,
   versionGabaritAEcrire,
@@ -411,6 +416,8 @@ async function piecePrecedenteDe(
  * CETTE pièce : aucune n'est marquée. De même quand la pièce nommée par
  * l'appelant n'entre pas dans le filtre.
  *
+ * Rend les identifiants des copies marquées, pour révoquer aussi leurs liens.
+ *
  * `trainerId` s'ajoute ici quand il est connu : deux lettres de mission d'une
  * même session ne diffèrent que par lui.
  */
@@ -418,9 +425,9 @@ async function marquerCopiesRemplacees(
   input: GenerateDocumentInput,
   rectifiee: { id: string },
   nouvelle: { id: string; numero: string; createdAt: Date },
-): Promise<void> {
+): Promise<string[]> {
   const filtre = filtreMemePiece(input);
-  if (filtre === null) return;
+  if (filtre === null) return [];
   // Un appelant explicite (`rectifie`) nomme la pièce : encore faut-il que ce
   // soit la même que celle qu'il génère.
   if (input.rectifie !== undefined) {
@@ -428,10 +435,10 @@ async function marquerCopiesRemplacees(
       where: { ...filtre, id: rectifiee.id },
       select: { id: true },
     });
-    if (memePiece === null) return;
+    if (memePiece === null) return [];
   }
   const trainerId = input.refs?.trainerId;
-  await prisma.documentGenere.updateMany({
+  const copies = await prisma.documentGenere.findMany({
     where: {
       ...filtre,
       ...(trainerId != null ? { trainerId } : {}),
@@ -441,8 +448,15 @@ async function marquerCopiesRemplacees(
       createdAt: { lt: nouvelle.createdAt },
       id: { not: nouvelle.id },
     },
+    select: { id: true },
+  });
+  if (copies.length === 0) return [];
+  const ids = copies.map((c) => c.id);
+  await prisma.documentGenere.updateMany({
+    where: { id: { in: ids }, remplaceeParNumero: null },
     data: { remplaceeParNumero: nouvelle.numero },
   });
+  return ids;
 }
 
 async function estUneRegenerationDe(input: GenerateDocumentInput): Promise<boolean> {
@@ -893,13 +907,34 @@ export async function generateDocument(
         err instanceof Error ? err.message : String(err),
       );
     }
+    let copies: string[] = [];
     try {
-      await marquerCopiesRemplacees(input, piecePrecedente, created);
+      copies = await marquerCopiesRemplacees(input, piecePrecedente, created);
     } catch (err) {
       console.error(
         `[generateDocument] contre-trace non écrite sur les copies de ${piecePrecedente.numero}:`,
         err instanceof Error ? err.message : String(err),
       );
+    }
+    // Les liens de l'ANCIENNE pièce meurent. Bloc SÉPARÉ de la contre-trace : l'échec de l'une
+    // n'empêche pas l'autre. Fail-soft : `signerDocument` refuse de toute façon une pièce remplacée.
+    try {
+      await revoquerLiensPieceRemplacee(piecePrecedente.id, input.type, created.numero);
+    } catch (err) {
+      capturerException(err, {
+        tags: { action: "generateDocument:revocation_liens_remplacee" },
+        extra: { numero: piecePrecedente.numero },
+      });
+    }
+    for (const copie of copies) {
+      try {
+        await revoquerLiensPieceRemplacee(copie, input.type, created.numero);
+      } catch (err) {
+        capturerException(err, {
+          tags: { action: "generateDocument:revocation_liens_remplacee" },
+          extra: { numero: piecePrecedente.numero },
+        });
+      }
     }
   }
 
@@ -933,6 +968,33 @@ export async function generateDocument(
     pdfUrl: created.pdfUrl,
     hashSha256: created.hashSha256,
   };
+}
+
+/**
+ * Révoque les liens d'une pièce remplacée, partie par partie pour celles qui n'ont PAS signé : qui a
+ * déjà signé garde son lien (et la relecture de ce qu'il a signé).
+ */
+async function revoquerLiensPieceRemplacee(
+  documentGenereId: string,
+  type: string,
+  numeroNeuf: string,
+): Promise<void> {
+  const parties = partiesRequisesPour(type);
+  if (parties === null) return;
+  const signees = await prisma.documentSignature.findMany({
+    where: { documentGenereId, revokedAt: null },
+    select: { partie: true },
+  });
+  const motif = `Pièce remplacée par ${numeroNeuf}`;
+  if (signees.length === 0) {
+    await revoquerTokensDocument({ documentGenereId, motif });
+    return;
+  }
+  const dejaSigne = new Set<string>(signees.map((s) => s.partie));
+  for (const partie of parties) {
+    if (dejaSigne.has(partie)) continue;
+    await revoquerTokensDocument({ documentGenereId, partie, motif });
+  }
 }
 
 // 🔴 `getNumberingPrefixSegment` a été SUPPRIMÉE (V19).

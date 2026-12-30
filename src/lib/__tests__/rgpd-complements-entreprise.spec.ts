@@ -38,7 +38,10 @@ vi.mock("@/lib/prisma", () => {
 vi.mock("@/lib/pii-crypto", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/pii-crypto")>()),
   encryptPii: (v: string) => `enc:${v}`,
-  decryptPii: (v: string | null) => (v ? v.replace(/^enc:/, "") : v),
+  decryptPii: (v: string | null) => {
+    if (v === "abimee") throw new Error("chiffrement");
+    return v ? v.replace(/^enc:/, "") : v;
+  },
 }));
 vi.mock("@/lib/security/email-hash", () => ({ hashEmailForLookup: () => "empreinte" }));
 
@@ -100,6 +103,22 @@ describe("export", () => {
     );
     const e = await exporterReseauApporteurPour("auteur@exemple.test");
     expect(e.apporteur?.complementsProposes?.[0]?.entreprise).toBe("Société Exemple");
+  });
+
+  it("une valeur abîmée se dit « (illisible) » et ne prive pas de toute la copie", async () => {
+    h.presentations = [{ id: "p1", denomination: "Société Exemple", personneNom: "enc:Exemple" }];
+    h.complements.mockResolvedValue([
+      {
+        presentationId: "p1",
+        type: "ville",
+        valeur: "abimee",
+        statut: "propose",
+        proposeLe: new Date(0),
+        decideLe: null,
+      },
+    ]);
+    const e = await exporterReseauApporteurPour("personne@exemple.test");
+    expect(e.presenteePar[0]!.complements?.[0]?.valeur).toBe("(illisible)");
   });
 
   it("la personne présentée lit ce qui est proposé sur son entreprise, sans l'auteur", async () => {

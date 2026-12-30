@@ -18,7 +18,7 @@ name: Contrôle de la production (lecture seule, manuel)
 #
 # Secrets : HETZNER_SSH_KEY, HETZNER_HOST, COOLIFY_APP_UUID,
 # COOLIFY_WORKER_APP_UUID, R2_ENDPOINT, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY.
-# Variable facultative : EMPREINTE_HOTE_SSH (« SHA256:… »), empreinte attendue de la clé d'hôte.
+# Variable obligatoire : EMPREINTE_HOTE_SSH (« SHA256:… »), empreinte attendue de la clé d'hôte.
 
 on:
   workflow_dispatch:
