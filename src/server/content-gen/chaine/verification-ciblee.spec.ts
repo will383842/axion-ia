@@ -43,6 +43,7 @@ import { collecterFaits, type FaitSource } from "./roles/collecteur-faits";
 import { redigerArticle, reecrireSections } from "./roles/redacteur";
 import { critiquerArticle } from "./roles/expert-critique";
 import { editerForme } from "./roles/editeur-forme";
+import { PARAGRAPHE_JOURNEE_IA } from "./roles/offre-maison";
 import { verifierFaits, type EntreeVerification } from "./roles/verificateur-faits";
 import {
   ciblesApresEdition,
@@ -284,7 +285,8 @@ describe("relecture : code qui lève ou garde un avis", () => {
       bodyHtml: `<h2>Un</h2><p>Relisez le contrat.</p>${a}<h2>Deux</h2><p>Notez la date.</p>${b}`,
       faq: [],
     });
-    const nouvelle = "Les articles renvoient aux références.";
+    // Reconnue à ses mots porteurs (au moins deux, et le tiers de la phrase d'origine).
+    const nouvelle = "Les articles s'appliquent avec ou sans clause.";
     const r = ciblesApresEdition(
       corps(`<p>${FAUSSE}</p>`, ""),
       corps("", `<p>${nouvelle}</p>`),
@@ -354,6 +356,8 @@ describe("E4 : après l'éditeur", () => {
   /** Appels de la vérification ciblée (les autres portent des outils web). */
   let cibles: number;
   let reponseCiblee: () => string;
+  /** Phrase que le vérificateur complet déclare « à nuancer ». */
+  let visee: string;
   const editer = (bodyApres: ReturnType<typeof art>, avantRetour?: (c: CompteurCout) => void) =>
     vi.mocked(editerForme).mockImplementation((async (
       _e: unknown,
@@ -378,7 +382,7 @@ describe("E4 : après l'éditeur", () => {
             texte: JSON.stringify({
               affirmations: [
                 {
-                  affirmation: FAUSSE,
+                  affirmation: visee,
                   section: 0,
                   verdict: "a_nuancer",
                   remarque: "La source ne dit pas cela.",
@@ -421,6 +425,7 @@ describe("E4 : après l'éditeur", () => {
     for (const r of ["STRATEG", "COLLECTEUR", "REDACTEUR", "EXPERT", "VERIFICATEUR", "EDITEUR"])
       vi.stubEnv(`CONTENT_CHAINE_ROLE_${r}`, "true");
     cibles = 0;
+    visee = FAUSSE;
     reponseCiblee = confirmer(JUSTE);
     vi.mocked(strategeBrief).mockResolvedValue({
       verdict: "brief_pret",
@@ -503,6 +508,96 @@ describe("E4 : après l'éditeur", () => {
     expect(avis(c)).toEqual([]);
   });
 
+  /** Sans chiffre ni famille sensible. */
+  const NUANCE = "Les articles imposent une mention précise sur chaque bon.";
+  const NEUTRE = "Un devis clair est lu vite par l'acheteur.";
+  const TOURNEE = "L'acheteur lit vite un devis clair.";
+  const deux = (un: string, autre: string) => ({
+    ...art(""),
+    bodyHtml: `<h2>Un</h2><p>${un}</p><h2>Deux</h2><p>${autre}</p><p>${REMPLISSAGE}</p>`,
+  });
+  const scenario = async (
+    avant: ReturnType<typeof art>,
+    apres: ReturnType<typeof art>,
+    affirmation = NUANCE,
+  ) => {
+    visee = affirmation;
+    vi.mocked(redigerArticle).mockResolvedValue({
+      verdict: "redige",
+      article: avant,
+      problemes: [],
+    } as never);
+    editer(apres);
+    reponseCiblee = douter;
+    return lancer(ports().p);
+  };
+
+  it.each([
+    ["ailleurs", deux(NUANCE, NEUTRE), deux("", TOURNEE)],
+    ["au même endroit", art(NUANCE, ` ${NEUTRE}`), art(TOURNEE)],
+  ])("M1 : nuance supprimée, neutre reformulée %s : avis levé", async (_ou, avant, apres) => {
+    const c = await scenario(avant, apres);
+    expect(avis(c)).toEqual([]);
+    expect(c.relectureObligatoire).toBe(false);
+  });
+
+  it("M2 : nuance déplacée et reformulée, voisine neutre à sa place : l'avis reste", async () => {
+    const voisine = "Relisez bien le contrat.";
+    const deplacee = "Sur chaque bon, la mention précise vient des articles.";
+    visee = NUANCE;
+    vi.mocked(redigerArticle).mockResolvedValue({
+      verdict: "redige",
+      article: deux(`${NUANCE} Relisez le contrat.`, "Notez la date."),
+      problemes: [],
+    } as never);
+    editer(deux(voisine, `Notez la date. ${deplacee}`));
+    reponseCiblee = () => JSON.stringify({ phrases: [{ phrase: voisine, verdict: "sans_fait" }] });
+    let demande = "";
+    const { p } = ports();
+    const c = await lancer({
+      ...p,
+      appel: async (req) => {
+        if (req.outils === undefined) demande = req.user;
+        return p.appel(req);
+      },
+    });
+    expect(demande).toContain(`Phrase : ${deplacee}`);
+    // L'avis d'origine seul : aucun doute sur une phrase ni vérifiable ni sensible.
+    expect(avis(c)).toEqual([NUANCE]);
+    expect(c.relectureObligatoire).toBe(true);
+  });
+
+  const EXEMPLE = "Exemple de calcul : pour 100 pièces, la découpe prend 30 minutes.";
+  const exemple = (phrase: string) => ({
+    ...art(""),
+    bodyHtml: `<h2>La découpe</h2><p>${EXEMPLE}</p><p>${phrase}</p><p>${REMPLISSAGE}</p>`,
+  });
+  it.each([
+    ["l'identité maison", art(NUANCE), art("Axion-IA.com a son siège à Grenoble.")],
+    ["l'offre mot pour mot", art(NUANCE), art(PARAGRAPHE_JOURNEE_IA)],
+    [
+      "des chiffres admis hors dossier",
+      exemple(NUANCE),
+      exemple("La découpe pèse peu pour 100 pièces."),
+    ],
+  ])("M3 : nuance remplacée par %s : avis levé sans appel", async (_quoi, avant, apres) => {
+    const c = await scenario(avant, apres);
+    expect(cibles).toBe(0);
+    expect(avis(c)).toEqual([]);
+  });
+
+  it("M3 contre : une phrase visée restée à l'identique ne profite pas de l'exemption", () => {
+    const siege = "Axion-IA.com a son siège à Grenoble.";
+    const doute = {
+      section: 0,
+      probleme: `phrase_non_examinee : « ${siege} »`,
+      attendu: "x",
+      verification: { affirmation: siege, motif: "non_examinee" },
+    } as Correction;
+    const r = ciblesApresEdition(art(siege), art(siege), [doute], [fait]);
+    expect(r.suivis[0]!.requises).not.toEqual([]);
+  });
+
   it.each([
     [
       "rôle éteint",
@@ -527,7 +622,8 @@ describe("E4 : après l'éditeur", () => {
     preparer();
     const c = await lancer(ports().p);
     expect(cibles).toBe(appels);
-    expect(avis(c)).toEqual(expect.arrayContaining([FAUSSE, JUSTE]));
+    // JUSTE n'est ni vérifiable ni sensible : l'avis d'origine seul, sans doute de plus.
+    expect(avis(c)).toEqual([FAUSSE]);
     expect(c.relectureObligatoire).toBe(true);
   });
 

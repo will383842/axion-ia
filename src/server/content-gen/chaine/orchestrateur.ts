@@ -103,6 +103,7 @@ import {
 import { ChaineEteinteError, exigerChaineAllumee, roleAllume } from "./roles/interrupteur";
 import { verifierFaits, type ResultatLien } from "./roles/verificateur-faits";
 import {
+  aSignaler,
   ciblesApresEdition,
   douteCible,
   verifierPhrasesCiblees,
@@ -1201,8 +1202,11 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       faits,
       intertitresDuPlan,
     );
+    // Phrase ni vérifiable ni sensible : l'avis d'origine suffit, aucun doute de plus.
+    const retenus = (doutes: ReadonlyArray<Correction>) =>
+      doutes.filter((d) => aSignaler(d.verification?.affirmation ?? ""));
     const ajouterDoutes = (doutes: ReadonlyArray<Correction>) => {
-      for (const d of doutes) {
+      for (const d of retenus(doutes)) {
         const vise = d.verification?.affirmation;
         if (avertissements.some((a) => estAvisANuancer(a) && a.verification?.affirmation === vise))
           continue;
@@ -1244,7 +1248,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
     if (cibles.length > 0) {
       await journal(
         "edite",
-        `dernière vérification : ${validees.length} phrase(s) confirmée(s), ${doutes.length} à relire`,
+        `dernière vérification : ${validees.length} phrase(s) confirmée(s), ${retenus(doutes).length} à relire`,
       );
     }
   }

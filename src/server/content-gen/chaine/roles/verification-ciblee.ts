@@ -120,6 +120,30 @@ const sansBalises = (h: string) =>
     .replace(/\s+/g, " ")
     .trim();
 
+const MOTS_OUTILS: ReadonlySet<string> = new Set(
+  (
+    "les des une aux dans pour par sur sous avec que qui quoi dont est sont ont elle elles ils lui " +
+    "leur leurs son ses ces cet cette vos nos votre notre mais donc car ainsi aussi plus moins tres " +
+    "bien vous nous"
+  ).split(" "),
+);
+/** Mots porteurs (trois lettres ou plus, hors mots-outils), réduits à leurs cinq premières lettres. */
+const porteurs = (t: string): Set<string> =>
+  new Set(
+    normaliserTitre(t)
+      .split(/[\s-]+/)
+      .filter((m) => m.length >= 3 && !MOTS_OUTILS.has(m))
+      .map((m) => m.slice(0, 5)),
+  );
+
+/** Une phrase inédite reprend la phrase d'origine : ces deux seuils de mots porteurs communs. */
+const MOTS_COMMUNS_MIN = 2;
+const PART_COMMUNE_MIN = 1 / 3;
+
+/** Seule une phrase vérifiable ou sensible peut recevoir un doute « non examinée ». */
+export const aSignaler = (phrase: string): boolean =>
+  estVerifiable(phrase) || naturesSensibles(phrase).length > 0;
+
 interface PhraseSituee extends CiblePhrase {
   readonly paragraphe: string;
   /** Exemple étiqueté ou offre maison : jamais une phrase neuve à vérifier. */
@@ -157,7 +181,7 @@ export interface AvisSuivi {
 
 /**
  * Ce qu'il faut rejuger après l'éditeur : les phrases visées par un avis et encore présentes, leurs
- * remplaçantes, et toute phrase neuve vérifiable ou sensible. Sont laissés tels quels (absents de
+ * remplaçantes (à sa place, ou reconnues ailleurs), et toute phrase neuve vérifiable ou sensible. Sont laissés tels quels (absents de
  * `suivis`) : un avis dont UNE phrase n'est pas retrouvée AVANT l'édition, et un avis « à nuancer »
  * dont une phrase visée est encore là à l'identique.
  */
@@ -199,6 +223,7 @@ export function ciblesApresEdition(
     return cible.slice(debut, fin).filter((p) => !clesAvant.has(cle(p)));
   };
 
+  const exempte = exemptionsDuVerificateur({ ...apres, faits, intertitresDuPlan });
   const choisies = new Map<string, PhraseSituee>();
   const choisir = (p: PhraseSituee) => void (choisies.has(cle(p)) || choisies.set(cle(p), p));
   const suivis: AvisSuivi[] = [];
@@ -209,9 +234,20 @@ export function ciblesApresEdition(
     const requises = vises.flatMap((p) => {
       const la = nouvelles.find((n) => cle(n) === cle(p));
       if (la !== undefined) return [la];
-      // Rien à sa place : elle peut avoir été déplacée ou reformulée ailleurs.
-      const surPlace = remplacantes(p);
-      return surPlace.length > 0 ? surPlace : inedites;
+      const origine = porteurs(p.phrase);
+      const communs = (n: PhraseSituee) =>
+        [...porteurs(n.phrase)].filter((m) => origine.has(m)).length;
+      // À sa place : sauf une phrase sans rapport qui n'a rien à vérifier.
+      const surPlace = remplacantes(p).filter((n) => communs(n) > 0 || aSignaler(n.phrase));
+      // Ailleurs : déplacée ou reformulée, reconnue à ses mots porteurs.
+      const proches = inedites.filter((n) => {
+        const c = communs(n);
+        return c >= MOTS_COMMUNS_MIN && c >= origine.size * PART_COMMUNE_MIN;
+      });
+      // Neuve que le vérificateur complet n'exige pas de sourcer : tenue pour validée.
+      return [...new Set([...surPlace, ...proches])].filter(
+        (n) => clesAvant.has(cle(n)) || !(estOffre(n.phrase) || exempte(n.phrase, n.section)),
+      );
     });
     requises.forEach(choisir);
     const remarque = a.verification?.nuance?.remarque;
@@ -222,12 +258,8 @@ export function ciblesApresEdition(
       a.probleme.startsWith(`${CODE_A_NUANCER} :`) && vises.some((p) => clesApres.has(cle(p)));
     if (!intacte) suivis.push({ avis: a, requises: requises.map(cle) });
   }
-  const exempte = exemptionsDuVerificateur({ ...apres, faits, intertitresDuPlan });
   const neuves = nouvelles.filter(
-    (p) =>
-      neuve(p) &&
-      (estVerifiable(p.phrase) || naturesSensibles(p.phrase).length > 0) &&
-      !exempte(p.phrase, p.section),
+    (p) => neuve(p) && aSignaler(p.phrase) && !exempte(p.phrase, p.section),
   );
   neuves.forEach(choisir);
   const nue = (p: PhraseSituee): CiblePhrase => {
@@ -250,22 +282,6 @@ export const douteCible = (c: CiblePhrase): Correction => ({
   attendu: "Phrase non confirmée après l'édition : à contrôler avant publication",
   verification: { affirmation: c.phrase, motif: "non_examinee" },
 });
-
-const MOTS_OUTILS: ReadonlySet<string> = new Set(
-  (
-    "les des une aux dans pour par sur sous avec que qui quoi dont est sont ont elle elles ils lui " +
-    "leur leurs son ses ces cet cette vos nos votre notre mais donc car ainsi aussi plus moins tres " +
-    "bien vous nous"
-  ).split(" "),
-);
-/** Mots porteurs (trois lettres ou plus, hors mots-outils), réduits à leurs cinq premières lettres. */
-const porteurs = (t: string): Set<string> =>
-  new Set(
-    normaliserTitre(t)
-      .split(/[\s-]+/)
-      .filter((m) => m.length >= 3 && !MOTS_OUTILS.has(m))
-      .map((m) => m.slice(0, 5)),
-  );
 
 /** L'extrait est assez long pour dire quelque chose et reprend les mots porteurs de la phrase. */
 function soutient(phrase: string, extrait: string): boolean {
