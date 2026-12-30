@@ -172,9 +172,9 @@
   "situation-type-retraite": {
     "accroche": "Les anciens confrères vous parlent encore de leurs tracas ; sans rien à proposer, la conversation s'arrête là.",
     "vitrine": {
-      "intertitre": "Que faire une fois rentré chez vous ?",
-      "accent": "chez vous",
-      "espace": "Chez vous, au calme, saisissez dans votre espace l'usine ou l'association dont le responsable vient d'accepter.",
+      "intertitre": "Que faire une fois la journée finie ?",
+      "accent": "la journée finie",
+      "espace": "Une fois au calme, saisissez dans votre espace l'usine ou l'association dont le responsable vient d'accepter.",
       "pageWeb": "Si la réponse tarde, votre ancien confrère garde une page à votre nom pour revenir vers vous quand il veut.",
       "carte": "Lors d'un déjeuner entre anciens, la carte à imprimer évite de griffonner vos coordonnées sur la nappe."
     }

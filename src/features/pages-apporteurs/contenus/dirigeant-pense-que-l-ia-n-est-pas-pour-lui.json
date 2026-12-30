@@ -76,7 +76,7 @@
           ],
           [
             "« Mon équipe ne suivra pas. »",
-            "« C'est une vraie question. Posez-la directement à ceux qui viendraient chez vous. »"
+            "« C'est une vraie question. Posez-la directement à ceux qui viendraient dans votre entreprise. »"
           ]
         ]
       },
@@ -285,8 +285,8 @@
     }
   ],
   "vitrine": {
-    "intertitre": "Comment laisser une trace sans insister ?",
-    "accent": "sans insister",
+    "intertitre": "Que lui laisser entre les mains ?",
+    "accent": "entre les mains",
     "espace": "Le jour où il dit oui, déclarez-le : votre espace personnel dévoile alors le chemin de son dossier, étape après étape.",
     "pageWeb": "Les méfiants aiment regarder sans témoin. Laissez-lui découvrir votre page web seul chez lui ; libre à lui de vous écrire ensuite.",
     "carte": "Plutôt que d'insister, posez une carte à imprimer sur la table : le QR attendra qu'il repense à votre page."
@@ -300,7 +300,7 @@
   "questionsIntertitre": "Objections sur l'IA : que demandent les apporteurs ?",
   "questions": [
     {
-      "question": "Comment convaincre le dirigeant d'une PME que l'IA le concerne ?",
+      "question": "Comment convaincre un dirigeant que l'IA le concerne ?",
       "reponse": "Ne cherchez pas à convaincre : citez une tâche répétitive de son métier, comme les devis ou les relances, puis proposez un premier échange.",
       "sources": [
         {

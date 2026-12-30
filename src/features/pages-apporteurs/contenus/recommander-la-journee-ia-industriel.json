@@ -246,7 +246,7 @@
   "questionsIntertitre": "Présenter une usine : que faut-il savoir ?",
   "questions": [
     {
-      "question": "Comment recommander une formation à l'IA à une PME industrielle ?",
+      "question": "Comment recommander une formation à l'IA à un industriel ?",
       "reponse": "Partez d'un accroc connu de l'atelier, comme un devis au jugé ou un défaut qui revient, puis présentez le dirigeant à Axion-IA.com.",
       "sources": [
         {

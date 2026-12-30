@@ -66,7 +66,7 @@
         ],
         "paragraphes": [
           "Oui, si vos engagements envers la banque le permettent. Reprenez d'abord contact : le contrat demande une vraie rencontre ou un vrai échange avec la personne inscrite.",
-          "Avant de transmettre ses coordonnées, prévenez-la et dites-lui pourquoi. Ce que vous savez de ses comptes reste chez vous."
+          "Avant de transmettre ses coordonnées, prévenez-la et dites-lui pourquoi. Ce que vous savez de ses comptes reste avec vous."
         ],
         "dessin": "conversation"
       }
@@ -269,7 +269,7 @@
   "premierClient": {
     "intertitre": "Qui revoir après la banque ?",
     "accent": "après la banque",
-    "connaissances": "La dirigeante de PME dont vous avez suivi les projets prend encore de vos nouvelles. Invitez-la à déjeuner, puis laissez-lui un flyer.",
+    "connaissances": "La dirigeante dont vous avez suivi les projets prend encore de vos nouvelles. Invitez-la à déjeuner, puis laissez-lui un flyer.",
     "visites": "Dans un parc d'entreprises, vous savez lire une activité d'un coup d'œil. Présentez-vous au dirigeant et laissez le flyer de La Journée IA."
   },
   "questionsIntertitre": "Que vérifie un ancien banquier avant de signer ?",

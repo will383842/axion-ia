@@ -35,7 +35,7 @@
         ],
         "paragraphes": [
           "Non. Grande agglomération ou bourg, ce qui compte est de connaître des responsables d'entreprise, d'association ou de collectivité.",
-          "Une structure loin de chez vous peut aussi être présentée, dès lors que vous avez rencontré ou joint l'un de ses représentants."
+          "Une structure éloignée de votre domicile peut aussi être présentée, dès lors que vous avez rencontré ou joint l'un de ses représentants."
         ],
         "dessin": "route"
       }
@@ -63,7 +63,7 @@
           "Aucun secteur géographique ne vous est attribué, et personne n'en reçoit un.",
           "La protection porte sur l'établissement que vous déclarez, pas sur une ville ni un département.",
           "Le contrat est le même, que vous soyez au nord ou au sud.",
-          "Vous gardez la liberté de présenter des entreprises près de chez vous comme ailleurs."
+          "Vous gardez la liberté de présenter des entreprises près de votre domicile comme ailleurs."
         ]
       }
     },
@@ -224,8 +224,8 @@
     },
     {
       "id": "echange",
-      "intertitre": "Comment commencer depuis chez vous ?",
-      "accent": "chez",
+      "intertitre": "Comment commencer depuis votre domicile ?",
+      "accent": "domicile",
       "fond": "sable",
       "bloc": {
         "type": "paragraphes",
@@ -265,7 +265,7 @@
           },
           {
             "titre": "Un atelier de mécanique de précision",
-            "texte": "Il est situé près de chez vous, et son responsable vous a parlé de ses plans à classer.",
+            "texte": "Il est situé dans votre quartier, et son responsable vous a parlé de ses plans à classer.",
             "taille": "pme",
             "dessin": "atelier"
           },
@@ -283,8 +283,8 @@
     "intertitre": "Comment travailler depuis votre propre région ?",
     "accent": "votre propre région",
     "espace": "Que l'entreprise soit au bout de votre rue ou à l'autre bout du pays, votre espace personnel montre où elle en est, au même endroit.",
-    "pageWeb": "Un cousin installé loin de chez vous dirige une société ? Envoyez-lui votre page web : il y lit votre prénom et vous écrit.",
-    "carte": "Sur les marchés d'affaires locaux, la carte à imprimer et son QR font connaître votre page près de chez vous."
+    "pageWeb": "Un cousin installé à l'autre bout du pays dirige une société ? Envoyez-lui votre page web : il y lit votre prénom et vous écrit.",
+    "carte": "Sur les marchés d'affaires locaux, la carte à imprimer et son QR font connaître votre page dans votre secteur."
   },
   "liens": [
     {

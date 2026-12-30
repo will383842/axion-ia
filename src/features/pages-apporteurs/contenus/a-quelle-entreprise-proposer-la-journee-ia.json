@@ -154,7 +154,7 @@
     },
     {
       "id": "lieu",
-      "intertitre": "Et une entreprise située loin de chez vous ?",
+      "intertitre": "Et une entreprise située loin de votre domicile ?",
       "accent": "loin",
       "fond": "ivoire",
       "bloc": {
@@ -228,7 +228,7 @@
     "intertitre": "Par quelle entreprise commencer ?",
     "accent": "commencer",
     "connaissances": "Au comptoir du traiteur, le gérant soupire sur ses commandes recopiées à la main ? C'est le moment de lui tendre un flyer et d'écouter.",
-    "visites": "Choisissez une zone d'activités près de chez vous. Une PME avec des bureaux et une équipe administrative mérite votre premier arrêt."
+    "visites": "Choisissez une zone d'activités près de votre domicile. Une entreprise avec des bureaux et une équipe administrative mérite votre premier arrêt."
   },
   "questionsIntertitre": "Quels doutes reviennent au moment de choisir ?",
   "questions": [

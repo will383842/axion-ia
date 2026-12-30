@@ -93,7 +93,7 @@
       "pageWeb": "Votre prénom sur une page web, quelques mots sur votre parcours, et le dirigeant qui vous appréciait retrouve le fil pour vous écrire."
     },
     "premierClient": {
-      "connaissances": "La dirigeante de PME dont vous avez suivi les projets prend encore de vos nouvelles. Invitez-la à déjeuner, puis laissez-lui un flyer."
+      "connaissances": "La dirigeante dont vous avez suivi les projets prend encore de vos nouvelles. Invitez-la à déjeuner, puis laissez-lui un flyer."
     },
     "appel": {
       "texte": "Racontez-nous vos années de banque autour d'un rendez-vous tranquille. Pensez à relire les engagements pris envers votre ancien employeur avant de nous rejoindre."
@@ -206,7 +206,7 @@
       "accent": "débordait",
       "parler": "Vous craignez de froisser un client fidèle ? Exposez-nous le contexte, nous réfléchissons avec vous à la façon la plus délicate d'aborder la chose.",
       "avancer": "Chaque lundi vous ressaisissez les mêmes feuilles d'heures. Vous en parlez au dirigeant, puis, s'il le veut, nous regardons cela avec lui.",
-      "simples": "Votre réserve est une qualité. Rien ne vous pousse à parler de nous à chaque mission, et vos confidences de travail restent chez vous."
+      "simples": "Votre réserve est une qualité. Rien ne vous pousse à parler de nous à chaque mission, et vos confidences de travail restent les vôtres."
     },
     "vitrine": {
       "espace": "Habituée à tout suivre pour vos clients, vous trouvez dans votre espace personnel, déjà rangé, l'avancement de chaque entreprise que vous présentez.",
