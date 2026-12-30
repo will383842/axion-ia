@@ -32,7 +32,7 @@ import { cleDeComptage } from "@/lib/client-ip-core";
 import { ORIGINE_RAPPEL } from "@/lib/contact/accuse-attendu";
 import { encryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
-import { checkRateLimit, consulterRateLimit, enregistrerTentative } from "@/lib/rate-limit";
+import { checkRateLimit, reserverTentative, type Reservation } from "@/lib/rate-limit";
 import { parseLocale } from "@/lib/schemas/locale";
 import { signalerHoneypot } from "@/lib/security/honeypot-observable";
 import { hashIp } from "@/lib/security/ip-hash";
@@ -43,8 +43,8 @@ import { notifyApresReponse } from "@/server/notifications/apres-reponse";
  * Quotas LARGES par connexion : un opérateur mobile ou un bureau partage une seule adresse entre beaucoup de
  * visiteurs, et ce formulaire existe pour les jours d'affluence. Le quota serré porte sur le NUMÉRO.
  *
- * Hors anti-inondation, les quotas ne comptent que les demandes ENREGISTRÉES : consultés avant l'écriture, décomptés
- * après. Une panne ou un double envoi ne ferme donc le formulaire à personne.
+ * Hors anti-inondation, les quotas ne comptent que les demandes ENREGISTRÉES : la place est réservée avant l'écriture
+ * (des envois simultanés ne passent donc pas tous), puis rendue après une panne, un double envoi ou un autre refus.
  */
 const ANTI_INONDATION = { limit: 60, windowSec: 600 } as const;
 /** Demandes enregistrées par connexion : quelques connexions ne doivent pas remplir le plafond de tous. */
@@ -187,8 +187,13 @@ export async function demanderUnRappel(fd: FormData): Promise<void> {
   const { demande } = lecture;
 
   const empreinteNumero = empreinte(demande.telephone);
-  const cleNumero = empreinteNumero ? `rappel-numero:${empreinteNumero}` : null;
-  if (cleNumero && !(await consulterRateLimit(cleNumero, QUOTA_NUMERO)).allowed) {
+  const places: Reservation[] = [];
+  const rendreLesPlaces = () => Promise.all(places.map((p) => p.rendre()));
+
+  if (empreinteNumero) {
+    places.push(await reserverTentative(`rappel-numero:${empreinteNumero}`, QUOTA_NUMERO));
+  }
+  if (places.some((p) => !p.allowed)) {
     await refuser(
       locale,
       {
@@ -199,8 +204,9 @@ export async function demanderUnRappel(fd: FormData): Promise<void> {
     );
   }
 
-  const cleConnexion = `rappel-connexion:${cleDeComptage(ip)}`;
-  if (!(await consulterRateLimit(cleConnexion, QUOTA_CONNEXION)).allowed) {
+  places.push(await reserverTentative(`rappel-connexion:${cleDeComptage(ip)}`, QUOTA_CONNEXION));
+  if (places.some((p) => !p.allowed)) {
+    await rendreLesPlaces();
     await refuser(
       locale,
       {
@@ -211,8 +217,10 @@ export async function demanderUnRappel(fd: FormData): Promise<void> {
     );
   }
 
-  if (!(await consulterRateLimit(CLE_TOTAL, PLAFOND_GLOBAL)).allowed) {
+  places.push(await reserverTentative(CLE_TOTAL, PLAFOND_GLOBAL));
+  if (places.some((p) => !p.allowed)) {
     signalerPlafond();
+    await rendreLesPlaces();
     await refuser(
       locale,
       {
@@ -225,6 +233,7 @@ export async function demanderUnRappel(fd: FormData): Promise<void> {
 
   const resultat = await enregistrer(locale, demande, ip);
   if (resultat === null) {
+    await rendreLesPlaces();
     return refuser(
       locale,
       {
@@ -236,12 +245,9 @@ export async function demanderUnRappel(fd: FormData): Promise<void> {
   }
 
   // Doublon : la première demande a déjà alerté, et déjà été comptée.
-  if (resultat !== "doublon") {
-    await Promise.all([
-      ...(cleNumero ? [enregistrerTentative(cleNumero, QUOTA_NUMERO)] : []),
-      enregistrerTentative(cleConnexion, QUOTA_CONNEXION),
-      enregistrerTentative(CLE_TOTAL, PLAFOND_GLOBAL),
-    ]);
+  if (resultat === "doublon") {
+    await rendreLesPlaces();
+  } else {
     notifyApresReponse(
       {
         category: "CONTACT_FORM_SUBMITTED",

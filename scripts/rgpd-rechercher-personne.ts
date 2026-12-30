@@ -37,6 +37,11 @@ import { PrismaClient } from "../prisma/generated/client";
 import { decryptPii } from "../src/lib/pii-crypto";
 import { hashEmailForLookup } from "../src/lib/security/email-hash";
 import { lireTelephone } from "../src/lib/telephone";
+import {
+  comparerTelephone,
+  conclusionTelephone,
+  nomPourApercu,
+} from "../src/server/rgpd/comparer-telephone";
 
 const prisma = new PrismaClient();
 
@@ -46,16 +51,6 @@ function memeEmail(chiffre: string | null, recherche: string): boolean {
   const clair = decryptPii(chiffre);
   if (typeof clair !== "string") return false;
   return clair.trim().toLowerCase() === recherche;
-}
-
-function memeTelephone(stocke: string | null, e164: string): boolean {
-  if (!stocke) return false;
-  try {
-    const lu = lireTelephone(decryptPii(stocke));
-    return lu.ok && lu.e164 === e164;
-  } catch {
-    return false;
-  }
 }
 
 interface Trouvaille {
@@ -89,16 +84,16 @@ async function main(): Promise<void> {
       type: true,
     },
   });
+  const nonCompares: string[] = [];
   for (const s of soumissions) {
-    const trouvee = numero?.ok
-      ? memeTelephone(s.contactPhone, numero.e164)
-      : memeEmail(s.contactEmail, recherche);
-    if (trouvee) {
+    const comparaison = numero?.ok ? comparerTelephone(s.contactPhone, numero.e164) : null;
+    if (comparaison === "illisible") nonCompares.push(s.id);
+    if (comparaison ? comparaison === "oui" : memeEmail(s.contactEmail, recherche)) {
       trouvailles.push({
         table: "submissions",
         id: s.id,
         cree: s.submittedAt.toISOString().slice(0, 10),
-        apercu: `${decryptPii(s.contactName) ?? "—"} · ${s.type}`,
+        apercu: `${nomPourApercu(s.contactName)} · ${s.type}`,
       });
     }
   }
@@ -109,11 +104,8 @@ async function main(): Promise<void> {
     for (const t of trouvailles) {
       console.log(`  ${t.table.padEnd(20)} ${t.cree}  ${t.id}  ${t.apercu}`);
     }
-    console.log(
-      trouvailles.length === 0
-        ? "Aucune donnée trouvée pour ce numéro dans les demandes du site."
-        : `\n${trouvailles.length} enregistrement(s).`,
-    );
+    for (const id of nonCompares) console.log(`  non comparé          submissions  ${id}`);
+    console.log(`\n${conclusionTelephone(trouvailles.length, nonCompares.length)}`);
     console.log(
       "⚠️ Candidatures, podcasts, stagiaires et apporteurs n'ont PAS été cherchés :\n" +
         "   relancer avec l'adresse e-mail si elle est connue. Avant tout effacement,\n" +

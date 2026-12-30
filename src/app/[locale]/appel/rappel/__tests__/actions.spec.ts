@@ -4,8 +4,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const m = vi.hoisted(() => ({
   create: vi.fn(),
   limite: vi.fn(),
-  consulter: vi.fn(),
-  decompter: vi.fn(),
+  reserver: vi.fn(),
+  rendre: vi.fn(),
   notifier: vi.fn(),
   leurre: vi.fn(),
   set: vi.fn(),
@@ -16,8 +16,7 @@ const m = vi.hoisted(() => ({
 vi.mock("@/lib/prisma", () => ({ prisma: { submission: { create: m.create } } }));
 vi.mock("@/lib/rate-limit", () => ({
   checkRateLimit: m.limite,
-  consulterRateLimit: m.consulter,
-  enregistrerTentative: m.decompter,
+  reserverTentative: m.reserver,
 }));
 vi.mock("@/lib/client-ip", () => ({ getClientIp: async () => "192.0.2.1" }));
 vi.mock("@/lib/security/honeypot-observable", () => ({ signalerHoneypot: m.leurre }));
@@ -68,13 +67,28 @@ const envoyer = async (f: FormData): Promise<string> => {
   return "aucune redirection";
 };
 const erreursRendues = () => JSON.parse(m.set.mock.calls[0]?.[1] as string).erreurs;
+/** Clés dont la place est encore prise : réservées, accordées, et jamais rendues. */
+const prises: string[] = [];
+const quotas = (accorde: (cle: string) => boolean) =>
+  m.reserver.mockImplementation(async (cle: string) => {
+    const allowed = accorde(cle);
+    if (allowed) prises.push(cle);
+    return {
+      allowed,
+      rendre: async () => {
+        m.rendre(cle);
+        if (allowed) prises.splice(prises.indexOf(cle), 1);
+      },
+    };
+  });
 const RETOUR = "REDIRECT /fr/appel/rappel";
 
 beforeEach(() => {
   vi.resetAllMocks();
   vi.stubEnv("APPEL_RAPPEL_ACTIF", "true");
   m.limite.mockResolvedValue({ allowed: true });
-  m.consulter.mockResolvedValue({ allowed: true });
+  prises.length = 0;
+  quotas(() => true);
   m.create.mockResolvedValue({ id: "sub_1" });
 });
 
@@ -116,8 +130,7 @@ describe("demanderUnRappel", () => {
       sameSite: "strict",
     });
     expect(m.limite).toHaveBeenCalledTimes(1);
-    expect(m.consulter).not.toHaveBeenCalled();
-    expect(m.decompter).not.toHaveBeenCalled();
+    expect(m.reserver).not.toHaveBeenCalled();
     expect(m.create).not.toHaveBeenCalled();
   });
 
@@ -141,30 +154,31 @@ describe("demanderUnRappel", () => {
   ])(
     "quota %s dépassé : refus qui propose une autre voie, rien d'enregistré",
     async (debut, champ) => {
-      m.consulter.mockImplementation(async (cle: string) => ({ allowed: !cle.startsWith(debut) }));
+      quotas((cle) => !cle.startsWith(debut));
       expect(await envoyer(saisie())).toBe(RETOUR);
       expect(erreursRendues()[champ]).toMatch(/créneau.*Contact/);
       expect(m.create).not.toHaveBeenCalled();
-      expect(m.decompter).not.toHaveBeenCalled();
+      expect(prises).toEqual([]);
     },
   );
 
   it("une demande enregistrée est comptée une fois par quota, sans numéro en clair", async () => {
     await envoyer(saisie());
-    const cles = m.decompter.mock.calls.map(([cle]) => String(cle));
+    const cles = [...prises];
     expect(cles.map((c) => c.split(":")[0]).sort()).toEqual([
       "rappel-connexion",
       "rappel-numero",
       "rappel-total",
     ]);
-    // Même clé et même quota à la lecture et au décompte : sinon le quota ne se remplit jamais.
-    for (const appel of m.decompter.mock.calls)
-      expect(m.consulter.mock.calls).toContainEqual(appel);
+    // Réservée AVANT l'écriture : sinon des envois simultanés passent tous.
+    expect(Math.max(...m.reserver.mock.invocationCallOrder)).toBeLessThan(
+      m.create.mock.invocationCallOrder[0]!,
+    );
     for (const cle of cles) expect(cle).not.toContain("639981234");
   });
 
   it("plafond global atteint : refus dit à la personne, équipe prévenue une seule fois", async () => {
-    m.consulter.mockImplementation(async (cle: string) => ({ allowed: cle !== "rappel-total" }));
+    quotas((cle) => cle !== "rappel-total");
     await envoyer(saisie());
     expect(m.message).toHaveBeenCalledTimes(1);
     m.set.mockClear();
@@ -172,6 +186,7 @@ describe("demanderUnRappel", () => {
     expect(erreursRendues()).toHaveProperty(GENERAL_RAPPEL);
     expect(m.message).toHaveBeenCalledTimes(1);
     expect(m.create).not.toHaveBeenCalled();
+    expect(prises).toEqual([]);
   });
 
   it("double envoi : même clé, aucune seconde alerte, et la personne lit « enregistrée »", async () => {
@@ -182,7 +197,7 @@ describe("demanderUnRappel", () => {
     expect(cles[0]).toMatch(/^rappel:/);
     expect(cles[0]!.length).toBeLessThanOrEqual(64);
     expect(m.notifier).toHaveBeenCalledTimes(1);
-    expect(m.decompter).toHaveBeenCalledTimes(3);
+    expect(prises).toHaveLength(3);
     expect(m.capture).not.toHaveBeenCalled();
   });
 
@@ -201,7 +216,8 @@ describe("demanderUnRappel", () => {
     expect(erreursRendues()).toHaveProperty(GENERAL_RAPPEL);
     expect(m.capture).toHaveBeenCalled();
     // Sinon trois essais pendant une panne bloqueraient le numéro pour la journée.
-    expect(m.decompter).not.toHaveBeenCalled();
+    expect(m.reserver).toHaveBeenCalledTimes(3);
+    expect(prises).toEqual([]);
     expect(m.notifier).not.toHaveBeenCalled();
   });
 });

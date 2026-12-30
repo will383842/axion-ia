@@ -807,6 +807,7 @@ export async function exportSubmissionsCsvAction(
   let curseur: string | null = null;
   let tronque = false;
   let illisibles = 0;
+  let ecarteesSansLecture = 0;
   for (;;) {
     const page: Prisma.SubmissionGetPayload<{ select: typeof selection }>[] =
       await prisma.submission.findMany({
@@ -822,7 +823,11 @@ export async function exportSubmissionsCsvAction(
       // La recherche libre porte sur des champs CHIFFRÉS : elle ne peut pas
       // être une clause SQL, elle s'applique après déchiffrement — ligne à
       // ligne, donc sans le plafond de scan de 2 000 lignes du listing.
-      if (searchQ && !matchSubmissionSearch(l.recherche, searchQ)) continue;
+      if (searchQ && !matchSubmissionSearch(l.recherche, searchQ)) {
+        // Coordonnée illisible : la demande est peut-être celle qu'on cherche.
+        if (Object.values(l.recherche).includes(VALEUR_ILLISIBLE)) ecarteesSansLecture += 1;
+        continue;
+      }
       lines.push(l.csv);
       illisibles += l.illisibles;
       if (lines.length >= PLAFOND_EXPORT) {
@@ -858,6 +863,14 @@ export async function exportSubmissionsCsvAction(
     );
   }
 
+  if (ecarteesSansLecture > 0) {
+    lines.push(
+      escape(
+        `### Recherche INCOMPLÈTE : ${ecarteesSansLecture} demande(s) absente(s) de ce fichier ont une coordonnée illisible et n'ont pas pu être comparées.`,
+      ),
+    );
+  }
+
   // Journal d'audit RGPD — écrit APRÈS la lecture pour pouvoir consigner ce qui
   // a réellement été rendu (nombre de lignes, troncature éventuelle). Il ne
   // portait que trois filtres sur onze : il ne permettait pas de dire de quel
@@ -872,6 +885,7 @@ export async function exportSubmissionsCsvAction(
         lignes: lignesDonnees,
         tronque,
         ...(illisibles > 0 ? { illisibles } : {}),
+        ...(ecarteesSansLecture > 0 ? { ecarteesSansLecture } : {}),
       },
       ipAddress: await getClientIp(),
     },
