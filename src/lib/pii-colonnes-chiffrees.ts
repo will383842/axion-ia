@@ -295,8 +295,6 @@ export const COLONNES_CHIFFREES: readonly ColonneChiffree[] = [
   ...v1("rendezVousDemande", ["entrepriseChiffree", "unMotChiffre"]),
   // Journal des déclarations d'appel (server/equipe/demandes/parole-appel.ts).
   ...v1("teamMemberDemandeAppel", ["personneJointe", "note", "controleMotif"]),
-  // Retours d'un apporteur : le schéma dit `encryptPii` ; aucun code ne l'écrit encore.
-  ...v1("apporteurRetour", ["texteChiffre"], "majAt"),
 
   // Octets `AXB1` (chiffrerOctetsPii) : pièces des formateurs et des organismes sous-traitants. La longueur chiffrée
   // ne change pas à la réécriture (même en-tête, même IV, même étiquette) : les CHECK de taille restent vrais.

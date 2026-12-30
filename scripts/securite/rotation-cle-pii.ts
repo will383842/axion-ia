@@ -416,14 +416,38 @@ export async function controlePii(opts: {
   return { colonnes: resultat, empreinteGlobale: globale.digest("hex") };
 }
 
+/** Refus d'un argument : son message ne cite que la ligne de commande et le registre, il peut donc être affiché. */
+class RefusArgument extends Error {
+  override name = "RefusArgument";
+}
+
+/**
+ * Le modèle demandé par `--table`, ou `undefined` sans ce drapeau. Un nom absent ou inconnu est REFUSÉ : sans ce refus,
+ * `--appliquer --table` réécrivait tout, et une faute de frappe ne traitait rien en sortant avec le code 0.
+ */
+function lireTable(args: readonly string[]): string | undefined {
+  if (args.some((a) => a.startsWith("--table=")))
+    throw new RefusArgument("écrire « --table <modèle> », avec une espace et sans « = ».");
+  const i = args.indexOf("--table");
+  if (i < 0) return undefined;
+  const nom = args[i + 1];
+  if (!nom || nom.startsWith("--"))
+    throw new RefusArgument("--table attend un nom de modèle du registre. Rien n'a été écrit.");
+  const connus = [...new Set(colonnesALire().map((c) => c.modele))].sort();
+  if (!connus.includes(nom))
+    throw new RefusArgument(
+      `--table : « ${nom} » n'est pas au registre. Rien n'a été écrit. Modèles connus : ${connus.join(", ")}.`,
+    );
+  return nom;
+}
+
 async function principal(): Promise<void> {
   const args = process.argv.slice(2);
   const appliquer = args.includes("--appliquer");
   const controle = args.includes("--controle");
   if (appliquer && controle)
     throw new Error("--controle est en lecture seule : incompatible avec --appliquer.");
-  const i = args.indexOf("--table");
-  const table = i >= 0 ? args[i + 1] : undefined;
+  const table = lireTable(args);
   if (!process.env["PII_ENCRYPTION_KEY"])
     throw new Error("PII_ENCRYPTION_KEY absente : rien à faire.");
   const { prisma } = await import("@/lib/prisma");
@@ -469,7 +493,8 @@ export function conclusion(
   casSpeciaux: readonly CasSpecial[] = CAS_SPECIAUX,
   table?: string,
 ): string[] {
-  const restant = rapport.colonnes.reduce((n, c) => n + c.lecture + c.illisibles + c.conflits, 0);
+  // Les valeurs réécrites pendant ce passage ne sont plus à traiter. Les conflits sont déjà dans `lecture - reecrites`.
+  const restant = rapport.colonnes.reduce((n, c) => n + c.lecture - c.reecrites + c.illisibles, 0);
   const nonReecrites = rapport.colonnes.filter((c) => c.ignoree);
   const lignes = [
     ...nonReecrites.map((c) => `NON RÉÉCRITE ${c.modele}.${c.champ} : ${c.ignoree}`),
@@ -492,6 +517,10 @@ if (process.argv[1]?.endsWith("rotation-cle-pii.ts")) {
   principal().then(
     () => process.exit(0),
     (e: unknown) => {
+      if (e instanceof RefusArgument) {
+        console.error(`rotation-cle-pii : refus : ${e.message}`);
+        process.exit(2);
+      }
       // Ni `e.message` (une erreur de validation Prisma peut citer des arguments) : le nom ou le code seulement.
       const code = (e as { code?: unknown } | null)?.code;
       console.error(
