@@ -30,8 +30,8 @@ export const PLAISIR_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "À Plaisir, l'audit IA cartographie les processus chronophages d'une TPE de commerce du pôle Grand Plaisir ou d'un sous-traitant des Gâtines, puis priorise 3 à 5 chantiers d'automatisation à fort ROI.",
-      en: "À Plaisir, l'audit IA cartographie les processus chronophages d'une TPE de commerce du pôle Grand Plaisir ou d'un sous-traitant des Gâtines, puis priorise 3 à 5 chantiers d'automatisation à fort ROI.",
+      fr: "À Plaisir, l'audit IA cartographie les processus chronophages d'une TPE de commerce du pôle Grand Plaisir ou d'un sous-traitant des Gâtines, dans une lecture globale de l'affaire, puis ouvre d'abord les chantiers d'automatisation à fort ROI là où elle a le plus à gagner.",
+      en: "À Plaisir, l'audit IA cartographie les processus chronophages d'une TPE de commerce du pôle Grand Plaisir ou d'un sous-traitant des Gâtines, dans une lecture globale de l'affaire, puis ouvre d'abord les chantiers d'automatisation à fort ROI là où elle a le plus à gagner.",
     },
     interventions: {
       fr: "Nos interventions à Plaisir automatisent le quotidien des artisans et PME locales : génération de devis, relances clients, suivi de chantier, ressaisie comptable — directement sur vos outils existants.",

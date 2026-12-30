@@ -31,8 +31,8 @@ export const GRIGNY_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit sur place IA à Grigny dès {{price:audit-flash|flat}} — 4 heures pour identifier 3 à 5 automatisations prioritaires dans le commerce, le transport ou la construction.",
-      en: "Audit sur place IA à Grigny dès {{price:audit-flash|flat}} — 4 heures pour identifier 3 à 5 automatisations prioritaires dans le commerce, le transport ou la construction.",
+      fr: "Audit sur place IA à Grigny dès {{price:audit-flash|flat}} — 4 heures pour embrasser votre commerce, votre activité de transport ou de construction, puis désigner les automatisations au plus fort gain possible.",
+      en: "Audit sur place IA à Grigny dès {{price:audit-flash|flat}} — 4 heures pour embrasser votre commerce, votre activité de transport ou de construction, puis désigner les automatisations au plus fort gain possible.",
     },
     interventions: {
       fr: "Formation collective à Grigny dès {{price:intervention-4h|flat}} — Williams intervient sur site pour automatiser facturation, planning ou suivi clients.",
