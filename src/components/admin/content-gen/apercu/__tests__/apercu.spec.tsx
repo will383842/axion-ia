@@ -73,9 +73,13 @@ describe("rendu de l'aperçu : le gabarit public", () => {
   it("actualité : CorpsActualite2027, corps assaini, source non web écartée", async () => {
     const el = (await RenduApercu({
       job: job({ contentType: "blog_from_rss", inputPayload: { rssLink: "javascript:alert(1)" } }),
-    })) as ReactElement<{ t: { body: string; article: { newsSourceUrl: string | null } } }>;
+    })) as ReactElement<{
+      t: { body: string; article: { newsSourceUrl: string | null; id: string } };
+    }>;
     expect(el.type).toBe(CorpsActualite2027);
     sain(el.props.t.body);
+    // Colonne UUID en base : un identifiant inventé d'une autre forme fait planter la page.
+    expect(el.props.t.article.id).toMatch(/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/);
     expect(el.props.t.article.newsSourceUrl).toBeNull();
   });
 

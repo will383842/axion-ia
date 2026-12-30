@@ -49,6 +49,8 @@ export interface SelectHeroImageInput extends AssignHeroImageInput {
   readonly contentType: string;
   /** Simulation : ne réserve aucune photo (aperçu du rattrapage). */
   readonly dryRun?: boolean;
+  /** Clés de photos à écarter en plus (aperçu : celles déjà proposées à d'autres articles). */
+  readonly exclure?: ReadonlySet<string>;
 }
 
 export interface SelectedHero {
@@ -142,36 +144,58 @@ async function tryUnsplash(
  * Cascade Unsplash : requête spécifique → thème court (2 tokens). Rien de
  * pertinent → null (F122 : l'illustration de rubrique prend le relais).
  */
+/** Au plus 6 recherches par article : le quota gratuit d'Unsplash est de 50 par heure. */
+const RECHERCHES_MAX = 6;
+
+type Sujet = ReturnType<typeof buildTopic>;
+
 /**
- * Règles qualité (CONTENT_IMAGES_QUALITE actif) : cascade spécifique → court,
- * chaque étape = 1 recherche de 20 résultats, photo jamais déjà utilisée (autre
- * article ou corps), pertinente et de bonne taille. Rien de pertinent → null
- * (illustration de rubrique), JAMAIS de photo hors sujet.
+ * Ordre des recherches : requête précise, thème court, requête proche (synonymes anglais), puis les
+ * pages suivantes. La pertinence reste mesurée sur les mots du sujet : jamais de photo hors sujet.
+ */
+function planDeRecherche(base: string | null): Array<Sujet & { page: number }> {
+  if (!base) return [];
+  const precise = buildTopic(base);
+  const court = buildTopic(broadenQuery(base) ?? "");
+  const proche = {
+    query: precise.terms.map((t) => t.words[1] ?? t.words[0]).join(" "),
+    terms: precise.terms,
+  };
+  const uniques = [precise, court, proche].filter(
+    (s, i, tous) => s.query && tous.findIndex((x) => x.query === s.query) === i,
+  );
+  return [1, 2, 3].flatMap((page) => uniques.map((s) => ({ ...s, page }))).slice(0, RECHERCHES_MAX);
+}
+
+/**
+ * Règles qualité (CONTENT_IMAGES_QUALITE actif) : chaque étape du plan = 1 recherche de
+ * 20 résultats, photo jamais déjà utilisée (article, brouillon ou corps), pertinente et de bonne
+ * taille. Rien de pertinent → null (illustration de rubrique), JAMAIS de photo hors sujet.
  */
 async function selectHeroQuality(input: SelectHeroImageInput): Promise<SelectedHero | null> {
   if (!process.env.UNSPLASH_ACCESS_KEY) return null;
-  const base = buildUnsplashQuery(input);
-  const raw: string[] = [];
-  if (base) {
-    raw.push(base);
-    const broad = broadenQuery(base);
-    if (broad) raw.push(broad);
-  }
 
   let accept: (url: string) => Promise<boolean>;
   try {
-    accept = makePhotoGate(await loadUsedPhotoKeys(), { reserve: input.dryRun !== true });
+    const prises = await loadUsedPhotoKeys();
+    for (const cle of input.exclure ?? []) prises.add(cle);
+    accept = makePhotoGate(prises, { reserve: input.dryRun !== true });
   } catch {
     return null; // mémoire des doublons illisible → image en attente plutôt qu'un doublon
   }
 
-  const tried = new Set<string>();
-  for (const r of raw) {
-    const { query, terms } = buildTopic(r);
-    if (!query || tried.has(query)) continue;
-    tried.add(query);
+  const pages = new Map<string, number>();
+  for (const { query, terms, page } of planDeRecherche(buildUnsplashQuery(input))) {
+    if (page > (pages.get(query) ?? page)) continue;
     try {
-      const photo = await findQualityUnsplashPhoto({ jobId: input.jobId, query, terms, accept });
+      const photo = await findQualityUnsplashPhoto({
+        jobId: input.jobId,
+        query,
+        terms,
+        accept,
+        page,
+        onTotalPages: (n) => pages.set(query, n),
+      });
       if (photo?.hotlinkUrl && photo.attribution?.photographer) {
         return {
           source: "unsplash",
@@ -182,8 +206,10 @@ async function selectHeroQuality(input: SelectHeroImageInput): Promise<SelectedH
           photographerUrl: photo.attribution.photographerUrl,
         };
       }
-    } catch {
-      // provider désactivé / rate-limit / réseau → requête suivante.
+    } catch (err) {
+      // Quota atteint ou provider coupé : insister ne sert à rien. Réseau → recherche suivante.
+      const code = (err as { code?: string }).code;
+      if (code === "rate_limited" || code === "auth_failed") break;
     }
   }
   return null;

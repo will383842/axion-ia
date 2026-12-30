@@ -516,14 +516,13 @@ describe(
   "délai maximal : une ancienne exécution n'abîme pas la nouvelle",
   { timeout: 30_000 },
   () => {
-    // La génération « sans réponse » est rompue après chaque cas : sans cela, le worker garde le
-    // contenu marqué « en cours » (module partagé) et le cas suivant est repoussé.
-    let rompre: (() => void) | undefined;
+    // Le worker ne traite pas deux fois le même contenu à la fois : après le cas, l'appel resté sans
+    // réponse finit par échouer, sinon `job-1` resterait « en cours » pour le cas suivant.
+    let couperLeFournisseur: (e: Error) => void = () => undefined;
     afterEach(async () => {
       vi.useRealTimers();
-      rompre?.();
-      rompre = undefined;
-      await new Promise((r) => setTimeout(r, 50));
+      couperLeFournisseur(new Error("fournisseur coupé après le cas"));
+      await new Promise<void>((r) => setTimeout(r, 0));
     });
 
     async function depasserLeDelai(entreTemps?: () => void) {
@@ -532,10 +531,8 @@ describe(
       const generationAtteinte = new Promise<void>((r) => (atteint = r));
       h.etat.surGeneration = () => {
         atteint();
-        // le fournisseur ne répond jamais
-        return new Promise<void>((_, rejeter) => {
-          rompre = () => rejeter(new Error("fin du cas"));
-        });
+        // le fournisseur ne répond pas avant le délai
+        return new Promise<void>((_ok, ko) => (couperLeFournisseur = ko));
       };
       const exec = lancer();
       exec.catch(() => undefined);

@@ -19,6 +19,7 @@
 
 import { prisma } from "../../../lib/prisma";
 import { altImageDeHero } from "./alt-hero-francais";
+import { photoKeyFromUrl } from "./photo-quality";
 import { selectHeroImage } from "./select-hero-image";
 import type { Prisma } from "../../../../prisma/generated/client";
 
@@ -107,6 +108,9 @@ export async function backfillHeroImages(
     items: [],
   };
 
+  // Aperçu : rien n'est écrit ni réservé, on écarte donc ici les photos déjà proposées.
+  const proposees = new Set<string>();
+
   for (const a of articles) {
     const t = a.translations[0];
     const slug = t?.slug ?? a.id;
@@ -144,6 +148,7 @@ export async function backfillHeroImages(
       contentType,
       primaryKeyword,
       dryRun,
+      ...(dryRun ? { exclure: proposees } : {}),
       ...(anchorVilleSlug ? { anchorVilleSlug } : {}),
     });
 
@@ -156,6 +161,8 @@ export async function backfillHeroImages(
     }
 
     const isReplace = Boolean(a.featuredImage);
+    const cle = photoKeyFromUrl(hero.url);
+    if (cle) proposees.add(cle);
 
     if (!dryRun) {
       await prisma.article.update({

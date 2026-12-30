@@ -1,7 +1,7 @@
 /** Défaut 7 : quand un titre du plan déjà reporté doit-il attendre ? */
 import { describe, expect, it } from "vitest";
 
-import { motifAttentePlan, type TitreAuReveil } from "../lib-attente-plan";
+import { motifAttentePlan, type TitreAuReveil } from "../attente-plan";
 
 const titre = (extra: Partial<TitreAuReveil> = {}): TitreAuReveil => ({
   inputPayload: { plan365: { id: "C575" } },
