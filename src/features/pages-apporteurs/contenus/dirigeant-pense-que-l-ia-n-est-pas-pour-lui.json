@@ -297,6 +297,10 @@
     "connaissances": "Votre oncle couvreur reste fidèle à son carnet : à l'anniversaire de mamie, posez un flyer près de lui, sans commentaire.",
     "visites": "Un premier refus en visite n'a rien de grave. Remerciez, laissez le document s'il l'accepte, et passez à l'entreprise suivante."
   },
+  "flyersMetier": {
+    "choix": ["apport-ia"],
+    "accroche": "Face à un dirigeant qui doute, ce flyer part de ses marges et de ses charges plutôt que de la technique."
+  },
   "questionsIntertitre": "Objections sur l'IA : que demandent les apporteurs ?",
   "questions": [
     {
