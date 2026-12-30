@@ -8,6 +8,7 @@ vi.mock("@/auth", () => ({ auth: async () => ({ user: { role: role() } }) }));
 vi.mock("@/features/console-contenus/contrat-serveur", () => ({
   Cadre: () => null,
   lireCalendrier: async () => [],
+  lireSansDate: async () => [],
 }));
 vi.mock("@/features/console-contenus/calendrier/lire-campagnes-mois", () => ({
   lireCampagnesDuMois: async () => ({}),
