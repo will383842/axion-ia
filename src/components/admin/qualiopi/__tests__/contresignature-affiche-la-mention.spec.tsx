@@ -102,6 +102,7 @@ describe("la mention est lue avant de contresigner", () => {
       <PieceSignaturePanel
         documentGenereId="d1"
         numero="AXI-1"
+        pieceType="convention_formation"
         pieceLibelle="convention de formation"
         parties={["client", "axionia"]}
         signatures={[]}
