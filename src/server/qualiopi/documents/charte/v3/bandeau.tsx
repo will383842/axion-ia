@@ -102,6 +102,16 @@ function Logo(): React.ReactElement {
   );
 }
 
+/** Le sous-titre tient sur deux lignes : au-delà, le nom est abrégé (il est repris en entier plus bas). */
+const NOM_BANDEAU_MAX = 55;
+
+export function nomBandeau(nom: string): string {
+  if (nom.length <= NOM_BANDEAU_MAX) return nom;
+  const debut = nom.slice(0, NOM_BANDEAU_MAX);
+  const espace = debut.lastIndexOf(" ");
+  return `${(espace > NOM_BANDEAU_MAX / 2 ? debut.slice(0, espace) : debut).trimEnd()}…`;
+}
+
 export interface BandeauProps {
   /** « Votre » */
   titre: string;

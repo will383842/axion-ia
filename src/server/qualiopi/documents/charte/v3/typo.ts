@@ -7,8 +7,9 @@ export const CHARTE3_MESURES = {
   /** Haut des pages suivantes (sous le bandeau réduit). */
   margeHaut: mm(21),
   /** Réserve du pied paginé. */
-  basReserve: mm(26),
-  piedBas: mm(7),
+  // Pire cas du pied (sans numéro d'activité, adresse sur deux lignes) : 28,3 mm mesurés.
+  basReserve: mm(28.5),
+  piedBas: mm(6),
   bandeau: mm(47),
   /** Le contenu de la première page commence ici. */
   debutContenu: mm(50),
