@@ -1,6 +1,4 @@
-// DÉFAUT CONNU, PAS ENCORE CORRIGÉ (30/12/2026) : deux envois simultanés du formulaire de contact
-// créent DEUX demandes (aucune clé d'idempotence dans src/features/unified-contact/traiter.ts).
-// Essai ROUGE tant que le code n'est pas corrigé ; le jour où il l'est, le renommer en `.spec.ts`.
+// Deux envois simultanés de la même demande : une seule ligne (`src/features/unified-contact/double-envoi.ts`).
 import "./redis-jetable";
 import { describe, it, expect, beforeAll, afterAll, vi } from "vitest";
 
@@ -16,7 +14,7 @@ const BASE_JETABLE = /@(localhost|127\.0\.0\.1):\d+\/axion_ia_ci(\?|$)/.test(URL
 const DB_TEST_URL = process.env["DATABASE_URL_TEST"] ?? (BASE_JETABLE ? URL_COURANTE : undefined);
 const dbBound = DB_TEST_URL ? describe : describe.skip;
 
-dbBound("Contact — double envoi simultané (défaut connu)", () => {
+dbBound("Contact — double envoi simultané", () => {
   // Sécurité : verrouille la DB sur celle de test pour tout ce bloc.
   // Évite que les server actions touchent la DB dev/prod par accident.
   beforeAll(() => {

@@ -1,7 +1,4 @@
-// DÉFAUT CONNU, PAS ENCORE CORRIGÉ (30/12/2026) : deux envois simultanés de la même session
-// font échouer l'un des deux sur `chatConversation.upsert` (session_uuid unique) dans
-// src/app/api/chatbot/lead/route.ts. Cet essai est ROUGE tant que la route n'est pas corrigée ;
-// le jour où elle l'est, le renommer en `.spec.ts` (il entre alors dans le passage de nuit).
+// Deux envois simultanés de la même session : les deux réussissent, un seul lead.
 import { describe, it, expect, beforeAll } from "vitest";
 import { randomUUID } from "node:crypto";
 import { NextRequest } from "next/server";
@@ -20,7 +17,7 @@ async function postLead(payload: Record<string, unknown>): Promise<Response> {
   return leadPOST(req);
 }
 
-describe("Lead chatbot — concurrence (défaut connu)", () => {
+describe("Lead chatbot — concurrence", () => {
   beforeAll(preparerChatbot);
 
   it("S9.bis — Idempotence sous CONCURRENCE réelle : 2 requêtes en course → 1 Submission", async () => {

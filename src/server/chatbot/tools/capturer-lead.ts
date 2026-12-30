@@ -14,7 +14,7 @@ import { enqueueEmail } from "@/server/queue/queues";
 import { Prisma } from "../../../../prisma/generated/client";
 import type { ToolContext } from "@/server/chatbot/tools/rechercher-offres";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
-import { encryptPii } from "@/lib/pii-crypto";
+import { decryptPii, encryptPii } from "@/lib/pii-crypto";
 
 /**
  * Notifie l'équipe d'un NOUVEAU lead chatbot (best-effort, fail-soft — ne fait
@@ -24,7 +24,11 @@ import { encryptPii } from "@/lib/pii-crypto";
  * `sendTelegram` legacy (→ `MONITORING_ALERT`, silencieux, noyé dans 🔔 Système)
  * pour une catégorie typée du salon « Clients », qui porte tout le détail.
  */
-function notifyNewLead(input: CapturerLeadInput, submissionId: string): void {
+function notifyNewLead(
+  input: CapturerLeadInput,
+  submissionId: string,
+  dedupKey: string = submissionId,
+): void {
   // Après la réponse (`after`) : la réponse du bot n'attend pas Telegram
   // (relecture PR 1553).
   notifyApresReponse(
@@ -39,7 +43,7 @@ function notifyNewLead(input: CapturerLeadInput, submissionId: string): void {
         message: input.besoin_resume,
         submittedAt: new Date().toISOString(),
       },
-      dedupKey: submissionId,
+      dedupKey,
     },
     "capturer_lead",
   );
@@ -78,6 +82,95 @@ function idempotencyKey(conversationId: string, input: CapturerLeadInput): strin
     .slice(0, 64);
 }
 
+/** Deux envois d'une même conversation, à moins de cinq minutes, sont UN lead. */
+const FENETRE_MEME_LEAD_MS = 5 * 60 * 1000;
+
+/** Structure écrite quand le visiteur n'en donne pas (colonne obligatoire). */
+const SANS_STRUCTURE = "Via chatbot";
+
+interface LeadExistant {
+  id: string;
+  companyName: string;
+  contactName: string;
+  contactPhone: string | null;
+  details: unknown;
+}
+
+const memeTexte = (a: string, b: string): boolean =>
+  a.trim().toLowerCase() === b.trim().toLowerCase();
+
+/** `ancien` s'il dit déjà `neuf` ; sinon les deux : une valeur remplie n'est jamais écrasée. */
+function reunir(ancien: string, neuf: string | undefined, separateur = " / "): string {
+  if (!neuf || ancien.split(separateur).some((v) => memeTexte(v, neuf))) return ancien;
+  return ancien.trim() ? `${ancien}${separateur}${neuf}` : neuf;
+}
+
+/**
+ * Ajoute au lead ce que ce second envoi apporte de plus. Rend le lead complet à annoncer à
+ * l'équipe, ou `null` s'il n'apporte rien.
+ */
+async function completerLead(
+  tx: Prisma.TransactionClient,
+  lead: LeadExistant,
+  input: CapturerLeadInput,
+): Promise<CapturerLeadInput | null> {
+  const details =
+    lead.details && typeof lead.details === "object" && !Array.isArray(lead.details)
+      ? (lead.details as Record<string, unknown>)
+      : {};
+  const avant = {
+    nom: decryptPii(lead.contactName) ?? "",
+    telephone: decryptPii(lead.contactPhone) ?? "",
+    structure: lead.companyName === SANS_STRUCTURE ? "" : lead.companyName,
+    besoin: typeof details["besoin"] === "string" ? details["besoin"] : "",
+  };
+  const apres = {
+    nom: reunir(avant.nom, input.nom),
+    telephone: reunir(avant.telephone, input.telephone),
+    // Colonne limitée à 255 caractères : une seconde structure qui n'y tient pas va dans le besoin.
+    structure: reunir(avant.structure, input.structure),
+    besoin: reunir(avant.besoin, input.besoin_resume, "\n\n"),
+  };
+  if (apres.structure.length > 255) {
+    apres.structure = avant.structure;
+    apres.besoin = reunir(apres.besoin, input.structure, "\n\n");
+  }
+  if ((Object.keys(avant) as Array<keyof typeof avant>).every((k) => avant[k] === apres[k])) {
+    return null;
+  }
+  await tx.submission.update({
+    where: { id: lead.id },
+    data: {
+      contactName: encryptPii(apres.nom),
+      ...(apres.telephone ? { contactPhone: encryptPii(apres.telephone) } : {}),
+      companyName: apres.structure || SANS_STRUCTURE,
+      details: { ...details, besoin: apres.besoin } as Prisma.InputJsonObject,
+    },
+  });
+  if (avant.telephone !== apres.telephone || avant.structure !== apres.structure) {
+    await syncFormSubmissionToCrm({
+      tx,
+      subjectRef: `site:submission:${lead.id}`,
+      formType: "autre",
+      sourceSlug: "chatbot",
+      person: {
+        email: input.email,
+        fullName: avant.nom || input.nom,
+        phone: input.telephone ?? (avant.telephone || null),
+      },
+      ...(apres.structure ? { company: { name: apres.structure } } : {}),
+      payload: { canal: "chatbot" },
+    });
+  }
+  return {
+    ...input,
+    nom: apres.nom,
+    ...(apres.telephone ? { telephone: apres.telephone } : {}),
+    ...(apres.structure ? { structure: apres.structure } : {}),
+    besoin_resume: apres.besoin,
+  };
+}
+
 /**
  * Crée (ou retrouve) un lead. Idempotent par conversation+payload. Le tool
  * requiert un `conversationId` dans le contexte (sinon l'idempotence est
@@ -97,7 +190,10 @@ export async function capturerLead(
   // Idempotence rapide : si la clé est déjà mémorisée (appel antérieur terminé),
   // on renvoie le résultat sans rien créer.
   const memoized = await readMemoizedSubmission(key);
-  if (memoized) return { submissionId: memoized, idempotent: true };
+  if (memoized && !input.telephone && !input.structure) {
+    await reprendreSuites(key, input, memoized);
+    return { submissionId: memoized, idempotent: true };
+  }
 
   // Création RÉELLEMENT atomique : Submission + clé d'idempotence dans UNE
   // transaction. La clé `chat_action_idempotency.cle` (PK) sert de verrou de
@@ -106,9 +202,52 @@ export async function capturerLead(
   //  - crash partiel → la transaction rollback → jamais de Submission orpheline ;
   //  - course concurrente → le perdant rollback (Submission incluse) → 0 doublon,
   //    puis relit le résultat du gagnant ci-dessous.
+  // Un verrou par conversation met en file les envois simultanés : le second voit le lead du
+  // premier, et le complète au lieu d'en créer un autre.
   let result: CapturerLeadResult;
+  let complet: CapturerLeadInput | null = null;
   try {
     result = await prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`chatbot-lead:${conversationId}`}))`;
+      const memo = await tx.chatActionIdempotency.findUnique({ where: { cle: key } });
+      const dejaCree = lireMemo(memo?.resultat);
+      const conversation = dejaCree
+        ? null
+        : await tx.chatConversation.findUnique({
+            where: { id: conversationId },
+            select: { submissionId: true },
+          });
+      const idLead = dejaCree ?? conversation?.submissionId;
+      // Jamais un lead effacé (son empreinte d'adresse est vide), à la corbeille, ou d'une autre
+      // personne qui aurait pris la suite sur le même poste.
+      const lead = idLead
+        ? await tx.submission.findFirst({
+            where: {
+              id: idLead,
+              deletedAt: null,
+              contactEmailHash: hashEmailForLookup(input.email),
+              ...(dejaCree
+                ? {}
+                : { submittedAt: { gte: new Date(Date.now() - FENETRE_MEME_LEAD_MS) } }),
+            },
+            select: {
+              id: true,
+              companyName: true,
+              contactName: true,
+              contactPhone: true,
+              details: true,
+            },
+          })
+        : null;
+      if (lead) complet = await completerLead(tx, lead, input);
+      if (lead && !dejaCree) {
+        await tx.chatActionIdempotency.create({
+          data: { cle: key, resultat: { submissionId: lead.id } },
+        });
+      }
+      const existant = dejaCree ?? lead?.id;
+      if (existant) return { submissionId: existant, idempotent: true };
+
       // 🔴 PII CHIFFRÉ AU REPOS (2026-08-18). Ces trois champs partaient EN
       // CLAIR : `capturer_lead` était le dernier point de capture du site à
       // écrire une identité lisible dans `submissions`, alors que le formulaire
@@ -128,7 +267,7 @@ export async function capturerLead(
         data: {
           type: "contact",
           locale: "fr",
-          companyName: input.structure ?? "Via chatbot",
+          companyName: input.structure ?? SANS_STRUCTURE,
           contactName: encryptPii(input.nom),
           contactEmail: encryptPii(input.email),
           contactEmailHash: hashEmailForLookup(input.email),
@@ -184,29 +323,71 @@ export async function capturerLead(
   // Notification équipe sur NOUVEAU lead uniquement (jamais sur un retry
   // idempotent → pas de double-ping). Fail-soft : n'impacte pas le résultat.
   if (!result.idempotent) {
-    notifyNewLead(input, result.submissionId);
-
-    // Confirmation au visiteur (2026-08-13). Il laissait son adresse dans une
-    // fenêtre de discussion qu'il allait fermer, et ne recevait rien : aucune
-    // trace de son geste, ni preuve ni moyen de relancer.
-    //
-    // 🔴 Sous la même garde `!result.idempotent` que la notification interne :
-    // un rejeu ne doit PAS renvoyer un second e-mail à la même personne.
-    try {
-      await enqueueEmail("chatbot-demande-transmise", input.email, "fr", {
-        contexte: "rappel",
-        ...(input.besoin_resume ? { extrait: input.besoin_resume.slice(0, 200) } : {}),
-      });
-    } catch (err) {
-      console.warn("[capturer_lead] confirmation e-mail échouée:", err);
-    }
+    await prevenir(key, input, result.submissionId);
+  } else if (complet) {
+    // Le second envoi apporte quelque chose : l'équipe reçoit le lead complet, une fois par contenu.
+    const contenu = createHash("sha256").update(JSON.stringify(complet)).digest("hex");
+    notifyNewLead(complet, result.submissionId, `${result.submissionId}:${contenu.slice(0, 16)}`);
+  } else {
+    await reprendreSuites(key, input, result.submissionId);
   }
   return result;
+}
+
+/**
+ * Alerte à l'équipe et confirmation au visiteur (2026-08-13 : il laissait son adresse dans une
+ * fenêtre de discussion qu'il allait fermer, et ne recevait rien). Chacune porte un identifiant
+ * tiré du lead : rejouée, elle ne part pas une seconde fois. La trace `suitesFaites` dit qu'il n'y
+ * a plus rien à reprendre.
+ */
+async function prevenir(
+  key: string,
+  input: CapturerLeadInput,
+  submissionId: string,
+): Promise<void> {
+  notifyNewLead(input, submissionId);
+  try {
+    await enqueueEmail(
+      "chatbot-demande-transmise",
+      input.email,
+      "fr",
+      {
+        contexte: "rappel",
+        ...(input.besoin_resume ? { extrait: input.besoin_resume.slice(0, 200) } : {}),
+      },
+      { jobId: `chatbot-lead-${submissionId}` },
+    );
+    await prisma.chatActionIdempotency.update({
+      where: { cle: key },
+      data: { resultat: { submissionId, suitesFaites: true } },
+    });
+  } catch (err) {
+    console.warn("[capturer_lead] confirmation e-mail échouée:", err);
+  }
+}
+
+/**
+ * Panne entre l'enregistrement du lead et ses suites : le nouvel essai les fait partir. Seulement
+ * dans la fenêtre où l'alerte est protégée du doublon ; un rejeu plus tardif n'envoie RIEN.
+ */
+async function reprendreSuites(
+  key: string,
+  input: CapturerLeadInput,
+  submissionId: string,
+): Promise<void> {
+  const memo = await prisma.chatActionIdempotency.findUnique({ where: { cle: key } });
+  const faites = (memo?.resultat as { suitesFaites?: unknown } | null)?.suitesFaites === true;
+  if (!memo?.createdAt || faites) return;
+  if (Date.now() - memo.createdAt.getTime() > FENETRE_MEME_LEAD_MS) return;
+  await prevenir(key, input, submissionId);
 }
 
 /** Relit l'id de Submission mémorisé pour une clé d'idempotence, ou null. */
 async function readMemoizedSubmission(key: string): Promise<string | null> {
   const existing = await prisma.chatActionIdempotency.findUnique({ where: { cle: key } });
-  const memo = existing?.resultat as { submissionId?: string } | null;
-  return memo?.submissionId ?? null;
+  return lireMemo(existing?.resultat);
+}
+
+function lireMemo(resultat: unknown): string | null {
+  return (resultat as { submissionId?: string } | null | undefined)?.submissionId ?? null;
 }

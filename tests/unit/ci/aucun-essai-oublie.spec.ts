@@ -14,10 +14,6 @@ const HORS_PASSAGE: Readonly<Record<string, string>> = {
   "tests/integration/chatbot/reembed-openai.test.ts": "clé payante d'embeddings : à la main",
   "tests/integration/chatbot/tool-calling.test.ts": "clé payante d'un modèle : à la main",
   "tests/integration/chatbot/capture-transcripts.test.ts": "écrit un document d'audit : à la main",
-  "tests/integration/chatbot/lead-concurrence.test.ts":
-    "défaut connu : deux envois simultanés d'un lead chatbot",
-  "tests/integration/contact-double-envoi.test.ts":
-    "défaut connu : double envoi du formulaire de contact",
 };
 
 const lire = (f: string) => readFileSync(f, "utf8").replace(/^\s*\/\/.*$/gm, "");

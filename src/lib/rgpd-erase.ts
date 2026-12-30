@@ -202,6 +202,8 @@ export async function eraseSubmissionsForEmail(email: string): Promise<EraseSubm
       // Remise à NULL : sans cela, une seconde demande d'effacement — ou un
       // export ultérieur — retrouverait encore la ligne anonymisée.
       contactEmailHash: null,
+      // Peut porter une empreinte de la demande (anti-doublon du formulaire de contact).
+      idempotencyKey: null,
       contactPhone: null,
       address: null,
       internalNotes: null,

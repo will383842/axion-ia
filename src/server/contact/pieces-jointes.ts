@@ -33,11 +33,13 @@
  * reçue », jamais « demande refusée ».
  */
 
-import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { createHash, createHmac, randomBytes, randomUUID } from "node:crypto";
 import { capturerException, capturerMessage } from "@/lib/observability/sentry-capture";
 
 import { prisma } from "@/lib/prisma";
 import { redis } from "@/lib/redis";
+import { secretEmpreinte } from "@/lib/security/empreinte-secret";
+import { uuidV5 } from "@/server/crm-sync/event-id";
 import {
   ObjetR2Modifie,
   copierObjetR2,
@@ -231,7 +233,43 @@ export interface EnvoisOuverts {
 }
 
 /**
- * Une ligne `attendue` et une URL `PUT` par fichier annoncé. À n'appeler
+ * Jeton d'envoi, le MÊME pour deux envois d'une demande : deux onglets, ou un nouvel essai, mènent
+ * aux mêmes pièces. Tiré d'un secret du serveur, jamais devinable depuis la référence de la
+ * demande ; sans secret, un jeton au hasard (seul le premier envoi peut alors finaliser).
+ */
+function jetonDEnvoi(submissionId: string): string {
+  let secret: string | undefined;
+  try {
+    secret = secretEmpreinte();
+  } catch {
+    secret = undefined;
+  }
+  return secret
+    ? createHmac("sha256", secret).update(`pieces-contact-v1:${submissionId}`).digest("base64url")
+    : randomBytes(32).toString("base64url");
+}
+
+/**
+ * Demande reprise : les pièces d'un envoi précédent. `null` s'il n'y en a pas. `traitees` : plus
+ * aucune n'attend son fichier.
+ */
+export async function lirePiecesDejaAnnoncees(
+  submissionId: string,
+): Promise<{ traitees: boolean; nonRecues: number } | null> {
+  const lignes = await prisma.submissionAttachment.findMany({
+    where: { submissionId },
+    select: { statut: true },
+  });
+  if (lignes.length === 0) return null;
+  return {
+    traitees: lignes.every((l) => l.statut !== "attendue"),
+    nonRecues: lignes.filter((l) => l.statut === "refusee" || l.statut === "non_recue").length,
+  };
+}
+
+/**
+ * Une ligne `attendue` et une URL `PUT` par fichier annoncé. Rappelée pour la même demande : aucune
+ * ligne de plus, de nouvelles URL vers les MÊMES objets temporaires. À n'appeler
  * qu'APRÈS les contrôles de l'action et l'écriture de la demande. Lève si la
  * table ou R2 ne répondent pas : l'appelant compte alors les pièces « non
  * reçues », et la demande reste.
@@ -247,10 +285,10 @@ export async function ouvrirEnvoisPiecesJointes(
     await alerterPlafondUneFoisParJour(deja, demande);
     throw new PlafondStockageAtteint();
   }
-  const jeton = randomBytes(32).toString("base64url");
+  const jeton = jetonDEnvoi(submissionId);
   const jetonHash = empreinteJeton(jeton);
-  const lignes = pieces.map((p) => ({
-    id: randomUUID(),
+  const lignes = pieces.map((p, i) => ({
+    id: uuidV5(submissionId, `piece:${i}`),
     submissionId,
     nomFichier: p.nom,
     format: p.format,
@@ -260,12 +298,29 @@ export async function ouvrirEnvoisPiecesJointes(
     jetonHash,
   }));
   // Signer d'abord (calcul hors ligne) : aucune ligne écrite pour une URL impossible.
-  const urls = await Promise.all(
-    lignes.map((l) =>
-      signerEnvoiDirectR2(l.cleStockage, l.tailleOctets, TYPE_ENVOI_PIECE_JOINTE, TTL_URL_ENVOI_S),
-    ),
-  );
-  await prisma.submissionAttachment.createMany({ data: lignes });
+  const signer = (l: { cleStockage: string; tailleOctets: number }) =>
+    signerEnvoiDirectR2(l.cleStockage, l.tailleOctets, TYPE_ENVOI_PIECE_JOINTE, TTL_URL_ENVOI_S);
+  let urls = await Promise.all(lignes.map(signer));
+  const ecrites = await prisma.submissionAttachment.createMany({
+    data: lignes,
+    skipDuplicates: true,
+  });
+  if (ecrites && ecrites.count < lignes.length) {
+    // Déjà ouvertes par un envoi précédent : ce sont SES objets qui seront contrôlés. Jamais une
+    // URL vers un objet déjà rangé : seules les pièces encore `attendue` se signent.
+    const deja = await prisma.submissionAttachment.findMany({
+      where: { submissionId, statut: "attendue", jetonHash },
+      select: { id: true, cleStockage: true, tailleOctets: true },
+    });
+    const parId = new Map(deja.map((l) => [l.id, l]));
+    urls = await Promise.all(
+      lignes.map((l) => {
+        const existante = parId.get(l.id);
+        if (!existante) throw new Error("pièces déjà traitées par un autre envoi");
+        return signer(existante);
+      }),
+    );
+  }
   return {
     jeton,
     envois: lignes.map((l, i) => ({ id: l.id, url: urls[i]!, taille: l.tailleOctets })),
