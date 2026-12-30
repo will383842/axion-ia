@@ -61,6 +61,7 @@ import {
   VersionRemplaceeSigneeEntreTempsError,
 } from "@/server/qualiopi/devis/version-remplacee";
 import { pasSigneParLeClient } from "@/server/qualiopi/devis/pas-signe-par-le-client";
+import { verrouillerDevis } from "@/server/qualiopi/documents/signature/garde-signature-piece";
 import {
   SELECT_SIGNATURES_PIECE,
   signatureClientDuDevis,
@@ -965,6 +966,8 @@ export async function acceptDevisAction(id: string): Promise<ActionResult<{ id: 
     await transactionDevisSigne(
       prisma,
       async (tx) => {
+        // Même verrou que la signature, AVANT toute lecture (voir `garde-signature-piece.ts`).
+        await verrouillerDevis(tx, devisId);
         // Devis À FORMULES (lot 4) : sans formule retenue il n'y a ni lignes ni total à facturer.
         // Une acceptation manuelle ne porte aucun choix scellé : elle est refusée, la signature du
         // client puis la contresignature d'Axion-IA sont la seule voie.
@@ -1214,6 +1217,9 @@ export async function declineDevisAction(id: string): Promise<ActionResult<{ id:
   let ecritureVide = false;
   try {
     await prisma.$transaction(async (tx) => {
+      // Verrou AVANT l'écriture, par son instruction : une signature en cours est attendue, puis
+      // vue par le filtre « pas signé par le client ».
+      await verrouillerDevis(tx, idParsed.data);
       const ecrit = await tx.devis.updateMany({
         where: { id: idParsed.data, statut: { in: ["envoye", "expire"] }, ...pasSigneParLeClient },
         data: { statut: "refuse", declinedAt: new Date() },

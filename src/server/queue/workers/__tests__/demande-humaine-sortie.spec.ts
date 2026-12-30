@@ -516,7 +516,14 @@ describe(
   "délai maximal : une ancienne exécution n'abîme pas la nouvelle",
   { timeout: 30_000 },
   () => {
-    afterEach(() => vi.useRealTimers());
+    // Le worker ne traite pas deux fois le même contenu à la fois : après le cas, l'appel resté sans
+    // réponse finit par échouer, sinon `job-1` resterait « en cours » pour le cas suivant.
+    let couperLeFournisseur: (e: Error) => void = () => undefined;
+    afterEach(async () => {
+      vi.useRealTimers();
+      couperLeFournisseur(new Error("fournisseur coupé après le cas"));
+      await new Promise<void>((r) => setTimeout(r, 0));
+    });
 
     async function depasserLeDelai(entreTemps?: () => void) {
       vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
@@ -524,7 +531,8 @@ describe(
       const generationAtteinte = new Promise<void>((r) => (atteint = r));
       h.etat.surGeneration = () => {
         atteint();
-        return new Promise<void>(() => undefined); // le fournisseur ne répond jamais
+        // le fournisseur ne répond pas avant le délai
+        return new Promise<void>((_ok, ko) => (couperLeFournisseur = ko));
       };
       const exec = lancer();
       exec.catch(() => undefined);

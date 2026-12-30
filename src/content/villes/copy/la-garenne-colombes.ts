@@ -30,8 +30,8 @@ export const LA_GARENNE_COLOMBES_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à La Garenne-Colombes : cartographie des tâches chronophages d'un cabinet, d'un commerce ou d'une PME de services. Nous priorisons 2-3 cas d'usage à fort ROI et chiffrons les gains avant tout déploiement.",
-      en: "Audit IA à La Garenne-Colombes : cartographie des tâches chronophages d'un cabinet, d'un commerce ou d'une PME de services. Nous priorisons 2-3 cas d'usage à fort ROI et chiffrons les gains avant tout déploiement.",
+      fr: "Audit IA à La Garenne-Colombes : cartographie des tâches chronophages d'un cabinet, d'un commerce ou d'une PME de services. Nous prenons d'abord la mesure de toute l'organisation, puis classons les cas d'usage à fort ROI selon ce qu'ils peuvent rapporter, et chiffrons les gains avant tout déploiement.",
+      en: "Audit IA à La Garenne-Colombes : cartographie des tâches chronophages d'un cabinet, d'un commerce ou d'une PME de services. Nous prenons d'abord la mesure de toute l'organisation, puis classons les cas d'usage à fort ROI selon ce qu'ils peuvent rapporter, et chiffrons les gains avant tout déploiement.",
     },
     interventions: {
       fr: "Interventions IA sur site à La Garenne-Colombes : formats courts adaptés aux TPE et indépendants. Vos équipes maîtrisent les outils IA du quotidien (rédaction, synthèse, recherche) et repartent autonomes.",

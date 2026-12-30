@@ -7,11 +7,10 @@
 // revue, pas d'article. On ne l'invente pas : à brancher quand une action serveur existera pour un job.
 
 import Link from "next/link";
-import { ConfirmSubmitButton } from "@/components/admin/ui/ConfirmSubmitButton";
 import { cleFiche, lienFiche } from "../liens";
-import { ecarterDepuisConsole } from "./actions";
 import { ApprouverQuandMeme } from "./ApprouverQuandMeme";
 import type { FicheARelire } from "./donnees";
+import { Ecarter } from "./Ecarter";
 import { Meta, Note, RefusFiche } from "./Liste";
 import { retenueLisible, type MessageRelire } from "./message";
 
@@ -94,27 +93,7 @@ export function Bloques({
                     <summary className="cc-btn cc-btn-n cc-sm cc-relire-btn">
                       Écarter<span className="cc-sr"> « {f.titre} »</span>
                     </summary>
-                    <form action={ecarterDepuisConsole} className="cc-relire-ecarter">
-                      <input type="hidden" name="id" value={f.reviewId} />
-                      <label htmlFor={`motif-${f.reviewId}`}>Motif pour écarter cette fiche</label>
-                      <input
-                        id={`motif-${f.reviewId}`}
-                        name="motif"
-                        type="text"
-                        required
-                        minLength={5}
-                        maxLength={500}
-                        placeholder="Motif (obligatoire)"
-                        className="cc-relire-motif"
-                      />
-                      <ConfirmSubmitButton
-                        className="cc-btn cc-btn-n cc-sm cc-relire-btn"
-                        confirmMessage="Écarter cette fiche ? Elle ne sera pas publiée."
-                        ariaLabel={`Écarter « ${f.titre} »`}
-                      >
-                        Écarter
-                      </ConfirmSubmitButton>
-                    </form>
+                    <Ecarter reviewId={f.reviewId} titre={f.titre} />
                   </details>
                 ) : null}
                 <RefusFiche message={message} reviewId={f.reviewId} />

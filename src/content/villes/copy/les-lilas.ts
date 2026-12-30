@@ -32,8 +32,8 @@ export const LES_LILAS_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA aux Lilas pour TPE/PME tertiaires, cabinets libéraux santé et commerces de proximité. Williams intervient sur site pour cartographier les processus métiers et prioriser 3 à 5 cas d'usage IA exploitables en 90 jours.",
-      en: "Audit IA aux Lilas pour TPE/PME tertiaires, cabinets libéraux santé et commerces de proximité. Williams intervient sur site pour cartographier les processus métiers et prioriser 3 à 5 cas d'usage IA exploitables en 90 jours.",
+      fr: "Audit IA aux Lilas pour TPE/PME tertiaires, cabinets libéraux santé et commerces de proximité. Williams intervient sur site pour relier les métiers entre eux dans une même lecture et prioriser, là où le cabinet ou le commerce gagnerait le plus, des usages IA exploitables en 90 jours.",
+      en: "Audit IA aux Lilas pour TPE/PME tertiaires, cabinets libéraux santé et commerces de proximité. Williams intervient sur site pour relier les métiers entre eux dans une même lecture et prioriser, là où le cabinet ou le commerce gagnerait le plus, des usages IA exploitables en 90 jours.",
     },
     interventions: {
       fr: "Interventions ponctuelles aux Lilas pour PME de services, structures santé et acteurs des télécoms. Refonte de prompts, intégration LLM via APIs, debug de pipelines existants en Python ou TypeScript.",

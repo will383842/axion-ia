@@ -14,6 +14,7 @@ const exigerAdmin = vi.fn();
 const journal = vi.fn();
 const transactions = vi.fn();
 let expiration = false;
+let statutBascule = "running";
 
 vi.mock("@/auth", () => ({ auth: async () => ({ user: { role: role() } }) }));
 vi.mock("@/lib/prefixe-admin", () => ({ prefixeAdminAttendu: () => prefixe() }));
@@ -80,7 +81,7 @@ vi.mock("@/server/content-gen/campaigns/lancement", async (reel) => ({
   ...((await reel()) as object),
   basculerLancement: async (...a: unknown[]) => {
     await lancer(...a);
-    return { statut: "running", recurringSchedule: null };
+    return { statut: statutBascule, recurringSchedule: null };
   },
 }));
 vi.mock("@/server/actions/content-gen/_auth", () => ({ requireAdmin: () => exigerAdmin() }));
@@ -745,5 +746,25 @@ describe("M5 : la relecture obligatoire est comparée à la création, comme au 
   it("inchangée : lancé", async () => {
     await destination(lancerNouvelleCampagne(formulaire({ relectureAffiche: "1" })));
     expect(lancer).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("début futur : la campagne est programmée, pas « lancée »", () => {
+  it("le message le dit, avec le jour de début", async () => {
+    role.mockReturnValue("admin");
+    exigerAdmin.mockResolvedValue({ userId: "u1", email: "a@example.test", role: "admin" });
+    contexte.mockReturnValue(contexteParDefaut());
+    creer.mockResolvedValue({ ok: true, campaignId: "c1", status: "draft" });
+    redisSet.mockResolvedValue("OK");
+    dejaCree.mockResolvedValue(null);
+    statutBascule = "scheduled";
+    try {
+      const url = await destination(lancerNouvelleCampagne(formulaire()));
+      const message = new URL(url, "http://x").searchParams.get("fait") ?? "";
+      expect(message).toContain("Campagne programmée, début le ");
+      expect(message).not.toContain("lancée");
+    } finally {
+      statutBascule = "running";
+    }
   });
 });

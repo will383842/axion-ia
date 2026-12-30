@@ -30,8 +30,8 @@ export const SAINT_QUENTIN_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "À Saint-Quentin, l'audit IA examine les flux d'une PME mécanique, d'un commerce du centre ou d'un logisticien de la ZAC du Bois de la Chocque, repère les ressaisies chronophages, puis priorise 3 à 5 automatisations à fort ROI.",
-      en: "À Saint-Quentin, l'audit IA examine les flux d'une PME mécanique, d'un commerce du centre ou d'un logisticien de la ZAC du Bois de la Chocque, repère les ressaisies chronophages, puis priorise 3 à 5 automatisations à fort ROI.",
+      fr: "À Saint-Quentin, l'audit IA examine les flux d'une PME mécanique, d'un commerce du centre ou d'un logisticien de la ZAC du Bois de la Chocque, repère les ressaisies chronophages et parcourt l'activité d'un bout à l'autre, avant de concentrer les automatisations à fort ROI sur ce qui peut faire gagner davantage.",
+      en: "À Saint-Quentin, l'audit IA examine les flux d'une PME mécanique, d'un commerce du centre ou d'un logisticien de la ZAC du Bois de la Chocque, repère les ressaisies chronophages et parcourt l'activité d'un bout à l'autre, avant de concentrer les automatisations à fort ROI sur ce qui peut faire gagner davantage.",
     },
     interventions: {
       fr: "Nos interventions à Saint-Quentin automatisent devis, ordres de fabrication, relances et facturation chez les PME industrielles, commerces et logisticiens, directement sur leurs outils déjà en place.",

@@ -191,4 +191,25 @@ describe("contresignature d'un devis expiré", () => {
     expect(r.ok === false && r.message).toContain(REFUS);
     expect(signer).not.toHaveBeenCalled();
   });
+
+  it("devis classique dont le dernier jour est passé : le client ne signe plus (REFONTE-429)", async () => {
+    jeton.verifierTokenDocument.mockResolvedValue({
+      ok: true,
+      tokenId: "t",
+      documentGenereId: DOC,
+      partie: "client",
+      signataireNom: "C",
+      signataireEmail: "c@x.test",
+      signataireQualite: "G",
+    });
+    p.devis.findFirst.mockResolvedValue({
+      id: DEVIS_ID,
+      statut: "envoye",
+      offreSha256: null,
+      dateValidite: new Date(Date.now() - 2 * 86_400_000),
+    });
+    const r = await signerPieceParJetonAction({ token: "tok", methode: "confirmation_accessible" });
+    expect(r.ok === false && r.message).toContain("dépassé sa date de validité");
+    expect(signer).not.toHaveBeenCalled();
+  });
 });

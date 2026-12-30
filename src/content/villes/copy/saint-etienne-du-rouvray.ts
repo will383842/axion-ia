@@ -30,8 +30,8 @@ export const SAINT_ETIENNE_DU_ROUVRAY_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "À Saint-Étienne-du-Rouvray, l'audit IA examine les flux d'un sous-traitant industriel ou d'une PME du Madrillet, repère les ressaisies et reporting chronophages, puis priorise 3 à 5 automatisations à fort ROI.",
-      en: "À Saint-Étienne-du-Rouvray, l'audit IA examine les flux d'un sous-traitant industriel ou d'une PME du Madrillet, repère les ressaisies et reporting chronophages, puis priorise 3 à 5 automatisations à fort ROI.",
+      fr: "À Saint-Étienne-du-Rouvray, l'audit IA examine les flux d'un sous-traitant industriel ou d'une PME du Madrillet, repère les ressaisies et reporting chronophages, dresse le tableau général de l'entreprise et dirige les automatisations à fort ROI vers ses plus grandes marges de gain.",
+      en: "À Saint-Étienne-du-Rouvray, l'audit IA examine les flux d'un sous-traitant industriel ou d'une PME du Madrillet, repère les ressaisies et reporting chronophages, dresse le tableau général de l'entreprise et dirige les automatisations à fort ROI vers ses plus grandes marges de gain.",
     },
     interventions: {
       fr: "Nos interventions à Saint-Étienne-du-Rouvray automatisent devis, ordres de service, reporting et relances chez les sous-traitants industriels et PME de maintenance, sur leurs outils déjà en place.",
