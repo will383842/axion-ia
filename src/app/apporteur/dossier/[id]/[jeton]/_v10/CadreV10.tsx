@@ -112,8 +112,13 @@ const TUILE: Partial<Record<Onglet | "journee", string>> = {
 };
 /**
  * Écran bas (menu de gauche, à partir de 900 px de large) : sous 800 px de haut, profil sur une ligne et espacements
- * réduits, cibles de 44 px et texte de 18 px gardés, pour que le bas fixe ne recouvre aucune ligne ; sous 700 px,
+ * réduits, cibles de 44 px et tailles de texte gardées, pour que le bas fixe ne recouvre aucune ligne ; sous 700 px,
  * les titres de groupe ne restent que pour les lecteurs d'écran. Au-dessus de 800 px, rien ne change.
+ */
+
+/**
+ * Menu de gauche (ordinateur) accordé aux autres menus : lignes à 16 px, groupes et date à 14 px, prénom à 18 px.
+ * La barre du bas, la feuille « Plus » et le texte des pages restent à 18 px.
  */
 
 /** La marque : le fichier officiel, jamais redessiné, seul : sa pilule blanche le protège sur mocha (charte § 3). */
@@ -183,15 +188,17 @@ function Deconnexion({ id, jeton, surMocha }: { id: string; jeton: string; surMo
   return (
     <details className="group">
       <summary
-        className={`flex cursor-pointer list-none items-center gap-3 rounded-xl text-[18px] font-semibold [&::-webkit-details-marker]:hidden ${
+        className={`flex cursor-pointer list-none items-center gap-3 rounded-xl font-semibold [&::-webkit-details-marker]:hidden ${
+          surMocha ? "text-[16px]" : "text-[18px]"
+        } ${
           surMocha
             ? "text-mocha-fg-muted min-h-[48px] px-2 hover:bg-white/10 [@media(max-height:800px)]:min-h-[44px]"
             : "text-terracotta-deep hover:bg-sand min-h-[48px] px-1 underline underline-offset-4"
         }`}
       >
         {surMocha ? (
-          <span className="text-mocha-fg-muted grid size-9 shrink-0 place-items-center rounded-lg bg-white/10">
-            <Icone nom="deconnexion" taille={22} />
+          <span className="text-mocha-fg-muted grid size-8 shrink-0 place-items-center rounded-lg bg-white/10">
+            <Icone nom="deconnexion" taille={20} />
           </span>
         ) : (
           <Icone nom="deconnexion" taille={22} />
@@ -201,8 +208,10 @@ function Deconnexion({ id, jeton, surMocha }: { id: string; jeton: string; surMo
       <div
         className={`mt-2 rounded-xl p-4 max-[239px]:p-2 ${surMocha ? "bg-white/10" : "bg-mocha text-mocha-fg"}`}
       >
-        <p className="text-[18px] font-bold">{T.deconnexionQuestion}</p>
-        <p className={`mt-1 text-[18px] ${surMocha ? "text-mocha-fg-muted" : ""}`}>
+        <p className={`font-bold ${surMocha ? "text-[16px]" : "text-[18px]"}`}>
+          {T.deconnexionQuestion}
+        </p>
+        <p className={`mt-1 ${surMocha ? "text-mocha-fg-muted text-[16px]" : "text-[18px]"}`}>
           {T.deconnexionExplication}
         </p>
         <form action={seDeconnecterAction} className="mt-3">
@@ -210,7 +219,7 @@ function Deconnexion({ id, jeton, surMocha }: { id: string; jeton: string; surMo
           <input type="hidden" name="jeton" value={jeton} />
           <button
             type="submit"
-            className={`focus-visible:outline-terracotta inline-flex min-h-[48px] cursor-pointer items-center rounded-full px-5 text-[18px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid max-[239px]:px-3 ${surMocha ? "border-border text-fg bg-paper border" : "text-ink bg-[var(--color-pep-safran)]"}`}
+            className={`focus-visible:outline-terracotta inline-flex min-h-[48px] cursor-pointer items-center rounded-full px-5 font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid max-[239px]:px-3 ${surMocha ? "border-border text-fg bg-paper border text-[16px]" : "text-ink bg-[var(--color-pep-safran)] text-[18px]"}`}
           >
             {T.deconnexionConfirmer}
           </button>
@@ -238,15 +247,15 @@ function LienPanneau({
   const contenu = (
     <>
       <span
-        className={`grid size-9 shrink-0 place-items-center rounded-lg ${actif ? "bg-white/20 text-white" : tuile}`}
+        className={`grid size-8 shrink-0 place-items-center rounded-lg ${actif ? "bg-white/20 text-white" : tuile}`}
       >
-        <Icone nom={icone ?? ICONE[o]} taille={22} />
+        <Icone nom={icone ?? ICONE[o]} taille={20} />
       </span>
       <span className="whitespace-nowrap">{texte ?? libelle(o, false)}</span>
     </>
   );
   const base =
-    "relative flex min-h-[48px] items-center gap-3 rounded-xl px-2 text-[18px] font-semibold [@media(max-height:800px)]:min-h-[44px]";
+    "relative flex min-h-[48px] items-center gap-2.5 rounded-xl px-2 text-[16px] font-semibold [@media(max-height:800px)]:min-h-[44px]";
   if (href === null)
     return <span className={`${base} text-mocha-fg-muted opacity-60`}>{contenu}</span>;
   return (
@@ -450,7 +459,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
   const groupe = (titreGroupe: string, liste: Onglet[]) =>
     liste.length === 0 ? null : (
       <div className="mt-2 [@media(max-height:800px)]:mt-0.5">
-        <p className="text-mocha-fg-muted px-2 text-[18px] font-bold [@media(max-height:700px)]:sr-only">
+        <p className="text-mocha-fg-muted px-2 text-[14px] font-bold [@media(max-height:700px)]:sr-only">
           {titreGroupe}
         </p>
         <ul className="flex flex-col">
@@ -561,7 +570,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
   return (
     <div
       data-cadre-v10=""
-      className={`bg-bg text-fg bg-[linear-gradient(180deg,var(--color-bg),color-mix(in_srgb,var(--color-sand)_60%,var(--color-bg)))] ${enConsole ? "min-h-[640px]" : "min-h-dvh"} min-[900px]:grid min-[900px]:grid-cols-[304px_minmax(0,1fr)] min-[1280px]:grid-cols-[312px_minmax(0,1fr)]`}
+      className={`bg-bg text-fg bg-[linear-gradient(180deg,var(--color-bg),color-mix(in_srgb,var(--color-sand)_60%,var(--color-bg)))] ${enConsole ? "min-h-[640px]" : "min-h-dvh"} min-[900px]:grid min-[900px]:grid-cols-[272px_minmax(0,1fr)]`}
     >
       <a href="#contenu" className="sr-only focus:not-sr-only">
         {T.aller}
@@ -582,11 +591,11 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
                 className="size-16 text-[26px] [@media(max-height:800px)]:size-11 [@media(max-height:800px)]:text-[18px]"
               />
             </span>
-            <p className="mt-1.5 max-w-full truncate text-[20px] font-extrabold [@media(max-height:800px)]:mt-0 [@media(max-height:800px)]:min-w-0">
+            <p className="mt-1.5 max-w-full truncate text-[18px] font-extrabold [@media(max-height:800px)]:mt-0 [@media(max-height:800px)]:min-w-0">
               {prenom}
             </p>
             {depuis ? (
-              <p className="text-mocha-fg-muted text-[18px] [@media(max-height:800px)]:hidden">
+              <p className="text-mocha-fg-muted text-[14px] [@media(max-height:800px)]:hidden">
                 {T.depuis(depuis)}
               </p>
             ) : null}
@@ -595,7 +604,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
             <BoutonPrincipal
               variante="safran"
               href={`${lien("entreprises")}#declarer`}
-              className="mt-3 w-full px-1! text-[18px]! whitespace-nowrap [@media(max-height:800px)]:mt-1 [@media(max-height:800px)]:min-h-[44px]! [@media(max-height:800px)]:py-0!"
+              className="mt-3 w-full px-1! text-[16px]! whitespace-nowrap [@media(max-height:800px)]:mt-1 [@media(max-height:800px)]:min-h-[44px]! [@media(max-height:800px)]:py-0!"
             >
               <Icone nom="declarer" taille={20} className="shrink-0" />
               {T.declarer}
