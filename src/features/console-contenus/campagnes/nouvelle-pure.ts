@@ -180,6 +180,16 @@ export const LIBELLE_TYPE: Readonly<Record<string, string>> = {
   faq_geo: "questions locales",
 };
 
+/** Au singulier : « 1 guide de fond », jamais « 1 guides de fond ». */
+const LIBELLE_TYPE_SINGULIER: Readonly<Record<string, string>> = {
+  blog_from_keywords: "réponse à une question",
+  guide_pilier: "guide de fond",
+  calculator_roi: "calcul de gain",
+  how_to_x_in_y: "tutoriel local",
+  case_study_local: "démarche par secteur",
+  faq_geo: "question locale",
+};
+
 const LIBELLE_FAMILLE: Readonly<Record<FamilleCampagne, string>> = {
   guides: "Guides",
   villes: "Villes",
@@ -225,14 +235,9 @@ const SCHEMA_ENTREES = z
       .int("Le nombre d'articles doit être entier.")
       .min(NOMBRE_MIN, `Au moins ${NOMBRE_MIN} article.`)
       .max(NOMBRE_MAX, `Au plus ${NOMBRE_MAX} articles ; au-delà, utilisez l'assistant complet.`),
-    rythme: z.union(
-      RYTHMES.map((r) => z.literal(r)) as unknown as [
-        z.ZodLiteral<1>,
-        z.ZodLiteral<2>,
-        ...z.ZodLiteral<number>[],
-      ],
-      { message: `Le rythme est de ${RYTHMES.join(", ")} par jour au plus.` },
-    ),
+    rythme: z.custom<Rythme>((v) => (RYTHMES as ReadonlyArray<unknown>).includes(v), {
+      message: `Le rythme est de ${RYTHMES.join(", ")} par jour au plus.`,
+    }),
     debut: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Indiquez une date de début."),
   })
   .strict();
@@ -403,7 +408,10 @@ export function repartitionParType(
   const compte = new Map<string, number>();
   for (const t of buildWeightedSequence({ ...poids }, n)) compte.set(t, (compte.get(t) ?? 0) + 1);
   return [...compte.entries()]
-    .map(([type, nombre]) => ({ type, libelle: LIBELLE_TYPE[type] ?? type, nombre }))
+    .map(([type, nombre]) => {
+      const singulier = nombre === 1 ? LIBELLE_TYPE_SINGULIER[type] : undefined;
+      return { type, libelle: singulier ?? LIBELLE_TYPE[type] ?? type, nombre };
+    })
     .sort((a, b) => b.nombre - a.nombre || a.type.localeCompare(b.type));
 }
 

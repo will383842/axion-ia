@@ -117,8 +117,31 @@ header.h-14[class*="bg-mocha"] > :last-child {
     0 12px 24px -10px color-mix(in srgb, var(--color-mocha) 16%, transparent),
     0 28px 48px -26px color-mix(in srgb, var(--color-mocha) 22%, transparent);
 }
+/* Fraunces ne sert qu'au mot d'accent : les titres des pièces partagées avec l'espace actuel passent en Manrope. */
+[data-cadre-v10] main .font-serif:not(em) {
+  font-family: var(--font-sans);
+  font-variation-settings: "wght" 800;
+}
+/* Le premier bloc d'une page commence à la même hauteur sur chaque écran. */
+[data-cadre-v10] main#contenu > :first-child,
+[data-cadre-v10] main#contenu > [data-accueil-v10] > :first-child {
+  margin-top: 0;
+}
+/* Tous les boutons du nouvel espace sont des pilules, y compris ceux des pièces partagées avec l'espace actuel. */
+[data-cadre-v10]
+  main
+  :is(a, button):is(
+    .bg-terracotta,
+    .bg-terracotta-deep,
+    .border-terracotta,
+    .border-terracotta-deep
+  ) {
+  border-radius: var(--radius-full, 9999px);
+}
 /* Les boutons pleins brique des vues : en dégradé. Désactivés ou survolés, ils gardent le fond uni de leurs classes. */
-[data-cadre-v10] main :is(a, button).bg-terracotta:not(:disabled, :hover) {
+[data-cadre-v10]
+  main
+  :is(a, button):is(.bg-terracotta, .bg-terracotta-deep):not(:disabled, :hover, [aria-current]) {
   background-image: linear-gradient(
     135deg,
     var(--color-terracotta-deep),
@@ -399,6 +422,7 @@ header.h-14[class*="bg-mocha"] > :last-child {
   line-height: 1.08;
   letter-spacing: -0.035em;
 }
+[data-cadre-v10] .sb-bloc h1 em[data-accent],
 [data-cadre-v10] .sb-tete h1 em[data-accent],
 [data-cadre-v10] .sb-tete h2 em[data-accent] {
   font-family: var(--font-fraunces-accent), var(--font-serif);
@@ -690,6 +714,17 @@ header.h-14[class*="bg-mocha"] > :last-child {
   }
   [data-cadre-v10] .sb-bloc:has(> .sb-decor-bandeau) {
     padding-right: 11rem;
+  }
+}
+/* Un bandeau d'une seule ligne laisse sa hauteur au dessin : il n'est jamais coupé. */
+@media (min-width: 380px) {
+  [data-cadre-v10] .sb-bloc:has(> .sb-decor-bandeau) {
+    min-height: 6.5rem;
+  }
+}
+@media (min-width: 900px) {
+  [data-cadre-v10] .sb-bloc:has(> .sb-decor-bandeau) {
+    min-height: 9rem;
   }
 }
 @media (max-width: 379px) {
@@ -1114,6 +1149,41 @@ header.h-14[class*="bg-mocha"] > :last-child {
 [data-cadre-v10] [data-vue-b] details[open] > summary::after {
   top: 1.5rem;
   transform: rotate(-135deg);
+}
+
+/* Les autres replis sans dessin à eux : le même signe, à la place du triangle du navigateur. */
+[data-cadre-v10]
+  main
+  details
+  > summary:not(.list-none):not([data-vue-b] *):not(:has(svg, [aria-hidden])) {
+  list-style: none;
+}
+[data-cadre-v10]
+  main
+  details
+  > summary:not(.list-none):not([data-vue-b] *):not(
+    :has(svg, [aria-hidden])
+  )::-webkit-details-marker {
+  display: none;
+}
+[data-cadre-v10]
+  main
+  details
+  > summary:not(.list-none):not([data-vue-b] *):not(:has(svg, [aria-hidden]))::after {
+  content: "";
+  display: inline-block;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-left: 0.75rem;
+  border-right: 3px solid currentcolor;
+  border-bottom: 3px solid currentcolor;
+  transform: translateY(-0.2rem) rotate(45deg);
+}
+[data-cadre-v10]
+  main
+  details[open]
+  > summary:not(.list-none):not([data-vue-b] *):not(:has(svg, [aria-hidden]))::after {
+  transform: translateY(0.1rem) rotate(-135deg);
 }
 
 /* Le chemin d'une vente : les stations se rangent selon la place ; pointillé safran = des entreprises. */

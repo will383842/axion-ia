@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { sujetReglementaire } from "./peu-de-sources";
+import { PROMPT_REDACTEUR_SYSTEME } from "./redacteur";
 
 describe("sujet de loi ou de réglementation", () => {
   it.each([
@@ -35,6 +36,9 @@ describe("sujet de loi ou de réglementation", () => {
     "Sante et securite au travail",
     // Déjà détectés avant : gardés.
     "Que dit la loi ?",
+    "La T.V.A. des associations",
+    "Ce que change l'AI-Act",
+    "L'IA-Act et les mairies",
     "Les décrets et règlements",
     "Une mention légale obligatoire",
   ])("détecté : %s", (t) => {
@@ -47,6 +51,7 @@ describe("sujet de loi ou de réglementation", () => {
     "L'outil aide à l'embauche de vos futurs collègues",
     "Comment les aides-soignantes remplissent les transmissions",
     "Ce qui impose une nouvelle organisation",
+    "Organiser les tournées des aides à domicile",
     "Imposer une méthode de rangement",
     "Comment gagner du temps au bureau ?",
     "Ranger un document dans un dossier unique",
@@ -58,5 +63,13 @@ describe("sujet de loi ou de réglementation", () => {
 
   it("lit aussi le mot-clé", () => {
     expect(sujetReglementaire("Comment s'organiser ?", "facturation électronique")).toBe(true);
+  });
+});
+
+describe("consigne de la FAQ quand le brief fournit moins de 4 questions", () => {
+  it("« répondre à chacune » ne contredit plus « laisse la FAQ vide »", () => {
+    expect(PROMPT_REDACTEUR_SYSTEME).toContain(
+      "Quand il en fournit au moins 4, réponds à chacune des questions marquées",
+    );
   });
 });

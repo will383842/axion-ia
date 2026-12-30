@@ -26,6 +26,8 @@ curl() {
   command curl "$@" || { case "$*" in */backups/drills*) echo refus >"${TEMOIN}" ;; esac; return 1; }
 }
 
+# Dit dans le message qu'il ne s'agit pas de la dernière copie.
+CHOIX="${DRILL_ARCHIVE:+, archive choisie à la main}"
 DEBUT=$(date +%s)
 RC=0
 # La limite est plus courte que celle du job : un job coupé par GitHub n'enverrait aucun compte rendu.
@@ -36,12 +38,12 @@ lire() { sed -n "s/^$1=//p" "${DRILL_RESULTAT}" | tail -1; }
 if [ "${RC}" -eq 0 ]; then
   LIGNES="$(lire lignes)"
   report_restore_drill passed "${LIGNES:-null}" "${DUREE}" r2 "${REF}"
-  notify_telegram "✅ Test de restauration mensuel réussi (${DUREE}s)" "🟢"
+  notify_telegram "✅ Test de restauration mensuel réussi (${DUREE}s${CHOIX})" "🟢"
 else
   MOTIF="$(lire motif)"
   case "${RC}" in 124 | 137) MOTIF=delai_depasse ;; esac
   report_restore_drill failed null "${DUREE}" r2 "${REF}" "${MOTIF:-restore_rc_${RC}}"
-  notify_telegram "Test de restauration mensuel en ÉCHEC (${MOTIF:-code ${RC}})" "🔴"
+  notify_telegram "Test de restauration mensuel en ÉCHEC (${MOTIF:-code ${RC}}${CHOIX})" "🔴"
 fi
 if [ -s "${TEMOIN}" ] || [ -z "${BACKUP_INGEST_SECRET:-}" ] || [ -z "${BACKUP_REPORT_URL:-}" ]; then
   echo "::warning::Résultat non enregistré dans la console : elle gardera l'ancien état de ce test"

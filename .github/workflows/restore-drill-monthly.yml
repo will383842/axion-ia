@@ -83,6 +83,7 @@ jobs:
           export COMPONENT="postgres" COMPONENT_LABEL="POSTGRES-DRILL"
           # shellcheck source=scripts/backup-lib.sh
           source scripts/backup-lib.sh
+          CHOIX="${DRILL_ARCHIVE:+, archive choisie à la main}"
           START=$(date +%s)
           set +e
           DATABASE_URL_TEST=postgresql://axionia_drill:drill@localhost:5432/axionia_drill \
@@ -92,10 +93,10 @@ jobs:
           DUR=$(( $(date +%s) - START ))
           if [ "$RC" -eq 0 ]; then
             report_restore_drill "passed" "null" "$DUR" "r2" "latest-daily"
-            notify_telegram "✅ Drill mensuel Postgres OK (${DUR}s)" "🟢"
+            notify_telegram "✅ Drill mensuel Postgres OK (${DUR}s${CHOIX})" "🟢"
           else
             report_restore_drill "failed" "null" "$DUR" "r2" "latest-daily" "restore_rc_${RC}"
-            notify_telegram "🔴 Drill mensuel Postgres ÉCHEC (rc=${RC})" "🔴"
+            notify_telegram "🔴 Drill mensuel Postgres ÉCHEC (rc=${RC}${CHOIX})" "🔴"
             exit "$RC"
           fi
 
@@ -127,6 +128,7 @@ jobs:
           export COMPONENT="secrets" COMPONENT_LABEL="SECRETS-DRILL"
           # shellcheck source=scripts/backup-lib.sh
           source scripts/backup-lib.sh
+          CHOIX="${DRILL_ARCHIVE:+, archive choisie à la main}"
           START=$(date +%s)
           set +e
           bash scripts/restore-secrets-test-r2.sh
@@ -136,18 +138,18 @@ jobs:
           case "$RC" in
             0)
               report_restore_drill "passed" "null" "$DUR" "r2" "latest-secrets"
-              notify_telegram "✅ Drill mensuel Secrets OK (${DUR}s)" "🟢"
+              notify_telegram "✅ Drill mensuel Secrets OK (${DUR}s${CHOIX})" "🟢"
               ;;
             2)
               # Archive lisible mais au format v1 : la reprise à froid resterait
               # incomplète. Ce n'est pas un échec de sauvegarde, c'est un cron
               # resté sur l'ancien script — d'où `partial` et pas `failed`.
               report_restore_drill "partial" "null" "$DUR" "r2" "latest-secrets" "format_v1_perimetre_incomplet"
-              notify_telegram "⚠️ Drill Secrets : archive au format v1 (périmètre incomplet)" "🟠"
+              notify_telegram "⚠️ Drill Secrets : archive au format v1 (périmètre incomplet)${CHOIX}" "🟠"
               ;;
             *)
               report_restore_drill "failed" "null" "$DUR" "r2" "latest-secrets" "restore_rc_${RC}"
-              notify_telegram "🔴 Drill mensuel Secrets ÉCHEC (rc=${RC})" "🔴"
+              notify_telegram "🔴 Drill mensuel Secrets ÉCHEC (rc=${RC}${CHOIX})" "🔴"
               exit "$RC"
               ;;
           esac
@@ -351,9 +353,11 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          DRILL_ARCHIVE: ${{ inputs.archive }}
         run: |
+          CHOIX="${DRILL_ARCHIVE:+, archive choisie à la main}"
           [ -z "${TELEGRAM_BOT_TOKEN:-}" ] && { echo "::warning::no token"; exit 0; }
           curl -sf -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
             -d "chat_id=${TELEGRAM_CHAT_ID}" \
-            -d "text=🔴 Drill mensuel restauration ÉCHEC — run ${{ github.run_id }}" \
+            -d "text=🔴 Drill mensuel restauration ÉCHEC — run ${{ github.run_id }}${CHOIX}" \
             -d "disable_web_page_preview=true"

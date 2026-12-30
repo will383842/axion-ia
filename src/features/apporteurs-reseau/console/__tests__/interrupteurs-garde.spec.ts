@@ -22,6 +22,8 @@ const EXCEPTIONS: Readonly<Record<string, string>> = {
   APPORTEUR_ESPACE_V10_PILOTES:
     "liste d'identifiants d'apporteurs ; l'écran n'en affiche que le nombre",
   APPORTEUR_PAIEMENT_TELEGRAM_ADMINS: "liste de comptes Telegram autorisés, pas un interrupteur",
+  APPORTEUR_EMAILS_ESSAI_ADRESSE:
+    "adresse des e-mails d'essai, pas un interrupteur ; l'écran ne la montre pas",
   APPORTEUR_CHALLENGES_PRIX_MINIMUM_CENTS:
     "montant lu par le calcul des primes, pas un interrupteur",
 };
