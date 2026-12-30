@@ -189,6 +189,28 @@
           }
         ]
       }
+    },
+    {
+      "id": "officiel",
+      "intertitre": "Où comparer vos deux activités dans les textes ?",
+      "accent": "comparer",
+      "fond": "sable",
+      "bloc": {
+        "type": "sites-officiels",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "sites": [
+          {
+            "nom": "Le mandat de négociation, vu par l'État",
+            "adresse": "https://entreprendre.service-public.gouv.fr/vosdroits/F37410",
+            "texte": "Cette fiche montre ce qui sépare celui qui négocie de celui qui présente."
+          }
+        ]
+      }
     }
   ],
   "vitrine": {

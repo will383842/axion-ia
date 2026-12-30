@@ -16,9 +16,9 @@ interface Props {
 
 const SLUG = "cookies" as const;
 // Date de dernière révision éditoriale des pages légales (alignée sur la
-// déclaration d'accessibilité, 6 mai 2026). À mettre à jour à chaque révision
-// de fond. Label affiché localisé ; `lastUpdatedIso` alimente <time dateTime>.
-const LAST_UPDATED_ISO = "2026-05-06";
+// déclaration d'accessibilité, 6 mai 2026). 30 décembre 2026 : cookies de
+// l'espace client. À mettre à jour à chaque révision de fond. Label affiché localisé ; `lastUpdatedIso` alimente <time dateTime>.
+const LAST_UPDATED_ISO = "2026-12-30";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
@@ -64,7 +64,7 @@ export default async function Cookies({ params }: Props) {
         {...(copy.titleEm !== undefined ? { titleEm: copy.titleEm } : {})}
         intro={copy.intro}
         sections={copy.sections}
-        lastUpdated={isFr ? "6 mai 2026" : "May 6, 2026"}
+        lastUpdated={isFr ? "30 décembre 2026" : "December 30, 2026"}
         lastUpdatedIso={LAST_UPDATED_ISO}
         relatedLinks={[
           {
@@ -92,7 +92,7 @@ export default async function Cookies({ params }: Props) {
         {...(copy.titleEm !== undefined ? { titleEm: copy.titleEm } : {})}
         intro={copy.intro}
         sections={copy.sections}
-        lastUpdated={isFr ? "6 mai 2026" : "May 6, 2026"}
+        lastUpdated={isFr ? "30 décembre 2026" : "December 30, 2026"}
         lastUpdatedIso={LAST_UPDATED_ISO}
         relatedLinks={[
           {
