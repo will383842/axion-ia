@@ -8,7 +8,7 @@
   "reponse": "{{formule}} La commission est due quand le client a tout payé.",
   "fil": "La commission de l'apporteur",
   "publieLe": "2026-12-27",
-  "misAJour": "2026-12-29",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "recu",
     "mots": ["Journée IA payée", "Mise en service payée"],
@@ -285,11 +285,15 @@
   "questions": [
     {
       "question": "Combien touche un apporteur d'affaires pour une Journée IA recommandée ?",
-      "reponse": "Pour une journée vendue au prix public, sa part atteint {{commission}} HT, montant donné à titre indicatif et calculé selon le contrat signé.",
+      "reponse": "Pour une Journée IA vendue au prix public, sa part atteint {{commission}} HT et {{taux}} du montant HT des frais de mise en service payés s'y ajoutent, à titre indicatif, selon le contrat signé, sans revenu promis.",
       "sources": [
         {
           "type": "plan12A",
           "ref": "A.2"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
         }
       ]
     },

@@ -8,7 +8,7 @@
   "reponse": "Vous déclarez une structure avec l'accord de votre interlocuteur, Axion-IA.com conduit ensuite le rendez-vous, le devis et la facture. Votre commission suit le règlement complet de la commande.",
   "fil": "Le déroulé de l'apport",
   "publieLe": "2026-12-27",
-  "misAJour": "2026-12-29",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "trajet",
     "mots": ["Déclaration", "Rendez-vous", "Signature", "Règlement"],
@@ -176,6 +176,68 @@
         "paragraphes": [
           "La signature sert à calculer votre part, une seule fois. Le paiement de la facture entière la rend due.",
           "Le virement part ensuite, dans le délai écrit dans votre contrat."
+        ]
+      }
+    },
+    {
+      "id": "paye",
+      "intertitre": "Quand un apporteur d'affaires est-il payé ?",
+      "accent": "payé",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Elle est acquise et due dès que la Société a encaissé l'intégralité"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Aucune part de commission n'est due au titre d'un paiement partiel"
+          }
+        ],
+        "paragraphes": [
+          "Tout dépend du contrat signé : le paiement peut y être attaché au premier contact, à la signature de la commande ou à son encaissement. Lisez ce point avant tout autre.",
+          "Chez Axion-IA.com, c'est l'encaissement : la commission est due quand le client a réglé la totalité du prix, et un paiement partiel n'ouvre encore rien."
+        ],
+        "dessin": "accord"
+      }
+    },
+    {
+      "id": "devenir",
+      "intertitre": "Comment devenir apporteur d'affaires en France ?",
+      "accent": "devenir",
+      "fond": "sable",
+      "chapo": "Déclarez une activité, obtenez un numéro SIREN actif, signez un contrat écrit avec l'entreprise à recommander, puis présentez-lui des acheteurs possibles. Chez Axion-IA.com, la facture de votre commission est ensuite préparée pour vous, sous mandat.",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Mandat donné à la Société aux fins d'autofacturation"
+          }
+        ],
+        "points": [
+          "Choisir votre statut auprès d'un organisme officiel",
+          "Immatriculer l'activité et recevoir le numéro",
+          "Lire le contrat en entier, puis le signer",
+          "Donner vos coordonnées bancaires et votre régime de TVA"
         ]
       }
     },

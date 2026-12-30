@@ -8,7 +8,7 @@
   "reponse": "Pour signer le contrat d'Axion-IA.com, oui : un SIREN valide et actif est demandé. Sans numéro, vous pouvez déjà vous informer et prendre un premier rendez-vous.",
   "fil": "SIREN et apport d'affaires",
   "publieLe": "2026-12-27",
-  "misAJour": "2026-12-29",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "carte",
     "mots": ["Un numéro actif", "Avant la signature"],
@@ -43,7 +43,7 @@
     },
     {
       "id": "sans",
-      "intertitre": "Que faire avant d'avoir un SIRET ?",
+      "intertitre": "Peut-on être apporteur d'affaires sans SIRET ?",
       "accent": "SIRET",
       "fond": "ivoire",
       "bloc": {
@@ -70,7 +70,8 @@
           "Après immatriculation : signer le contrat",
           "Après signature : déclarer une entreprise et toucher une commission"
         ]
-      }
+      },
+      "chapo": "Pour signer et être payé chez Axion-IA.com, non : le contrat demande un numéro valide et actif. Sans numéro, vous pouvez seulement vous informer, réserver un premier échange et préparer la liste des dirigeants que vous connaissez."
     },
     {
       "id": "difference",
@@ -138,7 +139,7 @@
     },
     {
       "id": "limites",
-      "intertitre": "Qui peut confirmer votre statut ?",
+      "intertitre": "Quel statut choisir pour être apporteur d'affaires ?",
       "accent": "statut",
       "fond": "mocha",
       "bloc": {
@@ -147,11 +148,17 @@
           {
             "type": "plan12A",
             "ref": "B.1"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
           }
         ],
         "paragraphes": [
-          "Pour choisir un statut ou vérifier votre situation, adressez-vous aux organismes compétents.",
-          "Cette page donne une information générale, pas un conseil."
+          "Le contrat d'Axion-IA.com n'impose pas une forme précise : il regarde le numéro SIREN, qui doit être valide et actif. Micro-entreprise ou société peuvent convenir.",
+          "Le bon choix dépend de votre situation : revenus, activité actuelle, cotisations et impôt. Comparez avant de vous immatriculer.",
+          "Cette page donne une information générale, pas un conseil. Le guichet des formalités et l'Urssaf, cités plus haut, répondent sur votre cas."
         ],
         "dessin": "telephone"
       }

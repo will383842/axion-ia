@@ -7,7 +7,7 @@
   "accroche": "Vous présentez deux personnes. Une belle histoire peut commencer.",
   "reponse": "C'est une personne indépendante qui signale à une société un acheteur possible pour ses services. Elle ouvre la porte, et la société mène seule la discussion, la signature et la facturation.",
   "fil": "La définition",
-  "misAJour": "2026-12-29",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "porte",
     "mots": ["Signaler", "Laisser conclure"],
@@ -382,6 +382,37 @@
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
           "citation": "**8.3** L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
+        }
+      ]
+    },
+    {
+      "question": "Quelle différence entre apport d'affaires et affiliation ?",
+      "reponse": "Le mot affiliation évoque souvent des liens diffusés en ligne. Chez Axion-IA.com, la commission part d'une entreprise que vous déclarez nommément, après avoir rencontré ou joint un responsable qui accepte, puis d'une commande entièrement payée.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "a effectivement rencontré ou joint un"
+        }
+      ]
+    },
+    {
+      "question": "L'apport d'affaires est-il de la vente multiniveau ?",
+      "reponse": "Notre contrat paie des ventes encaissées, jamais une inscription. Si vous amenez un autre apporteur, une part liée à ses propres ventes payées vous revient, sur un seul niveau : les personnes qu'il amène ensuite n'ouvrent aucun droit.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Aucune somme n'est due au titre de l'inscription elle-même"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**un seul niveau**"
         }
       ]
     }

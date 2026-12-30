@@ -1,7 +1,7 @@
 {
   "slug": "retraite-apporteur-d-affaires",
   "publieLe": "2026-12-27",
-  "misAJour": "2026-12-29",
+  "misAJour": "2026-12-30",
   "titre": "Retraité : devenir apporteur d'affaires, est-ce possible ?",
   "description": "Retraité ou ancien dirigeant : votre carnet d'adresses peut servir. Conditions, caisse de retraite à interroger, commission selon le contrat.",
   "h1": "Retraité, ancien commercial : apporteur d'affaires ?",
@@ -76,6 +76,32 @@
             "dessin": "telephone"
           }
         ]
+      }
+    },
+    {
+      "id": "complement",
+      "intertitre": "Quel complément de revenu quand on connaît des chefs d'entreprise ?",
+      "accent": "complément",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Elle est acquise et due dès que la Société a encaissé l'intégralité"
+          }
+        ],
+        "paragraphes": [
+          "L'apport d'affaires est une piste à étudier : vous présentez un dirigeant que vous connaissez, avec son accord, et une commission naît si cette entreprise commande puis règle toute sa facture.",
+          "Le résultat reste incertain et irrégulier : il suit des achats que vous ne décidez pas, et rien n'est promis.",
+          "Avant de compter sur cette somme, demandez à vos caisses ce qu'elle change pour votre pension."
+        ],
+        "dessin": "agenda"
       }
     },
     {

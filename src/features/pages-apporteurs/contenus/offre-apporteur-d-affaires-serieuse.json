@@ -7,7 +7,7 @@
   "accroche": "Une équipe qui répond, un contrat écrit, une vraie poignée de main.",
   "reponse": "Regardez quatre choses : rien à payer pour entrer, un montant écrit, un paiement lié à une vente réelle et un contrat consultable d'avance. Si l'une manque, demandez pourquoi avant d'aller plus loin.",
   "fil": "Une offre sérieuse",
-  "misAJour": "2026-12-29",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "loupe",
     "mots": ["Frais", "Montant", "Paiement", "Contrat"],
@@ -127,6 +127,32 @@
             "dessin": "agenda"
           }
         ]
+      }
+    },
+    {
+      "id": "qui",
+      "intertitre": "Qui est Axion-IA.com, derrière cette offre ?",
+      "accent": "Qui",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/lib/identite-legale-ssot.ts",
+            "citation": "SIREN à 9 chiffres"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "numéro SIREN 108"
+          }
+        ],
+        "paragraphes": [
+          "La société qui exploite la marque Axion-IA.com est immatriculée sous le numéro SIREN {{siren}}. C'est elle qui signe le contrat d'apporteur et qui règle les commissions.",
+          "L'adresse de son siège figure en tête du contrat, à côté de ce numéro. Vous lisez le tout avant de signer et pouvez le rapprocher des registres publics."
+        ],
+        "dessin": "siege"
       }
     },
     {
