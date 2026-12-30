@@ -103,7 +103,7 @@ export function CorpsVille2027({ ville }: { ville: Ville }) {
     ? enBrefVille(ville, region, secteursDeLaVille(ville), secteurSource !== null)
     : [];
   const faq = [
-    ...faqVille(ville),
+    ...faqVille(ville, Boolean(fiche)),
     ...(brute ? brute.faqLocale.filter((f) => !aEcarter(`${f.q} ${f.a}`, ville.slug)) : []),
   ].map((f) => ({
     q: f.q,
@@ -167,20 +167,24 @@ export function CorpsVille2027({ ville }: { ville: Ville }) {
 
           {enBref.length > 0 ? (
             <Section etiquette="bref-titre">
-              <Titre
-                niveau={2}
-                large
-                id="bref-titre"
-                texte={{ avant: `La Journée IA ${a}, `, accent: "en bref" }}
-              />
-              <div data-en-bref className="im-bref">
-                {enBref.map((p, i) => (
-                  <p key={i}>{p}</p>
-                ))}
+              <div className="im-bref-g">
+                <Titre
+                  niveau={2}
+                  large
+                  id="bref-titre"
+                  texte={{ avant: `La Journée IA ${a}, `, accent: "en bref" }}
+                />
+                <div>
+                  <div data-en-bref className="im-bref">
+                    {enBref.map((p, i) => (
+                      <p key={i}>{p}</p>
+                    ))}
+                  </div>
+                  {secteurSource ? (
+                    <SourceChiffre source={secteurSource} className="p27-micro" />
+                  ) : null}
+                </div>
               </div>
-              {secteurSource ? (
-                <SourceChiffre source={secteurSource} className="p27-micro" />
-              ) : null}
             </Section>
           ) : null}
 
@@ -304,7 +308,7 @@ export function CorpsVille2027({ ville }: { ville: Ville }) {
 
         <AppelFinal
           titre={{
-            avant: `Une journée chez vous, ${a}\u00a0: `,
+            avant: `Une journée dans vos locaux, ${a}\u00a0: `,
             accent: "parlons-en",
             apres: "\u00a0?",
           }}

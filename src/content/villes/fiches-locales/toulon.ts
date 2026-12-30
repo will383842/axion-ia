@@ -116,7 +116,7 @@ export const FICHE_TOULON: FicheLocale = {
     tissu:
       "À Toulon, l’Urssaf recense 4 030 établissements employeurs privés et 35 146 salariés au 31 décembre 2025. Le commerce devance ici les activités scientifiques et techniques (750 contre 726). La part privée de l’administration, de l’enseignement et de la santé, avec 548 établissements, emploie 10 224 salariés, plus du double du commerce. L’hébergement-restauration suit avec 519 établissements, loin devant l’information et la communication (80).",
     ecosysteme:
-      "La mer donne son ton à l’écosystème : le Pôle Mer Méditerranée soutient les projets de l’économie maritime et littorale. Pour se former, on y trouve l’Université de Toulon et ISEN Méditerranée, école d’ingénieurs du numérique qui a aussi un site à Marseille. Nous ne mentionnons aucune société privée ; ces trois noms sont des balises, sans engagement entre eux et nous.",
+      "La mer donne son ton à l’écosystème : le Pôle Mer Méditerranée soutient les projets de l’économie maritime et littorale. Pour se former, on y trouve l’Université de Toulon et ISEN Méditerranée, école d’ingénieurs du numérique qui a aussi un site à Marseille. La mer, l’université et le numérique dessinent ainsi le paysage toulonnais.",
     zone: "La métropole Toulon-Provence-Méditerranée rassemble 12 communes et 450 549 habitants : Carqueiranne, Hyères, La Crau, La Garde, La Seyne-sur-Mer, entre autres. L’intervention a lieu chez le client, qu’il se trouve sur le port, en zone d’activité ou en bordure de littoral. Nous ne possédons aucun bureau varois ; un échange vidéo, gratuit, précède toute décision.",
   },
   faqLocale: [
@@ -130,7 +130,7 @@ export const FICHE_TOULON: FicheLocale = {
     },
     {
       q: "Que dit-on de l’économie maritime à Toulon ?",
-      a: "Le Pôle Mer Méditerranée, qui soutient les projets maritimes et littoraux, est cité comme repère. Les statistiques de l’Urssaf, elles, ne forment pas de ligne maritime : on y voit 2 établissements de matériels de transport employant 2 230 salariés. Que vous soyez sur un quai ou dans un cabinet comptable, le contenu de la journée reste le même.",
+      a: "Parmi les repères figure le Pôle Mer Méditerranée, qui soutient les projets maritimes et littoraux. Les statistiques de l’Urssaf, elles, ne forment pas de ligne maritime : on y voit 2 établissements de matériels de transport employant 2 230 salariés. Que vous soyez sur un quai ou dans un cabinet comptable, le contenu de la journée reste le même.",
     },
   ],
   identite: {

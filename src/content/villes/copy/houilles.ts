@@ -35,8 +35,8 @@ export const HOUILLES_COPY: VilleCopy = {
       en: "Audit IA à Houilles : diagnostic 4 heures adapté aux TPE de services, professions libérales, commerçants et petites PME de la boucle de Seine. Audit sur place dès {{price:audit-flash|flat}}. Livrable concret : 3 cas d'usage IA prioritaires + estimation ROI 12 mois.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Houilles : ateliers pratiques chez vous, formats adaptés au cabinet libéral, à la TPE de service, au commerce. Intervention dès {{price:intervention-4h|flat}}. Vos collaborateurs maîtrisent ensuite les outils en autonomie, sans dépendance prestataire.",
-      en: "Interventions IA sur site à Houilles : ateliers pratiques chez vous, formats adaptés au cabinet libéral, à la TPE de service, au commerce. Intervention dès {{price:intervention-4h|flat}}. Vos collaborateurs maîtrisent ensuite les outils en autonomie, sans dépendance prestataire.",
+      fr: "Interventions IA sur site à Houilles : ateliers pratiques dans vos locaux, formats adaptés au cabinet libéral, à la TPE de service, au commerce. Intervention dès {{price:intervention-4h|flat}}. Vos collaborateurs maîtrisent ensuite les outils en autonomie, sans dépendance prestataire.",
+      en: "Interventions IA sur site à Houilles : ateliers pratiques dans vos locaux, formats adaptés au cabinet libéral, à la TPE de service, au commerce. Intervention dès {{price:intervention-4h|flat}}. Vos collaborateurs maîtrisent ensuite les outils en autonomie, sans dépendance prestataire.",
     },
     implementation: {
       fr: "Implémentation IA à Houilles : automatisation devis-relances, classification email, agents conversationnels internes, OCR factures, planning de RDV. Code custom (pas no-code), hébergement Europe, conformité RGPD by design. Dès {{price:impl-poc|entry}}.",

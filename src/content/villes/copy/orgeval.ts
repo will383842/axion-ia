@@ -42,8 +42,8 @@ export const ORGEVAL_COPY: VilleCopy = {
       en: "Implémentation IA à Orgeval : automatisation workflows conseil, agents conversationnels clients, CRM augmenté PME, gestion documentaire cabinets, planification artisans plaine de Versailles.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Orgeval : sessions chez vous ou en visio. Consultants indépendants, dirigeants PME, artisans, commerçants et professions libérales de l'ouest francilien souhaitant maîtriser l'IA au quotidien.",
-      en: "Coaching 1-to-1 à Orgeval : sessions chez vous ou en visio. Consultants indépendants, dirigeants PME, artisans, commerçants et professions libérales de l'ouest francilien souhaitant maîtriser l'IA au quotidien.",
+      fr: "Coaching 1-to-1 à Orgeval : sessions dans vos locaux ou en visio. Consultants indépendants, dirigeants PME, artisans, commerçants et professions libérales de l'ouest francilien souhaitant maîtriser l'IA au quotidien.",
+      en: "Coaching 1-to-1 à Orgeval : sessions dans vos locaux ou en visio. Consultants indépendants, dirigeants PME, artisans, commerçants et professions libérales de l'ouest francilien souhaitant maîtriser l'IA au quotidien.",
     },
   },
   faqGeolocalisee: [
