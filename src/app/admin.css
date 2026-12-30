@@ -3653,6 +3653,11 @@ a.admin-card-inline {
   .admin-table-wrapper {
     position: relative;
   }
+
+  /* Une adresse longue (flux RSS) sous le titre ne doit pas élargir la page sur téléphone. */
+  .admin-page-header p {
+    overflow-wrap: anywhere;
+  }
 }
 
 /* =============================================================

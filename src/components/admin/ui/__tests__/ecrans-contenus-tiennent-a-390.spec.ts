@@ -46,8 +46,8 @@ describe("mots anglais relevés à l'écran", () => {
 
 describe("source RSS et suivi des publications", () => {
   it("l'adresse d'un flux passe à la ligne sous le titre", () => {
-    expect(lire("src/components/admin/ui/AdminPageHeader.tsx")).toContain(
-      "[overflow-wrap:anywhere]",
+    expect(lire("src/app/admin.css")).toMatch(
+      /\.admin-page-header p\s*\{[^}]*overflow-wrap:\s*anywhere;/,
     );
   });
 
