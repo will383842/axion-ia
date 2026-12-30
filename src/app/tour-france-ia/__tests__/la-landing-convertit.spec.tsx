@@ -436,8 +436,8 @@ describe("🔑 une seule action : ma journée offerte", () => {
     cleanup();
   });
 
-  it("qui vient dans votre entreprise : la photo ronde du fondateur, la phrase de l'équipe mot pour mot, sa légende vraie, la fiche", () => {
-    expect(FONDATEUR.titre).toBe("Qui vient dans votre entreprise");
+  it("qui vient sur place : la photo ronde du fondateur, la phrase de l'équipe mot pour mot, sa légende vraie, la fiche", () => {
+    expect(FONDATEUR.titre).toBe("Qui vient sur place");
     // La phrase est dite par l'équipe : celui qui vient est le fondateur OU l'un de ses équipiers.
     expect(FONDATEUR.citation).toBe(
       "On vient chez vous, on regarde comment vous travaillez, et on vous montre ce que l’IA peut faire dès demain.",

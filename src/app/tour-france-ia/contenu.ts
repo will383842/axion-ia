@@ -211,7 +211,7 @@ export const ETAPES = {
  * ses équipiers, et la légende le dit (`legende`). Jamais de « je ».
  */
 export const FONDATEUR = {
-  titre: "Qui vient dans votre entreprise",
+  titre: "Qui vient sur place",
   /** Illustration existante du site (1000 × 1000), servie telle quelle à 128 px, en différé. */
   photo: "/illustrations/william-fondateur-axion-ia.webp",
   alt: "Williams Jullin, fondateur d’Axion-IA.com",
