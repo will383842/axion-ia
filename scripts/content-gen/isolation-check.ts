@@ -877,6 +877,7 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   "src/lib/knowledge/__tests__/kb-fact-retirees.spec.ts",
   "src/lib/knowledge/extrait-affichable.test.ts",
   "src/lib/knowledge/titre-affichable.test.ts",
+  "tests/unit/blog/cartes-image-propre.spec.tsx",
   "tests/unit/blog/dates-lisibles.spec.tsx",
   "tests/unit/blog/faq-page-unique.spec.tsx",
   "tests/unit/blog/gabarits-v2-faq-et-alt.spec.tsx",

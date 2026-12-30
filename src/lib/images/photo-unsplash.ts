@@ -76,10 +76,10 @@ export function urlUnsplashLargeur(url: string, largeur: number, qualite = 75): 
 }
 
 /**
- * Une photo d'article peut-elle être AFFICHÉE sur une carte ? Seule une photo Unsplash au crédit
- * complet l'est. Un chemin local (ancienne banque d'images) et tout autre hôte restent sur
- * l'illustration de rubrique, comme avant (charte : pas de photo de banque tierce hors Unsplash
- * créditée, F122).
+ * Une PHOTO distante d'article peut-elle être affichée sur une carte ? Seule une photo Unsplash au
+ * crédit complet l'est (charte : pas de photo de banque tierce hors Unsplash créditée, F122). Tout
+ * chemin local et tout autre hôte sont refusés ici ; les fichiers propres aux articles
+ * (`/images/articles/`) sont admis à part, par `photoDeCarte`.
  */
 export function photoAffichable(
   src: string | null | undefined,

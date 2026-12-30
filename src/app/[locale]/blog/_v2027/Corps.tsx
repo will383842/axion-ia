@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { UnsplashCreditTexte } from "@/components/media/UnsplashCredit";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
@@ -250,6 +251,10 @@ export async function CorpsBlog2027() {
                         Lire l’article <Ico id="i-arrow" />
                       </Link>
                     </div>
+                    <UnsplashCreditTexte
+                      photographerName={une.photo?.credit}
+                      className="bl-credit"
+                    />
                   </div>
                 </article>
               ) : null}

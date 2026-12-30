@@ -1,6 +1,7 @@
 import { BandeauNuit } from "@/components/pages-2027/socle/BandeauNuit";
 import type { TexteAccent } from "@/components/pages-2027/socle/texte";
 import Link from "next/link";
+import { UnsplashCreditTexte } from "@/components/media/UnsplashCredit";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { buildBreadcrumbJsonLd } from "@/lib/seo";
@@ -200,6 +201,7 @@ export function CarteB({ a, scene }: { a: CarteArticle2027; scene?: Scene | null
         </h3>
         {a.chapo ? <p className="b-chapo m-clip">{a.chapo}</p> : null}
         <MetaB lecture={a.lecture} publieLe={a.publieLe} />
+        <UnsplashCreditTexte photographerName={a.photo?.credit} className="bl-credit" />
       </div>
     </article>
   );

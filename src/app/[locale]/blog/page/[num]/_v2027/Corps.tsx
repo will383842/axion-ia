@@ -10,6 +10,7 @@ import { notFound } from "next/navigation";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
+import { UnsplashCreditTexte } from "@/components/media/UnsplashCredit";
 import { blogPagePath, paginationWindow } from "@/components/blog/BlogPagination";
 import { RUBRIQUES_BLOG_2027 } from "@/content/contenu-2027/blog";
 import { loadBlogIndexForView } from "@/server/content-gen/blog/loader";
@@ -100,6 +101,7 @@ function Carte({
         </h3>
         {a.chapo ? <p className="b-chapo">{a.chapo}</p> : null}
         <MetaB lecture={a.lecture} publieLe={a.publieLe} />
+        <UnsplashCreditTexte photographerName={a.photo?.credit} className="bl-credit" />
       </div>
     </article>
   );
@@ -186,6 +188,10 @@ export async function CorpsBlogPage2027({ page }: { page: number }) {
                         {typo(une.titre)}
                       </Link>
                     </h3>
+                    <UnsplashCreditTexte
+                      photographerName={une.photo?.credit}
+                      className="bl-credit"
+                    />
                   </div>
                 </article>
               ) : (

@@ -5,7 +5,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { corps, findMany } = vi.hoisted(() => {
+const { corps, findMany, index, rubrique } = vi.hoisted(() => {
   const corps = new Map<string, string>();
   const findMany = vi.fn(async ({ where }: { where: { slug: { in: string[] } } }) =>
     where.slug.in.flatMap((slug) => {
@@ -13,26 +13,45 @@ const { corps, findMany } = vi.hoisted(() => {
       return body === undefined ? [] : [{ slug, body }];
     }),
   );
-  return { corps, findMany };
+  const index: Record<string, unknown>[] = [];
+  const rubrique: Record<string, unknown>[] = [];
+  return { corps, findMany, index, rubrique };
 });
+// Importé par l'ancienne vue de la page de rubrique ; next-intl ne se résout pas sous vitest.
+vi.mock("@/i18n/navigation", () => ({ Link: () => null }));
+vi.mock("@/server/content-gen/blog/loader", () => ({ loadBlogIndexForView: async () => index }));
+vi.mock("@/server/content-gen/blog/category-loader", async (original) => ({
+  ...(await original<typeof import("@/server/content-gen/blog/category-loader")>()),
+  getDbArticlesByCategorySlug: async () => rubrique,
+}));
 vi.mock("@/lib/prisma", () => ({ prisma: { articleTranslation: { findMany } } }));
 vi.mock("next/image", () => ({
   default: (p: Record<string, unknown>) => (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={String(p.src)} alt={String(p.alt)} style={p.style as never} />
+    <img
+      src={String(p.src)}
+      alt={String(p.alt)}
+      width={p.width as number}
+      height={p.height as number}
+      style={p.style as never}
+    />
   ),
 }));
 vi.mock("next/link", () => ({
   default: (p: { href: string; children?: unknown }) => <a href={p.href}>{p.children as never}</a>,
 }));
 
-import { carteDepuisVue } from "../../../src/app/[locale]/blog/_v2027/Corps";
+import { CorpsBlog2027, carteDepuisVue } from "../../../src/app/[locale]/blog/_v2027/Corps";
 import { CarteArticle } from "../../../src/app/[locale]/blog/_v2027/commun";
 import {
   illustrerCartes,
   MAX_PHOTOS_PAR_ARTICLE,
   photosDuTexte,
 } from "../../../src/app/[locale]/blog/_v2027/images-des-cartes";
+import { CarteB } from "../../../src/app/[locale]/blog/_v2027/nv";
+import { articlesDeRubrique } from "../../../src/app/[locale]/blog/_v2027/CorpsRubrique";
+import { CorpsBlogPage2027 } from "../../../src/app/[locale]/blog/page/[num]/_v2027/Corps";
+import { generateMetadata } from "../../../src/app/[locale]/blog/categorie/[slug]/page";
 
 const photo = (id: string) => `https://images.unsplash.com/photo-${id}?ixid=1&amp;w=1600`;
 /** La forme exacte écrite par `inject-body-images.ts`. */
@@ -56,6 +75,8 @@ const cartes = (...v: ReturnType<typeof vue>[]) => illustrerCartes(v.map(carteDe
 beforeEach(() => {
   corps.clear();
   findMany.mockClear();
+  index.length = 0;
+  rubrique.length = 0;
 });
 
 describe("image propre d'une carte", () => {
@@ -66,7 +87,21 @@ describe("image propre d'une carte", () => {
     const html = renderToStaticMarkup(<CarteArticle a={c!} />);
     expect(html).toContain('src="/images/articles/a.png"');
     expect(html).toContain("object-fit:contain");
-    expect(html).toContain("aspect-ratio:16 / 9");
+    // Dimensions posées (rien ne bouge au chargement) ; le cadre reste aux feuilles de style.
+    expect(html).toContain('width="1200" height="675"');
+    expect(html).not.toContain("aspect-ratio");
+  });
+
+  it("seuls les fichiers sous /images/articles/ sont repris", async () => {
+    for (const tete of [
+      "/image-bank/x/y.png",
+      "/images/a.png",
+      "/images/articles/../../image-bank/x/y.png",
+      "/images/articles/%2e%2e/a.png",
+    ]) {
+      const [c] = await cartes(vue("a", tete));
+      expect(c!.photo, tete).toBeUndefined();
+    }
   });
 
   it("photo créditée du texte", async () => {
@@ -115,5 +150,57 @@ describe("image propre d'une carte", () => {
     const extrait = photosDuTexte(html);
     expect(extrait).toHaveLength(MAX_PHOTOS_PAR_ARTICLE);
     expect(JSON.stringify(extrait).length * 100).toBeLessThan(500_000);
+  });
+});
+
+/** Vue d'index avec une photo de tête Unsplash créditée. */
+const vuePhoto = (i: number) => ({
+  ...vue(`p${i}`, `https://images.unsplash.com/photo-t${i}`),
+  photographerName: `Photographe ${i}`,
+  photographerUrl: `https://unsplash.com/@p${i}`,
+});
+const credits = (html: string) =>
+  [...html.matchAll(/<p class="bl-credit">[\s\S]*?<\/p>/g)].map((m) =>
+    m[0].replace(/<[^>]+>|<!-- -->/g, ""),
+  );
+
+describe("crédit du photographe sur les cartes", () => {
+  it("carte du hub et des articles liés (CarteB) : texte simple ; rien sans crédit", async () => {
+    corps.set("a", figure("un"));
+    const [a] = await cartes(vue("a"));
+    const html = renderToStaticMarkup(<CarteB a={a!} />);
+    expect(credits(html)).toEqual([expect.stringContaining("Jane Doe")]);
+    expect(html.match(/<p class="bl-credit">[\s\S]*?<\/p>/)![0]).not.toContain("<a ");
+    const [b] = await cartes(vue("b", "/images/articles/b.png"));
+    expect(credits(renderToStaticMarkup(<CarteB a={b!} />))).toEqual([]);
+  });
+
+  it("hub : à la une et cartes suivantes", async () => {
+    index.push(vuePhoto(1), vuePhoto(2));
+    const html = renderToStaticMarkup(await CorpsBlog2027());
+    const une = /<article class="b-une">[\s\S]*?<\/article>/.exec(html)![0];
+    expect(credits(une)).toEqual([expect.stringContaining("Photographe 1")]);
+    expect(credits(html)).toHaveLength(2);
+  });
+
+  it("page N : tête de page et cartes", async () => {
+    index.push(...Array.from({ length: 22 }, (_, i) => vuePhoto(i)));
+    const html = renderToStaticMarkup(await CorpsBlogPage2027({ page: 2 }));
+    expect(credits(html)).toEqual([
+      expect.stringContaining("Photographe 20"),
+      expect.stringContaining("Photographe 21"),
+    ]);
+  });
+});
+
+describe("métadonnées d'une rubrique", () => {
+  it("generateMetadata ne lit aucun texte d'article ; l'affichage, si", async () => {
+    const slug = "blog-formations-ia";
+    rubrique.push({ ...vue("a"), route: "blog", featuredImageAlt: null });
+    const meta = await generateMetadata({ params: Promise.resolve({ locale: "fr", slug }) });
+    expect(meta.title).toBeTruthy();
+    expect(findMany).not.toHaveBeenCalled();
+    await articlesDeRubrique(slug);
+    expect(findMany).toHaveBeenCalled();
   });
 });

@@ -108,9 +108,13 @@ export interface PhotoCarte {
   readonly entiere?: boolean;
 }
 
-/** Fichier servi par le site (pas `//hôte`, pas de paramètre : `next/image` le refuserait). */
+/**
+ * Fichier propre à un article, sous `/images/articles/` seulement (pas l'ancienne banque d'images),
+ * sans `..` ni `%` (remontée de dossier), sans paramètre (`next/image` le refuserait).
+ */
 const estImageLocale = (src: string) =>
-  /^\/(?!\/)[^?#\s\\]+\.(?:png|jpe?g|webp|avif|svg)$/i.test(src);
+  !src.includes("..") &&
+  /^\/images\/articles\/[^?#%\s\\]+\.(?:png|jpe?g|webp|avif|svg)$/i.test(src);
 
 /** Photo d'une carte depuis les champs de la base, ou `undefined` (illustration de rubrique). */
 export function photoDeCarte(
@@ -172,7 +176,7 @@ export function ImageRubrique({
   );
 }
 
-/** Photo de carte : servie depuis l'URL Unsplash (largeur adaptée), cadre 16/9 réservé (CLS = 0). */
+/** Photo de carte : servie depuis l'URL Unsplash (largeur adaptée), cadre réservé (CLS = 0). */
 export function ImagePhoto({
   photo,
   priorite = false,
@@ -194,8 +198,8 @@ export function ImagePhoto({
       unoptimized={unsplash}
       {...(photo.entiere
         ? {
+            // Le cadre (16/9, vignette carrée au téléphone) vient des feuilles de style.
             style: {
-              aspectRatio: "16 / 9",
               objectFit: "contain" as const,
               background: "var(--color-bg)",
             },
