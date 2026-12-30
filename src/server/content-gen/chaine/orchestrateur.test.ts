@@ -843,6 +843,13 @@ describe("lancerRelecture : ordre des rôles", () => {
     expect(entree.sujetSensible).toBe(false);
   });
 
+  it("plan reconstruit depuis l'article : ses intertitres n'autorisent aucun chiffre", async () => {
+    const { p } = ports(async () => porteOk);
+    await lancerRelecture(depose, p);
+    expect(vi.mocked(verifierFaits).mock.calls[0]![0]).not.toHaveProperty("intertitresDuPlan");
+    expect(vi.mocked(editerForme).mock.calls[0]![0]).toMatchObject({ planReconstruit: true });
+  });
+
   it("chaîne éteinte : lève avant tout appel", async () => {
     vi.stubEnv("CONTENT_CHAINE_EDITORIALE", "");
     const { p } = ports(async () => porteOk);

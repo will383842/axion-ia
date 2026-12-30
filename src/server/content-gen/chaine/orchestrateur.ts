@@ -1957,6 +1957,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
               bodyHtml: article.bodyHtml,
               faq: article.faq,
               faits,
+              intertitresDuPlan: structure.planHn.map((p) => p.intitule),
               testerLien: ports.testerLien,
               accepterLiensNonTestables: true,
             },
@@ -2815,6 +2816,7 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
       await journal("faits", `avertissement : ${manque}`);
     }
     const entreeRedaction: EntreeRedaction = {
+      planReconstruit: true,
       brief,
       structure,
       faits,
