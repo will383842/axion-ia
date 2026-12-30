@@ -422,6 +422,7 @@ header.h-14[class*="bg-mocha"] > :last-child {
   line-height: 1.08;
   letter-spacing: -0.035em;
 }
+[data-cadre-v10] .sb-bloc h1 em[data-accent],
 [data-cadre-v10] .sb-tete h1 em[data-accent],
 [data-cadre-v10] .sb-tete h2 em[data-accent] {
   font-family: var(--font-fraunces-accent), var(--font-serif);
@@ -713,6 +714,17 @@ header.h-14[class*="bg-mocha"] > :last-child {
   }
   [data-cadre-v10] .sb-bloc:has(> .sb-decor-bandeau) {
     padding-right: 11rem;
+  }
+}
+/* Un bandeau d'une seule ligne laisse sa hauteur au dessin : il n'est jamais coupé. */
+@media (min-width: 380px) {
+  [data-cadre-v10] .sb-bloc:has(> .sb-decor-bandeau) {
+    min-height: 6.5rem;
+  }
+}
+@media (min-width: 900px) {
+  [data-cadre-v10] .sb-bloc:has(> .sb-decor-bandeau) {
+    min-height: 9rem;
   }
 }
 @media (max-width: 379px) {

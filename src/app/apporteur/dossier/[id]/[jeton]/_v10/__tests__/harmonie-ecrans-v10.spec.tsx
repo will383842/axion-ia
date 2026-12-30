@@ -69,4 +69,10 @@ describe("harmonie des écrans du nouvel espace", () => {
     expect(m).not.toBeNull();
     expect(5 * Number(m![1]) - 4 * Number(m![2])).toBeLessThan(97);
   });
+
+  it("le mot d'accent d'un titre posé sur un bloc prend la couleur lisible de ce bloc", () => {
+    const css = readFileSync(join(process.cwd(), "src/app/apporteur/espace-apporteur.css"), "utf8");
+    const regle = /\[data-cadre-v10\] \.sb-bloc h1 em\[data-accent\],[^}]*\}/.exec(css)?.[0] ?? "";
+    expect(regle).toContain("color: var(--sb-accent");
+  });
 });
