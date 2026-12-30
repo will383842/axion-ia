@@ -39,11 +39,14 @@ async function lignesDePagination(buffer: Buffer) {
     }
     lignes.push(ligne);
   }
-  return { pages: pdf.numPages, lignes: lignes.filter((l) => /Page\s*\d+\s*\//.test(l)) };
+  return { pages: pdf.numPages, toutes: lignes };
 }
 
 async function verifier(buffer: Buffer, nom: string) {
-  const { pages, lignes } = await lignesDePagination(buffer);
+  const { pages, toutes } = await lignesDePagination(buffer);
+  const lignes = toutes.filter((l) => /Page\s*\d+\s*\//.test(l));
+  // L'identité du pied ne finit jamais sur un séparateur suivi d'un tiret ajouté.
+  expect(toutes.filter((l) => /·\s*-$|com\s*-$/.test(l.trim()))).toEqual([]);
   const sans = (t: string) => t.replace(/\s+/g, "");
   const attendues = Array.from({ length: pages }, (_, i) =>
     sans(`Axion-IA.com·${nom}·Page${i + 1}/${pages}`),

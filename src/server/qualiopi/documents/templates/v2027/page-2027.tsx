@@ -261,7 +261,10 @@ export function PageCharte({
       </>
     ),
   });
-  return piedSurUneLigne(props.eyebrow === undefined ? elargirEntete(page) : page);
+  return piedSurUneLigne(
+    props.eyebrow === undefined ? elargirEntete(page) : page,
+    props.identite.raisonSociale,
+  );
 }
 
 /** Au-delà (en lignes estimées), un bloc ne tient pas à coup sûr sur une page. */
