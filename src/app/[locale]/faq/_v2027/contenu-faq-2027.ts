@@ -505,7 +505,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Ce n’est pas de la régie",
         detail:
-          "On ne facture pas les heures passées mais un forfait sur un périmètre écrit. Si le périmètre change, cela fait l’objet d’un avenant discuté, jamais d’une ligne supplémentaire découverte sur la facture.",
+          "On ne facture pas les heures passées : le devis porte sur un périmètre écrit. Si le périmètre change, cela fait l’objet d’un avenant discuté, jamais d’une ligne supplémentaire découverte sur la facture.",
       },
       {
         titre: "Les devis ne sont pas TTC",
@@ -1380,12 +1380,12 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Ce n’est pas de la maintenance d’infrastructure",
         detail:
-          "Le forfait couvre les corrections, les montées de version et les optimisations de ce qui a été livré. L’hébergement et les licences des modèles restent à votre nom.",
+          "Le contrat couvre les corrections, les montées de version et les optimisations de ce qui a été livré. L’hébergement et les licences des modèles restent à votre nom.",
       },
       {
         titre: "Une évolution n’est pas une correction",
         detail:
-          "Une nouvelle automatisation ou un périmètre élargi fait l’objet d’un devis complémentaire, en forfait fixe comme le projet initial. Vous savez ce que vous payez avant de lancer.",
+          "Une nouvelle automatisation ou un périmètre élargi fait l’objet d’un devis complémentaire, sur le même principe que le projet initial. Vous savez ce que vous payez avant de lancer.",
       },
     ],
     liees: [
@@ -3458,7 +3458,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
           "L’audit cartographie et priorise ; il ne fait pas monter vos équipes en compétence. C’est l’objet des formations IA en entreprise, souvent en suite d’audit.",
       },
       {
-        titre: "Ce n’est pas un forfait unique",
+        titre: "Ce n’est pas un format unique",
         detail:
           "Deux niveaux existent selon le périmètre : l’audit ciblé, pour un service, et l’audit stratégique, pour plusieurs services. Ils ne mobilisent pas le même travail.",
       },
@@ -3534,7 +3534,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     etapes: [],
     nuances: [
       {
-        titre: "Ce n’est pas un forfait unique",
+        titre: "Ce n’est pas un format unique",
         detail:
           "Deux niveaux existent : l’audit ciblé, pour un service, et l’audit stratégique, pour plusieurs services. Un montant annoncé sans périmètre défini ne veut rien dire.",
       },
@@ -4138,7 +4138,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     q: "Développez-vous des applications IA sur mesure\u202f?",
     reponse: [
       "Oui, avec l’IA au cœur du produit et non greffée à la fin : agents autonomes capables d’agir, automatisation des processus métier répétitifs, recherche sémantique, analyse de données, génération de contenu. La question préalable n’est d’ailleurs pas technique mais économique. Si votre plateforme actuelle fonctionne et expose une API, l’augmenter va plus vite et coûte moins cher. On tranche avec vous dès le premier échange, quitte à vous dire que le projet neuf n’est pas justifié.",
-      "Le développement se fait en forfait fixe sur un périmètre écrit, pas de régie. Sécurité, RGPD et souveraineté des données sont traités comme des contraintes de conception : hébergement en Union européenne, et code, bases et modèles livrés dans votre infrastructure.",
+      "Le développement se fait sur un périmètre écrit, devis en main avant de commencer, pas de régie. Sécurité, RGPD et souveraineté des données sont traités comme des contraintes de conception : hébergement en Union européenne, et code, bases et modèles livrés dans votre infrastructure.",
     ],
     points: [
       "IA-native : agents, automatisations et recherche sémantique intégrés dès la conception",
@@ -4166,7 +4166,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Développement par itérations",
         detail:
-          "Forfait fixe, livraisons intermédiaires visibles, retours intégrés au fil de l’eau. Les briques IA sont testées sur vos données réelles.",
+          "Livraisons intermédiaires visibles, retours intégrés au fil de l’eau. Les briques IA sont testées sur vos données réelles.",
       },
       {
         titre: "Mise en production et transfert",

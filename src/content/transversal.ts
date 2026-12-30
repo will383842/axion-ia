@@ -575,7 +575,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Ce n'est pas de la régie",
           detail:
-            "On ne facture pas les heures passées mais un forfait sur un périmètre écrit. Si le périmètre change, cela fait l'objet d'un avenant discuté, jamais d'une ligne supplémentaire découverte sur la facture.",
+            "On ne facture pas les heures passées : le devis porte sur un périmètre écrit. Si le périmètre change, cela fait l'objet d'un avenant discuté, jamais d'une ligne supplémentaire découverte sur la facture.",
         },
         {
           title: "Les devis ne sont pas TTC",
@@ -728,7 +728,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Ce n'est pas un délai unique pour tous les projets",
           detail:
-            "Une automatisation ciblée sort en environ 2 semaines ; une IA sur mesure profondément intégrée demande 4 à 12 semaines. C'est le périmètre qui commande, pas un forfait de durée.",
+            "Une automatisation ciblée sort en environ 2 semaines ; une IA sur mesure profondément intégrée demande 4 à 12 semaines. C'est le périmètre qui commande, pas une durée choisie d'avance.",
         },
         {
           title: "Une formation ne suit pas ce calendrier",
@@ -1394,12 +1394,12 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "L'implémentation IA est-elle adaptée aux TPE ?",
       answer:
-        "Oui, et c'est souvent plus simple dans une petite structure : moins de couches de validation, un dirigeant qui décide vite, des processus qu'on tient encore en tête. Le seul vrai prérequis, c'est d'avoir une tâche répétitive ou un agacement quotidien à traiter.\n\nTrois formats servent de porte d'entrée. La formation collective, sur une journée sur site, fait monter l'équipe en compétence sur ses propres cas. L'audit ciblé couvre un service et priorise ce qui rapporte le plus vite. Le Pilote IA, lui, teste l'IA sur un seul processus ciblé et prouve la valeur avant tout déploiement large.\n\nAucune compétence technique n'est requise pour démarrer, et il n'y a ni équipe data ni culture IA préalable à constituer : on part de vos outils actuels et de vos vraies tâches. Chaque prestation est chiffrée en forfait fixe, avec un devis ferme — pas de régie, pas de dépassement.",
+        "Oui, et c'est souvent plus simple dans une petite structure : moins de couches de validation, un dirigeant qui décide vite, des processus qu'on tient encore en tête. Le seul vrai prérequis, c'est d'avoir une tâche répétitive ou un agacement quotidien à traiter.\n\nTrois formats servent de porte d'entrée. La formation collective, sur une journée sur site, fait monter l'équipe en compétence sur ses propres cas. L'audit ciblé couvre un service et priorise ce qui rapporte le plus vite. Le Pilote IA, lui, teste l'IA sur un seul processus ciblé et prouve la valeur avant tout déploiement large.\n\nAucune compétence technique n'est requise pour démarrer, et il n'y a ni équipe data ni culture IA préalable à constituer : on part de vos outils actuels et de vos vraies tâches. Chaque prestation est chiffrée sur devis, après un échange — pas de régie, pas de dépassement.",
       keyPoints: [
         "Trois portes d'entrée : formation collective, audit ciblé, Pilote IA",
         "Le Pilote IA teste un seul processus avant tout déploiement large",
         "Aucune compétence technique ni équipe data requise pour démarrer",
-        "Forfait fixe, devis ferme après un échange",
+        "Devis écrit avant de commencer",
       ],
       facts: [
         { figure: "3", label: "formats d'entrée" },
@@ -1414,7 +1414,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Le budget se cadre en un échange",
           detail:
-            "L'audit ciblé comme le Pilote IA sont chiffrés sur devis, après un premier échange. Chaque mission fait l'objet d'un devis ferme en forfait fixe ; seule la Journée IA a un prix affiché ({{price:journee-ia|flat}}).",
+            "L'audit ciblé comme le Pilote IA sont chiffrés sur devis, après un premier échange. Chaque mission fait l'objet d'un devis ferme ; seule la Journée IA a un prix affiché ({{price:journee-ia|flat}}).",
         },
         {
           title: "Un pilote n'est pas un déploiement",
@@ -1523,12 +1523,12 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Ce n'est pas de la maintenance d'infrastructure",
           detail:
-            "Le forfait couvre les corrections, les montées de version et les optimisations de ce qui a été livré. L'hébergement et les licences des modèles restent à votre nom.",
+            "Le contrat couvre les corrections, les montées de version et les optimisations de ce qui a été livré. L'hébergement et les licences des modèles restent à votre nom.",
         },
         {
           title: "Une évolution n'est pas une correction",
           detail:
-            "Une nouvelle automatisation ou un périmètre élargi fait l'objet d'un devis complémentaire, en forfait fixe comme le projet initial. Vous savez ce que vous payez avant de lancer.",
+            "Une nouvelle automatisation ou un périmètre élargi fait l'objet d'un devis complémentaire, sur le même principe que le projet initial. Vous savez ce que vous payez avant de lancer.",
         },
       ],
     },
@@ -3701,7 +3701,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
             "L'audit cartographie et priorise ; il ne fait pas monter vos équipes en compétence. C'est l'objet des formations collectives ou du coaching 1-to-1, souvent en suite d'audit.",
         },
         {
-          title: "Ce n'est pas un forfait unique",
+          title: "Ce n'est pas un format unique",
           detail:
             "Deux niveaux existent selon le périmètre : ciblé, pour un service, ou stratégique, pour plusieurs. Un service et plusieurs services regardés ensemble ne mobilisent pas le même travail.",
         },
@@ -3774,7 +3774,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
       facts: [{ figure: "2", label: "niveaux d'audit, sur devis" }],
       nuances: [
         {
-          title: "Ce n'est pas un forfait unique",
+          title: "Ce n'est pas un format unique",
           detail:
             "Deux niveaux existent : l'audit ciblé, pour un service, et l'audit stratégique, pour plusieurs. Un montant annoncé sans périmètre défini ne veut rien dire.",
         },
@@ -4363,10 +4363,10 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Axion-IA.com crée-t-il des sites web augmentés à l'IA ?",
       answer:
-        "Oui : les sites web et plateformes SaaS augmentés à l'IA font partie des cinq prestations du catalogue. On conçoit des sites où l'IA est intégrée dès la conception plutôt qu'ajoutée en fin de projet : assistant conversationnel ancré sur vos contenus, recherche sémantique, génération et personnalisation éditoriale, qualification automatique des visiteurs, agents capables de déclencher des actions dans vos outils. La stack suit vos objectifs — Next.js, Nuxt, Laravel, Symfony, Django, Rails ou le CMS que vous utilisez déjà — et jamais l'inverse.\n\nUne plateforme complète sur mesure avec IA intégrée se construit en 6 à 12 semaines, en forfait fixe : pas de régie, pas de dépassement. Ordre de grandeur publié pour le développement web : {{price:codage-web|full}} ; au-delà, le chiffrage se fait au périmètre après cadrage. Toute la chaîne est hébergée en Union européenne et conforme au RGPD. Enfin, vous restez propriétaire de l'ensemble — code source, bases de données, modèles, configurations, livrés dans votre infrastructure : si vous nous quittez, la plateforme continue de fonctionner.",
+        "Oui : les sites web et plateformes SaaS augmentés à l'IA font partie des cinq prestations du catalogue. On conçoit des sites où l'IA est intégrée dès la conception plutôt qu'ajoutée en fin de projet : assistant conversationnel ancré sur vos contenus, recherche sémantique, génération et personnalisation éditoriale, qualification automatique des visiteurs, agents capables de déclencher des actions dans vos outils. La stack suit vos objectifs — Next.js, Nuxt, Laravel, Symfony, Django, Rails ou le CMS que vous utilisez déjà — et jamais l'inverse.\n\nUne plateforme complète sur mesure avec IA intégrée se construit en 6 à 12 semaines, devis écrit avant de commencer : pas de régie, pas de dépassement. Ordre de grandeur publié pour le développement web : {{price:codage-web|full}} ; au-delà, le chiffrage se fait au périmètre après cadrage. Toute la chaîne est hébergée en Union européenne et conforme au RGPD. Enfin, vous restez propriétaire de l'ensemble — code source, bases de données, modèles, configurations, livrés dans votre infrastructure : si vous nous quittez, la plateforme continue de fonctionner.",
       keyPoints: [
         "L'IA intégrée dès la conception, pas greffée en fin de projet",
-        "6 à 12 semaines pour une plateforme complète, en forfait fixe",
+        "6 à 12 semaines pour une plateforme complète, devis écrit avant de commencer",
         "Stack choisie selon vos objectifs, pas selon nos habitudes",
         "Hébergement en Union européenne, conforme RGPD",
         "Code, données et configurations livrés dans votre infrastructure",
@@ -4387,7 +4387,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
             "Parcours, contenus, données disponibles, contraintes de sécurité et de RGPD. La stack est choisie ici, en fonction de vos objectifs et de votre environnement.",
         },
         {
-          title: "Développement au forfait",
+          title: "Développement sur devis",
           detail:
             "Périmètre écrit, prix ferme, livraisons intermédiaires visibles. Les briques IA sont branchées sur vos contenus réels, pas sur un jeu de démonstration.",
         },
@@ -4431,11 +4431,11 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Développez-vous des applications ou SaaS augmentés à l'IA sur mesure ?",
       answer:
-        "Oui, avec l'IA au cœur du produit et non greffée à la fin : agents autonomes capables d'agir, automatisation des processus métier répétitifs, recherche sémantique, analyse de données, génération de contenu. La question préalable n'est d'ailleurs pas technique mais économique. Si votre plateforme actuelle fonctionne et expose une API, l'augmenter va plus vite et coûte moins cher. Si elle a plus de cinq ans, résiste aux évolutions ou n'expose aucune API, repartir sur une base IA-native est souvent plus rentable à dix-huit mois. On tranche avec vous dès le premier échange, quitte à vous dire que le projet neuf n'est pas justifié.\n\nLe développement se fait en forfait fixe sur un périmètre écrit — pas de régie. Comptez 6 à 12 semaines pour une plateforme complète, puis la livraison à la mise en production ; une maintenance optionnelle existe : {{price:maintenance-standard|full}}. Sécurité, RGPD et souveraineté des données sont traités comme des contraintes de conception : hébergement en Union européenne, et code, bases et modèles livrés dans votre infrastructure.",
+        "Oui, avec l'IA au cœur du produit et non greffée à la fin : agents autonomes capables d'agir, automatisation des processus métier répétitifs, recherche sémantique, analyse de données, génération de contenu. La question préalable n'est d'ailleurs pas technique mais économique. Si votre plateforme actuelle fonctionne et expose une API, l'augmenter va plus vite et coûte moins cher. Si elle a plus de cinq ans, résiste aux évolutions ou n'expose aucune API, repartir sur une base IA-native est souvent plus rentable à dix-huit mois. On tranche avec vous dès le premier échange, quitte à vous dire que le projet neuf n'est pas justifié.\n\nLe développement se fait sur un périmètre écrit — pas de régie. Comptez 6 à 12 semaines pour une plateforme complète, puis la livraison à la mise en production ; une maintenance optionnelle existe : {{price:maintenance-standard|full}}. Sécurité, RGPD et souveraineté des données sont traités comme des contraintes de conception : hébergement en Union européenne, et code, bases et modèles livrés dans votre infrastructure.",
       keyPoints: [
         "IA-native : agents, automatisations et recherche sémantique intégrés dès la conception",
         "Arbitrage honnête entre augmenter l'existant et repartir d'une base neuve",
-        "6 à 12 semaines en forfait fixe, sur un périmètre écrit",
+        "6 à 12 semaines, sur un périmètre écrit",
         "Livraison à la mise en production, maintenance optionnelle sur devis",
         "Hébergement UE, code et données livrés chez vous",
       ],
@@ -4457,7 +4457,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Développement par itérations",
           detail:
-            "Forfait fixe, livraisons intermédiaires visibles, retours intégrés au fil de l'eau. Les briques IA sont testées sur vos données réelles.",
+            "Livraisons intermédiaires visibles, retours intégrés au fil de l'eau. Les briques IA sont testées sur vos données réelles.",
         },
         {
           title: "Mise en production et transfert",
@@ -4942,7 +4942,7 @@ export const HELP_ARTICLES: ReadonlyArray<HelpArticle> = [
     en: {
       title: "Is there support after delivery?",
       excerpt: "No support included after delivery; optional maintenance on quote.",
-      body: `No support is included after delivery: the project ends at go-live, with the code and documentation. An optional maintenance contract is available ${PRIX_PUBLICS_AFFICHES ? `at ${formatPrice(maintenanceStandard, "en")}` : "on request"} (4h/month flat fee).`,
+      body: `No support is included after delivery: the project ends at go-live, with the code and documentation. An optional maintenance contract is available ${PRIX_PUBLICS_AFFICHES ? `at ${formatPrice(maintenanceStandard, "en")}` : "on request"} (4h/month).`,
     },
   },
 ];

@@ -34,8 +34,8 @@ export function SitesWebContactBand({
           titleA: isFr ? "Un devis écrit," : "A written quote,",
           titleB: isFr ? "avec un devis écrit" : "with a written quote",
           desc: isFr
-            ? "Décrivez votre site ou votre projet : on revient vers vous avec un périmètre précis, un forfait fixe et un délai précisé au devis. Forfait fixe, pas de régie, code et données à vous."
-            : "Describe your site or project: we come back to you with a precise scope, a fixed fee and a timeline set out in the quote. Fixed fee, no time-and-materials, code and data yours.",
+            ? "Décrivez votre site ou votre projet : on revient vers vous avec un périmètre précis, un devis écrit et un délai qui y figure. Pas de régie, code et données à vous."
+            : "Describe your site or project: we come back to you with a precise scope, a written quote and a timeline set out in it. No time-and-materials, code and data yours.",
         }
       : {
           eyebrow: isFr ? "Pas sûr·e par où commencer ?" : "Not sure where to start?",

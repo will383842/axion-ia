@@ -134,7 +134,7 @@ export const CONTENU = {
   miseEnPlace: {
     titre: "Des implémentations IA sur mesure",
     chapeau:
-      "Après la journée, nous mettons en place ce qui rapporte le plus dans votre entreprise. Vous validez ce que l’IA prépare. Sur devis écrit, au forfait, si vous le décidez.",
+      "Après la journée, nous mettons en place ce qui rapporte le plus dans votre entreprise. Vous validez ce que l’IA prépare. Sur devis écrit, si vous le décidez.",
     etiquette: "Exemple type",
     cartes: [
       {
