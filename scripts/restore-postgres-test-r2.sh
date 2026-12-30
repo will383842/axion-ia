@@ -146,6 +146,7 @@ echo "  Téléchargé : ${SIZE_MB} MB en ${DL_DURATION}s"
 
 echo "▶ Decrypt + decompress…"
 choisir_phrase_sauvegarde "${WORK_DIR}/backup.enc"
+signaler_phrase_precedente "[BACKUP-TEST-R2] "
 openssl enc -d -aes-256-cbc -pbkdf2 -salt \
   -pass "env:${PHRASE_SAUVEGARDE_VAR}" \
   -in "${WORK_DIR}/backup.enc" -out "${WORK_DIR}/backup.dump.gz"

@@ -56,11 +56,12 @@ export function ActiviteEnBref({
         ) : (
           <p>{chiffre.quand}</p>
         )}
+        {/* Au téléphone, la courbe couperait le montant en deux lignes : elle reste sur « Mon activité ». */}
         {courbe ? (
           <div
             role="img"
             aria-label={T.activitePeriode}
-            className="w-32 shrink-0 [--color-chart-1:var(--color-pep-safran)]"
+            className="w-32 shrink-0 [--color-chart-1:var(--color-pep-safran)] max-[479px]:hidden"
           >
             <Sparkline id="accueil-versements" valeurs={versesParMois} />
           </div>

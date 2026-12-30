@@ -38,6 +38,20 @@ choisir_phrase_sauvegarde() {
   echo "  ni la phrase courante ni la phrase précédente n'ouvrent cette archive" >&2
 }
 
+# `signaler_phrase_precedente [préfixe]` : à appeler après `choisir_phrase_sauvegarde`, sur la DERNIÈRE
+# copie seulement. Si seule la phrase précédente l'ouvre, le serveur chiffre peut-être encore avec
+# l'ancienne : avertissement et message Telegram (`notify_telegram` de l'appelant), sans échec (normal la
+# première nuit). Rien pour une archive choisie à la main. Tout sort sur stderr : stdout peut porter les données.
+signaler_phrase_precedente() {
+  [ "${PHRASE_SAUVEGARDE_VAR:-}" = BACKUP_ENCRYPTION_PASSPHRASE_PRECEDENTE ] || return 0
+  [ -z "${DRILL_ARCHIVE:-}" ] || return 0
+  local texte="copie récente encore chiffrée avec la phrase précédente"
+  echo "::warning::${texte}" >&2
+  if declare -F notify_telegram >/dev/null; then
+    notify_telegram "${1:-}${texte}" "🟠" >&2 || true
+  fi
+}
+
 # `archive_choisie_valide <composant>` : DRILL_ARCHIVE (archive demandée à la main) désigne-t-elle bien
 # une archive de ce composant ? Ex. composant « postgres » : postgres/monthly/<nom>.enc.
 archive_choisie_valide() {

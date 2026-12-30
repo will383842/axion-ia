@@ -43,6 +43,7 @@
 | [R18](./R18-plausible-events-missing.md) | Plausible events ne remontent pas                    | Dashboard vide / proxy CSP bloqué                |
 | R19                                      | Stripe webhook fail content-gen                      | **N/A V1** (pas de trigger gen par Stripe)       |
 | [R20](./R20-cf-cache-stale.md)           | Cloudflare cache stale (article modifié pas visible) | User report / vérif sitemap vs prod URL          |
+| [R43](./R43-mode-tele.md)                | Mode télé (pic de visites annoncé)                   | Passage média ou campagne                        |
 
 ### 🟢 P2 — Maintenance routine (10)
 

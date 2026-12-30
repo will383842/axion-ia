@@ -30,7 +30,7 @@ export const TEXTES_ACCUEIL_V10 = {
   reglementFaitFoi: "Le règlement fait foi.",
   supportsTitre: "Mes supports",
   declareesEtProtegees: (d: number, p: number) =>
-    `${d} déclarée${d > 1 ? "s" : ""}, ${p} protégée${p > 1 ? "s" : ""}`,
+    `${d} déclarée${d > 1 ? "s" : ""}, ${p} réservée${p > 1 ? "s" : ""} ou protégée${p > 1 ? "s" : ""}`,
   raccourciTrouver: "Trouver une entreprise",
   raccourciImages: "Mes images",
   raccourciEcrire: "Écrire à l'équipe",
