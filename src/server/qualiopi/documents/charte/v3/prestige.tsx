@@ -544,9 +544,19 @@ export const CARACTERES_PAR_LIGNE = 30;
 
 export function couperEnLignes(texte: string): string[] {
   const lignes: string[] = [];
-  for (let i = 0; i < texte.length; i += CARACTERES_PAR_LIGNE)
-    lignes.push(texte.slice(i, i + CARACTERES_PAR_LIGNE));
-  return lignes;
+  let reste = texte;
+  while (reste.length > CARACTERES_PAR_LIGNE) {
+    // On coupe après le dernier « / » de la ligne (adresse lisible) si cela n'ajoute aucune ligne.
+    const apresBarre = reste.lastIndexOf("/", CARACTERES_PAR_LIGNE - 1) + 1;
+    const garde =
+      apresBarre > 0 &&
+      Math.ceil((reste.length - apresBarre) / CARACTERES_PAR_LIGNE) <
+        Math.ceil(reste.length / CARACTERES_PAR_LIGNE);
+    const fin = garde ? apresBarre : CARACTERES_PAR_LIGNE;
+    lignes.push(reste.slice(0, fin));
+    reste = reste.slice(fin);
+  }
+  return [...lignes, reste];
 }
 
 /** QR (si fourni), jeton, adresse et phrase d'explication. */
