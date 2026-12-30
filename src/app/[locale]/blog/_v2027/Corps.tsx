@@ -18,6 +18,7 @@ import { HUB_BLOG_2027, RUBRIQUES_BLOG_2027, SEUIL_FACETTE } from "@/content/con
 import { loadBlogIndexForView } from "@/server/content-gen/blog/loader";
 import { chapoDeRepli } from "@/server/content-gen/shared/sources-et-chapo";
 import {
+  CreditCarte,
   Feuille2027,
   photoDeCarte,
   dateLaPlusRecente,
@@ -250,6 +251,7 @@ export async function CorpsBlog2027() {
                         Lire l’article <Ico id="i-arrow" />
                       </Link>
                     </div>
+                    <CreditCarte a={une} />
                   </div>
                 </article>
               ) : null}

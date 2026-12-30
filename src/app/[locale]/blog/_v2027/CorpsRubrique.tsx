@@ -57,6 +57,11 @@ export function dernierArticle(
 
 /** Articles d'une rubrique : mêmes sources que l'ancienne page (base d'abord, puis fichiers). */
 export async function articlesDeRubrique(slug: string): Promise<CarteArticle2027[]> {
+  return illustrerCartes(await listeDeRubrique(slug));
+}
+
+/** La même liste sans chercher les images dans les textes : suffit aux métadonnées. */
+export async function listeDeRubrique(slug: string): Promise<CarteArticle2027[]> {
   const fichiers: CarteArticle2027[] = getBlogPostsByCategory(slug).map((p) => ({
     slug: p.slug,
     titre: p.fr.title,
@@ -85,7 +90,7 @@ export async function articlesDeRubrique(slug: string): Promise<CarteArticle2027
       ...(photo ? { photo } : {}),
     };
   });
-  return illustrerCartes([...base, ...fichiers]);
+  return [...base, ...fichiers];
 }
 
 export function libelleDeLaRubrique(slug: string): string | null {

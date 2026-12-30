@@ -14,6 +14,7 @@ import { blogPagePath, paginationWindow } from "@/components/blog/BlogPagination
 import { RUBRIQUES_BLOG_2027 } from "@/content/contenu-2027/blog";
 import { loadBlogIndexForView } from "@/server/content-gen/blog/loader";
 import {
+  CreditCarte,
   Feuille2027,
   ImagePhoto,
   dateLaPlusRecente,
@@ -100,6 +101,7 @@ function Carte({
         </h3>
         {a.chapo ? <p className="b-chapo">{a.chapo}</p> : null}
         <MetaB lecture={a.lecture} publieLe={a.publieLe} />
+        <CreditCarte a={a} />
       </div>
     </article>
   );
@@ -186,6 +188,7 @@ export async function CorpsBlogPage2027({ page }: { page: number }) {
                         {typo(une.titre)}
                       </Link>
                     </h3>
+                    <CreditCarte a={une} />
                   </div>
                 </article>
               ) : (

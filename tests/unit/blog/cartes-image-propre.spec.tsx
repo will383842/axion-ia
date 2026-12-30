@@ -28,6 +28,7 @@ vi.mock("next/link", () => ({
 
 import { carteDepuisVue } from "../../../src/app/[locale]/blog/_v2027/Corps";
 import { CarteArticle } from "../../../src/app/[locale]/blog/_v2027/commun";
+import { CarteB } from "../../../src/app/[locale]/blog/_v2027/nv";
 import {
   illustrerCartes,
   MAX_PHOTOS_PAR_ARTICLE,
@@ -66,7 +67,8 @@ describe("image propre d'une carte", () => {
     const html = renderToStaticMarkup(<CarteArticle a={c!} />);
     expect(html).toContain('src="/images/articles/a.png"');
     expect(html).toContain("object-fit:contain");
-    expect(html).toContain("aspect-ratio:16 / 9");
+    // Le cadre 16/9 vient de la feuille (`.b-ph`, `.bl-ph`), jamais du style en ligne.
+    expect(html).not.toContain("aspect-ratio");
   });
 
   it("photo créditée du texte", async () => {
@@ -77,6 +79,8 @@ describe("image propre d'une carte", () => {
       alt: expect.any(String),
       credit: "José & Co",
     });
+    for (const Carte of [CarteArticle, CarteB])
+      expect(renderToStaticMarkup(<Carte a={c!} />)).toContain("José &amp; Co");
   });
 
   it("photo sans crédit complet refusée : dessin", async () => {
@@ -93,7 +97,14 @@ describe("image propre d'une carte", () => {
 
   it("aucune image : dessin ; adresse de tête inutilisable : pas d'image", async () => {
     corps.set("a", "<p>Texte seul</p>");
-    for (const tete of [null, "//evil.test/a.png", "/api/og?x=1", "https://evil.test/a.png"]) {
+    for (const tete of [
+      null,
+      "//evil.test/a.png",
+      "/api/og?x=1",
+      "https://evil.test/a.png",
+      "/images/hero.webp",
+      "/images/articles/../a.png",
+    ]) {
       const [c] = await cartes(vue("a", tete));
       expect(c!.photo).toBeUndefined();
     }

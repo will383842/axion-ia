@@ -108,9 +108,9 @@ export interface PhotoCarte {
   readonly entiere?: boolean;
 }
 
-/** Fichier servi par le site (pas `//hôte`, pas de paramètre : `next/image` le refuserait). */
+/** Image d'article servie par le site, sans paramètre (`next/image` le refuserait). */
 const estImageLocale = (src: string) =>
-  /^\/(?!\/)[^?#\s\\]+\.(?:png|jpe?g|webp|avif|svg)$/i.test(src);
+  /^\/images\/articles\/(?!.*\.\.)[^?#\s\\]+\.(?:png|jpe?g|webp|avif|svg)$/i.test(src);
 
 /** Photo d'une carte depuis les champs de la base, ou `undefined` (illustration de rubrique). */
 export function photoDeCarte(
@@ -195,7 +195,6 @@ export function ImagePhoto({
       {...(photo.entiere
         ? {
             style: {
-              aspectRatio: "16 / 9",
               objectFit: "contain" as const,
               background: "var(--color-bg)",
             },
@@ -204,6 +203,11 @@ export function ImagePhoto({
       {...(priorite ? { priority: true } : { loading: "lazy" as const })}
     />
   );
+}
+
+/** Nom du photographe sur une carte : la carte est déjà cliquable, donc sans lien imbriqué. */
+export function CreditCarte({ a }: { a: CarteArticle2027 }) {
+  return <UnsplashCreditTexte photographerName={a.photo?.credit} className="bl-credit" />;
 }
 
 export function MetaLecture({ lecture, publieLe }: { lecture: string; publieLe: string }) {
@@ -253,8 +257,7 @@ export function CarteArticle({
         </T>
         {a.chapo ? <p className="bl-chapo">{a.chapo}</p> : null}
         <MetaLecture lecture={a.lecture} publieLe={a.publieLe} />
-        {/* Carte déjà cliquable : crédit en texte simple, sans lien imbriqué. */}
-        <UnsplashCreditTexte photographerName={a.photo?.credit} className="bl-credit" />
+        <CreditCarte a={a} />
       </div>
     </article>
   );
