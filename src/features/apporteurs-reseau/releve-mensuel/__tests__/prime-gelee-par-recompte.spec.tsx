@@ -72,6 +72,12 @@ describe("prime gelée dans le relevé", () => {
     expect(t).not.toContain(PHRASE);
   });
 
+  it("paiement du client rejeté par la banque : dit tel quel, jamais « en litige »", () => {
+    const t = texte(calcul({ ...gelee(false, "formation"), rejetBancaire: true }));
+    expect(t).toContain("suspendue, le paiement du client n'a pas abouti");
+    expect(t).not.toContain("litige");
+  });
+
   it("aucun montant ne change, seul le statut indicatif diffère", () => {
     const avant = calcul(gelee(false));
     const apres = calcul(gelee(true));

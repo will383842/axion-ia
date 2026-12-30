@@ -19,6 +19,7 @@ import { JOURNEE_IA_TIER } from "@/content/pricing";
 import { SEUIL_VIGILANCE_CENTS } from "@/lib/vigilance";
 
 import { ECHEANCE_JOURS, OBJECTIF_VIREMENT_JOURS_OUVRES } from "./autofacture-donnees";
+import { contrat2_13Actif } from "./interrupteur-contrat-2-13";
 import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
 import { RESERVATION_PROVISOIRE_JOURS } from "./regle-attribution";
 import {
@@ -153,10 +154,13 @@ export const FICHE_DEVENIR_APPORTEUR = {
             return challengesPaliersActifs() ? PRIMES_AVEC_ACCORD : PRIMES_SANS_INSCRIPTION;
           },
         },
-        l(
-          "Aucune facture à faire",
-          `: nous l'établissons à votre nom le jour où le client a tout payé. Le virement arrive au plus tard ${ECHEANCE_JOURS} jours après, sans montant minimum.`,
-        ),
+        {
+          gras: "Aucune facture à faire",
+          // Lu à chaque rendu : contrat 2.13 éteint, le texte (et l'empreinte du PDF) ne change pas.
+          get texte(): string {
+            return `: nous l'établissons à votre nom le jour où le client a tout payé. Le virement arrive au plus tard ${contrat2_13Actif() ? "le 10 du mois suivant" : `${ECHEANCE_JOURS} jours après`}, sans montant minimum.`;
+          },
+        },
       ],
       note: "La commission naît de chaque commande signée et payée par une entreprise que vous avez présentée.",
     },
@@ -260,10 +264,16 @@ export const FICHE_COMMENT_CA_SE_PASSE = {
       `Chaque commande signée pendant ces ${PROTECTION_MOIS} mois vous est commissionnée,`,
       "même si le client la paie plus tard.",
     ),
-    l(
-      "Le client a tout payé : votre commission est due.",
-      `Le jour même, nous établissons la facture à votre nom. Vous la recevez par e-mail et dans votre espace. Le virement arrive au plus tard ${ECHEANCE_JOURS} jours après. Nous faisons en sorte qu'il parte dans les ${motDeuxJours()} jours ouvrés. Ce délai est indicatif.`,
-    ),
+    {
+      gras: "Le client a tout payé : votre commission est due.",
+      get texte(): string {
+        const debut =
+          "Le jour même, nous établissons la facture à votre nom. Vous la recevez par e-mail et dans votre espace.";
+        return contrat2_13Actif()
+          ? `${debut} Le virement arrive au plus tard le 10 du mois suivant.`
+          : `${debut} Le virement arrive au plus tard ${ECHEANCE_JOURS} jours après. Nous faisons en sorte qu'il parte dans les ${motDeuxJours()} jours ouvrés. Ce délai est indicatif.`;
+      },
+    },
   ],
   rienDAutre:
     "Vous n'avez rien d'autre à faire. Aucun suivi et aucun compte rendu ne vous sont demandés : votre commission rémunère votre recommandation.",
