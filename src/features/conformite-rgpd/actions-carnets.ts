@@ -26,7 +26,14 @@ export type EtatEffacementCarnets =
       /** Carnets où l'adresse e-mail figure : ces fiches-là partent toutes. */
       parAdresse: number;
       /** Fiches du numéro dont le nom répond : effacées seulement si elles sont cochées. */
-      fiches: { id: string; prenom: string | null; nom: string; entreprise: string }[];
+      fiches: {
+        id: string;
+        prenom: string | null;
+        nom: string;
+        entreprise: string;
+        /** Seule la copie transmise porte ce numéro : la fiche restera. */
+        copieSeule?: true;
+      }[];
       /** Fiches au même numéro sous un autre nom : jamais effacées. */
       autresNoms: number;
       email: string;
@@ -76,7 +83,13 @@ export async function carnetsDUnePersonneAction(
       return {
         etape: "compte",
         parAdresse,
-        fiches: fiches.map(({ id, prenom, nom, entreprise }) => ({ id, prenom, nom, entreprise })),
+        fiches: fiches.map(({ id, prenom, nom, entreprise, copieSeule }) => ({
+          id,
+          prenom,
+          nom,
+          entreprise,
+          ...(copieSeule ? { copieSeule } : {}),
+        })),
         autresNoms,
         email,
         telephone,

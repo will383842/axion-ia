@@ -6,6 +6,8 @@
  * ABSENT = ÉTEINT : allumé SEULEMENT si `APPORTEUR_VERSEMENT_MENSUEL_ENABLED` vaut exactement "true".
  * Lu à CHAQUE appel.
  */
-export function versementMensuelActif(): boolean {
-  return process.env.APPORTEUR_VERSEMENT_MENSUEL_ENABLED === "true";
+export function versementMensuelActif(
+  env: Record<string, string | undefined> = process.env,
+): boolean {
+  return env.APPORTEUR_VERSEMENT_MENSUEL_ENABLED === "true";
 }

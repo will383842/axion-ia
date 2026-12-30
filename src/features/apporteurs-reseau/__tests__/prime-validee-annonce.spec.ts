@@ -12,6 +12,8 @@ const m = vi.hoisted(() => ({
   regime: vi.fn(),
   contrat: vi.fn(),
   primes: vi.fn(),
+  regle: vi.fn(),
+  accords: vi.fn(),
 }));
 vi.mock("@/lib/prisma", () => ({ prisma: { commissionApporteur: { findUnique: m.commission } } }));
 vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: string | null) => v }));
@@ -29,7 +31,11 @@ vi.mock("../commissions", () => ({ dejaEnvoye: m.dejaEnvoye }));
 vi.mock("../envois", () => ({ envoyer: m.envoyer }));
 vi.mock("../facture-recue", () => ({ lirePrimesAttendues: m.attendues }));
 vi.mock("../tva-pieces", () => ({ regimeApplicableAu: m.regime }));
-vi.mock("../echeance-contrat", () => ({ echeanceContratPiece: m.contrat }));
+vi.mock("../echeance-contrat", () => ({
+  echeanceContratPiece: m.contrat,
+  regleFactureRecue: m.regle,
+}));
+vi.mock("../accord-facture-prime", () => ({ challengesAvecAccordADonner: m.accords }));
 vi.mock("../echeance-prime", () => ({ echeancesPrimes: m.primes }));
 vi.mock("../reponse-presentation", () => ({
   dateLongue: (d: Date) => d.toISOString().slice(0, 10),
@@ -48,6 +54,7 @@ const E = {
 const ligne = (statut = "due") => ({
   apporteurId: "a1",
   factureId: "f1",
+  palier: "challenge:c1000000-0000-4000-8000-000000000001",
   statut,
   montantCents: 100_000,
   autofactureAttenteMotif: null,
@@ -67,6 +74,8 @@ describe("e-mail « prime validée »", () => {
     m.attendues.mockResolvedValue([]);
     m.regime.mockResolvedValue({ regimeTva: "franchise_293b" });
     m.contrat.mockResolvedValue(new Date("2027-03-10T12:00:00Z"));
+    m.regle.mockResolvedValue("trente_jours");
+    m.accords.mockResolvedValue(new Set());
   });
   afterEach(() => vi.unstubAllEnvs());
 
@@ -98,6 +107,41 @@ describe("e-mail « prime validée »", () => {
     expect(t).toContain("article 293 B");
     expect(t).toContain("Prime du challenge Janvier 2027");
     expect(t).not.toContain("rien à faire");
+  });
+
+  it("contrat 2.13, facture à écrire : le 10 du mois qui suit, jamais 30 jours", async () => {
+    m.regle.mockResolvedValue("dix_du_mois_suivant");
+    m.attendues.mockResolvedValue([{ datePromise: null, atteintLe: null }]);
+    await annoncerPrimeValidee({ ...E, sansAvenant: false });
+    expect(m.regle).toHaveBeenCalledWith("a1", "2027-02-01");
+    const t = await texte();
+    expect(t).toContain("Nous la payons au plus tard le 10 du mois qui suit sa réception.");
+    expect(t).toContain(
+      "« Paiement au plus tard le 10 du mois qui suit la réception de la facture.",
+    );
+    expect(t).not.toContain("30 jours");
+  });
+
+  it("contrat 2.13 et date du règlement : les deux bornes", async () => {
+    m.regle.mockResolvedValue("dix_du_mois_suivant");
+    m.attendues.mockResolvedValue([{ datePromise: "2027-04-09", atteintLe: null }]);
+    await annoncerPrimeValidee(E);
+    const t = await texte();
+    expect(t).toContain("le 10 du mois qui suit sa réception, et au plus tard le 2027-04-09");
+    expect(t).not.toContain("30 jours");
+  });
+
+  it("accord possible pour CE challenge : proposé ; pour un autre : rien", async () => {
+    m.attendues.mockResolvedValue([{ datePromise: null, atteintLe: null }]);
+    m.accords.mockResolvedValue(new Set(["c1000000-0000-4000-8000-000000000001"]));
+    await annoncerPrimeValidee(E);
+    expect(await texte()).toContain("Donnez votre accord dans votre espace");
+    const r = await renderEmailTemplate("apporteur-prime-validee", "fr", charge());
+    expect(r.subject).toBe("Prime validée : votre accord ou votre facture");
+    m.envoyer.mockClear();
+    m.accords.mockResolvedValue(new Set(["c1000000-0000-4000-8000-000000000002"]));
+    await annoncerPrimeValidee(E);
+    expect(await texte()).not.toContain("accord dans votre espace");
   });
 
   it("facture à écrire, régime de TVA inconnu : aucune mention inventée", async () => {

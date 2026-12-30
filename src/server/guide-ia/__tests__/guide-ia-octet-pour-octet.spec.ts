@@ -5,6 +5,10 @@
 // enregistrées sur `origin/main` SANS aucune modification de code ; S2b ne doit PAS les modifier.
 // 28/12/2026 : HTML et texte réenregistrés pour l'habillage 2027 (objets, liens d'action et corps inchangés,
 // vérifié par `mise-en-service.spec.tsx` et par comparaison des deux versions).
+// 30/12/2026 : HTML seul réenregistré pour les e-mails plus légers (#5671) ; sujets, textes bruts, mots
+// visibles et adresses des liens identiques, par comparaison des deux versions.
+// 30/12/2026 : HTML et texte réenregistrés pour la nouvelle phrase de signature (REFONTE-456) ; c'est le
+// seul écart, vérifié en remplaçant l'ancienne phrase par la nouvelle dans les anciennes références.
 //
 //   · l'e-mail « Votre guide » (sujet, HTML, texte) FR/EN pour chaque variante réellement envoyée ;
 //   · la charge passée à `enqueueEmail` par chacun des appelants à aimant `guide-ia` (aucune clé en trop) ;

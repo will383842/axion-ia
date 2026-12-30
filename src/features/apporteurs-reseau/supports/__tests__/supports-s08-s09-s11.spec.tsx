@@ -183,7 +183,7 @@ describe("S09 fusionnée dans S07 (11/12/2026) : l'utile du site web y est repri
 /* ───────────────────────── S11 : aide-mémoire de l'apporteur ───────────────────────── */
 
 describe("S11 : l'aide-mémoire est POUR L'APPORTEUR SEUL, sortie bureau uniquement", () => {
-  const a = ficheAideMemoire("09/12/2026");
+  const a = ficheAideMemoire("09/12/2026", "rendez_vous");
   const texte = toutAide(a);
 
   it("catalogue : « Pour moi », bureau seul ; les fiches clients restent imprimables", () => {

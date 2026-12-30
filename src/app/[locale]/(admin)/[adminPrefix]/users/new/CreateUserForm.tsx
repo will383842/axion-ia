@@ -1,17 +1,30 @@
 "use client";
 // use-client: useActionState bind createAdminUserAction (super_admin only).
 
-import { useActionState } from "react";
+import { startTransition, useActionState, useEffect, useRef, type FormEvent } from "react";
 import { createAdminUserAction, type CreateUserState } from "@/features/admin-users/actions";
 import { ROLES_ADMIN, LIBELLES_ROLE, DESCRIPTIONS_ROLE } from "@/features/admin-users/roles";
+import { ConfirmationIdentite } from "../ConfirmationIdentite";
 
 const init: CreateUserState = { ok: false, error: "" };
 
 export function CreateUserForm() {
   const [state, formAction, pending] = useActionState(createAdminUserAction, init);
 
+  const formulaire = useRef<HTMLFormElement>(null);
+  // La saisie n'est effacée qu'après une création réussie : après une erreur
+  // (mot de passe mal tapé…), le nom, l'adresse et le rôle choisi restent.
+  useEffect(() => {
+    if (state.ok) formulaire.current?.reset();
+  }, [state]);
+  function envoyer(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const donnees = new FormData(e.currentTarget);
+    startTransition(() => formAction(donnees));
+  }
+
   return (
-    <form action={formAction} className="admin-form">
+    <form ref={formulaire} action={formAction} onSubmit={envoyer} className="admin-form">
       <div className="admin-form-row">
         <div className="admin-field">
           <label htmlFor="name" className="admin-label">
@@ -46,12 +59,12 @@ export function CreateUserForm() {
 
       <div className="admin-form-row">
         <div className="admin-field">
-          <label htmlFor="password" className="admin-label">
+          <label htmlFor="newPassword" className="admin-label">
             Mot de passe initial (min 12 chars)
           </label>
           <input
-            id="password"
-            name="password"
+            id="newPassword"
+            name="newPassword"
             type="password"
             required
             minLength={12}
@@ -79,13 +92,20 @@ export function CreateUserForm() {
         </div>
       </div>
 
+      <ConfirmationIdentite
+        prefixe="creation"
+        disabled={pending}
+        erreur={state.ok ? "" : state.error}
+        erreurId="creation-erreur"
+      />
+
       {state.ok ? (
         <p role="status" className="admin-alert admin-alert-success">
           Utilisateur créé. Communiquez le mot de passe initial de manière sécurisée. Le user devra
           activer 2FA au premier login si rôle super_admin/admin.
         </p>
       ) : state.error ? (
-        <p role="alert" className="admin-alert admin-alert-error">
+        <p id="creation-erreur" role="alert" className="admin-alert admin-alert-error">
           {state.error}
         </p>
       ) : null}

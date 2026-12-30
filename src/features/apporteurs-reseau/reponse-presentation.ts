@@ -8,6 +8,8 @@
  * `presentations.ts` (console, espace) ré-exporte ces noms : ses appelants ne changent pas.
  */
 
+import { departDepuisDossier, type DepartSixMois } from "./depart-six-mois";
+import { lireAvenantEnregistre } from "./avenant/depot";
 import { MESSAGE_VAUT_ECHANGE, presentationNeeDUneAcceptation } from "./offre-acceptee";
 import { prisma } from "@/lib/prisma";
 import { decryptPii } from "@/lib/pii-crypto";
@@ -38,6 +40,8 @@ import {
   optionsFenetre,
   presentationOccupe,
   regleDe,
+  avenantEnVigueur,
+  versionAuMoins,
   versReservationProvisoire,
   type RegleAttribution,
 } from "./regle-attribution";
@@ -328,6 +332,8 @@ interface DonneesEnvoi {
    * vigueur (contrat 2.6, « 30 jours »), textes INCHANGÉS.
    */
   regle?: RegleAttribution;
+  /** Point de départ des 6 mois selon le contrat (`depart-six-mois`). Absent : « selon votre contrat ». */
+  departSixMois?: DepartSixMois;
 }
 
 /**
@@ -396,6 +402,7 @@ export function construireEnvoisReponse(
               entreprise: d.presentation.denomination,
               // `finReservation` est déjà la fin du 60e jour (jour 1 = la saisie, minuit Paris, N1).
               dateFinReservation: dateLongue(finReservation(d.presentation.recueAt)),
+              departSixMois: d.departSixMois ?? "contrat",
             },
             ...versApporteur,
             jobId: `apporteur-presentation-recue-${d.presentation.id}`,
@@ -439,6 +446,24 @@ export function construireEnvoisReponse(
   ];
 }
 
+/** Le point de départ des 6 mois selon le contrat en vigueur à la date de la déclaration (texte seul). */
+async function departALaDate(
+  apporteurId: string,
+  signature: unknown,
+  date: Date,
+): Promise<DepartSixMois> {
+  try {
+    const avenant = avenantEnVigueur(await lireAvenantEnregistre(apporteurId), date);
+    return departDepuisDossier({
+      contratSigne2_11: versionAuMoins(signature, "2.11", avenant),
+      contratDepuis2_8: versionAuMoins(signature, "2.8", avenant),
+    });
+  } catch {
+    // Avenant illisible : la phrase qui ne se trompe pour personne, l'envoi n'est pas bloqué.
+    return "contrat";
+  }
+}
+
 export async function chargerDonneesEnvoi(id: string): Promise<
   | (DonneesEnvoi & {
       statut: StatutPresentation;
@@ -474,6 +499,7 @@ export async function chargerDonneesEnvoi(id: string): Promise<
     ? "rendez_vous"
     : regleDe(p.apporteur.signatureApporteur, validationParRendezVousActive());
   return {
+    departSixMois: await departALaDate(p.apporteur.id, p.apporteur.signatureApporteur, p.recueAt),
     statut: p.statut,
     contactEnvoyeAt: p.contactEnvoyeAt,
     siren: p.siren,

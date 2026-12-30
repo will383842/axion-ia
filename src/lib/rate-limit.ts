@@ -175,7 +175,7 @@ export async function consulterRateLimit(
 export async function enregistrerTentative(key: string, config: RateLimitConfig): Promise<void> {
   const now = Date.now();
   const windowMs = config.windowSec * 1000;
-  const member = `${now}:${Math.random().toString(36).slice(2, 8)}`;
+  const member = nouveauMarqueur(now);
 
   try {
     const pipe = redis.pipeline();
@@ -194,14 +194,61 @@ export async function enregistrerTentative(key: string, config: RateLimitConfig)
   }
 }
 
+/** Une place prise d'avance dans un quota, que l'appelant peut rendre si l'operation n'aboutit pas. */
+export interface Reservation extends RateLimitResult {
+  /** Retire la place. Ne jette jamais ; sans effet si la place a ete refusee. */
+  rendre: () => Promise<void>;
+}
+
+/**
+ * RESERVE une place : compte ET juge en une fois, comme `checkRateLimit`, mais la place peut etre rendue.
+ *
+ * A preferer a « consulter puis enregistrer » quand une ecriture separe les deux : des envois simultanes
+ * liraient tous le meme compte et passeraient tous.
+ */
+export async function reserverTentative(
+  key: string,
+  config: RateLimitConfig,
+): Promise<Reservation> {
+  const member = nouveauMarqueur(Date.now());
+  const verdict = await compterEtJuger(key, config, member);
+  return {
+    ...verdict,
+    rendre: async () => {
+      if (!verdict.allowed) return;
+      try {
+        // Meme apres une panne : une commande lente a pu s'executer ensuite.
+        await attenteBornee(redis.zrem(key, member));
+      } catch (err) {
+        capturerException(err, {
+          level: "warning",
+          tags: { service: "reserverTentative", etape: "rendre" },
+          extra: { clePrefixe: key.split(":").slice(0, 2).join(":") },
+        });
+      }
+    },
+  };
+}
+
 export async function checkRateLimit(
   key: string,
   config: RateLimitConfig,
 ): Promise<RateLimitResult> {
+  return compterEtJuger(key, config, nouveauMarqueur(Date.now()));
+}
+
+function nouveauMarqueur(now: number): string {
+  return `${now}:${Math.random().toString(36).slice(2, 8)}`;
+}
+
+async function compterEtJuger(
+  key: string,
+  config: RateLimitConfig,
+  member: string,
+): Promise<RateLimitResult> {
   const now = Date.now();
   const windowMs = config.windowSec * 1000;
   const cutoff = now - windowMs;
-  const member = `${now}:${Math.random().toString(36).slice(2, 8)}`;
 
   try {
     const pipe = redis.pipeline();

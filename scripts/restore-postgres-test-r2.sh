@@ -146,7 +146,7 @@ echo "  Téléchargé : ${SIZE_MB} MB en ${DL_DURATION}s"
 
 echo "▶ Decrypt + decompress…"
 choisir_phrase_sauvegarde "${WORK_DIR}/backup.enc"
-signaler_phrase_precedente "[BACKUP-TEST-R2] "
+signaler_phrase_precedente "🟠 [BACKUP-TEST-R2] "
 openssl enc -d -aes-256-cbc -pbkdf2 -salt \
   -pass "env:${PHRASE_SAUVEGARDE_VAR}" \
   -in "${WORK_DIR}/backup.enc" -out "${WORK_DIR}/backup.dump.gz"
@@ -174,7 +174,7 @@ echo "  pg_restore --list : ${LIST_LINES} entrées (intégrité OK)"
 if [ -z "${DATABASE_URL_TEST:-}" ]; then
   echo "ℹ DATABASE_URL_TEST non fourni — drill arrêté après check intégrité."
   TOTAL_DURATION=$(( $(date +%s) - START_TS ))
-  notify_telegram "🟢 [BACKUP-TEST-R2] Intégrité OK (${SIZE_MB} MB, ${LIST_LINES} entrées) en ${TOTAL_DURATION}s · pas de DB test, drill = parse only"
+  notify_telegram "🟢 [BACKUP-TEST-R2] Intégrité OK (${SIZE_MB} MB, ${LIST_LINES} entrées) en ${TOTAL_DURATION}s · pas de DB test, drill = parse only${DRILL_ARCHIVE:+, archive choisie à la main}"
   echo "✅ Drill OK (intégrité only) en ${TOTAL_DURATION}s"
   exit 0
 fi
@@ -258,5 +258,5 @@ fi
 
 TOTAL_DURATION=$(( $(date +%s) - START_TS ))
 SUMMARY=$(printf "%s=%s, " "${!counts[@]}" "${counts[@]}" | sed 's/, $//')
-notify_telegram "🟢 [BACKUP-TEST-R2] OK en ${TOTAL_DURATION}s (${SIZE_MB} MB) · total rows critiques=${TOTAL}"
+notify_telegram "🟢 [BACKUP-TEST-R2] OK en ${TOTAL_DURATION}s (${SIZE_MB} MB) · total rows critiques=${TOTAL}${DRILL_ARCHIVE:+, archive choisie à la main}"
 echo "✅ Drill OK en ${TOTAL_DURATION}s. Total rows critiques = ${TOTAL}"

@@ -32,7 +32,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { NOTICE_EXCLUSIONS_DOSSIER } from "@/lib/rgpd-dossier-client";
+import { noticeExclusionsDossier } from "@/lib/rgpd-dossier-client";
 import { MIGRATION_VISIO } from "../../../prisma/objets-sql-bruts";
 import { lire, lireModeles, RACINE, type ModeleLu } from "./sources-du-circuit-visio";
 
@@ -201,13 +201,14 @@ describe("les tables du dossier client suivent la personne", () => {
     const TABLES_SANS_ECRIVAIN: readonly TableSansEcrivain[] = [
       // M-CH2 (2026-12-26) : idem ; lots 5-E1, 5-G1 (« présenté par » : lot 5-F1) et 5-D12 (décisions sur les Journées) : tous écrits.
       // « Ma liste » et carnet : export et effacement réels depuis le lot 10-D4, plus d'exception.
+      { modele: "ApporteurVerification", table: "apporteur_verifications" },
     ];
     expect(sansEcrivain.map((m) => m[1]).sort()).toEqual(
       TABLES_SANS_ECRIVAIN.map((t) => t.modele).sort(),
     );
     // Pas encore en service : la notice de l'export remise à la personne n'en parle pas.
     for (const { modele } of TABLES_SANS_ECRIVAIN)
-      expect(NOTICE_EXCLUSIONS_DOSSIER.filter((n) => n.includes(modele))).toEqual([]);
+      expect(noticeExclusionsDossier().filter((n) => n.includes(modele))).toEqual([]);
     const ecrivain = regexEcrivain(TABLES_SANS_ECRIVAIN);
     const fichiers: string[] = [];
     const marche = (dir: string): void => {

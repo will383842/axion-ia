@@ -34,8 +34,12 @@ export function totalAutoriseUsd(charge: unknown, reprise: boolean): number {
     unknown
   >;
   const plafond = typeof c["plafondJobUsd"] === "number" ? c["plafondJobUsd"] : 0;
-  const base = plafondJobUsd(process.env, PLAFOND_COUT_ARTICLE_USD);
-  return Math.max(plafond, base + rallongeBudgetUsd(c)) + (reprise ? 0 : RALLONGE_BUDGET_USD);
+  // Un plafond posé sur le job borne toutes ses réservations : rien ne peut être dépensé au-delà.
+  const actuel =
+    plafond > 0
+      ? plafond
+      : plafondJobUsd(process.env, PLAFOND_COUT_ARTICLE_USD) + rallongeBudgetUsd(c);
+  return actuel + (reprise ? 0 : RALLONGE_BUDGET_USD);
 }
 
 /** Total des rallonges accordées au job ; 0 si absent ou illisible. */

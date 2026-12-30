@@ -19,8 +19,10 @@ import { JOURNEE_IA_TIER } from "@/content/pricing";
 import { SEUIL_VIGILANCE_CENTS } from "@/lib/vigilance";
 
 import { ECHEANCE_JOURS, OBJECTIF_VIREMENT_JOURS_OUVRES } from "./autofacture-donnees";
+import { contrat2_13Actif } from "./interrupteur-contrat-2-13";
 import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
 import { RESERVATION_PROVISOIRE_JOURS } from "./regle-attribution";
+import { departPropose } from "./depart-six-mois";
 import {
   FORFAIT_JOURNEE_IA_CENTS,
   PARRAINAGE_BPS,
@@ -117,7 +119,7 @@ export const FICHE_DEVENIR_APPORTEUR = {
       titre: "Ce que vous recommandez : la Journée IA",
       chiffreCle: prixJournee,
       lignes: [
-        l(prixJournee, ", prix ferme, le même pour toutes les entreprises."),
+        l(prixJournee, ", prix ferme en France métropolitaine."),
         l(
           "Dans leurs locaux, partout en France.",
           "Un audit le matin, la formation des équipes l'après-midi.",
@@ -138,13 +140,20 @@ export const FICHE_DEVENIR_APPORTEUR = {
           "Les autres prestations aussi",
           ": une commission sur les formations, les audits et les projets d'automatisation, détaillée dans votre contrat.",
         ),
-        l(
-          "Six mois de commandes",
-          `: une fois l'entreprise validée à votre nom, toute commande qu'elle signe pendant ${PROTECTION_MOIS} mois vous est commissionnée.`,
-        ),
+        {
+          gras: "Six mois de commandes",
+          // Lu à chaque rendu : le point de départ suit le contrat qu'on ferait signer (`departPropose`).
+          get texte(): string {
+            const depuis =
+              departPropose() === "reservation"
+                ? " à compter de la réservation du rendez-vous"
+                : "";
+            return `: une fois l'entreprise validée à votre nom, toute commande d'une prestation de votre grille, signée pendant ces ${PROTECTION_MOIS} mois${depuis}, vous est commissionnée.`;
+          },
+        },
         l(
           "Le parrainage",
-          `: vous présentez une personne qui devient à son tour apporteur ? Vous touchez ${pourcentParrainage} de ses commissions des ${PARRAINAGE_MOIS} premiers mois. C'est Axion-IA.com qui les verse : rien n'est jamais pris sur sa rémunération. Il n'y a qu'un seul niveau.`,
+          `: vous présentez une personne qui devient à son tour apporteur ? Vous touchez ${pourcentParrainage} des commissions nées des commandes signées dans les ${PARRAINAGE_MOIS} mois qui suivent la signature de son contrat. C'est Axion-IA.com qui les verse : rien n'est jamais pris sur sa rémunération. Il n'y a qu'un seul niveau.`,
         ),
         {
           gras: "Des primes en plus",
@@ -153,10 +162,13 @@ export const FICHE_DEVENIR_APPORTEUR = {
             return challengesPaliersActifs() ? PRIMES_AVEC_ACCORD : PRIMES_SANS_INSCRIPTION;
           },
         },
-        l(
-          "Aucune facture à faire",
-          `: nous l'établissons à votre nom le jour où le client a tout payé. Le virement arrive au plus tard ${ECHEANCE_JOURS} jours après, sans montant minimum.`,
-        ),
+        {
+          gras: "Aucune facture à faire",
+          // Lu à chaque rendu : contrat 2.13 éteint, le texte (et l'empreinte du PDF) ne change pas.
+          get texte(): string {
+            return `: nous l'établissons à votre nom le jour où le client a tout payé. Le virement arrive au plus tard ${contrat2_13Actif() ? "le 10 du mois suivant" : `${ECHEANCE_JOURS} jours après`}, sans montant minimum.`;
+          },
+        },
       ],
       note: "La commission naît de chaque commande signée et payée par une entreprise que vous avez présentée.",
     },
@@ -252,18 +264,29 @@ export const FICHE_COMMENT_CA_SE_PASSE = {
       "Nous la contactons de votre part.",
       "Nous lui disons que c'est vous qui nous l'avez présentée, puis nous fixons un premier rendez-vous.",
     ),
+    {
+      gras: "Elle est validée à votre nom",
+      get texte(): string {
+        const jours = RESERVATION_PROVISOIRE_JOURS;
+        if (departPropose() === "reservation")
+          return `dès que ce premier rendez-vous est réservé pendant les ${jours} jours, même s'il a lieu plus tard. Elle l'est aussi si une commande est signée pendant ces ${jours} jours. Elle vous est alors rattachée pendant ${PROTECTION_MOIS} mois à compter de cette réservation ou de cette commande.`;
+        return `dès que ce premier rendez-vous a eu lieu, s'il a été pris pendant les ${jours} jours. Elle l'est aussi si une commande est signée pendant ces ${jours} jours. Elle vous est alors rattachée pendant ${PROTECTION_MOIS} mois.`;
+      },
+    },
     l(
-      "Elle est validée à votre nom",
-      `dès que ce premier rendez-vous a eu lieu, s'il a été pris pendant les ${RESERVATION_PROVISOIRE_JOURS} jours. Elle l'est aussi si une commande est signée pendant ces ${RESERVATION_PROVISOIRE_JOURS} jours. Elle vous est alors rattachée pendant ${PROTECTION_MOIS} mois.`,
-    ),
-    l(
-      `Chaque commande signée pendant ces ${PROTECTION_MOIS} mois vous est commissionnée,`,
+      `Chaque commande d'une prestation de votre grille, signée pendant ces ${PROTECTION_MOIS} mois, vous est commissionnée,`,
       "même si le client la paie plus tard.",
     ),
-    l(
-      "Le client a tout payé : votre commission est due.",
-      `Le jour même, nous établissons la facture à votre nom. Vous la recevez par e-mail et dans votre espace. Le virement arrive au plus tard ${ECHEANCE_JOURS} jours après. Nous faisons en sorte qu'il parte dans les ${motDeuxJours()} jours ouvrés. Ce délai est indicatif.`,
-    ),
+    {
+      gras: "Le client a tout payé : votre commission est due.",
+      get texte(): string {
+        const debut =
+          "Le jour même, nous établissons la facture à votre nom. Vous la recevez par e-mail et dans votre espace.";
+        return contrat2_13Actif()
+          ? `${debut} Le virement arrive au plus tard le 10 du mois suivant.`
+          : `${debut} Le virement arrive au plus tard ${ECHEANCE_JOURS} jours après. Nous faisons en sorte qu'il parte dans les ${motDeuxJours()} jours ouvrés. Ce délai est indicatif.`;
+      },
+    },
   ],
   rienDAutre:
     "Vous n'avez rien d'autre à faire. Aucun suivi et aucun compte rendu ne vous sont demandés : votre commission rémunère votre recommandation.",

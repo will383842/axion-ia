@@ -10,13 +10,24 @@
 import type { ReactNode } from "react";
 import { NoteSecurite, Recapitulatif } from "../blocs";
 import type { Habillage } from "../habillage";
-import { NOTE_SECURITE_FACTURATION, recapFacturation } from "./facturation-recap";
+import {
+  NOTE_SECURITE_FACTURATION,
+  recapFacturation,
+  vedetteFacturation,
+} from "./facturation-recap";
 
 /** La note de sécurité figure sur tous les noms de la famille ; le code de signature n'a pas de récapitulatif. */
 export const HABILLAGE_FACTURATION: Habillage = {
   avantCorps: (c): ReactNode => {
     const recap = recapFacturation(c.nom, c.payload, c.locale);
-    return recap === null ? null : <Recapitulatif titre={recap.titre} lignes={recap.lignes} />;
+    return recap === null ? null : (
+      <Recapitulatif
+        titre={recap.titre}
+        lignes={recap.lignes}
+        vedette={vedetteFacturation(recap, c.locale)}
+        locale={c.locale}
+      />
+    );
   },
   apresAction: (c): ReactNode => <NoteSecurite>{NOTE_SECURITE_FACTURATION[c.locale]}</NoteSecurite>,
 };
