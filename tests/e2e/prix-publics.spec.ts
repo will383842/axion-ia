@@ -128,7 +128,9 @@ function retirerConditionsNonTarifaires(t: string): string {
  *   mise en service seulement » : seuil de la déduction d'une automatisation ou d'une intégration
  *   (`SEUIL_DEVIS_DEDUCTION_EUR`, CGV art. 47.7) ;
  * - « 45 semaines × 35 €/h = 15 750 € HT par an, avant déduction des abonnements » : exemple
- *   fictif de gains identifiés chez le CLIENT (10 h × 45 sem. × 35 €/h), `exempleCalcul()`.
+ *   fictif de gains identifiés chez le CLIENT (10 h × 45 sem. × 35 €/h), `exempleCalcul()` ;
+ * - « Les ventes possibles vous sont présentées à part : elles ne comptent pas dans les 10 000 € » :
+ *   ligne validée le 29/12/2026 (CGV art. 47.10 b), le seuil de la garantie, pas un tarif.
  * `tests/unit/ci/…` ne recalcule pas ces valeurs : les cas ci-dessous prouvent que la phrase
  * est ancrée (hors de sa phrase ou sur une autre page, le montant fait échouer le contrôle).
  */
@@ -139,6 +141,7 @@ const PHRASES_JOURNEE_IA: RegExp[] = [
   /Moins de 100 € HT par personne form(?:é|\\+u00e9|&eacute;)e, pour un groupe de 15/g,
   /devis de mise en place recommand(?:é|\\+u00e9|&eacute;)e dans votre rapport, au moins 5 000 € HT sur la mise en service seulement/g,
   /45 semaines × 35 €\/h = 15 750 € HT par an, avant d(?:é|\\+u00e9|&eacute;)duction des abonnements/g,
+  /Les ventes possibles vous sont pr(?:é|\\+u00e9|&eacute;)sent(?:é|\\+u00e9|&eacute;)es (?:à|\\+u00e0|&agrave;) part : elles ne comptent pas dans les 10 000 €/g,
 ];
 
 /**
@@ -153,6 +156,17 @@ const PHRASE_MISE_EN_PLACE = new RegExp(
   "g",
 );
 
+/**
+ * EXCEPTION ÉTROITE (REFONTE-468) — la même condition de déduction, dans la réponse de référence « Une automatisation IA
+ * pour une PME » (`src/content/questions-reference.ts`), reprise par les fichiers machine. Seuil de condition, pas un
+ * tarif : phrase exacte, et seulement dans `/llms.txt` et `/llms-full.txt`.
+ */
+const URLS_REPONSE_AUTOMATISATION = new Set(["/llms.txt", "/llms-full.txt"]);
+const PHRASE_REPONSE_AUTOMATISATION = new RegExp(
+  `devis d${APOS}automatisation ou de mise en place d${APOS}au moins 5 000 € HT, pour une solution recommand(?:é|\\\\+u00e9|&eacute;)e dans votre rapport`,
+  "g",
+);
+
 function retirerPhrasesJourneeIa(t: string): string {
   let out = t;
   for (const r of PHRASES_JOURNEE_IA) out = out.replace(r, "");
@@ -163,6 +177,9 @@ function montantsInterdits(corps: string, url?: string): string[] {
   let t = normaliser(corps);
   if (url === URL_JOURNEE_IA) t = retirerPhrasesJourneeIa(t);
   if (url === URL_MISE_EN_PLACE) t = t.replace(PHRASE_MISE_EN_PLACE, "");
+  if (url && URLS_REPONSE_AUTOMATISATION.has(url)) {
+    t = t.replace(PHRASE_REPONSE_AUTOMATISATION, "");
+  }
   t = t.replace(JOURNEE, "");
   for (const r of HORS_SUJET) t = t.replace(r, "");
   t = retirerConditionsNonTarifaires(t);
@@ -208,9 +225,11 @@ test.describe("R7 — les exemptions de la Journée IA sont ancrées sur leur ph
     "devis de mise en place recommandée dans votre rapport, au moins 5 000 € HT sur la mise en service seulement";
   const P4 =
     "15 semaines… 45 semaines × 35 €/h = 15 750 € HT par an, avant déduction des abonnements.";
+  const P6 =
+    "Les ventes possibles vous sont présentées à part : elles ne comptent pas dans les 10 000 €.";
 
-  test("les quatre phrases exactes sont tolérées sur /fr/journee-ia", () => {
-    for (const p of [P1, P2, P3, P4]) {
+  test("les cinq phrases exactes sont tolérées sur /fr/journee-ia", () => {
+    for (const p of [P1, P2, P3, P4, P6]) {
       expect(montantsInterdits(p, URL_JOURNEE_IA), p).toEqual([]);
     }
   });
@@ -223,9 +242,20 @@ test.describe("R7 — les exemptions de la Journée IA sont ancrées sur leur ph
     expect(montantsInterdits(`${P5} puis 790 € HT`, URL_MISE_EN_PLACE).length).toBeGreaterThan(0);
   });
 
+  test("la condition de déduction de la réponse « automatisation » est tolérée dans les llms seulement", () => {
+    const P7 =
+      "déduits d’un devis d’automatisation ou de mise en place d’au moins 5 000 € HT, pour une solution recommandée dans votre rapport";
+    for (const url of URLS_REPONSE_AUTOMATISATION) {
+      expect(montantsInterdits(P7, url), url).toEqual([]);
+      expect(montantsInterdits(`${P7} puis 790 € HT`, url).length, url).toBeGreaterThan(0);
+      expect(montantsInterdits("Un devis d’au moins 5 000 € HT.", url).length).toBeGreaterThan(0);
+    }
+    expect(montantsInterdits(P7, "/fr/tarifs").length).toBeGreaterThan(0);
+  });
+
   test("les mêmes phrases restent interdites sur toute autre page", () => {
     for (const url of ["/fr", "/fr/tarifs", "/fr/audit"]) {
-      for (const p of [P1, P2, P3, P4]) {
+      for (const p of [P1, P2, P3, P4, P6]) {
         expect(montantsInterdits(p, url).length, `${url} : ${p}`).toBeGreaterThan(0);
       }
     }
@@ -245,7 +275,7 @@ test.describe("R7 — les exemptions de la Journée IA sont ancrées sur leur ph
   });
 
   test("tout autre prix à côté d'une phrase exemptée échoue", () => {
-    for (const p of [P1, P2, P3, P4]) {
+    for (const p of [P1, P2, P3, P4, P6]) {
       for (const autre of ["Audit à 790 € HT.", "Formation 1 900 €", "À partir de 2 k€"]) {
         expect(
           montantsInterdits(`${p} ${autre}`, URL_JOURNEE_IA).length,

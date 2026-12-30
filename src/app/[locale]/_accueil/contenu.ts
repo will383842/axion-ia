@@ -77,7 +77,7 @@ export const CONTENU = {
         {
           repere: "Le matin · l’audit",
           texte:
-            "De 2 à 4 h selon la structuration de l’entreprise. Votre entreprise est cartographiée service par service et nous faisons le point ensemble sur vos priorités : les 3 à 5 tâches au meilleur retour sur investissement et les plus rapides à mettre en place, repérées et classées par priorité pendant la journée, puis chiffrées en heures et en euros dans le rapport.",
+            "De 2 à 4 h selon la structuration de l’entreprise. Nous prenons la vue d’ensemble de votre entreprise, puis nous allons là où elle peut gagner le plus : ce qui la freine, ce qui lui coûte, ce qui peut lui rapporter plus. Tout est ensuite chiffré en heures et en euros dans votre rapport.",
         },
         {
           repere: "L’après-midi · 4 h de formation",
@@ -213,7 +213,7 @@ export const CONTENU = {
 
   pmeTpe: {
     titre: `Nous accompagnons les ${CIBLE_PUBLIQUE} dans l’IA`,
-    chapeau: `Axion-IA.com aide les ${CIBLE_PUBLIQUE} à commencer avec l’IA : une journée sur place pour cartographier l’entreprise, repérer ses plus gros gains (chiffrés dans le rapport) et former les équipes, puis la mise en place.`,
+    chapeau: `Axion-IA.com aide les ${CIBLE_PUBLIQUE} à commencer avec l’IA : une journée sur place pour prendre la vue d’ensemble de l’entreprise, repérer ses plus gros gains (chiffrés dans le rapport) et former les équipes, puis la mise en place.`,
     tpe: {
       titre: "TPE",
       accroche: "Le dirigeant fait tout, souvent le soir.",
@@ -223,7 +223,7 @@ export const CONTENU = {
       titre: "PME",
       accroche: "Plusieurs services, des équipes qui utilisent déjà l’IA chacune de leur côté.",
       detail:
-        "Nous cartographions service par service, chiffrons dans le rapport et formons vos équipes sur leurs propres dossiers.",
+        "Nous faisons le point avec vous et vos responsables de service, puis nous allons voir là où il y a le plus à gagner. Nous chiffrons dans le rapport et formons vos équipes sur leurs propres dossiers.",
     },
     lienFormations: "La formation IA en entreprise, sur vos propres tâches",
     lienAudit: "L’audit IA pour votre organisation",

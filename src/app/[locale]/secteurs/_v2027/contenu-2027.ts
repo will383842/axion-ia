@@ -902,7 +902,7 @@ export const HUB = {
     },
     {
       q: "Qui vient chez moi ?",
-      r: "Un spécialiste de l’équipe Axion-IA.com vient chez vous, dans vos locaux, partout en France. Vos équipes sont formées sur leurs propres tâches, jusqu’à 15 personnes, avec les mots de votre métier. Le décideur et les personnes prévues sont présents pendant l’audit, pour que le travail porte sur votre réalité.",
+      r: "Un spécialiste de l’équipe Axion-IA.com vient dans vos locaux, partout en France. Vos équipes sont formées sur leurs propres tâches, jusqu’à 15 personnes, avec les mots de votre métier. Le décideur et les personnes prévues sont présents pendant l’audit, pour que le travail porte sur votre réalité.",
     },
   ],
 } as const;

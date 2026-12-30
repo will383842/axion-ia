@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { QUESTIONS_REFERENCE, faqItems } from "../questions-reference";
-import { seuilGarantieEur } from "../journee-ia-commun";
+import { SEUIL_DEVIS_DEDUCTION_EUR, seuilGarantieEur } from "../journee-ia-commun";
 import { formatAmount } from "../pricing";
 
 const INTERDITS =
@@ -35,10 +35,13 @@ describe("questions-reference", () => {
   });
 
   it("aucun montant hors prix de la Journée IA", () => {
+    // Seul seuil admis en plus : le devis minimal de la déduction, dans la seule réponse qui la décrit.
+    const seuilDevis = `d’au moins ${formatAmount(SEUIL_DEVIS_DEDUCTION_EUR, "fr", { compact: true })} HT`;
     for (const q of toutes) {
       const sansPrix = q.answer
         .replace(/1[\s  ]490[\s  ]€[\s  ]HT/g, "")
-        .replace(formatAmount(seuilGarantieEur(), "fr"), "");
+        .replace(formatAmount(seuilGarantieEur(), "fr"), "")
+        .replace(q.id === "ref-automatisation-prix" ? seuilDevis : "", "");
       expect(sansPrix, q.id).not.toMatch(/€|\d\s?EUR/);
     }
   });
