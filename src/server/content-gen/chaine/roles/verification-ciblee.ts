@@ -17,6 +17,8 @@ import {
 } from "./commun";
 import type { FaitSource } from "./collecteur-faits";
 import { marquerBlocsExemple } from "./chiffres-admis";
+import { CODE_A_NUANCER, porteFamilleSensible } from "./nuance-sans-risque";
+import { exemptionsDuVerificateur } from "./lecture-verification";
 import { CODE_NON_EXAMINEE, naturesSensibles } from "./natures-sensibles";
 import { nombresDe } from "./nombres";
 import { nombresSansEquivalent } from "./nombres-equivalents";
@@ -25,6 +27,10 @@ import { normaliserTitre } from "./structure-hn";
 import { estOffre, estVerifiable, phrases } from "./phrases-verifiables";
 
 const MAX_TOKENS_CIBLEE = 3000;
+/** Un extrait plus court n'est pas une phrase ni une proposition : il ne confirme rien. */
+const MOTS_MIN_EXTRAIT = 6;
+/** Part des mots porteurs de la phrase que l'extrait doit reprendre. */
+const PART_MOTS_PORTEURS = 0.7;
 export const VERDICTS_CIBLEE = ["confirme", "sans_fait", "douteuse"] as const;
 
 export interface TexteCible {
@@ -36,6 +42,8 @@ export interface TexteCible {
 export interface CiblePhrase {
   readonly phrase: string;
   readonly section: Correction["section"];
+  /** Remarque du vérificateur sur la phrase que celle-ci remplace. */
+  readonly remarque?: string;
 }
 
 const sortieSchema = z
@@ -61,6 +69,7 @@ const sortieSchema = z
 
 const SYSTEM_CIBLEE = [
   "Tu es le vérificateur de faits d'une équipe éditoriale. On te donne quelques phrases d'un article, leur paragraphe et le dossier de preuves. Juge CHAQUE phrase, sur le dossier seul.",
+  "Une « remarque » dit ce qui était reproché à la phrase remplacée : ne confirme que si le reproche ne vaut plus.",
   "confirme : le dossier soutient la phrase entière, avec ses conditions ; donne sourceUrl (adresse du dossier) et extrait (copie exacte d'un extrait du dossier). sans_fait : la phrase n'affirme aucun fait (conseil, question, transition). douteuse : tout le reste. En cas de doute : douteuse.",
   CONSIGNE_DONNEES,
   'Réponds uniquement par un objet JSON : {"phrases":[{"phrase":"copie exacte","verdict":"douteuse"}]}.',
@@ -69,10 +78,33 @@ const SYSTEM_CIBLEE = [
 const INTERDITS_SANS_FAIT =
   /(?<![\p{L}])(?:nous|notre|nos|clients?|certifi\p{L}*|label\p{L}*|ia|opco|cpf|qualiopi|subvention\p{L}*|aides?|publi\p{L}*|état|région\p{L}*|gratuit\p{L}*|formations?|(?:prise?|prend) en charge|rembours\p{L}*|gains?|économi\p{L}*|rentab\p{L}*|résultats?|divis\p{L}*|doubl\p{L}*|tripl\p{L}*|moitié|tiers|quarts?|selon|d['’]après|études?|grâce)(?![\p{L}])/iu;
 
+/** Conseil adressé au lecteur : « Relisez… », « Ne signez pas… », « Faites… ». */
+const IMPERATIF =
+  /^[«"“(\s]*(?:(?:puis|ensuite|enfin),?\s+)?(?:(?:ne\s+|n['’]))?(?!(?:assez|chez|sachez|saviez)(?![\p{L}]))(?:\p{L}+ez|faites|dites)(?![\p{L}])/iu;
+const ANNONCE =
+  /^[«"“(\s]*(?:voici|voyons|passons|commençons|(?:cet article|ce guide) (?:détaille|présente|passe en revue|fait le point))(?![\p{L}])/iu;
+/** « Pourquoi… ? » et « Saviez-vous… ? » tiennent un fait pour acquis. */
+const QUESTION = /^(?![«"“(\s]*(?:pourquoi|saviez)(?![\p{L}])).*\?[»"”)\s]*$/iu;
+/** Deux-points suivis d'un texte, ou justification : la suite affirme. */
+const AFFIRME = /[:;].*\p{L}|(?<![\p{L}])(?:car|puisque|parce)(?![\p{L}])/iu;
+/** L'objet d'un conseil (« relisez le contrat ») n'est pas une allégation de droit. */
+const OBJET_DU_CONSEIL = /(?<![\p{L}])(?:le|la|votre|vos|ce|chaque)\s+contrats?(?![\p{L}])/giu;
+
+/** Seules formes sûres : impératif au lecteur, question, annonce de plan. */
+function formeSure(t: string): boolean {
+  if (AFFIRME.test(t)) return false;
+  const imperatif = IMPERATIF.test(t);
+  if (!imperatif && !ANNONCE.test(t) && !QUESTION.test(t)) return false;
+  if ((imperatif || ANNONCE.test(t)) && /(?<![\p{L}])qu(?:e(?![\p{L}])|['’])/iu.test(t))
+    return false;
+  return !porteFamilleSensible(imperatif ? t.replace(OBJET_DU_CONSEIL, " ") : t);
+}
+
 /** Le code confirme qu'une phrase ne porte rien à vérifier : le modèle seul n'est pas cru. */
 export function peutEtreSansFait(phrase: string): boolean {
   const t = phrase.trim().normalize("NFC");
   return (
+    formeSure(t) &&
     !estVerifiable(t) &&
     naturesSensibles(t).every((n) => n === "financement" || n === "resultat") &&
     nombresDe(t).every((n) => !n.notable && !n.annee) &&
@@ -125,14 +157,16 @@ export interface AvisSuivi {
 
 /**
  * Ce qu'il faut rejuger après l'éditeur : les phrases visées par un avis et encore présentes, leurs
- * remplaçantes, et toute phrase neuve vérifiable ou sensible. Un avis dont la phrase n'est pas
- * retrouvée AVANT l'édition est laissé tel quel (absent de `suivis`).
+ * remplaçantes, et toute phrase neuve vérifiable ou sensible. Sont laissés tels quels (absents de
+ * `suivis`) : un avis dont UNE phrase n'est pas retrouvée AVANT l'édition, et un avis « à nuancer »
+ * dont une phrase visée est encore là à l'identique.
  */
 export function ciblesApresEdition(
   avant: TexteCible,
   apres: TexteCible,
   avis: ReadonlyArray<Correction>,
   faits: ReadonlyArray<FaitSource>,
+  intertitresDuPlan: ReadonlyArray<string> = [],
 ): { cibles: CiblePhrase[]; neuves: CiblePhrase[]; suivis: AvisSuivi[] } {
   const editeurs = faits.map((f) => f.editeur);
   const anciennes = situer(avant, editeurs);
@@ -141,13 +175,17 @@ export function ciblesApresEdition(
   const clesAvant = new Set(anciennes.map(cle));
   const clesApres = new Set(nouvelles.map(cle));
   const neuve = (p: PhraseSituee) => !clesAvant.has(cle(p)) && !p.horsChamp;
+  /** Chaque phrase de l'affirmation doit être retrouvée : sinon on ne vise rien. */
   const viser = (liste: PhraseSituee[], affirmation: string) => {
-    const entieres = new Set(phrases(affirmation).map(normaliserTitre));
-    const tout = normaliserTitre(affirmation);
-    return liste.filter(
-      (p) => entieres.has(cle(p)) || (tout !== "" && ` ${cle(p)} `.includes(` ${tout} `)),
-    );
+    const trouvees = phrases(affirmation)
+      .map(normaliserTitre)
+      .filter(Boolean)
+      .map((m) => liste.filter((p) => ` ${cle(p)} `.includes(` ${m} `)));
+    if (trouvees.some((t) => t.length === 0)) return [];
+    return liste.filter((p) => trouvees.some((t) => t.includes(p)));
   };
+  /** Toute phrase absente d'avant, exemple et offre compris. */
+  const inedites = nouvelles.filter((p) => !clesAvant.has(cle(p)));
   /** Ce qui a pris la place d'une phrase : entre les mêmes voisines inchangées de sa section. */
   const remplacantes = (ancienne: PhraseSituee) => {
     const zone = anciennes.filter((p) => p.section === ancienne.section);
@@ -158,27 +196,44 @@ export function ciblesApresEdition(
     const suivante = zone.slice(i + 1).find(stable);
     const debut = precedente ? cible.findIndex((p) => cle(p) === cle(precedente)) + 1 : 0;
     const fin = suivante ? cible.findIndex((p) => cle(p) === cle(suivante)) : cible.length;
-    return cible.slice(debut, fin).filter(neuve);
+    return cible.slice(debut, fin).filter((p) => !clesAvant.has(cle(p)));
   };
 
   const choisies = new Map<string, PhraseSituee>();
   const choisir = (p: PhraseSituee) => void (choisies.has(cle(p)) || choisies.set(cle(p), p));
   const suivis: AvisSuivi[] = [];
+  const remarques = new Map<string, string>();
   for (const a of avis) {
     const vises = viser(anciennes, a.verification?.affirmation ?? "");
     if (vises.length === 0) continue;
     const requises = vises.flatMap((p) => {
       const la = nouvelles.find((n) => cle(n) === cle(p));
-      return la !== undefined ? [la] : remplacantes(p);
+      if (la !== undefined) return [la];
+      // Rien à sa place : elle peut avoir été déplacée ou reformulée ailleurs.
+      const surPlace = remplacantes(p);
+      return surPlace.length > 0 ? surPlace : inedites;
     });
     requises.forEach(choisir);
-    suivis.push({ avis: a, requises: requises.map(cle) });
+    const remarque = a.verification?.nuance?.remarque;
+    if (remarque)
+      for (const r of requises) if (!clesAvant.has(cle(r))) remarques.set(cle(r), remarque);
+    // Le reproche vaut toujours pour une phrase inchangée : « confirme » ne suffit pas.
+    const intacte =
+      a.probleme.startsWith(`${CODE_A_NUANCER} :`) && vises.some((p) => clesApres.has(cle(p)));
+    if (!intacte) suivis.push({ avis: a, requises: requises.map(cle) });
   }
+  const exempte = exemptionsDuVerificateur({ ...apres, faits, intertitresDuPlan });
   const neuves = nouvelles.filter(
-    (p) => neuve(p) && (estVerifiable(p.phrase) || naturesSensibles(p.phrase).length > 0),
+    (p) =>
+      neuve(p) &&
+      (estVerifiable(p.phrase) || naturesSensibles(p.phrase).length > 0) &&
+      !exempte(p.phrase, p.section),
   );
   neuves.forEach(choisir);
-  const nue = ({ phrase, section }: CiblePhrase): CiblePhrase => ({ phrase, section });
+  const nue = (p: PhraseSituee): CiblePhrase => {
+    const remarque = remarques.get(cle(p));
+    return { phrase: p.phrase, section: p.section, ...(remarque ? { remarque } : {}) };
+  };
   const cibles = [...choisies.values()];
   // Neuves ciblées : les vérifiables ou sensibles ET les remplaçantes d'une nuance.
   return {
@@ -195,6 +250,33 @@ export const douteCible = (c: CiblePhrase): Correction => ({
   attendu: "Phrase non confirmée après l'édition : à contrôler avant publication",
   verification: { affirmation: c.phrase, motif: "non_examinee" },
 });
+
+const MOTS_OUTILS: ReadonlySet<string> = new Set(
+  (
+    "les des une aux dans pour par sur sous avec que qui quoi dont est sont ont elle elles ils lui " +
+    "leur leurs son ses ces cet cette vos nos votre notre mais donc car ainsi aussi plus moins tres " +
+    "bien vous nous"
+  ).split(" "),
+);
+/** Mots porteurs (trois lettres ou plus, hors mots-outils), réduits à leurs cinq premières lettres. */
+const porteurs = (t: string): Set<string> =>
+  new Set(
+    normaliserTitre(t)
+      .split(/[\s-]+/)
+      .filter((m) => m.length >= 3 && !MOTS_OUTILS.has(m))
+      .map((m) => m.slice(0, 5)),
+  );
+
+/** L'extrait est assez long pour dire quelque chose et reprend les mots porteurs de la phrase. */
+function soutient(phrase: string, extrait: string): boolean {
+  if (normaliserTitre(extrait).split(" ").length < MOTS_MIN_EXTRAIT) return false;
+  const attendus = [...porteurs(phrase)];
+  const dits = porteurs(extrait);
+  return (
+    attendus.length > 0 &&
+    attendus.filter((m) => dits.has(m)).length >= attendus.length * PART_MOTS_PORTEURS
+  );
+}
 
 /** Lève si la réponse reste illisible : l'appelant garde alors tous les avis. */
 export async function verifierPhrasesCiblees(
@@ -215,7 +297,8 @@ export async function verifierPhrasesCiblees(
         cibles
           .map((c) => {
             const p = situees.find((s) => s.phrase === c.phrase);
-            return `Phrase : ${c.phrase}\nParagraphe : ${p?.paragraphe ?? c.phrase}`;
+            const remarque = c.remarque ? `\nRemarque : ${c.remarque}` : "";
+            return `Phrase : ${c.phrase}\nParagraphe : ${p?.paragraphe ?? c.phrase}${remarque}`;
           })
           .join("\n\n"),
       ),
@@ -244,6 +327,7 @@ export async function verifierPhrasesCiblees(
     const textes = duDossier.map((f) => f.extrait);
     const cherche = normaliserTitre(extrait);
     if (cherche.length < 15 || !normaliserTitre(textes.join(" ")).includes(cherche)) return false;
+    if (!soutient(phrase, extrait)) return false;
     const annees = new Set(
       duDossier.map((f) => Number(f.datePublication.slice(0, 4))).filter(Number.isInteger),
     );

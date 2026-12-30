@@ -32,14 +32,23 @@ import {
 } from "./orchestrateur";
 import { CRITERES_BLOQUANTS } from "./codes-refus";
 import type { ResultatCritere, ResultatAppelPorte, SortiePorte } from "./contrat-porte";
-import { CompteurCout, PLAFOND_COUT_ARTICLE_USD, type AppelModele } from "./roles/commun";
+import {
+  CompteurCout,
+  PLAFOND_COUT_ARTICLE_USD,
+  type AppelModele,
+  type Correction,
+} from "./roles/commun";
 import { strategeBrief } from "./roles/strateg-brief";
 import { collecterFaits, type FaitSource } from "./roles/collecteur-faits";
 import { redigerArticle, reecrireSections } from "./roles/redacteur";
 import { critiquerArticle } from "./roles/expert-critique";
 import { editerForme } from "./roles/editeur-forme";
 import { verifierFaits, type EntreeVerification } from "./roles/verificateur-faits";
-import { peutEtreSansFait, verifierPhrasesCiblees } from "./roles/verification-ciblee";
+import {
+  ciblesApresEdition,
+  peutEtreSansFait,
+  verifierPhrasesCiblees,
+} from "./roles/verification-ciblee";
 
 const URL_SOURCE = "https://www.cnr.fr/fr/carburant";
 const EXTRAIT =
@@ -102,13 +111,22 @@ describe("E1 : une ligne groupée couvre chacune de ses phrases entières", () =
   const nonExaminees = (r: Awaited<ReturnType<typeof lancer>>) =>
     r.tableau.filter((l) => l.motif === "non_examinee").map((l) => l.affirmation);
 
-  it("quatre phrases en une ligne : aucune « non examinée »", async () => {
-    expect(nonExaminees(await lancer(P, [groupe()]))).toEqual([]);
+  it("trois phrases en une ligne : aucune « non examinée »", async () => {
+    const trois = P.slice(0, 3);
+    expect(nonExaminees(await lancer(trois, [groupe({ affirmation: trois.join(" ") })]))).toEqual(
+      [],
+    );
+  });
+
+  it("relecture 7 : quatre phrases en une ligne « confirme » ne les couvrent pas", async () => {
+    expect(nonExaminees(await lancer(P, [groupe()]))).toHaveLength(4);
   });
 
   it("contre : phrase absente du groupe, toujours signalée", async () => {
     const autre = "La loi interdit toute clause orale.";
-    expect(nonExaminees(await lancer([...P, autre], [groupe()]))).toEqual([autre]);
+    const trois = P.slice(0, 3);
+    const r = await lancer([...trois, autre], [groupe({ affirmation: trois.join(" ") })]);
+    expect(nonExaminees(r)).toEqual([autre]);
   });
 
   it("contre : nombre absent de l'extrait, toujours à retirer", async () => {
@@ -196,6 +214,121 @@ describe("E3 : vérification ciblée", () => {
     expect(vu!.outils).toBeUndefined();
     expect(vu!.user).toContain(EXTRAIT);
     expect(vu!.user).toContain("La suite du paragraphe.");
+  });
+});
+
+/** ── Relecture : points 2, 3, 4, 6 et 8 ──────────────────────────────────────────────────── */
+describe("relecture : code qui lève ou garde un avis", () => {
+  const nuance = (affirmation: string) =>
+    ({
+      section: 0,
+      probleme: `affirmation_a_nuancer : affirmation à nuancer « ${affirmation} »`,
+      attendu: "x",
+      verification: { affirmation, motif: "affirmation_a_nuancer" },
+    }) as Correction;
+
+  it.each([
+    "La loi impose cette clause à tous les commerçants.",
+    "La loi impose un registre du carburant.",
+  ])("2 : un extrait sans les mots porteurs ne confirme pas « %s »", async (phrase) => {
+    for (const extrait of ["clause de révision", "la loi renvoie aux références du CNR"]) {
+      const r = await verifierPhrasesCiblees(
+        { ...art(phrase), faits: [{ ...fait, extrait: `${EXTRAIT}. Une clause de révision.` }] },
+        [{ phrase, section: 0 }],
+        async () => ({
+          texte: JSON.stringify({
+            phrases: [{ phrase, verdict: "confirme", sourceUrl: URL_SOURCE, extrait }],
+          }),
+          coutUsd: 0.01,
+          sources: [],
+        }),
+        new CompteurCout(),
+      );
+      expect(r.validees).toEqual([]);
+    }
+  });
+
+  it("3 : une phrase du groupe introuvable avant l'édition : l'avis reste", () => {
+    const groupe =
+      "Relisez aussi le contrat. Le transporteur doit payer la hausse, même sans aucune clause.";
+    const texte = art(
+      "Relisez aussi le contrat.",
+      " Le transporteur doit payer la hausse, même sans clause.",
+    );
+    const r = ciblesApresEdition(texte, texte, [nuance(groupe)], [fait]);
+    expect(r.suivis).toEqual([]);
+  });
+
+  it.each([
+    "Le crédit d'impôt couvre ces dépenses.",
+    "L'employeur doit informer ses équipes.",
+    "Le transporteur doit répercuter la hausse du carburant.",
+    "Un contrat signé ne peut plus être modifié.",
+    "Un logiciel réduit vos délais.",
+    "La plupart des ateliers perdent de l'argent sur les petites séries.",
+  ])("4 : pas « sans fait » : « %s »", (phrase) => {
+    expect(peutEtreSansFait(phrase)).toBe(false);
+  });
+
+  it.each([
+    "Relisez le contrat avant de répondre.",
+    "Comment relire votre message avant de l’envoyer ?",
+    "Voici les points à relire.",
+  ])("4 : forme sûre acceptée : « %s »", (phrase) => {
+    expect(peutEtreSansFait(phrase)).toBe(true);
+  });
+
+  it("6 : remplaçante partie dans une autre section : elle est ciblée", () => {
+    const corps = (a: string, b: string) => ({
+      directAnswer: "Une réponse courte.",
+      bodyHtml: `<h2>Un</h2><p>Relisez le contrat.</p>${a}<h2>Deux</h2><p>Notez la date.</p>${b}`,
+      faq: [],
+    });
+    const nouvelle = "Les articles renvoient aux références.";
+    const r = ciblesApresEdition(
+      corps(`<p>${FAUSSE}</p>`, ""),
+      corps("", `<p>${nouvelle}</p>`),
+      [nuance(FAUSSE)],
+      [fait],
+    );
+    expect(r.cibles.map((c) => c.phrase)).toContain(nouvelle);
+    expect(r.suivis).toHaveLength(1);
+    expect(r.suivis[0]!.requises).not.toEqual([]);
+  });
+
+  it("8 : un nombre admis, phrase seulement tournée autrement : aucun doute", () => {
+    const corps = (phrase: string) => ({
+      directAnswer: "Une réponse courte.",
+      bodyHtml: `<h2>La découpe</h2><p>Exemple de calcul : pour 100 pièces, la découpe prend 30 minutes.</p><p>Relisez la fiche.</p><p>${phrase}</p>`,
+      faq: [],
+    });
+    const r = ciblesApresEdition(
+      corps("Pour 100 pièces, la découpe pèse peu."),
+      corps("La découpe pèse peu pour 100 pièces."),
+      [],
+      [fait],
+    );
+    expect(r.cibles).toEqual([]);
+  });
+
+  it("8 : l'identité maison n'est pas un fait à sourcer", () => {
+    const r = ciblesApresEdition(
+      art("Relisez le contrat."),
+      art("Axion-IA.com a son siège à Grenoble."),
+      [],
+      [fait],
+    );
+    expect(r.cibles).toEqual([]);
+  });
+
+  it("8 : contre, un nombre non admis reste ciblé", () => {
+    const r = ciblesApresEdition(
+      art("Relisez le contrat."),
+      art("Le réglage pèse peu pour 500 pièces."),
+      [],
+      [fait],
+    );
+    expect(r.cibles).toHaveLength(1);
   });
 });
 
@@ -422,6 +555,56 @@ describe("E4 : après l'éditeur", () => {
     );
     expect(vi.mocked(editerForme).mock.calls.length).toBe(2);
     expect(cibles).toBe(1);
+  });
+
+  describe("relecture 1 : renvoi de forme de l'éditeur, sans réécriture", () => {
+    const renvoiDeForme = (apres: ReturnType<typeof art>) =>
+      vi.mocked(editerForme).mockResolvedValue({
+        verdict: "edite",
+        article: apres,
+        renvoiR4: [],
+        problemesResiduels: [
+          { section: "global", probleme: "longueur_hors_fourchette", attendu: "1 à 3000 mots" },
+        ],
+      } as never);
+
+    it("A : la loi ajoutée par l'éditeur est signalée", async () => {
+      const loi = "La loi impose un registre du carburant.";
+      renvoiDeForme(art(JUSTE, ` ${loi}`));
+      const c = await lancer(ports().p);
+      expect(cibles).toBe(1);
+      expect(avis(c)).toEqual([FAUSSE, loi]);
+      expect(c.relectureObligatoire).toBe(true);
+    });
+
+    it("B : la nuance bien corrigée est levée", async () => {
+      renvoiDeForme(art(JUSTE));
+      const c = await lancer(ports().p);
+      expect(cibles).toBe(1);
+      expect(avis(c)).toEqual([]);
+      expect(c.relectureObligatoire).toBe(false);
+    });
+  });
+
+  it("relecture 2 : phrase à nuancer restée à l'identique, « confirme » ne lève rien", async () => {
+    editer(art(FAUSSE));
+    reponseCiblee = confirmer(FAUSSE);
+    const c = await lancer(ports().p);
+    expect(avis(c)).toEqual([FAUSSE]);
+    expect(c.relectureObligatoire).toBe(true);
+  });
+
+  it("relecture 2 : la remarque suit la phrase remplaçante jusqu'au contrôle ciblé", async () => {
+    let vu = "";
+    const { p } = ports();
+    await lancer({
+      ...p,
+      appel: async (req) => {
+        if (req.outils === undefined) vu = req.user;
+        return p.appel(req);
+      },
+    });
+    expect(vu).toContain("La source ne dit pas cela.");
   });
 
   it("reprise : aucun appel, avis à jour", async () => {

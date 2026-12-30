@@ -995,6 +995,8 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
   let phrasesRetirees = false;
   /** Dernière vérification ciblée : un seul appel par contenu. */
   let verificationCibleeFaite = false;
+  /** Article d'avant l'édition tant que ce que l'éditeur a touché n'est pas rejugé. */
+  let avantEditionEnAttente: ArticleRedige | null = null;
 
   const aller = async (e: EtatContenu, detail?: string) => {
     // Interrupteur général et interrupteur du rôle relus avant CHAQUE étape payante.
@@ -1190,12 +1192,14 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
     avant: ArticleRedige,
     apres: ArticleRedige,
     faits: ReadonlyArray<FaitSource>,
+    intertitresDuPlan: ReadonlyArray<string>,
   ): Promise<void> {
     const { cibles, neuves, suivis } = ciblesApresEdition(
       articleMarqueNormalisee(avant),
       apres,
       avertissements.filter(estAvisANuancer),
       faits,
+      intertitresDuPlan,
     );
     const ajouterDoutes = (doutes: ReadonlyArray<Correction>) => {
       for (const d of doutes) {
@@ -2111,6 +2115,8 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
               { motif: raison },
             );
           } else {
+            // Vérification complète de ce texte : rien n'attend plus d'être rejugé.
+            avantEditionEnAttente = null;
             // Avis recalculés à chaque passage : un lien parti n'est plus signalé.
             retirerAvisDeLiens(() => true);
             retirerNuances(() => true);
@@ -2155,7 +2161,8 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
 
         // édition de forme
         await aller("edite");
-        const avantEdition = article;
+        // La plus ancienne gagne : tout ce qui a changé depuis la dernière vérification compte.
+        avantEditionEnAttente ??= article;
         const edition = await editerForme(
           {
             ...entreeRedaction,
@@ -2232,7 +2239,13 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           continue;
         }
         seoRepli = null;
-        await verifierApresEdition(avantEdition, article, faits);
+      }
+      // Tout chemin vers la porte passe ici, renvoi de l'éditeur non réécrit compris.
+      if (avantEditionEnAttente !== null) {
+        const avant: ArticleRedige = avantEditionEnAttente;
+        avantEditionEnAttente = null;
+        const plan = structure.planHn.map((p) => p.intitule);
+        await verifierApresEdition(avant, article, faits, plan);
       }
       auPorte = false;
 
