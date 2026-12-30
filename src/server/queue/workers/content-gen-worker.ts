@@ -756,7 +756,7 @@ export async function enregistrerEchecStalled(
  * abandonnée est stoppée aux points de non-retour de `processJobInterne`.
  */
 /** Contenus en cours dans CE processus : la même ligne ne se traite pas deux fois à la fois. */
-const contenusEnCours = new Set<string>();
+const contenusEnCours: string[] = [];
 /** Attente d'une seconde tâche sur un contenu déjà en cours (aucun essai consommé). */
 export const DELAI_CONTENU_DEJA_EN_COURS_MS = 5 * 60_000;
 
@@ -771,7 +771,7 @@ async function traiterUneSeuleFois(
   porteur?: { jeton?: Date | null },
 ): Promise<void> {
   const { contentGenJobId } = job.data;
-  if (contenusEnCours.has(contentGenJobId)) {
+  if (contenusEnCours.includes(contentGenJobId)) {
     await logStep(
       contentGenJobId,
       "validation",
@@ -783,11 +783,11 @@ async function traiterUneSeuleFois(
     await job.moveToDelayed(Date.now() + DELAI_CONTENU_DEJA_EN_COURS_MS, token);
     throw new DelayedError();
   }
-  contenusEnCours.add(contentGenJobId);
+  contenusEnCours.push(contentGenJobId);
   try {
     await processJobInterne(job, token, porteur);
   } finally {
-    contenusEnCours.delete(contentGenJobId);
+    contenusEnCours.splice(contenusEnCours.indexOf(contentGenJobId), 1);
   }
 }
 
