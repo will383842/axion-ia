@@ -80,6 +80,7 @@ describe("sendDevisAction — offre à formules", () => {
       montantTotalHtCents: 150000,
       lignes: [],
       offre: { v: 1 },
+      dateValidite: new Date("2099-12-31T00:00:00Z"),
       client: { type: "entreprise", raisonSociale: "Client SA" },
     });
     const r = await sendDevisAction(ID);

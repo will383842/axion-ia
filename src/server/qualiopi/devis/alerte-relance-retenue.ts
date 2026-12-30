@@ -10,6 +10,7 @@
 import { cibleIdAlerteDepuisTexte } from "@/lib/alertes/cible-id";
 import { prisma } from "@/lib/prisma";
 import { pasSigneParLeClient } from "./pas-signe-par-le-client";
+import { devisDansSaValidite } from "@/server/qualiopi/devis/date-validite";
 
 export const CODE_ALERTE_RELANCE_RETENUE = "devis_relance_retenue_lien";
 
@@ -30,7 +31,12 @@ export async function signalerRelanceDevisRetenue(job: {
       select: { numero: true, statut: true, dateValidite: true },
     });
     // Encore signable : envoyé (ni accepté, refusé, expiré ou remplacé), valide, non signé.
-    if (devis === null || devis.statut !== "envoye" || devis.dateValidite < new Date()) return;
+    if (
+      devis === null ||
+      devis.statut !== "envoye" ||
+      !devisDansSaValidite(devis.dateValidite, new Date())
+    )
+      return;
     const nonSigne = await prisma.devis.count({
       where: { id: job.entityId, ...pasSigneParLeClient },
     });
