@@ -24,6 +24,10 @@
 //   autres sont examinés, APRÈS les messages ordinaires et sur le même plafond d'en-têtes. Coût : 10 pages de
 //   liste au plus ; inachevée, elle est reprise au plus tôt une heure après. Elle ne retient pas le curseur.
 //
+// ── Changement de la règle du Spam ─────────────────────────────────────────
+//   Ce que l'ancienne règle avait seulement compté est relu UNE fois : le curseur du Spam repart du début. Les
+//   lignes déjà inscrites sont reconnues (aucun doublon) et les nombres du Spam sont recomptés depuis zéro.
+//
 // Un message illisible 5 fois pendant 24 h est inscrit sans objet ni extrait : jamais abandonné. S'il devait être
 // exclu d'après son expéditeur, il est alors compté.
 //
@@ -75,6 +79,7 @@ import {
 import {
   ajouterExclusions,
   jourDeParis,
+  oublierExclusions,
   type EtatDossier,
   type NombresParRaison,
 } from "./compte-rendu";
@@ -117,6 +122,9 @@ const FENETRE_RELECTURE_MS = 30 * JOUR_MS;
 const RELECTURE_REPRISE_MS = 60 * 60 * 1000;
 /** Garde-fou sur la taille du réglage : au-delà, les plus anciens identifiants sont oubliés. */
 const VUS_MAX = 10_000;
+
+/** Numéro de la règle du Spam, gardé avec son curseur. Un état sans ce numéro est relu depuis le début. */
+const REGLE_SPAM = 2;
 
 /** Le client Zoho, réduit à ce que ce relevé a le droit d'appeler : ni contenu, ni dossier « Envoyés ». */
 export type ClientReleve = Pick<ClientZohoMail, "listerMessagesRecus" | "lireEntetes"> &
@@ -170,6 +178,8 @@ interface Etat {
   readonly depuis: Date | null;
   /** Prochaine relecture de 30 jours, au plus tôt (réception seulement). */
   readonly relectureApres: Date | null;
+  /** Règle du Spam sous laquelle le curseur a avancé. */
+  readonly regle: unknown;
   /**
    * Identifiants déjà réglés (inscrits, rangés, exclus) : ni relus ni recomptés. Spam : ceux du recouvrement.
    * Réception : ceux des 30 derniers jours, pour que la relecture ne voie que les messages arrivés d'ailleurs.
@@ -203,6 +213,7 @@ async function lireEtat(dossier: Dossier): Promise<Etat> {
     relectureApres?: unknown;
     vus?: unknown;
     echecs?: unknown;
+    regle?: unknown;
   };
   const echecs: Record<string, { n: number; a: string }> = {};
   for (const [id, e] of Object.entries((v.echecs ?? {}) as Record<string, unknown>)) {
@@ -213,6 +224,7 @@ async function lireEtat(dossier: Dossier): Promise<Etat> {
     lu: JSON.stringify(valeur),
     depuis: dateOuNull(v.depuis),
     relectureApres: dateOuNull(v.relectureApres),
+    regle: v.regle,
     vus: new Set(Array.isArray(v.vus) ? v.vus.filter((x) => typeof x === "string") : []),
     echecs,
   };
@@ -351,7 +363,7 @@ function masque(): { nomChiffre: null; adresseChiffree: string } {
 
 /**
  * La copie réservée d'un message déjà inscrit : la ligne perd son texte et suit les règles des boîtes
- * réservées. Retirée pour une fiche créée, ou écartée par un effacement sans avoir été traitée : elle revient.
+ * réservées. Retirée pour une fiche créée ou comme rapport, ou écartée par un effacement sans avoir été traitée : elle revient.
  */
 async function passerEnReservee(
   ligne: {
@@ -366,10 +378,12 @@ async function passerEnReservee(
   const efface = async (): Promise<boolean> =>
     (await effacements([fromEmailHash])).has(fromEmailHash);
   const effaceAvant = await efface();
-  const parFiche = ligne.rangeMotif === ("fiche-creee" satisfies MotifRangement);
+  const retiree =
+    ligne.rangeMotif === ("fiche-creee" satisfies MotifRangement) ||
+    ligne.rangeMotif === ("rapport-automatique" satisfies MotifRangement);
   // Personne effacée, demande ouverte : visible dès CETTE écriture. Si la base coupe avant la suivante, la ligne
   // est déjà réservée et ne repasse plus ici : écartée, la demande resterait cachée.
-  const aRouvrir = effaceAvant && !ligne.traiteLe && (!ligne.rangeLe || parFiche);
+  const aRouvrir = effaceAvant && !ligne.traiteLe && (!ligne.rangeLe || retiree);
   await prisma.emailNonRange.update({
     where: { id: ligne.id },
     data: {
@@ -377,7 +391,7 @@ async function passerEnReservee(
       destinataire,
       objetChiffre: null,
       extraitChiffre: null,
-      ...(parFiche ? { rangeLe: null, rangeMotif: null } : {}),
+      ...(retiree ? { rangeLe: null, rangeMotif: null } : {}),
       ...(effaceAvant ? masque() : {}),
       ...(aRouvrir ? { ecarteLe: null } : {}),
     },
@@ -480,7 +494,9 @@ async function relireReception(p: Passage, etat: Etat, depuis: Date): Promise<Re
 
 async function releverDossier(p: Passage, dossier: Dossier): Promise<BilanDossier> {
   const { client, maintenant, essai } = p;
-  const etat = await lireEtat(dossier);
+  const lu = await lireEtat(dossier);
+  const aRelire = dossier === "spam" && lu.depuis !== null && lu.regle !== REGLE_SPAM;
+  const etat: Etat = aRelire ? { ...lu, depuis: null, vus: new Set() } : lu;
   const depuis = new Date(
     Math.max(DEBUT_REPRISE.getTime(), etat.depuis ? etat.depuis.getTime() - CHEVAUCHEMENT_MS : 0),
   );
@@ -716,6 +732,7 @@ async function releverDossier(p: Passage, dossier: Dossier): Promise<BilanDossie
     depuis: curseur.toISOString(),
     relectureApres: prochaine()?.toISOString() ?? null,
     vus: [...vus].filter(aGarder).slice(-VUS_MAX),
+    ...(dossier === "spam" ? { regle: REGLE_SPAM } : {}),
     echecs: Object.fromEntries(
       Object.entries(echecs).filter(([, { a }]) => Date.parse(a) >= oubliEchecs),
     ),
@@ -724,8 +741,14 @@ async function releverDossier(p: Passage, dossier: Dossier): Promise<BilanDossie
   const ecrit = await prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('emails-non-ranges'))`;
     if (JSON.stringify(await lireValeur(dossier, tx)) !== etat.lu) return false;
+    const avant = await chargerCompteRendu(tx);
     const compteRendu = {
-      ...ajouterExclusions(await chargerCompteRendu(tx), dossier, exclusParJour, maintenant),
+      ...ajouterExclusions(
+        aRelire ? oublierExclusions(avant, dossier) : avant,
+        dossier,
+        exclusParJour,
+        maintenant,
+      ),
       [dossier]: etatDossier,
     };
     await tx.setting.upsert({

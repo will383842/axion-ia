@@ -319,12 +319,12 @@ export function TrainerCompensationPanel({
                     ? `${r.commissionPct ?? 0} %`
                     : euros(r.tauxJourneeHtCents ?? r.tauxHoraireHtCents ?? r.forfaitHtCents ?? 0)}
                 </td>
-                <td>{r.effectiveFrom.toLocaleDateString("fr-FR")}</td>
+                <td>{r.effectiveFrom.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}</td>
                 <td>
                   {r.effectiveTo === null ? (
                     <span className="admin-muted">en vigueur</span>
                   ) : (
-                    r.effectiveTo.toLocaleDateString("fr-FR")
+                    r.effectiveTo.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })
                   )}
                 </td>
                 <td>

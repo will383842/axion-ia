@@ -30,6 +30,7 @@ import {
   estStatutEquipe,
   evaluerCompletude,
 } from "@/lib/equipe/donnees";
+import { formatJourIsoParis } from "@/lib/format-date-fr";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -211,7 +212,7 @@ export default async function CollaborateursPage({ params, searchParams }: PageP
                       version={m.updatedAt.toISOString()}
                     />
                   </td>
-                  <td>{m.publishedAt ? m.publishedAt.toISOString().slice(0, 10) : "—"}</td>
+                  <td>{m.publishedAt ? formatJourIsoParis(m.publishedAt) : "—"}</td>
                 </tr>
               );
             })}
@@ -255,7 +256,7 @@ async function lire(categorie: string | undefined, statut: string | undefined) {
   return lignes.map((l) => ({ ...l, similariteMax: similarites.get(l.id) ?? null }));
 }
 
-const JOUR = (d: Date) => d.toISOString().slice(0, 10);
+const JOUR = (d: Date) => formatJourIsoParis(d);
 
 async function lireInvitations(): Promise<LigneInvitation[]> {
   const lignes = await prisma.teamQuestionnaireInvite.findMany({

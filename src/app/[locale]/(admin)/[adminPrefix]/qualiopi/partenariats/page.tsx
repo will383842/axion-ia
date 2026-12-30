@@ -149,10 +149,12 @@ export default async function QualiopiPartenariatsPage({ params }: PageProps) {
                       {p.objet}
                     </div>
                   </td>
-                  <td className={cellCls}>{p.dateDebut.toLocaleDateString("fr-FR")}</td>
+                  <td className={cellCls}>
+                    {p.dateDebut.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}
+                  </td>
                   <td className={cellCls}>
                     {p.dateFin != null ? (
-                      p.dateFin.toLocaleDateString("fr-FR")
+                      p.dateFin.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })
                     ) : (
                       <span className="text-[color:var(--color-admin-fg-muted)]">En cours</span>
                     )}
@@ -174,7 +176,10 @@ export default async function QualiopiPartenariatsPage({ params }: PageProps) {
                         <div className="font-medium">{p.interlocuteurNom}</div>
                         {p.dernierEchangeAt != null && (
                           <div className="text-[color:var(--color-admin-fg-muted)]">
-                            échange du {p.dernierEchangeAt.toLocaleDateString("fr-FR")}
+                            échange du{" "}
+                            {p.dernierEchangeAt.toLocaleDateString("fr-FR", {
+                              timeZone: "Europe/Paris",
+                            })}
                           </div>
                         )}
                         {p.preuveUrl != null && p.preuveUrl.trim().length > 0 && (
