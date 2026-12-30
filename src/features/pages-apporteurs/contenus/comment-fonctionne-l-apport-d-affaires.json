@@ -352,6 +352,33 @@
           "La porte d'entrée est La Journée IA. Vous donnez envie de la découvrir, notre équipe l'explique et répond aux questions."
         ]
       }
+    },
+    {
+      "id": "officiel",
+      "intertitre": "Où se renseigner sur les deux démarches du parcours ?",
+      "accent": "démarches",
+      "fond": "sable",
+      "bloc": {
+        "type": "sites-officiels",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "sites": [
+          {
+            "nom": "Obtenir son SIREN",
+            "adresse": "https://entreprendre.service-public.gouv.fr/vosdroits/F32135",
+            "texte": "Le numéro demandé avant la signature, présenté par l'administration."
+          },
+          {
+            "nom": "Lire une facture",
+            "adresse": "https://entreprendre.service-public.gouv.fr/vosdroits/F31808",
+            "texte": "Les mentions attendues, y compris quand la facture est préparée pour vous."
+          }
+        ]
+      }
     }
   ],
   "vitrine": {
