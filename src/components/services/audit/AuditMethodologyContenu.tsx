@@ -39,7 +39,7 @@ export function AuditMethodologyContenu({ isFr }: { readonly isFr: boolean }): R
       icon: Users,
       title: isFr ? "On va sur le terrain" : "We go into the field",
       desc: isFr
-        ? "On rencontre les directions et les collaborateurs qui font tourner l'entreprise, chez vous ou en visio. On regarde comment ça se passe vraiment : gestes métier, irritants du quotidien, outils réellement utilisés. De quoi obtenir une photo fidèle et partagée, loin des slides."
+        ? "On rencontre les directions et les collaborateurs qui font tourner l'entreprise, dans vos locaux ou en visio. On regarde comment ça se passe vraiment : gestes métier, irritants du quotidien, outils réellement utilisés. De quoi obtenir une photo fidèle et partagée, loin des slides."
         : "We meet the managers and the people who run the company day to day, on site or by video. We watch how things really work: hands-on tasks, daily irritants, the tools actually used — for a faithful, shared picture, far from slideware.",
       deliverable: isFr ? "Cartographie des usages & frictions" : "Map of uses & friction points",
     },

@@ -1138,7 +1138,7 @@ export function FormationDetailPage({
         tone="sand"
         eyebrow="Partout en France"
         title="Cette formation,"
-        titleEm="près de chez vous"
+        titleEm="près de votre entreprise"
         description={
           modalitesLabel.toLowerCase().includes("distanciel")
             ? "Nous intervenons dans vos locaux, dans toute la France, ou à distance."

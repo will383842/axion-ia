@@ -61,7 +61,7 @@ export const HUB = {
     titre: { avant: "Deux façons de ", accent: "commencer", apres: " à gagner" },
     journee: {
       titre: "La Journée IA",
-      texte: "Audit et formation, chez vous.",
+      texte: "Audit et formation, sur place.",
       href: "/fr/journee-ia",
     },
     approfondi: { titre: "L’audit approfondi", texte: "Après un échange.", href: "#niveaux" },

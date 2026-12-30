@@ -25,7 +25,8 @@ import type { CalendlyAvailabilityDay } from "@/server/calendly/availability";
 
 import * as contenu from "../contenu-2027";
 import { CorpsAppel2027 } from "../Corps";
-import { CorpsConfirme2027, CorpsReserver2027 } from "../Ecrans";
+import { CorpsConfirme2027, CorpsReserver2027, CorpsReserverPrive2027 } from "../Ecrans";
+import { TYPES_RESERVABLES } from "@/server/calendly/types-reservables";
 import { creneauLisible2027, heureLisible } from "../composants";
 import { jsonLdAppel2027 } from "../jsonld-2027";
 import { metaAppel2027, metaConfirme2027, metaReserver2027 } from "../meta-2027";
@@ -361,6 +362,68 @@ describe("écran 2 : le formulaire respecte le contrat serveur", () => {
     const html = formulaire("rendez-vous", { questions: [q("q0", true), q("q1", false)] });
     expect(html).toContain('name="q0"');
     expect(html).not.toContain('name="q1"');
+  });
+
+  const question = (libelle: string, position: number, requise: boolean) => ({
+    libelle,
+    type: "string" as const,
+    position,
+    requise,
+    choix: [],
+    autreAutorise: false,
+    champ: `q${position}`,
+  });
+
+  it("public : « Votre site web » facultative est posée après l'entreprise, sans `required`", () => {
+    const html = formulaire("rendez-vous", {
+      questions: [question("Votre site web", 3, false)],
+    });
+    const saisieSite = html.match(/<input[^>]*name="q3"[^>]*>/)?.[0] ?? "";
+    expect(saisieSite).toContain('type="text"');
+    expect(saisieSite).toContain('inputMode="url"');
+    expect(saisieSite).toContain('autoComplete="url"');
+    expect(saisieSite).not.toContain("required");
+    expect(html.indexOf('name="q3"')).toBeGreaterThan(html.indexOf('name="entreprise"'));
+    expect(html.indexOf('name="q3"')).toBeLessThan(html.indexOf('name="email"'));
+    expect(texteDe(html)).toContain("Votre site web (facultatif)");
+    expect(texteDe(html)).not.toContain("(facultatif) (facultatif)");
+  });
+
+  it("public : le nom de l'entreprise de Calendly n'est jamais redemandé, obligatoire ou non", () => {
+    for (const requise of [true, false]) {
+      const html = formulaire("rendez-vous", {
+        questions: [question("Nom de l'entreprise", 0, requise)],
+      });
+      expect(html).not.toContain('name="q0"');
+      expect(html).toContain('name="entreprise"');
+    }
+  });
+
+  it("privé : toutes les questions sont posées, comme avant, sans champ fixe ni saisie d'adresse", () => {
+    const html = renderToStaticMarkup(
+      <>
+        {CorpsReserverPrive2027({
+          config: Object.values(TYPES_RESERVABLES).find((c) => c.route === "tour-france-ia")!,
+          debutIso: "2026-12-18T09:30:00.000Z",
+          creneau: creneauLisible2027(new Date("2026-12-18T09:30:00.000Z")),
+          replidUrl: "https://calendly.test/t",
+          questions: [
+            question("Nom de l'entreprise", 0, true),
+            question("Votre site web", 3, false),
+          ],
+          formats: ["visio"],
+          action,
+          locale: "fr",
+          champLocale: "locale",
+          champLeurre: CHAMP_LEURRE,
+          retourAuCalendrier: "/fr/appel",
+        })}
+      </>,
+    );
+    expect(html).toContain('name="q0"');
+    expect(html).toContain('name="q3"');
+    expect(html).not.toContain('name="entreprise"');
+    expect(html).not.toContain('inputMode="url"');
   });
 
   it("contrat : les champs rendus, remplis, passent le validateur serveur actuel (aucune action modifiée), porte et nouveaux champs portés", () => {

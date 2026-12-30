@@ -16,6 +16,7 @@
 
 "use server";
 
+import { dateFrPiece, debutAnneePiece } from "@/lib/dates-pieces";
 import { FACTURE_HORS_ESSAI } from "@/server/qualiopi/essai/perimetre";
 import { z } from "zod";
 import type { Prisma } from "../../../../prisma/generated/client";
@@ -89,7 +90,6 @@ import { htLigneCents, isRegimeTva, type RegimeTva } from "@/server/qualiopi/leg
 /** Formatage monétaire des centimes (relance : montants lus par le client). */
 const eur = (cents: number): string =>
   new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(cents / 100);
-const dateFr = (d: Date): string => d.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" });
 
 const ActiviteSchema = z.enum(["formation", "un_a_un", "audit", "implementation", "site_web"]);
 
@@ -1310,6 +1310,7 @@ export async function envoyerRelanceAction(
       montantTvaCents: true,
       montantTtcCents: true,
       echeanceAt: true,
+      emiseAt: true,
       destinataire: true,
       destinataireNom: true,
       clientId: true,
@@ -1458,7 +1459,10 @@ export async function envoyerRelanceAction(
       // RESTE DÛ NET — jamais le TTC total : un client ayant versé son acompte
       // recevait sinon une relance au montant plein.
       montantDu: `${eur(resteDuCents)} TTC`,
-      dateEcheance: facture.echeanceAt !== null ? dateFr(facture.echeanceAt) : "non renseignée",
+      dateEcheance:
+        facture.echeanceAt !== null
+          ? dateFrPiece(facture.echeanceAt, facture.emiseAt ?? facture.echeanceAt)
+          : "non renseignée",
       joursRetard,
       ton: tonPalier(relance.palier),
       soldePartiel: aDejaVerse,
@@ -1709,8 +1713,8 @@ export async function exporterFecAction(
   const parsed = ExporterFecSchema.safeParse(rawInput);
   if (!parsed.success) return { error: "Année invalide." };
   const annee = parsed.data.annee;
-  const debut = new Date(Date.UTC(annee, 0, 1));
-  const fin = new Date(Date.UTC(annee + 1, 0, 1));
+  const debut = debutAnneePiece(annee);
+  const fin = debutAnneePiece(annee + 1);
 
   const [factures, paiements] = await Promise.all([
     prisma.factureFormation.findMany({

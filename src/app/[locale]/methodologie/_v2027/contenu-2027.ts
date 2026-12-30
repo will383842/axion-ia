@@ -54,7 +54,7 @@ export const LIEN_JOURNEE = { href: "/fr/journee-ia", libelle: "Voir la Journée
 export const TEMPS = [
   {
     nom: "La Journée IA",
-    appui: "Audit le matin, formation l’après-midi, chez vous.",
+    appui: "Audit le matin, formation l’après-midi, sur place.",
     detail:
       "Un spécialiste de l’équipe Axion-IA.com vient dans vos locaux, partout en France. Le soir, vous savez déjà où vous gagnez : vos priorités sont classées.",
     livre: "Vos priorités classées",

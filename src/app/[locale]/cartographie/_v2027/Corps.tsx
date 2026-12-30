@@ -137,7 +137,7 @@ export function CorpsCartographie2027() {
       </Section>
 
       <FinNuit2027
-        titre={{ avant: "Une cartographie, ", accent: "chez vous" }}
+        titre={{ avant: "Une cartographie, ", accent: "dans votre entreprise" }}
         depuis="cartographie"
         ligne={LIGNE_FINALE_2027}
       />

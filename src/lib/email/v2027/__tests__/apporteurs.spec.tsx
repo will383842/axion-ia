@@ -62,11 +62,11 @@ describe("apporteurs : la famille est en service", () => {
 });
 
 describe("apporteurs : partition et sûreté", () => {
-  it("la famille compte 88 noms d'envoi", () => {
+  it("la famille compte 89 noms d'envoi", () => {
     // 75 + les 10 e-mails apporteurs de la règle « appel réel » (A1 à A10b, lot S3, classés par motif),
     // + `apporteur-examen-appel-non-retenu` (nom propre de l'examen d'appel « non retenu », sans repli).
     // + `apporteur-prime-validee` (prime de challenge validée, éteint).
-    expect(NOMS.length).toBe(88);
+    expect(NOMS.length).toBe(89);
   });
 
   it("chaque message est estampillé « apporteurs » et ne porte que LinkedIn comme réseau", () => {
