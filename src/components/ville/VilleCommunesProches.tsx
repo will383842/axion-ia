@@ -42,6 +42,9 @@ interface VilleCommunesProchesProps {
 /** Nombre de communes proches affichées (cap supérieur — JSON-LD ItemList Google). */
 const MAX_NEARBY = 12;
 
+/** Au-delà, une commune n'est plus « proche » (REFONTE-476) : elle n'est pas affichée ; aucune en deçà = aucun bloc. */
+export const DISTANCE_MAX_COMMUNES_KM = 60;
+
 /**
  * Construit le JSON-LD ItemList Google/AEO listant les communes proches.
  * Format Schema.org standard : position 1-N + url + name (anti-spam).
@@ -81,11 +84,12 @@ export async function VilleCommunesProches(props: VilleCommunesProchesProps) {
   }
 
   // 1) Idéal : tenter la même région (maillage SEO cohérent), trier par distance.
-  // 2) Fallback automatique du helper : pas de filtre région → scan global.
+  // 2) Sinon : sans filtre de région. Dans les deux cas, 60 km au plus.
   const pageIndexee = VILLES_INDEXEES.has(ville.slug);
   let nearby = getNearbyVilles(ville.geo, MAX_NEARBY, {
     excludeSlug: ville.slug,
     sameRegion: ville.region,
+    maxKm: DISTANCE_MAX_COMMUNES_KM,
     // S6-1 — une page INDEXÉE ne mène qu'à des pages indexées (`villes-indexees.ts`).
     // `indexableOnly` (« a un copy ») est vrai pour les 2 157 communes depuis
     // le 18/11/2026 : il ne protège plus des pages noindex. Les pages noindex
@@ -98,6 +102,7 @@ export async function VilleCommunesProches(props: VilleCommunesProchesProps) {
     // même si en région limitrophe) — toujours indexées seulement.
     nearby = getNearbyVilles(ville.geo, MAX_NEARBY, {
       excludeSlug: ville.slug,
+      maxKm: DISTANCE_MAX_COMMUNES_KM,
       indexableOnly: true,
       indexeesSeulement: pageIndexee,
     });
