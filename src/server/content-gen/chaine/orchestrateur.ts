@@ -739,7 +739,7 @@ function sectionDePorte(section: string): Correction["section"] {
 
 /** Début qui renvoie à la phrase d'avant : mot de reprise, ou participe (« Vendues au prix… »). */
 const REPRISE =
-  /^[«"“(\s]*(?:(?:ils?|elles?|cela|ça|ceci|ces?|cet|cette|celui-ci|celle-ci|ceux-ci|celles-ci)(?![\p{L}])|c['’]|\p{L}+(?:ées?|és|us?|ues?|is|ies?) (?:à|au|aux|en|par|sans|avec)(?![\p{L}]))/iu;
+  /^[«"“(\s]*(?:(?:ils?|elles?|cela|ça|ceci|ces?|cet|cette|celui-ci|celle-ci|ceux-ci|celles-ci)(?![\p{L}])|(?:mais|or|donc|ainsi|pourtant|cependant|toutefois|ensuite|puis|enfin|en revanche|par exemple|de plus)(?![\p{L}])|c['’]|\p{L}+(?:ées?|és|us?|ues?|is|ies?) (?:à|au|aux|en|par|sans|avec)(?![\p{L}]))/iu;
 
 /** Première suite de phrases entières et consécutives de `min` à `max` caractères, sans reprise. */
 function suiteDePhrases(
