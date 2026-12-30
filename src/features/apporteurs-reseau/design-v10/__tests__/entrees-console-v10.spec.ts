@@ -29,12 +29,14 @@ describe("entreesApporteursV10 : ce que la barre reçoit", () => {
     process.env.APPORTEUR_PILOTAGE_CONSOLE_ENABLED = "true";
     expect(entreesApporteursV10()?.pilotage).toBe(true);
   });
-  it("retours est faux en dur, et « 1 » n'allume rien", () => {
+  it("retours suit son interrupteur, et « 1 » n'allume rien ailleurs", () => {
     process.env.APPORTEUR_CONSOLE_V10_ENABLED = "true";
     process.env.APPORTEUR_PILOTAGE_CONSOLE_ENABLED = "1";
     process.env.APPORTEUR_RETOURS_ENABLED = "true";
     process.env.APPORTEUR_CHALLENGES_CONSOLE_ENABLED = "1";
-    expect(entreesApporteursV10()).toEqual({ pilotage: false, retours: false, challenges: false });
+    expect(entreesApporteursV10()).toEqual({ pilotage: false, retours: true, challenges: false });
+    process.env.APPORTEUR_RETOURS_ENABLED = "1";
+    expect(entreesApporteursV10()?.retours).toBe(false);
   });
   it("challenges allumés : l'entrée apparaît", () => {
     process.env.APPORTEUR_CONSOLE_V10_ENABLED = "true";

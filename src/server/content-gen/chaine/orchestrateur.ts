@@ -38,9 +38,12 @@ import {
 } from "./contrat-porte";
 import {
   CompteurCout,
+  PLAFOND_ROLE_USD,
+  avertissementDepassement,
   MAX_REECRITURES,
   MAX_REECRITURES_FORME,
   PLAFOND_COUT_ARTICLE_USD,
+  PLAFOND_COUT_CONTENU_USD,
   estLotDeForme,
   PlafondAtteintError,
   peutSeReecrire,
@@ -337,6 +340,8 @@ export interface PortsChaine {
    * avertissements restent actifs. Voie API seulement. Note : `liensInternesMin` n'est pas branché.
    */
   readonly seoCorrection?: boolean;
+  /** Dépense déjà enregistrée pour ce contenu, par rôle (reprise) : retrouve un plafond franchi avant. */
+  readonly depensesAnterieures?: () => Promise<Partial<Record<RoleChaine, number>>>;
 }
 
 /** Ce qu'une reprise relit après l'écriture : l'article édité et, s'il existe, le verdict de la porte. */
@@ -485,6 +490,11 @@ async function redeposerSecours(
  * strictement identique est confondu : deux phrases au même problème restent deux doutes.
  */
 function cleDeRelecture(c: Correction & { readonly phrase?: string | undefined }): string {
+  // Budget : un seul doute par rôle (ou pour le contenu), même si le montant a bougé d'un passage
+  // à l'autre.
+  const budget =
+    c.probleme === "budget_depasse" ? /(rôle \S+|contenu) à /.exec(c.attendu)?.[1] : undefined;
+  if (budget !== undefined) return JSON.stringify([c.probleme, budget]);
   const phrase = c.phrase ?? c.verification?.affirmation;
   const adresse = c.verification?.url ?? (c.probleme.startsWith("lien_") ? c.attendu : "");
   return JSON.stringify([c.section, c.probleme, phrase ?? c.attendu, adresse]);
@@ -935,7 +945,11 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
     etat = e;
     await journal(e, detail);
   };
-  const journal = (e: EtatContenu, detail?: string, defauts?: ReadonlyArray<DefautVerificateur>) =>
+  const ecrireJournal = (
+    e: EtatContenu,
+    detail?: string,
+    defauts?: ReadonlyArray<DefautVerificateur>,
+  ) =>
     ecrire(() =>
       ports.journaliser({
         contenuId: besoin.contenuId,
@@ -946,6 +960,27 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         ...(defauts !== undefined ? { defauts } : {}),
       }),
     );
+  /** Plafonds franchis déjà signalés : un doute (relecture humaine) et une ligne de journal chacun. */
+  const budgetSignale = new Set<string>();
+  const signalerBudget = async (message: string): Promise<void> => {
+    if (budgetSignale.has(message)) return;
+    budgetSignale.add(message);
+    noter(avertissements, doute("budget_depasse", message), "orchestrateur", true, {
+      motif: message,
+    });
+    await ecrireJournal(etat, `avertissement : ${message}`);
+  };
+  const signalerDepassements = async (): Promise<void> => {
+    for (const message of compteur.avertissements) await signalerBudget(message);
+  };
+  const journal = async (
+    e: EtatContenu,
+    detail?: string,
+    defauts?: ReadonlyArray<DefautVerificateur>,
+  ): Promise<void> => {
+    await signalerDepassements();
+    await ecrireJournal(e, detail, defauts);
+  };
   const refuser = (
     role: LigneRefusChaine["role"],
     code: CodeRefus,
@@ -1041,6 +1076,32 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       else if (FOND_DE_DEMANDEUR.has(c)) FOND_DE_DEMANDEUR.add(existant);
     }
   };
+
+  // Reprise : un plafond franchi à un passage précédent impose toujours la relecture humaine.
+  if (ports.depensesAnterieures !== undefined) {
+    try {
+      const depenses = await ports.depensesAnterieures();
+      let cumul = 0;
+      for (const [role, usd] of Object.entries(depenses) as Array<[RoleChaine, number]>) {
+        if (role === "alt") continue;
+        cumul += usd;
+        if (usd > PLAFOND_ROLE_USD[role] + 1e-9) {
+          await signalerBudget(avertissementDepassement(role, usd));
+        }
+      }
+      if (cumul > PLAFOND_COUT_CONTENU_USD + 1e-9) {
+        await signalerBudget(
+          `Budget dépassé aux passages précédents : contenu à ${cumul.toFixed(2)} $ pour un plafond de ${PLAFOND_COUT_CONTENU_USD} $`,
+        );
+      }
+    } catch (e) {
+      if (estAnnulationJob(e)) throw e;
+      // Registre illisible : un dépassement passé resterait invisible. L'article continue, une personne relit.
+      await signalerBudget(
+        "Dépenses des passages précédents illisibles : relecture humaine par prudence",
+      );
+    }
+  }
 
   // LOT 7 : exemples récents du secteur, lus UNE fois par contenu. Port absent, sujet sans secteur
   // ou lecture en échec : aucun exemple, la génération continue comme avant.
@@ -1384,7 +1445,13 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       aCorriger = [];
       reecritures = reprise.reecritures;
       // La vérification n'est pas rejouée : les avis mémorisés avec l'article reviennent.
-      avertissements.push(...(reprise.avis ?? []));
+      // Un dépassement déjà signalé depuis le registre n'est pas ajouté une seconde fois.
+      const connus = new Set(avertissements.map(cleDeRelecture));
+      avertissements.push(
+        ...(reprise.avis ?? []).filter(
+          (a) => a.probleme !== "budget_depasse" || !connus.has(cleDeRelecture(a)),
+        ),
+      );
       nuancesDe.set(article, [...(reprise.avis ?? [])]);
       if (reprise.autreMotif) fondNonCorrige = true;
       auPorte = true;
@@ -2035,6 +2102,8 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
 
       // R4 — point de reprise : l'article édité est payé, il survit à un report ou une panne.
       if (ports.memoriserArticle !== undefined) {
+        // Un dépassement de l'éditeur doit survivre à une coupure : noté avant la mémorisation.
+        await signalerDepassements();
         const avis = avertissements.filter(aMemoriser);
         const autreMotif = fondNonCorrige || phrasesRetirees || formeAuPlafond;
         await ecrire(() =>
@@ -2547,7 +2616,7 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
   let seoSignalees: CorrectionARelire[] = [];
   let seoJournalises = new Set<string>();
 
-  const journal = (e: EtatContenu, detail?: string) =>
+  const ecrireJournal = (e: EtatContenu, detail?: string) =>
     ecrire(() =>
       ports.journaliser({
         contenuId: d.contenuId,
@@ -2557,6 +2626,21 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
         ...(detail !== undefined ? { detail } : {}),
       }),
     );
+  /** Plafonds franchis déjà signalés : un doute (relecture humaine) et une ligne de journal chacun. */
+  const budgetSignale = new Set<string>();
+  const signalerBudget = async (message: string): Promise<void> => {
+    if (budgetSignale.has(message)) return;
+    budgetSignale.add(message);
+    noter(signalees, doute("budget_depasse", message), "orchestrateur", true, { motif: message });
+    await ecrireJournal(etat, `avertissement : ${message}`);
+  };
+  const signalerDepassements = async (): Promise<void> => {
+    for (const message of compteur.avertissements) await signalerBudget(message);
+  };
+  const journal = async (e: EtatContenu, detail?: string): Promise<void> => {
+    await signalerDepassements();
+    await ecrireJournal(e, detail);
+  };
   const aller = async (e: EtatContenu, detail?: string) => {
     const role = ROLE_DE_ETAT[e];
     if (role !== undefined) {

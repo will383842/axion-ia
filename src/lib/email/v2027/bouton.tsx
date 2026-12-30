@@ -1,5 +1,6 @@
 /**
- * Bouton d'action du châssis 2027 (lot E0) : pastille orange brique, 52 px de haut, blanc dessus.
+ * Bouton d'action du châssis 2027 (lot E0) : aplat orange brique, 52 px de haut, blanc dessus ; aligné à gauche,
+ * pleine largeur au téléphone (`css.ts`).
  *
  * Outlook Windows (moteur Word) ignore `border-radius` et le `padding` d'un lien : il reçoit un
  * `v:roundrect` (VML) dans un commentaire conditionnel `[if mso]`, et les autres clients le lien HTML
@@ -40,7 +41,7 @@ export function Bouton({
     <table role="presentation" width="100%" cellPadding={0} cellSpacing={0} border={0}>
       <tbody>
         <tr>
-          <td align="center">
+          <td align="left">
             <span dangerouslySetInnerHTML={{ __html: vml }} />
             <span dangerouslySetInnerHTML={{ __html: "<!--[if !mso]><!-->" }} />
             <a
@@ -48,9 +49,8 @@ export function Bouton({
               href={href}
               target="_blank"
               style={{
-                display: "block",
-                maxWidth: "300px",
-                margin: "0 auto",
+                display: "inline-block",
+                maxWidth: "100%",
                 boxSizing: "border-box",
                 minHeight: `${HAUTEUR_BOUTON}px`,
                 backgroundColor: COULEURS.brique,

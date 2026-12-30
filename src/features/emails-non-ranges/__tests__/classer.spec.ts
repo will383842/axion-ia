@@ -43,6 +43,9 @@ describe("catégories : première règle vraie", () => {
     [{ toAddress: "handicap@axion-ia.fr" }, null],
     [{ toAddress: "accessibilite@axion-ia.com" }, null],
     [{}, { "Delivered-To": "dpo@axion-ia.com" }],
+    [{}, { "X-Forwarded-To": "dpo@axion-ia.com" }],
+    [{}, { "List-Id": "Dpo &lt;dpo.axion-ia.com&gt;" }],
+    [{}, { Received: ["by x; Mon", "from a by b for &lt;handicap@axion-ia.com&gt;; Mon"] }],
   ])("dpo et handicap passent avant tout, sans objet ni extrait (%o)", (plus, entetes) => {
     const r = tri({ subject: "Ma candidature", ...plus }, entetes ?? {});
     expect(r).toMatchObject({ garde: { categorie: "dpo-handicap", objet: null, extrait: null } });
@@ -50,6 +53,32 @@ describe("catégories : première règle vraie", () => {
       /^(dpo|handicap|accessibilite)@axion-ia\.(com|fr)$/,
     );
   });
+
+  it.each([
+    { Received: "from a (envelope-from <dpo@axion-ia.com>) by b for <contact@axion-ia.com>; Mon" },
+    { From: "dpo@axion-ia.com", "Reply-To": "dpo@axion-ia.com" },
+    { "List-Id": "<dpo.axion-ia.com.exemple-fictif.fr>" },
+    { Received: "from a by b for <dpo@axion-ia.com.exemple-fictif.fr>; Mon" },
+  ])("une boîte réservée citée ailleurs que comme destinataire ne compte pas (%o)", (e) => {
+    expect(categoriser(m(), normaliserEntetes(e)).categorie).toBe("autre");
+  });
+
+  it.each(["ne-pas-repondre@exemple-fictif.fr", "contact@axion-ia.com", "pas une adresse"])(
+    "adressé à dpo@ : gardé sans texte, même envoyé par « %s »",
+    (fromAddress) => {
+      const plus = { fromAddress, subject: "Code 482913" };
+      for (const r of [
+        tri({ ...plus, toAddress: "dpo@axion-ia.com" }, null),
+        tri(plus, { "Delivered-To": "dpo@axion-ia.com", "Auto-Submitted": "auto-generated" }),
+      ]) {
+        expect(r).toMatchObject({
+          garde: { categorie: "dpo-handicap", objet: null, extrait: null },
+        });
+        expect((r as { garde: { adresse: string } }).garde.adresse).toMatch(/^[^\s@]+@[^\s@]+$/);
+      }
+      expect(tri(plus)).toHaveProperty("exclu");
+    },
+  );
 
   it("une adresse qui imite dpo@ n'en est pas une", () => {
     expect(categoriser(m({ toAddress: "dpo@axion-ia.com.exemple.fr" }), null).categorie).toBe(

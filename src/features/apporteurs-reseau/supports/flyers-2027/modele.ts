@@ -5,7 +5,36 @@
  * Aucun texte du flyer ne dit que le QR rattache un prospect à la personne.
  */
 
+export interface ChampTexte {
+  /** Départ et ligne de base (mm, depuis le coin de la page avec fond perdu). */
+  readonly x: number;
+  readonly base: number;
+  readonly corpsPt: number;
+  readonly graisse: 700 | 800;
+  readonly lettrageEm: number;
+  /** Largeur permise (mm) : au-delà, le corps est réduit. */
+  readonly largeur: number;
+}
+
+/** La page d'un document et la place de ses champs (mm). */
+export interface Gabarit {
+  /** Page fabriquée, fond perdu compris. */
+  readonly page: { readonly largeur: number; readonly hauteur: number; readonly fondPerdu: number };
+  /** Les deux faces, dans l'ordre du PDF. Leur nom est celui du fond. */
+  readonly faces: readonly [FaceFlyer, FaceFlyer];
+  /** La face qui porte le nom, le téléphone et le QR. */
+  readonly faceChamps: FaceFlyer;
+  /** La zone redessinée autour des champs : un calque de la page entière ajoutait une page au PDF. */
+  readonly zone: { readonly x: number; readonly y: number; readonly l: number; readonly h: number };
+  readonly champs: {
+    readonly nom: ChampTexte;
+    readonly telephone: ChampTexte;
+    readonly qr: { readonly x: number; readonly haut: number; readonly cote: number };
+  };
+}
+
 export interface Flyer2027 {
+  readonly gabarit: Gabarit;
   readonly cle: string;
   readonly titre: string;
   readonly phrase: string;
@@ -13,32 +42,93 @@ export interface Flyer2027 {
   readonly montrePrix: boolean;
 }
 
+/** La page fabriquée : A4 et 3 mm de fond perdu sur chaque côté (mm). */
+export const PAGE_FLYER = { largeur: 216, hauteur: 303, fondPerdu: 3 } as const;
+
+/**
+ * Cotes du verso (mm, depuis le coin de la page avec fond perdu), mesurées sur la livraison acceptée le 29/12 : les
+ * flyers ont le même bas de page (fond brique, texte blanc). `base` est la ligne de base du texte.
+ */
+export const CHAMPS = {
+  /** `largeur` (mm) : à droite commence « Visez ce code avec votre téléphone ». */
+  nom: { x: 16, base: 252.3, corpsPt: 14, graisse: 700, lettrageEm: 0, largeur: 115 },
+  telephone: { x: 16, base: 262.55, corpsPt: 27, graisse: 800, lettrageEm: -0.01, largeur: 115 },
+  qr: { x: 171, haut: 237, cote: 27 },
+} as const satisfies Gabarit["champs"];
+
+const A4: Gabarit = {
+  page: PAGE_FLYER,
+  faces: ["recto", "verso"],
+  faceChamps: "verso",
+  zone: { x: 12, y: 234, l: 190, h: 34 },
+  champs: CHAMPS,
+};
+
+/** Le dos « Toutes nos formations » : la liste tient toute la page, le bas est 7 mm plus bas. */
+const A4_FORMATIONS: Gabarit = {
+  ...A4,
+  zone: { x: 12, y: 241, l: 190, h: 34 },
+  champs: {
+    nom: { ...CHAMPS.nom, base: 259.3 },
+    telephone: { ...CHAMPS.telephone, base: 269.55 },
+    qr: { ...CHAMPS.qr, haut: 244 },
+  },
+};
+
+/** Le dépliant : une A4 pliée en deux. À l'extérieur, le dos est la moitié gauche, la couverture la droite. */
+const A4_PLIE: Gabarit = {
+  page: { largeur: 303, hauteur: 216, fondPerdu: 3 },
+  faces: ["exterieur", "interieur"],
+  faceChamps: "exterieur",
+  zone: { x: 12, y: 108, l: 132, h: 34 },
+  champs: {
+    nom: { ...CHAMPS.nom, x: 15, base: 125.2, largeur: 82 },
+    telephone: { ...CHAMPS.telephone, x: 15, base: 136.5, largeur: 82 },
+    qr: { x: 106, haut: 111, cote: 30 },
+  },
+};
+
 export const FLYERS_2027: readonly Flyer2027[] = [
   {
     cle: "journee-ia",
+    gabarit: A4,
     titre: "La Journée IA",
     phrase: "Pour présenter la Journée IA.",
     montrePrix: true,
   },
   {
     cle: "formations",
+    gabarit: A4_FORMATIONS,
     titre: "Formations IA en entreprise",
     phrase: "Pour une équipe à former sur son travail de tous les jours.",
     montrePrix: false,
   },
   {
     cle: "automatisations",
+    gabarit: A4,
     titre: "Automatisations",
     phrase: "Pour une entreprise aux tâches répétitives, service par service.",
     montrePrix: false,
   },
   {
     cle: "global",
+    gabarit: A4,
     titre: "Toutes nos offres",
     phrase: "Pour quelqu’un qui ne sait pas par où commencer.",
     montrePrix: true,
   },
 ];
+
+/**
+ * Le dépliant n'est pas dans le mur des fiches : il se prend dans « Mon kit à imprimer ». Il imprime des prix.
+ */
+export const DEPLIANT: Flyer2027 = {
+  cle: "depliant",
+  gabarit: A4_PLIE,
+  titre: "Le dépliant",
+  phrase: "Pour une première rencontre.",
+  montrePrix: true,
+};
 
 /** `avecPrix` : le réglage des flyers à prix est allumé. */
 export const flyersVisibles = (avecPrix: boolean): readonly Flyer2027[] =>
@@ -51,24 +141,10 @@ export const flyerVisible = (cle: string, avecPrix: boolean): Flyer2027 | null =
 /** « bureau » : A4 exact ; « imprimeur » : fond perdu compris. */
 export type SortieFlyer = "bureau" | "imprimeur";
 
-export type FaceFlyer = "recto" | "verso";
+export type FaceFlyer = "recto" | "verso" | "exterieur" | "interieur";
 export const APERCUS_PUBLICS = "/images/apporteurs/flyers-2027";
 /** Sous la racine de l'application : les fonds des PDF et les aperçus des flyers à prix, jamais servis seuls. */
 export const DOSSIER_PRIVE = "private/flyers-2027";
-
-/** La page fabriquée : A4 et 3 mm de fond perdu sur chaque côté (mm). */
-export const PAGE_FLYER = { largeur: 216, hauteur: 303, fondPerdu: 3 } as const;
-
-/**
- * Cotes du verso (mm, depuis le coin de la page avec fond perdu), mesurées sur la livraison acceptée le 29/12 : les
- * quatre flyers ont le même bas de page (fond brique, texte blanc). `base` est la ligne de base du texte.
- */
-export const CHAMPS = {
-  /** `largeur` (mm) : à droite commence « Visez ce code avec votre téléphone ». */
-  nom: { x: 16, base: 252.3, corpsPt: 14, graisse: 700, lettrageEm: 0, largeur: 115 },
-  telephone: { x: 16, base: 262.55, corpsPt: 27, graisse: 800, lettrageEm: -0.01, largeur: 115 },
-  qr: { x: 171, haut: 237, cote: 27 },
-} as const;
 
 /** « 06 12 34 56 78 » même pour un numéro saisi en +33 ; un numéro étranger reste tel quel. Vide : `null`. */
 export function telephoneFlyer(brut: string | null | undefined): string | null {

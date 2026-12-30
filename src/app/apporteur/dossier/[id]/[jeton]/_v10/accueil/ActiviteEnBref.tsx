@@ -30,7 +30,7 @@ export function ActiviteEnBref({
   const courbe = versesParMois !== null && versesParMois.some((v) => v > 0);
   return (
     <div data-activite="" className="grid gap-3">
-      <h2 className="font-extrabold">{T.activiteTitre}</h2>
+      <h2 className="font-extrabold max-[599px]:sr-only">{T.activiteTitre}</h2>
       <div className="sb-tete-bas">
         <div className="min-w-0">
           {chiffre.genre === "aucun" || chiffre.genre === "gele" ? (
@@ -56,11 +56,12 @@ export function ActiviteEnBref({
         ) : (
           <p>{chiffre.quand}</p>
         )}
+        {/* Au téléphone, la courbe couperait le montant en deux lignes : elle reste sur « Mon activité ». */}
         {courbe ? (
           <div
             role="img"
             aria-label={T.activitePeriode}
-            className="w-32 shrink-0 [--color-chart-1:var(--color-pep-safran)]"
+            className="w-32 shrink-0 [--color-chart-1:var(--color-pep-safran)] max-[479px]:hidden"
           >
             <Sparkline id="accueil-versements" valeurs={versesParMois} />
           </div>

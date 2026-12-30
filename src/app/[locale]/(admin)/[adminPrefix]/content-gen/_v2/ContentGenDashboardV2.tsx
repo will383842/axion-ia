@@ -540,7 +540,7 @@ export async function ContentGenDashboardV2({ adminPrefix }: Props): Promise<Rea
               <Link href={`${base}/settings/quality-loop`}>Boucle qualité</Link>
             </li>
             <li>
-              <Link href={`${base}/settings/kill-switch`}>Kill switch</Link>
+              <Link href={`${base}/settings/kill-switch`}>Arrêt d&apos;urgence</Link>
             </li>
             <li>
               <Link href={`${base}/settings`}>Tous les réglages</Link>

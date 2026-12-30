@@ -12,12 +12,19 @@ const PHRASES: ReadonlyArray<readonly [string, string]> = [
   ["mois", "Reporté : budget du mois atteint, nouvel essai demain"],
 ];
 
+/** Réponse brute d'un fournisseur d'IA : surcharge, quota de débit, erreur serveur ou réseau. */
+const PANNE_FOURNISSEUR =
+  /overloaded_error|rate_limit_error|"type"\s*:\s*"error"|^\s*(?:429|5\d\d)\b|fetch failed|ECONNREFUSED|ECONNRESET|ETIMEDOUT/i;
+
 export function estReportAffiche(message: string | null | undefined): boolean {
   return message?.startsWith(PREFIXE_REPORT_BUDGET) === true;
 }
 
 export function motifAffichable(message: string | null | undefined, statut: string): string | null {
   if (!message) return null;
+  if (statut === "failed" && PANNE_FOURNISSEUR.test(message)) {
+    return `Le fournisseur d'IA n'a pas répondu (panne ou surcharge). L'article n'est pas écrit ; « Rejouer » le relance. Détail technique : ${message.slice(0, 200)}`;
+  }
   if (!estReportAffiche(message)) return message;
   if (statut !== "queued") return null;
   const reste = message.slice(PREFIXE_REPORT_BUDGET.length);

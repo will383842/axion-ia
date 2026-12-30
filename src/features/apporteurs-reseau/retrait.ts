@@ -510,6 +510,8 @@ export const GABARITS_ARGENT: ReadonlySet<string> = new Set([
   "apporteur-releve",
   "apporteur-releve-mensuel",
   "apporteur-virement-fait",
+  // La prime validée : de l'argent, et parfois une facture à envoyer.
+  "apporteur-prime-validee",
   // Changement de compte bancaire (plan §6.1) : un apporteur retiré du réseau les reçoit encore (c'est SON argent).
   "apporteur-compte-a-confirmer",
   "apporteur-compte-demande-bloquee",

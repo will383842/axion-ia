@@ -379,6 +379,9 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   //    écrire sur cette facture, lue à la source UNIQUE (`getOrganismeIdentite`, lecture seule), comme
   //    l'autofacture ci-dessus. Rien d'autre n'en est importé. Nommé seul.
   "src/components/admin/apporteurs/commissions/BlocFacturesRecues.tsx",
+  // E-mail « prime validée » (éteint) : la même identité à écrire sur la facture de la personne, même source
+  //    (`getOrganismeIdentite`, lecture seule). Rien d'autre n'en est importé. Nommé seul.
+  "src/features/apporteurs-reseau/prime-validee-annonce.ts",
   // Encaissement rejeté (3-G3, PR #5184) — avant un versement, les encaissements de la facture client sont
   //    relus avec les règles du domaine (`dateDeSolde`, `ttcCents`, modules PURS), pour ne pas en écrire de
   //    secondes. Rien n'y est écrit. Nommé seul.

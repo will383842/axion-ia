@@ -117,8 +117,31 @@ header.h-14[class*="bg-mocha"] > :last-child {
     0 12px 24px -10px color-mix(in srgb, var(--color-mocha) 16%, transparent),
     0 28px 48px -26px color-mix(in srgb, var(--color-mocha) 22%, transparent);
 }
+/* Fraunces ne sert qu'au mot d'accent : les titres des pièces partagées avec l'espace actuel passent en Manrope. */
+[data-cadre-v10] main .font-serif:not(em) {
+  font-family: var(--font-sans);
+  font-variation-settings: "wght" 800;
+}
+/* Le premier bloc d'une page commence à la même hauteur sur chaque écran. */
+[data-cadre-v10] main#contenu > :first-child,
+[data-cadre-v10] main#contenu > [data-accueil-v10] > :first-child {
+  margin-top: 0;
+}
+/* Tous les boutons du nouvel espace sont des pilules, y compris ceux des pièces partagées avec l'espace actuel. */
+[data-cadre-v10]
+  main
+  :is(a, button):is(
+    .bg-terracotta,
+    .bg-terracotta-deep,
+    .border-terracotta,
+    .border-terracotta-deep
+  ) {
+  border-radius: var(--radius-full, 9999px);
+}
 /* Les boutons pleins brique des vues : en dégradé. Désactivés ou survolés, ils gardent le fond uni de leurs classes. */
-[data-cadre-v10] main :is(a, button).bg-terracotta:not(:disabled, :hover) {
+[data-cadre-v10]
+  main
+  :is(a, button):is(.bg-terracotta, .bg-terracotta-deep):not(:disabled, :hover, [aria-current]) {
   background-image: linear-gradient(
     135deg,
     var(--color-terracotta-deep),
@@ -343,6 +366,14 @@ header.h-14[class*="bg-mocha"] > :last-child {
   background: var(--color-mocha);
   color: var(--color-mocha-fg);
 }
+/* « Mon kit à imprimer » : le bandeau porte son titre quand son onglet est ouvert. */
+[data-cadre-v10] [data-titre-kit],
+[data-cadre-v10] [data-onglets]:has([data-onglet="imprimer"] :target) [data-titre-supports] {
+  display: none;
+}
+[data-cadre-v10] [data-onglets]:has([data-onglet="imprimer"] :target) [data-titre-kit] {
+  display: inline;
+}
 [data-cadre-v10] .sb-mur {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -373,12 +404,25 @@ header.h-14[class*="bg-mocha"] > :last-child {
   box-shadow: var(--sb-ombre);
 }
 
+/* Accueil au petit téléphone : le montant, sa date et « Déclarer » tiennent sans défiler. */
+@media (max-width: 399px) {
+  [data-cadre-v10] [data-activite] .sb-tete-bas {
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    justify-content: space-between;
+  }
+  [data-cadre-v10] [data-activite] .sb-montant[data-taille="geant"] {
+    font-size: 8.4vw;
+  }
+}
+
 /* Le bloc de tête. */
 [data-cadre-v10] .sb-titre-page {
   font-size: var(--sb-page);
   line-height: 1.08;
   letter-spacing: -0.035em;
 }
+[data-cadre-v10] .sb-bloc h1 em[data-accent],
 [data-cadre-v10] .sb-tete h1 em[data-accent],
 [data-cadre-v10] .sb-tete h2 em[data-accent] {
   font-family: var(--font-fraunces-accent), var(--font-serif);
@@ -652,6 +696,43 @@ header.h-14[class*="bg-mocha"] > :last-child {
   }
   [data-cadre-v10] .sb-decor-carnet {
     width: 5.5rem;
+  }
+}
+/* Le dessin d'un bandeau de tête : à droite, le texte s'arrête avant lui. */
+[data-cadre-v10] .sb-decor-bandeau {
+  width: 5.5rem;
+  right: 1rem;
+  bottom: 0.75rem;
+}
+[data-cadre-v10] .sb-bloc:has(> .sb-decor-bandeau) {
+  padding-right: 7.5rem;
+}
+@media (min-width: 900px) {
+  [data-cadre-v10] .sb-decor-bandeau {
+    width: 8rem;
+    right: 1.5rem;
+  }
+  [data-cadre-v10] .sb-bloc:has(> .sb-decor-bandeau) {
+    padding-right: 11rem;
+  }
+}
+/* Un bandeau d'une seule ligne laisse sa hauteur au dessin : il n'est jamais coupé. */
+@media (min-width: 380px) {
+  [data-cadre-v10] .sb-bloc:has(> .sb-decor-bandeau) {
+    min-height: 6.5rem;
+  }
+}
+@media (min-width: 900px) {
+  [data-cadre-v10] .sb-bloc:has(> .sb-decor-bandeau) {
+    min-height: 9rem;
+  }
+}
+@media (max-width: 379px) {
+  [data-cadre-v10] .sb-decor-bandeau {
+    display: none;
+  }
+  [data-cadre-v10] .sb-bloc:has(> .sb-decor-bandeau) {
+    padding-right: 1rem;
   }
 }
 @media (max-width: 239px) {
@@ -1015,6 +1096,10 @@ header.h-14[class*="bg-mocha"] > :last-child {
   font-weight: 700;
   line-height: 1.1;
 }
+/* L'anneau des jours restants : safran sur une carte sombre. */
+[data-cadre-v10] :is([data-fond="terracotta"], [data-fond="encre"]) .sb-jours {
+  border-color: var(--color-pep-safran);
+}
 [data-cadre-v10] .sb-jours b {
   font-size: 1.75rem;
   font-weight: 800;
@@ -1066,6 +1151,41 @@ header.h-14[class*="bg-mocha"] > :last-child {
   transform: rotate(-135deg);
 }
 
+/* Les autres replis sans dessin à eux : le même signe, à la place du triangle du navigateur. */
+[data-cadre-v10]
+  main
+  details
+  > summary:not(.list-none):not([data-vue-b] *):not(:has(svg, [aria-hidden])) {
+  list-style: none;
+}
+[data-cadre-v10]
+  main
+  details
+  > summary:not(.list-none):not([data-vue-b] *):not(
+    :has(svg, [aria-hidden])
+  )::-webkit-details-marker {
+  display: none;
+}
+[data-cadre-v10]
+  main
+  details
+  > summary:not(.list-none):not([data-vue-b] *):not(:has(svg, [aria-hidden]))::after {
+  content: "";
+  display: inline-block;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-left: 0.75rem;
+  border-right: 3px solid currentcolor;
+  border-bottom: 3px solid currentcolor;
+  transform: translateY(-0.2rem) rotate(45deg);
+}
+[data-cadre-v10]
+  main
+  details[open]
+  > summary:not(.list-none):not([data-vue-b] *):not(:has(svg, [aria-hidden]))::after {
+  transform: translateY(0.1rem) rotate(-135deg);
+}
+
 /* Le chemin d'une vente : les stations se rangent selon la place ; pointillé safran = des entreprises. */
 [data-cadre-v10] .sb-chemin {
   display: grid;
@@ -1091,6 +1211,15 @@ header.h-14[class*="bg-mocha"] > :last-child {
   display: inline-flex;
   min-width: 48px;
   min-height: 48px;
+}
+/* « Ma page web » : le titre de la page est en tête du bloc, l'état se lit dessous, plus petit. */
+[data-cadre-v10] [data-etat-page] .sb-titre-page {
+  font-size: var(--sb-carte);
+}
+/* « Aide » : sans JavaScript, la page revient avec le repli fermé ; la confirmation ou l'erreur reste lisible. */
+[data-cadre-v10] #question:has([role="status"], [role="alert"])::details-content {
+  content-visibility: visible;
+  display: block;
 }
 
 /*

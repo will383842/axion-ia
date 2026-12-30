@@ -9,6 +9,7 @@
 
 import type { NextAuthConfig } from "next-auth";
 
+import { heuresSessionMax } from "./lib/duree-session-admin";
 import { regexConsole, segmentConsole } from "./lib/prefixe-admin";
 
 // Lit ADMIN_URL_PREFIX depuis l'env au moment du module load (Edge runtime
@@ -18,6 +19,12 @@ import { regexConsole, segmentConsole } from "./lib/prefixe-admin";
 // nécessaire — comportement attendu pour une URL de fingerprint admin.
 // Production sans variable : segment sentinelle (aucune page ne l'écoute).
 const adminUrlPrefix = segmentConsole();
+
+/**
+ * Durée du cookie : 30 jours d'inactivité, ou `ADMIN_SESSION_MAX_HEURES`. La
+ * durée maximale depuis la connexion est contrôlée dans `auth-jeton-admin.ts`.
+ */
+const dureeSessionSecondes = (heuresSessionMax() ?? 30 * 24) * 60 * 60;
 
 export const authConfig = {
   pages: {
@@ -33,7 +40,7 @@ export const authConfig = {
   },
   session: {
     strategy: "jwt",
-    maxAge: 30 * 24 * 60 * 60, // 30 jours
+    maxAge: dureeSessionSecondes,
     updateAge: 24 * 60 * 60, // refresh JWT toutes les 24h
   },
   callbacks: {
@@ -78,36 +85,11 @@ export const authConfig = {
       const isServerAction =
         !!headers.get("next-action") || acceptHeader.includes("text/x-component");
 
-      // Page login accessible meme deconnecte
-      if (isOnAuthPage) {
-        if (isLoggedIn) {
-          const target = new URL(`/fr/${adminSegment}`, nextUrl).toString();
-          // User deja connecte → renvoie vers le dashboard FR
-          if (isServerAction) {
-            return new Response(null, {
-              status: 303,
-              headers: { "x-action-redirect": target },
-            });
-          }
-          if (isRscPrefetch) {
-            return new Response(null, {
-              status: 200,
-              headers: { "content-type": "text/x-component" },
-            });
-          }
-          return Response.redirect(target);
-        }
-        return true;
-      }
-
-      // Toute autre page admin (incluant /2fa/setup, /, sub-routes) exige login
-      if (!isLoggedIn) {
-        const target = new URL(`/fr/${adminSegment}/login`, nextUrl).toString();
+      // Redirection qui respecte les Server Actions et les préchargements RSC.
+      const rediriger = (chemin: string) => {
+        const target = new URL(chemin, nextUrl).toString();
         if (isServerAction) {
-          return new Response(null, {
-            status: 303,
-            headers: { "x-action-redirect": target },
-          });
+          return new Response(null, { status: 303, headers: { "x-action-redirect": target } });
         }
         if (isRscPrefetch) {
           return new Response(null, {
@@ -116,7 +98,24 @@ export const authConfig = {
           });
         }
         return Response.redirect(target);
+      };
+
+      // Page login toujours laissée passer : c'est la page qui renvoie une session
+      // VALIDE vers le tableau de bord. Ici le jeton n'est pas relu en base : un
+      // jeton révoqué y tournerait en boucle entre les deux pages.
+      if (isOnAuthPage) return true;
+
+      // Double authentification obligatoire : ailleurs, seul l'écran d'activation répond.
+      if (
+        process.env["ADMIN_2FA_OBLIGATOIRE"] === "true" &&
+        (auth?.user as { activation2FARequise?: boolean } | undefined)?.activation2FARequise
+      ) {
+        const activation = `/fr/${adminSegment}/2fa/setup`;
+        return nextUrl.pathname === activation ? true : rediriger(activation);
       }
+
+      // Toute autre page admin (incluant /2fa/setup, /, sub-routes) exige login
+      if (!isLoggedIn) return rediriger(`/fr/${adminSegment}/login`);
       return true;
     },
     /**
@@ -127,7 +126,10 @@ export const authConfig = {
       if (user) {
         token.id = user.id;
         token.role = (user as { role?: string }).role;
+        token["connecteLe"] = Date.now();
       }
+      // Posée ici aussi : le proxy réécrit le cookie, la date y reste.
+      if (token.id && typeof token["connecteLe"] !== "number") token["connecteLe"] = Date.now();
       return token;
     },
     /**
@@ -137,6 +139,10 @@ export const authConfig = {
       if (session.user && token) {
         session.user.id = token.id as string;
         (session.user as { role?: string }).role = token.role as string;
+        (session.user as { activation2FARequise?: boolean }).activation2FARequise =
+          token["activation2FARequise"] === true;
+        (session.user as { versionSession?: number }).versionSession =
+          typeof token["versionSession"] === "number" ? token["versionSession"] : 0;
       }
       return session;
     },
