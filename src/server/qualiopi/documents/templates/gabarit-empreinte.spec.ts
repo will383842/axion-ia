@@ -115,11 +115,13 @@ const EMPREINTES: Readonly<
     // « Organisme de formation » ; v6 archivée (`archives/devis.v6.tsx`, sha 7177c2a2…).
     // v8 — 30/12/2026 : nouveau dessin (charte v2), « l'organisme » remplacé par la raison sociale ;
     // v7 archivée (`archives/devis.v7.tsx`).
+    // v9 — 30/12/2026 : dessin accepté (charte v3, REFONTE-481), contenu inchangé ; v8 archivée
+    // (`archives/devis.v8.tsx`).
     // Empreinte relevée sans changer la version (REFONTE-467) : le total de ligne passe par
     // `htLigneCents`, comme les totaux. La v8 n'est pas encore en service (branche non
     // fusionnée) : aucune pièce signée ou émise ne la porte.
-    sha: "08e953a569e2b2665db94f49b750428e376152eb43fe2e113d86a7ae28deac7d",
-    version: 8,
+    sha: "dd5e58478332cdd48f1427322ce88f6c29354d0c95021e74a07f3f4f5319bd0e",
+    version: 9,
   },
   convention: {
     // v9 — 25/11/2026 : § 3, paragraphe de la garantie de remboursement de la Journée IA
@@ -194,11 +196,12 @@ const EMPREINTES: Readonly<
     // montants et mentions inchangés ; facture ET avoir) ; v1 archivée (`archives/facture.v1.tsx`).
     // v3 — 29/12/2026 : même formule de tête, facture ET avoir ; v2 archivée.
     // v4 — 30/12/2026 : nouveau dessin (charte v2), facture ET avoir ; v3 archivée.
+    // v5 — 30/12/2026 : dessin accepté (charte v3, REFONTE-481), facture ET avoir ; v4 archivée.
     // Empreinte relevée sans changer la version (REFONTE-467) : le total de ligne passe par
     // `htLigneCents`, comme les totaux. La v4 n'est pas encore en service (branche non
     // fusionnée) : aucune pièce signée ou émise ne la porte.
-    sha: "00809df170524415c06e550087fe5a10cbf7372b3256f7218289570e88561a1c",
-    version: 4,
+    sha: "a5b1c48d6fc6e858299125ecf408df77bfc7ffd85efaadc8edaf9803c9b96231",
+    version: 5,
   },
 };
 
@@ -380,6 +383,9 @@ const EMPREINTES_ARCHIVES: Readonly<Record<string, string>> = {
   // toutes lettres dans le fichier).
   "devis.v7.tsx": "2bb59b2cebf0b78cb14f4313a162d64949aff08391203da99bcc7324efa97635",
   "facture.v3.tsx": "5f7d4c10e5dd981bb0faed2e673221540bca9a43ce49d2ebfe70f683e70eb129",
+  // 30/12/2026 (REFONTE-481) : copies conformes des gabarits v8 / v4 d'avant la charte v3.
+  "devis.v8.tsx": "09c674a8e1fcb984c0522657ef205dc4f86f1050af80ff39a893de6b62b018ce",
+  "facture.v4.tsx": "0d93db319ec64a7ca875b2fcfbc2aff64ca2a3cb5aa8df386e8133b976a806c9",
   // 18/11/2026 : copie conforme du gabarit courant d'avant la refonte charte 2027.
   "facture.v1.tsx": "457cd2272ed81f208e85388ba401a138dbb48a6b8454a817facdee3b91fc8d39",
   // 18/11/2026 : copies conformes des gabarits courants d'avant la refonte charte 2027 (seule
@@ -564,8 +570,8 @@ describe("⛔ le module de style charte/v1 est gelé", () => {
 });
 
 /**
- * 🔑 Ce dont dépend le DESSIN des devis v8 et des factures v4 (avec `charte/v2`, partagée avec des
- * familles non encore émises). Changer une de ces sources peut changer une pièce DÉJÀ ÉMISE à sa
+ * 🔑 Ce dont dépend le DESSIN des devis v8 et v9 et des factures v4 et v5 (`charte/v2` pour les
+ * archives, `charte/v3` pour les pièces courantes). Changer une de ces sources peut changer une pièce DÉJÀ ÉMISE à sa
  * régénération, ou l'exemplaire d'un devis signé. Un fichier AJOUTÉ à `charte/v2` ne rougit pas.
  */
 const EMPREINTES_DESSIN_V8: Readonly<Record<string, string>> = {
@@ -587,9 +593,20 @@ const EMPREINTES_DESSIN_V8: Readonly<Record<string, string>> = {
     "e520a52a9430a3225a788cb30c15d0b896c9ce193599a69ca8b302c8a9693b17",
   "src/server/qualiopi/documents/charte/v2/index.ts":
     "d0db4d9b6b492ec19d73087a106bdfa7f66fdc1e63d39cc8164140d7689050eb",
+  // 30/12/2026 (REFONTE-481) : dessin des devis v9 et factures v5 (charte v3).
+  "src/server/qualiopi/documents/charte/v3/bandeau.tsx":
+    "e4491b98c85c9d330d4ccaead80bcba024d15d639823791616ff211cf52ef883",
+  "src/server/qualiopi/documents/charte/v3/composants.tsx":
+    "cc1a49acc75f7c2d1344e2011c62f641c5e498cf77926656d14bb35b3f6d628a",
+  "src/server/qualiopi/documents/charte/v3/couleurs.ts":
+    "cbd514c124919b81929f170f95267a9269830c3e53c1c246324f48c94c3f401f",
+  "src/server/qualiopi/documents/charte/v3/typo.ts":
+    "771ff6bc8f631474a2b744c8f50c2b3fe4b5314707449268fbbc4ffc9e328c30",
+  "src/server/qualiopi/documents/charte/v3/index.ts":
+    "bf65c4f6d6d3de64119c0e6eed2e0aeb56f22ff935ea741d23990ca0bec21b29",
 };
 
-describe("⛔ le dessin des devis v8 et des factures v4 ne change pas sans qu'on tranche", () => {
+describe("⛔ le dessin des devis (v8, v9) et factures (v4, v5) ne change pas sans qu'on tranche", () => {
   const mesure = (chemin: string): string =>
     createHash("sha256")
       .update(texteMesurable(readFileSync(join(process.cwd(), chemin), "utf8")), "utf8")
@@ -605,7 +622,7 @@ describe("⛔ le dessin des devis v8 et des factures v4 ne change pas sans qu'on
         "  · Si le rendu de ces pièces est INCHANGÉ (ajout d'un composant ou d'une propriété " +
         "facultative pour une autre famille, renommage, commentaire) : vérifiez-le en comparant le " +
         "PDF avant et après, puis reportez l'empreinte ci-dessus, sans changer de version.\n" +
-        "  · Sinon : n'écrasez pas le rendu. Archivez le devis v8 et la facture v4 avec leur dessin " +
+        "  · Sinon : n'écrasez pas le rendu. Archivez la version courante avec son dessin " +
         "actuel (copie des dépendances comprise), puis montez les versions dans `GABARIT_VERSIONS`.",
     ).toEqual([]);
   });
