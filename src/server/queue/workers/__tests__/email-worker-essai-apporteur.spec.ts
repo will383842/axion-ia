@@ -121,6 +121,24 @@ describe("essai des e-mails apporteurs au départ du worker", () => {
     },
   );
 
+  it.each([
+    ["apporteur-contrat-signe", ["au plus tard le 10 du mois", "60 jours", "Camille"]],
+    [
+      "apporteur-presentation-recue-rendez-vous",
+      ["Société Exemple", "jusqu'au 4 décembre 2026", "Camille"],
+    ],
+    ["apporteur-releve", ["600 €", "ESSAI-0001", "10 novembre 2026", "Camille"]],
+    ["apporteur-virement-fait", ["600 €", "ESSAI-0001", "10 novembre 2026", "Camille"]],
+  ] as const)("%s : aucun champ vide", async (gabarit, attendus) => {
+    const e = await envoyer(gabarit, chargeEssai(gabarit));
+    const texte = e.text.replace(/\s+/g, " ");
+    for (const a of attendus) expect(texte).toContain(a);
+    // Les phrases de repli d'un champ absent, et les restes d'une valeur manquante.
+    expect(texte).not.toMatch(
+      /undefined|null|NaN|indiquée en pièce jointe|présentation de l'entreprise/,
+    );
+  });
+
   it("témoin : sans la marque, l'e-mail garde son objet et son lien d'opposition", async () => {
     const { essaiApporteur: _marque, ...charge } = chargeEssai("apporteur-virement-fait");
     const e = await envoyer("apporteur-virement-fait", charge);

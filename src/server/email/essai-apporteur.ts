@@ -14,7 +14,7 @@ import type { EmailJobName } from "@/server/queue/types";
 export const ESSAIS_APPORTEUR = [
   { gabarit: "candidature-commercial-confirmee", libelle: "Candidature reçue" },
   { gabarit: "apporteur-contrat-signe", libelle: "Contrat signé" },
-  { gabarit: "apporteur-presentation-recue", libelle: "Entreprise réservée" },
+  { gabarit: "apporteur-presentation-recue-rendez-vous", libelle: "Entreprise réservée" },
   { gabarit: "apporteur-releve", libelle: "Commission facturée" },
   { gabarit: "apporteur-virement-fait", libelle: "Virement fait" },
 ] as const satisfies ReadonlyArray<{ gabarit: EmailJobName; libelle: string }>;
@@ -55,21 +55,22 @@ export function chargeEssai(gabarit: GabaritEssaiApporteur): Record<string, unkn
       return { ...commun, submissionId: "essai" };
     case "apporteur-contrat-signe":
       return { ...commun, dossierUrl: ACCUEIL_ESSAI, regleRendezVous: true, auDix: true };
-    case "apporteur-presentation-recue":
+    case "apporteur-presentation-recue-rendez-vous":
+      return { ...commun, entreprise: "Société Exemple", dateFinReservation: "4 décembre 2026" };
+    // Les dates se suivent : facture en octobre, virement au 10 du mois suivant (`auDix`).
+    case "apporteur-releve":
       return {
         ...commun,
-        entreprise: "Société Exemple",
-        datePresentation: "lundi 5 octobre",
-        personnePresentee: "Claire Exemple",
+        montant: euros(60_000),
+        numeroAutofacture: "ESSAI-0001",
+        echeance: "10 novembre 2026",
       };
-    case "apporteur-releve":
-      return { ...commun, montant: euros(60_000), numeroAutofacture: "ESSAI-0001" };
     case "apporteur-virement-fait":
       return {
         ...commun,
         montant: euros(60_000),
         numeros: "n° ESSAI-0001",
-        dateVirement: "7 octobre",
+        dateVirement: "10 novembre 2026",
       };
   }
 }
