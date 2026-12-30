@@ -402,6 +402,73 @@ describe("inviter un collègue", () => {
     expect(d.envois).toHaveLength(3);
   });
 
+  describe("un domaine ajouté par une invitation ne devient pas connu tout seul", () => {
+    const chez = (domaine: string) => `p-${randomUUID()}@${domaine}`;
+    const DOMAINE = "nouveau.invalid";
+
+    it("inviter, retirer, réinviter le même domaine : signalé de nouveau", async () => {
+      const r = await connecte(await fiche());
+      const un = await inviterCollegue(r.jeton, saisie({ email: chez(DOMAINE) }));
+      expect(un).toMatchObject({ ok: true, autreDomaine: true });
+      if (!un.ok) return;
+      await retirerCollegue(r.jeton, { membreId: un.membreId });
+      expect(
+        await inviterCollegue(r.jeton, saisie({ prenom: "Bo", email: chez(DOMAINE) })),
+      ).toMatchObject({ ok: true, autreDomaine: true });
+    });
+
+    it("jamais connecté : signalé ; connecté, le domaine est connu", async () => {
+      const r = await connecte(await fiche());
+      const email = chez(DOMAINE);
+      await inviterCollegue(r.jeton, saisie({ email }));
+      const lien = dernierLien();
+      expect(
+        await inviterCollegue(r.jeton, saisie({ prenom: "Bo", email: chez(DOMAINE) })),
+      ).toMatchObject({ autreDomaine: true });
+      await entrer(lien);
+      expect(
+        await inviterCollegue(r.jeton, saisie({ prenom: "Cy", email: chez(DOMAINE) })),
+      ).toMatchObject({ autreDomaine: false });
+    });
+
+    it("renvoyer l'invitation redonne l'avertissement", async () => {
+      const f = await fiche();
+      const r = await connecte(f);
+      const un = await inviterCollegue(r.jeton, saisie({ email: chez(DOMAINE) }));
+      if (!un.ok) throw new Error("invitation refusée");
+      await prisma.espaceClientLien.updateMany({
+        where: { membreId: un.membreId },
+        data: { creeLe: new Date(Date.now() - 2 * JOUR_MS) },
+      });
+      expect(await renvoyerInvitation(r.jeton, { membreId: un.membreId })).toMatchObject({
+        ok: true,
+        autreDomaine: true,
+      });
+      const memeFin = await inviterCollegue(
+        r.jeton,
+        saisie({ prenom: "Bo", email: chez(r.email.split("@")[1]!) }),
+      );
+      if (!memeFin.ok) throw new Error("invitation refusée");
+      await prisma.espaceClientLien.updateMany({
+        where: { membreId: memeFin.membreId },
+        data: { creeLe: new Date(Date.now() - 2 * JOUR_MS) },
+      });
+      expect(await renvoyerInvitation(r.jeton, { membreId: memeFin.membreId })).toMatchObject({
+        autreDomaine: false,
+      });
+    });
+
+    it("une adresse saisie par la console compte, même jamais connectée", async () => {
+      const f = await fiche();
+      const r = await connecte(f);
+      await membre(f, "lecteur", chez(DOMAINE));
+      expect(await inviterCollegue(r.jeton, saisie({ email: chez(DOMAINE) }))).toMatchObject({
+        ok: true,
+        autreDomaine: false,
+      });
+    });
+  });
+
   it.each([
     [{ prenom: "" }, "prenom"],
     [{ prenom: "a".repeat(81) }, "prenom"],
@@ -747,7 +814,7 @@ describe("C7 : renvoyer une invitation", () => {
     await vieillir();
     d.envois.length = 0;
     const rendus = await auMemeInstant(f, [renvoyer, renvoyer]);
-    expect(rendus).toContainEqual({ ok: true, membreId: m.id });
+    expect(rendus).toContainEqual({ ok: true, membreId: m.id, autreDomaine: false });
     expect(rendus).toContainEqual({ ok: false, refus: "deja_envoye" });
     expect(d.envois.map((e) => e.a)).toEqual([m.email]);
     await vieillir();

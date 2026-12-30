@@ -182,19 +182,58 @@ export async function renvoyerLien(e: Geste): Promise<({ readonly ok: true } & R
 // ── L'adresse ────────────────────────────────────────────────────────────────
 
 /**
- * Aucune adresse de la fiche ne finit comme celle-ci. La console et le Responsable qui invite s'en
- * préviennent, sans refuser. Une messagerie grand public est commune à tout le monde : la partager ne
- * rassure pas.
+ * Les adresses qu'un Responsable a ajoutées en invitant, et que rien d'autre ne confirme : ni invitation de
+ * la console, ni membre actif déjà entré. Elles ne rendent pas leur domaine connu.
+ */
+async function empreintesNonConfirmees(tx: Tx, clientId: string): Promise<ReadonlySet<string>> {
+  const membres = await tx.espaceClientMembre.findMany({
+    where: { clientId },
+    select: { emailHash: true, invitePar: true, retireLe: true, derniereConnexionLe: true },
+  });
+  const invitants = membres.flatMap((m) => (m.invitePar === null ? [] : [m.invitePar]));
+  const desMembres = await tx.espaceClientMembre.findMany({
+    where: { id: { in: invitants } },
+    select: { id: true },
+  });
+  const parUnMembre = new Set(desMembres.map((m) => m.id));
+  const parResponsable = (m: (typeof membres)[number]) =>
+    m.invitePar !== null && parUnMembre.has(m.invitePar);
+  const confirmees = new Set(
+    membres
+      .filter((m) => !parResponsable(m) || (m.retireLe === null && m.derniereConnexionLe !== null))
+      .map((m) => m.emailHash),
+  );
+  return new Set(membres.filter((m) => !confirmees.has(m.emailHash)).map((m) => m.emailHash));
+}
+
+/**
+ * Aucune adresse SÛRE de la fiche (console, Calendly confirmé, `contactEmail`, membre actif déjà entré) ne
+ * finit comme celle-ci. La console et le Responsable qui invite s'en préviennent, sans refuser. Une
+ * messagerie grand public est commune à tout le monde : la partager ne rassure pas.
  */
 export async function adresseDunAutreDomaine(
   tx: Tx,
   clientId: string,
   adresse: string,
 ): Promise<boolean> {
-  const connues = await tx.clientContactAdresse.findMany({
+  const adresses = await tx.clientContactAdresse.findMany({
     where: { contact: { clientId }, effaceLe: null },
-    select: { email: true },
+    select: {
+      email: true,
+      emailHash: true,
+      confirmeeParCalendly: true,
+      contact: { select: { origine: true, creeParId: true } },
+    },
   });
+  const douteuses = await empreintesNonConfirmees(tx, clientId);
+  // Une fiche de personne née d'une invitation : « saisie », sans auteur de la console.
+  const connues = adresses.filter(
+    (a) =>
+      a.confirmeeParCalendly ||
+      a.contact.origine !== "saisie" ||
+      a.contact.creeParId !== null ||
+      !douteuses.has(a.emailHash),
+  );
   const fiche = await tx.client.findUnique({
     where: { id: clientId },
     select: { contactEmail: true },

@@ -225,6 +225,13 @@ describe("ce que chaque route transmet, et l'adresse de retour", () => {
     expect(vers(await poster(renvoyer))).toBe(`${COMPTE}?etat=deja_envoye`);
   });
 
+  it("renvoyer vers une adresse d'un autre domaine : le retour le redit", async () => {
+    d.renvoyer.mockResolvedValue({ ok: true, membreId: INVITEE, autreDomaine: true });
+    expect(vers(await poster(renvoyer, { membreId: INVITEE }))).toBe(
+      `${COMPTE}?etat=invitation_envoyee&qui=${INVITEE}&domaine=autre`,
+    );
+  });
+
   it("retirer un collègue garde ma session ; me retirer ôte mon cookie", async () => {
     const autre = await poster(retirer, { membreId: COLLEGUE });
     expect(vers(autre)).toBe(`${COMPTE}?etat=acces_retire`);
@@ -439,7 +446,7 @@ describe("ce qu'un geste a donné", () => {
 
   it("autre domaine : un avertissement, avec la confirmation et seulement avec elle", async () => {
     const etat = "invitation_envoyee";
-    const alerte = "n’a pas la même fin que celles de votre entreprise";
+    const alerte = "Cette adresse ne permet pas de reconnaître votre entreprise.";
     expect(texte(await html({ etat, qui: INVITEE, domaine: "autre" }))).toContain(alerte);
     expect(texte(await html({ etat, qui: INVITEE }))).not.toContain(alerte);
     expect(texte(await html({ etat, qui: COLLEGUE, domaine: "autre" }))).not.toContain(alerte);

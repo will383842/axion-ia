@@ -386,10 +386,7 @@ export function Compte({
         <Bandeau ton="ok" titre={titreConfirmation(confirmation)} />
       ) : null}
       {responsable && confirmation?.autreDomaine ? (
-        <Bandeau
-          ton="neu"
-          titre="Cette adresse n’a pas la même fin que celles de votre entreprise."
-        >
+        <Bandeau ton="neu" titre="Cette adresse ne permet pas de reconnaître votre entreprise.">
           <p>Vérifiez que c’est la bonne personne. Sinon, annulez son invitation.</p>
         </Bandeau>
       ) : null}

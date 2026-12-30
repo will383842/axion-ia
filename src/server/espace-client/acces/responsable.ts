@@ -296,7 +296,9 @@ function exigerIdentifiant(membreId: unknown): string {
 export async function renvoyerInvitation(
   jeton: unknown,
   e: { readonly membreId: unknown },
-): Promise<{ readonly ok: true; readonly membreId: string } | Refuse> {
+): Promise<
+  { readonly ok: true; readonly membreId: string; readonly autreDomaine: boolean } | Refuse
+> {
   const fait = await sousSaResponsabilite(jeton, "renvoyer", async (tx, { clientId, acteur }) => {
     const membreId = exigerIdentifiant(e.membreId);
     const vise = await tx.espaceClientMembre.findFirst({
@@ -310,9 +312,11 @@ export async function renvoyerInvitation(
       throw cree.refus === "lien_recent" ? new GesteRefuse("deja_envoye") : neutre(cree.refus);
     }
     await exigerQuota(tx, clientId);
-    return cree;
+    return { ...cree, autreDomaine: await adresseDunAutreDomaine(tx, clientId, cree.adresse) };
   });
-  return fait.ok ? envoyer(fait) : fait;
+  if (!fait.ok) return fait;
+  const envoi = await envoyer(fait);
+  return envoi.ok ? { ...envoi, autreDomaine: fait.autreDomaine } : envoi;
 }
 
 /** Partir n'est permis que si un AUTRE Responsable, capable d'entrer, est déjà venu. */
