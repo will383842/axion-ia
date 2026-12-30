@@ -88,3 +88,53 @@ describe("validité d'un devis : jusqu'à la fin du jour imprimé, heure de Pari
     }
   });
 });
+
+describe("validité d'un devis : le jour retenu est le jour imprimé", () => {
+  const jourUtc = (d: Date) => d.toISOString().slice(0, 10);
+  const jourParis = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: "Europe/Paris" });
+
+  it("date enregistrée tard le soir en UTC : la limite suit le jour imprimé", () => {
+    const d = new Date("2026-07-14T22:30:00.000Z"); // imprimé le 14, déjà le 15 à Paris
+    expect(limiteValiditeDevis(d).toISOString()).toBe("2026-07-14T22:00:00.000Z");
+  });
+
+  // Heure par heure autour de chaque date : été, hiver, les deux changements d'heure.
+  for (const [saison, debut] of [
+    ["été", "2026-07-13"],
+    ["hiver", "2026-12-13"],
+    ["passage à l'heure d'été", "2026-03-27"],
+    ["retour à l'heure d'hiver", "2026-10-23"],
+  ] as const) {
+    it(`« échu selon le seuil » équivaut à « hors validité », ${saison}`, () => {
+      const t0 = Date.parse(`${debut}T00:00:00.000Z`);
+      const HEURE = 3_600_000;
+      const enregistrees = [];
+      // Cinq jours, aux heures UTC où le jour de Paris et le jour UTC se séparent, et à midi.
+      for (let jour = 0; jour < 5; jour++) {
+        for (const h of [0, 12, 21, 22, 23]) {
+          const t = t0 + (jour * 24 + h) * HEURE;
+          enregistrees.push(new Date(t), new Date(t + HEURE - 1));
+        }
+      }
+      const ecarts: string[] = [];
+      let comparaisons = 0;
+      for (let h = -24; h < 7 * 24; h++) {
+        for (const decalage of [0, HEURE - 1]) {
+          const maintenant = new Date(t0 + h * HEURE + decalage);
+          const seuil = seuilExpirationDevis(maintenant);
+          for (const d of enregistrees) {
+            comparaisons++;
+            const echu = d < seuil;
+            const horsValidite = !devisDansSaValidite(d, maintenant);
+            const attendu = jourParis(maintenant) > jourUtc(d);
+            if (echu !== horsValidite || echu !== attendu) {
+              ecarts.push(`${d.toISOString()} / ${maintenant.toISOString()}`);
+            }
+          }
+        }
+      }
+      expect(comparaisons).toBe(8 * 24 * 2 * 5 * 5 * 2);
+      expect(ecarts.slice(0, 5)).toEqual([]);
+    });
+  }
+});

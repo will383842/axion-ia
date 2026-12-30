@@ -54,7 +54,6 @@ import { preparerEnvoiFactureEmail } from "@/server/qualiopi/financements/factur
 
 const eur = (cents: number): string =>
   new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(cents / 100);
-const dateFr = (d: Date): string => d.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" });
 
 const MSG_RENVOI_DEJA_GARE =
   "Un e-mail de ce devis attend dans « E-mails à valider » ou est en cours d'envoi. S'il est encore à valider, approuvez-le ou refusez-le ; s'il est en cours d'envoi, patientez quelques minutes puis rechargez la page ; si rien ne change au bout d'une heure, voyez la page « E-mails envoyés » de la console. Rien n'a été renvoyé.";
@@ -307,7 +306,8 @@ export async function envoyerDevisEmailAction(
         numero: devis.numero,
         montantTotalHtCents: devis.montantTotalHtCents,
         montantLabel: `${eur(devis.montantTotalHtCents)} HT`,
-        dateValiditeLabel: dateFr(devis.dateValidite),
+        // Même jour que le PDF, qui formate en UTC.
+        dateValiditeLabel: devis.dateValidite.toLocaleDateString("fr-FR", { timeZone: "UTC" }),
         // Formules figées dans la pièce déjà envoyée : l'e-mail décrit le PDF joint.
         formules: formulesDepuisMetadata(pieceEnvoyee?.metadata),
         // Même si les formules figées sont illisibles : un devis à formules n'annonce jamais de montant.
