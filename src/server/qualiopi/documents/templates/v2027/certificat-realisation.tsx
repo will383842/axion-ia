@@ -15,7 +15,7 @@
 
 import React from "react";
 import { Document } from "@react-pdf/renderer";
-import { PageCharte, Carte, LigneChamp } from "./page-2027";
+import { PageCharte, Carte, LigneChamp, lignesEnPlus, niveauAir } from "./page-2027";
 import {
   BlocDuree,
   BlocVerification,
@@ -23,6 +23,7 @@ import {
   CarteSignatureCachet,
   DeuxColonnes,
 } from "./blocs-formation";
+import { SEGMENT_ESSAI } from "@/server/qualiopi/essai/numerotation";
 import { LEGAL_MENTIONS, formatHeuresCentiemes } from "@/server/qualiopi/legal/legal-mentions";
 import { heuresMinutesFr } from "@/server/qualiopi/evaluations/heures-suivies";
 import {
@@ -71,6 +72,27 @@ export function CertificatRealisationPdf2027({
       : "";
   const phraseModele = `${sujet} atteste que ${prenomNom}${entrepriseSalarie} a suivi l'action « ${data.intituleAction} », dont la nature, les dates et la durée réalisée figurent ci-dessous.`;
 
+  // Aération choisie sur la longueur des textes : la pièce garde son nombre de pages (REFONTE-480).
+  // Une valeur longue dans les colonnes les empile : la hauteur de deux cartes s'ajoute.
+  const empile = [data.entreprise.raisonSociale, data.entreprise.adresse, prenomNom].some(
+    (v) => (v ?? "").length > 40,
+  );
+  const enPlus =
+    (empile ? 6 : 0) +
+    (data.numero.includes(SEGMENT_ESSAI) ? 10 : 0) +
+    lignesEnPlus([
+      prenomNom,
+      data.entreprise.raisonSociale,
+      data.entreprise.adresse,
+      data.stagiaire.fonction,
+      data.intituleAction,
+      identite.raisonSociale,
+      identite.adresseSiege,
+    ]);
+  // Pièce la plus pleine : moyenne (jamais aérée) quand tout tient sur une ligne, sinon serrée. Les
+  // lignes de champ restent serrées, l'air est pris autour des cadres.
+  const air = niveauAir(enPlus, [-1, 0]);
+
   const dureeFormatee = formatHeuresCentiemes(data.dureeHeures);
 
   const verifyUrl =
@@ -83,47 +105,88 @@ export function CertificatRealisationPdf2027({
       <PageCharte
         docTitle="Certificat de réalisation"
         docNumber={data.numero}
+        titreCompact
         identite={identite}
         {...(data.estCopie === true ? { estCopie: true } : {})}
       >
-        <CartePhrase phrase={phraseModele} note={LEGAL_MENTIONS.certificatRealisation} />
+        <CartePhrase air={air} phrase={phraseModele} note={LEGAL_MENTIONS.certificatRealisation} />
 
         {/* Identifiants jamais masqués (pièce d'audit) ; NDA et Qualiopi seulement s'ils existent (F29). */}
         <DeuxColonnes
           si={[data.entreprise.raisonSociale, data.entreprise.adresse, prenomNom]}
           gauche={
-            <Carte cadreEntier dense titre="Organisme de formation">
-              <LigneChamp dense label="Raison sociale" value={identite.raisonSociale} required />
+            <Carte air={air} cadreEntier dense titre="Organisme de formation">
+              <LigneChamp
+                air={0}
+                etroit
+                dense
+                label="Raison sociale"
+                value={identite.raisonSociale}
+                required
+              />
               {typeof identite.nda === "string" && identite.nda.trim() !== "" ? (
                 <LigneChamp
+                  air={0}
+                  etroit
                   dense
                   label="N° déclaration activité (NDA)"
                   value={identite.nda.trim()}
                 />
               ) : null}
               {identite.qualiopi ? (
-                <LigneChamp dense label="Certification Qualiopi" value={identite.qualiopi} />
+                <LigneChamp
+                  air={0}
+                  etroit
+                  dense
+                  label="Certification Qualiopi"
+                  value={identite.qualiopi}
+                />
               ) : null}
-              <LigneChamp dense label="SIRET" value={identite.siret} required />
-              <LigneChamp dense label="Adresse" value={identite.adresseSiege} required />
+              <LigneChamp air={0} etroit dense label="SIRET" value={identite.siret} required />
+              <LigneChamp
+                air={0}
+                etroit
+                dense
+                label="Adresse"
+                value={identite.adresseSiege}
+                required
+              />
             </Carte>
           }
           droite={
             <>
-              <Carte cadreEntier dense titre="Entreprise / Client">
-                <LigneChamp dense label="Raison sociale" value={data.entreprise.raisonSociale} />
+              <Carte air={air} cadreEntier dense titre="Entreprise / Client">
+                <LigneChamp
+                  air={0}
+                  etroit
+                  dense
+                  label="Raison sociale"
+                  value={data.entreprise.raisonSociale}
+                />
                 {data.entreprise.siret ? (
-                  <LigneChamp dense label="SIRET" value={data.entreprise.siret} />
+                  <LigneChamp air={0} etroit dense label="SIRET" value={data.entreprise.siret} />
                 ) : null}
                 {data.entreprise.adresse ? (
-                  <LigneChamp dense label="Adresse" value={data.entreprise.adresse} />
+                  <LigneChamp
+                    air={0}
+                    etroit
+                    dense
+                    label="Adresse"
+                    value={data.entreprise.adresse}
+                  />
                 ) : null}
               </Carte>
 
-              <Carte cadreEntier dense titre="Stagiaire">
-                <LigneChamp dense label="Nom / Prénom" value={prenomNom} />
+              <Carte air={air} cadreEntier dense titre="Stagiaire">
+                <LigneChamp air={0} etroit dense label="Nom / Prénom" value={prenomNom} />
                 {data.stagiaire.fonction ? (
-                  <LigneChamp dense label="Fonction" value={data.stagiaire.fonction} />
+                  <LigneChamp
+                    air={0}
+                    etroit
+                    dense
+                    label="Fonction"
+                    value={data.stagiaire.fonction}
+                  />
                 ) : null}
               </Carte>
             </>
@@ -131,19 +194,25 @@ export function CertificatRealisationPdf2027({
         />
 
         {/* Nature et modalité : modèle annexé à l'arrêté du 21 décembre 2018 (F30). */}
-        <Carte cadreEntier dense titre="Action de formation réalisée">
+        <Carte air={air} cadreEntier dense titre="Action de formation réalisée">
           <LigneChamp
+            air={0}
             dense
             label="Nature de l'action"
             value={NATURE_ACTION_LABELS[data.natureAction ?? "action_formation"]}
           />
-          <LigneChamp dense label="Intitulé de l'action" value={data.intituleAction} />
+          <LigneChamp air={0} dense label="Intitulé de l'action" value={data.intituleAction} />
           {data.modalite ? (
-            <LigneChamp dense label="Modalité d'exécution" value={MODALITE_LABELS[data.modalite]} />
+            <LigneChamp
+              air={0}
+              dense
+              label="Modalité d'exécution"
+              value={MODALITE_LABELS[data.modalite]}
+            />
           ) : null}
           <DeuxColonnes
-            gauche={<LigneChamp dense label="Date de début" value={data.dateDebut} />}
-            droite={<LigneChamp dense label="Date de fin" value={data.dateFin} />}
+            gauche={<LigneChamp air={0} dense label="Date de début" value={data.dateDebut} />}
+            droite={<LigneChamp air={0} dense label="Date de fin" value={data.dateFin} />}
           />
         </Carte>
 
@@ -156,6 +225,7 @@ export function CertificatRealisationPdf2027({
 
         {verifyUrl && data.qrToken ? (
           <BlocVerification
+            air={air}
             qrDataUrl={data.qrDataUrl}
             qrToken={data.qrToken}
             url={verifyUrl}
@@ -163,9 +233,10 @@ export function CertificatRealisationPdf2027({
           />
         ) : null}
 
-        <CartePhrase phrase={ENGAGEMENT_CONSERVATION_CERTIFICAT} />
+        <CartePhrase air={air} phrase={ENGAGEMENT_CONSERVATION_CERTIFICAT} />
 
         <CarteSignatureCachet
+          air={air}
           lignes={[
             `Fait à ${identite.rcsVille || identite.adresseSiege || "—"}, le ${data.dateEmission}`,
             `Cachet et signature du responsable du dispensateur de formation : ${identificationSignataire(signataire)}`,

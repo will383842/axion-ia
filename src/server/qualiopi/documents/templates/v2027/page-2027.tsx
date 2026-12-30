@@ -10,6 +10,7 @@
 
 import React from "react";
 import { StyleSheet, View } from "@react-pdf/renderer";
+import { SLOGAN_AXION_COURT } from "@/lib/marque/slogan";
 import { SEGMENT_ESSAI } from "@/server/qualiopi/essai/numerotation";
 import { GardeTitre } from "../../charte/v2/garde-titre";
 import { Text } from "../../charte/v2/texte";
@@ -23,8 +24,21 @@ import {
 
 const G = T.graisses;
 
+/** Le slogan sur deux lignes, une phrase par ligne (couvertures, comme le devis). */
+export const SURTITRE_PIECES = SLOGAN_AXION_COURT.replace(". ", ".\n");
+
 const s = StyleSheet.create({
+  // Colonne de droite de l'en-tête élargie : le slogan tient sur UNE ligne, l'en-tête ne grandit pas.
+  enteteLarge: { width: 345 },
   blocTitre: { marginBottom: 4 },
+  // Titre et numéro sur une ligne (le numéro passe dessous s'il ne tient pas), marges réduites.
+  blocTitreCompact: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "flex-end",
+    justifyContent: "space-between",
+    marginBottom: 0,
+  },
   titre1: {
     fontSize: T.titre1.taille,
     fontWeight: G.extra,
@@ -45,9 +59,14 @@ const s = StyleSheet.create({
     marginBottom: E.ecartBlocs,
   },
   sansCadre: { marginBottom: E.ecartBlocs },
-  carteDense: { paddingVertical: 2, marginBottom: 2 },
+  // REFONTE-480 : trois niveaux d'aération des pièces d'une page (marges haute et basse égales).
+  carteSerree: { paddingVertical: 2, marginBottom: 2 },
+  carteMoyenne: { paddingVertical: 3, marginBottom: 3 },
+  carteAeree: { paddingVertical: 6, marginBottom: 6 },
   titreCarte: { fontSize: T.titre3.taille, fontWeight: G.extra, color: C.texte, marginBottom: 4 },
-  titreCarteDense: { marginBottom: 0 },
+  titreSerre: { marginBottom: 0 },
+  titreMoyen: { marginBottom: 1 },
+  titreAere: { marginBottom: 2 },
   champ: {
     flexDirection: "row",
     paddingVertical: 3,
@@ -55,7 +74,10 @@ const s = StyleSheet.create({
     borderBottomWidth: 0.6,
     borderBottomColor: C.sableProfond,
   },
-  champDense: { paddingVertical: 0.5, marginBottom: 0 },
+  champSerre: { paddingVertical: 0.5, marginBottom: 0 },
+  champMoyen: { paddingVertical: 0.75, marginBottom: 0 },
+  champAere: { paddingVertical: 1.5, marginBottom: 0 },
+  champLibelleEtroit: { width: 92 },
   champLibelle: {
     width: 130,
     paddingRight: 8,
@@ -66,6 +88,33 @@ const s = StyleSheet.create({
   champValeur: { flex: 1, fontSize: T.courant.taille, fontWeight: G.moyenne, color: C.texte },
   champManque: { flex: 1, fontSize: T.courant.taille, fontWeight: G.grasse, color: C.brique },
 });
+
+/** Aération d'un bloc `dense` : 0 serré (cas long), 1 moyen, 2 aéré (cas courant). */
+export type Air = 0 | 1 | 2;
+
+const AIR_CARTE = [s.carteSerree, s.carteMoyenne, s.carteAeree] as const;
+const AIR_TITRE = [s.titreSerre, s.titreMoyen, s.titreAere] as const;
+const AIR_CHAMP = [s.champSerre, s.champMoyen, s.champAere] as const;
+
+/** Longueur, en caractères, d'une valeur qui tient sur une ligne de champ. */
+const CARACTERES_PAR_LIGNE = 60;
+
+/**
+ * Lignes EN PLUS qu'ajoutent des valeurs longues à une pièce courte (0 quand chacune tient sur une
+ * ligne). Règle simple, essayée sur le PDF rendu par `aeration-2027.spec.tsx`.
+ */
+export function lignesEnPlus(valeurs: ReadonlyArray<string | undefined>): number {
+  return valeurs.reduce<number>(
+    (n, v) => n + Math.max(0, Math.ceil((v ?? "").length / CARACTERES_PAR_LIGNE) - 1),
+    0,
+  );
+}
+
+/** Aéré jusqu'à `seuils[0]` lignes en plus, moyen jusqu'à `seuils[1]`, serré au-delà. */
+export function niveauAir(enPlus: number, seuils: readonly [number, number]): Air {
+  if (enPlus <= seuils[0]) return 2;
+  return enPlus <= seuils[1] ? 1 : 0;
+}
 
 /**
  * Ce qui s'écrit après le nom du document : « N° X » pour une référence, la mention seule sinon
@@ -148,7 +197,33 @@ export type PageCharteProps = PageSocleProps & {
    * du devis v2027). `false` : feuillet suivant d'une même pièce, le rappel d'en-tête suffit.
    */
   titreEnPage?: boolean;
+  /** `true` : titre et numéro sur une ligne, pour une pièce d'une page déjà pleine. */
+  titreCompact?: boolean;
 };
+
+/**
+ * En-tête des pièces (REFONTE-480) : « Organisme de formation » devient le slogan, sur une ligne.
+ * La colonne de droite est élargie ICI, sur l'arbre rendu par le socle : `charte/v2/composants.tsx`
+ * porte le dessin des devis et factures émis et ne bouge pas. `aeration-2027.spec.tsx` vérifie sur
+ * le PDF rendu que le slogan n'est jamais coupé : un socle remanié le ferait rougir.
+ */
+function elargirEntete(page: React.ReactElement): React.ReactElement {
+  type Noeud = React.ReactElement<{ children?: React.ReactNode; style?: unknown; fixed?: boolean }>;
+  const socle = page as Noeud;
+  const blocs = React.Children.toArray(socle.props.children) as Noeud[];
+  const i = blocs.findIndex(
+    (b) => React.isValidElement(b) && b.props.fixed === true && !!b.props.style,
+  );
+  if (i < 0) return page;
+  const [gauche, droite] = React.Children.toArray(blocs[i]!.props.children) as Noeud[];
+  const entete = React.cloneElement(
+    blocs[i]!,
+    {},
+    gauche,
+    React.cloneElement(droite!, { style: [droite!.props.style, s.enteteLarge] }),
+  );
+  return React.cloneElement(socle, {}, ...blocs.slice(0, i), entete, ...blocs.slice(i + 1));
+}
 
 /**
  * La page de la charte v2 (mêmes propriétés), pour une pièce v2027. `docNumber` peut porter « N° »
@@ -156,6 +231,7 @@ export type PageCharteProps = PageSocleProps & {
  */
 export function PageCharte({
   titreEnPage = true,
+  titreCompact = false,
   children,
   ...props
 }: PageCharteProps): React.ReactElement {
@@ -166,15 +242,16 @@ export function PageCharte({
   // Le rappel d'en-tête est composé ici (espace insécable après « N° ») : le socle le reçoit tout fait.
   // ⚠️ La pièce d'essai se reconnaît à son numéro : il reste donc transmis quand il en est un.
   const essai = props.docNumber.includes(SEGMENT_ESSAI);
-  return PageSocle({
+  const page = PageSocle({
     ...props,
+    eyebrow: props.eyebrow ?? SLOGAN_AXION_COURT,
     // (pièce d'essai : retour à la ligne avant « N° », que le socle ajoute, pour le garder au numéro)
     docTitle: essai ? `${props.docTitle}\n` : rappel,
     docNumber: essai ? props.docNumber.replace(/^N°\s*/, "") : "",
     children: (
       <>
         {titreEnPage ? (
-          <View style={s.blocTitre} wrap={false}>
+          <View style={titreCompact ? [s.blocTitre, s.blocTitreCompact] : s.blocTitre} wrap={false}>
             <Text style={s.titre1}>{props.docTitle}</Text>
             {numero ? <Text style={s.numeroTitre}>{numero}</Text> : null}
           </View>
@@ -183,6 +260,7 @@ export function PageCharte({
       </>
     ),
   });
+  return props.eyebrow === undefined ? elargirEntete(page) : page;
 }
 
 /** Au-delà (en lignes estimées), un bloc ne tient pas à coup sûr sur une page. */
@@ -222,8 +300,11 @@ export function Carte({
   insecable = false,
   dense = false,
   cadreEntier = false,
+  air = 2,
   children,
 }: {
+  /** Aération d'une carte `dense` (REFONTE-480). */
+  air?: Air;
   titre?: string;
   /** `true` : la carte ne se coupe pas entre deux pages. */
   insecable?: boolean;
@@ -238,9 +319,9 @@ export function Carte({
   return (
     <>
       {titre && !entiere ? <GardeTitre /> : null}
-      <View style={dense ? [cadre, s.carteDense] : cadre} wrap={!entiere}>
+      <View style={dense ? [cadre, AIR_CARTE[air]] : cadre} wrap={!entiere}>
         {titre ? (
-          <Text style={dense ? [s.titreCarte, s.titreCarteDense] : s.titreCarte}>{titre}</Text>
+          <Text style={dense ? [s.titreCarte, AIR_TITRE[air]] : s.titreCarte}>{titre}</Text>
         ) : null}
         {typeof children === "string" ? <Text style={s.texte}>{children}</Text> : children}
       </View>
@@ -254,7 +335,13 @@ export function LigneChamp({
   value,
   required = false,
   dense = false,
+  air = 2,
+  etroit = false,
 }: {
+  /** Libellé moins large : ligne posée dans une demi-carte. */
+  etroit?: boolean;
+  /** Aération d'une ligne `dense` (REFONTE-480). */
+  air?: Air;
   label: string;
   value: string;
   required?: boolean;
@@ -263,8 +350,8 @@ export function LigneChamp({
 }): React.ReactElement {
   const manque = !value || !value.trim() || value.trim() === "—";
   return (
-    <View style={dense ? [s.champ, s.champDense] : s.champ}>
-      <Text style={s.champLibelle}>{label}</Text>
+    <View style={dense ? [s.champ, AIR_CHAMP[air]] : s.champ}>
+      <Text style={etroit ? [s.champLibelle, s.champLibelleEtroit] : s.champLibelle}>{label}</Text>
       {manque && required ? (
         <Text style={s.champManque}>Non renseigné</Text>
       ) : (

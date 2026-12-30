@@ -29,6 +29,7 @@ import {
   Tuile,
 } from "@/server/qualiopi/documents/charte/v2";
 import { DevisPdf } from "../devis";
+import { SURTITRE_PIECES } from "./page-2027";
 import { FacturePdf } from "../facture";
 import type { OrganismeIdentite } from "@/server/qualiopi/documents/organisme";
 import {
@@ -58,9 +59,15 @@ function specimenChassis(): React.ReactElement<DocumentProps> {
         docTitle="Charte PDF"
         docNumber={NUMERO}
         identite={IDENTITE_SPECIMEN}
+        eyebrow={SURTITRE_PIECES}
         sousTitre="Spécimen du châssis : tous les composants, données fictives, sans valeur."
       />
-      <PageCharte docTitle="Charte PDF" docNumber={NUMERO} identite={IDENTITE_SPECIMEN}>
+      <PageCharte
+        docTitle="Charte PDF"
+        docNumber={NUMERO}
+        identite={IDENTITE_SPECIMEN}
+        eyebrow={SURTITRE_PIECES}
+      >
         <SurTitre>Châssis charte v2</SurTitre>
         <Titre>
           Le châssis <Accent>commun</Accent>

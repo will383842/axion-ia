@@ -14,6 +14,7 @@ export {
   DataTable,
   DocSection,
   FieldRow,
+  FieldRowSerre,
   LegalCallout,
   NdaFieldRow,
   SignatureZone,

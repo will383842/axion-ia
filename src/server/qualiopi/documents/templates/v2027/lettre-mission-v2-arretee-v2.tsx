@@ -28,7 +28,7 @@ import { Text } from "../../charte/v2/texte";
 import {
   QualiopiPage,
   DocSection,
-  FieldRow,
+  FieldRowSerre as FieldRow,
   DataTable,
   SignatureZone,
   pdfStyles,

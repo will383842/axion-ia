@@ -247,7 +247,20 @@ export function FieldRow({
   value: string;
   required?: boolean;
 }): React.ReactElement {
-  return <LigneChamp dense label={label} value={value} required={required} />;
+  return <LigneChamp dense air={1} label={label} value={value} required={required} />;
+}
+
+/** Comme `FieldRow`, au réglage serré : pièce qui gagnerait une page avec plus d'air. */
+export function FieldRowSerre({
+  label,
+  value,
+  required = false,
+}: {
+  label: string;
+  value: string;
+  required?: boolean;
+}): React.ReactElement {
+  return <LigneChamp dense air={0} label={label} value={value} required={required} />;
 }
 
 /** Ligne du numéro de déclaration d'activité, omise tant que le numéro n'existe pas. */

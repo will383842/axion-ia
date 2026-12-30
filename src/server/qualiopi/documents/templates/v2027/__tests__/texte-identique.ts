@@ -13,6 +13,7 @@
  */
 
 import type React from "react";
+import { SLOGAN_AXION_COURT } from "@/lib/marque/slogan";
 import { collectPdfTextNormalized } from "@/server/qualiopi/documents/collect-pdf-text";
 
 export interface EcartPermis {
@@ -31,6 +32,15 @@ export const ECARTS_PERMIS: readonly EcartPermis[] = [
     motif: /Page\s+\S+\s*\/\s*\S+/g,
   },
 ];
+
+/**
+ * REFONTE-480 (décision de Will) : en tête, « Organisme de formation » devient le slogan. Échange
+ * EXACT de ce seul libellé, appliqué au texte du NOUVEAU gabarit : les titres de cadre et les
+ * signatures qui disent « Organisme de formation » restent comparés tels quels.
+ */
+export function teteCommeAvant(texte: string): string {
+  return texte.split(SLOGAN_AXION_COURT).join("Organisme de formation");
+}
 
 export function sansEcartsPermis(texte: string): string {
   let sortie = texte;
@@ -51,7 +61,9 @@ export function comparerTexteIdentique(
   nouveau: React.ReactNode,
 ): ResultatComparaison {
   const a = sansEcartsPermis(collectPdfTextNormalized(ancien));
-  const n = sansEcartsPermis(collectPdfTextNormalized(nouveau));
+  const brut = sansEcartsPermis(collectPdfTextNormalized(nouveau));
+  // L'échange ne vaut que si la pièce actuelle ne porte pas déjà le slogan (devis, factures).
+  const n = a.includes(SLOGAN_AXION_COURT) ? brut : teteCommeAvant(brut);
   if (a === n) return { identique: true, ancien: a, nouveau: n, premiereDifference: null };
   let i = 0;
   while (i < a.length && i < n.length && a[i] === n[i]) i += 1;

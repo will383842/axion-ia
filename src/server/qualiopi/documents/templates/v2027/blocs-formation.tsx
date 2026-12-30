@@ -27,7 +27,7 @@ import {
   Encadre,
   Titre,
 } from "@/server/qualiopi/documents/charte/v2";
-import { Carte } from "./page-2027";
+import { Carte, type Air } from "./page-2027";
 
 const G = T.graisses;
 
@@ -67,7 +67,9 @@ const s = StyleSheet.create({
     color: C.doux,
   },
   resultatValeur: { flex: 1, fontSize: T.courant.taille, color: C.texte },
-  resultatDense: { paddingVertical: 2 },
+  resultatSerre: { paddingVertical: 2 },
+  resultatMoyen: { paddingVertical: 2.5 },
+  resultatAere: { paddingVertical: 3 },
   rangee: { flexDirection: "row" },
   moitie: { flex: 1 },
   entreMoities: { width: 12 },
@@ -175,13 +177,15 @@ export function CartePhrase({
   phrase,
   note,
   grande = false,
+  air = 2,
 }: {
+  air?: Air;
   phrase?: string;
   note?: string;
   grande?: boolean;
 }): React.ReactElement {
   return (
-    <Carte cadreEntier dense>
+    <Carte cadreEntier dense air={air}>
       {phrase ? (
         <Text style={[s.paragraphe, grande ? s.phraseGrande : {}, note ? {} : s.phraseSeule]}>
           {phrase}
@@ -227,17 +231,21 @@ export function DeuxColonnes({
 export function LigneResultat({
   libelle,
   valeur,
+  air = 2,
 }: {
+  air?: Air;
   libelle: string;
   valeur: string;
 }): React.ReactElement {
   return (
-    <View style={[s.resultat, s.resultatDense]} wrap={false}>
+    <View style={[s.resultat, AIR_RESULTAT[air]]} wrap={false}>
       <Text style={s.resultatLibelle}>{libelle}</Text>
       <Text style={s.resultatValeur}>{valeur}</Text>
     </View>
   );
 }
+
+const AIR_RESULTAT = [s.resultatSerre, s.resultatMoyen, s.resultatAere] as const;
 
 /** Une adresse trop longue passe à la ligne après son dernier « / » : rien n'est ajouté ni coupé. */
 function adresseSurDeuxLignes(url: string): string {
@@ -252,14 +260,16 @@ export function BlocVerification({
   qrToken,
   url,
   explication,
+  air = 2,
 }: {
+  air?: Air;
   qrDataUrl?: string | undefined;
   qrToken: string;
   url: string;
   explication: string;
 }): React.ReactElement {
   return (
-    <Carte cadreEntier titre="Vérification d'authenticité" insecable dense>
+    <Carte cadreEntier titre="Vérification d'authenticité" insecable dense air={air}>
       <View style={s.qr}>
         {qrDataUrl ? (
           // eslint-disable-next-line jsx-a11y/alt-text -- @react-pdf/renderer n'a pas d'attribut alt
@@ -277,11 +287,17 @@ export function BlocVerification({
 }
 
 /** Carte « Signature et cachet » : un cadre de signature (lieu, date, signataire) et un cadre de cachet. */
-export function CarteSignatureCachet({ lignes }: { lignes: string[] }): React.ReactElement {
+export function CarteSignatureCachet({
+  lignes,
+  air = 2,
+}: {
+  lignes: string[];
+  air?: Air;
+}): React.ReactElement {
   return (
-    <Carte cadreEntier titre="Signature et cachet" insecable dense>
+    <Carte cadreEntier titre="Signature et cachet" insecable dense air={air}>
       <View style={s.signature}>
-        <View style={[s.signatureCadre, { flex: 1.6 }]}>
+        <View style={[s.signatureCadre, { flex: 2.6 }]}>
           {lignes.map((ligne, i) => (
             <Text key={i} style={[s.paragraphe, s.ligneSignature]}>
               {ligne}

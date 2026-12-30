@@ -14,6 +14,7 @@ import { Document, Image, Page, View, StyleSheet } from "@react-pdf/renderer";
 import { Text } from "../../charte/v2/texte";
 import { CHARTE2_COULEURS as C, lireLogo } from "../../charte/v2";
 import { QualiopiPage, DocSection, pdfStyles } from "./cadre-v2";
+import { SURTITRE_PIECES } from "./page-2027";
 import { QUALIOPI_BRAND_FONTS } from "@/server/qualiopi/brand/brand-tokens";
 import type { SupportRenderInput, SupportContenu, BlocContenu } from "../../../supports/types";
 import type { SupportPdfProps } from "../../../supports/templates/support-pdf";
@@ -406,7 +407,7 @@ function CoverPage({
         // eslint-disable-next-line jsx-a11y/alt-text -- <Image> de @react-pdf : pas d'attribut alt
         <Image src={logo.src} style={[local.coverLogo, { width: 44 * logo.proportion }]} />
       ) : null}
-      <Text style={local.coverEyebrow}>Organisme de formation</Text>
+      <Text style={local.coverEyebrow}>{SURTITRE_PIECES}</Text>
       <Text style={local.coverOrg}>{identite.raisonSociale || "Axion-IA SAS"}</Text>
 
       <Text style={local.coverTypeLabel}>{typeLabelFr(data.type)}</Text>
