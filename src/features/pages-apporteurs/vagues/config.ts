@@ -101,6 +101,7 @@ export const VAGUES_PAGES: ReadonlyArray<VaguePages> = [
       "temps-partage-apporteur-d-affaires",
       "courtier-energie-telecoms-apporteur-d-affaires",
       "commercant-apporteur-d-affaires",
+      "artisan-apporteur-d-affaires",
     ],
   },
   {
