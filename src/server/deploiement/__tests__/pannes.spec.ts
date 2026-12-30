@@ -184,6 +184,14 @@ describe("mises en ligne ratées (passages GitHub)", () => {
     expect(r.limite).toContain("12");
   });
 
+  it("deux visites rapprochées ne relisent pas GitHub", async () => {
+    const f = fauxGitHub([run(1, "19:44", "construction")]);
+    await lireAlertesMisesEnLigne(MAINTENANT);
+    const appels = f.mock.calls.length;
+    await lireAlertesMisesEnLigne(new Date(MAINTENANT.getTime() + 60_000));
+    expect(f.mock.calls.length).toBe(appels);
+  });
+
   it("les noms lus existent dans le workflow de mise en ligne", () => {
     const yml = readFileSync(
       resolve(process.cwd(), ".github/workflows/deploy-coolify.yml"),

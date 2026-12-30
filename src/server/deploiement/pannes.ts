@@ -70,8 +70,13 @@ const date = (iso: string): string =>
 /** Le détail d'un passage terminé ne change plus (la clé suit une relance). */
 const memoire = new Map<string, Job[]>();
 
+/** Une relecture complète coûte une vingtaine d'appels : gardée deux minutes. */
+const GARDE_MS = 2 * 60_000;
+let derniere: { le: number; lecture: LectureMisesEnLigne } | null = null;
+
 export function viderMemoire(): void {
   memoire.clear();
+  derniere = null;
 }
 
 async function lire<T>(chemin: string, params: Record<string, string>): Promise<T> {
@@ -203,6 +208,13 @@ function alerteEnLigne(run: Run, genre: Genre, jobs: Job[] | null): AlerteMiseEn
 export async function lireAlertesMisesEnLigne(
   maintenant: Date = new Date(),
 ): Promise<LectureMisesEnLigne> {
+  if (derniere && maintenant.getTime() - derniere.le < GARDE_MS) return derniere.lecture;
+  const lecture = await relire(maintenant);
+  if (lecture.err === null) derniere = { le: maintenant.getTime(), lecture };
+  return lecture;
+}
+
+async function relire(maintenant: Date): Promise<LectureMisesEnLigne> {
   let echecs: { total: number; runs: Run[] };
   try {
     const depuis = new Date(maintenant.getTime() - FENETRE_MS).toISOString();
