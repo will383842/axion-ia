@@ -130,7 +130,9 @@ export function AdminConfirmDialog({
           type="button"
           onClick={() => void handleConfirm()}
           disabled={!canConfirm}
-          className={confirmClassName ?? (destructive ? "admin-button-refuse" : "admin-button")}
+          className={
+            confirmClassName ?? (destructive ? "admin-button admin-button-refuse" : "admin-button")
+          }
           aria-busy={pending}
         >
           {pending ? "Patientez…" : (confirmLabel ?? (destructive ? "Supprimer" : "Confirmer"))}
