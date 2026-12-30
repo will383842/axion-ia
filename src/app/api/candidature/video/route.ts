@@ -9,6 +9,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import {
   extensionAutorisee,
+  motifPourLeCandidat,
   nomAffichable,
   VIDEO_MORCEAU_OCTETS,
   VIDEO_OCTETS_MAX,
@@ -49,6 +50,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
   const liste = await Promise.all(
     videos.map(async ({ createdAt, ...v }) => ({
       ...v,
+      motifRejet: motifPourLeCandidat(v.motifRejet),
       actif:
         v.statut === "envoi" &&
         Date.now() - (await derniereActivite({ ...v, applicationId: a.applicationId, createdAt })) <

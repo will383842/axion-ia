@@ -33,6 +33,7 @@ export async function BrandVoiceDriftV2({ adminPrefix }: Props): Promise<React.R
 
   const lastRunLabel = stats?.lastRunAt
     ? new Date(stats.lastRunAt).toLocaleString("fr-FR", {
+        timeZone: "Europe/Paris",
         dateStyle: "medium",
         timeStyle: "short",
       })
@@ -158,6 +159,7 @@ export async function BrandVoiceDriftV2({ adminPrefix }: Props): Promise<React.R
                     </td>
                     <td className="px-3 py-2 text-xs text-[color:var(--color-admin-muted)]">
                       {new Date(drift.detectedAt).toLocaleString("fr-FR", {
+                        timeZone: "Europe/Paris",
                         dateStyle: "short",
                         timeStyle: "short",
                       })}

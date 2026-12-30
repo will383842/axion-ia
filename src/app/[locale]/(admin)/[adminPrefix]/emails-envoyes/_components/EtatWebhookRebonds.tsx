@@ -32,7 +32,11 @@ function formater(iso: string | null): string {
   if (!iso) return "jamais";
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "jamais";
-  return d.toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short" });
+  return d.toLocaleString("fr-FR", {
+    timeZone: "Europe/Paris",
+    dateStyle: "long",
+    timeStyle: "short",
+  });
 }
 
 /** Lecture en français de la combinaison des deux battements. */

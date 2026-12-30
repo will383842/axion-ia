@@ -66,6 +66,7 @@ describe("retirer-cle-actions.mjs", () => {
       );
     }
     ecrire(".next/cache/.rscinfo", JSON.stringify({ "encryption.key": FACTICE }));
+    ecrire(".next/standalone/.next/cache/.rscinfo", JSON.stringify({ "encryption.key": FACTICE }));
     ecrire(".next/cache/webpack/server-production/index.pack", FACTICE);
   }
 
@@ -89,6 +90,7 @@ describe("retirer-cle-actions.mjs", () => {
       expect(middleware.middleware["/"].env).toEqual({ __NEXT_BUILD_ID: "b" });
     }
     expect(existsSync(join(racine, ".next/cache"))).toBe(false);
+    expect(existsSync(join(racine, ".next/standalone/.next/cache/.rscinfo"))).toBe(false);
     expect(r.stdout + r.stderr).not.toContain(FACTICE);
   });
 

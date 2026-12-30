@@ -36,7 +36,9 @@ export async function QrCodesView({ locale, adminPrefix, category, title, descri
   const base = `/${locale}/${adminPrefix}/qr-codes`;
 
   const fmtDate = (d: Date | null) =>
-    d ? new Intl.DateTimeFormat("fr-FR", { dateStyle: "short" }).format(d) : "—";
+    d
+      ? new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", dateStyle: "short" }).format(d)
+      : "—";
 
   const columns: ReadonlyArray<AdminTableColumn<Row>> = [
     {

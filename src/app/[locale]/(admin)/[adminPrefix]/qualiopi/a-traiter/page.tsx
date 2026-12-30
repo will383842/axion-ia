@@ -435,7 +435,7 @@ export default async function ATraiterPage({ params }: PageProps) {
                   ? "jamais relancé"
                   : `${r.relanceCount} relance${r.relanceCount > 1 ? "s" : ""}${
                       r.derniereRelanceAt
-                        ? ` (dernière le ${r.derniereRelanceAt.toLocaleDateString("fr-FR")})`
+                        ? ` (dernière le ${r.derniereRelanceAt.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })})`
                         : ""
                     }`;
               return (

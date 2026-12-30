@@ -280,7 +280,9 @@ export default async function QualiopiCockpitFinancierPage({ params, searchParam
                     </span>
                   </td>
                   <td className={cellCls}>{s.formationTitre}</td>
-                  <td className={cellCls}>{s.dateDebut.toLocaleDateString("fr-FR")}</td>
+                  <td className={cellCls}>
+                    {s.dateDebut.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}
+                  </td>
                   <td className={numCellCls}>{euros(s.caHtCents)}</td>
                   <td className={numCellCls}>
                     {euros(s.coutFormateurCents)}

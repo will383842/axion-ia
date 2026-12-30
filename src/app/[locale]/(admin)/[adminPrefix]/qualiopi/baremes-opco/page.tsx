@@ -164,14 +164,16 @@ export default async function QualiopiBaremesOpcoPage({ params }: PageProps) {
                     <td className={cellCls}>
                       {b.releveLe ? (
                         <span className={perime ? "text-[color:var(--color-admin-warning)]" : ""}>
-                          {b.releveLe.toLocaleDateString("fr-FR")}
+                          {b.releveLe.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}
                           {perime ? " (à rafraîchir)" : ""}
                         </span>
                       ) : (
                         <span className="text-[color:var(--color-admin-warning)]">non daté</span>
                       )}
                     </td>
-                    <td className={cellCls}>{b.dateEffet.toLocaleDateString("fr-FR")}</td>
+                    <td className={cellCls}>
+                      {b.dateEffet.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}
+                    </td>
                   </tr>
                 );
               })}
@@ -211,10 +213,12 @@ export default async function QualiopiBaremesOpcoPage({ params }: PageProps) {
                   className="border-b border-[color:var(--color-admin-border)] last:border-b-0"
                 >
                   <td className={cellCls}>{opcoLabel(b.opco)}</td>
-                  <td className={cellCls}>{b.dateEffet.toLocaleDateString("fr-FR")}</td>
+                  <td className={cellCls}>
+                    {b.dateEffet.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}
+                  </td>
                   <td className={cellCls}>
                     {b.effectiveTo ? (
-                      b.effectiveTo.toLocaleDateString("fr-FR")
+                      b.effectiveTo.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })
                     ) : (
                       <span className="text-[color:var(--color-admin-success)]">en vigueur</span>
                     )}
@@ -224,7 +228,9 @@ export default async function QualiopiBaremesOpcoPage({ params }: PageProps) {
                   <td className={cellCls}>{euros(b.interDistancielCents)}</td>
                   <td className={cellCls}>{euros(b.plafondAnnuelCents)}</td>
                   <td className={cellCls}>
-                    {b.releveLe ? b.releveLe.toLocaleDateString("fr-FR") : "—"}
+                    {b.releveLe
+                      ? b.releveLe.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })
+                      : "—"}
                   </td>
                   <td className={cellCls}>
                     <BaremeOpcoRowActions id={b.id} supprimerAction={supprimerBaremeOpcoAction} />

@@ -92,7 +92,10 @@ export function PresentationMethodePanel({ trainerId }: { trainerId: string }) {
         <div className="admin-alert admin-alert-warning" role="status">
           {euros(apercu.totalHtCents)} HT · TVA {euros(apercu.tvaCents)} ·{" "}
           {euros(apercu.totalTtcCents)} TTC — {apercu.mentionTva} — échéance le{" "}
-          {new Date(`${apercu.echeance}T12:00:00Z`).toLocaleDateString("fr-FR")}.
+          {new Date(`${apercu.echeance}T12:00:00Z`).toLocaleDateString("fr-FR", {
+            timeZone: "Europe/Paris",
+          })}
+          .
         </div>
       )}
       {error !== null && (

@@ -1,5 +1,5 @@
-// Retrieval hybride (T-06) contre la vraie DB (595 chunks réels, embeddés Voyage
-// lors d'une session antérieure). Sans VOYAGE_API_KEY au runtime actuel :
+// Retrieval hybride (T-06) contre la vraie DB. Base neuve : le corpus est construit ici par
+// la vraie ingestion (faits + FAQ du dépôt). Sans VOYAGE_API_KEY au runtime actuel :
 // - FTS (tsv fr_unaccent) fonctionne réellement (0 clé requise) ;
 // - le volet vectoriel utilise un STUB d'embedding (cf. embeddings.ts) → on
 //   DOCUMENTE/teste le comportement de dégradation.
@@ -7,16 +7,22 @@ import { describe, it, expect, beforeAll } from "vitest";
 import { hybridSearch } from "@/server/chatbot/retrieval/hybrid-search";
 import { getDefaultTenant } from "@/server/chatbot/tenant";
 import { prisma } from "@/lib/prisma";
+import { ingestAllSources } from "@/server/chatbot/ingestion/ingest";
+import { preparerChatbot } from "./preparer";
 
 describe("retrieval hybride T-06 (DB réelle)", () => {
   let tenantId: string;
 
   beforeAll(async () => {
+    await preparerChatbot();
     const t = await getDefaultTenant();
     expect(t).not.toBeNull();
     tenantId = t!.id;
+    if ((await prisma.chatKbChunk.count({ where: { tenantId, actif: true } })) === 0) {
+      await ingestAllSources();
+    }
     const count = await prisma.chatKbChunk.count({ where: { tenantId, actif: true } });
-    expect(count).toBeGreaterThan(100); // 595 attendus
+    expect(count).toBeGreaterThan(100); // corpus complet, pas un échantillon
   });
 
   it("FTS trouve des chunks pertinents pour une requête métier (sans clé Voyage)", async () => {

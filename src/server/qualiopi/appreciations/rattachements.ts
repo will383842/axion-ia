@@ -44,7 +44,7 @@ export interface RattachementsAppreciation {
   seance?: LienFiche;
 }
 
-const dateFr = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium" });
+const dateFr = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", dateStyle: "medium" });
 
 function distincts(valeurs: (string | null)[]): string[] {
   return [...new Set(valeurs.filter((v): v is string => v !== null))];

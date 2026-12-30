@@ -2596,7 +2596,7 @@ export async function genererInventaireMoyensAction(): Promise<
             localisation: m.localisation,
             actif: m.actif,
             dateVerification: m.dateVerification
-              ? m.dateVerification.toLocaleDateString("fr-FR")
+              ? m.dateVerification.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })
               : "",
           })),
         },

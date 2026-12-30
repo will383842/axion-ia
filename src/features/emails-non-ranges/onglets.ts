@@ -36,11 +36,11 @@ export function conditionOnglet(onglet: Onglet): Prisma.EmailNonRangeWhereInput 
 }
 
 /**
- * Ce qui attend : le plus ancien en tête. Ce qui est clos : le geste le plus récent en tête, pour
+ * Ce qui attend : le plus ancien en tête, sauf le Spam à vérifier, lu du plus récent. Ce qui est clos : le geste le plus récent en tête, pour
  * retrouver tout de suite un message à rouvrir.
  */
 export function ordreOnglet(onglet: Onglet): Prisma.EmailNonRangeOrderByWithRelationInput[] {
   if (onglet === "traites") return [{ traiteLe: "desc" }, { id: "asc" }];
   if (onglet === "ranges") return [{ rangeLe: "desc" }, { id: "asc" }];
-  return [{ recuLe: "asc" }, { id: "asc" }];
+  return [{ recuLe: onglet === "spam" ? "desc" : "asc" }, { id: "asc" }];
 }
