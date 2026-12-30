@@ -14,8 +14,6 @@ import { effacerApporteurFormAction } from "@/features/apporteurs-reseau/actions
 import { apercuEffacement, type LigneApercu } from "@/features/apporteurs-reseau/effacement-apercu";
 import { effacementConsoleActif } from "@/features/apporteurs-reseau/interrupteur-effacement-console";
 import { messageScelle } from "@/features/apporteurs-reseau/message-scelle";
-import { decryptPii } from "@/lib/pii-crypto";
-import { prisma } from "@/lib/prisma";
 import { gardePage } from "@/server/auth/garde-page";
 import { MOTIF_REFUS, peutEngager } from "@/server/auth/habilitations";
 
@@ -60,15 +58,11 @@ export default async function EffacementApporteurPage({
     );
   if (!UUID.test(brut)) notFound();
   const id = brut.toLowerCase();
-  const [apercu, fiche, sp] = await Promise.all([
-    apercuEffacement(id),
-    prisma.apporteurReseau.findUnique({ where: { id }, select: { prenom: true, nom: true } }),
-    searchParams,
-  ]);
-  if (!apercu || !fiche) notFound();
+  const [apercu, sp] = await Promise.all([apercuEffacement(id), searchParams]);
+  if (!apercu) notFound();
+  const { nom } = apercu;
   const retour = messageScelle("retour", sp.retour, sp.sceau);
   const erreur = messageScelle("erreur", sp.erreur, sp.sceau);
-  const nom = `${decryptPii(fiche.prenom) ?? ""} ${decryptPii(fiche.nom) ?? ""}`.trim();
   const ici = `/fr/${adminPrefix}/apporteurs/${id}/effacement`;
   const conserve = apercu.issue === "conserve";
 
@@ -104,7 +98,7 @@ export default async function EffacementApporteurPage({
           </p>
         </AdminCard>
       ) : (
-        <>
+        <div className="flex flex-col gap-[var(--space-admin-5)]">
           <p>
             Personne : <strong>{nom}</strong>.{" "}
             {conserve
@@ -119,7 +113,7 @@ export default async function EffacementApporteurPage({
           <div className="grid gap-[var(--space-admin-4)] md:grid-cols-2">
             <AdminCard as="section">
               <h2 className="mb-[var(--space-admin-3)] font-semibold">Sera effacé</h2>
-              {apercu.vide.length > 0 ? <Liste lignes={apercu.vide} /> : <p>Rien de plus.</p>}
+              <Liste lignes={apercu.vide} />
             </AdminCard>
             <AdminCard as="section">
               <h2 className="mb-[var(--space-admin-3)] font-semibold">Sera gardé</h2>
@@ -162,7 +156,7 @@ export default async function EffacementApporteurPage({
                     required
                   />
                 </label>
-                <label className="flex items-center gap-[var(--space-admin-2)]">
+                <label className="flex min-h-11 items-center gap-[var(--space-admin-2)]">
                   <input type="checkbox" name="compris" value="oui" required />
                   Je comprends que cela ne peut pas être annulé.
                 </label>
@@ -176,7 +170,7 @@ export default async function EffacementApporteurPage({
             ) : (
               <form action={ici} className="flex flex-col gap-[var(--space-admin-3)]">
                 <h2 className="font-semibold">1. Relire</h2>
-                <label className="flex items-center gap-[var(--space-admin-2)]">
+                <label className="flex min-h-11 items-center gap-[var(--space-admin-2)]">
                   <input type="checkbox" name="lu" value="oui" required />
                   J&apos;ai lu ce qui sera effacé et ce qui sera gardé.
                 </label>
@@ -188,7 +182,7 @@ export default async function EffacementApporteurPage({
               </form>
             )}
           </AdminCard>
-        </>
+        </div>
       )}
     </AdminPageShell>
   );

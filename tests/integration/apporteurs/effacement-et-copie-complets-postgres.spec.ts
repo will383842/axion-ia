@@ -319,16 +319,17 @@ describe.skipIf(!jetable)("copie et effacement complets d'un apporteur (Postgres
   });
 
   it("geste : avec un contrat, l'aperçu dit ce qui est gardé et tient parole", async () => {
+    const { LISTE_ET_CARNET } = await import("@/features/apporteurs-reseau/effacement-apercu");
     const a = await dossier(true);
     await connecter("super_admin");
     const p = await apercu(a.id);
     expect(p.issue).toBe("conserve");
     expect(p.garde.map((l) => l.libelle)).toContain("SIREN et SIRET");
-    expect(p.vide.map((l) => l.libelle)).toEqual(["Téléphone"]);
+    expect(p.vide.map((l) => l.libelle)).toEqual(["Téléphone", LISTE_ET_CARNET]);
     expect(p.avertissements.join(" ")).toContain("contrat est en cours");
     expect((await cliquer(a.id, p.version)).ok).toContain("gardés");
     const apres = await apercu(a.id);
-    expect(apres.vide).toEqual([]);
+    expect(apres.vide.map((l) => l.libelle)).toEqual([LISTE_ET_CARNET]);
     expect(apres.garde).toEqual(p.garde);
   });
 
@@ -338,6 +339,7 @@ describe.skipIf(!jetable)("copie et effacement complets d'un apporteur (Postgres
     const { limiteDesNumeros, lireNumerosAnciens } =
       await import("@/features/apporteurs-reseau/numeros-anciens");
     const limite = limiteDesNumeros(new Date());
+    const deja = (await lireNumerosAnciens(limite)).nombre;
     const ligne = (verifieeAt: Date) => ({
       apporteurId: a.id,
       origine: "verifier",
@@ -349,7 +351,7 @@ describe.skipIf(!jetable)("copie et effacement complets d'un apporteur (Postgres
     await prisma.apporteurVerification.createMany({
       data: [ligne(new Date(limite.getTime() - jour)), ligne(new Date(limite.getTime() + jour))],
     });
-    expect(await lireNumerosAnciens(limite)).toMatchObject({ nombre: 1, apporteurs: 1 });
+    expect(await lireNumerosAnciens(limite)).toMatchObject({ nombre: deja + 1 });
 
     const { retirerNumerosAnciensFormAction } =
       await import("@/features/apporteurs-reseau/actions-effacement");
@@ -367,7 +369,7 @@ describe.skipIf(!jetable)("copie et effacement complets d'un apporteur (Postgres
     await connecter("super_admin");
     expect(await retirer(new Date())).toContain("Date refusée");
     expect(await restants()).toBe(2);
-    expect(await retirer(limite)).toContain("Numéros retirés : 1");
+    expect(await retirer(limite)).toContain(`Numéros retirés : ${deja + 1}.`);
     expect(await restants()).toBe(1);
     expect(await prisma.apporteurVerification.count({ where: { apporteurId: a.id } })).toBe(2);
     expect((await lireNumerosAnciens(limite)).nombre).toBe(0);

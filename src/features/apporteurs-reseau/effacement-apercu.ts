@@ -1,6 +1,7 @@
 // Ce que l'effacement d'un apporteur videra et ce que la loi fait garder, AVANT le geste. Lecture seule : des
-// libellés et des nombres, jamais une valeur. Le verdict « gardé ou non » est celui de l'effacement lui-même.
+// libellés et des nombres, plus le nom à retaper. Le verdict « gardé ou non » est celui de l'effacement lui-même.
 
+import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { pagePubliqueEnLigne } from "@/lib/rgpd-page-publique";
 import { jugerConservation } from "@/lib/rgpd-apporteur-conservation";
@@ -14,6 +15,8 @@ export interface LigneApercu {
 }
 
 export interface ApercuEffacement {
+  /** « Prénom Nom », à retaper pour confirmer. */
+  readonly nom: string;
   /** `conserve` : un contrat ou une commission oblige à garder l'identité de facturation. */
   readonly issue: "efface" | "conserve";
   /** Verrou : le geste ne part que si le dossier est encore celui qui a été montré. */
@@ -24,10 +27,14 @@ export interface ApercuEffacement {
   readonly avertissements: readonly string[];
 }
 
+export const LISTE_ET_CARNET = "Sa liste d'entreprises et son carnet, s'il en a";
+
 export async function apercuEffacement(apporteurId: string): Promise<ApercuEffacement | null> {
   const a = await prisma.apporteurReseau.findUnique({
     where: { id: apporteurId },
     select: {
+      prenom: true,
+      nom: true,
       statut: true,
       emailHash: true,
       telephone: true,
@@ -58,8 +65,6 @@ export async function apercuEffacement(apporteurId: string): Promise<ApercuEffac
     messages,
     retours,
     appels,
-    liste,
-    carnet,
     connexions,
     changementsEmail,
     verifications,
@@ -67,6 +72,7 @@ export async function apercuEffacement(apporteurId: string): Promise<ApercuEffac
     factures,
     virements,
     avenants,
+    fichesEquipe,
   ] = await Promise.all([
     pagePubliqueEnLigne({ emailHash: a.emailHash, apporteurId }),
     argentEnJeu(apporteurId),
@@ -76,8 +82,6 @@ export async function apercuEffacement(apporteurId: string): Promise<ApercuEffac
     }),
     prisma.apporteurRetour.count({ where: { ...where, texteChiffre: { not: "" } } }),
     prisma.apporteurAppel.count({ where: { ...where, notes: { not: null } } }),
-    prisma.apporteurListe.count({ where: { ...where, effaceLe: null } }),
-    prisma.apporteurListeInterlocuteur.count({ where: { ...where, effaceLe: null } }),
     prisma.apporteurConnexion.count({ where: { ...where, allegeeAt: null } }),
     prisma.apporteurChangementEmail.count({ where: { ...where, effaceAt: null } }),
     prisma.apporteurVerification.count({ where: { ...where, effaceeAt: null } }),
@@ -85,6 +89,7 @@ export async function apercuEffacement(apporteurId: string): Promise<ApercuEffac
     prisma.pieceAutofactureApporteur.count({ where }),
     prisma.apporteurVirementCompte.count({ where }),
     prisma.apporteurAvenant.count({ where: { ...where, accepteAt: { not: null } } }),
+    prisma.teamMember.count({ where: { apporteurReseauId: apporteurId } }),
   ]);
   const { conserver, sansPdf } = jugerConservation({
     signeParSocieteAt: a.signeParSocieteAt,
@@ -118,13 +123,14 @@ export async function apercuEffacement(apporteurId: string): Promise<ApercuEffac
     ...compte(messages, "Messages reçus"),
     ...compte(retours, "Textes des retours"),
     ...compte(appels, "Notes d'appel"),
-    ...compte(liste, "Entreprises de sa liste"),
-    ...compte(carnet, "Personnes de son carnet"),
+    // Jamais comptés : la console ne lit pas le carnet, même pour un nombre.
+    { libelle: LISTE_ET_CARNET },
     ...compte(connexions, "Détails de connexion"),
     ...compte(changementsEmail, "Changements d'adresse e-mail"),
     ...compte(verifications, "Numéros d'entreprises vérifiées"),
   ];
   return {
+    nom: `${decryptPii(a.prenom) ?? ""} ${decryptPii(a.nom) ?? ""}`.trim(),
     issue: conserver ? "conserve" : "efface",
     version: a.versionLien,
     dejaEffaceLe: a.effaceLe,
@@ -137,6 +143,10 @@ export async function apercuEffacement(apporteurId: string): Promise<ApercuEffac
       ...compte(virements, "Virements"),
       ...compte(a._count.relevesMensuels, "Relevés mensuels"),
       ...compte(a._count.presentations, "Entreprises présentées"),
+      ...champ(
+        fichesEquipe,
+        "Texte et photo de sa page, hors ligne : à effacer à part, dans Collaborateurs",
+      ),
       { libelle: "Dates, états et journal des gestes, sans texte sur la personne" },
     ],
     avertissements: [

@@ -80,11 +80,11 @@ export default async function NumerosAnciensPage({
                 className="flex flex-col gap-[var(--space-admin-3)]"
               >
                 <input type="hidden" name="limite" value={limite.toISOString()} />
-                <label className="flex items-center gap-[var(--space-admin-2)]">
+                <label className="flex min-h-11 items-center gap-[var(--space-admin-2)]">
                   <input type="checkbox" name="lu" value="oui" required />
                   Aucune contestation en cours ne porte sur ces vérifications.
                 </label>
-                <label className="flex items-center gap-[var(--space-admin-2)]">
+                <label className="flex min-h-11 items-center gap-[var(--space-admin-2)]">
                   <input type="checkbox" name="compris" value="oui" required />
                   Je comprends que cela ne peut pas être annulé.
                 </label>

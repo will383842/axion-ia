@@ -20,10 +20,6 @@ vi.mock("@/features/apporteurs-reseau/numeros-anciens", () => ({
   limiteDesNumeros: () => new Date("2026-01-01T00:00:00Z"),
   lireNumerosAnciens: h.numeros,
 }));
-vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: string | null) => v }));
-vi.mock("@/lib/prisma", () => ({
-  prisma: { apporteurReseau: { findUnique: async () => ({ prenom: "Camille", nom: "Recette" }) } },
-}));
 
 import NumerosAnciensPage from "../../../numeros-anciens/page";
 import EffacementApporteurPage from "../page";
@@ -49,6 +45,7 @@ beforeEach(() => {
   vi.stubEnv("APPORTEUR_EFFACEMENT_CONSOLE_ENABLED", "true");
   h.numeros.mockResolvedValue({ nombre: 3, apporteurs: 2, plusAncien: null });
   h.apercu.mockResolvedValue({
+    nom: "Camille Recette",
     issue: "conserve",
     version: 7,
     dejaEffaceLe: null,

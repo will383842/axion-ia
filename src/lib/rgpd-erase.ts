@@ -4848,7 +4848,8 @@ export async function eraseReseauApporteurForEmail(
   }
   const effaceLe = new Date();
   await viderIdentiteProfessionnelle(a.id, effaceLe);
-  // Comme « Effacer le dossier » (`retrait.ts`) : plus rien ne dit qui était la personne, et la fiche porte sa date.
+  // Comme « Effacer le dossier » (`retrait.ts`), sauf le lien vers la candidature : GARDÉ, il porte le refus d'e-mail
+  // de la personne sous ses autres adresses (`email-manuel`). La candidature s'efface par sa propre demande.
   await prisma.apporteurReseau.update({
     where: { id: a.id },
     data: {
@@ -4859,7 +4860,6 @@ export async function eraseReseauApporteurForEmail(
       statutJuridique: null,
       regimeTva: null,
       declarations: PrismaRuntime.DbNull,
-      submissionId: null,
       effaceLe,
       contratCle: null,
       contratSha256: null,

@@ -39,7 +39,7 @@ export async function effacerDepuisLaConsole(d: DemandeEffacementConsole): Promi
   // Prise du geste : le dossier est encore celui qui a été montré, et un second clic ne repart pas. Son lien
   // s'arrête ici, avant le premier effacement.
   const pris = await prisma.apporteurReseau.updateMany({
-    where: { id: d.apporteurId, versionLien: d.version, emailHash: a.emailHash, effaceLe: null },
+    where: { id: d.apporteurId, versionLien: d.version, effaceLe: null },
     data: { versionLien: { increment: 1 } },
   });
   if (pris.count !== 1)
@@ -72,6 +72,11 @@ export async function effacerDepuisLaConsole(d: DemandeEffacementConsole): Promi
     await tracer("apporteur.effacement_interrompu", {});
     throw err;
   }
+  // L'adresse a changé entre la lecture et l'effacement : personne n'a été trouvé.
+  if (r.apporteur === "aucun") {
+    await tracer("apporteur.effacement_interrompu", {});
+    return refus(`Le dossier a changé pendant le geste. ${RIEN} Relisez l'aperçu.`);
+  }
   // Fait : une trace en panne ne le présente pas comme raté (la demande est déjà tracée).
   await tracer("apporteur.effacement_fait", {
     issue: r.apporteur,
@@ -88,11 +93,13 @@ function messageDe(r: EffacementManuel): string {
   return [
     r.apporteur === "conserve_obligation_legale"
       ? "Effacement fait. L'identité de facturation, le contrat et les pièces comptables sont gardés, comme la loi l'impose."
-      : "Effacement fait. Plus rien dans ce dossier ne dit qui était la personne.",
+      : "Effacement fait. L'identité de la personne n'est plus dans ce dossier.",
     ...(r.pageNonRetiree
       ? ["ATTENTION : sa page publique n'a pas pu être retirée. Retirez-la à la main."]
       : r.pagePublique
-        ? ["Sa page publique est retirée."]
+        ? [
+            "Sa page publique est retirée ; son texte et sa photo restent hors ligne, à effacer à part dans Collaborateurs.",
+          ]
         : []),
     ...(r.contratSansPdf ? ["Le fichier du contrat signé manque : à vérifier."] : []),
   ].join(" ");

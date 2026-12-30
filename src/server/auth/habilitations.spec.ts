@@ -593,13 +593,17 @@ describe("console des apporteurs — droits par rôle", () => {
   });
 
   describe("droits des administrateurs inchangés", () => {
-    // Origine des ventes (lot 5-D7) : le super administrateur seul, lecture comprise.
+    // Origine des ventes (lot 5-D7), effacer un apporteur : le super administrateur seul, lecture comprise.
     const PAGES_SUPER_ADMIN_SEUL = new Set(
-      PAGES.filter((f) => f.endsWith("/apporteurs/ventes-origine/page.tsx")),
+      PAGES.filter(
+        (f) =>
+          f.endsWith("/apporteurs/ventes-origine/page.tsx") ||
+          f.endsWith("/apporteurs/[id]/effacement/page.tsx"),
+      ),
     );
 
-    it("l'exception « super administrateur seul » désigne bien une page", () => {
-      expect(PAGES_SUPER_ADMIN_SEUL.size).toBe(1);
+    it("l'exception « super administrateur seul » désigne bien deux pages", () => {
+      expect(PAGES_SUPER_ADMIN_SEUL.size).toBe(2);
     });
 
     it.each(PAGES)(
