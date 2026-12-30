@@ -611,14 +611,10 @@ describe("🔴 RECTIFICATION générique — une régénération motivée n'est 
     });
   });
 
-  it("🔴 rectifie la pièce la PLUS RÉCENTE, pas la première", async () => {
-    // Le kit OPCO en est le cas d'école : `018` original cassé, `024` copie
-    // corrigée, puis la rectification. Déclarer rectifier `018` laisserait
-    // `024` vivante au registre sans que rien ne dise qu'elle est morte —
-    // c'est-à-dire les deux pièces concurrentes que tout ceci évite.
+  it("🔴 rectifie l'original le plus récent, jamais une copie", async () => {
     mockPrisma.documentGenere.findFirst.mockResolvedValue({
-      id: "doc-024",
-      numero: "AXI-DOC-2026-024",
+      id: "doc-018",
+      numero: "AXI-DOC-2026-018",
     });
 
     await generateDocument({
@@ -636,6 +632,7 @@ describe("🔴 RECTIFICATION générique — une régénération motivée n'est 
     // Et jamais une pièce déjà annulée : la chaîne de remplacement doit
     // désigner la dernière qui faisait foi.
     expect(appel.where["annuleeAt"]).toBeNull();
+    expect(appel.where["estCopie"]).toBe(false);
   });
 
   it("sans pièce antérieure, c'est un premier original — pas un échec", async () => {

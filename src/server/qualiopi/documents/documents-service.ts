@@ -396,7 +396,8 @@ async function piecePrecedenteDe(
   const filtre = filtreMemePiece(input);
   if (filtre === null) return null;
   return prisma.documentGenere.findFirst({
-    where: { ...filtre, annuleeAt: null },
+    // Une rectification remplace un original : une copie, même plus récente, n'est pas visée.
+    where: { ...filtre, annuleeAt: null, estCopie: false },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     select: { id: true, numero: true },
   });
