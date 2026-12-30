@@ -52,6 +52,7 @@ function field(p: Partial<Payload>, key: keyof Payload, fallback: string): strin
 
 const COPY = {
   fr: {
+    eyebrow: "Votre devis",
     title: "Votre devis Axion-IA.com",
     intro: (n: string) => (n ? `Bonjour ${n},` : "Bonjour,"),
     body: (num: string, montant: string) =>
@@ -72,6 +73,7 @@ const COPY = {
     close: "Bien cordialement,\nWilliams",
   },
   en: {
+    eyebrow: "Your quote",
     title: "Your Axion-IA.com quote",
     intro: (n: string) => (n ? `Hello ${n},` : "Hello,"),
     body: (num: string, montant: string) =>
@@ -136,6 +138,7 @@ export function DevisEnvoiEmail({
     <EmailLayout
       famille="B"
       locale={locale}
+      eyebrow={t.eyebrow}
       title={t.title}
       /* Le pré-en-tête reprenait l'objet mot pour mot. Il porte désormais le
          montant et la date de validité — ce qu'on cherche avant d'ouvrir. */

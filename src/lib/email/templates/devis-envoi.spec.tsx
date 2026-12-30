@@ -166,3 +166,13 @@ describe("devis-envoi : clé facultative `salutation`", () => {
     expect(r.html).not.toContain("<b>&");
   });
 });
+
+describe("devis-envoi : surtitre", () => {
+  it.each([
+    ["fr", "Votre devis"],
+    ["en", "Your quote"],
+  ] as const)("%s : reprend le libellé de la famille", async (locale, libelle) => {
+    const r = await renderEmailTemplate("devis-envoi", locale, BASE);
+    expect(r.html).toMatch(new RegExp(`data-bloc="surtitre"[^>]*>(<!--[^>]*-->)*${libelle}<`));
+  });
+});
