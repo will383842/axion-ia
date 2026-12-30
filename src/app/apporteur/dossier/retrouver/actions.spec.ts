@@ -14,6 +14,11 @@ const h = vi.hoisted(() => ({
   argent: vi.fn<(...a: unknown[]) => Promise<boolean>>(async () => false),
   marque: vi.fn<(...a: unknown[]) => Promise<boolean>>(async () => false),
   alerteMarque: vi.fn(async (..._a: unknown[]) => undefined),
+  factures: vi.fn<(...a: unknown[]) => Promise<boolean>>(async () => false),
+  retrait: vi.fn<(...a: unknown[]) => Promise<unknown>>(async () => null),
+}));
+vi.mock("@/features/apporteurs-reseau/espace-solde", () => ({
+  facturesAGarder: (...a: unknown[]) => h.factures(...a),
 }));
 vi.mock("@/features/apporteurs-reseau/changement-email-blocages", () => ({
   oppositionSansRetourActive: (...a: unknown[]) => h.marque(...a),
@@ -34,6 +39,7 @@ vi.mock("@/features/apporteurs-reseau/envois", () => ({
 }));
 vi.mock("@/features/apporteurs-reseau/retrait", () => ({
   argentEnJeu: (...a: unknown[]) => h.argent(...a),
+  retraitDe: (...a: unknown[]) => h.retrait(...a),
 }));
 vi.mock("@/features/apporteurs-reseau/journal-connexions-requete", () => ({
   noterConnexionDeLaRequete: (...a: unknown[]) => h.noter(...a),
@@ -150,6 +156,29 @@ describe("dossier résilié avec de l'argent en jeu (B1 bis)", () => {
     h.argent.mockResolvedValueOnce(true);
     await demande({ email: "claire@exemple.fr" });
     expect(h.envoyer).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("contrat terminé et tout versé, avec des factures à garder", () => {
+  const fiche = {
+    id: ID,
+    prenom: "Claire",
+    statut: "resilie",
+    versionLien: 1,
+    email: "chiffre:c@exemple.fr",
+  };
+
+  it("le lien part ; jamais pour une fiche retirée du réseau", async () => {
+    h.fiche.mockResolvedValue(fiche);
+    h.factures.mockResolvedValueOnce(true);
+    await demande({ email: "claire@exemple.fr" });
+    expect(h.envoyer).toHaveBeenCalledTimes(1);
+
+    h.envoyer.mockClear();
+    h.factures.mockResolvedValueOnce(true);
+    h.retrait.mockResolvedValueOnce({ le: new Date() });
+    await demande({ email: "claire@exemple.fr" });
+    expect(h.envoyer).not.toHaveBeenCalled();
   });
 });
 

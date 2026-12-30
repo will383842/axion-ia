@@ -55,6 +55,9 @@ vi.mock("@/lib/prisma", () => {
   };
 });
 
+const { facturesAGarder } = vi.hoisted(() => ({ facturesAGarder: vi.fn(async () => false) }));
+vi.mock("../espace-solde", () => ({ facturesAGarder }));
+
 import { lireDossierParLien, lireEspacePourConsole } from "../donnees";
 import { jetonDossier } from "../jeton";
 
@@ -175,6 +178,20 @@ describe("lireEspacePourConsole : même logique que lireDossierParLien", () => {
     argentEnJeu.mockResolvedValue(true);
     const r = await lireEspacePourConsole(ID);
     expect(r).toMatchObject({ etat: "ouvert", dossier: { restreint: true } });
+  });
+});
+
+describe("résilié et tout versé, avec des factures à garder (nouvel espace)", () => {
+  it("la page reste, restreinte et marquée soldée ; retiré : toujours fermé", async () => {
+    m.statut = "resilie";
+    facturesAGarder.mockResolvedValue(true);
+    expect(await lireEspacePourConsole(ID)).toMatchObject({
+      etat: "ouvert",
+      dossier: { restreint: true, solde: true },
+    });
+    retraitDe.mockResolvedValue(new Date("2026-10-01"));
+    expect(await lireEspacePourConsole(ID)).toMatchObject({ etat: "ferme" });
+    facturesAGarder.mockResolvedValue(false);
   });
 });
 
