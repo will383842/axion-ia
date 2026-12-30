@@ -57,3 +57,12 @@ describe("nomFichierDocument", () => {
     expect(nom.length).toBeLessThan(120);
   });
 });
+
+it.each([
+  ["devis", "Devis signe - AXI-1.pdf"],
+  ["contrat", "Contrat de formation signe - AXI-1.pdf"],
+  ["facture", "Facture signee - AXI-1.pdf"],
+  ["convention", "Convention de formation signee - AXI-1.pdf"],
+] as const)("accorde « signé » avec la pièce : %s", (type, attendu) => {
+  expect(nomFichierDocument({ type, numero: "AXI-1", suffixe: "signee" })).toBe(attendu);
+});

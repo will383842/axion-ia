@@ -275,14 +275,16 @@ async function lireFicheComplete(
     const dates = [rendezVousTenus, dernierEmail?.envoyeAt ?? null].filter(
       (d): d is Date => d instanceof Date,
     );
+    // Miroir de `factureEnRetard` (`qualiopi/financements/retard-facture.ts`) : jour de Paris,
+    // le statut stocké ne décide que pour une facture sans échéance.
     const nbFacturesEnRetard = facturesFormation.filter(
       (f) =>
         f.avoirDeId === null &&
         estFactureOuverte(f.statut) &&
         resteReclamableCents(f) > 0 &&
-        (f.statut === "en_retard" ||
-          (f.echeanceAt !== null &&
-            aujourdhuiParis(f.echeanceAt).getTime() < aujourdhui.getTime())),
+        (f.echeanceAt === null
+          ? f.statut === "en_retard"
+          : aujourdhuiParis(f.echeanceAt).getTime() < aujourdhui.getTime()),
     ).length;
     fiche.sante = santeDuCompte({
       maintenant,
