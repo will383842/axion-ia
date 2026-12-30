@@ -123,7 +123,6 @@ export async function VueEntreprisesV10({
         titreDansLaVue
       >
         <div className="mt-4 space-y-6">
-          <OngletsEntreprises contexte={contexte} actif="carnet" {...onglets} />
           {await VueCarnet({
             id: dossier.id,
             jeton: contexte.jeton,
@@ -132,6 +131,7 @@ export async function VueEntreprisesV10({
             ligne,
             cherche,
             titreDansLaVue: true,
+            onglets: <OngletsEntreprises contexte={contexte} actif="carnet" {...onglets} />,
           })}
         </div>
       </EspaceCadre>

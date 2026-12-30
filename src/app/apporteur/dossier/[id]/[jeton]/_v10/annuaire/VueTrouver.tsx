@@ -305,6 +305,8 @@ export async function VueTrouver({
       : recherche
         ? await Resultats({ dossier, jeton, recherche, carnet })
         : null;
+  // Sous le bloc de tête, comme sur les autres écrans de la rubrique.
+  const sousOnglets = <OngletsEntreprises contexte={contexte} actif="trouver" {...onglets} />;
   return (
     <EspaceCadre
       actif="entreprises"
@@ -315,23 +317,29 @@ export async function VueTrouver({
       titre={T.titre}
       sousTitre={T.sousTitre}
       titreDansLaVue={fiche === null}
+      bandeau={{ decor: <Loupe className="sb-decor sb-decor-bandeau" /> }}
     >
       <div className="mt-4 space-y-4" data-vue-b="">
-        <OngletsEntreprises contexte={contexte} actif="trouver" {...onglets} />
         {refusEmprunt ? (
           <p role="alert" className="bg-sand text-fg rounded-2xl p-4 text-[18px] font-bold">
             {TEXTES_VERIFIER.reponses.emprunt}
           </p>
         ) : null}
         {fiche === null ? (
-          <Formulaire id={dossier.id} jeton={jeton} recherche={recherche} />
+          <>
+            <Formulaire id={dossier.id} jeton={jeton} recherche={recherche} />
+            {sousOnglets}
+          </>
         ) : (
-          <a
-            href={`${chemin}#${ancre}`}
-            className={`text-terracotta-deep inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4 ${ANNEAU}`}
-          >
-            {T.retour}
-          </a>
+          <>
+            {sousOnglets}
+            <a
+              href={`${chemin}#${ancre}`}
+              className={`text-terracotta-deep inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4 ${ANNEAU}`}
+            >
+              {T.retour}
+            </a>
+          </>
         )}
         {fiche === null && !recherche ? (
           <Bloc fond="peche" className="flex-row! items-center gap-4!">

@@ -155,11 +155,15 @@ describe("🔴 le deadline-checker des campagnes tourne hors de Next", () => {
 
   it("🔴 TÉMOIN− : partie du helper de la console — l'ancien chemin du cron — la garde MORD", () => {
     // C'est le défaut exact d'avant le 2026-09-16, rejoué sur le code actuel :
-    // l'enveloppe reste `"use server"` et lit `next/headers`, à bon droit. Si ce
+    // l'enveloppe lit `next/headers`, à bon droit. Si ce
     // témoin cesse de rougir, la marche ou les motifs sont devenus aveugles.
     const ancien = fautes(fermeture(HELPER_DE_LA_CONSOLE));
-    expect(ancien.actions).toContain("src/server/content-gen/shared/activity-log.ts");
     expect(ancien.nextHeaders).toContain("src/server/content-gen/shared/activity-log.ts");
+  });
+
+  it("TÉMOIN− : le motif « use server » reconnaît une directive hors de `server/actions/`", () => {
+    const action = fautes(fermeture(join(SRC, "features/admin-users/actions.ts")));
+    expect(action.actions).toContain("src/features/admin-users/actions.ts");
   });
 
   it("le worker est bien enregistré dans l'entrée du conteneur worker", () => {

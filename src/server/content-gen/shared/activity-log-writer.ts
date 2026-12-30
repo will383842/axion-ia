@@ -3,7 +3,7 @@
  *
  * ── POURQUOI CE MODULE EXISTE ────────────────────────────────────────────────
  *
- * 🔴 `logActivity` (`activity-log.ts`, juste à côté) est une Server Action.
+ * 🔴 `logActivity` (`activity-log.ts`, juste à côté) était une Server Action.
  * Elle ouvrait son unique `try` par `await headers()`, puis écrivait la ligne
  * DANS LE MÊME `try`. Hors d'une requête Next — c'est le cas de tout worker
  * BullMQ, qui tourne `tsx src/server/queue/worker.ts` — `headers()` lève, le
