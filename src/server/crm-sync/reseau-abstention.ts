@@ -1,7 +1,8 @@
 /**
  * Envoi au CRM de la liste « ne pas démarcher » (contrat apporteurs, art. 3.5). ÉTEINT par défaut.
  *
- * Deux cas, et rien d'autre : la réservation provisoire finie sans validation (à son terme, ou
+ * Trois cas, et rien d'autre : la vérification « disponible » de moins de 30 jours
+ * (`verifications-enregistrees.ts`), la réservation provisoire finie sans validation (à son terme, ou
  * coupée par la résiliation de l'apporteur), et la déclaration refusée « hors champ ». Pendant la
  * réservation et l'attribution la Société PEUT démarcher : rien ne part alors.
  *
@@ -36,6 +37,7 @@ import {
   jourParis,
 } from "@/features/apporteurs-reseau/regle-attribution";
 import { finDuNiemeJourParis } from "@/features/apporteurs-reseau/regles";
+import { abstentionsDesVerifications } from "@/features/apporteurs-reseau/verifications-enregistrees";
 import { prisma } from "@/lib/prisma";
 import { redis } from "@/lib/redis";
 
@@ -283,6 +285,7 @@ export async function lireOccupees(
 /** Les fins à venir (>= aujourd'hui à Paris) et les levées. Une lecture en échec lève. */
 async function lireFins(maintenant: Date): Promise<{ cle: string; finLe: string }[]> {
   const depuis = new Date(maintenant.getTime() - AGE_MAX_MS);
+  const fins = await abstentionsDesVerifications(maintenant);
   const echues: Reservation[] = await prisma.presentationReservation.findMany({
     where: { echueAt: { gte: depuis } },
     select: SELECT_RESERVATION,
@@ -304,7 +307,7 @@ async function lireFins(maintenant: Date): Promise<{ cle: string; finLe: string 
     select: SELECT_PRESENTATION,
   });
   const toutes = [...terminees, ...refus];
-  if (toutes.length === 0) return [];
+  if (toutes.length === 0) return fins;
   const ids = toutes.map((p) => p.id);
   const enAttente = new Set(
     (
@@ -331,7 +334,6 @@ async function lireFins(maintenant: Date): Promise<{ cle: string; finLe: string 
   const occupees = await lireOccupees(refus, etablissements);
   const aujourdhui = jourParis(maintenant);
 
-  const fins: { cle: string; finLe: string }[] = [];
   for (const p of toutes) {
     if (enAttente.has(p.id) || occupees.has(p.id) || !horsEssai.has(p.apporteurId)) continue;
     const r = reservations.get(p.id);
