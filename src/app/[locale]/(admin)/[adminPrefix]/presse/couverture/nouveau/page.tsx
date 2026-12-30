@@ -1,5 +1,5 @@
 /**
- * Admin — Salle de presse · création d'une retombée presse.
+ * Admin — Espace presse · création d'une retombée presse.
  *
  * Formulaire FR-only (média, URL article, date, titre FR, titre EN optionnel,
  * statut). Poste vers le server action `createMediaCoverage(formData)`. En cas
@@ -24,7 +24,7 @@ import { gardePage } from "@/server/auth/garde-page";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Salle de presse — Nouvelle retombée | Axion-IA Admin",
+  title: "Espace presse — Nouvelle retombée | Axion-IA Admin",
   robots: { index: false, follow: false },
 };
 

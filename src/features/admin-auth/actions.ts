@@ -26,6 +26,7 @@ import {
   cleConnexionCompte,
   cleConnexionIp,
 } from "@/lib/limites-connexion-admin";
+import { MSG_MOT_DE_PASSE_INCORRECT } from "./messages-identite";
 import {
   idAppareilConnu,
   nomCookieAppareil,
@@ -352,7 +353,7 @@ export async function setup2FAConfirmAction(
   if (user.twoFactorEnabled) return { ok: false, error: "2FA déjà activée." };
   const motDePasse = String(formData.get("password") ?? "");
   if (!(await verifyPasswordSafe(user.passwordHash, motDePasse))) {
-    return { ok: false, error: "Mot de passe incorrect." };
+    return { ok: false, error: MSG_MOT_DE_PASSE_INCORRECT };
   }
 
   const verification = verifierCode2FAStocke(
@@ -460,7 +461,7 @@ async function verifierMotDePasseEtCode(formData: FormData): Promise<Verifie> {
     return { ok: false, error: "2FA non activée." };
   }
   if (!(await verifyPasswordSafe(compte.passwordHash, parsed.data.password))) {
-    return { ok: false, error: "Mot de passe incorrect." };
+    return { ok: false, error: MSG_MOT_DE_PASSE_INCORRECT };
   }
   return {
     ok: true,
