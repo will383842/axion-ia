@@ -16981,6 +16981,28 @@ model ApporteurRetour {
   @@map("apporteur_retours")
 }
 
+/// Vérification d'entreprise faite par un apporteur (contrat, article 3.5), éteint : « Vérifier une
+/// entreprise » (toute réponse) et « Trouver des entreprises » (réponse « disponible »).
+/// Sans clé étrangère (fenêtre app/worker, effacement RGPD) ; CHECK sur l'origine et la réponse.
+/// À l'effacement, les numéros sont vidés et la ligne datée (`effaceeAt`) ; rien n'est supprimé.
+/// rgpd: dossier-client
+model ApporteurVerification {
+  id          String    @id @default(uuid()) @db.Uuid
+  apporteurId String    @map("apporteur_id") @db.Uuid
+  /// verifier | trouver (CHECK).
+  origine     String    @db.VarChar(10)
+  siren       String?   @db.VarChar(9)
+  siret       String?   @db.VarChar(14)
+  /// disponible | non_disponible | deja_a_vous (CHECK).
+  reponse     String    @db.VarChar(20)
+  verifieeAt  DateTime  @default(now()) @map("verifiee_at") @db.Timestamptz(3)
+  effaceeAt   DateTime? @map("effacee_at") @db.Timestamptz(3)
+
+  @@index([apporteurId, verifieeAt(sort: Desc)])
+  @@index([siren, verifieeAt(sort: Desc)])
+  @@map("apporteur_verifications")
+}
+
 /// Historique des connexions d'un apporteur à son espace (plan 2026-12-04, ACCES-ESPACE-…).
 /// Une ligne = une VISITE (pages à moins de 30 min d'écart, même appareil) ou un événement
 /// (échec, déconnexion, lien demandé). Sans clé étrangère (fenêtre app/worker, effacement RGPD).
