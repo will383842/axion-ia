@@ -516,6 +516,8 @@ Lu par le **site** seulement (cible `site` dans `coolify-drapeau.yml`, scope RUN
 
 Allumé, un CV ou une photo reçus passent à l'antivirus à chaque ouverture ou publication depuis la console. Fichier sain : rien ne change. Fichier refusé : il n'est ni affiché ni publié, et reste conservé. Pas de réponse de l'antivirus : la console propose de réessayer. Éteint : ouverture directe, comme avant.
 
+Allumé, les fichiers qui partent ensuite par e-mail ou vers une personne sont aussi contrôlés avant d'être enregistrés ou publiés : document joint aux apporteurs, document d'intervention publié, document ajouté en console (presse comprise), questionnaire HTML, scan de devis signé. Fichier refusé : ni enregistré ni publié, avec un message ; pour un document d'intervention, le fichier refusé est détaché du brouillon sans être effacé. Antivirus sans réponse, ou fichier trop gros : accepté, noté au journal (`securite.fichier.non_controle`) et signalé à l'équipe. Un brouillon d'intervention modifié pendant le contrôle n'est pas publié : « Réessayez ». L'import ZIP des kits n'est pas contrôlé.
+
 Pose : `gh workflow run coolify-drapeau.yml -f cle=CV_ANTIVIRUS_OUVERTURE -f valeur=true -f cible=site -f redeploy=true`. Retour arrière : la même commande avec `valeur=false`.
 
 ## `SECURITE_ALERTES_ENABLED` — messages internes de sécurité
