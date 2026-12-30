@@ -77,6 +77,9 @@ describe("intertitre du plan : liste de tailles de lot", () => {
     "Pourquoi 8 pièces sur 10, 50 et 100 pièces ?",
     "Qu'est-ce qui change depuis 2019, 10 et 100 pièces ?",
     "Qu'est-ce qui change entre 1,100 et 500 € ?",
+    "Pourquoi une pièce coûte-t-elle 45 à 100 pièces ?",
+    "Pourquoi le prix passe-t-il de 45 à 12 à 100 pièces ?",
+    "Comment passer de 10 à 100 pièces par heure ?",
   ])("refusé : %s", async (titre) => {
     expect(redacteur(titre)).not.toEqual([]);
     expect(await verificateur(titre)).toContain(titre);
@@ -155,6 +158,11 @@ describe("meta-description trop courte", () => {
 
   it("écarte une suite qui commence par un mot de reprise si une autre convient", () => {
     expect(metaDescriptionDepuis(`${court} ${longue} ${reprise} ${longue} ${autre}`)).toBe(autre);
+  });
+
+  it("écarte aussi une suite qui commence par un mot de liaison", () => {
+    const liaison = `Pourtant, on oublie encore ${"le temps de réglage ".repeat(4)}relevé.`;
+    expect(metaDescriptionDepuis(`${court} ${longue} ${liaison} ${longue} ${autre}`)).toBe(autre);
   });
 
   it("garde la suite à mot de reprise s'il n'y en a pas d'autre", () => {
