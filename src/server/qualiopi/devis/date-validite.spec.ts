@@ -69,16 +69,18 @@ describe("validité d'un devis : jusqu'à la fin du jour imprimé, heure de Pari
     });
   }
 
-  it("date par défaut : 30 jours, enregistrée en fin de journée, jour imprimé (UTC) inchangé", () => {
+  it("date par défaut : 30 jours, comptés depuis le jour de Paris, enregistrée en fin de journée", () => {
     // [instant de création, jour imprimé attendu, instant enregistré]
     const cas = [
-      // 00 h 30 à Paris le 16 juillet : le serveur (UTC) est encore le 15.
-      ["2026-07-15T22:30:00Z", "2026-08-14", "2026-08-14T21:59:59.000Z"],
-      // 00 h 30 à Paris le 16 décembre.
-      ["2026-12-15T23:30:00Z", "2027-01-14", "2027-01-14T22:59:59.000Z"],
+      // 00 h 30 à Paris le 16 juillet : le serveur (UTC) est encore le 15, le devis part du 16.
+      ["2026-07-15T22:30:00Z", "2026-08-15", "2026-08-15T21:59:59.000Z"],
+      // 00 h 30 à Paris le 1er janvier : le serveur est encore en décembre.
+      ["2026-12-31T23:30:00Z", "2027-01-31", "2027-01-31T22:59:59.000Z"],
+      // Même jour, à midi : même date.
+      ["2027-01-01T11:00:00Z", "2027-01-31", "2027-01-31T22:59:59.000Z"],
       // Les 30 jours enjambent le passage à l'heure d'été, puis le retour à l'heure d'hiver.
       ["2026-03-01T12:00:00Z", "2026-03-31", "2026-03-31T21:59:59.000Z"],
-      ["2026-09-30T23:30:00Z", "2026-10-30", "2026-10-30T22:59:59.000Z"],
+      ["2026-09-30T23:30:00Z", "2026-10-31", "2026-10-31T22:59:59.000Z"],
     ] as const;
     for (const [creation, jour, attendu] of cas) {
       const d = dateValiditeParDefaut(new Date(creation));

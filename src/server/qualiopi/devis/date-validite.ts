@@ -64,12 +64,11 @@ function finDuJour(msMinuitUtc: number): Date {
 }
 
 /**
- * Date de validité par défaut : la fin de la journée, 30 jours plus tard. Le jour est celui que le
- * PDF imprime (le serveur formate les dates en UTC).
+ * Date de validité par défaut : la fin de la journée, 30 jours après le jour civil de Paris. Un devis
+ * créé à 0 h 30 compte donc à partir de ce jour-là, pas de la veille encore en cours sur le serveur.
  */
 export function dateValiditeParDefaut(maintenant: Date = new Date()): Date {
-  const cible = maintenant.getTime() + JOURS_VALIDITE_DEVIS * JOUR_MS;
-  return finDuJour(cible - (cible % JOUR_MS));
+  return finDuJour(minuitParisUtc(maintenant) + JOURS_VALIDITE_DEVIS * JOUR_MS);
 }
 
 /**
