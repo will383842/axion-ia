@@ -1,15 +1,15 @@
 {
   "slug": "club-d-affaires-apporteur-d-affaires",
   "publieLe": "2026-12-27",
-  "misAJour": "2026-12-29",
+  "misAJour": "2026-12-30",
   "titre": "Club d'affaires : devenir apporteur d'affaires rémunéré ?",
-  "description": "Membre d'un club ou d'un réseau d'entrepreneurs : comment recommander La Journée IA sans gêner vos relations ni les règles du groupe.",
-  "h1": "Club d'affaires : proposer La Journée IA à votre réseau ?",
-  "h1Accent": "réseau",
+  "description": "Membre d'un club ou d'un réseau d'entrepreneurs : être payé pour recommander La Journée IA, sans gêner vos relations ni le règlement du groupe.",
+  "h1": "Membre d'un club d'affaires : devenir apporteur rémunéré ?",
+  "h1Accent": "apporteur rémunéré",
   "accroche": "Une poignée de main au club, et tout peut commencer.",
-  "reponse": "Oui, un membre de club peut recommander La Journée IA à un dirigeant qu'il a réellement rencontré. Lisez d'abord le règlement de votre groupe, car certains encadrent les affaires entre membres.",
+  "reponse": "Oui, un membre de club d'affaires peut être apporteur rémunéré et présenter à Axion-IA.com un dirigeant qu'il a réellement rencontré. Lisez d'abord le règlement du groupe : certains encadrent les affaires entre membres.",
   "chapo": "Vous recommandez déjà des entreprises à table : voici ce que change un contrat écrit.",
-  "fil": "Membre d'un club d'affaires",
+  "fil": "Membre de club d'affaires et apporteur",
   "illustration": {
     "nom": "carnet",
     "mots": ["Petit-déjeuner du réseau", "Visite d'atelier", "Carte échangée"],
@@ -193,8 +193,8 @@
     },
     {
       "id": "commission",
-      "intertitre": "Et la commission, combien et quand ?",
-      "accent": "quand",
+      "intertitre": "Quelle commission pour un membre de club, et quand ?",
+      "accent": "commission",
       "fond": "mocha",
       "bloc": {
         "type": "formule",
@@ -255,6 +255,10 @@
     "connaissances": "Pendant que le café coule, le gérant de la serrurerie évoque ses plannings. Si votre règlement le permet, sortez un flyer et prolongez après la séance.",
     "visites": "Entre deux réunions, rendez visite aux membres dans leurs locaux. Voir leur activité vous aide à choisir le bon flyer."
   },
+  "flyersMetier": {
+    "choix": ["dirigeants"],
+    "accroche": "Entre membres du club, ce flyer convient à un dirigeant qui veut un échange en tête-à-tête, loin de la table commune."
+  },
   "questionsIntertitre": "Que se demande-t-on entre membres du club ?",
   "questions": [
     {
@@ -288,7 +292,7 @@
     },
     {
       "question": "Que gagne un membre de club qui recommande La Journée IA ?",
-      "reponse": "Une commission sur chaque Journée IA payée par l'entreprise présentée, et une autre sur ses frais de mise en service payés. Les taux figurent au contrat.",
+      "reponse": "Un membre de club touche une commission sur chaque Journée IA payée par l'entreprise qu'il présente, et une autre sur ses frais de mise en service payés. Les taux figurent au contrat d'Axion-IA.com.",
       "sources": [
         {
           "type": "plan12A",
@@ -302,7 +306,7 @@
     },
     {
       "question": "Un autre membre du club a-t-il pu déclarer la même société avant moi ?",
-      "reponse": "C'est possible : la première fiche enregistrée l'emporte. Vous apprenez alors que la société n'est pas disponible, sans savoir qui la détient. Déclarez donc tôt.",
+      "reponse": "C'est possible : chez Axion-IA.com, la première déclaration enregistrée l'emporte. Vous apprenez alors que la société n'est pas disponible, sans savoir quel apporteur la détient.",
       "sources": [
         {
           "type": "site",
@@ -318,7 +322,7 @@
     },
     {
       "question": "Dois-je organiser moi-même le rendez-vous du dirigeant rencontré au club ?",
-      "reponse": "Non. Vous déclarez son entreprise avec son accord, et il réserve son rendez-vous lui-même. S'il le fait dans les 60 jours, l'entreprise vous est attribuée 6 mois.",
+      "reponse": "Non, le dirigeant réserve lui-même son rendez-vous avec Axion-IA.com, une fois déclaré avec son accord. S'il le fait dans les 60 jours, son entreprise vous est attribuée 6 mois.",
       "sources": [
         {
           "type": "plan12A",
@@ -333,7 +337,7 @@
     },
     {
       "question": "Puis-je utiliser le logo d'Axion-IA.com dans la présentation de mon club ?",
-      "reponse": "Oui, une licence gratuite le permet, dans les formes prévues par la charte de marque qui vous est remise avec vos documents.",
+      "reponse": "Oui, le contrat d'apporteur donne une licence gratuite du logo d'Axion-IA.com. Votre présentation au club suit la charte de marque remise avec vos documents.",
       "sources": [
         {
           "type": "plan12A",
@@ -348,7 +352,7 @@
     },
     {
       "question": "Comment devenir apporteur d'affaires quand on a un bon réseau ?",
-      "reponse": "Prenez rendez-vous, lisez le contrat, puis signez avec un SIREN actif. Commencez par les dirigeants avec qui vous avez réellement échangé et qui acceptent que vous transmettiez leurs coordonnées.",
+      "reponse": "Commencez par un rendez-vous avec Axion-IA.com et la lecture du contrat, à signer avec un SIREN actif. Présentez ensuite les dirigeants de votre réseau avec qui vous avez réellement échangé et qui l'acceptent.",
       "sources": [
         {
           "type": "plan12A",
@@ -358,7 +362,7 @@
     },
     {
       "question": "Combien de contacts faut-il pour commencer comme apporteur d'affaires ?",
-      "reponse": "Un seul suffit : le contrat ne fixe aucun volume. Choisissez un dirigeant que vous connaissez bien, demandez son accord, puis ajoutez les autres quand l'occasion se présente.",
+      "reponse": "Un seul contact suffit pour commencer chez Axion-IA.com : aucun volume n'est fixé. Choisissez un dirigeant que vous connaissez bien, demandez son accord, puis ajoutez les autres quand l'occasion se présente.",
       "sources": [
         {
           "type": "site",
@@ -384,6 +388,10 @@
     {
       "type": "page",
       "slug": "la-journee-ia-ce-que-vous-recommandez"
+    },
+    {
+      "type": "page",
+      "slug": "chef-d-entreprise-apporteur-d-affaires"
     },
     {
       "type": "site",

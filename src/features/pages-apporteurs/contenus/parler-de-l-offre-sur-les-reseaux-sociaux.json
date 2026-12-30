@@ -1,13 +1,13 @@
 {
   "slug": "parler-de-l-offre-sur-les-reseaux-sociaux",
-  "titre": "Apporteur d'affaires : parler de l'offre en ligne",
-  "description": "Publier sur La Journée IA quand on est apporteur : ce que le contrat permet, ce qu'il écarte, et trois exemples de messages courts.",
-  "h1": "Peut-on parler de l'offre sur les réseaux sociaux ?",
+  "titre": "Apporteur d'affaires sur LinkedIn : que peut-on publier ?",
+  "description": "Publier sur LinkedIn ou Facebook quand on est apporteur d'affaires : ce que le contrat permet, ce qu'il écarte, et trois messages prêts à adapter.",
+  "h1": "Que publier sur les réseaux sociaux quand on est apporteur d'affaires ?",
   "h1Accent": "réseaux sociaux",
   "accroche": "Un message sincère, et la bonne personne vous écrit.",
-  "reponse": "Oui, librement et sans demander d'accord avant, en vous présentant comme apporteur d'affaires indépendant. Le prix public du site peut se dire, hors taxes, sans le discuter ; remise, délai et résultat ne s'annoncent pas.",
+  "reponse": "Un apporteur d'affaires parle librement de La Journée IA en ligne, sans accord préalable, en se présentant comme indépendant. Le prix public du site peut se dire, hors taxes, sans le discuter ; remise, délai et résultat ne s'annoncent pas.",
   "chapo": "Un profil professionnel est souvent l'endroit où un dirigeant de votre entourage vous lit. Voici ce qui se publie avec assurance.",
-  "fil": "Publier sur les réseaux",
+  "fil": "Publier sur LinkedIn et les réseaux",
   "illustration": {
     "nom": "affiche",
     "mots": ["Ce qui se publie", "Ce qui reste hors ligne"],
@@ -315,7 +315,7 @@
     },
     {
       "question": "Peut-on payer une publicité Google qui contient le nom d'Axion-IA.com ?",
-      "reponse": "Non, l'achat de mots-clés reprenant ce nom est interdit. Une publication ordinaire sur votre profil reste libre, au rythme que vous voulez.",
+      "reponse": "Non, l'achat de mots-clés reprenant ce nom est interdit à l'apporteur. Une publication ordinaire sur votre profil reste libre, au rythme que vous voulez.",
       "sources": [
         {
           "type": "site",
@@ -325,7 +325,7 @@
       ]
     },
     {
-      "question": "Comment trouver des entreprises en publiant sur les réseaux sans démarcher en masse ?",
+      "question": "Comment un apporteur d'affaires trouve-t-il des entreprises sur les réseaux, sans démarcher en masse ?",
       "reponse": "Posez une question sur une tâche répétée, puis répondez une à une aux dirigeants qui réagissent. Les envois en masse ou automatisés non sollicités sont interdits.",
       "sources": [
         {
@@ -378,13 +378,13 @@
     {
       "type": "site",
       "href": "/fr/journee-ia",
-      "libelle": "La page de La Journée IA"
+      "libelle": "La Journée IA, la page à partager en ligne"
     }
   ],
   "appel": {
     "intertitre": "Un texte à relire avant de vous lancer ?",
     "accent": "relire",
-    "texte": "Prenez rendez-vous avec votre projet de texte : si vous le souhaitez, nous vérifions ensemble votre statut d'indépendant, le prix cité hors taxes et l'absence de toute remise ou promesse."
+      "texte": "Prenez rendez-vous avec votre projet de texte. Si vous le souhaitez, nous vérifions avec vous que votre statut d'apporteur indépendant y figure, que le prix cité est hors taxes, et qu'aucune remise ni promesse n'y est faite."
   },
   "droit": [
     {
@@ -395,7 +395,7 @@
     }
   ],
   "avantages": [],
-  "misAJour": "2026-12-29",
+  "misAJour": "2026-12-30",
   "challenges": {
     "intertitre": "Publier peut-il rapporter des primes ?",
     "accent": "primes",

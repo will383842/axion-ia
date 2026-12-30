@@ -1,13 +1,13 @@
 {
   "slug": "recommander-la-journee-ia-association",
-  "titre": "Apporteur d'affaires : La Journée IA en association",
-  "description": "Adhésions, plannings, assemblée : comment aborder une association qui a des salariés, et trouver qui peut y décider d'un achat.",
+  "titre": "Proposer une journée d'IA à une association : à qui parler",
+  "description": "Présidence, bureau ou directeur salarié : comment un apporteur d'affaires trouve qui décide dans une association, puis lui présente La Journée IA.",
   "h1": "Comment présenter La Journée IA à une association ?",
   "h1Accent": "association",
   "accroche": "Vous croyez à cette association. Donnez-lui un bel élan.",
-  "reponse": "Commencez par chercher qui décide, puis parlez des adhésions, des plannings et de l'assemblée. Visez une structure qui a des salariés ou une équipe au bureau.",
-  "fil": "Auprès d'une association",
-  "misAJour": "2026-12-29",
+  "reponse": "Avant de présenter La Journée IA d'Axion-IA.com à une association, cherchez qui décide : présidence, bureau ou direction salariée. L'apporteur d'affaires parle ensuite des adhésions, des plannings et de l'assemblée.",
+  "fil": "La Journée IA dans une association",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "cabinet",
     "mots": ["Bureau", "Bénévoles", "Assemblée"],
@@ -163,7 +163,7 @@
             "dessin": "siege"
           },
           {
-            "titre": "Une fédération et ses antennes",
+            "titre": "Une association à plusieurs antennes",
             "texte": "Le siège tient les adhésions, les antennes remontent les changements. Cherchez la personne qui coordonne l'ensemble.",
             "taille": "association-collectivite",
             "dessin": "relais"
@@ -340,7 +340,7 @@
     },
     {
       "question": "Un bénévole peut-il devenir apporteur auprès de son association ?",
-      "reponse": "Oui, s'il n'en est pas salarié, avec un SIREN actif. Il signale son intérêt au bureau et à Axion-IA.com, sans voter.",
+      "reponse": "Oui, s'il n'en est pas salarié et s'il a un SIREN actif. Ce bénévole signale son intérêt au bureau de l'association et à Axion-IA.com, et ne prend pas part au vote.",
       "sources": [
         {
           "type": "plan12A",
@@ -408,7 +408,7 @@
     },
     {
       "question": "Peut-on utiliser le fichier des membres pour trouver des entreprises à présenter ?",
-      "reponse": "Ce fichier reste à l'association. Proposez uniquement des structures que vous connaissez, avec l'accord de la personne rencontrée. C'est plus simple pour tous.",
+      "reponse": "Non, le fichier des membres reste à l'association. Un apporteur d'affaires présente à Axion-IA.com des structures qu'il connaît, avec l'accord de la personne rencontrée.",
       "sources": [
         {
           "type": "plan12A",
@@ -422,7 +422,7 @@
     },
     {
       "question": "Que se passe-t-il après la déclaration d'une association ?",
-      "reponse": "Votre nom reste attaché à cette association pendant soixante jours, puis six mois si elle réserve un rendez-vous pendant ce délai. Axion-IA.com présente et réalise La Journée IA.",
+      "reponse": "Axion-IA.com attend que l'association réserve un rendez-vous, dans les soixante jours. Elle vous est alors attribuée six mois ; l'équipe lui présente La Journée IA et la réalise si elle commande.",
       "sources": [
         {
           "type": "plan12A",

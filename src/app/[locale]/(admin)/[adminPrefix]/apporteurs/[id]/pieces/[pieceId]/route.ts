@@ -18,6 +18,7 @@ import { lireOctetsPiece } from "@/features/apporteurs-reseau/requetes-console";
 import { signalerErreurReseau } from "@/features/apporteurs-reseau/signaler";
 import { prisma } from "@/lib/prisma";
 import { analyserOctets } from "@/server/careers/clamav";
+import { MESSAGE_TROP_GROS, noterVerdict } from "@/server/securite/fichiers-a-controler";
 import { refuserSiHorsConsole } from "@/server/auth/garde-route-console";
 import {
   peutLireContratEtPiecesApporteur,
@@ -60,9 +61,11 @@ export async function GET(
   if (p.type === "photo" && !peutVoirPhotoApporteur(role))
     return refus(403, "Réservé aux administrateurs.");
   const verdict = await analyserOctets(p.octets, 30_000, "pièce d'apporteur, à l'ouverture");
-  if (verdict.issue === "infecte")
-    return refus(409, "L'antivirus a trouvé un risque dans ce fichier.");
-  if (verdict.issue === "indisponible") {
+  // Un fichier « à contrôler » perd sa marque sur un verdict sain ; bloqué, il le reste.
+  const suite = await noterVerdict("PieceApporteur", pieceId.toLowerCase(), verdict);
+  if (suite === "infecte") return refus(409, "L'antivirus a trouvé un risque dans ce fichier.");
+  if (suite === "trop_gros") return refus(409, MESSAGE_TROP_GROS);
+  if (suite === "muet") {
     return refus(
       503,
       "La vérification antivirus est momentanément indisponible. Réessayez dans quelques minutes.",

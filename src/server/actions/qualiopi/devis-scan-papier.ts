@@ -24,6 +24,8 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import type { AdminSession } from "@/server/actions/knowledge/_guards";
 import { requireAdminWrite, logQualiopiActivity } from "./_guards";
+import { verifierAuDepot } from "@/server/careers/cv-storage";
+import { signalerAccepteSansControle } from "@/server/securite/alertes-fichiers";
 import { apresSignature } from "@/server/qualiopi/documents/signature/apres-signature";
 import { contexteRequete } from "@/server/qualiopi/documents/signature/contexte-requete";
 import { signerDocument } from "@/server/qualiopi/documents/signature/document-signature-service";
@@ -64,6 +66,8 @@ const MSG_DEJA_SIGNE = "Ce devis est déjà signé par le client.";
 const MSG_SCAN_VU = "Ce scan a déjà été versé.";
 const PREFIXE_ACTIVATION_DEVIS =
   "Devis enregistré comme signé, mais la suite n'a pas pu être lancée automatiquement.";
+const MSG_INFECTE =
+  "L'antivirus a refusé ce fichier. Rien n'a été versé : numérisez de nouveau le devis signé.";
 const MSG_STOCKAGE = "Le scan n'a pas pu être enregistré. Rien n'a été versé : réessayez.";
 
 const entreeSchema = z.object({
@@ -255,6 +259,14 @@ export async function verserScanDevisSigneAction(
     return refus(MSG_ETAT);
   }
 
+  // Refus seulement sur un verdict « infecté » : antivirus en panne, le scan est versé (il n'est
+  // pas perdu) et la panne est signalée à l'équipe.
+  const antivirus = await verifierAuDepot(octets, "scan de devis signé");
+  if (antivirus === "infecte") {
+    await journaliserRefus(session, "antivirus_infecte", devisId);
+    return refus(MSG_INFECTE);
+  }
+
   try {
     const res = await signerDocument({
       documentGenereId: piece.id,
@@ -295,6 +307,13 @@ export async function verserScanDevisSigneAction(
       sansCopiePartielle: true,
     });
 
+    if (antivirus === "muet") {
+      await signalerAccepteSansControle("scan de devis signé", {
+        type: "DocumentSignature",
+        id: res.signatureId,
+      });
+    }
+
     // Horodatage RFC 3161 du sceau : premier essai sans attendre, sans jamais défaire la signature.
     void Promise.resolve()
       .then(() => horodaterSignature(res.signatureId))
@@ -311,6 +330,7 @@ export async function verserScanDevisSigneAction(
           signatureId: res.signatureId,
           scanSha256,
           tailleOctets: octets.byteLength,
+          ...(antivirus === "muet" ? { antivirus: "non_controle" } : {}),
           statutSignature: res.statutSignature,
           // Transcription seulement : `signeAt` reste l'heure du versement, le scan fait foi.
           dateEcriteParClient: dateEcrite === "" ? null : dateEcrite,

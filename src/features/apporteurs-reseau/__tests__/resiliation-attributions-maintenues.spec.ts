@@ -11,6 +11,7 @@ const db = vi.hoisted(() => ({
   pres: [] as Record<string, unknown>[],
   res: [] as Record<string, unknown>[],
   journal: [] as Record<string, unknown>[],
+  rebonds: [] as string[],
   tableResiliationAbsente: false,
   alertes: [] as string[],
   clesAlertes: [] as string[],
@@ -86,6 +87,7 @@ vi.mock("@/lib/prisma", () => {
         return { count: 1 };
       }),
     },
+    emailLog: { findMany: vi.fn(async () => db.rebonds.map((entityId) => ({ entityId }))) },
     teamMember: { findUnique: vi.fn(async () => null) },
     activityLog: {
       create: vi.fn(async (a: { data: Ligne }) => {
@@ -138,6 +140,7 @@ beforeEach(() => {
   db.clesAlertes = [];
   db.messagesAlertes = [];
   db.tableResiliationAbsente = false;
+  db.rebonds = [];
 });
 
 const N1 = avenant("2.8", "2026-12-20T10:00:00Z");
@@ -361,5 +364,69 @@ describe("e-mail de prise d'effet : la phrase suit le CONTRAT", () => {
       maintienParEngagement: true,
     });
     expect(db.pres.map((p) => p.statut)).toEqual(["reservee", "confirmee"]);
+  });
+});
+
+describe("silence tombé avant la fin, pas encore écrit (contrats d'avant la 2.8, art. 3.2 et 12.3)", () => {
+  const JOUR = 86_400_000;
+  /** Une seule entreprise, jamais contactée, dont le silence tombe à `silence`. */
+  const attente = (silence: Date) => {
+    db.pres = [
+      {
+        id: "S",
+        statut: "reservee",
+        protegeeJusquAt: null,
+        contactEnvoyeAt: null,
+        recueAt: new Date(silence.getTime() - 60 * JOUR),
+      },
+    ];
+    db.res = [];
+  };
+  const finir = async (version: string) => {
+    Object.assign(db.ligne!, { initiative: "apporteur", fondement: "11.1" });
+    db.apporteur.signatureApporteur = { version };
+    expect(await executerResiliation("APP1", EFFET, EFFET)).toMatchObject({ ok: true });
+    expect(db.alertes).toEqual([]);
+    return db.pres[0]!;
+  };
+  const SANS_DROIT = { statut: "terminee", protegeeJusquAt: null };
+
+  it.each(["2.3", "2.4", "2.5", "2.6"])("%s : le droit reste, coupé à la fin", async (version) => {
+    attente(EFFET);
+    expect(await finir(version)).toMatchObject({
+      statut: "terminee",
+      confirmeeAt: EFFET,
+      confirmationTacite: true,
+      protegeeJusquAt: EFFET,
+    });
+  });
+
+  it("une milliseconde après la fin, ou contact revenu en erreur : aucun droit", async () => {
+    attente(new Date(EFFET.getTime() + 1));
+    const tardive = await finir("2.6");
+    expect(tardive).toMatchObject(SANS_DROIT);
+    expect(tardive).not.toHaveProperty("confirmeeAt");
+
+    db.apporteur.statut = "signe";
+    attente(new Date(EFFET.getTime() - JOUR));
+    db.rebonds = ["S"];
+    const rebondie = await finir("2.6");
+    expect(rebondie).toMatchObject(SANS_DROIT);
+    expect(rebondie).not.toHaveProperty("confirmeeAt");
+  });
+
+  it.each(["2.8", "2.9", "2.11", "2.13"])("%s : rien ne change", async (version) => {
+    attente(new Date(EFFET.getTime() - JOUR));
+    const p = await finir(version);
+    expect(p).toMatchObject(SANS_DROIT);
+    expect(p).not.toHaveProperty("confirmeeAt");
+  });
+
+  it("une ligne de réservation l'emporte sur le silence, même sous un ancien contrat", async () => {
+    attente(new Date(EFFET.getTime() - JOUR));
+    db.res = [{ presentationId: "S", regle: "rendez_vous", reserveeJusquAt: TERME_RESA }];
+    const p = await finir("2.6");
+    expect(p).toMatchObject(SANS_DROIT);
+    expect(p).not.toHaveProperty("confirmeeAt");
   });
 });

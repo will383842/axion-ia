@@ -59,7 +59,20 @@ const SEGMENT_PAR_CIBLE: Readonly<Record<string, string>> = {
   // Chantier « e-mail après l'échange » : le clic du candidat mène à sa fiche, où se trouve le
   // geste « Envoyer le contrat ».
   CandidatApporteur: "contacts/commercial",
+  // Page publique en ligne après une demande d'effacement : la fiche qui porte le geste de retrait.
+  TeamMember: "collaborateurs",
+  ApporteurReseau: "apporteurs",
 };
+
+/** Le lien « Retirer la page publique » d'une alerte dont les métadonnées en désignent une, sinon `null`. */
+export function lienPagePublique(metadata: unknown, base: string): string | null {
+  if (!metadata || typeof metadata !== "object") return null;
+  const page = (metadata as { pagePublique?: unknown }).pagePublique;
+  if (!page || typeof page !== "object") return null;
+  const { type, id } = page as { type?: unknown; id?: unknown };
+  if (typeof type !== "string" || typeof id !== "string") return null;
+  return lienCible(type, id, base);
+}
 
 /** Les types que ce module sait atteindre. Exporté pour la garde. */
 export const CIBLES_ATTEIGNABLES: readonly string[] = Object.keys(SEGMENT_PAR_CIBLE);

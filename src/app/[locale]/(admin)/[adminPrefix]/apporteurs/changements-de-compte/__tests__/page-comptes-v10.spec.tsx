@@ -42,6 +42,13 @@ vi.mock("@/features/apporteurs-reseau/requetes-changements-iban", () => ({
   ],
 }));
 
+vi.mock("@/features/apporteurs-reseau/noms-des-demandes", () => ({
+  lireNomsDesDemandes: async () => new Map([["a1", "Nora Inventée"]]),
+}));
+vi.mock("@/server/auth/habilitations", () => ({
+  peutOuvrirDossierApporteur: (role: string) => role === "super_admin",
+}));
+
 import Page from "../page";
 
 const ENV = "APPORTEUR_CONSOLE_V10_ENABLED";
@@ -61,6 +68,14 @@ describe("comptes bancaires, interrupteur console éteint", () => {
 });
 
 describe("comptes bancaires, interrupteur console allumé", () => {
+  it("le nom n'apparaît que pour un rôle qui ouvre les dossiers", async () => {
+    expect(await rendre(true)).toContain("Nora Inventée");
+    h.role = "reader";
+    expect(await rendre(true)).not.toContain("Nora Inventée");
+    h.role = "super_admin";
+    expect(await rendre(false)).not.toContain("Nora Inventée");
+  });
+
   it("mêmes demandes, mêmes liens, mêmes états", async () => {
     const eteint = await rendre(false);
     const allume = await rendre(true);

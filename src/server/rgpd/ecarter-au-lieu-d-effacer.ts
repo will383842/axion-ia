@@ -19,7 +19,8 @@
  *      l'accès à l'espace client est retiré, liens et sessions révoqués (ADR 0086) ;
  *   5. (retiré) le site n'envoie PLUS de demande `erase` au CRM : l'opposition (étape 1) le prévient
  *      déjà, et une suppression côté CRM serait contraire à la décision « aucune suppression » ;
- *      (les carnets des apporteurs ne sont que COMPTÉS : la cloche le dit, le geste est en console) ;
+ *      (les carnets des apporteurs ne sont que COMPTÉS : la cloche le dit, le geste est en console ;
+ *      de même la page publique : elle RESTE en ligne, l'alerte le dit et mène au geste de retrait) ;
  *   6. la PREUVE de la demande est gardée au journal (`gdpr.*`, empreintes seulement) ;
  *   7. Williams reçoit une alerte dans la CLOCHE de la console, niveau `critique` (« à traiter »),
  *      avec l'ÉCHÉANCE à un mois calendaire dans le texte (RGPD art. 12.3), SANS l'adresse ni le
@@ -40,6 +41,7 @@ import { ecarterEmailsNonRangesPour, ecarterRapportsAvantAuditPourEmail } from "
 import { apporteursDontLeCarnetContient } from "@/features/apporteurs-reseau/carnet/comptage";
 import { couperPresentationsPourEmail } from "@/lib/rgpd-presentation-coupure";
 import { fermerEspaceClientPourEmail } from "@/features/dossier-client/couper-acces-espace-client";
+import { pagePubliqueEnLigne, type PagePubliqueEnLigne } from "@/lib/rgpd-page-publique";
 
 import {
   ACTION_DEMANDE_EFFACEMENT,
@@ -70,6 +72,8 @@ const ORIGINES_SANS_MARQUE: ReadonlySet<OrigineDemandeEffacement> = new Set(["me
 export interface DemandeEcart {
   readonly email: string;
   readonly origine: OrigineDemandeEffacement;
+  /** Le lieu exact, écrit dans l'alerte à la place du libellé de l'origine. Ne change rien d'autre. */
+  readonly lieu?: string;
   readonly adminUserId?: string | null;
   /** Motif saisi en console (sans adresse). */
   readonly motif?: string | null;
@@ -104,6 +108,8 @@ export interface ResultatEcart {
   readonly emailsNonRangesEcartes: number;
   /** Accès à l'espace client retirés (adresse prouvée seulement). */
   readonly accesEspaceClientRetires: number;
+  /** Une page publique est en ligne : rien ne l'a retirée, l'alerte le dit. */
+  readonly pagePublique?: true;
   readonly journalId: string | null;
   readonly etapesEnEchec: readonly EtapeEcart[];
 }
@@ -259,6 +265,18 @@ export async function ecarterPourDemandeEffacement(d: DemandeEcart): Promise<Res
     },
   );
 
+  // Page publique : seulement LUE (le retrait est un geste). `undefined` = lecture en panne, l'alerte le dit.
+  let page: PagePubliqueEnLigne | null | undefined;
+  try {
+    const a = await prisma.apporteurReseau.findUnique({
+      where: { emailHash: empreinte },
+      select: { id: true },
+    });
+    page = await pagePubliqueEnLigne({ emailHash: empreinte, apporteurId: a?.id ?? null });
+  } catch (e) {
+    console.error(`[rgpd] page publique non vérifiée : ${nomErreur(e)}`);
+  }
+
   // 6. Preuve de la demande (aucune adresse en clair).
   const reference = d.cible?.id ?? d.jti ?? null;
   let journalId: string | null = null;
@@ -325,15 +343,21 @@ export async function ecarterPourDemandeEffacement(d: DemandeEcart): Promise<Res
         : carnets > 0
           ? ` La personne figure dans ${carnets} carnet(s) d'apporteur : voir ${geste}.`
           : ` Aucun carnet d'apporteur ne porte cette adresse ; à vérifier aussi par téléphone : ${geste}.`;
+    const surLaPage =
+      page === undefined
+        ? " La page publique n'a pas pu être vérifiée : voir Collaborateurs."
+        : page !== null
+          ? " ⚠️ Page publique en ligne : la retirer (lien « Retirer la page publique » sur cette alerte)."
+          : "";
     // 🔴 Ni l'adresse ni le motif libre : une alerte `critique` part par e-mail
     // (`alertes/envoi-groupe.ts`), et ce texte serait copié dans l'e-mail et la file d'envoi.
     // La personne se retrouve par la référence de la trace (`journalId`) et l'empreinte de
     // l'alerte (`cibleId`) ; l'adresse se relit dans le canal d'origine de la demande.
     const message =
-      `Demande reçue le ${jourParis(quand)} par ${LIBELLE_ORIGINE[d.origine]}.${sansMarque} ` +
+      `Demande reçue le ${jourParis(quand)} par ${d.lieu ?? LIBELLE_ORIGINE[d.origine]}.${sansMarque} ` +
       "Rien n'a été supprimé. À faire : décider ce qui doit être effacé (art. 17 RGPD) et " +
       `répondre à la personne AVANT LE ${echeance} (un mois, art. 12.3 RGPD). Réf. ${refAlerte}.` +
-      `${dansLesCarnets} Le CRM est à traiter à part.${pannes}`;
+      `${dansLesCarnets}${surLaPage} Le CRM est à traiter à part.${pannes}`;
     const creee = await creerOuDedup({
       code: CODE_ALERTE_EFFACEMENT,
       niveau: "critique",
@@ -341,7 +365,12 @@ export async function ecarterPourDemandeEffacement(d: DemandeEcart): Promise<Res
       message,
       cibleType: "EmailOpposition",
       cibleId: cibleIdAlerteDepuisEmpreinte(empreinte),
-      metadata: { journalId, origine: d.origine, echeance },
+      metadata: {
+        journalId,
+        origine: d.origine,
+        echeance,
+        ...(page ? { pagePublique: page } : {}),
+      },
     });
     // Demande dédoublonnée (alerte déjà OUVERTE pour cette personne) : aucune alerte neuve. On inscrit cette trace sur l'alerte existante pour que
     // la demande puisse se fermer avec elle (`metadata.journalIds`, lu par `demandes.ts`).
@@ -367,7 +396,13 @@ export async function ecarterPourDemandeEffacement(d: DemandeEcart): Promise<Res
           : [];
         await prisma.alerteSysteme.update({
           where: { id: existante.id },
-          data: { metadata: { ...meta, journalIds: [...new Set([...deja, journalId])] } as never },
+          data: {
+            metadata: {
+              ...meta,
+              journalIds: [...new Set([...deja, journalId])],
+              ...(page ? { pagePublique: page } : {}),
+            } as never,
+          },
         });
       }
     }
@@ -383,6 +418,7 @@ export async function ecarterPourDemandeEffacement(d: DemandeEcart): Promise<Res
     rapportsEcartes: rapports,
     emailsNonRangesEcartes,
     accesEspaceClientRetires,
+    ...(page ? { pagePublique: true as const } : {}),
     journalId,
     etapesEnEchec: enEchec,
   };

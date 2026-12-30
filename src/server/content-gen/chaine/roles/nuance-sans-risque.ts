@@ -4,6 +4,7 @@
  * correspond du début à la fin à l'une des `TOURNURES_ADMISES` (liste fermée). Les exclusions et le
  * contexte restent une seconde protection. Au moindre doute : non (la ligne reste bloquante).
  */
+import { ATTRIBUE } from "../../fact-check/blocs-exemple";
 import { NOMS_D_OUTILS } from "../noms-outils";
 import { nombresDe } from "./nombres";
 import { normaliserTitre } from "./structure-hn";
@@ -14,7 +15,8 @@ export const CODE_A_NUANCER = "affirmation_a_nuancer";
 const mots = (...alternatives: string[]) =>
   new RegExp(`(?<![\\p{L}])(?:${alternatives.join("|")})(?![\\p{L}])`, "iu");
 
-const EXCLUSIONS: ReadonlyArray<RegExp> = [
+// Chiffre et date : la phrase les contrôle déjà ailleurs.
+const CHIFFRES_ET_DATES: ReadonlyArray<RegExp> = [
   // Chiffre, nombre en lettres, pourcentage, proportion.
   /\p{N}|%|€|\$|£/u,
   mots(
@@ -30,10 +32,33 @@ const EXCLUSIONS: ReadonlyArray<RegExp> = [
     "semaines?|hebdomadaires?|jours?|journ[ée]es?|quotidien\\p{L}*|heures?|minutes?|trimestr\\p{L}*|semestr\\p{L}*",
     "si[eè]cles?|d[ée]cennies?|dur[ée]es?|d[ée]lais?|[ée]ch[ée]ances?|depuis|aujourd|hier|demain|bient[ôo]t|r[ée]cemment|d[ée]sormais|dor[ée]navant",
   ),
+];
+
+/** Mots des définitions générales (« le taux de marge », « le coût de revient »). */
+const COUT = mots("prix|co[ûu]t\\p{L}*");
+const MARGE = mots("marges?");
+/** « Les barèmes de prix et les réductions » : le nom seul, jamais le verbe « réduire ». */
+const REDUCTION = mots("r[ée]ductions?");
+/** Proportion dite en mots, protection, pénalité ; « taux de marque », souvent confondu avec la marge. */
+const AUTRES_ALLEGATIONS = mots(
+  "doubl\\p{L}*|tripl\\p{L}*|quadrupl\\p{L}*|moiti[ée]|tiers|quarts?|plupart|[ée]vit\\p{L}*|coupures?|p[ée]nalit\\p{L}*|taux de marque",
+);
+
+const ARGENT: ReadonlyArray<RegExp> = [
   // Prix, montant.
   mots(
-    "euros?|prix|tarifs?|co[ûu]t\\p{L}*|montants?|gratuit\\p{L}*|payant\\p{L}*|paie\\p{L}*|pay[ée]\\p{L}*",
+    "euros?|tarifs?|montants?|gratuit\\p{L}*|payant\\p{L}*|paie\\p{L}*|pay[ée]\\p{L}*",
     "budgets?|devis|frais|honoraires|somme|cher|ch[eè]res?|factur[ée]\\p{L}*",
+  ),
+];
+
+/** Obligation, sanction, organisme, financement, résultat, client, promesse, santé, sécurité, lien. */
+const SENSIBLES: ReadonlyArray<RegExp> = [
+  // Résultat (client ou non).
+  mots(
+    "client[eè]?l?e?s?|t[ée]moign\\p{L}*|accompagn[ée]\\p{L}*|nous avons|r[ée]sultats?|gains?|gagn\\p{L}*|[ée]conomi\\p{L}*",
+    "rentab\\p{L}*|productivit[ée]|chiffres?|b[ée]n[ée]fices?|augment\\p{L}*|r[ée]dui\\p{L}*",
+    "baisse\\p{L}*|hausse\\p{L}*|multipli\\p{L}*|divis\\p{L}*",
   ),
   // Loi, règle, obligation.
   mots(
@@ -52,12 +77,6 @@ const EXCLUSIONS: ReadonlyArray<RegExp> = [
   mots(
     "financ\\p{L}*|aides|(?:une?|l['’]|d['’]|des|cette|aucune|quelle) ?aide|subvention\\p{L}*|cr[ée]dits?|imp[ôo]ts?",
     "fiscal\\p{L}*|pr[êe]ts?|bourses?|exon[ée]r\\p{L}*|d[ée]duc\\p{L}*|d[ée]dui\\p{L}*|rembours\\p{L}*|prise? en charge",
-  ),
-  // Résultat (client ou non).
-  mots(
-    "client[eè]?l?e?s?|t[ée]moign\\p{L}*|accompagn[ée]\\p{L}*|nous avons|r[ée]sultats?|gains?|gagn\\p{L}*|[ée]conomi\\p{L}*",
-    "rentab\\p{L}*|productivit[ée]|marges?|chiffres?|b[ée]n[ée]fices?|augment\\p{L}*|r[ée]dui\\p{L}*|r[ée]duc\\p{L}*",
-    "baisse\\p{L}*|hausse\\p{L}*|multipli\\p{L}*|divis\\p{L}*",
   ),
   // Promesse, garantie, affirmation absolue, futur.
   mots(
@@ -111,6 +130,15 @@ const EXCLUSIONS: ReadonlyArray<RegExp> = [
   /⟦|https?:|www\.|@|\p{L}\.(?:fr|com|org|net|eu|io|ai)(?!\p{L})|&#?\w+;/iu,
 ];
 
+const EXCLUSIONS: ReadonlyArray<RegExp> = [
+  ...CHIFFRES_ET_DATES,
+  COUT,
+  MARGE,
+  REDUCTION,
+  ...ARGENT,
+  ...SENSIBLES,
+];
+
 /**
  * Premiers mots admis : mots-outils. Tout autre premier mot peut être un nom propre (doute). La
  * majuscule de ce mot est la seule tolérée de la phrase.
@@ -123,6 +151,33 @@ const OUVREURS: ReadonlySet<string> = new Set(
     "plusieurs quelques cependant toutefois pourtant concrètement autrement"
   ).split(" "),
 );
+
+/** La famille « promesse » prend la préposition « sur » pour « sûr » : on la retire avant. */
+const sansSur = (t: string) => t.replace(/(?<![\p{L}])sur(?![\p{L}])/giu, " ");
+
+/** Ce qu'une phrase à chiffre repris d'un exemple ne doit jamais porter (`chiffres-admis.ts`). */
+export const porteAutreSens = (t: string): boolean =>
+  MARGE.test(t) ||
+  REDUCTION.test(t) ||
+  AUTRES_ALLEGATIONS.test(t) ||
+  ATTRIBUE.test(t) ||
+  SENSIBLES.some((m) => m.test(sansSur(t)));
+
+const ouvreurDe = (t: string) => /^[«"“(\s]*(\p{L}+)/u.exec(t);
+
+/**
+ * Début sur un mot-outil (pas un nom propre) et aucune famille sensible. Argent en général toléré
+ * pour les seuls « prix », « coût », « marge » et « réductions » : une définition reste une note.
+ */
+export function sansFamilleSensible(phrase: string): boolean {
+  const debut = ouvreurDe(phrase);
+  return (
+    debut !== null &&
+    OUVREURS.has(debut[1]!.toLowerCase()) &&
+    !ATTRIBUE.test(phrase) &&
+    ![AUTRES_ALLEGATIONS, ...ARGENT, ...SENSIBLES].some((m) => m.test(sansSur(phrase)))
+  );
+}
 
 /** Chiffre ou famille exclue : sert à la phrase ET à son contexte. */
 const risque = (t: string): boolean => nombresDe(t).length > 0 || EXCLUSIONS.some((m) => m.test(t));
@@ -176,7 +231,7 @@ function tournureAdmise(phrase: string): boolean {
 export function nuanceSansRisque(phrase: string): boolean {
   const t = phrase.replace(/\s+/g, " ").trim();
   if (!tournureAdmise(t)) return false;
-  const debut = /^[«"“(\s]*(\p{L}+)/u.exec(t);
+  const debut = ouvreurDe(t);
   if (debut === null || !OUVREURS.has(debut[1]!.toLowerCase())) return false;
   const apresInitiale = t.slice(debut[0].length - debut[1]!.length + 1);
   if (/\p{Lu}/u.test(apresInitiale)) return false;

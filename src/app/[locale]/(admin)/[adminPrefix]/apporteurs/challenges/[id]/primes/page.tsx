@@ -41,8 +41,10 @@ import {
   reprendrePrimePourFraudeAction,
   retablirPrimeAction,
   retirerCorrectionAction,
+  validerPrime,
   validerPrimeAction,
 } from "@/features/apporteurs-reseau/actions-primes-console";
+import { precisionDeCooptation } from "@/features/apporteurs-reseau/precision-cooptation";
 import { estCarteDeLAnnee } from "@/features/apporteurs-reseau/challenge-carte-annee";
 import { lireChallenge } from "@/features/apporteurs-reseau/challenge-donnees";
 import { niveauDe } from "@/features/apporteurs-reseau/challenge-paliers";
@@ -249,6 +251,8 @@ const texte = (code: string | undefined, table: Readonly<Record<string, string>>
 interface LignePrime {
   id: string;
   nom: string;
+  /** Prime de présentation : qui a été présenté, ou que la personne l'a été. */
+  precision: string | null;
   nbJournees: number;
   atteintLe: string;
   statut: string;
@@ -283,7 +287,16 @@ interface LignePrime {
 }
 
 const colonnes: ReadonlyArray<AdminTableColumn<LignePrime>> = [
-  { key: "apporteur", header: "Apporteur", cell: (l) => l.nom || "Apporteur" },
+  {
+    key: "apporteur",
+    header: "Apporteur",
+    cell: (l) => (
+      <>
+        {l.nom || "Apporteur"}
+        {l.precision ? <p className="text-[length:var(--text-admin-sm)]">{l.precision}</p> : null}
+      </>
+    ),
+  },
   { key: "journees", header: "Journées retenues", cell: (l) => l.nbJournees, align: "right" },
   { key: "atteintLe", header: "Jour d'atteinte", cell: (l) => l.atteintLe },
   {
@@ -539,13 +552,17 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
   const finPassee = new Date().toISOString().slice(0, 10) > challenge.finLe;
   // Carte de l'année et Premiers pas créent des primes pendant la période : le bouton y est utile.
   let primesEnCoursDePeriode = false;
-  if (peutDecider && !finPassee && challengesPaliersActifs()) {
+  // Un challenge à niveaux : lui seul montre « Prime enregistrée » avant la validation.
+  let aDesNiveaux = false;
+  if (challengesPaliersActifs()) {
     try {
       const n = await prisma.challengeApporteur.findUnique({
         where: { id },
         select: { niveau: true },
       });
-      primesEnCoursDePeriode = !!n && (estCarteDeLAnnee(n) || niveauDe(n) === "demarrage");
+      aDesNiveaux = !!n?.niveau;
+      primesEnCoursDePeriode =
+        peutDecider && !finPassee && !!n && (estCarteDeLAnnee(n) || niveauDe(n) === "demarrage");
     } catch {
       // Illisible : le bouton reste celui d'avant.
     }
@@ -560,6 +577,18 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
   const nomComplet = (a: { prenom: string | null; nom: string | null }) =>
     [decryptPii(a.prenom), decryptPii(a.nom)].filter(Boolean).join(" ").trim();
   const nomDe = new Map(apporteurs.map((a) => [a.id, nomComplet(a)]));
+  // Les personnes présentées : lecture à part, pour ne toucher ni aux voies ni aux contrats ci-dessous.
+  const presentes = [...new Set(primes.flatMap((p) => (p.presenteId ? [p.presenteId] : [])))];
+  const nomsPresentes = new Map(
+    presentes.length === 0
+      ? []
+      : (
+          await prisma.apporteurReseau.findMany({
+            where: { id: { in: presentes } },
+            select: { id: true, prenom: true, nom: true },
+          })
+        ).map((a) => [a.id, nomComplet(a)]),
+  );
   // `null` : avenants illisibles, la validation est bloquée pour toutes les lignes.
   const voies = await voiesDesPrimes(apporteurs, challenge, new Date());
   const sansVersion = new Set(
@@ -637,6 +666,7 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
     .map((p) => ({
       id: p.id,
       nom: nomDe.get(p.apporteurId) ?? "",
+      precision: precisionDeCooptation(p, nomsPresentes),
       nbJournees: p.nbJournees,
       atteintLe: dateFr(p.atteintLe.toISOString().slice(0, 10)),
       statut: p.statut,
@@ -740,6 +770,29 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
         )
       : new Set<string>();
 
+  // Ce qu'un clic verserait aujourd'hui, lu par la validation elle-même, sans rien écrire.
+  const verifiables = new Map<string, number>();
+  if (peutDecider && paliers) {
+    for (const l of lignes) {
+      if (l.statut !== "a_valider" || l.niveau === null || l.montantCents === null) continue;
+      // Une lecture en échec ne dit rien : la page et ses boutons restent, le clic revérifie tout.
+      try {
+        const r = await validerPrime(l.id, true, "", undefined, undefined, true);
+        if (r.ok && r.verifiableHtCents !== undefined && r.verifiableHtCents < l.montantCents)
+          verifiables.set(l.id, r.verifiableHtCents);
+      } catch {
+        // Rien à afficher pour cette ligne.
+      }
+    }
+  }
+  const phraseVerifiable = (id: string): string | null => {
+    const v = verifiables.get(id);
+    if (v === undefined) return null;
+    return v === 0
+      ? "Rien n'est vérifiable aujourd'hui (rapport, délai ou contrôle en attente)."
+      : `${montantEnLettres(v)} HT vérifiables aujourd'hui : un clic ne verse que cette somme.`;
+  };
+
   // Les gestes d'une prime : les mêmes formulaires dans les deux dessins.
   const gestesDe = (l: LignePrime) => {
     const decisions =
@@ -780,6 +833,11 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
             {l.ferme || l.contratIllisible ? (
               <p id={`ferme-${l.id}`} className="text-left text-[length:var(--text-admin-sm)]">
                 {l.ferme ? MESSAGE_CHALLENGE_FERME : MESSAGE_CONTRAT_ILLISIBLE}
+              </p>
+            ) : null}
+            {!consoleDessinActif() && phraseVerifiable(l.id) ? (
+              <p className="text-left text-[length:var(--text-admin-sm)] font-semibold">
+                {phraseVerifiable(l.id)}
               </p>
             ) : null}
             <BoutonEnvoi
@@ -996,7 +1054,7 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
   const enBas = (
     <>
       <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
-        {challengesPaliersActifs() && challengesEspaceActifs()
+        {aDesNiveaux && challengesEspaceActifs()
           ? "Avant la validation, le nouvel espace de l'apporteur peut déjà afficher « Prime enregistrée »."
           : "Rien n'est montré à l'apporteur avant la validation."}{" "}
         Après la validation, la ligne « Prime exceptionnelle » apparaît dans l&apos;espace quand son
@@ -1034,6 +1092,7 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
         cartes={lignes.map((l) => ({
           id: l.id,
           nom: l.nom || "Apporteur",
+          precision: l.precision,
           aValider: l.statut === "a_valider" || l.complement !== null,
           aValiderCents: l.statut === "a_valider" ? l.montantCents : 0,
           montantCents: l.montantCents,
@@ -1052,6 +1111,7 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
             />
           ) : null,
           gestes: peutDecider ? gestesDe(l) : null,
+          verifiable: phraseVerifiable(l.id),
           ouvert: sp.prime === l.id,
         }))}
       />

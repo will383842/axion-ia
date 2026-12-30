@@ -160,7 +160,7 @@ export default async function Plan2027Page({ params }: PageProps): Promise<React
                   e.lectureSeule.publicationAutoAllumee
                     ? " ; ne bride pas le plan (publication automatique du plan allumée)"
                     : ""
-                }.`
+                }. Aucun titre ne part sans l'accord d'une personne.`
               : "."}
           </li>
           <li>

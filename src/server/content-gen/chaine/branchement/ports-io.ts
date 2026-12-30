@@ -8,6 +8,7 @@
  * Contrat « stub.invalid » (ADR 0026) : sous l'URL factice du build, rien ne part.
  */
 
+import { publicationAutoChaineActive } from "../../quality/chaine-sans-relecture";
 import { estAnnulationJob } from "../est-annulation-job";
 import { existsSync } from "node:fs";
 import { lookup } from "node:dns/promises";
@@ -53,6 +54,7 @@ import { hotePublic, type ResultatLien } from "../roles/verificateur-faits";
 import { guideConvictionActif } from "../../brand/guide-conviction";
 import { BlogClaudeRefusError } from "../../providers/blog-claude-ledger";
 import { PlafondAtteintError, type AppelModele, type RoleChaine } from "../roles/commun";
+import { panneDuFournisseur } from "./panne-fournisseur";
 import { ROLES_VOIE_API } from "./selection";
 import { lireDepensesParRoleDuJob } from "@/server/seo-pilotage/lecture-unique/depenses";
 import { ChaineEteinteError } from "../roles/interrupteur";
@@ -616,7 +618,7 @@ const REFUS_QUI_REPORTENT: ReadonlySet<string> = new Set([
 /**
  * Plafond du jour ou du mois, suspension, coupure : le contenu est REPORTÉ (l'orchestrateur traite
  * `ChaineEteinteError` ainsi), jamais abandonné : le sujet du plan ne doit pas être brûlé par un
- * plafond. `modele_interdit`, `config_invalide`, `plafond_job` et `plafond_appel` restent des erreurs franches.
+ * plafond. Une panne passagère du fournisseur (`panneDuFournisseur`) suit la même règle. `modele_interdit`, `config_invalide`, `plafond_job` et `plafond_appel` restent des erreurs franches.
  */
 export function appelQuiReporte(appel: AppelModele): AppelModele {
   return async (requete) => {
@@ -632,6 +634,10 @@ export function appelQuiReporte(appel: AppelModele): AppelModele {
         (e.code === "plafond_job" || e.code === "plafond_appel")
       ) {
         throw new PlafondAtteintError(e.message, requete.role);
+      }
+      const panne = panneDuFournisseur(e);
+      if (panne !== null) {
+        throw new ChaineEteinteError(`fournisseur momentanément indisponible : ${panne}`);
       }
       throw e;
     }
@@ -688,6 +694,15 @@ function alerterCarteIndisponible(
       `Job ${contexte.jobId} (${contexte.contentType}) reporté ; après ${NB_REPORTS_CARTE_MAX} reports ` +
       `consécutifs il passe en relecture humaine.`,
   }).catch(() => undefined);
+}
+
+/** Réglage de console, éteint par défaut ; illisible = éteint. */
+async function publicationAutoChaineAllumee(): Promise<boolean> {
+  try {
+    return publicationAutoChaineActive(await readContentGenConfigDirect<unknown>("policies", {}));
+  } catch {
+    return false;
+  }
 }
 
 /** Reports consécutifs « carte indisponible » tolérés avant de passer le job en `needs_review`. */
@@ -762,7 +777,9 @@ export async function creerPortsChaine(jobId: string, contentType: string): Prom
       });
       // C44 : un défaut de FOND non corrigé impose la relecture humaine : la fiche est posée tout de
       // suite, en attente, avec sa note. Le worker la retrouve ensuite (conflit d'unicité toléré).
-      if (contenu.relectureObligatoire) {
+      // Réglage « titres 2027 sans relecture » allumé et rien à signaler : le worker crée la fiche.
+      const sansFiche = contenu.sansReserve === true && (await publicationAutoChaineAllumee());
+      if (contenu.relectureObligatoire && !sansFiche) {
         const note =
           contenu.motifRelecture === "avis_a_nuancer"
             ? NOTE_RELECTURE_AVIS

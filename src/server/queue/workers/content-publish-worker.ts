@@ -40,10 +40,17 @@ import {
   verifierPreuveDesFaits,
   verifierPlanAllume,
   verifierPorteSansTolerance,
+  verifierPorteToutEvalue,
 } from "@/server/content-gen/plan-365/publication-auto";
 import { planAllumePourPublicationIo } from "@/server/content-gen/plan-365/plan-365-io";
 import { doubleConditionArticleVerifiee } from "@/server/content-gen/quality/double-condition-article";
 import { marqueRelectureObligatoire } from "@/server/content-gen/quality/marque-relecture";
+import {
+  relectureChaineExigee,
+  sortieDeLaChaine,
+  type PolitiquesChaineAuto,
+} from "@/server/content-gen/quality/chaine-sans-relecture";
+import { retenueSansRelecture } from "@/server/content-gen/quality/phrases-sans-preuve-publication";
 import { adresseFinale, refusDePublication } from "@/server/content-gen/publication/adresse-finale";
 import { messageRefusNonForcable } from "@/server/content-gen/quality/refus-non-forcables";
 import { ligneNotesForme } from "@/server/content-gen/porte-qualite/decision-unique";
@@ -149,6 +156,7 @@ import { lireMetasPrises } from "@/server/content-gen/quality/metas-publication-
 import { financementPublicAutoriseAujourdhui } from "@/server/content-gen/quality/doctrine-check";
 // F122 — photos Unsplash intercalées dans le corps (best-effort, crédit photographe).
 import { injectBodyImages } from "@/server/content-gen/images/inject-body-images";
+import { photoALaPublication } from "@/server/content-gen/images/photo-a-la-publication";
 import { reinsererPhotosAnciennes } from "@/server/content-gen/images/reinserer-photos-refresh";
 import { heroPhotosActif } from "@/server/content-gen/images/interrupteur-photos";
 // Refonte 2026-06-22 — liens internes profonds article->article (best-effort).
@@ -604,7 +612,15 @@ async function executePublishPipeline(
   // C44 : `chaine.relectureObligatoire` sans approbation d'une PERSONNE (`reviewedBy`) = aucune voie
   // ne publie. Garde placée avant tout réglage (politique « sans relecture », blog, plan 365, note).
   // Marque abîmée comprise : sur un article « à relire », seul `false` libère.
-  if (!existingArticle && !review.reviewedBy && marqueRelectureObligatoire(output)) {
+  // Seule exception, réglage de console éteint par défaut : article de la chaîne sans AUCUNE réserve.
+  // Réglage lu maintenant, lecture impossible = éteint.
+  const parChaine = sortieDeLaChaine(output);
+  const relectureParMarque = async (): Promise<boolean> => {
+    if (!marqueRelectureObligatoire(output)) return false;
+    const lu = await readContentGenConfigStricte<PolitiquesChaineAuto>("policies", {});
+    return relectureChaineExigee(output, lu.lecture === "ok" ? lu.valeur : null);
+  };
+  if (!existingArticle && !review.reviewedBy && (await relectureParMarque())) {
     const motif =
       "[relecture obligatoire] article marqué « à relire » à la rédaction : une personne doit l'approuver avant toute publication";
     await logStepError(cgJob.id, "validation", `Publication refusée : ${motif}`, {
@@ -783,7 +799,7 @@ async function executePublishPipeline(
     return;
   }
   // C44 lot 2 (R7) : article du BLOG sans relecture humaine, interrupteur de la console allumé (absent =
-  // éteint). Les gardes de relecture (C2, politique, origine plan 365) ne retiennent plus : seul le FOND
+  // éteint). La relecture obligatoire de la console (C2) l'arrête toujours ; celle-ci levée, seul le FOND
   // retient, en aval (doctrine, preuve des faits, porte). Un `reviewedBy` humain reste un feu vert.
   // Deux conditions de plus : (1) la PREUVE DES FAITS complète (fact-check actif, marqueur, couverture),
   // la même que pour le plan 365 : sans elle l'article part en relecture humaine ; (2) un contenu du
@@ -813,6 +829,9 @@ async function executePublishPipeline(
     }).autorise;
   // Publication sans humain décidée sur le seul FOND : plan 365 (double condition) ou blog (R7).
   const autoSouple = autoPlan365 || blogAuto;
+  // Article de la chaîne : un contrôle non évalué, même de forme, garde l'article à relire.
+  const deciderPorte = (issue: Parameters<typeof verifierPorteSansTolerance>[0]) =>
+    parChaine ? verifierPorteToutEvalue(issue) : verifierPorteSansTolerance(issue);
   if (origineExigeRelecture && !planAllume) {
     await logStepError(
       cgJob.id,
@@ -837,7 +856,10 @@ async function executePublishPipeline(
     rafraichirPastillesConsole();
     return;
   }
-  if (!existingArticle && !review.reviewedBy && !autoSouple) {
+  // Relecture obligatoire dans la console (réglage absent compris) : elle arrête TOUT ce qui a été
+  // approuvé automatiquement et n'est pas encore en ligne, titres 2027 et blog compris. Un article
+  // approuvé par une personne (`reviewedBy`) part toujours.
+  if (!existingArticle && !review.reviewedBy) {
     const politiquesPublication = await readContentGenConfig<PolitiquesRelecture>("policies", {});
     if (relectureObligatoire(politiquesPublication)) {
       await logStepError(
@@ -858,7 +880,7 @@ async function executePublishPipeline(
         data: {
           status: "pending",
           reviewNotes:
-            "[relecture obligatoire] contenu généré : validation humaine avant publication",
+            "[relecture obligatoire] article approuvé automatiquement : la relecture est obligatoire, une personne doit l'approuver avant sa mise en ligne",
         },
       });
       rafraichirPastillesConsole();
@@ -930,6 +952,39 @@ async function executePublishPipeline(
         data: {
           status: "pending",
           reviewNotes: "[Journée IA] relecture humaine obligatoire avant publication",
+        },
+      });
+      rafraichirPastillesConsole();
+      return;
+    }
+  }
+  // Promesse de résultat, client ou personne nommés avec un résultat, SANS chiffre ni guillemets : aucune
+  // autre règle ne les voit. Sans approbation HUMAINE, l'article reste à relire, avec le motif.
+  if (!existingArticle && !review.reviewedBy) {
+    const motif = retenueSansRelecture({
+      contentType: cgJob.contentType,
+      output,
+      inputPayload: cgJob.inputPayload,
+    });
+    if (motif) {
+      await logStepError(cgJob.id, "validation", `Publication refusée : ${motif}`, {
+        phrase_sans_preuve: true,
+      });
+      if (
+        !(await retenirJobSiInchange(cgJob, reviewQueueId, {
+          status: "needs_review",
+          errorMessage: "phrase_sans_preuve",
+        }))
+      )
+        return;
+      await prisma.reviewQueue.update({
+        where: { id: reviewQueueId },
+        data: {
+          status: "pending",
+          reviewNotes: [review.reviewNotes?.slice(0, 500), motif]
+            .filter(Boolean)
+            .join("\n")
+            .slice(0, 2000),
         },
       });
       rafraichirPastillesConsole();
@@ -1031,12 +1086,12 @@ async function executePublishPipeline(
   // à l'instant ; décide du tier de naissance. Jamais lue dans l'entrée du job.
   let doubleConditionVerifiee = false;
   let doubleConditionArticle = false;
+  // Intention réservée par CETTE tentative : rendue si le contenu n'est pas publié.
+  let intentionReservee: string | null = null;
   if (!existingArticle && !forcee) {
     // Les générateurs habituels n'écrivent ni le mot-clé principal ni les apports, et ne déclarent
     // pas l'intention : complétés ici, en mémoire. Les critères et les seuils restent les mêmes.
     let sortiePorte: typeof output = output;
-    // Intention réservée par CETTE tentative : rendue si le contenu n'est pas publié.
-    let intentionReservee: string | null = null;
     if (process.env.CONTENT_PORTE_QUALITE === "true") {
       const entreeJob = cgJob.inputPayload as Record<string, unknown> | null;
       // Textes écrits avant la garantie des liens internes à la génération : complétés ici, dans
@@ -1072,7 +1127,7 @@ async function executePublishPipeline(
     const retenuParPorte =
       porte.action === "reporter" ||
       porte.action === "retenir" ||
-      (autoSouple && !verifierPorteSansTolerance(porte).autorise);
+      (autoSouple && !deciderPorte(porte).autorise);
     if (intentionReservee && retenuParPorte) {
       await libererIntentionReelle(cgJob.id, intentionReservee);
     }
@@ -1097,7 +1152,7 @@ async function executePublishPipeline(
     // forme non « ok » n'empêche plus la publication ; il est noté au journal. Report B17 : traité
     // juste après. Tout verdict de fond ou toute retenue de preuve : relecture.
     if (autoSouple && porte.action !== "reporter" && porte.action !== "retenir") {
-      const decisionPorte = verifierPorteSansTolerance(porte);
+      const decisionPorte = deciderPorte(porte);
       if (!decisionPorte.autorise) {
         await logStepError(
           cgJob.id,
@@ -1686,9 +1741,26 @@ async function executePublishPipeline(
     }
   }
   // Si la hero a été nullifiée, on droppe les métadonnées orphelines associées.
-  const heroImageAlt = heroImageFilePath ? heroImageAltRaw : null;
-  const heroPhotographerName = heroImageFilePath ? heroPhotographerNameRaw : null;
-  const heroPhotographerUrl = heroImageFilePath ? heroPhotographerUrlRaw : null;
+  let heroImageAlt = heroImageFilePath ? heroImageAltRaw : null;
+  let heroPhotographerName = heroImageFilePath ? heroPhotographerNameRaw : null;
+  let heroPhotographerUrl = heroImageFilePath ? heroPhotographerUrlRaw : null;
+  // Aucune photo trouvée à la génération : un second essai ici, jamais bloquant.
+  if (!heroImageFilePath && !refreshImageEnTete && cgJob.contentType !== "blog_from_rss") {
+    const entree = cgJob.inputPayload as Record<string, unknown> | null;
+    const texteDe = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
+    const photo = await photoALaPublication({
+      jobId: cgJob.id,
+      contentType: cgJob.contentType,
+      motCle: texteDe(output["primaryKeyword"]) || texteDe(entree?.["primaryKeyword"]),
+      titre: texteDe(output["title"]),
+    });
+    if (photo) {
+      heroImageFilePath = photo.url;
+      heroImageAlt = photo.alt;
+      heroPhotographerName = photo.photographerName;
+      heroPhotographerUrl = photo.photographerUrl;
+    }
+  }
 
   // B.7 P0-6 P1.5 — Outline SimHash propage depuis content-gen-worker.
   const outlineSimhash =
@@ -2074,7 +2146,7 @@ async function executePublishPipeline(
     await prisma.contentGenJob
       .update({
         where: { id: cgJob.id },
-        data: { status: "published", outputBlogPostId: existingArticle.id },
+        data: { status: "published", outputBlogPostId: existingArticle.id, errorMessage: null },
       })
       .catch(() => undefined);
     // Constat 3 — la relance rejoue revalidation, indexation, fact-check et QA.
@@ -2111,6 +2183,58 @@ async function executePublishPipeline(
   // lieu d'annoncer une publication tier-2/noindex qui n'existe pas.
   // C2 (2026-11) : seul un contenu relu par un humain naît indexable ; un contenu non relu
   // (possible uniquement en retour arrière explicite) naît `noindex,follow`.
+  // Dernier filet SANS relecture humaine (on n'arrive ici sans `reviewedBy` que relecture levée dans
+  // la console) : question fermée au vérificateur sur le texte entier. Posée après toutes les autres
+  // gardes, pour ne payer que ce qui partirait. Une personne qui approuve n'est jamais retenue.
+  if (!review.reviewedBy) {
+    // Import différé : le client du vérificateur (et ses dépendances) n'est chargé qu'ici.
+    const { retenueParQuestionFinale } =
+      await import("@/server/content-gen/quality/question-finale-io");
+    const motif = await retenueParQuestionFinale({
+      jobId: cgJob.id,
+      contentType: cgJob.contentType,
+      output,
+      inputPayload: cgJob.inputPayload,
+      textesFinaux: [title, metaTitle, metaDescription, directAnswer ?? "", bodyHtml],
+    });
+    if (motif) {
+      // La question dure : une personne a pu décider entre-temps. La fiche n'est retenue que si
+      // personne ne l'a signée (condition dans la base, pas sur la lecture du début).
+      const retenue = await prisma.reviewQueue.updateMany({
+        where: { id: reviewQueueId, reviewedBy: null, status: { in: ["approved", "promoted_t1"] } },
+        data: {
+          status: "pending",
+          reviewNotes: [review.reviewNotes?.slice(0, 500), motif]
+            .filter(Boolean)
+            .join("\n")
+            .slice(0, 2000),
+        },
+      });
+      // Rendu dans tous les cas : une publication rejouée le réserve de nouveau.
+      if (intentionReservee) await libererIntentionReelle(cgJob.id, intentionReservee);
+      if (retenue.count === 0) {
+        // Approuvée par une personne : sa mise en file a été ignorée (cette tâche est en cours),
+        // on rejoue donc depuis la base, où la question n'est plus posée. Écartée : rien à défaire.
+        if (await estApprouveeParUnHumain(reviewQueueId)) {
+          return executePublishPipeline(job, publishState);
+        }
+        return;
+      }
+      await logStepError(cgJob.id, "validation", `Publication refusée : ${motif}`, {
+        question_finale: true,
+      });
+      if (
+        !(await retenirJobSiInchange(cgJob, reviewQueueId, {
+          status: "needs_review",
+          errorMessage: "question_finale",
+        }))
+      )
+        return;
+      rafraichirPastillesConsole();
+      return;
+    }
+  }
+
   const indexationTier = tierNaissancePublication({
     reviewedBy: review.reviewedBy,
     doubleConditionPlan365Verifiee: doubleConditionVerifiee,
@@ -2401,6 +2525,8 @@ async function executePublishPipeline(
       status: "published" as const,
       outputBlogPostId: a.id,
       completedAt: new Date(),
+      // Publié : l'ancien motif (« relecture obligatoire », report…) n'est plus affiché.
+      errorMessage: null,
     };
     if (!existingArticle && cgJob.status !== "cancelled") {
       const lie = await tx.contentGenJob.updateMany({

@@ -480,3 +480,40 @@ describe("historique, reprise et hauteur", () => {
     expect(b.className).not.toMatch(/bg-primary(?!-)/);
   });
 });
+
+describe("VslFormulaire : une erreur ne déplace jamais la case pendant un clic", () => {
+  it("l'erreur de l'e-mail attend la fin du clic, et la case est cochée", async () => {
+    monter();
+    remplirEtape1("Léa", "lea", false);
+    const email = screen.getByLabelText(/E-mail/);
+    const caseAccord = screen.getByRole("checkbox");
+
+    fireEvent.pointerDown(caseAccord);
+    fireEvent.blur(email);
+    expect(email).not.toHaveAttribute("aria-invalid", "true");
+
+    fireEvent.pointerUp(caseAccord);
+    fireEvent.click(caseAccord);
+    expect(caseAccord).toBeChecked();
+    await waitFor(() => expect(email).toHaveAttribute("aria-invalid", "true"));
+    expect(caseAccord).toBeChecked();
+  });
+
+  it("au clavier, l'erreur s'affiche tout de suite", () => {
+    monter();
+    remplirEtape1("Léa", "lea", false);
+    const email = screen.getByLabelText(/E-mail/);
+    fireEvent.blur(email);
+    expect(email).toHaveAttribute("aria-invalid", "true");
+  });
+
+  it("un appui qui ne finit pas par un clic affiche quand même l'erreur", async () => {
+    monter();
+    remplirEtape1("Léa", "lea", false);
+    const email = screen.getByLabelText(/E-mail/);
+    fireEvent.pointerDown(document.body);
+    fireEvent.blur(email);
+    fireEvent.pointerUp(document.body);
+    await waitFor(() => expect(email).toHaveAttribute("aria-invalid", "true"));
+  });
+});

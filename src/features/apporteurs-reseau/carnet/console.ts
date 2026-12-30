@@ -2,8 +2,9 @@
  * Les SEULS gestes de la console sur les carnets, chacun sur un clic d'administrateur et journalisé
  * sans nom ni coordonnée. Rien ne s'efface tout seul.
  *
- * - « Effacer des carnets » : la personne qui le demande (contrat, article 7.9.5). La console ne lit
- *   aucun carnet : elle reçoit un nombre.
+ * - « Effacer des carnets » : la personne qui le demande (contrat, article 7.9.5). Par e-mail, la
+ *   console ne reçoit qu'un nombre. Par téléphone, un numéro est souvent partagé : elle voit le nom noté
+ *   et l'entreprise de chaque fiche trouvée, et n'efface que celles que l'administrateur coche.
  * - Fin de contrat (article 7.9.6) : la copie ou l'effacement, au choix de l'apporteur. Refusés tant que
  *   le contrat n'est pas résilié.
  * - Envoi en échec : le relancer. Aucune saisie n'est lue.
@@ -12,7 +13,7 @@
  */
 
 import { prisma } from "@/lib/prisma";
-import { viderListeEtCarnet } from "@/lib/rgpd-erase";
+import { copiesAuNumero, viderCopiesTransmises, viderListeEtCarnet } from "@/lib/rgpd-erase";
 import { journaliser } from "@/server/journal/journaliser";
 
 import {
@@ -49,20 +50,40 @@ async function tracer(
   );
 }
 
-/** Efface la personne de tous les carnets. Rend le nombre de carnets touchés. */
+/**
+ * Efface la personne de tous les carnets : les fiches à son adresse, et parmi les fiches de son numéro
+ * les SEULES cochées (`fiches`), revérifiées ici. Rend le nombre de carnets touchés.
+ */
 export async function effacerDesCarnets(
   adminUserId: string,
-  personne: EmpreintesPersonne,
+  personne: EmpreintesPersonne & { readonly fiches?: readonly string[] },
 ): Promise<number> {
   return prisma.$transaction(
     async (tx) => {
       // Un geste à la fois : le second, une fois le premier fini, ne trouve plus rien à annoncer.
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended('carnets:effacement-demande', 0))`;
-      const apporteurs = await apporteursDontLeCarnetContient(personne);
-      const { fiches } = await fichesDuNumero(personne);
+      const trouvees = (await fichesDuNumero(personne)).fiches;
+      const cochees = trouvees.filter((f) => personne.fiches?.includes(f.id));
+      const parAdresse = await apporteursDontLeCarnetContient({
+        emailHash: personne.emailHash ?? null,
+      });
+      const apporteurs = [...new Set([...parAdresse, ...cochees.map((f) => f.apporteurId)])];
       for (const id of apporteurs) await tracer(adminUserId, id, EFFACEMENT_DEMANDE);
       if (personne.emailHash) await viderListeEtCarnet({ emailHash: personne.emailHash });
-      for (const f of fiches) await viderListeEtCarnet(f);
+      for (const f of cochees) {
+        if (!f.copieSeule) {
+          await viderListeEtCarnet({ apporteurId: f.apporteurId, id: f.id });
+          continue;
+        }
+        // La fiche porte un autre numéro : seules les copies à CE numéro partent.
+        const copies = await copiesAuNumero({
+          phoneHash: personne.phoneHash!,
+          nom: personne.nom ?? "",
+        });
+        await viderCopiesTransmises({
+          id: { in: copies.filter((c) => c.interlocuteurId === f.id).map((c) => c.id) },
+        });
+      }
       for (const id of apporteurs) await tracer(adminUserId, id, EFFACE_SUR_DEMANDE);
       return apporteurs.length;
     },

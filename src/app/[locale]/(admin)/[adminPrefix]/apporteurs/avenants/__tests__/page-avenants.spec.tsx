@@ -76,6 +76,7 @@ afterEach(() => {
   delete process.env.APPORTEUR_CONSOLE_DESSIN_ENABLED;
   delete process.env.APPORTEURS_CONTRAT_2_11;
   delete process.env.APPORTEURS_CONTRAT_2_13;
+  delete process.env.APPORTEUR_VERSEMENT_MENSUEL_ENABLED;
   h.role = "super_admin";
   h.cible = "2.8";
 });
@@ -104,6 +105,7 @@ describe("/apporteurs/avenants", () => {
     allumer();
     process.env.APPORTEURS_CONTRAT_2_11 = "true";
     process.env.APPORTEURS_CONTRAT_2_13 = "true";
+    process.env.APPORTEUR_VERSEMENT_MENSUEL_ENABLED = "true";
     // Premier avenant de chaque personne (rang 1), mais c'est l'avenant n° 4.
     h.cible = "2.13";
     const texte = (await rendre()).replace(/<[^>]+>/g, "");

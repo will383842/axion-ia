@@ -33,7 +33,6 @@ import type { Fond } from "./blocs/Bloc";
 import { EtatErreur } from "./blocs/EtatErreur";
 import { EtatVide } from "./blocs/EtatVide";
 import { BoiteAuxLettres, Telephone } from "./blocs/dessins";
-import { annuaireOuvert } from "./entreprises/lire-onglets";
 import { OngletsEntreprises } from "./entreprises/OngletsEntreprises";
 import { TEXTES_ENTREPRISES as T } from "./textes-v10/entreprises";
 
@@ -444,6 +443,7 @@ export function VueDemandesV10({
   resultat = null,
   messageDisponible = true,
   avecCarnet = false,
+  avecTrouver = false,
   declarables,
 }: {
   /** Les demandes reçues, pas encore déclarées, dont le SIRET est connu (calculé par la page). */
@@ -451,6 +451,8 @@ export function VueDemandesV10({
   dossier: DossierVue;
   /** « Mon carnet » ouvert pour lui (`carnetOuvertPour`), calculé par la page. */
   avecCarnet?: boolean;
+  /** « Trouver » ouvert pour lui (`annuaireOuvert`), calculé par la page. */
+  avecTrouver?: boolean;
   /** `null` : la lecture a échoué (état d'erreur avec « Réessayer »). */
   demandes: DemandeEspace[] | null;
   maintenant: Date;
@@ -493,6 +495,7 @@ export function VueDemandesV10({
       id={dossier.id}
       {...(contexte.mode === "apporteur" ? { jeton: contexte.jeton } : { contexte })}
       prenom={dossier.prenom}
+      signeLe={dossier.signeParSocieteAt}
       titre={T.demandesTitre}
       bandeau={{
         decor: <Telephone className="sb-decor sb-decor-bandeau" />,
@@ -510,7 +513,7 @@ export function VueDemandesV10({
           contexte={contexte}
           actif="demandes"
           avecDemandes
-          avecTrouver={annuaireOuvert(dossier)}
+          avecTrouver={avecTrouver}
           avecCarnet={avecCarnet}
         />
         <EncartAvenantAppel etat={encartAppel} base={contexte.base} corps18 />

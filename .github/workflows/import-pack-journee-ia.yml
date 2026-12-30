@@ -71,6 +71,7 @@ jobs:
       - name: Setup SSH key
         env:
           VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          CLE_HOTE: ${{ vars.CLE_HOTE_SSH }}
         run: |
           mkdir -p ~/.ssh
           # tr -d '\r' : si la cle est stockee en CRLF (upload depuis Windows),
@@ -78,11 +79,14 @@ jobs:
           # On force du LF pour rendre le workflow robuste quelle que soit la source.
           printf '%s\n' "$VPS_SSH_KEY" | tr -d '\r' > ~/.ssh/id_vps
           chmod 600 ~/.ssh/id_vps
+          # Clé d'hôte du serveur connue d'avance (variable de dépôt).
+          [ -n "${CLE_HOTE:-}" ] || { echo "::error::variable CLE_HOTE_SSH absente."; exit 1; }
+          printf '%s\n' "$CLE_HOTE" > ~/.ssh/known_hosts
 
       - name: Tunnel SSH vers la base prod + import du pack
         run: |
           set -euo pipefail
-          SSH="ssh -i ~/.ssh/id_vps -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=15"
+          SSH="ssh -i ~/.ssh/id_vps -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15"
 
           # IP du conteneur Postgres sur le réseau docker interne (joignable depuis le VPS)
           PGIP=$($SSH "root@${VPS_HOST}" "docker inspect ${PG_CONTAINER} -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}'")

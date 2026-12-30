@@ -1,13 +1,13 @@
 {
   "avantages": [],
-  "misAJour": "2026-12-29",
+  "misAJour": "2026-12-30",
   "slug": "fonctionnaire-apporteur-d-affaires",
   "titre": "Fonctionnaire et apporteur d'affaires : est-ce permis ?",
   "description": "Agent public et recommandation d'entreprises : interroger son administration avant tout, puis SIREN actif demandé pour signer avec Axion-IA.com.",
   "h1": "Un fonctionnaire peut-il être apporteur d'affaires ?",
   "h1Accent": "fonctionnaire",
   "accroche": "Le service public d'abord. Le reste se vérifie avec calme.",
-  "reponse": "Seule votre administration peut répondre, car les agents publics suivent des règles de cumul d'activités. Posez-lui la question par écrit avant tout, et sachez que notre contrat demande un SIREN actif.",
+  "reponse": "Un fonctionnaire ne peut pas le décider seul : son administration répond, selon les règles de cumul d'activités. Posez-lui la question par écrit avant tout, et sachez qu'Axion-IA.com demande un SIREN actif pour signer.",
   "chapo": "La page qui suit décrit la démarche, pas la réponse : celle-ci dépend de votre poste et de votre employeur public.",
   "fil": "Agent public",
   "illustration": {
@@ -83,6 +83,35 @@
         ]
       },
       "accent": "question"
+    },
+    {
+      "id": "modele",
+      "intertitre": "Quels mots employer dans votre lettre ?",
+      "accent": "votre lettre",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "c'est une condition de la signature du présent contrat"
+          }
+        ],
+        "paragraphes": [
+          "« Je souhaite présenter à Axion-IA.com des entreprises dont je connais un responsable, avec son accord. Je ne vends rien et je ne représente pas cette société. »",
+          "« Cette activité se tiendrait en dehors de mes heures de service, sans volume fixé. Elle serait rémunérée par une commission, due quand l'entreprise présentée a tout payé. »",
+          "Ajoutez la durée, la périodicité et la date de début envisagée. Ce modèle aide à écrire : votre administration peut demander d'autres précisions."
+        ]
+      }
     },
     {
       "id": "offre",
@@ -214,8 +243,8 @@
   "questionsIntertitre": "Agent public : que demander avant de commencer ?",
   "questions": [
     {
-      "question": "Un fonctionnaire a-t-il le droit d'être apporteur d'affaires ?",
-      "reponse": "Seule votre administration peut répondre : des règles de cumul s'appliquent. Posez la question par écrit et n'engagez rien avant sa réponse, puis obtenez un SIREN actif.",
+      "question": "Que faut-il avoir en main avant de signer quand on est agent public ?",
+      "reponse": "La réponse écrite de votre administration, un numéro SIREN actif et le contrat d'apporteur lu en entier. Sans autorisation écrite, ne signez pas avec Axion-IA.com.",
       "sources": [
         {
           "type": "site",

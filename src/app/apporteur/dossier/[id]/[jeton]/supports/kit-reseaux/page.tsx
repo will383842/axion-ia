@@ -25,6 +25,7 @@ import { BandeauPageWeb } from "../../_communs/BandeauPageWeb";
 import { EcranReserve } from "../../_v10/dernieres/EcranReserve";
 import { Coquille, EcranEtat } from "../../Coquille";
 import { EspaceCadre } from "../../EspaceCadre";
+import { Bulles } from "../../_v10/blocs/dessins";
 import { VueKitReseauxV10 } from "../../_v10/VueKitReseauxV10";
 import { VueKitReseaux } from "../../_vues/VueKitReseaux";
 import { KIT_RESEAUX } from "@/features/apporteurs-reseau/supports/kit-reseaux-textes";
@@ -94,7 +95,9 @@ export default async function KitReseauxPage({ params, searchParams }: PageProps
       id={dossier.id}
       jeton={jeton}
       prenom={dossier.prenom}
+      signeLe={dossier.signeParSocieteAt}
       titre={KIT_RESEAUX.titre}
+      bandeau={{ decor: <Bulles className="sb-decor sb-decor-bandeau" /> }}
     >
       {pageFaite ? null : <BandeauPageWeb base={base} />}
       {espaceV10Pour(dossier.id) ? (

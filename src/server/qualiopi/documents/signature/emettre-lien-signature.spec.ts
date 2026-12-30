@@ -256,3 +256,37 @@ describe("emettreLienSignatureSystem — une relance ne rouvre JAMAIS un lien qu
     expect(brut).not.toMatch(/"(url|token|lien)"/);
   });
 });
+
+describe("pièce remplacée : aucun lien n'est émis (REFONTE-429)", () => {
+  const REMPLACEE = {
+    id: DOC,
+    type: "contrat_sous_traitance",
+    numero: "AXI-DOC-2026-202",
+    hashSha256: "d".repeat(64),
+    metadata: {},
+    annuleeAt: null,
+    remplaceeParNumero: "AXI-DOC-2026-203",
+    ...PIECE_SANS_RATTACHEMENT,
+    trainerId: TRAINER,
+    suppressionPrevueAt: new Date("2031-01-01T00:00:00Z"),
+  };
+
+  it("émission à la main : refus qui nomme la pièce neuve à l'organisme", async () => {
+    h.p.documentGenere.findUnique.mockResolvedValue(REMPLACEE);
+    const r = await emettreLienSignature({
+      documentGenereId: DOC,
+      partie: "sous_traitant",
+      acteur: { session: ADMIN },
+    });
+    expect((r as { error: string }).error).toContain("remplacée par AXI-DOC-2026-203");
+    expect(h.creerToken).not.toHaveBeenCalled();
+  });
+
+  it("variante système : même refus", async () => {
+    h.p.documentGenere.findUnique.mockResolvedValue(REMPLACEE);
+    expect(await emettreLienSignatureSystem(DOC, "sous_traitant")).toEqual({
+      error: "Pièce remplacée.",
+    });
+    expect(h.creerToken).not.toHaveBeenCalled();
+  });
+});

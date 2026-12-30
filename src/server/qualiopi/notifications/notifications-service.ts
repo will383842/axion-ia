@@ -51,6 +51,7 @@ import { modaliteVisio, numeroAcces } from "@/server/qualiopi/convocation-v2/dec
 import {
   assurerPiecesConvocation,
   marquerPiecesEnvoyees,
+  piecesDeConvocationParCles,
   type PieceAJoindre,
 } from "@/server/qualiopi/convocation-v2/pieces";
 import {
@@ -444,6 +445,64 @@ export async function envoyerConvocation(enrollmentId: string): Promise<boolean>
   return true;
 }
 
+/**
+ * Une convocation garée puis approuvée en corbeille est partie : ses traces sont posées comme à l'envoi
+ * automatique (`convocationEnvoyeeAt`, qui écarte aussi l'inscription du cron, et `envoye_at` des pièces
+ * jointes). Rien si l'inscription a changé de session depuis la mise en corbeille. Fail-soft : le courriel est
+ * en file, un défaut de trace ne doit pas le faire repartir.
+ */
+export async function tracerConvocationApprouvee(input: {
+  readonly enrollmentId: string;
+  /** La session annoncée par le courriel approuvé. */
+  readonly numeroSession: unknown;
+  /** Les pièces jointes parties. Vide : convocation sans pièce. */
+  readonly r2Keys: readonly string[];
+  readonly instant: Date;
+}): Promise<void> {
+  const { enrollmentId, instant } = input;
+  try {
+    const inscription = await prisma.enrollment.findUnique({
+      where: { id: enrollmentId },
+      select: {
+        sessionId: true,
+        traineeId: true,
+        estTestInterne: true,
+        session: { select: { numero: true, estTestInterne: true } },
+      },
+    });
+    if (inscription === null || inscription.session.numero !== input.numeroSession) return;
+    const pieces = await piecesDeConvocationParCles(
+      inscription.sessionId,
+      inscription.traineeId,
+      input.r2Keys,
+    );
+    const { count } = await prisma.enrollment.updateMany({
+      where: { id: enrollmentId, convocationEnvoyeeAt: null },
+      data: { convocationEnvoyeeAt: instant },
+    });
+    if (pieces.length === 0) return;
+    if (count === 0) {
+      await marquerPiecesEnvoyees(
+        pieces.map((p) => p.documentId),
+        instant,
+      );
+      return;
+    }
+    await tracerEnvoiV2({
+      enrollmentId,
+      pieces,
+      accesId: null,
+      instant,
+      essai: inscription.estTestInterne === true || inscription.session.estTestInterne === true,
+    });
+  } catch (err) {
+    console.error(
+      `[convocation] approuvée mais non tracée (inscription ${enrollmentId}) :`,
+      err instanceof Error ? err.name : "erreur",
+    );
+  }
+}
+
 /** Pure : ce que la v2 ajoute au payload du courriel. */
 function payloadConvocationV2(
   session: { modalite: string; lieuVisioUrl?: string | null },
@@ -474,7 +533,7 @@ function payloadConvocationV2(
  */
 async function tracerEnvoiV2(input: {
   enrollmentId: string;
-  pieces: readonly PieceAJoindre[];
+  pieces: readonly Pick<PieceAJoindre, "documentId" | "numero">[];
   /** L'accès dont le numéro a été remis au stagiaire (le J-7 en crée un autre). */
   accesId: string | null;
   instant: Date;

@@ -84,6 +84,43 @@ const contenu = z
   })
   .strict();
 
+const jourIso = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/)
+  .refine((v) => {
+    const d = new Date(`${v}T00:00:00Z`);
+    return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v;
+  }, "date refusée");
+
+// Un code : ni phrase, ni e-mail, ni chiffre. La liste des codes est vérifiée par l'émetteur.
+// Code inconnu = phrase neutre à l'écran.
+const code = z
+  .string()
+  .regex(/^[a-z]+(-[a-z]+)*$/)
+  .max(40);
+
+const pilotage = z
+  .object({
+    controle: z
+      .object({ le: jourIso, enLigne: compteur, absentes: compteur, nonVerifiables: compteur })
+      .strict()
+      .nullable(),
+    reponse: z.object({ le: jourIso, code }).strict().nullable(),
+    suite: z
+      .object({
+        geste: code,
+        qui: z.enum(["williams", "site", "equipe"]),
+        echeance: jourIso.nullable(),
+      })
+      .strict()
+      .nullable(),
+  })
+  .strict();
+
+// Peut-on y publier ? Trois réponses sûres, sinon « à vérifier ».
+const possible = z.enum(["oui", "payant", "non", "a-verifier"]);
+const accepte = z.object({ articles: possible, produits: possible }).strict();
+
 const site = z
   .object({
     cle: texte,
@@ -113,6 +150,9 @@ const site = z
       z.object({ niveau: z.union([z.literal(1), z.literal(2), z.literal(3)]), texte }).strict(),
     ),
     contenus: z.array(contenu).max(500),
+    // Facultatif : une copie plus ancienne, sans ce champ, reste acceptée et affichée.
+    pilotage: pilotage.optional(),
+    accepte: accepte.optional(),
   })
   .strict();
 
@@ -140,5 +180,7 @@ export const vueBacklinksSchema = z
 
 export type VueBacklinks = z.infer<typeof vueBacklinksSchema>;
 export type SiteBacklinks = VueBacklinks["sites"][number];
+export type PilotageBacklinks = NonNullable<SiteBacklinks["pilotage"]>;
+export type PossibleBacklinks = z.infer<typeof possible>;
 export type ContenuBacklinks = SiteBacklinks["contenus"][number];
 export type ArticleBacklinks = VueBacklinks["articles"][number];

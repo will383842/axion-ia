@@ -6,6 +6,7 @@ import {
   LIGNE_LIEU,
   MENTION_EXEMPLE,
   PASTILLES,
+  POUR_QUI,
   SOUS_BOUTON,
   TITRES_AMBIANCE,
   motsDesApercus,
@@ -76,6 +77,7 @@ function communsEntiers(c: ChiffresPages): ReadonlySet<string> {
     NOTE_DES_FLYERS,
     mentionReperes(c),
     ...PASTILLES(c),
+    ...Object.values(POUR_QUI),
     SOUS_BOUTON,
     LIGNE_LIEU,
     ...Object.values(TITRES_AMBIANCE),
@@ -88,6 +90,7 @@ function communsEntiers(c: ChiffresPages): ReadonlySet<string> {
 
 export function zones(page: PageApporteur, c: ChiffresPages): Zone[] {
   const haut = [
+    ...Object.values(POUR_QUI),
     page.h1,
     ...(page.accroche ? [page.accroche] : []),
     page.reponse,
@@ -159,7 +162,14 @@ export function zones(page: PageApporteur, c: ChiffresPages): Zone[] {
     const p = page.premierClient;
     z.push({
       nom: "premier-client",
-      textes: [p.intertitre, p.connaissances, p.visites, ...ETAPES_DU_FLYER, NOTE_DES_FLYERS],
+      textes: [
+        p.intertitre,
+        p.connaissances,
+        p.visites,
+        ...(page.flyersMetier ? [page.flyersMetier.accroche] : []),
+        ...ETAPES_DU_FLYER,
+        NOTE_DES_FLYERS,
+      ],
     });
   }
   if (page.faitMetier) z.push({ nom: "fait-metier", textes: [page.faitMetier.texte] });

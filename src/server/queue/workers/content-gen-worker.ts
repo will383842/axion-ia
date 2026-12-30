@@ -165,6 +165,7 @@ import {
   erreurNonRelancableOpenAI,
   plafondJobUsd,
   coutAEnregistrerPourEchec,
+  coutToutesPasses,
   reprendreBrouillon,
   sauvegarderBrouillon,
   brouillonDepuisSortie,
@@ -180,8 +181,10 @@ import {
 } from "@/server/content-gen/queue/reecriture-fidele";
 import { PLAFOND_COUT_ARTICLE_USD } from "@/server/content-gen/equipe/redacteur-en-chef";
 import { enqueuePublish } from "@/server/content-gen/publication/enfiler-publication";
-import { reporterPourCoupeCircuit } from "./lib-pause-coupe-circuit";
+import { reporterAuLendemain, reporterPourCoupeCircuit } from "./lib-pause-coupe-circuit";
 import { reporterBorne } from "./lib-report-borne";
+import { motifAttentePlan } from "@/server/content-gen/queue/attente-plan";
+import { etalementReveilMinutes } from "@/server/content-gen/queue/reports-et-reservation";
 import { prendrePlaceArticle } from "./lib-place-article";
 import { MOTIF_PLAFOND_ARTICLES } from "@/server/content-gen/queue/plafond-articles-jour";
 import { motifReportBudget } from "@/server/content-gen/queue/motif-report-budget";
@@ -249,7 +252,12 @@ import {
 } from "@/server/content-gen/fact-check/verificateur-deux-phases";
 import { financementPublicCitable } from "@/server/qualiopi/config/financing";
 import { readContentGenConfig } from "@/server/actions/content-gen/_settings";
-import { marqueRelectureObligatoire } from "@/server/content-gen/quality/marque-relecture";
+import { relectureChaineExigee } from "@/server/content-gen/quality/chaine-sans-relecture";
+import { ajouterNotePhrasesSansPreuve } from "@/server/content-gen/quality/phrases-sans-preuve-note-io";
+import {
+  CLE_PHRASES_SANS_PREUVE,
+  type PhraseSansPreuveVerifiee,
+} from "@/server/content-gen/fact-check/verifier-phrases-sans-preuve";
 import { garderAdresseCorrigee } from "@/server/content-gen/publication/adresse-finale";
 // Fix 2026-08-15 (audit e2e, C8) — lecture du kill switch en fail-SAFE : une
 // erreur DB transitoire « dé-gelait » silencieusement un arrêt d'urgence
@@ -368,6 +376,7 @@ import { getVilleCore, getRegionByDepartement } from "@/content/villes/core";
 import {
   autoPublicationBlogActive,
   autoPublicationNewsActive,
+  sansRelectureAutorisee,
 } from "@/server/content-gen/quality/relecture-obligatoire";
 
 interface PoliciesConfig {
@@ -752,10 +761,50 @@ export async function enregistrerEchecStalled(
  * avec message clair, erreur non relançable (aucun second essai facturé), et l'exécution
  * abandonnée est stoppée aux points de non-retour de `processJobInterne`.
  */
+/**
+ * Contenus en cours dans CE processus : la même ligne ne se traite pas deux fois à la fois.
+ * Marque en mémoire, repassée à `false` à la fin : le cliquet RGPD compte à la lecture tout appel
+ * de suppression, même sur un `Set` qui ne porte aucune donnée.
+ */
+const contenusEnCours = new Map<string, boolean>();
+/** Attente d'une seconde tâche sur un contenu déjà en cours (aucun essai consommé). */
+export const DELAI_CONTENU_DEJA_EN_COURS_MS = 5 * 60_000;
+
+/**
+ * Deux tâches pour le même contenu dans le même worker : la seconde est repoussée AVANT toute
+ * lecture ou dépense. À son réveil, un contenu sorti de génération est ignoré. La marque est rendue
+ * quand le traitement se termine VRAIMENT (un délai dépassé ne la rend pas trop tôt).
+ */
+async function traiterUneSeuleFois(
+  job: Job<ContentGenJobPayload>,
+  token: string | undefined,
+  porteur?: { jeton?: Date | null },
+): Promise<void> {
+  const { contentGenJobId } = job.data;
+  if (contenusEnCours.get(contentGenJobId) === true) {
+    await logStep(
+      contentGenJobId,
+      "validation",
+      "Contenu déjà en cours : seconde tâche repoussée",
+      {
+        issue: "deja_en_cours",
+      },
+    );
+    await job.moveToDelayed(Date.now() + DELAI_CONTENU_DEJA_EN_COURS_MS, token);
+    throw new DelayedError();
+  }
+  contenusEnCours.set(contentGenJobId, true);
+  try {
+    await processJobInterne(job, token, porteur);
+  } finally {
+    contenusEnCours.set(contentGenJobId, false);
+  }
+}
+
 async function processJob(job: Job<ContentGenJobPayload>, token?: string): Promise<void> {
   // Relecture d'un article DÉPOSÉ : pas de délai ici. Son repli en relecture humaine est géré par
   // la chaîne et le gestionnaire `failed` ; un délai le laisserait bloqué, sans relance possible.
-  if (job.name === NOM_TACHE_RELECTURE) return processJobInterne(job, token);
+  if (job.name === NOM_TACHE_RELECTURE) return traiterUneSeuleFois(job, token);
   const { contentGenJobId } = job.data;
   const delaiMs = delaiJobMs();
   // Jeton d'exécution de CETTE exécution : une exécution ancienne, dépassée après une relance,
@@ -764,7 +813,7 @@ async function processJob(job: Job<ContentGenJobPayload>, token?: string): Promi
   return executerAvecDelai(
     contentGenJobId,
     delaiMs,
-    () => processJobInterne(job, token, porteur),
+    () => traiterUneSeuleFois(job, token, porteur),
     async () => {
       if (porteur.jeton === undefined) return;
       const message = new DelaiJobDepasseError(delaiMs).message;
@@ -1103,6 +1152,28 @@ async function processJobInterne(
         ? "regeneration"
         : undefined,
     ) !== null;
+  // Plan ou chaîne éteints : un titre du plan déjà reporté reste en attente (rien n'est écrit en
+  // base, le report reste lisible), jamais écrit par l'ancien générateur à son réveil.
+  const attentePlan = await motifAttentePlan({
+    inputPayload: dbJob.inputPayload,
+    errorMessage: dbJob.errorMessage,
+    data: job.data,
+    brouillonDejaPaye,
+  });
+  if (attentePlan !== null) {
+    await logStep(
+      contentGenJobId,
+      "validation",
+      `Titre reporté laissé en attente : ${attentePlan}`,
+      {
+        issue: "plan_en_attente",
+      },
+    );
+    return reporterAuLendemain(
+      job,
+      prochainMatinParis(new Date(), etalementReveilMinutes(contentGenJobId)),
+    );
+  }
   // AUD-L9b — interrupteur `CONTENU_ARRET_SANS_GUIDE_V1` (éteint par défaut) : sans le guide de
   // conviction, même report que le plafond du jour, avant toute réservation et tout appel payant.
   if (!brouillonDejaPaye && doitReporterSansGuide()) {
@@ -2743,6 +2814,8 @@ async function processJobInterne(
     let sourcesFactCheck: ReadonlyArray<{ url: string; title: string }> | null = null;
     let factCheckClaudeAboutiSansReserve = false;
     let affirmationsCouvertesFc: number | undefined;
+    /** Promesses et clients nommés, sans chiffre, montrés au vérificateur : une note, jamais une barrière. */
+    let phrasesSansPreuveVues: ReadonlyArray<PhraseSansPreuveVerifiee> | undefined;
     let coutFactCheckUsd = 0;
     const nomCampagneJourneeIA = dbJob.campaignId
       ? ((
@@ -2784,6 +2857,7 @@ async function processJobInterne(
           coutFactCheckUsd += d.coutUsd;
           factCheckClaudeAboutiSansReserve = d.barriere === null;
           affirmationsCouvertesFc = d.affirmationsCouvertes;
+          phrasesSansPreuveVues = d.phrasesSansPreuve;
           barriereB = d.barriere;
           await logStep(
             contentGenJobId,
@@ -3243,6 +3317,7 @@ async function processJobInterne(
       coutFactCheckUsd = decisionFc.coutUsd;
       factCheckClaudeAboutiSansReserve = decisionFc.barriere === null;
       affirmationsCouvertesFc = decisionFc.affirmationsCouvertes;
+      phrasesSansPreuveVues = decisionFc.phrasesSansPreuve;
       await logStep(
         contentGenJobId,
         "validation",
@@ -3563,6 +3638,8 @@ async function processJobInterne(
       ...(factCheckClaudeAboutiSansReserve && affirmationsCouvertesFc !== undefined
         ? { [CLE_AFFIRMATIONS_VERIFIEES]: affirmationsCouvertesFc }
         : {}),
+      // Verdicts sur les phrases sans chiffre (clé ABSENTE quand le texte n'en porte pas).
+      ...(phrasesSansPreuveVues ? { [CLE_PHRASES_SANS_PREUVE]: phrasesSansPreuveVues } : {}),
       // Lot L2 — barrières de relecture franchies (traçabilité console).
       ...(barrieresFail ? { barrieresRelecture: barrieresAPersister(barrieresRelecture) } : {}),
       // P0 2026-06-13 — Traçabilité des fautes dures (SIREN/prix non-SSOT) ayant
@@ -3663,12 +3740,13 @@ async function processJobInterne(
     // repasse au-dessus du seuil. Comportement des types non-RSS inchangé
     // (`rssAutoPublishRequested` est faux hors RSS).
     // Plan 365 (CONTENT_PLAN_365_PUBLICATION_AUTO) : approuvé sans humain seulement si le réglage
-    // est allumé, la vérification des faits a abouti sans réserve et il n'y a aucun blocage dur
+    // est allumé, si la relecture obligatoire est levée dans la console, la vérification des faits a abouti sans réserve et il n'y a aucun blocage dur
     // ni note sous le seuil. La porte qualité est rejouée par le worker de publication.
     const plan365AutoRequested =
       !isRss &&
       !blockingFail &&
       score >= qualityThreshold &&
+      sansRelectureAutorisee(policies) &&
       verifierConditionsAvantPorte({
         inputPayload,
         contentType,
@@ -3690,7 +3768,8 @@ async function processJobInterne(
     // `job.data`, que la relance ne porte pas toujours) et impose la relecture humaine.
     if (relectureHumaineExigee(dbJob.inputPayload)) nextStatus = "needs_review";
     // Article marqué « à relire » par la chaîne : aucune note ni aucun interrupteur ne l'approuve.
-    if (marqueRelectureObligatoire(output)) {
+    // Seule exception, réglage de console éteint par défaut : article de la chaîne sans aucune réserve.
+    if (relectureChaineExigee(output, policies)) {
       nextStatus = "needs_review";
     }
     // Article test du plan 2027 (C24) : brouillon, jamais approuvé ni publié par un score ou un
@@ -3747,13 +3826,19 @@ async function processJobInterne(
       doctrineCheckPassed: !blockingFail,
       tokensInput: 0, // détaillé via CostLedger
       tokensOutput: output.totalTokens,
-      costUsd: depenseExecutionUsd,
+      // Coût affiché : toutes les passes du contenu (registre), jamais seulement la dernière.
+      // Équipe éditoriale : règle propre inchangée (cumul de l'exécution, AUD-L5b-6).
+      costUsd:
+        suiviEquipe && journalEquipe
+          ? depenseExecutionUsd
+          : await coutToutesPasses(contentGenJobId, depenseExecutionUsd, coutCumuleJobUsd),
       outputJsonRaw: persistedOutput as never,
       ...(codePorteGeneration
         ? { errorMessage: codePorteGeneration }
         : retenuPourBudget
           ? { errorMessage: motifAttenteBudget(true, journalEquipe?.raison ?? "équipe éditoriale") }
-          : {}),
+          : // Réussite : l'ancien motif (« reportée », budget…) ne reste pas affiché.
+            { errorMessage: null }),
     });
     if (retenuPourBudget) {
       await signalerBudgetArticle(contentGenJobId, dbJob.inputPayload, true);
@@ -3873,6 +3958,12 @@ async function processJobInterne(
           data: { status: "pending", reviewedBy: null, reviewedAt: null },
         })
         .catch(() => undefined);
+      // Simple note pour la personne qui relit : ne bloque rien, ne lève jamais.
+      await ajouterNotePhrasesSansPreuve(prisma, contentGenJobId, {
+        contentType,
+        output: persistedOutput,
+        inputPayload,
+      });
     }
 
     if (nextStatus === "approved") {

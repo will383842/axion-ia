@@ -29,6 +29,7 @@ import { ANNEXES, type Annexe } from "./annexes-2027";
 import { FAQ_FACEBOOK } from "./contenu-2027";
 import { CorpsCommunApporteurs2027 } from "./CorpsCommun";
 import { jsonLdAnnexeFacebook2027 } from "./jsonld-2027";
+import { TEXTES_APPORTEUR } from "./textes-apporteur-2027";
 
 /** Un seul `<script>` par nœud, dans le HTML servi ; « < » échappé, comme dans `JsonLd`. */
 function DonneesFacebook() {
@@ -46,12 +47,15 @@ export function PageAnnexeApporteurs2027({
   annexe,
   Mesure,
   Coquille,
+  challenges = null,
 }: {
   locale: string;
   annexe: Annexe;
   Mesure: ComponentType<{ landing: string }>;
   /** Coquille du tunnel : exigée si l'annexe a `tunnel: true` (la page Facebook), absente sinon. */
   Coquille?: ComponentType<{ sousTitre: string; avecMenuDuSite: boolean; children: ReactNode }>;
+  /** Bloc « Challenges du mois », passé par la route Facebook seulement ; placé après les primes. */
+  challenges?: ReactNode;
 }) {
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale as Locale);
@@ -65,7 +69,8 @@ export function PageAnnexeApporteurs2027({
     <>
       <CorpsCommunApporteurs2027
         depuis={depuis}
-        {...(annexe === "facebook" ? { questions: FAQ_FACEBOOK } : {})}
+        {...(annexe === "facebook" ? { textes: TEXTES_APPORTEUR, questions: FAQ_FACEBOOK } : {})}
+        challenges={challenges}
         donnees={annexe === "facebook" && locale === "fr" ? <DonneesFacebook /> : null}
       />
       <Mesure landing={landing} />

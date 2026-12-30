@@ -1,14 +1,14 @@
 {
   "slug": "situation-type-commercial",
-  "titre": "Apporteur d'affaires : l'exemple d'un commercial",
-  "description": "Exemple type : un commercial repère chez un client un besoin autour de l'IA, déclare l'entreprise et laisse Axion-IA.com mener la suite.",
-  "h1": "Comment un commercial présente-t-il un client ?",
-  "h1Accent": "présente-t-il",
+  "titre": "Exemple d'apporteur d'affaires : un commercial, un client",
+  "description": "Exemple type : lors d'une visite, un commercial indépendant repère un besoin autour de l'IA, déclare l'entreprise et laisse Axion-IA.com mener la suite.",
+  "h1": "Exemple : comment un commercial indépendant présente-t-il un client ?",
+  "h1Accent": "commercial indépendant",
   "accroche": "Une visite chez un client, et la conversation prend un tour neuf.",
-  "reponse": "Un commercial indépendant présente un client en demandant l'accord du dirigeant, puis en déclarant l'entreprise dans son lien personnel. Axion-IA.com mène ensuite le rendez-vous et le devis, sans qu'il ait rien à chiffrer.",
-  "chapo": "Ceci est un exemple type, ce n'est pas un témoignage : il montre un enchaînement possible, rien de plus.",
-  "fil": "Un commercial présente un client",
-  "misAJour": "2026-12-29",
+  "reponse": "Un commercial indépendant demande l'accord de son client, puis déclare l'entreprise à Axion-IA.com depuis son lien personnel. L'équipe mène ensuite le rendez-vous et le devis : ce commercial n'a rien à chiffrer.",
+  "chapo": "Ceci est un exemple type, ce n'est pas un témoignage. Ce commercial garde son propre métier : il n'est pas employé par Axion-IA.com, il lui présente un client.",
+  "fil": "Exemple : un commercial et son client",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "situation",
     "mots": ["Une visite de suivi", "Un besoin entendu", "Une fiche remplie"],
@@ -172,8 +172,8 @@
     },
     {
       "id": "refus",
-      "intertitre": "Comment savoir si un client est disponible ?",
-      "accent": "disponible",
+      "intertitre": "Comment savoir si ce client peut être déclaré ?",
+      "accent": "déclaré",
       "fond": "ivoire",
       "bloc": {
         "type": "paragraphes",
@@ -194,6 +194,28 @@
         ],
         "dessin": "message"
       }
+    },
+    {
+      "id": "officiel",
+      "intertitre": "Que relire si vous sortez d'un poste salarié ?",
+      "accent": "relire",
+      "fond": "sable",
+      "bloc": {
+        "type": "sites-officiels",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "sites": [
+          {
+            "nom": "La clause de non-concurrence",
+            "adresse": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1910",
+            "texte": "Si votre ancien contrat en contient une, cette page explique ce qu'elle peut interdire."
+          }
+        ]
+      }
     }
   ],
   "vitrine": {
@@ -213,7 +235,7 @@
   "questions": [
     {
       "question": "Un commercial doit-il relancer le client qu'il a présenté ?",
-      "reponse": "Rien ne l'y oblige. Le contrat ne lui demande aucun compte rendu et ne lui fixe aucun volume à atteindre.",
+      "reponse": "Non, rien ne l'y oblige. Le contrat d'apporteur ne demande aucun compte rendu au commercial et ne lui fixe aucun volume à atteindre.",
       "sources": [
         {
           "type": "site",
@@ -256,7 +278,7 @@
     },
     {
       "question": "Quelle phrase dire à un client en fin de visite commerciale ?",
-      "reponse": "Une phrase suffit : « Je connais une équipe qui regarde où l'IA fait gagner du temps, voulez-vous que je lui parle de vous ? ». Ni tarif ni solution.",
+      "reponse": "Repartez de sa remarque : « Vos équipes recopient beaucoup. Voulez-vous qu'Axion-IA.com vous contacte à ce sujet ? » N'avancez ni tarif ni solution.",
       "sources": [
         {
           "type": "site",

@@ -48,6 +48,12 @@ describe("e-mail apporteur-releve-mensuel", () => {
     for (const d of ["DELAI-FORME", "DELAI-CALCUL", "DELAI-REPONSE"]) expect(t).toContain(d);
   });
 
+  it("la somme virée dans le mois est dite, même sans facture du mois ; absente, rien", async () => {
+    const t = norm((await rendre({ virementsMois: "VIRE-FICTIF" })).text);
+    expect(t).toContain("Virements faits dans le mois : VIRE-FICTIF.");
+    expect(norm((await rendre()).text)).not.toContain("Virements faits");
+  });
+
   it("dit que le relevé n'est pas une facture et que les autofactures font foi", async () => {
     for (const extra of [{}, { aucunMouvement: true }]) {
       const t = norm((await rendre(extra)).text);

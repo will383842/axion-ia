@@ -1,14 +1,14 @@
 {
   "slug": "apporteur-d-affaires-sans-experience",
-  "misAJour": "2026-12-29",
+  "misAJour": "2026-12-30",
   "titre": "Apporteur d'affaires sans expérience : est-ce réaliste ?",
   "description": "Sans diplôme, sans expérience de vente, sans réseau : les trois cas triés un par un, avec ce qui est demandé pour signer et ce qui ne l'est pas.",
   "h1": "Apporteur d'affaires sans expérience : est-ce réaliste ?",
   "h1Accent": "réaliste",
   "accroche": "Jamais vendu de votre vie. Vous savez déjà présenter quelqu'un.",
-  "reponse": "Sans diplôme et sans expérience de vente, oui. Il faut connaître au moins un dirigeant, puis disposer d'un SIREN actif pour signer le contrat.",
+  "reponse": "Oui, on peut devenir apporteur d'affaires chez Axion-IA.com sans diplôme ni expérience de la vente. Il faut connaître au moins un dirigeant d'entreprise et disposer d'un SIREN actif pour signer le contrat.",
   "chapo": "Vous débutez ? Aucun droit d'entrée, et une offre claire à prix public que l'équipe explique à votre place.",
-  "fil": "Sans expérience",
+  "fil": "Débuter sans expérience",
   "illustration": {
     "nom": "marches",
     "mots": ["Sans diplôme", "Sans vente", "Avec des contacts"],
@@ -341,7 +341,7 @@
     },
     {
       "question": "Faut-il un diplôme pour devenir apporteur d'affaires ?",
-      "reponse": "Non, aucun diplôme n'est demandé. Il faut un SIREN valide et actif pour signer, et rien dans votre situation ne doit s'opposer à cette activité.",
+      "reponse": "Non, Axion-IA.com ne demande aucun diplôme à ses apporteurs d'affaires. Il faut un SIREN valide et actif pour signer, et rien dans votre situation ne doit s'opposer à cette activité.",
       "sources": [
         {
           "type": "site",
@@ -352,7 +352,7 @@
     },
     {
       "question": "Peut-on commencer sans argent comme apporteur d'affaires débutant ?",
-      "reponse": "Oui, aucun droit d'entrée ni contribution n'est demandé. Vos propres frais, comme les déplacements, restent à votre charge et sous votre contrôle.",
+      "reponse": "Oui, Axion-IA.com ne demande ni droit d'entrée ni contribution. Vos propres frais, comme les déplacements, restent à votre charge et sous votre contrôle.",
       "sources": [
         {
           "type": "site",
@@ -367,8 +367,8 @@
       ]
     },
     {
-      "question": "Quand un débutant peut-il recevoir sa première commission ?",
-      "reponse": "Quand l'entreprise présentée a commandé puis payé toute sa facture. Le paiement intervient ensuite dans le délai écrit dans votre contrat.",
+      "question": "Quand un apporteur d'affaires débutant reçoit-il sa première commission ?",
+      "reponse": "Après le paiement complet, par l'entreprise présentée, de sa facture à Axion-IA.com. Le règlement intervient ensuite dans le délai écrit dans le contrat d'apporteur.",
       "sources": [
         {
           "type": "plan12A",
@@ -378,7 +378,7 @@
     },
     {
       "question": "Que se passe-t-il si mon premier contact ne réserve pas de rendez-vous ?",
-      "reponse": "La réservation s'éteint à son terme, sans reproche ni pénalité. Vous pourrez redéclarer l'entreprise après un nouvel échange avec l'un de ses représentants.",
+      "reponse": "La réservation s'éteint à son terme, sans reproche ni pénalité pour l'apporteur d'affaires. Vous pourrez redéclarer l'entreprise à Axion-IA.com après un nouvel échange avec l'un de ses représentants.",
       "sources": [
         {
           "type": "site",
@@ -393,8 +393,8 @@
       ]
     },
     {
-      "question": "Un débutant doit-il suivre une formation avant de commencer ?",
-      "reponse": "Non, les outils et réunions d'information proposés sont d'usage libre. Vous pouvez commencer par lire la page de La Journée IA pour savoir de quoi il s'agit.",
+      "question": "Un apporteur d'affaires débutant doit-il suivre une formation avant de commencer ?",
+      "reponse": "Non, les outils et réunions d'information d'Axion-IA.com sont d'usage libre. Commencez par lire la page de La Journée IA pour savoir ce que vous faites connaître.",
       "sources": [
         {
           "type": "site",
@@ -444,7 +444,11 @@
     {
       "type": "site",
       "href": "/fr/journee-ia",
-      "libelle": "La page de La Journée IA"
+      "libelle": "La Journée IA, l'offre que vous faites connaître"
+    },
+    {
+      "type": "page",
+      "slug": "presenter-un-dirigeant-sans-rien-vendre"
     }
   ],
   "appel": {

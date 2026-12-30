@@ -23,7 +23,7 @@ const FEUILLES = fichiers("src/styles/article-v2", /\.css$/);
 
 describe("composants article-v2 : serveur seulement", () => {
   it("aucun « use client » dans article-v2/", () => {
-    expect(SOURCES.length).toBeGreaterThan(15);
+    expect(SOURCES.length).toBeGreaterThan(10);
     for (const f of SOURCES) expect(lire(f), f).not.toMatch(/["']use client["']/);
   });
 
@@ -33,18 +33,21 @@ describe("composants article-v2 : serveur seulement", () => {
     }
   });
 
-  it("les huit gabarits ont chacun leur fichier", () => {
-    const noms = (code: string) => code.charAt(0).toUpperCase() + code.slice(1);
+  it("ne restent que l'actualité et le guide pilier ; les huit gabarits du blog sont dans _v2027", () => {
+    expect(fichiers("src/components/article-v2/gabarits", /\.tsx$/).sort()).toEqual([
+      "src/components/article-v2/gabarits/GabaritActualite.tsx",
+      "src/components/article-v2/gabarits/GabaritGuidePilier.tsx",
+    ]);
     for (const code of GABARITS_ARTICLE) {
       expect(
-        fs.existsSync(
-          path.join(RACINE, `src/components/article-v2/gabarits/Gabarit${noms(code)}.tsx`),
-        ),
+        fs.existsSync(path.join(RACINE, `src/app/[locale]/blog/_v2027/gabarits/${code}.tsx`)),
       ).toBe(true);
-      expect(fs.existsSync(path.join(RACINE, `src/styles/article-v2/${code}.css`))).toBe(true);
+      expect(
+        fs.existsSync(path.join(RACINE, `public/refonte/pages/blog-gabarit-${code}.css`)),
+      ).toBe(true);
     }
-    // socle + compléments + une feuille par gabarit (8) + actualité + guide pilier (vides)
-    expect(FEUILLES).toHaveLength(12);
+    // socle + compléments + actualité + guide pilier
+    expect(FEUILLES).toHaveLength(4);
   });
 
   it("aucun hexadécimal (sources et feuilles)", () => {
@@ -112,10 +115,12 @@ describe("feuilles de style : toute règle est bornée à [data-gabarit]", () =>
     expect(css).not.toContain("--article-");
   });
 
-  it("la feuille du socle est importée par l'aiguillage, et par lui seul", () => {
-    expect(lire("src/components/article-v2/ArticleGabarit.tsx")).toContain(
-      '"@/styles/article-v2/socle.css"',
-    );
+  it("la feuille du socle est importée par les gabarits qui restent, jamais par une page", () => {
+    for (const g of ["GabaritActualite", "GabaritGuidePilier"]) {
+      expect(lire(`src/components/article-v2/gabarits/${g}.tsx`)).toContain(
+        '"@/styles/article-v2/socle.css"',
+      );
+    }
     for (const f of fichiers("src/app", /\.(css|tsx?)$/)) {
       expect(lire(f), f).not.toContain("styles/article-v2/socle.css");
     }
@@ -148,13 +153,8 @@ function aplatir(o: Json, prefixe = ""): string[] {
 
 describe("messages des gabarits", () => {
   it("un couple fr/en par code, mêmes clés", () => {
-    // commun + les huit gabarits du blog + l'actualité (PR M-A1) + le guide pilier (PR M-GU1), pages autonomes
-    expect(CODES_MESSAGES_GABARITS).toEqual([
-      "commun",
-      ...GABARITS_ARTICLE,
-      "actualite",
-      "guide-pilier",
-    ]);
+    // commun + l'actualité (PR M-A1) + le guide pilier (PR M-GU1), pages autonomes
+    expect(CODES_MESSAGES_GABARITS).toEqual(["commun", "actualite", "guide-pilier"]);
     for (const code of CODES_MESSAGES_GABARITS) {
       const fr = JSON.parse(lire(`src/messages/gabarits/${code}.fr.json`)) as Json;
       const en = JSON.parse(lire(`src/messages/gabarits/${code}.en.json`)) as Json;
@@ -187,7 +187,7 @@ describe("messages des gabarits", () => {
         const src = lire(f);
         const ns = [...src.matchAll(/useTranslations\("([^"]+)"\)/g)].map((m) => m[1]!);
         if (ns.length === 0) continue; // espace de noms dynamique : contrôlé plus bas
-        // Premier espace de noms ; articleV2 (S1) est le second de GabaritAnalyse : on teste les deux.
+        // Premier espace de noms ; articleV2 (S1) est le second des gabarits : on teste les deux.
         for (const m of src.matchAll(/\b(?:t|c)(?:\.rich)?\("([^"$]+)"/g)) {
           const cle = m[1]!;
           const trouve = ns.some((n) => resolveur(tous, `${n}.${cle}`) !== undefined);

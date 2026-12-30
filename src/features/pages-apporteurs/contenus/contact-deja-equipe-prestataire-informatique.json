@@ -1,13 +1,13 @@
 {
   "slug": "contact-deja-equipe-prestataire-informatique",
-  "titre": "Apporteur d'affaires : contact déjà équipé, que faire ?",
-  "description": "Un contact suivi par un prestataire peut tout de même être présenté : La Journée IA part des tâches des équipes, avec leurs outils habituels.",
+  "titre": "Il a déjà un prestataire informatique : que répondre ?",
+  "description": "Un dirigeant suivi par un prestataire informatique peut être présenté : La Journée IA part des tâches des équipes, pas du dépannage. Les mots à dire.",
   "h1": "Mon contact a déjà un prestataire informatique : que faire ?",
   "h1Accent": "prestataire",
   "accroche": "Son informaticien reste. Vous lui apportez autre chose.",
-  "reponse": "Vous pouvez tout de même le présenter, avec son accord. La Journée IA part des tâches des équipes et de leurs outils habituels, un sujet différent du dépannage informatique.",
-  "fil": "Déjà un prestataire",
-  "misAJour": "2026-12-29",
+  "reponse": "Un apporteur d'affaires peut présenter à Axion-IA.com un dirigeant qui a déjà un prestataire informatique, avec son accord. La Journée IA part des tâches des équipes et de leurs outils habituels : un autre sujet que le dépannage.",
+  "fil": "Contact déjà suivi par un prestataire",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "ecran",
     "mots": ["Outils gardés", "Équipes formées"],
@@ -69,7 +69,7 @@
           {
             "titre": "La Journée IA",
             "points": [
-              "Un audit des tâches le matin",
+              "L'audit de l'entreprise le matin",
               "Une formation des équipes l'après-midi",
               "Les outils habituels de l'entreprise"
             ]
@@ -241,7 +241,7 @@
         ],
         "exemples": [
           {
-            "titre": "Une entreprise de travaux publics",
+            "titre": "Une entreprise de terrassement",
             "texte": "Un infogérant suit ses postes, mais les conducteurs de travaux ressaisissent encore leurs rapports de chantier.",
             "taille": "pme",
             "dessin": "route"
@@ -289,7 +289,7 @@
     },
     {
       "question": "Un prestataire informatique en place peut-il bloquer la venue d'Axion-IA.com ?",
-      "reponse": "La décision appartient au dirigeant. Proposez-lui de partager la page de La Journée IA avec son prestataire, puis de poser ses questions en rendez-vous.",
+      "reponse": "Le dirigeant décide seul de recevoir Axion-IA.com. Proposez-lui de partager la page de La Journée IA avec son prestataire, puis de poser ses questions en rendez-vous.",
       "sources": [
         {
           "type": "site",
@@ -320,7 +320,7 @@
     },
     {
       "question": "Que répondre quand un dirigeant dit : « mon informaticien s'occupe de l'IA » ?",
-      "reponse": "Demandez qui forme les équipes à leurs tâches quotidiennes. La Journée IA travaille poste par poste, le matin en audit et l'après-midi en formation.",
+      "reponse": "Demandez qui forme les équipes à leurs tâches quotidiennes. La Journée IA d'Axion-IA.com travaille poste par poste, le matin en audit et l'après-midi en formation.",
       "sources": [
         {
           "type": "plan12A",
@@ -345,8 +345,8 @@
       ]
     },
     {
-      "question": "Que gagne-t-on à présenter une entreprise qui a déjà un informaticien ?",
-      "reponse": "À titre indicatif, selon le contrat : {{commission}} HT par Journée IA payée par le client, et {{taux}} des frais de mise en service payés.",
+      "question": "Que gagne un apporteur d'affaires quand l'entreprise a déjà un informaticien ?",
+      "reponse": "La même chose que pour une autre entreprise : {{commission}} HT par Journée IA payée et {{taux}} des frais de mise en service payés, à titre indicatif, selon le contrat.",
       "sources": [
         {
           "type": "site",
@@ -373,7 +373,11 @@
     {
       "type": "site",
       "href": "/fr/journee-ia",
-      "libelle": "La page de La Journée IA"
+      "libelle": "Le déroulé de La Journée IA, à transmettre au prestataire"
+    },
+    {
+      "type": "page",
+      "slug": "dirigeant-pense-que-l-ia-n-est-pas-pour-lui"
     }
   ],
   "appel": {

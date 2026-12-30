@@ -176,6 +176,14 @@ describe("Liste", () => {
     expect(html).toContain("Lire");
   });
 
+  it("« Écarter » sur une fiche non bloquée, dans le même panneau que la consigne", () => {
+    const html = rendu(true);
+    // Un seul panneau par menu : deux formulaires posés directement se recouvraient.
+    expect(html.match(/<div class="cc-fenetre">/g)).toHaveLength(3);
+    expect(html.match(/name="motif"/g)).toHaveLength(3);
+    expect(rendu(false)).not.toContain("Écarter");
+  });
+
   it("l'empreinte envoyée est celle du texte affiché", () => {
     const html = rendu(true);
     const attendue = empreinteSortie(LIGNES[0]?.outputJsonRaw);
@@ -332,7 +340,8 @@ describe("C50 : un refus de fond s'affiche, jamais de « Publier quand même »"
     expect(h).toContain("cc-relire-porte");
     expect(h).toMatch(/prix|fait/i);
     expect(h).not.toContain("Publier quand même");
-    expect(h).not.toContain('name="motif"');
+    // Pas de dérogation hors super_admin ; le champ `motif` présent est celui de « Écarter ».
+    expect(h).not.toContain('name="derogation"');
   });
   it("aucune ligne, avec ou sans droit d'écrire, n'offre « Publier quand même »", () => {
     for (const peutEcrire of [true, false]) {

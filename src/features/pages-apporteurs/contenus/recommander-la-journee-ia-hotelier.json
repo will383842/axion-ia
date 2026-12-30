@@ -1,13 +1,13 @@
 {
   "slug": "recommander-la-journee-ia-hotelier",
-  "titre": "Apporteur d'affaires : La Journée IA chez un hôtelier",
-  "description": "Remplissage, demandes de groupes, chambres à préparer, arrivées à la réception : des sujets concrets pour parler de La Journée IA à un hôtelier.",
-  "h1": "Comment présenter La Journée IA à un hôtelier ?",
-  "h1Accent": "hôtelier",
+  "titre": "Hôtel, camping : comment recommander l'IA ?",
+  "description": "Remplissage, groupes, chambres à préparer, arrivées : ce qu'un apporteur d'affaires peut demander à un hôtelier pour lui présenter La Journée IA.",
+  "h1": "Comment présenter La Journée IA à un hôtel ou à un camping ?",
+  "h1Accent": "hôtel",
   "accroche": "Vous avez vos habitudes ici. Laissez une belle adresse.",
-  "reponse": "Abordez l'hébergement : les tarifs selon les dates, les groupes, les chambres à tenir prêtes et l'accueil. Si le sujet lui parle, proposez de le présenter à Axion-IA.com, qui s'occupe ensuite de tout l'échange.",
+  "reponse": "Choisissez un moment précis de l'hôtel : une demande de groupe, une chambre à tenir prête, un tarif à changer. Si l'hôtelier s'y intéresse, l'apporteur d'affaires lui propose un échange avec Axion-IA.com.",
   "chapo": "Un hôtelier ne s'arrête jamais à une seule tâche : la réception sonne pendant qu'il regarde son planning. Parlez-lui de moments précis de sa journée.",
-  "fil": "Auprès d'un hôtelier",
+  "fil": "La Journée IA dans un hôtel",
   "illustration": {
     "nom": "guichet",
     "mots": ["Réservation", "Chambres", "Accueil"],
@@ -385,7 +385,7 @@
     },
     {
       "question": "Combien gagne un apporteur qui présente un hôtel ?",
-      "reponse": "Si l'hôtel achète et paie La Journée IA : {{commission}} HT par journée, à titre indicatif, selon le contrat. Elle est due une fois la facture entièrement réglée.",
+      "reponse": "Quand l'hôtel achète La Journée IA d'Axion-IA.com : {{commission}} HT par journée, à titre indicatif, selon le contrat. La commission est due une fois la facture entièrement réglée.",
       "sources": [
         {
           "type": "plan12A",
@@ -409,7 +409,7 @@
     },
     {
       "question": "La Journée IA est-elle adaptée à un camping ou une résidence de tourisme ?",
-      "reponse": "Oui, les tâches d'accueil, d'entretien et de tarifs s'y retrouvent. Choisissez un moment hors des semaines les plus chargées pour en parler.",
+      "reponse": "Oui, un camping ou une résidence de tourisme a les mêmes tâches d'accueil, d'entretien et de tarifs. Pour présenter La Journée IA, choisissez un moment hors des semaines les plus chargées.",
       "sources": [
         {
           "type": "site",
@@ -445,7 +445,7 @@
     },
     {
       "question": "Que dire à un hôtelier qui a déjà un logiciel de réservation ?",
-      "reponse": "Saluez son outil et parlez des tâches qui restent autour. Axion-IA.com examine ensuite avec lui ce qui peut s'alléger. La discussion reste ainsi concrète et courtoise.",
+      "reponse": "Saluez son outil et parlez des tâches qui restent autour du logiciel. Pendant La Journée IA, Axion-IA.com examine avec l'hôtelier ce qui peut s'alléger.",
       "sources": [
         {
           "type": "plan12A",
@@ -503,6 +503,10 @@
       "slug": "la-journee-ia-ce-que-vous-recommandez"
     },
     {
+      "type": "page",
+      "slug": "recommander-la-journee-ia-restaurateur"
+    },
+    {
       "type": "site",
       "href": "/fr/journee-ia",
       "libelle": "La page de La Journée IA"
@@ -519,5 +523,5 @@
     "texte": "Racontez-nous cette adresse où vous posez vos valises. Autour d'un rendez-vous, on se présente, et vos questions sur la commission sont les bienvenues."
   },
   "avantages": [],
-  "misAJour": "2026-12-29"
+  "misAJour": "2026-12-30"
 }

@@ -25,6 +25,7 @@
 
 import { SUJET_EFFACE } from "@/features/apporteurs-reseau/retours/modele";
 import { peutEtreLaMeme } from "@/features/apporteurs-reseau/carnet/meme-personne";
+import { empreinteTelephone } from "@/features/apporteurs-reseau/ma-liste";
 import {
   viderOriginesVentes,
   viderOriginesVentesClients,
@@ -78,6 +79,10 @@ import { hashEmailForLookup, normalizeEmail } from "@/lib/security/email-hash";
 import { decryptPii, encryptPii, PII_DECRYPT_PLACEHOLDER } from "@/lib/pii-crypto";
 import { deleteFromR2 } from "@/lib/r2-storage";
 import { prefixesStockageEmail } from "@/lib/email-manuel/pieces-jointes";
+import {
+  ADRESSE_EFFACEE,
+  CATEGORIE_SANS_TEXTE as CATEGORIE_NON_RANGE_RESERVEE,
+} from "@/features/emails-non-ranges/valeurs";
 import { CONSENT_FORM_REFS } from "@/lib/consents";
 import { CONSERVATION_VISIO } from "@/content/visio-annonce-textes";
 import {
@@ -664,10 +669,20 @@ async function tableEmailsNonRangesPresente(
   return r[0]?.ok === true;
 }
 
+/** Ce qui reste d'une demande réservée ouverte : sa date, sa boîte, son lien Zoho. Ni nom ni adresse. */
+function masqueNonRange(): { nomChiffre: null; adresseChiffree: string } {
+  return { nomChiffre: null, adresseChiffree: encryptPii(ADRESSE_EFFACEE) };
+}
+
 /**
  * E-mails reçus « non rangés » (`emails_non_ranges`, 2026-12-28) : MIS À L'ÉCART par l'empreinte de
- * l'expéditeur, JAMAIS supprimés ni vidés. La ligne quitte les écrans et les compteurs ; ses textes restent
+ * l'expéditeur, JAMAIS supprimés. La ligne quitte les écrans et les compteurs ; ses textes restent
  * chiffrés. `ecarteLe: null` : la date du premier écart est gardée (idempotent). Table absente : rien.
+ *
+ * EXCEPTION : une demande réservée ouverte reste visible et à traiter, son nom et son adresse masqués
+ * (`masqueNonRange` ; ces boîtes n'ont jamais de texte). L'écarter la ferait disparaître sans réponse.
+ * Toutes les réservées sont masquées AVANT l'écart : « Traité » cliqué entre les deux écritures ne laisse
+ * ni nom ni adresse.
  */
 export async function ecarterEmailsNonRangesParEmpreintes(
   empreintes: readonly string[],
@@ -676,8 +691,24 @@ export async function ecarterEmailsNonRangesParEmpreintes(
 ): Promise<{ readonly ecartes: number }> {
   const liste = [...new Set(empreintes.filter((h) => h !== ""))];
   if (liste.length === 0 || !(await tableEmailsNonRangesPresente(tx))) return { ecartes: 0 };
+  await tx.emailNonRange.updateMany({
+    where: {
+      fromEmailHash: { in: liste },
+      ecarteLe: null,
+      categorie: CATEGORIE_NON_RANGE_RESERVEE,
+    },
+    data: masqueNonRange(),
+  });
   const r = await tx.emailNonRange.updateMany({
-    where: { fromEmailHash: { in: liste }, ecarteLe: null },
+    where: {
+      fromEmailHash: { in: liste },
+      ecarteLe: null,
+      OR: [
+        { categorie: { not: CATEGORIE_NON_RANGE_RESERVEE } },
+        { traiteLe: { not: null } },
+        { rangeLe: { not: null } },
+      ],
+    },
     data: { ecarteLe: maintenant },
   });
   return { ecartes: r.count };
@@ -769,9 +800,41 @@ function emailsNonRangesARejouer(
   return lots;
 }
 
+/** Déjà masquée : illisible ou autre adresse, non. */
+function adresseNonRangeMasquee(chiffre: string): boolean {
+  try {
+    return decryptPii(chiffre) === ADRESSE_EFFACEE;
+  } catch {
+    return false;
+  }
+}
+
+/** Rejeu : ce qui est à écarter, à masquer (demande réservée ouverte), ou déjà masqué. */
+async function trierEmailsNonRangesDuRejeu(
+  db: Pick<Prisma.TransactionClient, "emailNonRange">,
+  demandes: ReadonlyMap<string, Date>,
+): Promise<{ readonly ecarter: string[]; readonly masquer: string[] }> {
+  const ecarter: string[] = [];
+  const masquer: string[] = [];
+  for (const where of emailsNonRangesARejouer(demandes)) {
+    const lignes = await db.emailNonRange.findMany({
+      where,
+      select: { id: true, categorie: true, traiteLe: true, rangeLe: true, adresseChiffree: true },
+    });
+    for (const l of lignes) {
+      const reservee = l.categorie === CATEGORIE_NON_RANGE_RESERVEE;
+      if (reservee && adresseNonRangeMasquee(l.adresseChiffree)) continue;
+      if (reservee && !l.traiteLe && !l.rangeLe) masquer.push(l.id);
+      else ecarter.push(l.id);
+    }
+  }
+  return { ecarter, masquer };
+}
+
 /**
- * Rejeu : lignes `emails_non_ranges` à remettre à l'écart, et lignes de ces mêmes empreintes laissées VISIBLES
- * (reçues après la demande, ou trace dont l'origine ne prouve pas que ces e-mails avaient été écartés).
+ * Rejeu : lignes `emails_non_ranges` à remettre à l'écart ou à masquer, et lignes de ces mêmes empreintes
+ * laissées VISIBLES (reçues après la demande, ou trace dont l'origine ne prouve pas que ces e-mails avaient
+ * été écartés). Une demande réservée déjà masquée, avant ou après la demande, n'est ni l'une ni l'autre.
  */
 async function compterEmailsNonRangesDuRejeu(
   db: Pick<Prisma.TransactionClient, "emailNonRange" | "$queryRaw">,
@@ -780,14 +843,17 @@ async function compterEmailsNonRangesDuRejeu(
   if (empreintes.toutes.length === 0 || !(await tableEmailsNonRangesPresente(db))) {
     return { aEcarter: 0, aVerifier: 0 };
   }
-  let aEcarter = 0;
-  for (const where of emailsNonRangesARejouer(empreintes.demandes)) {
-    aEcarter += await db.emailNonRange.count({ where });
-  }
-  const presents = await db.emailNonRange.count({
-    where: { fromEmailHash: { in: [...empreintes.toutes] }, ecarteLe: null },
+  const tri = await trierEmailsNonRangesDuRejeu(db, empreintes.demandes);
+  const aEcarter = tri.ecarter.length + tri.masquer.length;
+  const visibles = { fromEmailHash: { in: [...empreintes.toutes] }, ecarteLe: null };
+  const presents = await db.emailNonRange.count({ where: visibles });
+  // Toutes dates : une réservée reçue APRÈS la demande est inscrite déjà masquée.
+  const reservees = await db.emailNonRange.findMany({
+    where: { ...visibles, categorie: CATEGORIE_NON_RANGE_RESERVEE },
+    select: { adresseChiffree: true },
   });
-  return { aEcarter, aVerifier: presents - aEcarter };
+  const masques = reservees.filter((l) => adresseNonRangeMasquee(l.adresseChiffree)).length;
+  return { aEcarter, aVerifier: presents - aEcarter - masques };
 }
 
 /** Rejeu : l'écriture, sur les mêmes conditions que le compte. Jamais de suppression. */
@@ -796,9 +862,18 @@ async function rejouerEcartEmailsNonRanges(
   demandes: ReadonlyMap<string, Date>,
 ): Promise<void> {
   if (demandes.size === 0 || !(await tableEmailsNonRangesPresente(tx))) return;
-  const ecarteLe = new Date();
-  for (const where of emailsNonRangesARejouer(demandes)) {
-    await tx.emailNonRange.updateMany({ where, data: { ecarteLe } });
+  const { ecarter, masquer } = await trierEmailsNonRangesDuRejeu(tx, demandes);
+  if (ecarter.length > 0) {
+    await tx.emailNonRange.updateMany({
+      where: { id: { in: ecarter }, ecarteLe: null },
+      data: { ecarteLe: new Date() },
+    });
+  }
+  if (masquer.length > 0) {
+    await tx.emailNonRange.updateMany({
+      where: { id: { in: masquer } },
+      data: masqueNonRange(),
+    });
   }
 }
 
@@ -4197,23 +4272,39 @@ async function mettreALEcartLesComplements(
 /** Marqueur d'une copie de contact effacée : la colonne n'admet pas le vide. */
 const CHARGE_EFFACEE = "[effacé]";
 
-/** Les copies transmises dont l'adresse figée a cette empreinte, lues par lots. */
-async function copiesPortant(emailHash: string): Promise<string[]> {
-  const trouvees: string[] = [];
+/** La personne d'une copie, telle que figée à l'envoi. */
+type PersonneCopiee = {
+  email?: unknown;
+  telephone?: unknown;
+  nom?: unknown;
+  prenom?: unknown;
+};
+
+const texteOuNul = (v: unknown): string | null => (typeof v === "string" ? v : null);
+
+/** Les copies transmises que `retient` reconnaît, lues par lots. */
+async function copiesPortant(
+  retient: (p: PersonneCopiee) => boolean,
+): Promise<{ id: string; apporteurId: string; listeId: string; interlocuteurId: string | null }[]> {
+  const trouvees: Awaited<ReturnType<typeof copiesPortant>> = [];
   for (let apres: string | undefined; ;) {
     const lot = await prisma.apporteurTransmission.findMany({
       where: { effaceLe: null, NOT: { chargeChiffree: CHARGE_EFFACEE } },
       orderBy: { id: "asc" },
       take: 500,
       ...(apres ? { cursor: { id: apres }, skip: 1 } : {}),
-      select: { id: true, chargeChiffree: true },
+      select: {
+        id: true,
+        apporteurId: true,
+        listeId: true,
+        interlocuteurId: true,
+        chargeChiffree: true,
+      },
     });
-    for (const t of lot) {
+    for (const { chargeChiffree, ...t } of lot) {
       try {
-        const lu = JSON.parse(decryptPii(t.chargeChiffree)) as { personne?: { email?: unknown } };
-        const email = lu.personne?.email;
-        if (typeof email === "string" && hashEmailForLookup(email) === emailHash)
-          trouvees.push(t.id);
+        const lu = JSON.parse(decryptPii(chargeChiffree)) as { personne?: PersonneCopiee };
+        if (lu.personne && retient(lu.personne)) trouvees.push(t);
       } catch {
         // Copie illisible : rien à y reconnaître.
       }
@@ -4223,14 +4314,44 @@ async function copiesPortant(emailHash: string): Promise<string[]> {
   }
 }
 
+const aCetteAdresse = (emailHash: string) => (p: PersonneCopiee) =>
+  typeof p.email === "string" && hashEmailForLookup(p.email) === emailHash;
+
+/**
+ * Les copies qui portent ce NUMÉRO sous un nom qui répond à celui cherché : la fiche a pu changer de
+ * numéro depuis l'envoi. Sans nom, rien : un numéro peut être un standard partagé. Lecture seule.
+ */
+export async function copiesAuNumero({ phoneHash, nom }: { phoneHash: string; nom: string }) {
+  const voulu = { prenom: null, nom: nom.trim() };
+  if (!voulu.nom) return [];
+  return copiesPortant(
+    (p) =>
+      typeof p.telephone === "string" &&
+      empreinteTelephone(p.telephone) === phoneHash &&
+      peutEtreLaMeme(voulu, { prenom: texteOuNul(p.prenom), nom: texteOuNul(p.nom) }),
+  );
+}
+
+/** Vide les copies désignées, et elles seules : aucune fiche n'est touchée. */
+export async function viderCopiesTransmises(
+  where: Prisma.ApporteurTransmissionWhereInput,
+  effaceLe: Date = new Date(),
+): Promise<void> {
+  await prisma.apporteurTransmission.updateMany({
+    where: { ...where, effaceLe: null },
+    data: {
+      chargeChiffree: CHARGE_EFFACEE,
+      empreinte: "0".repeat(64),
+      dernierCode: null,
+      etat: "retiree",
+      effaceLe,
+    },
+  });
+}
+
 /** Les apporteurs qui gardent une copie transmise portant cette adresse. Lecture seule. */
 export async function apporteursAvecCopieDe(emailHash: string): Promise<string[]> {
-  const ids = await copiesPortant(emailHash);
-  if (ids.length === 0) return [];
-  const lignes = await prisma.apporteurTransmission.findMany({
-    where: { id: { in: ids } },
-    select: { apporteurId: true },
-  });
+  const lignes = await copiesPortant(aCetteAdresse(emailHash));
   return [...new Set(lignes.map((l) => l.apporteurId))];
 }
 
@@ -4306,20 +4427,13 @@ export async function viderListeEtCarnet(
           ? { apporteurId: cible.apporteurId, interlocuteurId: cible.id }
           : cible;
     const viderCopies = (where: Prisma.ApporteurTransmissionWhereInput) =>
-      prisma.apporteurTransmission.updateMany({
-        where: { ...where, effaceLe: null },
-        data: {
-          chargeChiffree: CHARGE_EFFACEE,
-          empreinte: "0".repeat(64),
-          dernierCode: null,
-          etat: "retiree",
-          effaceLe,
-        },
-      });
+      viderCopiesTransmises(where, effaceLe);
     await viderCopies(transmissions);
     if ("emailHash" in cible)
       // L'adresse a pu changer sur la fiche après l'envoi : la copie figée porte encore l'ancienne.
-      await viderCopies({ id: { in: await copiesPortant(cible.emailHash) } });
+      await viderCopies({
+        id: { in: (await copiesPortant(aCetteAdresse(cible.emailHash))).map((c) => c.id) },
+      });
     await prisma.apporteurListeInterlocuteur.updateMany({
       where: { ...cible, effaceLe: null },
       data: {
@@ -4512,6 +4626,16 @@ export async function eraseReseauApporteurForEmail(
         messageRecuId: null,
         majAt: new Date(),
       },
+    });
+  } catch (err) {
+    if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
+  }
+  // Vérifications d'entreprise (article 3.5) : les numéros sont vidés et la ligne datée ; la réponse et la
+  // date restent, sans dire quelle entreprise. Table pas encore migrée (fenêtre app/worker) : rien à vider.
+  try {
+    await prisma.apporteurVerification.updateMany({
+      where: { apporteurId: a.id, effaceeAt: null },
+      data: { siren: null, siret: null, effaceeAt: new Date() },
     });
   } catch (err) {
     if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;

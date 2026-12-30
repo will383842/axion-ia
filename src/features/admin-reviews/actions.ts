@@ -9,6 +9,7 @@
 
 "use server";
 
+import { verifierAuDepot } from "@/server/careers/cv-storage";
 import { donneesPublication } from "@/lib/reviews/dates";
 import { z } from "zod";
 import { revalidatePath, revalidateTag } from "next/cache";
@@ -21,6 +22,7 @@ import { lireCvVerifie, deleteCv } from "@/server/careers/cv-storage";
 import { storeReviewPhotoPublic, deleteReviewPhotoPublic } from "@/server/reviews/photo-storage";
 import { getServiceLine } from "@/lib/reviews/service-lines";
 import { estMotifRefus } from "@/lib/reviews/motifs-refus";
+import { NOTE_PHOTO_ECARTEE } from "@/lib/antispam-formulaires";
 import { notifierRefusAvisClient } from "@/server/reviews/refus";
 import { notifierPublicationAvis } from "@/server/reviews/publication";
 import { EXPIRATION_IMMEDIATE } from "@/server/cache/expiration-immediate";
@@ -90,6 +92,7 @@ const ADMIN_SELECT = {
   motifRefus: true,
   motifRefusNotifieAt: true,
   consentVersion: true,
+  source: true,
   createdAt: true,
 } satisfies Prisma.CustomerReviewSelect;
 
@@ -328,8 +331,19 @@ export async function rejectReviewAction(
   // Un refus SANS motif est refusé : l'auteur doit pouvoir lire pourquoi (transparence).
   const motif = formData.get("motif");
   if (!estMotifRefus(motif)) return { ok: false, error: "Choisissez le motif du refus." };
-  const notes = (formData.get("notes") as string | null)?.slice(0, 2000) ?? null;
+  let notes = (formData.get("notes") as string | null)?.slice(0, 2000) ?? null;
   try {
+    // La note « photo à redemander » survit au refus, même si la note interne est réécrite.
+    const avant = await prisma.customerReview.findUnique({
+      where: { id },
+      select: { moderationNotes: true },
+    });
+    if (
+      avant?.moderationNotes?.includes(NOTE_PHOTO_ECARTEE) &&
+      !notes?.includes(NOTE_PHOTO_ECARTEE)
+    ) {
+      notes = notes ? `${NOTE_PHOTO_ECARTEE} ${notes}` : NOTE_PHOTO_ECARTEE;
+    }
     const updated = await setStatus(id, "rejected", session, {
       moderationNotes: notes,
       motifRefus: motif,
@@ -530,6 +544,22 @@ export async function uploadReviewPhotoAction(
     const buf = Buffer.from(await file.arrayBuffer());
     const invalid = validateReviewPhoto(file, buf);
     if (invalid) return { ok: false, error: invalid };
+    // Envoi depuis la console : la photo est publiée aussitôt, donc même règle qu'à la publication.
+    const controle = await verifierAuDepot(buf, "photo d'avis ajoutée en console");
+    if (controle === "infecte") {
+      return {
+        ok: false,
+        error:
+          "L'antivirus a refusé ce fichier : la photo n'a pas été publiée. Choisissez-en une autre.",
+      };
+    }
+    if (controle === "muet") {
+      return {
+        ok: false,
+        error:
+          "Le contrôle antivirus ne répond pas : rien n'a été modifié. Gardez votre fichier et réessayez dans quelques minutes.",
+      };
+    }
 
     let photoUrl: string;
     try {

@@ -22,6 +22,8 @@ vi.hoisted(() => {
 const m = vi.hoisted(() => {
   const f = () => vi.fn();
   const prisma = {
+    // Aucune pièce marquée « à contrôler ».
+    activityLog: { findMany: async () => [] },
     apporteurReseau: { findUnique: f(), update: f(), updateMany: f() },
     apporteurChangementIban: {
       findUnique: f(),

@@ -11,6 +11,7 @@ import { messagesAppelAllumes } from "@/server/equipe/demandes/messages-gestes-a
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { annuaireOuvert } from "@/features/apporteurs-reseau/annuaire/ouverture";
 import { carnetOuvertPour } from "@/features/apporteurs-reseau/carnet/ouverture";
 import { lireDeclarables } from "@/features/apporteurs-reseau/demandes-declarables";
 import { JETON_EMPRUNT } from "@/features/apporteurs-reseau/emprunt/jeton-emprunt";
@@ -38,6 +39,7 @@ import { RetourRappel } from "./RetourGeste";
 import { TEXTES_DEMANDES } from "./textes-demandes";
 import type { DemandeEspace } from "./types";
 import { VueDemandes } from "./VueDemandes";
+import { reserveAvantSignature } from "../_v10/dernieres/reserve-avant-signature";
 
 export const dynamic = "force-dynamic";
 
@@ -74,6 +76,8 @@ export default async function DemandesPage({
     );
   }
   const dossier = await lireDossierOuAccueil(id, jeton);
+  const reserve = reserveAvantSignature(id, jeton, dossier);
+  if (reserve) return reserve;
   if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") notFound();
   const fenetreAllumee = await fenetreRappelAllumee();
   const gardeEstAllumee = await gardeAllumee();
@@ -118,6 +122,7 @@ export default async function DemandesPage({
         rappelCoche={rappelCoche}
         avecCaseRappel={avecRappel}
         avecCarnet={jeton !== JETON_EMPRUNT && (await carnetOuvertPour(dossier.id))}
+        avecTrouver={await annuaireOuvert(dossier)}
         encartAppel={encartAppel}
         refus={refus}
         resultat={resultat}
@@ -133,6 +138,7 @@ export default async function DemandesPage({
       id={dossier.id}
       jeton={jeton}
       prenom={dossier.prenom}
+      signeLe={dossier.signeParSocieteAt}
       titre={TEXTES_DEMANDES.titre}
     >
       <EncartAvenantAppel etat={encartAppel} base={base} />

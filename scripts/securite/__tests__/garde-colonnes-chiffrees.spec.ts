@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { CAS_SPECIAUX, COLONNES_CHIFFREES } from "@/lib/pii-colonnes-chiffrees";
+import { CAS_SPECIAUX, COLONNES_CHIFFREES, COLONNES_JSON } from "@/lib/pii-colonnes-chiffrees";
 
 import { appelsChiffrants, sources, type Appel } from "../analyse-chiffrements";
 
@@ -16,6 +16,7 @@ const appels = appelsChiffrants(fichiers).filter((a) => !a.fichier.startsWith("s
 const CONNUES = new Set([
   ...COLONNES_CHIFFREES.map((c) => `${c.modele}.${c.champ}`),
   ...CAS_SPECIAUX.filter((c) => c.genre !== "r2").map((c) => c.nom),
+  ...COLONNES_JSON.map((c) => `${c.modele}.${c.champ}`),
 ]);
 const R2 = CAS_SPECIAUX.filter((c) => c.genre === "r2").map((c) => c.nom);
 
@@ -138,7 +139,7 @@ const INDIRECTS: Readonly<Record<string, Indirect>> = {
     colonnes: noms("emailNonRange", "adresseChiffree nomChiffre objetChiffre extraitChiffre"),
   },
   "src/features/emails-non-ranges/releve.ts": {
-    appels: 6,
+    appels: 7,
     colonnes: noms("emailNonRange", "adresseChiffree nomChiffre objetChiffre extraitChiffre"),
   },
   "src/features/job-application/actions.ts": {
@@ -166,7 +167,10 @@ const INDIRECTS: Readonly<Record<string, Indirect>> = {
     appels: 1,
     horsBase: "enveloppe commune : ses appelants sont relevés un par un",
   },
-  "src/lib/rgpd-erase.ts": { appels: 1, colonnes: ["emailManuel.destinataireChiffre"] },
+  "src/lib/rgpd-erase.ts": {
+    appels: 2,
+    colonnes: ["emailManuel.destinataireChiffre", "emailNonRange.adresseChiffree"],
+  },
   "src/scripts/qualiopi/chiffrer-details-adaptation-positionnement.ts": {
     appels: 2,
     colonnes: ["questionnaire.reponses"],
@@ -284,5 +288,29 @@ describe("garde : toute colonne chiffrée par le code est au registre", () => {
       "src/server/email/opposition-jeton.ts", // autre secret (`OPPOSITION_JETON_SECRET`), jeton d'URL
       "src/server/email/pieces-jointes-apercu.ts", // autre secret (`AUTH_SECRET`), jeton d'URL
     ]);
+  });
+});
+
+describe("garde : les colonnes JSON déclarées existent telles quelles dans le schéma", () => {
+  const texte = readFileSync(resolve(racine, "prisma/schema.prisma"), "utf8");
+
+  it("table (@@map), colonne et clé (@map), types Json et clé primaire", () => {
+    for (const c of COLONNES_JSON) {
+      const nom = `${c.modele}.${c.champ}`;
+      const bloc =
+        new RegExp(`^model ${majuscule(c.modele)} \\{\\n([\\s\\S]*?)\\n\\}`, "m").exec(
+          texte,
+        )?.[1] ?? "";
+      expect(bloc, nom).not.toBe("");
+      expect(/@@map\("(\w+)"\)/.exec(bloc)?.[1], nom).toBe(c.table);
+      const ligne = (champ: string): string =>
+        new RegExp(`^\\s+${champ}\\s.*$`, "m").exec(bloc)?.[0] ?? "";
+      const sql = (champ: string): string => /@map\("(\w+)"\)/.exec(ligne(champ))?.[1] ?? champ;
+      expect(ligne(c.champ), nom).toMatch(/\sJson\??(\s|$)/);
+      expect(sql(c.champ), nom).toBe(c.colonne);
+      expect(ligne(c.cle.champ), nom).toMatch(/@id\b/);
+      expect(sql(c.cle.champ), nom).toBe(c.cle.colonne);
+      expect(ligne(c.cle.champ).includes("@db.Uuid"), nom).toBe(c.cle.type === "uuid");
+    }
   });
 });

@@ -7,6 +7,7 @@ import {
   type ProchaineDate,
   type ProchaineEtape,
 } from "@/components/espace-client/v2027/Accueil";
+import { ASavoir } from "@/components/espace-client/v2027/ASavoir";
 import {
   Documents,
   PHRASE_LIEN_ENVOYE,
@@ -28,7 +29,6 @@ import {
 } from "@/server/espace-client/lecture/dates";
 import {
   documentsASigner,
-  documentsRemisAutrement,
   famillesVisibles,
   statutDePrestation,
   versDocumentClient,
@@ -121,13 +121,20 @@ export function Panne2027({
   reessayerHref,
 }: {
   membre: MembreConnecte | null;
-  courant: PageEspace;
+  courant?: PageEspace;
   reessayerHref: string;
 }) {
   const cadre: CadreEspace = membre
     ? cadreDe(membre)
     : { personne: "", entreprise: "", role: "lecteur", liens };
-  return <EcranErreur cadre={cadre} courant={courant} reessayerHref={reessayerHref} />;
+  return (
+    <EcranErreur cadre={cadre} {...(courant ? { courant } : {})} reessayerHref={reessayerHref} />
+  );
+}
+
+/** « À savoir » : texte fixe, dans le même châssis. */
+export function ASavoirEspace2027({ membre }: { membre: MembreConnecte }) {
+  return <ASavoir cadre={cadreDe(membre)} />;
 }
 
 /** Le programme est rangé avec les conventions, mais il ne se signe pas : il garde son propre picto. */
@@ -313,7 +320,7 @@ function etapesProuvees(p: PrestationLue, pieces: readonly PieceVue[]): EtapeFri
 
 export function PrestationEspace2027({
   membre,
-  maPrestation: { prestation, pieces, tronque },
+  maPrestation: { prestation, pieces, tronque, remisAutrement },
   mesPieces,
 }: {
   membre: MembreConnecte;
@@ -339,7 +346,7 @@ export function PrestationEspace2027({
       documentsFinaux={finaux.map(enDocument)}
       documents={pieces.filter((p) => !finaux.includes(p)).map(enDocument)}
       tronque={tronque}
-      remisAutrement={documentsRemisAutrement(membre.role, [prestation])}
+      remisAutrement={remisAutrement}
       restitutions={realisees.map((s) => ({
         cle: s.id,
         dates: plage(s.dateDebut, s.dateFin),

@@ -1,0 +1,68 @@
+/**
+ * Chiffres ADMIS hors du dossier de preuves, dans des limites étroites (module pur). Partagé par le
+ * contrat de faits du rédacteur, la réparation mécanique et le vérificateur : une seule règle.
+ *  - une taille de lot de l'intertitre du PLAN, dans cet intertitre (jamais d'un plan reconstruit) ;
+ *  - un nombre posé ou calculé dans le bloc d'exemple étiqueté d'une section, dans le reste de LA MÊME
+ *    section, s'il compte la même chose ;
+ *  - le SEUL paragraphe qui suit immédiatement le tableau d'un exemple étiqueté appartient à
+ *    l'exemple, si chacun de ses nombres en vient (`marquerBlocsExemple`).
+ * Jamais pour un prix de la maison, un texte qui invoque une source, ni une année.
+ */
+
+import { nombresComptes, refuseLAdmission } from "../../fact-check/blocs-exemple";
+import { marquerBlocsHypotheses } from "./nombres";
+import { porteAutreSens } from "./nuance-sans-risque";
+
+export { cleAdmise, marquerBlocsExemple, refuseLAdmission } from "../../fact-check/blocs-exemple";
+
+const texteDe = (html: string) =>
+  html
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+/**
+ * Valeurs (`cleAdmise`) admises dans ce texte : même nombre comptant la même chose que `comptes`,
+ * dans une phrase sans gain, client, obligation, sanction, sécurité ni nom propre après le début.
+ */
+export function chiffresAdmis(texte: string, comptes: ReadonlySet<string>): Set<string> {
+  // Un montant seul doit au moins parler d'une chose que l'exemple compte (« pièce », « heure »).
+  const choses = [...comptes].map((c) => c.split("|")[2] ?? "").filter((m) => m !== "");
+  const parleDeLExemple = (p: string) =>
+    choses.some((m) => new RegExp(`(?<![\\p{L}])${m}[sx]?(?![\\p{L}])`, "iu").test(p));
+  const admises = new Set<string>();
+  const refusees = new Set<string>();
+  for (const phrase of texte.split(/(?<=[.!?…])\s+/)) {
+    const p = phrase.trim();
+    const autreSens = porteAutreSens(p) || /.\p{Lu}/u.test(p);
+    for (const n of nombresComptes(p)) {
+      const admis =
+        !autreSens &&
+        n.cle !== null &&
+        comptes.has(n.cle) &&
+        (!n.cle.endsWith("|") || parleDeLExemple(p));
+      (admis ? admises : refusees).add(n.valeur);
+    }
+  }
+  return new Set([...admises].filter((valeur) => !refusees.has(valeur)));
+}
+
+/** Intertitre du PLAN : seulement une taille de lot, jamais un %, un gain, un client, une proportion. */
+export function chiffresDeLIntertitre(intitule: string): Set<string> {
+  if (porteAutreSens(intitule) || /%|(?<![\p{L}])sur(?![\p{L}])/iu.test(intitule)) return new Set();
+  return new Set(nombresComptes(intitule).flatMap((n) => (n.lot && n.cle ? [n.cle] : [])));
+}
+
+/** `segments` : ceux d'UNE section (coupés avant p, li, td, h2, h3). */
+export function chiffresPosesDansLExemple(
+  segments: ReadonlyArray<string>,
+  editeurs: ReadonlyArray<string | null | undefined> = [],
+): Set<string> {
+  const hypotheses = marquerBlocsHypotheses(segments);
+  return new Set(
+    segments
+      .filter((seg, k) => hypotheses[k] && !refuseLAdmission(seg, editeurs))
+      .flatMap((seg) => nombresComptes(texteDe(seg)).flatMap((n) => (n.cle ? [n.cle] : []))),
+  );
+}

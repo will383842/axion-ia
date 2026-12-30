@@ -11,7 +11,7 @@
  * la ligne se déclare « attestée » sans qu'aucune pièce existe. Le cron
  * `attestations-auto` sélectionne sur `attestationGenereeAt: null` — il ne la
  * reprendra donc **jamais**, et l'attestation de fin de formation est **due au
- * stagiaire** par l'article L.6353-1.
+ * stagiaire** (attestation prévue à l'article L.6313-7).
  *
  * Deux chemins y menaient, tous deux fermés depuis le 2026-09-05 :
  * le claim atomique posé avant le rendu du PDF, et surtout la branche

@@ -1,11 +1,11 @@
 {
   "slug": "assurance-et-responsabilite-apporteur-d-affaires",
-  "titre": "Apporteur d'affaires : faut-il une assurance ?",
-  "description": "Ce que dit notre contrat sur l'assurance de l'apporteur, ce dont vous répondez, et pourquoi interroger un assureur avant de commencer.",
+  "titre": "Apporteur d'affaires : faut-il une assurance RC pro ?",
+  "description": "L'assurance d'un apporteur d'affaires : ce que dit le contrat d'Axion-IA.com, ce dont vous répondez, et les questions à poser à un assureur.",
   "h1": "Faut-il une assurance pour être apporteur d'affaires ?",
   "h1Accent": "assurance",
   "accroche": "Savoir où l'on met les pieds donne envie d'avancer.",
-  "reponse": "Notre contrat n'en exige aucune et vous laisse libre d'en prendre une. Vous répondez de ce que vous dites et faites, tandis qu'Axion-IA.com conclut, facture et réalise seule la prestation.",
+  "reponse": "Le contrat d'apporteur d'affaires d'Axion-IA.com n'exige aucune assurance et vous laisse libre d'en prendre une. Vous répondez de ce que vous dites et faites ; la société conclut, facture et réalise seule la prestation.",
   "chapo": "Deux questions simples avant de commencer : faut-il s'assurer, et de quoi répondez-vous ? Les réponses tiennent dans quelques articles du contrat.",
   "fil": "Assurance et responsabilité",
   "illustration": {
@@ -84,8 +84,8 @@
     },
     {
       "id": "client",
-      "intertitre": "Qui fait quoi entre vous et Axion-IA.com ?",
-      "accent": "Qui fait quoi",
+      "intertitre": "De quoi répond chacun, vous et Axion-IA.com ?",
+      "accent": "répond",
       "fond": "ivoire",
       "bloc": {
         "type": "colonnes",
@@ -203,7 +203,7 @@
         ],
         "exemples": [
           {
-            "titre": "Un fabricant de mobilier de bureau",
+            "titre": "Un fabricant de cloisons de bureau",
             "texte": "Son gérant a une question sur la journée : elle va à Axion-IA.com, qui l'a vendue et réalisée. Vous restez dans votre rôle.",
             "taille": "pme",
             "dessin": "atelier"
@@ -241,7 +241,7 @@
   "questions": [
     {
       "question": "Un apporteur d'affaires doit-il avoir une assurance responsabilité civile professionnelle ?",
-      "reponse": "Non au titre de notre contrat, qui n'en exige aucune. Votre profession principale peut, elle, l'imposer : vérifiez auprès de votre assureur.",
+      "reponse": "Pas au titre du contrat d'Axion-IA.com, qui n'en exige aucune. Votre profession principale peut, elle, l'imposer : vérifiez auprès de votre assureur.",
       "sources": [
         {
           "type": "site",
@@ -267,7 +267,7 @@
       ]
     },
     {
-      "question": "Mon assurance professionnelle actuelle couvre-t-elle la recommandation d'entreprises ?",
+      "question": "Mon assurance professionnelle couvre-t-elle aussi mon activité d'apporteur d'affaires ?",
       "reponse": "Cela dépend de sa rédaction : relisez les activités déclarées et les exclusions, puis interrogez votre assureur par écrit avant de commencer.",
       "sources": [
         {
@@ -326,8 +326,8 @@
       ]
     },
     {
-      "question": "Que faire avant de transmettre le numéro d'un dirigeant ?",
-      "reponse": "Prévenez la personne de la transmission et de son but, puis cochez la case du formulaire en toute sincérité. Vous respectez ainsi l'engagement prévu au contrat.",
+      "question": "Que doit faire un apporteur d'affaires avant de transmettre le numéro d'un dirigeant ?",
+      "reponse": "Prévenez la personne de la transmission et de son but, puis confirmez-le en cochant la case du formulaire d'Axion-IA.com. Vous respectez ainsi l'engagement prévu au contrat.",
       "sources": [
         {
           "type": "site",
@@ -362,7 +362,7 @@
     {
       "type": "site",
       "href": "/fr/devenir-commercial-ia",
-      "libelle": "La page d'entrée des apporteurs"
+      "libelle": "Le rôle d'apporteur d'affaires chez Axion-IA.com"
     }
   ],
   "appel": {
@@ -391,7 +391,7 @@
     }
   ],
   "avantages": [],
-  "misAJour": "2026-12-29",
+  "misAJour": "2026-12-30",
   "challenges": {
     "intertitre": "Un cadre clair, et des primes ?",
     "accent": "primes",

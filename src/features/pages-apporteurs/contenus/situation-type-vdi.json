@@ -1,14 +1,14 @@
 {
   "slug": "situation-type-vdi",
-  "titre": "Apporteur d'affaires : l'exemple d'un VDI",
-  "description": "Exemple type d'un VDI : parmi ses hôtes et ses relations, un dirigeant parle de paperasse. Voici comment la présentation se déroule.",
-  "h1": "Comment un VDI présente-t-il une entreprise ?",
+  "titre": "Exemple : un VDI présente l'entreprise d'une cliente",
+  "description": "Exemple type d'un vendeur à domicile (VDI) : une invitée qui dirige parle de paperasse, et il présente son entreprise à Axion-IA.com, à part.",
+  "h1": "Exemple : comment un VDI présente-t-il l'entreprise d'une cliente ?",
   "h1Accent": "entreprise",
   "accroche": "Une cliente fidèle, son entreprise, et votre idée au bon moment.",
-  "reponse": "Un VDI présente une entreprise quand une de ses relations, qui y décide, accepte d'être contactée au sujet de l'IA. La déclaration tient en un formulaire, et la société conduit seule la suite des échanges.",
+  "reponse": "Un vendeur à domicile (VDI) présente une entreprise à Axion-IA.com quand une relation qui y décide accepte d'être contactée. Un formulaire suffit, et l'équipe conduit seule la suite des échanges sur l'IA.",
   "chapo": "La scène qui suit est un exemple type, ce n'est pas un témoignage : aucune personne réelle n'y est décrite.",
-  "fil": "Un VDI présente une entreprise",
-  "misAJour": "2026-12-29",
+  "fil": "Exemple : un VDI et une cliente",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "situation",
     "mots": ["Une réunion à domicile", "Une confidence", "Un formulaire"],
@@ -131,8 +131,8 @@
     },
     {
       "id": "commission",
-      "intertitre": "Quelle somme pour ce VDI, et à quel moment ?",
-      "accent": "moment",
+      "intertitre": "Quelle commission pour ce VDI, et à quel moment ?",
+      "accent": "commission",
       "fond": "mocha",
       "chapo": "Tout part du règlement par l'entreprise, dans les conditions écrites au contrat.",
       "bloc": {
@@ -152,8 +152,8 @@
     },
     {
       "id": "separation",
-      "intertitre": "Faut-il mélanger les deux activités ?",
-      "accent": "mélanger",
+      "intertitre": "Un VDI peut-il mêler les deux activités ?",
+      "accent": "deux activités",
       "fond": "ivoire",
       "bloc": {
         "type": "paragraphes",
@@ -168,10 +168,38 @@
           }
         ],
         "paragraphes": [
+          "Avant de signer avec nous, ce VDI a déclaré une seconde activité, l'apport d'affaires. Son statut de vendeur à domicile ne vaut que pour ses ventes à des particuliers.",
           "Dans cet exemple, les catalogues restent rangés quand il est question d'IA. Les deux sujets se traitent à des moments différents, avec des mots différents.",
           "Le VDI ne se présente jamais comme un membre de l'équipe d'Axion-IA.com. Il dit simplement qu'il peut signaler son intérêt."
         ],
         "dessin": "message"
+      }
+    },
+    {
+      "id": "officiel",
+      "intertitre": "Où vérifier ce que devient votre statut de vendeur à domicile ?",
+      "accent": "statut",
+      "fond": "sable",
+      "bloc": {
+        "type": "sites-officiels",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "sites": [
+          {
+            "nom": "Le statut de vendeur à domicile indépendant",
+            "adresse": "https://entreprendre.service-public.gouv.fr/vosdroits/F23962",
+            "texte": "L'État y décrit la vente aux particuliers, celle que couvre votre statut."
+          },
+          {
+            "nom": "Le guichet des formalités",
+            "adresse": "https://formalites.entreprises.gouv.fr",
+            "texte": "C'est ici que se déclare une seconde activité, comme l'apport d'affaires."
+          }
+        ]
       }
     }
   ],
@@ -186,13 +214,13 @@
     "intertitre": "Et si une cliente dirige une entreprise ?",
     "accent": "une cliente",
     "connaissances": "En rangeant vos échantillons, une invitée raconte les soirées passées sur ses factures. Donnez-lui un flyer avec son manteau.",
-    "visites": "Vous savez déjà entrer, sourire et vous présenter. Essayez avec les bureaux et les PME du quartier, un flyer à la main."
+    "visites": "Vous savez déjà entrer, sourire et vous présenter. Essayez avec les bureaux et les entreprises du quartier, un flyer à la main."
   },
   "questionsIntertitre": "Que se demande un VDI avant de se lancer ?",
   "questions": [
     {
-      "question": "La directrice refuse après votre premier échange : que faire ?",
-      "reponse": "Rien n'est à saisir et vous n'avez aucune justification à donner. Passez à une autre relation, à un moment distinct de vos ventes.",
+      "question": "Que faire si la cliente dirigeante refuse d'être contactée ?",
+      "reponse": "Rien n'est à saisir, et le VDI n'a aucune justification à donner. Il pense à une autre relation, toujours à un moment distinct de ses ventes.",
       "sources": [
         {
           "type": "site",
@@ -202,8 +230,8 @@
       ]
     },
     {
-      "question": "Faut-il suivre une formation avant de parler d'une entreprise ?",
-      "reponse": "Aucune formation n'est exigée : vous présentez une personne à contacter, et les explications techniques viennent d'Axion-IA.com, qui réalise aussi la journée.",
+      "question": "Un VDI doit-il se former à l'IA avant de présenter une entreprise ?",
+      "reponse": "Non, aucune formation n'est exigée. Le VDI indique une personne à contacter ; Axion-IA.com donne les explications techniques et réalise la journée.",
       "sources": [
         {
           "type": "plan12A",
@@ -229,7 +257,7 @@
     },
     {
       "question": "La vente à domicile est-elle compatible avec l'apport d'affaires chez Axion-IA.com ?",
-      "reponse": "Aucune exclusivité n'est imposée par Axion-IA.com. Vérifiez toutefois les clauses de votre contrat de vente directe avant de présenter une première entreprise.",
+      "reponse": "Oui, mais votre SIRET de VDI ne suffit pas. Déclarez en plus l'apport d'affaires, et relisez les clauses de votre contrat de vente directe.",
       "sources": [
         {
           "type": "site",

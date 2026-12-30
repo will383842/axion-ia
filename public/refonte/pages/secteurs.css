@@ -514,3 +514,24 @@
 .p27 .sc-pg .p27-faq,
 .p27 .sc-pg .p27-nuit{--s-1:0.5rem;--s-2:1rem;--s-3:1.5rem;--s-4:2rem}
 .p27 .sc-pg .p27-nuit{--s-6:3rem;font-size:var(--fs-body);line-height:1.6}
+
+/* Hub des secteurs sous 900 px : une image dans le premier écran. Ordre VU : titre, collage, bouton, « en bref », petite
+   ligne. L'ordre du HTML ne change pas (le bloc de texte passe en `display:contents`). */
+@media(max-width:899px){
+.p27 .sc-pg .sc-hub .in{display:flex;flex-direction:column;align-items:stretch;gap:0}
+.p27 .sc-pg .sc-hub .in>div:first-child{display:contents}
+.p27 .sc-pg .sc-hub .sc-collage{order:1;display:block;align-self:center;max-width:560px;height:180px;aspect-ratio:auto;margin-top:var(--s-3)}
+.p27 .sc-pg .sc-hub .sc-act{order:2}
+.p27 .sc-pg .sc-hub .sc-bh{order:3}
+.p27 .sc-pg .sc-hub .sc-micro{order:4}
+.p27 .sc-pg .sc-hub .sc-collage figure{width:34%;height:156px;aspect-ratio:auto;border-radius:18px}
+.p27 .sc-pg .sc-hub .sc-collage .c1{left:6px;top:8px;bottom:auto;transform:rotate(-3deg)}
+.p27 .sc-pg .sc-hub .sc-collage .c2{left:33%;right:auto;top:18px;bottom:auto;transform:rotate(2deg)}
+.p27 .sc-pg .sc-hub .sc-collage .c3{left:auto;right:6px;top:6px;bottom:auto;transform:rotate(3deg)}
+.p27 .sc-pg .sc-hub .sc-collage .sc-sticker{right:2px;bottom:2px;width:86px;height:86px}
+.p27 .sc-pg .sc-hub .sc-sticker b{font-size:2rem}
+}
+@media(min-width:768px) and (max-width:899px){
+.p27 .sc-pg .sc-hub .sc-collage{height:208px}
+.p27 .sc-pg .sc-hub .sc-collage figure{height:184px}
+}

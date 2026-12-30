@@ -99,8 +99,9 @@ export default async function GrilleDesCommissionsPage({ params }: PageProps) {
   const contenu = (
     <>
       <p className="text-fg-soft mt-5 text-[16px] leading-relaxed">
-        Produits créés après la signature de votre contrat : annexe 1, A1.7. Les produits de votre
-        contrat gardent la commission qui y figure.
+        Produits créés après la signature de votre contrat :{" "}
+        {dossier.articleProduitsNouveaux ?? "annexe 1"}. Les produits de votre contrat gardent la
+        commission qui y figure.
       </p>
       <p className="text-fg-muted mt-2 text-[14px]">
         Montants hors taxes. Une commission est due dans les conditions de votre contrat. Grille
@@ -187,6 +188,7 @@ export default async function GrilleDesCommissionsPage({ params }: PageProps) {
       id={dossier.id}
       jeton={jeton}
       prenom={dossier.prenom}
+      signeLe={dossier.signeParSocieteAt}
       titre="Grille de référence des commissions"
     >
       {contenu}

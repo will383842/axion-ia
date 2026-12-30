@@ -1,13 +1,13 @@
 {
   "slug": "recommander-la-journee-ia-cooperative-agricole",
-  "titre": "Apporteur d'affaires : La Journée IA en coopérative",
-  "description": "Apports, ristournes, assemblée : les sujets à aborder avec la direction d'une coopérative agricole, et ceux à laisser au conseil.",
+  "titre": "Coopérative agricole et IA : à qui en parler d'abord ?",
+  "description": "Apports, ristournes, assemblée : les sujets qu'un apporteur d'affaires ouvre avec la direction d'une coopérative agricole, et ceux qu'il laisse au conseil.",
   "h1": "Comment présenter La Journée IA à une coopérative agricole ?",
   "h1Accent": "coopérative",
   "accroche": "Les pieds dans la terre, le regard vers demain.",
-  "reponse": "Abordez le lien avec les adhérents : leurs apports, leurs ristournes, leur assemblée. La direction est votre point d'entrée, et elle saura quand le conseil doit être consulté.",
-  "fil": "Auprès d'une coopérative",
-  "misAJour": "2026-12-29",
+  "reponse": "Dans une coopérative agricole, l'apporteur d'affaires s'adresse à la direction et parle des adhérents : apports, ristournes, assemblée. Elle dira quand consulter le conseil, puis pourra rencontrer Axion-IA.com.",
+  "fil": "La Journée IA en coopérative agricole",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "domaine",
     "mots": ["Silo", "Adhérents", "Assemblée"],
@@ -299,7 +299,7 @@
     "intertitre": "Qui rencontrer dans une coopérative ?",
     "accent": "coopérative",
     "connaissances": "À la fête du village, votre cousin adhérent vous présente la directrice près de la buvette. Laissez-lui un flyer et prenez des nouvelles de la récolte.",
-    "visites": "Allez au siège plutôt qu'au dépôt. Demandez la direction, évoquez les échanges avec les adhérents et laissez le flyer de l'audit IA."
+    "visites": "Allez au siège plutôt qu'au dépôt. Demandez la direction, évoquez les échanges avec les adhérents et laissez le flyer de La Journée IA."
   },
   "questionsIntertitre": "Une coopérative vous intéresse, par où commencer ?",
   "questions": [
@@ -401,7 +401,7 @@
     },
     {
       "question": "Que faire quand le directeur d'une coopérative céréalière est intéressé ?",
-      "reponse": "Demandez-lui qui doit consulter le conseil, puis obtenez son accord pour transmettre ses coordonnées à Axion-IA.com. La société prend la suite.",
+      "reponse": "Demandez-lui si le conseil doit être consulté, puis son accord pour transmettre ses coordonnées. Axion-IA.com présente ensuite La Journée IA à la coopérative et la réalise.",
       "sources": [
         {
           "type": "plan12A",
@@ -434,6 +434,10 @@
     {
       "type": "page",
       "slug": "recommander-la-journee-ia-viticulteur"
+    },
+    {
+      "type": "page",
+      "slug": "recommander-la-journee-ia-federation"
     },
     {
       "type": "site",

@@ -87,6 +87,7 @@ import {
 } from "./badges-apporteurs";
 import { badgeCollaborateurs, type CollaborateursCountsProp } from "./badges-collaborateurs";
 import { badgeDemandes, type DemandesCountsProp } from "./badges-demandes";
+import { badgeEmailsNonRanges } from "./badges-emails-non-ranges";
 import { badgeAvis, type AvisNavCountsProp } from "./badges-avis";
 import { badgeFormateurs, type FormateursNavCountsProp } from "./badges-formateurs";
 
@@ -263,6 +264,8 @@ interface AdminSidebarNavProps {
   avisCounts?: AvisNavCountsProp;
   collaborateursCounts?: CollaborateursCountsProp;
   demandesCounts?: DemandesCountsProp;
+  /** « E-mails non rangés » à traiter, déjà compté pour le rôle connecté. */
+  emailsNonRangesCount?: number;
   /** Email de l'utilisateur connecté (footer profil). */
   userEmail?: string | null;
   /** Rôle de la personne connectée, écrit sous son adresse. Absent : « Administrateur ». */
@@ -312,6 +315,7 @@ export function AdminSidebarNav({
   avisCounts,
   collaborateursCounts,
   demandesCounts,
+  emailsNonRangesCount = 0,
   userEmail,
   roleLibelle = "Administrateur",
   accountHref,
@@ -627,6 +631,8 @@ export function AdminSidebarNav({
     if (collaborateurs) return collaborateurs;
     const demandes = badgeDemandes(href, accountHref ?? "", demandesCounts);
     if (demandes) return demandes;
+    const nonRanges = badgeEmailsNonRanges(href, accountHref ?? "", emailsNonRangesCount);
+    if (nonRanges) return nonRanges;
     // ── Console Qualiopi (refonte phase 1, 2026-08-01) ───────────────────
     // Égalité EXACTE (même précaution que la boîte de réception) : sans elle,
     // « À traiter » capterait /qualiopi/a-traiter/* et « Alertes » capterait
@@ -861,12 +867,13 @@ export function AdminSidebarNav({
           "bg-[color:var(--color-admin-rail-bg)] text-[color:var(--color-admin-rail-fg)]",
           // Desktop : épinglé sous la topbar, hauteur = viewport − topbar.
           "sticky top-[var(--admin-topbar-h)] h-[calc(100svh-var(--admin-topbar-h))]",
-          "transition-[width,transform] duration-[var(--duration-admin-base)] ease-[var(--easing-admin)]",
+          "transition-[width,transform,visibility] duration-[var(--duration-admin-base)] ease-[var(--easing-admin)]",
           // Largeur alignée style SOS Expat 2026-07-08 : 320px ouverte / 80px repliée.
           collapsed ? "w-[80px]" : "w-[320px]",
           // Mobile : overlay plein écran via translate-x (CLS=0, pas de reflow).
           "max-lg:fixed max-lg:top-0 max-lg:left-0 max-lg:z-[var(--z-admin-sticky)] max-lg:h-svh max-lg:w-[320px]",
-          mobileOpen ? "max-lg:translate-x-0" : "max-lg:-translate-x-full",
+          // Fermé sur mobile : invisible, donc hors du parcours clavier et des lecteurs d'écran.
+          mobileOpen ? "max-lg:translate-x-0" : "max-lg:invisible max-lg:-translate-x-full",
           className,
         )}
       >

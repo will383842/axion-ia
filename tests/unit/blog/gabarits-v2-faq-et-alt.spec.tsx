@@ -1,5 +1,5 @@
 /**
- * Page /blog/[slug] avec BLOG_GABARITS_V2 allumé : la branche gabarit reçoit la FAQ
+ * Page /blog/[slug] en français (rendu 2027) : il reçoit la FAQ
  * dédoublonnée, l'alt d'image localisé et le FAQPage du corps ; un seul FAQPage au rendu.
  * La page complète n'est pas montable en test unitaire (cf. gabarits-aiguillage-page.spec.ts) :
  * on vérifie la branche sur le source et le comportement sur les briques qu'elle assemble.
@@ -41,10 +41,13 @@ const repete = [
 ];
 const nbFaqPage = (html: string) => (html.match(/"@type":"FAQPage"/g) ?? []).length;
 
-describe("branche gabarits V2", () => {
+describe("rendu 2027", () => {
   it("transmet la FAQ dédoublonnée, l'alt localisé et le FAQPage du corps", () => {
-    expect(branche).toContain("faqItems: faqItemsAffiches");
-    expect(branche).toContain("featuredImageAlt: altImageArticle(");
+    expect(branche).toContain("faqItems={itemsPourJsonLd(faqItemsAffiches)}");
+    expect(branche).toContain("photo={photoArticle2027(view, loc)}");
+    expect(readFileSync("src/app/[locale]/blog/_v2027/rendu-commun.ts", "utf8")).toContain(
+      "altImageArticle(view.featuredImageAlt",
+    );
     expect(branche).toContain(
       "jsonLd={[articleJsonLd, ...(faqCorpsJsonLd ? [faqCorpsJsonLd] : [])]}",
     );

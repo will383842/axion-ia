@@ -270,9 +270,12 @@ export async function VueCarnet({
   ligne: ligneDuGeste,
   cherche,
   titreDansLaVue = false,
+  onglets = null,
 }: {
   /** Le bloc de tête du carnet porte le titre de la page (le cadre ne l'écrit pas). */
   titreDansLaVue?: boolean;
+  /** Les onglets de la rubrique, posés sous le bloc de tête. */
+  onglets?: React.ReactNode;
   id: string;
   jeton: string;
   base: string;
@@ -353,6 +356,7 @@ export async function VueCarnet({
           {T.privePastille}
         </p>
       </Bloc>
+      {onglets}
       {/* Toujours rendue : un lecteur d'écran n'annonce que les changements d'une zone déjà là. */}
       <p role="status" className="font-bold empty:!m-0">
         {surLaLigne ? null : message}

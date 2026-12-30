@@ -7,6 +7,7 @@ import { Fragment } from "react";
 
 import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-espace";
 import { ongletJourneeIaActif } from "@/features/apporteurs-reseau/interrupteur-onglet-journee-ia";
+import { outilsUnifiesActifs } from "@/features/apporteurs-reseau/supports/interrupteur-outils-communication";
 
 import { seDeconnecterAction } from "../actions-deconnexion";
 import { entreeDuMenu, menuSimplifie, ongletsVisibles, type EspaceCadre } from "../EspaceCadre";
@@ -22,7 +23,9 @@ import {
 import { LiensLegaux } from "../_communs/LiensLegaux";
 import { BlocTete, type FondTete } from "./blocs/BlocTete";
 import { BoutonPrincipal } from "./blocs/BoutonPrincipal";
+import { Contrat } from "./blocs/dessins";
 import { OngletsSoulignes, type OngletSouligne } from "./blocs/OngletsSoulignes";
+import { SousOngletsCommissions } from "./commissions/SousOngletsCommissions";
 import { PhotoCadre } from "./photo/PhotoCadre";
 import { Icone, type NomIcone } from "./icones";
 import { SUFFIXE_JOURNEE_IA } from "./journee-ia/lien";
@@ -31,8 +34,6 @@ import { PlusFeuille } from "./PlusFeuille";
 import { TEXTES_CADRE as T } from "./textes-v10/cadre";
 
 type PropsCadre = Parameters<typeof EspaceCadre>[0] & {
-  /** La date de contresignature, si la page la connaît : sinon la ligne « depuis » est absente. */
-  signeLe?: Date | string | null;
   /** La vue pose elle-même ses sous-onglets (« Mes commissions », DS-7) : le cadre ne pose pas les siens. */
   sousOngletsParLaVue?: boolean;
   /** La vue pose elle-même le titre (h1) dans son propre bloc de tête : le cadre ne l'écrit pas. */
@@ -325,10 +326,21 @@ function TeteBandeau({
 }
 
 /** Les sous-onglets de « Mes commissions » et « Mes documents » (menu simplifié). */
+/** Comme `entreeDuMenu`, mais le challenge se range sous « Mes commissions » quand elle est ouverte. */
+function rubriqueDe(actif: Onglet) {
+  return actif === "challenge" && ongletsVisibles().includes("commissions")
+    ? "commissions"
+    : entreeDuMenu(actif);
+}
+
 function ongletsDeRubrique(actif: Onglet, lien: (o: Onglet) => string | null): OngletSouligne[] {
-  const entree = entreeDuMenu(actif);
+  const entree = rubriqueDe(actif);
   if (!menuSimplifie() || (entree !== "commissions" && entree !== "documents")) return [];
-  const table: Partial<Record<Onglet, string>> = SOUS_ONGLETS[entree];
+  const table: Partial<Record<Onglet, string>> = { ...SOUS_ONGLETS[entree] };
+  if (ongletsVisibles().includes("commissions")) {
+    if (entree === "commissions") table.challenge = SOUS_ONGLETS.documents.challenge;
+    else delete table.challenge;
+  }
   return (Object.keys(table) as Onglet[])
     .filter((cle) => cle !== "challenge" || challengesEspaceActifs())
     .map((cle) => ({
@@ -346,6 +358,9 @@ export function SousOngletsRubrique({
   actif: Onglet;
   contexte: ContexteEspace;
 }) {
+  // Le challenge porte les mêmes onglets que le reste de « Mes commissions ».
+  if (actif === "challenge" && rubriqueDe(actif) === "commissions")
+    return <SousOngletsCommissions contexte={contexte} actif="challenge" />;
   const onglets = ongletsDeRubrique(actif, (o) => lienOnglet(contexte, SUFFIXES[o]));
   return onglets.length > 1 ? (
     <OngletsSoulignes etiquette={SOUS_ONGLETS.titre} onglets={onglets} />
@@ -373,7 +388,10 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
   const visibles = ongletsVisibles();
   const simplifie = menuSimplifie();
   const surJourneeIa = p.surJourneeIa === true;
-  const actifMenu = surJourneeIa ? null : simplifie ? entreeDuMenu(actif) : actif;
+  const surOutils = p.surOutils === true;
+  const actifMenu = surJourneeIa || surOutils ? null : simplifie ? rubriqueDe(actif) : actif;
+  // « Mes réseaux et outils » (le moteur commun allumé) : après « Mes supports » ; jamais en console.
+  const outils = !enConsole && outilsUnifiesActifs() ? lienOnglet(contexte, "/outils") : null;
   // « La Journée IA » (éteint par défaut) : juste après « Accueil » ; jamais en console.
   const journeeIa =
     !enConsole && ongletJourneeIaActif() ? lienOnglet(contexte, SUFFIXE_JOURNEE_IA) : null;
@@ -409,11 +427,14 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
   /** Une seule rubrique allumée : sur « Aide », c'est « Aide », pas « Mes documents ». */
   const allume = (o: Onglet) => (sansAide && actif === "aide" ? o === "aide" : o === actifMenu);
   const dansPlus: Onglet[] = sansAide ? [...horsBarre, "aide"] : horsBarre;
-  const plusActif = surJourneeIa || (actifMenu !== null && dansPlus.includes(actifMenu));
+  const plusActif =
+    surJourneeIa || surOutils || (actifMenu !== null && dansPlus.includes(actifMenu));
   const travail = visibles.filter((o) => TRAVAIL.includes(o));
   const ressources: Onglet[] = visibles.filter(
     (o) => !TRAVAIL.includes(o) && o !== "documents" && o !== "aide",
   );
+  /** L'entrée après laquelle se pose « Mes réseaux et outils ». */
+  const dernierRessource = ressources.includes("supports") ? "supports" : ressources.at(-1);
   const aAide = sansAide || visibles.includes("aide");
   const aMonCompte = visibles.includes("documents");
 
@@ -438,6 +459,17 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
                     href={journeeIa}
                     texte={TEXTES_JOURNEE_IA.menu}
                     icone="journee"
+                  />
+                </li>
+              ) : null}
+              {o === dernierRessource && outils !== null ? (
+                <li>
+                  <LienPanneau
+                    o={o}
+                    actif={surOutils}
+                    href={outils}
+                    texte={T.outils}
+                    icone="reseaux"
                   />
                 </li>
               ) : null}
@@ -477,6 +509,15 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
         actif: allume(o),
       });
   }
+  if (outils !== null)
+    tuilesPlus.push({
+      cle: "outils",
+      href: outils,
+      texte: T.outils,
+      icone: "reseaux",
+      fond: "bg-sand text-fg",
+      actif: surOutils,
+    });
   // « Ma photo » (maquette B 3), jamais en console.
   if (aMonCompte && !enConsole) {
     const href = lienOnglet(contexte, "/photo");
@@ -612,16 +653,26 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
         className="mx-auto w-full max-w-5xl px-4 pt-6 pb-[calc(8rem+env(safe-area-inset-bottom))] text-[clamp(1.125rem,1.05rem+0.3vw,1.25rem)] max-[239px]:pb-6 min-[900px]:px-10 min-[900px]:pb-12 [&_#email-titre]:font-sans [&_#email-titre]:text-[22px] [&_#email-titre]:leading-tight [&_#email-titre]:font-extrabold"
       >
         {p.sansTitre || p.titreDansLaVue ? null : p.bandeau ? (
-          <TeteBandeau titre={titre} sousTitre={sousTitre} {...p.bandeau} />
+          <TeteBandeau
+            titre={titre}
+            sousTitre={sousTitre}
+            // Les règlements des challenges : leurs pages servent aussi l'espace actuel, le dessin est posé ici.
+            {...(actif === "challenge"
+              ? { decor: <Contrat className="sb-decor sb-decor-bandeau" /> }
+              : {})}
+            {...p.bandeau}
+          />
         ) : (
           <>
-            <h1 className="text-[min(clamp(2.25rem,1.6rem+2vw,3.5rem),13.5vw)] leading-tight font-extrabold">
+            <h1 className="sb-titre-page font-extrabold">
               <TitreAccentue titre={titre} />
             </h1>
             {sousTitre ? <p className="mt-1 text-[1.125rem] opacity-80">{sousTitre}</p> : null}
           </>
         )}
-        {sousOnglets.length > 1 ? (
+        {actif === "challenge" && !p.sousOngletsParLaVue ? (
+          <SousOngletsRubrique actif={actif} contexte={contexte} />
+        ) : sousOnglets.length > 1 ? (
           <div className="mt-4">
             <OngletsSoulignes etiquette={SOUS_ONGLETS.titre} onglets={sousOnglets} />
           </div>

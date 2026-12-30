@@ -1,12 +1,12 @@
 {
   "slug": "reconversion-apporteur-d-affaires",
-  "misAJour": "2026-12-29",
-  "titre": "Reconversion : devenir apporteur d'affaires",
+  "misAJour": "2026-12-30",
+  "titre": "Reconversion professionnelle : devenir apporteur d'affaires",
   "description": "Vous changez de métier : comment l'apport d'affaires accompagne votre projet, ce que votre passé apporte, et les premiers pas avec Axion-IA.com.",
-  "h1": "Reconversion : l'apport d'affaires, un bon début ?",
+  "h1": "Reconversion : devenir apporteur d'affaires, par où commencer ?",
   "h1Accent": "Reconversion",
   "accroche": "Votre ancien métier vous a donné un réseau. Réveillez-le.",
-  "reponse": "C'est un premier pas possible à côté d'un projet, sans frais d'entrée ni exclusivité. Votre ancien métier vous a donné des contacts : c'est par eux que vous commencez.",
+  "reponse": "Devenir apporteur d'affaires est un premier pas possible pendant une reconversion, sans frais d'entrée ni exclusivité. Vous partez des contacts de votre ancien métier, et Axion-IA.com demande un SIREN actif pour signer.",
   "chapo": "Un carnet d'adresses, du temps choisi et une offre simple à citer : voilà votre point de départ.",
   "fil": "Reconversion",
   "illustration": {
@@ -37,6 +37,50 @@
           "Des clients, fournisseurs ou confrères dont vous avez gardé la confiance.",
           "Un vocabulaire de terrain qui permet de comprendre une difficulté à demi-mot.",
           "Une idée juste du poids des ressaisies dans votre ancien secteur."
+        ]
+      }
+    },
+    {
+      "id": "metiers",
+      "intertitre": "Quel ancien métier ouvre quelles portes ?",
+      "accent": "quelles portes",
+      "fond": "peche",
+      "chapo": "Quatre exemples, à adapter à votre parcours. Relisez d'abord vos clauses de départ.",
+      "bloc": {
+        "type": "tableau",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "a effectivement rencontré ou joint un"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "entetes": ["Votre ancien métier", "Qui rappeler", "Ce que vous comprenez d'avance"],
+        "lignes": [
+          [
+            "Assistante de direction",
+            "Les responsables que vous avez secondés",
+            "Les agendas, les courriers et les comptes rendus en retard"
+          ],
+          [
+            "Chef de chantier",
+            "Un sous-traitant ou un fournisseur devenu proche",
+            "Les relevés d'heures et les devis repris le soir"
+          ],
+          [
+            "Responsable de magasin",
+            "Vos anciens fournisseurs et les commerçants voisins",
+            "Les commandes et les étiquettes à refaire"
+          ],
+          [
+            "Comptable en entreprise",
+            "Les confrères partis diriger une structure",
+            "Les pièces qui manquent et les relances"
+          ]
         ]
       }
     },

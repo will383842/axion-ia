@@ -18,6 +18,7 @@ import { COMMENT_AU_DIX, TEXTES_COMMISSIONS as T, texteEtat } from "../mes-commi
 import {
   texteEtat as texteEtatSeul,
   texteEtatAvecReste as texteEtatDeclaration,
+  TEXTES_DECLARATION,
 } from "../textes-declaration";
 import { ACCUEIL } from "./textes-accueil";
 import { estConsole, lienDocument, lienOnglet, type ContexteEspace } from "./contexte";
@@ -59,6 +60,7 @@ function Ligne({ c, gele, auDix }: { c: CommissionVue; gele: boolean; auDix?: bo
     avoir: c.numeroAvoir,
     montant: c.montantCents !== null ? euros(c.montantCents) : null,
     piecesAttendues: c.piecesAttendues,
+    accordPossible: c.accordPossible,
     auDix,
   });
   if (!texte) return null;
@@ -179,15 +181,17 @@ export function VueMesCommissions({
                 <p className="text-fg-soft text-[16px]">{T.presentee(date(e.presenteeLe))}</p>
                 <p className="text-[16px]">
                   {e.valideeLe && e.etat !== "validee" ? `${T.validee(date(e.valideeLe))} · ` : ""}
-                  {e.etat === "reservee"
-                    ? texteEtatDeclaration(
-                        e.etat,
-                        e.jusquAu,
-                        e.joursRestants,
-                        date,
-                        e.rendezVousPris,
-                      )
-                    : texteEtatSeul(e.etat, e.jusquAu, date, e.valideeLe)}
+                  {e.droitGarde
+                    ? TEXTES_DECLARATION.droitGarde
+                    : e.etat === "reservee"
+                      ? texteEtatDeclaration(
+                          e.etat,
+                          e.jusquAu,
+                          e.joursRestants,
+                          date,
+                          e.rendezVousPris,
+                        )
+                      : texteEtatSeul(e.etat, e.jusquAu, date, e.valideeLe)}
                 </p>
                 {e.commissions.length > 0 ? (
                   <ul>

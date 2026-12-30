@@ -46,6 +46,9 @@ const allume = vi.hoisted(() => vi.fn());
 const envoyer = vi.hoisted(() => vi.fn());
 const notify = vi.hoisted(() => vi.fn());
 
+// Antivirus du RIB « à contrôler » : « ok » par défaut (fichier jamais marqué).
+const verifier = vi.hoisted(() => vi.fn(async () => "ok" as "ok" | "infecte" | "muet"));
+vi.mock("@/server/securite/reprise-fichiers-a-controler", () => ({ verifierFichier: verifier }));
 vi.mock("@/lib/prisma", () => ({ prisma: db }));
 vi.mock("@/server/qualiopi/formateurs-independants/interrupteur-allume", () => ({
   interrupteurAllume: allume,
@@ -323,6 +326,21 @@ describe("M12 — validation en console (W-7)", () => {
     expect(r).toEqual({ ok: false, raison: "trop_tot" });
     expect(db.trainer.update).not.toHaveBeenCalled();
   });
+
+  it.each(["muet", "infecte"] as const)(
+    "RIB sans verdict sain (%s) : l'IBAN de la fiche ne change pas",
+    async (etat) => {
+      verifier.mockResolvedValueOnce(etat);
+      db.demandeChangementFormateur.findUnique.mockResolvedValue(demande());
+      const r = await validerDemandeChangement({
+        demandeId: DEMANDE,
+        adminId: ADMIN,
+        maintenant: MAINTENANT,
+      });
+      expect(r).toEqual({ ok: false, raison: "rib_a_controler" });
+      expect(db.trainer.update).not.toHaveBeenCalled();
+    },
+  );
 
   it("après 48 h : IBAN rechiffré pour la FICHE, empreinte posée, F44, rien en clair", async () => {
     db.demandeChangementFormateur.findUnique.mockResolvedValue(demande());

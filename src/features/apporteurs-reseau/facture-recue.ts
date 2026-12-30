@@ -14,6 +14,12 @@ import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { isR2Configured, uploadToR2 } from "@/lib/r2-storage";
 import { chiffrerPieceAuRepos, controlerPiece } from "@/server/pieces/depot-controle";
+import {
+  marquerAControler,
+  prevenirFichierAControler,
+  messageControle,
+} from "@/server/securite/fichiers-a-controler";
+import { verifierFichier } from "@/server/securite/reprise-fichiers-a-controler";
 
 import type { Prisma } from "../../../prisma/generated/client";
 
@@ -78,6 +84,7 @@ export interface PrimeAttendue {
   personne: string;
   statut: string;
   montantCents: number;
+  challengeId: string | null;
   challengeTitre: string;
   /** La ligne paie un niveau atteint APRÈS le premier versement : la différence seule. */
   complement: boolean;
@@ -203,6 +210,7 @@ export async function lirePrimesAttendues(
         statut: l.statut,
         montantCents: l.montantCents ?? 0,
         litigeDepuis: l.litigeDepuis,
+        challengeId: prime?.challengeId ?? null,
         challengeTitre: c?.titre ?? "challenge",
         complement,
         nbJournees: prime?.nbJournees ?? 0,
@@ -268,6 +276,7 @@ export async function enregistrerFacture(e: {
   if (octets.length > TAILLE_MAX_FACTURE) return echec("Fichier trop lourd : 10 Mo au plus.");
   const controle = await controlerPiece(nom, octets, {
     alerterAntivirusIndisponible: e.alerterAntivirusIndisponible,
+    accepterSiMuet: true,
   });
   if (!controle.ok) return echec(controle.message);
   if (!isR2Configured()) return echec("Le stockage des fichiers est indisponible. Réessayez.");
@@ -304,9 +313,11 @@ export async function enregistrerFacture(e: {
           saisiePar: e.adminId,
         },
       });
+      if (controle.aControler) await marquerAControler(tx, "ApporteurFactureRecue", id);
       return { ok: true, id };
     });
     if (!resultat.ok) await signalerFichierSansLigne(e.apporteurId, cle, e.adminId);
+    else if (controle.aControler) await prevenirFichierAControler("ApporteurFactureRecue");
     return resultat;
   } catch (err) {
     await signalerFichierSansLigne(e.apporteurId, cle, e.adminId);
@@ -361,6 +372,11 @@ export async function declarerConforme(e: {
   if (!facture) return echec("Facture inconnue.");
   if (facture.statut !== "a_controler") return echec(DEJA_DECIDEE);
   if (!facture.cleR2) return echec(SANS_FICHIER);
+  // ARGENT : pas de virement au vu d'un fichier sans verdict « sain » de l'antivirus.
+  const controleFichier = await verifierFichier("ApporteurFactureRecue", facture.id);
+  if (controleFichier !== "ok") {
+    return echec(messageControle(controleFichier));
+  }
   const ids = [...facture.commissionIds].sort();
   const promises = (await lirePrimesAttendues({ apporteurId: facture.apporteurId, ids })).flatMap(
     (p) => p.datesPromises,
@@ -473,7 +489,7 @@ export async function refuserFacture(e: {
   motif: string;
   adminId: string;
 }): Promise<ResultatFacture> {
-  if (!(e.motifCode in MOTIFS_REFUS_FACTURE)) return echec("Choisissez un motif.");
+  if (!Object.hasOwn(MOTIFS_REFUS_FACTURE, e.motifCode)) return echec("Choisissez un motif.");
   const r = await prisma.apporteurFactureRecue.updateMany({
     where: { id: e.id, statut: "a_controler" },
     data: {

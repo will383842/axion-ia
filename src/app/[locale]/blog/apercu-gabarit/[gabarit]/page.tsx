@@ -4,6 +4,7 @@
  *
  * - Derrière l'interrupteur `BLOG_GABARITS_V2` : éteint → 404, comme les gabarits eux-mêmes.
  * - `noindex, nofollow` ; absente du plan du site (`app/sitemap.ts` est une liste explicite).
+ * - Rendu : `CorpsArticle2027`, le composant de la page publique.
  * - Aucune requête base : l'article d'exemple est figé (`exemple-article.ts`).
  * - Tout code de `GABARITS_ARTICLE` est accepté : un gabarit ajouté à la liste est donc
  *   rendu, et contrôlé, sans toucher à cette page.
@@ -13,7 +14,6 @@ import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
-import { ArticleGabarit } from "@/components/article-v2/ArticleGabarit";
 import { gabaritsV2Actifs } from "@/lib/blog/gabarits-v2";
 import { GABARITS_ARTICLE, type GabaritArticle } from "@/server/content-gen/blog/gabarits";
 import { propsExempleArticle } from "./exemple-article";
@@ -35,5 +35,6 @@ export default async function ApercuGabaritPage({ params }: PageProps) {
   if (!hasLocale(routing.locales, locale)) notFound();
   if (!(GABARITS_ARTICLE as ReadonlyArray<string>).includes(gabarit)) notFound();
   setRequestLocale(locale);
-  return <ArticleGabarit {...propsExempleArticle(gabarit as GabaritArticle, locale)} />;
+  const { CorpsArticle2027 } = await import("../../_v2027/CorpsArticle");
+  return <CorpsArticle2027 {...propsExempleArticle(gabarit as GabaritArticle)} />;
 }

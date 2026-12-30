@@ -1,13 +1,13 @@
 {
   "slug": "recommander-la-journee-ia-entreprise-du-batiment",
-  "titre": "Apporteur d'affaires : La Journée IA et le bâtiment",
-  "description": "Chantiers menés de front, sous-traitants, heures chiffrées, travaux en plus : de quoi parler à la direction d'une entreprise du bâtiment.",
+  "titre": "Apporteur d'affaires dans le bâtiment : parler d'IA",
+  "description": "Chantiers menés de front, sous-traitants, travaux en plus : les questions d'un apporteur d'affaires à une entreprise du bâtiment sur La Journée IA.",
   "h1": "Présenter La Journée IA à une entreprise du bâtiment",
   "h1Accent": "bâtiment",
   "accroche": "Vos amis du bâtiment construisent. Aidez-les à respirer le soir.",
-  "reponse": "Partez du bureau et des conducteurs de travaux : plannings, pièces des sous-traitants, heures, factures. Si le dirigeant se reconnaît, proposez qu'Axion-IA.com prenne contact avec lui.",
-  "fil": "Auprès du bâtiment",
-  "misAJour": "2026-12-29",
+  "reponse": "Demandez au dirigeant du bâtiment qui suit les plannings, les pièces des sous-traitants et les travaux en plus. S'il se reconnaît, l'apporteur d'affaires obtient son accord et le présente à Axion-IA.com.",
+  "fil": "La Journée IA dans le bâtiment",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "chantier",
     "mots": ["Chantier", "Planning", "Facture"],
@@ -139,7 +139,7 @@
           },
           {
             "titre": "Les codes d'activité",
-            "texte": "43.22A pour l'eau et le gaz, 43.21A pour l'électricité, 41.20A pour les maisons, 41.20B pour les autres bâtiments."
+            "texte": "43.22A pour l'eau et le gaz, 43.21A pour l'électricité, 41.20A pour les maisons, 41.20B pour les autres bâtiments (nomenclature de 2008)."
           },
           {
             "titre": "La menuiserie",
@@ -367,7 +367,7 @@
     },
     {
       "question": "La Journée IA s'adresse-t-elle aux artisans du bâtiment installés seuls ?",
-      "reponse": "Elle s'adresse aux entreprises de toutes tailles. Pour un artisan, parlez des demandes faites sur place et jamais facturées.",
+      "reponse": "Oui, La Journée IA d'Axion-IA.com s'adresse aux entreprises du bâtiment, artisan seul compris. Avec lui, parlez des demandes faites sur place et jamais facturées.",
       "sources": [
         {
           "type": "site",
@@ -388,7 +388,7 @@
     },
     {
       "question": "Faut-il connaître les chantiers pour recommander La Journée IA ?",
-      "reponse": "Non, aucune technique n'est demandée. Vous présentez un dirigeant qui accepte d'être contacté ; la commission est due quand son entreprise a payé toute sa facture.",
+      "reponse": "Non, Axion-IA.com ne demande aucune technique du bâtiment. Vous présentez un dirigeant qui accepte d'être contacté ; la commission est due quand son entreprise a payé toute sa facture.",
       "sources": [
         {
           "type": "plan12A",
@@ -422,7 +422,7 @@
     },
     {
       "question": "Où déclarer une entreprise de travaux que l'on veut présenter ?",
-      "reponse": "Dans votre espace personnel, après l'accord du dirigeant. L'entreprise vous est réservée soixante jours, puis six mois si elle prend rendez-vous.",
+      "reponse": "Dans votre espace personnel Axion-IA.com, une fois l'accord du dirigeant obtenu. Vous y saisissez l'établissement et la personne rencontrée ; l'entreprise de travaux est alors réservée à votre nom soixante jours.",
       "sources": [
         {
           "type": "plan12A",

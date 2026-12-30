@@ -104,6 +104,27 @@
   display: grid;
   gap: 32px;
 }
+/* À qui la page parle, juste au-dessus du titre (au téléphone : après la scène, dans le premier écran). */
+.p27 .aa .aa-pour {
+  padding: 8px 16px;
+  border-radius: 20px;
+  background: var(--color-mocha);
+  color: var(--color-paper);
+  font-size: var(--aa-t-petit);
+  font-weight: 600;
+  line-height: 1.35;
+}
+.p27 .aa--comparatif .aa-pour {
+  background: var(--color-terracotta-deep);
+}
+.p27 .aa .aa-pour b {
+  color: var(--color-pep-safran);
+  font-weight: 800;
+  white-space: nowrap;
+}
+.p27 .aa--comparatif .aa-pour b {
+  color: var(--color-paper);
+}
 .p27 .aa .aa-past {
   display: flex;
   gap: 14px;
@@ -614,6 +635,7 @@
   .p27 .aa .aa-hero-v {
     display: contents;
   }
+  .p27 .aa .aa-hero .aa-pour,
   .p27 .aa .aa-hero h1 {
     order: 1;
   }
@@ -696,6 +718,7 @@
     order: 3;
     text-align: center;
   }
+  .p27 .aa .aa-hero .aa-pour,
   .p27 .aa .aa-hero h1 {
     order: 4;
   }
@@ -991,6 +1014,25 @@
 }
 .p27 .aa .aa-flyers-l li:nth-child(even) img {
   transform: rotate(2deg);
+}
+/* Les flyers du métier : sous les communs, centrés, à la même taille. */
+.p27 .aa .aa-flyers-m {
+  text-align: center;
+}
+.p27 .aa .aa-flyers-m p {
+  margin: 0 0 18px;
+}
+.p27 .aa .aa-flyers-m .aa-flyers-l {
+  display: flex;
+  justify-content: center;
+}
+.p27 .aa .aa-flyers-m .aa-flyers-l li {
+  flex: 0 1 260px;
+  min-width: 0;
+}
+.p27 .aa .aa-flyers-m .aa-flyers-l li:only-child {
+  flex-basis: 50%;
+  max-width: 260px;
 }
 .p27 .aa .aa-flyers-p {
   display: grid;

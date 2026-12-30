@@ -287,9 +287,10 @@ describe("CadreV10 : sous-onglets et challenges", () => {
     }
   });
 
-  it("interrupteur challenges allumé : l'onglet « Challenge » apparaît sous « Mes documents »", () => {
+  it("interrupteur challenges allumé : l'onglet « Challenge » est sous « Mes commissions »", () => {
     h.challenges = true;
-    expect(cadre("documents")).toContain(">Challenge<");
+    expect(cadre("factures")).toContain(">Challenge<");
+    expect(cadre("documents")).not.toContain(">Challenge<");
   });
 });
 
@@ -412,12 +413,14 @@ describe("CadreV10 : la charte (lot DESIGN 1)", () => {
     const regles = neuf.replace(/\/\*[\s\S]*?\*\//g, "").replace(/@media[^{]*\{/g, "");
     const selecteurs = [...regles.matchAll(/([^{}]+)\{/g)].map((m) => m[1]!.trim());
     expect(selecteurs.length).toBeGreaterThan(5);
-    for (const s of selecteurs) expect(s).toMatch(/^(@font-face$|\[data-cadre-v10\] )/);
+    for (const s of selecteurs) expect(s).toMatch(/^(@font-face$|\[data-cadre-v10\]\s)/);
   });
 
   it("bouton désactivé : jamais le dégradé brique (le texte y serait illisible)", () => {
     const css = readFileSync(join(process.cwd(), "src/app/apporteur/espace-apporteur.css"), "utf8");
-    expect(css).toContain(".bg-terracotta:not(:disabled, :hover) {");
+    expect(css).toContain(
+      ":is(.bg-terracotta, .bg-terracotta-deep):not(:disabled, :hover, [aria-current]) {",
+    );
     expect(css).not.toMatch(/\.bg-terracotta\s*\{/);
   });
 

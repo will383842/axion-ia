@@ -53,3 +53,16 @@ export function lireJourIso(s: string): { y: number; mo: number; d: number } | n
   }
   return { y, mo, d };
 }
+
+/**
+ * Devis CLASSIQUE : le client le signe jusqu'au dernier jour de validité inclus, minuit à Paris,
+ * même si le passage d'expiration n'a pas encore posé le statut `expire`. Borne EXCLUE, comme
+ * pour les devis à formules (`devisSignableParFormules`).
+ */
+export function devisClassiqueDansSaValidite(dateValidite: Date, maintenant: Date): boolean {
+  const jour = new Date(minuitParisUtc(dateValidite));
+  const minuit =
+    finDeJourneeParis(jour.getUTCFullYear(), jour.getUTCMonth() + 1, jour.getUTCDate()).getTime() +
+    1000;
+  return maintenant.getTime() < minuit;
+}

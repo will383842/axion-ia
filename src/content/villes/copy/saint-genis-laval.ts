@@ -30,8 +30,8 @@ export const SAINT_GENIS_LAVAL_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "À Saint-Genis-Laval, l'audit IA analyse les flux d'un cabinet de santé, d'un labo de recherche ou d'une PME de Sacuny, repère les tâches administratives lourdes, puis priorise 3 à 5 automatisations à fort ROI.",
-      en: "À Saint-Genis-Laval, l'audit IA analyse les flux d'un cabinet de santé, d'un labo de recherche ou d'une PME de Sacuny, repère les tâches administratives lourdes, puis priorise 3 à 5 automatisations à fort ROI.",
+      fr: "À Saint-Genis-Laval, l'audit IA analyse les flux d'un cabinet de santé, d'un labo de recherche ou d'une PME de Sacuny, repère les tâches administratives lourdes, considère la structure tout entière, puis classe en premier les automatisations à fort ROI qui peuvent lui rapporter le plus.",
+      en: "À Saint-Genis-Laval, l'audit IA analyse les flux d'un cabinet de santé, d'un labo de recherche ou d'une PME de Sacuny, repère les tâches administratives lourdes, considère la structure tout entière, puis classe en premier les automatisations à fort ROI qui peuvent lui rapporter le plus.",
     },
     interventions: {
       fr: "Nos interventions à Saint-Genis-Laval automatisent prises de rendez-vous, comptes rendus, devis et relances chez les acteurs de santé, PME industrielles et commerces, sur leurs outils déjà en place.",

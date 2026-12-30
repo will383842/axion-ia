@@ -54,6 +54,7 @@ vi.mock("@/lib/prisma", () => ({
     pieceApporteur: { findMany: async () => [] },
     commissionApporteur: { findMany: async () => [] },
     apporteurRetour: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
+    apporteurVerification: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
     apporteurMessageRecu: { findMany: async () => [] },
     apporteurAppel: { findMany: async () => [] },
     teamPageBrouillon: { findUnique: async () => null },
@@ -93,7 +94,7 @@ vi.mock("@/lib/chiffrer-parole", () => ({ dechiffrerParoleOuNull: (v: string | n
 vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: string | null) => v }));
 vi.mock("@/lib/security/email-hash", () => ({ hashEmailForLookup: () => "empreinte" }));
 
-import { NOTICE_EXCLUSIONS_DOSSIER } from "../rgpd-dossier-client";
+import { noticeExclusionsDossier } from "../rgpd-dossier-client";
 import { exporterReseauApporteurPour } from "../rgpd-reseau-apporteur";
 
 const le = new Date("2027-02-01T08:00:00Z");
@@ -219,7 +220,7 @@ describe("export : règlements acceptés", () => {
   });
 
   it("la notice ne dit plus « rien n'y est écrit » et renvoie au dossier d'apporteur", () => {
-    const [ligne] = NOTICE_EXCLUSIONS_DOSSIER.filter((n) => n.includes("ChallengeAcceptation"));
+    const [ligne] = noticeExclusionsDossier().filter((n) => n.includes("ChallengeAcceptation"));
     expect(ligne).toContain("reglementsAcceptes");
     expect(ligne).not.toContain("rien n'y est écrit");
   });

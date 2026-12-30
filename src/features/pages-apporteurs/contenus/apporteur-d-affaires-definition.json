@@ -5,9 +5,10 @@
   "h1": "Qu'est-ce qu'un apporteur d'affaires ?",
   "h1Accent": "apporteur",
   "accroche": "Vous présentez deux personnes. Une belle histoire peut commencer.",
-  "reponse": "C'est une personne indépendante qui signale à une société un acheteur possible pour ses services. Elle ouvre la porte, et la société mène seule la discussion, la signature et la facturation.",
+  "reponse": "Un apporteur d'affaires est une personne indépendante qui signale à une société un acheteur possible pour ses services. Elle ouvre la porte, et la société mène seule la discussion, la signature et la facturation.",
+  "chapo": "Exemple : vous connaissez la gérante d'un hôtel, elle accepte, vous donnez son nom. L'affaire est apportée ; la vente revient à la société.",
   "fil": "La définition",
-  "misAJour": "2026-12-29",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "porte",
     "mots": ["Signaler", "Laisser conclure"],
@@ -226,9 +227,9 @@
         ],
         "sites": [
           {
-            "nom": "Entreprendre, fiche officielle",
+            "nom": "Un métier voisin, à ne pas confondre",
             "adresse": "https://entreprendre.service-public.gouv.fr/vosdroits/F37410",
-            "texte": "La fiche publique qui explique ce que fait un apporteur d'affaires."
+            "texte": "Cette fiche publique décrit un professionnel qui négocie pour une entreprise, et dit ce qui le distingue d'un apporteur d'affaires."
           },
           {
             "nom": "Entreprendre, service public",
@@ -291,7 +292,7 @@
   "questions": [
     {
       "question": "Que veut dire exactement « apporteur d'affaires » ?",
-      "reponse": "Une personne indépendante qui signale à une société un acheteur possible, sans pouvoir négocier ni signer à sa place. La société mène seule la discussion et la facturation.",
+      "reponse": "Apporter une affaire, c'est donner à une société le nom d'un client possible, avec l'accord de cette personne. L'apporteur ne négocie pas et ne signe pas à la place de la société.",
       "sources": [
         {
           "type": "site",
@@ -384,6 +385,42 @@
           "citation": "Sous la seule réserve de l'article 8.3 bis, l'Apporteur ne discute, ne présente, ne chiffre et ne commente"
         }
       ]
+    },
+    {
+      "question": "Quelle différence entre apport d'affaires et affiliation ?",
+      "reponse": "Le mot affiliation évoque souvent des liens diffusés en ligne. Chez Axion-IA.com, la commission part d'une entreprise que vous déclarez nommément, après avoir rencontré ou joint un responsable qui accepte, puis d'une commande entièrement payée.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "a effectivement rencontré ou joint un"
+        }
+      ]
+    },
+    {
+      "question": "L'apport d'affaires est-il de la vente multiniveau ?",
+      "reponse": "Notre contrat paie des ventes encaissées, jamais une inscription. Si vous présentez un apporteur, une part liée à ses commandes payées vous revient, si elles sont signées dans les six mois de son contrat. Un seul niveau.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Aucune somme n'est due au titre de l'inscription elle-même"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**un seul niveau**"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "6 mois de la signature de son contrat"
+        }
+      ]
     }
   ],
   "liens": [
@@ -402,6 +439,14 @@
     {
       "type": "page",
       "slug": "combien-gagne-un-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "glossaire-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "prescripteur-definition"
     },
     {
       "type": "site",

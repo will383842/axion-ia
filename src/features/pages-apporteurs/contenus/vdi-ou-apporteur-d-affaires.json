@@ -1,13 +1,14 @@
 {
   "slug": "vdi-ou-apporteur-d-affaires",
-  "titre": "VDI ou apporteur d'affaires : quelle différence ?",
-  "description": "Vendeur à domicile indépendant et apporteur d'affaires : les critères à comparer, ce que propose Axion-IA.com et les sites officiels à lire.",
-  "h1": "VDI ou apporteur d'affaires : quelle différence ?",
+  "titre": "VDI et apporteur d'affaires : différences et cumul",
+  "description": "Vendeur à domicile indépendant ou apporteur d'affaires : clients, vente, stock et SIRET comparés, comment faire les deux, et les fiches officielles à lire.",
+  "h1": "Vendeur à domicile (VDI) ou apporteur d'affaires : quelle différence ?",
   "h1Accent": "différence",
   "accroche": "Vous aimez les gens et le contact. Gardez les deux.",
-  "reponse": "Le VDI vend à des consommateurs les produits d'une entreprise de vente directe. L'apporteur d'Axion-IA.com signale une entreprise, une association ou une collectivité, et ne vend rien.",
-  "fil": "VDI ou apporteur",
-  "misAJour": "2026-12-29",
+  "reponse": "Le VDI vend à des consommateurs les produits d'une entreprise de vente directe. L'apporteur d'affaires d'Axion-IA.com signale une entreprise, une association ou une collectivité, et ne vend rien.",
+  "chapo": "Les deux activités peuvent se mener côte à côte. Il faut alors déclarer l'apport d'affaires en plus : le SIRET obtenu pour la seule vente à domicile ne suffit pas.",
+  "fil": "VDI ou apporteur d'affaires",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "balance",
     "mots": ["Apport d'affaires", "Vente à domicile"],
@@ -80,16 +81,16 @@
           ],
           [
             "Immatriculation demandée",
-            "Un SIREN actif pour signer",
-            "Inscrit ou non à un registre selon les cas : vérifiez si vous avez un SIREN actif"
+            "Un SIREN actif, avec l'apport d'affaires déclaré",
+            "Inscription à un registre seulement après trois années de suite au-dessus d'un seuil de revenus"
           ]
         ]
       }
     },
     {
       "id": "cumul",
-      "intertitre": "Un VDI peut-il devenir apporteur d'affaires ?",
-      "accent": "VDI",
+      "intertitre": "Votre SIRET de VDI suffit-il pour devenir apporteur ?",
+      "accent": "SIRET de VDI",
       "fond": "sable",
       "bloc": {
         "type": "paragraphes",
@@ -114,8 +115,9 @@
           }
         ],
         "paragraphes": [
-          "Le contrat n'impose aucune exclusivité. La différence pratique : ici, on recherche des structures, pas des particuliers.",
-          "Un SIREN actif est nécessaire à la signature. Ce que votre statut permet à ce sujet se vérifie auprès des organismes publics. Information générale, pas un conseil."
+          "Non, un SIRET obtenu pour la seule vente à domicile ne suffit pas. Ce statut vise la vente à des consommateurs, pour une entreprise de vente directe. Présenter une entreprise à Axion-IA.com est une autre activité.",
+          "Vous pouvez faire les deux. Déjà un SIREN ? Ajoutez l'apport d'affaires à votre entreprise, au guichet des formalités des entreprises. Sinon, déclarez cette activité, par exemple en micro-entreprise. Puis signez le contrat.",
+          "En entreprise individuelle, votre numéro SIREN reste le même : c'est l'activité déclarée qui compte. Information générale, pas un conseil."
         ],
         "dessin": "contrat"
       }
@@ -138,6 +140,11 @@
             "nom": "Devenir vendeur à domicile indépendant",
             "adresse": "https://entreprendre.service-public.gouv.fr/vosdroits/F23962",
             "texte": "La fiche publique sur cette activité."
+          },
+          {
+            "nom": "Le numéro SIREN",
+            "adresse": "https://entreprendre.service-public.gouv.fr/vosdroits/F32135",
+            "texte": "À quoi il sert, et quand il reste le même."
           }
         ]
       }
@@ -287,7 +294,7 @@
   "questions": [
     {
       "question": "Mes réunions de vente à domicile peuvent-elles mener à une entreprise à présenter ?",
-      "reponse": "Seulement si une personne présente dirige une structure et accepte que vous transmettiez son nom. Le foyer n'est pas un public visé.",
+      "reponse": "Oui, si une personne présente dirige une structure et accepte que vous transmettiez son nom à Axion-IA.com. La Journée IA s'adresse aux organisations, pas aux foyers.",
       "sources": [
         {
           "type": "plan12A",
@@ -297,7 +304,7 @@
     },
     {
       "question": "Faut-il que ma société de vente directe donne son accord ?",
-      "reponse": "Cela dépend de ce que vous avez signé avec elle. Cherchez une clause d'exclusivité ou de non-concurrence avant de vous engager.",
+      "reponse": "Cela dépend du contrat que le VDI a signé avec elle. Avant de vous engager avec Axion-IA.com, cherchez-y une clause d'exclusivité ou de non-concurrence.",
       "sources": [
         {
           "type": "plan12A",
@@ -312,7 +319,7 @@
     },
     {
       "question": "Quelle est la différence entre un VDI et un apporteur d'affaires ?",
-      "reponse": "D'un côté, on vend des articles auprès de foyers ; de l'autre, on signale à Axion-IA.com une organisation dont le dirigeant a dit oui.",
+      "reponse": "Le VDI vend des articles à des particuliers. L'apporteur d'affaires signale à Axion-IA.com une organisation dont le dirigeant a dit oui, et la vente se fait sans lui.",
       "sources": [
         {
           "type": "plan12A",
@@ -327,7 +334,7 @@
     },
     {
       "question": "Un VDI est-il obligé de vendre quand il devient apporteur ?",
-      "reponse": "Aucune vente n'est attendue : votre seule démarche est d'obtenir l'accord d'un dirigeant, puis d'inscrire sa structure dans votre espace personnel.",
+      "reponse": "Non, Axion-IA.com n'attend aucune vente de lui : sa seule démarche est d'obtenir l'accord d'un dirigeant, puis d'inscrire sa structure dans son espace personnel.",
       "sources": [
         {
           "type": "site",
@@ -343,7 +350,7 @@
     },
     {
       "question": "Faut-il un SIREN à un VDI qui devient apporteur ?",
-      "reponse": "Oui, un SIREN actif est demandé pour signer. Vérifiez auprès des organismes publics si votre situation actuelle en comporte un et couvre cette activité.",
+      "reponse": "Oui, un SIREN actif, et l'apport d'affaires doit être déclaré. Le numéro reçu pour la seule vente à domicile ne couvre pas cette activité.",
       "sources": [
         {
           "type": "site",
@@ -354,7 +361,7 @@
     },
     {
       "question": "Quelle commission un VDI reconverti en apporteur peut-il toucher ?",
-      "reponse": "Le barème du contrat associe un forfait à chaque journée réglée et un pourcentage aux mises en service : lisez-le avec vos chiffres actuels.",
+      "reponse": "Le contrat d'Axion-IA.com prévoit un forfait pour chaque Journée IA payée et un pourcentage sur les mises en service payées. Ces sommes s'ajoutent à vos ventes à domicile, sans les remplacer.",
       "sources": [
         {
           "type": "plan12A",
@@ -368,7 +375,7 @@
     },
     {
       "question": "Comment passer du VDI à l'apport d'affaires sans tout arrêter ?",
-      "reponse": "Conservez vos ventes à domicile, relisez leurs clauses, obtenez un SIREN actif si besoin, puis essayez avec une structure de vos connaissances.",
+      "reponse": "Conservez vos ventes à domicile, relisez leurs clauses, déclarez en plus l'apport d'affaires, puis essayez avec une structure de vos connaissances.",
       "sources": [
         {
           "type": "site",
@@ -397,14 +404,18 @@
       "slug": "situation-type-vdi"
     },
     {
+      "type": "page",
+      "slug": "vrp-ou-apporteur-d-affaires"
+    },
+    {
       "type": "site",
       "href": "/fr/devenir-commercial-ia",
-      "libelle": "La page d'entrée des apporteurs"
+      "libelle": "Devenir apporteur d'affaires indépendant"
     },
     {
       "type": "site",
       "href": "/fr/journee-ia",
-      "libelle": "Voir l'offre de La Journée IA"
+      "libelle": "La Journée IA : ce que reçoit l'entreprise"
     }
   ],
   "appel": {
@@ -417,7 +428,13 @@
     {
       "phrase": "Un consommateur, chez lui ou à son travail",
       "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F23962",
-      "luLe": "2026-12-27",
+      "luLe": "2026-12-30",
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+    },
+    {
+      "phrase": "En entreprise individuelle, votre numéro SIREN reste le même",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F32135",
+      "luLe": "2026-12-30",
       "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     }
   ],

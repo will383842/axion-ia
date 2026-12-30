@@ -1,15 +1,15 @@
 {
   "avantages": [],
-  "misAJour": "2026-12-29",
+  "misAJour": "2026-12-30",
   "slug": "vrp-ou-apporteur-d-affaires",
   "titre": "VRP ou apporteur d'affaires : quelle différence ?",
   "description": "Le VRP est un salarié qui vend pour son employeur, l'apporteur un indépendant qui présente une entreprise : les deux cadres comparés ligne par ligne.",
   "h1": "VRP ou apporteur d'affaires : quelle différence ?",
   "h1Accent": "différence",
-  "accroche": "La route, les clients, la liberté : à vous de choisir.",
+  "accroche": "Ici, nous proposons le rôle d'apporteur, pas une place de VRP.",
   "reponse": "Le VRP est un salarié, dont le contrat fixe le secteur ou les clients et le taux de rémunération. L'apporteur d'affaires est un indépendant qui présente une entreprise et ne vend pas.",
   "chapo": "Le premier est défini par le code du travail. Le second agit selon un contrat d'apporteur, à côté ou non d'un autre métier.",
-  "fil": "VRP ou apporteur",
+  "fil": "VRP ou apporteur d'affaires",
   "illustration": {
     "nom": "balance",
     "mots": ["Indépendant", "Salarié"],
@@ -143,7 +143,7 @@
         ],
         "exemples": [
           {
-            "titre": "Un distributeur de matériel médical",
+            "titre": "Un importateur d'instruments de musique",
             "texte": "Un ancien collègue en dirige l'équipe administrative, sans lien avec ce que vous vendez aujourd'hui.",
             "taille": "pme",
             "dessin": "quai"
@@ -199,7 +199,7 @@
     "connaissances": "À un mariage, votre voisin de table raconte la vie de sa fromagerie. Entre la pièce montée et la danse, proposez-lui un flyer.",
     "visites": "En dehors de vos heures de travail, choisissez des entreprises sans aucun lien avec votre employeur, ses clients ou ses prospects, et laissez un flyer."
   },
-  "questionsIntertitre": "Et pour la commission, comment cela se passe ?",
+  "questionsIntertitre": "Que demandent les VRP avant d'essayer ?",
   "questions": [
     {
       "question": "Quand un apporteur est-il payé, et quand un VRP ?",
@@ -213,7 +213,7 @@
     },
     {
       "question": "Un apporteur a-t-il un objectif comme un représentant ?",
-      "reponse": "Aucun objectif ni quota ne lui est fixé par le contrat d'Axion-IA.com, aucun compte rendu d'activité n'est demandé, et les pauses sont permises.",
+      "reponse": "Non : le contrat d'Axion-IA.com ne lui fixe ni objectif ni quota, ne demande aucun compte rendu d'activité, et les pauses sont permises.",
       "sources": [
         {
           "type": "site",
@@ -258,8 +258,8 @@
       ]
     },
     {
-      "question": "Un apporteur a-t-il un secteur réservé comme un représentant ?",
-      "reponse": "Non. Aucune exclusivité n'est consentie, ni sur un territoire ni sur un secteur : vous présentez des structures de vos relations.",
+      "question": "Que veut dire VRP, et en quoi l'apporteur d'affaires est-il différent ?",
+      "reponse": "VRP signifie voyageur, représentant et placier : un salarié qui vend pour son employeur. L'apporteur d'affaires d'Axion-IA.com est indépendant ; il présente une entreprise et laisse la société conclure.",
       "sources": [
         {
           "type": "site",
@@ -292,6 +292,15 @@
     {
       "type": "page",
       "slug": "commercial-independant-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "agent-commercial-ou-apporteur-d-affaires"
+    },
+    {
+      "type": "site",
+      "href": "/fr/devenir-commercial-ia",
+      "libelle": "Ce que fait un apporteur d'Axion-IA.com"
     }
   ],
   "appel": {

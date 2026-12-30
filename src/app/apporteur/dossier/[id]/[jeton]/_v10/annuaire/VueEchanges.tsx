@@ -35,7 +35,7 @@ function Filtre({ chemin, actif }: { chemin: string; actif: GenreEchange | null 
               aria-current={g === actif ? "true" : undefined}
               className={`inline-flex min-h-[48px] items-center rounded-full border-2 px-5 text-[18px] font-bold ${ANNEAU} ${
                 g === actif
-                  ? "bg-terracotta-deep border-terracotta-deep text-paper"
+                  ? "bg-mocha border-mocha text-mocha-fg"
                   : "border-border-strong bg-paper text-fg"
               }`}
             >
@@ -123,6 +123,7 @@ export async function VueEchanges({
       id={dossier.id}
       jeton={jeton}
       prenom={dossier.prenom}
+      signeLe={dossier.signeParSocieteAt}
       titre={T.titre}
       sousTitre={T.sousTitre}
       bandeau={{ decor: <Bulles className="sb-decor sb-decor-bandeau" /> }}

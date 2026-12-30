@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Contrôle de la production, STRICTEMENT EN LECTURE. Envoyé au serveur derrière `traefik-lecture.sh` et
-# `r2-lecture.sh` par `.github/workflows/controle-production-lecture.yml`. Journal PUBLIC : onze lignes et une note.
+# `r2-lecture.sh` par `.github/workflows/controle-production-lecture.yml`. Journal PUBLIC : treize lignes et une note.
 # « illisible » ou « inconnu » veut dire « pas de réponse » : jamais « non », « éteint » ni 0. Le script sort alors en
 # échec, après avoir joué tous les contrôles.
 # Arguments : <uuid du site> <uuid du worker>.
@@ -62,12 +62,23 @@ espace_base() {
   r2_lire "$ESPACE_BASE" docker exec "$1"
 }
 
-# Deux nombres et un oui ou non, dans une seule transaction en lecture seule. Le oui ou non : la version suivante du
+# Deux nombres et trois oui ou non, dans une seule transaction en lecture seule. Le premier oui ou non : la version suivante du
 # contrat apporteur (2.13) a-t-elle déjà laissé une trace ? On la cherche partout où la base garde une version : avenant,
 # quel que soit son statut (cible ou départ), signature de l'apporteur, commission. La signature est un JSON libre : on y
 # cherche « version … 2.13 » dans tout le texte, pour ne pas manquer une forme inattendue. Jamais de nombre ni de nom :
 # le journal est public. Les doubles dollars sont les guillemets de PostgreSQL, permis entre apostrophes. Même client que les autres workflows : l'adresse de la base
 # reste dans le conteneur, et tout message d'erreur est jeté (il pourrait la contenir).
+#
+# « encaissement » : avant d'allumer APPORTEUR_ENCAISSEMENT_REJETE_ENABLED, une commission à verser serait-elle
+# bloquée ? Même règle que `facturesDerriere`, `facturesNonEncaissees` et `etatEncaissement`
+# (features/apporteurs-reseau/facturation.ts) : facture de la ligne (et celle de la ligne d'origine pour un
+# complément), factures de la même commande hors avoirs, brouillons et annulées ignorés ; « au moins une » si une
+# facture payée ou avec un paiement en échec n'est pas couverte (paiements réussis contre TTC net des avoirs), ou si
+# la commande n'a rien encaissé. Écarts, TOUS du côté « au moins une » : le code ne regarde que les lignes « due » au
+# moment du virement, on regarde aussi « a_qualifier » et « en_attente_vigilance » (pas encore versées) ; on
+# n'écarte ni les lignes suspendues, ni celles en examen, ni celles sans montant ou d'un apporteur sans SIREN.
+#
+# « sans_contrat » : apporteur signé, dossier non effacé, sans clé de contrat signé.
 # shellcheck disable=SC2016 # du JavaScript : rien à développer ici
 SONDE_BASE='const {PrismaClient}=require("/app/prisma/generated/client");setTimeout(()=>process.exit(1),25000);
 new PrismaClient({log:[]}).$transaction(async(t)=>{await t.$executeRawUnsafe("SET TRANSACTION READ ONLY");
@@ -78,12 +89,34 @@ return t.$queryRawUnsafe("SELECT (SELECT count(*)::int FROM training_sessions WH
 "(EXISTS (SELECT 1 FROM apporteur_avenants WHERE version_cible ~ $$(^|[^0-9.])2[.]13($|[^0-9])$$ "+
 "OR version_depart ~ $$(^|[^0-9.])2[.]13($|[^0-9])$$) "+
 "OR EXISTS (SELECT 1 FROM apporteurs_reseau WHERE signature_apporteur::text ~* $$version[^0-9]{1,12}2[.]13($|[^0-9])$$) "+
-"OR EXISTS (SELECT 1 FROM commissions_apporteur WHERE version_contrat ~ $$(^|[^0-9.])2[.]13($|[^0-9])$$)) AS suivante");},{maxWait:5000,timeout:15000})
-.then(([r])=>{console.log(r.sessions+" "+r.inscriptions+" "+r.suivante);process.exit(0);},()=>process.exit(1));'
+"OR EXISTS (SELECT 1 FROM commissions_apporteur WHERE version_contrat ~ $$(^|[^0-9.])2[.]13($|[^0-9])$$)) AS suivante, "+
+"EXISTS (WITH lignes AS (SELECT facture_id, palier FROM commissions_apporteur "+
+"WHERE statut IN ($$a_qualifier$$, $$due$$, $$en_attente_vigilance$$)), "+
+"derriere AS (SELECT facture_id AS id FROM lignes UNION SELECT o.facture_id FROM lignes l JOIN commissions_apporteur o "+
+"ON starts_with(l.palier, $$complement-de:$$) AND o.id::text = substr(l.palier, length($$complement-de:$$) + 1)), "+
+"cles AS (SELECT f.id, f.devis_id FROM derriere d JOIN factures_formation f ON f.id = d.id), "+
+"membres AS (SELECT id FROM cles UNION SELECT f.id FROM cles c JOIN factures_formation f "+
+"ON f.devis_id = c.devis_id AND f.avoir_de_id IS NULL), "+
+"etats AS (SELECT COALESCE(f.devis_id, f.id) AS commande, f.statut, "+
+"p.encaisse, p.rejet, "+
+"f.montant_ht_cents + a.ht AS ht_net, "+
+"COALESCE(f.montant_ttc_cents, f.montant_ht_cents + f.montant_tva_cents) + a.ttc AS du_net "+
+"FROM membres m JOIN factures_formation f ON f.id = m.id "+
+"CROSS JOIN LATERAL (SELECT COALESCE(sum(amount_cents) FILTER (WHERE status = $$succeeded$$), 0) AS encaisse, "+
+"COALESCE(bool_or(status = $$failed$$), false) AS rejet FROM payments WHERE facture_formation_id = f.id) p "+
+"CROSS JOIN LATERAL (SELECT COALESCE(sum(montant_ht_cents), 0) AS ht, "+
+"COALESCE(sum(COALESCE(montant_ttc_cents, montant_ht_cents + montant_tva_cents)), 0) AS ttc "+
+"FROM factures_formation WHERE avoir_de_id = f.id AND statut <> $$annulee$$) a "+
+"WHERE f.statut NOT IN ($$brouillon$$, $$annulee$$)) "+
+"SELECT 1 FROM etats GROUP BY commande HAVING sum(encaisse) <= 0 "+
+"OR bool_or(ht_net > 0 AND encaisse < du_net AND (statut = $$payee$$ OR rejet))) AS encaissement, "+
+"EXISTS (SELECT 1 FROM apporteurs_reseau WHERE statut = $$signe$$ AND efface_le IS NULL "+
+"AND COALESCE(contrat_signe_cle, $$$$) = $$$$) AS sans_contrat");},{maxWait:5000,timeout:15000})
+.then(([r])=>{console.log([r.sessions,r.inscriptions,r.suivante,r.encaissement,r.sans_contrat].join(" "));process.exit(0);},()=>process.exit(1));'
 
 lire_base() {
   [ -n "$1" ] || return 0
-  docker exec "$1" node -e "$SONDE_BASE" 2>/dev/null </dev/null | grep -xE '[0-9]+ [0-9]+ (true|false)'
+  docker exec "$1" node -e "$SONDE_BASE" 2>/dev/null </dev/null | grep -xE '[0-9]+ [0-9]+( (true|false)){3}'
 }
 
 CT_SITE="$(conteneur "$SITE")"
@@ -97,11 +130,17 @@ dire "Traefik, dossier dynamique surveillé" "$(traefik_surveille)"
 dire "Traefik, points d'entrée" "$(traefik_points_entree)"
 dire "Miroir des documents, dernier passage" "$(miroir)"
 dire "Espace $ESPACE_BASE, depuis le serveur (clés de la sauvegarde quotidienne)" "$(espace_base "$CT_SITE")" inconnu
-read -r SESSIONS INSCRIPTIONS SUIVANTE <<<"$(lire_base "$CT_SITE")"
-case "$SUIVANTE" in true) SUIVANTE="au moins une" ;; false) SUIVANTE="aucune" ;; *) SUIVANTE="" ;; esac
+read -r SESSIONS INSCRIPTIONS SUIVANTE ENCAISSEMENT SANS_CONTRAT <<<"$(lire_base "$CT_SITE")"
+oui_non() { # <true|false> <mot pour true> <mot pour false> ; autre chose : pas de réponse
+  case "$1" in true) echo "$2" ;; false) echo "$3" ;; esac
+}
+SUIVANTE="$(oui_non "$SUIVANTE" "au moins une" aucune)"
 dire "Sessions de test interne" "$SESSIONS" inconnu
 dire "Inscriptions de test interne dont la session ne l'est pas" "$INSCRIPTIONS" inconnu
 dire "Contrat apporteur, version suivante déjà signée ou proposée" "$SUIVANTE" inconnu
+dire "Commission à verser dont la facture payée n'a pas ses encaissements" \
+  "$(oui_non "$ENCAISSEMENT" "au moins une" aucune)" inconnu
+dire "Apporteur signé sans fichier de contrat" "$(oui_non "$SANS_CONTRAT" "au moins un" aucun)" inconnu
 echo "$NOTE_ESPACES"
 
 [ "$ILLISIBLES" -eq 0 ]

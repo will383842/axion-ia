@@ -37,8 +37,11 @@ import {
   plafondDepuisCapGeneration,
 } from "../porte-qualite/plafond-securite";
 import { CONTENT_GEN_JOB_OPTIONS } from "../queue/job-options";
-import { relectureObligatoire, type PolitiquesRelecture } from "../quality/relecture-obligatoire";
-import { ARTICLES_MAX_JOUR_DEFAUT } from "../scheduler/anti-burst";
+import {
+  articlesMaxSousRelecture,
+  relectureObligatoire,
+  type PolitiquesRelecture,
+} from "../quality/relecture-obligatoire";
 import { lireArticlesPublies, lireContenusEnFile } from "./controle-doublon-io";
 import {
   construireFileTitres,
@@ -105,6 +108,7 @@ import {
 } from "./voie-et-plafond";
 import { budgetPermetUnArticle } from "./reprise";
 import { PLAN_COMPLET } from "./plan-complet";
+import { secteurDuSujet } from "./rubrique";
 import type { SujetPlan365 } from "./types";
 import { lirePlanEffectif } from "./jours-deplaces-io";
 
@@ -315,7 +319,7 @@ export async function lireEcranPlan2027(
       coutMaxParContenuUsd: coutMaxParContenuUsd(env),
       budgetRestant,
       relectureObligatoire: relectureBrideLePlan(politiques, publicationAutoPlan365Allumee(env)),
-      articlesMaxJourSousRelecture: ARTICLES_MAX_JOUR_DEFAUT,
+      articlesMaxJourSousRelecture: articlesMaxSousRelecture(politiques),
       voie,
       reglageChaine,
       enAttenteRelecture: enAttente,
@@ -354,7 +358,7 @@ export async function lireEcranPlan2027(
     },
     lectureSeule: {
       relectureObligatoire: relectureObligatoire(politiques),
-      articlesMaxJourSousRelecture: ARTICLES_MAX_JOUR_DEFAUT,
+      articlesMaxJourSousRelecture: articlesMaxSousRelecture(politiques),
       publicationAutoAllumee: publicationAutoPlan365Allumee(env),
       drapeauPublicationAuto: DRAPEAU_PUBLICATION_AUTO_PLAN_365,
     },
@@ -824,6 +828,7 @@ export async function genererArticleTest2027(
           primaryProvider: "openai",
           fallbackProvider: "anthropic",
           createdBy: CREE_PAR_ESSAI_PLAN_2027,
+          ...secteurDuSujet(sujet),
         },
         select: { id: true },
       });

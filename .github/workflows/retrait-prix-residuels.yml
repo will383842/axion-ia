@@ -52,7 +52,7 @@ jobs:
   copie:
     name: Essai sur une copie (R2 → Postgres éphémère)
     if: ${{ inputs.mode == 'copie' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # fournit le client PostgreSQL 16 (runbook R22)
     timeout-minutes: 60
     services:
       postgres:
@@ -84,6 +84,8 @@ jobs:
       - run: pnpm prisma:generate
       - name: Install aws-cli
         run: aws --version 2>/dev/null || (sudo apt-get update && sudo apt-get install -y awscli)
+      - name: Client PostgreSQL de la version du serveur d'essai
+        run: bash scripts/ci/installer-client-postgres.sh
       - name: Restaurer la dernière sauvegarde dans la copie
         env:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
@@ -186,6 +188,7 @@ jobs:
       - name: Setup SSH key
         env:
           VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          CLE_HOTE: ${{ vars.CLE_HOTE_SSH }}
         run: |
           set -euo pipefail
           if [ -z "${VPS_SSH_KEY:-}" ]; then echo "::error::Secret VPS_SSH_KEY manquant."; exit 1; fi
@@ -193,6 +196,9 @@ jobs:
           # tr -d '\r' : clé stockée en CRLF (envoi depuis Windows) = « error in libcrypto ».
           printf '%s\n' "$VPS_SSH_KEY" | tr -d '\r' > ~/.ssh/id_vps
           chmod 600 ~/.ssh/id_vps
+          # Clé d'hôte du serveur connue d'avance (variable de dépôt).
+          [ -n "${CLE_HOTE:-}" ] || { echo "::error::variable CLE_HOTE_SSH absente."; exit 1; }
+          printf '%s\n' "$CLE_HOTE" > ~/.ssh/known_hosts
 
       # Tunnel + exécution dans UNE seule étape (le tunnel vit autant que l'étape).
       - name: Exécuter (${{ inputs.mode }})
@@ -202,7 +208,7 @@ jobs:
         timeout-minutes: 30
         run: |
           set -euo pipefail
-          SSH="ssh -i $HOME/.ssh/id_vps -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=15"
+          SSH="ssh -i $HOME/.ssh/id_vps -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15"
 
           PGIP=$($SSH "root@${VPS_HOST}" "docker inspect ${PG_CONTAINER} -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}'")
           [ -n "$PGIP" ] || { echo "::error::IP du conteneur Postgres introuvable."; exit 1; }

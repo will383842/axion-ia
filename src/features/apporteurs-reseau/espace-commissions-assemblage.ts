@@ -41,6 +41,9 @@ export interface PresentationLue {
   statut: string;
   contactEnvoyeAt: Date | null;
   protegeeJusquAt: Date | null;
+  /** M10 : avec la fin du contrat, dit si le droit a été gardé. Absents : rien ne change. */
+  confirmeeAt?: Date | null;
+  apporteur?: { resilieAt: Date | null } | null;
 }
 
 export interface ReservationLue {
@@ -115,6 +118,8 @@ export interface CommissionVue {
   prime?: true;
   /** Vrai : la prime attend aussi l'attestation de vigilance et le justificatif d'immatriculation. */
   piecesAttendues?: true;
+  /** Prime « facture à envoyer » : la personne peut aussi donner son accord, sans écrire de facture. */
+  accordPossible?: true;
 }
 
 export interface EntrepriseVue {
@@ -130,6 +135,8 @@ export interface EntrepriseVue {
   /** Jours de Paris restant pour un rendez-vous (0 = dernier jour) ; `null` hors « Réservée ». */
   joursRestants: number | null;
   rendezVousPris?: true;
+  /** Contrat terminé : le droit acquis avant la fin est gardé, il n'a pas « expiré ». */
+  droitGarde?: true;
   valideeLe: Date | null;
   commissions: CommissionVue[];
 }
@@ -464,6 +471,10 @@ export function assemblerEspaceCommissions(e: {
   facturesAControler?: ReadonlySet<string>;
   /** Lignes de prime dont la dernière facture reçue a été refusée : le code du motif. */
   facturesRefusees?: ReadonlyMap<string, string>;
+  /** Lignes dont la prime attend un accord que la personne peut donner tout de suite. */
+  accordsPossibles?: ReadonlySet<string>;
+  /** Accord de facturation allumé : une prime due se montre aussi pendant l'heure où sa facture se prépare. */
+  primesEnPreparation?: boolean;
   /**
    * Présentations dont l'appel d'origine est en examen ou non retenu (`etatExamenPresentations`). Absent ou vide :
    * résultat strictement identique à avant. Jamais affiché : seul le virement à venir en tient compte.
@@ -549,6 +560,7 @@ export function assemblerEspaceCommissions(e: {
             nature: "Prime exceptionnelle",
             prime: true,
             ...(c.statut === "en_attente_vigilance" ? { piecesAttendues: true as const } : {}),
+            ...(e.accordsPossibles?.has(c.id) ? { accordPossible: true as const } : {}),
             ...(e.facturesRefusees?.has(c.id) && !e.facturesAControler?.has(c.id)
               ? { factureRefusee: { motif: e.facturesRefusees.get(c.id)! } }
               : {}),
@@ -558,7 +570,8 @@ export function assemblerEspaceCommissions(e: {
       else if (
         c.autofactureNumero === null &&
         (c.statut === "en_attente_vigilance" ||
-          (c.statut === "due" && c.autofactureAttenteMotif !== null))
+          (c.statut === "due" &&
+            (c.autofactureAttenteMotif !== null || e.primesEnPreparation === true)))
       )
         hors.push(
           suivie(c, {
@@ -693,6 +706,15 @@ export function assemblerEspaceCommissions(e: {
         ? etatAvantReponse(etat.etat, p.contactEnvoyeAt, pris)
         : etat.etat;
     const jusquAu = pris && suspendue ? null : etat.jusquAu;
+    // La résiliation coupe la protection d'une entreprise confirmée à la date d'effet : son droit reste.
+    const finContrat = p.apporteur?.resilieAt ?? null;
+    const droitGarde =
+      !r &&
+      p.statut === "terminee" &&
+      !!p.confirmeeAt &&
+      !!finContrat &&
+      !!p.protegeeJusquAt &&
+      p.protegeeJusquAt.getTime() >= finContrat.getTime();
     entreprises.push({
       cle: `e${i}`,
       denomination: p.denomination,
@@ -705,6 +727,7 @@ export function assemblerEspaceCommissions(e: {
       // Même calcul que « Vos déclarations » (jours de Paris, côté serveur).
       joursRestants: r && !pris ? (etat.joursRestants ?? null) : null,
       ...(pris ? { rendezVousPris: true as const } : {}),
+      ...(droitGarde ? { droitGarde: true as const } : {}),
       valideeLe: r?.valideeAt ?? null,
       commissions: parPresentation.get(p.id) ?? [],
     });

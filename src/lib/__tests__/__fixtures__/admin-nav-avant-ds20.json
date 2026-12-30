@@ -76,6 +76,13 @@
       "epingle": true
     },
     {
+      "href": "/fr/p/contacts/emails-non-ranges",
+      "label": "E-mails non rangés",
+      "icon": "MailWarning",
+      "group": "contacts",
+      "navLevel": 0
+    },
+    {
       "href": "/fr/p/contacts/messages",
       "label": "Tous les messages",
       "icon": "Mail",
@@ -1046,13 +1053,6 @@
       "href": "/fr/p/imprimes/flyers-2027",
       "label": "Flyers 2027",
       "icon": "Images",
-      "group": "imprimes",
-      "navLevel": 2
-    },
-    {
-      "href": "/fr/p/imprimes/devenir-apporteur",
-      "label": "Devenir apporteur d'affaires · 13 pages",
-      "icon": "Handshake",
       "group": "imprimes",
       "navLevel": 2
     },
@@ -1234,6 +1234,13 @@
       "epingle": true
     },
     {
+      "href": "/fr/p/contacts/emails-non-ranges",
+      "label": "E-mails non rangés",
+      "icon": "MailWarning",
+      "group": "contacts",
+      "navLevel": 0
+    },
+    {
       "href": "/fr/p/contacts/messages",
       "label": "Tous les messages",
       "icon": "Mail",
@@ -2204,13 +2211,6 @@
       "href": "/fr/p/imprimes/flyers-2027",
       "label": "Flyers 2027",
       "icon": "Images",
-      "group": "imprimes",
-      "navLevel": 2
-    },
-    {
-      "href": "/fr/p/imprimes/devenir-apporteur",
-      "label": "Devenir apporteur d'affaires · 13 pages",
-      "icon": "Handshake",
       "group": "imprimes",
       "navLevel": 2
     },

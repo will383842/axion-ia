@@ -73,6 +73,11 @@ COPY --from=builder --chown=worker:nodejs /app/prisma ./prisma
 COPY --from=builder --chown=worker:nodejs /app/package.json ./
 COPY --from=builder --chown=worker:nodejs /app/tsconfig.json ./
 
+# Rotation de la clé PII (runbook R30) : ces SEULS scripts de `scripts/`. Ils n'importent qu'eux-mêmes, `src/`, le
+# client Prisma généré et Node ; ils se lancent à la main (`docker exec`), jamais par le worker.
+COPY --from=builder --chown=worker:nodejs /app/scripts/securite/rotation-cle-pii.ts ./scripts/securite/rotation-cle-pii.ts
+COPY --from=builder --chown=worker:nodejs /app/scripts/securite/rotation-cle-json.ts ./scripts/securite/rotation-cle-json.ts
+
 # 🔴 POLICES DE MARQUE — le worker GÉNÈRE DES PDF, il lui faut les .ttf.
 #
 # Constaté en production le 04/08/2026. `registerQualiopiPdfFonts()` résout les
@@ -89,6 +94,10 @@ COPY --from=builder --chown=worker:nodejs /app/tsconfig.json ./
 # ⚠️ `public/fonts` et non `public` entier : le worker ne sert aucun asset HTTP,
 # et copier tout `public` alourdirait l'image de tous les visuels du site.
 COPY --from=builder --chown=worker:nodejs /app/public/fonts ./public/fonts
+# Logos des PDF charte v2 (`charte/v2/logo.ts`) : sans eux, les factures émises par le worker sortent
+# sans logo, sans erreur. Verrouillé par `charte/v2/logo-worker.spec.ts`.
+COPY --from=builder --chown=worker:nodejs /app/public/logo-axion-ia-rectangle-clair.png ./public/
+COPY --from=builder --chown=worker:nodejs /app/public/logo-axion-ia-rectangle-sombre.png ./public/
 
 # Banque d'images : même racine que l'app (getStorageBasePath), sur le volume nommé commun.
 # Les deux conteneurs tournent en uid 1001 ; le worker y écrit les variants et lit/supprime

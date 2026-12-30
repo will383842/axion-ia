@@ -11,6 +11,7 @@ import { montantEnLettres } from "@/features/apporteurs-reseau/challenge-regles"
 export interface CartePrime {
   id: string;
   nom: string;
+  precision?: string | null;
   aValider: boolean;
   /** Part à valider de la prime elle-même ; `null` : montant inconnu. */
   aValiderCents: number | null;
@@ -24,6 +25,8 @@ export interface CartePrime {
   etat: React.ReactNode;
   enLot: React.ReactNode;
   gestes: React.ReactNode;
+  /** Ce qui partirait aujourd'hui, quand c'est moins que le montant affiché. */
+  verifiable?: string | null;
   ouvert: boolean;
 }
 
@@ -40,6 +43,9 @@ function UneCarte({ c }: { c: CartePrime }) {
           <Avatar nom={c.nom} taille={48} />
           <h3 className="flex-1 text-[18px] leading-tight font-bold [overflow-wrap:anywhere]">
             {c.nom}
+            {c.precision ? (
+              <span className="doux block text-[16px] font-normal">{c.precision}</span>
+            ) : null}
           </h3>
         </div>
         <div className="flex flex-wrap items-end justify-between gap-2">
@@ -58,6 +64,7 @@ function UneCarte({ c }: { c: CartePrime }) {
           {c.niveau === null ? "" : `Niveau ${c.niveau}. `}Seuil atteint le {c.atteintLe}
           {c.corrige ? ". Montant corrigé à la main" : ""}.
         </p>
+        {c.verifiable ? <p className="font-semibold">{c.verifiable}</p> : null}
         {c.complementCents === null ? null : (
           <p className="font-semibold">
             Complément à valider : {montantEnLettres(c.complementCents)} HT

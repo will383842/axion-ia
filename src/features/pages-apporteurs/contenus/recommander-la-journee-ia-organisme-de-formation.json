@@ -1,14 +1,14 @@
 {
   "slug": "recommander-la-journee-ia-organisme-de-formation",
-  "titre": "Apporteur d'affaires : La Journée IA et la formation",
-  "description": "Preuves de session, conventions, planning des formateurs : des exemples types pour présenter La Journée IA au dirigeant d'un centre de formation.",
-  "h1": "Présenter La Journée IA à un organisme de formation",
+  "titre": "Apporteur d'affaires : présenter un centre de formation",
+  "description": "Vous connaissez le dirigeant d'un centre de formation, d'un CFA ou d'une auto-école ? Quoi lui demander et comment le présenter à Axion-IA.com.",
+  "h1": "Comment présenter La Journée IA à un organisme de formation ?",
   "h1Accent": "organisme de formation",
   "accroche": "Ils apprennent aux autres. Donnez-leur l'envie d'apprendre encore.",
-  "reponse": "Parlez au dirigeant des heures passées à réunir des preuves ou à remplacer un formateur. Puis demandez s'il veut être présenté à Axion-IA.com.",
+  "reponse": "L'apporteur d'affaires parle au dirigeant du centre des preuves à réunir après une session ou d'un formateur à remplacer. Si le sujet l'intéresse, il le présente, avec son accord, à Axion-IA.com.",
   "chapo": "Un centre de formation est aussi une entreprise, avec ses dossiers, son planning et ses inscriptions. C'est de cela qu'il est question ici.",
-  "fil": "Auprès d'un organisme de formation",
-  "misAJour": "2026-12-29",
+  "fil": "La Journée IA en organisme de formation",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "cabinet",
     "mots": ["Sessions", "Dossiers", "Formateurs"],
@@ -109,8 +109,8 @@
     },
     {
       "id": "apport",
-      "intertitre": "Que découvre-t-il pendant La Journée IA ?",
-      "accent": "découvre",
+      "intertitre": "Comment se passe La Journée IA dans un centre de formation ?",
+      "accent": "dans un centre de formation",
       "fond": "peche",
       "bloc": {
         "type": "offre",
@@ -125,7 +125,7 @@
           }
         ],
         "paragraphes": [
-          "La journée a lieu chez lui : audit le matin, équipe formée l'après-midi.",
+          "Le matin, l'audit porte sur le travail du centre : dossiers, planning, inscriptions. L'après-midi, son équipe est formée, sur place.",
           "Axion-IA.com présente l'offre, son prix public et la suite. Vous gardez la relation."
         ]
       }
@@ -216,8 +216,8 @@
     },
     {
       "id": "structures",
-      "intertitre": "Quels organismes avez-vous rencontrés ?",
-      "accent": "organismes",
+      "intertitre": "Quels organismes de formation connaissez-vous ?",
+      "accent": "connaissez-vous",
       "fond": "ivoire",
       "bloc": {
         "type": "exemples",
@@ -235,7 +235,7 @@
         ],
         "exemples": [
           {
-            "titre": "Un centre de formation d'apprentis",
+            "titre": "Un CFA et ses employeurs partenaires",
             "texte": "Une trentaine de salariés, des conventions avec des employeurs et des preuves à tenir prêtes.",
             "taille": "pme",
             "dessin": "reunion"
@@ -281,8 +281,7 @@
     },
     {
       "id": "commission",
-      "intertitre": "Que touchez-vous si le centre achète ?",
-      "accent": "centre",
+      "intertitre": "Que touchez-vous quand un organisme de formation achète ?",
       "fond": "peche",
       "bloc": {
         "type": "formule",
@@ -367,6 +366,10 @@
       "slug": "recommander-la-journee-ia-association"
     },
     {
+      "type": "page",
+      "slug": "message-pour-presenter-un-dirigeant"
+    },
+    {
       "type": "site",
       "href": "/fr/journee-ia",
       "libelle": "La page de La Journée IA"
@@ -393,7 +396,7 @@
     "intertitre": "Quel organisme de formation aller voir ?",
     "accent": "aller voir",
     "connaissances": "En rendant votre badge de formateur, vous trouvez la responsable occupée à chercher un remplaçant. Laissez un flyer sur son bureau et proposez un déjeuner.",
-    "visites": "Beaucoup d'organismes partagent les mêmes immeubles de bureaux. Montrez le flyer de l'audit IA : il parle d'organisation interne, pas de leurs programmes."
+    "visites": "Beaucoup d'organismes partagent les mêmes immeubles de bureaux. Montrez le flyer Automatisations : il parle de leur travail administratif, pas de leurs programmes."
   },
   "questionsIntertitre": "Que demander avant de présenter un centre ?",
   "questions": [
@@ -423,7 +426,7 @@
     },
     {
       "question": "Un formateur indépendant peut-il recommander un centre pour lequel il intervient ?",
-      "reponse": "Oui, avec l'accord de la direction et si votre contrat avec ce centre le permet. Signalez cette relation à Axion-IA.com au moment de la déclaration.",
+      "reponse": "Oui, un formateur indépendant peut présenter un centre où il intervient, avec l'accord de la direction et si son contrat le permet. Il signale cette relation à Axion-IA.com en déclarant le centre.",
       "sources": [
         {
           "type": "plan12A",
@@ -433,7 +436,7 @@
     },
     {
       "question": "Faut-il connaître les financements de la formation pour présenter un organisme ?",
-      "reponse": "Non. Vous signalez une direction intéressée : Axion-IA.com explique la journée et répond à ses questions. Laissez les dispositifs de financement hors de votre message.",
+      "reponse": "Non, l'apporteur d'affaires signale une direction intéressée, et Axion-IA.com lui explique La Journée IA. Laissez les dispositifs de financement de la formation hors de votre message.",
       "sources": [
         {
           "type": "plan12A",
@@ -443,7 +446,7 @@
     },
     {
       "question": "Qui contacter dans un centre de formation : la direction ou le service pédagogique ?",
-      "reponse": "La direction, qui décide de la dépense. Un responsable pédagogique peut vous orienter et décrire les difficultés du planning, avant que vous ne demandiez l'accord du directeur.",
+      "reponse": "Contactez la direction du centre de formation, qui décide de la dépense. Un responsable pédagogique peut vous orienter et décrire les difficultés du planning, avant que vous ne demandiez l'accord du directeur.",
       "sources": [
         {
           "type": "plan12A",
@@ -453,7 +456,7 @@
     },
     {
       "question": "La Journée IA peut-elle concerner le service administratif d'un CFA ?",
-      "reponse": "Oui : conventions, dossiers et preuves de présence sont des tâches répétées que l'audit du matin peut examiner avec l'équipe, sur place.",
+      "reponse": "Oui : dans un CFA, conventions, dossiers et preuves de présence sont des tâches répétées. L'audit de La Journée IA peut les examiner le matin, sur place, avec l'équipe administrative.",
       "sources": [
         {
           "type": "plan12A",
@@ -463,7 +466,7 @@
     },
     {
       "question": "Combien de temps un centre de formation déclaré vous reste-t-il réservé ?",
-      "reponse": "Il vous est réservé 60 jours après votre déclaration, puis attribué 6 mois dès qu'il réserve un rendez-vous dans ce délai.",
+      "reponse": "Un centre de formation déclaré à Axion-IA.com vous est réservé 60 jours. S'il réserve un rendez-vous dans ce délai, il vous est attribué 6 mois.",
       "sources": [
         {
           "type": "site",

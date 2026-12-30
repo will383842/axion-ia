@@ -1,13 +1,13 @@
 {
   "slug": "recommander-la-journee-ia-vente-en-ligne",
-  "titre": "Apporteur d'affaires : La Journée IA et la vente en ligne",
-  "description": "Ressaisies après commande, retours, colis abîmés, avis d'acheteurs : de quoi aborder qui dirige une boutique en ligne ou une marque en vente directe.",
-  "h1": "Présenter La Journée IA à un vendeur en ligne",
-  "h1Accent": "ligne",
+  "titre": "Apporteur d'affaires en e-commerce : présenter un marchand",
+  "description": "Ressaisies après commande, retours, colis abîmés, avis d'acheteurs : quoi demander au dirigeant d'une boutique en ligne avant de le présenter.",
+  "h1": "Comment présenter La Journée IA à un vendeur en ligne ?",
+  "h1Accent": "vendeur en ligne",
   "accroche": "Les colis s'empilent, les idées aussi. Tendez-leur la main.",
-  "reponse": "Demandez ce qui se passe après le clic de l'acheteur : saisies, colis, retours, relevés des plateformes. Si le dirigeant y perd du temps, proposez de l'introduire auprès d'Axion-IA.com.",
-  "fil": "Auprès d'un vendeur en ligne",
-  "misAJour": "2026-12-29",
+  "reponse": "Demandez au e-commerçant ce qui se passe après le clic de l'acheteur : saisies, colis, retours, relevés des plateformes. S'il veut avancer, l'apporteur d'affaires le présente, avec son accord, à Axion-IA.com.",
+  "fil": "La Journée IA chez un vendeur en ligne",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "plateforme",
     "mots": ["Commande", "Colis", "Retour"],
@@ -134,7 +134,7 @@
           },
           {
             "titre": "Le code d'activité",
-            "texte": "La vente à distance sur catalogue spécialisé porte le code 47.91B ; un fabricant peut être classé ailleurs.",
+            "texte": "Dans la nomenclature de 2008, la vente à distance sur catalogue spécialisé porte le code 47.91B ; un fabricant peut être classé ailleurs.",
             "dessin": "fiche"
           }
         ]
@@ -184,8 +184,8 @@
     },
     {
       "id": "phrase",
-      "intertitre": "Comment résumer votre proposition ?",
-      "accent": "proposition",
+      "intertitre": "Que dire à un e-commerçant, et que taire ?",
+      "accent": "que taire",
       "fond": "sable",
       "bloc": {
         "type": "coches",
@@ -202,10 +202,10 @@
           }
         ],
         "points": [
-          "« Des gens peuvent venir regarder comment vos commandes circulent, puis former votre équipe. »",
-          "« Vos retours vont baisser, c'est sûr. »",
-          "« Ça marche avec votre logiciel de boutique. »",
-          "« La journée tient dans votre budget publicité. »"
+          "À dire : « Des gens peuvent venir regarder comment vos commandes circulent, puis former votre équipe. »",
+          "À taire : « Vos retours vont baisser, c'est sûr. »",
+          "À taire : « Ça marche avec votre logiciel de boutique. »",
+          "À taire : « La journée tient dans votre budget publicité. »"
         ],
         "croixDes": 1
       }
@@ -305,6 +305,10 @@
       "slug": "secteurs-apporteur-d-affaires"
     },
     {
+      "type": "page",
+      "slug": "agence-web-freelance-apporteur-d-affaires"
+    },
+    {
       "type": "site",
       "href": "/fr/journee-ia",
       "libelle": "La page de La Journée IA"
@@ -347,7 +351,7 @@
     },
     {
       "question": "Une agence marketing peut-elle devenir apporteur d'affaires pour ses clients boutiques en ligne ?",
-      "reponse": "Oui : aucune exclusivité n'est demandée. Obtenez l'accord du client, signalez votre relation d'affaires à Axion-IA.com et gardez votre prestation à part.",
+      "reponse": "Oui, une agence marketing peut présenter ses clients marchands sans exclusivité. Elle obtient leur accord, signale la relation d'affaires à Axion-IA.com et garde sa prestation à part.",
       "sources": [
         {
           "type": "plan12A",
@@ -375,7 +379,7 @@
     },
     {
       "question": "La Journée IA s'adresse-t-elle à une petite marque qui vend sur internet ?",
-      "reponse": "Oui, elle convient à une marque avec une équipe comme à une structure plus petite : la journée se tient dans ses locaux, avec les personnes concernées.",
+      "reponse": "Oui, La Journée IA convient à une petite marque comme à une équipe plus grande : elle se tient dans ses locaux, avec les personnes concernées.",
       "sources": [
         {
           "type": "plan12A",
@@ -385,7 +389,7 @@
     },
     {
       "question": "Faut-il être développeur web pour recommander La Journée IA à un marchand ?",
-      "reponse": "Non. Vous n'installez rien et ne réparez rien : vous signalez un dirigeant qui accepte d'être contacté, et Axion-IA.com traite l'offre.",
+      "reponse": "Non, l'apporteur d'affaires n'installe rien et ne répare rien. Il signale un marchand en ligne qui accepte d'être contacté, et Axion-IA.com explique La Journée IA.",
       "sources": [
         {
           "type": "plan12A",
@@ -395,7 +399,7 @@
     },
     {
       "question": "Un préparateur de commandes indépendant peut-il présenter ses clients en ligne ?",
-      "reponse": "Oui, avec un SIREN actif et l'accord du client. Déclarez l'entreprise depuis votre espace : elle vous est alors réservée 60 jours.",
+      "reponse": "Oui, un préparateur de commandes indépendant peut présenter un client marchand, avec son accord et un SIREN actif. Déclarée depuis son espace apporteur, l'entreprise lui est réservée 60 jours.",
       "sources": [
         {
           "type": "plan12A",

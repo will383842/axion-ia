@@ -78,23 +78,24 @@ export const TEXTES_COMMISSIONS_V10 = {
   onglets: {
     avenirEtVerse: "À venir et versé",
     activite: "Mon activité",
+    challenge: "Challenge",
     factures: "Factures et relevés",
     grille: "Grille",
   },
   prochainVersement: "Prochain versement",
-  autreVersement: "Virement à venir",
+  autreVersement: "Versement à venir",
   detailVersement: "TVA et règle de versement",
-  hors: "hors taxes",
+  hors: "HT",
   avenirTitre: "À venir",
   verseTitre: "Versé",
   sansVersementTitre: "Sans versement",
   sansCommissionTitre: "Entreprises sans commission pour l'instant",
   autresEntreprisesTitre: "Autres entreprises présentées",
   listeCoupee:
-    "Votre liste est longue : vos commissions les plus anciennes et vos prochains virements ne sont pas affichés ici. Écrivez-nous pour les obtenir.",
+    "Votre liste est longue : vos commissions les plus anciennes et vos prochains versements ne sont pas affichés ici. Écrivez-nous pour les obtenir.",
   /** Une prime n'a pas d'encaissement client : sa date vient du règlement. */
   virementPrime:
-    "Ce virement contient une prime : sa date est fixée par le règlement du challenge.",
+    "Ce versement contient une prime : sa date est fixée par le règlement du challenge.",
   pourquoi: "Pourquoi ce montant ?",
   pastille: {
     versee: "Versée",

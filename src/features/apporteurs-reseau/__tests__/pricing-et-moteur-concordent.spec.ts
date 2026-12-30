@@ -6,6 +6,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  COMMISSION_JOURNEE_IA_EUR,
   FORMATION_PRICE_MATRIX,
   getCommissionById,
   INTERVENTION_TIERS,
@@ -18,6 +19,7 @@ import { resoudreCommission } from "@/server/partners/commission";
 import {
   calculerCommission,
   FORFAIT_CONFERENCE_CENTS,
+  FORFAIT_JOURNEE_IA_CENTS,
   PALIERS_FORMATION,
   TAUX_BPS,
 } from "../regles";
@@ -44,6 +46,10 @@ describe("pricing.ts ↔ moteur de calcul (regles.ts)", () => {
       );
       expect(getCommissionById(COMMISSION_PAR_DUREE[duree!]!).flatEur).toBe(p.forfaitCents / 100);
     }
+  });
+
+  it("la Journée IA : le montant des pages publiques est celui du calcul", () => {
+    expect(COMMISSION_JOURNEE_IA_EUR).toBe(FORFAIT_JOURNEE_IA_CENTS / 100);
   });
 
   it("la conférence", () => {

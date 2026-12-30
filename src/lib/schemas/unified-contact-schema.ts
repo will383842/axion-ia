@@ -201,8 +201,8 @@ export function unifiedTypeLabel(type: UnifiedContactType, locale: "fr" | "en"):
 export function unifiedTypeHint(type: UnifiedContactType, locale: "fr" | "en"): string {
   const hints: Record<UnifiedContactType, { fr: string; en: string }> = {
     journee_ia: {
-      fr: "Une journée avec votre équipe pour passer à l'IA",
-      en: "One day with your team to get started with AI",
+      fr: "Une journée d'audit et de formation avec votre équipe",
+      en: "A day of audit and training with your team",
     },
     audit: {
       fr: "Diagnostic 360°, opportunités IA dans votre métier",

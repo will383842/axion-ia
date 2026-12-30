@@ -1,14 +1,14 @@
 {
   "slug": "prescripteur-definition",
-  "titre": "Prescripteur ou apporteur d'affaires : la définition",
-  "description": "Ce que désigne le mot prescripteur dans le langage courant, ce qui change avec un contrat et une commission, et comment passer de l'un à l'autre.",
-  "h1": "Prescripteur : définition, et comment le devenir ?",
+  "titre": "Prescripteur : définition et différence avec l'apporteur",
+  "description": "Ce que désigne le mot prescripteur, ce qu'un contrat et une commission y changent, et comment un prescripteur devient apporteur d'affaires.",
+  "h1": "Prescripteur : définition et différence avec un apporteur d'affaires",
   "h1Accent": "Prescripteur",
   "accroche": "On suit volontiers vos conseils. C'est un vrai talent.",
-  "reponse": "Un prescripteur est une personne dont l'avis pèse dans la décision de quelqu'un d'autre. Elle devient apporteur d'affaires le jour où un contrat écrit prévoit une commission pour sa présentation.",
+  "reponse": "Un prescripteur est une personne dont l'avis oriente la décision d'une autre : un conseil, un confrère, un fournisseur. Il devient apporteur d'affaires quand un contrat écrit prévoit une commission pour les entreprises qu'il présente.",
   "chapo": "Le mot est large : on conseille souvent sans avoir rien signé. Voici la frontière.",
   "fil": "Prescripteur",
-  "misAJour": "2026-12-29",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "relais",
     "mots": ["Un avis écouté", "Un contrat en plus"],
@@ -69,8 +69,46 @@
       }
     },
     {
+      "id": "cote-a-cote",
+      "intertitre": "Prescripteur ou apporteur : qu'est-ce qui change, point par point ?",
+      "accent": "point par point",
+      "fond": "sable",
+      "bloc": {
+        "type": "tableau",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          }
+        ],
+        "entetes": ["Sujet", "Prescripteur, au sens courant", "Apporteur chez Axion-IA.com"],
+        "lignes": [
+          [
+            "Son geste",
+            "Il donne un avis quand on le lui demande",
+            "Il déclare une entreprise, avec l'accord du dirigeant"
+          ],
+          ["L'écrit", "Souvent aucun", "Un contrat signé avant la première déclaration"],
+          [
+            "L'argent",
+            "Rien de prévu, sauf accord particulier",
+            "Une commission quand le client a payé toute sa facture"
+          ],
+          [
+            "La suite",
+            "Il n'en a pas toujours de nouvelles",
+            "Il la suit dans son espace personnel"
+          ]
+        ]
+      }
+    },
+    {
       "id": "paiement",
-      "intertitre": "Un prescripteur est-il payé ?",
+      "intertitre": "Que faut-il pour qu'un prescripteur soit payé ?",
       "accent": "payé",
       "fond": "peche",
       "bloc": {
@@ -105,8 +143,8 @@
     },
     {
       "id": "devenir",
-      "intertitre": "Comment le devenir ?",
-      "accent": "devenir",
+      "intertitre": "Comment un prescripteur devient-il apporteur d'affaires ?",
+      "accent": "apporteur d'affaires",
       "fond": "ivoire",
       "bloc": {
         "type": "frise",
@@ -324,8 +362,8 @@
       ]
     },
     {
-      "question": "Comment passer de prescripteur à apporteur d'affaires ?",
-      "reponse": "Lisez le contrat, signez-le avec un SIREN actif, puis déclarez l'établissement que vous recommandez. Axion-IA.com s'occupe ensuite du rendez-vous et du devis.",
+      "question": "Quels sont des exemples de prescripteurs en entreprise ?",
+      "reponse": "L'informaticien qui cite un logiciel, le fournisseur qui recommande un confrère, l'adhérent d'une fédération qui conseille un prestataire : chacun oriente un choix sans vendre lui-même.",
       "sources": [
         {
           "type": "plan12A",

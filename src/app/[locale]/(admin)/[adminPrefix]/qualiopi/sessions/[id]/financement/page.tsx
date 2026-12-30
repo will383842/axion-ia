@@ -12,6 +12,10 @@
  * Server Component. Force-dynamic. Robots noindex.
  */
 
+import {
+  FichiersAControler,
+  lireAccordsMarques,
+} from "@/components/admin/securite/FichiersAControler";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -208,6 +212,10 @@ export default async function FinancementSessionPage({ params }: PageProps) {
           : Promise.resolve(null),
       ])
     : [null, null, null, null];
+  // Accord reçu pendant une panne d'antivirus : la marque se voit sur le dossier.
+  const accordMarque = regimePaiement.dossierId
+    ? await lireAccordsMarques(regimePaiement.dossierId)
+    : [];
   // Ne garder que les entrées en échec pour l'affichage des alertes.
   const alertes = financementValidations
     .filter((e) => e.result.ok === false)
@@ -453,6 +461,7 @@ export default async function FinancementSessionPage({ params }: PageProps) {
           <h2 className={sectionHeadCls}>Dépôt de la demande de prise en charge</h2>
           <BandeauEtatFonds bandeau={pretADeposer.bandeau} />
           <NotesDossierFinancement notes={dossierDepot?.notes} />
+          <FichiersAControler fichiers={accordMarque} />
           <DepotOpcoPanel
             sessionId={id}
             dossierId={regimePaiement.dossierId}

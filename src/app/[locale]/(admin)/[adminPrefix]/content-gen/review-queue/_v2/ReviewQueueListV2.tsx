@@ -6,6 +6,7 @@
 // utilitaires admin.css (legit — pas de composant filtre dédié).
 
 import Link from "next/link";
+import { cleFiche, lienFiche } from "@/features/console-contenus/liens";
 import {
   MESSAGE_MOTIF_FORCAGE,
   MOTIF_FORCAGE_MAX,
@@ -130,7 +131,15 @@ export async function ReviewQueueListV2({
         const motif = r.status === "pending" ? motifRetenuePorte(r.reviewNotes) : null;
         return (
           <>
-            <Link href={`${base}/${r.id}`} className="admin-link">
+            {/* À relire : la fiche (rendu du site) d'abord ; « Détail » garde toutes les actions. */}
+            <Link
+              href={
+                r.status === "pending"
+                  ? lienFiche(adminPrefix, cleFiche("j", r.jobId))
+                  : `${base}/${r.id}`
+              }
+              className="admin-link"
+            >
               {r.jobTitle ?? "Titre indisponible"}
             </Link>
             {motif ? (
@@ -270,7 +279,11 @@ export async function ReviewQueueListV2({
                       </SubmitButton>
                     </FormulaireAvecRefus>
                   )}{" "}
-                  <FormulaireAvecRefus action={reject} className="inline">
+                  <FormulaireAvecRefus
+                    action={reject}
+                    className="inline"
+                    confirmation="Rejeter cet article ? Il ne sera pas publié."
+                  >
                     <input type="hidden" name="id" value={r.id} />
                     <input type="hidden" name="notes" value="Rejet rapide via liste" />
                     <SubmitButton

@@ -5,10 +5,10 @@
   "h1": "Comment fonctionne l'apport d'affaires, étape par étape ?",
   "h1Accent": "fonctionne",
   "accroche": "Vous faites le premier pas. Notre équipe fait le chemin.",
-  "reponse": "Vous déclarez une structure avec l'accord de votre interlocuteur, Axion-IA.com conduit ensuite le rendez-vous, le devis et la facture. Votre commission suit le règlement complet de la commande.",
-  "fil": "Le déroulé de l'apport",
+  "reponse": "Un apporteur d'affaires déclare une entreprise avec l'accord de son dirigeant, puis Axion-IA.com conduit le rendez-vous, le devis et la facture. Sa commission est due quand la commande est réglée en entier.",
+  "fil": "Comment fonctionne l'apport d'affaires",
   "publieLe": "2026-12-27",
-  "misAJour": "2026-12-29",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "trajet",
     "mots": ["Déclaration", "Rendez-vous", "Signature", "Règlement"],
@@ -162,8 +162,7 @@
     },
     {
       "id": "moment",
-      "intertitre": "À la signature ou au paiement ?",
-      "accent": "paiement",
+      "intertitre": "Que se passe-t-il le jour de la signature ?",
       "fond": "mocha",
       "bloc": {
         "type": "paragraphes",
@@ -179,8 +178,70 @@
           }
         ],
         "paragraphes": [
-          "La signature sert à calculer votre part, une seule fois. Le paiement de la facture entière la rend due.",
+          "Ce jour-là, votre part se calcule, une seule fois, sur le montant hors taxes du devis. Elle devient due plus tard, avec le paiement de la facture entière.",
           "Le virement part ensuite, dans le délai écrit dans votre contrat."
+        ]
+      }
+    },
+    {
+      "id": "paye",
+      "intertitre": "Quand un apporteur d'affaires est-il payé ?",
+      "accent": "payé",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Elle est acquise et due dès que la Société a encaissé l'intégralité"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Aucune part de commission n'est due au titre d'un paiement partiel"
+          }
+        ],
+        "paragraphes": [
+          "Tout dépend du contrat signé : le paiement peut y être attaché au premier contact, à la signature de la commande ou à son encaissement. Lisez ce point avant tout autre.",
+          "Chez Axion-IA.com, c'est l'encaissement : la commission est due quand le client a réglé la totalité du prix, et un paiement partiel n'ouvre encore rien."
+        ],
+        "dessin": "accord"
+      }
+    },
+    {
+      "id": "devenir",
+      "intertitre": "Comment devenir apporteur d'affaires en France ?",
+      "accent": "devenir",
+      "fond": "sable",
+      "chapo": "Chez Axion-IA.com : déclarez une activité, obtenez un numéro SIREN actif, lisez puis signez le contrat, et présentez des entreprises avec leur accord. La facture de votre commission est ensuite préparée pour vous, sous mandat.",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Mandat donné à la Société aux fins d'autofacturation"
+          }
+        ],
+        "points": [
+          "Choisir votre statut auprès d'un organisme officiel",
+          "Immatriculer l'activité et recevoir le numéro",
+          "Lire le contrat en entier, puis le signer",
+          "Donner vos coordonnées bancaires et votre régime de TVA"
         ]
       }
     },
@@ -296,6 +357,33 @@
           "La porte d'entrée est La Journée IA. Vous donnez envie de la découvrir, notre équipe l'explique et répond aux questions."
         ]
       }
+    },
+    {
+      "id": "officiel",
+      "intertitre": "Où se renseigner sur les deux démarches du parcours ?",
+      "accent": "démarches",
+      "fond": "sable",
+      "bloc": {
+        "type": "sites-officiels",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "sites": [
+          {
+            "nom": "Obtenir son SIREN",
+            "adresse": "https://entreprendre.service-public.gouv.fr/vosdroits/F32135",
+            "texte": "Le numéro demandé avant la signature, présenté par l'administration."
+          },
+          {
+            "nom": "Lire une facture",
+            "adresse": "https://entreprendre.service-public.gouv.fr/vosdroits/F31808",
+            "texte": "Les mentions attendues, y compris quand la facture est préparée pour vous."
+          }
+        ]
+      }
     }
   ],
   "vitrine": {
@@ -314,8 +402,8 @@
   "questionsIntertitre": "Que vérifie-t-on avant sa première déclaration ?",
   "questions": [
     {
-      "question": "Comment devenir apporteur d'affaires et déclarer sa première entreprise ?",
-      "reponse": "Prenez rendez-vous, signez le contrat avec un SIREN actif, puis remplissez le formulaire de votre lien personnel avec l'accord de la personne rencontrée.",
+      "question": "Comment déclarer sa première entreprise chez Axion-IA.com ?",
+      "reponse": "Une fois le contrat signé, remplissez le formulaire de votre lien personnel, avec l'accord de la personne rencontrée. La réservation de l'entreprise à votre nom commence à cette déclaration.",
       "sources": [
         {
           "type": "plan12A",
@@ -346,7 +434,7 @@
     },
     {
       "question": "Combien de temps dure la réservation d'une entreprise déclarée ?",
-      "reponse": "60 jours, comptés depuis votre déclaration. Le rendez-vous pris par l'entreprise pendant cette période prolonge vos droits de 6 mois.",
+      "reponse": "Axion-IA.com la réserve à l'apporteur 60 jours à compter de sa déclaration. Un rendez-vous pris par l'entreprise pendant cette période ouvre une attribution de 6 mois.",
       "sources": [
         {
           "type": "plan12A",
@@ -356,7 +444,7 @@
     },
     {
       "question": "Que se passe-t-il si le rendez-vous a lieu après les soixante jours ?",
-      "reponse": "Rien ne change : l'attribution est acquise dès que l'entreprise réserve son rendez-vous pendant les soixante jours, même s'il se tient plus tard.",
+      "reponse": "L'apporteur garde ses droits : l'attribution est acquise dès que l'entreprise réserve son rendez-vous pendant les soixante jours, même s'il se tient plus tard.",
       "sources": [
         {
           "type": "plan12A",
@@ -366,7 +454,7 @@
     },
     {
       "question": "Faut-il relancer l'entreprise après l'avoir déclarée ?",
-      "reponse": "Aucune relance ne vous est demandée. Une fois la fiche enregistrée, Axion-IA.com prend le relais, du premier échange jusqu'à la facture.",
+      "reponse": "Non, aucune relance n'est demandée à l'apporteur. Une fois la fiche enregistrée, Axion-IA.com prend le relais, du premier échange jusqu'à la facture.",
       "sources": [
         {
           "type": "plan12A",
@@ -381,7 +469,7 @@
     },
     {
       "question": "Une commande signée plus tard par l'entreprise présentée compte-t-elle ?",
-      "reponse": "Oui, si elle est signée pendant la réservation ou l'attribution, même lorsque son paiement intervient après. La commission suit alors ce paiement.",
+      "reponse": "Oui, si l'entreprise signe avec Axion-IA.com pendant la réservation ou l'attribution, même lorsque son paiement intervient après. La commission suit alors ce paiement.",
       "sources": [
         {
           "type": "plan12A",
@@ -419,14 +507,22 @@
       "slug": "questions-apporteur-d-affaires"
     },
     {
+      "type": "page",
+      "slug": "duree-de-reservation-d-une-entreprise-presentee"
+    },
+    {
+      "type": "page",
+      "slug": "client-rembourse-commission-apporteur-d-affaires"
+    },
+    {
       "type": "site",
       "href": "/fr/apporteur-affaires",
-      "libelle": "Le métier d'apporteur d'affaires"
+      "libelle": "Le métier d'apporteur d'affaires en détail"
     },
     {
       "type": "site",
       "href": "/fr/journee-ia",
-      "libelle": "La page de La Journée IA"
+      "libelle": "La Journée IA : déroulé et prix"
     }
   ],
   "appel": {
@@ -438,7 +534,7 @@
   "challenges": {
     "intertitre": "Où les challenges entrent-ils dans le parcours ?",
     "accent": "challenges",
-    "texte": "Rien ne change dans vos gestes pendant un challenge : chaque Journée IA réglée par son client compte, suivant les règles affichées dans votre espace, et une prime complète votre commission."
+    "texte": "Rien ne change dans vos gestes pendant un challenge : les Journées IA qui remplissent le règlement comptent, et une prime peut s'ajouter à votre commission."
   },
   "ambiance": {
     "intertitre": "Envie de voir les coulisses ?",

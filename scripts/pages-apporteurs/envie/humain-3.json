@@ -60,7 +60,7 @@
     }
   },
   "la-journee-ia-ce-que-vous-recommandez": {
-    "accroche": "Offrez à une entreprise une journée dont elle se souviendra.",
+    "accroche": "Vous ouvrez la porte d'une entreprise. Nous menons la journée.",
     "ambiance": {
       "intertitre": "Vous recommandez, et ensuite, qui explique ?",
       "accent": "explique",
@@ -170,7 +170,7 @@
     },
     "vitrine": {
       "espace": "Que l'entreprise soit au bout de votre rue ou à l'autre bout du pays, votre espace personnel montre où elle en est, au même endroit.",
-      "pageWeb": "Un cousin installé loin de chez vous dirige une société ? Envoyez-lui votre page web : il y lit votre prénom et vous écrit."
+      "pageWeb": "Un cousin installé à l'autre bout du pays dirige une société ? Envoyez-lui votre page web : il y lit votre prénom et vous écrit."
     },
     "premierClient": {
       "connaissances": "Le samedi, au marché, le directeur d'une société de transport vous salue : proposez-lui un café ensuite, avec un flyer."
@@ -216,11 +216,11 @@
       "connaissances": "La caviste qui aime toutes vos photos de randonnée : passez à sa boutique, demandez des nouvelles et laissez un flyer à côté du tire-bouchon."
     },
     "appel": {
-      "texte": "Prenez rendez-vous avec votre projet de texte : si vous le souhaitez, nous vérifions ensemble votre statut d'indépendant, le prix cité hors taxes et l'absence de toute remise ou promesse."
+        "texte": "Prenez rendez-vous avec votre projet de texte. Si vous le souhaitez, nous vérifions avec vous que votre statut d'apporteur indépendant y figure, que le prix cité est hors taxes, et qu'aucune remise ni promesse n'y est faite."
     }
   },
   "pourquoi-un-montant-fixe-et-public": {
-    "accroche": "Le même montant pour tous, écrit noir sur blanc.",
+    "accroche": "Un montant écrit noir sur blanc, avant le premier échange.",
     "ambiance": {
       "intertitre": "Jouer cartes sur table, ça vous parle ?",
       "accent": "table",

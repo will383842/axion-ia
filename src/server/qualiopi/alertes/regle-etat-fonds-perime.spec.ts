@@ -6,14 +6,19 @@
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-const { mockSessions, mockReleves, mockDernier } = vi.hoisted(() => ({
+const { mockSessions, mockReleves, mockDernier, mockDrapeaux } = vi.hoisted(() => ({
   mockSessions: vi.fn(),
+  mockDrapeaux: vi.fn(),
   mockReleves: vi.fn(),
   mockDernier: vi.fn(),
 }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
-    trainingSession: { findMany: mockSessions },
+    trainingSession: {
+      // La relecture du drapeau d'essai (`cibles-essai.ts`) demande des identifiants.
+      findMany: (a: { where: { id?: { in?: string[] } } }) =>
+        a.where.id?.in ? mockDrapeaux(a) : mockSessions(a),
+    },
     etatFondsOpco: { findMany: mockReleves },
   },
 }));
@@ -89,6 +94,38 @@ describe("regleEtatFondsPerime", () => {
     mockSessions.mockReset();
     mockReleves.mockReset();
     mockDernier.mockReset();
+    mockDrapeaux.mockReset();
+  });
+
+  const ESSAI = "11111111-1111-4111-8111-111111111111";
+  const REELLE = "22222222-2222-4222-8222-222222222222";
+
+  it("🔴 une session d'essai n'amorce pas la veille ; une réelle à côté, si", async () => {
+    mockDernier.mockResolvedValue(null);
+    mockReleves.mockResolvedValue([]);
+    mockDrapeaux.mockResolvedValue([
+      { id: ESSAI, estTestInterne: true },
+      { id: REELLE, estTestInterne: false },
+    ]);
+    mockSessions.mockResolvedValue([session("akto", { id: ESSAI })]);
+    expect(await regleEtatFondsPerime(NOW)).toEqual([]);
+
+    mockSessions.mockResolvedValue([
+      session("akto", { id: ESSAI }),
+      session("atlas", { id: REELLE }),
+    ]);
+    const alertes = await regleEtatFondsPerime(NOW);
+    expect(alertes).toHaveLength(1);
+    expect(alertes[0]?.message).toContain("Atlas");
+    expect(alertes[0]?.message).not.toContain("Akto");
+  });
+
+  it("drapeau d'essai illisible : l'alerte reste", async () => {
+    mockDernier.mockResolvedValue(null);
+    mockReleves.mockResolvedValue([]);
+    mockDrapeaux.mockRejectedValue(new Error("panne"));
+    mockSessions.mockResolvedValue([session("akto", { id: ESSAI })]);
+    expect(await regleEtatFondsPerime(NOW)).toHaveLength(1);
   });
 
   it("lève quand un OPCO d'une session à venir n'a aucun relevé", async () => {

@@ -1,15 +1,15 @@
 {
   "slug": "commercial-independant-apporteur-d-affaires",
   "publieLe": "2026-12-27",
-  "misAJour": "2026-12-29",
+  "misAJour": "2026-12-30",
   "titre": "Commercial indépendant : devenir apporteur d'affaires IA",
   "description": "Freelance commercial ou business developer, partout en France : ajoutez l'apport d'affaires à vos missions, sans devis à faire ni mandat à signer.",
-  "h1": "Commercial indépendant : aussi apporteur d'affaires ?",
-  "h1Accent": "aussi",
-  "accroche": "Vous êtes déjà sur la route. Emportez une idée de plus.",
-  "reponse": "Oui, un commercial indépendant peut ajouter cette activité à ses missions, sous réserve des clauses qu'il a déjà signées. Il signale une entreprise, sans vendre ni négocier pour Axion-IA.com.",
-  "chapo": "Votre statut est prêt et vos tournées existent : la différence tient à ce que vous n'avez pas à faire.",
-  "fil": "Commercial indépendant",
+  "h1": "Commercial indépendant : devenir aussi apporteur d'affaires ?",
+  "h1Accent": "apporteur d'affaires",
+  "accroche": "Gardez votre métier. Devenez aussi apporteur d'affaires.",
+  "reponse": "Oui, un commercial indépendant peut devenir apporteur d'affaires en plus de ses missions, si ses mandats le permettent. Il signale une entreprise à Axion-IA.com, sans vendre ni négocier l'offre.",
+  "chapo": "Ce n'est pas un poste de commercial. Vous gardez votre statut, vos clients et vos tournées. Vous présentez une entreprise, et Axion-IA.com s'occupe de la vente.",
+  "fil": "Commercial indépendant apporteur d'affaires",
   "illustration": {
     "nom": "carnet",
     "mots": ["Tournée de la semaine", "Comptes suivis", "Direction rencontrée"],
@@ -18,7 +18,7 @@
   "sections": [
     {
       "id": "acquis",
-      "intertitre": "Qu'est-ce qui est déjà en place chez vous ?",
+      "intertitre": "Qu'est-ce qui est déjà en place de votre côté ?",
       "accent": "déjà",
       "fond": "peche",
       "bloc": {
@@ -217,8 +217,8 @@
     },
     {
       "id": "montant",
-      "intertitre": "Quel montant et à quelles conditions ?",
-      "accent": "conditions",
+      "intertitre": "Quelle commission pour un commercial devenu apporteur ?",
+      "accent": "commission",
       "fond": "sable",
       "bloc": {
         "type": "formule",
@@ -263,6 +263,28 @@
           }
         ]
       }
+    },
+    {
+      "id": "officiel",
+      "intertitre": "Quel texte distingue la négociation de la présentation ?",
+      "accent": "présentation",
+      "fond": "sable",
+      "bloc": {
+        "type": "sites-officiels",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "sites": [
+          {
+            "nom": "Négocier pour une entreprise : la fiche publique",
+            "adresse": "https://entreprendre.service-public.gouv.fr/vosdroits/F37410",
+            "texte": "À lire si vous négociez déjà des contrats au nom d'autres entreprises."
+          }
+        ]
+      }
     }
   ],
   "vitrine": {
@@ -278,11 +300,11 @@
     "connaissances": "Ce gérant qui vous garde toujours un café au comptoir de son atelier : à la prochaine livraison, posez un flyer et laissez-le raconter.",
     "visites": "Entre deux rendez-vous, vous passez devant des dizaines d'entreprises. Profitez-en pour remettre un flyer et ouvrir une nouvelle porte."
   },
-  "questionsIntertitre": "Que vérifier avant de commencer ?",
+  "questionsIntertitre": "Mandats, minimum, comptes suivis : que vérifier d'abord ?",
   "questions": [
     {
       "question": "Un commercial indépendant peut-il ajouter l'apport d'affaires à ses missions ?",
-      "reponse": "Oui, si ses mandats le permettent. Le contrat ne demande aucune exclusivité, et cette activité se greffe sur vos visites habituelles.",
+      "reponse": "Oui, si les fabricants ou éditeurs qu'il représente ne s'y opposent pas. Axion-IA.com n'exige pas l'exclusivité : le commercial indépendant signale une entreprise au fil de ses visites habituelles.",
       "sources": [
         {
           "type": "plan12A",
@@ -297,7 +319,7 @@
     },
     {
       "question": "Quel est le revenu d'un commercial freelance qui recommande La Journée IA ?",
-      "reponse": "Il dépend des ventes payées : une commission par Journée IA réglée, puis une autre sur les frais de mise en service payés, selon le contrat.",
+      "reponse": "Ce revenu dépend des ventes payées : une commission par Journée IA réglée, puis une autre sur les frais de mise en service payés, selon le contrat signé avec Axion-IA.com.",
       "sources": [
         {
           "type": "plan12A",
@@ -311,7 +333,7 @@
     },
     {
       "question": "Faut-il signer un mandat de représentation pour recommander La Journée IA ?",
-      "reponse": "Non. C'est un contrat d'apporteur d'affaires : vous ne représentez pas Axion-IA.com, vous ne négociez pas et aucun secteur géographique ne vous est réservé.",
+      "reponse": "Non, un contrat d'apporteur d'affaires suffit. Le commercial ne représente pas Axion-IA.com, ne négocie pas et ne reçoit aucun secteur géographique réservé.",
       "sources": [
         {
           "type": "site",
@@ -327,7 +349,7 @@
     },
     {
       "question": "Ai-je un minimum à apporter sur l'année ?",
-      "reponse": "Aucun volume ne vous est fixé. Vous pouvez rester longtemps sans déclarer d'entreprise entre deux tournées, et ce n'est pas une faute au contrat.",
+      "reponse": "Non, aucun minimum : un commercial peut passer une saison entière sans déclarer d'entreprise à Axion-IA.com, sans manquer à son contrat d'apporteur.",
       "sources": [
         {
           "type": "plan12A",
@@ -342,7 +364,7 @@
     },
     {
       "question": "Puis-je déclarer un de mes comptes qu'Axion-IA.com connaît déjà ?",
-      "reponse": "La fiche est alors refusée avec son motif, par exemple un client récent ou un devis en cours. Vous en déclarez simplement un autre.",
+      "reponse": "Non, Axion-IA.com refuse alors la déclaration et donne le motif, par exemple un client récent ou un devis en cours. Le commercial déclare simplement un autre compte.",
       "sources": [
         {
           "type": "site",
@@ -353,7 +375,7 @@
     },
     {
       "question": "Comment un commercial itinérant déclare-t-il une entreprise entre deux visites ?",
-      "reponse": "Depuis son lien personnel : établissement, personne rencontrée, coordonnées et date de l'échange. La fiche enregistrée réserve l'entreprise 60 jours.",
+      "reponse": "Il ouvre son lien personnel d'apporteur et saisit l'établissement, la personne rencontrée, ses coordonnées et la date de l'échange. Axion-IA.com lui réserve alors l'entreprise 60 jours.",
       "sources": [
         {
           "type": "plan12A",
@@ -394,6 +416,14 @@
     {
       "type": "page",
       "slug": "agent-commercial-ou-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "recommander-la-journee-ia-transporteur"
+    },
+    {
+      "type": "page",
+      "slug": "recommander-la-journee-ia-organisme-de-formation"
     },
     {
       "type": "site",

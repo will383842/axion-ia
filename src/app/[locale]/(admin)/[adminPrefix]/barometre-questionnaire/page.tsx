@@ -15,6 +15,7 @@ import { estSuperAdmin } from "@/server/auth/habilitations";
 import { prisma } from "@/lib/prisma";
 import {
   CAMPAGNE,
+  CAMPAGNE_NON_VERIFIEE,
   CONSERVATION_MOIS,
   DATE_DEBUT_COLLECTE,
   estOuvert,
@@ -39,8 +40,12 @@ export default async function BarometreQuestionnaireAdminPage({ params }: PagePr
   }
 
   let nombre: number | null = null;
+  let nonVerifiees: number | null = null;
   try {
     nombre = await prisma.barometreQuestionnaireReponse.count({ where: { campagne: CAMPAGNE } });
+    nonVerifiees = await prisma.barometreQuestionnaireReponse.count({
+      where: { campagne: CAMPAGNE_NON_VERIFIEE },
+    });
   } catch {
     nombre = null; // table absente (migration en attente) : dit plus bas.
   }
@@ -65,6 +70,10 @@ export default async function BarometreQuestionnaireAdminPage({ params }: PagePr
         <div>
           <dt className="font-medium">Réponses enregistrées</dt>
           <dd>{nombre === null ? "indisponible (migration en attente ?)" : nombre}</dd>
+        </div>
+        <div>
+          <dt className="font-medium">Reçues sans vérification anti-robot (hors chiffres)</dt>
+          <dd>{nonVerifiees ?? "indisponible"}</dd>
         </div>
         <div>
           <dt className="font-medium">Effacement automatique</dt>

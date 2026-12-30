@@ -76,7 +76,10 @@ export function VueOutilsUnifiesV10({
   ];
   return (
     <div className="mt-4 grid gap-4" data-outils-unifies="">
-      <Bloc fond="encre">
+      <Bloc fond="encre" className="sb-tete">
+        <h1 className="sb-titre-page font-extrabold">
+          Mes outils de <em data-accent="">communication</em>
+        </h1>
         <p className="text-[18px] leading-relaxed">{T.accroche}</p>
         <a
           href={lienTelechargement(`${base}/outils/zip${q(accord, couleurs)}`)}
@@ -103,13 +106,13 @@ export function VueOutilsUnifiesV10({
         <p className="text-[18px] font-bold">{T.couleurs}</p>
         <ul className="mt-2 flex flex-wrap gap-2">
           {CHOIX_COULEURS.map((c) => {
-            const actif = (couleurs ?? "brique") === c.cle;
+            const actif = couleurs === c.cle;
             return (
               <li key={c.cle}>
                 <a
                   href={q(accord, c.cle)}
                   aria-current={actif ? "true" : undefined}
-                  className={`${PASTILLE} ${actif ? "bg-terracotta-deep text-paper font-bold" : "bg-sand"}`}
+                  className={`${PASTILLE} ${actif ? "bg-mocha text-mocha-fg font-bold" : "bg-sand"}`}
                 >
                   {c.nom}
                 </a>
@@ -156,7 +159,7 @@ export function VueOutilsUnifiesV10({
               <a
                 href={q(a, couleurs)}
                 aria-current={accord === a ? "true" : undefined}
-                className={`${PASTILLE} ${accord === a ? "bg-terracotta-deep text-paper font-bold" : "bg-sand"}`}
+                className={`${PASTILLE} ${accord === a ? "bg-mocha text-mocha-fg font-bold" : "bg-sand"}`}
               >
                 {mention(a)}
               </a>

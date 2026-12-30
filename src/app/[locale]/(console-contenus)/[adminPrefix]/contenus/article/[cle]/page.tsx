@@ -30,7 +30,7 @@ import { DeplacerDate } from "@/features/console-contenus/fiche/DeplacerDate";
 import { PointsEnDoute } from "@/features/console-contenus/relire/PointsEnDoute";
 import { jourParis } from "@/server/content-gen/plan-365/jour";
 import { gabaritsV2Actifs } from "@/lib/blog/gabarits-v2";
-import { peutEcrire } from "@/server/auth/habilitations";
+import { peutLancerCampagne } from "@/features/console-contenus/campagnes/droit-lancer";
 import { SubmitButton } from "@/components/admin/content-gen/SubmitButton";
 import "@/features/console-contenus/fiche/fiche.css";
 
@@ -219,7 +219,8 @@ export default async function PageFiche({
     );
   }
 
-  const ecrit = peutEcrire(session?.user?.role ?? null);
+  const ecrit = peutLancerCampagne(session?.user?.role);
+  const { donneesGabarit2027 } = await import("@/app/[locale]/blog/_v2027/rendu-commun");
   // Un article rend le <h1> de la page publique 2027, gabarits allumés ou non. Seule une actualité
   // (gabarit d'actualité) sans les gabarits n'a pas de <h1> : la fiche pose le sien.
   const h1 = fiche.view.isNews && !gabaritsV2Actifs();
@@ -260,6 +261,14 @@ export default async function PageFiche({
             (retoucher le texte à la main avant d&apos;approuver)
           </p>
         ) : null}
+        {peutDecider && fiche.genre === "j" && fiche.relectureId ? (
+          <p className="cc-meta">
+            <a href={`/fr/${adminPrefix}/content-gen/review-queue/${fiche.relectureId}`}>
+              Écran de relecture complet
+            </a>{" "}
+            (rejeter, promouvoir, versions précédentes, historique)
+          </p>
+        ) : null}
         {fiche.genre === "j" && !fiche.aRelire ? (
           <p className="cc-meta">
             {libelleHorsListe(fiche.statutRelecture, fiche.quarantaine === true)}
@@ -283,6 +292,7 @@ export default async function PageFiche({
           chapo={fiche.chapo}
           tldr={fiche.tldr}
           gabarit={fiche.gabarit}
+          donnees={await donneesGabarit2027(fiche.gabarit, fiche.view)}
           lienSite={fiche.genre === "a" ? fiche.lienSite : undefined}
         />
         {fiche.genre === "j" ? <p className="cc-fiche-voisins">{MENTION_VOISINS}</p> : null}

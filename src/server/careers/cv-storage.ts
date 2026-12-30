@@ -6,8 +6,10 @@ import { mkdir, writeFile, readFile, unlink } from "node:fs/promises";
 import { join, extname } from "node:path";
 import { randomUUID } from "node:crypto";
 import {
+  analyserFlux,
   analyserOctets,
   type DossierFichier,
+  type SourceFichier,
   type VerdictAntivirus,
 } from "@/server/careers/clamav";
 
@@ -59,14 +61,18 @@ export async function storeCv(
   await mkdir(dir, { recursive: true });
   const filePath = join(dir, sanitizeCvFileName(originalName));
   await writeFile(filePath, buffer);
-  await controlerApresReponse(buffer, origine, dossier);
+  await controlerFichierRecu(buffer, origine, dossier);
   return filePath;
 }
 
-async function controlerApresReponse(
+/**
+ * Passe à l'antivirus, APRÈS la réponse, un fichier reçu que l'appelant enregistre : le verdict est
+ * seulement signalé. Ne lève jamais et ne retarde personne.
+ */
+export async function controlerFichierRecu(
   octets: Buffer,
   circuit: string,
-  dossier: (() => DossierFichier | null) | undefined,
+  dossier?: () => DossierFichier | null,
 ): Promise<void> {
   try {
     // À la demande : ce module est aussi chargé par le worker, qui n'a pas de réponse à attendre.
@@ -115,10 +121,73 @@ export async function lireCvVerifie(
   const octets = await readFile(storagePath);
   if (!controleOuvertureActif()) return { etat: "ok", octets };
 
+  const etat = await attendreVerdict(
+    octets,
+    { circuit: origine, ...(dossier ? { dossier } : {}) },
+    delaiMs,
+  );
+  return etat === "ok" ? { etat, octets } : { etat };
+}
+
+/**
+ * Pour un envoi fait depuis la console, qui publie ou verse le fichier aussitôt. Interrupteur
+ * éteint : « ok » sans attendre, l'analyse part après la réponse. Allumé : le verdict est attendu.
+ * L'appelant décide ; « muet » n'est pas un refus du fichier.
+ */
+export async function verifierAuDepot(
+  octets: Buffer,
+  circuit: string,
+  delaiMs: number = DELAI_OUVERTURE_MS,
+): Promise<LectureVerifiee["etat"]> {
+  if (!controleOuvertureActif()) {
+    await controlerFichierRecu(octets, circuit);
+    return "ok";
+  }
+  return attendreVerdict(octets, { circuit }, delaiMs);
+}
+
+/** Sous la coupure du relais HTTP (environ deux minutes), réponse comprise. */
+export const DELAI_FLUX_MS = 45_000;
+
+/** Raisons d'un antivirus qui a coupé ou refusé un fichier pour sa taille. */
+const REFUS_DE_TAILLE = /size limit exceeded|^(read|write) (ECONNRESET|EPIPE)$/i;
+
+/**
+ * Comme `verifierAuDepot`, pour un fichier déjà posé au stockage et trop gros pour la mémoire :
+ * il est relu en flux. Interrupteur éteint : « ok » sans rien lire. `surTropGros` est appelé quand
+ * le « muet » vient de la taille du fichier.
+ */
+export async function verifierFluxAuDepot(
+  ouvrir: () => Promise<AsyncIterable<Uint8Array>>,
+  circuit: string,
+  delaiMs: number = DELAI_FLUX_MS,
+  surTropGros?: () => void,
+): Promise<LectureVerifiee["etat"]> {
+  if (!controleOuvertureActif()) return "ok";
+  const analyse = ouvrir().then(async (flux) => {
+    const verdict = await analyserFlux(flux, delaiMs, circuit);
+    if (verdict.issue === "indisponible" && REFUS_DE_TAILLE.test(verdict.raison)) surTropGros?.();
+    return verdict;
+  });
+  return borner(analyse, delaiMs);
+}
+
+async function attendreVerdict(
+  octets: Buffer,
+  source: SourceFichier,
+  delaiMs: number,
+): Promise<LectureVerifiee["etat"]> {
+  return borner(analyserOctets(octets, delaiMs, source), delaiMs);
+}
+
+async function borner(
+  analyse: Promise<VerdictAntivirus>,
+  delaiMs: number,
+): Promise<LectureVerifiee["etat"]> {
   // Le délai du client antivirus est un délai d'INACTIVITÉ ; celui-ci borne l'attente totale.
   let minuteur: NodeJS.Timeout | undefined;
   const verdict = await Promise.race<VerdictAntivirus>([
-    analyserOctets(octets, delaiMs, { circuit: origine, ...(dossier ? { dossier } : {}) }),
+    analyse,
     new Promise((resolve) => {
       minuteur = setTimeout(
         () => resolve({ issue: "indisponible", raison: "délai dépassé" }),
@@ -128,8 +197,8 @@ export async function lireCvVerifie(
   ]).catch((): VerdictAntivirus => ({ issue: "indisponible", raison: "erreur" }));
   clearTimeout(minuteur);
 
-  if (verdict.issue === "sain") return { etat: "ok", octets };
-  return { etat: verdict.issue === "infecte" ? "infecte" : "muet" };
+  if (verdict.issue === "sain") return "ok";
+  return verdict.issue === "infecte" ? "infecte" : "muet";
 }
 
 /** Supprime un CV du disque (droit à l'effacement RGPD). Best-effort, idempotent. */

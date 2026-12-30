@@ -25,6 +25,8 @@ interface PoliciesConfig {
   newsAutoPublish: boolean;
   publicationSansRelectureAutorisee?: boolean;
   publicationAutoBlog?: boolean;
+  publicationAutoChaine?: boolean;
+  articlesMaxJourSousRelecture?: number;
 }
 
 interface Props {
@@ -80,6 +82,18 @@ export function PoliciesV2({ cfg, volume, adminPrefix }: Props): React.ReactElem
       if (!r.ok) return { ok: false as const, message: r.message };
       valeurs[nom] = r.valeur;
     }
+    // Champ vide = retour au défaut (3) : la clé n'est pas enregistrée.
+    let sousRelecture = cfg.articlesMaxJourSousRelecture;
+    if (formData.has("articlesMaxJourSousRelecture")) {
+      const n = nombreOuNull(formData.get("articlesMaxJourSousRelecture"));
+      if (n !== null && !(Number.isInteger(n) && n >= 1 && n <= 60)) {
+        return {
+          ok: false as const,
+          message: "Articles par jour sous relecture : un nombre entier de 1 à 60, ou vide.",
+        };
+      }
+      sousRelecture = n ?? undefined;
+    }
     return updatePolicies({
       rssAutoPublishMinScore: valeurs.rssAutoPublishMinScore!,
       plagiarismJaccardInternal: valeurs.plagiarismJaccardInternal!,
@@ -93,6 +107,8 @@ export function PoliciesV2({ cfg, volume, adminPrefix }: Props): React.ReactElem
       newsAutoPublish: formData.get("newsAutoPublish") === "on",
       publicationSansRelectureAutorisee: formData.get("publicationSansRelectureAutorisee") === "on",
       publicationAutoBlog: formData.get("publicationAutoBlog") === "on",
+      publicationAutoChaine: formData.get("publicationAutoChaine") === "on",
+      ...(sousRelecture === undefined ? {} : { articlesMaxJourSousRelecture: sousRelecture }),
     });
   }
 
@@ -198,10 +214,28 @@ export function PoliciesV2({ cfg, volume, adminPrefix }: Props): React.ReactElem
                 name="publicationAutoBlog"
                 defaultChecked={cfg.publicationAutoBlog === true}
               />{" "}
-              Publication automatique des articles du BLOG (éteinte par défaut). Un article du blog
-              qui passe le fond (marque, faits sourcés, interdits, prix) se publie sans relecture
-              humaine, à la cadence habituelle. Décoché : les articles du blog attendent une
-              relecture. Les réseaux sociaux et les e-mails ne sont pas concernés.
+              Contrôle de plus pour les articles du blog publiés automatiquement (éteint par
+              défaut). Cette case ne publie rien à elle seule. Pour qu’un article du blog parte sans
+              relecture, il faut cocher les deux cases « Autoriser la publication SANS relecture
+              humaine » et « Full auto-publish », plus bas. Celle-ci ajoute alors un dernier
+              contrôle avant la mise en ligne. Les réseaux sociaux et les e-mails ne sont pas
+              concernés.
+            </label>
+          </div>
+
+          <div className="admin-field">
+            <label className="admin-label">
+              <input
+                type="checkbox"
+                name="publicationAutoChaine"
+                defaultChecked={cfg.publicationAutoChaine === true}
+              />{" "}
+              Publier sans relecture les titres 2027 qui passent tous les contrôles (éteint par
+              défaut). Décoché : tous les titres écrits par la nouvelle chaîne attendent votre
+              relecture. Coché : seuls partent les articles sans défaut de fond, sans doute noté et
+              dont tous les contrôles ont pu être faits ; les autres restent à relire. Sans effet
+              tant que la case ci-dessous n’est pas cochée et que la publication automatique du plan
+              2027 n’est pas allumée sur le serveur.
             </label>
           </div>
 
@@ -214,9 +248,30 @@ export function PoliciesV2({ cfg, volume, adminPrefix }: Props): React.ReactElem
               />{" "}
               Autoriser la publication SANS relecture humaine (retour arrière). Décoché (par défaut)
               = tout contenu généré attend sa validation dans /review-queue, les deux cases
-              d’auto-publication ci-dessous n’ont alors aucun effet, et la génération est plafonnée
-              à 3 contenus par jour (actualités RSS comprises).
+              d’auto-publication ci-dessous n’ont alors aucun effet, les articles approuvés
+              automatiquement et pas encore en ligne reviennent à relire (titres 2027 compris ; un
+              article approuvé par une personne part toujours), et la génération est plafonnée au
+              nombre réglé ci-dessous (3 par jour par défaut).
             </label>
+          </div>
+
+          <div className="admin-field">
+            <label htmlFor="articlesMaxJourSousRelecture" className="admin-label">
+              Articles par jour sous relecture (1 à 60, vide = 3). Ne dépasse jamais « Articles
+              générés par jour ». Les actualités gardent leur propre limite. Sans effet quand la
+              publication sans relecture est autorisée.
+            </label>
+            <input
+              id="articlesMaxJourSousRelecture"
+              name="articlesMaxJourSousRelecture"
+              type="number"
+              min="1"
+              max="60"
+              step="1"
+              defaultValue={cfg.articlesMaxJourSousRelecture ?? ""}
+              placeholder="Habituel : 3"
+              className="admin-input"
+            />
           </div>
 
           <div className="admin-field">

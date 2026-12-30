@@ -79,7 +79,7 @@ export const env = createEnv({
     // refuse desormais activement toute adresse en `noreply@` (repli + log).
     // Le defaut est aligne ici pour que les deux disent la meme chose.
     SMTP_FROM_ADDRESS: z.string().email().default("contact@axion-ia.com"),
-    SMTP_FROM_NAME: z.string().default("Axion-IA"),
+    SMTP_FROM_NAME: z.string().default("Axion-IA.com"),
     SMTP_FROM_MARKETING: z.string().email().default("news@axion-ia.com"),
     PMTA_API_URL: z.string().url().optional(),
     PMTA_API_KEY: z.string().optional(),
@@ -225,12 +225,31 @@ export const env = createEnv({
     APPORTEUR_GUIDES_ENABLED: z.string().optional(),
     // APPORTEUR_ONGLET_JOURNEE_IA_ENABLED : site, éteint par défaut (onglet « La Journée IA » du nouvel espace).
     APPORTEUR_ONGLET_JOURNEE_IA_ENABLED: z.string().optional(),
+    // Réglages apporteurs posables, ÉTEINTS par défaut (chacun lu par son module `interrupteur-*.ts`) ;
+    // les deux PLAFOND sont des nombres (absents : défaut du code). Cibles : `coolify-drapeau.yml`.
+    APPORTEUR_VERSEMENT_MENSUEL_ENABLED: z.string().optional(),
+    APPORTEURS_CONTRAT_2_13: z.string().optional(),
+    APPORTEUR_CARNET_ENABLED: z.string().optional(),
+    APPORTEUR_CARNET_TRANSMISSION_ENABLED: z.string().optional(),
+    APPORTEUR_ANNUAIRE_ENABLED: z.string().optional(),
+    APPORTEUR_ANNUAIRE_PLAFOND: z.string().optional(),
+    APPORTEUR_VERIFIER_ENABLED: z.string().optional(),
+    APPORTEUR_VERIFIER_PLAFOND: z.string().optional(),
+    APPORTEUR_COMPLETER_ENABLED: z.string().optional(),
+    APPORTEUR_COMPLETER_ENVOI_ENABLED: z.string().optional(),
+    APPORTEUR_CHALLENGES_COOPTATION_ENABLED: z.string().optional(),
+    APPORTEUR_CHALLENGES_NATURE_ENABLED: z.string().optional(),
     // RESERVATION_DIRECTE_ACTIVE : site.
     RESERVATION_DIRECTE_ACTIVE: z.string().optional(),
+    // APPEL_RAPPEL_ACTIF : site. Formulaire « On vous rappelle » de la page de rendez-vous.
+    APPEL_RAPPEL_ACTIF: z.string().optional(),
     // Boîte d'Axion IA qui reçoit les essais de la console (jamais le prospect). Lue par le WORKER.
     // Texte libre (une faute de frappe ne doit jamais empêcher le démarrage) : `adresseEssai()`
     // la vérifie et l'essai échoue, visible au journal, si elle est invalide.
     QUESTIONNAIRE_PREAUDIT_ADRESSE_ESSAI: z.string().optional(),
+    // Essais des e-mails apporteurs (page des gabarits) : UNE adresse, lue par le SITE. Texte libre :
+    // `adresseEssaiApporteur()` la vérifie ; absente = le bouton refuse. Jamais dans le dépôt.
+    APPORTEUR_EMAILS_ESSAI_ADRESSE: z.string().optional(),
     // INT-T60-A — import mensuel de la table IDCC → OPCO (SIRO, data.gouv.fr),
     // lu par le WORKER (`opco-siro-import-worker.ts`). Absent : ACTIF (hors
     // tests) ; "false" coupe le téléchargement et l'import.
@@ -1039,8 +1058,22 @@ export const env = createEnv({
     APPORTEUR_KIT_IMPRIMER_ENABLED: process.env.APPORTEUR_KIT_IMPRIMER_ENABLED,
     APPORTEUR_GUIDES_ENABLED: process.env.APPORTEUR_GUIDES_ENABLED,
     APPORTEUR_ONGLET_JOURNEE_IA_ENABLED: process.env.APPORTEUR_ONGLET_JOURNEE_IA_ENABLED,
+    APPORTEUR_VERSEMENT_MENSUEL_ENABLED: process.env.APPORTEUR_VERSEMENT_MENSUEL_ENABLED,
+    APPORTEURS_CONTRAT_2_13: process.env.APPORTEURS_CONTRAT_2_13,
+    APPORTEUR_CARNET_ENABLED: process.env.APPORTEUR_CARNET_ENABLED,
+    APPORTEUR_CARNET_TRANSMISSION_ENABLED: process.env.APPORTEUR_CARNET_TRANSMISSION_ENABLED,
+    APPORTEUR_ANNUAIRE_ENABLED: process.env.APPORTEUR_ANNUAIRE_ENABLED,
+    APPORTEUR_ANNUAIRE_PLAFOND: process.env.APPORTEUR_ANNUAIRE_PLAFOND,
+    APPORTEUR_VERIFIER_ENABLED: process.env.APPORTEUR_VERIFIER_ENABLED,
+    APPORTEUR_VERIFIER_PLAFOND: process.env.APPORTEUR_VERIFIER_PLAFOND,
+    APPORTEUR_COMPLETER_ENABLED: process.env.APPORTEUR_COMPLETER_ENABLED,
+    APPORTEUR_COMPLETER_ENVOI_ENABLED: process.env.APPORTEUR_COMPLETER_ENVOI_ENABLED,
+    APPORTEUR_CHALLENGES_COOPTATION_ENABLED: process.env.APPORTEUR_CHALLENGES_COOPTATION_ENABLED,
+    APPORTEUR_CHALLENGES_NATURE_ENABLED: process.env.APPORTEUR_CHALLENGES_NATURE_ENABLED,
     RESERVATION_DIRECTE_ACTIVE: process.env.RESERVATION_DIRECTE_ACTIVE,
+    APPEL_RAPPEL_ACTIF: process.env.APPEL_RAPPEL_ACTIF,
     QUESTIONNAIRE_PREAUDIT_ADRESSE_ESSAI: process.env.QUESTIONNAIRE_PREAUDIT_ADRESSE_ESSAI,
+    APPORTEUR_EMAILS_ESSAI_ADRESSE: process.env.APPORTEUR_EMAILS_ESSAI_ADRESSE,
     IDCC_OPCO_IMPORT_ENABLED: process.env.IDCC_OPCO_IMPORT_ENABLED,
     VISIO_ADRESSES_DE_TEST: process.env.VISIO_ADRESSES_DE_TEST,
     CRM_SYNC_CANDIDATES_ENABLED: process.env.CRM_SYNC_CANDIDATES_ENABLED,

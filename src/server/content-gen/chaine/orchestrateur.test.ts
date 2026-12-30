@@ -297,6 +297,10 @@ describe("lancerContenu : abandons", () => {
     const { p } = ports(async () => porteOk);
     expect(await lancerContenu(besoin, p)).toMatchObject({ issue: "a_relire" });
     expect(reecrireSections).toHaveBeenCalledTimes(0);
+    // Les avis partent avec l'appel de l'éditeur, déjà prévu.
+    expect(vi.mocked(editerForme).mock.calls[0]?.[0].avis).toEqual([
+      { section: 0, probleme: "p", attendu: "a" },
+    ]);
   });
 
   it("l'expert abandonne pour le FOND : texte déposé, doute portant son code", async () => {
@@ -660,6 +664,32 @@ describe("metaDescriptionDepuis", () => {
     expect(m.length).toBeGreaterThanOrEqual(140);
   });
 
+  it("garde la dernière phrase entière, même sous 140 caractères", () => {
+    const phrase1 =
+      "Les petites séries en usinage sont rentables quand le temps de réglage est compté dans chaque devis et revu après.";
+    const m = metaDescriptionDepuis(
+      `${phrase1} Sur un petit lot, la programmation, la préparation et le réglage pèsent lourd sur chaque pièce produite.`,
+    );
+    expect(m).toBe(phrase1);
+    expect(m.length).toBeLessThan(140);
+  });
+
+  it("ne prend ni « etc. » ni « M. » pour une fin de phrase", () => {
+    const m = metaDescriptionDepuis(
+      "Voici le cas. Les devis, plannings, etc. sont suivis par M. Durand chaque semaine avec toute son équipe et revus ensuite par la direction au complet " +
+        "pour décider de la suite à donner.",
+    );
+    expect(m).toBe("Voici le cas.");
+  });
+
+  it("première phrase trop longue : ni mot de liaison ni virgule en fin", () => {
+    // La coupe tombe juste après « la programmation, la ».
+    const debut = `${"calcul ".repeat(19)}la programmation, la`;
+    const m = metaDescriptionDepuis(`${debut} préparation et le réglage de la machine comptent.`);
+    expect(m).toBe(`${"calcul ".repeat(19)}la programmation.`);
+    expect(m.length).toBeLessThanOrEqual(160);
+  });
+
   it("un texte court sans point final reçoit un point", () => {
     expect(metaDescriptionDepuis("Une réponse courte")).toBe("Une réponse courte.");
   });
@@ -841,6 +871,13 @@ describe("lancerRelecture : ordre des rôles", () => {
     expect(entree.questionsFactuelles.join("\n")).toContain("60 %");
     expect(entree.questionsFactuelles.join("\n")).toContain("20 et 50 euros");
     expect(entree.sujetSensible).toBe(false);
+  });
+
+  it("plan reconstruit depuis l'article : ses intertitres n'autorisent aucun chiffre", async () => {
+    const { p } = ports(async () => porteOk);
+    await lancerRelecture(depose, p);
+    expect(vi.mocked(verifierFaits).mock.calls[0]![0]).not.toHaveProperty("intertitresDuPlan");
+    expect(vi.mocked(editerForme).mock.calls[0]![0]).toMatchObject({ planReconstruit: true });
   });
 
   it("chaîne éteinte : lève avant tout appel", async () => {
@@ -1271,6 +1308,30 @@ describe("lancerContenu : reprise après écriture (R4)", () => {
     });
     expect(r.issue).toBe("reporte");
     expect(redigerArticle).not.toHaveBeenCalled();
+  });
+
+  it("reprise : un dépassement mémorisé et relu au registre n'est compté qu'une fois", async () => {
+    const budget = (usd: string) => ({
+      section: "global" as const,
+      probleme: "budget_depasse",
+      attendu: `Budget dépassé après un appel déjà payé : rôle collecteur à ${usd} $`,
+      demandeePar: "orchestrateur" as const,
+      nature: "doute" as const,
+    });
+    const mem = {
+      ...memoireReprise(),
+      relireReprise: async () => ({ article, reecritures: 0, avis: [budget("1.40")] }) as never,
+    };
+    const { p, deposes } = ports(async () => porteOk);
+    await lancerContenu(besoin, {
+      ...p,
+      ...mem,
+      depensesAnterieures: async () => ({ collecteur: 1.46 }),
+    });
+    const budgets = (
+      deposes[0] as { correctionsARelire: Array<{ probleme: string }> }
+    ).correctionsARelire.filter((c) => c.probleme === "budget_depasse");
+    expect(budgets).toHaveLength(1);
   });
 
   it("un article repris n'est pas soumis au test d'avant écriture (déjà payé)", async () => {

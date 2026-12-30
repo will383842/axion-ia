@@ -627,6 +627,7 @@ export function DossierEnLigne({
                 {TEXTES.active}
                 {trouve.entreprise.naf ? ` · NAF ${trouve.entreprise.naf}` : ""}
               </p>
+              <p className="mt-2">{TEXTES.activiteDeclaree}</p>
             </div>
           ) : null}
           {refus ? (

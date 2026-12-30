@@ -119,11 +119,11 @@ export async function VueEntreprisesV10({
         id={dossier.id}
         jeton={contexte.jeton}
         prenom={dossier.prenom}
+        signeLe={dossier.signeParSocieteAt}
         titre={TEXTES_CARNET.titre}
         titreDansLaVue
       >
         <div className="mt-4 space-y-6">
-          <OngletsEntreprises contexte={contexte} actif="carnet" {...onglets} />
           {await VueCarnet({
             id: dossier.id,
             jeton: contexte.jeton,
@@ -132,6 +132,7 @@ export async function VueEntreprisesV10({
             ligne,
             cherche,
             titreDansLaVue: true,
+            onglets: <OngletsEntreprises contexte={contexte} actif="carnet" {...onglets} />,
           })}
         </div>
       </EspaceCadre>
@@ -198,6 +199,7 @@ export async function VueEntreprisesV10({
       id={dossier.id}
       {...(contexte.mode === "apporteur" ? { jeton: contexte.jeton } : { contexte })}
       prenom={dossier.prenom}
+      signeLe={dossier.signeParSocieteAt}
       titre={T.titre}
       bandeau={{ decor: <Vitrine className="sb-decor sb-decor-bandeau" /> }}
     >

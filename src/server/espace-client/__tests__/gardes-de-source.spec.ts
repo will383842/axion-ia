@@ -310,6 +310,8 @@ describe("cloisonnement des services", () => {
     "documentProjetContenu",
     // Y a-t-il un lien de signature encore valable ? Jamais le jeton.
     "documentSignatureToken",
+    // La convocation est-elle arrivée ? Inscription et date d'envoi seulement, jamais l'adresse.
+    "emailLog",
     "enrollment",
     "espaceClientMembre",
     // L8 : deux moyennes figées, d'au moins 5 personnes chacune, sans aucune personne.
@@ -388,6 +390,7 @@ describe("l'interrupteur", () => {
   const entrees = sous(ROUTES).filter((f) => /(?:page|route)\.tsx?$/.test(f));
   it("toutes les entrées sont connues", () => {
     expect(entrees.map((f) => f.slice(ROUTES.length + 1)).sort()).toEqual([
+      "a-savoir/page.tsx",
       "acces-invalide/page.tsx",
       "acces/[jeton]/route.ts",
       "acces/entrer/page.tsx",

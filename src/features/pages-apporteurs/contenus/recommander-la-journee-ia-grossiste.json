@@ -1,15 +1,15 @@
 {
   "avantages": [],
-  "misAJour": "2026-12-29",
+  "misAJour": "2026-12-30",
   "slug": "recommander-la-journee-ia-grossiste",
-  "titre": "Apporteur d'affaires : La Journée IA chez un grossiste",
-  "description": "Bons de commande recopiés, tarifs fournisseurs qui bougent, rayons vides : des exemples types pour parler de La Journée IA à un grossiste ou un négoce.",
-  "h1": "Comment présenter La Journée IA à un grossiste ?",
+  "titre": "Grossiste, négoce : comment recommander l'IA ?",
+  "description": "Commandes recopiées, tarifs fournisseurs qui bougent, ruptures : ce qu'un apporteur d'affaires peut évoquer avec un grossiste pour présenter La Journée IA.",
+  "h1": "Comment présenter La Journée IA à un grossiste ou à un négoce ?",
   "h1Accent": "grossiste",
   "accroche": "Au quai, on vous connaît bien. Arrivez avec une idée.",
-  "reponse": "Partez de ce qui se passe entre le bon de commande, l'entrepôt et le tarif du fournisseur. Si le dirigeant veut y voir clair, présentez-le à Axion-IA.com, qui prend la suite.",
+  "reponse": "Entre le bon de commande, l'entrepôt et le tarif du fournisseur, un grossiste a toujours un accroc à raconter. S'il veut y voir clair, l'apporteur d'affaires le présente à Axion-IA.com, qui prend la suite.",
   "chapo": "Un négoce vend à d'autres entreprises, avec des comptes clients, des prix négociés et des stocks qui ne pardonnent pas l'erreur.",
-  "fil": "Auprès d'un grossiste",
+  "fil": "La Journée IA chez un grossiste",
   "illustration": {
     "nom": "plateforme",
     "mots": ["Commande", "Entrepôt", "Tarif"],
@@ -328,7 +328,7 @@
     "intertitre": "Comment aborder un grossiste ?",
     "accent": "aborder",
     "connaissances": "Vous passez prendre vos cartons comme chaque semaine, et le gérant peste contre une rupture découverte trop tard. Laissez-lui un flyer près de la caisse.",
-    "visites": "Au comptoir, attendez un moment creux. Parlez des commandes reçues par courriel, puis tendez le flyer de l'audit IA."
+    "visites": "Au comptoir, attendez un moment creux. Parlez des commandes reçues par courriel, puis tendez le flyer Automatisations."
   },
   "questionsIntertitre": "Que faut-il savoir du négoce ?",
   "questions": [
@@ -393,7 +393,7 @@
     },
     {
       "question": "La Journée IA concerne-t-elle un négoce de matériaux à plusieurs dépôts ?",
-      "reponse": "Oui. Elle part des commandes au comptoir, des tarifs fournisseurs et des stocks, et se tient dans les locaux du négoce.",
+      "reponse": "Oui. La Journée IA d'Axion-IA.com part des commandes au comptoir, des tarifs fournisseurs et des stocks, et se tient dans les locaux du négoce.",
       "sources": [
         {
           "type": "site",
@@ -434,7 +434,7 @@
     },
     {
       "question": "Que voit un apporteur après avoir déclaré un grossiste ?",
-      "reponse": "L'espace personnel liste l'entreprise déclarée, les commissions, les factures et les documents. La réservation dure soixante jours. Les challenges et leurs règlements y figurent aussi.",
+      "reponse": "Dans son espace personnel Axion-IA.com, l'apporteur d'affaires voit le grossiste déclaré, ses commissions, ses factures et ses documents. La réservation dure soixante jours.",
       "sources": [
         {
           "type": "plan12A",
@@ -493,6 +493,10 @@
     {
       "type": "page",
       "slug": "recommander-la-journee-ia-reseau-de-magasins"
+    },
+    {
+      "type": "page",
+      "slug": "recommander-la-journee-ia-transporteur"
     }
   ],
   "appel": {

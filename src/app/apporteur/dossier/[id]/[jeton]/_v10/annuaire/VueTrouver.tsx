@@ -236,6 +236,13 @@ async function Fiche({
       <h2 className="text-fg text-[24px] leading-tight font-extrabold">{f.denomination}</h2>
       {f.enseigne ? <p className="text-fg-soft text-[18px]">{f.enseigne}</p> : null}
       <Etat valeur={f.disponibilite} />
+      {f.disponibilite === "disponible"
+        ? T.ficheOuverte.map((phrase) => (
+            <p key={phrase} className="text-fg mt-3 text-[18px]">
+              {phrase}
+            </p>
+          ))
+        : null}
       <dl className="mt-4 space-y-3 text-[18px]">
         {lignes.map(([terme, valeur]) =>
           valeur ? (
@@ -305,6 +312,8 @@ export async function VueTrouver({
       : recherche
         ? await Resultats({ dossier, jeton, recherche, carnet })
         : null;
+  // Sous le bloc de tête, comme sur les autres écrans de la rubrique.
+  const sousOnglets = <OngletsEntreprises contexte={contexte} actif="trouver" {...onglets} />;
   return (
     <EspaceCadre
       actif="entreprises"
@@ -312,26 +321,33 @@ export async function VueTrouver({
       id={dossier.id}
       jeton={jeton}
       prenom={dossier.prenom}
+      signeLe={dossier.signeParSocieteAt}
       titre={T.titre}
       sousTitre={T.sousTitre}
       titreDansLaVue={fiche === null}
+      bandeau={{ decor: <Loupe className="sb-decor sb-decor-bandeau" /> }}
     >
       <div className="mt-4 space-y-4" data-vue-b="">
-        <OngletsEntreprises contexte={contexte} actif="trouver" {...onglets} />
         {refusEmprunt ? (
           <p role="alert" className="bg-sand text-fg rounded-2xl p-4 text-[18px] font-bold">
             {TEXTES_VERIFIER.reponses.emprunt}
           </p>
         ) : null}
         {fiche === null ? (
-          <Formulaire id={dossier.id} jeton={jeton} recherche={recherche} />
+          <>
+            <Formulaire id={dossier.id} jeton={jeton} recherche={recherche} />
+            {sousOnglets}
+          </>
         ) : (
-          <a
-            href={`${chemin}#${ancre}`}
-            className={`text-terracotta-deep inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4 ${ANNEAU}`}
-          >
-            {T.retour}
-          </a>
+          <>
+            {sousOnglets}
+            <a
+              href={`${chemin}#${ancre}`}
+              className={`text-terracotta-deep inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4 ${ANNEAU}`}
+            >
+              {T.retour}
+            </a>
+          </>
         )}
         {fiche === null && !recherche ? (
           <Bloc fond="peche" className="flex-row! items-center gap-4!">

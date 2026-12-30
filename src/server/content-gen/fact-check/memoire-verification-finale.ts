@@ -140,6 +140,31 @@ export function lireMemoireVerification(
   return { version: 1, dossier, lots };
 }
 
+/** Clé du JSON du job : réponse à la question fermée posée avant une publication sans relecture. */
+export const CLE_QUESTION_FINALE = "questionFinaleSansRelecture";
+
+export interface VerdictQuestionFinale {
+  readonly empreinte: string;
+  readonly verifieLe: string;
+  readonly reste: boolean;
+  readonly phrases: ReadonlyArray<string>;
+}
+
+/** Verdict déjà payé pour CE texte, encore valable ; toute forme inattendue vaut « rien ». */
+export function lireVerdictQuestionFinale(
+  sortie: unknown,
+  empreinte: string,
+  maintenant: Date = new Date(),
+): VerdictQuestionFinale | null {
+  const v = objet(objet(sortie)?.[CLE_QUESTION_FINALE]);
+  if (v === null || v["empreinte"] !== empreinte || typeof v["reste"] !== "boolean") return null;
+  const verifieLe = v["verifieLe"];
+  if (!texte(verifieLe) || !encoreValable(verifieLe, maintenant)) return null;
+  const phrases = v["phrases"];
+  if (!Array.isArray(phrases) || !phrases.every(texte)) return null;
+  return { empreinte, verifieLe, reste: v["reste"], phrases };
+}
+
 /** Le même JSON sans la mémoire. */
 export function sansMemoireVerification(sortie: Objet): Objet {
   const { [CLE_VERIFICATION_PAYEE]: _memoire, ...reste } = sortie;

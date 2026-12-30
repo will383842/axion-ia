@@ -108,8 +108,9 @@ export interface MesPieces {
   readonly pieces: readonly PieceVue[];
   readonly tronque: boolean;
   /**
-   * Au moins une session dont les pièces au nom des stagiaires restent hors de l'espace : l'écran dit qui les
-   * remet, et n'affirme pas qu'il n'y a rien à signer.
+   * Au moins une session dont les pièces au nom des stagiaires restent hors de l'espace, ou une pièce de
+   * l'entreprise que ce rôle verrait et qui n'y est pas servie : l'écran dit qui les remet, et n'affirme pas
+   * qu'il n'y a rien à signer.
    */
   readonly remisAutrement: boolean;
 }
@@ -132,6 +133,8 @@ export interface MaPrestation {
   readonly pieces: readonly PieceVue[];
   /** L'espace porte plus de pièces que `MAX_AFFICHES` : les plus anciennes de cette prestation manquent. */
   readonly tronque: boolean;
+  /** Comme `MesPieces.remisAutrement`, pour cette seule prestation. */
+  readonly remisAutrement: boolean;
 }
 
 // ── Compte ───────────────────────────────────────────────────────────────────

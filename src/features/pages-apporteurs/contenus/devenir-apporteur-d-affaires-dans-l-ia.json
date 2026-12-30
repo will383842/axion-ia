@@ -1,13 +1,13 @@
 {
   "slug": "devenir-apporteur-d-affaires-dans-l-ia",
-  "titre": "Devenir apporteur d'affaires dans l'IA : le chemin",
-  "description": "Le chemin pour présenter des organisations à une société d'IA sans être technicien : les étapes, le partage des rôles et les conditions.",
-  "h1": "Comment devenir apporteur d'affaires dans l'IA ?",
+  "titre": "Apporteur d'affaires dans l'IA, sans être technicien",
+  "description": "Devenir apporteur d'affaires dans l'intelligence artificielle : les étapes, trois phrases pour en parler, le partage des rôles et la commission.",
+  "h1": "Devenir apporteur d'affaires dans l'IA sans être technicien ?",
   "h1Accent": "l'IA",
   "accroche": "L'IA, c'est notre métier. Les rencontres, c'est le vôtre.",
-  "reponse": "Vous repérez une organisation qui voudrait mieux travailler, vous la déclarez, puis Axion-IA.com la rencontre. La technique ne vous revient jamais : votre part est de faire se croiser les bonnes personnes.",
-  "fil": "Apporteur dans l'IA",
-  "misAJour": "2026-12-29",
+  "reponse": "Pour devenir apporteur d'affaires dans l'IA, obtenez un SIREN actif, signez le contrat, puis présentez une organisation à Axion-IA.com. Aucune compétence technique n'est demandée : ses spécialistes expliquent, chiffrent et réalisent.",
+  "fil": "Apporteur d'affaires dans l'IA",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "trajet",
     "mots": ["Repérer", "Déclarer", "Rencontrer", "Être payé"],
@@ -292,7 +292,7 @@
     },
     {
       "question": "Puis-je ajouter l'apport d'affaires en IA à mon métier ?",
-      "reponse": "Oui : rien ne vous oblige à quitter votre métier, ni à tenir un rythme. Vos engagements actuels, eux, méritent d'être relus avant la première présentation.",
+      "reponse": "Oui, rien dans le contrat d'Axion-IA.com ne vous oblige à quitter votre métier, ni à tenir un rythme. Vos engagements actuels, eux, méritent d'être relus avant la première présentation.",
       "sources": [
         {
           "type": "site",
@@ -345,7 +345,7 @@
     },
     {
       "question": "Faut-il créer une entreprise d'IA pour présenter des dirigeants ?",
-      "reponse": "Non. Un indépendant d'un tout autre domaine peut signer avec son numéro SIREN actif, dès lors que les règles de son métier ne s'y opposent pas.",
+      "reponse": "Non. Un indépendant d'un tout autre domaine peut signer avec Axion-IA.com, avec son numéro SIREN actif, dès lors que les règles de son métier ne s'y opposent pas.",
       "sources": [
         {
           "type": "site",
@@ -359,8 +359,8 @@
       ]
     },
     {
-      "question": "Une piste en IA reste-t-elle à moi le temps qu'elle mûrisse ?",
-      "reponse": "Oui, pendant 60 jours après votre déclaration ; et si le dirigeant prend rendez-vous entre-temps, l'établissement vous reste attaché 6 mois.",
+      "question": "Que devient un contact qui met du temps à se décider sur l'IA ?",
+      "reponse": "Axion-IA.com vous le réserve 60 jours après votre déclaration. Si le dirigeant prend rendez-vous entre-temps, l'établissement vous reste attaché 6 mois.",
       "sources": [
         {
           "type": "site",
@@ -403,12 +403,12 @@
     {
       "type": "site",
       "href": "/fr/devenir-commercial-ia",
-      "libelle": "La page d'entrée des apporteurs"
+      "libelle": "Devenir apporteur d'affaires : par où commencer"
     },
     {
       "type": "site",
       "href": "/fr/journee-ia",
-      "libelle": "Voir l'offre de La Journée IA"
+      "libelle": "La Journée IA, l'offre à faire connaître"
     }
   ],
   "appel": {

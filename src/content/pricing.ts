@@ -466,8 +466,8 @@ export const ANCIENS_IDS_FORMATION: Readonly<Record<string, string>> = {
  *
  * Constante À PART, volontairement : elle n'entre ni dans `AUDIT_TIERS` ni dans
  * `INTERVENTION_TIERS`, lus par /tarifs, la réservation et les commissions. La page
- * /journee-ia lit ce montant ici : aucun prix en dur ailleurs. Aucune commission tant que
- * Williams ne l'a pas tranchée (pas de `commissionId`).
+ * /journee-ia lit ce montant ici : aucun prix en dur ailleurs. Pas de `commissionId` : la
+ * commission de la Journée IA est à l'annexe 1 du contrat (`FORFAIT_JOURNEE_IA_CENTS`).
  */
 export const JOURNEE_IA_TIER: PricingTier = {
   id: "journee-ia",
@@ -955,6 +955,13 @@ export const COMMISSION_FORMATION_PAR_JOURNEE_EUR = 500;
  */
 export const COMMISSION_CONFERENCE_EUR = 500;
 
+/**
+ * Commission indicative d'une JOURNÉE IA payée, montrée par les pages publiques. À PART de la formation : changer le
+ * forfait d'une formation ne doit pas changer ce montant. Le calcul lit `FORFAIT_JOURNEE_IA_CENTS` (annexe 1 du
+ * contrat) ; un essai garde les deux égaux.
+ */
+export const COMMISSION_JOURNEE_IA_EUR = 500;
+
 /** Commission due pour `jours` journées de formation vendues. */
 export function commissionFormation(jours: number): number {
   return jours * COMMISSION_FORMATION_PAR_JOURNEE_EUR;
@@ -968,6 +975,9 @@ export function commissionFormation(jours: number): number {
  *
  * Formations : montant = `COMMISSION_FORMATION_PAR_JOURNEE_EUR` × nombre de
  * journées (cf. ci-dessus). Aucun montant de formation écrit en dur ici.
+ *
+ * ⚠️ 1-to-1 (30 %) et conférence (500 €) : contrats 2.3 à 2.6 seulement. Les contrats 2.8 et
+ * suivants ne les commissionnent pas (annexe 1, A1.3 et A1.6) ; le calcul des commissions le sait.
  */
 export const COMMERCIAL_COMMISSIONS: ReadonlyArray<CommercialCommission> = [
   {
@@ -1011,6 +1021,8 @@ export const COMMERCIAL_COMMISSIONS: ReadonlyArray<CommercialCommission> = [
     // Contrat 2.3, A1.1 (2026-10-07) : 500 € par journée, SANS limite. Plus de « 3 jours et + » à
     // 1 500 € (qui plafonnait une formation de 5 jours) : 3 jours = 1 500 €, et chaque journée en
     // plus ajoute 500 € (5 jours = 2 500 €) — `resoudreCommission` et le moteur le calculent.
+    // ⚠️ Contrats 2.3 à 2.6 SEULEMENT. Depuis le 27/11/2026 : 1 000 € au plus pour 3 jours ou plus
+    // (`PLAFOND_FORMATION_LONGUE_CENTS`, `regles.ts`).
     labelFr: "Formation 3 jours",
     labelEn: "3-day training",
     kind: "flat",
@@ -1020,6 +1032,7 @@ export const COMMERCIAL_COMMISSIONS: ReadonlyArray<CommercialCommission> = [
     descriptionEn: "€500 per day sold, with no cap: 3 days = €1,500, 5 days = €2,500.",
   },
   {
+    // ⚠️ Contrats 2.3 à 2.6 SEULEMENT : aucune commission depuis le contrat 2.8 (`regles.ts`).
     // INT-T53-A — la conférence, au forfait. Pas de `basisTierId` : le palier est sur devis, il
     // n'a pas de prix public pour un exemple chiffré.
     id: "com-conference",
@@ -1034,6 +1047,7 @@ export const COMMERCIAL_COMMISSIONS: ReadonlyArray<CommercialCommission> = [
     id: "com-un-a-un",
     labelFr: "Intervention 1-to-1 (dirigeant ou collaborateur)",
     labelEn: "1-on-1 session (executive or team member)",
+    // ⚠️ Contrats 2.3 à 2.6 SEULEMENT : aucune commission depuis le contrat 2.8, A1.3 (`regles.ts`).
     // Contrat 2.3, annexe 1 (A1.2) : 30 % du montant hors taxes facturé (décision de Will,
     // 07/10 : « aligne tout sur le contrat »). Avant : « sur barème », non publié — alors que
     // le moteur de calcul (`regles.ts`, TAUX_BPS.un_a_un) et le contrat payaient déjà 30 %.

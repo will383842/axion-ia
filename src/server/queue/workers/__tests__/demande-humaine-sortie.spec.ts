@@ -25,6 +25,7 @@ const h = vi.hoisted(() => {
     appelsGenerateur: 0,
     echecs: 0,
     planAutorise: false,
+    relectureRemise: false,
     surGeneration: null as null | (() => Promise<void>),
     fileBoucle: vi.fn(),
     publication: vi.fn(),
@@ -219,7 +220,11 @@ vi.mock("@/server/content-gen/correction/corriger-article", async (importOrigina
   }),
 }));
 vi.mock("@/server/actions/content-gen/_settings", () => ({
-  readContentGenConfig: async (_k: string, def: unknown) => def,
+  // « Plan permis » suppose aussi la relecture obligatoire levée dans la console.
+  readContentGenConfig: async (k: string, def: unknown) =>
+    k === "policies" && h.etat.planAutorise && !h.etat.relectureRemise
+      ? { publicationSansRelectureAutorisee: true }
+      : def,
 }));
 vi.mock("@/server/qualiopi/config/financing", () => ({ financementPublicCitable: () => false }));
 vi.mock("@/server/content-gen/shared/content-gen-alerts", () => ({
@@ -287,6 +292,7 @@ beforeEach(() => {
   h.etat.echecs = 0;
   h.etat.note = 50;
   h.etat.planAutorise = false;
+  h.etat.relectureRemise = false;
   h.etat.surGeneration = null;
   h.etat.fiche = { id: "rq-1", status: "needs_edits" };
   h.etat.ligne = {
@@ -497,6 +503,16 @@ describe(
       expect(h.etat.publication).toHaveBeenCalledTimes(1);
     });
 
+    it("plan permis mais relecture obligatoire dans la console : à relire, rien publié", async () => {
+      h.etat.fiche = null;
+      h.etat.note = 95;
+      h.etat.planAutorise = true;
+      h.etat.relectureRemise = true;
+      await lancer();
+      expect(h.etat.ligne!.status).toBe("needs_review");
+      expect(h.etat.publication).not.toHaveBeenCalled();
+    });
+
     it("c bis) boucle automatique au-dessus du seuil, plan permis : publication comme avant", async () => {
       regeneration("Points à corriger : le titre est trop long.");
       // Sans fiche : une fiche en attente impose désormais la relecture humaine (cf. statutSortieGeneration).
@@ -516,7 +532,14 @@ describe(
   "délai maximal : une ancienne exécution n'abîme pas la nouvelle",
   { timeout: 30_000 },
   () => {
-    afterEach(() => vi.useRealTimers());
+    // Le worker ne traite pas deux fois le même contenu à la fois : après le cas, l'appel resté sans
+    // réponse finit par échouer, sinon `job-1` resterait « en cours » pour le cas suivant.
+    let couperLeFournisseur: (e: Error) => void = () => undefined;
+    afterEach(async () => {
+      vi.useRealTimers();
+      couperLeFournisseur(new Error("fournisseur coupé après le cas"));
+      await new Promise<void>((r) => setTimeout(r, 0));
+    });
 
     async function depasserLeDelai(entreTemps?: () => void) {
       vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
@@ -524,7 +547,8 @@ describe(
       const generationAtteinte = new Promise<void>((r) => (atteint = r));
       h.etat.surGeneration = () => {
         atteint();
-        return new Promise<void>(() => undefined); // le fournisseur ne répond jamais
+        // le fournisseur ne répond pas avant le délai
+        return new Promise<void>((_ok, ko) => (couperLeFournisseur = ko));
       };
       const exec = lancer();
       exec.catch(() => undefined);

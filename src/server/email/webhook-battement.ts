@@ -119,6 +119,23 @@ export async function noterAppelRecu(maintenant: Date = new Date()): Promise<voi
   }
 }
 
+/** Dernier appel SIGNE dont la signature a ete refusee : des rejets ont pu se perdre. */
+const CLE_REFUS = "zeptomail:webhook:dernier-refus";
+
+/** A appeler quand un appel porte une signature et qu'elle est refusee. Fail-soft. */
+export async function noterRefusSignature(maintenant: Date = new Date()): Promise<void> {
+  try {
+    await redis.set(CLE_REFUS, maintenant.toISOString());
+  } catch {
+    // Silence volontaire : un 500 repete ferait desabonner ZeptoMail.
+  }
+}
+
+/** Date ISO du dernier refus, `null` s'il n'y en a pas, `undefined` si la lecture a echoue. */
+export async function lireDernierRefus(): Promise<string | null | undefined> {
+  return lireBattement(CLE_REFUS, undefined);
+}
+
 /**
  * Delai au-dela duquel on abandonne la lecture.
  *
@@ -144,7 +161,7 @@ const DELAI_LECTURE_MS = 1_500;
  * Ne leve jamais, et ne depasse jamais {@link DELAI_LECTURE_MS}.
  */
 export async function lireDernierAppelRecu(): Promise<string | null> {
-  return lireBattement(CLE_RECU);
+  return lireBattement(CLE_RECU, null);
 }
 
 /**
@@ -156,18 +173,23 @@ export async function lireDernierAppelRecu(): Promise<string | null> {
  * Ne leve jamais, et ne depasse jamais {@link DELAI_LECTURE_MS}.
  */
 export async function lireDernierAppelWebhook(): Promise<string | null> {
-  return lireBattement(CLE);
+  return lireBattement(CLE, null);
 }
 
-/** Lecture bornee et fail-soft, commune aux deux battements. */
-async function lireBattement(cle: string): Promise<string | null> {
+/** Lecture bornee et fail-soft, commune aux battements. `illisible` : Redis muet ou en panne. */
+async function lireBattement<T extends null | undefined>(
+  cle: string,
+  illisible: T,
+): Promise<string | T | null> {
   try {
+    const muet = Symbol("muet");
     const valeur = await Promise.race([
       redis.get(cle),
-      new Promise<null>((resoudre) => setTimeout(() => resoudre(null), DELAI_LECTURE_MS)),
+      new Promise<typeof muet>((resoudre) => setTimeout(() => resoudre(muet), DELAI_LECTURE_MS)),
     ]);
+    if (valeur === muet) return illisible;
     return typeof valeur === "string" && valeur.length > 0 ? valeur : null;
   } catch {
-    return null;
+    return illisible;
   }
 }

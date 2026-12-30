@@ -1,13 +1,13 @@
 {
   "slug": "primes-et-challenges-apporteur-d-affaires",
-  "titre": "Primes et challenges d'apporteur d'affaires",
+  "titre": "Primes et challenges d'apporteur d'affaires : les règles",
   "description": "Ce qu'est un challenge d'apporteur chez Axion-IA.com : ce qui compte, où lire le règlement et en quoi il diffère de la commission.",
-  "h1": "Primes et challenges : comment ça marche ?",
+  "h1": "Primes et challenges d'apporteur d'affaires : comment ça marche ?",
   "h1Accent": "challenges",
   "accroche": "Des primes à gagner, des challenges à vivre ensemble.",
-  "reponse": "Un challenge est une invitation libre, liée à des Journées IA facturées sur une période puis payées. Une prime peut s'ajouter à la commission selon un règlement propre, à lire dans votre espace.",
-  "fil": "Primes et challenges",
-  "misAJour": "2026-12-29",
+  "reponse": "Chez Axion-IA.com, un challenge est une invitation libre faite aux apporteurs d'affaires, liée à des Journées IA facturées sur une période puis payées. Une prime peut s'ajouter à la commission, selon un règlement écrit.",
+  "fil": "Primes et challenges d'apporteur",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "journee",
     "mots": ["Le règlement", "La période", "La facture", "Le paiement"],
@@ -45,11 +45,11 @@
           },
           {
             "titre": "La période court",
-            "texte": "Ses premier et dernier jours sont écrits. Il n'y a ni relance ni compteur pour vous presser."
+            "texte": "Le règlement dit quand elle commence et finit : mêmes dates pour tous, ou durée propre à chaque apporteur."
           },
           {
             "titre": "Les factures sont établies",
-            "texte": "Seules comptent les Journées IA facturées entre ces deux dates, auprès d'entreprises qui vous sont attribuées."
+            "texte": "Seules comptent les Journées IA facturées pendant cette période, auprès d'entreprises qui vous sont attribuées."
           },
           {
             "titre": "Le client règle",
@@ -87,7 +87,7 @@
             "points": [
               "Écrite dans le contrat et sa grille",
               "Liée à chaque vente prévue par cette grille",
-              "Sans date de début ni de fin propre"
+              "Pour les commandes signées pendant que l'entreprise vous est réservée ou attribuée"
             ]
           },
           {
@@ -152,8 +152,9 @@
           }
         ],
         "paragraphes": [
-          "Lisez les dates, le nombre de journées demandé et l'éventuelle date limite de paiement.",
-          "Votre contrat est en version 2.11 ? Signez l'avenant qui y ajoute les primes, afin que les vôtres soient validées.",
+          "Lisez les dates, le nombre de journées demandé, la date limite de paiement, le prix minimum éventuel et ce qui ne compte pas, comme vos propres commandes.",
+          "Regardez si votre contrat prévoit les primes. Sinon, le règlement dit comment participer : avec un avenant à accepter, ou avec une facture que vous établissez.",
+          "La prime n'est pas automatique : nous vérifions chaque condition. Au moment de la payer, chaque Journée comptée doit toujours être réglée, sans annulation ni remboursement total.",
           "La page du règlement reste lisible après la fin."
         ],
         "dessin": "contrat"
@@ -200,9 +201,9 @@
         ],
         "sites": [
           {
-            "nom": "Autoentrepreneur.urssaf.fr",
-            "adresse": "https://www.autoentrepreneur.urssaf.fr/portail/accueil/sinformer-sur-le-statut/lessentiel-du-statut.html",
-            "texte": "Pour la déclaration de vos recettes en micro-entreprise, le site de l'Urssaf est la référence à consulter."
+            "nom": "Entreprendre, Service-Public",
+            "adresse": "https://entreprendre.service-public.gouv.fr/vosdroits/F36232",
+            "texte": "Une prime est une recette de votre activité, comme la commission : cotisations, impôt et, selon votre régime, TVA. En micro-entreprise, cette fiche officielle explique les cotisations."
           }
         ]
       }
@@ -276,7 +277,7 @@
     "intertitre": "Comment prendre de l'élan pour un challenge ?",
     "accent": "l'élan",
     "connaissances": "Le traiteur de vos fêtes de voisinage parle d'alléger ses devis : en récupérant vos plateaux, laissez-lui un flyer, challenge ouvert ou non.",
-    "visites": "Regroupez vos visites sur quelques matinées et prévoyez assez de flyers. Les bons échanges se transforment en entreprises déclarées."
+    "visites": "Vous organisez vos visites comme vous voulez, avec ou sans flyers. Vous déclarez une entreprise après avoir échangé avec un de ses représentants et l'avoir prévenu que vous transmettez son contact."
   },
   "questionsIntertitre": "Des questions sur les challenges d'apporteurs ?",
   "questions": [
@@ -297,7 +298,7 @@
     },
     {
       "question": "Faut-il s'inscrire à un challenge d'apporteur pour y participer ?",
-      "reponse": "Le règlement publié dans votre espace indique comment participer, et s'il faut s'inscrire. Vous restez libre, sans objectif imposé.",
+      "reponse": "Le règlement publié dans l'espace apporteur d'Axion-IA.com indique comment participer, et s'il faut s'inscrire. Vous restez libre, sans objectif imposé.",
       "sources": [
         {
           "type": "plan12A",
@@ -312,7 +313,7 @@
     },
     {
       "question": "Comment obtenir une prime en plus de sa commission d'apporteur ?",
-      "reponse": "Présentez des entreprises qui achètent La Journée IA : les factures établies dans la période du challenge et payées en entier comptent selon le règlement.",
+      "reponse": "Présentez des entreprises qui achètent La Journée IA. Celles facturées dans la période et payées en entier peuvent compter, une fois vérifiées les autres conditions du règlement.",
       "sources": [
         {
           "type": "site",
@@ -322,7 +323,7 @@
       ]
     },
     {
-      "question": "Les challenges d'apporteur sont-ils obligatoires pour toucher la commission ?",
+      "question": "Faut-il participer aux challenges pour toucher sa commission ?",
       "reponse": "Non. La commission ne dépend d'aucun challenge : elle est due quand le client a payé toute sa facture, que vous participiez ou pas.",
       "sources": [
         {
@@ -337,7 +338,7 @@
     },
     {
       "question": "Où voir les dates et les règles d'un challenge en cours ?",
-      "reponse": "Dans votre espace apporteur, sur la page du règlement, qui reste consultable après la fin du challenge. Commencez par lire les dates et conditions.",
+      "reponse": "Dans l'espace apporteur d'Axion-IA.com, sur la page du règlement, qui reste consultable après la fin du challenge. Commencez par lire les dates et conditions.",
       "sources": [
         {
           "type": "plan12A",
@@ -383,9 +384,17 @@
       "slug": "la-journee-ia-ce-que-vous-recommandez"
     },
     {
+      "type": "page",
+      "slug": "ce-que-nous-fournissons-aux-apporteurs"
+    },
+    {
+      "type": "page",
+      "slug": "client-rembourse-commission-apporteur-d-affaires"
+    },
+    {
       "type": "site",
       "href": "/fr/devenir-commercial-ia",
-      "libelle": "Devenir apporteur d'affaires"
+      "libelle": "Devenir apporteur et rejoindre les challenges"
     }
   ],
   "appel": {
@@ -396,9 +405,9 @@
   "avantages": ["espace-personnel", "liberte"],
   "droit": [
     {
-      "phrase": "Pour la déclaration de vos recettes en micro-entreprise, le site de l'Urssaf est la référence à consulter.",
-      "adresseOfficielle": "https://www.autoentrepreneur.urssaf.fr/portail/accueil/sinformer-sur-le-statut/lessentiel-du-statut.html",
-      "luLe": "2026-12-27",
+      "phrase": "Une prime est une recette de votre activité, comme la commission : cotisations, impôt et, selon votre régime, TVA. En micro-entreprise, cette fiche officielle explique les cotisations.",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F36232",
+      "luLe": "2026-12-30",
       "relecteurs": ["Relecture à faire (première)", "Relecture à faire (seconde)"]
     }
   ],

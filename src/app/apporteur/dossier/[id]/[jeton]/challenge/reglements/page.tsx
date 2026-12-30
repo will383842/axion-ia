@@ -19,6 +19,7 @@ import { signalerErreurReseau } from "@/features/apporteurs-reseau/signaler";
 
 import { CorpsB } from "../../_communs/CorpsB";
 import { EspaceCadre } from "../../EspaceCadre";
+import { reserveAvantSignature } from "../../_v10/dernieres/reserve-avant-signature";
 
 export const dynamic = "force-dynamic";
 
@@ -41,6 +42,8 @@ export default async function ReglementsPassesPage({ params }: PageProps) {
   if (!challengesEspaceActifs()) notFound();
   if (id.toLowerCase() === ID_DOSSIER_EXEMPLE) notFound();
   const dossier = await lireDossierOuAccueil(id, jeton);
+  const reserve = reserveAvantSignature(id, jeton, dossier);
+  if (reserve) return reserve;
   if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") notFound();
   let lignes: LigneReglementPasse[] = [];
   try {
@@ -58,7 +61,9 @@ export default async function ReglementsPassesPage({ params }: PageProps) {
       id={dossier.id}
       jeton={jeton}
       prenom={dossier.prenom}
+      signeLe={dossier.signeParSocieteAt}
       titre="Règlements des challenges passés"
+      bandeau={{}}
     >
       <CorpsB v10={espaceV10Pour(dossier.id)}>
         {lignes.length === 0 ? (

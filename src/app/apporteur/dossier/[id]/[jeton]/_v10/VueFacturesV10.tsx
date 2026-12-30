@@ -18,6 +18,7 @@ import { LienInerte } from "../_vues/LienInerte";
 import { CadreV10 } from "./CadreV10";
 import { Carte } from "./blocs/Carte";
 import { DateCalendrier } from "./blocs/DateCalendrier";
+import { Contrat } from "./blocs/dessins";
 import { EtatVide } from "./blocs/EtatVide";
 import { Repli } from "./commissions/Repli";
 import { SousOngletsCommissions } from "./commissions/SousOngletsCommissions";
@@ -189,7 +190,7 @@ export function VueFacturesV10({
   montants,
   maintenant = new Date(),
 }: {
-  dossier: { id: string; prenom: string };
+  dossier: { id: string; prenom: string; signeParSocieteAt?: Date | null };
   contexte: ContexteEspace;
   vue: EspaceCommissionsVue;
   releves: readonly ReleveDeLEspace[];
@@ -206,8 +207,10 @@ export function VueFacturesV10({
       id={dossier.id}
       {...(contexte.mode === "apporteur" ? { jeton: contexte.jeton } : {})}
       prenom={dossier.prenom}
+      signeLe={dossier.signeParSocieteAt}
       titre={T.titre}
       contexte={contexte}
+      bandeau={{ decor: <Contrat className="sb-decor sb-decor-bandeau" /> }}
       sousOngletsParLaVue
     >
       <SousOngletsCommissions contexte={contexte} actif="factures" />

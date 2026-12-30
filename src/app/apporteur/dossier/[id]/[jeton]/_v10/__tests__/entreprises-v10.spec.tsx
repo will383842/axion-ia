@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 const h = vi.hoisted(() => ({
+  annuaire: true,
   dossier: null as Record<string, unknown> | null,
   declarations: [] as Array<{ id: string; etat: string; denomination: string }>,
   fenetre: true,
@@ -34,6 +35,9 @@ vi.mock("../annuaire/echanges", async (original) => ({
 }));
 vi.mock("@/features/apporteurs-reseau/carnet/ouverture", () => ({
   carnetOuvertPour: vi.fn(async () => h.carnet),
+}));
+vi.mock("@/features/apporteurs-reseau/contrat-en-vigueur-parmi", () => ({
+  contratEnVigueurParmi: vi.fn(async () => h.annuaire),
 }));
 vi.mock("@/features/apporteurs-reseau/prestation-presentation", () => ({
   lireCommissionsDesPresentations: vi.fn(async () => new Map()),
@@ -400,11 +404,13 @@ describe("pages : aiguillage, accès, isolation", () => {
     await expect(DemandesPage(params())).rejects.toThrow("NEXT_NOT_FOUND");
   });
 
-  it("mode restreint et dossier non signé : 404 en V10 aussi", async () => {
+  it("mode restreint : 404 en V10 ; dossier non signé : « bientôt », sans rien du dossier", async () => {
     h.dossier = { ...dossier, restreint: true };
     await expect(EntreprisesPage(params())).rejects.toThrow("NEXT_NOT_FOUND");
     h.dossier = { ...dossier, statut: "dossier_en_cours" };
-    await expect(EntreprisesPage(params())).rejects.toThrow("NEXT_NOT_FOUND");
+    const html = renderToStaticMarkup(await EntreprisesPage(params()));
+    expect(html).toContain("Cette page s&#x27;ouvre quand votre contrat est signé");
+    expect(html).not.toContain(dossier.prenom);
   });
 });
 
@@ -494,6 +500,17 @@ describe("les mêmes onglets sur les cinq écrans", () => {
     expect(ecrans).toEqual(
       Array(5).fill("Vos déclarations Trouver Mes échanges Demandes reçues Mon carnet"),
     );
+  });
+
+  it("contrat d'avant la 2.13 : ni « Trouver » ni « Mes échanges », nulle part", async () => {
+    vi.stubEnv("APPORTEUR_ANNUAIRE_ENABLED", "true");
+    vi.stubEnv("APPORTEUR_ESPACE_V10_ENABLED", "true");
+    h.annuaire = false;
+    const ecrans = [await VueEntreprisesV10(commun), await DemandesPage({ params })].map((e) =>
+      onglets(renderToStaticMarkup(e)),
+    );
+    h.annuaire = true;
+    expect(ecrans).toEqual(Array(2).fill("Vos déclarations Demandes reçues"));
   });
 
   it("dossier restreint : ni « Trouver » ni « Mes échanges », qui répondraient 404", async () => {

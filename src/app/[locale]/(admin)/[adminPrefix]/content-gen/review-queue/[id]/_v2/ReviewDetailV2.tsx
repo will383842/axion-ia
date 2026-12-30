@@ -44,6 +44,7 @@ import { seuilMinDepuisReglage } from "@/server/content-gen/quality/reglages-bou
 import { FormulaireAvecRefus } from "@/components/admin/content-gen/FormulaireAvecRefus";
 import { BoutonRepasserPorte } from "@/components/admin/content-gen/BoutonRepasserPorte";
 import type { ResultatAction } from "@/server/actions/content-gen/_roles";
+import { cheminApercuContenu } from "@/lib/apercu-contenu";
 import { createPreviewToken } from "@/server/content-gen/shared/preview-token";
 import {
   REVIEW_STATUS_LABELS_FR,
@@ -146,6 +147,9 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
   // formulaires d'approbation. Le serveur la compare au texte du moment de l'envoi.
   const empreinteAffichee = empreinteSortie(review.job.outputJsonRaw);
   const peutPromouvoir = estEnAttente || review.status === "approved";
+  // Lecture seule (et tout rôle que `requireAdmin` refuse) : la fiche se lit, sans bouton de décision.
+  const role = (session?.user as { role?: string } | undefined)?.role;
+  const peutDecider = role === undefined || rolePeutDonnerFeedback(role);
 
   async function corriger(_etat: ResultatAction | null, formData: FormData) {
     "use server";
@@ -335,7 +339,7 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
         </p>
         {review.job.outputJsonRaw ? (
           <iframe
-            src={`/api/content-gen/preview/${review.jobId}?t=${createPreviewToken(review.jobId)}`}
+            src={cheminApercuContenu(review.jobId, createPreviewToken(review.jobId))}
             sandbox="allow-same-origin"
             title="Aperçu contenu"
             className="h-[600px] w-full rounded-[var(--radius-admin-sm)] border border-[color:var(--color-admin-border)] bg-[color:var(--color-admin-paper)]"
@@ -381,7 +385,7 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
               </summary>
               {v.titre ? <p className="admin-meta-block">{v.titre}</p> : null}
               <p className="admin-meta-block whitespace-pre-wrap">{v.extrait}</p>
-              {estEnAttente ? (
+              {estEnAttente && peutDecider ? (
                 <FormulaireAvecRefus action={restaurer}>
                   <input type="hidden" name="index" value={v.index} />
                   <input type="hidden" name="versionDu" value={v.enregistreeLe} />
@@ -481,6 +485,12 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
       <AdminCard>
         <h2 className="admin-h2">Actions de revue</h2>
 
+        {!peutDecider ? (
+          <p className="admin-meta-block" role="note">
+            Votre rôle permet de lire cette fiche, pas d&apos;y décider.
+          </p>
+        ) : null}
+
         {sousSeuil && !estSuperAdmin ? (
           <p className="admin-meta-block" role="note">
             La note qualité ({review.job.qualityScore}/100) est sous le seuil minimum ({seuilMin}) :
@@ -498,11 +508,11 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
           </p>
         ) : null}
 
-        {estEnAttente ? (
+        {peutDecider && estEnAttente ? (
           <CorrigerPassage action={corriger} empreinte={empreinteAffichee} adresse={adresse} />
         ) : null}
 
-        {estEnAttente && !sousSeuil ? (
+        {peutDecider && estEnAttente && !sousSeuil ? (
           <FormulaireAvecRefus action={approve} className="mb-[var(--space-admin-6)]">
             <div className="admin-field">
               <label htmlFor="approve-notes" className="admin-label">
@@ -525,7 +535,7 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
           </FormulaireAvecRefus>
         ) : null}
 
-        {estEnAttente && estSuperAdmin ? (
+        {peutDecider && estEnAttente && estSuperAdmin ? (
           <details className="mb-[var(--space-admin-6)]">
             <summary className="admin-link">Publier quand même</summary>
             <FormulaireAvecRefus action={publierQuandMeme}>
@@ -578,7 +588,7 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
           </details>
         ) : null}
 
-        {estEnAttente && !estSuperAdmin ? (
+        {peutDecider && estEnAttente && !estSuperAdmin ? (
           <details className="mb-[var(--space-admin-6)]">
             <summary className="admin-link">Approuver quand même</summary>
             <FormulaireAvecRefus action={approveEnForcant}>
@@ -610,7 +620,11 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
           </details>
         ) : null}
 
-        {estEnAttente && !sousSeuil && reserves && reserves.etat === "avec_reserve" ? (
+        {peutDecider &&
+        estEnAttente &&
+        !sousSeuil &&
+        reserves &&
+        reserves.etat === "avec_reserve" ? (
           <FormulaireAvecRefus
             action={approveDespiteReserves}
             className="mb-[var(--space-admin-6)]"
@@ -714,7 +728,7 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
           </FormulaireAvecRefus>
         ) : null}
 
-        {peutPromouvoir && !sousSeuil ? (
+        {peutDecider && peutPromouvoir && !sousSeuil ? (
           <FormulaireAvecRefus action={promote} className="mb-[var(--space-admin-6)]">
             <p className="admin-meta-block">
               Approuve l&apos;article ET le rend <strong>visible sur Google</strong> (indexable) :
@@ -726,7 +740,7 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
           </FormulaireAvecRefus>
         ) : null}
 
-        {estEnAttente ? (
+        {peutDecider && estEnAttente ? (
           <FormulaireAvecRefus action={askEdits} className="mb-[var(--space-admin-6)]">
             <div className="admin-field">
               <label htmlFor="edits-comment" className="admin-label">
@@ -749,7 +763,7 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
           </FormulaireAvecRefus>
         ) : null}
 
-        {estEnAttente ? (
+        {peutDecider && estEnAttente ? (
           <FormulaireAvecRefus action={reject}>
             <div className="admin-field">
               <label htmlFor="reject-notes" className="admin-label">

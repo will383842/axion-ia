@@ -56,6 +56,7 @@ function ApercusReseau({
         const rond = v === profil;
         return (
           <CadreApercu
+            echecAvantChargement
             key={v.id}
             src={lienApercuKit(ctx, reseau.cle, v.id)}
             alt=""
@@ -115,7 +116,7 @@ export function VueKitReseauxV10({
                 <a
                   href={`${base}?${new URLSearchParams({ ...(choisi ? { reseau: choisi.cle } : {}), couleurs: c.cle })}`}
                   aria-current={couleurs === c.cle ? "true" : undefined}
-                  className={`${TUILE} ${couleurs === c.cle ? "!bg-terracotta-deep !text-paper" : ""}`}
+                  className={`${TUILE} ${couleurs === c.cle ? "!bg-mocha !text-mocha-fg" : ""}`}
                 >
                   {c.nom}
                 </a>
@@ -159,7 +160,13 @@ export function VueKitReseauxV10({
         <>
           <EnTeteReseauV10 reseau={choisi} afficher={insecable} />
           <h2 className="sr-only">{T.imagesTitre}</h2>
-          <VisuelsReseaux ctx={ctx} kit={{ ...kit, reseaux: [choisi] }} tous afficher={insecable} />
+          <VisuelsReseaux
+            ctx={ctx}
+            kit={{ ...kit, reseaux: [choisi] }}
+            tous
+            afficher={insecable}
+            echecAvantChargement
+          />
           <EcranReseauKitV10 reseau={choisi} kit={kit} afficher={insecable} />
           <p className="mt-6">
             <a href={couleurs ? `${base}?couleurs=${couleurs}` : base} className={TUILE}>

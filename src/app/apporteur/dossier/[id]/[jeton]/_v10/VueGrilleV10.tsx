@@ -17,6 +17,7 @@ import { lienDocument, type ContexteEspace } from "../_vues/contexte";
 import { LienInerte } from "../_vues/LienInerte";
 import { CadreV10 } from "./CadreV10";
 import { Carte } from "./blocs/Carte";
+import { Pieces } from "./blocs/dessins";
 import { Repli } from "./commissions/Repli";
 import { SousOngletsCommissions } from "./commissions/SousOngletsCommissions";
 import { Icone } from "./icones";
@@ -173,7 +174,7 @@ export function VueGrilleV10({
   sousContrat,
   auDix = false,
 }: {
-  dossier: { id: string; prenom: string };
+  dossier: { id: string; prenom: string; signeParSocieteAt?: Date | null };
   contexte: ContexteEspace;
   /** Branche signée hors mode restreint : le cadre complet ; sinon la coquille simple. */
   sousContrat: boolean;
@@ -314,8 +315,10 @@ export function VueGrilleV10({
       id={dossier.id}
       {...(contexte.mode === "apporteur" ? { jeton: contexte.jeton } : {})}
       prenom={dossier.prenom}
+      signeLe={dossier.signeParSocieteAt}
       titre={T.titre}
       contexte={contexte}
+      bandeau={{ decor: <Pieces className="sb-decor sb-decor-bandeau" /> }}
       sousOngletsParLaVue
     >
       {contenu}

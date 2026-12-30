@@ -1,13 +1,13 @@
 {
   "slug": "recommander-la-journee-ia-agence-de-communication",
-  "titre": "Apporteur d'affaires : La Journée IA en communication",
-  "description": "Retouches jamais comptées, plan de charge, comptes rendus de campagne : les sujets à ouvrir avec qui dirige une agence ou un studio.",
+  "titre": "Proposer l'IA à une agence de communication : que dire ?",
+  "description": "Retouches jamais comptées, plan de charge : ce qu'un apporteur d'affaires peut dire au dirigeant d'une agence ou d'un studio pour présenter La Journée IA.",
   "h1": "Présenter La Journée IA à une agence de communication",
   "h1Accent": "agence",
   "accroche": "Des créatifs débordés d'idées, et vous pour les épauler.",
-  "reponse": "Parlez au dirigeant des heures que l'agence fait sans les facturer et des allers-retours avec ses clients. S'il reconnaît son quotidien, proposez-lui qu'Axion-IA.com le contacte.",
-  "fil": "Auprès d'une agence",
-  "misAJour": "2026-12-29",
+  "reponse": "Pour présenter La Journée IA d'Axion-IA.com à une agence de communication, parlez des retouches que personne ne facture. Si le dirigeant reconnaît son quotidien, l'apporteur d'affaires demande son accord et transmet ses coordonnées.",
+  "fil": "La Journée IA en agence de communication",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "studio",
     "mots": ["Brief", "Maquette", "Facture"],
@@ -27,8 +27,8 @@
   "sections": [
     {
       "id": "cas",
-      "intertitre": "Où s'échappent les heures d'un studio ou d'une agence ?",
-      "accent": "heures",
+      "intertitre": "Quelles heures une agence oublie-t-elle de facturer ?",
+      "accent": "oublie",
       "fond": "ivoire",
       "bloc": {
         "type": "cas-concrets",
@@ -129,7 +129,7 @@
         "paragraphes": [
           "Souvent pour créer : textes, visuels, idées. Les exemples ci-dessus portent sur la gestion : suivi des demandes, répartition du travail et facturation.",
           "Demandez simplement ce que son équipe refait à la main autour des projets.",
-          "Les agences relèvent souvent du code 73.11Z ou 70.21Z : il aide à la reconnaître, sans rien dire de ses besoins."
+          "Les agences relèvent souvent du code 73.11Z ou 70.21Z (nomenclature de 2008) : il aide à les reconnaître, sans rien dire de leurs besoins."
         ],
         "dessin": "ecran"
       }
@@ -201,9 +201,9 @@
         ],
         "points": [
           "« Je connais une équipe qui regarde, sur place, où partent les heures non facturées. »",
-          "« Tu factureras davantage dès le mois prochain. »",
-          "« Je peux te négocier le tarif. »",
-          "« Vos créatifs seront remplacés pour les premières versions. »"
+          "À ne pas dire : « Tu factureras davantage dès le mois prochain. »",
+          "À ne pas dire : « Je peux te négocier le tarif. »",
+          "À ne pas dire : « Vos créatifs seront remplacés pour les premières versions. »"
         ],
         "croixDes": 1
       }
@@ -349,7 +349,7 @@
     },
     {
       "question": "La Journée IA est-elle utile à un studio graphique qui utilise déjà l'IA ?",
-      "reponse": "Elle regarde aussi la gestion : suivi des demandes, plan de charge et facturation, là où un studio perd souvent des heures.",
+      "reponse": "Oui : La Journée IA d'Axion-IA.com regarde aussi la gestion d'un studio, avec le suivi des demandes, le plan de charge et la facturation, et pas seulement la création.",
       "sources": [
         {
           "type": "site",
@@ -360,7 +360,7 @@
     },
     {
       "question": "Comment les agences de publicité peuvent-elles gagner en marge avec l'IA ?",
-      "reponse": "En repérant ce qui déborde du contrat et en préparant mieux la facturation ; l'équipe examine ces points avec le dirigeant, dans ses locaux.",
+      "reponse": "En repérant ce qui déborde du contrat et en préparant mieux la facturation. Pendant La Journée IA, Axion-IA.com examine ces points avec le dirigeant de l'agence, dans ses locaux.",
       "sources": [
         {
           "type": "site",
@@ -381,7 +381,7 @@
     },
     {
       "question": "Puis-je présenter l'agence qui crée mes propres supports ?",
-      "reponse": "Oui, en signalant votre relation de client à la déclaration. Demandez son accord avant de transmettre les coordonnées du dirigeant.",
+      "reponse": "Oui, avec l'accord de son dirigeant. À la déclaration, dites à Axion-IA.com que vous êtes client de cette agence.",
       "sources": [
         {
           "type": "site",
@@ -392,7 +392,7 @@
     },
     {
       "question": "Que rapporte la présentation d'une agence de communication ?",
-      "reponse": "{{commission}} HT par Journée IA payée et {{taux}} des frais de mise en service payés, à titre indicatif, selon le contrat.",
+      "reponse": "Pour une agence de communication présentée à Axion-IA.com : {{commission}} HT par Journée IA payée et {{taux}} des frais de mise en service payés, à titre indicatif, selon le contrat.",
       "sources": [
         {
           "type": "plan12A",

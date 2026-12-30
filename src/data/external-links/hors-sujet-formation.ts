@@ -2,6 +2,8 @@
  * Liens de financement / certification de formation (RNCP, France compétences,
  * OPCO, CPF) : hors sujet dans un contenu généré (article d'actualité IA), et le
  * mot « RNCP » déclenche la règle de doctrine « cpf ». Écartés à la sélection.
+ * France Travail aussi : son seul nom, posé dans la section « Sources » par la plateforme,
+ * déclenche la règle « financement-public » et retenait un article sain.
  *
  * Pur, sans import serveur : utilisable par `helpers.ts` et `helpers-server-safe.ts`.
  */
@@ -9,9 +11,9 @@
 import type { ExternalLink } from "./types";
 
 const HOTES_FINANCEMENT_RE =
-  /(^|\.)(francecompetences\.fr|moncompteformation\.gouv\.fr|opco[a-z0-9-]*\.[a-z]+|[a-z0-9-]*opco\.[a-z]+)$/i;
+  /(^|\.)(francecompetences\.fr|moncompteformation\.gouv\.fr|francetravail\.(?:fr|org)|opco[a-z0-9-]*\.[a-z]+|[a-z0-9-]*opco\.[a-z]+)$/i;
 const MOTS_FINANCEMENT_RE =
-  /\b(RNCP|OPCO|CPF|France\s+comp[ée]tences)\b|compte\s+personnel\s+de\s+formation/i;
+  /\b(RNCP|OPCO|CPF|France\s+comp[ée]tences|France\s+Travail)\b|compte\s+personnel\s+de\s+formation/i;
 const TOPICS_FINANCEMENT = new Set(["rncp", "cpf", "opco", "financement-formation"]);
 
 export function estLienFinancementFormation(

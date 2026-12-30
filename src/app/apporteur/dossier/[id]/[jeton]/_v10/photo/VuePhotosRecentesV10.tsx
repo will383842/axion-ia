@@ -29,7 +29,7 @@ export function VuePhotosRecentesV10({
   jeton,
   photos,
 }: {
-  dossier: Pick<DossierVue, "id" | "prenom">;
+  dossier: Pick<DossierVue, "id" | "prenom"> & { signeParSocieteAt?: Date | null };
   jeton: string;
   photos: readonly PhotoRecente[];
 }) {
@@ -41,12 +41,12 @@ export function VuePhotosRecentesV10({
       id={dossier.id}
       jeton={jeton}
       prenom={dossier.prenom}
+      signeLe={dossier.signeParSocieteAt}
       titre={T.titre}
+      sousTitre={T.intro}
+      bandeau={{}}
     >
       <div className="mt-5 grid max-w-[640px] gap-4">
-        <Bloc fond="encre">
-          <p>{T.intro}</p>
-        </Bloc>
         {photos.length === 0 ? (
           <Bloc fond="sable">
             <p role="status" data-etat="vide">

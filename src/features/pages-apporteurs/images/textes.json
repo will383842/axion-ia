@@ -540,7 +540,7 @@
     "points": [
       "Mêmes conditions dans chaque région",
       "Aucune zone réservée à personne",
-      "Présenter aussi loin de chez vous"
+      "Présenter aussi loin de votre domicile"
     ],
     "alt": "Un repère posé sur un immeuble parmi d'autres, avec les mots métropole, vos relations et aucune zone réservée.",
     "legende": "Bourg ou grande ville, ce sont les responsables que vous connaissez qui comptent, et La Journée IA se tient ensuite dans leurs locaux."
@@ -1160,5 +1160,16 @@
     ],
     "alt": "Deux cadres face à face, salarié et indépendant, marqués d'une boussole et d'une cible, pour comparer VRP et apporteur.",
     "legende": "L'un défend une offre au nom de son employeur, l'autre présente une entreprise et laisse Axion-IA.com discuter du prix et du contenu."
+  },
+  "artisan-apporteur-d-affaires": {
+    "titre": "Artisan, coiffeur, taxi : devenir apporteur d'affaires",
+    "accent": "apporteur",
+    "points": [
+      "Vos clients vous parlent déjà",
+      "Ni stock ni horaire imposé",
+      "À côté de votre métier"
+    ],
+    "alt": "Une personne reliée à trois immeubles : un artisan et les clients dirigeants qu'il peut présenter à Axion-IA.com.",
+    "legende": "Au salon, à l'atelier ou au volant, un artisan entend parler d'entreprises. Avec l'accord du dirigeant, il donne son nom et l'équipe prend le relais."
   }
 }

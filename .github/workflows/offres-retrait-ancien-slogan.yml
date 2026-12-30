@@ -33,7 +33,7 @@ jobs:
   copie:
     name: Essai sur une copie (R2 → Postgres éphémère)
     if: ${{ inputs.mode == 'copie' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # fournit le client PostgreSQL 16 (runbook R22)
     timeout-minutes: 60
     services:
       postgres:
@@ -65,6 +65,8 @@ jobs:
       - run: pnpm prisma:generate
       - name: Install aws-cli
         run: aws --version 2>/dev/null || (sudo apt-get update && sudo apt-get install -y awscli)
+      - name: Client PostgreSQL de la version du serveur d'essai
+        run: bash scripts/ci/installer-client-postgres.sh
       - name: Restaurer la dernière sauvegarde dans la copie
         env:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
@@ -155,6 +157,7 @@ jobs:
       - name: Setup SSH
         env:
           HETZNER_SSH_KEY: ${{ secrets.HETZNER_SSH_KEY }}
+          CLE_HOTE: ${{ vars.CLE_HOTE_SSH }}
         run: |
           if [ -z "${HETZNER_SSH_KEY:-}" ]; then
             echo "::error::Secret HETZNER_SSH_KEY manquant."
@@ -163,8 +166,10 @@ jobs:
           mkdir -p ~/.ssh
           echo "$HETZNER_SSH_KEY" > ~/.ssh/id_rsa
           chmod 600 ~/.ssh/id_rsa
-          ssh-keyscan -H -T 8 178.105.55.15 >> ~/.ssh/known_hosts 2>/dev/null || true
-          ssh -o BatchMode=yes -o ConnectTimeout=10 root@178.105.55.15 'echo SSH_OK'
+          # Clé d'hôte du serveur connue d'avance (variable de dépôt).
+          [ -n "${CLE_HOTE:-}" ] || { echo "::error::variable CLE_HOTE_SSH absente."; exit 1; }
+          printf '%s\n' "$CLE_HOTE" > ~/.ssh/known_hosts
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=10 root@178.105.55.15 'echo SSH_OK'
 
       - name: Find axion-ia WORKER container
         id: worker
@@ -176,7 +181,7 @@ jobs:
             echo "::error::Secret COOLIFY_WORKER_APP_UUID manquant — le script exige le conteneur worker (src/ + tsx)."
             exit 1
           fi
-          ROWS=$(ssh -o BatchMode=yes root@178.105.55.15 'docker ps --format "{{.Names}}|{{.Status}}"' 2>&1)
+          ROWS=$(ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 'docker ps --format "{{.Names}}|{{.Status}}"' 2>&1)
           NAME=$(echo "$ROWS" | awk -F'|' -v uuid="$COOLIFY_WORKER_APP_UUID" '$1 ~ "^"uuid {print $1; exit}')
           if [ -z "$NAME" ]; then
             echo "::error::Conteneur worker introuvable."
@@ -192,7 +197,7 @@ jobs:
           WORKER: ${{ steps.worker.outputs.name }}
         run: |
           set -euo pipefail
-          ssh -o BatchMode=yes root@178.105.55.15 \
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 \
             "docker exec '$WORKER' node -e \
             \"const{PrismaClient}=require('/app/prisma/generated/client');const p=new PrismaClient();
             p.backupRun.findFirst({where:{component:'postgres',status:'success',startedAt:{gte:new Date(Date.now()-24*3600*1000)}},orderBy:{startedAt:'desc'},select:{startedAt:true}})
@@ -205,9 +210,9 @@ jobs:
         run: |
           set -euo pipefail
           D=/tmp/retrait-slogan-offres
-          ssh -o BatchMode=yes root@178.105.55.15 "rm -rf $D && mkdir -p $D"
-          scp -o BatchMode=yes scripts/carrieres/retrait-ancien-slogan-offres.ts src/server/careers/retrait-ancien-slogan/plan.ts src/server/careers/retrait-ancien-slogan/ecriture.ts root@178.105.55.15:$D/
-          ssh -o BatchMode=yes root@178.105.55.15 "
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 "rm -rf $D && mkdir -p $D"
+          scp -o BatchMode=yes -o StrictHostKeyChecking=yes scripts/carrieres/retrait-ancien-slogan-offres.ts src/server/careers/retrait-ancien-slogan/plan.ts src/server/careers/retrait-ancien-slogan/ecriture.ts root@178.105.55.15:$D/
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 "
             set -e
             docker exec -u 0 '$WORKER' mkdir -p /app/scripts/carrieres /app/src/server/careers/retrait-ancien-slogan
             docker cp $D/retrait-ancien-slogan-offres.ts '$WORKER':/app/scripts/carrieres/retrait-ancien-slogan-offres.ts
@@ -227,11 +232,11 @@ jobs:
           mkdir -p out
           FLAGS="--$MODE --rapport=/tmp/rapport-slogan.md"
           if [ "$MODE" != "dry-run" ]; then FLAGS="$FLAGS --plan-sha=$PLAN_SHA"; fi
-          ssh -o BatchMode=yes root@178.105.55.15 "docker exec '$WORKER' rm -f /tmp/rapport-slogan.md"
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 "docker exec '$WORKER' rm -f /tmp/rapport-slogan.md"
           code=0
-          ssh -o BatchMode=yes root@178.105.55.15 \
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 \
             "docker exec '$WORKER' sh -ec 'cd /app && node_modules/.bin/tsx scripts/carrieres/retrait-ancien-slogan-offres.ts $FLAGS'" 2>&1 | tee out/run.log || code=$?
-          ssh -o BatchMode=yes root@178.105.55.15 "docker cp '$WORKER':/tmp/rapport-slogan.md -" 2>/dev/null | tar -xO > out/rapport.md || true
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 "docker cp '$WORKER':/tmp/rapport-slogan.md -" 2>/dev/null | tar -xO > out/rapport.md || true
           grep -o 'PLAN_SHA=[0-9a-f]*' out/run.log >> "$GITHUB_STEP_SUMMARY" || true
           exit "$code"
 
@@ -244,7 +249,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p out
-          ssh -o BatchMode=yes root@178.105.55.15 \
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 \
             "docker exec '$WORKER' sh -ec 'cd /app && node_modules/.bin/tsx scripts/carrieres/retrait-ancien-slogan-offres.ts --dry-run'" 2>&1 | tee out/controle.log
           ATTENDU="a-ecrire=0 deja-fait=10 refus=0"
           if [ "$MODE" = "restore" ]; then ATTENDU="a-ecrire=10 deja-fait=0 refus=0"; fi

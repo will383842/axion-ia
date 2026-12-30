@@ -120,17 +120,21 @@ describe("la mention IA reste affichée (article publié sans relecture humaine)
       /interface AiContentDisclaimerProps\s*{\s*readonly locale: "fr" \| "en";\s*readonly className\?: string;\s*}/,
     );
   });
-  it.each(["Actualite", "Analyse", "Chiffres", "Faq", "GuidePilier"])(
-    "le gabarit %s rend le bandeau sans condition",
-    (g) => {
-      const src = lire(`src/components/article-v2/gabarits/Gabarit${g}.tsx`);
-      const lignes = src.split("\n");
-      const i = lignes.findIndex((l) => l.includes("<AiContentDisclaimer"));
-      expect(i).toBeGreaterThan(-1);
-      expect(lignes[i]!.trim()).toBe("<AiContentDisclaimer locale={loc} />");
-      expect(lignes[i - 1]!).not.toMatch(/&&|\?|:\s*$/);
-    },
-  );
+  it.each(["Actualite", "GuidePilier"])("le gabarit %s rend le bandeau sans condition", (g) => {
+    const src = lire(`src/components/article-v2/gabarits/Gabarit${g}.tsx`);
+    const lignes = src.split("\n");
+    const i = lignes.findIndex((l) => l.includes("<AiContentDisclaimer"));
+    expect(i).toBeGreaterThan(-1);
+    expect(lignes[i]!.trim()).toBe("<AiContentDisclaimer locale={loc} />");
+    expect(lignes[i - 1]!).not.toMatch(/&&|\?|:\s*$/);
+  });
+  it("l'article de blog 2027 rend la mention IA sans condition", () => {
+    const lignes = lire("src/app/[locale]/blog/_v2027/CorpsArticle.tsx").split("\n");
+    const i = lignes.findIndex((l) => l.includes("Article rédigé avec l’aide d’une IA générative"));
+    expect(i).toBeGreaterThan(0);
+    expect(lignes[i - 1]!.trim()).toBe('<p className="a-ia">');
+    expect(lignes[i - 2]!.trim()).toBe("{p.complements?.infographies}");
+  });
 });
 
 describe("l'automatique ne simule jamais une validation humaine", () => {
