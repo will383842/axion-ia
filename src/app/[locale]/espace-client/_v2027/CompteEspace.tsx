@@ -28,6 +28,7 @@ import {
 
 import {
   ACCES_RETIRE,
+  AUTRE_DOMAINE,
   CHEMIN_FEUILLE_INVITER,
   CODES_DE_CHAMP,
   CODES_DE_PAGE,
@@ -182,13 +183,19 @@ function feuilleDemandee(
 
 /** « Invitation envoyée » se vérifie dans la liste avant de se dire : l'adresse de la page ne prouve rien. */
 function confirmationDe(
-  { etat, qui }: DemandeCompte,
+  { etat, qui, domaine }: DemandeCompte,
   personnes: readonly PersonneEspace[],
 ): CompteProps["confirmation"] {
   if (etat === ACCES_RETIRE) return { genre: "retrait" };
   if (etat !== INVITATION_ENVOYEE) return undefined;
   const invitee = personnes.find((p) => p.cle === qui && p.enAttente && !p.aRenvoyer);
-  return invitee && { genre: "invitation", nom: invitee.nom };
+  return (
+    invitee && {
+      genre: "invitation",
+      nom: invitee.nom,
+      ...(domaine === AUTRE_DOMAINE ? { autreDomaine: true } : {}),
+    }
+  );
 }
 
 /** Ce que le Responsable voit en plus. */
