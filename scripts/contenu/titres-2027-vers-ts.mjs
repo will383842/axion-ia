@@ -47,6 +47,25 @@ export const SOURCES_OFFICIELLES_PAR_ID = {
   ],
 };
 
+/**
+ * Rubrique du blog de chaque titre (écrite dans `activiteSlug`, mêmes valeurs que le plan 365), lue
+ * titre par titre. Un titre absent d'ici va dans ACTIVITE_PAR_DEFAUT. La correspondance avec la
+ * rubrique est dans plan-365/rubrique.ts.
+ */
+export const ACTIVITE_PAR_DEFAUT = "implementation";
+const TITRES_PAR_ACTIVITE = {
+  audit:
+    "C502 C503 C721 C722 C723 N08 N19 N22 N25 N43 N44 N51 N66 N84 N85 N86 N90 C522 C524 C530 C540 C541 C557 C563 C570 C575 C583 C589 C594 C658 C686 C720 C748 C750",
+  "interventions-formations": "N37 C696 C571",
+  "un-a-un": "C492 N45 N65 N93 N95 N96 N97 C505",
+  "sites-web-augmentes": "N16 N39 N88 N91 C526 C531 C535 C542 C745",
+};
+export const ACTIVITE_PAR_ID = Object.fromEntries(
+  Object.entries(TITRES_PAR_ACTIVITE).flatMap(([activite, ids]) =>
+    ids.split(" ").map((id) => [id, activite]),
+  ),
+);
+
 const APP = path.join(racine, "src/app/[locale]");
 
 function lireSlugs(fichier, motif) {
@@ -185,7 +204,7 @@ export function construire(texteCsv) {
       cta: "diagnostic",
       cible: "PME",
       secteurSlug: secteur || null,
-      activiteSlug: null,
+      activiteSlug: ACTIVITE_PAR_ID[id] ?? ACTIVITE_PAR_DEFAUT,
       titreDate: false,
       prioritaire: true,
       angle: angle.trim(),

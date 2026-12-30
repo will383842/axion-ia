@@ -6,6 +6,7 @@
 // SP-04 P1 — liens contextuels template parent + review-queue associée.
 
 import Link from "next/link";
+import { cleFiche, lienFiche } from "@/features/console-contenus/liens";
 import {
   AdminPageShell,
   AdminPageHeader,
@@ -379,6 +380,17 @@ export function JobDetailV2({
             {job.reviewQueue ? (
               <li>
                 <strong>Revue :</strong>{" "}
+                {job.reviewQueue.status === "pending" ? (
+                  <>
+                    <Link
+                      href={lienFiche(adminPrefix, cleFiche("j", job.id))}
+                      className="admin-link"
+                    >
+                      Relire (rendu du site)
+                    </Link>
+                    {" · "}
+                  </>
+                ) : null}
                 <Link
                   href={`/fr/${adminPrefix}/content-gen/review-queue/${encodeURIComponent(job.reviewQueue.id)}`}
                   className="admin-link"

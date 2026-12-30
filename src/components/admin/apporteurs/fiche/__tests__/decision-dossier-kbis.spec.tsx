@@ -34,7 +34,10 @@ describe("DecisionDossier : Kbis", () => {
     await u.click(screen.getByRole("button", { name: "Oui, contresigner" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("ne confirme pas ce SIREN");
-    const envoyer = screen.getByRole("button", { name: "Contresigner et envoyer le contrat" });
+    // Le bouton reprend son nom à la fin de l'aperçu, parfois après l'alerte sur une machine chargée.
+    const envoyer = await screen.findByRole("button", {
+      name: "Contresigner et envoyer le contrat",
+    });
     expect(envoyer).toBeDisabled();
 
     await u.click(screen.getByRole("checkbox", { name: LIBELLE_CASE_KBIS }));

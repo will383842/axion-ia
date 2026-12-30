@@ -100,8 +100,9 @@ export function trancherApprouveAncien(a: {
   ) {
     return "issue_inconnue";
   }
-  if (a.tache === "echouee") return "rien_parti";
+  // Le journal d'envoi d'abord : une tâche échouée APRÈS le départ ne remet pas la ligne « à valider ».
   if (statut === "sent" || statut === "bounced") return "parti";
+  if (a.tache === "echouee") return "rien_parti";
   if (statut !== "pending") return "rien_parti";
   const ageMin = (a.maintenant.getTime() - a.approuveAt.getTime()) / 60_000;
   if (ageMin < AGE_JOURNAL_ORPHELIN_MIN) return "attendre";

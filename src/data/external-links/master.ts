@@ -39,6 +39,50 @@ const verificationOverrides: Record<string, VerificationOverride> = Object.fromE
 ) as Record<string, VerificationOverride>;
 
 /**
+ * Les fichiers importés d'un texte Markdown ont gardé des accents graves ou des astérisques en fin
+ * d'adresse (« …?p=238142` »). Le rédacteur recopie l'adresse sans eux, et le contrôle d'avant
+ * publication la jugeait « hors catalogue » : un article sain restait en brouillon.
+ */
+const sansRestesMarkdown = (texte: string): string => texte.replace(/[`*]+$/, "");
+
+const LIENS_FUSIONNES: ExternalLink[] = [
+  ...LINKS_NATIONAL_FR,
+  ...LINKS_INTERNATIONAL,
+  ...LINKS_REGIONS,
+  ...LINKS_CITIES_TOP_200,
+  ...LINKS_VERTICALES,
+  ...LINKS_TOPICS,
+  ...LINKS_PRESS_FR,
+  ...LINKS_MANUAL_ADDITIONS,
+  ...LINKS_AUTO_SEEDED,
+  ...LINKS_AUTO_SEEDED_VERTICAL,
+  ...LINKS_AUTO_SEEDED_REGIONS_BOOST,
+].map((brut) => {
+  const l = {
+    ...brut,
+    url: sansRestesMarkdown(brut.url),
+    title: sansRestesMarkdown(brut.title),
+  };
+  const override = verificationOverrides[l.id];
+  if (!override) return l;
+  return {
+    ...l,
+    status: override.status,
+    lastCheckedAt: override.lastCheckedAt,
+    paywall: override.paywall,
+    indexable: override.indexable,
+    isCompetitor: override.isCompetitor,
+    hasSchemaOrg: override.hasSchemaOrg,
+  };
+});
+
+const estSelectionnable = (l: ExternalLink): boolean =>
+  l.status === "active" || l.status === "redirect_acceptable";
+
+/** Une fois nettoyée, une adresse peut doubler une source déjà proposée : la première est gardée. */
+const adressesSelectionnables = new Set<string>();
+
+/**
  * Liste mutable (pour permettre l'hydratation `refreshUsageStats()` qui
  * met à jour `usageCount` / `lastUsedAt` depuis la DB).
  *
@@ -51,30 +95,11 @@ const verificationOverrides: Record<string, VerificationOverride> = Object.fromE
  *  - hasSchemaOrg (signal E-E-A-T)
  *  - isCompetitor (détection runtime hostname)
  */
-export const ALL_EXTERNAL_LINKS: ExternalLink[] = [
-  ...LINKS_NATIONAL_FR,
-  ...LINKS_INTERNATIONAL,
-  ...LINKS_REGIONS,
-  ...LINKS_CITIES_TOP_200,
-  ...LINKS_VERTICALES,
-  ...LINKS_TOPICS,
-  ...LINKS_PRESS_FR,
-  ...LINKS_MANUAL_ADDITIONS,
-  ...LINKS_AUTO_SEEDED,
-  ...LINKS_AUTO_SEEDED_VERTICAL,
-  ...LINKS_AUTO_SEEDED_REGIONS_BOOST,
-].map((l) => {
-  const override = verificationOverrides[l.id];
-  if (!override) return { ...l };
-  return {
-    ...l,
-    status: override.status,
-    lastCheckedAt: override.lastCheckedAt,
-    paywall: override.paywall,
-    indexable: override.indexable,
-    isCompetitor: override.isCompetitor,
-    hasSchemaOrg: override.hasSchemaOrg,
-  };
+export const ALL_EXTERNAL_LINKS: ExternalLink[] = LIENS_FUSIONNES.map((l) => {
+  if (!estSelectionnable(l)) return l;
+  if (adressesSelectionnables.has(l.url)) return { ...l, status: "deprecated" };
+  adressesSelectionnables.add(l.url);
+  return l;
 });
 
 /**

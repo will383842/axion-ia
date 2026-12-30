@@ -186,6 +186,28 @@
           "Plusieurs mois sans rien déclarer ne ferment aucune porte."
         ]
       }
+    },
+    {
+      "id": "officiel",
+      "intertitre": "Où lire les règles de cumul avec une pension ?",
+      "accent": "cumul",
+      "fond": "sable",
+      "bloc": {
+        "type": "sites-officiels",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "sites": [
+          {
+            "nom": "La retraite d'un ancien salarié du privé",
+            "adresse": "https://www.service-public.gouv.fr/particuliers/vosdroits/F13243",
+            "texte": "Si c'était votre cas, une première lecture avant d'appeler votre caisse."
+          }
+        ]
+      }
     }
   ],
   "vitrine": {

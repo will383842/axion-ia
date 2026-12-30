@@ -323,7 +323,10 @@ export async function CorpsAccueil2027() {
                 />
               </div>
               <h3>L’audit</h3>
-              <p>Où partent vos heures, service par service.</p>
+              <p>
+                Nous faisons le point avec vous et vos responsables de service, puis nous allons
+                voir là où il y a le plus à gagner.
+              </p>
             </article>
             <article className="mom">
               <span className="geant" aria-hidden="true" data-m="après-midi"></span>
@@ -383,9 +386,11 @@ export async function CorpsAccueil2027() {
                 Sinon, la journée est remboursée{" "}
                 <span className="nw">
                   <b>intégralement</b>.
-                  <Link className="ast" href="/fr/journee-ia#conditions" prefetch={false}>
+                  {/* Lien ordinaire, pas `Link` : seule une navigation du navigateur ouvre le bloc replié visé. */}
+                  {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- voulu, cf. ci-dessus */}
+                  <a className="ast" href="/fr/journee-ia#conditions">
                     *<span className="sr"> : conditions de remboursement</span>
-                  </Link>
+                  </a>
                 </span>
               </p>
               <details className="plie pl-cond">
