@@ -29,6 +29,7 @@ const EXCLUS: Readonly<Record<string, string>> = {
   portail: "portail stagiaire connecté (noindex)",
   "completer-ma-candidature": "lien personnel (noindex)",
   "vivier-opposition": "lien personnel (noindex)",
+  "apercu-contenu": "aperçu d'un brouillon pour la console, jamais publique (noindex)",
   demande: "page signée du client pour sa demande (lien personnel, noindex)",
   "questionnaire-barometre-ia-2027": "questionnaire (noindex)",
   "plan-du-site":
