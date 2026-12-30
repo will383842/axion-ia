@@ -11,6 +11,10 @@
 // Reset 2FA cross-user : super_admin uniquement (force twoFactorEnabled=false
 // + clear secret). Le user concerne devra refaire le setup 2FA au prochain
 // login.
+//
+// Changer le mot de passe, la double authentification ou le rôle d'un compte,
+// le sien ou celui d'autrui, exige l'identité de l'appelant
+// (`refusIdentiteAppelant`).
 
 "use server";
 
@@ -243,11 +247,28 @@ export async function updateAdminUserAction(
     return { ok: false, error: "Impossible de se suspendre soi-même." };
   }
 
+  // Le formulaire renvoie toujours le rôle. Identique : il n'est pas réécrit.
+  // Différent : l'appelant confirme son identité. Sans confirmation, aucun rôle
+  // n'est donc jamais écrit.
+  let role = parsed.data.role;
+  if (role) {
+    const cible = await prisma.adminUser.findUnique({
+      where: { id: parsed.data.id },
+      select: { role: true },
+    });
+    if (cible?.role === role) {
+      role = undefined;
+    } else {
+      const refus = await refusIdentiteAppelant(session.user.id, formData);
+      if (refus) return { ok: false, error: refus };
+    }
+  }
+
   const resultat = await appliquerMiseAJourCompte(prisma, {
     appelantId: session.user.id,
     cibleId: parsed.data.id,
     nom: parsed.data.name,
-    role: parsed.data.role,
+    role,
     statut: parsed.data.status,
     adresseIp: await getClientIp(),
   });
@@ -302,10 +323,8 @@ export async function reset2FACrossUserAction(
 
   const parsed = reset2FASchema.safeParse({ id: formData.get("id") });
   if (!parsed.success) return { ok: false, error: "ID invalide." };
-  if (parsed.data.id === session.userId) {
-    const refus = await refusIdentiteAppelant(session.userId, formData);
-    if (refus) return { ok: false, error: refus };
-  }
+  const refus = await refusIdentiteAppelant(session.userId, formData);
+  if (refus) return { ok: false, error: refus };
 
   const resultat = await appliquerReinitialisation2FA(prisma, {
     appelantId: session.userId,
@@ -344,10 +363,8 @@ export async function resetPasswordCrossUserAction(
     newPassword: formData.get("newPassword"),
   });
   if (!parsed.success) return { ok: false, error: "Champs invalides." };
-  if (parsed.data.id === session.userId) {
-    const refus = await refusIdentiteAppelant(session.userId, formData);
-    if (refus) return { ok: false, error: refus };
-  }
+  const refus = await refusIdentiteAppelant(session.userId, formData);
+  if (refus) return { ok: false, error: refus };
 
   const passwordHash = await hashPassword(parsed.data.newPassword);
   const resultat = await appliquerReinitialisationMotDePasse(prisma, {

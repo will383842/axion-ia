@@ -11,6 +11,8 @@ export function Setup2FAForm() {
   useEffect(() => {
     if (!state.ok && state.error) erreurRef.current?.focus();
   }, [state]);
+  // Texte exact rendu par `setup2FAConfirmAction`.
+  const motDePasseFaux = !state.ok && state.error === "Mot de passe incorrect.";
   return (
     <form action={formAction} className="admin-form">
       <div className="admin-field">
@@ -24,6 +26,8 @@ export function Setup2FAForm() {
           required
           autoComplete="current-password"
           className="admin-input"
+          aria-invalid={motDePasseFaux ? true : undefined}
+          aria-describedby={motDePasseFaux ? "code-erreur" : undefined}
           disabled={pending}
         />
       </div>

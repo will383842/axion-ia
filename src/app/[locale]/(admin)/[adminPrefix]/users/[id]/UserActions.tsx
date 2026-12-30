@@ -27,6 +27,41 @@ interface Props {
   dernierSuperAdmin: boolean;
 }
 
+/** Identité de la personne connectée, exigée avant une action sensible. */
+function ConfirmationIdentite({ prefixe, disabled }: { prefixe: string; disabled: boolean }) {
+  return (
+    <>
+      <div className="admin-field">
+        <label htmlFor={`${prefixe}-password`} className="admin-label">
+          Votre mot de passe actuel
+        </label>
+        <input
+          id={`${prefixe}-password`}
+          name="password"
+          type="password"
+          required
+          autoComplete="current-password"
+          className="admin-input"
+          disabled={disabled}
+        />
+      </div>
+      <div className="admin-field">
+        <label htmlFor={`${prefixe}-code`} className="admin-label">
+          Votre code à 6 chiffres ou code de secours (si votre double authentification est active)
+        </label>
+        <input
+          id={`${prefixe}-code`}
+          name="code"
+          type="text"
+          autoComplete="one-time-code"
+          className="admin-input"
+          disabled={disabled}
+        />
+      </div>
+    </>
+  );
+}
+
 export function UserActions({
   userId,
   userName,
@@ -42,6 +77,7 @@ export function UserActions({
   const [pwdState, pwdAction, pwdPending] = useActionState(resetPasswordCrossUserAction, initPwd);
   const [confirm2FA, setConfirm2FA] = useState(false);
   const [confirmPwd, setConfirmPwd] = useState(false);
+  const [roleChoisi, setRoleChoisi] = useState(currentRole);
 
   // Seul un super-admin modifie un super-admin ; le dernier super-admin actif
   // ne peut être ni suspendu ni rétrogradé (le serveur applique les mêmes règles).
@@ -56,7 +92,8 @@ export function UserActions({
   return (
     <div className="admin-actions-stack">
       {/* Update name + role + status */}
-      <form action={uAction} className="admin-form">
+      {/* React remet le formulaire à zéro après l'envoi : le choix suit. */}
+      <form action={uAction} className="admin-form" onReset={() => setRoleChoisi(currentRole)}>
         <input type="hidden" name="id" value={userId} />
         <div className="admin-form-row">
           <div className="admin-field">
@@ -81,6 +118,7 @@ export function UserActions({
                 id="role"
                 name="role"
                 defaultValue={currentRole}
+                onChange={(e) => setRoleChoisi(e.target.value)}
                 className="admin-input"
                 disabled={uPending || rolePuisStatutBloques}
               >
@@ -111,6 +149,7 @@ export function UserActions({
             </select>
           </div>
         </div>
+        {roleChoisi !== currentRole && <ConfirmationIdentite prefixe="role" disabled={uPending} />}
         {explication && <p className="admin-meta">{explication}</p>}
         {uState.ok ? (
           <p role="status" className="admin-alert admin-alert-success">
@@ -143,23 +182,26 @@ export function UserActions({
               Réinitialiser…
             </button>
           ) : (
-            <form action={resetAction} className="admin-filters-actions">
+            <form action={resetAction} className="admin-form">
               <input type="hidden" name="id" value={userId} />
-              <button
-                type="submit"
-                className="admin-button admin-button-refuse"
-                disabled={resetPending}
-              >
-                {resetPending ? "Réinitialisation…" : "Confirmer la réinitialisation"}
-              </button>
-              <button
-                type="button"
-                className="admin-button-ghost"
-                onClick={() => setConfirm2FA(false)}
-                disabled={resetPending}
-              >
-                Annuler
-              </button>
+              <ConfirmationIdentite prefixe="reset-2fa" disabled={resetPending} />
+              <div className="admin-filters-actions">
+                <button
+                  type="submit"
+                  className="admin-button admin-button-refuse"
+                  disabled={resetPending}
+                >
+                  {resetPending ? "Réinitialisation…" : "Confirmer la réinitialisation"}
+                </button>
+                <button
+                  type="button"
+                  className="admin-button-ghost"
+                  onClick={() => setConfirm2FA(false)}
+                  disabled={resetPending}
+                >
+                  Annuler
+                </button>
+              </div>
             </form>
           )}
           {resetState.ok && (
@@ -210,6 +252,7 @@ export function UserActions({
                   autoComplete="new-password"
                 />
               </div>
+              <ConfirmationIdentite prefixe="reset-mdp" disabled={pwdPending} />
               <div className="admin-filters-actions">
                 <button
                   type="submit"
