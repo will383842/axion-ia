@@ -285,7 +285,7 @@ export async function CorpsAccueil2027() {
           <div className="tete">
             <p className="surtitre clair">La Journée IA · dans vos locaux</p>
             <h2 className="h2 large" id="t-journee">
-              Une journée chez vous, du matin au <em className="acc">soir</em>
+              Une journée avec vous, du matin au <em className="acc">soir</em>
             </h2>
           </div>
           <div className="frise">
@@ -1752,7 +1752,7 @@ export async function CorpsAccueil2027() {
       <section className="band sable" id="france" aria-labelledby="t-france">
         <div className="in fr-grid">
           <h2 className="h2 fr-titre" id="t-france">
-            Chez vous, partout en <em className="acc">France</em>
+            Dans vos locaux, partout en <em className="acc">France</em>
           </h2>
           <div className="carte-w">{carte}</div>
           <div className="fr-tx">

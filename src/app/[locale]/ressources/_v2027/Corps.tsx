@@ -223,7 +223,7 @@ export async function CorpsRessources2027() {
 
       <NuitFinale2027
         depuis="ressources"
-        appui="Les ressources expliquent ; la Journée IA agit chez vous. Un échange, en visio ou par téléphone, gratuit et sans engagement."
+        appui="Les ressources expliquent ; la Journée IA agit dans votre entreprise. Un échange, en visio ou par téléphone, gratuit et sans engagement."
       />
     </CadrePage2027>
   );

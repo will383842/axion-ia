@@ -117,7 +117,11 @@ export function CorpsSecteur2027({ slug }: { slug: string }) {
           </div>
         </section>
 
-        <OffreJournee />
+        <OffreJournee
+          lieu={
+            s.slug === "collectivites_public" ? "dans votre structure" : "dans votre entreprise"
+          }
+        />
 
         <section className="band mocha" id="bras-droit" aria-labelledby="t-b">
           <div className="in">
