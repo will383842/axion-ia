@@ -171,6 +171,8 @@ docker compose -f /var/www/axion-ia/axionia/docker/docker-compose.production.yml
 ssh "${HETZNER_STORAGE_USER}@${HETZNER_STORAGE_HOST}" "ls -lh /backups/postgres/daily/ | tail -10"
 
 # 3. Restaurer le backup le plus récent (ou un ciblé)
+#    ⚠️ Écrit dans la base de DATABASE_URL. La copie ne vide rien : la base visée doit être VIDE.
+#    psql continue après une erreur et le script annonce quand même « terminé » : lire la sortie.
 bash /var/www/axion-ia/axionia/scripts/backup-postgres.sh \
   --restore axion-ia-pg-daily-<DATE>-<HOST>.sql.gz.enc
 

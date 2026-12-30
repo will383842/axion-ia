@@ -65,10 +65,14 @@ echo "Drill start: $(date)"
 
 ### 6. Restore vers DB drill
 
+La base restaurée est celle de `DATABASE_URL`, et elle seule (le script n'a pas d'option `--target-db`
+et refuse tout argument en trop). Avant de lancer, mettre dans `DRILL_DATABASE_URL` l'adresse de la base
+`axion_ia_drill_YYYYMM`, **jamais celle de la production** :
+
 ```bash
-bash /var/www/axion-ia/axionia/scripts/backup-postgres.sh \
-  --restore axion-ia-pg-daily-2026-05-14-cpx42.sql.gz.enc \
-  --target-db axion_ia_drill_$(date +%Y%m)
+DATABASE_URL="${DRILL_DATABASE_URL:?adresse de la base drill}" \
+  bash /var/www/axion-ia/axionia/scripts/backup-postgres.sh \
+  --restore axion-ia-pg-daily-<AAAAMMJJ-HHMMSS>-<HOST>.sql.gz.enc
 ```
 
 ### 7. Re-apply FTS migrations (raw SQL hors Prisma)

@@ -78,6 +78,8 @@ START_TS=$(date +%s)
 if [ -n "${DRILL_ARCHIVE:-}" ]; then
   archive_choisie_valide docuseal || { echo "❌ L'archive demandée n'est pas une archive docuseal/"; exit 1; }
   CLE="${DRILL_ARCHIVE}"
+  # Journaux publics : le dossier seulement, jamais le nom du fichier.
+  echo "  Archive ciblée : l'archive choisie à la main dans ${CLE%/*}/"
 else
 echo "▶ Listing R2 docuseal/${BACKUP_TYPE}…"
 LATEST=$(s3 s3 ls "s3://${R2_BUCKET_NAME}/docuseal/${BACKUP_TYPE}/" \
@@ -91,11 +93,16 @@ if [ -z "${LATEST}" ]; then
   exit 1
 fi
 CLE="docuseal/${BACKUP_TYPE}/${LATEST}"
+echo "  Archive ciblée : ${BACKUP_TYPE} du $(printf '%s' "${LATEST}" | sed -nE 's/.*-([0-9]{8}-[0-9]{6})-.*/\1/p') UTC"
 fi
-echo "  Archive ciblée : ${CLE}"
 
 # ─── 2. Télécharger ──────────────────────────────────────────────────────────
-s3 s3 cp "s3://${R2_BUCKET_NAME}/${CLE}" "${WORK_DIR}/backup.enc"
+# La sortie d'aws cite la clé : elle est tue.
+s3 s3 cp "s3://${R2_BUCKET_NAME}/${CLE}" "${WORK_DIR}/backup.enc" >/dev/null 2>&1 || {
+  echo "❌ Téléchargement de la sauvegarde en échec (code $?)"
+  notify_telegram "🔴 [DOCUSEAL-DRILL] Téléchargement en échec"
+  exit 1
+}
 SIZE_MB=$(( $(stat -c%s "${WORK_DIR}/backup.enc" 2>/dev/null || stat -f%z "${WORK_DIR}/backup.enc") / 1024 / 1024 ))
 echo "  Téléchargé : ${SIZE_MB} MB"
 
@@ -120,7 +127,7 @@ echo "▶ Déchiffrement…"
 # La sauvegarde n'est déclarée en cause que si LES DEUX échouent.
 choisir_phrase_sauvegarde "${WORK_DIR}/backup.enc"
 # Une copie hebdomadaire ou mensuelle peut dater d'avant le changement de phrase : quotidienne seulement.
-[ "${BACKUP_TYPE}" != daily ] || signaler_phrase_precedente "[DOCUSEAL-DRILL] "
+[ "${BACKUP_TYPE}" != daily ] || signaler_phrase_precedente "🟠 [DOCUSEAL-DRILL] "
 decrypt_ok=""
 for iter_args in "-iter 100000" ""; do
   # shellcheck disable=SC2086
@@ -326,5 +333,5 @@ fi
 
 DURATION=$(( $(date +%s) - START_TS ))
 echo "✅ Drill Docuseal OK en ${DURATION}s — ${DETAIL}"
-notify_telegram "🟢 [DOCUSEAL-DRILL] OK en ${DURATION}s (${SIZE_MB} MB) · ${DETAIL}"
+notify_telegram "🟢 [DOCUSEAL-DRILL] OK en ${DURATION}s (${SIZE_MB} MB) · ${DETAIL}${DRILL_ARCHIVE:+, archive choisie à la main}"
 exit 0

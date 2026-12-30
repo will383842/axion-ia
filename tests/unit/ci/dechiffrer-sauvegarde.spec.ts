@@ -273,6 +273,8 @@ describe(
     ])("début de copie (lecture %s) : « lecture R2 en échec »", (_, cle) => {
       writeFileSync(path.join(bac, "r2/vide.enc"), "");
       for (const suite of ['>"$WORK/clair"', "| cat >/dev/null"]) {
+        // Sans quoi le témoin du premier tour prouverait le second à sa place.
+        rmSync(path.join(bac, "debut-rate"), { force: true });
         const r = flux(cle, ROTATION, suite);
         expect(r.code).toBe(1);
         expect(r.sortie).toContain("lecture R2 en échec");
