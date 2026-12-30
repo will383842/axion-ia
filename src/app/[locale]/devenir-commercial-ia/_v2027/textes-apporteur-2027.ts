@@ -23,7 +23,7 @@ const MENTION = UN_OU_DIX.cartes[0]!.mention;
 
 export const TEXTES_APPORTEUR: TextesCorpsApporteurs = {
   surtitre: "Apporteur d’affaires indépendant, pas un poste de commercial",
-  h1: { avant: "Apporteur d’affaires : présentez ", accent: "un dirigeant" },
+  h1: { avant: "Apporteur d’affaires\u00a0: présentez ", accent: "un dirigeant" },
   hero: {
     court: "Si l’entreprise paie sa Journée IA, à titre indicatif.",
     long: "Voici la commission, à titre indicatif et selon votre contrat, quand l’entreprise que vous avez présentée commande une Journée IA et paie toute la facture.",
@@ -59,7 +59,7 @@ export const TEXTES_APPORTEUR: TextesCorpsApporteurs = {
       titre: "Et si l’entreprise va plus loin\u00a0?",
       condition: "des frais de mise en service hors taxes, lorsque l’entreprise les a réglés",
     },
-    regle: "Donner un nom ne déclenche rien : seule une facture réglée compte.",
+    regle: "Donner un nom ne déclenche rien\u00a0: seule une facture réglée compte.",
     rythme: {
       avant: "Essayez avec ",
       fort: "une personne",
@@ -92,7 +92,7 @@ export const TEXTES_APPORTEUR: TextesCorpsApporteurs = {
     ],
     regle: "Présentée par vous, réglée par elle",
     detail:
-      "Pour une première fois, ne comptez pas dessus. Lisez d’abord le règlement du moment : il dit quelles ventes comptent.",
+      "Pour une première fois, ne comptez pas dessus. Lisez d’abord le règlement du moment\u00a0: il dit quelles ventes comptent.",
     legende: "Les challenges, sur votre accès personnel",
   },
   profils: {
@@ -122,12 +122,12 @@ export const TEXTES_APPORTEUR: TextesCorpsApporteurs = {
       {
         titre: "Parlez de son travail",
         texte:
-          "Demandez ce qui l’occupe le plus dans son entreprise. Puis : « Puis-je vous présenter à Axion-IA.com ? »",
+          "Demandez ce qui l’occupe le plus dans son entreprise. Puis\u00a0: « Puis-je vous présenter à Axion-IA.com\u00a0?\u00a0»",
       },
       {
         titre: "Saisissez sa fiche",
         texte:
-          "Après son accord : SIRET de l’établissement, nom, fonction, moyen de joindre et date de votre échange.",
+          "Après son accord\u00a0: SIRET de l’établissement, nom, fonction, moyen de joindre et date de votre échange.",
       },
       {
         titre: "Laissez faire l’équipe",
@@ -156,13 +156,13 @@ export const TEXTES_APPORTEUR: TextesCorpsApporteurs = {
     titre: { avant: "Ce que rapporte une ", accent: "mise en relation" },
     libelle: "pour une Journée IA achetée et payée, à titre indicatif",
     regle:
-      "Présenter ne suffit pas. L’entreprise doit commander, puis payer la totalité. Votre contrat fixe les conditions : lisez-le avant de signer.",
+      "Présenter ne suffit pas. L’entreprise doit commander, puis payer la totalité. Votre contrat fixe les conditions\u00a0: lisez-le avant de signer.",
   },
   commencer: {
     titre: { avant: "Avant de ", accent: "vous lancer" },
     items: ["Une entreprise à votre nom", "Un accord signé", "Une personne en tête"],
     statut:
-      "Il faut un SIREN actif, avec l’apport d’affaires déclaré. Cette activité indépendante n’est pas un emploi : personne ne fixe vos horaires ni votre nombre de présentations. Aucun droit d’entrée, aucune exclusivité, aucun CV demandé. Vos déplacements et votre téléphone restent à votre charge.",
+      "Il faut un SIREN actif, avec l’apport d’affaires déclaré. Cette activité indépendante n’est pas un emploi\u00a0: personne ne fixe vos horaires ni votre nombre de présentations. Aucun droit d’entrée, aucune exclusivité, aucun CV demandé. Vos déplacements et votre téléphone restent à votre charge.",
   },
   faqTitre: "Avant une première présentation",
   appelFinal: { titre: { avant: "Un nom vous ", accent: "vient", apres: "\u00a0?" } },

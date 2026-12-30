@@ -259,6 +259,17 @@ function liensDistincts(html: string): Set<string> {
 }
 
 /**
+ * Lien d'INFORMATION imposé à un gabarit précis, hors budget : l'adresse EXACTE, pour ce gabarit seul. Tout
+ * autre lien compte, et la limite de la famille ne bouge pas.
+ *
+ * `espace-client-invitation` (famille A) : la personne invitée n'a rien demandé ; l'e-mail lui dit ce qui est
+ * gardé et renvoie à ses droits, avec un vrai lien vers la politique de confidentialité (REFONTE-461).
+ */
+const LIENS_D_INFORMATION_HORS_BUDGET: Record<string, string> = {
+  "espace-client-invitation": `${SITE_URL}/fr/politique-confidentialite`,
+};
+
+/**
  * Objets dont le dépassement de `OBJET_MAX` est DÉLIBÉRÉ, avec sa raison.
  *
  * 🔑 La liste porte un motif, pas seulement un nom. Une dérogation sans raison
@@ -402,6 +413,13 @@ describe("Référentiel e-mail — régime de famille (§2.5, §5.1, §5.4)", ()
 
       // ── Budget de liens (§5.4) ──────────────────────────────────────────
       const liens = liensDistincts(html);
+      const information = LIENS_D_INFORMATION_HORS_BUDGET[name];
+      if (information) {
+        const trouves = [...liens].filter((l) => l === information);
+        // Contre-témoin : une exception qui ne sert plus rougit.
+        expect(trouves, `${name} : lien d'information déclaré mais absent`).toHaveLength(1);
+        liens.delete(trouves[0]!);
+      }
       expect(
         liens.size,
         `${name} (famille ${famille}) : ${liens.size} liens distincts pour un ` +

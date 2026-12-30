@@ -72,6 +72,8 @@ const ORIGINES_SANS_MARQUE: ReadonlySet<OrigineDemandeEffacement> = new Set(["me
 export interface DemandeEcart {
   readonly email: string;
   readonly origine: OrigineDemandeEffacement;
+  /** Le lieu exact, écrit dans l'alerte à la place du libellé de l'origine. Ne change rien d'autre. */
+  readonly lieu?: string;
   readonly adminUserId?: string | null;
   /** Motif saisi en console (sans adresse). */
   readonly motif?: string | null;
@@ -352,7 +354,7 @@ export async function ecarterPourDemandeEffacement(d: DemandeEcart): Promise<Res
     // La personne se retrouve par la référence de la trace (`journalId`) et l'empreinte de
     // l'alerte (`cibleId`) ; l'adresse se relit dans le canal d'origine de la demande.
     const message =
-      `Demande reçue le ${jourParis(quand)} par ${LIBELLE_ORIGINE[d.origine]}.${sansMarque} ` +
+      `Demande reçue le ${jourParis(quand)} par ${d.lieu ?? LIBELLE_ORIGINE[d.origine]}.${sansMarque} ` +
       "Rien n'a été supprimé. À faire : décider ce qui doit être effacé (art. 17 RGPD) et " +
       `répondre à la personne AVANT LE ${echeance} (un mois, art. 12.3 RGPD). Réf. ${refAlerte}.` +
       `${dansLesCarnets}${surLaPage} Le CRM est à traiter à part.${pannes}`;

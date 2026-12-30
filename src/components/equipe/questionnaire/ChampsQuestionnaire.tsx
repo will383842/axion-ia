@@ -1,6 +1,6 @@
 /**
  * Champs du questionnaire collaborateur. Server Component : rendus en HTML, aucun JavaScript envoyé ;
- * l'îlot client `FormulaireQuestionnaire` ne porte que l'état de l'envoi, Turnstile et le bouton.
+ * l'îlot client `FormulaireQuestionnaire` ne porte que l'état de l'envoi et le bouton.
  * Cases de consentement SÉPARÉES et JAMAIS cochées d'avance.
  */
 import { Input } from "@/components/ui/input";

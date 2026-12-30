@@ -77,6 +77,7 @@ export function SlotUploader({
   const [changeNote, setChangeNote] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
+  const [avertissement, setAvertissement] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const sourceRef = useRef<HTMLInputElement>(null);
   const pdfRef = useRef<HTMLInputElement>(null);
@@ -111,6 +112,7 @@ export function SlotUploader({
 
   function handlePublish() {
     setError(null);
+    setAvertissement(null);
     const sourceFile = sourceRef.current?.files?.[0] ?? null;
     const pdfFile = pdfRef.current?.files?.[0] ?? null;
     if (!sourceFile && !pdfFile) {
@@ -135,6 +137,7 @@ export function SlotUploader({
           changeNote: changeNote.trim() || undefined,
         });
         if (!pub.ok) throw new Error(pub.error ?? "Publication échouée.");
+        setAvertissement(pub.avertissement ?? null);
         setStatus(null);
         setOpen(false);
         setChangeNote("");
@@ -178,6 +181,12 @@ export function SlotUploader({
           {open ? "Annuler" : current ? "Nouvelle version" : "Déposer"}
         </button>
       </div>
+
+      {avertissement ? (
+        <p role="status" className="text-error mt-2 text-xs">
+          {avertissement}
+        </p>
+      ) : null}
 
       {open ? (
         <div className="border-border bg-bg mt-3 space-y-2 rounded-lg border p-3">

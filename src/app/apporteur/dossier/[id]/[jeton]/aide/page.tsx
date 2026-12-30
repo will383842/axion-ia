@@ -102,6 +102,7 @@ export default async function AideApporteurPage({ params, searchParams }: PagePr
       id={dossier.id}
       jeton={jeton}
       prenom={dossier.prenom}
+      signeLe={dossier.signeParSocieteAt}
       titre={v10 ? TEXTES_AIDE_V10.titre : TEXTES_AIDE.titre}
       titreDansLaVue={v10}
       sousOngletsParLaVue={v10}

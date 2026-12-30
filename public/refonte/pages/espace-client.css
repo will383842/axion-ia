@@ -39,6 +39,7 @@
 .esp .sh-cli .tb .pas{position:absolute;top:-7px;left:58%;min-width:20px;height:20px;padding:0 5px;font-size:.75rem}
 .esp .sh-cli .ft{background:transparent;border-top:1px solid var(--sand-deep);margin:0 18px;padding:12px 0 calc(92px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;font-size:.9375rem;color:var(--fg-soft)}
 .esp .sh-cli .ft a{text-decoration:underline}
+.esp .sh-cli .ft .ft-d{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
 
 /* Boutons, étiquettes, bandeaux */
 .esp .sh-cli .btn,.esp .ec-feuille .btn{min-height:52px;border-radius:14px}

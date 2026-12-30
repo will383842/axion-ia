@@ -1,4 +1,8 @@
 // Fiche apporteur : onglet « Dossier et pièces » (sorti tel quel de `page.tsx`).
+import {
+  FichiersAControler,
+  lireFichiersMarques,
+} from "@/components/admin/securite/FichiersAControler";
 import { DossierDessin } from "@/components/admin/apporteurs/v10/fiche/dessin/DossierDessin";
 import { consoleDessinActif } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-dessin";
 import { peutLireContratEtPiecesApporteur } from "@/server/auth/habilitations";
@@ -27,6 +31,7 @@ import {
 import { HistoriquePieces } from "@/components/admin/apporteurs/fiche/HistoriquePieces";
 import { lirePiecesHistorique } from "@/features/apporteurs-reseau/requetes-console";
 import {
+  LIBELLE_PIECE,
   STATUTS_JURIDIQUES,
   piecesObligatoiresManquantes,
 } from "@/features/apporteurs-reseau/regles";
@@ -136,11 +141,17 @@ export async function OngletDossier({
     purgee: purgees.has(p.id),
     lienOuvrir: lienDe(p.type, p.id),
   }));
+  // Pièces reçues pendant une panne d'antivirus : la marque se voit avant toute décision.
+  const marquees = await lireFichiersMarques(
+    "PieceApporteur",
+    d.pieces.map((p) => ({ id: p.id, libelle: LIBELLE_PIECE[p.type] })),
+  );
   const statut =
     STATUTS_JURIDIQUES.find((s) => s.valeur === d.statutJuridique)?.libelle ?? d.statutJuridique;
 
   const blocDecision = (
     <>
+      <FichiersAControler fichiers={marquees} />
       {aVerifier ? (
         <AdminCard as="section" elevation={2}>
           <h2 className="mb-[var(--space-admin-3)] text-[length:var(--text-admin-lg)] font-semibold">

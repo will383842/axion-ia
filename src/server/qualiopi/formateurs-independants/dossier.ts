@@ -33,6 +33,10 @@ import {
   chiffrerPieceAuRepos,
   controlerPiece,
 } from "@/server/pieces/depot-controle";
+import {
+  marquerAControler,
+  prevenirFichierAControler,
+} from "@/server/securite/fichiers-a-controler";
 
 import {
   DECLARATIONS_FORMATEUR,
@@ -382,7 +386,7 @@ async function compteDesVirements(trainerId: string): Promise<string | null> {
 const alerteAntivirus = alerteAntivirusLimitee(() => {
   void import("@sentry/nextjs")
     .then((S) =>
-      S.captureMessage("formateur-dossier : pièce refusée, antivirus muet", {
+      S.captureMessage("formateur-dossier : pièce reçue, antivirus muet", {
         level: "warning",
         tags: { service: "formateur-dossier", etape: "depot-piece" },
       }),
@@ -403,6 +407,7 @@ export async function deposerPiece(
 ): Promise<ResultatEcriture> {
   const controle = await controlerPiece(p.nomFichier, p.octets, {
     alerterAntivirusIndisponible: () => alerteAntivirus.alerter(),
+    accepterSiMuet: true,
   });
   if (!controle.ok) return controle;
   const octets = chiffrerPieceAuRepos(p.octets);
@@ -468,11 +473,13 @@ export async function deposerPiece(
       },
       { exiger: true },
     );
+    if (controle.aControler) await marquerAControler(tx, "TrainerDocument", doc.id);
     return "ok" as const;
   });
   if (ok === "verifiee") {
     return { ok: false, message: "Cette pièce est déjà vérifiée : rien à renvoyer." };
   }
+  if (ok === "ok" && controle.aControler) await prevenirFichierAControler("TrainerDocument");
   return ok === "ok" ? { ok: true } : LIEN_PERIME;
 }
 

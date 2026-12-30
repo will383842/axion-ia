@@ -69,6 +69,21 @@ describe("controlerPiece", () => {
     });
     expect(alerter).not.toHaveBeenCalled();
   });
+  it("dépôt d'une personne extérieure : muet = accepté et marqué, infecté = toujours refusé", async () => {
+    const options = { alerterAntivirusIndisponible: alerter, accepterSiMuet: true };
+    analyserOctets.mockResolvedValueOnce({ issue: "indisponible", raison: "délai" });
+    expect(await controlerPiece("a.pdf", PDF, options)).toMatchObject({
+      ok: true,
+      aControler: true,
+    });
+    expect(alerter).toHaveBeenCalledTimes(1);
+    analyserOctets.mockResolvedValueOnce({ issue: "infecte", signature: "Eicar" });
+    expect(await controlerPiece("a.pdf", PDF, options)).toEqual({
+      ok: false,
+      message: MESSAGES_DEPOT.infecte,
+    });
+    expect(await controlerPiece("a.pdf", PDF, options)).not.toHaveProperty("aControler");
+  });
   it("antivirus muet ou qui lève : refusé, alerte", async () => {
     analyserOctets.mockResolvedValueOnce({ issue: "indisponible", raison: "délai" });
     analyserOctets.mockRejectedValueOnce(new Error("socket"));

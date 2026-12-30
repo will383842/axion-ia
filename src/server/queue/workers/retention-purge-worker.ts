@@ -72,7 +72,11 @@ import { purgerOutboxCrm } from "@/server/newsletter/retention";
 import { deleteCv } from "@/server/careers/cv-storage";
 import { supprimerVideosCandidature } from "@/server/careers/videos-candidat";
 import { decryptPii } from "@/lib/pii-crypto";
-import { CAMPAGNE, limiteEffacement } from "@/lib/barometre-questionnaire/constantes";
+import {
+  CAMPAGNE,
+  CAMPAGNE_NON_VERIFIEE,
+  limiteEffacement,
+} from "@/lib/barometre-questionnaire/constantes";
 import { candidaturesAConserverPour } from "@/lib/rgpd-formateur-independant";
 import { nettoyerPiecesJointesContact } from "@/server/contact/pieces-jointes";
 import { effacerArriveesEchues } from "@/server/calendly/arrivee-purge";
@@ -354,7 +358,7 @@ export async function executerPurgeRetention(): Promise<void> {
   try {
     const limite = limiteEffacement(new Date());
     const res = await prisma.barometreQuestionnaireReponse.deleteMany({
-      where: { campagne: CAMPAGNE, jour: { lte: limite } },
+      where: { campagne: { in: [CAMPAGNE, CAMPAGNE_NON_VERIFIEE] }, jour: { lte: limite } },
     });
     counts.questionnaireBarometre = res.count;
   } catch (err) {
@@ -406,6 +410,17 @@ export async function traiterTacheRetention(job: { name: string }): Promise<void
       `[retention-purge][pieces-jointes-contact] demandesReprises=${bilan.demandesReprises} ` +
         `temporairesSupprimes=${bilan.temporairesSupprimes}`,
     );
+    // Même passage horaire : les fichiers acceptés pendant une panne d'antivirus sont repris.
+    try {
+      const { reprendreFichiersAControler } =
+        await import("@/server/securite/reprise-fichiers-a-controler");
+      const r = await reprendreFichiersAControler();
+      console.log(
+        `[retention-purge][fichiers-a-controler] sains=${r.sains} infectes=${r.infectes} muets=${r.muets}`,
+      );
+    } catch (err) {
+      captureWorkerError("retention-purge", "retention-purge", undefined, err);
+    }
     return;
   }
   await executerPurgeRetention();

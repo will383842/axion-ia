@@ -54,8 +54,7 @@ export function AjoutObservatoire({
   const [copie, setCopie] = React.useState(false);
   const honeypot = React.useRef<HTMLInputElement>(null);
   const titreConfirmation = React.useRef<HTMLHeadingElement>(null);
-  const { token, widget, blocked, reset } = useTurnstileToken("score-ia-pme");
-  const siteKey = process.env["NEXT_PUBLIC_TURNSTILE_SITE_KEY"];
+  const { widget, reset, attendreJeton } = useTurnstileToken("score-ia-pme");
 
   React.useEffect(() => {
     if (statut === "ok") titreConfirmation.current?.focus();
@@ -73,17 +72,10 @@ export function AjoutObservatoire({
       setErreur(AJOUT.dejaAjoute);
       return;
     }
-    if (blocked) {
-      setErreur(AJOUT.antiRobotBloque);
-      return;
-    }
-    const jeton = token || (siteKey ? "" : "sans-widget");
-    if (!jeton) {
-      setErreur(AJOUT.antiRobotEnCours);
-      return;
-    }
     setStatut("envoi");
     try {
+      // Sans jeton (bloqueur, délai), l'envoi part quand même : le serveur le marque.
+      const jeton = (await attendreJeton()) ?? "";
       const codeBrut = genererCode();
       const codeRetraitHash = await empreinteDuCode(codeBrut);
       const resultat = await ajouterALObservatoire({
@@ -111,7 +103,7 @@ export function AjoutObservatoire({
       setErreur(AJOUT.echec);
       reset();
     }
-  }, [statut, coche, blocked, token, siteKey, reponses, debutParcours, reset]);
+  }, [statut, coche, attendreJeton, reponses, debutParcours, reset]);
 
   const copier = React.useCallback(async () => {
     if (!code) return;

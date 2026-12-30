@@ -25,6 +25,10 @@
 
 import { prisma } from "@/lib/prisma";
 import { isR2Configured, uploadToR2 } from "@/lib/r2-storage";
+import {
+  marquerAControler,
+  prevenirFichierAControler,
+} from "@/server/securite/fichiers-a-controler";
 import { analyserOctets, type VerdictAntivirus } from "@/server/careers/clamav";
 import {
   AVERTISSEMENT_PARTS_NON_RECALCULEES,
@@ -240,14 +244,17 @@ async function conserverAccord(
     });
     return "infecte";
   }
-  // « Indisponible » n'est PAS un verdict : un fichier non analysé n'est pas gardé.
-  if (verdict.issue !== "sain") return "non_analyse";
+  // « Indisponible » n'est PAS un verdict : le fichier est gardé, marqué « à contrôler », et ne
+  // s'ouvre pas avant un verdict sain. La marque est posée AVANT que le fichier soit désigné.
+  const aControler = verdict.issue !== "sain";
   const cle = `opco-suivi/${dossierId}/accord-${messageId}.pdf`;
   await uploadToR2(cle, fichier, "application/pdf");
+  if (aControler) await marquerAControler(prisma, "OpcoSuiviMessage", messageId);
   await prisma.opcoSuiviEntreprise.update({
     where: { id: suiviId },
     data: { accordFichierKey: cle },
   });
+  if (aControler) await prevenirFichierAControler("OpcoSuiviMessage");
   return "conserve";
 }
 

@@ -24,6 +24,7 @@ import { Coquille, EcranEtat } from "../Coquille";
 import { TEXTES } from "../textes";
 import { PageActiviteV10 } from "../_v10/PageActiviteV10";
 import { VueStats } from "../_vues/VueStats";
+import { reserveAvantSignature } from "../_v10/dernieres/reserve-avant-signature";
 
 export const dynamic = "force-dynamic";
 
@@ -62,6 +63,8 @@ export default async function StatsPage({
     );
   }
   const dossier = await lireDossierOuAccueil(id, jeton);
+  const reserve = reserveAvantSignature(id, jeton, dossier);
+  if (reserve) return reserve;
   if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") notFound();
 
   if (espaceV10Pour(dossier.id))

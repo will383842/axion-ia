@@ -16,6 +16,7 @@ const mockUpdateMany = vi.fn();
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    activityLog: { findMany: async () => [] },
     trainerDocument: {
       findUnique: (...a: unknown[]) => mockFindUnique(...a),
       create: (...a: unknown[]) => mockCreate(...a),

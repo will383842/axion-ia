@@ -18,6 +18,8 @@ import {
   updatePodcastRequestAction,
   deletePodcastRequestAction,
 } from "@/features/admin-podcast-requests/actions";
+import { estSourceNonVerifiee, sourceSansMarque } from "@/lib/antispam-formulaires";
+import { LIBELLE_ANTISPAM_NON_VERIFIE } from "@/lib/careers/antispam-non-verifie";
 import {
   PODCAST_REQUEST_STATUSES,
   podcastRequestStatusLabel,
@@ -70,7 +72,10 @@ export default async function PodcastRequestDetailPage({ params }: PageProps) {
     ["Lieu du tournage", `${request.city} (${request.postalCode})`],
     ["Reçue le", fmt(request.createdAt)],
     ["Prise en charge le", fmt(request.handledAt)],
-    ["Origine", LIBELLE_ORIGINE[request.source] ?? request.source],
+    [
+      "Origine",
+      LIBELLE_ORIGINE[sourceSansMarque(request.source)] ?? sourceSansMarque(request.source),
+    ],
     ["Langue du formulaire", request.locale === "fr" ? "Français" : "Anglais"],
   ];
 
@@ -80,9 +85,14 @@ export default async function PodcastRequestDetailPage({ params }: PageProps) {
         title={`Podcast — ${request.companyName}`}
         description="Demande de tournage déposée depuis la page publique /podcast."
         meta={
-          <AdminBadge tone={podcastRequestStatusTone(request.status)}>
-            {podcastRequestStatusLabel(request.status)}
-          </AdminBadge>
+          <>
+            <AdminBadge tone={podcastRequestStatusTone(request.status)}>
+              {podcastRequestStatusLabel(request.status)}
+            </AdminBadge>
+            {estSourceNonVerifiee(request.source) ? (
+              <AdminBadge tone="warning">{LIBELLE_ANTISPAM_NON_VERIFIE}</AdminBadge>
+            ) : null}
+          </>
         }
         actions={
           <a href={base} className="admin-link">

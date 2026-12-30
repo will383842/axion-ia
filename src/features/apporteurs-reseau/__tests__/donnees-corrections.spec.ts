@@ -20,6 +20,8 @@ const { alerteInterne } = vi.hoisted(() => ({ alerteInterne: vi.fn(async () => t
 vi.mock("../alerte-interne", () => ({
   alerteInterne: (...a: unknown[]) => (alerteInterne as (...x: unknown[]) => unknown)(...a),
 }));
+// Message à l'équipe (« fichier accepté, à contrôler ») : simulé.
+vi.mock("@/server/securite/alertes", () => ({ actives: () => false, envoyer: vi.fn() }));
 const { signaler } = vi.hoisted(() => ({ signaler: vi.fn() }));
 vi.mock("../signaler", () => ({ signalerErreurReseau: (...a: unknown[]) => signaler(...a) }));
 vi.mock("@/lib/security/email-hash", () => ({ hashEmailForLookup: () => "empreinte" }));
@@ -44,6 +46,7 @@ const { p, tx } = vi.hoisted(() => {
     pieceCreate: vi.fn(),
     contenuDeleteMany: vi.fn(),
     contenuCreate: vi.fn(),
+    journalCreate: vi.fn(),
     submissionFindUnique: vi.fn(),
   };
   const tx = {
@@ -52,6 +55,7 @@ const { p, tx } = vi.hoisted(() => {
       updateMany: p.pieceUpdateMany,
       create: p.pieceCreate,
     },
+    activityLog: { create: p.journalCreate },
     pieceApporteurContenu: { deleteMany: p.contenuDeleteMany, create: p.contenuCreate },
     apporteurReseau: { findUnique: async () => ({ statut: "signe" }), update: p.apporteurUpdate },
   };
@@ -60,6 +64,7 @@ const { p, tx } = vi.hoisted(() => {
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     ...tx,
+    activityLog: { create: p.journalCreate, findMany: async () => [] },
     apporteurAvenant: { findMany: async () => [] },
     apporteurReseau: {
       findUnique: (...a: unknown[]) => p.apporteurFindUnique(...a),
@@ -141,11 +146,27 @@ describe("D7 : lien tronqué ou mal formé", () => {
   });
 });
 
-describe("antivirus : le verdict « sain » est obligatoire", () => {
-  it("antivirus muet : la pièce est REFUSÉE, rien n'est écrit", async () => {
-    analyserOctets.mockResolvedValue({ issue: "indisponible", raison: "délai dépassé" });
-    const r = await deposerPiece(ID, "rib", "rib.pdf", PDF);
-    expect(r).toMatchObject({ ok: false });
+describe("antivirus : un fichier infecté est refusé, une panne ne refuse plus l'apporteur", () => {
+  const MUET = { issue: "indisponible", raison: "délai dépassé" };
+  const ADMIN = { adminId: "55555555-5555-4555-8555-555555555555" };
+
+  it("apporteur, antivirus muet : la pièce est enregistrée et marquée « à contrôler »", async () => {
+    analyserOctets.mockResolvedValue(MUET);
+    p.pieceCreate.mockResolvedValue({ id: ID });
+    expect(await deposerPiece(ID, "rib", "rib.pdf", PDF)).toEqual({ ok: true });
+    expect(p.contenuCreate).toHaveBeenCalledTimes(1);
+    expect(p.journalCreate).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        action: "securite.fichier.a_controler",
+        targetType: "PieceApporteur",
+        targetId: ID,
+      }),
+    });
+  });
+
+  it("console, antivirus muet : le dépôt reste refusé, rien n'est écrit", async () => {
+    analyserOctets.mockResolvedValue(MUET);
+    const r = await deposerPiece(ID, "rib", "rib.pdf", PDF, null, ADMIN);
     expect((r as { message: string }).message).toContain("Réessayez dans un instant");
     expect(p.pieceCreate).not.toHaveBeenCalled();
     expect(p.contenuCreate).not.toHaveBeenCalled();
@@ -164,10 +185,11 @@ describe("antivirus : le verdict « sain » est obligatoire", () => {
     expect(signaler).toHaveBeenCalledTimes(2);
   });
 
-  it("antivirus qui lève : même refus", async () => {
+  it("antivirus qui lève : même traitement qu'un antivirus muet", async () => {
     analyserOctets.mockRejectedValue(new Error("ECONNREFUSED"));
-    expect(await deposerPiece(ID, "rib", "rib.pdf", PDF)).toMatchObject({ ok: false });
-    expect(p.pieceCreate).not.toHaveBeenCalled();
+    p.pieceCreate.mockResolvedValue({ id: ID });
+    expect(await deposerPiece(ID, "rib", "rib.pdf", PDF)).toEqual({ ok: true });
+    expect(p.journalCreate).toHaveBeenCalledTimes(1);
   });
 
   it("fichier infecté : refusé avec son propre message", async () => {
@@ -180,6 +202,7 @@ describe("antivirus : le verdict « sain » est obligatoire", () => {
   it("verdict sain : la pièce est enregistrée avec son contenu", async () => {
     expect(await deposerPiece(ID, "rib", "rib.pdf", PDF)).toEqual({ ok: true });
     expect(p.contenuCreate).toHaveBeenCalledTimes(1);
+    expect(p.journalCreate).not.toHaveBeenCalled();
   });
 });
 
