@@ -1,11 +1,15 @@
 // @vitest-environment node
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { PEPS_V3 } from "@/server/qualiopi/documents/charte/v3/couleurs";
 import { PEPS, couperAuMot } from "./decor-2027";
 
 describe("décor 2027", () => {
-  it("reprend la palette vive de la charte v3, couleur pour couleur", () => {
-    expect(PEPS).toEqual(PEPS_V3);
+  it("reprend la palette vive de la charte (`--color-pep-*`), couleur pour couleur", () => {
+    const css = readFileSync(join(process.cwd(), "src", "app", "globals.css"), "utf8");
+    for (const [nom, valeur] of Object.entries(PEPS)) {
+      expect(css, nom).toContain(`--color-${nom}: ${valeur};`);
+    }
   });
 
   it("met en italique le mot qui suit un déterminant, sans changer le titre", () => {
