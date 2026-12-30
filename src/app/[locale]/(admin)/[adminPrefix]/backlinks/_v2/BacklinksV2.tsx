@@ -119,7 +119,7 @@ function RepliDeSites({
 }) {
   if (sites.length === 0) return null;
   return (
-    <Repli icone={icone} titre={titre} bout={sites.length}>
+    <Repli icone={icone} titre={<h2 className="text-[16px]!">{titre}</h2>} bout={sites.length}>
       <ul>
         {sites.slice(0, DANS_UN_REPLI).map((site) => (
           <li
