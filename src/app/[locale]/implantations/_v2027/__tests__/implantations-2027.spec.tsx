@@ -545,7 +545,7 @@ describe("visuel du premier écran au téléphone (REFONTE-476)", () => {
   it("la photo est chargée tout de suite, à sa taille réelle au téléphone", () => {
     const img = /<img[^>]*class="im-photo"[^>]*>/.exec(avecPhoto.html)![0];
     expect(img).not.toMatch(/(?:^|[ "])1px/);
-    expect(img).toContain("calc(100vw - 32px)");
+    expect(img).toContain("min(304px, calc(100vw - 32px))"); // 19 rem, la largeur affichée
     expect(img).toContain("min-resolution: 2.5dppx");
     expect(img).toContain('loading="eager"');
   });

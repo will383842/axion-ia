@@ -72,16 +72,15 @@ export function PlaqueDepartements({ codes }: { codes: ReadonlyArray<string> }) 
 
 /** Écrans 3x : on demande une image 2x (les deux tiers de la largeur), sinon la photo dépasse 60 Ko (jusqu'à 89 Ko). */
 const TAILLES_PHOTO = [
-  "(max-width: 599px) and (min-resolution: 2.5dppx) calc((100vw - 32px) * 2 / 3)",
-  "(max-width: 599px) calc(100vw - 32px)",
-  "(max-width: 899px) calc(100vw - 64px)",
+  "(max-width: 899px) and (min-resolution: 2.5dppx) calc(min(304px, calc(100vw - 32px)) * 2 / 3)",
+  "(max-width: 899px) min(304px, calc(100vw - 32px))",
   "560px",
 ].join(", ");
 /**
- * Image de la ville, la même que sur l'ancienne page. Au téléphone elle est affichée sous le titre (REFONTE-476) :
- * taille réelle demandée (largeur de l'écran moins les marges), et chargement immédiat puisqu'elle est dans le premier
- * écran. Pas de `priority` : la priorité de chargement reste celle d'une image, elle ne passe pas devant la feuille de
- * style ni les polices du titre.
+ * Image de la ville, la même que sur l'ancienne page. Au téléphone elle est affichée sous le titre (REFONTE-476),
+ * entière et limitée à 19 rem (REFONTE-478) : la taille demandée suit cette largeur, et le chargement est immédiat
+ * puisqu'elle est dans le premier écran. Pas de `priority` : la priorité de chargement reste celle d'une image, elle ne
+ * passe pas devant la feuille de style ni les polices du titre.
  */
 export function PhotoVille({ slug, nom }: { slug: string; nom: string }) {
   return (

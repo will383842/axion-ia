@@ -121,12 +121,7 @@ describe("VilleCommunesProches : maillage de toutes les villes indexées", () =>
     expect(ecran(html)).not.toMatch(/proche|voisin/i);
   });
 
-  it("compte des liens internes (rapport)", () => {
-    const total = pages.reduce((n, p) => n + p.liens.length, 0);
-    const sansProches = pages.filter((p) => p.proches.length === 0).length;
-    console.log(
-      `pages=${pages.length} liens=${total} proches=${pages.reduce((n, p) => n + p.proches.length, 0)} autres=${pages.reduce((n, p) => n + p.autres.length, 0)} sansProches=${sansProches} avecComplement=${pages.filter((p) => p.autres.length > 0).length}`,
-    );
-    expect(total).toBeGreaterThan(118);
+  it("plus de liens internes qu'avec la seule limite de 60 km (118 avant la REFONTE-478)", () => {
+    expect(pages.reduce((n, p) => n + p.liens.length, 0)).toBeGreaterThan(118);
   });
 });
