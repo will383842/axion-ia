@@ -46,3 +46,12 @@ export function estEnPreavis(
     r.effetLe.getTime() > maintenant.getTime()
   );
 }
+
+/**
+ * Console : dernier jour et prise d'effet à 0 h dites ensemble, pour qu'on ne les prenne pas pour deux dates
+ * contradictoires. Sans dernier jour distinct (effet le jour même), rien à ajouter. Pur.
+ */
+export function precisionDernierJour(dernierJour: string | undefined, effetLe: string): string {
+  if (!dernierJour || dernierJour === effetLe) return "";
+  return `Dernier jour du contrat : le ${dernierJour} ; contrat terminé le ${effetLe} à 0 h.`;
+}

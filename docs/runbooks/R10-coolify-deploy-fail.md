@@ -119,6 +119,8 @@ curl -X POST "http://178.105.55.15:8000/api/v1/applications/mqbmlz1bcwsdwi3t9fxs
 
 ## Rollback
 
+⚠️ **D'abord**, supprimer le secret de construction GitHub : `gh secret delete NEXT_SERVER_ACTIONS_ENCRYPTION_KEY`. Seulement ensuite : annuler la PR qui retire la clé de l'image, forcer une étiquette antérieure à sa fusion ou relancer une ancienne construction. La variable du serveur reste en place. Détail : [`retour-arriere-mise-en-ligne.md`](retour-arriere-mise-en-ligne.md), « Clé des Server Actions ».
+
 - Coolify auto-rollback si configuré.
 - Sinon manuel API (§4 ci-dessus).
 - Ou remettre un ancien commit par le workflow, depuis une étiquette posée dessus : `gh workflow run deploy-coolify.yml --ref <étiquette> -f forcer=true`. L'étiquette doit porter un `deploy-coolify.yml` qui connaît `forcer`. Le schéma ne recule pas, le worker est reconstruit depuis la tête de `main`, et le prochain passage automatique remet `main` en ligne.

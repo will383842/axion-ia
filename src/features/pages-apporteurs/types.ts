@@ -34,6 +34,10 @@ export type Taille = (typeof TAILLES)[number];
 /** D'où vient une situation décrite : obligatoire, jamais sous-entendu (F.4). */
 export const ORIGINES = ["cas-publie", "page-du-site", "piste"] as const;
 
+/** Flyers de métier : montrés sous les quatre communs, sur les seules pages où le choix est évident. */
+export const CLES_FLYERS_METIER = ["apport-ia", "audit", "dirigeants", "loi-ia"] as const;
+export type CleFlyerMetier = (typeof CLES_FLYERS_METIER)[number];
+
 const texte = z.string().trim().min(1);
 const textes = z.array(texte).min(1);
 const dateIso = z
@@ -195,6 +199,18 @@ export const pageSchema = z
     /** Le premier client : à qui remettre un flyer, parmi ses connaissances puis en visite. Propre à la page. */
     premierClient: z
       .object({ intertitre: texte, accent: texte.optional(), connaissances: texte, visites: texte })
+      .strict()
+      .optional(),
+    /** Un ou deux flyers du métier, avec une accroche propre à la page. Absent : les quatre communs seuls. */
+    flyersMetier: z
+      .object({
+        choix: z
+          .array(z.enum(CLES_FLYERS_METIER))
+          .min(1)
+          .max(2)
+          .refine((c) => new Set(c).size === c.length, "flyer en double"),
+        accroche: texte,
+      })
       .strict()
       .optional(),
     /** L'ambiance : comment on travaille ensemble, dit pour ce lecteur (10 à 28 mots par texte). */

@@ -34,6 +34,7 @@ import { isCrmReseauEtapesConsoleEnabled } from "@/server/crm-sync/config";
 import { lireLienCrm } from "@/server/crm-sync/lien-crm";
 import { BlocCarnet } from "@/components/admin/apporteurs/fiche/BlocCarnet";
 import { BlocDecision } from "@/components/admin/apporteurs/fiche/BlocDecision";
+import { effacementConsoleActif } from "@/features/apporteurs-reseau/interrupteur-effacement-console";
 import { retraitDe } from "@/features/apporteurs-reseau/retrait";
 import { CarteSonEspace } from "@/components/admin/apporteurs/espace/CarteSonEspace";
 import {
@@ -389,6 +390,10 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
         messages: { retour, erreur, retrait, retraitErreur },
         ficheHref,
         resiliationNotifiee: finEnCours,
+        effacementHref:
+          effacementConsoleActif() && peutEngager(acces.role, "effacer_apporteur")
+            ? `${ficheHref}/effacement`
+            : null,
       });
       break;
   }
