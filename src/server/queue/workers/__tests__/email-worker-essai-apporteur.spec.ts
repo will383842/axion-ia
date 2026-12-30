@@ -40,6 +40,8 @@ vi.mock("@/lib/prisma", () => ({
     },
   },
 }));
+// Trace d'envoi (REFONTE-447) : sans doublure, la tâche attendrait un vrai Redis.
+vi.mock("@/lib/redis", () => ({ redis: { set: vi.fn(), get: vi.fn(), del: vi.fn() } }));
 vi.mock("@/lib/r2-storage", () => ({ isR2Configured: () => false, getObjectBufferR2: vi.fn() }));
 vi.mock("@/server/email/email-log", () => ({
   cloturerJournal: vi.fn(),

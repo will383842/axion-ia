@@ -17,10 +17,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Avant d'écrire ou de modifier un texte visible (page, e-mail, article, fiche, script, consigne de rédacteur, réponse d'agent), lire le Guide de conviction v2, **document interne** : dépôt privé `axion-plans-prive`, `guide/v2/GUIDE-CONVICTION-V2.md` (sa « Page de tête » tient en une page) et `guide/v2/POSITIONNEMENT-WILLIAMS-22-12.md`. Il prime sur tout texte antérieur. Dans le code, la version condensée injectée aux rédacteurs est `src/server/content-gen/brand/guide-conviction.ts`. Règles courtes :
 
 - Le sujet est la transformation des entreprises ; l'IA et les automatisations sont des moyens.
-- Cinq gains à dire en premier (marges, charges de personnel plus légères, chiffre d'affaires, productivité, rentabilité), comme un but, jamais comme un résultat acquis.
+- Gains à dire en premier, sans en annoncer le nombre (marges, charges de personnel plus légères, chiffre d'affaires, productivité, trésorerie, rentabilité), comme un but, jamais comme un résultat acquis.
 - Public visé : TPE et PME, associations, fédérations, collectivités, administrations.
 - Chaque offre se vend seule : Journée IA, audit IA approfondi, formations IA, automatisations, mise en place. Hors Journée IA : « sur devis, après un échange ».
-- Interdits : « Diagnostic IA », « abonnement », prix par mois, chiffre de gain sans source, faux client, suppression de postes, délai de rapport, date de création, « interlocuteur unique ».
+- Interdits : « Diagnostic IA », « abonnement », prix par mois, chiffre de gain sans source, faux client, suppression de postes, délai de rapport, date de création, « interlocuteur unique », « 3 à 5 tâches ou priorités » (audit ou Journée IA), acompte et conditions de paiement sur une page publique, « Nous n'annonçons jamais un gain à l'avance », « perd du temps et de l'argent », tout slogan autre que l'officiel.
 
 ## Performance budget (Web Vitals 2026 — voir `_AUDIT/AUDIT-WEB-VITALS-2026-*.md`)
 

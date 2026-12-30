@@ -184,7 +184,7 @@ export function SubmissionRowActions({
               type="button"
               disabled={isPending || mot.trim() !== MOT_CONFIRMATION}
               onClick={eraseForever}
-              className="admin-button-refuse admin-button-sm"
+              className="admin-button admin-button-refuse admin-button-sm"
               title="Suppression RGPD irréversible"
             >
               Confirmer ?

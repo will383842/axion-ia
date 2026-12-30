@@ -13,7 +13,7 @@ async function main(): Promise<void> {
   const prisma = new PrismaClient();
   try {
     const { releases, assets } = await seedPress(prisma);
-    console.log(`✓ Salle de presse seedée : ${releases} communiqué(s) + ${assets} asset(s) média`);
+    console.log(`✓ Espace presse seedée : ${releases} communiqué(s) + ${assets} asset(s) média`);
   } finally {
     await prisma.$disconnect();
   }

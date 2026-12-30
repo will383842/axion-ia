@@ -1,10 +1,12 @@
 /**
  * REGISTRE DES COLONNES CHIFFRÉES (#2464, rotation de la clé `PII_ENCRYPTION_KEY`).
  *
- * Deux listes :
+ * Trois listes :
+ *   - `COLONNES_JSON` : chaînes chiffrées rangées DANS une colonne JSON (réécrites feuille par feuille par
+ *     `scripts/securite/rotation-cle-json.ts`) ;
  *   - `COLONNES_CHIFFREES` : une colonne = une valeur chiffrée. Celles qui portent `nonReecrivable` sont comptées et
  *     contrôlées, mais le script ne les réécrit pas (déclencheur en base qui interdit la modification) ;
- *   - `CAS_SPECIAUX` : chiffré dans un JSON, table à clé double, fichiers dans R2. DÉCLARÉS, PAS TRAITÉS.
+ *   - `CAS_SPECIAUX` : table à clé double, fichiers dans R2. DÉCLARÉS, PAS TRAITÉS.
  * Tant qu'il reste une colonne `nonReecrivable` ou un cas spécial, L'ANCIENNE CLÉ NE PEUT PAS ÊTRE RETIRÉE
  * (docs/runbooks/R30-rotation-cle-pii.md).
  *
@@ -33,12 +35,6 @@ export interface ColonneChiffree {
    * personne, et `majAt` alimente le compteur d'inactivité de la purge RGPD (`purge-rgpd.ts`).
    */
   readonly majAt?: string;
-  /**
-   * La valeur chiffrée n'est pas la colonne elle-même mais une chaîne DANS une colonne JSON : chemin de clés jusqu'à
-   * elle (ex. `["chiffre"]` pour `{ v: 1, chiffre: "enc:v1:…" }`). Le script la LIT (essai, contrôle) ; il ne la
-   * réécrit pas (voir `nonReecrivable`).
-   */
-  readonly json?: readonly string[];
   /** Raison pour laquelle `--appliquer` n'écrit pas cette colonne (elle reste lue, comptée, contrôlée). */
   readonly nonReecrivable?: string;
   /** Raison pour laquelle le script ne la parcourt pas du tout (ex. clé primaire composée). Inventaire seulement. */
@@ -59,7 +55,6 @@ function v1(modele: string, champs: readonly string[], majAt?: string): ColonneC
   }));
 }
 
-const RAISON_JSON = "JSON : réécriture conditionnelle non prise en charge (fiche 3)";
 const RAISON_DECLENCHEUR =
   "un déclencheur en base interdit de modifier cette colonne : il faut une migration (fiche 3)";
 
@@ -302,16 +297,98 @@ export const COLONNES_CHIFFREES: readonly ColonneChiffree[] = [
   { modele: "pieceOrganismeContenu", cle: "pieceOrganismeId", champ: "octets", format: "octets" },
 ];
 
-/** Colonnes que le script réécrit pour de bon (ni JSON, ni clé composée). */
+/** Colonnes que le script réécrit pour de bon (ni déclencheur bloquant, ni clé composée). */
 export function colonnesReecrivables(
   colonnes: readonly ColonneChiffree[] = COLONNES_CHIFFREES,
 ): ColonneChiffree[] {
   return colonnes.filter((c) => !c.nonReecrivable && !c.nonParcourable);
 }
 
+/**
+ * Une colonne JSON qui porte des chaînes chiffrées (`enc:v1:`, sans donnée liée). La rotation parcourt TOUT le
+ * document : un chiffré hors des chemins déclarés est réécrit aussi, et compté « hors chemin ».
+ */
+export interface ColonneJsonChiffree {
+  /** Noms Prisma. */
+  readonly modele: string;
+  readonly champ: string;
+  /** Noms SQL : seuls noms qui entrent dans le SQL du script. */
+  readonly table: string;
+  readonly colonne: string;
+  readonly cle: {
+    readonly champ: string;
+    readonly colonne: string;
+    readonly type: "uuid" | "texte";
+  };
+  /** Chemins attendus, `[]` = un indice de liste. Seuls ces libellés sortent au journal. */
+  readonly chemins: readonly string[];
+}
+
+const CLE_ID = { champ: "id", colonne: "id", type: "uuid" } as const;
+
+/** `setting` en premier : le worker relit le témoin de clé, qui sert de canari. */
+export const COLONNES_JSON: readonly ColonneJsonChiffree[] = [
+  // Témoin de clé visio : ligne `settings` `visio.temoin-cle`, valeur `{ chiffre }` (server/visio/temoin-cle.ts).
+  {
+    modele: "setting",
+    champ: "value",
+    table: "settings",
+    colonne: "value",
+    cle: { champ: "key", colonne: "key", type: "texte" },
+    chemins: ["chiffre"],
+  },
+  // Précision de santé d'un positionnement (scripts/qualiopi/chiffrer-details-adaptation-positionnement.ts).
+  {
+    modele: "questionnaire",
+    champ: "reponses",
+    table: "questionnaires",
+    colonne: "reponses",
+    cle: CLE_ID,
+    chemins: ["detailAdaptationChiffre"],
+  },
+  // Plus aucun code n'écrit `propositionsFiche` (retiré le 04/11/2026) : chemin d'après le commentaire du schéma.
+  {
+    modele: "rapportAvantAudit",
+    champ: "propositionsFiche",
+    table: "rapports_avant_audit",
+    colonne: "propositions_fiche",
+    cle: CLE_ID,
+    chemins: ["chiffre"],
+  },
+  // contact/identite-contact.ts et commercial-application/lead-vsl-details.ts.
+  {
+    modele: "submission",
+    champ: "details",
+    table: "submissions",
+    colonne: "details",
+    cle: CLE_ID,
+    chemins: ["identite.prenom", "identite.nomFamille", "retoursVsl[].telephone"],
+  },
+  // Anciennes et nouvelles coordonnées d'un apporteur (correction-coordonnees.ts, correction-nom.ts).
+  {
+    modele: "activityLog",
+    champ: "changes",
+    table: "activity_logs",
+    colonne: "changes",
+    cle: CLE_ID,
+    chemins: ["avant", "apres"].flatMap((c) =>
+      ["email", "telephone", "prenom", "nom"].map((champ) => `${c}.${champ}`),
+    ),
+  },
+  // Faits communiqués après examen d'un appel (server/equipe/demandes/examen-appel.ts).
+  {
+    modele: "teamMemberEvent",
+    champ: "details",
+    table: "team_member_events",
+    colonne: "details",
+    cle: CLE_ID,
+    chemins: ["faits"],
+  },
+];
+
 /** Un endroit chiffré que le script ne sait pas encore réécrire. Déclaré, pas traité. */
 export interface CasSpecial {
-  readonly genre: "json" | "cle-double" | "r2";
+  readonly genre: "cle-double" | "r2";
   /** `modele.champ` (Prisma) pour une colonne ; libellé libre pour un fichier R2. */
   readonly nom: string;
   readonly raison: string;
@@ -319,54 +396,7 @@ export interface CasSpecial {
   readonly lecture?: ColonneChiffree;
 }
 
-const casJson = (modele: string, champ: string, raison: string): CasSpecial => ({
-  genre: "json",
-  nom: `${modele}.${champ}`,
-  raison,
-});
-
-/** JSON à UNE chaîne chiffrée au bout d'un chemin fixe : le script la lit et la compte. */
-const casJsonLu = (
-  modele: string,
-  cle: string,
-  champ: string,
-  chemin: readonly string[],
-): CasSpecial => ({
-  genre: "json",
-  nom: `${modele}.${champ}`,
-  raison: RAISON_JSON,
-  lecture: {
-    modele,
-    cle,
-    champ,
-    format: "v1",
-    json: chemin,
-    nonReecrivable: RAISON_JSON,
-  },
-});
-
 export const CAS_SPECIAUX: readonly CasSpecial[] = [
-  // Plus aucun code n'écrit `propositionsFiche` (retiré le 04/11/2026) : chemin d'après le commentaire du schéma.
-  casJsonLu("rapportAvantAudit", "id", "propositionsFiche", ["chiffre"]),
-  // Témoin de clé visio : ligne `settings` `visio.temoin-cle`, valeur `{ chiffre }` (server/visio/temoin-cle.ts).
-  casJsonLu("setting", "key", "value", ["chiffre"]),
-  // Précision de santé d'un positionnement (scripts/qualiopi/chiffrer-details-adaptation-positionnement.ts).
-  casJsonLu("questionnaire", "id", "reponses", ["detailAdaptationChiffre"]),
-  casJson(
-    "submission",
-    "details",
-    "`identite.prenom`, `identite.nomFamille` (contact/identite-contact.ts) et `retoursVsl[].telephone` (lead-vsl)",
-  ),
-  casJson(
-    "activityLog",
-    "changes",
-    "anciennes et nouvelles coordonnées d'un apporteur (correction-coordonnees.ts, correction-nom.ts)",
-  ),
-  casJson(
-    "teamMemberEvent",
-    "details",
-    "faits communiqués après examen d'un appel (examen-appel.ts)",
-  ),
   {
     genre: "cle-double",
     nom: "transcriptionSegment.texte",
