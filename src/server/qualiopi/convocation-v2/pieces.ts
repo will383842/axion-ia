@@ -12,6 +12,9 @@
  *   - la convocation et le livret ont un texte v2 : une pièce v1 déjà produite
  *     n'est pas réécrite, elle est RECTIFIÉE (l'ancienne est annulée, la neuve
  *     ajoutée — rien ne se supprime) ;
+ *   - de même pour une convocation ou un livret v2 produit sans la phrase sur
+ *     l'espace client, tant qu'il n'est jamais parti. Déjà envoyé, il n'est ni
+ *     refait ni annulé ;
  *   - une pièce sans PDF stocké n'est pas jointe : l'envoi est retenu, jamais
  *     parti sans la pièce qu'il annonce ;
  *   - `envoye_at` est posé APRÈS l'envoi accepté par la file, sur chaque pièce
@@ -25,6 +28,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { documentPdfKey } from "@/lib/r2-storage";
+import { MENTION_ESPACE_CLIENT_DEPUIS } from "@/server/qualiopi/espace-client/texte-sur-la-piece";
 import type {
   OptionsProduction,
   ResultatProduction,
@@ -46,6 +50,9 @@ export const MARQUE_TEXTE_V2 = "convocationV2" as const;
 
 export const MOTIF_RECTIFICATION_V2 =
   "Convocation v2 : textes mis à jour (émargement pendant chaque demi-journée, réclamations, effectif).";
+
+export const MOTIF_MENTION_ESPACE_CLIENT =
+  "Texte mis à jour : information sur l'espace client de l'employeur.";
 
 const NOM_FICHIER: Record<TypePieceConvocation, string> = {
   convocation: "Convocation",
@@ -130,11 +137,24 @@ export async function assurerPiecesConvocation(input: {
         ...(type === "convocation" ? { traineeId: input.traineeId } : {}),
       },
       orderBy: { createdAt: "desc" },
-      select: { id: true, numero: true, type: true, createdAt: true, pdfUrl: true, metadata: true },
+      select: {
+        id: true,
+        numero: true,
+        type: true,
+        createdAt: true,
+        pdfUrl: true,
+        metadata: true,
+        envoyeAt: true,
+      },
     });
 
     const exigeV2 = TYPES_AVEC_TEXTE_V2.includes(type);
-    let retenue = exigeV2 ? vivantes.find((d) => estTexteV2(d.metadata)) : vivantes[0];
+    const v2 = exigeV2 ? vivantes.filter((d) => estTexteV2(d.metadata)) : [];
+    // Celle qui porte la phrase d'abord ; à défaut, une pièce déjà partie reste telle quelle.
+    let retenue = exigeV2
+      ? (v2.find((d) => d.createdAt >= MENTION_ESPACE_CLIENT_DEPUIS) ??
+        v2.find((d) => d.envoyeAt !== null))
+      : vivantes[0];
 
     if (retenue === undefined) {
       const resultat = await produire(type, input.enrollmentId, input.sessionId, {
@@ -143,7 +163,12 @@ export async function assurerPiecesConvocation(input: {
               versionTexte: 2,
               metadata: { [MARQUE_TEXTE_V2]: true },
               // Une pièce v1 existe : on la rectifie (annulée, jamais supprimée).
-              ...(vivantes.length > 0 ? { rectificationMotif: MOTIF_RECTIFICATION_V2 } : {}),
+              ...(vivantes.length > 0
+                ? {
+                    rectificationMotif:
+                      v2.length > 0 ? MOTIF_MENTION_ESPACE_CLIENT : MOTIF_RECTIFICATION_V2,
+                  }
+                : {}),
             }
           : {}),
       });
@@ -159,6 +184,7 @@ export async function assurerPiecesConvocation(input: {
           createdAt: true,
           pdfUrl: true,
           metadata: true,
+          envoyeAt: true,
         },
       });
       if (neuve === null) {
