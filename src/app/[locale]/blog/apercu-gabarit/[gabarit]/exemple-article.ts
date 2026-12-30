@@ -178,8 +178,7 @@ export function propsExempleArticle(gabarit: GabaritArticle): PropsArticle2027 {
     gabarit,
     slug: "exemple-gabarit",
     titre,
-    chapo:
-      "Un article d'exemple, figé, pour contrôler la mise en page. Aucun chiffre affiché ici n'est réel.",
+    chapo: "Un article d'exemple, figé. Aucun chiffre affiché ici n'est réel.",
     categorySlug: null,
     categorie: "Exemple",
     publieLe: "2026-03-10",
