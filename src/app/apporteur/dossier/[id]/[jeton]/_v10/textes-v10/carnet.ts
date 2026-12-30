@@ -9,7 +9,7 @@ export const TEXTES_CARNET = {
   privePastille: "Privé",
   priveTitre: "Votre carnet est privé",
   prive:
-    "Votre carnet est privé : notre équipe ne le consulte pas depuis sa console. Rien ne part sans votre geste. Noter une entreprise ici ne la déclare pas.",
+    "Votre carnet est privé : notre équipe ne le consulte pas. Seule exception : quand une personne demande son effacement et que nous la cherchons par téléphone, nous voyons le nom noté et l'entreprise. Rien ne part sans votre geste. Noter une entreprise ici ne la déclare pas.",
   vide: "Votre carnet est vide. Ajoutez un contact auquel vous pensez.",
   erreur: "Votre carnet ne s'affiche pas pour le moment. Réessayez dans quelques minutes.",
 

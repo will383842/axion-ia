@@ -25,7 +25,7 @@ export const HABILLAGE_ALERTES: Habillage = {
   avantCorps: (c): ReactElement | null => {
     const lignes = lignesRecapAlerte(c.nom, c.payload);
     return lignes.length === 0 ? null : (
-      <Recapitulatif titre={TITRE_RECAP_ALERTE} lignes={lignes} />
+      <Recapitulatif titre={TITRE_RECAP_ALERTE} lignes={lignes} locale={c.locale} />
     );
   },
   apresAction: (): ReactElement => (

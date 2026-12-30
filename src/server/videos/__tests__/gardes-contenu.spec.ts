@@ -5,6 +5,7 @@ import {
   listeNoireDepuisEnv,
 } from "../gardes-contenu";
 import { publicationValide } from "./fixtures";
+import { GARANTIE_PHRASE, seuilEcrit } from "@/content/journee-ia-commun";
 
 const REGLAGES = {
   qualiopiCertificationObtenue: false,
@@ -115,5 +116,19 @@ describe("listeNoireDepuisEnv (D9)", () => {
   });
   it("absente → liste vide", () => {
     expect(listeNoireDepuisEnv(undefined)).toEqual([]);
+  });
+});
+
+describe("prix : la même exemption que les articles (garantie de la Journée IA)", () => {
+  const seuil = seuilEcrit();
+
+  it("la garantie officielle passe", () => {
+    expect(regles({ resume: GARANTIE_PHRASE })).not.toContain("prix_non_officiel");
+  });
+
+  it("le même montant présenté comme un prix est refusé, même à côté de « rembourse »", () => {
+    expect(
+      regles({ resume: `La Journée IA coûte ${seuil} HT. Les billets ne sont pas remboursés.` }),
+    ).toContain("prix_non_officiel");
   });
 });

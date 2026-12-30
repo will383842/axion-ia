@@ -1373,7 +1373,9 @@ describe("Accueil V10 : demandes et informations reliées (lot 2-B)", () => {
       delete process.env.APPORTEUR_ESPACE_V10_ENABLED;
       const ancien = chiffre(texte(await rendre()));
       expect(ancien).toMatch(new RegExp(`^${attendu}`.replace(/\s/g, "\\s")));
-      expect(nouveau).toBe(ancien);
+      // Même total ; le nouvel espace écrit « HT », comme « Mon activité » et « Mes commissions ».
+      expect(nouveau).toContain(" HT ");
+      expect(nouveau?.replace(" HT ", " ")).toBe(ancien);
     },
   );
 
