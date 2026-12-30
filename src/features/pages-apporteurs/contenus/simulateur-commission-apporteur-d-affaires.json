@@ -2,13 +2,14 @@
   "slug": "simulateur-commission-apporteur-d-affaires",
   "titre": "Simulateur de commission d'apporteur d'affaires",
   "description": "Choisissez un nombre de Journées IA payées et lisez le calcul de la commission d'apporteur : un exemple tiré du contrat, montants hors taxes.",
-  "h1": "Que donne le simulateur de commissions d'apporteur d'affaires ?",
-  "h1Accent": "simulateur",
+  "h1": "Simulateur : quelle commission pour un apporteur d'affaires ?",
+  "h1Accent": "Simulateur",
   "accroche": "Imaginez vos prochaines rencontres, et ce qu'elles peuvent rapporter.",
   "reponse": "Le simulateur d'Axion-IA.com multiplie la commission prévue au contrat par le nombre de Journées IA payées choisi. Le résultat est un exemple de calcul, pas une prévision de vos gains.",
-  "fil": "Le simulateur de commissions",
+  "chapo": "Choisissez un nombre de Journées IA, le calcul s'affiche aussitôt, sans compte ni adresse. Les mises en service se comptent à part, car leur prix change à chaque projet.",
+  "fil": "Simulateur de commission d'apporteur",
   "publieLe": "2026-12-27",
-  "misAJour": "2026-12-29",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "recu",
     "mots": ["Une Journée IA réglée", "Des frais de mise en service réglés"],
@@ -174,6 +175,32 @@
       }
     },
     {
+      "id": "sources-officielles",
+      "intertitre": "Où vérifier votre rôle et vos cotisations ?",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "sites-officiels",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "B.1"
+          }
+        ],
+        "sites": [
+          {
+            "nom": "Le rôle de l'apporteur, sur Service-Public",
+            "adresse": "https://entreprendre.service-public.gouv.fr/vosdroits/F37410",
+            "texte": "La fiche des entreprises qui le distingue d'un métier de vente voisin."
+          },
+          {
+            "nom": "Urssaf",
+            "adresse": "https://www.urssaf.fr",
+            "texte": "Le site à consulter pour passer du montant hors taxes à ce qu'il vous reste."
+          }
+        ]
+      }
+    },
+    {
       "id": "structures",
       "intertitre": "Chez qui ces journées peuvent-elles se tenir ?",
       "accent": "journées",
@@ -246,7 +273,7 @@
     },
     {
       "question": "Le simulateur de commissions compte-t-il la mise en service d'une automatisation ?",
-      "reponse": "Son montant varie selon chaque projet, il reste donc hors de l'écran. Le contrat donne le pourcentage, et la page montre un exemple.",
+      "reponse": "Non. Le prix d'une mise en service change à chaque projet : le simulateur d'Axion-IA.com la laisse de côté. Le contrat fixe le pourcentage, et la page en montre un exemple.",
       "sources": [
         {
           "type": "plan12A",
@@ -270,7 +297,7 @@
     },
     {
       "question": "Le résultat du simulateur de commissions correspond-il à une somme acquise ?",
-      "reponse": "C'est un exemple de calcul. Chaque commission naît d'une facture réellement réglée par une entreprise qui vous est attribuée.",
+      "reponse": "Non, c'est un exemple de calcul. Chaque commission naît d'une facture réellement réglée à Axion-IA.com par une entreprise qui vous est attribuée.",
       "sources": [
         {
           "type": "plan12A",
@@ -337,9 +364,17 @@
       "slug": "siren-apporteur-d-affaires"
     },
     {
+      "type": "page",
+      "slug": "commission-fixe-ou-pourcentage-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "impot-sur-les-commissions-d-apporteur-d-affaires"
+    },
+    {
       "type": "site",
       "href": "/fr/devenir-commercial-ia",
-      "libelle": "La page d'entrée des apporteurs"
+      "libelle": "Devenir apporteur d'affaires : la présentation"
     }
   ],
   "appel": {

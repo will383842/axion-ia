@@ -5,10 +5,10 @@
   "h1": "Apporteur d'affaires : que recommandez-vous avec La Journée IA ?",
   "h1Accent": "recommandez-vous",
   "accroche": "Vous ouvrez la porte d'une entreprise. Nous menons la journée.",
-  "reponse": "Vous recommandez une journée sur place où Axion-IA.com examine le travail le matin et forme les équipes l'après-midi. Elle s'adresse aux entreprises, aux associations, aux collectivités et aux administrations.",
+  "reponse": "Un apporteur d'affaires recommande une journée sur place : Axion-IA.com examine le travail le matin et forme les équipes l'après-midi. Elle s'adresse aux entreprises, aux associations, aux collectivités et aux administrations.",
   "fil": "La Journée IA à recommander",
   "publieLe": "2026-12-27",
-  "misAJour": "2026-12-29",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "journee",
     "mots": ["Une journée", "Sur place", "Pour toute la structure"],
@@ -179,7 +179,7 @@
             "titre": "Vous nous laissez",
             "points": [
               "Le programme détaillé",
-              "Le tarif et les conditions",
+              "Le prix et ses conditions",
               "Les dates et les modalités"
             ]
           }
@@ -247,7 +247,7 @@
   "questions": [
     {
       "question": "Qu'est-ce que La Journée IA d'Axion-IA.com ?",
-      "reponse": "Un rendez-vous de travail chez la structure : le matin, on observe les tâches ; ensuite, les salariés apprennent à s'aider de l'IA. Son prix est affiché.",
+      "reponse": "Une journée de travail dans l'entreprise : le matin, un spécialiste de l'équipe observe les tâches ; l'après-midi, les salariés apprennent à s'aider de l'IA. Son prix est public.",
       "sources": [
         {
           "type": "site",
@@ -263,7 +263,7 @@
     },
     {
       "question": "À qui proposer La Journée IA quand on est apporteur d'affaires ?",
-      "reponse": "Visez un décideur que vous connaissez et dont les services ressaisissent, recopient ou relancent sans cesse : société, association, mairie ou administration.",
+      "reponse": "À un décideur que vous connaissez et dont les services ressaisissent, recopient ou relancent sans cesse : société, association, mairie ou administration.",
       "sources": [
         {
           "type": "plan12A",
@@ -277,7 +277,7 @@
     },
     {
       "question": "Que gagne-t-on à recommander La Journée IA à une entreprise ?",
-      "reponse": "Une journée réglée par le client vous rapporte {{commission}} HT, à titre indicatif et selon le contrat ; une mise en service ultérieure ajoute un pourcentage.",
+      "reponse": "Une journée réglée par le client rapporte à l'apporteur d'affaires {{commission}} HT, à titre indicatif et selon le contrat ; une mise en service ultérieure ajoute un pourcentage.",
       "sources": [
         {
           "type": "plan12A",
@@ -291,7 +291,7 @@
     },
     {
       "question": "Puis-je promettre un gain de temps avec La Journée IA ?",
-      "reponse": "Non, laissez les résultats à l'équipe, qui examine le travail sur place. Dites simplement qu'une journée d'audit et de formation existe.",
+      "reponse": "Non, laissez les résultats à l'équipe d'Axion-IA.com, qui examine le travail sur place. Dites simplement qu'une journée d'audit et de formation existe.",
       "sources": [
         {
           "type": "plan12A",
@@ -363,6 +363,14 @@
       "slug": "recommander-la-journee-ia-transporteur"
     },
     {
+      "type": "page",
+      "slug": "a-quelle-entreprise-proposer-la-journee-ia"
+    },
+    {
+      "type": "page",
+      "slug": "secteurs-apporteur-d-affaires"
+    },
+    {
       "type": "site",
       "href": "/fr/journee-ia",
       "libelle": "La page client de La Journée IA"
@@ -370,7 +378,7 @@
     {
       "type": "site",
       "href": "/fr/devenir-commercial-ia",
-      "libelle": "Devenir apporteur d'affaires"
+      "libelle": "Devenir apporteur d'affaires pour La Journée IA"
     }
   ],
   "appel": {

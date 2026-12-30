@@ -1,13 +1,13 @@
 {
   "slug": "primes-et-challenges-apporteur-d-affaires",
-  "titre": "Primes et challenges d'apporteur d'affaires",
+  "titre": "Primes et challenges d'apporteur d'affaires : les règles",
   "description": "Ce qu'est un challenge d'apporteur chez Axion-IA.com : ce qui compte, où lire le règlement et en quoi il diffère de la commission.",
-  "h1": "Primes et challenges : comment ça marche ?",
+  "h1": "Primes et challenges d'apporteur d'affaires : comment ça marche ?",
   "h1Accent": "challenges",
   "accroche": "Des primes à gagner, des challenges à vivre ensemble.",
-  "reponse": "Un challenge est une invitation libre, liée à des Journées IA facturées sur une période puis payées. Une prime peut s'ajouter à la commission selon un règlement propre, à lire dans votre espace.",
-  "fil": "Primes et challenges",
-  "misAJour": "2026-12-29",
+  "reponse": "Chez Axion-IA.com, un challenge est une invitation libre faite aux apporteurs d'affaires, liée à des Journées IA facturées sur une période puis payées. Une prime peut s'ajouter à la commission, selon un règlement écrit.",
+  "fil": "Primes et challenges d'apporteur",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "journee",
     "mots": ["Le règlement", "La période", "La facture", "Le paiement"],
@@ -297,7 +297,7 @@
     },
     {
       "question": "Faut-il s'inscrire à un challenge d'apporteur pour y participer ?",
-      "reponse": "Le règlement publié dans votre espace indique comment participer, et s'il faut s'inscrire. Vous restez libre, sans objectif imposé.",
+      "reponse": "Le règlement publié dans l'espace apporteur d'Axion-IA.com indique comment participer, et s'il faut s'inscrire. Vous restez libre, sans objectif imposé.",
       "sources": [
         {
           "type": "plan12A",
@@ -337,7 +337,7 @@
     },
     {
       "question": "Où voir les dates et les règles d'un challenge en cours ?",
-      "reponse": "Dans votre espace apporteur, sur la page du règlement, qui reste consultable après la fin du challenge. Commencez par lire les dates et conditions.",
+      "reponse": "Dans l'espace apporteur d'Axion-IA.com, sur la page du règlement, qui reste consultable après la fin du challenge. Commencez par lire les dates et conditions.",
       "sources": [
         {
           "type": "plan12A",
@@ -383,9 +383,17 @@
       "slug": "la-journee-ia-ce-que-vous-recommandez"
     },
     {
+      "type": "page",
+      "slug": "ce-que-nous-fournissons-aux-apporteurs"
+    },
+    {
+      "type": "page",
+      "slug": "client-rembourse-commission-apporteur-d-affaires"
+    },
+    {
       "type": "site",
       "href": "/fr/devenir-commercial-ia",
-      "libelle": "Devenir apporteur d'affaires"
+      "libelle": "Devenir apporteur et rejoindre les challenges"
     }
   ],
   "appel": {

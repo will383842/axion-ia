@@ -1,13 +1,13 @@
 {
   "slug": "ce-que-nous-fournissons-aux-apporteurs",
-  "titre": "Apporteur d'affaires : ce que nous vous fournissons",
-  "description": "L'inventaire de ce qui vous est remis : espace personnel, déclaration des entreprises, suivi des commissions, documents et usage de la marque.",
+  "titre": "Quels outils et supports pour un apporteur d'affaires ?",
+  "description": "Espace personnel, flyers, page web à votre prénom, documents, logo : ce qu'Axion-IA.com remet à ses apporteurs d'affaires, et ce qui reste à leur charge.",
   "h1": "Que fournit Axion-IA.com à ses apporteurs d'affaires ?",
   "h1Accent": "fournit",
   "accroche": "Flyers, espace personnel, équipe à l'écoute : tout vous attend.",
-  "reponse": "Un espace personnel en ligne pour déclarer les entreprises et suivre vos commissions, avec les documents du contrat. Leur usage est libre et jamais obligatoire.",
-  "fil": "Ce que nous fournissons",
-  "misAJour": "2026-12-29",
+  "reponse": "Axion-IA.com fournit à chaque apporteur d'affaires un espace personnel en ligne, pour déclarer les entreprises et suivre ses commissions, avec des flyers et les documents du contrat. Leur usage est libre et jamais obligatoire.",
+  "fil": "Les outils fournis aux apporteurs",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "trajet",
     "mots": ["Accès", "Déclaration", "Suivi"],
@@ -361,8 +361,8 @@
       ]
     },
     {
-      "question": "Comment un apporteur d'affaires déclare-t-il une entreprise en ligne ?",
-      "reponse": "Par le formulaire de son lien personnel : SIRET de l'établissement, personne rencontrée, moyen de la joindre et date du contact. La date de fin de réservation est indiquée.",
+      "question": "À quoi sert le lien personnel d'un apporteur Axion-IA.com ?",
+      "reponse": "C'est sa clé d'entrée en ligne : il y déclare une entreprise, lit ses documents et suit ses commissions. Chaque apporteur a le sien, distinct de celui des autres.",
       "sources": [
         {
           "type": "site",
@@ -378,7 +378,7 @@
     },
     {
       "question": "Où suivre ses commissions d'apporteur d'affaires ?",
-      "reponse": "Dans la partie « Mes commissions » de l'espace personnel : un état de compte en lecture, avec ce qui est attendu et ce qui est payé.",
+      "reponse": "Dans la partie « Mes commissions » de l'espace personnel Axion-IA.com : un état de compte en lecture, avec ce qui est attendu et ce qui est payé.",
       "sources": [
         {
           "type": "plan12A",
@@ -404,7 +404,7 @@
     },
     {
       "question": "Faut-il se connecter souvent à l'espace apporteur ?",
-      "reponse": "Non, aucune fréquence de connexion n'est demandée et un message resté sans réponse ne change rien à vos droits ni à vos commissions.",
+      "reponse": "Non, Axion-IA.com ne demande aucune fréquence de connexion, et un message resté sans réponse ne change rien aux droits ni aux commissions de l'apporteur.",
       "sources": [
         {
           "type": "site",
@@ -415,7 +415,7 @@
     },
     {
       "question": "Les réunions d'information pour apporteurs sont-elles obligatoires ?",
-      "reponse": "Non, les outils, documents et réunions sont proposés à votre usage libre. Vous choisissez ce qui vous sert, à votre rythme.",
+      "reponse": "Non, Axion-IA.com propose ces réunions, comme les outils et les documents, sans rien imposer. Chaque apporteur choisit ce qui lui sert, à son rythme.",
       "sources": [
         {
           "type": "site",
@@ -425,7 +425,7 @@
       ]
     },
     {
-      "question": "Que faut-il faire des documents si l'on quitte le réseau ?",
+      "question": "Que faire des documents Axion-IA.com quand on cesse d'être apporteur ?",
       "reponse": "Cessez de les utiliser et détruisez-les ou rendez-les. Ils restent la propriété d'Axion-IA.com, tout comme son nom et son logo.",
       "sources": [
         {
@@ -456,7 +456,7 @@
     {
       "type": "site",
       "href": "/fr/apporteur-affaires",
-      "libelle": "Le métier d'apporteur d'affaires"
+      "libelle": "Le métier d'apporteur d'affaires expliqué"
     }
   ],
   "appel": {
