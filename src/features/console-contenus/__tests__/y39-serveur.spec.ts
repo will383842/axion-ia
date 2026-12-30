@@ -65,6 +65,13 @@ describe("champ désigné", () => {
   it("cas concret : JSON et anglais incomplet", async () => {
     const json = await upsertCaseStudyAction(init, forme({ ...CAS, resultsQuantified: "{" }));
     expect(json).toMatchObject({ champ: "resultsJson" });
+    for (const resultsQuantified of ["{}", '[{"value":3}]']) {
+      const forme2 = await upsertCaseStudyAction(init, forme({ ...CAS, resultsQuantified }));
+      expect(forme2).toMatchObject({
+        champ: "resultsJson",
+        error: expect.stringContaining("il faut une liste"),
+      });
+    }
     const en = await upsertCaseStudyAction(
       init,
       forme({ ...CAS, en_title: "T", en_slug: "tee", en_problem_html: "<p>Problem text.</p>" }),

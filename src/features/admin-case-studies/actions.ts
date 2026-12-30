@@ -287,6 +287,15 @@ export async function upsertCaseStudyAction(
           },
   });
   if (!parsed.success) {
+    // JSON lisible mais de mauvaise forme : le champ visible est `resultsJson`, pas le champ caché.
+    if (parsed.error.issues[0]?.path[0] === "resultsQuantified") {
+      return {
+        ok: false,
+        error:
+          "Résultats chiffrés (JSON) : il faut une liste, avec « label » et « value » pour chaque résultat.",
+        champ: "resultsJson",
+      };
+    }
     return {
       ok: false,
       error: messageZod(parsed.error, LIBELLES),

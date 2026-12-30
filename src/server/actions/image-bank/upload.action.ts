@@ -132,8 +132,8 @@ export async function uploadImageAction(formData: FormData): Promise<UploadActio
 
   // 2) Validate Zod
   const raw = Object.fromEntries(formData.entries());
-  // Un formulaire sans fichier envoie un fichier vide et sans nom : c'est un fichier absent.
-  if (raw.file instanceof File && !raw.file.name && raw.file.size === 0) delete raw.file;
+  // Un formulaire sans fichier envoie un fichier vide, que le serveur reçoit nommé « undefined ».
+  if (raw.file instanceof File && raw.file.size === 0) delete raw.file;
   const parsed = UploadSchema.safeParse(raw);
   if (!parsed.success) {
     return {

@@ -10,7 +10,8 @@ import { uploadImageAction } from "@/server/actions/image-bank/upload.action";
 describe("dépôt d'image", () => {
   it.each([
     ["absent", undefined],
-    ["vide, comme un formulaire sans fichier", new File([], "")],
+    ["vide et sans nom", new File([], "")],
+    ["vide, tel que le serveur le reçoit d'un navigateur", new File([], "undefined")],
   ])("fichier %s : « Fichier requis. »", async (_nom, fichier) => {
     const f = new FormData();
     f.set("title", "Un titre");
