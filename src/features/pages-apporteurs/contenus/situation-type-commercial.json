@@ -246,7 +246,7 @@
     },
     {
       "question": "Un commercial peut-il annoncer le tarif de La Journée IA ?",
-      "reponse": "Oui : le prix affiché sur le site, en précisant qu'il est hors taxes, sans le discuter. Remises, options et devis ne passent jamais par lui.",
+      "reponse": "Oui, en France métropolitaine : le prix affiché sur le site, en précisant qu'il est hors taxes, sans le discuter. Remises, options et devis ne passent jamais par lui.",
       "sources": [
         {
           "type": "site",
@@ -278,7 +278,7 @@
     },
     {
       "question": "Quelle phrase dire à un client en fin de visite commerciale ?",
-      "reponse": "Repartez de sa remarque : « Vos équipes recopient beaucoup. Voulez-vous qu'Axion-IA.com vous contacte à ce sujet ? » N'avancez ni tarif ni solution.",
+      "reponse": "Repartez de sa remarque : « Vos équipes recopient beaucoup. Voulez-vous qu'Axion-IA.com vous contacte à ce sujet ? » N'avancez pas de solution.",
       "sources": [
         {
           "type": "site",

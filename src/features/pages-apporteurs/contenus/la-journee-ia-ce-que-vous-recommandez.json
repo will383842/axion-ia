@@ -215,7 +215,7 @@
           }
         ],
         "paragraphes": [
-          "Le prix est public : vous pouvez le dire tel que le site l'affiche, en précisant qu'il est hors taxes, ou transmettre la page de l'offre. Le commenter revient à Axion-IA.com.",
+          "En France métropolitaine, vous pouvez dire le prix tel que le site l'affiche, en précisant qu'il est hors taxes. Ailleurs, renvoyez à Axion-IA.com. Le commenter lui revient toujours.",
           "Vous proposez ensuite les présentations."
         ],
         "dessin": "message"

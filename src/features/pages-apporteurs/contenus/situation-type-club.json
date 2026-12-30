@@ -240,7 +240,7 @@
     },
     {
       "question": "Que dire à un membre du club qui demande le prix de la journée ?",
-      "reponse": "Vous pouvez lui dire le prix hors taxes affiché sur le site ce jour-là. Pour tout le reste, renvoyez-le à la société : un apporteur ne discute aucune condition, même entre membres.",
+      "reponse": "Vous pouvez lui dire le prix affiché sur le site ce jour-là, en précisant qu'il est hors taxes. Pour tout le reste, renvoyez-le à la société : un apporteur ne discute aucune condition, même entre membres.",
       "sources": [
         {
           "type": "site",
