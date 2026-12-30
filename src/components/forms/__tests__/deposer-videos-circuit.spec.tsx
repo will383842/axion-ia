@@ -300,6 +300,31 @@ describe("dépôt d'un montage, de bout en bout", () => {
     }
   }, 20_000);
 
+  it("🔴 choisir ensuite un mauvais fichier n'efface pas la reprise", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      let coupe = true;
+      reseau = (m, u, suite) => (m === "PUT" && u.includes("i=1") && coupe ? coupure() : suite());
+      choisir(montage("a.mov", VIDEO_MORCEAU_OCTETS + 1000));
+      await waitFor(
+        () => expect(appels.some((x) => x.methode === "PUT" && x.url.endsWith("i=1"))).toBe(true),
+        ATTENTE,
+      );
+      for (let s = 0; s < 25; s++) await act(() => vi.advanceTimersByTimeAsync(1000));
+      await screen.findByRole("button", { name: /Reprendre/ }, ATTENTE);
+      choisir(new File(["x"], "notes.txt"));
+      expect(screen.getByRole("alert").textContent).toMatch(/Formats acceptés/);
+      coupe = false;
+      const reprendre = await screen.findByRole("button", { name: /Reprendre/ }, ATTENTE);
+      act(() => void fireEvent.click(reprendre));
+      await waitFor(() => expect(seule().statut).toBe("disponible"), ATTENTE);
+      expect(lignes.size).toBe(1);
+      expect(screen.queryByRole("button", { name: /Reprendre/ })).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  }, 20_000);
+
   it("🔴 un fichier vide (raccourci du nuage) n'est pas annoncé « trop gros »", async () => {
     choisir(new File([], "nuage.mp4"));
     const texte = (await screen.findByRole("alert", {}, ATTENTE)).textContent!;
