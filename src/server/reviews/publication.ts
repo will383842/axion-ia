@@ -14,6 +14,7 @@
  */
 
 import { prisma } from "@/lib/prisma";
+import { estSourceNonVerifiee } from "@/lib/antispam-formulaires";
 import { decryptPii, isDecryptedEmailUsable } from "@/lib/pii-crypto";
 import { SITE_URL } from "@/lib/site-url";
 import { GABARIT_AVIS_PUBLIE } from "@/lib/reviews/demandes-avis";
@@ -23,7 +24,7 @@ export const CLE_NOTIFIER_PUBLICATION = "avis.publication.notifier";
 export const CLE_NOTIFIER_PUBLICATION_DEPUIS = "avis.publication.notifier.depuis";
 
 export type IssuePublication =
-  "eteint" | "deja_publie" | "avant_allumage" | "sans_adresse" | StatutEnvoiAvis;
+  "eteint" | "deja_publie" | "avant_allumage" | "sans_adresse" | "non_verifie" | StatutEnvoiAvis;
 
 export interface ReglagePublication {
   readonly actif: boolean;
@@ -91,13 +92,17 @@ export interface PublicationAvis {
 /** Adresse chiffrée et prénom de l'auteur, lus SEULEMENT si l'interrupteur est allumé. */
 async function lireAuteur(
   p: PublicationAvis,
-): Promise<{ adresseChiffree: string | null; prenom: string | null }> {
+): Promise<{ adresseChiffree: string | null; prenom: string | null; source?: string | null }> {
   if (p.publicCible === "client") {
     const r = await prisma.customerReview.findUnique({
       where: { id: p.avisId },
-      select: { contactEmailEnc: true, authorFirstName: true },
+      select: { contactEmailEnc: true, authorFirstName: true, source: true },
     });
-    return { adresseChiffree: r?.contactEmailEnc ?? null, prenom: r?.authorFirstName ?? null };
+    return {
+      adresseChiffree: r?.contactEmailEnc ?? null,
+      prenom: r?.authorFirstName ?? null,
+      source: r?.source ?? null,
+    };
   }
   const r = await prisma.collaboratorReview.findUnique({
     where: { id: p.avisId },
@@ -116,6 +121,8 @@ export async function notifierPublicationAvis(
     if (p.premierePublicationAvant !== null) return "deja_publie";
     if (maintenant.getTime() < reglage.depuis.getTime()) return "avant_allumage";
     const auteur = await lireAuteur(p);
+    // Envoi sans vérification anti-spam : l'adresse saisie peut être celle d'un tiers.
+    if (estSourceNonVerifiee(auteur.source)) return "non_verifie";
     const adresse = auteur.adresseChiffree ? decryptPii(auteur.adresseChiffree) : null;
     if (!adresse || !isDecryptedEmailUsable(adresse)) return "sans_adresse";
     // Un avis collaborateur n'a pas de page propre : jamais de lien vers le hub des avis clients.

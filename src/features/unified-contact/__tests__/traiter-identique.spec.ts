@@ -142,3 +142,47 @@ describe("échec d'écriture : journal sans donnée de la demande", () => {
     log.mockRestore();
   });
 });
+
+describe("limites par connexion : une même entreprise ne se gêne pas", () => {
+  const appels = () =>
+    h.checkRateLimit.mock.calls as unknown as [string, { limit: number; windowSec: number }][];
+
+  it("vérifié : la limite d'envois est plus large que pour un envoi non vérifié", async () => {
+    await submitUnifiedContactAction(ETAT, formulaire());
+    const [cle, verifie] = appels().at(-1)!;
+    expect(cle).toBe("unified-contact:203.0.113.7");
+
+    h.checkRateLimit.mockClear();
+    h.verifyTurnstile.mockResolvedValue(false);
+    await submitUnifiedContactAction(ETAT, formulaire());
+    const [cleSans, sans] = appels().at(-1)!;
+    expect(cleSans).toBe("unified-contact:non-verifie:203.0.113.7");
+    expect(verifie.limit).toBeGreaterThan(sans.limit);
+  });
+
+  it("essais : 30 par connexion et par 10 minutes, au-delà rien n'est traité", async () => {
+    h.checkRateLimit.mockResolvedValue({ allowed: false });
+    const r = await submitUnifiedContactAction(ETAT, formulaire());
+    expect(r.ok).toBe(false);
+    expect(appels()).toEqual([
+      ["unified-contact:essai:203.0.113.7", { limit: 30, windowSec: 600 }],
+    ]);
+    expect(h.submissionCreate).not.toHaveBeenCalled();
+  });
+
+  it("une saisie refusée ne consomme aucun envoi", async () => {
+    const fd = formulaire();
+    fd.set("email", "pas-un-mail");
+    await submitUnifiedContactAction(ETAT, fd);
+    expect(appels().map(([cle]) => cle)).toEqual(["unified-contact:essai:203.0.113.7"]);
+  });
+
+  it("limite d'envois atteinte : rien n'est écrit, et la personne a une autre voie", async () => {
+    h.checkRateLimit.mockImplementation(async (cle: string) => ({
+      allowed: cle.startsWith("unified-contact:essai:"),
+    }));
+    const r = await submitUnifiedContactAction(ETAT, formulaire());
+    expect(r).toMatchObject({ ok: false, error: expect.stringContaining("contact@axion-ia.com") });
+    expect(h.submissionCreate).not.toHaveBeenCalled();
+  });
+});
