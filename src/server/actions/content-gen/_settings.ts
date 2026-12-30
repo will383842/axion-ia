@@ -11,7 +11,8 @@
  * d'édition valident en input avant écriture).
  */
 
-"use server";
+// Pas de Server Action ici : les lectures n'ont pas de garde de session (workers). Les
+// écritures gardent leur contrôle admin. Pas de `server-only` : le worker importe ce module.
 
 import { prisma } from "@/lib/prisma";
 import { persistContentGenConfig } from "@/server/content-gen/config-store";
