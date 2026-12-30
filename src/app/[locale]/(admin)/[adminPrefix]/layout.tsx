@@ -63,7 +63,8 @@ import { compterEmailsNonRanges } from "@/features/emails-non-ranges/lecture";
 import { entreesApporteursV10 } from "@/features/apporteurs-reseau/design-v10/entrees-console-v10";
 import { buildAdminNav, type AdminNavItem } from "@/lib/admin-nav";
 import { AdminCommandPalette } from "./AdminCommandPalette";
-import { getFailedJobsCount } from "@/server/actions/content-gen/jobs";
+import { getDateDernierEchec, getFailedJobsCount } from "@/server/actions/content-gen/jobs";
+import { notificationEchecs } from "@/server/content-gen/shared/notification-echecs";
 import { prisma } from "@/lib/prisma";
 
 // Refonte admin juin 2026 — police Inter pour TOUTE la console (lisibilité
@@ -569,13 +570,16 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
 
     // Failed jobs notification (if any).
     if (failedJobsCount > 0) {
-      notificationItems.push({
-        id: "failed_jobs",
-        title: `${failedJobsCount} job${failedJobsCount > 1 ? "s" : ""} en échec`,
-        href: `${adminBase}/content-gen/jobs?echecs=recents`,
-        severity: "destructive",
-        createdAt: new Date().toISOString(),
-      });
+      const dernierEchecAt = await getDateDernierEchec().catch(() => null);
+      notificationItems.push(
+        notificationEchecs({
+          id: "failed_jobs",
+          href: `${adminBase}/content-gen/jobs?echecs=recents`,
+          nombre: failedJobsCount,
+          dernierEchecAt,
+          maintenant: new Date(),
+        }),
+      );
     }
 
     // Sort: destructive first, then warning, then by date desc.
@@ -588,7 +592,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
     notificationItems.sort(
       (a, b) =>
         (sevOrder[a.severity] ?? 3) - (sevOrder[b.severity] ?? 3) ||
-        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+        new Date(b.createdAt ?? 0).getTime() - new Date(a.createdAt ?? 0).getTime(),
     );
   }
 

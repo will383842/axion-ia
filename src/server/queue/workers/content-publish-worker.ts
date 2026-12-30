@@ -579,6 +579,7 @@ async function executePublishPipeline(
       !(await retenirJobSiInchange(cgJob, reviewQueueId, {
         status: "quarantined_factcheck",
         errorMessage: errMsg,
+        completedAt: new Date(),
       }))
     )
       return;
@@ -2651,7 +2652,7 @@ async function markPublishJobFailed(reviewQueueId: string, errMsg: string): Prom
         reviewQueue: { id: reviewQueueId },
         status: { in: ["approved", "publishing", "needs_review"] },
       },
-      data: { status: "failed", errorMessage: errMsg.slice(0, 500) },
+      data: { status: "failed", errorMessage: errMsg.slice(0, 500), completedAt: new Date() },
     });
   } catch (e) {
     console.warn(
@@ -2679,7 +2680,7 @@ const STATUTS_JOB_EN_COURS: ReadonlyArray<ContentGenJobStatus> = [
 async function retenirJobSiInchange(
   cgJob: { id: string; status: ContentGenJobStatus },
   reviewQueueId: string,
-  data: { status: ContentGenJobStatus; errorMessage: string },
+  data: { status: ContentGenJobStatus; errorMessage: string; completedAt?: Date },
 ): Promise<boolean> {
   const r = await prisma.contentGenJob.updateMany({
     where: { id: cgJob.id, status: cgJob.status },

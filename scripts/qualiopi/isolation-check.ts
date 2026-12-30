@@ -1057,6 +1057,9 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   "src/app/questionnaire/__tests__/l-alerte-interne-part-meme-pour-un-essai.spec.ts",
   "src/lib/email/templates/__tests__/session-changement.spec.tsx",
   "src/server/email/__tests__/relecture-au-depart.session-changement.spec.ts",
+  // Essai Postgres des alertes (défaut G1 de la recette) : il évalue la vraie règle du domaine,
+  // et vit sous `tests/integration/`, seul dossier lu avec une base réelle.
+  "tests/integration/alertes/essais-et-fermeture-postgres.spec.ts",
 ]);
 
 /**
