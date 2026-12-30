@@ -42,6 +42,7 @@
 
 import { auth } from "@/auth";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { DIGEST_ACCES_REFUSE } from "@/server/content-gen/shared/digest-acces-refuse";
 
 export interface AdminSession {
   readonly userId: string;
@@ -54,7 +55,7 @@ export async function requireAdmin(): Promise<AdminSession> {
   if (!session?.user?.id || !session.user.email) throw new Error("unauthorized");
   const role = (session.user as { role?: string }).role ?? "reader";
   if (role !== "super_admin" && role !== "admin" && role !== "editor") {
-    throw new Error("forbidden");
+    throw Object.assign(new Error("forbidden"), { digest: DIGEST_ACCES_REFUSE });
   }
   return { userId: session.user.id, email: session.user.email, role };
 }

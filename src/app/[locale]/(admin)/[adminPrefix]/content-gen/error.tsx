@@ -9,6 +9,8 @@ import { useEffect } from "react";
 import { useParams } from "next/navigation";
 import { capturerErreurDeFrontiere } from "@/lib/observability/sentry-client-lazy";
 import { AdminErrorState } from "@/components/admin/ui";
+import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
+import { DIGEST_ACCES_REFUSE } from "@/server/content-gen/shared/digest-acces-refuse";
 
 export default function ContentGenErrorBoundary({
   error,
@@ -20,7 +22,10 @@ export default function ContentGenErrorBoundary({
   const params = useParams<{ adminPrefix?: string }>();
   // Lien ABSOLU : « ../ » menait, selon l'URL, à une page intermédiaire sans contenu.
   const retour = `/fr/${params?.adminPrefix ?? "admin"}/content-gen`;
+  // Un refus de rôle n'est pas une panne : on le dit, sans le signaler comme incident.
+  const refus = error.digest === DIGEST_ACCES_REFUSE;
   useEffect(() => {
+    if (refus) return;
     // Audit deploy-unstuck 2026-05-18 — verbose console pour debug admin crash
     // post-deploy. À retirer quand la cause root sera identifiée.
     if (process.env.NODE_ENV !== "production") {
@@ -37,7 +42,16 @@ export default function ContentGenErrorBoundary({
     // et une erreur de console admin arrive avant. L'instrumentation paraissait
     // donc en place — c'est le pire état pour un instrument.
     void capturerErreurDeFrontiere(error, "admin-error");
-  }, [error]);
+  }, [error, refus]);
+
+  if (refus) {
+    return (
+      <AccesRefuse
+        motif="Cette page du générateur est réservée aux éditeurs et aux administrateurs."
+        retourHref={`/fr/${params?.adminPrefix ?? "admin"}`}
+      />
+    );
+  }
 
   // Ni message, ni stack, ni digest en production : l'incident est déjà signalé.
   const detailString =

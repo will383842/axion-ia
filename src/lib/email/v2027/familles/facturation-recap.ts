@@ -229,3 +229,10 @@ export const NOTE_SECURITE_FACTURATION = {
   fr: "Pour votre sécurité, Axion-IA.com ne vous demande jamais votre mot de passe ni vos coordonnées bancaires par e-mail.",
   en: "For your security, Axion-IA.com never asks for your password or your bank details by email.",
 } as const;
+
+/** Clé de la ligne mise en grand : le montant (à payer, à signer ou versé). Sans montant, aucune vedette. */
+export function vedetteFacturation(recap: RecapFacturation, locale: Locale): string | undefined {
+  const t = L[locale];
+  const montants: readonly string[] = [t.montantTtc, t.resteDu, t.soldeDu, t.montant];
+  return recap.lignes.find((l) => montants.includes(l.cle))?.cle;
+}

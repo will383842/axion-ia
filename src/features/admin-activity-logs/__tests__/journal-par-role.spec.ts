@@ -21,25 +21,32 @@ const LIGNES = [
 ];
 
 const ecriture = vi.fn();
+const wheres = vi.hoisted(() => [] as unknown[]);
+const noter = (a?: { where?: unknown }) => void wheres.push(a?.where);
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     activityLog: {
-      count: async () => LIGNES.length,
-      findMany: async () => LIGNES,
+      count: async (a: { where?: unknown }) => (noter(a), LIGNES.length),
+      findMany: async (a: { where?: unknown }) => (noter(a), LIGNES),
+      groupBy: async (a: { where?: unknown }) => (noter(a), []),
       update: (...a: unknown[]) => ecriture(...a),
       updateMany: (...a: unknown[]) => ecriture(...a),
     },
   },
 }));
 
-import { listActivityLogsAction } from "../actions";
+import { getActivityLogStatsAction, listActivityLogsAction } from "../actions";
+import { lireActiviteRecente } from "../activite-recente";
 
 const lire = async (role: string | undefined) => {
   authMock.mockResolvedValue({ user: { id: ID, role } });
   return (await listActivityLogsAction()).items.map((l) => l.changes);
 };
 
-beforeEach(() => ecriture.mockReset());
+beforeEach(() => {
+  ecriture.mockReset();
+  wheres.length = 0;
+});
 
 describe("journal d'activité, selon le rôle", () => {
   it.each(["reader", "editor", undefined])("%s : aucun texte saisi", async (role) => {
@@ -60,4 +67,27 @@ describe("journal d'activité, selon le rôle", () => {
       expect(await lire(role)).toEqual(LIGNES.map((l) => l.changes));
     },
   );
+});
+
+describe("traces des e-mails non rangés : un message réservé ne se devine pas par le journal", () => {
+  const SANS_ELLES = JSON.stringify({
+    OR: [{ targetType: null }, { targetType: { not: "EmailNonRange" } }],
+  });
+  const conditions = async (role: string | undefined): Promise<string[]> => {
+    authMock.mockResolvedValue({ user: { id: ID, role } });
+    await listActivityLogsAction({ targetType: "EmailNonRange", search: "emails_non_ranges" });
+    await getActivityLogStatsAction();
+    await lireActiviteRecente(role);
+    expect(wheres).toHaveLength(4); // total, liste, statistiques, activité récente
+    return wheres.map((w) => JSON.stringify(w));
+  };
+  it.each(["reader", "editor", "secretaire", "responsable_qualite", undefined])(
+    "%s : écartées de chaque lecture, même demandées par un filtre",
+    async (role) => {
+      for (const w of await conditions(role)) expect(w).toContain(SANS_ELLES);
+    },
+  );
+  it.each(["super_admin", "admin"])("%s : lues partout", async (role) => {
+    for (const w of await conditions(role)) expect(w ?? "").not.toContain('"not":"EmailNonRange"');
+  });
 });
