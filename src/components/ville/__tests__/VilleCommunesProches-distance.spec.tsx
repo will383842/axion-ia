@@ -33,12 +33,16 @@ describe("VilleCommunesProches : distance", () => {
       ville: VILLES.find((v) => v.slug === "rennes")!,
       isFr: true,
     });
-    expect(html ? renderToStaticMarkup(html) : "").not.toContain("/bretagne/brest");
+    const rennes = html ? renderToStaticMarkup(html) : "";
+    expect(rennes).not.toMatch(/211(?:<!-- -->)? km/);
     expect(await distances("lyon")).not.toHaveLength(0);
   });
 
-  it("aucune commune à 60 km : aucun bloc", async () => {
+  it("aucune commune à 60 km : pas de titre « Communes proches », les villes de la région", async () => {
     const ville = { ...VILLES.find((v) => v.slug === "rennes")!, geo: { lat: 0, lon: 0 } };
-    expect(await VilleCommunesProches({ ville, isFr: true })).toBeNull();
+    const html = renderToStaticMarkup(await VilleCommunesProches({ ville, isFr: true }));
+    expect(html).not.toContain("Communes proches");
+    expect(html).not.toMatch(/ km/);
+    expect(html).toContain("Autres villes de la région");
   });
 });
