@@ -1,13 +1,13 @@
 {
   "slug": "recommander-la-journee-ia-mairie",
-  "titre": "Apporteur d'affaires : La Journée IA en mairie",
-  "description": "Demandes des habitants, actes, conseil municipal : comment aborder les services d'une mairie et la laisser mener son achat.",
+  "titre": "Proposer l'IA à une mairie : qui contacter ?",
+  "description": "Demandes des habitants, actes, conseil municipal : comment un apporteur d'affaires présente La Journée IA à une mairie et la laisse mener son achat.",
   "h1": "Comment présenter La Journée IA à une mairie ?",
   "h1Accent": "mairie",
   "accroche": "Toute la commune peut profiter d'une bonne rencontre.",
-  "reponse": "Parlez à un responsable des services des demandes d'habitants, des actes et des séances à préparer. La mairie applique ensuite ses règles d'achat, sans que vous ayez à la guider.",
-  "fil": "Auprès d'une mairie",
-  "misAJour": "2026-12-29",
+  "reponse": "Pour présenter Axion-IA.com à une mairie, l'apporteur d'affaires parle à un responsable des services : demandes d'habitants, actes, séances à préparer. La commune mène ensuite son achat selon ses propres règles.",
+  "fil": "La Journée IA en mairie",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "guichet",
     "mots": ["Accueil", "Conseil", "Courrier"],
@@ -394,7 +394,7 @@
     },
     {
       "question": "La Journée IA peut-elle aider une communauté de communes sur ses subventions ?",
-      "reponse": "Un exemple type montre des dossiers d'associations comparés, des pièces réclamées et des élus qui gardent chaque décision. Axion-IA.com précise le reste.",
+      "reponse": "Un exemple type d'Axion-IA.com montre des dossiers d'associations comparés et des pièces réclamées, les élus gardant chaque décision. L'équipe précise le reste avec la communauté de communes.",
       "sources": [
         {
           "type": "site",
@@ -446,8 +446,8 @@
       ]
     },
     {
-      "question": "Quand la commission est-elle due pour une commune ?",
-      "reponse": "Elle est due quand la collectivité a payé toute sa facture, dans le délai écrit dans votre contrat. Le montant est hors taxes.",
+      "question": "Quand la commission est-elle due après l'achat d'une mairie ?",
+      "reponse": "La commission de l'apporteur d'affaires est due quand la mairie a payé toute sa facture à Axion-IA.com, dans le délai écrit au contrat. Le montant est hors taxes.",
       "sources": [
         {
           "type": "plan12A",

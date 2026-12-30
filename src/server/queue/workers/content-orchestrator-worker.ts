@@ -27,7 +27,6 @@ import {
   DEFAULT_DAILY_GENERATION_CAP,
   computeAntiBurstSchedule,
   computeCampaignTickBudget,
-  msSinceStartOfDay,
   type DailyGenerationCap,
 } from "@/server/content-gen/scheduler/anti-burst";
 // Fix 2026-08-15 — reprise du retard (drain des échecs transitoires + déblocage
@@ -1216,7 +1215,7 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
     perTypeDecisions = computeAntiBurstSchedule({
       targetByType: perTypeTargets,
       createdTodayByType,
-      msSinceStartOfDay: msSinceStartOfDay(),
+      msSinceStartOfDay: msDepuisDebutJourParis(new Date()),
       antiBurstEnabled: batchSettings.antiBurstEnabled ?? true,
     });
     tickBudget = perTypeDecisions.reduce((sum, d) => sum + d.enqueueCount, 0);
@@ -1340,7 +1339,7 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
       perCampaignTick = computeCampaignTickBudget({
         dailyTarget: (campaign.dailyArticles ?? 30) as number,
         createdToday,
-        msSinceStartOfDay: msSinceStartOfDay(),
+        msSinceStartOfDay: msDepuisDebutJourParis(new Date()),
         antiBurstEnabled: batchSettings.antiBurstEnabled ?? true,
       });
       if (perCampaignTick === 0) {

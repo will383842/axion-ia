@@ -40,6 +40,8 @@ const libelles = (
   non_concerne:
     "Aucune grille ici : formateur non externe (salarié ou dirigeant), ou session annulée ou reportée.",
   introuvable: INTROUVABLE,
+  session_essai:
+    "Session d'essai : la grille n'est pas enregistrée, car elle ne compterait pas dans le suivi du formateur. Choisissez une session réelle.",
   trop_tot:
     "Trop tôt : l'observation se saisit à partir du premier jour, la grille après mission à partir du dernier.",
   auteur_inconnu: "Votre compte n'a pas de nom affichable : la grille ne peut pas être signée.",

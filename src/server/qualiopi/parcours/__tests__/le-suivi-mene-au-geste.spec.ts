@@ -226,12 +226,13 @@ describe("le suivi de dossier mène au geste", () => {
 
 describe("🔴 #signature-pieces n'est visé que lorsque la fiche le rend", () => {
   const ETAPES_SIGNATURE = ["convention_signee", "convention_contresignee"] as const;
-  const convention = (annuleeAt: Date | null) => ({
+  const convention = (annuleeAt: Date | null, remplaceeParNumero: string | null = null) => ({
     id: "conv",
     type: "convention",
     numero: "AXI-DOC-2026-003",
     createdAt: new Date("2026-09-01T00:00:00.000Z"),
     annuleeAt,
+    remplaceeParNumero,
   });
   const fragments = (documents: SessionParcoursInput["documents"]) =>
     construireParcours({ ...dossier(), documents })
@@ -243,7 +244,7 @@ describe("🔴 #signature-pieces n'est visé que lorsque la fiche le rend", () =
     // toujours, ou sur un autre critère), ce test oblige à revoir la cible.
     const page = lire(`${FICHE}/page.tsx`);
     expect(page).toMatch(
-      /const piecesSignables = documentsRaw\.filter\(\s*\(d\) => circuitPour\(d\.type\) !== null && d\.annuleeAt === null,?\s*\)/,
+      /const piecesSignables = documentsRaw\.filter\(\s*\(d\) => circuitPour\(d\.type\) !== null && d\.annuleeAt === null && d\.remplaceeParNumero === null,?\s*\)/,
     );
     expect(page).toMatch(/\{piecesSignables\.length > 0 && \(\s*<div\s+id="signature-pieces"/);
   });
@@ -255,6 +256,7 @@ describe("🔴 #signature-pieces n'est visé que lorsque la fiche le rend", () =
   it.each([
     ["aucune convention générée", [] as SessionParcoursInput["documents"]],
     ["la seule convention est annulée", [convention(new Date("2026-09-02T00:00:00.000Z"))]],
+    ["la seule convention est remplacée", [convention(null, "AXI-DOC-2026-004")]],
   ])("%s : les deux étapes mènent au bloc Documents, toujours rendu", (_cas, documents) => {
     expect(fragments(documents)).toEqual(["documents", "documents"]);
     expect(existe("fiche", "documents")).toBe(true);

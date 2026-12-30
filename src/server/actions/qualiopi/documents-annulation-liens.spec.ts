@@ -36,6 +36,11 @@ const mockAdminUserFindUnique = vi.fn();
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    // L'annulation écrit sous verrou, en transaction (REFONTE-429).
+    async $transaction(cb: (tx: unknown) => unknown) {
+      return cb(this);
+    },
+    $queryRaw: async () => [],
     documentGenere: {
       findUnique: (...args: unknown[]) => mockDocumentFindUnique(...args),
       update: (...args: unknown[]) => mockDocumentUpdate(...args),

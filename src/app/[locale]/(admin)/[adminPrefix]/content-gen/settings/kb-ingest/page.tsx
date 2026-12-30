@@ -15,6 +15,7 @@
 
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
+import { requireAdmin } from "@/server/actions/content-gen/_auth";
 import {
   ingestKbFromSitemap,
   ingestKbFromUrl,
@@ -73,6 +74,9 @@ export default async function KbIngestExternalPage({ params }: PageProps) {
   const { adminPrefix } = await params;
   const session = await auth();
   if (!session?.user) redirect(`/fr/${adminPrefix}/login`);
+
+  // Comme les autres réglages : un rôle que les actions refusent ne voit pas les formulaires.
+  await requireAdmin();
 
   return <KbIngestV2 urlAction={ingestUrlAction} sitemapAction={ingestSitemapAction} />;
 }

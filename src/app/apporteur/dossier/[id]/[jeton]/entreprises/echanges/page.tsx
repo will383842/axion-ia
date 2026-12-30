@@ -27,7 +27,7 @@ export default async function EchangesPage({
 }) {
   const { id, jeton } = await params;
   if (!annuaireActif()) notFound();
-  const dossier = accesAnnuaire(await lireDossierOuAccueil(id, jeton));
+  const dossier = await accesAnnuaire(await lireDossierOuAccueil(id, jeton));
   return await VueEchanges({
     dossier,
     jeton,

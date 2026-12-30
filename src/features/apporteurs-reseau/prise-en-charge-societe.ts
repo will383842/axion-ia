@@ -133,6 +133,11 @@ export async function prendreEnCharge(
  * transaction, ni verrou, ni relance (l'appelant les tient, et peut ainsi lier cette écriture aux siennes :
  * une panne au milieu n'écrit rien). Le verrou du SIREN doit être pris AVANT, en première requête.
  *
+ * La réserve de 30 jours des vérifications (art. 3.5, `verifications-enregistrees.ts`) n'est PAS lue ici :
+ * les prises en charge nées d'une demande d'appel (échéance, garde, reprise par l'équipe) passent par ce
+ * code, et l'entreprise a alors appelé elle-même : la Société ne démarche pas, elle répond. Le geste
+ * spontané de la console, lui, lit la réserve avant d'appeler `prendreEnCharge`.
+ *
  * `options.saufDemandeId` : la demande en train d'être close ne compte pas comme occupant (son option
  * d'appel ne bloque pas sa propre prise en charge).
  *

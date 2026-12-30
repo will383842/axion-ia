@@ -114,6 +114,7 @@ describe("🔴 une pièce ANNULÉE ne compte pas", () => {
     numero: "AXI-DOC-2026-003",
     createdAt: d("2026-08-02T00:00:00.000Z"),
     annuleeAt: d("2026-08-03T00:00:00.000Z"),
+    remplaceeParNumero: null,
   };
 
   it("une convention annulée ne rend pas l'étape « générée »", () => {
@@ -149,6 +150,7 @@ describe("🔴 un seul côté signé ne vaut PAS signature", () => {
     numero: "AXI-DOC-2026-010",
     createdAt: d("2026-08-02T00:00:00.000Z"),
     annuleeAt: null,
+    remplaceeParNumero: null,
   };
 
   it("le client a signé, l'organisme n'a pas contresigné : DEUX lignes, une seule verte", () => {
@@ -261,6 +263,7 @@ describe("🔴 fixture « dossier-invest-sun-1 » — les défauts réels rejou�
         numero: "AXI-DOC-2026-020",
         createdAt: d("2026-09-01T00:00:00.000Z"),
         annuleeAt: null,
+        remplaceeParNumero: null,
       },
       {
         // 🔴 Attestation émise le lendemain de la fin, sans évaluation finale.
@@ -269,6 +272,7 @@ describe("🔴 fixture « dossier-invest-sun-1 » — les défauts réels rejou�
         numero: "AXI-ATT-2026-004",
         createdAt: d("2026-09-12T08:00:00.000Z"),
         annuleeAt: null,
+        remplaceeParNumero: null,
       },
     ],
     // Signée d'un seul côté.

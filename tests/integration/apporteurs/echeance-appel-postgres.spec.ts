@@ -156,6 +156,25 @@ describe.skipIf(!jetable)("échéance de l'appel sur Postgres réel", () => {
     }
   });
 
+  it("l'entreprise a appelé : la réserve des vérifications (art. 3.5) ne bloque pas la prise en charge", async () => {
+    const siren = nouveauSiren();
+    const apporteurId = randomUUID();
+    await prisma.apporteurVerification.create({
+      data: {
+        apporteurId,
+        origine: "verifier",
+        siren,
+        siret: `${siren}00011`,
+        reponse: "disponible",
+        verifieeAt: new Date(L.getTime() - 86_400_000),
+      },
+    });
+    await semer({ siren });
+    await e.passerEcheancesAppel(L, prisma, { ...e.DEPENDANCES_ECHEANCE, heure: heure(L) });
+    expect(await prises(siren)).toHaveLength(1);
+    await prisma.apporteurVerification.deleteMany({ where: { apporteurId } });
+  });
+
   it("une offre sans option (appel_etat vide) échoit sur garde_jusqu_at", async () => {
     const siren = nouveauSiren();
     const g = new Date("2026-12-02T09:00:00.000Z");

@@ -9,6 +9,7 @@ import { SubmitButton } from "@/components/admin/content-gen/SubmitButton";
 import { LIBELLE_FAMILLE, TAG_FAMILLE } from "../famille";
 import { cleFiche, lienFiche } from "../liens";
 import { approuverDepuisConsole, demanderModifsDepuisConsole } from "./actions";
+import { Ecarter } from "./Ecarter";
 import { detailRefus, motifLisible, retenueLisible, type MessageRelire } from "./message";
 import { LIBELLE_NIVEAU, ecritIlYa, niveauNote, type FicheARelire } from "./donnees";
 
@@ -131,29 +132,33 @@ export function Liste({
               <details className="cc-menu-plus cc-relire-modifs">
                 <summary
                   className="cc-btn cc-btn-n cc-sm cc-relire-btn"
-                  title="Demander des modifications"
+                  title="Demander des modifications ou écarter"
                 >
                   Plus d&apos;actions<span className="cc-sr"> pour « {f.titre} »</span>
                 </summary>
-                <form action={demanderModifsDepuisConsole} className="cc-relire-ecarter">
-                  <input type="hidden" name="id" value={f.reviewId} />
-                  <label htmlFor={`consigne-${f.reviewId}`}>Consigne pour la réécriture</label>
-                  <textarea
-                    id={`consigne-${f.reviewId}`}
-                    name="consigne"
-                    required
-                    minLength={10}
-                    maxLength={5000}
-                    rows={3}
-                    className="cc-relire-motif"
-                  />
-                  <SubmitButton
-                    className="cc-btn cc-btn-s cc-sm cc-relire-btn"
-                    pendingLabel="Envoi…"
-                  >
-                    Envoyer la consigne
-                  </SubmitButton>
-                </form>
+                {/* Un seul panneau : deux formulaires posés côte à côte se recouvriraient. */}
+                <div className="cc-fenetre">
+                  <form action={demanderModifsDepuisConsole} className="cc-relire-ecarter">
+                    <input type="hidden" name="id" value={f.reviewId} />
+                    <label htmlFor={`consigne-${f.reviewId}`}>Consigne pour la réécriture</label>
+                    <textarea
+                      id={`consigne-${f.reviewId}`}
+                      name="consigne"
+                      required
+                      minLength={10}
+                      maxLength={5000}
+                      rows={3}
+                      className="cc-relire-motif"
+                    />
+                    <SubmitButton
+                      className="cc-btn cc-btn-s cc-sm cc-relire-btn"
+                      pendingLabel="Envoi…"
+                    >
+                      Envoyer la consigne
+                    </SubmitButton>
+                  </form>
+                  <Ecarter reviewId={f.reviewId} titre={f.titre} />
+                </div>
               </details>
             ) : null}
             {peutEcrire && ficheAUnRefus(f, message, superAdmin) ? (

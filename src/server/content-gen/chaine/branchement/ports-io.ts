@@ -53,6 +53,7 @@ import { hotePublic, type ResultatLien } from "../roles/verificateur-faits";
 import { guideConvictionActif } from "../../brand/guide-conviction";
 import { BlogClaudeRefusError } from "../../providers/blog-claude-ledger";
 import { PlafondAtteintError, type AppelModele, type RoleChaine } from "../roles/commun";
+import { panneDuFournisseur } from "./panne-fournisseur";
 import { ROLES_VOIE_API } from "./selection";
 import { lireDepensesParRoleDuJob } from "@/server/seo-pilotage/lecture-unique/depenses";
 import { ChaineEteinteError } from "../roles/interrupteur";
@@ -616,7 +617,7 @@ const REFUS_QUI_REPORTENT: ReadonlySet<string> = new Set([
 /**
  * Plafond du jour ou du mois, suspension, coupure : le contenu est REPORTÉ (l'orchestrateur traite
  * `ChaineEteinteError` ainsi), jamais abandonné : le sujet du plan ne doit pas être brûlé par un
- * plafond. `modele_interdit`, `config_invalide`, `plafond_job` et `plafond_appel` restent des erreurs franches.
+ * plafond. Une panne passagère du fournisseur (`panneDuFournisseur`) suit la même règle. `modele_interdit`, `config_invalide`, `plafond_job` et `plafond_appel` restent des erreurs franches.
  */
 export function appelQuiReporte(appel: AppelModele): AppelModele {
   return async (requete) => {
@@ -632,6 +633,10 @@ export function appelQuiReporte(appel: AppelModele): AppelModele {
         (e.code === "plafond_job" || e.code === "plafond_appel")
       ) {
         throw new PlafondAtteintError(e.message, requete.role);
+      }
+      const panne = panneDuFournisseur(e);
+      if (panne !== null) {
+        throw new ChaineEteinteError(`fournisseur momentanément indisponible : ${panne}`);
       }
       throw e;
     }

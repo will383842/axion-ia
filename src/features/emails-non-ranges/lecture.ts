@@ -18,8 +18,10 @@ import {
   type Categorie,
 } from "./categories";
 import type { CompteRendu } from "./compte-rendu";
+import { ADRESSE_ILLISIBLE } from "./classer";
 import { chargerCompteRendu } from "./compte-rendu-lecture";
 import { ONGLETS, conditionOnglet, ordreOnglet, type Onglet } from "./onglets";
+import { ADRESSE_EFFACEE } from "./valeurs";
 
 export const PAR_PAGE = 50;
 
@@ -61,6 +63,12 @@ export interface ListeEmails {
 
 export type ResultatLecture =
   ListeEmails | { readonly etat: "refuse" } | { readonly etat: "indisponible" };
+
+/** Adresses de remplacement : la colonne est obligatoire, elles ne sont les adresses de personne. */
+const ADRESSES_FICTIVES: ReadonlyMap<string, string> = new Map([
+  [ADRESSE_EFFACEE, "Adresse effacée"],
+  [ADRESSE_ILLISIBLE, "Adresse illisible"],
+]);
 
 /** `undefined` : la valeur existe mais ne se déchiffre pas. */
 function lire(valeur: string | null): string | null | undefined {
@@ -161,13 +169,17 @@ export async function lireEmailsNonRanges(
       illisibles += 1;
       return siIllisible;
     };
+    const adresseAffichee = (valeur: string): string => {
+      const clair = texte(valeur, "Adresse illisible") ?? "Adresse illisible";
+      return ADRESSES_FICTIVES.get(clair) ?? clair;
+    };
     const affichees = lignes.map((l) => {
       const texteNonGarde = l.objetChiffre === null && l.extraitChiffre === null;
       return {
         id: l.id,
         spam: l.dossier === "spam",
         recuLe: quand(l.recuLe),
-        adresse: texte(l.adresseChiffree, "Adresse illisible") ?? "Adresse illisible",
+        adresse: adresseAffichee(l.adresseChiffree),
         nom: texte(l.nomChiffre, "Nom illisible"),
         objet:
           texte(l.objetChiffre, "Objet illisible") ??

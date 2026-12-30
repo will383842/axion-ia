@@ -130,6 +130,51 @@ function Stylo({ x, y, angle }: { x: number; y: number; angle: number }) {
   );
 }
 
+/** Portail : pièce à signer. La feuille, son total, le paraphe et le tampon « Bon pour accord ». */
+function pieceASigner(titre: string | null): ReactNode {
+  return (
+    <>
+      <Fond angle={-6} soleil={[78, 70]} />
+      <g transform="rotate(3 190 164)">
+        <rect x="96" y="40" width="188" height="248" rx="14" fill={C.papier} {...TRAIT} />
+        {titre === null ? (
+          <rect x="118" y="66" width="96" height="14" rx="7" fill={C.mocha} />
+        ) : (
+          <text x="118" y="82" fontWeight="800" fontSize="26" fill={C.mocha}>
+            {titre}
+          </text>
+        )}
+        <rect x="228" y="60" width="36" height="24" rx="6" fill={C.brique} />
+        <Lignes x={118} y={106} largeurs={[146, 120, 136, 96]} pas={18} />
+        <rect x="118" y="186" width="146" height="34" rx="9" fill={C.pecheDoux} />
+        <rect x="130" y="200" width="44" height="7" rx="3.5" fill={C.briqueFonce} />
+        <rect x="208" y="198" width="44" height="11" rx="5" fill={C.mocha} />
+        <path d="M118 266h146" stroke={C.sableFonce} strokeWidth="3" strokeLinecap="round" />
+        <Paraphe d="M128 256c8-16 16-18 20-4s10 12 16-4 14-10 18 4 14 6 26-6" />
+      </g>
+      <g transform="rotate(-14 304 124)">
+        <ellipse
+          cx="304"
+          cy="124"
+          rx="62"
+          ry="40"
+          fill={C.ivoire}
+          stroke={C.vert}
+          strokeWidth="5"
+        />
+        <ellipse cx="304" cy="124" rx="52" ry="31" fill="none" stroke={C.vert} strokeWidth="2" />
+        <text x="304" y="120" textAnchor="middle" fontWeight="800" fontSize="16" fill={C.vert}>
+          BON POUR
+        </text>
+        <text x="304" y="140" textAnchor="middle" fontWeight="800" fontSize="16" fill={C.vert}>
+          ACCORD
+        </text>
+      </g>
+      <Stylo x={306} y={286} angle={-52} />
+    </>
+  );
+}
+
 const SCENES = {
   /* Portail : demander son accès. Le badge personnel sort de l'enveloppe. */
   acces: (
@@ -327,44 +372,11 @@ const SCENES = {
     </>
   ),
 
-  /* Portail : devis à signer. Le devis, son total, le paraphe et le tampon « Bon pour accord ». */
-  devis: (
-    <>
-      <Fond angle={-6} soleil={[78, 70]} />
-      <g transform="rotate(3 190 164)">
-        <rect x="96" y="40" width="188" height="248" rx="14" fill={C.papier} {...TRAIT} />
-        <text x="118" y="82" fontWeight="800" fontSize="26" fill={C.mocha}>
-          Devis
-        </text>
-        <rect x="228" y="60" width="36" height="24" rx="6" fill={C.brique} />
-        <Lignes x={118} y={106} largeurs={[146, 120, 136, 96]} pas={18} />
-        <rect x="118" y="186" width="146" height="34" rx="9" fill={C.pecheDoux} />
-        <rect x="130" y="200" width="44" height="7" rx="3.5" fill={C.briqueFonce} />
-        <rect x="208" y="198" width="44" height="11" rx="5" fill={C.mocha} />
-        <path d="M118 266h146" stroke={C.sableFonce} strokeWidth="3" strokeLinecap="round" />
-        <Paraphe d="M128 256c8-16 16-18 20-4s10 12 16-4 14-10 18 4 14 6 26-6" />
-      </g>
-      <g transform="rotate(-14 304 124)">
-        <ellipse
-          cx="304"
-          cy="124"
-          rx="62"
-          ry="40"
-          fill={C.ivoire}
-          stroke={C.vert}
-          strokeWidth="5"
-        />
-        <ellipse cx="304" cy="124" rx="52" ry="31" fill="none" stroke={C.vert} strokeWidth="2" />
-        <text x="304" y="120" textAnchor="middle" fontWeight="800" fontSize="16" fill={C.vert}>
-          BON POUR
-        </text>
-        <text x="304" y="140" textAnchor="middle" fontWeight="800" fontSize="16" fill={C.vert}>
-          ACCORD
-        </text>
-      </g>
-      <Stylo x={306} y={286} angle={-52} />
-    </>
-  ),
+  /* Portail : devis à signer. */
+  devis: pieceASigner("Devis"),
+
+  /* Portail : toute autre pièce à signer (convention, contrat) : la même feuille, sans mot. */
+  document: pieceASigner(null),
 
   /* Espace stagiaire, « À faire » : la liste du jour, deux lignes cochées, une à traiter. */
   afaire: (
