@@ -319,6 +319,9 @@ function ligneJournal(job: Job<EmailJobData>) {
 const noterIssueInconnueDeLaTache = (job: Job<EmailJobData>) =>
   noterIssueInconnue({ ...ligneJournal(job), error: MOTIF_ISSUE_INCONNUE });
 
+/** REFONTE-455 — la trace d'envoi de la tâche existait déjà au moment de la poser. */
+const TRACE_DEJA_POSEE = new Error("trace d'envoi déjà posée par un autre passage : nouvel essai");
+
 /** REFONTE-447 — solde ce qu'un passage interrompu a laissé. N'envoie rien ; lève si illisible. */
 async function solderEnvoiInterrompu(
   job: Job<EmailJobData>,
@@ -386,6 +389,79 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
         return;
       }
 
+      const jobId = job.id;
+      const attempts = job.attemptsMade + 1;
+
+      // STOP-T1 — un contrôle du DÉPART qui lève (base en panne) ne doit jamais laisser la ligne
+      // du journal « en attente » à vie : essai non final → tentative notée, erreur relancée
+      // (BullMQ réessaie, rien ne part) ; essai final → journal clos en échec. Motif sans adresse.
+      const echecAuDepart = async (err: unknown): Promise<never> => {
+        const motifEchec = "contrôle du départ illisible : rien n'est parti";
+        if (attempts < (job.opts.attempts ?? 1)) {
+          await noterTentativeEchouee({
+            template,
+            recipient: to,
+            locale,
+            marketing: marketing === true,
+            attempts,
+            error: motifEchec,
+            ...(jobId ? { jobId } : {}),
+          });
+        } else {
+          await cloturerJournal({
+            template,
+            recipient: to,
+            locale,
+            marketing: marketing === true,
+            attempts,
+            status: EmailLogStatus.failed,
+            error: motifEchec,
+            failedAt: new Date(),
+            ...(entityType ? { entityType } : {}),
+            ...(entityId ? { entityId } : {}),
+            ...(jobId ? { jobId } : {}),
+          });
+        }
+        throw err;
+      };
+
+      // REFONTE-447 / 455 — tâche reprise (arrêt du worker) ou replanifiée : si une transmission avait
+      // commencé, elle n'est jamais refaite. AVANT toute autre sortie (sommeil, gabarit inconnu,
+      // contrôles du départ) : aucune ne doit noter « rien n'est parti » sur un e-mail déjà parti.
+      const idTrace = idTraceEnvoi(job);
+      /** Solde l'envoi précédent. `false` = rien n'avait commencé ; lève sur une issue inconnue. */
+      const solderReprise = async (id: string): Promise<boolean> => {
+        let issue: "aucun" | "accepte" | "inconnu";
+        try {
+          issue = await solderEnvoiInterrompu(job, id);
+        } catch (err) {
+          // On ne sait pas si l'e-mail est parti : ni « rien n'est parti », ni lien retiré.
+          jobsSansTransmission.set(job, false);
+          if (attempts < (job.opts.attempts ?? 1)) {
+            await noterTentativeEchouee({
+              template,
+              recipient: to,
+              locale,
+              marketing: marketing === true,
+              attempts,
+              error: "trace d'un envoi précédent illisible : nouvel essai",
+              ...(jobId ? { jobId } : {}),
+            });
+            throw err;
+          }
+          await noterIssueInconnueDeLaTache(job);
+          issue = "inconnu";
+        }
+        if (issue === "aucun") return false;
+        jobsSansTransmission.set(job, false);
+        if (issue === "inconnu") throw new UnrecoverableError(MOTIF_ISSUE_INCONNUE);
+        jobsEtatRepare.add(job);
+        return true;
+      };
+      if (idTrace && (job.stalledCounter > 0 || job.attemptsStarted > 1)) {
+        if (await solderReprise(idTrace)) return;
+      }
+
       // L9b — e-mail en sommeil (fiche L9) : un job déjà en file, rejoué ou réessayé ne part pas.
       // Journal clos « annulé » (jamais « échec »), pas de throw : BullMQ ne réessaie pas.
       if (gabaritEnSommeil(job.data.template)) {
@@ -394,9 +470,6 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
         console.warn(`[email-worker] ${trace} (job ${job.id ?? "sans identifiant"})`);
         return { retenu: "e-mail en sommeil" };
       }
-
-      const jobId = job.id;
-      const attempts = job.attemptsMade + 1;
 
       // Lot S3 (D8b) — gabarit inconnu de CE worker (application mise en ligne avant lui) :
       // report (sans tentative comptée, journal « en attente »), puis repli `gabaritRepli`
@@ -442,39 +515,6 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
           throw new UnrecoverableError(motif);
         }
       }
-
-      // STOP-T1 — un contrôle du DÉPART qui lève (base en panne) ne doit jamais laisser la ligne
-      // du journal « en attente » à vie : essai non final → tentative notée, erreur relancée
-      // (BullMQ réessaie, rien ne part) ; essai final → journal clos en échec. Motif sans adresse.
-      const echecAuDepart = async (err: unknown): Promise<never> => {
-        const motifEchec = "contrôle du départ illisible : rien n'est parti";
-        if (attempts < (job.opts.attempts ?? 1)) {
-          await noterTentativeEchouee({
-            template,
-            recipient: to,
-            locale,
-            marketing: marketing === true,
-            attempts,
-            error: motifEchec,
-            ...(jobId ? { jobId } : {}),
-          });
-        } else {
-          await cloturerJournal({
-            template,
-            recipient: to,
-            locale,
-            marketing: marketing === true,
-            attempts,
-            status: EmailLogStatus.failed,
-            error: motifEchec,
-            failedAt: new Date(),
-            ...(entityType ? { entityType } : {}),
-            ...(entityId ? { entityId } : {}),
-            ...(jobId ? { jobId } : {}),
-          });
-        }
-        throw err;
-      };
 
       let retenu = false;
       let motifRetenu = "";
@@ -565,25 +605,6 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
         return echecAuDepart(err);
       }
       if (retenu) return { retenu: motifRetenu };
-
-      // REFONTE-447 — tâche reprise après un arrêt du worker : si une transmission avait commencé,
-      // elle n'est jamais refaite. Avant les gardes du lien, qui cloraient la ligne en « échec ».
-      const idTrace = idTraceEnvoi(job);
-      if (idTrace && job.stalledCounter > 0) {
-        let issue: "aucun" | "accepte" | "inconnu";
-        try {
-          issue = await solderEnvoiInterrompu(job, idTrace);
-        } catch (err) {
-          if (attempts < (job.opts.attempts ?? 1)) return echecAuDepart(err);
-          await noterIssueInconnueDeLaTache(job);
-          issue = "inconnu";
-        }
-        if (issue === "accepte") {
-          jobsEtatRepare.add(job);
-          return;
-        }
-        if (issue === "inconnu") throw new UnrecoverableError(MOTIF_ISSUE_INCONNUE);
-      }
 
       // Garde du lien de signature AU RENDU : un lien que ce serveur refuserait masquerait le
       // bouton, l'e-mail partirait sans lien alors que l'ancien est révoqué. Échec définitif visible.
@@ -738,7 +759,8 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
         const unsubscribeToken = corpsPorteLienDeDesabonnement(html)
           ? (jetonNewsletter ?? jetonOppositionPage ?? jetonOpposition(to))
           : undefined;
-        if (idTrace) await noterEnvoiCommence(idTrace);
+        // Trace déjà posée (premier worker lent, resté en vie) : rien ne part d'ici.
+        if (idTrace && !(await noterEnvoiCommence(idTrace))) throw TRACE_DEJA_POSEE;
         transmissionTentee = true;
         jobsSansTransmission.set(job, false);
         const result = await sendEmail({
@@ -809,6 +831,11 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
         // (le filtre par gabarit est dans `apresEnvoiEquipe` : les autres gabarits n'y font rien)
         await apresEnvoiEquipe(template, payload).catch(() => undefined);
       } catch (errBrut) {
+        if (idTrace && errBrut === TRACE_DEJA_POSEE) {
+          if (await solderReprise(idTrace)) return;
+          // La trace a disparu entre-temps (refus certain de l'autre passage) : nouvel essai.
+          return echecAuDepart(TRACE_DEJA_POSEE);
+        }
         // S6b (relecture sécurité) — un envoi à code n'expose jamais son code : le message
         // d'erreur (relais, rendu) est masqué AVANT d'aller au journal des envois, dans
         // Redis (raison d'échec du job) et chez Sentry (rethrow → `failed`).
@@ -1009,9 +1036,17 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
       // Autres gabarits : si une transmission avait commencé, la ligne dit son issue.
       const idTrace = NOMS_ESPACE_CLIENT.includes(job.data.template) ? null : idTraceEnvoi(job);
       if (idTrace) {
-        solderEnvoiInterrompu(job, idTrace).catch((e) =>
-          captureWorkerError("email", "emails", job, e),
-        );
+        solderEnvoiInterrompu(job, idTrace)
+          .then(async (issue) => {
+            // REFONTE-455 — rien n'avait commencé : la ligne ne reste pas « en attente » à vie.
+            // Seules les lignes `pending` : jamais « envoyé », « rebond » ni « annulé ».
+            if (issue !== "aucun") return;
+            await prisma.emailLog.updateMany({
+              where: { jobId: job.id as string, status: "pending" },
+              data: { status: "failed", error: MOTIF_ECHEC_SANS_ENVOI, failedAt: new Date() },
+            });
+          })
+          .catch((e) => captureWorkerError("email", "emails", job, e));
       }
     }
     // Échec FINAL d'une réponse (plus aucun essai) ou job tué deux fois : BullMQ ne rappelle pas

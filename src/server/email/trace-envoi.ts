@@ -29,9 +29,14 @@ export function idTraceEnvoi(job: {
   return `${job.id}:${job.timestamp}`;
 }
 
-/** À poser juste avant la transmission. Lève si Redis est muet : rien n'est parti, BullMQ réessaie. */
-export async function noterEnvoiCommence(id: string): Promise<void> {
-  await redis.set(cleVerrouEnvoiReponse("tache", id), "1", "EX", TTL_MARQUEUR_ENVOYE_SEC);
+/**
+ * À poser juste avant la transmission. `false` : la trace existe déjà (autre passage), ne pas envoyer.
+ * Lève si Redis est muet : rien n'est parti, BullMQ réessaie.
+ */
+export async function noterEnvoiCommence(id: string): Promise<boolean> {
+  const cle = cleVerrouEnvoiReponse("tache", id);
+  // `null` est la SEULE réponse d'ioredis qui veut dire « la clé existe ».
+  return (await redis.set(cle, "1", "EX", TTL_MARQUEUR_ENVOYE_SEC, "NX")) !== null;
 }
 
 /** Le relais a accepté. Ne lève jamais (un essai de plus renverrait l'e-mail). */
@@ -53,10 +58,13 @@ export async function noterEnvoiAccepte(id: string, messageId: string): Promise<
 
 /** Le relais n'a rien pris : l'essai suivant peut partir. Ne lève jamais. */
 export async function effacerEnvoiCommence(id: string): Promise<void> {
-  try {
-    await redis.del(cleVerrouEnvoiReponse("tache", id));
-  } catch {
-    // La trace reste : au pire une reprise conclura « issue inconnue », visible en console.
+  for (let i = 0; i < 3; i++) {
+    try {
+      await redis.del(cleVerrouEnvoiReponse("tache", id));
+      return;
+    } catch {
+      // La trace reste : au pire l'essai suivant conclura « issue inconnue », visible en console.
+    }
   }
 }
 
