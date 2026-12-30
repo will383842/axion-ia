@@ -161,7 +161,7 @@ export function VueDemandesContactV10({
       </div>
 
       <a href={`${base}/ma-page`} className={`${LIEN} justify-self-start`}>
-        {T.retour}
+        Retour à Ma page web
       </a>
     </div>
   );
