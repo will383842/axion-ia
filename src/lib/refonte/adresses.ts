@@ -146,7 +146,7 @@ export const ADRESSES_REFONTE: Readonly<Record<PageRefonte, AdresseRefonte>> = {
   },
   methodologie: { chemin: "/fr/methodologie", libelle: "Méthodologie", modifiable: true },
   transparence: { chemin: "/fr/transparence", libelle: "Transparence", modifiable: true },
-  presse: { chemin: "/fr/presse", libelle: "Salle de presse", modifiable: true },
+  presse: { chemin: "/fr/presse", libelle: "Espace presse", modifiable: true },
   comparatifs: { chemin: "/fr/comparaisons", libelle: "Comparatifs", modifiable: true },
   "comparatif-fiche": {
     chemin: "/fr/comparaisons/fine-tuning-vs-rag",

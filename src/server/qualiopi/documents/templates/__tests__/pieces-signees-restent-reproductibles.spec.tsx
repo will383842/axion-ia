@@ -33,6 +33,11 @@
  * ⛔ Si une empreinte `AVANT_CORRECTION` rougit, NE PAS la mettre à jour : c'est
  * précisément l'exemplaire d'une pièce signée qui vient de changer. Chercher ce
  * qui a bougé (archive, module partagé : `base-layout`, polices, react-pdf).
+ *
+ * ⚠️ L'empreinte du CONTRAT a été relevée quand le moteur PDF perdait encore des lettres d'un PDF au
+ * suivant (corrigé par `faireSuivreLesCaracteres`, `fonts.ts`). Elle n'existe QUE dans la série qui
+ * l'a produite : convention v2, tripartite v2, puis contrat, dans un même processus. Elle est donc
+ * comparée à cette série, rendue par le moteur d'origine.
  */
 
 import { createHash } from "node:crypto";
@@ -54,9 +59,29 @@ vi.mock("@/lib/r2-storage", () => ({
   uploadToR2: vi.fn(),
 }));
 
+/** Garde le dernier élément rendu : c'est lui qui dit quel texte le PDF doit porter. */
+const rendu = vi.hoisted(() => ({ element: null as unknown }));
+vi.mock("@/server/qualiopi/documents/render", async (importer) => {
+  const vrai = await importer<typeof import("@/server/qualiopi/documents/render")>();
+  return {
+    ...vrai,
+    renderPdfToBuffer: (element: React.ReactElement) => {
+      rendu.element = element;
+      return vrai.renderPdfToBuffer(element);
+    },
+  };
+});
+
+import type React from "react";
 import { registerPdfTestFontsFallback } from "@/server/qualiopi/documents/register-pdf-test-fonts";
 import { rendreExemplaireSigne } from "@/server/qualiopi/documents/signature/exemplaire-signe";
 import { versionGabaritCourante } from "@/server/qualiopi/documents/templates/gabarit-versions";
+import {
+  avecMoteurDOrigine,
+  motsPerdus,
+  policesNeuves,
+  texteDuPdf,
+} from "./moteur-polices.spec-util";
 
 const IDENTITE = {
   raisonSociale: "Axion-IA SAS",
@@ -256,16 +281,46 @@ afterAll(() => {
   vi.useRealTimers();
 });
 
+async function octets(cas: Cas): Promise<Buffer> {
+  const r = await exemplaire(cas, cas.versionSignee);
+  expect(r.ok, r.ok ? "" : r.message).toBe(true);
+  if (!r.ok) throw new Error(r.message);
+  return r.buffer;
+}
+
+/** Rend les pièces jusqu'à `cas` compris, dans l'ordre du tableau, et rend la dernière. */
+async function octetsEnSerie(cas: Cas): Promise<Buffer> {
+  for (const precedent of AVANT_CORRECTION.slice(0, AVANT_CORRECTION.indexOf(cas))) {
+    await octets(precedent);
+  }
+  return octets(cas);
+}
+
+const sha = (b: Buffer) => createHash("sha256").update(b).digest("hex");
+
 describe("🔴 une pièce signée sous une ancienne version se re-rend à l'identique", () => {
   for (const cas of AVANT_CORRECTION) {
     it(`${cas.type} v${cas.versionSignee ?? "(sans version)"} — mêmes octets qu'avant la correction`, async () => {
-      const r = await exemplaire(cas, cas.versionSignee);
-      expect(r.ok, r.ok ? "" : r.message).toBe(true);
-      if (!r.ok) return;
-      const sha = createHash("sha256").update(r.buffer).digest("hex");
-      expect(sha).toBe(cas.empreinteAvant);
+      // Le contrat : empreinte de série, voir l'en-tête.
+      const buffer =
+        cas.type === "contrat"
+          ? await avecMoteurDOrigine(() => octetsEnSerie(cas))
+          : await octets(cas);
+      expect(sha(buffer)).toBe(cas.empreinteAvant);
     }, 60_000);
   }
+
+  it("contrat v(sans version) — texte complet, identique rendu seul et en série", async () => {
+    const cas = AVANT_CORRECTION.find((c) => c.type === "contrat")!;
+    policesNeuves();
+    const seul = await octets(cas);
+    const texte = await texteDuPdf(seul);
+    expect(motsPerdus(rendu.element as React.ReactElement, texte)).toEqual([]);
+    policesNeuves();
+    expect(await texteDuPdf(await octetsEnSerie(cas))).toBe(texte);
+    // Rendu seul, la correction ne change aucun octet : elle n'agit qu'entre deux PDF.
+    expect(sha(await avecMoteurDOrigine(() => octets(cas)))).toBe(sha(seul));
+  }, 60_000);
 });
 
 describe("une pièce générée AUJOURD'HUI porte les citations corrigées", () => {

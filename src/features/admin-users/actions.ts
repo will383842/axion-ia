@@ -11,6 +11,10 @@
 // Reset 2FA cross-user : super_admin uniquement (force twoFactorEnabled=false
 // + clear secret). Le user concerne devra refaire le setup 2FA au prochain
 // login.
+//
+// Créer un compte, ou changer le mot de passe, la double authentification, le
+// rôle ou le statut d'un compte, le sien ou celui d'autrui, exige l'identité de
+// l'appelant (`refusIdentiteAppelant`).
 
 "use server";
 
@@ -151,7 +155,8 @@ export async function getAdminUserDetailAction(id: string) {
 const createSchema = z.object({
   name: z.string().min(2).max(255),
   email: z.string().email(),
-  password: z.string().min(12, "Mot de passe min 12 chars (CLAUDE.md §15)."),
+  // Mot de passe du NOUVEAU compte : `password` est celui de l'appelant.
+  newPassword: z.string().min(12, "Mot de passe min 12 chars (CLAUDE.md §15)."),
   // 🔴 `D6-2-M1` (2026-08-20) — `responsable_qualite` et `secretaire`
   // MANQUAIENT à cette liste depuis leur création (migration du 2026-08-15).
   //
@@ -182,15 +187,18 @@ export async function createAdminUserAction(
   const parsed = createSchema.safeParse({
     name: formData.get("name"),
     email: formData.get("email"),
-    password: formData.get("password"),
+    newPassword: formData.get("newPassword"),
     role: formData.get("role"),
   });
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Champs invalides." };
   }
 
+  const refus = await refusIdentiteAppelant(session.userId, formData);
+  if (refus) return { ok: false, error: refus };
+
   try {
-    const passwordHash = await hashPassword(parsed.data.password);
+    const passwordHash = await hashPassword(parsed.data.newPassword);
     const user = await appliquerCreationCompte(prisma, {
       appelantId: session.userId,
       nom: parsed.data.name,
@@ -243,12 +251,30 @@ export async function updateAdminUserAction(
     return { ok: false, error: "Impossible de se suspendre soi-même." };
   }
 
+  // Le formulaire renvoie toujours le rôle et le statut. Identiques : ils ne sont
+  // pas réécrits. Différents : l'appelant confirme son identité, une seule fois
+  // (un code ne sert qu'une fois). Sans confirmation, ni rôle ni statut ne sont
+  // donc jamais écrits.
+  let { role, status } = parsed.data;
+  if (role || status) {
+    const cible = await prisma.adminUser.findUnique({
+      where: { id: parsed.data.id },
+      select: { role: true, status: true },
+    });
+    if (cible?.role === role) role = undefined;
+    if (cible?.status === status) status = undefined;
+    if (role || status) {
+      const refus = await refusIdentiteAppelant(session.user.id, formData);
+      if (refus) return { ok: false, error: refus };
+    }
+  }
+
   const resultat = await appliquerMiseAJourCompte(prisma, {
     appelantId: session.user.id,
     cibleId: parsed.data.id,
     nom: parsed.data.name,
-    role: parsed.data.role,
-    statut: parsed.data.status,
+    role,
+    statut: status,
     adresseIp: await getClientIp(),
   });
   if (!resultat.ok) return resultat;
@@ -290,7 +316,13 @@ export async function reset2FACrossUserAction(
     return { ok: false, error: "Action réservée au super-admin." };
   }
 
-  // Rate limit anti-abus (Fork 1 W7-1 generalise au reset cross-user)
+  const parsed = reset2FASchema.safeParse({ id: formData.get("id") });
+  if (!parsed.success) return { ok: false, error: "ID invalide." };
+  const refus = await refusIdentiteAppelant(session.userId, formData);
+  if (refus) return { ok: false, error: refus };
+
+  // Rate limit anti-abus (Fork 1 W7-1 generalise au reset cross-user). Décompté
+  // APRÈS l'identité : une faute de frappe ne consomme pas ce quota.
   const ip = await getClientIp();
   const rl = await checkRateLimit(`auth:reset2fa:${session.userId}`, {
     limit: 5,
@@ -298,13 +330,6 @@ export async function reset2FACrossUserAction(
   });
   if (!rl.allowed) {
     return { ok: false, error: "Trop de resets 2FA. Réessayez dans 1h." };
-  }
-
-  const parsed = reset2FASchema.safeParse({ id: formData.get("id") });
-  if (!parsed.success) return { ok: false, error: "ID invalide." };
-  if (parsed.data.id === session.userId) {
-    const refus = await refusIdentiteAppelant(session.userId, formData);
-    if (refus) return { ok: false, error: refus };
   }
 
   const resultat = await appliquerReinitialisation2FA(prisma, {
@@ -344,10 +369,8 @@ export async function resetPasswordCrossUserAction(
     newPassword: formData.get("newPassword"),
   });
   if (!parsed.success) return { ok: false, error: "Champs invalides." };
-  if (parsed.data.id === session.userId) {
-    const refus = await refusIdentiteAppelant(session.userId, formData);
-    if (refus) return { ok: false, error: refus };
-  }
+  const refus = await refusIdentiteAppelant(session.userId, formData);
+  if (refus) return { ok: false, error: refus };
 
   const passwordHash = await hashPassword(parsed.data.newPassword);
   const resultat = await appliquerReinitialisationMotDePasse(prisma, {

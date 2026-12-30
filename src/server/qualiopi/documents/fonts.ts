@@ -77,6 +77,58 @@ function resolveFont(filename: string): string | null {
   return null;
 }
 
+interface Glyphe {
+  codePoints: number[];
+}
+interface PoliceChargee {
+  _glyphs: Record<number, unknown>;
+  getGlyph(id: number, codePoints?: number[]): Glyphe | null;
+}
+interface SourcePolice {
+  _load(): Promise<void>;
+  data: PoliceChargee | null;
+  suitSesCaracteres?: boolean;
+}
+
+/**
+ * Empêche les PDF rendus à la suite, dans un même processus, de perdre des lettres.
+ *
+ * Le lecteur de polices (fontkit) garde chaque dessin avec les caractères de sa PREMIÈRE demande,
+ * pour toute la vie du processus. Deux pertes en découlent dans les PDF suivants :
+ *  - une lettre demandée d'abord sans son caractère (E comme morceau de É, ou la variante italique,
+ *    qui est le même fichier que le droit) manque ensuite à la couche texte, parfois à l'image ;
+ *  - un dessin atteint par deux caractères (' remplacé par le dessin de ’) garde le premier.
+ * Ici, un dessin redemandé pour d'autres caractères est recréé avec ceux-ci.
+ *
+ * S'appuie sur des champs internes (`_load` de @react-pdf/font, `_glyphs` de fontkit) : si une montée
+ * de version les change, `polices-serie.spec.tsx` et `polices-serie-pieces.spec.tsx` rougissent.
+ */
+export function faireSuivreLesCaracteres(famille: string): void {
+  const sources = (Font.getRegisteredFonts?.()[famille]?.sources ??
+    []) as unknown as SourcePolice[];
+  for (const source of sources) {
+    if (source.suitSesCaracteres) continue;
+    source.suitSesCaracteres = true;
+    const charger = source._load.bind(source);
+    source._load = async () => {
+      await charger();
+      const police = source.data;
+      if (!police?.getGlyph) return;
+      const lire = police.getGlyph.bind(police);
+      police.getGlyph = (id, codePoints = []) => {
+        const glyphe = lire(id, codePoints);
+        if (!glyphe || codePoints.length === 0) return glyphe;
+        const memes =
+          glyphe.codePoints.length === codePoints.length &&
+          codePoints.every((c, i) => glyphe.codePoints[i] === c);
+        if (memes) return glyphe;
+        delete police._glyphs[id];
+        return lire(id, codePoints);
+      };
+    };
+  }
+}
+
 /**
  * Enregistre Fraunces / Manrope / Inconsolata pour @react-pdf/renderer.
  * Idempotent (flag module-level). Si les .ttf sont absents → warn + skip
@@ -241,4 +293,6 @@ export function registerQualiopiPdfFonts(): void {
   } catch (err) {
     console.warn("[qualiopi-pdf-fonts] Font.register Inconsolata échoué :", err);
   }
+
+  Object.values(QUALIOPI_BRAND_FONTS).forEach(faireSuivreLesCaracteres);
 }
