@@ -409,7 +409,11 @@ export function PictoRss() {
 /** Dernier écran commun : un seul bouton « Réserver un appel » (adresse du registre), jamais de durée. */
 export function AppelFinal2027({
   depuis,
-  titre = { avant: "Du temps rendu à vos équipes, ", accent: "dans votre entreprise", apres: " ? Parlons-en." },
+  titre = {
+    avant: "Du temps rendu à vos équipes, ",
+    accent: "dans votre entreprise",
+    apres: " ? Parlons-en.",
+  },
 }: {
   depuis: string;
   titre?: TexteAccent;

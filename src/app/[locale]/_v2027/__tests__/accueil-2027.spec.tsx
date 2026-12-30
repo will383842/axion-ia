@@ -220,7 +220,9 @@ describe("accueil v2027 : structure et SEO", () => {
     expect(lu(surtitre)).toBe("Entreprises · associations · collectivités · administrations");
     expect(lu(gain)).toBe("Plus de rentabilité, moins de charges.");
     expect(lu(moyen)).toBe("Mettez l’IA au travail dans votre entreprise.");
-    expect(lu(h1)).toBe("Plus de rentabilité, moins de charges. Mettez l’IA au travail dans votre entreprise.");
+    expect(lu(h1)).toBe(
+      "Plus de rentabilité, moins de charges. Mettez l’IA au travail dans votre entreprise.",
+    );
     // le surtitre précède le titre, et il n'y en a qu'un
     expect(hero.indexOf('class="hx-sur"')).toBeGreaterThan(-1);
     expect(hero.indexOf('class="hx-sur"')).toBeLessThan(hero.indexOf("<h1"));

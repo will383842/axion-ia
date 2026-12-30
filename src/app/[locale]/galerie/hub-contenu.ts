@@ -322,7 +322,8 @@ export const HUB_PAR_MODULE_FR: Readonly<Record<Module, ContenuHub>> = {
       },
       {
         question: "Où se déroule la Journée IA ?",
-        answer: "Dans votre entreprise, pour partir de votre façon de travailler et de vos propres dossiers.",
+        answer:
+          "Dans votre entreprise, pour partir de votre façon de travailler et de vos propres dossiers.",
       },
       {
         question: "Où voir les villes présentées sur le site ?",

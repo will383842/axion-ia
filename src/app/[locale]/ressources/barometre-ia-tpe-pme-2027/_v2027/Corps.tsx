@@ -401,7 +401,11 @@ export function CorpsBarometre2027() {
       </Section>
 
       <FinalRessources2027
-        titre={{ avant: "Du temps rendu à vos équipes, ", accent: "dans votre entreprise", apres: " ?" }}
+        titre={{
+          avant: "Du temps rendu à vos équipes, ",
+          accent: "dans votre entreprise",
+          apres: " ?",
+        }}
         depuis="barometre"
       />
     </CadrePage2027>

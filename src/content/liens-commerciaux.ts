@@ -56,7 +56,8 @@ const VILLE: ReadonlyArray<TournureLiens> = [
     liaisons: [", ", " ou ", "."],
   },
   {
-    intro: "Pas besoin de vous déplacer : nous venons dans vos locaux, partout en France. Découvrez ",
+    intro:
+      "Pas besoin de vous déplacer : nous venons dans vos locaux, partout en France. Découvrez ",
     journee: { ancre: "La Journée IA, audit et formation en une journée" },
     offre: { ancre: "l'audit IA pour entreprises", chemin: ROUTES.audit },
     rdv: { ancre: "fixez un rendez-vous" },
