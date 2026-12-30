@@ -56,7 +56,7 @@ describe("familles", () => {
       responsable: ["devis", "factures", "conventions", "attestations", "livrables"],
       facturation: ["devis", "factures", "conventions"],
       formation_rh: ["conventions", "attestations", "livrables"],
-      lecteur: ["livrables"],
+      lecteur: [],
     });
     expect(familleDemandee("facturation", "factures")).toBe("factures");
     for (const v of ["attestations", "livrables", "constructor", undefined, ["factures"]]) {

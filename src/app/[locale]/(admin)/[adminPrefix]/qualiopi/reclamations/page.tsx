@@ -238,7 +238,9 @@ export default async function QualiopiReclamationsPage({ params }: PageProps) {
                       </span>
                     )}
                   </td>
-                  <td className={cellCls}>{r.dateReception.toLocaleDateString("fr-FR")}</td>
+                  <td className={cellCls}>
+                    {r.dateReception.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}
+                  </td>
                   <td className={cellCls}>
                     <span
                       className={
@@ -255,7 +257,7 @@ export default async function QualiopiReclamationsPage({ params }: PageProps) {
                   <td className={cellCls}>
                     {r.dateReponse != null ? (
                       <span className="text-[color:var(--color-admin-success)]">
-                        {r.dateReponse.toLocaleDateString("fr-FR")}
+                        {r.dateReponse.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}
                       </span>
                     ) : (
                       <span className="text-[color:var(--color-admin-fg-muted)]">—</span>

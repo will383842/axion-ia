@@ -137,6 +137,8 @@ describe("sans pièce jointe, rien ne change", () => {
     expect(h.enqueueEmail.mock.calls[0]![4]).toEqual({
       entityType: "Submission",
       entityId: "sub-1",
+      // Le même identifiant que l'accusé différé : un seul accusé par demande.
+      jobId: "accuse-contact-sub-1",
     });
   });
 

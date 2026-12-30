@@ -71,7 +71,10 @@ vi.mock("@/server/qualiopi/emargement/storage", () => ({
   supprimerImageSignature: vi.fn(async (cle: string) => void h.imagesSupprimees.push(cle)),
 }));
 
-import { signerDocument } from "../../../src/server/qualiopi/documents/signature/document-signature-service";
+import {
+  revoquerSignatureDocument,
+  signerDocument,
+} from "../../../src/server/qualiopi/documents/signature/document-signature-service";
 import { revoquerTokensDocument } from "../../../src/server/qualiopi/documents/signature/token-document";
 import { generateDocument } from "../../../src/server/qualiopi/documents/documents-service";
 import { acceptDevisAction, declineDevisAction } from "../../../src/server/actions/qualiopi/devis";
@@ -604,5 +607,171 @@ describe("D3 : devis classique périmé", () => {
       data: { statut: "expire", dateValidite: new Date(Date.now() - JOUR) },
     });
     expect(await contresigner(jeu)).toMatchObject({ ok: true });
+  });
+});
+
+// ── REFONTE-446 : révocation pendant une signature ───────────────────────────
+
+const revoquerSignature = (signatureId: string) =>
+  revoquerSignatureDocument({ signatureId, motif: "Essai 446", parAdminId: h.adminId });
+
+const lignes = (jeu: Jeu) =>
+  db.documentSignature.findMany({
+    where: { documentGenereId: jeu.pieceId, revokedAt: null },
+    select: { partie: true, prevHash: true, selfHash: true },
+  });
+
+/** Aucun maillon vivant ne désigne un maillon absent, et le statut décrit les lignes vivantes. */
+async function registreCoherent(jeu: Jeu) {
+  const vivantes = await lignes(jeu);
+  const empreintes = new Set(vivantes.map((l) => l.selfHash));
+  for (const l of vivantes) {
+    if (l.prevHash !== null) expect(empreintes).toContain(l.prevHash);
+  }
+  const piece = await db.documentGenere.findUniqueOrThrow({ where: { id: jeu.pieceId } });
+  if (vivantes.length === 0) expect(piece.statutSignature).toBe("en_attente");
+  else expect(piece.statutSignature).toBe(vivantes.length === 2 ? "signee" : "partielle");
+}
+
+describe("REFONTE-446 : la révocation d'une signature passe sous le verrou de la pièce", () => {
+  it("un maillon suivant en cours d'inscription : la révocation attend, puis est refusée", async () => {
+    const jeu = await creer("convention");
+    const premiere = await signer(jeu);
+    if (!premiere.ok) throw new Error("préparation");
+    const s = tenir(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM documents_generes WHERE id = ${jeu.pieceId}::uuid FOR NO KEY UPDATE`;
+      await tx.documentSignature.create({
+        data: {
+          documentGenereId: jeu.pieceId,
+          provider: "interne",
+          partie: "axionia",
+          signataireNom: "Admin essai",
+          documentHashSha256: HASH,
+          methode: "confirmation_accessible",
+          prevHash: premiere.selfHash,
+          selfHash: (randomUUID() + randomUUID()).replace(/-/g, "").slice(0, 64),
+          hashVersion: 3,
+          mentionVersion: "essai",
+          consentementVersion: "essai",
+          signeAt: new Date(),
+          suppressionPrevueAt: new Date(Date.now() + 365 * JOUR),
+        },
+      });
+      await tx.documentGenere.update({
+        where: { id: jeu.pieceId },
+        data: { statutSignature: "signee" },
+      });
+    });
+    await s.pret;
+    const g = revoquerSignature(premiere.signatureId);
+    expect(await resteEnAttente(g)).toBe(true);
+    s.valider();
+    await s.resultat;
+    expect(await g).toMatchObject({ ok: false, raison: "revocation_maillon_interne_interdite" });
+    await registreCoherent(jeu);
+  });
+
+  it("une révocation de la même signature en cours : la seconde répond deja_revoquee", async () => {
+    const jeu = await creer("convention");
+    const premiere = await signer(jeu);
+    if (!premiere.ok) throw new Error("préparation");
+    const s = tenir(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM documents_generes WHERE id = ${jeu.pieceId}::uuid FOR NO KEY UPDATE`;
+      await tx.documentSignature.update({
+        where: { id: premiere.signatureId },
+        data: { revokedAt: new Date(), revokedMotif: "essai première", revokedById: h.adminId },
+      });
+      await tx.documentGenere.update({
+        where: { id: jeu.pieceId },
+        data: { statutSignature: "en_attente" },
+      });
+    });
+    await s.pret;
+    const g = revoquerSignature(premiere.signatureId);
+    expect(await resteEnAttente(g)).toBe(true);
+    s.valider();
+    await s.resultat;
+    expect(await g).toMatchObject({ ok: false, raison: "deja_revoquee" });
+    const l = await db.documentSignature.findUniqueOrThrow({
+      where: { id: premiere.signatureId },
+    });
+    expect(l.revokedMotif).toBe("essai première");
+  });
+
+  it(`${N} fois en simultané avec la contresignature : la chaîne reste entière`, async () => {
+    const jeux = await Promise.all(Array.from({ length: N }, () => creer("convention")));
+    for (let i = 0; i < N; i += 5) {
+      await Promise.all(
+        jeux.slice(i, i + 5).map(async (jeu, k) => {
+          const premiere = await signer(jeu);
+          if (!premiere.ok) throw new Error("préparation");
+          const decalage = (ms: number) => new Promise((r) => setTimeout(r, ms));
+          await Promise.all([
+            decalage((i + k) % 4).then(() => contresigner(jeu)),
+            decalage((i + k) % 7).then(() => revoquerSignature(premiere.signatureId)),
+          ]);
+          await registreCoherent(jeu);
+        }),
+      );
+    }
+  }, 60_000);
+});
+
+// ── REFONTE-446 : devis accepté pendant la signature ─────────────────────────
+
+describe("REFONTE-446 : le message dit l'accord quand le devis vient d'être accepté", () => {
+  const accepter = (jeu: Jeu) => (tx: Prisma.TransactionClient) =>
+    tx.devis.update({ where: { id: jeu.devisId! }, data: { statut: "accepte" } });
+
+  async function signerPendantAcceptation(
+    jeu: Jeu,
+    geste: (jeu: Jeu) => ReturnType<typeof signer>,
+    avant: (tx: Prisma.TransactionClient) => Promise<unknown>,
+  ) {
+    const stockage = retenirStockage();
+    const s = geste(jeu);
+    await stockage.entre;
+    const t = tenir(avant);
+    await t.pret;
+    stockage.liberer();
+    t.valider();
+    await t.resultat;
+    return s;
+  }
+
+  it("cette partie n'a pas signé : l'accord existant est annoncé", async () => {
+    const jeu = await creer("devis");
+    const res = await signerPendantAcceptation(jeu, signer, accepter(jeu));
+    expect(res).toMatchObject({
+      ok: false,
+      raison: "devis_deja_accepte",
+      message:
+        "Ce devis a déjà fait l'objet d'un accord. Aucune nouvelle signature n'est nécessaire.",
+    });
+    expect(await signatures(jeu)).toBe(0);
+  });
+
+  it("cette partie a une signature vivante : deja_signe", async () => {
+    const jeu = await creer("devis");
+    const res = await signerPendantAcceptation(jeu, signer, async (tx) => {
+      await tx.documentSignature.create({
+        data: {
+          documentGenereId: jeu.pieceId,
+          provider: "interne",
+          partie: "client",
+          signataireNom: "Camille Durand",
+          documentHashSha256: HASH,
+          methode: "confirmation_accessible",
+          selfHash: (randomUUID() + randomUUID()).replace(/-/g, "").slice(0, 64),
+          hashVersion: 3,
+          mentionVersion: "essai",
+          consentementVersion: "essai",
+          signeAt: new Date(),
+          suppressionPrevueAt: new Date(Date.now() + 365 * JOUR),
+        },
+      });
+      await accepter(jeu)(tx);
+    });
+    expect(res).toMatchObject({ ok: false, raison: "deja_signe" });
   });
 });

@@ -323,7 +323,11 @@ export function ConnaissancesEditForm({ adminPrefix, entry }: Props) {
         {bodyState && "ok" in bodyState && bodyState.ok ? (
           <p className="admin-success" role="status">
             Sauvegardé{" "}
-            {bodyState.savedAt ? new Date(bodyState.savedAt).toLocaleTimeString("fr-FR") : ""}
+            {bodyState.savedAt
+              ? new Date(bodyState.savedAt).toLocaleTimeString("fr-FR", {
+                  timeZone: "Europe/Paris",
+                })
+              : ""}
           </p>
         ) : null}
         {bodyState && "error" in bodyState && bodyState.error ? (

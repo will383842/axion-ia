@@ -188,7 +188,9 @@ interface Jeu {
 }
 
 /** Un client, un administrateur actif, une pièce v1 (hash + `envoye`) et v2 `brouillon` qui la remplace. */
-async function creerJeu(tag: string): Promise<Jeu> {
+async function creerJeu(cas: string): Promise<Jeu> {
+  // Suffixe aléatoire : les preuves restent en base, le fichier doit se rejouer sur la même.
+  const tag = `${cas}-${randomUUID().slice(0, 8)}`;
   const admin = await db.adminUser.create({
     data: {
       name: `Admin test SV ${tag}`,

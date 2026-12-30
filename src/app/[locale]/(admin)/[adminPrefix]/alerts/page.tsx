@@ -137,7 +137,7 @@ async function fetchCoolifyAlerts(): Promise<{
       // Le statut sortait brut : « Déploiement failed », « Déploiement
       // cancelled-by-user ».
       title: d.status === "failed" ? "Déploiement en échec" : "Déploiement annulé",
-      detail: `commit ${(d.commit ?? "?").slice(0, 8)} · ${new Date(d.created_at).toLocaleString("fr-FR")}`,
+      detail: `commit ${(d.commit ?? "?").slice(0, 8)} · ${new Date(d.created_at).toLocaleString("fr-FR", { timeZone: "Europe/Paris" })}`,
       url: d.deployment_uuid ? `${url}/deployment/${d.deployment_uuid}` : url,
       createdAt: d.created_at,
     }));
@@ -197,7 +197,7 @@ async function fetchSentryAlerts(): Promise<{
             ? "warning"
             : "info",
       title: issue.title,
-      detail: `${issue.culprit ?? ""} · ${issue.count} occurrences · dernière le ${new Date(issue.lastSeen).toLocaleString("fr-FR")}`,
+      detail: `${issue.culprit ?? ""} · ${issue.count} occurrences · dernière le ${new Date(issue.lastSeen).toLocaleString("fr-FR", { timeZone: "Europe/Paris" })}`,
       url: issue.permalink,
       createdAt: issue.lastSeen,
     }));

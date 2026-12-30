@@ -1,6 +1,7 @@
 // Export art. 15 du réseau d'apporteurs : module à part de `rgpd-dossier-client.ts`, car
 // ses colonnes sont chiffrées par `encryptPii` (formulaire), pas par `chiffrer-parole`.
 
+import { autresRubriquesDe, type AutresRubriques } from "@/lib/rgpd-apporteur-autres-rubriques";
 import { lireOriginesVentes } from "@/features/apporteurs-reseau/origine-vente-rgpd";
 import {
   estTableAbsente,
@@ -110,6 +111,18 @@ export interface ExportReseauApporteur {
     readonly adresse: string | null;
     readonly statut: string;
     readonly regimeTva: string | null;
+    readonly numeroTva: string | null;
+    readonly codeNaf: string | null;
+    readonly statutJuridique: string | null;
+    /** Ses réponses et déclarations du dossier. */
+    readonly declarations: unknown;
+    /** Dernier message que la Société lui a écrit sur son dossier. */
+    readonly dernierMessage: string | null;
+    readonly dossierCreeLe: Date;
+    readonly refuseLe: Date | null;
+    readonly resilieLe: Date | null;
+    /** Comptes, TVA, factures, relevés, documents remis, fin de contrat, page. */
+    readonly autresRubriques: AutresRubriques;
     /** Son choix « rappel une heure avant la fin d'une offre » (décoché par défaut). */
     readonly rappelAvantFinOffre: boolean;
     readonly signeLe: Date | null;
@@ -730,7 +743,7 @@ function preuveDeChoix(json: unknown): PreuveChoixExport | null {
 }
 
 /** Ce qu'on lit de la fiche, que la personne soit retrouvée par son adresse ou par une ancienne adresse. */
-const SELECTION_FICHE = {
+export const SELECTION_FICHE = {
   id: true,
   prenom: true,
   nom: true,
@@ -744,6 +757,14 @@ const SELECTION_FICHE = {
   adresse: true,
   statut: true,
   regimeTva: true,
+  numeroTva: true,
+  codeNaf: true,
+  statutJuridique: true,
+  declarations: true,
+  dernierMessage: true,
+  creeAt: true,
+  refuseAt: true,
+  resilieAt: true,
   signeParApporteurAt: true,
   signeParSocieteAt: true,
 } as const;
@@ -1344,6 +1365,7 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
         }),
       )
     : [];
+  const autresRubriques = a ? await autresRubriquesDe(a.id) : null;
   const presentateurs = await presentateursDe(empreinte, a?.id ?? null);
   const maListe = a ? await listeDe(a.id) : [];
   const carnet = a ? await carnetDe(a.id) : [];
@@ -1522,6 +1544,15 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
           adresse: a.adresse,
           statut: a.statut,
           regimeTva: a.regimeTva,
+          numeroTva: a.numeroTva,
+          codeNaf: a.codeNaf,
+          statutJuridique: a.statutJuridique,
+          declarations: a.declarations,
+          dernierMessage: a.dernierMessage,
+          dossierCreeLe: a.creeAt,
+          refuseLe: a.refuseAt,
+          resilieLe: a.resilieAt,
+          autresRubriques: autresRubriques!,
           rappelAvantFinOffre: await rappelGardeActif(a.id),
           signeLe: a.signeParApporteurAt,
           contresigneLe: a.signeParSocieteAt,

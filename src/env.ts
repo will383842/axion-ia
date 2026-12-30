@@ -219,6 +219,8 @@ export const env = createEnv({
     APPORTEUR_OUTILS_COMMUNICATION_ENABLED: z.string().optional(),
     // APPORTEUR_FLYERS_PRIX_ENABLED : site, éteint par défaut (flyers 2027 qui impriment un prix).
     APPORTEUR_FLYERS_PRIX_ENABLED: z.string().optional(),
+    // APPORTEUR_EFFACEMENT_CONSOLE_ENABLED : site, éteint par défaut (effacer un apporteur à sa demande).
+    APPORTEUR_EFFACEMENT_CONSOLE_ENABLED: z.string().optional(),
     // APPORTEUR_KIT_IMPRIMER_ENABLED : site, éteint par défaut (onglet « Mon kit à imprimer »).
     APPORTEUR_KIT_IMPRIMER_ENABLED: z.string().optional(),
     // APPORTEUR_GUIDES_ENABLED : site, éteint par défaut (guides « Pour moi » et dossier média du nouvel espace).
@@ -1057,6 +1059,7 @@ export const env = createEnv({
     APPORTEUR_KIT_RESEAUX_ENABLED: process.env.APPORTEUR_KIT_RESEAUX_ENABLED,
     APPORTEUR_OUTILS_COMMUNICATION_ENABLED: process.env.APPORTEUR_OUTILS_COMMUNICATION_ENABLED,
     APPORTEUR_FLYERS_PRIX_ENABLED: process.env.APPORTEUR_FLYERS_PRIX_ENABLED,
+    APPORTEUR_EFFACEMENT_CONSOLE_ENABLED: process.env.APPORTEUR_EFFACEMENT_CONSOLE_ENABLED,
     APPORTEUR_KIT_IMPRIMER_ENABLED: process.env.APPORTEUR_KIT_IMPRIMER_ENABLED,
     APPORTEUR_GUIDES_ENABLED: process.env.APPORTEUR_GUIDES_ENABLED,
     APPORTEUR_ONGLET_JOURNEE_IA_ENABLED: process.env.APPORTEUR_ONGLET_JOURNEE_IA_ENABLED,

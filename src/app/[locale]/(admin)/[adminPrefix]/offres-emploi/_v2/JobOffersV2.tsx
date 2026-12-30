@@ -30,7 +30,7 @@ const STATUS_LABELS: Record<string, string> = {
 
 // Date de publication effective (celle du JSON-LD Google) + âge en jours.
 // Rendu serveur uniquement → Intl est stable (pas d'hydration mismatch).
-const DATE_FR = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium" });
+const DATE_FR = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", dateStyle: "medium" });
 function postedCell(postedAt: Date): React.ReactElement {
   const days = Math.max(0, Math.floor((Date.now() - postedAt.getTime()) / 86_400_000));
   return (

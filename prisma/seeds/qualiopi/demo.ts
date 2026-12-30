@@ -33,6 +33,13 @@ import {
   type PartenariatType,
 } from "../../../src/server/qualiopi/partenariats/labels";
 import { seedGrilleV2 } from "./grille-v2";
+import {
+  computeTotauxFacture,
+  mentionTva,
+  REGIME_TVA_DEFAUT,
+  type RegimeTva,
+} from "../../../src/server/qualiopi/legal/tva";
+import { LEGAL_MENTIONS } from "../../../src/server/qualiopi/legal/legal-mentions";
 
 // ─── Types d'identification stables ─────────────────────────────────────────
 
@@ -245,6 +252,10 @@ export interface FactureDemo {
   destinataire: "opco";
   destinataireNom: string;
   montantHtCents: number;
+  regimeTva: RegimeTva;
+  tvaExoneree: boolean;
+  montantTvaCents: number;
+  montantTtcCents: number;
   lignes: Array<{ designation: string; quantite: number; prixUnitaireHtCents: number }>;
   subrogation: boolean;
   statut: "emise";
@@ -436,8 +447,8 @@ export function buildDemoData(): DemoData {
       },
     ],
     montantTotalHtCents: 290000,
-    mentionTva:
-      "Exonération de TVA – Article 261-4-4° du CGI (prestation de formation professionnelle continue).",
+    // Comme un vrai devis (`mentionTvaDevisClassique`) : la TVA est toujours facturée.
+    mentionTva: mentionTva(REGIME_TVA_DEFAUT) ?? LEGAL_MENTIONS.factureTvaAssujetti,
     financementSuggere: "opco",
     statut: "accepte",
     dateValidite: new Date("2026-02-15T23:59:59.000Z"),
@@ -820,19 +831,25 @@ export function buildDemoData(): DemoData {
   };
 
   // --- Facture -----------------------------------------------------------------
+  const lignesFacture = [
+    {
+      designation:
+        "[DEMO] Formation IA Opérationnelle Essentielle – 7 h × 8 stagiaires – Session 10/03/2026",
+      quantite: 1,
+      prixUnitaireHtCents: 290000,
+    },
+  ];
+  const totaux = computeTotauxFacture(lignesFacture, REGIME_TVA_DEFAUT);
   const facture: FactureDemo = {
     numero: DEMO.FACTURE,
     destinataire: "opco",
     destinataireNom: "[DEMO] ATLAS – OPCO des entreprises de croissance",
-    montantHtCents: 290000,
-    lignes: [
-      {
-        designation:
-          "[DEMO] Formation IA Opérationnelle Essentielle – 7 h × 8 stagiaires – Session 10/03/2026",
-        quantite: 1,
-        prixUnitaireHtCents: 290000,
-      },
-    ],
+    montantHtCents: totaux.totalHtCents,
+    regimeTva: REGIME_TVA_DEFAUT,
+    tvaExoneree: totaux.totalTvaCents === 0,
+    montantTvaCents: totaux.totalTvaCents,
+    montantTtcCents: totaux.totalTtcCents,
+    lignes: lignesFacture,
     subrogation: true,
     statut: "emise",
     emiseAt: new Date("2026-03-11T09:00:00.000Z"),
@@ -1529,7 +1546,10 @@ export async function persistDemo(prisma: PrismaClient): Promise<void> {
       destinataire: data.facture.destinataire,
       destinataireNom: data.facture.destinataireNom,
       montantHtCents: data.facture.montantHtCents,
-      tvaExoneree: true,
+      regimeTva: data.facture.regimeTva,
+      tvaExoneree: data.facture.tvaExoneree,
+      montantTvaCents: data.facture.montantTvaCents,
+      montantTtcCents: data.facture.montantTtcCents,
       lignes: data.facture.lignes,
       subrogation: data.facture.subrogation,
       statut: data.facture.statut,

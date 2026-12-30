@@ -117,15 +117,16 @@ describe("PDF du devis à formules (v3)", () => {
 });
 
 describe("pièces déjà signées : rendues en v2", () => {
-  it("la v8 est la version courante et les v2 à v7 sont archivées", () => {
-    expect(GABARIT_VERSIONS.devis).toBe(8);
+  it("la v9 est la version courante et les v2 à v8 sont archivées", () => {
+    expect(GABARIT_VERSIONS.devis).toBe(9);
     expect(gabaritArchive("devis", 2)).not.toBeNull();
     expect(gabaritArchive("devis", 3)).not.toBeNull();
     expect(gabaritArchive("devis", 4)).not.toBeNull();
     expect(gabaritArchive("devis", 5)).not.toBeNull();
     expect(gabaritArchive("devis", 6)).not.toBeNull();
     expect(gabaritArchive("devis", 7)).not.toBeNull();
-    expect(gabaritArchive("devis", 8)).toBeNull();
+    expect(gabaritArchive("devis", 8)).not.toBeNull();
+    expect(gabaritArchive("devis", 9)).toBeNull();
   });
 
   it("la v2 archivée ignore les formules (instantané ancien rendu à l'identique)", () => {

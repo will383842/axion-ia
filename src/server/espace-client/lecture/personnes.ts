@@ -11,6 +11,7 @@ import {
   type RoleEspaceClient,
 } from "@/server/qualiopi/espace-client/acces-membre";
 
+import { NOM_NON_RENSEIGNE } from "../acces/membre";
 import { empreinteDeLaListe } from "../acces/regles";
 import type { MembreConnecte } from "../acces/session";
 import { MAX_AFFICHES } from "./types";
@@ -92,7 +93,7 @@ async function adressesInvitees(
 /** Un nom provisoire de nos fiches n'est jamais montré au client. */
 const nomLisible = (nom: string): string => {
   const net = nom.trim();
-  return net === "" || net === NOM_A_COMPLETER ? "Nom non renseigné" : net;
+  return net === "" || net === NOM_A_COMPLETER ? NOM_NON_RENSEIGNE : net;
 };
 
 /** Le rôle est une liste fermée en base. Une valeur inconnue est une panne, jamais une ligne tue. */

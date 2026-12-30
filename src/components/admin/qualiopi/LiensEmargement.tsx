@@ -159,7 +159,7 @@ export function LiensEmargement({
           stagiaireNom: l.stagiaireNom,
           url: l.url,
           qr: l.qr,
-          expiresAt: new Date(l.expiresAtIso).toLocaleString("fr-FR"),
+          expiresAt: new Date(l.expiresAtIso).toLocaleString("fr-FR", { timeZone: "Europe/Paris" }),
         })),
       );
     });
@@ -188,7 +188,7 @@ export function LiensEmargement({
       setLiens(
         r.data.liens.map((l) => ({
           ...l,
-          expiresAt: new Date(l.expiresAt).toLocaleString("fr-FR"),
+          expiresAt: new Date(l.expiresAt).toLocaleString("fr-FR", { timeZone: "Europe/Paris" }),
         })),
       );
       memoriser(

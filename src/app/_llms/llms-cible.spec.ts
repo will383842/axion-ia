@@ -83,6 +83,7 @@ import {
   auFormatNorme,
   propreLlms,
 } from "@/app/_llms/faits-communs";
+import { entreeParSlug } from "@/features/pages-apporteurs/registre";
 import { PAGES_POUR } from "@/app/[locale]/pour/[public]/_v2027/contenu-2027";
 import {
   PAGES_PUBLICS_ET_SECTEURS,
@@ -172,6 +173,13 @@ const SECTIONS_LLMS = [
   "Actualités",
   "Optional",
 ] as const;
+
+/** Les pages du guide des apporteurs : route dynamique `devenir-commercial-ia/guide/[slug]`, liste fermée. */
+const estPageDuGuideApporteurs = (chemin: string) =>
+  Boolean(entreeParSlug(chemin.replace("/devenir-commercial-ia/guide/", ""))) &&
+  existsSync(
+    path.join(process.cwd(), "src/app/[locale]/devenir-commercial-ia/guide/[slug]/page.tsx"),
+  );
 
 const LIEN_NORME = /^- \[[^\]]+\]\(https:\/\/axion-ia\.com[^)\s]*\): \S/;
 
@@ -634,7 +642,8 @@ describe("8. Chaque lien mène à une page qui existe", () => {
     existsSync(path.join(process.cwd(), "src/app/[locale]", chemin, "page.tsx")) ||
     // Pages « L'IA pour… » : route dynamique `pour/[public]`, une page par entrée de `PAGES_POUR`.
     (PAGES_POUR.some((p) => chemin === `/pour/${p.slug}`) &&
-      existsSync(path.join(process.cwd(), "src/app/[locale]/pour/[public]/page.tsx")));
+      existsSync(path.join(process.cwd(), "src/app/[locale]/pour/[public]/page.tsx"))) ||
+    estPageDuGuideApporteurs(chemin);
 
   /** Les adresses hors `/fr` que les fichiers ont le droit de citer : liste fermée. */
   const HORS_FR = [
@@ -682,6 +691,8 @@ describe("8. Chaque lien mène à une page qui existe", () => {
     expect(routeFr("/journee-ia")).toBe(true);
     expect(routeFr("/equipe/williams")).toBe(true);
     expect(routeFr("/devenir-commercial-ia")).toBe(true);
+    expect(routeFr("/devenir-commercial-ia/guide/apporteur-d-affaires-definition")).toBe(true);
+    expect(routeFr("/devenir-commercial-ia/guide/page-inventee")).toBe(false);
     expect(routeFr("/passer-a-l-ia-pme")).toBe(false);
     expect(routeFr("/journee-ia/inexistante")).toBe(false);
   });
@@ -960,7 +971,9 @@ describe("11. R20 : format, liens et versions Markdown", () => {
           // Pages « L'IA pour… » : route dynamique, hors de `routing.pathnames`.
           const cle = PAGES_POUR.some((p) => fr === `/pour/${p.slug}`)
             ? "/pour/[public]"
-            : cleDeRoute(fr);
+            : estPageDuGuideApporteurs(fr)
+              ? "/devenir-commercial-ia/guide/[slug]"
+              : cleDeRoute(fr);
           expect(cle, `aucune route française pour ${a}`).toBeDefined();
           // Hors `pages.xml` mais listées par un plan dédié (`glossaire.xml`, `sitemap-videos.xml`).
           if (cle !== "/glossaire" && cle !== "/videos") {

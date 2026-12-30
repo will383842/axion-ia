@@ -21,6 +21,7 @@
  * Module NEUTRE (Prisma seulement) : le worker le charge.
  */
 
+import { verrouillerPieces } from "@/server/qualiopi/documents/signature/garde-signature-piece";
 import { FENETRE_ENVOI_PAR_DEFAUT, dansFenetreEnvoi } from "@/lib/relances/campagne";
 import { sendTelegram } from "@/lib/telegram";
 import { chargerEtatVerrou } from "@/server/qualiopi/sessions/verrou-dossier";
@@ -775,7 +776,21 @@ export async function seDesister(input: {
         where: { sessionId: mission.sessionId, trainerId: mission.trainerId },
       });
       // La lettre NON signée par le formateur cesse de circuler ; une lettre
-      // signée reste au registre (Will décide).
+      // signée reste au registre (Will décide). Verrou des pièces d'abord : une signature en
+      // cours est attendue, puis vue par l'écriture qui suit.
+      const lettres = await tx.documentGenere.findMany({
+        where: {
+          type: "lettre_mission",
+          sessionId: mission.sessionId,
+          trainerId: mission.trainerId,
+          annuleeAt: null,
+        },
+        select: { id: true },
+      });
+      await verrouillerPieces(
+        tx,
+        lettres.map((l) => l.id),
+      );
       await tx.documentGenere.updateMany({
         where: {
           type: "lettre_mission",

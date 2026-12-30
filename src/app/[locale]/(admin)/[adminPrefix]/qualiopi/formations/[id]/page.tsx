@@ -168,6 +168,7 @@ export default async function QualiopiFormationDetailPage({ params }: PageProps)
                 <span className="text-[color:var(--color-admin-success)]">
                   Oui —{" "}
                   {new Date(formation.validatedAt).toLocaleDateString("fr-FR", {
+                    timeZone: "Europe/Paris",
                     day: "2-digit",
                     month: "2-digit",
                     year: "numeric",
@@ -199,6 +200,7 @@ export default async function QualiopiFormationDetailPage({ params }: PageProps)
                 <span className="text-[color:var(--color-admin-success)]">
                   Oui —{" "}
                   {new Date(formation.indicateursPubliesAt).toLocaleDateString("fr-FR", {
+                    timeZone: "Europe/Paris",
                     day: "2-digit",
                     month: "2-digit",
                     year: "numeric",

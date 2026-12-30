@@ -5,6 +5,7 @@ import { PARRAINAGE_BPS, PARRAINAGE_MOIS } from "@/features/apporteurs-reseau/re
 
 import { APERCU_CARTE_AFFICHE } from "./apercus/mots";
 import type { ChiffresPages } from "./chiffres";
+import type { CleFlyerMetier } from "./types";
 
 export const PHRASE_SANS_MONTANT = `Une commission sur chaque Journée IA payée, détaillée dans votre contrat.`;
 
@@ -50,25 +51,45 @@ export const TEMPS_DU_CHALLENGE = [
   "Une prime peut s'ajouter",
 ] as const;
 
-/** Les flyers remis aux apporteurs, dans l'ordre de lecture (`public/images/apporteurs/supports/miniatures`). */
+/** Les flyers remis aux apporteurs, dans l'ordre de lecture (`public/images/apporteurs/guide-flyers`). */
 export const FLYERS = [
   {
-    fichier: "services",
-    alt: "Flyer « Tous nos services, en une page » : La Journée IA, audit, formation, mise en place et dirigeants",
+    fichier: "la-journee-ia",
+    alt: "Flyer « La Journée IA » : trouver où gagner plus et mettre les équipes à l'IA, en une journée",
   },
   {
-    fichier: "formation",
-    alt: "Flyer « Former vos équipes à l'IA » : trois niveaux, des durées, les métiers et les secteurs concernés",
+    fichier: "formations-ia",
+    alt: "Flyer « Formez vos équipes à l'IA » : une équipe en formation",
   },
   {
-    fichier: "audit",
-    alt: "Flyer « L'audit IA de votre entreprise » : audit ciblé ou stratégique et le déroulé en trois temps",
+    fichier: "automatisations",
+    alt: "Flyer « Confiez les tâches répétitives à l'IA » : planning, alerte de stock et demande d'un client sur un téléphone",
   },
   {
-    fichier: "mise-en-place",
-    alt: "Flyer « Mettre l'IA au travail » : assistants, chatbot, CRM, documents, intégrations et formats de mission",
+    fichier: "toutes-nos-offres",
+    alt: "Flyer « Mettez votre entreprise à l'IA » : un grand interrupteur et toutes les offres",
   },
 ] as const;
+
+/** Les flyers de métier (même dossier d'images), choisis page par page dans `flyersMetier`. */
+export const FLYERS_METIER: Readonly<Record<CleFlyerMetier, { fichier: string; alt: string }>> = {
+  "apport-ia": {
+    fichier: "ce-que-l-ia-apporte",
+    alt: "Flyer « L'IA : que peut-elle vous rapporter ? » : marges, charges de personnel, chiffre d'affaires, productivité et rentabilité dans un carnet",
+  },
+  audit: {
+    fichier: "audit",
+    alt: "Flyer « L'audit IA approfondi » : une loupe posée sur le service comptabilité d'une entreprise",
+  },
+  dirigeants: {
+    fichier: "dirigeants",
+    alt: "Flyer « Dirigeants : l'IA en tête-à-tête » : deux personnes en discussion autour d'un bureau",
+  },
+  "loi-ia": {
+    fichier: "loi-ia",
+    alt: "Flyer « La loi européenne sur l'IA, en clair » : quatre bons réflexes au centre d'un cercle d'étoiles",
+  },
+};
 
 export const ETAPES_DU_FLYER = [
   "Imprimez vos flyers",
@@ -76,7 +97,7 @@ export const ETAPES_DU_FLYER = [
   "Déclarez l'entreprise qui dit oui",
 ] as const;
 
-export const NOTE_DES_FLYERS = `Noms fictifs. Contrat signé, ${
+export const NOTE_DES_FLYERS = `Contrat signé, ${
   APERCU_CARTE_AFFICHE ? "vos fiches et votre carte portent" : "vos fiches portent"
 } votre nom.`;
 

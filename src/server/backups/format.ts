@@ -30,7 +30,7 @@ export function formatDuration(sec: number | null): string {
 
 export function formatDateFr(d: Date | null): string {
   if (!d) return "—";
-  return d.toLocaleString("fr-FR");
+  return d.toLocaleString("fr-FR", { timeZone: "Europe/Paris" });
 }
 
 function dureeCourte(min: number): string {

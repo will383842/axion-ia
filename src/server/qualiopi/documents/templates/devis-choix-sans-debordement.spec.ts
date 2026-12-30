@@ -16,28 +16,25 @@ const source = readFileSync(
 );
 
 describe("devis.tsx — mise en page du choix retenu", () => {
-  it("le bloc « Formule retenue » est dans un cadre SÉCABLE (choixBox), hors du cadre insécable", () => {
-    const titre = source.indexOf("Formule retenue par le client</Text>");
-    const debutChoix = source.lastIndexOf("styles.choixBox", titre);
-    const debutAccord = source.indexOf("styles.accordBox,", titre);
-    const sansChoix = source.indexOf(": styles.accordBox", titre);
+  const titre = source.indexOf("Formule retenue par le client\n");
+
+  it("le bloc « Formule retenue » est une carte SÉCABLE, hors du cadre insécable", () => {
     expect(titre).toBeGreaterThan(0);
+    const debutChoix = source.lastIndexOf("<View style={s.carte}>", titre);
     expect(debutChoix).toBeGreaterThan(0);
-    // Le cadre du choix ne porte pas `wrap={false}` : aucune occurrence entre son ouverture et le titre.
     expect(source.slice(debutChoix, titre)).not.toContain("wrap={false}");
-    // Le cadre insécable vient APRÈS le choix et s'ouvre après la fin du bloc choix.
-    expect(debutAccord).toBeGreaterThan(titre);
-    expect(sansChoix).toBeGreaterThan(titre);
-    const accordBloc = source.slice(sansChoix, sansChoix + 80);
-    expect(accordBloc).toContain("wrap={false}");
-    // Le titre du choix n'est PAS à l'intérieur du cadre insécable.
-    const dernierWrapFalseAvant = source.lastIndexOf("wrap={false}", titre);
-    const dernierChoixBoxAvant = debutChoix;
-    expect(dernierWrapFalseAvant).toBeLessThan(dernierChoixBoxAvant);
+    // Quand un choix existe, ni les conditions ni l'accord ne sont enveloppés avec lui.
+    const branche = source.lastIndexOf("data.choixRetenu === undefined ?", titre);
+    const groupe = source.indexOf("<View wrap={false}>", branche);
+    const finGroupe = source.indexOf(") : (", groupe);
+    expect(branche).toBeGreaterThan(0);
+    expect(finGroupe).toBeLessThan(debutChoix);
+    // Le cadre « accord » vient APRÈS le choix.
+    expect(source.indexOf("{accord}", titre)).toBeGreaterThan(titre);
   });
 
-  it("un devis classique garde le cadre « Bon pour accord » inchangé (style accordBox seul)", () => {
-    expect(source).toContain(": styles.accordBox");
-    expect(source).toContain("<Text style={styles.accordTitle}>Bon pour accord</Text>");
+  it("le cadre « Bon pour accord » reste insécable", () => {
+    expect(source).toContain("<View style={s.accord} wrap={false}>");
+    expect(source).toContain('{"Bon pour "}');
   });
 });

@@ -98,14 +98,14 @@ export function TuilesReleve(p: TuilesProps): React.ReactElement {
   let echeanceTon: "default" | "success" | "warning" | "destructive" = "default";
   if (p.payeAt !== null) {
     echeanceValeur = "Payé";
-    echeanceMeta = `le ${p.payeAt.toLocaleDateString("fr-FR")}`;
+    echeanceMeta = `le ${p.payeAt.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}`;
     echeanceTon = "success";
   } else if (p.echeance !== null && p.retardJours !== null) {
     echeanceValeur = `${p.retardJours} j de retard`;
-    echeanceMeta = `Échéance le ${p.echeance.toLocaleDateString("fr-FR")}`;
+    echeanceMeta = `Échéance le ${p.echeance.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}`;
     echeanceTon = "destructive";
   } else if (p.echeance !== null) {
-    echeanceValeur = p.echeance.toLocaleDateString("fr-FR");
+    echeanceValeur = p.echeance.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" });
     echeanceMeta = "À régler avant cette date";
     echeanceTon = "warning";
   }

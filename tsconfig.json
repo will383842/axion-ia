@@ -29,11 +29,16 @@
     "**/*.tsx",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
+    "src/app/.well-known/**/*.ts",
     "**/*.mts"
   ],
   "exclude": [
     "node_modules",
-    ".next",
+    // Jamais `.next` en entier : l'exclusion l'emporte sur `include`, et le contrat des pages et
+    // des routes (`.next/types/validator.ts`, produit par `next typegen`) n'est alors plus
+    // contrôlé. Seuls les types de `next dev`, vite périmés, restent dehors. Les motifs `**`
+    // n'entrent pas dans un dossier à point : d'où la ligne `.well-known` d'`include`.
+    ".next/dev",
     "out",
     "build",
     "playwright-report",

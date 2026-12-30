@@ -67,7 +67,8 @@ function avecLigneDeCredit(xmp: string): string {
   );
 }
 
-type Contexte = { params: Promise<{ locale: "fr" | "en"; slug: string }> };
+// `string` : c'est ce que Next passe à un segment dynamique (contrat de `validator.ts`).
+type Contexte = { params: Promise<{ locale: string; slug: string }> };
 
 /** Code court d'une erreur Prisma. Pas le message : il peut reprendre l'empreinte d'IP (le journal "error" de Prisma, lui, peut encore l'écrire). */
 function codeErreur(err: unknown): string {
