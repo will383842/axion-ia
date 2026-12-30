@@ -11,6 +11,7 @@ vi.mock("./ZoneActivation", () => ({
   }),
 }));
 
+import { MSG_MOT_DE_PASSE_INCORRECT } from "@/features/admin-auth/messages-identite";
 import { Setup2FAForm } from "./Setup2FAForm";
 
 const champ = (html: string, id: string) =>
@@ -22,7 +23,7 @@ beforeEach(() => {
 
 describe("Setup2FAForm", () => {
   it("mot de passe faux : l'erreur est reliée au champ mot de passe et au champ code", () => {
-    h.erreur = "Mot de passe incorrect.";
+    h.erreur = MSG_MOT_DE_PASSE_INCORRECT;
     const html = renderToStaticMarkup(<Setup2FAForm />);
     expect(champ(html, "password")).toContain('aria-describedby="code-erreur"');
     expect(champ(html, "password")).toContain('aria-invalid="true"');

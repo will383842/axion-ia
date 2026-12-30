@@ -1,7 +1,7 @@
 "use client";
 // use-client: useActionState pour 3 actions (update + reset 2FA + reset pwd).
 
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useState, type FormEvent } from "react";
 import {
   updateAdminUserAction,
   reset2FACrossUserAction,
@@ -11,6 +11,7 @@ import {
   type ResetPasswordState,
 } from "@/features/admin-users/actions";
 import { ROLES_ADMIN, LIBELLES_ROLE } from "@/features/admin-users/roles";
+import { ConfirmationIdentite } from "../ConfirmationIdentite";
 
 const initU: UpdateUserState = { ok: false, error: "" };
 const init2FA: Reset2FAState = { ok: false, error: "" };
@@ -25,41 +26,6 @@ interface Props {
   isSuperAdmin: boolean;
   cibleSuperAdmin: boolean;
   dernierSuperAdmin: boolean;
-}
-
-/** Identité de la personne connectée, exigée avant une action sensible. */
-function ConfirmationIdentite({ prefixe, disabled }: { prefixe: string; disabled: boolean }) {
-  return (
-    <>
-      <div className="admin-field">
-        <label htmlFor={`${prefixe}-password`} className="admin-label">
-          Votre mot de passe actuel
-        </label>
-        <input
-          id={`${prefixe}-password`}
-          name="password"
-          type="password"
-          required
-          autoComplete="current-password"
-          className="admin-input"
-          disabled={disabled}
-        />
-      </div>
-      <div className="admin-field">
-        <label htmlFor={`${prefixe}-code`} className="admin-label">
-          Votre code à 6 chiffres ou code de secours (si votre double authentification est active)
-        </label>
-        <input
-          id={`${prefixe}-code`}
-          name="code"
-          type="text"
-          autoComplete="one-time-code"
-          className="admin-input"
-          disabled={disabled}
-        />
-      </div>
-    </>
-  );
 }
 
 export function UserActions({
@@ -77,7 +43,24 @@ export function UserActions({
   const [pwdState, pwdAction, pwdPending] = useActionState(resetPasswordCrossUserAction, initPwd);
   const [confirm2FA, setConfirm2FA] = useState(false);
   const [confirmPwd, setConfirmPwd] = useState(false);
-  const [roleChoisi, setRoleChoisi] = useState(currentRole);
+  // Choix en cours dans les menus. Quand le compte change (envoi réussi), il est
+  // réaligné sur les valeurs reçues.
+  const version = `${currentRole}-${currentStatus}`;
+  const recu = { version, role: currentRole, statut: currentStatus };
+  const [choix, setChoix] = useState(recu);
+  if (choix.version !== version) setChoix(recu);
+  const identiteExigee = choix.role !== currentRole || choix.statut !== currentStatus;
+  const erreurMaj = uState.ok ? "" : uState.error;
+  const erreur2FA = resetState.ok ? "" : resetState.error;
+  const erreurMdp = pwdState.ok ? "" : pwdState.error;
+
+  // Envoi sans la remise à zéro automatique de React : après une erreur, le
+  // choix fait et les champs affichés restent.
+  function envoyerMiseAJour(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const donnees = new FormData(e.currentTarget);
+    startTransition(() => uAction(donnees));
+  }
 
   // Seul un super-admin modifie un super-admin ; le dernier super-admin actif
   // ne peut être ni suspendu ni rétrogradé (le serveur applique les mêmes règles).
@@ -92,8 +75,7 @@ export function UserActions({
   return (
     <div className="admin-actions-stack">
       {/* Update name + role + status */}
-      {/* React remet le formulaire à zéro après l'envoi : le choix suit. */}
-      <form action={uAction} className="admin-form" onReset={() => setRoleChoisi(currentRole)}>
+      <form key={version} action={uAction} onSubmit={envoyerMiseAJour} className="admin-form">
         <input type="hidden" name="id" value={userId} />
         <div className="admin-form-row">
           <div className="admin-field">
@@ -118,7 +100,7 @@ export function UserActions({
                 id="role"
                 name="role"
                 defaultValue={currentRole}
-                onChange={(e) => setRoleChoisi(e.target.value)}
+                onChange={(e) => setChoix({ ...choix, role: e.target.value })}
                 className="admin-input"
                 disabled={uPending || rolePuisStatutBloques}
               >
@@ -141,6 +123,7 @@ export function UserActions({
               id="status"
               name="status"
               defaultValue={currentStatus}
+              onChange={(e) => setChoix({ ...choix, statut: e.target.value })}
               className="admin-input"
               disabled={uPending || rolePuisStatutBloques}
             >
@@ -149,14 +132,21 @@ export function UserActions({
             </select>
           </div>
         </div>
-        {roleChoisi !== currentRole && <ConfirmationIdentite prefixe="role" disabled={uPending} />}
+        {identiteExigee && (
+          <ConfirmationIdentite
+            prefixe="compte"
+            disabled={uPending}
+            erreur={erreurMaj}
+            erreurId="compte-erreur"
+          />
+        )}
         {explication && <p className="admin-meta">{explication}</p>}
         {uState.ok ? (
           <p role="status" className="admin-alert admin-alert-success">
             Mise à jour enregistrée.
           </p>
         ) : uState.error ? (
-          <p role="alert" className="admin-alert admin-alert-error">
+          <p id="compte-erreur" role="alert" className="admin-alert admin-alert-error">
             {uState.error}
           </p>
         ) : null}
@@ -184,7 +174,12 @@ export function UserActions({
           ) : (
             <form action={resetAction} className="admin-form">
               <input type="hidden" name="id" value={userId} />
-              <ConfirmationIdentite prefixe="reset-2fa" disabled={resetPending} />
+              <ConfirmationIdentite
+                prefixe="reset-2fa"
+                disabled={resetPending}
+                erreur={erreur2FA}
+                erreurId="reset-2fa-erreur"
+              />
               <div className="admin-filters-actions">
                 <button
                   type="submit"
@@ -211,7 +206,7 @@ export function UserActions({
             </p>
           )}
           {!resetState.ok && resetState.error && (
-            <p role="alert" className="admin-alert admin-alert-error">
+            <p id="reset-2fa-erreur" role="alert" className="admin-alert admin-alert-error">
               {resetState.error}
             </p>
           )}
@@ -252,7 +247,12 @@ export function UserActions({
                   autoComplete="new-password"
                 />
               </div>
-              <ConfirmationIdentite prefixe="reset-mdp" disabled={pwdPending} />
+              <ConfirmationIdentite
+                prefixe="reset-mdp"
+                disabled={pwdPending}
+                erreur={erreurMdp}
+                erreurId="reset-mdp-erreur"
+              />
               <div className="admin-filters-actions">
                 <button
                   type="submit"
@@ -278,7 +278,7 @@ export function UserActions({
             </p>
           )}
           {!pwdState.ok && pwdState.error && (
-            <p role="alert" className="admin-alert admin-alert-error">
+            <p id="reset-mdp-erreur" role="alert" className="admin-alert admin-alert-error">
               {pwdState.error}
             </p>
           )}

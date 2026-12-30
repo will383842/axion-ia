@@ -81,7 +81,7 @@ const ACTIONS = {
       formulaire({
         name: "Nom Test",
         email: "a@example.test",
-        password: "mot de passe essai",
+        newPassword: "mot de passe essai",
         role: "admin",
       }),
     );
