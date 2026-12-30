@@ -6,7 +6,7 @@
  *    touche pas la base ;
  *  - UN SEUL message pour inconnu, expiré, révoqué, déjà utilisé, fiche en cours d'effacement :
  *    la réponse ne dit jamais lequel ;
- *  - l'envoi exige Turnstile, une limite par IP hachée (5 / heure) et par jeton (3 / heure) ;
+ *  - l'envoi exige une invitation valide (pas de vérification anti-robot), une limite par IP hachée (5 / heure) et par jeton (3 / heure) ;
  *  - validation Zod stricte (schéma versionné), attestation de responsabilité ET consentement de
  *    publication contrôlés côté serveur ; photo sans case « photo » cochée refusée ;
  *  - UNE transaction : invitation consommée (usage unique, même en double envoi simultané), fiche
@@ -25,7 +25,6 @@ import { prisma } from "@/lib/prisma";
 import { estSlugRedirige } from "@/lib/equipe/redirections";
 import { slugEstUnHub } from "@/server/equipe/types/slugs-hubs";
 import { checkRateLimit } from "@/lib/rate-limit";
-import { verifyTurnstile } from "@/lib/turnstile";
 import { hashIp, hashUserAgent } from "@/lib/security/ip-hash";
 import {
   TEAM_ATTESTATION_VERSION_COURANTE,
@@ -103,7 +102,6 @@ export interface EntreeSoumission {
   readonly reponse: unknown;
   readonly attestation: boolean;
   readonly photo: Buffer | null;
-  readonly turnstile: string | null;
   readonly ip: string;
   readonly userAgent: string | null;
 }
@@ -112,14 +110,15 @@ export type ResultatSoumission =
   | { readonly ok: true; readonly photo: "aucune" | "deposee" | "non-appliquee" | "echec" }
   | {
       readonly ok: false;
-      readonly motif: "neutre" | "limite" | "turnstile" | "invalide";
+      readonly motif: "neutre" | "limite" | "invalide";
       readonly message: string;
     };
 
-const refus = (
-  motif: "neutre" | "limite" | "turnstile" | "invalide",
-  message: string,
-): ResultatSoumission => ({ ok: false, motif, message });
+const refus = (motif: "neutre" | "limite" | "invalide", message: string): ResultatSoumission => ({
+  ok: false,
+  motif,
+  message,
+});
 
 export type Tx = Pick<
   typeof prisma,
@@ -326,9 +325,8 @@ export async function soumettreQuestionnaire(
   });
   if (!parIp.allowed) return refus("limite", "Trop de tentatives. Réessayez dans une heure.");
 
-  // 2. Turnstile, strict : sans lui, rien n'est lu.
-  const humain = await verifyTurnstile(entree.turnstile, entree.ip).catch(() => false);
-  if (!humain) return refus("turnstile", "La vérification anti-robot a échoué. Réessayez.");
+  // 2. Aucune vérification anti-robot : l'invitation personnelle suffit, et une vraie personne
+  // n'est jamais bloquée.
 
   // 3. Invitation (même message neutre pour tout refus) puis limite par jeton.
   const invite = await prisma.teamQuestionnaireInvite.findUnique({ where: { tokenHash } });

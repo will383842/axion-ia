@@ -16,6 +16,9 @@ import * as Sentry from "@sentry/nextjs";
 import { prisma } from "@/lib/prisma";
 import { syncFormSubmissionToCrm } from "@/server/crm-sync";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { cleDeComptage } from "@/lib/client-ip-core";
+import { marquerSource } from "@/lib/antispam-formulaires";
+import { alerteNonVerifiee } from "@/server/antispam/alerte";
 import { verifyTurnstile } from "@/lib/turnstile";
 import { encryptPii } from "@/lib/pii-crypto";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
@@ -61,11 +64,10 @@ export async function submitPodcastRequestAction(
     return { ok: true, requestId: "" };
   }
 
-  // 3. Turnstile (hard-fail)
+  // 3. Turnstile, souple : une vraie personne n'est jamais bloquée. Sans vérification, la demande
+  // est enregistrée et marquée, sous une limite propre, sans accusé vers l'adresse saisie.
   const turnstileToken = formData.get("cf-turnstile-response") as string | null;
-  if (!(await verifyTurnstile(turnstileToken, ip))) {
-    return { ok: false, error: "Captcha échoué." };
-  }
+  const verifie = await verifyTurnstile(turnstileToken, ip).catch(() => false);
 
   // 4. Consentement RGPD obligatoire
   const consent = formData.get("consent") === "true" || formData.get("consent") === "on";
@@ -90,6 +92,20 @@ export async function submitPodcastRequestAction(
   const rawSource = String(formData.get("source") ?? "form");
   const source = ALLOWED_SOURCES.has(rawSource) ? rawSource : "form";
 
+  if (!verifie) {
+    const envois = await checkRateLimit(`podcast-request:non-verifie:${cleDeComptage(ip)}`, {
+      limit: 5,
+      windowSec: 3600,
+    });
+    if (!envois.allowed) {
+      return {
+        ok: false,
+        error:
+          "Plusieurs demandes viennent d'être envoyées depuis cette connexion. Réessayez plus tard, ou écrivez à contact@axion-ia.com.",
+      };
+    }
+  }
+
   const userAgent = (await headers()).get("user-agent") ?? null;
   void userAgent; // conservé pour audit éventuel (non persisté en V1)
 
@@ -112,7 +128,7 @@ export async function submitPodcastRequestAction(
         postalCode: d.postalCode,
         activity: d.activity,
         locale,
-        source,
+        source: marquerSource(source, verifie),
         ipHash: safeHashIp(ip),
         consentVersion: CONSENT_VERSION,
       },
@@ -135,12 +151,15 @@ export async function submitPodcastRequestAction(
     // Quelqu'un proposait son entreprise pour un tournage et n'entendait plus
     // jamais parler de nous. Meilleur effort : la demande est déjà en base, un
     // échec d'envoi ne doit pas la perdre.
+    // Non vérifiée : l'adresse saisie peut être celle d'un tiers, aucun e-mail automatique.
     try {
-      await enqueueEmail("podcast-demande-recue", d.email, locale, {
-        leaderName: d.leaderName,
-        companyName: d.companyName,
-        city: d.city,
-      });
+      if (verifie) {
+        await enqueueEmail("podcast-demande-recue", d.email, locale, {
+          leaderName: d.leaderName,
+          companyName: d.companyName,
+          city: d.city,
+        });
+      }
     } catch (err) {
       console.error("[podcast-request] accusé de réception impossible :", err);
     }
@@ -149,7 +168,10 @@ export async function submitPodcastRequestAction(
     // dans le salon dédié ; WhatsApp est coupé depuis le 14/11/2026).
     // Best-effort : une notif KO ne doit jamais perdre le lead déjà enregistré.
     try {
-      await notify({
+      const alerte = verifie
+        ? { alerter: true, autresEnAttente: false }
+        : await alerteNonVerifiee("podcast");
+      const annonce: Parameters<typeof notify>[0] = {
         category: "PODCAST_REQUEST_SUBMITTED",
         payload: {
           requestId: created.id,
@@ -162,9 +184,12 @@ export async function submitPodcastRequestAction(
           activityExcerpt: d.activity.slice(0, 200),
           source,
           locale,
+          ...(verifie ? {} : { antispamNonVerifie: true as const }),
+          ...(alerte.autresEnAttente ? { autresEnAttente: true as const } : {}),
         },
         dedupKey: created.id,
-      });
+      };
+      if (alerte.alerter) await notify(annonce);
     } catch (notifyErr) {
       Sentry.captureException(notifyErr, {
         tags: { action: "submitPodcastRequestAction", step: "notify" },

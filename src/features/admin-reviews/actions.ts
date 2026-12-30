@@ -90,6 +90,7 @@ const ADMIN_SELECT = {
   motifRefus: true,
   motifRefusNotifieAt: true,
   consentVersion: true,
+  source: true,
   createdAt: true,
 } satisfies Prisma.CustomerReviewSelect;
 

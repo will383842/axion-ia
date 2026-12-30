@@ -9,6 +9,8 @@ import { randomUUID } from "node:crypto";
 import * as Sentry from "@sentry/nextjs";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { marquerSource, NOTE_PHOTO_ECARTEE } from "@/lib/antispam-formulaires";
+import { alerteNonVerifiee } from "@/server/antispam/alerte";
 import { syncReviewToCrm } from "@/server/crm-sync";
 import { notify } from "@/server/notifications";
 import { enqueueEmail } from "@/server/queue/queues";
@@ -45,6 +47,9 @@ export interface CreerAvisArgs {
   photo: File | null;
   /** Présent : l'avis vient d'un lien à jeton (vérifié, `utilisee_at` posé dans la même transaction). */
   invitation?: { id: string };
+  /** Dépôt spontané dont la vérification anti-spam n'a pas abouti. */
+  nonVerifie?: boolean;
+  photoEcartee?: boolean;
 }
 
 export type ResultatCreation =
@@ -136,7 +141,8 @@ export async function creerAvisClient(a: CreerAvisArgs): Promise<ResultatCreatio
     contactEmailEnc: a.emailChiffre,
     ipHash: a.ipHash,
     consentVersion: CONSENT_VERSION,
-    source: "form",
+    source: marquerSource("form", !a.nonVerifie),
+    ...(a.photoEcartee ? { moderationNotes: NOTE_PHOTO_ECARTEE } : {}),
     origine: a.invitation ? "invitation" : "spontane",
     ...(a.invitation ? { isVerified: true, invitation: { connect: { id: a.invitation.id } } } : {}),
   };
@@ -184,7 +190,10 @@ export async function creerAvisClient(a: CreerAvisArgs): Promise<ResultatCreatio
       payload: { rating: d.rating },
     });
 
-    await notify({
+    const alerte = a.nonVerifie
+      ? await alerteNonVerifiee("avis")
+      : { alerter: true, autresEnAttente: false };
+    const annonce: Parameters<typeof notify>[0] = {
       category: "REVIEW_SUBMITTED",
       payload: {
         reviewId: review.id,
@@ -197,16 +206,22 @@ export async function creerAvisClient(a: CreerAvisArgs): Promise<ResultatCreatio
         hasPhoto: Boolean(photoStoragePath),
         excerpt: d.comment.slice(0, 160),
         locale: a.locale,
+        ...(a.nonVerifie ? { antispamNonVerifie: true as const } : {}),
+        ...(alerte.autresEnAttente ? { autresEnAttente: true as const } : {}),
       },
       dedupKey: review.id,
-    });
+    };
+    if (alerte.alerter) await notify(annonce);
 
     // Remerciement : l'avis est DÉJÀ enregistré. Un échec d'envoi ne remonte jamais comme
     // « erreur » (la personne réessaierait et créerait un doublon) : on trace et on répond ok.
+    // Non vérifié : l'adresse saisie peut être celle d'un tiers, aucun e-mail automatique.
     try {
-      await enqueueEmail("avis-recu", a.email, a.locale, {
-        contactName: `${d.firstName} ${lastInitial}`.trim(),
-      });
+      if (!a.nonVerifie) {
+        await enqueueEmail("avis-recu", a.email, a.locale, {
+          contactName: `${d.firstName} ${lastInitial}`.trim(),
+        });
+      }
     } catch (emailErr) {
       Sentry.captureException(emailErr, {
         tags: { action: "creerAvisClient", step: "avis-recu-enqueue", locale: a.locale },

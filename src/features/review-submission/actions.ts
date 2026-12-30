@@ -9,6 +9,7 @@
 
 import { getClientIp } from "@/lib/client-ip";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { cleDeComptage } from "@/lib/client-ip-core";
 import { LIMITE_DEPOT_PAR_IP } from "@/lib/reviews/config";
 import { verifyTurnstile } from "@/lib/turnstile";
 import { encryptPii } from "@/lib/pii-crypto";
@@ -19,7 +20,8 @@ import { reviewSubmissionSchema } from "@/lib/schemas/review-submission-schema";
 import { creerAvisClient, PHOTO_MAX_BYTES } from "./creer-avis";
 
 export type ReviewSubmissionState =
-  { ok: true; reviewId: string; lienGoogle?: string | null } | { ok: false; error: string };
+  | { ok: true; reviewId: string; lienGoogle?: string | null; photoEcartee?: boolean }
+  | { ok: false; error: string };
 
 /** Hash IP tolérant : ne bloque JAMAIS la soumission si IP_HASH_SALT manque. */
 function safeHashIp(ip: string): string | null {
@@ -70,11 +72,10 @@ export async function submitReviewAction(
     return { ok: true, reviewId: "" };
   }
 
-  // 3. Turnstile (échec = refus)
+  // 3. Turnstile, souple : une vraie personne n'est jamais bloquée. Sans vérification, l'avis est
+  // enregistré « en attente » et marqué, sous une limite propre, sans e-mail vers l'adresse saisie.
   const turnstileToken = formData.get("cf-turnstile-response") as string | null;
-  if (!(await verifyTurnstile(turnstileToken, ip))) {
-    return { ok: false, error: "La vérification anti-robot a échoué." };
-  }
+  const verifie = await verifyTurnstile(turnstileToken, ip).catch(() => false);
 
   // 4. Consentement obligatoire
   const consent = formData.get("consent") === "true" || formData.get("consent") === "on";
@@ -96,14 +97,51 @@ export async function submitReviewAction(
     return { ok: false, error: "La photo est trop lourde (5 Mo au plus)." };
   }
 
+  let photoGardee = photo instanceof File && photo.size > 0 ? photo : null;
+  let photoEcartee = false;
+  if (!verifie) {
+    const envois = await checkRateLimit(`review-submit:non-verifie:${cleDeComptage(ip)}`, {
+      limit: 5,
+      windowSec: 3600,
+    });
+    if (!envois.allowed) {
+      return {
+        ok: false,
+        error:
+          "Plusieurs avis viennent d'être envoyés depuis cette connexion. Réessayez plus tard, ou écrivez à contact@axion-ia.com.",
+      };
+    }
+    // Les fichiers s'écrivent sur le disque : gardés pour les premiers envois seulement.
+    if (
+      photoGardee &&
+      (envois.count > 3 ||
+        !(
+          await checkRateLimit("review-submit:photos-non-verifiees", {
+            limit: 30,
+            windowSec: 3600,
+          })
+        ).allowed)
+    ) {
+      photoGardee = null;
+      photoEcartee = true;
+    }
+  }
+
   const r = await creerAvisClient({
     d,
     email,
     emailChiffre: encryptPii(email),
     locale: parseLocale(formData.get("locale") ?? "fr"),
     ipHash: safeHashIp(ip),
-    photo: photo instanceof File ? photo : null,
+    photo: photoGardee,
+    nonVerifie: !verifie,
+    photoEcartee,
   });
   if (!r.ok) return { ok: false, error: r.error };
-  return { ok: true, reviewId: r.reviewId, lienGoogle: r.lienGoogle };
+  return {
+    ok: true,
+    reviewId: r.reviewId,
+    lienGoogle: r.lienGoogle,
+    ...(photoEcartee ? { photoEcartee } : {}),
+  };
 }

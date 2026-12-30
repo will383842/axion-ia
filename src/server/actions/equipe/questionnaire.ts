@@ -76,7 +76,6 @@ export async function envoyerQuestionnaireAction(
     },
     attestation: coche("attestation"),
     photo,
-    turnstile: texte(formData, "cf-turnstile-response") || null,
     ip: await getClientIp(),
     userAgent: await getClientUserAgent(),
   });

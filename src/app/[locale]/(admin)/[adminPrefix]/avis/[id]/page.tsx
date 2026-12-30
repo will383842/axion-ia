@@ -22,6 +22,8 @@ import {
 import { prisma } from "@/lib/prisma";
 import { adresseCorrespondAClientConnu } from "@/server/reviews/client-connu";
 import { Ban } from "lucide-react";
+import { estSourceNonVerifiee } from "@/lib/antispam-formulaires";
+import { LIBELLE_ANTISPAM_NON_VERIFIE } from "@/lib/careers/antispam-non-verifie";
 import { estPublieSansPhoto, TEXTE_PUBLIE_SANS_PHOTO } from "@/lib/reviews/publication-sans-photo";
 import { MOTIFS_REFUS } from "@/lib/reviews/motifs-refus";
 
@@ -102,9 +104,19 @@ export default async function AvisDetailPage({ params, searchParams }: PageProps
                 {STATUS_LABELS[r.status] ?? r.status}
               </AdminBadge>
               {r.isVerified ? <AdminBadge tone="success">Vérifié</AdminBadge> : null}
+              {estSourceNonVerifiee(r.source) ? (
+                <AdminBadge tone="warning">{LIBELLE_ANTISPAM_NON_VERIFIE}</AdminBadge>
+              ) : null}
               {r.featured ? <AdminBadge tone="info">Mis en avant</AdminBadge> : null}
               <span className="admin-meta-small">Note : {r.rating}/5</span>
             </div>
+            {estSourceNonVerifiee(r.source) ? (
+              <p className="admin-alert admin-alert-warning mb-3">
+                Anti-spam non vérifié : aucun e-mail automatique n&apos;est parti vers cette
+                adresse. Pour l&apos;envoi d&apos;un robot, supprimez l&apos;avis plutôt que de le
+                refuser (un refus peut envoyer un e-mail à l&apos;adresse saisie).
+              </p>
+            ) : null}
             {r.title ? <h2 className="mb-2 text-lg font-semibold">{r.title}</h2> : null}
             <p className="whitespace-pre-wrap">{r.comment}</p>
             <dl className="admin-meta-small mt-4 grid grid-cols-2 gap-x-4 gap-y-1">

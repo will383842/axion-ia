@@ -17,11 +17,14 @@ export function ReviewSubmissionForm({ replie = false }: { replie?: boolean } = 
   const locale = useLocale();
   const [submitting, setSubmitting] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
-  const [done, setDone] = React.useState<{ lienGoogle: string | null } | null>(null);
+  const [done, setDone] = React.useState<{
+    lienGoogle: string | null;
+    photoEcartee: boolean;
+  } | null>(null);
   const {
-    token: turnstileToken,
     widget: turnstileWidget,
     reset: resetTurnstile,
+    attendreJeton,
   } = useTurnstileToken("review");
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -38,14 +41,19 @@ export function ReviewSubmissionForm({ replie = false }: { replie?: boolean } = 
       const fd = new FormData(form);
       fd.set("locale", locale);
       fd.set("consent", "true");
-      if (turnstileToken) fd.set("cf-turnstile-response", turnstileToken);
+      // Sans jeton après l'attente, l'envoi part quand même : le serveur le marque.
+      const jeton = await attendreJeton();
+      if (jeton) fd.set("cf-turnstile-response", jeton);
       const result = await submitReviewAction({ ok: false, error: "" }, fd);
       if (!result.ok) {
         resetTurnstile();
         setError(result.error || "Une erreur est survenue.");
         return;
       }
-      setDone({ lienGoogle: result.lienGoogle ?? null });
+      setDone({
+        lienGoogle: result.lienGoogle ?? null,
+        photoEcartee: result.photoEcartee ?? false,
+      });
     } catch {
       setError("Une erreur est survenue. Réessayez.");
     } finally {
@@ -66,6 +74,11 @@ export function ReviewSubmissionForm({ replie = false }: { replie?: boolean } = 
         <p className="text-fg text-lg">
           Votre avis est bien enregistré. Notre équipe le relit avant de le publier.
         </p>
+        {done.photoEcartee ? (
+          <p className="text-fg mt-3">
+            Votre photo n&apos;a pas été enregistrée. Envoyez-la à contact@axion-ia.com.
+          </p>
+        ) : null}
         <BoutonGoogleAvis lien={done.lienGoogle} />
       </div>
     );
