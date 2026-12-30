@@ -21,7 +21,7 @@ export const SURTITRE = "Baromètre 2027 · 5 minutes";
  */
 export const H1 = [
   { texte: "Cinq minutes pour" },
-  { texte: "dire ", accent: "où en est l’IA" },
+  { texte: "situer ", accent: "l’IA" },
   { texte: "dans votre entreprise" },
 ] as const;
 export const APPUI = "14 questions fermées, 2 questions ouvertes, réponses anonymes.";
