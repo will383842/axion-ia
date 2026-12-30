@@ -42,8 +42,8 @@ export const EPONE_COPY: VilleCopy = {
       en: "Implémentation IA à Épône : automatisation flux logistiques Seine, gestion stocks PME industrielle, agents conversationnels artisans, CRM augmenté commerçants, maintenance prédictive équipements.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Épône : sessions chez vous ou en visio. Dirigeants PME industrielles, artisans, commerçants et professions libérales de la vallée de Seine souhaitant maîtriser l'IA dans leur pratique quotidienne.",
-      en: "Coaching 1-to-1 à Épône : sessions chez vous ou en visio. Dirigeants PME industrielles, artisans, commerçants et professions libérales de la vallée de Seine souhaitant maîtriser l'IA dans leur pratique quotidienne.",
+      fr: "Coaching 1-to-1 à Épône : sessions dans vos locaux ou en visio. Dirigeants PME industrielles, artisans, commerçants et professions libérales de la vallée de Seine souhaitant maîtriser l'IA dans leur pratique quotidienne.",
+      en: "Coaching 1-to-1 à Épône : sessions dans vos locaux ou en visio. Dirigeants PME industrielles, artisans, commerçants et professions libérales de la vallée de Seine souhaitant maîtriser l'IA dans leur pratique quotidienne.",
     },
   },
   faqGeolocalisee: [

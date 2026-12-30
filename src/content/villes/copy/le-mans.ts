@@ -82,7 +82,7 @@ export const LE_MANS_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com au Mans cartographie ce qui peut être automatisé chez vous et chiffre le retour sur investissement à 12-24 mois. L'audit est réalisé sur devis pour les TPE sartoises, les PME de l'assurance, de la mobilité et des services du bassin manceau, les associations et les collectivités.",
+        hero: "L'audit IA Axion-IA.com au Mans cartographie ce qui peut être automatisé dans votre entreprise et chiffre le retour sur investissement à 12-24 mois. L'audit est réalisé sur devis pour les TPE sartoises, les PME de l'assurance, de la mobilité et des services du bassin manceau, les associations et les collectivités.",
         whyHere: [
           "Le Mans concentre deux écosystèmes B2B à fort potentiel IA : l'assurance (MMA/Covéa, courtiers, mutuelles) et l'industrie automobile/mobilité (Renault ACI, fournisseurs ACO, iD4CAR), deux secteurs dans lesquels la lecture de documents, la qualification de sinistres et la gestion de données industrielles sont des cas d'usage IA immédiats.",
           "Le tissu de PME de services (transports, logistique, conseil, distribution) représente le gros des 11 301 établissements actifs — un terrain où l'audit IA, établi sur devis, trouve des tâches concrètes à étudier.",

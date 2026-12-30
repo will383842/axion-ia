@@ -164,7 +164,7 @@ export const FICHE_SAINT_ETIENNE: FicheLocale = {
     tissu:
       "Saint-Étienne recense 5 284 établissements employeurs privés et 55 530 salariés (Urssaf, 31 décembre 2025). Le trio de tête est classique : activités scientifiques et techniques (1 123), commerce (1 073), puis part privée de l’administration, de l’enseignement, de la santé et de l’action sociale (565). Ce dernier bloc emploie 11 909 salariés, davantage que le commerce. Les autres services complètent le quatuor (564), et l’industrie reste visible avec 109 établissements agroalimentaires.",
     ecosysteme:
-      "La formation et la création se repèrent à trois adresses : l’Université Jean Monnet, Mines Saint-Étienne (école d’ingénieurs tournée vers l’industrie et la santé) et la Cité du design, lieu de création et de formation au design. Le pôle de compétitivité CIMES rassemble pour sa part la mécanique en Auvergne-Rhône-Alpes. Ces quatre noms sont des repères publics, jamais des partenaires.",
+      "La formation et la création se repèrent à trois adresses : l’Université Jean Monnet, Mines Saint-Étienne (école d’ingénieurs tournée vers l’industrie et la santé) et la Cité du design, lieu de création et de formation au design. Le pôle de compétitivité CIMES rassemble pour sa part la mécanique en Auvergne-Rhône-Alpes. Du dessin d’objets à la mécanique, ces repères parlent de fabrication et de conception ; chez un artisan ou un bureau d’études, cela se traduit souvent par des devis à préparer avec soin.",
     zone: "Saint-Étienne Métropole compte 53 communes et 408 391 habitants, d’Aboën à Andrézieux-Bouthéon, avec Caloire, Cellieu et Chagnon. Les équipes reçoivent la journée dans leurs propres murs, en ville comme sur un site excentré, car nous n’entretenons aucun bureau dans la Loire. Une entreprise installée hors du centre-ville réserve donc la même journée qu’un cabinet du centre.",
   },
   faqLocale: [
@@ -174,11 +174,11 @@ export const FICHE_SAINT_ETIENNE: FicheLocale = {
     },
     {
       q: "Venez-vous dans les communes autour de Saint-Étienne ?",
-      a: "Oui, dans les 53 communes de la métropole, d’Aboën à Andrézieux-Bouthéon ou à Chagnon. Il n’y a pas de bureau ligérien à rejoindre : nous venons chez vous. La date et l’adresse se calent lors d’un premier échange gratuit. Le programme est le même que dans toute autre ville française.",
+      a: "Oui, dans les 53 communes de la métropole, d’Aboën à Andrézieux-Bouthéon ou à Chagnon. Il n’y a pas de bureau ligérien à rejoindre : nous venons dans vos locaux. La date et l’adresse se calent lors d’un premier échange gratuit. Le programme est le même que dans toute autre ville française.",
     },
     {
       q: "Quels repères d’innovation existent à Saint-Étienne ?",
-      a: "La Cité du design, Mines Saint-Étienne, l’Université Jean Monnet et le pôle CIMES, consacré à la mécanique en Auvergne-Rhône-Alpes. Ils sont cités d’après leurs sites officiels, sans accord entre eux et nous. Pour savoir ce qu’ils proposent, suivez les liens datés placés en bas de page.",
+      a: "Plusieurs repères : la Cité du design, Mines Saint-Étienne, l’Université Jean Monnet et le pôle CIMES, consacré à la mécanique en Auvergne-Rhône-Alpes. Design, ingénierie, université et mécanique dessinent des profils variés ; pour savoir ce que propose chacun, adressez-vous directement à lui.",
     },
   ],
   identite: {

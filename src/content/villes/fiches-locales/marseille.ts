@@ -203,7 +203,7 @@ export const FICHE_MARSEILLE: FicheLocale = {
     tissu:
       "Au 31 décembre 2025, l’Urssaf recense sur les seize arrondissements de Marseille 26 897 établissements employeurs privés et 269 307 salariés. Le commerce est le plus nombreux (5 463 établissements) mais pas le plus gros employeur : la part privée de l’administration, de l’enseignement, de la santé et de l’action sociale emploie 58 543 personnes dans 3 100 établissements, les activités scientifiques et techniques 49 599, le commerce 36 399. L’hébergement-restauration compte 2 969 établissements et 20 878 salariés. S’y ajoutent 517 établissements agroalimentaires (4 591 salariés) et 886 d’information et de communication.",
     ecosysteme:
-      "Quatre institutions publiques situent Marseille. Aix-Marseille Université, répartie sur plusieurs campus. Le Pôle Mer Méditerranée, tourné vers les projets innovants du maritime et de l’économie bleue. Aktantis, ex-pôle SCS, réseau deeptech qui réunit micro-électronique, cybersécurité, objets connectés, IA et photonique. L’aéroport Marseille Provence, celui de la métropole. Aucune de ces structures n’est notre partenaire et aucune entreprise privée n’est citée : seuls comptent leurs sites officiels, relus avant publication, dont les adresses sont réunies en bas de page. Leur point commun avec la Journée IA se limite à la géographie : ce sont des repères de territoire, et c’est vous, avec vos propres dossiers, qui faites le contenu de la journée.",
+      "Quatre institutions publiques situent Marseille. Aix-Marseille Université, répartie sur plusieurs campus. Le Pôle Mer Méditerranée, tourné vers les projets innovants du maritime et de l’économie bleue. Aktantis, ex-pôle SCS, réseau deeptech qui réunit micro-électronique, cybersécurité, objets connectés, IA et photonique. L’aéroport Marseille Provence, celui de la métropole. Ce sont des repères de territoire : c’est vous, avec vos propres dossiers, qui faites le contenu de la journée. Mer, deeptech, université et aéroport : quatre visages d’une même ville, où un commerçant du centre comme une équipe de santé ont surtout des courriers, des plannings et des réponses à préparer.",
     zone: "La Métropole d’Aix-Marseille-Provence est vaste : 92 communes et 1 922 626 habitants, d’Aubagne à Salon-de-Provence, de La Ciotat à Vitrolles, de Martigues à Istres, de Cassis à Gardanne. Aucun bureau marseillais n’existe : la journée a lieu dans vos locaux, à l’adresse arrêtée lors d’un premier échange gratuit. L’audit occupe le matin (2 à 4 h), la formation l’après-midi (4 h, 15 personnes au plus).",
   },
   faqLocale: [
@@ -217,7 +217,7 @@ export const FICHE_MARSEILLE: FicheLocale = {
     },
     {
       q: "Les institutions marseillaises citées sont-elles vos partenaires ?",
-      a: "Non. Aix-Marseille Université, le Pôle Mer Méditerranée, Aktantis et l’aéroport Marseille Provence sont des repères publics, relus sur leurs sites officiels avant publication. Aucun accord ne nous lie à eux et nous ne citons aucune entreprise privée, pour qu’aucun nom ne passe pour une référence client. Les adresses web et les dates de consultation sont rassemblées en bas de page.",
+      a: "Non. Aix-Marseille Université, le Pôle Mer Méditerranée, Aktantis et l’aéroport Marseille Provence sont des repères publics du territoire. La Journée IA se construit à partir de vos propres dossiers, dans vos locaux, et ne dépend d’aucune de ces structures pour se tenir.",
     },
   ],
   identite: {

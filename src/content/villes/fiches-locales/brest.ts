@@ -125,13 +125,13 @@ export const FICHE_BREST: FicheLocale = {
     tissu:
       "Brest, c’est 3 759 employeurs du privé et 45 177 emplois salariés au dernier relevé de l’Urssaf, arrêté fin 2025. Le commerce passe en tête avec 798 établissements, suivi du pôle scientifique et technique (689), de l’hébergement-restauration (463) et des autres services (456). Le chiffre marquant se situe ailleurs : la santé, l’enseignement et l’administration côté privé n’alignent que 434 établissements, mais 8 977 salariés, soit plus que le commerce (6 371). L’information et la communication ajoute 126 établissements.",
     ecosysteme:
-      "Brest rassemble plusieurs repères publics d’enseignement et de recherche. L’Université de Bretagne Occidentale est implantée à Brest et dans d’autres villes bretonnes. IMT Atlantique, grande école d’ingénieurs tournée vers le numérique, l’énergie et l’environnement, annonce un campus brestois ; l’ENSTA en fait autant. Le Pôle Mer Bretagne Atlantique, consacré à la mer, programme des rencontres à Brest. Nous ne sommes liés à aucun d’eux : leurs sites officiels, à la date de consultation, fournissent seuls ces informations.",
-    zone: "Brest Métropole est la plus compacte de nos fiches : 8 communes seulement, pour 215 278 habitants. Elles s’appellent Bohars, Gouesnou, Guilers, Guipavas, Le Relecq-Kerhuon, Plougastel-Daoulas, Plouzané et Brest. Chaque Journée IA a lieu chez le client, sans que nous disposions d’un local en Bretagne. Un dirigeant de Plougastel-Daoulas suit ainsi le même programme que celui d’un cabinet du centre brestois, préparé avec lui au préalable.",
+      "Brest rassemble plusieurs repères publics d’enseignement et de recherche. L’Université de Bretagne Occidentale est implantée à Brest et dans d’autres villes bretonnes. IMT Atlantique, grande école d’ingénieurs tournée vers le numérique, l’énergie et l’environnement, annonce un campus brestois ; l’ENSTA en fait autant. Le Pôle Mer Bretagne Atlantique, consacré à la mer, programme des rencontres à Brest.",
+    zone: "Brest Métropole ne compte que 8 communes, pour 215 278 habitants. Elles s’appellent Bohars, Gouesnou, Guilers, Guipavas, Le Relecq-Kerhuon, Plougastel-Daoulas, Plouzané et Brest. Chaque Journée IA a lieu chez le client, sans que nous disposions d’un local en Bretagne. Un dirigeant de Plougastel-Daoulas suit ainsi le même programme que celui d’un cabinet du centre brestois, préparé avec lui au préalable.",
   },
   faqLocale: [
     {
-      q: "Quelles écoles brestoises sont repérées sur cette page ?",
-      a: "L’Université de Bretagne Occidentale, IMT Atlantique et l’ENSTA, trois établissements qui annoncent un campus à Brest, auxquels s’ajoute le Pôle Mer Bretagne Atlantique. Leurs sites officiels, à la date de consultation, servent de source. Nous ne sommes ni partenaires ni prescripteurs de ces institutions : les liens sont donnés pour vous laisser vérifier.",
+      q: "Quelles écoles brestoises peut-on repérer ?",
+      a: "Trois établissements qui annoncent un campus à Brest : l’Université de Bretagne Occidentale, IMT Atlantique et l’ENSTA. S’y ajoute le Pôle Mer Bretagne Atlantique, consacré à la mer. Pour leurs formations et leurs rencontres, consultez directement leurs sites ; la Journée IA, elle, porte sur les tâches de votre équipe.",
     },
     {
       q: "Venez-vous à Guipavas, Plouzané ou Plougastel-Daoulas ?",

@@ -157,7 +157,7 @@ export const FICHE_GRENOBLE: FicheLocale = {
     tissu:
       "Fin 2025, l’Urssaf recense à Grenoble 5 397 établissements employeurs privés et 65 458 salariés. Les services scientifiques, techniques et administratifs arrivent largement en tête (1 130 établissements, 19 844 salariés), devant le commerce (952 établissements, 6 863 salariés). Par les effectifs, l’administration, l’enseignement, la santé et l’action sociale, pour leur part privée, viennent ensuite avec 11 100 salariés. Le détail le plus net est industriel : 36 établissements d’équipements électriques, électroniques et informatiques emploient 5 388 salariés, soit plus que l’hébergement-restauration (4 148). L’information-communication ajoute 4 349 salariés dans 268 établissements. Peu d’adresses pour beaucoup d’équipes : la technologie pèse ici par ses effectifs.",
     ecosysteme:
-      "L’Université Grenoble Alpes réunit plusieurs composantes, écoles et instituts. Minalogic est le pôle de compétitivité de la transformation numérique en Auvergne-Rhône-Alpes. Inovallée, technopole pionnière, s’étend à Meylan et à Montbonnot-Saint-Martin, sur le territoire de la Métropole comme sur celui du Grésivaudan. Côté recherche, l’EMBL, l’ESRF et l’ILL composent un pôle européen, et la Métropole crée, aménage et gère les zones d’activités de son périmètre. Aucun lien de partenariat ne nous unit à ces structures : elles servent de repères, rien de plus.",
+      "Repères du territoire grenoblois : L’Université Grenoble Alpes réunit plusieurs composantes, écoles et instituts. Minalogic est le pôle de compétitivité de la transformation numérique en Auvergne-Rhône-Alpes. Inovallée, technopole pionnière, s’étend à Meylan et à Montbonnot-Saint-Martin, sur le territoire de la Métropole comme sur celui du Grésivaudan. Côté recherche, l’EMBL, l’ESRF et l’ILL composent un pôle européen, et la Métropole crée, aménage et gère les zones d’activités de son périmètre.",
     zone: "Grenoble est l’une des 49 communes de Grenoble-Alpes-Métropole (450 608 habitants). Échirolles, Fontaine et Meylan en font partie ; Meylan abrite avec Montbonnot-Saint-Martin la technopole Inovallée, à cheval sur la Métropole et le Grésivaudan. Une équipe de ce bassin est reçue à son adresse, d’où qu’elle vienne dans l’agglomération : Saint-Égrève, Seyssinet-Pariset, Vif ou Vizille comptent parmi les autres communes membres.",
   },
   faqLocale: [
@@ -171,7 +171,7 @@ export const FICHE_GRENOBLE: FicheLocale = {
     },
     {
       q: "Travaillez-vous avec Minalogic ou l’Université Grenoble Alpes ?",
-      a: "Non : aucun partenariat ne nous lie à ces organismes, que nous citons comme repères du territoire. Si votre entreprise gravite autour du numérique, de l’électronique ou de la recherche, l’audit part de vos tâches réelles, comme les notes de projet, le suivi de commandes ou la veille, et non d’un modèle préétabli pour la technologie.",
+      a: "Non, nous ne sommes partenaires d’aucun d’eux. Si votre entreprise gravite autour du numérique, de l’électronique ou de la recherche, l’audit part de vos tâches réelles, comme les notes de projet, le suivi de commandes ou la veille, et non d’un modèle préétabli pour la technologie.",
     },
   ],
   identite: {

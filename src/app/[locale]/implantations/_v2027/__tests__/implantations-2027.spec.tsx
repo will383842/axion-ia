@@ -558,7 +558,7 @@ describe("visuel du premier écran au téléphone (REFONTE-476)", () => {
 
   it("sous 900 px la feuille ne masque plus le visuel et le place avant le paragraphe", () => {
     expect(css).not.toMatch(/\.im-hero-v[^{}]*\{[^}]*display:\s*none/);
-    const telephone = css.slice(css.indexOf("@media (max-width: 899px)"));
+    const telephone = css.slice(css.indexOf("@media (max-width: 899.98px)"));
     const photo = /\.im-hero-v > \.im-photo \{[^}]*order: 1;[^}]*\}/.exec(telephone)![0];
     // REFONTE-478 : visuel carré montré entier, jamais rogné ; on limite sa largeur.
     expect(photo).toMatch(/aspect-ratio: 1;/);

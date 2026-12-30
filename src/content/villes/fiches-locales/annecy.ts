@@ -150,7 +150,7 @@ export const FICHE_ANNECY: FicheLocale = {
     tissu:
       "Annecy possède un tissu où deux familles se suivent de très près. L’Urssaf y inscrit, à la fin de l’année 2025, 1 195 établissements de commerce occupant 9 266 salariés, puis 1 098 établissements de services scientifiques et administratifs, pour 9 177 salariés. Tous secteurs réunis, le privé employeur annécien représente 5 343 établissements, où travaillent 50 913 personnes. L’hébergement et la restauration comptent pour leur part 559 établissements et 4 707 salariés, la santé, l’enseignement et l’action sociale privés 7 179 salariés. La construction apporte 470 employeurs ; l’information et la communication en comptent 177. Voilà un territoire à la fois marchand, tertiaire et tourné vers l’accueil, où le bâtiment garde sa place, sans qu’un seul bloc écrase les autres.",
     ecosysteme:
-      "L’Université Savoie Mont Blanc annonce trois campus pluridisciplinaires, à Annecy, Chambéry et Le Bourget-du-Lac. Son IUT d’Annecy affiche notamment l’informatique, les techniques de commercialisation, les mesures physiques, la gestion des entreprises ou encore les métiers de l’industrie et du sport outdoor. Polytech Annecy-Chambéry, école publique d’ingénieurs, dispose d’un site à Annecy-le-Vieux et d’un autre au Bourget-du-Lac. Aucun partenariat ne nous lie à ces établissements.",
+      "Trois repères pour le supérieur : L’Université Savoie Mont Blanc annonce trois campus pluridisciplinaires, à Annecy, Chambéry et Le Bourget-du-Lac. Son IUT d’Annecy affiche notamment l’informatique, les techniques de commercialisation, les mesures physiques, la gestion des entreprises ou encore les métiers de l’industrie et du sport outdoor. Polytech Annecy-Chambéry, école publique d’ingénieurs, dispose d’un site à Annecy-le-Vieux et d’un autre au Bourget-du-Lac.",
     zone: "Sur les 213 415 personnes que loge le Grand Annecy, à travers 34 communes, 132 117 vivent à Annecy même. Sevrier, Argonay, Epagny Metz-Tessy, Fillière ou Poisy en sont membres. Faute de bureau annécien, tout se déroule à votre adresse : on commence par observer vos habitudes de travail lors d’un audit de 2 à 4 h, puis 4 h de formation pour un groupe qui ne dépasse pas 15 personnes. En amont, notre premier échange gratuit et facultatif (en visio ou par téléphone) sert à vérifier que la démarche vous convient.",
   },
   faqLocale: [
@@ -160,11 +160,11 @@ export const FICHE_ANNECY: FicheLocale = {
     },
     {
       q: "Poisy, Sevrier ou Fillière sont-elles concernées par la journée ?",
-      a: "Elles le sont, comme chacune des 34 communes du Grand Annecy. Vous n’avez pas à vous rendre en ville : vous nous accueillez chez vous. Prévoyez simplement les personnes qui manipulent le plus de texte au quotidien, 15 au plus pour la formation. Le jour exact est choisi après le premier échange gratuit, quand les attentes sont devenues claires.",
+      a: "Elles le sont, comme chacune des 34 communes du Grand Annecy. Vous n’avez pas à vous rendre en ville : c’est dans votre entreprise que nous venons. Prévoyez simplement les personnes qui manipulent le plus de texte au quotidien, 15 au plus pour la formation. Le jour exact est choisi après le premier échange gratuit, quand les attentes sont devenues claires.",
     },
     {
       q: "Les bureaux d’études et cabinets sont-ils nombreux sur place ?",
-      a: "La catégorie baptisée « scientifique, technique et administrative », qui les inclut avec d’autres métiers, compte 1 098 établissements, pour un effectif de 9 177 salariés selon le relevé Urssaf de fin 2025. Le détail par profession n’est pas dans ce relevé et nous ne le devinons pas. Pour un cabinet, les pistes à examiner sont souvent la recherche dans les dossiers, les comptes rendus et les premiers jets de propositions.",
+      a: "La catégorie baptisée « scientifique, technique et administrative », qui les inclut avec d’autres métiers, compte 1 098 établissements, pour un effectif de 9 177 salariés selon le relevé Urssaf de fin 2025. Pour un cabinet, les pistes à examiner sont souvent la recherche dans les dossiers, les comptes rendus et les premiers jets de propositions.",
     },
   ],
   identite: {

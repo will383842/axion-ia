@@ -153,7 +153,7 @@ export const FICHE_SAINT_MARCELLIN: FicheLocale = {
     tissu:
       "L’Urssaf recense à Saint-Marcellin, fin 2025, 272 employeurs privés et 2 257 salariés. Le commerce arrive premier (66 établissements, 331 salariés), suivi des services scientifiques et administratifs (53 et 498). L’industrie pèse lourd pour une petite ville : 14 établissements des autres industries emploient 429 salariés, soit plus que les 66 commerces. L’information et la communication ne comptent que 6 établissements.",
     ecosysteme:
-      "Aucune institution du territoire n’est présentée ici : seuls les chiffres de l’Urssaf et la liste des communes de la communauté servent de repères publics.",
+      "Pour Saint-Marcellin, les repères publics retenus sont les chiffres de l’Urssaf et la liste des communes de la communauté. Ce sont donc les emplois et les communes du territoire qui le décrivent le mieux, là où travaillent artisans, commerçants et petites équipes.",
     zone: "Entre le Vercors et la vallée de l’Isère, Saint-Marcellin est l’une des 47 communes de Saint-Marcellin Vercors Isère Communauté (45 296 habitants), avec Vinay, Chatte, Saint-Lattier, Pont-en-Royans et Saint-Antoine-l’Abbaye. Dans vos locaux, la journée suit un premier échange gratuit, qui précède toute réservation.",
   },
   faqLocale: [

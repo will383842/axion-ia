@@ -303,7 +303,11 @@ export async function VilleCommunesProches(props: VilleCommunesProchesProps) {
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{
                   __html: buildItemListJsonLd({
-                    name: titreRegion,
+                    name: avecProches
+                      ? isFr
+                        ? `Toute la région ${nomRegion}`
+                        : `The whole ${nomRegion} region`
+                      : titreRegion,
                     items: [
                       {
                         url: `${SITE_URL}/${localePrefix}/implantations/${region.slug}`,

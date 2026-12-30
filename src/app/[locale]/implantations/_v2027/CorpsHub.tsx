@@ -100,7 +100,7 @@ export function CorpsHub2027() {
             <Titre
               niveau={2}
               id="journee-titre"
-              texte={{ avant: "Une journée, ", accent: "chez vous" }}
+              texte={{ avant: "Une journée ", accent: "dans vos locaux" }}
             />
             <ol className="imh-jour">
               {MOMENTS.map((m, i) => (

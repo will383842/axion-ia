@@ -183,7 +183,7 @@ export const MULHOUSE_COPY: VilleCopy = {
           },
           {
             q: "Quel ROI puis-je attendre d'un audit pour une PME industrielle mulhousienne ?",
-            a: "Rapports qualité automobile, suivi de production, appels d'offres, lecture de plans et de normes techniques : ces tâches pèsent différemment dans chaque usine. Le livrable identifie celles à automatiser chez vous, estime le gain de chacune et les range par priorité. Vous obtenez une réponse fondée sur vos ateliers.",
+            a: "Rapports qualité automobile, suivi de production, appels d'offres, lecture de plans et de normes techniques : ces tâches pèsent différemment dans chaque usine. Le livrable identifie celles à automatiser dans votre entreprise, estime le gain de chacune et les range par priorité. Vous obtenez une réponse fondée sur vos ateliers.",
           },
           {
             q: "Mes données industrielles ou transfrontalières restent-elles confidentielles ?",

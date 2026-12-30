@@ -141,9 +141,9 @@ export const FICHE_NANCY: FicheLocale = {
   ],
   prose: {
     tissu:
-      "Dans les relevés de l’Urssaf (31 décembre 2025), Nancy pèse 3 662 employeurs privés (établissements) et 37 233 salariés. Le commerce reste en tête (706 établissements), suivi des services scientifiques et administratifs (667). Particularité nancéienne : l’hébergement-restauration (546 établissements) devance les autres services (480), et la finance-assurance compte 265 établissements pour 2 807 salariés. L’information et la communication réunit 1 358 salariés répartis sur 138 établissements, tandis que les transports en emploient 3 470 dans seulement 59 : un rapport élevé, signe de grosses équipes. Ce relevé reste une photographie de fin d’année : nous n’en tirons aucune tendance et aucune promesse pour votre entreprise.",
+      "Dans les relevés de l’Urssaf (31 décembre 2025), Nancy pèse 3 662 employeurs privés (établissements) et 37 233 salariés. Le commerce reste en tête (706 établissements), suivi des services scientifiques et administratifs (667). Particularité nancéienne : l’hébergement-restauration (546 établissements) devance les autres services (480), et la finance-assurance compte 265 établissements pour 2 807 salariés. L’information et la communication réunit 1 358 salariés répartis sur 138 établissements, tandis que les transports en emploient 3 470 dans seulement 59 : un rapport élevé, signe de grosses équipes.",
     ecosysteme:
-      "Nancy est d’abord une ville d’enseignement supérieur : l’Université de Lorraine, Mines Nancy et Polytech Nancy, deux écoles d’ingénieurs, puis l’ENSAD, école nationale supérieure d’art et de design. Mines Nancy propose aussi des masters spécialisés, des masters et un doctorat. Ces quatre établissements sont de simples repères publics, relevés sur leurs pages officielles ; aucun contrat ne nous lie à eux, et nous ne mentionnons aucune entreprise privée ici, pour qu’on ne lise pas cette fiche comme une liste de clients. Les entreprises établies comme les jeunes structures ont leurs propres tâches administratives à alléger.",
+      "Nancy est d’abord une ville d’enseignement supérieur : l’Université de Lorraine, Mines Nancy et Polytech Nancy, deux écoles d’ingénieurs, puis l’ENSAD, école nationale supérieure d’art et de design. Mines Nancy propose aussi des masters spécialisés, des masters et un doctorat. Les entreprises établies comme les jeunes structures ont leurs propres tâches administratives à alléger. Art, ingénierie et université se côtoient à Nancy, mais une PME nancéienne a surtout des bons de commande, des courriels et des plannings à tenir à jour chaque semaine.",
     zone: "La Métropole du Grand Nancy réunit 20 communes et 257 066 habitants, dont 103 671 à Nancy. Laxou, Maxéville, Tomblaine et Vandœuvre-lès-Nancy en font partie. Sans local dans l’agglomération, nous travaillons chez le client : le matin, un audit de 2 à 4 h ; l’après-midi, une formation de 4 h pour 15 personnes au plus. C’est le premier échange gratuit, qui arrête l’adresse et la date. Les très petites structures sans service informatique sont les bienvenues autant que les PME plus étoffées.",
   },
   faqLocale: [
@@ -157,7 +157,7 @@ export const FICHE_NANCY: FicheLocale = {
     },
     {
       q: "Quels repères universitaires et artistiques publics existent autour de Nancy ?",
-      a: "L’Université de Lorraine, Mines Nancy, Polytech Nancy et l’ENSAD, école d’art et de design. Ce sont des repères institutionnels, pas des partenaires : aucune adhésion, aucune entreprise privée citée. Les liens vers les sites officiels figurent en bas de page, chacun daté du jour où nous l’avons consulté. Aucune statistique de cette page n’est tirée d’une autre source que l’Urssaf et geo.api.gouv.fr.",
+      a: "L’Université de Lorraine, Mines Nancy, Polytech Nancy et l’ENSAD, école d’art et de design. Ce sont des repères institutionnels de la métropole : université, écoles d’ingénieurs et école d’art couvrent des champs distincts. La Journée IA, elle, porte sur les tâches quotidiennes de votre entreprise, quel que soit son secteur.",
     },
   ],
   identite: {

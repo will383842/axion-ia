@@ -30,7 +30,7 @@ export const PARIS_COPY: VilleCopy = {
 
   servicesContext: {
     audit: {
-      fr: "Audit IA opérationnel à Paris : nous identifions ce qui peut être automatisé chez vous et chiffrons le ROI. Deux niveaux : audit ciblé (un service) ou audit stratégique (plusieurs services).",
+      fr: "Audit IA opérationnel à Paris : nous identifions ce qui peut être automatisé dans votre entreprise et chiffrons le ROI. Deux niveaux : audit ciblé (un service) ou audit stratégique (plusieurs services).",
       en: "Operational AI audit in Paris: we identify what can be automated at your company and quantify the ROI. Two levels: targeted audit (one department) or strategic audit (several departments).",
     },
     interventions: {
@@ -82,7 +82,7 @@ export const PARIS_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé chez vous et chiffre le retour sur investissement à 12-24 mois. L'audit IA est établi sur devis, pour les TPE et PME parisiennes comme pour les associations et les collectivités.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise et chiffre le retour sur investissement à 12-24 mois. L'audit IA est établi sur devis, pour les TPE et PME parisiennes comme pour les associations et les collectivités.",
         whyHere: [
           "Paris est notre premier pôle d'intervention : la majorité de nos audits y sont déclenchés.",
           "Tissu B2B parisien dense : cabinets d'expertise comptable, family offices, asset managers, conseil 8e/9e/16e, scale-ups Sentier-République, maisons de mode Marais.",
@@ -153,7 +153,7 @@ export const PARIS_COPY: VilleCopy = {
           },
           {
             q: "Quel ROI puis-je attendre d'un audit chez une PME parisienne ?",
-            a: "Nous ne donnons pas de chiffre avant d'avoir vu votre travail. Le livrable liste les tâches à automatiser chez vous (lecture de factures, comptes-rendus, qualification de leads, par exemple), le gain estimé pour chacune et l'ordre des priorités. Vous savez ainsi par quoi commencer, et pourquoi.",
+            a: "Nous ne donnons pas de chiffre avant d'avoir vu votre travail. Le livrable liste les tâches à automatiser dans votre entreprise (lecture de factures, comptes-rendus, qualification de leads, par exemple), le gain estimé pour chacune et l'ordre des priorités. Vous savez ainsi par quoi commencer, et pourquoi.",
           },
           {
             q: "Mes données restent-elles confidentielles pendant l'audit ?",
@@ -709,7 +709,7 @@ export const PARIS_COPY: VilleCopy = {
           },
           {
             q: "En quoi est-ce différent d'un audit IA ou d'une implémentation ?",
-            a: "L'audit IA cartographie ce qui peut être automatisé chez vous et produit un livrable PDF chiffré ROI. L'implémentation met des cas IA en production dans vos outils. Le 1-to-1 est différent : c'est vous qui montez en compétence personnellement, sur vos propres cas, pour devenir autonome. Les trois formats sont complémentaires, pas substituables.",
+            a: "L'audit IA cartographie ce qui peut être automatisé dans votre entreprise et produit un livrable PDF chiffré ROI. L'implémentation met des cas IA en production dans vos outils. Le 1-to-1 est différent : c'est vous qui montez en compétence personnellement, sur vos propres cas, pour devenir autonome. Les trois formats sont complémentaires, pas substituables.",
           },
         ],
         guarantees:

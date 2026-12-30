@@ -210,6 +210,18 @@
 .p27 .im-chiffres strong {
   font: 800 var(--fs-h3) / 1.1 var(--font-sans);
 }
+/* « En bref » : titre à gauche, texte à droite, comme les bandes de la fiche locale */
+@media (min-width: 1200px) {
+  .p27 .im-loc .im-bref-g {
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 7fr);
+    column-gap: clamp(32px, 3vw, 48px);
+    align-items: start;
+  }
+  .p27 .im-loc .im-bref-g > .p27-h {
+    margin-bottom: 0;
+  }
+}
 .p27 .im-bref p {
   max-width: 62ch;
   margin: 0 0 var(--s-2);
@@ -1014,7 +1026,7 @@
 }
 /* téléphone et tablette (REFONTE-476) : le visuel passe sous le titre, avant le paragraphe. L'ordre du HTML ne change
    pas : seul l'affichage déplace une image non focalisable ; le lien vers la galerie reste en dernier. */
-@media (max-width: 899px) {
+@media (max-width: 899.98px) {
   .p27 .im-loc .im-hero-l {
     display: flex;
     flex-direction: column;
@@ -1381,22 +1393,22 @@
   min-width: 0;
   margin: 0;
 }
-.p27 .im-loc #fiche-locale section[aria-labelledby="ville-ecosysteme"] ul > li,
-.p27 .im-loc #fiche-locale section[aria-labelledby="ville-accompagnements"] ul > li {
+.p27 .im-loc #fiche-locale section[aria-labelledby="ville-ecosysteme"] ul > li {
   padding: var(--s-1) var(--s-3) var(--s-2);
   border: 1px solid var(--color-sand-deep);
   border-radius: var(--radius-card);
   background: var(--color-paper);
 }
-.p27 .im-loc #fiche-locale section[aria-labelledby="ville-accompagnements"] ul > li a {
-  display: flex;
-}
+/* « Sources » repliées : même interligne entre toutes les lignes, y compris celles sur deux lignes */
 .p27 .im-loc #fiche-locale section[aria-labelledby="ville-sources"] ul {
-  gap: 0;
+  display: grid;
+  gap: var(--s-1);
+  margin-block: var(--s-2) 0;
+  padding: 0;
+  list-style: none;
 }
 @media (min-width: 640px) {
-  .p27 .im-loc #fiche-locale section[aria-labelledby="ville-ecosysteme"] ul,
-  .p27 .im-loc #fiche-locale section[aria-labelledby="ville-accompagnements"] ul {
+  .p27 .im-loc #fiche-locale section[aria-labelledby="ville-ecosysteme"] ul {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

@@ -162,18 +162,18 @@ export function titreVille(v: VilleLocale, homonyme = NOMS_HOMONYMES.has(v.nameF
   if (aPageDeReference(v.slug)) {
     return premierQuiTient(
       [
-        `Journée IA ${a} : gains chiffrés, chez vous${MARQUE}`,
+        `Journée IA ${a} : gains chiffrés, sur place${MARQUE}`,
         `Journée IA ${a} : gains chiffrés${MARQUE}`,
-        `Journée IA ${a}, chez vous${MARQUE}`,
+        `Journée IA ${a}, sur place${MARQUE}`,
       ],
       TITRE_MAX,
     );
   }
   return premierQuiTient(
     [
-      `Formation IA ${a} : gains chiffrés, chez vous${MARQUE}`,
+      `Formation IA ${a} : gains chiffrés, sur place${MARQUE}`,
       `Formation IA ${a} : gains chiffrés${MARQUE}`,
-      `Formation IA ${a}, chez vous${MARQUE}`,
+      `Formation IA ${a}, sur place${MARQUE}`,
       `Formation IA ${a}${MARQUE}`,
       `Journée IA ${a}${MARQUE}`,
       `Journée IA ${a}`,
@@ -232,9 +232,9 @@ export function titreRegion(r: RegionLocale): string {
   const en = enRegion(r);
   return premierQuiTient(
     [
-      `Formation IA ${en} : gains chiffrés, chez vous${MARQUE}`,
+      `Formation IA ${en} : gains chiffrés, sur place${MARQUE}`,
       `Formation IA ${en} : gains chiffrés${MARQUE}`,
-      `Formation IA ${en}, chez vous${MARQUE}`,
+      `Formation IA ${en}, sur place${MARQUE}`,
       `Formation IA ${en}${MARQUE}`,
       `Journée IA ${en}${MARQUE}`,
       `Journée IA ${en}`,
@@ -269,7 +269,7 @@ export function descriptionRegion(r: RegionLocale): string {
 }
 
 /** Title du hub `/fr/implantations`, tel que servi. */
-export const TITRE_HUB = `La Journée IA partout en France, chez vous${MARQUE}`;
+export const TITRE_HUB = `La Journée IA partout en France, sur place${MARQUE}`;
 
 /** Meta description du hub. */
 export function descriptionHub(): string {
@@ -396,7 +396,11 @@ export function enBrefVille(
 }
 
 /** La FAQ courte d'une ville : chaque réponse redit ce que la page affiche déjà. */
-export function faqVille(v: VilleLocale): ReadonlyArray<{ q: string; a: string }> {
+export function faqVille(
+  v: VilleLocale,
+  /** Vrai quand la page porte une fiche locale : la réponse dit alors les durées. */
+  avecDurees = false,
+): ReadonlyArray<{ q: string; a: string }> {
   const a = aVille(v.nameFr);
   const presence = estVilleDuSiege(v)
     ? `Notre siège est ${a}, et`
@@ -404,7 +408,7 @@ export function faqVille(v: VilleLocale): ReadonlyArray<{ q: string; a: string }
   return [
     {
       q: `La Journée IA peut-elle se tenir dans nos locaux ${a} ?`,
-      a: `Oui. Nous venons dans votre entreprise ${a}, comme partout en France. ${presence} la journée se déroule chez vous, avec vos équipes et vos dossiers, à la date fixée avec vous pendant l’échange gratuit et sans engagement.`,
+      a: `Oui. Nous venons dans votre entreprise ${a}, comme partout en France. ${presence} la journée se déroule sur place, avec vos équipes et vos dossiers, à la date fixée avec vous pendant l’échange gratuit et sans engagement.`,
     },
     {
       q: `Combien coûte la Journée IA ${a} ?`,
@@ -416,7 +420,7 @@ export function faqVille(v: VilleLocale): ReadonlyArray<{ q: string; a: string }
     },
     {
       q: "Comment se déroule la journée ?",
-      a: `Le matin, l’audit cartographie votre entreprise et repère vos plus gros gains, classés par priorité ; le rapport les chiffre en heures et en euros. L’après-midi, vos équipes sont formées sur leurs propres tâches, avec une attestation par participant.`,
+      a: `Le matin, l’audit${avecDurees ? " (2 à 4 h selon la structuration de l’entreprise)" : ""} cartographie votre entreprise et repère vos plus gros gains, classés par priorité ; le rapport les chiffre en heures et en euros. L’après-midi, vos équipes sont formées sur leurs propres tâches${avecDurees ? " (4 h, jusqu’à 15 personnes)" : ""}, avec une attestation par participant.`,
     },
     {
       q: "Quand recevons-nous le rapport ?",
@@ -436,7 +440,7 @@ export function paragrapheRegion(
     faits.communes > 0
       ? ` Elle se tient dans toutes les communes de la région : ${fmtHabitants(faits.communes)} communes de plus de 5 000 habitants, sur ${faits.departements} département${faits.departements > 1 ? "s" : ""}${dont}.`
       : "";
-  return `Nous menons la Journée IA ${en} comme partout en France : dans les locaux de votre entreprise, avec vos équipes et vos dossiers.${couverture} Nous n’avons pas de bureau dans chaque ville : nous venons chez vous, à la date fixée avec vous.`;
+  return `Nous menons la Journée IA ${en} comme partout en France : dans les locaux de votre entreprise, avec vos équipes et vos dossiers.${couverture} Nous n’avons pas de bureau dans chaque ville : nous venons sur place, à la date fixée avec vous.`;
 }
 
 /** FAQ régionale. */
