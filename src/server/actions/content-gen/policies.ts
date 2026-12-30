@@ -101,6 +101,8 @@ const ContentPoliciesSchema = z
     publicationSansRelectureAutorisee: z.boolean().optional(),
     // C44 lot 2 (R7) : publication automatique des articles du blog. Absent = éteinte.
     publicationAutoBlog: z.boolean().optional(),
+    // Titres 2027 de la nouvelle chaîne sans relecture : absent = éteint.
+    publicationAutoChaine: z.boolean().optional(),
     // « Articles par jour sous relecture » : absent = 3. N'agit que sous relecture obligatoire.
     articlesMaxJourSousRelecture: z
       .number()
@@ -409,6 +411,8 @@ export interface ContentPolicies {
   readonly publicationSansRelectureAutorisee?: boolean;
   /** C44 lot 2 (R7) : publication automatique du blog sans relecture ; absent = éteinte, seul `true` l'allume. */
   readonly publicationAutoBlog?: boolean;
+  /** Titres 2027 de la nouvelle chaîne, sans réserve, publiés sans relecture ; absent = éteint. */
+  readonly publicationAutoChaine?: boolean;
   /** Articles par jour tant que la relecture est obligatoire (1 à 60). Absent = 3. */
   readonly articlesMaxJourSousRelecture?: number;
 }

@@ -200,7 +200,9 @@ export default async function QualiopiRevueDirectionPage({ params }: PageProps) 
                         {r.annee}
                       </span>
                     </td>
-                    <td className={cellCls}>{r.dateRevue.toLocaleDateString("fr-FR")}</td>
+                    <td className={cellCls}>
+                      {r.dateRevue.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}
+                    </td>
                     <td className={cellCls}>
                       {participants > 0 ? (
                         <span>

@@ -53,7 +53,9 @@ const h = vi.hoisted(() => {
     $transaction: vi.fn(async (f: ((tx: unknown) => Promise<unknown>) | Promise<unknown>[]) => {
       // Forme « tableau » (écritures groupées) : elle ne prend pas le verrou simulé.
       if (Array.isArray(f)) return Promise.all(f);
-      const tour = file.then(() => f({ $executeRaw: vi.fn(async () => 1) }));
+      const tour = file.then(() =>
+        f({ $queryRaw: vi.fn(async () => []), $executeRaw: vi.fn(async () => 1) }),
+      );
       file = tour.catch(() => undefined);
       return tour;
     }),

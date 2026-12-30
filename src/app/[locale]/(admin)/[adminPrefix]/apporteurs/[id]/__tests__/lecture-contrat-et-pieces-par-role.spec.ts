@@ -32,7 +32,7 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     apporteurReseau: { findUnique: m.fiche },
     apporteurChangementIban: { count: async () => 0 },
-    activityLog: { create: m.log },
+    activityLog: { create: m.log, findMany: async () => [] },
   },
 }));
 vi.mock("@/features/apporteurs-reseau/donnees", () => ({ deposerPiece: m.deposer }));

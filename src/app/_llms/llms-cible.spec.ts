@@ -83,6 +83,7 @@ import {
   auFormatNorme,
   propreLlms,
 } from "@/app/_llms/faits-communs";
+import { entreeParSlug } from "@/features/pages-apporteurs/registre";
 import { PAGES_POUR } from "@/app/[locale]/pour/[public]/_v2027/contenu-2027";
 import {
   PAGES_PUBLICS_ET_SECTEURS,
@@ -172,6 +173,13 @@ const SECTIONS_LLMS = [
   "Actualités",
   "Optional",
 ] as const;
+
+/** Les pages du guide des apporteurs : route dynamique `devenir-commercial-ia/guide/[slug]`, liste fermée. */
+const estPageDuGuideApporteurs = (chemin: string) =>
+  Boolean(entreeParSlug(chemin.replace("/devenir-commercial-ia/guide/", ""))) &&
+  existsSync(
+    path.join(process.cwd(), "src/app/[locale]/devenir-commercial-ia/guide/[slug]/page.tsx"),
+  );
 
 const LIEN_NORME = /^- \[[^\]]+\]\(https:\/\/axion-ia\.com[^)\s]*\): \S/;
 
@@ -425,7 +433,8 @@ describe("4. Les faits attendus sont là, lus dans les constantes", () => {
   it("llms.txt dit les deux portes : la Journée IA est l'offre phare, pas un passage obligé", async () => {
     const debut = section(await lireLlms(), SECTIONS_LLMS[0]);
     expect(debut).toMatch(/^- \[Un échange\]\(https:\/\/axion-ia\.com\/fr\/appel\): /m);
-    expect(debut).toContain("savent déjà où elles perdent du temps");
+    expect(debut).toContain("qui veut savoir où elle peut gagner plus, et par quoi commencer");
+    expect(debut).toContain("savent déjà ce qu’elles veulent changer");
     expect(debut).toMatch(/pas un passage obligé/);
   }, 30_000);
 
@@ -504,7 +513,8 @@ const INTERDITS = new RegExp(
     "formation obligatoire",
     "\\bsuivi\\b",
     "\\bsupport\\b",
-    "accompagnement",
+    // Levé le 22/12 pour la seule formule du guide (§ 6.5), écrite au catalogue ; le reste est refusé.
+    "accompagnement(?! du dirigeant)",
     "cabinets? de conseil",
     "société de conseil",
     "témoignage",
@@ -539,12 +549,18 @@ describe("6. Mots et sujets interdits", () => {
       "en code source dont l'entreprise reste propriétaire",
       "France métropolitaine",
       "un suivi mensuel",
+      "un accompagnement mensuel",
       "frais de déplacement",
       "conforme à l'AI Act",
     ]) {
       expect(mot, mot).toMatch(INTERDITS);
     }
-    for (const mot of ["suivies de 4 h de formation", "formation suivie", "un gain financier"]) {
+    for (const mot of [
+      "suivies de 4 h de formation",
+      "formation suivie",
+      "un gain financier",
+      "accompagnement du dirigeant",
+    ]) {
       expect(mot, mot).not.toMatch(INTERDITS);
     }
   });
@@ -626,7 +642,8 @@ describe("8. Chaque lien mène à une page qui existe", () => {
     existsSync(path.join(process.cwd(), "src/app/[locale]", chemin, "page.tsx")) ||
     // Pages « L'IA pour… » : route dynamique `pour/[public]`, une page par entrée de `PAGES_POUR`.
     (PAGES_POUR.some((p) => chemin === `/pour/${p.slug}`) &&
-      existsSync(path.join(process.cwd(), "src/app/[locale]/pour/[public]/page.tsx")));
+      existsSync(path.join(process.cwd(), "src/app/[locale]/pour/[public]/page.tsx"))) ||
+    estPageDuGuideApporteurs(chemin);
 
   /** Les adresses hors `/fr` que les fichiers ont le droit de citer : liste fermée. */
   const HORS_FR = [
@@ -674,6 +691,8 @@ describe("8. Chaque lien mène à une page qui existe", () => {
     expect(routeFr("/journee-ia")).toBe(true);
     expect(routeFr("/equipe/williams")).toBe(true);
     expect(routeFr("/devenir-commercial-ia")).toBe(true);
+    expect(routeFr("/devenir-commercial-ia/guide/apporteur-d-affaires-definition")).toBe(true);
+    expect(routeFr("/devenir-commercial-ia/guide/page-inventee")).toBe(false);
     expect(routeFr("/passer-a-l-ia-pme")).toBe(false);
     expect(routeFr("/journee-ia/inexistante")).toBe(false);
   });
@@ -883,7 +902,7 @@ describe("11. Lot L14 (audit GEO V2) : année, gain, slogan, cinq offres", () =>
       );
       expect(horsGlossaire).not.toMatch(/coaching|sites? (?:web|internet) (?:IA|augment)/i);
       expect(corps).toContain(
-        "Journée IA, audit IA approfondi, formations IA, automatisations, mise en place.",
+        "Journée IA, audit IA approfondi, formations IA, automatisations, mise en place, accompagnement du dirigeant, sites et outils sur mesure.",
       );
     },
     30_000,
@@ -952,7 +971,9 @@ describe("11. R20 : format, liens et versions Markdown", () => {
           // Pages « L'IA pour… » : route dynamique, hors de `routing.pathnames`.
           const cle = PAGES_POUR.some((p) => fr === `/pour/${p.slug}`)
             ? "/pour/[public]"
-            : cleDeRoute(fr);
+            : estPageDuGuideApporteurs(fr)
+              ? "/devenir-commercial-ia/guide/[slug]"
+              : cleDeRoute(fr);
           expect(cle, `aucune route française pour ${a}`).toBeDefined();
           // Hors `pages.xml` mais listées par un plan dédié (`glossaire.xml`, `sitemap-videos.xml`).
           if (cle !== "/glossaire" && cle !== "/videos") {

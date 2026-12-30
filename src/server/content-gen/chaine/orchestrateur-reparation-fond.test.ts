@@ -402,20 +402,13 @@ describe("lien retiré : jamais de renvoi vers une page absente", () => {
 describe("phrase retirée : la suivante ne la reprend pas dans le vide", () => {
   const motifs = (r: ReturnType<typeof reparer>) => (r.ok ? r.retraits.map((x) => x.motif) : r);
 
-  it("reprises retirées de proche en proche", () => {
+  it("une seule reprise est retirée, sans effet en chaîne", () => {
     const r = reparer(
-      article(
-        `${HORS_DOSSIER} Ce chiffre reste élevé. <em>C’est</em> beaucoup. En d'autres termes, le tri pèse. Le reste demeure.`,
-      ),
+      article(`${HORS_DOSSIER} Ce chiffre reste élevé. <em>C’est</em> beaucoup. Le reste demeure.`),
     );
-    expect(motifs(r)).toEqual([
-      "chiffre_hors_dossier",
-      "reprise_sans_phrase",
-      "reprise_sans_phrase",
-      "reprise_sans_phrase",
-    ]);
-    expect(r.ok && r.article.bodyHtml).toContain("Le reste demeure.");
-    expect(r.ok && r.article.bodyHtml).not.toMatch(/Ce chiffre|beaucoup|le tri pèse/);
+    expect(motifs(r)).toEqual(["chiffre_hors_dossier", "reprise_sans_phrase"]);
+    expect(r.ok && r.article.bodyHtml).toContain("<em>C’est</em> beaucoup. Le reste demeure.");
+    expect(r.ok && r.article.bodyHtml).not.toContain("Ce chiffre");
   });
 
   it.each(["À l’inverse, rien ne change.", "C&apos;est beaucoup.", "Soit le même ordre."])(
@@ -463,22 +456,20 @@ describe("phrase retirée : la suivante ne la reprend pas dans le vide", () => {
     expect(motifs(reparer(a))).toEqual(["chiffre_hors_dossier"]);
   });
 
-  it("bloc qui deviendrait vide : abandon", () => {
+  it("la reprise viderait le bloc : seule la phrase fautive part", () => {
     const a = article("", {
       bodyHtml: `${corps("")}<p>${HORS_DOSSIER} Ce taux reste élevé.</p>`,
     });
-    expect(reparer(a)).toMatchObject({
-      ok: false,
-      raison: expect.stringContaining("deviendrait vide"),
-    });
+    const r = reparer(a);
+    expect(motifs(r)).toEqual(["chiffre_hors_dossier"]);
+    expect(r.ok && r.article.bodyHtml).toContain("<p>Ce taux reste élevé.</p>");
   });
 
-  it("reprise qui coupe une balise : abandon", () => {
-    const a = article(`${HORS_DOSSIER} <strong>Cela pèse. Et la suite</strong> reste là.`);
-    expect(reparer(a)).toMatchObject({
-      ok: false,
-      raison: expect.stringContaining("coupe une balise"),
-    });
+  it("la reprise coupe une balise : seule la phrase fautive part", () => {
+    const suite = "<strong>Cela pèse. Et la suite</strong> reste là.";
+    const r = reparer(article(`${HORS_DOSSIER} ${suite}`));
+    expect(motifs(r)).toEqual(["chiffre_hors_dossier"]);
+    expect(r.ok && r.article.bodyHtml).toContain(suite);
   });
 });
 

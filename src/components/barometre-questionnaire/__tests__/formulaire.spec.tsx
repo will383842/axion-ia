@@ -190,4 +190,31 @@ describe("FormulaireBarometre", () => {
     expect(JSON.stringify(envoi)).not.toContain(code.textContent!.replace(/\s/g, ""));
     expect(screen.getByRole("button", { name: FORMULAIRE.copier })).toBeTruthy();
   });
+
+  it("vérification anti-robot qui ne se charge pas : la réponse part quand même", async () => {
+    vi.stubEnv("NEXT_PUBLIC_TURNSTILE_SITE_KEY", "cle-de-site");
+    // Bloqueur : le script échoue à chaque tentative.
+    const ajout = document.head.appendChild.bind(document.head);
+    const espion = vi.spyOn(document.head, "appendChild").mockImplementation((n) => {
+      const r = ajout(n);
+      queueMicrotask(() => (n as HTMLScriptElement).onerror?.(new Event("error")));
+      return r;
+    });
+    const user = userEvent.setup();
+    render(<FormulaireBarometre q={props} />);
+    await choisir(user, "q1", "1 à 4");
+    await choisir(user, "q2", "Commerce (détail et gros)");
+    await user.selectOptions(screen.getByLabelText(/Dans quelle région/), "outre-mer");
+    await choisir(user, "q4", "Non, et je n'y pense pas");
+    await choisir(user, "q10", "Aucun frein");
+    await choisir(user, "q11", "Non");
+    await choisir(user, "q12", "Non");
+    await choisir(user, "q13", "Non");
+    await user.click(screen.getByLabelText(TEXTE_CONSENTEMENT));
+    await user.click(screen.getByRole("button", { name: FORMULAIRE.bouton }));
+    await waitFor(() => expect(envoyer).toHaveBeenCalledTimes(1), { timeout: 12_000 });
+    expect(envoyer.mock.calls[0]![0]).toMatchObject({ turnstileToken: "" });
+    expect(await screen.findByTestId("code-retrait")).toBeTruthy();
+    espion.mockRestore();
+  }, 20_000);
 });

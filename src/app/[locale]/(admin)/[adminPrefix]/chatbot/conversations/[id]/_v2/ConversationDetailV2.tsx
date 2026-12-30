@@ -6,7 +6,11 @@ import type { ConversationDetail } from "@/features/admin-chatbot/actions";
 import { libelleStatutConversation } from "@/features/admin-chatbot/statut-labels";
 
 function frDate(d: Date): string {
-  return new Date(d).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "medium" });
+  return new Date(d).toLocaleString("fr-FR", {
+    timeZone: "Europe/Paris",
+    dateStyle: "short",
+    timeStyle: "medium",
+  });
 }
 
 export function ConversationDetailV2({

@@ -250,8 +250,26 @@ async function entreprise(lettre: string) {
   const { id: traineeId } = await prisma.trainee.create({
     data: { nom: `Salarie-${lettre}`, prenom: "Alix", email: `${e.numero()}@exemple.invalid` },
   });
-  await prisma.enrollment.create({
+  const { id: inscriptionId } = await prisma.enrollment.create({
     data: { sessionId: intra, traineeId, financementType: "opco" },
+  });
+  // Convoqué, envoi arrivé : sans quoi aucune pièce qui le nomme ne s'affiche (ADR 0086).
+  await document(e.numero(), "convocation", {
+    sessionId: intra,
+    traineeId,
+    envoyeAt: new Date(),
+    createdAt: new Date("2027-01-05T08:00:00Z"),
+  });
+  await prisma.emailLog.create({
+    data: {
+      template: "qualiopi-convocation",
+      recipient: `${MARQUE}@exemple.invalid`,
+      entityType: "Enrollment",
+      entityId: inscriptionId,
+      status: "sent",
+      sentAt: new Date("2027-01-06T08:00:00Z"),
+      createdAt: new Date("2027-01-06T08:00:00Z"),
+    } as never,
   });
   const deSession = await facture("facture", { sessionId: intra });
   const avoir = await facture("avoir", { avoirDeId: deSession.id });
@@ -463,6 +481,7 @@ afterAll(async () => {
     await tx.clientContactAdresse.deleteMany({ where: { contact: dans } });
     await tx.clientContact.deleteMany({ where: dans });
     await tx.factureFormation.deleteMany({ where: dans });
+    await tx.emailLog.deleteMany({ where: { recipient: `${MARQUE}@exemple.invalid` } });
     await tx.enrollment.deleteMany({ where: { sessionId: { in: sessions } } });
     await tx.projetDevis.deleteMany({ where: dans });
     const documents = await tx.documentProjet.findMany({ where: dans, select: { id: true } });
@@ -608,7 +627,12 @@ describe("entreprise sans rien : les quatre pages réelles", () => {
     expect(pages).toHaveLength(9);
     const de = (nom: string) => pages.find((p) => p.nom === nom)!.html;
     expect(de("accueil")).toContain("Votre espace est prêt.");
-    expect(de("documents")).toContain("Aucun document à afficher pour l’instant.");
+    // Le Lecteur n'a aucune famille de pièces (ADR 0086, REFONTE-462) : l'écran le dit.
+    expect(de("documents")).toContain(
+      role === "lecteur"
+        ? "Votre rôle ne donne pas accès aux documents."
+        : "Aucun document à afficher pour l’instant.",
+    );
     for (const { nom, html: rendu } of pages) {
       expect(rendu, nom).toContain("Camille Vide");
       expect(rendu, nom).not.toMatch(TROU);

@@ -46,9 +46,9 @@ describe("une seule porte vers les pièces", () => {
     const lectures = [...c.matchAll(/documentGenere\.find\w+\(\{\s*where: ([^\n]+)/g)].map(
       (m) => m[1],
     );
-    expect(lectures).toHaveLength(3);
+    expect(lectures).toHaveLength(4);
     for (const l of lectures) expect(l).toMatch(/DOCUMENT_SERVABLE|\bdocuments\b/);
-    expect(c.match(/DOCUMENT_SERVABLE/g)).toHaveLength(3);
+    expect(c.match(/DOCUMENT_SERVABLE/g)).toHaveLength(4);
   });
 });
 

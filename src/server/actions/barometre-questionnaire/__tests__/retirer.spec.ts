@@ -37,7 +37,10 @@ describe("retirerReponsesQuestionnaire", () => {
     const r = await retirerReponsesQuestionnaire({ empreinte: HASH_OK, turnstileToken: "j" });
     expect(r.ok).toBe(true);
     expect(deleteMock).toHaveBeenCalledWith({
-      where: { codeRetraitHash: HASH_OK, campagne: "barometre-2027" },
+      where: {
+        codeRetraitHash: HASH_OK,
+        campagne: { in: ["barometre-2027", "barometre-2027-nv"] },
+      },
     });
   });
 

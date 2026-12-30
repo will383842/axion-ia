@@ -45,6 +45,7 @@ import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { gardePage } from "@/server/auth/garde-page";
 import { MOTIF_REFUS, peutEngager } from "@/server/auth/habilitations";
 import { prisma } from "@/lib/prisma";
+import { aFormeUuid } from "@/lib/is-uuid";
 import { inscriptionsActives } from "@/server/qualiopi/inscriptions/inscriptions-actives";
 import {
   dossierFige,
@@ -146,6 +147,9 @@ export default async function SessionFicheLayout({
   if (!acces.autorise) {
     return <AccesRefuse motif={acces.motif} retourHref={`/${locale}/${adminPrefix}`} />;
   }
+
+  // Adresse mal formée : « introuvable » avant toute lecture de la base.
+  if (!aFormeUuid(id)) notFound();
 
   const [session, verrou] = await Promise.all([
     prisma.trainingSession.findUnique({

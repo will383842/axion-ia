@@ -40,31 +40,36 @@ jobs:
       - name: Setup SSH
         env:
           HETZNER_SSH_KEY: ${{ secrets.HETZNER_SSH_KEY }}
+          CLE_HOTE: ${{ vars.CLE_HOTE_SSH }}
         run: |
           mkdir -p ~/.ssh
           echo "$HETZNER_SSH_KEY" > ~/.ssh/id_rsa
           chmod 600 ~/.ssh/id_rsa
-          ssh-keyscan -H -T 8 178.105.55.15 >> ~/.ssh/known_hosts 2>/dev/null
+          # Clé d'hôte du serveur connue d'avance (variable de dépôt).
+          [ -n "${CLE_HOTE:-}" ] || { echo "::error::variable CLE_HOTE_SSH absente."; exit 1; }
+          printf '%s\n' "$CLE_HOTE" > ~/.ssh/known_hosts
+          # Une clé refusée doit échouer ici, pas dans une étape tolérante.
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=10 root@178.105.55.15 'echo SSH_OK'
 
       - name: Disk state + Coolify containers list
         run: |
           set +e
           echo "──── Disk ────"
-          ssh -o BatchMode=yes root@178.105.55.15 'df -h /'
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 'df -h /'
           echo ""
           echo "──── Coolify containers ────"
-          ssh -o BatchMode=yes root@178.105.55.15 "docker ps --format '{{.Names}} {{.Status}} {{.Image}}' | grep -i coolify"
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 "docker ps --format '{{.Names}} {{.Status}} {{.Image}}' | grep -i coolify"
 
       - name: Restart Coolify container + dependencies
         run: |
           set +e
           echo "──── Restart coolify ────"
-          ssh -o BatchMode=yes root@178.105.55.15 'docker restart coolify' 2>&1
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 'docker restart coolify' 2>&1
           echo "Waiting 20s for Horizon workers to bootstrap..."
           sleep 20
           echo ""
           echo "──── Post-restart status ────"
-          ssh -o BatchMode=yes root@178.105.55.15 "docker ps --format '{{.Names}} {{.Status}}' | grep -i coolify"
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 "docker ps --format '{{.Names}} {{.Status}}' | grep -i coolify"
 
       - name: Verify Coolify API responsive
         env:

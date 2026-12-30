@@ -113,6 +113,7 @@ export function PageAutofacture({
 }: PageAutofactureProps): React.ReactElement {
   // Une pièce d'essai se reconnaît à son numéro (`-ESSAI-`, hors suite légale).
   const estEssai = docNumber.includes(SEGMENT_ESSAI);
+  const pied = lignesPied(identite);
   return (
     <Page size="A4" style={s.page}>
       {BandeauReduit({ libelle: reference })}
@@ -137,19 +138,23 @@ export function PageAutofacture({
         </View>
       ) : null}
       {children}
+      {/* Même disposition que le pied de la facture : seule la dernière ligne partage sa rangée. */}
       <View style={s.pied} fixed>
-        <View style={s.piedGauche}>
-          {lignesPied(identite).map((l, i) => (
-            <Text key={i} style={s.piedLigne}>
-              {l}
-            </Text>
-          ))}
+        {pied.slice(0, -1).map((l, i) => (
+          <Text key={i} style={s.piedLigne}>
+            {l}
+          </Text>
+        ))}
+        <View style={s.piedRangee}>
+          <View style={s.piedGauche}>
+            <Text style={s.piedLigne}>{pied.at(-1) ?? ""}</Text>
+          </View>
+          <Text
+            style={styles.piedPage}
+            render={({ pageNumber, totalPages }) => `Page ${pageNumber} / ${totalPages}`}
+            fixed
+          />
         </View>
-        <Text
-          style={styles.piedPage}
-          render={({ pageNumber, totalPages }) => `Page ${pageNumber} / ${totalPages}`}
-          fixed
-        />
       </View>
       {estEssai ? (
         <Text style={s.filigrane} fixed>

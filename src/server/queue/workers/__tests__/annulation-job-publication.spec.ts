@@ -53,6 +53,11 @@ const { MockDelayedError } = vi.hoisted(() => {
   }
   return { MockDelayedError: MockDelayedErrorInner };
 });
+// Question fermée au vérificateur avant une publication sans relecture : testée dans
+// `content-publish-worker-plan-365.spec.ts` ; ici « rien à signaler ».
+vi.mock("@/server/content-gen/quality/question-finale-io", () => ({
+  retenueParQuestionFinale: async () => null,
+}));
 
 vi.mock("bullmq", () => ({
   Worker: workerCtorMock,

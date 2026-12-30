@@ -60,7 +60,9 @@ function AlertCard({ alert }: { alert: Alert }) {
       </div>
       <p className="admin-meta-block">{alert.detail}</p>
       {alert.createdAt && (
-        <p className="admin-meta">{new Date(alert.createdAt).toLocaleString("fr-FR")}</p>
+        <p className="admin-meta">
+          {new Date(alert.createdAt).toLocaleString("fr-FR", { timeZone: "Europe/Paris" })}
+        </p>
       )}
     </>
   );
@@ -133,8 +135,8 @@ export function AlertsV2({
         <AdminCard>
           <h2 className="admin-h2">Aucune alerte active</h2>
           <p className="admin-meta-block">
-            Tout va bien. Les sources configurées ne remontent aucun problème dans la fenêtre
-            récente (24h Sentry, 7j Coolify, statut courant UptimeRobot).
+            Aucun problème dans les sources branchées, sur la fenêtre récente (24h Sentry, 7j
+            Coolify, statut courant UptimeRobot).
           </p>
         </AdminCard>
       ) : (

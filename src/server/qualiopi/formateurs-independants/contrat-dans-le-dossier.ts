@@ -43,6 +43,7 @@ import {
   siretDuContrat,
 } from "@/server/qualiopi/documents/signature/contrat-cadre-signature";
 import { signerDocument } from "@/server/qualiopi/documents/signature/document-signature-service";
+import { verrouillerPiece } from "@/server/qualiopi/documents/signature/garde-signature-piece";
 import { emettreLienSignature } from "@/server/qualiopi/documents/signature/emettre-lien-signature";
 import { apresSignature } from "@/server/qualiopi/documents/signature/apres-signature";
 import { refusSiMentionPerimee } from "@/server/qualiopi/documents/signature/mention-affichee";
@@ -212,15 +213,24 @@ async function contratDuDossier(
     }
     // Le SIRET du dossier a changé depuis la création : le contrat non signé est
     // ANNULÉ (jamais effacé), puis remplacé.
-    await prisma.documentGenere.updateMany({
-      where: {
-        id: existant.id,
-        annuleeAt: null,
-        statutSignature: { notIn: ["signee", "partielle"] },
-        signatures: { none: { revokedAt: null } },
-      },
-      data: { annuleeAt: maintenant, annuleeMotif: MOTIF_SIRET_CHANGE, annuleePar: "system" },
+    const annulation = await prisma.$transaction(async (tx) => {
+      // Verrou d'abord : une signature en cours est attendue, puis vue par l'écriture qui suit.
+      await verrouillerPiece(tx, existant.id);
+      return tx.documentGenere.updateMany({
+        where: {
+          id: existant.id,
+          annuleeAt: null,
+          statutSignature: { notIn: ["signee", "partielle"] },
+          signatures: { none: { revokedAt: null } },
+        },
+        data: { annuleeAt: maintenant, annuleeMotif: MOTIF_SIRET_CHANGE, annuleePar: "system" },
+      });
     });
+    if (annulation.count === 0) {
+      // Signé entre-temps : le contrat vivant est repris, jamais doublé.
+      const relu = await contratVivant(d.id, version);
+      if (relu) return { ok: true, documentId: relu.id, reluEnDirect: false };
+    }
   }
 
   // 🔴 Le registre est lu EN DIRECT, sur ce SIRET, avant toute création.

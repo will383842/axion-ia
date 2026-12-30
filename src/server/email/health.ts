@@ -69,15 +69,22 @@ import {
 } from "./outbox-en-cours";
 import { marquerAnnule } from "./email-log";
 import { BOUNCE_TYPE_LEVE } from "./domaine-d-envoi";
+import { CLE_DERNIER_REBOND, fermerRebondsDursRegles } from "./fermeture-alertes-rebonds";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { cibleIdAlerteDepuisEmpreinte } from "@/server/rgpd/constantes";
 import type { EmailManuelSignale, ReponseSignalee } from "./veille-reponses-en-cours";
 import { capturerException, capturerMessage } from "@/lib/observability/sentry-capture";
 import { clausesMotifDouteux, horsIssueDouteuse } from "./motif-issue-inconnue";
 import { masquerLienSignaturePayload } from "./masquer-lien-signature-payload";
-import { lireDernierAppelRecu, lireDernierAppelWebhook } from "./webhook-battement";
+import {
+  lireDernierAppelRecu,
+  lireDernierAppelWebhook,
+  lireDernierRefus,
+} from "./webhook-battement";
+import { redactEmail } from "@/lib/pii-redaction";
 import {
   creerOuActualiser,
+  creerOuDedup,
   resoudreAlertesParCode,
 } from "@/server/qualiopi/alertes/alertes-service";
 import { notify } from "@/server/notifications";
@@ -459,15 +466,22 @@ export async function verifierSanteEmails(maintenant: Date = new Date()): Promis
   // reste lisible quand Postgres est en panne — c'est-à-dire dans le chemin où
   // les trois compteurs ci-dessous ne veulent plus rien dire. Fail-soft de bout
   // en bout : la fonction rend `null` plutôt que de lever.
-  [resultat.dernierAppelWebhook, resultat.dernierAppelRecu] = await Promise.all([
+  const [authentifie, recu, refus] = await Promise.all([
     lireDernierAppelWebhook(),
     lireDernierAppelRecu(),
+    lireDernierRefus(),
   ]);
+  resultat.dernierAppelWebhook = authentifie;
+  resultat.dernierAppelRecu = recu;
 
   const depuis = new Date(maintenant.getTime() - FENETRE_ECHECS_H * 3600_000);
   const avant = new Date(maintenant.getTime() - AGE_BLOCAGE_MIN * 60_000);
   const depuisInconnues = new Date(maintenant.getTime() - FENETRE_ISSUE_INCONNUE_J * 24 * 3600_000);
   const depuisRebonds = new Date(maintenant.getTime() - FENETRE_REBONDS_H * 3600_000);
+
+  // Depuis quand l'absence de rejet prouve quelque chose : le dernier appel signé refusé (des
+  // rejets ont pu se perdre avant). `null` : jamais, faute d'appel authentifié connu.
+  const silenceDepuis = authentifie === null || refus === undefined ? null : new Date(refus ?? 0);
 
   let dernierSuccesDate: Date | null = null;
 
@@ -572,7 +586,7 @@ export async function verifierSanteEmails(maintenant: Date = new Date()): Promis
       `${resumeSerie(s, maintenant)} ` +
       `Aucun envoi n'a abouti depuis ${
         resultat.dernierSuccesAt
-          ? `le ${new Date(resultat.dernierSuccesAt).toLocaleString("fr-FR")}`
+          ? `le ${new Date(resultat.dernierSuccesAt).toLocaleString("fr-FR", { timeZone: "Europe/Paris" })}`
           : "toujours (aucun succès au journal)"
       }. ` +
       (s.motif ? `Motif rendu par le relais : « ${s.motif} ». ` : "") +
@@ -661,8 +675,12 @@ export async function verifierSanteEmails(maintenant: Date = new Date()): Promis
       `Un rebond dur répété sur un même domaine abîme la réputation d'envoi : le traiter.`;
     await leverAlerte("emails_rebonds", titre, message, resultat.rebondsRecents);
     resultat.alertesLevees.push("emails_rebonds");
-  } else if (resultat.rebondsRecents === 0) {
-    // La période du résumé est passée. Il se ferme si rien de ce qu'il annonçait ne reste sans suivi.
+  } else if (
+    resultat.rebondsRecents === 0 &&
+    silenceDepuis !== null &&
+    maintenant.getTime() - silenceDepuis.getTime() >= FENETRE_REBONDS_H * 3600_000
+  ) {
+    // La fenêtre du résumé est vide. Il se ferme ; un rebond dur sans alerte reçoit d'abord la sienne.
     try {
       if (
         (await rebondsResumesTousSuivis()) &&
@@ -673,6 +691,21 @@ export async function verifierSanteEmails(maintenant: Date = new Date()): Promis
     } catch (e) {
       console.error(
         "[email-sante] fermeture du résumé des rebonds impossible :",
+        e instanceof Error ? e.name : "inconnue",
+      );
+    }
+  }
+
+  // Les alertes « rebond définitif » se ferment sur preuve. Détection débranchée : aucune, un
+  // envoi « non rejeté » ne prouverait rien.
+  if (!resultat.detectionRebondsDebranchee) {
+    try {
+      if ((await fermerRebondsDursRegles(maintenant, silenceDepuis)) > 0) {
+        resultat.alertesResolues.push("email_rebond_dur");
+      }
+    } catch (e) {
+      console.error(
+        "[email-sante] fermeture des rebonds définitifs impossible :",
         e instanceof Error ? e.name : "inconnue",
       );
     }
@@ -879,6 +912,22 @@ export async function verifierSanteEmails(maintenant: Date = new Date()): Promis
       { incident: dernierCas },
     );
     resultat.alertesLevees.push("emails_abandonnes_issue_inconnue");
+  } else {
+    // Se ferme quand plus AUCUNE ligne n'est d'issue inconnue, quel que soit son âge : chacune a
+    // été confirmée partie ou non partie. La fenêtre de relance ne ferme rien à elle seule.
+    try {
+      if (
+        (await prisma.emailLog.count({ where: whereIssueInconnue(new Date(0)) })) === 0 &&
+        (await refermerAlertesRetablies("emails_abandonnes_issue_inconnue", maintenant))
+      ) {
+        resultat.alertesResolues.push("emails_abandonnes_issue_inconnue");
+      }
+    } catch (e) {
+      console.error(
+        "[email-sante] fermeture de l'issue inconnue impossible :",
+        e instanceof Error ? e.name : "inconnue",
+      );
+    }
   }
 
   if (resultat.bloquesEnFile > 0) {
@@ -1310,10 +1359,10 @@ async function interrompuesNonAnnoncees(): Promise<Annonce[]> {
 const PLAFOND_REBONDS_RELUS = 500;
 
 /**
- * Chaque rebond couvert par le résumé « rejetés sur 24 h » a-t-il son propre suivi ? Un rebond dur
- * porte une alerte par adresse (`email_rebond_dur`), ouverte ou résolue depuis ce rebond ; un blocage
- * levé a été traité.
- * Un rebond temporaire n'a pas d'alerte à lui : le résumé est alors le seul signal, il reste. Peut lever.
+ * Le résumé « rejetés sur 24 h » peut-il se fermer sans rien faire disparaître ? Un rebond
+ * temporaire ne le retient pas. Un rebond dur porte son alerte par adresse (`email_rebond_dur`),
+ * ouverte ou résolue depuis ce rebond ; à défaut, on la crée ici. Un blocage levé a été traité, une
+ * adresse effacée n'a plus de suite. Peut lever (le résumé reste alors).
  */
 async function rebondsResumesTousSuivis(): Promise<boolean> {
   const ouvertes = await prisma.alerteSysteme.findMany({
@@ -1326,19 +1375,22 @@ async function rebondsResumesTousSuivis(): Promise<boolean> {
     where: {
       status: EmailLogStatus.bounced,
       bouncedAt: { gte: new Date(debut - FENETRE_REBONDS_H * 3600_000) },
+      OR: [{ bounceType: null }, { bounceType: { notIn: ["soft", BOUNCE_TYPE_LEVE] } }],
     },
     select: { recipient: true, bounceType: true, bouncedAt: true },
     take: PLAFOND_REBONDS_RELUS,
   });
   if (rebonds.length >= PLAFOND_REBONDS_RELUS) return false;
-  /** Cible → date de son rebond dur le plus récent. */
-  const cibles = new Map<string, number>();
+  /** Cible → son rebond dur le plus récent. */
+  const cibles = new Map<string, { adresse: string; rebonditLe: number }>();
   for (const r of rebonds) {
-    if (r.bounceType === BOUNCE_TYPE_LEVE) continue;
-    const empreinte = r.bounceType === "hard" ? hashEmailForLookup(r.recipient) : null;
+    if (r.bounceType === "soft" || r.bounceType === BOUNCE_TYPE_LEVE) continue;
+    if (r.recipient.endsWith("@erased.local")) continue;
+    const empreinte = hashEmailForLookup(r.recipient);
     if (empreinte === null) return false;
     const cible = cibleIdAlerteDepuisEmpreinte(empreinte);
-    cibles.set(cible, Math.max(cibles.get(cible) ?? 0, r.bouncedAt?.getTime() ?? 0));
+    const rebonditLe = Math.max(cibles.get(cible)?.rebonditLe ?? 0, r.bouncedAt?.getTime() ?? 0);
+    cibles.set(cible, { adresse: r.recipient, rebonditLe });
   }
   if (cibles.size === 0) return true;
   const suivies = await prisma.alerteSysteme.findMany({
@@ -1346,11 +1398,37 @@ async function rebondsResumesTousSuivis(): Promise<boolean> {
     select: { cibleId: true, resolue: true, resolueAt: true },
   });
   // Une alerte résolue AVANT le rebond ne le suit pas : elle a traité un rebond précédent.
-  return [...cibles].every(([cible, rebonditLe]) =>
-    suivies.some(
+  for (const [cible, { adresse, rebonditLe }] of cibles) {
+    const suivi = suivies.some(
       (a) => a.cibleId === cible && (!a.resolue || (a.resolueAt?.getTime() ?? 0) >= rebonditLe),
-    ),
-  );
+    );
+    if (!suivi) await alerterAdresseEnRebond(adresse, cible, new Date(rebonditLe));
+  }
+  return true;
+}
+
+/**
+ * Donne à un rebond dur resté sans alerte sa propre alerte, regroupée par adresse : le résumé
+ * « sur 24 h » peut alors se fermer sans que rien ne disparaisse. Peut lever.
+ */
+async function alerterAdresseEnRebond(
+  adresse: string,
+  cibleId: string,
+  rebonditLe: Date,
+): Promise<void> {
+  await creerOuDedup({
+    code: "email_rebond_dur",
+    niveau: "important",
+    titre: "Un e-mail a définitivement rebondi",
+    message:
+      `L'adresse « ${redactEmail(adresse)} » a refusé définitivement un envoi ` +
+      `(dernier rebond le ${dateParis(rebonditLe)}). Tant que l'adresse n'est pas corrigée, ` +
+      `cette personne ne recevra ni convocation, ni attestation.`,
+    cibleType: "EmailLog",
+    cibleId,
+    // L'alerte est créée maintenant, le rejet est plus ancien : les preuves se datent de lui.
+    metadata: { [CLE_DERNIER_REBOND]: rebonditLe.toISOString() },
+  });
 }
 
 /**

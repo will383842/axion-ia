@@ -27,6 +27,7 @@
  * l'e-mail quoi que disent les règles.
  */
 
+import { dateFrPiece } from "@/lib/dates-pieces";
 import { ttcCents } from "@/server/qualiopi/financements/facture-vivante";
 import { prisma } from "@/lib/prisma";
 import { enqueueEmail } from "@/server/queue/queues";
@@ -36,7 +37,6 @@ import { cleSalutation } from "@/server/qualiopi/crm/salutation-payload";
 
 const eur = (cents: number): string =>
   new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(cents / 100);
-const dateFr = (d: Date): string => d.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" });
 
 export interface PreparerEnvoiFactureInput {
   factureId: string;
@@ -159,7 +159,13 @@ export async function preparerEnvoiFactureEmail(
       numero: facture.numero,
       montantLabel: `${eur(montantDu)} TTC`,
       ...(facture.echeanceAt !== null && !estAvoir
-        ? { dateEcheanceLabel: dateFr(facture.echeanceAt) }
+        ? {
+            // Même date que sur le PDF : l'émission choisit le fuseau.
+            dateEcheanceLabel: dateFrPiece(
+              facture.echeanceAt,
+              facture.emiseAt ?? facture.echeanceAt,
+            ),
+          }
         : {}),
       estAvoir,
       ...(input.messagePersonnalise !== undefined

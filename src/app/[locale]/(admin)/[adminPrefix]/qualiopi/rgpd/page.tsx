@@ -92,6 +92,7 @@ export default async function QualiopiRgpdPage({ params }: PageProps) {
 
   function fmtDate(d: Date): string {
     return d.toLocaleDateString("fr-FR", {
+      timeZone: "Europe/Paris",
       day: "2-digit",
       month: "2-digit",
       year: "numeric",

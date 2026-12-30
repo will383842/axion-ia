@@ -15,6 +15,7 @@ export function SiteExplorerStats({ stats }: Props) {
   const formatDate = (d: Date | null) =>
     d
       ? new Date(d).toLocaleDateString("fr-FR", {
+          timeZone: "Europe/Paris",
           day: "2-digit",
           month: "2-digit",
           year: "2-digit",

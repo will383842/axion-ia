@@ -14,6 +14,7 @@
  *  - ne publie jamais.
  */
 
+import { ajouterNotePhrasesSansPreuve } from "../../quality/phrases-sans-preuve-note-io";
 import { prisma } from "@/lib/prisma";
 import { decisionFactCheckClaude } from "../../fact-check/fact-check-claude";
 import { factCheckClaudeActif } from "../../fact-check/fact-check-claude-drapeau";
@@ -311,6 +312,12 @@ export const dependancesRelecture: DependancesRelecture = {
         update: {},
       }),
     ]);
+    // Simple note pour la personne qui relit (promesse, client nommé) : ne bloque rien, ne lève jamais.
+    await ajouterNotePhrasesSansPreuve(prisma, jobId, {
+      contentType: "blog_article",
+      output: fin.sortie,
+      inputPayload: null,
+    });
   },
   replierEnRelectureHumaine: (jobId, motif) => replierEnRelectureHumaine(jobId, motif),
   journaliser: async (jobId, message, detail) => {

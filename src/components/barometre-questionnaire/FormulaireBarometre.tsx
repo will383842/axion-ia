@@ -93,8 +93,7 @@ export function FormulaireBarometre({ q }: { q: QuestionsProp }) {
   const honeypot = React.useRef<HTMLInputElement>(null);
   const debut = React.useRef<number | null>(null);
   const titreConfirmation = React.useRef<HTMLHeadingElement>(null);
-  const { token, widget, blocked, reset } = useTurnstileToken("barometre-questionnaire");
-  const siteKey = process.env["NEXT_PUBLIC_TURNSTILE_SITE_KEY"];
+  const { widget, reset, attendreJeton } = useTurnstileToken("barometre-questionnaire");
 
   // q10 : ordre mélangé APRÈS le montage (le rendu serveur est stable) ; « Aucun frein » dernier.
   const [ordreQ10, setOrdreQ10] = React.useState<OptionProp[]>(() => [...q.options.q10]);
@@ -178,17 +177,10 @@ export function FormulaireBarometre({ q }: { q: QuestionsProp }) {
         setErreur(q.textes["dejaEnvoye"] ?? "");
         return;
       }
-      if (blocked) {
-        setErreur(q.textes["antiRobotBloque"] ?? "");
-        return;
-      }
-      const jeton = token || (siteKey ? "" : "sans-widget");
-      if (!jeton) {
-        setErreur(q.textes["antiRobotEnCours"] ?? "");
-        return;
-      }
       setStatut("envoi");
       try {
+        // Sans jeton (bloqueur, délai), l'envoi part quand même : le serveur le marque.
+        const jeton = (await attendreJeton()) ?? "";
         const codeBrut = genererCode();
         const codeRetraitHash = await empreinteDuCode(codeBrut);
         const reponses: Record<string, unknown> = {};
@@ -223,7 +215,7 @@ export function FormulaireBarometre({ q }: { q: QuestionsProp }) {
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [statut, coche, v, blocked, token, siteKey, reset, q.textes],
+    [statut, coche, v, attendreJeton, reset, q.textes],
   );
 
   const copier = React.useCallback(async () => {

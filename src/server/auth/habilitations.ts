@@ -189,7 +189,13 @@ export type ActeEngageant =
    */
   | "publier_challenge"
   /** A0-01 : retirer la photo d'un apporteur de la page publique (console). */
-  | "retirer_photo_apporteur";
+  | "retirer_photo_apporteur"
+  /**
+   * Effacer un apporteur à sa demande, ou retirer des numéros vérifiés trop anciens : sans retour possible.
+   *
+   * 🔴 RÈGLE DU DIRIGEANT : le rôle le plus élevé, `super_admin` SEUL.
+   */
+  | "effacer_apporteur";
 
 /**
  * Les rôles du produit, du plus au moins étendu.
@@ -375,6 +381,7 @@ export const HABILITATIONS: Readonly<Record<ActeEngageant, ReadonlyArray<RoleAdm
   publier_challenge: ["super_admin"],
   // A0-01 : retirer la photo d'un apporteur de la page publique. Réservé à la direction (matrice 21 § 3.2).
   retirer_photo_apporteur: ["super_admin", "admin"],
+  effacer_apporteur: ["super_admin"],
 };
 
 /**
@@ -438,6 +445,8 @@ export const MOTIF_REFUS: Readonly<Record<ActeEngageant, string>> = {
   publier_challenge:
     "Publier ou archiver un challenge fige son règlement et engage une prime : " +
     "acte réservé au rôle le plus élevé (super administrateur).",
+  effacer_apporteur:
+    "Effacer les données d'une personne ne peut pas être annulé : acte réservé au super administrateur.",
   retirer_photo_apporteur:
     "Retirer la photo d'un apporteur change sa page publique et ce que le réseau voit de lui : " +
     "acte réservé à la direction (administrateur).",

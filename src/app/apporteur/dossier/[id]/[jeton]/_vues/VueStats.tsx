@@ -164,7 +164,7 @@ export function VueStats({
   vue,
   periode,
 }: {
-  dossier: { id: string; prenom: string };
+  dossier: { id: string; prenom: string; signeParSocieteAt?: Date | null };
   contexte: ContexteEspace;
   vue: StatsEspaceVue;
   periode: PeriodeMois;
@@ -192,6 +192,7 @@ export function VueStats({
       id={dossier.id}
       {...(contexte.mode === "apporteur" ? { jeton: contexte.jeton } : {})}
       prenom={dossier.prenom}
+      signeLe={dossier.signeParSocieteAt}
       titre={TITRE}
       contexte={contexte}
     >

@@ -42,7 +42,7 @@ export const TEXTES = {
     elements: [
       "L’audit le matin : l’entreprise est passée en revue service par service, avec vous.",
       "La formation l’après-midi, pour votre équipe (jusqu’à 15 personnes), sur vos propres dossiers.",
-      "Vos 3 à 5 priorités, écrites dans le rapport détaillé.",
+      "Une vue d’ensemble, puis l’essentiel, dans le rapport détaillé.",
       RAPPORT_COMPLET,
     ],
   },

@@ -115,6 +115,12 @@ async function main(): Promise<void> {
       await tx.articleFeedback.deleteMany({
         where: { articleId: { in: allArticleIds } },
       });
+      // Questions tirées de ces articles : archivées avant, sinon (clé mise à vide) elles
+      // redeviendraient publiques. Pages de la FAQ : rattrapées par leur revalidation.
+      await tx.fAQ.updateMany({
+        where: { parentArticleId: { in: allArticleIds }, status: "published" },
+        data: { status: "archived" },
+      });
       const articleDel = await tx.article.deleteMany({
         where: { id: { in: allArticleIds } },
       });

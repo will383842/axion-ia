@@ -39,6 +39,7 @@ import { submitLeadApporteurAction } from "@/features/commercial-application/lea
 import { trackFunnel } from "@/lib/tracking";
 import { domaineEmailInexistant, memeDomaineEmail } from "@/lib/forms/domaine-email-inexistant";
 import { isStaleServerActionError } from "@/lib/forms/form-errors";
+import { useApresLeClic } from "@/lib/forms/apres-le-clic";
 import { lireCookieFbp } from "@/lib/analytics/meta-pixel";
 import { readAnalyticsConsent } from "@/components/analytics/CookieConsent";
 import { HoneypotField } from "@/components/forms/HoneypotField";
@@ -91,6 +92,7 @@ export function LeadApporteurForm() {
   const [erreurs, setErreurs] = React.useState<Erreurs>({});
   const [envoi, setEnvoi] = React.useState(false);
   const [erreurServeur, setErreurServeur] = React.useState<string | null>(null);
+  const apresLeClic = useApresLeClic();
   const formRef = React.useRef<HTMLFormElement>(null);
 
   /**
@@ -132,17 +134,21 @@ export function LeadApporteurForm() {
   const verifierDomaine = async (email: string) => {
     const inexistant = await domaineEmailInexistant(email);
     // Réponse tardive : le champ a changé de domaine entre-temps, l'avertissement serait périmé.
-    if (memeDomaineEmail(emailCourant.current, email)) setDomaineSuspect(inexistant);
+    apresLeClic(() => {
+      if (memeDomaineEmail(emailCourant.current, email)) setDomaineSuspect(inexistant);
+    });
   };
 
   const validerAuBlur = (cle: keyof Champs) => {
     const tous = valider(c);
-    setErreurs((e) => {
-      const n = { ...e };
-      if (tous[cle]) n[cle] = tous[cle];
-      else delete n[cle];
-      return n;
-    });
+    apresLeClic(() =>
+      setErreurs((e) => {
+        const n = { ...e };
+        if (tous[cle]) n[cle] = tous[cle];
+        else delete n[cle];
+        return n;
+      }),
+    );
   };
 
   const onSubmit = async (ev: React.FormEvent<HTMLFormElement>) => {

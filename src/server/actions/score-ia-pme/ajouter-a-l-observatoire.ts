@@ -41,6 +41,7 @@ import {
   QUESTIONNAIRE_VERSION,
   RATE_LIMIT_PREFIX,
   SOURCE_SCORE,
+  SOURCE_SCORE_NON_VERIFIEE,
 } from "@/lib/score-ia-pme/constantes";
 
 export type AjoutObservatoireState = { ok: true } | { ok: false; error: string };
@@ -83,7 +84,8 @@ const inputSchema = z
     consentVersion: z.literal(CONSENT_VERSION),
     // SHA-256 (hex) du code de retrait, calculé dans le navigateur.
     codeRetraitHash: z.string().regex(/^[0-9a-f]{64}$/),
-    turnstileToken: z.string().min(1).max(4096),
+    /** Facultatif : sans jeton vérifié, la réponse est enregistrée et marquée. */
+    turnstileToken: z.string().max(4096).optional(),
     // Anti-spam (non persistés)
     website: z.string().optional(),
     startedAt: z.number().optional(),
@@ -109,17 +111,31 @@ export async function ajouterALObservatoire(input: unknown): Promise<AjoutObserv
 
     // Limite de débit par EMPREINTE d'IP (jamais l'IP en clair dans la clé Redis).
     const ip = await getClientIp();
-    const rl = await checkRateLimit(`${RATE_LIMIT_PREFIX}:${hashIp(ip) ?? "inconnu"}`, {
-      limit: 5,
+    // Sans IP lisible, tout le monde partage le seau « inconnu » : sa limite est plus large
+    // (filet global, pas une limite par personne), comme au Baromètre.
+    const empreinte = hashIp(ip);
+    const connexion = empreinte ?? "inconnu";
+    const trop = { ok: false as const, error: "Trop de tentatives. Merci de réessayer plus tard." };
+
+    // Anti-martèlement, avant la vérification : large.
+    const essais = await checkRateLimit(`${RATE_LIMIT_PREFIX}:essai:${connexion}`, {
+      limit: empreinte ? 30 : 120,
       windowSec: 600,
     });
-    if (!rl.allowed)
-      return { ok: false, error: "Trop de tentatives. Merci de réessayer plus tard." };
+    if (!essais.allowed) return trop;
 
-    // Turnstile vérifié côté serveur (comme le formulaire existant).
-    if (!(await verifyTurnstile(data.turnstileToken, ip))) {
-      return { ok: false, error: "Vérification anti-robot refusée. Rien n'a été enregistré." };
-    }
+    // Turnstile, souple : une vraie personne n'est jamais bloquée. Sans vérification, la réponse
+    // est enregistrée, marquée et écartée des chiffres publiés.
+    const verifie = await verifyTurnstile(data.turnstileToken, ip).catch(() => false);
+
+    // Limite d'ENVOIS : plus large si vérifié, pour ne pas gêner les collègues.
+    const envois = await checkRateLimit(
+      verifie
+        ? `${RATE_LIMIT_PREFIX}:${connexion}`
+        : `${RATE_LIMIT_PREFIX}:non-verifie:${connexion}`,
+      { limit: empreinte ? (verifie ? 12 : 5) : 60, windowSec: 600 },
+    );
+    if (!envois.allowed) return trop;
 
     const jour = auJour(new Date());
     const rawAnswers = {
@@ -164,7 +180,7 @@ export async function ajouterALObservatoire(input: unknown): Promise<AjoutObserv
         rawAnswers,
         submittedAt: jour,
         createdAt: jour,
-        source: SOURCE_SCORE,
+        source: verifie ? SOURCE_SCORE : SOURCE_SCORE_NON_VERIFIEE,
         consentVersion: CONSENT_VERSION,
         codeRetraitHash: data.codeRetraitHash,
       },
