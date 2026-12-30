@@ -17,7 +17,7 @@ export const TEXTES_KIT = {
   tete: {
     titre: "Cinq documents, à votre nom",
     phrase:
-      "Remettez-les aux entreprises que vous rencontrez. Vous choisissez : rien n’est obligatoire.",
+      "Remettez-les aux entreprises que vous rencontrez. Rien ne vous est imposé : vous choisissez.",
     telecharger: "Tout télécharger",
     dossiersTitre: "Ce que contient le téléchargement",
     dossiers:
