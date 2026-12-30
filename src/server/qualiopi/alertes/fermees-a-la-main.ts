@@ -96,7 +96,8 @@ export async function noterCausesCessees(
     const actives = new Set(candidates.map((c) => cle(c.code, c.cibleId)));
     for (const f of fermees) {
       const meta = enObjet(f.metadata);
-      if (meta[CLE_CAUSE_CESSEE] === true || actives.has(cle(f.code, f.cibleId))) continue;
+      if (meta[CLE_MOTIF] !== MOTIF_A_LA_MAIN || meta[CLE_CAUSE_CESSEE] === true) continue;
+      if (actives.has(cle(f.code, f.cibleId))) continue;
       await prisma.alerteSysteme.update({
         where: { id: f.id },
         data: { metadata: { ...meta, [CLE_CAUSE_CESSEE]: true } as never },
