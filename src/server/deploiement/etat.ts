@@ -118,7 +118,7 @@ function chaine(valeur: unknown): string | null {
  * rabattre dessus évite d'exiger un geste de plus pour une lecture — mais le
  * jeton de lecture reste le bon, et il gagne quand il est là.
  */
-function jetonDeLecture(): { readonly valeur: string; readonly nom: string } | null {
+export function jetonDeLecture(): { readonly valeur: string; readonly nom: string } | null {
   const dedie = process.env["GITHUB_READ_TOKEN"];
   if (dedie !== undefined && dedie.length > 0) return { valeur: dedie, nom: "GITHUB_READ_TOKEN" };
   const repli = process.env["GH_DISPATCH_TOKEN"];

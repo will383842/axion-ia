@@ -2,19 +2,21 @@
 //
 // Agrège dans une seule vue les alertes provenant de :
 //  - UptimeRobot (monitors DOWN ou en degraded)
-//  - Coolify (deployments en failed récents)
+//  - Mises en ligne ratées (passages GitHub du workflow) et historique Coolify du
+//    site, une alerte par panne (`server/deploiement/pannes.ts`)
 //  - Sentry (issues unresolved récents — si SENTRY_READ_TOKEN ou SENTRY_AUTH_TOKEN configuré)
 //
 // Évite à Will d'avoir à checker chaque outil séparément. Email Sentry
 // reste actif pour notif push, cette page = vue agrégée pull.
 //
 // Toutes les requêtes externes sont best-effort, parallèles, server-only
-// (5s timeout chacune). Aucune valeur sensible n'est rendue côté client.
+// (5s timeout par appel). Aucune valeur sensible n'est rendue côté client.
 //
 // Auth requise : redirect login si pas de session admin. Force-dynamic.
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 import { getBackupAlerts } from "@/server/backups/queries";
+import { lireAlertesCoolify, lireAlertesMisesEnLigne } from "@/server/deploiement/pannes";
 import { AlertsV2 } from "./_v2/AlertsV2";
 
 export const dynamic = "force-dynamic";
@@ -24,7 +26,7 @@ interface PageProps {
 }
 
 interface Alert {
-  source: "sentry" | "uptimerobot" | "coolify" | "backups";
+  source: "sentry" | "uptimerobot" | "coolify" | "miseenligne" | "backups";
   severity: "critical" | "warning" | "info";
   title: string;
   detail: string;
@@ -97,54 +99,18 @@ function statusLabelUptimeRobot(status: number): string {
   }
 }
 
-async function fetchCoolifyAlerts(): Promise<{
+async function fetchCoolifyAlerts(commitsDejaSignales: readonly string[]): Promise<{
   alerts: Alert[];
   configured: boolean;
   err: string | null;
 }> {
   const url = process.env["COOLIFY_URL"];
-  const token = process.env["COOLIFY_API_TOKEN"];
+  const jeton = process.env["COOLIFY_API_TOKEN"];
   const appUuid = process.env["COOLIFY_APP_UUID"];
-  if (!url || !token || !appUuid)
+  if (!url || !jeton || !appUuid)
     return { alerts: [], configured: false, err: "env vars manquantes" };
-  try {
-    const res = await fetch(`${url}/api/v1/deployments`, {
-      headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
-      signal: AbortSignal.timeout(5000),
-      cache: "no-store",
-    });
-    if (!res.ok) return { alerts: [], configured: true, err: `HTTP ${res.status}` };
-    const data = (await res.json()) as
-      | Array<{ status: string; commit?: string; created_at: string; deployment_uuid?: string }>
-      | {
-          data?: Array<{
-            status: string;
-            commit?: string;
-            created_at: string;
-            deployment_uuid?: string;
-          }>;
-        };
-    const items = Array.isArray(data) ? data : (data.data ?? []);
-    // Keep only failed/cancelled-by-user deployments from the last 7 days.
-    const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
-    const failed = items.filter((d) => {
-      if (!["failed", "cancelled-by-user"].includes(d.status)) return false;
-      return new Date(d.created_at).getTime() >= sevenDaysAgo;
-    });
-    const alerts: Alert[] = failed.slice(0, 5).map((d) => ({
-      source: "coolify",
-      severity: d.status === "failed" ? "critical" : "info",
-      // Le statut sortait brut : « Déploiement failed », « Déploiement
-      // cancelled-by-user ».
-      title: d.status === "failed" ? "Déploiement en échec" : "Déploiement annulé",
-      detail: `commit ${(d.commit ?? "?").slice(0, 8)} · ${new Date(d.created_at).toLocaleString("fr-FR", { timeZone: "Europe/Paris" })}`,
-      url: d.deployment_uuid ? `${url}/deployment/${d.deployment_uuid}` : url,
-      createdAt: d.created_at,
-    }));
-    return { alerts, configured: true, err: null };
-  } catch (e) {
-    return { alerts: [], configured: true, err: e instanceof Error ? e.message : "unknown" };
-  }
+  const { alerts, err } = await lireAlertesCoolify({ url, jeton, appUuid }, commitsDejaSignales);
+  return { alerts: alerts.map((a) => ({ ...a, source: "coolify" })), configured: true, err };
 }
 
 async function fetchSentryAlerts(): Promise<{
@@ -216,9 +182,12 @@ export default async function AdminAlertsPage({ params }: PageProps) {
     redirect(`/fr/${adminPrefix}/login`);
   }
 
-  const [uptime, coolify, sentry, backups] = await Promise.all([
+  // Coolify attend GitHub pour ne pas répéter une panne déjà signalée.
+  const lectureGitHub = lireAlertesMisesEnLigne();
+  const [uptime, misesEnLigne, coolify, sentry, backups] = await Promise.all([
     fetchUptimeRobotAlerts(),
-    fetchCoolifyAlerts(),
+    lectureGitHub,
+    lectureGitHub.then((g) => fetchCoolifyAlerts(g.commits)),
     fetchSentryAlerts(),
     getBackupAlerts(adminPrefix).then(
       (alerts) => ({ alerts: alerts as Alert[], err: null as string | null }),
@@ -226,17 +195,21 @@ export default async function AdminAlertsPage({ params }: PageProps) {
     ),
   ]);
 
-  const allAlerts = [...uptime.alerts, ...coolify.alerts, ...sentry.alerts, ...backups.alerts].sort(
-    (a, b) => {
-      // critical > warning > info, then by date desc
-      const sevOrder: Record<Alert["severity"], number> = { critical: 0, warning: 1, info: 2 };
-      if (sevOrder[a.severity] !== sevOrder[b.severity])
-        return sevOrder[a.severity] - sevOrder[b.severity];
-      if (!a.createdAt) return 1;
-      if (!b.createdAt) return -1;
-      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-    },
-  );
+  const allAlerts: Alert[] = [
+    ...uptime.alerts,
+    ...misesEnLigne.alerts.map((a): Alert => ({ ...a, source: "miseenligne" })),
+    ...coolify.alerts,
+    ...sentry.alerts,
+    ...backups.alerts,
+  ].sort((a, b) => {
+    // critical > warning > info, then by date desc
+    const sevOrder: Record<Alert["severity"], number> = { critical: 0, warning: 1, info: 2 };
+    if (sevOrder[a.severity] !== sevOrder[b.severity])
+      return sevOrder[a.severity] - sevOrder[b.severity];
+    if (!a.createdAt) return 1;
+    if (!b.createdAt) return -1;
+    return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+  });
 
   const counts = {
     critical: allAlerts.filter((a) => a.severity === "critical").length,
@@ -253,6 +226,7 @@ export default async function AdminAlertsPage({ params }: PageProps) {
   // Branchée mais en erreur : son silence ne vaut pas « aucun problème ».
   const sansReponse = [
     { nom: "UptimeRobot", source: uptime },
+    { nom: "Mises en ligne (GitHub)", source: { ...misesEnLigne, configured: true } },
     { nom: "Coolify", source: coolify },
     { nom: "Sentry", source: sentry },
     { nom: "Sauvegardes", source: { ...backups, configured: true } },
@@ -267,6 +241,7 @@ export default async function AdminAlertsPage({ params }: PageProps) {
       counts={counts}
       unconfigured={unconfiguredV2}
       sansReponse={sansReponse}
+      limite={misesEnLigne.limite}
     />
   );
 }
