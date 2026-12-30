@@ -24,6 +24,8 @@ export interface BarometerAdminStats {
   readonly totalResponses: number;
   readonly seededResponses: number;
   readonly realResponses: number;
+  /** Réponses sans vérification anti-robot, écartées des chiffres et de l'analyse. */
+  readonly nonVerifiedResponses: number;
   readonly lastComputedAt: string | null;
   readonly snapshot: BarometerSnapshotPayload | null;
   /** Couverture des breakdowns par segment (nombre de segments publiés par dimension). */
@@ -56,6 +58,7 @@ export async function getBarometerStats(): Promise<BarometerAdminStats> {
       totalResponses: total,
       seededResponses: seeded,
       realResponses: total - seeded - nonVerifiees,
+      nonVerifiedResponses: nonVerifiees,
       lastComputedAt: snapshotRow?.computedAt.toISOString() ?? null,
       snapshot,
       segmentCounts: {
@@ -78,6 +81,7 @@ export async function getBarometerStats(): Promise<BarometerAdminStats> {
       totalResponses: 0,
       seededResponses: 0,
       realResponses: 0,
+      nonVerifiedResponses: 0,
       lastComputedAt: null,
       snapshot: null,
       segmentCounts: { companySize: 0, sector: 0, region: 0 },

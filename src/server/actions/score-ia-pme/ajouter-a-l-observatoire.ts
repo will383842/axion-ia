@@ -111,16 +111,28 @@ export async function ajouterALObservatoire(input: unknown): Promise<AjoutObserv
 
     // Limite de débit par EMPREINTE d'IP (jamais l'IP en clair dans la clé Redis).
     const ip = await getClientIp();
-    const rl = await checkRateLimit(`${RATE_LIMIT_PREFIX}:${hashIp(ip) ?? "inconnu"}`, {
-      limit: 5,
+    const connexion = hashIp(ip) ?? "inconnu";
+    const trop = { ok: false as const, error: "Trop de tentatives. Merci de réessayer plus tard." };
+
+    // Anti-martèlement, avant la vérification : large.
+    const essais = await checkRateLimit(`${RATE_LIMIT_PREFIX}:essai:${connexion}`, {
+      limit: 30,
       windowSec: 600,
     });
-    if (!rl.allowed)
-      return { ok: false, error: "Trop de tentatives. Merci de réessayer plus tard." };
+    if (!essais.allowed) return trop;
 
     // Turnstile, souple : une vraie personne n'est jamais bloquée. Sans vérification, la réponse
     // est enregistrée, marquée et écartée des chiffres publiés.
     const verifie = await verifyTurnstile(data.turnstileToken, ip).catch(() => false);
+
+    // Limite d'ENVOIS : plus large si vérifié, pour ne pas gêner les collègues.
+    const envois = await checkRateLimit(
+      verifie
+        ? `${RATE_LIMIT_PREFIX}:${connexion}`
+        : `${RATE_LIMIT_PREFIX}:non-verifie:${connexion}`,
+      { limit: verifie ? 12 : 5, windowSec: 600 },
+    );
+    if (!envois.allowed) return trop;
 
     const jour = auJour(new Date());
     const rawAnswers = {

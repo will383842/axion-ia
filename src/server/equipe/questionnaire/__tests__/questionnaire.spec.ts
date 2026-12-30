@@ -551,6 +551,7 @@ describe("soumettreQuestionnaire", () => {
     const cles = m.rate.mock.calls.map((c) => c[0] as string);
     expect(cles).toHaveLength(1);
     expect(cles[0]).toMatch(/^equipe-questionnaire:essai:/);
+    expect(m.rate.mock.calls[0]![1]).toEqual({ limit: 30, windowSec: 3600 });
   });
   it("limite de débit dépassée : rien d'écrit", async () => {
     m.rate.mockResolvedValue({ allowed: false, count: 6, remaining: 0, resetAt: 0, panne: false });

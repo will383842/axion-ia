@@ -151,6 +151,13 @@ describe("avis spontané sans vérification anti-spam", () => {
     expect(appel?.[1]).toEqual({ limit: 12, windowSec: 600 });
   });
 
+  it("vérifié : la limite porte sur l'adresse exacte, pas sur le réseau", async () => {
+    m.turnstile.mockResolvedValue(true);
+    m.ip.mockResolvedValue("2001:db8:1:2::1");
+    await submitReviewAction(vide, formulaire());
+    expect(cles()).toContain("review-submit:2001:db8:1:2::1");
+  });
+
   it("deux adresses IPv6 du même réseau partagent le compteur", async () => {
     m.ip.mockResolvedValue("2001:db8:1:2::1");
     await submitReviewAction(vide, formulaire());
