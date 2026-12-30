@@ -41,6 +41,7 @@ import { lireFrise, lireEntretiens } from "@/features/admin-job-applications/tim
 import { lireAccuseReception } from "@/features/admin-job-applications/accuse-reception";
 import { Entretiens } from "./Entretiens";
 import { DeposerCv } from "./DeposerCv";
+import { PhotoApercu } from "./PhotoApercu";
 import { ProposerReseauApporteurs } from "./ProposerReseauApporteurs";
 import { CreerFicheFormateur } from "./CreerFicheFormateur";
 import { InvitationFormateur } from "./InvitationFormateur";
@@ -321,7 +322,7 @@ export default async function ApplicationDetailPage({ params }: PageProps) {
       </div>
 
       <AdminCard>
-        <dl className="grid grid-cols-[10rem_1fr] gap-y-2 text-sm">
+        <dl className="grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)] gap-y-2 text-sm [&>dd]:[overflow-wrap:anywhere]">
           <dt className="font-medium">Email</dt>
           <dd>{a.email}</dd>
           <dt className="font-medium">Téléphone</dt>
@@ -693,20 +694,10 @@ function PhotoCandidat({
   if (mimeType && TYPES_AFFICHABLES.has(mimeType)) {
     return (
       <>
-        {/* Pas de <Link> : préchargé, il lancerait la route (contrôle, journal d'accès) sans clic. */}
-        <a href={href} className="inline-block">
-          {/* `next/image` est écarté : la route est authentifiée et hors
-            web-root, l'optimiseur ne peut pas la lire. Dimensions fixées pour
-            ne provoquer aucun décalage de mise en page au chargement. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={href}
-            alt={`Photo de candidature${nomOriginal ? ` (${nomOriginal})` : ""}`}
-            width={96}
-            height={96}
-            className="h-24 w-24 rounded-[var(--radius-admin-sm)] object-cover"
-          />
-        </a>
+        <PhotoApercu
+          href={href}
+          alt={`Photo de candidature${nomOriginal ? ` (${nomOriginal})` : ""}`}
+        />
         <p className="admin-meta-small">
           <a href={href} target="_blank" rel="noreferrer" className="admin-link">
             Ouvrir la photo
