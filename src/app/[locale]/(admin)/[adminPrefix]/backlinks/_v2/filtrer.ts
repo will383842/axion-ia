@@ -2,7 +2,7 @@
 
 import type { SiteBacklinks } from "@/server/backlinks/schema";
 
-export const CASES = ["a-refaire", "en-cours", "fait", "pas-fait"] as const;
+export const CASES = ["fait", "en-cours", "a-refaire", "idee", "mis-de-cote"] as const;
 export type CaseSite = (typeof CASES)[number];
 
 export const PUBLICS = ["tous", "apporteurs", "marque", "dirigeant"] as const;
@@ -40,43 +40,55 @@ export function lireParametres(sp: Record<string, ValeurUrl>): Parametres {
   const publicLu = premiere(sp["public"]);
   const page = Number(premiere(sp["page"]));
   return {
-    case: CASES.find((c) => c === caseLue) ?? null,
+    // Ancien lien « pas encore fait » : ces sites sont maintenant les idées.
+    case: caseLue === "pas-fait" ? "idee" : (CASES.find((c) => c === caseLue) ?? null),
     public: PUBLICS.find((p) => p === publicLu) ?? "tous",
     q: premiere(sp["q"]).trim().slice(0, RECHERCHE_MAX),
     page: Number.isSafeInteger(page) && page >= 1 ? page : 1,
   };
 }
 
-const aUneAlerteForte = (site: SiteBacklinks): boolean => site.alertes.some((a) => a.niveau === 1);
+export const aUneAlerteForte = (site: SiteBacklinks): boolean =>
+  site.alertes.some((a) => a.niveau === 1);
 
-/** La case d'un site : un site suivi garde son statut, sinon une alerte forte le met à refaire. */
+/**
+ * La case d'un site, première règle vraie : un site fait le reste (sauf alerte forte non suivie) ;
+ * écarté ou suivi, il est mis de côté ; puis alerte forte, en cours, sinon c'est une idée.
+ */
 export function caseDe(site: SiteBacklinks): CaseSite {
-  if (site.suivi === null && aUneAlerteForte(site)) return "a-refaire";
-  if (site.statut === "fait") return "fait";
-  if (site.statut === "en cours") return "en-cours";
-  return "pas-fait";
+  const aRefaire = site.suivi === null && aUneAlerteForte(site);
+  if (site.statut === "fait") return aRefaire ? "a-refaire" : "fait";
+  if (site.rang === "ecarte" || site.suivi !== null) return "mis-de-cote";
+  if (aRefaire) return "a-refaire";
+  return site.statut === "en cours" ? "en-cours" : "idee";
 }
 
 export function compter(sites: readonly SiteBacklinks[]): Record<CaseSite, number> {
   const nombres: Record<CaseSite, number> = {
-    "a-refaire": 0,
-    "en-cours": 0,
     fait: 0,
-    "pas-fait": 0,
+    "en-cours": 0,
+    "a-refaire": 0,
+    idee: 0,
+    "mis-de-cote": 0,
   };
   for (const site of sites) nombres[caseDe(site)] += 1;
   return nombres;
 }
 
-const simplifier = (texte: string): string =>
+export const simplifier = (texte: string): string =>
   texte.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
-/** Les sites retenus, alertes fortes d'abord puis par nom. */
-export function filtrer(sites: readonly SiteBacklinks[], filtres: Filtres): SiteBacklinks[] {
-  const { case: caseVoulue, public: publicVise = "tous" } = filtres;
+export const comparerNoms = (a: { nom: string }, b: { nom: string }): number =>
+  a.nom.localeCompare(b.nom, "fr");
+
+/** Les sites du public visé qui répondent à la recherche, toutes cases confondues. */
+export function retenir(
+  sites: readonly SiteBacklinks[],
+  filtres: Pick<Filtres, "public" | "q">,
+): SiteBacklinks[] {
+  const publicVise = filtres.public ?? "tous";
   const q = simplifier(filtres.q?.trim() ?? "");
   return sites
-    .filter((site) => !caseVoulue || caseDe(site) === caseVoulue)
     .filter((site) => publicVise === "tous" || site.axes.includes(publicVise))
     .filter(
       (site) =>
@@ -84,11 +96,31 @@ export function filtrer(sites: readonly SiteBacklinks[], filtres: Filtres): Site
         [site.nom, site.famille ?? "", ...site.contenus.map((c) => c.titre)].some((t) =>
           simplifier(t).includes(q),
         ),
-    )
-    .sort(
-      (a, b) =>
-        Number(aUneAlerteForte(b)) - Number(aUneAlerteForte(a)) || a.nom.localeCompare(b.nom, "fr"),
     );
+}
+
+const ORDRE: Record<CaseSite, number> = {
+  "a-refaire": 0,
+  "en-cours": 1,
+  fait: 2,
+  idee: 3,
+  "mis-de-cote": 4,
+};
+
+/**
+ * La liste affichée. Sans case ni recherche : les sites commencés seulement (ni idées, ni mis de
+ * côté). Une recherche sans case cherche partout. Tri par case puis par nom.
+ */
+export function filtrer(sites: readonly SiteBacklinks[], filtres: Filtres): SiteBacklinks[] {
+  const caseVoulue = filtres.case ?? null;
+  const cherche = Boolean(filtres.q?.trim());
+  return retenir(sites, filtres)
+    .filter((site) => {
+      const c = caseDe(site);
+      if (caseVoulue) return c === caseVoulue;
+      return cherche || (c !== "idee" && c !== "mis-de-cote");
+    })
+    .sort((a, b) => ORDRE[caseDe(a)] - ORDRE[caseDe(b)] || comparerNoms(a, b));
 }
 
 export function paginer<T>(

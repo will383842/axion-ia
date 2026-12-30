@@ -435,3 +435,33 @@ describe("lireVueBacklinks", () => {
     expect(await lireVueBacklinks()).toEqual(copie);
   });
 });
+
+describe("champ pilotage", () => {
+  const pilotage = {
+    controle: { le: "2026-12-30", enLigne: 1, absentes: 0, nonVerifiables: 0 },
+    reponse: { le: "2026-12-18", code: "compte-cree" },
+    suite: { geste: "verifier-fiche", qui: "williams", echeance: "2027-01-06" },
+  };
+
+  it("accepte une ancienne copie, sans le champ", async () => {
+    expect((await POST(requete(vue()))).status).toBe(200);
+  });
+
+  it("accepte un pilotage valide, relu tel quel", async () => {
+    const copie = vue({ sites: [site({ pilotage })] });
+    expect((await POST(requete(copie))).status).toBe(200);
+    base.valeur = copie;
+    expect((await lireVueBacklinks())?.sites[0]?.pilotage).toEqual(pilotage);
+  });
+
+  it.each([
+    ["un champ inconnu", { ...pilotage, note: "x" }],
+    ["une adresse e-mail en code", { ...pilotage, reponse: { le: "2026-12-18", code: "a@b.fr" } }],
+    ["une phrase en code", { ...pilotage, suite: { ...pilotage.suite, geste: "Rappeler demain" } }],
+    ["un « qui » inconnu", { ...pilotage, suite: { ...pilotage.suite, qui: "autre" } }],
+    ["une date impossible", { ...pilotage, reponse: { le: "2026-02-30", code: "refus" } }],
+    ["un nombre négatif", { ...pilotage, controle: { ...pilotage.controle, enLigne: -1 } }],
+  ])("refuse %s", async (_nom, fautif) => {
+    await refuse(await POST(requete(vue({ sites: [site({ pilotage: fautif })] }))), 400);
+  });
+});

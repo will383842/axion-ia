@@ -1,5 +1,6 @@
 // Page « Backlinks » : la copie reçue de la console du PC 1, en lecture seule.
 // Les modifications se font dans la console locale, pas ici.
+// La peau du nouveau dessin est posée par `layout.tsx`, l'attente par `loading.tsx`.
 
 import type { Metadata } from "next";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
