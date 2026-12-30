@@ -72,6 +72,7 @@ import {
   verifierCodeSignature,
 } from "@/server/qualiopi/documents/signature/code-signature";
 import { signeParLeClient } from "@/server/qualiopi/devis/pas-signe-par-le-client";
+import { devisClassiqueDansSaValidite } from "@/server/qualiopi/devis/date-validite";
 import { envoyerCodeDevis } from "@/server/qualiopi/devis/code-signature-devis";
 import { reinitialiserEchecsSignature } from "@/server/qualiopi/documents/signature/echecs-cumules";
 import { horodaterSignature } from "@/server/qualiopi/documents/signature/horodatage-signature";
@@ -313,10 +314,25 @@ async function objectionMetier(
 
   const devis = await prisma.devis.findFirst({
     where: { documentGenereId },
-    select: { id: true, statut: true },
+    select: { id: true, statut: true, dateValidite: true, offreSha256: true },
   });
   if (devis === null) return { message: "Devis introuvable." };
-  if (devis.statut === "envoye") return null;
+  if (devis.statut === "envoye") {
+    // Devis classique : le client ne signe plus après le dernier jour de validité (minuit, Paris).
+    // Les devis à formules ont leur propre règle ; la contresignature n'est pas concernée.
+    if (
+      partie === "client" &&
+      devis.offreSha256 == null &&
+      devis.dateValidite != null &&
+      !devisClassiqueDansSaValidite(devis.dateValidite, new Date())
+    ) {
+      return {
+        message:
+          "Ce devis a dépassé sa date de validité et ne peut plus être signé. Contactez votre interlocuteur pour en recevoir un nouveau.",
+      };
+    }
+    return null;
+  }
 
   // Devis `expire` : le CLIENT ne signe jamais (la date de validité fait foi pour lui). Mais
   // l'ORGANISME doit pouvoir contresigner ce que le client a signé avant le passage du cron, sauf
