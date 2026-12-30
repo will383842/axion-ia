@@ -169,6 +169,7 @@ async function commande_(): Promise<unknown> {
   const u = uniq();
   const nom = a["denomination"] ? String(a["denomination"]) : `Client Fictif ${u}`;
   const maintenant = new Date();
+  const accepteIlYAJours = Number(a["accepteIlYAJours"] ?? 5);
   const client = await prisma.client.create({
     data: { numero: `CLI-E2E-${u}`, raisonSociale: nom, siren, siret },
   });
@@ -181,7 +182,8 @@ async function commande_(): Promise<unknown> {
         denomination: nom,
         personneNom: encryptPii("Dupont Fictif")!,
         personneEmail: encryptPii(`contact.${u}@exemple.invalid`)!,
-        recueAt: new Date(maintenant.getTime() - 40 * JOUR),
+        // Toujours déclarée AVANT la commande : une commande plus ancienne ne lui revient pas.
+        recueAt: new Date(maintenant.getTime() - Math.max(40, accepteIlYAJours + 10) * JOUR),
         statut: "confirmee",
         confirmeeAt: new Date(maintenant.getTime() - 20 * JOUR),
         protegeeJusquAt: new Date(maintenant.getTime() + 150 * JOUR),
@@ -219,7 +221,7 @@ async function commande_(): Promise<unknown> {
       statut: "accepte",
       dateValidite: new Date(maintenant.getTime() + 30 * JOUR),
       sentAt: new Date(maintenant.getTime() - 10 * JOUR),
-      acceptedAt: new Date(maintenant.getTime() - Number(a["accepteIlYAJours"] ?? 5) * JOUR),
+      acceptedAt: new Date(maintenant.getTime() - accepteIlYAJours * JOUR),
       journeeIa,
     },
   });
