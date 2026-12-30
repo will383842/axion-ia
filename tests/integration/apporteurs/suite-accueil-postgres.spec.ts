@@ -200,24 +200,38 @@ describe.skipIf(!jouable)("suite d'accueil sur Postgres et Redis réels", () => 
     expect(await journal(entreDeux.id)).toEqual([]);
   });
 
+  it("file indisponible : rien n'est perdu, le lendemain réessaie, une seule fois", async () => {
+    await passer(75, 76);
+    const a = await apporteur({ signe: le(76) });
+    await passer(77, 82);
+    const panne = vi.spyOn(file, "add").mockRejectedValue(new Error("Redis en panne"));
+    await etape.etapeSuiteAccueil(le(83));
+    expect(panne).toHaveBeenCalled();
+    panne.mockRestore();
+    await prisma.emailLog.deleteMany({ where: { entityId: a.id } });
+    await passer(84, 86);
+    expect(await journal(a.id)).toHaveLength(1);
+    expect((await enFile()).filter((j) => j.data.to === a.adresse)).toHaveLength(1);
+  });
+
   it("lien de dossier déjà parti : reconnu seulement s'il est accepté, récent et sans rebond", async () => {
     const { lienDossierDejaParti } =
       await import("@/features/apporteurs-reseau/etapes-accueil/lien-deja-parti");
-    const a = await apporteur({ signe: le(80) });
-    expect(await lienDossierDejaParti(a.id, le(90))).toBe(false);
+    const a = await apporteur({ signe: le(88) });
+    expect(await lienDossierDejaParti(a.id, le(98))).toBe(false);
     const ligne = await prisma.emailLog.create({
       data: {
         template: "apporteur-dossier-lien",
         recipient: a.adresse,
         status: "sent",
-        sentAt: le(89),
+        sentAt: le(97),
         entityType: "ApporteurReseau",
         entityId: a.id,
       },
     });
-    expect(await lienDossierDejaParti(a.id, le(90))).toBe(true);
-    expect(await lienDossierDejaParti(a.id, le(130))).toBe(false); // trop ancien
+    expect(await lienDossierDejaParti(a.id, le(98))).toBe(true);
+    expect(await lienDossierDejaParti(a.id, le(138))).toBe(false); // trop ancien
     await prisma.emailLog.update({ where: { id: ligne.id }, data: { bounceType: "hard" } });
-    expect(await lienDossierDejaParti(a.id, le(90))).toBe(false);
+    expect(await lienDossierDejaParti(a.id, le(98))).toBe(false);
   });
 });

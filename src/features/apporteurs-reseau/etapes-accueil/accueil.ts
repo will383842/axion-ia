@@ -77,12 +77,25 @@ async function dejaUnEmailAujourdhui(
   return n > 0;
 }
 
-/** Pose la marque ; `false` si elle existe déjà. */
+/** Une marque « à reprendre » : rien n'était parti, le passage suivant peut la prendre. */
+const A_REPRENDRE = { aReprendre: true };
+
+async function dejaMarque(apporteurId: string): Promise<boolean> {
+  const l = await prisma.setting.findUnique({ where: { key: cleMarqueAccueil(apporteurId) } });
+  return l !== null && (l.value as { aReprendre?: boolean } | null)?.aReprendre !== true;
+}
+
+/** Prend la marque ; `false` si un autre passage l'a prise. */
 async function marquer(apporteurId: string, maintenant: Date): Promise<boolean> {
+  const key = cleMarqueAccueil(apporteurId);
+  const value = { le: maintenant.toISOString() };
+  const reprise = await prisma.setting.updateMany({
+    where: { key, value: { equals: A_REPRENDRE } },
+    data: { value },
+  });
+  if (reprise.count === 1) return true;
   try {
-    await prisma.setting.create({
-      data: { key: cleMarqueAccueil(apporteurId), value: { le: maintenant.toISOString() } },
-    });
+    await prisma.setting.create({ data: { key, value } });
     return true;
   } catch (err) {
     if ((err as { code?: unknown } | null)?.code === "P2002") return false;
@@ -124,7 +137,7 @@ export async function etapeSuiteAccueil(maintenant: Date): Promise<number> {
     const jobId = jobIdAccueil(a.id);
     if (await dejaEnvoye(jobId)) continue;
     // Marque déjà posée (envoyé, gardé ou retenu) : la personne n'est plus jamais reprise.
-    if (await prisma.setting.findUnique({ where: { key: cleMarqueAccueil(a.id) } })) continue;
+    if (await dejaMarque(a.id)) continue;
     if (await retraitDe(a.id)) continue;
     if (await prisma.apporteurResiliation.findUnique({ where: { apporteurId: a.id } })) continue;
     const adresse = decryptPii(a.email)?.trim();
@@ -157,7 +170,10 @@ export async function etapeSuiteAccueil(maintenant: Date): Promise<number> {
     });
     if (r === "indisponible") {
       // Rien n'est parti : la marque est rendue, le passage de demain réessaie.
-      await prisma.setting.delete({ where: { key: cleMarqueAccueil(a.id) } });
+      await prisma.setting.update({
+        where: { key: cleMarqueAccueil(a.id) },
+        data: { value: A_REPRENDRE },
+      });
     } else if (r === "envoye" || r === "en-validation") {
       envoyes += 1;
     }
