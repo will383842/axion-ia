@@ -321,6 +321,7 @@ export async function VueTrouver({
       id={dossier.id}
       jeton={jeton}
       prenom={dossier.prenom}
+      signeLe={dossier.signeParSocieteAt}
       titre={T.titre}
       sousTitre={T.sousTitre}
       titreDansLaVue={fiche === null}

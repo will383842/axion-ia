@@ -272,7 +272,7 @@ export async function VuePourMesClientsV10({
           >
             <EnTeteSection id="titre-kit" titre={KIT_RESEAUX.famille.titre} phrase={T.kit.phrase} />
             {kit ? (
-              <VisuelsReseaux ctx={ctx} kit={kit} />
+              <VisuelsReseaux ctx={ctx} kit={kit} echecAvantChargement />
             ) : (
               <p className="mt-4 text-[18px] leading-relaxed" data-pas-de-kit={kitRaison}>
                 {KIT_RESEAUX.pasDeKit[kitRaison]}
