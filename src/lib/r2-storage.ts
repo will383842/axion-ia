@@ -701,7 +701,10 @@ export async function copierObjetR2(
 export async function listerObjetsR2(
   prefixe: string,
   suite?: string,
-): Promise<{ objets: Array<{ cle: string; modifieLe: Date | null }>; suite: string | null }> {
+): Promise<{
+  objets: Array<{ cle: string; modifieLe: Date | null; taille: number; etag: string }>;
+  suite: string | null;
+}> {
   const r = await getClient().send(
     new ListObjectsV2Command({
       Bucket: getBucketName(),
@@ -712,7 +715,12 @@ export async function listerObjetsR2(
   return {
     objets: (r.Contents ?? [])
       .filter((o): o is typeof o & { Key: string } => typeof o.Key === "string")
-      .map((o) => ({ cle: o.Key, modifieLe: o.LastModified ?? null })),
+      .map((o) => ({
+        cle: o.Key,
+        modifieLe: o.LastModified ?? null,
+        taille: Number(o.Size ?? 0),
+        etag: o.ETag ?? "",
+      })),
     suite: r.IsTruncated && r.NextContinuationToken ? r.NextContinuationToken : null,
   };
 }
@@ -727,6 +735,36 @@ export async function fluxTelechargementR2(key: string): Promise<ReadableStream 
     return r.Body ? r.Body.transformToWebStream() : null;
   } catch (err) {
     if (codeHttp(err) === 404 || (err as { name?: string })?.name === "NoSuchKey") return null;
+    throw err;
+  }
+}
+
+/**
+ * Réécrit un objet du compartiment général SEULEMENT s'il porte encore cet `ETag` (`If-Match`, évalué par R2).
+ * `false` : objet changé (412) ou disparu (404), rien n'est écrit ni recréé. Toute autre erreur remonte.
+ * Rotation de la clé PII (`scripts/securite/rotation-cle-r2.ts`).
+ */
+export async function remplacerObjetR2SiInchange(
+  key: string,
+  octets: Buffer,
+  etag: string,
+  contentType: string,
+): Promise<boolean> {
+  // Sans etag, l'en-tête ne partirait pas et l'écriture serait inconditionnelle.
+  if (!etag) throw new Error(`écriture conditionnelle sans ETag : ${key}`);
+  try {
+    await getClient().send(
+      new PutObjectCommand({
+        Bucket: getBucketName(),
+        Key: key,
+        Body: octets,
+        ContentType: contentType,
+        IfMatch: etag,
+      }),
+    );
+    return true;
+  } catch (err) {
+    if (codeHttp(err) === 412 || codeHttp(err) === 404) return false;
     throw err;
   }
 }
