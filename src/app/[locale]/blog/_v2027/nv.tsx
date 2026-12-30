@@ -1,3 +1,4 @@
+import { inversionInsecable } from "@/components/typo/inversion-insecable";
 import { BandeauNuit } from "@/components/pages-2027/socle/BandeauNuit";
 import type { TexteAccent } from "@/components/pages-2027/socle/texte";
 import Link from "next/link";
@@ -274,7 +275,7 @@ export function QuestionsB({ items }: { items: ReadonlyArray<{ q: string; r: str
           data-first={i === 0 ? "" : undefined}
         >
           <summary data-faq-q>
-            <span>{x.q}</span>
+            <span>{inversionInsecable(x.q)}</span>
           </summary>
           <div className="b-rep" data-faq-a>
             <p>{x.r}</p>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { inversionInsecable } from "@/components/typo/inversion-insecable";
 import { questionsRendues } from "@/components/content-gen/ArticleFaq";
 import { abaisserH1 } from "@/server/content-gen/blog/transformations";
 import { extraireFaqDuCorps } from "@/server/content-gen/shared/faq-from-body";
@@ -51,7 +52,7 @@ export const preparerFaq2027: PreparerGabarit2027 = (entree) => {
   };
   const carte = (i: number) => (
     <details key={`q-${i + 1}`} id={`q-${i + 1}`} {...(i === 0 ? { open: true } : {})} data-m="">
-      <summary data-n={i + 1}>{questions[i]}</summary>
+      <summary data-n={i + 1}>{inversionInsecable(questions[i]!)}</summary>
       <div className="r" dangerouslySetInnerHTML={{ __html: reponseHtml(i) }} />
     </details>
   );
@@ -68,7 +69,7 @@ export const preparerFaq2027: PreparerGabarit2027 = (entree) => {
         <ol>
           {questions.map((q, i) => (
             <li key={i}>
-              <a href={`#q-${i + 1}`}>{q}</a>
+              <a href={`#q-${i + 1}`}>{inversionInsecable(q)}</a>
             </li>
           ))}
         </ol>
