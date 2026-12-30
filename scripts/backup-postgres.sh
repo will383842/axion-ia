@@ -127,6 +127,8 @@ if [[ "${1:-}" == "--restore" ]]; then
     # shellcheck source=scripts/lib-dechiffrer-sauvegarde.sh
     source "$(dirname "$0")/lib-dechiffrer-sauvegarde.sh"
     choisir_phrase_sauvegarde "${BACKUP_DIR}/${RESTORE_FILE}"
+  elif [ -n "${BACKUP_ENCRYPTION_PASSPHRASE_PRECEDENTE:-}" ]; then
+    echo "⚠️ lib-dechiffrer-sauvegarde.sh absente à côté du script : la phrase précédente ne sera pas essayée" >&2
   fi
   export BACKUP_ENCRYPTION_PASSPHRASE
   openssl enc -aes-256-cbc -d -pbkdf2 -iter 100000 \

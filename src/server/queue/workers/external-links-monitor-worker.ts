@@ -23,6 +23,7 @@ import { Worker, type Job } from "bullmq";
 import { writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { prisma } from "@/lib/prisma";
+import { ssrfSafeFetch } from "@/lib/ssrf-safe-fetch";
 import { sendTelegram } from "@/lib/telegram";
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
 import {
@@ -42,6 +43,8 @@ const CONCURRENCY = 30;
 const HEAD_TIMEOUT_MS = 10_000;
 const GET_PARTIAL_TIMEOUT_MS = 8_000;
 const PAGE_FETCH_MAX_BYTES = 50_000;
+/** Même plafond que `fetch` en `redirect: "follow"`. */
+const MAX_REDIRECTS = 20;
 const BROKEN_PERCENT_ALERT_THRESHOLD = 0.05; // 5 %
 
 const OUTPUT_JSON = resolve(process.cwd(), "src/data/external-links/verification-status.json");
@@ -77,10 +80,10 @@ async function checkHead(url: string): Promise<{ status: ExternalLinkStatus; htt
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), HEAD_TIMEOUT_MS);
   try {
-    const res = await fetch(url, {
+    const res = await ssrfSafeFetch(url, {
       method: "HEAD",
       signal: controller.signal,
-      redirect: "follow",
+      maxRedirects: MAX_REDIRECTS,
     });
     if (res.ok) return { status: "active", httpStatus: res.status };
     if (res.status === 404 || res.status === 410) {
@@ -101,11 +104,11 @@ async function fetchPartial(url: string): Promise<string> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), GET_PARTIAL_TIMEOUT_MS);
   try {
-    const res = await fetch(url, {
+    const res = await ssrfSafeFetch(url, {
       method: "GET",
       headers: { Range: `bytes=0-${PAGE_FETCH_MAX_BYTES}` },
       signal: controller.signal,
-      redirect: "follow",
+      maxRedirects: MAX_REDIRECTS,
     });
     if (!res.ok && res.status !== 206) return "";
     const reader = res.body?.getReader();
@@ -145,7 +148,10 @@ async function checkRobotsTxt(url: string): Promise<boolean> {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 5_000);
     try {
-      const res = await fetch(robotsUrl, { signal: controller.signal });
+      const res = await ssrfSafeFetch(robotsUrl, {
+        signal: controller.signal,
+        maxRedirects: MAX_REDIRECTS,
+      });
       if (!res.ok) return true;
       const txt = await res.text();
       const pathName = u.pathname || "/";

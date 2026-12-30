@@ -95,7 +95,7 @@ export async function GeoCockpitV2({ adminPrefix }: Props): Promise<React.ReactE
             caption="Progression par région"
             rowAction={(r) => (
               <Link href={`${base}/batches/new?region=${r.slug}`} className="admin-button-ghost">
-                Batch
+                Nouveau lot
               </Link>
             )}
           />

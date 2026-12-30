@@ -28,10 +28,12 @@ export function GestesCarnetTermine({ apporteurId }: { apporteurId: string }) {
   const [efface, effacer] = useActionState(effacerCarnetApporteurAction, null);
   return (
     <div className="flex flex-col items-start gap-[var(--space-admin-3)]">
-      <form action={remettre}>
-        <input type="hidden" name="apporteurId" value={apporteurId} />
-        <AdminSubmitButton>Remettre une copie</AdminSubmitButton>
-      </form>
+      {efface?.ok ? null : (
+        <form action={remettre}>
+          <input type="hidden" name="apporteurId" value={apporteurId} />
+          <AdminSubmitButton>Remettre une copie</AdminSubmitButton>
+        </form>
+      )}
       <Reponse etat={copie} />
       {copie?.ok && copie.csv ? (
         <a
@@ -42,14 +44,18 @@ export function GestesCarnetTermine({ apporteurId }: { apporteurId: string }) {
           Télécharger la copie
         </a>
       ) : null}
-      <form action={effacer} className="flex flex-col items-start gap-[var(--space-admin-2)]">
-        <input type="hidden" name="apporteurId" value={apporteurId} />
-        <label className="flex items-center gap-[var(--space-admin-2)]">
-          <input type="checkbox" name="confirme" value="oui" required />
-          <span>Effacer tout son carnet, sans retour possible</span>
-        </label>
-        <AdminSubmitButton>Effacer son carnet</AdminSubmitButton>
-      </form>
+      {efface?.ok ? null : (
+        <form action={effacer} className="flex flex-col items-start gap-[var(--space-admin-2)]">
+          <input type="hidden" name="apporteurId" value={apporteurId} />
+          <label className="flex items-center gap-[var(--space-admin-2)]">
+            <input type="checkbox" name="confirme" value="oui" required />
+            <span>Effacer tout son carnet, sans retour possible</span>
+          </label>
+          <AdminSubmitButton variant="destructive" className="admin-button-danger">
+            Effacer son carnet
+          </AdminSubmitButton>
+        </form>
+      )}
       <Reponse etat={efface} />
     </div>
   );
@@ -65,11 +71,13 @@ export function RelancerEnvoiCarnet({
   const [etat, relancer] = useActionState(relancerEnvoiCarnetAction, null);
   return (
     <>
-      <form action={relancer}>
-        <input type="hidden" name="apporteurId" value={apporteurId} />
-        <input type="hidden" name="transmissionId" value={transmissionId} />
-        <AdminSubmitButton>Relancer l&apos;envoi</AdminSubmitButton>
-      </form>
+      {etat?.ok ? null : (
+        <form action={relancer}>
+          <input type="hidden" name="apporteurId" value={apporteurId} />
+          <input type="hidden" name="transmissionId" value={transmissionId} />
+          <AdminSubmitButton>Relancer l&apos;envoi</AdminSubmitButton>
+        </form>
+      )}
       <Reponse etat={etat} />
     </>
   );
