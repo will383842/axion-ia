@@ -108,9 +108,7 @@ export default async function Page({ params }: Props) {
   setRequestLocale(locale as Locale);
 
   // R7 (08/11/2026) : sans chiffre tant que `COMMISSIONS_PUBLIQUES_AFFICHEES` est faux.
-  const montantPublic = COMMISSIONS_PUBLIQUES_AFFICHEES
-    ? euros(COMMISSION_JOURNEE_IA_EUR)
-    : null;
+  const montantPublic = COMMISSIONS_PUBLIQUES_AFFICHEES ? euros(COMMISSION_JOURNEE_IA_EUR) : null;
   const faq = faqVsl(montantPublic, tauxMiseEnService());
   const commission = commissionVsl(montantPublic);
 

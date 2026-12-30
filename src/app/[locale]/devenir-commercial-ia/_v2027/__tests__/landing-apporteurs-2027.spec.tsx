@@ -96,10 +96,7 @@ describe("source du texte", () => {
 describe("l'argent", () => {
   it("la commission affichée (premier écran et section commission) vient de pricing.ts", async () => {
     const html = await rendu();
-    const attendu = `${COMMISSION_JOURNEE_IA_EUR.toLocaleString("fr-FR")} €`.replace(
-      /\s+/g,
-      " ",
-    );
+    const attendu = `${COMMISSION_JOURNEE_IA_EUR.toLocaleString("fr-FR")} €`.replace(/\s+/g, " ");
     for (const debut of ['class="lap-hero"', 'id="commission"']) {
       const i = html.indexOf(debut);
       expect(i, debut).toBeGreaterThan(-1);
