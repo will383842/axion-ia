@@ -85,7 +85,7 @@ export const BREST_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé chez vous et chiffre le retour sur investissement à 12-24 mois. Sur devis, il convient aux structures brestoises de toutes sortes — TPE du commerce et des services, PME de la sous-traitance navale et de l'économie marine, associations, collectivités.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise et chiffre le retour sur investissement à 12-24 mois. Sur devis, il convient aux structures brestoises de toutes sortes — TPE du commerce et des services, PME de la sous-traitance navale et de l'économie marine, associations, collectivités.",
         whyHere: [
           "Brest est un pôle de défense maritime et de sciences de la mer sans équivalent en France : Naval Group, Thales Underwater Systems, IFREMER, Marine nationale. Ces acteurs font face à des volumes documentaires et opérationnels où l'IA à un ROI très élevé sur la gestion de configuration, la rédaction technique, le MCO et le traitement des données océanographiques.",
           "L'écosystème numérique brestois est dense : IMT Atlantique (cybersécurité, IA), ENIB (systèmes embarqués), Lab-STICC CNRS 6285 (IA, communications). Nos audits tiennent compte de vos contraintes de souveraineté et de confidentialité défense (données classifiées, export control).",

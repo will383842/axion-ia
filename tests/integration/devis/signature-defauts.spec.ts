@@ -583,7 +583,7 @@ describe("D3 : devis classique périmé", () => {
   });
 
   it("dernier jour de validité, heure déjà passée : encore signable jusqu'à minuit à Paris", async () => {
-    const jeu = await creer("devis", { dateValidite: new Date("2027-03-10T00:30:00+01:00") });
+    const jeu = await creer("devis", { dateValidite: new Date("2027-03-10T10:00:00+01:00") });
     await db.documentSignatureToken.update({
       where: { id: jeu.jetonId },
       data: { expiresAt: new Date("2028-01-01T00:00:00Z") },

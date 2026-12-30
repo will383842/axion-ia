@@ -132,7 +132,7 @@ export const FICHE_TOURS: FicheLocale = {
     tissu:
       "L’Urssaf compte à Tours 4 415 établissements du secteur privé, qui font travailler 53 941 salariés fin 2025. Le haut du classement est serré : pôle scientifique, technique et administratif (908 établissements, 10 763 salariés), commerce (889) et autres services (571). L’hébergement-restauration suit avec 561 établissements, tandis que la santé et l’enseignement privés en réunissent 472 pour 9 792 salariés. L’information et la communication totalise 195 établissements et 3 709 salariés ; l’agroalimentaire, 63.",
     ecosysteme:
-      "Le paysage public tourangeau s’organise autour de l’Université de Tours, qui présente sur son site des facultés de droit, de médecine, de pharmacie ou de sciences. Polytech Tours, école d’ingénieurs publique, est l’une de ses composantes. Le Centre d’études supérieures de la Renaissance, tourné vers cette période historique, y est lui aussi rattaché. Cette liste est volontairement courte : elle se limite à ce que les sites officiels permettent de lire, sans partenariat entre ces institutions et nous.",
+      "Le paysage public tourangeau s’organise autour de l’Université de Tours, qui présente sur son site des facultés de droit, de médecine, de pharmacie ou de sciences. Polytech Tours, école d’ingénieurs publique, est l’une de ses composantes. Le Centre d’études supérieures de la Renaissance, tourné vers cette période historique, y est lui aussi rattaché.",
     zone: "Tours Métropole Val de Loire rassemble 301 339 habitants dans 22 communes : Ballan-Miré, Chanceaux-sur-Choisille, Joué-lès-Tours, Luynes, Parçay-Meslay, Saint-Cyr-sur-Loire, Saint-Pierre-des-Corps, Villandry et leurs voisines. Nous travaillons dans les locaux de l’entreprise, en pleine ville ou à sa périphérie, car notre équipe ne possède aucun point d’accueil en Touraine. L’adresse comme la date se fixent ensemble au premier appel gratuit.",
   },
   faqLocale: [
@@ -146,7 +146,7 @@ export const FICHE_TOURS: FicheLocale = {
     },
     {
       q: "Que cite-t-on à Tours comme institutions publiques ?",
-      a: "L’Université de Tours, son école d’ingénieurs Polytech Tours et le Centre d’études supérieures de la Renaissance, qui lui est rattaché. Ces mentions reprennent leurs sites officiels, à la date de consultation. Elles ne valent ni partenariat ni conseil de notre part ; les liens en bas de page vous permettent de juger sur pièces.",
+      a: "L’Université de Tours, son école d’ingénieurs Polytech Tours et le Centre d’études supérieures de la Renaissance, qui lui est rattaché. Université, école d’ingénieurs et centre de recherche historique couvrent des champs distincts ; pour leurs formations, le plus sûr est de consulter directement leurs sites.",
     },
   ],
   identite: {

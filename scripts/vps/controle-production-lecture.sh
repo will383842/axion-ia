@@ -1,14 +1,17 @@
 #!/usr/bin/env bash
 # Contrôle de la production, STRICTEMENT EN LECTURE. Envoyé au serveur derrière `traefik-lecture.sh` et
-# `r2-lecture.sh` par `.github/workflows/controle-production-lecture.yml`. Journal PUBLIC : treize lignes et une note.
+# `r2-lecture.sh` par `.github/workflows/controle-production-lecture.yml`. Journal PUBLIC : des lignes prévues et une note.
 # « illisible » ou « inconnu » veut dire « pas de réponse » : jamais « non », « éteint » ni 0. Le script sort alors en
 # échec, après avoir joué tous les contrôles.
-# Arguments : <uuid du site> <uuid du worker>.
+# Arguments : <uuid du site> <uuid du worker> puis, par script de sauvegarde, <nom.sh>:<sha256 de celui de main>.
 set -uo pipefail
 
 SITE="${1:?}"
 WORKER="${2:?}"
 JOURNAL_MIROIR="${RACINE_ESSAI:-}/var/log/documents-mirror.log"
+DOSSIER_SCRIPTS="${RACINE_ESSAI:-}/opt/axion-ia"
+CIBLE=coolify.axion-ia.com
+ORIGINE="${ORIGINE_ESSAI:-127.0.0.1:443}" # le proxy, joint depuis le serveur lui-même
 ILLISIBLES=0
 
 dire() { # <libellé> <réponse, vide = pas de réponse> [mot affiché dans ce cas]
@@ -119,6 +122,82 @@ lire_base() {
   docker exec "$1" node -e "$SONDE_BASE" 2>/dev/null </dev/null | grep -xE '[0-9]+ [0-9]+( (true|false)){3}'
 }
 
+# Un script de sauvegarde du serveur est-il celui de main ? Comparaison d'empreintes, le fichier n'est pas montré.
+# « absent » : le dossier se lit et le fichier n'y est pas. Tout autre empêchement : pas de réponse.
+identique() { # <nom> <sha256 attendu>
+  local f="$DOSSIER_SCRIPTS/$1" lue
+  [ -d "$DOSSIER_SCRIPTS" ] && [ -r "$DOSSIER_SCRIPTS" ] && [ -x "$DOSSIER_SCRIPTS" ] || return 0
+  if [ ! -e "$f" ] && [ ! -L "$f" ]; then
+    echo absent
+    return 0
+  fi
+  [ -f "$f" ] && [ -r "$f" ] || return 0
+  lue="$(sha256sum <"$f" 2>/dev/null)" || return 0
+  if [ "${lue%% *}" = "$2" ]; then echo oui; else echo non; fi
+}
+
+comparer_scripts() { # <nom:sha256>...
+  local paire nom
+  for paire in "$@"; do
+    [[ "$paire" =~ ^[a-z0-9-]+\.sh:[0-9a-f]{64}$ ]] || {
+      dire "Scripts de sauvegarde du serveur" ""
+      return 0
+    }
+  done
+  [ "$#" -gt 0 ] || dire "Scripts de sauvegarde du serveur" ""
+  for paire in "$@"; do
+    nom="${paire%%:*}"
+    dire "Script du serveur $nom, identique à celui de main" "$(identique "$nom" "${paire#*:}")"
+  done
+}
+
+# Le certificat que le proxy sert pour ce nom, lu par une poignée de main TLS. Vide s'il ne le couvre pas : le
+# certificat par défaut du proxy donnerait un nombre de jours rassurant et faux.
+certificat_servi() {
+  local pem
+  pem="$(timeout 10 openssl s_client -connect "$ORIGINE" -servername "$CIBLE" 2>/dev/null </dev/null |
+    openssl x509 2>/dev/null)"
+  [ -n "$pem" ] || return 0
+  openssl x509 -noout -checkhost "$CIBLE" 2>/dev/null <<<"$pem" | grep ' does match ' >/dev/null || return 0
+  printf '%s\n' "$pem"
+}
+
+jours_restants() { # <certificat PEM>
+  local fin maintenant
+  [ -n "$1" ] || return 0
+  fin="$(openssl x509 -noout -enddate 2>/dev/null <<<"$1")"
+  fin="$(date -u -d "${fin#notAfter=}" +%s 2>/dev/null)" || return 0
+  maintenant="$(date -u +%s)"
+  if [ "$fin" -le "$maintenant" ]; then echo "0 (expiré)"; else echo $(((fin - maintenant) / 86400)); fi
+}
+
+# Quels émetteurs du proxy gardent EXACTEMENT ce certificat ? Ce fichier contient aussi des clés privées : il passe
+# d'une commande à l'autre sans être copié, et seul le nom de l'émetteur en sort.
+# shellcheck disable=SC2016 # du Python : rien à développer ici
+SONDE_CERT='import base64,hashlib,json,re,sys
+for nom,bloc in json.load(sys.stdin).items():
+    for c in (bloc or {}).get("Certificates") or []:
+        pem=base64.b64decode(c["certificate"]).decode()
+        der=base64.b64decode("".join(re.search("-----BEGIN CERTIFICATE-----([^-]+)-----END",pem).group(1).split()))
+        if hashlib.sha256(der).hexdigest()==sys.argv[1] and re.fullmatch("[A-Za-z0-9_-]+",nom):
+            print(nom)'
+
+# http | dns | tls | (vide : émetteur introuvable, ambigu, ou défi non déclaré)
+renouvellement() { # <certificat PEM>
+  local marque fichier nom defis=""
+  [ -n "$1" ] || return 0
+  marque="$(openssl x509 -outform DER 2>/dev/null <<<"$1" | sha256sum)"
+  while read -r fichier; do
+    [ -n "$fichier" ] || continue
+    while read -r nom; do
+      [ -n "$nom" ] || continue
+      defis+="$(traefik_defis "$nom")"$'\n'
+    done < <(docker exec "$PROXY" cat "$fichier" 2>/dev/null </dev/null |
+      python3 -I -c "$SONDE_CERT" "${marque%% *}" 2>/dev/null)
+  done < <(traefik_certificats)
+  sort -u <<<"$defis" | grep . | paste -sd ' ' - | grep -xE 'http|dns|tls'
+}
+
 CT_SITE="$(conteneur "$SITE")"
 CT_WORKER="$(conteneur "$WORKER")"
 
@@ -141,6 +220,10 @@ dire "Contrat apporteur, version suivante déjà signée ou proposée" "$SUIVANT
 dire "Commission à verser dont la facture payée n'a pas ses encaissements" \
   "$(oui_non "$ENCAISSEMENT" "au moins une" aucune)" inconnu
 dire "Apporteur signé sans fichier de contrat" "$(oui_non "$SANS_CONTRAT" "au moins un" aucun)" inconnu
+comparer_scripts "${@:3}"
+CERTIFICAT="$(certificat_servi)"
+dire "Certificat de l'origine pour coolify, jours restants" "$(jours_restants "$CERTIFICAT")"
+dire "Certificat de l'origine pour coolify, renouvellement prévu" "$(renouvellement "$CERTIFICAT")"
 echo "$NOTE_ESPACES"
 
 [ "$ILLISIBLES" -eq 0 ]

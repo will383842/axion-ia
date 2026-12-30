@@ -34,7 +34,12 @@ import {
   TITRE_ECHEANCIER,
 } from "@/server/qualiopi/devis/assistant/conditions-prix-unique";
 import { refusFraisJourneeIa } from "@/server/qualiopi/devis/journee-ia-sans-deplacement";
-import { dateValiditeParDefaut, limiteValiditeDevis } from "@/server/qualiopi/devis/date-validite";
+import {
+  dateValiditeParDefaut,
+  devisDansSaValidite,
+  limiteValiditeDevis,
+} from "@/server/qualiopi/devis/date-validite";
+import { messageValiditeBrouillon } from "@/server/qualiopi/devis/message-validite-depassee";
 import { nextNumero } from "@/server/qualiopi/numbering/allocate";
 import { withNumberRetry } from "@/server/qualiopi/numbering/retry";
 import {
@@ -460,6 +465,13 @@ export async function sendDevisAction(
           throw new EnvoiRefuse(
             `Seul un devis en brouillon peut être envoyé (statut actuel : ${devis.statut}).`,
             "statut_non_brouillon",
+          );
+        }
+        // Validité passée : refus avant tout PDF, jeton ou courriel.
+        if (!devisDansSaValidite(devis.dateValidite, new Date())) {
+          throw new EnvoiRefuse(
+            `${messageValiditeBrouillon(devis, "envoyez-le")} ${MSG_RIEN_NE_PART}`,
+            "validite_depassee",
           );
         }
         // (a ter) Journée IA : un devis d'avant (ou une révision qui en recopie les lignes) peut
