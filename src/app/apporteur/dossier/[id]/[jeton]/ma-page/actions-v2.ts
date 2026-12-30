@@ -61,6 +61,7 @@ const CODES_CONNUS = new Set([
   "lieu",
   "intitule",
   "presentation",
+  "langues",
   "etape",
   "etape_courte",
   "secteur",

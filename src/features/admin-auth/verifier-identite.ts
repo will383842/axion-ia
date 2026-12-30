@@ -1,6 +1,8 @@
 /**
- * Avant d'agir sur SON PROPRE compte : mot de passe actuel, plus un code (TOTP
- * ou de secours) si la double authentification est active. Essais limités.
+ * Avant une action sensible, sur son propre compte ou sur celui d'une autre
+ * personne (création, rôle, statut, mot de passe, double authentification) :
+ * mot de passe actuel de la personne qui agit, plus son code (TOTP ou de
+ * secours) si sa double authentification est active. Essais limités.
  *
  * Module serveur ordinaire (pas « use server ») : rien n'est appelable du client.
  */
@@ -15,6 +17,7 @@ import {
   MOTIF_CODE_SECOURS,
   normaliserCodeSecours,
 } from "@/lib/auth-codes-secours";
+import { MSG_CODE_REFUSE, MSG_MOT_DE_PASSE_ACTUEL_INCORRECT } from "./messages-identite";
 
 /** `null` : identité confirmée. Sinon le message à afficher. */
 export async function refusIdentiteAppelant(
@@ -37,11 +40,11 @@ export async function refusIdentiteAppelant(
     compte.status !== "active" ||
     !(await verifyPasswordSafe(compte.passwordHash, motDePasse))
   ) {
-    return "Mot de passe actuel incorrect.";
+    return MSG_MOT_DE_PASSE_ACTUEL_INCORRECT;
   }
   if (!compte.twoFactorEnabled) return null;
   const code = String(formData.get("code") ?? "");
-  const refus = "Code incorrect ou déjà utilisé.";
+  const refus = MSG_CODE_REFUSE;
   if (/^\d{6}$/.test(code)) {
     if (!compte.twoFactorSecret) return refus;
     if (!verifierCode2FAStocke(adminUserId, code, compte.twoFactorSecret).valide) return refus;

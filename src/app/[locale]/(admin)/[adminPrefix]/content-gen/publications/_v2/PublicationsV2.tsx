@@ -39,11 +39,14 @@ const PAGE_SIZE = 100;
 interface Props {
   adminPrefix: string;
   searchParams: { status?: string; tier?: string; page?: string };
+  /** Faux : compte sans droit d'agir (mêmes rôles que `requireAdmin`), aucun bouton d'action. */
+  peutAgir?: boolean;
 }
 
 export async function PublicationsV2({
   adminPrefix,
   searchParams: sp,
+  peutAgir = true,
 }: Props): Promise<React.ReactElement> {
   const where: {
     generatedByJobId?: { not: null };
@@ -219,7 +222,20 @@ export async function PublicationsV2({
       </AdminCard>
 
       <AdminCard variant="compact" className="mb-0">
-        {recent.length === 0 ? (
+        {recent.length === 0 && total > 0 ? (
+          <AdminEmptyState
+            title="Cette page n'existe pas."
+            description={`Il y a ${total} article${total > 1 ? "s" : ""} sur ${totalPages} page${totalPages > 1 ? "s" : ""} seulement.`}
+            primaryAction={
+              <Link
+                href={`${base}?status=${where.status}${where.indexationTier ? `&tier=${where.indexationTier}` : ""}`}
+                className="admin-button-secondary"
+              >
+                Revenir à la page 1
+              </Link>
+            }
+          />
+        ) : recent.length === 0 ? (
           <AdminEmptyState title="Aucune publication." />
         ) : (
           <AdminTable
@@ -227,14 +243,18 @@ export async function PublicationsV2({
             rows={recent}
             getRowId={(a) => a.id}
             caption="Liste des publications content-gen"
-            rowAction={(a) => (
-              <ActionsCell
-                articleId={a.id}
-                status={a.status}
-                tier={a.indexationTier}
-                adminPrefix={adminPrefix}
-              />
-            )}
+            {...(peutAgir
+              ? {
+                  rowAction: (a: ArticleRow) => (
+                    <ActionsCell
+                      articleId={a.id}
+                      status={a.status}
+                      tier={a.indexationTier}
+                      adminPrefix={adminPrefix}
+                    />
+                  ),
+                }
+              : {})}
           />
         )}
 

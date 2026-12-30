@@ -32,7 +32,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { NOTICE_EXCLUSIONS_DOSSIER } from "@/lib/rgpd-dossier-client";
+import { noticeExclusionsDossier } from "@/lib/rgpd-dossier-client";
 import { MIGRATION_VISIO } from "../../../prisma/objets-sql-bruts";
 import { lire, lireModeles, RACINE, type ModeleLu } from "./sources-du-circuit-visio";
 
@@ -208,7 +208,7 @@ describe("les tables du dossier client suivent la personne", () => {
     );
     // Pas encore en service : la notice de l'export remise à la personne n'en parle pas.
     for (const { modele } of TABLES_SANS_ECRIVAIN)
-      expect(NOTICE_EXCLUSIONS_DOSSIER.filter((n) => n.includes(modele))).toEqual([]);
+      expect(noticeExclusionsDossier().filter((n) => n.includes(modele))).toEqual([]);
     const ecrivain = regexEcrivain(TABLES_SANS_ECRIVAIN);
     const fichiers: string[] = [];
     const marche = (dir: string): void => {

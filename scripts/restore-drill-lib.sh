@@ -49,6 +49,11 @@ preparer_travail() {
   chmod 700 "${WORK}"
 }
 
+# Seulement le code d'aws : le reste du message peut citer un nom de fichier, même entre parenthèses.
+_r2_code_erreur() {
+  sed -nE 's/.*An error occurred (\([A-Za-z0-9]+\)) when calling.*/\1/p' "${WORK}/r2.err" 2>/dev/null | tail -1
+}
+
 # r2_lire <commande aws> : lecture seule, erreur réduite à son code (« AccessDenied », « 404 »…).
 r2_lire() {
   case "$1 $2 ${3:-}" in
@@ -61,8 +66,7 @@ r2_lire() {
   local rc=0 code
   s3 "$@" 2>"${WORK}/r2.err" || rc=$?
   if [ "${rc}" -ne 0 ]; then
-    # Seulement le code d'aws : le reste du message peut citer un nom de fichier, même entre parenthèses.
-    code="$(sed -nE 's/.*An error occurred (\([A-Za-z0-9]+\)) when calling.*/\1/p' "${WORK}/r2.err" | tail -1)"
+    code="$(_r2_code_erreur)"
     echo "   lecture R2 en échec, code ${rc} ${code}" >&2
   fi
   return "${rc}"
@@ -124,6 +128,8 @@ lire_copie() {
     lus="$(wc -c <"${WORK}/debut.enc")"
     if [ "${lus}" -eq 0 ] || { [ "${rc}" -ne 0 ] && [ "${lus}" -lt 4096 ]; }; then
       : >"${WORK}/debut-rate"
+      # Le message de `r2_lire` a été tu ci-dessus : on ne redit que les codes.
+      [ "${rc}" -eq 0 ] || echo "   lecture R2 en échec, code ${rc} $(_r2_code_erreur)" >&2
       return 1
     fi
     choisir_phrase_sauvegarde "${WORK}/debut.enc"

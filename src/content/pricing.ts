@@ -466,8 +466,8 @@ export const ANCIENS_IDS_FORMATION: Readonly<Record<string, string>> = {
  *
  * Constante À PART, volontairement : elle n'entre ni dans `AUDIT_TIERS` ni dans
  * `INTERVENTION_TIERS`, lus par /tarifs, la réservation et les commissions. La page
- * /journee-ia lit ce montant ici : aucun prix en dur ailleurs. Aucune commission tant que
- * Williams ne l'a pas tranchée (pas de `commissionId`).
+ * /journee-ia lit ce montant ici : aucun prix en dur ailleurs. Pas de `commissionId` : la
+ * commission de la Journée IA est à l'annexe 1 du contrat (`FORFAIT_JOURNEE_IA_CENTS`).
  */
 export const JOURNEE_IA_TIER: PricingTier = {
   id: "journee-ia",
@@ -968,6 +968,9 @@ export function commissionFormation(jours: number): number {
  *
  * Formations : montant = `COMMISSION_FORMATION_PAR_JOURNEE_EUR` × nombre de
  * journées (cf. ci-dessus). Aucun montant de formation écrit en dur ici.
+ *
+ * ⚠️ 1-to-1 (30 %) et conférence (500 €) : contrats 2.3 à 2.6 seulement. Les contrats 2.8 et
+ * suivants ne les commissionnent pas (annexe 1, A1.3 et A1.6) ; le calcul des commissions le sait.
  */
 export const COMMERCIAL_COMMISSIONS: ReadonlyArray<CommercialCommission> = [
   {

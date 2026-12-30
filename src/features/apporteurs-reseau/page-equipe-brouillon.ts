@@ -7,6 +7,7 @@ import "server-only";
  * sous `racinePrivee()/brouillons/`, au nom aléatoire. Une fois la page préparée, la ligne est VIDÉE par `update`
  * (jamais supprimée) et le fichier est retiré du disque. Aucune donnée personnelle dans les journaux.
  */
+import { controlerFichierRecu } from "@/server/careers/cv-storage";
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -158,6 +159,7 @@ export async function enregistrerBrouillon(
           } else {
             await mkdir(join(racinePrivee(), "brouillons"), { recursive: true, mode: 0o700 });
             await writeFile(complet, propre, { mode: 0o600 });
+            await controlerFichierRecu(e.photo, "photo d'apporteur");
             const a = t.avertissements;
             nouveau = {
               relatif,

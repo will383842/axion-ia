@@ -59,6 +59,7 @@ function Ligne({ c, gele, auDix }: { c: CommissionVue; gele: boolean; auDix?: bo
     avoir: c.numeroAvoir,
     montant: c.montantCents !== null ? euros(c.montantCents) : null,
     piecesAttendues: c.piecesAttendues,
+    accordPossible: c.accordPossible,
     auDix,
   });
   if (!texte) return null;

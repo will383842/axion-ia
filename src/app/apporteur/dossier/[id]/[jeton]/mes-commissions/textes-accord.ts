@@ -14,6 +14,9 @@ export const TEXTES_ACCORD = {
   note: "C'est noté.",
   noteLe: (date: string) => `Vous avez donné votre accord le ${date}.`,
   preparation: "Nous préparons votre facture. Vous la recevrez par e-mail.",
+  /** Accord donné d'avance : la prime n'est pas encore validée, rien n'est promis. */
+  preparationSiValidee:
+    "Nous vérifions votre prime. Si elle est validée, nous ferons votre facture et vous la recevrez par e-mail.",
   attenteTva:
     "Il nous manque votre régime de TVA pour faire la facture. Écrivez-nous à contact@axion-ia.com.",
   attentePieces: "Accord reçu. Nous ferons la facture quand nous aurons vos pièces.",

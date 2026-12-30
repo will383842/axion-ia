@@ -1,13 +1,13 @@
 {
   "slug": "vivre-de-l-apport-d-affaires",
   "titre": "Apporteur d'affaires : peut-on en vivre ?",
-  "description": "Faire de l'apport d'affaires une activité suivie : les étapes, les leviers entre vos mains, les montants à lire et la façon de démarrer.",
+  "description": "Peut-on vivre de l'apport d'affaires ? Les étapes avant une commission, les repères à suivre et la façon de démarrer à côté d'une autre ressource.",
   "h1": "Peut-on vivre de l'apport d'affaires ?",
   "h1Accent": "vivre",
   "accroche": "Une activité qui grandit avec vos relations, à votre rythme.",
-  "reponse": "C'est possible, mais rien ne le promet : le revenu d'un apporteur d'affaires dépend du nombre d'entreprises présentées qui commandent et paient. Commencez à côté d'une autre ressource, puis comparez vos commissions à vos dépenses.",
-  "fil": "En vivre",
-  "misAJour": "2026-12-29",
+  "reponse": "Vivre de l'apport d'affaires est possible, mais rien ne le promet : tout dépend des entreprises présentées qui commandent et paient. Avec Axion-IA.com, commencez à côté d'une autre ressource, puis comparez vos commissions à vos dépenses.",
+  "fil": "Vivre de l'apport d'affaires",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "trajet",
     "mots": ["Vos dépenses", "Vos contacts", "Les décisions", "Les paiements"],
@@ -162,6 +162,49 @@
           "Comptez les dirigeants que vous pourriez appeler dès maintenant, un par un, avec leur nom.",
           "Classez-les du plus au moins mûr pour le sujet.",
           "Gardez en tête que les montants sont calculés avant cotisations et impôt."
+        ]
+      }
+    },
+    {
+      "id": "suivi",
+      "intertitre": "Quels repères suivre pour savoir si l'activité tient ?",
+      "accent": "repères",
+      "fond": "sable",
+      "bloc": {
+        "type": "tableau",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.7"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur supporte seul ses frais"
+          }
+        ],
+        "entetes": ["Ce que vous comptez", "Où le lire", "Ce que cela vous apprend"],
+        "lignes": [
+          [
+            "Les dirigeants qui vous ont dit oui",
+            "Votre propre liste",
+            "Si votre cercle est assez large"
+          ],
+          [
+            "L'avancée de chaque entreprise présentée",
+            "Votre espace personnel",
+            "Si vous choisissez les bonnes personnes"
+          ],
+          [
+            "Les factures payées en entier",
+            "L'écran des commissions",
+            "Ce qui vous revient réellement"
+          ],
+          ["Vos trajets et vos frais", "Vos justificatifs", "Ce que l'activité vous coûte"]
         ]
       }
     },
@@ -323,8 +366,8 @@
   "questionsIntertitre": "Quelles questions se poser avant d'en faire son activité ?",
   "questions": [
     {
-      "question": "Faut-il quitter son activité actuelle pour se lancer ?",
-      "reponse": "Non. Vous restez libre d'exercer ailleurs. Attendez d'avoir vu plusieurs commandes payées en entier avant de modifier votre situation actuelle.",
+      "question": "Faut-il quitter son activité pour devenir apporteur d'affaires ?",
+      "reponse": "Non. Un apporteur d'affaires d'Axion-IA.com reste libre d'exercer ailleurs. Attendez d'avoir vu plusieurs commandes payées en entier avant de changer votre situation.",
       "sources": [
         {
           "type": "plan12A",
@@ -333,8 +376,8 @@
       ]
     },
     {
-      "question": "Qui peut me dire ce qui restera après les prélèvements ?",
-      "reponse": "L'Urssaf pour les cotisations, et un expert-comptable pour votre situation propre : apportez-leur vos hypothèses de commandes, ils raisonneront sur le net.",
+      "question": "Qui peut dire à un apporteur d'affaires ce qui lui restera ?",
+      "reponse": "L'Urssaf pour les cotisations, et un expert-comptable pour votre situation propre : apportez-leur vos hypothèses de commissions, ils raisonneront sur ce qui vous reste.",
       "sources": [
         {
           "type": "plan12A",
@@ -344,7 +387,7 @@
     },
     {
       "question": "Combien d'entreprises faut-il présenter pour vivre de l'apport d'affaires ?",
-      "reponse": "Il n'existe pas de nombre fixé : le total dépend des commandes payées. Testez avec quelques dirigeants et mesurez avant d'élargir.",
+      "reponse": "Axion-IA.com ne fixe aucun nombre : le total dépend des commandes payées. Testez avec quelques dirigeants, puis mesurez avant d'élargir.",
       "sources": [
         {
           "type": "site",
@@ -359,7 +402,7 @@
     },
     {
       "question": "Comment augmenter ses commissions d'apporteur dans l'IA ?",
-      "reponse": "Entretenez vos relations et choisissez des dirigeants concernés ; les commandes signées pendant l'attribution comptent, quel que soit leur nombre.",
+      "reponse": "En entretenant vos relations et en présentant à Axion-IA.com des dirigeants que le sujet concerne. Les commandes prévues au contrat et signées pendant l'attribution comptent, quel que soit leur nombre.",
       "sources": [
         {
           "type": "plan12A",
@@ -383,13 +426,9 @@
       ]
     },
     {
-      "question": "Quel revenu espérer en recommandant La Journée IA à plusieurs dirigeants ?",
-      "reponse": "Votre total annuel dépend de vos dossiers : chaque journée réglée ouvre un forfait, chaque mise en service un pourcentage, selon le contrat.",
+      "question": "Les commissions d'un apporteur d'affaires sont-elles régulières ?",
+      "reponse": "Pas forcément : elles suivent les factures payées par les entreprises présentées à Axion-IA.com, dont la date et le nombre varient. Gardez donc une autre ressource au départ.",
       "sources": [
-        {
-          "type": "plan12A",
-          "ref": "A.2"
-        },
         {
           "type": "plan12A",
           "ref": "A.3"
@@ -413,6 +452,10 @@
     {
       "type": "page",
       "slug": "apport-d-affaires-complement-de-revenu"
+    },
+    {
+      "type": "page",
+      "slug": "impot-sur-les-commissions-d-apporteur-d-affaires"
     },
     {
       "type": "site",

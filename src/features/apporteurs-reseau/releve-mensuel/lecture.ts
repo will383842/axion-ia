@@ -10,6 +10,7 @@
  * (le worker l'atteint par `tsx`).
  */
 import { PREFIXES_GEL_RECOMPTE } from "../challenge-regles";
+import { suspenduePourRejet } from "../encaissement-rejete";
 import { lireEcheancesRecues } from "../facture-recue-lecture";
 import { explicationsDesPrimes, facturesClientDesLignes } from "../prime-challenge";
 import { prisma } from "@/lib/prisma";
@@ -220,6 +221,7 @@ export async function lireEntreeReleve(
       litigeDepuis: c.litigeDepuis,
       // Le motif reste ici : seul ce booléen entre dans le calcul.
       geleeParRecompte: PREFIXES_GEL_RECOMPTE.some((x) => c.litigeMotif?.startsWith(x)),
+      rejetBancaire: suspenduePourRejet(c),
       verseeAt: c.verseeAt,
       creeAt: c.creeAt,
       majAt: c.majAt,

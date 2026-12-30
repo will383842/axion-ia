@@ -98,11 +98,18 @@ export interface IndicateurJalon {
 }
 
 /**
- * RACCORD 5-F6 : à remplacer par `lireIndicateurPresentations` dès que ce lot est dans la base. D'ici là
- * `null` (indicateur illisible) : la validation reste possible et le dit, jamais un vert supposé.
+ * L'indicateur du jalon. `null` (réglage éteint ou lecture en panne) : la validation reste possible et le
+ * dit, jamais un vert supposé. La mesure lit strictement et lève : une panne ne doit pas bloquer une prime.
  */
 export async function lireIndicateurDuJalon(): Promise<IndicateurJalon | null> {
-  return null;
+  try {
+    // À la demande : la mesure charge le budget des challenges, inutile à qui ne lit que les règles.
+    const { lireIndicateurPresentations } = await import("./presentations-mesure");
+    return await lireIndicateurPresentations();
+  } catch (err) {
+    signalerErreurReseau("présentations : indicateur du jalon", err);
+    return null;
+  }
 }
 
 const SELECT_FICHE = {
