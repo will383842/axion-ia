@@ -1,9 +1,10 @@
-// Un FLYER 2027 au nom de la personne, en PDF (recto, verso).
+// Un FLYER 2027 (ou le dépliant) au nom de la personne, en PDF (deux faces).
 //
 // `/apporteur/dossier/<id>/<jeton>/supports/flyer/<clé>/pdf[?sortie=imprimeur|bureau][&dl=1]`.
 // Même garde que les fiches : lien personnel valide, dossier signé, hors mode restreint, lien d'exemple exclu,
 // interrupteur des fiches ; en plus, le NOUVEL espace pour cette personne. Clé inconnue, flyer à prix, pas de
-// téléphone au dossier : 404 neutre. Jamais en cache partagé, jamais indexé, nom de fichier neutre.
+// téléphone au dossier : 404 neutre. Le dépliant (`depliant`) demande en plus le réglage du kit et celui des
+// flyers à prix. Jamais en cache partagé, jamais indexé, nom de fichier neutre.
 
 import { getClientIp } from "@/lib/client-ip";
 import { dispositionDemandee } from "@/lib/content-disposition";
@@ -16,6 +17,7 @@ import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { nomErreurNeutre } from "@/features/apporteurs-reseau/nom-erreur-neutre";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import {
+  DEPLIANT,
   flyerVisible,
   nomFlyer,
   telephoneFlyer,
@@ -23,6 +25,7 @@ import {
 import { rendreFlyerPdf } from "@/features/apporteurs-reseau/supports/flyers-2027/rendu/pdf";
 import { supportsFichesActifs } from "@/features/apporteurs-reseau/supports/interrupteur";
 import { flyersPrixActifs } from "@/features/apporteurs-reseau/supports/interrupteur-flyers-prix";
+import { kitImprimerActif } from "@/features/apporteurs-reseau/supports/interrupteur-kit-imprimer";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -47,7 +50,12 @@ export async function GET(
   const { id, jeton, cle } = await params;
   if (!supportsFichesActifs() || !espaceV10Pour(id)) return introuvable();
   // Liste blanche AVANT tout accès : une clé inconnue ou cachée ne coûte ni débit ni base.
-  const flyer = flyerVisible(cle, flyersPrixActifs());
+  const flyer =
+    cle === DEPLIANT.cle
+      ? kitImprimerActif() && flyersPrixActifs()
+        ? DEPLIANT
+        : null
+      : flyerVisible(cle, flyersPrixActifs());
   if (!flyer) return introuvable();
   let ip: string | null = null;
   try {
@@ -77,7 +85,7 @@ export async function GET(
       { nom: nomFlyer(dossier.prenom, dossier.nom), telephone, urlQr: urlCarte(code) },
       sortie,
     );
-    const nomFichier = `axion-ia-flyer-${flyer.cle}${sortie === "imprimeur" ? "-imprimeur" : ""}.pdf`;
+    const nomFichier = `axion-ia-${flyer === DEPLIANT ? "" : "flyer-"}${flyer.cle}${sortie === "imprimeur" ? "-imprimeur" : ""}.pdf`;
     return new Response(new Uint8Array(octets), {
       status: 200,
       headers: {

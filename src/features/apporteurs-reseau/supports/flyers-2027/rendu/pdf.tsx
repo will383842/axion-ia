@@ -1,6 +1,6 @@
-// Le flyer 2027 en PDF : deux pages (recto, verso). Le fond est la face fabriquée à 300 points par pouce ; le
+// Un document 2027 (flyer ou dépliant) en PDF : deux pages. Le fond est la face fabriquée à 300 points par pouce ; le
 // nom, le téléphone et le QR (vectoriels) sont posés dessus aux cotes de la maquette. Sorties : « bureau » =
-// A4 exact (le fond perdu est rogné) ; « imprimeur » = 216 × 303 mm, fond perdu de 3 mm compris.
+// A4 exact (le fond perdu est rogné) ; « imprimeur » = fond perdu de 3 mm compris.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -19,9 +19,7 @@ import {
 import { cheminsQr } from "./qr";
 import { corpsDe, signesPoses } from "../corps";
 import {
-  CHAMPS,
   DOSSIER_PRIVE,
-  PAGE_FLYER,
   type FaceFlyer,
   type Flyer2027,
   type ModeleFlyer,
@@ -33,8 +31,6 @@ const mm = (v: number): number => v * PT;
 const FAMILLE = "ManropeFlyer";
 const ENCRE = "rgb(26,24,21)";
 const BLANC = "rgb(255,255,255)";
-/** La zone des champs au verso (mm) : un calque de la page entière faisait ajouter une page au PDF. */
-const ZONE = { x: 12, y: 234, l: 190, h: 34 } as const;
 let policePrete = false;
 
 function enregistrerPolice(): void {
@@ -62,13 +58,11 @@ export async function rendreFlyerPdf(
   sortie: SortieFlyer,
 ): Promise<Buffer> {
   enregistrerPolice();
-  const rogne = sortie === "bureau" ? PAGE_FLYER.fondPerdu : 0;
-  const taille: [number, number] = [
-    mm(PAGE_FLYER.largeur - 2 * rogne),
-    mm(PAGE_FLYER.hauteur - 2 * rogne),
-  ];
-  const corps = corpsDe(modele);
-  const q = CHAMPS.qr;
+  const { page, faces, faceChamps, zone: z, champs } = flyer.gabarit;
+  const rogne = sortie === "bureau" ? page.fondPerdu : 0;
+  const taille: [number, number] = [mm(page.largeur - 2 * rogne), mm(page.hauteur - 2 * rogne)];
+  const corps = corpsDe(modele, champs);
+  const q = champs.qr;
   const qr = cheminsQr(modele.urlQr, q.cote);
 
   // Posés directement sur la page, débordant du même fond perdu : un parent plus grand que la page la coupait en deux.
@@ -76,8 +70,8 @@ export async function rendreFlyerPdf(
     position: "absolute",
     left: -mm(rogne),
     top: -mm(rogne),
-    width: mm(PAGE_FLYER.largeur),
-    height: mm(PAGE_FLYER.hauteur),
+    width: mm(page.largeur),
+    height: mm(page.hauteur),
   } as const;
 
   const face = (f: FaceFlyer): React.JSX.Element => (
@@ -86,35 +80,35 @@ export async function rendreFlyerPdf(
       <View style={{ width: taille[0], height: taille[1], overflow: "hidden" }}>
         {/* eslint-disable-next-line jsx-a11y/alt-text -- `Image` de react-pdf n'a pas d'attribut `alt`. */}
         <Image src={fond(flyer.cle, f)} style={pleinePage} />
-        {f === "verso" ? (
+        {f === faceChamps ? (
           <View
             style={{
               position: "absolute",
-              left: mm(ZONE.x - rogne),
-              top: mm(ZONE.y - rogne),
-              width: mm(ZONE.l),
-              height: mm(ZONE.h),
+              left: mm(z.x - rogne),
+              top: mm(z.y - rogne),
+              width: mm(z.l),
+              height: mm(z.h),
             }}
           >
             <Svg
-              width={mm(ZONE.l)}
-              height={mm(ZONE.h)}
-              viewBox={`${mm(ZONE.x)} ${mm(ZONE.y)} ${mm(ZONE.l)} ${mm(ZONE.h)}`}
+              width={mm(z.l)}
+              height={mm(z.h)}
+              viewBox={`${mm(z.x)} ${mm(z.y)} ${mm(z.l)} ${mm(z.h)}`}
             >
               <Text
-                x={mm(CHAMPS.nom.x)}
-                y={mm(CHAMPS.nom.base)}
+                x={mm(champs.nom.x)}
+                y={mm(champs.nom.base)}
                 fill={BLANC}
-                style={{ fontFamily: FAMILLE, fontWeight: CHAMPS.nom.graisse, fontSize: corps.nom }}
+                style={{ fontFamily: FAMILLE, fontWeight: champs.nom.graisse, fontSize: corps.nom }}
               >
                 {modele.nom}
               </Text>
-              {signesPoses(modele.telephone, corps.telephone, CHAMPS.telephone.lettrageEm).map(
+              {signesPoses(modele.telephone, corps.telephone, champs.telephone.lettrageEm).map(
                 (c, i) => (
                   <Text
                     key={i}
-                    x={mm(CHAMPS.telephone.x) + c.x}
-                    y={mm(CHAMPS.telephone.base)}
+                    x={mm(champs.telephone.x) + c.x}
+                    y={mm(champs.telephone.base)}
                     fill={BLANC}
                     style={{ fontFamily: FAMILLE, fontWeight: 800, fontSize: corps.telephone }}
                   >
@@ -140,9 +134,9 @@ export async function rendreFlyerPdf(
   );
 
   return renderToBuffer(
-    <Document title="Flyer Axion-IA.com" author="Axion-IA.com">
-      {face("recto")}
-      {face("verso")}
+    <Document title={`${flyer.titre} — Axion-IA.com`} author="Axion-IA.com">
+      {face(faces[0])}
+      {face(faces[1])}
     </Document>,
   );
 }
