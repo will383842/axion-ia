@@ -372,7 +372,7 @@
     },
     {
       "question": "Combien coûte La Journée IA pour un cabinet dentaire ?",
-      "reponse": "Le prix public de La Journée IA d'Axion-IA.com est de {{prix}} HT, à titre indicatif, selon le contrat. La journée se tient au cabinet dentaire.",
+      "reponse": "Le prix public de La Journée IA d'Axion-IA.com est de {{prix}} HT, à titre indicatif. La journée se tient au cabinet dentaire.",
       "sources": [
         {
           "type": "plan12A",

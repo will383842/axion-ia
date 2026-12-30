@@ -7,7 +7,7 @@
   "h1": "Quel code APE pour une activité d'apporteur d'affaires ?",
   "h1Accent": "APE",
   "accroche": "Une formalité de réglée, et la place est aux rencontres.",
-  "reponse": "Axion-IA.com ne demande aucun code APE précis à ses apporteurs d'affaires, seulement un SIREN actif. L'Insee attribue le code d'après votre activité principale, dans une liste renouvelée au 1er janvier 2027, la NAF 2025.",
+  "reponse": "Axion-IA.com ne demande aucun code APE précis : il faut un SIREN actif et une activité déclarée qui couvre l'apport d'affaires. L'Insee attribue le code d'après l'activité principale, selon une nouvelle liste en 2027.",
   "chapo": "Beaucoup cherchent un numéro à recopier. Mieux vaut comprendre ce qu'il dit et décrire clairement ce que vous faites.",
   "fil": "Code APE",
   "illustration": {
@@ -63,7 +63,7 @@
         "points": [
           "Décrivez votre activité réelle, avec des mots de tous les jours.",
           "Distinguez la présentation d'entreprises de la vente : vous ne négociez aucun contrat.",
-          "Avec deux métiers de commerce ou de services, le principal est celui au plus fort chiffre d'affaires. L'industrie suit une autre règle.",
+          "Avec deux métiers de commerce ou de services, le principal est celui au plus fort chiffre d'affaires.",
           "Relisez la description de votre activité avant d'envoyer votre déclaration.",
           "Conservez l'avis reçu, avec le code, dans vos papiers d'activité."
         ]
@@ -222,7 +222,7 @@
     },
     {
       "question": "Un indépendant doit-il changer de code APE pour devenir apporteur d'affaires ?",
-      "reponse": "Le contrat d'Axion-IA.com ne prévoit rien de tel : le code peut rester le vôtre. En revanche, votre numéro SIREN doit être actif au moment de signer.",
+      "reponse": "Le contrat d'Axion-IA.com ne prévoit rien de tel : le code peut rester le vôtre. En revanche, votre SIREN doit être actif et l'apport d'affaires déclaré au moment de signer.",
       "sources": [
         {
           "type": "site",
@@ -248,7 +248,7 @@
     },
     {
       "question": "Où trouver mon code APE quand j'ai déjà un numéro SIREN ?",
-      "reponse": "Sur le site public sirene.gouv.fr, avec votre numéro SIREN, ou dans votre espace du guichet des formalités. Regardez la version la plus récente, notamment avec le passage à la NAF 2025.",
+      "reponse": "Sur votre avis de situation Sirene, délivré par l'Insee avec votre numéro SIREN, ou dans votre espace du guichet des formalités. Regardez la version la plus récente, notamment avec le passage à la NAF 2025.",
       "sources": [
         {
           "type": "plan12A",

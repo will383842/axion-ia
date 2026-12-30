@@ -309,7 +309,7 @@ export const APPEL_FINAL = {
 /** Identité de la société, lue dans la source légale unique. Page principale seulement. */
 export const QUI_EST = {
   titre: "Qui est Axion-IA.com\u00a0?",
-  texte: `La marque appartient à ${IDENTITE_LEGALE.legalName}, SIREN ${IDENTITE_LEGALE.siren.replace(/(\d{3})(?=\d)/g, "$1\u00a0")}. Avant toute signature, vous lisez le contrat, qui nomme cette société et donne l’adresse de son siège.`,
+  texte: `Le site Axion-IA.com est édité par ${IDENTITE_LEGALE.legalName}, SIREN ${IDENTITE_LEGALE.siren.replace(/(\d{3})(?=\d)/g, "$1\u00a0")}. Avant toute signature, vous lisez le contrat, qui nomme cette société et donne l’adresse de son siège.`,
   lien: { href: "/fr/mentions-legales", libelle: "Lire les mentions légales" },
 };
 export const STATUT_PIED =

@@ -184,7 +184,7 @@
           }
         ],
         "paragraphes": [
-          "Le contrat d'Axion-IA.com n'impose pas une forme précise : il regarde le numéro SIREN, qui doit être valide et actif. Micro-entreprise ou société peuvent convenir.",
+          "Le contrat d'Axion-IA.com n'impose pas une forme précise : il demande un numéro SIREN valide et actif, et une activité déclarée qui couvre l'apport d'affaires. Micro-entreprise ou société peuvent convenir.",
           "Le bon choix dépend de votre situation : revenus, activité actuelle, cotisations et impôt. Comparez avant de vous immatriculer.",
           "Cette page donne une information générale, pas un conseil. Le guichet des formalités et l'Urssaf, cités plus haut, répondent sur votre cas."
         ],
@@ -258,9 +258,9 @@
     }
   ],
   "vitrine": {
-    "intertitre": "Une fois immatriculé, que trouvez-vous ?",
-    "accent": "immatriculé",
-    "espace": "Une fois inscrit, vous disposez d'un espace personnel où chaque entreprise signalée a sa place et son étape, à l'écart de vos autres papiers.",
+    "intertitre": "Contrat signé, que trouvez-vous ?",
+    "accent": "Contrat signé",
+    "espace": "Une fois le contrat signé, vous disposez d'un espace personnel où chaque entreprise signalée a sa place et son étape, à l'écart de vos autres papiers.",
     "pageWeb": "Votre activité déclarée mérite une vitrine : grâce à cette page à votre prénom, le chef de l'atelier d'à côté vous joint sans chercher partout.",
     "carte": "Une carte à imprimer donne à votre jeune activité un premier support concret, sans maquette à concevoir vous-même."
   },
@@ -393,7 +393,7 @@
     "intertitre": "Le numéro d'abord, la causette ensuite ?",
     "accent": "causette",
     "parler": "Les démarches vous semblent brumeuses ? Dites-nous où vous en êtes. Nous écoutons, et nous vous orientons vers les bons interlocuteurs officiels.",
-    "avancer": "Votre activité de retouches à domicile est déclarée ? Une cliente dirige une société : vous la présentez, nous prenons la suite.",
+    "avancer": "Vous faites des retouches à domicile et avez aussi déclaré l'apport d'affaires ? Une cliente dirige une société : vous la présentez, nous prenons la suite.",
     "simples": "Prenez le temps qu'il faut pour vos formalités. Venir nous parler avant d'avoir tout réglé est parfaitement bienvenu."
   }
 }

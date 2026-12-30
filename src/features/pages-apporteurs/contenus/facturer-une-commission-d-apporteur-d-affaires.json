@@ -320,7 +320,7 @@
     },
     {
       "question": "Un apporteur peut-il émettre lui-même sa facture de commission ?",
-      "reponse": "Pas tant que le mandat de facturation donné à Axion-IA.com est en cours. Après sa fin, l'apporteur facture lui-même, et le paiement suit la réception d'une facture conforme.",
+      "reponse": "Pas tant que le mandat de facturation donné à Axion-IA.com est en cours. Après sa fin, l'apporteur facture lui-même, et le paiement suit la réception d'une facture correctement établie.",
       "sources": [
         {
           "type": "site",

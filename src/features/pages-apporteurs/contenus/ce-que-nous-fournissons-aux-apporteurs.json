@@ -5,7 +5,7 @@
   "h1": "Que fournit Axion-IA.com à ses apporteurs d'affaires ?",
   "h1Accent": "fournit",
   "accroche": "Flyers, espace personnel, équipe à l'écoute : tout vous attend.",
-  "reponse": "Axion-IA.com fournit à chaque apporteur d'affaires un espace personnel en ligne, pour déclarer les entreprises et suivre ses commissions, avec des flyers et les documents du contrat. Leur usage est libre et jamais obligatoire.",
+  "reponse": "Axion-IA.com fournit à chaque apporteur d'affaires un espace personnel en ligne, pour déclarer les entreprises et suivre ses commissions, avec des flyers et les documents du contrat. Vous vous en servez seulement si vous le voulez.",
   "fil": "Les outils fournis aux apporteurs",
   "misAJour": "2026-12-30",
   "illustration": {
@@ -414,7 +414,7 @@
       ]
     },
     {
-      "question": "Les réunions d'information pour apporteurs sont-elles obligatoires ?",
+      "question": "Faut-il assister aux réunions d'information pour apporteurs ?",
       "reponse": "Non, Axion-IA.com propose ces réunions, comme les outils et les documents, sans rien imposer. Chaque apporteur choisit ce qui lui sert, à son rythme.",
       "sources": [
         {

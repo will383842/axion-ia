@@ -6,7 +6,7 @@
   "h1Accent": "gagne",
   "accroche": "Une présentation qui aboutit, et votre commission est là.",
   "reponse": "{{formule}} La commission est due quand le client a tout payé.",
-  "chapo": "Un apporteur d'affaires d'Axion-IA.com touche un forfait par journée vendue, plus un pourcentage quand l'entreprise présentée fait installer une automatisation. Le total suit les ventes réellement payées : personne ne peut l'annoncer d'avance.",
+  "chapo": "Un apporteur d'affaires touche, selon son contrat, un forfait par Journée IA payée, plus un pourcentage quand l'entreprise présentée fait installer une automatisation. Le total suit les ventes payées : personne ne peut l'annoncer d'avance.",
   "fil": "Combien gagne un apporteur d'affaires",
   "publieLe": "2026-12-27",
   "misAJour": "2026-12-30",
@@ -169,7 +169,7 @@
           },
           {
             "titre": "Une suite de commandes",
-            "texte": "Pendant l'attribution, les nouvelles commandes signées par l'entreprise comptent aussi pour vous.",
+            "texte": "Pendant l'attribution, les nouvelles commandes prévues à la grille du contrat comptent aussi pour vous.",
             "dessin": "relais"
           },
           {
@@ -320,7 +320,7 @@
     },
     {
       "question": "Un apporteur d'affaires est-il payé si la même entreprise commande à nouveau ?",
-      "reponse": "Oui, pendant la période où cette entreprise lui est attribuée : chaque nouvelle commande signée avec Axion-IA.com compte aussi. La commission suit alors le paiement complet de cette commande.",
+      "reponse": "Oui, pendant la période où cette entreprise lui est attribuée, pour les prestations prévues à la grille du contrat. Une maintenance, par exemple, n'en ouvre pas. La commission suit le paiement complet de la commande.",
       "sources": [
         {
           "type": "plan12A",

@@ -125,11 +125,11 @@
       "intertitre": "Le numéro d'abord, la causette ensuite ?",
       "accent": "causette",
       "parler": "Les démarches vous semblent brumeuses ? Dites-nous où vous en êtes. Nous écoutons, et nous vous orientons vers les bons interlocuteurs officiels.",
-      "avancer": "Votre activité de retouches à domicile est déclarée ? Une cliente dirige une société : vous la présentez, nous prenons la suite.",
+      "avancer": "Vous faites des retouches à domicile et avez aussi déclaré l'apport d'affaires ? Une cliente dirige une société : vous la présentez, nous prenons la suite.",
       "simples": "Prenez le temps qu'il faut pour vos formalités. Venir nous parler avant d'avoir tout réglé est parfaitement bienvenu."
     },
     "vitrine": {
-      "espace": "Une fois inscrit, vous disposez d'un espace personnel où chaque entreprise signalée a sa place et son étape, à l'écart de vos autres papiers.",
+      "espace": "Une fois le contrat signé, vous disposez d'un espace personnel où chaque entreprise signalée a sa place et son étape, à l'écart de vos autres papiers.",
       "pageWeb": "Votre activité déclarée mérite une vitrine : grâce à cette page à votre prénom, le chef de l'atelier d'à côté vous joint sans chercher partout."
     },
     "premierClient": {
@@ -464,8 +464,8 @@
       "carte": "Près du miroir, sur l'établi ou dans la voiture, une carte à imprimer se tend quand la conversation tourne autour du bureau."
     },
     "premierClient": {
-      "intertitre": "Qui s'assoit chez vous et dirige une équipe ?",
-      "accent": "chez vous",
+      "intertitre": "Qui, parmi vos clients, dirige une équipe ?",
+      "accent": "vos clients",
       "connaissances": "Songez à la cliente qui répond à ses courriels pendant sa couleur. Tendez-lui un flyer au moment de partir, avec une phrase sincère.",
       "visites": "Quand vous livrez une commande ou une retouche dans un bureau, laissez un flyer à la personne qui dirige et dites votre métier."
     },

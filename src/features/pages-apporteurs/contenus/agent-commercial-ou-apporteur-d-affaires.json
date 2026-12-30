@@ -360,7 +360,7 @@
     },
     {
       "question": "Un apporteur d'affaires a-t-il un secteur réservé comme un agent ?",
-      "reponse": "Non. Axion-IA.com lui réserve chaque établissement déclaré : 60 jours, puis 6 mois si l'entreprise prend rendez-vous dans ce délai. Aucun territoire n'est attribué.",
+      "reponse": "Non. Axion-IA.com lui réserve chaque établissement déclaré : 60 jours, puis 6 mois à partir du rendez-vous, s'il est pris dans ce délai et a bien lieu. Aucun territoire n'est attribué.",
       "sources": [
         {
           "type": "site",

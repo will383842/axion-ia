@@ -326,7 +326,7 @@
     },
     {
       "question": "Combien coûte La Journée IA pour l'entreprise ?",
-      "reponse": "Son prix public est de {{prix}} HT, à titre indicatif, selon le contrat et les conditions de vente. Renvoyez le dirigeant vers la page de l'offre, qui fait foi.",
+      "reponse": "Son prix public est de {{prix}} HT, à titre indicatif, selon les conditions de vente. Renvoyez le dirigeant vers la page de l'offre, qui fait foi.",
       "sources": [
         {
           "type": "plan12A",

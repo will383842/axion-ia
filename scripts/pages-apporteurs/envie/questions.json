@@ -123,7 +123,7 @@
   "la-journee-ia-ce-que-vous-recommandez": [
     {
       "question": "Combien coûte La Journée IA pour l'entreprise ?",
-      "reponse": "Son prix public est de {{prix}} HT, à titre indicatif, selon le contrat et les conditions de vente. Renvoyez le dirigeant vers la page de l'offre, qui fait foi."
+      "reponse": "Son prix public est de {{prix}} HT, à titre indicatif, selon les conditions de vente. Renvoyez le dirigeant vers la page de l'offre, qui fait foi."
     },
     {
       "question": "Comment présenter La Journée IA en une phrase à un dirigeant ?",
@@ -145,7 +145,7 @@
   "offre-apporteur-d-affaires-independant": [
     {
       "question": "L'offre d'Axion-IA.com convient-elle à un indépendant qui débute ?",
-      "reponse": "Oui, dès que son numéro SIREN est actif. Aucun chiffre d'affaires passé n'est demandé : il suffit de connaître un dirigeant qui accepte d'être présenté."
+      "reponse": "Oui, dès que son numéro SIREN est actif et l'apport d'affaires déclaré. Aucun chiffre d'affaires passé n'est demandé : il suffit de connaître un dirigeant qui accepte d'être présenté."
     },
     {
       "question": "Peut-on devenir apporteur d'affaires à Lyon, Marseille, Toulouse ou en zone rurale ?",
