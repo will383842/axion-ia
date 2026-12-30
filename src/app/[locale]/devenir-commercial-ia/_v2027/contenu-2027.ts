@@ -276,7 +276,7 @@ export const FAQ: ReadonlyArray<QuestionApporteur> = [
 export const FAQ_FACEBOOK: ReadonlyArray<QuestionApporteur> = [
   {
     q: "À qui penser en premier ?",
-    r: "À une personne qui dirige et que vous saluez par son prénom. Elle peut tenir une entreprise, présider une association ou travailler dans une collectivité.",
+    r: "À une personne qui dirige et que vous saluez par son prénom. Elle peut tenir une entreprise, présider une association ou diriger un service dans une collectivité.",
   },
   {
     q: "Comment lancer la conversation sans réciter un argumentaire ?",

@@ -26,7 +26,7 @@ export const TEXTES_APPORTEUR: TextesCorpsApporteurs = {
   h1: { avant: "Apporteur d’affaires : présentez ", accent: "un dirigeant" },
   hero: {
     court: "Si l’entreprise paie sa Journée IA, à titre indicatif.",
-    long: "Voici la commission, à titre indicatif et selon votre contrat, quand la personne que vous avez présentée commande une Journée IA et règle toute sa facture.",
+    long: "Voici la commission, à titre indicatif et selon votre contrat, quand l’entreprise que vous avez présentée commande une Journée IA et paie toute la facture.",
     sansMontant:
       "Une commission quand l’entreprise présentée paie sa Journée IA, selon votre contrat.",
     prudence: "Si l’entreprise ne paie pas de Journée IA, rien ne vous est dû.",
@@ -56,7 +56,7 @@ export const TEXTES_APPORTEUR: TextesCorpsApporteurs = {
       },
     ],
     miseEnService: {
-      titre: "Et si elle va plus loin\u00a0?",
+      titre: "Et si l’entreprise va plus loin\u00a0?",
       condition: "des frais de mise en service hors taxes, lorsque l’entreprise les a réglés",
     },
     regle: "Donner un nom ne déclenche rien : seule une facture réglée compte.",
@@ -75,7 +75,7 @@ export const TEXTES_APPORTEUR: TextesCorpsApporteurs = {
         id: "mois",
         titre: "Le rythme",
         gros: "Mensuel",
-        texte: "le programme est renouvelé à chaque début de période",
+        texte: "un nouveau programme chaque mois",
       },
       {
         id: "espace",
@@ -132,7 +132,7 @@ export const TEXTES_APPORTEUR: TextesCorpsApporteurs = {
       {
         titre: "Laissez faire l’équipe",
         texte:
-          "Axion-IA.com écrit en citant votre nom, rencontre, établit le devis, anime la journée et facture.",
+          "Axion-IA.com écrit en citant votre nom, rencontre l’entreprise, fait le devis, anime la journée et envoie la facture.",
       },
       {
         titre: "Recevez votre commission",
@@ -162,7 +162,7 @@ export const TEXTES_APPORTEUR: TextesCorpsApporteurs = {
     titre: { avant: "Avant de ", accent: "vous lancer" },
     items: ["Une entreprise à votre nom", "Un accord signé", "Une personne en tête"],
     statut:
-      "Il faut un SIREN actif, avec l’apport d’affaires déclaré. Cette activité indépendante n’est pas un emploi : personne ne fixe vos horaires ni votre nombre de présentations. Aucun droit d’entrée. Vos déplacements et votre téléphone restent à votre charge.",
+      "Il faut un SIREN actif, avec l’apport d’affaires déclaré. Cette activité indépendante n’est pas un emploi : personne ne fixe vos horaires ni votre nombre de présentations. Aucun droit d’entrée, aucune exclusivité, aucun CV demandé. Vos déplacements et votre téléphone restent à votre charge.",
   },
   faqTitre: "Avant une première présentation",
   appelFinal: { titre: { avant: "Un nom vous ", accent: "vient", apres: "\u00a0?" } },
