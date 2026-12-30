@@ -1,3 +1,5 @@
+// @vitest-environment node
+// Rendu PDF réel : sous jsdom, react-pdf prend sa version navigateur, qui ne lit pas le logo.
 /**
  * Tests CONTENU — facture (conformité mentions obligatoires B2B / fiscales).
  *
@@ -149,7 +151,7 @@ describe("FacturePdf — identifiants vendeur manquants signalés (jamais masqu�
     const text = factureText(makeFacture({ identite: { ...IDENTITE, siret: "" } }));
     expect(text).toContain("Non renseigné");
     // Le libellé reste présent (la ligne n'est pas masquée).
-    expect(text).toContain("SIRET de l'organisme");
+    expect(text).toContain("SIRET d'Axion-IA SAS");
   });
 
   // ───────────────────────────────────────────────────────────────────────────

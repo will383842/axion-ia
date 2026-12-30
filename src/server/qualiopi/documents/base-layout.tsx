@@ -690,6 +690,11 @@ interface SignatureZoneProps {
   intro?: string;
   /** Ligne « Fait à …, le … » avec la date. Si fournie, affichée avant les cases. */
   faitLe?: string;
+  /**
+   * Qui conserve la pièce signée, dans les phrases de preuve. Défaut « l'organisme », inchangé pour
+   * toutes les pièces existantes ; devis (charte v2) : la raison sociale.
+   */
+  nomOrganisme?: string;
 }
 
 const signatureLocal = StyleSheet.create({
@@ -773,7 +778,13 @@ const signatureLocal = StyleSheet.create({
  * L'empreinte est toujours affichée : c'est elle qui rend la signature
  * vérifiable par un tiers, et sans elle le reste n'est qu'une affirmation.
  */
-function SignatureApposee({ preuve }: { preuve: PreuveSignature }): React.ReactElement {
+function SignatureApposee({
+  preuve,
+  nomOrganisme,
+}: {
+  preuve: PreuveSignature;
+  nomOrganisme: string;
+}): React.ReactElement {
   return (
     <View>
       <Text style={pdfStyles.signatureBoxName}>{preuve.signataireNom}</Text>
@@ -791,8 +802,7 @@ function SignatureApposee({ preuve }: { preuve: PreuveSignature }): React.ReactE
         </Text>
       ) : preuve.provider === "docuseal" ? (
         <Text style={signatureLocal.mentionPreuve}>
-          Signature électronique simple recueillie via DocuSeal (outil auto-hébergé). Le PDF signé
-          et le journal d&apos;audit du fournisseur sont conservés par l&apos;organisme.
+          {`Signature électronique simple recueillie via DocuSeal (outil auto-hébergé). Le PDF signé et le journal d'audit du fournisseur sont conservés par ${nomOrganisme}.`}
         </Text>
       ) : preuve.methode === "confirmation_accessible" ? (
         <Text style={signatureLocal.mentionPreuve}>
@@ -812,7 +822,7 @@ function SignatureApposee({ preuve }: { preuve: PreuveSignature }): React.ReactE
         <Text style={signatureLocal.mentionPreuve}>{preuve.mentionPapier}</Text>
       ) : preuve.methode === "papier_scanne" ? (
         <Text style={signatureLocal.mentionPreuve}>
-          Signature manuscrite sur papier, versée au dossier par l&apos;organisme.
+          {`Signature manuscrite sur papier, versée au dossier par ${nomOrganisme}.`}
         </Text>
       ) : null}
       <Text style={signatureLocal.empreinte}>{`Empreinte : ${preuve.empreinte}`}</Text>
@@ -825,7 +835,12 @@ function SignatureApposee({ preuve }: { preuve: PreuveSignature }): React.ReactE
  * `signatureZone`/`signatureBox`/`signatureLabel`/`signatureLu` redéfinis
  * dans chaque template. Les encadrés s'étalent uniformément.
  */
-export function SignatureZone({ parties, intro, faitLe }: SignatureZoneProps): React.ReactElement {
+export function SignatureZone({
+  parties,
+  intro,
+  faitLe,
+  nomOrganisme = "l'organisme",
+}: SignatureZoneProps): React.ReactElement {
   return (
     <View wrap={false}>
       {intro ? <Text style={signatureLocal.intro}>{intro}</Text> : null}
@@ -835,7 +850,7 @@ export function SignatureZone({ parties, intro, faitLe }: SignatureZoneProps): R
           <View key={i} style={pdfStyles.signatureBox}>
             <Text style={pdfStyles.signatureBoxTitle}>{p.titre}</Text>
             {p.signature ? (
-              <SignatureApposee preuve={p.signature} />
+              <SignatureApposee preuve={p.signature} nomOrganisme={nomOrganisme} />
             ) : (
               <>
                 <Text style={signatureLocal.approuve}>Lu et approuvé</Text>

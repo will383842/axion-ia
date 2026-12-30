@@ -28,6 +28,8 @@ import {
   Titre,
   Tuile,
 } from "@/server/qualiopi/documents/charte/v2";
+import { DevisPdf } from "../devis";
+import { FacturePdf } from "../facture";
 import type { OrganismeIdentite } from "@/server/qualiopi/documents/organisme";
 import {
   LEGAL_MENTIONS,
@@ -107,8 +109,46 @@ function specimenChassis(): React.ReactElement<DocumentProps> {
   );
 }
 
+/** P1 et P2 : données fictives, montants ronds sans rapport avec le catalogue. */
+const LIGNES_SPECIMEN = [{ designation: "Ligne d'exemple", quantite: 1, prixUnitaireHtCents: 100 }];
+const CLIENT_SPECIMEN = { raisonSociale: "Client fictif", adresse: "Adresse fictive" };
+
+function specimenDevis(): React.ReactElement<DocumentProps> {
+  return (
+    <DevisPdf
+      data={{
+        numero: NUMERO,
+        dateEmission: "01/01/2027",
+        dateValidite: "31/01/2027",
+        identite: IDENTITE_SPECIMEN,
+        client: CLIENT_SPECIMEN,
+        lignes: LIGNES_SPECIMEN,
+        regimeTva: "assujetti",
+      }}
+    />
+  );
+}
+
+function specimenFacture(): React.ReactElement<DocumentProps> {
+  return (
+    <FacturePdf
+      data={{
+        numero: NUMERO,
+        dateEmission: "01/01/2027",
+        dateEcheance: "31/01/2027",
+        identite: IDENTITE_SPECIMEN,
+        client: CLIENT_SPECIMEN,
+        lignes: LIGNES_SPECIMEN,
+        regimeTva: "assujetti",
+      }}
+    />
+  );
+}
+
 export const SPECIMENS_V2027: Readonly<Record<string, () => React.ReactElement<DocumentProps>>> = {
   chassis: specimenChassis,
+  devis: specimenDevis,
+  facture: specimenFacture,
 };
 
 export function specimenConnu(piece: string): boolean {

@@ -529,7 +529,11 @@ describe("P6a : sources v2027", () => {
       .filter((f) => f.endsWith(".tsx") && !f.endsWith(".spec.tsx"));
     for (const f of consommateurs) {
       const src = fs.readFileSync(path.join(racine, "documents/templates", f), "utf8");
-      expect(src, f).not.toMatch(/v2027\//);
+      // Devis et facture (basculés, REFONTE-436) n'en lisent que la composition « sans mot coupé ».
+      const lu = ["devis.tsx", "facture.tsx"].includes(f)
+        ? src.replace('from "./v2027/composition-pieces"', "")
+        : src;
+      expect(lu, f).not.toMatch(/v2027\//);
     }
   });
 });
