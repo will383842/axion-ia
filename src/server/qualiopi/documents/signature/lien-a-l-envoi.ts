@@ -75,6 +75,8 @@ const MSG_PIECE_DIFFERENTE =
 const MSG_SIGNE = "Le client a déjà signé ce devis : refusez cet e-mail.";
 const MSG_RENVOI_PERIME =
   "La validité du devis est dépassée : prolongez-la, puis préparez un nouvel e-mail (aucun lien n'est créé).";
+const MSG_PREMIER_ENVOI_PERIME =
+  "La date de validité du devis est passée : refusez cet e-mail, prolongez la date, puis renvoyez le devis (aucun lien n'est créé).";
 /** Clé R2 d'un PDF de devis : `documents/<année à 4 chiffres>/devis/<numéro de la pièce>.pdf`
  *  (même construction que `generateDocument` et `sendDevisAction`). */
 const FORME_CLE_PDF = /^documents\/\d{4}\/devis\/([^/]+)\.pdf$/;
@@ -474,6 +476,10 @@ async function premierEnvoi<R extends VerdictEnfilage>(a: {
           if (devis.statut !== "brouillon") return refus(MSG_PAS_BROUILLON);
           if (devis.updatedAt.getTime() !== new Date(marqueur.devisUpdatedAt).getTime()) {
             return refus(MSG_MODIFIE);
+          }
+          // Validité passée pendant l'attente : aucun lien n'est créé.
+          if (!devisDansSaValidite(devis.dateValidite, new Date())) {
+            return refus(MSG_PREMIER_ENVOI_PERIME);
           }
           if (
             await versionRemplaceeBloqueEmission(tx, {

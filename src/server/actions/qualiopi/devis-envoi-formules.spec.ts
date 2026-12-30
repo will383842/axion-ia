@@ -118,7 +118,7 @@ function devis(over: Record<string, unknown> = {}) {
     montantTotalHtCents: 0,
     montantOpcoEstimeCents: null,
     resteAChargeCents: null,
-    dateValidite: new Date("2026-12-31T00:00:00Z"),
+    dateValidite: new Date("2099-12-31T00:00:00Z"),
     client: {
       type: "entreprise",
       raisonSociale: "Client SA",
