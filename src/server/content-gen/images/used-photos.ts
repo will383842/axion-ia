@@ -5,7 +5,8 @@
  *   1. `Article.featuredImage` — image principale, TOUS statuts (publié, brouillon,
  *      en attente) ;
  *   2. `ArticleTranslation.body` — images du corps (HTML `<img src=…>`) ;
- *   3. réservations Redis (7 j) — photos choisies mais pas encore persistées
+ *   3. `ContentGenJob.outputJsonRaw.heroImageFilePath` — photo des brouillons pas encore publiés ;
+ *   4. réservations Redis (7 j) — photos choisies mais pas encore persistées
  *      (article en cours de génération / publication), pour deux jobs concurrents.
  *
  * Base indisponible → on LÈVE (échec fermé) : mieux vaut une image en attente
@@ -38,6 +39,14 @@ export async function loadUsedPhotoKeys(): Promise<Set<string>> {
     FROM article_translations t, regexp_matches(t.body, ${PHOTO_KEY_REGEX_SOURCE}, 'g') AS m
     WHERE t.body LIKE '%images.unsplash.com%'`;
   for (const r of rows ?? []) if (r.key) used.add(r.key);
+
+  // Brouillons : la photo vit dans la sortie du job tant que l'article n'est pas publié.
+  const brouillons = await prisma.$queryRaw<Array<{ key: string }>>`
+    SELECT DISTINCT m[1] AS key
+    FROM content_gen_jobs j,
+      regexp_matches(j."outputJsonRaw"->>'heroImageFilePath', ${PHOTO_KEY_REGEX_SOURCE}, 'g') AS m
+    WHERE j."outputJsonRaw"->>'heroImageFilePath' LIKE '%images.unsplash.com%'`;
+  for (const r of brouillons ?? []) if (r.key) used.add(r.key);
 
   try {
     const reserved = (await redis.keys(`${RESERVED_PREFIX}*`)) as string[] | null;

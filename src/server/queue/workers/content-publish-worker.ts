@@ -149,6 +149,7 @@ import { lireMetasPrises } from "@/server/content-gen/quality/metas-publication-
 import { financementPublicAutoriseAujourdhui } from "@/server/content-gen/quality/doctrine-check";
 // F122 — photos Unsplash intercalées dans le corps (best-effort, crédit photographe).
 import { injectBodyImages } from "@/server/content-gen/images/inject-body-images";
+import { photoALaPublication } from "@/server/content-gen/images/photo-a-la-publication";
 import { reinsererPhotosAnciennes } from "@/server/content-gen/images/reinserer-photos-refresh";
 import { heroPhotosActif } from "@/server/content-gen/images/interrupteur-photos";
 // Refonte 2026-06-22 — liens internes profonds article->article (best-effort).
@@ -1686,9 +1687,26 @@ async function executePublishPipeline(
     }
   }
   // Si la hero a été nullifiée, on droppe les métadonnées orphelines associées.
-  const heroImageAlt = heroImageFilePath ? heroImageAltRaw : null;
-  const heroPhotographerName = heroImageFilePath ? heroPhotographerNameRaw : null;
-  const heroPhotographerUrl = heroImageFilePath ? heroPhotographerUrlRaw : null;
+  let heroImageAlt = heroImageFilePath ? heroImageAltRaw : null;
+  let heroPhotographerName = heroImageFilePath ? heroPhotographerNameRaw : null;
+  let heroPhotographerUrl = heroImageFilePath ? heroPhotographerUrlRaw : null;
+  // Aucune photo trouvée à la génération : un second essai ici, jamais bloquant.
+  if (!heroImageFilePath && !refreshImageEnTete && cgJob.contentType !== "blog_from_rss") {
+    const entree = cgJob.inputPayload as Record<string, unknown> | null;
+    const texteDe = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
+    const photo = await photoALaPublication({
+      jobId: cgJob.id,
+      contentType: cgJob.contentType,
+      motCle: texteDe(output["primaryKeyword"]) || texteDe(entree?.["primaryKeyword"]),
+      titre: texteDe(output["title"]),
+    });
+    if (photo) {
+      heroImageFilePath = photo.url;
+      heroImageAlt = photo.alt;
+      heroPhotographerName = photo.photographerName;
+      heroPhotographerUrl = photo.photographerUrl;
+    }
+  }
 
   // B.7 P0-6 P1.5 — Outline SimHash propage depuis content-gen-worker.
   const outlineSimhash =

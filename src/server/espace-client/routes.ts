@@ -15,6 +15,8 @@ export const CHEMIN_ENTRER = `${CHEMIN_ACCES}/entrer`;
 /** Le POST qui consomme le lien. Sous `CHEMIN_ACCES` : c'est là que vit le cookie de pré-entrée. */
 export const CHEMIN_VALIDER = `${CHEMIN_ACCES}/valider`;
 export const CHEMIN_ACCES_INVALIDE = `${CHEMIN_ESPACE_CLIENT}/acces-invalide`;
+/** « À savoir » : ce qu'est cet espace. Session exigée, comme les autres pages. */
+export const CHEMIN_A_SAVOIR = `${CHEMIN_ESPACE_CLIENT}/a-savoir`;
 export const CHEMIN_DEMANDER = `${CHEMIN_ESPACE_CLIENT}/demander-acces`;
 export const CHEMIN_DEMANDER_ENVOI = `${CHEMIN_DEMANDER}/envoi`;
 /** POST : quitter cet appareil. */

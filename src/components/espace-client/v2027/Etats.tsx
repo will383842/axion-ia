@@ -6,13 +6,13 @@ import type { CadreEspace, PageEspace } from "./types";
 
 interface Props {
   cadre: CadreEspace;
-  courant: PageEspace;
+  courant?: PageEspace;
 }
 
 /** Hauteurs fixes, proches de l'écran final : la page ne saute pas à l'arrivée du contenu. */
 export function EcranChargement({ cadre, courant }: Props) {
   return (
-    <ChassisClient cadre={cadre} courant={courant}>
+    <ChassisClient cadre={cadre} {...(courant ? { courant } : {})}>
       <div aria-busy="true">
         <h1 className="sr">Chargement en cours</h1>
         <span className="sr" role="status">
@@ -32,7 +32,7 @@ export function EcranChargement({ cadre, courant }: Props) {
 
 export function EcranErreur({ cadre, courant, reessayerHref }: Props & { reessayerHref: string }) {
   return (
-    <ChassisClient cadre={cadre} courant={courant}>
+    <ChassisClient cadre={cadre} {...(courant ? { courant } : {})}>
       <h1 className="sr">Mon espace</h1>
       <section className="etat err vide-e" role="alert">
         <span className="ico">

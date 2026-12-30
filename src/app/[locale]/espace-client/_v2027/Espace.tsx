@@ -7,6 +7,7 @@ import {
   type ProchaineDate,
   type ProchaineEtape,
 } from "@/components/espace-client/v2027/Accueil";
+import { ASavoir } from "@/components/espace-client/v2027/ASavoir";
 import {
   Documents,
   PHRASE_LIEN_ENVOYE,
@@ -121,13 +122,20 @@ export function Panne2027({
   reessayerHref,
 }: {
   membre: MembreConnecte | null;
-  courant: PageEspace;
+  courant?: PageEspace;
   reessayerHref: string;
 }) {
   const cadre: CadreEspace = membre
     ? cadreDe(membre)
     : { personne: "", entreprise: "", role: "lecteur", liens };
-  return <EcranErreur cadre={cadre} courant={courant} reessayerHref={reessayerHref} />;
+  return (
+    <EcranErreur cadre={cadre} {...(courant ? { courant } : {})} reessayerHref={reessayerHref} />
+  );
+}
+
+/** « À savoir » : texte fixe, dans le même châssis. */
+export function ASavoirEspace2027({ membre }: { membre: MembreConnecte }) {
+  return <ASavoir cadre={cadreDe(membre)} />;
 }
 
 /** Le programme est rangé avec les conventions, mais il ne se signe pas : il garde son propre picto. */

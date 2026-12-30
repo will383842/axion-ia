@@ -16,7 +16,7 @@ vi.mock("@/server/content-gen/images/backfill-hero", () => ({
   countHeroBackfillTargets: vi.fn(),
 }));
 
-import { computeDuplicates } from "../duplicate-report";
+import { computeDuplicates, heroDuplicateTargets } from "../duplicate-report";
 import {
   reportDuplicateImages,
   replaceDuplicateHero,
@@ -83,5 +83,26 @@ describe("actions du rapport : admin seulement", () => {
     const id = "3f1c2a52-6a3e-4c55-9d52-2d6f1b9c1a11";
     expect(await replaceDuplicateHero({ articleId: id })).toEqual({ replaced: true });
     expect(backfill).toHaveBeenCalledWith({ articleIds: [id], limit: 1 });
+  });
+});
+
+describe("doublons de photo principale à changer", () => {
+  it("garde la photo sur le premier article (le plus ancien) et désigne les autres", () => {
+    const ref = (articleId: string, heroKey: string | null) => ({
+      articleId,
+      slug: articleId,
+      title: articleId,
+      heroKey,
+      bodyKeys: [],
+    });
+    expect(
+      heroDuplicateTargets([
+        ref("ancien", "photo-1-x"),
+        ref("b", "photo-1-x"),
+        ref("c", "photo-2-x"),
+        ref("d", null),
+        ref("e", "photo-1-x"),
+      ]),
+    ).toEqual(["b", "e"]);
   });
 });

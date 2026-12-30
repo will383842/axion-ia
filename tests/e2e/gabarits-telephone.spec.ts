@@ -1,5 +1,5 @@
 /**
- * Contrôle « téléphone » des modèles d'articles v2/v3 (src/components/article-v2/**).
+ * Contrôle « téléphone » des modèles d'articles 2027 (src/app/[locale]/blog/_v2027/**).
  *
  * Rend CHAQUE code de `GABARITS_ARTICLE` (donc tout modèle ajouté plus tard à la liste,
  * sans toucher ce fichier) sur la page d'aperçu `/fr/blog/apercu-gabarit/<code>` et vérifie,
@@ -19,7 +19,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
-import { GABARITS_ARTICLE } from "../../src/components/article-v2/types";
+import { GABARITS_ARTICLE } from "../../src/server/content-gen/blog/gabarits";
 
 const LARGEURS = [320, 360, 390, 412, 768, 1280] as const;
 /** Hauteurs réalistes : un petit téléphone fait 568 px de haut, pas 800. */
@@ -55,7 +55,7 @@ async function mesurer(page: Page, largeur: number) {
       // élément par élément (hors cadres défilants, décor et SVG), sinon un bloc trop large serait
       // rogné en silence (perte de contenu, WCAG 1.4.10).
       for (const el of Array.from(racine.querySelectorAll<HTMLElement>("*"))) {
-        if (el.closest(".table-scroll, .tableau__defilant, svg, [aria-hidden='true']")) continue;
+        if (el.closest(".cmp-tab, .g-tab, table, .m-clip, svg, [aria-hidden='true']")) continue;
         const r = el.getBoundingClientRect();
         if (r.width > 0 && r.right > window.innerWidth + 1)
           defauts["a"]!.push(
@@ -99,8 +99,10 @@ async function mesurer(page: Page, largeur: number) {
 
       // (b) texte courant
       for (const p of Array.from(
-        racine.querySelectorAll<HTMLElement>(".corps-html p, .corps-html li"),
-      ).slice(0, 12)) {
+        racine.querySelectorAll<HTMLElement>(".a-main .a-txt p, .a-main .a-txt li"),
+      )
+        .filter((p) => !p.closest(".a-cit, .g-def")) // citation, définition : grand corps, interligne serré voulu
+        .slice(0, 12)) {
         if (!visible(p) || (p.textContent ?? "").trim().length < 40) continue;
         const cs = getComputedStyle(p);
         const fs = parseFloat(cs.fontSize);
@@ -326,7 +328,8 @@ for (const gabarit of GABARITS_ARTICLE) {
           const m = await page.evaluate(() => {
             const el = document.activeElement as HTMLElement | null;
             if (!el || !el.closest("[data-gabarit]")) return null;
-            const r = el.getBoundingClientRect();
+            // Un lien sur deux lignes : son rectangle englobant couvre aussi le lien voisin.
+            const r = el.getClientRects()[0] ?? el.getBoundingClientRect();
             if (r.width < 1) return null;
             const pt = document.elementFromPoint(
               Math.min(Math.max(r.left + r.width / 2, 1), window.innerWidth - 1),
@@ -402,7 +405,7 @@ for (const gabarit of GABARITS_ARTICLE) {
         // Le gabarit (hors tableaux, qui défilent dans leur cadre) tient dans 320 px. L'en-tête du site,
         // commun à toutes les pages, est hors périmètre de ce contrôle.
         for (const el of Array.from(racine.querySelectorAll<HTMLElement>("*"))) {
-          if (el.closest(".table-scroll, .tableau__defilant, svg, [aria-hidden='true']")) continue;
+          if (el.closest(".cmp-tab, .g-tab, table, .m-clip, svg, [aria-hidden='true']")) continue;
           const r = el.getBoundingClientRect();
           if (r.width > 0 && r.right > window.innerWidth + 1)
             defauts.push(
@@ -413,6 +416,7 @@ for (const gabarit of GABARITS_ARTICLE) {
           const cs = getComputedStyle(el);
           if (!/(hidden|clip)/.test(cs.overflowX + cs.overflowY)) continue;
           if (!(el.textContent ?? "").trim()) continue;
+          if (el.matches(".m-clip")) continue; // fil d'Ariane réservé aux lecteurs d'écran au téléphone
           if (el.scrollHeight <= el.clientHeight + 2 && el.scrollWidth <= el.clientWidth + 2)
             continue;
           // Seul un enfant porteur de texte, hors décor, compte : les disques décoratifs rognés sont voulus.
