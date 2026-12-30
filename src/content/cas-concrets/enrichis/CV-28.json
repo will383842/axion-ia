@@ -61,7 +61,7 @@
     },
     {
       "question": "Comment garder des tables pour les clients de passage ?",
-      "reponse": "Les tables des clients de passage se gardent en n'ouvrant à la réservation qu'une partie de la salle. Vous pouvez, par exemple, ouvrir 24 places le samedi à 20 h. Vous changez ce nombre selon le jour, la météo pour la terrasse ou un événement près de chez vous."
+      "reponse": "Les tables des clients de passage se gardent en n'ouvrant à la réservation qu'une partie de la salle. Vous pouvez, par exemple, ouvrir 24 places le samedi à 20 h. Vous changez ce nombre selon le jour, la météo pour la terrasse ou un événement près de votre restaurant."
     },
     {
       "question": "Comment une annulation reçue par message est-elle traitée ?",

@@ -56,21 +56,21 @@ export const CONTENU = {
     // (verrouillé par `accueil-journee-ia.spec.ts`).
     // Accroche décidée par Williams le 22/12/2026 (la même que l'accueil v2027, `_v2027/Corps.tsx`).
     titrePartie1: "Plus de rentabilité, moins de charges.",
-    titreEm: "Mettez l’IA au travail chez vous.",
+    titreEm: "Mettez l’IA au travail dans votre entreprise.",
     titrePartie2: "",
-    sousTitre: `Commencez par la Journée IA, chez vous, partout en France. Le matin, nos collaborateurs regardent comment votre entreprise tourne vraiment et repèrent vos plus gros gains ; l’après-midi, ils forment vos équipes sur leurs propres dossiers. Vous recevez ensuite un rapport chiffré, en heures et en euros.`,
+    sousTitre: `Commencez par la Journée IA, dans vos locaux, partout en France. Le matin, nos collaborateurs regardent comment votre entreprise tourne vraiment et repèrent vos plus gros gains ; l’après-midi, ils forment vos équipes sur leurs propres dossiers. Vous recevez ensuite un rapport chiffré, en heures et en euros.`,
     lienJournee: "Découvrir la Journée IA · {{PRIX}}",
     reassurance: MICRO_TEXTE_RDV,
   },
 
   deuxFacons: {
     titre: "Deux façons de commencer avec l’IA dans votre organisation",
-    chapeauDebut: "Une journée chez vous",
+    chapeauDebut: "Une journée dans votre entreprise",
     chapeauMilieu: ", ou ",
     chapeauFin: "un échange en visio ou par téléphone",
     blocJournee: {
       surtitre: "Dans votre entreprise · partout en France",
-      titre: "La Journée IA : audit et formation IA chez vous",
+      titre: "La Journée IA : audit et formation IA dans votre entreprise",
       accroche:
         "En une journée, vous savez par où commencer, vos priorités classées, et vos équipes sont formées.",
       tuiles: [
@@ -134,7 +134,7 @@ export const CONTENU = {
   miseEnPlace: {
     titre: "Des implémentations IA sur mesure",
     chapeau:
-      "Après la journée, nous mettons en place ce qui rapporte le plus chez vous. Vous validez ce que l’IA prépare. Sur devis écrit, au forfait, si vous le décidez.",
+      "Après la journée, nous mettons en place ce qui rapporte le plus dans votre entreprise. Vous validez ce que l’IA prépare. Sur devis écrit, au forfait, si vous le décidez.",
     etiquette: "Exemple type",
     cartes: [
       {
@@ -304,7 +304,7 @@ export const CONTENU = {
         id: "faq-devis-relances",
         question: "Peut-on automatiser les devis et les relances avec l’IA ?",
         reponse:
-          "Oui, on peut automatiser les devis et les relances avec l’IA. Elle prépare le devis à partir de vos modèles et de vos notes ; les relances partent à la date que vous avez validée, et vous relisez avant chaque envoi. La Journée IA commence par repérer, chez vous, le temps réellement passé sur ces tâches, pour savoir si cela vaut la peine.",
+          "Oui, on peut automatiser les devis et les relances avec l’IA. Elle prépare le devis à partir de vos modèles et de vos notes ; les relances partent à la date que vous avez validée, et vous relisez avant chaque envoi. La Journée IA commence par repérer, sur place, le temps réellement passé sur ces tâches, pour savoir si cela vaut la peine.",
       },
       {
         id: "faq-chatgpt",
@@ -339,7 +339,7 @@ export const CONTENU = {
   rendezVous: {
     titre: "Commençons par un échange, gratuitement.",
     texte:
-      "Vous nous parlez de ce qui prend du temps à vos équipes : une tâche, ou dix. Lors de cet échange, nous voyons ensemble par où commencer. Le reste, nous le repérons pendant l’audit, chez vous. Chaque semaine sans rien changer, ces heures repartent.",
+      "Vous nous parlez de ce qui prend du temps à vos équipes : une tâche, ou dix. Lors de cet échange, nous voyons ensemble par où commencer. Le reste, nous le repérons pendant l’audit, sur place. Chaque semaine sans rien changer, ces heures repartent.",
     reassurance: MICRO_TEXTE_RDV,
     ecrireDebut: "Vous préférez écrire ?",
     ecrireLien: "Nous écrire",
