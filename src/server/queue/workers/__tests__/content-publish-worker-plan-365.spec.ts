@@ -23,6 +23,8 @@ const {
   redisExpireMock,
   cgUpdateMock,
   rqUpdateMock,
+  rqRetenueMock,
+  intentionMock,
   jobFindMock,
   planAllumeMock,
   revalidateMock,
@@ -48,6 +50,9 @@ const {
     redisExpireMock: vi.fn().mockResolvedValue(1),
     cgUpdateMock: vi.fn().mockResolvedValue(undefined),
     rqUpdateMock: vi.fn().mockResolvedValue(undefined),
+    // Vrai tant que personne n'a signé la fiche : la retenue conditionnelle la touche.
+    rqRetenueMock: vi.fn().mockResolvedValue({ count: 1 }),
+    intentionMock: { declarer: vi.fn(), liberer: vi.fn() },
     jobFindMock: vi.fn(),
     planAllumeMock: vi.fn().mockResolvedValue(true),
     revalidateMock: vi.fn().mockResolvedValue({ ok: true }),
@@ -80,7 +85,16 @@ vi.mock("bullmq", () => ({
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     article: { count: articleCountMock, findFirst: vi.fn().mockResolvedValue(null) },
-    reviewQueue: { findUnique: reviewFindMock, update: rqUpdateMock },
+    reviewQueue: {
+      findUnique: reviewFindMock,
+      update: rqUpdateMock,
+      // Retenue conditionnelle à `reviewedBy` vide : rejouée vers `rqUpdateMock` si elle touche.
+      updateMany: async (a: { where: { id: string }; data: unknown }) => {
+        const r = await rqRetenueMock(a);
+        if (r.count > 0) await rqUpdateMock({ where: { id: a.where.id }, data: a.data });
+        return r;
+      },
+    },
     contentGenJob: {
       update: cgUpdateMock,
       findUnique: jobFindMock,
@@ -855,6 +869,7 @@ describe("content-publish-worker — article approuvé automatiquement, pas enco
     readonly porte?: unknown;
     /** Sortie déjà écrite sur le job par une tentative précédente. */
     readonly memoire?: Record<string, unknown> | undefined;
+    readonly motCle?: string;
   }
   /** Joue la publication ; rend vrai si l'article a atteint la porte sans être gardé ensuite. */
   async function publier(cas: Cas): Promise<boolean> {
@@ -866,6 +881,7 @@ describe("content-publish-worker — article approuvé automatiquement, pas enco
       body: "x",
       bodyHtml: cas.html ?? "<p>Commencez par une seule tâche.</p>",
       factCheckClaudePasse: true,
+      ...(cas.motCle ? { primaryKeyword: cas.motCle } : {}),
       ...(cas.chaine ? { chaine: cas.chaine } : {}),
       ...(cas.memoire
         ? { questionFinaleSansRelecture: cas.memoire["questionFinaleSansRelecture"] }
@@ -883,6 +899,13 @@ describe("content-publish-worker — article approuvé automatiquement, pas enco
     vi.doMock("@/server/content-gen/porte-qualite-point-final-io", () => ({
       appliquerPointFinalPorte: porteMock,
     }));
+    if (cas.motCle) {
+      vi.doMock("@/server/content-gen/porte-qualite-contexte-reel-io", async (original) => ({
+        ...(await original<object>()),
+        declarerIntentionReelle: intentionMock.declarer,
+        libererIntentionReelle: intentionMock.liberer,
+      }));
+    }
     vi.doMock("@/server/content-gen/fact-check/verificateur-deux-phases", async (original) => ({
       ...(await original<
         typeof import("@/server/content-gen/fact-check/verificateur-deux-phases")
@@ -967,6 +990,59 @@ describe("content-publish-worker — article approuvé automatiquement, pas enco
       questionMock.mockResolvedValue('{"reste": true}');
       expect(await publier({ par: "will" })).toBe(true);
       expect(questionMock).not.toHaveBeenCalled();
+    });
+
+    it("approuvé par une personne pendant la question : pas retenu, sa décision reste", async () => {
+      // La personne signe pendant que le vérificateur répond.
+      questionMock.mockImplementation(async () => {
+        const signee = review("will");
+        signee.job.inputPayload = { title: "Titre" } as never;
+        signee.job.outputJsonRaw = {
+          title: "Titre",
+          slug: "titre",
+          body: "x",
+          bodyHtml: "<p>Commencez par une seule tâche.</p>",
+          factCheckClaudePasse: true,
+        } as never;
+        reviewFindMock.mockResolvedValue(signee);
+        rqRetenueMock.mockResolvedValueOnce({ count: 0 });
+        return '{"reste": true, "phrases": ["p"]}';
+      });
+      expect(await publier({ plan: false })).toBe(true);
+      expect(questionMock).toHaveBeenCalledTimes(1);
+      expect(codes()).not.toContain("question_finale");
+      // La fiche n'est ni remise à relire ni réécrite dans son statut.
+      expect(
+        rqUpdateMock.mock.calls.filter((c) => (c[0] as { data: { status?: string } }).data.status),
+      ).toEqual([]);
+      expect(rqRetenueMock.mock.calls.at(-1)![0]).toMatchObject({
+        where: { reviewedBy: null },
+      });
+    });
+
+    it("écarté par une personne pendant la question : rien n'est réécrit", async () => {
+      questionMock.mockImplementation(async () => {
+        reviewFindMock.mockResolvedValue({ ...review("will"), status: "rejected" });
+        rqRetenueMock.mockResolvedValueOnce({ count: 0 });
+        return '{"reste": true}';
+      });
+      await publier({});
+      expect(codes()).not.toContain("question_finale");
+      // La fiche n'est ni remise à relire ni réécrite dans son statut.
+      expect(
+        rqUpdateMock.mock.calls.filter((c) => (c[0] as { data: { status?: string } }).data.status),
+      ).toEqual([]);
+    });
+
+    it("retenu par la question : le mot-clé réservé juste avant est rendu", async () => {
+      process.env.CONTENT_PORTE_QUALITE = "true";
+      intentionMock.declarer.mockResolvedValue({ issue: "declaree", cle: "mot cle" });
+      intentionMock.liberer.mockReset();
+      questionMock.mockResolvedValue('{"reste": true}');
+      await publier({ memoire: undefined, motCle: "mot clé" });
+      delete process.env.CONTENT_PORTE_QUALITE;
+      expect(codes()).toContain("question_finale");
+      expect(intentionMock.liberer).toHaveBeenCalledWith("cg-1", "mot cle");
     });
 
     it("verdict gardé sur le job : le même texte n'est pas repayé, un autre texte l'est", async () => {

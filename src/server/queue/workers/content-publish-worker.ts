@@ -1086,12 +1086,12 @@ async function executePublishPipeline(
   // à l'instant ; décide du tier de naissance. Jamais lue dans l'entrée du job.
   let doubleConditionVerifiee = false;
   let doubleConditionArticle = false;
+  // Intention réservée par CETTE tentative : rendue si le contenu n'est pas publié.
+  let intentionReservee: string | null = null;
   if (!existingArticle && !forcee) {
     // Les générateurs habituels n'écrivent ni le mot-clé principal ni les apports, et ne déclarent
     // pas l'intention : complétés ici, en mémoire. Les critères et les seuils restent les mêmes.
     let sortiePorte: typeof output = output;
-    // Intention réservée par CETTE tentative : rendue si le contenu n'est pas publié.
-    let intentionReservee: string | null = null;
     if (process.env.CONTENT_PORTE_QUALITE === "true") {
       const entreeJob = cgJob.inputPayload as Record<string, unknown> | null;
       // Textes écrits avant la garantie des liens internes à la génération : complétés ici, dans
@@ -2198,6 +2198,27 @@ async function executePublishPipeline(
       textesFinaux: [title, metaTitle, metaDescription, directAnswer ?? "", bodyHtml],
     });
     if (motif) {
+      // La question dure : une personne a pu décider entre-temps. La fiche n'est retenue que si
+      // personne ne l'a signée (condition dans la base, pas sur la lecture du début).
+      const retenue = await prisma.reviewQueue.updateMany({
+        where: { id: reviewQueueId, reviewedBy: null, status: { in: ["approved", "promoted_t1"] } },
+        data: {
+          status: "pending",
+          reviewNotes: [review.reviewNotes?.slice(0, 500), motif]
+            .filter(Boolean)
+            .join("\n")
+            .slice(0, 2000),
+        },
+      });
+      if (retenue.count === 0) {
+        // Approuvée par une personne : sa mise en file a été ignorée (cette tâche est en cours),
+        // on rejoue donc depuis la base, où la question n'est plus posée. Écartée : rien à défaire.
+        if (await estApprouveeParUnHumain(reviewQueueId)) {
+          return executePublishPipeline(job, publishState);
+        }
+        return;
+      }
+      if (intentionReservee) await libererIntentionReelle(cgJob.id, intentionReservee);
       await logStepError(cgJob.id, "validation", `Publication refusée : ${motif}`, {
         question_finale: true,
       });
@@ -2208,16 +2229,6 @@ async function executePublishPipeline(
         }))
       )
         return;
-      await prisma.reviewQueue.update({
-        where: { id: reviewQueueId },
-        data: {
-          status: "pending",
-          reviewNotes: [review.reviewNotes?.slice(0, 500), motif]
-            .filter(Boolean)
-            .join("\n")
-            .slice(0, 2000),
-        },
-      });
       rafraichirPastillesConsole();
       return;
     }

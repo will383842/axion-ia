@@ -71,6 +71,15 @@ const GAIN = mot(
 const VOTRE_RESULTAT = `(?:votre|vos) (?:[a-z'-]+ )?${RESULTAT_PROMIS}`;
 const MULTIPLIER = "(?:doubl|tripl|quadrupl|decupl|multipli|boost|augment)";
 
+/** Impératif (« Divisez… ») ou « vous divisez… ». */
+const ORDRE = "(?:(?<=^|[.!:;,] )|vous )";
+const PART = "(?:par (?:deux|trois|quatre|cinq|dix|[0-9]+)|de moitie|d'un (?:tiers|quart))";
+const POSTE =
+  "(?:votre|vos) (?:[a-z'-]+ )?(?:charges?|couts?|depenses?|factures?|frais|temps|delais?)";
+const NOMBRE =
+  "(?:une?|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|[0-9]+|plusieurs|des|quelques)";
+const DUREE = "(?:minutes?|heures?|jours?|journees?|demi-journees?|semaines?)";
+
 const PROMESSES: ReadonlyArray<{
   readonly re: RegExp;
   /** La phrase doit aussi correspondre à l'un de ces motifs. */
@@ -96,6 +105,20 @@ const PROMESSES: ReadonlyArray<{
   {
     re: mot(
       `(?:(?<=^|[.!:;,] )|vous )(?:${MULTIPLIER}(?:ez|iez)|faites (?:exploser|grimper|decoller|bondir|doubler|tripler)) ${VOTRE_RESULTAT}`,
+    ),
+    horsHypothese: true,
+  },
+  // « Divisez vos coûts par deux », « Réduisez vos charges de moitié ».
+  {
+    re: mot(
+      `${ORDRE}(?:divisez|reduisez|diminuez|baissez) (?:${POSTE} (?:[a-z'-]+ ){0,3}${PART}|${PART} ${POSTE})`,
+    ),
+    horsHypothese: true,
+  },
+  // « Vous gagnez deux heures par jour » : une durée chiffrée, pas « vous gagnez à commencer petit ».
+  {
+    re: mot(
+      `${ORDRE}(?:gagnez|economisez|recuperez|liberez) (?:${NOMBRE}) ${DUREE} (?:par|chaque|toutes les|tous les)`,
     ),
     horsHypothese: true,
   },
@@ -151,7 +174,7 @@ const PROMESSES: ReadonlyArray<{
   },
   {
     re: mot(
-      `${RESULTAT_PROMIS} (?:(?:est|sont|sera|seront|reste|restent) )?(?:[a-z]+ment )?(?:garanti|assure)(?:e|s|es)?(?! par)|garanti(?:t|ssent|ra|ront) (?:[a-z'-]+ ){0,4}${RESULTAT_PROMIS}`,
+      `${RESULTAT_PROMIS} (?:(?:de|en) [a-z'-]+ )?(?:(?:est|sont|sera|seront|reste|restent) )?(?:[a-z]+ment )?(?:garanti|assure)(?:e|s|es)?(?! par)|garanti(?:t|ssent|ra|ront) (?:[a-z'-]+ ){0,4}${RESULTAT_PROMIS}`,
     ),
   },
   // « Sinon vous êtes remboursé », « nous vous remboursons ». « Remboursé par l'assurance » : non.
@@ -268,7 +291,7 @@ const PAS_UN_NOM_SEUL = /(?:er|ir|re|tion|sion|ment|age|ance|ence|isme|ique|ité
 
 /** Client sans nom : « notre client », « un de nos clients », « une PME que nous accompagnons ». */
 const CLIENT_ANONYME = new RegExp(
-  `${D}(?:[Nn]otre client(?:e)?|[Nn]os client(?:e)?s|(?:[Ll]['’])?[Uu]n(?:e)? de nos client(?:e)?s|(?:[Uu]ne?|[Cc]e|[Cc]et|[Cc]ette|[Nn]otre)\\s+(?:${STRUCTURES}|${FONCTION})(?:\\s+\\p{Ll}+){0,2}?\\s+(?:que nous (?:accompagnons|suivons|avons (?:accompagnée?|formée?))|de nos clients|cliente?))${F}`,
+  `${D}(?:(?<![Ss]i )(?<![Qq]uand )(?:[Uu]n client|[Uu]ne cliente|[Uu]n de mes clients)|[Uu]ne? (?:${STRUCTURES}|${FONCTION})(?=\\s+a(?:\\s+\\p{Ll}+)?\\s+(?:doublé|triplé|quadruplé|multiplié|divisé)\\s)|[Nn]otre client(?:e)?|[Nn]os client(?:e)?s|(?:[Ll]['’])?[Uu]n(?:e)? de nos client(?:e)?s|(?:[Uu]ne?|[Cc]e|[Cc]et|[Cc]ette|[Nn]otre)\\s+(?:${STRUCTURES}|${FONCTION})(?:\\s+\\p{Ll}+){0,2}?\\s+(?:que nous (?:accompagnons|suivons|avons (?:accompagnée?|formée?))|de nos clients|cliente?))${F}`,
   "gu",
 );
 
