@@ -201,8 +201,8 @@ export const FICHE_ROUEN: FicheLocale = {
       a: "Oui, chacune des 71 communes de la Métropole Rouen Normandie est couverte, d’Amfreville-la-Mi-Voie à Sotteville-lès-Rouen. Nous n’avons aucun local normand : nous nous rendons dans vos locaux. Un échange gratuit décide de la date et de l’adresse, sans engagement ni réservation obligatoire ensuite.",
     },
     {
-      q: "Quelles écoles rouennaises peut-on repérer ?",
-      a: "L’Université de Rouen Normandie, l’INSA Rouen Normandie, NEOMA Business School et l’ESIGELEC. Université, école d’ingénieurs publique, école de commerce et école d’ingénieurs généralistes : quatre profils différents, qui relèvent de la formation diplômante, alors que nos journées portent sur le travail quotidien de votre équipe.",
+      q: "Où se forme-t-on après le bac à Rouen ?",
+      a: "L’Université de Rouen Normandie, l’INSA Rouen Normandie, NEOMA Business School et l’ESIGELEC. Université, école d’ingénieurs publique, école de commerce et école d’ingénieurs généralistes : quatre profils différents, qui relèvent des études supérieures, alors que nos journées portent sur le travail quotidien de votre équipe.",
     },
   ],
 };

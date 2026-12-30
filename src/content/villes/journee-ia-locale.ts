@@ -408,7 +408,7 @@ export function faqVille(
   return [
     {
       q: `La Journée IA peut-elle se tenir dans nos locaux ${a} ?`,
-      a: `Oui. Nous venons dans votre entreprise ${a}, comme partout en France. ${presence} la journée se déroule sur place, avec vos équipes et vos dossiers, à la date fixée avec vous pendant l’échange gratuit et sans engagement.`,
+      a: `Oui. Nous venons dans votre entreprise ${a}, comme partout en France. ${presence} la journée se déroule dans vos locaux, avec vos équipes et vos dossiers, à la date fixée avec vous pendant l’échange gratuit et sans engagement.`,
     },
     {
       q: `Combien coûte la Journée IA ${a} ?`,

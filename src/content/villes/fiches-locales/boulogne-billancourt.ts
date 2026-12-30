@@ -254,7 +254,7 @@ export const FICHE_BOULOGNE_BILLANCOURT: FicheLocale = {
     },
     {
       q: "Les institutions citées sont-elles implantées à Boulogne-Billancourt ?",
-      a: "Pas forcément : ce sont des repères d’Île-de-France, sans implantation que nous puissions affirmer à Boulogne-Billancourt. Pour lire le territoire, mieux vaut partir des chiffres de l’Urssaf, qui comptent les établissements employeurs et leurs salariés dans la commune même, qu’à partir d’une liste d’adresses.",
+      a: "Pas forcément : ce sont des repères à l’échelle de l’Île-de-France tout entière. Pour lire le territoire, mieux vaut partir des chiffres de l’Urssaf, qui comptent les établissements employeurs et leurs salariés dans la commune même, qu’à partir d’une liste d’adresses.",
     },
   ],
 };

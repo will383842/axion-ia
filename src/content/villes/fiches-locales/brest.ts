@@ -130,7 +130,7 @@ export const FICHE_BREST: FicheLocale = {
   },
   faqLocale: [
     {
-      q: "Quelles écoles brestoises peut-on repérer ?",
+      q: "Quelles écoles trouve-t-on à Brest ?",
       a: "Trois établissements qui annoncent un campus à Brest : l’Université de Bretagne Occidentale, IMT Atlantique et l’ENSTA. S’y ajoute le Pôle Mer Bretagne Atlantique, consacré à la mer. Pour leurs formations et leurs rencontres, consultez directement leurs sites ; la Journée IA, elle, porte sur les tâches de votre équipe.",
     },
     {

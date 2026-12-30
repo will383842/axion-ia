@@ -135,7 +135,7 @@ describe("titles et descriptions des villes", () => {
     expect(siege).toContain(
       "Notre siège est à Grenoble : nos équipes viennent dans votre entreprise",
     );
-    expect(siege).toContain("Notre siège est à Grenoble, et la journée se déroule sur place");
+    expect(siege).toContain("Notre siège est à Grenoble, et la journée se déroule dans vos locaux");
     for (const v of VILLES_CORE.filter((x) => x.slug !== "grenoble")) {
       const t = textes(v.slug);
       expect(t, v.slug).toContain("Nous n’avons pas de bureau sur place : la journée");
