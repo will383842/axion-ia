@@ -73,6 +73,7 @@ const FICHES = [
     "qr-codes/[id]",
     "qualiopi/clients/[id]",
     "qualiopi/clients/[id]/projets/[projetId]",
+    "qualiopi/facturation/[id]",
     "qualiopi/sessions/[id]",
     "rendez-vous/rencontres/[rencontreId]",
     "users/[id]",

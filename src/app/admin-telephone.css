@@ -3,9 +3,9 @@
  *
  * Importée par `AdminTopbar` (donc sur tous les écrans de la console connectée).
  * Règles hors couche, comme `admin.css` : elles l'emportent sur les utilitaires.
- * Au-delà de 1023 px, rien ne change.
+ * Au-delà de 1023 px, et à l'impression, rien ne change.
  */
-@media (max-width: 1023px) {
+@media screen and (max-width: 1023px) {
   /* Un tableau large défile seul, dans son propre cadre. `position: relative` retient aussi
      les textes `sr-only` (absolus), qui sinon s'échappent du cadre et élargissent la page. */
   .admin-main .overflow-x-auto,
