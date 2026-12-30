@@ -187,7 +187,7 @@ export async function creerAvisClient(a: CreerAvisArgs): Promise<ResultatCreatio
       person: { email: a.email, firstName: d.firstName, lastName: d.lastName ?? null },
       ...(d.companyName ? { company: { name: d.companyName } } : {}),
       consent: { version: CONSENT_VERSION, textRef: "review-form" },
-      payload: { rating: d.rating },
+      payload: { rating: d.rating, ...(a.nonVerifie ? { antispamNonVerifie: true } : {}) },
     });
 
     const alerte = a.nonVerifie

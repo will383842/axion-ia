@@ -545,6 +545,13 @@ describe("soumettreQuestionnaire", () => {
     expect(await soumettreQuestionnaire(entree())).toMatchObject({ ok: true });
     expect(m.turnstile).not.toHaveBeenCalled();
   });
+  it("une saisie à corriger ne consomme aucun envoi", async () => {
+    const r = await soumettreQuestionnaire(entree({ attestation: false }));
+    expect(r).toMatchObject({ ok: false, motif: "invalide" });
+    const cles = m.rate.mock.calls.map((c) => c[0] as string);
+    expect(cles).toHaveLength(1);
+    expect(cles[0]).toMatch(/^equipe-questionnaire:essai:/);
+  });
   it("limite de débit dépassée : rien d'écrit", async () => {
     m.rate.mockResolvedValue({ allowed: false, count: 6, remaining: 0, resetAt: 0, panne: false });
     expect(await soumettreQuestionnaire(entree())).toMatchObject({ ok: false, motif: "limite" });

@@ -10,12 +10,13 @@
  */
 
 import { prisma } from "@/lib/prisma";
+import { estSourceNonVerifiee } from "@/lib/antispam-formulaires";
 import { decryptPii, isDecryptedEmailUsable } from "@/lib/pii-crypto";
 import { SITE_URL } from "@/lib/site-url";
 import { estMotifRefus, libelleMotifRefus } from "@/lib/reviews/motifs-refus";
 import { envoiAvis, type IssueEnvoiAvis } from "./envoi-avis";
 
-export type IssueRefus = IssueEnvoiAvis | "sans_adresse" | "motif_inconnu";
+export type IssueRefus = IssueEnvoiAvis | "sans_adresse" | "motif_inconnu" | "non_verifie";
 
 export async function envoyerRefusAvis(p: {
   avisId: string;
@@ -47,9 +48,11 @@ export async function notifierRefusAvisClient(
 ): Promise<IssueRefus> {
   const r = await prisma.customerReview.findUnique({
     where: { id: avisId },
-    select: { motifRefus: true, contactEmailEnc: true, authorFirstName: true },
+    select: { motifRefus: true, contactEmailEnc: true, authorFirstName: true, source: true },
   });
   if (!r?.motifRefus) return "motif_inconnu";
+  // Envoi sans vérification anti-spam : l'adresse saisie peut être celle d'un tiers.
+  if (estSourceNonVerifiee(r.source)) return "non_verifie";
   const issue = await envoyerRefusAvis({
     avisId,
     publicCible: "client",

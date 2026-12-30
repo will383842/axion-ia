@@ -78,7 +78,8 @@ export const reponsesSchema = z
     consentVersion: z.literal(CONSENT_VERSION),
     /** SHA-256 (hex) du code de retrait, calculé dans le navigateur. */
     codeRetraitHash: z.string().regex(/^[0-9a-f]{64}$/),
-    turnstileToken: z.string().min(1).max(4096),
+    /** Facultatif : sans jeton vérifié, la réponse est enregistrée et marquée. */
+    turnstileToken: z.string().max(4096).optional(),
     /** Pot de miel : jamais rempli par une personne. */
     website: z.string().optional(),
     /** Instant d'ouverture du formulaire (ms) : obligatoire, sinon le délai minimal serait contournable. */

@@ -34,7 +34,7 @@ describe("retirerReponsesScore", () => {
     await retirerReponsesScore({ empreinte: HASH_OK, turnstileToken: "j" });
     expect(deleteManyMock).toHaveBeenCalledTimes(1);
     expect(deleteManyMock.mock.calls[0]![0]).toEqual({
-      where: { codeRetraitHash: HASH_OK, source: "score-ia-pme" },
+      where: { codeRetraitHash: HASH_OK, source: { in: ["score-ia-pme", "score-ia-pme-nv"] } },
     });
   });
 

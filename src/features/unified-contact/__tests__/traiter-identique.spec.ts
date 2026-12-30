@@ -160,6 +160,16 @@ describe("limites par connexion : une même entreprise ne se gêne pas", () => {
     expect(verifie.limit).toBeGreaterThan(sans.limit);
   });
 
+  it("essais : 30 par connexion et par 10 minutes, au-delà rien n'est traité", async () => {
+    h.checkRateLimit.mockResolvedValue({ allowed: false });
+    const r = await submitUnifiedContactAction(ETAT, formulaire());
+    expect(r.ok).toBe(false);
+    expect(appels()).toEqual([
+      ["unified-contact:essai:203.0.113.7", { limit: 30, windowSec: 600 }],
+    ]);
+    expect(h.submissionCreate).not.toHaveBeenCalled();
+  });
+
   it("une saisie refusée ne consomme aucun envoi", async () => {
     const fd = formulaire();
     fd.set("email", "pas-un-mail");

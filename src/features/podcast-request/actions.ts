@@ -53,9 +53,14 @@ export async function submitPodcastRequestAction(
 ): Promise<PodcastRequestState> {
   const ip = await getClientIp();
 
-  // 1. Rate-limit (3 demandes / 10 min / IP)
-  const rl = await checkRateLimit(`podcast-request:${ip}`, { limit: 3, windowSec: 600 });
-  if (!rl.allowed) return { ok: false, error: "Trop de tentatives. Réessayez plus tard." };
+  // 1. Anti-martèlement : compteur de TENTATIVES, large. La limite d'envois, plus bas, n'est
+  // consommée que par une demande complète.
+  const connexion = cleDeComptage(ip);
+  const essais = await checkRateLimit(`podcast-request:essai:${connexion}`, {
+    limit: 30,
+    windowSec: 600,
+  });
+  if (!essais.allowed) return { ok: false, error: "Trop de tentatives. Réessayez plus tard." };
 
   // 2. Honeypot (bot → succès silencieux, on ne lui apprend rien)
   const leurre = formData.get("website");
@@ -92,18 +97,18 @@ export async function submitPodcastRequestAction(
   const rawSource = String(formData.get("source") ?? "form");
   const source = ALLOWED_SOURCES.has(rawSource) ? rawSource : "form";
 
-  if (!verifie) {
-    const envois = await checkRateLimit(`podcast-request:non-verifie:${cleDeComptage(ip)}`, {
-      limit: 5,
-      windowSec: 3600,
-    });
-    if (!envois.allowed) {
-      return {
-        ok: false,
-        error:
-          "Plusieurs demandes viennent d'être envoyées depuis cette connexion. Réessayez plus tard, ou écrivez à contact@axion-ia.com.",
-      };
-    }
+  // Limite d'ENVOIS. Vérifié : par adresse exacte et large, plusieurs personnes d'une même
+  // entreprise ne se gênent pas. Non vérifié : par connexion et serrée.
+  const envois = await checkRateLimit(
+    verifie ? `podcast-request:${ip}` : `podcast-request:non-verifie:${connexion}`,
+    verifie ? { limit: 12, windowSec: 600 } : { limit: 5, windowSec: 3600 },
+  );
+  if (!envois.allowed) {
+    return {
+      ok: false,
+      error:
+        "Plusieurs demandes viennent d'être envoyées depuis cette connexion. Réessayez plus tard, ou écrivez à contact@axion-ia.com.",
+    };
   }
 
   const userAgent = (await headers()).get("user-agent") ?? null;
@@ -143,7 +148,7 @@ export async function submitPodcastRequestAction(
       person: { email: d.email, fullName: d.leaderName, phone: d.phone },
       company: { name: d.companyName, postcode: d.postalCode, city: d.city, sector: d.activity },
       consent: { version: CONSENT_VERSION, textRef: "podcast-form" },
-      payload: { source },
+      payload: { source, ...(verifie ? {} : { antispamNonVerifie: true }) },
     });
 
     // 7 bis. Accusé de réception au dirigeant (2026-08-13).

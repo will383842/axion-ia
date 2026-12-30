@@ -4,6 +4,7 @@
 // Lecture des stats + recalcul du snapshot. (La génération d'articles
 // `barometer_insight` est ajoutée avec le générateur — cf. tranche 8.)
 
+import { SOURCE_SCORE_NON_VERIFIEE } from "@/lib/score-ia-pme/constantes";
 import * as Sentry from "@sentry/nextjs";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
@@ -41,9 +42,10 @@ export interface BarometerAdminStats {
 export async function getBarometerStats(): Promise<BarometerAdminStats> {
   await requireAdmin();
   try {
-    const [total, seeded, snapshotRow, historyCount, analysis] = await Promise.all([
+    const [total, seeded, nonVerifiees, snapshotRow, historyCount, analysis] = await Promise.all([
       prisma.barometerResponse.count(),
       prisma.barometerResponse.count({ where: { visitorId: { startsWith: "seed:" } } }),
+      prisma.barometerResponse.count({ where: { source: SOURCE_SCORE_NON_VERIFIEE } }),
       prisma.barometerSnapshot.findUnique({ where: { key: SNAPSHOT_KEY_LATEST } }),
       prisma.barometerSnapshotHistory.count(),
       readLatestAnalysis(),
@@ -53,7 +55,7 @@ export async function getBarometerStats(): Promise<BarometerAdminStats> {
     return {
       totalResponses: total,
       seededResponses: seeded,
-      realResponses: total - seeded,
+      realResponses: total - seeded - nonVerifiees,
       lastComputedAt: snapshotRow?.computedAt.toISOString() ?? null,
       snapshot,
       segmentCounts: {

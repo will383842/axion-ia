@@ -15,6 +15,7 @@ import { verifyTurnstile } from "@/lib/turnstile";
 import { reponsesSchema } from "@/lib/barometre-questionnaire/schema";
 import {
   CAMPAGNE,
+  CAMPAGNE_NON_VERIFIEE,
   CONSENT_VERSION,
   QUESTIONNAIRE_VERSION,
   RATE_LIMIT_PREFIX,
@@ -55,9 +56,9 @@ export async function envoyerReponsesBarometre(input: unknown): Promise<EnvoiSta
       return { ok: false, error: "Trop de tentatives. Merci de réessayer plus tard." };
     }
 
-    if (!(await verifyTurnstile(d.turnstileToken, ip))) {
-      return { ok: false, error: "Vérification anti-robot refusée. Rien n'a été enregistré." };
-    }
+    // Turnstile, souple : une vraie personne n'est jamais bloquée. Sans vérification, la réponse
+    // est enregistrée, marquée et écartée des chiffres publiés.
+    const verifie = await verifyTurnstile(d.turnstileToken, ip).catch(() => false);
 
     const reponses = {
       q1: d.q1,
@@ -78,7 +79,7 @@ export async function envoyerReponsesBarometre(input: unknown): Promise<EnvoiSta
 
     await prisma.barometreQuestionnaireReponse.create({
       data: {
-        campagne: CAMPAGNE,
+        campagne: verifie ? CAMPAGNE : CAMPAGNE_NON_VERIFIEE,
         questionnaireVersion: QUESTIONNAIRE_VERSION,
         consentVersion: CONSENT_VERSION,
         codeRetraitHash: d.codeRetraitHash,

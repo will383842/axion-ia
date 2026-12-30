@@ -92,11 +92,17 @@ describe("envoyerReponsesBarometre", () => {
     expect(createMock).not.toHaveBeenCalled();
   });
 
-  it("Turnstile refusé : aucun create", async () => {
+  it("vérification refusée, absente ou en panne : réponse enregistrée et marquée", async () => {
+    const campagne = () => createMock.mock.calls.at(-1)![0].data.campagne as string;
     tsMock.mockResolvedValue(false);
-    const r = await envoyerReponsesBarometre({ ...UTILISATEUR, ...lent });
-    expect(r.ok).toBe(false);
-    expect(createMock).not.toHaveBeenCalled();
+    expect(await envoyerReponsesBarometre({ ...UTILISATEUR, ...lent })).toEqual({ ok: true });
+    expect(campagne()).toBe("barometre-2027-nv");
+    const { turnstileToken: _omis, ...sansJeton } = UTILISATEUR as Record<string, unknown>;
+    expect(await envoyerReponsesBarometre({ ...sansJeton, ...lent })).toEqual({ ok: true });
+    expect(campagne()).toBe("barometre-2027-nv");
+    tsMock.mockRejectedValue(new Error("panne"));
+    expect(await envoyerReponsesBarometre({ ...UTILISATEUR, ...lent })).toEqual({ ok: true });
+    expect(campagne()).toBe("barometre-2027-nv");
   });
 
   it("limite de débit dépassée : aucun create, clé sans IP en clair", async () => {

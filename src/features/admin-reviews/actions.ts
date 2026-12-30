@@ -21,6 +21,7 @@ import { lireCvVerifie, deleteCv } from "@/server/careers/cv-storage";
 import { storeReviewPhotoPublic, deleteReviewPhotoPublic } from "@/server/reviews/photo-storage";
 import { getServiceLine } from "@/lib/reviews/service-lines";
 import { estMotifRefus } from "@/lib/reviews/motifs-refus";
+import { NOTE_PHOTO_ECARTEE } from "@/lib/antispam-formulaires";
 import { notifierRefusAvisClient } from "@/server/reviews/refus";
 import { notifierPublicationAvis } from "@/server/reviews/publication";
 import { EXPIRATION_IMMEDIATE } from "@/server/cache/expiration-immediate";
@@ -329,8 +330,19 @@ export async function rejectReviewAction(
   // Un refus SANS motif est refusé : l'auteur doit pouvoir lire pourquoi (transparence).
   const motif = formData.get("motif");
   if (!estMotifRefus(motif)) return { ok: false, error: "Choisissez le motif du refus." };
-  const notes = (formData.get("notes") as string | null)?.slice(0, 2000) ?? null;
+  let notes = (formData.get("notes") as string | null)?.slice(0, 2000) ?? null;
   try {
+    // La note « photo à redemander » survit au refus, même si la note interne est réécrite.
+    const avant = await prisma.customerReview.findUnique({
+      where: { id },
+      select: { moderationNotes: true },
+    });
+    if (
+      avant?.moderationNotes?.includes(NOTE_PHOTO_ECARTEE) &&
+      !notes?.includes(NOTE_PHOTO_ECARTEE)
+    ) {
+      notes = notes ? `${NOTE_PHOTO_ECARTEE} ${notes}` : NOTE_PHOTO_ECARTEE;
+    }
     const updated = await setStatus(id, "rejected", session, {
       moderationNotes: notes,
       motifRefus: motif,

@@ -41,6 +41,7 @@ import {
   QUESTIONNAIRE_VERSION,
   RATE_LIMIT_PREFIX,
   SOURCE_SCORE,
+  SOURCE_SCORE_NON_VERIFIEE,
 } from "@/lib/score-ia-pme/constantes";
 
 export type AjoutObservatoireState = { ok: true } | { ok: false; error: string };
@@ -83,7 +84,8 @@ const inputSchema = z
     consentVersion: z.literal(CONSENT_VERSION),
     // SHA-256 (hex) du code de retrait, calculé dans le navigateur.
     codeRetraitHash: z.string().regex(/^[0-9a-f]{64}$/),
-    turnstileToken: z.string().min(1).max(4096),
+    /** Facultatif : sans jeton vérifié, la réponse est enregistrée et marquée. */
+    turnstileToken: z.string().max(4096).optional(),
     // Anti-spam (non persistés)
     website: z.string().optional(),
     startedAt: z.number().optional(),
@@ -116,10 +118,9 @@ export async function ajouterALObservatoire(input: unknown): Promise<AjoutObserv
     if (!rl.allowed)
       return { ok: false, error: "Trop de tentatives. Merci de réessayer plus tard." };
 
-    // Turnstile vérifié côté serveur (comme le formulaire existant).
-    if (!(await verifyTurnstile(data.turnstileToken, ip))) {
-      return { ok: false, error: "Vérification anti-robot refusée. Rien n'a été enregistré." };
-    }
+    // Turnstile, souple : une vraie personne n'est jamais bloquée. Sans vérification, la réponse
+    // est enregistrée, marquée et écartée des chiffres publiés.
+    const verifie = await verifyTurnstile(data.turnstileToken, ip).catch(() => false);
 
     const jour = auJour(new Date());
     const rawAnswers = {
@@ -164,7 +165,7 @@ export async function ajouterALObservatoire(input: unknown): Promise<AjoutObserv
         rawAnswers,
         submittedAt: jour,
         createdAt: jour,
-        source: SOURCE_SCORE,
+        source: verifie ? SOURCE_SCORE : SOURCE_SCORE_NON_VERIFIEE,
         consentVersion: CONSENT_VERSION,
         codeRetraitHash: data.codeRetraitHash,
       },

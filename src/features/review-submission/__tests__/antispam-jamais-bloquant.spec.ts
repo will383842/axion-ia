@@ -1,3 +1,4 @@
+// @vitest-environment node
 // Un avis spontané d'une vraie personne n'est jamais bloqué par la vérification anti-spam :
 // il est enregistré « en attente », marqué, sans e-mail vers l'adresse saisie.
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -9,6 +10,8 @@ const m = vi.hoisted(() => ({
   rate: vi.fn(),
   turnstile: vi.fn(),
   storeCv: vi.fn(),
+  crm: vi.fn(),
+  ip: vi.fn(),
 }));
 
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
@@ -17,12 +20,12 @@ vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 vi.mock("@/lib/prisma", () => ({
   prisma: { customerReview: { create: m.create }, city: { findFirst: vi.fn() } },
 }));
-vi.mock("@/server/crm-sync", () => ({ syncReviewToCrm: vi.fn() }));
+vi.mock("@/server/crm-sync", () => ({ syncReviewToCrm: m.crm }));
 vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: m.rate }));
 vi.mock("@/lib/turnstile", () => ({ verifyTurnstile: m.turnstile }));
 vi.mock("@/lib/pii-crypto", () => ({ encryptPii: (s: string) => `enc:${s}` }));
 vi.mock("@/lib/security/ip-hash", () => ({ hashIp: () => "h" }));
-vi.mock("@/lib/client-ip", () => ({ getClientIp: async () => "203.0.113.9" }));
+vi.mock("@/lib/client-ip", () => ({ getClientIp: m.ip }));
 vi.mock("@/server/notifications", () => ({ notify: m.notify }));
 vi.mock("@/server/queue/queues", () => ({ enqueueEmail: m.enqueueEmail }));
 vi.mock("@/lib/admin-path", () => ({ adminPath: () => "/admin/avis" }));
@@ -66,6 +69,7 @@ describe("avis spontané sans vérification anti-spam", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     compteurs();
+    m.ip.mockResolvedValue("203.0.113.9");
     m.turnstile.mockResolvedValue(false);
     m.create.mockResolvedValue({ id: "avis-1" });
     m.storeCv.mockResolvedValue("prive/p.jpg");
@@ -117,5 +121,44 @@ describe("avis spontané sans vérification anti-spam", () => {
     await submitReviewAction(vide, formulaire());
     expect(m.create).toHaveBeenCalled();
     expect(m.notify).not.toHaveBeenCalled();
+  });
+
+  const cles = () => m.rate.mock.calls.map((c) => c[0] as string);
+
+  it("marque l'envoi au CRM quand l'adresse n'est pas vérifiée", async () => {
+    await submitReviewAction(vide, formulaire());
+    expect(m.crm.mock.calls[0]![0].payload).toEqual({ rating: 4, antispamNonVerifie: true });
+  });
+
+  it("vérifié : l'envoi au CRM ne porte aucune marque", async () => {
+    m.turnstile.mockResolvedValue(true);
+    await submitReviewAction(vide, formulaire());
+    expect(m.crm.mock.calls[0]![0].payload).toEqual({ rating: 4 });
+  });
+
+  it("une saisie à corriger ne consomme aucun envoi", async () => {
+    const f = formulaire();
+    f.set("comment", "trop court");
+    expect((await submitReviewAction(vide, f)).ok).toBe(false);
+    expect(cles()).toEqual(["review-submit:essai:203.0.113.9"]);
+    expect(m.rate.mock.calls[0]![1]).toEqual({ limit: 30, windowSec: 600 });
+  });
+
+  it("vérifié : 12 envois par adresse, pour ne pas gêner les collègues", async () => {
+    m.turnstile.mockResolvedValue(true);
+    await submitReviewAction(vide, formulaire());
+    const appel = m.rate.mock.calls.find((c) => c[0] === "review-submit:203.0.113.9");
+    expect(appel?.[1]).toEqual({ limit: 12, windowSec: 600 });
+  });
+
+  it("deux adresses IPv6 du même réseau partagent le compteur", async () => {
+    m.ip.mockResolvedValue("2001:db8:1:2::1");
+    await submitReviewAction(vide, formulaire());
+    const premier = cles().find((c) => c.startsWith("review-submit:non-verifie:"));
+    m.rate.mockClear();
+    m.ip.mockResolvedValue("2001:db8:1:2:ffff::9");
+    await submitReviewAction(vide, formulaire());
+    expect(premier).toBeDefined();
+    expect(cles()).toContain(premier);
   });
 });

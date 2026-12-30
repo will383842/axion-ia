@@ -346,7 +346,9 @@ export default async function AvisDetailPage({ params, searchParams }: PageProps
                     <p className="admin-meta-small">
                       {r.motifRefusNotifieAt
                         ? `Auteur informé le ${DATE_FMT.format(r.motifRefusNotifieAt)}.`
-                        : "Auteur pas encore informé par e-mail."}
+                        : estSourceNonVerifiee(r.source)
+                          ? "Reçu sans vérification anti-spam : aucun e-mail n'est envoyé à cette adresse."
+                          : "Auteur pas encore informé par e-mail."}
                     </p>
                   ) : null}
                 </form>

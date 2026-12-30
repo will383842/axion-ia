@@ -10,14 +10,13 @@
 import { getClientIp } from "@/lib/client-ip";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { cleDeComptage } from "@/lib/client-ip-core";
-import { LIMITE_DEPOT_PAR_IP } from "@/lib/reviews/config";
 import { verifyTurnstile } from "@/lib/turnstile";
 import { encryptPii } from "@/lib/pii-crypto";
 import { hashIp } from "@/lib/security/ip-hash";
 import { parseLocale } from "@/lib/schemas/locale";
 import { signalerHoneypot } from "@/lib/security/honeypot-observable";
 import { reviewSubmissionSchema } from "@/lib/schemas/review-submission-schema";
-import { creerAvisClient, PHOTO_MAX_BYTES } from "./creer-avis";
+import { creerAvisClient, PHOTO_MAX_BYTES, validatePhoto } from "./creer-avis";
 
 export type ReviewSubmissionState =
   | { ok: true; reviewId: string; lienGoogle?: string | null; photoEcartee?: boolean }
@@ -61,9 +60,14 @@ export async function submitReviewAction(
 ): Promise<ReviewSubmissionState> {
   const ip = await getClientIp();
 
-  // 1. Débit (M17) : 10 avis / heure / IP
-  const rl = await checkRateLimit(`review-submit:${ip}`, LIMITE_DEPOT_PAR_IP);
-  if (!rl.allowed) return { ok: false, error: "Trop de tentatives. Réessayez plus tard." };
+  // 1. Anti-martèlement : compteur de TENTATIVES, large. La limite d'envois, plus bas, n'est
+  // consommée que par un avis complet.
+  const connexion = cleDeComptage(ip);
+  const essais = await checkRateLimit(`review-submit:essai:${connexion}`, {
+    limit: 30,
+    windowSec: 600,
+  });
+  if (!essais.allowed) return { ok: false, error: "Trop de tentatives. Réessayez plus tard." };
 
   // 2. Leurre (robot → succès silencieux)
   const leurre = formData.get("website");
@@ -99,18 +103,25 @@ export async function submitReviewAction(
 
   let photoGardee = photo instanceof File && photo.size > 0 ? photo : null;
   let photoEcartee = false;
+  if (photoGardee) {
+    const erreur = validatePhoto(photoGardee, Buffer.from(await photoGardee.arrayBuffer()));
+    if (erreur) return { ok: false, error: erreur };
+  }
+
+  // Limite d'ENVOIS. Vérifié : par adresse exacte et large, plusieurs personnes d'une même
+  // entreprise ne se gênent pas. Non vérifié : par connexion et serrée.
+  const envois = await checkRateLimit(
+    verifie ? `review-submit:${ip}` : `review-submit:non-verifie:${connexion}`,
+    verifie ? { limit: 12, windowSec: 600 } : { limit: 5, windowSec: 3600 },
+  );
+  if (!envois.allowed) {
+    return {
+      ok: false,
+      error:
+        "Plusieurs avis viennent d'être envoyés depuis cette connexion. Réessayez plus tard, ou écrivez à contact@axion-ia.com.",
+    };
+  }
   if (!verifie) {
-    const envois = await checkRateLimit(`review-submit:non-verifie:${cleDeComptage(ip)}`, {
-      limit: 5,
-      windowSec: 3600,
-    });
-    if (!envois.allowed) {
-      return {
-        ok: false,
-        error:
-          "Plusieurs avis viennent d'être envoyés depuis cette connexion. Réessayez plus tard, ou écrivez à contact@axion-ia.com.",
-      };
-    }
     // Les fichiers s'écrivent sur le disque : gardés pour les premiers envois seulement.
     if (
       photoGardee &&
