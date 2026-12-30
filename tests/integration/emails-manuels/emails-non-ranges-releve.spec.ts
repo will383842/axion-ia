@@ -1178,6 +1178,7 @@ describe("retrait automatique", () => {
     expect((await passer(client, plus(T0, 15))).retires).toEqual({
       "fiche-creee": 1,
       "message-range": 0,
+      "rapport-automatique": 0,
     });
     const [l] = await lignes();
     expect(l).toMatchObject({ rangeMotif: "fiche-creee", rangeLe: plus(T0, 15) });
@@ -1211,6 +1212,7 @@ describe("retrait automatique", () => {
       expect((await passer(client, plus(T0, 15))).retires).toEqual({
         "fiche-creee": 0,
         "message-range": 0,
+        "rapport-automatique": 0,
       });
       expect(await lignes()).toMatchObject([{ traiteLe: null, traitePar: null, rangeLe: null }]);
     },
@@ -1280,5 +1282,118 @@ describe("retrait automatique", () => {
       data: REMETTRE_A_TRAITER,
     });
     expect((await passer(client, plus(T0, 30))).retires).toMatchObject({ "message-range": 0 });
+  });
+});
+
+describe("rapports DMARC", () => {
+  const OBJET =
+    "Report Domain: axion-ia.com Submitter: exemple-fictif.fr Report-ID: <1234.5678@exemple-fictif.fr>";
+  const rapport = (qui: string, p: Partial<Msg> = {}): Msg =>
+    msg(qui, { toAddress: "dmarc@axion-ia.com", subject: OBJET, ...p });
+
+  it("objet et boîte dmarc@ : compté comme message automatique, aucune ligne ; Spam compris", async () => {
+    const { client } = boite(
+      [rapport("dmarcreport"), rapport("fournisseur", { subject: `[Preview] ${OBJET}` })],
+      [rapport("indesirable")],
+    );
+    const r = await passer(client);
+    expect(r.reception).toMatchObject({ enregistres: 0, exclus: { robot: 2 } });
+    expect(r.spam).toMatchObject({ enregistres: 0, exclus: { robot: 1 } });
+    expect(await lignes()).toEqual([]);
+  });
+
+  it.each([
+    ["TLS", { "tls-report-domain": ["axion-ia.com"] }],
+    ["fichier compressé", { "content-type": ['application/gzip; name="r.xml.gz"'] }],
+    ["multipart/report", { "content-type": ["multipart/report; report-type=feedback-report"] }],
+  ])("objet et en-tête de rapport (%s), autre boîte : aucune ligne", async (_cas, entetes) => {
+    const { client } = boite([rapport("ailleurs", { toAddress: "contact@axion-ia.com", entetes })]);
+    expect((await passer(client)).reception).toMatchObject({ exclus: { robot: 1 } });
+    expect(await lignes()).toEqual([]);
+  });
+
+  it("ni l'objet seul, ni la boîte dmarc@ seule, ni une réponse : un message humain reste inscrit", async () => {
+    const { client } = boite([
+      rapport("objet-seul", { toAddress: "contact@axion-ia.com" }),
+      rapport("boite-seule", { subject: "Question sur vos rapports" }),
+      rapport("reponse", { subject: `Re: ${OBJET}` }),
+      rapport("transfert", { subject: `Fwd: ${OBJET}` }),
+    ]);
+    expect((await passer(client)).reception).toMatchObject({ enregistres: 4 });
+    expect(await lignes()).toHaveLength(4);
+  });
+
+  it.each(["dpo", "handicap", "accessibilite"])(
+    "une demande à %s@ reste toujours inscrite, en copie visible ou cachée",
+    async (boiteReservee) => {
+      const { client } = boite([
+        rapport("visible", { ccAddress: `${boiteReservee}@axion-ia.com` }),
+        rapport("cachee", { entetes: { "delivered-to": [`${boiteReservee}@axion-ia.com`] } }),
+      ]);
+      expect((await passer(client)).reception).toMatchObject({ enregistres: 2 });
+      await passer(client, plus(T0, 15));
+      expect(await lignes()).toMatchObject([
+        { categorie: "dpo-handicap", rangeLe: null },
+        { categorie: "dpo-handicap", rangeLe: null },
+      ]);
+    },
+  );
+
+  /** Lignes inscrites avant ce tri : créées par le relevé avec un objet neutre, puis réécrites. */
+  const dejaInscrites = async (liste: ReadonlyArray<readonly [Msg, string]>): Promise<void> => {
+    await passer(boite(liste.map(([m]) => ({ ...m, subject: "Question" }))).client);
+    for (const [m, objet] of liste) {
+      await db.emailNonRange.update({
+        where: { zohoMessageId: m.messageId },
+        data: { objetChiffre: encryptPii(objet) },
+      });
+    }
+  };
+
+  it("ligne déjà inscrite : rangée au passage suivant, jamais supprimée ; une reprise tient", async () => {
+    await dejaInscrites([[rapport("ancien"), OBJET]]);
+    const { client } = boite([]);
+    expect((await passer(client, plus(T0, 15))).retires).toMatchObject({
+      "rapport-automatique": 1,
+    });
+    const [l] = await lignes();
+    expect(l).toMatchObject({
+      rangeMotif: "rapport-automatique",
+      rangeLe: plus(T0, 15),
+      ecarteLe: null,
+    });
+    await db.emailNonRange.update({ where: { id: l!.id }, data: REMETTRE_A_TRAITER });
+    await passer(client, plus(T0, 30));
+    expect(await lignes()).toMatchObject([{ rangeLe: null }]);
+  });
+
+  it("lignes déjà inscrites hors règle : laissées à traiter", async () => {
+    await dejaInscrites([
+      [msg("vers-contact"), OBJET],
+      [rapport("humain"), "Question sur vos rapports"],
+      [rapport("reponse"), `Re: ${OBJET}`],
+    ]);
+    expect((await passer(boite([]).client, plus(T0, 15))).retires).toMatchObject({
+      "rapport-automatique": 0,
+    });
+    expect((await lignes()).map((l) => l.rangeLe)).toEqual([null, null, null]);
+  });
+
+  it("ligne rangée comme rapport, puis copie cachée réservée : elle revient à traiter", async () => {
+    const id = { "message-id": [`<${P}-copie@x>`] };
+    const m = rapport("copie", { entetes: id });
+    await dejaInscrites([[m, OBJET]]);
+    await passer(boite([]).client, plus(T0, 15));
+    expect(await lignes()).toMatchObject([{ rangeMotif: "rapport-automatique" }]);
+    await db.setting.deleteMany({ where: { key: { in: CLES } } });
+    const copie: Msg = {
+      ...m,
+      messageId: `${P}-bcc`,
+      entetes: { ...id, "delivered-to": ["dpo@axion-ia.com"] },
+    };
+    await passer(boite([copie]).client, plus(T0, 30));
+    expect(await lignes()).toMatchObject([
+      { categorie: "dpo-handicap", rangeLe: null, rangeMotif: null, objetChiffre: null },
+    ]);
   });
 });

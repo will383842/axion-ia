@@ -64,7 +64,7 @@ const genererAttestationSchema = z.object({
    * Depuis que l'attestation exige les mêmes preuves que le certificat (taux de
    * présence mesuré, trace d'assiduité, évaluation finale), un dossier dont
    * l'émargement s'est perdu ne peut plus en obtenir. Or l'attestation est
-   * **due au stagiaire** par l'article L.6353-1 : un refus sec condamnerait la
+   * **due au stagiaire** par l'article L.6313-7 : un refus sec condamnerait la
    * personne pour une défaillance de l'organisme, ce qui est un pire défaut que
    * celui que la garde ferme.
    *
@@ -183,7 +183,7 @@ export async function genererAttestationAction(input: {
   }
   // ADR 0060 — la RÉGÉNÉRATION est une écriture VERROU ; la première émission
   // et le renvoi de l'attestation existante restent ouverts (droit du
-  // stagiaire, L.6353-1, et condition du verrou lui-même).
+  // stagiaire, L.6313-7, et condition du verrou lui-même).
   if (v.force === true || v.rectificationMotif !== undefined) {
     const verrou = await assertDossierOuvert({ enrollmentId: v.enrollmentId });
     if (!verrou.ok) return verrou;

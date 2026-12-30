@@ -34,7 +34,7 @@ describe("ce que dit la carte", () => {
     expect(texte).toContain("Ouvrir n'invite personne tout seul.");
     // Ce qu'il faut avoir vérifié avant d'ouvrir (ADR 0086), et ce qu'« Éteint » ne fait pas.
     for (const condition of [
-      "relecture juridique",
+      "relus et corrigés (relecture faite par des agents IA)",
       "stagiaires concernés sont informés",
       "stockage privé",
       "une à trois entreprises",

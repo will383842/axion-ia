@@ -596,10 +596,10 @@ export default async function AvisHubPage({ params, searchParams }: Props) {
       {disclosureEnabled ? (
         <Section
           tone="canvas"
-          eyebrow="Organisme de formation"
+          eyebrow="Formations IA"
           title="Une expertise IA"
           titleEm="finançable"
-          description="Axion-IA.com est un organisme de formation engagé dans une démarche qualité. Selon votre situation, nos formations peuvent faire l'objet d'une prise en charge."
+          description="Des formations concrètes, dans votre entreprise, sur les vraies tâches de votre équipe. Selon votre situation, elles peuvent faire l'objet d'une prise en charge."
         >
           <div className="grid items-start gap-6 lg:grid-cols-2">
             <QualiopiBadge variant="card" />

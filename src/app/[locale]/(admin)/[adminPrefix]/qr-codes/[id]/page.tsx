@@ -98,7 +98,7 @@ export default async function EditQrCodePage({ params, searchParams }: PageProps
 
           <form action={deleteQrLinkAction}>
             <input type="hidden" name="id" value={link.id} />
-            <button type="submit" className="admin-button-refuse">
+            <button type="submit" className="admin-button admin-button-refuse">
               Supprimer définitivement
             </button>
           </form>

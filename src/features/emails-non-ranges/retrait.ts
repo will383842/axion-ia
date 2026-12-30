@@ -1,5 +1,6 @@
-// RETRAIT AUTOMATIQUE : une ligne ouverte quitte « À traiter » quand son message est rangé dans un dossier, ou
-// quand son expéditeur, inconnu à l'enregistrement, a désormais une fiche. Rien n'est supprimé.
+// RETRAIT AUTOMATIQUE : une ligne ouverte quitte « À traiter » quand son message est rangé dans un dossier,
+// quand c'est un rapport de messagerie (objet ET boîte dmarc@), ou quand son expéditeur, inconnu à
+// l'enregistrement, a désormais une fiche. Rien n'est supprimé.
 //
 // Une ligne rouverte ou remise à traiter par un humain porte un `rangeMotif` (`MOTIF_REPRISE`) : elle n'est
 // plus jamais reprise ici, quel que soit le motif.
@@ -11,25 +12,30 @@ import { empreintesConnues } from "@/features/admin-emails/zoho-envoyes/personne
 import { PII_DECRYPT_PLACEHOLDER, decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import type { MotifRangement } from "./categories";
+import { estLigneDeRapport } from "./classer";
 import { identifiantsRanges } from "./rapprochement";
 import { CATEGORIE_SANS_TEXTE } from "./valeurs";
 
 const TAILLE_LOT = 500;
 const OUVERTE = { traiteLe: null, rangeLe: null, ecarteLe: null, rangeMotif: null } as const;
 
-function adresseEnClair(chiffre: string): string | null {
+function dechiffrer(chiffre: string): string | null {
   try {
     const clair = decryptPii(chiffre);
     return clair && clair !== PII_DECRYPT_PLACEHOLDER ? clair.trim() : null;
   } catch {
-    return null; // illisible : le rapprochement se fait alors par l'empreinte seule
+    return null; // illisible : adresse rapprochée par la seule empreinte, objet non reconnu
   }
 }
 
 export async function retirerLignesRangees(
   maintenant: Date,
 ): Promise<Record<MotifRangement, number>> {
-  const retires: Record<MotifRangement, number> = { "message-range": 0, "fiche-creee": 0 };
+  const retires: Record<MotifRangement, number> = {
+    "message-range": 0,
+    "fiche-creee": 0,
+    "rapport-automatique": 0,
+  };
   let apres: string | undefined;
   for (;;) {
     const lot = await prisma.emailNonRange.findMany({
@@ -41,6 +47,8 @@ export async function retirerLignesRangees(
         adresseChiffree: true,
         situation: true,
         categorie: true,
+        destinataire: true,
+        objetChiffre: true,
       },
       orderBy: { id: "asc" },
       take: TAILLE_LOT,
@@ -59,15 +67,34 @@ export async function retirerLignesRangees(
       retires["message-range"] += r.count;
     }
 
+    const rapports = new Set(
+      lot
+        .filter((l) => {
+          if (l.categorie === CATEGORIE_SANS_TEXTE || ranges.has(l.zohoMessageId)) return false;
+          const objet = l.objetChiffre ? dechiffrer(l.objetChiffre) : null;
+          return objet !== null && estLigneDeRapport(objet, l.destinataire);
+        })
+        .map((l) => l.id),
+    );
+    if (rapports.size > 0) {
+      const r = await prisma.emailNonRange.updateMany({
+        // La catégorie est redite : une copie réservée a pu arriver entre-temps.
+        where: { ...OUVERTE, categorie: { not: CATEGORIE_SANS_TEXTE }, id: { in: [...rapports] } },
+        data: { rangeLe: maintenant, rangeMotif: "rapport-automatique" satisfies MotifRangement },
+      });
+      retires["rapport-automatique"] += r.count;
+    }
+
     const inconnus = lot.filter(
       (l) =>
         l.situation === "inconnu" &&
         l.categorie !== CATEGORIE_SANS_TEXTE &&
+        !rapports.has(l.id) &&
         !ranges.has(l.zohoMessageId),
     );
     const adresses = new Map<string, string>();
     for (const l of inconnus) {
-      const a = adresses.has(l.fromEmailHash) ? null : adresseEnClair(l.adresseChiffree);
+      const a = adresses.has(l.fromEmailHash) ? null : dechiffrer(l.adresseChiffree);
       if (a) adresses.set(l.fromEmailHash, a);
     }
     const connues = await empreintesConnues(

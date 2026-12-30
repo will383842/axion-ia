@@ -878,7 +878,7 @@ export function construireParcours(input: SessionParcoursInput): Parcours {
       echeance: apres(fin, 3),
       borne: {
         sansBorne:
-          "Une attestation s'émet avec des semaines de retard et reste opposable — c'est un droit du stagiaire (L.6353-1). L'écart est porté par la mention, jamais par un refus.",
+          "Une attestation s'émet avec des semaines de retard et reste opposable — c'est un droit du stagiaire (L.6313-7). L'écart est porté par la mention, jamais par un refus.",
       },
       maintenant,
       avancement: { fait: attestees.length, total: n },

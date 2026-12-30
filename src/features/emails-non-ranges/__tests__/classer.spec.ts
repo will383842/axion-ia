@@ -254,3 +254,23 @@ describe("textes gardés", () => {
     expect(tri({ sender: "alice@exemple-fictif.fr" })).toMatchObject({ garde: { nom: null } });
   });
 });
+
+describe("rapports de messagerie (DMARC, TLS)", () => {
+  const OBJET = "Report Domain: axion-ia.com Submitter: exemple-fictif.fr Report-ID: 42";
+  const rapport = { subject: OBJET, toAddress: "dmarc@axion-ia.com" };
+
+  it("objet et boîte dmarc@ : message automatique, même sans en-têtes lisibles", () => {
+    expect(tri(rapport)).toEqual({ exclu: "robot" });
+    expect(tri(rapport, null)).toEqual({ exclu: "robot" });
+  });
+
+  it.each([
+    ["objet seul", { subject: OBJET }],
+    ["boîte seule", { toAddress: "dmarc@axion-ia.com" }],
+    ["réponse", { ...rapport, subject: `Re: ${OBJET}` }],
+    ["autre domaine", { subject: OBJET, toAddress: "dmarc@exemple-fictif.fr" }],
+    ["boîte réservée en copie", { ...rapport, ccAddress: "dpo@axion-ia.com" }],
+  ])("%s : gardé", (_cas, champs) => {
+    expect(tri(champs)).toHaveProperty("garde");
+  });
+});

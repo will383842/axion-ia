@@ -2029,12 +2029,26 @@
   background-color: var(--color-admin-success);
   filter: brightness(0.92);
 }
+/* Refuser : couleurs seules, TOUJOURS posées à côté de `.admin-button` qui donne la
+   forme (garde : `bouton-refus-forme-complete.spec.ts`). À spécificité égale elle
+   gagne par l'ordre au repos et désactivé ; au survol et à l'appui, il faut redire
+   le fond, et battre la peau dossier (`.admin-ton-dossier .admin-button:hover`). */
 .admin-button-refuse {
   background-color: var(--color-admin-destructive);
   color: #ffffff;
 }
-.admin-button-refuse:hover:not(:disabled) {
+.admin-button-refuse:hover:not(:disabled, [aria-disabled="true"]),
+.admin-button-refuse:active:not(:disabled, [aria-disabled="true"]),
+.admin-ton-dossier .admin-button.admin-button-refuse:hover:not(:disabled, [aria-disabled="true"]),
+.admin-ton-dossier .admin-button.admin-button-refuse:active:not(:disabled, [aria-disabled="true"]) {
+  background-color: var(--color-admin-destructive);
   filter: brightness(0.92);
+}
+/* Au téléphone, zone d'appui de 44 px, gabarit compact `-sm` compris. */
+@media (max-width: 639.98px) {
+  .admin-button.admin-button-refuse {
+    min-height: var(--target-admin-min-mobile);
+  }
 }
 .admin-form-refuse {
   margin-top: 16px;
