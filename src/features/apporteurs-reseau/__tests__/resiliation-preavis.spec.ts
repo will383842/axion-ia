@@ -381,7 +381,12 @@ describe("notifierResiliation (11.1)", () => {
 
   it("la prise d'effet date la résiliation et la protection de l'EFFET, pas du jour du passage", async () => {
     etat.presentations = [
-      { id: "c", statut: "confirmee", protegeeJusquAt: new Date("2027-06-01T00:00:00Z") },
+      {
+        id: "c",
+        statut: "confirmee",
+        protegeeJusquAt: new Date("2027-06-01T00:00:00Z"),
+        recueAt: J("2026-12-01"),
+      },
     ];
     await notif();
     await etapeResiliationsEchuesPourTest(J("2027-01-03"));

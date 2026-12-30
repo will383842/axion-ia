@@ -39,7 +39,16 @@ import { lireAvenantEnregistre } from "./avenant/depot";
 import { dejaEnvoye } from "./commissions";
 import { envoyer } from "./envois";
 import { ajouterMois, euros, finDeProtection, versionContratSignee } from "./regles";
-import { avenantEnVigueur, VERSION_REGLE_RESERVATION, versionAuMoins } from "./regle-attribution";
+import { validationParRendezVousActive } from "./interrupteur-rendez-vous";
+import {
+  avenantEnVigueur,
+  basculeVersRendezVous,
+  dateEffetAvenant,
+  regleDe,
+  sansAvenantGarantie,
+  VERSION_REGLE_RESERVATION,
+  versionAuMoins,
+} from "./regle-attribution";
 import { retirerPageEquipeDeLApporteur } from "./page-equipe-retrait";
 import { revaliderCheminsDepuisLeWorker } from "@/lib/equipe/revalider-distant";
 import { cheminsZoneCollaborateur } from "@/lib/equipe/zone";
@@ -389,12 +398,49 @@ export async function lireResiliationEnCours(apporteurId: string): Promise<{
 }
 
 /**
- * Entreprises que le silence aurait déjà confirmées, retenues par un rendez-vous encore à trancher : à la fin du
- * contrat, plus rien ne pourra les valider. Elles gardent ce que le silence leur donnait, coupé à la date d'effet :
- * une commande signée avant la fin reste couverte. `aSignaler` : celles dont le rendez-vous donnait davantage (silence
+ * Une entreprise SANS ligne de réservation est-elle encore sous l'ancienne règle, celle du silence (art. 3.2 des
+ * contrats d'avant la 2.8) ? Non si le contrat signé, ou un avenant en vigueur le jour de la déclaration, porte la
+ * règle du rendez-vous ; non plus si un avenant l'y fait passer (art. 13.5) avant la date du silence, même quand le
+ * passage n'a pas encore écrit la ligne (même décision que son étape de bascule). Pur, interrupteur mis à part.
+ */
+function silenceVautConfirmation(e: {
+  signature: unknown;
+  avenants: unknown;
+  recueAt: Date;
+  silence: Date;
+}): boolean {
+  if (regleDe(e.signature, true, e.avenants, e.recueAt) !== null) return false;
+  const avenant = sansAvenantGarantie(e.avenants);
+  const reference = dateEffetAvenant(avenant);
+  if (!reference) return true;
+  return !basculeVersRendezVous({
+    statut: "reservee",
+    recueAt: e.recueAt,
+    apporteur: { statut: "signe", signature: e.signature, avenant },
+    silenceAtteint: e.silence.getTime() <= reference.getTime(),
+    aUneLigne: false,
+    // Un contact en erreur est écarté par l'appelant.
+    rebond: false,
+    actif: validationParRendezVousActive(),
+    maintenant: reference,
+  }).bascule;
+}
+
+/**
+ * Entreprises que le silence a déjà confirmées à la date d'effet, mais que rien n'a encore écrites : retenues par un
+ * rendez-vous encore à trancher, ou sous l'ancienne règle (contrats d'avant la 2.8, art. 3.2) avec un silence tombé
+ * depuis le dernier passage, qui termine les contrats AVANT de confirmer. À la fin du contrat, plus rien ne pourra les
+ * valider. Elles gardent ce que le silence leur donnait, coupé à la date d'effet : une commande signée avant la fin
+ * reste couverte (art. 12.3). `aSignaler` : seulement celles dont le rendez-vous à trancher donnait davantage (silence
  * pas encore atteint, contact en erreur, terme plus court) ; l'équipe est prévenue, rien n'est décidé à sa place.
  */
-async function lireAttenteAlaFin(apporteurId: string, effetLe: Date) {
+async function lireAttenteAlaFin(
+  apporteurId: string,
+  signature: unknown,
+  effetLe: Date,
+  /** Présentations qui portent une ligne de réservation : le silence ne les confirme jamais. */
+  avecLigne: ReadonlyMap<string, unknown>,
+) {
   const { dateDuSilence, lireRendezVousADecider } = await import("./validation-rendez-vous");
   const { idsPriseDeContactRebondie } = await import("./rebonds");
   const sortie = new Map<
@@ -408,14 +454,27 @@ async function lireAttenteAlaFin(apporteurId: string, effetLe: Date) {
   });
   const ids = lignes.map((p) => p.id);
   const aDecider = await lireRendezVousADecider(ids);
-  if (aDecider.size === 0) return { gardees: sortie, aSignaler };
+  const sansLigne = lignes.filter((p) => !aDecider.has(p.id) && !avecLigne.has(p.id));
+  const avenants = sansLigne.length > 0 ? await lireAvenantEnregistre(apporteurId) : null;
+  const parSilence = new Set(
+    sansLigne
+      .filter((p) => {
+        const silence = dateDuSilence(p);
+        return (
+          silence.getTime() <= effetLe.getTime() &&
+          silenceVautConfirmation({ signature, avenants, recueAt: p.recueAt, silence })
+        );
+      })
+      .map((p) => p.id),
+  );
+  if (aDecider.size === 0 && parSilence.size === 0) return { gardees: sortie, aSignaler };
   const rebonds = await idsPriseDeContactRebondie(ids);
   for (const p of lignes) {
-    if (!aDecider.has(p.id)) continue;
+    if (!aDecider.has(p.id) && !parSilence.has(p.id)) continue;
     const silence = dateDuSilence(p);
     const fin = finDeProtection(p.recueAt);
     const acquise = !rebonds.has(p.id) && silence.getTime() <= effetLe.getTime();
-    if (!acquise || fin.getTime() < effetLe.getTime()) aSignaler.push(p.id);
+    if (aDecider.has(p.id) && (!acquise || fin.getTime() < effetLe.getTime())) aSignaler.push(p.id);
     if (!acquise) continue;
     sortie.set(p.id, {
       confirmeeAt: silence,
@@ -471,7 +530,7 @@ export async function executerResiliation(
       })
     ).map((p) => p.id),
   );
-  const attente = await lireAttenteAlaFin(apporteurId, effetLe);
+  const attente = await lireAttenteAlaFin(apporteurId, a.signatureApporteur, effetLe, reservations);
   const termine = await prisma.$transaction(
     async (tx) => {
       const r = await tx.apporteurReseau.updateMany({
