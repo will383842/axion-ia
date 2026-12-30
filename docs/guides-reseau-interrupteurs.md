@@ -423,9 +423,13 @@ avec expéditeur, date et objet, jamais d'extrait :
   candidature. Les marques posées par une liste de notre propre domaine sont ignorées ;
 - codes et liens de connexion automatiques : ni objet ni extrait.
 
-**Avis d'administration.** Envoyé par « noreply » depuis un domaine d'administration, d'OPCO, d'URSSAF ou de banque
-(`administration.ts`), un message reste à traiter ; l'écran l'étiquette « Administration » (hors Spam). Un message
-qui ne porte qu'un code reste rangé.
+**Avis d'administration.** Depuis un domaine d'administration, d'OPCO, d'URSSAF, de banque ou de certification
+(`administration.ts`), un message reste à traiter, même envoyé par un automate ; l'écran l'étiquette
+« Administration » (hors Spam). Il n'est rangé que si son **objet** porte un code.
+
+**Masquage.** La ligne reste visible (expéditeur, date). Objet et extrait sont masqués dès qu'un code ou un lien de
+connexion est annoncé ; pour un expéditeur automatique, dès un nombre de 4 à 8 chiffres ou un mot de code, donc
+aussi certains numéros, montants et années. Le message se lit dans Zoho.
 
 **Ce qu'il n'inscrit pas.** Ces messages sont seulement comptés, par raison et par jour, pendant 30 jours : envoyés
 par notre domaine ; adresses mises à l'écart ; expéditeur illisible ; dans le « Spam », automates, lettres et

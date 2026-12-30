@@ -1,7 +1,8 @@
 // TRI D'UN MESSAGE REÇU : fonctions PURES. Aucune lecture, aucune écriture, aucun service externe, aucune IA.
 //
 // Codes et liens de connexion : le contrôle porte sur l'objet et le résumé, AVANT toute écriture. Dans le
-// doute il masque : la ligne reste visible (expéditeur, date, lien Zoho), sans objet ni extrait.
+// doute il masque : la ligne reste visible (expéditeur, date, lien Zoho), sans objet ni extrait. Pour un
+// expéditeur automatique, le doute commence dès un nombre ou un mot de code (`ressembleAUnCode`).
 
 import { decoderEntites } from "@/lib/email/apercu-lecteur";
 import {
@@ -85,14 +86,18 @@ function normaliser(texte: string): string {
 }
 
 const MOT_CODE =
-  "\\b(?:code|otp|pin|passcode|password|mot de passe)\\b(?!\\s+(?:postal|ape|naf|promo|du travail|civil|penal))";
+  "\\b(?:code|otp|pin|passcode|password|mot de passe)\\b(?!\\s+(?:postal|ape|naf|promo|du travail|de conduite|civil|penal))";
 const CODES_ET_LIENS: readonly RegExp[] = [
   // « code … 482913 », « code : 48 29 13 », « code is G-482913 »
   new RegExp(`${MOT_CODE}[^.\\n]{0,60}?(?<!\\d)(?:\\d[\\s-]?){4,8}(?!\\d)`),
   // « code : AB12-CD34 »
   new RegExp(`${MOT_CODE}\\s*(?:est|is|:)\\s*(?=[a-z-]*\\d)[a-z0-9-]{4,}`),
-  // « 482913 est votre code »
-  /\b\d{4,8}\b\s+(?:est|is)\b[^.\n]{0,30}\bcode\b/,
+  // « 482913 est votre code », « 482 913 is your code »
+  /(?<!\d)(?:\d[\s-]?){3,7}\d\s+(?:est|is)\b[^.\n]{0,30}\bcode\b/,
+  // « Voici votre code. 482913 » : le nombre suit dans une autre phrase.
+  /\b(?:votre|mon|your|my) code\b(?!\s+(?:postal|ape|naf|promo|de conduite))[^\n]{0,40}?(?<![\d/])\d{3}[\s-]?\d{1,5}(?![\d/])/,
+  // « mdp : … », « Token: … »
+  /\b(?:mdp|token|jeton|passcode)\b\s*(?:est\b|is\b|:|=)\s*\S{4,}/,
   /\b(?:code|lien)s? (?:de |d')(?:verification|connexion|confirmation|securite|validation|acces|activation|authentification)\b/,
   /\busage unique\b|\bone[- ]time\b|\bmagic link\b|\bsign[- ]?in link\b|\bidentifiants? de connexion\b/,
   /\b(?:verification|security|login|access|confirmation) code\b/,
@@ -103,19 +108,50 @@ const CODES_ET_LIENS: readonly RegExp[] = [
   /(?::\/\/|www\.)\S*(?:token|login|signin|sign-in|connexion|magic|reset|otp|verif|auth|activat)/,
 ];
 
+/** « Your code: XKQPTR » : un code tout en lettres majuscules, reconnu avant la mise en minuscules. */
+const CODE_EN_MAJUSCULES = /\b[Cc][Oo][Dd][Ee]\s*[:=]\s*[A-Z0-9-]{4,}(?![\wÀ-ÿ])/;
+
 export function contientCodeOuLienDeConnexion(brut: string): boolean {
-  const t = normaliser(enClair(brut));
-  return CODES_ET_LIENS.some((r) => r.test(t));
+  const clair = enClair(brut);
+  const t = normaliser(clair);
+  return CODE_EN_MAJUSCULES.test(clair) || CODES_ET_LIENS.some((r) => r.test(t));
+}
+
+// Le doute, pour un expéditeur automatique seulement : un numéro de dossier ou un montant écrit par une
+// personne reste lisible.
+const INDICES_DE_CODE: readonly RegExp[] = [
+  /\b(?:mdp|token|jeton|cles?|codes?|passcode|otp|pin|password|mot de passe)\b/,
+  // Un nombre isolé de 4 à 8 chiffres, espaces et tirets admis. Un téléphone (10 chiffres) n'en est pas un.
+  /(?<!\d[\s.-]?)\d(?:[\s.-]?\d){3,7}(?![\s.-]?\d)/,
+  // Lettres et chiffres mêlés (« AB12CD34 »).
+  /\b(?=[a-z0-9-]*\d)(?=[a-z0-9-]*[a-z])[a-z0-9-]{6,}\b/,
+];
+
+function ressembleAUnCode(brut: string): boolean {
+  // NFKD : des chiffres de pleine largeur restent des chiffres.
+  const t = normaliser(sansUrl(brut).normalize("NFKD"));
+  return INDICES_DE_CODE.some((r) => r.test(t));
 }
 
 function porteUnCode(m: MessageATrier): boolean {
   return contientCodeOuLienDeConnexion(`${m.subject}\n${m.summary}`);
 }
 
-/** Un code, pas seulement un lien (le dernier motif) : un avis d'administration qui renvoie à un espace reste. */
-function estMessageDeCode(m: MessageATrier): boolean {
-  const t = normaliser(enClair(`${m.subject}\n${m.summary}`));
-  return CODES_ET_LIENS.slice(0, -1).some((r) => r.test(t));
+/** Objets d'un message de code. « Code entreprise : 1234567 » ou un lien vers un espace n'en sont pas. */
+const OBJETS_DE_CODE: readonly RegExp[] = [
+  /\b(?:code|lien)s? (?:de |d')(?:verification|connexion|confirmation|securite|validation|acces|activation|authentification)\b/,
+  /\b(?:verification|security|login|access|confirmation) code\b/,
+  /\busage unique\b|\bone[- ]time\b|\bmagic link\b|\bsign[- ]?in link\b/,
+  /\breinitialis\w*\b[^.]{0,40}\bmot de passe\b|\breset\b[^.]{0,20}\bpassword\b/,
+  /\bmot de passe (?:provisoire|temporaire|oublie)\b/,
+  /\b(?:votre|your) code\b(?!\s+(?:postal|ape|naf|promo|entreprise|client|du travail|de conduite))/,
+  /\b(?:code|otp|pin|passcode)\b\s*(?::|est\b|is\b)?\s*(?:\d[\s-]?){3,7}\d(?!\d)/,
+  /(?<!\d)(?:\d[\s-]?){3,7}\d\s+(?:est|is)\b[^.]{0,30}\bcode\b/,
+];
+
+function objetPorteUnCode(m: MessageATrier): boolean {
+  const t = normaliser(enClair(m.subject));
+  return OBJETS_DE_CODE.some((r) => r.test(t));
 }
 
 const ADRESSE_ROBOT =
@@ -124,6 +160,10 @@ const ADRESSE_ROBOT =
 function estRobot(adresse: string): boolean {
   return ADRESSE_ROBOT.test(adresse.slice(0, adresse.lastIndexOf("@")));
 }
+
+/** Adresses de service, pour le masquage SEULEMENT : elles n'écartent ni ne rangent rien. */
+const ADRESSE_DE_SERVICE =
+  /^(?:notifications?|alertes?|alerts?|securite|security|accounts?|verify|verification|auth|otp|login|connexion)(?:$|[._+-])/;
 
 /** L'adresse de l'expéditeur, normalisée ; `null` si elle est illisible. */
 export function adresseDe(m: MessageATrier): string | null {
@@ -339,11 +379,12 @@ export function pourBoiteReservee(m: MessageATrier, entetes: Entetes | null): bo
 /** Tient lieu d'adresse quand celle de l'expéditeur est illisible : la colonne ne peut pas être vide. */
 export const ADRESSE_ILLISIBLE = "expediteur-illisible@message.invalid";
 
-function nomAffiche(m: MessageATrier): string | null {
+function nomAffiche(m: MessageATrier, automate: boolean): string | null {
   const de = champAdresse(m.fromAddress);
   const avantAdresse = /^(.*?)<[^<>]+>\s*$/.exec(de)?.[1] ?? "";
   const nom = sansUrl(avantAdresse.replace(/"/g, "").trim() || (m.sender ?? "").replace(/"/g, ""));
   if (!nom || nom.includes("@") || contientCodeOuLienDeConnexion(nom)) return null;
+  if (automate && ressembleAUnCode(nom)) return null;
   return nom.slice(0, NOM_MAX);
 }
 
@@ -353,8 +394,8 @@ function nomAffiche(m: MessageATrier): string | null {
  * expéditeur.
  *
  * Messages automatiques et lettres : en réception, inscrits et rangés d'office (expéditeur, date, objet, jamais
- * d'extrait) ; dans le Spam, seulement comptés. Exception : un avis d'administration envoyé par « noreply »
- * reste à traiter.
+ * d'extrait) ; dans le Spam, seulement comptés. Exception : un avis d'administration reste à traiter, sauf si
+ * son objet porte le code.
  */
 export function classer(
   m: MessageATrier,
@@ -370,13 +411,18 @@ export function classer(
   }
   const code = porteUnCode(m);
   const administration = !reserve && adresse !== null && estAdministration(adresse);
-  const avis = administration && estRobot(adresse) && !estMessageDeCode(m);
+  const avis = administration && !objetPorteUnCode(m);
+  // En-têtes illisibles : une copie cachée à une boîte réservée ne se verrait pas. Inscrit, sans texte.
+  const rapport = !reserve && entetes !== null && estRapportAutomatique(m, entetes);
+  const automate =
+    (adresse !== null &&
+      (estRobot(adresse) || ADRESSE_DE_SERVICE.test(adresse.slice(0, adresse.lastIndexOf("@"))))) ||
+    (entetes !== null && (estAutomatique(entetes) || estNewsletter(entetes)));
   const automatique = code ? "code-connexion" : "message-automatique";
   let rangement: MotifAutomatique | null = null;
-  if (!reserve && !avis) {
-    // En-têtes illisibles : une copie cachée à une boîte réservée ne se verrait pas. Inscrit, sans texte.
-    if (entetes && estRapportAutomatique(m, entetes)) rangement = "rapport-automatique";
-    else if (estRobot(adresse!) || (entetes && estAutomatique(entetes))) rangement = automatique;
+  if (rapport) rangement = "rapport-automatique";
+  else if (!reserve && !avis) {
+    if (estRobot(adresse!) || (entetes && estAutomatique(entetes))) rangement = automatique;
     else if (
       entetes &&
       estNewsletter(entetes) &&
@@ -396,12 +442,14 @@ export function classer(
             : "robot",
     };
   }
-  const masquer = code || reserve || entetes === null;
+  // Un rapport de messagerie, prouvé deux fois, porte des identifiants qui ne sont pas des codes.
+  const doute = automate && !rapport && ressembleAUnCode(`${m.subject}\n${m.summary}`);
+  const masquer = code || doute || reserve || entetes === null;
   const objet = sansUrl(m.subject);
   return {
     garde: {
       adresse: adresse ?? ADRESSE_ILLISIBLE,
-      nom: nomAffiche(m),
+      nom: nomAffiche(m, automate),
       objet: masquer || !objet ? null : objetEnregistre(objet),
       extrait: masquer || rangement !== null ? null : extraitCourt(sansUrl(m.summary)),
       categorie: administration && categorie !== "candidature" ? "autre" : categorie,

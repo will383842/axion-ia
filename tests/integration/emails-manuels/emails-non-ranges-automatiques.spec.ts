@@ -225,3 +225,15 @@ describe("sonde d'arrêt du relevé", () => {
     expect(notify).not.toHaveBeenCalled();
   });
 });
+
+describe("publicité d'administration dans le Spam", () => {
+  it("seulement comptée ; un avis qui n'en est pas une est gardé", async () => {
+    const pub = msg("noreply@qonto.com", { subject: "Offre exclusive fictive" });
+    const avis = msg("noreply@urssaf.fr", { subject: "Avis fictif" });
+    await passer(boite([], [pub, avis]));
+    expect((await lignes()).map((l) => l.zohoMessageId)).toEqual([avis.messageId]);
+    expect(exclusionsTrenteJours(await chargerCompteRendu(), "spam", T0)).toEqual({
+      "spam-autre": 1,
+    });
+  });
+});

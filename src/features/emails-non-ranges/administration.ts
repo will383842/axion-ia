@@ -15,6 +15,14 @@ const DOMAINES: readonly string[] = [
   "msa.fr",
   "cnil.fr",
   "caissedesdepots.fr",
+  "bpifrance.fr",
+  "agefiph.fr",
+  "cngtc.fr",
+  // Certification.
+  "francecompetences.fr",
+  "afnor.org",
+  "bureauveritas.com",
+  "certifopac.fr",
   // OPCO.
   "opco-atlas.fr",
   "akto.fr",
@@ -38,6 +46,7 @@ const DOMAINES: readonly string[] = [
   "lcl.fr",
   "banquepopulaire.fr",
   "caisse-epargne.fr",
+  "caisse-epargne.com",
   "labanquepostale.fr",
   "banque-france.fr",
   "hsbc.fr",
@@ -46,9 +55,13 @@ const DOMAINES: readonly string[] = [
   "revolut.com",
 ];
 
+/** Les greffes des tribunaux ont chacun leur domaine (« greffe-tc-<ville>.fr »). */
+const GREFFE = /(?:^|\.)greffe-[a-z0-9-]+\.fr$/;
+
 export function estAdministration(adresse: string): boolean {
   const arobase = adresse.lastIndexOf("@");
   if (arobase < 0) return false;
   const hote = adresse.slice(arobase + 1).toLowerCase();
+  if (GREFFE.test(hote)) return true;
   return DOMAINES.some((d) => hote === d || hote.endsWith(`.${d}`));
 }
