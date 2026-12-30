@@ -15,6 +15,7 @@ import {
 import type { AdminTableColumn } from "@/components/admin/ui";
 import { listJobs, retryAllFailed } from "@/server/actions/content-gen/jobs";
 import { formatDateFr } from "@/lib/format-date-fr";
+import { motifAffichable } from "@/server/content-gen/queue/motif-affichable";
 
 interface Props {
   adminPrefix: string;
@@ -73,6 +74,7 @@ interface JobRow {
   contentType: string;
   anchorVilleSlug: string | null;
   errorMessage: string | null;
+  status: string;
   createdAt: Date;
 }
 
@@ -85,7 +87,7 @@ function JobMini({ rows, adminPrefix }: { rows: ReadonlyArray<JobRow>; adminPref
     {
       key: "error",
       header: "Erreur",
-      cell: (r) => (r.errorMessage ? r.errorMessage.slice(0, 60) : "—"),
+      cell: (r) => motifAffichable(r.errorMessage, r.status)?.slice(0, 60) ?? "—",
     },
   ];
   return (

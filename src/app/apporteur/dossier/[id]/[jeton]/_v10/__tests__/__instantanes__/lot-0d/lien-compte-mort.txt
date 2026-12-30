@@ -1,0 +1,14 @@
+<header class="bg-terracotta text-white">
+<div class="mx-auto w-full max-w-xl px-4 pt-4 pb-5 sm:px-6">
+<p class="text-[13px] font-bold tracking-[0.08em] uppercase">Axion-IA.com · Votre espace apporteur</p>
+</div>
+</header>
+<main class="mx-auto w-full max-w-xl px-4 pt-5 pb-16 sm:px-6">
+<section aria-labelledby="etat-titre" class="bg-paper bg-halo-warm shadow-card rounded-3xl p-6 sm:p-8">
+<span class="bg-terracotta-soft text-terracotta-deep inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[16px] font-semibold">
+</span>
+<h1 id="etat-titre" class="mt-4 font-serif text-[30px] leading-tight font-medium tracking-tight sm:text-[36px]">Ce lien ne fonctionne plus.</h1>
+<p class="text-fg-soft mt-3 text-[18px] leading-relaxed">
+</p>
+</section>
+</main>

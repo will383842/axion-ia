@@ -71,6 +71,7 @@ export async function listPublicEntriesForFeed(
             },
           },
           { OR: [{ embargoUntil: null }, { embargoUntil: { lte: now } }] },
+          { OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] },
         ],
       },
       include: { translations: { where: { locale } } },

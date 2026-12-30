@@ -234,6 +234,15 @@ describe("fiche candidat créée APRÈS le rendez-vous (formulaire)", () => {
     });
   });
 
+  it("comparaison exacte des adresses dans la présélection des rendez-vous", async () => {
+    subFindUnique.mockResolvedValue(fiche());
+    evtFindMany.mockResolvedValue([]);
+    await rattacherOrphelinsDeLaFiche("sub-9");
+    expect(evtFindMany.mock.calls[0]?.[0].where.inviteeEmail).toEqual({
+      equals: "karim.nekkach@exemple.fr",
+    });
+  });
+
   it("adresse falsifiée dans la table : l'API dit une autre adresse → aucun rattachement", async () => {
     subFindUnique.mockResolvedValue(fiche());
     subFindMany.mockResolvedValue([{ id: "sub-9", details: APPORTEUR }]);

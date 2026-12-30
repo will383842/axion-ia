@@ -45,7 +45,7 @@ describe("JUR-T44 — le kit ne porte plus le document de présentation", () => 
     for (const l of ["fr", "en"] as const) {
       const kit = liensKitApporteur(l, "https://axion-ia.com");
       expect(kit.documentUrl).toBeNull();
-      expect(kit.catalogueUrl).toBe(`https://axion-ia.com/${l}/catalogue`);
+      expect(kit.catalogueUrl).toBe(`https://axion-ia.com/${l}/formations`);
     }
   });
 });

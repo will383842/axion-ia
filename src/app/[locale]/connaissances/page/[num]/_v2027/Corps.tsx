@@ -7,6 +7,7 @@
  * par famille. Style : `public/refonte/pages/connaissances-page.css` (classes `kp-`) et, pour les rubriques et les
  * bandeaux de famille, `connaissances-visuel.css` (classes `kv-`).
  */
+import { BandeauNuit } from "@/components/pages-2027/socle/BandeauNuit";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { paginationWindow } from "@/components/blog/BlogPagination";
@@ -355,15 +356,13 @@ export async function CorpsConnaissancesPage2027({ page }: { page: number }) {
         </div>
       </Section>
 
-      <Section fond="mocha" id="appel-final" etiquette="t-fin">
-        <div className="kp-fin">
-          <Titre niveau={2} id="t-fin" texte={{ avant: "De la fiche à ", accent: "vos marges" }} />
-          <p className="kp-fin-st">
-            Un échange, en visio ou par téléphone, gratuit et sans engagement.
-          </p>
-          <BoutonAppel depuis="connaissances-page" />
-        </div>
-      </Section>
+      <BandeauNuit
+        etiquette="t-fin"
+        titre={{ avant: "De la fiche à ", accent: "vos marges" }}
+        appui="Un échange, en visio ou par téléphone, gratuit et sans engagement."
+      >
+        <BoutonAppel depuis="connaissances-page" />
+      </BandeauNuit>
     </CadrePage2027>
   );
 }

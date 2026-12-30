@@ -143,11 +143,11 @@ describe("titles et descriptions des villes", () => {
     }
   });
 
-  it("Grenoble (sans page de référence) : rien n'a bougé", () => {
+  it("Grenoble (avec page de référence) : même gabarit que les autres villes", () => {
     const grenoble = VILLES_CORE.find((v) => v.slug === "grenoble")!;
-    expect(titreVille(grenoble)).toBe("Formation IA à Grenoble : gains chiffrés · Axion-IA.com");
+    expect(titreVille(grenoble)).toBe("Journée IA à Grenoble : gains chiffrés · Axion-IA.com");
     expect(descriptionVille(grenoble)).toBe(
-      `Formation IA en entreprise à Grenoble (Isère) : une journée dans vos locaux, comme partout en France. Gains chiffrés en heures et en euros. ${PRIX}.`,
+      `La Journée IA en entreprise à Grenoble (Isère) : une journée dans vos locaux, comme partout en France. Gains chiffrés en heures et en euros. ${PRIX}.`,
     );
   });
 
@@ -155,9 +155,7 @@ describe("titles et descriptions des villes", () => {
     const h1 = (slug: string) => h1Ville(VILLES_CORE.find((v) => v.slug === slug)!);
     expect(h1("lyon")).toBe("La Journée IA à Lyon : vos gains chiffrés, dans vos locaux");
     expect(h1("le-havre")).toBe("La Journée IA au Havre : vos gains chiffrés, dans vos locaux");
-    expect(h1("grenoble")).toBe(
-      "Formation IA en entreprise à Grenoble : une journée dans vos locaux",
-    );
+    expect(h1("grenoble")).toBe("La Journée IA à Grenoble : vos gains chiffrés, dans vos locaux");
     expect(h1("poitiers")).toBe(
       "Formation IA en entreprise à Poitiers : une journée dans vos locaux",
     );

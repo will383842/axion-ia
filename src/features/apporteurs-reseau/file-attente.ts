@@ -196,6 +196,35 @@ export async function lireIdsEnAttente(
   }
 }
 
+/**
+ * Les déclarations de CET apporteur dont les 15 jours du premier rang courent : identifiant de la
+ * déclaration → dernier instant pour redéclarer. Ni rang, ni occupant : seulement la date que
+ * l'e-mail lui a déjà donnée. Table absente : aucune.
+ */
+export async function lireRedeclarables(
+  apporteurId: string,
+  ids: readonly string[],
+  maintenant: Date,
+  db: DbFile = prisma,
+): Promise<Map<string, Date>> {
+  if (ids.length === 0) return new Map();
+  try {
+    const l = await db.declarationEnAttente.findMany({
+      where: {
+        apporteurId,
+        presentationId: { in: [...ids] },
+        statut: "informee",
+        fenetreFinAt: { gte: maintenant },
+      },
+      select: { presentationId: true, fenetreFinAt: true },
+    });
+    return new Map(l.map((x) => [x.presentationId, x.fenetreFinAt!]));
+  } catch (err) {
+    if (tableAbsente(err)) return new Map();
+    throw err;
+  }
+}
+
 interface Ligne {
   id: string;
   presentationId: string;

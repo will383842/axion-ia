@@ -121,6 +121,7 @@ async function findSemanticNeighborIds(
       AND ke.deleted_at IS NULL
       AND ke.published_at <= NOW()
       AND (ke.embargo_until IS NULL OR ke.embargo_until <= NOW())
+      AND (ke.expires_at IS NULL OR ke.expires_at > NOW())
       AND ke.id <> $2::uuid
       AND EXISTS (SELECT 1 FROM knowledge_embeddings WHERE translation_id = $1::uuid)
     ORDER BY kemb.embedding <=> (

@@ -26,11 +26,13 @@ function Caches({
   e,
   rythmeAffiche,
   relecture,
+  maxUsd,
   jeton,
 }: {
   e: EntreesNouvelle;
   rythmeAffiche: number;
   relecture: boolean;
+  maxUsd: number;
   jeton: string;
 }) {
   return (
@@ -45,6 +47,7 @@ function Caches({
       <input type="hidden" name="debut" value={e.debut} />
       <input type="hidden" name="rythmeAffiche" value={rythmeAffiche} />
       <input type="hidden" name="relectureAffiche" value={relecture ? "1" : "0"} />
+      <input type="hidden" name="maxAffiche" value={maxUsd} />
       <input type="hidden" name="jeton" value={jeton} />
     </>
   );
@@ -137,6 +140,7 @@ export function Recap({
               e={entrees}
               rythmeAffiche={r.rythmeReel}
               relecture={r.relectureObligatoire}
+              maxUsd={r.coutMaxUsd}
               jeton={jeton}
             />
             <ConfirmationDepense avertissement={r.avertissement} />
@@ -149,6 +153,7 @@ export function Recap({
               e={entrees}
               rythmeAffiche={r.rythmeReel}
               relecture={r.relectureObligatoire}
+              maxUsd={r.coutMaxUsd}
               jeton={jeton}
             />
             <SubmitButton className="cc-btn cc-btn-s" pendingLabel="Création…">
@@ -168,6 +173,7 @@ export function Recap({
             e={entrees}
             rythmeAffiche={r.rythmeReel}
             relecture={r.relectureObligatoire}
+            maxUsd={r.coutMaxUsd}
             jeton={jeton}
           />
           <SubmitButton className="cc-nv-lien" pendingLabel="Création…">

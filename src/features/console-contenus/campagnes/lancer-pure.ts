@@ -13,6 +13,15 @@ import { mentionneJourneeIA } from "@/server/content-gen/quality/relecture-journ
 import { coutAfficheUsd } from "@/server/content-gen/shared/cout-affiche";
 import { ajouteJours, aujourdhuiParis } from "../dates-paris";
 import { COUT_MAX_PAR_CONTENU_USD, type ContexteNouvelle } from "./nouvelle-pure";
+import { empreinteTitres } from "./titres-pure";
+import {
+  OFFRE_JOURNEE_IA,
+  problemesTitres,
+  refusTitres,
+  ressemblancesTitres,
+  type EtatTitres,
+  type ProblemeTitre,
+} from "@/server/content-gen/campaigns/titres-regles";
 
 /** Travaux qui doivent encore être écrits (et donc payés). */
 export const STATUTS_NON_ECRITS = [
@@ -39,6 +48,20 @@ export interface CampagneALancer {
   readonly archivedAt: Date | null;
   readonly endDate?: Date | null;
   readonly pausedAt?: Date | null;
+  /** Liste de titres rangée à part ; absente = campagne ordinaire. */
+  readonly titres?: EtatTitres;
+}
+
+/** Ce que l'écran montre d'une campagne à titres, refusée ou non. */
+export interface VueTitres {
+  readonly id: string;
+  readonly titres: ReadonlyArray<string>;
+  readonly problemes: ReadonlyArray<ProblemeTitre>;
+  /** Paires très proches : à vérifier, sans bloquer. */
+  readonly ressemblances?: ReadonlyArray<{ readonly ligne: number; readonly avec: number }>;
+  /** Seul un brouillon se modifie. */
+  readonly modifiable: boolean;
+  readonly coutEstimeUsd: number;
 }
 
 export interface RecapLancement {
@@ -61,21 +84,44 @@ export interface RecapLancement {
   readonly debutJour: string;
   readonly finEstimeeJour: string | null;
   readonly relectureObligatoire: boolean;
+  /** `null` = campagne sans liste de titres. */
+  readonly titresEmpreinte: string | null;
   /** Instant de la mise en pause (ISO), vide hors reprise : un vieux formulaire ne la relance pas. */
   readonly pauseDepuis: string;
 }
 
-export type PlanLancement =
+export type PlanLancement = (
   | { readonly ok: true; readonly recap: RecapLancement }
-  | { readonly ok: false; readonly message: string; readonly reprise?: boolean };
+  | { readonly ok: false; readonly message: string; readonly reprise?: boolean }
+) & { readonly titres?: VueTitres };
 
 const centimes = (usd: number): number => Math.round(usd * 100) / 100;
+
+function vueTitres(c: CampagneALancer): VueTitres | undefined {
+  const etat = c.titres;
+  if (!etat || etat.etat === "absente") return undefined;
+  const titres = etat.etat === "ok" ? etat.liste.titres : [];
+  return {
+    id: c.id,
+    titres,
+    problemes: problemesTitres(titres),
+    ressemblances: ressemblancesTitres(titres),
+    modifiable: c.status === "draft" && c.archivedAt === null,
+    coutEstimeUsd: coutAfficheUsd(titres.length),
+  };
+}
 
 export function planifierLancement(
   c: CampagneALancer | null,
   ctx: ContexteNouvelle,
 ): PlanLancement {
   if (!c) return { ok: false, message: "Cette campagne n'existe plus." };
+  const titres = vueTitres(c);
+  const plan = planifier(c, ctx);
+  return titres ? { ...plan, titres } : plan;
+}
+
+function planifier(c: CampagneALancer, ctx: ContexteNouvelle): PlanLancement {
   const reprise = c.status === "paused";
   const refus = (message: string): PlanLancement => ({
     ok: false,
@@ -96,6 +142,10 @@ export function planifierLancement(
   const sansProduction = refusSansProduction(c, ctx.maintenant, depart);
   if (sansProduction !== null) return refus(sansProduction);
   const restant = articlesRestants(c);
+
+  const etat = c.titres ?? { etat: "absente" as const };
+  const invalides = refusTitres(etat, c);
+  if (invalides !== null) return refus(invalides);
 
   const controle = controlerActivation(c, ctx, { reduire: true });
   if (!controle.ok) return refus(controle.message);
@@ -127,8 +177,12 @@ export function planifierLancement(
       departImmediat,
       debutJour,
       finEstimeeJour,
-      relectureObligatoire: ctx.relectureObligatoire || mentionneJourneeIA(c.name),
+      relectureObligatoire:
+        ctx.relectureObligatoire ||
+        mentionneJourneeIA(c.name) ||
+        (etat.etat === "ok" && etat.liste.offre === OFFRE_JOURNEE_IA),
       pauseDepuis: reprise ? (c.pausedAt?.toISOString() ?? "") : "",
+      titresEmpreinte: etat.etat === "ok" ? empreinteTitres(etat.liste.titres) : null,
     },
   };
 }

@@ -19,7 +19,7 @@ import {
 } from "../../_v2027/contenu-briques-2027";
 import { grapheIndex } from "../../_v2027/jsonld-briques-2027";
 import { Picto } from "../../_v2027/pictos";
-import { EnBref, FaqImp, FeuillesImp, FinImp, HeroImp, Raccord } from "../../_v2027/famille/kit";
+import { EnBref, FaqImp, FeuillesImp, FinImp, HeroImp } from "../../_v2027/famille/kit";
 
 const m = INDEX_FONCTIONS;
 
@@ -91,7 +91,6 @@ export function CorpsParFonction2027() {
       </Section>
 
       <FaqImp id="faq-par-fonction" titre={H2_FAQ_FONCTION} questions={FAQ_FONCTION} />
-      <Raccord de="ivoire" vers="encre" forme="biais" />
 
       <FinImp
         titre={m.fin}

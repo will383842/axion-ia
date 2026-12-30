@@ -472,3 +472,49 @@
     display: none;
   }
 }
+
+/* ───── Harmonie avec l'accueil (28/12/2026), pages légales seulement ───── */
+.p27[data-page="legal"] .l-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.p27[data-page="legal"] .l-chip-ic {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--color-terracotta-soft);
+  color: var(--color-terracotta);
+}
+.p27[data-page="legal"] .l-chip-ic svg {
+  width: 18px;
+  height: 18px;
+}
+.p27[data-page="legal"] .l-voir {
+  background: var(--color-bg);
+}
+.p27[data-page="legal"] .l-voir-t {
+  font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+  letter-spacing: -0.02em;
+}
+/* Appel final « Nous écrire » : encre, titre et phrase centrés, mêmes couleurs que le bandeau de nuit, sans immeuble. */
+.p27[data-page="legal"] .l-final .p27-h {
+  margin-inline: auto;
+  max-width: 20ch;
+  color: var(--color-pep-safran);
+}
+.p27[data-page="legal"] .l-final .p27-acc {
+  color: var(--color-pep-jaune-clair);
+}
+.p27[data-page="legal"] .l-final .p27-btn {
+  background: var(--color-mocha-fg);
+  color: var(--color-terracotta-deep);
+}
+.p27[data-page="legal"] .l-final .p27-btn:hover {
+  background: var(--color-paper);
+}
+.p27[data-page="legal"] .l-final :focus-visible {
+  outline-color: var(--color-pep-safran);
+}

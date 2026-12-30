@@ -41,8 +41,8 @@ vi.mock("@/lib/prisma", () => ({
     $queryRaw: async () => [],
     emailLog: { count: async () => 0 },
     activityLog: { create: async () => ({}) },
-    challengePrime: { findUnique: async () => null },
-    challengePrimeVersement: { findUnique: async () => null },
+    challengePrime: { findFirst: async () => null, findUnique: async () => null },
+    challengePrimeVersement: { findFirst: async () => null, findUnique: async () => null },
     factureFormation: {
       findMany: vi.fn(async (a: { where: Record<string, unknown> }) => {
         if ("avoirDeId" in a.where && !("id" in a.where))

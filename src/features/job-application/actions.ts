@@ -16,6 +16,8 @@ import { encryptPii } from "@/lib/pii-crypto";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { hashIp } from "@/lib/security/ip-hash";
 import { getClientIp } from "@/lib/client-ip";
+import { cleDeComptage } from "@/lib/client-ip-core";
+import { placePourFichiersNonVerifies } from "@/server/careers/volume-non-verifie";
 import { parseLocale } from "@/lib/schemas/locale";
 // La provenance est LUE, jamais demandée : le cookie est posé par le proxy au
 // premier clic, avant tout formulaire. Ajouter un champ « comment nous
@@ -59,6 +61,13 @@ import {
   lireEtatsFormateurs,
 } from "@/server/qualiopi/formateurs-independants/etats-entree";
 import { lienSuppressionCandidature } from "@/server/careers/lien-suppression-candidature";
+import { consignerEvenement } from "@/features/admin-job-applications/journal";
+import {
+  EVENEMENT_MARQUE,
+  MARQUE_ANTISPAM,
+  RESUME_ANTISPAM_NON_VERIFIE,
+  resumeFichiersEcartes,
+} from "@/lib/careers/antispam-non-verifie";
 
 /**
  * Version v2 (lot L4) — FERME, décidée au plan §2.3. Elle recouvre DEUX textes
@@ -72,7 +81,40 @@ import { lienSuppressionCandidature } from "@/server/careers/lien-suppression-ca
 const CONSENT_VERSION = "careers-v2-2026-08-13";
 
 export type JobApplicationState =
-  { ok: true; applicationId: string } | { ok: false; error: string };
+  | {
+      ok: true;
+      applicationId: string;
+      /** Présent si la vérification anti-spam n'a pas abouti : aucun e-mail automatique ne suivra. */
+      antispamNonVerifie?: true;
+      /** Présent si le CV ou la photo n'ont pas été gardés : l'écran le dit. */
+      fichiersNonEnregistres?: true;
+    }
+  | { ok: false; error: string };
+
+const recue = (
+  applicationId: string,
+  verifie: boolean,
+  fichiersEcartes = false,
+): JobApplicationState => ({
+  ok: true,
+  applicationId,
+  ...(verifie ? {} : { antispamNonVerifie: true }),
+  ...(fichiersEcartes ? { fichiersNonEnregistres: true } : {}),
+});
+
+/** La réponse à un envoi DÉJÀ enregistré, lue sur sa marque. `null` : inconnu, ou base muette. */
+async function dejaRecue(id: string): Promise<JobApplicationState | null> {
+  const deja = await prisma.jobApplication
+    .findUnique({
+      where: { id },
+      select: { id: true, events: { where: EVENEMENT_MARQUE, select: { meta: true }, take: 1 } },
+    })
+    .catch(() => null);
+  if (!deja) return null;
+  const marque = deja.events?.[0];
+  const meta = marque?.meta as { fichiersEcartes?: boolean } | null | undefined;
+  return recue(deja.id, !marque, meta?.fichiersEcartes === true);
+}
 
 const opt = (max: number) =>
   z.preprocess((v) => (v === "" || v == null ? undefined : v), z.string().max(max).optional());
@@ -121,6 +163,10 @@ const appSchema = z.object({
 });
 
 const PHOTO_MAX_BYTES = 5 * 1024 * 1024; // 5 Mo
+
+/** Envois sans vérification anti-spam, par connexion et par heure. */
+const ENVOIS_NON_VERIFIES_AVEC_FICHIER = 8;
+const ENVOIS_NON_VERIFIES_PAR_HEURE = 30;
 
 /** Validation photo (optionnelle) : taille + magic-bytes JPEG/PNG/WebP. */
 function validatePhoto(file: File, buf: Buffer): string | null {
@@ -174,6 +220,7 @@ export async function submitJobApplicationAction(
   formData: FormData,
 ): Promise<JobApplicationState> {
   const ip = await getClientIp();
+  const connexion = cleDeComptage(ip);
 
   // 1. Anti-martèlement — compteur de TENTATIVES, volontairement large.
   //
@@ -189,7 +236,7 @@ export async function submitJobApplicationAction(
   // Ce compteur-ci ne sert donc plus qu'à borner le coût d'un flood (un appel
   // Turnstile par essai). Ce qui protège du spam de VRAIES candidatures, c'est
   // le compteur d'envois aboutis, plus bas — celui qu'un échec ne touche pas.
-  const attempts = await checkRateLimit(`job-application:attempt:${ip}`, {
+  const attempts = await checkRateLimit(`job-application:attempt:${connexion}`, {
     limit: 20,
     windowSec: 600,
   });
@@ -207,15 +254,11 @@ export async function submitJobApplicationAction(
     return { ok: true, applicationId: "" };
   }
 
-  // 3. Turnstile
+  // 3. Turnstile, souple (décision du 28/12/2026, même principe que le formulaire de contact) :
+  // une vraie personne n'est jamais bloquée. Sans vérification, la candidature est enregistrée et
+  // marquée, sous une limite de fréquence propre, sans e-mail automatique vers l'adresse saisie.
   const turnstileToken = formData.get("cf-turnstile-response") as string | null;
-  if (!(await verifyTurnstile(turnstileToken, ip))) {
-    return {
-      ok: false,
-      error:
-        "La vérification anti-spam n'a pas été acceptée. Votre saisie est gardée : patientez quelques secondes, puis renvoyez. Si cela recommence, désactivez votre bloqueur de publicité ou votre VPN pour ce site.",
-    };
-  }
+  const verifie = await verifyTurnstile(turnstileToken, ip).catch(() => false);
 
   // 4. Consentement RGPD obligatoire
   const consent = formData.get("consent") === "true" || formData.get("consent") === "on";
@@ -263,10 +306,8 @@ export async function submitJobApplicationAction(
   // n'est pas une candidature de plus. Lecture en panne : on continue.
   const identite = identiteDeLEnvoi(formData);
   if (identite) {
-    const deja = await prisma.jobApplication
-      .findUnique({ where: { id: identite }, select: { id: true } })
-      .catch(() => null);
-    if (deja) return { ok: true, applicationId: deja.id };
+    const reponse = await dejaRecue(identite);
+    if (reponse) return reponse;
   }
 
   // ── 6. L'OFFRE CIBLE, OU LE POSTE VISÉ ────────────────────────────────────
@@ -432,28 +473,59 @@ export async function submitJobApplicationAction(
   // 8 par heure : très au-dessus d'un usage humain (postuler à plusieurs offres
   // d'affilée reste confortable), très en dessous de ce qui rendrait le spam
   // rentable une fois le captcha franchi.
-  const accepted = await checkRateLimit(`job-application:accepted:${ip}`, {
-    limit: 8,
-    windowSec: 3600,
-  });
+  //
+  // Un envoi vérifié se compte par adresse EXACTE : en IPv6, les personnes d'une même école ou
+  // agence partagent un /64 et ne doivent pas se bloquer entre elles.
+  //
+  // Un envoi non vérifié a son propre compteur, par connexion, et plus large : derrière un réseau
+  // qui filtre Cloudflare, plusieurs vraies personnes le partagent. Au-delà de 8 dans l'heure, la
+  // candidature est encore enregistrée, mais SANS fichier ; au-delà de 30, elle est refusée.
+  const accepted = await checkRateLimit(
+    verifie ? `job-application:accepted:${ip}` : `job-application:non-verifie:${connexion}`,
+    { limit: verifie ? 8 : ENVOIS_NON_VERIFIES_PAR_HEURE, windowSec: 3600 },
+  );
   if (!accepted.allowed)
     return {
       ok: false,
       error:
-        "Vous avez déjà envoyé plusieurs candidatures dans l'heure. Réessayez plus tard — ou écrivez-nous à contact@axion-ia.com.",
+        "Plusieurs candidatures ont déjà été envoyées dans l'heure depuis cette connexion. Votre saisie est gardée : réessayez plus tard — ou écrivez-nous à contact@axion-ia.com.",
     };
+
+  // 7ter bis. Sans vérification, les fichiers ne sont gardés que pour les premiers envois de
+  // l'heure, et sous les seuils de volume.
+  const octets = (cvBuffer?.length ?? 0) + (photoBuffer?.length ?? 0);
+  const fichiersEcartes =
+    !verifie &&
+    octets > 0 &&
+    (accepted.count > ENVOIS_NON_VERIFIES_AVEC_FICHIER ||
+      !(await placePourFichiersNonVerifies(octets, PHOTO_MAX_BYTES)));
+  const fichiersPerdus = [cvBuffer ? "CV" : null, photoBuffer ? "photo" : null]
+    .filter(Boolean)
+    .join(" et ");
+  if (fichiersEcartes) {
+    cvBuffer = photoBuffer = null;
+    cvOriginalName = cvMimeType = cvSizeBytes = null;
+    photoOriginalName = photoMimeType = null;
+  }
 
   // 7quater. Écriture disque, maintenant qu'aucun refus ne peut plus survenir
   // avant la création de la ligne.
   let candidatureId: string | null = null;
   const dossier = () =>
     candidatureId ? { type: "JobApplication" as const, id: candidatureId } : null;
-  const cvStoragePath = cvBuffer
-    ? await storeCv(cvBuffer, cvRawName, "candidature", dossier)
-    : null;
-  const photoStoragePath = photoBuffer
-    ? await storeCv(photoBuffer, photoRawName, "candidature", dossier)
-    : null;
+  let cvStoragePath: string | null = null;
+  let photoStoragePath: string | null = null;
+  try {
+    if (cvBuffer) cvStoragePath = await storeCv(cvBuffer, cvRawName, "candidature", dossier);
+    if (photoBuffer)
+      photoStoragePath = await storeCv(photoBuffer, photoRawName, "candidature", dossier);
+  } catch (err) {
+    await deleteCv(cvStoragePath);
+    Sentry.captureException(err, {
+      tags: { action: "submitJobApplicationAction", etape: "ecriture-fichier", locale },
+    });
+    return { ok: false, error: "Une erreur est survenue. Réessayez." };
+  }
 
   // 8. Réponses aux questions de l'offre : collectées et vérifiées au §6bis.
 
@@ -480,7 +552,7 @@ export async function submitJobApplicationAction(
 
   let app: { id: string; submittedAt: Date };
   try {
-    app = await prisma.jobApplication.create({
+    const creation = {
       data: {
         ...(identite ? { id: identite } : {}),
         // `null` pour une spontanée : la colonne est nullable depuis la
@@ -542,18 +614,43 @@ export async function submitJobApplicationAction(
         landingPath: provenance.landingPath,
         ...(Object.keys(answers).length > 0 ? { answers: answers as Prisma.InputJsonValue } : {}),
       },
-    });
+    } satisfies Prisma.JobApplicationCreateArgs;
+    // Non vérifiée : la candidature et sa marque, ensemble ou pas du tout.
+    app = verifie
+      ? await prisma.jobApplication.create(creation)
+      : await prisma.$transaction(async (tx) => {
+          const creee = await tx.jobApplication.create(creation);
+          await consignerEvenement(
+            {
+              applicationId: creee.id,
+              type: "note",
+              authorId: null,
+              authorName: "Formulaire de candidature",
+              occurredAt: creee.submittedAt,
+              summary: fichiersEcartes
+                ? RESUME_ANTISPAM_NON_VERIFIE + resumeFichiersEcartes(fichiersPerdus)
+                : RESUME_ANTISPAM_NON_VERIFIE,
+              meta: fichiersEcartes
+                ? { ...MARQUE_ANTISPAM, fichiersEcartes: true }
+                : MARQUE_ANTISPAM,
+            },
+            tx,
+          );
+          return creee;
+        });
   } catch (err) {
     // Le même envoi, arrivé deux fois en même temps : l'autre l'a enregistré.
     // Les fichiers de CET essai-ci ne sont référencés par rien.
     if (identite && (err as { code?: unknown } | null)?.code === "P2002") {
       await deleteCv(cvStoragePath);
       await deleteCv(photoStoragePath);
-      return { ok: true, applicationId: identite };
+      // La marque est celle de l'envoi qui a gagné, pas la nôtre.
+      return (await dejaRecue(identite)) ?? recue(identite, verifie);
     }
     Sentry.captureException(err, {
       tags: { action: "submitJobApplicationAction", locale },
     });
+    await effacerSiNonRattaches(err, cvStoragePath, photoStoragePath);
     return { ok: false, error: "Une erreur est survenue. Réessayez." };
   }
 
@@ -603,7 +700,21 @@ export async function submitJobApplicationAction(
     // 9. Telegram (offres vidéo freelance : montage et
     // tournage) — catégorie séparée : salon 🎬 dédié, pas mélangée aux autres
     // candidatures.
-    await notify({
+    // Non vérifiée : l'alerte le dit, et leur nombre est plafonné (la console les montre toutes).
+    // Plafond atteint : une dernière alerte par heure dit que les suivantes attendent en console.
+    let alerter = verifie;
+    let autresEnAttente = false;
+    if (!alerter) {
+      const heure = { windowSec: 3600 };
+      alerter = (await checkRateLimit("job-application:alerte-antispam", { limit: 10, ...heure }))
+        .allowed;
+      if (!alerter) {
+        alerter = autresEnAttente = (
+          await checkRateLimit("job-application:alerte-suite", { limit: 1, ...heure })
+        ).allowed;
+      }
+    }
+    const alerte: Parameters<typeof notify>[0] = {
       category:
         offer && isVideoFreelanceOffer(offer.slug)
           ? "VIDEO_EDITOR_APPLICATION_RECEIVED"
@@ -626,9 +737,19 @@ export async function submitJobApplicationAction(
         hasCv: Boolean(cvStoragePath),
         hasPhoto: Boolean(photoStoragePath),
         locale,
+        ...(verifie ? {} : { antispamNonVerifie: true as const }),
+        ...(fichiersEcartes ? { fichiersEcartes: true as const } : {}),
+        ...(autresEnAttente ? { autresEnAttente: true as const } : {}),
       },
       dedupKey: app.id,
-    }).catch(signaler);
+    };
+    if (alerter) await notify(alerte).catch(signaler);
+
+    // Non vérifiée : l'adresse saisie peut être celle d'un tiers, aucun e-mail automatique.
+    if (!verifie) {
+      revalidatePath(adminPath("fr", "contacts/candidatures"));
+      return recue(app.id, false, fichiersEcartes);
+    }
 
     // 10. Accusé de réception au candidat.
     // 🔴 Gabarit DÉDIÉ depuis le 2026-08-13. Avant, on réutilisait
@@ -695,7 +816,42 @@ export async function submitJobApplicationAction(
   } catch (err) {
     signaler(err);
   }
-  return { ok: true, applicationId: app.id };
+  return recue(app.id, verifie, fichiersEcartes);
+}
+
+/**
+ * L'enregistrement a échoué : efface les fichiers écrits par CET envoi, sauf si un dossier les
+ * porte (écriture passée, réponse perdue). Base muette : on n'efface que si l'erreur prouve que
+ * rien n'a été écrit ; dans le doute, le fichier reste.
+ */
+async function effacerSiNonRattaches(
+  erreur: unknown,
+  cv: string | null,
+  photo: string | null,
+): Promise<void> {
+  if (!cv && !photo) return;
+  try {
+    const rattache = await prisma.jobApplication.findFirst({
+      where: {
+        OR: [
+          ...(cv ? [{ cvStoragePath: cv }] : []),
+          ...(photo ? [{ photoStoragePath: photo }] : []),
+        ],
+      },
+      select: { id: true },
+    });
+    if (rattache) return;
+  } catch {
+    const e = erreur as { name?: string; code?: string; errorCode?: string } | null;
+    const rienEcrit =
+      e?.name === "PrismaClientInitializationError" ||
+      e?.name === "PrismaClientValidationError" ||
+      // Base injoignable, ou aucune connexion libre.
+      ["P1001", "P2024"].includes(e?.code ?? e?.errorCode ?? "");
+    if (!rienEcrit) return;
+  }
+  await deleteCv(cv);
+  await deleteCv(photo);
 }
 
 /** Fenêtre pendant laquelle un second dépôt identique ne redonne pas d'accusé. */

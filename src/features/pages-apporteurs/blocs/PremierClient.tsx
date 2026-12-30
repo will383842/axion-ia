@@ -30,7 +30,7 @@ export function PremierClient({ page, depuis }: { page: PageApporteur; depuis: s
                 {/* eslint-disable-next-line @next/next/no-img-element -- pages sans module client : une image simple, déjà légère */}
                 <img
                   src={`/images/apporteurs/supports/miniatures/${f.fichier}.webp`}
-                  alt={`Flyer « ${f.titre} » à remettre à un dirigeant`}
+                  alt={f.alt}
                   width={600}
                   height={849}
                   loading="lazy"

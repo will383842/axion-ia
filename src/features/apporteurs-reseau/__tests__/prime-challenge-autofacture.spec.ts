@@ -20,13 +20,14 @@ vi.mock("@/lib/prisma", async () => {
     prisma: {
       ...h.prisma,
       challengePrime: {
+        findFirst: async () => null,
         findUnique: async () =>
           promesse.payeeLe && {
             challengeId: CHALLENGE,
             preuves: [{ journees: 1, payeeIntegralementLe: promesse.payeeLe }],
           },
       },
-      challengePrimeVersement: { findUnique: async () => null },
+      challengePrimeVersement: { findFirst: async () => null, findUnique: async () => null },
       challengeApporteur: {
         findUnique: async () => ({
           reglement: "Au plus tard 30 jours après le paiement intégral de la première Journée.",

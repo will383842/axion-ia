@@ -286,7 +286,7 @@ describe("actions", () => {
     h.emprunt.mockResolvedValue("refus");
     const fd = formulaire({ id: "a1", jeton: "jeton-a", texte: "menui", siret: "90000000100012" });
     for (const action of [chercherEntreprisesAction, voirFicheAction])
-      await expect(action(fd)).rejects.toThrow(/entreprises\/trouver$/);
+      await expect(action(fd)).rejects.toThrow(/entreprises\/trouver\?refus=emprunt$/);
     expect(h.poses).toEqual([]);
   });
 

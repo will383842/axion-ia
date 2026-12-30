@@ -19,6 +19,10 @@ vi.mock("@/lib/prisma", () => ({
     },
     apporteurTransmission: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
     apporteurReseauSiret: { findUnique: async () => null },
+    crmReseauCandidatSynchro: {
+      findUnique: async () => null,
+      updateMany: async () => ({ count: 0 }),
+    },
     submission: { findMany: async () => [] },
     presentationContact: { findMany: async () => [] },
     crmReseauSynchro: { findUnique: async () => null },
@@ -49,6 +53,7 @@ vi.mock("@/lib/prisma", () => ({
     presentationCoordonnees: { findMany: async () => [] },
     pieceApporteur: { findMany: async () => [] },
     commissionApporteur: { findMany: async () => [] },
+    apporteurRetour: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
     apporteurMessageRecu: { findMany: async () => [] },
     apporteurAppel: { findMany: async () => [] },
     teamPageBrouillon: { findUnique: async () => null },
@@ -56,6 +61,7 @@ vi.mock("@/lib/prisma", () => ({
     challengePrime: { findMany: (...a: unknown[]) => m.primes(...a) },
     challengePrimeVersement: { findMany: async () => m.versements },
     challengeRemiseLot: { findMany: async () => m.lots },
+    challengeMandatFacture: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
     challengeAcceptation: {
       findMany: async (a: { select: Record<string, true> }) =>
         m.accords.map((l) => Object.fromEntries(Object.entries(l).filter(([k]) => a.select[k]))),

@@ -46,6 +46,7 @@ const complet = <T extends object>(brut: T) => ({
   chapo:
     "Une relation de travail suffit pour ouvrir la conversation : vous posez une question simple, vous écoutez, puis vous laissez au responsable le temps de réfléchir avant de transmettre ses coordonnées.",
   challenges: pageModele.challenges,
+  ambiance: pageModele.ambiance,
   premierClient: pageModele.premierClient,
   questionsIntertitre: pageModele.questionsIntertitre,
   questions: pageModele.questions,

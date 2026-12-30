@@ -1,12 +1,12 @@
 {
   "avantages": [],
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "slug": "fonctionnaire-apporteur-d-affaires",
   "titre": "Fonctionnaire et apporteur d'affaires : est-ce permis ?",
   "description": "Agent public et recommandation d'entreprises : interroger son administration avant tout, puis SIREN actif demandé pour signer avec Axion-IA.com.",
   "h1": "Un fonctionnaire peut-il être apporteur d'affaires ?",
   "h1Accent": "fonctionnaire",
-  "accroche": "Agent public, vous hésitez à parler d'une activité annexe tant que les règles de cumul restent floues.",
+  "accroche": "Le service public d'abord. Le reste se vérifie avec calme.",
   "reponse": "Seule votre administration peut répondre, car les agents publics suivent des règles de cumul d'activités. Posez-lui la question par écrit avant tout, et sachez que notre contrat demande un SIREN actif.",
   "chapo": "La page qui suit décrit la démarche, pas la réponse : celle-ci dépend de votre poste et de votre employeur public.",
   "fil": "Agent public",
@@ -201,14 +201,14 @@
   "vitrine": {
     "intertitre": "Quoi préparer après l'accord de votre administration ?",
     "accent": "administration",
-    "espace": "Seulement après une réponse écrite favorable et le contrat signé, l'espace personnel accueille vos premières entreprises déclarées.",
-    "pageWeb": "Relisez avec soin ce qu'affiche votre page web, pour qu'elle reste compatible avec l'autorisation obtenue de votre employeur.",
+    "espace": "L'autorisation en main et le contrat signé, l'espace personnel vous renseigne discrètement sur les dirigeants présentés hors de vos fonctions.",
+    "pageWeb": "Sobre et claire, votre page web à votre prénom peut recevoir le mot d'un dirigeant privé ; vérifiez qu'elle respecte votre autorisation.",
     "carte": "Une carte à imprimer, réservée à la sphère privée, porte un QR vers votre page et non vers votre service."
   },
   "premierClient": {
     "intertitre": "Comment débuter dans un cadre autorisé ?",
     "accent": "cadre autorisé",
-    "connaissances": "Votre autorisation obtenue, tournez-vous vers vos relations privées. Le flyer se remet hors du service, à un dirigeant sans lien avec vos fonctions.",
+    "connaissances": "Votre amie d'enfance tient un salon de coiffure sans aucun lien avec votre service : une fois autorisé, apportez un flyer à l'apéritif.",
     "visites": "Sur votre temps personnel, choisissez des entreprises que votre administration ne contrôle pas et ne finance pas. Un flyer, une présentation simple, rien de plus."
   },
   "questionsIntertitre": "Agent public : que demander avant de commencer ?",
@@ -317,7 +317,7 @@
   "appel": {
     "intertitre": "Vous avez la réponse de votre administration ?",
     "accent": "réponse",
-    "texte": "Prenez un rendez-vous, l'écrit en main : nous lirons ensemble le contrat."
+    "texte": "Faisons connaissance sans engagement de votre part. Apportez la réponse écrite de votre administration, ou vos questions de cumul à lui poser auparavant."
   },
   "droit": [
     {
@@ -337,5 +337,12 @@
     "intertitre": "Un agent public peut-il viser un challenge ?",
     "accent": "challenge",
     "texte": "Une fois votre autorisation obtenue, oui : chaque challenge a son règlement et ses dates dans l'espace apporteur. Une Journée IA facturée puis payée peut y rapporter une prime en plus de la commission."
+  },
+  "ambiance": {
+    "intertitre": "Prudence d'abord, puis conversation à cœur ouvert ?",
+    "accent": "Prudence",
+    "parler": "Cumul, réserve, conflit d'intérêts : vos précautions ont tout leur sens. Partagez-les, nous écoutons et attendons la réponse de votre administration.",
+    "avancer": "Si l'autorisation écrite arrive, votre beau-frère, directeur d'une société de transport, peut vous parler de ses devis ; vous le présentez, nous faisons le travail.",
+    "simples": "Un avis défavorable clôt simplement le sujet, sans gêne entre nous. Votre poste compte, et nous ne vous pousserons jamais à contourner."
   }
 }

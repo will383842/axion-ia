@@ -99,6 +99,7 @@ vi.mock("../../facturation", () => ({
 vi.mock("../../interrupteur-changement-iban", () => ({ changementIbanActif: () => true }));
 vi.mock("../../virement-compte", () => ({
   demandesQuiGelent: async () => new Map(),
+  gelDe: async () => null,
   lireComptesVirement: async () => ({ actuel: null, precedent: null, choixExige: false }),
 }));
 vi.mock("@/server/notifications/personne", async (orig) => ({

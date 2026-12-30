@@ -66,10 +66,14 @@ describe("règlement généré", () => {
   });
 
   it("dit la date de versement, la contestation, la facture et l'entreprise fermée", () => {
-    // 15/07 + 35 jours = 19/08 ; attente de 30 jours + 35 = 65.
-    expect(texte).toContain("au plus tard le 19 août 2031, ou 65 jours après la remise");
+    // Client au plus tard le 15/07 : versement le 10/08.
+    expect(texte).toContain(
+      "versé au plus tard le 10 août 2031 ou, si la vérification du dernier rapport nécessaire finit après le mois de juillet 2031, au plus tard le 10 du mois qui suit la fin de cette vérification.",
+    );
     expect(texte).toContain("cette Journée attend la fin de la contestation");
-    expect(texte).toContain("dix jours ouvrés avant la date de versement");
+    expect(texte).toContain("le détail du calcul dès que la vérification est finie");
+    expect(texte).toContain("ce délai du 10 ne s’applique pas : nous la payons dans les 30 jours");
+    expect(texte).not.toMatch(/35 jours|65 jours|dix jours ouvrés/);
     expect(texte).toContain("parce que votre entreprise a fermé");
     expect(clauseNonLue(texte)).toBeNull();
   });
@@ -82,7 +86,31 @@ describe("règlement généré", () => {
       paiementJusquAu: "2032-02-14",
     });
     expect(annuel).toContain("Chaque niveau a sa propre date");
-    expect(annuel).not.toContain("versé au plus tard le");
+    expect(annuel).toContain(
+      "versé au plus tard le 10 du mois qui suit le paiement en entier de la Journée qui le fait atteindre ou, si elle est plus tardive, la fin de la vérification du dernier rapport nécessaire (30 jours après sa remise).",
+    );
+    // Aucune date fixe : chaque niveau a la sienne.
+    expect(annuel).not.toMatch(/versé au plus tard le \d+(?:er)? [a-zéû]+ \d{4}/);
+    expect(annuel).toContain("le mois de la publication remplace celui du paiement");
+  });
+
+  it.each([
+    ["2031-12-15", "le 10 janvier 2032", "le mois de décembre 2031"],
+    ["2031-04-01", "le 10 mai 2031", "le mois d’avril 2031"],
+    ["2031-08-31", "le 10 septembre 2031", "le mois d’août 2031"],
+    ["2031-10-31", "le 10 novembre 2031", "le mois d’octobre 2031"],
+  ])("client au plus tard le %s : versé au plus tard %s", (paiementJusquAu, versement, mois) => {
+    const d = { ...DEF, debutLe: "2031-03-01", finLe: "2031-03-31", paiementJusquAu };
+    const t = genererReglement(d);
+    expect(t).toContain(`versé au plus tard ${versement} ou, si`);
+    expect(t).toContain(`finit après ${mois}, au plus tard`);
+    expect(ecartsAvecLaSaisie(t, d)).toEqual([]);
+  });
+
+  it("sans attente après le rapport : la date seule", () => {
+    expect(genererReglement({ ...DEF, carenceJours: null })).toContain(
+      "versé au plus tard le 10 août 2031. Il peut être versé plus tôt",
+    );
   });
 
   it("un seul niveau : aucun « niveau plus élevé », aucun « undefined »", () => {
@@ -207,8 +235,10 @@ describe("une seule période, une seule date limite, la bonne date de versement"
   it.each([
     ["une seconde période", `${texte}\nCelles facturées entre le 1er et le 30 juin 2031 aussi.`],
     ["une seconde date limite", `${texte}\nOu payées en entier au plus tard le 1er août 2031.`],
-    ["la date de versement", texte.replace("19 août 2031", "19 juillet 2031")],
-    ["le délai après le rapport", texte.replace("ou 65 jours", "ou 35 jours")],
+    ["la date de versement", texte.replace("10 août 2031", "19 août 2031")],
+    ["le mois de la vérification", texte.replace("mois de juillet 2031", "mois de juin 2031")],
+    ["l'ancien délai", `${texte}\nOu 65 jours après la remise du dernier rapport nécessaire.`],
+    ["le délai de vérification", `${texte}\nVérification (45 jours après sa remise).`],
     [
       "la date de l'avenant",
       texte.replace("acceptez, au plus tard le 31 mai", "acceptez, au plus tard le 30 avril"),

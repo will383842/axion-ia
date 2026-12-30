@@ -1,0 +1,17 @@
+<header class="bg-terracotta text-white">
+<div class="mx-auto w-full max-w-xl px-4 pt-4 pb-5 sm:px-6">
+<p class="text-[13px] font-bold tracking-[0.08em] uppercase">Axion-IA.com · Votre espace apporteur</p>
+</div>
+</header>
+<main class="mx-auto w-full max-w-xl px-4 pt-5 pb-16 sm:px-6">
+<h1 class="font-display text-[28px]">Bloquer cette demande</h1>
+<p class="mt-3 text-[17px]">Si vous n&#x27;avez pas demandé à changer de compte, cliquez ici. Nous annulons la demande et nous vous envoyons un nouveau lien pour votre espace.</p>
+<div class="mt-6">
+<form action="javascript:throw new Error(&#x27;React form unexpectedly submitted.&#x27;)">
+<input type="hidden" name="demande" value="d"/>
+<input type="hidden" name="signature" value="s"/>
+<button type="submit" class="bg-terracotta hover:bg-terracotta-deep inline-flex min-h-[56px] w-full items-center justify-center rounded-2xl px-6 text-[18px] font-bold text-white disabled:opacity-60">Je n&#x27;ai rien demandé : bloquer</button>
+</form>
+</div>
+</main>
+<script>addEventListener("submit",function(a){if(!a.defaultPrevented){var c=a.target,d=a.submitter,e=c.action,b=d;if(d){var f=d.getAttribute("formAction");null!=f&&(e=f,b=null)}"javascript:throw new Error('React form unexpectedly submitted.')"===e&&(a.preventDefault(),b?(a=document.createElement("input"),a.name=b.name,a.value=b.value,b.parentNode.insertBefore(a,b),b=new FormData(c),a.parentNode.removeChild(a)):b=new FormData(c),a=c.ownerDocument||c,(a.$$reactFormReplay=a.$$reactFormReplay||[]).push(c,d,b))}});</script>

@@ -25,6 +25,10 @@ vi.mock("@/lib/security/email-hash", () => ({
 }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    crmReseauCandidatSynchro: {
+      findUnique: async () => null,
+      updateMany: async () => ({ count: 0 }),
+    },
     submission: { findMany: async () => [], updateMany: async () => ({ count: 1 }) },
     teamMemberDemande: { findMany: async () => [], updateMany: h.demandes },
     apporteurBlocageDeclaration: { updateMany: h.blocages },

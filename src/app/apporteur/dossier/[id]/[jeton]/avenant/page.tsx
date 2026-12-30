@@ -16,6 +16,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { prisma } from "@/lib/prisma";
+import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import { empreinte, texteDuContrat } from "@/features/apporteurs-reseau/contrat-pdf";
 import {
@@ -59,6 +60,14 @@ import { contrat2_12Actif } from "@/features/apporteurs-reseau/interrupteur-cont
 import { contrat2_13Actif } from "@/features/apporteurs-reseau/interrupteur-contrat-2-13";
 import { ficheEnService } from "@/features/apporteurs-reseau/avenant/fiche-acceptee";
 import { AcceptationAvenant } from "./AcceptationAvenant";
+import { Bandeau } from "../_v10/dernieres/Bandeau";
+import { CadreMenu } from "../_v10/dernieres/CadreMenu";
+import { partagerResume } from "../_v10/dernieres/affichage";
+import { CartesResume, EncadreMoinsFavorable } from "../_v10/dernieres/Cartes";
+import { EtatAvenantV10 } from "../_v10/dernieres/EtatAvenant";
+import { Repli } from "../_v10/dernieres/Repli";
+import { reponsesAvenant } from "../_v10/dernieres/ReponseAvenant";
+import { Bouclier, Contrat } from "../_v10/blocs/dessins";
 
 export const dynamic = "force-dynamic";
 
@@ -109,12 +118,30 @@ export default async function AvenantPage({ params }: PageProps) {
     orderBy: { numero: "desc" },
   });
   const titre = TEXTES.bonjour(dossier.prenom);
+  const styleB = espaceV10Pour(dossier.id);
+  const dessus = {
+    id: dossier.id,
+    jeton,
+    prenom: dossier.prenom,
+    signeLe: dossier.signeParSocieteAt,
+  };
 
   // Aucun avenant, ou un avenant retiré : rien à accepter. On le dit : la personne arrive souvent
   // par le bouton d'un ancien e-mail, et un 404 lui fait croire son lien perdu.
   if (!avenant || avenant.statut === "retire") {
+    if (styleB)
+      return (
+        <EtatAvenantV10
+          {...dessus}
+          fond="sable"
+          pastille={AVENANT.aucunePastille}
+          titre={AVENANT.aucune}
+          ligne={AVENANT.aucuneLigne}
+          dessin={<Contrat />}
+        />
+      );
     return (
-      <Coquille titre={titre}>
+      <Coquille titre={titre} styleB={styleB}>
         <EcranEtat
           pastilleTexte={AVENANT.aucunePastille}
           titre={AVENANT.aucune}
@@ -126,16 +153,27 @@ export default async function AvenantPage({ params }: PageProps) {
   }
 
   if (avenant.statut === "decline") {
+    const ligne =
+      avenant.versionCible === CONTRAT_VERSION_2_13
+        ? "C'est noté : votre contrat continue de s'appliquer sans changement. La seule conséquence : les challenges publiés après votre refus ne s'appliquent pas à vous. Si vous changez d'avis, répondez simplement à notre e-mail : nous vous proposerons à nouveau la mise à jour."
+        : "C'est noté : votre contrat continue de s'appliquer sans changement, et cela n'a aucune conséquence pour vous. Si vous changez d'avis, répondez simplement à notre e-mail : nous vous proposerons à nouveau la mise à jour.";
+    if (styleB)
+      return (
+        <EtatAvenantV10
+          {...dessus}
+          fond="sable"
+          pastille="Version conservée"
+          titre="Vous gardez votre version actuelle"
+          ligne={ligne}
+          dessin={<Contrat />}
+        />
+      );
     return (
-      <Coquille titre={titre}>
+      <Coquille titre={titre} styleB={styleB}>
         <EcranEtat
           pastilleTexte="Version conservée"
           titre="Vous gardez votre version actuelle"
-          ligne={
-            avenant.versionCible === CONTRAT_VERSION_2_13
-              ? "C'est noté : votre contrat continue de s'appliquer sans changement. La seule conséquence : les challenges publiés après votre refus ne s'appliquent pas à vous. Si vous changez d'avis, répondez simplement à notre e-mail : nous vous proposerons à nouveau la mise à jour."
-              : "C'est noté : votre contrat continue de s'appliquer sans changement, et cela n'a aucune conséquence pour vous. Si vous changez d'avis, répondez simplement à notre e-mail : nous vous proposerons à nouveau la mise à jour."
-          }
+          ligne={ligne}
         />
       </Coquille>
     );
@@ -154,8 +192,21 @@ export default async function AvenantPage({ params }: PageProps) {
     const ligne = avenant.accepteAt
       ? `Vous l'avez accepté le ${dateHeureParis(avenant.accepteAt)}. ${suite}`
       : suite;
+    if (styleB)
+      return (
+        <EtatAvenantV10
+          {...dessus}
+          fond="vert"
+          pastille={enregistre ? "Acceptation enregistrée" : "Acceptation reçue"}
+          titre={
+            enregistre ? "Votre acceptation est enregistrée" : "Votre acceptation est bien reçue"
+          }
+          ligne={ligne}
+          dessin={<Bouclier />}
+        />
+      );
     return (
-      <Coquille titre={titre}>
+      <Coquille titre={titre} styleB={styleB}>
         <EcranEtat
           pastilleTexte={enregistre ? "Acceptation enregistrée" : "Acceptation reçue"}
           titre={
@@ -199,13 +250,25 @@ export default async function AvenantPage({ params }: PageProps) {
       : null;
   // Sans texte complet affichable, rien ne s'accepte : l'article 5 exige la lecture du texte intégral.
   if (texteContrat === null) {
+    if (styleB)
+      return (
+        <EtatAvenantV10
+          {...dessus}
+          fond="sable"
+          pastille="Bientôt disponible"
+          titre="Cette mise à jour n'est pas encore prête à être lue"
+          ligne="Rien à faire de votre côté : votre contrat actuel continue de s'appliquer. Nous vous écrirons quand le texte complet pourra être lu et accepté."
+          dessin={<Contrat />}
+        />
+      );
     return (
-      <Coquille titre={titre}>
+      <Coquille titre={titre} styleB={styleB}>
         <EcranEtat
           pastilleTexte="Bientôt disponible"
           titre="Cette mise à jour n'est pas encore prête à être lue"
           ligne="Rien à faire de votre côté : votre contrat actuel continue de s'appliquer. Nous vous écrirons quand le texte complet pourra être lu et accepté."
         />
+        <RetourEspace id={id} jeton={jeton} />
       </Coquille>
     );
   }
@@ -241,53 +304,28 @@ export default async function AvenantPage({ params }: PageProps) {
         ? casesAvenant2_13(avenant.versionDepart)
         : null;
 
-  return (
-    <Coquille titre={titre}>
-      <section aria-labelledby="avenant-titre">
-        <h1
-          id="avenant-titre"
-          className="font-serif text-[26px] leading-tight font-medium tracking-tight"
-        >
-          {AVENANT.titre}
-        </h1>
-        <p className="text-fg-soft mt-2 text-[16px] leading-relaxed">
-          {quatre ? AVENANT.ligneQuatre : AVENANT.ligne(avenant.versionCible)}
-        </p>
-
-        <dl className="bg-paper border-border mt-5 grid gap-2 rounded-2xl border p-4 text-[15px]">
-          <div className="flex flex-wrap gap-x-2">
-            <dt className="text-fg-soft font-semibold">{AVENANT.versionActuelle}</dt>
-            <dd className="text-fg font-bold">{avenant.versionDepart}</dd>
-          </div>
-          <div className="flex flex-wrap gap-x-2">
-            <dt className="text-fg-soft font-semibold">{AVENANT.proposeeLe}</dt>
-            <dd className="text-fg">{dateFrancaise(avenant.proposeAt)}</dd>
-          </div>
-          <div>
-            <dt className="text-fg-soft font-semibold">
-              {gabarit ? AVENANT.empreinteSimple : AVENANT.empreinte}
-            </dt>
-            <dd className="text-fg mt-1 font-mono text-[13px] break-all">
-              {avenant.texteAvenantSha256}
-            </dd>
-          </div>
-        </dl>
-      </section>
-
-      {resume ? (
-        <section aria-labelledby="avenant-resume" className="mt-6">
-          <h2 id="avenant-resume" className="font-serif text-[22px] font-medium">
-            {AVENANT.ceQuiChange}
-          </h2>
-          <ul className="bg-paper border-border mt-3 list-disc space-y-2 rounded-2xl border p-4 pl-8 text-[18px] leading-snug font-semibold">
-            {resume.map((l) => (
-              <li key={l}>{l}</li>
-            ))}
-          </ul>
-          <p className="text-fg-soft mt-2 text-[15px]">{AVENANT.resumeNote}</p>
-        </section>
-      ) : null}
-
+  const identite = (
+    <dl className="bg-paper border-border mt-5 grid gap-2 rounded-2xl border p-4 text-[15px]">
+      <div className="flex flex-wrap gap-x-2">
+        <dt className="text-fg-soft font-semibold">{AVENANT.versionActuelle}</dt>
+        <dd className="text-fg font-bold">{avenant.versionDepart}</dd>
+      </div>
+      <div className="flex flex-wrap gap-x-2">
+        <dt className="text-fg-soft font-semibold">{AVENANT.proposeeLe}</dt>
+        <dd className="text-fg">{dateFrancaise(avenant.proposeAt)}</dd>
+      </div>
+      <div>
+        <dt className="text-fg-soft font-semibold">
+          {gabarit ? AVENANT.empreinteSimple : AVENANT.empreinte}
+        </dt>
+        <dd className="text-fg mt-1 font-mono text-[13px] break-all">
+          {avenant.texteAvenantSha256}
+        </dd>
+      </div>
+    </dl>
+  );
+  const textesDetail = (
+    <>
       <section aria-labelledby="avenant-changements" className="mt-6">
         <h2 id="avenant-changements" className="font-serif text-[22px] font-medium">
           {AVENANT.changements}
@@ -323,7 +361,10 @@ export default async function AvenantPage({ params }: PageProps) {
           </div>
         </section>
       ) : null}
-
+    </>
+  );
+  const ficheLien = (
+    <>
       {quatre ? (
         <section aria-labelledby="avenant-fiche" className="mt-6">
           <h2 id="avenant-fiche" className="font-serif text-[22px] font-medium">
@@ -339,6 +380,80 @@ export default async function AvenantPage({ params }: PageProps) {
           </a>
         </section>
       ) : null}
+    </>
+  );
+  const textes = (
+    <>
+      {identite}
+      {textesDetail}
+    </>
+  );
+  if (styleB) {
+    const { autres, moins } = partagerResume(resume ?? []);
+    return (
+      <CadreMenu {...dessus} titre={AVENANT.titre}>
+        <Bandeau id="avenant-titre" titre={AVENANT.titre} dessin={<Contrat />}>
+          <p>{quatre ? AVENANT.ligneQuatre : AVENANT.ligne(avenant.versionCible)}</p>
+        </Bandeau>
+        {resume ? (
+          <section aria-labelledby="avenant-resume" className="sb-pile">
+            <h2 id="avenant-resume" className="font-extrabold">
+              {AVENANT.ceQuiChange}
+            </h2>
+            <CartesResume lignes={autres} />
+            <EncadreMoinsFavorable lignes={moins} />
+            <p className="text-fg-soft">{AVENANT.resumeNote}</p>
+          </section>
+        ) : null}
+        <Repli titre="Lire le texte complet" ouvert={!resume}>
+          {textes}
+        </Repli>
+        {ficheLien}
+        <AcceptationAvenant
+          id={dossier.id}
+          jeton={jeton}
+          empreinteLue={empreinteLue}
+          {...(fiche ? { ficheLue: fiche.sha256 } : {})}
+          version={avenant.versionCible}
+          {...(cases ? { cases } : {})}
+          nouveau={reponsesAvenant(id, jeton, avenant.versionCible)}
+        />
+      </CadreMenu>
+    );
+  }
+  return (
+    <Coquille titre={titre} styleB={styleB}>
+      <section aria-labelledby="avenant-titre">
+        <h1
+          id="avenant-titre"
+          className="font-serif text-[26px] leading-tight font-medium tracking-tight"
+        >
+          {AVENANT.titre}
+        </h1>
+        <p className="text-fg-soft mt-2 text-[16px] leading-relaxed">
+          {quatre ? AVENANT.ligneQuatre : AVENANT.ligne(avenant.versionCible)}
+        </p>
+
+        {identite}
+      </section>
+
+      {resume ? (
+        <section aria-labelledby="avenant-resume" className="mt-6">
+          <h2 id="avenant-resume" className="font-serif text-[22px] font-medium">
+            {AVENANT.ceQuiChange}
+          </h2>
+          <ul className="bg-paper border-border mt-3 list-disc space-y-2 rounded-2xl border p-4 pl-8 text-[18px] leading-snug font-semibold">
+            {resume.map((l) => (
+              <li key={l}>{l}</li>
+            ))}
+          </ul>
+          <p className="text-fg-soft mt-2 text-[15px]">{AVENANT.resumeNote}</p>
+        </section>
+      ) : null}
+
+      {textesDetail}
+
+      {ficheLien}
 
       <div className="mt-6">
         <AcceptationAvenant

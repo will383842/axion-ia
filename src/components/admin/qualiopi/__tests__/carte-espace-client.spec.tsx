@@ -1,6 +1,8 @@
 /** La carte « Espace client » : ce qu'elle dit, et les deux temps avant l'ouverture. */
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/server/actions/qualiopi/interrupteur-espace-client", () => ({}));
@@ -113,5 +115,20 @@ describe("changer l'état", () => {
     );
     await userEvent.click(screen.getByRole("button", { name: "Oui, passer à actif" }));
     expect(action.mock.calls).toEqual([[{ lot: "veille", etat: "actif", confirmerActif: true }]]);
+  });
+});
+
+describe("affichage de l'écran Interrupteurs", () => {
+  it("le sélecteur a une largeur fixe : l'état choisi reste lisible", () => {
+    carte("ouvert");
+    expect(liste().className).toContain("admin-input-w-md");
+  });
+
+  it("au téléphone, le tableau des lots défile dans sa boîte, pas la page", () => {
+    const source = readFileSync(
+      join(process.cwd(), "src/app/[locale]/(admin)/[adminPrefix]/qualiopi/interrupteurs/page.tsx"),
+      "utf8",
+    );
+    expect(source).toMatch(/<div className="overflow-x-auto">\s*<table className="admin-table">/);
   });
 });

@@ -393,7 +393,9 @@ describe("états rangés au bon endroit (lot 3-C)", () => {
       jusquAu: new Date("2027-01-15T09:00:00Z"),
       valideeLe: new Date("2026-11-20T09:00:00Z"),
     };
-    expect(texte(v10(vue))).toContain("Validée le 20 novembre 2026 · Terminée le 15 janvier 2027");
+    expect(texte(v10(vue))).toContain(
+      "Protection obtenue le 20 novembre 2026 · Terminée le 15 janvier 2027",
+    );
   });
 
   it("suspendue par un recompte : pastille « Suspendue »", () => {

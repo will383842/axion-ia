@@ -8,6 +8,7 @@ import {
 } from "@/lib/commercial-application/reponse-entrante";
 import { dechiffrerParoleOuNull } from "@/lib/chiffrer-parole";
 import { decryptPii } from "@/lib/pii-crypto";
+import { porteUneEmpreinte } from "@/server/crm-sync/instantane-etape";
 import { lireLotsDe } from "@/features/apporteurs-reseau/challenge-recompenses";
 import { rappelGardeActif } from "@/server/equipe/demandes/rappel-garde";
 import { prisma } from "@/lib/prisma";
@@ -55,7 +56,7 @@ export interface FicheCrmProExport {
   readonly etat: "recue" | "envoi_tente";
   readonly recueLe: Date | null;
   readonly dernierEnvoiLe: Date | null;
-  /** Les informations transmises (les six clés de `crm-sync/instantane-apporteur.ts`). */
+  /** Les informations transmises (`crm-sync/instantane-apporteur.ts`, puis `instantane-etape.ts`). */
   readonly donnees: readonly string[];
 }
 
@@ -68,7 +69,16 @@ const DONNEES_TRANSMISES_AU_CRM: readonly string[] = [
   "date d'émission de l'envoi",
 ];
 
+/** Ajoutées quand le CRM a reçu la fiche de suivi par étape (ADR 0051 § m). */
+const DONNEES_DES_ETAPES: readonly string[] = [
+  "étape du parcours et sa date",
+  "empreinte codée de l'adresse e-mail",
+  "prénom et nom, s'ils ont été activés",
+];
+
 export interface ExportReseauApporteur {
+  /** Sa fiche de suivi « candidat » dans le CRM (avant tout contrat) ; absente sans envoi tenté. */
+  readonly ficheCandidatCrmPro?: FicheCrmProExport;
   readonly apporteur: null | {
     readonly prenom: string;
     readonly nom: string;
@@ -152,6 +162,18 @@ export interface ExportReseauApporteur {
       readonly canal: string;
     }>;
     /** Origine de ses ventes (trouvée par lui ou par Axion) et les écritures qui l'ont changée. */
+    /** Accords « faites la facture de ma prime », avec le texte exact accepté. */
+    readonly accordsDeFacturationDesPrimes?: ReadonlyArray<{
+      readonly challengeId: string;
+      readonly titre: string | null;
+      readonly versionTexte: number;
+      readonly texte: string;
+      readonly texteSha256: string;
+      readonly donneLe: Date;
+      readonly canal: string;
+      readonly retireLe: Date | null;
+      readonly retireMotif: string | null;
+    }>;
     readonly originesVentes?: ReadonlyArray<{
       readonly origine: string;
       readonly preuve: string | null;
@@ -197,6 +219,16 @@ export interface ExportReseauApporteur {
       readonly source: string;
       readonly objet: string;
       readonly extrait: string | null;
+    }>;
+    /** Retours (suggestion, difficulté, retour client) : type, sujet, texte déchiffré, état et dates. */
+    readonly retours?: ReadonlyArray<{
+      readonly type: string;
+      readonly origine: string;
+      readonly sujet: string;
+      readonly texte: string | null;
+      readonly statut: string;
+      readonly creeLe: Date;
+      readonly closLe: Date | null;
     }>;
     /**
      * Ses déclarations d'appel (essai, contact) : SES seules lignes du journal. Le nom du client et la personne jointe
@@ -566,7 +598,13 @@ async function ficheCrmProDe(apporteurId: string): Promise<FicheCrmProExport | n
   const ligne = await Promise.resolve(
     prisma.crmReseauSynchro.findUnique({
       where: { apporteurId },
-      select: { acquitteLe: true, emisLe: true, dernierEssaiLe: true, dernierCode: true },
+      select: {
+        acquitteLe: true,
+        emisLe: true,
+        dernierEssaiLe: true,
+        dernierCode: true,
+        empreinte: true,
+      },
     }),
   ).catch((e: unknown) => {
     if (estTableAbsente(e)) return null; // table pas encore migrée (fenêtre app/worker)
@@ -578,7 +616,37 @@ async function ficheCrmProDe(apporteurId: string): Promise<FicheCrmProExport | n
     etat: ligne.acquitteLe || ligne.dernierCode === "200_ignore" ? "recue" : "envoi_tente",
     recueLe: ligne.acquitteLe,
     dernierEnvoiLe: ligne.dernierEssaiLe ?? ligne.emisLe,
-    donnees: DONNEES_TRANSMISES_AU_CRM,
+    donnees: porteUneEmpreinte(ligne.empreinte)
+      ? [...DONNEES_TRANSMISES_AU_CRM, ...DONNEES_DES_ETAPES]
+      : DONNEES_TRANSMISES_AU_CRM,
+  };
+}
+
+const DONNEES_DU_CANDIDAT: readonly string[] = [
+  "référence",
+  "étape du parcours et sa date",
+  "empreinte codée de l'adresse e-mail",
+  "prénom et nom, s'ils ont été activés",
+  "date d'émission de l'envoi",
+];
+
+/** La fiche candidat est retrouvée par l'empreinte de l'adresse, qu'il soit apporteur ou non. */
+async function ficheCandidatDe(empreinte: string): Promise<FicheCrmProExport | null> {
+  const ligne = await Promise.resolve(
+    prisma.crmReseauCandidatSynchro.findUnique({
+      where: { clePersonne: empreinte },
+      select: { acquitteLe: true, emisLe: true, dernierEssaiLe: true, dernierCode: true },
+    }),
+  ).catch((e: unknown) => {
+    if (estTableAbsente(e)) return null; // table pas encore migrée (fenêtre app/worker)
+    throw e;
+  });
+  if (!ligne || !(ligne.acquitteLe || ligne.dernierEssaiLe)) return null;
+  return {
+    etat: ligne.acquitteLe || ligne.dernierCode === "200_ignore" ? "recue" : "envoi_tente",
+    recueLe: ligne.acquitteLe,
+    dernierEnvoiLe: ligne.dernierEssaiLe ?? ligne.emisLe,
+    donnees: DONNEES_DU_CANDIDAT,
   };
 }
 
@@ -871,6 +939,28 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
         throw e;
       })
     : [];
+  // Retours (lot 6-E4) : SES lignes. La priorité et l'assignation (suivi interne) ne sont pas lues. Table pas
+  // encore migrée : liste vide.
+  const retours = a
+    ? await Promise.resolve(
+        prisma.apporteurRetour.findMany({
+          where: { apporteurId: a.id },
+          orderBy: { creeAt: "desc" },
+          select: {
+            type: true,
+            origine: true,
+            sujet: true,
+            texteChiffre: true,
+            statut: true,
+            creeAt: true,
+            closAt: true,
+          },
+        }),
+      ).catch((e: unknown) => {
+        if (estTableAbsente(e)) return [];
+        throw e;
+      })
+    : [];
   // Appels de relance (« À appeler », 2026-12-09). Table pas encore migrée : liste vide.
   const appels = a
     ? await Promise.resolve(
@@ -1026,13 +1116,39 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
         throw e;
       })
     : [];
+  // Accords pour faire la facture d'une prime : table pas encore migrée (fenêtre app/worker) : liste vide.
+  // Sans commission de prime ni acceptation, aucun accord ne peut exister : rien n'est lu.
+  const mandatsFacture =
+    a && (primes.length > 0 || commissions.some((c) => c.activite === "prime_challenge"))
+      ? await Promise.resolve(
+          prisma.challengeMandatFacture.findMany({
+            where: { apporteurId: a.id },
+            orderBy: { donneLe: "asc" },
+            select: {
+              challengeId: true,
+              versionTexte: true,
+              texte: true,
+              texteSha256: true,
+              donneLe: true,
+              canal: true,
+              retireLe: true,
+              retireMotif: true,
+            },
+          }),
+        ).catch((e: unknown) => {
+          if (estTableAbsente(e)) return [];
+          throw e;
+        })
+      : [];
   // Sans le titre, deux accords en version 1 seraient indiscernables pour la personne.
   const titresAcceptes = new Map(
-    acceptations.length === 0
+    acceptations.length === 0 && mandatsFacture.length === 0
       ? []
       : (
           await prisma.challengeApporteur.findMany({
-            where: { id: { in: acceptations.map((x) => x.challengeId) } },
+            where: {
+              id: { in: [...acceptations, ...mandatsFacture].map((x) => x.challengeId) },
+            },
             select: { id: true, titre: true },
           })
         ).map((c) => [c.id, c.titre]),
@@ -1186,7 +1302,9 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
   const maListe = a ? await listeDe(a.id) : [];
   const carnet = a ? await carnetDe(a.id) : [];
   const fichesCarnet = await fichesDeCarnetSur(empreinte);
+  const ficheCandidatCrmPro = await ficheCandidatDe(empreinte);
   return {
+    ...(ficheCandidatCrmPro ? { ficheCandidatCrmPro } : {}),
     ...(fichesCarnet.length > 0 ? { fichesCarnet } : {}),
     presentateurs,
     pageBrouillon: brouillon
@@ -1274,6 +1392,14 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
             ...x,
             titre: titresAcceptes.get(x.challengeId) ?? null,
           })),
+          ...(mandatsFacture.length > 0
+            ? {
+                accordsDeFacturationDesPrimes: mandatsFacture.map((x) => ({
+                  ...x,
+                  titre: titresAcceptes.get(x.challengeId) ?? null,
+                })),
+              }
+            : {}),
           ...(originesVentes.length > 0 ? { originesVentes } : {}),
           ...(versements.length
             ? {
@@ -1360,6 +1486,15 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
             source: m.source,
             objet: m.subject,
             extrait: decryptPii(m.excerpt),
+          })),
+          retours: retours.map((r) => ({
+            type: r.type,
+            origine: r.origine,
+            sujet: r.sujet,
+            texte: decryptPii(r.texteChiffre),
+            statut: r.statut,
+            creeLe: r.creeAt,
+            closLe: r.closAt,
           })),
           appelsDeclares: appelsDeclares.map((x) => ({
             nature: x.nature,

@@ -16,8 +16,7 @@ export interface RetraitTextes {
   readonly bouton: string;
   readonly vide: string;
   readonly invalide: string;
-  readonly antiRobotBloque: string;
-  readonly antiRobotEnCours: string;
+  readonly enCours: string;
   readonly erreur: string;
 }
 
@@ -26,8 +25,7 @@ function Formulaire({ t }: { t: RetraitTextes }) {
   const [message, setMessage] = React.useState<{ ok: boolean; texte: string } | null>(null);
   const [envoi, setEnvoi] = React.useState(false);
   const champRef = React.useRef<HTMLInputElement>(null);
-  const { token, widget, blocked, reset } = useTurnstileToken("barometre-questionnaire-retrait");
-  const siteKey = process.env["NEXT_PUBLIC_TURNSTILE_SITE_KEY"];
+  const { widget, reset, attendreJeton } = useTurnstileToken("barometre-questionnaire-retrait");
 
   React.useEffect(() => {
     champRef.current?.focus();
@@ -41,17 +39,11 @@ function Formulaire({ t }: { t: RetraitTextes }) {
       setMessage({ ok: false, texte: code === "" ? t.vide : t.invalide });
       return;
     }
-    if (blocked) {
-      setMessage({ ok: false, texte: t.antiRobotBloque });
-      return;
-    }
-    const jeton = token || (siteKey ? "" : "sans-widget");
-    if (!jeton) {
-      setMessage({ ok: false, texte: t.antiRobotEnCours });
-      return;
-    }
+    setMessage(null);
     setEnvoi(true);
     try {
+      // Sans jeton au bout de l'attente, la demande part quand même.
+      const jeton = (await attendreJeton()) ?? "";
       const r = await retirerReponsesQuestionnaire({
         empreinte: await empreinteDuCode(code),
         turnstileToken: jeton,
@@ -90,7 +82,7 @@ function Formulaire({ t }: { t: RetraitTextes }) {
       </button>
       <div className="min-h-[1.5rem] text-sm">
         <p role="status" aria-live="polite">
-          {message?.ok ? message.texte : ""}
+          {envoi ? t.enCours : message?.ok ? message.texte : ""}
         </p>
         <p role="alert">{message && !message.ok ? message.texte : ""}</p>
       </div>

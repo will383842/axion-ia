@@ -21,7 +21,9 @@ import { jourParis } from "./autofacture-donnees";
 import { MOTIF_FACTURE_APPORTEUR } from "./contrat-primes-reglement";
 import { lirePaliersDeLaVersion } from "./challenge-paliers";
 import { jourSeuilFacture, type PreuvePayee } from "./date-promise-prime";
-import { datePromise } from "./echeance-prime";
+import { regleFactureRecue } from "./echeance-contrat";
+import type { RegleEcheance } from "./echeance-contrat-regles";
+import { datePromise, verifieesAuSeuil } from "./echeance-prime";
 import {
   CASES_CONTROLE,
   controlerSaisie,
@@ -139,7 +141,7 @@ export async function lirePrimesAttendues(
   });
   const challenges = await prisma.challengeApporteur.findMany({
     where: { id: { in: [...new Set(primes.map((p) => p.challengeId))] } },
-    select: { id: true, titre: true, reglement: true, seuil: true },
+    select: { id: true, titre: true, reglement: true, seuil: true, publieAt: true },
   });
   return Promise.all(
     lignes.map(async (l) => {
@@ -179,10 +181,17 @@ export async function lirePrimesAttendues(
           seuil,
         ];
       }
+      const verifiees = c ? await verifieesAuSeuil(c.reglement, preuves, seuils) : [];
+      const publieLe = c?.publieAt ? jourParis(c.publieAt) : null;
       // Le même lecteur que l'échéance des autofactures (`echeance-prime.ts`).
       const datesPromises = c
         ? seuils
-            .flatMap((x) => datePromise(c.reglement, preuves, x)?.toISOString().slice(0, 10) ?? [])
+            .flatMap(
+              (x, i) =>
+                datePromise(c.reglement, preuves, x, { verifieLe: verifiees[i]!, publieLe })
+                  ?.toISOString()
+                  .slice(0, 10) ?? [],
+            )
             .sort()
         : [];
       return {
@@ -209,8 +218,8 @@ export async function lirePrimesAttendues(
 }
 
 /** L'échéance d'une facture : la plus proche de celles de chaque date promise. Une date passée n'efface pas la suivante. */
-const echeanceDe = (recueLe: string, promises: readonly string[]): string =>
-  [null, ...promises].map((d) => echeanceFactureRecue(recueLe, d)).sort()[0]!;
+const echeanceDe = (recueLe: string, promises: readonly string[], regle: RegleEcheance): string =>
+  [null, ...promises].map((d) => echeanceFactureRecue(recueLe, d, regle)).sort()[0]!;
 
 export async function enregistrerFacture(e: {
   apporteurId: string;
@@ -356,6 +365,7 @@ export async function declarerConforme(e: {
   const promises = (await lirePrimesAttendues({ apporteurId: facture.apporteurId, ids })).flatMap(
     (p) => p.datesPromises,
   );
+  const regle = await regleFactureRecue(facture.apporteurId, jourCivil(facture.recueLe));
   const annee = jourParis(maintenant).slice(0, 4);
   try {
     return await prisma.$transaction(
@@ -439,7 +449,7 @@ export async function declarerConforme(e: {
           data: {
             statut: "conforme",
             reference,
-            echeanceLe: dateCivile(echeanceDe(jourCivil(facture.recueLe), promises)),
+            echeanceLe: dateCivile(echeanceDe(jourCivil(facture.recueLe), promises, regle)),
             mentions: e.cases.filter((c) => c in CASES_CONTROLE),
             decideePar: e.adminId,
             decideeAt: maintenant,

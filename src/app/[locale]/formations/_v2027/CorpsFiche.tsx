@@ -234,7 +234,7 @@ export function CorpsFormationFiche2027({ slug }: { slug: string }) {
               </li>
             ))}
           </ul>
-          <div className="fm-plus">
+          <div className="fm-plus p27-faq">
             <details>
               <summary>
                 Le détail des {MOTS[d.situations.length]?.toLowerCase() ?? d.situations.length}{" "}
@@ -314,7 +314,7 @@ export function CorpsFormationFiche2027({ slug }: { slug: string }) {
         {d.faq.length > 0 ? (
           <Faq id="faq-fiche" questions={d.faq} jsonLd autresApres={3} enPlus={faqBas} />
         ) : null}
-        <div className="fm-plus">
+        <div className="fm-plus p27-faq">
           <details>
             <summary>Objectifs et public</summary>
             <dl>

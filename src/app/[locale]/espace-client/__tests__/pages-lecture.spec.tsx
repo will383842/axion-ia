@@ -3,6 +3,7 @@
  * confondent jamais (valeur, `null`, panne), et chaque rôle ne voit que ses familles. Les lectures en base sont
  * doublées ; leur mise en forme (`lecture/presentation.ts`) est la vraie.
  */
+import { readFileSync } from "node:fs";
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -507,7 +508,9 @@ describe("documents", () => {
 
   it("à signer : « envoyé » seulement si un lien valide existe", async () => {
     mesPieces([aSigner(true)]);
-    expect(texte(await html(Documents as Page))).toContain("Le lien vous a été envoyé par e-mail");
+    expect(texte(await html(Documents as Page))).toContain(
+      "Le lien de signature a été envoyé par e-mail",
+    );
     mesPieces([aSigner(false)]);
     expect(texte(await html(Documents as Page))).not.toContain("envoyé");
   });
@@ -527,6 +530,55 @@ describe("documents", () => {
     const filtre = texte(await html(Documents as Page, { famille: "factures" }));
     expect(filtre).toContain("Parmi les 200 documents les plus récents.");
     expect(filtre).not.toContain("Les 200 plus récents sont affichés.");
+  });
+});
+
+describe("prestation datée dans l'avenir", () => {
+  const s = prestation().sessions[0]!;
+  const passee = {
+    ...s,
+    dateDebut: new Date("2020-01-06T08:00:00Z"),
+    dateFin: new Date("2020-01-06T16:00:00Z"),
+  };
+  const carte = async () => {
+    const h = await html(Accueil as Page);
+    return texte(/<article class="card pc">[\s\S]*?<\/article>/.exec(h)![0]);
+  };
+
+  it("tout est à venir : « À venir », jamais « En cours », à l'accueil et sur sa page", async () => {
+    expect(await carte()).toContain("À venir");
+    expect(await carte()).not.toContain("En cours");
+    const t = texte(await html(Prestation as Page));
+    expect(t).toContain("À venir");
+    expect(t).not.toContain("En cours");
+  });
+
+  it("une séance déjà passée : « En cours »", async () => {
+    mesPrestations([prestation(1, { sessions: [passee, s] })]);
+    expect(await carte()).toContain("En cours");
+  });
+
+  it("une séance annulée ne compte pas", async () => {
+    mesPrestations([prestation(1, { sessions: [{ ...passee, statut: "annulee" }, s] })]);
+    expect(await carte()).toContain("À venir");
+  });
+
+  it("une signature attendue passe avant : « À faire »", async () => {
+    mesPieces([aSigner(true)]);
+    mesPrestations([prestation(1, { cle: `projet:${ID}` })]);
+    expect(await carte()).toContain("À faire");
+  });
+});
+
+describe("accueil vide", () => {
+  it("« Voir les prestations » mène à la présentation des offres, pas aux tarifs", async () => {
+    mesPrestations([]);
+    mesPieces([]);
+    const h = await html(Accueil as Page);
+    expect(h).toMatch(/href="\/fr#offre"[^>]*>Voir les prestations/);
+    expect(h).not.toContain("/fr/tarifs");
+    // L'ancre visée existe sur la page d'accueil publique.
+    expect(readFileSync("src/app/[locale]/_v2027/Corps.tsx", "utf8")).toContain('id="offre"');
   });
 });
 

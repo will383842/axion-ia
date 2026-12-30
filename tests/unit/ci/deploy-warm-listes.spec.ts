@@ -218,3 +218,13 @@ describe("deploy-coolify.yml — hubs villes pré-rendus (GEO-118)", () => {
     expect(etape.indexOf("/api/internal/revalidate")).toBeLessThan(etape.indexOf("purge_cache"));
   });
 });
+
+describe("chauffe de toute la surface : elle freine quand le site peine", () => {
+  it("au plus 4 pages à la fois, pause après une absence de réponse ou un 5xx, durée bornée", () => {
+    const debut = WORKFLOW.indexOf("- name: Warm full indexable surface from sitemap");
+    expect(debut).toBeGreaterThan(-1);
+    const etape = WORKFLOW.slice(debut, WORKFLOW.indexOf("\n      - name:", debut + 1));
+    expect(etape).toMatch(/timeout 900 xargs -P [1-4] -I/);
+    expect(etape).toMatch(/000\|5\*\)[^\n]*sleep 20/);
+  });
+});

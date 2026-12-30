@@ -20,7 +20,7 @@ import {
   type TextesSaisis,
 } from "../challenge-reglement-genere";
 import { accordDuReglement, clauseNonLue, prixCiteSansEtreLu } from "../challenge-regles";
-import { datePromisePrime } from "../date-promise-prime";
+import { datePromise } from "../echeance-prime";
 
 const marche = (seuil: number, montantHtCents: number): Marche => ({
   seuil,
@@ -84,8 +84,21 @@ describe("règlement généré", () => {
     expect(t).toContain("période du 10 février au 11 mai 2031");
     expect(t).toContain("au plus tard 30 jours après le dernier d’entre eux");
     expect(t).toContain("au plus tard le 1er juin 2031 et le 10 juin 2031");
-    // Payée le 9 mars (+ 35 = 13 avril) ; rapport du 2 mars (+ 55 = 26 avril) : la plus tardive.
-    expect(t).toContain("la prime est versée au plus tard le 26 avril 2031");
+    expect(t).toContain(
+      "au plus tard le 10 du mois qui suit le paiement en entier de la Journée qui le fait atteindre ou, si elle est plus tardive, la fin de la vérification du dernier rapport nécessaire (20 jours après sa remise).",
+    );
+  });
+
+  it("Présenter un contact : le versement au 10 du mois, au caractère près", () => {
+    expect(ecrireReglement(CONTACT).split("\n\n")).toContain(
+      "Quand : rien n’est versé avant que les clients aient payé. Chaque prime est versée au plus tard le 10 du mois qui suit le paiement en entier de la deuxième Journée ou, si elle est plus tardive, la fin de la vérification du dernier des deux rapports (20 jours après sa remise). Les Journées se comptent dans l’ordre où elles sont payées en entier. Elle peut être versée plus tôt : nous réunissons les versements de chacun une fois par mois, au début du mois. Si l’un de vous accepte l’avenant après cette date, les primes sont versées dans les cinq jours ouvrés qui suivent sa prise d’effet.",
+    );
+  });
+
+  it.each(TYPES)("%s : plus aucun délai de versement en jours", (_n, d) => {
+    expect(ecrireReglement(d)).not.toMatch(
+      /35 jours|55 jours|jours après (?:le paiement|la remise du dernier)/,
+    );
   });
 
   it("Présenter un contact : l'outil lit la date promise dans ce texte", () => {
@@ -93,8 +106,8 @@ describe("règlement généré", () => {
       { journees: 1, payeeIntegralementLe: "2031-06-01" },
       { journees: 1, payeeIntegralementLe: "2031-06-10" },
     ];
-    expect(datePromisePrime({ reglement: ecrireReglement(CONTACT), seuil: 2, preuves })).toBe(
-      "2031-07-15",
+    expect(datePromise(ecrireReglement(CONTACT), preuves, 2)?.toISOString().slice(0, 10)).toBe(
+      "2031-07-10",
     );
   });
 });
@@ -119,6 +132,8 @@ describe("🔴 un texte qui promet autre chose que la saisie est refusé", () =>
     "Les contrats signés le 3 mars 2033 comptent.",
     "À partir de 3 Journées : 111 € HT en tout.",
     "Cette prime vaut pour 50 personnes.",
+    "Elle est versée au plus tard 35 jours après le paiement en entier de la deuxième Journée.",
+    "Ou 55 jours après la remise du dernier des deux rapports.",
   ])("Présenter un contact, phrase ajoutée : « %s »", (phrase) => {
     const texte = `${ecrireReglement(CONTACT)}\n\n${phrase}`;
     expect(erreursDuReglement("Essai", texte, CONTACT)).not.toEqual([]);
@@ -262,7 +277,7 @@ describe("phrases dont le nombre vient d'une constante", () => {
       "Votre part de 10 % prévue par votre contrat ne change pas : elle est versée à part, selon votre contrat.",
     );
     expect(paragraphes).toContain(
-      "Informations pour le versement : pour chacun de vous, comme pour les commissions, il faut une entreprise active au registre public, un régime de TVA déclaré, un compte bancaire à son nom et les autres pièces prévues par son contrat. S’il en manque une, le versement attend ; la prime n’est pas perdue. Si un contrat a pris fin parce que l’entreprise a fermé, la prime est versée comme le prévoit ce contrat pour les commissions, même sans entreprise active. Le versement a lieu dans les 30 jours qui suivent la réception de ce qui manquait ou la fin d’une contestation, ou à la date de versement ci-dessus si elle est plus tardive.",
+      "Informations pour le versement : pour chacun de vous, comme pour les commissions, il faut une entreprise active au registre public, un régime de TVA déclaré, un compte bancaire à son nom et les autres pièces prévues par son contrat. S’il en manque une, le versement attend ; la prime n’est pas perdue. Si un contrat a pris fin parce que l’entreprise a fermé, la prime est versée comme le prévoit ce contrat pour les commissions, même sans entreprise active. Le versement a lieu au plus tard le 10 du mois qui suit la réception de ce qui manquait ou la fin d’une contestation, ou à la date de versement ci-dessus si elle est plus tardive.",
     );
   });
 });

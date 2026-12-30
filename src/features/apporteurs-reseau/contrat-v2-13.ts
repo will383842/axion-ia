@@ -1,8 +1,9 @@
 /**
  * Contrat d'apporteur d'affaires, VERSION 2.13 : le texte 2.12 (`CONTRAT_V2_12_MARKDOWN`, INCHANGÉ) avec les
- * 23 opérations de l'avenant n° 4 (challenges, prix public et règle de remboursement, carnet).
+ * 34 opérations de l'avenant n° 4 : 23 pour les challenges, le prix public, la règle de remboursement et le carnet,
+ * 11 pour le versement mensuel (3.25 à 3.35).
  *
- * Contrat : texte validé le 26/12/2026 ; toute modification exige une nouvelle version. Son empreinte est figée par
+ * Contrat : texte validé le 27/12/2026, avant toute signature ; toute modification exige une nouvelle version. Son empreinte est figée par
  * test (`__tests__/contrat-2-13-texte.spec.ts`). L'interrupteur `APPORTEURS_CONTRAT_2_13` reste éteint par défaut.
  *
  * `n` = point de l'article 3 de l'avenant. « apres » : une espace puis le texte, à la suite de l'ancre ;
@@ -67,11 +68,11 @@ export const OPERATIONS_2_13: readonly Operation2_13[] = [
 
 **4.8.4 — Montant.** Le montant est fixé par le règlement, hors taxes. Les articles 4.7 et 6.5 s'appliquent, sous réserve de l'article 4.8.5 pour la date de la prestation.
 
-**4.8.5 — Versement.** La Société verse la récompense au plus tard **35 jours** après la plus tardive de ces deux dates, le jour de départ n'étant pas compté : (a) la date limite de paiement par le client que fixe le règlement ou, à défaut, le jour où la dernière commande comptée a été payée en entier ; (b) la fin du délai de contrôle que le règlement prévoit après la remise d'un rapport, ce délai ne pouvant dépasser 30 jours. La date ainsi obtenue est la date limite du présent article. Ces 35 jours comprennent les trente jours de paiement de l'article 5.3. La Société peut verser plus tôt. Si le règlement annonce une date plus proche, c'est elle qui devient la date limite. Pour un challenge dont la période de commande ou de facturation dépasse deux mois, ou se compte séparément pour chaque Apporteur, le règlement fixe pour chaque palier une date de versement, comptée depuis le paiement qui l'a fait atteindre ou, si elle est plus tardive, depuis la fin du délai de contrôle du (b) ; cette date ne peut pas être plus tardive que la date limite.
+**4.8.5 — Versement.** La Société verse la récompense au plus tard **le 10 du mois qui suit** la plus tardive de ces deux dates : (a) la date limite de paiement par le client que fixe le règlement ou, à défaut, le jour où la dernière commande comptée a été payée en entier ; (b) la fin du délai de contrôle que le règlement prévoit après la remise d'un rapport, ce délai ne pouvant dépasser 30 jours. La date ainsi obtenue est la date limite du présent article. La Société peut verser plus tôt. Si le règlement annonce une date plus proche, c'est elle qui devient la date limite. Pour un challenge dont la période de commande ou de facturation dépasse deux mois, ou se compte séparément pour chaque Apporteur, la date de versement de chaque palier est le 10 du mois qui suit le paiement qui l'a fait atteindre ou, si elle est plus tardive, la fin du délai de contrôle du (b) ; si le palier a été atteint avant la publication du règlement, le mois de cette publication remplace celui du paiement ; cette date ne peut pas être plus tardive que la date limite.
 
-L'autofacture de la récompense est établie le jour où la Société valide celle-ci. Par exception à l'article 4.7, la date de la prestation d'une récompense est celle du jour où la dernière condition du règlement a été remplie. Les articles 5.2 à 5.7 et 6.2 s'appliquent. Par exception à l'article 5.3 et à l'article 2.2 de l'annexe 2, l'échéance inscrite sur l'autofacture est la plus proche de ces deux dates : le trentième jour après son émission, ou la date limite du présent article. Les pénalités et l'indemnité de l'article 5.3 sont dues dès le lendemain de cette échéance. Cette exception ne concerne ni une facture complémentaire (articles 5.6 et 5.7), ni un versement différé par l'article 5.4 : leur échéance reste celle de ces articles.
+L'autofacture de la récompense est établie le jour où la Société valide celle-ci. Par exception à l'article 4.7, la date de la prestation d'une récompense est celle du jour où la dernière condition du règlement a été remplie. Les articles 5.2 à 5.7 et 6.2 s'appliquent. Par exception à l'article 5.3 et à l'article 2.2 de l'annexe 2, l'échéance inscrite sur l'autofacture est la plus proche de ces deux dates : le 10 du mois qui suit son émission, ou la date limite du présent article. Les pénalités et l'indemnité de l'article 5.3 sont dues dès le lendemain de cette échéance. Cette exception ne concerne ni une facture complémentaire (articles 5.6 et 5.7), ni un versement différé par l'article 5.4 : leur échéance reste celle de ces articles.
 
-Lorsque l'Apporteur facture lui-même une récompense (annexe 2, article 2.5), la Société la paie dans les trente jours de la réception de la facture conforme, sans dépasser la date limite si cette facture lui parvient au moins cinq jours ouvrés avant elle. La Société ne retarde ni un rapport ni un contrôle dans le seul but de ne pas verser une récompense.
+Lorsque l'Apporteur facture lui-même une récompense (annexe 2, article 2.5), la Société la paie au plus tard le 10 du mois qui suit la réception de la facture conforme, et au plus tard à la date limite, ou à la date de versement du palier lorsqu'il en a une, si cette facture lui parvient au moins cinq jours ouvrés avant cette date. La Société ne retarde ni un rapport ni un contrôle dans le seul but de ne pas verser une récompense.
 
 **4.8.6 — Fin du contrat.** La fin du contrat, quelle qu'en soit la cause, ne fait pas perdre une récompense dont toutes les conditions sont déjà remplies à cette date, sauf fraude. Il en va de même lorsque les commandes qui l'ouvrent ont été signées avant cette date, si les autres conditions du règlement, hors celles d'avoir un contrat en cours et une entreprise active, sont ensuite remplies dans ses délais. Le versement suit alors les articles 5.4 et 12.5.
 
@@ -187,7 +188,7 @@ Donner ces deux informations dans ces conditions n'est pas une promesse au sens 
     geste: "apres",
     ancre:
       "(d) l'article 12.1 bis s'applique aussi aux réservations provisoires et aux attributions nées de déclarations enregistrées avant la prise d'effet.",
-    texte: `En outre : (e) par exception au point (c), les règles de la présente version sur les challenges, le mandat de facturation des récompenses, le prix public, la règle de remboursement, le paragraphe « Garantie » et le carnet s'appliquent dès la prise d'effet, quelle que soit la date des déclarations et des commandes, sans changer les règles de l'article 4.5 sur les commissions ; (f) l'article 4.8 s'applique aussi aux récompenses des challenges dont le règlement a été publié avant la prise d'effet et qui ne sont pas encore validées à cette date ; si ce règlement est plus favorable à l'Apporteur, c'est lui qui s'applique ; (g) **aucun droit déjà acquis par l'Apporteur à la prise d'effet n'est réduit**.`,
+    texte: `En outre : (e) par exception au point (c), les règles de la présente version sur les challenges, le mandat de facturation des récompenses, le prix public, la règle de remboursement, le paragraphe « Garantie » et le carnet s'appliquent dès la prise d'effet, quelle que soit la date des déclarations et des commandes, sans changer les règles de l'article 4.5 sur les commissions ; (f) l'article 4.8 s'applique aussi aux récompenses des challenges dont le règlement a été publié avant la prise d'effet et qui ne sont pas encore validées à cette date ; si ce règlement est plus favorable à l'Apporteur, c'est lui qui s'applique ; (g) **aucun droit déjà acquis par l'Apporteur à la prise d'effet n'est réduit** ; (h) par exception au point (c), l'échéance et le versement mensuel des articles 3.1, 4.2, 4.3, 5.3 et 5.4 et de l'annexe 2 s'appliquent, quelle que soit la date de la déclaration ou de la commande, aux sommes dont l'encaissement intégral a lieu à compter du premier jour du mois qui suit la prise d'effet. Les sommes encaissées avant ce jour gardent leur échéance.`,
   },
   {
     n: "3.22",
@@ -208,6 +209,77 @@ Donner ces deux informations dans ces conditions n'est pas une promesse au sens 
     ancre:
       "ne fait obstacle ni à l'acquisition ni au paiement des commissions :\nà compter de cette date, la Société transmet à l'Apporteur — ou, selon le cas, à ses ayants droit ou au\nmandataire désigné — le décompte de la commission ou de la reprise, qu'il facture",
     texte: `ne fait obstacle ni à l'acquisition ni au paiement des commissions et des récompenses de challenge : à compter de cette date, la Société transmet à l'Apporteur — ou, selon le cas, à ses ayants droit ou au mandataire désigné — le décompte de la commission, de la récompense ou de la reprise, qu'il facture`,
+  },
+  // Versement mensuel (27/12/2026).
+  {
+    n: "3.25",
+    geste: "remplacer",
+    ancre: "Le versement a lieu par virement, au plus tard 30 jours après cet encaissement.",
+    texte: `Le versement a lieu par virement, au plus tard le 10 du mois qui suit cet encaissement (article 5.3).`,
+  },
+  {
+    n: "3.26",
+    geste: "remplacer",
+    ancre: "et le virement a lieu au plus tard 30 jours après cet encaissement.",
+    texte: `et le virement a lieu au plus tard le 10 du mois qui suit cet encaissement.`,
+  },
+  {
+    n: "3.27",
+    geste: "remplacer",
+    ancre: "et la somme virée ;",
+    texte: `et la somme à virer ;`,
+  },
+  {
+    n: "3.28",
+    geste: "paragraphe",
+    ancre: "**5.3 — Paiement.** La Société verse",
+    texte: `**5.3 — Paiement.** La Société verse la commission par virement. **La date d'échéance de chaque autofacture est le 10 du mois qui suit le mois de l'encaissement intégral (article 5.1) ; sous réserve des cas prévus au présent alinéa et à l'article 3.1, elle n'en connaît pas d'autre et figure sur l'autofacture, avec les conditions de pénalité du présent article.** Le mois est le mois civil, à l'heure de Paris. Exemple : le client finit de payer le 1er ou le 31 janvier ; le virement a lieu au plus tard le 10 février. Cette échéance ne dépend ni de la date de signature de la commande, ni de celle de la facture émise au client ; le retour en erreur de la transmission (article 20) ne la modifie pas. L'échéance d'une facture complémentaire (articles 5.6 et 5.7) est le 10 du mois qui suit son émission. Lorsque la commission a été suspendue (article 4.2 bis), l'échéance est le 10 du mois qui suit la plus tardive de ces deux dates : l'encaissement intégral ou la fin de la contestation ; lorsqu'elle était en attente au titre de l'annexe 1, A1.8, l'échéance est le 10 du mois qui suit la plus tardive de ces deux dates : l'encaissement intégral ou le jour où la situation est réglée, à défaut de décision la fin du délai de soixante jours ; lorsque le versement a été différé, l'article 5.4 s'applique. Lorsque plusieurs des cas prévus au présent alinéa et aux articles 3.1 et 5.4 concernent la même autofacture, la plus tardive des échéances ainsi obtenues s'applique.`,
+  },
+  {
+    n: "3.29",
+    geste: "remplacer",
+    ancre:
+      "**Délai indicatif.** La Société s'efforce de verser la commission dans les deux jours ouvrés (du lundi au\nvendredi, hors jours fériés en France métropolitaine) suivant l'encaissement intégral. **Ce délai n'est pas une\néchéance et ne constitue pas un engagement de la Société : un virement effectué après lui, mais au plus tard à\nl'échéance de trente jours, ne donne lieu à aucun frais, aucune pénalité et aucune indemnité.**",
+    texte: `**Versement mensuel.** La Société réunit en un seul virement, au début de chaque mois, les sommes dont l'encaissement intégral a eu lieu le mois précédent : commissions et sommes de parrainage, ainsi que les récompenses de challenge dans les conditions de l'article 4.8.5. Elle choisit le jour du virement, sans dépasser l'échéance. Un même virement peut régler plusieurs autofactures ; le courrier électronique qui l'annonce en donne les numéros. La Société peut verser une somme plus tôt ou séparément. Un virement effectué au plus tard à l'échéance ne donne lieu à aucun frais, aucune pénalité et aucune indemnité.`,
+  },
+  {
+    n: "3.30",
+    geste: "remplacer",
+    ancre:
+      "le délai indicatif de deux jours ouvrés et l'échéance de\ntrente jours courant de la régularisation",
+    texte: `l'échéance étant le 10 du mois qui suit la régularisation`,
+  },
+  {
+    n: "3.31",
+    geste: "remplacer",
+    ancre: "(trente jours à compter de l'émission, article 5.3)",
+    texte: `(le 10 du mois qui suit l'encaissement intégral, article 5.3 ; pour une récompense, article 4.8.5)`,
+  },
+  {
+    n: "3.32",
+    geste: "remplacer",
+    ancre:
+      "intervient dans les trente jours de la réception de la facture conforme et au plus tard soixante jours après sa\ndate d'émission",
+    texte: `intervient au plus tard le 10 du mois qui suit la réception de la facture conforme, sans dépasser soixante jours après sa date d'émission`,
+  },
+  {
+    n: "3.33",
+    geste: "remplacer",
+    ancre: " ; le délai indicatif de deux jours ouvrés ne s'applique pas.",
+    texte: `.`,
+  },
+  {
+    n: "3.34",
+    geste: "remplacer",
+    ancre:
+      "le délai de paiement de l'article 5.3 court à compter de ce rattachement, et ce délai ne prive l'Apporteur d'aucun droit",
+    texte: `l'échéance de l'article 5.3 est alors le 10 du mois qui suit ce rattachement, qui ne prive l'Apporteur d'aucun droit`,
+  },
+  {
+    n: "3.35",
+    geste: "remplacer",
+    ancre: "à l'exception de l'échéance de paiement de l'article 5.3, qui court de\nl'émission",
+    texte: `à l'exception de l'échéance de paiement de l'article 5.3, que ce retour ne modifie pas`,
   },
 ];
 

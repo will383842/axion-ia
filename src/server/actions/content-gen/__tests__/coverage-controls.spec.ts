@@ -24,6 +24,7 @@ const queueAddMock = vi.fn();
 const queueRemoveRepeatableMock = vi.fn();
 const contentGenConfigUpsertMock = vi.fn(async (_a: unknown) => ({ key: "k" }));
 const contexteMock = vi.fn();
+const configFindUniqueMock = vi.fn();
 const transactionMock = vi.fn();
 const jobFindManyMock = vi.fn();
 const queueGetJobMock = vi.fn();
@@ -37,6 +38,8 @@ vi.mock("@/auth", () => ({ auth: () => authMock() }));
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    // Motif de pause, posé en SQL (vérifié contre une vraie base en intégration).
+    $executeRaw: async () => 0,
     // Verrou consultatif simulé : les transactions passent une à la fois.
     $transaction: (fn: (tx: unknown) => Promise<unknown>) => transactionMock(fn),
     coverageCampaign: {
@@ -62,6 +65,7 @@ vi.mock("@/lib/prisma", () => ({
     },
     contentGenJob: {
       findMany: (args: unknown) => jobFindManyMock(args),
+      updateMany: async () => ({ count: 0 }),
     },
   },
 }));
@@ -99,6 +103,7 @@ import {
   pauseCampaign,
   launchCampaign,
   resumeCampaign,
+  incrementCampaignTarget,
   archiveCampaign,
   unarchiveCampaign,
 } from "../coverage";
@@ -144,6 +149,7 @@ async function transactionSimulee(fn: (tx: unknown) => Promise<unknown>): Promis
       $executeRaw: async () => 1,
       contentGenJob: { count: async () => 0 },
       coverageCampaign: { findUnique: (a: unknown) => campaignFindUniqueMock(a) },
+      contentGenConfig: { findUnique: (a: unknown) => configFindUniqueMock(a) },
     });
   } finally {
     liberer();
@@ -168,6 +174,7 @@ beforeEach(() => {
   campaignUpdateMock.mockResolvedValue({ id: "campaign-1" });
   campaignUpdateManyMock.mockResolvedValue({ count: 1 });
   contexteMock.mockImplementation(contexteLarge);
+  configFindUniqueMock.mockResolvedValue(null);
   jobFindManyMock.mockResolvedValue([]);
   queueGetJobMock.mockResolvedValue(null);
   verrou = Promise.resolve();
@@ -265,6 +272,20 @@ describe("scheduleCampaign", () => {
     expect(callArg?.where).toEqual({ id: "campaign-1", status: "draft", archivedAt: null });
     expect(callArg?.data?.status).toBe("scheduled");
     expect(callArg?.data?.startDate).toBe(FUTURE_DATE);
+  });
+
+  it("date de fin avant la date demandée : refusé, rien n'est programmé", async () => {
+    campaignFindUniqueMock.mockResolvedValue({
+      status: "draft",
+      dailyArticles: 3,
+      totalTargetCount: 9,
+      generatedCount: 0,
+      durationMode: "fixed",
+      endDate: new Date(FUTURE_DATE.getTime() - 24 * 60 * 60 * 1000),
+    });
+    const r = await scheduleCampaign("campaign-1", FUTURE_DATE);
+    expect(r.ok ? "" : r.message).toContain("tombe avant son début");
+    expect(campaignUpdateManyMock).not.toHaveBeenCalled();
   });
 
   it("throw si startDate dans le passé", async () => {
@@ -767,6 +788,59 @@ describe("relectures du 28/12 : statut avant budget, archivée, file hors transa
     campaignFindUniqueMock.mockResolvedValue({ ...brouillon, recurringSchedule: "0 9 * * 1" });
     await launchCampaign("campaign-1", "draft");
     expect(ordre).toEqual(["transaction fermée", "file"]);
+  });
+});
+
+describe("campagne à titres : contrôle au lancement, à la reprise, et total figé", () => {
+  const titres = {
+    value: {
+      version: 1,
+      offre: "Journée IA",
+      titres: ["Journée IA : un sujet de travail très concret numéro un"],
+    },
+  };
+  const campagne = {
+    status: "draft",
+    dailyArticles: 1,
+    startDate: null,
+    recurringSchedule: null,
+    archivedAt: null,
+    contentTypeWeights: { blog_from_title: 100 },
+    durationMode: "fixed",
+    totalTargetCount: 3,
+  };
+  // La clé existe mais le total ne suit pas la liste : lancement refusé.
+  const message = "Cette campagne n'a pas de liste de titres valide";
+
+  it("launchCampaign refuse, rien n'est écrit", async () => {
+    configFindUniqueMock.mockResolvedValue(titres);
+    campaignFindUniqueMock.mockResolvedValue(campagne);
+    const r = await launchCampaign("campaign-1", "draft");
+    expect(r.ok ? "" : r.message).toContain(message);
+    expect(campaignUpdateManyMock).not.toHaveBeenCalled();
+  });
+
+  it("resumeCampaign refuse, rien n'est écrit", async () => {
+    configFindUniqueMock.mockResolvedValue(titres);
+    campaignFindUniqueMock.mockResolvedValue({ ...campagne, status: "paused" });
+    const r = await resumeCampaign("campaign-1");
+    expect(r.ok ? "" : r.message).toContain("créez une nouvelle campagne");
+    expect(campaignUpdateManyMock).not.toHaveBeenCalled();
+  });
+
+  it("blog_from_title sans clé : se lance comme avant", async () => {
+    campaignFindUniqueMock.mockResolvedValue(campagne);
+    expect(await launchCampaign("campaign-1", "draft")).toEqual({ ok: true });
+  });
+
+  it("incrementCampaignTarget refuse sur une campagne à titres", async () => {
+    // La lecture hors transaction passe par le mock global, qui dit « pas de clé » : on la remplace.
+    const { prisma } = await import("@/lib/prisma");
+    vi.mocked(prisma.contentGenConfig.findUnique).mockResolvedValueOnce(titres as never);
+    campaignFindUniqueMock.mockResolvedValue({ ...campagne, status: "running" });
+    await expect(incrementCampaignTarget("campaign-1", 5)).rejects.toThrow("campaign_titres_fixes");
+    expect(campaignUpdateMock).not.toHaveBeenCalled();
+    expect(campaignUpdateManyMock).not.toHaveBeenCalled();
   });
 });
 

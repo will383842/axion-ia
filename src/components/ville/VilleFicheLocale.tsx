@@ -55,7 +55,15 @@ function LienExterne({ href, children }: { href: string; children: React.ReactNo
   );
 }
 
-export function VilleFicheLocale({ fiche }: { fiche: FicheLocale }) {
+export function VilleFicheLocale({
+  fiche,
+  accent = false,
+}: {
+  fiche: FicheLocale;
+  /** Pages v2027 : un mot de chaque intertitre en accent (même phrase). */
+  accent?: boolean;
+}) {
+  const mot = (m: string) => (accent ? <em className="p27-acc">{m}</em> : m);
   const v = fiche.nomVille;
   const e = fiche.entreprises;
   const prix = formatTierPrice(JOURNEE_IA_TIER, "fr");
@@ -84,7 +92,8 @@ export function VilleFicheLocale({ fiche }: { fiche: FicheLocale }) {
               id="ville-chiffres"
               className="text-fg text-[clamp(1.5rem,2.8vw,2.1rem)] leading-tight font-semibold tracking-tight"
             >
-              {`Les entreprises ${deVille(v)} en chiffres`}
+              {`Les entreprises ${deVille(v)} en `}
+              {mot("chiffres")}
             </h2>
             <p className="text-fg-soft mt-5 text-base leading-relaxed">{fiche.prose.tissu}</p>
             <table className="mt-6 w-full border-collapse text-left text-[15px]">
@@ -154,7 +163,8 @@ export function VilleFicheLocale({ fiche }: { fiche: FicheLocale }) {
               id="ville-ecosysteme"
               className="text-fg text-[clamp(1.5rem,2.8vw,2.1rem)] leading-tight font-semibold tracking-tight"
             >
-              {`L’écosystème économique ${deVille(v)}`}
+              L’écosystème {mot("économique")}
+              {` ${deVille(v)}`}
             </h2>
             <p className="text-fg-soft mt-5 text-base leading-relaxed">{fiche.prose.ecosysteme}</p>
             <ul className="mt-5 space-y-2 text-[15px]">
@@ -198,7 +208,7 @@ export function VilleFicheLocale({ fiche }: { fiche: FicheLocale }) {
               id="ville-zone"
               className="text-fg text-[clamp(1.5rem,2.8vw,2.1rem)] leading-tight font-semibold tracking-tight"
             >
-              Zone desservie et accès
+              Zone desservie et {mot("accès")}
             </h2>
             <p className="text-fg-soft mt-5 text-base leading-relaxed">{fiche.prose.zone}</p>
             <details className="mt-4 text-[15px]">
@@ -218,7 +228,8 @@ export function VilleFicheLocale({ fiche }: { fiche: FicheLocale }) {
               id="ville-accompagnements"
               className="text-fg text-[clamp(1.5rem,2.8vw,2.1rem)] leading-tight font-semibold tracking-tight"
             >
-              {`Nos accompagnements à ${v}`}
+              Nos {mot("accompagnements")}
+              {` à ${v}`}
             </h2>
             <p className="text-fg-soft mt-5 text-base leading-relaxed">
               {`Le matin : audit (2 à 4 h selon la structuration de l’entreprise) ; l’après-midi : formation de 4 h, jusqu’à 15 personnes. ${prix} la journée.`}

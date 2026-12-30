@@ -89,6 +89,22 @@ export function alerterRegistreApporteurInconnu(e: {
 }
 
 /**
+ * Un avenant de contrat vient d'être accepté : il ne prend effet qu'au clic « Enregistrer l'acceptation » de la
+ * console. Salon « Apporteurs » ; 🔴 aucune donnée personnelle : le lien de la console seulement. Une par avenant.
+ */
+export function alerterAvenantAccepte(e: {
+  avenantId: string;
+  lienConsole: string;
+}): Promise<Statut> {
+  return alerter(
+    `avenant-accepte-${e.avenantId}`,
+    `📄 Un avenant de contrat a été accepté : à enregistrer pour qu'il prenne effet. ${e.lienConsole}`,
+    "avenant-accepte",
+    "apporteurs",
+  );
+}
+
+/**
  * L'acceptation de l'avenant « option d'appel » a été refusée parce que le contrat en vigueur n'est plus celui du
  * texte proposé : la console doit refaire la proposition. Salon « Apporteurs » ; 🔴 aucune donnée personnelle : le
  * lien de la console seulement. Une alerte par apporteur pour la durée de la déduplication.

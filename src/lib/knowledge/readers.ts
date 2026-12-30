@@ -16,6 +16,7 @@ import { altFrOuNull } from "@/lib/image-alt-fr";
 import { prisma } from "@/lib/prisma";
 import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
 import { isKbBackendUnifiedFor, type KbBackendTarget } from "./feature-flag";
+import { publicEntryFilter } from "./public-fetch";
 import { ALL_GLOSSARY_TERMS_EXTENDED } from "@/content/glossary-extension";
 import {
   serviceTagSlug,
@@ -143,9 +144,7 @@ export async function getGlossaryTerms(): Promise<readonly GlossaryTerm[]> {
   const entries = await prisma.knowledgeEntry.findMany({
     where: {
       type: "glossary_term",
-      audience: "public",
-      status: { in: ["published", "deprecated"] },
-      deletedAt: null,
+      ...publicEntryFilter(new Date()),
     },
     include: { translations: true },
     orderBy: { slug: "asc" },
@@ -306,9 +305,7 @@ async function loadBaseFaqs(): Promise<FaqItem[]> {
   const entries = await prisma.knowledgeEntry.findMany({
     where: {
       type: "faq",
-      audience: "public",
-      status: { in: ["published", "deprecated"] },
-      deletedAt: null,
+      ...publicEntryFilter(new Date()),
     },
     include: { translations: true },
     orderBy: { createdAt: "asc" },
@@ -671,9 +668,7 @@ export async function listPublishedArticles(locale: Locale): Promise<readonly Ar
   const entries = await prisma.knowledgeEntry.findMany({
     where: {
       type: "article",
-      audience: "public",
-      status: { in: ["published", "deprecated"] },
-      deletedAt: null,
+      ...publicEntryFilter(new Date()),
     },
     include: {
       translations: { where: { locale } },
@@ -760,12 +755,7 @@ export async function findArticleBySlug(
     where: {
       slug,
       locale,
-      entry: {
-        type: "article",
-        audience: "public",
-        status: { in: ["published", "deprecated"] },
-        deletedAt: null,
-      },
+      entry: { type: "article", ...publicEntryFilter(new Date()) },
     },
     // Recensement OG 2026-08-17 — `ogImageId` pointe un `KnowledgeAsset` déjà
     // MESURÉ (`width`/`height` en base). C'est le seul cas où l'on peut
@@ -833,12 +823,7 @@ export async function findCaseStudyBySlug(
     where: {
       slug,
       locale,
-      entry: {
-        type: "case_study",
-        audience: "public",
-        status: { in: ["published", "deprecated"] },
-        deletedAt: null,
-      },
+      entry: { type: "case_study", ...publicEntryFilter(new Date()) },
     },
     include: { entry: true },
   });
@@ -893,12 +878,7 @@ export async function findHelpArticleBySlug(
     where: {
       slug,
       locale,
-      entry: {
-        type: "help_article",
-        audience: "public",
-        status: { in: ["published", "deprecated"] },
-        deletedAt: null,
-      },
+      entry: { type: "help_article", ...publicEntryFilter(new Date()) },
     },
     include: { entry: true },
   });
@@ -937,8 +917,7 @@ export interface ServiceKnowledgeCard {
 /**
  * Liste les entrées KB publiées rattachées à un service (tag `service:<slug>`).
  *
- * Triple filtre public strict (status+audience+confidentiality+deletedAt+
- * publishedAt<=now+embargo) — aligné sur `public-fetch.ts`. Aucune fuite
+ * Filtre public partagé (`publicEntryFilter`, `public-fetch.ts`). Aucune fuite
  * draft/team/internal/futur/embargo possible.
  *
  * Build-time : si DATABASE_URL = stub `stub.invalid`, le Proxy Prisma renvoie
@@ -955,12 +934,7 @@ export async function listEntriesByService(
   try {
     const rows = await prisma.knowledgeEntry.findMany({
       where: {
-        status: "published",
-        audience: "public",
-        confidentiality: "public",
-        deletedAt: null,
-        publishedAt: { lte: now },
-        OR: [{ embargoUntil: null }, { embargoUntil: { lte: now } }],
+        ...publicEntryFilter(now),
         tags: { some: { tag: { slug: serviceTagSlug(serviceSlug) } } },
         ...(opts?.types && opts.types.length > 0 ? { type: { in: [...opts.types] } } : {}),
       },
@@ -1017,14 +991,7 @@ export async function getServiceForEntrySlug(slugFr: string): Promise<ServiceSlu
       where: {
         locale: "fr",
         slug: slugFr,
-        entry: {
-          status: "published",
-          audience: "public",
-          confidentiality: "public",
-          deletedAt: null,
-          publishedAt: { lte: now },
-          OR: [{ embargoUntil: null }, { embargoUntil: { lte: now } }],
-        },
+        entry: publicEntryFilter(now),
       },
       select: {
         entry: {

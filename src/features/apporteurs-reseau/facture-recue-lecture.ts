@@ -96,3 +96,26 @@ export async function lireLignesAControler(apporteurId: string): Promise<Set<str
     return new Set();
   }
 }
+
+/**
+ * Les lignes de CET apporteur dont la DERNIÈRE facture envoyée a été refusée : le code du motif, jamais
+ * le texte libre de l'équipe. Table absente ou illisible : rien.
+ */
+export async function lireFacturesRefusees(apporteurId: string): Promise<Map<string, string>> {
+  try {
+    const l = await prisma.apporteurFactureRecue.findMany({
+      where: { apporteurId, genre: "facture" },
+      orderBy: { saisieAt: "asc" },
+      select: { commissionIds: true, statut: true, motifCode: true },
+    });
+    // La facture la plus récente de chaque ligne : la liste est lue dans l'ordre de saisie.
+    const derniere = new Map(l.flatMap((f) => f.commissionIds.map((id) => [id, f] as const)));
+    return new Map(
+      [...derniere]
+        .filter(([, f]) => f.statut === "refusee")
+        .map(([id, f]) => [id, f.motifCode ?? "autre"]),
+    );
+  } catch {
+    return new Map();
+  }
+}

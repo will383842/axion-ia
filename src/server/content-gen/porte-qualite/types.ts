@@ -73,6 +73,11 @@ export interface ContenuPorte {
     ReadonlyArray<{ readonly type: "A" | "B" | "C" | "D"; readonly html: string }> | undefined;
   readonly keyTakeaway: string | null;
   /**
+   * Chaîne éditoriale : nombre de sources du dossier quand il est sous l'objectif. Sous le minimum de
+   * sources externes, B11 le note sans retenir (peu de sources n'arrête pas un article).
+   */
+  readonly sourcesDossier?: number | undefined;
+  /**
    * `true` quand un humain approuve (ou a approuvé) ce texte : B03 retrouve alors les exemples
    * étiquetés gardés dans `apportsConserves`. Jamais posé pour une publication automatique.
    */

@@ -12,6 +12,7 @@ const h = vi.hoisted(() => ({
   rendreAvenantPdf: vi.fn(),
   uploadToR2: vi.fn(),
   poserContrat: vi.fn(async (..._a: unknown[]) => undefined),
+  alerte: vi.fn(async (..._a: unknown[]) => "envoye"),
   AvenantErreur: class AvenantErreur extends Error {
     constructor(
       readonly code: string,
@@ -50,6 +51,9 @@ vi.mock("../acceptation-pdf", () => ({
 }));
 vi.mock("../pieces", () => ({
   poserContratAccepte: (...a: unknown[]) => h.poserContrat(...a),
+}));
+vi.mock("../../alerte-telegram", () => ({
+  alerterAvenantAccepte: (...a: unknown[]) => h.alerte(...a),
 }));
 vi.mock("@/lib/r2-storage", () => ({
   uploadToR2: (...a: unknown[]) => h.uploadToR2(...a),
@@ -153,6 +157,20 @@ describe("l'accès", () => {
 });
 
 describe("accepter", () => {
+  it("prévient l'équipe une fois l'acceptation écrite, sans donnée personnelle", async () => {
+    expect(await accepter()).toEqual({ ok: true, statut: "accepte" });
+    expect(h.alerte).toHaveBeenCalledWith({
+      avenantId: "avenant-1",
+      lienConsole: expect.stringContaining(`apporteurs/${A}?onglet=contrat`),
+    });
+    expect(JSON.stringify(h.alerte.mock.calls)).not.toContain("Camille");
+  });
+
+  it("une alerte en panne n'annule pas l'acceptation", async () => {
+    h.alerte.mockRejectedValueOnce(new Error("Telegram muet"));
+    expect(await accepter()).toEqual({ ok: true, statut: "accepte" });
+  });
+
   it("refuse si les deux cases ne sont pas cochées", async () => {
     const r = await accepter({ cases: [CLES_CASES_AVENANT[0]!] });
     expect(r).toMatchObject({ ok: false, raison: "refus" });

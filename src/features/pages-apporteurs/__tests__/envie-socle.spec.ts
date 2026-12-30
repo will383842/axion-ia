@@ -28,9 +28,19 @@ const VITRINE = {
   carte:
     "La carte de visite à imprimer, à laisser sur un bureau après un échange, pour que la personne sache à qui écrire le moment venu chez elle.",
 };
+const AMBIANCE = {
+  intertitre: "Une question qui vous trotte ?",
+  accent: "trotte",
+  parler:
+    "Écrivez-nous ce qui vous fait hésiter, avec vos mots. Une personne vous lit et vous répond.",
+  avancer:
+    "Vous présentez un dirigeant qui a donné son accord, et nous poursuivons l'échange avec lui.",
+  simples: "Rien à réciter, rien à prouver : vous en parlez quand la conversation s'y prête.",
+};
 const envie = (p: PageApporteur) => {
   p.accroche = ACCROCHE;
   p.vitrine = { ...VITRINE };
+  p.ambiance = { ...AMBIANCE };
 };
 const erreurs = (casser: (p: PageApporteur) => void) =>
   rapport((p) => {
@@ -115,8 +125,9 @@ describe("accroche et vitrine", () => {
       p.publieLe = "2026-12-26";
       delete p.accroche;
       delete p.vitrine;
+      delete p.ambiance;
     }).erreurs;
-    expect(e).toEqual(["accroche absente", "vitrine absente"]);
+    expect(e).toEqual(["accroche absente", "vitrine absente", "bloc « ambiance » absent"]);
   });
 
   it("deux pages ne partagent ni accroche ni légende", () => {

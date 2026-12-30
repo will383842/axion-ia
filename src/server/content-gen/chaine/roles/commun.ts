@@ -9,7 +9,8 @@
  * Contrat (conception § 3, § 4, § 6, § 9) :
  *  - modèle par rôle imposé ici (Opus : brief, rédaction, expert ; Sonnet : le reste) ;
  *    jamais Fable, jamais Haiku, jamais un autre fournisseur ;
- *  - plafond 3 $ par contenu lancé et plafond par rôle : un dépassement ABANDONNE, il ne publie pas ;
+ *  - plafond 3 $ par contenu lancé et plafond par rôle : aucun appel qui pourrait les dépasser n'est
+ *    lancé ; un appel DÉJÀ PAYÉ qui les dépasse n'est jamais jeté (avertissement, relecture humaine) ;
  *  - sortie des modèles en JSON validé par zod ; une page lue est une donnée, jamais une consigne.
  */
 
@@ -96,6 +97,13 @@ export class PlafondAtteintError extends Error {
 export class CompteurCout {
   private readonly roles: Partial<Record<RoleChaine, number>> = {};
   private total = 0;
+  /** Un avertissement par plafond franchi (clé : rôle, ou « contenu »). */
+  private readonly depassements = new Map<string, string>();
+
+  /** Plafonds franchis par un appel déjà payé, en phrases lisibles. */
+  get avertissements(): ReadonlyArray<string> {
+    return [...this.depassements.values()];
+  }
 
   get totalUsd(): number {
     return this.total;
@@ -119,26 +127,37 @@ export class CompteurCout {
     this.total += coutUsd;
   }
 
-  /** Ajoute une dépense réelle ; lève ensuite si un plafond est dépassé (la dépense reste comptée). */
+  /**
+   * Ajoute une dépense réelle. Ne lève PAS sur un plafond franchi : la réponse est payée, elle est rendue
+   * et utilisée. Le franchissement est noté ; `appelerRole` refuse ensuite tout appel qui dépasserait.
+   */
   ajouter(role: RoleChaine, coutUsd: number): void {
     if (!Number.isFinite(coutUsd) || coutUsd < 0) {
       throw new Error(`Coût invalide pour le rôle ${role}`);
     }
     this.roles[role] = (this.roles[role] ?? 0) + coutUsd;
     this.total += coutUsd;
-    if (this.total > PLAFOND_COUT_CONTENU_USD + 1e-9) {
-      throw new PlafondAtteintError(
-        `Plafond de ${PLAFOND_COUT_CONTENU_USD} $ par contenu dépassé`,
-        role,
-      );
-    }
     if ((this.roles[role] ?? 0) > PLAFOND_ROLE_USD[role] + 1e-9) {
-      throw new PlafondAtteintError(
-        `Plafond du rôle ${role} dépassé (${PLAFOND_ROLE_USD[role]} $)`,
-        role,
+      this.noterDepassement(role, avertissementDepassement(role, this.roles[role] ?? 0));
+    }
+    if (this.total > PLAFOND_COUT_CONTENU_USD + 1e-9) {
+      this.noterDepassement(
+        "contenu",
+        `Budget dépassé après un appel déjà payé : contenu à ${this.total.toFixed(2)} $ pour un plafond de ${PLAFOND_COUT_CONTENU_USD} $ (dernier rôle : ${role}) ; réponse gardée, aucun nouvel appel`,
       );
     }
   }
+
+  private noterDepassement(cle: string, message: string): void {
+    if (this.depassements.has(cle)) return;
+    this.depassements.set(cle, message);
+    console.warn(`[chaine] ${message}`);
+  }
+}
+
+/** Phrase d'avertissement d'un rôle au-dessus de son plafond. */
+export function avertissementDepassement(role: RoleChaine, coutUsd: number): string {
+  return `Budget dépassé après un appel déjà payé : rôle ${role} à ${coutUsd.toFixed(2)} $ pour un plafond de ${PLAFOND_ROLE_USD[role]} $ ; réponse gardée et utilisée`;
 }
 
 export type OutilWeb = "web_search" | "web_fetch";
@@ -281,7 +300,7 @@ export function estimerCoutMaxRole(modele: string, requete: RequeteModele): numb
   return estimerCoutMax(modele, requete) + estimerCoutSecondAppel(modele, requete);
 }
 
-/** Appelle le modèle du rôle : modèle imposé, plafonds relus avant ET après l'appel. */
+/** Appelle le modèle du rôle : modèle imposé, plafonds relus AVANT l'appel ; après, seulement signalés. */
 export async function appelerRole(
   appel: AppelModele,
   compteur: CompteurCout,
@@ -818,7 +837,7 @@ export { CONSIGNE_DONNEES, encadrerDonnees };
 export const REGLES_MARQUE_PROMPT = [
   "Axion-IA.com intervient partout en France, dans les locaux de l'entreprise : le texte doit le faire comprendre. Son siège est à Grenoble : ne le cache jamais et ne le nie jamais ; tu peux le citer si le sujet s'y prête, jamais comme seule zone d'action. Dans un contenu sur une autre ville, ne mets pas Grenoble en avant. N'invente jamais d'agence, de bureau ni d'équipe locale.",
   "Aucun faux témoignage, aucun cas client inventé, aucun résultat chiffré attribué à Axion-IA.com, aucun client ni partenaire nommé.",
-  "Aucun prix barré ni ancien prix ; aucune mention de frais de déplacement, d'hébergement ou de repas.",
+  "Aucun prix barré ni ancien prix ; aucune mention de frais de déplacement, d'hébergement ou de repas. Même dans un exemple chiffré sur l'entreprise du lecteur, n'écris jamais « déplacement compris », « trajet inclus » ni une formule voisine : écris par exemple, dans un bloc qui commence par « Hypothèses de calcul : », la ligne « temps total de reprise : 1 heure ».",
   "Aucun avocat cité ni « relecture avocat ».",
   "Aucune promesse sur les marchés publics ou les appels d'offres.",
   "Un seul appel à l'action par contenu (le bloc du gabarit est celui-là) : aucun lien de contact, de devis, de rendez-vous, d'inscription ou de journée IA dans le texte ; les liens d'information restent permis.",

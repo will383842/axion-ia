@@ -967,7 +967,8 @@ export const LEGAL_PAGES: ReadonlyArray<LegalContent> = [
     pathFr: "/cookies",
     pathEn: "/cookies",
     fr: {
-      title: "Politique de cookies",
+      title: "Politique de",
+      titleEm: "cookies",
       intro:
         "Cookies utilisés sur axion-ia.com — minimum strict, aucun cookie publicitaire ni cookie de profilage.",
       sections: [
@@ -1074,7 +1075,8 @@ export const LEGAL_PAGES: ReadonlyArray<LegalContent> = [
     pathFr: "/rgpd",
     pathEn: "/rgpd",
     fr: {
-      title: "RGPD · droits utilisateurs",
+      title: "RGPD · droits",
+      titleEm: "utilisateurs",
       intro:
         "Récapitulatif de vos droits RGPD applicables aux données traitées par Axion-IA. Réponse sous 30 jours par notre contact RGPD.",
       sections: [

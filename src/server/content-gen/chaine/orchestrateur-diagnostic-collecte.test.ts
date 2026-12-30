@@ -44,9 +44,10 @@ async function lancer() {
   return { issue, refus, journal };
 }
 
-it("dossier insuffisant : le diagnostic est écrit dans la preuve du refus", async () => {
+it("collecteur illisible : le diagnostic est écrit dans la preuve du refus", async () => {
   vi.mocked(collecterFaits).mockResolvedValue({
     verdict: "dossier_insuffisant",
+    illisible: true,
     faits: [],
     ecartes: [],
     raison: "Pas assez de faits",

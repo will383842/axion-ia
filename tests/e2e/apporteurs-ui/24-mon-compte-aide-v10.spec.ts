@@ -82,6 +82,8 @@ for (const largeur of [390, 1280] as const) {
     test(`24.${largeur}.e une question d'aide s'envoie`, async ({ page }) => {
       await refuserCookies(page);
       await page.goto(adresse("/aide"), { waitUntil: "domcontentloaded" });
+      // Le formulaire est replié derrière son bouton.
+      await page.locator("main #question > summary").click();
       await page.getByLabel("Votre question porte sur").selectOption("autre");
       await page
         .getByLabel("Votre message")

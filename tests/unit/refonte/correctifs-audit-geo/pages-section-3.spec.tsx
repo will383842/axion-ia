@@ -162,7 +162,7 @@ describe("titles et robots (§ 3.5 et 3.7)", () => {
   it("salle de presse : title ramené à 60 caractères au plus", async () => {
     const { metaPresse2027 } = await import("@/app/[locale]/presse/_v2027/meta-2027");
     const t = titreServi((await metaPresse2027()).title);
-    expect(t).toBe("Salle de presse Axion-IA.com : faits, communiqués, contact");
+    expect(t).toBe("Espace presse Axion-IA.com : faits, communiqués, contact");
     expect(t.length).toBeLessThanOrEqual(60);
   });
 

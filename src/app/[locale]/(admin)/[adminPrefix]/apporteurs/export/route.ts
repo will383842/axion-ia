@@ -8,6 +8,7 @@
  * Chaque export est inscrit au journal avant que le fichier ne parte.
  */
 
+import { libelleStatutApporteur } from "@/features/apporteurs-reseau/mots-reseau";
 import { NextResponse, type NextRequest } from "next/server";
 
 import { auth } from "@/auth";
@@ -93,7 +94,9 @@ export async function GET(
   const lignes: Ligne[] = lecture.lignes.map((l, rang) => ({
     ...l,
     rang,
-    etat: preavis[l.id] ? LIBELLE_EN_PREAVIS : LIBELLE_STATUT_APPORTEUR[l.statut],
+    etat: preavis[l.id]
+      ? LIBELLE_EN_PREAVIS
+      : libelleStatutApporteur(LIBELLE_STATUT_APPORTEUR[l.statut], l.statut, true),
   }));
 
   // Avant l'envoi : sans trace, pas de fichier. Ni le texte cherché ni les valeurs des filtres.

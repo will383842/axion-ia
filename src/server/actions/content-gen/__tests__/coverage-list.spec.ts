@@ -54,6 +54,8 @@ vi.mock("@/lib/prisma", () => ({
     },
     contentGenJob: {
       updateMany: (args: unknown) => jobUpdateManyMock(args),
+      // Suppression : aucun article encore en file dans ces cas.
+      findMany: async () => [],
     },
     $transaction: (ops: unknown) => transactionMock(ops),
   },

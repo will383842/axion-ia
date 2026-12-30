@@ -1,5 +1,6 @@
 // Rendu serveur de la liste des apporteurs (lot 1 de la refonte) : onglets, cartes, tableau,
 // pagination. Modèle : qualiopi/clients/__tests__/page-filtre-statut.spec.tsx.
+import { requeteScellee } from "@/features/apporteurs-reseau/message-scelle";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -171,6 +172,10 @@ describe("liste des apporteurs", () => {
   });
 
   it("le message de retour d'une suppression est annoncé", async () => {
-    expect(await rendre({ retrait: "Dossier effacé" })).toContain("Dossier effacé");
+    expect(
+      await rendre(
+        Object.fromEntries(new URLSearchParams(requeteScellee("retrait", "Dossier effacé"))),
+      ),
+    ).toContain("Dossier effacé");
   });
 });

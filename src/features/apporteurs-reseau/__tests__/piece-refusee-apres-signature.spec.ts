@@ -101,3 +101,28 @@ describe("pièce refusée après la signature", () => {
     expect(r.ok).toBe(true);
   });
 });
+
+describe("pièce refusée après la signature : ce que la console doit annoncer", () => {
+  it("dit que l'e-mail est parti", async () => {
+    expect(await jugerPiece("p1", "a_retransmettre", "illisible")).toEqual({
+      ok: true,
+      signe: true,
+      envoi: "envoye",
+    });
+  });
+
+  it("dit que l'e-mail n'est pas parti", async () => {
+    m.envoyer.mockResolvedValue("indisponible");
+    expect(await jugerPiece("p1", "a_retransmettre", "illisible")).toMatchObject({
+      signe: true,
+      envoi: "indisponible",
+    });
+  });
+
+  it("RIB : renvoie vers « Mon compte bancaire », pas vers un dépôt", async () => {
+    await jugerPiece("p1", "a_retransmettre", "illisible");
+    const texte = m.envoyer.mock.calls[0]![0].payload.texteLibre as string;
+    expect(texte).toContain("Mon compte bancaire");
+    expect(texte).not.toContain("déposez");
+  });
+});

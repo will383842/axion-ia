@@ -8,11 +8,13 @@ import { notFound } from "next/navigation";
 
 import { AdminCard, AdminPageHeader, AdminPageShell } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
+import { consoleDessinActif } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-dessin";
 import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
 import { gardePage } from "@/server/auth/garde-page";
 import { peutOuvrirDossierApporteur, peutVoirEspaceApporteur } from "@/server/auth/habilitations";
 
 import { LIBELLE_PHOTO, lireChezLesApporteurs, pageDemandee } from "./lecture";
+import { ListeChezDessin } from "./ListeDessin";
 
 export const dynamic = "force-dynamic";
 
@@ -64,7 +66,12 @@ export default async function ChezLesApporteursPage({
         title="Chez les apporteurs"
         description="Ce que chaque apporteur signé a chez lui : code du QR, photo, dernière visite de son espace."
       />
-      <AdminCard as="section">
+      <AdminCard
+        as="section"
+        {...(consoleDessinActif()
+          ? { className: "border-0! bg-transparent! p-0! shadow-none!" }
+          : {})}
+      >
         <p>On ne suit pas encore quelle fiche a été téléchargée.</p>
         {lecture.etat === "indisponible" ? (
           <p className="admin-alert admin-alert-warning" role="status">
@@ -88,57 +95,67 @@ export default async function ChezLesApporteursPage({
                 Certaines informations ne sont pas encore disponibles (colonnes marquées « — »).
               </p>
             ) : null}
-            <div
-              className="admin-table-cartes relative mt-[var(--space-admin-4)] overflow-x-auto"
-              tabIndex={0}
-              role="region"
-              aria-label="Apporteurs signés"
-            >
-              <table className="admin-table">
-                <caption className="sr-only">Apporteurs signés, lecture seule</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Apporteur</th>
-                    <th scope="col">Code du QR créé le</th>
-                    <th scope="col">QR désactivé le</th>
-                    <th scope="col">Photo de profil</th>
-                    <th scope="col">Dernière visite de l&apos;espace</th>
-                    <th scope="col">Espace</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {lecture.lignes.map((l) => (
-                    <tr key={l.id}>
-                      <th scope="row">{nomAffiche(l.prenom, l.nom, voitPii)}</th>
-                      <td data-libelle="Code du QR créé le">
-                        {lecture.absents.includes("qr") ? "—" : date(l.premierQrLe)}
-                      </td>
-                      <td data-libelle="QR désactivé le">
-                        {lecture.absents.includes("qr") ? "—" : date(l.qrDesactiveLe)}
-                      </td>
-                      <td data-libelle="Photo de profil">
-                        {lecture.absents.includes("photo") ? "—" : LIBELLE_PHOTO[l.photo]}
-                      </td>
-                      <td data-libelle="Dernière visite de l'espace">
-                        {lecture.absents.includes("visite") ? "—" : date(l.derniereVisite)}
-                      </td>
-                      <td>
-                        <Link
-                          href={`/fr/${adminPrefix}/apporteurs/${l.id}/espace`}
-                          className="admin-button admin-button-secondary"
-                        >
-                          Voir son espace
-                          <span className="sr-only">
-                            {" "}
-                            de {nomAffiche(l.prenom, l.nom, voitPii)}
-                          </span>
-                        </Link>
-                      </td>
+            {consoleDessinActif() ? (
+              <ListeChezDessin
+                adminPrefix={adminPrefix}
+                lignes={lecture.lignes}
+                absents={lecture.absents}
+                nomDe={(l) => nomAffiche(l.prenom, l.nom, voitPii)}
+                date={date}
+              />
+            ) : (
+              <div
+                className="admin-table-cartes relative mt-[var(--space-admin-4)] overflow-x-auto"
+                tabIndex={0}
+                role="region"
+                aria-label="Apporteurs signés"
+              >
+                <table className="admin-table">
+                  <caption className="sr-only">Apporteurs signés, lecture seule</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Apporteur</th>
+                      <th scope="col">Code du QR créé le</th>
+                      <th scope="col">QR désactivé le</th>
+                      <th scope="col">Photo de profil</th>
+                      <th scope="col">Dernière visite de l&apos;espace</th>
+                      <th scope="col">Espace</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody>
+                    {lecture.lignes.map((l) => (
+                      <tr key={l.id}>
+                        <th scope="row">{nomAffiche(l.prenom, l.nom, voitPii)}</th>
+                        <td data-libelle="Code du QR créé le">
+                          {lecture.absents.includes("qr") ? "—" : date(l.premierQrLe)}
+                        </td>
+                        <td data-libelle="QR désactivé le">
+                          {lecture.absents.includes("qr") ? "—" : date(l.qrDesactiveLe)}
+                        </td>
+                        <td data-libelle="Photo de profil">
+                          {lecture.absents.includes("photo") ? "—" : LIBELLE_PHOTO[l.photo]}
+                        </td>
+                        <td data-libelle="Dernière visite de l'espace">
+                          {lecture.absents.includes("visite") ? "—" : date(l.derniereVisite)}
+                        </td>
+                        <td>
+                          <Link
+                            href={`/fr/${adminPrefix}/apporteurs/${l.id}/espace`}
+                            className="admin-button admin-button-secondary"
+                          >
+                            Voir son espace
+                            <span className="sr-only">
+                              {" "}
+                              de {nomAffiche(l.prenom, l.nom, voitPii)}
+                            </span>
+                          </Link>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
             <nav
               aria-label="Pagination"
               className="mt-[var(--space-admin-4)] flex gap-[var(--space-admin-3)]"

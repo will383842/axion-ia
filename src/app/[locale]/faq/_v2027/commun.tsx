@@ -2,6 +2,7 @@
  * Éléments communs aux corps FAQ et « Former vos équipes » v2027 : composants SERVEUR, aucun JavaScript client.
  * Les adresses sont écrites SANS préfixe de locale ; `adresse()` pose `/fr` (une seule locale, jamais de 301 par clic).
  */
+import { BandeauNuit } from "@/components/pages-2027/socle/BandeauNuit";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -64,14 +65,24 @@ export function AppelFinal({
   depuis,
   titre = FINALE_FAQ,
   appui = "Un échange, en visio ou par téléphone, gratuit et sans engagement.",
-  visuel = true,
+  bandeau = true,
 }: {
   depuis: string;
   titre?: TexteAccent;
   appui?: string;
-  /** Image de nuit sous le bloc (maquette 24-faq) ; absente de la page « Former vos équipes ». */
-  visuel?: boolean;
+  /** Bandeau de fin commun. Faux : ancien bloc, gardé pour la page « Former vos équipes » (hors FAQ). */
+  bandeau?: boolean;
 }) {
+  if (bandeau) {
+    return (
+      <BandeauNuit etiquette="titre-final" titre={titre} appui={appui}>
+        <BoutonAppel depuis={depuis} />
+        <Link href={adresse("/contact")} prefetch={false}>
+          Une question ? Nous écrire
+        </Link>
+      </BandeauNuit>
+    );
+  }
   return (
     <section id="appel-final" aria-labelledby="titre-final" className="fq-fin">
       <div className="p27-in fq-final">
@@ -84,19 +95,17 @@ export function AppelFinal({
           </Link>
         </div>
       </div>
-      {visuel ? (
-        <picture className="fq-nuit">
-          <source media="(max-width:767px)" srcSet={`${IMG}/nuit-m.svg`} width="390" height="180" />
-          <img
-            src={`${IMG}/nuit-d.svg`}
-            alt=""
-            width="1440"
-            height="300"
-            loading="lazy"
-            decoding="async"
-          />
-        </picture>
-      ) : null}
+      <picture className="fq-nuit">
+        <source media="(max-width:767px)" srcSet={`${IMG}/nuit-m.svg`} width="390" height="180" />
+        <img
+          src={`${IMG}/nuit-d.svg`}
+          alt=""
+          width="1440"
+          height="300"
+          loading="lazy"
+          decoding="async"
+        />
+      </picture>
     </section>
   );
 }

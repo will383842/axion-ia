@@ -21,7 +21,7 @@ test.describe.configure({ timeout: 90_000 });
  * Largeurs : 360 (Galaxy S), 375 (iPhone SE), 390, 768, 1440.
  */
 const PAGES = [
-  { cle: "presse", url: "/fr/presse", h1: "Salle de presse Axion-IA.com", feuille: "presse.css" },
+  { cle: "presse", url: "/fr/presse", h1: "Espace presse Axion-IA.com", feuille: "presse.css" },
   {
     cle: "presse",
     url: "/fr/presse/kit-media",

@@ -9,6 +9,7 @@ import { modeleAffiche, type RegleAffiche } from "../challenge-affiche";
 import { afficheHtml } from "../challenge-affiche-html";
 import { lireFaitsAffiche } from "../challenge-affiche-paliers";
 import { pdfDemande, rendreAffichePdf } from "../challenge-affiche-pdf";
+import { genererReglement } from "../challenge-reglement-genere";
 import { formulesInterdites } from "../challenge-textes-interdits";
 import { rendreFicheChallengePdf, taillePage } from "../supports/challenge-paliers/pdf";
 
@@ -117,6 +118,57 @@ describe("modèle à plusieurs niveaux", () => {
     expect(seul.paliers).toBeUndefined();
     expect(rendreFicheChallengePdf(seul)).toBeNull();
   });
+});
+
+describe("versement : le règlement écrit par le vrai générateur", () => {
+  const genere = (paiementJusquAu: string, carenceJours: number | null) =>
+    genererReglement({
+      debutLe: "2031-03-01",
+      finLe: "2031-03-31",
+      paiementJusquAu,
+      marches: NIVEAUX.map((n) => ({ ...n, typeRecompense: "argent", libelleRecompense: null })),
+      prixNetMinimumCents: 77_700,
+      carenceJours,
+    });
+
+  it.each([
+    ["2031-05-02", "2031-06-10", "mai 2031", "de mai 2031", "10 juin 2031"],
+    ["2031-04-17", "2031-05-10", "avril 2031", "d’avril 2031", "10 mai 2031"],
+  ])(
+    "client au plus tard le %s, avec attente : date, astérisque et note",
+    (paiement, jour, moisVerification, duMois, enLettres) => {
+      const texte = genere(paiement, 30);
+      expect(lireFaitsAffiche(texte).versement).toEqual({
+        jour,
+        joursApresRapport: null,
+        moisVerification,
+      });
+      const p = modeleAffiche(regle(texte)).paliers!;
+      expect(p.calendrier.at(-1)!.quand).toBe(`Au plus tard le ${enLettres}*`);
+      expect(p.note).toContain(
+        `* Ou le 10 du mois qui suit la fin de la vérification du dernier rapport nécessaire, si elle finit après le mois ${duMois}.`,
+      );
+    },
+  );
+
+  it("sans attente : la date, sans astérisque ni note de date", () => {
+    const texte = genere("2031-05-02", null);
+    expect(lireFaitsAffiche(texte).versement).toEqual({
+      jour: "2031-06-10",
+      joursApresRapport: null,
+      moisVerification: null,
+    });
+    const p = modeleAffiche(regle(texte)).paliers!;
+    expect(p.calendrier.at(-1)!.quand).toBe("Au plus tard le 10 juin 2031");
+    expect(p.note ?? "").not.toContain("*");
+  });
+
+  it("affiche et fiche tiennent toujours sur une page", async () => {
+    const m = modeleAffiche(regle(genere("2031-04-17", 30)));
+    expect(pages(await rendreAffichePdf(m))).toBe(1);
+    expect(pages(await rendreFicheChallengePdf(m)!)).toBe(1);
+    expect(pages(await rendreFicheChallengePdf(m, "imprimeur")!)).toBe(1);
+  }, 60_000);
 });
 
 describe("rendus à plusieurs niveaux", () => {

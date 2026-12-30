@@ -4,11 +4,11 @@
   "description": "Courtier ou agent d'assurance : que vérifier dans vos mandats avant d'ajouter l'apport d'affaires, et ce que demande notre contrat.",
   "h1": "Courtier en assurance : devenir apporteur d'affaires ?",
   "h1Accent": "apporteur d'affaires",
-  "accroche": "Vos clients professionnels vous parlent de leurs équipes débordées, et vos contrats habituels ne répondent pas à ce sujet.",
+  "accroche": "Vous protégez leur entreprise. Aidez-la aussi à avancer.",
   "reponse": "Relisez d'abord vos mandats, puis interrogez votre association professionnelle ou un conseil. Côté Axion-IA.com, le contrat demande un SIREN actif et ne demande aucune exclusivité.",
   "chapo": "Votre métier a ses propres règles, et ce n'est pas à nous de les lire à votre place. Voici où regarder, puis ce que notre contrat prévoit.",
   "fil": "Courtier en assurance",
-  "misAJour": "2026-12-27",
+  "misAJour": "2026-12-29",
   "illustration": {
     "nom": "chemin",
     "mots": ["Vérifier d'abord", "Puis présenter"],
@@ -66,7 +66,7 @@
         ],
         "paragraphes": [
           "L'Orias est l'organisme chargé du registre officiel des intermédiaires en assurance, banque et finance. Son site permet de vérifier qu'un intermédiaire est autorisé.",
-          "Interrogez aussi votre compagnie ou courtier grossiste, de préférence par écrit."
+          "Interrogez aussi votre compagnie ou votre courtier grossiste, de préférence par écrit."
         ],
         "dessin": "fiche"
       }
@@ -331,7 +331,7 @@
           }
         ],
         "points": [
-          "Votre profession seule dit si votre catégorie d'intermédiaire peut exercer une autre activité.",
+          "Seules les règles de votre profession disent si votre catégorie d'intermédiaire peut exercer une autre activité.",
           "Ce texte est une information générale, pas un conseil.",
           "L'article 23 du contrat vous fait déclarer que vous avez vérifié votre situation.",
           "Faites cette vérification avant de signer."
@@ -369,14 +369,14 @@
   "vitrine": {
     "intertitre": "Quoi ajouter à côté de vos mandats ?",
     "accent": "mandats",
-    "espace": "Vérification faite de vos mandats, l'espace personnel garde à part les dirigeants présentés et les commissions de cette seconde activité.",
-    "pageWeb": "Une page web distincte à votre nom évite de mêler votre cabinet et les offres d'Axion-IA.com auprès des dirigeants.",
+    "espace": "Portefeuille d'un côté, présentations de l'autre : l'espace personnel suit ces dernières sans jamais toucher à vos dossiers d'assurance.",
+    "pageWeb": "Le dirigeant distingue d'un regard vos deux casquettes : cette activité a sa propre page web, à votre prénom, où il peut écrire.",
     "carte": "Gardez cette carte à imprimer séparée de celle du cabinet : son QR ouvre votre page, sans confusion des rôles."
   },
   "premierClient": {
     "intertitre": "Quel client professionnel rencontrer d'abord ?",
     "accent": "rencontrer d'abord",
-    "connaissances": "Le rendez-vous annuel d'un client professionnel fait le tour de son activité. Terminez-le avec le flyer de La Journée IA.",
+    "connaissances": "L'ambulancier que vous assurez depuis ses débuts vous raconte ses plannings : si vos mandats le permettent, laissez-lui un flyer en partant.",
     "visites": "Les entreprises visitées pour un devis ont aussi des tâches à alléger. Même sans contrat signé avec elles, vous pouvez laisser un flyer."
   },
   "questionsIntertitre": "Quelles réserves entend-on chez les courtiers ?",
@@ -394,7 +394,7 @@
     },
     {
       "question": "Puis-je signaler à Axion-IA.com une entreprise que j'assure déjà ?",
-      "reponse": "Oui, avec son accord et si la société ne la suit pas déjà. Indiquez que vous l'assurez, comme le contrat le demande à l'article 8.4.",
+      "reponse": "Oui, avec son accord et si Axion-IA.com ne la suit pas déjà. Indiquez que vous l'assurez, comme le contrat le demande à l'article 8.4.",
       "sources": [
         {
           "type": "site",
@@ -435,7 +435,7 @@
       ]
     },
     {
-      "question": "Combien rapporte à un assureur une Journée IA commandée par un client ?",
+      "question": "Combien touche un courtier quand son client commande une Journée IA ?",
       "reponse": "À titre indicatif, selon le contrat : {{commission}} HT par Journée IA payée par le client, et {{taux}} des frais de mise en service payés.",
       "sources": [
         {
@@ -451,7 +451,7 @@
       ]
     },
     {
-      "question": "Comment un assureur aborde-t-il l'IA avec le dirigeant qu'il assure ?",
+      "question": "Comment un courtier aborde-t-il l'IA avec un dirigeant qu'il conseille ?",
       "reponse": "Partez de ce qu'il raconte à l'échéance : saisies, plannings, courriers. Proposez alors de transmettre ses coordonnées à Axion-IA.com, avec son accord.",
       "sources": [
         {
@@ -480,6 +480,10 @@
   "liens": [
     {
       "type": "page",
+      "slug": "ancien-banquier-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
       "slug": "courtier-energie-telecoms-apporteur-d-affaires"
     },
     {
@@ -499,7 +503,7 @@
   "appel": {
     "intertitre": "Votre profession vous a répondu oui ?",
     "accent": "profession",
-    "texte": "Réservez un rendez-vous : nous regardons le contrat et la place qu'il laisse à votre cabinet."
+    "texte": "Parlons-en posément en rendez-vous, une fois vos mandats relus et votre association professionnelle consultée. Vos réserves nous intéressent autant que vos envies."
   },
   "avantages": [],
   "droit": [
@@ -523,8 +527,15 @@
     }
   ],
   "challenges": {
-    "intertitre": "Assureurs : les challenges respectent-ils vos clients ?",
+    "intertitre": "Courtiers : les challenges respectent-ils vos clients ?",
     "accent": "challenges",
     "texte": "Vous choisissez qui vous présentez, avec son accord. Un challenge compte les Journées IA facturées puis payées ; selon son règlement, une prime peut s'ajouter à la commission, sans toucher à vos contrats d'assurance."
+  },
+  "ambiance": {
+    "intertitre": "Entre gens de parole, on s'entend ?",
+    "accent": "parole",
+    "parler": "Vous connaissez la valeur d'une phrase précise. Interrogez-nous sur le moindre terme, nous répondons par écrit à ce que vous voulez conserver.",
+    "avancer": "En actualisant un contrat multirisque, une directrice de transport évoque ses plannings refaits à la main. Si vos règles l'autorisent, présentez-la-nous.",
+    "simples": "Votre cabinet reste votre priorité, et c'est très bien ainsi. Cette activité prend la place que vous voulez lui laisser, rien au-delà."
   }
 }

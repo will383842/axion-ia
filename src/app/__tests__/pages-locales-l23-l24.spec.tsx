@@ -180,8 +180,8 @@ describe("page ville 2027 : lien vers la page formation de la ville", () => {
     expect(html).toContain('href="/fr/journee-ia"');
   });
 
-  it("Grenoble : aucun lien vers une page service × ville", () => {
-    expect(rendre("grenoble")).not.toContain("/par-ville/");
+  it("ville sans page de référence (Poitiers) : aucun lien vers une page service × ville", () => {
+    expect(rendre("poitiers")).not.toContain("/par-ville/");
   });
 });
 

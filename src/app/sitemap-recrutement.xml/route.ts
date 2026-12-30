@@ -33,7 +33,13 @@ export async function GET(): Promise<Response> {
       ? APPORTEUR_JOB_POSTING_DATE_POSTED
       : COMMERCIAL_OFFER_DATE_POSTED;
   const lm = COMMERCIAL_OFFER_DATE_POSTED;
-  const entries: Array<{ path: string; priority: string; freq: string; lastmod: string }> = [
+  const entries: Array<{
+    path: string;
+    priority: string;
+    freq: string;
+    lastmod: string;
+    image?: string;
+  }> = [
     { path: "/devenir-commercial-ia", priority: "0.9", freq: "weekly", lastmod: lmHub },
     { path: "/devenir-commercial-ia/candidature", priority: "0.7", freq: "monthly", lastmod: lm },
     // Landing presse « Le Mémo de l'Isère » (2026-08-12), refondue le 2026-11-09.
@@ -46,21 +52,25 @@ export async function GET(): Promise<Response> {
 
   // Guides des apporteurs : les pages du code et celles ouvertes en base. Base illisible sans lecture précédente :
   // on lève, et la version déjà servie est conservée.
-  const guides = (await entreesPlan(await etatEffectifPages())).map(({ loc, lastmod }) => ({
+  const guides = (await entreesPlan(await etatEffectifPages())).map(({ loc, lastmod, image }) => ({
     path: loc.slice(`${SITE_URL}/fr`.length),
     priority: "0.7",
     freq: "monthly",
     lastmod,
+    ...(image ? { image } : {}),
   }));
 
   const urls = [...entries, ...guides]
     .map((e) => {
       const loc = `${SITE_URL}/fr${e.path}`;
-      return `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${e.lastmod}</lastmod>\n    <changefreq>${e.freq}</changefreq>\n    <priority>${e.priority}</priority>\n  </url>`;
+      const image = e.image
+        ? `\n    <image:image>\n      <image:loc>${e.image}</image:loc>\n    </image:image>`
+        : "";
+      return `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${e.lastmod}</lastmod>\n    <changefreq>${e.freq}</changefreq>\n    <priority>${e.priority}</priority>${image}\n  </url>`;
     })
     .join("\n");
 
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>`;
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls}\n</urlset>`;
 
   // Route figée au build (`force-static`) : la requête y est illisible, le prérendu échouerait.
   return reponseSitemapConditionnelle(undefined, xml, {

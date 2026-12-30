@@ -55,13 +55,13 @@ const texte = (x: string) => x.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
 afterEach(() => vi.unstubAllEnvs());
 
 describe("libellé du menu « documents » selon l'interrupteur du changement d'e-mail", () => {
-  it("allumé, cadre V10 : libellé long dans la colonne, aria-label de l'en-tête", () => {
+  it("allumé, cadre V10 : libellé long dans la colonne, la photo de l'en-tête dit « Ma photo »", () => {
     vi.stubEnv("APPORTEUR_CHANGEMENT_EMAIL_ENABLED", "true");
     const html = v10();
     expect(texte(/<aside[\s\S]*?<\/aside>/.exec(html)?.[0] ?? "")).toContain(
       MENU_DOCUMENTS_RENOMME.long,
     );
-    expect(html).toContain(`aria-label="${MENU_DOCUMENTS_RENOMME.long}"`);
+    expect(html).toContain('aria-label="Ma photo : la changer"');
     expect(html).not.toContain(">Mon compte<");
   });
 

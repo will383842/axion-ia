@@ -36,7 +36,7 @@ describe("page vidéo des apporteurs : nom de marque", () => {
           sousTitres={undefined}
           transcription={[]}
           commission={commissionVsl("500 €")}
-          faq={faqVsl("500 €")}
+          faq={faqVsl("500 €", "15 %")}
           capturer={refus as never}
           completer={refus as never}
         />,

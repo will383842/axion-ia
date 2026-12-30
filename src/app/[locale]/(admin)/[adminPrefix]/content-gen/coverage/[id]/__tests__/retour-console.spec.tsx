@@ -3,7 +3,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
-vi.mock("@/auth", () => ({ auth: async () => ({ user: { id: "u1" } }) }));
+vi.mock("@/auth", () => ({ auth: async () => ({ user: { id: "u1", role: "admin" } }) }));
 vi.mock("next/navigation", () => ({
   notFound: () => {
     throw new Error("notFound");

@@ -26,6 +26,7 @@
 
 import { createHash } from "node:crypto";
 
+import { envoiAutomatiquePermis } from "@/lib/careers/antispam-non-verifie";
 import { FENETRE_ENVOI_PAR_DEFAUT, type RegleCampagne } from "@/lib/relances/campagne";
 import { prisma } from "@/lib/prisma";
 import type { DeclarationCampagne, FaitsCampagne } from "@/server/relances/registre-campagnes";
@@ -36,6 +37,7 @@ import {
   motifNePasInviter,
   type CandidatureInvitation,
 } from "./invitation-formateurs-faits";
+import { FENETRE_INVITATION_AUTO_MS } from "@/lib/careers/invitation-formateur-resume";
 import {
   controleSiretParDefaut,
   motifRegistreSiret,
@@ -48,7 +50,7 @@ const MINUTE_MS = 60_000;
 const JOUR_MS = 24 * 60 * MINUTE_MS;
 
 export const DELAI_INVITATION_FORMATEUR_MS = 15 * MINUTE_MS;
-export const FENETRE_INVITATION_FORMATEUR_MS = 72 * 60 * MINUTE_MS;
+export const FENETRE_INVITATION_FORMATEUR_MS = FENETRE_INVITATION_AUTO_MS;
 export const CLOTURE_SANS_SUITE_MS = 30 * JOUR_MS;
 export const PLAFOND_INVITATIONS_PAR_PASSAGE = 30;
 export const PRIORITE_RATTRAPAGE = 10;
@@ -194,6 +196,7 @@ export async function passerInvitationsFormateurs(
       invitationFormateurAt: null,
       rattrapageAt: null,
       clotureSansSuiteAt: null,
+      AND: [envoiAutomatiquePermis()],
     },
     orderBy: { submittedAt: "asc" },
     take: 200,

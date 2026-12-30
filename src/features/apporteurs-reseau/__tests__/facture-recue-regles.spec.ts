@@ -1,8 +1,11 @@
 /** Règles des factures reçues et date promise (lot 4-F1). Montants INVENTÉS. */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 
 import { genererReglement } from "../challenge-reglement-genere";
 import { datePromisePrime, jourSeuilPaye } from "../date-promise-prime";
+import { datePromise } from "../echeance-prime";
 import {
   controlerSaisie,
   echeanceFactureRecue,
@@ -152,10 +155,10 @@ describe("texte du détail", () => {
   });
 
   it.each([
-    ["2027-01-31", null, "2027-04-21"],
-    ["2027-01-31", 15, "2027-04-21"],
-    ["2027-12-31", null, "2027-02-24"],
-    ["2027-12-31", 15, "2027-02-24"],
+    ["2027-01-31", null, "2027-04-10"],
+    ["2027-01-31", 15, "2027-04-10"],
+    ["2027-12-31", null, "2027-02-10"],
+    ["2027-12-31", 15, "2027-02-10"],
   ])(
     "règlement généré, fin %s, délai après rapport %s : date promise lue",
     (finLe, carence, jour) => {
@@ -170,7 +173,8 @@ describe("texte du détail", () => {
         carenceJours: carence,
       });
       const preuves = [{ journees: 2, payeeIntegralementLe: "2027-01-20" }];
-      expect(datePromisePrime({ reglement, seuil: 2, preuves })).toBe(jour);
+      // Le lecteur de l'espace, de la console et des pièces.
+      expect(datePromise(reglement, preuves, 2)?.toISOString().slice(0, 10)).toBe(jour);
     },
   );
 });

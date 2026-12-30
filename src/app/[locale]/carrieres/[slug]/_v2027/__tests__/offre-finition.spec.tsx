@@ -87,7 +87,10 @@ describe("page « Postuler »", () => {
 
   it("repères visibles sans défilement, cases de 44 px, mentions de 14 px", () => {
     const css = lire("public/refonte/pages/carriere-postuler.css");
-    expect(css).toMatch(/\.cfo-reperes \{\s*flex-wrap: wrap;/);
+    // Le passage à la ligne vient de la feuille commune du formulaire.
+    expect(lire("public/refonte/pages/candidature-formulaire.css")).toMatch(
+      /\.p27 \.cfo-reperes \{\s*display: flex;\s*flex-wrap: wrap;/,
+    );
     expect(css).toMatch(/label:has\(> input\[type="checkbox"\]\) \{\s*min-height: 44px;/);
     expect(css).toMatch(/\.text-xs \{\s*font-size: 0\.875rem;/);
   });
@@ -104,11 +107,12 @@ describe("rendu de la fiche", () => {
       { label: "Contrat", value: "CDI · F/H" },
       { label: "Zone", value: "France entière · 40 villes" },
     ],
-    etat: "Recrutement permanent",
+    etat: "Vivier de candidatures",
     lieu: "France entière · basé à Lyon",
     paysEligibles: [],
     mentionDate: "Annonce publiée le 1er février 2027",
-    mentionVivier: null,
+    phraseVivier: null,
+    mentionReguliere: null,
     cloturee: false,
     pourvue: false,
     lienPostuler: "/carrieres/consultant-ia/postuler",
@@ -129,7 +133,7 @@ describe("rendu de la fiche", () => {
     expect(html).toContain("France entière\u00a0· 40 villes");
     expect(html).toContain("CDI\u00a0· F/H");
     expect(html).toContain("Comment postuler\u202f?");
-    expect(html).toContain("<span>Recrutement permanent</span>");
+    expect(html).toContain("<span>Vivier de candidatures</span>");
   });
 
   it("« Nos expertises IA » : les cinq offres du menu, dans l'ordre, sans coaching ni sites web", async () => {

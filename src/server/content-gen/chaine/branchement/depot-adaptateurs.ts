@@ -17,6 +17,7 @@ import {
   sujetPlan365Sensible,
   type MetaSortieChaine,
   correctionPourLaFiche,
+  marqueurSources,
 } from "./adaptateurs";
 
 const SOURCES_MAX = 5;
@@ -140,6 +141,7 @@ export function articleDeposeDepuisSortie(
     sourcesDeclarees: sourcesDeclarees(bodyHtml),
     structure: structureDepuisArticle(bodyHtml, sujet, mots),
     sujetSensible: sujetPlan365Sensible(sujet),
+    ...(sujet.secteurSlug ? { secteurSlug: sujet.secteurSlug } : {}),
     motCle: sujet.motCle,
   };
 }
@@ -186,7 +188,11 @@ export function sortieDepotApresRelecture(
   delete fusion["factCheckClaudePasse"];
   delete fusion["factCheckAffirmationsVerifiees"];
   for (const k of CHAMPS_TEXTE) fusion[k] = calculee[k];
-  const chaineSortie = calculee["chaine"] as Record<string, unknown>;
+  // Le manque de sources se compte sur le VRAI dossier, même quand la section de l'auteur est gardée.
+  const chaineSortie = {
+    ...(calculee["chaine"] as Record<string, unknown>),
+    ...marqueurSources(contenu),
+  };
   const avant: AvantApres | null =
     contenu.reecrituresFaites > 0
       ? {

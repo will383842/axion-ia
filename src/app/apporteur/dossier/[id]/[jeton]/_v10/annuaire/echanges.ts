@@ -13,7 +13,7 @@ import {
 } from "@/features/apporteurs-reseau/completer/regles";
 import { prisma } from "@/lib/prisma";
 
-import { texteEtatAvecReste } from "../../textes-declaration";
+import { texteEtatAvecResteV10 } from "../textes-v10/etats";
 import { TEXTES_ECHANGES as T } from "./textes-echanges";
 
 export type GenreEchange = "declarations" | "informations";
@@ -96,7 +96,7 @@ export async function lireEchanges(apporteurId: string): Promise<Echange[]> {
       titre: T.declaration,
       entreprise: d.denomination,
       // Sans les jours restants : une date, jamais un décompte.
-      detail: texteEtatAvecReste(d.etat, d.jusquAu, null, dateEchange),
+      detail: texteEtatAvecResteV10(d.etat, d.jusquAu, null, dateEchange),
     })),
     ...informations,
   ].sort((a, b) => b.le.getTime() - a.le.getTime());

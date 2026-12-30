@@ -1,5 +1,6 @@
 // Historique des connexions : chaque page de l'espace d'un apporteur ouverte avec un lien est
-// notée (plan 2026-12-04, lot 9). Pour l'apporteur, ce layout ne rend QUE `children` (aucun HTML) ;
+// notée (plan 2026-12-04, lot 9). Pour l'apporteur, ce layout n'ajoute aucun HTML à `children` (seul JS :
+// la question avant déconnexion, `GardeDeconnexion`) ;
 // sous `voir-en-tant-que`, il ajoute le bandeau de l'emprunt (seul JS : `GardeConsultation`).
 //
 // ⛔ Garde-fous (verrouillés par `layout-journal.spec.tsx`) :
@@ -22,6 +23,8 @@ import {
   noterAvecEntetes,
 } from "@/features/apporteurs-reseau/journal-connexions-requete";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
+
+import { GardeDeconnexion } from "./_communs/GardeDeconnexion";
 
 export default async function JournalConnexionsLayout({
   children,
@@ -58,7 +61,12 @@ export default async function JournalConnexionsLayout({
   } catch {
     /* le journal ne doit jamais empêcher l'espace de s'afficher */
   }
-  return <>{children}</>;
+  return (
+    <>
+      <GardeDeconnexion />
+      {children}
+    </>
+  );
 }
 
 /**

@@ -56,7 +56,6 @@
 .p27 .car-hero .p27-h--1 {
   grid-area: h1;
   margin: var(--s-2) 0 0;
-  font-size: clamp(2.125rem, 1.2rem + 4.2vw, 4.5rem);
   max-width: 16ch;
 }
 .p27 .car-gros {
@@ -351,6 +350,10 @@
 .p27 .car-offres-tete .p27-h {
   margin: 0;
 }
+/* À 320 px la recherche (champ + bouton) élargissait la page de 3 px. */
+.p27 .car-offres-tete > * {
+  min-width: 0;
+}
 .p27 .car-rech {
   display: flex;
   gap: var(--s-1);
@@ -514,6 +517,7 @@
 }
 .p27 .car-cartes {
   display: grid;
+  grid-auto-rows: 1fr;
   gap: var(--s-2);
   margin: 0;
   padding: 0;
@@ -955,4 +959,24 @@
   .p27 .car-suivre {
     transform: rotate(2deg);
   }
+}
+
+/* REFONTE-416 : répartition sous le nombre de métiers, étiquette des cartes en vivier. */
+.p27 .car-repart {
+  flex-basis: 100%;
+  margin-top: 0.4rem;
+  font-size: 1rem;
+  line-height: 1.35;
+  font-weight: 700;
+  color: var(--color-fg-soft);
+}
+.p27 .car-vivier {
+  align-self: flex-start;
+  margin-top: 0.4rem;
+  padding: 0.05rem 0.6rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--color-fg-muted);
 }

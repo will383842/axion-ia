@@ -389,8 +389,11 @@ export function ParrainEtNote({
   parrainsPossibles,
   note,
   peutModifier = true,
+  contratSigne = false,
 }: {
   apporteurId: string;
+  /** Le contrat est signé : rattacher un parrain demande de confirmer l'antériorité. */
+  contratSigne?: boolean;
   parrainId: string | null;
   parrainsPossibles: { id: string; nom: string }[];
   note: string | null;
@@ -398,6 +401,7 @@ export function ParrainEtNote({
   peutModifier?: boolean;
 }) {
   const [parrain, setParrain] = useState(parrainId ?? "");
+  const [avantSignature, setAvantSignature] = useState(false);
   const [texte, setTexte] = useState(note ?? "");
   // N5 : la note sur laquelle on a écrit. Elle n'avance qu'après un enregistrement réussi.
   const [noteLue, setNoteLue] = useState(note);
@@ -420,7 +424,11 @@ export function ParrainEtNote({
           <select
             className="admin-select"
             value={parrain}
-            onChange={(e) => setParrain(e.target.value)}
+            onChange={(e) => {
+              setParrain(e.target.value);
+              // L'attestation vaut pour UN nom : elle ne suit pas vers un autre.
+              setAvantSignature(false);
+            }}
             disabled={enCours}
           >
             <option value="">Aucun</option>
@@ -438,7 +446,11 @@ export function ParrainEtNote({
               demarrer(async () =>
                 setRetour(
                   await appelSur(() =>
-                    rattacherParrainAction({ apporteurId, parrainId: parrain || null }),
+                    rattacherParrainAction({
+                      apporteurId,
+                      parrainId: parrain || null,
+                      ...(avantSignature ? { presenteAvantSignature: true } : {}),
+                    }),
                   ),
                 ),
               )
@@ -448,6 +460,16 @@ export function ParrainEtNote({
           </button>
         </div>
       </label>
+      {contratSigne && parrain && parrain !== (parrainId ?? "") ? (
+        <label className="flex items-center gap-[var(--space-admin-2)] text-[length:var(--text-admin-sm)]">
+          <input
+            type="checkbox"
+            checked={avantSignature}
+            onChange={(e) => setAvantSignature(e.target.checked)}
+          />
+          Il l&apos;avait présentée avant sa signature
+        </label>
+      ) : null}
       <label className="flex flex-col gap-[var(--space-admin-1)]">
         <span className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
           Note interne

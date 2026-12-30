@@ -208,8 +208,8 @@ describe("liste des règlements à accepter", () => {
 describe("accord reçu par e-mail, saisi en console", () => {
   it("une ligne « courriel_archive » avec qui l'a saisie ; la prime n'est plus bloquée", async () => {
     expect(await acceptationSuffisante(h.challenge as never, A)).toBe(false);
-    expect(await recu()).toEqual({ ok: true });
-    expect(await recu()).toEqual({ ok: true });
+    expect(await recu()).toEqual({ ok: true, ajoute: true });
+    expect(await recu()).toEqual({ ok: true, ajoute: false });
     expect(h.lignes).toHaveLength(1);
     expect(h.lignes[0]).toMatchObject({
       apporteurId: A,
@@ -224,7 +224,7 @@ describe("accord reçu par e-mail, saisi en console", () => {
 
   it("déjà saisi en même temps : l'unicité en base suffit ; une autre panne remonte", async () => {
     h.erreurEcriture = { code: "P2002" };
-    expect(await recu()).toEqual({ ok: true });
+    expect(await recu()).toEqual({ ok: true, ajoute: false });
     h.erreurEcriture = { code: "P1001" };
     await expect(recu()).rejects.toMatchObject({ code: "P1001" });
   });

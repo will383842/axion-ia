@@ -1,7 +1,6 @@
 import Link from "next/link";
+import { BandeauNuit } from "@/components/pages-2027/socle/BandeauNuit";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
-import { Section } from "@/components/pages-2027/socle/Section";
-import { Titre } from "@/components/pages-2027/socle/Titre";
 import type { TexteAccent } from "@/components/pages-2027/socle/texte";
 
 /**
@@ -19,15 +18,11 @@ export function FinalRessources2027({
   depuis: string;
 }) {
   return (
-    <Section fond="mocha" id="appel-final" etiquette="t-final">
-      <Titre niveau={2} texte={titre} id="t-final" large />
-      {appui ? <p className="rs-appui">{appui}</p> : null}
-      <div className="gr-act">
-        <BoutonAppel depuis={depuis} micro />
-        <Link className="gr-lien" href="/fr/contact" prefetch={false}>
-          Une question ? Nous écrire
-        </Link>
-      </div>
-    </Section>
+    <BandeauNuit titre={titre} appui={appui}>
+      <BoutonAppel depuis={depuis} micro />
+      <Link href="/fr/contact" prefetch={false}>
+        Une question ? Nous écrire
+      </Link>
+    </BandeauNuit>
   );
 }

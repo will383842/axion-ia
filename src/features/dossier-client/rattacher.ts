@@ -360,6 +360,9 @@ export interface EntreeValiderRattachement {
  * (`deplacerRencontre`), elle ne se re-valide pas.
  */
 export async function validerRattachement(tx: Tx, e: EntreeValiderRattachement): Promise<void> {
+  // AVANT toute lecture, comme « Défaire » : un autre geste sur ce rendez-vous
+  // se termine d'abord, puis on lit où il est.
+  await tx.$queryRaw`SELECT id FROM rencontres WHERE id = ${e.rencontreId}::uuid FOR UPDATE`;
   const r = await tx.rencontre.findUnique({
     where: { id: e.rencontreId },
     select: {

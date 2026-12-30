@@ -17,7 +17,11 @@ import {
 import { LIBELLE_CONTENEUR } from "@/features/apporteurs-reseau/console/interrupteurs-registre";
 import { challengesConsoleActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-console";
 import { challengesPaliersActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-paliers";
+import { challengesPrimesActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-primes";
 import { gardePage } from "@/server/auth/garde-page";
+import { consoleDessinActif } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-dessin";
+
+import { VueEtat } from "./VueEtat";
 
 export const dynamic = "force-dynamic";
 
@@ -37,10 +41,17 @@ export default async function EtatChallengesPage({ params }: PageProps) {
   const { adminPrefix } = await params;
   const acces = await gardePage("apporteurs_consultation", `/fr/${adminPrefix}/login`);
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
-  if (!challengesPaliersActifs()) notFound();
+  // Les primes peuvent être allumées sans les niveaux : la panne du constat doit rester visible.
+  if (!challengesPaliersActifs() && !challengesPrimesActifs()) notFound();
   if (!challengesConsoleActifs()) return <ChallengesEteints />;
   const etat = await lireEtatProgramme();
   const manques = etat.conditions.filter((c) => c.etat !== "ok");
+
+  if (consoleDessinActif()) {
+    return (
+      <VueEtat base={`/fr/${adminPrefix}/apporteurs/challenges`} etat={etat} libelles={ETATS} />
+    );
+  }
 
   return (
     <div className="flex flex-col gap-[var(--space-admin-5)]">

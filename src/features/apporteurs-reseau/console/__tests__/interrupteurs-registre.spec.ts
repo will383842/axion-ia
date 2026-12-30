@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 
 import { CLES_EQUIPE, LIBELLES_INTERRUPTEURS } from "@/server/equipe/interrupteurs";
-import { lireVariables } from "../interrupteurs-lecture";
+import { lireAutresReglages, lireVariables } from "../interrupteurs-lecture";
 import { RISQUES_EQUIPE, VARIABLES_APPORTEUR } from "../interrupteurs-registre";
 
 describe("registre des interrupteurs", () => {
@@ -53,5 +53,24 @@ describe("registre des interrupteurs", () => {
     expect(risque("APPORTEUR_CHALLENGES_PRIMES_ENABLED")).toBe("argent");
     expect(risque("APPORTEUR_CHANGEMENT_IBAN_ENABLED")).toBe("argent");
     expect(risque("APPORTEUR_CHALLENGES_ANNONCE_ENABLED")).toBe("envois");
+  });
+});
+
+describe("réglages montrés sans valeur", () => {
+  it("« posé » ou « absent », et « true » exact pour un interrupteur", () => {
+    const l = lireAutresReglages({
+      APPORTEUR_VERIFIER_PLAFOND: "15",
+      CRM_SYNC_ENABLED: "1",
+    });
+    expect(l.find((r) => r.nom === "APPORTEUR_VERIFIER_PLAFOND")?.pose).toBe(true);
+    expect(l.find((r) => r.nom === "CRM_SYNC_ENABLED")?.pose).toBe(false);
+    expect(JSON.stringify(l)).not.toContain("15");
+  });
+
+  it("les réglages lus aussi par le worker le disent", () => {
+    for (const nom of ["CARNET_ENABLED", "CARTE_VISITE_ENABLED", "COMPLETER_ENABLED"]) {
+      const v = VARIABLES_APPORTEUR.find((x) => x.nom === `APPORTEUR_${nom}`);
+      expect(v?.conteneur).toBe("site-et-worker");
+    }
   });
 });

@@ -71,7 +71,7 @@ export function SelecteurInterrupteur<E extends string>({
     <div className="flex flex-col items-end gap-[var(--space-admin-2)]">
       <div className="flex items-center gap-[var(--space-admin-2)]">
         <select
-          className="admin-input"
+          className="admin-input admin-input-w-md"
           aria-label={`État de l'interrupteur « ${libelle} »`}
           value={choix}
           disabled={inactif || aConfirmer}

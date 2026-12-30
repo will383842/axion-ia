@@ -10,6 +10,7 @@ import { Prisma } from "../../../prisma/generated/client";
 
 import { prisma } from "@/lib/prisma";
 
+import { reglementDitCumul } from "./challenge-encart";
 import {
   NIVEAUX_CHALLENGE,
   niveauDe,
@@ -464,6 +465,7 @@ async function ecrireBrouillon(
           seuil: premier.seuil,
           primeHtCents: premier.montantHtCents,
           reglement: v.reglement,
+          cumulMention: reglementDitCumul(v.reglement),
           statut: "brouillon",
           creePar: auteur,
           niveau: v.niveau,

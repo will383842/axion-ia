@@ -693,7 +693,7 @@ export const SECTEURS_2027: readonly Secteur2027[] = [
     faq: [
       {
         q: "L’IA trie-t-elle les candidatures ?",
-        r: "Non, l’IA ne trie jamais les candidatures : elle n’en lit, n’en classe et n’en écarte aucune : ce choix reste celui du recruteur, du début à la fin. Elle prépare ce qui entoure le recrutement : annonces, comptes rendus d’entretien, réponses aux candidats. La Journée IA fixe avec vous ce qui ne doit jamais être confié à un outil.",
+        r: "Non, l’IA ne trie jamais les candidatures : elle n’en classe, n’en note et n’en écarte aucune. Ce choix reste celui du recruteur, du début à la fin. Elle prépare ce qui entoure le recrutement : annonces, comptes rendus d’entretien, réponses aux candidats. La Journée IA fixe avec vous ce qui ne doit jamais être confié à un outil.",
       },
       {
         q: "L’IA peut-elle écrire mes annonces ?",

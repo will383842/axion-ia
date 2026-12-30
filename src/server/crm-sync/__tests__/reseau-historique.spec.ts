@@ -65,6 +65,15 @@ const h = vi.hoisted(() => {
       presentationEtablissement: table("etablissements"),
       apporteurAffectationForcee: table("forcees"),
       declarationEnAttente: table("attentes"),
+      apporteurReseau: {
+        // Contresigné avant toute émission : la fiche est « connue active » (ADR 0051 § m).
+        findMany: vi.fn(async (a: { where: { id: { in: string[] } } }) =>
+          a.where.id.in.map((id) => ({
+            id,
+            signeParSocieteAt: new Date("2026-01-01T00:00:00.000Z"),
+          })),
+        ),
+      },
       crmReseauSynchro: table("photos"),
       crmReseauDementi: table("dementis"),
       propositionRendezVousPresentation: { findMany: vi.fn(async () => []) },
@@ -161,6 +170,13 @@ describe("etatsDe", () => {
       { etape: "declaree", etat: "declaree", le: RECUE, siret: "10000000000017" },
       { etape: "reservee", etat: "reservee", le: RECUE, siret: "10000000000017" },
     ]);
+  });
+
+  it("fiche accusée AVANT la contresignature : le CRM la croit « en attente », rien", async () => {
+    presentation();
+    h.etat.photos[0]!["emisLe"] = new Date("2025-12-31T00:00:00.000Z");
+    await balayerHistoriqueReseau(MAINTENANT);
+    expect(h.etat.outbox).toEqual([]);
   });
 
   it.each(["reservee", "terminee"])(
@@ -379,7 +395,7 @@ beforeEach(() => {
     forcees: [],
     dementis: [],
     attentes: [],
-    photos: [{ apporteurId: APPORTEUR, acquitteLe: RECUE, refuseLe: null }],
+    photos: [{ apporteurId: APPORTEUR, emisLe: RECUE, acquitteLe: RECUE, refuseLe: null }],
     outbox: [],
     ecartes: new Set(),
     essais: new Set(),

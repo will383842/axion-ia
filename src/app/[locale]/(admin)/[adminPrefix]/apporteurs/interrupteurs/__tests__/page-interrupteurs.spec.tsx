@@ -101,11 +101,7 @@ describe("Interrupteurs du réseau (console)", () => {
       expect(html).not.toContain(cle);
     }
     expect([...VARIABLES_NON_BRANCHEES].sort()).toEqual(
-      [
-        "APPORTEUR_ESPACE_DEMARRAGE_ENABLED",
-        "APPORTEUR_RETOURS_ENABLED",
-        "APPORTEURS_PURGE_RGPD",
-      ].sort(),
+      ["APPORTEUR_ESPACE_DEMARRAGE_ENABLED", "APPORTEURS_PURGE_RGPD"].sort(),
     );
     for (const nom of VARIABLES_NON_BRANCHEES) {
       const ligne = html.split(`data-nom="${nom}"`)[1]?.split("<li")[0] ?? "";

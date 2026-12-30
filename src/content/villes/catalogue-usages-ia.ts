@@ -390,8 +390,8 @@ export const CATALOGUE_USAGES_IA: ReadonlyArray<UsageIA> = [
     fonction: "RH",
     cibles: "PME",
     secteurs: "tous",
-    titre: "Les candidatures reçues sont classées et résumées.",
-    avantApres: "Aujourd'hui les profils se lisent un par un, demain une synthèse les ordonne.",
+    titre: "Les candidatures reçues sont résumées et mises en forme.",
+    avantApres: "Aujourd'hui les profils se lisent un par un, demain une synthèse aide à les lire.",
   },
   {
     id: "rh-integration",

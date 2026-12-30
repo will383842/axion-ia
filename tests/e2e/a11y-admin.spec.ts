@@ -560,7 +560,9 @@ test.describe("a11y console admin WCAG 2.2 AA @a11y-admin", () => {
         `navigation de la console absente sur ${path} — page probablement non rendue`,
       ).toBeVisible();
       // …et qu'on n'a pas été renvoyé au login malgré tout.
-      expect(new URL(page.url()).pathname, `Redirigé hors de ${path}`).not.toContain("/login");
+      // Avec attente : depuis #5568, `/login` renvoie une session valide vers le
+      // tableau de bord depuis la PAGE, donc un instant après la réponse.
+      await expect(page, `Redirigé hors de ${path}`).not.toHaveURL(/\/login/, { timeout: 15_000 });
 
       await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => {
         console.warn(`[a11y-admin] ${path} — networkidle non atteint en 15 s`);

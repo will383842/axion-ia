@@ -31,3 +31,27 @@ describe("repères de candidature", () => {
     expect(regle).not.toContain("overflow");
   });
 });
+
+describe("petits défauts des formulaires", () => {
+  it("tous les messages d'erreur du formulaire de contact sont à 16 px", () => {
+    const classes = [
+      ...lire("src/components/forms/UnifiedContactForm.tsx").matchAll(
+        /role="alert" className="(text-(?:error|accent-red)[^"]*)"/g,
+      ),
+    ].map((m) => m[1]);
+    expect(classes.length).toBeGreaterThanOrEqual(10);
+    for (const c of classes) expect(c).toContain("text-[16px]");
+  });
+
+  it.each([
+    ["candidature-spontanee", "csp"],
+    ["apporteur-dossier", "ado"],
+  ])("repères de %s : deux colonnes au téléphone", (feuille, portee) => {
+    const css = lire(`public/refonte/pages/${feuille}.css`);
+    expect(css).toMatch(
+      new RegExp(
+        `@media \\(max-width: 599px\\) \\{\\s*\\.p27 \\.${portee} \\.cfo-reperes \\{\\s*display: grid;\\s*grid-template-columns: repeat\\(2,`,
+      ),
+    );
+  });
+});

@@ -2,12 +2,14 @@
 // enregistrement d'une reprise. RENDU SERVEUR, aucun JavaScript client : des formulaires qui
 // appellent des actions serveur, la confirmation est une case à cocher obligatoire.
 
+import { BoutonEnvoi } from "@/components/admin/apporteurs/BoutonEnvoi";
 import { AdminCard } from "@/components/admin/ui";
 import {
   enregistrerRepriseAction,
   resilierApporteurAction,
 } from "@/features/apporteurs-reseau/actions-commissions";
 import { RenvoiNotificationResiliation } from "./RenvoiNotificationResiliation";
+import { APPROCHE_VIGILANCE_CENTS } from "@/lib/vigilance";
 import { euros } from "@/features/apporteurs-reseau/regles";
 import type { SoldeNegatif } from "@/features/apporteurs-reseau/solde-negatif";
 
@@ -28,11 +30,13 @@ export function CumulVigilance({ v }: { v: VigilanceFiche }) {
   const pct = Math.min(100, Math.round((v.cumulCents / v.seuilCents) * 100));
   return (
     <AdminCard as="section">
-      <h2 className="mb-[var(--space-admin-2)] font-semibold">
-        Commissions cumulées, jusqu&apos;à {euros(v.seuilCents)}
-      </h2>
+      <h2 className="mb-[var(--space-admin-2)] font-semibold">Commissions cumulées, TTC</h2>
       <p className="mb-[var(--space-admin-2)]">
         <strong>{euros(v.cumulCents)}</strong> sur {euros(v.seuilCents)} ({pct} %)
+      </p>
+      <p className="mb-[var(--space-admin-2)] text-[length:var(--text-admin-sm)]">
+        Pièces demandées à {euros(APPROCHE_VIGILANCE_CENTS)}, versement en attente à{" "}
+        {euros(v.seuilCents)}.
       </p>
       <progress
         value={v.cumulCents}
@@ -158,9 +162,7 @@ export function FinDeVie({
               Je confirme : l&apos;encaissement a été restitué au client.
             </label>
             <div>
-              <button type="submit" className="admin-button-secondary">
-                Enregistrer la reprise
-              </button>
+              <BoutonEnvoi className="admin-button-secondary">Enregistrer la reprise</BoutonEnvoi>
             </div>
           </form>
         </details>
@@ -240,9 +242,7 @@ export function FinDeVie({
               Je confirme la résiliation de ce contrat.
             </label>
             <div>
-              <button type="submit" className="admin-button-secondary">
-                Notifier la résiliation
-              </button>
+              <BoutonEnvoi className="admin-button-secondary">Notifier la résiliation</BoutonEnvoi>
             </div>
           </form>
         </details>

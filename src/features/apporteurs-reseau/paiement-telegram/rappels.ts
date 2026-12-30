@@ -9,12 +9,14 @@
 
 import { prenomEtInitialeDepuisNomComplet } from "@/server/notifications/personne";
 
+import { alerterVirementsGeles } from "../alerte-virement-gele";
 import { echeancePaiement, jourParis } from "../autofacture-donnees";
 import { lireVirementsAFaire } from "../facturation";
 import { versementMensuelActif } from "../interrupteur-versement-mensuel";
 import { signalerErreurReseau } from "../signaler";
 import { piecesAReglerAPart } from "../versement-alertes";
 import { lireVersementDuMois } from "../versement-du-mois";
+import { demandesQuiGelent } from "../virement-compte";
 import { annoncerAVirer, paiementTelegramActif, posterAvecBoutons } from "./annonce";
 import {
   libererRappel,
@@ -71,6 +73,19 @@ export async function passerRappelsPaiements(now: Date = new Date()): Promise<Bi
         piecesAReglerAPart(await lireVersementDuMois(now), now).map((x) => x.numero),
       );
       virements = virements.filter((v) => aPart.has(v.numero));
+    }
+    // Virement gelé (changement de compte en cours) : ni annonce ni rappel, une alerte à part.
+    const gels = await demandesQuiGelent(
+      virements.map((v) => v.apporteurId),
+      now,
+    );
+    if (gels.size > 0) {
+      await alerterVirementsGeles(
+        [...gels.keys()],
+        now,
+        virements.filter((v) => v.totalCents > 0 && !v.facturesNonCouvertes),
+      );
+      virements = virements.filter((v) => !gels.has(v.apporteurId));
     }
     for (const v of virements) {
       try {

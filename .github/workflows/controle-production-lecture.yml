@@ -1,6 +1,6 @@
 name: Contrôle de la production (lecture seule, manuel)
 
-# Douze lignes et une note dans le journal, aucune autre valeur :
+# Treize lignes et une note dans le journal, aucune autre valeur :
 #   · l'antivirus répond-il depuis le site, et depuis le worker (oui / non) ;
 #   · CANDIDATS_REPONSES_RECUES_ENABLED dans le worker (allumé / éteint) ;
 #   · Traefik : version majeure (« 3.x »), dossier dynamique surveillé (oui / non), noms des points d'entrée ;
@@ -9,7 +9,9 @@ name: Contrôle de la production (lecture seule, manuel)
 #     de la sauvegarde quotidienne ; les deux depuis le runner, avec les secrets R2 de la CI. On liste au plus un objet
 #     sans montrer son nom, et on n'écrit rien : la lecture ne prouve pas l'écriture ;
 #   · deux nombres lus dans la base, transaction en lecture seule : sessions de test interne, et inscriptions de test
-#     interne dont la session ne l'est pas.
+#     interne dont la session ne l'est pas ;
+#   · même transaction : la version suivante du contrat apporteur est-elle déjà signée ou proposée (aucune / au moins
+#     une, jamais un nombre).
 # « illisible » ou « inconnu » = contrôle impossible : les autres ont lieu, puis le run finit en rouge. Un « non », un
 # « éteint », un « refusé » ou un « injoignable » laisse le run vert : lire les lignes.
 # Rien n'est écrit sur le serveur : le script y est lu sur l'entrée standard, jamais copié.

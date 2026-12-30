@@ -7,11 +7,13 @@ import type { ReactNode } from "react";
 
 import { hrefAppel } from "../liens";
 import type { EntreeRegistre } from "../types";
+import { Ambiance } from "./Ambiance";
 import { Appel, LIBELLE_BOUTON, Relance } from "./Appel";
 import type { Contexte } from "./Bloc";
 import { Challenges } from "./Challenges";
 import { Liens } from "./Liens";
 import { Mention } from "./Mention";
+import { Infographie } from "./Infographie";
 import { PremierClient } from "./PremierClient";
 import { Questions } from "./Questions";
 import { Vitrine } from "./Vitrine";
@@ -57,12 +59,15 @@ export function Trame({
         {avant}
         {sections[0]}
         <Vitrine page={page} depuis={depuis} />
-        {sections.slice(1, 3)}
+        {sections.slice(1, 2)}
+        <Ambiance page={page} />
+        {sections.slice(2, 3)}
         <Challenges page={page} depuis={depuis} />
         {sections.slice(3, 5)}
         {sommaire ? null : premier}
         {sections.slice(5)}
         {sections.length >= SECTIONS_AVANT_RELANCE ? <Relance depuis={depuis} /> : null}
+        <Infographie slug={page.slug} />
         <Questions intertitre={page.questionsIntertitre ?? ""} questions={page.questions} />
         {sommaire ? premier : null}
         <Liens liens={page.liens} ouvertes={ctx.ouvertes} cas={ctx.cas} />
