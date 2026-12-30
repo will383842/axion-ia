@@ -247,7 +247,7 @@ export const FICHE_PARIS: FicheLocale = {
   faqLocale: [
     {
       q: "Pourquoi Paris compte-t-elle autant d’établissements ?",
-      a: "Parce que la capitale concentre 164 575 établissements employeurs privés, d’après l’Urssaf au 31 décembre 2025, pour 1 607 723 salariés. C’est un tissu d’une densité rare. Les services aux entreprises y dominent, avec 54 135 établissements. Votre structure y côtoie donc des voisins de toutes tailles ; la Journée IA part de vos dossiers à vous, pas d’une moyenne parisienne.",
+      a: "Parce que la capitale concentre 164 575 établissements employeurs privés, d’après l’Urssaf au 31 décembre 2025, pour 1 607 723 salariés. Les services aux entreprises y dominent, avec 54 135 établissements. Votre structure y côtoie donc des voisins de toutes tailles ; la Journée IA part de vos dossiers à vous, pas d’une moyenne parisienne.",
     },
     {
       q: "La Journée IA se tient-elle seulement dans Paris intra-muros ?",
