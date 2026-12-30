@@ -5,6 +5,7 @@
 
 export const CLE_MOTIF = "motifResolution";
 
+export const MOTIF_A_LA_MAIN = "Fermée à la main.";
 export const MOTIF_CONDITION_DISPARUE =
   "Fermée automatiquement : la condition qui la déclenchait a disparu.";
 export const MOTIF_REGROUPEE =

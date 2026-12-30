@@ -1,6 +1,5 @@
 /**
- * Ce que le plan du site et `llms.txt` ajouteront (diff à proposer à leur session, plan 13, B.9). Listes VIDES tant
- * que tout est fermé.
+ * Ce que le plan du site, `llms.txt` et `llms-full.txt` ajoutent. Listes VIDES tant que tout est fermé.
  */
 import { SITE_URL } from "@/lib/site-url";
 
@@ -21,10 +20,18 @@ export async function entreesPlan(etat: EtatPublication = etatReel()) {
   });
 }
 
-export async function lignesLlms(etat: EtatPublication = etatReel()): Promise<string[]> {
+/** Les fichiers pour les IA ne portent aucun montant hors Journée IA (garde R7) : la page, elle, montre le calcul. */
+const REPONSE_SANS_MONTANT =
+  "À titre indicatif, selon le contrat : la commission et le calcul complet sont sur la page.";
+
+export async function lignesLlms(
+  etat: EtatPublication = etatReel(),
+  siteUrl: string = SITE_URL,
+): Promise<string[]> {
   const c = chiffresPages(etat.montants);
   return (await pagesOuvertes(etat)).map(({ page }) => {
     const p = developper(page, c);
-    return `- [${p.titre}](${SITE_URL}${cheminPage(p.slug)}) : ${p.reponse}`;
+    const reponse = page.reponse.includes("{{") ? REPONSE_SANS_MONTANT : p.reponse;
+    return `- [${p.titre}](${siteUrl}${cheminPage(p.slug)}): ${reponse}`;
   });
 }

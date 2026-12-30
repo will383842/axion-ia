@@ -2,7 +2,7 @@
 // Les CV ne sont JAMAIS servis en statique : téléchargement via route admin
 // authentifiée uniquement (cf. L4). Helper DÉDIÉ : ne PAS réutiliser
 // getStorageBasePath() de l'image-bank (pointe /var/data/image-bank + couplé Sharp).
-import { mkdir, writeFile, readFile, unlink } from "node:fs/promises";
+import { mkdir, writeFile, readFile, stat, unlink } from "node:fs/promises";
 import { join, extname } from "node:path";
 import { randomUUID } from "node:crypto";
 import {
@@ -199,6 +199,25 @@ async function borner(
 
   if (verdict.issue === "sain") return "ok";
   return verdict.issue === "infecte" ? "infecte" : "muet";
+}
+
+/** Vrai seulement si le disque dit que le fichier n'existe pas (pas pour une autre panne). */
+export async function fichierAbsent(storagePath: string | null | undefined): Promise<boolean> {
+  if (!storagePath) return false;
+  try {
+    await stat(storagePath);
+    return false;
+  } catch (err) {
+    return (err as NodeJS.ErrnoException).code === "ENOENT";
+  }
+}
+
+/**
+ * Vrai si tout le dossier des fichiers manque (volume non monté) : un fichier « absent » ne dit alors rien,
+ * et il ne faut rien redemander au candidat.
+ */
+export async function stockageInaccessible(): Promise<boolean> {
+  return fichierAbsent(getCvStorageBasePath());
 }
 
 /** Supprime un CV du disque (droit à l'effacement RGPD). Best-effort, idempotent. */

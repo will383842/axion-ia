@@ -110,6 +110,19 @@ function additionner(a: NombresParRaison, b: NombresParRaison): NombresParRaison
   return somme;
 }
 
+/** Retire les nombres d'un dossier, avant de le relire depuis le début : sinon ils seraient comptés deux fois. */
+export function oublierExclusions(cr: CompteRendu, dossier: Dossier): CompteRendu {
+  return {
+    ...cr,
+    exclusions: Object.fromEntries(
+      Object.entries(cr.exclusions).map(([jour, { [dossier]: _oublie, ...reste }]) => [
+        jour,
+        reste,
+      ]),
+    ),
+  };
+}
+
 /** Ajoute les exclusions d'un passage, rangées au jour de RÉCEPTION ; oublie les jours de plus de 30 jours. */
 export function ajouterExclusions(
   cr: CompteRendu,

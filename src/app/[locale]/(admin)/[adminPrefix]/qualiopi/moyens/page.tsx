@@ -160,7 +160,9 @@ export default async function QualiopiMoyensPage({ params }: PageProps) {
                         <td className={cellCls}>
                           {m.dateVerification != null ? (
                             <span className="text-[length:var(--text-admin-xs)] text-[color:var(--color-admin-success)]">
-                              {m.dateVerification.toLocaleDateString("fr-FR")}
+                              {m.dateVerification.toLocaleDateString("fr-FR", {
+                                timeZone: "Europe/Paris",
+                              })}
                             </span>
                           ) : (
                             <span className="text-[length:var(--text-admin-xs)] text-[color:var(--color-admin-warning)]">

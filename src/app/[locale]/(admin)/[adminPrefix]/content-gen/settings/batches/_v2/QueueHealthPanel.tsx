@@ -15,6 +15,7 @@ interface Props {
 function formatDate(iso: string): string {
   try {
     return new Date(iso).toLocaleString("fr-FR", {
+      timeZone: "Europe/Paris",
       day: "2-digit",
       month: "2-digit",
       year: "numeric",

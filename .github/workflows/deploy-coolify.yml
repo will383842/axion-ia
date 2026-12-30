@@ -538,10 +538,12 @@ jobs:
             # affirmé.
             OF_PUBLIC_DISCLOSURE_ENABLED=${{ vars.OF_PUBLIC_DISCLOSURE_ENABLED || 'false' }}
             QUALIOPI_CERTIFICATION_OBTENUE=${{ vars.QUALIOPI_CERTIFICATION_OBTENUE || 'false' }}
-          # Secret BuildKit (jamais baké dans l'image GHCR publique) — clé de
-          # chiffrement des Server Actions. Si le secret GH `NEXT_SERVER_ACTIONS_
+          # Secrets BuildKit (ni ARG ni ENV). Clé des Server Actions : Next la
+          # recopie dans `.next`, le Dockerfile l'en retire dans le même `RUN`
+          # (`scripts/ci/retirer-cle-actions.mjs`) ; le serveur la lit alors dans sa
+          # variable d'environnement. Si le secret GH `NEXT_SERVER_ACTIONS_
           # ENCRYPTION_KEY` est absent → chaîne vide → build INERTE (Next génère
-          # une clé par build = comportement actuel). Voir Dockerfile RUN build.
+          # une clé par build, gardée dans l'image). Voir Dockerfile RUN build.
           secrets: |
             server_actions_key=${{ secrets.NEXT_SERVER_ACTIONS_ENCRYPTION_KEY }}
             sentry_auth_token=${{ secrets.SENTRY_AUTH_TOKEN }}

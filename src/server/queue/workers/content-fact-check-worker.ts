@@ -384,7 +384,10 @@ async function processJob(job: Job<FactCheckJobPayload>): Promise<void> {
       // Correction auto impossible (échec LLM / résultat incohérent) : article
       // gardé EN LIGNE + indexé, signalé pour revue manuelle (PAS de désindexation).
       await prisma.contentGenJob
-        .update({ where: { id: contentGenJobId }, data: { status: "quarantined_factcheck" } })
+        .update({
+          where: { id: contentGenJobId },
+          data: { status: "quarantined_factcheck", completedAt: new Date() },
+        })
         .catch(() => undefined);
       console.warn(
         `[fact-check] article=${articleId} score=${score} < ${cfg.refuteScore} → correction auto impossible, reste EN LIGNE, revue manuelle signalée (PAS de désindexation)`,

@@ -115,6 +115,7 @@ export function TrainerDevelopmentPanel({
                 <p className="text-[length:var(--text-admin-sm)] font-medium text-[color:var(--color-admin-fg)]">
                   {TYPE_LABELS[a.type]} —{" "}
                   {new Date(a.dateAction).toLocaleDateString("fr-FR", {
+                    timeZone: "Europe/Paris",
                     day: "2-digit",
                     month: "long",
                     year: "numeric",

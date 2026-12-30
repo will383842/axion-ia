@@ -48,6 +48,7 @@ vi.mock("@/server/espace-client/lecture/compte", () => ({ lireMonCompte: d.compt
 
 vi.mock("@/server/espace-client/lecture/personnes", () => ({ lirePersonnes: d.personnes }));
 
+import { Entrer2027 } from "../_v2027/Ecrans";
 import { plage } from "../_v2027/Espace";
 import ASavoir from "../a-savoir/page";
 import Compte from "../compte/page";
@@ -848,5 +849,31 @@ describe("« À savoir »", () => {
     expect(texte(h)).toContain(
       "Conditions générales La version de votre commande est celle que vous avez acceptée.",
     );
+  });
+});
+
+describe("personne dont le nom n'est pas renseigné", () => {
+  beforeEach(() => {
+    mesPrestations([]);
+    mesPieces([]);
+    d.session.mockResolvedValue({ ...membre(), personne: "" });
+  });
+
+  it("accueil : « Bonjour » seul, et le bouton pour quitter reste là", async () => {
+    const h = await html(Accueil as Page);
+    expect(h).toMatch(/<h1>Bonjour<\/h1>/);
+    expect(texte(h)).toContain("Nom non renseigné");
+    expect(h).toContain("Quitter l’espace");
+    expect(texte(h)).not.toContain("Nom à compléter");
+  });
+
+  it("entrée : la phrase se lit sans nom", () => {
+    const t = texte(
+      renderToStaticMarkup(
+        <Entrer2027 personne="" entreprise="Entreprise Exemple" formulaire={(b) => b} />,
+      ),
+    );
+    expect(t).toContain("Vous entrez dans l’espace client de Entreprise Exemple");
+    expect(t).not.toContain("en tant que");
   });
 });

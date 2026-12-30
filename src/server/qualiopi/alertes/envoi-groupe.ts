@@ -60,7 +60,12 @@ function jourDe(d: Date): string {
 }
 
 function fmtDate(d: Date): string {
-  return d.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric" });
+  return d.toLocaleDateString("fr-FR", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    timeZone: "Europe/Paris",
+  });
 }
 
 export async function notifierAlertesGroupees(

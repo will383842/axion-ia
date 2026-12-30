@@ -52,6 +52,7 @@ interface PageProps {
 function formatDateHeure(d: Date | string): string {
   const date = typeof d === "string" ? new Date(d) : d;
   return date.toLocaleString("fr-FR", {
+    timeZone: "Europe/Paris",
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
@@ -513,8 +514,10 @@ export default async function QualiopiIndicateursPage({ params, searchParams }: 
               <div className="flex flex-wrap items-center justify-between gap-[var(--space-admin-3)]">
                 <span className="text-[length:var(--text-admin-xs)] text-[color:var(--color-admin-fg-muted)]">
                   {v.formationTitre} · session {v.sessionNumero}
-                  {v.date ? ` · ${v.date.toLocaleDateString("fr-FR")}` : ""} · question «{" "}
-                  {v.questionCle} »
+                  {v.date
+                    ? ` · ${v.date.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}`
+                    : ""}{" "}
+                  · question « {v.questionCle} »
                 </span>
                 <ReporterEnRevueButton
                   texte={v.texte}

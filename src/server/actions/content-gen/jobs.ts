@@ -474,6 +474,23 @@ export async function getFailedJobsCount(): Promise<number> {
   return prisma.contentGenJob.count({ where: filtreEchecsRecents() });
 }
 
+/**
+ * Date du dernier échec parmi ceux que compte `getFailedJobsCount` (notification
+ * de la cloche). `completedAt` date l'échec ; les anciennes lignes qui ne l'ont
+ * pas retombent sur la prise ou la création. Jamais `updatedAt`.
+ */
+export async function getDateDernierEchec(): Promise<Date | null> {
+  await requireAdmin();
+  const { _max } = await prisma.contentGenJob.aggregate({
+    where: filtreEchecsRecents(),
+    _max: { completedAt: true, startedAt: true, createdAt: true },
+  });
+  const dates = [_max.completedAt, _max.startedAt, _max.createdAt]
+    .filter((d): d is Date => d !== null)
+    .map((d) => d.getTime());
+  return dates.length ? new Date(Math.max(...dates)) : null;
+}
+
 /** Résultat d'un geste « en lot » : le nombre traité, ou un refus lisible (jamais une erreur levée). */
 export type ResultatLot =
   | { readonly ok: true; readonly count: number; readonly message: string }

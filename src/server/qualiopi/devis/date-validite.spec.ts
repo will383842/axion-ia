@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { finDeJourneeParis, lireJourIso, minuitParisUtc } from "./date-validite";
+import { devisSignableParFormules } from "./choix-signature";
+import {
+  dateValiditeParDefaut,
+  devisDansSaValidite,
+  finDeJourneeParis,
+  limiteValiditeDevis,
+  lireJourIso,
+  minuitParisUtc,
+  seuilExpirationDevis,
+} from "./date-validite";
 
 describe("date-validite", () => {
   it("fin de journée Paris : été (UTC+2) et hiver (UTC+1)", () => {
@@ -25,5 +34,57 @@ describe("date-validite", () => {
     expect(lireJourIso("2026-02-30")).toBeNull();
     expect(lireJourIso("2026-2-3")).toBeNull();
     expect(lireJourIso("2026-02-28")).toEqual({ y: 2026, mo: 2, d: 28 });
+  });
+});
+
+describe("validité d'un devis : jusqu'à la fin du jour imprimé, heure de Paris", () => {
+  // [dernier jour, 23 h 59 min 59 s à Paris, minuit à Paris le lendemain]
+  const BORNES = [
+    ["été", "2026-07-15T21:59:59.000Z", "2026-07-15T22:00:00.000Z"],
+    ["hiver", "2026-12-15T22:59:59.000Z", "2026-12-15T23:00:00.000Z"],
+    ["passage à l'heure d'été", "2026-03-29T21:59:59.000Z", "2026-03-29T22:00:00.000Z"],
+    ["retour à l'heure d'hiver", "2026-10-25T22:59:59.000Z", "2026-10-25T23:00:00.000Z"],
+  ] as const;
+
+  for (const [saison, dernier, minuit] of BORNES) {
+    // Date enregistrée à midi : la limite porte sur la fin de la journée, pas sur l'heure écrite.
+    const enregistree = new Date(`${dernier.slice(0, 10)}T10:00:00.000Z`);
+
+    it(`devis classique, ${saison} : accord à 23:59:59, refus à minuit pile`, () => {
+      expect(devisDansSaValidite(enregistree, new Date(dernier))).toBe(true);
+      expect(devisDansSaValidite(enregistree, new Date(minuit))).toBe(false);
+    });
+
+    it(`devis à formules, ${saison} : accord à 23:59:59, refus à minuit pile`, () => {
+      const devis = { dateValidite: enregistree };
+      expect(devisSignableParFormules(devis, new Date(dernier))).toBe(true);
+      expect(devisSignableParFormules(devis, new Date(minuit))).toBe(false);
+    });
+
+    it(`limite du lien et seuil d'expiration, ${saison}`, () => {
+      expect(limiteValiditeDevis(enregistree).toISOString()).toBe(minuit);
+      // Le dernier jour, rien n'est expiré ; le lendemain, tout devis de ce jour l'est.
+      expect(enregistree < seuilExpirationDevis(new Date(dernier))).toBe(false);
+      expect(new Date(dernier) < seuilExpirationDevis(new Date(minuit))).toBe(true);
+    });
+  }
+
+  it("date par défaut : 30 jours, enregistrée en fin de journée, jour imprimé (UTC) inchangé", () => {
+    // [instant de création, jour imprimé attendu, instant enregistré]
+    const cas = [
+      // 00 h 30 à Paris le 16 juillet : le serveur (UTC) est encore le 15.
+      ["2026-07-15T22:30:00Z", "2026-08-14", "2026-08-14T21:59:59.000Z"],
+      // 00 h 30 à Paris le 16 décembre.
+      ["2026-12-15T23:30:00Z", "2027-01-14", "2027-01-14T22:59:59.000Z"],
+      // Les 30 jours enjambent le passage à l'heure d'été, puis le retour à l'heure d'hiver.
+      ["2026-03-01T12:00:00Z", "2026-03-31", "2026-03-31T21:59:59.000Z"],
+      ["2026-09-30T23:30:00Z", "2026-10-30", "2026-10-30T22:59:59.000Z"],
+    ] as const;
+    for (const [creation, jour, attendu] of cas) {
+      const d = dateValiditeParDefaut(new Date(creation));
+      expect(d.toISOString()).toBe(attendu);
+      expect(d.toLocaleDateString("en-CA", { timeZone: "UTC" })).toBe(jour);
+      expect(d.toLocaleDateString("en-CA", { timeZone: "Europe/Paris" })).toBe(jour);
+    }
   });
 });

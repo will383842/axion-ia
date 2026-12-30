@@ -44,7 +44,7 @@ describe("public/ sans certification ni financement", () => {
     ).toBe(true);
   });
 
-  it("le PDF apporteur n'est plus servi, mais il est conservé hors ligne", () => {
+  it("le PDF apporteur n'est plus servi ni conservé dans le dépôt (retiré le 30/12/2026)", () => {
     expect(
       existsSync(path.join(PUBLIC, "imprimes", "devenir-apporteur-d-affaires-axion-ia.pdf")),
     ).toBe(false);
@@ -55,7 +55,7 @@ describe("public/ sans certification ni financement", () => {
           "docs/pdf-hors-ligne-certification/apporteur/devenir-apporteur-d-affaires-axion-ia.pdf",
         ),
       ),
-    ).toBe(true);
+    ).toBe(false);
   });
 
   it("les anciennes adresses redirigent au lieu de répondre 404", () => {

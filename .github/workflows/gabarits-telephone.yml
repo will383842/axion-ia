@@ -18,6 +18,8 @@ on:
       - "src/components/article-v2/**"
       - "src/styles/article-v2/**"
       - "src/app/*/blog/apercu-gabarit/**"
+      - "src/app/*/blog/_v2027/**"
+      - "public/refonte/pages/blog.css"
       - "src/server/**/blog/gabarits.ts"
       - "src/server/**/blog/transformations.ts"
       - "src/lib/blog/**"

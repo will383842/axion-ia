@@ -129,15 +129,11 @@ describe("DevisPdf — conditions particulières", () => {
       join(process.cwd(), "src/server/qualiopi/documents/templates/devis.tsx"),
       "utf8",
     );
-    const debut = source.indexOf("styles.cpTitre");
+    const debut = source.indexOf("Conditions particulières\n");
     expect(debut).toBeGreaterThan(0);
-    const fin = source.indexOf('titre="Conditions du devis"', debut);
+    const fin = source.indexOf("data.choixRetenu === undefined ?", debut);
     expect(fin).toBeGreaterThan(debut);
-    const bloc = source.slice(
-      source.lastIndexOf("styles.cpBox", debut),
-      source.lastIndexOf("<EncadreDoux", fin),
-    );
-    expect(bloc).not.toContain("EncadreDoux");
+    const bloc = source.slice(source.lastIndexOf("<View style={s.carte}>", debut), fin);
     expect(bloc).not.toContain("insecable");
     expect(bloc).not.toContain("wrap={false}");
     expect(bloc).toContain("minPresenceAhead");

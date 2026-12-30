@@ -315,6 +315,7 @@ export default async function SurchargePage({ params, searchParams }: PageProps)
           <p className="text-xs text-[color:var(--color-admin-fg-muted)]">
             Dernière modification le{" "}
             {new Date(existante.updatedAt).toLocaleString("fr-FR", {
+              timeZone: "Europe/Paris",
               day: "2-digit",
               month: "2-digit",
               year: "numeric",

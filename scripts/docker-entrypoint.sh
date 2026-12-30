@@ -24,6 +24,25 @@
 
 echo "[entrypoint] Axion-IA container starting…"
 
+# L'image peut ne pas porter la clé des Server Actions (champ vide, cf.
+# scripts/ci/retirer-cle-actions.mjs) : le serveur doit alors la fournir, sous la
+# forme de 32 octets en base64. Sinon, refus AVANT les migrations, pour que la
+# mise en ligne échoue sans rien changer. La valeur n'est jamais affichée.
+MANIFESTE_ACTIONS="./.next/server/server-reference-manifest.json"
+if grep -Eq '"encryptionKey"[[:space:]]*:[[:space:]]*""' "$MANIFESTE_ACTIONS" 2>/dev/null; then
+  if [ -z "${NEXT_SERVER_ACTIONS_ENCRYPTION_KEY:-}" ]; then
+    echo "[entrypoint] ERREUR : la variable NEXT_SERVER_ACTIONS_ENCRYPTION_KEY est absente ou vide."
+    echo "[entrypoint] Cette image ne contient pas la clé : poser la variable sur le serveur, puis relancer."
+    exit 1
+  fi
+  # 43 caractères base64 et le « = » final (facultatif) : 32 octets exactement.
+  if ! node -e 'process.exit(/^[A-Za-z0-9+\/]{43}=?$/.test(process.env.NEXT_SERVER_ACTIONS_ENCRYPTION_KEY) ? 0 : 1)'; then
+    echo "[entrypoint] ERREUR : la variable NEXT_SERVER_ACTIONS_ENCRYPTION_KEY est mal formée."
+    echo "[entrypoint] Attendu : 32 octets en base64, sans guillemets ni espaces. Poser une valeur correcte, puis relancer."
+    exit 1
+  fi
+fi
+
 # Audit deploy-unstuck 2026-05-18 — sélection binaire prisma fonctionnel.
 # Préférence : fresh CLI installé via npm au builder stage > local pnpm
 # (symlinks brisés) > npx en dernier recours.
