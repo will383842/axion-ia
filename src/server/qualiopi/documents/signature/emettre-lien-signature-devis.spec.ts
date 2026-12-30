@@ -4,6 +4,7 @@
  * attend (il partirait avec un lien mort), ni sans le verrou d'envoi du devis.
  */
 
+import { limiteValiditeDevis } from "@/server/qualiopi/devis/date-validite";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => {
@@ -201,7 +202,7 @@ describe("relance d'une pièce de devis — état du devis", () => {
   it("(h) le jeton est borné à la date de validité du devis", async () => {
     await relancer();
     expect(h.creerToken).toHaveBeenCalledWith(
-      expect.objectContaining({ borneMetier: DANS_LE_FUTUR }),
+      expect.objectContaining({ borneMetier: limiteValiditeDevis(DANS_LE_FUTUR) }),
     );
   });
 
