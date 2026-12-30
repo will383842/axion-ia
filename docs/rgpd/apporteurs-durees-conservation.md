@@ -27,7 +27,20 @@ quatre derniers caractères gardés comme preuve du compte payé).
 - **Aucune mise à l'écart automatique**, comme pour le reste du dossier (décision du 03/12/2026).
 - **À la demande de la personne** : l'export rend ses lignes ; l'effacement vide les deux numéros et date la ligne, sans la supprimer.
 - **CRM** : la liste « ne pas démarcher » reçoit le numéro et une date de fin, jamais l'apporteur ni le motif.
-- **Reste à coder avant fin 2031** : le retrait des deux numéros au bout de 5 ans. Rien ne le fait aujourd'hui, et la notice (`src/content/legal.ts`) annonce cette durée.
+- **Au bout de 5 ans** : le retrait des deux numéros est **proposé** dans « À traiter » (écran « Numéros vérifiés depuis plus de cinq ans »), jamais automatique. Un super administrateur décide, après deux confirmations ; la réponse et les dates restent. Éteint avec le réglage ci-dessous : il doit être allumé avant fin 2031.
+
+## Copie et effacement à la demande de la personne
+
+**Copie.** Chaque table reliée au dossier est rendue ou déclarée hors copie (`src/lib/rgpd-apporteur-tables.ts`) ; une table neuve oubliée fait échouer un essai. Une lecture en panne est nommée dans la copie.
+
+**Effacement.** Geste humain, depuis la fiche (« Fin de contrat »), super administrateur seul, éteint tant que `APPORTEUR_EFFACEMENT_CONSOLE_ENABLED` n'est pas allumé. L'écran montre d'abord ce qui sera effacé et gardé, demande deux confirmations, puis écrit la trace au journal.
+
+| Dossier                               | Effacé                                                                                                                                                                                                  | Gardé, et pourquoi                                                                                                                                                                                                                                                      |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Contrat contresigné, ou commission    | Téléphone, notes, messages, retours, liste, carnet, détails de connexion, adresses des changements d'e-mail, fichiers des pièces, numéros vérifiés, page publique                                       | Identité de facturation, SIREN, SIRET, TVA, compte, contrat, factures : dix ans (C. com. L.123-22)                                                                                                                                                                      |
+| Ni contrat contresigné, ni commission | Tout ce qui précède, et : nom, adresses, SIREN, SIRET, nom de l'entreprise, TVA (fiche et historique), code d'activité, statut juridique, déclarations, compte et anciens comptes, contrat et signature | Lignes datées sans identité. Demandes de changement de compte : empreinte et quatre derniers caractères du compte, empreinte de l'adresse de connexion, navigateur. La base interdit de les réécrire : ce sont les preuves de sécurité en cas de détournement de compte |
+
+Ce geste ne touche ni la candidature, ni les rendez-vous, ni les e-mails envoyés, ni la lettre d'information : voir « Conformité RGPD ».
 
 ## Garde-fous
 
