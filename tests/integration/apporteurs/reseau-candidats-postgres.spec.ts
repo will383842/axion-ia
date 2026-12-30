@@ -653,7 +653,8 @@ describe.skipIf(!jetable)("réseau apporteurs : prospects et rendez-vous sur Pos
     prisma.emailOpposition.create({
       data: {
         emailHash: hacher(email)!,
-        ...(effacement ? { effacementDemandeLe: new Date() } : {}),
+        // L'horloge de l'essai, pas l'heure réelle : sinon l'étape change entre deux passages.
+        ...(effacement ? { effacementDemandeLe: new Date(horloge) } : {}),
       },
     });
   /** Le CRM d'après la coupure : 409 si la fiche apporteur existe déjà. */

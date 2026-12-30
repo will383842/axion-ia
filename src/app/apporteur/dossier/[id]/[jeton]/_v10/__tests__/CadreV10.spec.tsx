@@ -445,3 +445,26 @@ describe("CadreV10 : la charte (lot DESIGN 1)", () => {
     expect(colonne).toContain("text-[var(--color-pep-jaune-clair)]");
   });
 });
+
+// Écran bas : le bas fixe du menu recouvrait « Mes commissions ». Les hauteurs elles-mêmes se mesurent au
+// navigateur ; cet essai tient la règle de hauteur, les cibles de 44 px et le texte de 18 px.
+describe("menu de gauche sur écran bas", () => {
+  const BAS = "[@media(max-height:800px)]:";
+
+  it("profil sur une ligne, lignes et déconnexion à 44 px, texte gardé à 18 px", () => {
+    const html = cadre("commissions");
+    const panneau = html.slice(html.indexOf("<aside"), html.indexOf("</aside>"));
+    expect(panneau).toContain(`${BAS}flex-row`);
+    const lignes = [...panneau.matchAll(/<a [^>]*class="(relative flex [^"]*)"/g)];
+    expect(lignes.length).toBeGreaterThanOrEqual(5);
+    for (const [, classe] of lignes) {
+      expect(classe).toContain(`${BAS}min-h-[44px]`);
+      expect(classe).toContain("text-[18px]");
+    }
+    expect(panneau).toMatch(/<summary class="[^"]*\[@media\(max-height:800px\)\]:min-h-\[44px\]/);
+  });
+
+  it("très bas : les titres de groupe restent lus, sans prendre de place", () => {
+    expect(cadre("accueil")).toContain("[@media(max-height:700px)]:sr-only");
+  });
+});

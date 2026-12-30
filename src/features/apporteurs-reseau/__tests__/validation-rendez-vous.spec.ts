@@ -309,6 +309,8 @@ describe("validerParRendezVous", () => {
     entreprise("p1", A1);
     const r = await validerParRendezVous(saisie("p1"), MAINTENANT);
     expect(r.ok).toBe(true);
+    // Audit d'argent n° 1 (2.8 et 2.9) : les 6 mois partent du rendez-vous.
+    expect(r.ok && r.message).toContain("à compter du rendez-vous ; l'apporteur");
     const p = bd.presentations[0]!;
     expect(p["statut"]).toBe("confirmee");
     expect(p["confirmeeAt"]).toEqual(TENU);
@@ -1529,7 +1531,11 @@ describe("présentation sans ligne : rendez-vous réservé après la prise d'eff
   it("six mois à compter de la RÉSERVATION (5 août), pas de la déclaration (10 juillet)", async () => {
     semer();
     avenant();
-    expect(await valider()).toMatchObject({ ok: true });
+    // Audit d'argent n° 1 (2.11) : la console dit « de la réservation ».
+    expect(await valider()).toMatchObject({
+      ok: true,
+      message: expect.stringContaining("à compter de la réservation du rendez-vous"),
+    });
     expect(bd.presentations[0]).toMatchObject({
       statut: "confirmee",
       confirmeeAt: RESERVEE,

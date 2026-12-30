@@ -44,6 +44,15 @@
       "lot": null
     },
     {
+      "surface": "dossier/[id]/[jeton]/actions-deconnexion.ts#couperLeLienAction",
+      "ecranV10": [
+        "dossier/[id]/[jeton]/_v10/CadreV10.tsx",
+        "dossier/[id]/[jeton]/_v10/compte/CartesCompte.tsx"
+      ],
+      "etat": "present",
+      "lot": null
+    },
+    {
       "surface": "dossier/[id]/[jeton]/actions-deconnexion.ts#seDeconnecterAction",
       "ecranV10": [
         "dossier/[id]/[jeton]/_v10/CadreV10.tsx",
