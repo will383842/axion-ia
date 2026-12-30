@@ -1,3 +1,5 @@
+// @vitest-environment node
+// Rendu PDF réel : sous jsdom, react-pdf prend sa version navigateur, qui ne lit pas le logo.
 /**
  * Tests CONTENU — facture (conformité mentions obligatoires B2B / fiscales).
  *
@@ -11,6 +13,8 @@ import React from "react";
 import { FacturePdf } from "./facture";
 import type { FactureData } from "./facture";
 import { collectPdfTextNormalized } from "../collect-pdf-text";
+import { formatEurosFromCents } from "../base-layout";
+import { htLigneCents } from "@/server/qualiopi/legal/tva";
 import { LEGAL_MENTIONS } from "@/server/qualiopi/legal/legal-mentions";
 import type { OrganismeIdentite } from "../organisme";
 
@@ -149,7 +153,7 @@ describe("FacturePdf — identifiants vendeur manquants signalés (jamais masqu�
     const text = factureText(makeFacture({ identite: { ...IDENTITE, siret: "" } }));
     expect(text).toContain("Non renseigné");
     // Le libellé reste présent (la ligne n'est pas masquée).
-    expect(text).toContain("SIRET de l'organisme");
+    expect(text).toContain("SIRET d'Axion-IA SAS");
   });
 
   // ───────────────────────────────────────────────────────────────────────────
@@ -225,5 +229,23 @@ describe("FacturePdf — identifiants vendeur manquants signalés (jamais masqu�
       }),
     );
     expect(text).not.toContain("N° TVA intracommunautaire");
+  });
+});
+
+describe("FacturePdf — total de ligne : le même arrondi que les totaux (REFONTE-467)", () => {
+  // 0,7 × -0,85 € : le produit flottant (-59,4999…) s'arrondit à -59 centimes dans les totaux.
+  // Une seconde ligne évite que le total HT fasse passer l'essai à la place de la ligne.
+  const LIGNE = { designation: "Ajustement", quantite: 0.7, prixUnitaireHtCents: -85 };
+  const lignes = [LIGNE, { designation: "Autre", quantite: 1, prixUnitaireHtCents: -1000 }];
+  const montant = (cents: number) => formatEurosFromCents(cents).replace(/\s+/g, " ");
+
+  it.each([
+    ["facture", false],
+    ["avoir", true],
+  ])("%s : la ligne imprime le montant de htLigneCents", (_nom, estAvoir) => {
+    const text = factureText(makeFacture({ lignes, estAvoir, regimeTva: "exoneration_261" }));
+    expect(htLigneCents(LIGNE)).toBe(-59);
+    expect(text).toContain(montant(htLigneCents(LIGNE)));
+    expect(text).not.toContain(montant(-60));
   });
 });
