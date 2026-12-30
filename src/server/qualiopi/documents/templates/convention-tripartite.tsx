@@ -561,9 +561,12 @@ export function ConventionTripartitePdf({
             versé.
           </Text>
           <Text style={local.listItem}>
-            • Dans tous les cas, la prestation est reportable une fois sans frais à une date
-            convenue entre les parties, le report se substituant alors à l&apos;annulation ;
-            l&apos;acompte versé reste alors imputé sur le prix.
+            • À la demande du client, la prestation est reportable une fois sans frais, si la
+            demande est faite par écrit au plus tard 15 jours ouvrés avant la date de début, à une
+            date convenue dans les 3 mois suivant la date initiale ; le report se substitue alors à
+            l&apos;annulation et l&apos;acompte versé reste imputé sur le prix. Une demande plus
+            tardive vaut annulation, sauf accord écrit de l&apos;organisme. Le report décidé par
+            l&apos;organisme reste sans frais pour le client.
           </Text>
           <Text style={sc.para}>
             Les sommes ainsi conservées ou dues, y compris l&apos;acompte conservé du client,

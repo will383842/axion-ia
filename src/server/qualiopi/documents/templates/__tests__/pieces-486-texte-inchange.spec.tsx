@@ -80,6 +80,12 @@ const SLOGAN_AJOUTE = {
 /** L'ancien bandeau répétait la raison sociale et « Organisme de formation » ; le pied les garde. */
 const ANCIEN_BANDEAU = { "axion-ia": -1, sas: -1, organisme: -1, de: -1, formation: -1 };
 
+/** Fiche 486, point 4 : la puce du report, avant et après (article 46.3 des CGV). */
+const PUCE_AVANT =
+  "Dans tous les cas, la prestation est reportable une fois sans frais à une date convenue entre les parties, le report se substituant alors à l'annulation ; l'acompte versé reste alors imputé sur le prix.";
+const PUCE_APRES =
+  "À la demande du client, la prestation est reportable une fois sans frais, si la demande est faite par écrit au plus tard 15 jours ouvrés avant la date de début, à une date convenue dans les 3 mois suivant la date initiale ; le report se substitue alors à l'annulation et l'acompte versé reste imputé sur le prix. Une demande plus tardive vaut annulation, sauf accord écrit de l'organisme. Le report décidé par l'organisme reste sans frais pour le client.";
+
 const CLAUSE_OPCO = {
   opco: "OPCO Exemple",
   dateLimite: "30/05/2026",
@@ -201,7 +207,26 @@ describe("REFONTE-486 — mêmes mots qu'avant", () => {
       // Fiche 486, point 5 : le titre « Convention de formation professionnelle » perd son dernier
       // mot (la tripartite ne le portait pas).
       const titre = p.avant === BIPARTITE.avant ? { professionnelle: -1 } : {};
-      expect(ecart(avant, apres)).toEqual({ ...SLOGAN_AJOUTE, ...ANCIEN_BANDEAU, ...titre });
+      const attendu = new Map(Object.entries(ecart(sacDeMots(PUCE_AVANT), sacDeMots(PUCE_APRES))));
+      for (const [m, n] of Object.entries({ ...SLOGAN_AJOUTE, ...ANCIEN_BANDEAU, ...titre })) {
+        attendu.set(m, (attendu.get(m) ?? 0) + n);
+      }
+      expect(ecart(avant, apres)).toEqual(
+        Object.fromEntries([...attendu].filter(([, n]) => n !== 0)),
+      );
+      const plat = collectPdfText(
+        React.createElement(
+          p.apres as React.ComponentType<object>,
+          {
+            data: p.data,
+            identite: p.identite,
+          } as object,
+        ),
+      )
+        .replace(/’/g, "'")
+        .replace(/\s+/g, " ");
+      expect(plat).toContain(PUCE_APRES);
+      expect(plat).not.toContain("Dans tous les cas, la prestation est reportable");
     });
   }
 });
