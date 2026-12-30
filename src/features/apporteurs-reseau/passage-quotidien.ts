@@ -29,6 +29,9 @@
 // ⚠️ Tourne dans le WORKER (tsx, hors Next) : aucun `server-only` ici ni dans ce que ce
 // module importe (verrouillé par `le-worker-n-importe-pas-server-only.spec.ts`).
 
+import { etapeSuiteAccueil } from "./etapes-accueil/accueil";
+import { etapeFrequenceEmails } from "./etapes-accueil/frequence";
+import { suiteAccueilActive } from "./interrupteur-suite-accueil";
 import { ajouterJoursOuvres } from "@/lib/jours-ouvres";
 import { FACTURE_HORS_ESSAI } from "@/server/qualiopi/essai/perimetre";
 import { prisma } from "@/lib/prisma";
@@ -527,7 +530,9 @@ type NomEtape =
   | "codes-carte"
   | "demandes-compte-expirees"
   | "enveloppes"
-  | "versement-mensuel";
+  | "versement-mensuel"
+  | "suite-accueil"
+  | "frequence-emails";
 
 const ETAPES_FACTURATION: readonly NomEtape[] = [
   "commissions",
@@ -777,6 +782,20 @@ async function passer(
     ["demandes-compte-expirees", async () => void (await avertirDemandesExpirees(maintenant))],
     // Versement mensuel (réglage éteint : ne lit rien) : après l'autofacturation, la liste est à jour.
     ["versement-mensuel", async () => void (await passerAlertesVersement(maintenant))],
+    // Suite d'accueil (lot 11-C2, éteint : ne lit ni n'écrit rien) : après les autres e-mails du matin,
+    // pour voir ce que la personne a déjà reçu aujourd'hui.
+    [
+      "suite-accueil",
+      async () => {
+        if (suiteAccueilActive()) await etapeSuiteAccueil(maintenant);
+      },
+    ],
+    [
+      "frequence-emails",
+      async () => {
+        if (suiteAccueilActive()) await etapeFrequenceEmails(maintenant);
+      },
+    ],
     // Alertes de budget, EN DERNIER (après les constats et l'autofacturation). N'écrit que sa trace.
     ["enveloppes", () => etapeEnveloppes(maintenant)],
   ];
