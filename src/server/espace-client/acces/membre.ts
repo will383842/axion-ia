@@ -6,6 +6,7 @@
  */
 import { estClientTestInterne } from "@/features/dossier-client/client-test";
 import { prisma } from "@/lib/prisma";
+import { NOM_A_COMPLETER } from "@/server/qualiopi/crm/contact-facturation";
 import { roleEffectif, type RoleEspaceClient } from "@/server/qualiopi/espace-client/acces-membre";
 
 import { lireEtatEspaceClient, ouvertPour } from "../interrupteur";
@@ -142,10 +143,20 @@ export async function estLeDernierResponsable(tx: Tx, membre: MembreComplet): Pr
   return ids.length === 1 && ids[0] === membre.id;
 }
 
-/** « Camille D. » : de quoi se reconnaître. `nom` ne se découpe jamais (schéma) : sans prénom, il reste entier. */
+/** Ce qu'un libellé montre à la place d'un nom absent. Jamais dans une phrase qui salue. */
+export const NOM_NON_RENSEIGNE = "Nom non renseigné";
+
+/**
+ * « Camille D. » : de quoi se reconnaître. `nom` ne se découpe jamais (schéma) : sans prénom, il reste entier.
+ * Vide quand la fiche n'a ni prénom ni nom (le nom provisoire n'est jamais montré) : à l'écran de
+ * choisir sa phrase.
+ */
 export function nomAffiche(c: MembreComplet["contact"]): string {
   const prenom = c.prenom?.trim();
-  if (!prenom) return c.nom.trim();
+  if (!prenom) {
+    const nom = c.nom.trim();
+    return nom === NOM_A_COMPLETER ? "" : nom;
+  }
   const famille = c.nomFamille?.trim();
   return famille ? `${prenom} ${famille.charAt(0).toUpperCase()}.` : prenom;
 }

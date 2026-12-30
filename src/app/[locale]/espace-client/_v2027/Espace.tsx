@@ -20,6 +20,7 @@ import type {
   DocumentClient,
   PageEspace,
 } from "@/components/espace-client/v2027/types";
+import { NOM_NON_RENSEIGNE } from "@/server/espace-client/acces/membre";
 import type { MembreConnecte } from "@/server/espace-client/acces/session";
 import {
   datesAVenir,
@@ -103,7 +104,8 @@ const quitter = (
 /** Liste tronquée : le nombre à signer serait peut-être trop bas, donc aucune pastille. */
 export function cadreDe(membre: MembreConnecte, mesPieces?: MesPieces): CadreEspace {
   return {
-    personne: membre.personne,
+    // Libellé de la barre : sans nom, le bloc reste (il porte « Quitter »).
+    personne: membre.personne || NOM_NON_RENSEIGNE,
     entreprise: membre.entreprise,
     role: membre.role,
     liens,

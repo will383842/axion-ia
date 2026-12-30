@@ -48,6 +48,7 @@ vi.mock("@/server/espace-client/lecture/compte", () => ({ lireMonCompte: d.compt
 
 vi.mock("@/server/espace-client/lecture/personnes", () => ({ lirePersonnes: d.personnes }));
 
+import { Entrer2027 } from "../_v2027/Ecrans";
 import { plage } from "../_v2027/Espace";
 import Compte from "../compte/page";
 import Documents from "../documents/page";
@@ -755,4 +756,30 @@ describe("plage de dates, au jour de Paris", () => {
     // 23 h 30 UTC le 17 : déjà le 18 à Paris.
     ["2027-01-17T23:30Z", "2027-01-18T16:00Z", "18 janvier 2027"],
   ])("%s, %s", (a, b, attendu) => expect(plage(new Date(a), new Date(b))).toBe(attendu));
+});
+
+describe("personne dont le nom n'est pas renseigné", () => {
+  beforeEach(() => {
+    mesPrestations([]);
+    mesPieces([]);
+    d.session.mockResolvedValue({ ...membre(), personne: "" });
+  });
+
+  it("accueil : « Bonjour » seul, et le bouton pour quitter reste là", async () => {
+    const h = await html(Accueil as Page);
+    expect(h).toMatch(/<h1>Bonjour<\/h1>/);
+    expect(texte(h)).toContain("Nom non renseigné");
+    expect(h).toContain("Quitter l’espace");
+    expect(texte(h)).not.toContain("Nom à compléter");
+  });
+
+  it("entrée : la phrase se lit sans nom", () => {
+    const t = texte(
+      renderToStaticMarkup(
+        <Entrer2027 personne="" entreprise="Entreprise Exemple" formulaire={(b) => b} />,
+      ),
+    );
+    expect(t).toContain("Vous entrez dans l’espace client de Entreprise Exemple");
+    expect(t).not.toContain("en tant que");
+  });
 });
