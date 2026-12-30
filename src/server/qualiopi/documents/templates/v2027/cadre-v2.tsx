@@ -186,11 +186,46 @@ const LIGNES_D_ANNEXE_MAX = 16;
 /** Un tableau de cette taille, titre compris, tient toujours dans une page. */
 const LIGNES_COURTES_MAX = 6;
 
+/** Hauteur, en lignes de texte, au-delà de laquelle un tableau et son titre peuvent dépasser la page. */
+const HAUTEUR_INSECABLE_MAX = 36;
+
+/** Largeur utile d'une page en caractères de cellule (10 pt), arrondie au plus juste. */
+const CARACTERES_PAR_LARGEUR = 85;
+
+function longueur(noeud: React.ReactNode): number {
+  if (typeof noeud === "string" || typeof noeud === "number") return String(noeud).length;
+  if (Array.isArray(noeud)) return noeud.reduce<number>((n, e) => n + longueur(e), 0);
+  if (!React.isValidElement<{ children?: React.ReactNode }>(noeud)) return 0;
+  return longueur(noeud.props.children);
+}
+
+/** Hauteur estimée d'un tableau : par ligne, la cellule la plus haute selon la largeur de sa colonne. */
+function hauteurEstimee({ columns, rows }: TableauDense): number {
+  const total = columns.reduce((n, c) => n + (c.flex ?? 1), 0);
+  return rows.reduce<number>((somme, row) => {
+    const lignes = columns.map((c) => {
+      const parLigne = Math.max(1, (CARACTERES_PAR_LARGEUR * (c.flex ?? 1)) / total);
+      return Math.max(1, Math.ceil(longueur(row[c.key]) / parLigne));
+    });
+    return somme + Math.max(1, ...lignes);
+  }, 0);
+}
+
 function aUnTableau(children: React.ReactNode, lignesMax: number): boolean {
   return React.Children.toArray(children).some((enfant) => {
     const rows = React.isValidElement<{ rows?: unknown[] }>(enfant) ? enfant.props.rows : null;
     return Array.isArray(rows) && rows.length <= lignesMax;
   });
+}
+
+/** `true` si les tableaux de la section, cellules comprises, tiennent à coup sûr sur une page. */
+function tableauxBas(children: React.ReactNode): boolean {
+  return (
+    React.Children.toArray(children).reduce<number>((n, enfant) => {
+      if (!React.isValidElement<TableauDense>(enfant) || !enfant.props.rows) return n;
+      return n + hauteurEstimee(enfant.props);
+    }, 0) <= HAUTEUR_INSECABLE_MAX
+  );
 }
 
 /** Section : titre de niveau 2 puis contenu. */
@@ -203,7 +238,8 @@ export function DocSection({
 }): React.ReactElement {
   // Un tableau court ne quitte pas son titre ; en annexe, plus long, ses lignes sont resserrées.
   const annexe = /^Annexe /.test(title) && aUnTableau(children, LIGNES_D_ANNEXE_MAX);
-  if (!annexe && aUnTableau(children, LIGNES_COURTES_MAX)) {
+  const bas = tableauxBas(children);
+  if (!annexe && bas && aUnTableau(children, LIGNES_COURTES_MAX)) {
     return (
       <View wrap={false}>
         <Titre niveau={2}>{title}</Titre>
@@ -213,17 +249,25 @@ export function DocSection({
     );
   }
   if (annexe) {
-    return (
+    const resserre = React.Children.map(children, (enfant) =>
+      React.isValidElement<TableauDense>(enfant) && enfant.props.rows ? (
+        <TableauResserre {...enfant.props} />
+      ) : (
+        enfant
+      ),
+    );
+    // Cellules longues : l'annexe se coupe entre deux lignes du tableau, sans rien perdre.
+    return bas ? (
       <View wrap={false}>
         <Titre niveau={2}>{title}</Titre>
-        {React.Children.map(children, (enfant) =>
-          React.isValidElement<TableauDense>(enfant) && enfant.props.rows ? (
-            <TableauResserre {...enfant.props} />
-          ) : (
-            enfant
-          ),
-        )}
+        {resserre}
       </View>
+    ) : (
+      <>
+        <GardeTitre hauteur={100} />
+        <Titre niveau={2}>{title}</Titre>
+        {resserre}
+      </>
     );
   }
   return (
