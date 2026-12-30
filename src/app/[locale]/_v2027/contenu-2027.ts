@@ -87,7 +87,7 @@ const FAQ_BRUTE: ReadonlyArray<{ q: string; r: string }> = [
   },
   {
     q: "Où intervient Axion-IA.com\u202f?",
-    r: "Axion-IA.com intervient dans vos locaux, partout en France\u202f: nos collaborateurs viennent chez vous, avec vos outils habituels. Entreprise, association, collectivité ou administration, la Journée IA se tient chez vous, avec vos équipes. Le premier échange, gratuit et sans engagement, se fait en visio ou par téléphone. Les régions couvertes sont listées sur [la page Où nous intervenons](/fr/implantations).",
+    r: "Axion-IA.com intervient dans vos locaux, partout en France\u202f: nos collaborateurs viennent sur place, avec vos outils habituels. Entreprise, association, collectivité ou administration, la Journée IA se tient dans votre structure, avec vos équipes. Le premier échange, gratuit et sans engagement, se fait en visio ou par téléphone. Les régions couvertes sont listées sur [la page Où nous intervenons](/fr/implantations).",
   },
 ];
 

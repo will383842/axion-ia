@@ -222,7 +222,11 @@ export const FAQ: ReadonlyArray<QuestionSimulateur> = FAQ_BRUTE.map((x) => ({
 export const FAQ_D_EMBLEE = 3;
 
 export const ENSUITE = [
-  { href: "/journee-ia", titre: "La Journée IA", detail: "Mesurer chez vous, sur vos tâches" },
+  {
+    href: "/journee-ia",
+    titre: "La Journée IA",
+    detail: "Mesurer dans votre entreprise, sur vos tâches",
+  },
   {
     href: "/guide-ia",
     titre: "Le Guide IA entreprise",
