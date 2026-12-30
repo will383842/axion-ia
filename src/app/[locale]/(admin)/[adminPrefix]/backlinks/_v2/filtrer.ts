@@ -1,12 +1,16 @@
 // Tri, filtres et pagination de la page Backlinks. Fonctions pures.
 
 import type { SiteBacklinks } from "@/server/backlinks/schema";
+import { possibleDe, resteAMettre } from "./contenus";
 
 export const CASES = ["fait", "en-cours", "a-refaire", "idee", "mis-de-cote"] as const;
 export type CaseSite = (typeof CASES)[number];
 
 export const PUBLICS = ["tous", "apporteurs", "marque", "dirigeant"] as const;
 export type PublicVise = (typeof PUBLICS)[number];
+
+export const CONTENUS = ["tous", "articles", "produits", "a-mettre"] as const;
+export type FiltreContenu = (typeof CONTENUS)[number];
 
 export const PAR_PAGE = 30;
 const RECHERCHE_MAX = 100;
@@ -20,12 +24,14 @@ export function estAncienne(genereLe: string, maintenant: number = Date.now()): 
 export interface Filtres {
   case?: CaseSite | null;
   public?: PublicVise;
+  contenu?: FiltreContenu;
   q?: string;
 }
 
 export interface Parametres {
   case: CaseSite | null;
   public: PublicVise;
+  contenu: FiltreContenu;
   q: string;
   page: number;
 }
@@ -38,11 +44,13 @@ const premiere = (v: ValeurUrl): string => (Array.isArray(v) ? (v[0] ?? "") : (v
 export function lireParametres(sp: Record<string, ValeurUrl>): Parametres {
   const caseLue = premiere(sp["case"]);
   const publicLu = premiere(sp["public"]);
+  const contenuLu = premiere(sp["contenu"]);
   const page = Number(premiere(sp["page"]));
   return {
     // Ancien lien « pas encore fait » : ces sites sont maintenant les idées.
     case: caseLue === "pas-fait" ? "idee" : (CASES.find((c) => c === caseLue) ?? null),
     public: PUBLICS.find((p) => p === publicLu) ?? "tous",
+    contenu: CONTENUS.find((c) => c === contenuLu) ?? "tous",
     q: premiere(sp["q"]).trim().slice(0, RECHERCHE_MAX),
     page: Number.isSafeInteger(page) && page >= 1 ? page : 1,
   };
@@ -81,15 +89,24 @@ export const simplifier = (texte: string): string =>
 export const comparerNoms = (a: { nom: string }, b: { nom: string }): number =>
   a.nom.localeCompare(b.nom, "fr");
 
+function convient(site: SiteBacklinks, contenu: FiltreContenu): boolean {
+  if (contenu === "tous") return true;
+  if (contenu === "a-mettre") {
+    return resteAMettre(site, "articles") || resteAMettre(site, "produits");
+  }
+  return possibleDe(site, contenu) === "oui";
+}
+
 /** Les sites du public visé qui répondent à la recherche, toutes cases confondues. */
 export function retenir(
   sites: readonly SiteBacklinks[],
-  filtres: Pick<Filtres, "public" | "q">,
+  filtres: Pick<Filtres, "public" | "contenu" | "q">,
 ): SiteBacklinks[] {
   const publicVise = filtres.public ?? "tous";
   const q = simplifier(filtres.q?.trim() ?? "");
   return sites
     .filter((site) => publicVise === "tous" || site.axes.includes(publicVise))
+    .filter((site) => convient(site, filtres.contenu ?? "tous"))
     .filter(
       (site) =>
         !q ||

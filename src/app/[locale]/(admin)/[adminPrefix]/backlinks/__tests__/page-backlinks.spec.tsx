@@ -250,4 +250,50 @@ describe("page Backlinks", () => {
     expect(html).toBe('<div class="admin-ton-dossier console-dessin">x</div>');
     vi.unstubAllEnvs();
   });
+
+  it("dit si on peut mettre des articles et des produits, et donne le lien direct", async () => {
+    d.vue = vue([site("a", { accepte: { articles: "oui", produits: "payant" } })]);
+    const html = await rendre();
+    const articles = html.match(
+      /<section aria-label="Articles sur Site a"[\s\S]*?<\/section>/,
+    )?.[0];
+    const produits = html.match(
+      /<section aria-label="Produits sur Site a"[\s\S]*?<\/section>/,
+    )?.[0];
+    expect(articles).toContain("Possible");
+    expect(articles).toContain("1 en ligne");
+    expect(articles).toContain('href="https://exemple.fr/article"');
+    expect(produits).toContain("Payant");
+    expect(produits).toContain("Aucun pour l&#x27;instant");
+  });
+
+  it("replie les liens au-delà de trois et dit quand un lien manque", async () => {
+    const base = site("a").contenus[0]!;
+    d.vue = vue([
+      site("a", {
+        contenus: [
+          { ...base, titre: "Sans adresse", url: null },
+          ...Array.from({ length: 4 }, (_, i) => ({ ...base, titre: `Article ${i}` })),
+        ],
+      }),
+    ]);
+    const html = await rendre();
+    const articles = html.match(
+      /<section aria-label="Articles sur Site a"[\s\S]*?<\/section>/,
+    )?.[0];
+    expect(articles).toContain("pas de lien direct");
+    expect(articles).toContain("Voir les 2 autres");
+    expect(articles).toContain("5 en ligne");
+  });
+
+  it("filtre par contenu et garde le filtre dans la recherche", async () => {
+    d.vue = vue([
+      site("a", { accepte: { articles: "non", produits: "non" }, contenus: [] }),
+      site("b", { accepte: { articles: "oui", produits: "non" }, contenus: [] }),
+    ]);
+    const html = await rendre({ contenu: "a-mettre" });
+    expect(html).toContain("Site b");
+    expect(html).not.toContain("Site a");
+    expect(html).toContain('<input type="hidden" name="contenu" value="a-mettre"/>');
+  });
 });

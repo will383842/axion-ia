@@ -1,7 +1,8 @@
 // Tous les textes de la page Backlinks. La copie envoie des CODES, le site possède les phrases.
 
-import type { SiteBacklinks } from "@/server/backlinks/schema";
-import type { CaseSite, PublicVise } from "./filtrer";
+import type { PossibleBacklinks, SiteBacklinks } from "@/server/backlinks/schema";
+import type { Genre } from "./contenus";
+import type { CaseSite, FiltreContenu, PublicVise } from "./filtrer";
 
 export const GESTES: Readonly<Record<string, string>> = {
   "confirmer-adresse": "Confirmer l'adresse e-mail",
@@ -70,6 +71,41 @@ export const LIBELLE_PUBLIC: Record<PublicVise, string> = {
   marque: "Axion-IA.com",
   dirigeant: "Williams Jullin",
 };
+
+export const LIBELLE_CONTENU: Record<FiltreContenu, string> = {
+  tous: "Tous",
+  articles: "Articles possibles",
+  produits: "Produits possibles",
+  "a-mettre": "Possible, rien mis",
+};
+
+export const LIBELLE_GENRE: Record<Genre, string> = {
+  articles: "Articles",
+  produits: "Produits",
+};
+
+export const PASTILLE_POSSIBLE: Record<
+  PossibleBacklinks,
+  {
+    tone: "success" | "warning" | "neutral" | "outline";
+    forme: "rond" | "carre" | "cercle";
+    libelle: string;
+  }
+> = {
+  oui: { tone: "success", forme: "rond", libelle: "Possible" },
+  payant: { tone: "warning", forme: "carre", libelle: "Payant" },
+  non: { tone: "neutral", forme: "cercle", libelle: "Pas possible" },
+  "a-verifier": { tone: "outline", forme: "cercle", libelle: "À vérifier" },
+};
+
+/** « 3 en ligne · 2 programmés », ou « Aucun pour l'instant ». */
+export function ditContenus(enLigne: number, programmes: number): string {
+  const morceaux = [
+    enLigne > 0 ? `${enLigne} en ligne` : null,
+    programmes > 0 ? `${programmes} ${accorder(programmes, "programmé", "programmés")}` : null,
+  ].filter((m): m is string => m !== null);
+  return morceaux.length > 0 ? morceaux.join(" · ") : "Aucun pour l'instant";
+}
 
 /** État d'UN site. */
 export const LIBELLE_CASE: Record<CaseSite, string> = {

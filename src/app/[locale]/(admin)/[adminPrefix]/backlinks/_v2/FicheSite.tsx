@@ -3,6 +3,7 @@
 import { AdminBadge, AdminButton } from "@/components/admin/ui";
 import { Carte, Couples } from "@/components/admin/ui/console";
 import type { ContenuBacklinks, SiteBacklinks } from "@/server/backlinks/schema";
+import { contenusDe, estEnLigne, possibleDe, type Genre } from "./contenus";
 import { caseDe } from "./filtrer";
 import {
   adresseFiche,
@@ -14,11 +15,15 @@ import {
   motEcheance,
 } from "./gestes";
 import {
+  accorder,
   accorderAlerte,
+  ditContenus,
   ditNombres,
   LIBELLE_CASE,
+  LIBELLE_GENRE,
   PASTILLE_ALERTE,
   PASTILLE_CASE,
+  PASTILLE_POSSIBLE,
   phraseReponse,
 } from "./mots";
 
@@ -79,6 +84,63 @@ function Contenu({ contenu, nom }: { contenu: ContenuBacklinks; nom: string }) {
         Voir
       </LienExterne>
     </li>
+  );
+}
+
+const LIENS_VISIBLES = 3;
+
+function LiensContenus({ contenus, nom }: { contenus: ContenuBacklinks[]; nom: string }) {
+  return (
+    <ul>
+      {contenus.map((contenu, i) => (
+        <li key={i}>
+          <LienExterne href={contenu.url} suite={`sur ${nom}`}>
+            {contenu.titre}
+          </LienExterne>
+          {estAdresseWeb(contenu.url) ? null : (
+            <p className="py-1 text-[15px]">
+              {contenu.titre}
+              <span className="doux">
+                {estEnLigne(contenu) ? " · pas de lien direct" : " · programmé"}
+              </span>
+            </p>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Peut-on en mettre, combien y sont, et le lien direct de chacun. */
+function BlocGenre({ site, genre }: { site: SiteBacklinks; genre: Genre }) {
+  const { libelle, ...pastille } = PASTILLE_POSSIBLE[possibleDe(site, genre)];
+  const contenus = contenusDe(site, genre);
+  const enLigne = contenus.filter(estEnLigne).length;
+  const suite = contenus.slice(LIENS_VISIBLES);
+  return (
+    <section
+      aria-label={`${LIBELLE_GENRE[genre]} sur ${site.nom}`}
+      className="flex min-w-0 flex-col gap-1"
+    >
+      <div className="flex flex-wrap items-center gap-2">
+        <h4 className="text-[15px] font-semibold">{LIBELLE_GENRE[genre]}</h4>
+        <AdminBadge {...pastille} plein compact={false} className={PASTILLE_LISIBLE}>
+          {libelle}
+        </AdminBadge>
+      </div>
+      <p className="doux">{ditContenus(enLigne, contenus.length - enLigne)}</p>
+      {contenus.length > 0 ? (
+        <LiensContenus contenus={contenus.slice(0, LIENS_VISIBLES)} nom={site.nom} />
+      ) : null}
+      {suite.length > 0 ? (
+        <details>
+          <summary className="py-[11px] text-[15px] leading-[22px] font-semibold">
+            {accorder(suite.length, "Voir l'autre", `Voir les ${suite.length} autres`)}
+          </summary>
+          <LiensContenus contenus={suite} nom={site.nom} />
+        </details>
+      ) : null}
+    </section>
   );
 }
 
@@ -199,6 +261,10 @@ export function FicheSite({ site, aujourdHui }: { site: SiteBacklinks; aujourdHu
             </LienExterne>
           </div>
         ) : null}
+      </div>
+      <div className="mt-3 grid gap-4 border-t border-[color:var(--cd-trait)] pt-3 sm:grid-cols-2">
+        <BlocGenre site={site} genre="articles" />
+        <BlocGenre site={site} genre="produits" />
       </div>
       <Details site={site} aujourdHui={aujourdHui} />
     </Carte>

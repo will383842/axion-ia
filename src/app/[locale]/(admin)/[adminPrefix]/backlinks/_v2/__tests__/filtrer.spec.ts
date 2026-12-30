@@ -152,6 +152,7 @@ describe("lireParametres", () => {
     expect(lireParametres({ case: "fait", public: "marque", q: " a ", page: "2" })).toEqual({
       case: "fait",
       public: "marque",
+      contenu: "tous",
       q: "a",
       page: 2,
     });
@@ -163,7 +164,35 @@ describe("lireParametres", () => {
 
   it("écarte ou borne le reste", () => {
     const lus = lireParametres({ case: "x", public: "y", q: "a".repeat(300), page: "-3" });
-    expect(lus).toEqual({ case: null, public: "tous", q: "a".repeat(100), page: 1 });
+    expect(lus).toEqual({
+      case: null,
+      public: "tous",
+      contenu: "tous",
+      q: "a".repeat(100),
+      page: 1,
+    });
     expect(lireParametres({ page: "2.5", q: ["b", "c"] })).toMatchObject({ page: 1, q: "b" });
+  });
+});
+
+describe("filtre des articles et des produits", () => {
+  const sites = [
+    site({ cle: "a", accepte: { articles: "oui", produits: "non" } }),
+    site({ cle: "b", accepte: { articles: "payant", produits: "oui" } }),
+    site({ cle: "c" }),
+  ];
+  const cles = (contenu: "tous" | "articles" | "produits" | "a-mettre") =>
+    retenir(sites, { contenu }).map((s) => s.cle);
+
+  it("retient ce qui est possible sans payer", () => {
+    expect(cles("tous")).toHaveLength(3);
+    expect(cles("articles")).toEqual(["a"]);
+    expect(cles("produits")).toEqual(["b"]);
+    expect(cles("a-mettre")).toEqual(["a", "b"]);
+  });
+
+  it("lit le filtre dans l'adresse, et ignore une valeur inconnue", () => {
+    expect(lireParametres({ contenu: "a-mettre" }).contenu).toBe("a-mettre");
+    expect(lireParametres({ contenu: "x" }).contenu).toBe("tous");
   });
 });

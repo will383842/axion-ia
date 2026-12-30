@@ -19,6 +19,7 @@ import {
   caseDe,
   comparerNoms,
   compter,
+  CONTENUS,
   estAncienne,
   filtrer,
   paginer,
@@ -28,7 +29,7 @@ import {
   type Parametres,
 } from "./filtrer";
 import { gestesAFaire, jourParis } from "./gestes";
-import { accorder, LIBELLE_PUBLIC, motCase } from "./mots";
+import { accorder, LIBELLE_CONTENU, LIBELLE_PUBLIC, motCase } from "./mots";
 import { Resume } from "./Resume";
 
 const CONSOLE_PC1 = "http://localhost:4747";
@@ -44,6 +45,7 @@ function adresse(base: string, p: Partial<Parametres>): string {
   const params = new URLSearchParams();
   if (p.case) params.set("case", p.case);
   if (p.public && p.public !== "tous") params.set("public", p.public);
+  if (p.contenu && p.contenu !== "tous") params.set("contenu", p.contenu);
   if (p.q) params.set("q", p.q);
   const suite = params.toString();
   return suite ? `${base}?${suite}` : base;
@@ -60,20 +62,35 @@ function BoutonPc1() {
 function Filtres({ base, parametres }: { base: string; parametres: Parametres }) {
   return (
     <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-      <nav aria-label="Public visé">
-        <AdminFilterTabs
-          current={parametres.public}
-          options={PUBLICS.map((p) => ({
-            value: p,
-            label: LIBELLE_PUBLIC[p],
-            href: adresse(base, { ...parametres, public: p }),
-          }))}
-        />
-      </nav>
+      <div className="flex min-w-0 flex-col gap-3">
+        <nav aria-label="Public visé">
+          <AdminFilterTabs
+            current={parametres.public}
+            options={PUBLICS.map((p) => ({
+              value: p,
+              label: LIBELLE_PUBLIC[p],
+              href: adresse(base, { ...parametres, public: p }),
+            }))}
+          />
+        </nav>
+        <nav aria-label="Articles et produits">
+          <AdminFilterTabs
+            current={parametres.contenu}
+            options={CONTENUS.map((c) => ({
+              value: c,
+              label: LIBELLE_CONTENU[c],
+              href: adresse(base, { ...parametres, contenu: c }),
+            }))}
+          />
+        </nav>
+      </div>
       <form method="get" action={base} role="search" className="flex flex-col gap-1">
         {parametres.case ? <input type="hidden" name="case" value={parametres.case} /> : null}
         {parametres.public !== "tous" ? (
           <input type="hidden" name="public" value={parametres.public} />
+        ) : null}
+        {parametres.contenu !== "tous" ? (
+          <input type="hidden" name="contenu" value={parametres.contenu} />
         ) : null}
         <label htmlFor="bl-q" className="text-[15px] font-semibold">
           Chercher un site ou un contenu
@@ -193,7 +210,10 @@ function Ecran({
 
       {vueEnsemble ? null : (
         <div>
-          <AdminButton variant="secondary" href={adresse(base, { public: parametres.public })}>
+          <AdminButton
+            variant="secondary"
+            href={adresse(base, { public: parametres.public, contenu: parametres.contenu })}
+          >
             Revenir à la vue d&apos;ensemble
           </AdminButton>
         </div>
@@ -234,6 +254,7 @@ function Ecran({
           preservedParams={{
             case: parametres.case ?? undefined,
             public: parametres.public === "tous" ? undefined : parametres.public,
+            contenu: parametres.contenu === "tous" ? undefined : parametres.contenu,
             q: parametres.q || undefined,
           }}
           className="[&_a]:min-h-[44px]"
@@ -246,14 +267,14 @@ function Ecran({
             icone={Lightbulb}
             titre="Idées"
             sites={idees}
-            lienTout={adresse(base, { case: "idee", public: parametres.public })}
+            lienTout={adresse(base, { ...parametres, case: "idee" })}
             motTout={accorder(idees.length, "Voir l'idée", `Voir les ${idees.length} idées`)}
           />
           <RepliDeSites
             icone={Archive}
             titre="Mis de côté"
             sites={misDeCote}
-            lienTout={adresse(base, { case: "mis-de-cote", public: parametres.public })}
+            lienTout={adresse(base, { ...parametres, case: "mis-de-cote" })}
             motTout={accorder(
               misDeCote.length,
               "Voir le site mis de côté",

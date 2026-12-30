@@ -465,3 +465,21 @@ describe("champ pilotage", () => {
     await refuse(await POST(requete(vue({ sites: [site({ pilotage: fautif })] }))), 400);
   });
 });
+
+describe("champ accepte", () => {
+  it("accepte les réponses connues, relues telles quelles", async () => {
+    const accepte = { articles: "oui", produits: "a-verifier" };
+    const copie = vue({ sites: [site({ accepte })] });
+    expect((await POST(requete(copie))).status).toBe(200);
+    base.valeur = copie;
+    expect((await lireVueBacklinks())?.sites[0]?.accepte).toEqual(accepte);
+  });
+
+  it.each([
+    ["une réponse inconnue", { articles: "peut-être", produits: "oui" }],
+    ["une réponse manquante", { articles: "oui" }],
+    ["un champ inconnu", { articles: "oui", produits: "oui", note: "x" }],
+  ])("refuse %s", async (_nom, fautif) => {
+    await refuse(await POST(requete(vue({ sites: [site({ accepte: fautif })] }))), 400);
+  });
+});

@@ -117,6 +117,10 @@ const pilotage = z
   })
   .strict();
 
+// Peut-on y publier ? Trois réponses sûres, sinon « à vérifier ».
+const possible = z.enum(["oui", "payant", "non", "a-verifier"]);
+const accepte = z.object({ articles: possible, produits: possible }).strict();
+
 const site = z
   .object({
     cle: texte,
@@ -148,6 +152,7 @@ const site = z
     contenus: z.array(contenu).max(500),
     // Facultatif : une copie plus ancienne, sans ce champ, reste acceptée et affichée.
     pilotage: pilotage.optional(),
+    accepte: accepte.optional(),
   })
   .strict();
 
@@ -176,5 +181,6 @@ export const vueBacklinksSchema = z
 export type VueBacklinks = z.infer<typeof vueBacklinksSchema>;
 export type SiteBacklinks = VueBacklinks["sites"][number];
 export type PilotageBacklinks = NonNullable<SiteBacklinks["pilotage"]>;
+export type PossibleBacklinks = z.infer<typeof possible>;
 export type ContenuBacklinks = SiteBacklinks["contenus"][number];
 export type ArticleBacklinks = VueBacklinks["articles"][number];
