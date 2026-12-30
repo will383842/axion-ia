@@ -517,7 +517,15 @@ describe("texte identique ancien / v2027 (mêmes données)", () => {
 
   for (const cas of CAS.filter((c) => c.pageCharteV1)) {
     it(`${cas.nom} : document ENTIER identique (en-tête et pied v1 = v2, hors pagination)`, () => {
-      exigerTexteIdentique(cas.ancien, cas.nouveau);
+      // REFONTE-438 : seul écart, le grand titre de la page 1 (le nom et le numéro de l'en-tête).
+      const { docTitle, docNumber } = page(cas.nouveau).props as Record<string, string>;
+      const grandTitre = `${docTitle} N° ${docNumber}`;
+      const nouveau = texte(cas.nouveau);
+      expect(nouveau).toContain(grandTitre);
+      exigerTexteIdentique(
+        e("TEXT", null, texte(cas.ancien)),
+        e("TEXT", null, nouveau.replace(`${grandTitre} ${grandTitre}`, grandTitre)),
+      );
     });
   }
 

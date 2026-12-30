@@ -20,7 +20,6 @@
 import React from "react";
 import { Image, Page, StyleSheet, View } from "@react-pdf/renderer";
 import { Text } from "./texte";
-import { GardeTitre } from "./garde-titre";
 import { SEGMENT_ESSAI } from "@/server/qualiopi/essai/numerotation";
 import type { OrganismeIdentite } from "@/server/qualiopi/documents/organisme";
 import type { DataColumn } from "@/server/qualiopi/documents/base-layout";
@@ -729,13 +728,10 @@ export function Carte({
   children?: React.ReactNode;
 }): React.ReactElement {
   return (
-    <>
-      {titre && !insecable ? <GardeTitre /> : null}
-      <View style={s.carte} wrap={!insecable}>
-        {titre ? <Text style={s.titreCarte}>{titre}</Text> : null}
-        {enTexte(children, s.texte)}
-      </View>
-    </>
+    <View style={s.carte} wrap={!insecable}>
+      {titre ? <Text style={s.titreCarte}>{titre}</Text> : null}
+      {enTexte(children, s.texte)}
+    </View>
   );
 }
 

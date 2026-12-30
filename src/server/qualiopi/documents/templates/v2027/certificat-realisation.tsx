@@ -15,8 +15,14 @@
 
 import React from "react";
 import { Document } from "@react-pdf/renderer";
-import { PageCharte, Carte, LigneChamp } from "@/server/qualiopi/documents/charte/v2";
-import { BlocDuree, BlocVerification, CartePhrase, CarteSignatureCachet } from "./blocs-formation";
+import { PageCharte, Carte, LigneChamp } from "./page-2027";
+import {
+  BlocDuree,
+  BlocVerification,
+  CartePhrase,
+  CarteSignatureCachet,
+  DeuxColonnes,
+} from "./blocs-formation";
 import { LEGAL_MENTIONS, formatHeuresCentiemes } from "@/server/qualiopi/legal/legal-mentions";
 import { heuresMinutesFr } from "@/server/qualiopi/evaluations/heures-suivies";
 import {
@@ -80,50 +86,64 @@ export function CertificatRealisationPdf2027({
         identite={identite}
         {...(data.estCopie === true ? { estCopie: true } : {})}
       >
-        <CartePhrase grande phrase={phraseModele} note={LEGAL_MENTIONS.certificatRealisation} />
+        <CartePhrase phrase={phraseModele} note={LEGAL_MENTIONS.certificatRealisation} />
 
         {/* Identifiants jamais masqués (pièce d'audit) ; NDA et Qualiopi seulement s'ils existent (F29). */}
-        <Carte titre="Organisme de formation">
-          <LigneChamp label="Raison sociale" value={identite.raisonSociale} required />
-          {typeof identite.nda === "string" && identite.nda.trim() !== "" ? (
-            <LigneChamp label="N° déclaration activité (NDA)" value={identite.nda.trim()} />
-          ) : null}
-          {identite.qualiopi ? (
-            <LigneChamp label="Certification Qualiopi" value={identite.qualiopi} />
-          ) : null}
-          <LigneChamp label="SIRET" value={identite.siret} required />
-          <LigneChamp label="Adresse" value={identite.adresseSiege} required />
-        </Carte>
+        <DeuxColonnes
+          gauche={
+            <Carte cadreEntier dense titre="Organisme de formation">
+              <LigneChamp dense label="Raison sociale" value={identite.raisonSociale} required />
+              {typeof identite.nda === "string" && identite.nda.trim() !== "" ? (
+                <LigneChamp
+                  dense
+                  label="N° déclaration activité (NDA)"
+                  value={identite.nda.trim()}
+                />
+              ) : null}
+              {identite.qualiopi ? (
+                <LigneChamp dense label="Certification Qualiopi" value={identite.qualiopi} />
+              ) : null}
+              <LigneChamp dense label="SIRET" value={identite.siret} required />
+              <LigneChamp dense label="Adresse" value={identite.adresseSiege} required />
+            </Carte>
+          }
+          droite={
+            <>
+              <Carte cadreEntier dense titre="Entreprise / Client">
+                <LigneChamp dense label="Raison sociale" value={data.entreprise.raisonSociale} />
+                {data.entreprise.siret ? (
+                  <LigneChamp dense label="SIRET" value={data.entreprise.siret} />
+                ) : null}
+                {data.entreprise.adresse ? (
+                  <LigneChamp dense label="Adresse" value={data.entreprise.adresse} />
+                ) : null}
+              </Carte>
 
-        <Carte titre="Entreprise / Client">
-          <LigneChamp label="Raison sociale" value={data.entreprise.raisonSociale} />
-          {data.entreprise.siret ? (
-            <LigneChamp label="SIRET" value={data.entreprise.siret} />
-          ) : null}
-          {data.entreprise.adresse ? (
-            <LigneChamp label="Adresse" value={data.entreprise.adresse} />
-          ) : null}
-        </Carte>
-
-        <Carte titre="Stagiaire">
-          <LigneChamp label="Nom / Prénom" value={prenomNom} />
-          {data.stagiaire.fonction ? (
-            <LigneChamp label="Fonction" value={data.stagiaire.fonction} />
-          ) : null}
-        </Carte>
+              <Carte cadreEntier dense titre="Stagiaire">
+                <LigneChamp dense label="Nom / Prénom" value={prenomNom} />
+                {data.stagiaire.fonction ? (
+                  <LigneChamp dense label="Fonction" value={data.stagiaire.fonction} />
+                ) : null}
+              </Carte>
+            </>
+          }
+        />
 
         {/* Nature et modalité : modèle annexé à l'arrêté du 21 décembre 2018 (F30). */}
-        <Carte titre="Action de formation réalisée">
+        <Carte cadreEntier dense titre="Action de formation réalisée">
           <LigneChamp
+            dense
             label="Nature de l'action"
             value={NATURE_ACTION_LABELS[data.natureAction ?? "action_formation"]}
           />
-          <LigneChamp label="Intitulé de l'action" value={data.intituleAction} />
+          <LigneChamp dense label="Intitulé de l'action" value={data.intituleAction} />
           {data.modalite ? (
-            <LigneChamp label="Modalité d'exécution" value={MODALITE_LABELS[data.modalite]} />
+            <LigneChamp dense label="Modalité d'exécution" value={MODALITE_LABELS[data.modalite]} />
           ) : null}
-          <LigneChamp label="Date de début" value={data.dateDebut} />
-          <LigneChamp label="Date de fin" value={data.dateFin} />
+          <DeuxColonnes
+            gauche={<LigneChamp dense label="Date de début" value={data.dateDebut} />}
+            droite={<LigneChamp dense label="Date de fin" value={data.dateFin} />}
+          />
         </Carte>
 
         {/* Centièmes (R.6313-3) ET heures-minutes : une seule durée, deux écritures. */}

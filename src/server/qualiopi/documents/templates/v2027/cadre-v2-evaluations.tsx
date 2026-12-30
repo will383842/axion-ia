@@ -6,12 +6,8 @@
 
 import React from "react";
 import { StyleSheet } from "@react-pdf/renderer";
-import {
-  CHARTE2_COULEURS as C,
-  CHARTE2_TYPO as T,
-  PageCharte,
-  type PageCharteProps,
-} from "../../charte/v2";
+import { CHARTE2_COULEURS as C, CHARTE2_TYPO as T } from "../../charte/v2";
+import { PageCharte, type PageCharteProps } from "./page-2027";
 import { BulletList as PucesDuCadre, pdfStyles as stylesDuCadre } from "./cadre-v2";
 
 export {
@@ -66,11 +62,8 @@ export type QualiopiPageProps = PageCharteProps;
 
 /** Page A4 de la charte v2 (mêmes propriétés que `QualiopiPage`). */
 export function QualiopiPage(props: QualiopiPageProps): React.ReactElement {
-  // Le cadre v2 écrit lui-même « <titre> N° <numéro> » : les pièces (identiques à leur original) passent
-  // tantôt « N° AXI-… » (préfixe à retirer), tantôt « Édité le … » (pas un numéro : il rejoint le titre).
-  const brut = props.docNumber.replace(/^N°\s*/, "");
-  if (/^[A-Z0-9][A-Z0-9-]*$/.test(brut)) return PageCharte({ ...props, docNumber: brut });
-  return PageCharte({ ...props, docTitle: `${props.docTitle} — ${brut}`, docNumber: "" });
+  // « N° AXI-… » ou « Édité le … » : `libelleNumero` de la charte s'en charge.
+  return PageCharte({ ...props, titreEnPage: true });
 }
 
 /**

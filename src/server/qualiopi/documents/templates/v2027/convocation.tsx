@@ -13,7 +13,8 @@
 
 import React from "react";
 import { Document } from "@react-pdf/renderer";
-import { PageCharte, Carte, LigneChamp, ListePuces } from "../../charte/v2";
+import { ListePuces } from "../../charte/v2";
+import { PageCharte, Carte, LigneChamp } from "./page-2027";
 import { NoteLegale, Paragraphe } from "./charte-documents-formation";
 import type { OrganismeIdentite } from "@/server/qualiopi/documents/organisme";
 import {
@@ -71,58 +72,63 @@ export function ConvocationPdf({
         {...(data.estCopie !== undefined ? { estCopie: data.estCopie } : {})}
       >
         {/* Mention "À conserver" */}
-        <Carte>
+        <Carte cadreEntier>
           <Paragraphe gras>
             Document à conserver — merci de le présenter le jour de la formation.
           </Paragraphe>
         </Carte>
 
         {/* Section 1 : Informations session */}
-        <Carte titre="Informations sur la session">
-          <LigneChamp label="Formation" value={data.intituleFormation} />
-          <LigneChamp label="Date de début" value={data.dateDebut} />
-          <LigneChamp label="Date de fin" value={data.dateFin} />
-          <LigneChamp label="Horaires" value={`${data.horaires} (heure de Paris)`} />
+        <Carte cadreEntier titre="Informations sur la session">
+          <LigneChamp dense label="Formation" value={data.intituleFormation} />
+          <LigneChamp dense label="Date de début" value={data.dateDebut} />
+          <LigneChamp dense label="Date de fin" value={data.dateFin} />
+          <LigneChamp dense label="Horaires" value={`${data.horaires} (heure de Paris)`} />
           <LigneChamp
+            dense
             label="Durée totale"
             value={`${data.dureeHeures} heure${data.dureeHeures > 1 ? "s" : ""}`}
           />
-          <LigneChamp label="Modalité" value={data.modalite} />
+          <LigneChamp dense label="Modalité" value={data.modalite} />
           {data.modalite !== "distanciel" && data.lieu ? (
-            <LigneChamp label="Lieu" value={data.lieu} />
+            <LigneChamp dense label="Lieu" value={data.lieu} />
           ) : null}
           {isDistanciel && data.lienVisio ? (
-            <LigneChamp label="Lien visioconférence" value={data.lienVisio} />
+            <LigneChamp dense label="Lien visioconférence" value={data.lienVisio} />
           ) : null}
           {v2 && isDistanciel && data.outilVisio ? (
-            <LigneChamp label="Outil de visioconférence" value={data.outilVisio} />
+            <LigneChamp dense label="Outil de visioconférence" value={data.outilVisio} />
           ) : null}
           {v2 && isDistanciel && data.mentionLienVisio ? (
-            <LigneChamp label="Lien de connexion" value={data.mentionLienVisio} />
+            <LigneChamp dense label="Lien de connexion" value={data.mentionLienVisio} />
           ) : null}
           {isDistanciel && data.idReunion ? (
-            <LigneChamp label="ID de réunion" value={data.idReunion} />
+            <LigneChamp dense label="ID de réunion" value={data.idReunion} />
           ) : null}
-          <LigneChamp label="Formateur / Formatrice" value={data.nomFormateur} />
-          <LigneChamp label="Contact" value={data.contactEmail} />
+          <LigneChamp dense label="Formateur / Formatrice" value={data.nomFormateur} />
+          <LigneChamp dense label="Contact" value={data.contactEmail} />
           {data.contactTelephone ? (
-            <LigneChamp label="Téléphone contact" value={data.contactTelephone} />
+            <LigneChamp dense label="Téléphone contact" value={data.contactTelephone} />
           ) : null}
         </Carte>
 
         {/* Section 2 : Vos informations */}
-        <Carte titre="Vos informations">
-          <LigneChamp label="Nom et prénom" value={data.nomStagiaire} />
+        <Carte cadreEntier titre="Vos informations">
+          <LigneChamp dense label="Nom et prénom" value={data.nomStagiaire} />
           {data.entreprise ? (
-            <LigneChamp label="Entreprise / Structure" value={data.entreprise} />
+            <LigneChamp dense label="Entreprise / Structure" value={data.entreprise} />
           ) : null}
           {/* Libellé, jamais l'énumération brute (« france_travail ») — cf.
               `libelles-enumerations.ts` (audit des pièces réelles 2026-09-30). */}
           {data.financement ? (
-            <LigneChamp label="Financement" value={libelleFinancement(data.financement)} />
+            <LigneChamp dense label="Financement" value={libelleFinancement(data.financement)} />
           ) : null}
           {data.numeroOrdrePriseEnCharge ? (
-            <LigneChamp label="N° prise en charge OPCO" value={data.numeroOrdrePriseEnCharge} />
+            <LigneChamp
+              dense
+              label="N° prise en charge OPCO"
+              value={data.numeroOrdrePriseEnCharge}
+            />
           ) : null}
           {/* RGPD, art. 13 et 14 : ce que l'employeur peut voir (`information-espace-client.ts`). */}
           <NoteLegale>{ESPACE_CLIENT_CONVOCATION}</NoteLegale>
@@ -130,7 +136,7 @@ export function ConvocationPdf({
 
         {/* Section 3a : Matériel à prévoir sur place — la fiche de la formation */}
         {data.modalite !== "distanciel" && data.materielAPrevoir ? (
-          <Carte titre="Matériel à prévoir sur place">
+          <Carte cadreEntier titre="Matériel à prévoir sur place">
             <Paragraphe>{data.materielAPrevoir}</Paragraphe>
           </Carte>
         ) : null}
@@ -139,7 +145,7 @@ export function ConvocationPdf({
             viennent de `content/formations/materiel.ts`, ceux que publient les
             fiches : la convocation exige ce que le site annonce. */}
         {isDistanciel ? (
-          <Carte titre="Équipement requis (distanciel)">
+          <Carte cadreEntier titre="Équipement requis (distanciel)">
             <Paragraphe>
               Pour participer dans de bonnes conditions, veuillez disposer de :
             </Paragraphe>
@@ -157,7 +163,7 @@ export function ConvocationPdf({
         {/* Section 3c : Assistance à distance (distanciel et mixte) — D.6313-3-1.
             Même texte que le livret d'accueil : `legal/assistance-distance.ts`. */}
         {isDistanciel ? (
-          <Carte titre="Assistance à distance">
+          <Carte cadreEntier titre="Assistance à distance">
             <ListePuces items={[ASSISTANCE_PENDANT_SESSION, ASSISTANCE_HORS_SESSION]} />
             <Paragraphe gras>Si la visioconférence tombe</Paragraphe>
             <ListePuces items={[...ASSISTANCE_COUPURE]} />
@@ -182,7 +188,7 @@ export function ConvocationPdf({
           Indicateur 9 (information sur les conditions de déroulement).
         */}
         {v2 ? (
-          <Carte titre="Documents joints à cette convocation">
+          <Carte cadreEntier titre="Documents joints à cette convocation">
             <Paragraphe>
               Les documents suivants sont joints en PDF au courriel qui accompagne cette
               convocation. Ils restent disponibles dans votre espace stagiaire, par le lien
@@ -203,7 +209,7 @@ export function ConvocationPdf({
             </Paragraphe>
           </Carte>
         ) : (
-          <Carte titre="Documents mis à votre disposition">
+          <Carte cadreEntier titre="Documents mis à votre disposition">
             <Paragraphe>
               Les documents suivants sont mis à votre disposition dans votre espace stagiaire,
               accessible par le lien personnel qui vous est adressé par courriel avec cette
@@ -225,7 +231,7 @@ export function ConvocationPdf({
         )}
 
         {v2 ? (
-          <Carte titre="Déroulement de la formation">
+          <Carte cadreEntier titre="Déroulement de la formation">
             <ListePuces
               items={[
                 phraseEffectifEtModalite(data.seminaire),
@@ -239,7 +245,7 @@ export function ConvocationPdf({
         ) : null}
 
         {/* Section 5 : Situation handicap */}
-        <Carte titre="Situation de handicap — référent dédié">
+        <Carte cadreEntier titre="Situation de handicap — référent dédié">
           <Paragraphe>
             Si vous êtes en situation de handicap et nécessitez un aménagement, contactez notre
             référent handicap au plus tôt avant la session :
@@ -253,13 +259,13 @@ export function ConvocationPdf({
             Le nom et le téléphone étaient en configuration depuis toujours.
           */}
           {identite.referentHandicapNom ? (
-            <LigneChamp label="Référent handicap" value={identite.referentHandicapNom} />
+            <LigneChamp dense label="Référent handicap" value={identite.referentHandicapNom} />
           ) : null}
           {identite.referentHandicapEmail ? (
-            <LigneChamp label="Email" value={identite.referentHandicapEmail} />
+            <LigneChamp dense label="Email" value={identite.referentHandicapEmail} />
           ) : null}
           {identite.referentHandicapTelephone ? (
-            <LigneChamp label="Téléphone" value={identite.referentHandicapTelephone} />
+            <LigneChamp dense label="Téléphone" value={identite.referentHandicapTelephone} />
           ) : null}
           <NoteLegale>{LEGAL_MENTIONS.referentHandicap}</NoteLegale>
         </Carte>
@@ -268,14 +274,14 @@ export function ConvocationPdf({
             même texte que le livret d'accueil (`src/content/prevention-violences.ts`).
             La convocation est la pièce que le stagiaire lit à coup sûr AVANT
             d'entrer : elle lui dit à qui signaler, sans détour par le règlement. */}
-        <Carte titre={TITRE_ENCART_VIOLENCES}>
+        <Carte cadreEntier titre={TITRE_ENCART_VIOLENCES}>
           {ENCART_VIOLENCES.map((paragraphe) => (
             <Paragraphe key={paragraphe.slice(0, 12)}>{paragraphe}</Paragraphe>
           ))}
         </Carte>
 
         {/* Section 6 : Absence / retard */}
-        <Carte titre="Absence ou retard">
+        <Carte cadreEntier titre="Absence ou retard">
           <Paragraphe>
             Tout retard ou absence devra être signalé dès que possible auprès du contact indiqué
             ci-dessus. En cas d'annulation tardive, les conditions prévues aux Conditions Générales

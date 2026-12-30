@@ -18,17 +18,21 @@ import React from "react";
 import { Image, StyleSheet, View } from "@react-pdf/renderer";
 import { GardeTitre } from "../../charte/v2/garde-titre";
 import { Text } from "../../charte/v2/texte";
+import { couperSansTiret } from "./composition-pieces";
 import type { PreuveSignature } from "@/server/qualiopi/documents/base-layout";
 import {
   CHARTE2_COULEURS as C,
   CHARTE2_ESPACES as E,
   CHARTE2_TYPO as T,
-  Carte,
   Encadre,
   Titre,
 } from "@/server/qualiopi/documents/charte/v2";
+import { Carte } from "./page-2027";
 
 const G = T.graisses;
+
+/** Longueur, en lettres courantes, d'une adresse qui tient sur une ligne du bloc de vérification. */
+const LARGEUR_ADRESSE = 64;
 
 const s = StyleSheet.create({
   paragraphe: {
@@ -37,13 +41,15 @@ const s = StyleSheet.create({
     color: C.texte,
     marginBottom: 4,
   },
+  ligneSignature: { marginBottom: 0 },
   phraseGrande: { fontSize: 12 },
+  phraseSeule: { marginBottom: 0 },
   note: {
     fontSize: T.legende.taille,
     lineHeight: T.corps.interligne,
     color: C.doux,
     fontStyle: "italic",
-    marginTop: 4,
+    marginTop: 2,
   },
   resultat: {
     flexDirection: "row",
@@ -58,8 +64,12 @@ const s = StyleSheet.create({
     color: C.doux,
   },
   resultatValeur: { flex: 1, fontSize: T.courant.taille, color: C.texte },
+  resultatDense: { paddingVertical: 2 },
+  rangee: { flexDirection: "row" },
+  moitie: { flex: 1 },
+  entreMoities: { width: 12 },
   qr: { flexDirection: "row", alignItems: "flex-start" },
-  qrImage: { width: 90, height: 90, marginRight: 12 },
+  qrImage: { width: 48, height: 48, marginRight: 10 },
   qrTexte: { flex: 1 },
   qrToken: {
     fontSize: T.legende.taille,
@@ -67,13 +77,14 @@ const s = StyleSheet.create({
     color: C.texte,
     marginBottom: 2,
   },
-  qrUrl: { fontSize: T.legende.taille, color: C.briqueProfonde, marginBottom: 2 },
+  qrUrl: { fontSize: T.legende.taille, color: C.briqueProfonde },
   signature: { flexDirection: "row" },
   signatureEmpilee: { flexDirection: "column" },
   signatureCadre: {
     flex: 1,
-    minHeight: 84,
-    padding: 10,
+    minHeight: 48,
+    paddingVertical: 3,
+    paddingHorizontal: 8,
     borderWidth: 0.85,
     borderColor: C.bordureForte,
     borderRadius: E.rayonCarte,
@@ -89,26 +100,26 @@ const s = StyleSheet.create({
   duree: {
     backgroundColor: C.peche,
     borderRadius: E.rayonTotal,
-    paddingVertical: 11,
+    paddingVertical: 4,
     paddingHorizontal: 13,
-    marginBottom: E.ecartBlocs,
+    marginBottom: 4,
   },
+  dureeLigne: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   dureeLibelle: {
     fontSize: T.libelle.taille,
     fontWeight: G.grasse,
     color: C.briqueProfonde,
-    marginBottom: 3,
   },
   dureeValeur: { fontSize: T.montantTotal.taille, fontWeight: G.extra, color: C.texte },
-  dureeNote: { fontSize: T.legende.taille, color: C.texte, fontStyle: "italic", marginTop: 3 },
+  dureeNote: { fontSize: T.legende.taille, color: C.texte, fontStyle: "italic" },
   question: {
     fontSize: T.libelle.taille,
     color: C.doux,
     fontWeight: G.grasse,
     marginBottom: 2,
   },
-  reponse: { fontSize: T.courant.taille, color: C.texte, marginBottom: 8 },
-  niveauRow: { flexDirection: "row", marginBottom: 4 },
+  reponse: { fontSize: T.courant.taille, color: C.texte, marginBottom: 5 },
+  niveauRow: { flexDirection: "row", marginBottom: 2 },
   niveauObjectif: { fontSize: T.courant.taille, color: C.texte, flex: 1, paddingRight: 8 },
   niveauValeur: { fontSize: T.courant.taille, color: C.texte, width: 150 },
   preuveNom: { fontSize: T.courant.taille, color: C.texte, marginBottom: 4 },
@@ -167,10 +178,34 @@ export function CartePhrase({
   grande?: boolean;
 }): React.ReactElement {
   return (
-    <Carte>
-      {phrase ? <Text style={[s.paragraphe, grande ? s.phraseGrande : {}]}>{phrase}</Text> : null}
+    <Carte cadreEntier dense>
+      {phrase ? (
+        <Text style={[s.paragraphe, grande ? s.phraseGrande : {}, note ? {} : s.phraseSeule]}>
+          {phrase}
+        </Text>
+      ) : null}
       {note ? <NoteLegale>{note}</NoteLegale> : null}
     </Carte>
+  );
+}
+
+/** Deux blocs côte à côte, lus de gauche à droite (l'ordre du texte est celui d'une colonne). */
+export function DeuxColonnes({
+  gauche,
+  droite,
+  poids = 1,
+}: {
+  gauche: React.ReactNode;
+  droite: React.ReactNode;
+  /** Largeur de la colonne de droite, celle de gauche valant 1. */
+  poids?: number;
+}): React.ReactElement {
+  return (
+    <View style={s.rangee}>
+      <View style={s.moitie}>{gauche}</View>
+      <View style={s.entreMoities} />
+      <View style={{ flex: poids }}>{droite}</View>
+    </View>
   );
 }
 
@@ -183,7 +218,7 @@ export function LigneResultat({
   valeur: string;
 }): React.ReactElement {
   return (
-    <View style={s.resultat} wrap={false}>
+    <View style={[s.resultat, s.resultatDense]} wrap={false}>
       <Text style={s.resultatLibelle}>{libelle}</Text>
       <Text style={s.resultatValeur}>{valeur}</Text>
     </View>
@@ -203,15 +238,16 @@ export function BlocVerification({
   explication: string;
 }): React.ReactElement {
   return (
-    <Carte titre="Vérification d'authenticité" insecable>
+    <Carte cadreEntier titre="Vérification d'authenticité" insecable dense>
       <View style={s.qr}>
         {qrDataUrl ? (
           // eslint-disable-next-line jsx-a11y/alt-text -- @react-pdf/renderer n'a pas d'attribut alt
           <Image src={qrDataUrl} style={s.qrImage} />
         ) : null}
         <View style={s.qrTexte}>
-          <Text style={s.qrToken}>{`Token : ${qrToken}`}</Text>
-          <Text style={s.qrUrl}>{url}</Text>
+          {/* Une adresse ou un jeton plus larges que le bloc passent à la ligne, sans tiret ajouté. */}
+          <Text style={s.qrToken}>{`Token : ${couperSansTiret(qrToken, LARGEUR_ADRESSE)}`}</Text>
+          <Text style={s.qrUrl}>{couperSansTiret(url, LARGEUR_ADRESSE)}</Text>
           <NoteLegale>{explication}</NoteLegale>
         </View>
       </View>
@@ -222,11 +258,13 @@ export function BlocVerification({
 /** Carte « Signature et cachet » : un cadre de signature (lieu, date, signataire) et un cadre de cachet. */
 export function CarteSignatureCachet({ lignes }: { lignes: string[] }): React.ReactElement {
   return (
-    <Carte titre="Signature et cachet" insecable>
+    <Carte cadreEntier titre="Signature et cachet" insecable dense>
       <View style={s.signature}>
-        <View style={s.signatureCadre}>
+        <View style={[s.signatureCadre, { flex: 1.6 }]}>
           {lignes.map((ligne, i) => (
-            <Paragraphe key={i}>{ligne}</Paragraphe>
+            <Text key={i} style={[s.paragraphe, s.ligneSignature]}>
+              {ligne}
+            </Text>
           ))}
         </View>
         <View style={{ width: 10 }} />
@@ -265,8 +303,10 @@ export function BlocDuree({
 }): React.ReactElement {
   return (
     <View style={s.duree} wrap={false}>
-      <Text style={s.dureeLibelle}>{libelle}</Text>
-      <Text style={s.dureeValeur}>{valeur}</Text>
+      <View style={s.dureeLigne}>
+        <Text style={s.dureeLibelle}>{libelle}</Text>
+        <Text style={s.dureeValeur}>{valeur}</Text>
+      </View>
       <Text style={s.dureeNote}>{note}</Text>
     </View>
   );

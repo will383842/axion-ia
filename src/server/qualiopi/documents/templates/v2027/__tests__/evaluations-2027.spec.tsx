@@ -53,6 +53,7 @@ import { KitOpcoPdf as KitOpcoV2 } from "../kit-opco";
 import { QualiopiPage as QualiopiPageV2 } from "../cadre-v2-evaluations";
 import { PDF_V2027 } from "../interrupteur";
 import { exigerTexteIdentique } from "./texte-identique";
+import { PageCharte as PageCharte2027 } from "../page-2027";
 
 beforeAll(() => {
   registerPdfTestFontsFallback();
@@ -485,6 +486,7 @@ const CAS: readonly Cas[] = [
 // ============================================================
 
 const TYPES_PAGE: ReadonlySet<unknown> = new Set([
+  PageCharte2027,
   QualiopiPageV1,
   PageCharteV1,
   QualiopiPageV2,
@@ -542,7 +544,7 @@ describe("P6b : le texte du corps est celui de la pièce actuelle", () => {
         exigerTexteIdentique(ancien, nouveau);
         // Les propriétés de page (docTitle, docNumber, estCopie, estSpecimen, eyebrow…) sont celles de l'original.
         const sansTypeNiEnfants = (doc: React.ReactElement) =>
-          proprietesDesPages(doc).map(({ type: _t, children: _c, ...reste }) => reste);
+          proprietesDesPages(doc).map(({ type: _t, children: _c, suite: _s, ...reste }) => reste);
         expect(sansTypeNiEnfants(c.nouveau(identite))).toEqual(
           sansTypeNiEnfants(c.ancien(identite)),
         );
@@ -681,7 +683,7 @@ describe("P6b : sources v2027", () => {
       .filter((f) => f.endsWith(".tsx") && !f.endsWith(".spec.tsx"));
     for (const f of consommateurs) {
       const src = fs.readFileSync(path.join(racine, "documents/templates", f), "utf8");
-      expect(src, f).not.toMatch(/v2027\//);
+      expect(src, f).not.toMatch(/v2027\/(?!composition-pieces)/);
     }
   });
 });

@@ -567,8 +567,10 @@ const EMPREINTES_DESSIN_V8: Readonly<Record<string, string>> = {
     "177e4f3cfbb15a59c61665125918244859bf6cf1841d8bf34188c4a4b2d9cb31",
   "src/lib/brand/couleurs-marque.ts":
     "11076f1d5617affb1e7ef23df69bdc2b77e91ade78ddff7be59bec4cf9301e0e",
+  // REFONTE-438 : réunion avec REFONTE-433 (texte sans coupure, en-tête sans numéro, couverture).
+  // Rendu des devis, factures et avoirs comparé au pixel avant et après (28 pièces, 62 pages) : identique.
   "src/server/qualiopi/documents/charte/v2/composants.tsx":
-    "e370c1a031c1ec92c98c2adeb958c26346fd2ec7641ac2b136461ff5ae2bfb4e",
+    "dda7e284c55bb144602db83a73e6033106e167459ef32e0cb175d8178d81d0f3",
   "src/server/qualiopi/documents/charte/v2/couleurs.ts":
     "3f0def1de8db74088970128a900fda8587caacffce683130b0e0110d269f4656",
   "src/server/qualiopi/documents/charte/v2/typo.ts":

@@ -204,10 +204,13 @@ function Feuillet({
   data,
   identite,
   children,
+  suite = false,
 }: {
   data: ContratCadreData;
   identite: OrganismeIdentite;
   children: React.ReactNode;
+  /** Feuillet suivant : le grand titre reste sur le premier. */
+  suite?: boolean;
 }): React.ReactElement {
   return (
     <QualiopiPage
@@ -215,6 +218,7 @@ function Feuillet({
       docNumber={data.numero}
       identite={identite}
       {...(data.estCopie ? { estCopie: true as const } : {})}
+      {...(suite ? { suite: true as const } : {})}
     >
       {children}
     </QualiopiPage>
@@ -582,7 +586,7 @@ export function ContratCadrePdf({
           </P>
         </DocSection>
       </Feuillet>
-      <Feuillet data={data} identite={identite}>
+      <Feuillet suite data={data} identite={identite}>
         <DocSection title="Article 12 — Feuilles de présence et service fait">
           <P>
             <B>12.1</B> Les présences sont attestées par demi-journée. Vous faites signer la feuille
@@ -903,7 +907,7 @@ export function ContratCadrePdf({
           </P>
         </DocSection>
       </Feuillet>
-      <Feuillet data={data} identite={identite}>
+      <Feuillet suite data={data} identite={identite}>
         <DocSection title="Article 23 — Propriété intellectuelle">
           <P>
             <B>23.1 Vos supports restent les vôtres.</B> Vous restez titulaire de tous vos droits
@@ -1218,7 +1222,7 @@ export function ContratCadrePdf({
           </P>
         </DocSection>
       </Feuillet>
-      <Feuillet data={data} identite={identite}>
+      <Feuillet suite data={data} identite={identite}>
         <DocSection title="Annexe 1 — Honoraires, déplacements et annulation (version 2)">
           <DataTable
             columns={[
@@ -1351,7 +1355,7 @@ export function ContratCadrePdf({
           />
         </DocSection>
       </Feuillet>
-      <Feuillet data={data} identite={identite}>
+      <Feuillet suite data={data} identite={identite}>
         <DocSection title="Annexe 3 — Mandat d'autofacturation (version 1)">
           <P>Article 289, I-2 du code général des impôts.</P>
           <P>

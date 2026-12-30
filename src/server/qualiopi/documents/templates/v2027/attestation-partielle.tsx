@@ -13,10 +13,11 @@
 
 import React from "react";
 import { Document } from "@react-pdf/renderer";
-import { PageCharte, Carte, LigneChamp } from "@/server/qualiopi/documents/charte/v2";
+import { PageCharte, Carte, LigneChamp } from "./page-2027";
 import {
   BlocVerification,
   CartePhrase,
+  DeuxColonnes,
   CarteSignatureCachet,
   EncadreAvertissement,
   LigneResultat,
@@ -85,32 +86,49 @@ export function AttestationPartiellePdf2027({
           note={LEGAL_MENTIONS.attestation}
         />
 
-        <Carte titre="Bénéficiaire">
-          <LigneChamp label="Nom / Prénom" value={prenomNom} />
-          {data.beneficiaire.entreprise ? (
-            <LigneChamp label="Entreprise" value={data.beneficiaire.entreprise} />
-          ) : null}
-          {data.beneficiaire.fonction ? (
-            <LigneChamp label="Fonction" value={data.beneficiaire.fonction} />
-          ) : null}
+        <Carte cadreEntier dense titre="Bénéficiaire">
+          <LigneChamp dense label="Nom / Prénom" value={prenomNom} />
+          <DeuxColonnes
+            gauche={
+              data.beneficiaire.entreprise ? (
+                <LigneChamp dense label="Entreprise" value={data.beneficiaire.entreprise} />
+              ) : null
+            }
+            droite={
+              data.beneficiaire.fonction ? (
+                <LigneChamp dense label="Fonction" value={data.beneficiaire.fonction} />
+              ) : null
+            }
+          />
         </Carte>
 
-        <Carte titre="Formation concernée">
-          <LigneChamp label="Intitulé" value={data.formation.intitule} />
+        <Carte cadreEntier dense titre="Formation concernée">
+          <LigneChamp dense label="Intitulé" value={data.formation.intitule} />
           <LigneChamp
+            dense
             label="Nature de l'action"
             value={NATURE_ACTION_LABELS[data.formation.natureAction ?? "action_formation"]}
           />
-          <LigneChamp label="Objectifs" value={data.formation.objectifs} />
-          <LigneChamp label="Durée totale prévue" value={`${hMin(data.formation.dureeHeures)}`} />
-          <LigneChamp label="Du" value={data.formation.dateDebut} />
-          <LigneChamp label="Au" value={data.formation.dateFin} />
-          <LigneChamp label="Modalité" value={libelleModalite(data.formation.modalite)} />
-          <LigneChamp label="Formateur(rice)" value={data.formation.formateur} />
+          <LigneChamp dense label="Objectifs" value={data.formation.objectifs} />
+          <LigneChamp
+            dense
+            label="Durée totale prévue"
+            value={`${hMin(data.formation.dureeHeures)}`}
+          />
+          <DeuxColonnes
+            gauche={<LigneChamp dense label="Du" value={data.formation.dateDebut} />}
+            droite={<LigneChamp dense label="Au" value={data.formation.dateFin} />}
+          />
+          <DeuxColonnes
+            gauche={
+              <LigneChamp dense label="Modalité" value={libelleModalite(data.formation.modalite)} />
+            }
+            droite={<LigneChamp dense label="Formateur(rice)" value={data.formation.formateur} />}
+          />
         </Carte>
 
         {/* À 0 h, rien n'est « partiel » (3e relecture A09). */}
-        <Carte titre={aucuneHeure ? "Résultats" : "Résultats partiels"}>
+        <Carte cadreEntier dense titre={aucuneHeure ? "Résultats" : "Résultats partiels"}>
           <LigneResultat
             libelle="Durée réelle suivie"
             valeur={`${hMin(data.resultats.heuresSuivies)}`}

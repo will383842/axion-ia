@@ -17,26 +17,86 @@
 
 import React from "react";
 import { StyleSheet, View } from "@react-pdf/renderer";
+import { Text } from "../../charte/v2/texte";
 import {
   CHARTE2_COULEURS as C,
   CHARTE2_TYPO as T,
   Encadre,
-  GardeTitre,
-  LigneChamp,
   ListePuces,
-  PageCharte,
   Tableau,
   Titre,
-  type PageCharteProps,
 } from "../../charte/v2";
-import type { DataColumn } from "@/server/qualiopi/documents/base-layout";
+import { GardeTitre } from "../../charte/v2/garde-titre";
+import { LigneChamp, PageCharte, type PageCharteProps } from "./page-2027";
+import { SANS_COUPURE } from "../../charte/v2/texte";
+import {
+  pdfStyles as stylesActuels,
+  SignatureZone as SignatureZoneActuelle,
+  type DataColumn,
+} from "@/server/qualiopi/documents/base-layout";
 
-export { SignatureZone, assainirEspacesPdf } from "@/server/qualiopi/documents/base-layout";
+export { assainirEspacesPdf } from "@/server/qualiopi/documents/base-layout";
 export type { PreuvesParPartie } from "@/server/qualiopi/documents/base-layout";
 export type { OrganismeIdentite } from "@/server/qualiopi/documents/organisme";
 
+/**
+ * La zone de signatures de `base-layout` (partagée avec les pièces émises, non modifiée), reprise
+ * pour la v2027 : aucun mot coupé (« confirma-tion »), et les cadres l'un sous l'autre dès qu'une
+ * signature est apposée, pour que l'empreinte (64 caractères) tienne entière dans son cadre.
+ */
+export function SignatureZone(
+  props: React.ComponentProps<typeof SignatureZoneActuelle>,
+): React.ReactElement {
+  const empiles = props.parties.some((p) => p.signature);
+  return adapterSignatures(SignatureZoneActuelle(props), empiles) as React.ReactElement;
+}
+
+function adapterSignatures(noeud: React.ReactNode, empiles: boolean): React.ReactNode {
+  if (Array.isArray(noeud)) return React.Children.map(noeud, (n) => adapterSignatures(n, empiles));
+  if (!React.isValidElement(noeud)) return noeud;
+  const element = noeud as React.ReactElement<Record<string, unknown>>;
+  if (typeof element.type === "function") {
+    const rendu = (element.type as (p: unknown) => React.ReactNode)(element.props);
+    return adapterSignatures(rendu, empiles);
+  }
+  const style = element.props["style"];
+  const ajout: Record<string, unknown> = {};
+  if ((element.type as unknown) === "TEXT") ajout["hyphenationCallback"] = SANS_COUPURE;
+  if (empiles && style === stylesActuels.signatureZone) {
+    ajout["style"] = [style, local.signaturesEmpilees];
+  }
+  if (empiles && style === stylesActuels.signatureBox) {
+    ajout["style"] = [style, local.signatureEmpilee];
+  }
+  const enfants = element.props["children"] as React.ReactNode;
+  return React.cloneElement(element, ajout, adapterSignatures(enfants, empiles));
+}
+
 const local = StyleSheet.create({
-  section: { marginBottom: 6 },
+  signaturesEmpilees: { flexDirection: "column", gap: 8 },
+  signatureEmpilee: { flexGrow: 0, flexShrink: 0, flexBasis: "auto" },
+  colonne: { width: 8 },
+  entete: {
+    flexDirection: "row",
+    paddingVertical: 3,
+    paddingHorizontal: 4,
+    borderBottomWidth: 1.1,
+    borderBottomColor: C.texte,
+  },
+  enteteCellule: {
+    fontSize: T.libelle.taille,
+    fontWeight: T.graisses.grasse,
+    color: C.doux,
+  },
+  ligne: {
+    flexDirection: "row",
+    paddingVertical: 2,
+    paddingHorizontal: 4,
+    borderBottomWidth: 0.6,
+    borderBottomColor: C.sableProfond,
+  },
+  cellule: { fontSize: T.courant.taille, color: C.texte },
+  section: { marginBottom: 2 },
   paragraph: {
     fontSize: T.corps.taille,
     lineHeight: T.corps.interligne,
@@ -77,12 +137,51 @@ export const pdfStyles = {
   specimenBannerText: local.avisTexte,
 } as const;
 
-export type QualiopiPageProps = PageCharteProps;
+export type QualiopiPageProps = PageCharteProps & {
+  /** Feuillet suivant d'une même pièce : pas de second grand titre. */
+  suite?: boolean;
+};
 
 /** Page A4 de la charte v2 (mêmes propriétés que `QualiopiPage`). */
-export function QualiopiPage(props: QualiopiPageProps): React.ReactElement {
-  return PageCharte(props);
+export function QualiopiPage({ suite = false, ...props }: QualiopiPageProps): React.ReactElement {
+  return PageCharte({ ...props, titreEnPage: !suite });
 }
+
+interface TableauDense {
+  columns: DataColumn[];
+  rows: Array<Record<string, React.ReactNode>>;
+}
+
+/** Le tableau de la charte, lignes resserrées (mêmes tailles) : une annexe tient avec son titre. */
+function TableauResserre({ columns, rows }: TableauDense): React.ReactElement {
+  const cellules = (
+    contenu: (c: DataColumn) => React.ReactNode,
+    style: typeof local.cellule | typeof local.enteteCellule,
+  ) =>
+    columns.map((c, i) => (
+      <React.Fragment key={c.key}>
+        {i > 0 ? <View style={local.colonne} /> : null}
+        <View style={{ flex: c.flex ?? 1 }}>
+          <Text style={[style, { textAlign: c.align ?? "left" }]}>{contenu(c)}</Text>
+        </View>
+      </React.Fragment>
+    ));
+  return (
+    <View>
+      <View style={local.entete} wrap={false}>
+        {cellules((c) => c.header, local.enteteCellule)}
+      </View>
+      {rows.map((row, i) => (
+        <View key={i} style={local.ligne} wrap={false}>
+          {cellules((c) => row[c.key], local.cellule)}
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** Au-delà, un tableau d'annexe peut dépasser une page : il reste sécable. */
+const LIGNES_D_ANNEXE_MAX = 16;
 
 /** Section : titre de niveau 2 puis contenu. */
 export function DocSection({
@@ -92,6 +191,27 @@ export function DocSection({
   title: string;
   children: React.ReactNode;
 }): React.ReactElement {
+  // Une annexe en tableau court reste d'un bloc : son titre et son en-tête partent avec les lignes.
+  const annexe =
+    /^Annexe /.test(title) &&
+    React.Children.toArray(children).some((enfant) => {
+      const rows = React.isValidElement<{ rows?: unknown[] }>(enfant) ? enfant.props.rows : null;
+      return Array.isArray(rows) && rows.length <= LIGNES_D_ANNEXE_MAX;
+    });
+  if (annexe) {
+    return (
+      <View wrap={false}>
+        <Titre niveau={2}>{title}</Titre>
+        {React.Children.map(children, (enfant) =>
+          React.isValidElement<TableauDense>(enfant) && enfant.props.rows ? (
+            <TableauResserre {...enfant.props} />
+          ) : (
+            enfant
+          ),
+        )}
+      </View>
+    );
+  }
   return (
     <>
       {/* Titre jamais seul en bas de page ; avant des signatures, il emporte aussi leur cadre. */}
@@ -113,7 +233,7 @@ export function FieldRow({
   value: string;
   required?: boolean;
 }): React.ReactElement {
-  return <LigneChamp label={label} value={value} required={required} />;
+  return <LigneChamp dense label={label} value={value} required={required} />;
 }
 
 /** Ligne du numéro de déclaration d'activité, omise tant que le numéro n'existe pas. */

@@ -13,10 +13,11 @@
 
 import React from "react";
 import { Document } from "@react-pdf/renderer";
-import { PageCharte, Carte, LigneChamp } from "@/server/qualiopi/documents/charte/v2";
+import { PageCharte, Carte, LigneChamp } from "./page-2027";
 import {
   BlocVerification,
   CartePhrase,
+  DeuxColonnes,
   CarteSignatureCachet,
   LigneResultat,
 } from "./blocs-formation";
@@ -66,32 +67,46 @@ export function AttestationPdf2027({ data }: { data: AttestationData }): React.R
           note={LEGAL_MENTIONS.attestation}
         />
 
-        <Carte titre="Bénéficiaire">
-          <LigneChamp label="Nom / Prénom" value={prenomNom} />
-          {data.beneficiaire.entreprise ? (
-            <LigneChamp label="Entreprise" value={data.beneficiaire.entreprise} />
-          ) : null}
-          {data.beneficiaire.fonction ? (
-            <LigneChamp label="Fonction" value={data.beneficiaire.fonction} />
-          ) : null}
+        <Carte cadreEntier dense titre="Bénéficiaire">
+          <LigneChamp dense label="Nom / Prénom" value={prenomNom} />
+          <DeuxColonnes
+            gauche={
+              data.beneficiaire.entreprise ? (
+                <LigneChamp dense label="Entreprise" value={data.beneficiaire.entreprise} />
+              ) : null
+            }
+            droite={
+              data.beneficiaire.fonction ? (
+                <LigneChamp dense label="Fonction" value={data.beneficiaire.fonction} />
+              ) : null
+            }
+          />
         </Carte>
 
-        <Carte titre="Formation suivie">
-          <LigneChamp label="Intitulé" value={data.formation.intitule} />
+        <Carte cadreEntier dense titre="Formation suivie">
+          <LigneChamp dense label="Intitulé" value={data.formation.intitule} />
           <LigneChamp
+            dense
             label="Nature de l'action"
             value={NATURE_ACTION_LABELS[data.formation.natureAction ?? "action_formation"]}
           />
-          <LigneChamp label="Objectifs" value={data.formation.objectifs} />
-          <LigneChamp label="Durée totale" value={`${hMin(data.formation.dureeHeures)}`} />
-          <LigneChamp label="Du" value={data.formation.dateDebut} />
-          <LigneChamp label="Au" value={data.formation.dateFin} />
-          <LigneChamp label="Modalité" value={libelleModalite(data.formation.modalite)} />
-          <LigneChamp label="Formateur(rice)" value={data.formation.formateur} />
+          <LigneChamp dense label="Objectifs" value={data.formation.objectifs} />
+
+          <LigneChamp dense label="Durée totale" value={`${hMin(data.formation.dureeHeures)}`} />
+          <DeuxColonnes
+            gauche={<LigneChamp dense label="Du" value={data.formation.dateDebut} />}
+            droite={<LigneChamp dense label="Au" value={data.formation.dateFin} />}
+          />
+          <DeuxColonnes
+            gauche={
+              <LigneChamp dense label="Modalité" value={libelleModalite(data.formation.modalite)} />
+            }
+            droite={<LigneChamp dense label="Formateur(rice)" value={data.formation.formateur} />}
+          />
         </Carte>
 
         {/* Assiduité calculée sur les MINUTES (2e relecture A09), jamais sur des heures arrondies. */}
-        <Carte titre="Résultats">
+        <Carte cadreEntier dense titre="Résultats">
           <LigneResultat
             libelle="Assiduité"
             valeur={`${hMin(data.resultats.heuresSuivies)} / ${hMin(data.resultats.heuresTotales)} = ${assiduiteSurMinutes(data.resultats.heuresSuivies, data.resultats.heuresTotales)}`}

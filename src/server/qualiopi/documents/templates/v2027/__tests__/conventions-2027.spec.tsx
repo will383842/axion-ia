@@ -48,6 +48,7 @@ import { ContratFormationPdf as ContratV2 } from "../contrat-formation";
 import * as piecesV2 from "../pieces-charte";
 import { PDF_V2027 } from "../interrupteur";
 import { exigerTexteIdentique } from "./texte-identique";
+import { PageCharte as PageCharte2027 } from "../page-2027";
 
 beforeAll(() => {
   registerPdfTestFontsFallback();
@@ -299,7 +300,7 @@ const CAS: Cas[] = [
 // Outils
 // ============================================================
 
-const TYPES_PAGE: ReadonlySet<unknown> = new Set([PageCharteV1, PageCharteV2]);
+const TYPES_PAGE: ReadonlySet<unknown> = new Set([PageCharte2027, PageCharteV1, PageCharteV2]);
 
 /** Propriétés de chaque page de la pièce (les composants-fonctions purs sont invoqués). */
 function proprietesDesPages(
@@ -342,7 +343,7 @@ function texteCorps(doc: React.ReactElement): string {
 }
 
 const sansTypeNiEnfants = (doc: React.ReactElement) =>
-  proprietesDesPages(doc).map(({ type: _t, children: _c, ...reste }) => reste);
+  proprietesDesPages(doc).map(({ type: _t, children: _c, suite: _s, ...reste }) => reste);
 
 // ============================================================
 // Tests
@@ -474,6 +475,11 @@ describe("P3a : sources v2027", () => {
           .replace(/,([)\]}])/g, "$1")
           // Seul écart de plus : le `<Text>` de la charte v2 (le même, sans coupure de mot).
           .replace(/import\{Text\}from"\.\.\/\.\.\/charte\/v2\/texte";/, "")
+          // REFONTE-438 : la page de la pièce v2027 vient de `page-2027` (grand titre) ; même composant.
+          .replace(
+            /(import\{[^}]*?)\}from"CHARTE";import\{PageCharte\}from"\.\/page-2027";/,
+            '$1,PageCharte}from"CHARTE";',
+          )
           .replace(/(import\{[^}]*?)\bText,?([^}]*\}from"@react-pdf\/renderer")/, "$1$2")
           .replace(/,\}from"@react-pdf/, '}from"@react-pdf');
       expect(normaliser(lire(path.join(dossier, `${f}.tsx`))), f).toBe(
@@ -491,7 +497,7 @@ describe("P3a : sources v2027", () => {
   it("n'émet rien : aucun fichier hors v2027 n'importe ces pièces, interrupteur éteint", () => {
     expect(PDF_V2027.conventions).toBe("ancienne");
     for (const f of fs.readdirSync(gabarits).filter((n) => n.endsWith(".tsx"))) {
-      expect(lire(path.join(gabarits, f)), f).not.toMatch(/v2027\//);
+      expect(lire(path.join(gabarits, f)), f).not.toMatch(/v2027\/(?!composition-pieces)/);
     }
     const producteurs = lire(path.resolve(gabarits, "../production/producteurs.ts"));
     expect(producteurs).not.toMatch(/v2027\//);

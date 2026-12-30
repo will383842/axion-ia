@@ -4,5 +4,3 @@ export * from "./typo";
 export * from "./polices";
 export * from "./logo";
 export * from "./composants";
-export * from "./texte";
-export * from "./garde-titre";

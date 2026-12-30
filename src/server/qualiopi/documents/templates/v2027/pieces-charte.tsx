@@ -18,8 +18,8 @@ import {
   CHARTE2_COULEURS as C,
   CHARTE2_ESPACES as E,
   CHARTE2_TYPO as T,
-  LigneChamp,
 } from "@/server/qualiopi/documents/charte/v2";
+import { LigneChamp, tientSurUnePage } from "./page-2027";
 
 const G = T.graisses;
 
@@ -33,6 +33,7 @@ export const stylesPiece = StyleSheet.create({
     paddingVertical: E.carteV,
     paddingHorizontal: E.carteH,
   },
+  sectionLongue: { marginBottom: E.ecartBlocs },
   sectionTitre: {
     fontSize: T.titre3.taille,
     fontWeight: G.grasse,
@@ -104,7 +105,7 @@ export const stylesPiece = StyleSheet.create({
   gras: { fontWeight: G.grasse },
 });
 
-/** Section numérotée : carte sécable, titre jamais seul en bas de page. */
+/** Section numérotée : carte entière, ou sans cadre si elle dépasse une page. */
 export function SectionCarte({
   title,
   children,
@@ -112,10 +113,11 @@ export function SectionCarte({
   title: string;
   children?: React.ReactNode;
 }): React.ReactElement {
+  const entiere = tientSurUnePage(children);
   return (
     <>
       <GardeTitre hauteur={/signature/i.test(title) ? 190 : 72} />
-      <View style={stylesPiece.section}>
+      <View style={entiere ? stylesPiece.section : stylesPiece.sectionLongue} wrap={!entiere}>
         <Text style={stylesPiece.sectionTitre}>{title}</Text>
         {children}
       </View>

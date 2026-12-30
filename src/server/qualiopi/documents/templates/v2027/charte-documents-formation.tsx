@@ -14,12 +14,8 @@ import React from "react";
 import { Image, StyleSheet, View } from "@react-pdf/renderer";
 import { Text } from "../../charte/v2/texte";
 
-import {
-  CHARTE2_COULEURS as C,
-  CHARTE2_ESPACES as E,
-  CHARTE2_TYPO as T,
-  Carte,
-} from "../../charte/v2";
+import { CHARTE2_COULEURS as C, CHARTE2_ESPACES as E, CHARTE2_TYPO as T } from "../../charte/v2";
+import { Carte } from "./page-2027";
 
 const s = StyleSheet.create({
   paragraphe: {
@@ -132,7 +128,7 @@ export function CartePhrase({
   grande?: boolean;
 }): React.ReactElement {
   return (
-    <Carte>
+    <Carte cadreEntier>
       {phrase ? (
         <Text style={[s.paragraphe, grande ? { fontSize: T.titre3.taille } : {}]}>{phrase}</Text>
       ) : null}
@@ -170,7 +166,7 @@ export function BlocVerification({
   explication: string;
 }): React.ReactElement {
   return (
-    <Carte titre="Vérification d'authenticité" insecable>
+    <Carte cadreEntier titre="Vérification d'authenticité" insecable>
       <View style={s.qr}>
         {qrDataUrl ? (
           // eslint-disable-next-line jsx-a11y/alt-text -- @react-pdf/renderer n'a pas d'attribut alt
@@ -194,7 +190,7 @@ export function CarteSignatureCachet({
   lignes: string[];
 }): React.ReactElement {
   return (
-    <Carte titre="Signature et cachet" insecable>
+    <Carte cadreEntier titre="Signature et cachet" insecable>
       <View style={s.signature}>
         <View style={s.signatureCadre}>
           {lignes.map((ligne, i) => (

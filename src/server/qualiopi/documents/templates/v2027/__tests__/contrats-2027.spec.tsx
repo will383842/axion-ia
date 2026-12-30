@@ -55,6 +55,7 @@ import { MandatOpcoPdf as MandatV2 } from "../mandat-opco";
 import { QualiopiPage as QualiopiPageV2 } from "../cadre-v2-contrats";
 import { PDF_V2027 } from "../interrupteur";
 import { exigerTexteIdentique } from "./texte-identique";
+import { PageCharte as PageCharte2027 } from "../page-2027";
 
 beforeAll(() => {
   registerPdfTestFontsFallback();
@@ -433,6 +434,7 @@ const CAS: readonly Cas[] = [
 // ============================================================
 
 const TYPES_PAGE: ReadonlySet<unknown> = new Set([
+  PageCharte2027,
   QualiopiPageV1,
   PageCharteV1,
   QualiopiPageV2,
@@ -478,7 +480,7 @@ function texteCorps(doc: React.ReactElement, puceAncienne = false): string {
 }
 
 const sansTypeNiEnfants = (doc: React.ReactElement) =>
-  proprietesDesPages(doc).map(({ type: _t, children: _c, ...reste }) => reste);
+  proprietesDesPages(doc).map(({ type: _t, children: _c, suite: _s, ...reste }) => reste);
 
 describe("P3b : le texte du corps est celui de la pièce actuelle, mot pour mot", () => {
   for (const cas of CAS) {
@@ -620,7 +622,9 @@ describe("P3b : sources v2027", () => {
       .filter((f) => f.endsWith(".ts") || f.endsWith(".tsx"))
       .filter((f) => !f.endsWith(".spec.tsx") && !f.endsWith(".spec.ts"));
     for (const f of fichiers) {
-      expect(lire(path.join(racine, f)), f).not.toMatch(/v2027\/(?!interrupteur)/);
+      expect(lire(path.join(racine, f)), f).not.toMatch(
+        /v2027\/(?!interrupteur|composition-pieces)/,
+      );
     }
   });
 });
