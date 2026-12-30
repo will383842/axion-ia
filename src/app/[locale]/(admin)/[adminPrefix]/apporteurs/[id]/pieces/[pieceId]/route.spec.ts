@@ -23,7 +23,9 @@ vi.mock("@/server/auth/habilitations", async (orig) => ({
 vi.mock("@/features/apporteurs-reseau/requetes-console", () => ({
   lireOctetsPiece: async () => d.piece,
 }));
-vi.mock("@/lib/prisma", () => ({ prisma: { activityLog: { create: d.log } } }));
+vi.mock("@/lib/prisma", () => ({
+  prisma: { activityLog: { create: d.log, findMany: async () => [] } },
+}));
 vi.mock("@/features/apporteurs-reseau/signaler", () => ({ signalerErreurReseau: d.signaler }));
 vi.mock("@/server/careers/clamav", () => ({ analyserOctets: async () => ({ issue: "sain" }) }));
 

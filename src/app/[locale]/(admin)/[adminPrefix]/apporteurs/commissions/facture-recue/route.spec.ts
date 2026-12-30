@@ -5,7 +5,9 @@ import type { NextRequest } from "next/server";
 const lue = vi.hoisted(() => vi.fn());
 vi.mock("@/auth", () => ({ auth: async () => ({ user: { id: "a", role: "admin" } }) }));
 vi.mock("@/server/auth/garde-route-console", () => ({ refuserSiHorsConsole: async () => null }));
-vi.mock("@/lib/prisma", () => ({ prisma: { apporteurFactureRecue: { findUnique: lue } } }));
+vi.mock("@/lib/prisma", () => ({
+  prisma: { apporteurFactureRecue: { findUnique: lue }, activityLog: { findMany: async () => [] } },
+}));
 vi.mock("@/lib/r2-storage", () => ({ getObjectBufferR2: async () => Buffer.from("x") }));
 vi.mock("@/features/apporteurs-reseau/pieces-chiffrement", () => ({
   lireContenuPiece: (o: Buffer) => o,

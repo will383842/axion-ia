@@ -16,6 +16,7 @@ import { prisma } from "@/lib/prisma";
 import { getObjectBufferR2 } from "@/lib/r2-storage";
 import { peutEngager } from "@/server/auth/habilitations";
 import { refuserSiHorsConsole } from "@/server/auth/garde-route-console";
+import { verifierAvantUsage } from "@/server/securite/fichiers-a-controler";
 
 export const dynamic = "force-dynamic";
 
@@ -44,7 +45,17 @@ export async function GET(
     return new NextResponse("Facture introuvable.", { status: 404 });
   const stocke = await getObjectBufferR2(f.cleR2);
   if (!stocke) return new NextResponse("Fichier indisponible.", { status: 404 });
-  return new NextResponse(new Uint8Array(lireContenuPiece(stocke)), {
+  const clair = lireContenuPiece(stocke);
+  // Reçue pendant une panne d'antivirus : servie seulement après un verdict sain.
+  const controle = await verifierAvantUsage("ApporteurFactureRecue", id, async () => clair);
+  if (controle === "infecte")
+    return new NextResponse("L'antivirus a trouvé un risque dans ce fichier.", { status: 409 });
+  if (controle === "muet")
+    return new NextResponse(
+      "La vérification antivirus est momentanément indisponible. Réessayez dans quelques minutes.",
+      { status: 503 },
+    );
+  return new NextResponse(new Uint8Array(clair), {
     status: 200,
     headers: {
       "content-type": "application/pdf",

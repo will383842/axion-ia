@@ -8,6 +8,7 @@ import JSZip from "jszip";
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     documentGenere: { findFirst: vi.fn() },
+    activityLog: { findMany: async () => [] },
     trainerDocumentContenu: { findUnique: vi.fn() },
   },
 }));

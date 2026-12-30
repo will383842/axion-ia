@@ -33,6 +33,7 @@ vi.mock("@/lib/prisma", () => {
       update: (...a: unknown[]) => m.preuveUpdate(...a),
     },
     activityLog: {
+      findMany: async () => [],
       findFirst: (...a: unknown[]) => m.logFindFirst(...a),
       create: (...a: unknown[]) => m.logCreate(...a),
     },

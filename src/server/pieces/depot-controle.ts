@@ -6,9 +6,10 @@
  * apporteur aujourd'hui ; dossier formateur, « Mon dossier », dépôt de facture demain) :
  *   1. format (PDF, PNG, JPG) par l'extension ET les premiers octets ;
  *   2. taille (10 Mo au plus, jamais vide) ;
- *   3. antivirus, 60 s au plus : le verdict « sain » est OBLIGATOIRE — infecté = refusé,
- *      antivirus muet ou en erreur = refusé aussi (jamais de pièce gardée sans verdict), et
- *      l'alerte « antivirus muet » part au plus une fois par quart d'heure ;
+ *   3. antivirus, 60 s au plus : infecté = refusé. Antivirus muet ou en erreur = refusé, SAUF si
+ *      l'appelant demande `accepterSiMuet` (dépôt d'une personne extérieure) : la pièce est rendue
+ *      marquée `aControler`, et l'appelant pose la marque (`server/securite/fichiers-a-controler.ts`).
+ *      L'alerte « antivirus muet » part au plus une fois par quart d'heure ;
  *   4. empreinte SHA-256 du CLAIR.
  * L'appelant garde SA transaction (tables, remplacement, purge) et chiffre au repos les
  * octets qu'il écrit (enveloppe binaire « AXB1 » de `pii-crypto`, `chiffrerPieceAuRepos`
@@ -64,6 +65,8 @@ export interface PieceControlee {
   readonly octets: Uint8Array;
   /** Le nom à garder, avec l'extension du fichier réellement enregistré. */
   readonly nomFichier: string;
+  /** Antivirus muet, pièce acceptée : à marquer « à contrôler » avec elle. */
+  readonly aControler?: true;
 }
 
 export type ResultatControle = PieceControlee | { readonly ok: false; readonly message: string };
@@ -99,6 +102,8 @@ export async function controlerPiece(
     readonly alerterAntivirusIndisponible: () => unknown;
     /** Dépôt depuis un téléphone : HEIC/HEIF/WebP acceptés et convertis, 25 Mo (lot 39). */
     readonly photosMobile?: boolean;
+    /** Antivirus muet : accepter la pièce, marquée `aControler`, au lieu de la refuser. */
+    readonly accepterSiMuet?: boolean;
   },
 ): Promise<ResultatControle> {
   if (options.photosMobile) return controlerPieceMobile(nomFichier, octets, options);
@@ -116,12 +121,14 @@ export async function controlerPiece(
     verdict = { issue: "indisponible", raison: "erreur" };
   }
   if (verdict.issue === "infecte") return { ok: false, message: MESSAGES_DEPOT.infecte };
-  if (verdict.issue !== "sain") {
+  const muet = verdict.issue !== "sain";
+  if (muet) {
     options.alerterAntivirusIndisponible();
-    return { ok: false, message: MESSAGES_DEPOT.antivirusMuet };
+    if (!options.accepterSiMuet) return { ok: false, message: MESSAGES_DEPOT.antivirusMuet };
   }
   return {
     ok: true,
+    ...(muet ? { aControler: true as const } : {}),
     typeMime: MIME[format] ?? "application/octet-stream",
     taille: octets.length,
     sha256: createHash("sha256").update(octets).digest("hex"),
@@ -143,7 +150,10 @@ function nomAvecExtension(nom: string, extension: string): string {
 async function controlerPieceMobile(
   nomFichier: string,
   octets: Uint8Array,
-  options: { readonly alerterAntivirusIndisponible: () => unknown },
+  options: {
+    readonly alerterAntivirusIndisponible: () => unknown;
+    readonly accepterSiMuet?: boolean;
+  },
 ): Promise<ResultatControle> {
   // 1. la taille, AVANT toute conversion
   if (octets.length === 0) return { ok: false, message: MESSAGES_DEPOT.vide };
@@ -163,9 +173,10 @@ async function controlerPieceMobile(
     verdict = { issue: "indisponible", raison: "erreur" };
   }
   if (verdict.issue === "infecte") return { ok: false, message: MESSAGES_DEPOT.infecte };
-  if (verdict.issue !== "sain") {
+  const muet = verdict.issue !== "sain";
+  if (muet) {
     options.alerterAntivirusIndisponible();
-    return { ok: false, message: MESSAGES_DEPOT.antivirusMuet };
+    if (!options.accepterSiMuet) return { ok: false, message: MESSAGES_DEPOT.antivirusMuet };
   }
   // 4. conversion / nettoyage
   const n = await normaliserPiece(type, octets);
@@ -178,6 +189,7 @@ async function controlerPieceMobile(
   }
   return {
     ok: true,
+    ...(muet ? { aControler: true as const } : {}),
     typeMime: n.typeMime,
     taille: n.octets.length,
     sha256: createHash("sha256").update(n.octets).digest("hex"),

@@ -1,5 +1,9 @@
 // Console « Commissions » : les primes à payer sur la facture de la personne (lot 4-F1). Rendu serveur.
 
+import {
+  FichiersAControler,
+  lireFichiersMarques,
+} from "@/components/admin/securite/FichiersAControler";
 import * as Sentry from "@sentry/nextjs";
 
 import { auth } from "@/auth";
@@ -55,7 +59,11 @@ async function lire() {
   const regles = new Map<string, RegleEcheance>();
   for (const id of new Set(primes.map((p) => p.apporteurId)))
     regles.set(id, await regleFactureRecue(id, aujourdhui));
-  return { primes, factures, societe, envoyes, regimes, regles };
+  const marquees = await lireFichiersMarques(
+    "ApporteurFactureRecue",
+    factures.map((f) => ({ id: f.id, libelle: `Facture n° ${f.numero} (${f.personne})` })),
+  );
+  return { primes, factures, societe, envoyes, regimes, regles, marquees };
 }
 
 export async function BlocFacturesRecues({
@@ -83,7 +91,7 @@ export async function BlocFacturesRecues({
         </p>
       </AdminBloc>
     );
-  const { primes, factures, societe, envoyes, regimes, regles } = donnees;
+  const { primes, factures, societe, envoyes, regimes, regles, marquees } = donnees;
   const enControle = new Set(
     factures.filter((f) => f.statut === "a_controler").flatMap((f) => f.commissionIds),
   );
@@ -94,6 +102,7 @@ export async function BlocFacturesRecues({
 
   return (
     <AdminBloc teinte="terracotta" titre={titre}>
+      <FichiersAControler fichiers={marquees} />
       {parPersonne.size === 0 && factures.length === 0 ? (
         <p className="text-[color:var(--color-admin-fg-muted)]">
           Aucune prime n&apos;attend de facture.
