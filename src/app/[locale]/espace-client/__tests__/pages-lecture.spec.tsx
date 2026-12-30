@@ -148,7 +148,13 @@ const mesPieces = (pieces: PieceVue[], tronque = false, remisAutrement = false) 
 const mesPrestations = (prestations: Prestation[], tronque = false) =>
   d.prestations.mockResolvedValue({ prestations, tronque });
 const maPrestation = (p: Partial<MaPrestation> = {}) =>
-  d.maPrestation.mockResolvedValue({ prestation: prestation(), pieces: [], tronque: false, ...p });
+  d.maPrestation.mockResolvedValue({
+    prestation: prestation(),
+    pieces: [],
+    tronque: false,
+    remisAutrement: false,
+    ...p,
+  });
 
 const journal = vi.spyOn(console, "error");
 beforeEach(() => {
@@ -426,8 +432,6 @@ describe("accueil", () => {
 describe("documents de session remis hors de l'espace", () => {
   const PHRASE =
     "comme la convention, la facture ou les certificats, vous sont remis par votre interlocuteur habituel.";
-  const session = (nomsOuverts: boolean) => [{ ...prestation().sessions[0]!, nomsOuverts }];
-
   it("la page des documents le dit, vide ou non, et seulement alors", async () => {
     for (const pieces of [[], [facture]]) {
       mesPieces(pieces, false, true);
@@ -439,13 +443,13 @@ describe("documents de session remis hors de l'espace", () => {
     }
   });
 
-  it("la page d'une prestation aussi, si l'une de ses sessions est fermée ; pas au Lecteur", async () => {
-    maPrestation({ prestation: prestation(1, { sessions: session(false) }) });
+  it("la page d'une prestation aussi, et seulement si la lecture le dit ; pas au Lecteur", async () => {
+    maPrestation({ remisAutrement: true });
     expect(texte(await html(Prestation as Page))).toContain(PHRASE);
     d.session.mockResolvedValue(membre("lecteur"));
     expect(texte(await html(Prestation as Page))).not.toContain(PHRASE);
     d.session.mockResolvedValue(membre());
-    maPrestation({ prestation: prestation(1, { sessions: session(true) }) });
+    maPrestation();
     expect(texte(await html(Prestation as Page))).not.toContain(PHRASE);
   });
 });

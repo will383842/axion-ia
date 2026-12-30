@@ -47,13 +47,18 @@ export const famillesVisibles: FamillesVisibles = (role: RoleEspaceClient) =>
 export const familleDemandee: FamilleDemandee = (role, valeur) =>
   famillesVisibles(role).find((f) => f === valeur) ?? null;
 
-/** Ce rôle verrait des pièces de session, et l'une de ces sessions garde les siennes fermées. */
+/**
+ * Ce rôle verrait des pièces de session, et l'une de ces sessions garde les siennes fermées, ou l'une des
+ * pièces qu'il verrait reste hors de l'espace (`retenues` : déjà bornées à son rôle par la lecture).
+ */
 export const documentsRemisAutrement = (
   role: RoleEspaceClient,
   prestations: readonly Pick<PrestationVue, "sessions">[],
+  retenues: readonly unknown[] = [],
 ): boolean =>
-  (peutVoir(role, "conventions") || peutVoir(role, "certificats")) &&
-  prestations.some((p) => p.sessions.some((s) => !s.nomsOuverts || s.piecesFermees === true));
+  retenues.length > 0 ||
+  ((peutVoir(role, "conventions") || peutVoir(role, "certificats")) &&
+    prestations.some((p) => p.sessions.some((s) => !s.nomsOuverts || s.piecesFermees === true)));
 
 // ── Prestations ──────────────────────────────────────────────────────────────
 

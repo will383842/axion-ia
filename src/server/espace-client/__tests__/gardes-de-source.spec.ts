@@ -310,6 +310,8 @@ describe("cloisonnement des services", () => {
     "documentProjetContenu",
     // Y a-t-il un lien de signature encore valable ? Jamais le jeton.
     "documentSignatureToken",
+    // La convocation est-elle arrivée ? Inscription et date d'envoi seulement, jamais l'adresse.
+    "emailLog",
     "enrollment",
     "espaceClientMembre",
     // L8 : deux moyennes figées, d'au moins 5 personnes chacune, sans aucune personne.

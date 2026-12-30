@@ -85,9 +85,9 @@ export function sessionAuxNomsOuverts(dateDebut: Date): boolean {
 
 /**
  * LA preuve qu'un stagiaire a reçu l'information : SA convocation de CETTE session, produite avec la phrase
- * sur l'espace client, et jointe à un e-mail parti (`envoyeAt` ne se pose qu'alors). `convocationEnvoyeeAt`
- * ne suffit pas : sans la convocation v2, l'e-mail ne joint aucune pièce. Une convocation annulée depuis
- * compte : elle est arrivée.
+ * sur l'espace client, jointe à un e-mail (`envoyeAt`, posé à la mise en file), ET un envoi arrivé au journal
+ * des e-mails (`envoisDeConvocationArrives`). `convocationEnvoyeeAt` ne suffit pas : sans la convocation v2,
+ * l'e-mail ne joint aucune pièce. Une convocation annulée depuis compte : elle est arrivée.
  */
 export const CONVOCATION_QUI_INFORME = {
   type: "convocation",
@@ -98,28 +98,70 @@ export const CONVOCATION_QUI_INFORME = {
 /** Tous les inscrits, quel que soit leur statut : une pièce déjà produite peut nommer qui est parti depuis. */
 export const SELECT_SESSION_A_INFORMER = {
   id: true,
-  enrollments: { select: { traineeId: true } },
-  documents: { where: CONVOCATION_QUI_INFORME, select: { traineeId: true } },
+  statut: true,
+  enrollments: { select: { id: true, traineeId: true } },
+  documents: { where: CONVOCATION_QUI_INFORME, select: { traineeId: true, createdAt: true } },
 } satisfies Prisma.TrainingSessionSelect;
 
 export type SessionAInformer = Prisma.TrainingSessionGetPayload<{
   select: typeof SELECT_SESSION_A_INFORMER;
 }>;
 
+/** Les convocations parties et non rebondies de ces inscriptions, au journal des e-mails. */
+export const envoisDeConvocationArrives = (
+  enrollmentIds: readonly string[],
+): Prisma.EmailLogWhereInput => ({
+  template: "qualiopi-convocation",
+  entityType: "Enrollment",
+  entityId: { in: [...enrollmentIds] },
+  status: "sent",
+  bouncedAt: null,
+});
+
+export const SELECT_ENVOI_ARRIVE = {
+  entityId: true,
+  createdAt: true,
+} satisfies Prisma.EmailLogSelect;
+
+export type EnvoiArrive = Prisma.EmailLogGetPayload<{ select: typeof SELECT_ENVOI_ARRIVE }>;
+
 export interface InformationSession {
   readonly informes: ReadonlySet<string>;
-  /** Vrai aussi sans aucun inscrit : la pièce ne nomme alors personne. */
+  /**
+   * Faux sans aucun inscrit, et pour une session reportée (ses inscrits sont partis sur la suivante) : rien
+   * ne prouve alors que ceux que la pièce nomme ont été informés.
+   */
   readonly tousInformes: boolean;
 }
 
 /** Par session. Une session qui n'y est pas n'a informé personne. */
 export type InformationsSessions = ReadonlyMap<string, InformationSession>;
 
-export function informationsDe(sessions: readonly SessionAInformer[]): InformationsSessions {
+/** L'envoi doit suivre la convocation : celui d'une session d'avant un report ne prouve rien pour celle-ci. */
+export function informationsDe(
+  sessions: readonly SessionAInformer[],
+  envois: readonly EnvoiArrive[],
+): InformationsSessions {
+  const dernierEnvoi = new Map<string, number>();
+  for (const { entityId, createdAt } of envois) {
+    if (entityId === null) continue;
+    dernierEnvoi.set(entityId, Math.max(dernierEnvoi.get(entityId) ?? 0, createdAt.getTime()));
+  }
   return new Map(
     sessions.map((s) => {
-      const informes = new Set(s.documents.flatMap((d) => (d.traineeId ? [d.traineeId] : [])));
-      const tousInformes = s.enrollments.every((e) => informes.has(e.traineeId));
+      const informes = new Set(
+        s.enrollments.flatMap((e) => {
+          const envoi = dernierEnvoi.get(e.id);
+          const arrivee =
+            envoi !== undefined &&
+            s.documents.some((d) => d.traineeId === e.traineeId && d.createdAt.getTime() <= envoi);
+          return arrivee ? [e.traineeId] : [];
+        }),
+      );
+      const tousInformes =
+        s.statut !== "reportee" &&
+        s.enrollments.length > 0 &&
+        s.enrollments.every((e) => informes.has(e.traineeId));
       return [s.id, { informes, tousInformes }];
     }),
   );
@@ -628,6 +670,61 @@ export function documentsNominatifsVisiblesPar(
     coachingSessionId: null,
     session: { dateDebut: debutApresInformation() },
     AND: [{ OR: couples }, { OR: [{ clientId: null }, { clientId: { in: idsDe(perimetre) } }] }],
+  };
+}
+
+/** Une clause par session, pas une par stagiaire : leur nombre n'est pas borné. */
+function couplesSessionStagiaires(inscriptions: readonly InscriptionLue[]) {
+  const parSession = new Map<string, string[]>();
+  for (const i of inscriptions) {
+    const stagiaires = parSession.get(i.sessionId);
+    if (stagiaires) stagiaires.push(i.traineeId);
+    else parSession.set(i.sessionId, [i.traineeId]);
+  }
+  return [...parSession].map(([sessionId, stagiaires]) => ({
+    sessionId,
+    traineeId: { in: stagiaires },
+  }));
+}
+
+/**
+ * Les certificats des salariés de l'entreprise inscrits en session inter : jamais servis ici, ils sont remis
+ * autrement. Seules SES inscriptions sont lues. Sert à le dire, jamais à les montrer.
+ */
+export function certificatsRemisAutrement(
+  perimetre: PerimetreClient,
+  types: readonly TypeDocument[],
+  inscriptions: readonly InscriptionLue[],
+): Prisma.DocumentGenereWhereInput {
+  const couples = couplesSessionStagiaires(
+    inscriptions.filter((i) => i.session.interEntreprises && inscriptionEstVisible(perimetre, i)),
+  );
+  if (couples.length === 0 || types.length === 0) return AUCUNE_LIGNE;
+  return { type: { in: [...types] }, coachingSessionId: null, OR: couples };
+}
+
+/**
+ * Les conventions d'une session de l'entreprise retenues parce qu'un inscrit n'est pas prouvé informé. Sert
+ * à le dire, y compris quand la session n'appartient à aucune prestation montrée.
+ */
+export function conventionsRetenues(
+  perimetre: PerimetreClient,
+  types: readonly TypeDocument[],
+  informations: InformationsSessions,
+): Prisma.DocumentGenereWhereInput {
+  const jadisInter = new Set(perimetre.sessionsJadisInter);
+  const retenues = [...informations].flatMap(([id, i]) =>
+    i.tousInformes || jadisInter.has(id) ? [] : [id],
+  );
+  const nominatifs = types.filter((t) => !NE_NOMMENT_PERSONNE.includes(t));
+  if (retenues.length === 0 || nominatifs.length === 0) return AUCUNE_LIGNE;
+  return {
+    type: { in: nominatifs },
+    traineeId: null,
+    sessionId: { in: retenues },
+    // `informations` couvre aussi des sessions inter : seules les siennes, jamais inter.
+    session: { interEntreprises: false, clientId: { in: idsDe(perimetre) } },
+    OR: [{ clientId: null }, { clientId: { in: idsDe(perimetre) } }],
   };
 }
 

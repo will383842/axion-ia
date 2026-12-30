@@ -205,19 +205,65 @@ async function session(plus: Record<string, unknown>): Promise<string> {
   return id;
 }
 
-/** Une convention naît toujours d'une session : ici, intra et de cette entreprise. */
-const convention = async (clientId: string, plus: Record<string, unknown> = {}): Promise<Piece> =>
-  document("convention", { clientId, sessionId: await session({ clientId }), ...plus });
+/** Une convention naît toujours d'une session : ici, intra, de cette entreprise, avec un inscrit informé. */
+async function convention(clientId: string, plus: Record<string, unknown> = {}): Promise<Piece> {
+  const sessionId = (plus["sessionId"] as string | undefined) ?? (await session({ clientId }));
+  await informer(sessionId);
+  return document("convention", { clientId, ...plus, sessionId });
+}
+
+/** Un inscrit qui a reçu sa convocation, sans certificat. */
+async function informer(sessionId: string): Promise<void> {
+  const t = await prisma.trainee.create({
+    data: { nom: "Essai", prenom: "Alix", email: `${numero()}@exemple.invalid` },
+  });
+  await prisma.enrollment.create({
+    data: { sessionId, traineeId: t.id, financementType: "opco" },
+  });
+  await convoquer(sessionId, t.id);
+}
+
+/** La trace de l'envoi au journal des e-mails, pour l'inscription de ce stagiaire. */
+async function tracerEnvoi(
+  sessionId: string,
+  traineeId: string,
+  plus: Record<string, unknown> = {},
+): Promise<void> {
+  const inscrit = await prisma.enrollment.findFirst({
+    where: { sessionId, traineeId },
+    select: { id: true },
+  });
+  if (inscrit === null) return;
+  await prisma.emailLog.create({
+    data: {
+      template: "qualiopi-convocation",
+      recipient: `${MARQUE}@exemple.invalid`,
+      entityType: "Enrollment",
+      entityId: inscrit.id,
+      status: "sent",
+      sentAt: new Date("2027-01-06T08:00:00Z"),
+      createdAt: new Date("2027-01-06T08:00:00Z"),
+      ...plus,
+    } as never,
+  });
+}
 
 /** La convocation de ce stagiaire pour cette session, partie : sa preuve d'information. */
-const convoquer = (sessionId: string, traineeId: string, plus: Record<string, unknown> = {}) =>
-  document("convocation", {
+async function convoquer(
+  sessionId: string,
+  traineeId: string,
+  plus: Record<string, unknown> = {},
+  envoi: Record<string, unknown> | null = {},
+): Promise<void> {
+  await document("convocation", {
     sessionId,
     traineeId,
     envoyeAt: new Date(),
     createdAt: new Date("2027-01-05T08:00:00Z"),
     ...plus,
   });
+  if (envoi !== null) await tracerEnvoi(sessionId, traineeId, envoi);
+}
 
 /** Une inscription, informée, et son certificat de réalisation. */
 async function inscrire(sessionId: string, clientId: string | null = null, informe = true) {
@@ -348,6 +394,7 @@ afterAll(async () => {
     await tx.documentSignature.deleteMany({ where: { documentGenere: { numero: marque } } });
     await tx.documentSignatureToken.deleteMany({ where: { documentGenere: { numero: marque } } });
     await tx.factureFormation.deleteMany({ where: { numero: marque } });
+    await tx.emailLog.deleteMany({ where: { recipient: `${MARQUE}@exemple.invalid` } });
     await tx.enrollment.deleteMany({ where: { sessionId: { in: sessions } } });
     await tx.projetDevis.deleteMany({ where: dans });
     const documents = await tx.documentProjet.findMany({ where: dans, select: { id: true } });
@@ -550,6 +597,8 @@ describe("pièces au nom des stagiaires", () => {
     const inter = await session({ interEntreprises: true, ...dates });
     const { certificat } = await inscrire(intra);
     const place = await inscrire(inter, a);
+    // Un certificat de session inter est toujours remis autrement : il a ses propres essais.
+    await prisma.documentGenere.delete({ where: { id: place.certificat.id } });
     const deSession = await facture({ clientId: a, sessionId: intra });
     const dePlace = await facture({
       sessionId: inter,
@@ -817,6 +866,169 @@ describe("une pièce qui nomme les inscrits", () => {
 });
 
 // ── Employeurs et sessions qui changent ──────────────────────────────────────
+
+// ── Session reportée, vide, inter, envoi non arrivé (REFONTE-472) ────────────
+
+/** Liste et téléchargement d'une même pièce, plus la phrase. */
+async function lu(m: Membre, p: Piece) {
+  const lues = (await lireMesPieces(m))!;
+  const ligne = lues.pieces.find((x) => x.id === p.id);
+  const route = await ouvrir(m, p);
+  return {
+    listee: ligne !== undefined,
+    servable: ligne?.servable ?? false,
+    servie: route.vers === URL_SIGNEE,
+    remisAutrement: lues.remisAutrement,
+  };
+}
+const FERMEE = { servable: false, servie: false, remisAutrement: true };
+const OUVERTE = { listee: true, servable: true, servie: true };
+
+/** Une session intra, deux pièces au niveau de la session. */
+async function deSession(a: string, plus: Record<string, unknown> = {}) {
+  const intra = await session({ clientId: a, ...plus });
+  return {
+    intra,
+    convention: await document("convention", { clientId: a, sessionId: intra }),
+    facture: await facture({ clientId: a, sessionId: intra }),
+  };
+}
+
+describe("session reportée, ou sans aucun inscrit", () => {
+  it.each(["avec un devis", "seule"])(
+    "reportée (%s) : ni convention ni facture de session",
+    async (cas) => {
+      const a = await fiche();
+      const d1 =
+        cas === "avec un devis"
+          ? { devisId: (await devis(a)).id }
+          : ({} as Record<string, unknown>);
+      const x = await deSession(a, d1);
+      const un = await inscrire(x.intra);
+      const m = await membre(a);
+      expect(await lu(m, x.convention)).toMatchObject(OUVERTE);
+      // Le report : l'inscrit part sur la nouvelle session, l'ancienne n'en a plus aucun.
+      const nouvelle = await session({ clientId: a, sessionReporteeId: x.intra });
+      await prisma.enrollment.update({ where: { id: un.id }, data: { sessionId: nouvelle } });
+      await prisma.trainingSession.update({
+        where: { id: x.intra },
+        data: { statut: "reportee" },
+      });
+      expect(await lu(m, x.convention)).toMatchObject({ ...FERMEE, listee: false });
+      expect(await lu(m, x.facture)).toMatchObject({ ...FERMEE, listee: true });
+    },
+  );
+
+  it("reportée en gardant un inscrit informé : fermée aussi", async () => {
+    const a = await fiche();
+    const x = await deSession(a);
+    await inscrire(x.intra);
+    await prisma.trainingSession.update({ where: { id: x.intra }, data: { statut: "reportee" } });
+    const m = await membre(a);
+    expect(await lu(m, x.convention)).toMatchObject(FERMEE);
+    expect(await lu(m, x.facture)).toMatchObject(FERMEE);
+  });
+
+  it("aucun inscrit : la convention et la facture restent hors de l'espace, et on le dit", async () => {
+    const a = await fiche();
+    const x = await deSession(a);
+    const m = await membre(a);
+    expect(await lu(m, x.convention)).toMatchObject({ ...FERMEE, listee: false });
+    expect(await lu(m, x.facture)).toMatchObject({ ...FERMEE, listee: true });
+  });
+});
+
+describe("la preuve d'envoi au journal des e-mails", () => {
+  it.each<[string, Record<string, unknown> | null]>([
+    ["aucune trace", null],
+    ["en attente", { status: "pending", sentAt: null }],
+    ["échoué", { status: "failed", sentAt: null }],
+    ["rebondi", { status: "sent", bouncedAt: new Date("2027-01-06T09:00:00Z") }],
+    ["antérieur à la convocation", { createdAt: new Date("2027-01-01T08:00:00Z") }],
+    ["d'un autre gabarit", { template: "qualiopi-rappel-j1" }],
+  ])("envoi %s : le stagiaire n'est pas informé", async (_cas, envoi) => {
+    const a = await fiche();
+    const x = await deSession(a);
+    const un = await inscrire(x.intra, null, false);
+    await convoquer(x.intra, un.traineeId, {}, envoi);
+    const m = await membre(a);
+    expect(await lu(m, x.convention)).toMatchObject({ ...FERMEE, listee: false });
+    expect(await lu(m, un.certificat)).toMatchObject({ ...FERMEE, listee: false });
+    // Un nouvel envoi arrivé suffit.
+    await tracerEnvoi(x.intra, un.traineeId);
+    expect(await lu(m, x.convention)).toMatchObject(OUVERTE);
+    expect(await lu(m, un.certificat)).toMatchObject(OUVERTE);
+  });
+});
+
+describe("session inter : ce qui n'est pas servi se dit", () => {
+  const PRESTATION = async (m: Membre, inter: string) =>
+    (await lireMaPrestation(m, `session-${inter}`))!.remisAutrement;
+
+  async function decor(informe: boolean) {
+    const s = siren();
+    const a = await fiche({ siren: s });
+    const inter = await session({ interEntreprises: true });
+    const place = await inscrire(inter, a, informe);
+    // Une autre entreprise, pas informée : elle ne change rien pour celle-ci.
+    await inscrire(inter, await fiche({ siren: siren() }), false);
+    const dePlace = await facture({
+      sessionId: inter,
+      enrollmentId: place.id,
+      destinataireSiret: `${s}00011`,
+    });
+    return { a, inter, place, dePlace };
+  }
+  const avoir = (a: string, p: Piece) => facture({ clientId: a, avoirDeId: p.id });
+
+  it.each([
+    ["non informé", false],
+    ["effacé", true],
+  ])("inscrit %s : facture, avoir et certificat ; liste et prestation", async (cas, informe) => {
+    const x = await decor(informe);
+    const sonAvoir = await avoir(x.a, x.dePlace);
+    if (cas === "effacé") {
+      await prisma.trainee.update({
+        where: { id: x.place.traineeId },
+        data: { deletedAt: new Date() },
+      });
+    }
+    for (const role of ["responsable", "facturation", "formation_rh"] as const) {
+      const m = await membre(x.a, role);
+      expect((await lireMesPieces(m))!.remisAutrement, role).toBe(true);
+      expect(await PRESTATION(m, x.inter), role).toBe(true);
+    }
+    const m = await membre(x.a);
+    expect(await lu(m, x.dePlace)).toMatchObject({ ...FERMEE, listee: true });
+    expect(await lu(m, sonAvoir)).toMatchObject({ ...FERMEE, listee: true });
+  });
+
+  it("la phrase suit le rôle : sans facture, seul qui voit les certificats est averti", async () => {
+    const x = await decor(true);
+    await prisma.factureFormation.delete({ where: { id: x.dePlace.id } });
+    for (const [role, attendu] of [
+      ["responsable", true],
+      ["formation_rh", true],
+      ["facturation", false],
+      ["lecteur", false],
+    ] as const) {
+      const m = await membre(x.a, role);
+      expect((await lireMesPieces(m))!.remisAutrement, role).toBe(attendu);
+      expect(await PRESTATION(m, x.inter), role).toBe(attendu);
+    }
+  });
+
+  it("tout est servi : aucune phrase", async () => {
+    const x = await decor(true);
+    await prisma.documentGenere.delete({ where: { id: x.place.certificat.id } });
+    for (const role of ["responsable", "facturation", "formation_rh"] as const) {
+      const m = await membre(x.a, role);
+      expect((await lireMesPieces(m))!.remisAutrement, role).toBe(false);
+      expect(await PRESTATION(m, x.inter), role).toBe(false);
+    }
+    expect(await lu(await membre(x.a), x.dePlace)).toMatchObject(OUVERTE);
+  });
+});
 
 describe("ce qui a changé de mains", () => {
   it("facture et avoir de A, inscription passée à B : B ne voit rien, A garde les deux", async () => {
@@ -1439,6 +1651,7 @@ describe("prestations", () => {
   it("session annulée sans devis vivant : pas une prestation, ni en liste ni par adresse ; ses factures restent", async () => {
     const a = await fiche();
     const annulee = await session({ clientId: a, statut: "annulee" });
+    await informer(annulee);
     const f = await facture({ clientId: a, sessionId: annulee });
     const avoir = await facture({ clientId: a, sessionId: annulee, avoirDeId: f.id });
     const refuse = await devis(a, { statut: "refuse" });
@@ -1529,6 +1742,7 @@ describe("prestations", () => {
   it("au-delà de 200 : 200 lignes, et on le dit", async () => {
     const a = await fiche();
     const sessionId = await session({ clientId: a });
+    await informer(sessionId);
     await prisma.documentGenere.createMany({
       data: Array.from({ length: 200 }, () => ({
         type: "convention" as const,

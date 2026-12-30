@@ -29,9 +29,19 @@ const lea = inscription("lea", SESSION);
 
 const recu = (...traineeIds: string[]): SessionAInformer => ({
   id: "s",
-  enrollments: [jean, lea].map((e) => ({ traineeId: e.traineeId })),
-  documents: traineeIds.map((traineeId) => ({ traineeId })),
+  statut: "planifiee",
+  enrollments: [jean, lea].map((e) => ({ id: e.id, traineeId: e.traineeId })),
+  documents: traineeIds.map((traineeId) => ({ traineeId, createdAt: LE("2027-01-05") })),
 });
+
+/** Chaque inscription a un envoi arrivé, après la convocation. */
+const arrives = (s: SessionAInformer, le = LE("2027-01-06")) =>
+  s.enrollments.map((e) => ({ entityId: e.id, createdAt: le }));
+const lues = (...sessions: SessionAInformer[]) =>
+  informationsDe(
+    sessions,
+    sessions.flatMap((s) => arrives(s)),
+  );
 
 const piece = (type: string, traineeId: string | null, inscrits: InscriptionLue[]) => ({
   id: `${type}-${traineeId ?? "session"}`,
@@ -50,7 +60,7 @@ function sorties(inscrits: InscriptionLue[], information: SessionAInformer) {
     piece("convention", null, inscrits),
     ...inscrits.map((i) => piece("certificat_realisation", i.traineeId, inscrits)),
   ];
-  const informations = informationsDe([information]);
+  const informations = lues(information);
   return [
     ...lire(documents, documentsDeSessionVisiblesPar(P_A, ["convention"], informations)),
     ...lire(
@@ -109,9 +119,24 @@ describe("chaque inscrit informé", () => {
     );
   });
 
-  it("sans aucun inscrit, la pièce ne nomme personne", () => {
-    const vide = informationsDe([{ id: "s", enrollments: [], documents: [] }]);
-    expect(vide.get("s")?.tousInformes).toBe(true);
+  it("sans aucun inscrit, rien ne prouve que ceux qu'elle nomme ont été informés", () => {
+    const vide = lues({ id: "s", statut: "planifiee", enrollments: [], documents: [] });
+    expect(vide.get("s")?.tousInformes).toBe(false);
+  });
+
+  it("session reportée : fermée, même avec des inscrits informés", () => {
+    const reportee = lues({ ...recu(jean.traineeId, lea.traineeId), statut: "reportee" });
+    expect(reportee.get("s")?.tousInformes).toBe(false);
+  });
+
+  it("sans envoi arrivé, ou avec un envoi antérieur à la convocation : pas informé", () => {
+    const s = recu(jean.traineeId, lea.traineeId);
+    for (const envois of [[], arrives(s, LE("2027-01-04"))]) {
+      expect(informationsDe([s], envois).get("s")?.informes.size).toBe(0);
+    }
+    expect(informationsDe([s], arrives(s).slice(0, 1)).get("s")?.informes).toEqual(
+      new Set([jean.traineeId]),
+    );
   });
 });
 
