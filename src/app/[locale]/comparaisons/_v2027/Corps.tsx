@@ -131,7 +131,7 @@ export function CorpsComparatifs2027() {
               id="t-pont"
             />
             <p className="cx-st">
-              La Journée IA part de vos tâches, chez vous, et classe vos priorités.
+              La Journée IA part de vos tâches, sur place, et classe vos priorités.
             </p>
             <Link className="cx-fl" href="/fr/journee-ia" prefetch={false}>
               Voir la Journée IA

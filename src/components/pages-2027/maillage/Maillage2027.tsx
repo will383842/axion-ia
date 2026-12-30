@@ -61,7 +61,7 @@ export function Maillage2027({
   secteurs = [],
   regions = [],
   prefixeVille = "Audit IA",
-  resumeVilles = "Cet audit, près de chez vous",
+  resumeVilles = "Cet audit, près de votre entreprise",
   cheminVilles = "/audit/par-ville",
 }: Props) {
   if (

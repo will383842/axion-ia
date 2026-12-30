@@ -92,7 +92,7 @@
   "textes_reecrits": {
     "titre": "Des colis pour l'étranger dont les pièces manquantes sont signalées avant le départ",
     "resume_court": "La commande alimente le dossier d'envoi, et les pièces manquantes sont signalées avant le départ du colis.",
-    "ce_que_ca_change": "Les oublis se voient pendant que le colis est encore chez vous. La personne qui prépare sait quelle pièce ou quelle adresse demander.",
+    "ce_que_ca_change": "Les oublis se voient pendant que le colis est encore dans vos locaux. La personne qui prépare sait quelle pièce ou quelle adresse demander.",
     "ligne_des_comptes": "Chiffre d'affaires",
     "situation_depart": "Un fabricant de cosmétiques de douze personnes décroche une commande à l'étranger. Le colis part sans sa liste de colisage, reste bloqué en douane, et le client s'impatiente pendant que le bureau cherche la pièce manquante.",
     "moyen": "La commande fournit adresse, quantités et poids. Le dossier est comparé à la liste de pièces du déclarant, et chaque absence est signalée.",
