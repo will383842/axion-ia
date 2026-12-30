@@ -29,7 +29,7 @@ export function AdminSubmitButton({
       disabled={pending}
       aria-busy={pending}
       className={cn(
-        variant === "destructive" ? "admin-button-refuse" : "admin-button",
+        variant === "destructive" ? "admin-button admin-button-refuse" : "admin-button",
         "min-h-[var(--target-admin-min-desktop)]",
         "disabled:opacity-60",
         className,

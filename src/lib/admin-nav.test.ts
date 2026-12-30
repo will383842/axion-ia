@@ -1098,7 +1098,7 @@ describe("menu rangé par fréquence d'usage (2026-09-28)", () => {
       "Contenu du site",
       "Tunnels",
       "Planification",
-      "Salle de presse",
+      "Espace presse",
       "Chatbot",
       "Banque d'images",
       "Documents",
