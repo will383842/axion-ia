@@ -137,6 +137,7 @@ export function FormationForm(props: FormationFormProps): React.ReactElement {
   // ── État mode création ────────────────────────────────────────────────────
   const [titre, setTitre] = useState(props.id !== undefined ? props.initial.titre : "");
   const [slug, setSlug] = useState("");
+  const [erreurSlug, setErreurSlug] = useState<string | null>(null);
   const [offreSiteId, setOffreSiteId] = useState("");
   const [dureeHeures, setDureeHeures] = useState<number | "">(0);
   const [modalite, setModalite] = useState<ModaliteFormation>("presentiel");
@@ -181,11 +182,13 @@ export function FormationForm(props: FormationFormProps): React.ReactElement {
   function handleTitreCreateChange(val: string) {
     setTitre(val);
     setSlug(slugify(val));
+    setErreurSlug(null);
   }
 
   function handleSubmitCreate(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
+    setErreurSlug(null);
     setSuccess(null);
 
     if (!offreSiteId) {
@@ -219,7 +222,8 @@ export function FormationForm(props: FormationFormProps): React.ReactElement {
       });
 
       if ("error" in result) {
-        setError(result.error);
+        if (result.champ === "slug") setErreurSlug(result.error);
+        else setError(result.error);
       } else {
         router.push(`${props.basePath}/${result.data.id}`);
       }
@@ -378,13 +382,27 @@ export function FormationForm(props: FormationFormProps): React.ReactElement {
             id="ff-slug"
             type="text"
             value={slug}
-            onChange={(e) => setSlug(e.target.value)}
+            onChange={(e) => {
+              setSlug(e.target.value);
+              setErreurSlug(null);
+            }}
+            aria-invalid={erreurSlug !== null}
+            aria-describedby={erreurSlug !== null ? "ff-slug-erreur" : undefined}
             required
             maxLength={180}
             placeholder="Auto-généré depuis le titre"
             className={inputCls}
           />
           <p className={hintCls}>Doit être unique. Généré automatiquement depuis le titre.</p>
+          {erreurSlug && (
+            <p
+              id="ff-slug-erreur"
+              role="alert"
+              className="text-[length:var(--text-admin-xs)] text-[color:var(--color-admin-error)]"
+            >
+              {erreurSlug}
+            </p>
+          )}
         </div>
 
         <div className="grid grid-cols-1 gap-[var(--space-admin-4)] sm:grid-cols-2">

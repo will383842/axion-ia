@@ -36,6 +36,7 @@ import {
   LOCKED_BY_SESSION_ERROR,
   type FormationVersionEntry,
 } from "@/server/qualiopi/formations/edit-guard";
+import { MESSAGE_SLUG_PRIS } from "@/server/qualiopi/formations/slug";
 
 type ActionResult<T> = { data: T } | { error: string };
 
@@ -102,6 +103,15 @@ const updateFormationSchema = z.object({
   codeCpf: z.string().max(20).optional(),
 });
 
+/**
+ * L'unicité violée porte-t-elle sur le slug ? Une collision du NUMÉRO reste à
+ * `withNumberRetry`, qui réalloue et réessaie.
+ */
+function estSlugDejaPris(err: unknown): boolean {
+  const e = err as { code?: string; meta?: { target?: unknown } } | null;
+  return e?.code === "P2002" && String(e.meta?.target ?? "").includes("slug");
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Actions
 // ─────────────────────────────────────────────────────────────────────────────
@@ -117,7 +127,7 @@ const updateFormationSchema = z.object({
  */
 export async function createFormationAction(
   input: z.infer<typeof createFormationSchema>,
-): Promise<ActionResult<{ id: string; numero: string }>> {
+): Promise<{ data: { id: string; numero: string } } | { error: string; champ?: "slug" }> {
   const session = await requireAdminWrite();
   const parsed = createFormationSchema.safeParse(input);
   if (!parsed.success) return { error: "Données invalides" };
@@ -146,7 +156,7 @@ export async function createFormationAction(
   // Allocation numéro séquentiel + insertion, avec retry sur collision (R7)
   const created = await withNumberRetry(async () => {
     const numero = await allocateFormationNumero();
-    return prisma.formation.create({
+    const insertion = prisma.formation.create({
       data: {
         numero,
         titre: v.titre,
@@ -174,7 +184,13 @@ export async function createFormationAction(
       },
       select: { id: true, numero: true },
     });
+    // Slug pris : rendu `null` ici, sinon le réessai du numéro le rejouerait 5 fois.
+    return insertion.catch((err: unknown) => {
+      if (estSlugDejaPris(err)) return null;
+      throw err;
+    });
   });
+  if (created === null) return { error: MESSAGE_SLUG_PRIS, champ: "slug" };
 
   await logQualiopiActivity({
     action: "qualiopi.formation.create",
