@@ -185,7 +185,8 @@ describe("page Backlinks", () => {
     const html = await rendre();
     expect(html).toContain("C&#x27;est à vous");
     expect(html).toContain("On attend le site");
-    expect(html).toContain("En ligne");
+    expect(html).toMatch(/>En ligne</);
+    expect(html).not.toContain("Pas encore contrôlé");
     expect(html).toContain("Vu le 24 décembre 2026");
     expect(html).toContain("Compte créé");
     expect(html).toContain("Vérifier que la fiche est en ligne");
@@ -214,7 +215,7 @@ describe("page Backlinks", () => {
     expect(html).not.toContain("Où en est-on");
     expect(html).not.toContain('<details class="carte group">');
     expect(html).toContain("Revenir à la vue d&#x27;ensemble");
-    expect(html).toContain('aria-current="page"');
+    expect(html).toMatch(/<a(?=[^>]*aria-current="page")(?=[^>]*class="carte touche)[^>]*>/);
   });
 
   it("n'écrit jamais un code inconnu", async () => {

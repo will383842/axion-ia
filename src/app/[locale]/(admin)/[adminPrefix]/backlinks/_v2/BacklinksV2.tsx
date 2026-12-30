@@ -216,7 +216,10 @@ function Ecran({
           <p className="doux">{`${liste.length} ${accorder(liste.length, "site", "sites")}`}</p>
         </div>
         {elements.length === 0 ? (
-          <EtatVide icone={SearchX} mot="Aucun site ne correspond." />
+          <EtatVide
+            icone={SearchX}
+            mot={vueEnsemble ? "Aucun site commencé." : "Aucun site ne correspond."}
+          />
         ) : (
           <ul className="flex flex-col gap-3">
             {elements.map((site) => (

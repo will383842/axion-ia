@@ -70,7 +70,7 @@ export function Resume({
               </span>
               {/* La ligne est réservée partout : choisir une tuile ne décale rien. */}
               <span className="text-[14px] text-[color:var(--cd-brique-fonce)]">
-                {active ? "Affiché" : " "}
+                {active ? "Affiché" : "\u00a0"}
               </span>
             </Link>
           </li>

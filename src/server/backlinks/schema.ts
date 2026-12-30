@@ -92,7 +92,8 @@ const jourIso = z
     return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v;
   }, "date refusée");
 
-// Un code, jamais une phrase : rien de privé ne peut passer. Code inconnu = phrase neutre à l'écran.
+// Un code : ni phrase, ni e-mail, ni chiffre. La liste des codes est vérifiée par l'émetteur.
+// Code inconnu = phrase neutre à l'écran.
 const code = z
   .string()
   .regex(/^[a-z]+(-[a-z]+)*$/)
