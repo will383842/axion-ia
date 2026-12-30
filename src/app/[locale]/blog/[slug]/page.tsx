@@ -585,6 +585,8 @@ export default async function BlogArticle({ params }: Props) {
     const corpsHtml = dbBodyHtml ?? htmlDesBlocs(blocks ?? []);
     const { CorpsArticle2027 } = await import("../_v2027/CorpsArticle");
     const { lienVilleComplement } = await import("../_v2027/href-ville");
+    const { photoDeCarte } = await import("../_v2027/commun");
+    const { illustrerCartes } = await import("../_v2027/images-des-cartes");
     const {
       auteurArticle2027,
       photoArticle2027,
@@ -625,25 +627,25 @@ export default async function BlogArticle({ params }: Props) {
         sources={view.citations}
         sourcesVerifiees={sourcesVerifiees}
         voisins={{ prev: adjacent.prev, next: adjacent.next }}
-        lies={related.slice(0, 3).map((r) => ({
-          slug: r.slug,
-          titre: r.title,
-          chapo: r.excerpt,
-          publieLe: r.publishedAt,
-          lecture: r.readingTime,
-          categorySlug: r.categorySlug ?? null,
-          // F148 (D3) : photo PROPRE à l'article lié (crédit complet exigé), sinon l'illustration de sa rubrique.
-          photo:
-            r.imageUrl &&
-            photoAffichable(r.imageUrl, { nom: r.photographerName, url: r.photographerUrl })
-              ? {
-                  src: r.imageUrl,
-                  alt: altImageArticle(r.imageAlt, r.title, "fr"),
-                  credit: (r.photographerName ?? "").trim(),
-                }
-              : undefined,
-          route: segmentForArticleType(r.type ?? "blog") as "blog" | "actualites" | "guides",
-        }))}
+        lies={await illustrerCartes(
+          related.slice(0, 3).map((r) => ({
+            slug: r.slug,
+            titre: r.title,
+            chapo: r.excerpt,
+            publieLe: r.publishedAt,
+            lecture: r.readingTime,
+            categorySlug: r.categorySlug ?? null,
+            // F148 (D3) : image PROPRE à l'article lié, même règle que les cartes du blog.
+            photo: photoDeCarte(
+              r.imageUrl,
+              r.imageAlt,
+              r.title,
+              r.photographerName,
+              r.photographerUrl,
+            ),
+            route: segmentForArticleType(r.type ?? "blog") as "blog" | "actualites" | "guides",
+          })),
+        )}
         markdown={
           paliersIndexable(view.tier)
             ? { href: `/api/markdown/blog/${slug}`, title: `${view.title} (markdown)` }

@@ -20,6 +20,7 @@
 
 "use server";
 
+import { dateFrPiece, debutAnneePiece } from "@/lib/dates-pieces";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import {
@@ -827,11 +828,11 @@ export async function exportComptaCsvAction(input: {
   if (!parsed.success) return { error: "Données invalides" };
   const { annee } = parsed.data;
 
-  const debut = new Date(`${annee}-01-01T00:00:00.000Z`);
-  const fin = new Date(`${annee + 1}-01-01T00:00:00.000Z`);
+  // Exercice de la date d'émission, comme le FEC ; un brouillon (sans émission) à sa création.
+  const exercice = { gte: debutAnneePiece(annee), lt: debutAnneePiece(annee + 1) };
 
   const factures = await prisma.factureFormation.findMany({
-    where: { createdAt: { gte: debut, lt: fin } },
+    where: { OR: [{ emiseAt: exercice }, { emiseAt: null, createdAt: exercice }] },
     select: {
       numero: true,
       emiseAt: true,
@@ -885,9 +886,7 @@ export async function exportComptaCsvAction(input: {
   const eurosFmt = (cents: number): string => (cents / 100).toFixed(2).replace(".", ",");
 
   const rows = factures.map((f) => {
-    const dateEmission = f.emiseAt
-      ? f.emiseAt.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })
-      : "";
+    const dateEmission = f.emiseAt ? dateFrPiece(f.emiseAt) : "";
     const tvaCents = f.montantTvaCents ?? 0;
     const ttcCents = f.montantTtcCents ?? f.montantHtCents + tvaCents;
     const regimeLabel = REGIME_TVA_CSV[f.regimeTva] ?? (f.tvaExoneree ? "Exonérée" : "Assujetti");

@@ -26,6 +26,7 @@
  * `facture-auto-session.graphe-worker.spec.ts`.
  */
 
+import { ajouterJoursPiece, anneePiece, dateFrPiece } from "@/lib/dates-pieces";
 import { numeroEssai } from "@/server/qualiopi/essai/numerotation";
 import React from "react";
 import { prisma } from "@/lib/prisma";
@@ -613,8 +614,7 @@ async function emettreSansVerrou(
       ? delaiRetenu
       : DELAI_PAIEMENT_DEFAUT_JOURS;
   const emiseAt = new Date();
-  const echeanceAt = new Date(emiseAt);
-  echeanceAt.setDate(echeanceAt.getDate() + delaiJours);
+  const echeanceAt = ajouterJoursPiece(emiseAt, delaiJours);
 
   // ── Régime de TVA (config, évolutif) + ventilation HT/TVA/TTC ─────────────
   // Qualiopi n'a aucun effet sur la TVA : le régime est lu depuis la config et
@@ -650,7 +650,7 @@ async function emettreSansVerrou(
   // aujourd'hui (aucun chemin applicatif ne supprime de `factureFormation`, et
   // `importerFacturesHistoriqueAction` refuse les préfixes AXI-FACT/AXI-AVO) ;
   // fermé pour de bon par L7 (`allocateNumero`, MAX(seq)+1 sous verrou).
-  const annee = new Date().getFullYear();
+  const annee = anneePiece(emiseAt);
   const facture = await withNumberRetry(async () => {
     // QNC L02 — une session d'ESSAI se facture hors suite légale (`-ESSAI-`).
     const numero = trainingSession.estTestInterne
@@ -870,8 +870,7 @@ export async function genererPdfFactureFormation(
       origine.tauxTvaStandardPercent ??
       ((await getQualiopiConfig("taux_tva_standard_percent")) || TAUX_TVA_STANDARD);
     const rib = await resolveRibFacture();
-    const formatDate = (d: Date | null | undefined): string =>
-      d ? d.toLocaleDateString("fr-FR") : new Date().toLocaleDateString("fr-FR");
+    const formatDate = (d: Date | null | undefined): string => dateFrPiece(d ?? new Date());
     const dateEmission = formatDate(facture.emiseAt);
 
     const factureData: FactureData = {
@@ -957,16 +956,11 @@ export async function genererPdfFactureFormation(
   const tauxTvaStandardPercent =
     (await getQualiopiConfig("taux_tva_standard_percent")) || TAUX_TVA_STANDARD;
 
-  const formatDate = (d: Date | null | undefined): string =>
-    d ? d.toLocaleDateString("fr-FR") : new Date().toLocaleDateString("fr-FR");
+  // C'est l'émission qui choisit le fuseau, y compris pour l'échéance.
+  const emission = facture.emiseAt ?? new Date();
+  const formatDate = (d: Date | null | undefined): string => dateFrPiece(d ?? new Date(), emission);
 
-  const echeance =
-    facture.echeanceAt ??
-    (() => {
-      const d = new Date(facture.emiseAt ?? new Date());
-      d.setDate(d.getDate() + 30);
-      return d;
-    })();
+  const echeance = facture.echeanceAt ?? ajouterJoursPiece(emission, 30);
 
   const lignes = (Array.isArray(facture.lignes) ? facture.lignes : []) as Array<{
     designation: string;
