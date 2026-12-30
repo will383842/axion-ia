@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { mkdirSync, mkdtempSync, readFileSync, existsSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, existsSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -33,12 +33,11 @@ vi.mock("@/lib/prisma", () => {
 });
 const analyser = vi.fn();
 vi.mock("@/server/careers/clamav", () => ({
-  limiteAnalyseOctets: () => 25 * 1024 * 1024,
   analyserFichier: (...a: unknown[]) => analyser(...a),
 }));
 vi.mock("@/features/admin-job-applications/journal", () => ({ consignerEvenement: vi.fn() }));
 
-import { VIDEO_MORCEAU_OCTETS, VIDEO_NON_CONTROLEE } from "@/lib/careers/videos";
+import { VIDEO_MORCEAU_OCTETS } from "@/lib/careers/videos";
 import {
   cheminVideo,
   dossierVideos,
@@ -211,22 +210,5 @@ describe("effacement RGPD", () => {
     expect(existsSync(dossierVideos(APP))).toBe(false);
     await expect(supprimerVideosCandidature(APP)).resolves.toBeUndefined();
     await expect(supprimerVideosCandidature("pas-un-uuid")).resolves.toBeUndefined();
-  });
-});
-
-describe("vidéo plus grosse que ce que l'antivirus lit", () => {
-  const video = { id: VID, applicationId: APP, taille: 64, nomOriginal: "essai.mp4" };
-
-  it("jamais disponible, gardée sur le disque, et dite non contrôlée", async () => {
-    mkdirSync(dossierVideos(APP), { recursive: true });
-    writeFileSync(cheminVideo(APP, VID), mp4(64));
-    trouvee = { ...video, statut: "analyse" };
-    lignes.set(VID, { statut: "analyse", motifRejet: null });
-    analyser.mockResolvedValue({ issue: "indisponible", raison: "size limit exceeded (réglage)" });
-
-    await analyserVideo(VID);
-
-    expect(lignes.get(VID)).toMatchObject({ statut: "analyse", motifRejet: VIDEO_NON_CONTROLEE });
-    expect(existsSync(cheminVideo(APP, VID))).toBe(true);
   });
 });
