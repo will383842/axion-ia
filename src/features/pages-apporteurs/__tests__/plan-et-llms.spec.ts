@@ -31,5 +31,9 @@ describe("plan du site et llms.txt", () => {
     const [ligne] = await lignesLlms(ouvert());
     expect(ligne).toContain("À titre indicatif");
     expect(ligne).not.toContain("{{");
+    expect(ligne).not.toMatch(/\d\s?€/);
+    expect((await lignesLlms(ouvert(), "https://exemple.test"))[0]).toContain(
+      "(https://exemple.test/fr/",
+    );
   });
 });

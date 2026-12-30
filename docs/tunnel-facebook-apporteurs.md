@@ -9,8 +9,7 @@
 ## 0. Kit pour tous, appel sur invitation (décision Will, 2026-09-19)
 
 - **Toute personne dont on a l'adresse reçoit le KIT** — le document de présentation
-  « Devenir apporteur d'affaires » (`docs/pdf-hors-ligne-certification/apporteur/devenir-apporteur-d-affaires-axion-ia.pdf` (retiré de public/ le 2026-11-08)),
-  source `docs/imprimes/devenir-apporteur-d-affaires.html`) et le catalogue (`/fr/catalogue`) —,
+  « Devenir apporteur d'affaires » (retiré du site le 2026-11-08, puis du dépôt le 2026-12-30) et le catalogue (`/fr/catalogue`) —,
   en liens : accusé Facebook, relances J+2/J+7, confirmation du dossier, et, pour qui quitte le
   dossier à l'écran 1, un envoi différé de 30 min (annulé si le dossier arrive).
 - **Le lien de réservation (échange de 15 min) n'est JAMAIS automatique** : distribué à tous, il
