@@ -18,7 +18,7 @@ export const NB_VILLES_REGION = 12;
 export const HUB = {
   h1: "La Journée IA partout en France, dans vos locaux",
   appuiAccroche: "Moins de ressaisies et d’oublis : la même équipe produit plus, vous pilotez.",
-  appui: "Un spécialiste de l’équipe Axion-IA.com vient chez vous, partout en France.",
+  appui: "Un spécialiste de l’équipe Axion-IA.com vient dans votre entreprise, partout en France.",
   entree: "Entreprises · associations · collectivités",
   h2Journee: "Une journée, chez vous",
   h2Region: "Votre région",

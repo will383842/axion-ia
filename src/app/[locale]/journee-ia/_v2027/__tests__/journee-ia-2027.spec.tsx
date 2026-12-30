@@ -17,6 +17,7 @@ import {
   REGLE_REMBOURSEMENT,
   CONDITION_GARANTIE,
   prixJourneeTtcEur,
+  SEUIL_DEVIS_DEDUCTION_EUR,
 } from "@/content/journee-ia-commun";
 import { PREMIER_CONTACT } from "@/content/offre";
 import { JOURNEE_IA_TIER, formatAmount, formatTierPrice } from "@/content/pricing";
@@ -26,6 +27,7 @@ vi.mock("@/lib/equipe/carte-source", () => ({
 }));
 
 import * as contenu from "../contenu-2027";
+import { FAQ_RETROUVEE_JOURNEE } from "../faq-retrouvee-2027";
 import { jsonLdJourneeIa2027 } from "../jsonld-2027";
 
 const DOSSIER = resolve(__dirname, "..");
@@ -88,8 +90,8 @@ describe("rendu du corps", () => {
     const html = await rendu();
     expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
     const h1 = texteDe(html.match(/<h1[\s\S]*?<\/h1>/)![0]).replace(/\s+/g, " ");
-    expect(h1).toContain("Journée IA");
-    expect(h1).toContain("gains identifiés par an");
+    expect(h1).toContain("La Journée IA, dans votre entreprise");
+    expect(h1).toContain("En une journée, trouvez où gagner plus et mettez vos équipes à l’IA.");
     expect(html).toContain('data-refonte="2027"');
     expect(html).toContain('data-page="journee-ia"');
     expect(html).not.toContain("<main");
@@ -102,7 +104,9 @@ describe("rendu du corps", () => {
     const t = texteDe(sansLibelleSiege(html)).replace(/\s+/g, " ");
     expect(sansPrixEnDur(trouverInterdits(t))).toEqual([]);
     expect(t).not.toMatch(/williams/i);
-    expect(t).toContain("Un spécialiste de l’équipe Axion-IA.com vient chez vous.");
+    expect(t).toContain(
+      "Un spécialiste de l’équipe Axion-IA.com. Dans vos locaux, partout en France.",
+    );
     expect(t).not.toMatch(/1[\s\u00a0\u202f]?690|outre-mer|étranger/i);
   });
 
@@ -152,13 +156,25 @@ describe("rendu du corps", () => {
     }
   });
 
-  it("le Bras droit IA est dans la première moitié de la page (2e bande, sous le héros)", async () => {
+  it("ordre des sections (dessin en ligne, REFONTE-434) : haut, entreprise, Bras droit, gains, déroulé, avant, structures, qui vient, questions", async () => {
     // La feuille de la page est écrite dans le HTML (`<style>`, en tête) : la position se mesure sur le balisage.
     const html = (await rendu()).replace(/<style[\s\S]*?<\/style>/g, "");
-    const bras = html.indexOf('id="bras-droit"');
-    expect(bras).toBeGreaterThan(html.indexOf('id="journee-ia"'));
-    expect(bras).toBeLessThan(html.indexOf('id="gains"'));
-    expect(bras / html.length).toBeLessThan(0.5);
+    const ordre = [
+      "journee-ia",
+      "regard",
+      "bras-droit",
+      "gains",
+      "deroule",
+      "avant",
+      "conditions",
+      "structures",
+      "qui-vient",
+      "faq",
+      "autres-questions",
+      "appel-final",
+    ].map((id) => html.indexOf(` id="${id}"`));
+    expect(ordre.every((i) => i >= 0)).toBe(true);
+    expect(ordre).toEqual([...ordre].sort((a, b) => a - b));
   });
 
   it("deux boutons d'appel dans le corps + un dans le héros, tous vers /fr/appel nu ; l'emplacement part dans l'événement (H10)", async () => {
@@ -250,6 +266,80 @@ describe("rendu du corps", () => {
   });
 });
 
+describe("textes validés le 29/12/2026", () => {
+  const plat = async () => texteDe(await rendu()).replace(/\s+/g, " ");
+
+  it("ni « 3 à 5 » ni « jamais un gain à l’avance » sur la page, balisage compris", async () => {
+    const html = await rendu();
+    for (const t of [texteDe(html), JSON.stringify(jsonLdJourneeIa2027())]) {
+      expect(t).not.toMatch(/\b3\s?(à|-)\s?5\b/);
+      expect(t).not.toMatch(/jamais un gain/i);
+    }
+  });
+
+  it("la promesse des 10 000 € n'est écrite qu'une fois dans le corps visible", async () => {
+    // Hors conditions et questions (les métadonnées et le balisage sont retirés par `texteDe`).
+    const corps = (await rendu())
+      .replace(/<details class="repli">[\s\S]*?<\/details>/, " ")
+      .replace(/<section class="band faq"[\s\S]*?<\/section>/, " ");
+    const t = texteDe(corps.slice(0, corps.indexOf("data-faq-retrouvee"))).replace(/\s+/g, " ");
+    expect(
+      t.match(/10 000 € HT de gains identifiés par an au moins, sinon remboursée/g),
+    ).toHaveLength(1);
+    expect(t).not.toMatch(/remboursée intégralement/);
+    expect(await plat()).toContain("elles ne comptent pas dans les 10 000 €.");
+  });
+
+  it("les ancres visées existent", async () => {
+    const html = await rendu();
+    for (const id of [
+      "conditions",
+      "bras-droit",
+      "gains",
+      "deroule",
+      "faq",
+      "appel-final",
+      "qui-vient",
+    ]) {
+      expect(html, id).toContain(` id="${id}"`);
+    }
+  });
+
+  it("l’astérisque ouvre les conditions : l’ancre est DANS le bloc replié, pas sur lui", async () => {
+    const html = await rendu();
+    expect(html).toMatch(
+      /<details class="repli"><summary>[^<]*<\/summary><div class="cont" id="conditions">/,
+    );
+  });
+
+  it("déduction : le seuil du devis est dans la ligne visible au téléphone, une seule fois", async () => {
+    const html = await rendu();
+    const seuil = `d’au moins ${formatAmount(SEUIL_DEVIS_DEDUCTION_EUR, "fr", { compact: true })} HT`;
+    const ligne = [...html.matchAll(/<li class="ligne">[\s\S]*?<\/li>/g)]
+      .map((m) => m[0])
+      .find((l) => l.includes("déduits de la suite"))!;
+    expect(ligne).toContain(seuil);
+    const note = html.match(/<p class="g-note">[\s\S]*?<\/p>/)![0];
+    expect(note).not.toMatch(/5\s000/);
+  });
+
+  it("AI Act : bloc formation et question, jamais dans le titre ni les métadonnées", async () => {
+    const html = await rendu();
+    expect(html.match(/<article class="chap inv" id="aprem"[\s\S]*?<\/article>/)![0]).toContain(
+      "(AI Act)",
+    );
+    expect(FAQ_RETROUVEE_JOURNEE.some((f) => f.r.includes(contenu.PHRASE_AI_ACT))).toBe(true);
+    const horsTexte = [
+      contenu.TITRE_META,
+      contenu.DESCRIPTION_META,
+      contenu.OG_IMAGE_ALT,
+      ...html.match(/<h[1-3][\s\S]*?<\/h[1-3]>/g)!,
+    ].join(" ");
+    expect(horsTexte).not.toMatch(/AI Act|règlement européen/i);
+    expect(await plat()).not.toMatch(/conforme|obligatoire|amende\b/i);
+  });
+});
+
 describe("classes et carte", () => {
   it("classes composées bien séparées ; carte partagée au style apporteurs", async () => {
     const html = await rendu();
@@ -305,20 +395,28 @@ describe("finition visuelle (22/12/2026)", () => {
   const PUBLIC = resolve(DOSSIER, "../../../../../public/refonte/pages");
   const feuille = readFileSync(resolve(PUBLIC, "journee-ia.css"), "utf8");
 
-  it("titre : le montant reste d'un seul tenant (la garde des prix publics le lit en entier)", async () => {
+  it("titre à mot d'accent souligné ; la carte brique garde le montant d'un seul tenant", async () => {
     const html = await rendu();
     const h1 = html.match(/<h1[\s\S]*?<\/h1>/)![0];
-    expect(h1).toContain(`<em class="acc">${contenu.H1.accent}</em>`);
+    expect(h1).toContain(`<span class="soul"><em class="acc">${contenu.H1.accent}</em><svg`);
+    expect(html).toContain(`<b>${contenu.SEUIL_EUR}</b>`);
   });
 
-  it("tampon : fichier coloré (une image ne reçoit pas currentColor), chargé sans attente", async () => {
-    const svg = readFileSync(resolve(PUBLIC, "journee-ia/tampon.svg"), "utf8");
-    expect(svg).not.toContain("currentColor");
-    // La couleur de marque (brique de la charte) est écrite dans le fichier, pas héritée.
-    expect(svg).toMatch(/fill="#[0-9a-f]{6}"|stroke="#[0-9a-f]{6}"/);
+  it("haut illustré (REFONTE-434) : image prioritaire aux deux cadrages, prix sur l'image, plus de sceau", async () => {
     const html = await rendu();
-    const tampon = html.match(/<a class="tampon"[\s\S]*?<\/a>/)![0];
-    expect(tampon).not.toContain('loading="lazy"');
+    const image = html.match(/<picture>[\s\S]*?<\/picture>/)![0];
+    expect(image).toContain("hero-journee-m.svg");
+    expect(image).toContain("hero-journee-d.svg");
+    expect(image).toMatch(/fetchpriority="high"/i);
+    expect(image).not.toContain('loading="lazy"');
+    expect(image).not.toContain('alt=""');
+    for (const f of ["hero-journee-d.svg", "hero-journee-m.svg"]) {
+      expect(readFileSync(resolve(PUBLIC, "journee-ia", f), "utf8")).toContain("<svg");
+    }
+    const prix = html.match(/<p class="hj-prix">[\s\S]*?<\/p>/)![0];
+    expect(prix).toContain(contenu.PRIX_HT);
+    expect(html).not.toContain('class="tampon"');
+    expect(html).toContain("/refonte/pages/accueil/visuels/dir-a/hero-d.svg");
   });
 
   it("renvois « * » en ligne (jamais seuls en début de ligne), contour de focus lisible sur fond sombre", () => {
@@ -334,9 +432,7 @@ describe("finition visuelle (22/12/2026)", () => {
     const lignes = [...(await rendu()).matchAll(/<li class="ligne">[\s\S]*?<\/li>/g)].map((m) =>
       m[0].replace(/<[^>]+>/g, "").trim(),
     );
-    expect(lignes).toContain(
-      "Un premier échange gratuit, en visio ou par téléphone, sans engagement.",
-    );
+    expect(lignes).toContain("Votre entreprise sur Axion-IA.com, avec votre accord écrit.");
     expect(feuille).toMatch(
       /@media \(max-width: 767px\) \{\s*\.p27 \.ligne p b \.liaison \{\s*display: none;/,
     );
