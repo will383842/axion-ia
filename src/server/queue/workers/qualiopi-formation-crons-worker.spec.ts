@@ -1585,6 +1585,10 @@ describe("handleDevisExpiration — expiration + relance J+3 (via formationCrons
     //
     //
     delete process.env["DATABASE_URL"];
+    // L'expiration verrouille les lignes puis les écrit, dans une transaction.
+    mockPrisma.$transaction.mockImplementation(async (f: (tx: unknown) => unknown) =>
+      f({ ...mockPrisma, $queryRaw: vi.fn(async () => []) }),
+    );
     mockPrisma.devis.updateMany.mockResolvedValue({ count: 0 });
     mockPrisma.devis.findMany.mockResolvedValue([]);
     mockPrisma.relanceProposee.findFirst.mockResolvedValue(null);
@@ -1737,6 +1741,28 @@ describe("handleDevisExpiration — expiration + relance J+3 (via formationCrons
 
     expect(d.statut).toBe("envoye");
     expect(mockPrisma.relanceProposee.create).not.toHaveBeenCalled();
+  });
+
+  it("le dernier jour de validité, le devis reste « envoye » jusqu'à minuit à Paris", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    // 08 h 45 à Paris le 15 juillet ; validité enregistrée à 00 h 30 le même jour.
+    vi.setSystemTime(new Date("2026-07-15T06:45:00Z"));
+    try {
+      const dernierJour = { ...echu(null), dateValidite: new Date("2026-07-14T22:30:00Z") };
+      const veille = {
+        ...echu(null),
+        id: "dev-veille",
+        dateValidite: new Date("2026-07-14T21:59:59Z"),
+      };
+      brancherBase([dernierJour, veille]);
+
+      await lancer();
+
+      expect(dernierJour.statut).toBe("envoye");
+      expect(veille.statut).toBe("expire");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("A4 — devis non signé puis échu : passe « expire »", async () => {

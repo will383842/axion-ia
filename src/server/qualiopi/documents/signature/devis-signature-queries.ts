@@ -20,7 +20,7 @@ import {
   totauxDepuisPhoto,
 } from "@/server/qualiopi/documents/signature/photo-devis";
 import { mentionTva } from "@/server/qualiopi/legal/tva";
-import { devisClassiqueDansSaValidite } from "@/server/qualiopi/devis/date-validite";
+import { devisDansSaValidite } from "@/server/qualiopi/devis/date-validite";
 
 export interface LigneDevisAffichee {
   designation: string;
@@ -192,7 +192,7 @@ export async function lireDevisASigner(documentGenereId: string): Promise<DevisA
     devis.offre === null &&
     (devis.documentGenere?.signatures?.length ?? 0) === 0 &&
     devis.dateValidite != null &&
-    !devisClassiqueDansSaValidite(devis.dateValidite, new Date());
+    !devisDansSaValidite(devis.dateValidite, new Date());
 
   const statutBloquant: DevisASigner["statutBloquant"] =
     devis.statut === "accepte" || devis.statut === "transforme_convention"
