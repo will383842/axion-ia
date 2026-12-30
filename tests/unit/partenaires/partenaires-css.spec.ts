@@ -32,6 +32,16 @@ describe("partenaires.css", () => {
     expect(css).toContain(".p27 a.pa-btn.contour,.p27 a.pa-btn.contour:hover{color:#8f1239}");
   });
 
+  it("téléphone : les titres d'encart gardent leur taille, contre les 16 px de blog.css", () => {
+    const tel = css.split("\n").find((l) => l.startsWith("@media(max-width:767px)")) ?? "";
+    for (const [sel, taille] of [
+      [".pa-t", "1.375rem"],
+      [".pa-fin .pa-t", "clamp(1.75rem,1.2rem + 2vw,2.5rem)"],
+      [".sy-t", "clamp(1.5rem,1.1rem + 1.4vw,2rem)"],
+    ] as const)
+      expect(tel).toContain(`.p27 .bgp ${sel}{font-size:${taille}!important}`);
+  });
+
   it("aucun @import ni url( externe", () => {
     expect(css).not.toMatch(/@import/);
     expect(css).not.toMatch(/url\(/);

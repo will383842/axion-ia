@@ -135,7 +135,8 @@ describe.each(GABARITS)("encarts partenaires, gabarit %s", (gabarit) => {
     const som = /<nav class="a-som"[\s\S]*?<\/nav>/.exec(h)?.[0] ?? "";
     expect(som).not.toBe("");
     expect(som).not.toMatch(/sy-enc|pa-encart|pa-fin|pa-barre/);
-    expect(n(h, LIENS_SPONSO)).toBeGreaterThanOrEqual(3);
+    // Sélection sans tableau : rien ne suit la liste, la carte de fin porte seule le parrainage.
+    expect(n(h, LIENS_SPONSO)).toBeGreaterThanOrEqual(gabarit === "selection" ? 2 : 3);
   });
 
   it("PARRAINAGE_BLOC=off retire tous les encarts et laisse le corps entier", () => {
@@ -143,7 +144,7 @@ describe.each(GABARITS)("encarts partenaires, gabarit %s", (gabarit) => {
     const h = rendre(gabarit);
     expect(h).not.toMatch(/sy-enc|pa-encart|pa-fin|pa-barre|pa-ferme|Systeme\.io/);
     expect(n(h, /id="corps-article"/g)).toBe(1);
-    expect(n(h, /<details class="a-sec"/g)).toBe(6);
+    expect(n(h, /<details class="a-sec[ "]/g)).toBe(6);
   });
 });
 

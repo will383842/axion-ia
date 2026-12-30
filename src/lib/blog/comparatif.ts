@@ -7,13 +7,16 @@
 
 const LONGUEUR_MAX_CAMP = 60;
 const SEPARATEUR = /\s+(?:ou|or|vs\.?|contre|versus)\s+/i;
+/** « Lutter contre la fraude » n'oppose rien : avec « contre », le tableau doit nommer les deux camps. */
+const CONTRE = /\scontre\s/i;
+const EN_TETE = /<th\b[^>]*>([\s\S]*?)<\/th>/gi;
 const MOTS_MAX_CAMP = 4;
 /** Un premier camp qui commence ainsi est une question ou une phrase, pas un nom d'option. */
 const DEBUT_DE_PHRASE =
   /^(?:pourquoi|comment|quel(?:le)?s?|quand|combien|lequel|laquelle|faut-il|peut-on|doit-on|est-ce|que|qu['’]|why|how|what|which|should|can)\b/i;
 
 /** Les deux camps d'un titre « A ou B » (jusqu'au premier « : » ou « ? »), sinon `null`. */
-export function extraireDuel(titre: string): { a: string; b: string } | null {
+export function extraireDuel(titre: string, html = ""): { a: string; b: string } | null {
   const debut = titre.split(/[:?]/)[0] ?? "";
   const camps = debut.trim().split(SEPARATEUR);
   if (camps.length !== 2) return null;
@@ -21,6 +24,12 @@ export function extraireDuel(titre: string): { a: string; b: string } | null {
   if (!a || !b || a.length > LONGUEUR_MAX_CAMP || b.length > LONGUEUR_MAX_CAMP) return null;
   if (DEBUT_DE_PHRASE.test(a)) return null;
   for (const camp of [a, b]) if (camp.split(/\s+/).length > MOTS_MAX_CAMP) return null;
+  if (CONTRE.test(debut)) {
+    const tetes = [...html.matchAll(EN_TETE)].map((m) =>
+      (m[1] ?? "").replace(/<[^>]*>/g, "").toLowerCase(),
+    );
+    if (![a, b].every((camp) => tetes.some((t) => t.includes(camp.toLowerCase())))) return null;
+  }
   return { a, b };
 }
 
@@ -64,6 +73,22 @@ export function remonterPremierTableau(html: string): { tableau: string; reste: 
   return { tableau, reste: avant + apres };
 }
 
+/**
+ * Texte nu (ou à peine mis en forme) collé juste après `<table>`, devant la première ligne : la
+ * légende d'un article enregistré quand l'assainisseur retirait la balise `<caption>`.
+ */
+const LEGENDE_NUE =
+  /(<table\b[^>]*>)((?:[^<]|<\/?(?:a|abbr|b|br|code|em|i|mark|span|strong|u)\b[^>]*>)+)(?=<(?:colgroup|thead|tbody|tfoot|tr)\b)/gi;
+
+/** Remet ce texte, inchangé, dans une `<caption>`. */
+export function remettreLegende(tableau: string): string {
+  return tableau.replace(LEGENDE_NUE, (tout, ouvrante: string, texte: string) =>
+    texte.replace(/<[^>]*>|&nbsp;/g, "").trim() === ""
+      ? tout
+      : `${ouvrante}<caption>${texte}</caption>`,
+  );
+}
+
 const VALEURS = { oui: "oui", non: "non", partiel: "partiel" } as const;
 const CELLULE = /<td((?:\s[^>]*)?)>([^<]*)<\/td>/gi;
 
@@ -73,7 +98,7 @@ const CELLULE = /<td((?:\s[^>]*)?)>([^<]*)<\/td>/gi;
  * visuelle est de la CSS, jamais la seule information.
  */
 export function marquerCellules(tableau: string): string {
-  return tableau.replace(CELLULE, (tout, attrs: string, texte: string) => {
+  return remettreLegende(tableau).replace(CELLULE, (tout, attrs: string, texte: string) => {
     const mot = texte
       .trim()
       .replace(/[.!\s]+$/u, "")
@@ -92,4 +117,17 @@ export function marquerCellules(tableau: string): string {
       : ` class="${classe}"${attrs}`;
     return `<td${nouveaux}>${texte}</td>`;
   });
+}
+
+/** Tableaux laissés à leur place : même cadre défilant que le tableau remonté, texte inchangé. */
+export function habillerTableaux(html: string, classe: "cmp-tab" | "g-tab"): string {
+  return html.replace(
+    /(?:<div class="table-scroll">\s*)?(<table\b(?:(?!<table\b)[\s\S])*?<\/table>)(\s*<\/div>)?/gi,
+    (tout, tableau: string, ferme: string | undefined) => {
+      const enveloppe = /^<div/i.test(tout);
+      if (enveloppe && !ferme) return tout;
+      const cadre = `<div class="${classe}" role="region" tabindex="0" aria-label="Tableau">${marquerCellules(tableau)}</div>`;
+      return enveloppe ? cadre : cadre + (ferme ?? "");
+    },
+  );
 }
