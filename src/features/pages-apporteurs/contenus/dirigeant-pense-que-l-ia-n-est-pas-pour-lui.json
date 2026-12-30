@@ -1,13 +1,13 @@
 {
   "slug": "dirigeant-pense-que-l-ia-n-est-pas-pour-lui",
-  "titre": "Apporteur d'affaires : « L'IA, pas pour nous »",
+  "titre": "« L'IA, ce n'est pas pour nous » : que répondre ?",
   "description": "Votre contact juge que l'IA ne concerne pas son entreprise : une réponse calme, un exemple de son métier, et le moment de s'arrêter.",
-  "h1": "« L'IA, ce n'est pas pour nous » : que répondre ?",
-  "h1Accent": "nous",
-  "accroche": "Il n'y croit pas encore. Une journée peut tout changer.",
-  "reponse": "Ne cherchez pas à le faire changer d'avis : citez une tâche courante de son métier et proposez un premier échange. S'il maintient son refus, laissez le sujet de côté.",
-  "fil": "Pas pour nous",
-  "misAJour": "2026-12-29",
+  "h1": "Un dirigeant vous dit « L'IA, ce n'est pas pour nous » : que répondre ?",
+  "h1Accent": "pas pour nous",
+  "accroche": "Il n'y croit pas encore. Une question sur son métier ouvre la discussion.",
+  "reponse": "Citez une tâche courante de son métier et proposez un premier échange avec Axion-IA.com, sans chercher à le convaincre. S'il maintient son refus, l'apporteur d'affaires laisse le sujet de côté.",
+  "fil": "Répondre à « L'IA, pas pour nous »",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "mosaique",
     "mots": ["Son métier", "Un exemple"],
@@ -76,7 +76,7 @@
           ],
           [
             "« Mon équipe ne suivra pas. »",
-            "« C'est une vraie question. Posez-la directement à ceux qui viendraient chez vous. »"
+            "« C'est une vraie question. Posez-la directement à ceux qui viendraient dans votre entreprise. »"
           ]
         ]
       },
@@ -285,8 +285,8 @@
     }
   ],
   "vitrine": {
-    "intertitre": "Comment laisser une trace sans insister ?",
-    "accent": "sans insister",
+    "intertitre": "Que lui laisser entre les mains ?",
+    "accent": "entre les mains",
     "espace": "Le jour où il dit oui, déclarez-le : votre espace personnel dévoile alors le chemin de son dossier, étape après étape.",
     "pageWeb": "Les méfiants aiment regarder sans témoin. Laissez-lui découvrir votre page web seul chez lui ; libre à lui de vous écrire ensuite.",
     "carte": "Plutôt que d'insister, posez une carte à imprimer sur la table : le QR attendra qu'il repense à votre page."
@@ -300,8 +300,8 @@
   "questionsIntertitre": "Objections sur l'IA : que demandent les apporteurs ?",
   "questions": [
     {
-      "question": "Comment convaincre le dirigeant d'une PME que l'IA le concerne ?",
-      "reponse": "Ne cherchez pas à convaincre : citez une tâche répétitive de son métier, comme les devis ou les relances, puis proposez un premier échange.",
+      "question": "Comment convaincre un dirigeant que l'IA le concerne ?",
+      "reponse": "Un apporteur d'affaires ne cherche pas à convaincre : il cite une tâche répétitive du métier, comme les devis ou les relances, puis propose un échange avec Axion-IA.com.",
       "sources": [
         {
           "type": "plan12A",
@@ -331,8 +331,8 @@
       ]
     },
     {
-      "question": "Un dirigeant craint pour les emplois, que lui répondre ?",
-      "reponse": "Écoutez sa crainte et ne promettez rien. Proposez-lui de la poser directement à l'équipe d'Axion-IA.com, qui viendrait chez lui avec ses salariés.",
+      "question": "Quel document laisser à un dirigeant qui ne croit pas à l'IA ?",
+      "reponse": "Un flyer d'Axion-IA.com ou l'adresse de la page de La Journée IA, sans argumentaire. Il lit quand il veut, puis pose ses questions à l'équipe.",
       "sources": [
         {
           "type": "site",
@@ -348,7 +348,7 @@
     },
     {
       "question": "Puis-je promettre un gain de temps à un dirigeant réticent ?",
-      "reponse": "Laissez ce sujet à Axion-IA.com : vous remettez nos documents, et la société en parle avec lui pendant le rendez-vous.",
+      "reponse": "Non, un apporteur d'affaires ne promet aucun résultat. Remettez les documents d'Axion-IA.com : la société en parle avec lui pendant le rendez-vous.",
       "sources": [
         {
           "type": "site",
@@ -364,7 +364,7 @@
     },
     {
       "question": "Combien de temps attendre avant de reparler d'IA à un contact ?",
-      "reponse": "Aucune durée n'est fixée : attendez un fait nouveau, comme un recrutement ou un chantier, puis demandez s'il souhaite en rediscuter. Après deux refus, arrêtez-vous.",
+      "reponse": "Axion-IA.com ne fixe aucune durée : attendez un fait nouveau, comme un recrutement ou un chantier, puis demandez s'il souhaite en rediscuter. Après deux refus, arrêtez-vous.",
       "sources": [
         {
           "type": "plan12A",
@@ -413,7 +413,7 @@
     {
       "type": "site",
       "href": "/fr/cas-concrets",
-      "libelle": "Les cas concrets du site"
+      "libelle": "Des cas concrets par métier, à montrer à un sceptique"
     }
   ],
   "appel": {

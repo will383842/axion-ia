@@ -1,13 +1,13 @@
 {
   "slug": "recommander-la-journee-ia-viticulteur",
-  "titre": "Apporteur d'affaires : La Journée IA chez un viticulteur",
-  "description": "Cavistes à relancer, saisonniers à réunir, coût d'une parcelle : parler à un domaine viticole du travail de bureau, au bon moment de l'année.",
+  "titre": "Apporteur d'affaires auprès des vignerons et des domaines",
+  "description": "Cavistes à relancer, vendangeurs à réunir, coût d'une parcelle : quoi demander à un viticulteur, et à quel moment de l'année lui parler d'IA.",
   "h1": "Comment présenter La Journée IA à un viticulteur ?",
   "h1Accent": "viticulteur",
   "accroche": "Du caveau au bureau, partagez un peu plus qu'un verre.",
-  "reponse": "Parlez au vigneron, quand le domaine respire, d'une tâche de bureau comme la relance des cavistes. S'il se reconnaît, demandez-lui s'il accepte d'être contacté par Axion-IA.com.",
-  "fil": "Auprès d'un viticulteur",
-  "misAJour": "2026-12-29",
+  "reponse": "Choisissez une période calme et parlez au vigneron d'une tâche de bureau, comme relancer ses cavistes. S'il se reconnaît, l'apporteur d'affaires lui demande son accord et le présente à Axion-IA.com.",
+  "fil": "La Journée IA chez un viticulteur",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "domaine",
     "mots": ["Commandes", "Récolte", "Parcelles"],
@@ -204,7 +204,7 @@
         ],
         "points": [
           "Les effets à attendre sur les ventes ou le travail.",
-          "Le contenu, le prix et les conditions de la journée.",
+          "Le prix de La Journée IA et ce qu'elle contient.",
           "Le choix de la date, selon le travail de la vigne."
         ]
       }
@@ -287,7 +287,11 @@
     },
     {
       "type": "page",
-      "slug": "recommander-la-journee-ia-industriel"
+      "slug": "recommander-la-journee-ia-restaurateur"
+    },
+    {
+      "type": "page",
+      "slug": "commercant-apporteur-d-affaires"
     },
     {
       "type": "site",
@@ -322,7 +326,7 @@
   "questions": [
     {
       "question": "Comment présenter une solution d'IA à un vigneron ?",
-      "reponse": "Choisissez une période calme, parlez d'une tâche de bureau comme la relance des cavistes, puis demandez s'il accepte d'être contacté par Axion-IA.com.",
+      "reponse": "Choisissez une période calme pour le vigneron et parlez d'une tâche de bureau, comme la relance des cavistes. Demandez ensuite s'il accepte qu'Axion-IA.com le contacte au sujet de La Journée IA.",
       "sources": [
         {
           "type": "plan12A",
@@ -332,7 +336,7 @@
     },
     {
       "question": "Un caviste peut-il recommander La Journée IA aux domaines qu'il distribue ?",
-      "reponse": "Oui, avec l'accord du domaine. Signalez à Axion-IA.com que vous lui achetez du vin et ne liez jamais cette recommandation à vos commandes.",
+      "reponse": "Oui, un caviste peut présenter un domaine qu'il distribue, avec son accord. Il signale à Axion-IA.com qu'il lui achète du vin et ne lie jamais cette recommandation à ses commandes.",
       "sources": [
         {
           "type": "plan12A",
@@ -360,7 +364,7 @@
     },
     {
       "question": "Un courtier en vins peut-il devenir apporteur d'affaires en plus de son métier ?",
-      "reponse": "Le contrat d'Axion-IA.com n'impose aucune exclusivité. Vérifiez que les règles de votre métier et vos propres contrats le permettent aussi.",
+      "reponse": "Le contrat d'apporteur d'Axion-IA.com ne demande aucune exclusivité à un courtier en vins. À lui de vérifier que les règles de son métier et ses propres contrats le permettent aussi.",
       "sources": [
         {
           "type": "plan12A",
@@ -370,7 +374,7 @@
     },
     {
       "question": "La Journée IA est-elle utile à un domaine viticole ?",
-      "reponse": "Oui, elle part de ses propres tâches : l'audit du matin les regarde sur place, puis l'équipe est formée l'après-midi à se servir de l'IA.",
+      "reponse": "Oui, La Journée IA part des tâches du domaine : l'audit du matin les regarde sur place. L'après-midi, l'équipe apprend à se servir de l'IA dans son travail.",
       "sources": [
         {
           "type": "plan12A",
@@ -380,7 +384,7 @@
     },
     {
       "question": "Faut-il s'y connaître en vigne pour présenter un domaine à Axion-IA.com ?",
-      "reponse": "Non. Il faut avoir rencontré ou joint une personne du domaine qui accepte d'être contactée ; le reste de la discussion revient à la société.",
+      "reponse": "Non, l'apporteur d'affaires n'a pas à connaître la vigne. Il a rencontré ou joint une personne du domaine qui accepte d'être contactée, et Axion-IA.com mène le reste de la discussion.",
       "sources": [
         {
           "type": "plan12A",

@@ -1,14 +1,14 @@
 {
   "slug": "impot-sur-les-commissions-d-apporteur-d-affaires",
-  "titre": "Impôt sur les commissions d'apporteur d'affaires",
-  "description": "Qui déclare quoi après le paiement : ce que fait Axion-IA.com, ce qui reste à l'apporteur selon son statut, et les fiches officielles à lire.",
+  "titre": "Commission d'apporteur d'affaires : quel impôt déclarer ?",
+  "description": "Comment déclarer une commission d'apporteur d'affaires : ce que fait Axion-IA.com, ce qui vous revient selon votre statut, les fiches officielles.",
   "h1": "Quel impôt sur une commission d'apporteur d'affaires ?",
   "h1Accent": "impôt",
   "accroche": "Les comptes au clair, et le plaisir de gagner reste entier.",
-  "reponse": "La commission vous est payée brute et hors taxes, et l'impôt comme les cotisations restent à votre charge, selon votre statut. De son côté, Axion-IA.com fait la déclaration que la loi met à sa charge.",
+  "reponse": "Une commission d'apporteur d'affaires est payée brute et hors taxes : l'impôt et les cotisations restent à votre charge, selon votre statut. De son côté, Axion-IA.com fait la déclaration que la loi met à sa charge.",
   "chapo": "Recevoir l'argent n'est pas la dernière étape. Voici qui déclare quoi, selon votre situation.",
-  "fil": "Impôt sur la commission",
-  "misAJour": "2026-12-29",
+  "fil": "Impôt et déclaration des commissions",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "carnet",
     "mots": ["Paiement reçu", "Déclaration", "Impôt"],
@@ -267,7 +267,7 @@
   "questions": [
     {
       "question": "Comment déclarer une commission d'apporteur d'affaires aux impôts ?",
-      "reponse": "Reportez-la avec les recettes de votre activité, selon votre statut. Appuyez-vous sur vos factures et sur le récapitulatif que la société met à votre disposition.",
+      "reponse": "Reportez-la avec les recettes de votre activité, selon votre statut. Appuyez-vous sur vos factures et sur le récapitulatif qu'Axion-IA.com met à votre disposition.",
       "sources": [
         {
           "type": "site",
@@ -294,7 +294,7 @@
     },
     {
       "question": "Quelles cotisations sociales paie-t-on sur un apport d'affaires ?",
-      "reponse": "Celles de votre statut, calculées par l'organisme dont vous dépendez. La société n'en retient aucune sur la somme qu'elle vous paie.",
+      "reponse": "Celles de votre statut, calculées par l'organisme dont vous dépendez. Axion-IA.com n'en retient aucune sur la somme qu'elle vous paie.",
       "sources": [
         {
           "type": "site",
@@ -309,8 +309,8 @@
       ]
     },
     {
-      "question": "Faut-il déclarer une seule commission reçue dans l'année ?",
-      "reponse": "Oui, déclarez toute somme encaissée selon les règles de votre statut. Le seuil de la fiche officielle concerne la déclaration faite par la société, pas la vôtre.",
+      "question": "Faut-il déclarer une seule commission d'apporteur reçue dans l'année ?",
+      "reponse": "Oui, déclarez toute somme encaissée selon les règles de votre statut. Le seuil de la fiche officielle concerne la déclaration faite par Axion-IA.com, pas la vôtre.",
       "sources": [
         {
           "type": "site",
@@ -325,7 +325,7 @@
       ]
     },
     {
-      "question": "Qui peut m'aider à déclarer ma première commission ?",
+      "question": "Qui peut m'aider à déclarer ma première commission d'apporteur d'affaires ?",
       "reponse": "Un expert-comptable ou le service des impôts dont vous dépendez. Venez avec votre statut, vos factures de commission et vos recettes de l'année.",
       "sources": [
         {
@@ -336,7 +336,7 @@
       ]
     },
     {
-      "question": "Que garder comme justificatif d'une commission touchée ?",
+      "question": "Que garder comme justificatif d'une commission d'apporteur d'affaires ?",
       "reponse": "L'autofacture, son décompte, le récapitulatif annuel et le relevé bancaire, qui montre le jour où la somme est arrivée sur votre compte.",
       "sources": [
         {
@@ -368,6 +368,10 @@
     {
       "type": "page",
       "slug": "siren-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "client-rembourse-commission-apporteur-d-affaires"
     }
   ],
   "appel": {

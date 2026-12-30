@@ -1,6 +1,6 @@
 {
   "commercial-independant-apporteur-d-affaires": {
-    "accroche": "Vous êtes déjà sur la route. Emportez une idée de plus.",
+    "accroche": "Gardez votre métier. Devenez aussi apporteur d'affaires.",
     "ambiance": {
       "intertitre": "Un équipier de plus sur la route ?",
       "accent": "équipier",
@@ -20,7 +20,7 @@
     }
   },
   "commercial-salarie-ou-apporteur-d-affaires": {
-    "accroche": "Deux chemins, deux façons de vivre. Choisissez le vôtre.",
+    "accroche": "Ici, une activité d'indépendant, pas un poste de commercial.",
     "ambiance": {
       "intertitre": "Et si on en causait tranquillement ?",
       "accent": "tranquillement",
@@ -146,7 +146,7 @@
       "accent": "chiffonne",
       "parler": "Surlignez, annotez, renvoyez-nous vos remarques. Un juriste de votre choix peut aussi relire, nous trouvons cette prudence tout à fait saine.",
       "avancer": "Vous signez, puis votre ancienne propriétaire, devenue gérante d'hôtel, vous parle de réservations. Avec son accord, vous la déclarez, puis nous la rencontrons.",
-      "simples": "Aucune signature ne s'arrache ici. Posez le document, reprenez-le demain, parlez-en chez vous : nous serons toujours contents de vous lire."
+      "simples": "Aucune signature ne s'arrache ici. Posez le document, reprenez-le demain, parlez-en autour de vous : nous serons toujours contents de vous lire."
     },
     "vitrine": {
       "espace": "Le texte pose les règles, votre espace personnel raconte la vie réelle : quel dossier s'ouvre, lequel mûrit, lequel aboutit.",
@@ -280,7 +280,7 @@
     }
   },
   "dirigeant-pense-que-l-ia-n-est-pas-pour-lui": {
-    "accroche": "Il n'y croit pas encore. Une journée peut tout changer.",
+    "accroche": "Il n'y croit pas encore. Une question sur son métier ouvre la discussion.",
     "ambiance": {
       "intertitre": "Un sceptique à table, on fait comment ?",
       "accent": "sceptique",
