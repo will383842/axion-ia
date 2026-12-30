@@ -284,7 +284,7 @@
     },
     {
       "question": "Une micro-entreprise suffit-elle pour signer le contrat d'apporteur d'affaires ?",
-      "reponse": "Oui, si son SIREN est valide et actif : le contrat d'Axion-IA.com n'impose pas de forme juridique. Pour savoir si elle convient à votre cas, consultez les organismes officiels.",
+      "reponse": "Oui, si son SIREN est actif et si l'activité déclarée couvre l'apport d'affaires : le contrat d'Axion-IA.com n'impose pas de forme juridique. Pour votre cas, consultez les organismes officiels.",
       "sources": [
         {
           "type": "plan12A",
