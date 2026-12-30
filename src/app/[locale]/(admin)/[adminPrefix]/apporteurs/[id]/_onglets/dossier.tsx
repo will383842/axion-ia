@@ -37,6 +37,11 @@ import {
 import { etatPieceKbis } from "@/features/apporteurs-reseau/regles-kbis";
 import { EtatKbis } from "@/components/admin/apporteurs/fiche/EtatKbis";
 import { peutEngager } from "@/server/auth/habilitations";
+import {
+  activiteAVerifier,
+  LIBELLE_ACTIVITE_A_VERIFIER,
+} from "@/features/apporteurs-reseau/regles";
+
 import { jour, Ligne, MASQUE, type Fiche } from "./communs";
 import { CarteParrainage } from "./reseau";
 
@@ -194,6 +199,12 @@ export async function OngletDossier({
       <Ligne libelle="Adresse" valeur={voitPii ? d.adresse : MASQUE} />
       <Ligne libelle={parrainage ? "Statut juridique" : "Où en est le dossier"} valeur={statut} />
       <Ligne libelle="Code NAF" valeur={d.codeNaf} />
+      {/* Signalement seulement : rien n'est bloqué. Plus rien à vérifier une fois contresigné. */}
+      {!d.signeParSocieteAt && activiteAVerifier(d.codeNaf) ? (
+        <p role="note" className="font-semibold">
+          {LIBELLE_ACTIVITE_A_VERIFIER}
+        </p>
+      ) : null}
       {/* Correction du nom (2026-10-08) : tant que le contrat n'est pas signé ; droit
                 « contresigner » et contrat signé revérifiés côté serveur. */}
       {voitPii && !d.signeParApporteurAt ? (

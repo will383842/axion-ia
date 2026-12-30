@@ -10,7 +10,7 @@ export const TEXTES_TROUVER = {
   attente: "La recherche prend quelques secondes.",
   partout: "Partout en France",
   partoutLigne: "Un nom, un département, ou les deux.",
-  note: "Une recherche n'est pas une vérification.",
+  note: "Une recherche n'est pas une vérification : ouvrez la fiche de l'entreprise.",
   depuisChezVous: "Toute la France, en commençant par votre département.",
   resultats: "Résultats",
   large: "Votre recherche est très large : précisez-la.",
@@ -18,6 +18,11 @@ export const TEXTES_TROUVER = {
   suivantes: "Voir les suivantes",
   precedentes: "Voir les précédentes",
   voirFiche: "Voir la fiche",
+  /** Sous « Disponible », sur la fiche ouverte seulement : rien de plus que l'article 3.5. */
+  ficheOuverte: [
+    "Vérification enregistrée. Pendant 30 jours, Axion-IA.com ne démarche pas cette entreprise, dans les conditions de l'article 3.5 de votre contrat. Si elle nous contacte, nous lui répondons.",
+    "Rien n'est réservé : seule votre déclaration réserve l'entreprise.",
+  ],
   retour: "Revenir aux résultats",
   activite: "Activité",
   codeNaf: "Code NAF",

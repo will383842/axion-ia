@@ -20,7 +20,7 @@ vi.mock("@/lib/prisma", () => ({
     documentSignatureHorodatage: { create: vi.fn() },
     trainer: { findUnique: vi.fn() },
     adminUser: { findUnique: vi.fn() },
-    devis: { count: vi.fn(async () => 0) },
+    devis: { count: vi.fn(async () => 0), findFirst: vi.fn(async () => ({ statut: "envoye" })) },
     $queryRaw: vi.fn(async () => []),
     $transaction: vi.fn(),
   },

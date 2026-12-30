@@ -18,7 +18,7 @@ vi.mock("@/lib/prisma", () => ({
     documentSignatureToken: { findUnique: vi.fn() },
     documentSignatureCode: { findFirst: vi.fn() },
     documentSignatureHorodatage: { create: vi.fn() },
-    devis: { count: vi.fn() },
+    devis: { count: vi.fn(), findFirst: vi.fn(async () => ({ statut: "envoye" })) },
     trainer: { findUnique: vi.fn() },
     adminUser: { findUnique: vi.fn() },
     $queryRaw: vi.fn(),
@@ -176,7 +176,12 @@ describe("signerDocument — garde de version d'un devis", () => {
   it("piece_non_devis_aucune_requete_de_garde", async () => {
     m.documentGenere.findUnique.mockResolvedValue(piece({ type: "convention", devisPortes: [] }));
     await signerDocument(entree());
-    expect(m.$queryRaw).not.toHaveBeenCalled();
+    // Seule la PIÈCE est verrouillée : aucune requête sur la table `devis`.
+    expect(
+      m.$queryRaw.mock.calls.some((c) =>
+        (c[0] as readonly string[]).join("?").includes("FROM devis "),
+      ),
+    ).toBe(false);
     expect(m.devis.count).not.toHaveBeenCalled();
   });
 
