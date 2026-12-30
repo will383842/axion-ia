@@ -89,6 +89,10 @@ describe("plan des paliers", () => {
     expect(() => lirePaliers("10,5")).toThrow();
     expect(() => lirePaliers("10,abc")).toThrow();
     expect(() => lireDuree("10")).toThrow();
+    // Chaque valeur est permise seule, mais l'ensemble dépasserait le délai du workflow.
+    const long = { mode: "tout-serveur", paliers: [10, 25, 50, 100, 200, 400] };
+    expect(() => construirePlan({ ...long, dureeS: 600 })).toThrow(/trop long/);
+    expect(() => construirePlan({ ...long, dureeS: 60 })).not.toThrow();
     expect(() => lireMode("autre")).toThrow();
   });
 

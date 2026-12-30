@@ -16,6 +16,9 @@ export const PAUSE_S = 10;
 /** Les seuils ne sont jugés qu'après ce délai dans le palier (s). */
 export const DELAI_AVANT_ARRET_S = 20;
 
+/** Durée totale au-delà de laquelle le workflow (60 min, préparation comprise) couperait le test (s). */
+export const DUREE_TOTALE_MAX_S = 2700;
+
 export const PALIERS_PAR_DEFAUT = "10,25,50,100,200,400";
 export const DUREE_PAR_DEFAUT_S = 60;
 
@@ -96,6 +99,13 @@ export function choisirPage(pages, alea) {
 
 /** Un scénario k6 par palier, l'un après l'autre, et les seuils propres à chacun. */
 export function construirePlan({ mode, paliers, dureeS }) {
+  const totalS = paliers.length * (dureeS + PAUSE_S);
+  if (totalS > DUREE_TOTALE_MAX_S) {
+    throw new Error(
+      `Test trop long : ${totalS} s pour ${paliers.length} paliers (au plus ${DUREE_TOTALE_MAX_S} s). ` +
+        "Réduire la durée ou le nombre de paliers.",
+    );
+  }
   const part = pagesDuMode(mode).reduce((s, p) => s + p.part, 0);
   const scenarios = {};
   const thresholds = {};

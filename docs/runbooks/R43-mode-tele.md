@@ -14,8 +14,8 @@ Passage à la télévision (ou tout pic annoncé : radio, grand média, campagne
 
 - Le serveur de production héberge **aussi** le staging, le worker, l'espace apporteurs, DocuSeal et le
   Studio. ⛔ **Aucun test de charge contre le site en ligne ni contre le staging.**
-- Relevé sur 7 jours au 29/12/2026 (processeur, sur 800) : médiane 163, p95 526, maximum 718. La marge
-  est donc faible aux heures chargées, avant tout pic.
+- Le serveur travaille déjà pour d'autres services avant tout pic. Les relevés de charge sont dans la
+  documentation privée : ⛔ ne pas les recopier ici (dépôt public).
 - `/fr/appel` n'est pas mise en cache : elle est rendue à chaque visite
   (`src/app/[locale]/appel/page.tsx`, `Cache-Control: private, no-cache, no-store` mesuré le 2026-08-27).
 - Une adresse unique (`?fbclid=…`) arrive en principe au serveur, faute d'entrée de cache.
@@ -51,11 +51,15 @@ Passage à la télévision (ou tout pic annoncé : radio, grand média, campagne
    workflow de mise en ligne, ne changer aucun drapeau. Chaque mise en ligne **vide tout le cache
    Cloudflare** (`purge_everything`, job `deploy` de `.github/workflows/deploy-coolify.yml`) et redémarre
    le site. Prévenir toutes les sessions et personnes qui fusionnent ; les PR restent en brouillon.
-3. **Vérifier qu'aucune mise en ligne n'est en cours** (doit rendre `0`) :
+3. **Vérifier qu'aucune mise en ligne n'est en cours ni en retard.** La première commande doit rendre `0`,
+   les deux suivantes le même commit. S'ils diffèrent, le passage planifié peut mettre en ligne pendant la
+   diffusion : attendre qu'il ait fini, ou régler la panne avant.
 
    ```bash
-   gh run list --workflow=deploy-coolify.yml --limit 3 --json status \
-     --jq '[.[]|select(.status=="in_progress" or .status=="queued")]|length'
+   gh run list --workflow=deploy-coolify.yml --limit 30 --json status \
+     --jq '[.[]|select(.status!="completed")]|length'
+   curl -sI https://axion-ia.com/fr | grep -i '^x-axion-build-sha'
+   gh api repos/{owner}/{repo}/commits/main --jq .sha
    ```
 
 ### H-1
@@ -72,9 +76,13 @@ Passage à la télévision (ou tout pic annoncé : radio, grand média, campagne
    ```bash
    for p in /fr /fr/tarifs /fr/contact /fr/appel; do
      echo "== $p"
-     curl -sI "https://axion-ia.com$p" | grep -iE "^(HTTP|cf-cache-status|cache-control|age|x-axion-build-sha)"
+     curl -s -D - -o /dev/null -H 'Accept: text/html' "https://axion-ia.com$p" \
+       | grep -iE "^(HTTP|cf-cache-status|cache-control|age|x-axion-build-sha)"
    done
    ```
+
+   ⚠️ Pas de `curl -I` ici : `APPEL_CACHE_COURT` ne sert la copie qu'à une vraie visite de page (`GET` avec
+   `Accept: text/html`). Avec `curl -I`, `/fr/appel` paraîtrait non mise en cache et ne serait pas réchauffée.
 
    Attendu au second passage : `cf-cache-status: HIT` sur `/fr`, `/fr/tarifs`, `/fr/contact`. `/fr/appel` :
    `BYPASS` sans le drapeau ; avec `APPEL_CACHE_COURT`, **à vérifier**. Un `BYPASS` ailleurs : chercher un
