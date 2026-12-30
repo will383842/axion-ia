@@ -7,6 +7,7 @@ import { AdminPageShell, AdminPageHeader, AdminCard } from "@/components/admin/u
 import { updateBatchSettings, type BatchSettings } from "@/server/actions/content-gen/policies";
 import type { ContentGenQueueHealth } from "@/server/actions/content-gen/health";
 import { QueueHealthPanel } from "./QueueHealthPanel";
+import { nombreSaisi } from "@/server/content-gen/shared/champ-numerique-reglage";
 
 interface Props {
   cfg: BatchSettings;
@@ -16,24 +17,30 @@ interface Props {
 export function BatchesV2({ cfg, health }: Props): React.ReactElement {
   async function save(formData: FormData) {
     "use server";
-    // dailyTargetByType édité en JSON (record type→nombre/jour). JSON invalide
-    // → on conserve un objet vide (la validation serveur rejette les types inconnus).
+    // dailyTargetByType édité en JSON (record type→nombre/jour).
     let dailyTargetByType: Record<string, number> = {};
     const rawTargets = String(formData.get("dailyTargetByType") ?? "").trim();
     if (rawTargets) {
+      // Saisie illisible : on refuse, sinon les cibles en vigueur étaient effacées en silence.
+      let lu: unknown = null;
       try {
-        const parsed = JSON.parse(rawTargets);
-        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-          dailyTargetByType = parsed as Record<string, number>;
-        }
+        lu = JSON.parse(rawTargets);
       } catch {
-        // garde {} si JSON invalide
+        lu = null;
       }
+      if (!lu || typeof lu !== "object" || Array.isArray(lu)) {
+        return {
+          ok: false as const,
+          message:
+            'Cibles par jour illisibles : attendu par exemple {"blog_article": 2}. Rien n\'a été enregistré.',
+        };
+      }
+      dailyTargetByType = lu as Record<string, number>;
     }
     return updateBatchSettings({
-      workersConcurrency: Number(formData.get("workersConcurrency") ?? 3),
-      retryMaxAttempts: Number(formData.get("retryMaxAttempts") ?? 3),
-      retryBackoffMs: Number(formData.get("retryBackoffMs") ?? 30000),
+      workersConcurrency: nombreSaisi(formData.get("workersConcurrency"), cfg.workersConcurrency),
+      retryMaxAttempts: nombreSaisi(formData.get("retryMaxAttempts"), cfg.retryMaxAttempts),
+      retryBackoffMs: nombreSaisi(formData.get("retryBackoffMs"), cfg.retryBackoffMs),
       antiBurstEnabled: formData.get("antiBurstEnabled") === "on",
       dailyTargetByType: dailyTargetByType as BatchSettings["dailyTargetByType"],
     });

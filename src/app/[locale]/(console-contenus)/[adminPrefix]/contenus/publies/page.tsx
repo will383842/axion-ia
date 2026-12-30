@@ -82,11 +82,11 @@ export default async function PagePublies({
           </div>
           <div className="cc-encart cc-lime">
             {/* `viewsCount` n'est écrit nulle part : un « 0 » passerait pour une mesure. */}
-            <span className="cc-gros">{d.vues > 0 ? NOMBRE.format(d.vues) : "—"}</span>
+            <span className="cc-gros">{d.mesurees ? NOMBRE.format(d.vues) : "—"}</span>
             <span>
               <b>visites en tout</b>
               <br />
-              {d.vues > 0 ? "le détail du mois : bientôt" : "pas encore mesurées"}
+              {d.mesurees ? "le détail du mois : bientôt" : "pas encore mesurées"}
             </span>
           </div>
           <div className="cc-encart cc-framb">
@@ -119,6 +119,7 @@ export default async function PagePublies({
         <Tableau
           adminPrefix={adminPrefix}
           lignes={d.lignes}
+          mesurees={d.mesurees}
           vide={
             d.campagne && d.enLigne === 0
               ? "Aucun article de cette campagne n'est encore en ligne."

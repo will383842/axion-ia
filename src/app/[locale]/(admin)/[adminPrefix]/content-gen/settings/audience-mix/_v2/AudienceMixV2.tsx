@@ -17,6 +17,8 @@ import {
   deleteAudienceMixProfile,
   upsertAudienceMixProfile,
 } from "@/server/actions/content-gen/distribution";
+import { refusDeSaisie } from "@/server/actions/content-gen/_refus-saisie";
+import { lireRepartition } from "@/server/content-gen/shared/lire-repartition";
 
 interface MixRow {
   id: string;
@@ -62,17 +64,24 @@ function resumerRepartition(valeur: unknown): string {
 export function AudienceMixV2({ rows }: Props): React.ReactElement {
   async function upsert(formData: FormData) {
     "use server";
-    const mix = JSON.parse(String(formData.get("mix") ?? "{}")) as Record<string, number>;
+    // Saisie refusée : le message revient dans le formulaire (jamais la page d'erreur).
+    const lu = lireRepartition(formData.get("mix"));
+    if (!lu.ok) return lu;
     const description = formData.get("description")
       ? String(formData.get("description"))
       : undefined;
-    await upsertAudienceMixProfile({
-      slug: String(formData.get("slug") ?? ""),
-      name: String(formData.get("name") ?? ""),
-      ...(description ? { description } : {}),
-      mix,
-      isDefault: formData.get("isDefault") === "on",
-    });
+    try {
+      await upsertAudienceMixProfile({
+        slug: String(formData.get("slug") ?? ""),
+        name: String(formData.get("name") ?? ""),
+        ...(description ? { description } : {}),
+        mix: lu.valeur,
+        isDefault: formData.get("isDefault") === "on",
+      });
+    } catch (e) {
+      return { ok: false as const, message: refusDeSaisie(e) };
+    }
+    return { ok: true as const };
   }
 
   async function remove(formData: FormData) {
@@ -107,7 +116,7 @@ export function AudienceMixV2({ rows }: Props): React.ReactElement {
       />
 
       <AdminCard className="mb-[var(--space-admin-5)]">
-        <form action={upsert}>
+        <FormulaireAction action={upsert} messageSucces="Profil enregistré.">
           <h2 className="admin-h2">Créer / mettre à jour un profil</h2>
           <div className="admin-filters-grid">
             <div className="admin-field">
@@ -160,7 +169,7 @@ export function AudienceMixV2({ rows }: Props): React.ReactElement {
               Enregistrer
             </button>
           </div>
-        </form>
+        </FormulaireAction>
       </AdminCard>
 
       <AdminCard variant="compact">
