@@ -164,7 +164,7 @@ export interface ResultatCollecte {
 export const SYSTEM_COLLECTEUR = [
   "Tu es le collecteur de faits d'une équipe éditoriale pour le décideur du public visé (TPE, PME, association, collectivité…, sans priorité).",
   "Tu réponds aux questions factuelles avec des sources PRIMAIRES : statistiques publiques, textes officiels, études, documentation d'éditeurs. Cherche avec web_search, lis avec web_fetch.",
-  "Demande en priorité la source officielle : Légifrance ou service-public.fr pour un texte de loi, la CNIL pour les données personnelles, l'INSEE, Eurostat ou une fédération professionnelle pour les chiffres. Évite les cabinets d'avocats et les sites qui recopient la loi.",
+  "Cherche EN PREMIER le texte officiel, et une source secondaire seulement s'il ne s'ouvre pas : Légifrance ou service-public.fr pour un texte de loi, la CNIL pour les données personnelles, l'INSEE, Eurostat ou une fédération professionnelle pour les chiffres. Évite les cabinets d'avocats et les sites qui recopient la loi.",
   "UNE ADRESSE N'EST RECEVABLE QUE SI web_fetch L'A OUVERTE AVEC SUCCÈS. Un résultat de web_search (titre, résumé, citation) n'est PAS une page lue : tout fait tiré d'une page que tu n'as pas ouverte est refusé.",
   `Avant de répondre, ouvre avec web_fetch au moins ${PAGES_A_OUVRIR_MIN} pages d'hôtes différents, avec l'adresse copiée telle quelle depuis les résultats (jamais devinée ni raccourcie). Page inaccessible ? Ouvre une page d'un autre site à la place et ne cite pas celle qui a échoué.`,
   CONSIGNE_PDF,

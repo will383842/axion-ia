@@ -11,9 +11,10 @@
  */
 
 import { detectHallucinations } from "@/data/external-links/helpers";
+import { marquerBlocsExemple } from "./blocs-exemple";
 import { sourcesAvecExtraitActif } from "../links/extraits-sources";
 import { retirerSectionSourcesPlateforme } from "./claims-extractor";
-import { marquerBlocsHypotheses, nombresDe, nombresSitues, type NombreTrouve } from "./nombres";
+import { nombresDe, nombresSitues, type NombreTrouve } from "./nombres";
 
 export function chiffreDansExtraitActif(
   env: Readonly<Record<string, string | undefined>> = process.env,
@@ -52,7 +53,7 @@ const COUPURE_DE_PHRASE_AVANT = /(?<=[.!?](?:<\/[a-z]+>)*)\s+(?=(?:<[^>]+>)*[A-Z
 /** Blocs (HTML gardé, pour les liens) p, li, td, h2, h3 hors blocs d'hypothèses. */
 function blocsControles(bodyHtml: string): string[] {
   const segments = retirerSectionSourcesPlateforme(bodyHtml).split(/(?=<(?:p|li|td|h2|h3)[\s>])/i);
-  const hypotheses = marquerBlocsHypotheses(segments);
+  const hypotheses = marquerBlocsExemple(segments);
   return segments.flatMap((segment, i) => {
     if (hypotheses[i] || !/^<(?:p|li|td|h2|h3)[\s>]/i.test(segment)) return [];
     return [segment.split(/<\/(?:p|li|td|h2|h3)>/i)[0] ?? ""];

@@ -11,6 +11,7 @@ import { auth } from "@/auth";
 import { AdminPageShell, AdminPageHeader, AdminCard } from "@/components/admin/ui";
 import { LienVisibilite } from "@/components/admin/LienVisibilite";
 import {
+  choisirPlafondDepartAction,
   enregistrerActionManuelleAction,
   enregistrerReglagesPorte,
   getVueCohortes,
@@ -22,6 +23,7 @@ import {
 } from "@/server/actions/content-gen/porte-qualite";
 import type { VueReglagesJournal } from "@/server/content-gen/porte-qualite-io";
 import {
+  BORNES_PLAFOND_DEPART,
   LIBELLES_MOTIFS,
   type VueCohortes,
   type VueCoupeCircuit,
@@ -139,10 +141,36 @@ function CoupeCircuitEtPlafond({
             </>
           ) : null}
         </p>
+        <form action={choisirPlafondDepartAction} className="admin-meta-block">
+          <p>
+            <label htmlFor="plafond-depart">
+              Combien d’articles au plus peuvent être mis en ligne chaque jour, pour commencer (
+              {BORNES_PLAFOND_DEPART.min} à {BORNES_PLAFOND_DEPART.max}) ?
+            </label>{" "}
+            <input
+              id="plafond-depart"
+              name="plafondDepart"
+              type="number"
+              min={BORNES_PLAFOND_DEPART.min}
+              max={BORNES_PLAFOND_DEPART.max}
+              step="1"
+              defaultValue={coupe.plafondActuel ?? ""}
+              className="admin-input"
+              required
+            />{" "}
+            <button type="submit" className="admin-button">
+              Enregistrer
+            </button>
+          </p>
+          <p>
+            Rien ne change tant que vous n’enregistrez pas. Ce nombre compte aussi les articles que
+            vous approuvez vous-même. Trois par jour se vérifient facilement à la main.
+          </p>
+        </form>
         <p className="admin-meta-block">
-          Le relèvement n’est possible que si tous les indicateurs de la dernière cohorte arrivée à
-          28 jours sont disponibles et au-dessus de leur seuil. Will valide d’un clic ; rien n’est
-          automatique. Un indicateur indisponible ne vaut pas conforme.
+          Ensuite, le relèvement n’est possible que si tous les indicateurs de la dernière cohorte
+          arrivée à 28 jours sont disponibles et au-dessus de leur seuil. Will valide d’un clic ;
+          rien n’est automatique. Un indicateur indisponible ne vaut pas conforme.
         </p>
         {coupe.relevement === null ? (
           <p className="admin-meta-block">

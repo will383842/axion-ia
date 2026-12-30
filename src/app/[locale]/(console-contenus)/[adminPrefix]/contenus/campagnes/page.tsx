@@ -2,6 +2,8 @@
 // « + Nouvelle campagne » ouvre le panneau `#nouvelle` de cette page (F159) : formulaire simple, puis
 // récapitulatif calculé par le serveur. L'assistant complet reste accessible depuis le récapitulatif.
 import { auth } from "@/auth";
+import { AvertissementBrouillons } from "@/features/console-contenus/AvertissementBrouillons";
+import { compterBrouillonsOuNull } from "@/features/console-contenus/brouillons-en-attente";
 import { SansAccesCampagnes } from "@/features/console-contenus/campagnes/acces";
 import { Cadre } from "@/features/console-contenus/contrat-serveur";
 import { Cartes, type Campagne } from "@/features/console-contenus/campagnes/Cartes";
@@ -125,7 +127,7 @@ export default async function PageCampagnes({
   }
   const ecriture = peutEcrire(session?.user?.role ?? null);
   const campagnes = await lireCampagnes();
-  const stats = await lireStats(campagnes);
+  const [stats, brouillons] = await Promise.all([lireStats(campagnes), compterBrouillonsOuNull()]);
   const nouvelle = ouvert ? await preparerNouvelle(requete, maintenant) : null;
   const lancement = aLancer ? await lireLancement(aLancer, maintenant) : null;
   // Lancer est réservé aux administrateurs et aux éditeurs : plus étroit que `peutEcrire`.
@@ -155,6 +157,7 @@ export default async function PageCampagnes({
       <p className="cc-date">
         Une campagne = une série d&apos;articles sur un thème, écrits et publiés au fil des jours.
       </p>
+      <AvertissementBrouillons adminPrefix={adminPrefix} brouillons={brouillons} />
       {/* Le message est rendu dans la section visée par l'adresse, visible au téléphone. */}
       {fait && !lancement ? (
         <p role="status" className="cc-camp-ok">

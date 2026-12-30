@@ -26,7 +26,12 @@ import { apportsAConserver } from "../../porte-qualite/apports";
 import { situationsActives } from "../../prompt-augmentation";
 import { REALISATIONS } from "../../../realisations-concretes/donnees.generated";
 import { serialiserSituations } from "../../../realisations-concretes/selection";
-import type { Besoin, ContenuARelire, CorrectionARelire } from "../orchestrateur";
+import {
+  estAvisPourRelecteur,
+  type Besoin,
+  type ContenuARelire,
+  type CorrectionARelire,
+} from "../orchestrateur";
 import { pointCleDepuis } from "../contrat-porte";
 import { CODE_PEU_DE_SOURCES, nombreDeSources } from "../roles/peu-de-sources";
 import { hrefInterdit, type RoleChaine } from "../roles/commun";
@@ -195,6 +200,8 @@ export interface SortieChaine {
    * obligatoire, jamais de publication automatique. Marqueur à lire par la publication (lot 2).
    */
   readonly relectureObligatoire?: true;
+  /** Rien à signaler (voir `ContenuARelire.sansReserve`) : preuve lue par la publication. */
+  readonly sansReserve?: true;
   /** Nombre de sources du dossier, seulement quand il est sous l'objectif. */
   readonly sourcesDossier?: number;
   /** Nombres et codes seulement, jamais de texte de contenu. */
@@ -333,14 +340,7 @@ export function sortieDepuisContenu(
   if (nonTestables > 0) journal.push(`lien_non_testable:${nonTestables}`);
   // Doutes et avis du vérificateur : la console les lit avec leur motif, leur phrase et leur critère.
   const aRelire = (contenu.correctionsARelire ?? [])
-    .filter(
-      (c) =>
-        c.nature === "doute" ||
-        c.probleme === "phrase_retiree" ||
-        c.probleme === CODE_PEU_DE_SOURCES ||
-        c.probleme.startsWith("affirmation_a_nuancer :") ||
-        c.probleme.startsWith("phrase_non_examinee :"),
-    )
+    .filter(estAvisPourRelecteur)
     .map(correctionPourLaFiche);
 
   const vus = new Set<string>();
@@ -413,6 +413,7 @@ export function sortieDepuisContenu(
       note: contenu.note,
       versionPorte: contenu.versionPorte,
       ...(contenu.relectureObligatoire ? { relectureObligatoire: true as const } : {}),
+      ...(contenu.sansReserve && aRelire.length === 0 ? { sansReserve: true as const } : {}),
       ...marqueurSources(contenu),
       // C44 : les avis « à nuancer » se lisent sur la fiche du job (panneau « Chaîne »).
       ...(aRelire.length > 0 ? { corrections: aRelire } : {}),

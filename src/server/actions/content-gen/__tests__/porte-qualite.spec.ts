@@ -15,6 +15,7 @@ const {
   releverPlafondSecuriteMock,
   rearmerCoupeCircuitMock,
   enregistrerActionManuelleMock,
+  choisirPlafondDepartMock,
 } = vi.hoisted(() => ({
   redirectMock: vi.fn((url: string): never => {
     throw new Error(`REDIRECT:${url}`);
@@ -25,6 +26,7 @@ const {
   releverPlafondSecuriteMock: vi.fn(),
   rearmerCoupeCircuitMock: vi.fn(),
   enregistrerActionManuelleMock: vi.fn(),
+  choisirPlafondDepartMock: vi.fn(),
 }));
 
 vi.mock("next/navigation", () => ({ redirect: redirectMock }));
@@ -46,10 +48,15 @@ vi.mock("@/server/content-gen/porte-qualite-coupe-circuit-io", () => ({
   releverPlafondSecurite: releverPlafondSecuriteMock,
   rearmerCoupeCircuit: rearmerCoupeCircuitMock,
   enregistrerActionManuelle: enregistrerActionManuelleMock,
+  choisirPlafondDepart: choisirPlafondDepartMock,
 }));
 
-const { releverPlafondSecuriteAction, rearmerCoupeCircuitAction, enregistrerActionManuelleAction } =
-  await import("../porte-qualite");
+const {
+  choisirPlafondDepartAction,
+  releverPlafondSecuriteAction,
+  rearmerCoupeCircuitAction,
+  enregistrerActionManuelleAction,
+} = await import("../porte-qualite");
 
 const BASE = "/fr/admin/content-gen/porte-qualite";
 const SESSION = { userId: "u-42", email: "will@axion-ia.com", role: "super_admin" };
@@ -202,5 +209,26 @@ describe("retours de la porte qualité : URL valide, jamais 404", () => {
 
     expect(refus).toBe(`${BASE}?onglet=vue&erreur=Action+manuelle+inconnue.`);
     expect(enregistrerActionManuelleMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("plafond de départ : saisie du formulaire", () => {
+  const saisir = (v: string) => {
+    const f = new FormData();
+    f.set("plafondDepart", v);
+    return urlDeRedirection(choisirPlafondDepartAction(f));
+  };
+  it("nombre entier transmis ; réservé au super administrateur", async () => {
+    choisirPlafondDepartMock.mockResolvedValue({ ok: true, plafond: 10 });
+    expect(await saisir(" 10 ")).toBe(`${BASE}?onglet=vue&etat=ok`);
+    expect(choisirPlafondDepartMock).toHaveBeenCalledWith(SESSION, 10);
+    expect(requireSuperAdminWriteRateLimitedMock).toHaveBeenCalled();
+  });
+  it("champ vide ou texte : transmis comme absent, le refus s'affiche", async () => {
+    choisirPlafondDepartMock.mockResolvedValue({ ok: false, raison: "de 1 à 20" });
+    for (const v of ["", "dix", "1e1"]) {
+      expect(await saisir(v)).toContain("erreur=");
+      expect(choisirPlafondDepartMock).toHaveBeenLastCalledWith(SESSION, null);
+    }
   });
 });
