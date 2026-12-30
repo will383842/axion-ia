@@ -723,7 +723,14 @@ async function publierDans(
   if (prix.etat === "minimum" && prixMinimumJourneeCents() !== prix.cents)
     return refus("prix_minimum_non_regle");
   const clause = clauseNonLue(c.reglement);
-  if (clause) return refus(clause === "rapport" ? "rapport_non_lu" : "auto_achat_non_lu");
+  if (clause)
+    return refus(
+      clause === "rapport"
+        ? "rapport_non_lu"
+        : clause === "origine"
+          ? "origine_non_lue"
+          : "auto_achat_non_lu",
+    );
   // L'accord n'est exigé que si le texte publié le demande ET que l'espace permet de le donner ce jour-là.
   const accord = accordDuReglement(c.reglement);
   if (accord === "douteux") return refus("accord_non_lu");

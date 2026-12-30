@@ -655,7 +655,9 @@ function report(ctx: Contexte, preparationAt: Date) {
       c.litigeDepuis !== null
         ? c.activite === "prime_challenge" && c.geleeParRecompte
           ? "suspendue_recompte"
-          : "litige"
+          : c.rejetBancaire
+            ? "suspendue_paiement"
+            : "litige"
         : c.statut === "a_qualifier" || c.statut === "en_attente_vigilance"
           ? c.statut
           : null;
