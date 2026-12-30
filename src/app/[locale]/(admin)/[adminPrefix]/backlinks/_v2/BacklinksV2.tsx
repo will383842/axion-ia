@@ -179,6 +179,15 @@ function Ecran({
 }) {
   const aujourdHui = jourParis(maintenant);
   const vueEnsemble = !parametres.case && !parametres.q && parametres.page <= 1;
+  const filtreContenu = parametres.contenu !== "tous";
+  let motListeVide = "Aucun site ne correspond.";
+  if (parametres.contenu === "a-mettre" && !vue.sites.some((site) => site.accepte)) {
+    motListeVide = "Ces réponses n'ont pas encore été envoyées par la console du PC 1.";
+  } else if (vueEnsemble) {
+    motListeVide = filtreContenu
+      ? "Aucun site déjà commencé ne correspond. Voyez aussi les idées, plus bas."
+      : "Aucun site commencé.";
+  }
   // Les compteurs suivent le public et la recherche : ils disent ce qu'un clic montrera.
   const retenus = retenir(vue.sites, parametres);
   const nombres = compter(retenus);
@@ -236,10 +245,7 @@ function Ecran({
           <p className="doux">{`${liste.length} ${accorder(liste.length, "site", "sites")}`}</p>
         </div>
         {elements.length === 0 ? (
-          <EtatVide
-            icone={SearchX}
-            mot={vueEnsemble ? "Aucun site commencé." : "Aucun site ne correspond."}
-          />
+          <EtatVide icone={SearchX} mot={motListeVide} />
         ) : (
           <ul className="flex flex-col gap-3">
             {elements.map((site) => (

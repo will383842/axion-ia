@@ -97,7 +97,11 @@ function LiensContenus({ contenus, nom }: { contenus: ContenuBacklinks[]; nom: s
           <LienExterne href={contenu.url} suite={`sur ${nom}`}>
             {contenu.titre}
           </LienExterne>
-          {estAdresseWeb(contenu.url) ? null : (
+          {estAdresseWeb(contenu.url) ? (
+            estEnLigne(contenu) ? null : (
+              <span className="doux"> · programmé</span>
+            )
+          ) : (
             <p className="py-1 text-[15px]">
               {contenu.titre}
               <span className="doux">

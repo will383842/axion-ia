@@ -296,4 +296,25 @@ describe("page Backlinks", () => {
     expect(html).not.toContain("Site a");
     expect(html).toContain('<input type="hidden" name="contenu" value="a-mettre"/>');
   });
+
+  it("dit « programmé » même quand l'adresse est déjà connue", async () => {
+    const base = site("a").contenus[0]!;
+    d.vue = vue([site("a", { contenus: [{ ...base, etat: "programmé" }] })]);
+    const html = await rendre();
+    const articles = html.match(
+      /<section aria-label="Articles sur Site a"[\s\S]*?<\/section>/,
+    )?.[0];
+    expect(articles).toContain('href="https://exemple.fr/article"');
+    expect(articles).toContain(" · programmé</span>");
+  });
+
+  it("liste vide avec un filtre : renvoie vers les idées, ou dit que rien n'a été envoyé", async () => {
+    const accepte = { articles: "oui", produits: "non" } as const;
+    d.vue = vue([site("a"), site("i", { statut: "pas fait", contenus: [], accepte })]);
+    const avec = await rendre({ contenu: "a-mettre" });
+    expect(avec).toContain("Voyez aussi les idées, plus bas.");
+    expect(avec).not.toContain("Aucun site commencé.");
+    d.vue = vue([site("a")]);
+    expect(await rendre({ contenu: "a-mettre" })).toContain("pas encore été envoyées");
+  });
 });
