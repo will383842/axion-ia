@@ -829,7 +829,8 @@ async function executePublishPipeline(
   // Publication sans humain décidée sur le seul FOND : plan 365 (double condition) ou blog (R7).
   const autoSouple = autoPlan365 || blogAuto;
   // Article de la chaîne : un contrôle non évalué, même de forme, garde l'article à relire.
-  const deciderPorte = parChaine ? verifierPorteToutEvalue : verifierPorteSansTolerance;
+  const deciderPorte = (issue: Parameters<typeof verifierPorteSansTolerance>[0]) =>
+    parChaine ? verifierPorteToutEvalue(issue) : verifierPorteSansTolerance(issue);
   if (origineExigeRelecture && !planAllume) {
     await logStepError(
       cgJob.id,
