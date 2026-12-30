@@ -8,14 +8,14 @@ const heures = (n: number) => new Date(maintenant.getTime() - n * 60 * 60 * 1000
 const notif = (nombre: number, dernierEchecAt: Date | null) =>
   notificationEchecs({ id: "failed_jobs", href: "/x", nombre, dernierEchecAt, maintenant });
 
-describe("notification des contenus non générés", () => {
+describe("notification des contenus en échec ou bloqués", () => {
   it("porte la date du dernier échec", () => {
     expect(notif(20, heures(200)).createdAt).toBe(heures(200).toISOString());
   });
 
   it("dit en clair ce qui s'est passé et sur quelle période", () => {
-    expect(notif(20, heures(200)).title).toBe("20 articles non générés en 30 jours");
-    expect(notif(1, heures(200)).title).toBe("1 article non généré en 30 jours");
+    expect(notif(20, heures(200)).title).toBe("20 contenus en échec ou bloqués en 30 jours");
+    expect(notif(1, heures(200)).title).toBe("1 contenu en échec ou bloqué en 30 jours");
   });
 
   it("est critique si le dernier échec a moins de 24 h", () => {

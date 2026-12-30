@@ -84,6 +84,31 @@ function avecCibleUuid(input: AlerteInput): AlerteInput {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
+ * Le message, et celui qu'on écrivait avant que les dates soient à l'heure de Paris :
+ * la veille, pour un fait survenu juste après minuit. Une alerte fermée à la main ne
+ * doit pas revenir pour ce seul écart. Une date postérieure ou éloignée de plus d'un
+ * jour reste un fait nouveau.
+ */
+function messagesEquivalents(message: string): string | { in: string[] } {
+  const DATE = /\b(\d{2})\/(\d{2})\/(\d{4})\b/g;
+  const dates = [...message.matchAll(DATE)];
+  // Au-delà de trois dates, les combinaisons ne valent plus la peine.
+  if (dates.length === 0 || dates.length > 3) return message;
+  let variantes = [""];
+  let fin = 0;
+  for (const d of dates) {
+    const [texte, jour, mois, annee] = d;
+    const veille = new Date(Date.UTC(Number(annee), Number(mois) - 1, Number(jour) - 1));
+    const avant = message.slice(fin, d.index);
+    variantes = variantes.flatMap((v) =>
+      [texte, veille.toLocaleDateString("fr-FR", { timeZone: "UTC" })].map((x) => v + avant + x),
+    );
+    fin = d.index + texte.length;
+  }
+  return { in: variantes.map((v) => v + message.slice(fin)) };
+}
+
+/**
  * Crée une alerte en DB. Si une alerte (code, cibleId) non résolue existe déjà,
  * retourne `null` (dé-duplication silencieuse).
  *
@@ -136,7 +161,12 @@ export async function creerOuDedup(rawInput: AlerteInput): Promise<AlerteSysteme
   // et l'alerte doit revenir.
   if (ALERTE_CATALOGUE[input.code]?.resolutionAuto === false) {
     const dejaTraitee = await prisma.alerteSysteme.findFirst({
-      where: { code: input.code, resolue: true, message: input.message, ...cible },
+      where: {
+        code: input.code,
+        resolue: true,
+        message: messagesEquivalents(input.message),
+        ...cible,
+      },
       select: { id: true },
     });
     if (dejaTraitee) return null;

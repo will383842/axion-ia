@@ -368,6 +368,43 @@ describe("creerOuDedup", () => {
       );
     });
 
+    // Les textes écrits avant le passage à l'heure de Paris portaient la date de la veille
+    // pour tout fait survenu juste après minuit.
+    const dejaFermee = (ancien: string) =>
+      mp.alerteSysteme.findFirst.mockImplementation(
+        async (a: { where: Record<string, unknown> }) => {
+          const attendu = a.where["message"] as string | { in: string[] } | undefined;
+          if (a.where["resolue"] !== true) return null;
+          const vus = typeof attendu === "string" ? [attendu] : (attendu?.in ?? []);
+          return vus.includes(ancien) ? makeAlerte() : null;
+        },
+      );
+    const emettre = (message: string) =>
+      creerOuDedup({ code: SANS_AUTO, niveau: "critique", titre: "T", message, cibleId: "s" });
+
+    it.each([
+      [
+        "en attente depuis le 30/11/2026 (>30 jours).",
+        "en attente depuis le 01/12/2026 (>30 jours).",
+      ],
+      ["depuis le 31/12/2026.", "depuis le 01/01/2027."],
+      ["du 09/03/2026 au 10/03/2026.", "du 09/03/2026 au 11/03/2026."],
+    ])("la même alerte redatée d'un jour ne revient pas : %s", async (ancien, nouveau) => {
+      dejaFermee(ancien);
+      expect(await emettre(nouveau)).toBeNull();
+      expect(mp.alerteSysteme.create).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ["depuis le 29/11/2026.", "depuis le 01/12/2026."], // deux jours d'écart
+      ["depuis le 02/12/2026.", "depuis le 01/12/2026."], // date qui recule
+      ["Dossier A depuis le 30/11/2026.", "Dossier B depuis le 01/12/2026."],
+    ])("un autre fait revient : %s", async (ancien, nouveau) => {
+      dejaFermee(ancien);
+      await emettre(nouveau);
+      expect(mp.alerteSysteme.create).toHaveBeenCalledOnce();
+    });
+
     it("🔑 ne regarde PAS les résolues pour un code à résolution AUTO", async () => {
       // Second contre-témoin. Ces codes-là s'éteignent et se rallument par
       // construction : leur appliquer la garde les rendrait muets pour toujours
