@@ -87,15 +87,15 @@ else
 fi
 
 # 3. Types
-if [ "$MEM" -ge 13 ]; then
+if [ "$MEM" -ge 15 ]; then
   echo "=== 3. Types"
-  if SKIP_ENV_VALIDATION=true pnpm exec next typegen && NODE_OPTIONS=--max-old-space-size=12288 pnpm typecheck; then
+  if SKIP_ENV_VALIDATION=true pnpm exec next typegen && NODE_OPTIONS=--max-old-space-size=14336 pnpm typecheck; then
     ok "3. Types (next typegen + typecheck)"
   else
     rouge "3. Types (next typegen + typecheck)"
   fi
 else
-  nonjoue "3. Types : NON JOUÉ (mémoire : ${MEM} Go < 13 Go)"
+  nonjoue "3. Types : NON JOUÉ (mémoire : ${MEM} Go < 15 Go)"
 fi
 
 # 4. Gardes statiques de Gate A, liste lue dans ci.yml

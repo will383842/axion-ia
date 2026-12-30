@@ -12,6 +12,7 @@ const h = vi.hoisted(() => ({
   refus: null as string | null,
   duree: vi.fn(),
   cookie: vi.fn(),
+  ecrire: vi.fn(async (..._a: unknown[]) => undefined),
 }));
 vi.mock("next/headers", () => ({ cookies: async () => ({ set: h.cookie }) }));
 vi.mock("server-only", () => ({}));
@@ -38,6 +39,9 @@ vi.mock("@/features/apporteurs-reseau/verifier-disponibilite", () => ({
     return f();
   },
   verifierDisponibilite: h.calcul,
+}));
+vi.mock("@/features/apporteurs-reseau/verifications-enregistrees", () => ({
+  enregistrerVerification: h.ecrire,
 }));
 vi.mock("@/lib/rate-limit", () => ({
   checkRateLimit: async (...a: unknown[]) => {
@@ -70,6 +74,7 @@ beforeEach(() => {
   h.debit.mockClear();
   h.duree.mockClear();
   h.cookie.mockClear();
+  h.ecrire.mockReset().mockResolvedValue(undefined);
   vi.stubEnv("APPORTEUR_VERIFIER_ENABLED", "true");
   vi.stubEnv("APPORTEUR_ESPACE_V10_ENABLED", "true");
 });
@@ -157,6 +162,30 @@ describe("verifierEntrepriseAction", () => {
       ["verification_entreprise", `disponible:${SIRET}`, options],
       ["verification_entreprise", "siret", options],
     ]);
+  });
+
+  it.each(["disponible", "non_disponible", "deja_a_vous"])(
+    "article 3.5 : la réponse « %s » est enregistrée une fois",
+    async (r) => {
+      h.calcul.mockResolvedValueOnce(r);
+      await expect(lancer()).rejects.toThrow(vers(r));
+      expect(h.ecrire.mock.calls).toEqual([["d1", SIRET, r]]);
+    },
+  );
+
+  it("écriture en échec : la réponse n'est donnée ni dans l'adresse ni dans le cookie", async () => {
+    h.ecrire.mockRejectedValueOnce(new Error("base"));
+    await expect(lancer()).rejects.toThrow(vers("indisponible"));
+    expect(h.cookie.mock.calls[0]![1]).toBe("indisponible");
+  });
+
+  it("sans réponse sur l'entreprise, ou éteint : rien n'est enregistré", async () => {
+    await expect(lancer("123")).rejects.toThrow(vers("siret"));
+    h.allowed = false;
+    await expect(lancer()).rejects.toThrow(vers("plafond"));
+    vi.stubEnv("APPORTEUR_VERIFIER_ENABLED", "");
+    await expect(lancer()).rejects.toThrow("404");
+    expect(h.ecrire).not.toHaveBeenCalled();
   });
 
   it("panne du calcul : jamais « disponible »", async () => {

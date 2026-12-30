@@ -35,12 +35,15 @@ export default async function Page({ params }: Props) {
   const { locale } = await params;
   if (await pageNouvelle("landing-annonce", locale)) {
     const { PageAnnexeApporteurs2027 } = await import("../devenir-commercial-ia/_v2027/PageAnnexe");
+    const { BlocChallengesDuMois } = await import("./_v2027/BlocChallengesDuMois");
     // La coquille du tunnel est passée d'ici (déjà atteinte par l'ancienne page), jamais importée par `_v2027`.
     return PageAnnexeApporteurs2027({
       locale,
       annexe: "facebook",
       Mesure: LandingViewTracker,
       Coquille: TunnelFacebookShell,
+      // Ne rend rien tant qu'aucun challenge public n'est en cours (réglage éteint par défaut).
+      challenges: <BlocChallengesDuMois />,
     });
   }
   return FacebookLandingPage({ params });

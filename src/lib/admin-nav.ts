@@ -267,7 +267,7 @@ export const ADMIN_NAV_GROUP_LABELS: Record<AdminNavGroup, string> = {
   // Vitals et les statistiques : introuvable parmi 162 entrees.
   emails: "E-mails",
   "image-bank": "Banque d'images",
-  presse: "Salle de presse",
+  presse: "Espace presse",
   chatbot: "Chatbot",
   // « Ops & monitoring » + « Système », réunis le 2026-09-28 : les deux
   // servent au même rare usage (vérifier que le site tourne, gérer les accès).

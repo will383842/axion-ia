@@ -190,6 +190,15 @@ Suivre la suite complète et copiable de `docs/ops/runbook-incident.md` §4.2, d
 - Mémoire `axionia_session_2026-05-09_stabilisation_complete` — snapshot Hetzner discipline
 - ADR 0009 — hosting + backup strategy
 
+## Version du client PostgreSQL des essais
+
+Le client de l'essai est de la même version majeure que le serveur (16, `scripts/lib-client-postgres.sh`) :
+l'essai l'affiche et s'arrête sinon.
+
+Ces essais tournent sur `ubuntu-24.04` parce qu'elle fournit le client 16 (rien n'est téléchargé) ; le jour
+où GitHub retire cette image, le garde-fou de version échoue et il faudra ajouter le dépôt officiel
+PostgreSQL signé ou lancer le client depuis l'image `postgres:16-alpine`.
+
 ## Phrase de sauvegarde précédente (après rotation)
 
 Les archives chiffrées avant une rotation restent chiffrées avec l'ancienne phrase. Tout ce qui les
