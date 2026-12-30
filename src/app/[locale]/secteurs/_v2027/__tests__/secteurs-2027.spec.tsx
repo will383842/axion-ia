@@ -398,6 +398,25 @@ describe("interrupteur et poids", () => {
   });
 });
 
+describe("hub au téléphone : une image dans le premier écran", () => {
+  it("sous 900 px, le collage passe avant le bouton à l'écran, sans changer l'ordre du HTML", () => {
+    const { html } = toutes.find((p) => p.nom === "hub")!;
+    const rang = (motif: string) => html.indexOf(motif);
+    expect(rang("sc-hero sc-hub")).toBeGreaterThan(-1);
+    expect(rang("data-en-bref")).toBeLessThan(rang('class="sc-act"'));
+    expect(rang('class="sc-act"')).toBeLessThan(rang('class="sc-collage"'));
+    expect(html.match(/<img[^>]*fetchPriority="high"[^>]*>/gi) ?? []).toHaveLength(1);
+    const css = readFileSync(
+      resolve(SECTEURS, "../../../../public/refonte/pages/secteurs.css"),
+      "utf8",
+    );
+    const bloc = css.slice(css.indexOf("@media(max-width:899px){\n.p27 .sc-pg .sc-hub"));
+    expect(bloc).toContain(".sc-hub .in>div:first-child{display:contents}");
+    expect(bloc).toContain(".sc-hub .sc-collage{order:1;display:block;");
+    expect(bloc).toContain(".sc-hub .sc-act{order:2}");
+  });
+});
+
 describe("secteur × activité : finition au niveau de la fiche", () => {
   const nomDe = (x: (typeof activites)[number]) => `${x.s.slug}/${x.a.slug}`;
 

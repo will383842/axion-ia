@@ -32,16 +32,17 @@ import { T } from "./typo";
 const FIL = [{ href: "/fr", nom: "Accueil" }, { nom: "Secteurs" }] as const;
 
 export function CorpsHub2027() {
+  // Sous 900 px, chaque photo couvre une case d'environ 240 px de large (recadrée en bande par la feuille).
   const collage = [
-    { slug: "btp_immobilier", sizes: "30vw", haute: true },
-    { slug: "sante_medecine", sizes: "24vw", haute: false },
-    { slug: "commerce_retail", sizes: "30vw", haute: false },
+    { slug: "btp_immobilier", sizes: "(max-width:899px) 240px, 30vw", haute: true },
+    { slug: "sante_medecine", sizes: "(max-width:899px) 240px, 24vw", haute: false },
+    { slug: "commerce_retail", sizes: "(max-width:899px) 240px, 30vw", haute: false },
   ] as const;
   return (
     <CadrePage2027 cle="secteurs">
       <Feuille />
       <div className="sc-pg">
-        <section className="band peche sc-hero" aria-labelledby="hero-heading">
+        <section className="band peche sc-hero sc-hub" aria-labelledby="hero-heading">
           <div className="in">
             <div>
               <FilAriane items={FIL} />
