@@ -110,6 +110,25 @@ Depuis un clone du dépôt, avec `DATABASE_URL` de production, `PII_ENCRYPTION_K
 5. Rejouer l'essai : il doit afficher **0 `lecture` et 0 `illisibles`** pour chaque table du registre réécrivable.
 6. Relancer `--controle` : empreintes identiques à celles d'avant.
 
+## Fichiers R2 (fiche 4) : `scripts/securite/rotation-cle-r2.ts`
+
+Après la phase B seulement (avant, le site ne sait pas forcément lire la nouvelle clé). Mêmes clés que la phase C,
+plus les variables `R2_*`. Le script ne supprime rien et n'affiche que des nombres et des noms d'objets.
+
+- **Factures reçues des apporteurs** : réécrites sur place, seulement si l'objet n'a pas changé (`If-Match`), après
+  contrôle de l'empreinte gardée en base et relecture. Empreinte différente, illisible ou conflit : objet laissé tel
+  quel, à instruire. Un fichier sans ligne en base est réécrit et compté « sans ligne ».
+- **Son des visios** (`visio-audio/`) : **jamais réécrit**, seulement compté. La conservation de 30 jours l'efface.
+  35 jours après la phase B, un son encore sous l'ancienne clé est une anomalie de purge : la signaler au fondateur,
+  ne pas la supprimer à la main sans décision.
+
+1. Essai (n'écrit rien) : `pnpm tsx scripts/securite/rotation-cle-r2.ts`
+2. Une seule facture : `… --appliquer --limite 1`, l'ouvrir dans la console, puis `… --appliquer`.
+3. Le lendemain, puis 35 jours après la phase B : `… --inventaire` (lit 4 octets de chaque objet du compartiment et
+   trouve un usage oublié). Attendu : « VERDICT R2 : complet » (code de sortie 0 ; 3 = refusé).
+
+Les deux lignes « NON COUVERT [r2] » du script de base restent affichées : ce verdict est leur preuve.
+
 ## Phase D — Retirer l'ancienne clé (INTERDITE tant qu'il reste une colonne non réécrite ou un cas spécial)
 
 Conditions, toutes : l'inventaire sort sans erreur ; les colonnes bloquées par un déclencheur, les JSON et la table à
