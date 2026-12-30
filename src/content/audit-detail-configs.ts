@@ -833,9 +833,9 @@ export const AUDIT_DETAIL_CONFIGS: Record<AuditTier, AuditDetailConfig> = {
         titleFr: "Quick-wins activables sous 30 jours",
         titleEn: "Quick-wins activable within 30 days",
         descFr:
-          "3 à 5 actions à lancer immédiatement pendant que la stratégie long terme se met en place. Chacune arrive avec sa marche à suivre, son coût et l'indicateur à relever pour en mesurer l'effet sur vos propres chiffres.",
+          "Les premières actions à lancer pendant que la stratégie long terme se met en place. Chacune arrive avec sa marche à suivre, son coût et l'indicateur à relever pour en mesurer l'effet sur vos propres chiffres.",
         descEn:
-          "3 to 5 actions to launch immediately while the long-term strategy ramps up. Each comes with its steps, its cost and the indicator to track so you can measure the effect on your own figures.",
+          "The first actions to launch while the long-term strategy ramps up. Each comes with its steps, its cost and the indicator to track so you can measure the effect on your own figures.",
       },
     ],
   },

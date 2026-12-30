@@ -166,8 +166,8 @@ const COACHING_CONFIGS: Record<IndividualCoachingSlug, CoachingConfig> = {
       },
       {
         time: "14 h 00",
-        titleFr: "Pratique sur 3 à 5 cas concrets",
-        titleEn: "Practice on 3 to 5 real cases",
+        titleFr: "Pratique sur des cas tirés de votre travail",
+        titleEn: "Practice on cases from your own work",
         descriptionFr:
           "Templates de prompts, méthodes de travail, workflows simples — pratiqués sur vos vrais documents et données.",
         descriptionEn:

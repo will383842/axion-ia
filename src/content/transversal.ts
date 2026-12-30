@@ -4798,7 +4798,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Pratique sur vos cas",
           detail:
-            "3 à 5 cas concrets travaillés sur vos vrais documents, jusqu'à ce que la méthode soit acquise. On pratique, on ne se contente pas d'en parler.",
+            "Des cas concrets tirés de votre travail, traités sur vos vrais documents, jusqu'à ce que la méthode soit acquise. On pratique, on ne se contente pas d'en parler.",
         },
         {
           title: "Plan d'action et suite",
