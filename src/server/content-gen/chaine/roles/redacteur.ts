@@ -47,6 +47,7 @@ import { schemaJsonDe } from "./schema-json";
 import { marquerBlocsHypotheses, nombresDe } from "./nombres";
 import { porteUnPrixMaison } from "./natures-sensibles";
 import {
+  chiffresAdmis,
   chiffresDeLIntertitre,
   chiffresPosesDansLExemple,
   cleAdmise,
@@ -69,6 +70,8 @@ export interface EntreeRedaction {
   readonly structure: StructureBrief;
   readonly faits: ReadonlyArray<FaitSource>;
   readonly maintenant: Date;
+  /** Voie dépôt : `planHn` vient des H2 de l'article, pas d'un stratège. */
+  readonly planReconstruit?: boolean;
   /** Consignes éditoriales (LOT 2) ; absent = prompt inchangé. */
   readonly consignes?: ConsignesRedaction;
   /** Exemples récents du secteur (LOT 7), en DONNÉES ; absent = prompt inchangé. */
@@ -222,7 +225,8 @@ export function creerControleChiffres(e: EntreeRedaction) {
     contexte: string = texte,
     admis?: ReadonlySet<string>,
   ) => {
-    const permis = admis && !refuseLAdmission(html ?? texte, editeurs) ? admis : undefined;
+    const permis =
+      admis && !refuseLAdmission(html ?? texte, editeurs) ? chiffresAdmis(texte, admis) : undefined;
     const defauts: Array<Omit<Correction, "section">> = [];
     for (const n of nombresDe(texte)) {
       if (n.annee) {
@@ -361,7 +365,9 @@ export function analyserArticle(e: EntreeRedaction, a: ArticleRedige): Correctio
   const verifierSegments = (segs: string[], section: Correction["section"]) => {
     const hypotheses = marquerBlocsHypotheses(segs);
     const poses = chiffresPosesDansLExemple(segs, editeurs);
-    const intitule = typeof section === "number" ? (plan[section]?.intitule ?? "") : "";
+    // Un plan reconstruit depuis l'article ne l'autorise jamais à se sourcer lui-même.
+    const intitule =
+      typeof section === "number" && !e.planReconstruit ? (plan[section]?.intitule ?? "") : "";
     segs.forEach((seg, k) => {
       // Un prix de la maison n'est jamais exempté, même dans un bloc d'exemple.
       if (hypotheses[k] && !porteUnPrixMaison(sansBalises(seg))) return;

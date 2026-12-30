@@ -49,6 +49,7 @@ import {
   porteUnPrixMaison,
 } from "./natures-sensibles";
 import {
+  chiffresAdmis,
   chiffresDeLIntertitre,
   chiffresPosesDansLExemple,
   cleAdmise,
@@ -56,7 +57,7 @@ import {
 } from "./chiffres-admis";
 
 export { CODE_NON_EXAMINEE };
-import { CODE_A_NUANCER, nuanceToleree } from "./nuance-sans-risque";
+import { CODE_A_NUANCER, nuanceToleree, sansFamilleSensible } from "./nuance-sans-risque";
 import { nombresSansEquivalent } from "./nombres-equivalents";
 import { decouperSections } from "./redacteur";
 import { normaliserTitre } from "./structure-hn";
@@ -262,7 +263,9 @@ function lirePhrases(e: EntreeVerification): {
     );
     const couverte = (texte: string, bloc: string, admis: ReadonlySet<string>) =>
       !refuseLAdmission(bloc, editeurs) &&
-      nombresDe(texte).every((n) => !n.annee && (!n.notable || admis.has(cleAdmise(n))));
+      nombresDe(texte).every(
+        (n) => !n.annee && (!n.notable || chiffresAdmis(texte, admis).has(cleAdmise(n))),
+      );
     const admise = (p: string) => {
       if (LOI.test(p.replace(PAIEMENT, " "))) return false;
       let corps = p;
@@ -338,7 +341,12 @@ const VILLE = motif(IDENTITE_LEGALE.ville);
 const JOURNEE = motif(OFFRE_JOURNEE_IA.nom);
 const LOCAUX = "(?:vos locaux|les locaux (?:de l['’]entreprise|de vos équipes|des ateliers))";
 const SUJET = `(?:(?:${MAISON}|elle) )?`;
-const MORCEAUX: ReadonlyArray<RegExp> = [
+const morceaux = (...p: string[]) => p.map((x) => new RegExp(`^(?:et )?(?:${x})$`, "u"));
+/** Lieu : `OFFRE_JOURNEE_IA.deroule.lieu` (content/offre.ts). */
+const COMMUNS = [ZONE, LANGUES, `dans ${LOCAUX}`];
+/** L'entreprise et la Journée IA ne se mélangent pas : « la Journée IA met en place » est faux. */
+const MORCEAUX_ENTREPRISE = morceaux(
+  ...COMMUNS,
   MAISON,
   NOM,
   `(?:${MAISON} est )?(?:une )?${FRANCAISE}`,
@@ -348,22 +356,24 @@ const MORCEAUX: ReadonlyArray<RegExp> = [
   `${SUJET}a son siège à ${VILLE}`,
   `Le siège d['’]${MAISON} est à ${VILLE}`,
   `depuis son siège (?:de|à) ${VILLE}`,
-  ZONE,
-  LANGUES,
-  // Lieu : `OFFRE_JOURNEE_IA.deroule.lieu` (content/offre.ts).
   `${SUJET}intervient (?:${ZONE}|dans ${LOCAUX})`,
-  `dans ${LOCAUX}`,
+  // Mise en place et formation : `DESCRIPTION_ENTITE_FR`, `DESCRIPTION_SERVICE_JOURNEE_IA`.
+  `${SUJET}met en place des solutions sur mesure`,
+  `${SUJET}forme (?:les|vos) équipes(?: sur leurs propres tâches)?`,
+);
+const MORCEAUX_JOURNEE = morceaux(
+  ...COMMUNS,
   `${JOURNEE} se (?:tient|déroule) (?:dans ${LOCAUX}|${ZONE})`,
   // Déroulé : consigne du guide (`brand/guide-conviction.ts`) et `OFFRE_JOURNEE_IA.deroule`.
   "audit de toute l['’]entreprise le matin",
   "formation des équipes sur leurs (?:propres )?tâches l['’]après-midi",
   "rapport chiffré en heures et en euros",
-  // Mise en place et formation : `DESCRIPTION_ENTITE_FR`, `DESCRIPTION_SERVICE_JOURNEE_IA`.
-  `${SUJET}met en place des solutions sur mesure`,
-  `${SUJET}forme (?:les|vos) équipes(?: sur leurs propres tâches)?`,
-].map((p) => new RegExp(`^(?:et )?(?:${p})$`, "u"));
+);
 /** La phrase doit nommer la maison ou son offre : « Le siège est à Grenoble » reste contrôlé. */
-const ANCRE = new RegExp(`${MAISON}|${JOURNEE}`, "u");
+const ANCRES = [
+  [new RegExp(MAISON, "u"), MORCEAUX_ENTREPRISE],
+  [new RegExp(JOURNEE, "u"), MORCEAUX_JOURNEE],
+] as const;
 
 const uneLigne = (t: string) => t.replace(/\s+/g, " ").trim();
 const nu = (t: string) => uneLigne(t).replace(APOSTROPHES, "’").replace(/ ?\.$/, "");
@@ -373,7 +383,10 @@ const PHRASES_DU_DEROULE = new Set(phrases(DEROULE_JOURNEE_IA).map(nu));
 function estIdentite(phrase: string): boolean {
   const t = nu(phrase);
   if (PHRASES_DU_DEROULE.has(t)) return true;
-  return ANCRE.test(t) && t.split(/ ?[,;] ?/).every((m) => MORCEAUX.some((r) => r.test(m)));
+  const parts = t.split(/ ?[,;] ?/);
+  return ANCRES.some(
+    ([ancre, liste]) => ancre.test(t) && parts.every((m) => liste.some((r) => r.test(m))),
+  );
 }
 
 /**
@@ -389,6 +402,7 @@ const sansRisque = (phrase: string) => {
     !estVerifiable(t) &&
     naturesSensibles(t).length === 0 &&
     !ENGAGEANT.test(t) &&
+    sansFamilleSensible(t) &&
     // Majuscule ailleurs qu'en tête, chiffre, ou nom de domaine.
     !/.\p{Lu}|\p{Nd}|\p{L}\.\p{Ll}{2}/u.test(t)
   );
