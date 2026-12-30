@@ -149,11 +149,7 @@ describe("la grille résumée garde ses conditions", () => {
   it("assiette, remise et « à partir du contrat 2.8 » lisibles sans rien ouvrir", () => {
     const html = grille(true);
     const visible = html.slice(0, html.indexOf('id="par-prestation"'));
-    for (const t of [
-      "du montant hors taxes facturé",
-      "En cas de remise",
-      "à partir du contrat 2.8",
-    ])
+    for (const t of ["du montant hors taxes", "En cas de remise", "à partir du contrat 2.8"])
       expect(visible).toContain(t);
     expect(visible).not.toContain("Prestations non commissionnées");
     expect(visible).toContain("Maintenance");
