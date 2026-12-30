@@ -289,8 +289,8 @@ export interface PageContratProps {
   motEnLigne?: boolean;
   /** Lignes sous le titre (numéro, précision). */
   sousTitres: string[];
-  /** Hauteur du bandeau, en millimètres ; `null` : feuillet suivant d'une longue pièce, sans bandeau. */
-  hauteur: number | null;
+  /** Hauteur du bandeau de la première page, en millimètres. */
+  hauteur: number;
   tailleTitre?: number;
   /** Pièce qui doit tenir sur une page : bandeau bas, sous-titres sur une ligne. */
   compact?: boolean;
@@ -474,12 +474,8 @@ export function PageContrat(props: PageContratProps): React.ReactElement {
   return (
     <Page size="A4" style={props.compact ? [sc.page, { paddingBottom: mm(19) }] : sc.page}>
       {EnteteSuite({ rappel: props.rappel })}
-      {props.hauteur === null ? null : (
-        <>
-          {sansCesure(BandeauContrat({ ...props, hauteur: props.hauteur }))}
-          <View style={{ height: mm(props.hauteur + 4) - mm(31) }} />
-        </>
-      )}
+      {sansCesure(BandeauContrat(props))}
+      <View style={{ height: mm(props.hauteur + 4) - mm(31) }} />
       {estSpecimen ? (
         <View style={base.avis}>
           <Text style={base.avisTitre}>SPÉCIMEN — sans valeur juridique</Text>

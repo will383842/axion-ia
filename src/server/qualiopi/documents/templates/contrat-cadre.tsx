@@ -205,15 +205,33 @@ function rangDe(titre: string): number {
 /** Article ou annexe : repère en galet, titre, puis le texte sur toute la largeur. */
 function Section({
   title,
+  nouvellePage = false,
   children,
 }: {
   title: string;
+  /** Annexe à tableau : elle ouvre sa page, son titre ne reste jamais sous le tableau d'avant. */
+  nouvellePage?: boolean;
   children?: React.ReactNode;
 }): React.ReactElement {
+  const [premier, ...suite] = React.Children.toArray(children);
+  const titre = <TitreNumerote titre={title} rang={rangDe(title)} />;
+  // Le titre et le premier alinéa vont ensemble : jamais un titre seul en bas de page. Un premier
+  // élément qui n'est pas un alinéa (tableau, liste, cartes) reste sécable.
+  const alinea = React.isValidElement(premier) && premier.type === P;
   return (
-    <View style={{ marginBottom: mm(2.6) }}>
-      <TitreNumerote titre={title} rang={rangDe(title)} />
-      {children}
+    <View style={{ marginBottom: mm(2.6) }} break={nouvellePage}>
+      {alinea ? (
+        <View wrap={false}>
+          {titre}
+          {premier}
+        </View>
+      ) : (
+        <>
+          {titre}
+          {premier}
+        </>
+      )}
+      {suite}
     </View>
   );
 }
@@ -236,20 +254,17 @@ function Termes({ items }: { items: readonly string[] }): React.ReactElement {
 }
 
 /**
- * Le contrat est découpé en plusieurs feuillets (`Page` @react-pdf). D'un seul
- * tenant, ses quelque quinze pages font diverger la hauteur du pied de page
- * fixe d'une page à l'autre jusqu'à l'échec du rendu (« unsupported number »).
- * Chaque feuillet reprend en-tête, pied et numérotation continue ; le bandeau est au premier.
+ * Le contrat entier, sur une seule `Page` @react-pdf qui se découpe seule : plus de sauts forcés
+ * (ils laissaient des pages presque vides). Le premier dessin en avait besoin pour que le pied ne
+ * fasse pas diverger la mise en page ; `pieces-486-rendu.spec.tsx` éprouve des longueurs variées.
  */
 function Feuillet({
   data,
   identite,
-  premier = false,
   children,
 }: {
   data: ContratCadreData;
   identite: OrganismeIdentite;
-  premier?: boolean;
   children: React.ReactNode;
 }): React.ReactElement {
   return (
@@ -261,7 +276,7 @@ function Feuillet({
         `N° ${data.numero}`,
         `Version 4 du ${DATE_ARRET_CONTRAT_CADRE_V4} · Annexe 1 version 2 · Annexe 2 version 2 · Annexe 3 version 1 · Annexe 4 version 1`,
       ]}
-      hauteur={premier ? 68 : null}
+      hauteur={68}
       rappel={["Contrat-cadre de sous-traitance de formation", `N° ${data.numero}`]}
       docNumber={data.numero}
       identite={identite}
@@ -292,7 +307,7 @@ export function ContratCadrePdf({
 
   return (
     <Document>
-      <Feuillet data={data} identite={identite} premier>
+      <Feuillet data={data} identite={identite}>
         <Section title="Article 1 — Les parties">
           <View style={{ flexDirection: "row", columnGap: mm(4), marginBottom: mm(2.6) }}>
             <View style={{ flex: 1 }}>
@@ -640,8 +655,6 @@ export function ContratCadrePdf({
             code civil, aucune indemnité n&apos;est due de part et d&apos;autre.
           </P>
         </Section>
-      </Feuillet>
-      <Feuillet data={data} identite={identite}>
         <Section title="Article 12 — Feuilles de présence et service fait">
           <P>
             <B>12.1</B> Les présences sont attestées par demi-journée. Vous faites signer la feuille
@@ -961,8 +974,6 @@ export function ContratCadrePdf({
             ceux qu&apos;une loi vous impose de garder.
           </P>
         </Section>
-      </Feuillet>
-      <Feuillet data={data} identite={identite}>
         <Section title="Article 23 — Propriété intellectuelle">
           <P>
             <B>23.1 Vos supports restent les vôtres.</B> Vous restez titulaire de tous vos droits
@@ -1276,8 +1287,6 @@ export function ContratCadrePdf({
             {champ(identite.rcsVille)}.
           </P>
         </Section>
-      </Feuillet>
-      <Feuillet data={data} identite={identite}>
         <Section title="Annexe 1 — Honoraires, déplacements et annulation (version 2)">
           <Tableau
             columns={[
@@ -1323,7 +1332,7 @@ export function ContratCadrePdf({
           />
         </Section>
 
-        <Section title="Annexe 2 — Pièces à fournir et durée de validité (version 2)">
+        <Section title="Annexe 2 — Pièces à fournir et durée de validité (version 2)" nouvellePage>
           <Tableau
             columns={[
               { key: "piece", header: "Pièce", flex: 3 },
@@ -1409,8 +1418,6 @@ export function ContratCadrePdf({
             ]}
           />
         </Section>
-      </Feuillet>
-      <Feuillet data={data} identite={identite}>
         <Section title="Annexe 3 — Mandat d'autofacturation (version 1)">
           <P>Article 289, I-2 du code général des impôts.</P>
           <P>
@@ -1497,42 +1504,46 @@ export function ContratCadrePdf({
               "durée : 10 ans à compter de la prise de vue.",
             ]}
           />
-          <P>
-            <B>A4.5 Les personnes filmées.</B> L&apos;utilisation de l&apos;image et de la voix des
-            personnes filmées suit l&apos;autorisation que chacune a donnée à Axion. Si une personne
-            retire son autorisation, Axion cesse les nouvelles diffusions.
-          </P>
-          <P>
-            <B>A4.6 Votre image.</B> Si vous apparaissez vous-même à l&apos;image ou au son,
-            l&apos;article 25.5 s&apos;applique.
-          </P>
-        </Section>
+          {/* Les derniers alinéas et les signatures vont ensemble : jamais une page de cadres seuls. */}
+          <View wrap={false}>
+            <P>
+              <B>A4.5 Les personnes filmées.</B> L&apos;utilisation de l&apos;image et de la voix
+              des personnes filmées suit l&apos;autorisation que chacune a donnée à Axion. Si une
+              personne retire son autorisation, Axion cesse les nouvelles diffusions.
+            </P>
+            <P>
+              <B>A4.6 Votre image.</B> Si vous apparaissez vous-même à l&apos;image ou au son,
+              l&apos;article 25.5 s&apos;applique.
+            </P>
 
-        <CarteSignatures titre="Signatures :" hauteurCadre={30}>
-          <Para>
-            {org ? "représentant de l'organisme" : "formateur"} — signature électronique avec code
-            (article 33) ; Axion-IA SAS, représentée par {champ(identite.representantLegalNom)} —
-            contresignature électronique. Certificat de signature joint.
-          </Para>
-          <SignatureZone
-            parties={[
-              {
-                titre: org ? "Pour l'organisme sous-traitant" : "Le formateur indépendant",
-                signature: data.signatures?.sous_traitant ?? null,
-                nom: org
-                  ? `${champ(c.societe?.denomination)}, représentée par ${champ(c.prenomNom)}`
-                  : champ(c.prenomNom),
-                mention: "Signature électronique avec code (article 33)",
-              },
-              {
-                titre: "Pour Axion-IA SAS",
-                signature: data.signatures?.axionia ?? null,
-                nom: champ(identite.representantLegalNom),
-                mention: "Contresignature électronique",
-              },
-            ]}
-          />
-        </CarteSignatures>
+            <CarteSignatures titre="Signatures :" hauteurCadre={30}>
+              <Para>
+                {org ? "représentant de l'organisme" : "formateur"} — signature électronique avec
+                code (article 33) ; Axion-IA SAS, représentée par{" "}
+                {champ(identite.representantLegalNom)} — contresignature électronique. Certificat de
+                signature joint.
+              </Para>
+              <SignatureZone
+                parties={[
+                  {
+                    titre: org ? "Pour l'organisme sous-traitant" : "Le formateur indépendant",
+                    signature: data.signatures?.sous_traitant ?? null,
+                    nom: org
+                      ? `${champ(c.societe?.denomination)}, représentée par ${champ(c.prenomNom)}`
+                      : champ(c.prenomNom),
+                    mention: "Signature électronique avec code (article 33)",
+                  },
+                  {
+                    titre: "Pour Axion-IA SAS",
+                    signature: data.signatures?.axionia ?? null,
+                    nom: champ(identite.representantLegalNom),
+                    mention: "Contresignature électronique",
+                  },
+                ]}
+              />
+            </CarteSignatures>
+          </View>
+        </Section>
       </Feuillet>
     </Document>
   );
