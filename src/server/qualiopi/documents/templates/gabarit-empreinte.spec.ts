@@ -435,6 +435,13 @@ const EMPREINTES_ARCHIVES: Readonly<Record<string, string>> = {
     "1835ed08d7fda3ff9a19754ea6efcdafb9cae18302f81333a7bb45aca8c74aa8",
   "certificat-realisation.v1.tsx":
     "e6db1484b612ac9cf972b6e6f47e3552bcfd621d3ae3b13f7a73b7ea1ad5a107",
+  // 30/12/2026 (REFONTE-483) : copies conformes des gabarits v2 d'avant le dessin « attestation et
+  // certificat » (charte v3).
+  "attestation.v2.tsx": "88b0b2a2a71b602b6b844d4014d6aa855395a8594e5430eae6779bcce9471d5f",
+  "attestation-partielle.v2.tsx":
+    "49761977fec64913f1d1d83e0f79e6bfd6583ea335c64170f1345898524ed092",
+  "certificat-realisation.v2.tsx":
+    "0d2bd1ef48d2364a9de2695cc2f5745a40abb7c6f7d1f7cff9bb5f7410ccf8d0",
   "mentions-figees.ts": "6f570713a14786affb5a2a2bc2dd73f61e0ff1546dcf9ab896917ff03eb6f199",
   // 11/12/2026 : ancien paragraphe Journée IA des conventions v9 à v12, en toutes lettres.
   "garantie-journee-ia-figee.ts":

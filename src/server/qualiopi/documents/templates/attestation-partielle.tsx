@@ -16,14 +16,7 @@
 
 import React from "react";
 import { Document } from "@react-pdf/renderer";
-import { PageCharte, Carte, LigneChamp } from "../charte/v1";
-import {
-  BlocVerification,
-  CartePhrase,
-  CarteSignatureCachet,
-  EncadreAvertissement,
-  LigneResultat,
-} from "./charte-documents-formation";
+import { Diplome } from "./diplome-attestation";
 import type { OrganismeIdentite } from "@/server/qualiopi/documents/organisme";
 import { LEGAL_MENTIONS } from "@/server/qualiopi/legal/legal-mentions";
 import { NATURE_ACTION_LABELS } from "./certificat-realisation";
@@ -66,6 +59,8 @@ export interface ResultatsPartielsData {
   heuresTotales: number;
   evaluationObtenue?: string;
   competencesPartiellesValidees: string;
+  /** Les mêmes compétences une à une, pour la liste à coches (sinon la phrase est imprimée). */
+  competencesListe?: string[];
   /** Réserves : partiellement acquis, non acquis, non évalués (F21). */
   competencesReserves?: string;
 }
@@ -85,6 +80,9 @@ export interface AttestationPartielleData {
   qrToken?: string;
   qrDataUrl?: string;
   estCopie?: boolean;
+  /** Posés par `documents-service` (identité d'organisme incomplète). */
+  estSpecimen?: boolean;
+  specimenMotif?: string;
 }
 
 // ============================================================
@@ -108,10 +106,11 @@ export function AttestationPartiellePdf({
 }: {
   data: AttestationPartielleData;
 }): React.ReactElement {
-  const { identite } = data;
+  const { identite, formation, resultats } = data;
   const signataire = signataireOrganisme(identite, data.dirigeant);
   const prenomNom = `${data.beneficiaire.prenom} ${data.beneficiaire.nom}`.trim();
-  const aucuneHeure = Math.round(data.resultats.heuresSuivies * 60) === 0;
+  const aucuneHeure = Math.round(resultats.heuresSuivies * 60) === 0;
+  const assiduite = assiduitePercent(resultats.heuresSuivies, resultats.heuresTotales);
 
   const verifyUrl =
     data.qrToken && identite.site
@@ -120,113 +119,80 @@ export function AttestationPartiellePdf({
 
   return (
     <Document>
-      <PageCharte
+      <Diplome
+        mentionLegale={LEGAL_MENTIONS.attestation}
+        numero={data.numero}
+        identite={identite}
+        {...(data.estCopie === true ? { estCopie: true } : {})}
+        {...(data.estSpecimen === true ? { estSpecimen: true } : {})}
+        {...(data.specimenMotif !== undefined ? { specimenMotif: data.specimenMotif } : {})}
         docTitle={
           aucuneHeure
             ? "Attestation de fin de formation — aucune heure suivie"
             : "Attestation partielle de formation"
         }
-        docNumber={data.numero}
-        identite={identite}
-        {...(data.estCopie === true ? { estCopie: true } : {})}
-      >
-        {/* Bannière partielle — signalée fortement.
-            🔴 Audit initial 2026-09-14 (M-documents-pdf-11 / X-documents-pdf-07).
-            Elle annonçait « assiduité comprise entre 60 % et 79 % » : fausse dès
-            que le seuil de présence complète était réglé autrement que 80 %, et
-            fausse tout court depuis que la pièce est émise sous 60 % (elle est remise
-            au stagiaire, L.6313-7 dern. al.). Elle ajoutait « compétences déclarées
-            partiellement validées » : la partialité ne dit que la PRÉSENCE, les
-            résultats de l'évaluation sont imprimés plus bas, tels quels. */}
-        {/* 🔴 2e relecture A09 : à 0 minute suivie, la pièce ne dit JAMAIS « a
-            (partiellement) suivi ». Elle atteste l'inscription et l'absence de
-            suivi, avec les autres mentions obligatoires. */}
-        <EncadreAvertissement titre={aucuneHeure ? "Aucune heure suivie" : "Attestation partielle"}>
-          {aucuneHeure
-            ? `Aucune heure de formation suivie sur ${hMin(data.resultats.heuresTotales)} prévues (assiduité ${assiduitePercent(data.resultats.heuresSuivies, data.resultats.heuresTotales)}). Les résultats de l'évaluation des acquis figurent ci-après.`
-            : `Formation suivie en partie : ${hMin(data.resultats.heuresSuivies)} sur ${hMin(data.resultats.heuresTotales)} prévues (assiduité ${assiduitePercent(data.resultats.heuresSuivies, data.resultats.heuresTotales)}). Les résultats de l'évaluation des acquis figurent ci-après.`}
-        </EncadreAvertissement>
-
-        {/* Phrase certificative */}
-        <CartePhrase
-          grande
-          phrase={
-            aucuneHeure
-              ? `${sujetAttestation(signataire)} atteste que ${prenomNom}, inscrit(e) à la formation mentionnée ci-dessous, n'a suivi aucune heure de la formation.`
-              : `${sujetAttestation(signataire)} atteste que ${prenomNom} a partiellement suivi la formation mentionnée ci-dessous.`
-          }
-          note={LEGAL_MENTIONS.attestation}
-        />
-
-        {/* Bénéficiaire */}
-        <Carte titre="Bénéficiaire">
-          <LigneChamp label="Nom / Prénom" value={prenomNom} />
-          {data.beneficiaire.entreprise ? (
-            <LigneChamp label="Entreprise" value={data.beneficiaire.entreprise} />
-          ) : null}
-          {data.beneficiaire.fonction ? (
-            <LigneChamp label="Fonction" value={data.beneficiaire.fonction} />
-          ) : null}
-        </Carte>
-
-        {/* Formation */}
-        <Carte titre="Formation concernée">
-          <LigneChamp label="Intitulé" value={data.formation.intitule} />
-          {/* 🔴 Audit initial 2026-09-14 (X-documents-pdf-05) : l'attestation porte
-              la nature de l'action, et le règlement publié l'annonce. */}
-          <LigneChamp
-            label="Nature de l'action"
-            value={NATURE_ACTION_LABELS[data.formation.natureAction ?? "action_formation"]}
-          />
-          <LigneChamp label="Objectifs" value={data.formation.objectifs} />
-          <LigneChamp label="Durée totale prévue" value={`${hMin(data.formation.dureeHeures)}`} />
-          <LigneChamp label="Du" value={data.formation.dateDebut} />
-          <LigneChamp label="Au" value={data.formation.dateFin} />
-          <LigneChamp label="Modalité" value={libelleModalite(data.formation.modalite)} />
-          <LigneChamp label="Formateur(rice)" value={data.formation.formateur} />
-        </Carte>
-
-        {/* Résultats partiels */}
-        {/* 🔴 3e relecture A09 : à 0 h, rien n'est « partiel ». */}
-        <Carte titre={aucuneHeure ? "Résultats" : "Résultats partiels"}>
-          <LigneResultat
-            libelle="Durée réelle suivie"
-            valeur={`${hMin(data.resultats.heuresSuivies)}`}
-          />
-          <LigneResultat
-            libelle="Assiduité"
-            valeur={`${hMin(data.resultats.heuresSuivies)} / ${hMin(data.resultats.heuresTotales)} = ${assiduitePercent(data.resultats.heuresSuivies, data.resultats.heuresTotales)}`}
-          />
-          {data.resultats.evaluationObtenue ? (
-            <LigneResultat libelle="Évaluation" valeur={data.resultats.evaluationObtenue} />
-          ) : null}
-          <LigneResultat
-            libelle="Compétences acquises"
-            valeur={data.resultats.competencesPartiellesValidees}
-          />
-          {data.resultats.competencesReserves ? (
-            <LigneResultat libelle="Réserves" valeur={data.resultats.competencesReserves} />
-          ) : null}
-        </Carte>
-
-        {/* QR de vérification */}
-        {verifyUrl && data.qrToken ? (
-          <BlocVerification
-            qrDataUrl={data.qrDataUrl}
-            qrToken={data.qrToken}
-            url={verifyUrl}
-            explication="Scannez le QR code ou saisissez l'URL ci-dessus pour vérifier l'authenticité de cette attestation."
-          />
-        ) : null}
-
-        {/* Signature */}
-        <CarteSignatureCachet
-          lignes={[
-            `Fait à ${identite.rcsVille || identite.adresseSiege || "—"}, le ${data.dateEmission}`,
-            `Le représentant légal : ${identificationSignataire(signataire)}`,
-          ]}
-        />
-      </PageCharte>
+        // 🔴 M-documents-pdf-11 / X-documents-pdf-07 : la partialité ne dit que la PRÉSENCE.
+        // 🔴 2e relecture A09 : à 0 minute suivie, la pièce ne dit JAMAIS « a (partiellement)
+        // suivi ». Elle atteste l'inscription et l'absence de suivi.
+        avertissement={{
+          titre: aucuneHeure ? "Aucune heure suivie" : "Attestation partielle",
+          texte: aucuneHeure
+            ? `Aucune heure de formation suivie sur ${hMin(resultats.heuresTotales)} prévues (assiduité ${assiduite}). Les résultats de l'évaluation des acquis figurent ci-après.`
+            : `Formation suivie en partie : ${hMin(resultats.heuresSuivies)} sur ${hMin(resultats.heuresTotales)} prévues (assiduité ${assiduite}). Les résultats de l'évaluation des acquis figurent ci-après.`,
+        }}
+        avant={`${sujetAttestation(signataire)} atteste que`}
+        // La virgule de la phrase reste après le nom quand elle précède « inscrit(e) ».
+        nom={aucuneHeure ? `${prenomNom},` : prenomNom}
+        apres={
+          aucuneHeure
+            ? "inscrit(e) à la formation mentionnée ci-dessous, n'a suivi aucune heure de la formation."
+            : "a partiellement suivi la formation mentionnée ci-dessous."
+        }
+        intitule={formation.intitule}
+        {...(aucuneHeure
+          ? {}
+          : { cachet: { gros: hMin(resultats.heuresSuivies), petit: "suivies" } })}
+        {...(verifyUrl && data.qrToken
+          ? { verification: { qrDataUrl: data.qrDataUrl, qrToken: data.qrToken, url: verifyUrl } }
+          : {})}
+        faitA={`Fait à ${identite.rcsVille || identite.adresseSiege || "—"}, le ${data.dateEmission}`}
+        signataire={`Le représentant légal : ${identificationSignataire(signataire)}`}
+        titreFormation="La formation concernée"
+        champs={[
+          { libelle: "Intitulé", valeur: formation.intitule },
+          {
+            libelle: "Nature de l'action",
+            valeur: NATURE_ACTION_LABELS[formation.natureAction ?? "action_formation"],
+            demi: true,
+          },
+          { libelle: "Durée totale prévue", valeur: hMin(formation.dureeHeures), demi: true },
+          { libelle: "Objectifs", valeur: formation.objectifs },
+          { libelle: "Du", valeur: formation.dateDebut, demi: true },
+          { libelle: "Au", valeur: formation.dateFin, demi: true },
+          { libelle: "Modalité", valeur: libelleModalite(formation.modalite), demi: true },
+          { libelle: "Formateur(rice)", valeur: formation.formateur, demi: true },
+        ]}
+        beneficiaire={[
+          { libelle: "Nom / Prénom", valeur: prenomNom },
+          ...(data.beneficiaire.entreprise
+            ? [{ libelle: "Entreprise", valeur: data.beneficiaire.entreprise }]
+            : []),
+          ...(data.beneficiaire.fonction
+            ? [{ libelle: "Fonction", valeur: data.beneficiaire.fonction }]
+            : []),
+        ]}
+        // 🔴 3e relecture A09 : à 0 h, rien n'est « partiel ».
+        titreResultats={aucuneHeure ? "Résultats" : "Résultats partiels"}
+        dureeSuivie={hMin(resultats.heuresSuivies)}
+        assiduite={{
+          pourcentage: assiduite,
+          ligne: `${hMin(resultats.heuresSuivies)} / ${hMin(resultats.heuresTotales)} = ${assiduite}`,
+        }}
+        {...(resultats.evaluationObtenue ? { evaluation: resultats.evaluationObtenue } : {})}
+        competences={resultats.competencesPartiellesValidees}
+        {...(resultats.competencesListe ? { competencesListe: resultats.competencesListe } : {})}
+        {...(resultats.competencesReserves ? { reserves: resultats.competencesReserves } : {})}
+      />
     </Document>
   );
 }

@@ -14,14 +14,22 @@
  */
 
 import React from "react";
-import { Document } from "@react-pdf/renderer";
-import { PageCharte, Carte, LigneChamp } from "../charte/v1";
+import { Document, Text, View } from "@react-pdf/renderer";
 import {
-  BlocDuree,
-  BlocVerification,
-  CartePhrase,
-  CarteSignatureCachet,
-} from "./charte-documents-formation";
+  AvisEtat,
+  BandeauCertificat,
+  CartePrestige,
+  Champ,
+  GrandTitre,
+  LogoPrestige,
+  NomEnVedette,
+  PagePrestige,
+  PiedPrestige,
+  Signature,
+  Verification,
+} from "../charte/v3/prestige";
+import { CHARTE3_COULEURS as C } from "../charte/v3/couleurs";
+import { mm } from "../charte/v3/typo";
 import type { OrganismeIdentite } from "@/server/qualiopi/documents/organisme";
 import { LEGAL_MENTIONS, formatHeuresCentiemes } from "@/server/qualiopi/legal/legal-mentions";
 import { heuresMinutesFr } from "@/server/qualiopi/evaluations/heures-suivies";
@@ -89,6 +97,9 @@ export interface CertificatRealisationData {
   qrToken?: string;
   qrDataUrl?: string;
   estCopie?: boolean;
+  /** Posés par `documents-service` (identité d'organisme incomplète). */
+  estSpecimen?: boolean;
+  specimenMotif?: string;
 }
 
 /**
@@ -141,7 +152,12 @@ export function CertificatRealisationPdf({
     data.entreprise.raisonSociale.trim() !== signataire.organisme
       ? `, salarié(e) de l'entreprise ${data.entreprise.raisonSociale.trim()},`
       : "";
-  const phraseModele = `${sujet} atteste que ${prenomNom}${entrepriseSalarie} a suivi l'action « ${data.intituleAction} », dont la nature, les dates et la durée réalisée figurent ci-dessous.`;
+  // La formule du modèle, coupée autour du nom pour le mettre en vedette.
+  const phraseAvant = `${sujet} atteste que`;
+  // La virgule du modèle reste après le nom, mis en vedette sur sa ligne.
+  const nomEnPhrase = entrepriseSalarie === "" ? prenomNom : `${prenomNom},`;
+  const phraseApres =
+    `${entrepriseSalarie.replace(/^, /, "")} a suivi l'action « ${data.intituleAction} », dont la nature, les dates et la durée réalisée figurent ci-dessous.`.trim();
 
   // ⚠️ Format réglementaire en centièmes — JAMAIS "7h00"
   const dureeFormatee = formatHeuresCentiemes(data.dureeHeures);
@@ -151,110 +167,244 @@ export function CertificatRealisationPdf({
       ? `${identite.site}/fr/verifier-attestation/${data.qrToken}`
       : null;
 
+  const etat = {
+    docNumber: data.numero,
+    ...(data.estCopie === true ? { estCopie: true } : {}),
+    ...(data.estSpecimen === true ? { estSpecimen: true } : {}),
+    ...(data.specimenMotif !== undefined ? { specimenMotif: data.specimenMotif } : {}),
+  };
+  // Le certificat tient sur UNE page : on resserre quand le contenu est long.
+  const volume =
+    data.intituleAction.length +
+    data.entreprise.raisonSociale.length +
+    prenomNom.length +
+    (data.entreprise.adresse?.length ?? 0) +
+    identite.adresseSiege.length;
+  const serre = volume > 210 || data.estSpecimen === true || data.numero.includes("-ESSAI-");
+  const corps = 10.5;
+  const interligne = serre ? 1.25 : 1.4;
+  const bandeau = serre ? 44 : 58;
+  const mention = serre ? 8 : 8.5;
+  const espace = mm(serre ? 1.6 : 4);
+  const phrase = { fontSize: corps, lineHeight: interligne, color: C.doux };
+  // Marges intérieures des cartes resserrées quand le contenu est long.
+  const bords = serre ? { paddingVertical: mm(1.6) } : {};
+  const nda = typeof identite.nda === "string" ? identite.nda.trim() : "";
+
   return (
     <Document>
-      <PageCharte
-        docTitle="Certificat de réalisation"
-        docNumber={data.numero}
-        identite={identite}
-        {...(data.estCopie === true ? { estCopie: true } : {})}
-      >
-        {/* Mention légale */}
-        <CartePhrase grande phrase={phraseModele} note={LEGAL_MENTIONS.certificatRealisation} />
+      <PagePrestige etat={etat}>
+        <BandeauCertificat hauteur={bandeau} />
+        <View
+          style={{ position: "absolute", left: mm(14), top: mm(serre ? 5 : 9), width: mm(130) }}
+        >
+          <LogoPrestige largeur={serre ? 26 : 30} />
+          <View style={{ marginTop: mm(serre ? 1.5 : 4) }}>
+            <GrandTitre
+              docTitle="Certificat de réalisation"
+              mot="réalisation"
+              corps={serre ? 23 : 26}
+              clair
+            />
+          </View>
+          <Text style={{ fontSize: 9.5, lineHeight: 1.4, color: C.clair }}>
+            {`Organisme de formation · N° ${data.numero}`}
+          </Text>
+        </View>
 
-        {/* Organisme de formation — identifiants jamais masqués (pièce d'audit) */}
-        <Carte titre="Organisme de formation">
-          <LigneChamp label="Raison sociale" value={identite.raisonSociale} required />
-          {typeof identite.nda === "string" && identite.nda.trim() !== "" ? (
-            <LigneChamp label="N° déclaration activité (NDA)" value={identite.nda.trim()} />
-          ) : null}
-          {/*
-            🔴 F29 — la ligne n'apparaît QUE si le numéro existe.
-            Marquée `required`, elle imprimait « Non renseigné » dans le style
-            des champs manquants sur chaque convention, contrat et certificat —
-            c'est-à-dire précisément les pièces qui partent chez le client, chez
-            l'OPCO et chez le certificateur. Attirer l'œil en rouge sur une
-            absence est pire que l'omettre : un organisme non encore certifié
-            n'a simplement pas de numéro Qualiopi à porter, et la ligne n'a
-            aucune raison d'exister. Même traitement que la facture et le devis.
-          */}
-          {identite.qualiopi ? (
-            <LigneChamp label="Certification Qualiopi" value={identite.qualiopi} />
-          ) : null}
-          <LigneChamp label="SIRET" value={identite.siret} required />
-          <LigneChamp label="Adresse" value={identite.adresseSiege} required />
-        </Carte>
+        <View
+          style={{
+            position: "absolute",
+            left: mm(14),
+            right: mm(14),
+            top: mm(bandeau + (serre ? 2.5 : 4)),
+          }}
+        >
+          <AvisEtat {...etat} />
+          <Text style={phrase}>{phraseAvant}</Text>
+          <NomEnVedette nom={nomEnPhrase} corps={serre ? 24 : 32} largeurMax={mm(182)} />
+          <Text style={[phrase, { marginTop: mm(1), marginBottom: espace }]}>{phraseApres}</Text>
 
-        {/* Entreprise cliente */}
-        <Carte titre="Entreprise / Client">
-          <LigneChamp label="Raison sociale" value={data.entreprise.raisonSociale} />
-          {data.entreprise.siret ? (
-            <LigneChamp label="SIRET" value={data.entreprise.siret} />
-          ) : null}
-          {data.entreprise.adresse ? (
-            <LigneChamp label="Adresse" value={data.entreprise.adresse} />
-          ) : null}
-        </Carte>
+          <View style={{ flexDirection: "row", marginBottom: espace }}>
+            {/*
+              F30 — la nature de l'action et sa modalité figurent au modèle annexé à l'arrêté du
+              21 décembre 2018 : un certificat muet oblige le financeur à le supposer.
+            */}
+            <CartePrestige titre="Action de formation réalisée" style={{ flex: 1, ...bords }}>
+              <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
+                <Champ
+                  libelle="Nature de l'action"
+                  valeur={NATURE_ACTION_LABELS[data.natureAction ?? "action_formation"]}
+                  largeur={data.modalite ? "50%" : "100%"}
+                  corps={corps}
+                />
+                {data.modalite ? (
+                  <Champ
+                    libelle="Modalité d'exécution"
+                    valeur={MODALITE_LABELS[data.modalite]}
+                    largeur="50%"
+                    corps={corps}
+                  />
+                ) : null}
+                <Champ libelle="Intitulé de l'action" valeur={data.intituleAction} corps={corps} />
+                <Champ
+                  libelle="Date de début"
+                  valeur={data.dateDebut}
+                  largeur="50%"
+                  corps={corps}
+                />
+                <Champ libelle="Date de fin" valeur={data.dateFin} largeur="50%" corps={corps} />
+              </View>
+            </CartePrestige>
+            {/* 🔴 3e relecture A09 : centièmes (R.6313-3) ET heures-minutes. */}
+            <CartePrestige
+              teinte="safran"
+              style={{ width: mm(serre ? 54 : 62), marginLeft: mm(4), ...bords }}
+            >
+              <Text style={{ fontSize: 9, fontWeight: 700, lineHeight: 1.3 }}>
+                Durée réalisée (format réglementaire en centièmes)
+              </Text>
+              <Text
+                style={{
+                  fontSize: serre ? 21 : 24,
+                  fontWeight: 800,
+                  letterSpacing: -0.8,
+                  lineHeight: 1.2,
+                }}
+              >
+                {`${dureeFormatee} heures`}
+              </Text>
+              <Text style={{ fontSize: 10.5, fontWeight: 800, lineHeight: 1.3 }}>
+                {`(${heuresMinutesFr(data.dureeHeures)})`}
+              </Text>
+              <Text style={{ fontSize: 8, lineHeight: 1.35, marginTop: mm(1.5) }}>
+                Conformément à l&apos;arrêté du 21 décembre 2018 — format centièmes obligatoire
+                (OPCO Atlas).
+              </Text>
+            </CartePrestige>
+          </View>
 
-        {/* Stagiaire */}
-        <Carte titre="Stagiaire">
-          <LigneChamp label="Nom / Prénom" value={prenomNom} />
-          {data.stagiaire.fonction ? (
-            <LigneChamp label="Fonction" value={data.stagiaire.fonction} />
-          ) : null}
-        </Carte>
+          {/* Identifiants jamais masqués (pièce d'audit). F29 : ligne absente sans numéro. */}
+          <View style={{ flexDirection: "row", marginBottom: espace }}>
+            <CartePrestige
+              titre="Organisme de formation"
+              teinte="peche"
+              style={{ flex: 1, ...bords }}
+            >
+              <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
+                <Champ libelle="Raison sociale" valeur={identite.raisonSociale} corps={corps} />
+                <Champ
+                  libelle="SIRET"
+                  valeur={identite.siret || "Non renseigné"}
+                  largeur={nda !== "" ? "50%" : "100%"}
+                  corps={corps}
+                />
+                {nda !== "" ? (
+                  <Champ
+                    libelle="N° déclaration activité (NDA)"
+                    valeur={nda}
+                    largeur="50%"
+                    corps={corps}
+                  />
+                ) : null}
+                {identite.qualiopi ? (
+                  <Champ
+                    libelle="Certification Qualiopi"
+                    valeur={identite.qualiopi}
+                    corps={corps}
+                  />
+                ) : null}
+                <Champ
+                  libelle="Adresse"
+                  valeur={identite.adresseSiege || "Non renseigné"}
+                  corps={corps}
+                />
+              </View>
+            </CartePrestige>
+            <CartePrestige
+              titre="Entreprise / Client"
+              teinte="rose"
+              style={{ flex: serre ? 1.35 : 1, marginLeft: mm(4), ...bords }}
+            >
+              <Champ
+                libelle="Raison sociale"
+                valeur={data.entreprise.raisonSociale}
+                corps={corps}
+              />
+              {data.entreprise.siret ? (
+                <Champ libelle="SIRET" valeur={data.entreprise.siret} corps={corps} />
+              ) : null}
+              {data.entreprise.adresse ? (
+                <Champ libelle="Adresse" valeur={data.entreprise.adresse} corps={corps} />
+              ) : null}
+            </CartePrestige>
+          </View>
+          <CartePrestige style={{ marginBottom: espace, ...bords }}>
+            <View style={{ flexDirection: "row", alignItems: "center" }}>
+              <Text style={{ width: mm(32), fontSize: 13, fontWeight: 800, lineHeight: 1.25 }}>
+                Stagiaire
+              </Text>
+              <Champ libelle="Nom / Prénom" valeur={prenomNom} largeur="42%" corps={corps} />
+              {data.stagiaire.fonction ? (
+                <Champ
+                  libelle="Fonction"
+                  valeur={data.stagiaire.fonction}
+                  largeur="40%"
+                  corps={corps}
+                />
+              ) : null}
+            </View>
+          </CartePrestige>
 
-        {/* Action de formation */}
-        <Carte titre="Action de formation réalisée">
-          {/*
-            F30 — la nature de l'action et sa modalité figurent au modèle annexé
-            à l'arrêté du 21 décembre 2018. Le défaut « action de formation »
-            couvre le seul cas qu'Axion-IA pratique ; il est explicite ici plutôt
-            que sous-entendu, parce qu'un certificat muet sur ce point oblige le
-            financeur à le supposer.
-          */}
-          <LigneChamp
-            label="Nature de l'action"
-            value={NATURE_ACTION_LABELS[data.natureAction ?? "action_formation"]}
+          {/* Engagement de conservation — verbatim du modèle du ministère. */}
+          <Text style={{ fontSize: mention, lineHeight: 1.3, color: C.doux }}>
+            {ENGAGEMENT_CONSERVATION_CERTIFICAT}
+          </Text>
+        </View>
+
+        <View
+          style={{
+            position: "absolute",
+            left: mm(14),
+            right: mm(14),
+            bottom: mm(29),
+            flexDirection: "row",
+            justifyContent: "space-between",
+            alignItems: "flex-end",
+          }}
+        >
+          <Signature
+            faitA={`Fait à ${identite.rcsVille || identite.adresseSiege || "—"}, le ${data.dateEmission}`}
+            signataire={`Cachet et signature du responsable du dispensateur de formation : ${identificationSignataire(signataire)}`}
+            largeurSignature={72}
+            largeurCachet={26}
+            serre={serre}
           />
-          <LigneChamp label="Intitulé de l'action" value={data.intituleAction} />
-          {data.modalite ? (
-            <LigneChamp label="Modalité d'exécution" value={MODALITE_LABELS[data.modalite]} />
+          {verifyUrl && data.qrToken ? (
+            <Verification
+              qrDataUrl={data.qrDataUrl}
+              qrToken={data.qrToken}
+              url={verifyUrl}
+              explication="Scannez le QR code ou saisissez l'URL ci-dessus pour vérifier l'authenticité de ce certificat."
+              largeur={78}
+            />
           ) : null}
-          <LigneChamp label="Date de début" value={data.dateDebut} />
-          <LigneChamp label="Date de fin" value={data.dateFin} />
-        </Carte>
-
-        {/* Durée en centièmes — bloc mis en avant */}
-        {/* 🔴 3e relecture A09 : centièmes (R.6313-3) ET heures-minutes, le format
-            de l'attestation du même stagiaire — une seule durée, deux écritures. */}
-        <BlocDuree
-          libelle="Durée réalisée (format réglementaire en centièmes)"
-          valeur={`${dureeFormatee} heures (${heuresMinutesFr(data.dureeHeures)})`}
-          note="Conformément à l'arrêté du 21 décembre 2018 — format centièmes obligatoire (OPCO Atlas)."
-        />
-
-        {/* QR de vérification */}
-        {verifyUrl && data.qrToken ? (
-          <BlocVerification
-            qrDataUrl={data.qrDataUrl}
-            qrToken={data.qrToken}
-            url={verifyUrl}
-            explication="Scannez le QR code ou saisissez l'URL ci-dessus pour vérifier l'authenticité de ce certificat."
-          />
-        ) : null}
-
-        {/* Engagement de conservation — verbatim du modèle du ministère. */}
-        <CartePhrase phrase={ENGAGEMENT_CONSERVATION_CERTIFICAT} />
-
-        {/* Signature */}
-        <CarteSignatureCachet
-          lignes={[
-            `Fait à ${identite.rcsVille || identite.adresseSiege || "—"}, le ${data.dateEmission}`,
-            `Cachet et signature du responsable du dispensateur de formation : ${identificationSignataire(signataire)}`,
-          ]}
-        />
-      </PageCharte>
+        </View>
+        <Text
+          style={{
+            position: "absolute",
+            left: mm(14),
+            right: mm(14),
+            bottom: mm(21),
+            fontSize: 8,
+            lineHeight: 1.3,
+            color: C.doux,
+          }}
+        >
+          {LEGAL_MENTIONS.certificatRealisation}
+        </Text>
+        <PiedPrestige identite={identite} gauche={14} droite={14} bas={6} />
+      </PagePrestige>
     </Document>
   );
 }
