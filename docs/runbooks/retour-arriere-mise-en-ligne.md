@@ -15,9 +15,15 @@ Autre procédure, par le workflow (`forcer=true`, avec reconstruction) : [`R10-c
 
 ## Clé des Server Actions (`NEXT_SERVER_ACTIONS_ENCRYPTION_KEY`)
 
-- Depuis que l'image ne la porte plus, la variable doit exister dans l'env RUN Coolify **avant** la mise en ligne, sinon le conteneur refuse de démarrer.
-- La vérifier sans afficher la valeur : comparer les empreintes `sha256` de la variable du serveur et de la valeur de référence, et n'afficher que « identique », « différente » ou « absente ».
-- Revenir à une image plus ancienne marche sans rien changer tant que la clé n'a pas été renouvelée.
+Depuis que l'image ne la porte plus, la variable doit exister **avant** la mise en ligne, sinon le conteneur refuse de démarrer.
+
+1. Tirer une valeur **neuve** (32 octets au hasard, base64 : `openssl rand -base64 32`), jamais l'ancienne.
+2. La poser dans l'env Coolify, côté exécution seulement (pas « build »), et la **même** dans le secret de construction GitHub Actions.
+3. Comparer sans afficher la valeur : empreintes `sha256` des deux copies, et n'afficher que « identique », « différente » ou « absente ».
+4. Fusionner à une heure creuse. Les onglets déjà ouverts devront être rechargés une fois.
+5. Pendant la bascule, ne pas utiliser `coolify-force-recreate.yml` : il retire le conteneur avant de redéployer.
+
+Retour arrière : laisser la variable en place et revenir à l'image précédente, sans remettre l'ancienne clé.
 
 ## Pas à pas
 

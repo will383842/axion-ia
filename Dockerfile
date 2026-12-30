@@ -223,8 +223,9 @@ ENV BUILD_SHA=${BUILD_SHA:-dev}
 # exister AVANT la mise en ligne (sinon l'entrypoint refuse de démarrer).
 # INERTE si le secret est absent : `|| true` laisse la clé vide → Next génère une
 # clé par build, gardée dans l'image, le build ne casse pas. ⚠️ Même base64 dans
-# le secret GH Actions (build) ET dans l'env RUN Coolify (runtime). Clés
-# différentes build≠runtime = TOUTES les Server Actions cassent.
+# le secret GH Actions (build) ET dans l'env RUN Coolify (runtime). Si la clé a
+# changé depuis la construction, une page prérendue qui porte une valeur liée à
+# une action échoue ; une page dynamique marche.
 # P-obs-5 — cartes de source Sentry. Jeton, organisation et projet arrivent UNIQUEMENT
 # en secrets BuildKit (`sentry_auth_token`, `sentry_org`, `sentry_project`), lus pour
 # la seule commande `pnpm build` : jamais en ARG, ENV ni build-arg (image GHCR

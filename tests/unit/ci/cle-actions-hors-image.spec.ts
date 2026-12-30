@@ -2,9 +2,10 @@
 /**
  * La clé stable des Server Actions ne reste pas dans l'image publiée
  * (`scripts/ci/retirer-cle-actions.mjs`), et le conteneur refuse de démarrer si
- * ni l'image ni le serveur ne la fournissent (`scripts/docker-entrypoint.sh`).
+ * ni l'image ni le serveur ne la fournissent bien formée (`scripts/docker-entrypoint.sh`).
  */
 import { spawnSync } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import {
   chmodSync,
   existsSync,
@@ -117,16 +118,22 @@ describe("retirer-cle-actions.mjs", () => {
 });
 
 describe("docker-entrypoint.sh", () => {
-  /** Lance l'entrypoint avec de faux `node` et `npx` : le site n'est pas démarré. */
+  /**
+   * Lance l'entrypoint avec de faux `node` et `npx` : le site n'est pas démarré.
+   * Seul `node server.js` est faux ; le contrôle de la variable passe au vrai `node`.
+   */
   function demarrer(champ: string, ajouts: Record<string, string> = {}) {
     ecrire(
       ".next/server/server-reference-manifest.json",
       JSON.stringify({ node: {}, edge: {}, encryptionKey: champ }),
     );
-    for (const commande of ["node", "npx"]) {
-      ecrire(`bin/${commande}`, `#!/bin/sh\necho "FAUX ${commande} $*"\n`);
-      chmodSync(join(racine, "bin", commande), 0o755);
-    }
+    const faux = (commande: string) => `echo "FAUX ${commande} $*"`;
+    ecrire(
+      "bin/node",
+      `#!/bin/sh\nif [ "$1" = server.js ]; then ${faux("node")}; else exec "${process.execPath}" "$@"; fi\n`,
+    );
+    ecrire("bin/npx", `#!/bin/sh\n${faux("npx")}\n`);
+    for (const commande of ["node", "npx"]) chmodSync(join(racine, "bin", commande), 0o755);
     return spawnSync("sh", [ENTRYPOINT], {
       cwd: racine,
       encoding: "utf8",
@@ -153,6 +160,40 @@ describe("docker-entrypoint.sh", () => {
     expect(r.status).toBe(0);
     expect(r.stdout).toContain("FAUX node server.js");
     expect(r.stdout + r.stderr).not.toContain(FACTICE);
+  });
+
+  const hasard = (octets: number) => randomBytes(octets).toString("base64");
+
+  it.each([
+    ["trop courte", () => hasard(16)],
+    ["trop longue", () => hasard(48)],
+    ["31 octets", () => hasard(31)],
+    ["33 octets", () => hasard(33)],
+    ["en hexadécimal", () => randomBytes(32).toString("hex")],
+    ["entre guillemets doubles", () => `"${hasard(32)}"`],
+    ["entre guillemets simples", () => `'${hasard(32)}'`],
+    ["précédée d'un espace", () => ` ${hasard(32)}`],
+    ["suivie d'un espace", () => `${hasard(32)} `],
+    ["suivie d'un retour à la ligne", () => `${hasard(32)}\n`],
+  ])("champ vide et variable %s : refus, sans afficher la valeur", (_cas, fabriquer) => {
+    const valeur = fabriquer();
+    const r = demarrer("", { [VARIABLE]: valeur });
+    expect(r.status).toBe(1);
+    expect(r.stdout).toContain(`${VARIABLE} est mal formée`);
+    expect(r.stdout).not.toContain("FAUX node server.js");
+    expect(r.stdout + r.stderr).not.toContain(valeur.trim().replace(/^["']|["']$/g, ""));
+  });
+
+  it("champ vide et 32 octets au hasard : démarrage normal", () => {
+    const r = demarrer("", { [VARIABLE]: hasard(32) });
+    expect(r.status).toBe(0);
+    expect(r.stdout).toContain("FAUX node server.js");
+  });
+
+  it("champ rempli dans l'image et variable mal formée : démarrage comme avant", () => {
+    const r = demarrer(FACTICE, { [VARIABLE]: "mal-formee" });
+    expect(r.status).toBe(0);
+    expect(r.stdout).toContain("FAUX node server.js");
   });
 
   it("champ rempli dans l'image et variable absente : démarrage normal", () => {
