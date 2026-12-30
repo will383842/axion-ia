@@ -46,12 +46,12 @@ describe("altImageDescriptif : repli sur l'alt actuel, jamais bloquant", () => {
     );
   });
 
-  it("dépassement du plafond de 0,02 $ : alt actuel", async () => {
+  it("dépassement du plafond de 0,02 $ : l'alt déjà payé est gardé", async () => {
     const r = await altImageDescriptif(base, {
       env: ALLUME,
       creerAppel: () => appelOk('{"alt":"Un bureau"}', 0.05),
     });
-    expect(r).toBe(base.altActuel);
+    expect(r).toBe("Un bureau");
   });
 
   it("sortie refusée par le code : alt actuel", async () => {
@@ -103,19 +103,13 @@ describe("altImageDescriptif : repli sur l'alt actuel, jamais bloquant", () => {
       expect(appel).not.toHaveBeenCalled();
     });
 
-    it("appel en échec ou plafond dépassé : repli sur l'alt actuel, sans bloquer", async () => {
+    it("appel en échec : repli sur l'alt actuel, sans bloquer", async () => {
       const echec = vi.fn(async () => {
         throw new Error("plafond");
       }) as unknown as AppelModele;
       expect(await altImageDescriptif(anglais, { env: {}, creerAppel: () => echec })).toBe(
         anglais.altActuel,
       );
-      expect(
-        await altImageDescriptif(anglais, {
-          env: {},
-          creerAppel: () => appelOk('{"alt":"Un bureau"}', 0.05),
-        }),
-      ).toBe(anglais.altActuel);
     });
 
     it("alt de plus de 125 caractères : refusé, repli", async () => {

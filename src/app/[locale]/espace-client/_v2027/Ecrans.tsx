@@ -1,5 +1,5 @@
 /**
- * Écrans d'accès de l'espace client (ADR 0086, lot L4), dans le châssis de l'espace stagiaire.
+ * Écrans d'accès de l'espace client (ADR 0086, lot L4), dans leur châssis en deux moitiés (`ChassisEntree`).
  * Présentation seulement, côté serveur : aucune requête, aucun jeton. Les formulaires viennent des pages.
  */
 import Link from "next/link";
@@ -8,7 +8,22 @@ import type { ReactNode } from "react";
 import { INTROUVABLE } from "@/server/espace-client/pieces/introuvable";
 import { CHEMIN_DEMANDER, CHEMIN_ESPACE_CLIENT } from "@/server/espace-client/routes";
 
-import { ChassisJeton, EnTete, Etat, Ico, LienEcrire } from "../../portail/_v2027/pieces";
+import { Etat, Ico, LienEcrire } from "../../portail/_v2027/pieces";
+
+import { ChassisEntree } from "./ChassisEntree";
+
+/** Titre d'entrée : un mot en italique d'accent, avec le trait commun (`em.acc`). */
+function Titre({ avant, accent, phrase }: { avant: string; accent: string; phrase: ReactNode }) {
+  return (
+    <header className="pt">
+      <h1>
+        {avant}
+        <em className="acc">{accent}</em>
+      </h1>
+      <p>{phrase}</p>
+    </header>
+  );
+}
 
 export function Entrer2027({
   personne,
@@ -20,9 +35,10 @@ export function Entrer2027({
   formulaire: (bouton: ReactNode) => ReactNode;
 }) {
   return (
-    <ChassisJeton etiquette="client" scene="acces">
-      <EnTete
-        titre={{ avant: "Entrer dans ", accent: "l’espace client" }}
+    <ChassisEntree>
+      <Titre
+        avant="Entrer dans "
+        accent="l’espace client"
         phrase={
           <>
             Vous entrez en tant que <strong>{personne}</strong>, pour <strong>{entreprise}</strong>.
@@ -42,13 +58,13 @@ export function Entrer2027({
           </p>
         </div>
       </div>
-    </ChassisJeton>
+    </ChassisEntree>
   );
 }
 
 export function AccesInvalide2027({ patientez }: { patientez: boolean }) {
   return (
-    <ChassisJeton etiquette="client" scene="connexion">
+    <ChassisEntree>
       <Etat
         ton="att"
         icone="clock"
@@ -65,21 +81,21 @@ export function AccesInvalide2027({ patientez }: { patientez: boolean }) {
         </Link>
         <LienEcrire principal={false} />
       </Etat>
-    </ChassisJeton>
+    </ChassisEntree>
   );
 }
 
 /** Une pièce ou une prestation introuvable. Rien n'est lu : la même page pour tous. */
 export function Introuvable2027() {
   return (
-    <ChassisJeton etiquette="client">
+    <ChassisEntree>
       <Etat ton="neu" icone="info" titre={INTROUVABLE.titre} phrase={INTROUVABLE.phrase}>
         <a className="btn" href={CHEMIN_ESPACE_CLIENT}>
           <Ico n="home" />
           {INTROUVABLE.retour}
         </a>
       </Etat>
-    </ChassisJeton>
+    </ChassisEntree>
   );
 }
 
@@ -116,7 +132,7 @@ export function DemanderAcces2027({
 }) {
   if (etat === "envoye") {
     return (
-      <ChassisJeton etiquette="client" scene="acces">
+      <ChassisEntree>
         <Etat
           ton="ok"
           icone="mail"
@@ -126,15 +142,16 @@ export function DemanderAcces2027({
         >
           <LienEcrire principal={false} />
         </Etat>
-      </ChassisJeton>
+      </ChassisEntree>
     );
   }
   const message = etat === null ? null : MESSAGES[etat];
   const enErreur = etat === "adresse";
   return (
-    <ChassisJeton etiquette="client" scene="acces">
-      <EnTete
-        titre={{ avant: "Recevoir ", accent: "mon lien" }}
+    <ChassisEntree>
+      <Titre
+        avant="Recevoir "
+        accent="mon lien"
         phrase="Saisissez l’adresse e-mail qui a reçu votre invitation. Vous recevez un lien personnel."
       />
       <div className="centre">
@@ -169,6 +186,6 @@ export function DemanderAcces2027({
           )}
         </div>
       </div>
-    </ChassisJeton>
+    </ChassisEntree>
   );
 }

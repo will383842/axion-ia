@@ -21,6 +21,7 @@ import {
   prixAffichable,
   type PricingTier,
 } from "@/content/pricing";
+import { SEUIL_REMBOURSEMENT_EUR } from "@/content/journee-ia-commun";
 import { PATTERN_AMOUNT_EUR } from "../fact-check/claims-extractor";
 
 /**
@@ -160,6 +161,49 @@ function estSanctionLegale(phrase: string, pos: number, longueur: number, raw: s
   return MARQUEUR_AVANT_MONTANT.test(tout) || MARQUEUR_APRES_MONTANT.test(reste);
 }
 
+/*
+ * Seuil de la garantie de la Journée IA : des GAINS, pas un prix. Motifs lus sur un texte sans
+ * accents, apostrophes droites ; le montant doit être accolé à la construction qui le dit seuil.
+ */
+const GAINS_SOUS_LE_SEUIL =
+  /\bgains?(\s+identifies?)?(?:\s+(?:dans\s+(?:votre|le)\s+rapport|par\s+an|pendant\s+la\s+journee))*\s+(?:n'atteignent\s+pas|n'atteint\s+pas|(?:sont|restent)\s+(?:inferieurs?\s+a|sous|en\s+dessous\s+de))\s+$/i;
+const SEUIL_NOMME =
+  /\bseuil\s+(?:de\s+gains\s+identifies|de\s+remboursement\s+de\s+la\s+journee\s+ia)\s+(?:est\s+de|est\s+fixe\s+a|de|:)\s+$/i;
+const AU_MOINS_AVANT = /\b(?:au\s+moins|moins\s+de)\s+$/i;
+const GAINS_APRES = /^(?:\s*ht\b)?(?:\s+par\s+an)?\s+de\s+gains\s+identifies\b/i;
+const JOURNEE_REMBOURSEE = /\bjournee\b[^]*\brembours|\brembours[^]*\bjournee\b/i;
+/** Une autre offre de la maison : la garantie n'est pas la sienne. */
+const AUTRE_OFFRE =
+  /\b(?:(?:notre|nos)\s+(?:audits?|formations?|coachings?|accompagnements?|automatisations?|ateliers?)|coachings?|abonnements?|audit\s+(?:ia\s+)?(?:approfondi|flash))\b/i;
+/** Mot de prix dans la proposition qui porte le montant : c'est un tarif. */
+const PRIX_ANNONCE = /\b(?:factur\w*|cout\w*|tarifs?|prix|comptez|payez|devis)\b/i;
+/** Un résultat annoncé (clients, moyenne) n'est pas un seuil. */
+const RESULTAT_ANNONCE = /\b(?:clients?|obtiennent|obtenu\w*|en\s+moyenne)\b/i;
+/** Après le montant : une autre unité qu'un an, ou un montant TTC. */
+const PAS_UN_SEUIL_ANNUEL =
+  /^\s*(?:ttc\b|(?:ht\s+)?par\s+(?:mois|jour|personne|participant|stagiaire|session|heure)\b)/i;
+
+/**
+ * Vrai SEULEMENT si ce montant est le seuil officiel (`SEUIL_REMBOURSEMENT_EUR`), en euros, et que
+ * sa phrase le présente comme un seuil de gains identifiés ou de remboursement de la Journée IA.
+ * Chaque montant est jugé seul : les autres montants de la phrase le restent. Au moindre doute : faux.
+ */
+export function estSeuilGarantieJourneeIA(phrase: string, pos: number, raw: string): boolean {
+  if (!/^\d[\d\s.,]*(?:€|eur|euros?)$/i.test(raw)) return false; // « k€ », « M€ », $ : non
+  if (montantEnEuros(raw) !== SEUIL_REMBOURSEMENT_EUR) return false;
+  if (AUTRE_OFFRE.test(phrase) || RESULTAT_ANNONCE.test(phrase)) return false;
+  const avant = phrase.slice(0, pos);
+  // Le motif des montants s'arrête à « eur » : la fin de « euros » est retirée de la suite.
+  const apres = phrase.slice(pos + raw.length).replace(/^os?\b/i, "");
+  if (PAS_UN_SEUIL_ANNUEL.test(apres)) return false;
+  const sousLeSeuil = GAINS_SOUS_LE_SEUIL.exec(avant);
+  if (sousLeSeuil) return sousLeSeuil[1] !== undefined || JOURNEE_REMBOURSEE.test(phrase);
+  if (SEUIL_NOMME.test(avant)) return true;
+  // « au moins 10 000 € HT de gains identifiés » : jamais dans une proposition qui annonce un prix.
+  const proposition = avant.split(/[,:;()]|€|\beuros?\b/i).at(-1) ?? "";
+  return AU_MOINS_AVANT.test(avant) && GAINS_APRES.test(apres) && !PRIX_ANNONCE.test(proposition);
+}
+
 /**
  * Scanne un texte généré et retourne les montants € qui NE sont PAS dans la
  * SSOT. Les tokens `{{price:…}}` ne contiennent pas de « € » → jamais flaggés.
@@ -190,6 +234,7 @@ export function findNonSsotPrices(
       norme.length,
     ];
     const phrase = norme.slice(b[0], b[1]);
+    if (estSeuilGarantieJourneeIA(phrase, m.index - b[0], raw)) continue; // garantie → pas un prix
     if (
       opts.sanctionsLegalesTolerees === true &&
       estSanctionLegale(phrase, m.index - b[0], raw.length, raw)

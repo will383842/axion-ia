@@ -2,16 +2,13 @@
 export type OngletSouligne = { href: string | null; libelle: string; actif?: boolean };
 
 /**
- * Les onglets d'une rubrique : de simples liens, sans JavaScript. Téléphone : des pilules, toutes visibles, l'ouverte
- * sur mocha ; dès 768 px : soulignés. Ils passent à la ligne à toute largeur, aucun n'est caché. Seul l'actif porte
- * `aria-current`. Serveur.
+ * Les onglets d'une rubrique : de simples liens, sans JavaScript. Des pilules à toute largeur, l'ouverte sur
+ * mocha (maquettes B). Ils passent à la ligne, aucun n'est caché. Seul l'actif porte `aria-current`. Serveur.
  */
 const BASE =
-  "inline-flex min-h-[48px] items-center text-[18px] font-bold whitespace-nowrap max-[767px]:rounded-full max-[767px]:border max-[767px]:px-[13px] max-[239px]:py-2 max-[239px]:whitespace-normal md:-mb-px md:border-b-[3px] md:px-1";
-const REPOS =
-  "text-fg-soft max-[767px]:border-border-strong max-[767px]:bg-paper md:border-transparent";
-const OUVERT =
-  "max-[767px]:border-mocha max-[767px]:bg-mocha max-[767px]:text-white md:border-terracotta md:text-terracotta-deep";
+  "inline-flex min-h-[48px] items-center rounded-full border px-[16px] text-[18px] font-bold whitespace-nowrap max-[767px]:px-[13px] max-[239px]:py-2 max-[239px]:whitespace-normal";
+const REPOS = "text-fg-soft border-border-strong bg-paper";
+const OUVERT = "border-mocha bg-mocha text-white";
 
 export function OngletsSoulignes({
   onglets,
@@ -21,8 +18,8 @@ export function OngletsSoulignes({
   etiquette: string;
 }) {
   return (
-    <nav aria-label={etiquette} className="border-border relative md:border-b">
-      <ul className="flex flex-wrap gap-2 md:gap-x-6 md:gap-y-0">
+    <nav aria-label={etiquette} data-onglets="">
+      <ul className="flex flex-wrap gap-2">
         {onglets.map((o) => (
           <li key={o.libelle} className="max-w-full">
             {o.href === null ? (

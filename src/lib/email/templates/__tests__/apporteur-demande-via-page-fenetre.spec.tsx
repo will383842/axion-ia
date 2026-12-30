@@ -28,7 +28,7 @@ const PHRASE_ANCIENNE = "Axion-IA.com lui répond et la rappelle.";
 // Jamais d'heure : seul le jour est dit.
 const sansHeure = (q: string) => {
   const j = q.replace(/ à \d{1,2} h( \d{2})?$/, "");
-  return /^(aujourd'hui|demain)$/.test(j) ? `d'ici ${j}` : `d'ici le ${j}`;
+  return /^(aujourd'hui|demain)$/.test(j) ? j : `d'ici le ${j}`;
 };
 const phraseFenetre = (quand: string) =>
   `Si vous le souhaitez, vous pouvez rappeler ce client vous-même ${sansHeure(quand)}, puis l'indiquer d'un clic dans votre espace (« J'ai rappelé le client »). Ensuite, Axion-IA.com le rappelle.`;

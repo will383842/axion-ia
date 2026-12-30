@@ -35,6 +35,7 @@ import {
 import { schemaJsonDe } from "./schema-json";
 import { DOMAINES_TEXTE_REFERENCE } from "./domaines-reference";
 import { cleUrl } from "./sortie-structuree";
+import { CONSIGNE_PDF } from "./adresses-pdf";
 import {
   AGE_MAX_SOURCE_SENSIBLE_MOIS,
   SOURCES_DISTINCTES_MIN,
@@ -57,7 +58,11 @@ export { DOMAINES_TEXTE_REFERENCE };
 
 /** Plafond de recherches de la phase de collecte (relevé de 4 à 8, conception § 3 R3). */
 export const PLAFOND_RECHERCHES_COLLECTE = 8;
-export const MAX_LECTURES_COLLECTE = 10;
+/**
+ * Lectures de pages par passe : le double des PAGES_A_OUVRIR_MIN, de quoi remplacer des pages inaccessibles.
+ * La relance a sa propre limite (même valeur) et ne demande qu'une page par hôte manquant.
+ */
+export const MAX_LECTURES_COLLECTE = 6;
 export { SOURCES_DISTINCTES_MIN, AGE_MAX_SOURCE_SENSIBLE_MOIS };
 /** Pages d'hôtes différents que la consigne demande d'ouvrir : une de plus que le minimum exigé. */
 export const PAGES_A_OUVRIR_MIN = SOURCES_DISTINCTES_MIN + 1;
@@ -162,6 +167,7 @@ export const SYSTEM_COLLECTEUR = [
   "Demande en priorité la source officielle : Légifrance ou service-public.fr pour un texte de loi, la CNIL pour les données personnelles, l'INSEE, Eurostat ou une fédération professionnelle pour les chiffres. Évite les cabinets d'avocats et les sites qui recopient la loi.",
   "UNE ADRESSE N'EST RECEVABLE QUE SI web_fetch L'A OUVERTE AVEC SUCCÈS. Un résultat de web_search (titre, résumé, citation) n'est PAS une page lue : tout fait tiré d'une page que tu n'as pas ouverte est refusé.",
   `Avant de répondre, ouvre avec web_fetch au moins ${PAGES_A_OUVRIR_MIN} pages d'hôtes différents, avec l'adresse copiée telle quelle depuis les résultats (jamais devinée ni raccourcie). Page inaccessible ? Ouvre une page d'un autre site à la place et ne cite pas celle qui a échoué.`,
+  CONSIGNE_PDF,
   "Tes seuls outils sont web_search et web_fetch. Termine toujours par l'objet JSON demandé.",
   "Pour chaque fait, donne : enonce (une phrase), valeur (le chiffre tel qu'écrit, sinon null), extrait (copie EXACTE, mot pour mot, d'une phrase de la page lue), url (la page lue), editeur, datePublication (AAAA-MM-JJ, date de la source), confiance (haute, moyenne ou basse), texteReference (true seulement pour un texte de loi ou une norme de référence).",
   `RÈGLES DE RECEVABILITÉ (le code refuse tout fait qui y déroge) : au moins ${SOURCES_DISTINCTES_MIN} sources d'hôtes (noms de domaine) DIFFÉRENTS dans l'ensemble des faits ; datePublication COMPLÈTE au format AAAA-MM-JJ (jamais l'année seule) ; source de moins de ${AGE_MAX_SOURCE_MOIS} mois (18 mois sur un sujet d'IA ou de réglementation), sauf texte de loi ou norme de référence ; l'année de publication doit figurer sur la page lue.`,

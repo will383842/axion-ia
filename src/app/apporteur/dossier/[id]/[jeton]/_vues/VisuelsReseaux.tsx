@@ -59,7 +59,11 @@ function UnVisuel({
 }): React.JSX.Element {
   const sansPhoto =
     visuelExigePhoto(v.gabarit) && !kit.personne.sansPage && !kit.personne.jetonPhoto;
-  const telechargement = lienDocument(ctx, `/supports/kit-reseaux/${reseau.cle}/${v.id}/png`);
+  const couleurs = ctx.mode === "apporteur" && ctx.couleurs ? `?couleurs=${ctx.couleurs}` : "";
+  const telechargement = lienDocument(
+    ctx,
+    `/supports/kit-reseaux/${reseau.cle}/${v.id}/png${couleurs}`,
+  );
   const d = dimensionsApercu(v.largeur, v.hauteur);
   const vertical = v.hauteur > v.largeur;
   return (

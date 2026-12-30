@@ -9,6 +9,13 @@
 // attestations (#depot) et le compte bancaire (#compte) restent en bas tant que « Mon compte » (DS-12) n'est
 // pas fusionné. Vue administrateur : même rendu, lecture seule, aucun formulaire.
 
+import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-espace";
+import { kitReseauxActif } from "@/features/apporteurs-reseau/supports/interrupteur-kit-reseaux";
+import { ChallengeCourt } from "./accueil/ChallengeCourt";
+import { MesSupports, Verses } from "./accueil/VersesEtSupports";
+import { annuaireOuvert } from "./entreprises/lire-onglets";
+import { grouperDeclarations } from "./entreprises/BandeResume";
+import { TEXTES_CHALLENGE_V10 as TC } from "./textes-v10/challenge";
 import { avenantPageEnAttente } from "@/features/apporteurs-reseau/avenant-page/en-attente";
 import { lireSectionCompte } from "@/features/apporteurs-reseau/changement-iban-espace-lecture";
 import { dateReponseAuPlusTot } from "@/features/apporteurs-reseau/changement-iban-espace";
@@ -29,9 +36,7 @@ import {
   surLeSiteProposable,
 } from "@/features/apporteurs-reseau/page-provisoire-espace";
 import { signalerErreurReseau } from "@/features/apporteurs-reseau/signaler";
-import { AIDE_PIECE, LIBELLE_PIECE, PIECES_VIGILANCE } from "@/features/apporteurs-reseau/regles";
 import { lireResiliationEnCours } from "@/features/apporteurs-reseau/resiliation";
-import { libelleMotif } from "@/features/apporteurs-reseau/signature";
 import { piecesRefuseesApresSignature } from "@/features/apporteurs-reseau/signature-regles";
 import { fichesAffichables } from "@/features/apporteurs-reseau/supports/catalogue";
 import { supportsFichesActifs } from "@/features/apporteurs-reseau/supports/interrupteur";
@@ -55,15 +60,12 @@ import { lireAccueilDemandes, lireDemandesPourEspace } from "../demandes/lecture
 import { lireAccueilAppel } from "../demandes/lecture-accueil-appel";
 import { TEXTES_DEMANDES } from "../demandes/textes-demandes";
 import { TEXTES_GARDE } from "../demandes/textes-garde";
-import { DepotPiece } from "../DepotPiece";
 import { EspaceCadre } from "../EspaceCadre";
 import { MonAdresseEmail } from "../MonAdresseEmail";
-import { MonCompteBancaire, type VueCompte } from "../MonCompteBancaire";
+import { type VueCompte } from "../MonCompteBancaire";
 import { ACCUEIL } from "../_vues/textes-accueil";
-import { CompteEtat } from "../_vues/CompteEtat";
 import { estConsole, lienDocument, lienOnglet, type ContexteEspace } from "../_vues/contexte";
 import { LienInerte } from "../_vues/LienInerte";
-import { PieceEtat } from "../_vues/PieceEtat";
 import { TEXTES_ESPACE } from "../textes-espace";
 import { TEXTES } from "../textes";
 import { texteEtatAvecResteV10 } from "./textes-v10/etats";
@@ -82,18 +84,15 @@ import { TEXTES_ETAT_PAGE_WEB } from "./accueil/etat-page-web";
 import { EntreprisesEnCours } from "./accueil/EntreprisesEnCours";
 import { dernieresEnCours, estEnCours } from "./accueil/entreprises-en-cours";
 import { Nouveautes } from "./accueil/Nouveautes";
-import { PrimeDuMois } from "./accueil/PrimeDuMois";
 import { AnnonceEtReglements } from "./accueil/AnnonceEtReglements";
 import { PageSurLeSite, RetirerMaPage } from "./accueil/PageSurLeSite";
-import { PourMesClientsCarte, type EntreeClients } from "./accueil/PourMesClientsCarte";
+import { type EntreeClients } from "./accueil/PourMesClientsCarte";
 import { Raccourcis, type Raccourci } from "./accueil/Raccourcis";
 import { EncartAvenantPage, lireEncartAvenantPage } from "./accueil/EncartAvenantPage";
 import { HerosAccueil } from "./accueil/HerosAccueil";
 import { Bloc } from "./blocs/Bloc";
 import { lireVosChallenges } from "./challenge/lecture";
 import { horsPremiersPas, PremiersPasPremierJour } from "./challenge/PremiersPas";
-import { VosChallenges } from "./challenge/VosChallenges";
-import { EnTeteSection } from "./blocs/EnTeteSection";
 import { TEXTES_ACCUEIL_V10 as T } from "./textes-v10/accueil";
 
 const jourParis = (d: Date) =>
@@ -271,6 +270,8 @@ export async function VueAccueilV10({
   const refusees = piecesRefuseesApresSignature(dossier.pieces);
   const ribRefuse = dossier.pieces.some((p) => p.type === "rib" && p.statut === "a_retransmettre");
 
+  const versDocuments = (ancre: string) => `${lienOnglet(contexte, "/documents")}${ancre}`;
+
   // « À faire maintenant » : MÊMES lignes, même ordre et même lecture que l'ancien accueil. Trois au plus,
   // sauf les gestes qui bloquent un contrat ou un versement : aucun n'est jamais coupé.
   const lignes: { texte: string; href: string | null; info?: boolean }[] = [];
@@ -296,9 +297,19 @@ export async function VueAccueilV10({
     });
   if (avenant) lignes.push({ texte: ACCUEIL.avenant, href: lienDocument(contexte, avenant) });
   if (vigilance && piecesADeposer(dossier.pieces, maintenant).length > 0)
-    lignes.push({ texte: ACCUEIL.pieces, href: "#depot" });
-  if (refusees.length > 0) lignes.push({ texte: ACCUEIL.pieceRefusee, href: "#pieces-refusees" });
-  if (!dossier.ibanSaisi) lignes.push({ texte: ACCUEIL.compteBancaire, href: "#compte" });
+    lignes.push({ texte: ACCUEIL.pieces, href: versDocuments("#depot") });
+  if (refusees.length > 0)
+    lignes.push({ texte: ACCUEIL.pieceRefusee, href: versDocuments("#depot") });
+  if (!dossier.ibanSaisi)
+    lignes.push({ texte: ACCUEIL.compteBancaire, href: versDocuments("#compte") });
+  // Un changement de compte à confirmer ou refusé : le bloc n'est plus sur l'Accueil, la ligne y mène.
+  if (sectionCompte?.etat === "a-confirmer")
+    lignes.push({
+      texte: TEXTES_COMPTE_V10.compteBancaire.aConfirmer.titre,
+      href: versDocuments("#compte"),
+    });
+  else if (sectionCompte?.etat === "refusee" || ribRefuse)
+    lignes.push({ texte: ACCUEIL.ribRefuse, href: versDocuments("#compte") });
   const gestes = lignes.length;
   if (demandes?.fenetreOuverte && !enConsole)
     lignes.push({ texte: ACCUEIL.rappel, href: lienDocument(contexte, "/demandes") });
@@ -354,35 +365,52 @@ export async function VueAccueilV10({
       href: lienDocument(contexte, "/supports/carte/pdf?format=complet&dl=1"),
     });
 
-  const raccourcis: Raccourci[] = [
+  // Les quatre de la maquette ; un raccourci dont la page est éteinte cède sa place aux suivants.
+  const possibles: Array<Raccourci | false> = [
+    annuaireOuvert(dossier) && {
+      cle: "trouver",
+      libelle: T.raccourciTrouver,
+      icone: "entreprises",
+      href: lienDocument(contexte, "/entreprises/trouver"),
+    },
+    page?.etat === "en_ligne" && {
+      cle: "page",
+      libelle: T.partagerPage,
+      icone: "partager",
+      href: lienDocument(contexte, "/ma-page"),
+    },
+    kitReseauxActif() && {
+      cle: "images",
+      libelle: T.raccourciImages,
+      icone: "photo",
+      href: lienDocument(contexte, "/supports/kit-reseaux"),
+    },
+    {
+      cle: "ecrire",
+      libelle: T.raccourciEcrire,
+      icone: "bouee",
+      href: lienOnglet(contexte, "/aide"),
+    },
     {
       cle: "declarer",
       libelle: T.declarer,
       icone: "declarer",
       href: enConsole ? null : `${base}/entreprises#declarer`,
     },
-  ];
-  if (fiche)
-    raccourcis.push({
+    fiche !== null && {
       cle: "fiche",
       libelle: T.imprimerFiche,
       icone: "imprimer",
       href: lienOnglet(contexte, "/supports#fiches"),
-    });
-  if (carteVisiteActive())
-    raccourcis.push({
+    },
+    carteVisiteActive() && {
       cle: "carte",
       libelle: T.telechargerCarte,
       icone: "telecharger",
       href: lienDocument(contexte, "/supports/carte/pdf?format=complet&dl=1"),
-    });
-  if (page?.etat === "en_ligne")
-    raccourcis.push({
-      cle: "page",
-      libelle: T.partagerPage,
-      icone: "partager",
-      href: lienDocument(contexte, "/ma-page"),
-    });
+    },
+  ];
+  const raccourcis = possibles.filter((r): r is Raccourci => r !== false).slice(0, 4);
 
   // Premier jour : aucune déclaration. L'état « chargement » est `loading.tsx` ; l'état « erreur », `EtatErreur`.
   const premierJour = declarations.length === 0;
@@ -401,6 +429,20 @@ export async function VueAccueilV10({
             (c.acceptation.demandee && c.acceptation.accepteLe !== null)),
       ));
 
+  // Les challenges en bref : ceux de la personne, sinon les règles publiées (sans interrupteur, rien).
+  const encart = challengesEspaceActifs() ? horsPremiersPas(encartChallenge, vosChallenges) : null;
+  const defis = challengesMontres
+    ? vosChallenges!
+        .filter((c) => !c.replie && (!premierJour || c.genre !== "premiers_pas"))
+        .map((c) => ({ vue: c.vue, c }))
+    : (encart ? [encart, ...(encart.autres ?? [])] : []).map((vue) => ({
+        vue,
+        c: null,
+      }));
+
+  // En ligne, l'état de la page ne demande aucun geste : il se lit sous la mosaïque, pas en tête.
+  const pageEnLigne = page?.etat === "en_ligne" && slugProvisoire === null;
+
   const activite = chiffre ? (
     <ActiviteEnBref
       chiffre={chiffre}
@@ -418,6 +460,7 @@ export async function VueAccueilV10({
       {...(contexte.mode === "apporteur" ? { jeton: contexte.jeton } : { contexte })}
       prenom={dossier.prenom}
       titre={premierJour ? T.bienvenue(dossier.prenom) : TEXTES_ESPACE.bonjour(dossier.prenom)}
+      titreDansLaVue={!premierJour}
     >
       <div data-accueil-v10="">
         <EncartAvenantAppel etat={encartAvenantAppel} base={base} corps18 />
@@ -448,6 +491,11 @@ export async function VueAccueilV10({
             prenom={dossier.prenom}
             contexte={contexte}
             courbe={stats?.mois.slice(-6).some((m) => m.verseCents > 0) ?? false}
+            titre={
+              <h1 className="sb-titre-page">
+                {TEXTES_ESPACE.bonjour("").trimEnd()} <em data-accent="">{dossier.prenom}</em>
+              </h1>
+            }
           >
             {activite}
           </HerosAccueil>
@@ -475,7 +523,7 @@ export async function VueAccueilV10({
         {aFaire.length > 0 ? (
           <section className="mt-3.5" data-a-faire="">
             <h2 className="text-[length:var(--sb-carte)] font-extrabold">{ACCUEIL.afaireTitre}</h2>
-            <ul className="mt-3 grid gap-3.5">
+            <ul className="mt-3 grid gap-3.5 min-[1100px]:grid-cols-3">
               {aFaire.map((l, i) => (
                 <li key={l.texte} className="flex">
                   {l.href ? (
@@ -503,52 +551,6 @@ export async function VueAccueilV10({
           </section>
         ) : null}
 
-        {refusees.length > 0 || ribRefuse ? (
-          <section
-            id="pieces-refusees"
-            aria-labelledby="titre-pieces-refusees"
-            className="mt-8 grid scroll-mt-20 gap-3"
-          >
-            <EnTeteSection id="titre-pieces-refusees" titre={ACCUEIL.piecesRefuseesTitre} />
-            {ribRefuse ? (
-              <p>
-                <a href="#compte" className={LIEN_LIGNE}>
-                  {ACCUEIL.ribRefuse}
-                </a>
-              </p>
-            ) : null}
-            <ul className="grid gap-3">
-              {refusees.map((t) => {
-                const p = dossier.pieces.find((x) => x.type === t) ?? null;
-                const piece = p
-                  ? { statut: p.statut, motif: p.motif, nomFichier: p.nomFichier }
-                  : null;
-                const motifLibelle = p ? libelleMotif(p.motif) : null;
-                return contexte.mode === "console" ? (
-                  <PieceEtat
-                    key={t}
-                    libelle={LIBELLE_PIECE[t]}
-                    piece={piece}
-                    motifLibelle={motifLibelle}
-                  />
-                ) : (
-                  <DepotPiece
-                    corps18
-                    key={t}
-                    id={contexte.id}
-                    jeton={contexte.jeton}
-                    type={t}
-                    libelle={LIBELLE_PIECE[t]}
-                    aide={AIDE_PIECE[t]}
-                    piece={piece}
-                    motifLibelle={motifLibelle}
-                  />
-                );
-              })}
-            </ul>
-          </section>
-        ) : null}
-
         {fin && !fichesActives ? (
           <div className="sb-bloc mt-3.5" data-fond="sable">
             <p>{TEXTES.finDeContratLigne(fin.dernierJourCourt, fin.preavis)}</p>
@@ -565,7 +567,7 @@ export async function VueAccueilV10({
         {surLeSite && !enConsole ? <PageSurLeSite base={base} /> : null}
         {page === null ? (
           <p className="mt-8 text-[18px]">{TEXTES_ETAT_PAGE_WEB.indisponible}</p>
-        ) : page.eligible ? (
+        ) : page.eligible && !pageEnLigne ? (
           <EtatPageWeb
             etat={page.etat}
             href={lienDocument(contexte, "/ma-page")}
@@ -585,54 +587,98 @@ export async function VueAccueilV10({
           />
         ) : null}
 
-        {/* Fiches éteintes : les deux chiffres que l'accueil actuel porte en vignettes. */}
-        {fichesActives ? null : (
-          <dl className="mt-3.5 grid grid-cols-2 gap-3.5">
-            <div className="sb-bloc" data-fond="vert">
-              <dt className="font-semibold">{T.entreprisesSuivies}</dt>
-              <dd className="text-[length:var(--sb-chiffre)] font-extrabold">
-                {declarations.filter((d) => estEnCours(d.etat)).length}
-              </dd>
+        {/* La mosaïque (maquette B 1) : les entreprises et le challenge, puis « Versés » et « Mes supports ». */}
+        <div className="mt-3.5 grid gap-3.5 min-[1100px]:grid-cols-12">
+          {premierJour ? null : (
+            <div
+              className={`min-w-0 [&>div]:mt-0 [&>div]:h-full [&>div>section]:h-full ${defis.length || challengesMontres ? "min-[1100px]:col-span-8" : "min-[1100px]:col-span-12"}`}
+            >
+              <EntreprisesEnCours
+                aDejaDeclare={declarations.length > 0}
+                entreprises={dernieresEnCours(declarations).map((d) => ({
+                  id: d.id,
+                  nom: d.denomination,
+                  etat: texteEtatAvecResteV10(
+                    d.etat,
+                    d.jusquAu,
+                    d.joursRestants,
+                    jourParis,
+                    d.rendezVousPris,
+                  ),
+                  etape: d.etape,
+                  jours: d.etat === "reservee" && !d.rendezVousPris ? d.joursRestants : null,
+                }))}
+                hrefToutes={lienOnglet(contexte, "/entreprises")}
+              />
             </div>
-            {stats ? (
-              <div className="sb-bloc" data-fond="vert">
-                <dt className="font-semibold">{T.verseDouzeMois}</dt>
-                <dd className="text-[length:var(--sb-chiffre)] font-extrabold">
-                  {stats.verseCentsPeriode === 0 && !stats.reprisesCentsPeriode
-                    ? "—"
-                    : montantSigne(stats.verseCentsPeriode, euros)}
-                  {stats.reprisesCentsPeriode > 0 ? (
-                    <span className="block text-[18px] font-semibold">
-                      {detailReprises(
-                        stats.verseBrutCentsPeriode,
-                        stats.reprisesCentsPeriode,
-                        euros,
-                      )}
-                    </span>
-                  ) : null}
-                </dd>
+          )}
+          {challengesMontres && defis.length === 0 ? (
+            <div
+              className="sb-bloc min-[1100px]:col-span-4"
+              data-fond="sable"
+              data-vos-challenges=""
+            >
+              <h2 className="font-extrabold">{TC.titre}</h2>
+              <p>{TC.aucun}</p>
+            </div>
+          ) : null}
+          {defis.length ? (
+            <div
+              className={`grid min-w-0 content-stretch gap-3.5 ${premierJour ? "min-[1100px]:col-span-12" : "min-[1100px]:col-span-4"}`}
+              {...(challengesMontres
+                ? { "data-vos-challenges": "" }
+                : { "data-prime-du-mois": "" })}
+            >
+              {defis.map((d) => (
+                <ChallengeCourt key={d.vue.id} vue={d.vue} contexte={contexte} c={d.c} />
+              ))}
+              {challengesMontres ? <p>{TC.libre}</p> : null}
+            </div>
+          ) : null}
+          {premierJour ? null : (
+            <>
+              <div className="min-w-0 min-[1100px]:col-span-7">
+                <Verses
+                  montant={
+                    !stats
+                      ? null
+                      : stats.verseCentsPeriode === 0 && !stats.reprisesCentsPeriode
+                        ? "—"
+                        : montantSigne(stats.verseCentsPeriode, euros)
+                  }
+                  detail={
+                    stats && stats.reprisesCentsPeriode > 0
+                      ? detailReprises(
+                          stats.verseBrutCentsPeriode,
+                          stats.reprisesCentsPeriode,
+                          euros,
+                        )
+                      : null
+                  }
+                  suivies={
+                    fichesActives ? null : declarations.filter((d) => estEnCours(d.etat)).length
+                  }
+                  declarees={declarations.length}
+                  protegees={grouperDeclarations(declarations).protegees.length}
+                />
               </div>
-            ) : null}
-          </dl>
-        )}
-
-        {premierJour ? null : (
-          <EntreprisesEnCours
-            aDejaDeclare={declarations.length > 0}
-            entreprises={dernieresEnCours(declarations).map((d) => ({
-              id: d.id,
-              nom: d.denomination,
-              etat: texteEtatAvecResteV10(
-                d.etat,
-                d.jusquAu,
-                d.joursRestants,
-                jourParis,
-                d.rendezVousPris,
-              ),
-            }))}
-            hrefToutes={lienOnglet(contexte, "/entreprises")}
-          />
-        )}
+              <div className="min-w-0 min-[1100px]:col-span-5">
+                <MesSupports
+                  entrees={entreesClients}
+                  fiche={fiche?.cle ?? null}
+                  commander={
+                    aCommander
+                      ? {
+                          href: lienOnglet(contexte, "/supports#bien-imprimer") ?? "",
+                          libelle: ACCUEIL.commander,
+                        }
+                      : null
+                  }
+                />
+              </div>
+            </>
+          )}
+        </div>
         {(demandes?.lien || demandesAppel?.rubrique) && !enConsole ? (
           <p className="mt-2">
             <a href={`${base}/demandes`} className={LIEN_LIGNE}>
@@ -640,21 +686,7 @@ export async function VueAccueilV10({
             </a>
           </p>
         ) : null}
-        {/* Premier jour : la carte de la prime, avec son règlement, reste celle de toujours. */}
-        {challengesMontres ? (
-          <VosChallenges
-            challenges={
-              premierJour
-                ? vosChallenges!.filter((c) => c.genre !== "premiers_pas")
-                : vosChallenges!
-            }
-            contexte={contexte}
-          />
-        ) : (
-          // Déjà en carte « Premiers pas » au premier jour : sa règle n'est pas dite deux fois.
-          <PrimeDuMois vue={horsPremiersPas(encartChallenge, vosChallenges)} contexte={contexte} />
-        )}
-        {/* Un challenge déjà en carte dans « Vos challenges » n'est pas annoncé une seconde fois. */}
+        {/* Un challenge déjà en carte n'est pas annoncé une seconde fois. */}
         <AnnonceEtReglements
           annonce={
             challengesMontres && vosChallenges?.some((c) => c.vue.id === annonceChallenge?.id)
@@ -663,85 +695,27 @@ export async function VueAccueilV10({
           }
           contexte={contexte}
         />
-        {premierJour ? null : <PourMesClientsCarte entrees={entreesClients} />}
         {premierJour ? null : <Raccourcis raccourcis={raccourcis} />}
-        {aCommander ? (
-          <p className="mt-3">
-            <a href={lienOnglet(contexte, "/supports#bien-imprimer")} className={LIEN_LIGNE}>
-              {ACCUEIL.commander} →
-            </a>
-          </p>
+        {page !== null && page.eligible && pageEnLigne ? (
+          <EtatPageWeb
+            etat={page.etat}
+            href={lienDocument(contexte, "/ma-page")}
+            provisoireEnLigne={false}
+          />
         ) : null}
         <Nouveautes items={[]} />
 
-        <section className="mt-3.5">
-          <div className="sb-bloc" data-fond="sable">
-            <h2 className="font-extrabold">{T.questionTitre}</h2>
-            <p>{T.questionLigne}</p>
-            <a href={lienOnglet(contexte, "/aide")} className={`${LIEN_LIGNE} self-start`}>
-              {T.allerAide} →
-            </a>
-          </div>
-        </section>
-
-        {/* Tant que « Mon compte » (DS-12) n'est pas fusionné : le dépôt des attestations et le compte bancaire. */}
-        {vigilance ? (
-          <section
-            id="depot"
-            aria-labelledby="titre-depot"
-            className="mt-8 grid scroll-mt-20 gap-3"
-          >
-            <EnTeteSection id="titre-depot" titre={TEXTES.piecesDemandeesTitre} />
-            <ul className="grid gap-3">
-              {PIECES_VIGILANCE.map((t) => {
-                const p = dossier.pieces.find((x) => x.type === t) ?? null;
-                const piece = p
-                  ? { statut: p.statut, motif: p.motif, nomFichier: p.nomFichier }
-                  : null;
-                const motifLibelle = p?.statut === "a_retransmettre" ? libelleMotif(p.motif) : null;
-                return contexte.mode === "console" ? (
-                  <PieceEtat
-                    key={t}
-                    libelle={LIBELLE_PIECE[t]}
-                    piece={piece}
-                    motifLibelle={motifLibelle}
-                  />
-                ) : (
-                  <DepotPiece
-                    corps18
-                    key={t}
-                    id={contexte.id}
-                    jeton={contexte.jeton}
-                    type={t}
-                    libelle={LIBELLE_PIECE[t]}
-                    aide={AIDE_PIECE[t]}
-                    piece={piece}
-                    motifLibelle={motifLibelle}
-                    avecDate={t === "vigilance"}
-                  />
-                );
-              })}
-            </ul>
+        {premierJour ? (
+          <section className="mt-3.5">
+            <div className="sb-bloc" data-fond="sable">
+              <h2 className="font-extrabold">{T.questionTitre}</h2>
+              <p>{T.questionLigne}</p>
+              <a href={lienOnglet(contexte, "/aide")} className={`${LIEN_LIGNE} self-start`}>
+                {T.allerAide} →
+              </a>
+            </div>
           </section>
         ) : null}
-        <div id="compte" className="mt-8 scroll-mt-20">
-          {sectionCompte ? (
-            contexte.mode === "apporteur" ? (
-              <MonCompteBancaire
-                corps18
-                id={dossier.id}
-                jeton={contexte.jeton}
-                vue={sectionCompte}
-                aConfirmer={TEXTES_COMPTE_V10.compteBancaire.aConfirmer}
-              />
-            ) : (
-              <CompteEtat
-                vue={sectionCompte}
-                aConfirmer={TEXTES_COMPTE_V10.compteBancaire.aConfirmer}
-              />
-            )
-          ) : null}
-        </div>
       </div>
     </EspaceCadre>
   );

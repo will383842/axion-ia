@@ -110,6 +110,8 @@ describe("secours-2fa — logique", () => {
       twoFactorSecret: null,
       role: "super_admin",
     });
+    // Les sessions ouvertes du compte tombent.
+    expect(f.comptes[0]!).toMatchObject({ sessionVersion: { increment: 1 } });
     expect(f.journal).toHaveLength(1);
     expect(f.journal[0]).toMatchObject({ action: ACTION_JOURNAL, targetType: "admin_user" });
     expect(r.lignes.join("\n")).not.toContain("SECRET");

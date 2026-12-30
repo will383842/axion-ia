@@ -9,6 +9,7 @@
  * peut recopier une adresse écrite par le modèle.
  */
 
+import { estAdressePdf, estHoteBloque } from "./adresses-pdf";
 import { encadrerDonnees, extraitBorne, type LectureRatee } from "./commun";
 import { choisirExemples, couper, type EcartFait } from "./resume-collecte";
 import { cleUrl } from "./sortie-structuree";
@@ -59,7 +60,12 @@ export function consignesRelance(e: EtatPremierePasse): string[] {
     if (parCle.get(cleUrl(url))?.texte === undefined) inaccessibles.set(cleUrl(url), url);
   }
   const ouvrable = (p: PageConnue): boolean =>
-    p.texte === undefined && estCopiable(p.url) && !inaccessibles.has(cleUrl(p.url));
+    p.texte === undefined &&
+    estCopiable(p.url) &&
+    !inaccessibles.has(cleUrl(p.url)) &&
+    // Jamais de PDF ni d'hôte bloqué parmi les pages à ouvrir.
+    !estAdressePdf(p.url) &&
+    !estHoteBloque(p.url);
 
   // Un hôte neuf d'abord, une page par hôte, puis le reste : c'est le nombre d'hôtes qui manque.
   const hotesVus = new Set(e.hotesRetenus);

@@ -28,6 +28,7 @@ import { EspaceCadre } from "../EspaceCadre";
 import { TEXTES } from "../textes";
 import { lireVosChallenges } from "../_v10/challenge/lecture";
 import { SectionPresenterUnContact } from "../_v10/challenge/SectionPresenterUnContact";
+import { SousOngletsRubrique } from "../_v10/CadreV10";
 import { VueChallengeV10 } from "../_v10/VueChallengeV10";
 import { VueChallenge } from "../_vues/VueChallenge";
 
@@ -91,6 +92,8 @@ export default async function ChallengePage({
       jeton={jeton}
       prenom={dossier.prenom}
       titre={TITRE}
+      titreDansLaVue={nouveau}
+      sousOngletsParLaVue={nouveau}
     >
       {lienAccord}
       {nouveau ? (
@@ -101,6 +104,12 @@ export default async function ChallengePage({
           challenges={challenges}
           aAccepter={aAccepter}
           suiviEnPanne={challenges === null && challengesPaliersActifs()}
+          sousOnglets={
+            <SousOngletsRubrique
+              actif="challenge"
+              contexte={{ mode: "apporteur", id: dossier.id, jeton, base }}
+            />
+          }
         />
       ) : (
         <>

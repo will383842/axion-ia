@@ -1867,6 +1867,9 @@ model AdminUser {
   twoFactorSecret   String?     @map("two_factor_secret") @db.VarChar(255)
   twoFactorEnabled  Boolean     @default(false) @map("two_factor_enabled")
   twoFactorVerified Boolean     @default(false) @map("two_factor_verified")
+  // Augmentée à chaque changement de mot de passe ou de double authentification :
+  // les jetons qui portent une version plus ancienne ne valent plus.
+  sessionVersion    Int         @default(0) @map("session_version")
   lastLoginAt       DateTime?   @map("last_login_at")
   lastLoginIp       String?     @map("last_login_ip") @db.VarChar(64)
   status            AdminStatus @default(active)
@@ -16944,6 +16947,38 @@ model ApporteurMessageRecu {
   @@index([apporteurId, receivedAt])
   @@index([fromEmailHash])
   @@map("apporteur_messages_recus")
+}
+
+/// Retour d'un apporteur ou sur un apporteur : suggestion, difficulté, retour client (lot 6-E3, éteint).
+/// Le texte est chiffré (`encryptPii`). Historique des gestes : `ActivityLog` (`apporteur.retour.*`).
+/// Sans clé étrangère (fenêtre app/worker, effacement RGPD) ; CHECK sur type, origine, statut, priorité.
+/// rgpd: dossier-client
+model ApporteurRetour {
+  id               String    @id @default(uuid()) @db.Uuid
+  apporteurId      String    @map("apporteur_id") @db.Uuid
+  /// suggestion | difficulte | retour_client (CHECK).
+  type             String    @db.VarChar(20)
+  /// espace | console | email (CHECK).
+  origine          String    @db.VarChar(10)
+  messageRecuId    String?   @unique @map("message_recu_id") @db.Uuid
+  sujet            String    @db.VarChar(120)
+  texteChiffre     String    @map("texte_chiffre") @db.Text
+  /// nouveau | en_cours | attente_apporteur | resolu | clos (CHECK).
+  statut           String    @default("nouveau") @db.VarChar(20)
+  /// normale | haute (CHECK).
+  priorite         String    @default("normale") @db.VarChar(10)
+  assigneA         String?   @map("assigne_a") @db.Uuid
+  /// Seul un résumé sans donnée du client pourrait être montré à l'apporteur (non décidé : rien ne l'affiche).
+  visibleApporteur Boolean   @default(false) @map("visible_apporteur")
+  resumeApporteur  String?   @map("resume_apporteur") @db.VarChar(500)
+  accuseEnvoyeAt   DateTime? @map("accuse_envoye_at") @db.Timestamptz(3)
+  creeAt           DateTime  @default(now()) @map("cree_at") @db.Timestamptz(3)
+  majAt            DateTime  @default(now()) @updatedAt @map("maj_at") @db.Timestamptz(3)
+  closAt           DateTime? @map("clos_at") @db.Timestamptz(3)
+
+  @@index([apporteurId, creeAt(sort: Desc)])
+  @@index([statut, creeAt])
+  @@map("apporteur_retours")
 }
 
 /// Historique des connexions d'un apporteur à son espace (plan 2026-12-04, ACCES-ESPACE-…).
