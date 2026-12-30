@@ -9,7 +9,6 @@ const m = vi.hoisted(() => ({
   notifier: vi.fn(),
   leurre: vi.fn(),
   set: vi.fn(),
-  del: vi.fn(),
   capture: vi.fn(),
   message: vi.fn(),
 }));
@@ -25,7 +24,7 @@ vi.mock("@/lib/pii-crypto", () => ({ encryptPii: (v: string) => `chiffre:${v}` }
 vi.mock("@/server/notifications/apres-reponse", () => ({ notifyApresReponse: m.notifier }));
 vi.mock("@sentry/nextjs", () => ({ captureException: m.capture, captureMessage: m.message }));
 vi.mock("next/headers", () => ({
-  cookies: async () => ({ get: () => undefined, set: m.set, delete: m.del }),
+  cookies: async () => ({ get: () => undefined, set: m.set }),
   headers: async () => new Headers({ "user-agent": "essai" }),
 }));
 vi.mock("next/navigation", () => ({
@@ -36,6 +35,7 @@ vi.mock("next/navigation", () => ({
 
 import {
   CHAMPS_RAPPEL as C,
+  COOKIE_RAPPEL,
   COOKIE_RAPPEL_ENVOYE,
   GENERAL_RAPPEL,
   LEURRE_RAPPEL,
@@ -203,7 +203,9 @@ describe("demanderUnRappel", () => {
 
   it("le cookie de preuve n'est posé qu'au succès", async () => {
     await envoyer(saisie());
-    expect(m.set.mock.calls.map(([nom]) => nom)).toEqual([COOKIE_RAPPEL_ENVOYE]);
+    expect(m.set.mock.calls.map(([nom]) => nom)).toEqual([COOKIE_RAPPEL, COOKIE_RAPPEL_ENVOYE]);
+    // La saisie gardée est vidée et expire aussitôt.
+    expect(m.set).toHaveBeenCalledWith(COOKIE_RAPPEL, "", expect.objectContaining({ maxAge: 0 }));
     m.set.mockClear();
     m.create.mockRejectedValue(new Error("base"));
     await envoyer(saisie());

@@ -270,7 +270,14 @@ export async function demanderUnRappel(fd: FormData): Promise<void> {
   }
 
   const jar = await cookies();
-  jar.delete({ name: COOKIE_RAPPEL, path: "/", secure: true });
+  // La saisie gardée après une erreur expire aussitôt.
+  jar.set(COOKIE_RAPPEL, "", {
+    httpOnly: true,
+    secure: true,
+    sameSite: "strict",
+    path: "/",
+    maxAge: 0,
+  });
   jar.set(COOKIE_RAPPEL_ENVOYE, "1", {
     httpOnly: true,
     secure: true,

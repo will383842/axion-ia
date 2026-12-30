@@ -13,7 +13,6 @@ import {
   rappelActif,
 } from "@/lib/appel/rappel";
 
-import { CorpsRappel2027 } from "../_v2027/Rappel";
 import { demanderUnRappel } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -53,6 +52,7 @@ export default async function PageRappel({ params, searchParams }: Props) {
 
   const { envoye, sansPreuve, reprise } = await lireEtat(searchParams);
   if (sansPreuve) redirect(`/${locale}/appel`);
+  const { CorpsRappel2027 } = await import("../_v2027/Rappel");
   return (
     <CorpsRappel2027
       action={demanderUnRappel}
