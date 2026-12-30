@@ -51,17 +51,22 @@
         "sources": [
           {
             "type": "site",
-            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-            "citation": "ne discute, ne présente, ne chiffre et ne commente"
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-13.ts",
+            "citation": "Sous la seule réserve de l'article 8.3 bis, l'Apporteur ne discute, ne présente, ne chiffre et ne commente"
           },
           {
             "type": "site",
             "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
             "citation": "Il ne participe à"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-13.ts",
+            "citation": "Il peut dire le prix hors taxes que la Société affiche sur son site le jour où il en parle"
           }
         ],
         "paragraphes": [
-          "Non. Le prix, le contenu et les entretiens de vente reviennent à Axion-IA.com.",
+          "Non. Devis, contenu et entretiens de vente reviennent à Axion-IA.com.",
           "Votre atout : écouter un responsable décrire sa journée. Vous notez, vous demandez son accord, vous transmettez."
         ],
         "dessin": "conversation"
@@ -134,8 +139,8 @@
           },
           {
             "type": "site",
-            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-            "citation": "ne discute, ne présente, ne chiffre et ne commente"
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-13.ts",
+            "citation": "Sous la seule réserve de l'article 8.3 bis, l'Apporteur ne discute, ne présente, ne chiffre et ne commente"
           },
           {
             "type": "site",
@@ -329,8 +334,8 @@
         },
         {
           "type": "site",
-          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "**8.3** L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
+          "fichier": "src/features/apporteurs-reseau/contrat-v2-13.ts",
+          "citation": "Sous la seule réserve de l'article 8.3 bis, l'Apporteur ne discute, ne présente, ne chiffre et ne commente"
         }
       ]
     },
@@ -413,8 +418,8 @@
         },
         {
           "type": "site",
-          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "**8.3** L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
+          "fichier": "src/features/apporteurs-reseau/contrat-v2-13.ts",
+          "citation": "Sous la seule réserve de l'article 8.3 bis, l'Apporteur ne discute, ne présente, ne chiffre et ne commente"
         }
       ]
     }

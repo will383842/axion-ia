@@ -153,13 +153,18 @@
           },
           {
             "type": "site",
-            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-            "citation": "ne discute, ne présente, ne chiffre et ne commente"
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-13.ts",
+            "citation": "Sous la seule réserve de l'article 8.3 bis, l'Apporteur ne discute, ne présente, ne chiffre et ne commente"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-13.ts",
+            "citation": "Il peut dire le prix hors taxes que la Société affiche sur son site le jour où il en parle"
           }
         ],
         "paragraphes": [
           "Laissez le bilan de côté. Dites qu'une journée dans ses locaux permet de regarder le travail puis de former les équipes.",
-          "Prix et financement : le dirigeant les demande à Axion-IA.com, qui répond à votre place."
+          "Financement et conditions : le dirigeant les demande à Axion-IA.com. Le prix affiché, hors taxes, vous pouvez le lui donner."
         ]
       }
     },
@@ -317,8 +322,8 @@
         },
         {
           "type": "site",
-          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "**8.3** L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
+          "fichier": "src/features/apporteurs-reseau/contrat-v2-13.ts",
+          "citation": "Sous la seule réserve de l'article 8.3 bis, l'Apporteur ne discute, ne présente, ne chiffre et ne commente"
         }
       ]
     },

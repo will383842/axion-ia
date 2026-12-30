@@ -204,7 +204,7 @@
     "ambiance": {
       "intertitre": "Une publication vous fait hésiter ?",
       "accent": "publication",
-      "parler": "Un doute sur votre brouillon ? Si vous le souhaitez, nous relisons avec vous ce que vous dites de la marque, sans prix annoncé.",
+      "parler": "Un doute sur votre brouillon ? Si vous le souhaitez, nous relisons avec vous ce que vous dites de la marque et le prix public, si vous le citez.",
       "avancer": "Vous racontez votre rôle d'apporteur indépendant sur votre fil ; un artisan commente, puis nous lui expliquons La Journée IA.",
       "simples": "Publiez si vous en avez envie, taisez-vous sinon. Une discussion au comptoir fait aussi très bien l'affaire."
     },
@@ -216,7 +216,7 @@
       "connaissances": "La caviste qui aime toutes vos photos de randonnée : passez à sa boutique, demandez des nouvelles et laissez un flyer à côté du tire-bouchon."
     },
     "appel": {
-      "texte": "Prenez rendez-vous avec votre projet de texte : si vous le souhaitez, nous le relisons avec vous : votre statut d'apporteur indépendant y figure, sans prix, remise, délai ni résultat annoncés."
+      "texte": "Prenez rendez-vous avec votre projet de texte : si vous le souhaitez, nous vérifions ensemble votre statut d'indépendant, le prix cité hors taxes et l'absence de toute remise ou promesse."
     }
   },
   "pourquoi-un-montant-fixe-et-public": {

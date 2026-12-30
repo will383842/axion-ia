@@ -5,7 +5,7 @@
   "h1": "Peut-on parler de l'offre sur les réseaux sociaux ?",
   "h1Accent": "réseaux sociaux",
   "accroche": "Un message sincère, et la bonne personne vous écrit.",
-  "reponse": "Oui, librement et sans demander d'accord avant, en vous présentant comme apporteur d'affaires indépendant. Pour le prix, renvoyez vers la page de l'offre, et n'annoncez ni remise, ni délai, ni résultat.",
+  "reponse": "Oui, librement et sans demander d'accord avant, en vous présentant comme apporteur d'affaires indépendant. Le prix public du site peut se dire, hors taxes, sans le discuter ; remise, délai et résultat ne s'annoncent pas.",
   "chapo": "Un profil professionnel est souvent l'endroit où un dirigeant de votre entourage vous lit. Voici ce qui se publie avec assurance.",
   "fil": "Publier sur les réseaux",
   "illustration": {
@@ -51,8 +51,8 @@
         "sources": [
           {
             "type": "site",
-            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-            "citation": "Il n'y annonce aucun prix, remise, délai, résultat ou financement"
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-13.ts",
+            "citation": "Il n'y annonce aucun prix, remise, délai, résultat ou financement (article 8.3), à la seule exception du prix public et de la règle de remboursement"
           },
           {
             "type": "site",
@@ -162,8 +162,8 @@
           },
           {
             "type": "site",
-            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-            "citation": "Il n'y annonce aucun prix, remise, délai, résultat ou financement"
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-13.ts",
+            "citation": "Il n'y annonce aucun prix, remise, délai, résultat ou financement (article 8.3), à la seule exception du prix public et de la règle de remboursement"
           }
         ],
         "cartes": [
@@ -197,8 +197,8 @@
           },
           {
             "type": "site",
-            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-            "citation": "Il n'y annonce aucun prix, remise, délai, résultat ou financement"
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-13.ts",
+            "citation": "Il n'y annonce aucun prix, remise, délai, résultat ou financement (article 8.3), à la seule exception du prix public et de la règle de remboursement"
           },
           {
             "type": "site",
@@ -272,7 +272,7 @@
   "questions": [
     {
       "question": "Peut-on faire la promotion de La Journée IA sur LinkedIn quand on est apporteur ?",
-      "reponse": "Oui, sans accord préalable, à condition de vous présenter comme apporteur d'affaires indépendant et de n'annoncer ni prix, ni remise, ni délai, ni résultat.",
+      "reponse": "Oui, sans accord préalable, en vous présentant comme apporteur d'affaires indépendant. Le prix public hors taxes peut y figurer tel que le site l'affiche ; remise, délai et résultat n'y ont pas leur place.",
       "sources": [
         {
           "type": "site",
@@ -283,6 +283,11 @@
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
           "citation": "l'Apporteur se présente comme apporteur d'affaires indépendant, jamais comme salarié ou représentant de la Société"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2-13.ts",
+          "citation": "Il peut dire le prix hors taxes que la Société affiche sur son site le jour où il en parle"
         }
       ]
     },
@@ -347,8 +352,8 @@
       "sources": [
         {
           "type": "site",
-          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "Il n'y annonce aucun prix, remise, délai, résultat ou financement"
+          "fichier": "src/features/apporteurs-reseau/contrat-v2-13.ts",
+          "citation": "Il n'y annonce aucun prix, remise, délai, résultat ou financement (article 8.3), à la seule exception du prix public et de la règle de remboursement"
         }
       ]
     }
@@ -379,7 +384,7 @@
   "appel": {
     "intertitre": "Un texte à relire avant de vous lancer ?",
     "accent": "relire",
-    "texte": "Prenez rendez-vous avec votre projet de texte : si vous le souhaitez, nous le relisons avec vous : votre statut d'apporteur indépendant y figure, sans prix, remise, délai ni résultat annoncés."
+    "texte": "Prenez rendez-vous avec votre projet de texte : si vous le souhaitez, nous vérifions ensemble votre statut d'indépendant, le prix cité hors taxes et l'absence de toute remise ou promesse."
   },
   "droit": [
     {
@@ -399,7 +404,7 @@
   "ambiance": {
     "intertitre": "Une publication vous fait hésiter ?",
     "accent": "publication",
-    "parler": "Un doute sur votre brouillon ? Si vous le souhaitez, nous relisons avec vous ce que vous dites de la marque, sans prix annoncé.",
+    "parler": "Un doute sur votre brouillon ? Si vous le souhaitez, nous relisons avec vous ce que vous dites de la marque et le prix public, si vous le citez.",
     "avancer": "Vous racontez votre rôle d'apporteur indépendant sur votre fil ; un artisan commente, puis nous lui expliquons La Journée IA.",
     "simples": "Publiez si vous en avez envie, taisez-vous sinon. Une discussion au comptoir fait aussi très bien l'affaire."
   }

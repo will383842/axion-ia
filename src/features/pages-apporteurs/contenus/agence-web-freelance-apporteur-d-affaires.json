@@ -319,7 +319,7 @@
     },
     {
       "question": "Puis-je habiller la plaquette aux couleurs de mon agence web ?",
-      "reponse": "Non, les documents de présentation se transmettent tels quels. Vous pouvez les joindre à votre propre message, avec vos mots, sans parler de prix ni de résultats.",
+      "reponse": "Non, les documents de présentation se transmettent tels quels. Vous pouvez les joindre à votre propre message, avec vos mots : le prix public hors taxes du site peut s'y lire, jamais un résultat promis.",
       "sources": [
         {
           "type": "site",
@@ -328,8 +328,13 @@
         },
         {
           "type": "site",
-          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "**8.3** L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
+          "fichier": "src/features/apporteurs-reseau/contrat-v2-13.ts",
+          "citation": "Sous la seule réserve de l'article 8.3 bis, l'Apporteur ne discute, ne présente, ne chiffre et ne commente"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2-13.ts",
+          "citation": "Il peut dire le prix hors taxes que la Société affiche sur son site le jour où il en parle"
         }
       ]
     },

@@ -129,13 +129,18 @@
           },
           {
             "type": "site",
-            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-            "citation": "ne discute, ne présente, ne chiffre et ne commente"
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-13.ts",
+            "citation": "Sous la seule réserve de l'article 8.3 bis, l'Apporteur ne discute, ne présente, ne chiffre et ne commente"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-13.ts",
+            "citation": "Il peut dire le prix hors taxes que la Société affiche sur son site le jour où il en parle"
           }
         ],
         "paragraphes": [
-          "Axion-IA.com. Contrairement à une grille de tarifs d'énergie, vous ne comparez rien, ne chiffrez rien et n'annoncez aucune remise.",
-          "Contentez-vous de dire qu'il existe une journée dans l'entreprise, avec un regard sur le travail et une formation des équipes."
+          "Axion-IA.com le discute. Contrairement à une grille de tarifs d'énergie, vous ne comparez rien et n'annoncez aucune remise ; vous pouvez tout au plus donner le prix affiché, hors taxes.",
+          "Pour l'offre, dites qu'il existe une journée dans l'entreprise, avec un regard sur le travail et une formation des équipes."
         ]
       }
     },
@@ -371,8 +376,8 @@
       "sources": [
         {
           "type": "site",
-          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "ne discute, ne présente, ne chiffre et ne commente"
+          "fichier": "src/features/apporteurs-reseau/contrat-v2-13.ts",
+          "citation": "Sous la seule réserve de l'article 8.3 bis, l'Apporteur ne discute, ne présente, ne chiffre et ne commente"
         }
       ]
     }

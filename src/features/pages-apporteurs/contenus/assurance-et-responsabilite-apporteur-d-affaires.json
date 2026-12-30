@@ -295,17 +295,22 @@
     },
     {
       "question": "Comment limiter son risque quand on recommande une entreprise ?",
-      "reponse": "En restant sur la présentation : ni prix, ni délai, ni résultat, ni financement annoncés. Renvoyez toute question de ce type à Axion-IA.com.",
+      "reponse": "En restant sur la présentation : aucun délai, résultat ou financement annoncé. Un prix ? Seulement celui que le site affiche, hors taxes, sans le discuter. Le reste revient à Axion-IA.com.",
       "sources": [
         {
           "type": "site",
-          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "**8.3** L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
+          "fichier": "src/features/apporteurs-reseau/contrat-v2-13.ts",
+          "citation": "Sous la seule réserve de l'article 8.3 bis, l'Apporteur ne discute, ne présente, ne chiffre et ne commente"
         },
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
           "citation": "promesse sur les prix, les délais, les résult"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2-13.ts",
+          "citation": "Il peut dire le prix hors taxes que la Société affiche sur son site le jour où il en parle"
         }
       ]
     },

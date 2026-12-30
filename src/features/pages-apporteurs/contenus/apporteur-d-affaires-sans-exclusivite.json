@@ -185,11 +185,16 @@
             "type": "site",
             "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
             "citation": "Chaque partie peut résilier le contrat à tout moment, sans avoir à motiver sa décision"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-13.ts",
+            "citation": "Il peut dire le prix hors taxes que la Société affiche sur son site le jour où il en parle"
           }
         ],
         "points": [
           "Vous vous présentez comme apporteur indépendant, jamais comme représentant de la société.",
-          "Vous laissez à Axion-IA.com les prix, les conditions et les résultats.",
+          "Vous laissez à Axion-IA.com la fixation des prix, les conditions et les résultats.",
           "Vous évitez les envois en masse : chaque contact est personnel.",
           "Aucune quantité à apporter, et chacun peut arrêter avec 30 jours de préavis."
         ]

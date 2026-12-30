@@ -73,6 +73,11 @@
             "type": "site",
             "fichier": "src/app/[locale]/devenir-commercial-ia/_v2027/contenu-2027.ts",
             "citation": "Axion-IA.com prend le relais après votre présentation"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-13.ts",
+            "citation": "Il peut dire le prix hors taxes que la Société affiche sur son site le jour où il en parle"
           }
         ],
         "colonnes": [
@@ -89,7 +94,7 @@
             "titre": "Notre part",
             "points": [
               "Expliquer La Journée IA",
-              "Annoncer le prix et les conditions",
+              "Fixer et négocier le prix et les conditions",
               "Établir le devis et la facture",
               "Animer la journée chez le client"
             ]

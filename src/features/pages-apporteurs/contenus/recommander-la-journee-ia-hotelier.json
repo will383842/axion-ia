@@ -272,13 +272,18 @@
             "type": "site",
             "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
             "citation": "promesse sur les prix, les délais, les résultats"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-13.ts",
+            "citation": "Il peut dire le prix hors taxes que la Société affiche sur son site le jour où il en parle"
           }
         ],
         "points": [
           "Parlez d'organisation et laissez Axion-IA.com évoquer les effets possibles sur le remplissage.",
           "Présentez la journée comme un appui à l'équipe de la réception.",
           "Restez neutre sur son logiciel de réservation.",
-          "Laissez Axion-IA.com donner les tarifs et les conditions."
+          "Laissez Axion-IA.com discuter du tarif et des conditions."
         ]
       }
     },

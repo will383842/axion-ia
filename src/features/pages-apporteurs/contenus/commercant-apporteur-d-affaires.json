@@ -114,8 +114,8 @@
           },
           {
             "type": "site",
-            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-            "citation": "ne discute, ne présente, ne chiffre et ne commente"
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-13.ts",
+            "citation": "Sous la seule réserve de l'article 8.3 bis, l'Apporteur ne discute, ne présente, ne chiffre et ne commente"
           }
         ],
         "etapes": [
@@ -281,12 +281,17 @@
     },
     {
       "question": "Mon client me demande le prix, que lui dire ?",
-      "reponse": "Que La Journée IA a un prix public, affiché sur Axion-IA.com. Pour le reste, l'équipe lui répond : vous n'avez aucun devis à commenter.",
+      "reponse": "Le prix public affiché sur Axion-IA.com, si vous le souhaitez, en ajoutant qu'il est hors taxes. Pour le reste, l'équipe lui répond : vous n'avez aucun devis à commenter.",
       "sources": [
         {
           "type": "site",
-          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "ne discute, ne présente, ne chiffre et ne commente"
+          "fichier": "src/features/apporteurs-reseau/contrat-v2-13.ts",
+          "citation": "Sous la seule réserve de l'article 8.3 bis, l'Apporteur ne discute, ne présente, ne chiffre et ne commente"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2-13.ts",
+          "citation": "Il peut dire le prix hors taxes que la Société affiche sur son site le jour où il en parle"
         }
       ]
     },

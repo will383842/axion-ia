@@ -211,13 +211,18 @@
           },
           {
             "type": "site",
-            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-            "citation": "ne discute, ne présente, ne chiffre et ne commente"
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-13.ts",
+            "citation": "Sous la seule réserve de l'article 8.3 bis, l'Apporteur ne discute, ne présente, ne chiffre et ne commente"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-13.ts",
+            "citation": "Il peut dire le prix hors taxes que la Société affiche sur son site le jour où il en parle"
           }
         ],
         "paragraphes": [
           "Une phrase suffit : une journée dans les locaux, avec un audit le matin et une formation des équipes l'après-midi.",
-          "Vous n'avez pas de mandat sur cette offre. Toute question sur le prix ou le contenu revient à Axion-IA.com."
+          "Vous n'avez pas de mandat sur cette offre. Le prix du site peut se dire, hors taxes ; toute discussion sur ce prix ou sur le contenu revient à Axion-IA.com."
         ]
       },
       "accent": "vendre"
