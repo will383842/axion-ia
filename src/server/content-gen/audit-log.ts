@@ -19,7 +19,8 @@
  *     certification)
  */
 
-"use server";
+// Ni Server Action (l'acteur est fourni par l'appelant, déjà contrôlé), ni
+// `server-only` : le worker importe ce module hors de Next.
 
 import { headers } from "next/headers";
 import { prisma } from "@/lib/prisma";

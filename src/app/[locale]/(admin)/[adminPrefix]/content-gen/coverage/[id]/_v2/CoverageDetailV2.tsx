@@ -153,6 +153,8 @@ function Repartition({
 
 /** Clé d'audience « TAILLE:ORGANISATION » → « PME · Association ». */
 function libelleAudience(cle: string): string {
+  // « default » : aucune audience choisie dans l'assistant.
+  if (cle === "default") return "Audience par défaut";
   const [taille = cle, org] = cle.split(":");
   const t = WIZARD_COMPANY_SIZES.find((x) => x.value === taille)?.labelFr ?? taille;
   const o = WIZARD_ORG_TYPES.find((x) => x.value === org)?.labelFr;
@@ -278,6 +280,8 @@ export function CoverageDetailV2({
     <AdminPageShell>
       <AdminPageHeader
         title={campaign.name}
+        // Jusqu'à sept boutons : ils vont à la ligne au lieu d'élargir la page.
+        titreSurPlusieursLignes
         description={`${perimetre} · cible ${campaign.totalTargetCount} · statut ${STATUS_LABELS_FR[campaign.status] ?? campaign.status} · créée ${formatDateFrShort(campaign.createdAt)}`}
         actions={
           <div className="flex flex-wrap gap-[var(--space-admin-3)]">

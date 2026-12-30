@@ -42,11 +42,10 @@ export function VuePhotosRecentesV10({
       jeton={jeton}
       prenom={dossier.prenom}
       titre={T.titre}
+      sousTitre={T.intro}
+      bandeau={{}}
     >
       <div className="mt-5 grid max-w-[640px] gap-4">
-        <Bloc fond="encre">
-          <p>{T.intro}</p>
-        </Bloc>
         {photos.length === 0 ? (
           <Bloc fond="sable">
             <p role="status" data-etat="vide">

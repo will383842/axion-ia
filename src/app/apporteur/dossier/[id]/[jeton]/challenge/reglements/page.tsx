@@ -59,6 +59,7 @@ export default async function ReglementsPassesPage({ params }: PageProps) {
       jeton={jeton}
       prenom={dossier.prenom}
       titre="Règlements des challenges passés"
+      bandeau={{}}
     >
       <CorpsB v10={espaceV10Pour(dossier.id)}>
         {lignes.length === 0 ? (
