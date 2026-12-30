@@ -282,6 +282,10 @@
     "connaissances": "Dans un réseau de décideurs, un imprimeur que vous n'accompagnez pas évoque ses devis. Prenez un verre ensemble et remettez-lui un flyer.",
     "visites": "Dans les réseaux de dirigeants, vous rencontrez des entreprises que vous n'accompagnez pas. Allez les voir et laissez un flyer, en toute transparence."
   },
+  "flyersMetier": {
+    "choix": ["audit"],
+    "accroche": "Finance ou ressources humaines : ce flyer montre qu'un audit peut porter sur un seul service ou sur plusieurs."
+  },
   "questionsIntertitre": "Que se demande un cadre à temps partagé ?",
   "questions": [
     {

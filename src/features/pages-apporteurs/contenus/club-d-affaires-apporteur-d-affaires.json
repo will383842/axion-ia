@@ -255,6 +255,10 @@
     "connaissances": "Pendant que le café coule, le gérant de la serrurerie évoque ses plannings. Si votre règlement le permet, sortez un flyer et prolongez après la séance.",
     "visites": "Entre deux réunions, rendez visite aux membres dans leurs locaux. Voir leur activité vous aide à choisir le bon flyer."
   },
+  "flyersMetier": {
+    "choix": ["dirigeants"],
+    "accroche": "Entre membres du club, ce flyer convient à un dirigeant qui veut un échange en tête-à-tête, loin de la table commune."
+  },
   "questionsIntertitre": "Que se demande-t-on entre membres du club ?",
   "questions": [
     {
