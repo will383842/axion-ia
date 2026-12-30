@@ -205,6 +205,21 @@ dbBound("Contact : la même demande envoyée deux fois", () => {
     expect(h.emails).toEqual([]);
   });
 
+  it("second onglet pendant le contrôle du premier : il attend, et dit la pièce reçue", async () => {
+    const a = await (await serveur())(demande(PIECES));
+    if (!a.ok || !a.envoiPieces) throw new Error("aucune pièce ouverte");
+    const { finaliserPiecesJointes } = await import("@/server/contact/pieces-jointes");
+    const prisma = await db();
+    const where = { submissionId: a.submissionId };
+    await prisma.submissionAttachment.updateMany({ where, data: { statut: "controle" } });
+    const second = finaliserPiecesJointes(a.submissionId, a.envoiPieces.jeton);
+    await new Promise((suite) => setTimeout(suite, 200));
+    await prisma.submissionAttachment.updateMany({ where, data: { statut: "recue" } });
+    const bilan = await second;
+    expect(bilan.controlees).toBe(false);
+    expect(bilan.pieces.map((p) => p.statut)).toEqual(["recue", "recue"]);
+  });
+
   it("pièces déjà reçues : le second envoi ne signe rien et n'envoie pas d'accusé sans leur nombre", async () => {
     const envoyer = await serveur();
     const a = await envoyer(demande(PIECES));

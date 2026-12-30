@@ -795,6 +795,7 @@ async function enregistrerEtPrevenir(recue: DemandeRecue): Promise<UnifiedContac
             ...(rappelLe ? { rappelLe } : {}),
           };
         }
+        const lien = { entityType: ENTITE_MESSAGE, entityId: submission.id };
         await enqueueEmail(
           equipe ? "contact-confirmed" : emailTemplateFor(data.type),
           data.email,
@@ -813,11 +814,7 @@ async function enregistrerEtPrevenir(recue: DemandeRecue): Promise<UnifiedContac
           // 🔑 L'entité liée (2026-09-18) : la fiche du message dit alors EXACTEMENT
           // si l'accusé est parti — cf. `admin-submissions/accuse-reception.ts`.
           // `jobId` : le même que l'accusé différé, un seul accusé par demande.
-          {
-            entityType: ENTITE_MESSAGE,
-            entityId: submission.id,
-            jobId: `accuse-contact-${submission.id}`,
-          },
+          { ...lien, jobId: `accuse-contact-${submission.id}` },
         );
       }
     } catch (mailErr) {

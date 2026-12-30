@@ -99,6 +99,9 @@ export const DELAI_ABANDON_MS = 60 * 60 * 1000;
 export const DELAI_NETTOYAGE_TEMPORAIRES_MS = 24 * 60 * 60 * 1000;
 /** Délai de l'antivirus par fichier. Au-delà, la pièce passe en quarantaine. */
 const DELAI_ANTIVIRUS_MS = 20_000;
+/** Second onglet : attente au plus du contrôle lancé par le premier (antivirus compris). */
+const ATTENTE_CONTROLE_MS = 25_000;
+const PAS_ATTENTE_CONTROLE_MS = 500;
 
 export type Antivirus = (
   flux: AsyncIterable<Uint8Array>,
@@ -597,10 +600,24 @@ export async function finaliserPiecesJointes(
     });
     await Promise.all(lignes.map((l) => controlerEtRanger(l, antivirus)));
   }
-  const toutes = await prisma.submissionAttachment.findMany({
-    where: { submissionId, jetonHash },
-    select: { id: true, nomFichier: true, statut: true, motifRefus: true },
-  });
+  const lire = () =>
+    prisma.submissionAttachment.findMany({
+      where: { submissionId, jetonHash },
+      select: { id: true, nomFichier: true, statut: true, motifRefus: true },
+    });
+  let toutes = await lire();
+  // Un autre onglet fait contrôler les mêmes pièces : on attend son verdict, sinon celui-ci
+  // afficherait « pièce non reçue » pour un fichier bien arrivé.
+  for (
+    let attendu = 0;
+    pris.count === 0 &&
+    attendu < ATTENTE_CONTROLE_MS &&
+    toutes.some((l) => l.statut === "controle");
+    attendu += PAS_ATTENTE_CONTROLE_MS
+  ) {
+    await new Promise((suite) => setTimeout(suite, PAS_ATTENTE_CONTROLE_MS));
+    toutes = await lire();
+  }
   return { pieces: toutes.map(issueDeLigne), controlees: pris.count > 0 };
 }
 
