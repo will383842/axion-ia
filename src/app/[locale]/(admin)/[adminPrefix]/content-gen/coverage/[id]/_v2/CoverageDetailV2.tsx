@@ -574,6 +574,9 @@ export function CoverageDetailV2({
           <li>
             Estimé :{" "}
             {campaign.estimatedCostUsd ? montantUsd(Number(campaign.estimatedCostUsd)) : "—"}
+            {campaign.estimatedCostUsd && campaign.durationMode === "unlimited"
+              ? " pour 30 jours (campagne sans limite)"
+              : ""}
           </li>
           <li>
             Durée est. :{" "}

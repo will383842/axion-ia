@@ -65,7 +65,7 @@ export const SUCE_SUR_ERDRE_COPY: VilleCopy = {
     },
     {
       q: "L'audit sur place est-il adapté aux petites structures ?",
-      a: "Oui, l'audit sur place {{price:audit-flash|flat}} est conçu pour les TPE, indépendants et professions libérales. En 4 heures, nous identifions 3 à 5 cas IA concrets pour votre activité avec ROI chiffré et plan d'action priorisé.",
+      a: "Oui, l'audit sur place {{price:audit-flash|flat}} est conçu pour les TPE, indépendants et professions libérales. En 4 heures, nous partons d'une vision complète de votre métier à Sucé-sur-Erdre pour retenir les cas IA concrets aux gains les plus prometteurs, avec ROI chiffré et plan d'action priorisé.",
     },
   ],
 };

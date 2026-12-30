@@ -57,12 +57,12 @@ export default function Metier({ ctx, entree }: ProprietesGabarit) {
     </SectionB2>
   ));
   const fait = page.faitMetier ? (
-    <aside className="aa-fait">
+    <div className="aa-fait">
       <div className="p27-in">
         <Picto nom="carnet" />
         <p>{page.faitMetier.texte}</p>
       </div>
-    </aside>
+    </div>
   ) : null;
   return (
     <>

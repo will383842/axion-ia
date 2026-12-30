@@ -5,7 +5,7 @@
 
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
-import { apporteursAvecCopieDe } from "@/lib/rgpd-erase";
+import { apporteursAvecCopieDe, copiesAuNumero } from "@/lib/rgpd-erase";
 
 import { peutEtreLaMeme } from "./meme-personne";
 
@@ -24,6 +24,8 @@ export interface FicheTrouvee {
   readonly prenom: string | null;
   readonly nom: string;
   readonly entreprise: string;
+  /** Seule sa copie déjà transmise porte ce numéro : la cocher vide la copie, jamais la fiche. */
+  readonly copieSeule?: true;
 }
 
 function lisible(v: string | null): string | null {
@@ -51,18 +53,36 @@ export async function fichesDuNumero({ phoneHash, nom }: EmpreintesPersonne): Pr
   });
   const voulu = { prenom: null, nom: nom?.trim() || null };
   const proches = voulu.nom ? lues.filter((f) => peutEtreLaMeme(voulu, f)) : [];
+  // La fiche a pu changer de numéro depuis l'envoi : sa copie porte encore l'ancien.
+  const copies = voulu.nom ? await copiesAuNumero({ phoneHash, nom: voulu.nom }) : [];
+  const idsAilleurs = copies.flatMap((c) =>
+    c.interlocuteurId && !proches.some((f) => f.id === c.interlocuteurId)
+      ? [c.interlocuteurId]
+      : [],
+  );
+  const ailleurs = idsAilleurs.length
+    ? await prisma.apporteurListeInterlocuteur.findMany({
+        where: { id: { in: idsAilleurs }, effaceLe: null },
+        orderBy: { creeLe: "asc" },
+        select: { id: true, apporteurId: true, listeId: true, prenom: true, nom: true },
+      })
+    : [];
   const entreprises = await prisma.apporteurListe.findMany({
-    where: { id: { in: proches.map((f) => f.listeId) } },
+    where: { id: { in: [...proches, ...ailleurs].map((f) => f.listeId) } },
     select: { id: true, denomination: true },
   });
+  const montree = (f: (typeof lues)[number]): FicheTrouvee => ({
+    id: f.id,
+    apporteurId: f.apporteurId,
+    prenom: lisible(f.prenom),
+    nom: lisible(f.nom) ?? "",
+    entreprise: entreprises.find((e) => e.id === f.listeId)?.denomination ?? "",
+  });
   return {
-    fiches: proches.map((f) => ({
-      id: f.id,
-      apporteurId: f.apporteurId,
-      prenom: lisible(f.prenom),
-      nom: lisible(f.nom) ?? "",
-      entreprise: entreprises.find((e) => e.id === f.listeId)?.denomination ?? "",
-    })),
+    fiches: [
+      ...proches.map(montree),
+      ...ailleurs.map((f) => ({ ...montree(f), copieSeule: true as const })),
+    ],
     autresNoms: lues.length - proches.length,
   };
 }

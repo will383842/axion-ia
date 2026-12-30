@@ -270,7 +270,11 @@ export async function ReviewQueueListV2({
                       </SubmitButton>
                     </FormulaireAvecRefus>
                   )}{" "}
-                  <FormulaireAvecRefus action={reject} className="inline">
+                  <FormulaireAvecRefus
+                    action={reject}
+                    className="inline"
+                    confirmation="Rejeter cet article ? Il ne sera pas publié."
+                  >
                     <input type="hidden" name="id" value={r.id} />
                     <input type="hidden" name="notes" value="Rejet rapide via liste" />
                     <SubmitButton

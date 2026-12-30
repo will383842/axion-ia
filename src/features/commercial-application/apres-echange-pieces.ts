@@ -32,6 +32,7 @@ import {
 import { rendreFichesRejoindrePdf } from "@/features/apporteurs-reseau/fiches-rejoindre-pdf";
 import { NOM_FICHIER_REJOINDRE } from "@/features/apporteurs-reseau/fiches-rejoindre-textes";
 import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-espace";
+import { challengesPaliersActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-paliers";
 import { jourParis } from "@/features/apporteurs-reseau/autofacture-donnees";
 import {
   TAILLE_MAX_PIECES_OCTETS,
@@ -111,7 +112,8 @@ export async function piecesApresEchange(opts: {
 
   // 1. L'affiche du challenge du mois — seulement si l'espace l'affiche et si ses textes passent.
   try {
-    if (challengesEspaceActifs()) {
+    // Niveaux allumés : l'affiche s'adresse à un apporteur sous contrat, un candidat ne la reçoit pas.
+    if (challengesEspaceActifs() && !challengesPaliersActifs()) {
       const vue = await lireEncartChallenge(jourParis(maintenant));
       if (vue && !vue.suspendu) {
         const modele = modeleAffiche(vue);

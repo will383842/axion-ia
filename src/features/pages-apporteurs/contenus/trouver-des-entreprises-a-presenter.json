@@ -1,13 +1,13 @@
 {
   "slug": "trouver-des-entreprises-a-presenter",
-  "titre": "Apporteur d'affaires : trouver des entreprises",
-  "description": "Une méthode papier et crayon en cinq étapes : faire sa liste de dirigeants connus, la vérifier, la noter et choisir l'ordre des contacts.",
+  "titre": "Apporteur d'affaires : où trouver des entreprises ?",
+  "description": "Où un apporteur d'affaires trouve-t-il des entreprises à présenter ? Une méthode en cinq étapes et un modèle de liste à recopier, à partir de vos relations.",
   "h1": "Comment trouver des entreprises à présenter ?",
   "h1Accent": "entreprises",
   "accroche": "Ouvrez votre téléphone : vos premières entreprises y sont déjà.",
-  "reponse": "Commencez par vos relations personnelles : anciens collègues, voisins d'activité ou, si vous êtes indépendant, vos clients et fournisseurs. Salarié, écartez les contacts de votre employeur et préférez une liste courte à un fichier acheté.",
-  "fil": "Trouver des entreprises",
-  "misAJour": "2026-12-29",
+  "reponse": "Un apporteur d'affaires trouve ses premières entreprises parmi ses relations : anciens collègues, voisins d'activité, clients ou fournisseurs s'il est indépendant. Salarié, écartez les contacts de votre employeur ; une liste courte suffit à Axion-IA.com.",
+  "fil": "Trouver des entreprises à présenter",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "trajet",
     "mots": ["Votre liste", "Un nom après l'autre"],
@@ -158,6 +158,47 @@
       }
     },
     {
+      "id": "modele",
+      "intertitre": "À quoi ressemble une liste bien remplie ?",
+      "accent": "bien remplie",
+      "fond": "peche",
+      "chapo": "Exemple type, avec des personnes imaginées : recopiez les colonnes et remplacez les lignes.",
+      "bloc": {
+        "type": "tableau",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.7"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "entetes": ["Qui", "D'où vous vous connaissez", "Ce qui l'agace", "Prochaine rencontre"],
+        "lignes": [
+          [
+            "Responsable administratif d'une coopérative",
+            "Ancien voisin de bureau",
+            "Les bons de livraison ressaisis",
+            "Repas des anciens, au printemps"
+          ],
+          [
+            "Directrice d'une société d'autocars",
+            "Sorties organisées ensemble",
+            "Les devis de groupe à refaire",
+            "Son prochain passage en ville"
+          ],
+          [
+            "Trésorier d'un club de sport",
+            "Le bord du terrain",
+            "Les adhésions à relancer",
+            "Match de samedi"
+          ]
+        ]
+      }
+    },
+    {
       "id": "ordre",
       "intertitre": "Dans quel ordre les contacter ?",
       "accent": "ordre",
@@ -301,7 +342,7 @@
   "questions": [
     {
       "question": "Puis-je acheter un fichier de dirigeants ?",
-      "reponse": "Ce n'est pas nécessaire. Seules comptent les entreprises dont vous avez rencontré ou joint un représentant : une courte liste de vos relations suffit.",
+      "reponse": "Un fichier acheté ne sert à rien ici : un apporteur d'affaires ne déclare à Axion-IA.com que des entreprises dont il a rencontré ou joint un représentant. Une courte liste de relations suffit.",
       "sources": [
         {
           "type": "plan12A",
@@ -315,8 +356,8 @@
       ]
     },
     {
-      "question": "Combien de noms faut-il réunir ?",
-      "reponse": "Aucun nombre n'est demandé. Quelques dirigeants que vous connaissez bien, avec leur corvée notée à côté, font déjà une bonne base de départ.",
+      "question": "Combien de noms un apporteur d'affaires doit-il réunir ?",
+      "reponse": "Axion-IA.com ne demande aucun nombre. Quelques dirigeants que vous connaissez bien, avec leur corvée notée à côté, font déjà une bonne base de départ.",
       "sources": [
         {
           "type": "plan12A",
@@ -345,12 +386,12 @@
       ]
     },
     {
-      "question": "Comment savoir quelles entreprises ont besoin d'aide sur l'IA ?",
-      "reponse": "Écoutez les corvées évoquées : saisie répétée, devis refaits, plannings bricolés. Ce sont de bons points de départ pour proposer un premier échange.",
+      "question": "Que faire si une entreprise de ma liste est déjà réservée ?",
+      "reponse": "L'espace apporteur d'Axion-IA.com le signale, avec un motif, au moment de la déclaration. Gardez la relation et passez au nom suivant de votre liste.",
       "sources": [
         {
           "type": "plan12A",
-          "ref": "A.9"
+          "ref": "A.7"
         }
       ]
     },
@@ -366,7 +407,7 @@
     },
     {
       "question": "Dois-je appeler à froid pour remplir ma liste d'entreprises ?",
-      "reponse": "Non. Vous ne déclarez que des entreprises dont vous avez rencontré ou joint un représentant : partez de vos relations.",
+      "reponse": "Non. Un apporteur d'affaires d'Axion-IA.com ne déclare que des entreprises dont il a rencontré ou joint un représentant : partez de vos relations.",
       "sources": [
         {
           "type": "site",
@@ -392,6 +433,10 @@
     {
       "type": "page",
       "slug": "situations-types-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "accord-du-dirigeant-avant-de-donner-son-contact"
     }
   ],
   "appel": {

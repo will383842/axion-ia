@@ -16,7 +16,7 @@ const m = vi.hoisted(() => ({
   auth: vi.fn(),
   candidature: vi.fn(),
   submission: vi.fn(),
-  avis: { findUnique: vi.fn(), updateMany: vi.fn() },
+  avis: { findUnique: vi.fn(), updateMany: vi.fn(), update: vi.fn() },
   avisCollab: { findUnique: vi.fn(), updateMany: vi.fn() },
   journal: vi.fn(async (_a: { data: { action: string; changes?: unknown } }) => ({})),
   publierPhoto: vi.fn(async (_b: Buffer, _id: string) => "/photo-publique.webp"),
@@ -314,5 +314,67 @@ describe.each(["client", "collaborateur"] as const)("publication d'un avis %s", 
     await clamd.passer("absent");
     expect(await publier()).toEqual({ ok: true });
     expect(ecrit()).toMatchObject({ photoUrl: "/photo-publique.webp" });
+  });
+});
+
+describe("vérification au dépôt (envoi depuis la console)", () => {
+  it.each([
+    ["sain", "ok"],
+    ["infecte", "infecte"],
+    ["absent", "muet"],
+    ["illisible", "muet"],
+  ] as const)("contrôle allumé, antivirus %s : %s", async (etat, attendu) => {
+    await clamd.passer(etat);
+    await expect(stockage.verifierAuDepot(OCTETS, "essai")).resolves.toBe(attendu);
+  });
+
+  it("contrôle allumé, antivirus trop lent : muet", async () => {
+    await clamd.passer("lent");
+    await expect(stockage.verifierAuDepot(OCTETS, "essai", 200)).resolves.toBe("muet");
+  });
+
+  it("contrôle éteint : accepté sans attendre, analyse après la réponse", async () => {
+    vi.stubEnv("CV_ANTIVIRUS_OUVERTURE", "");
+    await clamd.passer("infecte");
+    await expect(stockage.verifierAuDepot(OCTETS, "essai")).resolves.toBe("ok");
+    expect(clamd.recus).toHaveLength(0);
+    expect(m.apres).toHaveLength(1);
+    await m.apres[0]!();
+    expect(m.signaler.mock.calls.at(-1)![1]).toEqual({ circuit: "essai", conserve: true });
+  });
+});
+
+describe("photo d'avis déposée en console", () => {
+  const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0, 1, 2]);
+  async function deposer() {
+    const f = new FormData();
+    f.set("id", ID);
+    f.set("photo", new File([new Uint8Array(PNG)], "p.png", { type: "image/png" }));
+    const { uploadReviewPhotoAction } = await import("@/features/admin-reviews/actions");
+    return uploadReviewPhotoAction({ ok: false, error: "" }, f);
+  }
+  beforeEach(() => m.avis.update.mockResolvedValue({ photoKind: "portrait", slug: null }));
+
+  it("saine : publiée", async () => {
+    expect(await deposer()).toEqual({ ok: true });
+    expect(m.publierPhoto).toHaveBeenCalledTimes(1);
+  });
+
+  it.each<[EtatSimule, string]>([
+    ["infecte", "L'antivirus a refusé ce fichier"],
+    ["absent", "réessayez"],
+  ])("antivirus %s : rien n'est publié ni modifié, message clair", async (etat, message) => {
+    await clamd.passer(etat);
+    const r = await deposer();
+    expect(r).toMatchObject({ ok: false, error: expect.stringContaining(message) });
+    expect(m.publierPhoto).not.toHaveBeenCalled();
+    expect(m.avis.update).not.toHaveBeenCalled();
+  });
+
+  it("interrupteur éteint : publiée comme avant, analyse après la réponse", async () => {
+    vi.stubEnv("CV_ANTIVIRUS_OUVERTURE", "");
+    await clamd.passer("absent");
+    expect(await deposer()).toEqual({ ok: true });
+    expect(m.apres).toHaveLength(1);
   });
 });

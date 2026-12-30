@@ -587,8 +587,9 @@ export default async function SessionHubPage({ params, searchParams }: PageProps
   // et « Signer pour l'organisme ». On pouvait donc faire signer à la cliente
   // une pièce que l'organisme venait de déclarer sans valeur — et le panneau ne
   // disait même pas qu'elle était annulée.
+  // Même raison pour une pièce REMPLACÉE : seule la version plus récente se signe.
   const piecesSignables = documentsRaw.filter(
-    (d) => circuitPour(d.type) !== null && d.annuleeAt === null,
+    (d) => circuitPour(d.type) !== null && d.annuleeAt === null && d.remplaceeParNumero === null,
   );
 
   // Vague 2 — les seules lectures qui ont besoin d'un résultat de la vague 1.

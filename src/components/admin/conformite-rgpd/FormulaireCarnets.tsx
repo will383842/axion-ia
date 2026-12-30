@@ -101,6 +101,7 @@ export function FormulaireCarnets() {
                       <span className="[overflow-wrap:anywhere]">
                         {[f.prenom, f.nom].filter(Boolean).join(" ")}
                         {f.entreprise ? `, ${f.entreprise}` : ""}
+                        {f.copieSeule ? " (copie déjà transmise : la fiche reste)" : ""}
                       </span>
                     </label>
                   ))}

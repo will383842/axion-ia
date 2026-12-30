@@ -201,6 +201,29 @@ describe("enregistrerGrille", () => {
   });
 });
 
+describe("une session d'essai ne reçoit aucune grille", () => {
+  const essai = () => {
+    h.etat.session = { ...h.etat.session!, estTestInterne: true };
+  };
+
+  it.each(["observation", "evaluation_mission"] as const)(
+    "%s : refusée, rien n'est écrit",
+    async (type) => {
+      essai();
+      expect(await enregistrerGrille(saisie({ type, observateur: "Will Jullin" }))).toEqual({
+        ok: false,
+        erreur: "session_essai",
+      });
+      expect(h.prisma.$transaction).not.toHaveBeenCalled();
+    },
+  );
+
+  it("la session réelle reste acceptée", async () => {
+    h.etat.session = { ...h.etat.session!, estTestInterne: false };
+    expect((await enregistrerGrille(saisie())).ok).toBe(true);
+  });
+});
+
 describe("enregistrerDecision", () => {
   const decision = (over: Record<string, unknown> = {}) => ({
     trainerId: T,

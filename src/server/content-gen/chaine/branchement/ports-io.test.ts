@@ -27,6 +27,7 @@ import { chargerCarteRequetes } from "../../strategie/carte-requetes-source";
 import { BlogClaudeRefusError } from "../../providers/blog-claude-ledger";
 import { HOTES_DEFAUT, hotesDepuisUrl } from "../roles/pages-reelles";
 import { PlafondAtteintError } from "../roles/commun";
+import { FactCheckClaudeError } from "../../clients/claude-search";
 import { ChaineEteinteError } from "../roles/interrupteur";
 import {
   MESSAGE_CARTE_INDISPONIBLE,
@@ -69,6 +70,31 @@ describe("appelQuiReporte : un plafond reporte, il n'abandonne jamais", () => {
       throw new BlogClaudeRefusError("refus", "plafond_job");
     });
     await expect(appel(requete)).rejects.toBeInstanceOf(PlafondAtteintError);
+  });
+  it.each([
+    ["429", new FactCheckClaudeError("HTTP 429", "appel", 429)],
+    ["529", new FactCheckClaudeError("HTTP 529", "appel", 529)],
+    ["500", new FactCheckClaudeError("HTTP 500", "appel", 500)],
+    ["clé refusée", new FactCheckClaudeError("HTTP 401", "appel", 401)],
+    ["crédit épuisé", new FactCheckClaudeError("Your credit balance is too low", "appel", 400)],
+    ["réponse coupée", new FactCheckClaudeError("réponse illisible", "appel")],
+    ["coupure réseau", new TypeError("fetch failed", { cause: new Error("ECONNRESET") })],
+    ["délai", Object.assign(new Error("délai"), { name: "TimeoutError" })],
+  ])("panne du fournisseur (%s) : report, jamais un abandon", async (_nom, panne) => {
+    const appel = appelQuiReporte(async () => {
+      throw panne;
+    });
+    await expect(appel(requete)).rejects.toBeInstanceOf(ChaineEteinteError);
+  });
+  it.each([
+    ["requête refusée", new FactCheckClaudeError("HTTP 400 : bad request", "appel", 400)],
+    ["usage absent", new FactCheckClaudeError("usage", "reponse_invalide")],
+    ["erreur du code", new Error("undefined is not a function")],
+  ])("%s : reste une erreur franche", async (_nom, erreur) => {
+    const appel = appelQuiReporte(async () => {
+      throw erreur;
+    });
+    await expect(appel(requete)).rejects.toBe(erreur);
   });
   it("une réponse normale passe telle quelle", async () => {
     const r = { texte: "x", coutUsd: 0.1, sources: [] };
