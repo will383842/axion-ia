@@ -25,7 +25,6 @@ import { prisma } from "@/lib/prisma";
 import { CorpsB } from "../../../_communs/CorpsB";
 import { Coquille } from "../../../Coquille";
 import { EspaceCadre } from "../../../EspaceCadre";
-import { Contrat } from "../../../_v10/blocs/dessins";
 import { accepterReglementAction } from "../../actions";
 
 export const dynamic = "force-dynamic";
@@ -170,7 +169,7 @@ export default async function ReglementChallengePage({ params, searchParams }: P
       jeton={jeton}
       prenom={dossier.prenom}
       titre={vue.titre}
-      bandeau={{ decor: <Contrat className="sb-decor sb-decor-bandeau" /> }}
+      bandeau={{}}
     >
       <CorpsB v10={espaceV10Pour(dossier.id)}>{contenu}</CorpsB>
     </EspaceCadre>
