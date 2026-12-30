@@ -249,10 +249,14 @@ export function FormationForm(props: FormationFormProps): React.ReactElement {
     setSuccess(null);
 
     if (!props.id) return;
+    if (!titreEdit.trim()) {
+      setError("Le titre est obligatoire.");
+      return;
+    }
 
     const updatePayload: Parameters<typeof updateFormationAction>[0] = { id: props.id };
 
-    if (titreEdit.trim() && titreEdit.trim() !== props.initial.titre) {
+    if (titreEdit.trim() !== props.initial.titre) {
       updatePayload.titre = titreEdit.trim();
     }
     if (methodesPedagogiques.trim() !== (props.initial.methodesPedagogiques ?? "")) {

@@ -51,3 +51,29 @@ describe("FormationForm — création", () => {
     expect(creer).not.toHaveBeenCalled();
   });
 });
+
+describe("FormationForm — modification", () => {
+  it("dit que le titre est obligatoire quand il est vidé", () => {
+    render(
+      <FormationForm
+        id="f1"
+        initial={{
+          titre: "IA express",
+          methodesPedagogiques: null,
+          moyensTechniques: "",
+          seuilReussitePct: null,
+          ratioPratiquePct: null,
+          accessibleHandicap: false,
+          niveau: "tous_niveaux",
+          prerequis: "",
+          secteurCible: "",
+          outilsClient: "",
+          objectifsTexte: "",
+        }}
+      />,
+    );
+    fireEvent.change(champ(/^Titre/), { target: { value: "  " } });
+    fireEvent.submit(champ(/^Titre/).closest("form") as HTMLFormElement);
+    expect(screen.getByRole("alert").textContent).toBe("Le titre est obligatoire.");
+  });
+});
