@@ -191,7 +191,7 @@ export function ReponsePresentation({
                 setCivilite(e.target.value);
                 setApercu(null);
               }}
-              className="admin-input"
+              className="admin-select"
             >
               <option value="">— (prénom)</option>
               <option value="Madame">Madame</option>

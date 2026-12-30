@@ -9,6 +9,7 @@
  *     la garde, jamais bloquant pour le site ;
  *   · l'image porte son commit (`AXION_IMAGE_SHA`) ;
  *   · `Dockerfile.worker-pull` ne fait que tirer l'image, avec le même HEALTHCHECK ;
+ *   · `Dockerfile.coolify-pull` (site) fait de même avec le HEALTHCHECK du `Dockerfile` ;
  *   · la bascule est manuelle, en essai par défaut, et ne peut pas viser le site ;
  *   · sans `WORKER_PAR_IMAGE`, la mise en ligne se comporte comme avant.
  */
@@ -211,9 +212,25 @@ describe("Dockerfile.worker", () => {
   });
 });
 
+const healthcheck = (f: string) => /^HEALTHCHECK .*\\\n.*$/m.exec(lire(f))?.[0];
+
+describe("Dockerfile.coolify-pull", () => {
+  const pull = sansCommentaires(lire("Dockerfile.coolify-pull"));
+
+  it("tire `latest` et ne change rien d'autre à l'image", () => {
+    expect(pull.match(/^FROM .*$/gm)).toEqual(["FROM ghcr.io/will383842/axion-ia:latest"]);
+    const reste = pull.replace(/^HEALTHCHECK .*\\\n.*$/m, "");
+    expect(reste).not.toMatch(/^\s*(RUN|ARG|ENV|USER|CMD|ENTRYPOINT|COPY|ADD|WORKDIR)\b/m);
+  });
+
+  it("recopie le HEALTHCHECK du site au caractère près", () => {
+    expect(healthcheck("Dockerfile")).toContain("/api/healthz");
+    expect(healthcheck("Dockerfile.coolify-pull")).toBe(healthcheck("Dockerfile"));
+  });
+});
+
 describe("Dockerfile.worker-pull", () => {
   const pull = sansCommentaires(lire("Dockerfile.worker-pull"));
-  const healthcheck = (f: string) => /^HEALTHCHECK .*\\\n.*$/m.exec(lire(f))?.[0];
 
   it("tire `worker-latest` et ne change rien d'autre à l'image", () => {
     expect(pull.match(/^FROM .*$/gm)).toEqual(["FROM ghcr.io/will383842/axion-ia:worker-latest"]);

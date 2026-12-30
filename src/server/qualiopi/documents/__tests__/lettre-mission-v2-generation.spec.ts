@@ -22,6 +22,7 @@ const h = vi.hoisted(() => {
     vivantes: vi.fn(async (..._a: unknown[]) => [] as unknown[]),
     affectation: vi.fn(async (..._a: unknown[]) => ({ tarifHtCents: null }) as unknown),
     count: vi.fn(async (..._a: unknown[]) => 0),
+    verrou: vi.fn(async (..._a: unknown[]) => [] as unknown[]),
     docUpdateMany: vi.fn(async (..._a: unknown[]) => ({ count: 1 })),
     missionUpdate: vi.fn(async (..._a: unknown[]) => ({})),
     missionUpdateMany: vi.fn(async (..._a: unknown[]) => ({ count: 1 })),
@@ -48,6 +49,8 @@ const h = vi.hoisted(() => {
       count: (...a: unknown[]) => m.count(...a),
       updateMany: (...a: unknown[]) => m.docUpdateMany(...a),
     },
+    $queryRaw: (...a: unknown[]) => m.verrou(...a),
+    $transaction: (f: (tx: unknown) => unknown): unknown => f(prisma),
   };
   return { m, prisma };
 });
@@ -191,6 +194,20 @@ describe("allumé : la lettre v2", () => {
     // La contrainte de la base exige un motif d'au moins 10 caractères.
     expect(MOTIF_LETTRE_REMPLACEE.trim().length).toBeGreaterThanOrEqual(10);
     expect(MOTIF_CHANGEMENT_FORMATEUR.trim().length).toBeGreaterThanOrEqual(10);
+  });
+
+  it("REFONTE-446 : chaque pièce est verrouillée AVANT l'écriture qui l'annule", async () => {
+    h.m.vivantes.mockResolvedValue([{ id: "lettre-1", signatures: [] }]);
+    await genererLettreMissionV2({ sessionId: SESSION_ID, trainerId: TRAINER_ID });
+    // Les deux annulations (la lettre remplacée, puis celles des écartés) verrouillent d'abord.
+    const verrous = h.m.verrou.mock.invocationCallOrder;
+    const ecritures = h.m.docUpdateMany.mock.invocationCallOrder;
+    expect(verrous).toHaveLength(2);
+    expect(ecritures).toHaveLength(2);
+    expect(verrous[0]!).toBeLessThan(ecritures[0]!);
+    expect(verrous[1]!).toBeGreaterThan(ecritures[0]!);
+    expect(verrous[1]!).toBeLessThan(ecritures[1]!);
+    expect(h.m.verrou.mock.calls.map((c) => c[1])).toEqual(["lettre-1", "lettre-1"]);
   });
 
   it("rendu en échec : aucune lettre n'est annulée", async () => {

@@ -1,7 +1,8 @@
 /**
  * Outillage commun des tests « chaîne e-mails » (contre un vrai Postgres).
  *
- * Seule la FRONTIÈRE extérieure est simulée : BullMQ (file et worker), SMTP (`nodemailer`) et le réseau (`fetch`).
+ * Seule la FRONTIÈRE extérieure est simulée : BullMQ (file et worker), SMTP (`nodemailer`), le réseau (`fetch`) et
+ * Redis (petit magasin en mémoire).
  * Tout le reste est le vrai code : `enqueueEmail`, journal des e-mails, le processeur du worker (relecture au départ,
  * rebond, mise à l'écart), le rendu du gabarit et `sendEmail`. Aucune connexion à un serveur, aucun e-mail réel.
  */
@@ -27,7 +28,8 @@ export const baseJetable = (() => {
 export function poserEnvironnement(): void {
   process.env["PII_ENCRYPTION_KEY"] = "ab".repeat(32);
   process.env["AUTH_SECRET"] = "secret-d-essai-".repeat(4);
-  // Redis « stub » du produit (`src/lib/redis.ts`) : aucune connexion.
+  // Redis « stub » du produit (`src/lib/redis.ts`) : aucune connexion. `get`, `set` et `del` sont tenus en
+  // mémoire par `redisSimule` : le stub rend `null` à tout, ce que la trace d'envoi lit « la clé existe ».
   process.env["REDIS_URL"] = "redis://stub.invalid:6379";
   delete process.env["BULLMQ_DISABLED"];
   for (const cle of Object.keys(process.env)) {
@@ -47,6 +49,47 @@ export interface JobEnFile {
   name: string;
   data: Record<string, unknown>;
   opts: Record<string, unknown>;
+  /** Posée au premier départ, puis gardée : une tâche rejouée garde sa date, comme avec BullMQ. */
+  timestamp?: number;
+}
+
+const magasin = new Map<string, { valeur: string; expireA: number | null }>();
+
+const lire = (cle: string) => {
+  const e = magasin.get(cle);
+  if (e && e.expireA !== null && e.expireA <= Date.now()) {
+    magasin.delete(cle);
+    return undefined;
+  }
+  return e;
+};
+
+/** `get`, `set` (avec `EX` et `NX`) et `del` comme ioredis ; le reste reste au stub du produit. */
+const memoire = {
+  get: async (cle: string) => lire(cle)?.valeur ?? null,
+  set: async (cle: string, valeur: string, ...options: Array<string | number>) => {
+    const mots = options.map((o) => String(o).toUpperCase());
+    if (mots.includes("NX") && lire(cle)) return null;
+    const ex = mots.indexOf("EX");
+    magasin.set(cle, {
+      valeur: String(valeur),
+      expireA: ex < 0 ? null : Date.now() + Number(options[ex + 1]) * 1000,
+    });
+    return "OK";
+  },
+  del: async (...cles: string[]) => cles.filter((c) => lire(c) && magasin.delete(c)).length,
+};
+
+export function redisSimule<T extends { redis: object }>(reel: T): T {
+  return {
+    ...reel,
+    redis: new Proxy(reel.redis, {
+      get: (cible, prop) =>
+        prop in memoire
+          ? memoire[prop as keyof typeof memoire]
+          : (cible as Record<string | symbol, unknown>)[prop],
+    }),
+  };
 }
 
 interface Etat {
@@ -146,6 +189,7 @@ export async function demarrerWorker(): Promise<void> {
 export function viderLaFile(): void {
   etat.jobs.clear();
   etat.mails.length = 0;
+  magasin.clear();
 }
 
 /** Les jobs en file dont le destinataire est `adresse`. */
@@ -174,7 +218,7 @@ export async function faireLesDeparts(): Promise<Array<{ gabarit: string; mail: 
         attemptsMade: 0,
         attemptsStarted: 1,
         stalledCounter: 0,
-        timestamp: Date.now(),
+        timestamp: (j.timestamp ??= Date.now()),
         updateData: async (d: Record<string, unknown>) => void (j.data = d),
         moveToDelayed: async () => undefined,
       },
