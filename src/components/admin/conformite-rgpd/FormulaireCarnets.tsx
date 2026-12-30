@@ -21,8 +21,9 @@ export function FormulaireCarnets() {
       <h3 className="text-[length:var(--text-admin-sm)] font-semibold">Effacer des carnets</h3>
       <p className="admin-help">
         Une personne demande l&apos;effacement de ses données : des apporteurs l&apos;ont peut-être
-        notée. La console ne lit aucun carnet, elle donne un nombre. Sans e-mail connu, cherchez
-        aussi par son téléphone, avec son nom : un numéro peut être partagé.
+        notée. Par son e-mail, la console donne un nombre. Sans e-mail connu, cherchez par son
+        téléphone, avec son nom : un numéro peut être partagé, cochez alors les seules fiches qui
+        parlent d&apos;elle.
       </p>
       <p className="admin-help">
         Ce geste n&apos;efface rien au CRM : si un apporteur l&apos;a transmise, elle peut aussi y
@@ -50,7 +51,7 @@ export function FormulaireCarnets() {
           />
         </label>
         <label className="flex flex-col gap-[var(--space-admin-1)]">
-          <span className="admin-label">Nom de famille (avec un téléphone)</span>
+          <span className="admin-label">Nom (avec un téléphone)</span>
           <input
             name="nom"
             type="text"
@@ -59,7 +60,7 @@ export function FormulaireCarnets() {
             className="admin-input"
           />
         </label>
-        <AdminSubmitButton>Voir combien de carnets</AdminSubmitButton>
+        <AdminSubmitButton>Chercher dans les carnets</AdminSubmitButton>
       </form>
       {etat?.etape === "refus" ? (
         <p role="alert" className="admin-alert admin-alert-error">
@@ -69,24 +70,51 @@ export function FormulaireCarnets() {
       {etat?.etape === "compte" ? (
         <>
           <p role="status" className="admin-alert admin-alert-info">
-            {etat.nombre === 0
+            {etat.parAdresse === 0 && etat.fiches.length === 0
               ? "La personne ne figure dans aucun carnet."
-              : `La personne figure dans ${etat.nombre} carnet(s).`}
+              : [
+                  etat.parAdresse > 0
+                    ? `Son adresse figure dans ${etat.parAdresse} carnet(s).`
+                    : "",
+                  etat.fiches.length > 0
+                    ? `${etat.fiches.length} fiche(s) à ce numéro portent ce nom : cochez les siennes.`
+                    : "",
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
             {etat.autresNoms > 0
               ? ` ${etat.autresNoms} fiche(s) portent ce numéro sous un autre nom : elles ne seront pas effacées.`
               : ""}
           </p>
-          {etat.nombre > 0 ? (
+          {etat.parAdresse > 0 || etat.fiches.length > 0 ? (
             <form action={action} className="flex flex-col items-start gap-[var(--space-admin-2)]">
               <input type="hidden" name="email" value={etat.email} />
               <input type="hidden" name="telephone" value={etat.telephone} />
               <input type="hidden" name="nom" value={etat.nom} />
               <input type="hidden" name="effacer" value="oui" />
+              {etat.fiches.length > 0 ? (
+                <fieldset className="flex flex-col gap-[var(--space-admin-2)]">
+                  <legend className="admin-label">Fiches à effacer</legend>
+                  {etat.fiches.map((f) => (
+                    <label key={f.id} className="flex items-center gap-[var(--space-admin-2)]">
+                      <input type="checkbox" name="fiche" value={f.id} />
+                      <span className="[overflow-wrap:anywhere]">
+                        {[f.prenom, f.nom].filter(Boolean).join(" ")}
+                        {f.entreprise ? `, ${f.entreprise}` : ""}
+                      </span>
+                    </label>
+                  ))}
+                </fieldset>
+              ) : null}
               <label className="flex items-center gap-[var(--space-admin-2)]">
                 <input type="checkbox" name="confirme" value="oui" required />
-                <span>Effacer sa fiche de ces carnets, sans retour possible</span>
+                <span>
+                  {etat.parAdresse > 0
+                    ? "Effacer les fiches à son adresse et les fiches cochées, sans retour possible"
+                    : "Effacer les fiches cochées, sans retour possible"}
+                </span>
               </label>
-              <AdminSubmitButton>Effacer des carnets</AdminSubmitButton>
+              <AdminSubmitButton variant="destructive">Effacer des carnets</AdminSubmitButton>
             </form>
           ) : null}
         </>
