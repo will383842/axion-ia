@@ -1,31 +1,21 @@
 /**
  * Qualiopi — Facture de prestation de formation professionnelle (et AVOIR : même gabarit,
- * `estAvoir`) — version 3, style de la charte 2027 (`charte/v1`).
+ * `estAvoir`) — version 4, charte v2 (`charte/v2`, refonte 2027).
  *
  * Conformité mentions obligatoires :
- *   - Identité + adresse du siège du vendeur (bandeau + pied via `PageCharte`).
- *   - SIRET / NDA / Qualiopi (carte « Informations de facturation », `required`).
- *   - Date d'émission, date d'échéance, date de réalisation de la prestation
- *     (art. 242 nonies A CGI).
+ *   - Identité + adresse du siège du vendeur (en-tête + pied via `PageCharte`).
+ *   - SIRET / NDA / Qualiopi (carte « Informations de facturation », « Non renseigné » si vide).
+ *   - Date d'émission, date d'échéance, date de réalisation de la prestation (art. 242 nonies A CGI).
  *   - TVA : mention DÉRIVÉE du régime configuré (`regime_tva`), jamais figée.
- *     Assujetti → aucune mention ; exonération 261-4-4° ou franchise 293 B →
- *     mention correspondante. Voir F25.
- *   - Pénalités de retard (art. L.441-10), indemnité forfaitaire 40 €
- *     (art. D.441-5), absence d'escompte (art. L.441-9) — C. commerce, B2B.
+ *   - Pénalités de retard (art. L.441-10), indemnité forfaitaire 40 € (art. D.441-5), absence
+ *     d'escompte (art. L.441-9) — C. commerce, B2B.
  *
- * 🔑 v2 (18/11/2026) : seule la MISE EN PAGE change. Intitulés, montants, TVA, mentions
- * légales et numérotation sont repris MOT POUR MOT de la v1 (archivée :
- * `archives/facture.v1.tsx`, qui porte aussi l'historique complet des commentaires de
- * conformité F25 / F26 / D9-3-02). Seul le taux de TVA s'écrit à la française (« 5,5 % »).
- * Une facture ou un avoir émis sous la v1 se re-rend par l'archive, jamais par ce fichier
- * (`__tests__/facture-v1-reproductible.spec.tsx`).
+ * 🔑 v4 (30/12/2026) : seule la CHARTE et la mise en page changent. Mêmes montants, TVA, mentions et
+ * intitulés que la v3, archivée dans `archives/facture.v3.tsx` : une facture ou un avoir émis sous la
+ * v3 se re-rend par l'archive (`__tests__/facture-v3-reproductible.spec.tsx`). L'historique de
+ * conformité F25 / F26 / D9-3-02 est dans `archives/facture.v1.tsx`.
  *
- * 🔑 v3 (29/12/2026) : la formule de tête « Organisme de formation » (défaut de la charte)
- * devient le slogan d'Axion-IA.com (`SLOGAN_AXION_COURT`). Rien d'autre ne change. v2 archivée
- * (`archives/facture.v2.tsx`, `__tests__/facture-v2-reproductible.spec.tsx`).
- *
- * Montants en centimes d'euro (prixUnitaireHtCents, totalHtCents) pour éviter
- * les erreurs d'arrondi flottant.
+ * Montants en centimes d'euro pour éviter les erreurs d'arrondi flottant.
  *
  * NE PAS "use client" — rendu serveur exclusif (@react-pdf/renderer).
  */
@@ -33,14 +23,13 @@
 import React from "react";
 import { Document, View, Text, StyleSheet } from "@react-pdf/renderer";
 import { SLOGAN_AXION_COURT } from "@/lib/marque/slogan";
-import { SEGMENT_ESSAI } from "@/server/qualiopi/essai/numerotation";
 import { formatEurosFromCents } from "@/server/qualiopi/documents/base-layout";
 import {
   Carte,
   CarteTotaux,
-  CHARTE_COULEURS as C,
-  CHARTE_ESPACES as E,
-  CHARTE_TYPO as T,
+  CHARTE2_COULEURS as C,
+  CHARTE2_ESPACES as E,
+  CHARTE2_TYPO as T,
   EncadreDoux,
   LigneChamp,
   PageCharte,
@@ -48,54 +37,17 @@ import {
   Titre,
   Tuile,
   type LigneTotal,
-} from "@/server/qualiopi/documents/charte/v1";
-import type { OrganismeIdentite } from "@/server/qualiopi/documents/organisme";
+} from "@/server/qualiopi/documents/charte/v2";
+import { composerPiece } from "./v2027/composition-pieces";
 import { LEGAL_MENTIONS } from "@/server/qualiopi/legal/legal-mentions";
 import {
   computeTotauxFacture,
+  htLigneCents,
   mentionTva,
   TAUX_TVA_STANDARD,
-  type RegimeTva,
 } from "@/server/qualiopi/legal/tva";
-
-const G = T.graisses;
-
-// ============================================================
-// Styles spécifiques — palette, espaces et typo : uniquement ceux de la charte
-// ============================================================
-
-const styles = StyleSheet.create({
-  rangee: { flexDirection: "row", marginBottom: E.ecartCartes },
-  separateur: { width: 8 },
-  colonne: { flex: 1 },
-  sectionTitre: {
-    fontSize: T.titre2.taille,
-    fontWeight: G.grasse,
-    letterSpacing: T.titre2.interlettrage,
-    color: C.texte,
-    marginTop: 8,
-    marginBottom: 6,
-  },
-  legalLine: {
-    fontSize: T.petit.taille,
-    color: C.texte,
-    lineHeight: T.corps.interligne,
-    marginBottom: 4,
-  },
-  noteRib: {
-    fontSize: T.petit.taille,
-    color: C.texte,
-    marginTop: 4,
-  },
-});
-
-const FORMAT_TAUX_FR = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 });
-/** Taux affiché à la française : « 5,5 », « 20 », « 2,1 » (le « % » est ajouté par l'appelant). */
-const pct = (n: number): string => FORMAT_TAUX_FR.format(n);
-
-// ============================================================
-// Types de données
-// ============================================================
+import type { OrganismeIdentite } from "@/server/qualiopi/documents/organisme";
+import type { RegimeTva } from "@/server/qualiopi/legal/tva";
 
 export interface LigneFacture {
   designation: string;
@@ -179,6 +131,126 @@ export interface FactureData {
   motifAvoir?: string;
 }
 
+const G = T.graisses;
+
+// ============================================================
+// Styles spécifiques — palette, espaces et typo : uniquement ceux de la charte
+// ============================================================
+
+const styles = StyleSheet.create({
+  rangee: { flexDirection: "row", marginBottom: E.ecartBlocs },
+  separateur: { width: 8 },
+  colonne: { flex: 1 },
+  // La carte de facturation porte libellés ET valeurs côte à côte : plus large que la carte client.
+  colonneFacturation: { flex: 1.25 },
+  ligne: {
+    flexDirection: "row",
+    paddingVertical: 2,
+    marginBottom: 1,
+    borderBottomWidth: 0.6,
+    borderBottomColor: C.sableProfond,
+  },
+  ligneLibelle: {
+    width: 112,
+    paddingRight: 8,
+    fontSize: T.libelle.taille,
+    fontWeight: G.grasse,
+    color: C.doux,
+  },
+  ligneValeur: { flex: 1, fontSize: T.courant.taille, fontWeight: G.moyenne, color: C.texte },
+  ligneManque: { flex: 1, fontSize: T.courant.taille, fontWeight: G.grasse, color: C.brique },
+  sectionTitre: {
+    fontSize: T.titre2.taille,
+    fontWeight: G.grasse,
+    letterSpacing: T.titre2.interlettrage,
+    color: C.texte,
+    marginTop: 8,
+    marginBottom: 6,
+  },
+  legalLine: {
+    fontSize: T.libelle.taille,
+    color: C.texte,
+    lineHeight: T.corps.interligne,
+    marginBottom: 4,
+  },
+  // Champ « libellé au-dessus, valeur dessous » : la valeur garde toute la largeur de la carte.
+  champEmpile: {
+    paddingVertical: 2,
+    marginBottom: 1,
+    borderBottomWidth: 0.6,
+    borderBottomColor: C.sableProfond,
+  },
+  champEmpileLibelle: { fontSize: T.libelle.taille, fontWeight: G.grasse, color: C.doux },
+  champEmpileValeur: { fontSize: T.courant.taille, fontWeight: G.moyenne, color: C.texte },
+  champEmpileManque: { fontSize: T.courant.taille, fontWeight: G.grasse, color: C.brique },
+  noteRib: {
+    fontSize: T.libelle.taille,
+    color: C.texte,
+    marginTop: 4,
+  },
+});
+
+const FORMAT_TAUX_FR = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 });
+/** Taux affiché à la française : « 5,5 », « 20 », « 2,1 » (le « % » est ajouté par l'appelant). */
+const pct = (n: number): string => FORMAT_TAUX_FR.format(n);
+
+/**
+ * Pour une valeur d'un seul tenant (e-mail, référence de commande) : la colonne de `LigneChamp` est
+ * trop étroite pour elle, et un mot n'est plus coupé, il dépasserait de la carte.
+ */
+function ChampEmpile({
+  label,
+  value,
+  required = false,
+}: {
+  label: string;
+  value: string;
+  required?: boolean;
+}): React.ReactElement {
+  const manque = !value || !value.trim() || value.trim() === "—";
+  return (
+    <View style={styles.champEmpile}>
+      <Text style={styles.champEmpileLibelle}>{label}</Text>
+      {manque && required ? (
+        <Text style={styles.champEmpileManque}>Non renseigné</Text>
+      ) : (
+        <Text style={styles.champEmpileValeur}>{value}</Text>
+      )}
+    </View>
+  );
+}
+
+/** Ligne libellé / valeur de la carte de facturation : même texte que `LigneChamp`, plus serrée. */
+function LigneFacturation({
+  label,
+  value,
+  required = false,
+}: {
+  label: string;
+  value: string;
+  required?: boolean;
+}): React.ReactElement {
+  const manque = !value || !value.trim() || value.trim() === "—";
+  return (
+    <View style={styles.ligne}>
+      <Text style={styles.ligneLibelle}>{label}</Text>
+      {manque && required ? (
+        <Text style={styles.ligneManque}>Non renseigné</Text>
+      ) : (
+        <Text style={styles.ligneValeur}>{value}</Text>
+      )}
+    </View>
+  );
+}
+
+/**
+ * Jusqu'à ce nombre de lignes IMPRIMÉES, le titre, le tableau et les totaux restent ensemble sur une
+ * page. Au-delà, le tableau se coupe (les totaux gardent les deux dernières lignes avec eux) : tout
+ * repousser laisserait la page 1 vide.
+ */
+const LIGNES_BLOC_INSECABLE = 6;
+const CARACTERES_PAR_LIGNE_DESIGNATION = 34;
+
 // ============================================================
 // Composant principal
 // ============================================================
@@ -186,6 +258,7 @@ export interface FactureData {
 export function FacturePdf({ data }: { data: FactureData }): React.ReactElement {
   const { identite } = data;
   const estAvoir = data.estAvoir === true;
+  const nomOrganisme = identite.raisonSociale || "AXION IA SAS";
 
   const tauxStandard = data.tauxTvaStandardPercent ?? TAUX_TVA_STANDARD;
   const totaux = computeTotauxFacture(data.lignes, data.regimeTva, tauxStandard);
@@ -196,6 +269,10 @@ export function FacturePdf({ data }: { data: FactureData }): React.ReactElement 
         ? tauxStandard
         : 0;
   const mentionRegimeTva = mentionTva(data.regimeTva);
+  const lignesImprimees = data.lignes.reduce(
+    (n, l) => n + Math.max(1, Math.ceil(l.designation.length / CARACTERES_PAR_LIGNE_DESIGNATION)),
+    0,
+  );
 
   // 🔑 Totaux : UNE seule liste, construite UNE fois. Le Total TTC mis en grand par
   // `CarteTotaux` est la dernière ligne de cette liste — la même valeur, jamais un second calcul.
@@ -211,7 +288,7 @@ export function FacturePdf({ data }: { data: FactureData }): React.ReactElement 
     { libelle: "Total TTC", montant: formatEurosFromCents(totaux.totalTtcCents) },
   ];
 
-  return (
+  return composerPiece(
     <Document>
       <PageCharte
         docTitle={estAvoir ? "Avoir" : "Facture"}
@@ -219,17 +296,12 @@ export function FacturePdf({ data }: { data: FactureData }): React.ReactElement 
         // Une phrase par ligne : le bandeau ne tient pas tout sur une seule.
         eyebrow={SLOGAN_AXION_COURT.replace(". ", ".\n")}
         identite={identite}
+        nomOrganisme={nomOrganisme}
         {...(data.estCopie === true ? { estCopie: true } : {})}
         {...(data.estSpecimen ? { estSpecimen: true as const } : {})}
         {...(data.specimenMotif ? { specimenMotif: data.specimenMotif } : {})}
       >
-        {/* Le slogan prend une ligne de plus : le titre remonte d'autant, pour garder le même nombre
-            de pages. Pas sur une pièce d'essai ou un spécimen, qui ont un avis sous le bandeau. */}
-        <View
-          style={data.estSpecimen || data.numero.includes(SEGMENT_ESSAI) ? {} : { marginTop: -14 }}
-        >
-          <Titre>{estAvoir ? "Avoir" : "Facture"}</Titre>
-        </View>
+        <Titre>{estAvoir ? "Avoir" : "Facture"}</Titre>
 
         {/* Tuiles : numéro, dates d'émission et d'échéance (mêmes intitulés qu'en v1) */}
         <View style={styles.rangee}>
@@ -242,35 +314,44 @@ export function FacturePdf({ data }: { data: FactureData }): React.ReactElement 
 
         {/* Deux cartes côte à côte : identifiants de facturation et client */}
         <View style={styles.rangee}>
-          <View style={styles.colonne}>
+          <View style={styles.colonneFacturation}>
             {/* Identifiants de facturation — SIRET/NDA en `required` (jamais masqués) */}
             <Carte titre="Informations de facturation">
               <View>
                 {estAvoir && data.avoirSurNumero !== undefined && (
-                  <LigneChamp label="Avoir sur facture" value={data.avoirSurNumero} required />
+                  <ChampEmpile label="Avoir sur facture" value={data.avoirSurNumero} required />
                 )}
                 {estAvoir && data.motifAvoir !== undefined && (
-                  <LigneChamp label="Motif de la rectification" value={data.motifAvoir} />
+                  <LigneFacturation label="Motif de la rectification" value={data.motifAvoir} />
                 )}
                 {data.refClient !== undefined && data.refClient !== "" && (
-                  <LigneChamp label="Référence client / commande" value={data.refClient} />
+                  <ChampEmpile label="Référence client / commande" value={data.refClient} />
                 )}
-                <LigneChamp
+                <LigneFacturation
                   label="Date de réalisation de la prestation"
                   value={data.periodePrestation ?? data.dateEmission}
                 />
-                <LigneChamp label="SIRET de l'organisme" value={identite.siret} required />
+                <LigneFacturation
+                  label={`SIRET d'${nomOrganisme}`}
+                  value={identite.siret}
+                  required
+                />
+                <LigneFacturation label="Catégorie de l'opération" value="prestation de services" />
                 {/* F26 / D9-3-02 : forme juridique, capital, RCS, TVA intracom — `required`, jamais
                 masqués (une mention absente est une irrégularité, pas une donnée perdue). La TVA
                 intracommunautaire n'est exigée qu'en régime assujetti. Historique complet :
                 `archives/facture.v1.tsx`. */}
-                <LigneChamp
+                <LigneFacturation
                   label="Forme juridique"
                   value={identite.formeJuridique ?? ""}
                   required
                 />
-                <LigneChamp label="Capital social" value={identite.capitalSocial ?? ""} required />
-                <LigneChamp
+                <LigneFacturation
+                  label="Capital social"
+                  value={identite.capitalSocial ?? ""}
+                  required
+                />
+                <LigneFacturation
                   label="RCS"
                   value={
                     identite.rcsVille
@@ -282,17 +363,20 @@ export function FacturePdf({ data }: { data: FactureData }): React.ReactElement 
                   required
                 />
                 {data.regimeTva === "assujetti" ? (
-                  <LigneChamp
+                  <LigneFacturation
                     label="N° TVA intracommunautaire"
                     value={identite.tvaIntracom ?? ""}
                     required
                   />
                 ) : null}
                 {typeof identite.nda === "string" && identite.nda.trim() !== "" ? (
-                  <LigneChamp label="N° déclaration activité (NDA)" value={identite.nda.trim()} />
+                  <LigneFacturation
+                    label="N° déclaration activité (NDA)"
+                    value={identite.nda.trim()}
+                  />
                 ) : null}
                 {identite.qualiopi ? (
-                  <LigneChamp label="Certification Qualiopi" value={identite.qualiopi} />
+                  <LigneFacturation label="Certification Qualiopi" value={identite.qualiopi} />
                 ) : null}
               </View>
             </Carte>
@@ -303,50 +387,51 @@ export function FacturePdf({ data }: { data: FactureData }): React.ReactElement 
             qu'une ligne masquée. Le SIRET de l'acheteur reste conditionnel. */}
             <Carte titre="Client" insecable>
               <View>
-                <LigneChamp
+                <ChampEmpile
                   label={
                     data.client.estPersonnePhysique === true ? "Nom et prénom" : "Raison sociale"
                   }
                   value={data.client.raisonSociale}
                   required
                 />
-                {data.client.siret ? <LigneChamp label="SIRET" value={data.client.siret} /> : null}
-                <LigneChamp label="Adresse" value={data.client.adresse ?? ""} required />
+                {data.client.siret ? <ChampEmpile label="SIRET" value={data.client.siret} /> : null}
+                <ChampEmpile label="Adresse" value={data.client.adresse ?? ""} required />
                 {data.client.numeroTvaIntracom ? (
-                  <LigneChamp
+                  <ChampEmpile
                     label="N° TVA intracommunautaire"
                     value={data.client.numeroTvaIntracom}
                   />
                 ) : null}
-                {data.client.email ? <LigneChamp label="Email" value={data.client.email} /> : null}
+                {data.client.email ? <ChampEmpile label="Email" value={data.client.email} /> : null}
               </View>
             </Carte>
           </View>
         </View>
 
-        {/* Détail des prestations */}
-        <Text style={styles.sectionTitre} minPresenceAhead={60}>
-          Détail des prestations
-        </Text>
-        <Tableau
-          columns={[
-            { key: "designation", header: "Désignation", flex: 3 },
-            { key: "qte", header: "Qté", flex: 0.8, align: "right" },
-            { key: "pu", header: "P.U. HT", flex: 1.4, align: "right" },
-            { key: "tva", header: "TVA", flex: 0.8, align: "right" },
-            { key: "total", header: "Total HT", flex: 1.4, align: "right" },
-          ]}
-          rows={data.lignes.map((ligne) => ({
-            designation: ligne.designation,
-            qte: String(ligne.quantite),
-            pu: formatEurosFromCents(ligne.prixUnitaireHtCents),
-            tva: `${pct(tauxLigne(ligne))} %`,
-            total: formatEurosFromCents(ligne.quantite * ligne.prixUnitaireHtCents),
-          }))}
-        />
-
-        {/* Totaux — ventilation TVA par taux (régime de TVA appliqué) */}
-        <CarteTotaux lignes={lignesTotaux} />
+        {/* Détail des prestations et totaux — les totaux ne se séparent pas de leur titre */}
+        <View wrap={lignesImprimees > LIGNES_BLOC_INSECABLE}>
+          <Text style={styles.sectionTitre} minPresenceAhead={60}>
+            Détail des prestations
+          </Text>
+          <Tableau
+            columns={[
+              { key: "designation", header: "Désignation", flex: 3 },
+              { key: "qte", header: "Qté", flex: 0.8, align: "right" },
+              { key: "pu", header: "P.U. HT", flex: 1.4, align: "right" },
+              { key: "tva", header: "TVA", flex: 0.8, align: "right" },
+              { key: "total", header: "Total HT", flex: 1.4, align: "right" },
+            ]}
+            rows={data.lignes.map((ligne) => ({
+              designation: ligne.designation,
+              qte: String(ligne.quantite),
+              pu: formatEurosFromCents(ligne.prixUnitaireHtCents),
+              tva: `${pct(tauxLigne(ligne))} %`,
+              total: formatEurosFromCents(htLigneCents(ligne)),
+            }))}
+            // Totaux — ventilation TVA par taux (régime de TVA appliqué). Jamais séparés du tableau.
+            suite={<CarteTotaux lignes={lignesTotaux} />}
+          />
+        </View>
 
         {/* Subrogation OPCO */}
         {data.subrogationOpco ? (
@@ -391,6 +476,6 @@ export function FacturePdf({ data }: { data: FactureData }): React.ReactElement 
           )}
         </EncadreDoux>
       </PageCharte>
-    </Document>
+    </Document>,
   );
 }

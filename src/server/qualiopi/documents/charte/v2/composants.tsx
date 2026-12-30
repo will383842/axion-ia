@@ -537,14 +537,22 @@ function Bandeaux({
   );
 }
 
+/** « de l'organisme » par défaut ; avec un nom, « de … » ou « d'… ». */
+function de(nom: string | undefined): string {
+  if (nom === undefined) return "de l'organisme";
+  return /^[aeiouyhàâéèêîïôûù]/i.test(nom) ? `d'${nom}` : `de ${nom}`;
+}
+
 function Avis({
   estSpecimen,
   specimenMotif,
   estEssai,
+  nomOrganisme,
 }: {
   estSpecimen: boolean;
   specimenMotif?: string | undefined;
   estEssai: boolean;
+  nomOrganisme?: string | undefined;
 }): React.ReactElement {
   return (
     <>
@@ -553,7 +561,7 @@ function Avis({
           <Text style={s.avisTitre}>SPÉCIMEN — sans valeur juridique</Text>
           <Text style={s.avisTexte}>
             {specimenMotif ??
-              "Identité de l'organisme incomplète : ce document ne peut pas être remis à un client ou un auditeur."}
+              `Identité ${de(nomOrganisme)} incomplète : ce document ne peut pas être remis à un client ou un auditeur.`}
           </Text>
         </View>
       )}
@@ -578,6 +586,8 @@ export interface PageCharteProps {
   estSpecimen?: boolean;
   specimenMotif?: string;
   eyebrow?: string;
+  /** Nom écrit à la place de « l'organisme » dans le bandeau d'identité incomplète. */
+  nomOrganisme?: string;
   children: React.ReactNode;
 }
 
@@ -593,6 +603,7 @@ export function PageCharte({
   estSpecimen = false,
   specimenMotif,
   eyebrow = "Organisme de formation",
+  nomOrganisme,
   children,
 }: PageCharteProps): React.ReactElement {
   // Une pièce d'essai se reconnaît à son numéro (même détection que la v1 et `QualiopiPage`).
@@ -610,7 +621,12 @@ export function PageCharte({
           <Text style={s.enteteDoc}>{`${docTitle} N° ${docNumber}`}</Text>
         </View>
       </View>
-      <Avis estSpecimen={estSpecimen} specimenMotif={specimenMotif} estEssai={estEssai} />
+      <Avis
+        estSpecimen={estSpecimen}
+        specimenMotif={specimenMotif}
+        estEssai={estEssai}
+        nomOrganisme={nomOrganisme}
+      />
       {children}
       {Pied({ identite })}
     </Page>
@@ -836,6 +852,11 @@ export interface TableauProps {
   emptyRows?: number;
   /** Hauteur minimale des lignes. */
   minRowHeight?: number;
+  /**
+   * Bloc qui ne doit pas quitter le tableau (les totaux) : il est rendu insécable avec les deux
+   * dernières lignes. Absent : rendu inchangé.
+   */
+  suite?: React.ReactNode;
 }
 
 function alignement(c: DataColumn): "left" | "right" | "center" {
@@ -848,6 +869,7 @@ export function Tableau({
   rows,
   emptyRows = 0,
   minRowHeight,
+  suite,
 }: TableauProps): React.ReactElement {
   const ligne = minRowHeight ? [s.tableauLigne, { minHeight: minRowHeight }] : s.tableauLigne;
 
@@ -859,25 +881,34 @@ export function Tableau({
       </React.Fragment>
     ));
 
+  const corps = rows.map((row, idx) => (
+    <View key={idx} style={ligne} wrap={false}>
+      {cellules((c) => {
+        const v = row[c.key];
+        return typeof v === "string" || typeof v === "number" ? (
+          <Text style={[s.tableauCellule, { textAlign: alignement(c) }]}>{v}</Text>
+        ) : (
+          (v ?? <Text style={s.tableauCellule}> </Text>)
+        );
+      })}
+    </View>
+  ));
+  const coupure = suite === undefined ? corps.length : Math.max(0, corps.length - 2);
+
   return (
-    <View style={s.tableau}>
+    <View style={suite === undefined ? s.tableau : {}}>
       <View style={s.tableauEntete} wrap={false}>
         {cellules((c) => (
           <Text style={[s.tableauEnteteCellule, { textAlign: alignement(c) }]}>{c.header}</Text>
         ))}
       </View>
-      {rows.map((row, idx) => (
-        <View key={idx} style={ligne} wrap={false}>
-          {cellules((c) => {
-            const v = row[c.key];
-            return typeof v === "string" || typeof v === "number" ? (
-              <Text style={[s.tableauCellule, { textAlign: alignement(c) }]}>{v}</Text>
-            ) : (
-              (v ?? <Text style={s.tableauCellule}> </Text>)
-            );
-          })}
+      {corps.slice(0, coupure)}
+      {suite === undefined ? null : (
+        <View wrap={false}>
+          <View style={s.tableau}>{corps.slice(coupure)}</View>
+          {suite}
         </View>
-      ))}
+      )}
       {Array.from({ length: emptyRows }).map((_, idx) => (
         <View key={`vide-${idx}`} style={ligne} wrap={false}>
           {cellules(() => (

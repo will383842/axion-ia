@@ -93,6 +93,10 @@ COPY --from=builder --chown=worker:nodejs /app/scripts/securite/rotation-cle-pii
 # ⚠️ `public/fonts` et non `public` entier : le worker ne sert aucun asset HTTP,
 # et copier tout `public` alourdirait l'image de tous les visuels du site.
 COPY --from=builder --chown=worker:nodejs /app/public/fonts ./public/fonts
+# Logos des PDF charte v2 (`charte/v2/logo.ts`) : sans eux, les factures émises par le worker sortent
+# sans logo, sans erreur. Verrouillé par `charte/v2/logo-worker.spec.ts`.
+COPY --from=builder --chown=worker:nodejs /app/public/logo-axion-ia-rectangle-clair.png ./public/
+COPY --from=builder --chown=worker:nodejs /app/public/logo-axion-ia-rectangle-sombre.png ./public/
 
 # Banque d'images : même racine que l'app (getStorageBasePath), sur le volume nommé commun.
 # Les deux conteneurs tournent en uid 1001 ; le worker y écrit les variants et lit/supprime
