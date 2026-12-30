@@ -74,6 +74,7 @@ import {
   setSessionInterEntreprisesAction,
 } from "@/server/actions/qualiopi/inter-entreprises";
 import {
+  apercuFactureDepuisDevisAction,
   genererAvoirAction,
   genererFactureDepuisDevisAction,
 } from "@/server/actions/qualiopi/facturation-hub";
@@ -88,6 +89,29 @@ import {
   enregistrerMontantAccorde,
   transitionnerDossier,
 } from "@/server/qualiopi/financements/dossier-financement";
+
+/**
+ * Comme l'écran : aperçu, puis émission avec les montants affichés. Les crochets des courses sont
+ * suspendus pendant l'aperçu : ils visent l'émission. Un refus de l'aperçu est celui de l'émission.
+ */
+async function confirmerDevis(entree: { devisId: string; acomptePercent?: number }) {
+  const demande = {
+    nature: entree.acomptePercent === undefined ? "solde" : "acompte",
+    ...entree,
+  };
+  const { pendantEmission, placeVerrouillee, devisVerrouille, sessionVerrouillee } = h;
+  h.pendantEmission = h.placeVerrouillee = h.devisVerrouille = h.sessionVerrouillee = null;
+  const apercu = await apercuFactureDepuisDevisAction(demande);
+  Object.assign(h, { pendantEmission, placeVerrouillee, devisVerrouille, sessionVerrouillee });
+  const montants =
+    "data" in apercu ? apercu.data : { htCents: 0, ttcCents: 0, dejaFactureHtCents: 0 };
+  return genererFactureDepuisDevisAction({
+    ...demande,
+    montantHtConfirmeCents: montants.htCents,
+    montantTtcConfirmeCents: montants.ttcCents,
+    dejaFactureConfirmeCents: montants.dejaFactureHtCents,
+  });
+}
 
 const SIREN_A = "732829320";
 const SIREN_B = "552100554";
@@ -1158,7 +1182,7 @@ describe("une session facturée globalement ne se facture pas une seconde fois p
     it("sans report : refus qui renvoie vers le devis, et le solde s'y facture", async () => {
       const e = await place(false);
       const devis = await devisDe(e.sessionId, ids.a);
-      const acompte = await genererFactureDepuisDevisAction({
+      const acompte = await confirmerDevis({
         devisId: devis.id,
         acomptePercent: 30,
       });
@@ -1175,7 +1199,7 @@ describe("une session facturée globalement ne se facture pas une seconde fois p
         code: "deja_facturee",
       });
       expect(await originales(e.sessionId)).toBe(0);
-      const solde = await genererFactureDepuisDevisAction({ devisId: devis.id });
+      const solde = await confirmerDevis({ devisId: devis.id });
       if (!("data" in solde)) throw new Error(solde.error);
       expect(
         await prisma.factureFormation.findUniqueOrThrow({ where: { id: solde.data.factureId } }),
@@ -1768,9 +1792,9 @@ describe("une session facturée globalement ne se facture pas une seconde fois p
   });
 
   describe("facturer un devis dont des places sont déjà facturées", () => {
-    const facturerDevis = (devisId: string) => genererFactureDepuisDevisAction({ devisId });
+    const facturerDevis = (devisId: string) => confirmerDevis({ devisId });
     const acompteDevis = (devisId: string, acomptePercent: number) =>
-      genererFactureDepuisDevisAction({ devisId, acomptePercent });
+      confirmerDevis({ devisId, acomptePercent });
     const facturesDuDevis = (devisId: string) =>
       prisma.factureFormation.count({ where: { devisId } });
 
@@ -2040,7 +2064,7 @@ describe("une session facturée globalement ne se facture pas une seconde fois p
         h.devisVerrouille = null;
         r = await facturerSession(e.sessionId);
       };
-      expect(await genererFactureDepuisDevisAction({ devisId: devis.id })).toHaveProperty("data");
+      expect(await confirmerDevis({ devisId: devis.id })).toHaveProperty("data");
       expect(r).toMatchObject({ code: "verrou_pris" });
       expect(await originales(e.sessionId)).toBe(0);
       expect(await facturesEmises(e.sessionId, devis.id)).toBe(1);
@@ -2052,7 +2076,7 @@ describe("une session facturée globalement ne se facture pas une seconde fois p
       let r: unknown;
       h.pendantEmission = async () => {
         h.pendantEmission = null;
-        r = await genererFactureDepuisDevisAction({ devisId: devis.id });
+        r = await confirmerDevis({ devisId: devis.id });
       };
       expect(await facturerSession(e.sessionId)).toHaveProperty("data");
       expect(r).toEqual({ error: expect.stringMatching(/en cours/) });
@@ -2063,10 +2087,7 @@ describe("une session facturée globalement ne se facture pas une seconde fois p
     it("COURSE : les deux demandées en même temps → jamais plus d'une facture", async () => {
       const e = await place(false);
       const devis = await devisDe(e.sessionId, ids.a);
-      await Promise.all([
-        facturerSession(e.sessionId),
-        genererFactureDepuisDevisAction({ devisId: devis.id }),
-      ]);
+      await Promise.all([facturerSession(e.sessionId), confirmerDevis({ devisId: devis.id })]);
       expect(await facturesEmises(e.sessionId, devis.id)).toBeLessThanOrEqual(1);
     });
   });
@@ -2148,7 +2169,7 @@ describe("une session facturée globalement ne se facture pas une seconde fois p
         else if (quoi === "place") h.placeVerrouillee = pendant;
         else h.devisVerrouille = pendant;
         const emise = devis
-          ? await genererFactureDepuisDevisAction({ devisId: devis.id })
+          ? await confirmerDevis({ devisId: devis.id })
           : quoi === "place"
             ? await facturerPlace(e.id)
             : await facturerSession(e.sessionId);
@@ -2167,7 +2188,7 @@ describe("une session facturée globalement ne se facture pas une seconde fois p
         h.sessionVerrouillee = null;
         r.push(await facturerSession(e.sessionId));
         r.push(await facturerPlace(e.id));
-        r.push(await genererFactureDepuisDevisAction({ devisId: devis.id }));
+        r.push(await confirmerDevis({ devisId: devis.id }));
       };
       const { sessionId } = await reporter(e);
       expect(r).toEqual([

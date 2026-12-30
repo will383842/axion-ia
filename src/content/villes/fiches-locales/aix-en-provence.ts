@@ -202,7 +202,7 @@ export const FICHE_AIX_EN_PROVENCE: FicheLocale = {
     tissu:
       "Au dernier relevé de l’Urssaf (fin 2025), Aix-en-Provence totalise 95 664 salariés répartis dans 7 390 établissements du privé. Un groupe écrase les autres : le pôle scientifique, technique et administratif, avec 1 811 établissements et 29 896 salariés, soit près d’un tiers des emplois privés de la commune. Derrière, le commerce aligne 1 516 établissements, le secteur administration-enseignement-santé hors fonction publique 740, la restauration-hôtellerie 728 et les autres services 612. L’information et la communication, avec 409 établissements, mobilise 11 892 salariés, presque autant que le commerce (12 379).",
     ecosysteme:
-      "Trois établissements d’enseignement supérieur situent Aix-en-Provence sur la carte publique. Aix-Marseille Université se présente comme la plus grande université francophone pluridisciplinaire. Sciences Po Aix se définit comme une grande école de sciences humaines et sociales et cite, sur son site, un espace Marceau Long. Arts et Métiers, école nationale supérieure d’ingénieurs, annonce un campus à Aix-en-Provence. Aucune de ces institutions n’est notre partenaire : nous les citons parce que leurs sites officiels, à la date de consultation, le permettent.",
+      "Trois établissements d’enseignement supérieur situent Aix-en-Provence sur la carte publique. Aix-Marseille Université se présente comme la plus grande université francophone pluridisciplinaire. Sciences Po Aix se définit comme une grande école de sciences humaines et sociales et cite, sur son site, un espace Marceau Long. Arts et Métiers, école nationale supérieure d’ingénieurs, annonce un campus à Aix-en-Provence.",
     zone: "La métropole d’Aix-Marseille-Provence réunit 1 939 077 habitants dans 92 communes. Aix-en-Provence en fait partie, avec Cadolive, Éguilles, Jouques, Le Puy-Sainte-Réparade, Miramas, Rognes, Saint-Savournin et Venelles. Notre équipe se rend directement chez l’entrepreneur, dans le centre aixois comme dans une commune éloignée de l’agglomération, car aucun local n’existe de notre côté dans la région. Un entretien gratuit prépare la journée, qui se tient ensuite sur place avec vos collaborateurs, autour de vos propres dossiers.",
   },
   faqLocale: [
@@ -212,11 +212,11 @@ export const FICHE_AIX_EN_PROVENCE: FicheLocale = {
     },
     {
       q: "Intervenez-vous à Venelles, Éguilles ou Rognes ?",
-      a: "Oui. Toutes les 92 communes métropolitaines sont couvertes, de Cadolive à Venelles, en passant par Jouques, Miramas ou Saint-Savournin. Aucun local régional ne nous appartient : l’équipe arrive chez vous avec son matériel. Le lieu exact et la date sont arrêtés pendant le premier entretien gratuit, sans réservation préalable de votre part.",
+      a: "Oui. Toutes les 92 communes métropolitaines sont couvertes, de Cadolive à Venelles, en passant par Jouques, Miramas ou Saint-Savournin. Aucun local régional ne nous appartient : l’équipe arrive dans votre entreprise avec son matériel. Le lieu exact et la date sont arrêtés pendant le premier entretien gratuit, sans réservation préalable de votre part.",
     },
     {
-      q: "Que savoir des écoles et universités citées pour Aix-en-Provence ?",
-      a: "Aix-Marseille Université se présente comme la plus grande université francophone pluridisciplinaire, Sciences Po Aix comme une grande école de sciences humaines et sociales, et Arts et Métiers annonce un campus aixois. Ces descriptions viennent de leurs propres pages, à la date de consultation ; nous n’y ajoutons aucune appréciation. Les liens vers leurs pages se trouvent au pied de la fiche pour comparer leurs offres.",
+      q: "Quelles écoles et universités compte Aix-en-Provence ?",
+      a: "Parmi les repères de l’enseignement supérieur aixois, Aix-Marseille Université se présente comme la plus grande université francophone pluridisciplinaire, Sciences Po Aix comme une grande école de sciences humaines et sociales, et Arts et Métiers annonce un campus à Aix. Pour comparer leurs offres, mieux vaut consulter directement les sites de ces trois établissements.",
     },
   ],
   identite: {

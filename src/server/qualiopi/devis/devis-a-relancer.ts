@@ -12,6 +12,7 @@ import {
   TEMPLATE_RELANCE_DEVIS,
 } from "@/features/dossier-client/fiche/relance-devis";
 import { ACTION_REMIS_MAIN_PROPRE } from "@/server/qualiopi/devis/canal-emission";
+import { devisDansSaValidite } from "@/server/qualiopi/devis/date-validite";
 
 export const JOURS_AVANT_RELANCE_DEVIS = 3;
 export const JOURS_ENTRE_RELANCES_DEVIS = 7;
@@ -106,7 +107,7 @@ export function estCandidatARelance(
   return (
     d.statut === "envoye" &&
     etatListe === "attente_client" &&
-    d.dateValidite.getTime() >= maintenant.getTime() &&
+    devisDansSaValidite(d.dateValidite, maintenant) &&
     d.sentAt != null &&
     maintenant.getTime() - d.sentAt.getTime() >= JOURS_AVANT_RELANCE_DEVIS * JOUR_MS
   );

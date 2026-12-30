@@ -6,9 +6,11 @@
  *  - méta-description au-dessus de 160 caractères : coupée proprement (fin de phrase, sinon fin de mot) ;
  *  - H1 resté dans le corps : retiré (le titre de la page est posé ailleurs) ;
  *  - résidus markdown dans le corps HTML (`**gras**`, `## titre` en tête de ligne) : retirés ;
- *  - plus de 8 H2 : les H2 au-delà du huitième deviennent des H3 (aucun contenu coupé).
+ *  - plus de 8 H2 : les H2 au-delà du huitième deviennent des H3 (aucun contenu coupé) ;
+ *  - phrase de coulisses (« Notre dossier n'en cite pas… ») sans nombre ni lien : retirée.
  */
 
+import { phrasesDe } from "../reparation-fond";
 import type { ArticleRedige } from "../roles/redacteur";
 
 export const META_DESCRIPTION_MAX = 160;
@@ -39,6 +41,34 @@ export interface SortieMecanique extends EntreeMecanique {
   readonly reparations: string[];
 }
 
+/**
+ * « Notre dossier » ou « dossier de preuves / de sources » … « ne cite, ne donne ou ne dit pas » : le
+ * lecteur n'en sait rien. « Le dossier » seul, ou le dossier d'autre chose, peut être le sien.
+ */
+const COULISSES =
+  /(?<![\p{L}])(?:notre\s+dossier(?!\s+(?:de\s|du\s|des\s|d['’])(?!\s*(?:preuves?|sources?)(?![\p{L}])))|dossier\s+des?\s+(?:preuves?|sources?))(?![\p{L}])[^.!?]*?(?<![\p{L}])n(?:e\s+|['’])[^.!?]{0,20}?(?<![\p{L}])(?:cite|donne|dit)(?![\p{L}])/iu;
+const NOUS = /(?<![\p{L}])(?:nous|notre|nos)(?![\p{L}])/iu;
+
+function estPhraseInterne(phrase: string): boolean {
+  const t = phrase.replace(/&nbsp;/g, " ");
+  const ouvrantes = t.match(/<(?!\/)[a-z][^<>]*(?<!\/)>/gi)?.length ?? 0;
+  const fermantes = t.match(/<\/[a-z][^<>]*>/gi)?.length ?? 0;
+  return (
+    // Balises équilibrées : retirer la phrase ne casse pas le HTML.
+    ouvrantes === fermantes &&
+    !/<a[\s>]|https?:|\p{N}/iu.test(t) &&
+    COULISSES.test(t) &&
+    NOUS.test(t)
+  );
+}
+
+/** Le texte sans ses phrases de coulisses ; inchangé s'il n'en resterait rien. */
+function sansPhrasesInternes(texte: string): string {
+  const toutes = phrasesDe(texte);
+  const gardees = toutes.filter((p) => !estPhraseInterne(p));
+  return gardees.length === 0 || gardees.length === toutes.length ? texte : gardees.join(" ");
+}
+
 export function reparerMecaniquement(entree: EntreeMecanique): SortieMecanique {
   const reparations: string[] = [];
   let corps = entree.article.bodyHtml;
@@ -66,9 +96,25 @@ export function reparerMecaniquement(entree: EntreeMecanique): SortieMecanique {
   });
   if (trop) reparations.push("h2_en_trop_passes_en_h3");
 
+  const avantCoulisses = corps;
+  corps = corps.replace(
+    /(<(p|li)(?=[\s>])[^>]*>)([\s\S]*?)(<\/\2>)/gi,
+    (_, ouvre: string, _nom, dedans: string, ferme: string) =>
+      `${ouvre}${sansPhrasesInternes(dedans)}${ferme}`,
+  );
+  const directAnswer = sansPhrasesInternes(entree.article.directAnswer);
+  const faq = entree.article.faq.map((f) => ({ ...f, answer: sansPhrasesInternes(f.answer) }));
+  if (
+    corps !== avantCoulisses ||
+    directAnswer !== entree.article.directAnswer ||
+    faq.some((f, i) => f.answer !== entree.article.faq[i]!.answer)
+  ) {
+    reparations.push("phrase_interne_retiree");
+  }
+
   if (reparations.length === 0) return { ...entree, reparations };
   return {
-    article: { ...entree.article, bodyHtml: corps },
+    article: { ...entree.article, directAnswer, bodyHtml: corps, faq },
     metaDescription: meta,
     reparations,
   };

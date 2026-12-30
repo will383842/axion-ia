@@ -175,3 +175,17 @@ describe("getQualiopiReferenceDataStatus", () => {
     expect(status.configKeysTotal).toBeGreaterThan(0);
   });
 });
+
+describe("compteur des clés renseignées", () => {
+  it("ne compte que les clés du registre : jamais plus que le total", async () => {
+    const count = vi.fn(async (args: { where: { key?: { in: string[] } } }) =>
+      args.where.key ? args.where.key.in.length : 9999,
+    );
+    const statut = await getQualiopiReferenceDataStatus({
+      siteSetting: { count },
+      offreSite: { count: vi.fn(async () => 0) },
+      grilleQualiteConfig: { findFirst: vi.fn(async () => null) },
+    } as never);
+    expect(statut.configKeysSet).toBeLessThanOrEqual(statut.configKeysTotal);
+  });
+});

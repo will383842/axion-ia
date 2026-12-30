@@ -25,11 +25,11 @@ export const TEXTES = {
 } as const;
 
 export const PARCOURS = {
-  titre: { avant: "Trois temps, ", accent: "chez vous" } satisfies TexteAccent,
+  titre: { avant: "Trois temps, ", accent: "dans vos locaux" } satisfies TexteAccent,
   noeuds: [
     { titre: "Vous réservez un appel", texte: "En visio ou par téléphone." },
     { titre: "Une personne vous répond", texte: "Du département, ou de la zone voisine." },
-    { titre: "La Journée IA chez vous", texte: "Dans vos locaux, partout en France." },
+    { titre: "La Journée IA sur place", texte: "Dans vos locaux, partout en France." },
   ],
 } as const;
 

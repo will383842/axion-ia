@@ -1,6 +1,6 @@
 name: Contrôle de la production (lecture seule, manuel)
 
-# Treize lignes et une note dans le journal, aucune autre valeur :
+# Des lignes prévues et une note dans le journal, aucune autre valeur :
 #   · l'antivirus répond-il depuis le site, et depuis le worker (oui / non) ;
 #   · CANDIDATS_REPONSES_RECUES_ENABLED dans le worker (allumé / éteint) ;
 #   · Traefik : version majeure (« 3.x »), dossier dynamique surveillé (oui / non), noms des points d'entrée ;
@@ -11,13 +11,19 @@ name: Contrôle de la production (lecture seule, manuel)
 #   · deux nombres lus dans la base, transaction en lecture seule : sessions de test interne, et inscriptions de test
 #     interne dont la session ne l'est pas ;
 #   · même transaction : la version suivante du contrat apporteur est-elle déjà signée ou proposée (aucune / au moins
-#     une, jamais un nombre).
+#     une, jamais un nombre) ;
+#   · chaque script de sauvegarde posé sur le serveur : identique à celui de main (oui / non / absent), par empreinte ;
+#   · certificat que l'origine sert pour coolify : jours restants, et moyen de renouvellement (http / dns / tls) ;
+#   · copie verrouillée de la base, depuis le runner : âge en heures du plus récent objet, nombre d'objets de moins de
+#     48 h, taille plausible (oui / non), verrou (oui / non). Aucun nom d'objet.
 # « illisible » ou « inconnu » = contrôle impossible : les autres ont lieu, puis le run finit en rouge. Un « non », un
 # « éteint », un « refusé » ou un « injoignable » laisse le run vert : lire les lignes.
 # Rien n'est écrit sur le serveur : le script y est lu sur l'entrée standard, jamais copié.
 #
 # Secrets : HETZNER_SSH_KEY, HETZNER_HOST, COOLIFY_APP_UUID,
-# COOLIFY_WORKER_APP_UUID, R2_ENDPOINT, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY.
+# COOLIFY_WORKER_APP_UUID, R2_ENDPOINT, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, et CLOUDFLARE_R2_LECTURE_TOKEN
+# (facultatif, lecture seule des réglages R2 : l'API S3 ne rend pas le verrou. Absent, le verrou est « non contrôlé »
+# et le run reste vert).
 # Variable obligatoire : EMPREINTE_HOTE_SSH (« SHA256:… »), empreinte attendue de la clé d'hôte.
 
 on:
@@ -57,10 +63,17 @@ jobs:
           for nom in COOLIFY_APP_UUID COOLIFY_WORKER_APP_UUID; do
             [[ "${!nom:-}" =~ ^[a-z0-9]+$ ]] || { echo "::error::secret $nom absent ou inattendu"; exit 1; }
           done
+          # Empreintes de main (le seul endroit d'où ce workflow tourne) : des noms et de l'hexadécimal.
+          attendus=()
+          for f in scripts/vps/run-*.sh scripts/vps/verifier-miroir-storagebox.sh; do
+            somme="$(sha256sum <"$f")"
+            attendus+=("'${f##*/}:${somme%% *}'")
+          done
           status=0
-          # shellcheck disable=SC2029 # les deux identifiants, contrôlés ci-dessus, se développent ici
+          # shellcheck disable=SC2029 # identifiants contrôlés ci-dessus et empreintes : tout se développe ici
           cat scripts/vps/traefik-lecture.sh scripts/vps/r2-lecture.sh scripts/vps/controle-production-lecture.sh |
-            ssh serveur "bash -s -- '$COOLIFY_APP_UUID' '$COOLIFY_WORKER_APP_UUID'" | tee rapport.txt || status=$?
+            ssh serveur "bash -s -- '$COOLIFY_APP_UUID' '$COOLIFY_WORKER_APP_UUID' ${attendus[*]}" |
+            tee rapport.txt || status=$?
           cat rapport.txt >> "$GITHUB_STEP_SUMMARY"
           [ "$status" -eq 0 ] || { echo "::error::au moins une réponse est illisible, ou le serveur n'a pas répondu."; exit 1; }
 
@@ -81,3 +94,17 @@ jobs:
           cat scripts/vps/r2-lecture.sh scripts/ci/espaces-copie-lecture.sh | bash -s | tee espaces.txt || status=$?
           cat espaces.txt >> "$GITHUB_STEP_SUMMARY"
           [ "$status" -eq 0 ] || { echo "::error::au moins un espace de copie n'a pas pu être contrôlé."; exit 1; }
+
+      - name: Lire la copie verrouillée de la base
+        if: ${{ !cancelled() }}
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          CLOUDFLARE_R2_LECTURE_TOKEN: ${{ secrets.CLOUDFLARE_R2_LECTURE_TOKEN }}
+        run: |
+          set -euo pipefail
+          status=0
+          node scripts/ci/copie-verrouillee-lecture.mjs | tee copie.txt || status=$?
+          cat copie.txt >> "$GITHUB_STEP_SUMMARY"
+          [ "$status" -eq 0 ] || { echo "::error::au moins une preuve de la copie verrouillée est illisible."; exit 1; }

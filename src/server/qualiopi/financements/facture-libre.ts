@@ -21,6 +21,8 @@
  */
 
 import { ajouterJoursPiece, anneePiece, dateFrPiece } from "@/lib/dates-pieces";
+import { phraseTropPercu, type TropPercu } from "@/server/qualiopi/financements/trop-percu";
+import { eurosFr } from "@/server/qualiopi/financements/euros-fr";
 import { estNumeroEssai, numeroEssai } from "@/server/qualiopi/essai/numerotation";
 import React from "react";
 import { prisma } from "@/lib/prisma";
@@ -126,6 +128,21 @@ function adresseClient(client: {
   return client.adresse ?? undefined;
 }
 
+/** Totaux que porterait la facture, avec le régime et les taux de l'émission. N'écrit rien. */
+export async function totauxFactureAEmettre(
+  lignes: LigneFacture[],
+  activite: GenererFactureLibreInput["activite"],
+): Promise<{ totalHtCents: number; totalTtcCents: number }> {
+  const regimeTva = regimeTvaDepuisConfig(await getQualiopiConfig("regime_tva"));
+  const tauxStandard = (await getQualiopiConfig("taux_tva_standard_percent")) || TAUX_TVA_STANDARD;
+  const { totalHtCents, totalTtcCents } = computeTotauxFacture(
+    normaliserLignesPourActivite(lignes, activite, regimeTva, tauxStandard),
+    regimeTva,
+    tauxStandard,
+  );
+  return { totalHtCents, totalTtcCents };
+}
+
 /**
  * Émet une facture libre (statut `emise`) + PDF. Miroir de
  * `genererFactureFormation` (facturation-service.ts) pour une prestation sans
@@ -138,6 +155,8 @@ export async function genererFactureLibre(
   options: {
     /** Dans la transaction de création, juste avant l'écriture. Des lignes rendues REMPLACENT celles de `input`. */
     avant?: (tx: Prisma.TransactionClient) => Promise<LigneFacture[] | void>;
+    /** TTC annoncé à la personne : si celui de la facture diffère, rien n'est créé. */
+    ttcConfirme?: { cents: number; refus: string };
   } = {},
 ): Promise<GenererFactureLibreResult> {
   if (process.env["DATABASE_URL"]?.includes("stub.invalid")) {
@@ -229,6 +248,10 @@ export async function genererFactureLibre(
         if (relues) {
           lignes = normaliserLignesPourActivite(relues, input.activite, regimeTva, tauxStandard);
           totaux = computeTotauxFacture(lignes, regimeTva, tauxStandard);
+        }
+        const ttcConfirme = options.ttcConfirme;
+        if (ttcConfirme !== undefined && totaux.totalTtcCents !== ttcConfirme.cents) {
+          throw new Error(ttcConfirme.refus);
         }
         const creee = await tx.factureFormation.create({
           data: {
@@ -546,13 +569,13 @@ export async function genererAvoirFacture(
     (input.montantTtcCents <= 0 || input.montantTtcCents > restantTtcCents)
   ) {
     throw new Error(
-      `Montant d'avoir invalide : ${input.montantTtcCents} centimes TTC (restant rectifiable : ${restantTtcCents}).`,
+      `Montant d'avoir invalide : ${eurosFr(input.montantTtcCents)} TTC (restant rectifiable : ${eurosFr(restantTtcCents)} TTC).`,
     );
   }
   const demandeHtCents = input.montantPartielHtCents ?? restantHtCents;
   if (demandeHtCents <= 0 || demandeHtCents > restantHtCents) {
     throw new Error(
-      `Montant d'avoir invalide : ${demandeHtCents} centimes HT (restant rectifiable : ${restantHtCents}).`,
+      `Montant d'avoir invalide : ${eurosFr(demandeHtCents)} HT (restant rectifiable : ${eurosFr(restantHtCents)} HT).`,
     );
   }
 
@@ -618,7 +641,7 @@ export async function genererAvoirFacture(
     if (!conv.ok) throw new Error(conv.message);
     if (conv.htCents > restantHtCents) {
       throw new Error(
-        `Montant d'avoir invalide : ${conv.htCents} centimes HT (restant rectifiable : ${restantHtCents}).`,
+        `Montant d'avoir invalide : ${eurosFr(conv.htCents)} HT (restant rectifiable : ${eurosFr(restantHtCents)} HT).`,
       );
     }
     montantHtPartiel = conv.htCents;
@@ -880,12 +903,28 @@ export interface EnregistrerPaiementInput {
   reference?: string;
   notes?: string;
   recordedByAdminId: string;
+  /**
+   * Fourni : un montant supérieur au reste dû est refusé, sauf si le reste dû ET le total déjà
+   * encaissé confirmés valent ceux relus sous verrou. Le total encaissé change à chaque
+   * encaissement : une confirmation ne sert donc qu'une fois, même quand le reste dû reste 0.
+   */
+  gardeTropPercu?: { confirme?: { resteCents: number; encaisseCents: number } };
+}
+
+/** Refus : montant supérieur au reste dû, non confirmé. */
+export class TropPercuNonConfirme extends Error {
+  constructor(readonly tropPercu: TropPercu) {
+    super(`${phraseTropPercu(tropPercu)} Confirmez pour enregistrer ce trop-perçu.`);
+    this.name = "TropPercuNonConfirme";
+  }
 }
 
 export interface EnregistrerPaiementResult {
   paymentId: string;
   statut: "partiellement_payee" | "payee";
   resteACents: number;
+  /** Présent si un trop-perçu confirmé vient d'être enregistré. */
+  tropPercuAccepte?: { resteDuCents: number };
 }
 
 const MODE_TO_LOW_LEVEL: Record<ModePaiementManuel, string> = {
@@ -959,6 +998,27 @@ export async function enregistrerPaiementFacture(
       );
     }
 
+    let tropPercuAccepte: { resteDuCents: number } | undefined;
+    if (input.gardeTropPercu !== undefined) {
+      const anterieurs = await tx.payment.findMany({
+        where: { factureFormationId: facture.id, status: "succeeded" },
+        select: { amountCents: true },
+      });
+      const encaisseCents = anterieurs.reduce((somme, p) => somme + p.amountCents, 0);
+      const resteDuCents = Math.max(0, montantDu - encaisseCents);
+      if (input.montantCents > resteDuCents) {
+        const confirme = input.gardeTropPercu.confirme;
+        if (confirme?.resteCents !== resteDuCents || confirme.encaisseCents !== encaisseCents) {
+          throw new TropPercuNonConfirme({
+            montantCents: input.montantCents,
+            resteDuCents,
+            encaisseCents,
+          });
+        }
+        tropPercuAccepte = { resteDuCents };
+      }
+    }
+
     const payment = await tx.payment.create({
       data: {
         factureFormationId: facture.id,
@@ -1026,6 +1086,7 @@ export async function enregistrerPaiementFacture(
       statut: dejaPayee ? ("payee" as const) : statut,
       resteACents: dejaPayee ? 0 : Math.max(0, montantDu - totalEncaisse),
       dossierFinancementId: facture.dossierFinancementId,
+      ...(tropPercuAccepte !== undefined ? { tropPercuAccepte } : {}),
     };
   });
 
@@ -1051,5 +1112,10 @@ export async function enregistrerPaiementFacture(
     }
   }
 
-  return { paymentId: result.paymentId, statut: result.statut, resteACents: result.resteACents };
+  return {
+    paymentId: result.paymentId,
+    statut: result.statut,
+    resteACents: result.resteACents,
+    ...(result.tropPercuAccepte !== undefined ? { tropPercuAccepte: result.tropPercuAccepte } : {}),
+  };
 }

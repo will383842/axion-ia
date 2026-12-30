@@ -49,7 +49,7 @@ export const LABENNE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Labenne et le sud des Landes ?",
-      a: "Oui, Axion-IA.com intervient à Labenne et tout le sud des Landes (Capbreton, Ondres, Tarnos, Saint-Martin-de-Seignanx). Couverture plage, zone commerciale et bourg. Nous nous déplaçons chez vous, partout en France.",
+      a: "Oui, Axion-IA.com intervient à Labenne et tout le sud des Landes (Capbreton, Ondres, Tarnos, Saint-Martin-de-Seignanx). Couverture plage, zone commerciale et bourg. Nous nous déplaçons dans votre entreprise, partout en France.",
     },
     {
       q: "Proposez-vous des audits IA pour les campings labennais ?",

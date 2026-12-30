@@ -233,7 +233,7 @@ export const AUXERRE_COPY: VilleCopy = {
     },
     {
       q: "Intervenez-vous à Auxerre ?",
-      a: "Oui, nous intervenons à Auxerre pour réaliser audits, interventions et implémentations directement chez vous, dans un délai de 5 jours ouvrés.",
+      a: "Oui, nous intervenons à Auxerre pour réaliser audits, interventions et implémentations directement dans vos locaux, dans un délai de 5 jours ouvrés.",
     },
     {
       q: "Quels secteurs auxerrois Axion-IA.com accompagne-t-il ?",

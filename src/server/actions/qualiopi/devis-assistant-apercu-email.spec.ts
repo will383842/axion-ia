@@ -82,7 +82,7 @@ const devis = (over: Record<string, unknown> = {}, client: Record<string, unknow
   montantOpcoEstimeCents: null,
   resteAChargeCents: null,
   montantTotalHtCents: 150000,
-  dateValidite: new Date("2026-12-31T00:00:00Z"),
+  dateValidite: new Date("2099-12-31T00:00:00Z"),
   offre: null,
   conditionsParticulieres: null,
   client: {

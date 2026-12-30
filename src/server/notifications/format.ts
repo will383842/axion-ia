@@ -243,6 +243,16 @@ function formatKV(label: string, value: string | number | null | undefined): str
   return `• *${escapeMarkdownV2(label)}* : ${escapeMarkdownV2(String(value))}`;
 }
 
+/** Une ligne par champ, jamais le JSON entier. Les bornes gardent le message court. */
+function lignesDeDetails(details: Record<string, unknown> | undefined): (string | null)[] {
+  return Object.entries(details ?? {})
+    .slice(0, 12)
+    .map(([cle, valeur]) => {
+      const texte = typeof valeur === "object" ? JSON.stringify(valeur) : String(valeur ?? "");
+      return formatKV(cle.charAt(0).toUpperCase() + cle.slice(1), texte.slice(0, 200));
+    });
+}
+
 /**
  * Extrait le corps texte des call-sites legacy passés via `sendTelegram()`
  * (`@/lib/telegram`), dont le payload a la forme `{ kind, details: { legacyBody } }`.
@@ -983,10 +993,11 @@ function formatBody(event: NotificationEvent): string {
     }
     case "SECURITY_ALERT": {
       const p = event.payload;
+      const legacy = legacyBodyOf(p);
       return [
         formatKV("Type", p.kind),
         formatKV("IP", p.ip),
-        formatKV("Détails", JSON.stringify(p.details).slice(0, 800)),
+        ...(legacy ? [escapeMarkdownV2(legacy.slice(0, 800))] : lignesDeDetails(p.details)),
       ]
         .filter((v): v is string => v !== null)
         .join("\n");
