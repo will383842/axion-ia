@@ -1273,6 +1273,30 @@ describe("lancerContenu : reprise après écriture (R4)", () => {
     expect(redigerArticle).not.toHaveBeenCalled();
   });
 
+  it("reprise : un dépassement mémorisé et relu au registre n'est compté qu'une fois", async () => {
+    const budget = (usd: string) => ({
+      section: "global" as const,
+      probleme: "budget_depasse",
+      attendu: `Budget dépassé après un appel déjà payé : rôle collecteur à ${usd} $`,
+      demandeePar: "orchestrateur" as const,
+      nature: "doute" as const,
+    });
+    const mem = {
+      ...memoireReprise(),
+      relireReprise: async () => ({ article, reecritures: 0, avis: [budget("1.40")] }) as never,
+    };
+    const { p, deposes } = ports(async () => porteOk);
+    await lancerContenu(besoin, {
+      ...p,
+      ...mem,
+      depensesAnterieures: async () => ({ collecteur: 1.46 }),
+    });
+    const budgets = (
+      deposes[0] as { correctionsARelire: Array<{ probleme: string }> }
+    ).correctionsARelire.filter((c) => c.probleme === "budget_depasse");
+    expect(budgets).toHaveLength(1);
+  });
+
   it("un article repris n'est pas soumis au test d'avant écriture (déjà payé)", async () => {
     const mem = {
       ...memoireReprise(),
