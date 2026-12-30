@@ -10,6 +10,7 @@ import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { PrismaClient, type Prisma } from "../../../prisma/generated/client";
+import { lignesDEssai, retirerLignesDEssai } from "./menage-essai";
 
 vi.mock("server-only", () => ({}));
 
@@ -20,6 +21,8 @@ const db = new PrismaClient();
 const JOUR = 86_400_000;
 const suffixe = () => randomUUID().slice(0, 10).toUpperCase();
 let formationId = "";
+/** Identifiants créés par ce fichier : le ménage part d'eux. */
+const crees = lignesDEssai();
 
 beforeAll(async () => {
   if (!process.env["DATABASE_URL"]) throw new Error("DATABASE_URL (base d'essai) est obligatoire.");
@@ -38,6 +41,7 @@ beforeAll(async () => {
       anglePedagogiqueFr: "Angle",
     },
   });
+  crees.offreIds.push(offre.id);
   const formation = await db.formation.create({
     data: {
       numero: `T446L-${s}`,
@@ -48,9 +52,11 @@ beforeAll(async () => {
     },
   });
   formationId = formation.id;
+  crees.formationIds.push(formation.id);
 });
 
 afterAll(async () => {
+  await retirerLignesDEssai(db, crees);
   await db.$disconnect();
 });
 
@@ -82,6 +88,7 @@ describe("REFONTE-446 : « Dossiers et contrats »", () => {
         actif: false,
       },
     });
+    crees.formateurIds.push(f.id);
     const commun = {
       type: "contrat_sous_traitance" as const,
       trainerId: f.id,
