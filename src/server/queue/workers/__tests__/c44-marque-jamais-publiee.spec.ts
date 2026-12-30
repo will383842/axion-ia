@@ -163,6 +163,7 @@ interface Options {
   html?: string;
   reviewedBy?: string | null;
   plan365?: boolean;
+  sansReserve?: boolean;
 }
 
 function fiche(o: Options = {}) {
@@ -194,6 +195,7 @@ function fiche(o: Options = {}) {
           ...(o.marque === "absente"
             ? {}
             : { relectureObligatoire: o.marque === undefined ? true : o.marque }),
+          ...(o.sansReserve ? { sansReserve: true } : {}),
         },
       },
       inputPayload: { title: "Titre", ...(o.plan365 ? { plan365: { id: "E01", n: 1 } } : {}) },
@@ -251,8 +253,18 @@ afterEach(() => {
 const VOIES: ReadonlyArray<
   readonly [string, Record<string, unknown>, Options, Partial<PublishJobData>]
 > = [
-  ["blog automatique", { publicationAutoBlog: true }, {}, {}],
-  ["plan 365 automatique", { publicationAutoBlog: false }, { plan365: true }, {}],
+  [
+    "blog automatique",
+    { publicationSansRelectureAutorisee: true, publicationAutoBlog: true },
+    {},
+    {},
+  ],
+  [
+    "plan 365 automatique",
+    { publicationSansRelectureAutorisee: true, publicationAutoBlog: false },
+    { plan365: true },
+    {},
+  ],
   [
     "politique générale « sans relecture »",
     {
@@ -307,6 +319,25 @@ describe("marque « relecture obligatoire » : aucune voie ne publie sans une pe
     reviewFindMock.mockResolvedValue(fiche({ reviewedBy: "relecteur-1" }));
     await publier();
     expect(articleCreateMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("réglage « titres 2027 sans relecture » (éteint par défaut)", () => {
+  const LEVEE = { publicationSansRelectureAutorisee: true };
+  const jouer = async (p: Record<string, unknown>) => {
+    politiques(p);
+    reviewFindMock.mockResolvedValue(fiche({ plan365: true, sansReserve: true }));
+    await publier();
+    return articleCreateMock.mock.calls.length;
+  };
+  it("éteint : un article sans réserve n'est pas créé", async () => {
+    expect(await jouer(LEVEE)).toBe(0);
+  });
+  it("allumé, relecture levée : l'article sans réserve est créé", async () => {
+    expect(await jouer({ ...LEVEE, publicationAutoChaine: true })).toBe(1);
+  });
+  it("allumé seul : rien n'est créé", async () => {
+    expect(await jouer({ publicationAutoChaine: true })).toBe(0);
   });
 });
 

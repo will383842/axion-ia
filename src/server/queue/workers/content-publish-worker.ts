@@ -40,10 +40,17 @@ import {
   verifierPreuveDesFaits,
   verifierPlanAllume,
   verifierPorteSansTolerance,
+  verifierPorteToutEvalue,
 } from "@/server/content-gen/plan-365/publication-auto";
 import { planAllumePourPublicationIo } from "@/server/content-gen/plan-365/plan-365-io";
 import { doubleConditionArticleVerifiee } from "@/server/content-gen/quality/double-condition-article";
 import { marqueRelectureObligatoire } from "@/server/content-gen/quality/marque-relecture";
+import {
+  relectureChaineExigee,
+  sortieDeLaChaine,
+  type PolitiquesChaineAuto,
+} from "@/server/content-gen/quality/chaine-sans-relecture";
+import { retenueSansRelecture } from "@/server/content-gen/quality/phrases-sans-preuve-publication";
 import { adresseFinale, refusDePublication } from "@/server/content-gen/publication/adresse-finale";
 import { messageRefusNonForcable } from "@/server/content-gen/quality/refus-non-forcables";
 import { ligneNotesForme } from "@/server/content-gen/porte-qualite/decision-unique";
@@ -604,7 +611,15 @@ async function executePublishPipeline(
   // C44 : `chaine.relectureObligatoire` sans approbation d'une PERSONNE (`reviewedBy`) = aucune voie
   // ne publie. Garde placée avant tout réglage (politique « sans relecture », blog, plan 365, note).
   // Marque abîmée comprise : sur un article « à relire », seul `false` libère.
-  if (!existingArticle && !review.reviewedBy && marqueRelectureObligatoire(output)) {
+  // Seule exception, réglage de console éteint par défaut : article de la chaîne sans AUCUNE réserve.
+  // Réglage lu maintenant, lecture impossible = éteint.
+  const parChaine = sortieDeLaChaine(output);
+  const relectureParMarque = async (): Promise<boolean> => {
+    if (!marqueRelectureObligatoire(output)) return false;
+    const lu = await readContentGenConfigStricte<PolitiquesChaineAuto>("policies", {});
+    return relectureChaineExigee(output, lu.lecture === "ok" ? lu.valeur : null);
+  };
+  if (!existingArticle && !review.reviewedBy && (await relectureParMarque())) {
     const motif =
       "[relecture obligatoire] article marqué « à relire » à la rédaction : une personne doit l'approuver avant toute publication";
     await logStepError(cgJob.id, "validation", `Publication refusée : ${motif}`, {
@@ -783,7 +798,7 @@ async function executePublishPipeline(
     return;
   }
   // C44 lot 2 (R7) : article du BLOG sans relecture humaine, interrupteur de la console allumé (absent =
-  // éteint). Les gardes de relecture (C2, politique, origine plan 365) ne retiennent plus : seul le FOND
+  // éteint). La relecture obligatoire de la console (C2) l'arrête toujours ; celle-ci levée, seul le FOND
   // retient, en aval (doctrine, preuve des faits, porte). Un `reviewedBy` humain reste un feu vert.
   // Deux conditions de plus : (1) la PREUVE DES FAITS complète (fact-check actif, marqueur, couverture),
   // la même que pour le plan 365 : sans elle l'article part en relecture humaine ; (2) un contenu du
@@ -813,6 +828,8 @@ async function executePublishPipeline(
     }).autorise;
   // Publication sans humain décidée sur le seul FOND : plan 365 (double condition) ou blog (R7).
   const autoSouple = autoPlan365 || blogAuto;
+  // Article de la chaîne : un contrôle non évalué, même de forme, garde l'article à relire.
+  const deciderPorte = parChaine ? verifierPorteToutEvalue : verifierPorteSansTolerance;
   if (origineExigeRelecture && !planAllume) {
     await logStepError(
       cgJob.id,
@@ -837,7 +854,10 @@ async function executePublishPipeline(
     rafraichirPastillesConsole();
     return;
   }
-  if (!existingArticle && !review.reviewedBy && !autoSouple) {
+  // Relecture obligatoire dans la console (réglage absent compris) : elle arrête TOUT ce qui a été
+  // approuvé automatiquement et n'est pas encore en ligne, titres 2027 et blog compris. Un article
+  // approuvé par une personne (`reviewedBy`) part toujours.
+  if (!existingArticle && !review.reviewedBy) {
     const politiquesPublication = await readContentGenConfig<PolitiquesRelecture>("policies", {});
     if (relectureObligatoire(politiquesPublication)) {
       await logStepError(
@@ -858,7 +878,7 @@ async function executePublishPipeline(
         data: {
           status: "pending",
           reviewNotes:
-            "[relecture obligatoire] contenu généré : validation humaine avant publication",
+            "[relecture obligatoire] article approuvé automatiquement : la relecture est obligatoire, une personne doit l'approuver avant sa mise en ligne",
         },
       });
       rafraichirPastillesConsole();
@@ -930,6 +950,39 @@ async function executePublishPipeline(
         data: {
           status: "pending",
           reviewNotes: "[Journée IA] relecture humaine obligatoire avant publication",
+        },
+      });
+      rafraichirPastillesConsole();
+      return;
+    }
+  }
+  // Promesse de résultat, client ou personne nommés avec un résultat, SANS chiffre ni guillemets : aucune
+  // autre règle ne les voit. Sans approbation HUMAINE, l'article reste à relire, avec le motif.
+  if (!existingArticle && !review.reviewedBy) {
+    const motif = retenueSansRelecture({
+      contentType: cgJob.contentType,
+      output,
+      inputPayload: cgJob.inputPayload,
+    });
+    if (motif) {
+      await logStepError(cgJob.id, "validation", `Publication refusée : ${motif}`, {
+        phrase_sans_preuve: true,
+      });
+      if (
+        !(await retenirJobSiInchange(cgJob, reviewQueueId, {
+          status: "needs_review",
+          errorMessage: "phrase_sans_preuve",
+        }))
+      )
+        return;
+      await prisma.reviewQueue.update({
+        where: { id: reviewQueueId },
+        data: {
+          status: "pending",
+          reviewNotes: [review.reviewNotes?.slice(0, 500), motif]
+            .filter(Boolean)
+            .join("\n")
+            .slice(0, 2000),
         },
       });
       rafraichirPastillesConsole();
@@ -1072,7 +1125,7 @@ async function executePublishPipeline(
     const retenuParPorte =
       porte.action === "reporter" ||
       porte.action === "retenir" ||
-      (autoSouple && !verifierPorteSansTolerance(porte).autorise);
+      (autoSouple && !deciderPorte(porte).autorise);
     if (intentionReservee && retenuParPorte) {
       await libererIntentionReelle(cgJob.id, intentionReservee);
     }
@@ -1097,7 +1150,7 @@ async function executePublishPipeline(
     // forme non « ok » n'empêche plus la publication ; il est noté au journal. Report B17 : traité
     // juste après. Tout verdict de fond ou toute retenue de preuve : relecture.
     if (autoSouple && porte.action !== "reporter" && porte.action !== "retenir") {
-      const decisionPorte = verifierPorteSansTolerance(porte);
+      const decisionPorte = deciderPorte(porte);
       if (!decisionPorte.autorise) {
         await logStepError(
           cgJob.id,

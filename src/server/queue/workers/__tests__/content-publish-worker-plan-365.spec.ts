@@ -298,10 +298,12 @@ describe("content-publish-worker — plan 365, publication automatique", () => {
     cgUpdateMock.mockClear();
     rqUpdateMock.mockClear();
     readConfigMock.mockReset();
-    // Politique « obligatoire » (rien d'autorisé) : seul le réglage dédié peut ouvrir le plan.
-    // C44 lot 2 : interrupteur du blog coupé, pour figer le comportement d'avant (R7 testé plus bas).
+    // Relecture levée dans la console : sans cela, aucun titre approuvé automatiquement ne part
+    // (testé dans « relecture remise »). Interrupteur du blog coupé (R7 testé plus bas).
     readConfigMock.mockImplementation(async (k: string, def: unknown) =>
-      k === "policies" ? { publicationAutoBlog: false } : def,
+      k === "policies"
+        ? { publicationAutoBlog: false, publicationSansRelectureAutorisee: true }
+        : def,
     );
     redisIncrMock.mockResolvedValue(1);
     process.env.MAX_PUBLISH_PER_DAY = "30";
@@ -422,6 +424,8 @@ describe("content-publish-worker — plan 365, publication automatique", () => {
   });
 
   it("autre origine que le plan 365 : le réglage n'ouvre rien (relecture obligatoire)", async () => {
+    // Relecture obligatoire (rien d'autorisé dans la console).
+    readConfigMock.mockImplementation(async (_k: string, def: unknown) => def);
     reviewFindMock.mockResolvedValue(revue(true, false));
     await lancer({ action: "publier", verdict: publiable });
     expect(codes()).toContain("relecture_humaine_obligatoire");
@@ -450,6 +454,8 @@ describe("content-publish-worker — plan 365, publication automatique", () => {
 
   it("contenu hors plan 365, plan éteint : inchangé (relecture obligatoire de la politique)", async () => {
     planAllumeMock.mockResolvedValue(false);
+    // Relecture obligatoire (rien d'autorisé dans la console).
+    readConfigMock.mockImplementation(async (_k: string, def: unknown) => def);
     reviewFindMock.mockResolvedValue(revue(true, false));
     await lancer({ action: "publier", verdict: publiable });
     expect(codes()).toContain("relecture_humaine_obligatoire");
@@ -525,7 +531,7 @@ describe("content-publish-worker — publication automatique du blog (R7)", () =
     cgUpdateMock.mockClear();
     rqUpdateMock.mockClear();
     readConfigMock.mockReset();
-    policies({ publicationAutoBlog: true });
+    policies({ publicationAutoBlog: true, publicationSansRelectureAutorisee: true });
     etatLecture.impossible = false;
     redisIncrMock.mockResolvedValue(1);
     process.env.MAX_PUBLISH_PER_DAY = "30";
@@ -576,6 +582,7 @@ describe("content-publish-worker — publication automatique du blog (R7)", () =
 
   it('interrupteur : erreur de lecture, "false" en chaîne, null, 0 = ÉTEINT (échec fermé)', async () => {
     etatLecture.impossible = true;
+    policies({ publicationAutoBlog: true });
     reviewFindMock.mockResolvedValue(blog());
     await lancer({ action: "publier", verdict: publiable });
     expect(codes()).toContain("relecture_humaine_obligatoire");
@@ -589,6 +596,7 @@ describe("content-publish-worker — publication automatique du blog (R7)", () =
   });
 
   it("un type qui n'est pas du blog garde la relecture obligatoire", async () => {
+    policies({ publicationAutoBlog: true });
     reviewFindMock.mockResolvedValue(blog({ type: "comparison" }));
     await lancer({ action: "publier", verdict: publiable });
     expect(codes()).toContain("relecture_humaine_obligatoire");
@@ -797,5 +805,187 @@ describe("content-publish-worker — texte publié = texte jugé", () => {
   it("publication qui passe la porte : aucune invalidation de la pastille", async () => {
     await lancerAvec({ action: "inerte" });
     expect(appelsPastille()).toHaveLength(0);
+  });
+});
+
+// ─── Défauts 1, 2, 6 et 8 : ce qui garde un article approuvé automatiquement ─────────────────────
+
+describe("content-publish-worker — article approuvé automatiquement, pas encore en ligne", () => {
+  const ENV_AUTO: Record<string, string> = {
+    CONTENT_PLAN_365_PUBLICATION_AUTO: "true",
+    CONTENT_GEN_FACTCHECK_CLAUDE: "true",
+    CONTENT_GEN_BLOG_CLAUDE: "true",
+    CONTENT_GEN_CLAUDE_TYPES: "blog_from_title",
+  };
+  const LEVEE = { publicationSansRelectureAutorisee: true, factoryAutoPublishAllBlogTypes: true };
+  const verdict = (criteres: ReadonlyArray<{ id: string; statut: string }>) => ({
+    action: "publier",
+    verdict: {
+      verdict: "publiable",
+      note: 100,
+      seuilsFiges: { seuilBloque: 70, seuilPublication: 85 },
+      motifs: [],
+      criteres,
+    },
+  });
+  const PORTE_OK = verdict([{ id: "B01", statut: "ok" }]);
+  const porteMock = vi.fn();
+  const codes = () =>
+    cgUpdateMock.mock.calls.map(
+      (c) => (c[0] as { data: { errorMessage?: string } }).data.errorMessage,
+    );
+  const notes = () =>
+    rqUpdateMock.mock.calls
+      .map((c) => (c[0] as { data: { reviewNotes?: string } }).data.reviewNotes ?? "")
+      .join("\n");
+
+  interface Cas {
+    readonly plan?: boolean;
+    readonly par?: string | null;
+    readonly html?: string;
+    readonly chaine?: Record<string, unknown>;
+    readonly politiques?: Record<string, unknown>;
+    readonly porte?: unknown;
+  }
+  /** Joue la publication ; rend vrai si l'article a atteint la porte sans être gardé ensuite. */
+  async function publier(cas: Cas): Promise<boolean> {
+    const r = review(cas.par ?? null);
+    if (cas.plan === false) r.job.inputPayload = { title: "Titre" } as never;
+    r.job.outputJsonRaw = {
+      title: "Titre",
+      slug: "titre",
+      body: "x",
+      bodyHtml: cas.html ?? "<p>Commencez par une seule tâche.</p>",
+      factCheckClaudePasse: true,
+      ...(cas.chaine ? { chaine: cas.chaine } : {}),
+    } as never;
+    reviewFindMock.mockResolvedValue(r);
+    readConfigMock.mockImplementation(async (k: string, def: unknown) =>
+      k === "policies" ? (cas.politiques ?? LEVEE) : def,
+    );
+    porteMock.mockReset();
+    porteMock.mockResolvedValue(cas.porte ?? PORTE_OK);
+    cgUpdateMock.mockClear();
+    rqUpdateMock.mockClear();
+    vi.resetModules();
+    vi.doMock("@/server/content-gen/porte-qualite-point-final-io", () => ({
+      appliquerPointFinalPorte: porteMock,
+    }));
+    // La suite de la publication n'est pas simulée : elle peut lever, ce n'est pas le sujet.
+    await (await getProcessor())(JOB).catch(() => undefined);
+    const garde = cgUpdateMock.mock.calls.some(
+      (c) => (c[0] as { data: { status?: string } }).data.status === "needs_review",
+    );
+    return porteMock.mock.calls.length > 0 && !garde;
+  }
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-02T09:00:00.000Z"));
+    reviewFindMock.mockReset();
+    readConfigMock.mockReset();
+    etatLecture.impossible = false;
+    redisIncrMock.mockResolvedValue(1);
+    planAllumeMock.mockReset();
+    planAllumeMock.mockResolvedValue(true);
+    process.env.MAX_PUBLISH_PER_DAY = "30";
+    Object.assign(process.env, ENV_AUTO);
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.doUnmock("@/server/content-gen/porte-qualite-point-final-io");
+    for (const k of Object.keys(ENV_AUTO)) delete process.env[k];
+  });
+
+  describe("relecture remise dans la console (défaut 6)", () => {
+    const REMISE = {
+      ...LEVEE,
+      publicationAutoBlog: true,
+      publicationSansRelectureAutorisee: false,
+    };
+    it.each([
+      ["titre 2027", { plan: true }],
+      ["article du blog", { plan: false }],
+    ])("%s approuvé automatiquement : revient à relire, avec le motif", async (_n, cas) => {
+      expect(await publier({ ...cas, politiques: REMISE })).toBe(false);
+      expect(codes()).toEqual(["relecture_humaine_obligatoire"]);
+      expect(notes()).toContain("approuvé automatiquement");
+    });
+    it.each([true, false])(
+      "approuvé par une personne (plan : %s) : part toujours",
+      async (plan) => {
+        expect(await publier({ plan, par: "will", politiques: REMISE })).toBe(true);
+      },
+    );
+    it("relecture levée : l'article sain part, comme avant", async () => {
+      expect(await publier({ plan: true })).toBe(true);
+      expect(await publier({ plan: false })).toBe(true);
+    });
+  });
+
+  describe("promesse ou client nommé sans preuve (défauts 1 et 2)", () => {
+    const PROMESSE =
+      "<p>Votre chiffre d'affaires va doubler en trois mois, c'est garanti, sinon vous êtes remboursé.</p>";
+    const CLIENT =
+      "<p>La société Duval, à Lyon, a récupéré deux jours par semaine grâce à cette méthode.</p>";
+    it.each([
+      ["promesse, titre 2027", PROMESSE, true],
+      ["promesse, campagne", PROMESSE, false],
+      ["client nommé, titre 2027", CLIENT, true],
+      ["client nommé, campagne", CLIENT, false],
+    ])("%s : gardé à relire, la phrase est citée", async (_n, html, plan) => {
+      expect(await publier({ html, plan })).toBe(false);
+      expect(codes()).toEqual(["phrase_sans_preuve"]);
+      expect(notes()).toContain("article gardé à relire");
+      expect(notes()).toContain(html.replace(/<[^>]+>/g, ""));
+    });
+    it.each([PROMESSE, CLIENT])("approuvé par une personne : rien ne bloque", async (html) => {
+      expect(await publier({ html, par: "will" })).toBe(true);
+    });
+  });
+
+  describe("titres 2027 de la nouvelle chaîne (défaut 8)", () => {
+    const PROPRE = { issue: "a_relire", relectureObligatoire: true, sansReserve: true };
+    const ALLUME = { ...LEVEE, publicationAutoChaine: true };
+    it("réglage éteint : tout reste à relire, même un article sans réserve", async () => {
+      expect(await publier({ chaine: PROPRE })).toBe(false);
+      expect(codes()).toEqual(["relecture_humaine_obligatoire"]);
+    });
+    it("allumé : l'article sans réserve part", async () => {
+      expect(await publier({ chaine: PROPRE, politiques: ALLUME })).toBe(true);
+    });
+    it("allumé : défaut de fond, doute noté ou preuve absente restent à relire", async () => {
+      for (const chaine of [
+        { issue: "a_relire", relectureObligatoire: true },
+        { ...PROPRE, corrections: [{ nature: "doute", probleme: "x" }] },
+      ]) {
+        expect(await publier({ chaine, politiques: ALLUME })).toBe(false);
+      }
+    });
+    it("allumé : un contrôle non évalué à la mise en ligne, même de forme, garde l'article", async () => {
+      const porte = verdict([
+        { id: "B01", statut: "ok" },
+        { id: "B13", statut: "non_evalue" },
+      ]);
+      expect(await publier({ chaine: PROPRE, politiques: ALLUME, porte })).toBe(false);
+      expect(codes()).toEqual(["plan365_auto_porte_non_evalue"]);
+      // Ancien générateur : ce même contrôle de forme reste une simple note, comme avant.
+      expect(await publier({ porte })).toBe(true);
+    });
+    it("allumé, mais relecture remise ou réglage illisible : à relire", async () => {
+      expect(
+        await publier({
+          chaine: PROPRE,
+          politiques: { ...ALLUME, publicationSansRelectureAutorisee: false },
+        }),
+      ).toBe(false);
+      etatLecture.impossible = true;
+      expect(await publier({ chaine: PROPRE, politiques: ALLUME })).toBe(false);
+    });
+    it("allumé : la promesse sans preuve garde aussi l'article de la chaîne", async () => {
+      const html = "<p>Vos ventes vont doubler.</p>";
+      expect(await publier({ chaine: PROPRE, politiques: ALLUME, html })).toBe(false);
+      expect(codes()).toEqual(["phrase_sans_preuve"]);
+    });
   });
 });

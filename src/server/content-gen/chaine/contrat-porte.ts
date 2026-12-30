@@ -297,6 +297,19 @@ export function publicationAutorisee(resultat: ResultatAppelPorte): boolean {
   );
 }
 
+/**
+ * Rien de grave et rien d'ignoré : tous les contrôles branchés ont été évalués et aucun défaut de FOND
+ * (les défauts de forme sont notés). Seul B17 (coupe-circuit) peut manquer : c'est un report, jugé au
+ * moment de publier. Ne publie rien : c'est une preuve, relue par la publication (réglage de console).
+ */
+export function porteSansReserve(sortie: SortiePorte): boolean {
+  return (
+    noteValide(sortie.note) &&
+    sortie.note >= SEUIL_BLOQUE &&
+    defautsPourDecider(sortie).every((d) => d.etat === "echec" && !estCritereFond(d.id))
+  );
+}
+
 // ─── Enregistrement des refus (porte → ContenuRefus) ─────────────────────────
 
 /** Une ligne de refus, prête à être écrite par `ContenuRefus` (§ 7.1). */
