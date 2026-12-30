@@ -206,6 +206,18 @@ describe("L1 test 10 : réserver avant, solder au coût réel, écrire le rôle"
     expect(m.solder).not.toHaveBeenCalled();
   });
 
+  it("429 ou crédit épuisé : rien n'a été facturé, la réservation est soldée à zéro", async () => {
+    for (const refus of [
+      new FactCheckClaudeError("HTTP 429", "appel", 429),
+      new FactCheckClaudeError("Your credit balance is too low", "appel", 400),
+    ]) {
+      const m = montage();
+      m.appeler.mockRejectedValue(refus);
+      await expect(m.appel(avec("redacteur"))).rejects.toBe(refus);
+      expect(m.solder).toHaveBeenCalledWith("L1", 0, { input: 0, output: 0 });
+    }
+  });
+
   it("clé absente : rien n'est parti, la réservation est soldée à zéro", async () => {
     const m = montage();
     m.appeler.mockRejectedValue(new FactCheckClaudeError("Clé absente", "cle_absente"));
