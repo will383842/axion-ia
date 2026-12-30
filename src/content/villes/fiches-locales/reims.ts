@@ -247,7 +247,7 @@ export const FICHE_REIMS: FicheLocale = {
     tissu:
       "Reims totalise 4 863 établissements employeurs privés et 56 429 salariés (Urssaf, 31 décembre 2025). Le commerce mène en nombre (1 001), mais ce sont les activités scientifiques et techniques (923 établissements) qui emploient le plus : 10 444 salariés contre 8 213. Suivent les autres services (546) et la part privée de l’administration, de l’enseignement et de la santé (543). Fait notable : 123 établissements agroalimentaires, 2 816 salariés.",
     ecosysteme:
-      "L’enseignement supérieur rémois se lit à travers trois établissements : l’Université de Reims Champagne-Ardenne, que ses services nomment URCA ; NEOMA Business School, école de commerce et de management présente à Reims, Rouen et Paris ; l’ÉSAD de Reims, école supérieure d’art et de design. Nous les citons pour situer le territoire, pas pour suggérer une collaboration, qui n’existe pas. Ces trois établissements couvrent le commerce et le management, les arts appliqués et l’enseignement universitaire ; ils n’orientent en rien le contenu d’une journée en entreprise.",
+      "L’enseignement supérieur rémois se lit à travers trois établissements : l’Université de Reims Champagne-Ardenne, que ses services nomment URCA ; NEOMA Business School, école de commerce et de management présente à Reims, Rouen et Paris ; l’ÉSAD de Reims, école supérieure d’art et de design. Ces trois établissements couvrent le commerce et le management, les arts appliqués et l’enseignement universitaire ; ils n’orientent en rien le contenu d’une journée en entreprise. Pour une maison de la périphérie comme pour une boutique du centre, l’essentiel se joue dans les commandes, les réponses aux clients et les papiers du quotidien.",
     zone: "Le Grand Reims fédère 143 communes et 298 037 habitants : la liste court d’Anthenay à Aubilly en passant par Aougny, Arcis-le-Ponsart et Aubérive. Une société de la périphérie rurale obtient la même journée qu’une adresse du centre-ville rémois, déroulée chez elle, car nous ne tenons pas de local en Champagne. Rendez-vous d’abord par visio pour caler tout cela.",
   },
   faqLocale: [
@@ -257,11 +257,11 @@ export const FICHE_REIMS: FicheLocale = {
     },
     {
       q: "Se déroule-t-elle dans les villages du Grand Reims ?",
-      a: "Oui, dans chacune des 143 communes, d’Anthenay à Aubilly. Aucune antenne marnaise n’existe, donc personne ne vous demande de venir à nous : nous arrivons chez vous. Le premier échange gratuit sert à choisir la date et l’adresse. Le plan de la journée ne varie pas selon la taille du village.",
+      a: "Oui, dans chacune des 143 communes, d’Anthenay à Aubilly. Aucune antenne marnaise n’existe, donc personne ne vous demande de venir à nous : nous arrivons dans vos locaux. Le premier échange gratuit sert à choisir la date et l’adresse. Le plan de la journée ne varie pas selon la taille du village.",
     },
     {
       q: "Que trouve-t-on comme établissements à Reims ?",
-      a: "Trois établissements servent de repères : l’Université de Reims Champagne-Ardenne, NEOMA Business School, école de commerce implantée à Reims, Rouen et Paris, et l’ÉSAD, école d’art et de design. Rien de contractuel entre eux et nous : ils situent le territoire, sans rapport avec le contenu de nos journées en entreprise.",
+      a: "Trois établissements servent de repères : l’Université de Reims Champagne-Ardenne, NEOMA Business School, école de commerce implantée à Reims, Rouen et Paris, et l’ÉSAD, école d’art et de design. Ils situent le territoire ; une journée en entreprise, elle, se construit à partir de vos propres tâches.",
     },
   ],
 };

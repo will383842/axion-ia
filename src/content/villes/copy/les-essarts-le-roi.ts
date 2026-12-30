@@ -42,8 +42,8 @@ export const LES_ESSARTS_LE_ROI_COPY: VilleCopy = {
       en: "Implémentation IA aux Essarts-le-Roi : automatisation workflows PME, agents conversationnels clients, CRM augmenté commerçants, gestion planning artisans, secrétariat médical augmenté cabinets.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 aux Essarts-le-Roi : sessions chez vous ou en visio. Artisans, dirigeants PME, commerçants, professions libérales et indépendants du sud Yvelines souhaitant maîtriser l'IA dans leur pratique quotidienne.",
-      en: "Coaching 1-to-1 aux Essarts-le-Roi : sessions chez vous ou en visio. Artisans, dirigeants PME, commerçants, professions libérales et indépendants du sud Yvelines souhaitant maîtriser l'IA dans leur pratique quotidienne.",
+      fr: "Coaching 1-to-1 aux Essarts-le-Roi : sessions dans vos locaux ou en visio. Artisans, dirigeants PME, commerçants, professions libérales et indépendants du sud Yvelines souhaitant maîtriser l'IA dans leur pratique quotidienne.",
+      en: "Coaching 1-to-1 aux Essarts-le-Roi : sessions dans vos locaux ou en visio. Artisans, dirigeants PME, commerçants, professions libérales et indépendants du sud Yvelines souhaitant maîtriser l'IA dans leur pratique quotidienne.",
     },
   },
   faqGeolocalisee: [

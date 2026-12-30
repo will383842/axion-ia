@@ -75,7 +75,7 @@ export interface ModeleCategorie {
 const PRESENCE_DIRECTION: PresenceModele = {
   question: "{prenom} et l'équipe d'Axion-IA.com interviennent-ils près de chez moi ?",
   reponse:
-    "Oui. L'équipe d'Axion-IA.com, dont {prenom} fait partie, intervient sur place partout en France, et à distance. Le lieu de votre entreprise ne change rien à la méthode : un premier échange permet de choisir ensemble ce qui se fait chez vous et ce qui se fait par visioconférence.",
+    "Oui. L'équipe d'Axion-IA.com, dont {prenom} fait partie, intervient sur place partout en France, et à distance. Le lieu de votre entreprise ne change rien à la méthode : un premier échange permet de choisir ensemble ce qui se fait sur place et ce qui se fait par visioconférence.",
 };
 
 const VIDE: ModeleCategorie = {

@@ -152,7 +152,7 @@ export const FAMILLES: Readonly<Record<FamillePrestation, ContenuFamille>> = {
     etapesSousTitre: "Dans vos locaux ou à distance.",
     etapes: [
       { titre: "Votre sujet", texte: "Nous partons de vos questions, pas d’un programme." },
-      { titre: "Votre journée", texte: "Sur vos dossiers, chez vous ou à distance." },
+      { titre: "Votre journée", texte: "Sur vos dossiers, sur place ou à distance." },
       { titre: "Vos acquis", texte: "Vous repartez avec des gestes que vous refaites seul." },
     ],
     taches: [
@@ -165,7 +165,7 @@ export const FAMILLES: Readonly<Record<FamillePrestation, ContenuFamille>> = {
     faq: [
       {
         q: "Où se passe le coaching\u00a0?",
-        r: "Chez vous, {a} ou ailleurs, ou à distance\u00a0: selon ce qui vous convient.",
+        r: "Sur place, {a} ou ailleurs, ou à distance\u00a0: selon ce qui vous convient.",
       },
       {
         q: "À qui s’adresse-t-il\u00a0?",
@@ -206,7 +206,7 @@ export const FAMILLES: Readonly<Record<FamillePrestation, ContenuFamille>> = {
       },
       {
         q: "Intervenez-vous {a}\u00a0?",
-        r: "Nous intervenons {a} comme partout en France\u00a0: à distance ou chez vous, selon votre projet.",
+        r: "Nous intervenons {a} comme partout en France\u00a0: à distance ou sur place, selon votre projet.",
       },
     ],
   },

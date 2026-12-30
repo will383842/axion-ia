@@ -71,6 +71,16 @@ describe("DevisLifecycleButtons — prolonger la validité", () => {
     expect(screen.getByRole("button", BOUTON).textContent).toBe("Prolonger la validité…");
   });
 
+  it("ancienne_date_23h59_utc_le_jour_imprime_fait_foi", async () => {
+    monter({ dateValiditeIso: "2026-07-12T23:59:59.000Z" });
+    await userEvent.click(screen.getByRole("button", BOUTON));
+    const champ = screen.getByLabelText("Nouvelle date de validité") as HTMLInputElement;
+    expect(champ.min).toBe("2026-07-13");
+    fireEvent.change(champ, { target: { value: "2026-07-20" } });
+    await userEvent.click(screen.getByRole("button", { name: "Prolonger" }));
+    expect(screen.getByText(/La validité passe du 12\/07\/2026 au 20\/07\/2026/)).toBeTruthy();
+  });
+
   it("masque_si_signe", () => {
     monter({ clientASigne: true, signeParClient: true });
     expect(screen.queryByRole("button", BOUTON)).toBeNull();

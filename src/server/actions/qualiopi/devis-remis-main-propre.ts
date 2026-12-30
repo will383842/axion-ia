@@ -44,6 +44,8 @@ import {
   versionRemplaceeBloqueEmission,
   VersionRemplaceeSigneeEntreTempsError,
 } from "@/server/qualiopi/devis/version-remplacee";
+import { devisDansSaValidite } from "@/server/qualiopi/devis/date-validite";
+import { messageValiditeBrouillon } from "@/server/qualiopi/devis/message-validite-depassee";
 
 type ActionResult<T> = { data: T } | { error: string };
 
@@ -133,6 +135,13 @@ export async function marquerRemisEnMainPropreAction(input: {
           throw new RemiseRefusee(
             `Seul un devis en brouillon peut être remis en main propre (statut actuel : ${devis.statut}).`,
             "statut_non_brouillon",
+          );
+        }
+        // Validité passée : refus avant le PDF, toute écriture et la clôture de l'ancienne version.
+        if (!devisDansSaValidite(devis.dateValidite, new Date())) {
+          throw new RemiseRefusee(
+            `${messageValiditeBrouillon(devis, "remettez-le")} Rien n'a été modifié ; le devis reste en brouillon.`,
+            "validite_depassee",
           );
         }
         // Révision : version remplacée signée, acceptée ou transformée = refus, avant le PDF.

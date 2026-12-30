@@ -5,7 +5,7 @@
  */
 
 import { limiteValiditeDevis } from "@/server/qualiopi/devis/date-validite";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => {
   const TX = { devis: { findMany: vi.fn() } };
@@ -220,6 +220,37 @@ describe("emettreLienSignatureSystem — devis", () => {
     h.p.documentGenere.findUnique.mockResolvedValue(piece());
     expect(await emettreLienSignatureSystem(DOC, "client")).toEqual({
       error: "Un lien de devis ne s'émet pas par ce chemin.",
+    });
+    expect(h.creerToken).not.toHaveBeenCalled();
+  });
+});
+
+describe("relance d'une pièce de devis — dernier jour de validité", () => {
+  // Valable jusqu'au 15 juillet : enregistré à 10 h à Paris ce jour-là.
+  const DATE_VALIDITE = new Date("2026-07-15T08:00:00Z");
+
+  afterEach(() => vi.useRealTimers());
+
+  const aLInstant = (maintenant: string) => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(maintenant));
+    h.TX.devis.findMany.mockResolvedValue([
+      { id: "dv1", statut: "envoye", dateValidite: DATE_VALIDITE },
+    ]);
+    return relancer();
+  };
+
+  it.each(["2026-07-15T15:00:00Z", "2026-07-15T21:59:00Z"])(
+    "dans la journée (%s) : acceptée",
+    async (maintenant) => {
+      expect(await aLInstant(maintenant)).toHaveProperty("data.url");
+      expect(h.creerToken).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it("le lendemain à 00 h 01 à Paris : refusée, aucun jeton", async () => {
+    expect(await aLInstant("2026-07-15T22:01:00Z")).toEqual({
+      error: MSG_RELANCE_DEVIS_VALIDITE_DEPASSEE,
     });
     expect(h.creerToken).not.toHaveBeenCalled();
   });

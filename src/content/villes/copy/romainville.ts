@@ -60,7 +60,7 @@ export const ROMAINVILLE_COPY: VilleCopy = {
           {
             step: "Cadrage à Romainville",
             detail:
-              "Kick-off sur site à Romainville — sur le parc Biocitech, dans une galerie de Komunuma, dans une enseigne de Paddock Paris ou chez vous dans le quartier Bas-Pays — pour cartographier vos données réelles et le périmètre fonctionnel du site ou de la plateforme SaaS.",
+              "Kick-off sur site à Romainville — sur le parc Biocitech, dans une galerie de Komunuma, dans une enseigne de Paddock Paris ou dans votre entreprise du quartier Bas-Pays — pour cartographier vos données réelles et le périmètre fonctionnel du site ou de la plateforme SaaS.",
           },
           {
             step: "Conception UX/UI et architecture IA",
@@ -120,7 +120,7 @@ export const ROMAINVILLE_COPY: VilleCopy = {
           },
           {
             q: "Comment intervenez-vous concrètement à Romainville ?",
-            a: "Nos experts seniors se déplacent sur site à Romainville — sur Biocitech, dans une galerie de Komunuma, dans une enseigne de l'outlet Paddock Paris ou dans vos locaux du quartier Bas-Pays / ZAC de l'Horloge. Le kick-off et la recette se font toujours en présentiel.",
+            a: "Nos experts seniors se déplacent sur site à Romainville — sur Biocitech, dans une galerie de Komunuma, dans une enseigne de l'outlet Paddock Paris ou dans votre entreprise du quartier Bas-Pays / ZAC de l'Horloge. Le kick-off et la recette se font toujours en présentiel.",
           },
           {
             q: "Faites-vous de l'e-commerce pour les enseignes de Paddock Paris et du commerce local ?",

@@ -42,8 +42,8 @@ export const LE_MESNIL_SAINT_DENIS_COPY: VilleCopy = {
       en: "Implémentation IA au Mesnil-Saint-Denis : automatisation workflows IT, agents conversationnels clients, CRM augmenté PME, gestion documentaire cabinets, planification artisans sud Yvelines.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 au Mesnil-Saint-Denis : sessions chez vous ou en visio. Dirigeants PME IT, artisans, commerçants et professions libérales du sud Yvelines souhaitant maîtriser l'IA dans leur pratique quotidienne.",
-      en: "Coaching 1-to-1 au Mesnil-Saint-Denis : sessions chez vous ou en visio. Dirigeants PME IT, artisans, commerçants et professions libérales du sud Yvelines souhaitant maîtriser l'IA dans leur pratique quotidienne.",
+      fr: "Coaching 1-to-1 au Mesnil-Saint-Denis : sessions dans vos locaux ou en visio. Dirigeants PME IT, artisans, commerçants et professions libérales du sud Yvelines souhaitant maîtriser l'IA dans leur pratique quotidienne.",
+      en: "Coaching 1-to-1 au Mesnil-Saint-Denis : sessions dans vos locaux ou en visio. Dirigeants PME IT, artisans, commerçants et professions libérales du sud Yvelines souhaitant maîtriser l'IA dans leur pratique quotidienne.",
     },
   },
   faqGeolocalisee: [

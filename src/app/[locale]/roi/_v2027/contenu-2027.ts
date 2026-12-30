@@ -205,7 +205,7 @@ const FAQ_BRUTE: ReadonlyArray<QuestionSimulateur> = [
   },
   {
     q: "Que contient le rapport final ?",
-    r: "Le temps et l’argent récupérables sur l’année avec leur fourchette, vos cinq premières tâches à automatiser, une feuille de route en trois vagues, la ventilation du gain par fonction, et ce qui ne s’automatise pas chez vous. Le rapport s’ouvre depuis un lien que vous pouvez transmettre à votre associé ou à votre expert-comptable.",
+    r: "Le temps et l’argent récupérables sur l’année avec leur fourchette, vos cinq premières tâches à automatiser, une feuille de route en trois vagues, la ventilation du gain par fonction, et ce qui ne s’automatise pas dans votre entreprise. Le rapport s’ouvre depuis un lien que vous pouvez transmettre à votre associé ou à votre expert-comptable.",
   },
   {
     q: "Mes réponses sont-elles enregistrées ?",
@@ -222,7 +222,11 @@ export const FAQ: ReadonlyArray<QuestionSimulateur> = FAQ_BRUTE.map((x) => ({
 export const FAQ_D_EMBLEE = 3;
 
 export const ENSUITE = [
-  { href: "/journee-ia", titre: "La Journée IA", detail: "Mesurer chez vous, sur vos tâches" },
+  {
+    href: "/journee-ia",
+    titre: "La Journée IA",
+    detail: "Mesurer dans votre entreprise, sur vos tâches",
+  },
   {
     href: "/guide-ia",
     titre: "Le Guide IA entreprise",

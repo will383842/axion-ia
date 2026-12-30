@@ -42,8 +42,8 @@ const ORIGINE = "66666666-6666-4666-8666-666666666666";
 
 /** 00 h 30 à Paris le 16 juillet 2026 : le serveur (UTC) est encore le 15. */
 const CREATION = new Date("2026-07-15T22:30:00Z");
-/** 30 jours après, le jour imprimé reste le 14 août ; enregistré à 23 h 59 min 59 s à Paris. */
-const ATTENDUE = "2026-08-14T21:59:59.000Z";
+/** 30 jours après le 16 juillet, jour de Paris : le 15 août, enregistré à 23 h 59 min 59 s à Paris. */
+const ATTENDUE = "2026-08-15T21:59:59.000Z";
 
 function base() {
   const f = fausseBaseDevis({ collisionsAuCreate: 0 });
