@@ -26,7 +26,8 @@ import {
 } from "@/server/actions/content-gen/article-purge";
 import { depuisSaisieParis } from "./date-paris";
 import { decidePhotoCouverture } from "./photo-couverture";
-import { classerTraductionEn, MESSAGE_EN_PARTIEL } from "./traduction-en";
+import { champEnManquant, classerTraductionEn, MESSAGE_EN_PARTIEL } from "./traduction-en";
+import { champDuRefus, messageZod, ongletDuRefus } from "@/lib/formulaire/message-zod";
 import { memeTexte, texteFrInchange } from "./texte-inchange";
 import type { Locale, PublishStatus } from "../../../prisma/generated/client";
 
@@ -157,6 +158,32 @@ export async function listAllTagsAction() {
 // upsert
 // ============================================================
 
+/** Libellés tels qu'affichés à l'écran. */
+const LIBELLES = {
+  authorId: "Auteur",
+  categoryId: "Catégorie",
+  featuredImage: "Image de couverture (URL)",
+  status: "Statut",
+  publishedAt: "Date publication (heure de Paris)",
+  readingTime: "Temps lecture (min)",
+  commentsEnabled: "Commentaires",
+  tagIds: "Tags",
+  title: "Titre",
+  slug: "Slug",
+  excerpt: "Chapeau",
+  body: "Corps de l'article",
+  metaTitle: "Méta-titre",
+  metaDescription: "Méta-description",
+  ogImage: "URL de l'image OG",
+};
+
+const refusZod = (error: z.ZodError) => ({
+  ok: false as const,
+  error: messageZod(error, LIBELLES),
+  champ: champDuRefus(error),
+  onglet: ongletDuRefus(error),
+});
+
 const slugRegex = /^[a-z0-9-]+$/;
 const slugSchema = z.string().min(3).max(255).regex(slugRegex);
 
@@ -214,7 +241,7 @@ export type UpsertArticleState =
   // `updatedAt` : la version ECRITE. L'ecran la renvoie a l'enregistrement suivant, sinon la page
   // ouverte garderait l'ancienne version et se mettrait en conflit avec sa propre sauvegarde.
   | { ok: true; id: string; created: boolean; updatedAt?: string }
-  | { ok: false; error: string }
+  | { ok: false; error: string; champ?: string | undefined; onglet?: "fr" | "en" | undefined }
   // Verrou optimiste (2026-09-10) — la base a bouge sous l'editeur. L'ecran
   // ouvre `AdminConflictDialog` ; ce n'est PAS une erreur de saisie, et le
   // confondre avec `error` afficherait un message rouge la ou il faut un choix.
@@ -258,7 +285,7 @@ export async function upsertArticleAction(
     },
   });
   if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? "Champs invalides." };
+    return refusZod(parsed.error);
   }
 
   // Anglais facultatif : vide = on n'ecrit rien en anglais (et on ne touche pas a
@@ -276,7 +303,14 @@ export async function upsertArticleAction(
     metaDescription: texteEn("en_metaDescription"),
     ogImage: texteEn("en_ogImage"),
   });
-  if (etatEn === "partielle") return { ok: false, error: MESSAGE_EN_PARTIEL };
+  if (etatEn === "partielle") {
+    const champ = champEnManquant({
+      en_title: texteEn("en_title"),
+      en_slug: texteEn("en_slug"),
+      en_body_html: texteEn("en_body_html"),
+    });
+    return { ok: false, error: MESSAGE_EN_PARTIEL, champ, onglet: "en" };
+  }
   let enEcrite: z.infer<typeof translationSchema> | null = null;
   if (etatEn === "complete") {
     const en = translationSchema.safeParse({
@@ -292,7 +326,9 @@ export async function upsertArticleAction(
       ogImage: formData.get("en_ogImage") || "",
     });
     if (!en.success) {
-      return { ok: false, error: en.error.issues[0]?.message ?? "Champs invalides." };
+      return refusZod(
+        new z.ZodError(en.error.issues.map((i) => ({ ...i, path: ["en", ...i.path] }))),
+      );
     }
     enEcrite = en.data;
   }
@@ -305,6 +341,7 @@ export async function upsertArticleAction(
       return {
         ok: false,
         error: "La date de publication n'est pas valide. Rien n'a été enregistré.",
+        champ: "publishedAt",
       };
     }
   }
@@ -317,6 +354,7 @@ export async function upsertArticleAction(
       ok: false,
       error:
         "La publication programmée n'existe pas encore. Choisissez une date passée, ou enregistrez en brouillon. Rien n'a été enregistré.",
+      champ: "publishedAt",
     };
   }
 

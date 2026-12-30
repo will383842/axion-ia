@@ -1,16 +1,18 @@
 // @vitest-environment jsdom
 /** G6 : texte alternatif obligatoire, message en français sous le champ, saisie gardée. */
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-// eslint-disable-next-line no-restricted-imports -- l'essai vérifie le rendu de l'écran
 import { ImageUploadDropzone } from "@/components/admin/image-bank/ImageUploadDropzone";
 
+const refus = vi.hoisted(() => ({
+  fieldErrors: {} as Record<string, string[]>,
+}));
 vi.mock("@/server/actions/image-bank/upload.action", () => ({
   uploadImageAction: async () => ({
     success: false,
     error: "Image non enregistrée.",
-    fieldErrors: { alt: ["Texte alternatif : au moins 30 caractères."] },
+    fieldErrors: refus.fieldErrors,
   }),
 }));
 
@@ -39,6 +41,7 @@ describe("dépôt d'image", () => {
   });
 
   it("refus : message sous le champ et saisie gardée", async () => {
+    refus.fieldErrors = { alt: ["Texte alternatif : au moins 30 caractères."] };
     render(<ImageUploadDropzone labels={labels} />);
     const titre = document.getElementById("image-bank-title") as HTMLInputElement;
     fireEvent.change(titre, { target: { value: "Mon titre" } });
@@ -49,5 +52,24 @@ describe("dépôt d'image", () => {
     expect(alt.getAttribute("aria-invalid")).toBe("true");
     expect(alt.getAttribute("aria-describedby")).toContain(message.id);
     expect(titre.value).toBe("Mon titre");
+  });
+});
+
+describe("Y39 : refus du serveur relié au champ", () => {
+  it.each([
+    ["alt", "image-bank-alt"],
+    ["file", "image-bank-file"],
+    ["source_folder", "image-bank-source_folder"],
+    ["licenseType", "image-bank-licenseType"],
+  ])("%s : aria-invalid, message relié, focus", async (champ, id) => {
+    refus.fieldErrors = { [champ]: [`Refus ${champ}.`] };
+    render(<ImageUploadDropzone labels={labels} />);
+    fireEvent.submit(document.getElementById(id)!.closest("form")!);
+    const message = await screen.findByText(`Refus ${champ}.`);
+    const cible = document.getElementById(id)!;
+    await waitFor(() => expect(document.activeElement).toBe(cible));
+    expect(cible.getAttribute("aria-invalid")).toBe("true");
+    expect(cible.getAttribute("aria-describedby")).toContain(message.id);
+    expect(message.id).not.toBe("");
   });
 });

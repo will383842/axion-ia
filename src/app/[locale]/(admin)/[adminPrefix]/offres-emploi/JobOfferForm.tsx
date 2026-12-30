@@ -1,7 +1,8 @@
 "use client";
 // use-client: useActionState bind upsertJobOfferAction + auto-slug + éditeur Tiptap.
 
-import { useActionState, useState } from "react";
+import { useActionState, useId, useState } from "react";
+import { useRefusSurChamp } from "@/components/admin/useRefusSurChamp";
 import dynamic from "next/dynamic";
 import {
   upsertJobOfferAction,
@@ -76,6 +77,8 @@ interface Props {
 export function JobOfferForm({ initial, natureLue = false }: Props) {
   const [state, formAction, pending] = useActionState(upsertJobOfferAction, init);
   const { ref, onSubmit } = useEnvoiSansEffacement(formAction, state);
+  const idRefus = useId();
+  useRefusSurChamp(ref, state, "champ" in state ? state.champ : undefined, idRefus);
   const [slug, setSlug] = useState(initial?.slug ?? "");
   const [slugTouched, setSlugTouched] = useState(Boolean(initial?.slug));
   // L13 — le texte du champ `screeningQuestions`, partagé par l'éditeur et le
@@ -755,7 +758,7 @@ export function JobOfferForm({ initial, natureLue = false }: Props) {
           {state.created ? "Offre créée" : "Offre mise à jour"}.
         </p>
       ) : state.error ? (
-        <p role="alert" className="admin-alert admin-alert-error">
+        <p id={idRefus} role="alert" className="admin-alert admin-alert-error">
           {state.error}
         </p>
       ) : null}

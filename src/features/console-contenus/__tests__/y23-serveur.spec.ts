@@ -91,7 +91,11 @@ describe("M2 : messages en français", () => {
 
   it("FAQ : question trop courte", async () => {
     const r = await upsertFAQAction(init, forme({ ...faq, questionFr: "ab" }));
-    expect(r).toEqual({ ok: false, error: "Question (FR) : au moins 5 caractères." });
+    expect(r).toEqual({
+      ok: false,
+      error: "Question (FR) : au moins 5 caractères.",
+      champ: "questionFr",
+    });
   });
 
   it("FAQ : adresse courte mal écrite", async () => {

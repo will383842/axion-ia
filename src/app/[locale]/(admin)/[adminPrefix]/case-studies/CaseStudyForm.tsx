@@ -1,7 +1,8 @@
 "use client";
 // use-client: useActionState + state pour modules multi-select + tabs FR/EN.
 
-import { useActionState, useState } from "react";
+import { useActionState, useId, useState } from "react";
+import { useRefusSurChamp } from "@/components/admin/useRefusSurChamp";
 import {
   upsertCaseStudyAction,
   type UpsertCaseStudyState,
@@ -45,6 +46,8 @@ const ALL_MODULES = ["intervention", "implementation", "audit"] as const;
 export function CaseStudyForm({ initial }: Props) {
   const [state, formAction, pending] = useActionState(upsertCaseStudyAction, init);
   const { ref, onSubmit } = useEnvoiSansEffacement(formAction, state);
+  const idRefus = useId();
+  useRefusSurChamp(ref, state, "champ" in state ? state.champ : undefined, idRefus);
   const { actif: activeLocale, setActif: setActiveLocale, panneau } = useOngletsLangue(state);
   const [modules, setModules] = useState<Set<string>>(new Set(initial?.modulesUsed ?? []));
   const [resultsJson, setResultsJson] = useState<string>(
@@ -245,9 +248,10 @@ export function CaseStudyForm({ initial }: Props) {
       {state.ok ? (
         <p role="status" className="admin-alert admin-alert-success">
           {state.created ? "Cas concret créé" : "Cas concret mis à jour"}.
+          {state.anglaisGarde ? " L'ancienne version anglaise est gardée." : null}
         </p>
       ) : state.error ? (
-        <p role="alert" className="admin-alert admin-alert-error">
+        <p id={idRefus} role="alert" className="admin-alert admin-alert-error">
           {state.error}
         </p>
       ) : null}

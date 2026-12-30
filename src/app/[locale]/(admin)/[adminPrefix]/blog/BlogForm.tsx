@@ -1,7 +1,8 @@
 "use client";
 // use-client: useActionState + useState pour wizard tabs FR/EN + Tiptap editor bind.
 
-import { useActionState, useEffect, useRef, useState, useTransition } from "react";
+import { useActionState, useEffect, useId, useRef, useState, useTransition } from "react";
+import { useRefusSurChamp } from "@/components/admin/useRefusSurChamp";
 import { useParams, useRouter } from "next/navigation";
 import { upsertArticleAction, type UpsertArticleState } from "@/features/admin-blog/actions";
 import { versSaisieParis } from "@/features/admin-blog/date-paris";
@@ -73,10 +74,12 @@ export function BlogForm({ authors, categories, tags, initial }: Props) {
   // Version de l'article telle que la base la connait : celle du chargement, puis celle que renvoie
   // chaque enregistrement reussi (sinon le second enregistrement se met en conflit avec le premier).
   const [version, setVersion] = useState<Date | string | null>(initial?.updatedAt ?? null);
+  const [activeLocale, setActiveLocale] = useState<"fr" | "en">("fr");
   const [etatVu, setEtatVu] = useState(state);
   if (state !== etatVu) {
     setEtatVu(state);
     if (state.ok && state.updatedAt) setVersion(state.updatedAt);
+    if ("onglet" in state && state.onglet) setActiveLocale(state.onglet);
   }
   // Le formulaire de creation ne porte pas l'id : apres une creation reussie on ouvre la page
   // d'edition de l'article cree (un second clic en creerait un second).
@@ -95,7 +98,6 @@ export function BlogForm({ authors, categories, tags, initial }: Props) {
   // Nouvelle photo : jamais le nom, le lien ni l'alt de l'ancienne, sinon faux crédit.
   const creditInitial = photoChangee ? undefined : initial;
   const montrerAltPhoto = urlPhoto.trim() !== "" && (photoUnsplash || photoChangee);
-  const [activeLocale, setActiveLocale] = useState<"fr" | "en">("fr");
   const [selectedTags, setSelectedTags] = useState<Set<string>>(new Set(initial?.tagIds ?? []));
   // 🔑 Le formulaire n'est PAS re-soumis par du code : on arme le champ cache
   // puis on demande au navigateur de renvoyer le formulaire. Reconstruire la
@@ -104,6 +106,8 @@ export function BlogForm({ authors, categories, tags, initial }: Props) {
   const formRef = useRef<HTMLFormElement | null>(null);
   const forcerRef = useRef<HTMLInputElement | null>(null);
   const conflit = !state.ok && "conflit" in state ? state.conflit : null;
+  const idRefus = useId();
+  useRefusSurChamp(formRef, state, "champ" in state ? state.champ : undefined, idRefus);
 
   function ecraser() {
     if (!forcerRef.current || !formRef.current) return;
@@ -386,7 +390,7 @@ export function BlogForm({ authors, categories, tags, initial }: Props) {
           {state.created ? "Article créé" : "Article mis à jour"}.
         </p>
       ) : "error" in state && state.error ? (
-        <p role="alert" className="admin-alert admin-alert-error">
+        <p id={idRefus} role="alert" className="admin-alert admin-alert-error">
           {state.error}
         </p>
       ) : null}

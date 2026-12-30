@@ -1,7 +1,8 @@
 "use client";
 // use-client: useActionState + onglets FR/EN + Tiptap bind.
 
-import { useActionState } from "react";
+import { useActionState, useId } from "react";
+import { useRefusSurChamp } from "@/components/admin/useRefusSurChamp";
 import {
   upsertHelpArticleAction,
   type UpsertHelpArticleState,
@@ -43,6 +44,8 @@ interface Props {
 export function HelpForm({ categories, initial }: Props) {
   const [state, formAction, pending] = useActionState(upsertHelpArticleAction, init);
   const { ref, onSubmit } = useEnvoiSansEffacement(formAction, state);
+  const idRefus = useId();
+  useRefusSurChamp(ref, state, "champ" in state ? state.champ : undefined, idRefus);
   const { actif: activeLocale, setActif: setActiveLocale, panneau } = useOngletsLangue(state);
 
   return (
@@ -144,9 +147,10 @@ export function HelpForm({ categories, initial }: Props) {
       {state.ok ? (
         <p role="status" className="admin-alert admin-alert-success">
           {state.created ? "Article créé" : "Article mis à jour"}.
+          {state.anglaisGarde ? " L'ancienne version anglaise est gardée." : null}
         </p>
       ) : state.error ? (
-        <p role="alert" className="admin-alert admin-alert-error">
+        <p id={idRefus} role="alert" className="admin-alert admin-alert-error">
           {state.error}
         </p>
       ) : null}

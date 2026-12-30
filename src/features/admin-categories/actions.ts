@@ -11,7 +11,7 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
-import { messageZod } from "@/lib/formulaire/message-zod";
+import { champDuRefus, messageZod } from "@/lib/formulaire/message-zod";
 import { getClientIp } from "@/lib/client-ip";
 import { adminPath } from "@/lib/admin-path";
 import type { ModuleKind, PublishStatus } from "../../../prisma/generated/client";
@@ -164,7 +164,8 @@ const upsertSchema = z.object({
   pageContentEn: z.string().optional(),
 });
 export type UpsertCategoryState =
-  { ok: true; id: string; created: boolean } | { ok: false; error: string };
+  | { ok: true; id: string; created: boolean }
+  | { ok: false; error: string; champ?: string | undefined };
 
 export async function upsertCategoryAction(
   _prev: UpsertCategoryState,
@@ -200,7 +201,11 @@ export async function upsertCategoryAction(
     pageContentEn: formData.get("pageContentEn") || undefined,
   });
   if (!parsed.success) {
-    return { ok: false, error: messageZod(parsed.error, LIBELLES) };
+    return {
+      ok: false,
+      error: messageZod(parsed.error, LIBELLES),
+      champ: champDuRefus(parsed.error),
+    };
   }
 
   const data = {
@@ -242,7 +247,7 @@ export async function upsertCategoryAction(
   } catch (err) {
     const msg = err instanceof Error ? err.message : "internal";
     if (msg.includes("Unique") || msg.includes("unique")) {
-      return { ok: false, error: "Slug déjà utilisé." };
+      return { ok: false, error: "Slug déjà utilisé.", champ: "slug" };
     }
     return { ok: false, error: "Erreur interne." };
   }

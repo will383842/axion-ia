@@ -13,12 +13,13 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
-import { messageZod, ongletDuRefus } from "@/lib/formulaire/message-zod";
+import { champDuRefus, messageZod, ongletDuRefus } from "@/lib/formulaire/message-zod";
 import { getClientIp } from "@/lib/client-ip";
 import { adminPath } from "@/lib/admin-path";
 import { pingIndexNow } from "@/lib/indexnow";
 import {
   aContenuVisible,
+  champEnManquant,
   classerTraductionEn,
   MESSAGE_EN_PARTIEL,
 } from "@/features/admin-blog/traduction-en";
@@ -188,8 +189,8 @@ const upsertSchema = z.object({
   en: translationSchema.optional(),
 });
 export type UpsertCaseStudyState =
-  | { ok: true; id: string; created: boolean }
-  | { ok: false; error: string; onglet?: "fr" | "en" | undefined };
+  | { ok: true; id: string; created: boolean; anglaisGarde?: true }
+  | { ok: false; error: string; onglet?: "fr" | "en" | undefined; champ?: string | undefined };
 
 export async function upsertCaseStudyAction(
   _prev: UpsertCaseStudyState,
@@ -210,7 +211,11 @@ export async function upsertCaseStudyAction(
       resultsQuantified = JSON.parse(raw);
     }
   } catch {
-    return { ok: false, error: "Résultats chiffrés (JSON) : le format JSON n'est pas valide." };
+    return {
+      ok: false,
+      error: "Résultats chiffrés (JSON) : le format JSON n'est pas valide.",
+      champ: "resultsJson",
+    };
   }
 
   const modulesRaw = formData.getAll("modulesUsed");
@@ -231,7 +236,13 @@ export async function upsertCaseStudyAction(
     metaDescription: texteEn("en_metaDescription"),
   });
   if (etatEn === "partielle" || (etatEn === "complete" && unSeulTexte)) {
-    return { ok: false, error: MESSAGE_EN_PARTIEL, onglet: "en" };
+    const champ = champEnManquant({
+      en_title: texteEn("en_title"),
+      en_slug: texteEn("en_slug"),
+      en_problem_html: probleme,
+      en_solution_html: solution,
+    });
+    return { ok: false, error: MESSAGE_EN_PARTIEL, onglet: "en", champ };
   }
 
   const parsed = upsertSchema.safeParse({
@@ -280,6 +291,7 @@ export async function upsertCaseStudyAction(
       ok: false,
       error: messageZod(parsed.error, LIBELLES),
       onglet: ongletDuRefus(parsed.error),
+      champ: champDuRefus(parsed.error),
     };
   }
 
@@ -297,10 +309,18 @@ export async function upsertCaseStudyAction(
 
   try {
     const created = !parsed.data.id;
+    let anglaisGarde = false;
     const cs = await prisma.$transaction(async (tx) => {
       const c = parsed.data.id
         ? await tx.caseStudy.update({ where: { id: parsed.data.id }, data: csData })
         : await tx.caseStudy.create({ data: csData });
+      // Anglais vidé sur une fiche qui en avait un : rien n'est effacé, on le dit à l'écran.
+      if (parsed.data.id && !parsed.data.en) {
+        anglaisGarde = !!(await tx.caseStudyTranslation.findUnique({
+          where: { caseStudyId_locale: { caseStudyId: c.id, locale: "en" } },
+          select: { locale: true },
+        }));
+      }
       const traductions = [parsed.data.fr, ...(parsed.data.en ? [parsed.data.en] : [])];
       for (const tr of traductions) {
         await tx.caseStudyTranslation.upsert({
@@ -362,7 +382,12 @@ export async function upsertCaseStudyAction(
       );
     }
 
-    return { ok: true, id: cs.id, created };
+    return {
+      ok: true,
+      id: cs.id,
+      created,
+      ...(anglaisGarde ? { anglaisGarde: true as const } : {}),
+    };
   } catch (err) {
     const msg = err instanceof Error ? err.message : "internal";
     if (msg.includes("Unique") || msg.includes("unique")) {

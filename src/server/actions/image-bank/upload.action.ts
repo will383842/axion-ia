@@ -106,9 +106,11 @@ function refusParChamp(error: z.ZodError, saisie: Record<string, unknown>) {
     const champ = String(issue.path[0]);
     // Laissé vide : on dit « obligatoire », pas seulement la longueur.
     fieldErrors[champ] ??= [
-      champ === "alt" && saisie.alt === ""
-        ? "Texte alternatif : ce champ est obligatoire (30 à 125 caractères)."
-        : messageZod(new z.ZodError([issue]), LIBELLES),
+      champ === "file" && saisie.file === undefined
+        ? "Fichier requis."
+        : champ === "alt" && saisie.alt === ""
+          ? "Texte alternatif : ce champ est obligatoire (30 à 125 caractères)."
+          : messageZod(new z.ZodError([issue]), LIBELLES),
     ];
   }
   return fieldErrors;
@@ -130,6 +132,8 @@ export async function uploadImageAction(formData: FormData): Promise<UploadActio
 
   // 2) Validate Zod
   const raw = Object.fromEntries(formData.entries());
+  // Un formulaire sans fichier envoie un fichier vide et sans nom : c'est un fichier absent.
+  if (raw.file instanceof File && !raw.file.name && raw.file.size === 0) delete raw.file;
   const parsed = UploadSchema.safeParse(raw);
   if (!parsed.success) {
     return {

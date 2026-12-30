@@ -1,7 +1,8 @@
 "use client";
 // use-client: useActionState bind upsertCategoryAction.
 
-import { useActionState } from "react";
+import { useActionState, useId } from "react";
+import { useRefusSurChamp } from "@/components/admin/useRefusSurChamp";
 import {
   upsertCategoryAction,
   type UpsertCategoryState,
@@ -44,6 +45,8 @@ interface Props {
 export function CategoryForm({ parents, initial }: Props) {
   const [state, formAction, pending] = useActionState(upsertCategoryAction, init);
   const { ref, onSubmit } = useEnvoiSansEffacement(formAction, state);
+  const idRefus = useId();
+  useRefusSurChamp(ref, state, "champ" in state ? state.champ : undefined, idRefus);
   return (
     <form ref={ref} action={formAction} onSubmit={onSubmit} className="admin-form">
       {initial?.id && <input type="hidden" name="id" value={initial.id} />}
@@ -321,7 +324,7 @@ export function CategoryForm({ parents, initial }: Props) {
           {state.created ? "Catégorie créée" : "Catégorie mise à jour"}.
         </p>
       ) : state.error ? (
-        <p role="alert" className="admin-alert admin-alert-error">
+        <p id={idRefus} role="alert" className="admin-alert admin-alert-error">
           {state.error}
         </p>
       ) : null}

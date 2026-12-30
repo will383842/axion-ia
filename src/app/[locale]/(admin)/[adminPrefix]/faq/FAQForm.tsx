@@ -1,7 +1,8 @@
 "use client";
 // use-client: useActionState bind upsertFAQAction.
 
-import { useActionState } from "react";
+import { useActionState, useId } from "react";
+import { useRefusSurChamp } from "@/components/admin/useRefusSurChamp";
 import { upsertFAQAction, type UpsertFAQState } from "@/features/admin-faq/actions";
 import { useEnvoiSansEffacement } from "@/components/admin/useEnvoiSansEffacement";
 
@@ -26,6 +27,8 @@ interface Props {
 export function FAQForm({ initial }: Props) {
   const [state, formAction, pending] = useActionState(upsertFAQAction, init);
   const { ref, onSubmit } = useEnvoiSansEffacement(formAction, state);
+  const idRefus = useId();
+  useRefusSurChamp(ref, state, "champ" in state ? state.champ : undefined, idRefus);
   return (
     <form ref={ref} action={formAction} onSubmit={onSubmit} className="admin-form">
       {initial?.id && <input type="hidden" name="id" value={initial.id} />}
@@ -202,7 +205,7 @@ export function FAQForm({ initial }: Props) {
           {state.created ? "Question créée" : "Question mise à jour"}.
         </p>
       ) : state.error ? (
-        <p role="alert" className="admin-alert admin-alert-error">
+        <p id={idRefus} role="alert" className="admin-alert admin-alert-error">
           {state.error}
         </p>
       ) : null}

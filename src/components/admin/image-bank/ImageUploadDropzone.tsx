@@ -18,6 +18,8 @@
 import { startTransition, useRef, useState, useTransition, type FormEvent } from "react";
 import { CloudUpload } from "lucide-react";
 
+import { useRefusSurChamp } from "@/components/admin/useRefusSurChamp";
+
 import {
   uploadImageAction,
   type UploadActionResult,
@@ -54,6 +56,7 @@ interface ImageUploadDropzoneProps {
 
 export function ImageUploadDropzone({ labels }: ImageUploadDropzoneProps) {
   const fileRef = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [result, setResult] = useState<UploadActionResult | null>(null);
   const [selectedFolder, setSelectedFolder] = useState<string>("");
@@ -80,6 +83,7 @@ export function ImageUploadDropzone({ labels }: ImageUploadDropzoneProps) {
   }
 
   const erreurs = result?.success === false ? (result.fieldErrors ?? {}) : {};
+  useRefusSurChamp(formRef, result, Object.keys(erreurs).join(" "), "image-bank-{champ}-erreur");
 
   function onFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -90,7 +94,7 @@ export function ImageUploadDropzone({ labels }: ImageUploadDropzoneProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} method="post" className="flex flex-col gap-6">
+    <form ref={formRef} onSubmit={handleSubmit} method="post" className="flex flex-col gap-6">
       {/* Dropzone */}
       <label
         htmlFor="image-bank-file"
@@ -117,10 +121,12 @@ export function ImageUploadDropzone({ labels }: ImageUploadDropzoneProps) {
           onChange={onFileChange}
         />
       </label>
-      {(erreurs.file ?? erreurs.source_folder ?? erreurs.licenseType) && (
-        <p className="text-error text-sm">
-          {(erreurs.file ?? erreurs.source_folder ?? erreurs.licenseType)?.[0]}
-        </p>
+      {(["file", "source_folder", "licenseType"] as const).map((champ) =>
+        erreurs[champ] ? (
+          <p key={champ} id={`image-bank-${champ}-erreur`} className="text-error text-sm">
+            {erreurs[champ][0]}
+          </p>
+        ) : null,
       )}
 
       {/* Metadata fields */}

@@ -64,3 +64,16 @@ export function ongletDuRefus(error: ZodError): "fr" | "en" | undefined {
   const tete = error.issues[0]?.path[0];
   return tete === "fr" || tete === "en" ? tete : undefined;
 }
+
+/** Champs dont le formulaire porte la valeur dans `<nom>_html` (éditeur riche). */
+const EDITEUR = new Set(["body", "problem", "solution", "bodyFr", "bodyEn"]);
+
+/** Nom, à l'écran, du premier champ refusé : `fr.title` → `fr_title`. */
+export function champDuRefus(error: ZodError): string | undefined {
+  const [tete, suite] = error.issues[0]?.path.map(String) ?? [];
+  const deLangue = tete === "fr" || tete === "en";
+  const nom = deLangue ? suite : tete;
+  if (!nom) return undefined;
+  const complet = deLangue ? `${tete}_${nom}` : nom;
+  return EDITEUR.has(nom) ? `${complet}_html` : complet;
+}

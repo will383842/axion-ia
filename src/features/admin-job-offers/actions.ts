@@ -12,7 +12,7 @@ import { modeFormateurFreelance } from "@/lib/careers/formulaire-formateur-freel
 import { auth } from "@/auth";
 import { peutConsulter, peutGererLesOffres, estSuperAdmin } from "@/server/auth/habilitations";
 import { prisma } from "@/lib/prisma";
-import { messageZod } from "@/lib/formulaire/message-zod";
+import { champDuRefus, messageZod } from "@/lib/formulaire/message-zod";
 import { getClientIp } from "@/lib/client-ip";
 import { adminPath } from "@/lib/admin-path";
 import { SITE_URL } from "@/lib/seo";
@@ -355,7 +355,8 @@ const upsertSchema = z.object({
 });
 
 export type UpsertJobOfferState =
-  { ok: true; id: string; created: boolean } | { ok: false; error: string };
+  | { ok: true; id: string; created: boolean }
+  | { ok: false; error: string; champ?: string | undefined };
 
 /** Parse un JSON optionnel ; retourne undefined si vide/invalide (champ optionnel). */
 function parseJsonField(raw: string | undefined): Prisma.InputJsonValue | undefined {
@@ -391,7 +392,11 @@ export async function upsertJobOfferAction(
   };
   const parsed = upsertSchema.safeParse(mapped);
   if (!parsed.success) {
-    return { ok: false, error: messageZod(parsed.error, LIBELLES) };
+    return {
+      ok: false,
+      error: messageZod(parsed.error, LIBELLES),
+      champ: champDuRefus(parsed.error),
+    };
   }
   const d = parsed.data;
 
@@ -428,7 +433,7 @@ export async function upsertJobOfferAction(
     demandee: demandee === "freelance" || demandee === "salarie" ? demandee : null,
     aDesCandidatures: (existing?._count?.applications ?? 0) > 0,
   });
-  if (!nature.ok) return { ok: false, error: nature.error };
+  if (!nature.ok) return { ok: false, error: nature.error, champ: "natureCollaboration" };
   const publishedAt =
     d.status === "published"
       ? (existing?.publishedAt ?? new Date())
@@ -444,13 +449,21 @@ export async function upsertJobOfferAction(
 
   // JSON invalide saisi par l'admin : remonter une erreur plutôt que l'avaler.
   if (d.screeningQuestions && screeningQuestions === undefined) {
-    return { ok: false, error: "Questions de l'offre : JSON invalide." };
+    return {
+      ok: false,
+      error: "Questions de l'offre : JSON invalide.",
+      champ: "screeningQuestions",
+    };
   }
   if (d.perks && perks === undefined) {
-    return { ok: false, error: "Avantages : JSON invalide." };
+    return { ok: false, error: "Avantages : JSON invalide.", champ: "perks" };
   }
   if (d.jobLocations && jobLocations === undefined) {
-    return { ok: false, error: "Zone d'emploi multi-villes : JSON invalide." };
+    return {
+      ok: false,
+      error: "Zone d'emploi multi-villes : JSON invalide.",
+      champ: "jobLocations",
+    };
   }
 
   const data = {
@@ -553,7 +566,7 @@ export async function upsertJobOfferAction(
   } catch (err) {
     const msg = err instanceof Error ? err.message : "internal";
     if (msg.includes("Unique") || msg.includes("unique")) {
-      return { ok: false, error: "Slug déjà utilisé." };
+      return { ok: false, error: "Slug déjà utilisé.", champ: "slug" };
     }
     return { ok: false, error: "Erreur interne." };
   }
