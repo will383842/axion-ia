@@ -8,6 +8,7 @@ import { describe, it, expect, beforeAll } from "vitest";
 import { randomUUID } from "node:crypto";
 import { driveMessage, finalText, cards, rdvUrl, escalated } from "./drive-conversation";
 import { verifyOutput } from "@/server/chatbot/security/output-guard";
+import { preparerChatbot } from "./preparer";
 
 // Garde-fou zéro-hallucination appliqué à CHAQUE réponse de conversation : aucune
 // réponse émise par le bot ne doit citer un prix hors SSOT ni une URL inconnue.
@@ -23,7 +24,8 @@ function assertNoHallucination(text: string, cardsArr: Array<Record<string, unkn
 }
 
 describe("Phase 6 — conversations déterministes (route SSE + DB réelle, 0 LLM)", () => {
-  beforeAll(() => {
+  beforeAll(async () => {
+    await preparerChatbot();
     expect(process.env.DATABASE_URL).not.toContain("stub.invalid");
     expect(process.env.CHATBOT_ENABLED).toBe("true");
   });
@@ -44,7 +46,7 @@ describe("Phase 6 — conversations déterministes (route SSE + DB réelle, 0 LL
     expect(r.status).toBe(200);
     // (b) : plus de carte audit TPE mal calibrée pour un effectif hors catalogue.
     expect(cards(r).length).toBe(0);
-    expect(rdvUrl(r)).toBe("/fr/appel");
+    expect(rdvUrl(r)).toBe("/fr/appel?depuis=chatbot");
     expect(finalText(r).toLowerCase()).toMatch(/sur mesure|échange|cadrer/);
     assertNoHallucination(finalText(r), []);
   });
@@ -65,7 +67,7 @@ describe("Phase 6 — conversations déterministes (route SSE + DB réelle, 0 LL
     expect(txt).toMatch(/direct|ne gérons pas|pas de dispositif|financement/);
     // Une question de financement ne doit PAS renvoyer un catalogue d'offres.
     expect(cards(r).length).toBe(0);
-    expect(rdvUrl(r)).toBe("/fr/appel");
+    expect(rdvUrl(r)).toBe("/fr/appel?depuis=chatbot");
     assertNoHallucination(finalText(r), []);
   });
 
@@ -90,7 +92,7 @@ describe("Phase 6 — conversations déterministes (route SSE + DB réelle, 0 LL
 
   it("S11 — RDV : 'je veux un rendez-vous' → lien /fr/appel, aucune création serveur", async () => {
     const r = await driveMessage("je voudrais prendre un rendez-vous découverte");
-    expect(rdvUrl(r)).toBe("/fr/appel");
+    expect(rdvUrl(r)).toBe("/fr/appel?depuis=chatbot");
     expect(cards(r).length).toBe(0);
   });
 

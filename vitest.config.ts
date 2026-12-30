@@ -77,6 +77,7 @@ const configuration = defineConfig({
       ...fichiersJsdom.map((f): [string, "jsdom"] => [f, "jsdom"]),
       ["tests/unit/server/**", "node"],
       ["tests/unit/ci/**", "node"],
+      ["tests/content-gen/**", "node"],
       ["src/server/**", "node"],
       ["scripts/**", "node"],
       ["prisma/seeds/**", "node"],
@@ -108,6 +109,9 @@ const configuration = defineConfig({
       "prisma/seeds/recrutement/**/*.spec.ts",
       // Scripts de sécurité (rotation de la clé PII, #2464 P) : sans cette ligne leurs tests seraient des fichiers morts.
       "scripts/securite/**/*.spec.ts",
+      // Seule zone de test autorisée à lire content-gen (content-gen:isolation-check, § 4.1bis) :
+      // sans cette ligne, l'essai du délai d'accès n'était jamais joué.
+      "tests/content-gen/**/*.spec.ts",
     ],
     exclude: ["node_modules", ".next", "tests/e2e/**", "tests/integration/**"],
     coverage: {
