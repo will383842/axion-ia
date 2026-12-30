@@ -248,15 +248,31 @@ export async function lireContestationsSansReponse() {
   });
 }
 
-/** Pose « répondu » une seule fois. Rend `false` si rien n'a été changé. */
+/** Valeurs de `traite_mode` ; NULL = moyen non noté. */
+export const MODES_REPONSE = ["email", "telephone", "sans_reponse_a_donner"] as const;
+export type ModeReponse = (typeof MODES_REPONSE)[number];
+
+export function lireModeReponse(v: unknown): ModeReponse | null {
+  return MODES_REPONSE.find((m) => m === v) ?? null;
+}
+
+/**
+ * Pose « répondu » une seule fois, avec son moyen s'il est connu. Rend `false` si rien n'a été changé.
+ * « Sans réponse à donner » ne s'applique jamais à une contestation : sa réponse motivée est due.
+ */
 export async function marquerMessageRepondu(
   id: string,
   adminId: string | null,
   maintenant: Date = new Date(),
+  mode: ModeReponse | null = null,
 ): Promise<boolean> {
   const r = await prisma.apporteurMessageRecu.updateMany({
-    where: { id, traiteAt: null },
-    data: { traiteAt: maintenant, traitePar: adminId },
+    where: {
+      id,
+      traiteAt: null,
+      ...(mode === "sans_reponse_a_donner" ? { NOT: CONTESTATION } : {}),
+    },
+    data: { traiteAt: maintenant, traitePar: adminId, ...(mode ? { traiteMode: mode } : {}) },
   });
   return r.count > 0;
 }
@@ -273,6 +289,8 @@ export interface MessageDeLaPage {
   readonly extrait: string | null;
   readonly contestation: boolean;
   readonly traiteLe: Date | null;
+  /** Moyen de la réponse ; `null` s'il n'a pas été noté. */
+  readonly mode: ModeReponse | null;
 }
 
 /** Réponse motivée à une contestation : due sous 30 jours. */
@@ -302,6 +320,7 @@ export async function lireMessagesDeLaPage(repondus: boolean): Promise<{
     subject: true,
     excerpt: true,
     traiteAt: true,
+    traiteMode: true,
   } as const;
   const [contestations, autres, nbSans, nbAvec] = await Promise.all([
     repondus
@@ -355,6 +374,7 @@ export async function lireMessagesDeLaPage(repondus: boolean): Promise<{
         extrait,
         contestation: l.source === CONTESTATION.source && l.subject === CONTESTATION.subject,
         traiteLe: l.traiteAt ?? null,
+        mode: lireModeReponse(l.traiteMode),
       };
     }),
   };

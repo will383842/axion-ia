@@ -193,6 +193,45 @@ describe("« Effacer des carnets » : jamais une autre personne, jamais une faus
     expect(await datesDesEffacementsDemandes(c)).toHaveLength(1);
   });
 
+  it("ancien numéro resté dans une copie transmise : montré, la COPIE seule est vidée", async () => {
+    const c = await apporteur("Iota");
+    const d = await apporteur("Kappa");
+    const ancien = `06${String(randomInt(1e8)).padStart(8, "0")}`;
+    const nouveau = `07${String(randomInt(1e8)).padStart(8, "0")}`;
+    const chezC = await noter(c, { prenom: "Nora", nom: "Vasseur", telephone: nouveau });
+    await noter(d, { nom: "Durand", telephone: ancien });
+    const copie = await prisma.apporteurTransmission.create({
+      data: {
+        id: randomUUID(),
+        apporteurId: c,
+        listeId: chezC.listeId,
+        interlocuteurId: chezC.personneId,
+        chargeChiffree: encryptPii(
+          JSON.stringify({ personne: { prenom: "Nora", nom: "Vasseur", telephone: ancien } }),
+        )!,
+        empreinte: "a".repeat(64),
+        attesteInformationArt13: true,
+        eventId: randomUUID(),
+      },
+      select: { id: true },
+    });
+    const personne = { phoneHash: empreinteTelephone(ancien), nom: "Vasseur" };
+
+    const trouvees = await fichesDuNumero(personne);
+    expect(trouvees.fiches).toEqual([
+      expect.objectContaining({ id: chezC.personneId, copieSeule: true, nom: "Vasseur" }),
+    ]);
+    expect(await apporteursDontLeCarnetContient(personne)).toEqual([c]);
+    expect(await effacerDesCarnets(admin, { ...personne, fiches: [chezC.personneId] })).toBe(1);
+
+    const apres = await prisma.apporteurTransmission.findUniqueOrThrow({ where: { id: copie.id } });
+    expect(apres.effaceLe).not.toBeNull();
+    // La fiche, qui porte un autre numéro, reste.
+    expect(await noms(c)).toEqual(["Vasseur"]);
+    expect(await noms(d)).toEqual(["Durand"]);
+    expect((await fichesDuNumero(personne)).fiches).toEqual([]);
+  });
+
   it("effacement en panne : rien n'est annoncé", async () => {
     const c = await apporteur("Epsilon");
     const visee = await noter(c, { nom: "Visée", telephone: NUMEROS[2]! });

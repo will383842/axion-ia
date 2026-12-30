@@ -112,6 +112,7 @@ export function texteDeLaLigne(c: CommissionVue, auDix = false): string | null {
     piecesAttendues: c.piecesAttendues,
     sansDate: c.versementSansDate,
     auDix,
+    accordPossible: c.accordPossible,
   });
 }
 

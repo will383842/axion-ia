@@ -163,7 +163,7 @@ export function RoiReportEmail({
         <Text
           style={{
             margin: "0",
-            fontFamily: emailStyles.SERIF,
+            fontFamily: emailStyles.POLICE_TEXTE,
             fontSize: "40px",
             lineHeight: "1.1",
             fontWeight: 700,

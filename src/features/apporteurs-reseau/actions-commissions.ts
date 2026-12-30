@@ -146,7 +146,8 @@ export async function marquerVerseAction(
     });
     return {
       etat: "erreur",
-      message: "Confirmation impossible. Réessayez.",
+      message:
+        "Confirmation impossible. Rechargez la page avant de recommencer : ce virement est peut-être déjà confirmé.",
     };
   }
 }

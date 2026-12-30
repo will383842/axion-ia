@@ -108,6 +108,17 @@ describe("piecesApresEchange", () => {
     expect(r.attachments.every((a) => a.contentType === "application/pdf")).toBe(true);
   });
 
+  it("niveaux allumés : l'affiche parle à un apporteur sous contrat, le candidat ne la reçoit pas", async () => {
+    vi.stubEnv("APPORTEUR_CHALLENGES_PALIERS_ENABLED", "true");
+    try {
+      const r = await piecesApresEchange({ pourEnvoi: true, maintenant: MAINTENANT });
+      expect(r.ids).not.toContain("affiche-challenge");
+      expect(r.ids).toContain("rejoindre-le-reseau");
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("dépose les PDF fabriqués sur R2 sous documents-apporteurs/generes/<nom>-<12 hex>.pdf", async () => {
     const r = await piecesApresEchange({ pourEnvoi: true, maintenant: MAINTENANT });
     const cles = r.attachments.filter((a) => a.r2Key.includes("/generes/")).map((a) => a.r2Key);

@@ -151,6 +151,9 @@ const ALLOWED_PATTERNS: ReadonlyArray<RegExp> = [
  * pour rien.
  */
 const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
+  // PDF des apporteurs demandés en rafale : l'essai rend la VRAIE autofacture (gabarit du domaine, que
+  // l'apporteur réutilise) parmi les autres pièces, pour vérifier qu'aucune n'en dérègle une autre.
+  "src/features/apporteurs-reseau/__tests__/pdf-en-rafale.spec.tsx",
   // Créneaux des candidats hors de la page « Appels » : le test lit la vraie liste de l'assistant de
   // devis (`listerSourcesPourQuiAction`) pour vérifier ce qu'un rédacteur y voit.
   "src/app/[locale]/(admin)/[adminPrefix]/contacts/appels/__tests__/creneaux-des-candidats-autres-surfaces.spec.ts",

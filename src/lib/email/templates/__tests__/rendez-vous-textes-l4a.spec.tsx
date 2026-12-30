@@ -18,6 +18,7 @@ const EXEMPLE = {
   contactName: "Camille Martin",
   entreprise: "Atelier Dumont",
   dateFinReservation: "24 janvier 2027",
+  departSixMois: "rendez_vous",
   nomApporteur: "Alex Durand",
   motif: "Ce n'est pas lui",
 };

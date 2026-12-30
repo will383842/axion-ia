@@ -1,4 +1,5 @@
 import { RESERVATION_PROVISOIRE_JOURS } from "../../regle-attribution";
+import { DUREE_DU_CONTRAT, type DepartSixMois } from "../../depart-six-mois";
 import { PROTECTION_MOIS } from "../../regles";
 import type { AideMemoireTextes } from "../types";
 
@@ -8,8 +9,18 @@ import type { AideMemoireTextes } from "../types";
  * réservation et celle de la protection viennent de `RESERVATION_PROVISOIRE_JOURS` et `PROTECTION_MOIS`.
  * Les intitulés « Déclarer une entreprise » et « Vos déclarations » sont ceux de l'espace (`textes-declaration`).
  */
-export function ficheAideMemoire(dateFiche: string): AideMemoireTextes {
+export function ficheAideMemoire(
+  dateFiche: string,
+  depart: DepartSixMois = "contrat",
+): AideMemoireTextes {
   const jours = RESERVATION_PROVISOIRE_JOURS;
+  // Le 3e pas du parcours suit le contrat signé par la personne.
+  const rendezVous =
+    depart === "reservation"
+      ? `Il doit être **réservé dans ces ${jours} jours** (il peut avoir lieu après). Dès sa réservation, l’entreprise est validée à votre nom, pour ${PROTECTION_MOIS} mois à compter de ce jour.`
+      : depart === "rendez_vous"
+        ? `Il doit être **pris dans ces ${jours} jours** (il peut avoir lieu après). Dès qu’il a eu lieu, l’entreprise est validée à votre nom, pour ${PROTECTION_MOIS} mois.`
+        : `La validation de l’entreprise à votre nom suit les règles de votre contrat, pour ${DUREE_DU_CONTRAT}.`;
   return {
     cle: "aide-memoire",
     titreDocument: "Mon aide-mémoire · Axion-IA.com",
@@ -50,7 +61,7 @@ export function ficheAideMemoire(dateFiche: string): AideMemoireTextes {
         },
         {
           titre: "Un rendez-vous avec nous.",
-          texte: `Il doit être **pris dans ces ${jours} jours** (il peut avoir lieu après). Dès qu’il a eu lieu, l’entreprise est validée à votre nom, pour ${PROTECTION_MOIS} mois.`,
+          texte: rendezVous,
         },
       ],
       astuces: [

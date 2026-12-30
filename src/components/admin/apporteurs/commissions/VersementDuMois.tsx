@@ -3,6 +3,7 @@
  * personne, un montant, un geste. Lecture passée en propriété ; `null` : la lecture a échoué.
  */
 import Link from "next/link";
+import { Fragment } from "react";
 
 import { CopiesVersement } from "@/components/admin/apporteurs/commissions/CopiesVersement";
 import {
@@ -47,6 +48,8 @@ export interface Commun {
   v10: boolean;
   controleFin4: boolean;
   reference: string;
+  /** Numéro de facture client → fiche, pour mener à l'encaissement manquant. Absent : numéros seuls. */
+  fichesFactures?: ReadonlyMap<string, string> | undefined;
 }
 
 export function Numero({ piece, c }: { piece: PieceDuMois; c: Commun }) {
@@ -76,6 +79,35 @@ export function Nom({ id, nom, c }: { id: string; nom: string; c: Commun }) {
 
 /** La référence du virement porte le mois des paiements. */
 const referenceDe = (mois: string): string => `Axion-IA.com ${mois.slice(5)}/${mois.slice(0, 4)}`;
+
+/** Les numéros des factures sans encaissement, avec le lien vers leur fiche quand elle est connue. */
+export function NumerosNonCouverts({
+  numeros,
+  c,
+}: {
+  numeros: readonly string[];
+  c: Pick<Commun, "adminPrefix" | "fichesFactures">;
+}) {
+  return (
+    <>
+      {numeros.map((n, i) => {
+        const id = c.fichesFactures?.get(n);
+        return (
+          <Fragment key={n}>
+            {i > 0 ? ", " : ""}
+            {id ? (
+              <Link href={`/fr/${c.adminPrefix}/qualiopi/facturation/${id}`} className="underline">
+                {n}
+              </Link>
+            ) : (
+              n
+            )}
+          </Fragment>
+        );
+      })}
+    </>
+  );
+}
 
 export function Compte({ compte }: { compte: CompteDuVirement }) {
   return (
@@ -256,12 +288,24 @@ function Personne({ p, c }: { p: PersonneDuMois; c: Commun }) {
         x.facturesNonCouvertes ? (
           <p key={x.numero} role="alert" className="font-semibold">
             Ne pas virer {x.numero} : encaissement non enregistré (n°{" "}
-            {x.facturesNonCouvertes.join(", ")}).
+            <NumerosNonCouverts numeros={x.facturesNonCouvertes} c={c} />
+            ).
           </p>
         ) : (
           <div key={x.numero} className="flex flex-col gap-[var(--space-admin-2)]">
             <p>
               <Numero piece={x} c={c} /> : <strong>{euros(x.totalCents)}</strong>, se marque à part
+              {x.recue ? (
+                <span
+                  style={
+                    x.echeanceDepassee ? { color: "var(--color-admin-destructive)" } : undefined
+                  }
+                >
+                  {" "}
+                  · due le {dateFr(x.echeance)}
+                  {x.echeanceDepassee ? " (dépassée)" : ""}
+                </span>
+              ) : null}
             </p>
             <Geste
               c={c}
@@ -333,7 +377,8 @@ export function VersementDuMois({
                   {x.facturesNonCouvertes ? (
                     <p role="alert" className="font-semibold">
                       Ne pas virer : encaissement non enregistré (n°{" "}
-                      {x.facturesNonCouvertes.join(", ")}).
+                      <NumerosNonCouverts numeros={x.facturesNonCouvertes} c={commun} />
+                      ).
                     </p>
                   ) : (
                     <Geste
