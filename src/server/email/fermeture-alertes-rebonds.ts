@@ -3,11 +3,13 @@
  * rien.
  *
  * Une alerte se ferme quand :
- *  - un envoi parti APRÈS le dernier rebond n'a pas rebondi depuis le délai de rattachement ;
- *  - l'adresse est écartée de tout envoi (demande d'effacement), ou son blocage a été levé ;
+ *  - l'adresse n'est pas bloquée et un envoi parti APRÈS le dernier rebond, peu après son
+ *    enregistrement, n'a pas rebondi depuis le délai de rattachement ;
+ *  - l'adresse est écartée de tout envoi (demande d'effacement), ou son blocage a été levé APRÈS le
+ *    dernier rebond ;
  *  - l'adresse a été corrigée : la même inscription a une autre adresse, et le même e-mail y est
  *    arrivé depuis.
- * Sinon elle reste. Jamais par ancienneté.
+ * Sinon elle reste. Jamais par ancienneté. Dans le doute, elle reste.
  *
  * ⚠️ Chargé par le worker : aucun import de `next/*`, `next-auth` ni `server-only`.
  */
@@ -17,7 +19,7 @@ import { CLE_MOTIF, enObjet } from "@/lib/alertes/motif-fermeture";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { cibleIdAlerteDepuisEmpreinte } from "@/server/rgpd/constantes";
 import { FENETRE_RATTACHEMENT_HEURES } from "./bounce-service";
-import { BOUNCE_TYPE_LEVE } from "./domaine-d-envoi";
+import { BOUNCE_TYPE_LEVE, estAdresseDuDomaineDEnvoi } from "./domaine-d-envoi";
 
 export const RAISON_ENVOI_ARRIVE =
   "un envoi plus récent à cette adresse n'a pas été rejeté depuis trois jours";
@@ -25,6 +27,17 @@ export const RAISON_ADRESSE_ECARTEE = "l'adresse est écartée de tout envoi";
 export const RAISON_BLOCAGE_LEVE = "le blocage de l'adresse a été levé";
 export const RAISON_ADRESSE_CORRIGEE =
   "l'adresse a été corrigée et le même e-mail est arrivé à la nouvelle";
+
+/**
+ * Le webhook rattache un rejet à un envoi par sa date de CRÉATION. Un envoi parti plus longtemps
+ * après sa création (programmé, rejoué) peut être rejeté sans que rien ne le note : son silence ne
+ * prouve rien.
+ */
+const DEPART_APRES_CREATION_MAX_H = 24;
+const DEPART_APRES_CREATION_MAX_MS = DEPART_APRES_CREATION_MAX_H * 3600_000;
+
+/** Clé des métadonnées d'une alerte : date du dernier rejet connu (ISO). */
+export const CLE_DERNIER_REBOND = "dernierRebond";
 
 /** Au-delà, la lecture est peut-être incomplète : on ne ferme rien. */
 const PLAFOND_LIGNES = 5_000;
@@ -44,6 +57,7 @@ interface LigneRebond {
   recipient: string;
   bounceType: string | null;
   bouncedAt: Date | null;
+  updatedAt: Date;
   template: string;
   entityType: string | null;
   entityId: string | null;
@@ -52,16 +66,52 @@ interface LigneRebond {
 interface Dossier {
   adresses: Set<string>;
   durs: LigneRebond[];
-  leves: number;
-  /** Dernier rebond dur connu (au plus tôt : la création de l'alerte). */
+  /** Dernière levée de blocage (dernière écriture d'une ligne levée). */
+  leveeLe: Date | null;
+  /** Dernier rebond dur connu (à défaut : la date notée sur l'alerte, sinon sa création). */
   dernierRebond: Date;
+}
+
+function dateNotee(metadata: unknown): Date | null {
+  const v = (enObjet(metadata) as Record<string, unknown>)[CLE_DERNIER_REBOND];
+  if (typeof v !== "string") return null;
+  const d = new Date(v);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+/**
+ * Un rejet reçu alors que l'alerte de l'adresse est déjà ouverte n'en crée pas d'autre, et peut
+ * n'être rattaché à aucune ligne : on le date sur l'alerte, pour qu'aucune preuve antérieure ne la
+ * ferme. Peut lever.
+ */
+export async function noterRebondSurAlerteOuverte(cibleId: string, survenuLe: Date): Promise<void> {
+  const alerte = await prisma.alerteSysteme.findFirst({
+    where: { code: "email_rebond_dur", cibleId, resolue: false },
+    select: { id: true, metadata: true },
+  });
+  if (alerte === null) return;
+  const deja = dateNotee(alerte.metadata);
+  if (deja !== null && deja >= survenuLe) return;
+  await prisma.alerteSysteme.update({
+    where: { id: alerte.id },
+    data: {
+      metadata: {
+        ...enObjet(alerte.metadata),
+        [CLE_DERNIER_REBOND]: survenuLe.toISOString(),
+      } as never,
+    },
+  });
 }
 
 /**
  * Ferme les alertes « rebond définitif » dont la cause a disparu. Rend le nombre fermé.
+ * `silenceProbant` faux (les rejets ne sont pas reçus) : l'absence de rejet ne prouve rien.
  * Peut lever : rien n'est alors fermé au-delà de ce qui l'a déjà été sur preuve.
  */
-export async function fermerRebondsDursRegles(maintenant: Date): Promise<number> {
+export async function fermerRebondsDursRegles(
+  maintenant: Date,
+  silenceProbant: boolean,
+): Promise<number> {
   const ouvertes = await prisma.alerteSysteme.findMany({
     where: { code: "email_rebond_dur", resolue: false },
     select: { id: true, cibleId: true, message: true, metadata: true, createdAt: true },
@@ -72,8 +122,8 @@ export async function fermerRebondsDursRegles(maintenant: Date): Promise<number>
     dossiers.set(a.cibleId, {
       adresses: new Set(),
       durs: [],
-      leves: 0,
-      dernierRebond: a.createdAt,
+      leveeLe: null,
+      dernierRebond: dateNotee(a.metadata) ?? a.createdAt,
     });
   }
   if (dossiers.size === 0) return 0;
@@ -85,6 +135,7 @@ export async function fermerRebondsDursRegles(maintenant: Date): Promise<number>
       recipient: true,
       bounceType: true,
       bouncedAt: true,
+      updatedAt: true,
       template: true,
       entityType: true,
       entityId: true,
@@ -97,8 +148,9 @@ export async function fermerRebondsDursRegles(maintenant: Date): Promise<number>
     const dossier = dossiers.get(cibleDe(r.recipient) ?? "");
     if (!dossier) continue;
     dossier.adresses.add(r.recipient.toLowerCase());
-    if (r.bounceType === BOUNCE_TYPE_LEVE) dossier.leves++;
-    else if (r.bounceType !== "soft") {
+    if (r.bounceType === BOUNCE_TYPE_LEVE) {
+      if (dossier.leveeLe === null || r.updatedAt > dossier.leveeLe) dossier.leveeLe = r.updatedAt;
+    } else if (r.bounceType !== "soft") {
       dossier.durs.push(r);
       if (r.bouncedAt && r.bouncedAt > dossier.dernierRebond) dossier.dernierRebond = r.bouncedAt;
     }
@@ -133,19 +185,35 @@ export async function fermerRebondsDursRegles(maintenant: Date): Promise<number>
 
   // Un départ plus récent que ce délai peut encore rebondir : il ne prouve rien.
   const assezAncien = new Date(maintenant.getTime() - FENETRE_RATTACHEMENT_HEURES * 3600_000);
-  const arrivees = await ciblesArrivees(dossiers, assezAncien);
+  const arrivees = silenceProbant ? await ciblesArrivees(dossiers, assezAncien) : new Set<string>();
 
   let fermees = 0;
   for (const a of ouvertes) {
     const cible = a.cibleId;
     const dossier = cible ? dossiers.get(cible) : undefined;
     if (!cible || !dossier) continue;
+    // Adresse encore bloquée : elle ne reçoit plus rien, un ancien succès n'y change rien.
+    const bloquee =
+      (dossier.durs.length > 0 || rebondManuel.has(cible)) &&
+      !(
+        dossier.adresses.size > 0 &&
+        [...dossier.adresses].every((x) => estAdresseDuDomaineDEnvoi(x))
+      );
     let raison: string | null = null;
     if (ecartes.has(cible)) raison = RAISON_ADRESSE_ECARTEE;
-    else if (arrivees.has(cible)) raison = RAISON_ENVOI_ARRIVE;
-    else if (dossier.leves > 0 && dossier.durs.length === 0 && !rebondManuel.has(cible)) {
+    else if (!bloquee && arrivees.has(cible)) raison = RAISON_ENVOI_ARRIVE;
+    else if (
+      dossier.leveeLe !== null &&
+      dossier.leveeLe > dossier.dernierRebond &&
+      dossier.durs.length === 0 &&
+      !rebondManuel.has(cible)
+    ) {
       raison = RAISON_BLOCAGE_LEVE;
-    } else if (!rebondManuel.has(cible) && (await adresseCorrigee(dossier, assezAncien))) {
+    } else if (
+      silenceProbant &&
+      !rebondManuel.has(cible) &&
+      (await adresseCorrigee(dossier, assezAncien))
+    ) {
       raison = RAISON_ADRESSE_CORRIGEE;
     }
     if (raison === null) continue;
@@ -178,15 +246,17 @@ async function ciblesArrivees(
   );
   if (depuis >= assezAncien) return arrivees;
   // Par destinataire, le départ le plus récent : l'adresse se retrouve même sans ligne de rebond.
-  const partis = await prisma.emailLog.groupBy({
-    by: ["recipient"],
-    where: { status: "sent", sentAt: { gt: depuis, lt: assezAncien } },
-    _max: { sentAt: true },
-  });
+  // SQL : Prisma ne sait pas comparer deux colonnes.
+  const partis = await prisma.$queryRaw<Array<{ recipient: string; dernier: Date }>>`
+    SELECT "recipient"::text AS "recipient", max("sent_at") AS "dernier"
+      FROM "email_logs"
+     WHERE "status" = 'sent' AND "sent_at" > ${depuis} AND "sent_at" < ${assezAncien}
+       AND "sent_at" - "created_at" < make_interval(hours => ${DEPART_APRES_CREATION_MAX_H}::int)
+     GROUP BY "recipient"`;
   for (const p of partis) {
     const cible = cibleDe(p.recipient);
     const dossier = cible ? dossiers.get(cible) : undefined;
-    if (cible && dossier && p._max.sentAt && p._max.sentAt > dossier.dernierRebond) {
+    if (cible && dossier && p.dernier > dossier.dernierRebond) {
       arrivees.add(cible);
     }
   }
@@ -223,7 +293,7 @@ async function adresseCorrigee(dossier: Dossier, assezAncien: Date): Promise<boo
     if (!nouvelle || nouvelle.endsWith("@erased.local") || dossier.adresses.has(nouvelle)) {
       return false;
     }
-    const arrive = await prisma.emailLog.findFirst({
+    const partis = await prisma.emailLog.findMany({
       where: {
         status: "sent",
         recipient: nouvelle,
@@ -232,9 +302,14 @@ async function adresseCorrigee(dossier: Dossier, assezAncien: Date): Promise<boo
         entityId: ligne.entityId,
         sentAt: { gt: dossier.dernierRebond, lt: assezAncien },
       },
-      select: { id: true },
+      select: { sentAt: true, createdAt: true },
     });
-    if (arrive === null) return false;
+    const arrive = partis.some(
+      (p) =>
+        p.sentAt !== null &&
+        p.sentAt.getTime() - p.createdAt.getTime() < DEPART_APRES_CREATION_MAX_MS,
+    );
+    if (!arrive) return false;
   }
   return true;
 }

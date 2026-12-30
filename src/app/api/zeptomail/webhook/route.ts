@@ -28,6 +28,7 @@ import { notify } from "@/server/notifications";
 import { creerOuDedup } from "@/server/qualiopi/alertes/alertes-service";
 import { cibleIdAlerteDepuisTexte } from "@/lib/alertes/cible-id";
 import { cibleIdAlerteDepuisEmpreinte } from "@/server/rgpd/constantes";
+import { noterRebondSurAlerteOuverte } from "@/server/email/fermeture-alertes-rebonds";
 import { verifierSignatureZeptomail } from "@/server/email/zeptomail-webhook-signature";
 import {
   lireRebonds,
@@ -424,6 +425,7 @@ async function traiterRebond(
   // signale une adresse morte : le stagiaire ne recevra ni convocation, ni
   // attestation, tant que personne ne corrige.
   if (rebond.type === "hard") {
+    const cibleId = cibleIdPourAdresse(rebond.destinataire);
     void creerOuDedup({
       code: "email_rebond_dur",
       niveau: "important",
@@ -443,8 +445,13 @@ async function traiterRebond(
       // Dédoublonnage par ADRESSE : dix envois à une boîte morte produisent dix
       // rebonds, et une alerte par envoi rendrait la liste illisible pour un
       // seul geste à poser.
-      cibleId: cibleIdPourAdresse(rebond.destinataire),
-    }).catch(() => {});
+      cibleId,
+    })
+      // Alerte déjà ouverte : le rejet y est daté, même sans ligne à laquelle le rattacher.
+      .then((creee) =>
+        creee === null ? noterRebondSurAlerteOuverte(cibleId, survenuLe) : undefined,
+      )
+      .catch(() => {});
   }
 
   return { type: rebond.type, rattache };

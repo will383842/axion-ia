@@ -5,11 +5,12 @@
  * Vrais : la base, la sonde `verifierSanteEmails`, le service d'alertes. Simulés : Redis, Telegram,
  * la veille des envois en cours. Refuse de tourner hors d'une base locale.
  */
-import { randomUUID } from "node:crypto";
+import { createHmac, randomUUID } from "node:crypto";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.hoisted(() => {
+const cles = vi.hoisted(() => {
   process.env["PII_ENCRYPTION_KEY"] = "ab".repeat(32);
+  return new Map<string, string>();
 });
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn(), captureMessage: vi.fn() }));
 vi.mock("next-auth", () => ({
@@ -21,7 +22,13 @@ vi.mock("next-auth/providers/credentials", () => ({ default: () => ({}) }));
 vi.mock("@/server/notifications", () => ({
   notify: async () => ({ ok: true, channels: { telegram: "sent" } }),
 }));
-vi.mock("@/lib/redis", () => ({ redis: { get: async () => null, set: async () => "OK" } }));
+vi.mock("@/lib/redis", () => ({
+  redis: {
+    get: async (k: string) => cles.get(k) ?? null,
+    set: async (k: string, v: string) => void cles.set(k, v),
+  },
+}));
+vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: async () => ({ allowed: true }) }));
 vi.mock("../../../src/server/email/veille-reponses-en-cours", () => ({
   veillerReponsesEnCours: async () => ({
     enFileDepuisTrop: [],
@@ -37,7 +44,10 @@ vi.mock("../../../src/server/email/veille-reponses-en-cours", () => ({
   }),
 }));
 
+import { NextRequest } from "next/server";
 import { PrismaClient } from "../../../prisma/generated/client";
+import { POST } from "../../../src/app/api/zeptomail/webhook/route";
+import { encryptPii } from "../../../src/lib/pii-crypto";
 import { hashEmailForLookup } from "../../../src/lib/security/email-hash";
 import { verifierSanteEmails } from "../../../src/server/email/health";
 import { creerOuDedup } from "../../../src/server/qualiopi/alertes/alertes-service";
@@ -60,7 +70,12 @@ const CODES = [
 const adresse = () => `f4b-${randomUUID().slice(0, 8)}@exemple.test`;
 const cibleDe = (a: string) => cibleIdAlerteDepuisEmpreinte(hashEmailForLookup(a)!);
 
-const crees = { logs: [] as string[], stagiaires: [] as string[], inscriptions: [] as string[] };
+const crees = {
+  logs: [] as string[],
+  stagiaires: [] as string[],
+  inscriptions: [] as string[],
+  adresses: [] as string[],
+};
 
 async function ligne(data: {
   recipient: string;
@@ -69,12 +84,16 @@ async function ligne(data: {
   bouncedAt?: Date;
   sentAt?: Date;
   createdAt?: Date;
+  updatedAt?: Date;
   error?: string;
   entityType?: string;
   entityId?: string;
 }) {
+  // Sauf précision, la ligne est créée au moment de son départ (envoi immédiat).
+  const createdAt = data.createdAt ?? data.sentAt ?? data.bouncedAt;
+  crees.adresses.push(data.recipient);
   const l = await db.emailLog.create({
-    data: { template: "qualiopi-convocation", ...data },
+    data: { template: "qualiopi-convocation", ...data, ...(createdAt ? { createdAt } : {}) },
     select: { id: true },
   });
   crees.logs.push(l.id);
@@ -93,6 +112,81 @@ const alerte = (code: string, cibleId?: string, message = "Texte.") =>
     },
   });
 
+/** E-mail écrit à la main qui a rebondi définitivement il y a `jours` jours. */
+async function manuelRebondi(a: string, jours: number) {
+  crees.adresses.push(a);
+  await db.emailManuel.create({
+    data: {
+      cleIdempotence: randomUUID(),
+      entiteType: "Client",
+      entiteId: randomUUID(),
+      destinataireChiffre: encryptPii(a),
+      destinataireHash: hashEmailForLookup(a)!,
+      destinataireNom: "Essai",
+      expediteurNom: "Axion-IA.com",
+      objet: "Essai",
+      corpsSource: "Texte",
+      corpsHtml: "<p>Texte</p>",
+      corpsTexte: "Texte",
+      messageId: `<${randomUUID()}@example.invalid>`,
+      statut: "rebondi",
+      rebondType: "hard",
+      envoyeLe: il(jours),
+      rebondiLe: il(jours),
+      ecritParNom: "Essai F4B",
+    },
+  });
+}
+
+/** Le vrai webhook reçoit un rebond définitif de POLITIQUE (rien sur l'existence de l'adresse). */
+async function webhookRebondPolitique(a: string, survenuLe: Date) {
+  const corps = JSON.stringify({
+    event_name: ["hardbounce"],
+    event_message: [
+      {
+        email_info: { to: [{ email_address: { address: a } }] },
+        event_data: [
+          {
+            details: [
+              {
+                reason: "550 5.7.1 message rejected due to local policy",
+                time: survenuLe.toISOString(),
+                bounced_recipient: a,
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  });
+  const s = createHmac("sha256", "essai").update(corps, "utf8").digest("base64");
+  const res = await POST(
+    new NextRequest("http://localhost/api/zeptomail/webhook", {
+      method: "POST",
+      headers: {
+        "producer-signature": `ts=${Date.now()};s=${encodeURIComponent(s)};s-algorithm=HmacSHA256`,
+      },
+      body: corps,
+    }),
+  );
+  expect(res.status).toBe(200);
+  // L'alerte est écrite sans être attendue par la route.
+  await new Promise((r) => setTimeout(r, 300));
+}
+
+/** Inscription minimale : la session n'existe pas, la sonde ne la lit pas. */
+async function inscrire(email: string) {
+  const [traineeId, inscription] = [randomUUID(), randomUUID()];
+  crees.stagiaires.push(traineeId);
+  crees.inscriptions.push(inscription);
+  await db.$transaction([
+    db.$executeRawUnsafe("SET LOCAL session_replication_role = 'replica'"),
+    db.trainee.create({ data: { id: traineeId, prenom: "Essai", nom: "F4B", email } }),
+    db.enrollment.create({ data: { id: inscription, traineeId, sessionId: randomUUID() } }),
+  ]);
+  return { entityType: "Enrollment", entityId: inscription };
+}
+
 const relire = (id: string) => db.alerteSysteme.findUniqueOrThrow({ where: { id } });
 const ouverte = (code: string, cibleId: string) =>
   db.alerteSysteme.findFirst({ where: { code, cibleId, resolue: false } });
@@ -106,7 +200,11 @@ async function rebondDur(jours = 10) {
 
 async function menage() {
   await db.alerteSysteme.deleteMany({ where: { code: { in: CODES } } });
-  await db.emailLog.deleteMany({ where: { id: { in: crees.logs } } });
+  await db.emailLog.deleteMany({
+    where: { OR: [{ id: { in: crees.logs } }, { recipient: { in: crees.adresses } }] },
+  });
+  await db.emailManuel.deleteMany({ where: { ecritParNom: "Essai F4B" } });
+  cles.clear();
   await db.emailOpposition.deleteMany({ where: { source: "essai-f4b" } });
   if (crees.inscriptions.length > 0) {
     await db.$transaction([
@@ -179,7 +277,8 @@ describe("rebond définitif par adresse", () => {
   });
 
   it("se ferme quand un envoi plus récent est arrivé, et un nouveau rebond rouvre", async () => {
-    const { a, id } = await rebondDur();
+    const a = adresse();
+    const { id } = await alerte("email_rebond_dur", cibleDe(a));
     await ligne({ recipient: a, status: "sent", sentAt: il(5) });
     await verifierSanteEmails(T);
     const fermee = await relire(id);
@@ -225,7 +324,13 @@ describe("rebond définitif par adresse", () => {
 
   it("se ferme quand le blocage a été levé", async () => {
     const a = adresse();
-    await ligne({ recipient: a, status: "bounced", bounceType: "hard_leve", bouncedAt: il(10) });
+    await ligne({
+      recipient: a,
+      status: "bounced",
+      bounceType: "hard_leve",
+      bouncedAt: il(10),
+      updatedAt: il(9),
+    });
     const { id } = await alerte("email_rebond_dur", cibleDe(a));
     await verifierSanteEmails(T);
     expect((await relire(id)).resolue).toBe(true);
@@ -235,18 +340,7 @@ describe("rebond définitif par adresse", () => {
     const cas = async (arrive: boolean) => {
       const ancienne = adresse();
       const nouvelle = adresse();
-      const [traineeId, inscription] = [randomUUID(), randomUUID()];
-      crees.stagiaires.push(traineeId);
-      crees.inscriptions.push(inscription);
-      // Inscription minimale : la session n'existe pas, la sonde ne la lit pas.
-      await db.$transaction([
-        db.$executeRawUnsafe("SET LOCAL session_replication_role = 'replica'"),
-        db.trainee.create({
-          data: { id: traineeId, prenom: "Essai", nom: "F4B", email: nouvelle },
-        }),
-        db.enrollment.create({ data: { id: inscription, traineeId, sessionId: randomUUID() } }),
-      ]);
-      const lien = { entityType: "Enrollment", entityId: inscription };
+      const lien = await inscrire(nouvelle);
       await ligne({
         recipient: ancienne,
         status: "bounced",
@@ -265,11 +359,164 @@ describe("rebond définitif par adresse", () => {
   });
 
   it("ne ferme rien quand les rebonds ne peuvent pas être détectés", async () => {
-    const { a, id } = await rebondDur();
+    const a = adresse();
+    const { id } = await alerte("email_rebond_dur", cibleDe(a));
     await ligne({ recipient: a, status: "sent", sentAt: il(5) });
     delete process.env["ZEPTOMAIL_WEBHOOK_KEY"];
     await verifierSanteEmails(T);
     expect((await relire(id)).resolue).toBe(false);
+  });
+});
+
+describe("dans le doute, l'alerte reste ouverte", () => {
+  /** Envoi programmé bien avant son départ : un rejet ne peut plus lui être rattaché. */
+  const rappelProgramme = (a: string, jours: number) =>
+    ligne({ recipient: a, status: "sent", sentAt: il(jours), createdAt: il(30) });
+
+  it("un envoi programmé longtemps à l'avance ne prouve pas l'arrivée", async () => {
+    const a = adresse();
+    const { id } = await alerte("email_rebond_dur", cibleDe(a));
+    await rappelProgramme(a, 5);
+    await verifierSanteEmails(T);
+    expect((await relire(id)).resolue).toBe(false);
+  });
+
+  it("ni l'arrivée à une adresse corrigée", async () => {
+    const ancienne = adresse();
+    const nouvelle = adresse();
+    const lien = await inscrire(nouvelle);
+    await ligne({
+      recipient: ancienne,
+      status: "bounced",
+      bounceType: "hard",
+      bouncedAt: il(10),
+      ...lien,
+    });
+    await ligne({
+      recipient: nouvelle,
+      status: "sent",
+      sentAt: il(5),
+      createdAt: il(30),
+      ...lien,
+    });
+    const { id } = await alerte("email_rebond_dur", cibleDe(ancienne));
+    await verifierSanteEmails(T);
+    expect((await relire(id)).resolue).toBe(false);
+  });
+
+  it("alerte ouverte, rejet non rattaché reçu par le webhook : l'envoi d'avant ne la ferme plus", async () => {
+    const a = adresse();
+    const { id } = await alerte("email_rebond_dur", cibleDe(a));
+    await ligne({ recipient: a, status: "sent", sentAt: il(15) });
+    await rappelProgramme(a, 8);
+    await webhookRebondPolitique(a, new Date(il(8).getTime() + 60_000));
+    await verifierSanteEmails(T);
+    expect((await relire(id)).resolue).toBe(false);
+  });
+
+  it("blocage levé puis nouveau rejet non rattaché : l'alerte rouverte reste", async () => {
+    const a = adresse();
+    const h = (n: number) => new Date(Date.now() - n * 3600_000);
+    await ligne({
+      recipient: a,
+      status: "bounced",
+      bounceType: "hard_leve",
+      bouncedAt: h(48),
+      updatedAt: h(24),
+    });
+    await webhookRebondPolitique(a, new Date());
+    const rouverte = await ouverte("email_rebond_dur", cibleDe(a));
+    expect(rouverte).not.toBeNull();
+    await verifierSanteEmails(new Date(Date.now() + JOUR));
+    expect((await relire(rouverte!.id)).resolue).toBe(false);
+  });
+
+  it.each(["journal", "manuel"] as const)(
+    "adresse encore bloquée (%s) : un envoi plus récent ne ferme pas",
+    async (source) => {
+      const a = adresse();
+      if (source === "journal") {
+        await ligne({ recipient: a, status: "bounced", bounceType: "hard", bouncedAt: il(10) });
+      } else await manuelRebondi(a, 10);
+      const { id } = await alerte("email_rebond_dur", cibleDe(a));
+      await ligne({ recipient: a, status: "sent", sentAt: il(5) });
+      await verifierSanteEmails(T);
+      expect((await relire(id)).resolue).toBe(false);
+    },
+  );
+
+  it("adresse du domaine d'envoi, jamais bloquée : un envoi plus récent ferme", async () => {
+    const a = `f4b-${randomUUID().slice(0, 8)}@axion-ia.com`;
+    await ligne({ recipient: a, status: "bounced", bounceType: "hard", bouncedAt: il(10) });
+    const { id } = await alerte("email_rebond_dur", cibleDe(a));
+    await ligne({ recipient: a, status: "sent", sentAt: il(5) });
+    await verifierSanteEmails(T);
+    expect((await relire(id)).resolue).toBe(true);
+  });
+
+  it("blocage levé sur le journal mais rejet d'un e-mail écrit à la main : reste", async () => {
+    const a = adresse();
+    await ligne({
+      recipient: a,
+      status: "bounced",
+      bounceType: "hard_leve",
+      bouncedAt: il(11),
+      updatedAt: il(9),
+    });
+    await manuelRebondi(a, 12);
+    const { id } = await alerte("email_rebond_dur", cibleDe(a));
+    await verifierSanteEmails(T);
+    expect((await relire(id)).resolue).toBe(false);
+  });
+
+  it("adresse corrigée mais rejet d'un e-mail écrit à la main : reste", async () => {
+    const ancienne = adresse();
+    const nouvelle = adresse();
+    const lien = await inscrire(nouvelle);
+    await ligne({
+      recipient: ancienne,
+      status: "bounced",
+      bounceType: "hard",
+      bouncedAt: il(10),
+      ...lien,
+    });
+    await ligne({ recipient: nouvelle, status: "sent", sentAt: il(5), ...lien });
+    await manuelRebondi(ancienne, 12);
+    const { id } = await alerte("email_rebond_dur", cibleDe(ancienne));
+    await verifierSanteEmails(T);
+    expect((await relire(id)).resolue).toBe(false);
+  });
+
+  it("l'alerte donnée par le résumé est datée du rejet, pas du passage", async () => {
+    // Dates réelles : la base date l'alerte créée à l'heure du passage.
+    const ago = (j: number) => new Date(Date.now() - j * JOUR);
+    const resume = await alerte("emails_rebonds");
+    await db.alerteSysteme.update({ where: { id: resume.id }, data: { createdAt: ago(10) } });
+    const a = `f4b-${randomUUID().slice(0, 8)}@axion-ia.com`;
+    await ligne({ recipient: a, status: "bounced", bounceType: "hard", bouncedAt: ago(10) });
+    await ligne({ recipient: a, status: "sent", sentAt: ago(5) });
+    await verifierSanteEmails(new Date());
+    const relais = await db.alerteSysteme.findFirstOrThrow({
+      where: { code: "email_rebond_dur", cibleId: cibleDe(a) },
+    });
+    expect(relais.resolue).toBe(true);
+  });
+
+  it("signature du webhook refusée : le silence ne prouve rien", async () => {
+    cles.set("zeptomail:webhook:dernier-appel", il(8).toISOString());
+    cles.set("zeptomail:webhook:dernier-appel-recu", il(1).toISOString());
+    const resume = await alerte("emails_rebonds");
+    const a = adresse();
+    const { id } = await alerte("email_rebond_dur", cibleDe(a));
+    await ligne({ recipient: a, status: "sent", sentAt: il(5) });
+    await verifierSanteEmails(T);
+    expect((await relire(id)).resolue).toBe(false);
+    expect((await relire(resume.id)).resolue).toBe(false);
+    // La clé resynchronisée, les deux se ferment.
+    cles.set("zeptomail:webhook:dernier-appel", il(0.5).toISOString());
+    await verifierSanteEmails(T);
+    expect((await relire(id)).resolue).toBe(true);
+    expect((await relire(resume.id)).resolue).toBe(true);
   });
 });
 

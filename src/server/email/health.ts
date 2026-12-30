@@ -69,7 +69,7 @@ import {
 } from "./outbox-en-cours";
 import { marquerAnnule } from "./email-log";
 import { BOUNCE_TYPE_LEVE } from "./domaine-d-envoi";
-import { fermerRebondsDursRegles } from "./fermeture-alertes-rebonds";
+import { CLE_DERNIER_REBOND, fermerRebondsDursRegles } from "./fermeture-alertes-rebonds";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { cibleIdAlerteDepuisEmpreinte } from "@/server/rgpd/constantes";
 import type { EmailManuelSignale, ReponseSignalee } from "./veille-reponses-en-cours";
@@ -472,6 +472,12 @@ export async function verifierSanteEmails(maintenant: Date = new Date()): Promis
   const depuisInconnues = new Date(maintenant.getTime() - FENETRE_ISSUE_INCONNUE_J * 24 * 3600_000);
   const depuisRebonds = new Date(maintenant.getTime() - FENETRE_REBONDS_H * 3600_000);
 
+  // Appels reçus mais signature refusée : les rejets se perdent, leur absence ne prouve rien.
+  const signatureRefusee =
+    resultat.dernierAppelRecu !== null &&
+    (resultat.dernierAppelWebhook === null ||
+      resultat.dernierAppelRecu > resultat.dernierAppelWebhook);
+
   let dernierSuccesDate: Date | null = null;
 
   try {
@@ -664,7 +670,7 @@ export async function verifierSanteEmails(maintenant: Date = new Date()): Promis
       `Un rebond dur répété sur un même domaine abîme la réputation d'envoi : le traiter.`;
     await leverAlerte("emails_rebonds", titre, message, resultat.rebondsRecents);
     resultat.alertesLevees.push("emails_rebonds");
-  } else if (resultat.rebondsRecents === 0) {
+  } else if (resultat.rebondsRecents === 0 && !signatureRefusee) {
     // La fenêtre du résumé est vide. Il se ferme ; un rebond dur sans alerte reçoit d'abord la sienne.
     try {
       if (
@@ -685,7 +691,7 @@ export async function verifierSanteEmails(maintenant: Date = new Date()): Promis
   // envoi « non rejeté » ne prouverait rien.
   if (!resultat.detectionRebondsDebranchee) {
     try {
-      if ((await fermerRebondsDursRegles(maintenant)) > 0) {
+      if ((await fermerRebondsDursRegles(maintenant, !signatureRefusee)) > 0) {
         resultat.alertesResolues.push("email_rebond_dur");
       }
     } catch (e) {
@@ -1411,6 +1417,8 @@ async function alerterAdresseEnRebond(
       `cette personne ne recevra ni convocation, ni attestation.`,
     cibleType: "EmailLog",
     cibleId,
+    // L'alerte est créée maintenant, le rejet est plus ancien : les preuves se datent de lui.
+    metadata: { [CLE_DERNIER_REBOND]: rebonditLe.toISOString() },
   });
 }
 
