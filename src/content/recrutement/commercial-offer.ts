@@ -53,8 +53,8 @@ export const COMMERCIAL_HERO_NODES: ReadonlyArray<ServiceHeroNode & { benefitEn:
   },
   {
     label: "Sur mesure",
-    benefit: "Du diagnostic au déploiement",
-    benefitEn: "From diagnosis to rollout",
+    benefit: "De l'audit à la mise en place",
+    benefitEn: "From audit to implementation",
     accent: "primary",
   },
   {
@@ -87,8 +87,8 @@ export const COMMERCIAL_HERO = {
     en: "AI — the biggest market of the coming decades. Simple products that companies are eager to buy. Independent business introducer, as a sole trader or a company: a commission on every paid training — getting started costs you nothing.",
   },
   ariaLabel: {
-    fr: "Le métier de commercial IA chez Axion-IA.com en 8 volets : prospection tous secteurs, vente de formations, audits, accompagnements 1-to-1, intégrations, accompagnement sur mesure du diagnostic au déploiement, statut indépendant et suivi des commissions.",
-    en: "The Axion-IA.com AI sales role in 8 facets: all-sector prospecting, selling trainings, audits, 1-on-1 support, integrations, tailored support from diagnosis to rollout, self-employed status and commission tracking.",
+    fr: "Le métier de commercial IA chez Axion-IA.com en 8 volets : prospection tous secteurs, vente de formations, audits, accompagnements 1-to-1, intégrations, accompagnement sur mesure de l'audit à la mise en place, statut indépendant et suivi des commissions.",
+    en: "The Axion-IA.com AI sales role in 8 facets: all-sector prospecting, selling trainings, audits, 1-on-1 support, integrations, tailored support from audit to implementation, self-employed status and commission tracking.",
   },
   ctaLabel: { fr: "Je veux rejoindre le réseau", en: "I want to join the network" },
 } as const;
@@ -107,11 +107,11 @@ export const COMMERCIAL_OPPORTUNITY = {
   paragraphs: {
     fr: [
       "Chaque dirigeant veut l'IA, peu savent par où commencer. Votre rôle : faire connaître nos solutions aux entreprises de votre secteur — pas de pression de closing.",
-      "Et nous accompagnons l'entreprise de bout en bout, du diagnostic au déploiement : vous ouvrez la porte, nous faisons le reste.",
+      "Et nous accompagnons l'entreprise de bout en bout, de l'audit à la mise en place : vous ouvrez la porte, nous faisons le reste.",
     ],
     en: [
       "Every executive wants AI, few know where to start. Your role: introduce our solutions to companies in your area — no closing pressure.",
-      "And we support the company end to end, from diagnosis to rollout: you open the door, we do the rest.",
+      "And we support the company end to end, from audit to implementation: you open the door, we do the rest.",
     ],
   },
   /** Encart sombre à droite — le modèle de paiement (tracé, sans pression de closing). */
@@ -285,8 +285,8 @@ export const COMMERCIAL_FAQ_FIXED: ReadonlyArray<FaqItem> = [
       en: "Why are companies interested in these products?",
     },
     a: {
-      fr: "Parce que la demande IA est immense, et que nous accompagnons l'entreprise de bout en bout, du diagnostic au déploiement.",
-      en: "Because AI demand is huge, and we support the company end to end, from diagnosis to rollout.",
+      fr: "Parce que la demande IA est immense, et que nous accompagnons l'entreprise de bout en bout, de l'audit à la mise en place.",
+      en: "Because AI demand is huge, and we support the company end to end, from audit to implementation.",
     },
   },
   {

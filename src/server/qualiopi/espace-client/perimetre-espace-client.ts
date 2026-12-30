@@ -38,6 +38,7 @@ import type {
 } from "../../../../prisma/generated/client";
 
 import { INFORMATION_STAGIAIRES_DEPUIS } from "./information-stagiaires";
+import { MENTION_ESPACE_CLIENT_DEPUIS } from "./texte-sur-la-piece";
 
 export type TypeDocument = DocumentType;
 
@@ -81,6 +82,93 @@ export function sessionAuxNomsOuverts(dateDebut: Date): boolean {
   const debut = debutDeLInformation();
   return debut !== null && dateDebut >= debut;
 }
+
+/**
+ * LA preuve qu'un stagiaire a reçu l'information : SA convocation de CETTE session, produite avec la phrase
+ * sur l'espace client, jointe à un e-mail (`envoyeAt`, posé à la mise en file), ET un envoi arrivé au journal
+ * des e-mails (`envoisDeConvocationArrives`). `convocationEnvoyeeAt` ne suffit pas : sans la convocation v2,
+ * l'e-mail ne joint aucune pièce. Une convocation annulée depuis compte : elle est arrivée.
+ */
+export const CONVOCATION_QUI_INFORME = {
+  type: "convocation",
+  envoyeAt: { not: null },
+  createdAt: { gte: MENTION_ESPACE_CLIENT_DEPUIS },
+} satisfies Prisma.DocumentGenereWhereInput;
+
+/** Tous les inscrits, quel que soit leur statut : une pièce déjà produite peut nommer qui est parti depuis. */
+export const SELECT_SESSION_A_INFORMER = {
+  id: true,
+  statut: true,
+  enrollments: { select: { id: true, traineeId: true } },
+  documents: { where: CONVOCATION_QUI_INFORME, select: { traineeId: true, createdAt: true } },
+} satisfies Prisma.TrainingSessionSelect;
+
+export type SessionAInformer = Prisma.TrainingSessionGetPayload<{
+  select: typeof SELECT_SESSION_A_INFORMER;
+}>;
+
+/** Les convocations parties et non rebondies de ces inscriptions, au journal des e-mails. */
+export const envoisDeConvocationArrives = (
+  enrollmentIds: readonly string[],
+): Prisma.EmailLogWhereInput => ({
+  template: "qualiopi-convocation",
+  entityType: "Enrollment",
+  entityId: { in: [...enrollmentIds] },
+  status: "sent",
+  bouncedAt: null,
+});
+
+export const SELECT_ENVOI_ARRIVE = {
+  entityId: true,
+  createdAt: true,
+} satisfies Prisma.EmailLogSelect;
+
+export type EnvoiArrive = Prisma.EmailLogGetPayload<{ select: typeof SELECT_ENVOI_ARRIVE }>;
+
+export interface InformationSession {
+  readonly informes: ReadonlySet<string>;
+  /**
+   * Faux sans aucun inscrit, et pour une session reportée (ses inscrits sont partis sur la suivante) : rien
+   * ne prouve alors que ceux que la pièce nomme ont été informés.
+   */
+  readonly tousInformes: boolean;
+}
+
+/** Par session. Une session qui n'y est pas n'a informé personne. */
+export type InformationsSessions = ReadonlyMap<string, InformationSession>;
+
+/** L'envoi doit suivre la convocation : celui d'une session d'avant un report ne prouve rien pour celle-ci. */
+export function informationsDe(
+  sessions: readonly SessionAInformer[],
+  envois: readonly EnvoiArrive[],
+): InformationsSessions {
+  const dernierEnvoi = new Map<string, number>();
+  for (const { entityId, createdAt } of envois) {
+    if (entityId === null) continue;
+    dernierEnvoi.set(entityId, Math.max(dernierEnvoi.get(entityId) ?? 0, createdAt.getTime()));
+  }
+  return new Map(
+    sessions.map((s) => {
+      const informes = new Set(
+        s.enrollments.flatMap((e) => {
+          const envoi = dernierEnvoi.get(e.id);
+          const arrivee =
+            envoi !== undefined &&
+            s.documents.some((d) => d.traineeId === e.traineeId && d.createdAt.getTime() <= envoi);
+          return arrivee ? [e.traineeId] : [];
+        }),
+      );
+      const tousInformes =
+        s.statut !== "reportee" &&
+        s.enrollments.length > 0 &&
+        s.enrollments.every((e) => informes.has(e.traineeId));
+      return [s.id, { informes, tousInformes }];
+    }),
+  );
+}
+
+const sessionsToutesInformees = (informations: InformationsSessions): string[] =>
+  [...informations].flatMap(([id, i]) => (i.tousInformes ? [id] : []));
 
 // ── 1. Les fiches ────────────────────────────────────────────────────────────
 
@@ -239,6 +327,9 @@ const FINANCEMENTS_VISIBLES_EN_INTRA = clesVraies<FinancementType>({
   mixte: true,
   cpf: false,
 });
+
+/** Le reste de la liste : ce qu'une personne paie elle-même. */
+const FINANCEMENTS_PERSONNELS: FinancementType[] = ["cpf"];
 
 /** Tout ce que le périmètre lit d'une inscription, et rien de plus. */
 export const SELECT_INSCRIPTION = {
@@ -457,16 +548,32 @@ export function facturesVisiblesPar(perimetre: PerimetreClient): Prisma.FactureF
   return { OR: [origine, { statut: { in: STATUTS_FACTURE_VISIBLES }, avoirDe: origine }] };
 }
 
-/** Aucun inscrit rattaché à un autre employeur. Un employeur non renseigné n'en est pas un (NULL). */
-const aucunAutreEmployeur = (p: PerimetreClient) => ({
-  none: { clientId: { notIn: idsDe(p) } },
+/**
+ * Aucun inscrit que la pièce de session ne doit pas nommer à cette entreprise :
+ *   · rattaché à un autre employeur (un employeur non renseigné n'en est pas un, NULL) ;
+ *   · effacé ;
+ *   · qui paie lui-même : CPF (financement effectif, l'inscription puis la session) ou facture à son nom.
+ *     Le complément exact de ce que `inscriptionsVisiblesPar` admet.
+ */
+const aucunInscritANePasNommer = (p: PerimetreClient) => ({
+  none: {
+    OR: [
+      { clientId: { notIn: idsDe(p) } },
+      { trainee: { deletedAt: { not: null } } },
+      { facturesFormation: { some: { destinataire: "stagiaire" as const } } },
+      { financementType: { in: FINANCEMENTS_PERSONNELS } },
+      { financementType: null, session: { financementType: { in: FINANCEMENTS_PERSONNELS } } },
+    ],
+  },
 });
 
 /**
- * Les sessions dont une pièce peut nommer TOUS les inscrits sans nommer le salarié d'une autre entreprise :
- * jamais inter, d'après la même preuve que pour les certificats, et aucun inscrit d'un autre employeur.
- * Vaut pour les conventions, et pour la facture émise au niveau de la session. Jamais une séance d'essai, ni
- * une session d'avant l'information des stagiaires.
+ * Les sessions dont une pièce peut nommer TOUS les inscrits : jamais inter, d'après la même preuve que pour
+ * les certificats, et aucun inscrit à ne pas nommer. Vaut pour les conventions, et pour la facture émise au
+ * niveau de la session. Jamais une séance d'essai, ni une session d'avant l'information des stagiaires.
+ *
+ * ⚠️ N'exige pas que chaque inscrit ait REÇU l'information : SQL ne sait pas le dire ici. Qui lit ces
+ * sessions le vérifie avec `informationsDe`.
  */
 export function sessionsSansAutreEntreprise(
   perimetre: PerimetreClient,
@@ -477,7 +584,7 @@ export function sessionsSansAutreEntreprise(
     interEntreprises: false,
     clientId: { in: idsDe(perimetre) },
     id: { notIn: [...perimetre.sessionsJadisInter] },
-    enrollments: aucunAutreEmployeur(perimetre),
+    enrollments: aucunInscritANePasNommer(perimetre),
   };
 }
 
@@ -490,13 +597,16 @@ const NE_NOMMENT_PERSONNE: readonly TypeDocument[] = ["programme"];
  *   · Celle qui nomme les inscrits (les conventions) : seulement si la session est à l'entreprise et n'en a
  *     jamais mêlé une autre. Porter l'entreprise ne suffit pas : la convention d'une session inter la porte,
  *     et nomme aussi les salariés des autres. Sans session, rien ne le prouve : personne ne la voit.
- *     Et seulement si la session a commencé depuis l'information des stagiaires.
+ *     Et seulement si la session a commencé depuis l'information des stagiaires, que chacun l'a REÇUE, et
+ *     qu'aucun n'est effacé ni ne paie lui-même.
  */
 export function documentsDeSessionVisiblesPar(
   perimetre: PerimetreClient,
   types: readonly TypeDocument[],
+  informations: InformationsSessions,
 ): Prisma.DocumentGenereWhereInput {
   const jamaisInter = { id: { notIn: [...perimetre.sessionsJadisInter] } };
+  const informees = sessionsToutesInformees(informations);
   return {
     traineeId: null,
     OR: [
@@ -518,9 +628,9 @@ export function documentsDeSessionVisiblesPar(
           session: {
             interEntreprises: false,
             clientId,
-            ...jamaisInter,
+            id: { ...jamaisInter.id, in: informees },
             dateDebut: debutApresInformation(),
-            enrollments: aucunAutreEmployeur(perimetre),
+            enrollments: aucunInscritANePasNommer(perimetre),
           },
           ...(depuis ? { createdAt: depuis } : {}),
         })),
@@ -532,17 +642,20 @@ export function documentsDeSessionVisiblesPar(
 /**
  * Pièces nominatives : par couple (session, stagiaire), unique en base. Les inscriptions sont
  * REVÉRIFIÉES ici, quelle que soit la requête qui les a lues. Le coaching passe par
- * `coachingSessionId` et n'est jamais servi. Rien d'une session d'avant l'information des stagiaires.
+ * `coachingSessionId` et n'est jamais servi. Rien d'une session d'avant l'information des stagiaires, ni
+ * d'un stagiaire qui ne l'a pas reçue.
  */
 export function documentsNominatifsVisiblesPar(
   perimetre: PerimetreClient,
   types: readonly TypeDocument[],
   inscriptions: readonly InscriptionLue[],
+  informations: InformationsSessions,
 ): Prisma.DocumentGenereWhereInput {
   // Une clause par session, pas une par stagiaire : leur nombre n'est pas borné.
   const parSession = new Map<string, string[]>();
   for (const i of inscriptions) {
     if (!certificatEstVisible(perimetre, i)) continue;
+    if (!informations.get(i.sessionId)?.informes.has(i.traineeId)) continue;
     const stagiaires = parSession.get(i.sessionId);
     if (stagiaires) stagiaires.push(i.traineeId);
     else parSession.set(i.sessionId, [i.traineeId]);
@@ -557,6 +670,61 @@ export function documentsNominatifsVisiblesPar(
     coachingSessionId: null,
     session: { dateDebut: debutApresInformation() },
     AND: [{ OR: couples }, { OR: [{ clientId: null }, { clientId: { in: idsDe(perimetre) } }] }],
+  };
+}
+
+/** Une clause par session, pas une par stagiaire : leur nombre n'est pas borné. */
+function couplesSessionStagiaires(inscriptions: readonly InscriptionLue[]) {
+  const parSession = new Map<string, string[]>();
+  for (const i of inscriptions) {
+    const stagiaires = parSession.get(i.sessionId);
+    if (stagiaires) stagiaires.push(i.traineeId);
+    else parSession.set(i.sessionId, [i.traineeId]);
+  }
+  return [...parSession].map(([sessionId, stagiaires]) => ({
+    sessionId,
+    traineeId: { in: stagiaires },
+  }));
+}
+
+/**
+ * Les certificats des salariés de l'entreprise inscrits en session inter : jamais servis ici, ils sont remis
+ * autrement. Seules SES inscriptions sont lues. Sert à le dire, jamais à les montrer.
+ */
+export function certificatsRemisAutrement(
+  perimetre: PerimetreClient,
+  types: readonly TypeDocument[],
+  inscriptions: readonly InscriptionLue[],
+): Prisma.DocumentGenereWhereInput {
+  const couples = couplesSessionStagiaires(
+    inscriptions.filter((i) => i.session.interEntreprises && inscriptionEstVisible(perimetre, i)),
+  );
+  if (couples.length === 0 || types.length === 0) return AUCUNE_LIGNE;
+  return { type: { in: [...types] }, coachingSessionId: null, OR: couples };
+}
+
+/**
+ * Les conventions d'une session de l'entreprise retenues parce qu'un inscrit n'est pas prouvé informé. Sert
+ * à le dire, y compris quand la session n'appartient à aucune prestation montrée.
+ */
+export function conventionsRetenues(
+  perimetre: PerimetreClient,
+  types: readonly TypeDocument[],
+  informations: InformationsSessions,
+): Prisma.DocumentGenereWhereInput {
+  const jadisInter = new Set(perimetre.sessionsJadisInter);
+  const retenues = [...informations].flatMap(([id, i]) =>
+    i.tousInformes || jadisInter.has(id) ? [] : [id],
+  );
+  const nominatifs = types.filter((t) => !NE_NOMMENT_PERSONNE.includes(t));
+  if (retenues.length === 0 || nominatifs.length === 0) return AUCUNE_LIGNE;
+  return {
+    type: { in: nominatifs },
+    traineeId: null,
+    sessionId: { in: retenues },
+    // `informations` couvre aussi des sessions inter : seules les siennes, jamais inter.
+    session: { interEntreprises: false, clientId: { in: idsDe(perimetre) } },
+    OR: [{ clientId: null }, { clientId: { in: idsDe(perimetre) } }],
   };
 }
 
