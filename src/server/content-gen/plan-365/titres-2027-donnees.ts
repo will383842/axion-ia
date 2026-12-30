@@ -2925,7 +2925,7 @@ export const TITRES_2027_PRIORITE: ReadonlyArray<SujetPlan365> = [
     n: 132,
     jourCible: "2026-12-01",
     id: "C714",
-    question: "Travailler avec un apporteur d'affaires : ce que l'entreprise peut en attendre",
+    question: "Travailler avec un apporteur d'affaires : ce qu'en attend l'entreprise",
     motCle: "travailler avec un apporteur d'affaires",
     intention: "information",
     modele: "guide",
