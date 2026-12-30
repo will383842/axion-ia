@@ -1,13 +1,14 @@
 {
   "slug": "revendeur-ia-ou-apporteur-d-affaires",
-  "titre": "Revendeur IA ou apporteur d'affaires ?",
-  "description": "Qui fixe le prix, qui vend, qui facture et qui répond après la vente : les rôles du revendeur et de l'apporteur d'affaires face au client.",
+  "titre": "Revendeur IA ou apporteur d'affaires : les différences",
+  "description": "Prix, vente, facture, support, réclamations : ce que porte un revendeur de solutions d'IA et ce que fait un apporteur d'affaires, dans un tableau.",
   "h1": "Revendeur IA ou apporteur d'affaires : quelle différence ?",
   "h1Accent": "différence",
   "accroche": "Vendre ou présenter : prenez la place qui vous ressemble.",
-  "reponse": "En général, un revendeur vend en son nom et porte le service auprès du client. L'apporteur présente une organisation, puis la société qui vend fait le reste.",
+  "reponse": "Un revendeur d'IA vend en général en son nom, facture son client et assure le support. Un apporteur d'affaires présente une entreprise à Axion-IA.com, qui vend, facture et réalise.",
+  "chapo": "L'un vit de sa marge, l'autre d'une commission. Le tableau plus bas compare les deux rôles, sujet par sujet.",
   "fil": "Revendeur ou apporteur",
-  "misAJour": "2026-12-29",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "deux-cartes",
     "mots": ["Revendre", "Présenter"],
@@ -16,7 +17,7 @@
   "sections": [
     {
       "id": "revendeur",
-      "intertitre": "Que fait un revendeur ?",
+      "intertitre": "Que fait un revendeur de solutions d'IA ?",
       "accent": "revendeur",
       "fond": "ivoire",
       "bloc": {
@@ -35,8 +36,8 @@
     },
     {
       "id": "apporteur",
-      "intertitre": "Que fait un apporteur chez Axion-IA.com ?",
-      "accent": "apporteur",
+      "intertitre": "Que fait un apporteur d'affaires chez Axion-IA.com ?",
+      "accent": "apporteur d'affaires",
       "fond": "sable",
       "bloc": {
         "type": "cartes",
@@ -145,8 +146,8 @@
     },
     {
       "id": "choix",
-      "intertitre": "Lequel des deux rôles vous convient ?",
-      "accent": "convient",
+      "intertitre": "Revendre ou présenter : quel rôle vous convient ?",
+      "accent": "quel rôle",
       "fond": "sable",
       "bloc": {
         "type": "colonnes",
@@ -300,8 +301,8 @@
   "questionsIntertitre": "Peut-on tenir les deux rôles à la fois ?",
   "questions": [
     {
-      "question": "Je revends déjà un autre outil, puis-je aussi être apporteur ?",
-      "reponse": "Oui : notre contrat ne demande aucune exclusivité. Vérifiez que vos accords de revente ne vous l'interdisent pas de leur côté.",
+      "question": "Un revendeur de logiciels peut-il aussi être apporteur d'affaires ?",
+      "reponse": "Oui : le contrat d'Axion-IA.com ne demande aucune exclusivité. Vérifiez que vos accords de revente ne vous l'interdisent pas de leur côté.",
       "sources": [
         {
           "type": "plan12A",
@@ -320,8 +321,8 @@
       ]
     },
     {
-      "question": "Puis-je refacturer vos prestations à mon client avec une marge ?",
-      "reponse": "Non : Axion-IA.com facture elle-même le client. Votre rémunération est la commission que la société vous paie quand le client a réglé toute sa facture.",
+      "question": "Un apporteur peut-il refacturer la prestation d'IA avec une marge ?",
+      "reponse": "Non : Axion-IA.com facture elle-même le client. L'apporteur touche une commission, que la société lui paie quand le client a réglé toute sa facture.",
       "sources": [
         {
           "type": "plan12A",
@@ -382,8 +383,8 @@
       ]
     },
     {
-      "question": "Quel statut choisir pour présenter des entreprises sans devenir revendeur ?",
-      "reponse": "Le contrat demande un SIREN actif, sans imposer de forme juridique. Voyez avec un conseil celle qui convient.",
+      "question": "Qu'est-ce qu'un revendeur en marque blanche ?",
+      "reponse": "D'ordinaire, il propose sous son propre nom un service réalisé par un autre. Un apporteur d'Axion-IA.com fait l'inverse : il cite la société, qui signe et réalise elle-même.",
       "sources": [
         {
           "type": "plan12A",

@@ -9,11 +9,11 @@
 // attestations (#depot) et le compte bancaire (#compte) restent en bas tant que « Mon compte » (DS-12) n'est
 // pas fusionné. Vue administrateur : même rendu, lecture seule, aucun formulaire.
 
+import { annuaireOuvert } from "@/features/apporteurs-reseau/annuaire/ouverture";
 import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-espace";
 import { kitReseauxActif } from "@/features/apporteurs-reseau/supports/interrupteur-kit-reseaux";
 import { ChallengeCourt } from "./accueil/ChallengeCourt";
 import { MesSupports, Verses } from "./accueil/VersesEtSupports";
-import { annuaireOuvert } from "./entreprises/lire-onglets";
 import { grouperDeclarations } from "./entreprises/BandeResume";
 import { TEXTES_CHALLENGE_V10 as TC } from "./textes-v10/challenge";
 import { avenantPageEnAttente } from "@/features/apporteurs-reseau/avenant-page/en-attente";
@@ -287,8 +287,10 @@ export async function VueAccueilV10({
       texte: V.aFaireReglement,
       href: lienDocument(contexte, "/challenge"),
     });
+  // Accord possible et pas encore donné : une seule consigne, l'accord (lien en tête). La facture que la
+  // personne préfère écrire elle-même reste dans son repli, sur « Mes commissions ».
   const aFacturer = (espaceCommissions?.horsEntreprise ?? []).filter(
-    (c) => c.etat === "facture_a_envoyer",
+    (c) => c.etat === "facture_a_envoyer" && !c.accordPossible,
   );
   if (aFacturer.length > 0)
     lignes.push({
@@ -367,7 +369,7 @@ export async function VueAccueilV10({
 
   // Les quatre de la maquette ; un raccourci dont la page est éteinte cède sa place aux suivants.
   const possibles: Array<Raccourci | false> = [
-    annuaireOuvert(dossier) && {
+    (await annuaireOuvert(dossier)) && {
       cle: "trouver",
       libelle: T.raccourciTrouver,
       icone: "entreprises",
@@ -591,7 +593,8 @@ export async function VueAccueilV10({
         <div className="mt-3.5 grid gap-3.5 min-[1100px]:grid-cols-12">
           {premierJour ? null : (
             <div
-              className={`min-w-0 [&>div]:mt-0 [&>div]:h-full [&>div>section]:h-full ${defis.length || challengesMontres ? "min-[1100px]:col-span-8" : "min-[1100px]:col-span-12"}`}
+              // Plusieurs challenges empilés : la carte garde sa hauteur, sans grand vide dessous.
+              className={`min-w-0 [&>div]:mt-0 ${defis.length > 1 ? "min-[1100px]:self-start" : "[&>div]:h-full [&>div>section]:h-full"} ${defis.length || challengesMontres ? "min-[1100px]:col-span-8" : "min-[1100px]:col-span-12"}`}
             >
               <EntreprisesEnCours
                 aDejaDeclare={declarations.length > 0}

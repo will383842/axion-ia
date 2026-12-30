@@ -1,11 +1,11 @@
 {
   "slug": "presenter-un-proche-ou-sa-propre-entreprise",
-  "titre": "Apporteur d'affaires : présenter un proche ?",
-  "description": "Entreprise d'un parent ou d'un ami, la vôtre, celle qui vous emploie, un client à vous : ce que le contrat permet de déclarer.",
-  "h1": "Peut-on présenter un proche ou sa propre entreprise ?",
+  "titre": "Apporteur d'affaires : peut-on présenter un proche ?",
+  "description": "Entreprise d'un parent ou d'un ami, votre société, votre employeur, un client à vous : ce qu'un apporteur d'affaires peut déclarer, cas par cas.",
+  "h1": "Apporteur d'affaires : peut-on présenter un proche ou sa propre entreprise ?",
   "h1Accent": "proche",
   "accroche": "Un cousin, une amie, un voisin : parlez-nous d'eux.",
-  "reponse": "Oui, vous pouvez présenter l'entreprise d'un proche, en nous signalant ce lien. Votre société et celle de votre employeur restent des clients ordinaires, hors commission.",
+  "reponse": "Oui, un apporteur d'affaires peut présenter à Axion-IA.com l'entreprise d'un proche, en signalant ce lien. Sa propre société et celle de son employeur commandent comme tout client, hors commission.",
   "chapo": "Les premiers noms qui viennent à l'esprit sont souvent les plus proches de vous. Voici comment traiter chacun.",
   "fil": "Proche ou propre entreprise",
   "illustration": {
@@ -81,8 +81,8 @@
     },
     {
       "id": "propre",
-      "intertitre": "Et votre société, ou votre employeur ?",
-      "accent": "employeur",
+      "intertitre": "Peut-on déclarer sa propre société ou son employeur ?",
+      "accent": "sa propre société",
       "fond": "ivoire",
       "bloc": {
         "type": "colonnes",
@@ -276,7 +276,7 @@
     },
     {
       "question": "Puis-je présenter un client qui achète déjà mes services ?",
-      "reponse": "Oui. Indiquez que vous travaillez avec lui : la déclaration reste possible, et la société connaît cet intérêt dès le départ.",
+      "reponse": "Oui. Indiquez à Axion-IA.com que vous travaillez avec ce client : la déclaration reste possible, et la société connaît cet intérêt dès le départ.",
       "sources": [
         {
           "type": "site",
@@ -301,7 +301,7 @@
     },
     {
       "question": "Peut-on recevoir un cadeau du proche que l'on a présenté ?",
-      "reponse": "Non. Axion-IA.com vous doit la commission quand l'entreprise présentée, devenue cliente, a payé toute sa facture.",
+      "reponse": "Non : le contrat d'apporteur prévoit que l'entreprise déclarée ne vous donne rien pour cette présentation. Votre commission vient d'Axion-IA.com, quand le client a payé toute sa facture.",
       "sources": [
         {
           "type": "site",
@@ -369,7 +369,7 @@
     "texte": "Venez au rendez-vous avec le nom qui vous trotte dans la tête : nous faisons connaissance et clarifions ensemble la manière de le déclarer."
   },
   "avantages": [],
-  "misAJour": "2026-12-29",
+  "misAJour": "2026-12-30",
   "challenges": {
     "intertitre": "Un proche peut-il compter pour une prime ?",
     "accent": "prime",

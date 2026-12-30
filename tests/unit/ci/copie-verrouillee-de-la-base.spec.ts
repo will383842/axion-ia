@@ -357,13 +357,14 @@ describe("restore-postgres-test-r2.sh : la table articles est exigée", () => {
     );
     poser(
       "pg_restore",
-      `if [ "$1" = "--list" ]; then seq 1 50; exit 0; fi
+      `if [ "$1" = "--version" ]; then echo "pg_restore (PostgreSQL) 16.4"; exit 0; fi
+if [ "$1" = "--list" ]; then seq 1 50; exit 0; fi
 echo "pg_restore [\${PGOPTIONS:-}]" >> "$FAUX_JOURNAL"
 cat "${path.join(dossier, "pg.log")}" >&2; exit ${code}`,
     );
     poser(
       "psql",
-      `case "$*" in *"FROM articles;"*) ${articles === "ERROR" ? "exit 1" : `echo ${articles}`} ;; *) echo 5 ;; esac`,
+      `case "$*" in --version) echo "psql (PostgreSQL) 16.4" ;; *server_version_num*) echo 160004 ;; *"FROM articles;"*) ${articles === "ERROR" ? "exit 1" : `echo ${articles}`} ;; *) echo 5 ;; esac`,
     );
     // Le faux `aws` ne télécharge rien : on pose le fichier demandé.
     poser(
@@ -402,13 +403,13 @@ CONTEXT:  COPY table_privee, line 12
     expect(appel).toContain("log_min_error_statement=panic");
   });
 
-  it("mode strict : seule l'erreur connue de transaction_timeout passe", () => {
-    expect(essayer("12", STRICT).code).toBe(0);
-    const connue = essayer("12", STRICT, CONNUE + fin(1), 1);
-    expect(connue.code, connue.sortie).toBe(0);
+  it("mode strict, sans erreur : succès", () => {
+    const r = essayer("12", STRICT);
+    expect(r.code, r.sortie).toBe(0);
   });
 
   it.each([
+    ["l'ancienne erreur tolérée de transaction_timeout", CONNUE + fin(1), 1],
     ["une autre erreur", DOUBLON + fin(1), 1],
     ["l'erreur connue et une autre", CONNUE + DOUBLON + fin(2), 1],
     [
@@ -436,13 +437,17 @@ CONTEXT:  COPY table_privee, line 12
     expect(essayer("12", {}, DOUBLON + fin(1), 1).code).toBe(0);
   });
 
-  it("l'option est posée aux deux étapes du nightly, et nulle part ailleurs", () => {
+  it("l'option est posée aux deux étapes du nightly, à l'essai mensuel, et nulle part ailleurs", () => {
     const workflows = path.join(RACINE, ".github/workflows");
     for (const f of readdirSync(workflows)) {
       const n = readFileSync(path.join(workflows, f), "utf8").split(
         'RESTAURATION_STRICTE: "true"',
       ).length;
-      expect(n - 1, f).toBe(f === "nightly.yml" ? 2 : 0);
+      const attendu: Record<string, number> = {
+        "nightly.yml": 2,
+        "restore-drill-monthly.yml": 1,
+      };
+      expect(n - 1, f).toBe(attendu[f] ?? 0);
     }
   });
 

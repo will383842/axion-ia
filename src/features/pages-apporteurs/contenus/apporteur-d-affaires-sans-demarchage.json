@@ -1,13 +1,14 @@
 {
   "slug": "apporteur-d-affaires-sans-demarchage",
-  "titre": "Apporteur d'affaires : faut-il démarcher ?",
+  "titre": "Apporteur d'affaires sans prospection : est-ce possible ?",
   "description": "Aucune liste d'appels ni volume exigé : vous présentez des dirigeants que vous connaissez déjà. Ce que le contrat attend, et ce qu'il n'attend pas.",
   "h1": "Faut-il démarcher pour être apporteur d'affaires ?",
   "h1Accent": "démarcher",
   "accroche": "Aucun inconnu à appeler. Seulement des gens que vous aimez.",
-  "reponse": "Non, pas au sens d'aller frapper chez des inconnus. Vous présentez des responsables que vous avez déjà rencontrés, et le contrat ne fixe aucun volume.",
+  "reponse": "Non, démarcher n'est pas nécessaire : un apporteur d'affaires d'Axion-IA.com présente des responsables qu'il a déjà rencontrés. Le contrat ne fixe aucun volume et ne demande aucune liste d'appels.",
+  "chapo": "Aller voir de nouvelles entreprises reste permis, si vous aimez cela. Voici ce qui sépare un démarchage d'une simple présentation.",
   "fil": "Sans démarcher",
-  "misAJour": "2026-12-29",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "carnet",
     "mots": ["Des gens connus", "Aucun volume"],

@@ -81,6 +81,7 @@ jobs:
       - name: Accès SSH au serveur
         env:
           HETZNER_SSH_KEY: ${{ secrets.HETZNER_SSH_KEY }}
+          CLE_HOTE: ${{ vars.CLE_HOTE_SSH }}
         run: |
           set -uo pipefail
           if [ -z "${HETZNER_SSH_KEY:-}" ]; then
@@ -90,7 +91,9 @@ jobs:
           mkdir -p ~/.ssh
           printf '%s\n' "$HETZNER_SSH_KEY" > ~/.ssh/id_rsa
           chmod 600 ~/.ssh/id_rsa
-          ssh-keyscan -H -T 8 178.105.55.15 >> ~/.ssh/known_hosts 2>/dev/null
+          # Clé d'hôte du serveur connue d'avance (variable de dépôt).
+          [ -n "${CLE_HOTE:-}" ] || { echo "::error::variable CLE_HOTE_SSH absente."; exit 1; }
+          printf '%s\n' "$CLE_HOTE" > ~/.ssh/known_hosts
 
       - name: Lire le drapeau et décider de l'alerte
         env:
@@ -154,8 +157,15 @@ jobs:
           # 🔑 LECTURE SEULE IMPOSÉE PAR LA SESSION, pas par la bonne volonté de
           # la requête : PGOPTIONS refuse toute écriture au niveau du serveur.
           sql="SELECT (value::jsonb->>'active') || '|' || COALESCE(value::jsonb->>'reason', '') FROM content_gen_config WHERE key = 'kill_switch';"
-          brut="$(ssh -o BatchMode=yes -o ConnectTimeout=20 "${SERVEUR}" \
-            "docker exec ${DB_CONTAINER} env PGOPTIONS='-c default_transaction_read_only=on' psql -U axionia -d axionia -At -c \"${sql}\"" 2>/dev/null | tr -d '\r' | head -1)"
+          erreur_ssh="$(mktemp)"
+          brut="$(ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=20 "${SERVEUR}" \
+            "docker exec ${DB_CONTAINER} env PGOPTIONS='-c default_transaction_read_only=on' psql -U axionia -d axionia -At -c \"${sql}\"" 2>"${erreur_ssh}" | tr -d '\r' | head -1)" || true
+
+          # Une clé d'hôte refusée n'est pas un « drapeau illisible » : l'étape échoue.
+          if grep -qE 'Host key verification failed|REMOTE HOST IDENTIFICATION HAS CHANGED' "${erreur_ssh}"; then
+            echo "::error::clé d'hôte du serveur refusée : vérifier la variable CLE_HOTE_SSH."
+            exit 1
+          fi
 
           if [ -z "${brut}" ]; then
             # Serveur injoignable, conteneur absent, ou ligne inexistante. On ne

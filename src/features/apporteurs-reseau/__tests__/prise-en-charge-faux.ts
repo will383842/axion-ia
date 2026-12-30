@@ -31,10 +31,14 @@ export function correspond(l: Ligne, where: Record<string, unknown> = {}): boole
   );
 }
 
-export function creerFauxPrisesEnCharge(init: { prises?: Ligne[]; file?: Ligne[] } = {}) {
+export function creerFauxPrisesEnCharge(
+  init: { prises?: Ligne[]; file?: Ligne[]; verifications?: Ligne[] } = {},
+) {
   const etat = {
     prises: (init.prises ?? []).map((l) => ({ ...l })),
     file: (init.file ?? []).map((l) => ({ ...l })),
+    /** Vérifications d'entreprise récentes (article 3.5). */
+    verifications: init.verifications ?? [],
     seq: 0,
     /** Ordre des gestes : « transaction », « verrou:<siren> », « create ». */
     ordre: [] as string[],
@@ -75,6 +79,18 @@ export function creerFauxPrisesEnCharge(init: { prises?: Ligne[]; file?: Ligne[]
     priseEnChargeSociete,
     declarationEnAttente,
     presentationEntreprise: { findMany: async () => [] },
+    apporteurVerification: { findMany: async () => etat.verifications },
+    apporteurReseau: {
+      findMany: async () =>
+        etat.verifications.map((v) => ({
+          id: v.apporteurId,
+          siren: null,
+          nom: "x",
+          email: "x",
+          noteInterne: null,
+          signatureApporteur: { version: "2.13" },
+        })),
+    },
   };
   // Transaction interactive : le client de la transaction est la même base en mémoire.
   db.$transaction = async (fn: (tx: unknown) => Promise<unknown>) => {

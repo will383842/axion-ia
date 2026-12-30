@@ -74,6 +74,11 @@ export interface SessionParcoursInput {
     readonly numero: string;
     readonly createdAt: Date;
     readonly annuleeAt: Date | null;
+    /**
+     * Numéro de la pièce qui remplace celle-ci, `null` sinon. REQUIS : une
+     * convention remplacée ne se signe plus, la fiche ne l'offre plus.
+     */
+    readonly remplaceeParNumero: string | null;
     readonly traineeId?: string | null;
   }>;
   /** Signatures apposées, par `documentGenereId`. Révoquées déjà exclues. */
@@ -438,7 +443,11 @@ export function construireParcours(input: SessionParcoursInput): Parcours {
   );
 
   // ── 2. Convention générée ─────────────────────────────────────────────────
-  const conventions = piecesVivantes(documents, ...TYPES_CONVENTION);
+  // Même définition que le bloc des signatures de la fiche (`piecesSignables`) : ni annulée, ni
+  // remplacée. Sinon le lien « signature des pièces » mènerait à un bloc absent.
+  const conventions = piecesVivantes(documents, ...TYPES_CONVENTION).filter(
+    (d) => d.remplaceeParNumero === null,
+  );
   const doublonActif = conventions.length > 1;
   etapes.push(
     etape({

@@ -23,6 +23,7 @@ vi.mock("@/lib/prisma", () => {
 });
 
 import { REMETTRE_A_TRAITER, ROUVRIR } from "../categories";
+import { ADRESSE_EFFACEE } from "../valeurs";
 import { marquerTraitesAction, remettreATraiterAction, rouvrirAction } from "../actions";
 
 const ID = "11111111-1111-4111-8111-111111111111";
@@ -151,5 +152,30 @@ describe("ce que chaque geste écrit", () => {
     expect(await rouvrirAction("x")).toMatchObject({ ok: false });
     expect(await marquerTraitesAction(null as unknown as string[])).toMatchObject({ ok: false });
     expect(m.findMany).not.toHaveBeenCalled();
+  });
+});
+
+describe("« Traité » sur une demande masquée par un effacement", () => {
+  beforeEach(() => connecte("admin"));
+  const vidages = () =>
+    m.updateMany.mock.calls.filter(([a]) => "internetMessageId" in a.data).map(([a]) => a);
+
+  it("vide l'identifiant du message des seules lignes masquées", async () => {
+    m.findMany.mockResolvedValue([
+      { id: ID, dossier: "reception", adresseChiffree: ADRESSE_EFFACEE },
+      { id: ID2, dossier: "reception", adresseChiffree: "camille@exemple-fictif.fr" },
+    ]);
+    await marquerTraitesAction([ID, ID2]);
+    expect(vidages()).toEqual([{ where: { id: { in: [ID] } }, data: { internetMessageId: null } }]);
+  });
+
+  it("aucune ligne masquée, ou autre geste : l'identifiant reste", async () => {
+    await marquerTraitesAction([ID]);
+    m.findMany.mockResolvedValue([
+      { id: ID, dossier: "reception", adresseChiffree: ADRESSE_EFFACEE },
+    ]);
+    await rouvrirAction(ID);
+    await remettreATraiterAction(ID);
+    expect(vidages()).toEqual([]);
   });
 });

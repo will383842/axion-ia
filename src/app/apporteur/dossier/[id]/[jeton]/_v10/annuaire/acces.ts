@@ -1,6 +1,6 @@
 /**
  * Le contrôle d'accès de « Trouver », commun à l'écran et aux actions : annuaire allumé, lien
- * personnel valide, contrat signé, dossier non restreint, nouvel espace ouvert à cet apporteur.
+ * personnel valide, contrat signé qui ouvre l'annuaire, dossier non restreint, nouvel espace ouvert à cet apporteur.
  * Module serveur.
  */
 
@@ -10,13 +10,15 @@ import { notFound } from "next/navigation";
 
 import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { lireDossierParLien, type DossierVue } from "@/features/apporteurs-reseau/donnees";
+import { annuaireOuvertPour } from "@/features/apporteurs-reseau/annuaire/ouverture";
 import { annuaireActif } from "@/features/apporteurs-reseau/interrupteur-annuaire";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 
-export function accesAnnuaire(dossier: DossierVue | null): DossierVue {
+export async function accesAnnuaire(dossier: DossierVue | null): Promise<DossierVue> {
   if (!annuaireActif()) notFound();
   if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") notFound();
   if (!espaceV10Pour(dossier.id)) notFound();
+  if (!(await annuaireOuvertPour(dossier.id))) notFound();
   return dossier;
 }
 

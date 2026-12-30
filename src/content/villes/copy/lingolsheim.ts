@@ -30,8 +30,8 @@ export const LINGOLSHEIM_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Lingolsheim : cartographie des tâches chronophages d'un commerce, d'un cabinet de santé ou d'une PME de services. Nous priorisons 2-3 cas d'usage à fort ROI et chiffrons les gains.",
-      en: "Audit IA à Lingolsheim : cartographie des tâches chronophages d'un commerce, d'un cabinet de santé ou d'une PME de services. Nous priorisons 2-3 cas d'usage à fort ROI et chiffrons les gains.",
+      fr: "Audit IA à Lingolsheim : cartographie des tâches chronophages d'un commerce, d'un cabinet de santé ou d'une PME de services. Nous regardons l'activité dans son ensemble avant de placer en tête les cas d'usage à fort ROI au plus gros enjeu, et chiffrons les gains.",
+      en: "Audit IA à Lingolsheim : cartographie des tâches chronophages d'un commerce, d'un cabinet de santé ou d'une PME de services. Nous regardons l'activité dans son ensemble avant de placer en tête les cas d'usage à fort ROI au plus gros enjeu, et chiffrons les gains.",
     },
     interventions: {
       fr: "Interventions IA sur site à Lingolsheim : formats courts pour TPE, artisans et indépendants. Vos équipes maîtrisent les outils IA du quotidien (rédaction, synthèse, prise de rendez-vous) et repartent autonomes.",

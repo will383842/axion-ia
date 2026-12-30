@@ -182,7 +182,7 @@ export function SubmissionReplyEmail({
               ...emailStyles.signatureStyle,
               margin: 0,
               fontWeight: 600,
-              fontFamily: emailStyles.SERIF,
+              fontFamily: emailStyles.POLICE_TEXTE,
             }}
           >
             {sigName}

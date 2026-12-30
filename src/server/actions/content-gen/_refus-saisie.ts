@@ -19,6 +19,8 @@ const MESSAGES_SAISIE: Record<string, string> = {
   system_prompt_too_short: "Le prompt système est trop court (30 caractères au minimum).",
   user_template_too_short:
     "Le modèle de prompt utilisateur est trop court (5 caractères au minimum).",
+  slug_length: "L'identifiant (slug) doit faire entre 2 et 80 caractères.",
+  pattern_length_invalid: "L'expression doit faire entre 2 et 200 caractères.",
   monthly_cap_zero_refused:
     "Un plafond à 0 ouvrirait le plafond : désactivez plutôt le fournisseur pour le couper.",
 };
@@ -48,5 +50,11 @@ export function refusDeSaisie(e: unknown, champs: Record<string, string> = {}): 
     return (typeof cle === "string" ? champs[cle] : undefined) ?? MESSAGE_VALEURS_INVALIDES;
   }
   if (e instanceof Error && MESSAGES_SAISIE[e.message]) return MESSAGES_SAISIE[e.message]!;
+  if (e instanceof Error) {
+    const somme = /_sum_must_be_100 \(got ([\d.]+)\)/.exec(e.message)?.[1];
+    if (somme) return `La somme des poids doit faire 100 (ici : ${Number(somme)}).`;
+    const type = /_banned_type:(\w+)/.exec(e.message)?.[1];
+    if (type) return `Le type « ${type} » a sa propre chaîne : retirez-le de cette répartition.`;
+  }
   return traduireErreurAction(e);
 }

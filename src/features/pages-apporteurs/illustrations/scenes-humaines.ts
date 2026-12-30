@@ -67,6 +67,7 @@ export const SCENES_HUMAINES: Readonly<Record<string, Ligne>> = {
   "apporteur-d-affaires-sans-exclusivite": ["gare", "main", "jeune", "dirigeant"],
   "apporteur-d-affaires-sans-experience": ["campus", "main", "jeune", "dirigeante"],
   "a-quelle-entreprise-proposer-la-journee-ia": ["quai", "flyer", "conseillere", "dirigeant"],
+  "artisan-apporteur-d-affaires": ["magasin", "flyer", "artisane", "dirigeant"],
   "assistante-independante-apporteur-d-affaires": ["bureau", "table", "etudiante", "dirigeant"],
   "assurance-et-responsabilite-apporteur-d-affaires": ["cabinet", "table", "dirigeante", "sage"],
   "ce-que-nous-fournissons-aux-apporteurs": ["reunion", "flyer", "conseillere", "jeune"],

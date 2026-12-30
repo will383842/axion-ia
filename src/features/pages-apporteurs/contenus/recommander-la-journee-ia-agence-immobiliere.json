@@ -1,14 +1,14 @@
 {
   "slug": "recommander-la-journee-ia-agence-immobiliere",
-  "titre": "Apporteur d'affaires : La Journée IA en agence immobilière",
-  "description": "Vente, gestion locative, copropriété : les sujets à évoquer avec le dirigeant d'une agence avant de le présenter pour La Journée IA.",
-  "h1": "Présenter La Journée IA à une agence immobilière",
+  "titre": "IA en agence immobilière : comment la recommander ?",
+  "description": "Vente, gestion locative, copropriété : les sujets qu'un apporteur d'affaires peut ouvrir avec un directeur d'agence ou un syndic pour présenter La Journée IA.",
+  "h1": "Comment présenter La Journée IA à une agence immobilière ou un syndic ?",
   "h1Accent": "agence immobilière",
   "accroche": "Derrière la vitrine, une équipe qui aimerait souffler un peu.",
-  "reponse": "Abordez un tracas du bureau, comme un mandat qui expire sans rappel ou une fuite signalée trois fois. Demandez ensuite au dirigeant s'il accepte d'être présenté à Axion-IA.com.",
+  "reponse": "Un mandat qui expire sans rappel, une fuite signalée trois fois : voilà comment aborder une agence immobilière. Demandez ensuite au dirigeant si vous pouvez, comme apporteur d'affaires, le présenter à Axion-IA.com.",
   "chapo": "Sous une même enseigne, il y a souvent plusieurs métiers. Chacun a ses dossiers, ses dates et ses relances.",
-  "fil": "Auprès d'une agence immobilière",
-  "misAJour": "2026-12-29",
+  "fil": "La Journée IA en agence immobilière",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "magasin",
     "mots": ["Vente", "Location", "Copropriété"],
@@ -391,7 +391,7 @@
     },
     {
       "question": "Quelles tâches une agence immobilière peut-elle simplifier avec l'IA ?",
-      "reponse": "Le suivi des mandats, les révisions de loyer, les états des lieux et les demandes des locataires : les fiches du site les décrivent comme des situations types.",
+      "reponse": "Le suivi des mandats, les révisions de loyer, les états des lieux et les demandes des locataires. Les fiches publiées par Axion-IA.com les décrivent comme des situations types d'agence immobilière.",
       "sources": [
         {
           "type": "site",
@@ -441,7 +441,7 @@
     },
     {
       "question": "Faut-il connaître le métier de l'immobilier pour présenter une agence ?",
-      "reponse": "Non. Il suffit de connaître son responsable et un tracas qu'il a cité ; Axion-IA.com examine ensuite les dossiers avec l'équipe.",
+      "reponse": "Non. Pour présenter une agence immobilière à Axion-IA.com, il suffit de connaître son responsable et un tracas qu'il a cité. L'équipe examine ensuite les dossiers avec lui.",
       "sources": [
         {
           "type": "plan12A",
@@ -450,8 +450,8 @@
       ]
     },
     {
-      "question": "Que dire si l'agence utilise déjà un logiciel de gestion ?",
-      "reponse": "Que la journée regarde les tâches sans chercher à remplacer son logiciel : ce qui se répète autour de lui est souvent le bon sujet à examiner.",
+      "question": "Que dire à une agence immobilière déjà équipée d'un logiciel de gestion ?",
+      "reponse": "Que La Journée IA d'Axion-IA.com ne cherche pas à remplacer son logiciel : elle regarde les tâches qui se répètent autour, comme les relances ou les courriers.",
       "sources": [
         {
           "type": "plan12A",

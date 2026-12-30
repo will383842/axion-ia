@@ -23,6 +23,7 @@ import {
   prendreEnCharge,
 } from "./prise-en-charge-societe";
 import { erreurNeutre } from "./nom-erreur-neutre";
+import { finReserveVerification } from "./verifications-enregistrees";
 
 const ROLES = new Set(["super_admin", "admin"]);
 
@@ -45,7 +46,14 @@ export async function prendreEnChargeAction(_prev: EtatAction, fd: FormData): Pr
     return { etat: "erreur", message: "Le SIRET n'appartient pas à ce SIREN." };
   const motif = texte(fd, "motif").slice(0, 1000) || null;
   try {
-    const r = await prendreEnCharge(siren, siret, session.user.id, motif, new Date());
+    const maintenant = new Date();
+    const reserve = await finReserveVerification(siren, siret, maintenant);
+    if (reserve)
+      return {
+        etat: "erreur",
+        message: `Un apporteur a vérifié cette entreprise il y a moins de 30 jours : la Société ne peut pas la prendre en charge jusqu'au ${reserve.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })} inclus (contrat, article 3.5).`,
+      };
+    const r = await prendreEnCharge(siren, siret, session.user.id, motif, maintenant);
     if (!r.ok) {
       return {
         etat: "erreur",

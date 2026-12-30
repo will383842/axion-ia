@@ -63,6 +63,27 @@ L'alerte « entreprise présentée » a son propre salon : `TELEGRAM_CHAT_ID_PRE
    est ensuite éteint, mais la fiche ne la montre plus et ne peut plus la lever. Reprendre le challenge
    **avant** d'éteindre ce réglage, ou le rallumer le temps de le reprendre.
 
+## Versement mensuel, contrat 2.13, primes
+
+Un seul réglage par jour. Un accord écrit par geste.
+
+1. `APPORTEUR_ENCAISSEMENT_REJETE_ENABLED` (site et worker) : d'abord compter, en lecture seule, les
+   factures client « payées » sans encaissement enregistré (attendu : 0). Sinon leurs commissions se
+   bloquent.
+2. `APPORTEUR_PRIMES_SUR_FACTURE_ENABLED` (site et worker), avant de valider la première prime.
+3. `APPORTEUR_PRIMES_ACCORD_FACTURE_ENABLED` (site et worker), « Mes commissions » allumé.
+4. `APPORTEURS_EMAIL_PRIME_VALIDEE_ENABLED` (site) : le worker en ligne connaît déjà le gabarit
+   `apporteur-prime-validee`.
+5. `APPORTEUR_VERSEMENT_MENSUEL_ENABLED` : site et worker le même jour. Jamais site éteint et worker
+   allumé longtemps. Avant d'éteindre : virer ou solder les factures qui portent un avoir en attente.
+6. `APPORTEURS_CONTRAT_2_13` (site) : sans effet tant que le contrat 2.11 et le versement mensuel ne
+   sont pas allumés sur le site. Le site ne voit pas le réglage du worker : le lire avant.
+
+⚠️ Dès la première signature en 2.13, ne plus éteindre le versement mensuel : l'espace redirait
+30 jours à une personne payée le 10. Ne pas allumer `APPORTEURS_CONTRAT_2_12`.
+
+Arrêt d'urgence des primes : `APPORTEUR_CHALLENGES_PRIMES_ENABLED` à `false`, site et worker.
+
 ## Poser par les workflows
 
 - **Confirmation écrite** : pour allumer par `coolify-drapeau.yml` un réglage `APPORTEUR_*` ou

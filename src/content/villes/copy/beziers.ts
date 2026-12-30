@@ -31,8 +31,8 @@ export const BEZIERS_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit sur place IA sur site à Béziers dès {{price:audit-flash|flat}} : nous analysons les processus des TPE et PME biterroises (cavistes, hôtels, agences immobilières, artisans BTP) pour identifier 3 à 5 cas d'usage à fort ROI, sans no-code.",
-      en: "Audit sur place IA sur site à Béziers dès {{price:audit-flash|flat}} : nous analysons les processus des TPE et PME biterroises (cavistes, hôtels, agences immobilières, artisans BTP) pour identifier 3 à 5 cas d'usage à fort ROI, sans no-code.",
+      fr: "Audit sur place IA sur site à Béziers dès {{price:audit-flash|flat}} : nous analysons les processus des TPE et PME biterroises (cavistes, hôtels, agences immobilières, artisans BTP) en partant de l'entreprise entière avant de retenir, là où le gain possible est le plus grand, des usages à fort ROI, sans no-code.",
+      en: "Audit sur place IA sur site à Béziers dès {{price:audit-flash|flat}} : nous analysons les processus des TPE et PME biterroises (cavistes, hôtels, agences immobilières, artisans BTP) en partant de l'entreprise entière avant de retenir, là où le gain possible est le plus grand, des usages à fort ROI, sans no-code.",
     },
     interventions: {
       fr: "Interventions IA à Béziers dès {{price:intervention-4h|flat}} : automatisation devis-relances pour le commerce de détail, gestion des réservations touristiques autour du Canal du Midi, outils sur mesure pour le secteur viticole. Code custom déployé chez le client.",

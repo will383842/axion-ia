@@ -138,6 +138,7 @@ function UnePrime({
           <Avatar nom={p.nom} taille={48} />
           <h2 className="flex-1 leading-tight [overflow-wrap:anywhere]">
             {p.nom}
+            {p.precision ? <span className="doux block font-normal">{p.precision}</span> : null}
             <span className="doux block font-normal">{p.challenge}</span>
           </h2>
           <AdminBadge tone={p.cas === "a_reprendre" ? "destructive" : "warning"}>

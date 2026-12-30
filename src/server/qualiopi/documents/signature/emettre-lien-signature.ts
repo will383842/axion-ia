@@ -324,6 +324,7 @@ export async function emettreLienSignature(
       hashSha256: true,
       metadata: true,
       annuleeAt: true,
+      remplaceeParNumero: true,
       clientId: true,
       traineeId: true,
       sousTraitantId: true,
@@ -362,6 +363,12 @@ export async function emettreLienSignature(
   if (piece.annuleeAt !== null) {
     return {
       error: `La pièce ${piece.numero} a été annulée : elle ne fait plus foi et ne peut plus être signée. Émettez le lien sur la pièce qui la remplace.`,
+    };
+  }
+
+  if (piece.remplaceeParNumero != null) {
+    return {
+      error: `La pièce ${piece.numero} a été remplacée par ${piece.remplaceeParNumero} : elle ne peut plus être signée. Émettez le lien sur la pièce qui la remplace.`,
     };
   }
 
@@ -541,6 +548,7 @@ export async function emettreLienSignatureSystem(
       hashSha256: true,
       metadata: true,
       annuleeAt: true,
+      remplaceeParNumero: true,
       clientId: true,
       traineeId: true,
       sousTraitantId: true,
@@ -556,6 +564,7 @@ export async function emettreLienSignatureSystem(
     return { error: "Cette pièce n'appelle pas la signature de cette partie." };
   }
   if (piece.annuleeAt !== null) return { error: "Pièce annulée." };
+  if (piece.remplaceeParNumero != null) return { error: "Pièce remplacée." };
   const meta = piece.metadata;
   const estSpecimen =
     typeof meta === "object" && meta !== null && !Array.isArray(meta)

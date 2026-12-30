@@ -31,6 +31,7 @@ import type { ReactElement } from "react";
 import { EmailLayout, emailStyles } from "./_layout";
 import { ligneAPreparer } from "./_bareme-apporteur";
 import { lienDeReservationDuSite } from "@/lib/calendly/lien-du-site";
+import { lireDepart, type DepartSixMois } from "@/features/apporteurs-reseau/depart-six-mois";
 import type { Locale } from "../../../../prisma/generated/client";
 
 interface Payload {
@@ -44,6 +45,8 @@ interface Payload {
   annexesJointes?: string[];
   /** Retenu seulement : le dossier est déjà signé (à vérifier ou contresigné). */
   dossierSigne?: boolean;
+  /** `DepartSixMois` du contrat signé, ou de celui qu'on ferait signer. Absent : « selon votre contrat ». */
+  departSixMois?: string;
   /** Absent seulement : « mardi 22 septembre », déjà formaté en heure de Paris. */
   dateEchange?: string;
   /** Quelques mots de Will, ajoutés en haut du message. Facultatif. */
@@ -305,6 +308,24 @@ export function ApporteurIssueAbsentEmail({ locale, payload }: Props) {
 
 // ── Retenu ───────────────────────────────────────────────────────────────
 
+/** La 2e ligne de « Comment ça marche » suit le contrat qu'on fera signer (ou celui déjà signé). */
+export function fonctionnementSelon(
+  lignes: readonly string[],
+  depart: DepartSixMois,
+  l: "fr" | "en",
+): readonly string[] {
+  if (depart === "rendez_vous") return lignes;
+  const deuxieme =
+    l === "en"
+      ? depart === "reservation"
+        ? "The company is reserved for you for 60 days from your declaration. It is assigned to you as soon as a first meeting with us is booked within those 60 days (even if it takes place later), or as soon as it signs an order within those 60 days; orders from your commission grid then count for the planned period from that booking or that order. We handle everything else: meetings, quote and delivery."
+        : "The company is reserved for you for 60 days from your declaration. The assignment rules, and how long its orders earn you a commission, are those written in your contract. We handle everything else: meetings, quote and delivery."
+      : depart === "reservation"
+        ? "L'entreprise vous est réservée 60 jours à partir de votre déclaration. Elle vous est attribuée dès qu'un premier rendez-vous avec nous est réservé pendant ces 60 jours (même s'il a lieu plus tard), ou dès qu'elle signe une commande pendant ces 60 jours ; les commandes de votre grille sont alors commissionnées pendant la durée prévue à compter de cette réservation ou de cette commande. Nous gérons tout le reste : rendez-vous, devis et réalisation."
+        : "L'entreprise vous est réservée 60 jours à partir de votre déclaration. Les règles d'attribution, et la durée pendant laquelle ses commandes vous sont commissionnées, sont celles écrites dans votre contrat. Nous gérons tout le reste : rendez-vous, devis et réalisation.";
+  return lignes.map((ligne, i) => (i === 1 ? deuxieme : ligne));
+}
+
 export const apporteurIssueRetenuSubject = (locale: Locale): string =>
   COPY_ISSUE_ECHANGE[langue(locale)].retenu.subject;
 
@@ -336,7 +357,7 @@ export function ApporteurIssueRetenuEmail({ locale, payload }: Props) {
       <Text style={emailStyles.paragraphStyle}>{t.merci}</Text>
 
       <Text style={intertitre}>{t.fonctionnementTitre}</Text>
-      {t.fonctionnement.map((ligne, i) => (
+      {fonctionnementSelon(t.fonctionnement, lireDepart(p.departSixMois), l).map((ligne, i) => (
         <Text key={ligne} style={puce}>
           {i + 1}. {ligne}
         </Text>

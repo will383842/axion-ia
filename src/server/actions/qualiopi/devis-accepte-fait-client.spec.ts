@@ -11,7 +11,10 @@ vi.mock("@sentry/nextjs", () => sentry);
 const DEVIS = "11111111-1111-4111-8111-111111111111";
 
 const h = vi.hoisted(() => ({
-  tx: { devis: { updateMany: vi.fn(), findUnique: vi.fn(), findFirst: vi.fn() } },
+  tx: {
+    $queryRaw: vi.fn(async () => []),
+    devis: { updateMany: vi.fn(), findUnique: vi.fn(), findFirst: vi.fn() },
+  },
   p: {},
   monter: vi.fn(),
   proposer: vi.fn(),

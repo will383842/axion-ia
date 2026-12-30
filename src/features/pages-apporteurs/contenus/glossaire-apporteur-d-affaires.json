@@ -5,10 +5,10 @@
   "h1": "Glossaire de l'apporteur d'affaires : quels mots connaître ?",
   "h1Accent": "Glossaire",
   "accroche": "Chaque mot compliqué cache une idée toute simple.",
-  "reponse": "Une vingtaine de mots suffisent pour lire un contrat d'apport d'affaires sans se perdre. Chacun est défini ici en peu de lignes, puis relié à la page qui le développe quand elle existe.",
+  "reponse": "Ce glossaire définit une vingtaine de mots utiles à un apporteur d'affaires, selon le contrat d'Axion-IA.com. Chacun tient en peu de lignes, puis renvoie à la page qui le développe quand elle existe.",
   "chapo": "Ces définitions suivent le contrat d'Axion-IA.com : ailleurs, un mot peut recouvrir autre chose. Information générale, pas un conseil.",
-  "fil": "Glossaire",
-  "misAJour": "2026-12-29",
+  "fil": "Glossaire de l'apporteur",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "mosaique",
     "mots": ["Argent", "Contrat", "Structure"],
@@ -64,7 +64,7 @@
           }
         ],
         "terme": "Commission",
-        "definition": "La somme due à l'apporteur sur une commande de l'entreprise qui lui est attribuée. La commission est due quand le client a payé toute sa facture."
+        "definition": "La somme due à l'apporteur sur une commande de l'entreprise qui lui est attribuée, une fois la facture du client payée en entier."
       }
     },
     {
@@ -399,7 +399,7 @@
           }
         ],
         "terme": "VDI",
-        "definition": "Vendeur à domicile indépendant. Ce statut vise des ventes aux particuliers, un cadre différent du nôtre ; la page de l'administration, listée en fin de lexique, en donne les règles."
+        "definition": "Vendeur à domicile indépendant. Ce statut vise des ventes aux particuliers et ne permet pas, à lui seul, d'être apporteur d'affaires ; la page de l'administration, listée en fin de lexique, en donne les règles."
       }
     },
     {
@@ -833,7 +833,11 @@
     {
       "type": "site",
       "href": "/fr/devenir-commercial-ia",
-      "libelle": "La page d'entrée des apporteurs"
+      "libelle": "Devenir apporteur d'affaires, après le vocabulaire"
+    },
+    {
+      "type": "page",
+      "slug": "contrat-apporteur-d-affaires-clause-par-clause"
     }
   ],
   "appel": {
@@ -917,8 +921,8 @@
       ]
     },
     {
-      "question": "Quelle différence entre réservation et attribution d'une entreprise ?",
-      "reponse": "La réservation dure 60 jours après votre déclaration. L'attribution de 6 mois commence quand l'entreprise réserve un rendez-vous ou commande pendant ce délai.",
+      "question": "Quelle différence entre réservation et attribution pour un apporteur d'affaires ?",
+      "reponse": "Chez Axion-IA.com, la réservation dure 60 jours après votre déclaration. L'attribution de 6 mois commence quand l'entreprise réserve un rendez-vous ou commande pendant ce délai.",
       "sources": [
         {
           "type": "site",

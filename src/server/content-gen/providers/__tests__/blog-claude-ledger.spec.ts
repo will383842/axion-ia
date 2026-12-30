@@ -22,6 +22,8 @@ interface Etat {
   typeJob: string | null;
   /** Somme des coûts déjà inscrits pour le job (null = au-dessus de `jobCap`). */
   coutJob: number | null;
+  /** Part du cumul gardée après une panne (rôle « doute: »). */
+  douteJob: number;
   ordre: string[];
   sqls: string[];
   options: unknown[];
@@ -40,6 +42,7 @@ const etat: Etat = {
   jobCap: null,
   typeJob: null,
   coutJob: null,
+  douteJob: 0,
   ordre: [],
   sqls: [],
   options: [],
@@ -63,7 +66,8 @@ vi.mock("@/lib/prisma", () => {
           ? [{ plafondJobUsd: etat.jobCap === null ? null : String(etat.jobCap) }]
           : [];
       }
-      if (q.sql.includes('"jobId" =')) return [{ total: etat.coutJob ?? (etat.jobCap ?? 0) + 1 }];
+      if (q.sql.includes('"jobId" ='))
+        return [{ total: etat.coutJob ?? (etat.jobCap ?? 0) + 1, doute: etat.douteJob }];
       etat.ordre.push("cumul");
       return [{ total: etat.totaux.shift() ?? 0 }];
     }),
@@ -195,6 +199,7 @@ beforeEach(() => {
   etat.echecBase = false;
   etat.jobExiste = true;
   etat.jobCap = null;
+  etat.douteJob = 0;
   etat.typeJob = null;
   etat.coutJob = null;
   etat.ordre = [];
@@ -253,6 +258,16 @@ describe("reserverCout", () => {
     await expect(reserverCout(base)).rejects.toMatchObject({ code: "reserve_qualiopi" });
     expect(etat.lignes).toHaveLength(0);
   });
+  it("réservations douteuses : hors du plafond de l'article, dans la limite de 3 $", async () => {
+    etat.jobCap = 3;
+    etat.coutJob = 4;
+    etat.douteJob = 2;
+    await expect(reserverCout(base)).resolves.toBeDefined();
+    etat.coutJob = 7;
+    etat.douteJob = 7;
+    await expect(reserverCout(base)).rejects.toMatchObject({ code: "plafond_job" });
+  });
+
   it("plafond par job : refus `plafond_job` quand le cumul du job le dépasse", async () => {
     etat.jobCap = 0.5;
     await expect(reserverCout(base)).rejects.toMatchObject({ code: "plafond_job" });
