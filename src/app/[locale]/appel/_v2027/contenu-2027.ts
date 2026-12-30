@@ -101,6 +101,27 @@ export const ETAPES_AVANT = [
   },
 ] as const;
 export const PICTO_ETAPE_3 = "il-echange";
+/** Aucun créneau et formulaire « On vous rappelle » : ni e-mail ni rappels de rendez-vous ne partent, on ne les promet pas. */
+export const ETAPES_RAPPEL = [
+  {
+    titre: "Vous laissez votre numéro",
+    court: "Votre numéro",
+    texte: "Choisissez le moment qui vous convient.",
+    picto: "il-lire",
+  },
+  {
+    titre: "Nous vous rappelons",
+    court: "Nous vous rappelons",
+    texte: "Au numéro que vous avez laissé.",
+    picto: "il-cloche",
+  },
+  {
+    titre: "Vous échangez avec l’équipe",
+    court: "Votre échange",
+    texte: "Au téléphone, vous parlez de votre projet.",
+    picto: PICTO_ETAPE_3,
+  },
+] as const;
 /** Pied du ticket « Votre créneau » (identique pour les deux portes). */
 export const PIED_TICKET = "Un échange gratuit et sans engagement";
 

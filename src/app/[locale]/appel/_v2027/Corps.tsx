@@ -19,6 +19,7 @@ import {
   CarteEquipe,
   CeQuiVaSePasser,
   FilEtapes,
+  ListeEtapes,
   Ico,
   Mention,
   Portes,
@@ -29,6 +30,7 @@ import {
   DATE_MAJ_ISO,
   DATE_MAJ_LISIBLE,
   EN_BREF,
+  ETAPES_RAPPEL,
   FAQ,
   NOM_FIL,
   PIED_FAQ,
@@ -110,7 +112,11 @@ export function CorpsAppel2027({
               <h2 className="how-t" id="t-passe">
                 Ce qui va se passer
               </h2>
-              <CeQuiVaSePasser porte={porte} />
+              {actionRappel && !jours?.length ? (
+                <ListeEtapes etapes={ETAPES_RAPPEL} />
+              ) : (
+                <CeQuiVaSePasser porte={porte} />
+              )}
             </div>
             <CarteEquipe />
           </aside>
