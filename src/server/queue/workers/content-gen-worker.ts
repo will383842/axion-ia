@@ -756,22 +756,23 @@ export async function enregistrerEchecStalled(
  * abandonnée est stoppée aux points de non-retour de `processJobInterne`.
  */
 /** Contenus en cours dans CE processus : la même ligne ne se traite pas deux fois à la fois. */
-const contenusEnCours = new Set<string>();
+const contenusEnCours = new Map<string, symbol | null>();
 /** Attente d'une seconde tâche sur un contenu déjà en cours (aucun essai consommé). */
 export const DELAI_CONTENU_DEJA_EN_COURS_MS = 5 * 60_000;
 
 /**
  * Deux tâches pour le même contenu dans le même worker : la seconde est repoussée AVANT toute
  * lecture ou dépense. À son réveil, un contenu sorti de génération est ignoré. La marque est rendue
- * quand le traitement se termine VRAIMENT (un délai dépassé ne la rend pas trop tôt).
+ * à la fin du traitement, ou au délai maximal : une exécution abandonnée ne peut plus rien écrire et
+ * ne doit pas bloquer la relance. (Marque mise à `null` : rien n'est supprimé.)
  */
 async function traiterUneSeuleFois(
   job: Job<ContentGenJobPayload>,
   token: string | undefined,
-  porteur?: { jeton?: Date | null },
+  porteur?: { jeton?: Date | null; rendreMarque?: () => void },
 ): Promise<void> {
   const { contentGenJobId } = job.data;
-  if (contenusEnCours.has(contentGenJobId)) {
+  if (contenusEnCours.get(contentGenJobId)) {
     await logStep(
       contentGenJobId,
       "validation",
@@ -783,11 +784,17 @@ async function traiterUneSeuleFois(
     await job.moveToDelayed(Date.now() + DELAI_CONTENU_DEJA_EN_COURS_MS, token);
     throw new DelayedError();
   }
-  contenusEnCours.add(contentGenJobId);
+  const marque = Symbol(contentGenJobId);
+  contenusEnCours.set(contentGenJobId, marque);
+  // Jamais la marque d'une autre exécution, prise après la nôtre.
+  const rendre = (): void => {
+    if (contenusEnCours.get(contentGenJobId) === marque) contenusEnCours.set(contentGenJobId, null);
+  };
+  if (porteur) porteur.rendreMarque = rendre;
   try {
     await processJobInterne(job, token, porteur);
   } finally {
-    contenusEnCours.delete(contentGenJobId);
+    rendre();
   }
 }
 
@@ -799,12 +806,13 @@ async function processJob(job: Job<ContentGenJobPayload>, token?: string): Promi
   const delaiMs = delaiJobMs();
   // Jeton d'exécution de CETTE exécution : une exécution ancienne, dépassée après une relance,
   // ne doit pas écraser la nouvelle. Inconnu (job pas encore lu) : aucune écriture.
-  const porteur: { jeton?: Date | null } = {};
+  const porteur: { jeton?: Date | null; rendreMarque?: () => void } = {};
   return executerAvecDelai(
     contentGenJobId,
     delaiMs,
     () => traiterUneSeuleFois(job, token, porteur),
     async () => {
+      porteur.rendreMarque?.();
       if (porteur.jeton === undefined) return;
       const message = new DelaiJobDepasseError(delaiMs).message;
       const cout = await coutAEnregistrerPourEchec(contentGenJobId, coutCumuleJobUsd);
