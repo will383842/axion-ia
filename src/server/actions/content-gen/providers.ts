@@ -32,12 +32,6 @@ import { requireAdmin, requireAdminWriteRateLimited } from "./_auth";
 
 // Sprint Final P1-3 — Zod runtime validation des inputs Server Actions.
 const ProviderIdSchema = z.string().min(1).max(64);
-const CHAMPS_FOURNISSEUR: Record<string, string> = {
-  model: "Le nom du modèle doit faire entre 2 et 200 caractères.",
-  monthlyCapUsd: "Le plafond mensuel doit être compris entre 0 et 100 000 $.",
-  rateLimitRpm: "La limite par minute doit être un nombre entier positif.",
-};
-
 const UpdateProviderInputSchema = z
   .object({
     id: ProviderIdSchema,
@@ -132,9 +126,7 @@ export interface UpdateProviderInput {
 export async function updateProvider(input: UpdateProviderInput): Promise<ResultatAction> {
   // Sprint Final P1-3 — Zod runtime validation AVANT rate-limit (sinon un input
   // malveillant peut consommer le budget rate-limit avec des objets corrompus).
-  const lu = UpdateProviderInputSchema.safeParse(input);
-  // Refus RENVOYÉ en français : une ZodError levée s'affichait en JSON anglais dans le formulaire.
-  if (!lu.success) return { ok: false, message: refusDeSaisie(lu.error, CHAMPS_FOURNISSEUR) };
+  UpdateProviderInputSchema.parse(input);
   // Rate-limit + auth admin (60 writes/min/admin/providerId — isolation par
   // provider pour permettre toggles parallèles sans bloquer l'admin).
   const session = await requireAdminWriteRateLimited(`updateProvider:${input.id}`);
