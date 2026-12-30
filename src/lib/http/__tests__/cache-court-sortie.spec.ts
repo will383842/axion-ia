@@ -1,15 +1,22 @@
 // @vitest-environment node
 
 /** Vrai serveur `node:http` : le cache court de /fr/appel ne sort que sur une page (200 HTML). */
+import { readFileSync } from "node:fs";
 import { createServer, ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterEach, describe, expect, it } from "vitest";
-import { CACHE_COURT_APPEL } from "../cache-court-appel";
+import {
+  CACHE_COURT_APPEL,
+  creneauxRecemmentIllisibles,
+  DUREE_SANS_COPIE_MS,
+  signalerCreneauxIllisibles,
+} from "../cache-court-appel";
 import { reserverLeCacheCourtAuxPages } from "../cache-court-sortie";
 
 const origine = ServerResponse.prototype.writeHead;
 afterEach(() => {
   ServerResponse.prototype.writeHead = origine;
+  signalerCreneauxIllisibles(0);
 });
 
 async function cacheRecu(
@@ -52,6 +59,27 @@ describe("reserverLeCacheCourtAuxPages", () => {
   it("autre réponse en erreur : on n'y touche pas", async () => {
     reserverLeCacheCourtAuxPages(ALLUME);
     expect(await cacheRecu(500, "public, max-age=300")).toBe("public, max-age=300");
+  });
+
+  it("créneaux illisibles à l'instant : la page sans calendrier n'est pas mise en copie", async () => {
+    reserverLeCacheCourtAuxPages(ALLUME);
+    signalerCreneauxIllisibles();
+    expect(await cacheRecu(200, CACHE_COURT_APPEL)).toBe("private, no-store");
+  });
+
+  it("l'échec est oublié après le délai", () => {
+    signalerCreneauxIllisibles(1_000);
+    expect(creneauxRecemmentIllisibles(1_000 + DUREE_SANS_COPIE_MS - 1)).toBe(true);
+    expect(creneauxRecemmentIllisibles(1_000 + DUREE_SANS_COPIE_MS)).toBe(false);
+  });
+
+  it("le garde est posé au démarrage du serveur Node, avant tout autre travail", () => {
+    const source = readFileSync("src/instrumentation.ts", "utf8");
+    const branche = source.indexOf('process.env["NEXT_RUNTIME"] === "nodejs"');
+    const appel = source.indexOf("\n    reserverLeCacheCourtAuxPages();");
+    expect(branche).toBeGreaterThan(-1);
+    expect(appel).toBeGreaterThan(branche);
+    expect(appel).toBeLessThan(source.indexOf("await seedQualiopiReferenceDataOnBoot()"));
   });
 
   it("drapeau éteint : `writeHead` n'est pas remplacé", () => {

@@ -7,8 +7,9 @@
  * les requêtes RSC et les préchargements du routeur EN PRODUCTION est `demandeUnePage`
  * (`Accept` avec `text/html`, `Sec-Fetch-Dest` absent ou `document`).
  *
- * Limite assumée : la copie partagée ne porte pas l'article d'origine ; un visiteur venu d'un
- * article peut la recevoir (le `Referer` ne fait pas partie de la clé de cache).
+ * Limite assumée : la copie partagée ne porte pas l'article d'origine, et le `Referer` ne fait pas
+ * partie de la clé de cache. En plein pic, la copie est presque toujours présente : « dernier article
+ * lu » est alors presque toujours vide. Les adresses avec `depuis` ou `utm_*` ne sont pas concernées.
  */
 import { SITE_URL } from "@/lib/site-url";
 import {
@@ -18,6 +19,26 @@ import {
 } from "@/server/calendly/page-origine";
 
 export const CACHE_COURT_APPEL = "public, max-age=0, s-maxage=60";
+
+/**
+ * Créneaux illisibles (Calendly en panne ou trop lent) : la page sort quand même, sans calendrier.
+ * Elle ne doit pas être servie à tous pendant 60 s. On retient l'heure du dernier échec, et le garde
+ * de sortie refuse la copie pendant `DUREE_SANS_COPIE_MS` : une durée, et non un simple oui/non, car
+ * une visite réussie en parallèle effacerait l'échec avant que la page sans créneaux ne parte.
+ * Rangé dans `globalThis` : la page et `instrumentation.ts` n'ont pas la même copie de ce module.
+ */
+export const DUREE_SANS_COPIE_MS = 15_000;
+const CLE_ECHEC = Symbol.for("axion.appel.creneaux-illisibles");
+type Memoire = { [CLE_ECHEC]?: number };
+
+export function signalerCreneauxIllisibles(maintenant: number = Date.now()): void {
+  (globalThis as Memoire)[CLE_ECHEC] = maintenant;
+}
+
+export function creneauxRecemmentIllisibles(maintenant: number = Date.now()): boolean {
+  const dernier = (globalThis as Memoire)[CLE_ECHEC];
+  return dernier !== undefined && maintenant - dernier < DUREE_SANS_COPIE_MS;
+}
 
 const CHEMIN = "/fr/appel";
 
