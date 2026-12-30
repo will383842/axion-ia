@@ -18,6 +18,8 @@ const d = vi.hoisted(() => ({
   retrait: null as Date | null,
   role: "admin",
   historique: [] as unknown[],
+  codeNaf: "7022Z",
+  contresigneLe: null as Date | null,
   lireConnexions: vi.fn(),
   resumeConnexions: vi.fn(),
 }));
@@ -239,7 +241,7 @@ function ficheDe(statut: string) {
       siren: "123456789",
       denomination: "Durand Conseil",
       adresse: "12 rue des Lilas, 69003 Lyon",
-      codeNaf: "7022Z",
+      codeNaf: d.codeNaf,
       statutJuridique: "ei",
       regimeTva: "franchise",
       numeroTva: null,
@@ -247,7 +249,7 @@ function ficheDe(statut: string) {
       declarations: {},
       dernierMessage: null,
       signeParApporteurAt: statut === "signe" || statut === "resilie" ? new Date() : null,
-      signeParSocieteAt: null,
+      signeParSocieteAt: d.contresigneLe,
       pieces: [],
     },
     piecesPurgeesIds: [],
@@ -276,6 +278,8 @@ beforeEach(() => {
   d.retrait = null;
   d.role = "admin";
   d.historique = [];
+  d.codeNaf = "7022Z";
+  d.contresigneLe = null;
   d.lireConnexions.mockReset().mockResolvedValue({ indisponible: true });
   d.resumeConnexions.mockReset().mockResolvedValue({ indisponible: true });
 });
@@ -666,5 +670,28 @@ describe("fiche apporteur : « Connexions » réservé à peutVoirConnexionsAppo
   it("onglet inactif : la liste des connexions n'est pas lue", async () => {
     await rendre("dossier");
     expect(d.lireConnexions).not.toHaveBeenCalled();
+  });
+});
+
+describe("onglet Dossier : activité du vendeur à domicile à vérifier", () => {
+  const PHRASE =
+    "Vendeur à domicile : vérifier que l&#x27;apport d&#x27;affaires figure dans l&#x27;activité déclarée";
+
+  it.each(["47.99A", "4799a"])("code %s, avant contresignature : signalé", async (naf) => {
+    d.statut = "a_verifier";
+    d.codeNaf = naf;
+    expect(await rendre("dossier")).toContain(PHRASE);
+  });
+
+  it("autre code : rien", async () => {
+    d.statut = "a_verifier";
+    expect(await rendre("dossier")).not.toContain("Vendeur à domicile");
+  });
+
+  it("contrat déjà contresigné : rien", async () => {
+    d.statut = "signe";
+    d.codeNaf = "47.99A";
+    d.contresigneLe = new Date("2026-10-01T08:00:00Z");
+    expect(await rendre("dossier")).not.toContain("Vendeur à domicile");
   });
 });
