@@ -101,7 +101,7 @@ const EMPREINTES_V7 = {
   classique: "7f2811a9466cc25eaa8dac96e6e17462b7135242dc6a451da21f2a6d587e8ddf",
   conditions: "67f4926ba0a0a0fc12d7f23a8565c8536e4194b24d929e95dde98d5df25f2eec",
   formules: "54efb3e8484dee89e4b156810ebbc4d682a2a10809fffae1e39401527dcda288",
-  papier: "b9d3303347f6bbde05a52e76740f59863573900df0778bb9b048956c1a7e6053",
+  manuscrit: "b9d3303347f6bbde05a52e76740f59863573900df0778bb9b048956c1a7e6053",
   enLigne: "1fa8eefc4fa0b68644e81b39f55a2d48c42c63c6afe7f6c08a27c5667ca5830e",
 } as const;
 
@@ -159,7 +159,7 @@ describe("🔴 un devis signé sous la v7 se re-rend à l'identique", () => {
     ["conditions", DATA_CONDITIONS],
     ["formules", DATA_FORMULES],
     [
-      "papier",
+      "manuscrit",
       DATA_CLASSIQUE,
       {
         methode: "papier_scanne",
