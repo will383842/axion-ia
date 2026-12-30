@@ -61,7 +61,11 @@ export function AuditManagePanel({
     startTransition(async () => {
       const r = await fn();
       if ("error" in r) setError(r.error);
-      else router.refresh();
+      else {
+        const { avertissement } = r.data as { avertissement?: string };
+        if (avertissement !== undefined) setError(avertissement);
+        router.refresh();
+      }
     });
   }
 

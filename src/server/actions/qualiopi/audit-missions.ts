@@ -11,6 +11,10 @@
 
 "use server";
 
+import {
+  avertissementRecuTropTot,
+  refusPaiementDevis,
+} from "@/server/qualiopi/devis/retractation/garde-paiement";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireAdminWrite, logQualiopiActivity } from "@/server/actions/qualiopi/_guards";
@@ -204,7 +208,7 @@ const acompteSchema = z.object({
  */
 export async function setAcompteAction(
   input: z.input<typeof acompteSchema>,
-): Promise<ActionResult<{ id: string }>> {
+): Promise<ActionResult<{ id: string; avertissement?: string }>> {
   const session = await requireAdminWrite();
   const parsed = acompteSchema.safeParse(input);
   if (!parsed.success) return { error: "Données invalides" };
@@ -235,5 +239,34 @@ export async function setAcompteAction(
     session,
   });
 
-  return { data: { id: v.id } };
+  // « Acompte reçu » se passe de facture : on enregistre, et on signale un versement trop tôt.
+  let avertissement: string | null = null;
+  if (data.acompteRecu) {
+    try {
+      const where = { where: { id: v.id }, select: { devisId: true } };
+      const prestation =
+        v.prestation === "audit"
+          ? await prisma.auditMission.findUnique(where)
+          : await prisma.trainingSession.findUnique(where);
+      const refus = await refusPaiementDevis(
+        prestation?.devisId,
+        prisma,
+        data.acompteDateVersement ?? new Date(),
+      );
+      if (refus !== null) {
+        await logQualiopiActivity({
+          action: "facturation.delai_devis.recu_trop_tot",
+          targetType: v.prestation === "audit" ? "AuditMission" : "TrainingSession",
+          targetId: v.id,
+          changes: { devis: refus.numero, motif: refus.motif },
+          session,
+        });
+        avertissement = avertissementRecuTropTot(refus);
+      }
+    } catch (err) {
+      console.error("[acompte] contrôle du délai impossible", err);
+    }
+  }
+
+  return { data: { id: v.id, ...(avertissement === null ? {} : { avertissement }) } };
 }

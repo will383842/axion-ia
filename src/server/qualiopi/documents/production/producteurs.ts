@@ -20,6 +20,7 @@
  * publics sans auth.
  */
 
+import { lireEtatDevis } from "@/server/qualiopi/devis/retractation/garde-paiement";
 import React from "react";
 import {
   modaliteLabel,
@@ -496,6 +497,7 @@ export async function produireConvention(
       montantHtCents: true,
       // Journée IA : la case du devis d'origine (colonne `Devis.journeeIa`), photographiée ici.
       devis: { select: { journeeIa: true } },
+      devisId: true,
       formationSnapshot: true,
       formation: {
         select: {
@@ -551,6 +553,10 @@ export async function produireConvention(
     condition = preparee.condition;
   }
 
+  // Devis protégé : la convention ne réclame aucun acompte, l'échéancier du devis fait foi.
+  const protege = (await lireEtatDevis(session.devisId)).protege;
+  const acomptePercent = protege ? 0 : opts?.acomptePercent;
+
   const identite = await getOrganismeIdentite();
   const formationDoc = readFormationForDocs(session.formationSnapshot, session.formation);
   const objectifs = parseObjectifs(formationDoc.objectifsPedagogiques);
@@ -582,7 +588,7 @@ export async function produireConvention(
           // Absent → le gabarit applique `ACOMPTE_DEFAUT_PERCENT`, soit 0
           // depuis le 2026-09-05 : « payable en totalité à réception de
           // facture ». Cf. `acompte-defaut.ts` pour l'arbitrage.
-          ...(opts?.acomptePercent !== undefined ? { acomptePercent: opts.acomptePercent } : {}),
+          ...(acomptePercent !== undefined ? { acomptePercent } : {}),
           dateConvention: formatDateFr(new Date()),
           certificationObtenue: certifie,
           ...(session.devis?.journeeIa === true ? { journeeIa: true } : {}),
@@ -601,7 +607,7 @@ export async function produireConvention(
     documentId: doc.id,
     numero: doc.numero,
     details: {
-      acomptePercent: opts?.acomptePercent ?? ACOMPTE_DEFAUT_PERCENT,
+      acomptePercent: acomptePercent ?? ACOMPTE_DEFAUT_PERCENT,
       ...(condition !== null ? { conditionSuspensiveOpco: detailsCondition(condition) } : {}),
     },
   };

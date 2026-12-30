@@ -33,6 +33,10 @@ import { enqueueEmail } from "@/server/queue/queues";
 import { documentPdfKey } from "@/lib/r2-storage";
 import { resteDuNetCents } from "@/server/qualiopi/crm/clients";
 import { cleSalutation } from "@/server/qualiopi/crm/salutation-payload";
+import {
+  refusPaiementFacture,
+  SELECT_LIENS_DEVIS_FACTURE,
+} from "@/server/qualiopi/devis/retractation/garde-paiement";
 
 const eur = (cents: number): string =>
   new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(cents / 100);
@@ -70,6 +74,9 @@ export async function preparerEnvoiFactureEmail(
   const facture = await prisma.factureFormation.findUnique({
     where: { id: input.factureId },
     include: {
+      session: SELECT_LIENS_DEVIS_FACTURE.session,
+      planRecurrent: SELECT_LIENS_DEVIS_FACTURE.planRecurrent,
+      auditMission: SELECT_LIENS_DEVIS_FACTURE.auditMission,
       client: {
         select: {
           raisonSociale: true,
@@ -98,6 +105,12 @@ export async function preparerEnvoiFactureEmail(
   }
   if (facture.documentId === null) {
     return { error: "PDF absent : générer le PDF de la facture avant l'envoi." };
+  }
+
+  // Un avoir ne réclame rien : il part librement.
+  if (facture.avoirDeId === null) {
+    const refus = await refusPaiementFacture(facture);
+    if (refus !== null) return { error: refus.message };
   }
 
   const doc = await prisma.documentGenere.findUnique({

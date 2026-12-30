@@ -158,11 +158,11 @@ export function FactureFormationActions({
       // Déjà « Payée » : le serveur garde son statut et rend un reste nul, même pour un paiement partiel.
       const reste =
         res.data.statut === "payee" ? Math.max(0, resteDuCents - cents) : res.data.resteACents;
-      setSuccess(
+      const fait =
         reste === 0
           ? "Paiement enregistré — facture soldée."
-          : `Paiement enregistré — reste dû ${eur(reste)}.`,
-      );
+          : `Paiement enregistré — reste dû ${eur(reste)}.`;
+      setSuccess(res.data.avertissement ? `${fait} ${res.data.avertissement}` : fait);
       setPanel(null);
       router.refresh();
     });

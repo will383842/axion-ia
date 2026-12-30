@@ -23,17 +23,21 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { requireHabilitation, logQualiopiActivity } from "./_guards";
 import { genererFactureCoaching } from "@/server/qualiopi/coaching-1to1/facturation-1to1";
+import { HorsDevisRequis } from "@/server/qualiopi/devis/retractation/garde-paiement";
 
 export interface CoachingActionResult {
   readonly ok: boolean;
   readonly error?: string;
   readonly documentId?: string | null;
   readonly numero?: string;
+  readonly devisAConfirmer?: Array<{ id: string; numero: string }>;
 }
 
 const factureSchema = z.object({
   coachingContractId: z.string().uuid(),
   revalidate: z.string().optional(),
+  /** Devis encore dans leur délai que l'appelant déclare sans rapport avec cette facture. */
+  neConcernePasDevis: z.array(z.string().uuid()).max(20).optional(),
 });
 
 export async function genererFactureCoachingAction(
@@ -49,7 +53,13 @@ export async function genererFactureCoachingAction(
   const parsed = factureSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "Paramètres invalides." };
   try {
-    const res = await genererFactureCoaching(parsed.data.coachingContractId);
+    const confirmes = parsed.data.neConcernePasDevis;
+    const res =
+      confirmes === undefined
+        ? await genererFactureCoaching(parsed.data.coachingContractId)
+        : await genererFactureCoaching(parsed.data.coachingContractId, {
+            neConcernePasDevis: confirmes,
+          });
     await logQualiopiActivity({
       action: "qualiopi.coaching.facture.generate",
       targetType: "CoachingContract",
@@ -57,9 +67,21 @@ export async function genererFactureCoachingAction(
       changes: { factureId: res.factureId, numero: res.numero },
       session,
     });
+    if (res.devisEcartes !== undefined) {
+      await logQualiopiActivity({
+        action: "facturation.delai_devis.hors_devis_confirme",
+        targetType: "FactureFormation",
+        targetId: res.factureId,
+        changes: { devis: res.devisEcartes },
+        session,
+      });
+    }
     if (parsed.data.revalidate) revalidatePath(parsed.data.revalidate);
     return { ok: true, documentId: res.documentId, numero: res.numero };
   } catch (err) {
+    if (err instanceof HorsDevisRequis) {
+      return { ok: false, error: err.message, devisAConfirmer: err.confirmation.devis };
+    }
     return { ok: false, error: err instanceof Error ? err.message : "Erreur de facturation." };
   }
 }

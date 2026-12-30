@@ -23,6 +23,10 @@
 //   Décision T6 : aucun stub ni mock — les handlers email seront réels à T15.
 
 import { Worker } from "bullmq";
+import {
+  refusPaiementFacture,
+  SELECT_LIENS_DEVIS_FACTURE,
+} from "@/server/qualiopi/devis/retractation/garde-paiement";
 import { pasSigneParLeClient } from "@/server/qualiopi/devis/pas-signe-par-le-client";
 import { seuilExpirationDevis } from "@/server/qualiopi/devis/date-validite";
 import { inscriptionsActives } from "@/server/qualiopi/inscriptions/inscriptions-actives";
@@ -1455,6 +1459,7 @@ async function handleFacturesRetard(): Promise<void> {
       // dit une chose et un e-mail qui en fait une autre.
       destinataire: true,
       destinataireNom: true,
+      ...SELECT_LIENS_DEVIS_FACTURE,
       dossierFinancement: {
         select: {
           financeurNom: true,
@@ -1549,6 +1554,8 @@ async function handleFacturesRetard(): Promise<void> {
       select: { id: true },
     });
     if (deja !== null) continue;
+    // Pas de relance proposée tant que le devis lié est dans son délai.
+    if ((await refusPaiementFacture(f)) !== null) continue;
     // 🔴 M7 — LE DÉBITEUR, PAS SEULEMENT LA CRÉANCE.
     //
     // En subrogation, la relance change de destinataire : c'est le DOSSIER

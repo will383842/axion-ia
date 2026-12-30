@@ -26,6 +26,7 @@
  * `facture-auto-session.graphe-worker.spec.ts`.
  */
 
+import { refusPaiementDevis } from "@/server/qualiopi/devis/retractation/garde-paiement";
 import { numeroEssai } from "@/server/qualiopi/essai/numerotation";
 import React from "react";
 import { prisma } from "@/lib/prisma";
@@ -84,9 +85,12 @@ import {
  * `code` distingue les refus que l'automate traite À PART d'une erreur métier :
  *   - `verrou_pris` : un autre passage (ou un clic) émet pour cette session ;
  *   - `deja_facturee` : une facture vivante couvre déjà la prestation ;
- *   - `garde` : la précondition de l'appelant, relue sous verrou, a refusé.
+ *   - `garde` : la précondition de l'appelant, relue sous verrou, a refusé ;
+ *   - `delai_devis` : le devis lié est dans son délai, à réessayer plus tard.
  */
-export type CodeRefusEmission = "verrou_pris" | "deja_facturee" | "garde";
+export type CodeRefusEmission = "verrou_pris" | "deja_facturee" | "garde" | "delai_devis";
+
+class DelaiDevisNonEcoule extends Error {}
 
 export type ResultatEmission<T> = { data: T } | { error: string; code?: CodeRefusEmission };
 
@@ -651,7 +655,7 @@ async function emettreSansVerrou(
   // `importerFacturesHistoriqueAction` refuse les préfixes AXI-FACT/AXI-AVO) ;
   // fermé pour de bon par L7 (`allocateNumero`, MAX(seq)+1 sous verrou).
   const annee = new Date().getFullYear();
-  const facture = await withNumberRetry(async () => {
+  const emission = withNumberRetry(async () => {
     // QNC L02 — une session d'ESSAI se facture hors suite légale (`-ESSAI-`).
     const numero = trainingSession.estTestInterne
       ? numeroEssai("facture")
@@ -660,6 +664,8 @@ async function emettreSansVerrou(
     // ensemble. Le rattachement vient AVANT l'émission : c'est lui qui donne ses `payers[]` à
     // la charge (REQ-DM-039, K-18).
     return transactionFaitFacturation(prisma, async (tx) => {
+      const refus = await refusPaiementDevis(trainingSession.devisId, tx);
+      if (refus !== null) throw new DelaiDevisNonEcoule(refus.message);
       const creee = await tx.factureFormation.create({
         data: {
           numero,
@@ -702,6 +708,13 @@ async function emettreSansVerrou(
       return creee;
     });
   });
+  const facture = await emission.catch((err: unknown) => {
+    if (err instanceof DelaiDevisNonEcoule) return err;
+    throw err;
+  });
+  if (facture instanceof DelaiDevisNonEcoule) {
+    return { error: facture.message, code: "delai_devis" };
+  }
 
   // 🔴 Le second lien : la CRÉANCE pointe vers sa facture.
   //

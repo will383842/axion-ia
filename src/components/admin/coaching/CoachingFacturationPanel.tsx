@@ -11,6 +11,10 @@
  * facturation directe au client, et la liste des documents émis.
  */
 
+import {
+  ConfirmationHorsDevis,
+  type DevisAConfirmer,
+} from "@/components/admin/qualiopi/ConfirmationHorsDevis";
 import { useState, useTransition } from "react";
 import { genererFactureCoachingAction } from "@/server/actions/qualiopi/coaching-facturation";
 
@@ -30,13 +34,18 @@ export function CoachingFacturationPanel(props: CoachingFacturationPanelProps): 
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
 
+  const [devisAConfirmer, setDevisAConfirmer] = useState<DevisAConfirmer[]>([]);
+  const [horsDevis, setHorsDevis] = useState<string[]>([]);
+
   function genererFacture() {
     setMessage(null);
     startTransition(async () => {
       const res = await genererFactureCoachingAction({
         coachingContractId: props.coachingContractId as string,
         revalidate: props.revalidatePath,
+        ...(horsDevis.length > 0 ? { neConcernePasDevis: horsDevis } : {}),
       });
+      setDevisAConfirmer(res.devisAConfirmer ?? []);
       if (res.ok && res.error)
         setMessage({ kind: "err", text: `Facture générée. Attention : ${res.error}` });
       else if (res.ok) setMessage({ kind: "ok", text: "Facture générée." });
@@ -57,6 +66,8 @@ export function CoachingFacturationPanel(props: CoachingFacturationPanelProps): 
           {message.text}
         </p>
       ) : null}
+
+      <ConfirmationHorsDevis devis={devisAConfirmer} coches={horsDevis} onChange={setHorsDevis} />
 
       {props.coachingContractId ? (
         <div className="mb-3">

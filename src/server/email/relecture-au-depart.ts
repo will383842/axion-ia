@@ -23,6 +23,10 @@
  */
 
 import { delaisClientActifs } from "@/server/qualiopi/devis/delai-client";
+import {
+  refusPaiementFacture,
+  SELECT_LIENS_DEVIS_FACTURE,
+} from "@/server/qualiopi/devis/retractation/garde-paiement";
 import { messageDelaiClientRelanceRefusee } from "@/server/qualiopi/devis/email-devis-en-attente";
 import { demandeTerminee } from "@/lib/equipe/demande-terminee";
 import {
@@ -1235,6 +1239,21 @@ function lecteurReservation(o: {
   };
 }
 
+/**
+ * E-mail de facture ou relance d'impayé, garé ou retardé : la demande d'argent est relue au départ
+ * (délai du devis lié). Un avoir ne réclame rien. Base muette : l'erreur remonte, rien ne part.
+ */
+const relireDemandeDArgent: LecteurAuDepart = async (job) => {
+  if (job.entityType !== "FactureFormation" || !job.entityId) return null;
+  const facture = await prisma.factureFormation.findUnique({
+    where: { id: job.entityId },
+    select: { avoirDeId: true, ...SELECT_LIENS_DEVIS_FACTURE },
+  });
+  if (facture === null || facture.avoirDeId !== null) return null;
+  const refus = await refusPaiementFacture(facture);
+  return refus === null ? null : refus.message;
+};
+
 /** Le registre : gabarit → lecteur d'état. */
 export const RELECTURES_AU_DEPART: ReadonlyMap<string, LecteurAuDepart> = new Map<
   string,
@@ -1267,6 +1286,8 @@ export const RELECTURES_AU_DEPART: ReadonlyMap<string, LecteurAuDepart> = new Ma
   // L5f : la copie de convocation groupée (le même gabarit, chez le stagiaire, n'est pas relu).
   ["qualiopi-convocation", relireCopieConvocation],
   ["relance-devis-client", relireRelanceDevisClient],
+  ["facture-envoi", relireDemandeDArgent],
+  ["qualiopi-relance-impayee", relireDemandeDArgent],
   // L5d : changement de session.
   ["session-changement-stagiaire", relireSessionChangement],
   ["session-changement-entreprise", relireSessionChangement],

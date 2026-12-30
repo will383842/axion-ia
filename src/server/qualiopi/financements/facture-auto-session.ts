@@ -59,6 +59,7 @@ import {
 } from "@/server/qualiopi/financements/facture-formation-emission";
 import { preparerEnvoiFactureEmail } from "@/server/qualiopi/financements/facture-envoi-email";
 import { avecVerrouFactureSession } from "@/server/qualiopi/financements/verrou-facture-session";
+import { refusPaiementDevis } from "@/server/qualiopi/devis/retractation/garde-paiement";
 
 /**
  * Plafond de factures émises par passage — et, séparément, de factures reprises.
@@ -282,6 +283,10 @@ export async function genererFacturesDuLendemain(
   for (const s of await chargerSessionsFactureAuto(now)) {
     const decision = deciderFactureAuto(s, now);
     if (decision.verdict === "attendre" || decision.verdict === "hors_champ") continue;
+    // Délai du devis : on ATTEND (ni échec ni alerte), la session est reprise au passage suivant.
+    if (decision.verdict === "emettre" && (await refusPaiementDevis(s.devisId, prisma, now))) {
+      continue;
+    }
     bilan.examinees += 1;
     if (decision.verdict === "deja_facturee") {
       bilan.dejaFacturees += 1;
@@ -324,6 +329,8 @@ export async function genererFacturesDuLendemain(
       );
 
       if ("error" in resultat) {
+        // Le délai a commencé entre la lecture et l'émission : on attend, sans échec.
+        if (resultat.code === "delai_devis") continue;
         if (resultat.code === "verrou_pris") bilan.verrouPris += 1;
         else if (resultat.code === "deja_facturee") bilan.dejaFacturees += 1;
         else if (resultat.code === "garde") {

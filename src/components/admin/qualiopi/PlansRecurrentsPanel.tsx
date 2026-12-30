@@ -15,6 +15,10 @@
  * l'émission reste un clic admin. router.refresh() au succès.
  */
 
+import {
+  ConfirmationHorsDevis,
+  type DevisAConfirmer,
+} from "@/components/admin/qualiopi/ConfirmationHorsDevis";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -112,6 +116,8 @@ export function PlansRecurrentsPanel({
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const [devisAConfirmer, setDevisAConfirmer] = useState<DevisAConfirmer[]>([]);
+  const [horsDevis, setHorsDevis] = useState<string[]>([]);
   const [success, setSuccess] = useState<string | null>(null);
   const { demander, dialogue } = useConfirmation();
 
@@ -174,11 +180,15 @@ export function PlansRecurrentsPanel({
         ...(finAt.trim() !== "" ? { finAt } : {}),
         ...(nbMaxFactures.trim() !== "" ? { nbMaxFactures: parseInt(nbMaxFactures, 10) } : {}),
         ...(notes.trim() !== "" ? { notes: notes.trim() } : {}),
+        ...(horsDevis.length > 0 ? { neConcernePasDevis: horsDevis } : {}),
       });
       if ("error" in res) {
         setError(res.error);
+        setDevisAConfirmer(res.devisAConfirmer ?? []);
         return;
       }
+      setDevisAConfirmer([]);
+      setHorsDevis([]);
       setSuccess("Plan récurrent créé.");
       setShowCreate(false);
       setClientId("");
@@ -607,6 +617,7 @@ export function PlansRecurrentsPanel({
           {error}
         </p>
       )}
+      <ConfirmationHorsDevis devis={devisAConfirmer} coches={horsDevis} onChange={setHorsDevis} />
       {success && (
         <p
           role="status"

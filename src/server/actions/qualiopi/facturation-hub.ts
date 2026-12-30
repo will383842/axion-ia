@@ -49,6 +49,14 @@ import {
 } from "@/server/qualiopi/financements/avoir-commission-apporteur";
 import { lirePalierSuivant, motifEcheancierRompu } from "@/server/qualiopi/devis/palier-suivant";
 import { exigerIdccConfirme } from "@/server/qualiopi/financements/blocage-idcc";
+import {
+  avertissementRecuTropTot,
+  exigerHorsDevis,
+  HorsDevisRequis,
+  refusPaiementDevis,
+  refusPaiementFacture,
+  SELECT_LIENS_DEVIS_FACTURE,
+} from "@/server/qualiopi/devis/retractation/garde-paiement";
 // SSOT du plafond légal (art. L6353-6) : la même constante que `calculerAcompte`
 // applique. Ne pas la recopier en dur ici — c'est ainsi que deux règles divergent.
 import {
@@ -107,12 +115,15 @@ const GenererFactureLibreSchema = z.object({
   refClient: z.string().max(120).optional(),
   auditMissionId: z.string().uuid().optional(),
   periodePrestation: z.string().max(200).optional(),
+  /** Devis encore dans leur délai que l'appelant déclare sans rapport avec cette facture. */
+  neConcernePasDevis: z.array(z.string().uuid()).max(20).optional(),
 });
 
 export async function genererFactureLibreAction(
   rawInput: unknown,
 ): Promise<
-  { data: { factureId: string; numero: string; chorusProRequis: boolean } } | { error: string }
+  | { data: { factureId: string; numero: string; chorusProRequis: boolean } }
+  | { error: string; devisAConfirmer?: Array<{ id: string; numero: string }> }
 > {
   if (process.env["DATABASE_URL"]?.includes("stub.invalid")) {
     return { error: "Indisponible au build." };
@@ -125,28 +136,49 @@ export async function genererFactureLibreAction(
 
   // Garde d'appartenance : la mission d'audit facturée doit être celle du
   // client facturé (pas de rattachement croisé).
+  let devisDeLaMission: string | null = null;
   if (input.auditMissionId !== undefined) {
     const mission = await prisma.auditMission.findUnique({
       where: { id: input.auditMissionId },
-      select: { clientId: true },
+      select: { clientId: true, devisId: true },
     });
     if (!mission) return { error: "Mission d'audit introuvable." };
     if (mission.clientId !== null && mission.clientId !== input.clientId) {
       return { error: "Cette mission d'audit appartient à un autre client." };
     }
+    devisDeLaMission = mission.devisId ?? null;
   }
 
   try {
-    const result = await genererFactureLibre({
-      clientId: input.clientId,
-      activite: input.activite,
-      lignes: input.lignes as LigneFacture[],
-      ...(input.refClient !== undefined ? { refClient: input.refClient } : {}),
-      ...(input.auditMissionId !== undefined ? { auditMissionId: input.auditMissionId } : {}),
-      ...(input.periodePrestation !== undefined
-        ? { periodePrestation: input.periodePrestation }
-        : {}),
-    });
+    let devisEcartes: string[] = [];
+    const result = await genererFactureLibre(
+      {
+        clientId: input.clientId,
+        activite: input.activite,
+        lignes: input.lignes as LigneFacture[],
+        ...(input.refClient !== undefined ? { refClient: input.refClient } : {}),
+        ...(input.auditMissionId !== undefined ? { auditMissionId: input.auditMissionId } : {}),
+        ...(input.periodePrestation !== undefined
+          ? { periodePrestation: input.periodePrestation }
+          : {}),
+      },
+      {
+        avant: async (tx) => {
+          const refus = await refusPaiementDevis(devisDeLaMission, tx);
+          if (refus !== null) throw new Error(refus.message);
+          devisEcartes = await exigerHorsDevis(input.clientId, input.neConcernePasDevis ?? [], tx);
+        },
+      },
+    );
+    if (devisEcartes.length > 0) {
+      await logQualiopiActivity({
+        action: "facturation.delai_devis.hors_devis_confirme",
+        targetType: "FactureFormation",
+        targetId: result.factureId,
+        changes: { devis: devisEcartes },
+        session,
+      });
+    }
     await logQualiopiActivity({
       action: "facturation.facture_libre.emettre",
       targetType: "FactureFormation",
@@ -162,6 +194,9 @@ export async function genererFactureLibreAction(
       },
     };
   } catch (err) {
+    if (err instanceof HorsDevisRequis) {
+      return { error: err.message, devisAConfirmer: err.confirmation.devis };
+    }
     return { error: err instanceof Error ? err.message : "Émission impossible." };
   }
 }
@@ -439,6 +474,10 @@ export async function genererFactureDepuisDevisAction(
     }
   }
 
+  // Délai du devis : refus avec la date possible, relu dans la transaction (`avant`).
+  const refusDelai = await refusPaiementDevis(devis.id);
+  if (refusDelai !== null) return { error: refusDelai.message };
+
   /** Refus L6353-6 si l'acompte demandé, ajouté à ce qui est déjà appelé, dépasse le plafond. */
   const refusPlafondParticulier = (dejaFactureHtCents: number): string | null => {
     if (parsed.data.acomptePercent === undefined || devis.client.type !== "particulier")
@@ -480,6 +519,8 @@ export async function genererFactureDepuisDevisAction(
   const vues = empreinte(comptees);
   const avant = async (tx: Prisma.TransactionClient): Promise<LigneFacture[]> => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`facturation-devis:${devis.id}`}))`;
+    const refusSousVerrou = await refusPaiementDevis(devis.id, tx);
+    if (refusSousVerrou !== null) throw new Error(refusSousVerrou.message);
     await tx.$queryRaw`SELECT id FROM "factures_formation" WHERE devis_id = ${devis.id}::uuid ORDER BY id FOR UPDATE`;
     const relues = await tx.factureFormation.findMany({
       where: { devisId: devis.id, statut: { not: "annulee" }, avoirDeId: null },
@@ -657,10 +698,45 @@ const EnregistrerPaiementSchema = z.object({
   notes: z.string().max(2000).optional(),
 });
 
-export async function enregistrerPaiementFactureAction(
-  rawInput: unknown,
-): Promise<
-  | { data: { paymentId: string; statut: "partiellement_payee" | "payee"; resteACents: number } }
+/**
+ * L'argent est déjà là : la saisie n'est pas refusée, mais un versement reçu avant la fin du délai
+ * du devis est signalé et journalisé. N'échoue jamais : le paiement est déjà enregistré.
+ */
+async function signalerRecuTropTot(
+  factureId: string,
+  paidAt: Date,
+  session: Parameters<typeof logQualiopiActivity>[0]["session"],
+): Promise<string | null> {
+  try {
+    const liens = await prisma.factureFormation.findUnique({
+      where: { id: factureId },
+      select: SELECT_LIENS_DEVIS_FACTURE,
+    });
+    const refus = liens === null ? null : await refusPaiementFacture(liens, prisma, paidAt);
+    if (refus === null) return null;
+    await logQualiopiActivity({
+      action: "facturation.delai_devis.recu_trop_tot",
+      targetType: "FactureFormation",
+      targetId: factureId,
+      changes: { devis: refus.numero, motif: refus.motif },
+      session,
+    });
+    return avertissementRecuTropTot(refus);
+  } catch (err) {
+    console.error("[facturation] contrôle du délai après encaissement impossible", err);
+    return null;
+  }
+}
+
+export async function enregistrerPaiementFactureAction(rawInput: unknown): Promise<
+  | {
+      data: {
+        paymentId: string;
+        statut: "partiellement_payee" | "payee";
+        resteACents: number;
+        avertissement?: string;
+      };
+    }
   | { error: string }
 > {
   if (process.env["DATABASE_URL"]?.includes("stub.invalid")) {
@@ -704,7 +780,8 @@ export async function enregistrerPaiementFactureAction(
       },
       session,
     });
-    return { data: result };
+    const avertissement = await signalerRecuTropTot(input.factureId, input.paidAt, session);
+    return { data: avertissement === null ? result : { ...result, avertissement } };
   } catch (err) {
     return { error: err instanceof Error ? err.message : "Encaissement impossible." };
   }
@@ -1302,6 +1379,7 @@ export async function envoyerRelanceAction(
   const facture = await prisma.factureFormation.findUnique({
     where: { id: relance.factureFormationId },
     select: {
+      ...SELECT_LIENS_DEVIS_FACTURE,
       id: true,
       numero: true,
       statut: true,
@@ -1349,6 +1427,8 @@ export async function envoyerRelanceAction(
     },
   });
   if (facture === null) return { error: "Facture introuvable." };
+  const refusDelai = await refusPaiementFacture(facture);
+  if (refusDelai !== null) return { error: refusDelai.message };
 
   // ── 🔴 SOUS-LOT 8E — À QUI on réclame ─────────────────────────────────────
   //
@@ -1537,11 +1617,15 @@ const CreerPlanSchema = z.object({
   finAt: z.coerce.date().optional(),
   nbMaxFactures: z.number().int().min(1).max(120).optional(),
   notes: z.string().max(2000).optional(),
+  neConcernePasDevis: z.array(z.string().uuid()).max(20).optional(),
 });
 
 export async function creerPlanRecurrentAction(
   rawInput: unknown,
-): Promise<{ data: { planId: string } } | { error: string }> {
+): Promise<
+  | { data: { planId: string } }
+  | { error: string; devisAConfirmer?: Array<{ id: string; numero: string }> }
+> {
   if (process.env["DATABASE_URL"]?.includes("stub.invalid")) {
     return { error: "Indisponible au build." };
   }
@@ -1560,6 +1644,7 @@ export async function creerPlanRecurrentAction(
   }
 
   try {
+    const devisEcartes = await exigerHorsDevis(input.clientId, input.neConcernePasDevis ?? []);
     const plan = await prisma.planRecurrent.create({
       data: {
         clientId: input.clientId,
@@ -1582,8 +1667,20 @@ export async function creerPlanRecurrentAction(
       changes: { clientId: input.clientId, activite: input.activite },
       session,
     });
+    if (devisEcartes.length > 0) {
+      await logQualiopiActivity({
+        action: "facturation.delai_devis.hors_devis_confirme",
+        targetType: "PlanRecurrent",
+        targetId: plan.id,
+        changes: { devis: devisEcartes },
+        session,
+      });
+    }
     return { data: { planId: plan.id } };
   } catch (err) {
+    if (err instanceof HorsDevisRequis) {
+      return { error: err.message, devisAConfirmer: err.confirmation.devis };
+    }
     return { error: err instanceof Error ? err.message : "Création du plan impossible." };
   }
 }
@@ -1617,16 +1714,30 @@ export async function changerStatutPlanAction(
   if (valide) session = await requireHabilitation("facturer");
 
   // Un plan clos ne se rouvre pas (historique figé — recréer un plan).
-  const { count } = await prisma.planRecurrent.updateMany({
-    where: { id: parsed.data.planId, statut: { not: "clos" } },
-    data: {
-      statut: parsed.data.statut,
-      // Première validation seulement : une remise en `actif` après une pause garde la date d'origine.
-      ...(valide && plan.valideAt === null
-        ? { valideAt: new Date(), valideParAdminId: session.userId }
-        : {}),
-    },
-  });
+  const changer = (db: Prisma.TransactionClient) =>
+    db.planRecurrent.updateMany({
+      where: { id: parsed.data.planId, statut: { not: "clos" } },
+      data: {
+        statut: parsed.data.statut,
+        // Première validation seulement : une remise en `actif` après une pause garde la date d'origine.
+        ...(valide && plan.valideAt === null
+          ? { valideAt: new Date(), valideParAdminId: session.userId }
+          : {}),
+      },
+    });
+  let changement: { count: number };
+  if (valide) {
+    // Plan d'un devis : le délai est relu dans la transaction d'activation.
+    const issue = await prisma.$transaction(async (tx) => {
+      const refus = await refusPaiementDevis(plan.devisId, tx);
+      return refus !== null ? { error: refus.message } : changer(tx);
+    });
+    if ("error" in issue) return issue;
+    changement = issue;
+  } else {
+    changement = await changer(prisma);
+  }
+  const { count } = changement;
   if (count === 0) return { error: "Plan introuvable ou déjà clos (recréer un plan)." };
 
   await logQualiopiActivity({

@@ -12,6 +12,10 @@
  *   sur la fiche détail).
  */
 
+import {
+  ConfirmationHorsDevis,
+  type DevisAConfirmer,
+} from "@/components/admin/qualiopi/ConfirmationHorsDevis";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { genererFactureLibreAction } from "@/server/actions/qualiopi/facturation-hub";
@@ -67,6 +71,8 @@ export function FactureLibreForm({ clients, basePath }: FactureLibreFormProps): 
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const [devisAConfirmer, setDevisAConfirmer] = useState<DevisAConfirmer[]>([]);
+  const [horsDevis, setHorsDevis] = useState<string[]>([]);
 
   const [clientId, setClientId] = useState<string>("");
   const [activite, setActivite] = useState<Activite>("formation");
@@ -116,10 +122,12 @@ export function FactureLibreForm({ clients, basePath }: FactureLibreFormProps): 
         lignes: parsedLignes,
         ...(refClient.trim() !== "" ? { refClient: refClient.trim() } : {}),
         ...(periodePrestation.trim() !== "" ? { periodePrestation: periodePrestation.trim() } : {}),
+        ...(horsDevis.length > 0 ? { neConcernePasDevis: horsDevis } : {}),
       });
 
       if ("error" in result) {
         setError(result.error);
+        setDevisAConfirmer(result.devisAConfirmer ?? []);
       } else {
         router.push(`${basePath}/${result.data.factureId}`);
       }
@@ -337,6 +345,7 @@ export function FactureLibreForm({ clients, basePath }: FactureLibreFormProps): 
           {error}
         </p>
       )}
+      <ConfirmationHorsDevis devis={devisAConfirmer} coches={horsDevis} onChange={setHorsDevis} />
 
       <div className="flex flex-wrap gap-[var(--space-admin-3)]">
         <button type="submit" disabled={isPending || clients.length === 0} className="admin-button">

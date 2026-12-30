@@ -103,6 +103,10 @@ export function RapprochementReleve(): React.ReactElement {
         return;
       }
       setEncaissees((prev) => new Set(prev).add(cle));
+      const { avertissement } = res.data;
+      if (avertissement !== undefined) {
+        setErreursLigne((prev) => ({ ...prev, [cle]: avertissement }));
+      }
       router.refresh();
     });
   }

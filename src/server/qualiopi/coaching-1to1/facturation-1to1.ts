@@ -14,6 +14,7 @@
  * Stub-aware.
  */
 
+import { exigerHorsDevis } from "@/server/qualiopi/devis/retractation/garde-paiement";
 import React from "react";
 import { prisma } from "@/lib/prisma";
 import { getOrganismeIdentite } from "@/server/qualiopi/documents/organisme";
@@ -43,12 +44,15 @@ export interface GenererFactureCoachingResult {
   factureId: string;
   numero: string;
   documentId: string | null;
+  /** Devis dans leur délai que l'appelant a déclarés sans rapport (à journaliser). */
+  devisEcartes?: string[];
 }
 
 const MAX_ATTEMPTS = 5;
 
 export async function genererFactureCoaching(
   coachingContractId: string,
+  options: { neConcernePasDevis?: ReadonlyArray<string> } = {},
 ): Promise<GenererFactureCoachingResult> {
   if (process.env["DATABASE_URL"]?.includes("stub.invalid")) {
     return { factureId: "stub", numero: "AXI-FACT-0000-000", documentId: null };
@@ -107,6 +111,7 @@ export async function genererFactureCoaching(
 
   let factureCreee: { id: string; numero: string } | null = null;
   let documentId: string | null = null;
+  let devisEcartes: string[] = [];
 
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
     // 🔴 V20 — borne haute. Boucle de reprise conservée (rendu PDF à
@@ -123,6 +128,11 @@ export async function genererFactureCoaching(
       // INT-T05 : l'émission et `facture.emise` vivent et meurent ensemble ; une collision de
       // numéro (P2002) annule la transaction entière, la reprise en ouvre une neuve.
       const facture = await transactionFaitFacturation(prisma, async (tx) => {
+        devisEcartes = await exigerHorsDevis(
+          contrat.clientId,
+          options.neConcernePasDevis ?? [],
+          tx,
+        );
         const creee = await tx.factureFormation.create({
           data: {
             numero,
@@ -213,5 +223,10 @@ export async function genererFactureCoaching(
     // Fail-soft assumé : la facture reste ÉMISE sans PDF si le renderer échoue.
   }
 
-  return { factureId: factureCreee.id, numero: factureCreee.numero, documentId };
+  return {
+    factureId: factureCreee.id,
+    numero: factureCreee.numero,
+    documentId,
+    ...(devisEcartes.length > 0 ? { devisEcartes } : {}),
+  };
 }

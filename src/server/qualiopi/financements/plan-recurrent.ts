@@ -27,6 +27,10 @@ import { nextNumero } from "@/server/qualiopi/numbering/allocate";
 import { FacturePdf } from "@/server/qualiopi/documents/templates/facture";
 import type { FactureData, LigneFacture } from "@/server/qualiopi/documents/templates/facture";
 import { resolveRibFacture } from "@/lib/legal-identity";
+import {
+  refusPaiementFacture,
+  SELECT_LIENS_DEVIS_FACTURE,
+} from "@/server/qualiopi/devis/retractation/garde-paiement";
 import { resoudreConditions } from "./conditions-client";
 import {
   emettreFaitFacture,
@@ -175,6 +179,9 @@ export async function emettreFactureBrouillon(
     where: { id: factureId },
     include: {
       client: { select: { contactEmail: true, adresse: true, delaiPaiementJours: true } },
+      session: SELECT_LIENS_DEVIS_FACTURE.session,
+      planRecurrent: SELECT_LIENS_DEVIS_FACTURE.planRecurrent,
+      auditMission: SELECT_LIENS_DEVIS_FACTURE.auditMission,
     },
   });
   if (facture.statut !== "brouillon") {
@@ -245,6 +252,8 @@ export async function emettreFactureBrouillon(
       // INT-T05 : l'émission et `facture.emise` vivent et meurent ensemble — et seul
       // l'écrivain qui a gagné le verrou (count = 1) émet.
       const { count: updated } = await transactionFaitFacturation(prisma, async (tx) => {
+        const refus = await refusPaiementFacture(facture, tx);
+        if (refus !== null) throw new Error(refus.message);
         const emission = await tx.factureFormation.updateMany({
           where: { id: facture.id, statut: "brouillon" },
           data: {

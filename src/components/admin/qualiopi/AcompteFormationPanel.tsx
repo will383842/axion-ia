@@ -48,7 +48,10 @@ export function AcompteFormationPanel({
         moyen: moy === "" ? undefined : moy,
       });
       if ("error" in res) setError(res.error);
-      else router.refresh();
+      else {
+        if (res.data.avertissement !== undefined) setError(res.data.avertissement);
+        router.refresh();
+      }
     });
   }
 

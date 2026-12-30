@@ -18,6 +18,10 @@
 
 "use server";
 
+import {
+  devisDuClientDansLeurDelai,
+  refusPaiementDevis,
+} from "@/server/qualiopi/devis/retractation/garde-paiement";
 import { numeroEssai } from "@/server/qualiopi/essai/numerotation";
 import { estInscriptionReelle } from "@/server/qualiopi/essai/perimetre";
 import { z } from "zod";
@@ -122,6 +126,7 @@ export async function genererFactureParInscriptionAction(
       session: {
         select: {
           id: true,
+          devisId: true,
           statut: true,
           sessionRemplacement: SELECT_REMPLACANTE,
           estTestInterne: true,
@@ -349,6 +354,13 @@ export async function genererFactureParInscriptionAction(
             destinataire,
           });
           if (globale !== null) throw new EmissionRefusee(globale);
+          // Délai des devis : celui de la session, puis ceux de l'entreprise qui paie.
+          const refusDelai =
+            (await refusPaiementDevis(enrollment.session.devisId, tx)) ??
+            (await devisDuClientDansLeurDelai(actuelle.clientId, tx))[0];
+          if (refusDelai !== undefined && refusDelai !== null) {
+            throw new EmissionRefusee(refusDelai.message);
+          }
           const creee = await tx.factureFormation.create({
             data: {
               numero,

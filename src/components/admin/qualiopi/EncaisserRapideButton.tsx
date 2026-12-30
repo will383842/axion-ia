@@ -95,11 +95,11 @@ export function EncaisserRapideButton({
         setErreur(res.error);
         return;
       }
-      setSucces(
+      const fait =
         res.data.statut === "payee"
           ? "Encaissé — facture soldée"
-          : `Encaissé — reste dû ${eur(res.data.resteACents)}`,
-      );
+          : `Encaissé — reste dû ${eur(res.data.resteACents)}`;
+      setSucces(res.data.avertissement ? `${fait}. ${res.data.avertissement}` : fait);
       setOuvert(false);
       router.refresh();
     });
