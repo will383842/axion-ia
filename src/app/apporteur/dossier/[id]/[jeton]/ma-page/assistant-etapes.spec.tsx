@@ -73,6 +73,19 @@ describe("assistant pas à pas", () => {
     expect(nav.className.split(/\s+/)).toContain("overflow-x-auto");
   });
 
+  it("à l'ouverture, la page ne défile pas : seule la rangée des pastilles bouge", () => {
+    vi.mocked(Element.prototype.scrollIntoView).mockClear();
+    const largeur = vi.spyOn(HTMLElement.prototype, "offsetLeft", "get").mockReturnValue(240);
+    try {
+      rendre();
+      expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled();
+      const nav = screen.getByRole("navigation", { name: "Les groupes de questions" });
+      expect(nav.scrollLeft).toBe(240);
+    } finally {
+      largeur.mockRestore();
+    }
+  });
+
   it("Suivant / Précédent / pastille : l'étape change, aucune valeur n'est perdue", () => {
     const { container } = rendre({ presentation: "Texte de présentation déjà enregistré." });
     fireEvent.click(screen.getByRole("button", { name: /Suivant/ }));
