@@ -17,9 +17,9 @@ describe("les groupes d'ouverture", () => {
     expect(VAGUES_PAGES.map((v) => `${v.nom}:${v.slugs.length}`)).toEqual([
       "vague-2:14",
       "vague-3:16",
-      "vague-4:14",
+      "vague-4:16",
       "vague-5:15",
-      "vague-6:12",
+      "vague-6:10",
       "vague-7:10",
       "vague-8:12",
     ]);
