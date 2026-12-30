@@ -51,10 +51,9 @@ import { modaliteVisio, numeroAcces } from "@/server/qualiopi/convocation-v2/dec
 import {
   assurerPiecesConvocation,
   marquerPiecesEnvoyees,
-  TYPES_PIECES_CONVOCATION,
+  piecesDeConvocationParCles,
   type PieceAJoindre,
 } from "@/server/qualiopi/convocation-v2/pieces";
-import { documentPdfKey } from "@/lib/r2-storage";
 import {
   creerQuestionnaire,
   emettreLienQuestionnaire,
@@ -472,20 +471,11 @@ export async function tracerConvocationApprouvee(input: {
       },
     });
     if (inscription === null || inscription.session.numero !== input.numeroSession) return;
-    const documents =
-      input.r2Keys.length === 0
-        ? []
-        : await prisma.documentGenere.findMany({
-            where: {
-              sessionId: inscription.sessionId,
-              type: { in: [...TYPES_PIECES_CONVOCATION] },
-              OR: [{ traineeId: null }, { traineeId: inscription.traineeId }],
-            },
-            select: { id: true, numero: true, type: true, createdAt: true },
-          });
-    const pieces = documents
-      .filter((d) => input.r2Keys.includes(documentPdfKey(d)))
-      .map((d) => ({ documentId: d.id, numero: d.numero }));
+    const pieces = await piecesDeConvocationParCles(
+      inscription.sessionId,
+      inscription.traineeId,
+      input.r2Keys,
+    );
     const { count } = await prisma.enrollment.updateMany({
       where: { id: enrollmentId, convocationEnvoyeeAt: null },
       data: { convocationEnvoyeeAt: instant },

@@ -222,3 +222,26 @@ export async function marquerPiecesEnvoyees(
     data: { envoyeAt: instant },
   });
 }
+
+/**
+ * Les pièces de convocation d'un stagiaire désignées par les CLÉS des fichiers partis : l'identité du fichier,
+ * jamais la date ni le rang dans la liste.
+ */
+export async function piecesDeConvocationParCles(
+  sessionId: string,
+  traineeId: string,
+  r2Keys: readonly string[],
+): Promise<readonly { readonly documentId: string; readonly numero: string }[]> {
+  if (r2Keys.length === 0) return [];
+  const documents = await prisma.documentGenere.findMany({
+    where: {
+      sessionId,
+      type: { in: [...TYPES_PIECES_CONVOCATION] },
+      OR: [{ traineeId: null }, { traineeId }],
+    },
+    select: { id: true, numero: true, type: true, createdAt: true },
+  });
+  return documents
+    .filter((d) => r2Keys.includes(documentPdfKey(d)))
+    .map((d) => ({ documentId: d.id, numero: d.numero }));
+}
