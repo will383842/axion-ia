@@ -193,6 +193,7 @@ export const TEMPLATES_EXCLUS: readonly GroupeExclu[] = [
       "demande-appel-decision-declaration",
       "demande-appel-client-essai",
       "apporteur-demande-avis",
+      "apporteur-accueil",
       "avis-demande-client",
       "opco-suivi-entreprise",
     ],

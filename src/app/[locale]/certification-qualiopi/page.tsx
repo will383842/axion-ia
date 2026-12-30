@@ -778,7 +778,7 @@ export default async function CertificationQualiopiPage({ params }: Props) {
         tone="sand"
         eyebrow={isFr ? "Partout en France" : "Across France"}
         title={isFr ? "Un organisme certifié," : "A certified provider,"}
-        titleEm={isFr ? "près de chez vous" : "near you"}
+        titleEm={isFr ? "près de votre entreprise" : "near you"}
         description={
           isFr
             ? "Nous formons vos équipes en présentiel dans toute la France. Trouvez votre ville :"

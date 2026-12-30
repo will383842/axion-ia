@@ -22,6 +22,7 @@ vi.mock("@/features/apporteurs-reseau/donnees", () => ({
 }));
 vi.mock("@/features/apporteurs-reseau/espace-commissions", () => ({
   lireEspaceCommissions: async () => h.vue,
+  contratAuDixDe: async () => false,
 }));
 vi.mock("@/features/apporteurs-reseau/releve-mensuel/espace", () => ({
   relevesDeLEspace: async () => [],

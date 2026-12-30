@@ -42,7 +42,7 @@ const REPONSE: Readonly<Record<Activite["slug"], string>> = {
     "Avec le Coaching IA, le dirigeant avance en tête-à-tête avec un expert, sur ses propres tâches.",
   audit: "Avec l’Audit IA, vous savez quelles tâches confier à l’IA et quel gain en attendre.",
   implementation:
-    "Avec la Mise en place de l’IA, les outils choisis fonctionnent chez vous, branchés à votre façon de travailler.",
+    "Avec la Mise en place de l’IA, les outils choisis fonctionnent dans votre entreprise, branchés à votre façon de travailler.",
   "sites-web-augmentes":
     "Avec les Sites web IA, votre site répond aux visiteurs et vous transmet des demandes plus claires.",
 };

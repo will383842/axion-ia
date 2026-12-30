@@ -15,9 +15,10 @@
 //
 // Server Action : `templates/actions/upload.action.ts`.
 
-import { useRef, useState } from "react";
-import { useFormStatus } from "react-dom";
+import { startTransition, useRef, useState, useTransition, type FormEvent } from "react";
 import { CloudUpload } from "lucide-react";
+
+import { useRefusSurChamp } from "@/components/admin/useRefusSurChamp";
 
 import {
   uploadImageAction,
@@ -55,19 +56,34 @@ interface ImageUploadDropzoneProps {
 
 export function ImageUploadDropzone({ labels }: ImageUploadDropzoneProps) {
   const fileRef = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [result, setResult] = useState<UploadActionResult | null>(null);
   const [selectedFolder, setSelectedFolder] = useState<string>("");
 
-  async function handleSubmit(formData: FormData) {
+  const [pending, demarrer] = useTransition();
+
+  // Envoi par `onSubmit`, pas par `<form action>` : React remet un formulaire à action à zéro
+  // dès la réponse, même un refus (saisie et fichier choisi perdus).
+  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const formData = new FormData(form);
     setResult(null);
-    const res = await uploadImageAction(formData);
-    setResult(res);
-    if (res.success && fileRef.current) {
-      fileRef.current.value = "";
-      setPreviewUrl(null);
-    }
+    demarrer(async () => {
+      const res = await uploadImageAction(formData);
+      startTransition(() => {
+        setResult(res);
+        if (res.success) {
+          form.reset();
+          setPreviewUrl(null);
+        }
+      });
+    });
   }
+
+  const erreurs = result?.success === false ? (result.fieldErrors ?? {}) : {};
+  useRefusSurChamp(formRef, result, Object.keys(erreurs).join(" "), "image-bank-{champ}-erreur");
 
   function onFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -78,7 +94,7 @@ export function ImageUploadDropzone({ labels }: ImageUploadDropzoneProps) {
   }
 
   return (
-    <form action={handleSubmit} className="flex flex-col gap-6">
+    <form ref={formRef} onSubmit={handleSubmit} method="post" className="flex flex-col gap-6">
       {/* Dropzone */}
       <label
         htmlFor="image-bank-file"
@@ -105,6 +121,11 @@ export function ImageUploadDropzone({ labels }: ImageUploadDropzoneProps) {
           onChange={onFileChange}
         />
       </label>
+      {erreurs.file ? (
+        <p id="image-bank-file-erreur" className="text-error text-sm">
+          {erreurs.file[0]}
+        </p>
+      ) : null}
 
       {/* Metadata fields */}
       <div className="grid gap-4 sm:grid-cols-2">
@@ -136,6 +157,11 @@ export function ImageUploadDropzone({ labels }: ImageUploadDropzoneProps) {
               </option>
             ))}
           </select>
+          {erreurs.source_folder && (
+            <p id="image-bank-source_folder-erreur" className="text-error mt-1 text-sm">
+              {erreurs.source_folder[0]}
+            </p>
+          )}
         </div>
 
         {/* Ville cible — obligatoire si dossier = Villes */}
@@ -143,6 +169,7 @@ export function ImageUploadDropzone({ labels }: ImageUploadDropzoneProps) {
           <Field
             name="target_city"
             label={labels.targetCityField}
+            erreur={erreurs.target_city?.[0]}
             required
             maxLength={80}
             placeholder="Ex: Lyon"
@@ -166,20 +193,47 @@ export function ImageUploadDropzone({ labels }: ImageUploadDropzoneProps) {
             <option value="cc-by-4.0">CC BY 4.0 (par défaut)</option>
             <option value="all-rights-reserved">Tous droits réservés</option>
           </select>
+          {erreurs.licenseType && (
+            <p id="image-bank-licenseType-erreur" className="text-error mt-1 text-sm">
+              {erreurs.licenseType[0]}
+            </p>
+          )}
         </div>
-        <Field name="photographerName" label="Crédit : auteur (facultatif)" maxLength={255} />
+        <Field
+          name="photographerName"
+          label="Crédit : auteur (facultatif)"
+          maxLength={255}
+          erreur={erreurs.photographerName?.[0]}
+        />
 
-        <Field name="title" label={labels.titleField} required maxLength={255} minLength={3} />
-        <Field name="alt" label={labels.altField} maxLength={125} minLength={30} />
+        <Field
+          name="title"
+          label={labels.titleField}
+          required
+          maxLength={255}
+          minLength={3}
+          erreur={erreurs.title?.[0]}
+        />
+        <Field
+          name="alt"
+          label={labels.altField}
+          required
+          maxLength={125}
+          minLength={30}
+          aide="30 à 125 caractères : décrivez ce que montre l'image."
+          erreur={erreurs.alt?.[0]}
+        />
         <Field
           name="caption"
           label={labels.captionField}
+          erreur={erreurs.caption?.[0]}
           maxLength={500}
           className="sm:col-span-2"
         />
         <Field
           name="description"
           label={labels.descriptionField}
+          erreur={erreurs.description?.[0]}
           maxLength={2000}
           textarea
           className="sm:col-span-2"
@@ -188,7 +242,7 @@ export function ImageUploadDropzone({ labels }: ImageUploadDropzoneProps) {
 
       {/* Submit + feedback */}
       <div className="flex items-center gap-4">
-        <SubmitButton submit={labels.submit} submitting={labels.submitting} />
+        <SubmitButton pending={pending} submit={labels.submit} submitting={labels.submitting} />
         {result?.success === true && (
           <p className="text-success text-sm" role="status">
             {labels.successMessage}
@@ -213,6 +267,8 @@ function Field({
   textarea,
   className,
   placeholder,
+  aide,
+  erreur,
 }: {
   name: string;
   label: string;
@@ -222,7 +278,12 @@ function Field({
   textarea?: boolean;
   className?: string;
   placeholder?: string;
+  aide?: string;
+  erreur?: string | undefined;
 }) {
+  const decrit = [aide && `image-bank-${name}-aide`, erreur && `image-bank-${name}-erreur`]
+    .filter(Boolean)
+    .join(" ");
   const sharedProps = {
     id: `image-bank-${name}`,
     name,
@@ -230,6 +291,8 @@ function Field({
     maxLength,
     minLength,
     placeholder,
+    "aria-invalid": erreur ? true : undefined,
+    "aria-describedby": decrit || undefined,
     className:
       "border-border-strong bg-paper text-fg focus:border-terracotta focus:ring-terracotta w-full rounded-lg border px-3 py-2 text-sm focus:ring-2 focus:ring-offset-2 focus:outline-none",
   };
@@ -245,12 +308,29 @@ function Field({
         )}
       </label>
       {textarea ? <textarea {...sharedProps} rows={4} /> : <input type="text" {...sharedProps} />}
+      {aide && (
+        <p id={`image-bank-${name}-aide`} className="text-fg-muted mt-1 text-xs">
+          {aide}
+        </p>
+      )}
+      {erreur && (
+        <p id={`image-bank-${name}-erreur`} className="text-error mt-1 text-sm">
+          {erreur}
+        </p>
+      )}
     </div>
   );
 }
 
-function SubmitButton({ submit, submitting }: { submit: string; submitting: string }) {
-  const { pending } = useFormStatus();
+function SubmitButton({
+  pending,
+  submit,
+  submitting,
+}: {
+  pending: boolean;
+  submit: string;
+  submitting: string;
+}) {
   return (
     <button
       type="submit"

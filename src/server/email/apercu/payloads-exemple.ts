@@ -162,6 +162,8 @@ export const PAYLOAD_EXEMPLE: Readonly<Record<string, unknown>> = {
     "Se présenter à l'accueil du bâtiment B, badge visiteur à retirer. Parking visiteurs au sous-sol -1.",
   consoleUrl: "https://exemple.invalid/lien-de-demonstration",
   contactName: "Camille Dupont",
+  // `apporteur-accueil` : la date de contresignature, déjà formatée.
+  dateContreSignature: "3 mars 2027",
   // `apporteur-attribution-confirmee` (variante « confirmée ») : champ facultatif, donné pour que
   // l'aperçu montre la ligne « Date de la validation ». Date fictive.
   dateValidation: "8 octobre 2026",
@@ -558,6 +560,7 @@ export const VARIANTES_EXEMPLE: Readonly<
   },
   "apporteur-issue-retenu": {
     signe: { dossierSigne: true },
+    "lien-deja-envoye": { lienDossierDejaEnvoye: true },
   },
   "apporteur-resiliation-notifiee": {
     "11.1-apporteur": { fondement: "11.1-apporteur" },

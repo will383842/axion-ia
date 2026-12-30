@@ -15,7 +15,7 @@ const lire = (p: string) => readFileSync(p, "utf8");
 const A_PROPOS = {
   titre: "Qui est Axion-IA.com ? L’équipe, la méthode, le fondateur",
   description:
-    "Axion-IA.com, entreprise française fondée par Williams Jullin. Une équipe vient dans vos locaux, chiffre vos gains et met l’IA au travail chez vous.",
+    "Axion-IA.com, entreprise française fondée par Williams Jullin. Une équipe vient dans vos locaux, chiffre vos gains et met l’IA au travail dans vos équipes.",
 };
 const APPORTEURS = {
   titre: "Devenir apporteur d’affaires IA · Axion-IA.com",
@@ -46,7 +46,7 @@ describe("titres et descriptions des quatre pages", () => {
     const page = lire("src/app/[locale]/a-propos/page.tsx");
     expect(page).toContain(`TITRE_FR = "${A_PROPOS.titre}"`);
     expect(page).toContain(
-      "`Axion-IA.com, entreprise française fondée par ${FOUNDER.fullName}. Une équipe vient dans vos locaux, chiffre vos gains et met l’IA au travail chez vous.`",
+      "`Axion-IA.com, entreprise française fondée par ${FOUNDER.fullName}. Une équipe vient dans vos locaux, chiffre vos gains et met l’IA au travail dans vos équipes.`",
     );
     expect(apropos2027.TITRE_META).toBe(A_PROPOS.titre);
     expect(apropos2027.DESCRIPTION_META).toBe(A_PROPOS.description);
