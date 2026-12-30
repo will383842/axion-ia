@@ -1034,6 +1034,21 @@ describe("content-publish-worker — article approuvé automatiquement, pas enco
       ).toEqual([]);
     });
 
+    it("écarté par une personne pendant la question : le mot-clé réservé est rendu", async () => {
+      process.env.CONTENT_PORTE_QUALITE = "true";
+      intentionMock.declarer.mockResolvedValue({ issue: "declaree", cle: "mot cle" });
+      intentionMock.liberer.mockReset();
+      questionMock.mockImplementation(async () => {
+        reviewFindMock.mockResolvedValue({ ...review("will"), status: "rejected" });
+        rqRetenueMock.mockResolvedValueOnce({ count: 0 });
+        return '{"reste": true}';
+      });
+      await publier({ memoire: undefined, motCle: "mot clé" });
+      delete process.env.CONTENT_PORTE_QUALITE;
+      expect(codes()).not.toContain("question_finale");
+      expect(intentionMock.liberer).toHaveBeenCalledWith("cg-1", "mot cle");
+    });
+
     it("retenu par la question : le mot-clé réservé juste avant est rendu", async () => {
       process.env.CONTENT_PORTE_QUALITE = "true";
       intentionMock.declarer.mockResolvedValue({ issue: "declaree", cle: "mot cle" });

@@ -2210,6 +2210,8 @@ async function executePublishPipeline(
             .slice(0, 2000),
         },
       });
+      // Rendu dans tous les cas : une publication rejouée le réserve de nouveau.
+      if (intentionReservee) await libererIntentionReelle(cgJob.id, intentionReservee);
       if (retenue.count === 0) {
         // Approuvée par une personne : sa mise en file a été ignorée (cette tâche est en cours),
         // on rejoue donc depuis la base, où la question n'est plus posée. Écartée : rien à défaire.
@@ -2218,7 +2220,6 @@ async function executePublishPipeline(
         }
         return;
       }
-      if (intentionReservee) await libererIntentionReelle(cgJob.id, intentionReservee);
       await logStepError(cgJob.id, "validation", `Publication refusée : ${motif}`, {
         question_finale: true,
       });
