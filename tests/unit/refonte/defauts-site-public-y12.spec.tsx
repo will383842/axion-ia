@@ -11,6 +11,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 const etat = vi.hoisted(() => ({
   cookies: new Map<string, string>(),
   raison: "refus" as string,
+  lieuRate: false,
   redirections: [] as string[],
 }));
 
@@ -56,7 +57,12 @@ vi.mock("@/server/calendly/page-origine-ecriture", () => ({
 vi.mock("@/server/calendly/demande-ecriture", () => ({ enregistrerDemande: async () => "eteint" }));
 vi.mock("@/server/calendly/reservation", async (orig) => ({
   ...(await orig<typeof import("@/server/calendly/reservation")>()),
-  reserverCreneau: async () => ({ ok: false, raison: etat.raison, detail: "x" }),
+  reserverCreneau: async () => ({
+    ok: false,
+    raison: etat.raison,
+    detail: "x",
+    eventUri: "https://api.calendly.com/scheduled_events/FAUX",
+  }),
 }));
 vi.mock("@/server/calendly/availability", () => ({
   resoudreEventTypePourReservation: async () => ({
@@ -74,6 +80,19 @@ vi.mock("@/server/calendly/formulaire-reservation", async (orig) => ({
   ...(await orig<typeof import("@/server/calendly/formulaire-reservation")>()),
   reservationDirecteActive: () => true,
   creneauExploitable: () => true,
+}));
+
+// Jetons factices : la valeur du paramètre désigne la personne, sans signature.
+const personne = async (j: unknown) =>
+  j === "lien-b"
+    ? { nom: "Dominique Autre", email: "dominique@exemple.fr", telephone: null }
+    : null;
+vi.mock("@/features/commercial-application/identite-reservation-vsl", async (orig) => ({
+  ...(await orig<typeof import("@/features/commercial-application/identite-reservation-vsl")>()),
+  identiteDuJetonVsl: (j: unknown) => personne(j),
+}));
+vi.mock("@/server/qualiopi/formateurs-independants/identite-reservation", () => ({
+  identiteDuJetonReservation: (j: unknown) => personne(j),
 }));
 
 import ReserverPage from "@/app/[locale]/appel/reserver/page";
@@ -215,5 +234,64 @@ describe("M4 : désabonnement sans lien valable", () => {
     expect(html).toContain("1 clic");
     expect(html).toContain("Confirmer le désabonnement");
     expect(html).not.toContain("introuvable");
+  });
+});
+
+describe("Y36 : finitions de la reprise de saisie", () => {
+  const pageDe = (debut: string, rdv: string, j?: string) =>
+    ReserverPage({
+      params: Promise.resolve({ locale: "fr" }),
+      searchParams: Promise.resolve({ debut, rdv, ...(j ? { j } : {}) }),
+    });
+  const refuserPrive = async (rdv: string) => {
+    etat.raison = "creneau_pris";
+    const fd = formulaire(A);
+    fd.set("rdv", rdv);
+    await soumettreLaReservation(fd).catch(() => undefined);
+  };
+  const champ = (c: HTMLElement, n: string) => c.querySelector<HTMLInputElement>(`[name="${n}"]`);
+
+  it("la case de consentement n'est jamais précochée sur un nouveau créneau", async () => {
+    await refuserPrive("apporteur");
+    const meme = render(await pageDe(A, "apporteur"));
+    expect(champ(meme.container, CHAMPS.consent)?.checked).toBe(true);
+    cleanup();
+    const autre = render(await pageDe(B, "apporteur"));
+    expect(champ(autre.container, CHAMPS.nom)?.value).toBe("Camille Essai");
+    expect(champ(autre.container, CHAMPS.consent)?.checked).toBe(false);
+  });
+
+  it.each(["apporteur", "formateur"])(
+    "un lien à jeton %s ne reçoit jamais la saisie d'un autre lien",
+    async (rdv) => {
+      await refuserPrive(rdv);
+      for (const debut of [A, B]) {
+        const { container } = render(await pageDe(debut, rdv, "lien-b"));
+        expect(champ(container, CHAMPS.nom)?.value).toBe("Dominique Autre");
+        expect(container.innerHTML).not.toContain("camille@exemple.fr");
+        cleanup();
+      }
+      // Jeton illisible : formulaire vide, jamais la saisie d'autrui.
+      const { container } = render(await pageDe(B, rdv, "faux"));
+      expect(champ(container, CHAMPS.nom)?.value).toBe("");
+    },
+  );
+
+  it("rendez-vous pris au mauvais format : la saisie est effacée", async () => {
+    await refuser("creneau_pris");
+    expect(etat.cookies.size).toBe(1);
+    await refuser("lieu_non_pris_en_compte");
+    expect(etat.redirections.at(-1)).toContain("/fr/appel/confirme?e=FAUX");
+    expect(etat.cookies.size).toBe(0);
+  });
+
+  it("aucun message ne promet une saisie conservée au-delà du cookie", async () => {
+    const { REPRISE_TTL_SECONDES } = await import("@/server/calendly/reprise-formulaire");
+    expect(REPRISE_TTL_SECONDES).toBe(300);
+    await refuser("creneau_pris");
+    const { container } = render(await page(A));
+    const texte = container.querySelector(".bandeau.e")?.textContent ?? "";
+    expect(texte).toContain(`dans les ${REPRISE_TTL_SECONDES / 60} minutes`);
+    expect(texte).not.toMatch(/conservé/);
   });
 });

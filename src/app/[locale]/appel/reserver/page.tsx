@@ -187,7 +187,11 @@ export default async function ReserverPage({ params, searchParams }: Props) {
     redirect(calendrier);
   }
 
-  const reprise = await lireLaRepriseDuCreneau(debutBrut, choix);
+  // Un lien à jeton (formateur, apporteur, tour) ne reçoit jamais la saisie laissée par un autre : son
+  // préremplissage l'emporte. Après un refus, l'adresse ne porte plus le jeton : la reprise revient.
+  const lienAJeton =
+    choix !== "projet" && choix !== "diagnostic" && sp[PARAM_JETON_VSL] !== undefined;
+  const reprise = lienAJeton ? null : await lireLaRepriseDuCreneau(debutBrut, choix);
   // Un refus à montrer. Dessin 2027 : le message n'est pas en haut de page, on l'amène à l'écran ; la clé
   // neuve rejoue le geste à CHAQUE refus (sans elle, le second refus ne bougeait plus rien).
   const enErreur = reprise && Object.keys(reprise.erreurs).length > 0;
@@ -201,7 +205,7 @@ export default async function ReserverPage({ params, searchParams }: Props) {
 
   // Échange apporteur venu de la page vidéo (`?j=<jeton>`, 2026-10-07) : le prénom
   // et l'e-mail de l'étape 1 (et le téléphone de l'étape 2) sont proposés d'office. Le même e-mail rattache la
-  // réservation à la fiche. Une reprise (saisie déjà faite) l'emporte toujours ;
+  // réservation à la fiche. Avec un jeton dans l'adresse, aucune reprise n'est lue (plus haut) ;
   // un jeton faux ou expiré ne change rien au formulaire.
   // Lot B (M25) : échange formateur ouvert depuis F1 ou F7, même règle (jeton signé,
   // candidature de formateur freelance seulement ; sinon formulaire vide).
@@ -256,7 +260,7 @@ export default async function ReserverPage({ params, searchParams }: Props) {
     );
   }
 
-  // Ce que le jeton vérifié propose d'office ; une reprise l'emporte toujours (les deux sont nuls dans ce cas).
+  // Ce que le jeton vérifié propose d'office (nul dès qu'une reprise est affichée).
   const valeursDuJeton: Record<string, string> | null = identiteTour
     ? {
         [CHAMPS.nom]: identiteTour.nom,

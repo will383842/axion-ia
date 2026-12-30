@@ -49,7 +49,7 @@ export const COOKIE_REPRISE = "__Host-axion-reserv";
 
 /**
  * Cinq minutes : le temps de retourner au calendrier et d'y choisir un autre créneau, comme le message de
- * refus le propose (« le reste de votre saisie est conservé »). Deux minutes à l'origine.
+ * refus le propose (« dans les 5 minutes »). Deux minutes à l'origine.
  *
  * ## ⚠️ POURQUOI SI COURT, ET POURQUOI CE N'EST PAS UN CHOIX DE CONFORT
  *
@@ -229,8 +229,8 @@ export async function effacerLaReprise(): Promise<void> {
  * Lit la reprise pour le créneau affiché.
  *
  * — même créneau : tout revient (erreurs et valeurs) ;
- * — autre créneau, même type de rendez-vous : les VALEURS seules. Une erreur d'un
- *   ancien créneau ne se colle pas sur le nouveau, mais le visiteur ne retape rien.
+ * — autre créneau, même type de rendez-vous : les VALEURS seules, sans la case de consentement. Une
+ *   erreur d'un ancien créneau ne se colle pas sur le nouveau.
  *
  * ⚠️ Cette fonction ne peut pas effacer le cookie : une page Next n'a le droit
  * que de lire. Voir `REPRISE_TTL_SECONDES`.
@@ -248,6 +248,8 @@ export async function lireLaRepriseDuCreneau(
   if (reprise.type !== famille(choix)) return null;
   const valeurs: Record<string, string> = { ...reprise.valeurs };
   delete valeurs["debut"];
+  // L'accord ne se reporte jamais : sur un nouveau créneau, la case se coche à la main.
+  delete valeurs["consent"];
   return { debut, erreurs: {}, valeurs, abandonnes: [], type: reprise.type };
 }
 

@@ -200,7 +200,7 @@ export async function soumettreLaReservation(fd: FormData): Promise<void> {
       debutBrut,
       {
         [CHAMPS.debut]:
-          "Trop de tentatives depuis cette connexion. Réessayez dans quelques minutes, votre saisie est conservée.",
+          "Trop de tentatives depuis cette connexion. Réessayez dans quelques minutes sans quitter cette page : votre saisie y reste affichée.",
       },
       saisieBrute(fd),
       choix,
@@ -437,7 +437,7 @@ export async function soumettreLaReservation(fd: FormData): Promise<void> {
         debutBrut,
         {
           [CHAMPS.debut]:
-            "Ce créneau vient d'être réservé par quelqu'un d'autre. Choisissez-en un autre, le reste de votre saisie est conservé.",
+            "Ce créneau vient d'être réservé par quelqu'un d'autre. Choisissez-en un autre dans les 5 minutes et vos coordonnées seront déjà remplies.",
         },
         validation.valeurs,
         choix,
@@ -468,6 +468,8 @@ export async function soumettreLaReservation(fd: FormData): Promise<void> {
           `Le rendez-vous existe. Le visiteur attend le format qu'il a choisi. ` +
           `Trancher : corriger le lieu chez Calendly, ou annuler et rappeler.`,
       );
+      // Le rendez-vous est pris : la saisie ne doit pas reparaître sur un autre créneau.
+      await effacerLaReprise();
       redirect(
         `/${locale}/appel/confirme?e=${encodeURIComponent(r.eventUri.split("/").pop() ?? "")}&v=1`,
       );
