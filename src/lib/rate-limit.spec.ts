@@ -29,7 +29,12 @@ vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 
 import { redis } from "./redis";
 import * as Sentry from "@sentry/nextjs";
-import { checkRateLimit, consulterRateLimit, enregistrerTentative } from "./rate-limit";
+import {
+  checkRateLimit,
+  consulterRateLimit,
+  enregistrerTentative,
+  reserverTentative,
+} from "./rate-limit";
 
 const mockRedis = redis as unknown as {
   pipeline: ReturnType<typeof vi.fn>;
@@ -78,6 +83,62 @@ describe("comptage nominal", () => {
     const r = await checkRateLimit("test:ko", { limit: 5, windowSec: 60 });
     expect(r.allowed).toBe(false);
     expect(r.panne).toBe(false);
+  });
+});
+
+describe("réserver une place, puis la rendre", () => {
+  const QUOTA = { limit: 3, windowSec: 60 };
+
+  /** Un vrai ensemble en mémoire : l'ordre des commandes compte. */
+  function ensembleEnMemoire() {
+    const places = new Set<string>();
+    mockRedis.pipeline.mockImplementation(() => {
+      let compte = 0;
+      return {
+        zremrangebyscore: vi.fn(),
+        zadd: (_cle: string, _score: number, membre: string) => places.add(membre),
+        zcard: () => (compte = places.size),
+        pexpire: vi.fn(),
+        exec: async () => [
+          [null, 0],
+          [null, 1],
+          [null, compte],
+          [null, 1],
+        ],
+      };
+    });
+    mockRedis.zrem.mockImplementation(async (_cle: string, membre: string) =>
+      places.delete(membre) ? 1 : 0,
+    );
+    return places;
+  }
+
+  it("🔴 dix demandes simultanées ne prennent que les places du quota", async () => {
+    const places = ensembleEnMemoire();
+    const verdicts = await Promise.all(
+      Array.from({ length: 10 }, () => reserverTentative("test:reserve", QUOTA)),
+    );
+    expect(verdicts.filter((v) => v.allowed)).toHaveLength(3);
+    expect(places.size).toBe(3);
+  });
+
+  it("rend SA place, et une place refusée ne retire rien d'autre", async () => {
+    const places = ensembleEnMemoire();
+    const prises = [];
+    for (let i = 0; i < 4; i++) prises.push(await reserverTentative("test:reserve", QUOTA));
+    await prises[3]!.rendre();
+    expect(places.size).toBe(3);
+    await prises[0]!.rendre();
+    expect(places.size).toBe(2);
+    expect((await reserverTentative("test:reserve", QUOTA)).allowed).toBe(true);
+  });
+
+  it("rendre pendant une panne se signale, sans jeter", async () => {
+    redisRepond(1);
+    const place = await reserverTentative("test:reserve", QUOTA);
+    mockRedis.zrem.mockRejectedValue(new Error("ECONNREFUSED"));
+    await expect(place.rendre()).resolves.toBeUndefined();
+    expect(Sentry.captureException).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -319,7 +380,7 @@ describe("🔴 garde de FAMILLE — tout appel sensible déclare sa conduite", (
    * Les fonctions qui rendent un VERDICT, et qui doivent donc dire quoi faire
    * sur panne. `enregistrerTentative` n'en rend pas : elle en est exclue.
    */
-  const FONCTIONS_A_VERDICT = ["checkRateLimit(", "consulterRateLimit("];
+  const FONCTIONS_A_VERDICT = ["checkRateLimit(", "consulterRateLimit(", "reserverTentative("];
 
   /**
    * ⚠️ Deux pièges, tous deux rencontrés en écrivant cette garde :

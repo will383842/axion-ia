@@ -3298,6 +3298,11 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
       "dates et empreinte d'un jeton, aucune donnée nominative ; aucune session ne peut encore être " +
       "ouverte ; la révocation à l'effacement est livrée avec l'invitation (lot L4).",
   },
+  {
+    modele: "ApporteurVerification",
+    motif:
+      "table créée par migration seule, sans écrivain ; son effacement (numéros vidés, ligne datée et gardée) arrive avec le code qui l'écrit.",
+  },
 ];
 
 // ═════════════════════════════════════════════════════════════════════════════

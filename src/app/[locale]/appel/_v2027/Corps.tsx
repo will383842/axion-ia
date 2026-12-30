@@ -36,6 +36,7 @@ import {
   type Porte,
 } from "./contenu-2027";
 import { jsonLdAppel2027 } from "./jsonld-2027";
+import { RappelDirect, RappelReplie, type ActionRappel } from "./Rappel";
 
 export const FEUILLE_APPEL = "appel";
 
@@ -48,6 +49,8 @@ export interface PropsCorpsAppel2027 {
   /** `?depuis=…` éventuel, recopié dans les liens des deux portes. */
   readonly suiteDesPortes: string;
   readonly locale: string;
+  /** Action du formulaire « On vous rappelle » ; absente = interrupteur éteint, page inchangée. */
+  readonly actionRappel?: ActionRappel | undefined;
 }
 
 export function CorpsAppel2027({
@@ -56,6 +59,7 @@ export function CorpsAppel2027({
   parametresCreneau,
   suiteDesPortes,
   locale,
+  actionRappel,
 }: PropsCorpsAppel2027): ReactNode {
   const p = PORTES[porte];
   const fil = [
@@ -93,7 +97,14 @@ export function CorpsAppel2027({
             jours={jours}
             parametres={parametresCreneau}
             locale={locale}
-          />
+            sansCreneau={
+              actionRappel ? <RappelDirect action={actionRappel} locale={locale} /> : undefined
+            }
+          >
+            {actionRappel && jours && jours.length > 0 ? (
+              <RappelReplie action={actionRappel} locale={locale} />
+            ) : null}
+          </CarteCreneaux>
           <aside className="cote" aria-label="Ce qu’il faut savoir">
             <div>
               <h2 className="how-t" id="t-passe">

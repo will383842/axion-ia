@@ -241,6 +241,8 @@ export const env = createEnv({
     APPORTEUR_CHALLENGES_NATURE_ENABLED: z.string().optional(),
     // RESERVATION_DIRECTE_ACTIVE : site.
     RESERVATION_DIRECTE_ACTIVE: z.string().optional(),
+    // APPEL_RAPPEL_ACTIF : site. Formulaire « On vous rappelle » de la page de rendez-vous.
+    APPEL_RAPPEL_ACTIF: z.string().optional(),
     // Boîte d'Axion IA qui reçoit les essais de la console (jamais le prospect). Lue par le WORKER.
     // Texte libre (une faute de frappe ne doit jamais empêcher le démarrage) : `adresseEssai()`
     // la vérifie et l'essai échoue, visible au journal, si elle est invalide.
@@ -1069,6 +1071,7 @@ export const env = createEnv({
     APPORTEUR_CHALLENGES_COOPTATION_ENABLED: process.env.APPORTEUR_CHALLENGES_COOPTATION_ENABLED,
     APPORTEUR_CHALLENGES_NATURE_ENABLED: process.env.APPORTEUR_CHALLENGES_NATURE_ENABLED,
     RESERVATION_DIRECTE_ACTIVE: process.env.RESERVATION_DIRECTE_ACTIVE,
+    APPEL_RAPPEL_ACTIF: process.env.APPEL_RAPPEL_ACTIF,
     QUESTIONNAIRE_PREAUDIT_ADRESSE_ESSAI: process.env.QUESTIONNAIRE_PREAUDIT_ADRESSE_ESSAI,
     APPORTEUR_EMAILS_ESSAI_ADRESSE: process.env.APPORTEUR_EMAILS_ESSAI_ADRESSE,
     IDCC_OPCO_IMPORT_ENABLED: process.env.IDCC_OPCO_IMPORT_ENABLED,
