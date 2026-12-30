@@ -3,16 +3,54 @@
 > Chantier #2464, point 27. Script : `scripts/securite/rotation-cle-pii.ts`. Registre : `src/lib/pii-colonnes-chiffrees.ts`.
 > Dépôt public : aucune clé, aucune valeur dans ce fichier. Les clés vivent dans Coolify et dans le coffre du fondateur.
 
-## ⛔ À lire en premier : l'ancienne clé ne peut PAS être retirée tant que tout le dépôt n'est pas couvert
+## ⛔ À lire en premier : l'ancienne clé ne peut PAS être retirée tant que tout n'est pas réécrit
 
-`PII_ENCRYPTION_KEY` chiffre **toute** l'application (des dizaines de fichiers), pas seulement les apporteurs.
-Le registre ne couvre aujourd'hui que **les tables d'apporteurs** (`apporteurs_reseau`, `presentations_entreprise`,
-`apporteur_messages_recus`, `pieces_apporteur_contenus`, `apporteur_changements_iban`, `apporteur_changements_iban_rib`,
-`apporteur_iban_historique`). Le reste du dépôt entre dans le même registre dans un lot à part.
+`PII_ENCRYPTION_KEY` chiffre **toute** l'application, pas seulement les apporteurs.
 
-Conséquence : le script peut afficher « 0 à traiter » alors que d'autres tables sont encore chiffrées avec l'ancienne
-clé. **Retirer l'ancienne clé avant que le registre soit global rend ces données illisibles pour toujours.**
-La phase D est interdite tant que le registre n'est pas déclaré global.
+**État du registre (relevé du 29/12) : 102 colonnes dans 55 tables**, contre 36 colonnes et 18 tables avant.
+Il reste **deux obstacles**, et tant qu'ils existent **la phase D est INTERDITE** (retirer l'ancienne clé rendrait ces
+données illisibles pour toujours).
+
+**1. Dix colonnes au registre mais NON RÉÉCRITES** (un déclencheur en base refuse la modification, sans dérogation pour
+la rotation) : `faits` (6 colonnes de texte), `enregistrement_consentements` (`texte_annonce`, `texte_reponse`),
+`audit_terrain_evenements.donnees_chiffrees`, `audit_terrain_rapports.contenu_chiffre`. Il faudra une migration (fiche 3).
+Ne jamais détourner `axion.effacement_rgpd` pour les réécrire.
+
+**2. Neuf cas spéciaux déclarés, non traités** (`CAS_SPECIAUX`, affichés « NON COUVERT » par le script) :
+
+| Genre                          | Où                                                                               |
+| ------------------------------ | -------------------------------------------------------------------------------- |
+| JSON (comptés par le script)   | `rapportAvantAudit.propositionsFiche`, `setting.value`, `questionnaire.reponses` |
+| JSON (ni comptés ni contrôlés) | `submission.details`, `activityLog.changes`, `teamMemberEvent.details`           |
+| Clé double                     | `transcriptionSegment.texte`                                                     |
+| Fichiers R2                    | morceaux de son des visios ; factures reçues des apporteurs                      |
+
+Restent aussi, sans bloquer la phase D parce qu'ils expirent d'eux-mêmes : les codes à usage unique dans la file d'envoi
+(Redis) et deux cookies du carnet apporteur.
+
+**Deux garde-fous** : `scripts/securite/__tests__/garde-colonnes-chiffrees.spec.ts` rougit si le code chiffre une colonne
+absente du registre et des cas spéciaux. Elle lit le code : une recopie d'un chiffré vers une colonne au nom anodin,
+ou vers un JSON, lui échappe. L'inventaire sur la vraie base reste donc obligatoire ; il ne vérifie pas le chemin à
+l'intérieur d'un JSON déjà déclaré.
+
+**Pas encore jouable en production** : `Dockerfile.worker` ne copie pas `scripts/` (fiche 5).
+
+### Inventaire (lecture seule) : à lancer avant la phase C et avant la phase D
+
+`pnpm tsx scripts/securite/inventaire-colonnes-chiffrees.ts` (avec `DATABASE_URL`, sans clé). Il compte, par
+`table.colonne`, les valeurs qui commencent par `enc:v1:` ou `enc:v2:`, celles qui les contiennent, et les binaires
+`AXB1`. Il n'affiche que des noms et des comptes. Il sort en **code 1** si une colonne porte du chiffré sans figurer
+au registre, ou si une entrée du registre ne correspond à aucun champ du schéma. Dans ce cas : ajouter la colonne au
+registre (après avoir vérifié son AAD dans le code qui écrit), jamais l'ignorer.
+
+### Mode contrôle : prouver que la rotation ne change aucun clair
+
+`pnpm tsx scripts/securite/rotation-cle-pii.ts --controle` (incompatible avec `--appliquer`, n'écrit rien). Pour
+chaque colonne : nombre de valeurs lisibles et empreinte SHA-256 de tous les clairs, triés par identifiant, calculée en
+mémoire ; plus une « EMPREINTE GLOBALE ». Rien de clair n'est affiché. Les valeurs illisibles sont comptées, jamais
+hachées. **Lancer le contrôle juste avant la phase C et juste après : les empreintes doivent être identiques**, même
+si tous les chiffrés ont changé. `PII_CONTROLE_SEL` (facultatif, valeur secrète jetable) transforme l'empreinte en
+HMAC pour qu'elle ne permette pas de tester des clairs devinés ; la poser identique avant et après, ne pas la conserver.
 
 ## Blocage 2 LEVÉ (PR-1) : les quatre empreintes HMAC lisent `PII_EMPREINTE_SECRET`
 
@@ -66,12 +104,19 @@ Depuis un clone du dépôt, avec `DATABASE_URL` de production, `PII_ENCRYPTION_K
    `20261128201000_apporteurs_rotation_rib` doit être en ligne (sortie du garde des RIB joints).
    Le script remet `majAt` (`@updatedAt`) tel quel sur `apporteur_reseau` et `presentation_entreprise` : la rotation
    n'est pas une activité de la personne et ne doit pas remettre à zéro le compteur d'inactivité de la purge RGPD.
-5. Rejouer l'essai : il doit afficher **0 `lecture` et 0 `illisibles`** pour chaque table du registre.
+   Quand une table a un champ `@updatedAt` ou équivalent (`majAt` du registre), il est remis tel quel. Si une ligne
+   a été mise à jour en SQL brut (`now()`), la comparaison à la milliseconde peut produire un « conflit » : sans
+   danger (rien n'est écrasé, la ligne est listée par identifiant) ; relancer.
+5. Rejouer l'essai : il doit afficher **0 `lecture` et 0 `illisibles`** pour chaque table du registre réécrivable.
+6. Relancer `--controle` : empreintes identiques à celles d'avant.
 
-## Phase D — Retirer l'ancienne clé (SEULEMENT si tout le registre global est à 0)
+## Phase D — Retirer l'ancienne clé (INTERDITE tant qu'il reste une colonne non réécrite ou un cas spécial)
 
-Conditions, toutes : le registre couvre **tout le dépôt** (voir l'avertissement en tête) ; l'essai affiche 0 `lecture`
-et 0 `illisibles` sur **toutes** les tables ; plus aucune ligne n'a été écrite avec l'ancienne clé depuis la phase B.
+Conditions, toutes : l'inventaire sort sans erreur ; les colonnes bloquées par un déclencheur, les JSON et la table à
+clé double sont réécrits (fiche 3) ; les fichiers R2 sont réécrits ou prouvés purgés (fiche 4) ; l'essai affiche
+0 `lecture` et 0 `illisibles` partout, sans aucune ligne « NON RÉÉCRITE », « NON COUVERT » ni « IGNORÉE » ; les
+empreintes de `--controle` sont identiques à celles d'avant ; plus aucune ligne n'a été écrite avec l'ancienne clé
+depuis la phase B.
 
 1. Retirer l'ancienne clé de `PII_ENCRYPTION_KEYS_LECTURE` sur app et worker, redémarrer.
 2. Garder l'ancienne clé **hors ligne** (coffre) un an : une sauvegarde antérieure à la phase B n'est lisible qu'avec elle.
