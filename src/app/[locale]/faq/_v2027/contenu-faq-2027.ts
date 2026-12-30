@@ -3845,12 +3845,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       "Sprints courts, démos régulières, validation métier à chaque étape",
       "Code et documentation livrés, équipes formées, prix sur devis après un échange",
     ],
-    chiffres: [
-      {
-        valeur: "3-5",
-        legende: "opérationnels en phase de test",
-      },
-    ],
+    chiffres: [],
     etapes: [
       {
         titre: "Cadrage et conception",
@@ -3860,7 +3855,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Recette et mise en production",
         detail:
-          "Tests utilisateurs par trois à cinq opérationnels, corrections, puis passage en production dans vos outils. Le code et la documentation vous sont remis.",
+          "Tests utilisateurs par ceux qui s’en serviront, corrections, puis passage en production dans vos outils. Le code et la documentation vous sont remis.",
       },
       {
         titre: "Évolution",
@@ -4410,14 +4405,10 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     points: [
       "Ouvert à tous les postes d’encadrement, sur devis, après un échange",
       "On part des tâches réelles : reporting, comptes-rendus, mails, notes internes",
-      "3 à 5 méthodes pratiquées, utilisables dès le lendemain",
+      "Des méthodes pratiquées, utilisables dès le lendemain",
       "Plusieurs managers concernés : la journée collective est souvent plus adaptée",
     ],
     chiffres: [
-      {
-        valeur: "3-5",
-        legende: "méthodes maîtrisées",
-      },
       {
         valeur: "2-15",
         legende: "participants en collectif",
@@ -4458,7 +4449,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       "Une journée de 7 à 8 h, une seule personne, jamais un groupe",
       "Sur votre poste réel, vos comptes et vos vrais documents",
       "ChatGPT, Claude et Gemini, extensions, transcripteurs, puis vos propres assistants",
-      "3 à 5 méthodes maîtrisées et un cahier de consignes qui reste le vôtre",
+      "Des méthodes maîtrisées et un cahier de consignes qui reste le vôtre",
     ],
     chiffres: [
       {
@@ -4468,10 +4459,6 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         valeur: "1",
         legende: "seule personne accompagnée",
-      },
-      {
-        valeur: "3-5",
-        legende: "méthodes maîtrisées",
       },
     ],
     etapes: [

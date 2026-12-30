@@ -151,7 +151,7 @@ export const STRUCTURE_ARTICLES: Readonly<Record<string, StructureArticleAide>> 
             teinte: "mocha",
             icone: "people",
             titre: "Les tests",
-            detail: "Par 3 à 5 personnes qui l’utiliseront au quotidien.",
+            detail: "Par les personnes qui l’utiliseront au quotidien.",
           },
           {
             teinte: "brique",

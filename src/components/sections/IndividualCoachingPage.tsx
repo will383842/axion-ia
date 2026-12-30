@@ -92,11 +92,11 @@ const COACHING_CONFIGS: Record<IndividualCoachingSlug, CoachingConfig> = {
     titleEmFr: "1 jour pour démarrer",
     titleEmEn: "1 day to get started",
     promiseFr:
-      "Vous arrivez à votre poste de travail le matin. Le soir, vous maîtrisez les bons outils IA, vous avez appris 3 à 5 méthodes opérationnelles à appliquer immédiatement, et vous savez exactement où l'IA vous fera gagner du temps. Concret, dès le lendemain.",
+      "Vous arrivez à votre poste de travail le matin. Le soir, vous maîtrisez les bons outils IA, vous avez appris des méthodes opérationnelles à appliquer immédiatement, et vous savez exactement où l'IA vous fera gagner du temps. Concret, dès le lendemain.",
     promiseEn:
-      "You arrive at your workstation in the morning. By evening, you master the right AI tools, you've learnt 3 to 5 operational methods to apply immediately, and you know exactly where AI will save you time. Concrete results from day one.",
-    chipsFr: ["3 à 5 méthodes maîtrisées", "Outils IA pris en main", "Plan d'action chiffré"],
-    chipsEn: ["3-5 methods mastered", "AI tools mastered", "Quantified action plan"],
+      "You arrive at your workstation in the morning. By evening, you master the right AI tools, you've learnt operational methods to apply immediately, and you know exactly where AI will save you time. Concrete results from day one.",
+    chipsFr: ["Méthodes maîtrisées", "Outils IA pris en main", "Plan d'action chiffré"],
+    chipsEn: ["Methods mastered", "AI tools mastered", "Quantified action plan"],
     benefits: [
       {
         icon: Compass,
@@ -120,8 +120,8 @@ const COACHING_CONFIGS: Record<IndividualCoachingSlug, CoachingConfig> = {
       },
       {
         icon: TrendingUp,
-        titleFr: "3 à 5 méthodes opérationnelles maîtrisées",
-        titleEn: "3 to 5 operational methods mastered",
+        titleFr: "Des méthodes opérationnelles maîtrisées",
+        titleEn: "Operational methods mastered",
         bodyFr:
           "Pendant la journée, on pratique — pas seulement on parle. Templates de prompts pour vos cas récurrents, méthodes de travail avec l'IA, workflows simples sur vos outils existants. Vous repartez avec les techniques maîtrisées et un cahier de prompts personnel.",
         bodyEn:

@@ -21,7 +21,7 @@ export const CORRECTIONS_AIDE: Readonly<Record<string, CorrectionAide>> = {
     body: "L'audit IA Axion-IA.com couvre : (1) cartographie de vos process actuels via interviews ; (2) identification des opportunités IA scorées ROI/complexité ; (3) chiffrage individuel de chaque opportunité (effort + coût + délai) ; (4) plan d'implémentation priorisé ; (5) recommandations gouvernance données + sourcing modèles. Livrable : un document PDF et un atelier de restitution.",
   },
   "phases-implementation": {
-    body: "Un projet d'implémentation IA Axion-IA.com suit 4 phases : (1) cadrage technique : choix du modèle, architecture, données ; (2) prototype : version fonctionnelle sur jeu de données réel ; (3) tests utilisateurs : validation par 3-5 opérationnels ; (4) déploiement production : mise en service progressive. La durée va de quelques jours pour un projet simple à plusieurs mois pour une intégration complexe ; elle est précisée au devis.",
+    body: "Un projet d'implémentation IA Axion-IA.com suit 4 phases : (1) cadrage technique : choix du modèle, architecture, données ; (2) prototype : version fonctionnelle sur jeu de données réel ; (3) tests utilisateurs : validation par ceux qui s’en serviront ; (4) déploiement production : mise en service progressive. La durée va de quelques jours pour un projet simple à plusieurs mois pour une intégration complexe ; elle est précisée au devis.",
   },
   "facturation-tva": {
     excerpt: "Virement bancaire, TVA française 20 %, devis écrit.",
