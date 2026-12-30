@@ -382,12 +382,12 @@ export const CAS_SPECIAUX: readonly CasSpecial[] = [
   {
     genre: "r2",
     nom: "R2 : morceaux de son des visios",
-    raison: "server/visio/morceaux.ts, hors base (fiche 4)",
+    raison: "hors base : contrôlé par scripts/securite/rotation-cle-r2.ts",
   },
   {
     genre: "r2",
     nom: "R2 : factures reçues des apporteurs (`apporteurFactureRecue.cleR2`)",
-    raison: "features/apporteurs-reseau/facture-recue.ts, hors base (fiche 4)",
+    raison: "hors base : contrôlé par scripts/securite/rotation-cle-r2.ts",
   },
 ];
 
