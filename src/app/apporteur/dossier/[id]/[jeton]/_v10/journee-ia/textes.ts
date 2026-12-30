@@ -4,6 +4,7 @@
  * Le déroulé vient de la source commune du site, jamais recopié.
  */
 import { DEROULE_JOURNEE_IA } from "@/content/journee-ia-commun";
+import { SOUS_MON_STATUT } from "@/features/apporteurs-reseau/textes-communs/statut";
 
 export const TEXTES_JOURNEE_IA = {
   menu: "La Journée IA",
@@ -70,7 +71,7 @@ export const TEXTES_JOURNEE_IA = {
     maPage: (lien: string) => `Ma page web : ${lien}`,
     pagePublique: (lien: string) => `La page de la Journée IA : ${lien}`,
     texte: (prenom: string, ligneLien: string) =>
-      `Bonjour,\n\nJe travaille avec Axion-IA.com, sous mon propre statut professionnel. Axion-IA.com propose la Journée IA : une journée dans vos locaux, à partir des tâches de vos équipes.\n\n${ligneLien}\n\nBien à vous,\n${prenom}`,
+      `Bonjour,\n\nJe travaille avec Axion-IA.com, ${SOUS_MON_STATUT}. Axion-IA.com propose la Journée IA : une journée dans vos locaux, à partir des tâches de vos équipes.\n\n${ligneLien}\n\nBien à vous,\n${prenom}`,
   },
   supports: {
     titre: "À montrer",

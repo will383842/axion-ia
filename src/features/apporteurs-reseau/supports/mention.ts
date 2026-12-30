@@ -4,16 +4,9 @@
  * d'affaires » ni « indépendant » sur une fiche client (charte § 2). L'accord vient de `accordDe` (fiche de
  * la personne) ou du choix de l'onglet, jamais du prénom.
  */
-const MARQUE = "Axion-IA.com";
+import { PHRASE_STATUT, mentionApporteur } from "../textes-communs/statut";
 
-export function mentionApporteur(accord: "f" | "m"): string {
-  return `${accord === "f" ? "Collaboratrice" : "Collaborateur"} ${MARQUE}`;
-}
+export { PHRASE_STATUT, mentionApporteur };
 
-/**
- * Le statut, dit une fois par fiche, discrètement en pied (charte B20), puis qui fait quoi. Écrit avec
- * l'apostrophe typographique, comme la charte.
- */
-export const PHRASE_STATUT =
-  "Les collaborateurs d’Axion-IA.com exercent sous leur propre statut professionnel.";
+/** Qui fait quoi, dit une fois par fiche, après le statut. */
 export const PHRASE_MISSION = "Axion-IA.com établit le devis et réalise la mission.";
