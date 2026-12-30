@@ -16,22 +16,30 @@ la rotation) : `faits` (6 colonnes de texte), `enregistrement_consentements` (`t
 `audit_terrain_evenements.donnees_chiffrees`, `audit_terrain_rapports.contenu_chiffre`. Il faudra une migration (fiche 3).
 Ne jamais détourner `axion.effacement_rgpd` pour les réécrire.
 
-**2. Neuf cas spéciaux déclarés, non traités** (`CAS_SPECIAUX`, affichés « NON COUVERT » par le script) :
+**2. Trois cas spéciaux déclarés, non traités** (`CAS_SPECIAUX`, affichés « NON COUVERT » par le script) :
 
-| Genre                          | Où                                                                               |
-| ------------------------------ | -------------------------------------------------------------------------------- |
-| JSON (comptés par le script)   | `rapportAvantAudit.propositionsFiche`, `setting.value`, `questionnaire.reponses` |
-| JSON (ni comptés ni contrôlés) | `submission.details`, `activityLog.changes`, `teamMemberEvent.details`           |
-| Clé double                     | `transcriptionSegment.texte`                                                     |
-| Fichiers R2                    | morceaux de son des visios ; factures reçues des apporteurs                      |
+| Genre       | Où                                                          |
+| ----------- | ----------------------------------------------------------- |
+| Clé double  | `transcriptionSegment.texte`                                |
+| Fichiers R2 | morceaux de son des visios ; factures reçues des apporteurs |
+
+**Les chiffrés rangés dans un JSON sont réécrits** (`COLONNES_JSON`, `scripts/securite/rotation-cle-json.ts`, lancé par
+le même script) : `setting.value`, `questionnaire.reponses`, `rapportAvantAudit.propositionsFiche`,
+`submission.details`, `activityLog.changes`, `teamMemberEvent.details`. Le document entier est parcouru ; seule la
+chaîne chiffrée est écrite, et seulement si la valeur lue est encore là. Compteurs propres au JSON :
+
+- `horsChemin` : chiffré trouvé ailleurs qu'aux chemins déclarés (réécrit quand même ; ajouter le chemin au registre) ;
+- `suspectes` : texte qui contient `enc:v1:` ou `enc:v2:` sans en avoir la forme (peut être tapé dans un formulaire) ;
+  jamais touché, à instruire ;
+- `nonTraitables` : chiffré à la racine du JSON ou chiffré imbriqué ; le script ne sait pas l'écrire.
 
 Restent aussi, sans bloquer la phase D parce qu'ils expirent d'eux-mêmes : les codes à usage unique dans la file d'envoi
 (Redis) et deux cookies du carnet apporteur.
 
 **Deux garde-fous** : `scripts/securite/__tests__/garde-colonnes-chiffrees.spec.ts` rougit si le code chiffre une colonne
-absente du registre et des cas spéciaux. Elle lit le code : une recopie d'un chiffré vers une colonne au nom anodin,
+absente du registre, des colonnes JSON et des cas spéciaux. Elle lit le code : une recopie d'un chiffré vers une colonne au nom anodin,
 ou vers un JSON, lui échappe. L'inventaire sur la vraie base reste donc obligatoire ; il ne vérifie pas le chemin à
-l'intérieur d'un JSON déjà déclaré.
+l'intérieur d'un JSON déjà déclaré (la rotation, elle, parcourt tout le document).
 
 **Pas encore jouable en production** : `Dockerfile.worker` ne copie pas `scripts/` (fiche 5).
 
@@ -91,7 +99,16 @@ et chaque calcul d'empreinte lève `EmpreinteSecretManquantError`, au lieu de re
 ## Phase C — Réécrire l'existant
 
 Depuis un clone du dépôt, avec `DATABASE_URL` de production, `PII_ENCRYPTION_KEY` = nouvelle et
-`PII_ENCRYPTION_KEYS_LECTURE` = ancienne :
+`PII_ENCRYPTION_KEYS_LECTURE` = ancienne.
+
+**Garde de `--appliquer`** : le script fait d'abord un essai complet (même avec `--table`) et refuse d'écrire (code 2)
+si l'ancienne clé n'est pas en lecture, ou si **aucune** valeur n'est déjà sous la clé courante (rien ne prouve alors
+que le site écrit avec elle). Après la phase B, attendre une écriture du site (un formulaire suffit) si besoin.
+
+**Ordre** : d'abord `--appliquer --table setting` (canari : `temoin_cle_ok_le` de `battements_circuit` doit avancer
+ensuite côté worker), puis les colonnes ordinaires et à déclencheur, puis les JSON (le journal d'activité recopie des
+chiffrés de colonnes : les colonnes d'abord). **Le lendemain, un second passage complet** : un JSON relu puis réécrit
+en entier par l'application peut remettre un ancien chiffré. Sans `--table`, un passage traite les colonnes puis les JSON.
 
 1. Essai (par défaut, n'écrit rien) : `pnpm tsx scripts/securite/rotation-cle-pii.ts`
 2. Lire le rapport : `lecture` = lignes à réécrire ; `illisibles` = chiffrées par une clé inconnue (listées par
@@ -107,13 +124,16 @@ Depuis un clone du dépôt, avec `DATABASE_URL` de production, `PII_ENCRYPTION_K
    Quand une table a un champ `@updatedAt` ou équivalent (`majAt` du registre), il est remis tel quel. Si une ligne
    a été mise à jour en SQL brut (`now()`), la comparaison à la milliseconde peut produire un « conflit » : sans
    danger (rien n'est écrasé, la ligne est listée par identifiant) ; relancer.
-5. Rejouer l'essai : il doit afficher **0 `lecture` et 0 `illisibles`** pour chaque table du registre réécrivable.
+5. Rejouer l'essai : il doit afficher **0 `lecture` et 0 `illisibles`** pour chaque table du registre réécrivable et
+   pour chaque colonne JSON, avec 0 `suspectes`, 0 `conflits`, 0 `nonTraitables`. `--verdict` sort en **code 3** tant
+   que l'on ne peut pas conclure (reste à traiter, illisible, conflit, suspecte, non traitable, colonne non réécrite,
+   cas spécial, ou filtre `--table`).
 6. Relancer `--controle` : empreintes identiques à celles d'avant.
 
 ## Phase D — Retirer l'ancienne clé (INTERDITE tant qu'il reste une colonne non réécrite ou un cas spécial)
 
-Conditions, toutes : l'inventaire sort sans erreur ; les colonnes bloquées par un déclencheur, les JSON et la table à
-clé double sont réécrits (fiche 3) ; les fichiers R2 sont réécrits ou prouvés purgés (fiche 4) ; l'essai affiche
+Conditions, toutes : l'inventaire sort sans erreur ; les colonnes bloquées par un déclencheur et la table à clé
+double sont réécrites (fiche 3), les JSON aussi (second passage compris) ; les fichiers R2 sont réécrits ou prouvés purgés (fiche 4) ; l'essai affiche
 0 `lecture` et 0 `illisibles` partout, sans aucune ligne « NON RÉÉCRITE », « NON COUVERT » ni « IGNORÉE » ; les
 empreintes de `--controle` sont identiques à celles d'avant ; plus aucune ligne n'a été écrite avec l'ancienne clé
 depuis la phase B.
