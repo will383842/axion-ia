@@ -29,7 +29,7 @@ export function UploadV2({ locale }: Props): React.ReactElement {
                   submit: "Ajouter l'image",
                   submitting: "Ajout en cours…",
                   titleField: "Titre (l'adresse est déduite automatiquement)",
-                  altField: "Texte alternatif FR (facultatif — généré automatiquement sinon)",
+                  altField: "Texte alternatif (en français)",
                   captionField: "Légende (facultatif)",
                   descriptionField: "Description (facultatif)",
                   sourceFolderField: "Dossier source (le service est détecté automatiquement)",

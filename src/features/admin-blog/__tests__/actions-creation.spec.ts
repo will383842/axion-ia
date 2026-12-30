@@ -119,7 +119,7 @@ describe("date future", () => {
   it("publié à J+1 : refus, aucune écriture, aucun IndexNow", async () => {
     const demain = new Date(Date.now() + 86400_000).toISOString().slice(0, 16);
     const r = await upsertArticleAction(INIT, form({ status: "published", publishedAt: demain }));
-    expect(r).toEqual({ ok: false, error: MSG });
+    expect(r).toEqual({ ok: false, error: MSG, champ: "publishedAt" });
     expect(transactionMock).not.toHaveBeenCalled();
     expect(porteMock).not.toHaveBeenCalled();
     expect(pingMock).not.toHaveBeenCalled();
@@ -206,6 +206,8 @@ describe("anglais facultatif", () => {
       ok: false,
       error:
         "La version anglaise est incomplète : remplissez le titre, l'adresse et le texte, ou videz tous les champs anglais.",
+      champ: "en_slug",
+      onglet: "en",
     });
     expect(transactionMock).not.toHaveBeenCalled();
   });
