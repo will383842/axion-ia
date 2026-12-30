@@ -25,7 +25,7 @@
 // une palette de six (cf. l'en-tête de `tour.module.css`). En-tête crème dépoli ;
 // héros et appel final CLAIRS et chauds, à lueurs terracotta et bleue
 // (`FOND_LUMINEUX`) ; boutons bleu primaire pleins — la seule couleur d'action ;
-// le terracotta est l'accent (le mot « Nous, si. », les pastilles) et la seule
+// le terracotta est l'accent (les mots « avec vous. », les pastilles) et la seule
 // section pleine couleur (les ambassadeurs). Fonds alternés crème / papier / sable.
 //
 // Composants SERVEUR seulement, sauf `PiloteCta` (recopie des `utm_*`). La barre

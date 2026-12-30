@@ -124,7 +124,7 @@ export const HUB_GENERAL_FR: ContenuHub = {
   titre: "Images sur l'IA pour les organisations",
   meta: "L’IA expliquée en images. À reprendre avec leur crédit, hors logos Axion-IA.com et images à droits réservés. Celles faites par IA n’annoncent aucune licence.",
   intro:
-    "Vous entendez parler de l'IA partout, sans savoir par où commencer dans votre entreprise ? Cette banque d'images montre simplement des situations de travail et des pistes concrètes. Elle vient d'Axion IA SAS, entreprise française. Avec ses collaborateurs, elle accompagne les entreprises, associations et collectivités. Les visuels parlent de la Journée IA, des formations, de l'audit, de la mise en place et du coaching. Beaucoup sont réutilisables sous licence Creative Commons CC BY, hors logos d'Axion-IA.com et images à droits réservés. Celles faites par IA n'annoncent aucune licence. Le crédit à citer est sur la page de chaque image.",
+    "Où votre entreprise peut-elle gagner plus ? Nous le repérons, puis nous le mettons en place avec vous. Cette banque d'images montre simplement des situations de travail et des pistes concrètes. Elle vient d'Axion IA SAS, entreprise française. Avec ses collaborateurs, elle accompagne les entreprises, associations et collectivités. Les visuels parlent de la Journée IA, des formations, de l'audit, de la mise en place et du coaching. Beaucoup sont réutilisables sous licence Creative Commons CC BY, hors logos d'Axion-IA.com et images à droits réservés. Celles faites par IA n'annoncent aucune licence. Le crédit à citer est sur la page de chaque image.",
   faq: [
     {
       question: "Puis-je utiliser ces images pour mon entreprise ?",
