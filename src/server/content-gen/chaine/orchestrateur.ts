@@ -102,6 +102,11 @@ import {
 } from "./reparation-fond";
 import { ChaineEteinteError, exigerChaineAllumee, roleAllume } from "./roles/interrupteur";
 import { verifierFaits, type ResultatLien } from "./roles/verificateur-faits";
+import {
+  ciblesApresEdition,
+  douteCible,
+  verifierPhrasesCiblees,
+} from "./roles/verification-ciblee";
 import { CODE_NON_EXAMINEE, MOTIF_NUANCE_SENSIBLE } from "./roles/natures-sensibles";
 import { CODE_A_NUANCER } from "./roles/nuance-sans-risque";
 import { critereDe, motifDe, motifIncomplet, phraseDe } from "./doutes";
@@ -958,6 +963,8 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
   /** Retraits seuls après la vérification : critique et vérificateur ne sont pas rappelés (une fois). */
   let sautVerification = false;
   let phrasesRetirees = false;
+  /** Dernière vérification ciblée : un seul appel par contenu. */
+  let verificationCibleeFaite = false;
 
   const aller = async (e: EtatContenu, detail?: string) => {
     // Interrupteur général et interrupteur du rôle relus avant CHAQUE étape payante.
@@ -1144,6 +1151,69 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       noter(avertissements, c, "redacteur", false);
       return false;
     });
+
+  /**
+   * Rejuge ce que l'éditeur a touché. Succès : les avis des phrases validées ou disparues sont levés,
+   * les autres phrases ciblées deviennent des doutes. Sinon : tous les avis restent.
+   */
+  async function verifierApresEdition(
+    avant: ArticleRedige,
+    apres: ArticleRedige,
+    faits: ReadonlyArray<FaitSource>,
+  ): Promise<void> {
+    const { cibles, neuves, suivis } = ciblesApresEdition(
+      articleMarqueNormalisee(avant),
+      apres,
+      avertissements.filter(estAvisANuancer),
+      faits,
+    );
+    const ajouterDoutes = (doutes: ReadonlyArray<Correction>) => {
+      for (const d of doutes) {
+        const vise = d.verification?.affirmation;
+        if (avertissements.some((a) => estAvisANuancer(a) && a.verification?.affirmation === vise))
+          continue;
+        noterAvis(avertissements, d);
+      }
+    };
+    const garder = async (motif: string) => {
+      ajouterDoutes(neuves.map(douteCible));
+      await journal("edite", `avertissement : dernière vérification non faite (${motif})`);
+    };
+    let validees: ReadonlyArray<string> = [];
+    let doutes: ReadonlyArray<Correction> = [];
+    if (cibles.length > 0) {
+      if (verificationCibleeFaite) return garder("déjà passée pour ce contenu");
+      if (!roleAllume("verificateur")) return garder("rôle éteint");
+      if (total() >= PLAFOND_COUT_ARTICLE_USD) return garder("plafond de coût atteint");
+      verificationCibleeFaite = true;
+      try {
+        ({ validees, doutes } = await verifierPhrasesCiblees(
+          { ...apres, faits },
+          cibles,
+          ports.appel,
+          compteur,
+        ));
+      } catch (e) {
+        if (estAnnulationJob(e)) throw e;
+        return garder(e instanceof Error ? e.message.slice(0, 160) : "erreur");
+      }
+    }
+    const bonnes = new Set(validees.map(normaliserTitre));
+    const leves = new Set(
+      suivis.filter((s) => s.requises.every((r) => bonnes.has(r))).map((s) => s.avis),
+    );
+    for (let i = avertissements.length - 1; i >= 0; i--) {
+      if (leves.has(avertissements[i]!)) avertissements.splice(i, 1);
+    }
+    ajouterDoutes(doutes);
+    nuancesDe.set(apres, avertissements.filter(estAvisANuancer));
+    if (cibles.length > 0) {
+      await journal(
+        "edite",
+        `dernière vérification : ${validees.length} phrase(s) confirmée(s), ${doutes.length} à relire`,
+      );
+    }
+  }
 
   /** Posé dès que le dossier est établi sous l'objectif de sources. */
   let manqueSources: ManqueDeSources | null = null;
@@ -2055,8 +2125,16 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
 
         // édition de forme
         await aller("edite");
+        const avantEdition = article;
         const edition = await editerForme(
-          { ...entreeRedaction, article, avis: avisExpert },
+          {
+            ...entreeRedaction,
+            article,
+            avis: avisExpert,
+            nuances: avertissements.filter(
+              (a) => a.probleme.startsWith(`${CODE_A_NUANCER} :`) && a.verification?.nuance,
+            ),
+          },
           ports.appel,
           compteur,
         );
@@ -2124,6 +2202,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           continue;
         }
         seoRepli = null;
+        await verifierApresEdition(avantEdition, article, faits);
       }
       auPorte = false;
 

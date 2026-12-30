@@ -65,6 +65,7 @@ const LIBELLES_CODES: Readonly<Record<string, string>> = {
   chiffre_hors_dossier: "Chiffre absent du dossier de sources",
   chiffre_sans_source: "Chiffre sans source",
   phrase_retiree: "Phrase retirée par la relecture automatique",
+  phrase_interne_retiree: "Phrase de coulisses retirée automatiquement",
   marque_non_normalisee: "Nom de la marque mal écrit",
   regle_de_marque: "Règle de la marque non respectée",
   lien_non_autorise: "Lien non autorisé",

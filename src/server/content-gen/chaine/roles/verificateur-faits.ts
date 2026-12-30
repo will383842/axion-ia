@@ -18,16 +18,10 @@
  */
 
 import { z } from "zod";
-import {
-  CONDITION_GARANTIE,
-  DEROULE_JOURNEE_IA,
-  GARANTIE_PHRASE,
-  ZONE_LANGUES_JOURNEE_IA,
-} from "@/content/journee-ia-commun";
+import { DEROULE_JOURNEE_IA, ZONE_LANGUES_JOURNEE_IA } from "@/content/journee-ia-commun";
 import { OFFRE_JOURNEE_IA } from "@/content/offre";
 import { IDENTITE_LEGALE } from "@/lib/identite-legale-ssot";
 import { IDENTITE_ENTREPRISE } from "../../brand/guide-conviction";
-import { formeOffre, PHRASE_PRIX_OFFRE } from "./offre-maison";
 import { hote, hotePublic } from "../../fact-check/hote-public";
 import type { CodeRefus } from "../codes-refus";
 import type { FaitSource } from "./collecteur-faits";
@@ -44,6 +38,7 @@ import {
   type Correction,
   hrefsDe,
 } from "./commun";
+import { LOI, PAIEMENT, estOffre, estVerifiable, phrases } from "./phrases-verifiables";
 import { LONGUEUR_MIN_AFFIRMATION, correspond } from "./correspondance-phrases";
 import { schemaJsonDe } from "./schema-json";
 import { nombresDe } from "./nombres";
@@ -178,7 +173,8 @@ const sortieSchema = z
             }),
             sourceUrl: z.string().nullable().optional(),
             extrait: z.string().nullable().optional(),
-            // Commentaire du modèle : jamais recopié dans l'article ni dans les corrections.
+            // Commentaire du modèle : jamais recopié dans l'article ni dans un libellé ; il ne suit que la
+            // cible d'un avis « à nuancer », pour l'éditeur.
             remarque: z.string().nullable().optional(),
           })
           .strict(),
@@ -203,22 +199,28 @@ const sansBalises = (h: string) =>
     .replace(/&nbsp;/g, " ")
     .replace(/\s+/g, " ")
     .trim();
-const phrases = (t: string) =>
-  t
-    .split(/(?<=[.!?])\s+/)
-    .map((p) => p.trim())
-    .filter(Boolean);
-const LOI = /\b(loi|décret|règlement|directive|ordonnance)\b|\barticle\s+[LRD]\.?\s?\d/i;
 
-/** « Règlement » au sens de paiement : ce n'est pas un texte de loi. Retiré avant `LOI`, lui seul. */
-const PAIEMENT =
-  /(?:(?<!\p{L})(?:conditions?|d[ée]lais?|modes?|moyens?|dates?|[ée]ch[ée]ances?|facilit[ée]s?)\s+de\s+r[èe]glements?|(?<!\p{L})r[èe]glements?\s+(?:(?:(?:de\s+(?:la|ses|vos|nos|leurs|chaque)|des|de|d['’]une)\s+)?factures?|(?:du\s+fournisseur|des\s+fournisseurs)|comptant|par\s+virements?))(?!\p{L})(?!\s*(?:\(\s*(?:UE|CE)|europ[ée]en|int[ée]rieur|g[ée]n[ée]ral))/giu;
-
-function estVerifiable(phrase: string): boolean {
+/**
+ * L'affirmation couvre la phrase : elle lui correspond, ou la phrase est l'une de ses phrases
+ * ENTIÈRES (ligne groupée).
+ */
+function couvre(phrase: string, affirmation: string, titres: ReadonlyArray<string>): boolean {
+  // La première phrase d'une section est lue avec son intertitre : sans lui, seulement s'il ne
+  // porte lui-même rien à vérifier.
+  const titre = titres.find(
+    (t) => phrase.startsWith(`${t} `) && !estVerifiable(t) && naturesSensibles(t).length === 0,
+  );
+  const cherche = normaliserTitre(titre === undefined ? phrase : phrase.slice(titre.length + 1));
   return (
-    nombresDe(phrase).some((n) => n.notable || n.annee) || LOI.test(phrase.replace(PAIEMENT, " "))
+    correspond(phrase, affirmation) ||
+    phrases(affirmation).some((x) => normaliserTitre(x) === cherche)
   );
 }
+
+const intertitresDe = (html: string): string[] =>
+  [...html.matchAll(/<h[23][^>]*>([\s\S]*?)<\/h[23]>/gi)]
+    .map((m) => sansBalises(m[1] ?? ""))
+    .filter((t) => t !== "");
 
 interface Phrase {
   readonly texte: string;
@@ -390,14 +392,6 @@ const nu = (t: string) => uneLigne(t).replace(APOSTROPHES, "’").replace(/ ?\.$
 /** Les deux phrases du déroulé de la landing, reprises telles quelles (`DEROULE_JOURNEE_IA`). */
 const PHRASES_DU_DEROULE = new Set(phrases(DEROULE_JOURNEE_IA).map(nu));
 
-/** La proposition recopiée mot pour mot (`offre-maison.ts`), phrase à phrase comme l'article. */
-const PHRASES_DE_L_OFFRE = new Set(
-  [PHRASE_PRIX_OFFRE, GARANTIE_PHRASE, CONDITION_GARANTIE].flatMap((t) =>
-    [t, ...phrases(t)].map(formeOffre),
-  ),
-);
-const estOffre = (phrase: string) => PHRASES_DE_L_OFFRE.has(formeOffre(phrase));
-
 function estIdentite(phrase: string): boolean {
   const t = nu(phrase);
   if (PHRASES_DU_DEROULE.has(t)) return true;
@@ -541,6 +535,8 @@ export async function verifierFaits(
       !reste.some((t) => contient(t, a))
     );
   };
+  /** Remarque et extrait du modèle, par ligne du tableau (« à nuancer » : pour l'éditeur). */
+  const dites = new Map<LigneVerification, (typeof lu.valeur.affirmations)[number]>();
   /** Lignes « à nuancer » sur une phrase sans risque : avertissement seulement. */
   const tolerees = new Set<LigneVerification>();
   const tableau: LigneVerification[] = lu.valeur.affirmations
@@ -587,6 +583,7 @@ export async function verifierFaits(
         sourceUrl: a.sourceUrl ?? null,
         motif,
       };
+      dites.set(ligne, a);
       if (noteSeule) tolerees.add(ligne);
       if (
         verdict === "a_nuancer" &&
@@ -598,13 +595,14 @@ export async function verifierFaits(
     })
     .filter((l) => !(l.motif === "jugement_modele" && neDitQueLIdentite(e, l.affirmation)));
 
+  const titres = intertitresDe(e.bodyHtml);
   // Fail-closed : toute phrase vérifiable que le modèle n'a pas examinée est à retirer.
   // Une ligne tolérée ne couvre qu'elle-même, à l'identique : jamais un texte voisin.
   for (const p of phrasesVerifiables(e)) {
     const examinee = tableau.some((l) =>
       tolerees.has(l)
         ? normaliserTitre(l.affirmation) === normaliserTitre(p.texte)
-        : correspond(p.texte, l.affirmation),
+        : couvre(p.texte, l.affirmation, titres),
     );
     if (!examinee) {
       tableau.push({
@@ -621,7 +619,7 @@ export async function verifierFaits(
   // dans les extraits des lignes qui la couvrent (le contrôle porte sur la phrase de l'article).
   for (const p of phrasesVerifiables(e)) {
     const couvrantes = tableau.filter(
-      (l) => !tolerees.has(l) && correspond(p.texte, l.affirmation),
+      (l) => !tolerees.has(l) && couvre(p.texte, l.affirmation, titres),
     );
     if (couvrantes.length === 0 || couvrantes.some((l) => l.verdict !== "confirme")) continue;
     const extraits = couvrantes.flatMap(
@@ -705,6 +703,19 @@ export async function verifierFaits(
     });
   }
   const aNuancer = tableau.filter((l) => l.verdict === "a_nuancer");
+  const nuanceDe = (l: LigneVerification) => {
+    const dit = dites.get(l);
+    const url = dit?.sourceUrl ?? "";
+    const extrait = dit?.extrait ?? "";
+    const retrouve =
+      pages.has(url) &&
+      normaliserTitre(extrait).length >= 15 &&
+      textePage(url).includes(normaliserTitre(extrait));
+    return {
+      remarque: dit?.remarque ?? "",
+      ...(retrouve ? { extrait, sourceUrl: url } : {}),
+    };
+  };
   const nuances: Correction[] = aNuancer.map((l) => {
     const anodine = tolerees.has(l);
     return {
@@ -716,6 +727,7 @@ export async function verifierFaits(
       verification: {
         affirmation: l.affirmation,
         motif: anodine ? CODE_A_NUANCER : MOTIF_NUANCE_SENSIBLE,
+        nuance: nuanceDe(l),
       },
     };
   });
@@ -730,14 +742,17 @@ export async function verifierFaits(
       .filter((l) => l.motif === "non_examinee")
       .map((l) => ({ texte: l.affirmation, section: l.section })),
     ...phrasesSensiblesNonVerifiables(e).filter(
-      (p) => !tableau.some((l) => correspond(p.texte, l.affirmation)),
+      // Une ligne tolérée ne couvre pas un groupe : elle ne vaut que pour sa correspondance.
+      (p) =>
+        !tableau.some((l) =>
+          tolerees.has(l)
+            ? correspond(p.texte, l.affirmation)
+            : couvre(p.texte, l.affirmation, titres),
+        ),
     ),
   ].map((q) => {
     // La phrase EXACTE : sans le titre qui la précède quand le code les a lus d'une traite.
-    const titres = [...e.bodyHtml.matchAll(/<h[23][^>]*>([\s\S]*?)<\/h[23]>/gi)].map((m) =>
-      sansBalises(m[1] ?? ""),
-    );
-    const titre = titres.find((t) => t !== "" && q.texte.startsWith(`${t} `));
+    const titre = titres.find((t) => q.texte.startsWith(`${t} `));
     const p = titre === undefined ? q : { ...q, texte: q.texte.slice(titre.length + 1) };
     const natures = naturesSensibles(p.texte).map((n) => LIBELLE_NATURE[n]);
     return {

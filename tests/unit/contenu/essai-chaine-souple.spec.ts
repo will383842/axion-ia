@@ -460,6 +460,19 @@ describe("B06 non branché dans l'essai : non jugé, pas un défaut de fond", ()
     expect(analyser([B06], { refus }).verdict).toBe(VERDICT);
   });
 
+  it("un renvoi en réécriture corrigé ne retient pas ; un échec réel ou un doute, si", () => {
+    const renvoi = {
+      role: "verificateur",
+      code: "fait_non_source",
+      motif: "Renvoi en réécriture (fond) : fait_non_source",
+    };
+    expect(analyser([B06], { refus: [renvoi] }).verdict).toBe(VERDICT);
+    const echec = { role: "verificateur", code: "autre", motif: "Faits non vérifiés" };
+    expect(analyser([B06], { refus: [renvoi, echec] }).verdict).toBe("retenu pour le FOND");
+    const doute = porte("fait_non_source : x");
+    expect(analyser([B06, doute], { refus: [renvoi] }).verdict).toBe("retenu pour le FOND");
+  });
+
   it("de bout en bout : vraie chaîne, vraie porte sans base, rôles simulés", async () => {
     const article = {
       directAnswer: "Réponse sur kw.",

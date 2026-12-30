@@ -45,4 +45,27 @@ describe("réparation mécanique (C44)", () => {
     });
     expect(r.reparations).toEqual([]);
   });
+
+  it("retire la phrase qui parle au lecteur du dossier, et elle seule", () => {
+    const fuite =
+      "Notre dossier n'en cite ni le contenu ni les seuils, donc nous n'en tirons aucune conséquence.";
+    const r = reparerMecaniquement({
+      article: article(`<p>Vérifiez le texte officiel. ${fuite}</p>`) as never,
+      metaDescription: "Courte.",
+    });
+    expect(r.article.bodyHtml).toBe("<p>Vérifiez le texte officiel.</p>");
+    expect(r.reparations).toEqual(["phrase_interne_retiree"]);
+  });
+
+  it.each([
+    "<p>Gardez votre dossier de transport.</p>",
+    "<p>Notre dossier type vous aide.</p>",
+    "<p>Le dossier ne dit pas tout.</p>",
+    "<p>Notre dossier ne cite pas les 3 seuils, nous le disons.</p>",
+    "<p>Notre dossier n'en cite pas le contenu, donc nous n'en tirons rien.</p>",
+  ])("garde %s", (html) => {
+    const r = reparerMecaniquement({ article: article(html) as never, metaDescription: "Courte." });
+    expect(r.article.bodyHtml).toBe(html);
+    expect(r.reparations).toEqual([]);
+  });
 });
