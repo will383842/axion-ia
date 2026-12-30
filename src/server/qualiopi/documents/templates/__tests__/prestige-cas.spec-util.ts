@@ -126,6 +126,13 @@ const certificatLong = certificat({
   modalite: "hybride",
 });
 
+/** La même pièce sans jeton de vérification (champ absent, pas `undefined`). */
+function sansJeton<T extends { qrToken?: string }>(data: T): T {
+  const copie = { ...data };
+  delete copie.qrToken;
+  return copie;
+}
+
 export interface CasPrestige {
   readonly piece: "attestation" | "partielle" | "certificat";
   readonly nom: string;
@@ -168,4 +175,55 @@ export const CAS_PRESTIGE: readonly CasPrestige[] = [
     data: { ...certificatLong, estSpecimen: true },
   },
   { piece: "certificat", nom: "copie", data: certificat({ estCopie: true }) },
+  // REFONTE-495 — champs facultatifs absents, sans évaluation, compétences en phrase.
+  {
+    piece: "attestation",
+    nom: "sans-facultatifs",
+    data: sansJeton(
+      attestation(3, {
+        beneficiaire: { nom: "Fontaine", prenom: "Claire" },
+      }),
+    ),
+  },
+  {
+    piece: "attestation",
+    nom: "sans-evaluation",
+    data: attestation(3, {
+      resultats: {
+        heuresSuivies: 14,
+        heuresTotales: 14,
+        competencesAcquises: "Évaluation des acquis non réalisée",
+      },
+    }),
+  },
+  {
+    piece: "attestation",
+    nom: "competences-en-phrase",
+    data: attestation(3, {
+      resultats: {
+        heuresSuivies: 13.5,
+        heuresTotales: 14,
+        evaluationObtenue: "Réussite — score 88 %",
+        competencesAcquises: COMPETENCES.slice(0, 3).join(", "),
+      },
+    }),
+  },
+  {
+    piece: "partielle",
+    nom: "sans-facultatifs",
+    data: sansJeton({
+      ...partielle(9),
+      beneficiaire: { nom: "Fontaine", prenom: "Claire" },
+    }),
+  },
+  {
+    piece: "certificat",
+    nom: "sans-facultatifs",
+    data: sansJeton(
+      certificat({
+        entreprise: { raisonSociale: "Atelier Fictif" },
+        stagiaire: { nom: "Fontaine", prenom: "Claire" },
+      }),
+    ),
+  },
 ];
