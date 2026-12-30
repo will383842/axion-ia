@@ -46,6 +46,7 @@ import {
   type EntreesApporteursNav,
 } from "@/lib/admin-nav";
 import { navIcon } from "@/lib/admin-nav-icons";
+import { racineConsole } from "@/components/admin/racine-console";
 import { rechercheGlobaleAction, type GroupeResultats } from "@/server/actions/admin-recherche";
 
 /** Icône lucide par type de résultat « Données » (clés = GroupeResultats.type). */
@@ -111,6 +112,28 @@ export function AdminCommandPalette({
   // appliquée (les réponses obsolètes — frappe rapide — sont ignorées).
   const requeteId = useRef(0);
   const router = useRouter();
+  const bouton = useRef<HTMLButtonElement | null>(null);
+  // Élément qui avait le curseur à l'ouverture. `Command.Dialog` n'a pas de déclencheur déclaré :
+  // sans cela, la fermeture laisse le curseur sur <body>.
+  const origine = useRef<HTMLElement | null>(null);
+  const aEteOuverte = useRef(false);
+
+  function retenirOrigine() {
+    const actif = document.activeElement as HTMLElement | null;
+    if (actif?.closest("[cmdk-dialog]")) return;
+    origine.current = actif && actif !== document.body ? actif : bouton.current;
+  }
+
+  useEffect(() => {
+    if (open) {
+      aEteOuverte.current = true;
+      return;
+    }
+    if (!aEteOuverte.current) return;
+    aEteOuverte.current = false;
+    const cible = origine.current?.isConnected ? origine.current : bouton.current;
+    cible?.focus();
+  }, [open]);
 
   // Items dérivés du SSOT — mémoïsés (recalcul uniquement si adminPrefix change).
   const items = useMemo<PaletteItem[]>(
@@ -130,6 +153,7 @@ export function AdminCommandPalette({
     const handler = (e: KeyboardEvent) => {
       if (e.key === "k" && (e.metaKey || e.ctrlKey)) {
         e.preventDefault();
+        retenirOrigine();
         setOpen((v) => !v);
       }
       if (e.key === "Escape") {
@@ -220,9 +244,13 @@ export function AdminCommandPalette({
   return (
     <>
       <button
+        ref={bouton}
         type="button"
         className="admin-cmdk-trigger"
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          retenirOrigine();
+          setOpen(true);
+        }}
         aria-label={`Ouvrir la palette de commandes (${raccourci})`}
         title={`Ouvrir la palette de commandes — ${raccourci}`}
       >
@@ -236,6 +264,9 @@ export function AdminCommandPalette({
         }}
         label="Palette de commandes admin"
         className="admin-cmdk-dialog"
+        overlayClassName="admin-cmdk-overlay"
+        // Dans le cadre de la console, sinon les jetons de couleur sont indéfinis (fond transparent).
+        {...(open ? { container: racineConsole() } : {})}
       >
         <Command.Input
           value={search}

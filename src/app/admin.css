@@ -2558,6 +2558,15 @@ a.admin-card-inline {
   border-color: var(--color-terracotta);
   color: var(--color-terracotta);
 }
+/* Voile de la recherche (Ctrl K). En couche : aucune règle `.admin-*` de plus hors couche. */
+@layer components {
+  .admin-cmdk-overlay {
+    position: fixed;
+    inset: 0;
+    background: color-mix(in srgb, var(--color-admin-fg) 40%, transparent);
+    z-index: 59;
+  }
+}
 .admin-cmdk-dialog {
   position: fixed;
   top: 15vh;
