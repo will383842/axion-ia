@@ -64,8 +64,8 @@
     "description": "Un client de votre agence web vous questionne sur l'IA ? Présentez-le à Axion-IA.com et touchez une commission, sans ajouter de prestation à votre catalogue."
   },
   "agent-commercial-ou-apporteur-d-affaires": {
-    "title": "Agent commercial ou apporteur d'affaires ?",
-    "description": "Comparez le rôle d'agent commercial et celui d'apporteur : pouvoir d'agir, négociation, contrats en cours et textes publics à consulter."
+    "title": "Agent commercial ou apporteur d'affaires : les différences",
+    "description": "Agent commercial ou apporteur d'affaires : pouvoir de négocier, durée de la mission, fin du contrat et cumul des deux, comparés point par point."
   },
   "ancien-banquier-apporteur-d-affaires": {
     "title": "Ancien banquier : devenir apporteur d'affaires ?",
@@ -73,7 +73,7 @@
   },
   "apport-d-affaires-complement-de-revenu": {
     "title": "Apporteur d'affaires : un complément de revenu ?",
-    "description": "Tenir une activité d'apporteur à côté d'une autre : la place qu'elle prend dans une semaine, ce que vaut une vente et comment s'arrêter."
+    "description": "Apporteur d'affaires à côté d'un métier : la place que cela prend dans une semaine, ce que rapporte une vente, les vérifications à faire et comment s'arrêter."
   },
   "apporteur-d-affaires-definition": {
     "title": "Apporteur d'affaires : définition en mots simples",
@@ -100,8 +100,8 @@
     "description": "L'assurance d'un apporteur d'affaires : ce que dit le contrat d'Axion-IA.com, ce dont vous répondez, et les questions à poser à un assureur."
   },
   "ce-que-nous-fournissons-aux-apporteurs": {
-    "title": "Apporteur d'affaires : ce que nous vous fournissons",
-    "description": "L'inventaire de ce qui vous est remis : espace personnel, déclaration des entreprises, suivi des commissions, documents et usage de la marque."
+    "title": "Quels outils et supports pour un apporteur d'affaires ?",
+    "description": "Espace personnel, flyers, page web à votre prénom, documents, logo : ce qu'Axion-IA.com remet à ses apporteurs d'affaires, et ce qui reste à leur charge."
   },
   "chef-d-entreprise-apporteur-d-affaires": {
     "title": "Chef d'entreprise : devenir apporteur d'affaires ?",
@@ -121,7 +121,7 @@
   },
   "commercial-salarie-ou-apporteur-d-affaires": {
     "title": "Commercial salarié ou apporteur d'affaires ?",
-    "description": "Deux cadres comparés : salaire et employeur d'un côté, commission et liberté d'organisation de l'autre. Objectifs, frais et rythme, ligne par ligne."
+    "description": "Commercial salarié ou apporteur d'affaires : salaire et employeur d'un côté, commission et liberté de l'autre. Objectifs, frais et rythme, ligne par ligne."
   },
   "commission-fixe-ou-pourcentage-apporteur-d-affaires": {
     "title": "Apporteur d'affaires : commission fixe ou pourcentage ?",
@@ -132,7 +132,7 @@
     "description": "Recommander une journée d'IA à une entreprise peut ouvrir une commission : le nom de cette activité, ce qu'elle demande et le moment du paiement."
   },
   "comparer-les-offres-d-apporteur-d-affaires": {
-    "title": "Comparer deux offres d'apporteur d'affaires",
+    "title": "Comparer les offres d'apporteur d'affaires : 10 questions",
     "description": "Dix questions à poser à chaque société avant de choisir, avec nos réponses écrites : paiement, contrat, frais, exclusivité, réservation et arrêt."
   },
   "contact-deja-equipe-prestataire-informatique": {
@@ -140,7 +140,7 @@
     "description": "Un dirigeant suivi par un prestataire informatique peut être présenté : La Journée IA part des tâches des équipes, pas du dépannage. Les mots à dire."
   },
   "contrat-apporteur-d-affaires-clause-par-clause": {
-    "title": "Contrat d'apporteur d'affaires : que contient-il ?",
+    "title": "Contrat d'apporteur d'affaires : les clauses expliquées",
     "description": "Le contrat d'apporteur d'affaires d'Axion-IA.com, clause par clause : votre rôle, la commission, l'entreprise réservée à votre nom et la façon d'arrêter."
   },
   "courtier-assurance-apporteur-d-affaires": {
@@ -152,8 +152,8 @@
     "description": "Courtier en énergie ou en télécoms : présenter à Axion-IA.com les dirigeants que vous voyez déjà, sans toucher à vos contrats en cours."
   },
   "creer-une-micro-entreprise-apporteur-d-affaires": {
-    "title": "Apporteur d'affaires : créer sa micro-entreprise",
-    "description": "Les étapes pour obtenir un numéro SIREN avant de signer avec Axion-IA.com : guichet public, ce qu'il faut préparer et liens officiels."
+    "title": "Micro-entreprise d'apporteur d'affaires : les étapes",
+    "description": "Les étapes pour créer sa micro-entreprise d'apporteur d'affaires : guichet public, pièces à préparer, numéro SIREN, compte bancaire et liens officiels."
   },
   "demandeur-d-emploi-apporteur-d-affaires": {
     "title": "Demandeur d'emploi : devenir apporteur d'affaires ?",
@@ -164,8 +164,8 @@
     "description": "Premier enregistré, premier servi : comment le contrat départage deux déclarations, ce qu'est la file d'attente et quand une déclaration est refusée."
   },
   "devenir-apporteur-d-affaires-dans-l-ia": {
-    "title": "Devenir apporteur d'affaires dans l'IA : le chemin",
-    "description": "Le chemin pour présenter des organisations à une société d'IA sans être technicien : les étapes, le partage des rôles et les conditions."
+    "title": "Apporteur d'affaires dans l'IA, sans être technicien",
+    "description": "Devenir apporteur d'affaires dans l'intelligence artificielle : les étapes, trois phrases pour en parler, le partage des rôles et la commission."
   },
   "dirigeant-pense-que-l-ia-n-est-pas-pour-lui": {
     "title": "« L'IA, ce n'est pas pour nous » : que répondre ?",
@@ -184,7 +184,7 @@
     "description": "Étudiant majeur avec un SIREN actif : ce que disent les fiches officielles sur la micro-entreprise, la bourse et le titre de séjour avant de commencer."
   },
   "facturer-une-commission-d-apporteur-d-affaires": {
-    "title": "Facturer une commission d'apporteur d'affaires",
+    "title": "Facture d'apporteur d'affaires : qui l'établit, et quand ?",
     "description": "Chez Axion-IA.com, la société établit la facture à votre nom : autofacture, décompte, virement, TVA et cotisations, point par point."
   },
   "fonctionnaire-apporteur-d-affaires": {
@@ -244,7 +244,7 @@
     "description": "Entreprise d'un parent ou d'un ami, la vôtre, celle qui vous emploie, un client à vous : ce que le contrat permet de déclarer."
   },
   "primes-et-challenges-apporteur-d-affaires": {
-    "title": "Primes et challenges d'apporteur d'affaires",
+    "title": "Primes et challenges d'apporteur d'affaires : les règles",
     "description": "Ce qu'est un challenge d'apporteur chez Axion-IA.com : ce qui compte, où lire le règlement et en quoi il diffère de la commission."
   },
   "recommander-la-journee-ia-agence-de-communication": {
@@ -397,15 +397,15 @@
   },
   "travailler-a-la-commission-sans-fixe": {
     "title": "Apporteur d'affaires à la commission, sans fixe",
-    "description": "Le quotidien d'un indépendant payé à la commission : le rythme entre présentation et paiement, la liberté gardée et les règles du contrat."
+    "description": "Le quotidien d'un apporteur d'affaires payé à la commission : le rythme entre présentation et paiement, la liberté gardée et les règles du contrat."
   },
   "trouver-des-entreprises-a-presenter": {
     "title": "Apporteur d'affaires : où trouver des entreprises ?",
     "description": "Où un apporteur d'affaires trouve-t-il des entreprises à présenter ? Une méthode en cinq étapes et un modèle de liste à recopier, à partir de vos relations."
   },
   "vdi-ou-apporteur-d-affaires": {
-    "title": "VDI ou apporteur d'affaires : quelle différence ?",
-    "description": "Vendeur à domicile indépendant et apporteur d'affaires : les critères à comparer, ce que propose Axion-IA.com et les sites officiels à lire."
+    "title": "VDI et apporteur d'affaires : différences et cumul",
+    "description": "Vendeur à domicile indépendant ou apporteur d'affaires : clients, vente, stock et SIRET comparés, comment faire les deux, et les fiches officielles à lire."
   },
   "vivre-de-l-apport-d-affaires": {
     "title": "Apporteur d'affaires : peut-on en vivre ?",

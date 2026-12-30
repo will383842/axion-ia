@@ -34,8 +34,8 @@
       "reponse": "Le pourcentage porte sur la mise en service : {{taux}} du montant hors taxes payé, à titre indicatif, selon le contrat. La Journée IA ouvre, elle, un forfait par journée payée."
     },
     {
-      "question": "Peut-on vivre de l'apport d'affaires ?",
-      "reponse": "Cela dépend des ventes réellement payées par les entreprises que vous présentez, et personne ne peut les prévoir. Commencez à côté de votre activité actuelle, puis jugez sur vos propres résultats."
+      "question": "Quel est le revenu moyen d'un apporteur d'affaires ?",
+      "reponse": "Axion-IA.com ne publie pas de moyenne : elle ne dirait rien de vos propres contacts. Le calcul fiable part des Journées IA et des mises en service que vos entreprises présentées ont vraiment payées."
     },
     {
       "question": "Y a-t-il un plafond sur les commissions d'apporteur ?",
@@ -144,8 +144,8 @@
   ],
   "offre-apporteur-d-affaires-independant": [
     {
-      "question": "Quelles entreprises recherchent des apporteurs d'affaires en France ?",
-      "reponse": "Des sociétés de services, de logiciels ou de formation, entre autres. Axion-IA.com en fait partie et présente son contrat avant toute signature."
+      "question": "L'offre d'Axion-IA.com convient-elle à un indépendant qui débute ?",
+      "reponse": "Oui, dès que son numéro SIREN est actif. Aucun chiffre d'affaires passé n'est demandé : il suffit de connaître un dirigeant qui accepte d'être présenté."
     },
     {
       "question": "Peut-on devenir apporteur d'affaires à Lyon, Marseille, Toulouse ou en zone rurale ?",

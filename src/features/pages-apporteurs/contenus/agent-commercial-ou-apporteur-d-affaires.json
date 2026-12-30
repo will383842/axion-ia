@@ -1,13 +1,13 @@
 {
   "slug": "agent-commercial-ou-apporteur-d-affaires",
-  "titre": "Agent commercial ou apporteur d'affaires ?",
-  "description": "Comparez le rôle d'agent commercial et celui d'apporteur : pouvoir d'agir, négociation, contrats en cours et textes publics à consulter.",
+  "titre": "Agent commercial ou apporteur d'affaires : les différences",
+  "description": "Agent commercial ou apporteur d'affaires : pouvoir de négocier, durée de la mission, fin du contrat et cumul des deux, comparés point par point.",
   "h1": "Agent commercial, apporteur d'affaires : quelle différence ?",
   "h1Accent": "différence",
   "accroche": "Ici, nous cherchons des apporteurs d'affaires, pas des agents commerciaux.",
-  "reponse": "L'agent commercial négocie, et parfois conclut, au nom d'une entreprise et de façon permanente. L'apporteur d'Axion-IA.com signale un contact, ne négocie rien et ne représente personne.",
+  "reponse": "L'agent commercial négocie, et parfois conclut, au nom d'une entreprise et de façon permanente. L'apporteur d'affaires d'Axion-IA.com signale un contact, ne négocie rien et ne représente personne.",
   "chapo": "Axion-IA.com ne propose pas ici de carte ni de mandat d'agent. Vous conservez vos mandants, et vous signalez une entreprise quand l'occasion se présente.",
-  "fil": "Agent ou apporteur",
+  "fil": "Agent commercial ou apporteur d'affaires",
   "misAJour": "2026-12-30",
   "illustration": {
     "nom": "deux-cartes",
@@ -318,7 +318,7 @@
     },
     {
       "question": "Puis-je déclarer une entreprise de mon portefeuille d'agent commercial ?",
-      "reponse": "Oui, si votre mandant le permet et si la personne rencontrée est prévenue et d'accord. Commencez par relire la clause de votre mandat sur vos autres activités.",
+      "reponse": "Oui, si votre mandant le permet et si la personne rencontrée est d'accord pour qu'Axion-IA.com la contacte. Relisez d'abord ce que votre mandat d'agent commercial dit de vos autres activités.",
       "sources": [
         {
           "type": "site",
@@ -344,7 +344,7 @@
     },
     {
       "question": "Dois-je négocier La Journée IA comme les produits de mes mandants ?",
-      "reponse": "Non, la négociation ne vous revient pas ici. Vous faites les présentations ; tarif, devis et signature se règlent directement avec le dirigeant.",
+      "reponse": "Non. L'apporteur d'affaires fait seulement les présentations : tarif, devis et signature se règlent entre Axion-IA.com et le dirigeant.",
       "sources": [
         {
           "type": "site",
@@ -360,7 +360,7 @@
     },
     {
       "question": "Un apporteur d'affaires a-t-il un secteur réservé comme un agent ?",
-      "reponse": "Non, la réservation porte sur chaque établissement déclaré : 60 jours, puis 6 mois s'il réserve un rendez-vous dans ce délai. Aucun territoire n'est attribué.",
+      "reponse": "Non. Axion-IA.com lui réserve chaque établissement déclaré : 60 jours, puis 6 mois si l'entreprise prend rendez-vous dans ce délai. Aucun territoire n'est attribué.",
       "sources": [
         {
           "type": "site",
@@ -414,9 +414,13 @@
       "slug": "situation-type-agent"
     },
     {
+      "type": "page",
+      "slug": "commercial-independant-apporteur-d-affaires"
+    },
+    {
       "type": "site",
       "href": "/fr/devenir-commercial-ia",
-      "libelle": "La page d'entrée des apporteurs"
+      "libelle": "Le rôle d'apporteur chez Axion-IA.com"
     }
   ],
   "appel": {

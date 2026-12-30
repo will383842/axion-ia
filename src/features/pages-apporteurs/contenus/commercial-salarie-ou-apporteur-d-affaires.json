@@ -2,13 +2,13 @@
   "slug": "commercial-salarie-ou-apporteur-d-affaires",
   "misAJour": "2026-12-30",
   "titre": "Commercial salarié ou apporteur d'affaires ?",
-  "description": "Deux cadres comparés : salaire et employeur d'un côté, commission et liberté d'organisation de l'autre. Objectifs, frais et rythme, ligne par ligne.",
+  "description": "Commercial salarié ou apporteur d'affaires : salaire et employeur d'un côté, commission et liberté de l'autre. Objectifs, frais et rythme, ligne par ligne.",
   "h1": "Commercial salarié ou apporteur d'affaires : que choisir ?",
   "h1Accent": "choisir",
   "accroche": "Ici, une activité d'indépendant, pas un poste de commercial.",
-  "reponse": "Ce sont deux cadres différents : un salaire et un employeur d'un côté, une commission et une grande liberté d'organisation de l'autre. Le choix dépend de ce que vous voulez conserver.",
+  "reponse": "Un commercial salarié touche un salaire et suit les consignes d'un employeur ; un apporteur d'affaires est indépendant, organise son temps et touche une commission. Le choix dépend de ce que vous voulez conserver.",
   "chapo": "Axion-IA.com propose ici le second cadre : une activité indépendante d'apporteur, et non un emploi de commercial. Cette page vous aide à comparer les deux.",
-  "fil": "Salarié ou apporteur",
+  "fil": "Commercial salarié ou apporteur d'affaires",
   "illustration": {
     "nom": "balance",
     "mots": ["Activité indépendante", "Poste salarié"],
@@ -247,24 +247,24 @@
   "questionsIntertitre": "Que se demande un commercial avant de trancher ?",
   "questions": [
     {
-      "question": "Puis-je essayer sans démissionner ?",
-      "reponse": "Cela dépend de votre contrat de travail, à relire avant tout. Du côté d'Axion-IA.com, rien ne vous impose d'être disponible à plein temps.",
+      "question": "Un commercial et un apporteur d'affaires font-ils le même travail ?",
+      "reponse": "Non. Un commercial vend : il argumente, négocie et fait signer. Un apporteur d'affaires d'Axion-IA.com présente un dirigeant qui a donné son accord, puis s'arrête ; la société explique l'offre, chiffre et conclut.",
       "sources": [
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "auprès de son employeur, de son"
+          "citation": "L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre"
         },
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "**Aucun objectif, aucun quota, aucun volume minimum ne lui est assigné.**"
+          "citation": "**1.3** La Société conserve la totalité de la relation commerciale"
         }
       ]
     },
     {
-      "question": "Une clause de non-concurrence continue-t-elle après mon départ ?",
-      "reponse": "Elle peut continuer : relisez la clause, puis demandez un avis. En signant avec nous, vous déclarez que rien de tel ne s'oppose à l'activité. Information générale, pas un conseil.",
+      "question": "Une clause de non-concurrence bloque-t-elle un ancien commercial qui devient apporteur ?",
+      "reponse": "Elle peut continuer après le départ : relisez-la, puis demandez un avis. En signant avec Axion-IA.com, vous déclarez que rien de tel ne s'oppose à l'activité. Information générale, pas un conseil.",
       "sources": [
         {
           "type": "site",
@@ -291,7 +291,7 @@
     },
     {
       "question": "Combien gagne un apporteur d'affaires comparé à un commercial salarié ?",
-      "reponse": "Le salaire est fixé par contrat de travail ; l'apporteur touche, à titre indicatif, selon le contrat, {{commission}} HT par Journée IA payée et {{taux}} des mises en service payées.",
+      "reponse": "Le salaire est fixé par contrat de travail ; l'apporteur d'Axion-IA.com touche, à titre indicatif, selon le contrat, {{commission}} HT par Journée IA payée et {{taux}} des mises en service payées.",
       "sources": [
         {
           "type": "site",
@@ -307,7 +307,7 @@
     },
     {
       "question": "Quel statut faut-il à un ancien commercial pour devenir apporteur ?",
-      "reponse": "Un numéro SIREN valide et actif pour signer le contrat, quelle que soit la forme choisie. Un comptable ou une chambre consulaire peut vous aider à la choisir.",
+      "reponse": "Un numéro SIREN valide et actif pour signer avec Axion-IA.com, quelle que soit la forme choisie. Un comptable ou une chambre consulaire peut vous aider à la choisir.",
       "sources": [
         {
           "type": "site",
@@ -355,9 +355,13 @@
       "slug": "travailler-a-la-commission-sans-fixe"
     },
     {
+      "type": "page",
+      "slug": "agent-commercial-ou-apporteur-d-affaires"
+    },
+    {
       "type": "site",
       "href": "/fr/devenir-commercial-ia",
-      "libelle": "La page d'entrée des apporteurs"
+      "libelle": "L'activité d'apporteur en détail"
     }
   ],
   "appel": {
