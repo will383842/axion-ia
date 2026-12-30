@@ -1,14 +1,14 @@
 {
   "slug": "commercant-apporteur-d-affaires",
-  "misAJour": "2026-12-29",
+  "misAJour": "2026-12-30",
   "titre": "Commerçant : devenir apporteur d'affaires ?",
   "description": "Commerçant, vous croisez chaque jour des clients qui dirigent une entreprise. Comment les présenter à Axion-IA.com, avec quel contrat et quelle commission.",
   "h1": "Commerçant : devenir apporteur d'affaires depuis votre magasin ?",
   "h1Accent": "votre magasin",
   "accroche": "Votre meilleur client dirige peut-être une entreprise. Parlez-lui.",
-  "reponse": "Oui, un commerçant immatriculé peut signer le contrat d'apporteur avec son numéro SIREN actif. Vous présentez un client ou un fournisseur qui dirige une entreprise, avec son accord, et Axion-IA.com prend la suite.",
+  "reponse": "Oui, un commerçant immatriculé peut devenir apporteur d'affaires avec le SIREN actif de son magasin. Il présente à Axion-IA.com un client ou un fournisseur qui dirige une entreprise et qui l'accepte.",
   "chapo": "Libraire, caviste, fleuriste ou opticien : votre commerce est un lieu où l'on se parle. Voici comment une conversation de magasin devient une présentation, sans changer votre métier.",
-  "fil": "Commerçant et apport d'affaires",
+  "fil": "Commerçant apporteur d'affaires",
   "illustration": {
     "nom": "magasin",
     "mots": ["Un habitué dirige une entreprise", "Vous faites les présentations"],
@@ -168,8 +168,8 @@
     },
     {
       "id": "montant",
-      "intertitre": "Combien pour une présentation réussie ?",
-      "accent": "présentation",
+      "intertitre": "Quelle commission pour un commerçant ?",
+      "accent": "commission",
       "fond": "sable",
       "bloc": {
         "type": "formule",
@@ -244,7 +244,7 @@
   "questions": [
     {
       "question": "Faut-il créer une autre entreprise à côté de mon commerce ?",
-      "reponse": "Un numéro SIREN actif est nécessaire pour signer, et votre commerce en possède déjà un. Voyez avec votre comptable si l'activité déclarée doit être complétée.",
+      "reponse": "Non, le SIREN actif de votre commerce suffit pour signer avec Axion-IA.com. Voyez avec votre comptable si l'activité déclarée doit être complétée pour l'apport d'affaires.",
       "sources": [
         {
           "type": "site",
@@ -259,7 +259,7 @@
     },
     {
       "question": "Puis-je utiliser les adresses de ma carte de fidélité ?",
-      "reponse": "Non. Vos clients vous les ont confiées pour vos offres. Parlez-en de vive voix, puis transmettez seulement les coordonnées de la personne qui l'accepte.",
+      "reponse": "Non, vos clients ont donné leur adresse pour les offres du magasin. Parlez-leur de vive voix, puis transmettez à Axion-IA.com les seules coordonnées de la personne qui l'accepte.",
       "sources": [
         {
           "type": "site",
@@ -270,7 +270,7 @@
     },
     {
       "question": "Puis-je laisser des flyers près de la caisse ?",
-      "reponse": "Oui, dans votre propre magasin. Le plus efficace reste de le remettre en main propre à un client qui dirige une entreprise, avec un mot personnel.",
+      "reponse": "Oui, un commerçant peut laisser les flyers d'Axion-IA.com dans son propre magasin. Le plus efficace reste de le remettre en main propre à un client qui dirige une entreprise.",
       "sources": [
         {
           "type": "site",
@@ -281,7 +281,7 @@
     },
     {
       "question": "Mon client me demande le prix, que lui dire ?",
-      "reponse": "Que La Journée IA a un prix public, affiché sur Axion-IA.com. Pour le reste, l'équipe lui répond : vous n'avez aucun devis à commenter.",
+      "reponse": "Répondez que La Journée IA a un prix public, affiché sur Axion-IA.com. L'équipe lui explique le reste : un apporteur d'affaires n'a aucun devis à commenter.",
       "sources": [
         {
           "type": "site",
@@ -292,7 +292,7 @@
     },
     {
       "question": "Que touche un commerçant quand son client commande La Journée IA ?",
-      "reponse": "À titre indicatif, selon le contrat : {{commission}} HT par Journée IA payée au prix public, et {{taux}} des frais de mise en service payés.",
+      "reponse": "Un commerçant apporteur touche, à titre indicatif, selon le contrat, {{commission}} HT pour une Journée IA que son client a payée au prix public. À part : {{taux}} des frais de mise en service payés.",
       "sources": [
         {
           "type": "site",
@@ -308,7 +308,7 @@
     },
     {
       "question": "Et si aucun client ne convient pendant des semaines ?",
-      "reponse": "Rien ne se passe : aucun objectif ni volume n'est fixé. Vous reprenez le jour où une conversation s'y prête, sans justification à donner.",
+      "reponse": "Rien ne change : Axion-IA.com ne fixe au commerçant ni objectif ni volume. Il reprend le jour où une conversation s'y prête, sans justification à donner.",
       "sources": [
         {
           "type": "site",
@@ -319,7 +319,7 @@
     },
     {
       "question": "Puis-je présenter mon propre magasin ?",
-      "reponse": "Non, le contrat vise d'autres entreprises que la vôtre. Si La Journée IA vous intéresse pour votre commerce, demandez un échange comme n'importe quel client.",
+      "reponse": "Non, un apporteur d'affaires ne déclare pas son propre commerce. Si La Journée IA vous intéresse pour votre magasin, demandez un échange à Axion-IA.com comme n'importe quel client.",
       "sources": [
         {
           "type": "site",
@@ -365,8 +365,8 @@
     }
   ],
   "appel": {
-    "intertitre": "Un nom de client vous vient déjà ?",
-    "accent": "déjà",
+    "intertitre": "Quel habitué du magasin dirige une entreprise ?",
+    "accent": "habitué",
     "texte": "Choisissez un moment calme pour le magasin, et racontez-nous vos clients. On regarde ensemble par qui commencer."
   },
   "avantages": [],

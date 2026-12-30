@@ -1,13 +1,13 @@
 {
   "slug": "recommander-la-journee-ia-reseau-de-magasins",
-  "titre": "Apporteur d'affaires : La Journée IA et les magasins",
-  "description": "Promotions, remontées des points de vente, marge de chaque magasin : de quoi ouvrir la discussion avec la direction d'un réseau.",
+  "titre": "Apporteur d'affaires : présenter une enseigne de magasins",
+  "description": "Promotions, remontées des boutiques, marge de chaque magasin : quoi dire à la direction d'une enseigne, et qui joindre, du siège au franchisé.",
   "h1": "Comment présenter La Journée IA à un réseau de magasins ?",
   "h1Accent": "magasins",
   "accroche": "Une bonne idée pour une boutique, et toutes en profitent.",
-  "reponse": "Partez d'une tâche qui se répète dans chaque point de vente, pas de la technique. Vous présentez la direction à Axion-IA.com, qui explique l'offre.",
-  "fil": "Auprès d'un réseau de magasins",
-  "misAJour": "2026-12-29",
+  "reponse": "Partez d'une tâche que chaque point de vente refait de son côté, comme lancer une promotion ou remonter ses chiffres. Avec l'accord de la direction, l'apporteur d'affaires présente l'enseigne à Axion-IA.com.",
+  "fil": "La Journée IA dans un réseau de magasins",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "magasin",
     "mots": ["Rayon", "Caisse", "Siège"],
@@ -186,8 +186,8 @@
     },
     {
       "id": "offre",
-      "intertitre": "Que découvre ce dirigeant pendant La Journée IA ?",
-      "accent": "découvre",
+      "intertitre": "Dans quel magasin se tient La Journée IA ?",
+      "accent": "quel magasin",
       "fond": "peche",
       "bloc": {
         "type": "offre",
@@ -203,15 +203,14 @@
           }
         ],
         "paragraphes": [
-          "La journée se tient sur place : les tâches sont regardées le matin, les équipes sont formées l'après-midi.",
-          "Pour un réseau, le site de départ se choisit avec Axion-IA.com. La page de La Journée IA détaille le déroulé."
+          "Le site de départ se choisit avec Axion-IA.com : le siège, un entrepôt ou un point de vente. Les tâches y sont regardées le matin, les équipes formées l'après-midi.",
+          "La page de La Journée IA détaille ce déroulé et affiche le prix de la journée."
         ]
       }
     },
     {
       "id": "commission",
-      "intertitre": "Que vous rapporte une présentation qui aboutit ?",
-      "accent": "rapporte",
+      "intertitre": "Que vous rapporte une enseigne qui achète La Journée IA ?",
       "fond": "ivoire",
       "bloc": {
         "type": "formule",
@@ -311,7 +310,7 @@
   "questions": [
     {
       "question": "Qui contacter dans un réseau de magasins pour parler d'intelligence artificielle ?",
-      "reponse": "La personne qui fixe les règles communes, comme le directeur général ou le responsable du réseau. Demandez à un responsable de boutique de vous indiquer son nom.",
+      "reponse": "Dans un réseau de magasins, contactez la personne qui fixe les règles communes, directeur général ou responsable du réseau. Un responsable de boutique peut vous donner son nom.",
       "sources": [
         {
           "type": "plan12A",
@@ -345,7 +344,7 @@
     },
     {
       "question": "Un ancien chef de rayon peut-il recommander son ancienne enseigne ?",
-      "reponse": "Oui, s'il n'en est plus salarié et si ses anciens engagements le permettent. Il déclare l'entreprise avec l'accord d'une personne de la direction qu'il a jointe.",
+      "reponse": "Oui, si l'ancien chef de rayon n'est plus salarié de l'enseigne et si ses anciens engagements le permettent. Il la déclare avec l'accord d'une personne de la direction qu'il a jointe.",
       "sources": [
         {
           "type": "plan12A",
@@ -355,7 +354,7 @@
     },
     {
       "question": "La Journée IA convient-elle à un réseau de franchisés ?",
-      "reponse": "La journée se tient dans les locaux d'une entreprise : le franchiseur ou un franchisé peut la demander. Axion-IA.com voit avec lui quelle structure est concernée.",
+      "reponse": "Oui, chez le franchiseur comme chez un franchisé : La Journée IA se tient dans les locaux de l'entreprise qui la demande. Axion-IA.com voit avec elle quelle structure est concernée.",
       "sources": [
         {
           "type": "plan12A",
@@ -365,7 +364,7 @@
     },
     {
       "question": "Un représentant qui visite des boutiques peut-il devenir apporteur d'affaires ?",
-      "reponse": "Oui, sans exclusivité ni frais d'entrée, avec un SIREN actif. Vérifiez seulement que vos contrats de représentation vous laissent présenter une autre offre.",
+      "reponse": "Oui, un représentant peut signer le contrat d'apporteur d'Axion-IA.com avec son SIREN actif. Il vérifie seulement que ses contrats de représentation le laissent présenter une autre offre dans les boutiques.",
       "sources": [
         {
           "type": "plan12A",

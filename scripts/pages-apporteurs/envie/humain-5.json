@@ -442,8 +442,8 @@
       "visites": "Faites le tour des bureaux de votre rue, un flyer à la main. On vous connaît comme voisin, la porte s'ouvre volontiers."
     },
     "appel": {
-      "intertitre": "Un nom de client vous vient déjà ?",
-      "accent": "déjà",
+      "intertitre": "Quel habitué du magasin dirige une entreprise ?",
+      "accent": "habitué",
       "texte": "Choisissez un moment calme pour le magasin, et racontez-nous vos clients. On regarde ensemble par qui commencer."
     }
   }

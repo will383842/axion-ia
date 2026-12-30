@@ -5,10 +5,10 @@
   "h1": "Courtier en assurance : devenir apporteur d'affaires ?",
   "h1Accent": "apporteur d'affaires",
   "accroche": "Vous protégez leur entreprise. Aidez-la aussi à avancer.",
-  "reponse": "Relisez d'abord vos mandats, puis interrogez votre association professionnelle ou un conseil. Côté Axion-IA.com, le contrat demande un SIREN actif et ne demande aucune exclusivité.",
+  "reponse": "Un courtier en assurance peut devenir apporteur d'affaires si ses mandats et les règles de sa profession le permettent : c'est à vérifier d'abord. Axion-IA.com demande un SIREN actif, sans exclusivité.",
   "chapo": "Votre métier a ses propres règles, et ce n'est pas à nous de les lire à votre place. Voici où regarder, puis ce que notre contrat prévoit.",
-  "fil": "Courtier en assurance",
-  "misAJour": "2026-12-29",
+  "fil": "Courtier en assurance apporteur d'affaires",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "chemin",
     "mots": ["Vérifier d'abord", "Puis présenter"],
@@ -294,7 +294,7 @@
     },
     {
       "id": "commission",
-      "intertitre": "Quand la commission est-elle due ?",
+      "intertitre": "Quand la commission du courtier est-elle due ?",
       "accent": "commission",
       "fond": "ivoire",
       "bloc": {
@@ -383,7 +383,7 @@
   "questions": [
     {
       "question": "Dois-je prévenir les compagnies que je représente ?",
-      "reponse": "Vos mandats et vos conventions le disent : relisez-les d'abord. En signant chez nous, vous déclarez qu'aucune clause ni aucune règle de votre profession ne s'y oppose.",
+      "reponse": "Vos mandats et vos conventions avec les compagnies le disent : relisez-les d'abord. En signant avec Axion-IA.com, vous déclarez qu'aucune clause ni aucune règle de votre profession ne s'y oppose.",
       "sources": [
         {
           "type": "site",
@@ -394,7 +394,7 @@
     },
     {
       "question": "Puis-je signaler à Axion-IA.com une entreprise que j'assure déjà ?",
-      "reponse": "Oui, avec son accord et si Axion-IA.com ne la suit pas déjà. Indiquez que vous l'assurez, comme le contrat le demande à l'article 8.4.",
+      "reponse": "Oui, avec l'accord de cette entreprise et si Axion-IA.com ne la suit pas déjà. Le courtier indique qu'il l'assure, comme l'article 8.4 du contrat le demande.",
       "sources": [
         {
           "type": "site",
@@ -436,7 +436,7 @@
     },
     {
       "question": "Combien touche un courtier quand son client commande une Journée IA ?",
-      "reponse": "À titre indicatif, selon le contrat : {{commission}} HT par Journée IA payée par le client, et {{taux}} des frais de mise en service payés.",
+      "reponse": "Pour ce client, le courtier touche {{commission}} HT par Journée IA payée. Sur ses frais de mise en service payés, il reçoit aussi {{taux}}, à titre indicatif, selon le contrat.",
       "sources": [
         {
           "type": "site",
@@ -452,7 +452,7 @@
     },
     {
       "question": "Comment un courtier aborde-t-il l'IA avec un dirigeant qu'il conseille ?",
-      "reponse": "Partez de ce qu'il raconte à l'échéance : saisies, plannings, courriers. Proposez alors de transmettre ses coordonnées à Axion-IA.com, avec son accord.",
+      "reponse": "Le courtier part de ce que le dirigeant raconte à l'échéance d'un contrat : saisies, plannings, courriers. Il propose alors de transmettre ses coordonnées à Axion-IA.com, avec son accord.",
       "sources": [
         {
           "type": "plan12A",
@@ -467,7 +467,7 @@
     },
     {
       "question": "Un agent général d'assurance doit-il demander à sa compagnie avant de signer ?",
-      "reponse": "Relisez votre traité ou mandat et demandez une réponse écrite à la compagnie. En signant chez nous, vous déclarez que rien ne s'y oppose.",
+      "reponse": "Oui, par prudence : l'agent général relit son traité ou son mandat et demande une réponse écrite à la compagnie. En signant avec Axion-IA.com, il déclare que rien ne s'y oppose.",
       "sources": [
         {
           "type": "site",
@@ -493,6 +493,10 @@
     {
       "type": "page",
       "slug": "offre-apporteur-d-affaires-serieuse"
+    },
+    {
+      "type": "page",
+      "slug": "recommander-la-journee-ia-transporteur"
     },
     {
       "type": "site",

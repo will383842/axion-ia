@@ -1,13 +1,13 @@
 {
   "slug": "recommander-la-journee-ia-restaurateur",
-  "titre": "Apporteur d'affaires : La Journée IA au restaurant",
-  "description": "Marge de chaque plat, commandes, plannings, plateformes de livraison : de quoi parler à la direction de plusieurs restaurants ou à un traiteur.",
+  "titre": "Apporteur d'affaires en restauration : par où commencer ?",
+  "description": "Coût d'un plat, commandes, plannings, plateformes de livraison : quoi demander à un restaurateur ou à un traiteur avant de le présenter.",
   "h1": "Comment présenter La Journée IA à un restaurateur ?",
   "h1Accent": "restaurateur",
   "accroche": "Votre table préférée mérite bien une bonne nouvelle.",
-  "reponse": "Commencez par ce qui se calcule mal entre la cuisine et le bureau : coût des plats, achats, horaires. Si la personne qui dirige veut y voir clair, faites-la connaître à Axion-IA.com.",
-  "fil": "Auprès d'un restaurateur",
-  "misAJour": "2026-12-29",
+  "reponse": "Interrogez le restaurateur sur ce qui se calcule mal entre la cuisine et le bureau : coût des plats, achats, horaires. S'il est d'accord, vous le présentez comme apporteur d'affaires à Axion-IA.com.",
+  "fil": "La Journée IA chez un restaurateur",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "magasin",
     "mots": ["Carte", "Cuisine", "Salle"],
@@ -212,8 +212,8 @@
     },
     {
       "id": "phrase",
-      "intertitre": "Quelle phrase glisser sans parler d'argent ?",
-      "accent": "argent",
+      "intertitre": "Quelle phrase glisser, et lesquelles éviter ?",
+      "accent": "lesquelles éviter",
       "fond": "peche",
       "bloc": {
         "type": "coches",
@@ -230,10 +230,10 @@
           }
         ],
         "points": [
-          "« Je connais des gens qui viennent voir comment se font vos commandes et vos plannings. »",
-          "« Vous jetterez bien moins de marchandise. »",
-          "« Il suffit d'une après-midi pour tout régler. »",
-          "« Je vous fais un prix. »"
+          "À dire : « Je connais des gens qui viennent voir comment se font vos commandes et vos plannings. »",
+          "À ne pas dire : « Vous jetterez bien moins de marchandise. »",
+          "À ne pas dire : « Il suffit d'une après-midi pour tout régler. »",
+          "À ne pas dire : « Je vous fais un prix. »"
         ],
         "croixDes": 1
       }
@@ -333,6 +333,14 @@
       "slug": "la-journee-ia-ce-que-vous-recommandez"
     },
     {
+      "type": "page",
+      "slug": "recommander-la-journee-ia-hotelier"
+    },
+    {
+      "type": "page",
+      "slug": "commercant-apporteur-d-affaires"
+    },
+    {
       "type": "site",
       "href": "/fr/journee-ia",
       "libelle": "La page de La Journée IA"
@@ -375,7 +383,7 @@
     },
     {
       "question": "Un fournisseur de restaurants peut-il devenir apporteur d'affaires ?",
-      "reponse": "Oui, avec un SIREN actif. Signalez à Axion-IA.com votre relation avec le restaurant et ne liez jamais la recommandation à vos livraisons ou à vos tarifs.",
+      "reponse": "Oui, un fournisseur de restaurants peut devenir apporteur d'affaires avec un SIREN actif. Il signale à Axion-IA.com sa relation avec le restaurant et ne lie jamais la recommandation à ses livraisons ou à ses tarifs.",
       "sources": [
         {
           "type": "plan12A",
@@ -403,7 +411,7 @@
     },
     {
       "question": "La Journée IA se déroule-t-elle en plein service au restaurant ?",
-      "reponse": "Pas forcément : la date et l'organisation se décident entre le restaurateur et Axion-IA.com. L'audit a lieu le matin, la formation l'après-midi.",
+      "reponse": "Pas forcément : le restaurateur et Axion-IA.com choisissent ensemble la date et l'organisation. Pendant La Journée IA, l'audit a lieu le matin et la formation l'après-midi.",
       "sources": [
         {
           "type": "plan12A",
@@ -413,7 +421,7 @@
     },
     {
       "question": "Faut-il s'y connaître en IA pour recommander un restaurateur ?",
-      "reponse": "Non, aucune connaissance technique n'est demandée : vous racontez ce que vous avez vu de son organisation et Axion-IA.com explique le reste.",
+      "reponse": "Non, recommander un restaurateur ne demande aucune connaissance technique. L'apporteur d'affaires raconte ce qu'il a vu de l'organisation du restaurant, et Axion-IA.com explique le reste.",
       "sources": [
         {
           "type": "plan12A",
@@ -423,7 +431,7 @@
     },
     {
       "question": "Comment déclarer un restaurant à Axion-IA.com ?",
-      "reponse": "Depuis votre espace, avec le nom de la personne rencontrée et son accord. L'établissement vous est alors réservé 60 jours.",
+      "reponse": "L'apporteur d'affaires déclare le restaurant depuis son espace, avec le nom de la personne rencontrée et son accord. L'établissement lui est alors réservé 60 jours.",
       "sources": [
         {
           "type": "plan12A",
