@@ -157,6 +157,20 @@ export function verifierPorteSansTolerance(porte: IssuePointFinal): DecisionPubl
 }
 
 /**
+ * Article de la nouvelle chaîne publié sans relecture : en plus de la règle ci-dessus, AUCUN contrôle
+ * non évalué, même de forme (les contrôles jamais écrits ne figurent pas au verdict). Échec fermé.
+ */
+export function verifierPorteToutEvalue(porte: IssuePointFinal): DecisionPublicationAuto {
+  const base = verifierPorteSansTolerance(porte);
+  if (!base.autorise) return base;
+  const v = verdictLisible(porte);
+  if (!v || [...v.motifs, ...v.criteres].some((x) => x.statut === "non_evalue")) {
+    return refuse("porte_non_evalue");
+  }
+  return OK;
+}
+
+/**
  * Ancienne règle, gardée pour l'INDEXATION seulement (naissance indexable, `double-condition-article.ts`
  * et `doubleConditionPlan365Verifiee`) : verdict « publiable », aucun motif, aucun critère hors « ok ».
  * Ce n'est PAS une décision de blocage : la publication, elle, passe par `decider` (C50). Un article

@@ -14,6 +14,7 @@ import {
   UN_A_UN_TIERS,
   type PricingTier,
 } from "@/content/pricing";
+import { marquerBlocsExemple, refuseLAdmission } from "../../fact-check/blocs-exemple";
 import { detecterInterditsSurface, raisonInterdit } from "@/lib/contenu/interdits-publication";
 import { nettoyer, texteDe, titres } from "../html";
 import { estMontantAffichable, findNonSsotPrices } from "../../quality/price-gate";
@@ -301,6 +302,19 @@ function contexteDuBloc(
   return { titres: lusTitres, avant: lus, suivant };
 }
 
+/** Les titres d'un bloc et le texte qui le précède ferment-ils l'exception ? */
+const entourageFerme = (contexte: {
+  readonly titres: ReadonlyArray<string>;
+  readonly avant: ReadonlyArray<string>;
+}): boolean =>
+  contexte.titres.some((t) => parleDeLaMaison(t) || JOURNEE_SUR_PLACE.test(comparable(t))) ||
+  contexte.avant.some(
+    (t) =>
+      parleDeLaMaison(t) ||
+      JOURNEE_SUR_PLACE.test(comparable(t)) ||
+      resteUneOffre(comparable(t).replace(OFFRE_DU_LECTEUR, " ")),
+  );
+
 /**
  * Entoure de repères les blocs `apport:A` qui portent l'étiquette en texte VISIBLE et aucun mot
  * d'offre : ni dans le bloc, ni dans ses titres, ni dans le texte qui le précède (« offre » :
@@ -322,20 +336,57 @@ function repererExemples(html: string, titreArticle: string): string {
       );
       if (contexte === null) return ferme;
       const dansBloc = [visible, interieur, texteLu(nettoyer(interieur))];
-      if (
-        dansBloc.some((t) => t === null || fermeDansLeBloc(t)) ||
-        contexte.titres.some((t) => parleDeLaMaison(t) || JOURNEE_SUR_PLACE.test(comparable(t))) ||
-        contexte.avant.some(
-          (t) =>
-            parleDeLaMaison(t) ||
-            JOURNEE_SUR_PLACE.test(comparable(t)) ||
-            resteUneOffre(comparable(t).replace(OFFRE_DU_LECTEUR, " ")),
-        )
-      )
+      if (dansBloc.some((t) => t === null || fermeDansLeBloc(t)) || entourageFerme(contexte))
         return ferme;
       if (!paragrapheSuivantTolere(contexte.suivant)) return ferme;
       return `${DEBUT_EXEMPLE}${entier}${FIN_EXEMPLE}`;
     });
+}
+
+/**
+ * Entoure des mêmes repères les blocs d'un exemple « Hypothèses de calcul » À TABLEAU (règle
+ * partagée `marquerBlocsExemple`) : ses montants sont ceux du lecteur. Refusé sans tableau, dans un
+ * exemple type déjà refusé, ou hors des bornes d'un exemple étiqueté : `entourageFerme` (titres et
+ * texte avant), `fermeDansLeBloc` (le bloc) et `paragrapheSuivantTolere` (le vrai texte suivant).
+ * Un bloc déjà dans un exemple admis n'est pas repéré une seconde fois. Dans un bloc admis, un tarif
+ * actuel ou ancien et toute phrase qui nomme la maison ou une offre restent jugés.
+ */
+function repererHypotheses(html: string, titreArticle: string): string {
+  const segments = html.split(/(?=<(?:p|li|td|h2|h3)[\s>])/i);
+  const marques = marquerBlocsExemple(segments);
+  const BLOC = /^<(p|li|td|h2|h3)(?=[\s>])[\s\S]*?<\/\1>/i;
+  const admis = marques.map(() => false);
+  for (let debut = 0; debut < segments.length; debut++) {
+    if (!marques[debut] || marques[debut - 1]) continue;
+    let fin = debut;
+    while (marques[fin + 1]) fin += 1;
+    const bloc = segments.slice(debut, fin + 1).join("");
+    const precede = segments.slice(0, debut).join("");
+    const jusquAuBloc = precede + bloc;
+    if (precede.split(DEBUT_EXEMPLE).length > precede.split(FIN_EXEMPLE).length) continue;
+    // Les repères ôtés : seuls, ils passeraient pour le texte qui suit le bloc.
+    const apres = segments
+      .slice(fin + 1)
+      .join("")
+      .replace(/[\uE001-\uE004]/g, "");
+    const contexte = contexteDuBloc(precede, apres, titreArticle);
+    const lu = texteLu(nettoyer(bloc));
+    const refuse =
+      !/<table[\s>]/i.test(bloc) ||
+      jusquAuBloc.split(DEBUT_FERME).length !== jusquAuBloc.split(FIN_FERME).length ||
+      bloc.includes(DEBUT_FERME) ||
+      contexte === null ||
+      entourageFerme(contexte) ||
+      lu === null ||
+      fermeDansLeBloc(lu) ||
+      !paragrapheSuivantTolere(contexte.suivant);
+    if (!refuse) {
+      for (let k = debut; k <= fin; k++) admis[k] = !refuseLAdmission(segments[k]!);
+    }
+  }
+  return segments
+    .map((s, k) => (admis[k] ? s.replace(BLOC, `${DEBUT_EXEMPLE}$&${FIN_EXEMPLE}`) : s))
+    .join("");
 }
 
 interface Phrase {
@@ -348,16 +399,17 @@ interface Phrase {
 
 /** Une phrase à cheval sur le bloc n'est pas dans l'exemple : elle reste jugée en entier. */
 function situer(phrases: ReadonlyArray<string>): Phrase[] {
-  let dedans = false;
-  let dansFerme = false;
+  // Profondeurs, pas des drapeaux : un repère fermé à l'intérieur d'un autre ne ferme pas l'autre.
+  let dedans = 0;
+  let dansFerme = 0;
   return phrases.map((brute) => {
     let exemple = true;
     let ferme = false;
     for (const morceau of brute.split(/([\uE001-\uE004])/)) {
-      if (morceau === DEBUT_EXEMPLE) dedans = true;
-      else if (morceau === FIN_EXEMPLE) dedans = false;
-      else if (morceau === DEBUT_FERME) dansFerme = true;
-      else if (morceau === FIN_FERME) dansFerme = false;
+      if (morceau === DEBUT_EXEMPLE) dedans += 1;
+      else if (morceau === FIN_EXEMPLE) dedans -= 1;
+      else if (morceau === DEBUT_FERME) dansFerme += 1;
+      else if (morceau === FIN_FERME) dansFerme -= 1;
       else if (/[^\s.]/.test(morceau)) {
         if (!dedans) exemple = false;
         if (dansFerme) ferme = true;
@@ -463,7 +515,7 @@ function phrasesSituees(c: ContenuPorte): Phrase[] {
     )
     .flatMap((v) =>
       texteDe(
-        nettoyer(repererExemples(v, c.titre)).replace(
+        nettoyer(repererHypotheses(repererExemples(v, c.titre), c.titre)).replace(
           /<\/(?:h[1-6]|p|li|td|th|tr|dd|dt|blockquote|figcaption|div|section)\s*>/gi,
           "$&. ",
         ),
