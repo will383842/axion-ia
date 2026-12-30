@@ -1,12 +1,13 @@
 // @vitest-environment node
 
 /**
- * Lots P1 et P2 — devis, facture et avoir en charte v2 (refonte 2027), ÉTEINTS.
+ * Lots P1 et P2, puis bascule (REFONTE-436) — devis, facture et avoir en charte v2.
  *
- *  1. le TEXTE est celui de la pièce actuelle (v7 et v3), mêmes données, variante par variante ;
+ *  1. le TEXTE est celui des versions précédentes archivées (v7 et v3), mêmes données, variante par
+ *     variante, aux différences nommées près ;
  *  2. le rendu réel aboutit ;
  *  3. aucun bleu : aucune couleur écrite en dur, aucune lecture de `charte/v1` ;
- *  4. rien ne bascule : interrupteur à « ancienne ».
+ *  4. la bascule est déclarée : interrupteur à « nouvelle ».
  */
 
 import fs from "node:fs";
@@ -16,11 +17,11 @@ import { describe, expect, it } from "vitest";
 import { renderPdfToBuffer } from "@/server/qualiopi/documents/render";
 import { offreFictive } from "@/server/qualiopi/devis/offre-fixtures.spec-util";
 import { vueFormules } from "@/server/qualiopi/devis/vue-formules";
-import { DevisPdf, type DevisData } from "../../devis";
-import { FacturePdf } from "../../facture";
+import { DevisPdf as NouveauDevis, type DevisData } from "../../devis";
+import { FacturePdf as NouvelleFacture } from "../../facture";
+import { DevisPdf as DevisV7 } from "../../archives/devis.v7";
+import { FacturePdf as FactureV3 } from "../../archives/facture.v3";
 import { CAS_FACTURE, IDENTITE_FACTURE } from "../../__tests__/facture-cas.spec-util";
-import { DevisPdf2027 } from "../devis";
-import { FacturePdf2027 } from "../facture";
 import { PDF_V2027 } from "../interrupteur";
 import { comparerTexteIdentique } from "./texte-identique";
 
@@ -127,14 +128,14 @@ function exigerMemeTexte(
 describe("devis et facture v2027 — même texte, aux différences nommées près", () => {
   for (const [nom, data] of CAS_DEVIS) {
     it(`devis : ${nom}`, () => {
-      exigerMemeTexte(<DevisPdf data={data} />, <DevisPdf2027 data={data} />, DIFFERENCES_DEVIS);
+      exigerMemeTexte(<DevisV7 data={data} />, <NouveauDevis data={data} />, DIFFERENCES_DEVIS);
     });
   }
   for (const [nom, data] of VARIANTES_FACTURE) {
     it(`facture : ${nom}`, () => {
       exigerMemeTexte(
-        <FacturePdf data={data} />,
-        <FacturePdf2027 data={data} />,
+        <FactureV3 data={data} />,
+        <NouvelleFacture data={data} />,
         DIFFERENCES_FACTURE,
       );
     });
@@ -142,8 +143,8 @@ describe("devis et facture v2027 — même texte, aux différences nommées prè
 
   it("le rendu réel aboutit", async () => {
     for (const element of [
-      <DevisPdf2027 key="d" data={CAS_DEVIS[4]![1]} />,
-      <FacturePdf2027 key="f" data={CAS_FACTURE[1]![1]} />,
+      <NouveauDevis key="d" data={CAS_DEVIS[4]![1]} />,
+      <NouvelleFacture key="f" data={CAS_FACTURE[1]![1]} />,
     ]) {
       const pdf = await renderPdfToBuffer(element);
       expect(pdf.buffer.subarray(0, 4).toString()).toBe("%PDF");
@@ -151,15 +152,15 @@ describe("devis et facture v2027 — même texte, aux différences nommées prè
   }, 60_000);
 
   it("aucune couleur en dur, aucune lecture de la charte v1 (donc aucun bleu)", () => {
-    for (const fichier of ["devis.tsx", "facture.tsx", "composition-pieces.tsx"]) {
-      const source = fs.readFileSync(path.join(__dirname, "..", fichier), "utf8");
+    for (const fichier of ["../../devis.tsx", "../../facture.tsx", "../composition-pieces.tsx"]) {
+      const source = fs.readFileSync(path.join(__dirname, fichier), "utf8");
       expect(source).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
       expect(source).not.toMatch(/charte\/v1|C\.bleu/);
     }
   });
 
-  it("rien ne bascule : devis et facture restent à l'ancienne version", () => {
-    expect(PDF_V2027.devis).toBe("ancienne");
-    expect(PDF_V2027.facture).toBe("ancienne");
+  it("la bascule est déclarée : devis et facture à la nouvelle version", () => {
+    expect(PDF_V2027.devis).toBe("nouvelle");
+    expect(PDF_V2027.facture).toBe("nouvelle");
   });
 });

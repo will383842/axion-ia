@@ -113,21 +113,23 @@ function preparerPolices(): void {
  * e-mail ou une référence recopiée serait fausse). L'adresse du site n'est jamais coupée.
  */
 const LARGEUR_LIGNE = 34;
+/** Plus le corps est petit, plus la ligne tient de caractères (34 valent à 10 pt). */
+const LARGEUR_MAX = 56;
 
 /** Largeur approchée, en lettres courantes : capitales, « m », « w » et « @ » comptent plus. */
 function largeur(texte: string): number {
   return [...texte].reduce((n, c) => n + (/[A-ZÀ-ÖØ-Þmw@%&]/.test(c) ? 1.3 : 1), 0);
 }
 
-function lignesDuMot(mot: string): string[] {
+function lignesDuMot(mot: string, max: number): string[] {
   const morceaux = mot.split(/(?<=[@./_-])/).flatMap((morceau) => {
-    if (largeur(morceau) <= LARGEUR_LIGNE) return [morceau];
-    return morceau.match(/.{1,26}/g) ?? [morceau];
+    if (largeur(morceau) <= max) return [morceau];
+    return morceau.match(new RegExp(`.{1,${Math.floor(max * 0.75)}}`, "g")) ?? [morceau];
   });
   const lignes: string[] = [];
   for (const morceau of morceaux) {
     const derniere = lignes.at(-1);
-    if (derniere !== undefined && largeur(derniere + morceau) <= LARGEUR_LIGNE) {
+    if (derniere !== undefined && largeur(derniere + morceau) <= max) {
       lignes[lignes.length - 1] = derniere + morceau;
     } else lignes.push(morceau);
   }
@@ -135,11 +137,11 @@ function lignesDuMot(mot: string): string[] {
 }
 
 /** Le texte, avec un retour à la ligne dans chaque mot trop large. Aucun caractère ajouté d'autre. */
-export function couperSansTiret(texte: string): string {
+export function couperSansTiret(texte: string, max: number = LARGEUR_LIGNE): string {
   return texte
     .split(/(\s+)/)
     .map((mot) =>
-      largeur(mot) <= LARGEUR_LIGNE || mot.startsWith("http") ? mot : lignesDuMot(mot).join("\n"),
+      largeur(mot) <= max || mot.startsWith("http") ? mot : lignesDuMot(mot, max).join("\n"),
     )
     .join("");
 }
@@ -163,6 +165,24 @@ function adapterStyle(style: unknown): unknown {
   return sortie;
 }
 
+/** Corps du texte, lu dans son style (le dernier l'emporte) ; 10,5 pt à défaut. */
+function corps(style: unknown): number | undefined {
+  if (Array.isArray(style))
+    return style
+      .map(corps)
+      .filter((n) => n !== undefined)
+      .at(-1);
+  if (style === null || typeof style !== "object") return undefined;
+  const taille = (style as Style)["fontSize"];
+  return typeof taille === "number" ? taille : undefined;
+}
+
+/** Seuls les PETITS corps allongent la ligne ; un titre ou un filigrane n'est pas découpé plus tôt. */
+function largeurPour(style: unknown): number {
+  const taille = Math.min(10.5, Math.max(6, corps(style) ?? 10.5));
+  return Math.min(LARGEUR_MAX, Math.round((LARGEUR_LIGNE * 10) / taille));
+}
+
 function adapter(noeud: React.ReactNode): React.ReactNode {
   if (Array.isArray(noeud)) return React.Children.map(noeud, adapter);
   if (!React.isValidElement(noeud)) return noeud;
@@ -184,7 +204,7 @@ function adapter(noeud: React.ReactNode): React.ReactNode {
   if (estTexte) props["hyphenationCallback"] = motEntier;
   const brut = element.props["children"] as React.ReactNode;
   const decouper = (n: React.ReactNode): React.ReactNode =>
-    typeof n === "string" ? couperSansTiret(n) : n;
+    typeof n === "string" ? couperSansTiret(n, largeurPour(element.props["style"])) : n;
   const enfants = !estTexte ? brut : Array.isArray(brut) ? brut.map(decouper) : decouper(brut);
   return Array.isArray(enfants)
     ? React.cloneElement(element, props, ...enfants.map(adapter))

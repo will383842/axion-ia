@@ -28,8 +28,8 @@ import {
   Titre,
   Tuile,
 } from "@/server/qualiopi/documents/charte/v2";
-import { DevisPdf2027 } from "./devis";
-import { FacturePdf2027 } from "./facture";
+import { DevisPdf } from "../devis";
+import { FacturePdf } from "../facture";
 import type { OrganismeIdentite } from "@/server/qualiopi/documents/organisme";
 import {
   LEGAL_MENTIONS,
@@ -115,7 +115,7 @@ const CLIENT_SPECIMEN = { raisonSociale: "Client fictif", adresse: "Adresse fict
 
 function specimenDevis(): React.ReactElement<DocumentProps> {
   return (
-    <DevisPdf2027
+    <DevisPdf
       data={{
         numero: NUMERO,
         dateEmission: "01/01/2027",
@@ -131,7 +131,7 @@ function specimenDevis(): React.ReactElement<DocumentProps> {
 
 function specimenFacture(): React.ReactElement<DocumentProps> {
   return (
-    <FacturePdf2027
+    <FacturePdf
       data={{
         numero: NUMERO,
         dateEmission: "01/01/2027",

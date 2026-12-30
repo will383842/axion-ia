@@ -9,14 +9,13 @@ import React from "react";
 import { getDocumentProxy } from "unpdf";
 import { describe, expect, it } from "vitest";
 import { renderPdfToBuffer } from "@/server/qualiopi/documents/render";
+import { avecFiligraneApercu } from "@/server/qualiopi/documents/apercu-filigrane";
 import { CHARTE2_ESPACES } from "@/server/qualiopi/documents/charte/v2";
 import type { PreuveSignature } from "@/server/qualiopi/documents/base-layout";
-import type { DevisData } from "../../devis";
-import type { FactureData } from "../../facture";
+import { DevisPdf, type DevisData } from "../../devis";
+import { FacturePdf, type FactureData } from "../../facture";
 import { CAS_FACTURE, IDENTITE_FACTURE } from "../../__tests__/facture-cas.spec-util";
 import { couperSansTiret } from "../composition-pieces";
-import { DevisPdf2027 } from "../devis";
-import { FacturePdf2027 } from "../facture";
 
 interface Fragment {
   page: number;
@@ -90,15 +89,15 @@ const BORD_PAGE = 595.28 - CHARTE2_ESPACES.margeCote + 0.5;
 describe("raison sociale vide", () => {
   const sans = { ...IDENTITE, raisonSociale: "" };
   it("la facture n'imprime jamais « SIRET d' » seul, ni le devis « Pour » seul", async () => {
-    const f = tout(await fragments(<FacturePdf2027 data={{ ...FACTURE, identite: sans }} />));
+    const f = tout(await fragments(<FacturePdf data={{ ...FACTURE, identite: sans }} />));
     expect(f).toContain("SIRETd'AXIONIASAS");
-    const d = tout(await fragments(<DevisPdf2027 data={{ ...DEVIS, identite: sans }} />));
+    const d = tout(await fragments(<DevisPdf data={{ ...DEVIS, identite: sans }} />));
     expect(d).toContain("PourAXIONIASAS");
   }, 60_000);
 
   it("facture déclassée : le bandeau nomme la société, pas « l'organisme »", async () => {
     const f = tout(
-      await fragments(<FacturePdf2027 data={{ ...FACTURE, identite: sans, estSpecimen: true }} />),
+      await fragments(<FacturePdf data={{ ...FACTURE, identite: sans, estSpecimen: true }} />),
     );
     expect(f).toContain("Identitéd'AXIONIASASincomplète");
     expect(f).not.toContain("l'organisme");
@@ -111,12 +110,12 @@ describe("devis signé : la société nommée, jamais « l'organisme »", () => 
     signatures: { client: preuve(p), axionia: preuve(p) },
   });
   it("en ligne", async () => {
-    const t = tout(await fragments(<DevisPdf2027 data={signe({ provider: "docuseal" })} />));
+    const t = tout(await fragments(<DevisPdf data={signe({ provider: "docuseal" })} />));
     expect(t).toContain("conservésparAXIONIASAS.");
     expect(t).not.toContain("l'organisme");
   }, 60_000);
   it("sur papier", async () => {
-    const t = tout(await fragments(<DevisPdf2027 data={signe({ methode: "papier_scanne" })} />));
+    const t = tout(await fragments(<DevisPdf data={signe({ methode: "papier_scanne" })} />));
     expect(t).toContain("verséeaudossierparAXIONIASAS.");
     expect(t).not.toContain("l'organisme");
   }, 60_000);
@@ -130,7 +129,7 @@ describe("données absentes", () => {
       identite: { ...IDENTITE, nda: "", tvaIntracom: "" },
       client: { raisonSociale: "Client sans rien" },
     };
-    const t = tout(await fragments(<FacturePdf2027 data={data} />));
+    const t = tout(await fragments(<FacturePdf data={data} />));
     expect(t).toContain("293B");
     expect(t).not.toContain("N°déclarationactivité(NDA)");
     expect(t).toContain("AdresseNonrenseigné");
@@ -138,7 +137,7 @@ describe("données absentes", () => {
     expect(t).not.toContain("Email");
     const assujettie = tout(
       await fragments(
-        <FacturePdf2027 data={{ ...data, regimeTva: "assujetti", identite: data.identite }} />,
+        <FacturePdf data={{ ...data, regimeTva: "assujetti", identite: data.identite }} />,
       ),
     );
     expect(assujettie).toContain("N°TVAintracommunautaireNonrenseigné");
@@ -147,10 +146,10 @@ describe("données absentes", () => {
 
 describe("noms, adresses et références longs", () => {
   const cas: ReadonlyArray<readonly [string, React.ReactElement]> = [
-    ["avoir sur facture d'essai", <FacturePdf2027 key="a" data={AVOIR_ESSAI} />],
+    ["avoir sur facture d'essai", <FacturePdf key="a" data={AVOIR_ESSAI} />],
     [
       "devis",
-      <DevisPdf2027
+      <DevisPdf
         key="d"
         data={{ ...DEVIS, client: CLIENT_LONG, refClient: REFERENCE, activiteLabel: "Formation" }}
       />,
@@ -207,9 +206,7 @@ describe("mise en page de la facture", () => {
   });
 
   it("trois taux de TVA : titre, tableau et totaux en page 1", async () => {
-    const f = await fragments(
-      <FacturePdf2027 data={{ ...CAS_FACTURE[1]![1], identite: IDENTITE }} />,
-    );
+    const f = await fragments(<FacturePdf data={{ ...CAS_FACTURE[1]![1], identite: IDENTITE }} />);
     for (const t of ["Détail des prestations", "Total TTC"]) {
       expect(f.find((i) => i.texte === t)!.page, t).toBe(1);
     }
@@ -218,10 +215,25 @@ describe("mise en page de la facture", () => {
 
   it("de 1 à 30 lignes, les totaux restent avec la dernière ligne du tableau", async () => {
     for (let n = 1; n <= 30; n += 1) {
-      const f = await fragments(<FacturePdf2027 data={facture(n)} />);
+      const f = await fragments(<FacturePdf data={facture(n)} />);
       const total = f.find((i) => i.texte === "Total TTC")!;
       const derniere = f.find((i) => i.texte === `Prestation d'accompagnement ${n}`)!;
       expect(total.page, `${n} lignes`).toBe(derniere.page);
     }
   }, 300_000);
+});
+
+describe("aperçu et pièce d'essai", () => {
+  it("le filigrane « APERÇU » de la console se pose sur chaque page du devis", async () => {
+    const f = await fragments(avecFiligraneApercu(DevisPdf({ data: DEVIS })));
+    const pages = new Set(f.map((i) => i.page));
+    expect(new Set(f.filter((i) => i.texte === "APERÇU").map((i) => i.page))).toEqual(pages);
+  }, 60_000);
+
+  it("la mention d'essai et son filigrane figurent sur un devis d'essai", async () => {
+    const t = tout(
+      await fragments(<DevisPdf data={{ ...DEVIS, numero: "AXI-ESSAI-DEV-2026-001" }} />),
+    );
+    expect(t).toContain("ESSAI—piècesansvaleur");
+  }, 60_000);
 });

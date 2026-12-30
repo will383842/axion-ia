@@ -43,6 +43,7 @@ import { DevisPdf as DevisPdfV3 } from "./devis.v3";
 import { DevisPdf as DevisPdfV4 } from "./devis.v4";
 import { DevisPdf as DevisPdfV5 } from "./devis.v5";
 import { DevisPdf as DevisPdfV6 } from "./devis.v6";
+import { DevisPdf as DevisPdfV7 } from "./devis.v7";
 import { ConventionTripartitePdf as ConventionTripartitePdfV4 } from "./convention-tripartite.v4";
 import { ConventionTripartitePdf as ConventionTripartitePdfV5 } from "./convention-tripartite.v5";
 import { ContratFormationPdf as ContratFormationPdfV1 } from "./contrat-formation.v1";
@@ -67,6 +68,7 @@ import { AttestationPartiellePdf as AttestationPartiellePdfV1 } from "./attestat
 import { CertificatRealisationPdf as CertificatRealisationPdfV1 } from "./certificat-realisation.v1";
 import { FacturePdf as FacturePdfV1 } from "./facture.v1";
 import { FacturePdf as FacturePdfV2 } from "./facture.v2";
+import { FacturePdf as FacturePdfV3 } from "./facture.v3";
 
 export type ComposantPiece = React.ComponentType<{ data: never; identite?: never }>;
 
@@ -142,6 +144,7 @@ export const GABARITS_ARCHIVES: Readonly<
     4: { fichier: "devis.v4.tsx", Composant: DevisPdfV4 as unknown as ComposantPiece },
     5: { fichier: "devis.v5.tsx", Composant: DevisPdfV5 as unknown as ComposantPiece },
     6: { fichier: "devis.v6.tsx", Composant: DevisPdfV6 as unknown as ComposantPiece },
+    7: { fichier: "devis.v7.tsx", Composant: DevisPdfV7 as unknown as ComposantPiece },
   },
   contrat_formation: {
     1: {
@@ -162,6 +165,7 @@ export const GABARITS_ARCHIVES: Readonly<
   facture: {
     1: { fichier: "facture.v1.tsx", Composant: FacturePdfV1 as unknown as ComposantPiece },
     2: { fichier: "facture.v2.tsx", Composant: FacturePdfV2 as unknown as ComposantPiece },
+    3: { fichier: "facture.v3.tsx", Composant: FacturePdfV3 as unknown as ComposantPiece },
   },
 };
 

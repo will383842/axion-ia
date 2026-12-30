@@ -4,7 +4,7 @@
  * REFONTE-431 — devis, facture et avoir v2027 : sur le PDF RÉEL, aucune ligne ne finit au milieu
  * d'un mot.
  *
- * Les pièces actuelles sont rendues D'ABORD, dans le même processus : c'est ce qui abîme la police
+ * Les versions précédentes (charte v1) sont rendues D'ABORD, dans le même processus : c'est ce qui abîme la police
  * partagée (voir `composition-pieces.tsx`), comme sur un serveur qui enchaîne les documents.
  */
 
@@ -14,11 +14,11 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { collectPdfTextNormalized } from "@/server/qualiopi/documents/collect-pdf-text";
 import { renderPdfToBuffer } from "@/server/qualiopi/documents/render";
 import { LEGAL_MENTIONS } from "@/server/qualiopi/legal/legal-mentions";
-import { DevisPdf, type DevisData } from "../../devis";
-import { FacturePdf } from "../../facture";
+import { DevisPdf as NouveauDevis, type DevisData } from "../../devis";
+import { FacturePdf as NouvelleFacture } from "../../facture";
+import { DevisPdf as DevisV7 } from "../../archives/devis.v7";
+import { FacturePdf as FactureV3 } from "../../archives/facture.v3";
 import { CAS_FACTURE, IDENTITE_FACTURE } from "../../__tests__/facture-cas.spec-util";
-import { DevisPdf2027 } from "../devis";
-import { FacturePdf2027 } from "../facture";
 
 const DEVIS: DevisData = {
   numero: "AXI-DEV-2026-014",
@@ -41,10 +41,10 @@ const FACTURE = CAS_FACTURE[1]![1];
 const EXONEREE = CAS_FACTURE.find(([, d]) => d.regimeTva !== "assujetti")![1];
 
 const PIECES: ReadonlyArray<readonly [string, React.ReactElement]> = [
-  ["devis formation", <DevisPdf2027 key="1" data={{ ...DEVIS, activiteLabel: "Formation" }} />],
+  ["devis formation", <NouveauDevis key="1" data={{ ...DEVIS, activiteLabel: "Formation" }} />],
   [
     "devis hors formation",
-    <DevisPdf2027
+    <NouveauDevis
       key="2"
       data={{
         ...DEVIS,
@@ -53,9 +53,9 @@ const PIECES: ReadonlyArray<readonly [string, React.ReactElement]> = [
       }}
     />,
   ],
-  ["facture", <FacturePdf2027 key="3" data={FACTURE} />],
-  ["facture exonérée", <FacturePdf2027 key="4" data={EXONEREE} />],
-  ["avoir", <FacturePdf2027 key="5" data={AVOIR} />],
+  ["facture", <NouvelleFacture key="3" data={FACTURE} />],
+  ["facture exonérée", <NouvelleFacture key="4" data={EXONEREE} />],
+  ["avoir", <NouvelleFacture key="5" data={AVOIR} />],
 ];
 
 const sansBlancs = (t: string): string => t.replace(/\s+/g, "");
@@ -107,8 +107,8 @@ function motsCoupes(source: string, lignes: readonly string[]): string[] {
 
 describe("devis, facture et avoir v2027 — aucun mot coupé en fin de ligne", () => {
   beforeAll(async () => {
-    await renderPdfToBuffer(<DevisPdf data={DEVIS} />);
-    await renderPdfToBuffer(<FacturePdf data={FACTURE} />);
+    await renderPdfToBuffer(<DevisV7 data={DEVIS} />);
+    await renderPdfToBuffer(<FactureV3 data={FACTURE} />);
   }, 60_000);
 
   for (const [nom, element] of PIECES) {
