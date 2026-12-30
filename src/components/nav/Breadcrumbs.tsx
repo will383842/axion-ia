@@ -1,5 +1,6 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { JsonLd } from "@/components/marketing/JsonLd";
 import { buildBreadcrumbJsonLd } from "@/lib/seo";
 import type { Locale } from "@/i18n/routing";
 
@@ -72,12 +73,7 @@ export async function Breadcrumbs({
             </nav>
           </div>
         </div>
-        {jsonLd ? (
-          <script
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-          />
-        ) : null}
+        {jsonLd ? <JsonLd data={jsonLd} /> : null}
       </>
     );
   }
@@ -108,12 +104,7 @@ export async function Breadcrumbs({
           })}
         </ol>
       </nav>
-      {jsonLd ? (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
-      ) : null}
+      {jsonLd ? <JsonLd data={jsonLd} /> : null}
     </>
   );
 }

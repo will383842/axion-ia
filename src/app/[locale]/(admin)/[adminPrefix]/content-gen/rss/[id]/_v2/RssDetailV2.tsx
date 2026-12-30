@@ -108,7 +108,7 @@ export function RssDetailV2({ adminPrefix, source }: Props): React.ReactElement 
           <div className="admin-filters-grid">
             <div className="admin-field">
               <label htmlFor="tags" className="admin-label">
-                Tags (CSV)
+                Étiquettes (séparées par des virgules)
               </label>
               <input
                 id="tags"
@@ -169,7 +169,7 @@ export function RssDetailV2({ adminPrefix, source }: Props): React.ReactElement 
           <div className="admin-field">
             <label className="admin-label">
               <input type="checkbox" name="autoPublish" defaultChecked={source.autoPublish} />{" "}
-              Auto-publish si score ≥ seuil
+              Publier automatiquement si la note atteint le seuil
             </label>
           </div>
           <div className="admin-field">

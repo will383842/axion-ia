@@ -2,7 +2,10 @@
 // liens simples et <details>. Remplace « Bien imprimer » quand le réglage du kit est allumé.
 
 import { apparenceCarte } from "@/features/apporteurs-reseau/carte-visite-palettes";
-import type { DonneesFlyers } from "@/features/apporteurs-reseau/supports/flyers-2027/vue";
+import {
+  couvertureDepliant,
+  type DonneesFlyers,
+} from "@/features/apporteurs-reseau/supports/flyers-2027/vue";
 import {
   CLES_KIT,
   DOCUMENTS_KIT,
@@ -13,6 +16,7 @@ import { OPTIONS_IMPRIMEUR } from "@/features/apporteurs-reseau/supports/kit-imp
 import { lienDocument, lienOnglet, type ContexteEspace } from "../../_vues/contexte";
 import { LienInerte } from "../../_vues/LienInerte";
 import { Bloc, type Fond } from "../blocs/Bloc";
+import { Chevron } from "../blocs/Chevron";
 import { Icone, type NomIcone } from "../icones";
 import { TEXTES_KIT as T } from "../textes-v10/kit-imprimer";
 import type { DonneesCarte } from "./CarteDeVisite";
@@ -64,7 +68,8 @@ function Vignette({
   flyers: DonneesFlyers;
   className: string;
 }): React.JSX.Element {
-  const recto = flyers.flyers.find((f) => f.cle === cle)?.recto;
+  const recto =
+    cle === "depliant" ? couvertureDepliant() : flyers.flyers.find((f) => f.cle === cle)?.recto;
   return (
     <span className={`shrink-0 ${className}`}>
       {recto ? (
@@ -72,8 +77,8 @@ function Vignette({
         <img
           src={recto}
           alt=""
-          width={640}
-          height={898}
+          width={cle === "depliant" ? 320 : 640}
+          height={cle === "depliant" ? 456 : 898}
           loading="lazy"
           decoding="async"
           className="h-auto w-full rounded-md shadow-md"
@@ -125,17 +130,20 @@ export function KitImprimer({
 
       <Bloc fond="safran">
         <div className="flex flex-col items-center gap-5 min-[900px]:flex-row">
-          <div aria-hidden="true" className="flex w-full max-w-md items-center justify-center">
+          <div
+            aria-hidden="true"
+            className="flex w-full max-w-md min-w-0 items-center justify-center px-2 min-[900px]:flex-1"
+          >
             {CLES_KIT.map((cle, i) => (
               <Vignette
                 key={cle}
                 cle={cle}
                 flyers={flyers}
-                className={`w-[26%] ${i ? "-ml-[5%]" : ""} ${i % 2 ? "rotate-3" : "-rotate-3"}`}
+                className={`w-[21%] ${i ? "-ml-[3%]" : ""} ${i % 2 ? "rotate-3" : "-rotate-3"}`}
               />
             ))}
           </div>
-          <div className="min-w-0">
+          <div className="min-w-0 min-[900px]:flex-1">
             <h2 className="text-[26px]! leading-tight font-extrabold">{T.tete.titre}</h2>
             <p className="mt-2 text-[18px] leading-relaxed">{T.tete.phrase}</p>
             {telephone ? (
@@ -195,11 +203,9 @@ export function KitImprimer({
                   <p className="text-terracotta-deep text-[18px] leading-snug font-extrabold">
                     {m.cles.map((c) => DOCUMENTS_KIT[c].nom).join(" + ")}
                   </p>
-                  {m.phrase ? (
-                    <blockquote className="bg-terracotta-soft col-span-2 mt-auto rounded-2xl p-3 text-[18px] leading-snug font-bold">
-                      {`«\u00a0${m.phrase}\u00a0»`}
-                    </blockquote>
-                  ) : null}
+                  <blockquote className="bg-terracotta-soft col-span-2 mt-auto rounded-2xl p-3 text-[18px] leading-snug font-bold">
+                    {`«\u00a0${m.phrase}\u00a0»`}
+                  </blockquote>
                 </div>
               </Bloc>
             </li>
@@ -278,18 +284,16 @@ export function KitImprimer({
               <details
                 key={cle}
                 data-kit-document={cle}
-                className="bg-paper border-border rounded-2xl border p-4"
+                className="group bg-paper border-border rounded-2xl border p-4"
               >
-                <summary className="flex min-h-[56px] cursor-pointer items-center gap-4 text-[20px] font-bold">
+                <summary className="flex min-h-[56px] cursor-pointer list-none items-center gap-4 text-[20px] font-bold">
                   <Vignette
                     cle={cle}
                     flyers={flyers}
                     className={cle === "carte" ? "w-16" : "w-10"}
                   />
                   <span className="min-w-0">{DOCUMENTS_KIT[cle].nom}</span>
-                  <span aria-hidden="true" className="text-terracotta-deep ml-auto">
-                    ▾
-                  </span>
+                  <Chevron className="text-terracotta-deep ml-auto" />
                 </summary>
                 <dl className="mt-2">
                   {(Object.keys(T.commande.libelles) as (keyof typeof T.commande.libelles)[]).map(

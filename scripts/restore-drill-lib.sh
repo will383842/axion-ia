@@ -27,8 +27,13 @@ _drill_resultat() {
 
 # echec <motif> <message sans donnée>
 echec() {
-  echo "❌ $2"
-  _drill_resultat "motif=$1"
+  local motif="$1" message="$2"
+  # Posé par `lire_copie`, qui tourne souvent dans un tuyau : la vraie cause se dit ici.
+  if [ -n "${WORK:-}" ] && [ -e "${WORK}/debut-rate" ]; then
+    motif=r2_illisible message="lecture R2 en échec : le début de la copie n'a pas pu être lu"
+  fi
+  echo "❌ ${message}"
+  _drill_resultat "motif=${motif}"
   exit 1
 }
 
@@ -111,10 +116,18 @@ exiger_place() {
 # À appeler sous `pipefail` : une phrase secrète fausse ou une copie coupée y fait échouer le tuyau.
 lire_copie() {
   if [ -n "${BACKUP_ENCRYPTION_PASSPHRASE_PRECEDENTE:-}" ]; then
-    # Seul le début est téléchargé : la coupure du tuyau est voulue.
+    # Seul le début est téléchargé : la coupure du tuyau est voulue, donc un code d'erreur ne compte
+    # que si les 4 Ko ne sont pas arrivés.
+    local rc=0 lus
     r2_lire s3 cp "s3://${R2_BUCKET_NAME}/${DERNIERE_CLE}" - --only-show-errors 2>/dev/null |
-      head -c 4096 >"${WORK}/debut.enc" || true
+      head -c 4096 >"${WORK}/debut.enc" || rc=$?
+    lus="$(wc -c <"${WORK}/debut.enc")"
+    if [ "${lus}" -eq 0 ] || { [ "${rc}" -ne 0 ] && [ "${lus}" -lt 4096 ]; }; then
+      : >"${WORK}/debut-rate"
+      return 1
+    fi
     choisir_phrase_sauvegarde "${WORK}/debut.enc"
+    signaler_phrase_precedente
   fi
   r2_lire s3 cp "s3://${R2_BUCKET_NAME}/${DERNIERE_CLE}" - --only-show-errors |
     decrypt_aes 2>/dev/null | gzip -dc 2>/dev/null
