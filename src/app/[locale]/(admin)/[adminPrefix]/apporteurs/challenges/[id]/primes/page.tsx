@@ -24,6 +24,7 @@ import {
 import { AdminBadge, AdminCard, AdminPageHeader, AdminTable } from "@/components/admin/ui";
 import type { AdminTableColumn } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
+import { MESSAGE_REGISTRE_PRIME } from "@/features/apporteurs-reseau/message-registre-prime";
 import { emailPrimeValideeActif } from "@/features/apporteurs-reseau/interrupteur-email-prime-validee";
 import { consoleDessinActif } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-dessin";
 import { accordsDuChallenge } from "@/features/apporteurs-reseau/accord-facture-prime";
@@ -155,7 +156,7 @@ const MESSAGES_ERREUR: Readonly<Record<string, string>> = {
   contrat_primes: CONTRAT_SANS_PRIMES,
   contrat_illisible: MESSAGE_CONTRAT_ILLISIBLE,
   avenant_refuse: MESSAGE_CHALLENGE_FERME,
-  registre: "L'entreprise n'est pas active au registre public.",
+  registre: MESSAGE_REGISTRE_PRIME,
   sous_seuil: "Le recompte est repassé sous le seuil : la prime n'est plus due.",
   compte_baisse:
     "Le compte a baissé pendant la validation (encaissement rejeté) : rien n'a été versé. Relancez le constat, puis validez de nouveau si la prime reste due.",

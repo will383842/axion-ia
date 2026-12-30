@@ -16,6 +16,8 @@ vi.mock("@/features/dossier-client/acces", () => ({
 vi.mock("@/features/apporteurs-reseau/actions-primes-console", () => ({
   creerPrimeManuelleAction: vi.fn(),
   validerPrimeAction: vi.fn(),
+  // Lecture du niveau vérifiable faite par la page : sans réponse ici.
+  validerPrime: async () => ({ ok: false }),
   refuserPrimeAction: vi.fn(),
   confirmerReprisePrimeAction: vi.fn(),
   garderPrimeAction: vi.fn(),
@@ -117,13 +119,15 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 
+import { MESSAGE_REGISTRE_PRIME } from "@/features/apporteurs-reseau/message-registre-prime";
+
 import Page from "@/app/[locale]/(admin)/[adminPrefix]/apporteurs/challenges/[id]/primes/page";
 
-const rendre = async () =>
+const rendre = async (sp: Record<string, string> = {}) =>
   renderToStaticMarkup(
     await Page({
       params: Promise.resolve({ adminPrefix: "x", id: CH }),
-      searchParams: Promise.resolve({}),
+      searchParams: Promise.resolve(sp),
     }),
   ).replace(/&#x27;/g, "'");
 
@@ -172,6 +176,12 @@ describe("primes de la console : avant le versement", () => {
     h.presente = null;
     h.noms = [];
     expect(html).toContain("a présenté Dominique Essai");
+  });
+
+  it("registre muet : la page dit la même phrase que l'action serveur", async () => {
+    const html = await rendre({ erreur: "registre" });
+    expect(html).toContain(MESSAGE_REGISTRE_PRIME);
+    expect(MESSAGE_REGISTRE_PRIME).toContain("indisponible, introuvable ou SIREN invalide");
   });
 
   it("paliers éteints : rien de tout cela", async () => {
