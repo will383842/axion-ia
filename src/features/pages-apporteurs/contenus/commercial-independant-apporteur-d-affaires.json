@@ -263,6 +263,28 @@
           }
         ]
       }
+    },
+    {
+      "id": "officiel",
+      "intertitre": "Quel texte distingue la négociation de la présentation ?",
+      "accent": "présentation",
+      "fond": "sable",
+      "bloc": {
+        "type": "sites-officiels",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "sites": [
+          {
+            "nom": "Négocier pour une entreprise : la fiche publique",
+            "adresse": "https://entreprendre.service-public.gouv.fr/vosdroits/F37410",
+            "texte": "À lire si vous négociez déjà des contrats au nom d'autres entreprises."
+          }
+        ]
+      }
     }
   ],
   "vitrine": {

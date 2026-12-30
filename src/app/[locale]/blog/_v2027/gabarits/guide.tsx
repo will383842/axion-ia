@@ -88,7 +88,8 @@ function habillerEtapes(html: string): { html: string; etapes: Etape[]; idVerif:
 }
 
 const RE_FIN_SECTION = /<div class="num-section">|<p class="(?:relance|retour-sommaire)">/;
-const RE_NUM_FIN = /<div class="num-section">[\s\S]*?<\/div>$/;
+/** Le numéro qui touche le titre, et lui seul (jamais depuis le premier numéro du bloc). */
+const RE_NUM_FIN = /<div class="num-section">(?:(?!<\/div>)[\s\S])*<\/div>$/;
 
 /** Enveloppe « À vérifier » dans UN bloc : du numéro de section au repère suivant (jamais à cheval). */
 function habillerVerif(bloc: string, id: string): string {

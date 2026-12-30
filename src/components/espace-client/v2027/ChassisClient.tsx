@@ -26,8 +26,14 @@ const ENTREES: ReadonlyArray<{ page: PageEspace; libelle: string; picto: NomPict
 /** Feuilles du châssis, dans l'ordre : la commune des espaces connectés, puis celle de l'espace client. */
 const FEUILLES = ["espaces-connectes", "espace-client"] as const;
 
-const LIENS_LEGAUX: ReadonlyArray<{ href: string; libelle: string; lu?: string }> = [
+const LIENS_LEGAUX: ReadonlyArray<{
+  href: string;
+  libelle: string;
+  lu?: string;
+  dessous?: string;
+}> = [
   { href: "/fr/contact", libelle: "Nous écrire" },
+  { href: "/fr/espace-client/a-savoir", libelle: "À savoir" },
   { href: "/fr/mentions-legales", libelle: "Mentions légales" },
   { href: "/fr/politique-confidentialite", libelle: "Confidentialité" },
   { href: "/fr/mes-donnees", libelle: "Mes données" },
@@ -37,6 +43,12 @@ const LIENS_LEGAUX: ReadonlyArray<{ href: string; libelle: string; lu?: string }
     href: "/fr/preferences-cookies",
     libelle: "Cookies",
     lu: "Cookies : choisir mes préférences",
+  },
+  // En dernier : sa précision s'écrit dessous. La page du site montre la version du jour.
+  {
+    href: "/fr/conditions-generales",
+    libelle: "Conditions générales",
+    dessous: "La version de votre commande est celle que vous avez acceptée.",
   },
 ];
 
@@ -64,7 +76,8 @@ export function ChassisClient({
   children,
 }: {
   cadre: CadreEspace;
-  courant: PageEspace;
+  /** Absent : une page de bas de page, qu'aucune entrée ne désigne. */
+  courant?: PageEspace;
   /** Page rangée sous l'entrée `courant` sans être cette entrée (une prestation, sous « Accueil »). */
   sousPage?: boolean;
   feuille?: ReactNode;
@@ -148,11 +161,21 @@ export function ChassisClient({
             </div>
             <footer className="ft">
               <nav className="ft-l" aria-label="Informations légales">
-                {LIENS_LEGAUX.map((l) => (
-                  <a key={l.href} href={l.href} {...(l.lu ? { "aria-label": l.lu } : {})}>
-                    {l.libelle}
-                  </a>
-                ))}
+                {LIENS_LEGAUX.map((l) => {
+                  const lien = (
+                    <a key={l.href} href={l.href} {...(l.lu ? { "aria-label": l.lu } : {})}>
+                      {l.libelle}
+                    </a>
+                  );
+                  return l.dessous ? (
+                    <span key={l.href} className="ft-d">
+                      {lien}
+                      <span>{l.dessous}</span>
+                    </span>
+                  ) : (
+                    lien
+                  );
+                })}
               </nav>
               <p className="ft-c">
                 © <span className="nw">Axion-IA.com</span> · Espace privé, non référencé

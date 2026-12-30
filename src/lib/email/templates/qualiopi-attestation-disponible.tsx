@@ -93,7 +93,7 @@ export function QualiopiAttestationDisponibleEmail({
       )}
       {/* 🔴 Le moment de l'attestation est celui où le stagiaire est le plus
           enclin à répondre — on glisse le rappel ICI. ⚠️ L'attestation part
-          quoi qu'il arrive : c'est un droit (L.6353-1), jamais un levier. */}
+          quoi qu'il arrive : c'est un droit (L.6313-7), jamais un levier. */}
       {p.questionnaireEnAttente === true && !heuresSeulement && (
         <Text style={emailStyles.paragraphStyle}>
           Au passage : un questionnaire vous attend encore dans votre espace. Deux minutes

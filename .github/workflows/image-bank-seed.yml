@@ -165,6 +165,7 @@ jobs:
       - name: Setup SSH
         env:
           HETZNER_SSH_KEY: ${{ secrets.HETZNER_SSH_KEY }}
+          CLE_HOTE: ${{ vars.CLE_HOTE_SSH }}
         run: |
           if [ -z "${HETZNER_SSH_KEY:-}" ]; then
             echo "::error::Secret HETZNER_SSH_KEY manquant."
@@ -173,8 +174,10 @@ jobs:
           mkdir -p ~/.ssh
           echo "$HETZNER_SSH_KEY" > ~/.ssh/id_rsa
           chmod 600 ~/.ssh/id_rsa
-          ssh-keyscan -H -T 8 178.105.55.15 >> ~/.ssh/known_hosts 2>/dev/null || true
-          ssh -o BatchMode=yes -o ConnectTimeout=10 root@178.105.55.15 'echo SSH_OK'
+          # Clé d'hôte du serveur connue d'avance (variable de dépôt).
+          [ -n "${CLE_HOTE:-}" ] || { echo "::error::variable CLE_HOTE_SSH absente."; exit 1; }
+          printf '%s\n' "$CLE_HOTE" > ~/.ssh/known_hosts
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=10 root@178.105.55.15 'echo SSH_OK'
 
       - name: Wait for container restart after deploy
         if: github.event_name == 'workflow_run'
@@ -188,7 +191,7 @@ jobs:
       - name: Libérer espace disque Hetzner
         if: inputs.portee == 'toutes' && inputs.dry_run != 'true'
         run: |
-          ssh -o BatchMode=yes root@178.105.55.15 bash <<'ENDSSH'
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 bash <<'ENDSSH'
             echo "=== Disk avant ===" && df -h / | tail -1
             docker image prune -f 2>&1 | tail -2 || true
             docker builder prune -f --keep-storage 2GB 2>&1 | tail -2 || true
@@ -203,7 +206,7 @@ jobs:
           COOLIFY_APP_UUID: ${{ secrets.COOLIFY_APP_UUID }}
         run: |
           set -euo pipefail
-          ROWS=$(ssh -o BatchMode=yes root@178.105.55.15 \
+          ROWS=$(ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 \
             'docker ps --format "{{.Names}}|{{.Status}}"' 2>&1)
           NAME=$(echo "$ROWS" | awk -F'|' -v uuid="$COOLIFY_APP_UUID" \
             '$1 ~ "^"uuid {print $1; exit}')
@@ -221,7 +224,7 @@ jobs:
           CONTAINER: ${{ steps.container.outputs.name }}
         run: |
           echo "── Counts avant seed ──"
-          ssh -o BatchMode=yes root@178.105.55.15 \
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 \
             "docker exec '$CONTAINER' node -e \
             \"try{const{PrismaClient}=require('/app/prisma/generated/client');
             const p=new PrismaClient();
@@ -241,7 +244,7 @@ jobs:
         run: |
           echo "⏳ Poll DB (max 3 min)…"
           for i in $(seq 1 18); do
-            READY=$(ssh -o BatchMode=yes root@178.105.55.15 \
+            READY=$(ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 \
               "docker exec '$CONTAINER' node -e \
               \"const {PrismaClient}=require('/app/prisma/generated/client');
               const p=new PrismaClient();
@@ -265,17 +268,17 @@ jobs:
           CONTAINER: ${{ steps.container.outputs.name }}
         run: |
           set -euo pipefail
-          scp -o BatchMode=yes -o StrictHostKeyChecking=no \
+          scp -o BatchMode=yes -o StrictHostKeyChecking=yes \
             scripts/seed-images.cjs \
             root@178.105.55.15:/tmp/seed-images.cjs
-          ssh -o BatchMode=yes root@178.105.55.15 \
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 \
             "docker cp /tmp/seed-images.cjs '$CONTAINER':/tmp/seed-images.cjs"
           # Lot « Mise en situation » : `docs/` n'est pas dans l'image Docker, la
           # fiche est donc copiée À CÔTÉ du script (lu par __dirname).
-          scp -o BatchMode=yes -o StrictHostKeyChecking=no \
+          scp -o BatchMode=yes -o StrictHostKeyChecking=yes \
             docs/image-bank/williams/fiches.json \
             root@178.105.55.15:/tmp/fiches-williams-8.json
-          ssh -o BatchMode=yes root@178.105.55.15 \
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 \
             "docker cp /tmp/fiches-williams-8.json '$CONTAINER':/tmp/fiches-williams-8.json"
           # Lots supplémentaires : même principe que williams (scp puis docker cp),
           # sous les noms que lit seed-images.cjs (LOTS_SUPPLEMENTAIRES), à côté du script.
@@ -285,10 +288,10 @@ jobs:
             DOSSIER="${LOT%%:*}"
             NOM="${LOT##*:}"
             if [ -f "docs/image-bank/$DOSSIER/fiches.json" ]; then
-              scp -o BatchMode=yes -o StrictHostKeyChecking=no \
+              scp -o BatchMode=yes -o StrictHostKeyChecking=yes \
                 "docs/image-bank/$DOSSIER/fiches.json" \
                 "root@178.105.55.15:/tmp/$NOM.json"
-              ssh -o BatchMode=yes root@178.105.55.15 \
+              ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 \
                 "docker cp /tmp/$NOM.json '$CONTAINER':/tmp/$NOM.json"
               echo "✓ $NOM.json copié"
               NB_LOTS=$((NB_LOTS + 1))
@@ -297,18 +300,18 @@ jobs:
           echo "✓ seed-images.cjs + fiches-williams-8.json + $NB_LOTS lot(s) de fiches copiés"
           # Portée « maj-textes-lots » : la liste des images CACHÉES (src/ n'est pas dans l'image),
           # lue par le script à côté de lui. Absente = le script refuse tout.
-          scp -o BatchMode=yes -o StrictHostKeyChecking=no \
+          scp -o BatchMode=yes -o StrictHostKeyChecking=yes \
             src/content/galerie/images-masquees.ts \
             root@178.105.55.15:/tmp/images-masquees.ts
-          ssh -o BatchMode=yes root@178.105.55.15 \
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 \
             "docker cp /tmp/images-masquees.ts '$CONTAINER':/tmp/images-masquees.ts"
           echo "✓ images-masquees.ts copié"
           # Même portée : les empreintes des anciens textes du dépôt. Un texte en base qui n'y
           # est pas a été retouché à la main : sa fiche est sautée. Absente = refus.
-          scp -o BatchMode=yes -o StrictHostKeyChecking=no \
+          scp -o BatchMode=yes -o StrictHostKeyChecking=yes \
             docs/image-bank/anciens-textes.json \
             root@178.105.55.15:/tmp/anciens-textes.json
-          ssh -o BatchMode=yes root@178.105.55.15 \
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 \
             "docker cp /tmp/anciens-textes.json '$CONTAINER':/tmp/anciens-textes.json"
           echo "✓ anciens-textes.json copié"
 
@@ -325,12 +328,12 @@ jobs:
           CONTAINER: ${{ steps.container.outputs.name }}
         run: |
           set -euo pipefail
-          ssh -o BatchMode=yes root@178.105.55.15 \
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 \
             "docker exec '$CONTAINER' sh -c \
             'node /tmp/seed-images.cjs --portee=maj-textes-lots --sauvegarde-seule 2>&1'" 2>&1
-          ssh -o BatchMode=yes root@178.105.55.15 \
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 \
             "docker cp '$CONTAINER':/tmp/sauvegarde-maj-textes-lots.json /tmp/sauvegarde-maj-textes-lots.json"
-          scp -o BatchMode=yes -o StrictHostKeyChecking=no \
+          scp -o BatchMode=yes -o StrictHostKeyChecking=yes \
             root@178.105.55.15:/tmp/sauvegarde-maj-textes-lots.json \
             sauvegarde-maj-textes-lots.json
           FICHES=$(node -p 'JSON.parse(fs.readFileSync("sauvegarde-maj-textes-lots.json", "utf8")).fiches.length')
@@ -357,7 +360,7 @@ jobs:
         run: |
           set -euo pipefail
           echo "── Semis, portée $PORTEE $A_BLANC ──"
-          ssh -o BatchMode=yes root@178.105.55.15 \
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 \
             "docker exec '$CONTAINER' sh -c \
             'node /tmp/seed-images.cjs --portee=$PORTEE $A_BLANC 2>&1'" 2>&1 \
             | tee "$RUNNER_TEMP/journal-semis.txt"
@@ -372,12 +375,12 @@ jobs:
           FICHIER: retablir-textes-${{ github.run_id }}-${{ github.run_attempt }}.json
         run: |
           set -euo pipefail
-          scp -o BatchMode=yes -o StrictHostKeyChecking=no \
+          scp -o BatchMode=yes -o StrictHostKeyChecking=yes \
             retour-arriere/sauvegarde-maj-textes-lots.json \
             "root@178.105.55.15:/tmp/$FICHIER"
-          ssh -o BatchMode=yes root@178.105.55.15 \
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 \
             "docker cp /tmp/$FICHIER '$CONTAINER':/tmp/$FICHIER && rm -f /tmp/$FICHIER"
-          ssh -o BatchMode=yes root@178.105.55.15 \
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 \
             "docker exec '$CONTAINER' node /tmp/seed-images.cjs --portee=maj-textes-lots --retablir=/tmp/$FICHIER $A_BLANC" 2>&1 \
             | tee "$RUNNER_TEMP/journal-semis.txt"
 
@@ -398,12 +401,12 @@ jobs:
           CONTAINER: ${{ steps.container.outputs.name }}
         run: |
           set -euo pipefail
-          scp -o BatchMode=yes -o StrictHostKeyChecking=no \
+          scp -o BatchMode=yes -o StrictHostKeyChecking=yes \
             scripts/image-bank/corriger-dimensions.cjs \
             root@178.105.55.15:/tmp/corriger-dimensions.cjs
-          ssh -o BatchMode=yes root@178.105.55.15 \
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 \
             "docker cp /tmp/corriger-dimensions.cjs '$CONTAINER':/tmp/corriger-dimensions.cjs"
-          ssh -o BatchMode=yes root@178.105.55.15 \
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 \
             "docker exec '$CONTAINER' node /tmp/corriger-dimensions.cjs" 2>&1
 
       - name: Corriger les dimensions · sauvegarde des valeurs d'avant
@@ -413,11 +416,11 @@ jobs:
           AVANT: avant-dimensions-${{ github.run_id }}-${{ github.run_attempt }}
         run: |
           set -euo pipefail
-          ssh -o BatchMode=yes root@178.105.55.15 \
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 \
             "docker exec '$CONTAINER' node /tmp/corriger-dimensions.cjs --sauvegarder-seulement /tmp/$AVANT.json" 2>&1
-          ssh -o BatchMode=yes root@178.105.55.15 \
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 \
             "docker cp '$CONTAINER':/tmp/$AVANT.json /tmp/$AVANT.json"
-          scp -o BatchMode=yes -o StrictHostKeyChecking=no \
+          scp -o BatchMode=yes -o StrictHostKeyChecking=yes \
             "root@178.105.55.15:/tmp/$AVANT.json" sauvegarde-corriger-dimensions.json
 
       - name: Corriger les dimensions · publier la sauvegarde (artefact)
@@ -436,7 +439,7 @@ jobs:
           AVANT: avant-dimensions-${{ github.run_id }}-${{ github.run_attempt }}
         run: |
           set -euo pipefail
-          ssh -o BatchMode=yes root@178.105.55.15 \
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 \
             "docker exec '$CONTAINER' node /tmp/corriger-dimensions.cjs --appliquer --sauvegarde /tmp/$AVANT-ecriture.json" 2>&1
 
       # ── Step 2 : Enrich (node CJS pur — pas de tsx) ───────────────────────────
@@ -451,15 +454,15 @@ jobs:
           CONTAINER: ${{ steps.container.outputs.name }}
         run: |
           set -euo pipefail
-          scp -o BatchMode=yes -o StrictHostKeyChecking=no \
+          scp -o BatchMode=yes -o StrictHostKeyChecking=yes \
             scripts/enrich-images.cjs \
             root@178.105.55.15:/tmp/enrich-images.cjs
-          ssh -o BatchMode=yes root@178.105.55.15 \
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 \
             "docker cp /tmp/enrich-images.cjs '$CONTAINER':/tmp/enrich-images.cjs"
-          scp -o BatchMode=yes -o StrictHostKeyChecking=no \
+          scp -o BatchMode=yes -o StrictHostKeyChecking=yes \
             scripts/regles-fiche-images.cjs \
             root@178.105.55.15:/tmp/regles-fiche-images.cjs
-          ssh -o BatchMode=yes root@178.105.55.15 \
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 \
             "docker cp /tmp/regles-fiche-images.cjs '$CONTAINER':/tmp/regles-fiche-images.cjs"
           echo "✓ enrich-images.cjs et ses règles copiés dans /tmp du container"
 
@@ -479,7 +482,7 @@ jobs:
           while true; do
             BATCH=$((BATCH+1))
             echo "  [Batch $BATCH] Enrichissement..."
-            OUTPUT=$(ssh -o BatchMode=yes root@178.105.55.15 \
+            OUTPUT=$(ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 \
               "docker exec -e ENRICH_DELAY_MS=1200 '$CONTAINER' sh -c \
               'cd /app && node --max-old-space-size=96 /tmp/enrich-images.cjs \
                --limit 10 2>&1'" 2>&1)
@@ -518,7 +521,7 @@ jobs:
           CONTAINER: ${{ steps.container.outputs.name }}
         run: |
           echo "── Counts après seed + enrich ──"
-          ssh -o BatchMode=yes root@178.105.55.15 \
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 \
             "docker exec '$CONTAINER' node -e \
             \"try{const{PrismaClient}=require('/app/prisma/generated/client');
             const p=new PrismaClient();

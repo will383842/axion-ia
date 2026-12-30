@@ -13,3 +13,10 @@ describe("H1 du corps (audit P8)", () => {
     expect(out).toContain("Intertitre");
   });
 });
+
+describe("légende de tableau", () => {
+  it("garde la balise <caption> : le texte ne se colle plus devant le tableau", () => {
+    const h = "<table><caption>Ma légende</caption><tbody><tr><td>x</td></tr></tbody></table>";
+    expect(sanitizeContentGenHtml(h)).toBe(h);
+  });
+});
