@@ -49,7 +49,13 @@ const SELECTION = {
     select: { verdict: true },
   },
   documentsGeneres: {
-    where: { type: "contrat_sous_traitance", annuleeAt: null },
+    // Un contrat remplacé avant d'être entièrement signé ne se contresigne plus : il ne passe pas
+    // devant le neuf. Un contrat contresigné reste, lui, affichable tant que le neuf ne l'est pas.
+    where: {
+      type: "contrat_sous_traitance",
+      annuleeAt: null,
+      NOT: { remplaceeParNumero: { not: null }, statutSignature: { not: "signee" } },
+    },
     orderBy: { createdAt: "desc" },
     take: 5,
     select: {

@@ -15,6 +15,30 @@ export const CLE_PLAFOND_SECURITE = "porte_plafond_securite";
 /** Plafond de départ (phase d'observation puis démarrage prudent) : une limite, pas une cible. */
 export const PLAFOND_SECURITE_PAR_DEFAUT = 3;
 
+/** Bornes du plafond de départ que le propriétaire choisit dans la console. */
+export const BORNES_PLAFOND_DEPART = { min: 1, max: 20 } as const;
+
+export function plafondDepartValide(v: unknown): v is number {
+  const { min, max } = BORNES_PLAFOND_DEPART;
+  return typeof v === "number" && Number.isInteger(v) && v >= min && v <= max;
+}
+
+/**
+ * Configuration avec le plafond de départ choisi. Les autres réglages de la clé sont gardés. Le retour
+ * arrière du coupe-circuit (`plafondPrecedent`) ne remonte jamais au-dessus du nouveau choix.
+ */
+export function configPlafondDepart(
+  brut: unknown,
+  plafondActuel: number,
+  choisi: number,
+): Record<string, unknown> {
+  const base =
+    typeof brut === "object" && brut !== null && !Array.isArray(brut)
+      ? (brut as Record<string, unknown>)
+      : {};
+  return { ...base, plafondJour: choisi, plafondPrecedent: Math.min(plafondActuel, choisi) };
+}
+
 export interface ReglagePlafond {
   readonly plafondJour: number;
   readonly capaciteRelectureJour: number | null;

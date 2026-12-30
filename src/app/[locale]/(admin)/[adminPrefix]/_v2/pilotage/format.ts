@@ -59,6 +59,8 @@ export function libelleRole(role: string): string {
   const LABELS: Record<string, string> = {
     super_admin: "Super administrateur",
     admin: "Administrateur",
+    responsable_qualite: "Responsable qualité",
+    secretaire: "Secrétaire",
     editor: "Éditeur",
     reader: "Lecteur",
   };

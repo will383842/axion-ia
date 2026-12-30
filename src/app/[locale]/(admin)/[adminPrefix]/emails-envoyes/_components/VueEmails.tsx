@@ -684,7 +684,7 @@ export function VueEmails({
             Journal restreint à la session <strong>{donnees.session.numero}</strong> —{" "}
             {donnees.session.titre}
             {donnees.session.client === null ? "" : ` · ${donnees.session.client}`} · du{" "}
-            {donnees.session.dateDebut.toLocaleDateString("fr-FR")}.{" "}
+            {donnees.session.dateDebut.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}.{" "}
             <Link href={lien({ sessionId: null, page: 1 })} className="admin-link">
               Retirer ce filtre
             </Link>

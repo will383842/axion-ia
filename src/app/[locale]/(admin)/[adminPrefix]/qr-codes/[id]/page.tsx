@@ -31,9 +31,11 @@ export default async function EditQrCodePage({ params, searchParams }: PageProps
   const base = `/${locale}/${adminPrefix}/qr-codes`;
   const publicUrl = `${SITE_URL}/qr/${link.slug}`;
   const lastScan = link.lastScanAt
-    ? new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short" }).format(
-        link.lastScanAt,
-      )
+    ? new Intl.DateTimeFormat("fr-FR", {
+        timeZone: "Europe/Paris",
+        dateStyle: "medium",
+        timeStyle: "short",
+      }).format(link.lastScanAt)
     : "jamais";
 
   return (

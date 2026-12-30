@@ -21,8 +21,8 @@ export interface AdminNotificationItem {
   href: string;
   /** Mappe vers AdminBadge tone. */
   severity: "info" | "warning" | "destructive" | "success";
-  /** ISO date. */
-  createdAt: string;
+  /** ISO date de l'événement. Absente si inconnue : aucune heure n'est affichée. */
+  createdAt?: string;
 }
 
 /** Libellés FR du niveau de sévérité affiché dans le badge (console 100 % FR). */
@@ -47,7 +47,8 @@ export function AdminNotificationsDropdown({
   allHref,
   className,
 }: AdminNotificationsDropdownProps): React.ReactElement {
-  const count = unreadCount ?? items.length;
+  // Une information reste listée, mais n'allume pas la pastille rouge.
+  const count = unreadCount ?? items.filter((i) => i.severity !== "info").length;
   const displayed = items.slice(0, 5);
   return (
     <details className={cn("admin-notifications-dropdown group relative", className)}>
@@ -143,18 +144,21 @@ export function AdminNotificationsDropdown({
                       {it.description}
                     </p>
                   ) : null}
-                  <time
-                    className={cn(
-                      "text-[length:var(--text-admin-xs)]",
-                      "text-[color:var(--color-admin-fg-muted)]",
-                    )}
-                    dateTime={it.createdAt}
-                  >
-                    {new Date(it.createdAt).toLocaleString("fr-FR", {
-                      dateStyle: "short",
-                      timeStyle: "short",
-                    })}
-                  </time>
+                  {it.createdAt ? (
+                    <time
+                      className={cn(
+                        "text-[length:var(--text-admin-xs)]",
+                        "text-[color:var(--color-admin-fg-muted)]",
+                      )}
+                      dateTime={it.createdAt}
+                    >
+                      {new Date(it.createdAt).toLocaleString("fr-FR", {
+                        timeZone: "Europe/Paris",
+                        dateStyle: "short",
+                        timeStyle: "short",
+                      })}
+                    </time>
+                  ) : null}
                 </Link>
               </li>
             ))}

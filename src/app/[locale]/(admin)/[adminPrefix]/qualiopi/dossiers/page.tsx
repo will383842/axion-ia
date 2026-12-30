@@ -70,7 +70,7 @@ type FiltrePerimetre = "qualiopi" | "hors";
 
 /** Dates courtes FR — la machine est en UTC, une date de session s'affiche
  *  pareil à ±2 h près, pas besoin de fuseau explicite. */
-const dateFmt = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium" });
+const dateFmt = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", dateStyle: "medium" });
 
 /** « 10 août 2026 → 11 août 2026 », ou une seule date, ou rien. */
 function plage(dateDebut: Date | null, dateFin: Date | null): string | null {

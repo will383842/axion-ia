@@ -22,6 +22,7 @@ import {
   memesPhrases,
   resultatDejaPaye,
   type LotVerifie,
+  type MemoireVerification,
   type PortMemoireVerification,
 } from "./memoire-verification-finale";
 import {
@@ -30,6 +31,11 @@ import {
   type DossierPreuves,
   type ResultatVerificationFinale,
 } from "./verificateur-deux-phases";
+import {
+  verifierPhrasesSansPreuve,
+  type PhraseSansPreuveVerifiee,
+  type ReponseVerificateur,
+} from "./verifier-phrases-sans-preuve";
 
 export {
   factCheckClaudeActif,
@@ -62,7 +68,17 @@ export interface DecisionFactCheckClaude {
   readonly affirmationsCouvertes?: number;
   /** Phrases marquées À RETIRER (vérificateur en deux phases seulement ; absent sinon). */
   readonly phrasesARetirer?: ReadonlyArray<string>;
+  /**
+   * Promesses et clients nommés, sans chiffre, montrés EN PLUS au vérificateur. Une note : n'entre ni
+   * dans `barriere`, ni dans la couverture. Absent quand le texte n'en porte pas.
+   */
+  readonly phrasesSansPreuve?: ReadonlyArray<PhraseSansPreuveVerifiee>;
 }
+
+/** Décision sur les affirmations, avec les phrases confirmées (reprises pour les clients nommés). */
+type DecisionAffirmations = DecisionFactCheckClaude & {
+  readonly confirmees?: ReadonlyArray<string>;
+};
 
 /** Options du vérificateur en deux phases (`CONTENT_EQUIPE_EDITORIALE`). */
 export interface OptionsDeuxPhases {
@@ -76,16 +92,123 @@ export interface OptionsDeuxPhases {
 
 type Verifier = typeof verifierAffirmationsAvecClaude;
 
-/** Ne lève jamais : toute erreur devient une barrière « non vérifié » (fail-closed). */
+/**
+ * Décision sur les affirmations chiffrées ou attribuées, puis, à part, note sur les phrases qui
+ * affirment un résultat sans chiffre. Ne lève jamais.
+ */
 export async function decisionFactCheckClaude(
+  args: { readonly jobId: string; readonly contentType: string; readonly texte: string },
+  verifier: Verifier = verifierAffirmationsAvecClaude,
+  options: OptionsDeuxPhases = {},
+): Promise<DecisionFactCheckClaude> {
+  // Dernière mémoire écrite : le lot des phrases en plus s'y ajoute, sans effacer les lots payés.
+  let ecrite: MemoireVerification | null = null;
+  const port = options.memoire;
+  const suivies: OptionsDeuxPhases = port
+    ? {
+        ...options,
+        memoire: {
+          lire: port.lire,
+          enregistrer: (m) => {
+            ecrite = m;
+            return port.enregistrer(m);
+          },
+        },
+      }
+    : options;
+  const { confirmees, ...decision } = await decisionAffirmations(args, verifier, suivies);
+  const enEquipe = equipeEditorialeActive(options.env);
+  const extra = await verifierPhrasesSansPreuve(
+    args.texte,
+    new Set(extractClaimsComplet(args.texte).map((c) => c.sentence)),
+    enEquipe ? MAX_PHRASES_LOT_DEUX_PHASES : MAX_AFFIRMATIONS,
+    // Vérificateur déjà en panne (ou plafond atteint) sur les affirmations : pas de second appel.
+    decision.barriere?.detail?.["erreur"] === true
+      ? () => Promise.reject(new Error("vérificateur indisponible"))
+      : enEquipe
+        ? (phrases) => demanderEnEquipe(args, phrases, options, decision.recherches, () => ecrite)
+        : async (affirmations) => {
+            const r = await verifier({
+              jobId: args.jobId,
+              contentType: args.contentType,
+              affirmations,
+            });
+            return {
+              verdicts: new Map(
+                r.verdicts.map((v) => [
+                  v.affirmation,
+                  { confirmee: v.statut === "verifiee", note: v.note },
+                ]),
+              ),
+              coutUsd: r.coutUsd,
+              recherches: r.recherches,
+            };
+          },
+    new Set(confirmees),
+  );
+  if (!extra) return decision;
+  return {
+    ...decision,
+    coutUsd: decision.coutUsd + extra.coutUsd,
+    recherches: decision.recherches + extra.recherches,
+    phrasesSansPreuve: extra.phrases,
+  };
+}
+
+/** Vérificateur en deux phases, pour les phrases en plus. Un lot déjà payé est relu, jamais repayé. */
+async function demanderEnEquipe(
+  args: { readonly jobId: string; readonly contentType: string; readonly texte: string },
+  phrases: ReadonlyArray<string>,
+  options: OptionsDeuxPhases,
+  recherchesFaites: number,
+  derniereEcrite: () => MemoireVerification | null,
+): Promise<ReponseVerificateur> {
+  const dossier = options.dossier ?? DOSSIER_VIDE;
+  const demande = {
+    jobId: args.jobId,
+    contentType: args.contentType,
+    phrases,
+    dossier: { ...dossier, recherches: Math.max(dossier.recherches, recherchesFaites) },
+  };
+  const port = options.memoire;
+  const base = port ? (derniereEcrite() ?? port.lire()) : null;
+  // Rang -1 : ce lot n'est jamais confondu avec un lot d'affirmations.
+  const empreinte = port
+    ? empreinteVerificationFinale(demande, { texte: args.texte, rang: -1, total: 1 })
+    : "";
+  const deja = port ? resultatDejaPaye(port.lire(), empreinte, phrases) : null;
+  const r = deja?.resultat ?? (await (options.verifierFinal ?? verifierTexteFinal)(demande));
+  if (port && !deja) {
+    await Promise.resolve(
+      port.enregistrer({
+        version: 1,
+        dossier: base?.dossier ?? options.dossier ?? null,
+        lots: [
+          ...(base?.lots ?? []),
+          { empreinte, verifieLe: new Date().toISOString(), resultat: r },
+        ],
+      }),
+    ).catch(() => undefined);
+  }
+  return {
+    verdicts: new Map(
+      r.phrases.map((p) => [p.phrase, { confirmee: p.statut === "confirmee", note: p.note }]),
+    ),
+    coutUsd: r.coutUsd,
+    recherches: r.recherches,
+  };
+}
+
+/** Ne lève jamais : toute erreur devient une barrière « non vérifié » (fail-closed). */
+async function decisionAffirmations(
   args: {
     readonly jobId: string;
     readonly contentType: string;
     readonly texte: string;
   },
-  verifier: Verifier = verifierAffirmationsAvecClaude,
-  options: OptionsDeuxPhases = {},
-): Promise<DecisionFactCheckClaude> {
+  verifier: Verifier,
+  options: OptionsDeuxPhases,
+): Promise<DecisionAffirmations> {
   // Phrases dédoublonnées : un même énoncé revient une fois par motif détecté et serait payé N fois.
   // Extraction COMPLÈTE (sans plafond de 30) : toutes les affirmations sont vérifiées, par lots.
   const claims = extractClaimsComplet(args.texte);
@@ -158,6 +281,7 @@ export async function decisionFactCheckClaude(
     affirmations: affirmations.length,
     coutUsd: resultat.coutUsd,
     recherches: resultat.recherches,
+    confirmees: resultat.verdicts.filter((v) => v.statut === "verifiee").map((v) => v.affirmation),
   };
   if (refutees.length === 0 && nonVerifiees.length === 0 && manquantes === 0) {
     // ACTU-FC : « passé » exige au moins un fait RECOUPÉ (une source). Des affirmations sans aucune
@@ -208,7 +332,7 @@ async function decisionDeuxPhases(
   lots: ReadonlyArray<ReadonlyArray<string>>,
   options: OptionsDeuxPhases,
   nbClaims: number,
-): Promise<DecisionFactCheckClaude> {
+): Promise<DecisionAffirmations> {
   const dossier = options.dossier ?? DOSSIER_VIDE;
   const verifierFinal = options.verifierFinal ?? verifierTexteFinal;
   const phrases = lots.flat();
@@ -315,6 +439,7 @@ async function decisionDeuxPhases(
     affirmations: phrases.length,
     coutUsd: r.coutUsd + dossier.coutUsd,
     recherches: r.recherches + dossier.recherches,
+    confirmees: r.phrases.filter((p) => p.statut === "confirmee").map((p) => p.phrase),
   };
   if (r.aRetirer.length === 0) {
     if (r.sources.length === 0) {

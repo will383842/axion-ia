@@ -16,24 +16,70 @@ la rotation) : `faits` (6 colonnes de texte), `enregistrement_consentements` (`t
 `audit_terrain_evenements.donnees_chiffrees`, `audit_terrain_rapports.contenu_chiffre`. Il faudra une migration (fiche 3).
 Ne jamais détourner `axion.effacement_rgpd` pour les réécrire.
 
-**2. Neuf cas spéciaux déclarés, non traités** (`CAS_SPECIAUX`, affichés « NON COUVERT » par le script) :
+**2. Trois cas spéciaux déclarés, non traités** (`CAS_SPECIAUX`, affichés « NON COUVERT » par le script) :
 
-| Genre                          | Où                                                                               |
-| ------------------------------ | -------------------------------------------------------------------------------- |
-| JSON (comptés par le script)   | `rapportAvantAudit.propositionsFiche`, `setting.value`, `questionnaire.reponses` |
-| JSON (ni comptés ni contrôlés) | `submission.details`, `activityLog.changes`, `teamMemberEvent.details`           |
-| Clé double                     | `transcriptionSegment.texte`                                                     |
-| Fichiers R2                    | morceaux de son des visios ; factures reçues des apporteurs                      |
+| Genre       | Où                                                          |
+| ----------- | ----------------------------------------------------------- |
+| Clé double  | `transcriptionSegment.texte`                                |
+| Fichiers R2 | morceaux de son des visios ; factures reçues des apporteurs |
+
+**Les chiffrés rangés dans un JSON sont réécrits** (`COLONNES_JSON`, `scripts/securite/rotation-cle-json.ts`, lancé par
+le même script) : `setting.value`, `questionnaire.reponses`, `rapportAvantAudit.propositionsFiche`,
+`submission.details`, `activityLog.changes`, `teamMemberEvent.details`. Le document entier est parcouru ; seule la
+chaîne chiffrée est écrite, et seulement si la valeur lue est encore là. Compteurs propres au JSON :
+
+- `horsChemin` : chiffré trouvé ailleurs qu'aux chemins déclarés (réécrit quand même ; ajouter le chemin au registre) ;
+- `suspectes` : texte qui contient `enc:v1:` ou `enc:v2:` sans en avoir la forme (peut être tapé dans un formulaire) ;
+  jamais touché, à instruire ;
+- `nonTraitables` : chiffré à la racine du JSON ou chiffré imbriqué ; le script ne sait pas l'écrire.
 
 Restent aussi, sans bloquer la phase D parce qu'ils expirent d'eux-mêmes : les codes à usage unique dans la file d'envoi
 (Redis) et deux cookies du carnet apporteur.
 
 **Deux garde-fous** : `scripts/securite/__tests__/garde-colonnes-chiffrees.spec.ts` rougit si le code chiffre une colonne
-absente du registre et des cas spéciaux. Elle lit le code : une recopie d'un chiffré vers une colonne au nom anodin,
+absente du registre, des colonnes JSON et des cas spéciaux. Elle lit le code : une recopie d'un chiffré vers une colonne au nom anodin,
 ou vers un JSON, lui échappe. L'inventaire sur la vraie base reste donc obligatoire ; il ne vérifie pas le chemin à
-l'intérieur d'un JSON déjà déclaré.
+l'intérieur d'un JSON déjà déclaré (la rotation, elle, parcourt tout le document).
 
-**Pas encore jouable en production** : `Dockerfile.worker` ne copie pas `scripts/` (fiche 5).
+**Jouable en production** dans le conteneur du worker, une fois l'image qui porte le script mise en ligne (voir
+ci-dessous). L'inventaire, lui, n'est **pas** dans l'image : il se lance depuis un clone du dépôt.
+
+## Contrôle en lecture seule dans le conteneur du worker (production)
+
+N'écrit rien, ne demande aucune clé à saisir (le conteneur a déjà les siennes). Sur le serveur :
+
+```bash
+# 1. Nom du conteneur du worker (préfixe = identifiant de l'application worker dans Coolify).
+docker ps --format '{{.Names}}' | grep '^<UUID_APPLICATION_WORKER>'
+
+# 2. Les deux scripts sont-ils dans l'image en service ?
+docker exec <CONTENEUR_WORKER> sh -c 'test -f /app/scripts/securite/rotation-cle-pii.ts && test -f /app/scripts/securite/rotation-cle-json.ts' && echo présents
+
+# 3. Contrôle.
+docker exec <CONTENEUR_WORKER> sh -c 'cd /app && node_modules/.bin/tsx scripts/securite/rotation-cle-pii.ts --controle'; echo "code=$?"
+```
+
+Avec un sel (facultatif, voir « Mode contrôle ») : `read -rs PII_CONTROLE_SEL && export PII_CONTROLE_SEL`, puis
+ajouter `-e PII_CONTROLE_SEL` à `docker exec` (la valeur ne passe pas sur la ligne de commande).
+
+**Ce qu'on doit lire** :
+
+- `MODE : CONTRÔLE (lecture seule …)` en première ligne ;
+- une ligne par colonne : `modele.champ : lues=… valeurs=… illisibles=… vides=… empreinte=…` (ou `IGNORÉE`), puis une
+  par colonne JSON : `modele.champ [json] : lues=… valeurs=… illisibles=… empreinte=…` ;
+- `EMPREINTE GLOBALE : …` : à noter, avec les lignes, pour comparer après la phase C ;
+- `Colonnes : … ; illisibles : 0 ; non parcourues : …` ;
+- les lignes `NON COUVERT par l'empreinte …` : attendues tant que les cas spéciaux existent ;
+- `code=0`. **`code=1`** : au moins une valeur illisible, ou le script a échoué (`rotation-cle-pii : échec : <code>`).
+  **`code=2`** : refus (argument ou clé), rien n'a été lu. `--verdict` est refusé avec `--controle`.
+
+L'essai (même commande sans `--controle`) n'écrit rien non plus et donne les **identifiants** des lignes illisibles.
+
+Le script tourne dans le conteneur du worker et partage sa limite mémoire : le lancer hors d'une grosse tâche
+(transcription en cours), et jamais pendant une mise en ligne (le conteneur est remplacé : relancer).
+
+⛔ **Un contrôle réussi n'autorise PAS à retirer l'ancienne clé** : interdit tant que les cas spéciaux et les fichiers
+chiffrés hors base (R2 : son des visios, factures des apporteurs) ne sont pas traités (voir phase D).
 
 ### Inventaire (lecture seule) : à lancer avant la phase C et avant la phase D
 
@@ -45,11 +91,16 @@ registre (après avoir vérifié son AAD dans le code qui écrit), jamais l'igno
 
 ### Mode contrôle : prouver que la rotation ne change aucun clair
 
-`pnpm tsx scripts/securite/rotation-cle-pii.ts --controle` (incompatible avec `--appliquer`, n'écrit rien). Pour
+`node_modules/.bin/tsx scripts/securite/rotation-cle-pii.ts --controle` (incompatible avec `--appliquer`, n'écrit rien). Pour
 chaque colonne : nombre de valeurs lisibles et empreinte SHA-256 de tous les clairs, triés par identifiant, calculée en
 mémoire ; plus une « EMPREINTE GLOBALE ». Rien de clair n'est affiché. Les valeurs illisibles sont comptées, jamais
-hachées. **Lancer le contrôle juste avant la phase C et juste après : les empreintes doivent être identiques**, même
-si tous les chiffrés ont changé. `PII_CONTROLE_SEL` (facultatif, valeur secrète jetable) transforme l'empreinte en
+hachées. **Lancer le contrôle juste avant la phase C et juste après.** Une réécriture ne change aucune empreinte, même
+si tous les chiffrés ont changé. Mais **les empreintes ne sont comparables que si rien n'a été écrit entre les deux
+contrôles** (site, worker, console) : une ligne ajoutée, modifiée ou effacée change l'empreinte globale sans rien
+d'anormal. Comparer donc **colonne par colonne**, avec `lues` et `valeurs` : mêmes `lues` et `valeurs` mais empreinte
+différente = une valeur a changé, à expliquer (écriture de l'application) avant de continuer.
+L'empreinte « avant » se prend **avec ce code** (celui qui lit aussi les JSON) : une empreinte relevée avec une version
+antérieure du script n'est pas comparable. `PII_CONTROLE_SEL` (facultatif, valeur secrète jetable) transforme l'empreinte en
 HMAC pour qu'elle ne permette pas de tester des clairs devinés ; la poser identique avant et après, ne pas la conserver.
 
 ## Blocage 2 LEVÉ (PR-1) : les quatre empreintes HMAC lisent `PII_EMPREINTE_SECRET`
@@ -90,14 +141,29 @@ et chaque calcul d'empreinte lève `EmpreinteSecretManquantError`, au lieu de re
 
 ## Phase C — Réécrire l'existant
 
-Depuis un clone du dépôt, avec `DATABASE_URL` de production, `PII_ENCRYPTION_KEY` = nouvelle et
+Dans le conteneur du worker (`docker exec <CONTENEUR_WORKER> sh -c 'cd /app && …'`, ses clés sont celles de la
+phase B), ou depuis un clone du dépôt avec `DATABASE_URL` de production, `PII_ENCRYPTION_KEY` = nouvelle et
 `PII_ENCRYPTION_KEYS_LECTURE` = ancienne :
 
-1. Essai (par défaut, n'écrit rien) : `pnpm tsx scripts/securite/rotation-cle-pii.ts`
+**Garde de `--appliquer`** : le script fait d'abord un essai complet (même avec `--table`) et refuse d'écrire (code 2)
+si l'ancienne clé n'est pas en lecture, ou si **aucune** valeur n'est déjà sous la clé courante (rien ne prouve alors
+que le site écrit avec elle). Après la phase B, attendre une écriture du site (un formulaire suffit) si besoin.
+Après la première écriture du script, cette preuve est vraie d'office : elle ne remplace pas le canari.
+
+**Ordre** : d'abord, OBLIGATOIREMENT, `--appliquer --accepter-non-couverts --table setting` (canari : `temoin_cle_ok_le` de `battements_circuit` doit avancer
+ensuite côté worker), puis les colonnes ordinaires et à déclencheur, puis les JSON (le journal d'activité recopie des
+chiffrés de colonnes : les colonnes d'abord). **Le lendemain, un second passage complet** : un JSON relu puis réécrit
+en entier par l'application peut remettre un ancien chiffré. Sans `--table`, un passage traite les colonnes puis les JSON.
+
+1. Essai (par défaut, n'écrit rien) : `node_modules/.bin/tsx scripts/securite/rotation-cle-pii.ts`
 2. Lire le rapport : `lecture` = lignes à réécrire ; `illisibles` = chiffrées par une clé inconnue (listées par
    **identifiant**, jamais modifiées : à instruire une par une, ne jamais forcer) ; `claires` = pas chiffrées (hors rotation).
-3. Appliquer table par table : `pnpm tsx scripts/securite/rotation-cle-pii.ts --appliquer --table apporteurReseau`, etc.
-   Lots de 200, reprise par curseur. Chaque écriture est conditionnelle sur l'ancienne valeur : une écriture concurrente
+3. Appliquer table par table : `node_modules/.bin/tsx scripts/securite/rotation-cle-pii.ts --appliquer --accepter-non-couverts --table apporteurReseau`, etc.
+   `--appliquer` est refusé sans ancienne clé de lecture, si elle est identique à la nouvelle, ou sans
+   `--accepter-non-couverts` (ce drapeau dit « je sais que l'ancienne clé doit rester »).
+   En cas d'arrêt (coupure, mise en ligne, erreur `ÉCHEC … (id)`) : relancer la même commande, les lignes déjà
+   réécrites sont passées.
+   Lots de 200 (5 pour les colonnes de fichiers), reprise par curseur. Chaque écriture est conditionnelle sur l'ancienne valeur : une écriture concurrente
    fait échouer la mise à jour, la ligne est relue et reprise. Relançable sans risque (idempotent).
 4. Les tables à déclencheur (`apporteur_changements_iban`, `apporteur_changements_iban_rib`, `apporteur_iban_historique`)
    passent par `SET LOCAL axion.reecriture_pii = 'rotation'` posé par le script dans la transaction ; la migration
@@ -107,15 +173,20 @@ Depuis un clone du dépôt, avec `DATABASE_URL` de production, `PII_ENCRYPTION_K
    Quand une table a un champ `@updatedAt` ou équivalent (`majAt` du registre), il est remis tel quel. Si une ligne
    a été mise à jour en SQL brut (`now()`), la comparaison à la milliseconde peut produire un « conflit » : sans
    danger (rien n'est écrasé, la ligne est listée par identifiant) ; relancer.
-5. Rejouer l'essai : il doit afficher **0 `lecture` et 0 `illisibles`** pour chaque table du registre réécrivable.
-6. Relancer `--controle` : empreintes identiques à celles d'avant.
+5. Rejouer l'essai : il doit afficher **0 `lecture` et 0 `illisibles`** pour chaque table du registre réécrivable et
+   pour chaque colonne JSON, avec 0 `suspectes`, 0 `conflits`, 0 `nonTraitables`. `--verdict` sort en **code 3** tant
+   que l'on ne peut pas conclure (reste à traiter, colonne non réécrite, cas spécial, ou filtre `--table`).
+6. Relancer `--controle` et comparer à celui d'avant, colonne par colonne (voir « Mode contrôle »).
+
+**Codes de sortie** (priorité 2 > 1 > 3 > 0) : **2** = refus d'usage, rien n'est écrit ; **1** = anomalie (illisible,
+conflit, suspecte, non traitable, échec en cours de route) ; **3** = `--verdict` non concluant, sans anomalie ; **0** sinon.
 
 ## Phase D — Retirer l'ancienne clé (INTERDITE tant qu'il reste une colonne non réécrite ou un cas spécial)
 
-Conditions, toutes : l'inventaire sort sans erreur ; les colonnes bloquées par un déclencheur, les JSON et la table à
-clé double sont réécrits (fiche 3) ; les fichiers R2 sont réécrits ou prouvés purgés (fiche 4) ; l'essai affiche
+Conditions, toutes : l'inventaire sort sans erreur ; les colonnes bloquées par un déclencheur et la table à clé
+double sont réécrites (fiche 3), les JSON aussi (second passage compris) ; les fichiers R2 sont réécrits ou prouvés purgés (fiche 4) ; l'essai affiche
 0 `lecture` et 0 `illisibles` partout, sans aucune ligne « NON RÉÉCRITE », « NON COUVERT » ni « IGNORÉE » ; les
-empreintes de `--controle` sont identiques à celles d'avant ; plus aucune ligne n'a été écrite avec l'ancienne clé
+empreintes de `--controle` sont identiques à celles d'avant (colonne par colonne, tout écart expliqué) ; plus aucune ligne n'a été écrite avec l'ancienne clé
 depuis la phase B.
 
 1. Retirer l'ancienne clé de `PII_ENCRYPTION_KEYS_LECTURE` sur app et worker, redémarrer.

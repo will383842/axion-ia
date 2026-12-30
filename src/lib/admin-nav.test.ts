@@ -242,7 +242,8 @@ describe("buildAdminNav SSOT", () => {
     // Puis −1 : « Console contenus » devient l'entrée épinglée « Générateur de contenus » (hors groupes).
     // +1 « Présence du jour » (2026-12-22, sous Backlinks) : 164 + 1 = 165.
     // +1 « Refonte du site » (2026-12-25, groupe Technique, lecture seule) : 165 + 1 = 166.
-    expect(items.length).toBe(168);
+    // −1 : ancienne plaquette « Devenir apporteur d'affaires » retirée (2026-12-30) : 168 − 1 = 167.
+    expect(items.length).toBe(167);
   });
 
   it("prefixes all INTERNAL hrefs with /fr/<adminPrefix>", () => {

@@ -2,7 +2,14 @@
 // use-client: useActionState + useState hooks pour wizard 2 etapes login (email+password puis TOTP)
 // + toggle show/hide password (UX courante : œil pour relire ce qu'on a tapé sans devoir tout retaper).
 
-import { useActionState, useState } from "react";
+import {
+  startTransition,
+  useActionState,
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 import { signInAction, type SignInState } from "@/features/admin-auth/actions";
 
 const initialState: SignInState = { ok: false, error: "" };
@@ -12,14 +19,32 @@ export function LoginForm() {
   const [show2FA, setShow2FA] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [modeSecours, setModeSecours] = useState(false);
-
   // Si l'action retourne requires2FA, on bascule en step 2
   if (!state.ok && "requires2FA" in state && state.requires2FA && !show2FA) {
     setShow2FA(true);
   }
 
+  const formulaire = useRef<HTMLFormElement>(null);
+
+  // Un code refusé ne sert plus : on le vide, les autres saisies restent.
+  useEffect(() => {
+    formulaire.current
+      ?.querySelectorAll<HTMLInputElement>("#totp, #codeSecours")
+      .forEach((champ) => (champ.value = ""));
+  }, [state]);
+
+  // Les champs ne sont pas contrôlés : une saisie faite avant le chargement reste, et rien n'est
+  // écrit dans la page. L'envoi passe par ici parce qu'après `action`, React vide le formulaire.
+  function envoyer(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const saisies = new FormData(e.currentTarget);
+    setShowPassword(false);
+    startTransition(() => formAction(saisies));
+  }
+
   return (
-    <form action={formAction} className="admin-form">
+    // `action` reste : sans JavaScript chargé, l'envoi ne met jamais le mot de passe dans l'adresse.
+    <form ref={formulaire} action={formAction} onSubmit={envoyer} className="admin-form">
       <div className="admin-field">
         <label htmlFor="email" className="admin-label">
           Email

@@ -16,6 +16,8 @@ import { createHash } from "node:crypto";
 
 import { prisma } from "@/lib/prisma";
 import { enteteObjetR2, getObjectBufferR2, isR2Configured, uploadToR2 } from "@/lib/r2-storage";
+import { verifierAuDepot } from "@/server/careers/cv-storage";
+import { signalerAccepteSansControle } from "@/server/securite/alertes-fichiers";
 
 import {
   deposerVersionAnnexe,
@@ -318,6 +320,14 @@ export async function remplacerDocumentAnnexe(input: {
         message: `Avec les autres documents, ce fichier ferait un e-mail trop lourd (${mo(autres + pdf.byteLength)} de documents, au plus ${mo(TAILLE_MAX_DOCUMENT_OCTETS)}). Allégez le PDF.`,
       };
 
+    // Ce fichier part par e-mail : contrôlé avant que quoi que ce soit ne soit écrit.
+    const controle = await verifierAuDepot(pdf, "document joint aux apporteurs");
+    if (controle === "infecte")
+      return {
+        ok: false,
+        message: `L'antivirus a refusé ce fichier : il n'a pas été enregistré. ${RIEN_CHANGE}`,
+      };
+
     // Jamais de fichier perdu : le contenu actuel de la clé fixe est archivé, relu et vérifié AVANT
     // d'être réécrit, sauf s'il est déjà conservé (version connue) ou identique au nouveau fichier.
     const garde = await archiverAvantEcrasement(doc, pdf);
@@ -329,12 +339,19 @@ export async function remplacerDocumentAnnexe(input: {
         message:
           "Ce fichier était déjà enregistré : rien n'a changé. Pour revenir à une ancienne version, demandez son rétablissement.",
       };
-    return {
-      ok: true,
-      message: doc.versionnee
-        ? `${nomDuDocument(doc.libelleConsole)} : nouvelle version enregistrée. Elle partira avec les prochains e-mails.`
-        : `${nomDuDocument(doc.libelleConsole)} : fichier remplacé. Il partira avec les prochains e-mails.`,
-    };
+    let reserve = "";
+    if (controle === "muet") {
+      await signalerAccepteSansControle("document joint aux apporteurs", {
+        type: "document_annexe",
+        id: doc.id,
+      });
+      reserve =
+        " Antivirus sans réponse : fichier accepté sans contrôle, c'est signalé à l'équipe.";
+    }
+    const fait = doc.versionnee
+      ? "nouvelle version enregistrée. Elle partira avec les prochains e-mails."
+      : "fichier remplacé. Il partira avec les prochains e-mails.";
+    return { ok: true, message: `${nomDuDocument(doc.libelleConsole)} : ${fait}${reserve}` };
   } catch (err) {
     if (tableAbsente(err))
       return {

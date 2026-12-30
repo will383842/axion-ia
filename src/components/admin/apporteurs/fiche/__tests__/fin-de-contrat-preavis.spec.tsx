@@ -8,6 +8,8 @@ vi.mock("@/features/apporteurs-reseau/actions-commissions", () => ({
 }));
 vi.mock("../RenvoiNotificationResiliation", () => ({ RenvoiNotificationResiliation: () => null }));
 
+import { precisionDernierJour } from "@/features/apporteurs-reseau/preavis-textes";
+
 import { FinDeVie } from "../FinDeVieEtVigilance";
 
 describe("FinDeVie : préavis", () => {
@@ -21,12 +23,16 @@ describe("FinDeVie : préavis", () => {
           notifieeLe: "1 décembre 2026",
           effetLe: "1 janvier 2027",
           dernierJourCourt: "31/12/2026",
+          dernierJourLe: "31 décembre 2026",
           preavis: true,
           emailNotifEnvoye: true,
         }}
       />,
     );
     expect(document.body.textContent).toContain("Résiliation notifiée le 1 décembre 2026");
+    expect(document.body.textContent).toContain(
+      "Dernier jour du contrat : le 31 décembre 2026 ; contrat terminé le 1 janvier 2027 à 0 h.",
+    );
     expect(document.body.textContent).not.toContain("Fin du contrat");
     expect(document.body.textContent).not.toContain("L'espace reste ouvert");
   });
@@ -47,5 +53,12 @@ describe("FinDeVie : préavis", () => {
     );
     expect(document.body.textContent).not.toContain("préavis de 30 jours).");
     expect(document.body.textContent).not.toContain("L'espace reste ouvert");
+  });
+});
+
+describe("precisionDernierJour", () => {
+  it("effet le jour même : rien à ajouter", () => {
+    expect(precisionDernierJour("1 décembre 2026", "1 décembre 2026")).toBe("");
+    expect(precisionDernierJour(undefined, "1 décembre 2026")).toBe("");
   });
 });

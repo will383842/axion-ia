@@ -302,7 +302,7 @@ export default async function QualiopiVenteNewPage({ params, searchParams }: Pag
           id: b.id,
           etape: b.etape,
           clientRaisonSociale: b.client?.raisonSociale ?? null,
-          modifieLe: b.updatedAt.toLocaleDateString("fr-FR"),
+          modifieLe: b.updatedAt.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" }),
         }))
       : [];
 

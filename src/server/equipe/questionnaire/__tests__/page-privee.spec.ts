@@ -36,9 +36,9 @@ describe("page privée du questionnaire", () => {
     }
     expect(src).not.toMatch(/defaultChecked|checked=/);
   });
-  it("Turnstile est chargé à la demande (hors du JavaScript initial)", () => {
-    expect(lire("src/components/equipe/questionnaire/FormulaireQuestionnaire.tsx")).toMatch(
-      /dynamic\(\s*\(\) =>\s*import\("@\/components\/forms\/TurnstileWidget"\)/,
+  it("aucune vérification anti-robot : ni widget ni script à charger", () => {
+    expect(lire("src/components/equipe/questionnaire/FormulaireQuestionnaire.tsx")).not.toMatch(
+      /Turnstile/,
     );
   });
 });

@@ -893,7 +893,7 @@ export default async function CommissionsApporteursPage({ params, searchParams }
                           {libelleAQualifier(c)} :{" "}
                           {e.depassee
                             ? `délai de 60 jours après l'encaissement dépassé depuis le ${dateFr(e.echeance)} — à défaut de décision, elle est due au taux de la grille publiée à la date de la vente, une fois la prestation réalisée et payée (A1.7, art. 4.2).`
-                            : `à régler avant le ${dateFr(e.echeance)} (60 jours après l'encaissement, A1.7).`}
+                            : `à régler avant le ${dateFr(e.echeance)} (60 jours après l'encaissement, annexe 1).`}
                         </p>
                       );
                     })()

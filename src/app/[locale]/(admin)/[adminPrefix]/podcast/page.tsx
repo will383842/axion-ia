@@ -15,6 +15,8 @@ import {
   AdminBadge,
 } from "@/components/admin/ui";
 import type { AdminTableColumn } from "@/components/admin/ui/AdminTable";
+import { estSourceNonVerifiee } from "@/lib/antispam-formulaires";
+import { LIBELLE_ANTISPAM_NON_VERIFIE } from "@/lib/careers/antispam-non-verifie";
 import {
   PODCAST_REQUEST_STATUSES,
   PODCAST_REQUEST_STATUS_VALUES,
@@ -30,7 +32,11 @@ interface PageProps {
 }
 
 const fmtDateTime = (d: Date) =>
-  new Intl.DateTimeFormat("fr-FR", { dateStyle: "short", timeStyle: "short" }).format(d);
+  new Intl.DateTimeFormat("fr-FR", {
+    timeZone: "Europe/Paris",
+    dateStyle: "short",
+    timeStyle: "short",
+  }).format(d);
 
 export default async function PodcastRequestsListPage({ params, searchParams }: PageProps) {
   const { locale, adminPrefix } = await params;
@@ -56,6 +62,9 @@ export default async function PodcastRequestsListPage({ params, searchParams }: 
       cell: (r) => (
         <div className="min-w-0">
           <div className="font-medium">{r.companyName}</div>
+          {estSourceNonVerifiee(r.source) ? (
+            <AdminBadge tone="warning">{LIBELLE_ANTISPAM_NON_VERIFIE}</AdminBadge>
+          ) : null}
           <div className="truncate text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
             {decryptPii(r.leaderName)}
           </div>

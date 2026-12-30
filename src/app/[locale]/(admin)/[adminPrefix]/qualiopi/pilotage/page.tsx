@@ -266,7 +266,7 @@ export default async function QualiopiPilotagePage({ params, searchParams }: Pag
       taches: "Veille légale/métiers/pédagogique tenue à jour (dernière entrée < 45 jours).",
       etat: veilleRecente,
       etatLabel: derniereVeille
-        ? `Dernière entrée : ${derniereVeille.dateVeille.toLocaleDateString("fr-FR")}`
+        ? `Dernière entrée : ${derniereVeille.dateVeille.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}`
         : "Aucune entrée de veille",
     },
   ];

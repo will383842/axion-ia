@@ -28,6 +28,9 @@ export const QUESTIONNAIRE_VERSION = "q-score-v1";
 /** Valeur de `barometer_responses.source` pour les réponses données au Score. */
 export const SOURCE_SCORE = "score-ia-pme";
 
+/** Réponses reçues sans vérification anti-robot : gardées, écartées de tout chiffre publié. */
+export const SOURCE_SCORE_NON_VERIFIEE = `${SOURCE_SCORE}-nv`;
+
 /**
  * Effectif minimal d'un segment pour afficher une comparaison (sens statistique).
  * Valeur prudente par défaut (Williams n'a pas tranché, 20/11/2026) : facile à changer ici.

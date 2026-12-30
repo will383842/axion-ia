@@ -72,7 +72,7 @@ import {
   verifierCodeSignature,
 } from "@/server/qualiopi/documents/signature/code-signature";
 import { signeParLeClient } from "@/server/qualiopi/devis/pas-signe-par-le-client";
-import { devisClassiqueDansSaValidite } from "@/server/qualiopi/devis/date-validite";
+import { devisDansSaValidite } from "@/server/qualiopi/devis/date-validite";
 import { envoyerCodeDevis } from "@/server/qualiopi/devis/code-signature-devis";
 import { reinitialiserEchecsSignature } from "@/server/qualiopi/documents/signature/echecs-cumules";
 import { horodaterSignature } from "@/server/qualiopi/documents/signature/horodatage-signature";
@@ -324,7 +324,7 @@ async function objectionMetier(
       partie === "client" &&
       devis.offreSha256 == null &&
       devis.dateValidite != null &&
-      !devisClassiqueDansSaValidite(devis.dateValidite, new Date())
+      !devisDansSaValidite(devis.dateValidite, new Date())
     ) {
       return {
         message:

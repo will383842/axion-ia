@@ -1,3 +1,5 @@
+import { MENTION_COLLABORATEUR, MENTION_COLLABORATRICE } from "./textes-communs/statut";
+
 /**
  * Cartes de visite — les textes imprimés. Une seule source : aucune formule de pression, aucun « ! »,
  * aucune somme, aucun lieu. « Axion-IA.com » s'écrit toujours en entier.
@@ -6,8 +8,8 @@ export const LIBELLES_CARTE = {
   marque: "Axion-IA.com",
   phrase: "Transformez votre entreprise par l’IA",
   /** Décision de Will (11/12/2026, règle de fer) : jamais « apporteur d'affaires », « indépendant » ni « freelance ». */
-  mentionM: "Collaborateur Axion-IA.com",
-  mentionF: "Collaboratrice Axion-IA.com",
+  mentionM: MENTION_COLLABORATEUR,
+  mentionF: MENTION_COLLABORATRICE,
   titrePdf: "Carte de visite Axion-IA.com",
   auteurPdf: "Axion-IA.com",
 } as const;

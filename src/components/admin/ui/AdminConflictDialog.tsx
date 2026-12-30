@@ -62,7 +62,11 @@ export function AdminConflictDialog({
   if (!open) return null;
 
   const fmt = (d: Date | string) =>
-    new Date(d).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" });
+    new Date(d).toLocaleString("fr-FR", {
+      timeZone: "Europe/Paris",
+      dateStyle: "short",
+      timeStyle: "short",
+    });
 
   return (
     <dialog

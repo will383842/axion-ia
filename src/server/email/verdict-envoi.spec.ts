@@ -151,6 +151,8 @@ describe("estSollicitationSoumiseAOpposition — table de vérité", () => {
 
   it("l'ensemble des sollicitations n'a pas bougé", () => {
     expect([...GABARITS_SOLLICITATION_SOUMIS_A_OPPOSITION].sort()).toEqual([
+      // Lot 11-C1 : l'accueil après la contresignature honore l'opposition.
+      "apporteur-accueil",
       // 2026-12-08 : « après notre échange » et ses rappels J+3 / J+5.
       "apporteur-apres-echange",
       // 2026-12-09 (R-03) : l'annonce d'un challenge honore l'opposition.

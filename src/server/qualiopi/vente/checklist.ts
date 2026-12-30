@@ -164,7 +164,9 @@ const SESSION_STATUT_LABELS: Record<ChecklistSessionInput["statut"], string> = {
 function dateFr(iso: string | null): string | null {
   if (iso === null) return null;
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? null : d.toLocaleDateString("fr-FR");
+  return Number.isNaN(d.getTime())
+    ? null
+    : d.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" });
 }
 
 function itemDevis(devis: ChecklistDevisInput | null): ChecklistVenteItem {

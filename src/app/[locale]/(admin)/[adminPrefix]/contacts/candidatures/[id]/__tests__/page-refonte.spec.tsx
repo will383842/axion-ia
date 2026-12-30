@@ -187,6 +187,22 @@ describe("fiche candidature — refonte branchée", () => {
     }
   });
 
+  it("CV et photo disparus du disque : une phrase claire, plus aucun lien mort", async () => {
+    const c = await rendre({
+      hasCv: true,
+      cvOriginalName: "cv.pdf",
+      cvAbsent: true,
+      hasPhoto: true,
+      photoMimeType: "image/jpeg",
+      photoAbsent: true,
+    });
+    expect(c.querySelectorAll('a[href$="/cv"], a[href$="/photo"]')).toHaveLength(0);
+    expect(c.querySelector('img[src$="/photo"]')).toBeNull();
+    expect(
+      screen.getAllByText("Fichier absent du serveur, à redemander au candidat."),
+    ).toHaveLength(2);
+  });
+
   it("garde le formulaire de suivi et ses champs", async () => {
     const c = await rendre();
     expect(c.querySelector("#status")).not.toBeNull();

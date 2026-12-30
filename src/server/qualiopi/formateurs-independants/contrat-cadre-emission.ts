@@ -17,6 +17,10 @@
 
 import React from "react";
 
+import {
+  verrouillerPiece,
+  verrouillerPieces,
+} from "@/server/qualiopi/documents/signature/garde-signature-piece";
 import { prisma } from "@/lib/prisma";
 import { getQualiopiConfig } from "@/server/qualiopi/config/site-settings";
 import { generateDocument } from "@/server/qualiopi/documents/documents-service";
@@ -271,37 +275,44 @@ export async function preparerContratCadre(input: {
     })
   ).filter((c) => versionDuContrat(c.metadata) >= versionEmise);
   if (memesVersions.length > 1 && memesVersions[0]?.id !== doc.id) {
-    await prisma.documentGenere.updateMany({
-      where: {
-        id: doc.id,
-        annuleeAt: null,
-        statutSignature: { not: "signee" },
-        signatures: { none: { revokedAt: null } },
-      },
-      data: { annuleeAt: input.maintenant, annuleeMotif: MOTIF_DOUBLON, annuleePar: "system" },
+    await prisma.$transaction(async (tx) => {
+      // Verrou d'abord : une signature en cours est attendue, puis vue par l'écriture qui suit.
+      await verrouillerPiece(tx, doc.id);
+      await tx.documentGenere.updateMany({
+        where: {
+          id: doc.id,
+          annuleeAt: null,
+          statutSignature: { not: "signee" },
+          signatures: { none: { revokedAt: null } },
+        },
+        data: { annuleeAt: input.maintenant, annuleeMotif: MOTIF_DOUBLON, annuleePar: "system" },
+      });
     });
     return { ok: false, refus: [REFUS_EMISSION.dejaEmis] };
   }
 
   let remplaces = 0;
   if (verdict.aRemplacer.length > 0) {
-    const r = await prisma.documentGenere.updateMany({
-      where: {
-        id: { in: [...verdict.aRemplacer] },
-        trainerId: input.trainerId,
-        annuleeAt: null,
-        statutSignature: { not: "signee" },
-        signatures: { none: { revokedAt: null } },
-        // Re-vérifié au moment d'écrire : aucun lien n'a été émis entre-temps.
-        signatureTokens: {
-          none: { revokedAt: null, usedAt: null, expiresAt: { gt: input.maintenant } },
+    const r = await prisma.$transaction(async (tx) => {
+      await verrouillerPieces(tx, verdict.aRemplacer);
+      return tx.documentGenere.updateMany({
+        where: {
+          id: { in: [...verdict.aRemplacer] },
+          trainerId: input.trainerId,
+          annuleeAt: null,
+          statutSignature: { not: "signee" },
+          signatures: { none: { revokedAt: null } },
+          // Re-vérifié au moment d'écrire : aucun lien n'a été émis entre-temps.
+          signatureTokens: {
+            none: { revokedAt: null, usedAt: null, expiresAt: { gt: input.maintenant } },
+          },
         },
-      },
-      data: {
-        annuleeAt: input.maintenant,
-        annuleeMotif: MOTIF_CONTRAT_REMPLACE,
-        annuleePar: "system",
-      },
+        data: {
+          annuleeAt: input.maintenant,
+          annuleeMotif: MOTIF_CONTRAT_REMPLACE,
+          annuleePar: "system",
+        },
+      });
     });
     remplaces = r.count;
   }

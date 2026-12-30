@@ -236,7 +236,11 @@ export function WebVitalsV2({
         <AdminStatCard
           label="Source"
           value={isLive ? "Calcul en direct" : "Mesure nocturne"}
-          meta={computedAt ? new Date(computedAt).toLocaleString("fr-FR") : "—"}
+          meta={
+            computedAt
+              ? new Date(computedAt).toLocaleString("fr-FR", { timeZone: "Europe/Paris" })
+              : "—"
+          }
           icon={Database}
         />
       </section>
@@ -282,8 +286,8 @@ export function WebVitalsV2({
           <p className="admin-meta-block mt-[var(--space-admin-3)]">
             {/* « (3 breaches notifiées) » — un mot anglais, accordé au féminin. */}
             <strong>Dernière notification :</strong>{" "}
-            {new Date(lastAlertSentAt).toLocaleString("fr-FR")} — {lastAlertBreachCount ?? 0}{" "}
-            dépassement
+            {new Date(lastAlertSentAt).toLocaleString("fr-FR", { timeZone: "Europe/Paris" })} —{" "}
+            {lastAlertBreachCount ?? 0} dépassement
             {(lastAlertBreachCount ?? 0) > 1 ? "s" : ""} signalé
             {(lastAlertBreachCount ?? 0) > 1 ? "s" : ""}
           </p>
