@@ -34,8 +34,9 @@ import { optionsFenetre, presentationOccupe, versReservationProvisoire } from ".
 import { premierRangEnAttenteQuiSeraitInforme, refusBienRecu } from "./reponse-presentation";
 import { lireReservations } from "./reservation-presentation";
 import { lireSignalements, signalementDejaConnue } from "./signalements-presentation";
+import type { Disponibilite } from "./verifications-enregistrees";
 
-export type Disponibilite = "disponible" | "non_disponible" | "deja_a_vous";
+export type { Disponibilite };
 
 /**
  * L'apporteur a-t-il lui-même une réservation ou une attribution en cours sur ce périmètre ?

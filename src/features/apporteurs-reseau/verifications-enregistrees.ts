@@ -19,9 +19,11 @@ import { lireEtablissements, memePerimetre, signeAvant26 } from "./etablissement
 import { JOURS_SANS_DECLARATION_APRES_FIN, jourParis } from "./regle-attribution";
 import { finDuNiemeJourParis } from "./regles";
 import { tableAbsente } from "./reservation-presentation";
-import type { Disponibilite } from "./verifier-disponibilite";
 
 const JOUR_MS = 86_400_000;
+
+/** Les trois réponses. Ici, et non dans `verifier-disponibilite.ts` : le WORKER lit ce module. */
+export type Disponibilite = "disponible" | "non_disponible" | "deja_a_vous";
 
 /** « Vérifier une entreprise » : une ligne par vérification, quelle que soit la réponse. */
 export async function enregistrerVerification(
