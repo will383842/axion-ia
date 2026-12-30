@@ -2004,6 +2004,7 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
       group: "ops",
     },
     { href: `${base}/alerts`, label: "Alertes ops", icon: "AlertTriangle", group: "ops" },
+    { href: `${base}/securite`, label: "Sécurité", icon: "ShieldCheck", group: "ops" },
     // Provenance des candidatures commerciales (2026-08-23). Rangée en « ops »
     // et non en « contacts » : c'est un tableau de pilotage d'acquisition, pas
     // un écran de traitement — on y décide où remettre de l'argent, on n'y

@@ -29,7 +29,8 @@ const MUETS_DE_SUITE = 3;
 export const cleAccord = (dossierId: string, messageId: string): string =>
   `opco-suivi/${dossierId}/accord-${messageId}.pdf`;
 
-async function lireOctets(cible: CibleFichier, id: string): Promise<Uint8Array | null> {
+/** Les octets d'une pièce enregistrée, déchiffrés. `null` : absents. */
+export async function lireOctets(cible: CibleFichier, id: string): Promise<Uint8Array | null> {
   switch (cible) {
     case "PieceApporteur": {
       const c = await prisma.pieceApporteurContenu.findUnique({

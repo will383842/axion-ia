@@ -652,6 +652,11 @@ export function peutGererLesOffres(
   return (ROLES_GESTION_OFFRE as ReadonlyArray<string>).includes(role);
 }
 
+/** La page « Sécurité » de la console. */
+export function peutVoirSecurite(role: string | null | undefined): boolean {
+  return role === "super_admin" || role === "admin";
+}
+
 /**
  * Les gestes IRRÉVERSIBLES du recrutement : supprimer une candidature,
  * supprimer une offre.

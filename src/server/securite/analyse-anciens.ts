@@ -1,0 +1,341 @@
+/**
+ * ANALYSE UNIQUE des fichiers reçus avant une date : volume des candidatures (CV, photos, vidéos),
+ * pièces des messages de contact, pièces enregistrées des apporteurs et des formateurs.
+ *
+ * Elle n'efface, ne déplace et ne modifie aucun fichier : elle écrit une ligne de journal par
+ * fichier (sain, infecté, à revoir). Reprenable : un fichier qui a son verdict n'est plus relu.
+ * Lente et bornée : un fichier à la fois, un nombre et une durée limités par passage.
+ * Interrupteur : `ANALYSE_ANCIENS_FICHIERS_ENABLED=true` (worker), éteint par défaut.
+ *
+ * Sans `server-only` : elle tourne dans le worker.
+ */
+import { readdir, stat } from "node:fs/promises";
+import { join, relative, sep } from "node:path";
+
+import { prisma } from "@/lib/prisma";
+import { fluxTelechargementR2 } from "@/lib/r2-storage";
+import {
+  analyserFlux,
+  analyserOctets,
+  versionAntivirus,
+  type SourceFichier,
+  type VerdictAntivirus,
+} from "@/server/careers/clamav";
+import { analyserFichierStocke, getCvStorageBasePath } from "@/server/careers/cv-storage";
+
+import { ACTION_CONTROLE_INFECTE, type CibleFichier } from "./fichiers-a-controler";
+import {
+  ACTION_ANALYSE_DEBUT,
+  ACTION_ANALYSE_INFECTE,
+  ACTION_ANALYSE_REVOIR,
+  ACTION_ANALYSE_SAIN,
+  CIBLE_FICHIER,
+  CIBLE_PIECE_MESSAGE,
+  idFichier,
+} from "./marques-analyse";
+import { lireOctets } from "./reprise-fichiers-a-controler";
+
+const PAR_PASSAGE = 100;
+const DUREE_PASSAGE_MS = 5 * 60_000;
+const PAUSE_MS = 500;
+const DELAI_ANTIVIRUS_MS = 120_000;
+/** Sans verdict après ce nombre d'essais : le fichier reste « à revoir ». */
+const ESSAIS_MAX = 3;
+const MUETS_DE_SUITE = 3;
+
+export function analyseActive(): boolean {
+  return process.env.ANALYSE_ANCIENS_FICHIERS_ENABLED === "true";
+}
+
+/** Au-delà, un « sain » de l'antivirus n'est pas tenu pour une preuve. */
+function tailleSureOctets(): number {
+  const mo = Number(process.env.ANTIVIRUS_TAILLE_SURE_MO);
+  return (Number.isFinite(mo) && mo > 0 ? mo : 100) * 1024 * 1024;
+}
+
+interface Dossier {
+  readonly type: string;
+  readonly id: string;
+}
+
+interface Fichier {
+  readonly cible: string;
+  readonly id: string;
+  readonly nature: string;
+  /** Taille connue d'avance (volume seulement). */
+  readonly taille?: number;
+  readonly analyser: (source: SourceFichier) => Promise<VerdictAntivirus | null>;
+  readonly dossier?: () => Promise<Dossier | null>;
+}
+
+/** Le dossier auquel un fichier du volume appartient, pour le retrouver en console. */
+async function dossierDe(racine: string, chemin: string): Promise<Dossier | null> {
+  const parties = relative(racine, chemin).split(sep);
+  if (parties[0] === "videos" && parties[1]) return { type: "JobApplication", id: parties[1] };
+  const repertoire = `${sep}${parties[0]}${sep}`;
+  const c = await prisma.jobApplication.findFirst({
+    where: {
+      OR: [
+        { cvStoragePath: { contains: repertoire } },
+        { photoStoragePath: { contains: repertoire } },
+      ],
+    },
+    select: { id: true },
+  });
+  if (c) return { type: "JobApplication", id: c.id };
+  const avis = await prisma.customerReview.findFirst({
+    where: { photoStoragePath: { contains: repertoire } },
+    select: { id: true },
+  });
+  return avis ? { type: "customer_review", id: avis.id } : null;
+}
+
+async function fichiersDuVolume(avant: Date): Promise<Fichier[]> {
+  const racine = getCvStorageBasePath();
+  const entrees = await readdir(racine, { recursive: true, withFileTypes: true }).catch(() => []);
+  const sortie: Fichier[] = [];
+  for (const e of entrees) {
+    if (!e.isFile() || e.name.endsWith(".part")) continue;
+    const chemin = join(e.parentPath, e.name);
+    const s = await stat(chemin).catch(() => null);
+    if (!s || s.mtime > avant) continue;
+    sortie.push({
+      cible: CIBLE_FICHIER,
+      id: idFichier(racine, chemin),
+      nature: relative(racine, chemin).startsWith(`videos${sep}`) ? "vidéo" : "CV ou photo",
+      taille: s.size,
+      analyser: (source) => analyserFichierStocke(chemin, DELAI_ANTIVIRUS_MS, source),
+      dossier: () => dossierDe(racine, chemin),
+    });
+  }
+  return sortie;
+}
+
+async function piecesDeMessage(avant: Date): Promise<Fichier[]> {
+  const lignes = await prisma.submissionAttachment.findMany({
+    where: { statut: "recue", createdAt: { lte: avant } },
+    select: { id: true, cleStockage: true, submissionId: true },
+  });
+  return lignes.map((l) => ({
+    cible: CIBLE_PIECE_MESSAGE,
+    id: l.id,
+    nature: "pièce jointe d'un message",
+    analyser: async (source) => {
+      const flux = await fluxTelechargementR2(l.cleStockage).catch(() => null);
+      return flux
+        ? analyserFlux(flux as unknown as AsyncIterable<Uint8Array>, DELAI_ANTIVIRUS_MS, source)
+        : null;
+    },
+    dossier: async () => ({ type: "Submission", id: l.submissionId }),
+  }));
+}
+
+/** Les pièces que la console bloque déjà par une marque au journal. */
+async function piecesEnregistrees(): Promise<Fichier[]> {
+  const listes: ReadonlyArray<[CibleFichier, string, string[]]> = [
+    [
+      "PieceApporteur",
+      "pièce d'apporteur",
+      (await prisma.pieceApporteurContenu.findMany({ select: { pieceId: true } })).map(
+        (l) => l.pieceId,
+      ),
+    ],
+    [
+      "ApporteurChangementIbanRib",
+      "RIB d'un changement de compte",
+      (
+        await prisma.apporteurChangementIbanRib.findMany({
+          where: { octets: { not: null } },
+          select: { demandeId: true },
+        })
+      ).map((l) => l.demandeId),
+    ],
+    [
+      "ApporteurFactureRecue",
+      "facture reçue",
+      (
+        await prisma.apporteurFactureRecue.findMany({
+          where: { cleR2: { not: null } },
+          select: { id: true },
+        })
+      ).map((l) => l.id),
+    ],
+    [
+      "TrainerDocument",
+      "pièce de formateur",
+      (await prisma.trainerDocumentContenu.findMany({ select: { trainerDocumentId: true } })).map(
+        (l) => l.trainerDocumentId,
+      ),
+    ],
+    [
+      "OpcoSuiviMessage",
+      "accord de financement",
+      (
+        await prisma.opcoSuiviMessage.findMany({
+          where: { reponduLe: { not: null } },
+          select: { id: true },
+        })
+      ).map((l) => l.id),
+    ],
+  ];
+  return listes.flatMap(([cible, nature, ids]) =>
+    ids.map((id) => ({
+      cible,
+      id,
+      nature,
+      analyser: async (source: SourceFichier) => {
+        const octets = await lireOctets(cible, id);
+        return octets ? analyserOctets(octets, DELAI_ANTIVIRUS_MS, source) : null;
+      },
+    })),
+  );
+}
+
+const ACTIONS_VERDICT = [ACTION_ANALYSE_SAIN, ACTION_ANALYSE_INFECTE, ACTION_ANALYSE_REVOIR];
+
+interface Etat {
+  essais: number;
+  clos: "sain" | "infecte" | "revoir" | null;
+}
+
+async function etatsNotes(): Promise<Map<string, Etat>> {
+  const lignes = await prisma.activityLog.findMany({
+    where: { action: { in: ACTIONS_VERDICT } },
+    select: { targetType: true, targetId: true, action: true, changes: true },
+  });
+  const etats = new Map<string, Etat>();
+  for (const l of lignes) {
+    const cle = `${l.targetType}:${l.targetId}`;
+    const e = etats.get(cle) ?? { essais: 0, clos: null };
+    if (l.action === ACTION_ANALYSE_INFECTE) e.clos = "infecte";
+    else if (l.action === ACTION_ANALYSE_SAIN) e.clos = e.clos === "infecte" ? "infecte" : "sain";
+    else {
+      e.essais += 1;
+      const definitif = (l.changes as { definitif?: boolean } | null)?.definitif === true;
+      if (!e.clos && (definitif || e.essais >= ESSAIS_MAX)) e.clos = "revoir";
+    }
+    etats.set(cle, e);
+  }
+  return etats;
+}
+
+export interface BilanAnalyse {
+  /** Fichiers passés à l'antivirus au moins une fois. */
+  readonly analyses: number;
+  readonly sains: number;
+  readonly infectes: number;
+  readonly aRevoir: number;
+}
+
+/** Le compte rendu cumulé, lu dans le journal. */
+export async function lireBilanAnalyse(): Promise<BilanAnalyse> {
+  const etats = [...(await etatsNotes()).values()];
+  const sains = etats.filter((e) => e.clos === "sain").length;
+  const infectes = etats.filter((e) => e.clos === "infecte").length;
+  return { analyses: etats.length, sains, infectes, aRevoir: etats.length - sains - infectes };
+}
+
+/** La date qui sépare les « anciens » fichiers : posée une fois, au premier passage. */
+async function dateDeDebut(): Promise<Date> {
+  const l = await prisma.activityLog.findFirst({
+    where: { action: ACTION_ANALYSE_DEBUT },
+    orderBy: { createdAt: "asc" },
+    select: { createdAt: true },
+  });
+  if (l) return l.createdAt;
+  const creee = await prisma.activityLog.create({
+    data: { adminUserId: null, action: ACTION_ANALYSE_DEBUT },
+    select: { createdAt: true },
+  });
+  return creee.createdAt;
+}
+
+async function noter(
+  f: Fichier,
+  action: string,
+  details: Record<string, unknown> = {},
+): Promise<void> {
+  const dossier = action === ACTION_ANALYSE_SAIN ? null : await f.dossier?.().catch(() => null);
+  await prisma.activityLog.create({
+    data: {
+      adminUserId: null,
+      action,
+      targetType: f.cible,
+      targetId: f.id,
+      changes: {
+        nature: f.nature,
+        ...details,
+        ...(dossier ? { dossier: { type: dossier.type, id: dossier.id } } : {}),
+      },
+    },
+  });
+}
+
+export interface Passage {
+  readonly traites: number;
+  readonly restants: number;
+}
+
+/** `null` : interrupteur éteint ou antivirus sans réponse ; rien n'est noté. */
+export async function passerAnalyseAnciens({
+  maximum = PAR_PASSAGE,
+  dureeMs = DUREE_PASSAGE_MS,
+  pauseMs = PAUSE_MS,
+}: { maximum?: number; dureeMs?: number; pauseMs?: number } = {}): Promise<Passage | null> {
+  if (!analyseActive()) return null;
+  if (!(await versionAntivirus())) return null;
+
+  const debut = await dateDeDebut();
+  const etats = await etatsNotes();
+  const attente = [
+    ...(await fichiersDuVolume(debut)),
+    ...(await piecesDeMessage(debut)),
+    ...(await piecesEnregistrees()),
+  ].filter((f) => !etats.get(`${f.cible}:${f.id}`)?.clos);
+  // Jamais essayés d'abord : un fichier sans verdict ne retient pas les autres.
+  const essais = (f: Fichier) => etats.get(`${f.cible}:${f.id}`)?.essais ?? 0;
+  attente.sort((a, b) => essais(a) - essais(b));
+
+  const fin = Date.now() + dureeMs;
+  let traites = 0;
+  let muets = 0;
+  for (const f of attente) {
+    if (traites >= maximum || muets >= MUETS_DE_SUITE || Date.now() >= fin) break;
+    let verdict: VerdictAntivirus | null;
+    try {
+      verdict = await f.analyser({ circuit: `fichier ancien, ${f.nature}`, conserve: true });
+    } catch {
+      verdict = { issue: "indisponible", raison: "lecture : erreur" };
+    }
+    // Contenu absent : rien à dire de ce fichier.
+    if (!verdict) continue;
+    traites += 1;
+    muets = 0;
+    if (verdict.issue === "infecte") {
+      await noter(f, ACTION_ANALYSE_INFECTE);
+      if (f.cible !== CIBLE_FICHIER && f.cible !== CIBLE_PIECE_MESSAGE) {
+        await prisma.activityLog.create({
+          data: {
+            adminUserId: null,
+            action: ACTION_CONTROLE_INFECTE,
+            targetType: f.cible,
+            targetId: f.id,
+          },
+        });
+      }
+    } else if (verdict.issue === "sain") {
+      if (f.taille !== undefined && f.taille > tailleSureOctets()) {
+        await noter(f, ACTION_ANALYSE_REVOIR, { raison: "trop gros", definitif: true });
+      } else {
+        await noter(f, ACTION_ANALYSE_SAIN);
+      }
+    } else if (/size limit exceeded/i.test(verdict.raison)) {
+      await noter(f, ACTION_ANALYSE_REVOIR, { raison: "trop gros", definitif: true });
+    } else {
+      muets += 1;
+      await noter(f, ACTION_ANALYSE_REVOIR, { raison: "sans réponse" });
+    }
+    if (pauseMs > 0) await new Promise((r) => setTimeout(r, pauseMs));
+  }
+  return { traites, restants: attente.length - traites };
+}

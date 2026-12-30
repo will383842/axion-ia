@@ -312,14 +312,16 @@ describe("fin d'envoi — refusé et supprimé", () => {
     expect(h.seau.size).toBe(0);
   });
 
-  it("un fichier infecté est refusé et supprimé", async () => {
+  it("un fichier infecté est refusé, gardé et bloqué", async () => {
     const l = deposer("cdc.pdf", "pdf", PDF);
     await finaliserPiecesJointes(SUB, JETON, async () => ({
       issue: "infecte",
       signature: "Eicar-Test-Signature",
     }));
     expect(l).toMatchObject({ statut: "refusee", motifRefus: "infecte" });
-    expect(h.seau.size).toBe(0);
+    expect(h.seau.size).toBe(1);
+    expect(h.seau.has(l.cleStockage)).toBe(true);
+    expect(l.cleStockage).not.toContain(PREFIXE_TEMPORAIRE);
   });
 
   it("un objet remplacé APRÈS son contrôle (ETag changé) est refusé, jamais copié", async () => {
@@ -431,12 +433,12 @@ describe("quarantaine — ré-analyse horaire", () => {
     expect(h.seau.has(l.cleStockage)).toBe(true);
   });
 
-  it("infectée : refusée et l'objet supprimé", async () => {
+  it("infectée : refusée et l'objet gardé", async () => {
     const l = await enQuarantaine();
     const cle = l.cleStockage;
     await passe(async () => ({ issue: "infecte", signature: "Eicar" }));
     expect(l).toMatchObject({ statut: "refusee", motifRefus: "infecte" });
-    expect(h.seau.has(cle)).toBe(false);
+    expect(h.seau.has(cle)).toBe(true);
   });
 
   it("objet remplacé pendant la quarantaine (empreinte différente) : refusée", async () => {
