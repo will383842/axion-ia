@@ -84,12 +84,13 @@ export default async function BlogSectorPage({ params }: Props) {
   if (await pageNouvelle("blog-facette", locale)) {
     const { CorpsFacette2027 } = await import("../../_v2027/CorpsFacette");
     const { carteDepuisPost } = await import("../../_v2027/facettes");
+    const { illustrerCartes } = await import("../../_v2027/images-des-cartes");
     return (
       <CorpsFacette2027
         type="secteur"
         nom={label}
         chemin={`/blog/secteur/${slug}`}
-        articles={posts.map(carteDepuisPost)}
+        articles={await illustrerCartes(posts.map(carteDepuisPost))}
         changer={getAllBlogSectorSlugs().map((s) => ({
           href: `/fr/blog/secteur/${s}`,
           libelle: getSectorLabel(s, "fr"),
