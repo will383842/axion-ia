@@ -208,7 +208,7 @@
   "questions": [
     {
       "question": "Le client risque-t-il de mêler cette offre à ma gamme ?",
-      "reponse": "L'agent ne la détaille pas et ne la vend pas. Le premier message vient d'Axion-IA.com, sous son propre nom.",
+      "reponse": "Non, si les deux sujets restent séparés. L'agent ne la détaille pas et ne la vend pas. Le premier message vient d'Axion-IA.com, sous son propre nom.",
       "sources": [
         {
           "type": "site",

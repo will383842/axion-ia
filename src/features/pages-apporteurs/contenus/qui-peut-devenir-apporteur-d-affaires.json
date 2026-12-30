@@ -372,7 +372,7 @@
     },
     {
       "question": "Quel document faut-il pour signer quand on débute ?",
-      "reponse": "Un SIREN actif. Une micro-entreprise convient, et la demande d'immatriculation se fait en ligne sur le guichet officiel.",
+      "reponse": "Un SIREN actif. Une micro-entreprise convient, et la demande se fait en ligne sur le guichet officiel. Déjà VDI ? Déclarez aussi l'apport d'affaires.",
       "sources": [
         {
           "type": "plan12A",

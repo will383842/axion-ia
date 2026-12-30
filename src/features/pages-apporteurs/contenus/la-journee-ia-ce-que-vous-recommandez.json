@@ -2,9 +2,9 @@
   "slug": "la-journee-ia-ce-que-vous-recommandez",
   "titre": "Apporteur d'affaires : recommander La Journée IA",
   "description": "Apporteur d'affaires : ce que contient La Journée IA, à quelles entreprises la proposer partout en France et quoi dire au dirigeant.",
-  "h1": "Qu'est-ce que vous recommandez avec La Journée IA ?",
-  "h1Accent": "recommandez",
-  "accroche": "Offrez à une entreprise une journée dont elle se souviendra.",
+  "h1": "Apporteur d'affaires : que recommandez-vous avec La Journée IA ?",
+  "h1Accent": "recommandez-vous",
+  "accroche": "Vous ouvrez la porte d'une entreprise. Nous menons la journée.",
   "reponse": "Vous recommandez une journée sur place où Axion-IA.com examine le travail le matin et forme les équipes l'après-midi. Elle s'adresse aux entreprises, aux associations, aux collectivités et aux administrations.",
   "fil": "La Journée IA à recommander",
   "publieLe": "2026-12-27",
@@ -59,8 +59,8 @@
     },
     {
       "id": "retire",
-      "intertitre": "Pourquoi cette offre se retient-elle sans effort ?",
-      "accent": "sans effort",
+      "intertitre": "Pourquoi cette offre se retient-elle facilement ?",
+      "accent": "facilement",
       "fond": "ivoire",
       "bloc": {
         "type": "colonnes",

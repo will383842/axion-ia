@@ -75,16 +75,16 @@
           ],
           [
             "Immatriculation demandée",
-            "Un SIREN actif pour signer",
-            "Inscrit ou non à un registre selon les cas : vérifiez si vous avez un SIREN actif"
+            "Un SIREN actif, avec l'apport d'affaires déclaré",
+            "Une déclaration qui vaut pour la vente à domicile, pas pour l'apport d'affaires"
           ]
         ]
       }
     },
     {
       "id": "cumul",
-      "intertitre": "Un VDI peut-il devenir apporteur d'affaires ?",
-      "accent": "VDI",
+      "intertitre": "Votre SIRET de VDI suffit-il pour devenir apporteur ?",
+      "accent": "SIRET de VDI",
       "fond": "sable",
       "bloc": {
         "type": "paragraphes",
@@ -109,8 +109,9 @@
           }
         ],
         "paragraphes": [
-          "Le contrat n'impose aucune exclusivité. La différence pratique : ici, on recherche des structures, pas des particuliers.",
-          "Un SIREN actif est nécessaire à la signature. Ce que votre statut permet à ce sujet se vérifie auprès des organismes publics. Information générale, pas un conseil."
+          "Non, un SIRET obtenu pour la seule vente à domicile ne suffit pas. La loi réserve ce statut à la vente à des consommateurs. Présenter une entreprise à Axion-IA.com est une autre activité.",
+          "Vous pouvez faire les deux : déclarez d'abord l'apport d'affaires au guichet des formalités des entreprises, par exemple en micro-entreprise, puis signez le contrat.",
+          "Votre numéro SIREN peut rester le même : c'est l'activité déclarée qui compte. Information générale, pas un conseil."
         ],
         "dessin": "contrat"
       }
@@ -338,7 +339,7 @@
     },
     {
       "question": "Faut-il un SIREN à un VDI qui devient apporteur ?",
-      "reponse": "Oui, un SIREN actif est demandé pour signer. Vérifiez auprès des organismes publics si votre situation actuelle en comporte un et couvre cette activité.",
+      "reponse": "Oui, un SIREN actif, et l'apport d'affaires doit être déclaré. Le numéro reçu pour la seule vente à domicile ne couvre pas cette activité.",
       "sources": [
         {
           "type": "site",
@@ -363,7 +364,7 @@
     },
     {
       "question": "Comment passer du VDI à l'apport d'affaires sans tout arrêter ?",
-      "reponse": "Conservez vos ventes à domicile, relisez leurs clauses, obtenez un SIREN actif si besoin, puis essayez avec une structure de vos connaissances.",
+      "reponse": "Conservez vos ventes à domicile, relisez leurs clauses, déclarez en plus l'apport d'affaires, puis essayez avec une structure de vos connaissances.",
       "sources": [
         {
           "type": "site",
