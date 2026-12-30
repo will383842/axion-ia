@@ -2,7 +2,7 @@
  * Garde : l'essai de restauration se joue avec un client PostgreSQL de la version du serveur.
  *
  * Les scripts RÉELS sont exécutés avec de fausses commandes `aws`, `openssl`, `pg_restore`, `psql`,
- * `sudo` en tête du PATH. Les workflows sont lus comme du texte.
+ * `sudo`, `apt`, `curl`, `wget` en tête du PATH. Les workflows sont lus comme du texte.
  */
 import { spawnSync } from "node:child_process";
 import {
@@ -106,59 +106,105 @@ case "$*" in *" ls "*) echo "2026-12-28 03:00:00 1 axion-ia-pg-daily-20261228-03
   });
 });
 
+describe("lib-client-postgres.sh : outil absent", () => {
+  it.each([
+    ["psql", ["pg_restore"], "Commande absente : psql."],
+    ["pg_restore", ["psql"], "Commande absente : pg_restore."],
+    ["les deux", [], "Commande absente : psql pg_restore."],
+  ])("%s : le message le nomme, sans accuser la base", (_nom, presents, message) => {
+    for (const o of presents) poser(path.join(bac, "bin", o), "echo ok");
+    // PATH réduit au bac : un client installé sur la machine de test ne doit pas compter.
+    const r = spawnSync(
+      "/bin/bash",
+      ["-c", "source scripts/lib-client-postgres.sh; verifier_versions_postgres postgresql://x"],
+      { encoding: "utf8", env: { PATH: path.join(bac, "bin") } as unknown as NodeJS.ProcessEnv },
+    );
+    expect(r.status, r.stderr).toBe(1);
+    expect(r.stderr).toContain(message);
+    expect(r.stderr).toContain(`postgres:${MAJEURE}-alpine`);
+    expect(r.stderr).not.toContain("injoignable");
+    expect(r.stderr).not.toContain("installer-client-postgres");
+  });
+});
+
 describe("installer-client-postgres.sh", () => {
-  const installer = () => {
-    poser(path.join(bac, "bin/sudo"), `echo "$*" >>"${bac}/sudo"`);
+  const preparer = () => {
+    // `/usr/bin/env bash` des faux outils : le PATH de la machine reste derrière le bac.
+    for (const o of ["sudo", "apt", "apt-get", "curl", "wget"]) {
+      poser(path.join(bac, "bin", o), `echo "${o} $*" >>"${bac}/telechargements"`);
+    }
     return lancer("scripts/ci/installer-client-postgres.sh", {
       PG_RACINE: path.join(bac, "pg"),
       GITHUB_PATH: path.join(bac, "github_path"),
     });
   };
 
-  it("client présent : mis en tête du PATH, sans installation", () => {
+  it("client présent : mis en tête du PATH, sans rien télécharger", () => {
     const bin = path.join(bac, "pg", String(MAJEURE), "bin");
     mkdirSync(bin, { recursive: true });
     for (const o of ["pg_restore", "psql"]) poser(path.join(bin, o), "echo ok");
-    const r = installer();
+    const r = preparer();
     expect(r.code, r.sortie).toBe(0);
-    expect(lire(path.relative(RACINE, path.join(bac, "github_path"))).trim()).toBe(bin);
-    expect(readdirSync(bac)).not.toContain("sudo");
+    expect(readFileSync(path.join(bac, "github_path"), "utf8").trim()).toBe(bin);
+    expect(readdirSync(bac)).not.toContain("telechargements");
   });
 
-  it("client absent et installation sans effet : échec", () => {
-    const r = installer();
+  it("dossier du client absent : échec avec la marche à suivre, sans rien télécharger", () => {
+    const r = preparer();
     expect(r.code, r.sortie).toBe(1);
-    expect(r.sortie).toContain("introuvable");
-    expect(readFileSync(path.join(bac, "sudo"), "utf8")).toContain(
-      `install -y postgresql-client-${MAJEURE}`,
-    );
+    expect(r.sortie).toContain(`ne fournit plus le client ${MAJEURE}`);
+    expect(r.sortie).toContain("docs/runbooks/R22");
+    expect(readdirSync(bac)).not.toContain("telechargements");
+    expect(readdirSync(bac)).not.toContain("github_path");
   });
 });
 
 describe("workflows qui restaurent une copie", () => {
   const dossier = ".github/workflows";
+  const RESTAURATION =
+    /(bash|SCRIPT)[^\n]*(restore-postgres-test-r2|controle-copie-verrouillee)\.sh/;
   const restaurent = readdirSync(path.join(RACINE, dossier)).filter((f) =>
-    /(bash|SCRIPT)[^\n]*(restore-postgres-test-r2|controle-copie-verrouillee)\.sh/.test(
-      lire(`${dossier}/${f}`),
-    ),
+    RESTAURATION.test(lire(`${dossier}/${f}`)),
   );
+  /** Le texte de chaque tâche du workflow. */
+  const taches = (texte: string) =>
+    texte.slice(texte.indexOf("\njobs:\n")).split(/^(?= {2}[\w-]+:$)/m);
 
-  it("la liste n'est pas vide", () => {
+  it("les six workflows sont bien vus", () => {
     expect(restaurent).toEqual(
-      expect.arrayContaining(["nightly.yml", "restore-drill-monthly.yml"]),
+      expect.arrayContaining([
+        "crible-stock-articles.yml",
+        "nightly.yml",
+        "offres-retrait-ancien-slogan.yml",
+        "restore-drill-monthly.yml",
+        "retrait-mentions-financement.yml",
+        "retrait-prix-residuels.yml",
+      ]),
     );
   });
 
   it.each(restaurent)(
-    "%s : client installé avant la restauration, base de la même version",
+    "%s : tâche sur ubuntu-24.04, client préparé avant la restauration, base de la même version",
     (f) => {
       const texte = lire(`${dossier}/${f}`);
-      const installation = texte.indexOf("run: bash scripts/ci/installer-client-postgres.sh");
-      expect(installation).toBeGreaterThan(-1);
-      expect(installation).toBeLessThan(texte.search(/bash scripts\/restore-postgres-test-r2\.sh/));
+      const concernees = taches(texte).filter((t) => RESTAURATION.test(t));
+      expect(concernees.length).toBeGreaterThan(0);
+      for (const tache of concernees) {
+        expect(tache).toMatch(/^ {4}runs-on: ubuntu-24\.04\b/m);
+        const preparation = tache.indexOf("run: bash scripts/ci/installer-client-postgres.sh");
+        expect(preparation).toBeGreaterThan(-1);
+        expect(preparation).toBeLessThan(tache.search(RESTAURATION));
+      }
       const images = [...texte.matchAll(/image: \S*(?:pgvector:pg|postgres:)(\d+)/g)];
       expect(images.length).toBeGreaterThan(0);
       for (const image of images) expect(image[1], image[0]).toBe(MAJEURE);
     },
   );
+
+  it("essai mensuel : un client absent est enregistré comme un échec", () => {
+    const texte = lire(`${dossier}/restore-drill-monthly.yml`);
+    expect(texte).toContain("if: ${{ failure() && steps.client.outcome == 'failure' }}");
+    expect(texte).toContain("drill-compte-rendu.sh postgres POSTGRES-DRILL latest-daily");
+    expect(texte).toContain("motif=client_postgres_absent");
+  });
 });

@@ -52,7 +52,7 @@ jobs:
   copie:
     name: Essai sur une copie (R2 → Postgres éphémère)
     if: ${{ inputs.mode == 'copie' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # fournit le client PostgreSQL 16 (runbook R22)
     timeout-minutes: 60
     services:
       postgres:

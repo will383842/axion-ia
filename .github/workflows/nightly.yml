@@ -264,7 +264,7 @@ jobs:
 
   backup-drill:
     name: Backup restore drill (test DB)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # fournit le client PostgreSQL 16 (runbook R22)
     timeout-minutes: 45
     if: ${{ !inputs.zap_only && vars.NIGHTLY_BACKUP_DRILL_ENABLED != 'false' }}
     services:

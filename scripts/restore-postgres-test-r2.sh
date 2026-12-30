@@ -103,7 +103,7 @@ if [ -n "${DATABASE_URL_TEST:-}" ]; then
   # shellcheck source=scripts/lib-client-postgres.sh
   source "$(dirname "$0")/lib-client-postgres.sh"
   verifier_versions_postgres "${DATABASE_URL_TEST}" || {
-    notify_telegram "🔴 [BACKUP-TEST-R2] ÉCHEC : version du client PostgreSQL différente du serveur, ou base d'essai illisible"
+    notify_telegram "🔴 [BACKUP-TEST-R2] ÉCHEC : client PostgreSQL absent ou de version différente du serveur, ou base d'essai illisible"
     exit 1
   }
 fi

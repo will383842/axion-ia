@@ -80,9 +80,9 @@ docker run -d \
   -p "${TEST_PG_PORT}:5432" \
   "postgres:${PG_MAJEURE}-alpine" > /dev/null
 
-# Wait readiness
+# Wait readiness. Par TCP : le démarrage provisoire du conteneur n'écoute que le socket local.
 for i in {1..30}; do
-  if docker exec "${TEST_CONTAINER_NAME}" pg_isready -U postgres > /dev/null 2>&1; then
+  if docker exec "${TEST_CONTAINER_NAME}" pg_isready -h 127.0.0.1 -U postgres > /dev/null 2>&1; then
     break
   fi
   sleep 1
