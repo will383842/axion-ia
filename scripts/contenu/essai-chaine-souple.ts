@@ -48,6 +48,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join } from "node:path";
 import { PLAN_COMPLET } from "@/server/content-gen/plan-365/plan-complet";
+import { SUJETS_ESSAI_HORS_PLAN } from "./sujets-essai-hors-plan";
 import { besoinDepuisSujetPlan365 } from "@/server/content-gen/chaine/branchement/adaptateurs";
 import { consigneJourneeIA } from "@/server/content-gen/knowledge/journee-ia-fiche";
 import { CODES_FOND, CODES_FORME } from "@/server/content-gen/chaine/fond-forme";
@@ -88,6 +89,8 @@ export const NOMBRE_TITRES_DEFAUT = 5;
 export const GRAINE_DEFAUT = 44;
 export const SORTIE_DEFAUT = "docs/contenu/C44-ESSAI-RESULTAT.md";
 const CSV_TITRES = "docs/contenu/titres-2027-priorite.csv";
+/** Sujets que l'essai sait traiter : le plan, plus les sujets hors plan (jamais tirés au sort). */
+const PLAN_ESSAI: ReadonlyArray<SujetPlan365> = [...PLAN_COMPLET, ...SUJETS_ESSAI_HORS_PLAN];
 
 export type VerdictEssai =
   | "publiable"
@@ -462,7 +465,9 @@ export function choisirTitres(
   },
 ): string[] {
   if (opts.ids && opts.ids.length > 0) {
-    const inconnus = opts.ids.filter((i) => !catalogue.includes(i));
+    const inconnus = opts.ids.filter(
+      (i) => !catalogue.includes(i) && !SUJETS_ESSAI_HORS_PLAN.some((s) => s.id === i),
+    );
     if (inconnus.length > 0)
       throw new Error(`Titres absents du catalogue : ${inconnus.join(", ")}`);
     return [...opts.ids];
@@ -688,7 +693,7 @@ export async function executerEssai(args: {
 }): Promise<BilanEssai> {
   // Le plafond ne peut qu'être resserré par l'appelant (tests), jamais relevé au-delà du 3 $ en dur.
   const plafond = Math.min(args.plafondUsd ?? PLAFOND_ESSAI_USD, PLAFOND_ESSAI_USD);
-  const plan = args.plan ?? PLAN_COMPLET;
+  const plan = args.plan ?? PLAN_ESSAI;
   const lignes: LigneEssai[] = [];
   const restants: TitreRestant[] = [];
   let total = 0;
@@ -1381,7 +1386,7 @@ async function rejouerTitre(
   const reparations: string[] = [];
   const nonRejoue: string[] = [];
   let retenuPointFinal: boolean | null = null;
-  const sujet = PLAN_COMPLET.find((s) => s.id === id);
+  const sujet = PLAN_ESSAI.find((s) => s.id === id);
   // Le dossier conservé prime : ses extraits sont entiers. Ancien essai : la trace seule.
   const brief = conserve?.brief ?? trace?.brief;
   const faitsGardes = conserve?.faits ?? trace?.faits;

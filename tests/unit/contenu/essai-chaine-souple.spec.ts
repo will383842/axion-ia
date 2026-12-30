@@ -32,6 +32,8 @@ import {
   TARIFS_ESSAI,
   type Lanceur,
 } from "../../../scripts/contenu/essai-chaine-souple";
+import { SUJETS_ESSAI_HORS_PLAN } from "../../../scripts/contenu/sujets-essai-hors-plan";
+import { pageExiste } from "../../../scripts/contenu/titres-2027-vers-ts.mjs";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -71,6 +73,39 @@ describe("choix des titres", () => {
       catalogue[3],
     ]);
     expect(() => choisirTitres(catalogue, { ids: ["ZZZ"] })).toThrow(/absents/);
+  });
+});
+
+describe("sujets régionaux hors plan", () => {
+  it("R1 et R2 : hors du plan et du catalogue, liens existants, titre court de longueur admise", () => {
+    expect(SUJETS_ESSAI_HORS_PLAN.map((s) => s.id)).toEqual(["R1", "R2"]);
+    for (const s of SUJETS_ESSAI_HORS_PLAN) {
+      expect(PLAN_COMPLET.some((p) => p.id === s.id)).toBe(false);
+      expect(catalogue).not.toContain(s.id);
+      expect(s.metaTitre!.length).toBeGreaterThanOrEqual(38);
+      expect(s.metaTitre!.length).toBeLessThanOrEqual(45);
+      for (const lien of s.liensInternes!) expect(pageExiste(lien), lien).toBe(true);
+    }
+  });
+  it("R1 passe en mode sec de bout en bout", async () => {
+    const ids = choisirTitres(catalogue, { ids: ["R1"] });
+    const bilan = await executerEssai({ mode: "sec", ids, lancer: creerLanceurSec() });
+    expect(bilan.lignes.map((l) => [l.id, l.titre])).toEqual([
+      ["R1", SUJETS_ESSAI_HORS_PLAN[0]!.question],
+    ]);
+    expect(codeSortie(bilan)).toBe(0);
+  });
+  it("un tirage sans ids ne sort jamais R1 ni R2, même sur tout le catalogue", () => {
+    const tout = choisirTitres(catalogue, { nombre: 1000 });
+    expect(tout).toHaveLength(catalogue.length);
+    expect(tout).not.toContain("R1");
+    expect(tout).not.toContain("R2");
+  });
+  it("un identifiant inconnu reste refusé, au choix comme à l'exécution", async () => {
+    expect(() => choisirTitres(catalogue, { ids: ["R1", "R3"] })).toThrow(/absents.*R3/);
+    await expect(
+      executerEssai({ mode: "sec", ids: ["R3"], lancer: creerLanceurSec() }),
+    ).rejects.toThrow(/inconnu/);
   });
 });
 
