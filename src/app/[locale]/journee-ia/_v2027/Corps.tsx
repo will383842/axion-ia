@@ -264,7 +264,7 @@ export async function CorpsJourneeIA2027() {
             <h2 className="h2" id="t-regard">
               <Accent t={REGARD.titre} />
             </h2>
-            <p>{REGARD.chapeau}</p>
+            <p className="hj-rg-p">{REGARD.chapeau}</p>
             <ul className="hj-l">
               {REGARD.lignes.map((l) => (
                 <li key={l.fort} className="ligne">
@@ -275,7 +275,7 @@ export async function CorpsJourneeIA2027() {
                 </li>
               ))}
             </ul>
-            <p>{REGARD.plusieursSites}</p>
+            <p className="hj-rg-p">{REGARD.plusieursSites}</p>
             <p className="note-v">{REGARD.note}</p>
           </div>
           <Image

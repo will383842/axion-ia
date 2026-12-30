@@ -372,6 +372,10 @@ body:has(.p27[data-page="journee-ia"]) .pd-appel {
   gap: 12px;
   margin: 24px 0 0;
 }
+.p27 .hj-rg-p {
+  max-width: 62ch;
+  margin: var(--s-5) 0 0;
+}
 .p27 .hj-bat {
   display: block;
   width: 100%;
