@@ -68,6 +68,7 @@ const ACTES_SUPER_ADMIN_SEUL: ReadonlyArray<ActeEngageant> = [
   "affecter_de_force",
   "ajouter_cartes_affiche",
   "decider_annonce",
+  "effacer_apporteur",
   "piloter_interrupteurs_apporteurs",
   "publier_challenge",
   "valider_changement_iban",
@@ -195,6 +196,7 @@ describe("matrice d'habilitation — invariants de structure", () => {
       "decider_annonce",
       "deposer_demande_financeur",
       "ecrire_email_manuel",
+      "effacer_apporteur",
       "facturer",
       "gerer_espace_client",
       "habiliter_formateur",
@@ -502,6 +504,7 @@ beforeEach(() => {
     "CHANGEMENT_IBAN",
     "COMMISSION_TEST",
     "CONSOLE_V10",
+    "EFFACEMENT_CONSOLE",
     "PILOTAGE_CONSOLE",
     "RETOURS",
   ])
