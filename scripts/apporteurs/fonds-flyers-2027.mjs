@@ -32,6 +32,11 @@ const DOCUMENTS = {
   formations: flyer("formations", "a-valider/formations-toutes"),
   automatisations: flyer("automatisations"),
   global: flyer("global"),
+  "ce-que-l-ia-apporte": flyer("a-valider/ce-que-l-ia-apporte"),
+  audit: flyer("a-valider/audit"),
+  dirigeants: flyer("a-valider/dirigeants"),
+  "loi-ia": flyer("a-valider/loi-ia"),
+  "prochaine-etape": flyer("a-valider/prochaine-etape"),
   depliant: {
     large: true,
     faces: [

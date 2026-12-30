@@ -29,6 +29,7 @@
  * bien : l'absence de nouvelles doit être visible, pas supposée.
  */
 
+import { TYPE_RAPPEL } from "@/lib/appel/rappel";
 import { prisma } from "@/lib/prisma";
 
 import { estApporteur } from "@/lib/commercial-application/est-apporteur";
@@ -279,7 +280,10 @@ export async function collectReconciliation(): Promise<ReconcileReport> {
           take: MAX_SOURCES_PER_FAMILY,
         });
         return lignes.filter(
-          (ligne) => !estApporteur(ligne.details) && !estFormulaireRecrutement(ligne.details),
+          (ligne) =>
+            !estApporteur(ligne.details) &&
+            !estFormulaireRecrutement(ligne.details) &&
+            !estDemandeDeRappel(ligne.details),
         );
       },
     }),
@@ -457,6 +461,12 @@ interface CompareInput {
 function estFormulaireRecrutement(details: unknown): boolean {
   if (!details || typeof details !== "object" || Array.isArray(details)) return false;
   return (details as Record<string, unknown>).unifiedType === "recrutement";
+}
+
+/** « On vous rappelle » : aucune adresse e-mail, donc jamais émis vers le CRM ; ne compte pas comme manquant. */
+export function estDemandeDeRappel(details: unknown): boolean {
+  if (!details || typeof details !== "object" || Array.isArray(details)) return false;
+  return (details as Record<string, unknown>).unifiedType === TYPE_RAPPEL;
 }
 
 async function compareFamily(input: CompareInput): Promise<ReconcileFamilyReport> {
