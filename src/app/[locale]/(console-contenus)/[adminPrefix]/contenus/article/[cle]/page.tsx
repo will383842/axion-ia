@@ -220,6 +220,7 @@ export default async function PageFiche({
   }
 
   const ecrit = peutLancerCampagne(session?.user?.role);
+  const { donneesGabarit2027 } = await import("@/app/[locale]/blog/_v2027/rendu-commun");
   // Un article rend le <h1> de la page publique 2027, gabarits allumés ou non. Seule une actualité
   // (gabarit d'actualité) sans les gabarits n'a pas de <h1> : la fiche pose le sien.
   const h1 = fiche.view.isNews && !gabaritsV2Actifs();
@@ -291,6 +292,7 @@ export default async function PageFiche({
           chapo={fiche.chapo}
           tldr={fiche.tldr}
           gabarit={fiche.gabarit}
+          donnees={await donneesGabarit2027(fiche.gabarit, fiche.view)}
           lienSite={fiche.genre === "a" ? fiche.lienSite : undefined}
         />
         {fiche.genre === "j" ? <p className="cc-fiche-voisins">{MENTION_VOISINS}</p> : null}

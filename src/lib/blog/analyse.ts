@@ -61,6 +61,11 @@ const RE_H2 = /<h2\b[^>]*?\bid="([^"]+)"[^>]*>([\s\S]*?)<\/h2>/g;
 const RE_REPERES =
   /<div class="num-section">[\s\S]*?<\/div>|<p class="(?:relance|retour-sommaire)">[\s\S]*?<\/p>/g;
 
+/** Retire les repères posés ci-dessous (numéro, relance, retour) : le rendu 2027 a sa propre numérotation. */
+export function retirerReperes(html: string): string {
+  return html.replace(RE_REPERES, "");
+}
+
 export function preparerCorpsAnalyse(
   htmlBrut: string,
   l: LibellesAnalyse,
