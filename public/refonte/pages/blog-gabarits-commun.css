@@ -1,0 +1,179 @@
+/* Blog 2027 : pièces communes aux gabarits d'article (titres hors accordéon, encadrés, tableau). Jetons seulement. */
+.p27 .bgp .bl-prose .a-hors,
+.p27 .bgp .bl-prose .cmp-synthese,
+.p27 .bgp .bl-prose .g-synthese {
+  margin-top: var(--s-6);
+}
+.p27 .bgp .bl-prose .a-hors > h2,
+.p27 .bgp .bl-prose .a-hors > .g-lies > h2,
+.p27 .bgp .bl-prose .cmp-synthese > h2,
+.p27 .bgp .bl-prose .a-hors > section > h2,
+.p27 .bgp .bl-prose .g-synthese > h2 {
+  margin: 0;
+  max-width: 24ch;
+  font: 800 clamp(1.5rem, 1.15rem + 1.3vw, 2.125rem) / 1.15 var(--font-sans);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.p27 .bgp .bl-prose :is(.g-et, .g-trio, .g-frise, .g-coches, .g-conf, .g-big, .g-bars, .g-lies ul) > li {
+  margin-top: 0;
+}
+.p27 .bgp .bl-prose .a-txt :is(ul, ol, table, aside, .cmp-tab) + p {
+  margin-top: var(--s-4);
+}
+.p27 .bgp .bl-prose aside.callout {
+  margin: var(--s-4) 0;
+  padding: 16px 20px;
+  border-left: 4px solid var(--color-pep-safran);
+  border-radius: 16px;
+  background: var(--color-sand);
+}
+.p27 .bgp .bl-prose aside.callout > :first-child {
+  margin-top: 0;
+}
+.p27 .bgp .bl-prose aside.callout .callout-label {
+  font-weight: 800;
+}
+.p27 .bgp .bl-prose .a-hors > section:not([class^="g-"]) {
+  padding-top: var(--s-4);
+  border-top: 2px solid var(--color-mocha);
+}
+.p27 .bgp .bl-prose .a-hors > section > :is(ul, ol) {
+  margin-top: var(--s-2);
+}
+.p27 .bgp .bl-prose .a-hors > section > :is(ul, ol) > li {
+  padding-block: 6px;
+}
+.p27 .bgp .bl-prose table {
+  overflow-wrap: normal;
+}
+.p27 .bgp .bl-prose .a-txt :is(th, td) {
+  min-width: 7.5rem;
+}
+.p27 .bgp .bl-prose .a-ver h2 {
+  margin: 0;
+}
+.p27 .bgp .bl-prose :is(.g-ess, .g-lire) > h2 {
+  margin-bottom: var(--s-2);
+}
+.p27 .bgp .bl-prose .a-ver :is(p, li, a) {
+  color: inherit;
+}
+.p27 .bgp .bl-prose :is(.g-neutre, .cmp-neutre) {
+  max-width: none;
+  margin: var(--s-4) 0 0;
+  padding: 14px 18px;
+  border: 1.5px solid var(--color-sand-deep);
+  border-radius: 16px;
+  background: var(--color-paper);
+  font: 500 1rem/1.5 var(--font-sans);
+}
+.p27 .bgp .bl-prose [id] {
+  scroll-margin-top: calc(var(--hdh, 72px) + 16px);
+}
+.p27 .bgp .bl-prose .a-sec > summary h2 {
+  margin: 0;
+}
+.p27 .bgp .bl-prose .cmp-tab,
+.p27 .bgp .bl-prose .g-tab {
+  margin-top: var(--s-4);
+  overflow-x: auto;
+  scrollbar-width: thin;
+  border: 1px solid var(--color-sand-deep);
+  border-radius: 20px;
+  background: var(--color-paper);
+}
+.p27 .bgp .bl-prose :is(.cmp-tab, .g-tab):focus-visible {
+  outline: 3px solid var(--color-terracotta);
+  outline-offset: 2px;
+}
+.p27 .bgp .bl-prose :is(.cmp-tab, .g-tab) table {
+  display: table;
+  width: 100%;
+  min-width: 560px;
+  max-width: none;
+  margin: 0;
+  border-collapse: collapse;
+  font: 500 1rem/1.4 var(--font-sans);
+}
+.p27 .bgp .bl-prose :is(.cmp-tab, .g-tab) :is(th, td) {
+  padding: 14px 16px;
+  border: 0;
+  border-bottom: 1px solid var(--color-sand-deep);
+  text-align: left;
+  overflow-wrap: break-word;
+}
+.p27 .bgp .bl-prose :is(.cmp-tab, .g-tab) thead th {
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .bgp .bl-prose :is(.cmp-tab, .g-tab) tr:last-child > td,
+.p27 .bgp .bl-prose :is(.cmp-tab, .g-tab) tbody tr:last-child > th {
+  border-bottom: 0;
+}
+.p27 .bgp .bl-prose :is(.cmp-tab, .g-tab) caption {
+  padding: 12px 16px;
+  caption-side: bottom;
+  text-align: left;
+  color: var(--color-fg-soft);
+}
+.p27 .bgp .bl-prose .cellule {
+  font-weight: 800;
+}
+.p27 .bgp .bl-prose .cellule::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 8px;
+  border-radius: 50%;
+  vertical-align: -2px;
+}
+.p27 .bgp .bl-prose .cellule--oui::before {
+  background: var(--color-pep-vert);
+}
+.p27 .bgp .bl-prose .cellule--non::before {
+  background: var(--color-fg-soft);
+}
+.p27 .bgp .bl-prose .cellule--partiel::before {
+  background: var(--color-pep-mandarine-deep);
+}
+@media (max-width: 767px) {
+  /* La barre « Réserver un appel » est épinglée en bas : le focus clavier s'arrête au-dessus. */
+  html:has(.p27 .blog-pg) {
+    scroll-padding-bottom: 104px;
+  }
+  .p27 .bgp .bl-prose .a-flux {
+    padding: 0;
+  }
+  /* 3 colonnes au plus : le tableau tient entier à l'écran. */
+  .p27 .bgp .bl-prose :is(.cmp-tab, .g-tab) table:not(:has(tr > :nth-child(4))) {
+    min-width: 0;
+    table-layout: fixed;
+  }
+  .p27 .bgp .bl-prose :is(.cmp-tab, .g-tab) table:not(:has(tr > :nth-child(4))) :is(th, td) {
+    min-width: 0;
+    padding: 10px;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+  /* Au-delà : défilement, avec une ombre au bord droit tant qu'il reste une suite. */
+  .p27 .bgp .bl-prose :is(.cmp-tab, .g-tab):has(tr > :nth-child(4)) {
+    background:
+      linear-gradient(to left, var(--color-paper) 40%, transparent) right / 48px 100% no-repeat
+        local,
+      linear-gradient(
+          to left,
+          color-mix(in srgb, var(--color-mocha) 28%, transparent),
+          transparent
+        )
+        right / 20px 100% no-repeat scroll,
+      var(--color-paper);
+  }
+}
+@media (min-width: 768px) {
+  /* 6 colonnes tiennent dans la colonne de 720 px, bordure droite comprise. */
+  .p27 .bgp .bl-prose .a-txt :is(th, td) {
+    min-width: 7rem;
+  }
+}

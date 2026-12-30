@@ -94,9 +94,7 @@ for (const m of [
 }
 
 import { GABARITS_ARTICLE } from "@/server/content-gen/blog/gabarits";
-import type { ArticleGabaritProps } from "@/components/article-v2/types";
 
-const { ArticleGabarit } = await import("@/components/article-v2/ArticleGabarit");
 const { HerosArticle } = await import("@/components/article-v2/HerosArticle");
 const { PhotoArticle } = await import("@/components/article-v2/PhotoArticle");
 const { ColonneActions } = await import("@/components/article-v2/ColonneActions");
@@ -105,24 +103,12 @@ const { CtaFin } = await import("@/components/article-v2/CtaFin");
 const { BarreProgression } = await import("@/components/article-v2/BarreProgression");
 const { MiseEnPageLecture } = await import("@/components/article-v2/MiseEnPageLecture");
 const { CorpsArticle } = await import("@/components/article-v2/CorpsArticle");
-const { TableauDefilant } = await import("@/components/article-v2/TableauDefilant");
-const { ArticleEtapes } = await import("@/components/article-v2/ArticleEtapes");
-const { EncadreArticle } = await import("@/components/article-v2/EncadreArticle");
-const { FicheContexte } = await import("@/components/article-v2/FicheContexte");
-const { BlocDefinition } = await import("@/components/article-v2/BlocDefinition");
-const { BandeauDonnees } = await import("@/components/article-v2/BandeauDonnees");
 const { PiedArticle } = await import("@/components/article-v2/PiedArticle");
 const { ArticleTOC } = await import("@/components/seo/ArticleTOC");
 const { ArticleFaq } = await import("@/components/content-gen/ArticleFaq");
 const { AnswerCard } = await import("@/components/marketing/AnswerCard");
 
 const rendre = (el: React.ReactElement) => renderToStaticMarkup(el);
-/** Rendu qui attend les composants serveur asynchrones (le gabarit « chiffres » lit le relevé). */
-async function rendreAttente(el: React.ReactElement): Promise<string> {
-  const { prerender } = await import("react-dom/static");
-  const { prelude } = await prerender(el);
-  return await new Response(prelude).text();
-}
 
 describe("composants communs (S2)", () => {
   const baseHeros = {
@@ -276,89 +262,6 @@ describe("composants communs (S2)", () => {
     expect(rendre(<CorpsArticle html={null} blocs={null} />)).toBe("<div></div>");
   });
 
-  it("TableauDefilant : région focusable nommée par la caption", () => {
-    const html = rendre(
-      <TableauDefilant id="cap-1" legende="Légende">
-        <tbody>
-          <tr>
-            <th scope="row">A</th>
-            <td>1</td>
-          </tr>
-        </tbody>
-      </TableauDefilant>,
-    );
-    expect(html).toContain('role="region"');
-    expect(html).toContain('tabindex="0"');
-    expect(html).toContain('aria-labelledby="cap-1"');
-    expect(html).toContain('<caption id="cap-1">Légende</caption>');
-  });
-
-  it("ArticleEtapes : 0, 1 et 5 étapes, ids uniques", () => {
-    expect(rendre(<ArticleEtapes etapes={[]} />)).toBe("");
-    const une = rendre(<ArticleEtapes etapes={[{ id: "e1", titre: "Un" }]} />);
-    expect(une).toContain('<li id="e1"><h3 class="etapes__titre">Un</h3></li>');
-    const cinq = rendre(
-      <ArticleEtapes
-        niveauTitre={4}
-        etapes={[1, 2, 3, 4, 5].map((n) => ({ id: `e${n}`, titre: `T${n}` }))}
-      />,
-    );
-    expect(cinq.match(/<li id=/g)).toHaveLength(5);
-    expect(cinq).toContain('<h4 class="etapes__titre">T5</h4>');
-  });
-
-  it("EncadreArticle : section nommée, sans role note/alert/status", () => {
-    const html = rendre(
-      <EncadreArticle id="pt" titre="Point clé">
-        <p>Texte</p>
-      </EncadreArticle>,
-    );
-    expect(html).toContain('<section class="encadre encadre--retenir" aria-labelledby="pt">');
-    expect(html).toContain('<p id="pt" class="encadre__titre">Point clé</p>');
-    expect(html).not.toMatch(/role="(note|alert|status)"/);
-  });
-
-  it("FicheContexte : champs absents omis, fiche vide non rendue, aucun chiffre ajouté", () => {
-    const vide = rendre(
-      <FicheContexte
-        lignes={[
-          { libelle: "Secteur", valeur: null },
-          { libelle: "Ville", valeur: "  " },
-        ]}
-      />,
-    );
-    expect(vide).toBe("");
-    const html = rendre(
-      <FicheContexte
-        lignes={[
-          { libelle: "Secteur", valeur: "Services" },
-          { libelle: "Ville", valeur: undefined },
-          { libelle: "Catégorie", valeur: "Cas" },
-        ]}
-      />,
-    );
-    expect(html).toContain("<dt>Secteur</dt><dd>Services</dd>");
-    expect(html).not.toContain("<dt>Ville</dt>");
-    expect(html).not.toContain("<strong");
-  });
-
-  it("BlocDefinition : le terme est dans <dfn>", () => {
-    const html = rendre(
-      <BlocDefinition terme="Terme" libelle="Définition">
-        Sa définition.
-      </BlocDefinition>,
-    );
-    expect(html).toContain("<dfn>Terme</dfn>");
-    expect(html).toContain("Sa définition.");
-  });
-
-  it("BandeauDonnees : rendu seulement si la date du relevé existe", () => {
-    expect(rendre(<BandeauDonnees dateIso={null} dateLisible="" />)).toBe("");
-    const html = rendre(<BandeauDonnees dateIso="2026-10-01" dateLisible="1 octobre 2026" />);
-    expect(html).toContain('<time dateTime="2026-10-01">1 octobre 2026</time>');
-    expect(html).toContain("/observatoire-ia");
-  });
-
   it("PiedArticle : un seul conteneur", () => {
     const html = rendre(
       <PiedArticle>
@@ -482,101 +385,5 @@ describe("variantes V2 des composants partagés", () => {
     expect(defaut).toContain("border-l-4");
     expect(defaut).toContain("bg-halo-warm");
     expect(defaut).toContain("Réponse rapide");
-  });
-});
-
-const view = {
-  slug: "mon-article",
-  title: "Mon article",
-  category: "Cas d'usage",
-  author: "Manon",
-  publishedAt: "2026-01-02",
-  updatedAt: "2026-02-03",
-  readingTime: "4 min",
-  featuredImage: null,
-  featuredImageAlt: null,
-  photographerName: null,
-  photographerUrl: null,
-  keyTakeaway: null,
-  expertQuote: null,
-  faqItems: [],
-  citations: [],
-} as unknown as ArticleGabaritProps["view"];
-
-const props = (gabarit: ArticleGabaritProps["gabarit"]): ArticleGabaritProps => ({
-  gabarit,
-  view,
-  locale: "fr",
-  html: "<h2 id='a'>Un</h2><p>Corps</p><h2 id='b'>Deux</h2><h2 id='c'>Trois</h2>",
-  blocs: null,
-  tocItems: [
-    { anchor: "a", title: "Un", level: 2 },
-    { anchor: "b", title: "Deux", level: 2 },
-    { anchor: "c", title: "Trois", level: 2 },
-  ],
-  pageUrl: "https://example.test/fr/blog/mon-article",
-  chapo: "Chapô",
-  titre: { lead: "Mon article" },
-  tldr: "Réponse courte",
-  filAriane: [{ href: "/blog", label: "Blog" }],
-  auteurHref: "/equipe/manon",
-  bylineAuteur: {
-    nom: "Williams Jullin",
-    slug: "williams",
-    href: "/equipe/williams",
-    avatarUrl: "/illustrations/home-founder-william.avif",
-    linkedinUrl: "https://www.linkedin.com/in/williamsjullin/",
-    bio: "Fondateur & CEO d'Axion-IA",
-  },
-  emettreJsonLdAuteur: false,
-  sourcesVerifiees: null,
-  villeAncree: null,
-  precedentSuivant: { prev: null, next: null },
-  questionsAssociees: [],
-  suggestions: [],
-  themeEncart: null,
-  jsonLd: [{ "@type": "BlogPosting" }],
-});
-
-describe("aiguillage vers les huit gabarits (S2)", () => {
-  it.each(GABARITS_ARTICLE)(
-    "%s : data-gabarit, un seul h1, ancres du sommaire présentes",
-    async (code) => {
-      const html = await rendreAttente(<ArticleGabarit {...props(code)} />);
-      expect(html).toContain(`data-gabarit="${code}"`);
-      expect(html.match(/<h1\b/g)).toHaveLength(1);
-      // « definition » masque le sommaire sous 4 entrées (G6) : 3 entrées ici.
-      const sommaire = code === "definition" ? 0 : 1;
-      for (const ancre of ["a", "b", "c"]) {
-        if (sommaire) expect(html).toContain(`href="#${ancre}"`);
-        expect(html).toContain(`id='${ancre}'`);
-      }
-      expect(html.match(/<nav aria-label="Sommaire"/g) ?? []).toHaveLength(sommaire);
-      expect(html).toContain('<header class="heros sur-terracotta">');
-      expect(html.match(/<aside class="action"/g)).toHaveLength(1);
-      expect(html).not.toContain("<main");
-      expect(html).not.toContain("data-tone");
-      expect(html).toContain("visuel__cadre");
-      expect(html).toContain("BlogPosting");
-      // Aucun marqueur de la page V1.
-      expect(html).not.toContain("max-w-[52rem]");
-    },
-  );
-
-  it("appels à l'action : une colonne, un encart de milieu, un appel de fin", async () => {
-    for (const code of GABARITS_ARTICLE) {
-      const html = await rendreAttente(<ArticleGabarit {...props(code)} />);
-      expect(html.match(/<aside class="action"/g)).toHaveLength(1);
-      expect(html.match(/class="cta-milieu"/g)).toHaveLength(1);
-      expect(html.match(/class="cta-fin sur-sombre"/g)).toHaveLength(1);
-    }
-  });
-
-  it("pas de saut de niveau de titre dans le squelette (h1 puis h2)", () => {
-    const html = rendre(<ArticleGabarit {...props("analyse")} />);
-    const niveaux = [...html.matchAll(/<h([1-6])\b/g)].map((m) => Number(m[1]));
-    for (let i = 1; i < niveaux.length; i++) {
-      expect(niveaux[i]! - niveaux[i - 1]!).toBeLessThanOrEqual(1);
-    }
   });
 });

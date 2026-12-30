@@ -56,16 +56,17 @@ describe("gabarit Définition v2027", () => {
     expect(n).toBeLessThanOrEqual(60);
   });
 
-  it("Termes liés : seulement les termes du glossaire, en liens", () => {
+  it("Termes liés : les termes du glossaire en liens, les autres restent en texte", () => {
     const h = tout(CORPS);
     expect(h).toContain('href="/fr/glossaire/hallucination"');
     expect(h).toContain('href="/fr/glossaire/ia-generative"');
-    expect(h).not.toContain("Mot inconnu du glossaire");
+    expect(h).toContain("</nav><ul><li>Mot inconnu du glossaire</li></ul>");
+    expect(h.match(/Hallucination/g)).toHaveLength(1);
   });
 
-  it("aucun terme au glossaire : pas de section Termes liés", () => {
+  it("aucun terme au glossaire : la section reste telle quelle, sans pastille", () => {
     const h = tout('<p>Def.</p><h2 id="l">Termes liés</h2><ul><li>Inconnu</li></ul>');
-    expect(h).not.toContain("Termes liés");
+    expect(h).toContain('<h2 id="l">Termes liés</h2><ul><li>Inconnu</li></ul>');
     expect(h).not.toContain("g-lies");
   });
 
@@ -112,11 +113,11 @@ describe("gabarit Définition v2027", () => {
     expect(s.jsonLdEnPlus).toHaveLength(2);
   });
 
-  it("Termes liés sans terme connu : la liste part, le texte d’introduction reste", () => {
+  it("Termes liés sans terme connu : rien n’est retiré", () => {
     const h = tout(
       '<p>Def.</p><h2 id="l">Termes liés</h2><p>Voyez aussi nos guides.</p><ul><li>Inconnu</li></ul>',
     );
     expect(h).toContain("Voyez aussi nos guides.");
-    expect(h).not.toContain("Inconnu");
+    expect(h).toContain("Inconnu");
   });
 });

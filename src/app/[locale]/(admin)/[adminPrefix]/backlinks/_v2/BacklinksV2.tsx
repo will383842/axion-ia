@@ -1,266 +1,294 @@
 // Page Backlinks en lecture seule : la copie envoyée par la console du PC 1.
-// Composant serveur : filtres, recherche et pages passent par l'URL.
+// Composants serveur : filtres, recherche et pages passent par l'URL ; détails en `<details>`.
 // Aucune image distante n'est chargée.
 
+import Link from "next/link";
+import { Archive, Clock, CloudOff, Lightbulb, SearchX } from "lucide-react";
+
 import {
-  AdminBadge,
   AdminButton,
-  AdminCard,
-  AdminEmptyState,
   AdminFilterTabs,
   AdminPageHeader,
-  AdminPageShell,
   AdminPagination,
-  AdminStatCard,
 } from "@/components/admin/ui";
-import type { ContenuBacklinks, SiteBacklinks, VueBacklinks } from "@/server/backlinks/schema";
+import { Bandeau, EtatVide, Repli } from "@/components/admin/ui/console";
+import type { SiteBacklinks, VueBacklinks } from "@/server/backlinks/schema";
+import { AFaire } from "./AFaire";
+import { FicheSite, LienExterne } from "./FicheSite";
 import {
-  CASES,
-  PAR_PAGE,
-  PUBLICS,
   caseDe,
+  comparerNoms,
   compter,
+  CONTENUS,
   estAncienne,
   filtrer,
   paginer,
-  type CaseSite,
+  PAR_PAGE,
+  PUBLICS,
+  retenir,
   type Parametres,
-  type PublicVise,
 } from "./filtrer";
+import { gestesAFaire, jourParis } from "./gestes";
+import { accorder, LIBELLE_CONTENU, LIBELLE_PUBLIC, motCase } from "./mots";
+import { Resume } from "./Resume";
 
-const LIBELLE_CASE: Record<CaseSite, string> = {
-  "a-refaire": "À refaire",
-  "en-cours": "En cours",
-  fait: "Fait",
-  "pas-fait": "Pas encore fait",
-};
-
-const PASTILLE_CASE = {
-  "a-refaire": { tone: "destructive", forme: "triangle" },
-  "en-cours": { tone: "warning", forme: "carre" },
-  fait: { tone: "success", forme: "rond" },
-  "pas-fait": { tone: "neutral", forme: "cercle" },
-} as const;
-
-const LIBELLE_PUBLIC: Record<PublicVise, string> = {
-  tous: "Tous",
-  apporteurs: "Apporteurs",
-  marque: "Axion-IA.com",
-  dirigeant: "Williams Jullin",
-};
-
-const PASTILLE_ALERTE = {
-  1: { tone: "destructive", forme: "triangle", libelle: "Urgent" },
-  2: { tone: "warning", forme: "carre", libelle: "À voir" },
-  3: { tone: "neutral", forme: "cercle", libelle: "Note" },
-} as const;
+const CONSOLE_PC1 = "http://localhost:4747";
+const DANS_UN_REPLI = 12;
 
 const DATE_HEURE = new Intl.DateTimeFormat("fr-FR", {
   dateStyle: "long",
   timeStyle: "short",
   timeZone: "Europe/Paris",
 });
-const DATE_SEULE = new Intl.DateTimeFormat("fr-FR", {
-  dateStyle: "long",
-  timeZone: "Europe/Paris",
-});
-
-/** Une date ISO est écrite en français ; tout autre texte est repris tel quel. */
-function ecrireDate(valeur: string): string {
-  const date = /^\d{4}-\d{2}-\d{2}/.test(valeur) ? new Date(valeur) : null;
-  return date && !Number.isNaN(date.getTime()) ? DATE_SEULE.format(date) : valeur;
-}
-
-/** Lien sortant, rendu seulement pour une adresse http ou https. */
-function LienExterne({ href, children }: { href: string | null; children: React.ReactNode }) {
-  if (href === null || !/^https?:\/\//i.test(href)) return null;
-  return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className="admin-link">
-      {children}
-    </a>
-  );
-}
 
 function adresse(base: string, p: Partial<Parametres>): string {
   const params = new URLSearchParams();
   if (p.case) params.set("case", p.case);
   if (p.public && p.public !== "tous") params.set("public", p.public);
+  if (p.contenu && p.contenu !== "tous") params.set("contenu", p.contenu);
   if (p.q) params.set("q", p.q);
   const suite = params.toString();
   return suite ? `${base}?${suite}` : base;
 }
 
-function Contenu({ contenu }: { contenu: ContenuBacklinks }) {
-  const date = contenu.date
-    ? ecrireDate(contenu.date)
-    : contenu.datePrevue
-      ? `prévu le ${ecrireDate(contenu.datePrevue)}`
-      : null;
+function BoutonPc1() {
   return (
-    <li className="flex flex-wrap items-baseline gap-x-[var(--space-admin-4)]">
-      <span className="font-medium">{contenu.titre}</span>
-      <span className="text-[color:var(--color-admin-fg-soft)]">
-        {[contenu.type, contenu.etat, date].filter(Boolean).join(" · ")}
-      </span>
-      <LienExterne href={contenu.url}>Voir</LienExterne>
-    </li>
+    <AdminButton variant="secondary" href={CONSOLE_PC1} target="_blank" rel="noopener noreferrer">
+      Modifier (sur le PC 1 seulement)
+    </AdminButton>
   );
 }
 
-function Site({ site }: { site: SiteBacklinks }) {
-  const caseSite = caseDe(site);
-  const infos = [
-    ["Type de lien", site.typeLien],
-    ["Limites", site.limites],
-    ["Dernier contenu", site.dernier && ecrireDate(site.dernier)],
-    ["Prochain contenu", site.prochain && ecrireDate(site.prochain)],
-  ].filter((ligne): ligne is [string, string] => Boolean(ligne[1]));
-
+function Filtres({ base, parametres }: { base: string; parametres: Parametres }) {
   return (
-    <AdminCard variant="compact">
-      <details>
-        <summary className="cursor-pointer text-[length:var(--text-admin-base)]">
-          {/* La mise en page est sur cet enfant : `flex` sur <summary> supprime le triangle. */}
-          <span className="inline-flex max-w-[calc(100%-1.5em)] flex-wrap items-center gap-[var(--space-admin-4)] align-top">
-            <span className="font-semibold">{site.nom}</span>
-            {site.famille ? (
-              <span className="text-[color:var(--color-admin-fg-soft)]">{site.famille}</span>
-            ) : null}
-            <AdminBadge {...PASTILLE_CASE[caseSite]}>{LIBELLE_CASE[caseSite]}</AdminBadge>
-            <span className="text-[color:var(--color-admin-fg-soft)] tabular-nums">
-              {`${site.nb.publies} publiés · ${site.nb.programmes} programmés · ${site.nb.attente} en attente`}
-            </span>
-          </span>
-        </summary>
-        <div className="mt-[var(--space-admin-5)] flex flex-col gap-[var(--space-admin-4)] text-[length:var(--text-admin-base)]">
-          {site.alertes.length > 0 ? (
-            <ul className="flex flex-col gap-[var(--space-admin-2)]">
-              {site.alertes.map((alerte, i) => {
-                const { libelle, ...pastille } = PASTILLE_ALERTE[alerte.niveau];
-                return (
-                  <li key={i} className="flex flex-wrap items-center gap-[var(--space-admin-3)]">
-                    <AdminBadge {...pastille}>{libelle}</AdminBadge>
-                    <span>{alerte.texte}</span>
-                  </li>
-                );
-              })}
-            </ul>
-          ) : null}
-          {infos.length > 0 ? (
-            <dl>
-              {infos.map(([terme, valeur]) => (
-                <div key={terme} className="flex flex-wrap gap-x-[var(--space-admin-3)]">
-                  <dt className="text-[color:var(--color-admin-fg-soft)]">{terme} :</dt>
-                  <dd>{valeur}</dd>
-                </div>
-              ))}
-            </dl>
-          ) : null}
-          <p className="flex flex-wrap gap-[var(--space-admin-5)]">
-            <LienExterne href={site.url}>Ouvrir le site</LienExterne>
-            <LienExterne href={site.compte}>Mon compte</LienExterne>
-          </p>
-          {site.contenus.length > 0 ? (
-            <ul className="flex flex-col gap-[var(--space-admin-2)]">
-              {site.contenus.map((contenu, i) => (
-                <Contenu key={i} contenu={contenu} />
-              ))}
-            </ul>
-          ) : (
-            <p className="text-[color:var(--color-admin-fg-soft)]">Aucun contenu.</p>
-          )}
+    <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+      <div className="flex min-w-0 flex-col gap-3">
+        <nav aria-label="Public visé">
+          <AdminFilterTabs
+            current={parametres.public}
+            options={PUBLICS.map((p) => ({
+              value: p,
+              label: LIBELLE_PUBLIC[p],
+              href: adresse(base, { ...parametres, public: p }),
+            }))}
+          />
+        </nav>
+        <nav aria-label="Articles et produits">
+          <AdminFilterTabs
+            current={parametres.contenu}
+            options={CONTENUS.map((c) => ({
+              value: c,
+              label: LIBELLE_CONTENU[c],
+              href: adresse(base, { ...parametres, contenu: c }),
+            }))}
+          />
+        </nav>
+      </div>
+      <form method="get" action={base} role="search" className="flex flex-col gap-1">
+        {parametres.case ? <input type="hidden" name="case" value={parametres.case} /> : null}
+        {parametres.public !== "tous" ? (
+          <input type="hidden" name="public" value={parametres.public} />
+        ) : null}
+        {parametres.contenu !== "tous" ? (
+          <input type="hidden" name="contenu" value={parametres.contenu} />
+        ) : null}
+        <label htmlFor="bl-q" className="text-[15px] font-semibold">
+          Chercher un site ou un contenu
+        </label>
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <div className="sm:w-[300px]">
+            <input
+              id="bl-q"
+              type="search"
+              name="q"
+              defaultValue={parametres.q}
+              maxLength={100}
+              className="admin-input"
+            />
+          </div>
+          <AdminButton type="submit">Chercher</AdminButton>
         </div>
-      </details>
-    </AdminCard>
+        {parametres.q ? (
+          <Link
+            href={adresse(base, { ...parametres, q: "" })}
+            className="admin-link inline-flex min-h-[44px] items-center self-start text-[15px]"
+          >
+            Effacer la recherche
+          </Link>
+        ) : null}
+      </form>
+    </div>
   );
 }
 
-function Liste({
+function RepliDeSites({
+  icone,
+  titre,
+  sites,
+  lienTout,
+  motTout,
+}: {
+  icone: typeof Archive;
+  titre: string;
+  sites: SiteBacklinks[];
+  lienTout: string;
+  motTout: string;
+}) {
+  if (sites.length === 0) return null;
+  return (
+    <Repli icone={icone} titre={<h2 className="text-[16px]!">{titre}</h2>} bout={sites.length}>
+      <ul>
+        {sites.slice(0, DANS_UN_REPLI).map((site) => (
+          <li
+            key={site.cle}
+            className="flex flex-wrap items-center gap-x-3 border-t border-[color:var(--cd-trait)] py-1 [overflow-wrap:anywhere]"
+          >
+            <span className="text-[16px] font-semibold">{site.nom}</span>
+            {site.famille ? <span className="doux">{site.famille}</span> : null}
+            <span className="ml-auto">
+              <LienExterne href={site.url} suite={`de ${site.nom}`}>
+                Ouvrir le site
+              </LienExterne>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <Link
+        href={lienTout}
+        className="admin-link inline-flex min-h-[44px] items-center text-[15px] font-semibold"
+      >
+        {motTout}
+      </Link>
+    </Repli>
+  );
+}
+
+const rangDe = (site: SiteBacklinks): number =>
+  typeof site.rang === "number" ? site.rang : Number.MAX_SAFE_INTEGER;
+
+function Ecran({
   vue,
   base,
   parametres,
+  maintenant,
 }: {
   vue: VueBacklinks;
   base: string;
   parametres: Parametres;
+  maintenant: Date;
 }) {
+  const aujourdHui = jourParis(maintenant);
+  const vueEnsemble = !parametres.case && !parametres.q && parametres.page <= 1;
+  const filtreContenu = parametres.contenu !== "tous";
+  let motListeVide = "Aucun site ne correspond.";
+  if (parametres.contenu === "a-mettre" && !vue.sites.some((site) => site.accepte)) {
+    motListeVide = "Ces réponses n'ont pas encore été envoyées par la console du PC 1.";
+  } else if (vueEnsemble) {
+    motListeVide = filtreContenu
+      ? "Aucun site déjà commencé ne correspond. Voyez aussi les idées, plus bas."
+      : "Aucun site commencé.";
+  }
   // Les compteurs suivent le public et la recherche : ils disent ce qu'un clic montrera.
-  const nombres = compter(filtrer(vue.sites, { public: parametres.public, q: parametres.q }));
-  const { elements, page, totalPages } = paginer(
-    filtrer(vue.sites, parametres),
-    parametres.page,
-    PAR_PAGE,
-  );
+  const retenus = retenir(vue.sites, parametres);
+  const nombres = compter(retenus);
+  const liste = filtrer(vue.sites, parametres);
+  const { elements, page, totalPages } = paginer(liste, parametres.page, PAR_PAGE);
+  const titre = parametres.case
+    ? motCase(parametres.case, liste.length)
+    : parametres.q
+      ? "Résultat de la recherche"
+      : "Nos sites";
+
+  const idees = retenus
+    .filter((s) => caseDe(s) === "idee")
+    .sort((a, b) => rangDe(a) - rangDe(b) || comparerNoms(a, b));
+  const misDeCote = retenus.filter((s) => caseDe(s) === "mis-de-cote").sort(comparerNoms);
 
   return (
     <>
-      {estAncienne(vue.genereLe) ? (
-        <p
-          role="alert"
-          className="mb-[var(--space-admin-6)] rounded-[var(--radius-admin-md)] bg-[color:var(--color-admin-warning-soft)] p-[var(--space-admin-5)] text-[color:var(--color-admin-warning-fg)]"
+      {estAncienne(vue.genereLe, maintenant.getTime()) ? (
+        <Bandeau
+          ton="attention"
+          icone={Clock}
+          annonce="status"
+          titre="La copie date de plus de 3 jours."
         >
-          La copie date de plus de 3 jours. Ouvrez la console sur le PC 1 pour la mettre à jour.
-        </p>
+          Ouvrez la console sur le PC 1 pour la mettre à jour.
+        </Bandeau>
       ) : null}
 
-      <div className="mb-[var(--space-admin-6)] grid grid-cols-2 gap-[var(--space-admin-4)] lg:grid-cols-4">
-        {CASES.map((c) => (
-          <AdminStatCard
-            key={c}
-            label={LIBELLE_CASE[c]}
-            value={nombres[c]}
-            {...(parametres.case === c ? { meta: "Affiché. Cliquer pour tout voir" } : {})}
-            href={adresse(base, { ...parametres, case: parametres.case === c ? null : c })}
-          />
-        ))}
-      </div>
-
-      <div className="mb-[var(--space-admin-6)] flex flex-wrap items-center gap-[var(--space-admin-5)]">
-        <AdminFilterTabs
-          current={parametres.public}
-          options={PUBLICS.map((p) => ({
-            value: p,
-            label: LIBELLE_PUBLIC[p],
-            href: adresse(base, { ...parametres, public: p }),
-          }))}
-        />
-        <form method="get" action={base} role="search" className="flex gap-[var(--space-admin-3)]">
-          {parametres.case ? <input type="hidden" name="case" value={parametres.case} /> : null}
-          {parametres.public !== "tous" ? (
-            <input type="hidden" name="public" value={parametres.public} />
-          ) : null}
-          <input
-            type="search"
-            name="q"
-            defaultValue={parametres.q}
-            maxLength={100}
-            aria-label="Chercher un site ou un contenu"
-            className="admin-input"
-          />
-          <AdminButton type="submit">Chercher</AdminButton>
-        </form>
-      </div>
-
-      {elements.length === 0 ? (
-        <AdminEmptyState title="Aucun site ne correspond." />
-      ) : (
-        <div className="flex flex-col gap-[var(--space-admin-3)]">
-          {elements.map((site) => (
-            <Site key={site.cle} site={site} />
-          ))}
+      {vueEnsemble ? null : (
+        <div>
+          <AdminButton
+            variant="secondary"
+            href={adresse(base, { public: parametres.public, contenu: parametres.contenu })}
+          >
+            Revenir à la vue d&apos;ensemble
+          </AdminButton>
         </div>
       )}
 
-      <AdminPagination
-        page={page}
-        totalPages={totalPages}
-        baseHref={base}
-        preservedParams={{
-          case: parametres.case ?? undefined,
-          public: parametres.public === "tous" ? undefined : parametres.public,
-          q: parametres.q || undefined,
-        }}
+      <Resume
+        nombres={nombres}
+        choisie={parametres.case}
+        lien={(c) => adresse(base, { ...parametres, case: c })}
+        anneau={vueEnsemble}
       />
+
+      {vueEnsemble ? <AFaire {...gestesAFaire(retenus)} aujourdHui={aujourdHui} /> : null}
+
+      <Filtres base={base} parametres={parametres} />
+
+      <section aria-labelledby="bl-liste" className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="bl-liste">{titre}</h2>
+          <p className="doux">{`${liste.length} ${accorder(liste.length, "site", "sites")}`}</p>
+        </div>
+        {elements.length === 0 ? (
+          <EtatVide icone={SearchX} mot={motListeVide} />
+        ) : (
+          <ul className="flex flex-col gap-3">
+            {elements.map((site) => (
+              <FicheSite key={site.cle} site={site} aujourdHui={aujourdHui} />
+            ))}
+          </ul>
+        )}
+        <AdminPagination
+          page={page}
+          totalPages={totalPages}
+          baseHref={base}
+          preservedParams={{
+            case: parametres.case ?? undefined,
+            public: parametres.public === "tous" ? undefined : parametres.public,
+            contenu: parametres.contenu === "tous" ? undefined : parametres.contenu,
+            q: parametres.q || undefined,
+          }}
+          className="[&_a]:min-h-[44px]"
+        />
+      </section>
+
+      {vueEnsemble ? (
+        <>
+          <RepliDeSites
+            icone={Lightbulb}
+            titre="Idées"
+            sites={idees}
+            lienTout={adresse(base, { ...parametres, case: "idee" })}
+            motTout={accorder(idees.length, "Voir l'idée", `Voir les ${idees.length} idées`)}
+          />
+          <RepliDeSites
+            icone={Archive}
+            titre="Mis de côté"
+            sites={misDeCote}
+            lienTout={adresse(base, { ...parametres, case: "mis-de-cote" })}
+            motTout={accorder(
+              misDeCote.length,
+              "Voir le site mis de côté",
+              `Voir les ${misDeCote.length} sites mis de côté`,
+            )}
+          />
+        </>
+      ) : null}
     </>
   );
 }
@@ -274,25 +302,35 @@ export function BacklinksV2({
   base: string;
   parametres: Parametres;
 }) {
+  // L'heure est lue UNE fois : dates, retards et ancienneté partent du même instant.
+  const maintenant = new Date();
   return (
-    <AdminPageShell>
+    <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-4">
       <AdminPageHeader
         title="Backlinks"
+        titreSurPlusieursLignes
+        className="!mb-0 !border-0 !pb-0"
         {...(vue
-          ? { description: `Mis à jour le ${DATE_HEURE.format(new Date(vue.genereLe))}` }
+          ? {
+              description: `Les sites où l'entreprise est inscrite. Mis à jour le ${DATE_HEURE.format(new Date(vue.genereLe))}`,
+              actions: <BoutonPc1 />,
+            }
           : {})}
       />
       {vue ? (
-        <Liste vue={vue} base={base} parametres={parametres} />
+        <Ecran vue={vue} base={base} parametres={parametres} maintenant={maintenant} />
       ) : (
-        <AdminEmptyState
-          title="Aucune donnée reçue pour l’instant."
-          description="La copie est envoyée par la console backlinks du PC 1."
+        <EtatVide
+          icone={CloudOff}
+          mot="Aucune donnée reçue pour l’instant."
+          geste={
+            <>
+              <p className="doux">La copie est envoyée par la console backlinks du PC 1.</p>
+              <BoutonPc1 />
+            </>
+          }
         />
       )}
-      <p className="mt-[var(--space-admin-7)] text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
-        <LienExterne href="http://localhost:4747">Modifier (sur le PC 1 seulement)</LienExterne>
-      </p>
-    </AdminPageShell>
+    </div>
   );
 }

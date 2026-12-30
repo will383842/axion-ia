@@ -725,26 +725,37 @@ function sectionDePorte(section: string): Correction["section"] {
 }
 
 /**
- * Meta-description par défaut : la réponse directe, finie en fin de phrase et d'au plus 160
- * caractères (fourchette `META_LENGTH.metaDescription`, contrôlée par la porte, B11).
- * Coupe à la dernière fin de phrase ; à défaut, sur un mot entier, avec un point final.
+ * Meta-description par défaut : la réponse directe, d'au plus 160 caractères (haut de la fourchette
+ * `META_LENGTH.metaDescription`, contrôlée par la porte, B11).
+ * Coupe à la dernière phrase entière, même sous 140 caractères (la longueur est un défaut léger,
+ * une phrase coupée se voit). Si la première phrase dépasse 160 : mot entier, sans mot de liaison
+ * ni virgule en fin, puis un point.
  */
 export function metaDescriptionDepuis(directAnswer: string): string {
-  // Fourchette META_LENGTH.metaDescription (140-160) ; recopiée ici : l'orchestrateur est pur (C10).
+  // Recopié de META_LENGTH : l'orchestrateur est pur (C10).
   const max = 160;
-  const min = 140;
   const texte = directAnswer.replace(/\s+/g, " ").trim();
-  const fin = /[.!?»)"”]$/;
+  const fin = /[.!?…»)"”]$/;
   if (texte.length <= max) return fin.test(texte) || texte.length === 0 ? texte : `${texte}.`;
-  const coupe = texte.slice(0, max + 1);
-  let derniere = -1;
-  for (const m of coupe.matchAll(/[.!?](?=\s|$)/g)) {
-    if (m.index !== undefined && m.index + 1 <= max) derniere = m.index + 1;
+  // Fin de phrase : ponctuation suivie d'une espace. Ne comptent pas « M. Durand » (abréviations),
+  // ni « etc. » ou « … » suivis d'une minuscule.
+  const phrase = /(?<!(?<![\p{L}\p{N}])(?:M|MM|Me|Dr|St|cf|ex|p|env))[.!?…]+(?:\s?[»)"”])*(?=\s)/gu;
+  let derniere = 0;
+  for (const m of texte.matchAll(phrase)) {
+    const bout = m.index + m[0].length;
+    const enSuspens = /(?:etc\.|…|\.\.\.)$/.test(texte.slice(0, bout));
+    if (enSuspens && /^\s\p{Ll}/u.test(texte.slice(bout))) continue;
+    if (bout <= max) derniere = bout;
   }
-  if (derniere >= min) return coupe.slice(0, derniere).trim();
-  const court = coupe.slice(0, max - 1);
-  const espace = court.lastIndexOf(" ");
-  const base = (espace > 80 ? court.slice(0, espace) : court).replace(/[\s,;:–—-]+$/, "");
+  if (derniere > 0) return texte.slice(0, derniere);
+  // On garde un caractère pour le point ; on lit un caractère de plus pour ne pas couper un mot.
+  const tranche = texte.slice(0, max);
+  const espace = tranche.lastIndexOf(" ");
+  let base = espace > 0 ? tranche.slice(0, espace) : texte.slice(0, max - 1);
+  // Jusqu'à point fixe : « parce que la, » perd la virgule, puis « la », « que », « parce ».
+  const queue =
+    /(?:[\s,;:–—«("“-]+|\s(?:à|a|au|aux|afin|ainsi|alors|après|avant|avec|car|ce|ces|cet|cette|chaque|chez|comme|d[’']une?|dans|de|depuis|des|donc|dont|du|en|entre|et|jusqu[’']au?x?|la|le|les|leur|leurs|lorsque|mais|moins|mon|ma|mes|ne|ni|nos|notre|où|ou|par|parce|pendant|plus|pour|puis|quand|que|qui|sa|sans|se|selon|ses|si|soit|son|sous|sur|ta|tes|ton|très|un|une|vers|vos|votre))$/iu;
+  while (queue.test(base)) base = base.replace(queue, "");
   return `${base}.`;
 }
 
