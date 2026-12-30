@@ -16,14 +16,14 @@ import {
   type BackupOverviewRow,
   type BackupStatusValue,
 } from "./types";
-import { resumeArrets } from "./format";
+import { resumeTaches } from "./format";
 import { evaluerTache, TACHES_PLANIFIEES, type EtatTache } from "./taches";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-function toneFor(status: BackupStatusValue | null, arretee: boolean): BackupOverviewRow["tone"] {
+function toneFor(status: BackupStatusValue | null, rouge: boolean): BackupOverviewRow["tone"] {
   if (status == null) return "neutral";
-  if (status === "failed" || arretee) return "destructive";
+  if (status === "failed" || rouge) return "destructive";
   if (status === "warning" || status === "skipped") return "warning";
   return "success";
 }
@@ -84,6 +84,7 @@ export async function getBackupOverview(now: Date = new Date()): Promise<BackupO
       const lastStatus = (lastRun?.status ?? null) as BackupStatusValue | null;
       const taches = etats.filter((t) => t.component === component);
       const arretee = taches.some((t) => t.situation === "arretee");
+      const enEchec = taches.some((t) => t.situation === "en_echec");
       const lastDrillAt = lastDrill?.startedAt ?? null;
       const acceptedGap = ACCEPTED_GAP_COMPONENTS.has(component);
       const drillStale =
@@ -100,7 +101,8 @@ export async function getBackupOverview(now: Date = new Date()): Promise<BackupO
         destinations: lastRun?.destinations ?? [],
         taches,
         arretee,
-        tone: acceptedGap ? "neutral" : toneFor(lastStatus, arretee),
+        enEchec,
+        tone: acceptedGap ? "neutral" : toneFor(lastStatus, arretee || enEchec),
         lastDrillAt,
         drillStale,
         acceptedGap,
@@ -164,7 +166,8 @@ export function computeBanners(overview: ReadonlyArray<BackupOverviewRow>): Back
   const details: string[] = [];
   for (const o of missed) {
     if (o.lastStatus === "failed") details.push(`${o.label} : dernière sauvegarde en échec`);
-    if (o.arretee) details.push(`${o.label} : ${resumeArrets(o.taches)}`);
+    else if (o.enEchec) details.push(`${o.label} : ${resumeTaches(o.taches, "en_echec")}`);
+    if (o.arretee) details.push(`${o.label} : ${resumeTaches(o.taches, "arretee")}`);
   }
   return {
     missedBackup: missed.length > 0,
@@ -185,7 +188,7 @@ export interface BackupAlert {
 }
 
 /**
- * Alertes backups pour la page /alerts : dernier run failed, tâche à l'arrêt, ou
+ * Alertes backups pour la page /alerts : dernier run ou dernière tâche en échec, tâche à l'arrêt, ou
  * drill périmé. Un composant jamais vu est dit en simple information. `adminPrefix` pour pointer vers /infra/backups.
  */
 export async function getBackupAlerts(adminPrefix: string): Promise<BackupAlert[]> {
@@ -203,13 +206,22 @@ export async function getBackupAlerts(adminPrefix: string): Promise<BackupAlert[
         url,
         createdAt: o.lastAt ? o.lastAt.toISOString() : null,
       });
+    } else if (o.enEchec) {
+      alerts.push({
+        source: "backups",
+        severity: "critical",
+        title: `Sauvegarde ${o.label}`,
+        detail: resumeTaches(o.taches, "en_echec"),
+        url,
+        createdAt: o.lastAt ? o.lastAt.toISOString() : null,
+      });
     }
     if (o.arretee) {
       alerts.push({
         source: "backups",
         severity: "critical",
         title: `Sauvegarde ${o.label} à l'arrêt`,
-        detail: resumeArrets(o.taches),
+        detail: resumeTaches(o.taches, "arretee"),
         url,
         createdAt: o.lastAt ? o.lastAt.toISOString() : null,
       });
