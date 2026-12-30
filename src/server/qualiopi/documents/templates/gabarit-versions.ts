@@ -321,6 +321,8 @@ export function versionGabaritInstantane(snapshot: unknown): number {
  * | `programme` | 2 | 18/11 — refonte au style de la charte 2027 (`charte/v1`). Aucun texte changé. **v1 archivée** |
  * | `convocation` | 2 | 18/11 — idem. Distinct de `versionTexte` (v1/v2 du TEXTE de la convocation) : cette version-ci suit le gabarit. **v1 archivée** |
  * | `convocation` | 3 | 28/12 — information du stagiaire (RGPD, art. 13 et 14) : ce que son employeur peut consulter dans l'espace client, dans « Vos informations ». **v2 archivée** |
+ * | `programme` | 3 | 30/12 — dessin accepté (charte v3, REFONTE-493). Aucun texte changé ; « Organisme de formation » en tête remplacé par le slogan. **v2 archivée** |
+ * | `convocation` | 4 | 30/12 — même dessin, pour le texte v2 (`versionTexte: 2`) ; le texte v1 garde sa mise en page. **v3 archivée** |
  * | `attestation` | 2 | 18/11 — idem. **v1 archivée** |
  * | `attestation_partielle` | 2 | 18/11 — idem. **v1 archivée** |
  * | `certificat` | 2 | 18/11 — idem. **v1 archivée** |
@@ -329,8 +331,8 @@ export type TypeGabaritFormation =
   "programme" | "convocation" | "attestation" | "attestation_partielle" | "certificat";
 
 export const GABARIT_VERSIONS_FORMATION: Record<TypeGabaritFormation, number> = {
-  programme: 2,
-  convocation: 3,
+  programme: 3,
+  convocation: 4,
   attestation: 2,
   attestation_partielle: 2,
   certificat: 2,

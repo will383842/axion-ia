@@ -64,6 +64,8 @@ import { ReleveConnexionPdf as ReleveConnexionPdfV1 } from "./releve-connexion.v
 import { ProgrammeFormationPdf as ProgrammeFormationPdfV1 } from "./programme-formation.v1";
 import { ConvocationPdf as ConvocationPdfV1 } from "./convocation.v1";
 import { ConvocationPdf as ConvocationPdfV2 } from "./convocation.v2";
+import { ProgrammeFormationPdf as ProgrammeFormationPdfV2 } from "./programme-formation.v2";
+import { ConvocationPdf as ConvocationPdfV3 } from "./convocation.v3";
 import { AttestationPdf as AttestationPdfV1 } from "./attestation.v1";
 import { AttestationPartiellePdf as AttestationPartiellePdfV1 } from "./attestation-partielle.v1";
 import { CertificatRealisationPdf as CertificatRealisationPdfV1 } from "./certificat-realisation.v1";
@@ -180,7 +182,7 @@ export function gabaritArchive(type: TypeGabaritSignable, version: number): Comp
 
 /**
  * Pièces de formation NON signables (programme, convocation, attestations, certificat) :
- * leur v1 est conservée ici pour re-rendre à l'identique une pièce émise avant le passage à la
+ * leurs versions remplacées sont conservées ici pour re-rendre à l'identique une pièce émise avant le passage à la
  * charte 2027 (et la v2 de la convocation, d'avant l'information sur l'espace client). Même règle que ci-dessus : une archive ne se modifie jamais.
  */
 export const GABARITS_ARCHIVES_FORMATION: Readonly<
@@ -191,10 +193,15 @@ export const GABARITS_ARCHIVES_FORMATION: Readonly<
       fichier: "programme-formation.v1.tsx",
       Composant: ProgrammeFormationPdfV1 as unknown as ComposantPiece,
     },
+    2: {
+      fichier: "programme-formation.v2.tsx",
+      Composant: ProgrammeFormationPdfV2 as unknown as ComposantPiece,
+    },
   },
   convocation: {
     1: { fichier: "convocation.v1.tsx", Composant: ConvocationPdfV1 as unknown as ComposantPiece },
     2: { fichier: "convocation.v2.tsx", Composant: ConvocationPdfV2 as unknown as ComposantPiece },
+    3: { fichier: "convocation.v3.tsx", Composant: ConvocationPdfV3 as unknown as ComposantPiece },
   },
   attestation: {
     1: { fichier: "attestation.v1.tsx", Composant: AttestationPdfV1 as unknown as ComposantPiece },

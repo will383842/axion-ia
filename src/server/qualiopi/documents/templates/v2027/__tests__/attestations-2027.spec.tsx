@@ -31,7 +31,7 @@ import { AttestationPartiellePdf } from "../../attestation-partielle";
 import { CertificatRealisationPdf } from "../../certificat-realisation";
 import { ReleveConnexionPdf } from "../../releve-connexion";
 import { EvaluationRealiseePdf } from "../../evaluation-realisee";
-import { SatisfactionRempliePdf } from "../../satisfaction-remplie";
+import { SatisfactionRempliePdf } from "../../__tests__/temoins-493/satisfaction-remplie";
 import { PositionnementRempliPdf } from "../../positionnement-rempli";
 import type { AttestationData } from "../attestation";
 import type { AttestationPartielleData } from "../attestation-partielle";

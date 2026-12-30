@@ -19,32 +19,11 @@
  */
 
 import React from "react";
-import { Document, View, Text, StyleSheet } from "@react-pdf/renderer";
-import {
-  QualiopiPage,
-  pdfStyles,
-  DocSection,
-  FieldRow,
-  LegalCallout,
-} from "@/server/qualiopi/documents/base-layout";
+import { Document, View } from "@react-pdf/renderer";
+import * as V3 from "../charte/v3/formation";
 import type { OrganismeIdentite } from "@/server/qualiopi/documents/organisme";
-import { brandColor } from "@/server/qualiopi/brand/brand-tokens";
 
 const NON_RENSEIGNE = "Non renseigné";
-
-const localStyles = StyleSheet.create({
-  question: {
-    fontSize: 9,
-    color: brandColor("fg-soft"),
-    fontWeight: "bold",
-    marginBottom: 2,
-  },
-  reponse: {
-    fontSize: 10,
-    color: brandColor("fg"),
-    marginBottom: 8,
-  },
-});
 
 export interface SatisfactionRemplieData {
   /** Référence stable de la pièce (dérivée de l'identifiant du questionnaire). */
@@ -71,9 +50,9 @@ export interface SatisfactionRemplieData {
 
 function Reponse({ question, valeur }: { question: string; valeur: string | null }) {
   return (
-    <View>
-      <Text style={localStyles.question}>{question}</Text>
-      <Text style={localStyles.reponse}>{valeur ?? NON_RENSEIGNE}</Text>
+    <View style={{ marginBottom: 6 }}>
+      <V3.T style={V3.styles.libelle}>{question}</V3.T>
+      <V3.T style={[V3.styles.texte, { marginBottom: 0 }]}>{valeur ?? NON_RENSEIGNE}</V3.T>
     </View>
   );
 }
@@ -95,48 +74,66 @@ export function SatisfactionRempliePdf({
 
   return (
     <Document>
-      <QualiopiPage docTitle={docTitle} docNumber={data.reference} identite={identite}>
-        <View style={{ marginBottom: 10 }}>
-          <FieldRow label="Stagiaire" value={data.nomStagiaire} />
-          <FieldRow label="Formation" value={data.intituleFormation} />
-          <FieldRow label="Session" value={`du ${data.debutSession} au ${data.finSession}`} />
-          <FieldRow
-            label={data.saisieOrganisme ? "Saisie enregistrée le" : "Réponse enregistrée le"}
-            value={data.reponduLe}
-          />
-          <Text style={pdfStyles.paragraph}>{`Pièce tirée le ${data.tireeLe}.`}</Text>
-          {data.saisieOrganisme ? (
-            <Text style={[pdfStyles.paragraph, { fontWeight: "bold" }]}>
-              Éléments saisis par l&apos;organisme, et non par le ou la stagiaire : ils ne valent
-              pas réponse du stagiaire.
-            </Text>
-          ) : null}
-        </View>
+      {V3.PageFormation({
+        docTitle,
+        titre: data.saisieOrganisme
+          ? { debut: `Satisfaction ${moment} — saisie par`, mot: "l'organisme" }
+          : { debut: `Questionnaire de satisfaction ${moment} —`, mot: "réponses" },
+        numero: data.reference,
+        identite,
+        hauteurBandeau: 170,
+        children: (
+          <>
+            <V3.Carte>
+              <V3.Champ libelle="Stagiaire" valeur={data.nomStagiaire} />
+              <V3.Champ libelle="Formation" valeur={data.intituleFormation} />
+              <V3.Grille colonnes={2}>
+                <V3.Champ
+                  libelle="Session"
+                  valeur={`du ${data.debutSession} au ${data.finSession}`}
+                />
+                <V3.Champ
+                  libelle={
+                    data.saisieOrganisme ? "Saisie enregistrée le" : "Réponse enregistrée le"
+                  }
+                  valeur={data.reponduLe}
+                />
+              </V3.Grille>
+              <V3.T>{`Pièce tirée le ${data.tireeLe}.`}</V3.T>
+              {data.saisieOrganisme ? (
+                <V3.T style={[V3.styles.texte, V3.styles.gras]}>
+                  Éléments saisis par l&apos;organisme, et non par le ou la stagiaire : ils ne
+                  valent pas réponse du stagiaire.
+                </V3.T>
+              ) : null}
+            </V3.Carte>
 
-        <DocSection title="Appréciation">
-          <Reponse
-            question="Note globale"
-            valeur={data.noteGlobale !== null ? `${data.noteGlobale}/5` : null}
-          />
-          <Reponse question="Commentaire" valeur={data.commentaire} />
-        </DocSection>
+            <V3.Carte titre="Appréciation" teinte="peche" insecable={false}>
+              <Reponse
+                question="Note globale"
+                valeur={data.noteGlobale !== null ? `${data.noteGlobale}/5` : null}
+              />
+              <Reponse question="Commentaire" valeur={data.commentaire} />
+            </V3.Carte>
 
-        {data.saisieOrganisme ||
-        data.objectifsAtteints !== null ||
-        data.pointsForts !== null ||
-        data.axesAmelioration !== null ? (
-          <DocSection title="Détail">
-            <Reponse question="Objectifs atteints" valeur={data.objectifsAtteints} />
-            <Reponse question="Points forts" valeur={data.pointsForts} />
-            <Reponse question="Axes d'amélioration" valeur={data.axesAmelioration} />
-          </DocSection>
-        ) : null}
+            {data.saisieOrganisme ||
+            data.objectifsAtteints !== null ||
+            data.pointsForts !== null ||
+            data.axesAmelioration !== null ? (
+              <V3.Carte titre="Détail" teinte="rose" insecable={false}>
+                <Reponse question="Objectifs atteints" valeur={data.objectifsAtteints} />
+                <Reponse question="Points forts" valeur={data.pointsForts} />
+                <Reponse question="Axes d'amélioration" valeur={data.axesAmelioration} />
+              </V3.Carte>
+            ) : null}
 
-        <LegalCallout variant="legal">
-          {origine} Droit d&apos;accès :{" "}
-          {identite.dpoEmail || identite.email || "contact@formation"}.
-        </LegalCallout>
-      </QualiopiPage>
+            <V3.T style={V3.styles.note}>
+              {origine} Droit d&apos;accès :{" "}
+              {identite.dpoEmail || identite.email || "contact@formation"}.
+            </V3.T>
+          </>
+        ),
+      })}
     </Document>
   );
 }

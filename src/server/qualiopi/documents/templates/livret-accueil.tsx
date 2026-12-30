@@ -8,15 +8,9 @@
  */
 
 import React from "react";
-import { View, Document, Text, StyleSheet, Image } from "@react-pdf/renderer";
-import {
-  QualiopiPage,
-  DocSection,
-  FieldRow,
-  NdaFieldRow,
-  BulletList,
-  pdfStyles,
-} from "@/server/qualiopi/documents/base-layout";
+import { View, Document, Image } from "@react-pdf/renderer";
+import * as V3 from "../charte/v3/formation";
+import { CHARTE3_COULEURS as C } from "../charte/v3/couleurs";
 import { LEGAL_MENTIONS, HANDICAP_PARTENAIRES } from "@/server/qualiopi/legal/legal-mentions";
 import { ASSISTANCE_DISTANCE } from "@/server/qualiopi/legal/assistance-distance";
 import { ESPACE_CLIENT_LIVRET } from "@/content/information-espace-client";
@@ -64,27 +58,7 @@ export interface LivretAccueilData {
 }
 
 // ============================================================
-// Styles locaux
-// ============================================================
-
-const local = StyleSheet.create({
-  welcomeText: {
-    fontSize: 11,
-    lineHeight: 1.6,
-    marginBottom: 8,
-  },
-  bodyText: {
-    fontSize: 10,
-    lineHeight: 1.5,
-    marginBottom: 4,
-  },
-  contactBlock: {
-    marginBottom: 6,
-  },
-});
-
-// ============================================================
-// Composant
+// Composant — dessin charte v3 (REFONTE-493). Les mots sont ceux de la version précédente.
 // ============================================================
 
 export function LivretAccueilPdf({
@@ -102,31 +76,59 @@ export function LivretAccueilPdf({
   const siteBase = identite.site.replace(/\/+$/, "");
   const v2 = data.versionTexte === 2;
 
+  const copie = data.estCopie ? { estCopie: true as const } : {};
+
   return (
     <Document>
-      <QualiopiPage
-        docTitle="Livret d'accueil stagiaire"
-        docNumber={data.numero}
-        identite={identite}
-        {...(data.estCopie ? { estCopie: true as const } : {})}
-      >
-        {/* Bienvenue */}
-        <DocSection title="Bienvenue">
-          <Text style={local.welcomeText}>
-            Nous sommes heureux de vous accueillir au sein de notre organisme de formation. Ce
-            livret a pour objectif de vous présenter notre fonctionnement, nos engagements qualité
-            et les informations pratiques dont vous aurez besoin tout au long de votre parcours de
-            formation.
-          </Text>
-          <Text style={pdfStyles.legalNote}>Version du {data.dateVersion}</Text>
-        </DocSection>
-
-        {/* Présentation de l'organisme */}
-        <DocSection title="1. Présentation de l'organisme">
-          <FieldRow label="Raison sociale" value={identite.raisonSociale || "Axion-IA SAS"} />
-          <FieldRow label="SIRET" value={identite.siret} required />
-          <NdaFieldRow nda={identite.nda} />
-          {/*
+      {V3.PageCouverture({
+        titre: { debut: "Livret d'accueil", mot: "stagiaire" },
+        sousTitre: `N° ${data.numero} · Version du ${data.dateVersion}`,
+        identite,
+        numero: data.numero,
+        ...copie,
+        children: (
+          <>
+            <V3.T
+              style={{
+                fontSize: 18,
+                fontFamily: "Fraunces",
+                fontStyle: "italic",
+                color: C.brique,
+                marginBottom: 6,
+              }}
+            >
+              Bienvenue
+            </V3.T>
+            <V3.T>
+              Nous sommes heureux de vous accueillir au sein de notre organisme de formation. Ce
+              livret a pour objectif de vous présenter notre fonctionnement, nos engagements qualité
+              et les informations pratiques dont vous aurez besoin tout au long de votre parcours de
+              formation.
+            </V3.T>
+          </>
+        ),
+      })}
+      {V3.PageSuite({
+        docTitle: "Livret d'accueil stagiaire",
+        numero: data.numero,
+        identite,
+        ...copie,
+        children: (
+          <>
+            {/* 1. Présentation de l'organisme */}
+            <View wrap={false}>
+              <V3.TitreSection pastille="1." debut="Présentation de l'" mot="organisme" />
+              <V3.Carte>
+                <V3.Grille colonnes={2}>
+                  <V3.Champ
+                    libelle="Raison sociale"
+                    valeur={identite.raisonSociale || "Axion-IA SAS"}
+                  />
+                  <V3.Champ libelle="SIRET" valeur={identite.siret} obligatoire />
+                  {identite.nda.trim() !== "" ? (
+                    <V3.Champ libelle="NDA" valeur={identite.nda.trim()} />
+                  ) : null}
+                  {/*
             🔴 F29 — la ligne n'apparaît QUE si le numéro existe.
             Marquée `required`, elle imprimait « Non renseigné » dans le style
             des champs manquants sur chaque convention, contrat et certificat —
@@ -136,16 +138,17 @@ export function LivretAccueilPdf({
             n'a simplement pas de numéro Qualiopi à porter, et la ligne n'a
             aucune raison d'exister. Même traitement que la facture et le devis.
           */}
-          {identite.qualiopi ? (
-            <FieldRow label="Certification Qualiopi" value={identite.qualiopi} />
-          ) : null}
-          <FieldRow label="Siège social" value={identite.adresseSiege} required />
-          <FieldRow
-            label="Lieu d'exercice"
-            value={identite.adresseExercice || identite.adresseSiege || "—"}
-          />
-          <FieldRow label="Site internet" value={identite.site || "—"} />
-          {/* 2026-08-02 — la phrase « certifié Qualiopi » était imprimée en dur
+                  {identite.qualiopi ? (
+                    <V3.Champ libelle="Certification Qualiopi" valeur={identite.qualiopi} />
+                  ) : null}
+                  <V3.Champ libelle="Siège social" valeur={identite.adresseSiege} obligatoire />
+                  <V3.Champ
+                    libelle="Lieu d'exercice"
+                    valeur={identite.adresseExercice || identite.adresseSiege || "—"}
+                  />
+                  <V3.Champ libelle="Site internet" valeur={identite.site || "—"} />
+                </V3.Grille>
+                {/* 2026-08-02 — la phrase « certifié Qualiopi » était imprimée en dur
               alors que l'organisme ne l'est pas encore : fausse revendication de
               certification sur une pièce remise au stagiaire (et versée aux
               dossiers officiels). La mention ne sort que si le numéro Qualiopi
@@ -153,112 +156,124 @@ export function LivretAccueilPdf({
               2026-11-18 — sans numéro (cas actuel), le fondateur interdit aussi
               toute mention visible de Qualiopi ou de certification : la phrase
               de repli est neutre. */}
-          <Text style={[local.bodyText, { marginTop: 6 }]}>
-            {identite.qualiopi
-              ? "Notre organisme est certifié Qualiopi, gage de qualité de nos processus de formation. "
-              : "Notre organisme applique une démarche qualité exigeante dans ses processus de formation. "}
-            Nous dispensons des formations professionnelles dans les domaines de l'intelligence
-            artificielle, du numérique et des technologies émergentes.
-          </Text>
-        </DocSection>
+                <V3.T>
+                  {identite.qualiopi
+                    ? "Notre organisme est certifié Qualiopi, gage de qualité de nos processus de formation. "
+                    : "Notre organisme applique une démarche qualité exigeante dans ses processus de formation. "}
+                  Nous dispensons des formations professionnelles dans les domaines de
+                  l'intelligence artificielle, du numérique et des technologies émergentes.
+                </V3.T>
+              </V3.Carte>
+            </View>
 
-        {/* Contacts pédagogiques */}
-        <DocSection title="2. Vos contacts">
-          <Text style={[local.bodyText, { fontWeight: "bold" }]}>Référent pédagogique</Text>
-          <View style={local.contactBlock}>
-            <FieldRow label="Nom / Prénom" value={data.contactPedagogique.nomPrenom} />
-            <FieldRow label="Email" value={data.contactPedagogique.email} />
-            {data.contactPedagogique.telephone ? (
-              <FieldRow label="Téléphone" value={data.contactPedagogique.telephone} />
-            ) : null}
-          </View>
-
-          {data.contactAdministratif ? (
-            <>
-              <Text style={[local.bodyText, { fontWeight: "bold", marginTop: 4 }]}>
-                Contact administratif
-              </Text>
-              <View style={local.contactBlock}>
-                <FieldRow label="Nom / Prénom" value={data.contactAdministratif.nomPrenom} />
-                <FieldRow label="Email" value={data.contactAdministratif.email} />
-                {data.contactAdministratif.telephone ? (
-                  <FieldRow label="Téléphone" value={data.contactAdministratif.telephone} />
+            {/* Contacts pédagogiques */}
+            <View wrap={false}>
+              <V3.TitreSection pastille="2." debut="Vos" mot="contacts" fond={C.framboise} />
+              <View style={{ flexDirection: "row", columnGap: 8 }} wrap={false}>
+                <V3.Carte teinte="peche" titre="Référent pédagogique" style={{ flex: 1 }}>
+                  <V3.Champ libelle="Nom / Prénom" valeur={data.contactPedagogique.nomPrenom} />
+                  <V3.Champ libelle="Email" valeur={data.contactPedagogique.email} />
+                  {data.contactPedagogique.telephone ? (
+                    <V3.Champ libelle="Téléphone" valeur={data.contactPedagogique.telephone} />
+                  ) : null}
+                </V3.Carte>
+                {data.contactAdministratif ? (
+                  <V3.Carte teinte="rose" titre="Contact administratif" style={{ flex: 1 }}>
+                    <V3.Champ libelle="Nom / Prénom" valeur={data.contactAdministratif.nomPrenom} />
+                    <V3.Champ libelle="Email" valeur={data.contactAdministratif.email} />
+                    {data.contactAdministratif.telephone ? (
+                      <V3.Champ libelle="Téléphone" valeur={data.contactAdministratif.telephone} />
+                    ) : null}
+                  </V3.Carte>
                 ) : null}
               </View>
-            </>
-          ) : null}
-        </DocSection>
+            </View>
 
-        {/* Modalités pratiques */}
-        <DocSection title="3. Modalités pratiques">
-          {v2 ? (
-            <Text style={local.bodyText}>
-              {phraseEffectifEtModalite(data.seminaire)} Dans les deux cas, vous signez votre
-              présence pendant chaque demi-journée.
-            </Text>
-          ) : null}
-          <Text style={[local.bodyText, { fontWeight: "bold" }]}>En présentiel</Text>
-          <BulletList
-            items={[
-              "L'accueil est assuré 15 minutes avant le début de chaque session.",
-              "Merci de vous munir d'une pièce d'identité lors de votre première journée.",
-              "Des pauses sont prévues selon le programme communiqué.",
-              v2
-                ? "L'émargement se signe pendant chaque demi-journée, en salle, avec le lien personnel de signature reçu par courriel."
-                : "L'émargement est obligatoire à chaque demi-journée.",
-              // 🔴 2026-09-30 — santé et sécurité, alignées sur l'article 6 du
-              // règlement intérieur (PDF et page publique).
-              "Il est interdit de fumer et de vapoter dans les locaux de formation (Code de la santé publique).",
-              "Les consignes d'incendie et d'évacuation sont affichées dans les locaux : prenez-en connaissance à votre arrivée et suivez les instructions du formateur en cas d'alerte.",
-              "Si la formation se déroule dans une entreprise dotée d'un règlement intérieur, notamment la vôtre, les mesures de santé et de sécurité applicables aux stagiaires sont celles de ce règlement.",
-            ]}
-          />
+            {/* Modalités pratiques */}
+            <View wrap={false}>
+              <V3.TitreSection pastille="3." debut="Modalités" mot="pratiques" />
+              {v2 ? (
+                <V3.T style={[V3.styles.texte, { marginBottom: 8 }]}>
+                  {phraseEffectifEtModalite(data.seminaire)} Dans les deux cas, vous signez votre
+                  présence pendant chaque demi-journée.
+                </V3.T>
+              ) : null}
+              <V3.Carte teinte="peche" titre="En présentiel">
+                <V3.Puces
+                  couleur={C.brique}
+                  items={[
+                    "L'accueil est assuré 15 minutes avant le début de chaque session.",
+                    "Merci de vous munir d'une pièce d'identité lors de votre première journée.",
+                    "Des pauses sont prévues selon le programme communiqué.",
+                    v2
+                      ? "L'émargement se signe pendant chaque demi-journée, en salle, avec le lien personnel de signature reçu par courriel."
+                      : "L'émargement est obligatoire à chaque demi-journée.",
+                    // 🔴 2026-09-30 — santé et sécurité, alignées sur l'article 6 du règlement intérieur.
+                    "Il est interdit de fumer et de vapoter dans les locaux de formation (Code de la santé publique).",
+                    "Les consignes d'incendie et d'évacuation sont affichées dans les locaux : prenez-en connaissance à votre arrivée et suivez les instructions du formateur en cas d'alerte.",
+                    "Si la formation se déroule dans une entreprise dotée d'un règlement intérieur, notamment la vôtre, les mesures de santé et de sécurité applicables aux stagiaires sont celles de ce règlement.",
+                  ]}
+                />
+              </V3.Carte>
+            </View>
+            <V3.Carte teinte="rose" titre="En distanciel">
+              <V3.Puces
+                couleur={C.framboise}
+                items={[
+                  "Le lien de connexion vous est communiqué par email avant la session.",
+                  "Merci d'activer votre caméra pendant les séquences synchrones.",
+                  v2
+                    ? "L'émargement se signe pendant chaque demi-journée, en visioconférence, avec le lien personnel de signature reçu par courriel."
+                    : "L'émargement se signe pendant chaque demi-journée ; le relevé de connexion ne le remplace pas.",
+                ]}
+              />
+            </V3.Carte>
+            {/* Assistance à distance (D.6313-3-1) — même texte que la convocation. */}
+            <V3.Carte titre="Assistance à distance" teinte="anis">
+              <V3.Puces couleur={V3.PEP_VERT} items={[...ASSISTANCE_DISTANCE]} />
+            </V3.Carte>
 
-          <Text style={[local.bodyText, { fontWeight: "bold", marginTop: 6 }]}>En distanciel</Text>
-          <BulletList
-            items={[
-              "Le lien de connexion vous est communiqué par email avant la session.",
-              "Merci d'activer votre caméra pendant les séquences synchrones.",
-              v2
-                ? "L'émargement se signe pendant chaque demi-journée, en visioconférence, avec le lien personnel de signature reçu par courriel."
-                : "L'émargement se signe pendant chaque demi-journée ; le relevé de connexion ne le remplace pas.",
-            ]}
-          />
-          {/* Assistance technique et pédagogique à distance (D.6313-3-1) — même
-              texte que la convocation : `legal/assistance-distance.ts`. Il
-              remplace « contactez immédiatement votre référent pédagogique »,
-              qui ne disait ni le canal, ni le délai, ni quoi faire si la visio
-              tombe. */}
-          <Text style={[local.bodyText, { fontWeight: "bold", marginTop: 4 }]}>
-            Assistance à distance
-          </Text>
-          <BulletList items={[...ASSISTANCE_DISTANCE]} />
-        </DocSection>
+            {/* Évaluation et attestation */}
+            <View wrap={false}>
+              <V3.TitreSection
+                pastille="4."
+                debut="Évaluation et"
+                mot="attestation"
+                fond={V3.PEP_VERT}
+              />
+              <V3.Carte>
+                <V3.T>
+                  Votre progression est évaluée tout au long de la formation (évaluations
+                  formatives) et en fin de parcours (évaluation sommative). Ces évaluations
+                  permettent de mesurer l'acquisition des compétences visées.
+                </V3.T>
+                <V3.T>
+                  À l'issue de la formation, vous recevrez une attestation de fin de formation
+                  mentionnant les objectifs, la nature et la durée de l'action, les dates, les
+                  heures que vous avez effectivement suivies et les résultats de votre évaluation,
+                  ou l'absence d'évaluation.
+                </V3.T>
+              </V3.Carte>
+            </View>
 
-        {/* Évaluation et attestation */}
-        <DocSection title="4. Évaluation et attestation">
-          <Text style={local.bodyText}>
-            Votre progression est évaluée tout au long de la formation (évaluations formatives) et
-            en fin de parcours (évaluation sommative). Ces évaluations permettent de mesurer
-            l'acquisition des compétences visées.
-          </Text>
-          <Text style={local.bodyText}>
-            À l'issue de la formation, vous recevrez une attestation de fin de formation mentionnant
-            les objectifs, la nature et la durée de l'action, les dates, les heures que vous avez
-            effectivement suivies et les résultats de votre évaluation, ou l'absence d'évaluation.
-          </Text>
-        </DocSection>
-
-        {/* Accessibilité et handicap */}
-        <DocSection title="5. Accessibilité et situation de handicap">
-          <Text style={local.bodyText}>{LEGAL_MENTIONS.referentHandicap}</Text>
-          <Text style={local.bodyText}>
-            Nous nous engageons à rendre nos formations accessibles à toutes et tous. Si vous êtes
-            en situation de handicap ou si vous avez des besoins spécifiques (mobilité réduite,
-            troubles visuels ou auditifs, difficultés d'apprentissage…), notre référent handicap est
-            à votre disposition pour étudier les aménagements nécessaires.
-          </Text>
-          {/*
+            {/* Accessibilité et handicap */}
+            <View wrap={false}>
+              <V3.TitreSection
+                pastille="5."
+                debut="Accessibilité et situation de"
+                mot="handicap"
+                fond={C.prune}
+              />
+              <V3.Carte teinte="anis">
+                <V3.T>{LEGAL_MENTIONS.referentHandicap}</V3.T>
+                <V3.T>
+                  Nous nous engageons à rendre nos formations accessibles à toutes et tous. Si vous
+                  êtes en situation de handicap ou si vous avez des besoins spécifiques (mobilité
+                  réduite, troubles visuels ou auditifs, difficultés d'apprentissage…), notre
+                  référent handicap est à votre disposition pour étudier les aménagements
+                  nécessaires.
+                </V3.T>
+                {/*
             🔴 Audit pré-visite 2026-08-03. Cette ligne affichait la RAISON SOCIALE
             (« AXION IA SAS ») en guise de référent handicap, et l'unique contact
             était l'e-mail général de l'organisme. Le stagiaire lisait donc
@@ -289,96 +304,120 @@ export function LivretAccueilPdf({
             état normal : c'est une non-conformité, et elle doit sauter aux yeux
             de celui qui relit la pièce avant remise.
           */}
-          <FieldRow label="Référent handicap" value={identite.referentHandicapNom || ""} required />
-          <FieldRow label="Email" value={identite.referentHandicapEmail || identite.email || "—"} />
-          {identite.referentHandicapTelephone ? (
-            <FieldRow label="Téléphone" value={identite.referentHandicapTelephone} />
-          ) : null}
-          <Text style={[local.bodyText, { marginTop: 6, fontWeight: "bold" }]}>
-            Nos partenaires et relais spécialisés
-          </Text>
-          <BulletList items={HANDICAP_PARTENAIRES.map((p) => `${p.nom} — ${p.role} (${p.url})`)} />
-          <Text style={pdfStyles.legalNote}>
-            Nous vous encourageons à nous contacter avant le début de la formation pour anticiper
-            tout aménagement spécifique.
-          </Text>
-        </DocSection>
+                <V3.Grille>
+                  <V3.Champ
+                    libelle="Référent handicap"
+                    valeur={identite.referentHandicapNom || ""}
+                    obligatoire
+                  />
+                  <V3.Champ
+                    libelle="Email"
+                    valeur={identite.referentHandicapEmail || identite.email || "—"}
+                  />
+                  {identite.referentHandicapTelephone ? (
+                    <V3.Champ libelle="Téléphone" valeur={identite.referentHandicapTelephone} />
+                  ) : null}
+                </V3.Grille>
+                <V3.T style={[V3.styles.texte, V3.styles.gras]}>
+                  Nos partenaires et relais spécialisés
+                </V3.T>
+                <V3.Puces
+                  couleur={V3.PEP_VERT}
+                  items={HANDICAP_PARTENAIRES.map((p) => `${p.nom} — ${p.role} (${p.url})`)}
+                />
+                <V3.T style={V3.styles.note}>
+                  Nous vous encourageons à nous contacter avant le début de la formation pour
+                  anticiper tout aménagement spécifique.
+                </V3.T>
+              </V3.Carte>
+            </View>
 
-        {/* Réclamations */}
-        {/*
-          🔴 Audit blanc 2026-08-15. Cette section imposait au stagiaire de
-          réclamer « dans un délai de 10 jours ouvrés suivant la situation
-          litigieuse ». Ce délai ne figure NI dans la procédure publiée sur
-          /reclamations, NI dans le règlement intérieur publié : le stagiaire
-          recevait donc deux règles différentes sur le même droit, et celle qui
-          éteignait son droit de réclamer au bout de dix jours était précisément
-          celle qui n'était pas publiée.
+            {/* Réclamations */}
+            {/*
+            🔴 Audit pré-visite 2026-08-03. Cette ligne affichait la RAISON SOCIALE
+            (« AXION IA SAS ») en guise de référent handicap, et l'unique contact
+            était l'e-mail général de l'organisme. Le stagiaire lisait donc
+            « Référent handicap : AXION IA SAS — contact@axion-ia.com » : une
+            société et une adresse générique, qui n'identifient personne.
 
-          Une clause qui abrège le délai pour agir relève en outre de la liste
-          grise de l'article R.212-2 10° du Code de la consommation (présomption
-          simple d'abus) — un risque inutile pour une règle qui n'apportait rien
-          à l'organisme.
+            L'indicateur 26 demande un référent IDENTIFIÉ et joignable — une
+            désignation nomme une personne. Le nom et le téléphone sont en configuration depuis toujours
+            (`referent_handicap_nom`, `referent_handicap_telephone`).
 
-          Ce qui RESTE est ce qui engage l'organisme et profite au stagiaire :
-          l'écrit auprès du référent, l'accusé de réception sous 5 jours ouvrés
-          et la réponse circonstanciée sous 15 jours ouvrés — les trois délais
-          de la procédure publiée, à l'identique.
+            `fiche-adaptation.tsx` faisait déjà correctement les trois lignes ;
+            c'est ce modèle qu'on applique ici.
 
-          Le renvoi qui suit est la garantie STRUCTURELLE contre une nouvelle
-          divergence : la pièce remise ne redit plus la procédure, elle désigne
-          sa source de vérité (`src/content/legal.ts`, entrée « reclamations »).
-        */}
-        <DocSection title="6. Réclamations">
-          <Text style={local.bodyText}>
-            Votre satisfaction est notre priorité. Si vous rencontrez un problème ou si vous
-            souhaitez formuler une réclamation, nous vous invitons à nous contacter :
-          </Text>
-          <BulletList
-            items={[
-              "Par écrit (courrier ou email) auprès de votre référent pédagogique.",
-              "Nous vous accuserons réception sous 5 jours ouvrés et vous apporterons une réponse circonstanciée dans un délai maximum de 15 jours ouvrés.",
-            ]}
-          />
-          <FieldRow label="Email réclamations" value={identite.email || "—"} />
-          {v2 ? (
-            <>
-              {data.formulaireReclamationActif === true ? (
-                <Text style={local.bodyText}>
-                  Vous pouvez aussi déposer votre réclamation en ligne, à tout moment, depuis la
-                  page ci-dessous.
-                </Text>
-              ) : (
-                <Text style={local.bodyText}>
-                  Le formulaire en ligne n'est pas encore ouvert : écrivez-nous par e-mail (adresse
-                  ci-dessus) ou par courrier à l'adresse de notre siège
-                  {identite.adresseSiege ? ` (${identite.adresseSiege})` : ""}.
-                </Text>
-              )}
-              <Text style={pdfStyles.legalNote}>
-                {siteBase
-                  ? `Procédure complète (dépôt, traitement, suivi et voies de recours) : ${siteBase}/reclamations`
-                  : "La procédure complète (dépôt, traitement, suivi et voies de recours) est publiée sur notre site, rubrique « Réclamations », et communiquée sur simple demande."}
-              </Text>
-              {data.qrReclamationsDataUrl ? (
-                <View style={{ marginTop: 6, alignItems: "flex-start" }}>
-                  <Image src={data.qrReclamationsDataUrl} style={{ width: 80, height: 80 }} />
-                  <Text style={pdfStyles.legalNote}>Scannez pour ouvrir la page Réclamations.</Text>
-                </View>
-              ) : null}
-            </>
-          ) : (
-            <>
-              <Text style={pdfStyles.legalNote}>
-                {siteBase
-                  ? `Procédure complète (dépôt, traitement, suivi et voies de recours) : ${siteBase}/reclamations`
-                  : "La procédure complète (dépôt, traitement, suivi et voies de recours) est publiée sur notre site, rubrique « Réclamations », et communiquée sur simple demande."}
-              </Text>
-            </>
-          )}
-        </DocSection>
+            🔴 Audit blanc 2026-08-15 — complément. Le correctif du 03/08 avait
+            bien mis `referentHandicapNom` EN TÊTE, mais laissé derrière lui la
+            chaîne de repli `|| identite.raisonSociale || "Axion-IA SAS"`. Si
+            `referent_handicap_nom` est vidé en configuration, le livret réimprime
+            donc « Référent handicap : AXION IA SAS » — exactement le défaut que
+            la correction prétendait avoir supprimé, en silence et sans rien qui
+            alerte. Un repli qui restaure la non-conformité annule la garde.
 
-        {/* Prévention des violences (indicateur 12, décret n° 2026-728) */}
-        {/*
+            Le champ est désormais `required` : à défaut de nom, la ligne sort en
+            rouge (« Non renseigné »). C'est délibérément l'inverse du traitement
+            réservé au numéro Qualiopi (F29, plus haut) — un organisme peut
+            légitimement ne pas encore être certifié, alors que TOUT organisme de
+            formation doit avoir désigné une personne physique comme référent
+            handicap (indicateur 26 du Référentiel national qualité). Ici l'absence n'est pas un
+            état normal : c'est une non-conformité, et elle doit sauter aux yeux
+            de celui qui relit la pièce avant remise.
+          */}
+            <View wrap={false}>
+              <V3.TitreSection pastille="6." debut="Réclamations" fond={C.framboise} />
+              <V3.Carte teinte="safranClair" insecable={false}>
+                <V3.T>
+                  Votre satisfaction est notre priorité. Si vous rencontrez un problème ou si vous
+                  souhaitez formuler une réclamation, nous vous invitons à nous contacter :
+                </V3.T>
+                <V3.Puces
+                  items={[
+                    "Par écrit (courrier ou email) auprès de votre référent pédagogique.",
+                    "Nous vous accuserons réception sous 5 jours ouvrés et vous apporterons une réponse circonstanciée dans un délai maximum de 15 jours ouvrés.",
+                  ]}
+                />
+                <V3.Champ libelle="Email réclamations" valeur={identite.email || "—"} />
+                {v2 ? (
+                  <>
+                    {data.formulaireReclamationActif === true ? (
+                      <V3.T>
+                        Vous pouvez aussi déposer votre réclamation en ligne, à tout moment, depuis
+                        la page ci-dessous.
+                      </V3.T>
+                    ) : (
+                      <V3.T>
+                        Le formulaire en ligne n'est pas encore ouvert : écrivez-nous par e-mail
+                        (adresse ci-dessus) ou par courrier à l'adresse de notre siège
+                        {identite.adresseSiege ? ` (${identite.adresseSiege})` : ""}.
+                      </V3.T>
+                    )}
+                    <V3.T style={V3.styles.note}>
+                      {siteBase
+                        ? `Procédure complète (dépôt, traitement, suivi et voies de recours) : ${siteBase}/reclamations`
+                        : "La procédure complète (dépôt, traitement, suivi et voies de recours) est publiée sur notre site, rubrique « Réclamations », et communiquée sur simple demande."}
+                    </V3.T>
+                    {data.qrReclamationsDataUrl ? (
+                      <View style={{ marginTop: 6, alignItems: "flex-start" }} wrap={false}>
+                        <Image src={data.qrReclamationsDataUrl} style={{ width: 80, height: 80 }} />
+                        <V3.T style={V3.styles.note}>
+                          Scannez pour ouvrir la page Réclamations.
+                        </V3.T>
+                      </View>
+                    ) : null}
+                  </>
+                ) : (
+                  <V3.T style={V3.styles.note}>
+                    {siteBase
+                      ? `Procédure complète (dépôt, traitement, suivi et voies de recours) : ${siteBase}/reclamations`
+                      : "La procédure complète (dépôt, traitement, suivi et voies de recours) est publiée sur notre site, rubrique « Réclamations », et communiquée sur simple demande."}
+                  </V3.T>
+                )}
+              </V3.Carte>
+            </View>
+
+            {/* Prévention des violences (indicateur 12, décret n° 2026-728) */}
+            {/*
           🔴 2026-10-02 — le livret ne disait RIEN des violences, du harcèlement
           ni des discriminations : le stagiaire n'en était informé que par renvoi
           au règlement intérieur. L'indicateur 12 renforcé (en vigueur le
@@ -387,61 +426,69 @@ export function LivretAccueilPdf({
           signaler et ce qui se passe ensuite. Texte commun à la convocation :
           `src/content/prevention-violences.ts`.
         */}
-        <DocSection title={`7. ${TITRE_ENCART_VIOLENCES}`}>
-          {ENCART_VIOLENCES.map((paragraphe) => (
-            <Text key={paragraphe.slice(0, 12)} style={local.bodyText}>
-              {paragraphe}
-            </Text>
-          ))}
-          {siteBase ? (
-            <Text style={pdfStyles.legalNote}>
-              Règlement intérieur publié : {siteBase}/reglement-interieur
-            </Text>
-          ) : null}
-        </DocSection>
+            <View wrap={false}>
+              <V3.TitreSection pastille="7." debut={TITRE_ENCART_VIOLENCES} fond={C.framboise} />
+              <V3.Carte teinte="rose" insecable={false}>
+                {ENCART_VIOLENCES.map((paragraphe) => (
+                  <V3.T key={paragraphe.slice(0, 12)}>{paragraphe}</V3.T>
+                ))}
+                {siteBase ? (
+                  <V3.T style={V3.styles.note}>
+                    Règlement intérieur publié : {siteBase}/reglement-interieur
+                  </V3.T>
+                ) : null}
+              </V3.Carte>
+            </View>
 
-        {/* RGPD */}
-        <DocSection title="8. Protection de vos données personnelles (RGPD)">
-          <Text style={local.bodyText}>{LEGAL_MENTIONS.rgpd}</Text>
-          <Text style={local.bodyText}>
-            Vos données personnelles (identité, coordonnées, données de connexion, évaluations) sont
-            collectées aux fins de gestion administrative et pédagogique de votre formation. Elles
-            sont conservées tant que la relation dure, puis le temps des délais légaux de
-            réclamation.
-          </Text>
-          {/* Espace client de l'employeur : texte partagé (`information-espace-client.ts`). */}
-          {ESPACE_CLIENT_LIVRET.map((paragraphe) => (
-            <Text key={paragraphe.slice(0, 12)} style={local.bodyText}>
-              {paragraphe}
-            </Text>
-          ))}
-          <Text style={local.bodyText}>
-            Vous disposez des droits d'accès, de rectification, d'effacement et de limitation, et du
-            droit de vous opposer au traitement de vos données. Vous avez aussi un droit à la
-            portabilité quand le traitement repose sur un contrat ou sur votre accord.
-          </Text>
-          <FieldRow
-            label="Exercice de vos droits (RGPD)"
-            value={identite.dpoEmail || identite.email || "—"}
-          />
-          <Text style={pdfStyles.legalNote}>
-            Pour toute question relative au traitement de vos données, vous pouvez également
-            contacter la Commission Nationale de l'Informatique et des Libertés (CNIL) :
-            www.cnil.fr.
-          </Text>
-        </DocSection>
+            {/* RGPD */}
+            <View wrap={false}>
+              <V3.TitreSection
+                pastille="8."
+                debut="Protection de vos données personnelles (RGPD)"
+                fond={C.prune}
+              />
+              <V3.Carte insecable={false}>
+                <V3.T>{LEGAL_MENTIONS.rgpd}</V3.T>
+                <V3.T>
+                  Vos données personnelles (identité, coordonnées, données de connexion,
+                  évaluations) sont collectées aux fins de gestion administrative et pédagogique de
+                  votre formation. Elles sont conservées tant que la relation dure, puis le temps
+                  des délais légaux de réclamation.
+                </V3.T>
+                {/* Espace client de l'employeur : texte partagé (`information-espace-client.ts`). */}
+                {ESPACE_CLIENT_LIVRET.map((paragraphe) => (
+                  <V3.T key={paragraphe.slice(0, 12)}>{paragraphe}</V3.T>
+                ))}
+                <V3.T>
+                  Vous disposez des droits d'accès, de rectification, d'effacement et de limitation,
+                  et du droit de vous opposer au traitement de vos données. Vous avez aussi un droit
+                  à la portabilité quand le traitement repose sur un contrat ou sur votre accord.
+                </V3.T>
+                <V3.Champ
+                  libelle="Exercice de vos droits (RGPD)"
+                  valeur={identite.dpoEmail || identite.email || "—"}
+                />
+                <V3.T style={V3.styles.note}>
+                  Pour toute question relative au traitement de vos données, vous pouvez également
+                  contacter la Commission Nationale de l'Informatique et des Libertés (CNIL) :
+                  www.cnil.fr.
+                </V3.T>
+              </V3.Carte>
 
-        {/* Bonne formation */}
-        <View style={{ marginTop: 12 }}>
-          <Text style={local.welcomeText}>
-            Nous vous souhaitons une excellente formation et espérons que ce parcours contribuera
-            pleinement à votre développement professionnel.
-          </Text>
-          <Text style={[local.bodyText, { fontWeight: "bold" }]}>
-            L'équipe {identite.raisonSociale || "Axion-IA SAS"}
-          </Text>
-        </View>
-      </QualiopiPage>
+              {/* Bonne formation */}
+              <View style={{ marginTop: 6 }} wrap={false}>
+                <V3.T style={[V3.styles.texte, { fontSize: 12 }]}>
+                  Nous vous souhaitons une excellente formation et espérons que ce parcours
+                  contribuera pleinement à votre développement professionnel.
+                </V3.T>
+                <V3.T style={[V3.styles.texte, V3.styles.gras]}>
+                  L'équipe {identite.raisonSociale || "Axion-IA SAS"}
+                </V3.T>
+              </View>
+            </View>
+          </>
+        ),
+      })}
     </Document>
   );
 }

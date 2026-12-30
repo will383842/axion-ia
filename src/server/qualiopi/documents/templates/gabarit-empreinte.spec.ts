@@ -437,6 +437,9 @@ const EMPREINTES_ARCHIVES: Readonly<Record<string, string>> = {
     "1835ed08d7fda3ff9a19754ea6efcdafb9cae18302f81333a7bb45aca8c74aa8",
   "certificat-realisation.v1.tsx":
     "e6db1484b612ac9cf972b6e6f47e3552bcfd621d3ae3b13f7a73b7ea1ad5a107",
+  // 30/12/2026 : programme v2 et convocation v3, d'avant le dessin charte v3 (REFONTE-493).
+  "programme-formation.v2.tsx": "21637ac32b6e3b484cba889ee6eb016993246f1825bc15f7b5233fadbc14d3ee",
+  "convocation.v3.tsx": "18b5c8e97a64111097a2ca0773bc60d77b17869820b426248c784d2aabbce93c",
   "mentions-figees.ts": "6f570713a14786affb5a2a2bc2dd73f61e0ff1546dcf9ab896917ff03eb6f199",
   // 11/12/2026 : ancien paragraphe Journée IA des conventions v9 à v12, en toutes lettres.
   "garantie-journee-ia-figee.ts":
