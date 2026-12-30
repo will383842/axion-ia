@@ -3,9 +3,11 @@
 import { describe, it, expect, beforeAll } from "vitest";
 import { driveMessage, finalText, rdvUrl } from "./drive-conversation";
 import { prisma } from "@/lib/prisma";
+import { preparerChatbot } from "./preparer";
 
 describe("chatbot SSE harness — smoke (chemin déterministe, 0 LLM)", () => {
-  beforeAll(() => {
+  beforeAll(async () => {
+    await preparerChatbot();
     // Garde-fou : on doit parler à une VRAIE DB, pas au Proxy stub build-time.
     expect(process.env.DATABASE_URL).toBeTruthy();
     expect(process.env.DATABASE_URL).not.toContain("stub.invalid");
@@ -19,7 +21,7 @@ describe("chatbot SSE harness — smoke (chemin déterministe, 0 LLM)", () => {
     expect(r.sessionUuid).toMatch(/^[0-9a-f-]{36}$/);
     expect(r.events.some((e) => e.type === "session")).toBe(true);
     expect(r.events.some((e) => e.type === "done")).toBe(true);
-    expect(rdvUrl(r)).toBe("/fr/appel");
+    expect(rdvUrl(r)).toBe("/fr/appel?depuis=chatbot");
     expect(finalText(r).length).toBeGreaterThan(0);
 
     // Persistance réelle : conversation + 2 messages (user + assistant).

@@ -33,11 +33,13 @@
  * reçue », jamais « demande refusée ».
  */
 
-import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { createHash, createHmac, randomBytes, randomUUID } from "node:crypto";
 import { capturerException, capturerMessage } from "@/lib/observability/sentry-capture";
 
 import { prisma } from "@/lib/prisma";
 import { redis } from "@/lib/redis";
+import { secretEmpreinte } from "@/lib/security/empreinte-secret";
+import { uuidV5 } from "@/server/crm-sync/event-id";
 import {
   ObjetR2Modifie,
   copierObjetR2,
@@ -97,6 +99,9 @@ export const DELAI_ABANDON_MS = 60 * 60 * 1000;
 export const DELAI_NETTOYAGE_TEMPORAIRES_MS = 24 * 60 * 60 * 1000;
 /** Délai de l'antivirus par fichier. Au-delà, la pièce passe en quarantaine. */
 const DELAI_ANTIVIRUS_MS = 20_000;
+/** Second onglet : attente au plus du contrôle lancé par le premier (antivirus compris). */
+const ATTENTE_CONTROLE_MS = 25_000;
+const PAS_ATTENTE_CONTROLE_MS = 500;
 
 export type Antivirus = (
   flux: AsyncIterable<Uint8Array>,
@@ -112,6 +117,8 @@ export interface PieceAnnoncee {
   readonly nom: string;
   readonly taille: number;
   readonly format: FormatPieceJointe;
+  /** Date de modification du fichier (ms), si le navigateur la donne. */
+  readonly modifie?: number;
 }
 
 export interface AnnoncePiecesJointes {
@@ -151,7 +158,13 @@ export function lireAnnoncePiecesJointes(formData: FormData): AnnoncePiecesJoint
     }
     const propre = assainirNomPieceJointe(nom);
     const format = formatDepuisExtension(propre);
-    pieces.push({ nom: propre, taille: taille as number, format: format ?? "txt" });
+    const modifie = (e as { modifie?: unknown }).modifie;
+    pieces.push({
+      nom: propre,
+      taille: taille as number,
+      format: format ?? "txt",
+      ...(Number.isSafeInteger(modifie) ? { modifie: modifie as number } : {}),
+    });
   }
   const refus =
     liste.length > NOMBRE_MAX_PIECES
@@ -219,6 +232,7 @@ export function empreinteJeton(jeton: string): string {
 export interface EnvoiPieceJointe {
   /** Identifiant de la pièce : le navigateur s'en sert pour lire son issue. */
   readonly id: string;
+  /** Vide : fichier déjà traité, rien à envoyer. */
   readonly url: string;
   readonly taille: number;
 }
@@ -231,7 +245,47 @@ export interface EnvoisOuverts {
 }
 
 /**
- * Une ligne `attendue` et une URL `PUT` par fichier annoncé. À n'appeler
+ * Jeton d'envoi, le MÊME pour deux envois d'une demande : deux onglets, ou un nouvel essai, mènent
+ * aux mêmes pièces. Tiré d'un secret du serveur, jamais devinable depuis la référence de la
+ * demande ; sans secret, un jeton au hasard (seul le premier envoi peut alors finaliser).
+ */
+function jetonDEnvoi(submissionId: string): string {
+  let secret: string | undefined;
+  try {
+    secret = secretEmpreinte();
+  } catch {
+    secret = undefined;
+  }
+  return secret
+    ? createHmac("sha256", secret).update(`pieces-contact-v1:${submissionId}`).digest("base64url")
+    : randomBytes(32).toString("base64url");
+}
+
+/**
+ * Demande reprise : les pièces d'un envoi précédent. `null` s'il n'y en a pas. `traitees` : plus
+ * aucune n'attend son fichier.
+ */
+export async function lirePiecesDejaAnnoncees(
+  submissionId: string,
+): Promise<{ traitees: boolean; nonRecues: number; aRedeposer: boolean } | null> {
+  const lignes = await prisma.submissionAttachment.findMany({
+    where: { submissionId },
+    select: { statut: true },
+  });
+  if (lignes.length === 0) return null;
+  return {
+    traitees: lignes.every((l) => l.statut !== "attendue"),
+    nonRecues: lignes.filter((l) => l.statut === "refusee" || l.statut === "non_recue").length,
+    // Un envoi raté, et aucun contrôle en cours : le second envoi peut redéposer le fichier.
+    aRedeposer:
+      lignes.some((l) => l.statut === "non_recue") && lignes.every((l) => l.statut !== "controle"),
+  };
+}
+
+/**
+ * Une ligne `attendue` et une URL `PUT` par fichier annoncé. Rappelée pour la même demande : aucune
+ * ligne de plus, de nouvelles URL vers les MÊMES objets temporaires. Une pièce `non_recue` est
+ * rouverte ; une pièce déjà reçue ou refusée revient sans URL. À n'appeler
  * qu'APRÈS les contrôles de l'action et l'écriture de la demande. Lève si la
  * table ou R2 ne répondent pas : l'appelant compte alors les pièces « non
  * reçues », et la demande reste.
@@ -247,10 +301,10 @@ export async function ouvrirEnvoisPiecesJointes(
     await alerterPlafondUneFoisParJour(deja, demande);
     throw new PlafondStockageAtteint();
   }
-  const jeton = randomBytes(32).toString("base64url");
+  const jeton = jetonDEnvoi(submissionId);
   const jetonHash = empreinteJeton(jeton);
-  const lignes = pieces.map((p) => ({
-    id: randomUUID(),
+  const lignes = pieces.map((p, i) => ({
+    id: uuidV5(submissionId, `piece:${i}`),
     submissionId,
     nomFichier: p.nom,
     format: p.format,
@@ -260,12 +314,39 @@ export async function ouvrirEnvoisPiecesJointes(
     jetonHash,
   }));
   // Signer d'abord (calcul hors ligne) : aucune ligne écrite pour une URL impossible.
-  const urls = await Promise.all(
-    lignes.map((l) =>
-      signerEnvoiDirectR2(l.cleStockage, l.tailleOctets, TYPE_ENVOI_PIECE_JOINTE, TTL_URL_ENVOI_S),
-    ),
-  );
-  await prisma.submissionAttachment.createMany({ data: lignes });
+  const signer = (l: { cleStockage: string; tailleOctets: number }) =>
+    signerEnvoiDirectR2(l.cleStockage, l.tailleOctets, TYPE_ENVOI_PIECE_JOINTE, TTL_URL_ENVOI_S);
+  let urls = await Promise.all(lignes.map(signer));
+  const ecrites = await prisma.submissionAttachment.createMany({
+    data: lignes,
+    skipDuplicates: true,
+  });
+  if (ecrites && ecrites.count < lignes.length) {
+    // Un envoi précédent a raté : la ligne repart, vers un nouvel objet temporaire.
+    for (const l of lignes) {
+      await prisma.submissionAttachment.updateMany({
+        where: { id: l.id, statut: "non_recue" },
+        data: { statut: "attendue", cleStockage: l.cleStockage, jetonHash },
+      });
+    }
+    // Déjà ouvertes par un envoi précédent : ce sont SES objets qui seront contrôlés. Jamais une
+    // URL vers un objet déjà rangé : seules les pièces encore `attendue` se signent.
+    const ouvertes = await prisma.submissionAttachment.findMany({
+      where: { submissionId, jetonHash },
+      select: { id: true, statut: true, cleStockage: true, tailleOctets: true },
+    });
+    const parId = new Map(ouvertes.map((l) => [l.id, l]));
+    if (!ouvertes.some((l) => l.statut === "attendue")) {
+      throw new Error("pièces déjà traitées par un autre envoi");
+    }
+    urls = await Promise.all(
+      lignes.map(async (l) => {
+        const existante = parId.get(l.id);
+        if (!existante) throw new Error("pièces déjà traitées par un autre envoi");
+        return existante.statut === "attendue" ? signer(existante) : "";
+      }),
+    );
+  }
   return {
     jeton,
     envois: lignes.map((l, i) => ({ id: l.id, url: urls[i]!, taille: l.tailleOctets })),
@@ -542,10 +623,24 @@ export async function finaliserPiecesJointes(
     });
     await Promise.all(lignes.map((l) => controlerEtRanger(l, antivirus)));
   }
-  const toutes = await prisma.submissionAttachment.findMany({
-    where: { submissionId, jetonHash },
-    select: { id: true, nomFichier: true, statut: true, motifRefus: true },
-  });
+  const lire = () =>
+    prisma.submissionAttachment.findMany({
+      where: { submissionId, jetonHash },
+      select: { id: true, nomFichier: true, statut: true, motifRefus: true },
+    });
+  let toutes = await lire();
+  // Un autre onglet fait contrôler les mêmes pièces : on attend son verdict, sinon celui-ci
+  // afficherait « pièce non reçue » pour un fichier bien arrivé.
+  for (
+    let attendu = 0;
+    pris.count === 0 &&
+    attendu < ATTENTE_CONTROLE_MS &&
+    toutes.some((l) => l.statut === "controle");
+    attendu += PAS_ATTENTE_CONTROLE_MS
+  ) {
+    await new Promise((suite) => setTimeout(suite, PAS_ATTENTE_CONTROLE_MS));
+    toutes = await lire();
+  }
   return { pieces: toutes.map(issueDeLigne), controlees: pris.count > 0 };
 }
 

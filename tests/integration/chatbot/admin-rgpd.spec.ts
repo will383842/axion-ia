@@ -15,11 +15,13 @@ import {
 import { exportChatDataForEmail } from "@/lib/rgpd-export-chat";
 import { eraseChatDataForEmail } from "@/lib/rgpd-erase";
 import { capturerLead } from "@/server/chatbot/tools/capturer-lead";
+import { preparerChatbot } from "./preparer";
 
 describe("Phase 3 — admin runtime + RGPD (DB réelle)", () => {
   let tenantId: string;
 
   beforeAll(async () => {
+    await preparerChatbot();
     const t = await getDefaultTenant();
     tenantId = t!.id;
   });
