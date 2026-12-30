@@ -3,13 +3,13 @@
 // hors Journée IA dans ces deux fichiers (règle R7). La page, elle, affiche la commission « à titre
 // indicatif » (`commission-publique.ts`). Une seule source : les deux routes lisent ce module.
 export const EN_BREF_APPORTEURS_CORPS =
-  "Les collaboratrices et collaborateurs d'Axion-IA.com présentent la Journée IA à des dirigeants de PME et de TPE qu'ils connaissent. " +
+  "Les collaboratrices et collaborateurs d'Axion-IA.com présentent la Journée IA à des dirigeants d'entreprises, d'associations et de collectivités qu'ils connaissent. " +
   "Axion-IA.com prend le rendez-vous, établit le devis, anime la journée et facture l'entreprise. " +
   "La Journée IA : audit le matin, formation de l'équipe l'après-midi, dans les locaux de l'entreprise, partout en France. " +
   "La collaboratrice ou le collaborateur perçoit une commission sur chaque Journée IA payée, détaillée dans le contrat remis avant de signer ; " +
   "sans frais d'entrée, sans exclusivité, sans CV ; un SIREN actif est demandé.";
 
-export const EN_BREF_APPORTEURS_MAJ = "14 décembre 2026";
+export const EN_BREF_APPORTEURS_MAJ = "30 décembre 2026";
 
 export const EN_BREF_APPORTEURS = `${EN_BREF_APPORTEURS_CORPS} Mis à jour le ${EN_BREF_APPORTEURS_MAJ}.`;
 
