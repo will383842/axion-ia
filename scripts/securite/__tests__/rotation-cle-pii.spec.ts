@@ -7,7 +7,14 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { chiffrerOctetsPii, cleQuiDechiffre, decryptPii, encryptPii } from "@/lib/pii-crypto";
 import type { ColonneChiffree } from "@/lib/pii-colonnes-chiffrees";
 
-import { conclusion, rotationPii, type ClientRotation } from "../rotation-cle-pii";
+import {
+  conclusion,
+  refusDeConclure,
+  rotationPii,
+  verifierPhaseB,
+  type ClientRotation,
+  type RapportColonne,
+} from "../rotation-cle-pii";
 
 const ANCIENNE = randomBytes(32).toString("hex");
 const NOUVELLE = randomBytes(32).toString("hex");
@@ -317,6 +324,79 @@ describe("rotationPii", () => {
       ["apporteurReseau", "presentationEntreprise"].includes(x.modele),
     ))
       expect(c.majAt).toBe("majAt");
+  });
+});
+
+const colonne = (p: Partial<RapportColonne>): RapportColonne => ({
+  modele: "m",
+  champ: "c",
+  lues: 0,
+  courante: 0,
+  lecture: 0,
+  illisibles: 0,
+  claires: 0,
+  vides: 0,
+  purgees: 0,
+  reecrites: 0,
+  reprises: 0,
+  conflits: 0,
+  suspectes: 0,
+  horsChemin: 0,
+  nonTraitables: 0,
+  idsIllisibles: [],
+  idsConflits: [],
+  ...p,
+});
+
+describe("verifierPhaseB (garde de --appliquer)", () => {
+  const essai = (p: Partial<RapportColonne>) => ({
+    mode: "essai" as const,
+    colonnes: [colonne(p)],
+  });
+
+  it("refuse sans clé de lecture, ou si la clé de lecture est la courante ou invalide", () => {
+    for (const lecture of [undefined, "", "pas-une-cle", NOUVELLE]) {
+      sousCle(NOUVELLE, lecture, () => {
+        expect(verifierPhaseB(essai({ courante: 3 }))).toContain("PII_ENCRYPTION_KEYS_LECTURE");
+      });
+    }
+  });
+
+  it("refuse si aucune valeur n'est sous la clé courante (le site n'écrit pas avec elle)", () => {
+    expect(verifierPhaseB(essai({ lecture: 12 }))).toContain("clé courante");
+  });
+
+  it("accepte en phase B", () => {
+    expect(verifierPhaseB(essai({ courante: 1, lecture: 12 }))).toBeNull();
+  });
+});
+
+describe("refusDeConclure (--verdict)", () => {
+  const rapport = (p: Partial<RapportColonne>) => ({
+    mode: "essai" as const,
+    colonnes: [colonne(p)],
+  });
+
+  it("refuse : reste en lecture, illisible, conflit, suspecte, non traitable, non réécrite, cas, --table", () => {
+    for (const p of [
+      { lecture: 1 },
+      { illisibles: 1 },
+      { conflits: 1 },
+      { suspectes: 1 },
+      { nonTraitables: 1 },
+      { ignoree: "raison" },
+    ]) {
+      expect(refusDeConclure(rapport(p), []), JSON.stringify(p)).toBe(true);
+    }
+    expect(refusDeConclure(rapport({}), [{ genre: "r2", nom: "n", raison: "r" }])).toBe(true);
+    expect(refusDeConclure(rapport({}), [], "setting")).toBe(true);
+    expect(conclusion(rapport({ suspectes: 1 }), []).join("\n")).not.toContain(
+      "Plus aucune valeur",
+    );
+  });
+
+  it("conclut quand tout est à la nouvelle clé", () => {
+    expect(refusDeConclure(rapport({ courante: 4, lecture: 2, reecrites: 2 }), [])).toBe(false);
   });
 });
 

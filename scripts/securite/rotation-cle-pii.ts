@@ -20,6 +20,10 @@
  *     CONDITIONNELLE sur l'ancienne valeur (`updateMany where { id, champ: ancien }`) ; si une autre écriture est passée
  *     entre-temps, la ligne est relue et reprise ;
  *   - chiffrée mais illisible -> listée par IDENTIFIANT seul, JAMAIS écrasée.
+ * Les chiffrés rangés dans un JSON (`COLONNES_JSON`) suivent, feuille par feuille (`rotation-cle-json.ts`).
+ * `--appliquer` commence par un essai complet et refuse d'écrire hors phase B (`verifierPhaseB`).
+ * `--verdict` : code de sortie 3 si l'on ne peut pas conclure (l'ancienne clé ne doit pas être retirée).
+ *
  * Lots de 200, curseur sur la clé primaire. Aucune valeur en clair ni aucune clé n'est journalisée.
  * Tables à déclencheur : `SET LOCAL axion.reecriture_pii = 'rotation'` dans la transaction d'écriture.
  */
@@ -27,6 +31,7 @@ import { createHash, createHmac, type Hash, type Hmac } from "node:crypto";
 
 import {
   CAS_SPECIAUX,
+  COLONNES_JSON,
   colonnesALire,
   type CasSpecial,
   type ColonneChiffree,
@@ -41,6 +46,8 @@ import {
   isEncryptedPii,
   PII_DECRYPT_PLACEHOLDER,
 } from "@/lib/pii-crypto";
+
+import { controleJson, rotationJson } from "./rotation-cle-json";
 
 export const TAILLE_LOT = 200;
 const TENTATIVES = 3;
@@ -58,7 +65,8 @@ interface Delegat {
 }
 /** Le sous-ensemble de Prisma dont le script a besoin (les délégués se lisent par nom de modèle). */
 export interface ClientRotation {
-  $executeRawUnsafe(sql: string): Promise<unknown>;
+  $executeRawUnsafe(sql: string, ...valeurs: unknown[]): Promise<unknown>;
+  $queryRawUnsafe<T = unknown>(sql: string, ...valeurs: unknown[]): Promise<T>;
   $transaction<T>(f: (tx: ClientRotation) => Promise<T>): Promise<T>;
   [modele: string]: unknown;
 }
@@ -76,9 +84,15 @@ export interface RapportColonne {
   reecrites: number;
   reprises: number;
   conflits: number;
+  /** JSON : chaînes qui contiennent `enc:v` sans en avoir la forme (jamais touchées). */
+  suspectes: number;
+  /** JSON : chiffrés trouvés ailleurs qu'aux chemins déclarés. */
+  horsChemin: number;
+  /** JSON : valeur à réécrire que le script ne sait pas écrire (chiffré à la racine, chiffré imbriqué). */
+  nonTraitables: number;
   /** Raison pour laquelle la colonne n'est pas (entièrement) traitée par le script : à lire AVANT de conclure. */
   ignoree?: string;
-  /** Identifiants seulement. */
+  /** Identifiants seulement (suivis, pour un JSON, du chemin DÉCLARÉ). */
   idsIllisibles: string[];
   idsConflits: string[];
 }
@@ -88,22 +102,6 @@ export interface RapportRotation {
 }
 
 type Classe = "courante" | "lecture" | "illisible" | "claire" | "vide" | "purgee";
-
-/** Descend le chemin d'une colonne JSON (`col.json`) ; `undefined` si une clé manque ou si ce n'est pas un objet. */
-export function extraireJson(valeur: unknown, chemin: readonly string[]): unknown {
-  let courant: unknown = valeur;
-  for (const cle of chemin) {
-    if (typeof courant !== "object" || courant === null || Array.isArray(courant)) return undefined;
-    courant = (courant as Record<string, unknown>)[cle];
-  }
-  return courant;
-}
-
-/** La valeur chiffrée d'une ligne : la colonne elle-même, ou la chaîne au bout du chemin JSON. */
-function valeurChiffree(col: ColonneChiffree, ligne: Ligne): unknown {
-  const brut = ligne[col.champ];
-  return col.json ? extraireJson(brut, col.json) : brut;
-}
 
 function classer(col: ColonneChiffree, valeur: unknown, id: string): Classe {
   if (valeur === null || valeur === undefined || valeur === "") return "vide";
@@ -164,6 +162,9 @@ export async function rotationPii(opts: {
       reecrites: 0,
       reprises: 0,
       conflits: 0,
+      suspectes: 0,
+      horsChemin: 0,
+      nonTraitables: 0,
       idsIllisibles: [],
       idsConflits: [],
     };
@@ -220,7 +221,7 @@ export async function rotationPii(opts: {
         let courant: Ligne | null = ligne;
         let premiere = true;
         for (let essai = 0; essai < TENTATIVES && courant; essai += 1) {
-          const classe = classer(col, valeurChiffree(col, courant), id);
+          const classe = classer(col, courant[col.champ], id);
           if (premiere) {
             premiere = false;
             if (classe === "courante") r.courante += 1;
@@ -232,7 +233,7 @@ export async function rotationPii(opts: {
             else if (classe === "vide") r.vides += 1;
             else r.purgees += 1;
           }
-          // `nonReecrivable` (JSON) : comptée « lecture » mais JAMAIS écrite.
+          // `nonReecrivable` (déclencheur) : comptée « lecture » mais JAMAIS écrite.
           if (classe !== "lecture" || mode === "essai" || col.nonReecrivable) break;
           const ancien = courant[col.champ];
           if (
@@ -371,7 +372,7 @@ export async function controlePii(opts: {
         const id = String(ligne[col.cle]);
         curseur = id;
         r.lues += 1;
-        const valeur = valeurChiffree(col, ligne);
+        const valeur = ligne[col.champ];
         const classe = classer(col, valeur, id);
         if (classe === "vide" || classe === "purgee") {
           r.vides += 1;
@@ -416,7 +417,33 @@ export async function controlePii(opts: {
   return { colonnes: resultat, empreinteGlobale: globale.digest("hex") };
 }
 
-/** Refus d'un argument : son message ne cite que la ligne de commande et le registre, il peut donc être affiché. */
+/** Une seule empreinte pour les colonnes simples puis les JSON. */
+function empreinteTotale(colonnes: string, json: readonly ControleColonne[]): string {
+  const h = hacheur();
+  for (const e of [colonnes, ...json.map((c) => c.empreinte ?? "")])
+    ajouter(h, Buffer.from(e, "utf8"));
+  return h.digest("hex");
+}
+
+const CLE_HEXA = /^[0-9a-fA-F]{64}$/;
+
+/**
+ * Garde de `--appliquer`, sur le résultat d'un essai COMPLET. Rend la raison du refus, ou `null`. Il faut la clé
+ * de lecture (l'ancienne) et au moins une valeur déjà sous la clé courante : preuve que le site écrit avec elle.
+ */
+export function verifierPhaseB(rapportEssai: RapportRotation): string | null {
+  const courante = (process.env["PII_ENCRYPTION_KEY"] ?? "").toLowerCase();
+  const lecture = (process.env["PII_ENCRYPTION_KEYS_LECTURE"] ?? "")
+    .split(",")
+    .map((c) => c.trim().toLowerCase());
+  if (!lecture.some((c) => CLE_HEXA.test(c) && c !== courante))
+    return "PII_ENCRYPTION_KEYS_LECTURE ne porte pas l'ancienne clé : la phase B n'est pas en place. Rien n'a été écrit.";
+  if (!rapportEssai.colonnes.some((c) => c.courante > 0))
+    return "aucune valeur n'est déjà sous la clé courante : rien ne prouve que le site écrit avec elle. Rien n'a été écrit.";
+  return null;
+}
+
+/** Refus d'un argument ou de la garde : son message ne cite que la ligne de commande et le registre, il peut donc être affiché. */
 class RefusArgument extends Error {
   override name = "RefusArgument";
 }
@@ -433,7 +460,7 @@ function lireTable(args: readonly string[]): string | undefined {
   const nom = args[i + 1];
   if (!nom || nom.startsWith("--"))
     throw new RefusArgument("--table attend un nom de modèle du registre. Rien n'a été écrit.");
-  const connus = [...new Set(colonnesALire().map((c) => c.modele))].sort();
+  const connus = [...new Set([...colonnesALire(), ...COLONNES_JSON].map((c) => c.modele))].sort();
   if (!connus.includes(nom))
     throw new RefusArgument(
       `--table : « ${nom} » n'est pas au registre. Rien n'a été écrit. Modèles connus : ${connus.join(", ")}.`,
@@ -458,19 +485,43 @@ async function principal(): Promise<void> {
       ...(table ? { table } : {}),
       journal: (l) => console.log(l),
     });
-    const illisibles = rapportControle.colonnes.reduce((n, c) => n + c.illisibles, 0);
-    const ignorees = rapportControle.colonnes.filter((c) => c.ignoree).length;
-    console.log(`EMPREINTE GLOBALE : ${rapportControle.empreinteGlobale}`);
+    const json = await controleJson({
+      client: prisma as unknown as ClientRotation,
+      ...(table ? { table } : {}),
+      journal: (l) => console.log(l),
+    });
+    const toutes = [...rapportControle.colonnes, ...json];
+    const illisibles = toutes.reduce((n, c) => n + c.illisibles, 0);
+    const ignorees = toutes.filter((c) => c.ignoree).length;
+    console.log(`EMPREINTE GLOBALE : ${empreinteTotale(rapportControle.empreinteGlobale, json)}`);
     console.log(
-      `Colonnes : ${rapportControle.colonnes.length} ; illisibles : ${illisibles} ; non parcourues : ${ignorees}`,
+      `Colonnes : ${toutes.length} ; illisibles : ${illisibles} ; non parcourues : ${ignorees}`,
     );
     for (const c of CAS_SPECIAUX.filter((x) => !x.lecture || x.lecture.nonParcourable))
       console.log(`NON COUVERT par l'empreinte [${c.genre}] ${c.nom} : ${c.raison}`);
     return;
   }
   console.log(appliquer ? "MODE : APPLIQUER" : "MODE : ESSAI (rien n'est écrit)");
-  const rapport = await rotationPii({
-    client: prisma as unknown as ClientRotation,
+  const client = prisma as unknown as ClientRotation;
+  /** Colonnes simples puis JSON. */
+  const passer = async (o: {
+    mode: "essai" | "appliquer";
+    table?: string;
+    journal?: (l: string) => void;
+  }): Promise<RapportRotation> => {
+    const base = await rotationPii({ client, ...o });
+    return {
+      mode: o.mode,
+      colonnes: [...base.colonnes, ...(await rotationJson({ client, ...o }))],
+    };
+  };
+  if (appliquer) {
+    // Essai COMPLET, même avec `--table` : la preuve de la phase B peut se trouver dans une autre table.
+    console.log("Vérification de la phase B (essai complet, rien n'est écrit)…");
+    const refus = verifierPhaseB(await passer({ mode: "essai" }));
+    if (refus) throw new RefusArgument(refus);
+  }
+  const rapport = await passer({
     mode: appliquer ? "appliquer" : "essai",
     ...(table ? { table } : {}),
     journal: (l) => console.log(l),
@@ -482,6 +533,29 @@ async function principal(): Promise<void> {
       console.log(`CONFLITS ${c.modele}.${c.champ} (ids) : ${c.idsConflits.join(", ")}`);
   }
   for (const l of conclusion(rapport, CAS_SPECIAUX, table)) console.log(l);
+  if (args.includes("--verdict") && refusDeConclure(rapport, CAS_SPECIAUX, table))
+    process.exitCode = 3;
+}
+
+/** Valeurs qui empêchent encore de retirer l'ancienne clé (les conflits sont dans `lecture - reecrites`). */
+function aTraiter(rapport: RapportRotation): number {
+  return rapport.colonnes.reduce((n, c) => n + c.lecture - c.reecrites + c.illisibles, 0);
+}
+
+/** `true` si l'on ne peut PAS conclure : c'est le code 3 de `--verdict`. */
+export function refusDeConclure(
+  rapport: RapportRotation,
+  casSpeciaux: readonly CasSpecial[] = CAS_SPECIAUX,
+  table?: string,
+): boolean {
+  return (
+    table !== undefined ||
+    casSpeciaux.length > 0 ||
+    aTraiter(rapport) > 0 ||
+    rapport.colonnes.some(
+      (c) => c.ignoree || c.conflits > 0 || c.suspectes > 0 || c.nonTraitables > 0,
+    )
+  );
 }
 
 /**
@@ -493,21 +567,25 @@ export function conclusion(
   casSpeciaux: readonly CasSpecial[] = CAS_SPECIAUX,
   table?: string,
 ): string[] {
-  // Les valeurs réécrites pendant ce passage ne sont plus à traiter. Les conflits sont déjà dans `lecture - reecrites`.
-  const restant = rapport.colonnes.reduce((n, c) => n + c.lecture - c.reecrites + c.illisibles, 0);
+  // Les valeurs réécrites pendant ce passage ne sont plus à traiter.
+  const restant = aTraiter(rapport);
+  const suspectes = rapport.colonnes.reduce((n, c) => n + c.suspectes, 0);
+  const nonTraitables = rapport.colonnes.reduce((n, c) => n + c.nonTraitables, 0);
   const nonReecrites = rapport.colonnes.filter((c) => c.ignoree);
   const lignes = [
     ...nonReecrites.map((c) => `NON RÉÉCRITE ${c.modele}.${c.champ} : ${c.ignoree}`),
     ...casSpeciaux.map((c) => `NON COUVERT [${c.genre}] ${c.nom} : ${c.raison}`),
   ];
   if (restant > 0) lignes.push(`À traiter : ${restant}`);
+  if (suspectes > 0) lignes.push(`Suspectes à instruire : ${suspectes}`);
+  if (nonTraitables > 0) lignes.push(`Non traitables par le script : ${nonTraitables}`);
   if (nonReecrites.length > 0 || casSpeciaux.length > 0) {
     lignes.push(
       `⛔ ${nonReecrites.length} colonne(s) non réécrite(s) et ${casSpeciaux.length} cas non couvert(s) : ne retirez pas l'ancienne clé.`,
     );
   } else if (table) {
     lignes.push(`Essai limité à la table ${table} : rien ne peut être conclu pour le reste.`);
-  } else if (restant === 0) {
+  } else if (restant === 0 && suspectes === 0) {
     lignes.push("Plus aucune valeur sous l'ancienne clé ni illisible (périmètre du registre).");
   }
   return lignes;
@@ -515,7 +593,7 @@ export function conclusion(
 
 if (process.argv[1]?.endsWith("rotation-cle-pii.ts")) {
   principal().then(
-    () => process.exit(0),
+    () => process.exit(process.exitCode ?? 0),
     (e: unknown) => {
       if (e instanceof RefusArgument) {
         console.error(`rotation-cle-pii : refus : ${e.message}`);
