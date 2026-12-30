@@ -34,6 +34,6 @@ export async function POST(
   return suiteDuGeste(
     jeton,
     () => inviterCollegue(jeton, saisie),
-    ({ membreId }) => versInvitationEnvoyee(membreId),
+    ({ membreId, autreDomaine }) => versInvitationEnvoyee(membreId, autreDomaine),
   );
 }
