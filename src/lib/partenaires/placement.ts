@@ -233,6 +233,8 @@ export function placerDansSegments(p: {
   /** Indice du morceau APRÈS lequel s'insère l'encart du milieu. */
   pointImpose?: number;
   systemeInterdit?: boolean;
+  /** Indice du premier morceau de la FAQ : Systeme.io ne s'insère qu'avant lui. */
+  systemeAvant?: number;
 }): PlacementEncarts {
   const segments = p.segments.map((s) => s.html);
   const n = segments.length - 1; // sections : segments[1..n]
@@ -258,7 +260,12 @@ export function placerDansSegments(p: {
     // Ordre d'essai : d'abord juste après « L'essentiel » (i = 0), puis la place la plus tardive en repli.
     // Chaque place doit être à ECART_MIN_SYSTEME_PX au moins de la carte de fin (qui suit segments[n]).
     const ordre = [0, ...Array.from({ length: Math.max(n - 1, 0) }, (_, k) => n - 1 - k)];
-    const places = ordre.filter((i) => coupable(i) && hauteurEntre(i, n) >= ECART_MIN_SYSTEME_PX);
+    const places = ordre.filter(
+      (i) =>
+        i < (p.systemeAvant ?? Infinity) &&
+        coupable(i) &&
+        hauteurEntre(i, n) >= ECART_MIN_SYSTEME_PX,
+    );
     const loinDeFinom = (i: number): boolean => {
       if (finomApres === null) return true;
       const [haut, bas] = i > finomApres ? [finomApres, i] : [i, finomApres];

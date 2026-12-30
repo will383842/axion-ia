@@ -20,7 +20,7 @@ vi.mock("@/lib/tracking", () => ({ trackFunnel: vi.fn() }));
 vi.mock("@/components/analytics/CookieConsent", () => ({ useAnalyticsConsent: () => "unknown" }));
 
 import { FOUNDER_PERSON_ID } from "@/lib/brand";
-import { COMMISSION_FORMATION_PAR_JOURNEE_EUR, JOURNEE_IA_TIER } from "@/content/pricing";
+import { COMMISSION_JOURNEE_IA_EUR, JOURNEE_IA_TIER } from "@/content/pricing";
 import { ListeFaq, faqPrincipale } from "../faq";
 import { faqApporteurs } from "../jsonld";
 import { chiffresApporteurs } from "../chiffres";
@@ -61,7 +61,7 @@ const { principale, pub, annonce, dossier } = rendu(avec);
 const masque = rendu(sans);
 describe("les montants viennent de pricing.ts", () => {
   it("la commission et le prix public sont ceux du barème", () => {
-    expect(p.commission.replace(/\s| /g, "")).toBe(`${COMMISSION_FORMATION_PAR_JOURNEE_EUR}€`);
+    expect(p.commission.replace(/\s| /g, "")).toBe(`${COMMISSION_JOURNEE_IA_EUR}€`);
     expect(p.prix.replace(/\s| /g, "")).toBe(`${JOURNEE_IA_TIER.priceFlat}€`);
   });
 

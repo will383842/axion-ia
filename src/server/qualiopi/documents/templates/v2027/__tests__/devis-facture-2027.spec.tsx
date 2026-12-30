@@ -3,8 +3,8 @@
 /**
  * Lots P1 et P2, puis bascule (REFONTE-436) — devis, facture et avoir en charte v2.
  *
- *  1. le TEXTE est celui des versions précédentes archivées (v7 et v3), mêmes données, variante par
- *     variante, aux différences nommées près ;
+ *  1. le TEXTE des v8 et v4 (archivées) est celui des v7 et v3, mêmes données, variante par variante,
+ *     aux différences nommées près (les v9 et v5 : `__tests__/devis-facture-v9-contenu.spec.tsx`) ;
  *  2. le rendu réel aboutit ;
  *  3. aucun bleu : aucune couleur écrite en dur, aucune lecture de `charte/v1` ;
  *  4. la bascule est déclarée : interrupteur à « nouvelle ».
@@ -17,8 +17,10 @@ import { describe, expect, it } from "vitest";
 import { renderPdfToBuffer } from "@/server/qualiopi/documents/render";
 import { offreFictive } from "@/server/qualiopi/devis/offre-fixtures.spec-util";
 import { vueFormules } from "@/server/qualiopi/devis/vue-formules";
-import { DevisPdf as NouveauDevis, type DevisData } from "../../devis";
-import { FacturePdf as NouvelleFacture } from "../../facture";
+import { DevisPdf as CourantDevis, type DevisData } from "../../devis";
+import { FacturePdf as CouranteFacture } from "../../facture";
+import { DevisPdf as NouveauDevis } from "../../archives/devis.v8";
+import { FacturePdf as NouvelleFacture } from "../../archives/facture.v4";
 import { DevisPdf as DevisV7 } from "../../archives/devis.v7";
 import { FacturePdf as FactureV3 } from "../../archives/facture.v3";
 import { CAS_FACTURE, IDENTITE_FACTURE } from "../../__tests__/facture-cas.spec-util";
@@ -143,8 +145,8 @@ describe("devis et facture v2027 — même texte, aux différences nommées prè
 
   it("le rendu réel aboutit", async () => {
     for (const element of [
-      <NouveauDevis key="d" data={CAS_DEVIS[4]![1]} />,
-      <NouvelleFacture key="f" data={CAS_FACTURE[1]![1]} />,
+      <CourantDevis key="d" data={CAS_DEVIS[4]![1]} />,
+      <CouranteFacture key="f" data={CAS_FACTURE[1]![1]} />,
     ]) {
       const pdf = await renderPdfToBuffer(element);
       expect(pdf.buffer.subarray(0, 4).toString()).toBe("%PDF");
@@ -152,7 +154,13 @@ describe("devis et facture v2027 — même texte, aux différences nommées prè
   }, 60_000);
 
   it("aucune couleur en dur, aucune lecture de la charte v1 (donc aucun bleu)", () => {
-    for (const fichier of ["../../devis.tsx", "../../facture.tsx", "../composition-pieces.tsx"]) {
+    for (const fichier of [
+      "../../devis.tsx",
+      "../../facture.tsx",
+      "../composition-pieces.tsx",
+      "../../../charte/v3/bandeau.tsx",
+      "../../../charte/v3/composants.tsx",
+    ]) {
       const source = fs.readFileSync(path.join(__dirname, fichier), "utf8");
       expect(source).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
       expect(source).not.toMatch(/charte\/v1|C\.bleu/);

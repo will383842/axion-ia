@@ -80,12 +80,13 @@ export default async function BlogCompanySizePage({ params }: Props) {
   if (await pageNouvelle("blog-facette", locale)) {
     const { CorpsFacette2027 } = await import("../../_v2027/CorpsFacette");
     const { carteDepuisPost } = await import("../../_v2027/facettes");
+    const { illustrerCartes } = await import("../../_v2027/images-des-cartes");
     return (
       <CorpsFacette2027
         type="taille"
         nom={label}
         chemin={`/blog/taille/${slug}`}
-        articles={posts.map(carteDepuisPost)}
+        articles={await illustrerCartes(posts.map(carteDepuisPost))}
         changer={getAllBlogCompanySizeSlugs().map((s) => ({
           href: `/fr/blog/taille/${s}`,
           libelle: getCompanySizeLabel(s, "fr"),
