@@ -32,6 +32,7 @@ const CLIENT_UNIFIED_TYPES = [
   // parmi les messages de contact ordinaires.
   "simulateur_roi",
   "support_client",
+  "rappel",
 ] as const;
 const AUTRE_UNIFIED_TYPES = [
   "partenariat",

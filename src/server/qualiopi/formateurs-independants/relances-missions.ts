@@ -245,6 +245,7 @@ async function lireLignesContrat(maintenant: Date): Promise<LigneContrat[]> {
     where: {
       type: "contrat_sous_traitance",
       annuleeAt: null,
+      remplaceeParNumero: null,
       sousTraitantId: null,
       trainerId: { not: null },
       statutSignature: { in: ["en_attente", "partielle"] },

@@ -30,8 +30,8 @@ export const SAINT_RAPHAEL_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "À Saint-Raphaël, l'audit IA examine les flux d'un hôtel-restaurant du front de mer, d'un loueur nautique ou d'un prestataire touristique, repère les tâches saisonnières lourdes, puis priorise 3 à 5 automatisations à fort ROI.",
-      en: "À Saint-Raphaël, l'audit IA examine les flux d'un hôtel-restaurant du front de mer, d'un loueur nautique ou d'un prestataire touristique, repère les tâches saisonnières lourdes, puis priorise 3 à 5 automatisations à fort ROI.",
+      fr: "À Saint-Raphaël, l'audit IA examine les flux d'un hôtel-restaurant du front de mer, d'un loueur nautique ou d'un prestataire touristique, repère les tâches saisonnières lourdes, regarde la haute comme la basse saison, puis donne priorité aux automatisations à fort ROI les plus avantageuses pour vous.",
+      en: "À Saint-Raphaël, l'audit IA examine les flux d'un hôtel-restaurant du front de mer, d'un loueur nautique ou d'un prestataire touristique, repère les tâches saisonnières lourdes, regarde la haute comme la basse saison, puis donne priorité aux automatisations à fort ROI les plus avantageuses pour vous.",
     },
     interventions: {
       fr: "Nos interventions à Saint-Raphaël automatisent réservations, devis, relances et facturation chez les hôtels, restaurants, commerces et acteurs du nautisme, directement sur leurs outils déjà en place.",

@@ -56,6 +56,8 @@ vi.mock("@/lib/prisma", () => ({
     trainer: { findUnique: vi.fn() },
     adminUser: { findUnique: vi.fn() },
     $transaction: vi.fn(),
+    // Verrous de ligne (REFONTE-429) : sans effet sur une base simulée.
+    $queryRaw: vi.fn(async () => []),
   },
 }));
 

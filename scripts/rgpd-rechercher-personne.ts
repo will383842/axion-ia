@@ -30,11 +30,18 @@
  *
  * Usage :
  *   pnpm tsx scripts/rgpd-rechercher-personne.ts jean.dupont@example.com
+ *   pnpm tsx scripts/rgpd-rechercher-personne.ts "06 39 98 12 34"   (demandes du site seulement)
  */
 
 import { PrismaClient } from "../prisma/generated/client";
 import { decryptPii } from "../src/lib/pii-crypto";
 import { hashEmailForLookup } from "../src/lib/security/email-hash";
+import { lireTelephone } from "../src/lib/telephone";
+import {
+  comparerTelephone,
+  conclusionTelephone,
+  nomPourApercu,
+} from "../src/server/rgpd/comparer-telephone";
 
 const prisma = new PrismaClient();
 
@@ -55,26 +62,57 @@ interface Trouvaille {
 
 async function main(): Promise<void> {
   const argument = process.argv[2];
-  if (!argument || !argument.includes("@")) {
-    console.error("Usage : pnpm tsx scripts/rgpd-rechercher-personne.ts <email>");
+  const numero = argument && !argument.includes("@") ? lireTelephone(argument) : null;
+  if (!argument || (numero && !numero.ok)) {
+    console.error("Usage : pnpm tsx scripts/rgpd-rechercher-personne.ts <email ou téléphone>");
     process.exit(1);
   }
   const recherche = argument.trim().toLowerCase();
   const trouvailles: Trouvaille[] = [];
+  if (numero) {
+    console.log("⚠️ Un téléphone n'est cherché que dans les demandes du site (submissions).");
+  }
 
   // ── Soumissions du formulaire de contact unifié ────────────────────────────
   const soumissions = await prisma.submission.findMany({
-    select: { id: true, contactEmail: true, contactName: true, submittedAt: true, type: true },
+    select: {
+      id: true,
+      contactEmail: true,
+      contactName: true,
+      contactPhone: true,
+      submittedAt: true,
+      type: true,
+    },
   });
+  const nonCompares: string[] = [];
   for (const s of soumissions) {
-    if (memeEmail(s.contactEmail, recherche)) {
+    const comparaison = numero?.ok ? comparerTelephone(s.contactPhone, numero.e164) : null;
+    if (comparaison === "illisible") nonCompares.push(s.id);
+    if (comparaison ? comparaison === "oui" : memeEmail(s.contactEmail, recherche)) {
       trouvailles.push({
         table: "submissions",
         id: s.id,
         cree: s.submittedAt.toISOString().slice(0, 10),
-        apercu: `${decryptPii(s.contactName) ?? "—"} · ${s.type}`,
+        apercu: `${nomPourApercu(s.contactName)} · ${s.type}`,
       });
     }
+  }
+
+  // Téléphone : seules les demandes du site sont fouillées, et rien d'autre n'est annoncé.
+  if (numero) {
+    console.log(`\nBalayé : ${soumissions.length} soumissions.\n`);
+    for (const t of trouvailles) {
+      console.log(`  ${t.table.padEnd(20)} ${t.cree}  ${t.id}  ${t.apercu}`);
+    }
+    for (const id of nonCompares) console.log(`  non comparé          submissions  ${id}`);
+    console.log(`\n${conclusionTelephone(trouvailles.length, nonCompares.length)}`);
+    console.log(
+      "⚠️ Candidatures, podcasts, stagiaires et apporteurs n'ont PAS été cherchés :\n" +
+        "   relancer avec l'adresse e-mail si elle est connue. Avant tout effacement,\n" +
+        "   vérifier les obligations légales de conservation (factures, pièces Qualiopi).",
+    );
+    await prisma.$disconnect();
+    return;
   }
 
   // ── Candidatures ──────────────────────────────────────────────────────────

@@ -122,6 +122,7 @@ const LIGNES: ReadonlyArray<Ligne> = [
   ["106", "chef-d-entreprise-apporteur-d-affaires", "profil", "aa-chef-entreprise", 4, "Chef d'entreprise : devenir apporteur d'affaires ?"],
   ["107", "commercant-apporteur-d-affaires", "profil", "aa-commercant", 4, "Commerçant : devenir apporteur d'affaires ?"],
   ["108", "travailler-sans-patron-apporteur-d-affaires", "profil", "aa-sans-patron", 4, "Travailler sans patron : devenir apporteur d'affaires ?"],
+  ["109", "artisan-apporteur-d-affaires", "profil", "aa-artisan", 4, "Artisan, métier de proximité : devenir apporteur d'affaires ?", "D"],
   ["16","recommander-la-journee-ia-entreprise-du-batiment","metier","aa-secteur-batiment",4,"Présenter La Journée IA à une entreprise du bâtiment"],
 ];
 

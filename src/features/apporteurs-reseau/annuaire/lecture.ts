@@ -17,6 +17,7 @@ import * as Sentry from "@sentry/nextjs";
 import { prisma } from "@/lib/prisma";
 
 import { annuaireActif } from "../interrupteur-annuaire";
+import { enregistrerFicheOuverte } from "../verifications-enregistrees";
 import {
   aDureeFixe,
   DUREE_REPONSE_MS,
@@ -37,6 +38,7 @@ import {
   type FicheAnnuaire,
   type PageAnnuaire,
 } from "./format";
+import { annuaireOuvertPour } from "./ouverture";
 import { compterFiches, debitDemandes, figerDisponibilites } from "./plafonds";
 
 export const MEMOIRE_MS = 10 * 60_000;
@@ -178,12 +180,13 @@ function signaler(motif: string): void {
   });
 }
 
-async function apporteurSigne(apporteurId: string): Promise<boolean> {
+/** Dossier signé, et contrat en vigueur qui ouvre l'annuaire. */
+async function apporteurAdmis(apporteurId: string): Promise<boolean> {
   const a = await prisma.apporteurReseau.findUnique({
     where: { id: apporteurId },
     select: { statut: true },
   });
-  return a?.statut === "signe";
+  return a?.statut === "signe" && (await annuaireOuvertPour(apporteurId));
 }
 
 async function disponibilites<T extends EntrepriseAnnuaire>(
@@ -231,7 +234,7 @@ export async function rechercherEntreprises(
 ): Promise<ResultatRecherche> {
   if (!annuaireActif()) return { etat: "eteint" };
   return proteger(async (): Promise<ResultatRecherche> => {
-    if (!(await apporteurSigne(apporteurId))) return { etat: "indisponible" };
+    if (!(await apporteurAdmis(apporteurId))) return { etat: "indisponible" };
     const corps = corpsRecherche(demande);
     if (!corps.ok) return { etat: corps.motif };
     const debit = await debitDemandes(apporteurId);
@@ -263,7 +266,7 @@ export async function lireFicheEntreprise(
 ): Promise<ResultatFiche> {
   if (!annuaireActif()) return { etat: "eteint" };
   return proteger(async (): Promise<ResultatFiche> => {
-    if (!(await apporteurSigne(apporteurId))) return { etat: "indisponible" };
+    if (!(await apporteurAdmis(apporteurId))) return { etat: "indisponible" };
     const demande = corpsFiche(siretSaisi);
     if (!demande) return { etat: "demande_invalide" };
     const debit = await debitDemandes(apporteurId);
@@ -276,6 +279,10 @@ export async function lireFicheEntreprise(
     const compte = await compterFiches(apporteurId, [lue.siren]);
     if (compte !== "ok") return { etat: compte };
     const [fiche] = await disponibilites(apporteurId, [lue]);
+    // Article 3.5 : la fiche OUVERTE vaut vérification, jamais la liste. Écriture en échec : elle lève,
+    // la fiche n'est pas montrée.
+    if (fiche!.siret && fiche!.disponibilite === "disponible")
+      await enregistrerFicheOuverte(apporteurId, fiche!.siret);
     return { etat: "ok", fiche: fiche! };
   });
 }

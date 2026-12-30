@@ -1,0 +1,96 @@
+# Essais sur vrai Postgres que `ci.yml` ne joue pas (argent, équipe, formateurs, SEO, authentification).
+# Chaque nuit, hors des heures chargées : les contrôles des PR ne sont pas ralentis.
+# La liste des fichiers est calculée par `scripts/ci/essais-postgres.mjs` : un essai neuf est pris seul.
+# Base et valeurs FACTICES comme Gate D. Aucun secret, aucun envoi réel.
+name: Essais PostgreSQL (nuit)
+
+on:
+  schedule:
+    - cron: "40 2 * * *"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/essais-postgres.yml"
+      - "scripts/ci/essais-postgres.mjs"
+      - "scripts/ci/sans-reseau.mjs"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: essais-postgres-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: "24"
+  PNPM_VERSION: 10.33.4
+
+jobs:
+  essais:
+    name: Essais sur vrai Postgres
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: mirror.gcr.io/pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: axion_ia_ci
+          POSTGRES_PASSWORD: ci_password_dummy
+          POSTGRES_DB: axion_ia_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U axion_ia_ci"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+      # Redis jetable, réservé aux rares essais de file BullMQ (liste `AVEC_REDIS` du script).
+      redis:
+        image: mirror.gcr.io/library/redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://axion_ia_ci:ci_password_dummy@localhost:5432/axion_ia_ci?schema=public
+      DIRECT_URL: postgresql://axion_ia_ci:ci_password_dummy@localhost:5432/axion_ia_ci?schema=public
+      PGPASSWORD: ci_password_dummy
+      REDIS_URL: redis://stub.invalid:6379
+      # Valeur FACTICE, exigée par la recette de signature (codes à usage unique).
+      AUTH_SECRET: ci-dummy-auth-secret-essais-de-nuit-32chars-min
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v5
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Generate Prisma client
+        run: pnpm prisma:generate
+      - name: Base neuve, montée comme Gate D
+        run: |
+          set -e
+          shopt -s nullglob
+          pnpm prisma migrate deploy
+          psql -h localhost -U axion_ia_ci -d axion_ia_ci -v ON_ERROR_STOP=1 -f docker/postgres/init.sql
+          fichiers=(prisma/migrations_fts/*.sql)
+          if [ ${#fichiers[@]} -eq 0 ]; then
+            echo "::error::aucun fichier dans prisma/migrations_fts/"; exit 1
+          fi
+          for sql in "${fichiers[@]}"; do
+            psql -h localhost -U axion_ia_ci -d axion_ia_ci -v ON_ERROR_STOP=1 -f "$sql"
+          done
+          # Modèle : chaque fichier d'essai repart d'une copie neuve.
+          psql -h localhost -U axion_ia_ci -d postgres -v ON_ERROR_STOP=1 \
+            -c "CREATE DATABASE axion_ia_ci_modele TEMPLATE axion_ia_ci"
+      - name: Essais non joués par ci.yml
+        env:
+          ESSAIS_BASE_MODELE: axion_ia_ci_modele
+          ESSAIS_REDIS_URL: redis://localhost:6379
+        run: node scripts/ci/essais-postgres.mjs

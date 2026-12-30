@@ -56,6 +56,8 @@ import { versionDevisEncoreSignable } from "@/server/qualiopi/devis/garde-signat
 import { codeAssezRecent, validerDeclaration } from "@/server/qualiopi/devis/signature-renforcee";
 import { peutEngager } from "@/server/auth/habilitations";
 import { resoudreAppartenance, type RoleFormateur } from "@/server/formateur/session-membership";
+import { verrouillerJeton, verrouillerPiece } from "./garde-signature-piece";
+import { devisClassiqueDansSaValidite } from "@/server/qualiopi/devis/date-validite";
 import {
   calculerSelfHashDocument,
   HASH_VERSION_DOCUMENT,
@@ -194,6 +196,10 @@ export type RefusSignatureDocument =
   | "piece_non_scellee"
   /** La pièce a été annulée au registre : elle ne fait plus foi, elle ne se signe plus. */
   | "piece_annulee"
+  /** La pièce a été remplacée par une version plus récente (`remplaceeParNumero`). */
+  | "piece_remplacee"
+  /** Devis : son statut n'admet plus la signature de cette partie. */
+  | "devis_non_signable"
   | "porteur_non_autorise"
   | "partie_non_attendue"
   | "parties_requises_absentes"
@@ -332,6 +338,9 @@ const MESSAGES: Record<RefusSignatureDocument, string> = {
     "Cette pièce n'a pas d'empreinte : rien ne permettrait de prouver plus tard quel document a été signé.",
   piece_annulee:
     "Cette pièce a été annulée : elle ne fait plus foi et ne peut plus être signée. Votre interlocuteur vous adressera la version qui la remplace.",
+  piece_remplacee: "Ce document a été remplacé par une version plus récente.",
+  devis_non_signable:
+    "Ce devis n'est plus en cours : il a été retiré, refusé ou remplacé. Contactez votre interlocuteur pour en recevoir un nouveau.",
   porteur_non_autorise: "Vous n'êtes pas autorisé à signer cette pièce à ce titre.",
   partie_non_attendue: "Cette partie n'a pas à signer cette pièce.",
   parties_requises_absentes:
@@ -372,6 +381,77 @@ class SignatureSurVersionRemplaceeError extends Error {
     super("signature sur une version de devis remplacée");
     this.name = "SignatureSurVersionRemplaceeError";
   }
+}
+
+/** Refus prononcé par la relecture SOUS VERROU, dans la transaction ; jamais réessayé. */
+class SignatureRefuseeSousVerrouError extends Error {
+  constructor(readonly raison: RefusSignatureDocument) {
+    super(`signature refusée sous verrou : ${raison}`);
+    this.name = "SignatureRefuseeSousVerrouError";
+  }
+}
+
+/**
+ * Relecture, APRÈS la garde de version du devis (verrou 1) : pièce (verrou 2), jeton (verrou 3),
+ * statut du devis. Les contrôles d'avant la transaction datent d'avant l'envoi de l'image.
+ */
+async function relireSousVerrou(
+  tx: Prisma.TransactionClient,
+  args: {
+    documentGenereId: string;
+    type: string;
+    porteur: PorteurSignatureDocument;
+    maintenant: Date;
+  },
+): Promise<void> {
+  const { documentGenereId, porteur, maintenant } = args;
+  await verrouillerPiece(tx, documentGenereId);
+  const piece = await tx.documentGenere.findUnique({
+    where: { id: documentGenereId },
+    select: { annuleeAt: true, remplaceeParNumero: true },
+  });
+  if (piece === null) throw new SignatureRefuseeSousVerrouError("piece_introuvable");
+  if (piece.annuleeAt != null) throw new SignatureRefuseeSousVerrouError("piece_annulee");
+  if (piece.remplaceeParNumero != null) {
+    throw new SignatureRefuseeSousVerrouError("piece_remplacee");
+  }
+
+  if (porteur.type === "signataire_jeton") {
+    await verrouillerJeton(tx, porteur.tokenId);
+    const jeton = await tx.documentSignatureToken.findUnique({
+      where: { id: porteur.tokenId },
+      select: { revokedAt: true, expiresAt: true },
+    });
+    // Comparé à l'instant FIGÉ en entrée : parti à temps, il n'est pas refusé.
+    if (
+      jeton === null ||
+      jeton.revokedAt !== null ||
+      jeton.expiresAt.getTime() <= maintenant.getTime()
+    ) {
+      throw new SignatureRefuseeSousVerrouError("jeton_inactif");
+    }
+  }
+
+  if (args.type !== "devis") return;
+  const devis = await tx.devis.findFirst({
+    where: { documentGenereId },
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    select: { statut: true },
+  });
+  if (devis === null || devis.statut === "envoye") return;
+  // Les statuts admis par les actions, par partie : un devis `expire` reste contresignable par
+  // Axion-IA si le client l'a signé, et versable au dossier par le scan papier.
+  if (devis.statut === "expire") {
+    if (porteur.type === "reversement_papier") return;
+    if (porteur.partie === "axionia") {
+      const signeParClient = await tx.documentSignature.count({
+        where: { documentGenereId, partie: "client", revokedAt: null },
+      });
+      if (signeParClient > 0) return;
+    }
+    throw new SignatureRefuseeSousVerrouError("devis_expire");
+  }
+  throw new SignatureRefuseeSousVerrouError("devis_non_signable");
 }
 
 function refus(raison: RefusSignatureDocument): ResultatSignatureDocument {
@@ -424,6 +504,8 @@ async function lirePiece(documentGenereId: string, partie: PartieSignataire) {
       // faisait encore foi. Un lien légitimement émis, porté par son
       // destinataire légitime, signait donc une pièce annulée.
       annuleeAt: true,
+      // Même sort : une pièce remplacée ne fait plus foi.
+      remplaceeParNumero: true,
       // Devis à formules (lot 4) : l'offre FIGÉE et sa validité, lues avec la pièce. Vide pour
       // tout autre type de pièce.
       devisPortes: {
@@ -1069,6 +1151,18 @@ export async function signerDocument(
     return refus("choix_requis");
   }
 
+  // Devis CLASSIQUE : le client ne signe plus après le dernier jour de validité (les formules ont
+  // leur garde plus haut ; la contresignature et le scan papier ne sont pas concernés).
+  if (
+    porteur.type === "signataire_jeton" &&
+    partie === "client" &&
+    !aOffre &&
+    devisLie?.dateValidite != null &&
+    !devisClassiqueDansSaValidite(devisLie.dateValidite, maintenant)
+  ) {
+    return refus("devis_expire");
+  }
+
   // ── 2. GARDES SUR LA PIÈCE ──
   //
   // 🔴 Annulée d'abord. La doctrine est déjà écrite dans ce dépôt
@@ -1090,6 +1184,8 @@ export async function signerDocument(
   // l'antériorité qui justifierait l'exception. L'ouvrir sur une promesse
   // reviendrait à rouvrir le défaut pour le seul canal où personne ne regarde.
   if (ctx.annuleeAt !== null) return refus("piece_annulee");
+  // Remplacée par une rectification : même rang, pour toutes les parties.
+  if (ctx.remplaceeParNumero != null) return refus("piece_remplacee");
   if (estSpecimen(ctx.metadata)) return refus("piece_specimen");
   // `hashSha256` est l'empreinte du PDF. Vide, la signature ne porterait sur rien
   // de vérifiable — et `documentHashSha256` est scellé dans le tuple.
@@ -1247,6 +1343,13 @@ export async function signerDocument(
         if (ctx.type === "devis" && !(await versionDevisEncoreSignable(tx, ctx.id))) {
           throw new SignatureSurVersionRemplaceeError();
         }
+        // Verrous 2 et 3, puis relecture : aucun geste concurrent ne passe entre elle et l'écriture.
+        await relireSousVerrou(tx, {
+          documentGenereId: ctx.id,
+          type: ctx.type,
+          porteur,
+          maintenant,
+        });
         // 🔴 L'ordre de la chaîne est celui de l'INSERTION (`createdAt`), jamais
         // celui de `signeAt` : ce dernier est figé AVANT l'écriture de l'image sur
         // R2 (sharp + aller-retour réseau, 100 à 500 ms), et il peut de surcroît
@@ -1397,6 +1500,10 @@ export async function signerDocument(
           extra: { documentGenereId: input.documentGenereId, partie },
         });
         return refus("version_remplacee");
+      }
+      if (err instanceof SignatureRefuseeSousVerrouError) {
+        await nettoyerImageOrpheline(image);
+        return refus(err.raison);
       }
       const conflit = err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002";
       if (!conflit) {

@@ -22,7 +22,7 @@ import { PREFIXE_PALIER_COMPLEMENT } from "./commandes";
 import { suspenduePourRejet } from "./encaissement-rejete";
 import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
 import { paiementIntegralLe } from "./paiement-integral";
-import { challengeIdDuPalier, estPrimeChallenge } from "./prime-challenge";
+import { aDesVersements, challengeIdDuPalier, estPrimeChallenge } from "./prime-challenge";
 import { signalerErreurReseau } from "./signaler";
 import { prisma } from "@/lib/prisma";
 
@@ -182,12 +182,14 @@ async function primeAReprendre(
 ): Promise<boolean> {
   const primes = await prisma.challengePrime.findMany({
     where: { challengeId, apporteurId, statut: "a_reprendre" },
-    select: { id: true, commissionId: true },
+    select: { id: true, commissionId: true, palierRang: true },
   });
   if (primes.some((p) => p.commissionId === commissionId)) return true;
-  if (primes.length === 0 || !challengesPaliersActifs()) return false;
+  // Niveaux éteints après usage : une prime née avec des niveaux garde ses compléments.
+  const avecVersements = primes.filter(aDesVersements);
+  if (avecVersements.length === 0) return false;
   const versements = await prisma.challengePrimeVersement.findMany({
-    where: { primeId: { in: primes.map((p) => p.id) } },
+    where: { primeId: { in: avecVersements.map((p) => p.id) } },
     select: { commissionId: true },
   });
   return versements.some((v) => v.commissionId === commissionId);

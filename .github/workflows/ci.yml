@@ -650,8 +650,11 @@ jobs:
         # 2026-12-08 — même panne à 8 Go (« heap out of memory » au bout de ~3 min,
         # sur la plupart des PR de toutes les sessions, relances comprises) : le dépôt a
         # de nouveau atteint la limite. 12 Go, toujours sous les 16 Go du runner.
+        # 2026-12-30 — même panne à 12 Go (run 52753512857, deux fois sur le même commit :
+        # 12 263 Mo, code 134, aucune erreur de type). 14 Go est le DERNIER cran possible sur ce
+        # runner : la suite est de réduire ce que `tsc` garde en mémoire, pas de relever encore.
         env:
-          NODE_OPTIONS: --max-old-space-size=12288
+          NODE_OPTIONS: --max-old-space-size=14336
       - name: ESLint
         run: pnpm lint --cache --cache-strategy content --cache-location node_modules/.cache/eslint/
       - name: Prettier
@@ -3293,6 +3296,26 @@ jobs:
       # (PR #5492) : le verrou n’existe que sur un vrai Postgres.
       - name: Campagnes — verrou de lancement (Postgres réel)
         run: pnpm test:integration tests/integration/campagnes
+
+      # Argent des apporteurs : primes, versement du mois, avoir et solde, sur le vrai Postgres. Les autres
+      # essais tournent chaque nuit (`essais-postgres.yml`). Ces essais laissent des clients et des primes
+      # (la base interdit de les supprimer) : ils ont LEUR copie, la fixture volumétrique refuse sinon.
+      - name: Argent des apporteurs (Postgres réel)
+        env:
+          PGPASSWORD: ci_password_dummy
+          REDIS_URL: redis://stub.invalid:6379
+        run: |
+          set -e
+          psql -h localhost -U axion_ia_ci -d postgres -v ON_ERROR_STOP=1 \
+            -c "CREATE DATABASE axion_argent_test TEMPLATE axion_ia_ci"
+          export DATABASE_URL="postgresql://axion_ia_ci:ci_password_dummy@localhost:5432/axion_argent_test?schema=public"
+          export DIRECT_URL="$DATABASE_URL"
+          pnpm test:integration \
+            tests/integration/apporteurs/versement-du-mois-postgres.spec.ts \
+            tests/integration/apporteurs/solde-avoir-postgres.spec.ts \
+            tests/integration/apporteurs/avoir-partiel-avant-virement-postgres.spec.ts \
+            tests/integration/apporteurs/prime-complement-postgres.spec.ts \
+            tests/integration/apporteurs/prime-controles-validation-postgres.spec.ts
 
       # ── T0 — volumétrie (plan de tenue à la charge, § T0) ─────────────────
       #

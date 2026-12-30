@@ -453,6 +453,59 @@ printf '%s %s' "\${code:-000}" "$relais"
     }
   });
 
+  // Adresse que Coolify crée seul pour un conteneur : identifiant, adresse du serveur, sslip.io.
+  describe("adresses automatiques muettes", () => {
+    const AUTO = "abcdefgh1234567890ijklmn.203.0.113.7.sslip.io";
+    const publier = (...noms: string[]) =>
+      writeFileSync(
+        join(bac, "hotes"),
+        ["axion-ia.com", "coolify.axion-ia.com", "www.axion-ia.com", ...noms, ""].join("\n"),
+      );
+
+    it.each<[string, Record<string, string>]>([
+      ["aucune réponse", {}],
+      ["réponse en direct seulement", { [`direct|https://${AUTO}/`]: "503" }],
+    ])("🔴 écartée (%s) : la pose n'est pas bloquée, seul son nombre est dit", (_n, codes) => {
+      publier(AUTO);
+      monde("monde", { ...NORMAL, ...codes });
+      const r = controle("avant");
+      expect(r.code).toBe(0);
+      expect(r.sortie).toContain("1 adresse(s) automatique(s) sans réponse, écartée(s).");
+      expect(r.sortie).toContain("2 autre(s) domaine(s)");
+      expect(r.sortie).not.toMatch(/sslip|abcdefgh|203\.0/);
+      monde("monde", { ...POSE, ...codes });
+      expect(controle("apres")).toMatchObject({ code: 0 });
+      monde("monde", { ...NORMAL, ...codes });
+      expect(controle("retour")).toMatchObject({ code: 0 });
+    });
+
+    it.each([
+      "muet.example.test",
+      "monsite.203.0.113.7.sslip.io",
+      "abcdefgh1234567890ijklmn.sslip.io",
+      "abcdefgh1234567890ijklmn.203.0.113.7.sslip.io.example.test",
+    ])("🔴 « %s » muet bloque toujours, même à côté d'une adresse écartée", (nom) => {
+      publier(AUTO, nom);
+      monde("monde", NORMAL);
+      const r = controle("avant");
+      expect(r.code).not.toBe(0);
+      expect(r.sortie).toContain("1 contrôle(s) sans réponse");
+      expect(r.sortie).not.toContain(nom);
+    });
+
+    it("🔴 une adresse automatique qui répond reste comparée", () => {
+      publier(AUTO);
+      const repond = { [`cf|https://${AUTO}/`]: "200", [`direct|https://${AUTO}/`]: "200" };
+      monde("monde", { ...NORMAL, ...repond });
+      const r = controle("avant");
+      expect(r.code).toBe(0);
+      expect(r.sortie).toContain("3 autre(s) domaine(s)");
+      expect(r.sortie).not.toContain("écartée");
+      monde("monde", { ...POSE, ...repond, [`direct|https://${AUTO}/`]: "404" });
+      expect(controle("apres").code).not.toBe(0);
+    });
+  });
+
   describe("IPv6", () => {
     const V6 = "v6|https://coolify.axion-ia.com/login";
     const bilan = (sortie: string) => sortie.split("\n").filter((l) => l.startsWith("IPv6"));
@@ -591,15 +644,19 @@ describe("accès SSH", () => {
   }
   const EMPREINTE = `SHA256:${"B".repeat(43)}`;
 
-  it("sans empreinte attendue : comme les autres workflows", () => {
-    const r = preparer();
-    expect(r.code).toBe(0);
-    expect(r.connus.trim().split("\n")).toHaveLength(2);
-    expect(r.sortie).not.toContain(CLE);
+  it.each<[string, Record<string, string>]>([
+    ["non posée", {}],
+    ["vide", { EMPREINTE_HOTE: "" }],
+  ])("🔴 empreinte attendue %s : refus", (_n, env) => {
+    const r = preparer(env);
+    expect(r.code).not.toBe(0);
+    expect(r.sortie).toContain("variable EMPREINTE_HOTE_SSH absente");
+    expect(r.connus).toBe("");
   });
   it("empreinte attendue : seule la clé qui correspond est retenue", () => {
     const r = preparer({ EMPREINTE_HOTE: EMPREINTE });
     expect([r.code, r.connus]).toEqual([0, "|1|x ssh-ed25519 BBBB\n"]);
+    expect(r.sortie).not.toContain(CLE);
   });
   it.each([`SHA256:${"C".repeat(43)}`, "BBBB"])("🔴 empreinte « %s » : refus", (EMPREINTE_HOTE) => {
     const r = preparer({ EMPREINTE_HOTE });

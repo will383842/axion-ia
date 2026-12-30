@@ -47,6 +47,8 @@ export const UNIFIED_TYPE_LABELS: Record<string, string> = {
   // étaient donc indiscernables d'un message de contact ordinaire, alors
   // qu'ils arrivent avec un gain estimé et un diagnostic complet.
   simulateur_roi: "Simulateur de gains",
+  // « On vous rappelle » (page de rendez-vous) : un numéro à appeler, pas d'adresse.
+  rappel: "À rappeler",
 };
 
 /**

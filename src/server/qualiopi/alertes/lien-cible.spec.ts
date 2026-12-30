@@ -18,7 +18,7 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { CIBLES_ATTEIGNABLES, lienCible, segmentCible } from "./lien-cible";
+import { CIBLES_ATTEIGNABLES, lienCible, lienPagePublique, segmentCible } from "./lien-cible";
 
 const BASE = "/fr/console-secrete";
 
@@ -104,5 +104,21 @@ describe("lienCible — ce qu'il compose, et ce qu'il refuse", () => {
   it("rend null quand le type est absent", () => {
     expect(lienCible(null, "abc123def", BASE)).toBeNull();
     expect(lienCible(undefined, "abc123def", BASE)).toBeNull();
+  });
+});
+
+describe("demande d'effacement : le lien « Retirer la page publique »", () => {
+  const id = "11111111-1111-4111-8111-111111111111";
+  it("mène à la fiche que désignent les métadonnées", () => {
+    expect(lienPagePublique({ pagePublique: { type: "TeamMember", id } }, BASE)).toBe(
+      `${BASE}/collaborateurs/${id}`,
+    );
+    expect(lienPagePublique({ pagePublique: { type: "ApporteurReseau", id } }, BASE)).toBe(
+      `${BASE}/apporteurs/${id}`,
+    );
+  });
+  it("sans page, ou métadonnées illisibles : aucun lien", () => {
+    for (const m of [null, {}, { pagePublique: true }, { pagePublique: { type: "Autre", id } }])
+      expect(lienPagePublique(m, BASE)).toBeNull();
   });
 });

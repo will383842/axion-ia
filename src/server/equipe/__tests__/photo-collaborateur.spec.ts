@@ -15,6 +15,8 @@ const m = vi.hoisted(() => ({
   ev: { create: vi.fn() },
   dossier: { findUnique: vi.fn() },
 }));
+const controle = vi.hoisted(() => ({ recu: vi.fn(async () => undefined) }));
+vi.mock("@/server/careers/cv-storage", () => ({ controlerFichierRecu: controle.recu }));
 vi.mock("next/cache", () => ({ revalidatePath: m.revalidatePath }));
 vi.mock("@/lib/prisma", () => {
   const prisma = {
@@ -427,5 +429,23 @@ describe("reencoderSansMetadonnees (B2 : le brouillon ne garde jamais l'original
 
   it("octets illisibles : null, jamais d'exception", async () => {
     expect(await reencoderSansMetadonnees(Buffer.from("pas une image"), "jpeg")).toBeNull();
+  });
+});
+
+describe("antivirus au dépôt d'une photo", () => {
+  it("la photo enregistrée part au contrôle, octets reçus tels quels", async () => {
+    m.tm.findUnique.mockResolvedValue(membre());
+    const octets = await image(800, 800);
+    controle.recu.mockClear();
+    const r = await deposerPhotoCollaborateur({ memberId: ID, octets, acteur: "a" });
+    expect(r.ok).toBe(true);
+    expect(controle.recu.mock.calls).toEqual([[octets, "photo d'équipe"]]);
+  });
+
+  it("dépôt refusé : rien à contrôler", async () => {
+    m.tm.findUnique.mockResolvedValue(null);
+    controle.recu.mockClear();
+    await deposerPhotoCollaborateur({ memberId: ID, octets: await image(800, 800), acteur: "a" });
+    expect(controle.recu).not.toHaveBeenCalled();
   });
 });

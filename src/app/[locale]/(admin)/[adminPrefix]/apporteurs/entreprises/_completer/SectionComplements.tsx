@@ -6,7 +6,7 @@ import {
 } from "@/features/apporteurs-reseau/completer/complements";
 import { LIBELLE_TYPE_COMPLEMENT } from "@/features/apporteurs-reseau/completer/regles";
 import { heureConsole } from "@/features/apporteurs-reseau/statut-rendez-vous";
-import { isCrmSyncReseauComplementsEnabled } from "@/server/crm-sync/config";
+import { envoiCompleterActif } from "@/features/apporteurs-reseau/interrupteur-completer";
 
 import { DecisionComplement } from "./DecisionComplement";
 
@@ -35,8 +35,8 @@ export function SectionComplements({
         <p className={discret}>
           Vérifiez qu&apos;il s&apos;agit de l&apos;entreprise et qu&apos;aucun nom de personne
           n&apos;apparaît (pour un téléphone : le standard, pas une ligne personnelle).{" "}
-          {isCrmSyncReseauComplementsEnabled()
-            ? "Un complément validé est ensuite envoyé au CRM."
+          {envoiCompleterActif()
+            ? "Un complément validé part ensuite au CRM, si la synchronisation du réseau est allumée."
             : "La validation n'envoie encore rien au CRM."}
         </p>
         {complements.length + illisibles.length >= LIMITE_COMPLEMENTS ? (

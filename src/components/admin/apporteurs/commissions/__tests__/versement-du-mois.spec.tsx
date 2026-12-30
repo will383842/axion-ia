@@ -136,3 +136,37 @@ describe("E-M5 : la réussite d'un virement du mois reste à l'écran", () => {
     expect(screen.getByRole("status").textContent).toContain("Virement confirmé (essai).");
   });
 });
+
+describe("petits manques du versement du mois", () => {
+  const recue = {
+    ...piece("AXI-FRA-2027-0001", 700, "2027-02-10"),
+    recue: true,
+    echeanceDepassee: true,
+  };
+  const avec = (x: unknown) =>
+    ({
+      ...LU,
+      personnes: [{ ...LU.personnes[0]!, groupees: [], autres: [x] }],
+    }) as unknown as typeof LU;
+
+  it("M6 : la facture reçue dit sa date et qu'elle est dépassée", () => {
+    const { container } = monter(avec(recue));
+    expect(container.textContent).toContain("due le 10 février 2027 (dépassée)");
+  });
+
+  it("M7 : l'encaissement manquant mène à la facture client", () => {
+    const x = { ...piece("AXI-APP-2027-0009", 700, "2027-02-10"), facturesNonCouvertes: ["F-9"] };
+    const { container } = render(
+      <VersementDuMois
+        lu={avec(x)}
+        examens={0}
+        adminPrefix="x"
+        peutPayer
+        v10={false}
+        controleFin4={false}
+        fichesFactures={new Map([["F-9", "fiche-9"]])}
+      />,
+    );
+    expect(container.querySelector('a[href="/fr/x/qualiopi/facturation/fiche-9"]')).not.toBeNull();
+  });
+});
