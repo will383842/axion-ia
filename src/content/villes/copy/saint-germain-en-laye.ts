@@ -109,7 +109,7 @@ export const SAINT_GERMAIN_EN_LAYE_COPY: VilleCopy = {
         faq: [
           {
             q: "Pouvez-vous travailler avec les contraintes deep-tech d'un acteur comme EXAIL à Saint-Germain-en-Laye ?",
-            a: "Oui. Pour un environnement deep-tech (navigation inertielle, photonique, drones marins/sous-marins/aériens comme chez EXAIL), nous concevons des portails partenaires, des interfaces de visualisation de données techniques et des moteurs de recherche documentaire en code custom, avec hébergement Union européenne conforme RGPD et validation humaine sur les cas sensibles. Les modèles et le code restent chez vous, sans dépendance éditeur.",
+            a: "Oui. Pour un environnement deep-tech (navigation inertielle, photonique, drones marins/sous-marins/aériens comme chez EXAIL), nous concevons des portails partenaires, des interfaces de visualisation de données techniques et des moteurs de recherche documentaire en code custom, avec hébergement Union européenne conforme RGPD et validation humaine sur les cas sensibles. Les modèles et le code restent dans votre entreprise, sans dépendance éditeur.",
           },
           {
             q: "Proposez-vous des plateformes pour le quartier campus (CY Tech, Sciences Po Saint-Germain, Lycée international) ?",
@@ -129,7 +129,7 @@ export const SAINT_GERMAIN_EN_LAYE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Hébergement Union européenne conforme RGPD par défaut, DPO sur demande. Code custom, sans lock-in éditeur : le code, les prompts et les intégrations restent intégralement chez vous, repris en interne ou par tout intégrateur francilien. Devis remis à partir de 24-48 h selon la complexité, kick-off sur site à Saint-Germain-en-Laye. Web Vitals, accessibilité et conformité vérifiés avant mise en ligne — vos équipes restent autonomes après la livraison.",
+          "Hébergement Union européenne conforme RGPD par défaut, DPO sur demande. Code custom, sans lock-in éditeur : le code, les prompts et les intégrations restent intégralement dans votre entreprise, repris en interne ou par tout intégrateur francilien. Devis remis à partir de 24-48 h selon la complexité, kick-off sur site à Saint-Germain-en-Laye. Web Vitals, accessibilité et conformité vérifiés avant mise en ligne — vos équipes restent autonomes après la livraison.",
       },
       en: {
         hero: "In Saint-Germain-en-Laye, Axion-IA.com builds AI-augmented websites and SaaS platforms for an unusual local economy: a global deep-tech headquarters, EXAIL (34 Rue de la Croix de Fer — inertial navigation, photonics, marine, submarine and aerial drones, born from the ECA Group + iXblue merger), a campus district of more than 1,000 students a day bringing together CY Tech (Data & Digital Humanities engineers), Sciences Po Saint-Germain and the International School, the Coteaux du Bel Air business park (172 establishments, ~1,900 jobs) and a heritage tourism hub around the Royal Château and the National Archaeology Museum. RAG chatbot, semantic search, business portals, multi-CMS e-commerce, conversational agents: custom code, careful UX/UI and mobile, EU GDPR-compliant hosting, zero vendor lock-in.",

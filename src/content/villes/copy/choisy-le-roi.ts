@@ -81,7 +81,7 @@ export const CHOISY_LE_ROI_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible), conformes RGPD. Aucun abonnement imposé : c'est à vous, transférable à tout prestataire ou repris en interne.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible), conformes RGPD. Aucun abonnement imposé : c'est à vous, transférable à tout prestataire ou repris en interne.",
           },
         ],
         pricing: [

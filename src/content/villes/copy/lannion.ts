@@ -82,7 +82,7 @@ export const LANNION_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, le tout réintégrable par n'importe quel prestataire du Trégor ou de Lannion-Trégor Communauté.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, le tout réintégrable par n'importe quel prestataire du Trégor ou de Lannion-Trégor Communauté.",
           },
         ],
         pricing: [
@@ -168,7 +168,7 @@ export const LANNION_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, le tout réintégrable par n'importe quel prestataire du Trégor ou de Lannion-Trégor Communauté.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, le tout réintégrable par n'importe quel prestataire du Trégor ou de Lannion-Trégor Communauté.",
           },
         ],
         pricing: [

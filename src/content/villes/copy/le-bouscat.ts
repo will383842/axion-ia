@@ -81,7 +81,7 @@ export const LE_BOUSCAT_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis Le Bouscat, sans verrou technique ni abonnement imposé, transférable à tout prestataire de Bordeaux Métropole ou repris en interne sans rupture.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis Le Bouscat, sans verrou technique ni abonnement imposé, transférable à tout prestataire de Bordeaux Métropole ou repris en interne sans rupture.",
           },
         ],
         pricing: [
@@ -167,7 +167,7 @@ export const LE_BOUSCAT_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis Le Bouscat, sans verrou technique ni abonnement imposé, transférable à tout prestataire de Bordeaux Métropole ou repris en interne sans rupture.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis Le Bouscat, sans verrou technique ni abonnement imposé, transférable à tout prestataire de Bordeaux Métropole ou repris en interne sans rupture.",
           },
         ],
         pricing: [

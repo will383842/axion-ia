@@ -56,7 +56,7 @@ export const CHALON_SUR_SAONE_COPY: VilleCopy = {
           "Tissu chalonnais à dominante industrielle : sous-traitants et fournisseurs de Framatome (cuves, générateurs de vapeur, projets EPR / Hinkley Point C / Sizewell C), de Saint-Gobain SEVA (superalliages) et des usines de SaôneOr — des portails fournisseurs et catalogues techniques où l'IA fait gagner un temps réel.",
           "Vague d'implantations récentes sur SaôneOr (label France 2030 « clé en main ») : Vicky Foods, Atlantic (pompes à chaleur, Virey-le-Grand), SGT — ces sites neufs ont besoin de sites vitrine, portails RH/recrutement et applications métier dès l'ouverture.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, maquettes Figma, prototype — pas seulement la brique IA ; e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop) et mobile inclus.",
-          "Exigence documentaire et traçabilité héritées de l'environnement nucléaire et agroalimentaire du bassin : chaîne IA hébergeable en UE, conforme RGPD, données et modèles livrés chez vous — sans dépendance à une plateforme tierce.",
+          "Exigence documentaire et traçabilité héritées de l'environnement nucléaire et agroalimentaire du bassin : chaîne IA hébergeable en UE, conforme RGPD, données et modèles livrés dans votre entreprise — sans dépendance à une plateforme tierce.",
         ],
         methodology: [
           {
@@ -82,7 +82,7 @@ export const CHALON_SUR_SAONE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : tout est à vous, transférable à un prestataire du Grand Chalon ou repris en interne.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Aucun abonnement imposé : tout est à vous, transférable à un prestataire du Grand Chalon ou repris en interne.",
           },
         ],
         pricing: [

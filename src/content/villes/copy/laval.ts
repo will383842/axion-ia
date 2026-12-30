@@ -83,7 +83,7 @@ export const LAVAL_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : transférable à tout prestataire de Laval ou de la Mayenne, ou repris en interne.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Aucun abonnement imposé : transférable à tout prestataire de Laval ou de la Mayenne, ou repris en interne.",
           },
         ],
         pricing: [

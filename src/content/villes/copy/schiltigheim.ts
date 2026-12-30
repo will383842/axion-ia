@@ -83,7 +83,7 @@ export const SCHILTIGHEIM_COPY: VilleCopy = {
           {
             step: "Transfert",
             detail:
-              "Documentation runbook remise, code et accès intégralement chez vous, transférables à tout intégrateur de l'Eurométropole ou repris en interne.",
+              "Documentation runbook remise, code et accès intégralement dans votre entreprise, transférables à tout intégrateur de l'Eurométropole ou repris en interne.",
           },
         ],
         pricing: [

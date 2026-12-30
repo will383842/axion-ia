@@ -158,7 +158,7 @@ export const LILLE_COPY: VilleCopy = {
           },
           {
             q: "Mes données restent-elles confidentielles pendant l'audit ?",
-            a: "Oui. Confidentialité stricte dès le démarrage, données traitées exclusivement sur vos infrastructures, pas d'extraction vers nos serveurs. Conformité RGPD, modèles testés en local ou sur infra dédiée chez vous si la souveraineté est requise.",
+            a: "Oui. Confidentialité stricte dès le démarrage, données traitées exclusivement sur vos infrastructures, pas d'extraction vers nos serveurs. Conformité RGPD, modèles testés en local ou sur infra dédiée dans vos locaux si la souveraineté est requise.",
           },
           {
             q: "Comment se déroule la restitution finale à Lille ?",
@@ -535,7 +535,7 @@ export const LILLE_COPY: VilleCopy = {
           },
           {
             q: "Mes données restent-elles chez moi ou partent-elles chez Axion-IA.com ?",
-            a: "Toujours chez vous. Modèles IA déployés sur votre infra (cloud privé, on-premise, serveur OVHcloud dédié) ou sur infra dédiée si vous préférez (souveraineté UE). Confidentialité assurée dès le cadrage, RGPD strict, DPO sur demande.",
+            a: "Toujours : elles restent sous votre contrôle. Modèles IA déployés sur votre infra (cloud privé, on-premise, serveur OVHcloud dédié) ou sur infra dédiée si vous préférez (souveraineté UE). Confidentialité assurée dès le cadrage, RGPD strict, DPO sur demande.",
           },
           {
             q: "Que se passe-t-il si l'IA produit des erreurs ou hallucine ?",
@@ -845,7 +845,7 @@ export const LILLE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : c'est à vous.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Aucun abonnement imposé : c'est à vous.",
           },
         ],
         pricing: [

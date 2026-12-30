@@ -82,7 +82,7 @@ export const FORBACH_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible) à Forbach. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire numérique du Grand Est ou repris en interne.",
+              "Code source, bases et modèles livrés dans votre entreprise (hébergement UE possible) à Forbach. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire numérique du Grand Est ou repris en interne.",
           },
         ],
         pricing: [
@@ -168,7 +168,7 @@ export const FORBACH_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible) à Forbach. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire numérique du Grand Est ou repris en interne.",
+              "Code source, bases et modèles livrés dans votre entreprise (hébergement UE possible) à Forbach. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire numérique du Grand Est ou repris en interne.",
           },
         ],
         pricing: [

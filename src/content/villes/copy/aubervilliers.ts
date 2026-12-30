@@ -81,7 +81,7 @@ export const AUBERVILLIERS_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases catalogue et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : la plateforme est à vous, reprenable par tout prestataire ou en interne.",
+              "Code, bases catalogue et modèles livrés dans votre entreprise (hébergement UE possible). Aucun abonnement imposé : la plateforme est à vous, reprenable par tout prestataire ou en interne.",
           },
         ],
         pricing: [

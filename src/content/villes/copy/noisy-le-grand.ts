@@ -84,7 +84,7 @@ export const NOISY_LE_GRAND_COPY: VilleCopy = {
           {
             step: "Autonomie",
             detail:
-              "Documentation runbook remise. Code, données et accès restent chez vous, repris par vos équipes ou tout prestataire de Marne-la-Vallée — aucun verrou Axion-IA.com.",
+              "Documentation runbook remise. Code, données et accès restent dans votre entreprise, repris par vos équipes ou tout prestataire de Marne-la-Vallée — aucun verrou Axion-IA.com.",
           },
         ],
         pricing: [
@@ -136,7 +136,7 @@ export const NOISY_LE_GRAND_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis à partir de 24-48 h selon la complexité, grille tarifaire publique. Hébergement en Union européenne par défaut et conformité RGPD intégrée dès la conception, ce qui compte pour les back-offices financiers et d'assurance du Mont d'Est. Le code, les données et les accès restent intégralement chez vous : votre site ou votre SaaS est repris par vos équipes ou par tout prestataire de Marne-la-Vallée, sans verrou Axion-IA.com.",
+          "Devis à partir de 24-48 h selon la complexité, grille tarifaire publique. Hébergement en Union européenne par défaut et conformité RGPD intégrée dès la conception, ce qui compte pour les back-offices financiers et d'assurance du Mont d'Est. Le code, les données et les accès restent intégralement dans votre entreprise : votre site ou votre SaaS est repris par vos équipes ou par tout prestataire de Marne-la-Vallée, sans verrou Axion-IA.com.",
       },
       en: {
         hero: "Noisy-le-Grand AI-augmented websites and SaaS platforms: Axion-IA.com builds AI-native sites and business applications for the tertiary fabric of the Mont d'Est district and Marne-la-Vallée. This business hub concentrates financial and insurance back-offices (RCI Banque / Mobilize Financial Services on avenue du Pavé Neuf, Groupama Paris Val de Loire), food-industry marketing (Lactalis Nestlé Ultra-Frais) and a public-agency regional directorate, against a fabric that is 70% sole proprietorships — 1,159 individual-business registrations out of 1,655 establishments opened in 2024. For these organisations we build bespoke platforms: RAG conversational agents, B2B client-follow-up automation, online booking and self-service portals, with European Union hosting and GDPR compliance. UX/UI, mobile, multi-CMS e-commerce and AI in a single engagement.",

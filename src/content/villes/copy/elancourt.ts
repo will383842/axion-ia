@@ -57,7 +57,7 @@ export const ELANCOURT_COPY: VilleCopy = {
           "Pôle aérospatial et défense de la Clef de Saint-Pierre (Thales DMS France et son siège avenue Gay-Lussac, Airbus Defence and Space, CRMA, Matra) : pour ces donneurs d'ordres et leurs sous-traitants, on construit des portails fournisseurs, des plateformes SaaS métier et des moteurs de recherche sémantique dans la documentation technique, avec NDA, hébergement souverain et code source auditable quand le secret défense l'exige.",
           "Centaine d'entreprises et 8 400 salariés concentrés sur les 160 hectares du parc, doublés d'un écosystème dense de sous-traitants industriels et de PME des Yvelines : plutôt qu'une refonte coûteuse, on greffe l'IA sur l'existant (widget, API, plugin ERP/MES) ou on livre une vitrine e-commerce B2B sur mesure, en WordPress, Shopify, WooCommerce, PrestaShop ou Magento selon votre stack.",
           "Bassin de vie de Saint-Quentin-en-Yvelines, intégré depuis 2005 au pôle Paris-Saclay et connecté aux gares de La Verrière et Trappes : commerces, artisans, restaurants et services de la ZAC gagnent un site mobile-first rapide et un chatbot multilingue calibré pour une clientèle de salariés et de familles des 26 365 habitants.",
-          "Exigence de confidentialité héritée du secret défense et de la filière fabrication électronique : toute la chaîne IA est hébergeable en Europe, conforme RGPD et AI Act, avec design system, code source et données livrés chez vous — aucune fuite, aucun verrou prestataire, transfert possible à tout moment.",
+          "Exigence de confidentialité héritée du secret défense et de la filière fabrication électronique : toute la chaîne IA est hébergeable en Europe, conforme RGPD et AI Act, avec design system, code source et données livrés dans votre entreprise — aucune fuite, aucun verrou prestataire, transfert possible à tout moment.",
         ],
         methodology: [
           {
@@ -83,7 +83,7 @@ export const ELANCOURT_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases, design system et modèles livrés chez vous, hébergement UE possible. On forme vos équipes pour qu'elles pilotent l'outil en autonomie depuis Élancourt, sans verrou, sans abonnement imposé ni dépendance à un prestataire unique.",
+              "Code, bases, design system et modèles livrés dans votre entreprise, hébergement UE possible. On forme vos équipes pour qu'elles pilotent l'outil en autonomie depuis Élancourt, sans verrou, sans abonnement imposé ni dépendance à un prestataire unique.",
           },
         ],
         pricing: [
@@ -143,7 +143,7 @@ export const ELANCOURT_COPY: VilleCopy = {
           "Pôle aérospatial et défense de la Clef de Saint-Pierre (Thales DMS France et son siège avenue Gay-Lussac, Airbus Defence and Space, CRMA, Matra) : pour ces donneurs d'ordres et leurs sous-traitants, on construit des portails fournisseurs, des plateformes SaaS métier et des moteurs de recherche sémantique dans la documentation technique, avec NDA, hébergement souverain et code source auditable quand le secret défense l'exige.",
           "Centaine d'entreprises et 8 400 salariés concentrés sur les 160 hectares du parc, doublés d'un écosystème dense de sous-traitants industriels et de PME des Yvelines : plutôt qu'une refonte coûteuse, on greffe l'IA sur l'existant (widget, API, plugin ERP/MES) ou on livre une vitrine e-commerce B2B sur mesure, en WordPress, Shopify, WooCommerce, PrestaShop ou Magento selon votre stack.",
           "Bassin de vie de Saint-Quentin-en-Yvelines, intégré depuis 2005 au pôle Paris-Saclay et connecté aux gares de La Verrière et Trappes : commerces, artisans, restaurants et services de la ZAC gagnent un site mobile-first rapide et un chatbot multilingue calibré pour une clientèle de salariés et de familles des 26 365 habitants.",
-          "Exigence de confidentialité héritée du secret défense et de la filière fabrication électronique : toute la chaîne IA est hébergeable en Europe, conforme RGPD et AI Act, avec design system, code source et données livrés chez vous — aucune fuite, aucun verrou prestataire, transfert possible à tout moment.",
+          "Exigence de confidentialité héritée du secret défense et de la filière fabrication électronique : toute la chaîne IA est hébergeable en Europe, conforme RGPD et AI Act, avec design system, code source et données livrés dans votre entreprise — aucune fuite, aucun verrou prestataire, transfert possible à tout moment.",
         ],
         methodology: [
           {
@@ -169,7 +169,7 @@ export const ELANCOURT_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases, design system et modèles livrés chez vous, hébergement UE possible. On forme vos équipes pour qu'elles pilotent l'outil en autonomie depuis Élancourt, sans verrou, sans abonnement imposé ni dépendance à un prestataire unique.",
+              "Code, bases, design system et modèles livrés dans votre entreprise, hébergement UE possible. On forme vos équipes pour qu'elles pilotent l'outil en autonomie depuis Élancourt, sans verrou, sans abonnement imposé ni dépendance à un prestataire unique.",
           },
         ],
         pricing: [

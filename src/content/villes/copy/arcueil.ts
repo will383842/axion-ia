@@ -74,7 +74,7 @@ export const ARCUEIL_COPY: VilleCopy = {
           {
             step: "Développement par sprints",
             detail:
-              "Greffe IA sur l'existant ou build IA-native : portail client, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue, recherche sémantique, agents et automatisations. Démos hebdomadaires en visio, code versionné chez vous.",
+              "Greffe IA sur l'existant ou build IA-native : portail client, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue, recherche sémantique, agents et automatisations. Démos hebdomadaires en visio, code versionné dans votre entreprise.",
           },
           {
             step: "Recette + mise en ligne",
@@ -84,7 +84,7 @@ export const ARCUEIL_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous, hébergement UE possible. Vos équipes pilotent l'outil en autonomie depuis Arcueil, sans verrou ni abonnement imposé ; transfert documenté à un prestataire d'Île-de-France si besoin.",
+              "Code source, bases et modèles livrés dans votre entreprise, hébergement UE possible. Vos équipes pilotent l'outil en autonomie depuis Arcueil, sans verrou ni abonnement imposé ; transfert documenté à un prestataire d'Île-de-France si besoin.",
           },
         ],
         pricing: [
@@ -120,7 +120,7 @@ export const ARCUEIL_COPY: VilleCopy = {
           },
           {
             q: "Pouvez-vous construire un SaaS pour un éditeur logiciel des Portes d'Arcueil ?",
-            a: "Oui. C'est notre cœur de métier pour le tissu d'éditeurs et de SSII du centre d'affaires des Portes d'Arcueil et de l'axe Laplace : plateforme SaaS IA-native, portail client, espace produit, branchés sur votre CRM ou ERP, avec recherche sémantique et agents intégrés. Le code et les données sont livrés chez vous, sans verrou.",
+            a: "Oui. C'est notre cœur de métier pour le tissu d'éditeurs et de SSII du centre d'affaires des Portes d'Arcueil et de l'axe Laplace : plateforme SaaS IA-native, portail client, espace produit, branchés sur votre CRM ou ERP, avec recherche sémantique et agents intégrés. Le code et les données sont livrés dans votre entreprise, sans verrou.",
           },
           {
             q: "Travaillez-vous avec les commerces de La Vache Noire et les artisans de la zone Ricardo ?",
@@ -160,7 +160,7 @@ export const ARCUEIL_COPY: VilleCopy = {
           {
             step: "Développement par sprints",
             detail:
-              "Greffe IA sur l'existant ou build IA-native : portail client, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue, recherche sémantique, agents et automatisations. Démos hebdomadaires en visio, code versionné chez vous.",
+              "Greffe IA sur l'existant ou build IA-native : portail client, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue, recherche sémantique, agents et automatisations. Démos hebdomadaires en visio, code versionné dans votre entreprise.",
           },
           {
             step: "Recette + mise en ligne",
@@ -170,7 +170,7 @@ export const ARCUEIL_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous, hébergement UE possible. Vos équipes pilotent l'outil en autonomie depuis Arcueil, sans verrou ni abonnement imposé ; transfert documenté à un prestataire d'Île-de-France si besoin.",
+              "Code source, bases et modèles livrés dans votre entreprise, hébergement UE possible. Vos équipes pilotent l'outil en autonomie depuis Arcueil, sans verrou ni abonnement imposé ; transfert documenté à un prestataire d'Île-de-France si besoin.",
           },
         ],
         pricing: [
@@ -206,7 +206,7 @@ export const ARCUEIL_COPY: VilleCopy = {
           },
           {
             q: "Pouvez-vous construire un SaaS pour un éditeur logiciel des Portes d'Arcueil ?",
-            a: "Oui. C'est notre cœur de métier pour le tissu d'éditeurs et de SSII du centre d'affaires des Portes d'Arcueil et de l'axe Laplace : plateforme SaaS IA-native, portail client, espace produit, branchés sur votre CRM ou ERP, avec recherche sémantique et agents intégrés. Le code et les données sont livrés chez vous, sans verrou.",
+            a: "Oui. C'est notre cœur de métier pour le tissu d'éditeurs et de SSII du centre d'affaires des Portes d'Arcueil et de l'axe Laplace : plateforme SaaS IA-native, portail client, espace produit, branchés sur votre CRM ou ERP, avec recherche sémantique et agents intégrés. Le code et les données sont livrés dans votre entreprise, sans verrou.",
           },
           {
             q: "Travaillez-vous avec les commerces de La Vache Noire et les artisans de la zone Ricardo ?",

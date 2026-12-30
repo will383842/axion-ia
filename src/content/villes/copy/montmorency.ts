@@ -84,7 +84,7 @@ export const MONTMORENCY_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases de données et modèles livrés chez vous (hébergement UE possible chez un hébergeur français ou européen). Vos équipes pilotent l'outil en autonomie depuis Montmorency, avec documentation et passation, sans verrou ni abonnement imposé.",
+              "Code, bases de données et modèles livrés dans votre entreprise (hébergement UE possible chez un hébergeur français ou européen). Vos équipes pilotent l'outil en autonomie depuis Montmorency, avec documentation et passation, sans verrou ni abonnement imposé.",
           },
         ],
         pricing: [
@@ -170,7 +170,7 @@ export const MONTMORENCY_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases de données et modèles livrés chez vous (hébergement UE possible chez un hébergeur français ou européen). Vos équipes pilotent l'outil en autonomie depuis Montmorency, avec documentation et passation, sans verrou ni abonnement imposé.",
+              "Code, bases de données et modèles livrés dans votre entreprise (hébergement UE possible chez un hébergeur français ou européen). Vos équipes pilotent l'outil en autonomie depuis Montmorency, avec documentation et passation, sans verrou ni abonnement imposé.",
           },
         ],
         pricing: [

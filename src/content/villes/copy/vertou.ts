@@ -84,7 +84,7 @@ export const VERTOU_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible). Vos équipes, du caveau de la Frémoire aux ateliers des ZI Manitou, pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire.",
+              "Code source, bases de données et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes, du caveau de la Frémoire aux ateliers des ZI Manitou, pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire.",
           },
         ],
         pricing: [
@@ -170,7 +170,7 @@ export const VERTOU_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible). Vos équipes, du caveau de la Frémoire aux ateliers des ZI Manitou, pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire.",
+              "Code source, bases de données et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes, du caveau de la Frémoire aux ateliers des ZI Manitou, pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire.",
           },
         ],
         pricing: [

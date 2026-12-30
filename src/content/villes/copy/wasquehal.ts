@@ -84,7 +84,7 @@ export const WASQUEHAL_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous, hébergement UE possible. Transfert de compétences et documentation pour que vos équipes pilotent l'outil en autonomie depuis Wasquehal, sans verrou technique ni abonnement imposé, et puissent le faire évoluer en interne.",
+              "Code source, bases de données et modèles livrés dans votre entreprise, hébergement UE possible. Transfert de compétences et documentation pour que vos équipes pilotent l'outil en autonomie depuis Wasquehal, sans verrou technique ni abonnement imposé, et puissent le faire évoluer en interne.",
           },
         ],
         pricing: [
@@ -170,7 +170,7 @@ export const WASQUEHAL_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous, hébergement UE possible. Transfert de compétences et documentation pour que vos équipes pilotent l'outil en autonomie depuis Wasquehal, sans verrou technique ni abonnement imposé, et puissent le faire évoluer en interne.",
+              "Code source, bases de données et modèles livrés dans votre entreprise, hébergement UE possible. Transfert de compétences et documentation pour que vos équipes pilotent l'outil en autonomie depuis Wasquehal, sans verrou technique ni abonnement imposé, et puissent le faire évoluer en interne.",
           },
         ],
         pricing: [

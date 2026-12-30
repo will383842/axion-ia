@@ -84,7 +84,7 @@ export const SAINT_GRATIEN_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous, hébergement UE possible. Vos équipes pilotent l'outil en autonomie depuis Saint-Gratien, sans verrou ni abonnement imposé, et l'ensemble reste transférable à tout prestataire local du Val-d'Oise ou repris en interne.",
+              "Code, bases et modèles livrés dans votre entreprise, hébergement UE possible. Vos équipes pilotent l'outil en autonomie depuis Saint-Gratien, sans verrou ni abonnement imposé, et l'ensemble reste transférable à tout prestataire local du Val-d'Oise ou repris en interne.",
           },
         ],
         pricing: [
@@ -170,7 +170,7 @@ export const SAINT_GRATIEN_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous, hébergement UE possible. Vos équipes pilotent l'outil en autonomie depuis Saint-Gratien, sans verrou ni abonnement imposé, et l'ensemble reste transférable à tout prestataire local du Val-d'Oise ou repris en interne.",
+              "Code, bases et modèles livrés dans votre entreprise, hébergement UE possible. Vos équipes pilotent l'outil en autonomie depuis Saint-Gratien, sans verrou ni abonnement imposé, et l'ensemble reste transférable à tout prestataire local du Val-d'Oise ou repris en interne.",
           },
         ],
         pricing: [

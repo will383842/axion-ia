@@ -528,7 +528,7 @@ export const ANNECY_COPY: VilleCopy = {
           },
           {
             q: "Mes données industrielles restent-elles chez moi ou partent-elles chez Axion-IA.com ?",
-            a: "Toujours chez vous. Modèles IA déployés sur votre infra (cloud privé, on-premise, serveur dédié) ou sur infra dédiée en UE si vous préférez. Confidentialité assurée dès le cadrage, RGPD strict, DPO sur demande. Particulièrement adapté aux entreprises à enjeux de souveraineté franco-suisse.",
+            a: "Toujours : elles restent sous votre contrôle. Modèles IA déployés sur votre infra (cloud privé, on-premise, serveur dédié) ou sur infra dédiée en UE si vous préférez. Confidentialité assurée dès le cadrage, RGPD strict, DPO sur demande. Particulièrement adapté aux entreprises à enjeux de souveraineté franco-suisse.",
           },
           {
             q: "Quels modèles IA utilisez-vous ?",
@@ -849,7 +849,7 @@ export const ANNECY_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : c'est à vous.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Aucun abonnement imposé : c'est à vous.",
           },
         ],
         pricing: [

@@ -155,7 +155,7 @@ export const LE_HAVRE_COPY: VilleCopy = {
           },
           {
             q: "Mes données industrielles restent-elles confidentielles pendant l'audit ?",
-            a: "Oui. Confidentialité stricte assurée dès le démarrage, données traitées exclusivement sur vos infrastructures, aucune extraction vers nos serveurs. Conformité RGPD, modèles testés en local ou sur infra dédiée chez vous si souveraineté ou secret industriel requis.",
+            a: "Oui. Confidentialité stricte assurée dès le démarrage, données traitées exclusivement sur vos infrastructures, aucune extraction vers nos serveurs. Conformité RGPD, modèles testés en local ou sur infra dédiée dans vos locaux si souveraineté ou secret industriel requis.",
           },
           {
             q: "Pouvez-vous auditer des cas IA spécifiques à la logistique maritime ?",
@@ -528,7 +528,7 @@ export const LE_HAVRE_COPY: VilleCopy = {
           },
           {
             q: "Mes données industrielles restent-elles chez nous ou partent-elles chez Axion-IA.com ?",
-            a: "Toujours chez vous. Modèles IA déployés sur votre infra (cloud privé, on-premise, serveur dédié) ou sur infra dédiée UE si vous préférez. Confidentialité assurée dès le cadrage, RGPD strict, confidentialité industrielle garantie, DPO sur demande.",
+            a: "Toujours : elles restent sous votre contrôle. Modèles IA déployés sur votre infra (cloud privé, on-premise, serveur dédié) ou sur infra dédiée UE si vous préférez. Confidentialité assurée dès le cadrage, RGPD strict, confidentialité industrielle garantie, DPO sur demande.",
           },
           {
             q: "Quels modèles IA utilisez-vous ?",
@@ -842,7 +842,7 @@ export const LE_HAVRE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : c'est à vous.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Aucun abonnement imposé : c'est à vous.",
           },
         ],
         pricing: [

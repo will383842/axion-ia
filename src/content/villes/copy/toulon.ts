@@ -143,7 +143,7 @@ export const TOULON_COPY: VilleCopy = {
           },
           {
             q: "Pouvez-vous auditer des entreprises soumises à des contraintes de confidentialité défense ?",
-            a: "Oui. Confidentialité stricte dès le démarrage, données traitées exclusivement sur vos infrastructures, aucune extraction vers nos serveurs. Pour les structures soumises à des contraintes de souveraineté, nous travaillons avec des modèles IA déployables en local ou sur infra dédiée chez vous.",
+            a: "Oui. Confidentialité stricte dès le démarrage, données traitées exclusivement sur vos infrastructures, aucune extraction vers nos serveurs. Pour les structures soumises à des contraintes de souveraineté, nous travaillons avec des modèles IA déployables en local ou sur infra dédiée dans vos locaux.",
           },
           {
             q: "Quels secteurs toulonnais couvrez-vous prioritairement ?",
@@ -163,7 +163,7 @@ export const TOULON_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Pour les secteurs sensibles (défense, maritime industrielle), possibilité de déploiement IA sur infra souveraine chez vous. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
+          "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Pour les secteurs sensibles (défense, maritime industrielle), possibilité de déploiement IA sur infra souveraine dans vos locaux. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
         hero: "Axion-IA.com's AI audit in Toulon maps what can be automated in your organisation and quantifies the 12-24 month return on investment. The audit, drawn up on quote, is for city-centre micro-businesses as well as services and industrial SMEs in La Seyne-sur-Mer, associations and local authorities. Toulon's economic fabric is unique in France — defence, sea, embedded digital — and our audits reflect that in every diagnosis.",
@@ -530,7 +530,7 @@ export const TOULON_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Forfait fixe sur SOW : pas de dérive horaire cachée. Livraison dans les délais convenus à la signature, avec compensation contractuelle en cas de retard de notre fait. Pour les secteurs sensibles (défense, maritime industrielle), déploiement possible sur infra souveraine chez vous. Aucun lock-in technologique : vos modèles, vos données, votre runbook.",
+          "Forfait fixe sur SOW : pas de dérive horaire cachée. Livraison dans les délais convenus à la signature, avec compensation contractuelle en cas de retard de notre fait. Pour les secteurs sensibles (défense, maritime industrielle), déploiement possible sur infra souveraine dans vos locaux. Aucun lock-in technologique : vos modèles, vos données, votre runbook.",
       },
       en: {
         hero: "Axion-IA.com's AI implementation in Toulon brings your AI cases to production with contractually-costed ROI, team training included. Hybrid on-site / remote mode, mandatory Toulon kick-off. We understand the data sovereignty and confidentiality constraints specific to the Toulon ecosystem (maritime defence, naval engineering, maritime economy).",
@@ -813,7 +813,7 @@ export const TOULON_COPY: VilleCopy = {
           "Projets web & SaaS toulonnais : défense & naval (Naval Group, Thales Underwater, Marine nationale), Pôle Mer Méditerranée, PME de la défense maritime, tourisme varois.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
-          "Secteur défense : confidentialité contractuelle stricte, hébergement UE souverain, code et données chez vous — adapté aux exigences du 1er port militaire d'Europe.",
+          "Secteur défense : confidentialité contractuelle stricte, hébergement UE souverain, code et données dans votre entreprise — adapté aux exigences du 1er port militaire d'Europe.",
         ],
         methodology: [
           {
@@ -839,7 +839,7 @@ export const TOULON_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : c'est à vous.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Aucun abonnement imposé : c'est à vous.",
           },
         ],
         pricing: [

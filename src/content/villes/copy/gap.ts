@@ -84,7 +84,7 @@ export const GAP_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : la propriété est à vous, transférable à tout prestataire de la région gapençaise ou reprise en interne.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Aucun abonnement imposé : la propriété est à vous, transférable à tout prestataire de la région gapençaise ou reprise en interne.",
           },
         ],
         pricing: [

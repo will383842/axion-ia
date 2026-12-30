@@ -83,7 +83,7 @@ export const LUNEL_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous, hébergement UE possible, conformes RGPD et AI Act. Vos équipes lunelloises pilotent l'outil en autonomie, sans verrou ni abonnement imposé, avec passation et documentation pour reprise en interne ou par un prestataire régional.",
+              "Code source, bases et modèles livrés dans votre entreprise, hébergement UE possible, conformes RGPD et AI Act. Vos équipes lunelloises pilotent l'outil en autonomie, sans verrou ni abonnement imposé, avec passation et documentation pour reprise en interne ou par un prestataire régional.",
           },
         ],
         pricing: [
@@ -169,7 +169,7 @@ export const LUNEL_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous, hébergement UE possible, conformes RGPD et AI Act. Vos équipes lunelloises pilotent l'outil en autonomie, sans verrou ni abonnement imposé, avec passation et documentation pour reprise en interne ou par un prestataire régional.",
+              "Code source, bases et modèles livrés dans votre entreprise, hébergement UE possible, conformes RGPD et AI Act. Vos équipes lunelloises pilotent l'outil en autonomie, sans verrou ni abonnement imposé, avec passation et documentation pour reprise en interne ou par un prestataire régional.",
           },
         ],
         pricing: [

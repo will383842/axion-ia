@@ -81,7 +81,7 @@ export const BOUGUENAIS_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous, hébergement UE possible. Vos équipes du bassin aéroportuaire nantais pilotent l'outil en autonomie, sans verrou ni abonnement imposé, avec passation et documentation complètes pour reprise interne.",
+              "Code, bases et modèles livrés dans votre entreprise, hébergement UE possible. Vos équipes du bassin aéroportuaire nantais pilotent l'outil en autonomie, sans verrou ni abonnement imposé, avec passation et documentation complètes pour reprise interne.",
           },
         ],
         pricing: [
@@ -167,7 +167,7 @@ export const BOUGUENAIS_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous, hébergement UE possible. Vos équipes du bassin aéroportuaire nantais pilotent l'outil en autonomie, sans verrou ni abonnement imposé, avec passation et documentation complètes pour reprise interne.",
+              "Code, bases et modèles livrés dans votre entreprise, hébergement UE possible. Vos équipes du bassin aéroportuaire nantais pilotent l'outil en autonomie, sans verrou ni abonnement imposé, avec passation et documentation complètes pour reprise interne.",
           },
         ],
         pricing: [

@@ -84,7 +84,7 @@ export const HEROUVILLE_SAINT_CLAIR_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible), documentation et formation des équipes à Hérouville. Vos collaborateurs pilotent l'outil en autonomie, sans verrou ni abonnement imposé, et peuvent le confier plus tard à un prestataire normand de leur choix.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible), documentation et formation des équipes à Hérouville. Vos collaborateurs pilotent l'outil en autonomie, sans verrou ni abonnement imposé, et peuvent le confier plus tard à un prestataire normand de leur choix.",
           },
         ],
         pricing: [
@@ -170,7 +170,7 @@ export const HEROUVILLE_SAINT_CLAIR_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible), documentation et formation des équipes à Hérouville. Vos collaborateurs pilotent l'outil en autonomie, sans verrou ni abonnement imposé, et peuvent le confier plus tard à un prestataire normand de leur choix.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible), documentation et formation des équipes à Hérouville. Vos collaborateurs pilotent l'outil en autonomie, sans verrou ni abonnement imposé, et peuvent le confier plus tard à un prestataire normand de leur choix.",
           },
         ],
         pricing: [

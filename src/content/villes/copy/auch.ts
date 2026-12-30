@@ -80,7 +80,7 @@ export const AUCH_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis Auch, sans verrou ni abonnement imposé, avec documentation et transfert de compétences ; reprise possible par tout prestataire du Gers ou de Toulouse.",
+              "Code source, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis Auch, sans verrou ni abonnement imposé, avec documentation et transfert de compétences ; reprise possible par tout prestataire du Gers ou de Toulouse.",
           },
         ],
         pricing: [
@@ -166,7 +166,7 @@ export const AUCH_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis Auch, sans verrou ni abonnement imposé, avec documentation et transfert de compétences ; reprise possible par tout prestataire du Gers ou de Toulouse.",
+              "Code source, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis Auch, sans verrou ni abonnement imposé, avec documentation et transfert de compétences ; reprise possible par tout prestataire du Gers ou de Toulouse.",
           },
         ],
         pricing: [

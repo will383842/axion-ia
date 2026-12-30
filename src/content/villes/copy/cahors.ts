@@ -81,7 +81,7 @@ export const CAHORS_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Documentation et passation incluses ; vos équipes pilotent l'outil en autonomie depuis le Grand Cahors, sans verrou ni abonnement imposé, transférable à tout prestataire du Lot ou d'Occitanie.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Documentation et passation incluses ; vos équipes pilotent l'outil en autonomie depuis le Grand Cahors, sans verrou ni abonnement imposé, transférable à tout prestataire du Lot ou d'Occitanie.",
           },
         ],
         pricing: [
@@ -167,7 +167,7 @@ export const CAHORS_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Documentation et passation incluses ; vos équipes pilotent l'outil en autonomie depuis le Grand Cahors, sans verrou ni abonnement imposé, transférable à tout prestataire du Lot ou d'Occitanie.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Documentation et passation incluses ; vos équipes pilotent l'outil en autonomie depuis le Grand Cahors, sans verrou ni abonnement imposé, transférable à tout prestataire du Lot ou d'Occitanie.",
           },
         ],
         pricing: [

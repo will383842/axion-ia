@@ -84,7 +84,7 @@ export const VICHY_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous, hébergement UE possible. Vos équipes d'accueil, de réservation et d'institut pilotent l'outil en autonomie, formation et documentation à l'appui, sans verrou ni abonnement imposé. Transférable à tout prestataire de l'agglomération de Vichy.",
+              "Code source, bases et modèles livrés dans votre entreprise, hébergement UE possible. Vos équipes d'accueil, de réservation et d'institut pilotent l'outil en autonomie, formation et documentation à l'appui, sans verrou ni abonnement imposé. Transférable à tout prestataire de l'agglomération de Vichy.",
           },
         ],
         pricing: [
@@ -170,7 +170,7 @@ export const VICHY_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous, hébergement UE possible. Vos équipes d'accueil, de réservation et d'institut pilotent l'outil en autonomie, formation et documentation à l'appui, sans verrou ni abonnement imposé. Transférable à tout prestataire de l'agglomération de Vichy.",
+              "Code source, bases et modèles livrés dans votre entreprise, hébergement UE possible. Vos équipes d'accueil, de réservation et d'institut pilotent l'outil en autonomie, formation et documentation à l'appui, sans verrou ni abonnement imposé. Transférable à tout prestataire de l'agglomération de Vichy.",
           },
         ],
         pricing: [

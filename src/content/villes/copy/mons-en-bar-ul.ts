@@ -84,7 +84,7 @@ export const MONS_EN_BAR_UL_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, reprenable par tout prestataire de la métropole lilloise ou des Hauts-de-France, ou en interne par vos développeurs.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, reprenable par tout prestataire de la métropole lilloise ou des Hauts-de-France, ou en interne par vos développeurs.",
           },
         ],
         pricing: [
@@ -170,7 +170,7 @@ export const MONS_EN_BAR_UL_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, reprenable par tout prestataire de la métropole lilloise ou des Hauts-de-France, ou en interne par vos développeurs.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, reprenable par tout prestataire de la métropole lilloise ou des Hauts-de-France, ou en interne par vos développeurs.",
           },
         ],
         pricing: [

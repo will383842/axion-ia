@@ -84,7 +84,7 @@ export const MONTBELIARD_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous, hébergement UE possible, documentation à l'appui. Vos équipes du pays de Montbéliard pilotent l'outil en autonomie, sans verrou ni abonnement imposé, et peuvent le confier à tout prestataire de la région.",
+              "Code, bases et modèles livrés dans votre entreprise, hébergement UE possible, documentation à l'appui. Vos équipes du pays de Montbéliard pilotent l'outil en autonomie, sans verrou ni abonnement imposé, et peuvent le confier à tout prestataire de la région.",
           },
         ],
         pricing: [
@@ -170,7 +170,7 @@ export const MONTBELIARD_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous, hébergement UE possible, documentation à l'appui. Vos équipes du pays de Montbéliard pilotent l'outil en autonomie, sans verrou ni abonnement imposé, et peuvent le confier à tout prestataire de la région.",
+              "Code, bases et modèles livrés dans votre entreprise, hébergement UE possible, documentation à l'appui. Vos équipes du pays de Montbéliard pilotent l'outil en autonomie, sans verrou ni abonnement imposé, et peuvent le confier à tout prestataire de la région.",
           },
         ],
         pricing: [

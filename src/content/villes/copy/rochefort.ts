@@ -80,7 +80,7 @@ export const ROCHEFORT_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous, hébergement UE possible. Vos équipes de Rochefort pilotent l'outil en autonomie, sans verrou ni abonnement imposé ; transfert documenté possible vers un prestataire local de Charente-Maritime.",
+              "Code source, bases de données et modèles livrés dans votre entreprise, hébergement UE possible. Vos équipes de Rochefort pilotent l'outil en autonomie, sans verrou ni abonnement imposé ; transfert documenté possible vers un prestataire local de Charente-Maritime.",
           },
         ],
         pricing: [
@@ -166,7 +166,7 @@ export const ROCHEFORT_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous, hébergement UE possible. Vos équipes de Rochefort pilotent l'outil en autonomie, sans verrou ni abonnement imposé ; transfert documenté possible vers un prestataire local de Charente-Maritime.",
+              "Code source, bases de données et modèles livrés dans votre entreprise, hébergement UE possible. Vos équipes de Rochefort pilotent l'outil en autonomie, sans verrou ni abonnement imposé ; transfert documenté possible vers un prestataire local de Charente-Maritime.",
           },
         ],
         pricing: [

@@ -80,7 +80,7 @@ export const SAINT_DIZIER_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes — ouvriers de fonderie, gérants de TPE, commerciaux, exploitants agricoles — pilotent l'outil en autonomie depuis Saint-Dizier, sans verrou ni abonnement imposé, avec une passation documentée.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes — ouvriers de fonderie, gérants de TPE, commerciaux, exploitants agricoles — pilotent l'outil en autonomie depuis Saint-Dizier, sans verrou ni abonnement imposé, avec une passation documentée.",
           },
         ],
         pricing: [
@@ -166,7 +166,7 @@ export const SAINT_DIZIER_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes — ouvriers de fonderie, gérants de TPE, commerciaux, exploitants agricoles — pilotent l'outil en autonomie depuis Saint-Dizier, sans verrou ni abonnement imposé, avec une passation documentée.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes — ouvriers de fonderie, gérants de TPE, commerciaux, exploitants agricoles — pilotent l'outil en autonomie depuis Saint-Dizier, sans verrou ni abonnement imposé, avec une passation documentée.",
           },
         ],
         pricing: [

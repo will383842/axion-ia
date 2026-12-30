@@ -84,7 +84,7 @@ export const VELIZY_VILLACOUBLAY_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous, hébergement UE possible. On forme vos équipes du sud des Yvelines à piloter l'outil en autonomie, avec une documentation claire et sans verrou ni abonnement imposé par un éditeur.",
+              "Code source, bases de données et modèles livrés dans votre entreprise, hébergement UE possible. On forme vos équipes du sud des Yvelines à piloter l'outil en autonomie, avec une documentation claire et sans verrou ni abonnement imposé par un éditeur.",
           },
         ],
         pricing: [
@@ -170,7 +170,7 @@ export const VELIZY_VILLACOUBLAY_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous, hébergement UE possible. On forme vos équipes du sud des Yvelines à piloter l'outil en autonomie, avec une documentation claire et sans verrou ni abonnement imposé par un éditeur.",
+              "Code source, bases de données et modèles livrés dans votre entreprise, hébergement UE possible. On forme vos équipes du sud des Yvelines à piloter l'outil en autonomie, avec une documentation claire et sans verrou ni abonnement imposé par un éditeur.",
           },
         ],
         pricing: [

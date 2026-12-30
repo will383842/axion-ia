@@ -83,7 +83,7 @@ export const MONT_SAINT_AIGNAN_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible), documentation et passation aux équipes mont-saint-aignanaises. Vous pilotez l'outil en autonomie, sans verrou propriétaire ni abonnement imposé, libre de toute reprise interne ou externe.",
+              "Code source, bases de données et modèles livrés dans votre entreprise (hébergement UE possible), documentation et passation aux équipes mont-saint-aignanaises. Vous pilotez l'outil en autonomie, sans verrou propriétaire ni abonnement imposé, libre de toute reprise interne ou externe.",
           },
         ],
         pricing: [
@@ -169,7 +169,7 @@ export const MONT_SAINT_AIGNAN_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible), documentation et passation aux équipes mont-saint-aignanaises. Vous pilotez l'outil en autonomie, sans verrou propriétaire ni abonnement imposé, libre de toute reprise interne ou externe.",
+              "Code source, bases de données et modèles livrés dans votre entreprise (hébergement UE possible), documentation et passation aux équipes mont-saint-aignanaises. Vous pilotez l'outil en autonomie, sans verrou propriétaire ni abonnement imposé, libre de toute reprise interne ou externe.",
           },
         ],
         pricing: [

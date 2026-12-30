@@ -84,7 +84,7 @@ export const YERRES_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et contenus livrés chez vous (hébergement UE possible). Aucun abonnement imposé : la plateforme vous appartient et reste reprenable par tout prestataire de l'Essonne.",
+              "Code, bases et contenus livrés dans votre entreprise (hébergement UE possible). Aucun abonnement imposé : la plateforme vous appartient et reste reprenable par tout prestataire de l'Essonne.",
           },
         ],
         pricing: [

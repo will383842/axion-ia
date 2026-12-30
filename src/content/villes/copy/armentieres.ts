@@ -82,7 +82,7 @@ export const ARMENTIERES_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé, aucun verrou éditeur : transférable à tout prestataire de la métropole lilloise ou repris en interne.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Aucun abonnement imposé, aucun verrou éditeur : transférable à tout prestataire de la métropole lilloise ou repris en interne.",
           },
         ],
         pricing: [

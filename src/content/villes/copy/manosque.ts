@@ -74,7 +74,7 @@ export const MANOSQUE_COPY: VilleCopy = {
           {
             step: "Développement par sprints",
             detail:
-              "Greffe IA sur l'existant ou build IA-native : boutique e-commerce cosmétique, réservation touristique directe, chatbot RAG multilingue, recherche sémantique, agents et automatisations B2B pour les prestataires de Cadarache. Démos hebdomadaires en visio, code versionné chez vous.",
+              "Greffe IA sur l'existant ou build IA-native : boutique e-commerce cosmétique, réservation touristique directe, chatbot RAG multilingue, recherche sémantique, agents et automatisations B2B pour les prestataires de Cadarache. Démos hebdomadaires en visio, code versionné dans votre entreprise.",
           },
           {
             step: "Recette + mise en ligne",
@@ -84,7 +84,7 @@ export const MANOSQUE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible), documentation et transfert de compétences à vos équipes de la zone de Saint-Maurice. Vous pilotez l'outil en autonomie, sans verrou ni abonnement imposé.",
+              "Code source, bases et modèles livrés dans votre entreprise (hébergement UE possible), documentation et transfert de compétences à vos équipes de la zone de Saint-Maurice. Vous pilotez l'outil en autonomie, sans verrou ni abonnement imposé.",
           },
         ],
         pricing: [
@@ -160,7 +160,7 @@ export const MANOSQUE_COPY: VilleCopy = {
           {
             step: "Développement par sprints",
             detail:
-              "Greffe IA sur l'existant ou build IA-native : boutique e-commerce cosmétique, réservation touristique directe, chatbot RAG multilingue, recherche sémantique, agents et automatisations B2B pour les prestataires de Cadarache. Démos hebdomadaires en visio, code versionné chez vous.",
+              "Greffe IA sur l'existant ou build IA-native : boutique e-commerce cosmétique, réservation touristique directe, chatbot RAG multilingue, recherche sémantique, agents et automatisations B2B pour les prestataires de Cadarache. Démos hebdomadaires en visio, code versionné dans votre entreprise.",
           },
           {
             step: "Recette + mise en ligne",
@@ -170,7 +170,7 @@ export const MANOSQUE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible), documentation et transfert de compétences à vos équipes de la zone de Saint-Maurice. Vous pilotez l'outil en autonomie, sans verrou ni abonnement imposé.",
+              "Code source, bases et modèles livrés dans votre entreprise (hébergement UE possible), documentation et transfert de compétences à vos équipes de la zone de Saint-Maurice. Vous pilotez l'outil en autonomie, sans verrou ni abonnement imposé.",
           },
         ],
         pricing: [

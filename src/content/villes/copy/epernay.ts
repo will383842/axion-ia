@@ -84,7 +84,7 @@ export const EPERNAY_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous, hébergement UE possible. Vos équipes pilotent l'outil en autonomie depuis Épernay, sans verrou ni abonnement imposé, et peuvent le confier à tout prestataire local de la Marne ou du Grand Est, ou le reprendre en interne.",
+              "Code, bases et modèles livrés dans votre entreprise, hébergement UE possible. Vos équipes pilotent l'outil en autonomie depuis Épernay, sans verrou ni abonnement imposé, et peuvent le confier à tout prestataire local de la Marne ou du Grand Est, ou le reprendre en interne.",
           },
         ],
         pricing: [
@@ -170,7 +170,7 @@ export const EPERNAY_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous, hébergement UE possible. Vos équipes pilotent l'outil en autonomie depuis Épernay, sans verrou ni abonnement imposé, et peuvent le confier à tout prestataire local de la Marne ou du Grand Est, ou le reprendre en interne.",
+              "Code, bases et modèles livrés dans votre entreprise, hébergement UE possible. Vos équipes pilotent l'outil en autonomie depuis Épernay, sans verrou ni abonnement imposé, et peuvent le confier à tout prestataire local de la Marne ou du Grand Est, ou le reprendre en interne.",
           },
         ],
         pricing: [

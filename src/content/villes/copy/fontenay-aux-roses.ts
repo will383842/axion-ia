@@ -80,7 +80,7 @@ export const FONTENAY_AUX_ROSES_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible), documentation et transfert de compétences inclus. Vos équipes fontenaysiennes pilotent l'outil en autonomie, sans verrou technique ni abonnement imposé.",
+              "Code source, bases de données et modèles livrés dans votre entreprise (hébergement UE possible), documentation et transfert de compétences inclus. Vos équipes fontenaysiennes pilotent l'outil en autonomie, sans verrou technique ni abonnement imposé.",
           },
         ],
         pricing: [
@@ -166,7 +166,7 @@ export const FONTENAY_AUX_ROSES_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible), documentation et transfert de compétences inclus. Vos équipes fontenaysiennes pilotent l'outil en autonomie, sans verrou technique ni abonnement imposé.",
+              "Code source, bases de données et modèles livrés dans votre entreprise (hébergement UE possible), documentation et transfert de compétences inclus. Vos équipes fontenaysiennes pilotent l'outil en autonomie, sans verrou technique ni abonnement imposé.",
           },
         ],
         pricing: [

@@ -79,7 +79,7 @@ export const LA_GARENNE_COLOMBES_COPY: VilleCopy = {
           {
             step: "Connexion aux outils & contenus",
             detail:
-              "Branchement sur vos systèmes réels (CRM des filiales du périmètre Défense, catalogue d'un commerçant, agenda d'un cabinet) et optimisation des contenus pour le référencement local et la citabilité par les moteurs IA. Hébergement Europe, données conservées chez vous.",
+              "Branchement sur vos systèmes réels (CRM des filiales du périmètre Défense, catalogue d'un commerçant, agenda d'un cabinet) et optimisation des contenus pour le référencement local et la citabilité par les moteurs IA. Hébergement Europe, données sous votre contrôle.",
           },
           {
             step: "Recette, formation & autonomie",

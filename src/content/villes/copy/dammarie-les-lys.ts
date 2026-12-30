@@ -84,7 +84,7 @@ export const DAMMARIE_LES_LYS_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible). Vos équipes de Dammarie-les-Lys ou de Melun pilotent l'outil en autonomie, formation incluse, sans verrou technique ni abonnement imposé.",
+              "Code source, bases de données et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes de Dammarie-les-Lys ou de Melun pilotent l'outil en autonomie, formation incluse, sans verrou technique ni abonnement imposé.",
           },
         ],
         pricing: [
@@ -170,7 +170,7 @@ export const DAMMARIE_LES_LYS_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible). Vos équipes de Dammarie-les-Lys ou de Melun pilotent l'outil en autonomie, formation incluse, sans verrou technique ni abonnement imposé.",
+              "Code source, bases de données et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes de Dammarie-les-Lys ou de Melun pilotent l'outil en autonomie, formation incluse, sans verrou technique ni abonnement imposé.",
           },
         ],
         pricing: [

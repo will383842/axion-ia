@@ -83,7 +83,7 @@ export const LA_ROCHE_SUR_YON_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : c'est à vous, repris en interne ou par un prestataire vendéen.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Aucun abonnement imposé : c'est à vous, repris en interne ou par un prestataire vendéen.",
           },
         ],
         pricing: [

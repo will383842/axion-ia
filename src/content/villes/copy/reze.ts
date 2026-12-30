@@ -82,7 +82,7 @@ export const REZE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : c'est à vous, reprenable en interne ou par un prestataire nantais.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Aucun abonnement imposé : c'est à vous, reprenable en interne ou par un prestataire nantais.",
           },
         ],
         pricing: [

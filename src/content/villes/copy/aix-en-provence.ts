@@ -153,7 +153,7 @@ export const AIX_EN_PROVENCE_COPY: VilleCopy = {
           },
           {
             q: "Mes données techniques (plans, données R&D) restent-elles confidentielles pendant l'audit ?",
-            a: "Oui. Confidentialité stricte assurée dès le démarrage, données traitées exclusivement sur vos infrastructures ou en local, aucune extraction vers nos serveurs. Conformité RGPD, possibilité de modèles testés en local ou sur infra dédiée chez vous si la souveraineté est requise — particulièrement important pour les acteurs défense et nucléaire.",
+            a: "Oui. Confidentialité stricte assurée dès le démarrage, données traitées exclusivement sur vos infrastructures ou en local, aucune extraction vers nos serveurs. Conformité RGPD, possibilité de modèles testés en local ou sur infra dédiée dans vos locaux si la souveraineté est requise — particulièrement important pour les acteurs défense et nucléaire.",
           },
           {
             q: "Pouvez-vous intervenir à Marignane, Rousset ou dans le bassin ?",
@@ -523,7 +523,7 @@ export const AIX_EN_PROVENCE_COPY: VilleCopy = {
           },
           {
             q: "Mes données (techniques, industrielles, commerciales) restent-elles chez moi ?",
-            a: "Toujours chez vous. Modèles IA déployés sur votre infra (cloud privé, on-premise, serveur dédié) ou sur infra dédiée en UE si vous préférez. Confidentialité assurée dès le cadrage, RGPD strict, possibilité infra souveraine pour les acteurs sensibles (défense, nucléaire, aérospatial).",
+            a: "Toujours : elles restent sous votre contrôle. Modèles IA déployés sur votre infra (cloud privé, on-premise, serveur dédié) ou sur infra dédiée en UE si vous préférez. Confidentialité assurée dès le cadrage, RGPD strict, possibilité infra souveraine pour les acteurs sensibles (défense, nucléaire, aérospatial).",
           },
           {
             q: "Quels modèles IA utilisez-vous ?",
@@ -844,7 +844,7 @@ export const AIX_EN_PROVENCE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : c'est à vous.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Aucun abonnement imposé : c'est à vous.",
           },
         ],
         pricing: [

@@ -84,7 +84,7 @@ export const LA_GARDE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes gardéennes pilotent l'outil en toute autonomie, formation et documentation à l'appui, sans verrou technique ni abonnement imposé.",
+              "Code source, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes gardéennes pilotent l'outil en toute autonomie, formation et documentation à l'appui, sans verrou technique ni abonnement imposé.",
           },
         ],
         pricing: [
@@ -170,7 +170,7 @@ export const LA_GARDE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes gardéennes pilotent l'outil en toute autonomie, formation et documentation à l'appui, sans verrou technique ni abonnement imposé.",
+              "Code source, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes gardéennes pilotent l'outil en toute autonomie, formation et documentation à l'appui, sans verrou technique ni abonnement imposé.",
           },
         ],
         pricing: [

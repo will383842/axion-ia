@@ -550,7 +550,7 @@ export const ROUEN_COPY: VilleCopy = {
           },
           {
             q: "Mes données portuaires, industrielles ou pharmaceutiques restent-elles chez moi ?",
-            a: "Toujours chez vous. Modèles IA déployés sur votre infra (cloud privé, on-premise, serveur dédié) ou sur infra dédiée si vous préférez. Pour les secteurs réglementés rouennais (maritime, pharma, chimie), nous appliquons les contraintes souveraineté et conformité dès la conception.",
+            a: "Toujours : elles restent sous votre contrôle. Modèles IA déployés sur votre infra (cloud privé, on-premise, serveur dédié) ou sur infra dédiée si vous préférez. Pour les secteurs réglementés rouennais (maritime, pharma, chimie), nous appliquons les contraintes souveraineté et conformité dès la conception.",
           },
           {
             q: "Quels modèles IA utilisez-vous ?",
@@ -871,7 +871,7 @@ export const ROUEN_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : c'est à vous.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Aucun abonnement imposé : c'est à vous.",
           },
         ],
         pricing: [

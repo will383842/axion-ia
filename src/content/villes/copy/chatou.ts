@@ -84,7 +84,7 @@ export const CHATOU_COPY: VilleCopy = {
           {
             step: "Mise en ligne & autonomie",
             detail:
-              "Déploiement, hébergement UE/RGPD, formation de votre équipe à la console et runbook remis. Vous gardez la main : code, contenus et modèles restent chez vous, reprenables en interne ou par tout intégrateur.",
+              "Déploiement, hébergement UE/RGPD, formation de votre équipe à la console et runbook remis. Vous gardez la main : code, contenus et modèles restent dans votre entreprise, reprenables en interne ou par tout intégrateur.",
           },
         ],
         pricing: [
@@ -132,7 +132,7 @@ export const CHATOU_COPY: VilleCopy = {
           },
           {
             q: "Où sont hébergées les données et suis-je dépendant d'Axion-IA.com ensuite ?",
-            a: "Hébergement en Union européenne par défaut, conformité RGPD, minimisation des données. Aucun lock-in : code, contenus et modèles IA restent chez vous, reprenables en interne ou par tout intégrateur. Particulièrement important pour les profils réglementés de la boucle de Seine comme un laboratoire pharmaceutique.",
+            a: "Hébergement en Union européenne par défaut, conformité RGPD, minimisation des données. Aucun lock-in : code, contenus et modèles IA restent dans votre entreprise, reprenables en interne ou par tout intégrateur. Particulièrement important pour les profils réglementés de la boucle de Seine comme un laboratoire pharmaceutique.",
           },
         ],
         guarantees:

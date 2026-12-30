@@ -81,7 +81,7 @@ export const LE_GRAND_QUEVILLY_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous dans la métropole rouennaise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, avec documentation et transfert de compétences sur place.",
+              "Code, bases et modèles livrés dans votre entreprise, dans la métropole rouennaise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, avec documentation et transfert de compétences sur place.",
           },
         ],
         pricing: [
@@ -167,7 +167,7 @@ export const LE_GRAND_QUEVILLY_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous dans la métropole rouennaise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, avec documentation et transfert de compétences sur place.",
+              "Code, bases et modèles livrés dans votre entreprise, dans la métropole rouennaise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, avec documentation et transfert de compétences sur place.",
           },
         ],
         pricing: [

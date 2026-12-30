@@ -74,7 +74,7 @@ export const LE_CREUSOT_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous, hébergement UE possible. Vos équipes méthodes et qualité, formées à proximité de l'IUT du Creusot, pilotent l'outil en autonomie, sans verrou ni abonnement imposé.",
+              "Code, bases et modèles livrés dans votre entreprise, hébergement UE possible. Vos équipes méthodes et qualité, formées à proximité de l'IUT du Creusot, pilotent l'outil en autonomie, sans verrou ni abonnement imposé.",
           },
         ],
         pricing: [
@@ -160,7 +160,7 @@ export const LE_CREUSOT_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous, hébergement UE possible. Vos équipes méthodes et qualité, formées à proximité de l'IUT du Creusot, pilotent l'outil en autonomie, sans verrou ni abonnement imposé.",
+              "Code, bases et modèles livrés dans votre entreprise, hébergement UE possible. Vos équipes méthodes et qualité, formées à proximité de l'IUT du Creusot, pilotent l'outil en autonomie, sans verrou ni abonnement imposé.",
           },
         ],
         pricing: [

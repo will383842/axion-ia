@@ -75,7 +75,7 @@ export const SENS_COPY: VilleCopy = {
           {
             step: "Branchement IA et données",
             detail:
-              "On indexe vos PDF techniques, vos catalogues et vos procédures pour alimenter un assistant fiable (RAG). Démos sur vos vraies données — fiches câble, nomenclatures emballage, plannings d'expédition du port de Gron — pas de slides théoriques. Hébergement UE, données chez vous.",
+              "On indexe vos PDF techniques, vos catalogues et vos procédures pour alimenter un assistant fiable (RAG). Démos sur vos vraies données — fiches câble, nomenclatures emballage, plannings d'expédition du port de Gron — pas de slides théoriques. Hébergement UE, données sous votre contrôle.",
           },
           {
             step: "Recette, mise en ligne et autonomie",
@@ -120,7 +120,7 @@ export const SENS_COPY: VilleCopy = {
           },
           {
             q: "Sur quels CMS travaillez-vous, et suis-je dépendant d'Axion-IA.com ensuite ?",
-            a: "On travaille en multi-CMS — WordPress/WooCommerce, Shopify, PrestaShop — ou en code custom Next.js selon vos besoins. Vous gardez la main : à la livraison, votre équipe sénonaise pilote le CMS, les contenus et les prompts IA. Documentation remise, code et données chez vous, aucune dépendance contractuelle imposée.",
+            a: "On travaille en multi-CMS — WordPress/WooCommerce, Shopify, PrestaShop — ou en code custom Next.js selon vos besoins. Vous gardez la main : à la livraison, votre équipe sénonaise pilote le CMS, les contenus et les prompts IA. Documentation remise, code et données dans votre entreprise, aucune dépendance contractuelle imposée.",
           },
           {
             q: "Devez-vous vous déplacer à Sens et sous quel délai obtient-on un devis ?",

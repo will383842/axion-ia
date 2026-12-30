@@ -55,7 +55,7 @@ export const GARDANNE_COPY: VilleCopy = {
           "Sous-traitance industrielle gravitant autour d'Alteo (alumine de spécialité depuis 1893, 400 salariés, 250 sous-traitants) et de la centrale Gazel Énergie : on construit des portails fournisseurs, configurateurs de devis et suivis de commandes augmentés à l'IA, branchés sur vos ERP/MES, pour fluidifier la chaîne donneur d'ordre et tracer chaque pièce du bassin minier reconverti.",
           "Bureaux d'études et R&D microélectronique liés au campus Georges Charpak Provence de l'École des Mines : interfaces techniques exigeantes, recherche sémantique sur documentation, brevets et data de caractérisation, et applications métier sur mesure pensées pour des équipes d'ingénieurs et de chercheurs habituées aux salles blanches et aux flux de prototypage.",
           "Tissu de TPE du commerce, de l'artisanat et du BTP réparti sur les ZA Morandat (reconversion de l'ancien puits Yvon Morandat), Bompertuis, Avon, La Palun et Novactis : on greffe l'IA sur l'existant (widget, plugin, API) ou on construit une vitrine ou boutique e-commerce mobile-first sans refonte coûteuse, du devis en ligne au paiement, en passant par le catalogue multilingue.",
-          "Intégration à la Métropole Aix-Marseille-Provence et aux donneurs d'ordre régionaux d'Aix (15 km) et Marseille (25 km) : hébergement UE strict et conformité RGPD/AI Act, vos données industrielles, vos plans et vos fichiers clients restent maîtrisés, sans transit hors UE, avec un code livré chez vous et transférable à tout moment.",
+          "Intégration à la Métropole Aix-Marseille-Provence et aux donneurs d'ordre régionaux d'Aix (15 km) et Marseille (25 km) : hébergement UE strict et conformité RGPD/AI Act, vos données industrielles, vos plans et vos fichiers clients restent maîtrisés, sans transit hors UE, avec un code livré dans votre entreprise et transférable à tout moment.",
         ],
         methodology: [
           {
@@ -81,7 +81,7 @@ export const GARDANNE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible), documentation et passation incluses. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, et peuvent le confier à tout prestataire régional ou le reprendre en interne.",
+              "Code source, bases de données et modèles livrés dans votre entreprise (hébergement UE possible), documentation et passation incluses. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, et peuvent le confier à tout prestataire régional ou le reprendre en interne.",
           },
         ],
         pricing: [
@@ -141,7 +141,7 @@ export const GARDANNE_COPY: VilleCopy = {
           "Sous-traitance industrielle gravitant autour d'Alteo (alumine de spécialité depuis 1893, 400 salariés, 250 sous-traitants) et de la centrale Gazel Énergie : on construit des portails fournisseurs, configurateurs de devis et suivis de commandes augmentés à l'IA, branchés sur vos ERP/MES, pour fluidifier la chaîne donneur d'ordre et tracer chaque pièce du bassin minier reconverti.",
           "Bureaux d'études et R&D microélectronique liés au campus Georges Charpak Provence de l'École des Mines : interfaces techniques exigeantes, recherche sémantique sur documentation, brevets et data de caractérisation, et applications métier sur mesure pensées pour des équipes d'ingénieurs et de chercheurs habituées aux salles blanches et aux flux de prototypage.",
           "Tissu de TPE du commerce, de l'artisanat et du BTP réparti sur les ZA Morandat (reconversion de l'ancien puits Yvon Morandat), Bompertuis, Avon, La Palun et Novactis : on greffe l'IA sur l'existant (widget, plugin, API) ou on construit une vitrine ou boutique e-commerce mobile-first sans refonte coûteuse, du devis en ligne au paiement, en passant par le catalogue multilingue.",
-          "Intégration à la Métropole Aix-Marseille-Provence et aux donneurs d'ordre régionaux d'Aix (15 km) et Marseille (25 km) : hébergement UE strict et conformité RGPD/AI Act, vos données industrielles, vos plans et vos fichiers clients restent maîtrisés, sans transit hors UE, avec un code livré chez vous et transférable à tout moment.",
+          "Intégration à la Métropole Aix-Marseille-Provence et aux donneurs d'ordre régionaux d'Aix (15 km) et Marseille (25 km) : hébergement UE strict et conformité RGPD/AI Act, vos données industrielles, vos plans et vos fichiers clients restent maîtrisés, sans transit hors UE, avec un code livré dans votre entreprise et transférable à tout moment.",
         ],
         methodology: [
           {
@@ -167,7 +167,7 @@ export const GARDANNE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible), documentation et passation incluses. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, et peuvent le confier à tout prestataire régional ou le reprendre en interne.",
+              "Code source, bases de données et modèles livrés dans votre entreprise (hébergement UE possible), documentation et passation incluses. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, et peuvent le confier à tout prestataire régional ou le reprendre en interne.",
           },
         ],
         pricing: [

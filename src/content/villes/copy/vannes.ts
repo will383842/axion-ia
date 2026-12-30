@@ -84,7 +84,7 @@ export const VANNES_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible, compatible exigences SecNumCloud). Aucun abonnement imposé : c'est à vous, transférable à tout prestataire du bassin Vannes-Lorient-Auray.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible, compatible exigences SecNumCloud). Aucun abonnement imposé : c'est à vous, transférable à tout prestataire du bassin Vannes-Lorient-Auray.",
           },
         ],
         pricing: [

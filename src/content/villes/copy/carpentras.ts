@@ -251,7 +251,7 @@ const VILLE_COPY: VilleCopy = {
     },
     {
       q: "Comment Axion-IA.com garantit-il la conformité RGPD à Carpentras ?",
-      a: "Le code custom est hébergé soit chez vous, soit sur un cloud UE (OVHcloud, Scaleway) — pas de transfert hors UE par défaut. Registre des traitements fourni, DPA signé, données clients viticoles ou commerciales jamais utilisées pour entraîner un modèle externe.",
+      a: "Le code custom est hébergé soit dans vos locaux, soit sur un cloud UE (OVHcloud, Scaleway) — pas de transfert hors UE par défaut. Registre des traitements fourni, DPA signé, données clients viticoles ou commerciales jamais utilisées pour entraîner un modèle externe.",
     },
   ],
 };

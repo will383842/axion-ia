@@ -525,7 +525,7 @@ export const METZ_COPY: VilleCopy = {
           },
           {
             q: "Mes données industrielles ou bancaires restent-elles chez moi ?",
-            a: "Toujours chez vous. Modèles IA déployés sur votre infra (cloud privé, on-premise, serveur dédié). Pour les secteurs réglementés messins (automobile, banque, secteur public), nous appliquons les contraintes souveraineté et conformité dès la conception.",
+            a: "Toujours : elles restent sous votre contrôle. Modèles IA déployés sur votre infra (cloud privé, on-premise, serveur dédié). Pour les secteurs réglementés messins (automobile, banque, secteur public), nous appliquons les contraintes souveraineté et conformité dès la conception.",
           },
           {
             q: "Quels modèles IA utilisez-vous ?",
@@ -718,7 +718,7 @@ export const METZ_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Session inaugurale en présentiel à Metz garantie dès la réservation. Confidentialité totale — vos données, vos stratégies, vos documents restent chez vous. Outils configurés opérationnels dès la première séance.",
+          "Session inaugurale en présentiel à Metz garantie dès la réservation. Confidentialité totale — vos données, vos stratégies, vos documents restent sous votre contrôle. Outils configurés opérationnels dès la première séance.",
       },
       en: {
         hero: "Axion-IA.com's individual AI coaching in Metz is a bespoke 1-to-1 program for executives, managers and experts across the Eurométropole. Hybrid format — inaugural in-person session at your Metz offices or a Technopôle workspace, then structured remote follow-up. You progress at your own pace on your real professional challenges.",
@@ -846,7 +846,7 @@ export const METZ_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : c'est à vous.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Aucun abonnement imposé : c'est à vous.",
           },
         ],
         pricing: [

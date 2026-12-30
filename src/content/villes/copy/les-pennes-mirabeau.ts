@@ -84,7 +84,7 @@ export const LES_PENNES_MIRABEAU_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible). Documentation, transfert de compétences et formation des équipes : vous pilotez l'outil en autonomie depuis Les Pennes-Mirabeau, sans verrou ni abonnement imposé, et restez libre de reprendre la main quand vous voulez.",
+              "Code source, bases et modèles livrés dans votre entreprise (hébergement UE possible). Documentation, transfert de compétences et formation des équipes : vous pilotez l'outil en autonomie depuis Les Pennes-Mirabeau, sans verrou ni abonnement imposé, et restez libre de reprendre la main quand vous voulez.",
           },
         ],
         pricing: [
@@ -170,7 +170,7 @@ export const LES_PENNES_MIRABEAU_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible). Documentation, transfert de compétences et formation des équipes : vous pilotez l'outil en autonomie depuis Les Pennes-Mirabeau, sans verrou ni abonnement imposé, et restez libre de reprendre la main quand vous voulez.",
+              "Code source, bases et modèles livrés dans votre entreprise (hébergement UE possible). Documentation, transfert de compétences et formation des équipes : vous pilotez l'outil en autonomie depuis Les Pennes-Mirabeau, sans verrou ni abonnement imposé, et restez libre de reprendre la main quand vous voulez.",
           },
         ],
         pricing: [

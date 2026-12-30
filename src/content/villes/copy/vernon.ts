@@ -84,7 +84,7 @@ export const VERNON_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases de données et modèles livrés chez vous, hébergement UE possible chez un infogéreur de la vallée de la Seine. Vos équipes pilotent l'outil en autonomie, avec transfert de compétences et documentation, sans verrou technique ni abonnement imposé.",
+              "Code, bases de données et modèles livrés dans votre entreprise, hébergement UE possible chez un infogéreur de la vallée de la Seine. Vos équipes pilotent l'outil en autonomie, avec transfert de compétences et documentation, sans verrou technique ni abonnement imposé.",
           },
         ],
         pricing: [
@@ -120,7 +120,7 @@ export const VERNON_COPY: VilleCopy = {
           },
           {
             q: "Accompagnez-vous les sous-traitants du Campus de l'Espace et de la filière spatiale ?",
-            a: "Oui. Pour les sous-traitants industriels et bureaux d'études gravitant autour du site ArianeGroup et du Campus de l'Espace — où voisinent Safran, SKF et des écoles d'ingénieurs comme l'INSA — on bâtit des portails techniques, de la recherche sémantique sur normes, plans et documentation qualité, et des agents qui automatisent devis, appels d'offres et reporting. Le code et les données restent chez vous.",
+            a: "Oui. Pour les sous-traitants industriels et bureaux d'études gravitant autour du site ArianeGroup et du Campus de l'Espace — où voisinent Safran, SKF et des écoles d'ingénieurs comme l'INSA — on bâtit des portails techniques, de la recherche sémantique sur normes, plans et documentation qualité, et des agents qui automatisent devis, appels d'offres et reporting. Le code et les données restent dans votre entreprise.",
           },
           {
             q: "Gérez-vous l'accueil multilingue des visiteurs de Giverny ?",
@@ -170,7 +170,7 @@ export const VERNON_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases de données et modèles livrés chez vous, hébergement UE possible chez un infogéreur de la vallée de la Seine. Vos équipes pilotent l'outil en autonomie, avec transfert de compétences et documentation, sans verrou technique ni abonnement imposé.",
+              "Code, bases de données et modèles livrés dans votre entreprise, hébergement UE possible chez un infogéreur de la vallée de la Seine. Vos équipes pilotent l'outil en autonomie, avec transfert de compétences et documentation, sans verrou technique ni abonnement imposé.",
           },
         ],
         pricing: [
@@ -206,7 +206,7 @@ export const VERNON_COPY: VilleCopy = {
           },
           {
             q: "Accompagnez-vous les sous-traitants du Campus de l'Espace et de la filière spatiale ?",
-            a: "Oui. Pour les sous-traitants industriels et bureaux d'études gravitant autour du site ArianeGroup et du Campus de l'Espace — où voisinent Safran, SKF et des écoles d'ingénieurs comme l'INSA — on bâtit des portails techniques, de la recherche sémantique sur normes, plans et documentation qualité, et des agents qui automatisent devis, appels d'offres et reporting. Le code et les données restent chez vous.",
+            a: "Oui. Pour les sous-traitants industriels et bureaux d'études gravitant autour du site ArianeGroup et du Campus de l'Espace — où voisinent Safran, SKF et des écoles d'ingénieurs comme l'INSA — on bâtit des portails techniques, de la recherche sémantique sur normes, plans et documentation qualité, et des agents qui automatisent devis, appels d'offres et reporting. Le code et les données restent dans votre entreprise.",
           },
           {
             q: "Gérez-vous l'accueil multilingue des visiteurs de Giverny ?",

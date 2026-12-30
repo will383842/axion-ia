@@ -84,7 +84,7 @@ export const LONGJUMEAU_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous, hébergement UE possible, documentation de reprise incluse. Le dirigeant, le pharmacien ou le professionnel de santé pilote l'outil en autonomie depuis Longjumeau, sans verrou technique ni abonnement imposé.",
+              "Code, bases et modèles livrés dans votre entreprise, hébergement UE possible, documentation de reprise incluse. Le dirigeant, le pharmacien ou le professionnel de santé pilote l'outil en autonomie depuis Longjumeau, sans verrou technique ni abonnement imposé.",
           },
         ],
         pricing: [
@@ -170,7 +170,7 @@ export const LONGJUMEAU_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous, hébergement UE possible, documentation de reprise incluse. Le dirigeant, le pharmacien ou le professionnel de santé pilote l'outil en autonomie depuis Longjumeau, sans verrou technique ni abonnement imposé.",
+              "Code, bases et modèles livrés dans votre entreprise, hébergement UE possible, documentation de reprise incluse. Le dirigeant, le pharmacien ou le professionnel de santé pilote l'outil en autonomie depuis Longjumeau, sans verrou technique ni abonnement imposé.",
           },
         ],
         pricing: [

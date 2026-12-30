@@ -80,7 +80,7 @@ export const EAUBONNE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible), avec documentation et transfert de compétences. Vos équipes — artisans, commerçants du centre-ville, soignants, gérants de PME industrielle — pilotent l'outil en autonomie, sans verrou ni abonnement imposé.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible), avec documentation et transfert de compétences. Vos équipes — artisans, commerçants du centre-ville, soignants, gérants de PME industrielle — pilotent l'outil en autonomie, sans verrou ni abonnement imposé.",
           },
         ],
         pricing: [
@@ -166,7 +166,7 @@ export const EAUBONNE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible), avec documentation et transfert de compétences. Vos équipes — artisans, commerçants du centre-ville, soignants, gérants de PME industrielle — pilotent l'outil en autonomie, sans verrou ni abonnement imposé.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible), avec documentation et transfert de compétences. Vos équipes — artisans, commerçants du centre-ville, soignants, gérants de PME industrielle — pilotent l'outil en autonomie, sans verrou ni abonnement imposé.",
           },
         ],
         pricing: [

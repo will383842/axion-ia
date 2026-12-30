@@ -82,7 +82,7 @@ export const LE_KREMLIN_BICETRE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous, hébergement UE possible. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé. Tout est transférable à un prestataire local du Val-de-Marne ou d'Île-de-France, ou repris en interne sans rétro-ingénierie.",
+              "Code source, bases de données et modèles livrés dans votre entreprise, hébergement UE possible. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé. Tout est transférable à un prestataire local du Val-de-Marne ou d'Île-de-France, ou repris en interne sans rétro-ingénierie.",
           },
         ],
         pricing: [
@@ -168,7 +168,7 @@ export const LE_KREMLIN_BICETRE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous, hébergement UE possible. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé. Tout est transférable à un prestataire local du Val-de-Marne ou d'Île-de-France, ou repris en interne sans rétro-ingénierie.",
+              "Code source, bases de données et modèles livrés dans votre entreprise, hébergement UE possible. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé. Tout est transférable à un prestataire local du Val-de-Marne ou d'Île-de-France, ou repris en interne sans rétro-ingénierie.",
           },
         ],
         pricing: [

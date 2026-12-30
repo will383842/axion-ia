@@ -83,7 +83,7 @@ export const SAINT_OUEN_L_AUMONE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes de Saint-Ouen-l'Aumône pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire local du Val-d'Oise ou repris en interne.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes de Saint-Ouen-l'Aumône pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire local du Val-d'Oise ou repris en interne.",
           },
         ],
         pricing: [
@@ -169,7 +169,7 @@ export const SAINT_OUEN_L_AUMONE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes de Saint-Ouen-l'Aumône pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire local du Val-d'Oise ou repris en interne.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes de Saint-Ouen-l'Aumône pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire local du Val-d'Oise ou repris en interne.",
           },
         ],
         pricing: [

@@ -84,7 +84,7 @@ export const CARQUEFOU_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous, hébergement UE possible. Vos équipes du parc de la Fleuriaye pilotent l'outil en autonomie après une formation sur site, documentation et transfert de compétences inclus, sans verrou technique ni abonnement imposé.",
+              "Code, bases et modèles livrés dans votre entreprise, hébergement UE possible. Vos équipes du parc de la Fleuriaye pilotent l'outil en autonomie après une formation sur site, documentation et transfert de compétences inclus, sans verrou technique ni abonnement imposé.",
           },
         ],
         pricing: [
@@ -170,7 +170,7 @@ export const CARQUEFOU_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous, hébergement UE possible. Vos équipes du parc de la Fleuriaye pilotent l'outil en autonomie après une formation sur site, documentation et transfert de compétences inclus, sans verrou technique ni abonnement imposé.",
+              "Code, bases et modèles livrés dans votre entreprise, hébergement UE possible. Vos équipes du parc de la Fleuriaye pilotent l'outil en autonomie après une formation sur site, documentation et transfert de compétences inclus, sans verrou technique ni abonnement imposé.",
           },
         ],
         pricing: [

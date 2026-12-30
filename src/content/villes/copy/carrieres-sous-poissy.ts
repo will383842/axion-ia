@@ -82,7 +82,7 @@ export const CARRIERES_SOUS_POISSY_COPY: VilleCopy = {
           {
             step: "Livraison et autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous, hébergement UE possible. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé. Transfert de compétences et documentation pour qu'un prestataire des Yvelines ou votre équipe interne puisse reprendre la main.",
+              "Code source, bases de données et modèles livrés dans votre entreprise, hébergement UE possible. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé. Transfert de compétences et documentation pour qu'un prestataire des Yvelines ou votre équipe interne puisse reprendre la main.",
           },
         ],
         pricing: [
@@ -168,7 +168,7 @@ export const CARRIERES_SOUS_POISSY_COPY: VilleCopy = {
           {
             step: "Livraison et autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous, hébergement UE possible. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé. Transfert de compétences et documentation pour qu'un prestataire des Yvelines ou votre équipe interne puisse reprendre la main.",
+              "Code source, bases de données et modèles livrés dans votre entreprise, hébergement UE possible. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé. Transfert de compétences et documentation pour qu'un prestataire des Yvelines ou votre équipe interne puisse reprendre la main.",
           },
         ],
         pricing: [

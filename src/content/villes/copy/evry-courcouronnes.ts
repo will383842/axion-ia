@@ -114,7 +114,7 @@ export const EVRY_COURCOURONNES_COPY: VilleCopy = {
         faq: [
           {
             q: "Construisez-vous des plateformes SaaS pour les startups biotech de Genopole à Évry-Courcouronnes ?",
-            a: "Oui. La génomique numérique étant l'un des trois axes stratégiques de Genopole, c'est un terrain prioritaire : nous développons des portails essais cliniques, des interfaces de traçabilité d'échantillons, des outils de recherche sémantique sur publications et de la gestion documentaire qualité, en intégrant dès la conception les contraintes RGPD et réglementaires propres aux biotechnologies. Code custom, hébergement en Union européenne, données qui restent chez vous.",
+            a: "Oui. La génomique numérique étant l'un des trois axes stratégiques de Genopole, c'est un terrain prioritaire : nous développons des portails essais cliniques, des interfaces de traçabilité d'échantillons, des outils de recherche sémantique sur publications et de la gestion documentaire qualité, en intégrant dès la conception les contraintes RGPD et réglementaires propres aux biotechnologies. Code custom, hébergement en Union européenne, données qui restent sous votre contrôle.",
           },
           {
             q: "Faites-vous de l'e-commerce pour les commerces de Le Spot (ex-Évry 2) ?",
@@ -134,7 +134,7 @@ export const EVRY_COURCOURONNES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Engagement contractuel sur le périmètre défini au devis, fourni à partir de 24 à 48 h selon la complexité. Conformité RGPD et hébergement des données en Union européenne par défaut, DPO sur demande. Nous revendiquons l'ensemble de la chaîne : UX/UI, mobile, e-commerce multi-CMS et intégration IA. Aucun verrou éditeur — votre site ou plateforme, votre code, votre documentation restent intégralement chez vous et reprenables en interne ou par tout intégrateur de l'écosystème Paris-Saclay après la mission.",
+          "Engagement contractuel sur le périmètre défini au devis, fourni à partir de 24 à 48 h selon la complexité. Conformité RGPD et hébergement des données en Union européenne par défaut, DPO sur demande. Nous revendiquons l'ensemble de la chaîne : UX/UI, mobile, e-commerce multi-CMS et intégration IA. Aucun verrou éditeur — votre site ou plateforme, votre code, votre documentation restent intégralement dans votre entreprise et reprenables en interne ou par tout intégrateur de l'écosystème Paris-Saclay après la mission.",
       },
       en: {
         hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms in Évry-Courcouronnes, capital of the Essonne and home to Genopole, France's leading biocluster — over 100,000 m² gathering around a hundred biotechnology companies across three axes: innovative therapies, industrial biotech and digital genomics. We build AI-native platforms for campus startups (Emerit Science, bYoRNA, Echoliv, Fungu'it), laboratories linked to the CNRGH, aerospace players around Arianespace and retailers of the Le Spot hyper-mall (formerly Évry 2). RAG chatbots, semantic search, conversational agents and business portals: custom code, EU hosting with GDPR compliance, zero vendor lock-in.",

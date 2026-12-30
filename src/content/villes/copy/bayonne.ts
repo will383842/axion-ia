@@ -84,7 +84,7 @@ export const BAYONNE_COPY: VilleCopy = {
           {
             step: "Mise en ligne & autonomie",
             detail:
-              "Mise en production, formation de vos équipes à l'administration du site et des agents IA, documentation remise. Vous gardez la main — code, données et comptes restent chez vous, transférables à tout prestataire du Pays basque ou repris en interne.",
+              "Mise en production, formation de vos équipes à l'administration du site et des agents IA, documentation remise. Vous gardez la main — code, données et comptes restent dans votre entreprise, transférables à tout prestataire du Pays basque ou repris en interne.",
           },
         ],
         pricing: [
@@ -136,7 +136,7 @@ export const BAYONNE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Hébergement en Union européenne par défaut, conformité RGPD, DPO sur demande — essentiel pour le e-commerce des producteurs basques et les données du négoce portuaire. Aucun verrou éditeur : code, données et comptes restent intégralement chez vous, transférables à tout prestataire du Pays basque ou repris en interne. Nous revendiquons l'UX/UI, le mobile-first, l'e-commerce multi-CMS (WooCommerce, Shopify, PrestaShop) et l'intégration IA. Devis remis à partir de 24-48 h selon la complexité, grille tarifaire publique.",
+          "Hébergement en Union européenne par défaut, conformité RGPD, DPO sur demande — essentiel pour le e-commerce des producteurs basques et les données du négoce portuaire. Aucun verrou éditeur : code, données et comptes restent intégralement dans votre entreprise, transférables à tout prestataire du Pays basque ou repris en interne. Nous revendiquons l'UX/UI, le mobile-first, l'e-commerce multi-CMS (WooCommerce, Shopify, PrestaShop) et l'intégration IA. Devis remis à partir de 24-48 h selon la complexité, grille tarifaire publique.",
       },
       en: {
         hero: "Bayonne and the BAB area (Bayonne-Anglet-Biarritz) has a fabric like no other: the Adour port, France's 9th, exports corn from the Maïsica silos by rail and hosts the Boucau-Tarnos steel industry (Celsa, Laminoir des Landes), TIMAC AGRO fertilizers and the CHANE bitumen terminal; the Technocité aeronautics-composites cluster (Pika Composites, Dassault in Anglet, Turbomeca subcontracting) accounts for 10,000 jobs; the Basque coast forms the world's 3rd surf-industry hub (Olatu incubator, Eurosima); and local agri-food lives off Jambon de Bayonne PGI and chocolate. Axion-IA.com builds AI-augmented websites and SaaS platforms for these businesses — from Basque producers' e-commerce to Izarbel software publishers.",

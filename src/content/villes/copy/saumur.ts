@@ -80,7 +80,7 @@ export const SAUMUR_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes — vignerons, guides, restaurateurs, agents administratifs du Cadre Noir — pilotent l'outil en autonomie, formation incluse, sans verrou ni abonnement imposé, transférable à un prestataire de la région angevine.",
+              "Code source, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes — vignerons, guides, restaurateurs, agents administratifs du Cadre Noir — pilotent l'outil en autonomie, formation incluse, sans verrou ni abonnement imposé, transférable à un prestataire de la région angevine.",
           },
         ],
         pricing: [
@@ -166,7 +166,7 @@ export const SAUMUR_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes — vignerons, guides, restaurateurs, agents administratifs du Cadre Noir — pilotent l'outil en autonomie, formation incluse, sans verrou ni abonnement imposé, transférable à un prestataire de la région angevine.",
+              "Code source, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes — vignerons, guides, restaurateurs, agents administratifs du Cadre Noir — pilotent l'outil en autonomie, formation incluse, sans verrou ni abonnement imposé, transférable à un prestataire de la région angevine.",
           },
         ],
         pricing: [

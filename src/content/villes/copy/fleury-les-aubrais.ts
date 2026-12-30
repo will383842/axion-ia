@@ -80,7 +80,7 @@ export const FLEURY_LES_AUBRAIS_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous, hébergement UE possible. Vos équipes des zones Dessaux ou Fleury-Saran pilotent l'outil en autonomie, formation incluse, sans verrou ni abonnement imposé. Reprise par un prestataire local de la région possible à tout moment.",
+              "Code source, bases et modèles livrés dans votre entreprise, hébergement UE possible. Vos équipes des zones Dessaux ou Fleury-Saran pilotent l'outil en autonomie, formation incluse, sans verrou ni abonnement imposé. Reprise par un prestataire local de la région possible à tout moment.",
           },
         ],
         pricing: [
@@ -166,7 +166,7 @@ export const FLEURY_LES_AUBRAIS_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous, hébergement UE possible. Vos équipes des zones Dessaux ou Fleury-Saran pilotent l'outil en autonomie, formation incluse, sans verrou ni abonnement imposé. Reprise par un prestataire local de la région possible à tout moment.",
+              "Code source, bases et modèles livrés dans votre entreprise, hébergement UE possible. Vos équipes des zones Dessaux ou Fleury-Saran pilotent l'outil en autonomie, formation incluse, sans verrou ni abonnement imposé. Reprise par un prestataire local de la région possible à tout moment.",
           },
         ],
         pricing: [

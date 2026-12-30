@@ -82,7 +82,7 @@ export const IVRY_SUR_SEINE_COPY: VilleCopy = {
           {
             step: "Recette, formation et passation",
             detail:
-              "Recette utilisateur sur site à Ivry, formation de vos équipes à l'administration du site et des fonctions IA, documentation runbook remise. Vous gardez la main : code, contenus et accès restent chez vous, reprenables en interne ou par tout intégrateur.",
+              "Recette utilisateur sur site à Ivry, formation de vos équipes à l'administration du site et des fonctions IA, documentation runbook remise. Vous gardez la main : code, contenus et accès restent dans votre entreprise, reprenables en interne ou par tout intégrateur.",
           },
         ],
         pricing: [
@@ -134,7 +134,7 @@ export const IVRY_SUR_SEINE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis à partir de 24-48 h selon la complexité. Développement en code custom, sans no-code : UX/UI, mobile-first, e-commerce multi-CMS et fonctions IA (chatbot RAG, recherche sémantique) sur mesure. Hébergement en Union européenne par défaut, conformité RGPD pensée dès la conception (minimisation, traçabilité, accessibilité). Aucun verrou éditeur : code, contenus et accès restent intégralement chez vous, repris en interne ou confiés à tout intégrateur. Respect d'un budget de performance Web Vitals strict pour des pages rapides et bien indexées.",
+          "Devis à partir de 24-48 h selon la complexité. Développement en code custom, sans no-code : UX/UI, mobile-first, e-commerce multi-CMS et fonctions IA (chatbot RAG, recherche sémantique) sur mesure. Hébergement en Union européenne par défaut, conformité RGPD pensée dès la conception (minimisation, traçabilité, accessibilité). Aucun verrou éditeur : code, contenus et accès restent intégralement dans votre entreprise, repris en interne ou confiés à tout intégrateur. Respect d'un budget de performance Web Vitals strict pour des pages rapides et bien indexées.",
       },
       en: {
         hero: "In Ivry-sur-Seine (Val-de-Marne, over 4,000 businesses, ~33,000 jobs), Axion-IA.com builds AI-augmented websites and SaaS platforms for a fast-changing local economy: Fnac Darty's omnichannel head office at Port d'Ivry, the Ivrywood / Studio Kremlin audiovisual village born in the former Stockvis factories, the Ivry Confluences urban project (145 ha, 340,000 sqm of tertiary and productive space developed by Sadev 94), the silver-economy hub of Charles-Foix hospital (AP-HP) and the digital players of the Cap de Seine business park (DocaPoste, Essilor, Softeam). We build in custom code — UX/UI, mobile, multi-CMS e-commerce, RAG chatbot, semantic search — hosted in the EU, GDPR-compliant, with no vendor lock-in.",

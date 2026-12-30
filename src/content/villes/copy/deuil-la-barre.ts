@@ -81,7 +81,7 @@ export const DEUIL_LA_BARRE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, avec une passation documentée. Solution transférable à tout prestataire local du Val-d'Oise ou reprise en interne.",
+              "Code source, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, avec une passation documentée. Solution transférable à tout prestataire local du Val-d'Oise ou reprise en interne.",
           },
         ],
         pricing: [
@@ -167,7 +167,7 @@ export const DEUIL_LA_BARRE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, avec une passation documentée. Solution transférable à tout prestataire local du Val-d'Oise ou reprise en interne.",
+              "Code source, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, avec une passation documentée. Solution transférable à tout prestataire local du Val-d'Oise ou reprise en interne.",
           },
         ],
         pricing: [

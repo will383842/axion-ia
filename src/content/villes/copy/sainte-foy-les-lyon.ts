@@ -82,7 +82,7 @@ export const SAINTE_FOY_LES_LYON_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE, ou HDS pour les acteurs de santé proches de l'Hôpital et de la Clinique Charcot). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, le tout transférable à tout prestataire local de l'ouest lyonnais.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE, ou HDS pour les acteurs de santé proches de l'Hôpital et de la Clinique Charcot). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, le tout transférable à tout prestataire local de l'ouest lyonnais.",
           },
         ],
         pricing: [
@@ -126,7 +126,7 @@ export const SAINTE_FOY_LES_LYON_COPY: VilleCopy = {
           },
           {
             q: "Pouvez-vous outiller un siège ou un sous-traitant des Laboratoires Boiron ?",
-            a: "Oui. On construit des plateformes métier et portails fournisseurs sur mesure, branchés sur vos systèmes existants (CRM, ERP), avec la traçabilité et l'auditabilité qu'attend le secteur pharmaceutique. On peut y ajouter une recherche sémantique sur vos référentiels et procédures. Le code est livré chez vous, hébergeable en UE, conforme RGPD et auditable de bout en bout.",
+            a: "Oui. On construit des plateformes métier et portails fournisseurs sur mesure, branchés sur vos systèmes existants (CRM, ERP), avec la traçabilité et l'auditabilité qu'attend le secteur pharmaceutique. On peut y ajouter une recherche sémantique sur vos référentiels et procédures. Le code est livré dans votre entreprise, hébergeable en UE, conforme RGPD et auditable de bout en bout.",
           },
           {
             q: "Concevez-vous des sites pour les commerces et professions libérales du Plateau de Sainte-Foy ?",
@@ -168,7 +168,7 @@ export const SAINTE_FOY_LES_LYON_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE, ou HDS pour les acteurs de santé proches de l'Hôpital et de la Clinique Charcot). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, le tout transférable à tout prestataire local de l'ouest lyonnais.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE, ou HDS pour les acteurs de santé proches de l'Hôpital et de la Clinique Charcot). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, le tout transférable à tout prestataire local de l'ouest lyonnais.",
           },
         ],
         pricing: [
@@ -212,7 +212,7 @@ export const SAINTE_FOY_LES_LYON_COPY: VilleCopy = {
           },
           {
             q: "Pouvez-vous outiller un siège ou un sous-traitant des Laboratoires Boiron ?",
-            a: "Oui. On construit des plateformes métier et portails fournisseurs sur mesure, branchés sur vos systèmes existants (CRM, ERP), avec la traçabilité et l'auditabilité qu'attend le secteur pharmaceutique. On peut y ajouter une recherche sémantique sur vos référentiels et procédures. Le code est livré chez vous, hébergeable en UE, conforme RGPD et auditable de bout en bout.",
+            a: "Oui. On construit des plateformes métier et portails fournisseurs sur mesure, branchés sur vos systèmes existants (CRM, ERP), avec la traçabilité et l'auditabilité qu'attend le secteur pharmaceutique. On peut y ajouter une recherche sémantique sur vos référentiels et procédures. Le code est livré dans votre entreprise, hébergeable en UE, conforme RGPD et auditable de bout en bout.",
           },
           {
             q: "Concevez-vous des sites pour les commerces et professions libérales du Plateau de Sainte-Foy ?",

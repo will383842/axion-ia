@@ -84,7 +84,7 @@ export const MEYZIEU_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible), documentés pour rester maîtrisés en interne. Aucun abonnement imposé : c'est à vous.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible), documentés pour rester maîtrisés en interne. Aucun abonnement imposé : c'est à vous.",
           },
         ],
         pricing: [

@@ -80,7 +80,7 @@ export const LAON_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous au pied de la butte-témoin (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, avec documentation et passation à un prestataire local des Hauts-de-France si besoin.",
+              "Code source, bases et modèles livrés dans vos locaux, au pied de la butte-témoin (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, avec documentation et passation à un prestataire local des Hauts-de-France si besoin.",
           },
         ],
         pricing: [
@@ -166,7 +166,7 @@ export const LAON_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous au pied de la butte-témoin (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, avec documentation et passation à un prestataire local des Hauts-de-France si besoin.",
+              "Code source, bases et modèles livrés dans vos locaux, au pied de la butte-témoin (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, avec documentation et passation à un prestataire local des Hauts-de-France si besoin.",
           },
         ],
         pricing: [

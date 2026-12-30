@@ -84,7 +84,7 @@ export const BETHUNE_COPY: VilleCopy = {
           {
             step: "Livraison et autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous, hébergement UE possible. On forme vos équipes pour qu'elles pilotent l'outil en autonomie depuis Béthune, sans verrou technique ni abonnement imposé, avec une documentation reprenable par tout prestataire.",
+              "Code source, bases de données et modèles livrés dans votre entreprise, hébergement UE possible. On forme vos équipes pour qu'elles pilotent l'outil en autonomie depuis Béthune, sans verrou technique ni abonnement imposé, avec une documentation reprenable par tout prestataire.",
           },
         ],
         pricing: [
@@ -170,7 +170,7 @@ export const BETHUNE_COPY: VilleCopy = {
           {
             step: "Livraison et autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous, hébergement UE possible. On forme vos équipes pour qu'elles pilotent l'outil en autonomie depuis Béthune, sans verrou technique ni abonnement imposé, avec une documentation reprenable par tout prestataire.",
+              "Code source, bases de données et modèles livrés dans votre entreprise, hébergement UE possible. On forme vos équipes pour qu'elles pilotent l'outil en autonomie depuis Béthune, sans verrou technique ni abonnement imposé, avec une documentation reprenable par tout prestataire.",
           },
         ],
         pricing: [

@@ -80,7 +80,7 @@ export const VILLENEUVE_SUR_LOT_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous, hébergement UE possible. On forme vos équipes — gérants, commerciaux, ouvriers de conserverie, vendeurs de bastide — à piloter l'outil en autonomie, sans verrou propriétaire ni abonnement imposé, avec une documentation transmissible.",
+              "Code source, bases de données et modèles livrés dans votre entreprise, hébergement UE possible. On forme vos équipes — gérants, commerciaux, ouvriers de conserverie, vendeurs de bastide — à piloter l'outil en autonomie, sans verrou propriétaire ni abonnement imposé, avec une documentation transmissible.",
           },
         ],
         pricing: [
@@ -166,7 +166,7 @@ export const VILLENEUVE_SUR_LOT_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous, hébergement UE possible. On forme vos équipes — gérants, commerciaux, ouvriers de conserverie, vendeurs de bastide — à piloter l'outil en autonomie, sans verrou propriétaire ni abonnement imposé, avec une documentation transmissible.",
+              "Code source, bases de données et modèles livrés dans votre entreprise, hébergement UE possible. On forme vos équipes — gérants, commerciaux, ouvriers de conserverie, vendeurs de bastide — à piloter l'outil en autonomie, sans verrou propriétaire ni abonnement imposé, avec une documentation transmissible.",
           },
         ],
         pricing: [

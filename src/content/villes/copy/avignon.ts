@@ -270,7 +270,7 @@ export const AVIGNON_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : vos équipes gèrent les outils en autonomie.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Aucun abonnement imposé : vos équipes gèrent les outils en autonomie.",
           },
         ],
         pricing: [

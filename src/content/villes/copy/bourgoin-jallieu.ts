@@ -84,7 +84,7 @@ export const BOURGOIN_JALLIEU_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : tout est transférable à un prestataire du Nord-Isère ou repris en interne.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Aucun abonnement imposé : tout est transférable à un prestataire du Nord-Isère ou repris en interne.",
           },
         ],
         pricing: [

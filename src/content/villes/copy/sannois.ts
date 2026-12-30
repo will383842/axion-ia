@@ -130,7 +130,7 @@ export const SANNOIS_COPY: VilleCopy = {
           },
           {
             q: "Où sont hébergées les données et est-ce conforme RGPD ?",
-            a: "Hébergement dans l'Union européenne par défaut, traitements documentés, conformité RGPD intégrée dès la conception. Vos données et votre code restent chez vous, transférables à tout prestataire de l'agglomération Val Parisis ou repris en interne.",
+            a: "Hébergement dans l'Union européenne par défaut, traitements documentés, conformité RGPD intégrée dès la conception. Vos données et votre code restent dans votre entreprise, transférables à tout prestataire de l'agglomération Val Parisis ou repris en interne.",
           },
         ],
         guarantees:

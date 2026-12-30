@@ -81,7 +81,7 @@ export const SAINT_LOUIS_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis Saint-Louis ou le bassin trinational, sans verrou ni abonnement imposé ; transfert de compétences et documentation inclus.",
+              "Code source, bases de données et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis Saint-Louis ou le bassin trinational, sans verrou ni abonnement imposé ; transfert de compétences et documentation inclus.",
           },
         ],
         pricing: [
@@ -167,7 +167,7 @@ export const SAINT_LOUIS_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis Saint-Louis ou le bassin trinational, sans verrou ni abonnement imposé ; transfert de compétences et documentation inclus.",
+              "Code source, bases de données et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis Saint-Louis ou le bassin trinational, sans verrou ni abonnement imposé ; transfert de compétences et documentation inclus.",
           },
         ],
         pricing: [

@@ -84,7 +84,7 @@ export const BOBIGNY_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible), conformes RGPD. Aucun abonnement imposé : c'est à vous.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible), conformes RGPD. Aucun abonnement imposé : c'est à vous.",
           },
         ],
         pricing: [

@@ -84,7 +84,7 @@ export const ALENCON_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous, hébergement UE possible. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire local de l'Orne, du Mans ou de Caen, ou repris en interne par votre service informatique.",
+              "Code, bases et modèles livrés dans votre entreprise, hébergement UE possible. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire local de l'Orne, du Mans ou de Caen, ou repris en interne par votre service informatique.",
           },
         ],
         pricing: [
@@ -170,7 +170,7 @@ export const ALENCON_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous, hébergement UE possible. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire local de l'Orne, du Mans ou de Caen, ou repris en interne par votre service informatique.",
+              "Code, bases et modèles livrés dans votre entreprise, hébergement UE possible. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire local de l'Orne, du Mans ou de Caen, ou repris en interne par votre service informatique.",
           },
         ],
         pricing: [

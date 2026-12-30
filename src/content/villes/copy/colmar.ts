@@ -84,7 +84,7 @@ export const COLMAR_COPY: VilleCopy = {
           {
             step: "Recette & autonomie",
             detail:
-              "Tests sur vos vraies données, formation de vos équipes à l'administration du site, remise de la documentation. Vous gardez la main : code, modèles et intégrations restent chez vous, repris en interne ou par tout intégrateur du Grand Est, sans verrou éditeur.",
+              "Tests sur vos vraies données, formation de vos équipes à l'administration du site, remise de la documentation. Vous gardez la main : code, modèles et intégrations restent dans votre entreprise, repris en interne ou par tout intégrateur du Grand Est, sans verrou éditeur.",
           },
         ],
         pricing: [
@@ -132,7 +132,7 @@ export const COLMAR_COPY: VilleCopy = {
           },
           {
             q: "Quel est le délai pour obtenir un devis et qui possède le code final ?",
-            a: "Devis à partir de 24-48 h selon la complexité, après un échange de cadrage. Le code, les modèles et les intégrations restent intégralement chez vous : vous pouvez reprendre la maintenance en interne ou la confier à tout intégrateur du Grand Est, sans verrou éditeur ni dépendance contractuelle à Axion-IA.com.",
+            a: "Devis à partir de 24-48 h selon la complexité, après un échange de cadrage. Le code, les modèles et les intégrations restent intégralement dans votre entreprise : vous pouvez reprendre la maintenance en interne ou la confier à tout intégrateur du Grand Est, sans verrou éditeur ni dépendance contractuelle à Axion-IA.com.",
           },
         ],
         guarantees:

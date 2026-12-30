@@ -80,7 +80,7 @@ export const VILLENEUVE_LE_ROI_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes villeneuvoises pilotent l'outil en autonomie, documentation et transfert de compétences inclus, sans verrou technique ni abonnement imposé. Repris en interne ou par un prestataire local d'Île-de-France à tout moment.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes villeneuvoises pilotent l'outil en autonomie, documentation et transfert de compétences inclus, sans verrou technique ni abonnement imposé. Repris en interne ou par un prestataire local d'Île-de-France à tout moment.",
           },
         ],
         pricing: [
@@ -166,7 +166,7 @@ export const VILLENEUVE_LE_ROI_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes villeneuvoises pilotent l'outil en autonomie, documentation et transfert de compétences inclus, sans verrou technique ni abonnement imposé. Repris en interne ou par un prestataire local d'Île-de-France à tout moment.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes villeneuvoises pilotent l'outil en autonomie, documentation et transfert de compétences inclus, sans verrou technique ni abonnement imposé. Repris en interne ou par un prestataire local d'Île-de-France à tout moment.",
           },
         ],
         pricing: [

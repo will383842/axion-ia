@@ -84,7 +84,7 @@ export const RODEZ_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible). Vos équipes aveyronnaises pilotent l'outil en autonomie, sans verrou propriétaire ni abonnement imposé, avec une passation documentée et une formation à la prise en main.",
+              "Code source, bases de données et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes aveyronnaises pilotent l'outil en autonomie, sans verrou propriétaire ni abonnement imposé, avec une passation documentée et une formation à la prise en main.",
           },
         ],
         pricing: [
@@ -174,7 +174,7 @@ export const RODEZ_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible). Vos équipes aveyronnaises pilotent l'outil en autonomie, sans verrou propriétaire ni abonnement imposé, avec une passation documentée et une formation à la prise en main.",
+              "Code source, bases de données et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes aveyronnaises pilotent l'outil en autonomie, sans verrou propriétaire ni abonnement imposé, avec une passation documentée et une formation à la prise en main.",
           },
         ],
         pricing: [

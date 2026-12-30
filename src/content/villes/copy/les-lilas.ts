@@ -82,7 +82,7 @@ export const LES_LILAS_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases de données et modèles livrés chez vous, hébergement UE possible, documentation et passation incluses. Vos équipes pilotent l'outil en autonomie depuis Les Lilas, sans verrou ni abonnement imposé, transférable à tout prestataire local d'Île-de-France.",
+              "Code, bases de données et modèles livrés dans votre entreprise, hébergement UE possible, documentation et passation incluses. Vos équipes pilotent l'outil en autonomie depuis Les Lilas, sans verrou ni abonnement imposé, transférable à tout prestataire local d'Île-de-France.",
           },
         ],
         pricing: [
@@ -168,7 +168,7 @@ export const LES_LILAS_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases de données et modèles livrés chez vous, hébergement UE possible, documentation et passation incluses. Vos équipes pilotent l'outil en autonomie depuis Les Lilas, sans verrou ni abonnement imposé, transférable à tout prestataire local d'Île-de-France.",
+              "Code, bases de données et modèles livrés dans votre entreprise, hébergement UE possible, documentation et passation incluses. Vos équipes pilotent l'outil en autonomie depuis Les Lilas, sans verrou ni abonnement imposé, transférable à tout prestataire local d'Île-de-France.",
           },
         ],
         pricing: [

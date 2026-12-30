@@ -82,7 +82,7 @@ export const PANTIN_COPY: VilleCopy = {
           {
             step: "Recette, mise en ligne et passation",
             detail:
-              "Tests, optimisation des performances (Web Vitals), mise en ligne et formation de votre équipe à Pantin. Vous repartez autonome : code, données et accès restent chez vous, sans verrou éditeur ni dépendance Axion-IA.com.",
+              "Tests, optimisation des performances (Web Vitals), mise en ligne et formation de votre équipe à Pantin. Vous repartez autonome : code, données et accès restent dans votre entreprise, sans verrou éditeur ni dépendance Axion-IA.com.",
           },
         ],
         pricing: [
@@ -130,7 +130,7 @@ export const PANTIN_COPY: VilleCopy = {
           },
           {
             q: "Où sont hébergées les données et suis-je dépendant d'Axion-IA.com ensuite ?",
-            a: "Hébergement en Union européenne, conformité RGPD dès la conception (privacy by design). Tout est livré en code custom, sans no-code propriétaire : code, données et accès restent chez vous. Vous pouvez reprendre la maintenance en interne ou la confier à tout prestataire — aucun verrou éditeur, aucune dépendance contractuelle imposée.",
+            a: "Hébergement en Union européenne, conformité RGPD dès la conception (privacy by design). Tout est livré en code custom, sans no-code propriétaire : code, données et accès restent dans votre entreprise. Vous pouvez reprendre la maintenance en interne ou la confier à tout prestataire — aucun verrou éditeur, aucune dépendance contractuelle imposée.",
           },
         ],
         guarantees:

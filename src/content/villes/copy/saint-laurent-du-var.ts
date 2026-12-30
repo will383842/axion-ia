@@ -80,7 +80,7 @@ export const SAINT_LAURENT_DU_VAR_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : la plateforme est à vous, transférable à tout prestataire de la métropole niçoise.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Aucun abonnement imposé : la plateforme est à vous, transférable à tout prestataire de la métropole niçoise.",
           },
         ],
         pricing: [

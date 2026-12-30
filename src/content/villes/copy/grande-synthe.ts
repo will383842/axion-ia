@@ -82,7 +82,7 @@ export const GRANDE_SYNTHE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie via une documentation claire et une session de transfert dédiée, sans verrou technique ni abonnement imposé par Axion-IA.com — et l'ensemble reste repris en interne ou par un prestataire local des Hauts-de-France.",
+              "Code source, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie via une documentation claire et une session de transfert dédiée, sans verrou technique ni abonnement imposé par Axion-IA.com — et l'ensemble reste repris en interne ou par un prestataire local des Hauts-de-France.",
           },
         ],
         pricing: [
@@ -168,7 +168,7 @@ export const GRANDE_SYNTHE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie via une documentation claire et une session de transfert dédiée, sans verrou technique ni abonnement imposé par Axion-IA.com — et l'ensemble reste repris en interne ou par un prestataire local des Hauts-de-France.",
+              "Code source, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie via une documentation claire et une session de transfert dédiée, sans verrou technique ni abonnement imposé par Axion-IA.com — et l'ensemble reste repris en interne ou par un prestataire local des Hauts-de-France.",
           },
         ],
         pricing: [

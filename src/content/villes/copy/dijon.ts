@@ -532,7 +532,7 @@ export const DIJON_COPY: VilleCopy = {
           },
           {
             q: "Mes données restent-elles chez moi ou partent-elles chez Axion-IA.com ?",
-            a: "Toujours chez vous. Modèles IA déployés sur votre infra (cloud privé, on-premise) ou sur infra dédiée en UE si vous préférez. Confidentialité assurée dès le cadrage, RGPD strict, DPO sur demande.",
+            a: "Toujours : elles restent sous votre contrôle. Modèles IA déployés sur votre infra (cloud privé, on-premise) ou sur infra dédiée en UE si vous préférez. Confidentialité assurée dès le cadrage, RGPD strict, DPO sur demande.",
           },
           {
             q: "Quels modèles IA utilisez-vous pour les secteurs spécifiques à Dijon ?",
@@ -710,7 +710,7 @@ export const DIJON_COPY: VilleCopy = {
           },
           {
             q: "La session est-elle totalement confidentielle ?",
-            a: "Oui. Confidentialité stricte dès le cadrage, vos données ne quittent pas vos locaux dijonnais, aucun partage avec d'autres clients. Vos données de dégustation, formules ou données clients restent chez vous.",
+            a: "Oui. Confidentialité stricte dès le cadrage, vos données ne quittent pas vos locaux dijonnais, aucun partage avec d'autres clients. Vos données de dégustation, formules ou données clients restent sous votre contrôle.",
           },
           {
             q: "Faut-il une expérience préalable en IA ?",
@@ -846,7 +846,7 @@ export const DIJON_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : c'est à vous.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Aucun abonnement imposé : c'est à vous.",
           },
         ],
         pricing: [

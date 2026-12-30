@@ -151,7 +151,7 @@ export const REIMS_COPY: VilleCopy = {
           },
           {
             q: "Mes données de production Champagne restent-elles confidentielles ?",
-            a: "Oui. Confidentialité stricte dès le démarrage, données traitées exclusivement sur vos infrastructures, aucune extraction vers nos serveurs. Conformité RGPD stricte — les recettes, fiches techniques et données export restent chez vous.",
+            a: "Oui. Confidentialité stricte dès le démarrage, données traitées exclusivement sur vos infrastructures, aucune extraction vers nos serveurs. Conformité RGPD stricte — les recettes, fiches techniques et données export restent sous votre contrôle.",
           },
           {
             q: "Comment se déroule la restitution finale à Reims ?",
@@ -526,7 +526,7 @@ export const REIMS_COPY: VilleCopy = {
           },
           {
             q: "Mes données de production Champagne et de R&D bioéconomie restent-elles confidentielles ?",
-            a: "Toujours chez vous. Modèles IA déployés sur votre infra (cloud privé, on-premise, serveur dédié) ou sur infra dédiée si vous préférez (souveraineté UE). Confidentialité assurée dès le cadrage, RGPD strict, DPO sur demande.",
+            a: "Toujours : elles restent sous votre contrôle. Modèles IA déployés sur votre infra (cloud privé, on-premise, serveur dédié) ou sur infra dédiée si vous préférez (souveraineté UE). Confidentialité assurée dès le cadrage, RGPD strict, DPO sur demande.",
           },
           {
             q: "Quels modèles IA utilisez-vous pour les cas multilingues export Champagne ?",
@@ -844,7 +844,7 @@ export const REIMS_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : c'est à vous.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Aucun abonnement imposé : c'est à vous.",
           },
         ],
         pricing: [

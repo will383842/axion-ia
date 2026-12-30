@@ -84,7 +84,7 @@ export const L_ISLE_SUR_LA_SORGUE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous, hébergement UE possible. Vos équipes pilotent l'outil en autonomie depuis L'Isle-sur-la-Sorgue, sans verrou ni abonnement imposé, au rythme des saisons, des foires et des arrivages de stock, avec une documentation et une passation claires.",
+              "Code, bases et modèles livrés dans votre entreprise, hébergement UE possible. Vos équipes pilotent l'outil en autonomie depuis L'Isle-sur-la-Sorgue, sans verrou ni abonnement imposé, au rythme des saisons, des foires et des arrivages de stock, avec une documentation et une passation claires.",
           },
         ],
         pricing: [
@@ -170,7 +170,7 @@ export const L_ISLE_SUR_LA_SORGUE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous, hébergement UE possible. Vos équipes pilotent l'outil en autonomie depuis L'Isle-sur-la-Sorgue, sans verrou ni abonnement imposé, au rythme des saisons, des foires et des arrivages de stock, avec une documentation et une passation claires.",
+              "Code, bases et modèles livrés dans votre entreprise, hébergement UE possible. Vos équipes pilotent l'outil en autonomie depuis L'Isle-sur-la-Sorgue, sans verrou ni abonnement imposé, au rythme des saisons, des foires et des arrivages de stock, avec une documentation et une passation claires.",
           },
         ],
         pricing: [

@@ -82,7 +82,7 @@ export const CAMBRAI_COPY: VilleCopy = {
           {
             step: "Recette, mise en ligne & passation",
             detail:
-              "Tests sur vos volumes réels, optimisation des performances (Web Vitals), mise en production et formation de vos équipes. Vous repartez autonomes — code, contenus et accès restent chez vous, transférables à tout prestataire des Hauts-de-France ou repris en interne.",
+              "Tests sur vos volumes réels, optimisation des performances (Web Vitals), mise en production et formation de vos équipes. Vous repartez autonomes — code, contenus et accès restent dans votre entreprise, transférables à tout prestataire des Hauts-de-France ou repris en interne.",
           },
         ],
         pricing: [
@@ -134,7 +134,7 @@ export const CAMBRAI_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis à partir de 24 à 48 h selon la complexité. Hébergement dans l'Union européenne et conformité RGPD par défaut (minimisation, registre, droit à l'effacement, DPO sur demande). Code custom auditable, zéro lock-in éditeur : votre site, vos contenus et vos accès restent intégralement chez vous, transférables à tout prestataire des Hauts-de-France ou repris en interne. UX/UI, mobile, e-commerce multi-CMS et IA couverts de bout en bout. Performances Web Vitals optimisées à la mise en ligne, et formation de vos équipes pour une autonomie réelle après la passation.",
+          "Devis à partir de 24 à 48 h selon la complexité. Hébergement dans l'Union européenne et conformité RGPD par défaut (minimisation, registre, droit à l'effacement, DPO sur demande). Code custom auditable, zéro lock-in éditeur : votre site, vos contenus et vos accès restent intégralement dans votre entreprise, transférables à tout prestataire des Hauts-de-France ou repris en interne. UX/UI, mobile, e-commerce multi-CMS et IA couverts de bout en bout. Performances Web Vitals optimisées à la mise en ligne, et formation de vos équipes pour une autonomie réelle après la passation.",
       },
       en: {
         hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms in Cambrai (59) and across the Cambrésis. Our ground is not an abstract business district: it is e-Valley, Europe's largest e-logistics park built on the former Cambrai-Épinoy Air Base 103, where players such as Haddad Brands (Converse, Levi's, Nike licences), Sun City and wholesaler Bils Deroo run massive e-commerce flows; it is also the luxury lace of Caudry (Sophie Hallette, Solstiss, Jean Bracq), the agri-food sector in full reconversion at Escaudœuvres (Tereos site taken over by Agristo) and confectioners like Afchain in the Cantimpré industrial zone. For these companies we build showcase sites, multi-CMS e-commerce stores and business platforms with embedded AI (semantic search, RAG chatbot, product-sheet generation, conversational agents) — custom code, European Union hosting, GDPR-compliant, zero vendor lock-in.",

@@ -82,7 +82,7 @@ export const AURILLAC_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible), documentation et passation comprises. Vos équipes pilotent l'outil en autonomie depuis le bassin aurillacois, sans verrou ni abonnement imposé, transférable à tout prestataire cantalien ou auvergnat.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible), documentation et passation comprises. Vos équipes pilotent l'outil en autonomie depuis le bassin aurillacois, sans verrou ni abonnement imposé, transférable à tout prestataire cantalien ou auvergnat.",
           },
         ],
         pricing: [
@@ -168,7 +168,7 @@ export const AURILLAC_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible), documentation et passation comprises. Vos équipes pilotent l'outil en autonomie depuis le bassin aurillacois, sans verrou ni abonnement imposé, transférable à tout prestataire cantalien ou auvergnat.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible), documentation et passation comprises. Vos équipes pilotent l'outil en autonomie depuis le bassin aurillacois, sans verrou ni abonnement imposé, transférable à tout prestataire cantalien ou auvergnat.",
           },
         ],
         pricing: [

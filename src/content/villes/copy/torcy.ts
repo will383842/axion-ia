@@ -84,7 +84,7 @@ export const TORCY_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis Torcy, avec documentation, passation et formation, sans verrou technique ni abonnement imposé par Axion-IA.com ; tout reste transférable à un prestataire de l'est francilien si vous le souhaitez.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis Torcy, avec documentation, passation et formation, sans verrou technique ni abonnement imposé par Axion-IA.com ; tout reste transférable à un prestataire de l'est francilien si vous le souhaitez.",
           },
         ],
         pricing: [
@@ -170,7 +170,7 @@ export const TORCY_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis Torcy, avec documentation, passation et formation, sans verrou technique ni abonnement imposé par Axion-IA.com ; tout reste transférable à un prestataire de l'est francilien si vous le souhaitez.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis Torcy, avec documentation, passation et formation, sans verrou technique ni abonnement imposé par Axion-IA.com ; tout reste transférable à un prestataire de l'est francilien si vous le souhaitez.",
           },
         ],
         pricing: [

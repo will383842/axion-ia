@@ -120,7 +120,7 @@ export const AGEN_COPY: VilleCopy = {
           },
           {
             q: "Pouvez-vous répondre aux exigences documentaires d'un acteur pharma comme ceux d'Agen ?",
-            a: "Oui. Le bassin agenais étant dominé par la pharma-chimie (UPSA, CURIA, ~44% de l'emploi industriel local), nous savons construire des portails internes, des moteurs de recherche sur référentiels réglementaires et qualité, et des chatbots RAG sur documentation, avec une logique RGPD-by-design et la maîtrise des données chez vous.",
+            a: "Oui. Le bassin agenais étant dominé par la pharma-chimie (UPSA, CURIA, ~44% de l'emploi industriel local), nous savons construire des portails internes, des moteurs de recherche sur référentiels réglementaires et qualité, et des chatbots RAG sur documentation, avec une logique RGPD-by-design et la maîtrise des données dans votre entreprise.",
           },
           {
             q: "Travaillez-vous avec les entreprises de l'Agropole et du Technopole Agen-Garonne ?",

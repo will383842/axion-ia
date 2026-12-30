@@ -84,7 +84,7 @@ export const CUGNAUX_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire toulousain ou à une agence locale de la couronne sud-ouest si vous le souhaitez.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire toulousain ou à une agence locale de la couronne sud-ouest si vous le souhaitez.",
           },
         ],
         pricing: [
@@ -170,7 +170,7 @@ export const CUGNAUX_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire toulousain ou à une agence locale de la couronne sud-ouest si vous le souhaitez.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire toulousain ou à une agence locale de la couronne sud-ouest si vous le souhaitez.",
           },
         ],
         pricing: [

@@ -84,7 +84,7 @@ export const SAVIGNY_SUR_ORGE_COPY: VilleCopy = {
           {
             step: "Mise en ligne et autonomie",
             detail:
-              "Mise en production, formation de votre équipe à l'administration du site et des agents IA, documentation remise. Vous gardez la main : modèles, contenus et accès restent chez vous, transférables à tout prestataire francilien, sans dépendance Axion-IA.com.",
+              "Mise en production, formation de votre équipe à l'administration du site et des agents IA, documentation remise. Vous gardez la main : modèles, contenus et accès restent dans votre entreprise, transférables à tout prestataire francilien, sans dépendance Axion-IA.com.",
           },
         ],
         pricing: [

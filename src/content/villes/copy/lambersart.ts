@@ -116,7 +116,7 @@ export const LAMBERSART_COPY: VilleCopy = {
           },
           {
             q: "Pouvez-vous gérer les contraintes de sécurité et de souveraineté des acteurs tech de Lambersart ?",
-            a: "Oui. Pour un environnement comme celui du Pont Royal (équipements de communication, trafic aérien, défense), nous travaillons en code custom avec hébergement UE, conformité RGPD et choix de modèles IA souverains quand le contexte l'exige. Les données restent chez vous, sans verrou éditeur, et la stack est transférable à vos équipes.",
+            a: "Oui. Pour un environnement comme celui du Pont Royal (équipements de communication, trafic aérien, défense), nous travaillons en code custom avec hébergement UE, conformité RGPD et choix de modèles IA souverains quand le contexte l'exige. Les données restent sous votre contrôle, sans verrou éditeur, et la stack est transférable à vos équipes.",
           },
           {
             q: "Faites-vous des e-commerce pour les commerces et professions libérales du Canon d'Or ?",

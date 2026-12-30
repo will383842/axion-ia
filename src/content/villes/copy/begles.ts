@@ -80,7 +80,7 @@ export const BEGLES_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : repris en interne ou transférable à tout prestataire de Bordeaux Métropole.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Aucun abonnement imposé : repris en interne ou transférable à tout prestataire de Bordeaux Métropole.",
           },
         ],
         pricing: [

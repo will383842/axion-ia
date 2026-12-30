@@ -84,7 +84,7 @@ export const BIARRITZ_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes du BAB pilotent l'outil en autonomie après transfert de compétences, sans verrou ni abonnement imposé, et peuvent reprendre la main ou confier la maintenance à un prestataire local.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes du BAB pilotent l'outil en autonomie après transfert de compétences, sans verrou ni abonnement imposé, et peuvent reprendre la main ou confier la maintenance à un prestataire local.",
           },
         ],
         pricing: [
@@ -170,7 +170,7 @@ export const BIARRITZ_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes du BAB pilotent l'outil en autonomie après transfert de compétences, sans verrou ni abonnement imposé, et peuvent reprendre la main ou confier la maintenance à un prestataire local.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes du BAB pilotent l'outil en autonomie après transfert de compétences, sans verrou ni abonnement imposé, et peuvent reprendre la main ou confier la maintenance à un prestataire local.",
           },
         ],
         pricing: [

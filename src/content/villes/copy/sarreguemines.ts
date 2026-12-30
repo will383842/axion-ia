@@ -84,7 +84,7 @@ export const SARREGUEMINES_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, avec documentation et passation — transférable à tout prestataire local de Moselle-Est ou repris en interne.",
+              "Code source, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, avec documentation et passation — transférable à tout prestataire local de Moselle-Est ou repris en interne.",
           },
         ],
         pricing: [
@@ -170,7 +170,7 @@ export const SARREGUEMINES_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, avec documentation et passation — transférable à tout prestataire local de Moselle-Est ou repris en interne.",
+              "Code source, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, avec documentation et passation — transférable à tout prestataire local de Moselle-Est ou repris en interne.",
           },
         ],
         pricing: [

@@ -84,7 +84,7 @@ export const VIERZON_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible) après une passation depuis votre site vierzonnais. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout moment.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible) après une passation depuis votre site vierzonnais. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout moment.",
           },
         ],
         pricing: [
@@ -170,7 +170,7 @@ export const VIERZON_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible) après une passation depuis votre site vierzonnais. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout moment.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible) après une passation depuis votre site vierzonnais. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout moment.",
           },
         ],
         pricing: [

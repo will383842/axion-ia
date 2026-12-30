@@ -272,7 +272,7 @@ export const VITRY_SUR_SEINE_COPY: VilleCopy = {
           {
             step: "Mise en production & autonomie",
             detail:
-              "Déploiement, monitoring Core Web Vitals, formation de vos équipes à l'administration et runbook remis. Vous gardez la main : code, contenus et modèles restent chez vous, repris en interne ou par tout prestataire de Seine-Amont, sans verrou Axion-IA.com.",
+              "Déploiement, monitoring Core Web Vitals, formation de vos équipes à l'administration et runbook remis. Vous gardez la main : code, contenus et modèles restent dans votre entreprise, repris en interne ou par tout prestataire de Seine-Amont, sans verrou Axion-IA.com.",
           },
         ],
         pricing: [
@@ -320,7 +320,7 @@ export const VITRY_SUR_SEINE_COPY: VilleCopy = {
           },
           {
             q: "Quels délais et quelle autonomie après la livraison ?",
-            a: "Le devis est remis à partir de 24-48 h selon la complexité du projet. À la livraison, le code, les contenus et les modèles restent chez vous : vos équipes administrent le site en autonomie après formation, et tout prestataire de Seine-Amont peut reprendre la maintenance. Aucun verrou éditeur, aucune dépendance contractuelle imposée par Axion-IA.com.",
+            a: "Le devis est remis à partir de 24-48 h selon la complexité du projet. À la livraison, le code, les contenus et les modèles restent dans votre entreprise : vos équipes administrent le site en autonomie après formation, et tout prestataire de Seine-Amont peut reprendre la maintenance. Aucun verrou éditeur, aucune dépendance contractuelle imposée par Axion-IA.com.",
           },
         ],
         guarantees:

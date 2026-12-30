@@ -83,7 +83,7 @@ export const SAINT_MICHEL_SUR_ORGE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible), avec documentation et passation. Vos équipes pilotent l'outil en autonomie depuis Saint-Michel-sur-Orge, sans verrou technique ni abonnement imposé, et peuvent confier la maintenance à tout prestataire francilien.",
+              "Code source, bases de données et modèles livrés dans votre entreprise (hébergement UE possible), avec documentation et passation. Vos équipes pilotent l'outil en autonomie depuis Saint-Michel-sur-Orge, sans verrou technique ni abonnement imposé, et peuvent confier la maintenance à tout prestataire francilien.",
           },
         ],
         pricing: [
@@ -169,7 +169,7 @@ export const SAINT_MICHEL_SUR_ORGE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible), avec documentation et passation. Vos équipes pilotent l'outil en autonomie depuis Saint-Michel-sur-Orge, sans verrou technique ni abonnement imposé, et peuvent confier la maintenance à tout prestataire francilien.",
+              "Code source, bases de données et modèles livrés dans votre entreprise (hébergement UE possible), avec documentation et passation. Vos équipes pilotent l'outil en autonomie depuis Saint-Michel-sur-Orge, sans verrou technique ni abonnement imposé, et peuvent confier la maintenance à tout prestataire francilien.",
           },
         ],
         pricing: [

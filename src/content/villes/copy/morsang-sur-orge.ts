@@ -81,7 +81,7 @@ export const MORSANG_SUR_ORGE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible), documentation et passation incluses. Vos équipes pilotent l'outil en autonomie depuis Morsang-sur-Orge, sans verrou propriétaire ni abonnement imposé, transférable à tout prestataire de l'Essonne.",
+              "Code source, bases de données et modèles livrés dans votre entreprise (hébergement UE possible), documentation et passation incluses. Vos équipes pilotent l'outil en autonomie depuis Morsang-sur-Orge, sans verrou propriétaire ni abonnement imposé, transférable à tout prestataire de l'Essonne.",
           },
         ],
         pricing: [
@@ -167,7 +167,7 @@ export const MORSANG_SUR_ORGE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible), documentation et passation incluses. Vos équipes pilotent l'outil en autonomie depuis Morsang-sur-Orge, sans verrou propriétaire ni abonnement imposé, transférable à tout prestataire de l'Essonne.",
+              "Code source, bases de données et modèles livrés dans votre entreprise (hébergement UE possible), documentation et passation incluses. Vos équipes pilotent l'outil en autonomie depuis Morsang-sur-Orge, sans verrou propriétaire ni abonnement imposé, transférable à tout prestataire de l'Essonne.",
           },
         ],
         pricing: [

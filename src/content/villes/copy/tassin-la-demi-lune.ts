@@ -84,7 +84,7 @@ export const TASSIN_LA_DEMI_LUNE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible), documentation et formation comprises. Vos équipes pilotent l'outil en autonomie depuis Tassin, sans verrou technique ni abonnement imposé, avec un transfert possible vers un prestataire de la Métropole de Lyon.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible), documentation et formation comprises. Vos équipes pilotent l'outil en autonomie depuis Tassin, sans verrou technique ni abonnement imposé, avec un transfert possible vers un prestataire de la Métropole de Lyon.",
           },
         ],
         pricing: [
@@ -170,7 +170,7 @@ export const TASSIN_LA_DEMI_LUNE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible), documentation et formation comprises. Vos équipes pilotent l'outil en autonomie depuis Tassin, sans verrou technique ni abonnement imposé, avec un transfert possible vers un prestataire de la Métropole de Lyon.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible), documentation et formation comprises. Vos équipes pilotent l'outil en autonomie depuis Tassin, sans verrou technique ni abonnement imposé, avec un transfert possible vers un prestataire de la Métropole de Lyon.",
           },
         ],
         pricing: [

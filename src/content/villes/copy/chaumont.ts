@@ -84,7 +84,7 @@ export const CHAUMONT_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible à Chaumont ou dans le Grand Est). Vos équipes pilotent l'outil en autonomie, avec documentation et passation, sans verrou technique ni abonnement imposé par Axion-IA.com.",
+              "Code source, bases de données et modèles livrés dans votre entreprise (hébergement UE possible à Chaumont ou dans le Grand Est). Vos équipes pilotent l'outil en autonomie, avec documentation et passation, sans verrou technique ni abonnement imposé par Axion-IA.com.",
           },
         ],
         pricing: [
@@ -170,7 +170,7 @@ export const CHAUMONT_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible à Chaumont ou dans le Grand Est). Vos équipes pilotent l'outil en autonomie, avec documentation et passation, sans verrou technique ni abonnement imposé par Axion-IA.com.",
+              "Code source, bases de données et modèles livrés dans votre entreprise (hébergement UE possible à Chaumont ou dans le Grand Est). Vos équipes pilotent l'outil en autonomie, avec documentation et passation, sans verrou technique ni abonnement imposé par Axion-IA.com.",
           },
         ],
         pricing: [

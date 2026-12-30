@@ -84,7 +84,7 @@ export const BOURGES_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : repris en interne ou transmis à tout prestataire du Cher.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Aucun abonnement imposé : repris en interne ou transmis à tout prestataire du Cher.",
           },
         ],
         pricing: [

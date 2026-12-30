@@ -82,7 +82,7 @@ export const SAINT_CYR_L_ECOLE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible, en France). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire local de Versailles, Guyancourt ou du bassin de Montigny-le-Bretonneux. Documentation, prise en main et passation incluses pour que l'outil survive à tout changement de fournisseur.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible, en France). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire local de Versailles, Guyancourt ou du bassin de Montigny-le-Bretonneux. Documentation, prise en main et passation incluses pour que l'outil survive à tout changement de fournisseur.",
           },
         ],
         pricing: [
@@ -168,7 +168,7 @@ export const SAINT_CYR_L_ECOLE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible, en France). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire local de Versailles, Guyancourt ou du bassin de Montigny-le-Bretonneux. Documentation, prise en main et passation incluses pour que l'outil survive à tout changement de fournisseur.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible, en France). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire local de Versailles, Guyancourt ou du bassin de Montigny-le-Bretonneux. Documentation, prise en main et passation incluses pour que l'outil survive à tout changement de fournisseur.",
           },
         ],
         pricing: [

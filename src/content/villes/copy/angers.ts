@@ -535,7 +535,7 @@ export const ANGERS_COPY: VilleCopy = {
           },
           {
             q: "Mes données industrielles ou de R&D restent-elles chez moi ?",
-            a: "Toujours chez vous. Modèles IA déployés sur votre infra (cloud privé, on-premise, serveur dédié) ou sur infra dédiée UE si vous préférez. Confidentialité assurée dès le cadrage, RGPD strict, DPO sur demande. Particulièrement important pour les acteurs de défense (Thales) ou de R&D végétale sensible.",
+            a: "Toujours : elles restent sous votre contrôle. Modèles IA déployés sur votre infra (cloud privé, on-premise, serveur dédié) ou sur infra dédiée UE si vous préférez. Confidentialité assurée dès le cadrage, RGPD strict, DPO sur demande. Particulièrement important pour les acteurs de défense (Thales) ou de R&D végétale sensible.",
           },
           {
             q: "Que se passe-t-il si l'IA produit des erreurs sur des données critiques ?",
@@ -852,7 +852,7 @@ export const ANGERS_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : c'est à vous.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Aucun abonnement imposé : c'est à vous.",
           },
         ],
         pricing: [

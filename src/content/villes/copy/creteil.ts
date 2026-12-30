@@ -323,7 +323,7 @@ export const CRETEIL_COPY: VilleCopy = {
           },
           {
             q: "Où sont hébergées les données et qui en garde la maîtrise ?",
-            a: "Hébergement en Union européenne par défaut, conforme RGPD, avec option HDS pour les données de santé. Le code, le design system, les modèles et la documentation runbook restent intégralement chez vous : votre plateforme est reprenable par vos équipes ou tout intégrateur après la mission, sans dépendance Axion-IA.com ni licence imposée.",
+            a: "Hébergement en Union européenne par défaut, conforme RGPD, avec option HDS pour les données de santé. Le code, le design system, les modèles et la documentation runbook restent intégralement dans votre entreprise : votre plateforme est reprenable par vos équipes ou tout intégrateur après la mission, sans dépendance Axion-IA.com ni licence imposée.",
           },
           {
             q: "Accompagnez-vous les structures publiques et l'UPEC sur leurs plateformes ?",
@@ -331,7 +331,7 @@ export const CRETEIL_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Engagement contractuel sur le périmètre et les délais convenus à la signature (SOW à prix forfaitaire, devis établi à partir de 24-48 h selon la complexité). Conformité RGPD et hébergement en UE par défaut, option HDS pour les données de santé du pôle Mondor, accessibilité RGAA pour les projets publics. Aucun verrou éditeur : code custom, design system, modèles et documentation restent chez vous, repris par vos équipes ou tout intégrateur. Vos référents internes sont formés et autonomes après la mise en ligne.",
+          "Engagement contractuel sur le périmètre et les délais convenus à la signature (SOW à prix forfaitaire, devis établi à partir de 24-48 h selon la complexité). Conformité RGPD et hébergement en UE par défaut, option HDS pour les données de santé du pôle Mondor, accessibilité RGAA pour les projets publics. Aucun verrou éditeur : code custom, design system, modèles et documentation restent dans votre entreprise, repris par vos équipes ou tout intégrateur. Vos référents internes sont formés et autonomes après la mise en ligne.",
       },
       en: {
         hero: "Axion-IA.com builds AI-augmented websites and SaaS platforms in Créteil, anchored in the real fabric of the Val-de-Marne préfecture: the health and life-sciences ecosystem orbiting the Henri-Mondor teaching hospital (AP-HP), the Mondor Biomedical Research Institute (IMRB, Inserm/UPEC, 17 teams) and the Bio&D incubator at the Échat centre. We craft patient platforms, clinical portals, MedTech/HealthTech sites, e-commerce spaces for the Créteil Soleil retail hub and business tools for Val-de-Marne public services — RAG chatbots, semantic search, conversational agents, UX/UI and mobile journeys. Custom code, EU/GDPR hosting (HDS option for health data), zero vendor lock-in.",

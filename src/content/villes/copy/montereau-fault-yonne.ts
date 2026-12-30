@@ -80,7 +80,7 @@ export const MONTEREAU_FAULT_YONNE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous, avec hébergement UE possible. Vos équipes du port, de l'atelier industriel ou de la boutique pilotent l'outil en autonomie, documentation et passation à l'appui, sans verrou technique ni abonnement imposé par Axion-IA.com.",
+              "Code source, bases de données et modèles livrés dans votre entreprise, avec hébergement UE possible. Vos équipes du port, de l'atelier industriel ou de la boutique pilotent l'outil en autonomie, documentation et passation à l'appui, sans verrou technique ni abonnement imposé par Axion-IA.com.",
           },
         ],
         pricing: [
@@ -166,7 +166,7 @@ export const MONTEREAU_FAULT_YONNE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous, avec hébergement UE possible. Vos équipes du port, de l'atelier industriel ou de la boutique pilotent l'outil en autonomie, documentation et passation à l'appui, sans verrou technique ni abonnement imposé par Axion-IA.com.",
+              "Code source, bases de données et modèles livrés dans votre entreprise, avec hébergement UE possible. Vos équipes du port, de l'atelier industriel ou de la boutique pilotent l'outil en autonomie, documentation et passation à l'appui, sans verrou technique ni abonnement imposé par Axion-IA.com.",
           },
         ],
         pricing: [

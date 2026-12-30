@@ -84,7 +84,7 @@ export const BEAUPREAU_EN_MAUGES_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis Beaupréau, sans verrou propriétaire ni abonnement imposé, documentation et passation incluses.",
+              "Code source, bases de données et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis Beaupréau, sans verrou propriétaire ni abonnement imposé, documentation et passation incluses.",
           },
         ],
         pricing: [
@@ -170,7 +170,7 @@ export const BEAUPREAU_EN_MAUGES_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis Beaupréau, sans verrou propriétaire ni abonnement imposé, documentation et passation incluses.",
+              "Code source, bases de données et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis Beaupréau, sans verrou propriétaire ni abonnement imposé, documentation et passation incluses.",
           },
         ],
         pricing: [

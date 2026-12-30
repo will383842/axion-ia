@@ -84,7 +84,7 @@ export const LA_CHAPELLE_SUR_ERDRE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis La Chapelle-sur-Erdre, sans verrou ni abonnement imposé, avec une documentation et une passation pour reprendre la main quand vous le souhaitez.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis La Chapelle-sur-Erdre, sans verrou ni abonnement imposé, avec une documentation et une passation pour reprendre la main quand vous le souhaitez.",
           },
         ],
         pricing: [
@@ -170,7 +170,7 @@ export const LA_CHAPELLE_SUR_ERDRE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis La Chapelle-sur-Erdre, sans verrou ni abonnement imposé, avec une documentation et une passation pour reprendre la main quand vous le souhaitez.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis La Chapelle-sur-Erdre, sans verrou ni abonnement imposé, avec une documentation et une passation pour reprendre la main quand vous le souhaitez.",
           },
         ],
         pricing: [

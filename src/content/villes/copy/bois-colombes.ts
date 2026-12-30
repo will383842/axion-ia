@@ -132,7 +132,7 @@ export const BOIS_COLOMBES_COPY: VilleCopy = {
           },
           {
             q: "Restons-nous propriétaires du code et autonomes après la mise en ligne ?",
-            a: "Oui. Code sur mesure, modèles et contenus restent intégralement chez vous, avec documentation runbook et transfert à vos équipes ou à votre prestataire. Aucun verrou éditeur, aucune licence Axion-IA.com imposée : la maintenance est externalisable où vous le souhaitez, dans l'ouest francilien ou ailleurs.",
+            a: "Oui. Code sur mesure, modèles et contenus restent intégralement dans votre entreprise, avec documentation runbook et transfert à vos équipes ou à votre prestataire. Aucun verrou éditeur, aucune licence Axion-IA.com imposée : la maintenance est externalisable où vous le souhaitez, dans l'ouest francilien ou ailleurs.",
           },
         ],
         guarantees:

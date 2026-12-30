@@ -82,7 +82,7 @@ export const MONTAUBAN_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : la plateforme et les données restent votre propriété.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Aucun abonnement imposé : la plateforme et les données restent votre propriété.",
           },
         ],
         pricing: [

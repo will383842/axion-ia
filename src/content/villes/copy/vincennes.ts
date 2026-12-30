@@ -82,7 +82,7 @@ export const VINCENNES_COPY: VilleCopy = {
           {
             step: "Recette, mise en ligne et autonomie",
             detail:
-              "Tests d'acceptation, mise en production avec hébergement UE/RGPD, et passation : documentation, formation de votre équipe, accès et modèles restent chez vous. Vous gardez la main, sans dépendance contractuelle à Axion-IA.com.",
+              "Tests d'acceptation, mise en production avec hébergement UE/RGPD, et passation : documentation, formation de votre équipe, accès et modèles restent dans votre entreprise. Vous gardez la main, sans dépendance contractuelle à Axion-IA.com.",
           },
         ],
         pricing: [
@@ -134,7 +134,7 @@ export const VINCENNES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Code sur mesure, maintenable et documenté : vos accès, vos modèles et votre code restent chez vous, transférables à tout prestataire francilien ou repris en interne — aucun verrou éditeur, aucune dépendance contractuelle à Axion-IA.com. Hébergement UE par défaut et conformité RGPD intégrée dès la conception, avec vigilance renforcée pour les professions libérales et les services financiers vincennois. Devis à partir de 24-48 h selon la complexité, périmètre et livrables fixés au cadrage.",
+          "Code sur mesure, maintenable et documenté : vos accès, vos modèles et votre code restent dans votre entreprise, transférables à tout prestataire francilien ou repris en interne — aucun verrou éditeur, aucune dépendance contractuelle à Axion-IA.com. Hébergement UE par défaut et conformité RGPD intégrée dès la conception, avec vigilance renforcée pour les professions libérales et les services financiers vincennois. Devis à partir de 24-48 h selon la complexité, périmètre et livrables fixés au cadrage.",
       },
       en: {
         hero: "In Vincennes (94), France's second densest city, Axion-IA.com builds AI-augmented websites and SaaS platforms for a fabric of over 12,000 establishments dominated by micro-businesses, SMEs, professional practices and financial services — the very city where BRED Banque Populaire was founded in 1919. Practices on avenue de Paris and rue de Fontenay, named headquarters (Magimix, Logista, Harris Interactive, Alban Muller, Bouygues Immobilier), town-centre retail and Domaine du Bois players: we deliver custom code (UX/UI, mobile, multi-CMS e-commerce, RAG chatbot, semantic search), EU-hosted, with no vendor lock-in.",

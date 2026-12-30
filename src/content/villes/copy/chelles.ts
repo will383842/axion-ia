@@ -131,7 +131,7 @@ export const CHELLES_COPY: VilleCopy = {
           },
           {
             q: "Où sont hébergées les données et le site, et qui en garde le contrôle ?",
-            a: "Hébergement en Union européenne, conformité RGPD documentée (DPA signé avant tout traitement). Le code, les contenus et les modèles IA restent intégralement chez vous, transférables à tout prestataire ou repris en interne. Aucun verrou éditeur, aucune licence Axion-IA.com imposée.",
+            a: "Hébergement en Union européenne, conformité RGPD documentée (DPA signé avant tout traitement). Le code, les contenus et les modèles IA restent intégralement dans votre entreprise, transférables à tout prestataire ou repris en interne. Aucun verrou éditeur, aucune licence Axion-IA.com imposée.",
           },
         ],
         guarantees:

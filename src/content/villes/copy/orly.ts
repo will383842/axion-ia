@@ -84,7 +84,7 @@ export const ORLY_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous, hébergement UE possible. Vos équipes pilotent l'outil en autonomie depuis Orly, formation et documentation à l'appui, sans verrou ni abonnement imposé. Outil transférable à tout prestataire francilien ou repris en interne.",
+              "Code source, bases et modèles livrés dans votre entreprise, hébergement UE possible. Vos équipes pilotent l'outil en autonomie depuis Orly, formation et documentation à l'appui, sans verrou ni abonnement imposé. Outil transférable à tout prestataire francilien ou repris en interne.",
           },
         ],
         pricing: [
@@ -170,7 +170,7 @@ export const ORLY_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous, hébergement UE possible. Vos équipes pilotent l'outil en autonomie depuis Orly, formation et documentation à l'appui, sans verrou ni abonnement imposé. Outil transférable à tout prestataire francilien ou repris en interne.",
+              "Code source, bases et modèles livrés dans votre entreprise, hébergement UE possible. Vos équipes pilotent l'outil en autonomie depuis Orly, formation et documentation à l'appui, sans verrou ni abonnement imposé. Outil transférable à tout prestataire francilien ou repris en interne.",
           },
         ],
         pricing: [

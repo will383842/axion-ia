@@ -81,7 +81,7 @@ export const GRIGNY_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible). On forme vos équipes pour piloter l'outil en autonomie depuis Grigny, sans verrou ni abonnement imposé, avec documentation et transfert de compétences inclus.",
+              "Code source, bases de données et modèles livrés dans votre entreprise (hébergement UE possible). On forme vos équipes pour piloter l'outil en autonomie depuis Grigny, sans verrou ni abonnement imposé, avec documentation et transfert de compétences inclus.",
           },
         ],
         pricing: [
@@ -167,7 +167,7 @@ export const GRIGNY_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible). On forme vos équipes pour piloter l'outil en autonomie depuis Grigny, sans verrou ni abonnement imposé, avec documentation et transfert de compétences inclus.",
+              "Code source, bases de données et modèles livrés dans votre entreprise (hébergement UE possible). On forme vos équipes pour piloter l'outil en autonomie depuis Grigny, sans verrou ni abonnement imposé, avec documentation et transfert de compétences inclus.",
           },
         ],
         pricing: [

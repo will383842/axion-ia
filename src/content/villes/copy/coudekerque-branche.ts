@@ -84,7 +84,7 @@ export const COUDEKERQUE_BRANCHE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible). On forme vos équipes au pilotage de l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire de l'agglomération dunkerquoise ou repris en interne.",
+              "Code source, bases de données et modèles livrés dans votre entreprise (hébergement UE possible). On forme vos équipes au pilotage de l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire de l'agglomération dunkerquoise ou repris en interne.",
           },
         ],
         pricing: [
@@ -170,7 +170,7 @@ export const COUDEKERQUE_BRANCHE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible). On forme vos équipes au pilotage de l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire de l'agglomération dunkerquoise ou repris en interne.",
+              "Code source, bases de données et modèles livrés dans votre entreprise (hébergement UE possible). On forme vos équipes au pilotage de l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire de l'agglomération dunkerquoise ou repris en interne.",
           },
         ],
         pricing: [

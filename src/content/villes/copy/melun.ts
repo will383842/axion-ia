@@ -81,7 +81,7 @@ export const MELUN_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : c'est à vous, transférable à tout prestataire de l'agglomération Melun Val de Seine.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Aucun abonnement imposé : c'est à vous, transférable à tout prestataire de l'agglomération Melun Val de Seine.",
           },
         ],
         pricing: [

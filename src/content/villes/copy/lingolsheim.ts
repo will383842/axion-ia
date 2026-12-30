@@ -84,7 +84,7 @@ export const LINGOLSHEIM_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis Lingolsheim, sans verrou ni abonnement imposé, avec une passation et une documentation claires pour reprendre la main.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis Lingolsheim, sans verrou ni abonnement imposé, avec une passation et une documentation claires pour reprendre la main.",
           },
         ],
         pricing: [
@@ -170,7 +170,7 @@ export const LINGOLSHEIM_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis Lingolsheim, sans verrou ni abonnement imposé, avec une passation et une documentation claires pour reprendre la main.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis Lingolsheim, sans verrou ni abonnement imposé, avec une passation et une documentation claires pour reprendre la main.",
           },
         ],
         pricing: [

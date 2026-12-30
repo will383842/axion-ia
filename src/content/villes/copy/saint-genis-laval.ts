@@ -84,7 +84,7 @@ export const SAINT_GENIS_LAVAL_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous, hébergement UE possible. Vos équipes pilotent l'outil en autonomie depuis Saint-Genis-Laval, sans verrou ni abonnement imposé, le tout transférable à tout prestataire du bassin sud lyonnais ou repris en interne.",
+              "Code source, bases et modèles livrés dans votre entreprise, hébergement UE possible. Vos équipes pilotent l'outil en autonomie depuis Saint-Genis-Laval, sans verrou ni abonnement imposé, le tout transférable à tout prestataire du bassin sud lyonnais ou repris en interne.",
           },
         ],
         pricing: [
@@ -170,7 +170,7 @@ export const SAINT_GENIS_LAVAL_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous, hébergement UE possible. Vos équipes pilotent l'outil en autonomie depuis Saint-Genis-Laval, sans verrou ni abonnement imposé, le tout transférable à tout prestataire du bassin sud lyonnais ou repris en interne.",
+              "Code source, bases et modèles livrés dans votre entreprise, hébergement UE possible. Vos équipes pilotent l'outil en autonomie depuis Saint-Genis-Laval, sans verrou ni abonnement imposé, le tout transférable à tout prestataire du bassin sud lyonnais ou repris en interne.",
           },
         ],
         pricing: [

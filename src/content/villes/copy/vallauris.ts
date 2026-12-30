@@ -83,7 +83,7 @@ export const VALLAURIS_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : c'est à vous, transférable à tout prestataire des Alpes-Maritimes ou repris en interne.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Aucun abonnement imposé : c'est à vous, transférable à tout prestataire des Alpes-Maritimes ou repris en interne.",
           },
         ],
         pricing: [
@@ -119,7 +119,7 @@ export const VALLAURIS_COPY: VilleCopy = {
           },
           {
             q: "Pouvez-vous outiller les acteurs de la plaisance de Golfe-Juan (Port Camille Rayon, chantier MB92) ?",
-            a: "Oui. Nous concevons des portails métier pour les entreprises nautiques des deux ports (~1 700 anneaux) : réservation et gestion d'anneaux, devis de chantier et suivi de refit superyacht, espaces clients multilingues, agents IA de qualification de demande. Le code et les données restent chez vous, branchés sur vos outils existants.",
+            a: "Oui. Nous concevons des portails métier pour les entreprises nautiques des deux ports (~1 700 anneaux) : réservation et gestion d'anneaux, devis de chantier et suivi de refit superyacht, espaces clients multilingues, agents IA de qualification de demande. Le code et les données restent dans votre entreprise, branchés sur vos outils existants.",
           },
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",

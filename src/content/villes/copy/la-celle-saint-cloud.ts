@@ -82,7 +82,7 @@ export const LA_CELLE_SAINT_CLOUD_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible). Documentation et passation aux équipes : vos collaborateurs pilotent l'outil en autonomie, sans verrou technique ni abonnement imposé. Transférable à tout prestataire des Yvelines.",
+              "Code source, bases de données et modèles livrés dans votre entreprise (hébergement UE possible). Documentation et passation aux équipes : vos collaborateurs pilotent l'outil en autonomie, sans verrou technique ni abonnement imposé. Transférable à tout prestataire des Yvelines.",
           },
         ],
         pricing: [
@@ -118,7 +118,7 @@ export const LA_CELLE_SAINT_CLOUD_COPY: VilleCopy = {
           },
           {
             q: "Pouvez-vous équiper une agence immobilière de La Celle-Saint-Cloud ?",
-            a: "Oui. Pour les agences des quartiers Élysée, Beauregard ou Bois-Fontaine, on conçoit un site avec recherche sémantique de biens, gestion locative automatisée, relances propriétaires et espace client — branché sur vos outils de transaction existants et livré chez vous, sans verrou. L'immobilier résidentiel est l'un des piliers économiques de la commune et un terrain idéal pour l'IA appliquée.",
+            a: "Oui. Pour les agences des quartiers Élysée, Beauregard ou Bois-Fontaine, on conçoit un site avec recherche sémantique de biens, gestion locative automatisée, relances propriétaires et espace client — branché sur vos outils de transaction existants et livré dans votre entreprise, sans verrou. L'immobilier résidentiel est l'un des piliers économiques de la commune et un terrain idéal pour l'IA appliquée.",
           },
           {
             q: "Comment protégez-vous les données des cabinets libéraux soumis au secret professionnel ?",
@@ -168,7 +168,7 @@ export const LA_CELLE_SAINT_CLOUD_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible). Documentation et passation aux équipes : vos collaborateurs pilotent l'outil en autonomie, sans verrou technique ni abonnement imposé. Transférable à tout prestataire des Yvelines.",
+              "Code source, bases de données et modèles livrés dans votre entreprise (hébergement UE possible). Documentation et passation aux équipes : vos collaborateurs pilotent l'outil en autonomie, sans verrou technique ni abonnement imposé. Transférable à tout prestataire des Yvelines.",
           },
         ],
         pricing: [
@@ -204,7 +204,7 @@ export const LA_CELLE_SAINT_CLOUD_COPY: VilleCopy = {
           },
           {
             q: "Pouvez-vous équiper une agence immobilière de La Celle-Saint-Cloud ?",
-            a: "Oui. Pour les agences des quartiers Élysée, Beauregard ou Bois-Fontaine, on conçoit un site avec recherche sémantique de biens, gestion locative automatisée, relances propriétaires et espace client — branché sur vos outils de transaction existants et livré chez vous, sans verrou. L'immobilier résidentiel est l'un des piliers économiques de la commune et un terrain idéal pour l'IA appliquée.",
+            a: "Oui. Pour les agences des quartiers Élysée, Beauregard ou Bois-Fontaine, on conçoit un site avec recherche sémantique de biens, gestion locative automatisée, relances propriétaires et espace client — branché sur vos outils de transaction existants et livré dans votre entreprise, sans verrou. L'immobilier résidentiel est l'un des piliers économiques de la commune et un terrain idéal pour l'IA appliquée.",
           },
           {
             q: "Comment protégez-vous les données des cabinets libéraux soumis au secret professionnel ?",

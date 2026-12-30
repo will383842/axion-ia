@@ -74,7 +74,7 @@ export const MILLAU_COPY: VilleCopy = {
           {
             step: "Développement par sprints",
             detail:
-              "Greffe IA sur l'existant ou build IA-native dans les locaux du Millavois : boutique e-commerce de gants et de terroir, configurateur produit, moteur de réservation directe, chatbot RAG multilingue, recherche sémantique, agents d'automatisation des devis. Démos hebdomadaires en visio, code versionné chez vous.",
+              "Greffe IA sur l'existant ou build IA-native dans les locaux du Millavois : boutique e-commerce de gants et de terroir, configurateur produit, moteur de réservation directe, chatbot RAG multilingue, recherche sémantique, agents d'automatisation des devis. Démos hebdomadaires en visio, code versionné dans votre entreprise.",
           },
           {
             step: "Recette + mise en ligne",
@@ -84,7 +84,7 @@ export const MILLAU_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible), documentation et passation à l'appui. Vos équipes d'atelier de ganterie, d'hôtel ou de commerce du causse pilotent l'outil en autonomie, sans verrou technique ni abonnement imposé.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible), documentation et passation à l'appui. Vos équipes d'atelier de ganterie, d'hôtel ou de commerce du causse pilotent l'outil en autonomie, sans verrou technique ni abonnement imposé.",
           },
         ],
         pricing: [
@@ -160,7 +160,7 @@ export const MILLAU_COPY: VilleCopy = {
           {
             step: "Développement par sprints",
             detail:
-              "Greffe IA sur l'existant ou build IA-native dans les locaux du Millavois : boutique e-commerce de gants et de terroir, configurateur produit, moteur de réservation directe, chatbot RAG multilingue, recherche sémantique, agents d'automatisation des devis. Démos hebdomadaires en visio, code versionné chez vous.",
+              "Greffe IA sur l'existant ou build IA-native dans les locaux du Millavois : boutique e-commerce de gants et de terroir, configurateur produit, moteur de réservation directe, chatbot RAG multilingue, recherche sémantique, agents d'automatisation des devis. Démos hebdomadaires en visio, code versionné dans votre entreprise.",
           },
           {
             step: "Recette + mise en ligne",
@@ -170,7 +170,7 @@ export const MILLAU_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible), documentation et passation à l'appui. Vos équipes d'atelier de ganterie, d'hôtel ou de commerce du causse pilotent l'outil en autonomie, sans verrou technique ni abonnement imposé.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible), documentation et passation à l'appui. Vos équipes d'atelier de ganterie, d'hôtel ou de commerce du causse pilotent l'outil en autonomie, sans verrou technique ni abonnement imposé.",
           },
         ],
         pricing: [

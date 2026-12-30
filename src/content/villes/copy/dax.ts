@@ -84,7 +84,7 @@ export const DAX_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible), avec documentation et passation. Vos équipes du quartier thermal ou du centre-ville pilotent l'outil en autonomie, sans verrou ni abonnement imposé, et peuvent le confier à un prestataire local.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible), avec documentation et passation. Vos équipes du quartier thermal ou du centre-ville pilotent l'outil en autonomie, sans verrou ni abonnement imposé, et peuvent le confier à un prestataire local.",
           },
         ],
         pricing: [
@@ -170,7 +170,7 @@ export const DAX_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible), avec documentation et passation. Vos équipes du quartier thermal ou du centre-ville pilotent l'outil en autonomie, sans verrou ni abonnement imposé, et peuvent le confier à un prestataire local.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible), avec documentation et passation. Vos équipes du quartier thermal ou du centre-ville pilotent l'outil en autonomie, sans verrou ni abonnement imposé, et peuvent le confier à un prestataire local.",
           },
         ],
         pricing: [

@@ -82,7 +82,7 @@ export const LA_VALETTE_DU_VAR_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, documentation et transfert de compétences inclus, sans verrou ni abonnement imposé, transférable à tout prestataire varois ou à l'aire toulonnaise.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, documentation et transfert de compétences inclus, sans verrou ni abonnement imposé, transférable à tout prestataire varois ou à l'aire toulonnaise.",
           },
         ],
         pricing: [
@@ -168,7 +168,7 @@ export const LA_VALETTE_DU_VAR_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, documentation et transfert de compétences inclus, sans verrou ni abonnement imposé, transférable à tout prestataire varois ou à l'aire toulonnaise.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, documentation et transfert de compétences inclus, sans verrou ni abonnement imposé, transférable à tout prestataire varois ou à l'aire toulonnaise.",
           },
         ],
         pricing: [

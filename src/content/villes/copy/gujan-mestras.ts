@@ -84,7 +84,7 @@ export const GUJAN_MESTRAS_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible), documentation et passation comprises. Vos équipes pilotent l'outil en autonomie depuis Gujan-Mestras, sans verrou ni abonnement imposé, transférable à tout moment.",
+              "Code source, bases de données et modèles livrés dans votre entreprise (hébergement UE possible), documentation et passation comprises. Vos équipes pilotent l'outil en autonomie depuis Gujan-Mestras, sans verrou ni abonnement imposé, transférable à tout moment.",
           },
         ],
         pricing: [
@@ -170,7 +170,7 @@ export const GUJAN_MESTRAS_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible), documentation et passation comprises. Vos équipes pilotent l'outil en autonomie depuis Gujan-Mestras, sans verrou ni abonnement imposé, transférable à tout moment.",
+              "Code source, bases de données et modèles livrés dans votre entreprise (hébergement UE possible), documentation et passation comprises. Vos équipes pilotent l'outil en autonomie depuis Gujan-Mestras, sans verrou ni abonnement imposé, transférable à tout moment.",
           },
         ],
         pricing: [

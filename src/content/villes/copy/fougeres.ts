@@ -84,7 +84,7 @@ export const FOUGERES_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire de Fougères, Vitré ou Rennes, ou repris en interne.",
+              "Code source, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire de Fougères, Vitré ou Rennes, ou repris en interne.",
           },
         ],
         pricing: [
@@ -170,7 +170,7 @@ export const FOUGERES_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire de Fougères, Vitré ou Rennes, ou repris en interne.",
+              "Code source, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire de Fougères, Vitré ou Rennes, ou repris en interne.",
           },
         ],
         pricing: [

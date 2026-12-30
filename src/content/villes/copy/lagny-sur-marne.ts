@@ -81,7 +81,7 @@ export const LAGNY_SUR_MARNE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous, avec hébergement UE possible et documentation. Vos équipes pilotent l'outil en autonomie depuis Lagny, Thorigny-sur-Marne ou Saint-Thibault, sans verrou propriétaire ni abonnement imposé, transférable à tout moment.",
+              "Code source, bases de données et modèles livrés dans votre entreprise, avec hébergement UE possible et documentation. Vos équipes pilotent l'outil en autonomie depuis Lagny, Thorigny-sur-Marne ou Saint-Thibault, sans verrou propriétaire ni abonnement imposé, transférable à tout moment.",
           },
         ],
         pricing: [
@@ -167,7 +167,7 @@ export const LAGNY_SUR_MARNE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous, avec hébergement UE possible et documentation. Vos équipes pilotent l'outil en autonomie depuis Lagny, Thorigny-sur-Marne ou Saint-Thibault, sans verrou propriétaire ni abonnement imposé, transférable à tout moment.",
+              "Code source, bases de données et modèles livrés dans votre entreprise, avec hébergement UE possible et documentation. Vos équipes pilotent l'outil en autonomie depuis Lagny, Thorigny-sur-Marne ou Saint-Thibault, sans verrou propriétaire ni abonnement imposé, transférable à tout moment.",
           },
         ],
         pricing: [

@@ -84,7 +84,7 @@ export const ABBEVILLE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible, sur infrastructure Z.I. Est ou cloud souverain). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, le tout transférable à tout prestataire local des Hauts-de-France.",
+              "Code source, bases et modèles livrés dans votre entreprise (hébergement UE possible, sur infrastructure Z.I. Est ou cloud souverain). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, le tout transférable à tout prestataire local des Hauts-de-France.",
           },
         ],
         pricing: [
@@ -170,7 +170,7 @@ export const ABBEVILLE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible, sur infrastructure Z.I. Est ou cloud souverain). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, le tout transférable à tout prestataire local des Hauts-de-France.",
+              "Code source, bases et modèles livrés dans votre entreprise (hébergement UE possible, sur infrastructure Z.I. Est ou cloud souverain). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, le tout transférable à tout prestataire local des Hauts-de-France.",
           },
         ],
         pricing: [

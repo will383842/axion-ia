@@ -80,7 +80,7 @@ export const MIRAMAS_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible), conformes RGPD et AI Act. Vos équipes pilotent l'outil en autonomie depuis Miramas, sans verrou ni abonnement imposé, avec passation documentée et transfert possible à un prestataire régional.",
+              "Code source, bases et modèles livrés dans votre entreprise (hébergement UE possible), conformes RGPD et AI Act. Vos équipes pilotent l'outil en autonomie depuis Miramas, sans verrou ni abonnement imposé, avec passation documentée et transfert possible à un prestataire régional.",
           },
         ],
         pricing: [
@@ -166,7 +166,7 @@ export const MIRAMAS_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible), conformes RGPD et AI Act. Vos équipes pilotent l'outil en autonomie depuis Miramas, sans verrou ni abonnement imposé, avec passation documentée et transfert possible à un prestataire régional.",
+              "Code source, bases et modèles livrés dans votre entreprise (hébergement UE possible), conformes RGPD et AI Act. Vos équipes pilotent l'outil en autonomie depuis Miramas, sans verrou ni abonnement imposé, avec passation documentée et transfert possible à un prestataire régional.",
           },
         ],
         pricing: [

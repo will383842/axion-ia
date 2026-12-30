@@ -81,7 +81,7 @@ export const MONTGERON_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis vos locaux du Bac d'Ablon ou du centre-ville, sans verrou ni abonnement imposé, transférable à tout prestataire francilien.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis vos locaux du Bac d'Ablon ou du centre-ville, sans verrou ni abonnement imposé, transférable à tout prestataire francilien.",
           },
         ],
         pricing: [
@@ -167,7 +167,7 @@ export const MONTGERON_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis vos locaux du Bac d'Ablon ou du centre-ville, sans verrou ni abonnement imposé, transférable à tout prestataire francilien.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis vos locaux du Bac d'Ablon ou du centre-ville, sans verrou ni abonnement imposé, transférable à tout prestataire francilien.",
           },
         ],
         pricing: [

@@ -84,7 +84,7 @@ export const AJACCIO_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes ajacciennes pilotent l'outil en autonomie, sans verrou ni abonnement imposé.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes ajacciennes pilotent l'outil en autonomie, sans verrou ni abonnement imposé.",
           },
         ],
         pricing: [

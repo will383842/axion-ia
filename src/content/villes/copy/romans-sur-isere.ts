@@ -84,7 +84,7 @@ export const ROMANS_SUR_ISERE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : votre boutique et vos données restent à vous, transférables à tout prestataire drômois ou repris en interne.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Aucun abonnement imposé : votre boutique et vos données restent à vous, transférables à tout prestataire drômois ou repris en interne.",
           },
         ],
         pricing: [

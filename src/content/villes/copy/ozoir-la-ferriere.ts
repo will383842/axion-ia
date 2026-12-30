@@ -85,7 +85,7 @@ const VILLE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible, OVHcloud ou Scaleway). On forme vos équipes, à Ozoir ou à distance, pour qu'elles pilotent l'outil en autonomie, sans verrou propriétaire ni abonnement imposé. Documentation et transfert inclus.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible, OVHcloud ou Scaleway). On forme vos équipes, à Ozoir ou à distance, pour qu'elles pilotent l'outil en autonomie, sans verrou propriétaire ni abonnement imposé. Documentation et transfert inclus.",
           },
         ],
         pricing: [
@@ -171,7 +171,7 @@ const VILLE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible, OVHcloud ou Scaleway). On forme vos équipes, à Ozoir ou à distance, pour qu'elles pilotent l'outil en autonomie, sans verrou propriétaire ni abonnement imposé. Documentation et transfert inclus.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible, OVHcloud ou Scaleway). On forme vos équipes, à Ozoir ou à distance, pour qu'elles pilotent l'outil en autonomie, sans verrou propriétaire ni abonnement imposé. Documentation et transfert inclus.",
           },
         ],
         pricing: [
@@ -251,7 +251,7 @@ const VILLE_COPY: VilleCopy = {
     },
     {
       q: "Comment Axion-IA.com garantit-il la conformité RGPD à Ozoir-la-Ferrière ?",
-      a: "Le code custom est hébergé soit chez vous, soit sur un cloud UE (OVHcloud, Scaleway) — pas de transfert hors UE par défaut. Registre des traitements fourni, DPA signé, données clients BTP ou commerciales jamais utilisées pour entraîner un modèle externe.",
+      a: "Le code custom est hébergé soit dans vos locaux, soit sur un cloud UE (OVHcloud, Scaleway) — pas de transfert hors UE par défaut. Registre des traitements fourni, DPA signé, données clients BTP ou commerciales jamais utilisées pour entraîner un modèle externe.",
     },
   ],
 };

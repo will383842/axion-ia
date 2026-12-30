@@ -84,7 +84,7 @@ export const BEAUNE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous, avec hébergement UE possible et documentation complète. Vos équipes, à Beaune ou dans le vignoble de la Côte de Beaune et de la Côte de Nuits, pilotent l'outil en autonomie, sans verrou technique ni abonnement imposé, et peuvent reprendre la main ou changer de prestataire à tout moment.",
+              "Code source, bases de données et modèles livrés dans votre entreprise, avec hébergement UE possible et documentation complète. Vos équipes, à Beaune ou dans le vignoble de la Côte de Beaune et de la Côte de Nuits, pilotent l'outil en autonomie, sans verrou technique ni abonnement imposé, et peuvent reprendre la main ou changer de prestataire à tout moment.",
           },
         ],
         pricing: [
@@ -170,7 +170,7 @@ export const BEAUNE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous, avec hébergement UE possible et documentation complète. Vos équipes, à Beaune ou dans le vignoble de la Côte de Beaune et de la Côte de Nuits, pilotent l'outil en autonomie, sans verrou technique ni abonnement imposé, et peuvent reprendre la main ou changer de prestataire à tout moment.",
+              "Code source, bases de données et modèles livrés dans votre entreprise, avec hébergement UE possible et documentation complète. Vos équipes, à Beaune ou dans le vignoble de la Côte de Beaune et de la Côte de Nuits, pilotent l'outil en autonomie, sans verrou technique ni abonnement imposé, et peuvent reprendre la main ou changer de prestataire à tout moment.",
           },
         ],
         pricing: [

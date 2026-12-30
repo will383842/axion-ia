@@ -83,7 +83,7 @@ export const MAISONS_LAFFITTE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible), documentation et transfert de compétences inclus. Vos équipes pilotent l'outil en autonomie depuis Maisons-Laffitte, sans verrou technique ni abonnement imposé, transférable à tout prestataire.",
+              "Code source, bases et modèles livrés dans votre entreprise (hébergement UE possible), documentation et transfert de compétences inclus. Vos équipes pilotent l'outil en autonomie depuis Maisons-Laffitte, sans verrou technique ni abonnement imposé, transférable à tout prestataire.",
           },
         ],
         pricing: [
@@ -169,7 +169,7 @@ export const MAISONS_LAFFITTE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible), documentation et transfert de compétences inclus. Vos équipes pilotent l'outil en autonomie depuis Maisons-Laffitte, sans verrou technique ni abonnement imposé, transférable à tout prestataire.",
+              "Code source, bases et modèles livrés dans votre entreprise (hébergement UE possible), documentation et transfert de compétences inclus. Vos équipes pilotent l'outil en autonomie depuis Maisons-Laffitte, sans verrou technique ni abonnement imposé, transférable à tout prestataire.",
           },
         ],
         pricing: [

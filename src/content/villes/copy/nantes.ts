@@ -162,7 +162,7 @@ export const NANTES_COPY: VilleCopy = {
           },
           {
             q: "Mes données industrielles restent-elles confidentielles ?",
-            a: "Oui. Confidentialité stricte dès le démarrage. Les données sont traitées exclusivement sur vos infrastructures, sans extraction vers nos serveurs. Conformité RGPD stricte, modèles testés en local ou sur infra dédiée chez vous si la souveraineté industrielle est requise.",
+            a: "Oui. Confidentialité stricte dès le démarrage. Les données sont traitées exclusivement sur vos infrastructures, sans extraction vers nos serveurs. Conformité RGPD stricte, modèles testés en local ou sur infra dédiée dans vos locaux si la souveraineté industrielle est requise.",
           },
           {
             q: "Comment se déroule la restitution finale ?",
@@ -541,7 +541,7 @@ export const NANTES_COPY: VilleCopy = {
           },
           {
             q: "Mes données industrielles restent-elles chez moi ?",
-            a: "Toujours chez vous. Modèles IA déployés sur votre infra (cloud privé, on-premise, serveur dédié) ou sur infra dédiée UE si vous préférez. Confidentialité assurée dès le cadrage, RGPD strict, DPO sur demande.",
+            a: "Toujours : elles restent sous votre contrôle. Modèles IA déployés sur votre infra (cloud privé, on-premise, serveur dédié) ou sur infra dédiée UE si vous préférez. Confidentialité assurée dès le cadrage, RGPD strict, DPO sur demande.",
           },
           {
             q: "Quels modèles IA utilisez-vous ?",
@@ -863,7 +863,7 @@ export const NANTES_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : c'est à vous.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Aucun abonnement imposé : c'est à vous.",
           },
         ],
         pricing: [

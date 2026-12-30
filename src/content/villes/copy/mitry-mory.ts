@@ -80,7 +80,7 @@ export const MITRY_MORY_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases de données et modèles livrés chez vous (hébergement UE possible), documentation et passation incluses. Vos équipes pilotent l'outil en autonomie depuis Mitry-Compans, sans verrou ni abonnement imposé.",
+              "Code, bases de données et modèles livrés dans votre entreprise (hébergement UE possible), documentation et passation incluses. Vos équipes pilotent l'outil en autonomie depuis Mitry-Compans, sans verrou ni abonnement imposé.",
           },
         ],
         pricing: [
@@ -166,7 +166,7 @@ export const MITRY_MORY_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases de données et modèles livrés chez vous (hébergement UE possible), documentation et passation incluses. Vos équipes pilotent l'outil en autonomie depuis Mitry-Compans, sans verrou ni abonnement imposé.",
+              "Code, bases de données et modèles livrés dans votre entreprise (hébergement UE possible), documentation et passation incluses. Vos équipes pilotent l'outil en autonomie depuis Mitry-Compans, sans verrou ni abonnement imposé.",
           },
         ],
         pricing: [

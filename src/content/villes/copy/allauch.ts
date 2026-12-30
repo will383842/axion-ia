@@ -83,7 +83,7 @@ export const ALLAUCH_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible), avec documentation et passation. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, le tout transférable à tout prestataire de l'agglomération Aix-Marseille.",
+              "Code source, bases de données et modèles livrés dans votre entreprise (hébergement UE possible), avec documentation et passation. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, le tout transférable à tout prestataire de l'agglomération Aix-Marseille.",
           },
         ],
         pricing: [
@@ -169,7 +169,7 @@ export const ALLAUCH_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible), avec documentation et passation. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, le tout transférable à tout prestataire de l'agglomération Aix-Marseille.",
+              "Code source, bases de données et modèles livrés dans votre entreprise (hébergement UE possible), avec documentation et passation. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, le tout transférable à tout prestataire de l'agglomération Aix-Marseille.",
           },
         ],
         pricing: [

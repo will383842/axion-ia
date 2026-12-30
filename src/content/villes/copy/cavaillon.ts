@@ -82,7 +82,7 @@ export const CAVAILLON_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis Cavaillon ou la vallée de la Durance, sans verrou ni abonnement imposé, transférable à un prestataire local du Vaucluse ou repris en interne.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis Cavaillon ou la vallée de la Durance, sans verrou ni abonnement imposé, transférable à un prestataire local du Vaucluse ou repris en interne.",
           },
         ],
         pricing: [
@@ -168,7 +168,7 @@ export const CAVAILLON_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis Cavaillon ou la vallée de la Durance, sans verrou ni abonnement imposé, transférable à un prestataire local du Vaucluse ou repris en interne.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis Cavaillon ou la vallée de la Durance, sans verrou ni abonnement imposé, transférable à un prestataire local du Vaucluse ou repris en interne.",
           },
         ],
         pricing: [

@@ -80,7 +80,7 @@ export const BOURG_LA_REINE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire local du Grand Paris sud ou repris en interne. Transfert de compétences inclus à la remise.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire local du Grand Paris sud ou repris en interne. Transfert de compétences inclus à la remise.",
           },
         ],
         pricing: [
@@ -124,7 +124,7 @@ export const BOURG_LA_REINE_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec les PME tertiaires et sièges de l'axe RER B ?",
-            a: "Oui. Bourg-la-Reine accueille des marques connues comme Faber-Castell, Atlantic ou Belambra et de nombreuses PME de services proches du coworking Stop&Work. Pour elles, on construit des plateformes SaaS, portails clients et agents IA branchés sur le SI (CRM, ERP), avec démos hebdomadaires et code livré chez vous, sans verrou éditeur.",
+            a: "Oui. Bourg-la-Reine accueille des marques connues comme Faber-Castell, Atlantic ou Belambra et de nombreuses PME de services proches du coworking Stop&Work. Pour elles, on construit des plateformes SaaS, portails clients et agents IA branchés sur le SI (CRM, ERP), avec démos hebdomadaires et code livré dans votre entreprise, sans verrou éditeur.",
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
@@ -166,7 +166,7 @@ export const BOURG_LA_REINE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire local du Grand Paris sud ou repris en interne. Transfert de compétences inclus à la remise.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire local du Grand Paris sud ou repris en interne. Transfert de compétences inclus à la remise.",
           },
         ],
         pricing: [
@@ -210,7 +210,7 @@ export const BOURG_LA_REINE_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec les PME tertiaires et sièges de l'axe RER B ?",
-            a: "Oui. Bourg-la-Reine accueille des marques connues comme Faber-Castell, Atlantic ou Belambra et de nombreuses PME de services proches du coworking Stop&Work. Pour elles, on construit des plateformes SaaS, portails clients et agents IA branchés sur le SI (CRM, ERP), avec démos hebdomadaires et code livré chez vous, sans verrou éditeur.",
+            a: "Oui. Bourg-la-Reine accueille des marques connues comme Faber-Castell, Atlantic ou Belambra et de nombreuses PME de services proches du coworking Stop&Work. Pour elles, on construit des plateformes SaaS, portails clients et agents IA branchés sur le SI (CRM, ERP), avec démos hebdomadaires et code livré dans votre entreprise, sans verrou éditeur.",
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",

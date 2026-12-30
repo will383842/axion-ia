@@ -82,7 +82,7 @@ export const SAINTES_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous, hébergement UE possible. Documentation et passation à vos équipes ou à votre prestataire de Charente-Maritime : vous pilotez l'outil en autonomie, sans verrou technique ni abonnement imposé par Axion-IA.com.",
+              "Code source, bases de données et modèles livrés dans votre entreprise, hébergement UE possible. Documentation et passation à vos équipes ou à votre prestataire de Charente-Maritime : vous pilotez l'outil en autonomie, sans verrou technique ni abonnement imposé par Axion-IA.com.",
           },
         ],
         pricing: [
@@ -126,7 +126,7 @@ export const SAINTES_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec l'industrie ferroviaire et électronique de la ZAC des Charriers ?",
-            a: "Oui. Pour les acteurs industriels du bassin saintais — Technicentre SNCF, Saintronic (électronique), Cefam Atlas (levage), Eimm (maintenance ferroviaire) ou les PME de la ZAC des Charriers — on construit des portails techniques, des outils de recherche documentaire sur la maintenance, des automatisations back-office et des SaaS métiers branchés sur vos ERP et GMAO, livrés avec le code chez vous.",
+            a: "Oui. Pour les acteurs industriels du bassin saintais — Technicentre SNCF, Saintronic (électronique), Cefam Atlas (levage), Eimm (maintenance ferroviaire) ou les PME de la ZAC des Charriers — on construit des portails techniques, des outils de recherche documentaire sur la maintenance, des automatisations back-office et des SaaS métiers branchés sur vos ERP et GMAO, livrés avec le code dans votre entreprise.",
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
@@ -168,7 +168,7 @@ export const SAINTES_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous, hébergement UE possible. Documentation et passation à vos équipes ou à votre prestataire de Charente-Maritime : vous pilotez l'outil en autonomie, sans verrou technique ni abonnement imposé par Axion-IA.com.",
+              "Code source, bases de données et modèles livrés dans votre entreprise, hébergement UE possible. Documentation et passation à vos équipes ou à votre prestataire de Charente-Maritime : vous pilotez l'outil en autonomie, sans verrou technique ni abonnement imposé par Axion-IA.com.",
           },
         ],
         pricing: [
@@ -212,7 +212,7 @@ export const SAINTES_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec l'industrie ferroviaire et électronique de la ZAC des Charriers ?",
-            a: "Oui. Pour les acteurs industriels du bassin saintais — Technicentre SNCF, Saintronic (électronique), Cefam Atlas (levage), Eimm (maintenance ferroviaire) ou les PME de la ZAC des Charriers — on construit des portails techniques, des outils de recherche documentaire sur la maintenance, des automatisations back-office et des SaaS métiers branchés sur vos ERP et GMAO, livrés avec le code chez vous.",
+            a: "Oui. Pour les acteurs industriels du bassin saintais — Technicentre SNCF, Saintronic (électronique), Cefam Atlas (levage), Eimm (maintenance ferroviaire) ou les PME de la ZAC des Charriers — on construit des portails techniques, des outils de recherche documentaire sur la maintenance, des automatisations back-office et des SaaS métiers branchés sur vos ERP et GMAO, livrés avec le code dans votre entreprise.",
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",

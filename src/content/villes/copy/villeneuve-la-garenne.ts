@@ -84,7 +84,7 @@ export const VILLENEUVE_LA_GARENNE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous, hébergement UE possible. Vos équipes pilotent l'outil en autonomie, avec passation documentée, sans verrou ni abonnement imposé. Transfert possible à un prestataire francilien de votre choix à tout moment.",
+              "Code, bases et modèles livrés dans votre entreprise, hébergement UE possible. Vos équipes pilotent l'outil en autonomie, avec passation documentée, sans verrou ni abonnement imposé. Transfert possible à un prestataire francilien de votre choix à tout moment.",
           },
         ],
         pricing: [
@@ -170,7 +170,7 @@ export const VILLENEUVE_LA_GARENNE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous, hébergement UE possible. Vos équipes pilotent l'outil en autonomie, avec passation documentée, sans verrou ni abonnement imposé. Transfert possible à un prestataire francilien de votre choix à tout moment.",
+              "Code, bases et modèles livrés dans votre entreprise, hébergement UE possible. Vos équipes pilotent l'outil en autonomie, avec passation documentée, sans verrou ni abonnement imposé. Transfert possible à un prestataire francilien de votre choix à tout moment.",
           },
         ],
         pricing: [

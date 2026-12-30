@@ -82,7 +82,7 @@ export const FONTAINE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous, hébergement UE possible, documentation et transfert de compétences inclus. Vos équipes pilotent l'outil en autonomie depuis Fontaine, sans verrou ni abonnement imposé, et peuvent confier la suite à tout prestataire de l'agglomération grenobloise.",
+              "Code source, bases et modèles livrés dans votre entreprise, hébergement UE possible, documentation et transfert de compétences inclus. Vos équipes pilotent l'outil en autonomie depuis Fontaine, sans verrou ni abonnement imposé, et peuvent confier la suite à tout prestataire de l'agglomération grenobloise.",
           },
         ],
         pricing: [
@@ -168,7 +168,7 @@ export const FONTAINE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous, hébergement UE possible, documentation et transfert de compétences inclus. Vos équipes pilotent l'outil en autonomie depuis Fontaine, sans verrou ni abonnement imposé, et peuvent confier la suite à tout prestataire de l'agglomération grenobloise.",
+              "Code source, bases et modèles livrés dans votre entreprise, hébergement UE possible, documentation et transfert de compétences inclus. Vos équipes pilotent l'outil en autonomie depuis Fontaine, sans verrou ni abonnement imposé, et peuvent confier la suite à tout prestataire de l'agglomération grenobloise.",
           },
         ],
         pricing: [

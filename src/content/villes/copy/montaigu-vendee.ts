@@ -82,7 +82,7 @@ export const MONTAIGU_VENDEE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible), documentés pour audit CNIL et pour une reprise par vos équipes ou un prestataire régional. Vous pilotez l'outil en autonomie, sans verrou propriétaire ni abonnement imposé, et restez propriétaire de tout.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible), documentés pour audit CNIL et pour une reprise par vos équipes ou un prestataire régional. Vous pilotez l'outil en autonomie, sans verrou propriétaire ni abonnement imposé, et restez propriétaire de tout.",
           },
         ],
         pricing: [
@@ -168,7 +168,7 @@ export const MONTAIGU_VENDEE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible), documentés pour audit CNIL et pour une reprise par vos équipes ou un prestataire régional. Vous pilotez l'outil en autonomie, sans verrou propriétaire ni abonnement imposé, et restez propriétaire de tout.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible), documentés pour audit CNIL et pour une reprise par vos équipes ou un prestataire régional. Vous pilotez l'outil en autonomie, sans verrou propriétaire ni abonnement imposé, et restez propriétaire de tout.",
           },
         ],
         pricing: [

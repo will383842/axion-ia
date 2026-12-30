@@ -84,7 +84,7 @@ export const CHAMBERY_COPY: VilleCopy = {
           {
             step: "Recette, formation et passation",
             detail:
-              "Tests d'acceptation sur site, formation de vos équipes à l'édition et au pilotage de l'IA, remise de la documentation. Vous gardez la main complète : code, modèles et accès restent chez vous, transférables à tout prestataire de la French Tech Alpes.",
+              "Tests d'acceptation sur site, formation de vos équipes à l'édition et au pilotage de l'IA, remise de la documentation. Vous gardez la main complète : code, modèles et accès restent dans votre entreprise, transférables à tout prestataire de la French Tech Alpes.",
           },
         ],
         pricing: [

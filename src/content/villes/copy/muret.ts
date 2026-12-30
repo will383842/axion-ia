@@ -82,7 +82,7 @@ export const MURET_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible), avec documentation et passation. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, et l'ensemble reste transférable à tout moment.",
+              "Code source, bases de données et modèles livrés dans votre entreprise (hébergement UE possible), avec documentation et passation. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, et l'ensemble reste transférable à tout moment.",
           },
         ],
         pricing: [
@@ -168,7 +168,7 @@ export const MURET_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible), avec documentation et passation. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, et l'ensemble reste transférable à tout moment.",
+              "Code source, bases de données et modèles livrés dans votre entreprise (hébergement UE possible), avec documentation et passation. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, et l'ensemble reste transférable à tout moment.",
           },
         ],
         pricing: [

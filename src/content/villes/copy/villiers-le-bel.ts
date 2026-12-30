@@ -81,7 +81,7 @@ export const VILLIERS_LE_BEL_COPY: VilleCopy = {
           {
             step: "Passation et autonomie",
             detail:
-              "Formation de vos équipes à l'administration du site, remise de la documentation et des accès. Le code et les contenus restent chez vous : pas de verrou éditeur, vous pouvez reprendre la main en interne ou avec tout prestataire.",
+              "Formation de vos équipes à l'administration du site, remise de la documentation et des accès. Le code et les contenus restent dans votre entreprise : pas de verrou éditeur, vous pouvez reprendre la main en interne ou avec tout prestataire.",
           },
         ],
         pricing: [

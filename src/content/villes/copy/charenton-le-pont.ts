@@ -82,7 +82,7 @@ export const CHARENTON_LE_PONT_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : la stack est à vous, transférable à tout prestataire francilien ou reprise en interne.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Aucun abonnement imposé : la stack est à vous, transférable à tout prestataire francilien ou reprise en interne.",
           },
         ],
         pricing: [

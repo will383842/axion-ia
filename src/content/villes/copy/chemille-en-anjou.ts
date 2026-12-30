@@ -82,7 +82,7 @@ export const CHEMILLE_EN_ANJOU_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible), documentation et passation incluses. Vos équipes pilotent l'outil en autonomie depuis Chemillé, sans verrou ni abonnement imposé, transférable à tout prestataire des Mauges ou repris en interne.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible), documentation et passation incluses. Vos équipes pilotent l'outil en autonomie depuis Chemillé, sans verrou ni abonnement imposé, transférable à tout prestataire des Mauges ou repris en interne.",
           },
         ],
         pricing: [
@@ -168,7 +168,7 @@ export const CHEMILLE_EN_ANJOU_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible), documentation et passation incluses. Vos équipes pilotent l'outil en autonomie depuis Chemillé, sans verrou ni abonnement imposé, transférable à tout prestataire des Mauges ou repris en interne.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible), documentation et passation incluses. Vos équipes pilotent l'outil en autonomie depuis Chemillé, sans verrou ni abonnement imposé, transférable à tout prestataire des Mauges ou repris en interne.",
           },
         ],
         pricing: [

@@ -82,7 +82,7 @@ export const LE_PLESSIS_TREVISE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, avec une documentation transférable à tout prestataire local d'Île-de-France ou repris en interne.",
+              "Code source, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, avec une documentation transférable à tout prestataire local d'Île-de-France ou repris en interne.",
           },
         ],
         pricing: [
@@ -168,7 +168,7 @@ export const LE_PLESSIS_TREVISE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, avec une documentation transférable à tout prestataire local d'Île-de-France ou repris en interne.",
+              "Code source, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, avec une documentation transférable à tout prestataire local d'Île-de-France ou repris en interne.",
           },
         ],
         pricing: [

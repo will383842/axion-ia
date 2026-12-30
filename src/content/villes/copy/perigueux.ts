@@ -130,7 +130,7 @@ export const PERIGUEUX_COPY: VilleCopy = {
           },
           {
             q: "Sous quel délai et avec quelles garanties RGPD livrez-vous à Périgueux ?",
-            a: "Le devis est établi à partir de 24-48 h selon la complexité du projet. Tout est développé en code custom et hébergé en Union européenne, conforme RGPD et AI Act, avec registre des traitements et possibilité de DPIA — un point clé pour les acteurs touristiques (données clients) et les futurs SaaS de Digital Valley. À la livraison, le code, les modèles et les intégrations restent intégralement chez vous.",
+            a: "Le devis est établi à partir de 24-48 h selon la complexité du projet. Tout est développé en code custom et hébergé en Union européenne, conforme RGPD et AI Act, avec registre des traitements et possibilité de DPIA — un point clé pour les acteurs touristiques (données clients) et les futurs SaaS de Digital Valley. À la livraison, le code, les modèles et les intégrations restent intégralement dans votre entreprise.",
           },
         ],
         guarantees:

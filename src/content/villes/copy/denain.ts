@@ -82,7 +82,7 @@ export const DENAIN_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous, hébergement UE possible et documentation de reprise. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé ; transfert possible à un prestataire des Hauts-de-France à tout moment.",
+              "Code, bases et modèles livrés dans votre entreprise, hébergement UE possible et documentation de reprise. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé ; transfert possible à un prestataire des Hauts-de-France à tout moment.",
           },
         ],
         pricing: [
@@ -168,7 +168,7 @@ export const DENAIN_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous, hébergement UE possible et documentation de reprise. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé ; transfert possible à un prestataire des Hauts-de-France à tout moment.",
+              "Code, bases et modèles livrés dans votre entreprise, hébergement UE possible et documentation de reprise. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé ; transfert possible à un prestataire des Hauts-de-France à tout moment.",
           },
         ],
         pricing: [

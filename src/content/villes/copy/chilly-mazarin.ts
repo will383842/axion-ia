@@ -84,7 +84,7 @@ export const CHILLY_MAZARIN_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible), au plus près de vos équipes du parc de la Vigne aux Loups ou des zones logistiques. Vos collaborateurs pilotent l'outil en autonomie, sans verrou ni abonnement imposé.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible), au plus près de vos équipes du parc de la Vigne aux Loups ou des zones logistiques. Vos collaborateurs pilotent l'outil en autonomie, sans verrou ni abonnement imposé.",
           },
         ],
         pricing: [
@@ -170,7 +170,7 @@ export const CHILLY_MAZARIN_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible), au plus près de vos équipes du parc de la Vigne aux Loups ou des zones logistiques. Vos collaborateurs pilotent l'outil en autonomie, sans verrou ni abonnement imposé.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible), au plus près de vos équipes du parc de la Vigne aux Loups ou des zones logistiques. Vos collaborateurs pilotent l'outil en autonomie, sans verrou ni abonnement imposé.",
           },
         ],
         pricing: [

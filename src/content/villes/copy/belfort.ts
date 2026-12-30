@@ -84,7 +84,7 @@ export const BELFORT_COPY: VilleCopy = {
           {
             step: "Mise en ligne & autonomie",
             detail:
-              "Déploiement, formation de vos équipes à l'administration du site et de la couche IA, remise de la documentation. Vous gardez la main : code, contenus et accès restent chez vous, transférables à tout intégrateur du nord Franche-Comté.",
+              "Déploiement, formation de vos équipes à l'administration du site et de la couche IA, remise de la documentation. Vous gardez la main : code, contenus et accès restent dans votre entreprise, transférables à tout intégrateur du nord Franche-Comté.",
           },
         ],
         pricing: [
@@ -136,7 +136,7 @@ export const BELFORT_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Engagement contractuel sur le périmètre défini à la signature : maquettes validées avant développement, recette sur vos vraies données avant mise en ligne. Conformité RGPD, hébergement en Europe par défaut, confidentialité industrielle stricte (aucun entraînement de modèle tiers sur vos plans). Aucun verrou éditeur : code, contenus et accès restent intégralement chez vous, transférables à tout intégrateur du nord Franche-Comté ou repris en interne. Vos équipes sont formées à l'administration du site et de la couche IA avant la fin de mission.",
+          "Engagement contractuel sur le périmètre défini à la signature : maquettes validées avant développement, recette sur vos vraies données avant mise en ligne. Conformité RGPD, hébergement en Europe par défaut, confidentialité industrielle stricte (aucun entraînement de modèle tiers sur vos plans). Aucun verrou éditeur : code, contenus et accès restent intégralement dans votre entreprise, transférables à tout intégrateur du nord Franche-Comté ou repris en interne. Vos équipes sont formées à l'administration du site et de la couche IA avant la fin de mission.",
       },
       en: {
         hero: "Belfort (90) concentrates three world-class energy and transport prime contractors in a single industrial basin: GE Vernova (gas turbines), Arabelle Solutions — an EDF subsidiary since May 2024, where the world's most powerful nuclear steam turbines are built — and Alstom, currently building a new 3,800 m² railway workshop for its Coradia/Régiolis hydrogen trains. Around them gravitates a dense network of machining and metalworking subcontractors at the Techn'Hom technopole (106 ha, 265 companies) and a hydrogen-energy hub led by the UTBM and the FCLab laboratory. Axion-IA.com designs AI-augmented websites and SaaS platforms for this industrial fabric — technical configurators, documentation portals, supplier spaces — hosted in Europe, with no vendor lock-in.",

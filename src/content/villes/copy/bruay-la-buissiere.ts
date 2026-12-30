@@ -71,7 +71,7 @@ export const BRUAY_LA_BUISSIERE_COPY: VilleCopy = {
           {
             step: "Développement par sprints",
             detail:
-              "Greffe IA sur l'existant ou build IA-native : boutique e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), automatisation de devis BTP, chatbot RAG multilingue, recherche sémantique de catalogue plasturgie, agents métier. Démos hebdomadaires en visio et code versionné chez vous.",
+              "Greffe IA sur l'existant ou build IA-native : boutique e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), automatisation de devis BTP, chatbot RAG multilingue, recherche sémantique de catalogue plasturgie, agents métier. Démos hebdomadaires en visio et code versionné dans votre entreprise.",
           },
           {
             step: "Recette + mise en ligne",
@@ -81,7 +81,7 @@ export const BRUAY_LA_BUISSIERE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous, hébergement UE possible. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, le tout transférable à un prestataire local des Hauts-de-France (Lille, Lens, Arras) ou repris en interne sans rupture.",
+              "Code source, bases et modèles livrés dans votre entreprise, hébergement UE possible. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, le tout transférable à un prestataire local des Hauts-de-France (Lille, Lens, Arras) ou repris en interne sans rupture.",
           },
         ],
         pricing: [
@@ -157,7 +157,7 @@ export const BRUAY_LA_BUISSIERE_COPY: VilleCopy = {
           {
             step: "Développement par sprints",
             detail:
-              "Greffe IA sur l'existant ou build IA-native : boutique e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), automatisation de devis BTP, chatbot RAG multilingue, recherche sémantique de catalogue plasturgie, agents métier. Démos hebdomadaires en visio et code versionné chez vous.",
+              "Greffe IA sur l'existant ou build IA-native : boutique e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), automatisation de devis BTP, chatbot RAG multilingue, recherche sémantique de catalogue plasturgie, agents métier. Démos hebdomadaires en visio et code versionné dans votre entreprise.",
           },
           {
             step: "Recette + mise en ligne",
@@ -167,7 +167,7 @@ export const BRUAY_LA_BUISSIERE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous, hébergement UE possible. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, le tout transférable à un prestataire local des Hauts-de-France (Lille, Lens, Arras) ou repris en interne sans rupture.",
+              "Code source, bases et modèles livrés dans votre entreprise, hébergement UE possible. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, le tout transférable à un prestataire local des Hauts-de-France (Lille, Lens, Arras) ou repris en interne sans rupture.",
           },
         ],
         pricing: [

@@ -84,7 +84,7 @@ export const DOLE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, dans l'esprit de rigueur scientifique cher au bassin pastorien. Documentation et passation incluses.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, dans l'esprit de rigueur scientifique cher au bassin pastorien. Documentation et passation incluses.",
           },
         ],
         pricing: [
@@ -170,7 +170,7 @@ export const DOLE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, dans l'esprit de rigueur scientifique cher au bassin pastorien. Documentation et passation incluses.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, dans l'esprit de rigueur scientifique cher au bassin pastorien. Documentation et passation incluses.",
           },
         ],
         pricing: [

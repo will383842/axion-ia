@@ -84,7 +84,7 @@ export const HENIN_BEAUMONT_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible), documentation et passation aux équipes. Vous pilotez l'outil en autonomie depuis Hénin-Beaumont, sans verrou ni abonnement imposé, et restez libre de le confier plus tard à un prestataire des Hauts-de-France.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible), documentation et passation aux équipes. Vous pilotez l'outil en autonomie depuis Hénin-Beaumont, sans verrou ni abonnement imposé, et restez libre de le confier plus tard à un prestataire des Hauts-de-France.",
           },
         ],
         pricing: [
@@ -170,7 +170,7 @@ export const HENIN_BEAUMONT_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible), documentation et passation aux équipes. Vous pilotez l'outil en autonomie depuis Hénin-Beaumont, sans verrou ni abonnement imposé, et restez libre de le confier plus tard à un prestataire des Hauts-de-France.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible), documentation et passation aux équipes. Vous pilotez l'outil en autonomie depuis Hénin-Beaumont, sans verrou ni abonnement imposé, et restez libre de le confier plus tard à un prestataire des Hauts-de-France.",
           },
         ],
         pricing: [

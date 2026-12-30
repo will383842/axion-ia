@@ -80,7 +80,7 @@ export const MONTIGNY_LE_BRETONNEUX_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : vos équipes — et vos prestataires SQY — restent autonomes.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Aucun abonnement imposé : vos équipes — et vos prestataires SQY — restent autonomes.",
           },
         ],
         pricing: [
@@ -120,7 +120,7 @@ export const MONTIGNY_LE_BRETONNEUX_COPY: VilleCopy = {
           },
           {
             q: "Comment gérez-vous la sécurité, sachant que SQY est une place forte de la cybersécurité ?",
-            a: "Nous intégrons la sécurité dès la conception : hébergement en UE par défaut, chaîne IA souveraine conforme RGPD, revues de sécurité applicative à chaque sprint et compatibilité avec les exigences des directions sécurité du territoire « Cyber Valley » SQY. Vos données restent chez vous, sans verrou éditeur.",
+            a: "Nous intégrons la sécurité dès la conception : hébergement en UE par défaut, chaîne IA souveraine conforme RGPD, revues de sécurité applicative à chaque sprint et compatibilité avec les exigences des directions sécurité du territoire « Cyber Valley » SQY. Vos données restent sous votre contrôle, sans verrou éditeur.",
           },
           {
             q: "Pouvez-vous accompagner l'UVSQ et les structures de recherche-formation locales ?",
@@ -132,7 +132,7 @@ export const MONTIGNY_LE_BRETONNEUX_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Engagement contractuel : périmètre et jalons fixés au devis, livrés dans les délais convenus. Hébergement des données en UE par défaut, conformité RGPD, DPO sur demande — un point d'autant plus suivi dans un territoire « Cyber Valley » comme Saint-Quentin-en-Yvelines. Code, bases et modèles livrés chez vous : votre site ou plateforme reste exploitable et maintenable par vos équipes ou tout prestataire de l'agglomération SQY, sans abonnement imposé ni lock-in Axion-IA.com.",
+          "Engagement contractuel : périmètre et jalons fixés au devis, livrés dans les délais convenus. Hébergement des données en UE par défaut, conformité RGPD, DPO sur demande — un point d'autant plus suivi dans un territoire « Cyber Valley » comme Saint-Quentin-en-Yvelines. Code, bases et modèles livrés dans votre entreprise : votre site ou plateforme reste exploitable et maintenable par vos équipes ou tout prestataire de l'agglomération SQY, sans abonnement imposé ni lock-in Axion-IA.com.",
       },
       en: {
         hero: 'In Montigny-le-Bretonneux, the central commune of Saint-Quentin-en-Yvelines (the Paris region\'s second-largest employment basin after La Défense), Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, a RAG chatbot grounded in your content, semantic search, agents and automations. Whether you are a headquarters based in the Pas du Lac district, a scale-up in the SQY "Cyber Valley" or a B2B services SME, quotes start within 24-48 h depending on project complexity, hosting stays in the EU, and the code and data are yours. Kick-off on site in Montigny-le-Bretonneux, iterations remotely.',

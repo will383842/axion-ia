@@ -84,7 +84,7 @@ export const GIVORS_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible). Transfert de compétences à vos équipes de Givors et Grigny : elles pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout moment.",
+              "Code source, bases et modèles livrés dans votre entreprise (hébergement UE possible). Transfert de compétences à vos équipes de Givors et Grigny : elles pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout moment.",
           },
         ],
         pricing: [
@@ -170,7 +170,7 @@ export const GIVORS_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible). Transfert de compétences à vos équipes de Givors et Grigny : elles pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout moment.",
+              "Code source, bases et modèles livrés dans votre entreprise (hébergement UE possible). Transfert de compétences à vos équipes de Givors et Grigny : elles pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout moment.",
           },
         ],
         pricing: [

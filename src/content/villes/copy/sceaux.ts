@@ -82,7 +82,7 @@ export const SCEAUX_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou propriétaire ni abonnement imposé, avec une documentation transférable à tout prestataire des Hauts-de-Seine.",
+              "Code source, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou propriétaire ni abonnement imposé, avec une documentation transférable à tout prestataire des Hauts-de-Seine.",
           },
         ],
         pricing: [
@@ -168,7 +168,7 @@ export const SCEAUX_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou propriétaire ni abonnement imposé, avec une documentation transférable à tout prestataire des Hauts-de-Seine.",
+              "Code source, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou propriétaire ni abonnement imposé, avec une documentation transférable à tout prestataire des Hauts-de-Seine.",
           },
         ],
         pricing: [

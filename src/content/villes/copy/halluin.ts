@@ -81,7 +81,7 @@ export const HALLUIN_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible, OVHcloud Roubaix à 15 km). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, reprenable par votre IT interne ou un prestataire de la MEL.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible, OVHcloud Roubaix à 15 km). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, reprenable par votre IT interne ou un prestataire de la MEL.",
           },
         ],
         pricing: [
@@ -167,7 +167,7 @@ export const HALLUIN_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible, OVHcloud Roubaix à 15 km). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, reprenable par votre IT interne ou un prestataire de la MEL.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible, OVHcloud Roubaix à 15 km). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, reprenable par votre IT interne ou un prestataire de la MEL.",
           },
         ],
         pricing: [

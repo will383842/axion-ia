@@ -84,7 +84,7 @@ export const LES_ULIS_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous, hébergement UE possible aux Ulis ou ailleurs en Europe. Passation et documentation pour que vos équipes techniques et bureaux d'études pilotent l'outil en autonomie, sans verrou ni abonnement imposé par Axion-IA.com.",
+              "Code source, bases et modèles livrés dans votre entreprise, hébergement UE possible aux Ulis ou ailleurs en Europe. Passation et documentation pour que vos équipes techniques et bureaux d'études pilotent l'outil en autonomie, sans verrou ni abonnement imposé par Axion-IA.com.",
           },
         ],
         pricing: [
@@ -170,7 +170,7 @@ export const LES_ULIS_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous, hébergement UE possible aux Ulis ou ailleurs en Europe. Passation et documentation pour que vos équipes techniques et bureaux d'études pilotent l'outil en autonomie, sans verrou ni abonnement imposé par Axion-IA.com.",
+              "Code source, bases et modèles livrés dans votre entreprise, hébergement UE possible aux Ulis ou ailleurs en Europe. Passation et documentation pour que vos équipes techniques et bureaux d'études pilotent l'outil en autonomie, sans verrou ni abonnement imposé par Axion-IA.com.",
           },
         ],
         pricing: [

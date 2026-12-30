@@ -84,7 +84,7 @@ export const OLIVET_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible), documentés et transférables. Vos équipes pilotent l'outil en autonomie depuis Olivet, sans verrou ni abonnement imposé, avec une passation claire et un accompagnement à la prise en main.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible), documentés et transférables. Vos équipes pilotent l'outil en autonomie depuis Olivet, sans verrou ni abonnement imposé, avec une passation claire et un accompagnement à la prise en main.",
           },
         ],
         pricing: [
@@ -170,7 +170,7 @@ export const OLIVET_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible), documentés et transférables. Vos équipes pilotent l'outil en autonomie depuis Olivet, sans verrou ni abonnement imposé, avec une passation claire et un accompagnement à la prise en main.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible), documentés et transférables. Vos équipes pilotent l'outil en autonomie depuis Olivet, sans verrou ni abonnement imposé, avec une passation claire et un accompagnement à la prise en main.",
           },
         ],
         pricing: [

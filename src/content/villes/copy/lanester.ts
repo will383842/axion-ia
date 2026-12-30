@@ -82,7 +82,7 @@ export const LANESTER_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible, on-premise pour les données défense). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire web de Lorient ou de Bretagne sud. Documentation et passation incluses.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible, on-premise pour les données défense). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire web de Lorient ou de Bretagne sud. Documentation et passation incluses.",
           },
         ],
         pricing: [
@@ -168,7 +168,7 @@ export const LANESTER_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible, on-premise pour les données défense). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire web de Lorient ou de Bretagne sud. Documentation et passation incluses.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible, on-premise pour les données défense). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire web de Lorient ou de Bretagne sud. Documentation et passation incluses.",
           },
         ],
         pricing: [

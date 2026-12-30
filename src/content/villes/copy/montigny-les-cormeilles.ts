@@ -82,7 +82,7 @@ export const MONTIGNY_LES_CORMEILLES_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible), avec documentation et passation. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire local d'Île-de-France ou repris en interne.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible), avec documentation et passation. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire local d'Île-de-France ou repris en interne.",
           },
         ],
         pricing: [
@@ -168,7 +168,7 @@ export const MONTIGNY_LES_CORMEILLES_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible), avec documentation et passation. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire local d'Île-de-France ou repris en interne.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible), avec documentation et passation. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire local d'Île-de-France ou repris en interne.",
           },
         ],
         pricing: [

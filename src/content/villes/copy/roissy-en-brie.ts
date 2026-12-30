@@ -81,7 +81,7 @@ export const ROISSY_EN_BRIE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou technique ni abonnement imposé ; documentation et transfert de compétences inclus à la remise.",
+              "Code source, bases de données et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou technique ni abonnement imposé ; documentation et transfert de compétences inclus à la remise.",
           },
         ],
         pricing: [
@@ -167,7 +167,7 @@ export const ROISSY_EN_BRIE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou technique ni abonnement imposé ; documentation et transfert de compétences inclus à la remise.",
+              "Code source, bases de données et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou technique ni abonnement imposé ; documentation et transfert de compétences inclus à la remise.",
           },
         ],
         pricing: [

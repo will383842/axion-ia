@@ -81,7 +81,7 @@ export const SAINT_BRIEUC_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé, aucune dépendance Axion-IA.com : transférable à tout prestataire breton ou repris en interne.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Aucun abonnement imposé, aucune dépendance Axion-IA.com : transférable à tout prestataire breton ou repris en interne.",
           },
         ],
         pricing: [

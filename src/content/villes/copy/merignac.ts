@@ -84,7 +84,7 @@ export const MERIGNAC_COPY: VilleCopy = {
           {
             step: "Autonomie",
             detail:
-              "Formation de vos référents internes pour qu'ils administrent la plateforme sans dépendance — code et données restent intégralement chez vous.",
+              "Formation de vos référents internes pour qu'ils administrent la plateforme sans dépendance — code et données restent intégralement dans votre entreprise.",
           },
         ],
         pricing: [

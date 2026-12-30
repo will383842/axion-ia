@@ -286,7 +286,7 @@ const IMPLEMENTATION_FR: VilleServiceCopyLocale = {
     },
     {
       q: "Mes données opérationnelles restent-elles chez moi ?",
-      a: "Toujours chez vous. Modèles IA déployés sur votre infra (cloud privé, on-premise, serveur dédié) ou sur infra dédiée si vous préférez. Aucune donnée métier hébergée chez Axion-IA.com.",
+      a: "Toujours : elles restent sous votre contrôle. Modèles IA déployés sur votre infra (cloud privé, on-premise, serveur dédié) ou sur infra dédiée si vous préférez. Aucune donnée métier hébergée chez Axion-IA.com.",
     },
     {
       q: "Quels modèles IA utilisez-vous ?",
@@ -423,7 +423,7 @@ const SITESWEB_FR: VilleServiceCopyLocale = {
     {
       step: "Livraison + autonomie",
       detail:
-        "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : c'est à vous.",
+        "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Aucun abonnement imposé : c'est à vous.",
     },
   ],
   pricing: [

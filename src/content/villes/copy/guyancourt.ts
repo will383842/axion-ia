@@ -84,7 +84,7 @@ export const GUYANCOURT_COPY: VilleCopy = {
           {
             step: "Recette, mise en ligne & passation",
             detail:
-              "Tests d'acceptation, optimisation Web Vitals et SEO local Guyancourt/SQY, mise en ligne, puis formation de votre équipe. Vous repartez autonomes : accès, code et documentation restent chez vous.",
+              "Tests d'acceptation, optimisation Web Vitals et SEO local Guyancourt/SQY, mise en ligne, puis formation de votre équipe. Vous repartez autonomes : accès, code et documentation restent dans votre entreprise.",
           },
         ],
         pricing: [

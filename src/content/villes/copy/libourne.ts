@@ -83,7 +83,7 @@ export const LIBOURNE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible), documentation et formation de vos équipes du Libournais incluses. Vous pilotez l'outil en autonomie, sans verrou propriétaire ni abonnement imposé, et restez libre de reprendre la main ou de changer de prestataire.",
+              "Code source, bases et modèles livrés dans votre entreprise (hébergement UE possible), documentation et formation de vos équipes du Libournais incluses. Vous pilotez l'outil en autonomie, sans verrou propriétaire ni abonnement imposé, et restez libre de reprendre la main ou de changer de prestataire.",
           },
         ],
         pricing: [
@@ -163,7 +163,7 @@ export const LIBOURNE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible), documentation et formation de vos équipes du Libournais incluses. Vous pilotez l'outil en autonomie, sans verrou propriétaire ni abonnement imposé, et restez libre de reprendre la main ou de changer de prestataire.",
+              "Code source, bases et modèles livrés dans votre entreprise (hébergement UE possible), documentation et formation de vos équipes du Libournais incluses. Vous pilotez l'outil en autonomie, sans verrou propriétaire ni abonnement imposé, et restez libre de reprendre la main ou de changer de prestataire.",
           },
         ],
         pricing: [

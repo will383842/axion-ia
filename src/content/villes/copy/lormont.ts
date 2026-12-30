@@ -83,7 +83,7 @@ export const LORMONT_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible). Formation des équipes et documentation remises : vos collaborateurs pilotent l'outil en autonomie depuis Lormont, sans verrou ni abonnement imposé, avec un transfert possible à tout prestataire.",
+              "Code source, bases de données et modèles livrés dans votre entreprise (hébergement UE possible). Formation des équipes et documentation remises : vos collaborateurs pilotent l'outil en autonomie depuis Lormont, sans verrou ni abonnement imposé, avec un transfert possible à tout prestataire.",
           },
         ],
         pricing: [
@@ -169,7 +169,7 @@ export const LORMONT_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible). Formation des équipes et documentation remises : vos collaborateurs pilotent l'outil en autonomie depuis Lormont, sans verrou ni abonnement imposé, avec un transfert possible à tout prestataire.",
+              "Code source, bases de données et modèles livrés dans votre entreprise (hébergement UE possible). Formation des équipes et documentation remises : vos collaborateurs pilotent l'outil en autonomie depuis Lormont, sans verrou ni abonnement imposé, avec un transfert possible à tout prestataire.",
           },
         ],
         pricing: [

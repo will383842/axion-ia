@@ -84,7 +84,7 @@ export const CROIX_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire local de la métropole lilloise. Transfert de compétences et documentation inclus.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire local de la métropole lilloise. Transfert de compétences et documentation inclus.",
           },
         ],
         pricing: [
@@ -170,7 +170,7 @@ export const CROIX_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire local de la métropole lilloise. Transfert de compétences et documentation inclus.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire local de la métropole lilloise. Transfert de compétences et documentation inclus.",
           },
         ],
         pricing: [

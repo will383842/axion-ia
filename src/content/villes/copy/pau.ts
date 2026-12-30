@@ -82,7 +82,7 @@ export const PAU_COPY: VilleCopy = {
           {
             step: "Mise en production et passation",
             detail:
-              "Recette finale sur site à Pau, déploiement sur hébergement UE conforme RGPD, formation de vos équipes et remise de la documentation runbook. Le code, les modèles et les accès restent chez vous, repris en interne ou par tout intégrateur de la French Tech Pau Béarn.",
+              "Recette finale sur site à Pau, déploiement sur hébergement UE conforme RGPD, formation de vos équipes et remise de la documentation runbook. Le code, les modèles et les accès restent dans votre entreprise, repris en interne ou par tout intégrateur de la French Tech Pau Béarn.",
           },
         ],
         pricing: [
@@ -130,11 +130,11 @@ export const PAU_COPY: VilleCopy = {
           },
           {
             q: "Où sont hébergées les données et le code de ma plateforme ?",
-            a: "Hébergement en Union européenne par défaut, conformité RGPD documentée. Le code source, les modèles IA et les accès restent intégralement chez vous : pas de lock-in éditeur, remise possible à vos équipes ou à tout intégrateur palois.",
+            a: "Hébergement en Union européenne par défaut, conformité RGPD documentée. Le code source, les modèles IA et les accès restent intégralement dans votre entreprise : pas de lock-in éditeur, remise possible à vos équipes ou à tout intégrateur palois.",
           },
         ],
         guarantees:
-          "Périmètre et livrables définis à la signature, devis transparent à partir de 24 à 48 h selon la complexité. Code custom (TypeScript, Python, FastAPI) et UX/UI sur mesure, e-commerce multi-CMS et briques IA intégrés sans recours à plusieurs prestataires. Hébergement en Union européenne, conformité RGPD documentée. Aucun lock-in : code source, modèles et accès restent chez vous, repris en interne ou par tout intégrateur de la French Tech Pau Béarn.",
+          "Périmètre et livrables définis à la signature, devis transparent à partir de 24 à 48 h selon la complexité. Code custom (TypeScript, Python, FastAPI) et UX/UI sur mesure, e-commerce multi-CMS et briques IA intégrés sans recours à plusieurs prestataires. Hébergement en Union européenne, conformité RGPD documentée. Aucun lock-in : code source, modèles et accès restent dans votre entreprise, repris en interne ou par tout intégrateur de la French Tech Pau Béarn.",
       },
       en: {
         hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms in Pau, rooted in the real fabric of the Pau Béarn Pyrénées agglomeration: software publishers and startups from the Atelier Numérique and the La Banquiz accelerator at the Hélioparc technopole, aerospace subcontractors around Safran Helicopter Engines (Bordes), and energy engineering teams orbiting TotalEnergies' CSTJF — home to the Pangea supercomputer. We build IA-native platforms in custom code (TypeScript, Python, FastAPI): RAG chatbots, semantic search, conversational agents, e-commerce portals. EU hosting, GDPR compliance, zero vendor lock-in.",

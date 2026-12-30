@@ -84,7 +84,7 @@ export const MANDELIEU_LA_NAPOULE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, même avec une équipe réduite hors saison entre deux pics du calendrier touristique mandolocien.",
+              "Code source, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, même avec une équipe réduite hors saison entre deux pics du calendrier touristique mandolocien.",
           },
         ],
         pricing: [
@@ -170,7 +170,7 @@ export const MANDELIEU_LA_NAPOULE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, même avec une équipe réduite hors saison entre deux pics du calendrier touristique mandolocien.",
+              "Code source, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, même avec une équipe réduite hors saison entre deux pics du calendrier touristique mandolocien.",
           },
         ],
         pricing: [

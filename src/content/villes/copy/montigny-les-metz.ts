@@ -81,7 +81,7 @@ export const MONTIGNY_LES_METZ_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible). Documentation, transfert de compétences et formation des équipes pour piloter l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire lorrain ou repris en interne.",
+              "Code source, bases et modèles livrés dans votre entreprise (hébergement UE possible). Documentation, transfert de compétences et formation des équipes pour piloter l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire lorrain ou repris en interne.",
           },
         ],
         pricing: [
@@ -167,7 +167,7 @@ export const MONTIGNY_LES_METZ_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible). Documentation, transfert de compétences et formation des équipes pour piloter l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire lorrain ou repris en interne.",
+              "Code source, bases et modèles livrés dans votre entreprise (hébergement UE possible). Documentation, transfert de compétences et formation des équipes pour piloter l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire lorrain ou repris en interne.",
           },
         ],
         pricing: [

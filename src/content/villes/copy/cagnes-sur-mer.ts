@@ -82,7 +82,7 @@ export const CAGNES_SUR_MER_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : transférable à tout prestataire de la Métropole Nice Côte d'Azur ou repris en interne.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Aucun abonnement imposé : transférable à tout prestataire de la Métropole Nice Côte d'Azur ou repris en interne.",
           },
         ],
         pricing: [

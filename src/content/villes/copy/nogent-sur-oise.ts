@@ -84,7 +84,7 @@ export const NOGENT_SUR_OISE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, et le projet reste transférable à tout prestataire local du bassin creillois ou des Hauts-de-France, ou repris en interne.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, et le projet reste transférable à tout prestataire local du bassin creillois ou des Hauts-de-France, ou repris en interne.",
           },
         ],
         pricing: [
@@ -170,7 +170,7 @@ export const NOGENT_SUR_OISE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, et le projet reste transférable à tout prestataire local du bassin creillois ou des Hauts-de-France, ou repris en interne.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, et le projet reste transférable à tout prestataire local du bassin creillois ou des Hauts-de-France, ou repris en interne.",
           },
         ],
         pricing: [

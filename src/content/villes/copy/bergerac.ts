@@ -80,7 +80,7 @@ export const BERGERAC_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : transférable à tout prestataire du Bergeracois ou repris en interne par votre équipe.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Aucun abonnement imposé : transférable à tout prestataire du Bergeracois ou repris en interne par votre équipe.",
           },
         ],
         pricing: [

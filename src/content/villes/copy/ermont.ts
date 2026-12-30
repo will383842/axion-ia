@@ -84,7 +84,7 @@ export const ERMONT_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous, hébergement UE/RGPD. Aucun abonnement imposé : tout est à vous, transférable à tout prestataire du Val-d'Oise ou repris en interne.",
+              "Code, bases et modèles livrés dans votre entreprise, hébergement UE/RGPD. Aucun abonnement imposé : tout est à vous, transférable à tout prestataire du Val-d'Oise ou repris en interne.",
           },
         ],
         pricing: [

@@ -82,7 +82,7 @@ export const VOIRON_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis vos bureaux du Voironnais, sans verrou ni abonnement imposé, avec documentation et transfert de compétences à la clé.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis vos bureaux du Voironnais, sans verrou ni abonnement imposé, avec documentation et transfert de compétences à la clé.",
           },
         ],
         pricing: [
@@ -168,7 +168,7 @@ export const VOIRON_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis vos bureaux du Voironnais, sans verrou ni abonnement imposé, avec documentation et transfert de compétences à la clé.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis vos bureaux du Voironnais, sans verrou ni abonnement imposé, avec documentation et transfert de compétences à la clé.",
           },
         ],
         pricing: [

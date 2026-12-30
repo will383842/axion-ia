@@ -80,7 +80,7 @@ export const BRETIGNY_SUR_ORGE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible) avec documentation. Vos équipes pilotent l'outil en autonomie depuis Brétigny, sans verrou technique ni abonnement imposé ; reprise possible par un prestataire sud-Essonne ou en interne.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible) avec documentation. Vos équipes pilotent l'outil en autonomie depuis Brétigny, sans verrou technique ni abonnement imposé ; reprise possible par un prestataire sud-Essonne ou en interne.",
           },
         ],
         pricing: [
@@ -166,7 +166,7 @@ export const BRETIGNY_SUR_ORGE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible) avec documentation. Vos équipes pilotent l'outil en autonomie depuis Brétigny, sans verrou technique ni abonnement imposé ; reprise possible par un prestataire sud-Essonne ou en interne.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible) avec documentation. Vos équipes pilotent l'outil en autonomie depuis Brétigny, sans verrou technique ni abonnement imposé ; reprise possible par un prestataire sud-Essonne ou en interne.",
           },
         ],
         pricing: [

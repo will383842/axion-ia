@@ -86,7 +86,7 @@ export const EYSINES_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases de données et modèles livrés chez vous (hébergement UE possible), avec documentation et passation. Vos équipes d'Eysines pilotent l'outil en autonomie, sans verrou ni abonnement imposé, et peuvent le confier à un autre prestataire de Bordeaux Métropole à tout moment.",
+              "Code, bases de données et modèles livrés dans votre entreprise (hébergement UE possible), avec documentation et passation. Vos équipes d'Eysines pilotent l'outil en autonomie, sans verrou ni abonnement imposé, et peuvent le confier à un autre prestataire de Bordeaux Métropole à tout moment.",
           },
         ],
         pricing: [
@@ -172,7 +172,7 @@ export const EYSINES_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases de données et modèles livrés chez vous (hébergement UE possible), avec documentation et passation. Vos équipes d'Eysines pilotent l'outil en autonomie, sans verrou ni abonnement imposé, et peuvent le confier à un autre prestataire de Bordeaux Métropole à tout moment.",
+              "Code, bases de données et modèles livrés dans votre entreprise (hébergement UE possible), avec documentation et passation. Vos équipes d'Eysines pilotent l'outil en autonomie, sans verrou ni abonnement imposé, et peuvent le confier à un autre prestataire de Bordeaux Métropole à tout moment.",
           },
         ],
         pricing: [

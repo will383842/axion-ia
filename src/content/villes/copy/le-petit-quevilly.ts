@@ -82,7 +82,7 @@ export const LE_PETIT_QUEVILLY_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous, hébergés en France ou en UE (OVH, Scaleway), avec documentation et transfert de compétences. Vos équipes du Petit-Quevilly pilotent l'outil en autonomie, sans verrou ni abonnement no-code imposé.",
+              "Code, bases et modèles livrés dans votre entreprise, hébergés en France ou en UE (OVH, Scaleway), avec documentation et transfert de compétences. Vos équipes du Petit-Quevilly pilotent l'outil en autonomie, sans verrou ni abonnement no-code imposé.",
           },
         ],
         pricing: [
@@ -168,7 +168,7 @@ export const LE_PETIT_QUEVILLY_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous, hébergés en France ou en UE (OVH, Scaleway), avec documentation et transfert de compétences. Vos équipes du Petit-Quevilly pilotent l'outil en autonomie, sans verrou ni abonnement no-code imposé.",
+              "Code, bases et modèles livrés dans votre entreprise, hébergés en France ou en UE (OVH, Scaleway), avec documentation et transfert de compétences. Vos équipes du Petit-Quevilly pilotent l'outil en autonomie, sans verrou ni abonnement no-code imposé.",
           },
         ],
         pricing: [

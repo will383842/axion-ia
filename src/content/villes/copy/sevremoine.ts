@@ -82,7 +82,7 @@ export const SEVREMOINE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis Saint-Macaire-en-Mauges, sans verrou ni abonnement imposé, et le projet reste transférable à tout prestataire local des Mauges ou de Cholet.",
+              "Code source, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis Saint-Macaire-en-Mauges, sans verrou ni abonnement imposé, et le projet reste transférable à tout prestataire local des Mauges ou de Cholet.",
           },
         ],
         pricing: [
@@ -168,7 +168,7 @@ export const SEVREMOINE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis Saint-Macaire-en-Mauges, sans verrou ni abonnement imposé, et le projet reste transférable à tout prestataire local des Mauges ou de Cholet.",
+              "Code source, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis Saint-Macaire-en-Mauges, sans verrou ni abonnement imposé, et le projet reste transférable à tout prestataire local des Mauges ou de Cholet.",
           },
         ],
         pricing: [

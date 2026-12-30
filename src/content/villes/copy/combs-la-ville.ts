@@ -82,7 +82,7 @@ export const COMBS_LA_VILLE_COPY: VilleCopy = {
           {
             step: "Livraison et autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous, hébergement UE possible. Vos équipes pilotent l'outil en autonomie, formation incluse, sans verrou ni abonnement imposé : vous pouvez reprendre la main ou confier la suite à un prestataire local de Seine-et-Marne.",
+              "Code source, bases de données et modèles livrés dans votre entreprise, hébergement UE possible. Vos équipes pilotent l'outil en autonomie, formation incluse, sans verrou ni abonnement imposé : vous pouvez reprendre la main ou confier la suite à un prestataire local de Seine-et-Marne.",
           },
         ],
         pricing: [
@@ -118,7 +118,7 @@ export const COMBS_LA_VILLE_COPY: VilleCopy = {
           },
           {
             q: "Pouvez-vous outiller une PME logistique de la RN 104 ?",
-            a: "Oui. Pour les transporteurs et entrepôts proches de la Francilienne (sorties 24-25) et des plateformes de Lieusaint et Moissy-Cramayel, on développe des portails de suivi de tournées, des agents qui automatisent bordereaux, devis et relances, une recherche sémantique sur vos documents, et des tableaux de bord branchés sur votre ERP ou WMS — le tout hébergé en UE et livré chez vous.",
+            a: "Oui. Pour les transporteurs et entrepôts proches de la Francilienne (sorties 24-25) et des plateformes de Lieusaint et Moissy-Cramayel, on développe des portails de suivi de tournées, des agents qui automatisent bordereaux, devis et relances, une recherche sémantique sur vos documents, et des tableaux de bord branchés sur votre ERP ou WMS — le tout hébergé en UE et livré dans votre entreprise.",
           },
           {
             q: "Aidez-vous les commerces et restaurants du centre-ville ou du Carré Sénart ?",
@@ -168,7 +168,7 @@ export const COMBS_LA_VILLE_COPY: VilleCopy = {
           {
             step: "Livraison et autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous, hébergement UE possible. Vos équipes pilotent l'outil en autonomie, formation incluse, sans verrou ni abonnement imposé : vous pouvez reprendre la main ou confier la suite à un prestataire local de Seine-et-Marne.",
+              "Code source, bases de données et modèles livrés dans votre entreprise, hébergement UE possible. Vos équipes pilotent l'outil en autonomie, formation incluse, sans verrou ni abonnement imposé : vous pouvez reprendre la main ou confier la suite à un prestataire local de Seine-et-Marne.",
           },
         ],
         pricing: [
@@ -204,7 +204,7 @@ export const COMBS_LA_VILLE_COPY: VilleCopy = {
           },
           {
             q: "Pouvez-vous outiller une PME logistique de la RN 104 ?",
-            a: "Oui. Pour les transporteurs et entrepôts proches de la Francilienne (sorties 24-25) et des plateformes de Lieusaint et Moissy-Cramayel, on développe des portails de suivi de tournées, des agents qui automatisent bordereaux, devis et relances, une recherche sémantique sur vos documents, et des tableaux de bord branchés sur votre ERP ou WMS — le tout hébergé en UE et livré chez vous.",
+            a: "Oui. Pour les transporteurs et entrepôts proches de la Francilienne (sorties 24-25) et des plateformes de Lieusaint et Moissy-Cramayel, on développe des portails de suivi de tournées, des agents qui automatisent bordereaux, devis et relances, une recherche sémantique sur vos documents, et des tableaux de bord branchés sur votre ERP ou WMS — le tout hébergé en UE et livré dans votre entreprise.",
           },
           {
             q: "Aidez-vous les commerces et restaurants du centre-ville ou du Carré Sénart ?",

@@ -84,7 +84,7 @@ export const CHAVILLE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous, hébergement UE possible. On forme vos équipes pour qu'elles pilotent l'outil en autonomie, sans verrou ni abonnement imposé. Documentation remise, projet transférable à tout moment à un prestataire de l'ouest parisien ou repris en interne.",
+              "Code source, bases et modèles livrés dans votre entreprise, hébergement UE possible. On forme vos équipes pour qu'elles pilotent l'outil en autonomie, sans verrou ni abonnement imposé. Documentation remise, projet transférable à tout moment à un prestataire de l'ouest parisien ou repris en interne.",
           },
         ],
         pricing: [
@@ -170,7 +170,7 @@ export const CHAVILLE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous, hébergement UE possible. On forme vos équipes pour qu'elles pilotent l'outil en autonomie, sans verrou ni abonnement imposé. Documentation remise, projet transférable à tout moment à un prestataire de l'ouest parisien ou repris en interne.",
+              "Code source, bases et modèles livrés dans votre entreprise, hébergement UE possible. On forme vos équipes pour qu'elles pilotent l'outil en autonomie, sans verrou ni abonnement imposé. Documentation remise, projet transférable à tout moment à un prestataire de l'ouest parisien ou repris en interne.",
           },
         ],
         pricing: [

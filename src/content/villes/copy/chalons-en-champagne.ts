@@ -81,7 +81,7 @@ export const CHALONS_EN_CHAMPAGNE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : c'est à vous, transférable à tout prestataire du bassin Marne ou repris en interne.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Aucun abonnement imposé : c'est à vous, transférable à tout prestataire du bassin Marne ou repris en interne.",
           },
         ],
         pricing: [

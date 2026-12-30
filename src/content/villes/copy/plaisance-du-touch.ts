@@ -82,7 +82,7 @@ export const PLAISANCE_DU_TOUCH_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible), documentation et transfert de compétences inclus. Vos équipes pilotent l'outil en autonomie depuis Plaisance-du-Touch, sans verrou ni abonnement imposé, transférable à tout prestataire toulousain.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible), documentation et transfert de compétences inclus. Vos équipes pilotent l'outil en autonomie depuis Plaisance-du-Touch, sans verrou ni abonnement imposé, transférable à tout prestataire toulousain.",
           },
         ],
         pricing: [
@@ -168,7 +168,7 @@ export const PLAISANCE_DU_TOUCH_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible), documentation et transfert de compétences inclus. Vos équipes pilotent l'outil en autonomie depuis Plaisance-du-Touch, sans verrou ni abonnement imposé, transférable à tout prestataire toulousain.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible), documentation et transfert de compétences inclus. Vos équipes pilotent l'outil en autonomie depuis Plaisance-du-Touch, sans verrou ni abonnement imposé, transférable à tout prestataire toulousain.",
           },
         ],
         pricing: [

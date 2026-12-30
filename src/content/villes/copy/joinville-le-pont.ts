@@ -84,7 +84,7 @@ export const JOINVILLE_LE_PONT_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible) avec documentation et passation. Vos équipes pilotent l'outil en autonomie depuis Joinville-le-Pont, sans verrou ni abonnement imposé, transférables à tout prestataire francilien.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible) avec documentation et passation. Vos équipes pilotent l'outil en autonomie depuis Joinville-le-Pont, sans verrou ni abonnement imposé, transférables à tout prestataire francilien.",
           },
         ],
         pricing: [
@@ -170,7 +170,7 @@ export const JOINVILLE_LE_PONT_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible) avec documentation et passation. Vos équipes pilotent l'outil en autonomie depuis Joinville-le-Pont, sans verrou ni abonnement imposé, transférables à tout prestataire francilien.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible) avec documentation et passation. Vos équipes pilotent l'outil en autonomie depuis Joinville-le-Pont, sans verrou ni abonnement imposé, transférables à tout prestataire francilien.",
           },
         ],
         pricing: [
