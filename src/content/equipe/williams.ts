@@ -448,7 +448,7 @@ export const WILLIAMS_ENTETES = {
     surTitre: "Journée IA",
     question: "Que se passe-t-il pendant une Journée IA ?",
     reponse:
-      "La Journée IA d'Axion-IA.com se déroule en une journée dans l'entreprise. Le matin, l'équipe prend la vue d'ensemble de l'entreprise, puis va là où elle peut gagner le plus : ce qui la freine, ce qui lui coûte, ce qui peut lui rapporter plus. L'après-midi, jusqu'à quinze personnes sont formées sur leurs propres dossiers. Le dirigeant reçoit ensuite un rapport chiffré, puis choisit librement la suite.",
+      "La Journée IA d'Axion-IA.com dure une journée, dans l'entreprise. Le matin, l'équipe prend la vue d'ensemble de l'entreprise, puis va là où elle peut gagner le plus : ce qui la freine, ce qui lui coûte, ce qui peut lui rapporter plus. L'après-midi, jusqu'à quinze personnes sont formées. Le dirigeant reçoit un rapport chiffré, puis choisit la suite.",
   },
   services: {
     surTitre: "Services",
