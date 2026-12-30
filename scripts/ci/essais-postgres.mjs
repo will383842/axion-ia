@@ -54,6 +54,7 @@ export function tousLesEssais(racine = process.cwd()) {
 export const AVEC_REDIS = [
   "tests/integration/arret-campagnes/",
   "tests/integration/seo-pilotage/inspection-coupures.spec.ts",
+  "tests/integration/signature-recette/",
 ];
 
 /** Variables qui désignent la base jetable d'un essai : sans elles, il s'ignore. */
