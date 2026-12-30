@@ -283,13 +283,6 @@ export const EXCEPTIONS_PARITE: readonly ExceptionParite[] = [
     note: "M-07 : « Pour démarrer » se replie (page en ligne et entreprise déclarée) ; le lien est dans l'Aide.",
   },
   {
-    manque: "accueil | lien | ~/supports/kit-reseaux",
-    ligne: "FORME",
-    depuis: "2026-12-28",
-    dossiers: ["signe"],
-    note: "M-07 : « Pour démarrer » se replie (page en ligne et entreprise déclarée) ; le lien est dans l'Aide.",
-  },
-  {
     manque: "supports | lien | ~/supports/fiche/audit/pdf",
     ligne: "FORME",
     depuis: "2026-12-29",
@@ -386,5 +379,33 @@ export const EXCEPTIONS_PARITE: readonly ExceptionParite[] = [
     depuis: "2026-12-29",
     dossiers: ["preavis", "sansSiren", "signe"],
     note: "Décision de Will : dans le nouvel espace, les flyers 2027 remplacent les anciennes fiches à remettre.",
+  },
+  {
+    manque: "accueil | date | 2026-12-31",
+    ligne: "FORME",
+    depuis: "2026-12-29",
+    dossiers: ["preavis", "sansSiren", "signe"],
+    note: "Challenge en bref sur l'Accueil : ses conditions et dates restent sur la page du challenge et son règlement.",
+  },
+  {
+    manque: "accueil | information | motif de refus d'une pièce (illisible)",
+    ligne: "FORME",
+    depuis: "2026-12-29",
+    dossiers: ["signe"],
+    note: "Le dépôt a quitté l'Accueil : le motif se lit dans « Mes documents », où la ligne « À faire » mène.",
+  },
+  {
+    manque: "accueil | lien | #compte",
+    ligne: "FORME",
+    depuis: "2026-12-29",
+    dossiers: ["preavis"],
+    note: "La ligne mène à « Mes documents#compte ».",
+  },
+  {
+    manque: "accueil | lien | #depot",
+    ligne: "FORME",
+    depuis: "2026-12-29",
+    dossiers: ["signe"],
+    note: "La ligne mène à « Mes documents#depot ».",
   },
 ];

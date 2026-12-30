@@ -235,7 +235,7 @@ export const IMPRIMES: ReadonlyArray<Imprime> = [
     nom: "Flyers 2027",
     format: "A4 recto verso (210 × 297 mm) · La Journée IA aussi en A5 · fond perdu de 3 mm",
     resume:
-      "Les flyers à remettre aux entreprises, associations et collectivités : un par offre, et un pour toutes nos offres. Les PDF rangés ici sont des exemples, pour les regarder.",
+      "Les flyers à remettre aux entreprises, associations et collectivités : un par offre, un pour toutes nos offres et un dépliant. Les PDF rangés ici sont des exemples, pour les regarder.",
     usageInterne:
       "Exemples à regarder — ne pas imprimer ni transmettre. Le nom, le téléphone et le QR code sont fictifs.",
     fichiersPublics: [],
@@ -253,7 +253,7 @@ export const IMPRIMES: ReadonlyArray<Imprime> = [
       {
         fichier: "exemple-formations.pdf",
         nom: "Formations (exemple)",
-        role: "A4. Former les équipes à l'IA.",
+        role: "A4. Former les équipes à l'IA, avec toutes les formations au dos.",
       },
       {
         fichier: "exemple-automatisations.pdf",
@@ -265,8 +265,45 @@ export const IMPRIMES: ReadonlyArray<Imprime> = [
         nom: "Toutes nos offres (exemple)",
         role: "A4. Pour une entreprise qui veut se mettre à l'IA et ne sait pas par où commencer.",
       },
+      {
+        fichier: "exemple-ce-que-l-ia-apporte.pdf",
+        nom: "Ce que l'IA apporte (exemple)",
+        role: "A4. Pour un dirigeant qui se demande encore à quoi l'IA peut lui servir.",
+      },
+      {
+        fichier: "exemple-audit-ia.pdf",
+        nom: "L'audit IA (exemple)",
+        role: "A4. L'audit IA approfondi, vendu seul.",
+      },
+      {
+        fichier: "exemple-dirigeants.pdf",
+        nom: "Dirigeants (exemple)",
+        role: "A4. L'accompagnement des dirigeants et les conférences.",
+      },
+      {
+        fichier: "exemple-loi-europeenne-ia.pdf",
+        nom: "La loi européenne sur l'IA (exemple)",
+        role: "A4. Ce que la loi demande aux entreprises qui utilisent l'IA.",
+      },
+      {
+        fichier: "exemple-prochaine-etape.pdf",
+        nom: "La prochaine étape (exemple)",
+        role: "A4. À laisser après un échange.",
+      },
+      {
+        fichier: "exemple-depliant.pdf",
+        nom: "Dépliant (exemple)",
+        role: "Extérieur et intérieur. Toutes nos offres en un seul document à plier.",
+      },
     ],
-    fichiersHorsLigne: [],
+    fichiersHorsLigne: [
+      {
+        nom: "Mon aide-mémoire et Comment je suis payé (documents de l'apporteur)",
+        ou: "dans le futur espace des apporteurs (hors de ce dépôt, qui est public)",
+        pourquoi:
+          "Réservés à l'apporteur : ils parlent de commissions. La garde garde-pdf-apporteurs.spec.ts interdit de les suivre ici.",
+      },
+    ],
     avantTirage: [
       "Remplacer le nom, le téléphone et le QR code d'exemple par les vrais, puis lire le QR code avec un téléphone.",
       "Demander une épreuve papier : couleurs, coupe et netteté des photos.",

@@ -23,6 +23,8 @@ import { lireFlyersPourVue } from "@/features/apporteurs-reseau/supports/flyers-
 import { cleGuide } from "@/features/apporteurs-reseau/supports/guides/textes";
 import { guidesActifs } from "@/features/apporteurs-reseau/supports/interrupteur-guides";
 import { supportsFichesActifs } from "@/features/apporteurs-reseau/supports/interrupteur";
+import { flyersPrixActifs } from "@/features/apporteurs-reseau/supports/interrupteur-flyers-prix";
+import { kitImprimerActif } from "@/features/apporteurs-reseau/supports/interrupteur-kit-imprimer";
 import { kitReseauxActif } from "@/features/apporteurs-reseau/supports/interrupteur-kit-reseaux";
 import { lireKitPourVue } from "@/features/apporteurs-reseau/supports/kit-pour-vue";
 
@@ -153,6 +155,9 @@ export default async function MesSupportsPage({ params, searchParams }: PageProp
           flyers: await codeFlyers(dossier.id, code).then((c) =>
             c ? lireFlyersPourVue(dossier, c) : null,
           ),
+          ...(kitImprimerActif() && flyersPrixActifs()
+            ? { kitImprimer: true, kitErreur: (await searchParams).kit === "erreur" }
+            : {}),
         }),
       );
     const carte =

@@ -6,6 +6,7 @@
 import type { ReactNode } from "react";
 
 import { rappelActif } from "@/lib/appel/rappel";
+import { signalerCreneauxIllisibles } from "@/lib/http/cache-court-appel";
 import { fetchAvailableSlots } from "@/server/calendly/availability";
 import {
   parametresDuChoix,
@@ -66,6 +67,8 @@ export async function rendreAppel2027({
   suivi: SuiviArrivee;
 }): Promise<ReactNode> {
   const dispo = resolu.url ? await fetchAvailableSlots({ schedulingUrl: resolu.url }) : null;
+  // Page sans calendrier : elle ne doit pas devenir la copie servie à tout le monde.
+  if (!dispo?.ok) signalerCreneauxIllisibles();
   const suite = parametresDuRetour(depuis, suivi);
   return (
     <CorpsAppel2027

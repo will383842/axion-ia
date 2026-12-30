@@ -96,7 +96,7 @@ export function MonCompteBancaireB({
 
   return (
     <section aria-labelledby={`${uid}-t`} className="grid gap-3" data-compte-b={vue.etat}>
-      <Bloc fond="encre">
+      <Bloc fond="vert">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0 flex-1 basis-44">
             <h2 id={`${uid}-t`} className="text-[22px] leading-tight font-extrabold">
@@ -123,6 +123,23 @@ export function MonCompteBancaireB({
             </div>
           ) : null}
         </div>
+        {modifiable && !ouvert ? (
+          <>
+            {vue.etat === "refusee" ? (
+              <p className="text-[18px]">
+                {T.refuseRaison} {vue.motif} {T.refuseLigne}
+              </p>
+            ) : null}
+            {vue.fin4 ? <p className="text-[18px]">{T.compteActuel(vue.fin4)}</p> : null}
+            <button
+              type="button"
+              className="text-ink inline-flex min-h-[56px] items-center justify-center self-start rounded-full bg-[var(--color-pep-safran)] px-6 text-[18px] font-bold max-[479px]:self-stretch"
+              onClick={() => setOuvert(true)}
+            >
+              {T.changer}
+            </button>
+          </>
+        ) : null}
       </Bloc>
 
       {modifiable && ouvert ? (
@@ -190,7 +207,7 @@ export function MonCompteBancaireB({
             </ul>
           </Bloc>
         </div>
-      ) : (
+      ) : modifiable ? null : (
         <Bloc fond="blanc">
           {vue.etat === "ferme" ? (
             <>
@@ -219,19 +236,6 @@ export function MonCompteBancaireB({
               </p>
               <Etapes etapes={B.etapes} faites={1} />
               {annuler(vue.demandeId)}
-            </>
-          ) : null}
-          {modifiable ? (
-            <>
-              {vue.etat === "refusee" ? (
-                <p className="text-[18px]">
-                  {T.refuseRaison} {vue.motif} {T.refuseLigne}
-                </p>
-              ) : null}
-              {vue.fin4 ? <p className="text-[18px]">{T.compteActuel(vue.fin4)}</p> : null}
-              <button type="button" className={BOUTON} onClick={() => setOuvert(true)}>
-                {T.changer}
-              </button>
             </>
           ) : null}
         </Bloc>

@@ -8,7 +8,10 @@ import type {
   DoctrineCheckResult,
   DoctrineViolation,
 } from "@/server/content-gen/quality/doctrine-check";
-import { estMontantAffichable } from "@/server/content-gen/quality/price-gate";
+import {
+  estMontantAffichable,
+  estSeuilGarantieJourneeIA,
+} from "@/server/content-gen/quality/price-gate";
 
 /** Offres qu'Axion-IA.com vend : un prix annoncé pour l'une d'elles se lit comme le sien. */
 const OFFRE_IA =
@@ -48,7 +51,9 @@ const MONTANT = /(\d[\d\s.]{0,14}(?:,\d{1,2})?)\s*(k)?\s*(?:€|euros?\b|eur\b)/
 
 /** Un montant hors grille est-il écrit ici ? Les chiffres collés (« 3500 € ») comptent aussi. */
 function citeUnMontantHorsGrille(phrase: string): boolean {
-  return [...phrase.matchAll(MONTANT)].some(([, nombre = "", milliers]) => {
+  return [...phrase.matchAll(MONTANT)].some((trouve) => {
+    const [ecrit, nombre = "", milliers] = trouve;
+    if (estSeuilGarantieJourneeIA(phrase, trouve.index, ecrit)) return false;
     const valeur = Number(
       nombre
         .replace(/\s/g, "")

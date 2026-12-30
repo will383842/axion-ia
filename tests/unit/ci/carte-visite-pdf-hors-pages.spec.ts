@@ -27,12 +27,14 @@ describe("le PDF de la carte reste hors des pages", () => {
     });
     expect(fautifs).toEqual([]);
   });
-  it("seule la route PDF de la carte importe carte-visite-pdf", () => {
+  it("seules les routes PDF de la carte et du kit importent carte-visite-pdf", () => {
     const importeurs = fichiers(SRC).filter((f) =>
       /from\s+["'][^"']*carte-visite-pdf["']/.test(readFileSync(f, "utf8")),
     );
     expect(importeurs.map((f) => f.replace(/\\/g, "/").replace(/^.*\/src\//, "src/"))).toEqual([
       "src/app/apporteur/dossier/[id]/[jeton]/supports/carte/pdf/route.ts",
+      // Le dossier compressé du kit à imprimer contient la carte : route serveur, jamais une page.
+      "src/app/apporteur/dossier/[id]/[jeton]/supports/kit/zip/route.ts",
     ]);
   });
 });
