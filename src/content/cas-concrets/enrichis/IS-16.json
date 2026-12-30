@@ -62,7 +62,7 @@
     },
     {
       "question": "L'IA peut-elle voir la boîte de réception du client ?",
-      "reponse": "Non, l'IA ne voit pas la boîte de réception de votre client et ne peut pas savoir où le message est rangé. Elle s'appuie sur ce qui revient chez vous : réponses, refus et silences. Les envois d'essai complètent ce que ce suivi ignore."
+      "reponse": "Non, l'IA ne voit pas la boîte de réception de votre client et ne peut pas savoir où le message est rangé. Elle s'appuie sur ce qui vous revient : réponses, refus et silences. Les envois d'essai complètent ce que ce suivi ignore."
     },
     {
       "question": "Que dire au client quand on l'appelle pour un devis ?",

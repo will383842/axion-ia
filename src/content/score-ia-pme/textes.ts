@@ -62,7 +62,7 @@ export const ECRANS = {
     roi: { titre: "Chiffrer vos tâches", texte: "Estimez le temps récupérable, tâche par tâche." },
     journee: {
       titre: "La Journée IA",
-      texte: "Un audit le matin, une formation l'après-midi, chez vous.",
+      texte: "Un audit le matin, une formation l'après-midi, sur place.",
     },
     // « Diagnostic IA » et la durée de l'appel sont interdits en public (registre, 16/12/2026) : le libellé est celui du bouton.
     appel: {

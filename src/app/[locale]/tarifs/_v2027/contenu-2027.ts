@@ -92,7 +92,7 @@ export const PRESTATIONS: ReadonlyArray<Prestation> = [
     href: "/journee-ia",
     prix: PRIX_HT,
     mode: `la journée · jusqu’à ${EFFECTIF_MAX} personnes formées`,
-    benefice: "Audit le matin, équipes formées l’après-midi, chez vous.",
+    benefice: "Audit le matin, équipes formées l’après-midi, sur place.",
     lien: "Voir la Journée IA",
     description: JOURNEE_IA_TIER.descriptionFr,
   },

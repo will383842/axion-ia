@@ -271,7 +271,7 @@ function repliMeta(prenom: string, lieu: string, benefice: number, h: number): s
   const base = `${prenom}${lieu ? ` ${lieu}` : ""} : ${b}.`;
   const fin = " Contactez-nous sur Axion-IA.com pour en parler.";
   const rallonges = [
-    " Un échange rapide suffit pour voir ce qui est possible chez vous.",
+    " Un échange rapide suffit pour voir ce qui est possible dans votre entreprise.",
     " Chaque projet commence par une écoute attentive de votre besoin.",
   ];
   let corps = base;
@@ -397,7 +397,7 @@ export function metaBesoinVilleV3(e: EntreeBesoinVilleV3): string {
   if (lieuSiege(e)) return metaBesoinVilleV3({ ...e, ville: null });
   // Repli (prénom ou lieu hors normes) : texte complété à 140 et borné à 158 sans couper un mot.
   let t = `${tete} ${besoins[2]} ${fins[0]}`;
-  const rallonge = " Un échange rapide suffit pour voir ce qui est possible chez vous.";
+  const rallonge = " Un échange rapide suffit pour voir ce qui est possible dans votre entreprise.";
   if (t.length < META_BESOIN_MIN) t = `${t}${rallonge}`;
   if (t.length > META_BESOIN_MAX) {
     const coupe = t.slice(0, META_BESOIN_MAX - 1);

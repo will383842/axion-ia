@@ -104,7 +104,7 @@ export function Heros2027({
 export function NuitFinale2027({
   depuis,
   appui,
-  titre = { avant: "Du temps rendu à vos équipes, ", accent: "chez vous", apres: " ? Parlons-en." },
+  titre = { avant: "Du temps rendu à vos équipes, ", accent: "dans votre entreprise", apres: " ? Parlons-en." },
 }: {
   depuis: string;
   appui: string;

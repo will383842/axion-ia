@@ -321,7 +321,7 @@ describe("🔑 une seule action : ma journée offerte", () => {
     expect(PROMESSE).toMatch(/^Une journée offerte dans votre entreprise/);
     expect(PROMESSE).toMatch(/audit \+ formation IA de votre équipe\.$/);
     expect(PROMESSE.length).toBeLessThanOrEqual(90);
-    expect(HEROS.frise).toEqual(["Audit", "Formation", "4 h chez vous"]);
+    expect(HEROS.frise).toEqual(["Audit", "Formation", "4 h sur place"]);
     expect(HEROS.frise.join(" ")).not.toMatch(/vendredi/i);
     // La frise est une liste ordonnée nommée, à trois disques dessinés.
     const code = sansCommentaires(PAGE);
@@ -436,8 +436,8 @@ describe("🔑 une seule action : ma journée offerte", () => {
     cleanup();
   });
 
-  it("qui vient chez vous : la photo ronde du fondateur, la phrase de l'équipe mot pour mot, sa légende vraie, la fiche", () => {
-    expect(FONDATEUR.titre).toBe("Qui vient chez vous");
+  it("qui vient dans votre entreprise : la photo ronde du fondateur, la phrase de l'équipe mot pour mot, sa légende vraie, la fiche", () => {
+    expect(FONDATEUR.titre).toBe("Qui vient dans votre entreprise");
     // La phrase est dite par l'équipe : celui qui vient est le fondateur OU l'un de ses équipiers.
     expect(FONDATEUR.citation).toBe(
       "On vient chez vous, on regarde comment vous travaillez, et on vous montre ce que l’IA peut faire dès demain.",

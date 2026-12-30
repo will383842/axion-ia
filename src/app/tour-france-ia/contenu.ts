@@ -105,7 +105,7 @@ export function lienDemande(depuis: EmplacementCta): string {
  * comment, en échange de quoi, et quand une ville s'ouvre.
  */
 export const CONDITIONS =
-  "Offerte aux 5 entreprises retenues par ville, après une visio, en échange d’un podcast chez vous. Votre ville s’ouvre dès 5 demandes.";
+  "Offerte aux 5 entreprises retenues par ville, après une visio, en échange d’un podcast dans vos locaux. Votre ville s’ouvre dès 5 demandes.";
 
 /** Le lien qui suit les conditions, partout où elles sont dites. */
 export const LIEN_CONDITIONS = {
@@ -154,7 +154,7 @@ export const HEROS = {
   promesse: PROMESSE,
   /** La frise du premier écran : trois disques dessinés. Le vendredi soir n'y est JAMAIS. */
   friseTitre: "Votre journée offerte",
-  frise: ["Audit", "Formation", "4 h chez vous"],
+  frise: ["Audit", "Formation", "4 h sur place"],
   conditions: CONDITIONS,
 } as const;
 
@@ -211,7 +211,7 @@ export const ETAPES = {
  * ses équipiers, et la légende le dit (`legende`). Jamais de « je ».
  */
 export const FONDATEUR = {
-  titre: "Qui vient chez vous",
+  titre: "Qui vient dans votre entreprise",
   /** Illustration existante du site (1000 × 1000), servie telle quelle à 128 px, en différé. */
   photo: "/illustrations/william-fondateur-axion-ia.webp",
   alt: "Williams Jullin, fondateur d’Axion-IA.com",

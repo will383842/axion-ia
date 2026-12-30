@@ -220,7 +220,7 @@ export function contenuRegion(region: string): ContenuHub | null {
       },
       {
         question: "Où se déroule la Journée IA ?",
-        answer: "Chez vous, pour partir de votre façon de travailler et de vos propres dossiers.",
+        answer: "Dans votre entreprise, pour partir de votre façon de travailler et de vos propres dossiers.",
       },
       {
         question: "Où voir les villes présentées sur le site ?",

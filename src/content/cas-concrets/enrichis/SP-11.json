@@ -52,7 +52,7 @@
   "questions_longues": [
     {
       "question": "Les pertes de fabrication sont-elles comptées dans la recette ?",
-      "reponse": "Les pertes de fabrication comptent seulement si vous les ajoutez à la recette. Vous pouvez indiquer, produit par produit, la quantité réellement consommée ou une part de perte mesurée chez vous. Comparez de temps en temps avec la production, puis corrigez la fiche."
+      "reponse": "Les pertes de fabrication comptent seulement si vous les ajoutez à la recette. Vous pouvez indiquer, produit par produit, la quantité réellement consommée ou une part de perte mesurée dans votre atelier. Comparez de temps en temps avec la production, puis corrigez la fiche."
     },
     {
       "question": "Nos recettes restent-elles réservées à l'entreprise ?",

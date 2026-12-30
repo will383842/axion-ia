@@ -56,7 +56,7 @@ export function LocalCoverageSection({
       titleTail="."
       description={
         isFr
-          ? "Nous intervenons partout en France. Cliquez sur votre région pour voir comment nous accompagnons les entreprises près de chez vous."
+          ? "Nous intervenons partout en France. Cliquez sur votre région pour voir comment nous accompagnons les entreprises près de votre entreprise."
           : "We operate across France. Click your region to see how we support companies near you."
       }
       tone={tone}

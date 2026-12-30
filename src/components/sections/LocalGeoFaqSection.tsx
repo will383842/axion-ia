@@ -200,7 +200,7 @@ const FAQS_BY_SERVICE: Record<
       id: "unauun-paris",
       fr: {
         q: "L'accompagnement 1-to-1 est-il disponible à Paris ?",
-        a: "Oui, à Paris comme ailleurs. Les séances peuvent se dérouler sur site chez vous ou à distance selon votre préférence.",
+        a: "Oui, à Paris comme ailleurs. Les séances peuvent se dérouler sur site, dans vos locaux, ou à distance selon votre préférence.",
       },
       en: {
         q: "Is the 1-to-1 coaching available in Paris?",

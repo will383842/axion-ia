@@ -7,12 +7,12 @@ export const CHEMIN = "/podcast";
 export const DATE_MAJ_ISO = "2026-12-22";
 export const DATE_MAJ_LISIBLE = "22 décembre 2026";
 
-export const TITRE_META = "Podcast dirigeants : tournage chez vous · Axion-IA.com";
+export const TITRE_META = "Podcast dirigeants : tournage dans vos locaux · Axion-IA.com";
 export const DESCRIPTION_META =
   "Axion-IA.com vient tourner un épisode de podcast avec vous, dans vos locaux. Vous repartez avec la vidéo et l’audio, libres d’usage. Aucun achat demandé.";
 export const NOM_JSONLD = "Podcast dirigeants : tournage dans vos locaux";
 
-export const H1 = { avant: "Votre podcast, tourné ", accent: "chez vous" } as const;
+export const H1 = { avant: "Votre podcast, tourné ", accent: "dans vos locaux" } as const;
 export const APPUI = "Nous venons filmer un épisode avec vous.";
 export const EN_BREF =
   "Axion-IA.com vient tourner un épisode de podcast avec vous, dans vos locaux. Vous parlez de votre métier, de votre parcours et de votre entreprise. Vous repartez avec la vidéo et l’audio, libres d’usage. Aucun achat n’est demandé.";
@@ -47,7 +47,7 @@ export const ETAPES = [
     icone: "calendrier",
   },
   {
-    titre: "Nous tournons chez vous",
+    titre: "Nous tournons dans vos locaux",
     appui: "Avec le matériel, dans vos locaux.",
     icone: "personnes",
   },

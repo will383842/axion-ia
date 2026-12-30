@@ -160,7 +160,7 @@ export const HUB_PAR_MODULE_FR: Readonly<Record<Module, ContenuHub>> = {
       {
         question: "Faut-il déjà utiliser l'IA avant un audit ?",
         answer:
-          "Non. L'audit part de votre façon de travailler aujourd'hui, même si personne chez vous n'a encore essayé.",
+          "Non. L'audit part de votre façon de travailler aujourd'hui, même si personne dans votre équipe n'a encore essayé.",
       },
       {
         question: "Qu'est-ce que je reçois à la fin ?",
@@ -174,7 +174,7 @@ export const HUB_PAR_MODULE_FR: Readonly<Record<Module, ContenuHub>> = {
     titre: "Mise en place de l'IA en images",
     meta: "Comment l'IA prend-elle sa place dans une petite entreprise ? Des visuels sur la mise en place sur mesure, à créditer, hors images à droits réservés.",
     intro:
-      "Vous avez repéré une tâche pénible, mais personne chez vous n'a le temps de changer la façon de faire ? Cette rubrique illustre la mise en place sur mesure. Nous partons d'un besoin précis, par exemple préparer des réponses aux clients ou classer des documents. L'outil est réglé pour votre métier et s'ajoute, quand c'est possible, aux logiciels que vous utilisez déjà. Votre équipe l'essaie sur ses propres dossiers, puis garde la main sur ce qui part. Ces images aident à expliquer ce chemin à vos salariés. Vous pouvez les reprendre sous licence Creative Commons CC BY. Font exception les images à droits réservés et celles faites par IA, sans licence annoncée.",
+      "Vous avez repéré une tâche pénible, mais personne dans votre équipe n'a le temps de changer la façon de faire ? Cette rubrique illustre la mise en place sur mesure. Nous partons d'un besoin précis, par exemple préparer des réponses aux clients ou classer des documents. L'outil est réglé pour votre métier et s'ajoute, quand c'est possible, aux logiciels que vous utilisez déjà. Votre équipe l'essaie sur ses propres dossiers, puis garde la main sur ce qui part. Ces images aident à expliquer ce chemin à vos salariés. Vous pouvez les reprendre sous licence Creative Commons CC BY. Font exception les images à droits réservés et celles faites par IA, sans licence annoncée.",
     faq: [
       {
         question: "Faut-il changer de logiciels ?",
@@ -309,7 +309,7 @@ export const HUB_PAR_MODULE_FR: Readonly<Record<Module, ContenuHub>> = {
     ],
   },
   ville: {
-    h1: "L'IA près de chez vous : les images par ville",
+    h1: "L'IA près de votre entreprise : les images par ville",
     titre: "Images par ville sur l'IA en entreprise",
     meta: "Votre entreprise est loin d'une grande métropole ? Nous venons partout en France. Parcourez les visuels par ville, à créditer, hors images à droits réservés.",
     intro:
@@ -322,7 +322,7 @@ export const HUB_PAR_MODULE_FR: Readonly<Record<Module, ContenuHub>> = {
       },
       {
         question: "Où se déroule la Journée IA ?",
-        answer: "Chez vous, pour partir de votre façon de travailler et de vos propres dossiers.",
+        answer: "Dans votre entreprise, pour partir de votre façon de travailler et de vos propres dossiers.",
       },
       {
         question: "Où voir les villes présentées sur le site ?",

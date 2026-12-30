@@ -11,7 +11,7 @@ export const SUJET_FAQ_RETROUVEE_A_PROPOS = "Axion-IA.com";
 export const FAQ_RETROUVEE_A_PROPOS: ReadonlyArray<QuestionFaq> = [
   {
     q: "Où intervient Axion-IA.com ?",
-    r: "Axion-IA.com intervient partout en France, dans vos locaux : la Journée IA, les formations et les audits se déroulent chez vous, à Paris, en Île-de-France et dans toutes les régions. Le premier échange, gratuit et sans engagement, se fait en visio ou par téléphone.",
+    r: "Axion-IA.com intervient partout en France, dans vos locaux : la Journée IA, les formations et les audits se déroulent sur place, à Paris, en Île-de-France et dans toutes les régions. Le premier échange, gratuit et sans engagement, se fait en visio ou par téléphone.",
   },
   {
     q: "Combien coûte une formation IA pour une PME ?",

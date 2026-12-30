@@ -205,7 +205,7 @@ const FAQ_BRUTE: ReadonlyArray<QuestionSimulateur> = [
   },
   {
     q: "Que contient le rapport final ?",
-    r: "Le temps et l’argent récupérables sur l’année avec leur fourchette, vos cinq premières tâches à automatiser, une feuille de route en trois vagues, la ventilation du gain par fonction, et ce qui ne s’automatise pas chez vous. Le rapport s’ouvre depuis un lien que vous pouvez transmettre à votre associé ou à votre expert-comptable.",
+    r: "Le temps et l’argent récupérables sur l’année avec leur fourchette, vos cinq premières tâches à automatiser, une feuille de route en trois vagues, la ventilation du gain par fonction, et ce qui ne s’automatise pas dans votre entreprise. Le rapport s’ouvre depuis un lien que vous pouvez transmettre à votre associé ou à votre expert-comptable.",
   },
   {
     q: "Mes réponses sont-elles enregistrées ?",
