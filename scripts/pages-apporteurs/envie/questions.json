@@ -12,11 +12,11 @@
     },
     {
       "question": "Comment devenir apporteur d'affaires quand on a un bon réseau ?",
-      "reponse": "Prenez rendez-vous, lisez le contrat, puis signez avec un SIREN actif. Commencez par les dirigeants avec qui vous avez réellement échangé et qui acceptent que vous transmettiez leurs coordonnées."
+      "reponse": "Commencez par un rendez-vous avec Axion-IA.com et la lecture du contrat, à signer avec un SIREN actif. Présentez ensuite les dirigeants de votre réseau avec qui vous avez réellement échangé et qui l'acceptent."
     },
     {
       "question": "Combien de contacts faut-il pour commencer comme apporteur d'affaires ?",
-      "reponse": "Un seul suffit : le contrat ne fixe aucun volume. Choisissez un dirigeant que vous connaissez bien, demandez son accord, puis ajoutez les autres quand l'occasion se présente."
+      "reponse": "Un seul contact suffit pour commencer chez Axion-IA.com : aucun volume n'est fixé. Choisissez un dirigeant que vous connaissez bien, demandez son accord, puis ajoutez les autres quand l'occasion se présente."
     },
     {
       "question": "Peut-on recommander un prestataire IA dans un réseau d'entrepreneurs sans le représenter ?",
@@ -34,8 +34,8 @@
       "reponse": "Le pourcentage porte sur la mise en service : {{taux}} du montant hors taxes payé, à titre indicatif, selon le contrat. La Journée IA ouvre, elle, un forfait par journée payée."
     },
     {
-      "question": "Peut-on vivre de l'apport d'affaires ?",
-      "reponse": "Cela dépend des ventes réellement payées par les entreprises que vous présentez, et personne ne peut les prévoir. Commencez à côté de votre activité actuelle, puis jugez sur vos propres résultats."
+      "question": "Quel est le revenu moyen d'un apporteur d'affaires ?",
+      "reponse": "Axion-IA.com ne publie pas de moyenne : elle ne dirait rien de vos propres contacts. Le calcul fiable part des Journées IA et des mises en service que vos entreprises présentées ont vraiment payées."
     },
     {
       "question": "Y a-t-il un plafond sur les commissions d'apporteur ?",
@@ -123,7 +123,7 @@
   "la-journee-ia-ce-que-vous-recommandez": [
     {
       "question": "Combien coûte La Journée IA pour l'entreprise ?",
-      "reponse": "Son prix public est de {{prix}} HT, à titre indicatif, selon le contrat et les conditions de vente. Renvoyez le dirigeant vers la page de l'offre, qui fait foi."
+      "reponse": "Son prix public est de {{prix}} HT, à titre indicatif, selon les conditions de vente. Renvoyez le dirigeant vers la page de l'offre, qui fait foi."
     },
     {
       "question": "Comment présenter La Journée IA en une phrase à un dirigeant ?",
@@ -144,8 +144,8 @@
   ],
   "offre-apporteur-d-affaires-independant": [
     {
-      "question": "Quelles entreprises recherchent des apporteurs d'affaires en France ?",
-      "reponse": "Des sociétés de services, de logiciels ou de formation, entre autres. Axion-IA.com en fait partie et présente son contrat avant toute signature."
+      "question": "L'offre d'Axion-IA.com convient-elle à un indépendant qui débute ?",
+      "reponse": "Oui, dès que son numéro SIREN est actif et l'apport d'affaires déclaré. Aucun chiffre d'affaires passé n'est demandé : il suffit de connaître un dirigeant qui accepte d'être présenté."
     },
     {
       "question": "Peut-on devenir apporteur d'affaires à Lyon, Marseille, Toulouse ou en zone rurale ?",

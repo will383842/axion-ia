@@ -23,7 +23,7 @@ export const MENTION_EXEMPLE = "Aperçu du nouvel espace. Personne et données f
 export function etiquettes(c: ChiffresPages): ReadonlyArray<{ fort?: string; suite: string }> {
   return c.affiches
     ? [
-        { fort: `${c.commission}\xa0HT`, suite: "par Journée IA payée" },
+        { fort: `${c.commission}\xa0HT`, suite: "pour vous, par Journée IA payée" },
         { fort: c.taux, suite: "des frais de mise en service payés" },
       ]
     : [{ suite: "Une commission sur chaque Journée IA payée" }];
@@ -33,6 +33,12 @@ export function etiquettes(c: ChiffresPages): ReadonlyArray<{ fort?: string; sui
 export function PASTILLES(c: ChiffresPages): readonly string[] {
   return etiquettes(c).map((e) => (e.fort ? `${e.fort} ${e.suite}` : e.suite));
 }
+
+/** Au-dessus du titre, sur toutes les pages : à qui la page parle, avant tout le reste (Will, 30/12/2026). */
+export const POUR_QUI = {
+  question: "Vous connaissez des dirigeants ?",
+  invitation: "Devenez apporteur d'affaires",
+} as const;
 
 export const SOUS_BOUTON = "Rien à signer ce jour-là. Sans frais d'entrée ni exclusivité.";
 export const LIGNE_LIEU = "Partout en France, d'abord en ligne";

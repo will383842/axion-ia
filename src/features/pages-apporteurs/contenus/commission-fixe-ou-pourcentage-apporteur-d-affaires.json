@@ -2,12 +2,12 @@
   "slug": "commission-fixe-ou-pourcentage-apporteur-d-affaires",
   "titre": "Apporteur d'affaires : commission fixe ou pourcentage ?",
   "description": "Forfait ou pourcentage pour un apporteur d'affaires : ce que chaque calcul permet de prévoir, et sur quelle vente chacun porte chez Axion-IA.com.",
-  "h1": "Commission fixe ou pourcentage : laquelle choisir ?",
+  "h1": "Apporteur d'affaires : commission fixe ou pourcentage, que choisir ?",
   "h1Accent": "pourcentage",
   "accroche": "Un montant fixe d'un côté, une part de l'autre : les deux comptent.",
-  "reponse": "Aucune n'est meilleure en soi : le forfait se connaît d'avance, le pourcentage suit la taille de la vente. Chez Axion-IA.com les deux existent, chacun sur une vente différente, et vous n'avez pas à choisir.",
-  "fil": "Forfait ou pourcentage",
-  "misAJour": "2026-12-29",
+  "reponse": "Pour un apporteur d'affaires, aucune n'est meilleure en soi : le forfait se connaît d'avance, le pourcentage suit la taille de la vente. Axion-IA.com applique les deux, chacun sur une vente différente, sans choix à faire.",
+  "fil": "Commission fixe ou pourcentage",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "balance",
     "mots": ["Montant connu", "Part du prix"],
@@ -244,8 +244,8 @@
   "questionsIntertitre": "Quels détails font la différence au moment de compter ?",
   "questions": [
     {
-      "question": "Peut-on recevoir les deux pour la même entreprise ?",
-      "reponse": "Oui, si elle commande les deux types de prestation pendant la période où elle vous est rattachée. Chaque calcul reste séparé.",
+      "question": "Un apporteur d'affaires peut-il recevoir le forfait et le pourcentage pour la même entreprise ?",
+      "reponse": "Oui chez Axion-IA.com, si elle commande les deux types de prestation pendant la période où elle vous est rattachée. Chaque calcul reste séparé.",
       "sources": [
         {
           "type": "plan12A",
@@ -254,8 +254,8 @@
       ]
     },
     {
-      "question": "Le pourcentage s'applique-t-il à la maintenance ?",
-      "reponse": "Non, la maintenance, l'hébergement et les licences restent en dehors de la base de calcul du pourcentage, même quand ils figurent sur le même devis.",
+      "question": "Le pourcentage de l'apporteur d'affaires s'applique-t-il à la maintenance ?",
+      "reponse": "Non. Chez Axion-IA.com, la maintenance, l'hébergement et les licences restent en dehors de la base de calcul, même quand ils figurent sur le même devis.",
       "sources": [
         {
           "type": "plan12A",
@@ -307,7 +307,7 @@
     },
     {
       "question": "Comment vérifier le calcul d'une commission au pourcentage après une vente ?",
-      "reponse": "Retrouvez le montant hors taxes des lignes retenues sur la facture, puis appliquez le taux du contrat. La société établit ensuite votre facture de commission.",
+      "reponse": "Retrouvez le montant hors taxes des lignes retenues sur la facture, puis appliquez le taux du contrat. Axion-IA.com établit ensuite votre facture de commission.",
       "sources": [
         {
           "type": "site",
@@ -334,6 +334,10 @@
     {
       "type": "page",
       "slug": "simulateur-commission-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "client-rembourse-commission-apporteur-d-affaires"
     }
   ],
   "appel": {

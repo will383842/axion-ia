@@ -1,13 +1,13 @@
 {
   "slug": "commission-pour-recommander-une-journee-d-ia",
-  "titre": "Apporteur d'affaires : recommander une journée d'IA",
-  "description": "Recommander une journée d'IA à une entreprise contre une commission porte un nom : l'apport d'affaires. Ce que cela suppose et quand c'est payé.",
-  "h1": "Une commission pour recommander une journée d'IA ?",
-  "h1Accent": "recommander",
+  "titre": "Recommander une journée d'IA : quelle commission ?",
+  "description": "Recommander une journée d'IA à une entreprise peut ouvrir une commission : le nom de cette activité, ce qu'elle demande et le moment du paiement.",
+  "h1": "Peut-on toucher une commission en recommandant une journée d'IA ?",
+  "h1Accent": "recommandant",
   "accroche": "Une recommandation sincère mérite mieux qu'un simple merci.",
-  "reponse": "Oui, et cette activité a un nom : l'apport d'affaires. Elle commence par un contrat signé avec un SIREN actif, puis une entreprise déclarée.",
+  "reponse": "Oui, en devenant apporteur d'affaires : c'est le nom de cette activité. Chez Axion-IA.com, il faut signer un contrat avec un SIREN actif, puis déclarer l'entreprise avec l'accord de son dirigeant.",
   "fil": "Commission de recommandation",
-  "misAJour": "2026-12-29",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "pieces",
     "mots": ["Un nom pour ce geste", "Un contrat d'abord"],
@@ -238,7 +238,7 @@
     },
     {
       "question": "Une recommandation de journée d'IA est-elle payée dès la signature du devis ?",
-      "reponse": "Non, elle est due quand le client a payé toute sa facture. La signature du devis ouvre la suite, le paiement complet la déclenche.",
+      "reponse": "Non. Axion-IA.com paie la commission une fois la facture du client entièrement réglée : la signature du devis ouvre la suite, l'encaissement complet la déclenche.",
       "sources": [
         {
           "type": "plan12A",
@@ -278,8 +278,8 @@
       ]
     },
     {
-      "question": "Combien touche-t-on en recommandant une journée d'IA à une PME ?",
-      "reponse": "À titre indicatif, selon le contrat : {{commission}} HT par Journée IA payée par le client, et {{taux}} des frais de mise en service payés.",
+      "question": "Combien touche-t-on en recommandant une journée d'IA à une entreprise ?",
+      "reponse": "Chez Axion-IA.com, à titre indicatif, selon le contrat : {{commission}} HT pour une Journée IA payée, plus {{taux}} des frais de mise en service que le client règle ensuite.",
       "sources": [
         {
           "type": "site",
@@ -294,17 +294,18 @@
       ]
     },
     {
-      "question": "Faut-il être expert en IA pour recommander une journée à un dirigeant ?",
-      "reponse": "Non, vous présentez une structure qui pourrait en profiter, et Axion-IA.com explique le contenu, le prix et le déroulé au dirigeant.",
+      "question": "Une recommandation faite avant de signer le contrat d'apporteur compte-t-elle ?",
+      "reponse": "Pas encore : Axion-IA.com part d'une déclaration faite par le formulaire, une fois le contrat signé. Signez d'abord, puis déclarez l'entreprise après un échange avec un de ses responsables.",
       "sources": [
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "ne discute, ne présente, ne chiffre et ne commente"
+          "citation": "La réservation naît de la **déclaration** de l'entreprise"
         },
         {
-          "type": "plan12A",
-          "ref": "A.9"
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur ne déclare que des entreprises dont il a effectivement rencontré ou joint un représentant."
         }
       ]
     }
@@ -321,6 +322,14 @@
     {
       "type": "page",
       "slug": "combien-gagne-un-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "prescripteur-definition"
+    },
+    {
+      "type": "page",
+      "slug": "client-rembourse-commission-apporteur-d-affaires"
     }
   ],
   "appel": {

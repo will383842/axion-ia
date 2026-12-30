@@ -1,13 +1,14 @@
 {
   "slug": "presenter-un-dirigeant-sans-rien-vendre",
-  "titre": "Apporteur d'affaires : présenter sans rien vendre",
-  "description": "La frontière entre présenter et vendre : ce que vous faites, ce que vous laissez à Axion-IA.com et comment parler de votre commission.",
-  "h1": "Comment présenter un dirigeant sans rien vendre ?",
+  "titre": "Présenter un client sans vendre : le rôle de l'apporteur",
+  "description": "Où s'arrête le rôle d'un apporteur d'affaires : ce que vous dites au dirigeant, ce qu'Axion-IA.com explique, et comment annoncer votre commission.",
+  "h1": "Apporteur d'affaires : comment présenter un dirigeant sans rien vendre ?",
   "h1Accent": "présenter",
   "accroche": "Vous dites « je vous présente ». Nous faisons le reste.",
-  "reponse": "Vous déclarez son entreprise et vous faites les présentations. Axion-IA.com explique ensuite l'offre, le prix et la suite.",
+  "reponse": "Un apporteur d'affaires demande l'accord du dirigeant, déclare son entreprise et fait les présentations. Axion-IA.com explique ensuite l'offre, le prix et la suite : vous n'avez rien à vendre.",
+  "chapo": "Voici la frontière entre les deux rôles, la phrase qui ouvre la conversation et celle qui annonce votre commission.",
   "fil": "Présenter sans vendre",
-  "misAJour": "2026-12-29",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "porte",
     "mots": ["Vous présentez", "Nous expliquons"],
@@ -16,8 +17,8 @@
   "sections": [
     {
       "id": "gestes",
-      "intertitre": "Quels gestes vous reviennent exactement ?",
-      "accent": "gestes",
+      "intertitre": "Que fait un apporteur d'affaires, exactement ?",
+      "accent": "exactement",
       "fond": "ivoire",
       "bloc": {
         "type": "paragraphes",
@@ -150,8 +151,8 @@
     },
     {
       "id": "apres",
-      "intertitre": "Que devient l'entreprise après votre présentation ?",
-      "accent": "présentation",
+      "intertitre": "Que devient l'entreprise après la présentation ?",
+      "accent": "après",
       "fond": "ivoire",
       "bloc": {
         "type": "frise",
@@ -318,8 +319,8 @@
       ]
     },
     {
-      "question": "Comment demander à un dirigeant s'il accepte d'être contacté ?",
-      "reponse": "Demandez simplement : « Voulez-vous que je donne vos coordonnées à une équipe qui passe une journée sur l'IA dans les entreprises ? ».",
+      "question": "Que faire si le dirigeant veut négocier le prix avec moi ?",
+      "reponse": "Ne discutez ni remise ni échéancier, même avec un ami. Dites au dirigeant qu'Axion-IA.com lui répondra sur le prix pendant leur échange.",
       "sources": [
         {
           "type": "plan12A",
@@ -355,7 +356,7 @@
     },
     {
       "question": "Quel document transmettre à un dirigeant qui veut en savoir plus ?",
-      "reponse": "Envoyez-lui la page de La Journée IA telle qu'elle est, sans argumentaire de votre main : l'équipe répond ensuite à ses questions.",
+      "reponse": "Envoyez au dirigeant la page de La Journée IA telle qu'elle est, sans argumentaire de votre main : l'équipe d'Axion-IA.com répond ensuite à ses questions.",
       "sources": [
         {
           "type": "plan12A",
@@ -384,7 +385,7 @@
     },
     {
       "question": "Que répondre si le dirigeant pose une question technique ?",
-      "reponse": "Dites simplement que vous ne connaissez pas la réponse et que l'équipe la lui donnera. Encouragez-le à la poser dès le premier échange : c'est là qu'elle trouve sa réponse.",
+      "reponse": "Dites simplement que vous ne connaissez pas la réponse et que l'équipe d'Axion-IA.com la donnera dès le premier échange. Un apporteur d'affaires n'a pas à jouer les techniciens.",
       "sources": [
         {
           "type": "plan12A",
@@ -396,11 +397,19 @@
   "liens": [
     {
       "type": "page",
-      "slug": "comment-fonctionne-l-apport-d-affaires"
+      "slug": "message-pour-presenter-un-dirigeant"
+    },
+    {
+      "type": "page",
+      "slug": "accord-du-dirigeant-avant-de-donner-son-contact"
     },
     {
       "type": "page",
       "slug": "parler-d-ia-a-un-dirigeant-que-vous-connaissez"
+    },
+    {
+      "type": "page",
+      "slug": "comment-fonctionne-l-apport-d-affaires"
     },
     {
       "type": "site",

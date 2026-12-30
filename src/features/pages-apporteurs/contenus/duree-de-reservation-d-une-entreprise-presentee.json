@@ -1,14 +1,14 @@
 {
   "slug": "duree-de-reservation-d-une-entreprise-presentee",
-  "titre": "Apporteur d'affaires : la durée de réservation",
-  "description": "De votre déclaration à la fin de l'attribution : les durées du contrat d'apporteur d'Axion-IA.com, les conditions de prolongation et ce qui suit.",
-  "h1": "Combien de temps une entreprise vous est-elle réservée ?",
+  "titre": "Client réservé à un apporteur d'affaires : quelle durée ?",
+  "description": "60 jours de réservation, puis 6 mois d'attribution : le calendrier du contrat d'apporteur d'affaires d'Axion-IA.com, avec un exemple daté.",
+  "h1": "Combien de temps une entreprise est-elle réservée à son apporteur ?",
   "h1Accent": "réservée",
   "accroche": "Votre présentation porte votre nom, et chacun le sait.",
-  "reponse": "Dès que votre déclaration est enregistrée, l'entreprise vous est réservée 60 jours. Si son dirigeant réserve un premier rendez-vous pendant ce délai, elle vous est attribuée 6 mois.",
+  "reponse": "Chez Axion-IA.com, une entreprise déclarée est réservée 60 jours à son apporteur d'affaires. Si elle réserve un premier rendez-vous ou signe une commande pendant ce délai, elle lui est attribuée 6 mois.",
   "chapo": "Deux périodes se suivent : un rendez-vous réservé par l'entreprise, ou une commande signée, fait passer de la première à la seconde. Voici le calendrier complet.",
   "fil": "Durée de réservation",
-  "misAJour": "2026-12-29",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "marches",
     "mots": ["Déclaration", "Rendez-vous réservé", "Attribution"],
@@ -282,7 +282,7 @@
             "dessin": "atelier"
           },
           {
-            "titre": "Une société de nettoyage industriel",
+            "titre": "Une entreprise de désinfection de locaux",
             "texte": "Personne ne réserve dans les 60 jours. Vous revoyez son dirigeant à l'automne, puis vous la déclarez de nouveau.",
             "taille": "pme",
             "dessin": "conversation"
@@ -315,7 +315,7 @@
   "questions": [
     {
       "question": "Combien de temps une entreprise déclarée reste-t-elle à un apporteur ?",
-      "reponse": "La réservation dure 60 jours à compter de l'enregistrement. Un rendez-vous réservé par l'entreprise pendant ce délai ouvre une attribution de 6 mois.",
+      "reponse": "Axion-IA.com la lui réserve 60 jours à compter de l'enregistrement. Un rendez-vous réservé par l'entreprise pendant ce délai ouvre une attribution de 6 mois.",
       "sources": [
         {
           "type": "site",
@@ -330,7 +330,7 @@
       ]
     },
     {
-      "question": "Le rendez-vous doit-il se tenir avant la fin des 60 jours ?",
+      "question": "Le rendez-vous avec Axion-IA.com doit-il se tenir avant la fin des 60 jours ?",
       "reponse": "Non, il suffit qu'il soit réservé pendant cette période. Il peut se tenir après, sans que l'attribution soit remise en cause.",
       "sources": [
         {
@@ -342,7 +342,7 @@
     },
     {
       "question": "Quand l'apporteur apprend-il que son attribution est validée ?",
-      "reponse": "La société écrit par courriel dans les cinq jours ouvrés, avec la date de validation et le terme. Un retard de ce message ne retire rien.",
+      "reponse": "Axion-IA.com écrit par courriel dans les cinq jours ouvrés, avec la date de validation et le terme. Un retard de ce message ne retire rien.",
       "sources": [
         {
           "type": "site",
@@ -352,7 +352,7 @@
       ]
     },
     {
-      "question": "Peut-on prolonger la réservation de 60 jours d'une entreprise ?",
+      "question": "Un apporteur d'affaires peut-il prolonger la réservation de 60 jours ?",
       "reponse": "La réservation provisoire garde sa durée. C'est l'attribution de 6 mois qui peut gagner trois mois, une fois, si un devis ou un échange est en cours.",
       "sources": [
         {
@@ -363,7 +363,7 @@
       ]
     },
     {
-      "question": "Une commande signée après les 6 mois ouvre-t-elle une commission ?",
+      "question": "Une commande signée après les 6 mois ouvre-t-elle une commission à l'apporteur ?",
       "reponse": "Non, sauf si l'attribution a été prolongée de trois mois : c'est la date de signature qui compte. Une commande signée pendant l'attribution reste comptée, même payée après.",
       "sources": [
         {
@@ -374,8 +374,8 @@
       ]
     },
     {
-      "question": "Comment suivre dans son espace les jours de réservation restants ?",
-      "reponse": "L'espace en ligne indique le nombre de jours restants de la réservation provisoire, ce qui permet de recontacter le dirigeant à temps.",
+      "question": "Où un apporteur voit-il les jours de réservation restants ?",
+      "reponse": "Dans son espace en ligne Axion-IA.com, qui indique le nombre de jours restants de la réservation provisoire. Il peut ainsi recontacter le dirigeant à temps.",
       "sources": [
         {
           "type": "site",
@@ -397,6 +397,10 @@
     {
       "type": "page",
       "slug": "glossaire-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "deux-apporteurs-presentent-la-meme-entreprise"
     }
   ],
   "appel": {
