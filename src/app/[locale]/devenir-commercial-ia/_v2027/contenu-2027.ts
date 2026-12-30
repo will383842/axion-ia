@@ -253,36 +253,37 @@ export const FAQ: ReadonlyArray<QuestionApporteur> = [
 
 /**
  * Questions de `/apporteur-affaires` (annexe `facebook`, indexable) : AUCUNE n'est commune avec la page principale,
- * pour que les deux pages ne se fassent pas concurrence. Aucun montant ici.
+ * pour que les deux pages ne se fassent pas concurrence. Aucun montant ici. Ses autres textes :
+ * `textes-apporteur-2027.ts`.
  */
 export const FAQ_FACEBOOK: ReadonlyArray<QuestionApporteur> = [
   {
-    q: "Par quelle entreprise commencer ?",
-    r: "Par un dirigeant que vous connaissez déjà : un client, un fournisseur, un confrère. La Journée IA s’adresse aux TPE et aux PME, au bureau comme à l’atelier.",
+    q: "À qui penser en premier ?",
+    r: "À une personne qui dirige et que vous saluez par son prénom. Elle peut tenir une entreprise, présider une association ou travailler dans une collectivité.",
   },
   {
-    q: "Que dire au dirigeant ?",
-    r: "Une phrase suffit : une équipe vient passer une journée dans l’entreprise pour repérer où l’IA lui sera utile et former ses collaborateurs. Si le sujet l’intéresse, demandez-lui son accord pour nous transmettre ses coordonnées.",
+    q: "Comment lancer la conversation sans réciter un argumentaire ?",
+    r: "Demandez quelle tâche lui prend le plus de temps en ce moment. Écoutez la réponse. Proposez ensuite qu’une équipe vienne la regarder sur place.",
   },
   {
-    q: "Que se passe-t-il pendant la Journée IA ?",
-    r: "Un audit le matin, une formation l’après-midi, dans les locaux de l’entreprise. C’est l’équipe d’Axion-IA.com qui l’anime.",
+    q: "Et si la personne dit non ?",
+    r: "Vous ne transmettez rien. La relation reste la même, et vous pourrez en reparler le jour où le sujet revient.",
   },
   {
-    q: "Dois-je vendre, négocier ou établir un devis ?",
-    r: "Non. Votre rôle est de présenter. Axion-IA.com présente le prix et les conditions, établit le devis et envoie la facture.",
+    q: "Dois-je connaître le programme par cœur ?",
+    r: "Non. Retenez deux choses : le matin, un audit du travail ; l’après-midi, une formation des équipes. Pour le reste, renvoyez vers la page de la Journée IA.",
   },
   {
-    q: "Qu’est-ce que je reçois pour en parler autour de moi ?",
-    r: "Une page web à votre nom, prête à partager par message ou carte de visite, et un espace apporteur.",
+    q: "Comment dire que je touche une commission ?",
+    r: "Simplement : « Si cela aboutit, Axion-IA.com me rémunère. Vous ne me payez rien. » Signalez aussi à Axion-IA.com tout lien d’intérêt avec la personne.",
   },
   {
-    q: "Comment suivre les entreprises que j’ai présentées ?",
-    r: "Dans l’espace apporteur : vos entreprises, vos commissions et vos primes y sont réunies au même endroit.",
+    q: "Que puis-je laisser sur le comptoir ou la table ?",
+    r: "Une carte à imprimer, avec votre nom et un code QR personnel. Il mène à votre page web, où la personne peut vous écrire quand elle le souhaite.",
   },
   {
-    q: "Puis-je garder mon métier actuel ?",
-    r: "Oui. Vous intervenez comme indépendant (micro-entreprise ou société), à votre rythme et sans horaires imposés. Si vous êtes salarié, vérifiez d’abord ce que votre contrat de travail prévoit pour une seconde activité.",
+    q: "J’ai déjà un emploi : est-ce possible ?",
+    r: "Relisez d’abord votre contrat de travail au sujet d’une seconde activité. Celle-ci s’exerce en indépendant (micro-entreprise ou société), partout en France.",
   },
 ];
 
@@ -291,3 +292,29 @@ export const APPEL_FINAL = {
 };
 export const STATUT_PIED =
   "Les collaborateurs d’Axion-IA.com exercent sous leur propre statut professionnel.";
+
+/**
+ * Tous les textes du corps commun (`CorpsCommun.tsx`), hors boutons, liens et questions. Une page qui a les siens en
+ * passe un autre jeu de même forme (`textes-apporteur-2027.ts`).
+ */
+export const TEXTES_PRINCIPAUX = {
+  surtitre: SURTITRE,
+  h1: H1,
+  hero: HERO,
+  /** Ce qui suit le montant dans son étiquette lue à voix haute. */
+  montantLu: "hors taxes sur chaque Journée IA payée, à titre indicatif",
+  unOuDix: UN_OU_DIX,
+  primes: PRIMES,
+  profils: PROFILS,
+  comment: COMMENT,
+  pageWeb: PAGE_WEB,
+  espace: ESPACE,
+  commissions: COMMISSIONS,
+  commencer: COMMENCER,
+  faqTitre: FAQ_TITRE,
+  appelFinal: APPEL_FINAL,
+  dateMajIso: DATE_MAJ_ISO,
+  dateMajLisible: DATE_MAJ_LISIBLE,
+};
+
+export type TextesCorpsApporteurs = typeof TEXTES_PRINCIPAUX;
