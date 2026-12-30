@@ -1,7 +1,8 @@
 /**
  * Réseau d'apporteurs — « Vérifier une entreprise » : le calcul (V3-01).
  *
- * Trois réponses seulement, jamais la cause ni l'occupant. LECTURE SEULE : rien n'est écrit, rien
+ * Trois réponses seulement, jamais la cause ni l'occupant. LECTURE SEULE : rien n'est écrit ici
+ * (l'appelant enregistre, `verifications-enregistrees.ts`), rien
  * n'est envoyé, le registre public n'est pas consulté (sa durée varie d'une entreprise à l'autre).
  * Mêmes règles que la déclaration et « Bien reçu » : `occupation.ts`, demandes d'appel, file d'attente
  * (premier rang informé ou sur le point de l'être), fenêtre d'une demande venue d'une page, entreprise
@@ -33,8 +34,9 @@ import { optionsFenetre, presentationOccupe, versReservationProvisoire } from ".
 import { premierRangEnAttenteQuiSeraitInforme, refusBienRecu } from "./reponse-presentation";
 import { lireReservations } from "./reservation-presentation";
 import { lireSignalements, signalementDejaConnue } from "./signalements-presentation";
+import type { Disponibilite } from "./verifications-enregistrees";
 
-export type Disponibilite = "disponible" | "non_disponible" | "deja_a_vous";
+export type { Disponibilite };
 
 /**
  * L'apporteur a-t-il lui-même une réservation ou une attribution en cours sur ce périmètre ?

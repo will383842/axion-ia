@@ -11,6 +11,7 @@ import { messagesAppelAllumes } from "@/server/equipe/demandes/messages-gestes-a
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { annuaireOuvert } from "@/features/apporteurs-reseau/annuaire/ouverture";
 import { carnetOuvertPour } from "@/features/apporteurs-reseau/carnet/ouverture";
 import { lireDeclarables } from "@/features/apporteurs-reseau/demandes-declarables";
 import { JETON_EMPRUNT } from "@/features/apporteurs-reseau/emprunt/jeton-emprunt";
@@ -118,6 +119,7 @@ export default async function DemandesPage({
         rappelCoche={rappelCoche}
         avecCaseRappel={avecRappel}
         avecCarnet={jeton !== JETON_EMPRUNT && (await carnetOuvertPour(dossier.id))}
+        avecTrouver={await annuaireOuvert(dossier)}
         encartAppel={encartAppel}
         refus={refus}
         resultat={resultat}

@@ -245,6 +245,14 @@ export interface ExportReseauApporteur {
       readonly creeLe: Date;
       readonly closLe: Date | null;
     }>;
+    /** Vérifications d'entreprise (article 3.5) : numéros, réponse, date, écran d'origine. */
+    readonly verifications?: ReadonlyArray<{
+      readonly le: Date;
+      readonly origine: string;
+      readonly siren: string | null;
+      readonly siret: string | null;
+      readonly reponse: string;
+    }>;
     /**
      * Ses déclarations d'appel (essai, contact) : SES seules lignes du journal. Le nom du client et la personne jointe
      * sont MASQUÉS (données d'un tiers) ; sa propre note est déchiffrée.
@@ -986,6 +994,19 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
         throw e;
       })
     : [];
+  // Vérifications d'entreprise (article 3.5). Table pas encore migrée : liste vide.
+  const verifications = a
+    ? await Promise.resolve(
+        prisma.apporteurVerification.findMany({
+          where: { apporteurId: a.id },
+          orderBy: { verifieeAt: "desc" },
+          select: { verifieeAt: true, origine: true, siren: true, siret: true, reponse: true },
+        }),
+      ).catch((e: unknown) => {
+        if (estTableAbsente(e)) return [];
+        throw e;
+      })
+    : [];
   // Appels de relance (« À appeler », 2026-12-09). Table pas encore migrée : liste vide.
   const appels = a
     ? await Promise.resolve(
@@ -1520,6 +1541,13 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
             statut: r.statut,
             creeLe: r.creeAt,
             closLe: r.closAt,
+          })),
+          verifications: verifications.map((v) => ({
+            le: v.verifieeAt,
+            origine: v.origine,
+            siren: v.siren,
+            siret: v.siret,
+            reponse: v.reponse,
           })),
           appelsDeclares: appelsDeclares.map((x) => ({
             nature: x.nature,
