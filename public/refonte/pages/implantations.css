@@ -1402,10 +1402,13 @@
 /* « Sources » repliées : même interligne entre toutes les lignes, y compris celles sur deux lignes */
 .p27 .im-loc #fiche-locale section[aria-labelledby="ville-sources"] ul {
   display: grid;
-  gap: var(--s-1);
+  gap: 0;
   margin-block: var(--s-2) 0;
   padding: 0;
   list-style: none;
+}
+.p27 .im-loc #fiche-locale section[aria-labelledby="ville-sources"] li a {
+  padding-block: 10px;
 }
 @media (min-width: 640px) {
   .p27 .im-loc #fiche-locale section[aria-labelledby="ville-ecosysteme"] ul {
