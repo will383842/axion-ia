@@ -273,6 +273,7 @@ jobs:
       - name: Accès SSH au serveur (pour PROUVER l'écriture)
         env:
           HETZNER_SSH_KEY: ${{ secrets.HETZNER_SSH_KEY }}
+          CLE_HOTE: ${{ vars.CLE_HOTE_SSH }}
         run: |
           set -euo pipefail
           if [ -z "${HETZNER_SSH_KEY:-}" ]; then
@@ -283,7 +284,11 @@ jobs:
           mkdir -p ~/.ssh
           printf '%s\n' "$HETZNER_SSH_KEY" > ~/.ssh/id_rsa
           chmod 600 ~/.ssh/id_rsa
-          ssh-keyscan -H -T 8 178.105.55.15 >> ~/.ssh/known_hosts 2>/dev/null
+          # Clé d'hôte du serveur connue d'avance (variable de dépôt).
+          [ -n "${CLE_HOTE:-}" ] || { echo "::error::variable CLE_HOTE_SSH absente."; exit 1; }
+          printf '%s\n' "$CLE_HOTE" > ~/.ssh/known_hosts
+          # Une clé refusée doit échouer ici, pas dans une étape tolérante.
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=10 root@178.105.55.15 'echo SSH_OK'
 
       - name: Redémarrer Redis et PROUVER qu'il a pris le nouveau mot de passe
         env:
@@ -317,7 +322,7 @@ jobs:
           echo "── Preuve : on s'authentifie auprès de Redis avec le nouveau mot de passe"
           for i in $(seq 1 24); do
             sleep 10
-            pong=$(ssh -o BatchMode=yes -o ConnectTimeout=15 root@178.105.55.15 \
+            pong=$(ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 root@178.105.55.15 \
               "docker exec ${REDIS_UUID} redis-cli --no-auth-warning -a '$MDP' ping" 2>&1 | tr -d '\r' | tail -1)
             echo "  essai $i : $pong"
             if [ "$pong" = "PONG" ]; then
@@ -450,7 +455,7 @@ jobs:
           echo "Empreinte attendue : $attendu"
           ok=0
           for i in $(seq 1 60); do
-            rapport=$(ssh -o BatchMode=yes -o ConnectTimeout=15 root@178.105.55.15 \
+            rapport=$(ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 root@178.105.55.15 \
               "for p in ${COOLIFY_APP_UUID} ${COOLIFY_WORKER_APP_UUID}; do c=\$(docker ps --format '{{.Names}}' | grep \"^\$p\" | head -1); if [ -z \"\$c\" ]; then echo absent; else docker exec \$c printenv REDIS_URL 2>/dev/null | sed -E 's#^redis://[^:]*:([^@]*)@.*#\1#' | tr -d '\n' | sha256sum | cut -c1-12; fi; done" 2>/dev/null | tr -d '\r' || true)
             site=$(printf '%s\n' "$rapport" | sed -n '1p')
             worker=$(printf '%s\n' "$rapport" | sed -n '2p')
