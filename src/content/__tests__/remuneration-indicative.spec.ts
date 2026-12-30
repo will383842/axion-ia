@@ -406,6 +406,8 @@ const GABARITS_APRES_SIGNATURE: readonly string[] = [
   "apporteur-reservation.tsx",
   // Changement d'adresse e-mail (lot 1, 2026-12-12) : e-mails de sécurité à un apporteur SIGNÉ ; aucun barème ni montant.
   "apporteur-email.tsx",
+  // Accueil, une semaine après la contresignature (11-C1) : apporteur SIGNÉ ; aucun barème ni montant.
+  "apporteur-accueil.tsx",
 ];
 const CITE_UN_MONTANT =
   /commission\s*\(|€|\d\s?%|\}\s?%|COMMISSION_FORMATION|getCommissionById|COMMERCIAL_COMMISSIONS/;

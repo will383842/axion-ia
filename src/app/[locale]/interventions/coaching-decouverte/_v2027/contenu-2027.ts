@@ -17,7 +17,7 @@ export const CONFIG_DECOUVERTE: ConfigIntervention = {
   h1Texte: "Coaching IA : du temps retrouvé sur votre poste",
   appui: "Une journée à deux : vos tâches répétitives allégées, vos dossiers avancent plus vite.",
   enBref:
-    "Le coaching IA « optimisation du poste » est une journée en tête-à-tête avec un expert d’Axion-IA.com, pour un manager, un collaborateur clé ou un indépendant. On cartographie vos tâches chronophages, on installe les outils essentiels, on teste 3 à 5 automatismes et on chiffre un plan. Sur devis, chez vous partout en France ou à distance.",
+    "Le coaching IA « optimisation du poste » est une journée en tête-à-tête avec un expert d’Axion-IA.com, pour un manager, un collaborateur clé ou un indépendant. On cartographie vos tâches chronophages, on installe les outils essentiels, on teste 3 à 5 automatismes et on chiffre un plan. Sur devis, dans vos locaux partout en France ou à distance.",
   puce: "Plan chiffré",
   image: "carte-coaching-ia",
   titreEmporte: { avant: "Ce que vous ", accent: "emportez" },

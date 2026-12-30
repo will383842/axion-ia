@@ -7,6 +7,7 @@
 import { SLOGAN_AXION_COURT } from "@/lib/marque/slogan";
 
 import { mention, type Accord } from "../outils-communication";
+import { SOUS_MON_STATUT } from "../textes-communs/statut";
 
 export interface ThemeOutil {
   readonly cle: string;
@@ -78,7 +79,7 @@ export const titreLinkedinGuide = (a: Accord) =>
 export const publicationsGuide = (
   a: Accord,
 ): readonly { cle: string; libelle: string; texte: string }[] => {
-  const presentation = `${mention(a)}, sous mon propre statut professionnel.`;
+  const presentation = `${mention(a)}, ${SOUS_MON_STATUT}.`;
   return [
     {
       cle: "travaille-plus",

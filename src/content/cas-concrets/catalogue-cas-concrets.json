@@ -69,7 +69,7 @@
     "situation_depart": "Lundi matin, la gérante ouvre la boîte e-mail, puis les réseaux, puis son téléphone. Une demande de devis envoyée vendredi soir dormait dans les messages privés. Le client a signé ailleurs le dimanche.",
     "tache": "Rassembler, classer et confier les messages des clients venus de plusieurs canaux.",
     "moyen": "Le formulaire du site, l'e-mail et les messageries professionnelles que vous utilisez arrivent sur un seul écran. Le client reçoit un accusé de réception. Chaque message est classé (devis, réclamation, facture, question), confié à une personne, et signalé au responsable si personne n'a répondu avant le délai que vous avez fixé. Les messageries qui peuvent être reliées sont vérifiées au départ.",
-    "ce_que_ca_change": "Des ventes qui partaient à la concurrence faute de réponse restent chez vous, sans personne de plus à l'accueil.",
+    "ce_que_ca_change": "Des ventes qui partaient à la concurrence faute de réponse restent dans votre entreprise, sans personne de plus à l'accueil.",
     "resultat": "Productivité + Chiffre d'affaires",
     "ligne_des_comptes": "chiffre d'affaires, charges de personnel",
     "gain_principal": "chiffre_d_affaires",
@@ -225,7 +225,7 @@
       },
       {
         "question": "Le répondeur peut-il appeler mes prospects ?",
-        "reponse": "Non, il ne fait que recevoir des appels. C'est toujours une personne de chez vous qui rappelle."
+        "reponse": "Non, il ne fait que recevoir des appels. C'est toujours une personne de votre équipe qui rappelle."
       },
       {
         "question": "Comment les urgences sont-elles repérées ?",
@@ -2128,7 +2128,7 @@
     "situation_depart": "Le client écrit « mon appareil ne marche plus ». Il faut lui demander le numéro de série, la date d'achat, une photo. Trois échanges avant de commencer à régler quoi que ce soit.",
     "tache": "Ouvrir un dossier et réunir les informations dès la demande.",
     "moyen": "Dès le premier message, un dossier est ouvert, les informations manquantes sont demandées automatiquement, et l'historique du client est joint.",
-    "ce_que_ca_change": "Le client est dépanné plus vite et reste chez vous. Le dossier arrive complet chez le technicien : la même équipe traite davantage de demandes, sans multiplier les allers-retours.",
+    "ce_que_ca_change": "Le client est dépanné plus vite et vous reste fidèle. Le dossier arrive complet chez le technicien : la même équipe traite davantage de demandes, sans multiplier les allers-retours.",
     "resultat": "Productivité + Chiffre d'affaires",
     "ligne_des_comptes": "charges de personnel",
     "gain_principal": "charges_de_personnel",
@@ -7436,7 +7436,7 @@
     "situation_depart": "Le client appelle pour savoir où est sa commande. L'assistante ouvre le site du transporteur, cherche le numéro de suivi, rappelle le client plus tard. Un colis bloqué depuis trois jours n'a alerté personne.",
     "tache": "Suivre chaque envoi et prévenir en cas de retard.",
     "moyen": "Le suivi de chaque envoi est relevé automatiquement. Dès qu'un colis stagne ou accuse du retard, la personne concernée est prévenue et un message d'information peut être préparé pour le client.",
-    "ce_que_ca_change": "Vous réclamez au transporteur dans les délais au lieu de rembourser de votre poche. Le client prévenu patiente plus volontiers et recommande chez vous.",
+    "ce_que_ca_change": "Vous réclamez au transporteur dans les délais au lieu de rembourser de votre poche. Le client prévenu patiente plus volontiers et vous repasse commande.",
     "resultat": "Chiffre d'affaires + Productivité",
     "ligne_des_comptes": "chiffre d'affaires, charges de personnel",
     "gain_principal": "chiffre_d_affaires",
@@ -7831,7 +7831,7 @@
     "situation_depart": "Lundi matin, le cahier des charges est sur la table. On répond, comme toujours. Quatre jours plus tard, le mémoire est écrit, et l'on calcule enfin la marge : presque rien. Et ce mois-ci, l'équipe n'aurait même pas pu faire le chantier.",
     "tache": "Décider s'il faut répondre à un marché avant de rédiger la réponse.",
     "moyen": "Avant d'écrire une ligne, une page préparée à partir de l'annonce et de vos propres dossiers : correspondance avec vos métiers, marge attendue, place dans votre planning, références à présenter, concurrents quand ils sont connus. Vous décidez en réunion, en dix minutes.",
-    "ce_que_ca_change": "Vous mettez l'argent de vos réponses là où vous pouvez gagner, et gagner avec une marge. À calculer chez vous : jours passés par réponse × coût d'une journée × réponses perdues dans l'année.",
+    "ce_que_ca_change": "Vous mettez l'argent de vos réponses là où vous pouvez gagner, et gagner avec une marge. À calculer dans votre entreprise : jours passés par réponse × coût d'une journée × réponses perdues dans l'année.",
     "resultat": "Marge + Productivité",
     "ligne_des_comptes": "marge et charges de personnel de l'équipe qui rédige",
     "gain_principal": "marges",
@@ -9476,7 +9476,7 @@
     "situation_depart": "Le nouveau demande dix fois la même chose : où mettre sa note de frais, qui contacter pour un congé, comment fonctionne la mutuelle. Les collègues perdent un quart d'heure à chaque fois et répondent parfois différemment.",
     "tache": "Répondre aux questions courantes d'un nouveau à partir des règles de l'entreprise.",
     "moyen": "Un livret clair, tenu à jour, et un assistant auquel le nouveau peut poser ses questions de tous les jours : « comment poser un congé ? ». Les réponses viennent des règles de l'entreprise.",
-    "ce_que_ca_change": "Le nouveau produit plus tôt, et vos meilleurs salariés restent sur leur travail au lieu de répondre dix fois à la même question. À calculer chez vous : quart d'heure × questions par jour × nombre d'arrivées dans l'année.",
+    "ce_que_ca_change": "Le nouveau produit plus tôt, et vos meilleurs salariés restent sur leur travail au lieu de répondre dix fois à la même question. À calculer dans votre entreprise : quart d'heure × questions par jour × nombre d'arrivées dans l'année.",
     "resultat": "Charges + Productivité",
     "ligne_des_comptes": "charges de personnel",
     "gain_principal": "charges_de_personnel",
@@ -10271,7 +10271,7 @@
       },
       {
         "question": "Le rythme des entretiens obligatoires a-t-il changé ?",
-        "reponse": "Une réforme récente a modifié la règle. Votre conseil confirme ce qui s'applique chez vous avant le réglage."
+        "reponse": "Une réforme récente a modifié la règle. Votre conseil confirme ce qui s'applique dans votre entreprise avant le réglage."
       },
       {
         "question": "Le registre du personnel est-il concerné ?",
@@ -10628,7 +10628,7 @@
       },
       {
         "question": "Comment remercier un salarié qui recommande ?",
-        "reponse": "Il est tenu informé de la suite donnée. Une éventuelle prime se décide chez vous et se traite en paie."
+        "reponse": "Il est tenu informé de la suite donnée. Une éventuelle prime se décide dans votre entreprise et se traite en paie."
       },
       {
         "question": "Que faire si la personne veut être effacée ?",
@@ -11104,7 +11104,7 @@
     "situation_depart": "Les rendez-vous se chevauchent, les trajets ne sont pas prévus, les moments de travail de fond disparaissent. Le dirigeant jongle toute la semaine, arrive en retard chez l'un après avoir traversé la ville pour l'autre, et traite ses dossiers le soir.",
     "tache": "Proposer des créneaux de rendez-vous qui regroupent les déplacements.",
     "moyen": "Les demandes de rendez-vous sont proposées sur des créneaux libres, en regroupant les déplacements et en protégeant des plages de travail.",
-    "ce_que_ca_change": "Vous placez un rendez-vous client de plus dans la semaine, avec moins de kilomètres. À calculer chez vous : rendez-vous ajoutés par mois × part qui signe × montant moyen d'une vente.",
+    "ce_que_ca_change": "Vous placez un rendez-vous client de plus dans la semaine, avec moins de kilomètres. À calculer dans votre entreprise : rendez-vous ajoutés par mois × part qui signe × montant moyen d'une vente.",
     "resultat": "Chiffre d'affaires + Productivité",
     "ligne_des_comptes": "chiffre d'affaires et carburant",
     "gain_principal": "chiffre_d_affaires",
@@ -11380,7 +11380,7 @@
     "situation_depart": "Un client fidèle vous demande pourquoi vous ne proposez pas ce que fait « le nouveau, à dix minutes ». Vous ne saviez même pas qu'il avait ouvert. Lui, il fait de la publicité depuis deux mois.",
     "tache": "Recevoir chaque semaine une courte note sur ses concurrents et ses clients.",
     "moyen": "Chaque semaine, une note sélectionne les actualités qui concernent son métier, ses clients et ses concurrents.",
-    "ce_que_ca_change": "Chaque semaine, cinq lignes au plus : une ouverture, un nouveau prix, une nouvelle offre près de chez vous. Vous appelez vos meilleurs clients et vous ajustez votre offre avant qu'ils n'aillent voir ailleurs.",
+    "ce_que_ca_change": "Chaque semaine, cinq lignes au plus : une ouverture, un nouveau prix, une nouvelle offre près de votre entreprise. Vous appelez vos meilleurs clients et vous ajustez votre offre avant qu'ils n'aillent voir ailleurs.",
     "resultat": "Chiffre d'affaires",
     "ligne_des_comptes": "chiffre d'affaires",
     "gain_principal": "chiffre_d_affaires",
@@ -11404,7 +11404,7 @@
     "a_verifier_droit": null,
     "statut": "pret",
     "slug": "veille-concurrents-en-cinq-lignes",
-    "resume_court": "Vous réagissez avant que vos clients aillent voir ailleurs : chaque semaine, une note courte signale ouvertures, prix et offres près de chez vous.",
+    "resume_court": "Vous réagissez avant que vos clients aillent voir ailleurs : chaque semaine, une note courte signale ouvertures, prix et offres près de votre entreprise.",
     "etapes": [
       "Le dirigeant choisit les sujets et les concurrents à suivre",
       "Axion-IA.com met en place la veille",
@@ -11487,7 +11487,7 @@
     "situation_depart": "« Faut-il une autorisation ? Combien de temps ça dure ? Qu'est-ce qui fait varier le prix ? » Vous répondez dix fois par mois à ces questions, au téléphone. Vos futurs clients les tapent dans un moteur de recherche, et tombent sur la réponse d'un concurrent.",
     "tache": "Transformer les réponses orales aux questions fréquentes en pages du site.",
     "moyen": "Vous répondez à voix haute, comme à un client. Votre réponse devient une page claire, avec vos mots et vos photos, prête à relire. Pour chaque sujet, le plan et les exemples sont proposés d'abord.",
-    "ce_que_ca_change": "Des personnes qui cherchent ce que vous vendez arrivent chez vous, et elles appellent en connaissant déjà votre façon de travailler. Une bonne page continue de servir des mois après.",
+    "ce_que_ca_change": "Des personnes qui cherchent ce que vous vendez arrivent jusqu’à vous, et elles appellent en connaissant déjà votre façon de travailler. Une bonne page continue de servir des mois après.",
     "resultat": "Chiffre d'affaires + Productivité",
     "ligne_des_comptes": "chiffre d'affaires",
     "gain_principal": "chiffre_d_affaires",
@@ -11511,7 +11511,7 @@
     "a_verifier_droit": null,
     "statut": "pret",
     "slug": "questions-clients-devenues-pages-utiles",
-    "resume_court": "Les personnes qui cherchent votre offre arrivent chez vous : vos réponses dites à voix haute deviennent des pages claires, relues avant publication.",
+    "resume_court": "Les personnes qui cherchent votre offre arrivent jusqu’à vous : vos réponses dites à voix haute deviennent des pages claires, relues avant publication.",
     "etapes": [
       "Le dirigeant choisit les questions les plus posées",
       "Axion-IA.com propose le plan de chaque page",
@@ -12072,7 +12072,7 @@
     "situation_depart": "Lundi, 9 heures. Six personnes autour d'une table pour savoir qui fait quoi. À 11 heures, on en sort avec une liste incomplète. Mercredi, deux collègues découvrent qu'ils ont préparé le même dossier.",
     "tache": "Envoyer à chacun sa liste de la semaine, avec échéances et retards.",
     "moyen": "Chaque lundi, chaque collaborateur reçoit sa liste : tâches de la semaine, échéances, rendez-vous, retards à rattraper.",
-    "ce_que_ca_change": "La semaine commence sur les dossiers qui se facturent. À calculer chez vous : personnes présentes × durée de la réunion × coût d'une heure × nombre de lundis dans l'année.",
+    "ce_que_ca_change": "La semaine commence sur les dossiers qui se facturent. À calculer dans votre entreprise : personnes présentes × durée de la réunion × coût d'une heure × nombre de lundis dans l'année.",
     "resultat": "Charges + Chiffre d'affaires",
     "ligne_des_comptes": "charges de personnel et chiffre d'affaires",
     "gain_principal": "charges_de_personnel",
@@ -13199,7 +13199,7 @@
     "situation_depart": "Un dossier de location arrive en quatre messages, avec des pièces illisibles ou manquantes. La gestionnaire relance, recompte. Pendant ce temps, le logement reste vide et un bon candidat signe ailleurs.",
     "tache": "Recueillir les pièces autorisées et signaler celles qui manquent.",
     "moyen": "Le candidat dépose ses pièces sur un espace à accès protégé qui lui montre ce qui manque. Seules les pièces autorisées par la loi sont demandées. L'agence reçoit un dossier classé, avec les points à contrôler. L'outil ne note et n'écarte aucun candidat.",
-    "ce_que_ca_change": "Le bail peut se signer plus tôt : c'est du loyer qui rentre et des honoraires qui tombent. À calculer chez vous : jours de logement vide × loyer d'une journée × logements loués dans l'année.",
+    "ce_que_ca_change": "Le bail peut se signer plus tôt : c'est du loyer qui rentre et des honoraires qui tombent. À calculer dans votre entreprise : jours de logement vide × loyer d'une journée × logements loués dans l'année.",
     "resultat": "Chiffre d'affaires + Charges",
     "ligne_des_comptes": "chiffre d'affaires et loyers encaissés",
     "gain_principal": "chiffre_d_affaires",
@@ -13427,7 +13427,7 @@
     "situation_depart": "Beaucoup de visiteurs remplissent leur panier puis s'en vont. De son côté, un nouveau client reçoit son colis sans un mot de la boutique, et ne reviendra peut-être jamais.",
     "tache": "Relancer le panier laissé et accueillir le premier achat.",
     "moyen": "Un seul message, courtois, rappelle le panier laissé en plan, aux personnes qui ont accepté d'en recevoir, avec un lien pour ne plus être contacté. Au premier achat, un mot de bienvenue donne les conseils d'utilisation.",
-    "ce_que_ca_change": "Vous pouvez récupérer une partie des ventes laissées en route, sans payer une publicité de plus. À calculer chez vous : paniers abandonnés par mois × part récupérée × panier moyen.",
+    "ce_que_ca_change": "Vous pouvez récupérer une partie des ventes laissées en route, sans payer une publicité de plus. À calculer dans votre entreprise : paniers abandonnés par mois × part récupérée × panier moyen.",
     "resultat": "Chiffre d'affaires",
     "ligne_des_comptes": "chiffre d'affaires",
     "gain_principal": "chiffre_d_affaires",
@@ -13767,7 +13767,7 @@
     "situation_depart": "Le téléphone sonne pendant la consultation, la secrétaire est déjà en ligne, et les patients oublient leurs examens ou leur carte. Les rendez-vous manqués laissent un trou dans l'agenda.",
     "tache": "Prendre les rendez-vous en ligne et envoyer rappels et documents à apporter.",
     "moyen": "La prise de rendez-vous en ligne, des rappels par message et la liste des documents à apporter. Les messages ne contiennent aucun détail médical. Les données de santé sont conservées chez un hébergeur autorisé pour cet usage, avec l'accord des patients.",
-    "ce_que_ca_change": "Un rendez-vous oublié est une consultation que personne ne vous paie. Les rappels aident à en éviter une partie, et votre agenda se remplit mieux. À calculer chez vous : rendez-vous manqués par semaine × prix d'une consultation.",
+    "ce_que_ca_change": "Un rendez-vous oublié est une consultation que personne ne vous paie. Les rappels aident à en éviter une partie, et votre agenda se remplit mieux. À calculer dans votre entreprise : rendez-vous manqués par semaine × prix d'une consultation.",
     "resultat": "Chiffre d'affaires + Productivité",
     "ligne_des_comptes": "chiffre d'affaires",
     "gain_principal": "chiffre_d_affaires",
@@ -14598,7 +14598,7 @@
     "situation_depart": "La machine s'est encore arrêtée mardi. L'opérateur l'a relancée et n'a rien noté. En fin de mois, la matière achetée ne correspond pas aux pièces vendues, et personne ne sait dire où est partie la différence.",
     "tache": "Noter la cause de chaque arrêt ou rebut et la chiffrer.",
     "moyen": "À chaque arrêt ou pièce ratée, l'opérateur touche une cause sur une tablette, ou la dit à voix haute : dix secondes. Aucun appareil à brancher sur les machines pour commencer. Chaque semaine, une page classe les causes par coût, avec vos prix de matière et votre coût horaire.",
-    "ce_que_ca_change": "Vous réparez d'abord ce qui coûte le plus, et vous voyez la semaine suivante si cela baisse. À calculer chez vous : pièces jetées par semaine × coût matière, plus minutes d'arrêt × coût d'une minute d'atelier.",
+    "ce_que_ca_change": "Vous réparez d'abord ce qui coûte le plus, et vous voyez la semaine suivante si cela baisse. À calculer dans votre entreprise : pièces jetées par semaine × coût matière, plus minutes d'arrêt × coût d'une minute d'atelier.",
     "resultat": "Marge",
     "ligne_des_comptes": "marge et matières",
     "gain_principal": "marges",
@@ -15537,7 +15537,7 @@
       },
       {
         "question": "Faut-il demander quelque chose à mes fournisseurs ?",
-        "reponse": "Non, ils continuent d'envoyer leurs accusés comme aujourd'hui. La comparaison se fait chez vous."
+        "reponse": "Non, ils continuent d'envoyer leurs accusés comme aujourd'hui. La comparaison se fait dans votre entreprise."
       },
       {
         "question": "Et si l'écart est prévu, après un accord au téléphone ?",
@@ -15698,7 +15698,7 @@
       },
       {
         "question": "Que se passe-t-il quand une règle change ?",
-        "reponse": "La liste de pièces et les rappels de TVA sont mis à jour par la personne désignée chez vous. Le contrôle avant envoi reste en place."
+        "reponse": "La liste de pièces et les rappels de TVA sont mis à jour par la personne désignée dans votre équipe. Le contrôle avant envoi reste en place."
       }
     ],
     "decor": "quai d'expédition d'un entrepôt"
@@ -15854,7 +15854,7 @@
     "questions": [
       {
         "question": "Faut-il que les agences changent leur façon de faire ?",
-        "reponse": "Elles reçoivent une demande claire et continuent de facturer comme aujourd'hui. Le rapprochement se fait chez vous."
+        "reponse": "Elles reçoivent une demande claire et continuent de facturer comme aujourd'hui. Le rapprochement se fait dans votre entreprise."
       },
       {
         "question": "Et si le responsable n'a pas le temps de saisir les heures ?",
@@ -16201,7 +16201,7 @@
     "situation_depart": "Une salariée donne son mot de passe à une fausse page. Pendant dix jours, un escroc lit la messagerie, attend une facture, puis écrit au client : “Nos coordonnées bancaires ont changé.” Le client paie. L'argent n'arrive jamais.",
     "tache": "Ajouter une seconde vérification à la connexion de la messagerie et des outils sensibles.",
     "moyen": "Une seconde étape à la connexion (un code sur le téléphone, par exemple) activée sur la messagerie, les fichiers et les logiciels sensibles, avec un accompagnement simple de chaque personne et un suivi de qui l'a fait.",
-    "ce_que_ca_change": "Un mot de passe volé ne suffit plus pour entrer : le risque de voir une facture détournée baisse nettement, et l'argent de vos ventes arrive chez vous.",
+    "ce_que_ca_change": "Un mot de passe volé ne suffit plus pour entrer : le risque de voir une facture détournée baisse nettement, et l'argent de vos ventes arrive sur votre compte.",
     "resultat": "Trésorerie + Chiffre d'affaires",
     "ligne_des_comptes": "pertes exceptionnelles, encaissement des ventes",
     "gain_principal": "chiffre_d_affaires",
@@ -16332,7 +16332,7 @@
       },
       {
         "question": "Qui s'occupe du matériel quand nous n'avons pas d'informaticien ?",
-        "reponse": "La liste nomme une personne, chez vous ou chez votre prestataire, pour chaque étape. Personne ne suppose qu'un autre s'en charge."
+        "reponse": "La liste nomme une personne, dans votre équipe ou chez votre prestataire, pour chaque étape. Personne ne suppose qu'un autre s'en charge."
       },
       {
         "question": "Les droits sont-ils les mêmes pour tous les postes ?",
@@ -19452,7 +19452,7 @@
     "a_verifier_droit": "Envoi de rappels aux clients : accord du client à recueillir et à respecter.",
     "statut": "pret",
     "slug": "clients-garage-rappels-entretien-prevenus",
-    "resume_court": "Vos clients reviennent faire leur entretien chez vous : ils sont prévenus dès que la voiture est prête, puis rappelés au bon moment pour la révision suivante.",
+    "resume_court": "Vos clients reviennent faire leur entretien dans votre atelier : ils sont prévenus dès que la voiture est prête, puis rappelés au bon moment pour la révision suivante.",
     "etapes": [
       "Le responsable choisit les textes et les entretiens à proposer.",
       "Axion-IA.com met en place les messages liés à la clôture des ordres.",
@@ -19802,7 +19802,7 @@
     "a_verifier_droit": "Réponse sur une couverture d'assurance : relecture par le courtier, devoir de conseil.",
     "statut": "pret",
     "slug": "dossiers-courtage-retrouves-clients-fideles",
-    "resume_court": "Vous répondez au client pendant qu'il est en ligne : contrats, couvertures et sinistres sont réunis dans une fiche, et la commission reste chez vous.",
+    "resume_court": "Vous répondez au client pendant qu'il est en ligne : contrats, couvertures et sinistres sont réunis dans une fiche, et la commission reste à votre cabinet.",
     "etapes": [
       "Le courtier choisit les documents à réunir.",
       "Axion-IA.com met en place la fiche client et la recherche.",
@@ -21262,7 +21262,7 @@
     "a_verifier_droit": "Messages aux clients d'un opticien : accord recueilli, données de santé protégées.",
     "statut": "pret",
     "slug": "renouvellement-lunettes-lentilles-rappele",
-    "resume_court": "Vos clients reviennent chez vous au lieu de commander ailleurs : le rappel arrive au bon moment, avec leur accord, et les renouvellements deviennent réguliers.",
+    "resume_court": "Vos clients reviennent vers vous au lieu de commander ailleurs : le rappel arrive au bon moment, avec leur accord, et les renouvellements deviennent réguliers.",
     "etapes": [
       "L'opticien choisit les règles de rappel.",
       "Axion-IA.com met en place le suivi et les messages préparés.",
@@ -29798,7 +29798,7 @@
     "verdict": "B",
     "absorbe": [],
     "titre": "Chaque manuscrit reçu est trié, suivi et reçoit une réponse",
-    "situation_depart": "Un premier roman paraît chez un confrère et se vend bien. Le manuscrit était arrivé chez vous un an plus tôt. Il attend toujours dans la pile, sans réponse.",
+    "situation_depart": "Un premier roman paraît chez un confrère et se vend bien. Le manuscrit était arrivé dans votre maison d’édition un an plus tôt. Il attend toujours dans la pile, sans réponse.",
     "tache": "Enregistrer chaque manuscrit et suivre son circuit de lecture jusqu'à la réponse.",
     "moyen": "Chaque manuscrit reçu est enregistré, reçoit un accusé de réception et passe par un circuit de lecture. Les comités voient où en est chaque texte, et chaque auteur reçoit une réponse courtoise à l'étape décidée.",
     "ce_que_ca_change": "Vous repérez à temps les textes qui feront votre catalogue de demain, et le tri n'occupe plus une personne au détriment des livres en cours, ceux qui rapportent.",
@@ -30670,7 +30670,7 @@
       },
       {
         "question": "Dois-je quitter les plateformes ?",
-        "reponse": "Non, elles continuent de vous amener des clients nouveaux. L'idée est que les habitués reviennent chez vous sans intermédiaire."
+        "reponse": "Non, elles continuent de vous amener des clients nouveaux. L'idée est que les habitués reviennent vers vous sans intermédiaire."
       }
     ],
     "decor": "réception d'un hôtel"

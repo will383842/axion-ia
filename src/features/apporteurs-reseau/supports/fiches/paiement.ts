@@ -1,3 +1,4 @@
+import { renvoiJourneeIa } from "../../renvoi-journee-ia";
 import { DELAI_CONTESTATION_APPORTEUR_JOURS, ECHEANCE_JOURS } from "../../autofacture-donnees";
 import type { FicheTextes } from "../types";
 
@@ -15,7 +16,12 @@ import type { FicheTextes } from "../types";
  * `sansDelai` : pour la SEULE vignette de « Mes supports », une image servie à tous les contrats. Elle ne
  * montre aucun délai de versement.
  */
-export function fichePaiement(auDix = false, sansDelai = false): FicheTextes {
+export function fichePaiement(
+  auDix = false,
+  sansDelai = false,
+  /** La phrase « La Journée IA n’est pas dans cette grille » du contrat de la personne (audit n° 7). */
+  journeeIa = renvoiJourneeIa({}),
+): FicheTextes {
   return {
     cle: "paiement",
     titreDocument: "Comment je suis payé · Axion-IA.com",
@@ -95,8 +101,7 @@ export function fichePaiement(auDix = false, sansDelai = false): FicheTextes {
       },
     ],
     mise: {
-      gauche:
-        "Le montant exact de chaque prestation figure dans « Mes commissions », dans votre espace.",
+      gauche: `Le montant exact de chaque prestation figure dans « Mes commissions », dans votre espace. ${journeeIa}`,
       droite: "",
     },
   };

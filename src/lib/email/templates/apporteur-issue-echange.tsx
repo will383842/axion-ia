@@ -45,6 +45,11 @@ interface Payload {
   annexesJointes?: string[];
   /** Retenu seulement : le dossier est déjà signé (à vérifier ou contresigné). */
   dossierSigne?: boolean;
+  /**
+   * Retenu seulement (lot 11-C1, W-P1-12) : le lien du dossier est déjà parti par son propre e-mail
+   * (`apporteur-dossier-lien`). Cet e-mail ne le répète pas et renvoie vers ce message.
+   */
+  lienDossierDejaEnvoye?: boolean;
   /** `DepartSixMois` du contrat signé, ou de celui qu'on ferait signer. Absent : « selon votre contrat ». */
   departSixMois?: string;
   /** Absent seulement : « mardi 22 septembre », déjà formaté en heure de Paris. */
@@ -140,6 +145,10 @@ export const COPY_ISSUE_ECHANGE = {
       dossier:
         "Première étape : complétez votre dossier et signez votre contrat en ligne avec le bouton ci-dessous (environ 10 minutes). Nous le contresignons ensuite, après vérification.",
       ctaDossier: "Compléter mon dossier et signer mon contrat",
+      // Lot 11-C1 : un seul e-mail porte le lien. ⚠️ À VALIDER PAR LE FONDATEUR.
+      dossierDejaEnvoye:
+        "Le lien personnel pour compléter votre dossier et signer votre contrat vous a déjà été envoyé dans un autre e-mail : utilisez celui-là.",
+      previewDejaEnvoye: "Merci pour notre échange : voici comment fonctionne le réseau.",
       // 07/10 : Bienvenue à un dossier DÉJÀ signé — plus de « Première étape : complétez… ».
       dossierSigne:
         "Votre dossier et votre contrat signé nous sont déjà parvenus : nous les vérifions, et vous recevrez votre contrat contresigné par e-mail.",
@@ -226,6 +235,9 @@ export const COPY_ISSUE_ECHANGE = {
       dossier:
         "First step: complete your file and sign your agreement online with the button below (about 10 minutes). We countersign it after review.",
       ctaDossier: "Complete my file and sign my contract",
+      dossierDejaEnvoye:
+        "The personal link to complete your file and sign your agreement has already been sent to you in another email: please use that one.",
+      previewDejaEnvoye: "Thank you for our call: here is how the network works.",
       dossierSigne:
         "Your file and signed contract have already reached us: we are reviewing them, and you will receive your countersigned contract by email.",
       ctaDossierSigne: "View my file",
@@ -333,14 +345,15 @@ export function ApporteurIssueRetenuEmail({ locale, payload }: Props) {
   const p = payload as Payload;
   const l = langue(locale);
   const t = COPY_ISSUE_ECHANGE[l].retenu;
-  const dossierUrl = texteOuNull(p.dossierUrl);
   const signe = p.dossierSigne === true;
+  const dejaEnvoye = !signe && p.lienDossierDejaEnvoye === true;
+  const dossierUrl = dejaEnvoye ? null : texteOuNull(p.dossierUrl);
   // La phrase n'a de sens que pour un dossier à signer, en français (le texte des pièces l'est).
   const piecesJointes = !signe && l === "fr" ? phrasePiecesJointes(p.annexesJointes) : null;
   return (
     <EmailLayout
       famille="B"
-      preview={signe ? t.previewSigne : t.preview}
+      preview={signe ? t.previewSigne : dejaEnvoye ? t.previewDejaEnvoye : t.preview}
       title={t.title}
       locale={locale}
       sansReseauxSociaux
@@ -367,7 +380,16 @@ export function ApporteurIssueRetenuEmail({ locale, payload }: Props) {
       <Text style={emailStyles.paragraphStyle}>{t.statut}</Text>
 
       <Text style={intertitre}>{t.suiteTitre}</Text>
-      <Text style={puce}>• {signe ? t.dossierSigne : dossierUrl ? t.dossier : t.contrat}</Text>
+      <Text style={puce}>
+        •{" "}
+        {signe
+          ? t.dossierSigne
+          : dejaEnvoye
+            ? t.dossierDejaEnvoye
+            : dossierUrl
+              ? t.dossier
+              : t.contrat}
+      </Text>
       {dossierUrl && !signe ? <Text style={puce}>{ligneAPreparer(l)}</Text> : null}
       {piecesJointes ? <Text style={puce}>• {piecesJointes}</Text> : null}
       <Text style={emailStyles.paragraphStyle}>• {t.espace}</Text>

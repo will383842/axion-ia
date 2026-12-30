@@ -17,6 +17,7 @@
 
 import { mentionApporteur } from "./supports/mention";
 import { roleCollaborateur } from "@/lib/equipe/depuis-arrivee";
+import { SOUS_MON_STATUT, SOUS_SON_STATUT } from "./textes-communs/statut";
 
 /** Ce que voit qui ouvre les outils sans contrat signé (ou sans lien valide) : aucun chiffre. */
 export const OUTILS_RESERVES = {
@@ -42,8 +43,7 @@ export const textePageEnLigne = (a: Accord, adresse: string) =>
   `Ma page de présentation est en ligne sur le site d'Axion-IA.com : ${adresse}\n${mention(a)}`;
 
 /** Bas des visuels communs : neutre, puisqu'ils sont les mêmes pour tous. */
-export const MENTION_VISUEL =
-  "Publié par un collaborateur Axion-IA.com, sous son propre statut professionnel";
+export const MENTION_VISUEL = `Publié par un collaborateur Axion-IA.com, ${SOUS_SON_STATUT}`;
 
 /** Un visuel de publication (carré 1080 × 1080, ou story 1080 × 1920). */
 export interface Visuel {
@@ -169,7 +169,7 @@ export const textesPublication = (a: Accord): { cle: string; libelle: string; te
     libelle: "Par où commencer",
     texte:
       "« L'IA, il faut s'y mettre… mais par où commencer ? » C'est une question que se posent beaucoup d'entreprises.\n\n" +
-      `Je suis ${collaborateur(a)}, sous mon propre statut professionnel. Axion-IA.com forme et accompagne les entreprises sur l'IA, à partir de leurs propres dossiers.\n\n` +
+      `Je suis ${collaborateur(a)}, ${SOUS_MON_STATUT}. Axion-IA.com forme et accompagne les entreprises sur l'IA, à partir de leurs propres dossiers.\n\n` +
       "Si le sujet vous parle, écrivez-moi : je vous mets en relation.",
   },
   {

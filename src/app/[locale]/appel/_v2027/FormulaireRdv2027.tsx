@@ -13,10 +13,14 @@
  */
 import type { CSSProperties, ReactNode } from "react";
 
-import { CHAMPS } from "@/server/calendly/formulaire-reservation";
+import { CHAMPS, SITE_WEB_MAX } from "@/server/calendly/formulaire-reservation";
 import type { Erreurs, Valeurs } from "@/server/calendly/formulaire-reservation";
 import { UN_MOT_MAX } from "@/server/calendly/formulaire-reservation";
-import type { QuestionEventType } from "@/server/calendly/questions";
+import {
+  estQuestionSiteWeb,
+  remplaceeParLeChampEntreprise,
+  type QuestionEventType,
+} from "@/server/calendly/questions";
 import { MAX_INVITES, type FormatDemande } from "@/server/calendly/reservation";
 
 import { Ico } from "./composants";
@@ -160,10 +164,15 @@ export function FormulaireRdv2027({
   };
   const nbErreurs = Object.keys(erreurs).length;
   const formatsOffres = formats.length > 0 ? formats : (["visio", "telephone"] as const);
-  // Seules les questions OBLIGATOIRES de l'événement sont posées : une question facultative vide ne part pas
-  // (le serveur l'ignore), et la maquette n'en montre aucune. Une question obligatoire est toujours rendue.
+  // Parcours public : les questions OBLIGATOIRES de l'événement sont posées, plus le site web facultatif. Le nom
+  // de l'entreprise n'est jamais redemandé : le champ fixe le remplace, et le serveur le transmet à Calendly.
   // Rendez-vous privé : toutes sont posées, comme avant (la ville du Tour peut être facultative et préremplie).
-  const questionsPosees = prive ? questions : questions.filter((q) => q.requise);
+  const questionsPosees = prive
+    ? questions
+    : questions.filter((q) => q.requise && !remplaceeParLeChampEntreprise(q));
+  const siteWeb = prive
+    ? undefined
+    : questions.find((q) => !q.requise && q.type === "string" && estQuestionSiteWeb(q.libelle));
 
   // Un message sur ces adresses, ou une saisie conservée, ne reste jamais replié.
   const invitesOuverts = v(CHAMPS.invites).trim() !== "" || e(CHAMPS.invites) !== undefined;
@@ -441,6 +450,31 @@ export function FormulaireRdv2027({
           </Champ>
         )}
       </div>
+      {siteWeb ? (
+        <Champ
+          nom={siteWeb.champ}
+          label={siteWeb.libelle.replace(/\s*\(facultatif\)/i, "")}
+          picto="i-note"
+          requis={false}
+          facultatif
+          erreur={e(siteWeb.champ)}
+        >
+          <input
+            id={siteWeb.champ}
+            name={siteWeb.champ}
+            type="text"
+            inputMode="url"
+            defaultValue={v(siteWeb.champ)}
+            autoComplete="url"
+            autoCapitalize="none"
+            spellCheck={false}
+            maxLength={SITE_WEB_MAX}
+            placeholder=" "
+            aria-invalid={e(siteWeb.champ) ? true : undefined}
+            aria-describedby={decrit(siteWeb.champ)}
+          />
+        </Champ>
+      ) : null}
       <div className="lg2">
         {prive ? null : champEmail}
         {champTelephone}

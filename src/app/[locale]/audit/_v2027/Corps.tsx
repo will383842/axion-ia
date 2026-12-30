@@ -127,7 +127,7 @@ export async function CorpsAuditHub2027() {
                   La Journée IA
                 </Link>
               </h3>
-              <p className="d">Audit et formation, chez vous.</p>
+              <p className="d">Audit et formation, sur place.</p>
               <span className="go2" aria-hidden="true">
                 <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
                   <path
