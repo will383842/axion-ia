@@ -35,7 +35,12 @@ const ALERTES_DU_CONSTAT: ReadonlyArray<readonly [prefixe: string, etape: string
   ["challenge-produits-illisibles-", "constat des primes : produits illisibles"],
   ["challenge-prime-non-recomptee-", "constat des primes : prime non recomptée"],
   ["challenge-publication-programmee-", "publication programmée"],
-  ["challenge-annonce-", "annonce par e-mail"],
+  // Jamais « plafond » : la suite de l'envoi part au passage suivant, rien n'est en erreur.
+  ["challenge-annonce-terminee-", "annonce par e-mail"],
+  ["challenge-annonce-expiree-", "annonce par e-mail"],
+  ["challenge-annonce-niveaux-", "annonce par e-mail"],
+  ["challenge-annonce-texte-refuse-", "annonce par e-mail"],
+  ["challenge-annonce-illisibles-", "annonce par e-mail"],
 ];
 export const JOURS_ETAPES_EN_ERREUR = 7;
 

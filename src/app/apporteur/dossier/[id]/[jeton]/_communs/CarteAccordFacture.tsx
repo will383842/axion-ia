@@ -77,7 +77,9 @@ export function CartesAccordFacture({
                     ? T.attentePieces
                     : d.attente === "ferme"
                       ? T.ferme
-                      : T.preparation}
+                      : d.montantHtCents === null
+                        ? T.preparationSiValidee
+                        : T.preparation}
               </p>
             </>
           ) : null}

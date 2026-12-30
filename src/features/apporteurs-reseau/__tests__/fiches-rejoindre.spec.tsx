@@ -1,6 +1,6 @@
 // Les fiches « Rejoindre le réseau » (UN PDF de 3 pages) — textes et rendu (2026-12-08).
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { JOURNEE_IA_TIER } from "@/content/pricing";
 import { GARANTIE_PHRASE } from "@/content/journee-ia-commun";
@@ -29,6 +29,22 @@ describe("textes des fiches", () => {
     expect(PHRASE_PDF_SANS_LIEN).toBe(
       "Cliquez sur le bouton de notre e-mail, ou répondez-y simplement.",
     );
+  });
+
+  it("contrat 2.13 allumé : le 10 du mois suivant ; éteint : le délai d'avant", () => {
+    expect(T).toContain("jours après");
+    expect(T).not.toContain("le 10 du mois suivant");
+    vi.stubEnv("APPORTEURS_CONTRAT_2_11", "true");
+    vi.stubEnv("APPORTEURS_CONTRAT_2_13", "true");
+    vi.stubEnv("APPORTEUR_VERSEMENT_MENSUEL_ENABLED", "true");
+    try {
+      const allume = texteIntegral();
+      expect(allume.match(/le 10 du mois suivant/g)).toHaveLength(2);
+      expect(allume).not.toContain("30 jours après");
+      expect(allume).not.toContain("jours ouvrés. Ce délai");
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it("titres exacts des deux fiches", () => {
@@ -70,7 +86,7 @@ describe("textes des fiches", () => {
     expect(T).toContain(`réservée ${RESERVATION_PROVISOIRE_JOURS} jours`);
     expect(T).toContain(`pendant ${PROTECTION_MOIS} mois`);
     expect(T).toContain(
-      `${PARRAINAGE_BPS / 100} % de ses commissions des ${PARRAINAGE_MOIS} premiers mois`,
+      `${PARRAINAGE_BPS / 100} % des commissions nées des commandes signées dans les ${PARRAINAGE_MOIS} mois`,
     );
     expect(T).toContain(euros(SEUIL_VIGILANCE_CENTS));
   });

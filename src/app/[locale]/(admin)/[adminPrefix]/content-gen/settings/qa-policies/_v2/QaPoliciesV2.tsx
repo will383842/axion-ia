@@ -5,6 +5,7 @@
 import { FormulaireAction } from "@/components/admin/content-gen/FormulaireAction";
 import { AdminPageShell, AdminPageHeader, AdminCard } from "@/components/admin/ui";
 import { updateQaPolicies } from "@/server/actions/content-gen/policies";
+import { nombreSaisi } from "@/server/content-gen/shared/champ-numerique-reglage";
 
 interface QaPoliciesConfig {
   autoCreatePages: boolean;
@@ -21,8 +22,8 @@ export function QaPoliciesV2({ cfg }: Props): React.ReactElement {
     "use server";
     return updateQaPolicies({
       autoCreatePages: formData.get("autoCreatePages") === "on",
-      minWordsPerAnswer: Number(formData.get("minWordsPerAnswer") ?? 0),
-      promoteTier1MinCtr: Number(formData.get("promoteTier1MinCtr") ?? 0),
+      minWordsPerAnswer: nombreSaisi(formData.get("minWordsPerAnswer"), cfg.minWordsPerAnswer),
+      promoteTier1MinCtr: nombreSaisi(formData.get("promoteTier1MinCtr"), cfg.promoteTier1MinCtr),
     });
   }
 

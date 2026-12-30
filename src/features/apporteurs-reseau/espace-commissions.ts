@@ -15,6 +15,8 @@ import { prisma } from "@/lib/prisma";
 
 import { lireAvenantsEnregistres } from "./avenant/depot";
 import { espaceV10Pour } from "./design-v10/interrupteur-espace-v10";
+import { challengesAvecAccordADonner } from "./accord-facture-prime";
+import { accordFacturePrimeActif } from "./interrupteur-accord-facture-prime";
 import { regleEcheance } from "./echeance-contrat-regles";
 import { versementMensuelActif } from "./interrupteur-versement-mensuel";
 import { detailExamenPresentations, type EtatExamenDetail } from "./examen-commission";
@@ -26,7 +28,7 @@ import { departDeLaPiece, echeancesPrimes, type LigneAEcheance } from "./echeanc
 import { paiementIntegralLe, paiementsIntegrauxParFacture } from "./paiement-integral";
 import { PREFIXES_GEL_RECOMPTE } from "./challenge-regles";
 import { PREFIXE_MOTIF_ENCAISSEMENT_REJETE } from "./encaissement-rejete";
-import { estPrimeChallenge, facturesClientDesLignes } from "./prime-challenge";
+import { challengeIdDuPalier, estPrimeChallenge, facturesClientDesLignes } from "./prime-challenge";
 import {
   dateEmissionDeLaPiece,
   echeancesFigees,
@@ -379,6 +381,16 @@ export async function lireEspaceCommissions(
     ? await lireFacturesRefusees(apporteurId)
     : new Map<string, string>();
 
+  const accordsADonner = attendSaFacture
+    ? await challengesAvecAccordADonner(apporteurId, maintenant)
+    : new Set<string>();
+  const accordsPossibles = new Set(
+    mesCommissions.flatMap((c) => {
+      const challengeId = accordsADonner.size > 0 ? challengeIdDuPalier(c.palier) : null;
+      return challengeId && accordsADonner.has(challengeId) ? [c.id] : [];
+    }),
+  );
+
   // Changement de compte en attente : les virements sont gelés. Lecture en panne : aucun virement annoncé.
   let gel: EspaceCommissionsVue["virementsGeles"];
   let gelIllisible = false;
@@ -395,6 +407,8 @@ export async function lireEspaceCommissions(
     ...(versementMensuel ? { versementMensuel } : {}),
     facturesAControler,
     facturesRefusees,
+    accordsPossibles,
+    primesEnPreparation: accordFacturePrimeActif(),
     apporteurId,
     ...(lignes ? { lignes } : {}),
     presentationsSuspendues,

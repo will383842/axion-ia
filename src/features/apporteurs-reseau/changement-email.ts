@@ -36,6 +36,7 @@ import { prisma } from "@/lib/prisma";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { hashEmailForLookup, normalizeEmail } from "@/lib/security/email-hash";
 import { hashIp } from "@/lib/security/ip-hash";
+import { dateDeMiseAEcart } from "@/server/email/verdict-envoi";
 import { journaliser, type ContexteJournal } from "@/server/journal/journaliser";
 import { enqueueEmail } from "@/server/queue/queues";
 
@@ -441,6 +442,12 @@ async function demanderInterne(
     return refus("Cette demande n'est pas possible pour ce dossier.", "impossible");
   }
 
+  // Les messages à l'adresse actuelle sont tous retenus : l'alerte « Ce n'est pas moi » n'arriverait jamais.
+  // Panne de lecture : l'erreur remonte, la demande est refusée.
+  if ((await dateDeMiseAEcart(ancienne, "apporteur-email-alerte-ancienne")) !== null) {
+    return refus("Cette demande n'est pas possible pour ce dossier.", "impossible");
+  }
+
   // Une demande de changement de compte bancaire ouverte : l'adresse ne bouge pas pendant sa vie.
   const ibanOuverte = await prisma.apporteurChangementIban.findFirst({
     where: { apporteurId: e.apporteurId, statut: { in: ["a_confirmer", "confirmee"] } },
@@ -669,6 +676,8 @@ async function confirmerInterne(e: {
   const nouvelle = decryptPii(d.nouvelEmail, { aad: aadNouvel(d.id), cleExigee: true });
   const ancienne = decryptPii(d.ancienEmail, { aad: aadAncien(d.id), cleExigee: true });
   if (!nouvelle || !ancienne) return NEUTRE;
+  // Même contrôle qu'à la demande : la mise à l'écart a pu être posée entre les deux.
+  if ((await dateDeMiseAEcart(ancienne, "apporteur-email-change")) !== null) return NEUTRE;
 
   // Une fiche refusée, résiliée ou retirée entre-temps n'accepte plus de changement d'adresse.
   const fiche = await prisma.apporteurReseau.findUnique({

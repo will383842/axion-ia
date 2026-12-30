@@ -43,13 +43,29 @@ describe("le réglage APPORTEURS_CONTRAT_2_13", () => {
   it("éteint par défaut ; exige la valeur exacte et le contrat 2.11", () => {
     expect(contrat2_13Actif({})).toBe(false);
     expect(contrat2_13Actif({ APPORTEURS_CONTRAT_2_13: "true" })).toBe(false);
-    expect(
-      contrat2_13Actif({ APPORTEURS_CONTRAT_2_13: "1", APPORTEURS_CONTRAT_2_11: "true" }),
-    ).toBe(false);
-    expect(
-      contrat2_13Actif({ APPORTEURS_CONTRAT_2_13: "true", APPORTEURS_CONTRAT_2_11: "true" }),
-    ).toBe(true);
+    const complet = {
+      APPORTEURS_CONTRAT_2_13: "true",
+      APPORTEURS_CONTRAT_2_11: "true",
+      APPORTEUR_VERSEMENT_MENSUEL_ENABLED: "true",
+    };
+    expect(contrat2_13Actif(complet)).toBe(true);
+    expect(contrat2_13Actif({ ...complet, APPORTEURS_CONTRAT_2_13: "1" })).toBe(false);
+    expect(contrat2_13Actif({ ...complet, APPORTEURS_CONTRAT_2_11: "false" })).toBe(false);
   });
+
+  // La 2.13 promet le versement du 10 du mois : sans lui, l'espace dirait 30 jours à qui signe « le 10 ».
+  it.each([undefined, "", "false", "1", "TRUE"])(
+    "impossible sans le versement mensuel (%s)",
+    (valeur) => {
+      expect(
+        contrat2_13Actif({
+          APPORTEURS_CONTRAT_2_13: "true",
+          APPORTEURS_CONTRAT_2_11: "true",
+          APPORTEUR_VERSEMENT_MENSUEL_ENABLED: valeur,
+        }),
+      ).toBe(false);
+    },
+  );
 
   it("éteint : aucune cible ni signature en 2.13", () => {
     expect(avenantPourVersion("2.9", true)).toBe(AVENANT_N2);

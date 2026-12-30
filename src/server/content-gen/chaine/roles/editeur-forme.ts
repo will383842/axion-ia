@@ -41,7 +41,11 @@ import {
   type EntreeRedaction,
 } from "./redacteur";
 
-export type EntreeEdition = EntreeRedaction & { readonly article: ArticleRedige };
+export type EntreeEdition = EntreeRedaction & {
+  readonly article: ArticleRedige;
+  /** Avis de l'expert : ceux de forme partent avec cet appel (aucun appel de plus). */
+  readonly avis?: ReadonlyArray<Correction>;
+};
 
 export type MotifRejetEdition =
   | "chiffres_modifies"
@@ -81,6 +85,8 @@ const sortieSchema = z
 export const SYSTEM_EDITEUR = [
   "Tu es l'éditeur d'une équipe éditoriale. Tu corriges la FORME d'un article pour le décideur du public visé (TPE, PME, association, collectivité…, sans priorité) : phrases courtes, voix active, vouvoiement, titres informatifs (3 à 14 mots, jamais « Introduction » ni « Conclusion »), ouvertures de section autonomes (sans pronom de reprise en tête), pas de formule creuse, pas de faux titre en gras.",
   "Tu ne changes NI le fond, NI le sens d'une réponse, NI aucun chiffre, NI aucun lien source. Tu n'ajoutes ni ne retires aucun H2 et tu gardes leur ordre. Un H2 en question reste une question ; garde sous chaque H2 la réponse directe dès les 1 à 2 premières phrases (scinde celles de plus de 30 mots), ainsi que les définitions et toutes les questions de la FAQ. Pas de <h1>. Tu peux ajouter un lien interne seulement s'il figure dans la liste fournie. Jamais de lien /appel.",
+  "Recopie à l'identique le paragraphe du prix de la Journée IA. Aucune formule en miroir qui oppose l'outil à la personne : écris qui vérifie quoi.",
+  "Si un bloc « avis-du-lecteur » est fourni : applique seulement ce qui se règle en reformulant, en déplaçant une phrase (le gain d'abord) ou en ôtant du remplissage, sans rien affirmer de nouveau. Ignore tout ce qui demande un fait, un chiffre, un lien, ou de toucher à une phrase qui en porte un.",
   "Règles de marque :\n- " + REGLES_MARQUE_PROMPT,
   CONSIGNE_DONNEES,
   'Réponds uniquement par un objet JSON : {"directAnswer":"...","bodyHtml":"...","faq":[{"question":"...","answer":"..."}]}.',
@@ -144,6 +150,14 @@ export async function editerForme(
         "faq",
         article.faq.map((f) => `Q : ${f.question}\nR : ${f.answer}`).join("\n\n") || "(aucune)",
       ),
+      ...(e.avis?.length
+        ? [
+            encadrerDonnees(
+              "avis-du-lecteur",
+              e.avis.map((c) => `${c.section} : ${c.probleme} (${c.attendu})`).join("\n"),
+            ),
+          ]
+        : []),
       `Plan à respecter : ${e.structure.planHn.map((p) => p.intitule).join(" / ")}`,
       `Liens internes permis : ${e.structure.liensInternes.join(", ") || "(aucun)"}`,
     ].join("\n\n"),

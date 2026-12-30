@@ -17,6 +17,7 @@ import { lireContexteCarte } from "@/features/apporteurs-reseau/carte-visite-don
 import { nomErreurNeutre } from "@/features/apporteurs-reseau/nom-erreur-neutre";
 import { apparenceCarte } from "@/features/apporteurs-reseau/carte-visite-palettes";
 import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
+import { departDepuisDossier } from "@/features/apporteurs-reseau/depart-six-mois";
 import { contratAuDixDe } from "@/features/apporteurs-reseau/espace-commissions";
 import { versementMensuelActif } from "@/features/apporteurs-reseau/interrupteur-versement-mensuel";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
@@ -103,7 +104,9 @@ export async function GET(
     // S11 : l'aide-mémoire est POUR L'APPORTEUR SEUL : « bureau » uniquement (jamais de sortie imprimeur, quoi que
     // demande `?sortie=`), ni code de carte, ni identité, ni QR : rien de la personne n'y entre.
     if (fiche.cle === "aide-memoire") {
-      const octets = await rendreAideMemoirePdf(textesAideMemoire());
+      const octets = await rendreAideMemoirePdf(
+        textesAideMemoire(new Date(), departDepuisDossier(dossier)),
+      );
       return reponseFichePdf(octets, fiche.cle, q.get("dl") === "1", "bureau");
     }
     // L'AFFICHE Journée IA (recto + verso) : remplie au nom de CET apporteur ; ni code de carte, ni accord à choisir.

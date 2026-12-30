@@ -1,5 +1,5 @@
 /**
- * Admin — Salle de presse · upload d'un asset du kit média.
+ * Admin — Espace presse · upload d'un asset du kit média.
  *
  * Formulaire multipart (fichier de marque). Poste la FormData brute au server
  * action `uploadPressMediaAsset` (champs : file, kind, title, description,
@@ -24,7 +24,7 @@ import { gardePage } from "@/server/auth/garde-page";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Salle de presse — Uploader un média | Axion-IA Admin",
+  title: "Espace presse — Uploader un média | Axion-IA Admin",
   robots: { index: false, follow: false },
 };
 
@@ -70,7 +70,7 @@ export default async function PressMediaUploadPage({ params, searchParams }: Pag
     <AdminPageShell width="narrow">
       <AdminPageHeader
         title="Uploader un média"
-        description="Ajoutez un fichier de marque (logo, wordmark, charte couleur/graphique, brand book, boilerplate, photo). Stocké hors web-root, servi via la salle de presse."
+        description="Ajoutez un fichier de marque (logo, wordmark, charte couleur/graphique, brand book, boilerplate, photo). Stocké hors web-root, servi via l’espace presse."
       />
 
       {sp.error ? (

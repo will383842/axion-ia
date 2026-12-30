@@ -10,7 +10,7 @@ import { notFound, redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { prefixeAdminAttendu } from "@/lib/prefixe-admin";
-import { peutEcrire } from "@/server/auth/habilitations";
+import { peutLancerCampagne } from "@/features/console-contenus/campagnes/droit-lancer";
 import { approveReview, requestEdits } from "@/server/actions/content-gen/review";
 import { rafraichirCompteurs } from "../contrat-serveur";
 import { lienFiche, lireCleFiche } from "../liens";
@@ -31,7 +31,7 @@ async function contexte(formData: FormData): Promise<Contexte> {
   if (!lue || lue.genre !== "j") notFound();
   const retour = lienFiche(adminPrefix, cle);
   const session = (await auth()) as { user?: { role?: string | null } | null } | null;
-  if (!session?.user || !peutEcrire(session.user.role ?? null)) {
+  if (!session?.user || !peutLancerCampagne(session.user.role)) {
     redirect(`${retour}?erreur=${encodeURIComponent("Votre rôle ne permet pas d'écrire.")}`);
   }
   return { adminPrefix, cle, jobId: lue.id, retour };

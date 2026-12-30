@@ -21,6 +21,14 @@ describe.each(["facture_a_envoyer", "facture_a_controler"] as const)("%s", (etat
   });
 });
 
+it("accord possible : la ligne propose les deux voies, sans délai", () => {
+  const t = texteEtat("facture_a_envoyer", { ...faits, accordPossible: true });
+  expect(t).toContain(
+    "Donnez votre accord plus haut sur cette page, ou envoyez-nous votre facture",
+  );
+  expect(t).not.toContain("jours");
+});
+
 describe("2.13 : facture à envoyer, facture déjà reçue", () => {
   it("à envoyer : le 10 du mois qui suit la réception", () => {
     expect(texteEtat("facture_a_envoyer", { ...faits, auDix: true })).toContain(
