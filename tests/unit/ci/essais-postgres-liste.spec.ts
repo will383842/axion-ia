@@ -2,6 +2,7 @@
  * `essais-postgres.yml` joue chaque nuit les essais sur vrai Postgres que `ci.yml` ne joue pas.
  * La liste est calculée : un essai neuf est pris sans rien éditer, et un essai ignoré n'est pas vert.
  */
+import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
@@ -13,6 +14,7 @@ import {
   environnementDe,
   fichiersHorsCi,
   filtresDeLaCi,
+  refusDeBase,
   resumer,
   tousLesEssais,
   verdict,
@@ -88,10 +90,44 @@ describe("environnement et verdict", () => {
     expect(file.INSPECTION_TEST_REDIS_URL).toBe("redis://localhost:6379/1");
   });
 
+  it("le réseau extérieur est coupé, la machine locale reste joignable", () => {
+    const { NODE_OPTIONS } = environnementDe("tests/integration/equipe/a.spec.ts", env);
+    const code = `
+      const { createServer } = await import("node:http");
+      const s = createServer((_, r) => r.end("ok")).listen(0, "127.0.0.1", async () => {
+        const local = await (await fetch("http://127.0.0.1:" + s.address().port)).text();
+        const dehors = await fetch("https://exemple.invalid/x").catch((e) => e.message);
+        console.log(local + " | " + dehors);
+        s.close();
+      });`;
+    const r = spawnSync(process.execPath, ["--input-type=module", "-e", code], {
+      env: { ...process.env, NODE_OPTIONS },
+      encoding: "utf8",
+    });
+    expect(r.stdout.trim()).toBe(
+      "ok | Réseau extérieur coupé pendant les essais : exemple.invalid",
+    );
+  });
+
   it("le jeu d'essai des challenges a sa base « bac »", () => {
     const bac = environnementDe(Object.keys(BASES_PROPRES)[0]!, env);
     expect(new URL(bac.DATABASE_URL!).pathname).toBe("/axion_ia_bac");
     expect(bac.DIRECT_URL).toBe(bac.DATABASE_URL);
+  });
+
+  it("aucun essai ne part ailleurs que sur une base jetable locale, avec son modèle", () => {
+    const f = "tests/integration/equipe/a.spec.ts";
+    const bon = { ...env, ESSAIS_BASE_MODELE: "axion_ia_ci_modele" };
+    const avec = (url: string) => refusDeBase(f, { ...bon, DATABASE_URL: url });
+    expect(refusDeBase(f, bon)).toBeNull();
+    expect(refusDeBase(Object.keys(BASES_PROPRES)[0]!, bon)).toBeNull();
+    expect(refusDeBase(f, env)).toContain("ESSAIS_BASE_MODELE");
+    expect(refusDeBase(f, { ...bon, DATABASE_URL: undefined })).toContain("DATABASE_URL");
+    expect(avec("postgresql://u:p@base.example:5432/axion_ia_ci")).toContain("jetables");
+    expect(avec("postgresql://u:p@localhost:5432/axionia")).toContain("jetables");
+    expect(avec("postgresql://u:p@localhost:5432/axion_ia_ci?host=base.example")).toContain(
+      "jetables",
+    );
   });
 
   it("aucun essai joué = ignoré, jamais vert ; un échec ou un plantage = rouge", () => {

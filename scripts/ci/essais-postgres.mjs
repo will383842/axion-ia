@@ -73,6 +73,8 @@ export const BASES_PROPRES = {
   "tests/integration/apporteurs/challenges-bac-a-sable-postgres.spec.ts": "axion_ia_bac",
 };
 
+const SANS_RESEAU = new URL("./sans-reseau.mjs", import.meta.url).href;
+
 /** Seules bases que le script efface et recrée. */
 const BASES_JETABLES = ["axion_ia_ci", ...Object.values(BASES_PROPRES)];
 
@@ -91,6 +93,8 @@ export function environnementDe(fichier, env) {
   const sortie = { ...env, DATABASE_URL: base, DIRECT_URL: base };
   sortie.REDIS_URL = avecRedis ? redis : "redis://stub.invalid:6379";
   for (const nom of VARIABLES_DE_BASE) sortie[nom] = base;
+  // Aucun service extérieur réel : ni envoi, ni résultat qui dépend d'un registre public.
+  sortie.NODE_OPTIONS = `${env.NODE_OPTIONS ?? ""} --import=${SANS_RESEAU}`.trim();
   // Base Redis distincte et vide : l'essai refuse de démarrer sinon, et la vide en partant.
   if (avecRedis) sortie.INSPECTION_TEST_REDIS_URL = `${redis.replace(/\/\d*$/, "")}/1`;
   return sortie;
@@ -105,14 +109,27 @@ export function verdict(code, rapport) {
   return passes > 0 ? "vert" : "ignoré";
 }
 
+/**
+ * Motif de refus, ou `null`. Les essais écrivent en base, et ce script leur fournit les variables qui
+ * les autorisent : sans base jetable locale ET modèle, aucun essai ne doit partir.
+ */
+export function refusDeBase(fichier, env) {
+  if (!env.ESSAIS_BASE_MODELE) return "ESSAIS_BASE_MODELE absente";
+  if (!env.DATABASE_URL) return "DATABASE_URL absente";
+  const url = new URL(baseDe(fichier, env.DATABASE_URL));
+  const locale = ["localhost", "127.0.0.1"].includes(url.hostname) && !url.searchParams.has("host");
+  if (!locale || !BASES_JETABLES.includes(url.pathname.slice(1))) {
+    return "réservé aux bases jetables locales";
+  }
+  return null;
+}
+
 function remettreLaBase(fichier, env) {
+  const refus = refusDeBase(fichier, env);
+  if (refus) throw new Error(`Essais refusés : ${refus}.`);
   const modele = env.ESSAIS_BASE_MODELE;
-  if (!modele) return;
   const url = new URL(baseDe(fichier, env.DATABASE_URL));
   const base = url.pathname.slice(1);
-  if (!["localhost", "127.0.0.1"].includes(url.hostname) || !BASES_JETABLES.includes(base)) {
-    throw new Error("Remise à neuf refusée : réservée aux bases jetables locales.");
-  }
   const r = spawnSync(
     "psql",
     [

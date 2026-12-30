@@ -12,6 +12,7 @@ on:
     paths:
       - ".github/workflows/essais-postgres.yml"
       - "scripts/ci/essais-postgres.mjs"
+      - "scripts/ci/sans-reseau.mjs"
 
 permissions:
   contents: read
