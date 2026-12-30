@@ -4,7 +4,9 @@
  * Devis v6 (charte 2027) — mise en page et libellés nouveaux, SANS rien changer de ce qui
  * engage : les montants et les phrases juridiques sont ceux de la v5 archivée.
  *
- * Ce fichier compare la v6 courante à la v5 archivée (`archives/devis.v5.tsx`) sur trois
+ * Depuis la v8 (REFONTE-436), la « v6 » est lue dans l'archive v7 (même texte, formule de tête près) ;
+ * le gabarit courant est tenu au même texte que la v7 par `v2027/__tests__/devis-facture-2027.spec.tsx`.
+ * Ce fichier compare la v6 à la v5 archivée (`archives/devis.v5.tsx`) sur trois
  * devis : classique, classique avec conditions particulières, à formules.
  */
 
@@ -20,7 +22,8 @@ vi.mock("@/lib/r2-storage", () => ({
 
 import { collectPdfTextNormalized } from "../../collect-pdf-text";
 import { registerPdfTestFontsFallback } from "../../register-pdf-test-fonts";
-import { DevisPdf, type DevisData } from "../devis";
+import type { DevisData } from "../devis";
+import { DevisPdf } from "../archives/devis.v7";
 import { DevisPdf as DevisPdfV5 } from "../archives/devis.v5";
 import { offreFictive } from "@/server/qualiopi/devis/offre-fixtures.spec-util";
 import { vueFormules } from "@/server/qualiopi/devis/vue-formules";
