@@ -19,6 +19,7 @@ vi.mock(
 vi.mock("@/features/console-contenus/contrat-serveur", () => ({
   Cadre: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   lireCalendrier: vi.fn().mockResolvedValue([]),
+  lireSansDate: vi.fn().mockResolvedValue([]),
 }));
 vi.mock("@/features/console-contenus/calendrier/lire-campagnes-mois", () => ({
   lireCampagnesDuMois,

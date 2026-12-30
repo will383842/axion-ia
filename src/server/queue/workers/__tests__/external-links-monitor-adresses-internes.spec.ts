@@ -11,10 +11,13 @@ const h = vi.hoisted(() => ({
 }));
 
 vi.mock("node:dns/promises", () => {
-  const lookup = async (hote: string) => ({
-    address: hote === "interne.example" ? "10.0.0.5" : "93.184.216.34",
-    family: 4,
-  });
+  const lookup = async (hote: string, o?: { all?: boolean }) => {
+    const adresse = {
+      address: hote === "interne.example" ? "10.0.0.5" : "93.184.216.34",
+      family: 4,
+    };
+    return o?.all ? [adresse] : adresse;
+  };
   return { lookup, default: { lookup } };
 });
 vi.mock("node:fs", async (importOriginal) => {
