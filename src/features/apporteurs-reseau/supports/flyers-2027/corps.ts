@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { mesureurTtf, type Mesureur } from "../reseaux/rendu/mesure";
-import { CHAMPS, type ModeleFlyer } from "./modele";
+import { CHAMPS, type ChampTexte, type Gabarit, type ModeleFlyer } from "./modele";
 
 const MM_EN_PT = 72 / 25.4;
 const POLICES = { 700: "Manrope-Bold.ttf", 800: "Manrope-ExtraBold.ttf" } as const;
@@ -32,7 +32,7 @@ export const signesPoses = (
   }));
 
 /** Le corps (pt) d'une ligne : celui de la maquette, réduit seulement si le texte dépassait sa largeur. */
-function ajuster(texte: string, champ: (typeof CHAMPS)["nom" | "telephone"]): number {
+function ajuster(texte: string, champ: ChampTexte): number {
   const largeur = mesurer(texte, champ.corpsPt, champ.lettrageEm, champ.graisse);
   const permise = champ.largeur * MM_EN_PT;
   return largeur <= permise
@@ -45,9 +45,9 @@ export interface CorpsFlyer {
   readonly telephone: number;
 }
 
-export function corpsDe(m: ModeleFlyer): CorpsFlyer {
+export function corpsDe(m: ModeleFlyer, champs: Gabarit["champs"] = CHAMPS): CorpsFlyer {
   return {
-    nom: ajuster(m.nom, CHAMPS.nom),
-    telephone: ajuster(m.telephone, CHAMPS.telephone),
+    nom: ajuster(m.nom, champs.nom),
+    telephone: ajuster(m.telephone, champs.telephone),
   };
 }

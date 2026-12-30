@@ -13,6 +13,7 @@ import {
 import { estConsole, lienOnglet, type ContexteEspace } from "../_vues/contexte";
 import { CadreV10 } from "./CadreV10";
 import { Bloc } from "./blocs/Bloc";
+import { Chevron } from "./blocs/Chevron";
 import { BoutonPrincipal } from "./blocs/BoutonPrincipal";
 import { Montant } from "./blocs/Montant";
 import { Case, Mosaique } from "./blocs/Mosaique";
@@ -135,13 +136,21 @@ export function VueActiviteV10({
       prenom={dossier.prenom}
       titre={T.titre}
       contexte={contexte}
+      titreDansLaVue={!vue.vide}
+      bandeau={{}}
       sousOngletsParLaVue
     >
-      <SousOngletsCommissions contexte={contexte} actif="activite" />
-
       {vue.vide ? null : (
         <div className="mt-4">
-          <Bloc fond="vert" decor={<Cercles discret={cerclesDiscrets} />} className="min-h-[9rem]">
+          <Bloc
+            fond="vert"
+            decor={<Cercles discret={cerclesDiscrets} />}
+            className="sb-tete min-h-[9rem]"
+          >
+            <h1 className="sb-titre-page font-extrabold">
+              {T.titre.slice(0, T.titre.lastIndexOf(" ") + 1)}
+              <em data-accent="">{T.titre.slice(T.titre.lastIndexOf(" ") + 1)}</em>
+            </h1>
             <p className="font-bold">{periode === "tout" ? T.dejaVerse : T.verseSur(n)}</p>
             <p data-verse="" className="[--sb-montant-couleur:var(--color-pep-safran)]">
               <Montant
@@ -158,6 +167,8 @@ export function VueActiviteV10({
           </Bloc>
         </div>
       )}
+
+      <SousOngletsCommissions contexte={contexte} actif="activite" />
 
       {vue.tronque ? (
         <div className="mt-3" data-tronque="">
@@ -294,9 +305,7 @@ export function VueActiviteV10({
           <details data-aide="" className="group">
             <summary className={RESUME}>
               {T.aide}
-              <span aria-hidden="true" className="text-terracotta group-open:rotate-45">
-                +
-              </span>
+              <Chevron className="text-terracotta-deep" />
             </summary>
             <Bloc fond="blanc" className="mt-2">
               <dl className="grid gap-2">

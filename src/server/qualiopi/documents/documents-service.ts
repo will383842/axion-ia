@@ -14,8 +14,8 @@
  * skip toutes les opérations DB et retourne un objet minimal.
  */
 
-import * as Sentry from "@sentry/nextjs";
 import React from "react";
+import { capturerException } from "@/lib/observability/sentry-capture";
 import { prisma } from "@/lib/prisma";
 import type { DocumentType, Prisma } from "../../../../prisma/generated/client";
 import { renderPdfToBuffer, storeAndSignPdf } from "@/server/qualiopi/documents/render";
@@ -855,7 +855,7 @@ export async function generateDocument(
     try {
       await revoquerLiensPieceRemplacee(piecePrecedente.id, input.type, created.numero);
     } catch (err) {
-      Sentry.captureException(err, {
+      capturerException(err, {
         tags: { action: "generateDocument:revocation_liens_remplacee" },
         extra: { numero: piecePrecedente.numero },
       });
