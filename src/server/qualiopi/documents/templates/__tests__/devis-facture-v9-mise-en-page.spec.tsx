@@ -255,6 +255,15 @@ describe("bandeau et colonnes", () => {
   );
 });
 
+describe("devis à formules", () => {
+  it("deux pages : les formules commencent sur la première, sous leur titre", async () => {
+    const formules = CAS_DEVIS_481.find(([n]) => n === "formules")![1];
+    const { items, pages } = await morceaux(<DevisPdf data={formules} />);
+    expect(pages).toBe(2);
+    expect(items.find((i) => i.str.startsWith("Ce qui est compris"))?.page).toBe(1);
+  }, 60_000);
+});
+
 describe("référence de virement", () => {
   it("le guillemet ouvrant n'est jamais seul en fin de ligne", async () => {
     for (const fin of ["", "-ABCD", "-ABCDEFGH", "-ABCDEFGHIJKL"]) {

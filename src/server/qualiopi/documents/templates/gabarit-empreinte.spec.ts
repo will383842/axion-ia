@@ -121,7 +121,7 @@ const EMPREINTES: Readonly<
     // Empreinte relevée sans changer la version (REFONTE-467) : le total de ligne passe par
     // `htLigneCents`, comme les totaux. La v8 n'est pas encore en service (branche non
     // fusionnée) : aucune pièce signée ou émise ne la porte.
-    sha: "4f7a020f1fecc22e3a9bd104a4f5456483ac26d98f3cec1ad8985df30e1c8751",
+    sha: "d27d37084381146eca35ca948f4bd2d6d81e365d4e464c3abf364a213eeb2cd2",
     version: 9,
   },
   convention: {

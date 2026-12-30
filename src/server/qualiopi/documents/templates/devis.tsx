@@ -161,7 +161,7 @@ const styles = StyleSheet.create({
     borderWidth: 0.85,
     borderColor: C.filet,
     borderRadius: M.rayonBloc,
-    paddingVertical: mm(3),
+    paddingVertical: mm(2.4),
     paddingHorizontal: mm(4),
   },
   formuleTitre: { fontSize: 12, fontWeight: 800, color: C.texte, marginBottom: 3 },
@@ -345,7 +345,7 @@ function FormulesBloc({ v }: { v: VueFormules }): React.ReactElement {
   return (
     <View>
       <TitreSection debut={v.formules.length > 1 ? "Nos formules au choix" : "Formule proposée"} />
-      <View style={[styles.rangee, { marginBottom: mm(3) }]}>
+      <View style={[styles.rangee, { marginBottom: mm(2) }]}>
         {v.formules.map((f, i) => (
           <React.Fragment key={f.formule}>
             {i > 0 ? <View style={styles.separateur} /> : null}
