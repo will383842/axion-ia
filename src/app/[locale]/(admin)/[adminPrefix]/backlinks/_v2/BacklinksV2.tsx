@@ -103,7 +103,7 @@ function Filtres({ base, parametres }: { base: string; parametres: Parametres })
               name="q"
               defaultValue={parametres.q}
               maxLength={100}
-              className="admin-input w-full"
+              className="admin-input"
             />
           </div>
           <AdminButton type="submit">Chercher</AdminButton>
