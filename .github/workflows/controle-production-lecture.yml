@@ -22,7 +22,8 @@ name: Contrôle de la production (lecture seule, manuel)
 #
 # Secrets : HETZNER_SSH_KEY, HETZNER_HOST, COOLIFY_APP_UUID,
 # COOLIFY_WORKER_APP_UUID, R2_ENDPOINT, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, et CLOUDFLARE_R2_LECTURE_TOKEN
-# (lecture seule des réglages R2 : l'API S3 ne rend pas le verrou. Absent, le verrou est « illisible »).
+# (facultatif, lecture seule des réglages R2 : l'API S3 ne rend pas le verrou. Absent, le verrou est « non contrôlé »
+# et le run reste vert).
 # Variable obligatoire : EMPREINTE_HOTE_SSH (« SHA256:… »), empreinte attendue de la clé d'hôte.
 
 on:

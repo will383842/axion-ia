@@ -39,8 +39,8 @@ Des lignes prévues et une note, rien d'autre : antivirus depuis le site et depu
   « tls » passe par le port 443, que la règle ferme à Let's Encrypt : ce certificat ne se renouvellerait pas ;
 - **copie verrouillée de la base**, depuis le runner : âge du plus récent objet, nombre d'objets de moins de 48 h,
   taille plausible (au moins 1 Mo et la moitié du plus gros), verrou couvrant les copies quotidiennes. Le verrou ne se
-  lit pas par l'API S3 : il faut le secret `CLOUDFLARE_R2_LECTURE_TOKEN` (jeton Cloudflare, lecture seule de R2). Sans
-  lui : « illisible », donc run rouge.
+  lit pas par l'API S3 : il demande le secret facultatif `CLOUDFLARE_R2_LECTURE_TOKEN` (jeton Cloudflare, lecture seule
+  de R2). Sans lui : « non contrôlé (jeton absent) », et le run reste vert.
 
 Comment lire :
 

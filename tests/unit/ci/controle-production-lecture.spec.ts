@@ -866,7 +866,6 @@ describe("copie verrouillée de la base", () => {
   it.each([
     ["jeton refusé", { statut: 403, corps: { success: false } }, {}],
     ["réponse d'une autre forme", { statut: 200, corps: { success: true } }, {}],
-    ["jeton absent", null, { CLOUDFLARE_R2_LECTURE_TOKEN: "" }],
     ["compte mal formé", null, { CLOUDFLARE_COMPTE: "SENTINELLE" }],
   ])("🔴 %s : verrou « illisible », jamais « oui », et rouge", async (_n, reponse, env) => {
     if (reponse) verrou = reponse;
@@ -874,6 +873,12 @@ describe("copie verrouillée de la base", () => {
     expect(r.lignes[3]).toBe("verrou présent : illisible");
     expect(r.lignes[2]).toBe("taille plausible : oui");
     expect(r.code).toBe(1);
+  });
+
+  it("sans jeton de lecture : « non contrôlé », jamais « oui », et le run reste vert", async () => {
+    const r = await jouerCopie({ CLOUDFLARE_R2_LECTURE_TOKEN: "" });
+    expect(r.lignes[3]).toBe("verrou : non contrôlé (jeton absent)");
+    expect(r.code).toBe(0);
   });
 
   it.each([

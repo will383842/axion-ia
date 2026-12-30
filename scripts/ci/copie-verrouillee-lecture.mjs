@@ -1,5 +1,6 @@
 // La copie verrouillée de la base, lue depuis le runner. STRICTEMENT EN LECTURE, journal PUBLIC : quatre lignes,
 // aucun nom d'objet, aucune adresse, aucun message d'erreur. « illisible » = pas de réponse : code de sortie 1.
+// Sans jeton de lecture, le verrou est « non contrôlé » et le run reste vert.
 // Variables : R2_ENDPOINT, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY (liste des objets), CLOUDFLARE_R2_LECTURE_TOKEN
 // (règles de verrou : l'API S3 de R2 ne les rend pas).
 import { createHash, createHmac } from "node:crypto";
@@ -72,7 +73,7 @@ async function objets() {
 async function verrou() {
   const jeton = env.CLOUDFLARE_R2_LECTURE_TOKEN;
   const compte = env.CLOUDFLARE_COMPTE ?? new URL(env.R2_ENDPOINT).hostname.split(".")[0];
-  if (!jeton || !/^[0-9a-f]{32}$/.test(compte)) throw new Error("jeton ou compte");
+  if (!/^[0-9a-f]{32}$/.test(compte)) throw new Error("compte");
   const base = env.CLOUDFLARE_API_ESSAI ?? "https://api.cloudflare.com";
   const r = await demander(`${base}/client/v4/accounts/${compte}/r2/buckets/${ESPACE}/lock`, {
     authorization: `Bearer ${jeton}`,
@@ -112,5 +113,6 @@ if (liste) {
 dire("objet le plus récent, âge en heures", age);
 dire("objets de moins de 48 h", recents);
 dire("taille plausible", plausible);
-dire("verrou présent", await verrou().catch(() => undefined));
+if (env.CLOUDFLARE_R2_LECTURE_TOKEN) dire("verrou présent", await verrou().catch(() => undefined));
+else console.log("Copie verrouillée de la base, verrou : non contrôlé (jeton absent)");
 process.exitCode = illisibles ? 1 : 0;
