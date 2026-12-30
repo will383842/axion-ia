@@ -52,15 +52,24 @@ const AJOUTS_ADMIS = new Set(mots(`${SLOGAN_AXION_COURT} Axion IA com page heure
 /** Seul mot retiré : l'en-tête « Organisme de formation », remplacé par le slogan (comme au devis v7). */
 const RETRAITS_ADMIS = new Set(["organisme"]);
 
+/**
+ * Livret, section 1 (REFONTE-503), seule différence de texte : « Nous dispensons des formations
+ * professionnelles dans… » devient « Nous formons vos équipes dans… ».
+ */
+const LIVRET_503 = { retraits: ["dispensons", "professionnelles"], ajouts: ["formons", "équipes"] };
+
 describe("REFONTE-493 : mêmes mots qu'avant", () => {
   for (const cas of CAS_493) {
     it(`${cas.piece} ${cas.nom}`, () => {
       const avant = AVANT[`${cas.piece}/${cas.nom}`]!.split(" ");
       const apres = new Set(mots(collectPdfText(element493(GABARITS[cas.piece], cas))));
       expect(avant.length).toBeGreaterThan(30);
-      expect(avant.filter((m) => !apres.has(m) && !RETRAITS_ADMIS.has(m))).toEqual([]);
+      const propre = cas.piece === "livret" ? LIVRET_503 : { retraits: [], ajouts: [] };
+      const retraits = new Set<string>([...RETRAITS_ADMIS, ...propre.retraits]);
+      const ajouts = new Set<string>([...AJOUTS_ADMIS, ...propre.ajouts]);
+      expect(avant.filter((m) => !apres.has(m) && !retraits.has(m))).toEqual([]);
       const connus = new Set(avant);
-      expect([...apres].filter((m) => !connus.has(m) && !AJOUTS_ADMIS.has(m))).toEqual([]);
+      expect([...apres].filter((m) => !connus.has(m) && !ajouts.has(m))).toEqual([]);
     });
   }
 });

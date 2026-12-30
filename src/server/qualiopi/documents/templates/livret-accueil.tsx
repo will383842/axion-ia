@@ -160,8 +160,8 @@ export function LivretAccueilPdf({
                   {identite.qualiopi
                     ? "Notre organisme est certifié Qualiopi, gage de qualité de nos processus de formation. "
                     : "Notre organisme applique une démarche qualité exigeante dans ses processus de formation. "}
-                  Nous dispensons des formations professionnelles dans les domaines de
-                  l'intelligence artificielle, du numérique et des technologies émergentes.
+                  Nous formons vos équipes dans les domaines de l'intelligence artificielle, du
+                  numérique et des technologies émergentes.
                 </V3.T>
               </V3.Carte>
             </View>
