@@ -136,7 +136,7 @@ conteneurs() {
   while IFS=';' read -r nom image ports_; do
     [ -n "$nom" ] || continue
     # Le suffixe horodaté de Coolify et l'étiquette de l'image changent à chaque mise en ligne.
-    [[ "$nom" =~ ^(.+)-[0-9]{9,}$ ]] && nom="${BASH_REMATCH[1]}"
+    [[ "$nom" =~ ^(.+)-([0-9]{8}T[0-9]{6}|[0-9]{9,})$ ]] && nom="${BASH_REMATCH[1]}"
     image="${image%%@*}"
     [[ "${image##*/}" == *:* ]] && image="${image%:*}"
     [[ "$image" =~ ^[0-9a-f]{12,}$ ]] && image="sans-etiquette"

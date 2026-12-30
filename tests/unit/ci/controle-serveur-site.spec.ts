@@ -128,6 +128,12 @@ describe("contrôle du serveur du site", () => {
     expect(jouer()).toMatchObject({ sortie: "rien à signaler", code: 0 });
     poser("docker.txt", "appsite-101010101010;ghcr.io/exemple/site:sha-def;0.0.0.0:443->443/tcp\n");
     expect(jouer()).toMatchObject({ sortie: "rien à signaler", code: 0 });
+    // Second format de Coolify : date et heure séparées par un T.
+    poser(
+      "docker.txt",
+      "appsite-20261230T213625;ghcr.io/exemple/site:sha-ghi;0.0.0.0:443->443/tcp\n",
+    );
+    expect(jouer()).toMatchObject({ sortie: "rien à signaler", code: 0 });
   });
 
   it("un programme témoin inconnu déclenche l'alerte, sans rien dire en public", () => {
