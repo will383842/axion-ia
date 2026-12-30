@@ -451,6 +451,12 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
       "La console propose l'écran « Retours », et une demande d'aide envoyée depuis l'espace y ouvre un retour.",
   },
   {
+    nom: "APPORTEUR_EFFACEMENT_CONSOLE_ENABLED",
+    libelle: "Effacer un apporteur à sa demande",
+    effet:
+      "Le super administrateur peut effacer un apporteur depuis sa fiche, après un aperçu et deux confirmations. « À traiter » propose de retirer les numéros vérifiés depuis plus de cinq ans. Rien ne part tout seul.",
+  },
+  {
     nom: "APPORTEURS_CONTRAT_2_11",
     libelle: "Contrat version 2.11",
     effet:

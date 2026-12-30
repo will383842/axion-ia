@@ -40,6 +40,7 @@ import {
   type OngletPresentations,
   type PresentationVue,
 } from "@/features/apporteurs-reseau/presentations";
+import type { ConstatRegistre } from "@/features/apporteurs-reseau/registre-presentation";
 import {
   LIBELLE_RESERVATION_ECHUE,
   LIMITE_PROPOSITIONS,
@@ -55,6 +56,7 @@ import {
   GestesDeLaPresentation,
   statutDeLaPresentation,
 } from "../_communs/presentation";
+import { constatAffiche, REGISTRE_PAS_VERIFIE } from "../_communs/registre";
 import { feuille, joursDepuis } from "./commun";
 import { EnTete } from "./EnTete";
 
@@ -101,6 +103,7 @@ export interface VuePresentationsProps {
   peutMarquer: boolean;
   retourPrestation: { ok: boolean; message: string } | null;
   signalements: ReadonlyMap<string, string[]>;
+  registres: ReadonlyMap<string, ConstatRegistre>;
 }
 
 export function VuePresentationsDessin(v: VuePresentationsProps) {
@@ -275,20 +278,29 @@ function Opposee() {
   );
 }
 
-function Signalements({ liste }: { liste: ReadonlyArray<string> }) {
-  if (liste.length === 0) return <p className="doux">Rien de connu sur cet établissement</p>;
+function Signalements({ v, p }: { v: VuePresentationsProps; p: PresentationVue }) {
+  const liste = v.signalements.get(p.id) ?? [];
+  const registre = constatAffiche(v.registres.get(p.id)?.etat);
+  if (liste.length === 0 && !registre.alerte && !registre.pasVerifie)
+    return <p className="doux">Rien de connu sur cet établissement</p>;
   return (
-    <ul className="flex flex-col gap-1">
-      {liste.map((s) => (
-        <li
-          key={s}
-          className="flex items-start gap-3 text-[16px] font-semibold text-[color:var(--cd-brique-fonce)]"
-        >
-          <CircleAlert size={18} aria-hidden="true" className="mt-0.5 shrink-0" />
-          {s}
-        </li>
-      ))}
-    </ul>
+    <div className="flex flex-col items-start gap-2">
+      {registre.alerte ? <AdminBadge tone="destructive">{registre.alerte}</AdminBadge> : null}
+      {registre.pasVerifie ? <AdminBadge tone="neutral">{REGISTRE_PAS_VERIFIE}</AdminBadge> : null}
+      {liste.length > 0 ? (
+        <ul className="flex flex-col gap-1">
+          {liste.map((s) => (
+            <li
+              key={s}
+              className="flex items-start gap-3 text-[16px] font-semibold text-[color:var(--cd-brique-fonce)]"
+            >
+              <CircleAlert size={18} aria-hidden="true" className="mt-0.5 shrink-0" />
+              {s}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
   );
 }
 
@@ -376,7 +388,7 @@ function CarteATraiter({
         </p>
       ) : null}
       {v.opposees.has(p.id) ? <Opposee /> : null}
-      <Signalements liste={v.signalements.get(p.id) ?? []} />
+      <Signalements v={v} p={p} />
       <div className="mt-auto flex flex-col gap-3">
         <Repondre v={v} p={p} premiere={premiere} />
         <Repli titre="Toute la fiche">
@@ -436,7 +448,7 @@ function LigneDeListe({ v, p }: { v: VuePresentationsProps; p: PresentationVue }
         />
       </Carte>
       {v.opposees.has(p.id) ? <Opposee /> : null}
-      {p.aTraiter ? <Signalements liste={v.signalements.get(p.id) ?? []} /> : null}
+      {p.aTraiter ? <Signalements v={v} p={p} /> : null}
       <Repondre v={v} p={p} premiere />
       <Repli titre="Toute la fiche">
         <div className="flex flex-col gap-3">

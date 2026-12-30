@@ -176,8 +176,8 @@ export function VueMesCommissions({
         ) : (
           <ul className="mt-2 grid gap-3">
             {vue.entreprises.map((e) => (
-              <li key={e.cle} className="bg-paper border-border rounded-2xl border p-4">
-                <h3 className="text-[18px] font-bold">{e.denomination}</h3>
+              <li key={e.cle} className="bg-paper border-border min-w-0 rounded-2xl border p-4">
+                <h3 className="text-[18px] font-bold [overflow-wrap:anywhere]">{e.denomination}</h3>
                 <p className="text-fg-soft text-[16px]">{T.presentee(date(e.presenteeLe))}</p>
                 <p className="text-[16px]">
                   {e.valideeLe && e.etat !== "validee" ? `${T.validee(date(e.valideeLe))} · ` : ""}
