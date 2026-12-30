@@ -224,10 +224,12 @@ describe("fichier refusé par l'antivirus", () => {
   it("remplacement d'un document en console : refus lisible, aucune ligne", async () => {
     const d = await import("@/server/documents-organisme/documents-organisme");
     vi.mocked(d.archivageDocumentsOrganismeActif).mockResolvedValueOnce(true);
+    m.docConsole.mockResolvedValueOnce({ section: "autres", title: "Essai", sortOrder: 1 });
     const actions = await import("@/server/actions/console-documents/documents.actions");
     const r = await actions.remplacerConsoleDocAction(formulaire({ id: ID }));
     expect(r).toEqual({ ok: false, error: expect.stringContaining("antivirus a refusé") });
     expect(m.transaction).not.toHaveBeenCalled();
+    expect(m.docConsole).toHaveBeenCalledTimes(1);
   });
 
   it("import d'une pièce société : refus lisible, aucune ligne", async () => {
