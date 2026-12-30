@@ -19,6 +19,7 @@
  */
 
 import { prisma } from "@/lib/prisma";
+import { ssrfSafeFetch } from "@/lib/ssrf-safe-fetch";
 import {
   estDerriereConnexion,
   etatDepuisStatut,
@@ -32,17 +33,22 @@ import { etatLien } from "@/lib/careers/etats-candidat";
 
 export const PLAFOND_LIENS = 600;
 const DELAI_MS = 10_000;
+/** Même plafond que `fetch` en `redirect: "follow"`. */
+const MAX_REDIRECTIONS = 20;
 /** Dossiers clos : inutile de surveiller leurs liens. */
 const CLOS = ["rejected", "withdrawn"] as const;
 
 export type Appeler = (url: string) => Promise<number | null>;
 
-/** GET avec redirections suivies ; `null` si délai ou erreur réseau. Le corps n'est pas lu. */
+/**
+ * GET avec redirections suivies (adresses publiques seulement) ; `null` si délai, erreur réseau
+ * ou adresse refusée. Le corps n'est pas lu.
+ */
 async function appelerParDefaut(url: string): Promise<number | null> {
   try {
-    const rep = await fetch(url, {
+    const rep = await ssrfSafeFetch(url, {
       method: "GET",
-      redirect: "follow",
+      maxRedirects: MAX_REDIRECTIONS,
       signal: AbortSignal.timeout(DELAI_MS),
       headers: {
         "User-Agent": "Mozilla/5.0 (compatible; AxionIA-LinkCheck/1.0; +https://axion-ia.com)",

@@ -80,6 +80,29 @@ describe("rechercherApporteurs", () => {
     expect((await rechercherApporteurs({ q: "martin", statuts: ["signe"] })).ids).toEqual(["A"]);
   });
 
+  it("🔴 les noms d'abord, avant les adresses et dénominations", async () => {
+    brancher(["B", "C"]);
+    expect((await rechercherApporteurs({ q: "martin", statuts: ["signe"] })).ids).toEqual([
+      "A",
+      "B",
+      "C",
+    ]);
+  });
+
+  it("le nom passe avant un e-mail qui contient le mot", async () => {
+    brancher(
+      [],
+      [
+        { id: "E", prenom: "Zoé", nom: "Petit", email: "martin@exemple.fr" },
+        { id: "N", prenom: "Luc", nom: "Martin", email: "luc@exemple.fr" },
+      ],
+    );
+    expect((await rechercherApporteurs({ q: "martin", statuts: ["signe"] })).ids).toEqual([
+      "N",
+      "E",
+    ]);
+  });
+
   it("q vide ou blanc : rien n'est cherché (la liste garde son comportement actuel)", async () => {
     expect(await rechercherApporteurs({ q: "   ", statuts: ["signe"] })).toEqual({
       ids: [],

@@ -578,22 +578,6 @@
   outline: 3px solid var(--color-terracotta);
   outline-offset: 3px;
 }
-.p27 .kp-fin {
-  display: grid;
-  justify-items: center;
-  gap: var(--s-2);
-  text-align: center;
-}
-.p27 .kp-fin .p27-h--2 {
-  margin-bottom: 0;
-}
-.p27 .kp-fin-st {
-  margin: 0;
-  max-width: 34ch;
-  font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
-  font-weight: 600;
-  color: var(--color-mocha-fg-muted);
-}
 
 @media (prefers-reduced-motion: reduce) {
   .p27 .kp-fiche,

@@ -20,7 +20,12 @@ export function IllustrationHero({
 }: DonneesDessin & { famille: FamilleDessinee; nom: string }) {
   switch (famille) {
     case "profil":
-      return <HeroProfil {...donnees} nom={nomRetenu(famille, nom)} />;
+      // Le magasin est dessiné une seule fois, avec les métiers.
+      return nom === "magasin" ? (
+        <HeroMetier {...donnees} nom={nom} />
+      ) : (
+        <HeroProfil {...donnees} nom={nomRetenu(famille, nom)} />
+      );
     case "metier":
       return <HeroMetier {...donnees} nom={nomRetenu(famille, nom)} />;
     case "situation":

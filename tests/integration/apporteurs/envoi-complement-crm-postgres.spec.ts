@@ -81,7 +81,9 @@ beforeAll(async () => {
     select: { id: true },
   });
   apporteurId = a.id;
-  await prisma.crmReseauSynchro.create({ data: { apporteurId, acquitteLe: new Date() } });
+  await prisma.crmReseauSynchro.create({
+    data: { apporteurId, emisLe: new Date(), acquitteLe: new Date() },
+  });
   const p = await prisma.presentationEntreprise.create({
     data: {
       apporteurId,
@@ -140,16 +142,27 @@ describe("envoi des compléments sur PostgreSQL", () => {
     expect(lue.acquitteLe).not.toBeNull();
   });
 
-  it("établissement : l'adresse reste au site et se lit dans la console", async () => {
+  it("établissement : part avec son siret ; invalide : reste au site, lu en console", async () => {
     await prisma.presentationEtablissement.create({
-      data: { presentationId, siret: "98765432100011" },
+      data: { presentationId, siret: "98765432100015" },
     });
     const l = await complement("adresse", "12 rue des Fleurs");
     corps.length = 0;
     await balayerComplementsReseau(new Date());
-    expect(corps.filter((c) => c.includes(l.id))).toHaveLength(0);
+    const parti = corps.filter((c) => c.includes(l.id));
+    expect(parti).toHaveLength(1);
+    expect(parti[0]).toContain(`"siren":"987654321","siret":"98765432100015","complements"`);
+
+    await prisma.presentationEtablissement.update({
+      where: { presentationId },
+      data: { siret: "98765432100016" },
+    });
+    const reste = await complement("ville", "Grenoble");
+    corps.length = 0;
+    await balayerComplementsReseau(new Date());
+    expect(corps.filter((c) => c.includes(reste.id))).toHaveLength(0);
     const lues = await lireComplementsNonTransmis();
-    expect(lues.find((c) => c.id === l.id)).toMatchObject({ motif: "etablissement" });
+    expect(lues.find((c) => c.id === reste.id)).toMatchObject({ motif: "etablissement" });
   });
 
   it("effacement demandé par la personne présentée : close, rien d'envoyé, valeur gardée", async () => {

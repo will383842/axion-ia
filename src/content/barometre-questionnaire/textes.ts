@@ -118,8 +118,7 @@ export const RETRAIT = {
   bouton: "Retirer mes réponses",
   vide: "Saisissez votre code de retrait.",
   invalide: "Ce code n'a pas la bonne forme (16 caractères).",
-  antiRobotBloque: "La vérification anti-robot n'a pas pu se charger. Rien n'a été retiré.",
-  antiRobotEnCours: "La vérification anti-robot est en cours. Réessayez dans un instant.",
+  enCours: "Demande en cours…",
   erreur:
     "Le retrait n'a pas pu être fait. Rien n'a changé : réessayez dans quelques minutes, avec le même code.",
   ouvrir: "Retirer mes réponses avec mon code",

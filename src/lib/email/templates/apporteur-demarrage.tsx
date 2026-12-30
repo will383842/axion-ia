@@ -36,6 +36,7 @@ import { objetLibreOuNull, remplirModele, type ValeursModele } from "./objet-lib
 import { ligneAPreparer } from "./_bareme-apporteur";
 import { PARRAINAGE_BPS, PARRAINAGE_MOIS } from "@/features/apporteurs-reseau/regles";
 import { formulesInterdites } from "@/features/apporteurs-reseau/challenge-textes-interdits";
+import { SLOGAN_AXION_COURT } from "@/lib/marque/slogan";
 import { FENETRE_ATTRIBUTION_APPORTEUR_MOIS } from "@/lib/commercial-application/kit-apporteur";
 import { IDENTITE_LEGALE, adresseSiegeSansComplement } from "@/lib/identite-legale-ssot";
 import { SITE_URL as SITE_URL_BRUT } from "@/lib/site-url";
@@ -59,6 +60,8 @@ const PCT_PARRAINAGE = PARRAINAGE_BPS / 100;
 export type MotifRefus = "deja-connue" | "pas-disponible" | "hors-champ";
 
 interface Payload {
+  /** « Contrat signé », « Commande signée » : le contrat promet le 10 du mois suivant. Facultatif. */
+  auDix?: boolean;
   /** « Contrat signé » : `true` seulement si la règle par rendez-vous s'applique (`regleDe`). Absent : ancien texte. */
   regleRendezVous?: boolean;
   /** « Contrat signé » : `true` seulement si la fonction « page équipe » est allumée (phrase vers l'espace). */
@@ -91,6 +94,8 @@ interface Payload {
   motif?: MotifRefus;
   /** Refus « pas-disponible » seulement (art. 3.5) : facultatif, un gabarit plus ancien l'ignore. */
   attente?: "conservee" | "file_complete";
+  /** Refus « Sans suite » seulement : personne au registre d'opposition. Facultatif, ignoré d'un gabarit plus ancien. */
+  opposition?: boolean;
   /** A1.7 : motif de la constatation « produit non commissionné ». */
   motifNonCommissionne?: string;
   /** Lien du dossier seulement : 1 = rappel J+3, 2 = rappel J+7 (absent = premier envoi). */
@@ -140,6 +145,8 @@ interface Payload {
   /** Relevé : compensation intégrale par les reprises (art. 12.4), rien à virer. */
   compense?: boolean;
   numeroAutofacture?: string;
+  /** Jour de l'accord « faites la facture de ma prime », déjà écrit en français. */
+  accordDonneLe?: string;
   /** Virement fait : « n° AXI-APP-2026-0003 » (ou « n° A, n° B ») et « 7 octobre 2026 ». */
   numeros?: string;
   dateVirement?: string;
@@ -187,6 +194,26 @@ export function moisAvecArticle(m: string): string {
   return /^[aeiouyàâéèêîôû]/i.test(t) ? `d'${t}` : `de ${t}`;
 }
 
+/**
+ * La date du virement d'une commission dépend du contrat de CHAQUE personne : 30 jours après le paiement
+ * intégral du client (art. 4.2, 4.3 et 5.3 ; jamais « après réception de la facture », plus tardif), ou le 10
+ * du mois suivant (contrat 2.13, signé d'origine ou par avenant). `auDix` absent de la charge : la phrase
+ * dit les deux cas, elle n'est fausse pour personne.
+ */
+export const PHRASE_VIREMENT = {
+  trenteJours: "nous faisons le virement au plus tard 30 jours après ce paiement.",
+  dixDuMois:
+    "nous faisons un seul virement par mois, au plus tard le 10 du mois qui suit ce paiement.",
+  selonContrat:
+    "nous faisons le virement au plus tard 30 jours après ce paiement ; si votre contrat, ou un avenant que vous avez accepté, prévoit un seul virement par mois, au plus tard le 10 du mois qui suit ce paiement.",
+} as const;
+
+export function phraseVirement(auDix: unknown): string {
+  if (auDix === true) return PHRASE_VIREMENT.dixDuMois;
+  if (auDix === false) return PHRASE_VIREMENT.trenteJours;
+  return PHRASE_VIREMENT.selonContrat;
+}
+
 export const COPY_DEMARRAGE = {
   contratSigne: {
     // ≤ 45 caractères (§3.4).
@@ -223,8 +250,8 @@ export const COPY_DEMARRAGE = {
     ],
     parrainage: (pct: string, mois: number) =>
       `Parrainage : si vous présentez une personne qui devient elle-même apporteur, vous touchez ${pct} des commissions nées de ses commandes signées pendant les ${mois} mois qui suivent la signature de son contrat par Axion-IA.com.`,
-    paiement:
-      "Votre commission vous est due dès que le client a payé l'intégralité de sa commande, même si la prestation n'est pas encore livrée : nous établissons votre facture pour vous, puis nous faisons le virement au plus tard 30 jours après ce paiement.",
+    paiement: (auDix?: unknown) =>
+      `Votre commission vous est due dès que le client a payé l'intégralité de sa commande, même si la prestation n'est pas encore livrée : nous établissons votre facture pour vous et nous vous l'envoyons par e-mail, puis ${phraseVirement(auDix)}`,
     fiche:
       "Votre contrat signé des deux parties est en pièce jointe. Vos documents à jour (fiche des commissions, livret d'accueil, guide de démarrage) sont dans votre espace : ",
     ficheLien: "Mes documents",
@@ -251,6 +278,11 @@ export const COPY_DEMARRAGE = {
     subject: (e: string) => (e ? `Votre présentation de ${e}` : "Votre présentation"),
     title: "Cette entreprise n'est pas disponible",
     preview: "Merci pour votre présentation. Voici pourquoi nous ne pouvons pas vous la réserver.",
+    // « Sans suite » (personne au registre d'opposition) : ce n'est pas l'entreprise qui est indisponible.
+    opposition: {
+      title: "Nous ne pouvons pas y donner suite",
+      preview: "Merci pour votre présentation. Voici pourquoi nous ne pouvons pas y donner suite.",
+    },
     merci: (e: string, d: string | null) =>
       `Merci pour votre présentation de ${e || "l'entreprise"}${d ? ` du ${d}` : ""}.`,
     motif: {
@@ -286,11 +318,10 @@ export const COPY_DEMARRAGE = {
     bonjour: (civ: string | null, nom: string | null, prenom: string) =>
       civ && nom ? `Bonjour ${civ} ${nom},` : bonjour(prenom),
     presentation: (a: string, e: string | null) =>
-      `${a || "Une personne de notre réseau"} m'a parlé de votre intérêt pour l'intelligence artificielle${e ? ` chez ${e}` : ""}, et je me permets de vous écrire pour me présenter.`,
-    quiSommesNous:
-      "Je dirige Axion-IA.com, un cabinet qui aide les entreprises à tirer parti de l'IA : former les équipes, repérer ce qui peut être automatisé, puis le mettre en place concrètement.",
+      `${a || "Une personne de notre réseau"} m'a parlé de vous${e ? ` et de votre entreprise, ${e}` : ""}, et je me permets de vous écrire pour me présenter.`,
+    quiSommesNous: `Je dirige Axion-IA.com. ${SLOGAN_AXION_COURT} Le but : de meilleures marges et plus d'activité, sans recruter au même rythme. Nous partons de vos comptes et de votre façon de travailler, nous formons vos équipes, puis nous mettons en place ce qui vous est utile.`,
     proposition:
-      "Si le sujet vous intéresse, je vous propose un premier échange, en visio ou par téléphone, gratuit : vous me dites où vous en êtes, je vous dis ce qui est possible.",
+      "Si vous le souhaitez, je vous propose un premier échange, en visio ou par téléphone, gratuit : vous me dites où vous en êtes, je vous dis ce qui est possible.",
     info: (responsable: string, adresse: string) =>
       `Vos coordonnées nous ont été transmises par la personne citée plus haut. Qui les traite : ${responsable}, ${adresse}. ` +
       "Pourquoi : vous présenter nos services et suivre notre relation avec la personne qui nous a mis en relation. " +
@@ -404,8 +435,8 @@ export const COPY_DEMARRAGE = {
       "Votre commission vous sera due dès que le client aura payé l'intégralité de sa commande.",
     texte: (e: string) =>
       `${e || "Une entreprise que vous nous avez présentée"} vient de signer une commande avec Axion-IA.com. Merci pour cette mise en relation.`,
-    suite:
-      "Votre commission vous sera due dès que le client aura payé l'intégralité de sa commande, même si la prestation n'est pas encore livrée ; nous établissons alors votre facture en votre nom et nous vous l'envoyons par e-mail, puis nous faisons le virement au plus tard 30 jours après ce paiement.",
+    suite: (auDix?: unknown) =>
+      `Votre commission vous sera due dès que le client aura payé l'intégralité de sa commande, même si la prestation n'est pas encore livrée ; nous établissons alors votre facture en votre nom et nous vous l'envoyons par e-mail, puis ${phraseVirement(auDix)}`,
   },
   releve: {
     subject: "Votre commission est facturée",
@@ -426,6 +457,9 @@ export const COPY_DEMARRAGE = {
     net: "Net : 0,00 €, rien à virer. Le solde des reprises qui n'ont pas encore été imputées s'imputera sur vos prochaines commissions.",
     facture: (n: string) =>
       `Votre facture${n ? ` n° ${n}` : ""} est établie en votre nom par Axion-IA.com (mandat d'autofacturation, annexe 2 de votre contrat). Vous disposez de trente jours pour la contester ; à défaut, elle est réputée acceptée.`,
+    /** Prime facturée avec l'accord donné depuis l'espace (et non avec le mandat du contrat). */
+    factureAccord: (n: string, date: string) =>
+      `Votre facture${n ? ` n° ${n}` : ""} est établie en votre nom par Axion-IA.com, avec l'accord que vous avez donné le ${date}. Vous avez trente jours pour la contester ; à défaut, elle est réputée acceptée.`,
   },
   // Les mêmes e-mails quand ils ne portent QUE des primes de challenge : le mot « prime » y est dit.
   relevePrime: {
@@ -504,6 +538,7 @@ export const COPY_DEMARRAGE = {
     title: "Régime de TVA mis à jour",
     titleAnnule: "Changement de régime annulé",
     preview: "Votre nouveau régime s'applique aux autofactures établies à partir de cette date.",
+    previewAnnule: "Votre régime actuel reste le même, vous n'avez rien à faire.",
     // Chaque morceau est facultatif : une valeur absente ne laisse jamais de virgule ni d'espace orphelin.
     texte: (regime: string, numero: string, effet: string) => {
       const quand = effet ? `à compter du ${effet}, ` : "";
@@ -526,7 +561,7 @@ export const COPY_DEMARRAGE = {
     title: "Commission annulée",
     preview: "La facture du client a été annulée par un avoir.",
     texte:
-      "La facture d'une commande sur laquelle vous étiez commissionné a été annulée par un avoir. Comme le prévoit votre contrat (article 4.5), la somme correspondante, déjà facturée mais pas encore versée, est annulée : vous trouverez ci-joint l'avoir d'autofacture qui la neutralise.",
+      "La facture d'une commande qui vous ouvrait droit à commission a été annulée par un avoir. Comme le prévoit votre contrat (article 4.5), la somme correspondante, déjà facturée mais pas encore versée, est annulée : vous trouverez ci-joint l'avoir d'autofacture qui la neutralise.",
     suite: "Cela ne change rien à vos autres commissions.",
     // Variantes SANS pièce jointe (lot « annonces de l'avoir client ») : aucune somme n'est demandée.
     // ⛔ Les montants viennent du payload (chaînes déjà formatées) : jamais écrits ici. Pas de délai
@@ -538,7 +573,7 @@ export const COPY_DEMARRAGE = {
         title: "Commission réduite",
         preview: "Votre commission est recalculée sur le prix réellement payé.",
         texte: (avant: string, apres: string, le: string) =>
-          `Le client a reçu un avoir${le ? ` le ${le}` : ""} sur une commande pour laquelle vous étiez commissionné. Comme le prévoit votre contrat (article 4.5), votre commission est recalculée sur le prix réellement payé, arrondie au centime le plus proche : elle passe de ${avant} à ${apres} hors taxes. Elle n'avait pas encore été facturée : aucune somme ne vous est demandée.`,
+          `Le client a reçu un avoir${le ? ` le ${le}` : ""} sur une commande qui vous ouvrait droit à commission. Comme le prévoit votre contrat (article 4.5), votre commission est recalculée sur le prix réellement payé, arrondie au centime le plus proche : elle passe de ${avant} à ${apres} hors taxes. Elle n'avait pas encore été facturée : aucune somme ne vous est demandée.`,
       },
       // EN (non câblé) : Subject « Your commission is cancelled » / title « Commission cancelled » / body « The client received a credit note on ${annulationLe} cancelling an order on which you earned a commission. As provided by your contract (article 4.5), the related commission (${avant} excluding VAT) is cancelled. It had not yet been invoiced: nothing is asked of you. »
       annulee: {
@@ -546,21 +581,22 @@ export const COPY_DEMARRAGE = {
         title: "Commission annulée",
         preview: "Le client a reçu un avoir qui annule la commande.",
         texte: (avant: string, _apres: string, le: string) =>
-          `Le client a reçu un avoir${le ? ` le ${le}` : ""} qui annule une commande pour laquelle vous étiez commissionné. Comme le prévoit votre contrat (article 4.5), la commission correspondante (${avant} hors taxes) est annulée. Elle n'avait pas encore été facturée : aucune somme ne vous est demandée.`,
+          `Le client a reçu un avoir${le ? ` le ${le}` : ""} qui annule une commande qui vous ouvrait droit à commission. Comme le prévoit votre contrat (article 4.5), la commission correspondante (${avant} hors taxes) est annulée. Elle n'avait pas encore été facturée : aucune somme ne vous est demandée.`,
       },
       // EN (non câblé) : Subject « Deduction from a commission already paid » / title « Commission taken back » / body « The client received a credit note on ${annulationLe} for an order whose commission has already been paid to you. As provided by your contract (article 4.5), ${repris} excluding VAT are taken back, rounded to the nearest cent. This amount will be deducted from your next commissions, and the matching self-billing credit note will be sent to you then (articles 4.5 and 12.4). »
       reprise: {
-        subject: "Reprise sur une commission déjà versée",
-        title: "Commission reprise",
+        subject: "Une somme à déduire de vos commissions",
+        title: "Montant à déduire",
         preview: "Une somme sera déduite de vos prochaines commissions.",
         texte: (repris: string, _apres: string, le: string) =>
-          `Le client a reçu un avoir${le ? ` le ${le}` : ""} sur une commande pour laquelle votre commission vous a déjà été versée. Comme le prévoit votre contrat (article 4.5), ${repris} hors taxes sont repris, arrondis au centime le plus proche. Cette somme sera déduite de vos prochaines commissions, et l'avoir d'autofacture correspondant vous sera envoyé à ce moment-là (articles 4.5 et 12.4).`,
+          `Le client a reçu un avoir${le ? ` le ${le}` : ""} sur une commande pour laquelle votre commission vous a déjà été versée. Comme le prévoit votre contrat (article 4.5), ${repris} hors taxes sont à déduire, arrondis au centime le plus proche. Cette somme sera déduite de vos prochaines commissions, et l'avoir d'autofacture correspondant vous sera envoyé à ce moment-là (articles 4.5 et 12.4).`,
       },
     },
     suiteVariante:
       "Cela ne change rien à vos autres commissions. Si vous avez une question, écrivez-nous depuis votre espace.",
-    // La reprise est justement déduite de vos autres commissions : jamais « ne change rien ».
-    suiteReprise: "Si vous avez une question sur cette reprise, écrivez-nous depuis votre espace.",
+    // La somme est justement déduite de vos autres commissions : jamais « ne change rien ».
+    suiteReprise:
+      "Si vous avez une question sur ce montant à déduire, écrivez-nous depuis votre espace.",
   },
   dossierRecu: {
     // ⛔ Aucun délai promis : la vérification dépend des pièces reçues.
@@ -700,7 +736,7 @@ export function ApporteurContratSigneEmail({ locale, payload }: Props) {
           </Text>
 
           <Text style={puce}>• {t.parrainage(pourcent(PCT_PARRAINAGE), PARRAINAGE_MOIS)}</Text>
-          <Text style={emailStyles.paragraphStyle}>{t.paiement}</Text>
+          <Text style={emailStyles.paragraphStyle}>{t.paiement(p.auDix)}</Text>
         </>
       )}
       {/* Hors du texte réécrivable : la fiche reste jointe même quand Will réécrit le message. */}
@@ -789,11 +825,12 @@ export function ApporteurPresentationRefuseeEmail({ locale, payload }: Props) {
   const p = payload as Payload;
   const t = COPY_DEMARRAGE.presentationRefusee;
   const libres = paragraphesLibres(p.texteLibre);
+  const entete = p.opposition === true ? t.opposition : t;
   return (
     <EmailLayout
       famille="B"
-      preview={t.preview}
-      title={t.title}
+      preview={entete.preview}
+      title={entete.title}
       locale={locale === "fr" ? "fr" : "en"}
       sansReseauxSociaux
       signature="fondateur-court"
@@ -1235,7 +1272,7 @@ export function ApporteurCommandeSigneeEmail({ locale, payload }: Props) {
     >
       <Text style={emailStyles.paragraphStyle}>{bonjour(prenomDe(p))}</Text>
       <Text style={emailStyles.paragraphStyle}>{t.texte(texteOuNull(p.entreprise) ?? "")}</Text>
-      <Text style={emailStyles.paragraphStyle}>{t.suite}</Text>
+      <Text style={emailStyles.paragraphStyle}>{t.suite(p.auDix)}</Text>
     </EmailLayout>
   );
 }
@@ -1289,7 +1326,12 @@ export function ApporteurReleveEmail({ locale, payload }: Props) {
         <Text style={emailStyles.paragraphStyle}>{t.echeance(texteOuNull(p.echeance) ?? "")}</Text>
       ) : null}
       <Text style={emailStyles.paragraphStyle}>
-        {t.facture(texteOuNull(p.numeroAutofacture) ?? "")}
+        {texteOuNull(p.accordDonneLe)
+          ? t.factureAccord(
+              texteOuNull(p.numeroAutofacture) ?? "",
+              texteOuNull(p.accordDonneLe) ?? "",
+            )
+          : t.facture(texteOuNull(p.numeroAutofacture) ?? "")}
       </Text>
     </EmailLayout>
   );
@@ -1421,7 +1463,7 @@ export function ApporteurRegimeTvaEmail({ locale, payload }: Props) {
   return (
     <EmailLayout
       famille="B"
-      preview={annule ? t.subjectAnnule : t.preview}
+      preview={annule ? t.previewAnnule : t.preview}
       title={annule ? t.titleAnnule : t.title}
       locale={locale === "fr" ? "fr" : "en"}
       sansReseauxSociaux
@@ -1752,7 +1794,7 @@ export function texteParDefaut(gabarit: string, payload: Record<string, unknown>
         t.prevenir,
         `${t.ensuiteTitre}\n1. ${e1}\n2. ${e2}\n3. ${e3(FENETRE_ATTRIBUTION_APPORTEUR_MOIS)}`,
         `• ${t.parrainage(pourcent(PCT_PARRAINAGE), PARRAINAGE_MOIS)}`,
-        t.paiement,
+        t.paiement(p.auDix),
         "Votre contrat signé des deux parties est en pièce jointe.",
       ]);
     }

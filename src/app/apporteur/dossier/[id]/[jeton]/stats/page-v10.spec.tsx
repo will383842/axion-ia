@@ -28,17 +28,13 @@ vi.mock("../actions-deconnexion", () => ({ seDeconnecterAction: async () => {} }
 vi.mock("@/features/apporteurs-reseau/stats-espace-lecture", () => ({
   lireStatsEspace: async (...a: unknown[]) => {
     h.lire(...a);
-    const [, maintenant, n] = a as [string, Date, number];
-    return maintenant.getUTCFullYear() < 2026 || maintenant.getTime() < Date.now() - 86_400_000 * 20
-      ? vueAvant(n)
-      : vueActivite(n);
+    const [, , n] = a as [string, Date, number];
+    return vueActivite(n);
   },
 }));
 
-import { moisDeLaPeriode } from "@/features/apporteurs-reseau/stats-espace";
-
 import { VueStats } from "../_vues/VueStats";
-import { ID, vueActivite, vueAvant } from "../_v10/__tests__/jeux-activite";
+import { ID, vueActivite } from "../_v10/__tests__/jeux-activite";
 import Page from "./page";
 
 const params = (periode?: string, extra: Record<string, string> = {}) => ({
@@ -101,17 +97,17 @@ describe("interrupteur allumé (ou apporteur pilote)", () => {
   it("rend « Mon activité » dans le nouveau cadre", async () => {
     const html = await rendre();
     expect(html).toContain("Mon activité");
-    expect(html).toContain("Le chemin de vos entreprises");
+    expect(html).toContain("Que comptent ces chiffres ?");
   });
   it("allumé pour tous aussi", async () => {
     vi.stubEnv("APPORTEUR_ESPACE_V10_PILOTES", "");
     vi.stubEnv("APPORTEUR_ESPACE_V10_ENABLED", "true");
     expect(await rendre()).toContain("Mon activité");
   });
-  it("ne compte pas ce que « Mes entreprises » ne montre pas, sur les deux périodes", async () => {
+  it("ne compte pas ce que « Mes entreprises » ne montre pas, dans la lecture", async () => {
     vi.stubEnv("APPORTEUR_ESPACE_V10_ENABLED", "true");
     await rendre("6");
-    expect(h.lire).toHaveBeenCalledTimes(2);
+    expect(h.lire).toHaveBeenCalledTimes(1);
     for (const appel of h.lire.mock.calls) expect(appel[3]).toEqual({ sansNonMontrees: true });
   });
 
@@ -122,22 +118,15 @@ describe("interrupteur allumé (ou apporteur pilote)", () => {
     await rendre(undefined, { mois: "12" });
     expect(h.lire.mock.calls[0]?.[2]).toBe(6);
   });
-  it("3, 6 et 12 mois : lit la période, puis la période d'AVANT seulement si elle sert", async () => {
+  it("3, 6 et 12 mois : une seule lecture, plus de période d'avant", async () => {
     await rendre("12");
-    expect(h.lire.mock.calls.map((c) => c[2])).toEqual([12, 12]);
-    const [maintenant, avant] = h.lire.mock.calls.map((c) => c[1] as Date);
-    expect(moisDeLaPeriode(avant!, 12).at(-1)).toBe("2025-12");
-    expect(moisDeLaPeriode(maintenant!, 12).at(-1)).toBe("2026-12");
+    expect(h.lire.mock.calls.map((c) => c[2])).toEqual([12]);
   });
-  it("« depuis le début » : lit depuis l'arrivée, sans fenêtre d'avant", async () => {
+  it("« Tout » : lit depuis l'arrivée", async () => {
     const html = await rendre("tout");
     expect(h.lire).toHaveBeenCalledTimes(1);
     expect(h.lire.mock.calls[0]?.[2]).toBe(10);
-    expect(html).toContain("depuis votre arrivée en mars");
-  });
-  it("les mois d'avant : ?avant=1 allume le pointillé", async () => {
-    expect(await rendre("6", { avant: "1" })).toContain('stroke-dasharray="1 7"');
-    expect(await rendre("6")).not.toContain('stroke-dasharray="1 7"');
+    expect(html).toContain("Déjà versé");
   });
   it("garde les accès de l'ancienne page : lien faux, dossier non signé, mode restreint = 404", async () => {
     for (const d of [

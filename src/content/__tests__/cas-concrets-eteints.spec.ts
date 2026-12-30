@@ -92,13 +92,17 @@ describe("cas concrets éteints", () => {
       ...CASE_STUDIES.map((c) => `/fr/cas-concrets/${c.slug}`),
       "/fr/cas-concrets/secteur/:path*",
       "/fr/cas-concrets/feed.xml",
-      "/en/case-studies/:path*",
     ]) {
       const r = regles.find((x) => x.source === source);
       expect(r, source).toBeDefined();
       expect(r?.destination).toBe("/fr/methodologie");
       expect(r?.statusCode).toBe(301);
     }
+    // Les adresses anglaises mènent au nouveau hub : cette règle passe avant `mapEnToFr`.
+    const anglais = regles.filter((x) => x.source === "/en/case-studies/:path*");
+    expect(anglais).toHaveLength(1);
+    expect(anglais[0]?.destination).toBe("/fr/cas-concrets");
+    expect(anglais[0]?.statusCode).toBe(301);
     // Clé « cas-concrets » allumée (refonte 2027) : ces deux règles masqueraient le hub et les nouveaux cas.
     const sources = regles.map((r) => r.source);
     expect(sources).not.toContain("/fr/cas-concrets");
@@ -124,14 +128,14 @@ describe("cas concrets éteints", () => {
     for (const s of SLUGS_ANCIENS_CAS) expect(nouveaux.has(s), s).toBe(false);
   });
 
-  it("la bascule EN → FR ne mène plus vers /fr/cas-concrets (chaîne finissant en 404)", async () => {
+  it("la bascule EN → FR mène au nouveau hub, comme la règle de redirection", async () => {
     const { mapEnToFr } = await import("@/lib/i18n/en-to-fr-redirect");
     for (const chemin of [
       "/en/case-studies",
       "/en/case-studies/x",
       "/en/case-studies/industry/y",
     ]) {
-      expect(mapEnToFr(chemin)).toBe("/fr/methodologie");
+      expect(mapEnToFr(chemin)).toBe("/fr/cas-concrets");
     }
   });
 });

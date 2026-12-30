@@ -30,6 +30,12 @@ vi.mock("@/lib/prisma", () => ({
       findMany: async ({ where }: { where: Where }) => filtrer(where),
       findFirst: async ({ where }: { where: Where }) => filtrer(where).at(-1) ?? null,
     },
+    // Lues par le bloc « attestation » : aucune commission, aucune pièce.
+    commissionApporteur: {
+      aggregate: async () => ({ _sum: { montantCents: null } }),
+      count: async () => 0,
+    },
+    pieceApporteur: { count: async () => 0 },
   },
 }));
 vi.mock("@/features/apporteurs-reseau/interrupteur-contrat-2-11", () => ({

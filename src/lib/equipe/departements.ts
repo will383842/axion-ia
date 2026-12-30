@@ -118,12 +118,18 @@ export function nomDepartement(code: string | null | undefined): string | null {
     : null;
 }
 
-/** « dans l'Isère », « dans la Savoie », « à Paris », « en Guyane » ; code inconnu : `null`. */
+/** « dans l'Isère », « dans la Savoie », « à Paris », « en Guyane », « en Haute-Corse » ; code inconnu : `null`. */
 export function localiserDansDepartement(code: string | null | undefined): string | null {
   const nom = nomDepartement(code);
   if (!nom) return null;
   if (nom === "Paris" || nom === "La Réunion" || nom === "Mayotte") return `à ${nom}`;
-  if (nom === "la Guadeloupe" || nom === "la Martinique" || nom === "la Guyane") {
+  if (
+    nom === "la Guadeloupe" ||
+    nom === "la Martinique" ||
+    nom === "la Guyane" ||
+    nom === "la Corse-du-Sud" ||
+    nom === "la Haute-Corse"
+  ) {
     return `en ${nom.slice(3)}`;
   }
   return `dans ${nom}`;

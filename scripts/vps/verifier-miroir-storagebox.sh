@@ -112,6 +112,16 @@ if [ -f "${JOURNAL}" ]; then
     echoerr "   Verifier le crontab root et ${JOURNAL}."
     exit 1
   fi
+  # Un passage récent n'est pas un passage réussi : le journal est écrit dans les deux cas, et les
+  # gros fichiers des jours d'avant restent en place.
+  DERNIER_BILAN=$(grep -E '^(Bilan : |❌)' "${JOURNAL}" | tail -1 || true)
+  case "${DERNIER_BILAN}" in
+    "" | "Bilan : "*", 0 échec(s)") ;;
+    *)
+      echoerr "❌ Le dernier passage du miroir a échoué : ${DERNIER_BILAN}"
+      exit 1
+      ;;
+  esac
 else
   # ⚠️ Absence de journal = le miroir n a JAMAIS tourne depuis sa planification.
   # C est un echec, pas une information manquante : c etait exactement l etat

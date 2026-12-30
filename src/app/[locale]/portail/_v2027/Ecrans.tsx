@@ -19,7 +19,7 @@ export function AccesInvalide2027() {
         ton="att"
         icone="clock"
         titre="Ce lien ne fonctionne plus"
-        phrase="Ce lien n’est plus valide : il expire au bout de 90 jours. Demandez-en un nouveau, ou contactez l’organisme de formation."
+        phrase="Ce lien n’est plus valide : il expire au bout de 90 jours. Demandez-en un nouveau, ou contactez Axion-IA.com."
       >
         <Link className="btn" href="/fr/portail/demander-acces" prefetch={false}>
           <Ico n="mail" />

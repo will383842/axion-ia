@@ -91,9 +91,8 @@ describe("garde « URL qui vont disparaître » (P-technique-3)", () => {
 
   it("le prédicat « public » est celui de publicEntryFilter (pas de dérive)", () => {
     const now = new Date("2026-12-16T00:00:00Z");
-    const { OR, ...reste } = publicEntryFilter(now);
     const f = filtreRetraitsPublics(["kb-fact-x-fr"], now);
-    expect(f).toMatchObject({ ...reste, OR });
+    expect(f).toMatchObject(publicEntryFilter(now));
     expect(f.slug).toEqual({ startsWith: "kb-fact-", notIn: ["kb-fact-x-fr"] });
   });
 

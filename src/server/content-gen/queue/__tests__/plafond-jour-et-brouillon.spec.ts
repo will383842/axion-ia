@@ -153,7 +153,7 @@ describe("effacement du brouillon sur rejeu volontaire", () => {
     const actions = readFileSync("src/server/actions/content-gen/jobs.ts", "utf8");
     expect(actions.match(/effacerBrouillon: true/g)).toHaveLength(2);
     const reprise = readFileSync("src/server/content-gen/recovery/backlog-recovery.ts", "utf8");
-    expect(reprise).not.toMatch(/requeueContentGenJob\(queue, job, \{/);
+    expect(reprise).not.toMatch(/effacerBrouillon: true,? *\}/);
   });
 });
 
@@ -161,7 +161,7 @@ describe("worker : plafonds Claude et brouillon d'équipe (R3, R5, R6)", () => {
   const src = readFileSync("src/server/queue/workers/content-gen-worker.ts", "utf8");
 
   it("R3 : plafond_jour / plafond_mois reportent le job au lieu de le faire échouer", () => {
-    const iReport = src.indexOf('"BlogClaudeRefusError" &&');
+    const iReport = src.indexOf("const motifBudget = motifReportBudget(err)");
     const iEchec = src.indexOf('status: "failed",\n        errorMessage: errMsg');
     expect(iReport).toBeGreaterThan(0);
     expect(iReport).toBeLessThan(iEchec);

@@ -39,8 +39,16 @@ vi.mock("@/server/qualiopi/documents/organisme", () => ({
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     challengeApporteur: { findMany: async () => [d.challenge] },
-    challengePrime: { findMany: async () => d.primes, findUnique: async () => null },
-    challengePrimeVersement: { findMany: async () => d.versements, findUnique: async () => null },
+    challengePrime: {
+      findFirst: async () => null,
+      findMany: async () => d.primes,
+      findUnique: async () => null,
+    },
+    challengePrimeVersement: {
+      findFirst: async () => null,
+      findMany: async () => d.versements,
+      findUnique: async () => null,
+    },
     apporteurReseauSiret: { findUnique: async () => null },
     apporteurAvenant: { findMany: async () => [] },
     apporteurReseau: {
@@ -57,7 +65,11 @@ vi.mock("@/lib/prisma", () => ({
       }),
     },
     commissionApporteur: {
-      findMany: async (a: { where: { id?: { in: string[] }; palier?: { in: string[] } } }) => {
+      findMany: async (a: {
+        where: { id?: { in: string[] }; palier?: { in: string[] }; factureId?: string };
+      }) => {
+        // La date promise cherche la ligne par sa pièce : rien ici.
+        if (a.where.factureId) return [];
         d.lectures += 1;
         return d.commissions.filter((c) =>
           a.where.id

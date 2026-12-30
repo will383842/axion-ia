@@ -20,7 +20,9 @@ import {
   type OngletMenu,
 } from "../textes-espace";
 import { LiensLegaux } from "../_communs/LiensLegaux";
+import { BlocTete, type FondTete } from "./blocs/BlocTete";
 import { BoutonPrincipal } from "./blocs/BoutonPrincipal";
+import { Contrat } from "./blocs/dessins";
 import { OngletsSoulignes, type OngletSouligne } from "./blocs/OngletsSoulignes";
 import { PhotoCadre } from "./photo/PhotoCadre";
 import { Icone, type NomIcone } from "./icones";
@@ -34,8 +36,19 @@ type PropsCadre = Parameters<typeof EspaceCadre>[0] & {
   signeLe?: Date | string | null;
   /** La vue pose elle-même ses sous-onglets (« Mes commissions », DS-7) : le cadre ne pose pas les siens. */
   sousOngletsParLaVue?: boolean;
+  /** La vue pose elle-même le titre (h1) dans son propre bloc de tête : le cadre ne l'écrit pas. */
+  titreDansLaVue?: boolean;
   /** La page est l'onglet « La Journée IA » : lui seul est alors marqué actif. */
   surJourneeIa?: boolean;
+  /** La page pose elle-même son titre (bandeau des dernières pages) : le cadre ne l'écrit pas. */
+  sansTitre?: boolean;
+};
+
+/** Le bandeau de tête foncé des maquettes : titre, une ligne, un geste, un dessin. */
+export type Bandeau = {
+  fond?: FondTete;
+  decor?: React.ReactNode;
+  contenu?: React.ReactNode;
 };
 
 const ICONE: Record<Onglet, NomIcone> = {
@@ -69,6 +82,16 @@ const OMBRE_PANNEAU =
   "shadow-[0_1px_2px_color-mix(in_srgb,var(--color-mocha)_25%,transparent),0_10px_20px_-8px_color-mix(in_srgb,var(--color-mocha)_30%,transparent),0_26px_48px_-18px_color-mix(in_srgb,var(--color-mocha)_55%,transparent)]";
 const DEGRADE_PANNEAU =
   "bg-[linear-gradient(165deg,var(--color-mocha-soft),var(--color-mocha)_52%,var(--color-ink))]";
+/** Feuille « Plus » : le fond de chaque tuile, et la couleur de texte lisible dessus. */
+const FOND_PLUS: Partial<Record<Onglet, string>> = {
+  mapage: "bg-terracotta text-white",
+  supports: "bg-[var(--color-pep-jaune-clair)] text-ink",
+  factures: "bg-[var(--color-pep-peche)] text-ink",
+  challenge: "bg-mocha text-mocha-fg",
+  documents: "bg-terracotta-soft text-fg",
+  stats: "bg-[var(--color-pep-vert-soft)] text-fg",
+};
+const FOND_PLUS_DEFAUT = "bg-sand text-fg";
 const DEGRADE_BRIQUE =
   "bg-[linear-gradient(135deg,var(--color-terracotta-deep),var(--color-terracotta)_60%)]";
 /** Le fond de la tuile et la couleur de l'icône, par rubrique (barre latérale). */
@@ -97,12 +120,18 @@ function Logo({ className }: { className: string }) {
   );
 }
 
+/** Coupe un titre autour de son dernier mot : [avant, mot, ponctuation]. */
+function dernierMot(titre: string): [string, string, string] | null {
+  const m = /^([\s\S]*?)([\p{L}\p{N}][\p{L}\p{N}'’.-]*)([^\p{L}\p{N}]*)$/u.exec(titre);
+  return m ? [m[1]!, m[2]!, m[3]!] : null;
+}
+
 /** Le titre de page : le dernier mot en Fraunces italique brique (un seul par titre). */
 function TitreAccentue({ titre }: { titre: React.ReactNode }) {
   if (typeof titre !== "string") return <>{titre}</>;
-  const m = /^([\s\S]*?)([\p{L}\p{N}][\p{L}\p{N}'’.-]*)([^\p{L}\p{N}]*)$/u.exec(titre);
-  if (!m) return <>{titre}</>;
-  const [, avant, mot, apres] = m;
+  const coupe = dernierMot(titre);
+  if (!coupe) return <>{titre}</>;
+  const [avant, mot, apres] = coupe;
   return (
     <>
       {avant}
@@ -151,7 +180,7 @@ function Deconnexion({ id, jeton, surMocha }: { id: string; jeton: string; surMo
         className={`flex cursor-pointer list-none items-center gap-3 rounded-xl text-[18px] font-semibold [&::-webkit-details-marker]:hidden ${
           surMocha
             ? "text-mocha-fg-muted min-h-[48px] px-2 hover:bg-white/10"
-            : "text-fg-soft hover:bg-sand min-h-[48px] px-3"
+            : "text-terracotta-deep hover:bg-sand min-h-[48px] px-1 underline underline-offset-4"
         }`}
       >
         {surMocha ? (
@@ -164,10 +193,10 @@ function Deconnexion({ id, jeton, surMocha }: { id: string; jeton: string; surMo
         {T.deconnexion}
       </summary>
       <div
-        className={`mt-2 rounded-xl p-4 max-[239px]:p-2 ${surMocha ? "bg-white/10" : "bg-paper border-border border"}`}
+        className={`mt-2 rounded-xl p-4 max-[239px]:p-2 ${surMocha ? "bg-white/10" : "bg-mocha text-mocha-fg"}`}
       >
         <p className="text-[18px] font-bold">{T.deconnexionQuestion}</p>
-        <p className={`mt-1 text-[18px] ${surMocha ? "text-mocha-fg-muted" : "text-fg-soft"}`}>
+        <p className={`mt-1 text-[18px] ${surMocha ? "text-mocha-fg-muted" : ""}`}>
           {T.deconnexionExplication}
         </p>
         <form action={seDeconnecterAction} className="mt-3">
@@ -175,7 +204,7 @@ function Deconnexion({ id, jeton, surMocha }: { id: string; jeton: string; surMo
           <input type="hidden" name="jeton" value={jeton} />
           <button
             type="submit"
-            className="border-border text-fg bg-paper focus-visible:outline-terracotta inline-flex min-h-[48px] cursor-pointer items-center rounded-xl border px-5 text-[18px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid max-[239px]:px-3"
+            className={`focus-visible:outline-terracotta inline-flex min-h-[48px] cursor-pointer items-center rounded-full px-5 text-[18px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid max-[239px]:px-3 ${surMocha ? "border-border text-fg bg-paper border" : "text-ink bg-[var(--color-pep-safran)]"}`}
           >
             {T.deconnexionConfirmer}
           </button>
@@ -261,6 +290,69 @@ function LienBarre({ c }: { c: CaseBarre }) {
   );
 }
 
+/** La photo du panneau : un lien vers « Ma photo » quand il y en a un. */
+function PhotoLien({ href, ...photo }: { href: string | null } & Parameters<typeof PhotoCadre>[0]) {
+  if (href === null) return <PhotoCadre {...photo} />;
+  return (
+    <a
+      href={href}
+      aria-label={T.maPhoto}
+      className="focus-visible:outline-terracotta shrink-0 rounded-full focus-visible:outline-2 focus-visible:outline-solid"
+    >
+      <PhotoCadre {...photo} />
+    </a>
+  );
+}
+
+function TeteBandeau({
+  titre,
+  sousTitre,
+  fond = "encre",
+  decor,
+  contenu,
+}: Bandeau & { titre: React.ReactNode; sousTitre?: string | undefined }) {
+  const coupe = typeof titre === "string" ? dernierMot(titre) : null;
+  return (
+    <BlocTete
+      fond={fond}
+      titre={coupe ? coupe[0].trimEnd() : String(titre)}
+      {...(coupe ? { accent: coupe[1] + coupe[2] } : {})}
+      {...(decor ? { decor } : {})}
+    >
+      {sousTitre ? <p className="w-full text-[18px]">{sousTitre}</p> : null}
+      {contenu}
+    </BlocTete>
+  );
+}
+
+/** Les sous-onglets de « Mes commissions » et « Mes documents » (menu simplifié). */
+function ongletsDeRubrique(actif: Onglet, lien: (o: Onglet) => string | null): OngletSouligne[] {
+  const entree = entreeDuMenu(actif);
+  if (!menuSimplifie() || (entree !== "commissions" && entree !== "documents")) return [];
+  const table: Partial<Record<Onglet, string>> = SOUS_ONGLETS[entree];
+  return (Object.keys(table) as Onglet[])
+    .filter((cle) => cle !== "challenge" || challengesEspaceActifs())
+    .map((cle) => ({
+      href: lien(cle),
+      libelle: cle === "challenge" ? T.challenge : (table[cle] ?? ONGLETS[cle]),
+      actif: cle === actif,
+    }));
+}
+
+/** Les mêmes sous-onglets, posés par une vue sous son bloc de tête (`sousOngletsParLaVue`). */
+export function SousOngletsRubrique({
+  actif,
+  contexte,
+}: {
+  actif: Onglet;
+  contexte: ContexteEspace;
+}) {
+  const onglets = ongletsDeRubrique(actif, (o) => lienOnglet(contexte, SUFFIXES[o]));
+  return onglets.length > 1 ? (
+    <OngletsSoulignes etiquette={SOUS_ONGLETS.titre} onglets={onglets} />
+  ) : null;
+}
+
 /** Le cadre commun des pages de l'espace, nouveau dessin. */
 export function CadreV10(p: PropsCadre): React.JSX.Element {
   const { actif, id, prenom, titre, sousTitre, signeLe, ongletsSansLien = [], children } = p;
@@ -275,6 +367,9 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
   const dossierPhoto = enConsole ? null : { id, jeton };
   const lien = (o: Onglet): string | null =>
     enConsole && ongletsSansLien.includes(o) ? null : lienOnglet(contexte, SUFFIXES[o]);
+  /** AC-B05 : la photo du cadre mène à « Ma photo » (jamais en console, ni sans contrat signé). */
+  const versPhoto = (aPhoto: boolean) =>
+    !enConsole && aPhoto ? lienOnglet(contexte, "/photo") : null;
 
   const visibles = ongletsVisibles();
   const simplifie = menuSimplifie();
@@ -323,20 +418,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
   const aAide = sansAide || visibles.includes("aide");
   const aMonCompte = visibles.includes("documents");
 
-  const sousOnglets: OngletSouligne[] = [];
-  const entree = entreeDuMenu(actif);
-  if (simplifie && !p.sousOngletsParLaVue && (entree === "commissions" || entree === "documents")) {
-    const table: Partial<Record<Onglet, string>> = SOUS_ONGLETS[entree];
-    for (const cle of Object.keys(table) as Onglet[]) {
-      if (cle === "challenge" && !challengesEspaceActifs()) continue;
-      sousOnglets.push({
-        href: lien(cle),
-        libelle: cle === "challenge" ? T.challenge : (table[cle] ?? ONGLETS[cle]),
-        actif: cle === actif,
-      });
-    }
-  }
-
+  const sousOnglets = p.sousOngletsParLaVue ? [] : ongletsDeRubrique(actif, lien);
   const depuis = moisAnnee(signeLe);
   const colonne = enConsole ? "min-h-[640px]" : "sticky top-3 h-[calc(100dvh-1.5rem)]";
   const groupe = (titreGroupe: string, liste: Onglet[]) =>
@@ -366,36 +448,64 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
       </div>
     );
 
+  /** Les tuiles de « Plus » (maquette B 3) : un fond franc par rubrique, texte lisible dessus. */
+  const tuilesPlus: {
+    cle: string;
+    href: string;
+    texte: string;
+    icone: NomIcone;
+    fond: string;
+    actif: boolean;
+  }[] = [];
+  if (journeeIa !== null)
+    tuilesPlus.push({
+      cle: "journee",
+      href: journeeIa,
+      texte: TEXTES_JOURNEE_IA.menu,
+      icone: "journee",
+      fond: "bg-[var(--color-pep-safran)] text-ink",
+      actif: surJourneeIa,
+    });
+  for (const o of dansPlus) {
+    const href = lien(o);
+    if (href !== null)
+      tuilesPlus.push({
+        cle: o,
+        href,
+        texte: libelle(o, false),
+        icone: ICONE[o],
+        fond: FOND_PLUS[o] ?? FOND_PLUS_DEFAUT,
+        actif: allume(o),
+      });
+  }
+  // « Ma photo » (maquette B 3), jamais en console.
+  if (aMonCompte && !enConsole) {
+    const href = lienOnglet(contexte, "/photo");
+    if (href !== null)
+      tuilesPlus.push({
+        cle: "photo",
+        href,
+        texte: T.photo,
+        icone: "photo",
+        fond: "bg-[var(--color-pep-vert-soft)] text-fg",
+        actif: false,
+      });
+  }
   const listePlus = (
     <nav aria-label={T.plusAutres}>
-      <ul className="flex flex-col">
-        {/* La barre du bas ne porte pas une case de plus à 18 px : en tête de « Plus ». */}
-        {journeeIa === null ? null : (
-          <li>
+      <ul className="grid grid-cols-2 gap-2 max-[239px]:grid-cols-1">
+        {tuilesPlus.map((t) => (
+          <li key={t.cle}>
             <a
-              href={journeeIa}
-              aria-current={surJourneeIa ? "page" : undefined}
-              className="text-fg flex min-h-[48px] items-center gap-3 text-[18px] font-semibold"
+              href={t.href}
+              aria-current={t.actif ? "page" : undefined}
+              className={`focus-visible:outline-mocha flex h-full min-h-[88px] min-w-0 flex-col justify-between gap-2 rounded-2xl p-3 text-[18px] leading-tight font-bold [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid ${t.fond} ${t.actif ? "ring-terracotta-deep ring-4 ring-inset" : ""}`}
             >
-              <Icone nom="journee" taille={22} />
-              {TEXTES_JOURNEE_IA.menu}
+              <Icone nom={t.icone} taille={28} />
+              {t.texte}
             </a>
           </li>
-        )}
-        {dansPlus.map((o) =>
-          lien(o) === null ? null : (
-            <li key={o}>
-              <a
-                href={lien(o) ?? undefined}
-                aria-current={allume(o) ? "page" : undefined}
-                className="text-fg flex min-h-[48px] items-center gap-3 text-[18px] font-semibold"
-              >
-                <Icone nom={ICONE[o]} taille={22} />
-                {libelle(o, false)}
-              </a>
-            </li>
-          ),
-        )}
+        ))}
       </ul>
     </nav>
   );
@@ -417,7 +527,12 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
           <Logo className="mx-auto h-auto w-[108px] shrink-0" />
           <div className="mt-2 flex shrink-0 flex-col items-center rounded-3xl bg-white/[0.07] px-3 py-2 text-center">
             <span className="rounded-full shadow-[0_0_0_3px_var(--color-pep-safran),0_10px_18px_-6px_var(--color-ink)]">
-              <PhotoCadre nom={prenom} dossier={dossierPhoto} className="size-16 text-[26px]" />
+              <PhotoLien
+                href={versPhoto(visibles.includes("documents"))}
+                nom={prenom}
+                dossier={dossierPhoto}
+                className="size-16 text-[26px]"
+              />
             </span>
             <p className="mt-1.5 max-w-full truncate text-[20px] font-extrabold">{prenom}</p>
             {depuis ? <p className="text-mocha-fg-muted text-[18px]">{T.depuis(depuis)}</p> : null}
@@ -475,12 +590,11 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
               {T.aide}
             </a>
           ) : null}
-          {aMonCompte && lien("documents") !== null ? (
+          {aMonCompte && versPhoto(true) !== null ? (
             <a
-              href={lien("documents") ?? undefined}
-              aria-label={T.mesDocuments}
-              aria-current={allume("documents") ? "page" : undefined}
-              className="flex size-[48px] items-center justify-center"
+              href={versPhoto(true) ?? undefined}
+              aria-label={T.maPhoto}
+              className="focus-visible:outline-terracotta flex size-[48px] items-center justify-center focus-visible:outline-2 focus-visible:outline-solid"
             >
               <span className="rounded-full shadow-[0_0_0_2px_var(--color-pep-safran)]">
                 <PhotoCadre
@@ -498,10 +612,24 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
         id="contenu"
         className="mx-auto w-full max-w-5xl px-4 pt-6 pb-[calc(8rem+env(safe-area-inset-bottom))] text-[clamp(1.125rem,1.05rem+0.3vw,1.25rem)] max-[239px]:pb-6 min-[900px]:px-10 min-[900px]:pb-12 [&_#email-titre]:font-sans [&_#email-titre]:text-[22px] [&_#email-titre]:leading-tight [&_#email-titre]:font-extrabold"
       >
-        <h1 className="text-[min(clamp(2.25rem,1.6rem+2vw,3.5rem),13.5vw)] leading-tight font-extrabold">
-          <TitreAccentue titre={titre} />
-        </h1>
-        {sousTitre ? <p className="mt-1 text-[1.125rem] opacity-80">{sousTitre}</p> : null}
+        {p.sansTitre || p.titreDansLaVue ? null : p.bandeau ? (
+          <TeteBandeau
+            titre={titre}
+            sousTitre={sousTitre}
+            // Les règlements des challenges : leurs pages servent aussi l'espace actuel, le dessin est posé ici.
+            {...(actif === "challenge"
+              ? { decor: <Contrat className="sb-decor sb-decor-bandeau" /> }
+              : {})}
+            {...p.bandeau}
+          />
+        ) : (
+          <>
+            <h1 className="sb-titre-page font-extrabold">
+              <TitreAccentue titre={titre} />
+            </h1>
+            {sousTitre ? <p className="mt-1 text-[1.125rem] opacity-80">{sousTitre}</p> : null}
+          </>
+        )}
         {sousOnglets.length > 1 ? (
           <div className="mt-4">
             <OngletsSoulignes etiquette={SOUS_ONGLETS.titre} onglets={sousOnglets} />
@@ -547,6 +675,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
             fermer={T.plusFermer}
             classeCase={`${CASE_BARRE} text-fg`}
             actif={plusActif}
+            dessin={<Icone nom="plus" taille={24} />}
           >
             {listePlus}
             <Deconnexion id={id} jeton={jeton} surMocha={false} />

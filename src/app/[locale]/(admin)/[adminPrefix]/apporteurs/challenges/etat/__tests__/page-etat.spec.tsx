@@ -85,11 +85,16 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllEnvs());
 
 describe("état du programme", () => {
-  it("les anciens réglages allumés, le neuf éteint : introuvable", async () => {
-    vi.stubEnv("APPORTEUR_CHALLENGES_ESPACE_ENABLED", "true");
-    vi.stubEnv("APPORTEUR_CHALLENGES_PRIMES_ENABLED", "true");
+  it("niveaux et primes éteints : introuvable", async () => {
+    vi.stubEnv("APPORTEUR_CHALLENGES_PRIMES_ENABLED", "");
     vi.stubEnv("APPORTEUR_CHALLENGES_PALIERS_ENABLED", "");
     await expect(rendre()).rejects.toThrow("NOT_FOUND");
+  });
+
+  it("primes allumées sans les niveaux : ouverte, la panne du constat reste visible (F-M1)", async () => {
+    vi.stubEnv("APPORTEUR_CHALLENGES_PRIMES_ENABLED", "true");
+    vi.stubEnv("APPORTEUR_CHALLENGES_PALIERS_ENABLED", "");
+    expect(await rendre()).toContain("Conditions d’allumage");
   });
 
   it("sans le droit : refus, rien d'autre", async () => {

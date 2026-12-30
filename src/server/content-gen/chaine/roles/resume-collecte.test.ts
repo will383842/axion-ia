@@ -1,7 +1,13 @@
 /** Diagnostic de la collecte (essai C44) : ce que l'abandon dit quand le dossier est insuffisant. */
 import { describe, expect, it } from "vitest";
 import { collecterFaits } from "./collecteur-faits";
-import { CompteurCout, extraitBorne, type AppelModele, type ReponseModele } from "./commun";
+import {
+  CompteurCout,
+  PlafondAtteintError,
+  extraitBorne,
+  type AppelModele,
+  type ReponseModele,
+} from "./commun";
 import { RESUME_COLLECTE_MAX, resumerCollecte } from "./resume-collecte";
 
 const entree = {
@@ -71,7 +77,6 @@ describe("dossier insuffisant : diagnostic rendu avec l'abandon", () => {
   it.each([
     ["illisible", reponse([], { texte: "désolé" }), 0.1, "faite mais illisible"],
     ["non lancée", reponse([]), 0.6, "stoppée par le plafond avant l'appel"],
-    ["payée puis perdue", reponse([], { coutUsd: 0.95 }), 0.1, "payée puis perdue"],
   ])("relance %s", async (_nom, seconde, premierCout, attendu) => {
     const r = await collecterFaits(
       entree,
@@ -80,6 +85,20 @@ describe("dossier insuffisant : diagnostic rendu avec l'abandon", () => {
     );
     expect(r.diagnostic).toContain(attendu);
     // Le dossier de la 1re passe est gardé.
+    expect(r.faits).toHaveLength(1);
+  });
+
+  it("relance payée puis perdue (arrêt au plafond pendant un tour en pause)", async () => {
+    let n = 0;
+    const r = await collecterFaits(
+      entree,
+      async () => {
+        if (n++ === 0) return reponse([fait()]);
+        throw new PlafondAtteintError("pause", "collecteur", 0.5);
+      },
+      new CompteurCout(),
+    );
+    expect(r.diagnostic).toContain("payée puis perdue");
     expect(r.faits).toHaveLength(1);
   });
 

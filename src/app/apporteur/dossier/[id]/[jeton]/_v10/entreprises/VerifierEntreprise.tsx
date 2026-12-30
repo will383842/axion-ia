@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 
+import { DeclarerOuVoir } from "../declarer/DeclarerOuVoir";
 import { verifierEntrepriseAction } from "../verifier/actions";
 import { COOKIE_VERIFICATION, TEXTES_VERIFIER as T } from "./textes-verifier";
 
@@ -51,6 +52,14 @@ export async function VerifierEntreprise({
             </>
           ) : null}
         </p>
+        {message && (code === "disponible" || code === "deja_a_vous") ? (
+          <DeclarerOuVoir
+            id={id}
+            jeton={jeton}
+            siret={numero && /^\d{14}$/.test(numero) ? numero : null}
+            disponibilite={code}
+          />
+        ) : null}
         <form action={verifierEntrepriseAction} className="space-y-3">
           <input type="hidden" name="id" value={id} />
           <input type="hidden" name="jeton" value={jeton} />

@@ -31,7 +31,7 @@ export function enBref(dateLisible: string, enPdf = false): string {
   const suite = enPdf
     ? "Le texte complet est dans le PDF à télécharger ; le contact presse est sur cette page."
     : "Le texte complet est sur cette page, avec le contact presse.";
-  return `${PHRASE_ENTITE} Ce communiqué, daté du ${dateLisible}, est publié dans la salle de presse d’Axion-IA.com. ${suite}`;
+  return `${PHRASE_ENTITE} Ce communiqué, daté du ${dateLisible}, est publié dans l’espace presse d’Axion-IA.com. ${suite}`;
 }
 
 export const FICHE = { date: "Date", type: "Type", contact: "Contact presse" } as const;
@@ -46,7 +46,7 @@ export const TUILES_SALLE: ReadonlyArray<{
   titre: string;
   detail: string;
 }> = [
-  { href: CHEMIN_SALLE, titre: "Salle de presse", detail: "Faits, communiqués, contact" },
+  { href: CHEMIN_SALLE, titre: "Espace presse", detail: "Faits, communiqués, contact" },
   { href: CHEMIN_KIT, titre: "Kit média", detail: "Logos, couleurs, portrait" },
   { href: "/contact", titre: "Nous écrire", detail: "Une question, une interview" },
 ];

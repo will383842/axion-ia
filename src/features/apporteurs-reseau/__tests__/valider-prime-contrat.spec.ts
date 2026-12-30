@@ -33,6 +33,7 @@ const h = vi.hoisted(() => ({
   statutPrime: "a_valider",
   commissions: [] as Array<Record<string, unknown>>,
   journal: [] as Array<Record<string, unknown>>,
+  accords: [] as Array<Record<string, unknown>>,
 }));
 
 vi.mock("@/auth", () => ({ auth: async () => ({ user: { id: "adm-1", role: "super_admin" } }) }));
@@ -126,6 +127,7 @@ vi.mock("@/lib/prisma", () => {
         return { id: "comm-1" };
       },
     },
+    challengeMandatFacture: { findMany: async () => h.accords },
     activityLog: {
       create: async ({ data }: { data: Record<string, unknown> }) => h.journal.push(data),
     },
@@ -168,6 +170,7 @@ beforeEach(() => {
     statutPrime: "a_valider",
     commissions: [],
     journal: [],
+    accords: [],
   });
 });
 
@@ -236,6 +239,43 @@ describe("prime due sans avenant", () => {
       expect(!r.ok && r.message).not.toMatch(/avenant|mandat/i);
     },
   );
+});
+
+describe("accord « faites la facture de ma prime »", () => {
+  const accord = (challengeId: string, retireLe: Date | null = null) => ({
+    id: "m1",
+    apporteurId: APP,
+    challengeId,
+    donneLe: new Date("2027-01-21T00:00:00Z"),
+    canal: "espace_clic",
+    retireLe,
+  });
+
+  it("accord actif : la prime validée n'attend aucune facture de la personne", async () => {
+    h.reglement = COMMANDE;
+    h.accords = [accord(CH)];
+    await accepteeSurAutofacture();
+    expect(h.journal[0]!["changes"]).not.toHaveProperty("factureParLApporteur");
+  });
+  it.each([
+    ["retiré", accord(CH, new Date("2027-01-22T00:00:00Z"))],
+    ["d'un autre challenge", accord("autre")],
+  ])("accord %s : la personne envoie sa facture", async (_nom, a) => {
+    h.reglement = COMMANDE;
+    h.accords = [a];
+    await accepteeSurFacture();
+  });
+  it("accord sans contrat ni règlement qui doive la prime : il n'ouvre rien", async () => {
+    h.accords = [accord(CH)];
+    await refusee("contrat_primes");
+  });
+  it("entreprise fermée et contrat fini : l'accord ne fait pas facturer à sa place", async () => {
+    h.reglement = FERMEE;
+    h.accords = [accord(CH)];
+    h.active = false;
+    h.resilieLe = "2027-01-22";
+    await accepteeSurFacture();
+  });
 });
 
 // Challenge publié le 01/01/2027 à 9 h (Paris), dernier jour le 31/01/2027.

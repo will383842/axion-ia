@@ -35,6 +35,9 @@ describe("noms des départements", () => {
     expect(localiserDansDepartement("59")).toBe("dans le Nord");
     expect(localiserDansDepartement("75")).toBe("à Paris");
     expect(localiserDansDepartement("973")).toBe("en Guyane");
+    expect(localiserDansDepartement("2A")).toBe("en Corse-du-Sud");
+    expect(localiserDansDepartement("2a")).toBe("en Corse-du-Sud");
+    expect(localiserDansDepartement("2B")).toBe("en Haute-Corse");
   });
 
   it("la phrase de lieu écrit le nom du département, jamais son numéro", () => {

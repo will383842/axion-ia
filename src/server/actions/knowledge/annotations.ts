@@ -9,7 +9,7 @@
  * dérivés de la session admin (plus de spoofing form-data).
  */
 
-"use server";
+import "server-only";
 
 import { prisma } from "@/lib/prisma";
 import { requireAdminWrite } from "./_guards";

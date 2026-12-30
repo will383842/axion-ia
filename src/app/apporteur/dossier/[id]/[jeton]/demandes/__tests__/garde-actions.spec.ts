@@ -171,3 +171,24 @@ describe("formulaireRappelGarde", () => {
     expect(h.rappel).not.toHaveBeenCalled();
   });
 });
+
+describe("aucun geste technique sans réponse", () => {
+  it("panne du moteur : le refus revient dans la carte", async () => {
+    h.clic.mockRejectedValue(new Error("base"));
+    await formulaireGarde(fd());
+    expect(h.redir).toHaveBeenCalledWith(
+      `/apporteur/dossier/app1/j/demandes?geste=geste_refuse&demande=${ID}#demande-${ID}`,
+    );
+  });
+  it("case de rappel : enregistrée ou non, la page le dit", async () => {
+    await formulaireRappelGarde(fd({ rappel: "1" }));
+    expect(h.redir).toHaveBeenLastCalledWith(
+      "/apporteur/dossier/app1/j/demandes?geste=rappel_enregistre#retour-rappel",
+    );
+    h.rappel.mockResolvedValueOnce(false);
+    await formulaireRappelGarde(fd({ rappel: "1" }));
+    expect(h.redir).toHaveBeenLastCalledWith(
+      "/apporteur/dossier/app1/j/demandes?geste=rappel_echec#retour-rappel",
+    );
+  });
+});

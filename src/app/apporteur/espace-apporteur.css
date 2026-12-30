@@ -88,15 +88,9 @@ header.h-14[class*="bg-mocha"] > :last-child {
  * NOUVEL espace : le dessin de la charte (§ 7 et § 8), sous `[data-cadre-v10]` seulement.
  * - La coquille ne déclare Manrope que jusqu'à 600 : l'axe « wght » est posé ici pour que les titres en 800 et le
  *   gras en 700 sortent vraiment à ces graisses, sans télécharger un fichier de plus.
- * - Le mot d'accent : Fraunces italique (même fichier que le site), chargé seulement là où il est écrit.
+ * - Le mot d'accent : Fraunces italique (même fichier que le site, déclaré dans `layout.tsx`), chargé
+ *   seulement là où il est écrit.
  */
-@font-face {
-  font-family: "Fraunces accent";
-  src: url("../../fonts/fraunces-latin-var-italic.woff2") format("woff2");
-  font-style: italic;
-  font-weight: 400 600;
-  font-display: swap;
-}
 [data-cadre-v10] :is(.font-bold, h3) {
   font-variation-settings: "wght" 700;
 }
@@ -107,7 +101,7 @@ header.h-14[class*="bg-mocha"] > :last-child {
   letter-spacing: -0.035em;
 }
 [data-cadre-v10] h1 em[data-accent] {
-  font-family: "Fraunces accent", var(--font-serif);
+  font-family: var(--font-fraunces-accent), var(--font-serif);
   font-style: italic;
   font-weight: 400;
   font-variation-settings:
@@ -123,12 +117,1193 @@ header.h-14[class*="bg-mocha"] > :last-child {
     0 12px 24px -10px color-mix(in srgb, var(--color-mocha) 16%, transparent),
     0 28px 48px -26px color-mix(in srgb, var(--color-mocha) 22%, transparent);
 }
+/* Fraunces ne sert qu'au mot d'accent : les titres des pièces partagées avec l'espace actuel passent en Manrope. */
+[data-cadre-v10] main .font-serif:not(em) {
+  font-family: var(--font-sans);
+  font-variation-settings: "wght" 800;
+}
+/* Le premier bloc d'une page commence à la même hauteur sur chaque écran. */
+[data-cadre-v10] main#contenu > :first-child,
+[data-cadre-v10] main#contenu > [data-accueil-v10] > :first-child {
+  margin-top: 0;
+}
+/* Tous les boutons du nouvel espace sont des pilules, y compris ceux des pièces partagées avec l'espace actuel. */
+[data-cadre-v10]
+  main
+  :is(a, button):is(
+    .bg-terracotta,
+    .bg-terracotta-deep,
+    .border-terracotta,
+    .border-terracotta-deep
+  ) {
+  border-radius: var(--radius-full, 9999px);
+}
 /* Les boutons pleins brique des vues : en dégradé. Désactivés ou survolés, ils gardent le fond uni de leurs classes. */
-[data-cadre-v10] main :is(a, button).bg-terracotta:not(:disabled, :hover) {
+[data-cadre-v10]
+  main
+  :is(a, button):is(.bg-terracotta, .bg-terracotta-deep):not(:disabled, :hover, [aria-current]) {
   background-image: linear-gradient(
     135deg,
     var(--color-terracotta-deep),
     var(--color-terracotta) 60%
   );
   box-shadow: 0 8px 18px -8px var(--color-terracotta);
+}
+
+/*
+ * NOUVEL espace, STYLE B (choisi le 28/12/2026) : les briques partagées de `_v10/blocs`.
+ * Une seule échelle de tailles, de 390 à 1440 px. Couleurs : jetons de la charte uniquement.
+ */
+[data-cadre-v10] main {
+  --sb-montant: clamp(2.5rem, 2.471rem + 1.143vw, 3.5rem);
+  --sb-page: clamp(1.625rem, 1.611rem + 0.571vw, 2.125rem);
+  --sb-chiffre: clamp(1.375rem, 1.407rem + 0.381vw, 1.75rem);
+  --sb-carte: clamp(1.25rem, 1.227rem + 0.095vw, 1.3125rem);
+  --sb-texte: 1.125rem;
+  --sb-rayon: 1.5rem;
+  --sb-rayon-petit: 1rem;
+  --sb-ombre: 0 12px 24px -18px color-mix(in srgb, var(--color-mocha) 55%, transparent);
+}
+
+/* Mosaïque et cartes. */
+[data-cadre-v10] .sb-mosaique {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 0.875rem;
+}
+[data-cadre-v10] .sb-case {
+  grid-column: span 12;
+  display: flex;
+  min-width: 0;
+}
+[data-cadre-v10] .sb-case > * {
+  flex: 1;
+  min-width: 0;
+}
+[data-cadre-v10] .sb-case[data-moitie] {
+  grid-column: span 6;
+}
+@media (min-width: 900px) {
+  [data-cadre-v10] .sb-case[data-largeur="3"] {
+    grid-column: span 6;
+  }
+}
+@media (min-width: 1240px) {
+  [data-cadre-v10] .sb-case[data-largeur="3"] {
+    grid-column: span 3;
+  }
+  [data-cadre-v10] .sb-case[data-largeur="4"] {
+    grid-column: span 4;
+  }
+  [data-cadre-v10] .sb-case[data-largeur="5"] {
+    grid-column: span 5;
+  }
+  [data-cadre-v10] .sb-case[data-largeur="6"] {
+    grid-column: span 6;
+  }
+  [data-cadre-v10] .sb-case[data-largeur="7"] {
+    grid-column: span 7;
+  }
+  [data-cadre-v10] .sb-case[data-largeur="8"] {
+    grid-column: span 8;
+  }
+}
+[data-cadre-v10] .sb-bloc {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-radius: var(--sb-rayon);
+  font-size: var(--sb-texte);
+}
+@media (min-width: 900px) {
+  [data-cadre-v10] .sb-bloc {
+    padding: 1.25rem;
+  }
+}
+[data-cadre-v10] .sb-bloc h2:not(.sb-titre-page) {
+  font-size: var(--sb-carte);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+[data-cadre-v10] a.sb-bloc:hover {
+  box-shadow: var(--sb-ombre);
+}
+[data-cadre-v10] .sb-bloc:focus-visible,
+[data-cadre-v10] .sb-bloc :focus-visible {
+  outline: 3px solid var(--sb-focus, var(--color-mocha));
+  outline-offset: 3px;
+}
+/* Une carte entière en lien : l'anneau est tracé DANS la carte, seul endroit où sa couleur se voit à coup sûr. */
+[data-cadre-v10] .sb-bloc:focus-visible {
+  outline-offset: -6px;
+}
+/* Chaque fond repart de zéro : une carte claire posée dans un bloc sombre ne garde pas ses accents. */
+[data-cadre-v10] [data-fond] {
+  --sb-accent: var(--color-terracotta-deep);
+  --sb-montant-couleur: currentColor;
+  --sb-focus: var(--color-mocha);
+  --sb-fait: var(--color-pep-vert);
+  --sb-fait-texte: var(--color-paper);
+  --sb-arc: var(--color-terracotta);
+  --sb-piste: var(--color-sand-deep);
+}
+[data-cadre-v10] [data-fond="blanc"] {
+  background: var(--color-paper);
+  color: var(--color-fg);
+  box-shadow: var(--sb-ombre);
+}
+[data-cadre-v10] [data-fond="sable"] {
+  color: var(--color-fg);
+  background: var(--color-sand);
+}
+[data-cadre-v10] [data-fond="peche"] {
+  color: var(--color-fg);
+  background: var(--color-terracotta-soft);
+}
+[data-cadre-v10] [data-fond="pechevif"] {
+  background: var(--color-pep-peche);
+  color: var(--color-ink);
+}
+[data-cadre-v10] [data-fond="jaune"] {
+  background: var(--color-pep-jaune-clair);
+  color: var(--color-ink);
+}
+[data-cadre-v10] [data-fond="safran"] {
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+  --sb-accent: var(--color-terracotta-deep);
+}
+[data-cadre-v10] [data-fond="encre"] {
+  --sb-focus: var(--color-mocha-fg);
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+  --sb-accent: var(--color-pep-safran);
+  --sb-montant-couleur: var(--color-pep-safran);
+  --sb-fait: var(--color-pep-vert-light);
+  --sb-fait-texte: var(--color-ink);
+  --sb-arc: var(--color-pep-safran);
+  --sb-piste: var(--color-mocha-soft);
+}
+[data-cadre-v10] [data-fond="terracotta"] {
+  --sb-focus: var(--color-mocha-fg);
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  --sb-accent: var(--color-pep-jaune-clair);
+  --sb-fait: var(--color-pep-jaune-clair);
+  --sb-fait-texte: var(--color-ink);
+  --sb-arc: var(--color-pep-jaune-clair);
+  --sb-piste: var(--color-terracotta-deep);
+}
+[data-cadre-v10] [data-fond="vert"] {
+  --sb-focus: var(--color-mocha-fg);
+  background: var(--color-pep-vert);
+  color: var(--color-mocha-fg);
+  --sb-accent: var(--color-pep-jaune-clair);
+  --sb-fait: var(--color-pep-vert-light);
+  --sb-fait-texte: var(--color-ink);
+  --sb-arc: var(--color-pep-jaune-clair);
+  --sb-piste: var(--color-mocha);
+}
+[data-cadre-v10] [data-fond="vertdoux"] {
+  color: var(--color-fg);
+  background: var(--color-pep-vert-soft);
+}
+
+/*
+ * « Mes supports » (nouvel espace, style B) : onglets sans JavaScript, mur de vraies vignettes.
+ * L'onglet ouvert est celui qui contient l'ancre de l'adresse ; sans ancre, « Fiches ». Sans `:has`, tout reste
+ * affiché, l'un sous l'autre : aucune fonction n'est perdue.
+ */
+[data-cadre-v10] .sb-onglets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+@media (min-width: 640px) {
+  [data-cadre-v10] .sb-onglets {
+    display: flex;
+    flex-wrap: wrap;
+  }
+}
+[data-cadre-v10] .sb-onglet {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 1.125rem;
+  border-radius: var(--radius-full, 9999px);
+  background: var(--color-sand);
+  color: var(--color-fg);
+}
+/* La rangée d'onglets reste visible sous l'en-tête collant : trois lignes au téléphone, une au-dessus. */
+[data-cadre-v10] .sb-ancre {
+  scroll-margin-top: 16rem;
+}
+@media (min-width: 640px) {
+  [data-cadre-v10] .sb-ancre {
+    scroll-margin-top: 9rem;
+  }
+}
+/* Chaque règle porte `:has` : un navigateur qui l'ignore écarte la règle entière, rien n'est donc masqué. */
+[data-cadre-v10] [data-onglets]:has([data-onglet] :target) > [data-onglet]:not(:has(:target)),
+[data-cadre-v10]
+  [data-onglets]:not(:has([data-onglet] :target))
+  > [data-onglet]:not([data-onglet="fiches"]) {
+  display: none;
+}
+[data-cadre-v10] [data-onglets]:not(:has([data-onglet] :target)) .sb-onglet[href="#fiches"],
+[data-cadre-v10] [data-onglets]:has([data-onglet="fiches"] :target) .sb-onglet[href="#fiches"],
+[data-cadre-v10] [data-onglets]:has([data-onglet="carte"] :target) .sb-onglet[href="#ma-carte"],
+[data-cadre-v10] [data-onglets]:has([data-onglet="kit"] :target) .sb-onglet[href="#kit-reseaux"],
+[data-cadre-v10] [data-onglets]:has([data-onglet="moi"] :target) .sb-onglet[href="#pour-moi"],
+[data-cadre-v10]
+  [data-onglets]:has([data-onglet="imprimer"] :target)
+  .sb-onglet[href="#bien-imprimer"] {
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+/* « Mon kit à imprimer » : le bandeau porte son titre quand son onglet est ouvert. */
+[data-cadre-v10] [data-titre-kit],
+[data-cadre-v10] [data-onglets]:has([data-onglet="imprimer"] :target) [data-titre-supports] {
+  display: none;
+}
+[data-cadre-v10] [data-onglets]:has([data-onglet="imprimer"] :target) [data-titre-kit] {
+  display: inline;
+}
+[data-cadre-v10] .sb-mur {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem 0.875rem;
+}
+@media (max-width: 339px) {
+  [data-cadre-v10] .sb-mur {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (min-width: 900px) {
+  [data-cadre-v10] .sb-mur {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.625rem 1.25rem;
+  }
+}
+[data-cadre-v10] .sb-miniature {
+  box-shadow: var(--sb-ombre);
+}
+[data-cadre-v10] .sb-vignette-carte {
+  display: flex;
+  aspect-ratio: 85 / 55;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--sb-rayon-petit);
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  box-shadow: var(--sb-ombre);
+}
+
+/* Accueil au petit téléphone : le montant, sa date et « Déclarer » tiennent sans défiler. */
+@media (max-width: 399px) {
+  [data-cadre-v10] [data-activite] .sb-tete-bas {
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    justify-content: space-between;
+  }
+  [data-cadre-v10] [data-activite] .sb-montant[data-taille="geant"] {
+    font-size: 8.4vw;
+  }
+}
+
+/* Le bloc de tête. */
+[data-cadre-v10] .sb-titre-page {
+  font-size: var(--sb-page);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+[data-cadre-v10] .sb-bloc h1 em[data-accent],
+[data-cadre-v10] .sb-tete h1 em[data-accent],
+[data-cadre-v10] .sb-tete h2 em[data-accent] {
+  font-family: var(--font-fraunces-accent), var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-variation-settings:
+    "opsz" 144,
+    "SOFT" 100;
+  color: var(--sb-accent, var(--color-terracotta));
+}
+[data-cadre-v10] .sb-tete-bas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.875rem 1.75rem;
+}
+
+/* « Mes supports » : le titre est dans le bandeau de la page ; celui du cadre reste lu, pas vu. */
+[data-cadre-v10] main:has([data-supports-v10]) > h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: clip;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Les montants. */
+[data-cadre-v10] .sb-montant {
+  display: block;
+  font-variation-settings: "wght" 800;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+  font-size: var(--sb-chiffre);
+}
+[data-cadre-v10] .sb-montant[data-taille="geant"] {
+  font-size: min(var(--sb-montant), 13vw);
+  letter-spacing: -0.05em;
+  color: var(--sb-montant-couleur, inherit);
+}
+[data-cadre-v10] .sb-montant small {
+  font-size: var(--sb-texte);
+  letter-spacing: 0;
+}
+
+/* Les pastilles. */
+[data-cadre-v10] .sb-pastille {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: fit-content;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--radius-full, 9999px);
+  background: var(--color-sand);
+  color: var(--color-fg);
+  font-size: var(--sb-texte);
+  font-weight: 800;
+}
+[data-cadre-v10] .sb-pastille[data-ton="vert"] {
+  background: var(--color-pep-vert-soft);
+  color: var(--color-pep-vert);
+}
+[data-cadre-v10] .sb-pastille[data-ton="safran"] {
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+}
+[data-cadre-v10] .sb-pastille[data-ton="brique"] {
+  background: var(--color-terracotta-soft);
+  color: var(--color-terracotta-deep);
+}
+
+/* La barre d'étapes. */
+[data-cadre-v10] .sb-etapes {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 19rem;
+}
+[data-cadre-v10] .sb-trait {
+  flex: 1;
+  height: 5px;
+  background: var(--color-sand-deep);
+}
+[data-cadre-v10] .sb-trait[data-fait] {
+  background: var(--sb-fait, var(--color-pep-vert));
+}
+[data-cadre-v10] .sb-point {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 50%;
+  background: var(--color-sand-deep);
+}
+[data-cadre-v10] .sb-point[data-etat="fait"] {
+  background: var(--sb-fait, var(--color-pep-vert));
+}
+[data-cadre-v10] .sb-point[data-etat="ici"],
+[data-cadre-v10] .sb-point[data-etat="fini"] {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  box-shadow: 0 0 0 3px var(--color-paper);
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+}
+[data-cadre-v10] .sb-point[data-etat="fini"] {
+  background: var(--sb-fait, var(--color-pep-vert));
+  color: var(--sb-fait-texte, var(--color-paper));
+}
+
+/* La jauge ronde. */
+[data-cadre-v10] .sb-jauge {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 6.5rem;
+  height: 6.5rem;
+  text-align: center;
+  line-height: 1.05;
+  font-weight: 800;
+}
+[data-cadre-v10] .sb-jauge svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  rotate: -90deg;
+  fill: none;
+  stroke-width: 11;
+}
+[data-cadre-v10] .sb-jauge-piste {
+  stroke: var(--sb-piste, var(--color-sand-deep));
+}
+[data-cadre-v10] .sb-jauge-arc {
+  stroke: var(--sb-arc, var(--color-terracotta));
+  stroke-linecap: round;
+}
+[data-cadre-v10] .sb-jauge b {
+  display: block;
+  font-size: var(--sb-chiffre);
+}
+
+/* La date en feuille de calendrier. */
+[data-cadre-v10] .sb-date {
+  display: block;
+  flex: none;
+  width: max-content;
+  min-width: 7.5rem;
+  overflow: clip;
+  border-radius: var(--sb-rayon-petit);
+  background: var(--color-mocha-fg);
+  color: var(--color-ink);
+  box-shadow: var(--sb-ombre);
+  text-align: center;
+  font-weight: 800;
+  line-height: 1.1;
+}
+[data-cadre-v10] .sb-date-entete {
+  display: block;
+  padding: 0.5rem 0.75rem 0.375rem;
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+}
+[data-cadre-v10] [data-fond="terracotta"] .sb-date-entete {
+  background: var(--color-mocha);
+}
+[data-cadre-v10] .sb-date[data-ton="vert"] .sb-date-entete {
+  background: var(--color-pep-vert);
+}
+[data-cadre-v10] .sb-date[data-ton="safran"] .sb-date-entete {
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+}
+[data-cadre-v10] .sb-date-jour {
+  display: block;
+  padding-top: 0.25rem;
+  font-size: 2.125rem;
+  letter-spacing: -0.05em;
+}
+[data-cadre-v10] .sb-date[data-petite] .sb-date-jour {
+  font-size: var(--sb-chiffre);
+}
+[data-cadre-v10] .sb-date[data-petite] {
+  min-width: 6.5rem;
+}
+[data-cadre-v10] .sb-date-mois {
+  display: block;
+  padding: 0 0.75rem 0.625rem;
+}
+
+/* La façade d'une entreprise (auvent rayé). */
+[data-cadre-v10] .sb-facade {
+  --sb-auvent: var(--color-terracotta);
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3.375rem;
+  height: 3.125rem;
+  padding-top: 1.0625rem;
+  border-radius: 0.4375rem 0.4375rem 0.5625rem 0.5625rem;
+  background: var(--color-mocha-fg);
+  color: var(--color-ink);
+  font-weight: 800;
+  line-height: 1;
+}
+[data-cadre-v10] [data-fond="blanc"] > .sb-facade {
+  background: var(--color-sand);
+}
+[data-cadre-v10] .sb-facade::before {
+  content: "";
+  position: absolute;
+  inset: 0 -4px auto;
+  height: 1.125rem;
+  border-radius: 0.4375rem 0.4375rem 0 0;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--sb-auvent) 0 10.33px,
+    var(--color-paper) 10.33px 20.66px
+  );
+}
+[data-cadre-v10] .sb-facade[data-ton="vert"] {
+  --sb-auvent: var(--color-pep-vert);
+}
+[data-cadre-v10] .sb-facade[data-ton="neutre"] {
+  --sb-auvent: var(--color-chart-6);
+}
+[data-cadre-v10] .sb-facade[data-ton="fonce"] {
+  --sb-auvent: var(--color-terracotta-deep);
+}
+
+/* Les dessins posés dans un bloc : derrière le contenu, cachés quand la place manque. */
+[data-cadre-v10] .sb-decor {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  right: 0;
+  bottom: -0.5rem;
+  height: auto;
+}
+[data-cadre-v10] .sb-decor-pieces {
+  width: 11rem;
+  right: 1.25rem;
+}
+/* Les pièces n'ont de place qu'à côté du texte : il s'arrête avant elles. */
+@media (min-width: 900px) {
+  [data-cadre-v10] .sb-bloc:has(> .sb-decor-pieces) {
+    padding-right: 13rem;
+  }
+}
+[data-cadre-v10] .sb-decor-vitrine {
+  width: min(60%, 14rem);
+  bottom: 0;
+}
+[data-cadre-v10] .sb-decor-trophee {
+  width: 7rem;
+}
+[data-cadre-v10] .sb-decor-carnet {
+  width: 9rem;
+}
+@media (max-width: 899px) {
+  [data-cadre-v10] .sb-decor-pieces {
+    display: none;
+  }
+  [data-cadre-v10] .sb-decor-vitrine {
+    width: 7.5rem;
+  }
+  [data-cadre-v10] .sb-decor-carnet {
+    width: 5.5rem;
+  }
+}
+/* Le dessin d'un bandeau de tête : à droite, le texte s'arrête avant lui. */
+[data-cadre-v10] .sb-decor-bandeau {
+  width: 5.5rem;
+  right: 1rem;
+  bottom: 0.75rem;
+}
+[data-cadre-v10] .sb-bloc:has(> .sb-decor-bandeau) {
+  padding-right: 7.5rem;
+}
+@media (min-width: 900px) {
+  [data-cadre-v10] .sb-decor-bandeau {
+    width: 8rem;
+    right: 1.5rem;
+  }
+  [data-cadre-v10] .sb-bloc:has(> .sb-decor-bandeau) {
+    padding-right: 11rem;
+  }
+}
+/* Un bandeau d'une seule ligne laisse sa hauteur au dessin : il n'est jamais coupé. */
+@media (min-width: 380px) {
+  [data-cadre-v10] .sb-bloc:has(> .sb-decor-bandeau) {
+    min-height: 6.5rem;
+  }
+}
+@media (min-width: 900px) {
+  [data-cadre-v10] .sb-bloc:has(> .sb-decor-bandeau) {
+    min-height: 9rem;
+  }
+}
+@media (max-width: 379px) {
+  [data-cadre-v10] .sb-decor-bandeau {
+    display: none;
+  }
+  [data-cadre-v10] .sb-bloc:has(> .sb-decor-bandeau) {
+    padding-right: 1rem;
+  }
+}
+@media (max-width: 239px) {
+  [data-cadre-v10] .sb-decor {
+    display: none;
+  }
+  [data-cadre-v10] .sb-etapes {
+    max-width: 100%;
+  }
+}
+/* « Mon carnet » au style B : fiches repliées, deux colonnes sur grand écran, téléphone à côté du nom. */
+[data-cadre-v10] [data-carnet] .sb-carnet-tete {
+  padding-right: 7rem;
+}
+[data-cadre-v10] [data-carnet] .sb-fiches {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 0.75rem;
+}
+@media (min-width: 1240px) {
+  [data-cadre-v10] [data-carnet] .sb-fiches {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  [data-cadre-v10] [data-carnet] .sb-fiches > li:has(details[open]) {
+    grid-column: 1 / -1;
+  }
+}
+/* La façade est posée dans le repli, pas sous le fond : son mur garde la couleur des cartes blanches. */
+[data-cadre-v10] [data-carnet] .sb-fiches .sb-facade {
+  background: var(--color-sand);
+}
+/* Le téléphone et le signe d'ouverture se partagent le bord droit, sans recouvrir le nom. */
+[data-cadre-v10] [data-carnet] .sb-fiches > li > details > summary[data-tel] {
+  padding-right: 6.25rem;
+}
+[data-cadre-v10] [data-carnet] .sb-fiches [data-appel] {
+  position: absolute;
+  right: 2.75rem;
+  bottom: auto;
+  top: 0.75rem;
+}
+/* Un message au-dessus de la fiche décale le repli : le bouton suit. */
+[data-cadre-v10] [data-carnet] .sb-fiches > li > [role="status"] ~ [data-appel] {
+  top: auto;
+  position: static;
+  margin: 0 0.75rem 0.75rem;
+}
+@media (max-width: 379px) {
+  [data-cadre-v10] [data-carnet] .sb-fiches > li > details > summary .sb-facade,
+  [data-cadre-v10] [data-carnet] .sb-carnet-tete .sb-decor {
+    display: none;
+  }
+  [data-cadre-v10] [data-carnet] .sb-carnet-tete {
+    padding-right: 1rem;
+  }
+}
+[data-cadre-v10] [data-carnet] [data-ligne-repliee] {
+  border-radius: var(--sb-rayon);
+  background: var(--color-paper);
+  box-shadow: var(--sb-ombre);
+}
+
+/* Lignes repliées de 64 px : le signe d'ouverture est centré. */
+[data-cadre-v10] [data-carnet][data-vue-b] details[data-ligne-repliee] > summary::after {
+  top: 1.5rem;
+}
+[data-cadre-v10] [data-carnet][data-vue-b] details[data-ligne-repliee][open] > summary::after {
+  top: 1.75rem;
+}
+
+/*
+ * Les dernières pages comme les maquettes jugées : bandeau et dessin, cartes de couleur, repli, boîte de réponse.
+ */
+[data-cadre-v10] .sb-pile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  min-width: 0;
+}
+[data-cadre-v10] .sb-pile > * {
+  min-width: 0;
+}
+[data-cadre-v10] main.sb-seul {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 43rem;
+  padding: 1rem 0.75rem 4rem;
+}
+[data-cadre-v10] .sb-seul-logo {
+  height: auto;
+  width: 7rem;
+  margin: 0 auto 0.5rem;
+}
+[data-cadre-v10] .sb-bandeau {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.5rem;
+}
+[data-cadre-v10] .sb-bandeau-texte {
+  display: flex;
+  flex: 1 1 15rem;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+[data-cadre-v10] .sb-bandeau-dessin svg {
+  width: 6.5rem;
+  height: auto;
+}
+[data-cadre-v10] .sb-bandeau-dessin .sb-decor {
+  position: static;
+  z-index: auto;
+}
+[data-cadre-v10] .sb-bandeau .sb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+[data-cadre-v10] .sb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+[data-cadre-v10] .sb-bouton {
+  display: inline-flex;
+  min-height: 56px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 2px solid transparent;
+  border-radius: var(--radius-full, 9999px);
+  padding: 0.5rem 1.5rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+}
+[data-cadre-v10] .sb-bouton[data-ton="safran"] {
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+}
+[data-cadre-v10] .sb-bouton[data-ton="brique"] {
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+}
+[data-cadre-v10] .sb-bouton[data-ton="clair"] {
+  background: var(--color-terracotta-soft);
+  color: var(--color-terracotta-deep);
+}
+[data-cadre-v10] .sb-bouton[data-ton="bord"] {
+  border-color: currentcolor;
+}
+[data-cadre-v10] .sb-bouton:disabled {
+  background: var(--color-sand-deep);
+  color: var(--color-fg-soft);
+  cursor: not-allowed;
+}
+[data-cadre-v10] .sb-bouton:focus-visible {
+  outline: 3px solid var(--sb-focus, var(--color-mocha));
+  outline-offset: 3px;
+}
+[data-cadre-v10] .sb-cartes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.875rem;
+}
+[data-cadre-v10] .sb-carte-rond {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-mocha);
+  color: var(--color-pep-safran);
+}
+[data-cadre-v10] .sb-moins ul {
+  display: grid;
+  gap: 0.5rem;
+  list-style: "– ";
+  padding-left: 1.25rem;
+}
+[data-cadre-v10] .sb-repli {
+  border-radius: var(--sb-rayon);
+  background: var(--color-paper);
+  box-shadow: var(--sb-ombre);
+}
+[data-cadre-v10] .sb-repli > summary {
+  display: flex;
+  min-height: 64px;
+  cursor: pointer;
+  list-style: none;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 1.25rem;
+  font-weight: 800;
+}
+[data-cadre-v10] .sb-repli > summary::-webkit-details-marker {
+  display: none;
+}
+[data-cadre-v10] .sb-repli > summary:focus-visible {
+  outline: 3px solid var(--color-mocha);
+  outline-offset: -4px;
+}
+[data-cadre-v10] .sb-repli-corps {
+  min-width: 0;
+  padding: 0 1.25rem 1.25rem;
+  overflow-wrap: break-word;
+}
+/* La boîte de réponse, sur fond mocha : les cases y gardent leur texte entier. */
+[data-cadre-v10] .sb-reponse {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  border-radius: var(--sb-rayon);
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+  padding: 1.25rem;
+  --sb-focus: var(--color-mocha-fg);
+}
+[data-cadre-v10] .sb-reponse :is(label, .sb-case-reponse) {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  border-radius: var(--sb-rayon-petit);
+  background: var(--color-mocha-soft);
+  color: var(--color-mocha-fg);
+  padding: 0.875rem;
+  margin: 0;
+  box-shadow: none;
+  cursor: pointer;
+}
+[data-cadre-v10] .sb-reponse :is(label, .sb-case-reponse) span {
+  color: inherit;
+}
+[data-cadre-v10] .sb-reponse :is(legend, p, h2) {
+  color: inherit;
+}
+[data-cadre-v10] .sb-reponse :is(.sb-alerte, [role="alert"]) {
+  border-radius: var(--sb-rayon-petit);
+  background: var(--color-terracotta-soft);
+  color: var(--color-fg);
+  padding: 0.75rem;
+}
+[data-cadre-v10] .sb-reponse a {
+  color: inherit;
+}
+[data-cadre-v10] [data-page-menu] h2 {
+  font-size: var(--sb-carte);
+}
+/* Les formulaires posés dans un bandeau foncé (nouveau lien) : bouton safran, comme les autres. */
+[data-cadre-v10] .sb-bandeau[data-fond="encre"] form button {
+  border-radius: var(--radius-full, 9999px);
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+  padding-inline: 1.5rem;
+}
+[data-cadre-v10] .sb-bandeau[data-fond="encre"] form button:disabled {
+  opacity: 0.6;
+}
+[data-cadre-v10] .sb-bandeau[data-fond="encre"] p {
+  color: inherit;
+}
+[data-cadre-v10] .sb-reponse label ul {
+  color: inherit;
+}
+/* Les cases d'un groupe : séparées, comme les autres enfants de la boîte. */
+[data-cadre-v10] .sb-reponse fieldset :is(label, .sb-case-reponse) {
+  margin-top: 0.75rem;
+}
+/* Au téléphone, le dessin reste à droite du titre, comme sur les maquettes. */
+@media (max-width: 639px) {
+  [data-cadre-v10] .sb-bandeau {
+    padding: 1.25rem;
+    gap: 0.75rem;
+  }
+  [data-cadre-v10] .sb-bandeau-texte {
+    flex-basis: 11rem;
+  }
+  [data-cadre-v10] .sb-bandeau-dessin {
+    align-self: flex-start;
+  }
+  [data-cadre-v10] .sb-bandeau-dessin svg {
+    width: 4.5rem;
+  }
+}
+@media (max-width: 239px) {
+  [data-cadre-v10] .sb-bandeau-dessin {
+    display: none;
+  }
+}
+/* La boîte de réponse d'un avenant et de la signature : les boutons existants, lisibles sur le fond mocha. */
+[data-cadre-v10] .sb-reponse button {
+  min-height: 56px;
+  border: 2px solid currentcolor;
+  border-radius: var(--radius-full, 9999px);
+  background: transparent;
+  color: var(--color-mocha-fg);
+  padding-inline: 1.5rem;
+  font-size: 1.125rem;
+}
+[data-cadre-v10] .sb-reponse [data-barre-avenant] button:not(:disabled) {
+  border-color: var(--color-pep-safran);
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+}
+[data-cadre-v10] .sb-reponse [data-barre-avenant] a {
+  min-height: 56px;
+  border-radius: var(--radius-full, 9999px);
+}
+[data-cadre-v10] .sb-reponse button:disabled {
+  opacity: 0.6;
+}
+
+/* Sous 320 px (zoom), deux cases côte à côte coupaient les dates et les états. */
+@media (max-width: 319px) {
+  [data-cadre-v10] .sb-case[data-moitie] {
+    grid-column: span 12;
+  }
+}
+
+/* « Ma page web » au style B : les formulaires partagés avec l'espace actuel passent à 18 px ici seulement. */
+[data-cadre-v10] .sb-plancher .text-base,
+[data-cadre-v10] .sb-plancher [class~="text-[14px]"],
+[data-cadre-v10] .sb-plancher [class~="text-[16px]"],
+[data-cadre-v10] .sb-plancher [class~="text-[17px]"] {
+  font-size: 1.125rem;
+}
+
+/* « Mes entreprises » et « Demandes reçues » au style B. */
+[data-cadre-v10] main [data-declarer-b] button[popovertargetaction="show"]:not(:disabled) {
+  min-height: 56px;
+  border: 0;
+  border-radius: var(--radius-full, 9999px);
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+  padding-inline: 1.5rem;
+}
+[data-cadre-v10] [data-verifier-b] > * {
+  border: 0;
+  background: var(--color-pep-jaune-clair);
+  color: var(--color-ink);
+}
+[data-cadre-v10] .sb-jours {
+  display: grid;
+  place-content: center;
+  width: 6rem;
+  height: 6rem;
+  margin-top: 0.5rem;
+  border: 8px solid var(--color-terracotta-deep);
+  border-radius: var(--radius-full, 9999px);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  text-align: center;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+/* L'anneau des jours restants : safran sur une carte sombre. */
+[data-cadre-v10] :is([data-fond="terracotta"], [data-fond="encre"]) .sb-jours {
+  border-color: var(--color-pep-safran);
+}
+[data-cadre-v10] .sb-jours b {
+  font-size: 1.75rem;
+  font-weight: 800;
+}
+[data-cadre-v10] .sb-demande {
+  display: grid;
+  min-width: 0;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border-radius: var(--sb-rayon);
+}
+[data-cadre-v10] .sb-demande .sb-date {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+[data-cadre-v10] .sb-demande :is(button, a).rounded-xl {
+  border-radius: var(--radius-full, 9999px);
+}
+[data-cadre-v10] .sb-demande .sb-date-entete,
+[data-cadre-v10] .sb-demande .sb-date-mois {
+  font-size: 1.125rem;
+}
+[data-cadre-v10] .sb-demande .sb-date-jour {
+  padding: 0.25rem 0.75rem 0.5rem;
+  font-size: 1.5rem;
+}
+[data-cadre-v10] .sb-demande .sb-date-mois:empty {
+  display: none;
+}
+
+/* Signe d'ouverture de chaque bloc replié (entreprises et demandes). */
+[data-cadre-v10] [data-vue-b] details > summary {
+  position: relative;
+  padding-right: 2.75rem;
+}
+[data-cadre-v10] [data-vue-b] details > summary::after {
+  content: "";
+  position: absolute;
+  right: 1.125rem;
+  top: 1.25rem;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-right: 3px solid currentcolor;
+  border-bottom: 3px solid currentcolor;
+  transform: rotate(45deg);
+}
+[data-cadre-v10] [data-vue-b] details[open] > summary::after {
+  top: 1.5rem;
+  transform: rotate(-135deg);
+}
+
+/* Les autres replis sans dessin à eux : le même signe, à la place du triangle du navigateur. */
+[data-cadre-v10]
+  main
+  details
+  > summary:not(.list-none):not([data-vue-b] *):not(:has(svg, [aria-hidden])) {
+  list-style: none;
+}
+[data-cadre-v10]
+  main
+  details
+  > summary:not(.list-none):not([data-vue-b] *):not(
+    :has(svg, [aria-hidden])
+  )::-webkit-details-marker {
+  display: none;
+}
+[data-cadre-v10]
+  main
+  details
+  > summary:not(.list-none):not([data-vue-b] *):not(:has(svg, [aria-hidden]))::after {
+  content: "";
+  display: inline-block;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-left: 0.75rem;
+  border-right: 3px solid currentcolor;
+  border-bottom: 3px solid currentcolor;
+  transform: translateY(-0.2rem) rotate(45deg);
+}
+[data-cadre-v10]
+  main
+  details[open]
+  > summary:not(.list-none):not([data-vue-b] *):not(:has(svg, [aria-hidden]))::after {
+  transform: translateY(0.1rem) rotate(-135deg);
+}
+
+/* Le chemin d'une vente : les stations se rangent selon la place ; pointillé safran = des entreprises. */
+[data-cadre-v10] .sb-chemin {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 0.75rem 0;
+  margin-top: 0.75rem;
+}
+[data-cadre-v10] .sb-chemin > li {
+  min-width: 0;
+  border-top: 4px dotted var(--color-pep-safran);
+  padding: 0.5rem 0.5rem 0 0;
+}
+[data-cadre-v10] .sb-chemin > li:not([data-occupee]) {
+  border-top: 4px solid color-mix(in srgb, var(--color-mocha-fg) 25%, transparent);
+}
+[data-cadre-v10] .sb-chemin ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.375rem;
+}
+[data-cadre-v10] .sb-chemin-lien {
+  display: inline-flex;
+  min-width: 48px;
+  min-height: 48px;
+}
+/* « Ma page web » : le titre de la page est en tête du bloc, l'état se lit dessous, plus petit. */
+[data-cadre-v10] [data-etat-page] .sb-titre-page {
+  font-size: var(--sb-carte);
+}
+/* « Aide » : sans JavaScript, la page revient avec le repli fermé ; la confirmation ou l'erreur reste lisible. */
+[data-cadre-v10] #question:has([role="status"], [role="alert"])::details-content {
+  content-visibility: visible;
+  display: block;
+}
+
+/*
+ * NOUVEL espace : les pages qui gardent leurs textes et leurs gestes (avenants, signature, accès, règlements),
+ * habillées au style B sous `[data-page-b]`. Aucun mot ne change ; l'espace actuel n'a pas cette marque.
+ */
+[data-cadre-v10] [data-page-b-tete] em[data-accent] {
+  font-family: var(--font-fraunces-accent), var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-variation-settings:
+    "opsz" 144,
+    "SOFT" 100;
+  color: var(--color-pep-safran);
+}
+[data-cadre-v10] [data-page-b-tete] .sb-titre-page {
+  font-size: clamp(1.625rem, 1.611rem + 0.571vw, 2.125rem);
+}
+[data-cadre-v10] [data-page-b] {
+  font-size: 1.125rem;
+}
+[data-cadre-v10] [data-page-b] .text-xs,
+[data-cadre-v10] [data-page-b] .text-sm,
+[data-cadre-v10] [data-page-b] .text-base,
+[data-cadre-v10] [data-page-b] [class*="text-[1"]:not([class*="text-[18"]) {
+  font-size: 1.125rem;
+  line-height: 1.55;
+}
+[data-cadre-v10] [data-page-b] :is(h1, h2, h3) {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  font-variation-settings: "wght" 800;
+  letter-spacing: -0.025em;
+  overflow-wrap: break-word;
+}
+[data-cadre-v10] [data-page-b] h1 {
+  font-size: clamp(1.625rem, 1.611rem + 0.571vw, 2.125rem);
+  line-height: 1.1;
+}
+[data-cadre-v10] [data-page-b] :is(.rounded-2xl, .rounded-3xl) {
+  border-radius: var(--sb-rayon);
+}
+/* Les boutons : en pilule, à portée de doigt. */
+[data-cadre-v10] [data-page-b] :is(a, button).inline-flex[class*="rounded-"] {
+  border-radius: var(--radius-full, 9999px);
+  min-height: 56px;
+}
+[data-cadre-v10] [data-page-b] :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+  font-size: 1.125rem;
+}
+[data-cadre-v10] [data-page-b] :is(input[type="checkbox"], input[type="radio"]) {
+  width: 1.5rem;
+  height: 1.5rem;
+  flex-shrink: 0;
+}
+[data-cadre-v10] [data-page-b] table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+[data-cadre-v10] [data-page-b] :is(dd, dt, p, li, label, a) {
+  overflow-wrap: break-word;
+}
+/* Un nom de fichier sans espace se coupe au lieu d'élargir la page. */
+[data-cadre-v10] [data-page-b] :is(ul, li, li div, fieldset) {
+  min-width: 0;
+}
+[data-cadre-v10] [data-page-b] .truncate {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+/* Le bandeau de l'aperçu : les deux boutons passent dessous plutôt que d'écraser la phrase. */
+[data-cadre-v10] [data-page-b] [data-bandeau-apercu] {
+  flex-basis: 16rem;
+}
+/* Une pastille d'état passe sous son texte plutôt que de l'écraser. */
+[data-cadre-v10] [data-page-b] li .justify-between {
+  flex-wrap: wrap;
+}
+[data-cadre-v10] [data-page-b] li .justify-between > :first-child {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+[data-cadre-v10] [data-page-b] label.inline-flex {
+  padding-block: 0.5rem;
+  text-align: center;
 }

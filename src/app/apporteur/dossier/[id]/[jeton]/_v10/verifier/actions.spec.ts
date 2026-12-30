@@ -137,7 +137,7 @@ describe("verifierEntrepriseAction", () => {
   it("SIRET invalide : rien n'est compté ; emprunt d'un apporteur réel : refusé", async () => {
     await expect(lancer("123")).rejects.toThrow(vers("siret"));
     h.refus = "non";
-    await expect(lancer()).rejects.toThrow(vers("indisponible"));
+    await expect(lancer()).rejects.toThrow(vers("emprunt"));
     expect(h.debit).not.toHaveBeenCalled();
     expect(h.calcul).not.toHaveBeenCalled();
   });

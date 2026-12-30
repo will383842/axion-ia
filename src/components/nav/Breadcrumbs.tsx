@@ -1,5 +1,6 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { JsonLd } from "@/components/marketing/JsonLd";
 import { buildBreadcrumbJsonLd } from "@/lib/seo";
 import type { Locale } from "@/i18n/routing";
 
@@ -24,12 +25,19 @@ interface BreadcrumbsProps {
    * socle, feuille chargée par la seule route d'article).
    */
   variante?: "v1" | "v2";
+  /** Signe entre deux maillons (`v1`). */
+  separateur?: "/" | "›";
 }
 
 // Visible visually + Schema.org BreadcrumbList JSON-LD (axionia-seo-aeo).
 // Caller passes the path tail (without home). JSON-LD délégué à la factory
 // `lib/seo.ts` pour rester cohérent avec les autres pages qui l'utilisent.
-export async function Breadcrumbs({ items, emitJsonLd = true, variante = "v1" }: BreadcrumbsProps) {
+export async function Breadcrumbs({
+  items,
+  emitJsonLd = true,
+  variante = "v1",
+  separateur = "/",
+}: BreadcrumbsProps) {
   const t = await getTranslations("breadcrumb");
   const locale = (await getLocale()) as Locale;
   const homeLabel = t("home");
@@ -65,12 +73,7 @@ export async function Breadcrumbs({ items, emitJsonLd = true, variante = "v1" }:
             </nav>
           </div>
         </div>
-        {jsonLd ? (
-          <script
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-          />
-        ) : null}
+        {jsonLd ? <JsonLd data={jsonLd} /> : null}
       </>
     );
   }
@@ -95,18 +98,13 @@ export async function Breadcrumbs({ items, emitJsonLd = true, variante = "v1" }:
                     {item.label}
                   </Link>
                 )}
-                {!isLast ? <span aria-hidden="true">/</span> : null}
+                {!isLast ? <span aria-hidden="true">{separateur}</span> : null}
               </li>
             );
           })}
         </ol>
       </nav>
-      {jsonLd ? (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
-      ) : null}
+      {jsonLd ? <JsonLd data={jsonLd} /> : null}
     </>
   );
 }

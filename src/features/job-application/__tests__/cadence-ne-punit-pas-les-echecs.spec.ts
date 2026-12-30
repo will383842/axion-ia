@@ -152,16 +152,17 @@ beforeEach(() => {
 });
 
 describe("🔴 la cadence ne doit pas punir les échecs", () => {
-  it("🔴 un captcha refusé ne consomme AUCUNE unité du compteur serré", async () => {
-    verifierCaptcha.mockResolvedValue(false);
+  it("🔴 un consentement manquant ne consomme AUCUNE unité du compteur serré", async () => {
+    const fd = candidature();
+    fd.set("consent", "false");
 
-    const r = await submitJobApplicationAction({ ok: false, error: "" }, candidature());
+    const r = await submitJobApplicationAction({ ok: false, error: "" }, fd);
 
     expect(r.ok).toBe(false);
     // Le compteur large a bien vu passer l'essai — c'est son rôle.
     expect(cadencesAvantCaptcha()).toHaveLength(1);
     // Le compteur serré, lui, n'a pas été touché : c'est ce qui empêche
-    // qu'échouer trois fois au captcha ferme la porte pour dix minutes.
+    // qu'échouer trois fois ferme la porte pour dix minutes.
     expect(cadencesApresCaptcha()).toHaveLength(0);
   });
 
@@ -220,8 +221,8 @@ describe("🔴 la cadence ne doit pas punir les échecs", () => {
     // Un CV rangé hors web-root derrière un refus n'est référencé par aucune
     // ligne : plus rien ne peut le retrouver, donc plus rien ne peut l'effacer
     // au titre de l'article 17.
-    verifierCaptcha.mockResolvedValue(false);
     const fd = candidature();
+    fd.set("consent", "false");
     fd.set("cv", new File([Buffer.from("%PDF-1.4 ...")], "cv.pdf", { type: "application/pdf" }));
 
     await submitJobApplicationAction({ ok: false, error: "" }, fd);

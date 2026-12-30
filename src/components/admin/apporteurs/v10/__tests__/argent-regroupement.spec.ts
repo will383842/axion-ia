@@ -42,8 +42,8 @@ describe("regroupement des statuts en 5 onglets", () => {
     ]);
     expect(ONGLETS_V10.map((o) => o.libelle)).toEqual([
       "À qualifier",
-      "À verser (Dues)",
-      "Suspendues (Attente vigilance)",
+      "À verser",
+      "Attend les pièces URSSAF",
       "Versées",
       "Autres",
     ]);

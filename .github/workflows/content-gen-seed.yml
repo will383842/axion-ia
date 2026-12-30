@@ -1,6 +1,6 @@
 name: Content-Gen · Seed (providers + 747 keywords + content templates)
 
-# Pipeline content-gen seed post-deploy :
+# Pipeline content-gen seed, lancé à la main :
 #   1. Wait container restart (Coolify redeploy ~3 min)
 #   2. Poll DB ready (post-migration) — via le container WEB (a le client Prisma)
 #   3. Run `tsx prisma/seeds/content-gen/index.ts` via docker exec dans le
@@ -21,8 +21,9 @@ name: Content-Gen · Seed (providers + 747 keywords + content templates)
 # Pré-requis : secret `COOLIFY_WORKER_APP_UUID` + app worker Coolify up (cf. P0-2).
 #
 # Déclenchements :
-#   - Automatique : après chaque deploy réussi de deploy-coolify.yml
-#   - Manuel : GitHub Actions → Run workflow (Will trigger ad hoc)
+#   - À la main seulement : GitHub Actions → Run workflow.
+#   - Aucun départ automatique après une mise en ligne : ce seed écrit la base de
+#     production, ce qui demande un accord à chaque fois.
 
 on:
   workflow_dispatch:
@@ -38,11 +39,6 @@ on:
         required: false
         default: false
         type: boolean
-
-  workflow_run:
-    workflows: ["Build & Deploy · GHCR + Coolify (axion-ia.com)"]
-    types: [completed]
-    branches: [main]
 
 permissions:
   contents: read

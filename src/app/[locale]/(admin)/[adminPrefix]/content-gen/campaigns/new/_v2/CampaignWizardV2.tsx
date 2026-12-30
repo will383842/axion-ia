@@ -278,6 +278,24 @@ function formatDuration(days: number): string {
   return months <= 1 ? "~1 mois" : `~${months} mois`;
 }
 
+/** Bornes du serveur, dites à l'écran avant qu'il ne refuse sans explication. */
+function refusDeSaisie(s: WizardState): string | null {
+  const nom = s.name.trim().length;
+  if (nom < 2) return "Donnez un nom à la campagne (2 caractères au moins).";
+  if (nom > 120) return "Nom de la campagne : 120 caractères au plus.";
+  if (s.dailyArticles < 1 || s.dailyArticles > 1000) {
+    return "Contenus par jour : saisissez un nombre de 1 à 1000.";
+  }
+  if (s.targetPerCity < 1 || s.targetPerCity > 200) {
+    return "Cible de contenus par ville : de 1 à 200.";
+  }
+  const rayon = s.villeSurroundingRadiusKm;
+  if (s.villeSurroundingMode === "radius" && (rayon < 5 || rayon > 200)) {
+    return "Rayon autour des villes : de 5 à 200 km (étape 2).";
+  }
+  return null;
+}
+
 // ─── Composant principal ────────────────────────────────────────────────────
 
 export function CampaignWizardV2({
@@ -339,7 +357,7 @@ export function CampaignWizardV2({
   const mixValid = state.mixMode === "manual" || Math.abs(weightsSum - 100) <= 1;
   const canGoStep2 = hasContentType && mixValid;
   const canGoStep3 = !!state.serviceSector;
-  const canGoStep4 = state.name.trim().length >= 2 && state.dailyArticles >= 1;
+  const refusEtape3 = refusDeSaisie(state);
 
   const est = estimateTotals(state.dailyArticles);
 
@@ -406,6 +424,8 @@ export function CampaignWizardV2({
           ? { villeSurroundingRadiusKm: state.villeSurroundingRadiusKm }
           : {}),
         durationMode: state.durationMode,
+        // Le coût montré au récapitulatif, pour que la fiche le redise ensuite.
+        estimatedCostUsd: est.costUsd,
         action,
         ...(action === "launch" && confirmation
           ? {
@@ -856,7 +876,7 @@ export function CampaignWizardV2({
                   </label>
                   <WeightEditor
                     ariaLabel="Pondération par taille d'entreprise"
-                    options={WIZARD_COMPANY_SIZES}
+                    options={WIZARD_COMPANY_SIZES.filter((o) => o.value !== "ETI")}
                     value={state.audienceSizeWeights}
                     onChange={(next) => update("audienceSizeWeights", next)}
                     inactiveHint="Inactif → audience par défaut."
@@ -885,6 +905,7 @@ export function CampaignWizardV2({
                 onChange={(e) => update("name", e.target.value)}
                 className="admin-input"
                 placeholder="ex: Campagne Audits Q3 2026"
+                maxLength={120}
                 aria-label="Nom de la campagne"
               />
             </label>
@@ -1109,7 +1130,7 @@ export function CampaignWizardV2({
           {confirmation ? (
             <div className="mt-[var(--space-admin-5,12px)]">
               <p role="alert" className="font-semibold">
-                Cette dépense peut dépasser le budget restant.
+                {confirmation.titre ?? "Cette dépense peut dépasser le budget restant."}
               </p>
               <ul>
                 {confirmation.phrases.map((p) => (
@@ -1173,8 +1194,8 @@ export function CampaignWizardV2({
                 toast.error("Choisissez une verticale");
                 return;
               }
-              if (state.step === 3 && !canGoStep4) {
-                toast.error("Nom + contenus/jour requis");
+              if (state.step === 3 && refusEtape3) {
+                toast.error(refusEtape3);
                 return;
               }
               update("step", (state.step + 1) as 1 | 2 | 3 | 4);

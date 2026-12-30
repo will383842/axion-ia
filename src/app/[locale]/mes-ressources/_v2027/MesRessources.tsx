@@ -1,6 +1,6 @@
 /**
  * « Mes ressources » v2027 (maquette-espace-ressources, écrans espace client) : la MÊME liste que la page actuelle
- * (`listClientResources`), mêmes liens. Aucun nombre écrit en dur : tout vient des données. SERVEUR seulement.
+ * (`listClientResources`), mêmes liens (une fiche « client » n'en a pas). Aucun nombre écrit en dur : tout vient des données. SERVEUR seulement.
  */
 import { Chassis } from "@/components/espace-ressources/v2027/Chassis";
 import { SceneUsage } from "@/components/pages-2027/usage/ScenesUsage";
@@ -12,7 +12,7 @@ export interface RessourceClient {
   extrait: string | null;
   type: string;
   audience: string;
-  href: string;
+  href: string | null;
   typeLibelle: string;
 }
 
@@ -93,12 +93,14 @@ export function MesRessources2027({
                   </p>
                   <h2>{r.titre}</h2>
                   {r.extrait ? <p className="m">{r.extrait}</p> : null}
-                  <p style={{ marginTop: 10 }}>
-                    <a className="lnk" href={r.href}>
-                      <Icone nom="chev" />
-                      Ouvrir
-                    </a>
-                  </p>
+                  {r.href ? (
+                    <p style={{ marginTop: 10 }}>
+                      <a className="lnk" href={r.href}>
+                        <Icone nom="chev" />
+                        Ouvrir
+                      </a>
+                    </p>
+                  ) : null}
                 </div>
               </div>
             </li>

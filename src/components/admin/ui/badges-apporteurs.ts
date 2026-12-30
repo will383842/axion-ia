@@ -21,6 +21,11 @@ export interface ApporteursNavCountsProp {
    * Clé présente SEULEMENT console V10 allumée.
    */
   aTraiter?: number;
+  /**
+   * Primes et compléments à valider (lot 6-H1). Clé présente SEULEMENT nouveau dessin allumé et
+   * pour qui décide d'une prime : absente, aucune pastille sur « Challenges et primes ».
+   */
+  primes?: number;
 }
 
 const accord = (n: number, un: string, plusieurs: string): string => (n > 1 ? plusieurs : un);
@@ -78,6 +83,13 @@ export function badgeApporteurs(
       count: c.aAppeler ?? 0,
       tone: "warn",
       label: accord(c.aAppeler ?? 0, "candidat à appeler", "candidats à appeler"),
+    };
+  if (href === `${base}/apporteurs/challenges` && (c.primes ?? 0) > 0)
+    return {
+      count: c.primes ?? 0,
+      tone: "warn",
+      label: accord(c.primes ?? 0, "prime à valider", "primes à valider"),
+      ...part,
     };
   if (href === `${base}/apporteurs/commissions` && c.virements > 0)
     return {

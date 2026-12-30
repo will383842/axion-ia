@@ -266,6 +266,17 @@ describe("worker de génération — branchement du refresh (F130)", () => {
     expect(sansNot.length).toBeGreaterThanOrEqual(2);
   });
 
+  it.each([
+    ["déjà écrit une fois", 1, new Date("2026-12-01T10:00:00Z")],
+    ["jamais écrit", 0, undefined],
+  ])("contrôle de doublon d'un article %s", async (_cas, essais, depuis) => {
+    const payload = { title: "Titre de test" };
+    h.etat.ligne = { ...ligne(payload), qualityImprovementAttempts: essais };
+    await lancer(payload);
+    const entree = h.checkDedup.mock.calls[0]?.[0] as { reecritDepuis?: Date };
+    expect(entree.reecritDepuis).toEqual(depuis);
+  });
+
   it("refresh d'un article d'origine inconnue (generatedByJobId nul) : refusé avant tout appel payant", async () => {
     const payload = { primaryKeyword: "ia pme", title: "T", refreshArticleId: "art-1" };
     h.etat.ligne = ligne(payload);

@@ -85,14 +85,19 @@ describe("thèmes", () => {
   it("activités : l'activité choisie ; secteur et public : audits par défaut, clé unique", () => {
     for (const t of THEMES) {
       expect(t.champs.serviceSector).toBeTruthy();
-      if (t.groupe !== "activite") expect(t.champs.serviceSector).toBe("audits");
+      if (t.groupe === "secteur" || t.groupe === "public") {
+        expect(t.champs.serviceSector).toBe("audits");
+      }
       for (const m of [t.champs.targetSecteurWeights, t.champs.audienceMix]) {
-        if (m) expect(Object.keys(m)).toHaveLength(1);
+        if (m && t.groupe !== "offre") expect(Object.keys(m)).toHaveLength(1);
       }
     }
     expect(THEMES.filter((t) => t.groupe === "activite")).toHaveLength(6);
     expect(THEMES.filter((t) => t.groupe === "secteur")).toHaveLength(10);
-    expect(THEMES.filter((t) => t.groupe === "public")).toHaveLength(5);
+    expect(THEMES.filter((t) => t.groupe === "public")).toHaveLength(4);
+    expect(THEMES.filter((t) => t.groupe === "offre").map((t) => t.id)).toEqual([
+      "offre:journee-ia",
+    ]);
   });
   it("associations et collectivités : types d'organisation valides", () => {
     const p = (id: string) => THEMES.find((t) => t.id === id)!.champs;

@@ -10,6 +10,7 @@ import {
   schemaSortieCollecteur,
 } from "./collecteur-faits";
 import { SYSTEM_VERIFICATEUR, schemaSortieVerificateur } from "./verificateur-faits";
+import { PROMPT_REDACTEUR_SYSTEME } from "./redacteur";
 import { SYSTEM_EXPERT, schemaSortieExpert } from "./expert-critique";
 import { META_TITLE_RULE } from "../../shared/titre-unique";
 import {
@@ -858,15 +859,15 @@ describe("strategeBrief (R2) : besoin du plan 365 sans note de terrain", () => {
     expect(r.verdict).toBe("brief_pret");
   });
 
-  it("refuse toujours si aucune source publique exploitable n'a été lue", async () => {
+  it("aucune source publique lue : le brief est gardé", async () => {
     const { appel, vus } = espion({}, []);
     const r = await strategeBrief(entreePlan(), appel, new CompteurCout());
     expect(vus).toHaveLength(1);
-    expect(r).toMatchObject({ verdict: "pas_de_matiere", codeRefus: "pas_de_matiere" });
-    // Une page « lue » sans texte ne vaut pas une source exploitable.
+    expect(r.verdict).toBe("brief_pret");
+    // Une page « lue » sans texte : même chose, le collecteur cherchera les faits.
     const vide = espion({}, [{ url: "https://a.fr/1", titre: "A", texte: "   " }]);
     const r2 = await strategeBrief(entreePlan(), vide.appel, new CompteurCout());
-    expect(r2).toMatchObject({ verdict: "pas_de_matiere", codeRefus: "pas_de_matiere" });
+    expect(r2.verdict).toBe("brief_pret");
   });
 
   it("ne refuse plus quand seuls des résultats de recherche (sans texte) existent et que les faits sont présents", async () => {
@@ -948,9 +949,12 @@ describe("strategeBrief (R2) : besoin du plan 365 sans note de terrain", () => {
 
   it("pas_de_matiere : pages avec texte, sans texte et codes d'erreur web_fetch comptés à part", async () => {
     const appel: AppelModele = async () => ({
-      texte: JSON.stringify(sortie()),
+      texte: JSON.stringify(sortie({ faitsACollecter: [] })),
       coutUsd: 0.3,
-      sources: [{ url: "https://a.fr/1", titre: "A", texte: "  " }],
+      sources: [
+        { url: "https://a.fr/1", titre: "A", texte: "  " },
+        { url: "https://b.fr/2", titre: "B" },
+      ],
       erreursLecture: ["url_not_accessible", "url_not_accessible", "too_many_requests"],
       arret: "end_turn",
     });
@@ -959,9 +963,9 @@ describe("strategeBrief (R2) : besoin du plan 365 sans note de terrain", () => {
     if (r.verdict === "pas_de_matiere") {
       expect(r.raison).toContain("pages lues avec texte : 0");
       expect(r.raison).toContain("pages lues sans texte : 1");
-      expect(r.raison).toContain("résultats de recherche non lus : 0");
+      expect(r.raison).toContain("résultats de recherche non lus : 1");
       expect(r.raison).toContain("erreurs web_fetch : 3 (url_not_accessible, too_many_requests)");
-      expect(r.raison).toContain("faits à collecter : 1");
+      expect(r.raison).toContain("faits à collecter : 0");
       expect(r.diagnostic).toContain("lectures de pages : pages lues avec texte : 0");
     }
   });
@@ -1550,18 +1554,19 @@ describe("pas_d_angle sur un titre du plan : angle construit, une seule relance"
     if (r.verdict === "pas_d_angle") expect(r.diagnostic).toContain("relance ciblée");
   });
 
-  it("aucuneSourcePublique: true : pas_d_angle admis, aucune relance", async () => {
+  it("aucuneSourcePublique: true : une relance, et l'abandon reste si elle refuse encore", async () => {
     const { appel, requetes } = sequence([{ ...pasAngle, aucuneSourcePublique: true }]);
     const r = await strategeBrief(entreePlan(), appel, new CompteurCout());
-    expect(requetes).toHaveLength(1);
+    expect(requetes).toHaveLength(2);
     expect(r.verdict).toBe("pas_d_angle");
   });
 
-  it("aucune page lue par le code : « aucune source » est établi, aucune relance payée", async () => {
-    const { appel, requetes } = sequence([pasAngle], []);
+  it("aucune page lue par le code : une relance demande un brief sans source", async () => {
+    const { appel, requetes } = sequence([pasAngle, sortie()], []);
     const r = await strategeBrief(entreePlan(), appel, new CompteurCout());
-    expect(requetes).toHaveLength(1);
-    expect(r.verdict).toBe("pas_d_angle");
+    expect(requetes).toHaveLength(2);
+    expect(requetes[1]!.system).toContain("faute de source publique");
+    expect(r.verdict).toBe("brief_pret");
   });
 
   it("hors plan : pas_d_angle reste un abandon direct (une seule requête)", async () => {
@@ -1824,8 +1829,8 @@ describe("C27sexies : les 3 refus vus en production sur le stratège", () => {
     expect(r2).toMatchObject({ verdict: "pas_d_angle", raison: "rien de nouveau à dire" });
   });
 
-  it("RESTE STRICT : un vrai pas_de_matiere (titre du plan, aucune page lue ni fait) n'est jamais masqué", async () => {
-    const { appel } = sequence([sortie({ faitsACollecter: [] })], []);
+  it("RESTE STRICT : un vrai pas_de_matiere (titre du plan, pages lues mais aucun fait) n'est jamais masqué", async () => {
+    const { appel } = sequence([sortie({ faitsACollecter: [] })]);
     const r = await strategeBrief(entreePlan(), appel, new CompteurCout());
     expect(r.verdict).toBe("pas_de_matiere");
     const r2 = await strategeBrief(entree({ noteTerrain: null }), appelant(), new CompteurCout());
@@ -2188,5 +2193,84 @@ describe("AUD-L33b : vrai refus d'un sujet sans apport", () => {
     await strategeBrief(entreePlan(), appel, new CompteurCout());
     expect(requetes.length).toBeGreaterThanOrEqual(2);
     expect(requetes[1]!.user).toContain("reponse-precedente");
+  });
+});
+
+describe("consignes de FAQ : d'abord les questions sans H2", () => {
+  it("le stratège et le rédacteur disent quand reprendre un intertitre", () => {
+    expect(SYSTEM_STRATEG).toMatch(/faqPrevue[^\n]*d'abord[^\n]*s'il en manque pour atteindre 5/);
+    expect(SYSTEM_STRATEG).toMatch(/faqPrevue[^\n]*ne répète pas la section/);
+    expect(PROMPT_REDACTEUR_SYSTEME).toContain("ne répète pas la section");
+    expect(PROMPT_REDACTEUR_SYSTEME).toContain("à chacune");
+  });
+});
+
+describe("strategeBrief : FAQ prévue complétée avec les autres questions du brief (essai 8)", () => {
+  const autres = [
+    "Quels justificatifs faut-il conserver ?",
+    "Combien de temps faut-il pour déployer ?",
+    "Qui valide les notes de frais dans l'équipe ?",
+    "Quel budget prévoir pour commencer ?",
+    "Comment former les salariés à la saisie ?",
+    "Que faire des reçus sur papier ?",
+  ];
+  const origine = { origine: "search-console" as const, reference: "requête" };
+  const jouer = async (questions: string[], faqPrevue: number[], couvertes?: number[]) => {
+    const toutes = [
+      { question: QUESTION, origine: "plan-editorial", reference: "plan n° 12", principale: true },
+      ...questions.map((question) => ({ question, ...origine })),
+    ];
+    const r = await strategeBrief(
+      entree({
+        questionsConnues: [
+          { question: QUESTION, origine: "plan-editorial", reference: "plan n° 12" },
+          ...autres.map((question) => ({ question, ...origine })),
+        ],
+      }),
+      appelant({
+        questions: toutes,
+        faqPrevue,
+        // Toutes les questions autres que celles de la FAQ sont traitées par un H2.
+        planHn: [1, 2, 3, 4].map((i) => ({
+          type: "informatif",
+          intitule: `Quel point numéro ${i} vérifier avant de commencer ?`,
+          question: (couvertes ?? [1, 2, 3, 4].filter((n) => !faqPrevue.includes(n))).includes(i)
+            ? i <= questions.length
+              ? i
+              : null
+            : null,
+          blocAttendu: null,
+        })),
+      }),
+      new CompteurCout(),
+    );
+    expect(r.verdict).toBe("brief_pret");
+    if (r.verdict !== "brief_pret") throw new Error("brief attendu");
+    return r.structure;
+  };
+
+  it("3 retenues et d'autres questions au brief : complétée à 5, dans leur ordre", async () => {
+    // Index 1 à 4 couverts par le plan ; 5 et 6 en FAQ, plus un doublon de la question 5.
+    const s = await jouer([...autres.slice(0, 6), autres[4]!], [5, 6, 7]);
+    expect(s.faqPrevue).toEqual([5, 6, 7, 1, 2, 3]);
+  });
+
+  it("brief avec juste 4 autres questions : les 4 sont prévues", async () => {
+    const s = await jouer(autres.slice(0, 4), []);
+    expect(s.faqPrevue).toEqual([1, 2, 3, 4]);
+    expect(s.faqPrevue).not.toContain(s.questionPrincipale);
+  });
+
+  it("moins de 4 autres questions : rien n'est ajouté", async () => {
+    const s = await jouer(autres.slice(0, 3), []);
+    expect(s.faqPrevue).toEqual([]);
+  });
+
+  it("assez de questions hors H2 : celles des H2 listées par le modèle sont écartées", async () => {
+    // Index 1 est traité par un H2 ; 2 à 6 ne le sont pas : 5 questions, il n'en manque aucune.
+    const s = await jouer(autres, [1, 2, 3, 4, 5, 6], [1]);
+    expect(s.faqPrevue).toEqual([2, 3, 4, 5, 6]);
+    const t = await jouer(autres, []);
+    expect(t.faqPrevue).toEqual([5, 6, 1, 2, 3]);
   });
 });

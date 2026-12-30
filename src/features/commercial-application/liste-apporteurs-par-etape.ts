@@ -40,6 +40,7 @@ import {
   dateUtile,
   ligneDansAFaire,
   ongletDeLEtape,
+  reponseEnAttente,
   ONGLETS_CANDIDATS,
   type OngletCandidat,
   type OngletEtape,
@@ -155,6 +156,8 @@ export interface ListeCandidatsParOnglet {
       readonly apporteurId: string;
     }
   >;
+  /** Lignes dont la réponse par e-mail n'a encore aucune suite. */
+  readonly aRepondu?: ReadonlySet<string>;
   /** Lignes de la page dont l'adresse est interdite de réservation : id ligne → id interdiction. */
   readonly interdits: ReadonlyMap<string, string>;
 }
@@ -240,6 +243,7 @@ export async function listerCandidatsParOnglet(
   // « À faire » : les seules actions réelles (ni « Sans nouvelles », ni un « À noter » ancien).
   const aFaire = new Set<string>();
   const aAppeler = new Set<string>();
+  const aRepondu = new Set<string>();
   const appelDe = new Map<
     string,
     { jour: string; motif: MotifEcheance; nombre: number; apporteurId: string }
@@ -263,6 +267,11 @@ export async function listerCandidatsParOnglet(
     ongletDe.set(p.id, ongletDeLEtape(etape, ctx));
     depuisDe.set(p.id, dateUtile(etape, ctx).depuis);
     if (ligneDansAFaire(ongletDe.get(p.id) as OngletEtape, etape, ctx)) aFaire.add(p.id);
+    const appelLe = dossier ? (appels.get(dossier.id)?.dernier?.appeleAt ?? null) : null;
+    if (reponseEnAttente(ongletDe.get(p.id) as OngletEtape, ctx, [p.lastRepliedAt, appelLe])) {
+      aRepondu.add(p.id);
+      aFaire.add(p.id);
+    }
     // « À appeler » : calculé à la volée, jamais stocké ; compté UNE fois dans « À faire ».
     if (dossier) {
       const resume = appels.get(dossier.id) ?? AUCUN_APPEL;
@@ -312,11 +321,13 @@ export async function listerCandidatsParOnglet(
           onglet: ongletDe.get(a.id) as OngletEtape,
           depuis: depuisDe.get(a.id) as Date,
           aAppeler: aAppeler.has(a.id),
+          aRepondu: aRepondu.has(a.id),
         },
         {
           onglet: ongletDe.get(b.id) as OngletEtape,
           depuis: depuisDe.get(b.id) as Date,
           aAppeler: aAppeler.has(b.id),
+          aRepondu: aRepondu.has(b.id),
         },
       ),
     );
@@ -354,5 +365,6 @@ export async function listerCandidatsParOnglet(
     ongletDe,
     retenusSansFiche,
     appelDe,
+    aRepondu,
   };
 }

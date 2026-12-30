@@ -126,3 +126,10 @@ export function recapFormation(
       return null;
   }
 }
+
+/** Clé de la ligne mise en grand : les dates de la formation, à défaut son début. */
+export function vedetteFormation(recap: RecapFormation, locale: "fr" | "en"): string | undefined {
+  const t = L[locale];
+  const dates: readonly string[] = [t.dates, t.debut];
+  return recap.lignes.find((l) => dates.includes(l.cle))?.cle;
+}

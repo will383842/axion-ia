@@ -147,7 +147,6 @@ const RATTRAPAGE_COULEURS_PUBLIQUES: readonly string[] = [
   ".admin-2fa-code",
   ".admin-alert-badge",
   ".admin-badge-active",
-  ".admin-badge-admin",
   ".admin-badge-reader",
   ".admin-badge-super_admin",
   ".admin-badge-suspended",
@@ -181,7 +180,6 @@ const RATTRAPAGE_COULEURS_PUBLIQUES: readonly string[] = [
   ".admin-urgency-medium td:first-child::before",
   ".tiptap-content code",
   ".tiptap-toolbar",
-  ".tiptap-toolbar .tiptap-btn-active",
 ];
 
 describe("la console ne se style pas avec la palette du site public", () => {

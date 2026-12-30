@@ -625,18 +625,23 @@ export async function alertPlan365Reportes(
 /**
  * 9. Génération reportée trop de fois (plafond du jour ou du mois, R6) : le job est arrêté, son
  * brouillon payé est conservé. Pas d'argent en jeu dans le message : seulement le motif et le lien.
+ * `resteEnAttente` (budget du jour ou du mois) : rien n'est arrêté, le job repartira seul.
  */
 export async function alertReportsMax(
   contentType: string,
   campaignId: string | null,
   motif: string,
   reports: number,
+  options: { readonly resteEnAttente?: boolean } = {},
 ): Promise<void> {
   try {
+    const constat = options.resteEnAttente
+      ? `*[⏸️ EN ATTENTE DE BUDGET]* une génération « ${contentType} » a été reportée ${reports} fois (${motif}) et reste en attente.\n`
+      : `*[⏸️ REPORTS ÉPUISÉS]* une génération « ${contentType} » a été reportée ${reports} fois (${motif}) et s'arrête.\n`;
     await sendTelegram({
       tag: "MONITORING",
       body:
-        `*[⏸️ REPORTS ÉPUISÉS]* une génération « ${contentType} » a été reportée ${reports} fois (${motif}) et s'arrête.\n` +
+        constat +
         `La demande dépasse durablement le budget : revoir les volumes ou les plafonds (décision de Will).\n` +
         `→ ${adminUrl(campaignId ? `/coverage/${campaignId}` : "/jobs")}`,
     });
@@ -658,5 +663,22 @@ export async function alertActualiteRecopiee(jobId: string, libelle: string): Pr
     });
   } catch {
     // best-effort
+  }
+}
+
+/** Budget d'un article atteint : il attend (ou part en relecture avec son texte). `true` si parti. */
+export async function alertBudgetArticle(jobId: string, avecTexte: boolean): Promise<boolean> {
+  try {
+    return await sendTelegram({
+      tag: "MONITORING",
+      body:
+        `*[⏸️ BUDGET D'UN ARTICLE]* le budget de cet article est atteint. ` +
+        (avecTexte
+          ? "Son texte est en relecture.\n"
+          : "Il attend votre décision : rien n'est dépensé.\n") +
+        `→ ${adminUrl(`/jobs/${jobId}`)}`,
+    });
+  } catch {
+    return false;
   }
 }

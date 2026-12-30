@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
+import { BandeauNuit } from "@/components/pages-2027/socle/BandeauNuit";
 import Image from "next/image";
 import Link from "next/link";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
-import { Section, type FondSection } from "@/components/pages-2027/socle/Section";
+import type { FondSection } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 import type { TexteAccent } from "@/components/pages-2027/socle/texte";
 import { estUrlPhotoUnsplash, urlUnsplashLargeur } from "@/lib/images/photo-unsplash";
@@ -130,30 +131,23 @@ export function AppelFinal2027({
   depuis,
   ligne,
   micro = true,
-  sansCartePied = false,
 }: {
   titre: TexteAccent;
   depuis: string;
   ligne?: string;
   /** Micro-ligne sous le bouton ; fausse quand la phrase est déjà dans `ligne` (maquette des actualités). */
   micro?: boolean;
-  /** Pose `data-appel-final` : la carte d'appel du pied de page s'efface (`nav-2027.css`). */
-  sansCartePied?: boolean;
 }) {
   return (
-    <Section fond="mocha" id="appel-final" etiquette="t-final" appelFinal={sansCartePied}>
-      <Titre niveau={2} texte={titre} id="t-final" large />
-      {ligne ? <p>{ligne}</p> : null}
-      <div className="ac-act">
-        <BoutonAppel depuis={depuis} micro={micro} />
-        <Link className="ac-lien" href="/fr/journee-ia" prefetch={false}>
-          Voir la Journée IA
-        </Link>
-        <Link className="ac-lien" href="/fr/contact" prefetch={false}>
-          Une question ? Nous écrire
-        </Link>
-      </div>
-    </Section>
+    <BandeauNuit titre={titre} appui={ligne}>
+      <BoutonAppel depuis={depuis} micro={micro} />
+      <Link href="/fr/journee-ia" prefetch={false}>
+        Voir la Journée IA
+      </Link>
+      <Link href="/fr/contact" prefetch={false}>
+        Une question ? Nous écrire
+      </Link>
+    </BandeauNuit>
   );
 }
 

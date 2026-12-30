@@ -15,8 +15,6 @@ import {
   type ReactNode,
 } from "react";
 
-import { Icone } from "./icones";
-
 type Props = {
   libelle: string;
   titre: string;
@@ -24,10 +22,13 @@ type Props = {
   /** Les classes de la case, calculées par le cadre (même gabarit que les quatre autres). */
   classeCase: string;
   actif: boolean;
+  /** Le dessin de la case, rendu par le serveur : importé ici, tout `icones.ts` partirait dans chaque page. */
+  dessin: ReactNode;
   children: ReactNode;
 };
 
-export function PlusFeuille({ libelle, titre, fermer, classeCase, actif, children }: Props) {
+export function PlusFeuille(props: Props) {
+  const { libelle, titre, fermer, classeCase, actif, dessin, children } = props;
   const feuille = useRef<HTMLDialogElement>(null);
   const [ouverte, setOuverte] = useState(false);
   const empilee = useRef(false);
@@ -91,7 +92,7 @@ export function PlusFeuille({ libelle, titre, fermer, classeCase, actif, childre
       <span
         className={`flex h-8 w-14 items-center justify-center rounded-full max-[239px]:w-10 ${actif ? "bg-terracotta-soft text-terracotta-deep" : ""}`}
       >
-        <Icone nom="plus" taille={24} />
+        {dessin}
       </span>
       <span className="text-center leading-tight">{libelle}</span>
     </>
@@ -134,9 +135,10 @@ export function PlusFeuille({ libelle, titre, fermer, classeCase, actif, childre
         }}
         className="bg-paper text-fg fixed inset-x-0 top-auto bottom-0 m-0 max-h-[85dvh] w-full max-w-none overflow-y-auto rounded-t-[28px] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop:bg-[color-mix(in_srgb,var(--color-mocha)_45%,transparent)]"
       >
-        <div className="flex items-center justify-between">
-          <h2 id="plus-titre" className="text-[20px] font-extrabold">
-            {titre}
+        {/* `sb-tete` : le vrai Fraunces italique de la charte, jamais un romain penché et grossi. */}
+        <div className="sb-tete flex items-center justify-between">
+          <h2 id="plus-titre" className="text-[28px]">
+            <em data-accent="">{titre}</em>
           </h2>
           <button
             type="button"

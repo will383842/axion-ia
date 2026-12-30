@@ -38,6 +38,11 @@ export default async function ImprimeDetailPage({ params }: PageProps) {
   const session = await auth();
   if (!session?.user) redirect(`/fr/${adminPrefix}/login`);
 
+  // L'ancienne trame d'échange est périmée : la page « Trame » fait foi.
+  if (id === "trame-echange-apporteur") {
+    redirect(`/fr/${adminPrefix}/imprimes/trame-apporteur`);
+  }
+
   const imprime = imprimeParId(id);
   if (!imprime) notFound();
 

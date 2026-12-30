@@ -18,8 +18,8 @@ describe("page de référence d'une ville", () => {
     ]);
   });
 
-  it("les 38 villes publiables ont leurs liens, sans /fr dans l'adresse", () => {
-    expect(VILLES_PUBLIABLES_CAP).toHaveLength(38);
+  it("les 39 villes publiables ont leurs liens, sans /fr dans l'adresse", () => {
+    expect(VILLES_PUBLIABLES_CAP).toHaveLength(39);
     for (const slug of VILLES_PUBLIABLES_CAP) {
       expect(aPageDeReference(slug), slug).toBe(true);
       const liens = liensReference(ville(slug));
@@ -28,12 +28,8 @@ describe("page de référence d'une ville", () => {
     }
   });
 
-  it("hors liste (Grenoble, Poitiers, ville inconnue) : aucun lien", () => {
-    for (const v of [
-      ville("grenoble"),
-      ville("poitiers"),
-      { slug: "ville-inconnue", nameFr: "Nulle-Part" },
-    ]) {
+  it("hors liste (Poitiers, ville inconnue) : aucun lien", () => {
+    for (const v of [ville("poitiers"), { slug: "ville-inconnue", nameFr: "Nulle-Part" }]) {
       expect(aPageDeReference(v.slug), v.slug).toBe(false);
       expect(liensReference(v), v.slug).toEqual([]);
     }

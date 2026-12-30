@@ -284,3 +284,22 @@ describe("ligne « prestation » : décidée entreprise par entreprise (13.5)", 
     avenants.length = 0;
   });
 });
+
+describe("déclaration sans réponse de l'équipe : le nouvel espace seul dit « Reçue, en vérification »", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it.each([
+    ["éteint", "", "reservee"],
+    ["allumé pour un AUTRE apporteur", "b", "reservee"],
+    ["allumé pour lui", "a", "a_l_etude"],
+  ])("%s", async (_nom, pilotes, attendu) => {
+    vi.stubEnv("APPORTEUR_ESPACE_V10_ENABLED", "");
+    vi.stubEnv("APPORTEUR_ESPACE_V10_PILOTES", pilotes);
+    poser("reservee", {}, null);
+    vi.setSystemTime(jour(1));
+    const d = (await lireDeclarationsDe("a"))[0]!;
+    expect(d.etat).toBe(attendu);
+    // La date due par le contrat (art. 3.2) reste portée dans les deux cas.
+    expect(d.jusquAu).toEqual(TERME);
+  });
+});

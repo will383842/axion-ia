@@ -312,6 +312,7 @@ export const LIBELLE_TEMPLATE_EMAIL: Record<string, string> = {
   "apporteur-file-attente-premier-rang":
     "Apporteur : une entreprise qu'il avait déclarée est de nouveau disponible (file d'attente, art. 3.5)",
   "apporteur-virement-fait": "Apporteur : virement de commission confirmé",
+  "apporteur-prime-validee": "Apporteur : prime de challenge validée",
   "apporteur-avenant-propose":
     "Apporteur : une mise à jour de son contrat lui est proposée (avenant au contrat)",
   "apporteur-avenant-relance":

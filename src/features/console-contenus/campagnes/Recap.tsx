@@ -26,11 +26,13 @@ function Caches({
   e,
   rythmeAffiche,
   relecture,
+  maxUsd,
   jeton,
 }: {
   e: EntreesNouvelle;
   rythmeAffiche: number;
   relecture: boolean;
+  maxUsd: number;
   jeton: string;
 }) {
   return (
@@ -45,6 +47,7 @@ function Caches({
       <input type="hidden" name="debut" value={e.debut} />
       <input type="hidden" name="rythmeAffiche" value={rythmeAffiche} />
       <input type="hidden" name="relectureAffiche" value={relecture ? "1" : "0"} />
+      <input type="hidden" name="maxAffiche" value={maxUsd} />
       <input type="hidden" name="jeton" value={jeton} />
     </>
   );
@@ -90,9 +93,12 @@ export function Recap({
       <ul className="cc-nv-liste">
         {plan.campagnes.map((c) => (
           <li key={c.famille}>
-            <strong>{c.famille === "guides" ? "Guides" : "Villes"}</strong> : {c.nombre} articles —{" "}
+            <strong>{c.famille === "guides" ? "Guides" : "Villes"}</strong> : {c.nombre} article
+            {c.nombre > 1 ? "s" : ""} —{" "}
             {c.parType.map((l) => `${l.nombre} ${l.libelle}`).join(", ")}
-            {c.famille === "villes" ? ` — ${c.villes.length} villes, une seule fois chacune` : ""}
+            {c.famille === "villes"
+              ? ` — ${c.villes.length} ville${c.villes.length > 1 ? "s, une seule fois chacune" : ""}`
+              : ""}
             {c.famille === "villes" ? (
               <>
                 <br />
@@ -137,6 +143,7 @@ export function Recap({
               e={entrees}
               rythmeAffiche={r.rythmeReel}
               relecture={r.relectureObligatoire}
+              maxUsd={r.coutMaxUsd}
               jeton={jeton}
             />
             <ConfirmationDepense avertissement={r.avertissement} />
@@ -149,6 +156,7 @@ export function Recap({
               e={entrees}
               rythmeAffiche={r.rythmeReel}
               relecture={r.relectureObligatoire}
+              maxUsd={r.coutMaxUsd}
               jeton={jeton}
             />
             <SubmitButton className="cc-btn cc-btn-s" pendingLabel="Création…">
@@ -168,6 +176,7 @@ export function Recap({
             e={entrees}
             rythmeAffiche={r.rythmeReel}
             relecture={r.relectureObligatoire}
+            maxUsd={r.coutMaxUsd}
             jeton={jeton}
           />
           <SubmitButton className="cc-nv-lien" pendingLabel="Création…">

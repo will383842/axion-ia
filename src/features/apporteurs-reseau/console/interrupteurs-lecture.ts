@@ -14,6 +14,10 @@ import {
 import { contactAutoActif } from "../contact-auto";
 import { pilotesV10 } from "../design-v10/interrupteur-espace-v10";
 import { emailsReservationActifs } from "../emails-reservation-regles";
+import { gesteTransmissionOuvert } from "../interrupteur-carnet";
+import { challengesNatureActifs } from "../interrupteur-challenges-nature";
+import { changementIbanActif } from "../interrupteur-changement-iban";
+import { envoiCompleterActif } from "../interrupteur-completer";
 import { contrat2_11Actif } from "../interrupteur-contrat-2-11";
 import { contrat2_12Actif } from "../interrupteur-contrat-2-12";
 import { contrat2_13Actif } from "../interrupteur-contrat-2-13";
@@ -30,6 +34,7 @@ import {
   SOUS_REGLAGES,
   THEME_EQUIPE,
   THEMES_EQUIPE,
+  AUTRES_REGLAGES,
   VARIABLES_APPORTEUR,
   type Conteneur,
   type NatureRisque,
@@ -63,6 +68,22 @@ export interface LigneVariable {
   conteneur: Conteneur | null;
 }
 
+export interface LigneAutreReglage {
+  nom: string;
+  libelle: string;
+  pose: boolean;
+}
+
+export function lireAutresReglages(
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): LigneAutreReglage[] {
+  return AUTRES_REGLAGES.map((r) => ({
+    nom: r.nom,
+    libelle: r.libelle,
+    pose: r.booleen ? env[r.nom] === "true" : !!env[r.nom]?.trim(),
+  }));
+}
+
 export interface LigneSousReglage {
   cle: string;
   libelle: string;
@@ -84,6 +105,7 @@ export interface VueInterrupteurs {
   /** Nombre de comptes autorisés à forcer une mise en ligne (jamais leurs identifiants). */
   nbAutorisesForcage: number;
   variables: LigneVariable[];
+  autresReglages?: LigneAutreReglage[];
   /** Nombre d'apporteurs pilotes du nouvel espace (jamais leurs identifiants). */
   nbPilotesV10: number;
 }
@@ -95,6 +117,11 @@ export const CLES_EQUIPE_ECRAN: readonly CleEquipe[] = Object.values(CLES_EQUIPE
  * Ces fonctions lisent l'environnement du processus, ici le conteneur du site.
  */
 const LECTURES_METIER: Readonly<Record<string, () => boolean>> = {
+  // Allumées mais fermées par une garde du code : on affiche la fonction, pas la variable.
+  APPORTEUR_CARNET_TRANSMISSION_ENABLED: gesteTransmissionOuvert,
+  APPORTEUR_CHALLENGES_NATURE_ENABLED: challengesNatureActifs,
+  APPORTEUR_CHANGEMENT_IBAN_ENABLED: changementIbanActif,
+  APPORTEUR_COMPLETER_ENVOI_ENABLED: envoiCompleterActif,
   APPORTEURS_CONTACT_AUTO: contactAutoActif,
   APPORTEURS_CONTRAT_2_11: () => contrat2_11Actif(),
   APPORTEURS_CONTRAT_2_12: () => contrat2_12Actif(),
@@ -159,6 +186,7 @@ export async function lireInterrupteursConsole(): Promise<VueInterrupteurs> {
     })),
     nbAutorisesForcage: autorises.length,
     variables: lireVariables(),
+    autresReglages: lireAutresReglages(),
     nbPilotesV10: pilotesV10().length,
   };
 }

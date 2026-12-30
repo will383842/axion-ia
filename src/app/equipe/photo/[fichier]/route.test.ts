@@ -131,13 +131,50 @@ describe("GET /equipe/photo/[fichier]", () => {
     expect((await appel(`${NOM.replace("1a2b3c4d", "ffffffff")}.webp`)).status).toBe(404);
   });
 
-  it("(5) mot faux : 404 (une seule adresse par photo)", async () => {
+  it("(5) mot faux : 301 vers le bon mot, et la cible est servie (aucune boucle)", async () => {
     m.findFirst.mockResolvedValue(ok);
-    expect((await appel(`${NOM.replace("collaboratrice", "collaborateur")}.webp`)).status).toBe(
-      404,
-    );
+    const r = await appel(`${NOM.replace("collaboratrice", "collaborateur")}.webp`);
+    expect(r.status).toBe(301);
+    expect(r.headers.get("location")).toBe(`/equipe/photo/${NOM}.webp`);
+    expect(r.headers.get("cache-control")).toBe("public, max-age=300, s-maxage=300");
+    const suite = await appel(`${NOM}.webp`);
+    expect(suite.status).toBe(200);
+    expect(suite.headers.get("location")).toBeNull();
+  });
+
+  it("(5b) sans réponse : le mot neutre est « collaborateur », l'autre redirige vers lui", async () => {
     m.findFirst.mockResolvedValue({ ...ok, categoryAnswers: {} });
-    expect((await appel(`${NOM}.webp`)).status).toBe(404);
+    const r = await appel(`${NOM}.webp`);
+    expect(r.status).toBe(301);
+    expect(r.headers.get("location")).toBe(
+      `/equipe/photo/${NOM.replace("collaboratrice", "collaborateur")}.webp`,
+    );
+  });
+
+  it("(5c) mot faux et `l2` interrupteur éteint : une seule redirection vers la cible servie", async () => {
+    m.findFirst.mockResolvedValue(ok);
+    const r = await appel(`${NOM_L2.replace("collaboratrice", "collaborateur")}.webp`);
+    expect(r.status).toBe(301);
+    expect(r.headers.get("location")).toBe(`/equipe/photo/${NOM}.webp`);
+  });
+
+  it("(5d) mot faux et interrupteur allumé : cible `l2`, servie", async () => {
+    allumer(true);
+    m.findFirst.mockResolvedValue(ok);
+    const r = await appel(`${NOM.replace("collaboratrice", "collaborateur")}.webp`);
+    expect(r.status).toBe(301);
+    expect(r.headers.get("location")).toBe(`/equipe/photo/${NOM_L2}.webp`);
+    expect((await appel(`${NOM_L2}.webp`)).status).toBe(200);
+  });
+
+  it.each([
+    ["version fausse", {}, "ffffffff"],
+    ["photo non validée", { photoValideeAt: null }, "1a2b3c4d"],
+    ["sans consentement", { photoConsentAt: null }, "1a2b3c4d"],
+  ])("(5e) mot faux et %s : 404, pas de redirection", async (_n, over, version) => {
+    m.findFirst.mockResolvedValue({ ...ok, ...over });
+    const nom = NOM.replace("collaboratrice", "collaborateur").replace("1a2b3c4d", version);
+    expect((await appel(`${nom}.webp`)).status).toBe(404);
   });
 
   it.each([
@@ -202,9 +239,13 @@ describe("ancienne adresse après un changement de ville", () => {
     expect((await appel(ancien.replace("1a2b3c4d", "00000000"))).status).toBe(404);
   });
 
-  it("mot faux : 404", async () => {
+  it("mot faux : 301 vers la nouvelle adresse au bon mot", async () => {
     ancienSlugUniquement();
-    expect((await appel(ancien.replace("collaboratrice", "collaborateur"))).status).toBe(404);
+    const r = await appel(ancien.replace("collaboratrice", "collaborateur"));
+    expect(r.status).toBe(301);
+    expect(r.headers.get("location")).toBe(
+      "/equipe/photo/camille-nantes-collaboratrice-axion-ia-1a2b3c4d-1024.webp",
+    );
   });
 
   it("fiche retirée : 404", async () => {

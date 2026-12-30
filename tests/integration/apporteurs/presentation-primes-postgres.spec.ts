@@ -148,17 +148,21 @@ describe.skipIf(!jetable)("primes de présentation sur Postgres réel", () => {
     demande?: boolean;
     payee?: Date;
     emise?: string;
+    /** Une seule commande de plusieurs Journées : un rapport par Journée. */
+    rapports?: Array<string | null>;
   }
 
   /** Une Journée commandée, facturée, payée, avec sa commission et son dossier de garantie. */
   const journee = async (apporteurId: string, o: Options = {}) => {
     const client = o.client ?? clientId;
+    const rapports = o.rapports ?? [o.rapport === undefined ? "2020-01-22" : o.rapport];
+    const nb = rapports.length;
     const suffixe = randomUUID().slice(0, 18);
     const lignes = [
       {
         offreCode: "journee-ia",
         designation: "Journée IA",
-        quantite: 1,
+        quantite: nb,
         prixUnitaireHtCents: 100_000,
       },
     ];
@@ -167,7 +171,7 @@ describe.skipIf(!jetable)("primes de présentation sur Postgres réel", () => {
         numero: `ESSAI-D-${suffixe}`,
         clientId: client,
         lignes,
-        montantTotalHtCents: 100_000,
+        montantTotalHtCents: 100_000 * nb,
         mentionTva: "TVA 20 %",
         dateValidite: new Date("2020-12-01"),
         journeeIa: true,
@@ -180,15 +184,15 @@ describe.skipIf(!jetable)("primes de présentation sur Postgres réel", () => {
         clientId: client,
         devisId: devis.id,
         lignes,
-        montantHtCents: 100_000,
+        montantHtCents: 100_000 * nb,
         statut: "payee",
         emiseAt: new Date(o.emise ?? "2020-01-15T10:00:00Z"),
         paidAt: o.payee ?? new Date("2020-01-20T10:00:00Z"),
         activite: "audit",
         destinataire: "entreprise",
         destinataireNom: "Société d'essai",
-        montantTvaCents: 20_000,
-        montantTtcCents: 120_000,
+        montantTvaCents: 20_000 * nb,
+        montantTtcCents: 120_000 * nb,
         tvaExoneree: false,
         regimeTva: "assujetti",
       },
@@ -200,28 +204,27 @@ describe.skipIf(!jetable)("primes de présentation sur Postgres réel", () => {
         provider: "manual_check",
         type: "balance",
         status: "succeeded",
-        amountCents: 120_000,
+        amountCents: 120_000 * nb,
         paidAt: o.payee ?? new Date("2020-01-20T10:00:00Z"),
       },
     });
-    const rapport = o.rapport === undefined ? "2020-01-22" : o.rapport;
-    await prisma.garantieJourneeIa.create({
-      data: {
+    await prisma.garantieJourneeIa.createMany({
+      data: rapports.map((rapport, n) => ({
         clientId: client,
         devisId: devis.id,
         prixHtCents: 100_000,
         seuilHtCents: 100_000,
-        dateJournee: new Date("2020-01-15"),
+        dateJournee: new Date(Date.UTC(2020, 0, 15 + n)),
         ...(rapport ? { rapportRemisLe: new Date(rapport) } : {}),
         ...(o.demande ? { demandeRecueLe: new Date("2020-02-01") } : {}),
-      },
+      })),
     });
     const c = await prisma.commissionApporteur.create({
       data: {
         apporteurId,
         factureId: facture.id,
         activite: "formation",
-        factureHtCents: 100_000,
+        factureHtCents: 100_000 * nb,
         montantCents: COMMISSION,
         statut: "due",
       },
@@ -502,6 +505,23 @@ describe.skipIf(!jetable)("primes de présentation sur Postgres réel", () => {
       data: { litigeDepuis: null, litigeMotif: null },
     });
     expect(await valider()).toEqual({ ok: true });
+  });
+
+  it("une commande de trois Journées : la troisième, sans rapport, ne retient pas les deux premières", async () => {
+    await journee(presente, { rapports: ["2020-01-22", null, null] });
+    await constater();
+    expect(await valider()).toMatchObject({ ok: false, code: "rapport_non_date" });
+    const seconde = await prisma.garantieJourneeIa.findFirstOrThrow({
+      where: { clientId, rapportRemisLe: null },
+      orderBy: { dateJournee: "asc" },
+    });
+    await prisma.garantieJourneeIa.update({
+      where: { id: seconde.id },
+      data: { rapportRemisLe: new Date("2020-02-03") },
+    });
+    const r = await Promise.all([valider(), valider()]);
+    expect(r.filter((x) => x.ok)).toHaveLength(1);
+    expect(await sommes(parrain)).toHaveLength(1);
   });
 
   it("R45 bis : rouge après le jalon, la validation passe avec une alerte et son motif", async () => {

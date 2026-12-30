@@ -17,7 +17,6 @@ import {
 import { checkTranslationBannedWords } from "@/lib/knowledge/banned-words";
 import { premierInterditDerive, type CodeInterdit } from "@/lib/contenu/interdits-publication";
 import { attribueAUnTiers } from "@/lib/contenu/interdits-publication-doctrine";
-import { SEUIL_REMBOURSEMENT_EUR } from "@/content/journee-ia-commun";
 import { findNonSsotPrices } from "@/server/content-gen/quality/price-gate";
 import type { PublicationVideo } from "./contrat";
 
@@ -189,7 +188,8 @@ export function controlerContenu(p: PublicationVideo, r: ReglagesContenu): Viola
     if (violations.length === avant && premierInterditDerive(texte, CODES_REGLES_PROPRES)) {
       violations.push({ regle: "interdit_commun", champ });
     }
-    // Contrôle de prix des articles. Le seuil de remboursement n'est pas un tarif.
+    // Contrôle de prix des articles, avec leur seule exemption : le seuil de la garantie de la
+    // Journée IA, présenté comme tel (`estSeuilGarantieJourneeIA`).
     // Une transcription peut citer le prix d'un tiers : seule une phrase qui l'attribue clairement
     // à un tiers nommé (ou dont ce tiers est le sujet), sans parler de nous, est écartée.
     const aJuger =
@@ -201,9 +201,7 @@ export function controlerContenu(p: PublicationVideo, r: ReglagesContenu): Viola
             )
             .join("\n")
         : texte;
-    const prix = findNonSsotPrices(aJuger, { sanctionsLegalesTolerees: true }).filter(
-      (v) => !(v.value === SEUIL_REMBOURSEMENT_EUR && /rembours/i.test(texte)),
-    );
+    const prix = findNonSsotPrices(aJuger, { sanctionsLegalesTolerees: true });
     if (prix.length > 0) violations.push({ regle: "prix_non_officiel", champ });
   }
   return violations;

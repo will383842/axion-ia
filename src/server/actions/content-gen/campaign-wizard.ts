@@ -21,12 +21,21 @@ import { prisma } from "@/lib/prisma";
 import { logActivity } from "@/server/content-gen/shared/activity-log";
 import { campagneDejaCreee } from "@/features/console-contenus/campagnes/garde-envoi";
 import { lireContexteNouvelle } from "@/features/console-contenus/campagnes/lire-nouvelle";
-import { controlerActivation } from "@/server/content-gen/campaigns/controle-lancement-pur";
+import {
+  chiffresDepense,
+  controlerActivation,
+} from "@/server/content-gen/campaigns/controle-lancement-pur";
+import {
+  ecrireTitres,
+  poidsBlogFromTitreSeul,
+} from "@/server/content-gen/campaigns/titres-campagne";
 import { avecVerrouLancement } from "@/server/content-gen/campaigns/lancement";
 import {
+  evaluerDepense,
   journalConfirmation,
   jugerConfirmation,
   messageConfirmation,
+  totalEnHausse,
   type AvertissementDepense,
 } from "@/server/content-gen/campaigns/confirmation-depense";
 
@@ -149,6 +158,15 @@ const WizardInputSchema = z
     // Axe 8 — durée fixe ou illimitée.
     durationMode: z.enum(["fixed", "unlimited"]).default("fixed"),
     action: z.enum(["draft", "launch"]),
+    // Campagne à titres : rangée avec la campagne, en BROUILLON seulement (le lancement passe par
+    // l'écran « Lancer », qui contrôle la liste).
+    listeTitres: z
+      .object({
+        offre: z.string().max(60).nullable(),
+        titres: z.array(z.string().min(1).max(200)).min(1).max(200),
+      })
+      .strict()
+      .optional(),
     // Case « Je confirme cette dépense » et montants montrés (lancement seulement).
     confirmationDepense: z
       .object({ confirmee: z.boolean(), montants: z.string().max(200) })
@@ -162,6 +180,20 @@ const WizardInputSchema = z
         code: z.ZodIssueCode.custom,
         path: ["customVilleSlugs"],
         message: "custom_subset requiert au moins 1 ville sélectionnée",
+      });
+    }
+    if (
+      input.listeTitres &&
+      (input.action !== "draft" ||
+        input.durationMode !== "fixed" ||
+        !poidsBlogFromTitreSeul(input) ||
+        input.totalTargetCount !== input.listeTitres.titres.length)
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["listeTitres"],
+        message:
+          "une liste de titres exige un brouillon blog_from_title, à durée fixe, d'autant d'articles que de titres",
       });
     }
     if (input.mixMode === "percentage") {
@@ -265,6 +297,7 @@ export async function createCampaignFromWizard(rawInput: unknown): Promise<Campa
         audienceMixKeys: input.audienceMix ? Object.keys(input.audienceMix).length : 0,
         villeSurroundingMode: input.villeSurroundingMode,
         durationMode: input.durationMode,
+        ...(input.listeTitres ? { nbTitres: input.listeTitres.titres.length } : {}),
         status,
         ...journalConfirmation(confirme),
       },
@@ -287,7 +320,7 @@ export async function createCampaignFromWizard(rawInput: unknown): Promise<Campa
         : { default: 100 };
     const typeDistribution = input.contentTypeWeights as Record<string, number>;
 
-    const campaign = await prisma.coverageCampaign.create({
+    const creation = {
       data: {
         name: input.name,
         status: statutCree,
@@ -325,7 +358,17 @@ export async function createCampaignFromWizard(rawInput: unknown): Promise<Campa
         ...(statutCree === "running" ? { startedAt: maintenant } : {}),
       },
       select: { id: true, status: true },
-    });
+    } as const;
+    // Campagne et liste de titres ensemble ou pas du tout : sans sa clé, une campagne à titres se
+    // lancerait comme une `blog_from_title` ordinaire (dépense sur des sujets non choisis).
+    const liste = input.listeTitres;
+    const campaign = liste
+      ? await prisma.$transaction(async (tx) => {
+          const c = await tx.coverageCampaign.create(creation);
+          await ecrireTitres(tx, c.id, liste, session.userId);
+          return c;
+        })
+      : await prisma.coverageCampaign.create(creation);
 
     creee = campaign;
 
@@ -346,32 +389,36 @@ export async function createCampaignFromWizard(rawInput: unknown): Promise<Campa
             "Une campagne du même nom et de la même date de début vient d'être créée : rien n'a été recréé. Vérifiez la liste des campagnes.",
         };
       }
-      const controle = controlerActivation(
-        {
-          status: "draft",
-          dailyArticles: input.dailyArticles,
-          totalTargetCount: input.totalTargetCount ?? input.dailyArticles * 30,
-          generatedCount: 0,
-          nonEcrits: 0,
-          durationMode: input.durationMode,
-        },
-        await lireContexteNouvelle(maintenant, tx),
-      );
+      const aControler = {
+        status: "draft",
+        dailyArticles: input.dailyArticles,
+        totalTargetCount: input.totalTargetCount ?? input.dailyArticles * 30,
+        generatedCount: 0,
+        nonEcrits: 0,
+        durationMode: input.durationMode,
+      };
+      const contexte = await lireContexteNouvelle(maintenant, tx);
+      const controle = controlerActivation(aControler, contexte);
       if (!controle.ok) {
         return {
           ok: false as const,
           message: `Campagne non lancée : ${controle.message} Vous pouvez cliquer « Enregistrer en brouillon ».`,
         };
       }
-      const verdict = jugerConfirmation(controle.avertissement, input.confirmationDepense);
+      // Un total plus élevé que celui affiché est redemandé, avertissement ou non.
+      const chiffres = chiffresDepense(aControler, contexte, controle.autres, controle.rythme);
+      const avertissement = totalEnHausse(input.confirmationDepense, chiffres.maxUsd)
+        ? evaluerDepense({ ...chiffres, totalEnHausse: true })
+        : controle.avertissement;
+      const verdict = jugerConfirmation(avertissement, input.confirmationDepense);
       if (verdict !== "ok") {
         return {
           ok: false as const,
           message: messageConfirmation(verdict),
-          confirmation: controle.avertissement,
+          confirmation: avertissement,
         };
       }
-      confirme = controle.avertissement;
+      confirme = avertissement;
       return creer();
     });
   } catch (e) {

@@ -36,7 +36,7 @@ const PAGES: ReadonlyArray<[string, string, string]> = [
 
 describe("gabarits du lot 0b1", () => {
   it.each(PAGES)(
-    "%s : héros avec bouton et montage, illustration en première section, fin de page",
+    "%s : héros avec bouton et grande scène, illustration en première section, fin de page",
     async (_, slug, dessin) => {
       const html = await rendre(slug);
       const famille = entreeParSlug(slug)!.famille;
@@ -44,7 +44,7 @@ describe("gabarits du lot 0b1", () => {
       expect(html.match(/<h1/g)).toHaveLength(1);
       const hero = html.slice(html.indexOf("aa-hero"), html.indexOf("aa-sec"));
       expect(hero.indexOf('class="aa-btn')).toBeGreaterThan(-1);
-      expect(hero.indexOf('class="aa-btn')).toBeLessThan(hero.indexOf("aa-montage"));
+      expect(hero.indexOf('class="aa-btn')).toBeLessThan(hero.indexOf("aa-scene-h"));
       expect(hero).not.toContain(dessin);
       expect(html.indexOf("aa-sec-visuel")).toBeLessThan(html.indexOf(dessin));
       expect(html).toContain('data-appel-final=""');

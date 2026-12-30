@@ -32,7 +32,6 @@ import { VILLES, isVilleIndexable, type Ville } from "@/content/villes";
 import type { VilleServiceCopyLocale } from "@/content/villes/copy/types";
 import { ficheLocale } from "@/content/villes/fiches-locales";
 import { filtrerTarifsParTailleAffichee } from "@/content/villes/filtre-tailles-affichees";
-import { estCitableDansLeMaillage } from "@/content/villes/villes-indexees";
 
 /** « ETI » en mot entier : « ETIS » (laboratoire de Cergy) est un nom propre, il reste. */
 const ETI = /(?<![\p{L}\p{N}])ETI(?![\p{L}\p{N}])/u;
@@ -104,9 +103,8 @@ async function rendusFautifs(nouvelle: boolean): Promise<{ pages: number; fautif
   apercu.nouvelle = nouvelle;
   let pages = 0;
   const fautifs: string[] = [];
-  // La version 2027 ne sert que les villes citables ; les autres gardent la page en ligne.
-  const villes = nouvelle ? aRendre.filter((v) => estCitableDansLeMaillage(v.slug)) : aRendre;
-  for (const ville of villes) {
+  // La version 2027 sert toutes les villes, siège compris (28/12/2026).
+  for (const ville of aRendre) {
     for (const [service, cle] of FAMILLES) {
       if (!ville.copy?.services?.[cle]) continue;
       const html = renderToStaticMarkup(

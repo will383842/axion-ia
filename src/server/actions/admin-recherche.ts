@@ -31,7 +31,9 @@
 "use server";
 
 import { z } from "zod";
+import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
+import { rechercherApporteurs } from "@/features/apporteurs-reseau/requetes-console";
 import { requireAdminPublish } from "@/server/actions/qualiopi/_guards";
 
 export interface ResultatRecherche {
@@ -88,61 +90,94 @@ export async function rechercheGlobaleAction(
     const numeroPrefix = { startsWith: terme.toUpperCase() };
     const estNumerique = /^\d+$/.test(terme);
 
-    const [clients, sessions, factures, devis, stagiaires, formations, coachings, audits] =
-      await Promise.all([
-        prisma.client.findMany({
-          where: {
-            OR: [
-              { raisonSociale: contains },
-              { numero: numeroPrefix },
-              { contactNom: contains },
-              ...(estNumerique ? [{ siret: { startsWith: terme } }] : []),
-            ],
-          },
-          select: { id: true, numero: true, raisonSociale: true, contactNom: true },
-          take: TAKE,
-        }),
-        prisma.trainingSession.findMany({
-          where: { OR: [{ numero: numeroPrefix }, { titreSession: contains }] },
-          select: { id: true, numero: true, titreSession: true, dateDebut: true, dateFin: true },
-          take: TAKE,
-        }),
-        prisma.factureFormation.findMany({
-          where: { OR: [{ numero: numeroPrefix }, { destinataireNom: contains }] },
-          select: { id: true, numero: true, destinataireNom: true, statut: true },
-          take: TAKE,
-        }),
-        prisma.devis.findMany({
-          where: { numero: numeroPrefix },
-          select: { id: true, numero: true, statut: true },
-          take: TAKE,
-        }),
-        prisma.trainee.findMany({
-          where: {
-            deletedAt: null,
-            OR: [{ nom: contains }, { prenom: contains }, { email: contains }],
-          },
-          select: { id: true, nom: true, prenom: true, email: true },
-          take: TAKE,
-        }),
-        prisma.formation.findMany({
-          where: { OR: [{ numero: numeroPrefix }, { titre: contains }] },
-          select: { id: true, numero: true, titre: true },
-          take: TAKE,
-        }),
-        prisma.coachingContract.findMany({
-          where: { numero: numeroPrefix },
-          select: { id: true, numero: true, interventionSlug: true },
-          take: TAKE,
-        }),
-        prisma.auditMission.findMany({
-          where: { OR: [{ numero: numeroPrefix }, { titre: contains }] },
-          select: { id: true, numero: true, titre: true },
-          take: TAKE,
-        }),
-      ]);
+    const [
+      clients,
+      sessions,
+      factures,
+      devis,
+      stagiaires,
+      formations,
+      coachings,
+      audits,
+      apporteurs,
+    ] = await Promise.all([
+      prisma.client.findMany({
+        where: {
+          OR: [
+            { raisonSociale: contains },
+            { numero: numeroPrefix },
+            { contactNom: contains },
+            ...(estNumerique ? [{ siret: { startsWith: terme } }] : []),
+          ],
+        },
+        select: { id: true, numero: true, raisonSociale: true, contactNom: true },
+        take: TAKE,
+      }),
+      prisma.trainingSession.findMany({
+        where: { OR: [{ numero: numeroPrefix }, { titreSession: contains }] },
+        select: { id: true, numero: true, titreSession: true, dateDebut: true, dateFin: true },
+        take: TAKE,
+      }),
+      prisma.factureFormation.findMany({
+        where: { OR: [{ numero: numeroPrefix }, { destinataireNom: contains }] },
+        select: { id: true, numero: true, destinataireNom: true, statut: true },
+        take: TAKE,
+      }),
+      prisma.devis.findMany({
+        where: { numero: numeroPrefix },
+        select: { id: true, numero: true, statut: true },
+        take: TAKE,
+      }),
+      prisma.trainee.findMany({
+        where: {
+          deletedAt: null,
+          OR: [{ nom: contains }, { prenom: contains }, { email: contains }],
+        },
+        select: { id: true, nom: true, prenom: true, email: true },
+        take: TAKE,
+      }),
+      prisma.formation.findMany({
+        where: { OR: [{ numero: numeroPrefix }, { titre: contains }] },
+        select: { id: true, numero: true, titre: true },
+        take: TAKE,
+      }),
+      prisma.coachingContract.findMany({
+        where: { numero: numeroPrefix },
+        select: { id: true, numero: true, interventionSlug: true },
+        take: TAKE,
+      }),
+      prisma.auditMission.findMany({
+        where: { OR: [{ numero: numeroPrefix }, { titre: contains }] },
+        select: { id: true, numero: true, titre: true },
+        take: TAKE,
+      }),
+      // Apporteurs : noms chiffrés, donc la recherche de la liste (la même règle). Réservée aux
+      // administrateurs, comme toute cette action. En panne, les autres groupes restent.
+      rechercherApporteurs({ q: terme })
+        .then(async ({ ids }) => {
+          if (ids.length === 0) return [];
+          const premiers = ids.slice(0, TAKE);
+          const fiches = await prisma.apporteurReseau.findMany({
+            where: { id: { in: premiers } },
+            select: { id: true, prenom: true, nom: true, denomination: true },
+          });
+          // La base rend dans son ordre : remettre celui de la recherche (noms d'abord).
+          return fiches.sort((a, b) => premiers.indexOf(a.id) - premiers.indexOf(b.id));
+        })
+        .catch(() => []),
+    ]);
 
     const groupes: GroupeResultats[] = [
+      {
+        type: "apporteurs",
+        label: "Apporteurs",
+        items: apporteurs.map((a) => ({
+          id: a.id,
+          titre: `${decryptPii(a.prenom) ?? ""} ${decryptPii(a.nom) ?? ""}`.trim() || "(sans nom)",
+          sous: a.denomination ?? "",
+          href: `${base}/apporteurs/${a.id}`,
+        })),
+      },
       {
         type: "clients",
         label: "Fiches clients",

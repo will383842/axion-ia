@@ -482,7 +482,19 @@ describe("deux entreprises, une session inter commune", () => {
     }
     expect(await ouvertures(membreA)).toEqual(avant);
     await regler("eteint");
-    expect(await ouvrir(membreA, deA.vues.devis)).toEqual(absente);
+    // Éteint : réponse brute comme partout dans l'espace ; la page « Page introuvable » n'existe qu'ouvert.
+    expect(await ouvrir(membreA, deA.vues.devis)).toEqual({
+      statut: 404,
+      vers: null,
+      corps: "not found",
+      entetes: {
+        "cache-control": "private, no-store",
+        "content-type": "text/plain; charset=utf-8",
+        "referrer-policy": "no-referrer",
+        "x-robots-tag": "noindex, nofollow",
+      },
+    });
+    expect(await ouvertures(membreA)).toEqual(avant);
   });
 
   it("prestations : la session inter montre une seule inscription à chacune, aucun taux", async () => {

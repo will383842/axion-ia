@@ -8,6 +8,7 @@
 import Link from "next/link";
 import { preload } from "react-dom";
 
+import { BandeauNuit } from "@/components/pages-2027/socle/BandeauNuit";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { Faq } from "@/components/pages-2027/socle/Faq";
@@ -377,46 +378,19 @@ function CorpsPage({ p }: { p: PagePour }) {
           </p>
         </Section>
 
-        <section className="sc-nuit" id="appel-final" aria-labelledby="t-final">
-          <div className="p27-in">
-            <Titre
-              niveau={2}
-              id="t-final"
-              texte={{
-                avant: "Des heures rendues à votre ",
-                accent: "équipe",
-                apres: "\u00a0? Parlons-en.",
-              }}
-            />
-            <p className="st">
-              {PREMIER_CONTACT[0]?.toUpperCase()}
-              {PREMIER_CONTACT.slice(1)}.
-            </p>
-            <div className="sc-act">
-              <BoutonAppel depuis={`pour-${p.slug}-final`} />
-              <Link href="/fr/contact" prefetch={false} className="sc-lien">
-                Une question ? Nous écrire
-              </Link>
-            </div>
-          </div>
-          <picture>
-            <source
-              media="(max-width:767px)"
-              srcSet="/refonte/secteurs/nuit-m.svg"
-              width="390"
-              height="180"
-            />
-            <img
-              className="fen"
-              src="/refonte/secteurs/nuit-d.svg"
-              alt=""
-              width="1440"
-              height="300"
-              loading="lazy"
-              decoding="async"
-            />
-          </picture>
-        </section>
+        <BandeauNuit
+          titre={{
+            avant: "Des heures rendues à votre ",
+            accent: "équipe",
+            apres: "\u00a0? Parlons-en.",
+          }}
+          appui={`${PREMIER_CONTACT[0]?.toUpperCase()}${PREMIER_CONTACT.slice(1)}.`}
+        >
+          <BoutonAppel depuis={`pour-${p.slug}-final`} classe="btn-p clair p27-btn" />
+          <Link href="/fr/contact" prefetch={false}>
+            Une question ? Nous écrire
+          </Link>
+        </BandeauNuit>
       </div>
       <JsonLd graphe={jsonLdPour(p)} />
     </CadrePage2027>

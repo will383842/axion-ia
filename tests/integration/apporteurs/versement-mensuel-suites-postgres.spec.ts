@@ -293,7 +293,7 @@ describe.skipIf(!jetable)("versement mensuel : alertes, relevé, espace, sur Pos
 
   async function prime(
     apporteurId: string,
-    e: { reglement: string; annee: string; payeLe: string; cents: number },
+    e: { reglement: string; annee: string; payeLe: string; cents: number; publieLe?: string },
   ) {
     const challengeId = randomUUID();
     const primeId = randomUUID();
@@ -310,7 +310,7 @@ describe.skipIf(!jetable)("versement mensuel : alertes, relevé, espace, sur Pos
         primeHtCents: e.cents,
         reglement: e.reglement,
         statut: "publie",
-        publieAt: new Date("2026-11-30"),
+        publieAt: new Date(e.publieLe ?? "2026-11-30"),
       },
     });
     await prisma.challengePrime.create({
@@ -395,6 +395,58 @@ describe.skipIf(!jetable)("versement mensuel : alertes, relevé, espace, sur Pos
     expect(p.totalGroupeCents).toBe(140_000);
   });
 
+  it("prime 2027 validée après son mois : dans la liste tant que sa date le permet, sinon à part", async () => {
+    const reglement = "Chaque niveau atteint est versé au plus tard le 10 juin 2027.";
+    const a = await apporteur("2.13");
+    // Payée le 05/01, mais le challenge finit le 31/01 : son mois est janvier, jamais plus tôt.
+    await prime(a, { reglement, annee: "2027-01", payeLe: "2027-01-05", cents: 10_000 });
+    await facturer(a, "2027-03-03");
+    const lu = async (jour: string) => {
+      const l = await M.lireVersementDuMois(le(jour));
+      return {
+        liste: l.personnes.find((p) => p.apporteurId === a)?.totalGroupeCents ?? 0,
+        aPart: l.aPart.filter((x) => x.piece.apporteurId === a).length,
+      };
+    };
+    expect(await lu("2027-03-04")).toEqual({ liste: 10_000, aPart: 0 });
+    // Le 10/04 est la date de sa facture : la liste d'avril la porte encore, celle de mai plus.
+    expect(await lu("2027-04-02")).toEqual({ liste: 10_000, aPart: 0 });
+    expect(await lu("2027-05-04")).toEqual({ liste: 0, aPart: 1 });
+  });
+
+  it("prime due un autre mois que le paiement : l'espace ne dit pas « vos clients ont fini de payer »", async () => {
+    const p = {
+      reglement: "Chaque niveau atteint est versé au plus tard le 10 juin 2027.",
+      annee: "2027-01",
+      payeLe: "2027-01-20",
+      cents: 10_000,
+      publieLe: "2027-02-10",
+    };
+    const a = await apporteur("2.13");
+    const b = await apporteur("2.13");
+    await prime(a, p);
+    await prime(b, p);
+    await commission(b, "2027-02-11", 4_000);
+    await facturer(a, "2027-02-12");
+    await facturer(b, "2027-02-12");
+    expect((await espace(a, "2027-02-13")).versementMensuel!.resume).toEqual([
+      expect.stringMatching(/^Prime due en février : 100,00 € HT\./),
+    ]);
+    expect((await espace(b, "2027-02-13")).versementMensuel!.resume).toEqual([
+      expect.stringMatching(/^Commissions et primes dues en février : 140,00 € HT\./),
+    ]);
+    // La liste compte le même mois : rien à virer en février, tout en mars.
+    const lu = async (jour: string) => {
+      const l = await M.lireVersementDuMois(le(jour));
+      return {
+        liste: l.personnes.find((x) => x.apporteurId === a)?.totalGroupeCents ?? 0,
+        aPart: l.aPart.filter((x) => x.piece.apporteurId === a).length,
+      };
+    };
+    expect(await lu("2027-02-13")).toEqual({ liste: 0, aPart: 0 });
+    expect(await lu("2027-03-02")).toEqual({ liste: 10_000, aPart: 0 });
+  });
+
   it("reprise en attente : le relevé le dit, sans la déduire", async () => {
     const a = await apporteur("2.13");
     await commission(a, "2027-01-20", 30_000);
@@ -443,5 +495,77 @@ describe.skipIf(!jetable)("versement mensuel : alertes, relevé, espace, sur Pos
     } finally {
       process.env["APPORTEUR_VERSEMENT_MENSUEL_ENABLED"] = "true";
     }
+  });
+
+  it("personne gelée : ni « à virer » ni « à part », une seule alerte avec le lien de la demande", async () => {
+    const a = await apporteur();
+    await viderCourriels();
+    await commission(a, "2027-01-20", 125_000);
+    await facturer(a, "2027-01-21");
+    const demandeId = randomUUID();
+    await prisma.$transaction([
+      prisma.$executeRaw`SET LOCAL session_replication_role = replica`,
+      prisma.apporteurChangementIban.create({
+        data: {
+          id: demandeId,
+          apporteurId: a,
+          statut: "a_confirmer",
+          iban: `enc:v2:${"0".repeat(24)}:ab:${"0".repeat(32)}`,
+          ibanEmpreinte: "a".repeat(64),
+          ibanFin4: "0000",
+          origine: "console",
+          demandeeAt: le("2027-02-08"),
+        },
+      }),
+    ]);
+    const lu = await M.lireVersementDuMois(le("2027-02-09"));
+    expect(A.piecesAReglerAPart(lu, le("2027-02-20")).map((x) => x.apporteurId)).not.toContain(a);
+    courriels.length = 0;
+    await A.passerAlertesVersement(le("2027-02-09"));
+    await A.passerAlertesVersement(le("2027-02-09"));
+    const gelees = alertes("apporteur_virement_gele").filter((p) => p.cibleId === a);
+    expect(gelees).toHaveLength(1);
+    expect((gelees[0] as { chemin?: string }).chemin).toBe(
+      `apporteurs/changements-de-compte/${demandeId}`,
+    );
+    for (const c of courriels) {
+      const p = c[3] as { code: string; titre: string; cibleId: string };
+      const duGel = ["apporteur_virement_gele", "apporteur_virement_gele_echeance"];
+      if (!duGel.includes(p.code)) expect(p.cibleId).not.toBe(a);
+    }
+    // La veille de la date limite (10/02) : la seconde alerte est partie, une seule fois.
+    expect(alertes("apporteur_virement_gele_echeance").filter((p) => p.cibleId === a)).toHaveLength(
+      1,
+    );
+  });
+
+  it("personne gelée proche de la date limite : une seconde alerte datée, une seule fois", async () => {
+    const a = await apporteur("2.13");
+    await commission(a, "2027-01-20", 125_000);
+    await facturer(a, "2027-01-21");
+    await viderCourriels();
+    await prisma.$transaction([
+      prisma.$executeRaw`SET LOCAL session_replication_role = replica`,
+      prisma.apporteurChangementIban.create({
+        data: {
+          id: randomUUID(),
+          apporteurId: a,
+          statut: "confirmee",
+          iban: `enc:v2:${"0".repeat(24)}:ab:${"0".repeat(32)}`,
+          ibanEmpreinte: "b".repeat(64),
+          ibanFin4: "0000",
+          origine: "console",
+          demandeeAt: le("2027-01-25"),
+          confirmeeAt: le("2027-01-25"),
+        },
+      }),
+    ]);
+    const datees = () => alertes("apporteur_virement_gele_echeance").filter((p) => p.cibleId === a);
+    await A.passerAlertesVersement(le("2027-02-01"));
+    expect(datees()).toEqual([]);
+    for (const jour of ["2027-02-05", "2027-02-08", "2027-02-10", "2027-02-14", "2027-02-19"])
+      await A.passerAlertesVersement(le(jour));
+    expect(datees()).toHaveLength(1);
+    expect(datees()[0]!.titre).toContain("10 février 2027");
   });
 });

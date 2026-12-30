@@ -666,7 +666,8 @@
 }
 @media (max-width: 900px) {
   .cc-app {
-    grid-template-columns: 1fr;
+    /* `1fr` seul prend la largeur du plus large contenu : la page défilait au téléphone. */
+    grid-template-columns: minmax(0, 1fr);
   }
   .cc-app .cc-side {
     position: static;

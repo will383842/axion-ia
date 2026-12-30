@@ -76,6 +76,7 @@ import {
   preparerCandidat,
   trouverFichesProches,
 } from "@/server/qualiopi/crm/porte-client";
+import { controlerAvantDeValider } from "@/lib/controles-differes";
 import type { BaseTransactionnelle, Tx } from "./base";
 import { HORS_RENCONTRES_DE_TEST } from "./client-test";
 import { creerProspectDepuisRencontre, ErreurCreerProspect } from "./creer-prospect";
@@ -430,6 +431,7 @@ export async function assurerFicheProspectAuto(
           where: { id: rencontreId },
           data: { clientProposeId: null, motifProposition: null },
         });
+        await controlerAvantDeValider(tx);
       });
     } catch (e) {
       if (e instanceof ErreurRattachement) {

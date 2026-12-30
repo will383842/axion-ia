@@ -1102,3 +1102,15 @@
     white-space: normal;
   }
 }
+
+/* Charte éditoriale : titre long, jeton commun (la feuille sert aussi à d'autres pages). */
+.p27[data-page="charte-editoriale"] .cc-hero .p27-h--1 {
+  font-size: var(--fs-h1-long);
+}
+
+/* Titre : même nombre de lignes avant et après l'arrivée de la police (aucun décalage au chargement). */
+@media (max-width: 480px) {
+  .p27[data-page="charte-editoriale"] .cc-hero .p27-h--1 {
+    min-height: 3lh;
+  }
+}

@@ -28,6 +28,7 @@ import {
 } from "../dates-paris";
 import type { CampaignWizardInput } from "@/server/actions/content-gen/campaign-wizard";
 import { RESERVATION_PAR_CONTENU_USD } from "@/server/content-gen/chaine/journee";
+import { OFFRE_JOURNEE_IA } from "@/server/content-gen/campaigns/titres-regles";
 
 // ─── Bornes et défauts ───────────────────────────────────────────────────────
 
@@ -59,7 +60,7 @@ type ChampsTheme = Pick<
 
 interface Theme {
   readonly id: string;
-  readonly groupe: "activite" | "secteur" | "public";
+  readonly groupe: "offre" | "activite" | "secteur" | "public";
   readonly label: string;
   readonly champs: ChampsTheme;
 }
@@ -80,13 +81,24 @@ const PUBLICS: ReadonlyArray<
 > = [
   ["tpe", "TPE", { "TPE:entreprise_privee": 100 }, undefined],
   ["pme", "PME", { "PME:entreprise_privee": 100 }, undefined],
-  ["eti", "ETI", { "ETI:entreprise_privee": 100 }, undefined],
   // Pas de type « fédération » dans les types d'organisation : association est le plus proche.
   ["associations", "Associations et fédérations", { "PME:association": 100 }, undefined],
   ["collectivites", "Collectivités", { "PME:collectivite": 100 }, { collectivites_public: 100 }],
 ];
 
+export const THEME_JOURNEE_IA = "offre:journee-ia";
+
 export const THEMES: ReadonlyArray<Theme> = [
+  // Rattachement « formation » : le plus proche pour cette offre (classement, base de connaissances).
+  {
+    id: THEME_JOURNEE_IA,
+    groupe: "offre",
+    label: "Journée IA",
+    champs: {
+      serviceSector: "interventions_formations",
+      audienceMix: { "PME:entreprise_privee": 50, "TPE:entreprise_privee": 50 },
+    },
+  },
   // Toutes les activités à poids égal : l'orchestrateur tire l'activité par article (axe 2).
   {
     id: "activite:toutes",
@@ -124,6 +136,7 @@ export const THEMES: ReadonlyArray<Theme> = [
 ];
 
 export const TITRE_GROUPE_THEME: Readonly<Record<Theme["groupe"], string>> = {
+  offre: "Offre",
   activite: "Activité",
   secteur: "Secteur",
   public: "Pour qui",
@@ -167,6 +180,16 @@ export const LIBELLE_TYPE: Readonly<Record<string, string>> = {
   faq_geo: "questions locales",
 };
 
+/** Au singulier : « 1 guide de fond », jamais « 1 guides de fond ». */
+const LIBELLE_TYPE_SINGULIER: Readonly<Record<string, string>> = {
+  blog_from_keywords: "réponse à une question",
+  guide_pilier: "guide de fond",
+  calculator_roi: "calcul de gain",
+  how_to_x_in_y: "tutoriel local",
+  case_study_local: "démarche par secteur",
+  faq_geo: "question locale",
+};
+
 const LIBELLE_FAMILLE: Readonly<Record<FamilleCampagne, string>> = {
   guides: "Guides",
   villes: "Villes",
@@ -185,6 +208,8 @@ export interface ChampsBruts {
   readonly rythmeAffiche?: string | undefined;
   /** Relecture obligatoire affichée au récapitulatif, « 1 » ou « 0 » (champ caché de contrôle). */
   readonly relectureAffiche?: string | undefined;
+  /** Montant maximal affiché au récapitulatif (champ caché de contrôle). */
+  readonly maxAffiche?: string | undefined;
   /** Jeton à usage unique du récapitulatif. */
   readonly jeton?: string | undefined;
 }
@@ -210,14 +235,9 @@ const SCHEMA_ENTREES = z
       .int("Le nombre d'articles doit être entier.")
       .min(NOMBRE_MIN, `Au moins ${NOMBRE_MIN} article.`)
       .max(NOMBRE_MAX, `Au plus ${NOMBRE_MAX} articles ; au-delà, utilisez l'assistant complet.`),
-    rythme: z.union(
-      RYTHMES.map((r) => z.literal(r)) as unknown as [
-        z.ZodLiteral<1>,
-        z.ZodLiteral<2>,
-        ...z.ZodLiteral<number>[],
-      ],
-      { message: `Le rythme est de ${RYTHMES.join(", ")} par jour au plus.` },
-    ),
+    rythme: z.custom<Rythme>((v) => (RYTHMES as ReadonlyArray<unknown>).includes(v), {
+      message: `Le rythme est de ${RYTHMES.join(", ")} par jour au plus.`,
+    }),
     debut: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Indiquez une date de début."),
   })
   .strict();
@@ -250,6 +270,7 @@ export function champsDepuisPaires(paires: Iterable<readonly [string, unknown]>)
     debut: un["debut"],
     rythmeAffiche: un["rythmeAffiche"],
     relectureAffiche: un["relectureAffiche"],
+    maxAffiche: un["maxAffiche"],
     jeton: un["jeton"],
   };
 }
@@ -387,7 +408,10 @@ export function repartitionParType(
   const compte = new Map<string, number>();
   for (const t of buildWeightedSequence({ ...poids }, n)) compte.set(t, (compte.get(t) ?? 0) + 1);
   return [...compte.entries()]
-    .map(([type, nombre]) => ({ type, libelle: LIBELLE_TYPE[type] ?? type, nombre }))
+    .map(([type, nombre]) => {
+      const singulier = nombre === 1 ? LIBELLE_TYPE_SINGULIER[type] : undefined;
+      return { type, libelle: singulier ?? LIBELLE_TYPE[type] ?? type, nombre };
+    })
     .sort((a, b) => b.nombre - a.nombre || a.type.localeCompare(b.type));
 }
 
@@ -576,6 +600,50 @@ export function assainirChamps(c: ChampsBruts): ChampsBruts {
 
 const USD = (v: number): string => `${Number.isInteger(v) ? v : v.toFixed(2).replace(".", ",")} $`;
 
+export type PlanJourneeIA =
+  | { readonly ok: true; readonly input: EntreeCampagne }
+  | { readonly ok: false; readonly message: string };
+
+/**
+ * Campagne « Journée IA » : une seule, des guides, un article par titre. Aucune lecture de
+ * contexte : rien n'est lancé ici, le coût et le rythme réel sont vus à l'écran « Lancer ».
+ */
+export function planifierJourneeIA(
+  entrees: EntreesNouvelle,
+  titres: ReadonlyArray<string>,
+): PlanJourneeIA {
+  const theme = THEME_PAR_ID.get(entrees.theme);
+  if (!theme || theme.id !== THEME_JOURNEE_IA) {
+    return { ok: false, message: "Choisissez un thème." };
+  }
+  if (entrees.familles.includes("villes")) {
+    return {
+      ok: false,
+      message: "La campagne Journée IA n'écrit que des guides : décochez Villes.",
+    };
+  }
+  return {
+    ok: true,
+    input: {
+      ...theme.champs,
+      name: nomCampagne(theme, "guides", entrees.debut),
+      dailyArticles: entrees.rythme,
+      targetPerCity: 1,
+      villeScopeMode: "global_queue",
+      customVilleSlugs: [],
+      startDate: minuitParisEnUtc(entrees.debut).toISOString(),
+      mixMode: "percentage",
+      contentTypeWeights: { blog_from_title: 100 },
+      searchIntentMix: { informational: 70, commercial_investigation: 30 },
+      villeSurroundingMode: "none",
+      durationMode: "fixed",
+      totalTargetCount: titres.length,
+      estimatedCostUsd: coutAfficheUsd(titres.length),
+      listeTitres: { offre: OFFRE_JOURNEE_IA, titres: [...titres] },
+    } as EntreeCampagne,
+  };
+}
+
 /**
  * Plan complet : 1 ou 2 entrées pour `createCampaignFromWizard` et le récapitulatif.
  * Refus renvoyés (jamais levés) avec une phrase pour l'écran.
@@ -587,6 +655,9 @@ export function planifierNouvelle(
 ): Plan {
   const theme = THEME_PAR_ID.get(entrees.theme);
   if (!theme) return { ok: false, message: "Choisissez un thème." };
+  if (theme.id === THEME_JOURNEE_IA) {
+    return { ok: false, message: "La campagne Journée IA se prépare avec sa liste de titres." };
+  }
   const guides = entrees.familles.includes("guides");
   const villesCochees = entrees.familles.includes("villes");
   const n = entrees.nombre;

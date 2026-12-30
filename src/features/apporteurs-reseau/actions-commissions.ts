@@ -306,7 +306,8 @@ export async function classerActiviteAction(fd: FormData): Promise<void> {
   const retour = adminPath("fr", "apporteurs/commissions");
   const refus = await sessionArgent();
   const id = texte(fd, "id");
-  if (refus || !UUID.test(id)) redirect(retour);
+  if (refus) versCommissions("erreur", refus);
+  if (!UUID.test(id)) versCommissions("erreur", "Commission inconnue.");
   let r: Awaited<ReturnType<typeof classerActiviteCommission>> | null = null;
   try {
     r = await classerActiviteCommission(id, texte(fd, "activite"));
@@ -405,8 +406,7 @@ export async function marquerRealiseeAction(fd: FormData): Promise<void> {
     r = { ok: false, message: "La réalisation n'a pas pu être enregistrée. Réessayez." };
   }
   revalidatePath(adminPath("fr", "apporteurs/commissions"));
-  if (r.ok)
-    versCommissions("retour", "Prestation marquée réalisée : la commission peut être facturée.");
+  if (r.ok) versCommissions("retour", "Prestation marquée réalisée.");
   versCommissions("erreur", r.message);
 }
 
@@ -482,7 +482,15 @@ export async function marquerHorsGrilleAction(fd: FormData): Promise<void> {
   if (refus) versCommissions("erreur", refus);
   const id = texte(fd, "id");
   if (!UUID.test(id)) versCommissions("erreur", "Commission inconnue.");
-  const r = await marquerHorsGrille(id, await acteur());
+  let r: Awaited<ReturnType<typeof marquerHorsGrille>>;
+  try {
+    r = await marquerHorsGrille(id, await acteur());
+  } catch (err) {
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-commission-hors-grille" },
+    });
+    return versCommissions("erreur", "Enregistrement impossible. Réessayez.");
+  }
   revalidatePath(adminPath("fr", "apporteurs/commissions"));
   if (r.ok)
     versCommissions(

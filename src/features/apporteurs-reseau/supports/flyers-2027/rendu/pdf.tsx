@@ -1,0 +1,142 @@
+// Un document 2027 (flyer ou dépliant) en PDF : deux pages. Le fond est la face fabriquée à 300 points par pouce ; le
+// nom, le téléphone et le QR (vectoriels) sont posés dessus aux cotes de la maquette. Sorties : « bureau » =
+// A4 exact (le fond perdu est rogné) ; « imprimeur » = fond perdu de 3 mm compris.
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
+import {
+  Document,
+  Font,
+  Image,
+  Page,
+  Rect,
+  Svg,
+  Text,
+  View,
+  renderToBuffer,
+} from "@react-pdf/renderer";
+
+import { cheminsQr } from "./qr";
+import { corpsDe, signesPoses } from "../corps";
+import {
+  DOSSIER_PRIVE,
+  type FaceFlyer,
+  type Flyer2027,
+  type ModeleFlyer,
+  type SortieFlyer,
+} from "../modele";
+
+const PT = 72 / 25.4;
+const mm = (v: number): number => v * PT;
+const FAMILLE = "ManropeFlyer";
+const ENCRE = "rgb(26,24,21)";
+const BLANC = "rgb(255,255,255)";
+let policePrete = false;
+
+function enregistrerPolice(): void {
+  if (policePrete) return;
+  const fonte = (nom: string, fontWeight: number) => {
+    const src = join(process.cwd(), "public", "fonts", nom);
+    if (!existsSync(src)) throw new Error("police absente");
+    return { src, fontWeight };
+  };
+  Font.register({
+    family: FAMILLE,
+    fonts: [fonte("Manrope-Bold.ttf", 700), fonte("Manrope-ExtraBold.ttf", 800)],
+  });
+  policePrete = true;
+}
+
+const fond = (cle: string, face: FaceFlyer): string =>
+  `data:image/jpeg;base64,${readFileSync(
+    join(process.cwd(), DOSSIER_PRIVE, `${cle}-${face}.jpg`),
+  ).toString("base64")}`;
+
+export async function rendreFlyerPdf(
+  flyer: Flyer2027,
+  modele: ModeleFlyer,
+  sortie: SortieFlyer,
+): Promise<Buffer> {
+  enregistrerPolice();
+  const { page, faces, faceChamps, zone: z, champs } = flyer.gabarit;
+  const rogne = sortie === "bureau" ? page.fondPerdu : 0;
+  const taille: [number, number] = [mm(page.largeur - 2 * rogne), mm(page.hauteur - 2 * rogne)];
+  const corps = corpsDe(modele, champs);
+  const q = champs.qr;
+  const qr = cheminsQr(modele.urlQr, q.cote);
+
+  // Posés directement sur la page, débordant du même fond perdu : un parent plus grand que la page la coupait en deux.
+  const pleinePage = {
+    position: "absolute",
+    left: -mm(rogne),
+    top: -mm(rogne),
+    width: mm(page.largeur),
+    height: mm(page.hauteur),
+  } as const;
+
+  const face = (f: FaceFlyer): React.JSX.Element => (
+    <Page size={taille} wrap={false}>
+      {/* Le seul élément dans le flux : il donne sa hauteur à la page et rogne le fond perdu. */}
+      <View style={{ width: taille[0], height: taille[1], overflow: "hidden" }}>
+        {/* eslint-disable-next-line jsx-a11y/alt-text -- `Image` de react-pdf n'a pas d'attribut `alt`. */}
+        <Image src={fond(flyer.cle, f)} style={pleinePage} />
+        {f === faceChamps ? (
+          <View
+            style={{
+              position: "absolute",
+              left: mm(z.x - rogne),
+              top: mm(z.y - rogne),
+              width: mm(z.l),
+              height: mm(z.h),
+            }}
+          >
+            <Svg
+              width={mm(z.l)}
+              height={mm(z.h)}
+              viewBox={`${mm(z.x)} ${mm(z.y)} ${mm(z.l)} ${mm(z.h)}`}
+            >
+              <Text
+                x={mm(champs.nom.x)}
+                y={mm(champs.nom.base)}
+                fill={BLANC}
+                style={{ fontFamily: FAMILLE, fontWeight: champs.nom.graisse, fontSize: corps.nom }}
+              >
+                {modele.nom}
+              </Text>
+              {signesPoses(modele.telephone, corps.telephone, champs.telephone.lettrageEm).map(
+                (c, i) => (
+                  <Text
+                    key={i}
+                    x={mm(champs.telephone.x) + c.x}
+                    y={mm(champs.telephone.base)}
+                    fill={BLANC}
+                    style={{ fontFamily: FAMILLE, fontWeight: 800, fontSize: corps.telephone }}
+                  >
+                    {c.signe}
+                  </Text>
+                ),
+              )}
+              {qr.map((r) => (
+                <Rect
+                  key={`${r.x}-${r.y}`}
+                  x={mm(q.x + r.x)}
+                  y={mm(q.haut + r.y)}
+                  width={mm(r.l)}
+                  height={mm(r.h)}
+                  fill={ENCRE}
+                />
+              ))}
+            </Svg>
+          </View>
+        ) : null}
+      </View>
+    </Page>
+  );
+
+  return renderToBuffer(
+    <Document title={`${flyer.titre} — Axion-IA.com`} author="Axion-IA.com">
+      {face(faces[0])}
+      {face(faces[1])}
+    </Document>,
+  );
+}

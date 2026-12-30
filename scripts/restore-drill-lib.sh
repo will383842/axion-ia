@@ -10,6 +10,9 @@
 #
 # `DRILL_RESULTAT` (facultatif) : fichier où déposer `motif=…` ou `lignes=…` pour le compte rendu.
 
+# shellcheck source=scripts/lib-dechiffrer-sauvegarde.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib-dechiffrer-sauvegarde.sh"
+
 DRILL_AGE_MAX_HEURES="${DRILL_AGE_MAX_HEURES:-72}"
 # Repris par le traitement des erreurs ; posé ici pour que `set -u` ne se déclenche pas avant.
 DERNIERE_CLE=""
@@ -24,8 +27,13 @@ _drill_resultat() {
 
 # echec <motif> <message sans donnée>
 echec() {
-  echo "❌ $2"
-  _drill_resultat "motif=$1"
+  local motif="$1" message="$2"
+  # Posé par `lire_copie`, qui tourne souvent dans un tuyau : la vraie cause se dit ici.
+  if [ -n "${WORK:-}" ] && [ -e "${WORK}/debut-rate" ]; then
+    motif=r2_illisible message="lecture R2 en échec : le début de la copie n'a pas pu être lu"
+  fi
+  echo "❌ ${message}"
+  _drill_resultat "motif=${motif}"
   exit 1
 }
 
@@ -68,11 +76,19 @@ r2_inventaire() {
 
 # derniere_copie <préfixe/> <motif du nom> : pose DERNIERE_CLE, DERNIERE_TAILLE et DERNIERE_EPOCH.
 derniere_copie() {
-  local date_nom epoch age
-  r2_inventaire "${R2_BUCKET_NAME}" "$1" >"${WORK}/inventaire.json" ||
+  local date_nom epoch age dossier="$1" motif="$2"
+  # DRILL_ARCHIVE : une archive précise du même composant, sans limite d'âge.
+  if [ -n "${DRILL_ARCHIVE:-}" ]; then
+    archive_choisie_valide "${1%/daily/}" ||
+      echec archive_refusee "L'archive demandée n'est pas une archive de ce composant"
+    dossier="${DRILL_ARCHIVE%/*}/"
+    motif='\.enc$'
+  fi
+  r2_inventaire "${R2_BUCKET_NAME}" "${dossier}" >"${WORK}/inventaire.json" ||
     echec r2_illisible "Le stockage des sauvegardes n'a pas pu être lu"
   # shellcheck disable=SC2016 # `$re` est une variable de jq
-  jq -r --arg re "$2" 'map(select(.[0] | split("/")[-1] | test($re))) | sort_by(.[0]) | last // empty | [.[1], .[0]] | @tsv' \
+  jq -r --arg re "${motif}" --arg choix "${DRILL_ARCHIVE:-}" \
+    'map(select((.[0] | split("/")[-1] | test($re)) and ($choix == "" or .[0] == $choix))) | sort_by(.[0]) | last // empty | [.[1], .[0]] | @tsv' \
     "${WORK}/inventaire.json" >"${WORK}/derniere.tsv"
   [ -s "${WORK}/derniere.tsv" ] || echec copie_absente "Aucune copie quotidienne à tester"
   IFS=$'\t' read -r DERNIERE_TAILLE DERNIERE_CLE <"${WORK}/derniere.tsv"
@@ -84,7 +100,7 @@ derniere_copie() {
   DERNIERE_EPOCH="${epoch}"
   age=$((($(date +%s) - epoch) / 3600))
   echo "   dernière copie : $((DERNIERE_TAILLE / 1024 / 1024)) Mo, ${age} h"
-  [ "${age}" -le "${DRILL_AGE_MAX_HEURES}" ] ||
+  [ -n "${DRILL_ARCHIVE:-}" ] || [ "${age}" -le "${DRILL_AGE_MAX_HEURES}" ] ||
     echec copie_perimee "La dernière copie a plus de ${DRILL_AGE_MAX_HEURES} h"
 }
 
@@ -99,6 +115,20 @@ exiger_place() {
 # lire_copie : la dernière copie, déchiffrée et décompressée, sur stdout. Toujours en flux.
 # À appeler sous `pipefail` : une phrase secrète fausse ou une copie coupée y fait échouer le tuyau.
 lire_copie() {
+  if [ -n "${BACKUP_ENCRYPTION_PASSPHRASE_PRECEDENTE:-}" ]; then
+    # Seul le début est téléchargé : la coupure du tuyau est voulue, donc un code d'erreur ne compte
+    # que si les 4 Ko ne sont pas arrivés.
+    local rc=0 lus
+    r2_lire s3 cp "s3://${R2_BUCKET_NAME}/${DERNIERE_CLE}" - --only-show-errors 2>/dev/null |
+      head -c 4096 >"${WORK}/debut.enc" || rc=$?
+    lus="$(wc -c <"${WORK}/debut.enc")"
+    if [ "${lus}" -eq 0 ] || { [ "${rc}" -ne 0 ] && [ "${lus}" -lt 4096 ]; }; then
+      : >"${WORK}/debut-rate"
+      return 1
+    fi
+    choisir_phrase_sauvegarde "${WORK}/debut.enc"
+    signaler_phrase_precedente
+  fi
   r2_lire s3 cp "s3://${R2_BUCKET_NAME}/${DERNIERE_CLE}" - --only-show-errors |
     decrypt_aes 2>/dev/null | gzip -dc 2>/dev/null
 }

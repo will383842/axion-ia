@@ -24,13 +24,17 @@ import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
 import { AdminPageShell } from "@/components/admin/ui/AdminPageShell";
 import { AdminStatCard } from "@/components/admin/ui/AdminStatCard";
 import { getCrmSyncHealth } from "@/server/crm-sync/health";
+import { calculerBilanEtapes, compterEcartesSousContrat } from "@/server/crm-sync/bilan-etapes";
+import { etatEtapesReseau, isCrmReseauEtapesConsoleEnabled } from "@/server/crm-sync/config";
 import { compterSuiviReseau } from "@/server/crm-sync/suivi-reseau";
 import { lireEtatTableReseau, type EtatTableReseau } from "@/server/crm-sync/table-reseau";
 import { rejouerLigneCrmSyncAction } from "@/server/actions/crm-sync/replay";
 
 import { RejouerBouton } from "./_components/RejouerBouton";
+import { TableauEtapes } from "./_components/TableauEtapes";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { gardePage } from "@/server/auth/garde-page";
+import { peutAgirSurLesApporteurs, peutOuvrirDossierCandidat } from "@/server/auth/habilitations";
 
 export const dynamic = "force-dynamic";
 
@@ -74,10 +78,20 @@ export default async function SynchroCrmPage({ params }: PageProps): Promise<Rea
     return <AccesRefuse motif={acces.motif} retourHref={`/${locale}/${adminPrefix}`} />;
   }
 
-  const [sante, etatTableReseau, arrivees] = await Promise.all([
-    getCrmSyncHealth(),
+  // Le corps envoyé et la référence de la personne portent des données personnelles : lus seulement
+  // pour les rôles qui ouvrent un dossier (ni lecteur ni rédacteur).
+  const voitDonnees = peutOuvrirDossierCandidat(acces.role);
+
+  const etapes = etatEtapesReseau();
+  const avecBilan = isCrmReseauEtapesConsoleEnabled();
+  const [sante, etatTableReseau, arrivees, bilan, effacements] = await Promise.all([
+    getCrmSyncHealth({ avecDonnees: voitDonnees }),
     lireEtatTableReseau(),
     compterSuiviReseau(),
+    avecBilan ? calculerBilanEtapes(new Date()).catch(() => "non_disponible" as const) : null,
+    avecBilan && peutAgirSurLesApporteurs(acces.role)
+      ? compterEcartesSousContrat().catch(() => "non_disponible" as const)
+      : null,
   ]);
 
   const cellCls =
@@ -125,11 +139,17 @@ export default async function SynchroCrmPage({ params }: PageProps): Promise<Rea
             <span className="font-semibold">Suivi des apporteurs : </span>
             {LIBELLE_TABLE_RESEAU[etatTableReseau]}
           </p>
+          {etapes !== null && (
+            <p className="basis-full text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg)]">
+              <span className="font-semibold">Étapes des contrats : </span>
+              {etapes}
+            </p>
+          )}
           {arrivees !== null && (
             <p className="basis-full text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg)]">
               {arrivees === "non_disponible"
                 ? "Arrivées des apporteurs : non disponible"
-                : `Apporteurs contresignés : ${arrivees.contresignes} · reçus : ${arrivees.recus} · refusés : ${arrivees.refuses} · ignorés par le CRM : ${arrivees.ignores} · jamais reçus : ${arrivees.jamaisRecus} · reçus il y a plus de 8 jours : ${arrivees.recusAnciens}`}
+                : `Apporteurs contresignés : ${arrivees.contresignes} · reçus : ${arrivees.recus} · refusés : ${arrivees.refuses} · ignorés par le CRM : ${arrivees.ignores} · jamais reçus : ${arrivees.jamaisRecus} · reçus il y a plus de 8 jours : ${arrivees.recusAnciens} · ${arrivees.essaisEcartes} ${arrivees.essaisEcartes > 1 ? "dossiers d'essai non envoyés" : "dossier d'essai non envoyé"}`}
             </p>
           )}
         </div>
@@ -140,6 +160,8 @@ export default async function SynchroCrmPage({ params }: PageProps): Promise<Rea
           </p>
         )}
       </AdminCard>
+
+      {bilan !== null && <TableauEtapes bilan={bilan} effacements={effacements} />}
 
       {/* Les cinq compteurs du plan §2.9. */}
       <div className="mb-[var(--space-admin-6)] grid grid-cols-1 gap-[var(--space-admin-5)] sm:grid-cols-2 lg:grid-cols-5">
@@ -288,7 +310,7 @@ export default async function SynchroCrmPage({ params }: PageProps): Promise<Rea
               <tr>
                 <th className={headCls}>Statut</th>
                 <th className={headCls}>Événement</th>
-                <th className={headCls}>Source</th>
+                {voitDonnees && <th className={headCls}>Source</th>}
                 <th className={headCls}>Tentatives</th>
                 <th className={headCls}>Code</th>
                 <th className={headCls}>Erreur</th>
@@ -314,9 +336,11 @@ export default async function SynchroCrmPage({ params }: PageProps): Promise<Rea
                     </span>
                   </td>
                   <td className={cellCls}>{ligne.eventType}</td>
-                  <td className={cellCls}>
-                    <span className="break-all">{ligne.subjectRef}</span>
-                  </td>
+                  {voitDonnees && (
+                    <td className={cellCls}>
+                      <span className="break-all">{ligne.subjectRef}</span>
+                    </td>
+                  )}
                   <td className={cellCls}>{ligne.attempts}</td>
                   <td className={cellCls}>{ligne.responseStatus ?? "—"}</td>
                   <td className={cellCls}>
@@ -325,14 +349,16 @@ export default async function SynchroCrmPage({ params }: PageProps): Promise<Rea
                         déchiffrées, et il n'a d'intérêt qu'au moment du
                         diagnostic. Ouvert par défaut, il transformerait cette
                         page en fuite passive de PII à l'écran. */}
-                    <details className="mt-[var(--space-admin-2)]">
-                      <summary className="cursor-pointer text-[length:var(--text-admin-xs)] text-[color:var(--color-admin-fg-muted)]">
-                        Voir le corps envoyé
-                      </summary>
-                      <pre className="mt-[var(--space-admin-2)] max-h-64 overflow-auto rounded-[var(--radius-admin-sm)] bg-[color:var(--color-admin-paper-alt)] p-[var(--space-admin-3)] text-[length:var(--text-admin-xs)] text-[color:var(--color-admin-fg-soft)]">
-                        {JSON.stringify(ligne.payload, null, 2)}
-                      </pre>
-                    </details>
+                    {voitDonnees && (
+                      <details className="mt-[var(--space-admin-2)]">
+                        <summary className="cursor-pointer text-[length:var(--text-admin-xs)] text-[color:var(--color-admin-fg-muted)]">
+                          Voir le corps envoyé
+                        </summary>
+                        <pre className="mt-[var(--space-admin-2)] max-h-64 overflow-auto rounded-[var(--radius-admin-sm)] bg-[color:var(--color-admin-paper-alt)] p-[var(--space-admin-3)] text-[length:var(--text-admin-xs)] text-[color:var(--color-admin-fg-soft)]">
+                          {JSON.stringify(ligne.payload, null, 2)}
+                        </pre>
+                      </details>
+                    )}
                   </td>
                   <td className={cellCls}>{dateFr(ligne.lastAttemptAt)}</td>
                   <td className={cellCls}>

@@ -12,7 +12,8 @@
 # Chaque échec, et l'avertissement d'absence, envoie un message Telegram (best-effort).
 #
 # Variables : R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_ENDPOINT, plus celles de
-# `restore-postgres-test-r2.sh` (BACKUP_ENCRYPTION_PASSPHRASE, DATABASE_URL_TEST, TELEGRAM_*).
+# `restore-postgres-test-r2.sh` (BACKUP_ENCRYPTION_PASSPHRASE et, après une rotation,
+# BACKUP_ENCRYPTION_PASSPHRASE_PRECEDENTE ; DATABASE_URL_TEST, TELEGRAM_*).
 
 set -euo pipefail
 

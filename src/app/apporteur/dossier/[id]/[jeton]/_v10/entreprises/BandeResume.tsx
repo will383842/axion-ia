@@ -1,7 +1,7 @@
 import type { EtatDeclaration } from "@/features/apporteurs-reseau/declaration-regles";
 
 import { lienOnglet, type ContexteEspace } from "../../_vues/contexte";
-import { TuilesResume } from "../blocs/TuilesResume";
+import { Icone, type NomIcone } from "../icones";
 import { TEXTES_ENTREPRISES as T } from "../textes-v10/entreprises";
 
 export type FiltreEntreprises = "suivre" | "protegees" | "terminees";
@@ -39,39 +39,42 @@ export function grouperDeclarations<T extends { etat: EtatDeclaration }>(
   return g;
 }
 
-/** Trois tuiles chiffrées, liens GET `?etat=` qui filtrent la liste côté serveur. Serveur. */
+/** Trois tuiles chiffrées, liens GET `?etat=` qui filtrent la liste côté serveur ; la choisie passe sur encre. */
 export function BandeResume({
   contexte,
   nombres,
+  choisi = null,
 }: {
   contexte: ContexteEspace;
   nombres: Record<FiltreEntreprises, number>;
+  choisi?: FiltreEntreprises | null;
 }) {
-  const lien = (e: FiltreEntreprises) => lienOnglet(contexte, `/entreprises?etat=${e}`);
+  const tuiles: Array<{ cle: FiltreEntreprises; icone: NomIcone; libelle: string; fond: string }> =
+    [
+      { cle: "suivre", icone: "horloge", libelle: T.tuileSuivre, fond: "pechevif" },
+      { cle: "protegees", icone: "cadenas", libelle: T.tuileProtegees, fond: "vertdoux" },
+      { cle: "terminees", icone: "coche", libelle: T.tuileTerminees, fond: "sable" },
+    ];
   return (
     <div role="group" aria-label={T.etiquetteResume}>
-      <TuilesResume
-        tuiles={[
-          {
-            href: lien("suivre"),
-            icone: "horloge",
-            nombre: nombres.suivre,
-            libelle: T.tuileSuivre,
-          },
-          {
-            href: lien("protegees"),
-            icone: "cadenas",
-            nombre: nombres.protegees,
-            libelle: T.tuileProtegees,
-          },
-          {
-            href: lien("terminees"),
-            icone: "coche",
-            nombre: nombres.terminees,
-            libelle: T.tuileTerminees,
-          },
-        ]}
-      />
+      <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9.5rem),1fr))] gap-2">
+        {tuiles.map((t) => (
+          <li key={t.cle} className="min-w-0">
+            <a
+              href={lienOnglet(contexte, `/entreprises?etat=${t.cle}`)}
+              data-fond={choisi === t.cle ? "encre" : t.fond}
+              {...(choisi === t.cle ? { "aria-current": "true" as const } : {})}
+              className="focus-visible:outline-mocha flex h-full min-h-[48px] flex-col gap-1 rounded-2xl p-3 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid"
+            >
+              <span className="flex items-center justify-between gap-2">
+                <span className="text-[28px] leading-none font-extrabold">{nombres[t.cle]}</span>
+                <Icone nom={t.icone} taille={22} />
+              </span>
+              <span className="text-[18px] leading-tight font-bold">{t.libelle}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

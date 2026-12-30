@@ -47,6 +47,12 @@ import {
 } from "@/server/content-gen/quality/reglages-boucle-defauts";
 import { depenseDuMois, refusDemande } from "@/server/content-gen/quality/demande-humaine";
 import { CREATEUR_DEPOT } from "@/server/content-gen/depot/depot";
+import {
+  campagneArretee,
+  campagneFermee,
+  MESSAGE_CAMPAGNE_EN_PAUSE,
+  MESSAGE_CAMPAGNE_FERMEE,
+} from "@/server/content-gen/campaigns/campagne-arretee";
 import { estJobEssaiClaude } from "@/server/content-gen/essai-claude";
 import type { ResultatAction } from "./_roles";
 import { porteABlancPourFiche } from "@/server/content-gen/porte-qualite-a-blanc-io";
@@ -1400,12 +1406,23 @@ export async function requestEdits(id: string, comment: string): Promise<Resulta
             idempotencyKey: true,
             inputPayload: true,
             outputJsonRaw: true,
+            campaign: { select: { status: true, archivedAt: true } },
           },
         },
       },
     });
     if (!review) throw new Error("review_not_found");
     if (review.status !== "pending") return ficheDejaTraitee();
+    // Fermée ou en pause : refus avant toute écriture (sinon l'article attendrait, hors relecture).
+    if (review.job.campaign && campagneArretee(review.job.campaign)) {
+      const refusCampagne = campagneFermee(review.job.campaign)
+        ? MESSAGE_CAMPAGNE_FERMEE
+        : MESSAGE_CAMPAGNE_EN_PAUSE;
+      return {
+        ok: false,
+        message: `${refusCampagne} Vous pouvez encore publier ou refuser la fiche.`,
+      };
+    }
 
     // Refus AVANT tout changement d'état : la fiche reste `pending`, rien n'est enfilé. Mêmes règles
     // que le worker de la boucle (module pur partagé), pour ne jamais accepter ici ce qu'il refuserait.

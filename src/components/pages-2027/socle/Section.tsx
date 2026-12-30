@@ -1,6 +1,17 @@
 import type { ReactNode } from "react";
 
-export type FondSection = "ivoire" | "sable" | "peche" | "mocha" | "brique" | "safran";
+export type FondSection = "ivoire" | "sable" | "peche" | "mocha" | "encre" | "brique" | "safran";
+
+/** « encre » : la nuit de l'accueil. Même habillage du texte que « mocha », fond plus sombre. */
+const CLASSE_FOND: Record<FondSection, string> = {
+  ivoire: "p27-sec",
+  sable: "p27-sec p27-sec--sable",
+  peche: "p27-sec p27-sec--peche",
+  mocha: "p27-sec p27-sec--mocha",
+  encre: "p27-sec p27-sec--mocha p27-sec--encre",
+  brique: "p27-sec p27-sec--brique",
+  safran: "p27-sec p27-sec--safran",
+};
 
 /**
  * Bande de page : fond, conteneur centré. `etiquette` = id du titre de la section (→ `aria-labelledby`) ;
@@ -25,7 +36,7 @@ export function Section({
       id={id}
       aria-labelledby={etiquette}
       data-appel-final={appelFinal ? "" : undefined}
-      className={`p27-sec${fond === "ivoire" ? "" : ` p27-sec--${fond}`}`}
+      className={CLASSE_FOND[fond]}
     >
       <div className="p27-in">{children}</div>
     </section>

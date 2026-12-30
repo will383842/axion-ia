@@ -14,6 +14,7 @@ import { redirect } from "next/navigation";
 import * as Sentry from "@sentry/nextjs";
 
 import { auth } from "@/auth";
+import { reglementDitCumul } from "./challenge-encart";
 import { jourParis } from "./autofacture-donnees";
 import { adminPath } from "@/lib/admin-path";
 import { prisma } from "@/lib/prisma";
@@ -239,7 +240,7 @@ export async function publierChallengeAction(fd: FormData): Promise<void> {
     challengesEspaceActifs() &&
     peutEngager(s.role, "decider_annonce") &&
     !(await sansAnnonce(id));
-  if (annonceAutorisee && texte(fd, "case5") !== "oui") return retourne("cases");
+  if (annonceAutorisee && texte(fd, "case6") !== "oui") return retourne("cases");
   // Le `redirect` lève une exception : il reste HORS du `try`, sinon le `catch` l'avalerait.
   let code: CodeErreur | null = null;
   try {
@@ -463,6 +464,7 @@ export async function creerChallengePaliersAction(
           seuil: premiere.seuil,
           primeHtCents: premiere.montantHtCents,
           reglement,
+          cumulMention: reglementDitCumul(reglement),
           statut: "brouillon",
           creePar: s.adminId,
           niveau: v.niveau,

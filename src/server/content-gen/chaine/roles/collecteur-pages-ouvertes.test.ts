@@ -464,7 +464,7 @@ describe("coût", () => {
       PLAFOND_RECHERCHES_COLLECTE,
       MAX_LECTURES_COLLECTE,
       PLAFOND_ROLE_USD.collecteur,
-    ]).toEqual([8, 10, 1]);
+    ]).toEqual([8, 6, 1]);
     const urls = (p: string) =>
       Array.from({ length: 12 }, (_, i) => `https://${p}${i}.example/`.padEnd(250, "a"));
     const listes = consignesRelance({

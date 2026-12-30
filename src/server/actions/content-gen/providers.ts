@@ -15,6 +15,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { writeAuditLog } from "@/server/content-gen/audit-log";
+import { rearmerApresCoupureCout } from "@/server/content-gen/lib/cost-tracker";
 import {
   CLES_PLAFONDS_BLOG,
   ErreurPlafondsBlog,
@@ -149,6 +150,8 @@ export async function updateProvider(input: UpdateProviderInput): Promise<Result
         model: true,
         monthlyCapUsd: true,
         rateLimitRpm: true,
+        extraConfig: true,
+        currentMonthSpentUsd: true,
       },
     });
     // Audit CG-complétude, constat 10 : un plafond à 0 ouvrait le plafond (« illimité »).
@@ -172,10 +175,36 @@ export async function updateProvider(input: UpdateProviderInput): Promise<Result
       rateLimitRpm: input.rateLimitRpm ?? null,
     };
 
+    // Activer ou couper à la main est une décision humaine : le marqueur de coupure automatique
+    // (`disabled_by_cost_cap`) tombe, sinon une coupure manuelle serait prise pour un budget atteint.
+    const extra = existing?.extraConfig as Record<string, unknown> | null | undefined;
+    let extraSansMarqueur: Record<string, unknown> | null = null;
+    if (existing && existing.enabled !== input.enabled && extra?.["disabled_by_cost_cap"]) {
+      extraSansMarqueur = { ...extra };
+      delete extraSansMarqueur["disabled_by_cost_cap"];
+    }
+
     await prisma.providerConfig.update({
       where: { id: input.id },
-      data: newValue,
+      data: {
+        ...newValue,
+        ...(extraSansMarqueur ? { extraConfig: extraSansMarqueur as never } : {}),
+      },
     });
+
+    // Plafond RELEVÉ et désormais au-dessus de la dépense du mois : ce que le plafond avait coupé
+    // repart (jamais une coupure ni un arrêt décidés à la main). Après l'update, qui garde la main.
+    let rearme: Awaited<ReturnType<typeof rearmerApresCoupureCout>> | undefined;
+    if (
+      existing &&
+      input.monthlyCapUsd > Number(existing.monthlyCapUsd) &&
+      input.monthlyCapUsd > Number(existing.currentMonthSpentUsd)
+    ) {
+      rearme = await rearmerApresCoupureCout({
+        seulement: existing.provider,
+        motif: "plafond mensuel relevé",
+      });
+    }
 
     // Audit log best-effort (helper writeAuditLog swallow déjà côté impl, mais
     // try/catch de défense en profondeur pour garantir que update n'échoue pas
@@ -185,7 +214,12 @@ export async function updateProvider(input: UpdateProviderInput): Promise<Result
         action: "updateProvider",
         settingKey: `provider:${input.id}`,
         oldValue,
-        newValue,
+        newValue: {
+          ...newValue,
+          ...(rearme && (rearme.reenabledProviders.length > 0 || rearme.killSwitchLifted)
+            ? { rearmement: rearme }
+            : {}),
+        },
         actorUserId: session.userId,
         actorEmail: session.email,
       });

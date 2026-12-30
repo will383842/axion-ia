@@ -22,17 +22,39 @@ docker run --rm \
   -v sldtf6oky71nrzx74pwactrq-docuseal-data:/docuseal-data:ro \
   postgres:16-alpine \
   bash -c '
-    set -e
+    set -eo pipefail
+    # Avant la bibliothèque, rien ne sait prévenir : une préparation ratée le dit elle-même.
+    demarrage_rate() {
+      code=$?
+      [ "$code" -eq 0 ] || wget -q -T 10 -O /dev/null --post-data "chat_id=${TELEGRAM_CHAT_ID:-}&text=🔴 Sauvegarde DocuSeal : préparation en échec (code ${code}), rien n a été fait" "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN:-}/sendMessage" || true
+    }
+    trap demarrage_rate EXIT
     apk add --no-cache aws-cli openssl curl >/dev/null
     export COMPONENT=docuseal COMPONENT_LABEL=DOCUSEAL HOSTNAME_TAG=vps
     export DATE_TAG=$(date -u +%Y%m%d-%H%M%S)
     curl -fsS https://raw.githubusercontent.com/will383842/axion-ia/main/scripts/backup-lib.sh -o /tmp/backup-lib.sh
     source /tmp/backup-lib.sh
+    trap signaler_sortie EXIT
     require_var BACKUP_ENCRYPTION_PASSPHRASE; require_var R2_ENDPOINT; require_var R2_BUCKET_NAME
     START=$(date +%s)
     NAME="axion-ia-docuseal-${BACKUP_TYPE}-${DATE_TAG}-vps.tar.gz.enc"
-    tar -C /docuseal-data -cf - . | gzip -9 | encrypt_aes > /tmp/${NAME}
+    # Volume en service : un fichier peut disparaître pendant la lecture. On reprend alors tout, trois
+    # essais au plus. Une archive incomplète n est jamais envoyée : ce sont des documents signés.
+    # Le journal ne dit que des nombres, jamais de nom de fichier.
+    ETAPE=archive
+    ESSAI=1
+    until tar -C /docuseal-data -cf - . 2>/tmp/tar.err | gzip -9 | encrypt_aes > /tmp/${NAME}; do
+      echo "⚠️  Archivage incomplet (essai $ESSAI sur 3, $(wc -l < /tmp/tar.err) erreur(s))."
+      if [ "$ESSAI" -ge 3 ]; then
+        echo "❌ Archivage en échec : rien n est envoyé."
+        record_fail "docuseal_archive"
+        exit 1
+      fi
+      ESSAI=$((ESSAI + 1))
+      sleep 10
+    done
     SIZE=$(stat -c%s /tmp/${NAME}); KEY="docuseal/${BACKUP_TYPE}/${NAME}"
+    ETAPE=envoi
     upload_r2 /tmp/${NAME} "$R2_BUCKET_NAME" "$KEY"
     prune_r2 "$R2_BUCKET_NAME" "docuseal/${BACKUP_TYPE}/" 24
     DUR=$(( $(date +%s) - START )); record_success

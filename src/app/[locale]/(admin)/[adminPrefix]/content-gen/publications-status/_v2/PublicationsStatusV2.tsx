@@ -41,9 +41,14 @@ import { ConfirmSubmitButton } from "@/components/admin/ui/ConfirmSubmitButton";
 
 interface Props {
   adminPrefix: string;
+  /** Faux pour un lecteur : les gestes seraient refusés, on ne les propose pas. */
+  peutAgir?: boolean;
 }
 
-export async function PublicationsStatusV2({ adminPrefix }: Props): Promise<React.ReactElement> {
+export async function PublicationsStatusV2({
+  adminPrefix,
+  peutAgir = true,
+}: Props): Promise<React.ReactElement> {
   const [draft, review, approved, published, rejected] = await Promise.all([
     prisma.contentGenJob.findMany({
       where: { status: { in: ["queued", "running"] } },
@@ -134,7 +139,7 @@ export async function PublicationsStatusV2({ adminPrefix }: Props): Promise<Reac
     <AdminPageShell width="wide">
       <AdminPageHeader
         title="Suivi des publications"
-        description={`Vue d'ensemble : Brouillon → En relecture → Approuvé → Publié → Échec. « En relecture » = les mêmes contenus que la page Relecture. « Publié » compte les générations mises en ligne (${nbPublished}) ; le site compte ${nbArticles} articles en ligne (page Publications), car une régénération ne crée pas un nouvel article.`}
+        description={`Vue d'ensemble : Brouillon → En relecture → Approuvé → Publié → Échec. « En relecture » = les mêmes contenus que la page Relecture. « Publié » compte les générations mises en ligne (${nbPublished}) ; le site compte ${nbArticles} articles en ligne, écrits à la main compris (la page Publications ne montre que ceux du générateur), car une régénération ne crée pas un nouvel article.`}
         actions={
           // eslint-disable-next-line @next/next/no-html-link-for-pages
           <a
@@ -147,48 +152,50 @@ export async function PublicationsStatusV2({ adminPrefix }: Props): Promise<Reac
         }
       />
 
-      <AdminCard className="mb-[var(--space-admin-5)]">
-        <h2 className="admin-h2">Actions groupées</h2>
-        <p className="admin-meta-block">
-          Traite d&apos;un coup les contenus en attente de relecture. Le score qualité va de 0 à
-          100. L&apos;approbation en masse est limitée à {LIMITE_APPROBATION_MASSE} fiches par
-          passage ; relancez-la pour les suivantes.
-        </p>
-        <ActionsGroupees
-          approuver={doBulkApprove}
-          rejeter={doBulkReject}
-          limite={LIMITE_APPROBATION_MASSE}
-        />
-        <div className="flex flex-wrap items-center gap-[var(--space-admin-4)]">
-          {/* Toujours monté : le bilan reste affiché quand il ne reste plus rien à rattraper. */}
-          <FormulaireAvecRefus action={doRattrapage}>
-            {aRattraper && aRattraper.nombre > 0 ? (
+      {peutAgir ? (
+        <AdminCard className="mb-[var(--space-admin-5)]">
+          <h2 className="admin-h2">Actions groupées</h2>
+          <p className="admin-meta-block">
+            Traite d&apos;un coup les contenus en attente de relecture. Le score qualité va de 0 à
+            100. L&apos;approbation en masse est limitée à {LIMITE_APPROBATION_MASSE} fiches par
+            passage ; relancez-la pour les suivantes.
+          </p>
+          <ActionsGroupees
+            approuver={doBulkApprove}
+            rejeter={doBulkReject}
+            limite={LIMITE_APPROBATION_MASSE}
+          />
+          <div className="flex flex-wrap items-center gap-[var(--space-admin-4)]">
+            {/* Toujours monté : le bilan reste affiché quand il ne reste plus rien à rattraper. */}
+            <FormulaireAvecRefus action={doRattrapage}>
+              {aRattraper && aRattraper.nombre > 0 ? (
+                <ConfirmSubmitButton
+                  className="admin-button-ghost"
+                  confirmMessage={`Publier maintenant ${aRattraper.nombre}${aRattraper.plafonne ? " (ou plus)" : ""} contenu${aRattraper.nombre > 1 ? "s" : ""} approuvé${aRattraper.nombre > 1 ? "s" : ""} jamais publié${aRattraper.nombre > 1 ? "s" : ""} (liste ci-dessous) ? Les actualités de plus de ${AGE_MAX_ACTUALITE_JOURS} jours sont exclues et restent intactes. Celles dont la publication est déjà en file sont ignorées ; la mise en ligne reste soumise aux gardes habituelles (plafond du jour, porte qualité). 200 fiches au plus par passage.`}
+                >
+                  Rattraper {aRattraper.nombre}
+                  {aRattraper.plafonne ? "+" : ""} publication{aRattraper.nombre > 1 ? "s" : ""}{" "}
+                  oubliée{aRattraper.nombre > 1 ? "s" : ""}
+                </ConfirmSubmitButton>
+              ) : null}
+            </FormulaireAvecRefus>
+            <FormulaireAvecRefus action={doRetryFailed}>
               <ConfirmSubmitButton
                 className="admin-button-ghost"
-                confirmMessage={`Publier maintenant ${aRattraper.nombre}${aRattraper.plafonne ? " (ou plus)" : ""} contenu${aRattraper.nombre > 1 ? "s" : ""} approuvé${aRattraper.nombre > 1 ? "s" : ""} jamais publié${aRattraper.nombre > 1 ? "s" : ""} (liste ci-dessous) ? Les actualités de plus de ${AGE_MAX_ACTUALITE_JOURS} jours sont exclues et restent intactes. Celles dont la publication est déjà en file sont ignorées ; la mise en ligne reste soumise aux gardes habituelles (plafond du jour, porte qualité). 200 fiches au plus par passage.`}
+                confirmMessage="Relancer TOUS les jobs en échec ? Chaque relance consomme un appel IA sous le plafond quotidien. Les échecs de cause permanente resteront en échec."
               >
-                Rattraper {aRattraper.nombre}
-                {aRattraper.plafonne ? "+" : ""} publication{aRattraper.nombre > 1 ? "s" : ""}{" "}
-                oubliée{aRattraper.nombre > 1 ? "s" : ""}
+                <RefreshCw size={14} aria-hidden="true" /> Relancer tous les échecs
               </ConfirmSubmitButton>
-            ) : null}
-          </FormulaireAvecRefus>
-          <FormulaireAvecRefus action={doRetryFailed}>
-            <ConfirmSubmitButton
-              className="admin-button-ghost"
-              confirmMessage="Relancer TOUS les jobs en échec ? Chaque relance consomme un appel IA sous le plafond quotidien. Les échecs de cause permanente resteront en échec."
-            >
-              <RefreshCw size={14} aria-hidden="true" /> Relancer tous les échecs
-            </ConfirmSubmitButton>
-          </FormulaireAvecRefus>
-        </div>
-        <ChargerRetouches />
-        <TableauxRattrapage
-          publiables={apercuPubliables}
-          misesDeCote={apercuMisesDeCote}
-          nombrePubliables={aRattraper?.nombre ?? apercuPubliables.length}
-        />
-      </AdminCard>
+            </FormulaireAvecRefus>
+          </div>
+          <ChargerRetouches />
+          <TableauxRattrapage
+            publiables={apercuPubliables}
+            misesDeCote={apercuMisesDeCote}
+            nombrePubliables={aRattraper?.nombre ?? apercuPubliables.length}
+          />
+        </AdminCard>
+      ) : null}
 
       <div className="grid grid-cols-1 gap-[var(--space-admin-4)] sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         <KanbanColumn title="Brouillon (en génération)" total={nbDraft} rows={draft} base={base} />

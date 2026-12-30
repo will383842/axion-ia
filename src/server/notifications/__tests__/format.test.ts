@@ -122,6 +122,48 @@ describe("formatNotification", () => {
     expect(text).toContain("contacts/candidatures/app\\_1");
   });
 
+  it.each(["JOB_APPLICATION_RECEIVED", "VIDEO_EDITOR_APPLICATION_RECEIVED"] as const)(
+    "%s : « anti-spam non vérifié » est dit, et seulement dans ce cas",
+    (category) => {
+      const payload = {
+        applicationId: "app_1",
+        contactName: "Ali",
+        contactEmail: "a@x.fr",
+        offerTitle: "Monteur",
+        hasCv: false,
+        locale: "fr" as const,
+      };
+      const texte = (p: typeof payload & { antispamNonVerifie?: true }) =>
+        formatNotification({ category, payload: p }, "info").text;
+      expect(texte({ ...payload, antispamNonVerifie: true })).toContain("non vérifié");
+      expect(texte(payload)).not.toContain("non vérifié");
+    },
+  );
+
+  it.each(["JOB_APPLICATION_RECEIVED", "VIDEO_EDITOR_APPLICATION_RECEIVED"] as const)(
+    "%s : fichiers non gardés et alertes plafonnées sont dits",
+    (category) => {
+      const { text } = formatNotification(
+        {
+          category,
+          payload: {
+            applicationId: "app_1",
+            contactName: "Ali",
+            contactEmail: "a@x.fr",
+            offerTitle: "Monteur",
+            hasCv: false,
+            locale: "fr",
+            fichiersEcartes: true,
+            autresEnAttente: true,
+          },
+        },
+        "info",
+      );
+      expect(text).toContain("non enregistrés");
+      expect(text).toContain("attendent en console");
+    },
+  );
+
   it("candidature monteur : les réponses aux questions de l'offre (prix) ne sont PAS rendues", () => {
     const { text } = formatNotification(
       {

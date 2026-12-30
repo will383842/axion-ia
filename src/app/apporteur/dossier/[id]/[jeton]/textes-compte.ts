@@ -50,5 +50,6 @@ export const TEXTES_COMPTE = {
   bloquerBouton: "Je n'ai rien demandé : bloquer",
   bloqueLigne:
     "C'est fait. Votre compte n'a pas changé. Regardez vos e-mails : votre nouveau lien y est. Nous vous appelons.",
+  souciTechnique: "Un souci technique. Réessayez dans un instant.",
   lienMort: "Ce lien ne fonctionne plus.",
 } as const;

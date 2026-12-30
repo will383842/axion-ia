@@ -1,6 +1,6 @@
 // Échelle typographique de la page Rejoindre (décision de Will, 08/12/2026 ; remplace « corps ≤ 17 px »).
 // Jetons posés en variables CSS sur le conteneur de la page ; les classes les lisent.
-// Titres : mêmes tailles que le socle 2027 (`--fs-h1` et `--fs-h2` de `socle-2027.css`).
+// Titres : classes `p27-h` du socle 2027, qui lisent `--fs-h1`, `--fs-h2` et `--fs-h3` posés ici.
 import type { CSSProperties } from "react";
 
 export const JETONS_TYPO = {
@@ -16,9 +16,6 @@ export const JETONS_TYPO = {
 export const STYLE_TYPO = JETONS_TYPO as unknown as CSSProperties;
 
 export const T_CORPS = "text-[length:var(--fs-body)]";
-export const T_H1 = "text-[length:var(--fs-h1)]";
-export const T_H2 = "text-[length:var(--fs-h2)]";
-export const T_H3 = "text-[length:var(--fs-h3)]";
 export const T_PETIT = "text-[length:var(--fs-small)]";
 export const T_BOUTON = "text-[length:var(--fs-btn)]";
 export const T_CHIFFRE = "text-[length:var(--fs-num)]";

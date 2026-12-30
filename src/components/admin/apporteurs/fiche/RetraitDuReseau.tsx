@@ -7,6 +7,8 @@
 // (`features/apporteurs-reseau/retrait.ts`) : l'écran ne fait que proposer.
 // Composant À PART de `BlocsFiche.tsx` (une autre session y travaille).
 
+import { BoutonEnvoi } from "@/components/admin/apporteurs/BoutonEnvoi";
+import { adminPath } from "@/lib/admin-path";
 import { AdminCard } from "@/components/admin/ui";
 import {
   remettreDansLeReseauFormAction,
@@ -51,6 +53,15 @@ export function RetraitDuReseau({
     <AdminCard as="section">
       <h2 className="mb-[var(--space-admin-3)] font-semibold">Place dans le réseau</h2>
 
+      {sousContrat || refusSuppression ? (
+        <p className={PETIT}>
+          Demande RGPD :{" "}
+          <a href={adminPath("fr", "conformite-rgpd")} className="underline">
+            ouvrir Conformité RGPD
+          </a>
+        </p>
+      ) : null}
+
       {retour ? (
         <p
           id="retour-retrait"
@@ -77,9 +88,7 @@ export function RetraitDuReseau({
             Rien n&apos;a été effacé.
           </p>
           <div>
-            <button type="submit" className="admin-button-secondary">
-              Remettre dans le réseau
-            </button>
+            <BoutonEnvoi className="admin-button-secondary">Remettre dans le réseau</BoutonEnvoi>
           </div>
           <p className={PETIT}>
             Un nouveau lien de dossier est créé. Aucun e-mail ne part maintenant. Si le premier lien
@@ -89,19 +98,21 @@ export function RetraitDuReseau({
         </form>
       ) : sousContrat ? (
         <p className="admin-alert" role="note">
-          Contrat en cours : un dossier sous contrat ne peut pas être classé.{" "}
-          {resiliationHref ? (
-            <>
-              Pour y mettre fin, utilisez{" "}
-              <a href={resiliationHref} className="underline">
-                « Résilier le contrat »
-              </a>{" "}
-              (préavis de 30 jours, art. 11.1).
-            </>
-          ) : (
-            "Le dossier doit d'abord être tranché dans l'onglet Dossier."
-          )}{" "}
-          Les commissions dues restent dues.
+          <span>
+            Contrat en cours : un dossier sous contrat ne peut pas être classé.{" "}
+            {resiliationHref ? (
+              <>
+                Pour y mettre fin, utilisez{" "}
+                <a href={resiliationHref} className="underline">
+                  « Résilier le contrat »
+                </a>{" "}
+                (préavis de 30 jours, art. 11.1).
+              </>
+            ) : (
+              "Le dossier doit d'abord être tranché dans l'onglet Dossier."
+            )}{" "}
+            Les commissions dues restent dues.
+          </span>
         </p>
       ) : (
         <details>
@@ -128,9 +139,7 @@ export function RetraitDuReseau({
               />
             </label>
             <div>
-              <button type="submit" className="admin-button">
-                Classer le dossier
-              </button>
+              <BoutonEnvoi className="admin-button">Classer le dossier</BoutonEnvoi>
             </div>
           </form>
         </details>
@@ -171,9 +180,7 @@ export function RetraitDuReseau({
                 Je comprends que l&apos;effacement ne peut pas être annulé.
               </label>
               <div>
-                <button type="submit" className="admin-button-danger">
-                  Effacer le dossier
-                </button>
+                <BoutonEnvoi className="admin-button-danger">Effacer le dossier</BoutonEnvoi>
               </div>
             </form>
           </details>

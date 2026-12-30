@@ -4,3 +4,6 @@ export const TEXTES_COMMUNS = {
   problemeSurvenu: "Un problème est survenu.",
   fermer: "Fermer",
 } as const;
+
+/** La question avant de se déconnecter : la même que celle du nouvel espace (égalité vérifiée par essai). */
+export const QUESTION_DECONNEXION = "Se déconnecter ?\nTous vos liens d'accès seront coupés.";

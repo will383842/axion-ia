@@ -46,7 +46,12 @@ export default async function Cookies({ params }: Props) {
   const copy = p[loc];
   // Breadcrumb visuel + JSON-LD intégré (composant unique). L'item "Accueil"
   // est ajouté automatiquement par le composant.
-  const breadcrumbItems = [{ href: isFr ? p.pathFr : p.pathEn, label: copy.title }];
+  const breadcrumbItems = [
+    {
+      href: isFr ? p.pathFr : p.pathEn,
+      label: [copy.title, copy.titleEm].filter(Boolean).join(" "),
+    },
+  ];
   // Refonte 2027 : nouveau corps (serveur seulement), MÊMES données que l'ancien gabarit. L'ancien code suit, inchangé.
   if (await pageNouvelle("legal", locale)) {
     const { CorpsLegal2027 } = await import("../mentions-legales/_v2027/CorpsLegal");

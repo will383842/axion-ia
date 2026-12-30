@@ -37,6 +37,7 @@ import {
   type DonneesFiche,
   type FicheProche,
 } from "@/server/qualiopi/crm/porte-client";
+import { controlerAvantDeValider } from "@/lib/controles-differes";
 import { dansLaTransaction, type BaseTransactionnelle, type Tx } from "./base";
 import { entrepriseDeclaree } from "@/features/admin-rendezvous/a-venir";
 import { validerRattachement } from "./rattacher";
@@ -192,6 +193,7 @@ export async function creerProspectDepuisRencontre(
       parAdminId: e.parAdminId,
     });
     await e.apresCreation?.(tx, cree.id);
+    await controlerAvantDeValider(tx);
     return { statut: "cree", clientId: cree.id, numero: cree.numero };
   });
 }

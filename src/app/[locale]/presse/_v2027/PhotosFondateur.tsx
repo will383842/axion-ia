@@ -1,4 +1,4 @@
-/** Portraits du fondateur à télécharger (salle de presse et kit média v2027). Composant serveur. */
+/** Portraits du fondateur à télécharger (kit média v2027). Composant serveur. */
 import Image from "next/image";
 import Link from "next/link";
 

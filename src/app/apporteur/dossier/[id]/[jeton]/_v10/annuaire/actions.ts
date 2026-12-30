@@ -43,7 +43,8 @@ async function poser(nom: string, valeur: string, chemin: string) {
  * Aucun cookie posé : l'écran revient au formulaire et ne lit rien.
  */
 async function refuserEnEmprunt(id: string, jeton: string, chemin: string) {
-  if (await refusActeEnEmprunt(id, jeton, "declaration_entreprise")) redirect(chemin);
+  if (await refusActeEnEmprunt(id, jeton, "declaration_entreprise"))
+    redirect(`${chemin}?refus=emprunt`);
 }
 
 export async function chercherEntreprisesAction(fd: FormData): Promise<void> {

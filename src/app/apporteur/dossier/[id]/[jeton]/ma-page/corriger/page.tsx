@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
+import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { maPageV2Active } from "@/features/apporteurs-reseau/interrupteur-ma-page-v2";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { pageEquipeDemandable } from "@/features/apporteurs-reseau/page-equipe-lecture";
@@ -13,7 +14,9 @@ import { prisma } from "@/lib/prisma";
 import { lireTextesEnVigueur } from "@/server/equipe/textes/lecture";
 
 import { Coquille, EcranInvalide } from "../../Coquille";
+import { EspaceCadre } from "../../EspaceCadre";
 import { FormulaireCorriger } from "../FormulaireCorriger";
+import { TEXTES_MA_PAGE_V2 as T } from "../textes-v2";
 
 export const dynamic = "force-dynamic";
 
@@ -56,17 +59,30 @@ export default async function CorrigerMaPage({
   const vigueur = await lireTextesEnVigueur(fiche.id);
   const textes = Object.fromEntries(Object.entries(vigueur).map(([q, t]) => [q, t.texte]));
 
-  return (
-    <main className="mx-auto w-full max-w-[760px] px-4 py-6">
-      <FormulaireCorriger
+  const formulaire = (
+    <FormulaireCorriger
+      id={dossier.id}
+      jeton={jeton}
+      prenom={dossier.prenom}
+      accord={accordDe({ categoryAnswers: fiche.categoryAnswers } as never)}
+      textes={textes}
+      trop_long={corriger === "trop_long"}
+      limite={corriger === "limite"}
+    />
+  );
+  // Nouvel espace : le même formulaire dans le cadre, ses textes à 18 px.
+  if (espaceV10Pour(dossier.id))
+    return (
+      <EspaceCadre
+        actif="mapage"
+        base={base}
         id={dossier.id}
         jeton={jeton}
         prenom={dossier.prenom}
-        accord={accordDe({ categoryAnswers: fiche.categoryAnswers } as never)}
-        textes={textes}
-        trop_long={corriger === "trop_long"}
-        limite={corriger === "limite"}
-      />
-    </main>
-  );
+        titre={T.corriger}
+      >
+        <div className="sb-plancher mt-5 max-w-[760px]">{formulaire}</div>
+      </EspaceCadre>
+    );
+  return <main className="mx-auto w-full max-w-[760px] px-4 py-6">{formulaire}</main>;
 }

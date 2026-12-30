@@ -44,6 +44,7 @@ const h = vi.hoisted(() => {
     apporteurChangementEmail: {
       findMany: vi.fn(async (a: Ligne) => lire(etat.changements, a, "apporteurId")),
     },
+    empreinteInterdite: { findMany: vi.fn(async () => []) },
     emailOpposition: {
       findMany: vi.fn(async (a: Ligne) => lire(etat.oppositions, a, "emailHash")),
     },
@@ -379,6 +380,12 @@ describe("qui est envoyé", () => {
     expect(h.calculer).not.toHaveBeenCalled();
   });
 
+  it("fiche accusée AVANT la contresignature : le CRM la croit « en attente », rien", async () => {
+    suivi(1)["emisLe"] = new Date("2026-03-01T10:00:00Z");
+    await passage();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it("écarté (demande d'effacement) : rien", async () => {
     h.etat.oppositions = [{ emailHash: "empreinte-1", effacementDemandeLe: T0 }];
     await passage();
@@ -592,5 +599,27 @@ describe("plafond, budget, base, journaux", () => {
     const tout = JSON.stringify([journaux.map((j) => j.mock.calls), h.alerte.mock.calls]);
     for (const interdit of [SECRET, id(1), id(2), "1000", "2026-07-15", "SENTINELLE"])
       expect(tout).not.toContain(interdit);
+  });
+});
+
+describe("dossiers d'essai", () => {
+  const ESSAI = { noteInterne: "ESSAI recette 28/12 : dossier d'essai" };
+
+  it("photo déjà acquittée puis marqué essai : aucun indicateur ne part", async () => {
+    Object.assign(h.etat.apporteurs[0]!, ESSAI);
+    apporteur(2);
+    await passage();
+    expect(references()).toEqual([refDe(2)]);
+    expect(note(1)).toBeNull();
+  });
+
+  it("marqué essai entre la préparation et l'envoi : rien ne part", async () => {
+    apporteur(2);
+    fetchMock.mockImplementationOnce(async () => {
+      for (const a of h.etat.apporteurs) Object.assign(a, ESSAI);
+      return ok("cree");
+    });
+    await passage();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });

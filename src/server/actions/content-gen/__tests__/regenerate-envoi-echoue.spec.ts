@@ -71,6 +71,22 @@ describe("regenerateArticle — sujet et envoi", () => {
     );
   });
 
+  it("campagne en pause : refus clair avant toute écriture", async () => {
+    m.jobFind.mockImplementation(async (a: { where: { id?: string } }) =>
+      a.where.id === "src1"
+        ? { ...jobCampagne({}), campaign: { status: "paused", archivedAt: null } }
+        : null,
+    );
+    const r = await regenerateArticle("art1");
+    expect(r).toMatchObject({
+      ok: false,
+      skippedReason: "campagne_en_pause",
+      message: expect.stringContaining("Reprenez d'abord la campagne"),
+    });
+    expect(m.jobCreate).not.toHaveBeenCalled();
+    expect(m.add).not.toHaveBeenCalled();
+  });
+
   it("campagne avec mot-clé résolu : le refresh le porte dans primaryKeyword", async () => {
     const r = await regenerateArticle("art1");
     expect(r.ok).toBe(true);
@@ -99,6 +115,21 @@ describe("regenerateArticle — sujet et envoi", () => {
     expect(r.message).toMatch(/sujet/);
     expect(m.jobCreate).not.toHaveBeenCalled();
     expect(m.add).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [{ status: "cancelled", archivedAt: null }, undefined],
+    [{ status: "paused", archivedAt: new Date() }, undefined],
+    [{ status: "running", archivedAt: null }, "c1"],
+    [{ status: "completed", archivedAt: null }, "c1"],
+  ])("campagne %o : article publié régénérable (détaché si fermée)", async (campaign, attendu) => {
+    m.jobFind.mockImplementation(async (a: { where: { id?: string } }) =>
+      a.where.id === "src1" ? { ...jobCampagne(null), campaign } : null,
+    );
+    const r = await regenerateArticle("art1");
+    expect(r.ok).toBe(true);
+    expect(m.jobCreate.mock.calls[0]![0].data.campaignId).toBe(attendu);
+    expect(m.add).toHaveBeenCalledTimes(1);
   });
 
   it("queue.add lève : le job passe failed (jamais supprimé), refus lisible", async () => {

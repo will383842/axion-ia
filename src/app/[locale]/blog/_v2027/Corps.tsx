@@ -371,11 +371,11 @@ export async function CorpsBlog2027() {
 
           <NuitB
             depuis="blog"
-            titre={
-              <>
-                Du temps rendu à vos équipes, <em className="acc">chez vous</em> ? Parlons-en.
-              </>
-            }
+            titre={{
+              avant: "Du temps rendu à vos équipes, ",
+              accent: "chez vous",
+              apres: " ? Parlons-en.",
+            }}
           />
         </div>
       </div>

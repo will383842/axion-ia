@@ -131,7 +131,7 @@ describe("CorpsArticle2027 : compléments", () => {
 
 describe("complément ville : page ville toujours, page formation en plus pour la formation", () => {
   const lyon = { region: "auvergne-rhone-alpes", slug: "lyon", nom: "Lyon" };
-  const grenoble = { region: "auvergne-rhone-alpes", slug: "grenoble", nom: "Grenoble" };
+  const poitiers = { region: "nouvelle-aquitaine", slug: "poitiers", nom: "Poitiers" };
   const rendre = (ville: ReturnType<typeof lienVilleComplement>) =>
     renderToStaticMarkup(<CorpsArticle2027 {...BASE} complements={{ ville }} />);
   const pageVille = '<a href="/fr/implantations/auvergne-rhone-alpes/lyon">l’IA à Lyon</a>';
@@ -151,7 +151,7 @@ describe("complément ville : page ville toujours, page formation en plus pour l
     ["autre sujet", lyon, "automatiser-ses-devis-a-lyon"],
     ["« transformation »", lyon, "transformation-ia-pme-lyon"],
     ["« information »", lyon, "information-ia-lyon"],
-    ["ville sans page de référence", grenoble, "formation-ia-grenoble"],
+    ["ville sans page de référence", poitiers, "formation-ia-poitiers"],
   ])("%s → le seul lien vers la page ville", (_n, ville, s) => {
     const lien = lienVilleComplement(ville, s);
     expect(lien).toEqual({

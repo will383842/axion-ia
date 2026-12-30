@@ -28,5 +28,31 @@
   }
   .cc-app .cc-cal .cc-mois {
     grid-template-columns: repeat(7, minmax(120px, 1fr));
+    /* Les libellés cachés (position absolue) restent dans le cadre qui défile. */
+    position: relative;
   }
+}
+/* Groupe « sans date » : une ligne par titre, qui revient à la ligne au téléphone. */
+.cc-app .cc-sansdate {
+  margin: 16px 0;
+}
+.cc-app .cc-sansdate summary {
+  cursor: pointer;
+  font-weight: 800;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+.cc-app .cc-sansdate ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+  gap: 0 8px;
+}
+.cc-app .cc-sansdate .cc-art {
+  display: block;
+  overflow-wrap: anywhere;
+  text-decoration: none;
 }

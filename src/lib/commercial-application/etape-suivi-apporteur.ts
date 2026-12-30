@@ -394,6 +394,9 @@ export function doitArchiverAutomatiquement(
 ): boolean {
   if (l.archivedAt !== null || l.deletedAt !== null || l.status === "archived") return false;
   if (!estApporteur(l.details)) return false;
+  // Un contrat demandé attend un geste de Williams : jamais rangé « sans nouvelles ». Un contrat
+  // contresigné ou un « Non retenu » (`ignorerSansNouvelles`) range la fiche quand même.
+  if (!opts.ignorerSansNouvelles && contratDemandeLeDe(l.details)) return false;
   const details = l.details as Record<string, unknown>;
   if (details[MARQUE_ARCHIVAGE_AUTO] === undefined) return true;
   return (
