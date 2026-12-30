@@ -13,9 +13,15 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { messageZod, ongletDuRefus } from "@/lib/formulaire/message-zod";
 import { getClientIp } from "@/lib/client-ip";
 import { adminPath } from "@/lib/admin-path";
 import { pingIndexNow } from "@/lib/indexnow";
+import {
+  aContenuVisible,
+  classerTraductionEn,
+  MESSAGE_EN_PARTIEL,
+} from "@/features/admin-blog/traduction-en";
 import type { PublishStatus } from "../../../prisma/generated/client";
 
 async function requireAdminWrite() {
@@ -147,6 +153,25 @@ const resultEntrySchema = z.object({
   unit: z.string().max(40).optional(),
 });
 
+/** Libellés tels qu'affichés à l'écran. */
+const LIBELLES = {
+  sector: "Secteur",
+  companySizeRange: "Taille société",
+  region: "Région",
+  modulesUsed: "Modules utilisés",
+  resultsQuantified: "Résultats chiffrés (JSON)",
+  durationWeeks: "Durée projet (semaines)",
+  roiWeeks: "ROI atteint (semaines)",
+  status: "Statut",
+  publishedAt: "Date publication",
+  title: "Titre",
+  slug: "Slug",
+  problem: "Problème (contexte initial)",
+  solution: "Solution mise en œuvre",
+  metaTitle: "Méta-titre",
+  metaDescription: "Méta-description",
+};
+
 const upsertSchema = z.object({
   id: z.string().uuid().optional(),
   sector: z.string().min(2).max(100),
@@ -159,10 +184,12 @@ const upsertSchema = z.object({
   status: z.enum(["draft", "published", "archived"]).default("draft"),
   publishedAt: z.string().optional(),
   fr: translationSchema,
-  en: translationSchema,
+  // Anglais facultatif (site en français seul) : absent = rien n'est écrit en anglais.
+  en: translationSchema.optional(),
 });
 export type UpsertCaseStudyState =
-  { ok: true; id: string; created: boolean } | { ok: false; error: string };
+  | { ok: true; id: string; created: boolean }
+  | { ok: false; error: string; onglet?: "fr" | "en" | undefined };
 
 export async function upsertCaseStudyAction(
   _prev: UpsertCaseStudyState,
@@ -183,11 +210,29 @@ export async function upsertCaseStudyAction(
       resultsQuantified = JSON.parse(raw);
     }
   } catch {
-    return { ok: false, error: "JSON resultsQuantified invalide." };
+    return { ok: false, error: "Résultats chiffrés (JSON) : le format JSON n'est pas valide." };
   }
 
   const modulesRaw = formData.getAll("modulesUsed");
   const modulesUsed = modulesRaw.filter((v): v is string => typeof v === "string");
+
+  const texteEn = (cle: string) => {
+    const v = formData.get(cle);
+    return typeof v === "string" ? v : "";
+  };
+  const probleme = texteEn("en_problem_html");
+  const solution = texteEn("en_solution_html");
+  const unSeulTexte = aContenuVisible(probleme) !== aContenuVisible(solution);
+  const etatEn = classerTraductionEn({
+    title: texteEn("en_title"),
+    slug: texteEn("en_slug"),
+    body: aContenuVisible(probleme) ? probleme : solution,
+    metaTitle: texteEn("en_metaTitle"),
+    metaDescription: texteEn("en_metaDescription"),
+  });
+  if (etatEn === "partielle" || (etatEn === "complete" && unSeulTexte)) {
+    return { ok: false, error: MESSAGE_EN_PARTIEL, onglet: "en" };
+  }
 
   const parsed = upsertSchema.safeParse({
     id: formData.get("id") || undefined,
@@ -213,22 +258,29 @@ export async function upsertCaseStudyAction(
       metaTitle: formData.get("fr_metaTitle") || undefined,
       metaDescription: formData.get("fr_metaDescription") || undefined,
     },
-    en: {
-      locale: "en",
-      title: formData.get("en_title"),
-      slug: formData.get("en_slug"),
-      problem: formData.get("en_problem_html"),
-      problemJson: formData.get("en_problem_json") || undefined,
-      problemText: formData.get("en_problem_text") || undefined,
-      solution: formData.get("en_solution_html"),
-      solutionJson: formData.get("en_solution_json") || undefined,
-      solutionText: formData.get("en_solution_text") || undefined,
-      metaTitle: formData.get("en_metaTitle") || undefined,
-      metaDescription: formData.get("en_metaDescription") || undefined,
-    },
+    en:
+      etatEn === "vide"
+        ? undefined
+        : {
+            locale: "en",
+            title: formData.get("en_title"),
+            slug: formData.get("en_slug"),
+            problem: formData.get("en_problem_html"),
+            problemJson: formData.get("en_problem_json") || undefined,
+            problemText: formData.get("en_problem_text") || undefined,
+            solution: formData.get("en_solution_html"),
+            solutionJson: formData.get("en_solution_json") || undefined,
+            solutionText: formData.get("en_solution_text") || undefined,
+            metaTitle: formData.get("en_metaTitle") || undefined,
+            metaDescription: formData.get("en_metaDescription") || undefined,
+          },
   });
   if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? "Champs invalides." };
+    return {
+      ok: false,
+      error: messageZod(parsed.error, LIBELLES),
+      onglet: ongletDuRefus(parsed.error),
+    };
   }
 
   const csData = {
@@ -249,7 +301,8 @@ export async function upsertCaseStudyAction(
       const c = parsed.data.id
         ? await tx.caseStudy.update({ where: { id: parsed.data.id }, data: csData })
         : await tx.caseStudy.create({ data: csData });
-      for (const tr of [parsed.data.fr, parsed.data.en]) {
+      const traductions = [parsed.data.fr, ...(parsed.data.en ? [parsed.data.en] : [])];
+      for (const tr of traductions) {
         await tx.caseStudyTranslation.upsert({
           where: { caseStudyId_locale: { caseStudyId: c.id, locale: tr.locale } },
           create: {
@@ -303,7 +356,7 @@ export async function upsertCaseStudyAction(
       pingIndexNow(
         [
           `${baseUrl}/fr/cas-concrets/${parsed.data.fr.slug}`,
-          `${baseUrl}/en/case-studies/${parsed.data.en.slug}`,
+          ...(parsed.data.en ? [`${baseUrl}/en/case-studies/${parsed.data.en.slug}`] : []),
         ],
         `admin-case-studies:${cs.id}`,
       );

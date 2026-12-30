@@ -15,6 +15,7 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { messageZod } from "@/lib/formulaire/message-zod";
 import { getClientIp } from "@/lib/client-ip";
 import { adminPath } from "@/lib/admin-path";
 import { pingIndexNow } from "@/lib/indexnow";
@@ -184,6 +185,24 @@ const translationSchema = z.object({
   ogImage: z.string().url().optional().or(z.literal("")),
 });
 
+/** Libellés tels qu'affichés à l'écran. */
+const LIBELLES = {
+  title: "Titre",
+  slug: "Slug",
+  excerpt: "Chapeau",
+  body: "Corps de l'article",
+  metaTitle: "Meta title",
+  metaDescription: "Meta description",
+  ogImage: "Image OG",
+  authorId: "Auteur",
+  categoryId: "Catégorie",
+  featuredImage: "Image de couverture (URL)",
+  status: "Statut",
+  publishedAt: "Date publication",
+  readingTime: "Temps lecture (min)",
+  tagIds: "Tags",
+};
+
 const upsertSchema = z.object({
   id: z.string().uuid().optional(),
   authorId: z.string().uuid().nullable().optional(),
@@ -255,7 +274,7 @@ export async function upsertArticleAction(
     },
   });
   if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? "Champs invalides." };
+    return { ok: false, error: messageZod(parsed.error, LIBELLES) };
   }
 
   // Anglais facultatif : vide = on n'ecrit rien en anglais (et on ne touche pas a
@@ -289,7 +308,7 @@ export async function upsertArticleAction(
       ogImage: formData.get("en_ogImage") || "",
     });
     if (!en.success) {
-      return { ok: false, error: en.error.issues[0]?.message ?? "Champs invalides." };
+      return { ok: false, error: `Contenu EN · ${messageZod(en.error, LIBELLES)}` };
     }
     enEcrite = en.data;
   }

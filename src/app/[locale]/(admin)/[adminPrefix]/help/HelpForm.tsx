@@ -1,12 +1,14 @@
 "use client";
-// use-client: useActionState + useState pour tabs FR/EN + Tiptap bind.
+// use-client: useActionState + onglets FR/EN + Tiptap bind.
 
-import { useActionState, useState } from "react";
+import { useActionState } from "react";
 import {
   upsertHelpArticleAction,
   type UpsertHelpArticleState,
 } from "@/features/admin-help/actions";
 import { TiptapEditor } from "@/components/admin/TiptapEditor";
+import { useEnvoiSansEffacement } from "@/components/admin/useEnvoiSansEffacement";
+import { useOngletsLangue } from "@/components/admin/useOngletsLangue";
 
 const init: UpsertHelpArticleState = { ok: false, error: "" };
 
@@ -40,10 +42,11 @@ interface Props {
 
 export function HelpForm({ categories, initial }: Props) {
   const [state, formAction, pending] = useActionState(upsertHelpArticleAction, init);
-  const [activeLocale, setActiveLocale] = useState<"fr" | "en">("fr");
+  const { ref, onSubmit } = useEnvoiSansEffacement(formAction, state);
+  const { actif: activeLocale, setActif: setActiveLocale, panneau } = useOngletsLangue(state);
 
   return (
-    <form action={formAction} className="admin-form">
+    <form ref={ref} action={formAction} onSubmit={onSubmit} className="admin-form">
       {initial?.id && <input type="hidden" name="id" value={initial.id} />}
 
       <div className="admin-form-row">
@@ -127,14 +130,14 @@ export function HelpForm({ categories, initial }: Props) {
           onClick={() => setActiveLocale("en")}
           className={activeLocale === "en" ? "admin-tab admin-tab-active" : "admin-tab"}
         >
-          Contenu EN
+          Contenu EN (facultatif)
         </button>
       </div>
 
-      <div className={activeLocale === "fr" ? "admin-tab-content" : "admin-tab-content-hidden"}>
+      <div {...panneau("fr")}>
         <HelpTranslationFields prefix="fr" initial={initial?.fr} disabled={pending} />
       </div>
-      <div className={activeLocale === "en" ? "admin-tab-content" : "admin-tab-content-hidden"}>
+      <div {...panneau("en")}>
         <HelpTranslationFields prefix="en" initial={initial?.en} disabled={pending} />
       </div>
 
@@ -175,7 +178,7 @@ function HelpTranslationFields({
             id={`${prefix}_title`}
             name={`${prefix}_title`}
             type="text"
-            required
+            required={prefix === "fr"}
             defaultValue={initial?.title ?? ""}
             className="admin-input"
             disabled={disabled}
@@ -189,8 +192,8 @@ function HelpTranslationFields({
             id={`${prefix}_slug`}
             name={`${prefix}_slug`}
             type="text"
-            required
-            pattern="[a-z0-9-]+"
+            required={prefix === "fr"}
+            pattern="[a-z0-9\-]+"
             title="Minuscules, chiffres et tirets uniquement — sans espace ni accent."
             defaultValue={initial?.slug ?? ""}
             className="admin-input"

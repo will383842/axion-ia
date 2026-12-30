@@ -23,6 +23,7 @@ import { imageImportService } from "@/server/image-bank/services/image-import.se
 import { imageBankService } from "@/server/image-bank/services/image-bank.service";
 import { enqueueImageBankEnrich } from "@/server/queue/queues";
 import { slugify } from "@/lib/slug";
+import { messageZod } from "@/lib/formulaire/message-zod";
 import { SITE_URL } from "@/lib/site-url";
 import { DEFAULT_LICENSE_URL } from "@/server/image-bank/constants";
 import {
@@ -86,6 +87,33 @@ const UploadSchema = z.object({
   photographerName: z.string().max(255).optional(),
 });
 
+/** Libellés du formulaire de dépôt (ceux de l'écran). */
+const LIBELLES = {
+  file: "Fichier",
+  title: "Titre",
+  alt: "Texte alternatif",
+  caption: "Légende",
+  description: "Description",
+  source_folder: "Dossier source",
+  target_city: "Ville cible",
+  licenseType: "Licence",
+  photographerName: "Crédit : auteur",
+};
+
+function refusParChamp(error: z.ZodError, saisie: Record<string, unknown>) {
+  const fieldErrors: Record<string, string[]> = {};
+  for (const issue of error.issues) {
+    const champ = String(issue.path[0]);
+    // Laissé vide : on dit « obligatoire », pas seulement la longueur.
+    fieldErrors[champ] ??= [
+      champ === "alt" && saisie.alt === ""
+        ? "Texte alternatif : ce champ est obligatoire (30 à 125 caractères)."
+        : messageZod(new z.ZodError([issue]), LIBELLES),
+    ];
+  }
+  return fieldErrors;
+}
+
 export type UploadActionResult =
   | { success: true; imageId: string; seoScore: number }
   | { success: false; error: string; fieldErrors?: Record<string, string[]> };
@@ -106,8 +134,8 @@ export async function uploadImageAction(formData: FormData): Promise<UploadActio
   if (!parsed.success) {
     return {
       success: false,
-      error: "Validation failed",
-      fieldErrors: parsed.error.flatten().fieldErrors,
+      error: "Image non enregistrée. Corrigez le champ indiqué.",
+      fieldErrors: refusParChamp(parsed.error, raw),
     };
   }
 

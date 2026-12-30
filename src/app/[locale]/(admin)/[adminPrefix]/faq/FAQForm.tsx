@@ -3,6 +3,7 @@
 
 import { useActionState } from "react";
 import { upsertFAQAction, type UpsertFAQState } from "@/features/admin-faq/actions";
+import { useEnvoiSansEffacement } from "@/components/admin/useEnvoiSansEffacement";
 
 const init: UpsertFAQState = { ok: false, error: "" };
 
@@ -24,8 +25,9 @@ interface Props {
 
 export function FAQForm({ initial }: Props) {
   const [state, formAction, pending] = useActionState(upsertFAQAction, init);
+  const { ref, onSubmit } = useEnvoiSansEffacement(formAction, state);
   return (
-    <form action={formAction} className="admin-form">
+    <form ref={ref} action={formAction} onSubmit={onSubmit} className="admin-form">
       {initial?.id && <input type="hidden" name="id" value={initial.id} />}
 
       <div className="admin-form-row">
@@ -38,7 +40,7 @@ export function FAQForm({ initial }: Props) {
             name="slug"
             type="text"
             required
-            pattern="[a-z0-9-]+"
+            pattern="[a-z0-9\-]+"
             title="Minuscules, chiffres et tirets uniquement — sans espace ni accent."
             defaultValue={initial?.slug ?? ""}
             className="admin-input"

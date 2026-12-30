@@ -11,6 +11,7 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { messageZod } from "@/lib/formulaire/message-zod";
 import { getClientIp } from "@/lib/client-ip";
 import { adminPath } from "@/lib/admin-path";
 import { SITE_URL } from "@/lib/seo";
@@ -133,9 +134,23 @@ export async function getFAQDetailAction(id: string) {
 
 const slugSchema = z
   .string()
-  .min(3, "Slug min 3 chars.")
+  .min(3)
   .max(180)
-  .regex(/^[a-z0-9-]+$/, "Slug : minuscules + chiffres + tirets uniquement.");
+  .regex(/^[a-z0-9-]+$/);
+
+/** Libellés tels qu'affichés à l'écran. */
+const LIBELLES = {
+  slug: "Slug (URL)",
+  category: "Catégorie",
+  questionFr: "Question (FR)",
+  questionEn: "Question (EN)",
+  answerFr: "Réponse (FR)",
+  answerEn: "Réponse (EN)",
+  metaTitle: "Meta title",
+  metaDescription: "Meta description",
+  displayOrder: "Ordre",
+  status: "Statut",
+};
 
 const upsertSchema = z.object({
   id: z.string().uuid().optional(), // optionnel = create
@@ -177,7 +192,7 @@ export async function upsertFAQAction(
     status: formData.get("status") || "draft",
   });
   if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? "Champs invalides." };
+    return { ok: false, error: messageZod(parsed.error, LIBELLES) };
   }
 
   const ip = await getClientIp();

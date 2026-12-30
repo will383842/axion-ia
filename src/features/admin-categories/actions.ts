@@ -11,6 +11,7 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { messageZod } from "@/lib/formulaire/message-zod";
 import { getClientIp } from "@/lib/client-ip";
 import { adminPath } from "@/lib/admin-path";
 import type { ModuleKind, PublishStatus } from "../../../prisma/generated/client";
@@ -115,7 +116,28 @@ const slugSchema = z
   .string()
   .min(2)
   .max(160)
-  .regex(/^[a-z0-9-]+$/, "Slug : minuscules + chiffres + tirets uniquement.");
+  .regex(/^[a-z0-9-]+$/);
+
+/** Libellés tels qu'affichés à l'écran. */
+const LIBELLES = {
+  slug: "Slug",
+  nameFr: "Nom (FR)",
+  nameEn: "Nom (EN)",
+  descriptionFr: "Description (FR)",
+  descriptionEn: "Description (EN)",
+  parentId: "Parent",
+  module: "Module",
+  icon: "Icône",
+  colorAccent: "Couleur accent",
+  displayOrder: "Ordre",
+  status: "Statut",
+  seoTitleFr: "SEO title FR",
+  seoTitleEn: "SEO title EN",
+  seoDescFr: "SEO description FR",
+  seoDescEn: "SEO description EN",
+  pageContentFr: "Contenu page dédiée (FR)",
+  pageContentEn: "Contenu page dédiée (EN)",
+};
 
 const upsertSchema = z.object({
   id: z.string().uuid().optional(),
@@ -129,7 +151,7 @@ const upsertSchema = z.object({
   icon: z.string().max(80).optional(),
   colorAccent: z
     .string()
-    .regex(/^#[0-9a-fA-F]{6}$/, "Format hex #RRGGBB")
+    .regex(/^#[0-9a-fA-F]{6}$/)
     .optional()
     .or(z.literal("")),
   displayOrder: z.coerce.number().int().min(0).default(0),
@@ -178,7 +200,7 @@ export async function upsertCategoryAction(
     pageContentEn: formData.get("pageContentEn") || undefined,
   });
   if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? "Champs invalides." };
+    return { ok: false, error: messageZod(parsed.error, LIBELLES) };
   }
 
   const data = {

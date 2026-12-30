@@ -10,6 +10,7 @@ import {
 import { TiptapEditor } from "@/components/admin/TiptapEditor";
 import { slugify } from "@/lib/slug";
 import { CAREER_CATEGORIES } from "@/content/careers/categories";
+import { useEnvoiSansEffacement } from "@/components/admin/useEnvoiSansEffacement";
 
 const init: UpsertJobOfferState = { ok: false, error: "" };
 
@@ -74,6 +75,7 @@ interface Props {
 
 export function JobOfferForm({ initial, natureLue = false }: Props) {
   const [state, formAction, pending] = useActionState(upsertJobOfferAction, init);
+  const { ref, onSubmit } = useEnvoiSansEffacement(formAction, state);
   const [slug, setSlug] = useState(initial?.slug ?? "");
   const [slugTouched, setSlugTouched] = useState(Boolean(initial?.slug));
   // L13 — le texte du champ `screeningQuestions`, partagé par l'éditeur et le
@@ -85,7 +87,7 @@ export function JobOfferForm({ initial, natureLue = false }: Props) {
   }
 
   return (
-    <form action={formAction} className="admin-form">
+    <form ref={ref} action={formAction} onSubmit={onSubmit} className="admin-form">
       {initial?.id && <input type="hidden" name="id" value={initial.id} />}
 
       <h3 className="admin-section-title">Identité</h3>
@@ -133,7 +135,7 @@ export function JobOfferForm({ initial, natureLue = false }: Props) {
             name="slug"
             type="text"
             required
-            pattern="[a-z0-9-]+"
+            pattern="[a-z0-9\-]+"
             title="Minuscules, chiffres et tirets uniquement — sans espace ni accent."
             value={slug}
             onChange={(e) => {

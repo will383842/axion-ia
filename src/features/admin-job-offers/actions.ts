@@ -12,6 +12,7 @@ import { modeFormateurFreelance } from "@/lib/careers/formulaire-formateur-freel
 import { auth } from "@/auth";
 import { peutConsulter, peutGererLesOffres, estSuperAdmin } from "@/server/auth/habilitations";
 import { prisma } from "@/lib/prisma";
+import { messageZod } from "@/lib/formulaire/message-zod";
 import { getClientIp } from "@/lib/client-ip";
 import { adminPath } from "@/lib/admin-path";
 import { SITE_URL } from "@/lib/seo";
@@ -248,9 +249,9 @@ export async function getJobOfferDetailAction(id: string) {
 
 const slugSchema = z
   .string()
-  .min(3, "Slug min 3 caractères.")
+  .min(3)
   .max(180)
-  .regex(/^[a-z0-9-]+$/, "Slug : minuscules + chiffres + tirets uniquement.");
+  .regex(/^[a-z0-9-]+$/);
 
 /** "" → undefined (pour champs date/number optionnels venant d'un FormData). */
 const emptyToUndef = (v: unknown) => (v === "" || v === null ? undefined : v);
@@ -260,6 +261,43 @@ const boolFromForm = z.preprocess(
   (v) => v === "true" || v === "on" || v === true || v === "1",
   z.boolean(),
 );
+
+/** Libellés tels qu'affichés à l'écran. */
+const LIBELLES = {
+  slug: "Slug (URL)",
+  status: "Statut",
+  category: "Catégorie",
+  titleFr: "Titre (FR)",
+  titleEn: "Titre (EN)",
+  summaryFr: "Résumé (FR)",
+  summaryEn: "Résumé (EN)",
+  bodyFr: "Corps de l'offre (FR)",
+  bodyEn: "Corps de l'offre (EN)",
+  employmentType: "Type de contrat (Google)",
+  secondaryEmploymentType: "Second type",
+  workMode: "Mode de travail",
+  city: "Ville",
+  region: "Région",
+  country: "Pays (ISO2)",
+  applicantCountries: "Candidatures acceptées depuis",
+  salaryMin: "Salaire min",
+  salaryMax: "Salaire max",
+  salaryPeriod: "Période",
+  salaryCurrency: "Devise",
+  contractLabel: "Type affiché",
+  startDate: "Prise de poste",
+  applicationDeadline: "Date limite candidature",
+  remoteDaysPerWeek: "Jours à distance / sem",
+  teamName: "Équipe",
+  managerName: "Manager",
+  heroImagePath: "Image éditoriale",
+  metaTitle: "Meta title",
+  metaDescription: "Meta description",
+  indexationTier: "Indexation",
+  ogImagePath: "OG image",
+  validThrough: "Expiration (Google)",
+  displayOrder: "Ordre",
+};
 
 const upsertSchema = z.object({
   id: z.string().uuid().optional(),
@@ -353,8 +391,7 @@ export async function upsertJobOfferAction(
   };
   const parsed = upsertSchema.safeParse(mapped);
   if (!parsed.success) {
-    const issue = parsed.error.issues[0];
-    return { ok: false, error: `${issue?.path.join(".")}: ${issue?.message}` };
+    return { ok: false, error: messageZod(parsed.error, LIBELLES) };
   }
   const d = parsed.data;
 

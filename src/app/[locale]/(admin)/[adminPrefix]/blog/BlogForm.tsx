@@ -440,7 +440,7 @@ function TranslationFields({
             name={`${prefix}_slug`}
             type="text"
             required={prefix === "fr"}
-            pattern="[a-z0-9-]+"
+            pattern="[a-z0-9\-]+"
             title="Minuscules, chiffres et tirets uniquement — sans espace ni accent."
             defaultValue={initial?.slug ?? ""}
             className="admin-input"
