@@ -44,8 +44,12 @@ function sansVraiePhoto(r: ReseauKit): ReseauKit {
  * (fiche d'Axion-IA.com) est MASQUÉE sauf si l'appelant passe `google` (résultat de `googleFiche()` : interrupteur
  * allumé ET lien rempli). Sans lien d'avis, l'étape « lien d'avis » est masquée : jamais une chaîne vide à copier.
  */
-export function kitDe(p: PersonneKit, google: GoogleFiche | null = null): KitPersonne {
-  const descriptif = descriptifDe(p);
+export function kitDe(
+  p: PersonneKit,
+  google: GoogleFiche | null = null,
+  options: { titreDuGuide?: boolean } = {},
+): KitPersonne {
+  const descriptif = descriptifDe(p, options);
   const montrerGoogle = google !== null && google.fiche !== "";
   return {
     personne: p,

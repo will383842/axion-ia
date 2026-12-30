@@ -3,6 +3,8 @@
 
 import {
   CLES_GUIDES,
+  ETAPE_COUVERTURE,
+  ETAPE_COUVERTURE_KIT,
   GUIDE_FACEBOOK,
   GUIDE_MEDIAS,
   GUIDE_SE_DEVELOPPER,
@@ -17,6 +19,7 @@ import {
   lirePublications,
   type FilPublications,
 } from "@/features/apporteurs-reseau/supports/guides/publications";
+import { outilsUnifiesActifs } from "@/features/apporteurs-reseau/supports/interrupteur-outils-communication";
 
 import { lienDocument, lienOnglet, type ContexteEspace } from "../../_vues/contexte";
 import { BoutonCopierKit } from "../../_vues/BoutonCopierKit";
@@ -92,7 +95,14 @@ export function BlocGuides({ ctx }: { ctx: ContexteEspace }): React.JSX.Element 
   );
 }
 
-function Sections({ sections }: { sections: readonly SectionGuide[] }) {
+function Sections({
+  sections,
+  couvertureDansLeKit = null,
+}: {
+  sections: readonly SectionGuide[];
+  /** Adresse du kit réseaux quand la couverture y est ; `null` : le texte d'origine. */
+  couvertureDansLeKit?: string | null;
+}) {
   return (
     <>
       {sections.map((s) => (
@@ -106,7 +116,19 @@ function Sections({ sections }: { sections: readonly SectionGuide[] }) {
           {s.etapes ? (
             <ol className="mt-3 list-decimal space-y-2 pl-6 text-[18px] leading-relaxed">
               {s.etapes.map((e) => (
-                <li key={e}>{e}</li>
+                <li key={e}>
+                  {e === ETAPE_COUVERTURE && couvertureDansLeKit ? (
+                    <>
+                      {ETAPE_COUVERTURE_KIT.avant}
+                      <a href={couvertureDansLeKit} className="font-bold underline">
+                        {ETAPE_COUVERTURE_KIT.lien}
+                      </a>
+                      {ETAPE_COUVERTURE_KIT.apres}
+                    </>
+                  ) : (
+                    e
+                  )}
+                </li>
               ))}
             </ol>
           ) : null}
@@ -217,7 +239,10 @@ export async function VueGuide({
       {cle === "facebook-page" ? (
         <>
           <p className="mt-4 text-[18px] leading-relaxed">{GUIDE_FACEBOOK.intro}</p>
-          <Sections sections={GUIDE_FACEBOOK.sections} />
+          <Sections
+            sections={GUIDE_FACEBOOK.sections}
+            couvertureDansLeKit={outilsUnifiesActifs() ? kit : null}
+          />
           <Liens
             liens={[
               ...(outils ? [{ href: outils, texte: T.outils }] : []),
