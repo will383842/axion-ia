@@ -49,6 +49,8 @@ import { PrismaClient } from "../../../prisma/generated/client";
 import { POST } from "../../../src/app/api/zeptomail/webhook/route";
 import { encryptPii } from "../../../src/lib/pii-crypto";
 import { hashEmailForLookup } from "../../../src/lib/security/email-hash";
+import { prisma } from "../../../src/lib/prisma";
+import { noterRebondSurAlerteOuverte } from "../../../src/server/email/fermeture-alertes-rebonds";
 import { verifierSanteEmails } from "../../../src/server/email/health";
 import { creerOuDedup } from "../../../src/server/qualiopi/alertes/alertes-service";
 import { cibleIdAlerteDepuisEmpreinte } from "../../../src/server/rgpd/constantes";
@@ -138,10 +140,32 @@ async function manuelRebondi(a: string, jours: number) {
   });
 }
 
-/** Le vrai webhook reçoit un rebond définitif de POLITIQUE (rien sur l'existence de l'adresse). */
-async function webhookRebondPolitique(a: string, survenuLe: Date) {
+const APPEL = "zeptomail:webhook:dernier-appel";
+const REFUS = "zeptomail:webhook:dernier-refus";
+
+/** Appel à la vraie route ; `entete` nul : sans signature. */
+async function appeler(corps: string, entete: string | null) {
+  const res = await POST(
+    new NextRequest("http://localhost/api/zeptomail/webhook", {
+      method: "POST",
+      headers: entete === null ? {} : { "producer-signature": entete },
+      body: corps,
+    }),
+  );
+  expect(res.status).toBe(200);
+  // L'alerte est écrite sans être attendue par la route.
+  await new Promise((r) => setTimeout(r, 300));
+}
+
+const signature = (corps: string, cle: string) => {
+  const s = createHmac("sha256", cle).update(corps, "utf8").digest("base64");
+  return `ts=${Date.now()};s=${encodeURIComponent(s)};s-algorithm=HmacSHA256`;
+};
+
+/** Le vrai webhook reçoit un rebond de POLITIQUE (rien sur l'existence de l'adresse). */
+async function webhookRebondPolitique(a: string, survenuLe: Date, type = "hardbounce") {
   const corps = JSON.stringify({
-    event_name: ["hardbounce"],
+    event_name: [type],
     event_message: [
       {
         email_info: { to: [{ email_address: { address: a } }] },
@@ -159,19 +183,17 @@ async function webhookRebondPolitique(a: string, survenuLe: Date) {
       },
     ],
   });
-  const s = createHmac("sha256", "essai").update(corps, "utf8").digest("base64");
-  const res = await POST(
-    new NextRequest("http://localhost/api/zeptomail/webhook", {
-      method: "POST",
-      headers: {
-        "producer-signature": `ts=${Date.now()};s=${encodeURIComponent(s)};s-algorithm=HmacSHA256`,
-      },
-      body: corps,
-    }),
-  );
-  expect(res.status).toBe(200);
-  // L'alerte est écrite sans être attendue par la route.
-  await new Promise((r) => setTimeout(r, 300));
+  await appeler(corps, signature(corps, "essai"));
+}
+
+/** Remplace une lecture Prisma pour UN appel, puis la rétablit. */
+function uneFois(modele: object, lecture: string, a: (vraie: () => Promise<unknown>) => unknown) {
+  const d = modele as Record<string, (q: unknown) => Promise<unknown>>;
+  const vraie = d[lecture]!;
+  d[lecture] = async (q: unknown) => {
+    d[lecture] = vraie;
+    return a(() => vraie.call(d, q)) as Promise<unknown>;
+  };
 }
 
 /** Inscription minimale : la session n'existe pas, la sonde ne la lit pas. */
@@ -223,6 +245,8 @@ beforeAll(() => {
 beforeEach(async () => {
   process.env["ZEPTOMAIL_WEBHOOK_KEY"] = "essai";
   await menage();
+  // Par défaut : des appels signés arrivent, aucun n'a été refusé.
+  cles.set(APPEL, il(0.5).toISOString());
 });
 afterAll(async () => {
   await menage();
@@ -503,9 +527,56 @@ describe("dans le doute, l'alerte reste ouverte", () => {
     expect(relais.resolue).toBe(true);
   });
 
-  it("signature du webhook refusée : le silence ne prouve rien", async () => {
-    cles.set("zeptomail:webhook:dernier-appel", il(8).toISOString());
-    cles.set("zeptomail:webhook:dernier-appel-recu", il(1).toISOString());
+  it("signature refusée puis réparée : seuls comptent les envois partis après le refus", async () => {
+    cles.set(REFUS, il(4).toISOString());
+    const a = adresse();
+    const { id } = await alerte("email_rebond_dur", cibleDe(a));
+    await ligne({ recipient: a, status: "sent", sentAt: il(5) });
+    await verifierSanteEmails(T);
+    expect((await relire(id)).resolue).toBe(false);
+    await ligne({ recipient: a, status: "sent", sentAt: il(3.5) });
+    await verifierSanteEmails(T);
+    expect((await relire(id)).resolue).toBe(true);
+  });
+
+  it("de même pour un e-mail écrit à la main et pour une adresse corrigée", async () => {
+    cles.set(REFUS, il(4).toISOString());
+    const manuel = adresse();
+    await manuelRebondi(manuel, 6);
+    await db.emailManuel.updateMany({
+      where: { destinataireHash: hashEmailForLookup(manuel)! },
+      data: { statut: "envoye", rebondType: null, rebondiLe: null },
+    });
+    const parMain = (await alerte("email_rebond_dur", cibleDe(manuel))).id;
+    const ancienne = adresse();
+    const nouvelle = adresse();
+    const lien = await inscrire(nouvelle);
+    await ligne({
+      recipient: ancienne,
+      status: "bounced",
+      bounceType: "hard",
+      bouncedAt: il(10),
+      ...lien,
+    });
+    await ligne({ recipient: nouvelle, status: "sent", sentAt: il(5), ...lien });
+    const corrigee = (await alerte("email_rebond_dur", cibleDe(ancienne))).id;
+    await verifierSanteEmails(T);
+    expect((await relire(parMain)).resolue).toBe(false);
+    expect((await relire(corrigee)).resolue).toBe(false);
+  });
+
+  it("résumé : reste tant qu'un refus a moins de 24 h, puis se ferme", async () => {
+    const resume = await alerte("emails_rebonds");
+    cles.set(REFUS, il(0.5).toISOString());
+    await verifierSanteEmails(T);
+    expect((await relire(resume.id)).resolue).toBe(false);
+    cles.set(REFUS, il(2).toISOString());
+    await verifierSanteEmails(T);
+    expect((await relire(resume.id)).resolue).toBe(true);
+  });
+
+  it("aucun appel signé connu : le silence ne prouve rien", async () => {
+    cles.delete(APPEL);
     const resume = await alerte("emails_rebonds");
     const a = adresse();
     const { id } = await alerte("email_rebond_dur", cibleDe(a));
@@ -513,11 +584,64 @@ describe("dans le doute, l'alerte reste ouverte", () => {
     await verifierSanteEmails(T);
     expect((await relire(id)).resolue).toBe(false);
     expect((await relire(resume.id)).resolue).toBe(false);
-    // La clé resynchronisée, les deux se ferment.
-    cles.set("zeptomail:webhook:dernier-appel", il(0.5).toISOString());
+  });
+
+  it("la route date un refus signé faux, pas un appel sans signature", async () => {
+    await appeler("{}", null);
+    expect(cles.has(REFUS)).toBe(false);
+    await appeler("{}", signature("{}", "autre-cle"));
+    expect(cles.has(REFUS)).toBe(true);
+  });
+
+  it("un rejet ancien livré en retard ne recule pas la date", async () => {
+    const a = adresse();
+    const { id } = await alerte("email_rebond_dur", cibleDe(a));
+    await ligne({ recipient: a, status: "sent", sentAt: il(22) });
+    await noterRebondSurAlerteOuverte(cibleDe(a), il(25));
     await verifierSanteEmails(T);
-    expect((await relire(id)).resolue).toBe(true);
-    expect((await relire(resume.id)).resolue).toBe(true);
+    expect((await relire(id)).resolue).toBe(false);
+  });
+
+  it("un rejet temporaire non rattaché est daté aussi", async () => {
+    const a = adresse();
+    const { id } = await alerte("email_rebond_dur", cibleDe(a));
+    await ligne({ recipient: a, status: "sent", sentAt: il(15) });
+    await rappelProgramme(a, 8);
+    await webhookRebondPolitique(a, new Date(il(8).getTime() + 60_000), "softbounce");
+    await verifierSanteEmails(T);
+    expect((await relire(id)).resolue).toBe(false);
+  });
+
+  it("alerte fermée pendant la réception d'un rejet : une nouvelle est ouverte", async () => {
+    const a = adresse();
+    const { id } = await alerte("email_rebond_dur", cibleDe(a));
+    const vraie = await relire(id);
+    // La route croit l'alerte ouverte ; la sonde la ferme juste après cette lecture.
+    uneFois(prisma.alerteSysteme, "findFirst", async () => {
+      await db.alerteSysteme.update({
+        where: { id },
+        data: { resolue: true, resolueAt: new Date(), message: "Texte. Fermée." },
+      });
+      return vraie;
+    });
+    await webhookRebondPolitique(a, new Date());
+    expect(await ouverte("email_rebond_dur", cibleDe(a))).not.toBeNull();
+  });
+
+  it("rejet daté pendant le passage de la sonde : l'alerte reste", async () => {
+    const a = adresse();
+    const { id } = await alerte("email_rebond_dur", cibleDe(a));
+    await ligne({ recipient: a, status: "sent", sentAt: il(5) });
+    // Lue par la fermeture après les alertes, avant leur écriture.
+    let note = false;
+    uneFois(prisma.emailManuel, "findMany", async (lire) => {
+      await noterRebondSurAlerteOuverte(cibleDe(a), il(1));
+      note = true;
+      return lire();
+    });
+    await verifierSanteEmails(T);
+    expect(note).toBe(true);
+    expect((await relire(id)).resolue).toBe(false);
   });
 });
 

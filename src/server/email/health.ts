@@ -76,7 +76,11 @@ import type { EmailManuelSignale, ReponseSignalee } from "./veille-reponses-en-c
 import { capturerException, capturerMessage } from "@/lib/observability/sentry-capture";
 import { clausesMotifDouteux, horsIssueDouteuse } from "./motif-issue-inconnue";
 import { masquerLienSignaturePayload } from "./masquer-lien-signature-payload";
-import { lireDernierAppelRecu, lireDernierAppelWebhook } from "./webhook-battement";
+import {
+  lireDernierAppelRecu,
+  lireDernierAppelWebhook,
+  lireDernierRefus,
+} from "./webhook-battement";
 import { redactEmail } from "@/lib/pii-redaction";
 import {
   creerOuActualiser,
@@ -462,21 +466,22 @@ export async function verifierSanteEmails(maintenant: Date = new Date()): Promis
   // reste lisible quand Postgres est en panne — c'est-à-dire dans le chemin où
   // les trois compteurs ci-dessous ne veulent plus rien dire. Fail-soft de bout
   // en bout : la fonction rend `null` plutôt que de lever.
-  [resultat.dernierAppelWebhook, resultat.dernierAppelRecu] = await Promise.all([
+  const [authentifie, recu, refus] = await Promise.all([
     lireDernierAppelWebhook(),
     lireDernierAppelRecu(),
+    lireDernierRefus(),
   ]);
+  resultat.dernierAppelWebhook = authentifie;
+  resultat.dernierAppelRecu = recu;
 
   const depuis = new Date(maintenant.getTime() - FENETRE_ECHECS_H * 3600_000);
   const avant = new Date(maintenant.getTime() - AGE_BLOCAGE_MIN * 60_000);
   const depuisInconnues = new Date(maintenant.getTime() - FENETRE_ISSUE_INCONNUE_J * 24 * 3600_000);
   const depuisRebonds = new Date(maintenant.getTime() - FENETRE_REBONDS_H * 3600_000);
 
-  // Appels reçus mais signature refusée : les rejets se perdent, leur absence ne prouve rien.
-  const signatureRefusee =
-    resultat.dernierAppelRecu !== null &&
-    (resultat.dernierAppelWebhook === null ||
-      resultat.dernierAppelRecu > resultat.dernierAppelWebhook);
+  // Depuis quand l'absence de rejet prouve quelque chose : le dernier appel signé refusé (des
+  // rejets ont pu se perdre avant). `null` : jamais, faute d'appel authentifié connu.
+  const silenceDepuis = authentifie === null || refus === undefined ? null : new Date(refus ?? 0);
 
   let dernierSuccesDate: Date | null = null;
 
@@ -670,7 +675,11 @@ export async function verifierSanteEmails(maintenant: Date = new Date()): Promis
       `Un rebond dur répété sur un même domaine abîme la réputation d'envoi : le traiter.`;
     await leverAlerte("emails_rebonds", titre, message, resultat.rebondsRecents);
     resultat.alertesLevees.push("emails_rebonds");
-  } else if (resultat.rebondsRecents === 0 && !signatureRefusee) {
+  } else if (
+    resultat.rebondsRecents === 0 &&
+    silenceDepuis !== null &&
+    maintenant.getTime() - silenceDepuis.getTime() >= FENETRE_REBONDS_H * 3600_000
+  ) {
     // La fenêtre du résumé est vide. Il se ferme ; un rebond dur sans alerte reçoit d'abord la sienne.
     try {
       if (
@@ -691,7 +700,7 @@ export async function verifierSanteEmails(maintenant: Date = new Date()): Promis
   // envoi « non rejeté » ne prouverait rien.
   if (!resultat.detectionRebondsDebranchee) {
     try {
-      if ((await fermerRebondsDursRegles(maintenant, !signatureRefusee)) > 0) {
+      if ((await fermerRebondsDursRegles(maintenant, silenceDepuis)) > 0) {
         resultat.alertesResolues.push("email_rebond_dur");
       }
     } catch (e) {

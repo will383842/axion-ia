@@ -82,18 +82,21 @@ function dateNotee(metadata: unknown): Date | null {
 /**
  * Un rejet reçu alors que l'alerte de l'adresse est déjà ouverte n'en crée pas d'autre, et peut
  * n'être rattaché à aucune ligne : on le date sur l'alerte, pour qu'aucune preuve antérieure ne la
- * ferme. Peut lever.
+ * ferme. Faux : aucune alerte ouverte pour cette adresse. Peut lever.
  */
-export async function noterRebondSurAlerteOuverte(cibleId: string, survenuLe: Date): Promise<void> {
+export async function noterRebondSurAlerteOuverte(
+  cibleId: string,
+  survenuLe: Date,
+): Promise<boolean> {
   const alerte = await prisma.alerteSysteme.findFirst({
     where: { code: "email_rebond_dur", cibleId, resolue: false },
-    select: { id: true, metadata: true },
+    select: { id: true, metadata: true, createdAt: true },
   });
-  if (alerte === null) return;
-  const deja = dateNotee(alerte.metadata);
-  if (deja !== null && deja >= survenuLe) return;
-  await prisma.alerteSysteme.update({
-    where: { id: alerte.id },
+  if (alerte === null) return false;
+  // Un rejet livré en retard ne recule pas la date déjà connue.
+  if ((dateNotee(alerte.metadata) ?? alerte.createdAt) >= survenuLe) return true;
+  const { count } = await prisma.alerteSysteme.updateMany({
+    where: { id: alerte.id, resolue: false },
     data: {
       metadata: {
         ...enObjet(alerte.metadata),
@@ -101,16 +104,18 @@ export async function noterRebondSurAlerteOuverte(cibleId: string, survenuLe: Da
       } as never,
     },
   });
+  return count > 0;
 }
 
 /**
  * Ferme les alertes « rebond définitif » dont la cause a disparu. Rend le nombre fermé.
- * `silenceProbant` faux (les rejets ne sont pas reçus) : l'absence de rejet ne prouve rien.
+ * `silenceDepuis` : seuls les envois partis après cette date prouvent quelque chose par l'absence
+ * de rejet ; `null` (les rejets ne sont pas reçus) : aucun.
  * Peut lever : rien n'est alors fermé au-delà de ce qui l'a déjà été sur preuve.
  */
 export async function fermerRebondsDursRegles(
   maintenant: Date,
-  silenceProbant: boolean,
+  silenceDepuis: Date | null,
 ): Promise<number> {
   const ouvertes = await prisma.alerteSysteme.findMany({
     where: { code: "email_rebond_dur", resolue: false },
@@ -185,7 +190,9 @@ export async function fermerRebondsDursRegles(
 
   // Un départ plus récent que ce délai peut encore rebondir : il ne prouve rien.
   const assezAncien = new Date(maintenant.getTime() - FENETRE_RATTACHEMENT_HEURES * 3600_000);
-  const arrivees = silenceProbant ? await ciblesArrivees(dossiers, assezAncien) : new Set<string>();
+  const arrivees = silenceDepuis
+    ? await ciblesArrivees(dossiers, assezAncien, silenceDepuis)
+    : new Set<string>();
 
   let fermees = 0;
   for (const a of ouvertes) {
@@ -210,16 +217,17 @@ export async function fermerRebondsDursRegles(
     ) {
       raison = RAISON_BLOCAGE_LEVE;
     } else if (
-      silenceProbant &&
+      silenceDepuis &&
       !rebondManuel.has(cible) &&
-      (await adresseCorrigee(dossier, assezAncien))
+      (await adresseCorrigee(dossier, assezAncien, silenceDepuis))
     ) {
       raison = RAISON_ADRESSE_CORRIGEE;
     }
     if (raison === null) continue;
     // Message daté : sans cela, un nouveau rebond au même motif passerait pour « déjà traité ».
     const { count } = await prisma.alerteSysteme.updateMany({
-      where: { id: a.id, resolue: false },
+      // Un rejet daté depuis la lecture change les métadonnées : l'alerte reste alors ouverte.
+      where: { id: a.id, resolue: false, metadata: { equals: a.metadata as never } },
       data: {
         resolue: true,
         resolueAt: maintenant,
@@ -235,14 +243,19 @@ export async function fermerRebondsDursRegles(
   return fermees;
 }
 
+/** Seul un départ après cette date compte : dernier rejet connu et dernier refus de signature. */
+const departUtileApres = (dossier: Dossier, silenceDepuis: Date): Date =>
+  dossier.dernierRebond > silenceDepuis ? dossier.dernierRebond : silenceDepuis;
+
 /** Cibles vers lesquelles un envoi parti après leur dernier rebond n'a pas été rejeté. */
 async function ciblesArrivees(
   dossiers: ReadonlyMap<string, Dossier>,
   assezAncien: Date,
+  silenceDepuis: Date,
 ): Promise<ReadonlySet<string>> {
   const arrivees = new Set<string>();
   const depuis = new Date(
-    Math.min(...[...dossiers.values()].map((d) => d.dernierRebond.getTime())),
+    Math.min(...[...dossiers.values()].map((d) => departUtileApres(d, silenceDepuis).getTime())),
   );
   if (depuis >= assezAncien) return arrivees;
   // Par destinataire, le départ le plus récent : l'adresse se retrouve même sans ligne de rebond.
@@ -256,7 +269,7 @@ async function ciblesArrivees(
   for (const p of partis) {
     const cible = cibleDe(p.recipient);
     const dossier = cible ? dossiers.get(cible) : undefined;
-    if (cible && dossier && p.dernier > dossier.dernierRebond) {
+    if (cible && dossier && p.dernier > departUtileApres(dossier, silenceDepuis)) {
       arrivees.add(cible);
     }
   }
@@ -266,7 +279,7 @@ async function ciblesArrivees(
       where: {
         statut: "envoye",
         destinataireHash: { startsWith: prefixeDe(cible) },
-        envoyeLe: { gt: dossier.dernierRebond, lt: assezAncien },
+        envoyeLe: { gt: departUtileApres(dossier, silenceDepuis), lt: assezAncien },
       },
       select: { id: true },
     });
@@ -280,7 +293,11 @@ async function ciblesArrivees(
  * inscription dont le stagiaire a désormais une autre adresse, à laquelle le même e-mail est parti
  * depuis sans rejet. Un rebond sur une autre sorte d'entité ne prouve rien : l'alerte reste.
  */
-async function adresseCorrigee(dossier: Dossier, assezAncien: Date): Promise<boolean> {
+async function adresseCorrigee(
+  dossier: Dossier,
+  assezAncien: Date,
+  silenceDepuis: Date,
+): Promise<boolean> {
   const rattaches = dossier.durs.filter((d) => d.entityType !== null);
   if (rattaches.length === 0) return false;
   for (const ligne of rattaches) {
@@ -300,7 +317,7 @@ async function adresseCorrigee(dossier: Dossier, assezAncien: Date): Promise<boo
         template: ligne.template,
         entityType: "Enrollment",
         entityId: ligne.entityId,
-        sentAt: { gt: dossier.dernierRebond, lt: assezAncien },
+        sentAt: { gt: departUtileApres(dossier, silenceDepuis), lt: assezAncien },
       },
       select: { sentAt: true, createdAt: true },
     });

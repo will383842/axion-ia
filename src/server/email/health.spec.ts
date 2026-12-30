@@ -31,7 +31,13 @@ const reponseLueMock = vi.fn();
 // `webhook-battement.ts`), mais neuf tests à 1,5 s dépassent le délai de
 // vitest. On simule donc la lecture, comme prisma l'est juste en dessous.
 vi.mock("@/lib/redis", () => ({
-  redis: { get: vi.fn(async () => null), set: vi.fn(async () => "OK") },
+  // Des appels signés arrivent et aucun n'a été refusé.
+  redis: {
+    get: vi.fn(async (cle: string) =>
+      cle === "zeptomail:webhook:dernier-appel" ? "2026-01-01T00:00:00.000Z" : null,
+    ),
+    set: vi.fn(async () => "OK"),
+  },
 }));
 
 vi.mock("@/lib/prisma", () => ({

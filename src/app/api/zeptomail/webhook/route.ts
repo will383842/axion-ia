@@ -49,7 +49,11 @@ import { enregistrerOppositionPourAdresse } from "@/server/email/opposition";
 import { redactEmail } from "@/lib/pii-redaction";
 import { masquerMotifLivraison } from "@/lib/email/etat-livraison";
 import { noterRebondSurAbonne } from "@/server/newsletter/rebonds";
-import { noterAppelRecu, noterAppelWebhook } from "@/server/email/webhook-battement";
+import {
+  noterAppelRecu,
+  noterAppelWebhook,
+  noterRefusSignature,
+} from "@/server/email/webhook-battement";
 import { ipDepuisEntetes } from "@/lib/client-ip";
 
 export const runtime = "nodejs";
@@ -137,6 +141,9 @@ export async function POST(req: NextRequest): Promise<Response> {
 
   const verdict = verifierSignatureZeptomail(corpsBrut, req.headers.get("Producer-Signature"), cle);
   if (!verdict.ok) {
+    // Signature présente mais refusée : un vrai rejet a pu se perdre. Sans en-tête (sonde de
+    // création du webhook, appel quelconque), rien n'est noté.
+    if (req.headers.get("Producer-Signature")) void noterRefusSignature();
     // Signature invalide sur un endpoint public : soit une clé désynchronisée
     // après rotation, soit quelqu'un qui tente sa chance. Les deux méritent
     // d'être vus. IP HACHÉE, jamais en clair — une alerte de sécurité n'a besoin
@@ -426,7 +433,7 @@ async function traiterRebond(
   // attestation, tant que personne ne corrige.
   if (rebond.type === "hard") {
     const cibleId = cibleIdPourAdresse(rebond.destinataire);
-    void creerOuDedup({
+    const alerte = {
       code: "email_rebond_dur",
       niveau: "important",
       titre: "Un e-mail a définitivement rebondi",
@@ -446,12 +453,21 @@ async function traiterRebond(
       // rebonds, et une alerte par envoi rendrait la liste illisible pour un
       // seul geste à poser.
       cibleId,
-    })
+    } as const;
+    void creerOuDedup(alerte)
       // Alerte déjà ouverte : le rejet y est daté, même sans ligne à laquelle le rattacher.
-      .then((creee) =>
-        creee === null ? noterRebondSurAlerteOuverte(cibleId, survenuLe) : undefined,
-      )
+      // Fermée entre les deux lectures : on en ouvre une.
+      .then(async (creee) => {
+        if (creee !== null) return;
+        if (!(await noterRebondSurAlerteOuverte(cibleId, survenuLe))) await creerOuDedup(alerte);
+      })
       .catch(() => {});
+  } else if (!rattache && rebond.destinataire !== null) {
+    // Rejet temporaire sans envoi rattaché : daté sur l'alerte ouverte, sinon l'envoi passerait
+    // pour arrivé.
+    await noterRebondSurAlerteOuverte(cibleIdPourAdresse(rebond.destinataire), survenuLe).catch(
+      () => {},
+    );
   }
 
   return { type: rebond.type, rattache };
