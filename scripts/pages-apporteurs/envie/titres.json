@@ -21,7 +21,7 @@
   },
   "retraite-apporteur-d-affaires": {
     "title": "Retraité : devenir apporteur d'affaires, est-ce possible ?",
-    "description": "Retraité ou ancien dirigeant : votre carnet d'adresses peut servir. Conditions, caisse de retraite à interroger, commission selon le contrat."
+    "description": "Retraité ou ancien dirigeant : votre carnet d'adresses peut servir. Règles de cumul des départs à partir de 2027, caisse à interroger, commission."
   },
   "questions-apporteur-d-affaires": {
     "title": "Apporteur d'affaires : les questions avant de démarrer",
@@ -52,8 +52,8 @@
     "description": "Apporteur d'affaires : ce que contient La Journée IA, à quelles entreprises la proposer partout en France et quoi dire au dirigeant."
   },
   "a-quelle-entreprise-proposer-la-journee-ia": {
-    "title": "Apporteur d'affaires : quelle entreprise viser ?",
-    "description": "Comment reconnaître la bonne structure : des tâches qui reviennent, plusieurs personnes concernées, et les signes à observer avant d'en parler."
+    "title": "Apporteur d'affaires : repérer la bonne entreprise",
+    "description": "Apporteur d'affaires : cinq signes pour reconnaître une entreprise à qui proposer La Journée IA, la taille qui convient et quoi observer avant d'en parler."
   },
   "accord-du-dirigeant-avant-de-donner-son-contact": {
     "title": "Apporteur d'affaires : faut-il l'accord du dirigeant ?",
@@ -80,7 +80,7 @@
     "description": "La définition en mots courants : ce que fait un apporteur d'affaires, ce qu'il ne fait pas et les mots voisins à ne pas confondre."
   },
   "apporteur-d-affaires-sans-demarchage": {
-    "title": "Apporteur d'affaires : faut-il démarcher ?",
+    "title": "Apporteur d'affaires sans prospection : est-ce possible ?",
     "description": "Aucune liste d'appels ni volume exigé : vous présentez des dirigeants que vous connaissez déjà. Ce que le contrat attend, et ce qu'il n'attend pas."
   },
   "apporteur-d-affaires-sans-exclusivite": {
@@ -204,8 +204,8 @@
     "description": "Qui déclare quoi après le paiement : ce que fait Axion-IA.com, ce qui reste à l'apporteur selon son statut, et les fiches officielles à lire."
   },
   "mandataire-immobilier-apporteur-d-affaires": {
-    "title": "Mandataire immobilier : être apporteur d'affaires ?",
-    "description": "Mandataire immobilier indépendant : passer des particuliers aux dirigeants, à partir des locaux et des voisins d'entreprise que vous croisez."
+    "title": "Mandataire immobilier : devenir apporteur d'affaires ?",
+    "description": "Mandataire immobilier indépendant : présenter les dirigeants croisés pour leurs locaux, vérifier votre contrat de réseau, toucher une commission."
   },
   "message-pour-presenter-un-dirigeant": {
     "title": "Apporteur d'affaires : quel message au dirigeant ?",
@@ -340,11 +340,11 @@
     "description": "Cavistes à relancer, saisonniers à réunir, coût d'une parcelle : parler à un domaine viticole du travail de bureau, au bon moment de l'année."
   },
   "reconversion-apporteur-d-affaires": {
-    "title": "Reconversion : devenir apporteur d'affaires",
+    "title": "Reconversion professionnelle : devenir apporteur d'affaires",
     "description": "Vous changez de métier : comment l'apport d'affaires accompagne votre projet, ce que votre passé apporte, et les premiers pas avec Axion-IA.com."
   },
   "recruteur-consultant-rh-apporteur-d-affaires": {
-    "title": "Consultant RH : devenir apporteur d'affaires ?",
+    "title": "Recruteur, consultant RH : devenir apporteur d'affaires ?",
     "description": "Recruteur ou consultant RH : quand un poste manque ou change, présenter l'entreprise à Axion-IA.com sans sortir de votre mission."
   },
   "revendeur-ia-ou-apporteur-d-affaires": {
@@ -392,7 +392,7 @@
     "description": "Téléprospecteur salarié ou indépendant : ce qui vous est ouvert chez Axion-IA.com, sans campagne d'appels et sans les fichiers de votre employeur."
   },
   "temps-partage-apporteur-d-affaires": {
-    "title": "DAF ou DRH partagé : apporteur d'affaires ?",
+    "title": "DAF ou DRH à temps partagé : apporteur d'affaires ?",
     "description": "DAF, DRH ou directeur commercial à temps partagé : présenter une entreprise suivie de près, sans confondre mission et recommandation."
   },
   "travailler-a-la-commission-sans-fixe": {
