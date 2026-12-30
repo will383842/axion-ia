@@ -168,6 +168,7 @@ export const FAMILLE_PAR_NOM: Readonly<Record<string, FamilleEmail2027>> = {
   "apporteur-reservation-j10": "apporteurs",
   "apporteur-reservation-terminee": "apporteurs",
   "apporteur-demande-avis": "apporteurs",
+  "apporteur-accueil": "apporteurs",
   // equipe : 12 noms
   "candidature-recue": "equipe",
   "candidature-reponse": "equipe",
