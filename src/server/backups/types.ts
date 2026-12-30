@@ -2,9 +2,11 @@
  * Backups & DR (ADR 0032) — types & constantes partagées (server-only).
  *
  * Source unique des composants/kinds/status (consommée par Zod ingestion +
- * affichage admin) et des cibles RPO (pour enrichir BackupRun.ageVsRpoMin).
+ * affichage admin) et des cibles RPO (posées sur chaque BackupRun).
  * FR-only (EN désactivé runtime).
  */
+
+import type { EtatTache } from "./taches";
 
 // ─── Listes canoniques (alignées enum Prisma BackupComponent/Kind/Status) ────
 export const BACKUP_COMPONENTS = [
@@ -86,7 +88,7 @@ export const RESTORE_DRILL_STATUSES = ["passed", "failed", "partial", "running"]
 export type RestoreDrillStatusValue = (typeof RESTORE_DRILL_STATUSES)[number];
 
 // ─── RPO cible par composant (minutes) ───────────────────────────────────────
-// Sert à calculer ageVsRpoMin côté serveur à l'ingestion + le bandeau "manqué".
+// Cible inscrite sur chaque compte rendu. Le retard, lui, se calcule à la lecture : `taches.ts`.
 export const RPO_TARGETS_MIN: Record<BackupComponentValue, number> = {
   postgres: 24 * 60, // dump quotidien
   postgres_pitr: 60, // WAL streaming < 1h (ADR 0032)
@@ -172,9 +174,11 @@ export interface BackupOverviewRow {
   sizeBytes: bigint | null;
   durationSec: number | null;
   destinations: string[];
-  rpoTargetMin: number;
-  ageVsRpoMin: number | null; // null = jamais sauvegardé
-  /** ✅ frais · ⚠️ en retard/avertissement · 🔴 échec ou jamais · ➖ non suivi (assumé). */
+  /** Une ligne par tâche planifiée du composant, retard calculé à la lecture. */
+  taches: EtatTache[];
+  /** Au moins une tâche planifiée ne tourne plus. */
+  arretee: boolean;
+  /** ✅ à jour · ⚠️ avertissement · 🔴 échec ou à l'arrêt · ➖ non suivi (assumé) ou jamais vu. */
   tone: "success" | "warning" | "destructive" | "neutral";
   lastDrillAt: Date | null;
   drillStale: boolean; // dernier drill réussi > DRILL_STALE_DAYS (ou jamais)
@@ -192,7 +196,6 @@ export interface BackupHistoryItem {
   durationSec: number | null;
   sizeBytes: bigint | null;
   destinations: string[];
-  ageVsRpoMin: number | null;
   failReason: string | null;
 }
 
@@ -204,7 +207,7 @@ export interface BackupHistoryPage {
 }
 
 export interface BackupBanners {
-  missedBackup: boolean; // un composant en retard vs RPO ou jamais sauvegardé
+  missedBackup: boolean; // un composant en échec ou à l'arrêt
   cascading: boolean; // un dernier run failed avec consecutiveFailures >= 2
   staleDrill: boolean; // un composant sans drill réussi récent
   details: string[];

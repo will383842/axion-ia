@@ -9,7 +9,6 @@ import {
   BACKUP_COMPONENTS,
   COMPONENT_LABELS_FR,
   DRILL_STALE_DAYS,
-  RPO_TARGETS_MIN,
   type BackupBanners,
   type BackupComponentValue,
   type BackupHistoryItem,
@@ -17,22 +16,50 @@ import {
   type BackupOverviewRow,
   type BackupStatusValue,
 } from "./types";
+import { resumeArrets } from "./format";
+import { evaluerTache, TACHES_PLANIFIEES, type EtatTache } from "./taches";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-function toneFor(
-  status: BackupStatusValue | null,
-  ageVsRpoMin: number | null,
-): BackupOverviewRow["tone"] {
-  if (status == null || status === "failed") return "destructive";
-  if (status === "warning" || status === "skipped" || (ageVsRpoMin != null && ageVsRpoMin > 0)) {
-    return "warning";
-  }
+function toneFor(status: BackupStatusValue | null, arretee: boolean): BackupOverviewRow["tone"] {
+  if (status == null) return "neutral";
+  if (status === "failed" || arretee) return "destructive";
+  if (status === "warning" || status === "skipped") return "warning";
   return "success";
 }
 
+/**
+ * La copie HORAIRE de la base parle sous le type quotidien (`scripts/backup-lib.sh`) : ses comptes rendus
+ * ne prouvent pas que la copie quotidienne tourne. Les `null` sont gardés à part : en SQL, `NOT … LIKE`
+ * écarterait aussi les lignes sans valeur.
+ */
+const HORS_COPIE_HORAIRE = {
+  AND: [
+    { OR: [{ remotePath: null }, { NOT: { remotePath: { startsWith: "postgres/hourly/" } } }] },
+    { OR: [{ failReason: null }, { NOT: { failReason: { startsWith: "copie horaire" } } }] },
+  ],
+};
+
+/** État de chaque tâche planifiée, calculé maintenant (cf. `taches.ts`). */
+export async function lireEtatsTaches(now: Date = new Date()): Promise<EtatTache[]> {
+  const taches = BACKUP_COMPONENTS.filter((c) => !ACCEPTED_GAP_COMPONENTS.has(c)).flatMap((c) =>
+    (TACHES_PLANIFIEES[c] ?? []).map((cadence) => ({ component: c, cadence })),
+  );
+  return Promise.all(
+    taches.map(async ({ component, cadence }) => {
+      const dernier = await prisma.backupRun.findFirst({
+        where: { component, kind: cadence, ...HORS_COPIE_HORAIRE },
+        orderBy: { startedAt: "desc" },
+        select: { startedAt: true, status: true },
+      });
+      return evaluerTache(component, cadence, dernier, now);
+    }),
+  );
+}
+
 /** Vue d'ensemble : dernier backup + dernier drill réussi, par composant. */
-export async function getBackupOverview(): Promise<BackupOverviewRow[]> {
+export async function getBackupOverview(now: Date = new Date()): Promise<BackupOverviewRow[]> {
+  const etats = await lireEtatsTaches(now);
   const rows = await Promise.all(
     BACKUP_COMPONENTS.map(async (component) => {
       const [lastRun, lastDrill] = await Promise.all([
@@ -45,7 +72,6 @@ export async function getBackupOverview(): Promise<BackupOverviewRow[]> {
             sizeBytes: true,
             durationSec: true,
             destinations: true,
-            ageVsRpoMin: true,
           },
         }),
         prisma.restoreDrill.findFirst({
@@ -56,12 +82,13 @@ export async function getBackupOverview(): Promise<BackupOverviewRow[]> {
       ]);
 
       const lastStatus = (lastRun?.status ?? null) as BackupStatusValue | null;
-      const ageVsRpoMin = lastRun?.ageVsRpoMin ?? null;
+      const taches = etats.filter((t) => t.component === component);
+      const arretee = taches.some((t) => t.situation === "arretee");
       const lastDrillAt = lastDrill?.startedAt ?? null;
       const acceptedGap = ACCEPTED_GAP_COMPONENTS.has(component);
       const drillStale =
         !acceptedGap &&
-        (lastDrillAt == null || Date.now() - lastDrillAt.getTime() > DRILL_STALE_DAYS * DAY_MS);
+        (lastDrillAt == null || now.getTime() - lastDrillAt.getTime() > DRILL_STALE_DAYS * DAY_MS);
 
       return {
         component: component as BackupComponentValue,
@@ -71,9 +98,9 @@ export async function getBackupOverview(): Promise<BackupOverviewRow[]> {
         sizeBytes: lastRun?.sizeBytes ?? null,
         durationSec: lastRun?.durationSec ?? null,
         destinations: lastRun?.destinations ?? [],
-        rpoTargetMin: RPO_TARGETS_MIN[component],
-        ageVsRpoMin,
-        tone: acceptedGap ? "neutral" : toneFor(lastStatus, ageVsRpoMin),
+        taches,
+        arretee,
+        tone: acceptedGap ? "neutral" : toneFor(lastStatus, arretee),
         lastDrillAt,
         drillStale,
         acceptedGap,
@@ -109,7 +136,6 @@ export async function getBackupHistory(opts: {
         durationSec: true,
         sizeBytes: true,
         destinations: true,
-        ageVsRpoMin: true,
         failReason: true,
       },
     }),
@@ -125,7 +151,6 @@ export async function getBackupHistory(opts: {
     durationSec: r.durationSec,
     sizeBytes: r.sizeBytes,
     destinations: r.destinations,
-    ageVsRpoMin: r.ageVsRpoMin,
     failReason: r.failReason,
   }));
 
@@ -134,17 +159,12 @@ export async function getBackupHistory(opts: {
 
 /** Bandeaux d'alerte calculés depuis la vue d'ensemble. */
 export function computeBanners(overview: ReadonlyArray<BackupOverviewRow>): BackupBanners {
-  const missed = overview.filter(
-    (o) => !o.acceptedGap && (o.tone === "destructive" || (o.ageVsRpoMin ?? 0) > 0),
-  );
+  const missed = overview.filter((o) => !o.acceptedGap && o.tone === "destructive");
   const stale = overview.filter((o) => !o.acceptedGap && o.drillStale);
   const details: string[] = [];
   for (const o of missed) {
-    details.push(
-      o.lastStatus == null
-        ? `${o.label} : jamais sauvegardé`
-        : `${o.label} : ${o.lastStatus === "failed" ? "dernier backup en échec" : "en retard vs RPO"}`,
-    );
+    if (o.lastStatus === "failed") details.push(`${o.label} : dernière sauvegarde en échec`);
+    if (o.arretee) details.push(`${o.label} : ${resumeArrets(o.taches)}`);
   }
   return {
     missedBackup: missed.length > 0,
@@ -165,8 +185,8 @@ export interface BackupAlert {
 }
 
 /**
- * Alertes backups pour la page /alerts : dernier run failed, retard RPO, ou
- * drill périmé. `adminPrefix` pour pointer vers /infra/backups.
+ * Alertes backups pour la page /alerts : dernier run failed, tâche à l'arrêt, ou
+ * drill périmé. Un composant jamais vu est dit en simple information. `adminPrefix` pour pointer vers /infra/backups.
  */
 export async function getBackupAlerts(adminPrefix: string): Promise<BackupAlert[]> {
   const overview = await getBackupOverview();
@@ -177,18 +197,19 @@ export async function getBackupAlerts(adminPrefix: string): Promise<BackupAlert[
     if (o.lastStatus === "failed" || o.lastStatus == null) {
       alerts.push({
         source: "backups",
-        severity: "critical",
-        title: `Backup ${o.label}`,
-        detail: o.lastStatus == null ? "jamais sauvegardé" : "dernier backup en échec",
+        severity: o.lastStatus == null ? "info" : "critical",
+        title: `Sauvegarde ${o.label}`,
+        detail: o.lastStatus == null ? "aucun compte rendu reçu" : "dernière sauvegarde en échec",
         url,
         createdAt: o.lastAt ? o.lastAt.toISOString() : null,
       });
-    } else if ((o.ageVsRpoMin ?? 0) > 0) {
+    }
+    if (o.arretee) {
       alerts.push({
         source: "backups",
-        severity: "warning",
-        title: `Backup ${o.label} en retard`,
-        detail: `retard de ${o.ageVsRpoMin} min vs RPO`,
+        severity: "critical",
+        title: `Sauvegarde ${o.label} à l'arrêt`,
+        detail: resumeArrets(o.taches),
         url,
         createdAt: o.lastAt ? o.lastAt.toISOString() : null,
       });

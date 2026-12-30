@@ -14,7 +14,7 @@ import {
   AdminEmptyState,
   type AdminTableColumn,
 } from "@/components/admin/ui";
-import { ageVsRpoLabel, formatBytes, formatDateFr, formatDuration } from "@/server/backups/format";
+import { formatBytes, formatDateFr, formatDuration, libelleTache } from "@/server/backups/format";
 import { TriggerDrillButton } from "./TriggerDrillButton";
 import {
   KIND_LABELS_FR,
@@ -92,12 +92,6 @@ export function BackupsV2({
       cell: (r) => r.destinations.join(" + ") || "—",
       hiddenBelow: "lg",
     },
-    {
-      key: "age",
-      header: "Âge / RPO",
-      cell: (r) => ageVsRpoLabel(r.ageVsRpoMin),
-      hiddenBelow: "lg",
-    },
   ];
 
   return (
@@ -157,13 +151,13 @@ export function BackupsV2({
           icon={CheckCircle2}
         />
         <AdminStatCard
-          label="En retard / alerte"
+          label="En avertissement"
           value={warn}
           tone={warn > 0 ? "warning" : "default"}
           icon={AlertTriangle}
         />
         <AdminStatCard
-          label="En échec / jamais"
+          label="En échec ou à l’arrêt"
           value={bad}
           tone={bad > 0 ? "destructive" : "default"}
           icon={XCircle}
@@ -196,9 +190,13 @@ export function BackupsV2({
                         : "info"
                   }`}
                 >
-                  {STATUS_LABELS_FR[o.lastStatus]}
+                  {o.arretee && o.lastStatus !== "failed"
+                    ? "À l’arrêt"
+                    : STATUS_LABELS_FR[o.lastStatus]}
                 </span>
-              ) : null}
+              ) : (
+                <span className="admin-status-pill admin-severity-info">Jamais vue</span>
+              )}
             </div>
             {o.acceptedGap ? (
               <p className="admin-meta-block">
@@ -213,8 +211,18 @@ export function BackupsV2({
                 <br />
                 Destinations&nbsp;: {o.destinations.join(" + ") || "—"}
                 <br />
-                {ageVsRpoLabel(o.ageVsRpoMin)}
-                <br />
+                {o.taches.map((t) => (
+                  <span
+                    key={t.cadence}
+                    className={
+                      t.situation === "arretee"
+                        ? "block font-semibold text-[color:var(--color-admin-destructive)]"
+                        : "block"
+                    }
+                  >
+                    {libelleTache(t)}
+                  </span>
+                ))}
                 Dernier drill&nbsp;: {formatDateFr(o.lastDrillAt)}
                 {o.drillStale && <span className="admin-severity-warning"> · périmé</span>}
               </p>
