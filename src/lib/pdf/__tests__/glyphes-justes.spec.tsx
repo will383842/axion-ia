@@ -88,6 +88,22 @@ describe("un PDF ne dérègle jamais le suivant", () => {
     expect(police.getGlyph(virgule, [44])).toBe(nommee);
   });
 
+  it("une police déjà corrigée par `documents/fonts.ts` n'est pas corrigée deux fois", async () => {
+    garantirGlyphesJustes();
+    const lecture = async (marquee: boolean) => {
+      const fontFamily = policeNeuve();
+      const source = Font.getFont({ fontFamily }) as unknown as {
+        data: object;
+        suitSesCaracteres?: boolean;
+      };
+      if (marquee) source.suitSesCaracteres = true;
+      await Font.load({ fontFamily });
+      return Object.hasOwn(source.data, "getGlyph");
+    };
+    expect(await lecture(false)).toBe(true);
+    expect(await lecture(true)).toBe(false);
+  });
+
   it("les polices standard (contrats, avenants, CGV) n'ont jamais eu le défaut", async () => {
     for (const f of ["Helvetica", "Helvetica-Bold", "Helvetica-Oblique"]) {
       await Font.load({ fontFamily: f });

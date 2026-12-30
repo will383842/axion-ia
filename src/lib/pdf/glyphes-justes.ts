@@ -14,6 +14,7 @@ import { Font } from "@react-pdf/renderer";
 type Glyphe = { codePoints: number[] };
 type LireGlyphe = (id: number, caracteres?: number[]) => Glyphe | null;
 type Police = { getGlyph: LireGlyphe; type?: string };
+type SourcePolice = { data: Police | null; suitSesCaracteres?: boolean };
 type Descripteur = Parameters<typeof Font.load>[0];
 
 const FAIT = Symbol.for("axion.pdf.glyphes-justes");
@@ -59,8 +60,10 @@ export function garantirGlyphesJustes(): void {
   const charger = magasin.load;
   magasin.load = async (descripteur: Descripteur) => {
     await charger(descripteur);
-    const police = magasin.getFont(descripteur)?.data as unknown as Police | null | undefined;
+    const source = magasin.getFont(descripteur) as unknown as SourcePolice | null | undefined;
+    // Une seule correction par police : celles que `documents/fonts.ts` corrige déjà portent cette marque.
+    if (!source?.data || source.suitSesCaracteres) return;
     // Les polices standard (Helvetica…) ne passent pas par fontkit : rien à corriger.
-    if (police && police.type !== "STANDARD") corrigerPolice(police);
+    if (source.data.type !== "STANDARD") corrigerPolice(source.data);
   };
 }
