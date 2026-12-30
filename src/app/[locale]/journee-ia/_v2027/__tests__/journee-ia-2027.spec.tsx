@@ -105,7 +105,7 @@ describe("rendu du corps", () => {
     expect(sansPrixEnDur(trouverInterdits(t))).toEqual([]);
     expect(t).not.toMatch(/williams/i);
     expect(t).toContain(
-      "Un spécialiste de l’équipe Axion-IA.com vient dans vos locaux, partout en France.",
+      "Un spécialiste de l’équipe Axion-IA.com. Dans vos locaux, partout en France.",
     );
     expect(t).not.toMatch(/1[\s\u00a0\u202f]?690|outre-mer|étranger/i);
   });
