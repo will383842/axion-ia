@@ -22,6 +22,7 @@ vi.mock("@/lib/prisma", () => {
       findMany: async () => [],
     },
     enrollment: { findUnique: (...a: unknown[]) => m.inscription(...a) },
+    devis: { findUnique: async () => null, findMany: async () => [] },
     clientFusion: { findMany: (...a: unknown[]) => m.fusions(...a) },
     factureFormation: {
       findFirst: async () => null,

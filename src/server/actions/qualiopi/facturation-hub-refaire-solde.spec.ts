@@ -47,6 +47,7 @@ vi.mock("@/lib/prisma", () => {
         h.transaction();
         return travail({
           factureFormation,
+          devis: { findUnique: vi.fn().mockResolvedValue(null) },
           trainingSession: {
             findMany: (...a: unknown[]) => h.sessions(...a),
             findUnique: vi.fn().mockResolvedValue({ sessionReporteeId: null, devisId: DEVIS_ID }),

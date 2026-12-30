@@ -18,6 +18,9 @@ const h = vi.hoisted(() => ({
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    $transaction(travail: (tx: unknown) => unknown) {
+      return travail(this);
+    },
     devis: { findUnique: (...a: unknown[]) => h.devisFind(...a) },
     documentSignature: { findMany: vi.fn().mockResolvedValue([]) },
     planRecurrent: {
