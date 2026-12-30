@@ -285,10 +285,12 @@ export interface PageContratProps {
   /** Début du titre du bandeau, et le mot en Fraunces italique. */
   titre: string;
   mot?: string;
+  /** `true` : le mot suit le titre sur la même ligne ; sinon il passe à la ligne. */
+  motEnLigne?: boolean;
   /** Lignes sous le titre (numéro, précision). */
   sousTitres: string[];
-  /** Hauteur du bandeau de la première page, en millimètres. */
-  hauteur: number;
+  /** Hauteur du bandeau, en millimètres ; `null` : feuillet suivant d'une longue pièce, sans bandeau. */
+  hauteur: number | null;
   tailleTitre?: number;
   /** Deux lignes de l'en-tête des pages suivantes. */
   rappel: readonly [string, string];
@@ -357,13 +359,13 @@ function EnteteSuite({ rappel }: { rappel: readonly [string, string] }): React.R
 function BandeauContrat({
   titre,
   mot,
+  motEnLigne = false,
   sousTitres,
   hauteur,
   tailleTitre = 25,
-}: Pick<
-  PageContratProps,
-  "titre" | "mot" | "sousTitres" | "hauteur" | "tailleTitre"
->): React.ReactElement {
+}: Pick<PageContratProps, "titre" | "mot" | "motEnLigne" | "sousTitres" | "tailleTitre"> & {
+  hauteur: number;
+}): React.ReactElement {
   const h = hauteur;
   return (
     <View style={{ position: "absolute", top: 0, left: 0, width: mm(210), height: mm(h) }}>
@@ -415,7 +417,7 @@ function BandeauContrat({
             color: C.clair,
           }}
         >
-          {mot === undefined ? titre : `${titre}\n`}
+          {mot === undefined ? titre : `${titre}${motEnLigne ? " " : "\n"}`}
           {mot === undefined ? null : (
             <Text
               style={{
@@ -447,8 +449,12 @@ export function PageContrat(props: PageContratProps): React.ReactElement {
   return (
     <Page size="A4" style={sc.page}>
       {EnteteSuite({ rappel: props.rappel })}
-      {sansCesure(BandeauContrat(props))}
-      <View style={{ height: mm(props.hauteur + 4) - mm(31) }} />
+      {props.hauteur === null ? null : (
+        <>
+          {sansCesure(BandeauContrat({ ...props, hauteur: props.hauteur }))}
+          <View style={{ height: mm(props.hauteur + 4) - mm(31) }} />
+        </>
+      )}
       {estSpecimen ? (
         <View style={base.avis}>
           <Text style={base.avisTitre}>SPÉCIMEN — sans valeur juridique</Text>

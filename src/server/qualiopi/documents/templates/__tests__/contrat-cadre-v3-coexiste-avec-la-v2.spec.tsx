@@ -216,7 +216,9 @@ const EMPREINTES_ARRETEES: Readonly<Record<string, string>> = {
   // Étape 3 du C4 — contrat-cadre v4 et lettre de mission v3, arrêtés le 14/10/2026,
   // retouchés le même jour AVANT toute signature (décision du dirigeant : paiement
   // 30 jours après l'autofacture, délai suspendu faute d'attestation URSSAF).
-  "contrat-cadre.tsx": "2c8a6ec6e91f2ba9f9f2f0c802301b445e726c5c9eeaf683aed2b19bfed4eba6",
+  // REFONTE-486 : mêmes mots, dessin accepté. Le premier dessin, à l'ancienne empreinte, est
+  // verrouillé par `gabarit-empreinte.spec.ts` (archives).
+  "contrat-cadre.tsx": "26931e800dcb50445af97d27421e45dda5f41903b8a225529c344717b3512db1",
   "lettre-mission-v2.tsx": "d36f90c00185f0e8696396628264afc469c8b0be8202d28ad68d96f8ca41f10e",
 };
 

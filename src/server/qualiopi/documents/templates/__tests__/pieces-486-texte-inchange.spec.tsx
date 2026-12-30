@@ -14,21 +14,39 @@ import { collectPdfText } from "@/server/qualiopi/documents/collect-pdf-text";
 
 import { ConventionTripartitePdf as TripartiteAvant } from "../archives/convention-tripartite.v10";
 import { ConventionPdf as ConventionAvant } from "../archives/convention.v13";
+import { ContratCadrePdf as ContratAvant } from "../archives/contrat-cadre.v4-premier-dessin";
+import { ContratCadrePdf } from "../contrat-cadre";
 import { ConventionTripartitePdf } from "../convention-tripartite";
 import { ConventionPdf } from "../convention";
-import { CONVENTION_486, IDENTITE_486, TRIPARTITE_486 } from "./cas-486.spec-util";
+import {
+  CONTRAT_486,
+  CONTRAT_ORGANISME_486,
+  CONVENTION_486,
+  IDENTITE_486,
+  TRIPARTITE_486,
+} from "./cas-486.spec-util";
 
 /** Mots d'un rendu, sans ponctuation isolée ni puces ; apostrophes et casse normalisées. */
 export function mots(composant: unknown, data: unknown, identite: unknown): Map<string, number> {
-  const texte = collectPdfText(
-    React.createElement(composant as React.ComponentType<object>, { data, identite } as object),
+  return sacDeMots(
+    collectPdfText(
+      React.createElement(composant as React.ComponentType<object>, { data, identite } as object),
+    ),
   );
+}
+
+export function sacDeMots(texte: string): Map<string, number> {
   const sac = new Map<string, number>();
   for (const m of texte.replace(/’/g, "'").split(/\s+/)) {
     const mot = m.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}%€]+$/gu, "").toLowerCase();
     if (mot !== "") sac.set(mot, (sac.get(mot) ?? 0) + 1);
   }
   return sac;
+}
+
+/** Mots présents dans `a` en plus grand nombre que dans `b`. */
+export function enPlus(a: Map<string, number>, b: Map<string, number>): string[] {
+  return [...a].filter(([m, n]) => n > (b.get(m) ?? 0)).map(([m]) => m);
 }
 
 /** Écart, mot par mot, de `apres` par rapport à `avant` (positif : ajouté). */
@@ -73,6 +91,67 @@ const AVEC_MENTIONS = {
 
 const BIPARTITE = { avant: ConventionAvant, apres: ConventionPdf };
 const TRI = { avant: TripartiteAvant, apres: ConventionTripartitePdf };
+
+const CADRE = { avant: ContratAvant, apres: ContratCadrePdf };
+
+const CADRES = [
+  { nom: "indépendant", data: CONTRAT_486, identite: IDENTITE_486 },
+  {
+    nom: "organisme certifié",
+    data: {
+      ...CONTRAT_ORGANISME_486,
+      axion: { ...CONTRAT_ORGANISME_486.axion, certificateur: "Certificateur Exemple" },
+    },
+    identite: AVEC_MENTIONS,
+  },
+];
+
+/** Texte des feuillets seuls : ni en-tête, ni bandeau, ni pied. */
+function corpsDesFeuillets(node: React.ReactNode): string {
+  if (Array.isArray(node)) return node.map(corpsDesFeuillets).join(" ");
+  if (!React.isValidElement(node)) return "";
+  const el = node as React.ReactElement<{ children?: React.ReactNode }>;
+  if (typeof el.type === "function") {
+    if (el.type.name === "Feuillet") return collectPdfText(el.props.children);
+    return corpsDesFeuillets((el.type as (p: unknown) => React.ReactNode)(el.props));
+  }
+  return corpsDesFeuillets(el.props.children);
+}
+
+/** La ligne de version, que le dessin accepté place dans le bandeau. */
+const LIGNE_VERSION =
+  "Version 4 du 14 octobre 2026 · Annexe 1 version 2 · Annexe 2 version 2 · Annexe 3 version 1 · Annexe 4 version 1";
+
+describe("REFONTE-486 — contrat-cadre : mêmes mots, clause après clause", () => {
+  for (const c of CADRES) {
+    it(`${c.nom} : le corps est identique, la ligne de version passe au bandeau`, () => {
+      const plat = (composant: unknown, data: unknown) =>
+        sacDeMots(
+          corpsDesFeuillets(
+            React.createElement(
+              composant as React.ComponentType<object>,
+              { data, identite: c.identite } as object,
+            ),
+          ),
+        );
+      const avant = plat(CADRE.avant, c.data);
+      const apres = plat(CADRE.apres, { ...c.data, dessin: 3 });
+      expect([...avant.values()].reduce((a, b) => a + b, 0)).toBeGreaterThan(4000);
+      expect(enPlus(apres, avant)).toEqual([]);
+      expect(ecart(avant, apres)).toEqual(
+        Object.fromEntries([...sacDeMots(LIGNE_VERSION)].map(([m, n]) => [m, -n])),
+      );
+      expect(
+        collectPdfText(
+          React.createElement(ContratCadrePdf, {
+            data: { ...c.data, dessin: 3 },
+            identite: c.identite,
+          }),
+        ),
+      ).toContain(LIGNE_VERSION);
+    });
+  }
+});
 
 const PIECES = [
   { nom: "convention", ...BIPARTITE, data: CONVENTION_486, identite: IDENTITE_486 },
