@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { appendSourcesSection } from "@/server/content-gen/quality/article-quality";
 import { controlerFaitsAvantPublication } from "@/server/content-gen/quality/faits-avant-publication";
 import { detecterInterdits } from "@/lib/contenu/interdits-publication";
-import { estLienFinancementFormation } from "./hors-sujet-formation";
-import { ALL_EXTERNAL_LINKS } from "./master";
+import { estLienFinancementFormation } from "@/data/external-links/hors-sujet-formation";
+import { ALL_EXTERNAL_LINKS } from "@/data/external-links/master";
 
 describe("catalogue des sources : adresses utilisables telles quelles", () => {
   it("aucune adresse ni aucun titre ne finit par un reste de Markdown", () => {
