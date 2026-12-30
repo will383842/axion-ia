@@ -77,6 +77,8 @@ export interface DonneesEtat {
   sansDate?: boolean | undefined;
   /** Versement mensuel allumé et contrat 2.13 : le délai d'une prime facturée par la personne. */
   auDix?: boolean | undefined;
+  /** La carte « votre accord » est proposée plus haut sur la page : la ligne ne demande pas que la facture. */
+  accordPossible?: true | undefined;
 }
 
 const delaiFactureRecue = (auDix: boolean | undefined): string =>
@@ -124,6 +126,8 @@ export function texteEtat(etat: EtatAffiche, d: DonneesEtat): string | null {
     case "retenue":
       return `Retenue.${d.avoir ? ` Un avoir n° ${d.avoir} l'annule.` : ""} Nous vous avons écrit à ce sujet.`;
     case "facture_a_envoyer":
+      if (d.accordPossible)
+        return `Prime validée. Donnez votre accord plus haut sur cette page, ou envoyez-nous votre facture à ${ADRESSE_CONTACT}.`;
       if (d.sansDate) return `Prime validée. Envoyez-nous votre facture à ${ADRESSE_CONTACT}.`;
       return d.piecesAttendues
         ? `Prime validée. Envoyez-nous votre facture à ${ADRESSE_CONTACT}. Nous ferons le virement quand nous aurons aussi vos pièces.`

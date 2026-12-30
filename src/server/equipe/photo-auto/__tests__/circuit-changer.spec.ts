@@ -10,6 +10,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.setConfig({ testTimeout: 120_000 });
 vi.mock("server-only", () => ({}));
+const controle = vi.hoisted(() => ({ recu: vi.fn(async () => undefined) }));
+vi.mock("@/server/careers/cv-storage", () => ({ controlerFichierRecu: controle.recu }));
 const m = vi.hoisted(() => ({
   faux: null as unknown as ReturnType<typeof import("./faux").creerFaux>,
   revalider: vi.fn(),
@@ -231,5 +233,14 @@ describe("A0-01 : ce que le circuit ne fait pas", () => {
       etat: "non_publiee",
       raisonNonPublication: "abandon",
     });
+  });
+});
+
+describe("antivirus au dépôt", () => {
+  it("la photo gardée en privé part au contrôle, octets reçus tels quels", async () => {
+    const octets = await imageNette();
+    const r = await changerPhotoApporteur({ dossier: DOSSIER, octets, origine: "espace" });
+    expect(r.etat).toBe("mise_a_jour_partout");
+    expect(controle.recu.mock.calls).toEqual([[octets, "photo d'apporteur"]]);
   });
 });

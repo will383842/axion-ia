@@ -135,3 +135,19 @@ describe("versement du mois, nouveau dessin", () => {
     expect(container.querySelector('[role="alert"]')!.textContent).toContain("n'a pas pu être lue");
   });
 });
+
+describe("M7 au nouveau dessin", () => {
+  it("l'encaissement manquant mène à la facture client", () => {
+    const { container } = render(
+      <VersementDuMoisDessin
+        lu={LU as never}
+        examens={0}
+        adminPrefix="x"
+        peutPayer
+        controleFin4={false}
+        fichesFactures={new Map([["F-9", "fiche-9"]])}
+      />,
+    );
+    expect(container.querySelector('a[href="/fr/x/qualiopi/facturation/fiche-9"]')).not.toBeNull();
+  });
+});

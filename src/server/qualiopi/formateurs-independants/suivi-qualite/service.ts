@@ -18,6 +18,7 @@
 import { prisma } from "@/lib/prisma";
 import { journaliser } from "@/server/journal/journaliser";
 
+import { estSessionReelle } from "../../essai/perimetre";
 import { jourParis } from "../argent/dates";
 import { lireFaitsSuiviQualite, suiviQualiteAllumeLe } from "./lecture";
 import type { TypeGrilleSuivi } from "./reglages";
@@ -46,6 +47,7 @@ export type IssueSuivi =
         | ErreurGrille
         | "eteint"
         | "non_concerne"
+        | "session_essai"
         | "introuvable"
         | "trop_tot"
         | "auteur_inconnu"
@@ -71,7 +73,7 @@ async function missionDuFormateur(trainerId: string, sessionId: string) {
       id: sessionId,
       OR: [{ formateurPrincipalId: trainerId }, { sessionFormateurs: { some: { trainerId } } }],
     },
-    select: { id: true, dateDebut: true, dateFin: true, statut: true },
+    select: { id: true, dateDebut: true, dateFin: true, statut: true, estTestInterne: true },
   });
 }
 
@@ -111,6 +113,8 @@ export async function enregistrerGrille(s: SaisieGrilleConsole): Promise<IssueSu
     if (s.sessionId === null) return refus("introuvable");
     const m = await missionDuFormateur(s.trainerId, s.sessionId);
     if (m === null) return refus("introuvable");
+    // La lecture du suivi écarte les essais : la grille serait signée sans jamais compter.
+    if (!estSessionReelle(m)) return refus("session_essai");
     if (m.statut === "annulee" || m.statut === "reportee") return refus("non_concerne");
     const aujourdhui = jourParis(s.maintenant);
     // L'observation se fait pendant la mission ; la grille après mission, une fois finie.

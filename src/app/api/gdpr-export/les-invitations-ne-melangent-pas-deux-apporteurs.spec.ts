@@ -40,7 +40,7 @@ vi.mock("@/lib/rgpd-dossier-client", () => ({
   exporterArriveesRendezVousPour: async () => [],
   exporterDemandesRendezVousPour: async () => [],
   exporterDossierClientPour: async () => null,
-  NOTICE_EXCLUSIONS_DOSSIER: [],
+  noticeExclusionsDossier: () => [],
 }));
 vi.mock("@/lib/rgpd-reseau-apporteur", () => ({ exporterReseauApporteurPour: async () => null }));
 vi.mock("@/server/equipe/demandes/export-client", () => ({

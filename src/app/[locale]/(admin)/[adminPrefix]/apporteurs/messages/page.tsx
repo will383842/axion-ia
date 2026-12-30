@@ -1,12 +1,12 @@
 // Console › Apporteurs › « Messages » (nouveau dessin seulement, lot 6-H12). Les messages déjà
-// enregistrés sur les fiches, réunis ; le seul geste est « Répondu », celui de la fiche. Rien ne
-// s'envoie d'ici.
+// enregistrés sur les fiches, réunis ; le seul geste est « Répondu », celui de la fiche, avec le moyen
+// de la réponse (e-mail, téléphone, sans réponse à donner). Rien ne s'envoie d'ici.
 
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import * as Sentry from "@sentry/nextjs";
-import { Clock, Inbox, Mail, MessageCircle, Scale } from "lucide-react";
+import { Check, Clock, Inbox, Mail, MessageCircle, Phone, Scale } from "lucide-react";
 
 import { BoutonEnvoi } from "@/components/admin/apporteurs/BoutonEnvoi";
 import { AdminBadge, AdminPageHeader } from "@/components/admin/ui";
@@ -23,6 +23,7 @@ import {
   JOURS_REPONSE_CONTESTATION,
   lireMessagesDeLaPage,
   type MessageDeLaPage,
+  type ModeReponse,
 } from "@/features/apporteurs-reseau/messages-recus";
 import { erreurNeutre } from "@/features/apporteurs-reseau/nom-erreur-neutre";
 import { gardePage } from "@/server/auth/garde-page";
@@ -41,6 +42,25 @@ const quand = (d: Date) =>
     minute: "2-digit",
     timeZone: "Europe/Paris",
   });
+
+const MOYENS: Record<
+  ModeReponse,
+  { bouton: string; note: string; Icone: typeof Mail; surContestation: boolean }
+> = {
+  email: { bouton: "Par e-mail", note: "Par e-mail", Icone: Mail, surContestation: true },
+  telephone: {
+    bouton: "Par téléphone",
+    note: "Par téléphone",
+    Icone: Phone,
+    surContestation: true,
+  },
+  sans_reponse_a_donner: {
+    bouton: "Sans réponse à donner",
+    note: "Sans réponse à donner",
+    Icone: Check,
+    surContestation: false,
+  },
+};
 
 export default async function MessagesPage({
   params,
@@ -116,9 +136,7 @@ export default async function MessagesPage({
                   sous={
                     <>
                       {m.objet}
-                      {m.traiteLe ? (
-                        <span className="block">Noté le {quand(m.traiteLe)}</span>
-                      ) : null}
+                      {m.traiteLe ? <Note le={m.traiteLe} mode={m.mode} /> : null}
                     </>
                   }
                   bout={
@@ -152,6 +170,22 @@ export default async function MessagesPage({
         </>
       )}
     </div>
+  );
+}
+
+/** Sous un message répondu : la date du clic, puis le moyen sur sa ligne s'il a été noté. */
+function Note({ le, mode }: { le: Date; mode: ModeReponse | null }) {
+  const moyen = mode ? MOYENS[mode] : null;
+  return (
+    <>
+      <span className="block">Noté le {quand(le)}</span>
+      {moyen ? (
+        <span className="flex items-center gap-2 font-semibold">
+          <moyen.Icone size={18} aria-hidden="true" className="shrink-0" />
+          {moyen.note}
+        </span>
+      ) : null}
+    </>
   );
 }
 
@@ -224,14 +258,33 @@ function Message({
       ) : (
         <Anciennete jours={jours} />
       )}
-      <div className="mt-auto grid gap-2 sm:grid-cols-2">
+      <div className="mt-auto flex flex-col gap-3">
         {peutAgir && fiche ? (
-          <form action={marquerMessageReponduAction} className="grid">
+          <form action={marquerMessageReponduAction}>
             <input type="hidden" name="id" value={m.id} />
             <input type="hidden" name="apporteurId" value={m.apporteurId} />
-            <BoutonEnvoi className={m.contestation ? "admin-button" : "admin-button-secondary"}>
-              Marquer « Répondu »
-            </BoutonEnvoi>
+            <fieldset className="grid gap-2 sm:grid-cols-2">
+              <legend className="mb-2 text-[16px] font-bold">Marquer « Répondu »</legend>
+              {(Object.keys(MOYENS) as ModeReponse[])
+                .filter((mode) => !m.contestation || MOYENS[mode].surContestation)
+                .map((mode) => {
+                  const { bouton, Icone: Moyen } = MOYENS[mode];
+                  return (
+                    <BoutonEnvoi
+                      key={mode}
+                      name="mode"
+                      value={mode}
+                      aria-label={`${bouton} : marquer répondu à ${nom}`}
+                      className={`admin-button-secondary ${
+                        mode === "sans_reponse_a_donner" ? "sm:col-span-2" : ""
+                      }`}
+                    >
+                      <Moyen size={18} aria-hidden="true" />
+                      {bouton}
+                    </BoutonEnvoi>
+                  );
+                })}
+            </fieldset>
           </form>
         ) : null}
         {fiche ? (

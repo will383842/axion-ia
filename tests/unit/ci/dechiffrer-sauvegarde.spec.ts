@@ -259,6 +259,137 @@ describe(
         { ...TELEGRAM, DRILL_RESULTAT: path.join(bac, "resultat"), ...env },
       );
 
+    it("Telegram en panne : l'avertissement reste, et aucun échec", () => {
+      archive(quotidienne, "defaut");
+      writeFileSync(path.join(bac, "bin/curl"), "#!/usr/bin/env bash\nexit 22\n");
+      const r = lancer(ROTATION);
+      expect(r.code).toBe(0);
+      expect(r.journal).toContain(`::warning::${ALERTE}`);
+    });
+
+    it("test Postgres : avertissement en orange, message de fin « choisie à la main »", () => {
+      archive(quotidienne, "defaut");
+      lancer(ROTATION);
+      expect(telegram()).toContain(`text=🟠 [BACKUP-TEST-R2] ${ALERTE}`);
+      expect(telegram()).not.toContain("archive choisie");
+      lancer({ ...ROTATION, DRILL_ARCHIVE: quotidienne });
+      expect(telegram()).toContain("parse only, archive choisie à la main");
+    });
+
+    it("début coupé avant 4 Ko avec erreur : « lecture R2 en échec » et le code R2", () => {
+      writeFileSync(
+        path.join(bac, "bin/aws"),
+        `#!/usr/bin/env bash
+head -c 100 /dev/zero
+echo "fatal error: An error occurred (SlowDown) when calling the GetObject operation: nom-secret.enc" >&2
+exit 1
+`,
+      );
+      const r = flux("nom-secret.enc", ROTATION);
+      expect(r.code).toBe(1);
+      expect(r.sortie).toContain("lecture R2 en échec");
+      expect(r.journal).toContain("code 1 (SlowDown)");
+      expect(r.tout).not.toContain("nom-secret");
+      expect(r.tout).not.toContain("n'ouvrent cette archive");
+    });
+
+    it("test des secrets : avertissement, et le nom de l'archive reste hors du journal", () => {
+      const cle = "secrets/axion-ia-secrets-20260101-000000-essai.tar.gz.enc";
+      mkdirSync(path.join(bac, "r2/secrets"));
+      mkdirSync(path.join(bac, "clair"));
+      writeFileSync(path.join(bac, "clair/variables.env"), "X=1\n");
+      execFileSync(
+        "bash",
+        [
+          "-c",
+          `source "${script("backup-lib.sh")}"; tar -C "${bac}/clair" -cf - . | gzip | encrypt_aes >"${bac}/r2/${cle}"`,
+        ],
+        { env: environnement(COURANTE_A) },
+      );
+      for (const choix of ["", cle]) {
+        rmSync(path.join(bac, "r2/telegram"), { force: true });
+        const r = bash(`bash "${script("restore-secrets-test-r2.sh")}"`, {
+          ...TELEGRAM,
+          ...ROTATION,
+          DRILL_ARCHIVE: choix,
+        });
+        expect(r.code).toBe(2); // archive au format v1
+        expect(r.tout).not.toContain("axion-ia-secrets-");
+        if (choix === "") {
+          expect(r.tout).toContain("du 20260101-000000 UTC");
+          expect(r.journal).toContain(`::warning::${ALERTE}`);
+          expect(telegram()).toContain(ALERTE);
+        } else {
+          expect(r.tout).toContain("choisie à la main dans secrets/");
+          expect(r.tout).not.toContain(ALERTE);
+        }
+      }
+    });
+
+    it("test DocuSeal : avertissement en orange, nom masqué, « choisie à la main » à la fin", () => {
+      const cle = "docuseal/daily/axion-ia-docuseal-daily-20260101-000000-essai.tar.gz.enc";
+      mkdirSync(path.join(bac, "r2/docuseal/daily"), { recursive: true });
+      mkdirSync(path.join(bac, "clair/docuseal"), { recursive: true });
+      // Faux `sqlite3` : une table applicative d'une ligne.
+      writeFileSync(
+        path.join(bac, "bin/sqlite3"),
+        `#!/usr/bin/env bash
+case "$2" in *integrity_check*) echo ok ;; *sqlite_master*) echo submissions ;; *) echo 1 ;; esac
+`,
+      );
+      chmodSync(path.join(bac, "bin/sqlite3"), 0o755);
+      writeFileSync(path.join(bac, "clair/docuseal/db.sqlite3"), "x");
+      execFileSync(
+        "bash",
+        [
+          "-c",
+          `source "${script("backup-lib.sh")}"; tar -C "${bac}/clair" -cf - . | gzip | encrypt_aes >"${bac}/r2/${cle}"`,
+        ],
+        { env: environnement(COURANTE_A) },
+      );
+      for (const choix of ["", cle]) {
+        rmSync(path.join(bac, "r2/telegram"), { force: true });
+        const r = bash(`bash "${script("restore-docuseal-test-r2.sh")}"`, {
+          ...TELEGRAM,
+          ...ROTATION,
+          DRILL_ARCHIVE: choix,
+        });
+        expect(r.code).toBe(0);
+        expect(r.tout).not.toContain("axion-ia-docuseal-");
+        if (choix === "") {
+          expect(r.tout).toContain("daily du 20260101-000000 UTC");
+          expect(telegram()).toContain(`text=🟠 [DOCUSEAL-DRILL] ${ALERTE}`);
+          expect(telegram()).not.toContain("archive choisie");
+        } else {
+          expect(r.tout).toContain("choisie à la main dans docuseal/daily/");
+          expect(telegram()).toContain("signatures=1 pdf=absent, archive choisie à la main");
+          expect(telegram()).not.toContain(ALERTE);
+        }
+      }
+    });
+
+    it.each(["secrets", "docuseal"])(
+      "test %s : téléchargement refusé, seul le code R2 est affiché",
+      (nom) => {
+        writeFileSync(
+          path.join(bac, "bin/aws"),
+          `#!/usr/bin/env bash
+echo "fatal error: An error occurred (AccessDenied) when calling the GetObject operation: nom-secret.enc" >&2
+exit 1
+`,
+        );
+        writeFileSync(path.join(bac, "bin/sqlite3"), "#!/usr/bin/env bash\n");
+        chmodSync(path.join(bac, "bin/sqlite3"), 0o755);
+        const r = bash(`bash "${script(`restore-${nom}-test-r2.sh`)}"`, {
+          ...COURANTE_A,
+          DRILL_ARCHIVE: `${nom}${nom === "docuseal" ? "/daily" : ""}/axion-ia-${nom}-nom-secret.tar.gz.enc`,
+        });
+        expect(r.code).toBe(1);
+        expect(r.tout).toContain("(code 1 (AccessDenied))");
+        expect(r.tout).not.toContain("nom-secret");
+      },
+    );
+
     it("lecture en flux : l'avertissement ne se mêle pas aux données", () => {
       archive("flux.enc", "lib");
       const r = flux("flux.enc", ROTATION, "");
@@ -273,6 +404,8 @@ describe(
     ])("début de copie (lecture %s) : « lecture R2 en échec »", (_, cle) => {
       writeFileSync(path.join(bac, "r2/vide.enc"), "");
       for (const suite of ['>"$WORK/clair"', "| cat >/dev/null"]) {
+        // Sans quoi le témoin du premier tour prouverait le second à sa place.
+        rmSync(path.join(bac, "debut-rate"), { force: true });
         const r = flux(cle, ROTATION, suite);
         expect(r.code).toBe(1);
         expect(r.sortie).toContain("lecture R2 en échec");
@@ -338,7 +471,7 @@ describe(
     });
 
     it("backup-postgres.sh : même avertissement (bloc extrait du script)", () => {
-      // `--restore` s'arrête avant ce bloc (« Type inconnu »), défaut traité à part : on joue le bloc seul.
+      // Le script entier est joué par `sauvegarde-storage-box.spec.ts` : ici, le bloc seul.
       const bloc = readFileSync(script("backup-postgres.sh"), "utf8").match(
         /^ {2}PHRASE_SAUVEGARDE_VAR=BACKUP_ENCRYPTION_PASSPHRASE\n[\s\S]*?^ {2}fi$/m,
       )?.[0];
