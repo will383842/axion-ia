@@ -331,6 +331,8 @@ export async function capturerLead(
     // Le second envoi apporte quelque chose : l'équipe reçoit le lead complet, une fois par contenu.
     const contenu = createHash("sha256").update(JSON.stringify(complet)).digest("hex");
     notifyNewLead(complet, result.submissionId, `${result.submissionId}:${contenu.slice(0, 16)}`);
+    // L'alerte vient de partir complète : un rejeu de ce second envoi ne doit pas en refaire une.
+    await confirmer(key, input, result.submissionId);
   } else {
     await reprendreSuites(key, input, result.submissionId);
   }
@@ -349,6 +351,15 @@ async function prevenir(
   submissionId: string,
 ): Promise<void> {
   notifyNewLead(input, submissionId);
+  await confirmer(key, input, submissionId);
+}
+
+/** L'e-mail au visiteur (un seul par lead), puis la trace « suites faites ». */
+async function confirmer(
+  key: string,
+  input: CapturerLeadInput,
+  submissionId: string,
+): Promise<void> {
   try {
     await enqueueEmail(
       "chatbot-demande-transmise",

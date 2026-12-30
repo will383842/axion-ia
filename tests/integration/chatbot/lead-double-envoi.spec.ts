@@ -158,4 +158,20 @@ describe("Lead chatbot : deux envois d'une même session", () => {
     expect(uniques(h.alertes.map((x) => x.dedupKey))).toBe(1);
     expect(await leads()).toHaveLength(1);
   });
+
+  it("complément rejoué huit minutes après le premier envoi : aucune alerte de plus", async () => {
+    const vieillir = async (id: string) => {
+      await prisma.$executeRaw`UPDATE submissions SET submitted_at = submitted_at - interval '4 minutes' WHERE id = ${id}::uuid`;
+      await prisma.$executeRaw`UPDATE chat_action_idempotency SET created_at = created_at - interval '4 minutes' WHERE resultat->>'submissionId' = ${id}`;
+    };
+    const { submissionId } = await envoyer();
+    await vieillir(submissionId);
+    const complement = { telephone: "0611223344", besoin: "Et une formation" };
+    await envoyer(complement);
+    await vieillir(submissionId);
+    h.alertes.length = 0;
+    await envoyer(complement);
+    expect(h.alertes).toEqual([]);
+    expect(uniques(h.emails)).toBe(1);
+  });
 });

@@ -65,10 +65,11 @@ export async function creerOuRetrouver(
   donnees: Prisma.SubmissionCreateInput & { contactEmailHash: string | null },
 ): Promise<{ submission: Submission; reprise: boolean }> {
   // Clé de personne écrite en toutes lettres à chaque création : sans elle, la ligne est introuvable
-  // par son adresse, donc ni exportable ni effaçable.
-  const { contactEmailHash } = donnees;
+  // par son adresse, donc ni exportable ni effaçable. Forme `clé: valeur` : la garde ne lit pas l'abrégée.
   if (!empreinte) {
-    const submission = await prisma.submission.create({ data: { ...donnees, contactEmailHash } });
+    const submission = await prisma.submission.create({
+      data: { ...donnees, contactEmailHash: donnees.contactEmailHash },
+    });
     return { submission, reprise: false };
   }
   const prefixe = `contact:${empreinte}:`;
@@ -87,7 +88,9 @@ export async function creerOuRetrouver(
       });
       if (existante) return { submission: existante, reprise: true };
       creationTentee = true;
-      const submission = await tx.submission.create({ data: { ...data, contactEmailHash } });
+      const submission = await tx.submission.create({
+        data: { ...data, contactEmailHash: donnees.contactEmailHash },
+      });
       return { submission, reprise: false };
     });
   } catch (err) {
@@ -97,7 +100,9 @@ export async function creerOuRetrouver(
     console.warn(
       `[unified-contact] anti-doublon indisponible (${typeof code === "string" ? code.slice(0, 16) : "sans-code"}) : demande créée sans lui`,
     );
-    const submission = await prisma.submission.create({ data: { ...data, contactEmailHash } });
+    const submission = await prisma.submission.create({
+      data: { ...data, contactEmailHash: donnees.contactEmailHash },
+    });
     return { submission, reprise: false };
   }
 }
