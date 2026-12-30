@@ -340,7 +340,8 @@ describe("🔴 chaque template signable CONSOMME la preuve qu'on lui passe", () 
       expect(avec).not.toStrictEqual(sans);
       expect(avec).toContain("Signé le 30/07/2026 14:32");
       // L'empreinte EN ENTIER : une empreinte tronquée ne se vérifie pas.
-      expect(avec).toContain(`Empreinte : ${EMPREINTE}`);
+      // Sur un devis, l'empreinte passe sur deux lignes dans son cadre : blancs ignorés.
+      expect(String(avec).replace(/\s+/g, "")).toContain(`Empreinte:${EMPREINTE}`);
       expect(sans).not.toContain("Empreinte :");
     });
   }
