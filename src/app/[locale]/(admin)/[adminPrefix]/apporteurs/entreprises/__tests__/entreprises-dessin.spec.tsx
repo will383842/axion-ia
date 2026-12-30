@@ -5,7 +5,18 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-const h = vi.hoisted(() => ({ aTraiter: true, ecrit: true }));
+const h = vi.hoisted(() => ({
+  aTraiter: true,
+  ecrit: true,
+  etat: "active" as string | null,
+  lectures: [] as string[][],
+}));
+vi.mock("@/features/apporteurs-reseau/registre-presentation", () => ({
+  lireRegistres: async (ids: string[]) => {
+    h.lectures.push(ids);
+    return new Map(h.etat ? ids.map((id) => [id, { etat: h.etat }]) : []);
+  },
+}));
 
 vi.mock("@/features/apporteurs-reseau/completer/actions", () => ({}));
 vi.mock("@/server/auth/garde-page", () => ({
@@ -115,6 +126,8 @@ beforeAll(() => {
 beforeEach(() => {
   h.aTraiter = true;
   h.ecrit = true;
+  h.etat = "active";
+  h.lectures = [];
   vi.stubEnv("APPORTEUR_CONSOLE_V10_ENABLED", "true");
   vi.stubEnv("APPORTEUR_CONSOLE_DESSIN_ENABLED", "true");
 });
@@ -158,5 +171,35 @@ describe("interrupteur du dessin allumé", () => {
     expect(screen.getByTestId("gestes")).toBeTruthy();
     expect(screen.getByText("Toute la fiche")).toBeTruthy();
     expect(screen.queryByRole("button", { name: /Répondre/ })).toBeNull();
+  });
+});
+
+describe.each([
+  ["écran actuel", "false"],
+  ["nouveau dessin", "true"],
+])("constat du registre (%s)", (_nom, dessin) => {
+  const html = async () => {
+    vi.stubEnv("APPORTEUR_CONSOLE_DESSIN_ENABLED", dessin);
+    render(await element());
+    return document.body.textContent ?? "";
+  };
+
+  it.each([
+    ["fermee", "Établissement fermé au registre"],
+    ["introuvable", "Établissement introuvable au registre"],
+    ["indisponible", "Registre pas encore vérifié"],
+    [null, "Registre pas encore vérifié"],
+  ])("constat %s : la carte le dit, jamais « rien de connu »", async (etat, attendu) => {
+    h.etat = etat;
+    const texte = await html();
+    expect(texte).toContain(attendu);
+    expect(texte).not.toContain("Rien de connu");
+    expect(h.lectures).toEqual([["p1"]]);
+  });
+
+  it("établissement actif et sans signalement : « rien de connu » reste", async () => {
+    const texte = await html();
+    expect(texte).toContain("Rien de connu sur cet établissement");
+    expect(texte).not.toContain("au registre");
   });
 });
