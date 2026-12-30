@@ -1,3 +1,5 @@
+// @vitest-environment node
+// Rendu PDF réel : sous jsdom, react-pdf prend sa version navigateur, qui ne lit pas le logo.
 /**
  * Tests CONTENU + RENDU — devis (CRM).
  *
@@ -13,6 +15,8 @@ import type { DevisData } from "./devis";
 import { renderPdfToBuffer } from "@/server/qualiopi/documents/render";
 import { registerPdfTestFontsFallback } from "@/server/qualiopi/documents/register-pdf-test-fonts";
 import { collectPdfTextNormalized } from "../collect-pdf-text";
+import { formatEurosFromCents } from "../base-layout";
+import { htLigneCents } from "@/server/qualiopi/legal/tva";
 import { LEGAL_MENTIONS } from "@/server/qualiopi/legal/legal-mentions";
 import type { OrganismeIdentite } from "../organisme";
 
@@ -144,7 +148,7 @@ describe("DevisPdf — mentions obligatoires", () => {
     // Les deux parties du circuit (SSOT `parties-requises.ts`), l'organisme
     // concluant en dernier.
     expect(text).toContain("Pour le client");
-    expect(text).toContain("Pour l'organisme");
+    expect(text).toContain("Pour Axion-IA SAS");
     // De quoi dater et signer à la main.
     expect(text).toContain("Fait à");
     expect(text).toMatch(/Nom, qualité, signature/);
@@ -286,7 +290,8 @@ describe("🔴 DevisPdf — le devis SIGNÉ porte la preuve, sous les totaux", (
   });
 
   it("🔴 affiche l'empreinte EN ENTIER — une empreinte tronquée ne se vérifie pas", () => {
-    expect(text).toContain(`Empreinte : ${"f".repeat(64)}`);
+    // L'empreinte passe sur deux lignes dans son cadre (aucun tiret ajouté) : blancs ignorés.
+    expect(text.replace(/\s+/g, "")).toContain(`Empreinte:${"f".repeat(64)}`);
   });
 
   it("retire l'invitation à signer de la partie qui a signé", () => {
@@ -299,7 +304,7 @@ describe("🔴 DevisPdf — le devis SIGNÉ porte la preuve, sous les totaux", (
   it("⚠️ laisse le cadre de l'organisme OUVERT tant qu'il n'a pas contresigné", () => {
     // Le devis n'est pas conclu par la seule signature du client : le SSOT
     // déclare deux parties, et le PDF ne doit pas laisser croire l'inverse.
-    expect(text).toContain("Pour l'organisme");
+    expect(text).toContain("Pour Axion-IA SAS");
     expect(text).toContain("Lu et approuvé");
   });
 });
@@ -376,8 +381,8 @@ describe("DevisPdf — choix scellé du client (exemplaire signé d'un devis à 
     expect(t).toContain("1 000,00");
     expect(t).toContain("1 200,00");
     expect(t).toContain("Abonnement : 90,00");
-    expect(t).toContain(
-      `Choix scellé avec la signature du client - empreinte ${CHOIX.empreinteChoix}`,
+    expect(t.replace(/\s+/g, "")).toContain(
+      `Choixscelléaveclasignatureduclient-empreinte${CHOIX.empreinteChoix}`,
     );
   });
 
@@ -419,5 +424,20 @@ describe("🔴 DevisPdf — « Signé le » (M1)", () => {
       }),
     );
     expect(text).toContain("Signé le 30/07/2026 à 14:32 (heure de Paris)");
+  });
+});
+
+describe("DevisPdf — total de ligne : le même arrondi que les totaux (REFONTE-467)", () => {
+  // 0,7 × -0,85 € : le produit flottant (-59,4999…) s'arrondit à -59 centimes dans les totaux.
+  // Une seconde ligne évite que le total HT fasse passer l'essai à la place de la ligne.
+  const LIGNE = { designation: "Ajustement", quantite: 0.7, prixUnitaireHtCents: -85 };
+  const lignes = [LIGNE, { designation: "Autre", quantite: 1, prixUnitaireHtCents: -1000 }];
+  const montant = (cents: number) => formatEurosFromCents(cents).replace(/\s+/g, " ");
+
+  it("la ligne imprime le montant de htLigneCents", () => {
+    const text = devisText(makeDevis({ lignes }));
+    expect(htLigneCents(LIGNE)).toBe(-59);
+    expect(text).toContain(montant(htLigneCents(LIGNE)));
+    expect(text).not.toContain(montant(-60));
   });
 });

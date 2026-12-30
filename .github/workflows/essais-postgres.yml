@@ -59,6 +59,8 @@ jobs:
       DIRECT_URL: postgresql://axion_ia_ci:ci_password_dummy@localhost:5432/axion_ia_ci?schema=public
       PGPASSWORD: ci_password_dummy
       REDIS_URL: redis://stub.invalid:6379
+      # Valeur FACTICE, exigée par la recette de signature (codes à usage unique).
+      AUTH_SECRET: ci-dummy-auth-secret-essais-de-nuit-32chars-min
     steps:
       - uses: actions/checkout@v6
       - uses: pnpm/action-setup@v5
