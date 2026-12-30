@@ -288,3 +288,13 @@ Ces points ne peuvent pas être tenus par un module pur. Chacun conditionne le l
 - Rien ne change en production avec L0 et L1.
 - Une donnée incomplète (inscription inter sans employeur, facture de coaching sans client) est invisible, jamais montrée par défaut. Un rapport en console la signalera (L5).
 - L'ouverture reste suspendue à la relecture juridique, à l'information des stagiaires et au pilote.
+
+## Règles d'affichage resserrées (REFONTE-462, 30/12/2026)
+
+Cette section précise les précédentes. Aucune migration.
+
+1. **Pièce de convocation.** Une convocation ou un livret « texte v2 » produit sans la phrase sur l'espace client (avant le 29/12, minuit à Paris) et jamais parti est rectifié avant l'envoi. Une pièce déjà partie n'est ni refaite ni annulée.
+2. **Chaque inscrit informé.** Un certificat ne s'affiche que si ce stagiaire a reçu sa convocation de la session, produite avec la phrase et jointe à un e-mail (`envoye_at`). Une convention ou une facture de session, seulement si TOUS les inscrits l'ont reçue, quel que soit leur statut. Une facture de place, si son stagiaire l'a reçue. Conséquence : sans la convocation v2 allumée, aucune de ces pièces ne s'affiche.
+3. **Personnes non nommées.** Une convention ou une facture de session ne s'affiche pas si un inscrit est effacé, financé par son CPF (inscription, puis session) ou facturé à lui-même. Une facture de place ne s'affiche pas si son stagiaire est effacé. La pièce reste au dossier.
+4. **Rôle Lecteur.** Il ne voit plus les documents de projet. Déclarer un compte rendu « envoyé au client » demande de cocher « Aucun salarié n'est nommé ni jugé dans ce document ».
+5. **Invitation par un Responsable.** Une adresse qui ne finit pas comme celles de la fiche est signalée après l'envoi, sans refus.
