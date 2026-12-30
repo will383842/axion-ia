@@ -30,8 +30,8 @@ export const SAINT_PRIEST_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "À Saint-Priest, l'audit IA cartographie les flux d'un sous-traitant industriel, d'une PME tech du Parc Technologique ou d'un logisticien, repère les ressaisies chronophages, observe comment les services s'enchaînent, puis lance la liste par les automatisations à fort ROI au plus gros enjeu.",
-      en: "À Saint-Priest, l'audit IA cartographie les flux d'un sous-traitant industriel, d'une PME tech du Parc Technologique ou d'un logisticien, repère les ressaisies chronophages, observe comment les services s'enchaînent, puis lance la liste par les automatisations à fort ROI au plus gros enjeu.",
+      fr: "À Saint-Priest, l'audit IA cartographie les flux d'un sous-traitant industriel, d'une PME tech du Parc Technologique ou d'un logisticien, repère les ressaisies chronophages, observe comment les services s'enchaînent, puis place en tête de liste les automatisations à fort ROI au plus gros enjeu.",
+      en: "À Saint-Priest, l'audit IA cartographie les flux d'un sous-traitant industriel, d'une PME tech du Parc Technologique ou d'un logisticien, repère les ressaisies chronophages, observe comment les services s'enchaînent, puis place en tête de liste les automatisations à fort ROI au plus gros enjeu.",
     },
     interventions: {
       fr: "Nos interventions à Saint-Priest automatisent devis, ordres de service, plannings et relances chez les sous-traitants industriels, PME tech et logisticiens, directement sur leurs outils déjà en place.",

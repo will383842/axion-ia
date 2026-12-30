@@ -32,8 +32,8 @@ export const SAINTES_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Saintes pour TPE/PME tertiaires, commerces, structures coopératives et acteurs touristiques. Williams intervient sur site pour saisir le fonctionnement global de votre structure saintaise et prioriser, sur les gains les plus importants à viser, des usages IA réalistes à 90 jours.",
-      en: "Audit IA à Saintes pour TPE/PME tertiaires, commerces, structures coopératives et acteurs touristiques. Williams intervient sur site pour saisir le fonctionnement global de votre structure saintaise et prioriser, sur les gains les plus importants à viser, des usages IA réalistes à 90 jours.",
+      fr: "Audit IA à Saintes pour TPE/PME tertiaires, commerces, structures coopératives et acteurs touristiques. Williams intervient sur site pour saisir le fonctionnement global de votre structure saintaise et prioriser, selon les gains les plus importants à viser, des usages IA réalistes à 90 jours.",
+      en: "Audit IA à Saintes pour TPE/PME tertiaires, commerces, structures coopératives et acteurs touristiques. Williams intervient sur site pour saisir le fonctionnement global de votre structure saintaise et prioriser, selon les gains les plus importants à viser, des usages IA réalistes à 90 jours.",
     },
     interventions: {
       fr: "Interventions ponctuelles à Saintes pour PME tertiaires, agences bancaires régionales, acteurs du tourisme patrimonial. Refonte prompts, intégration LLM via APIs, debug de pipelines IA existants.",

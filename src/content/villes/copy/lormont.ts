@@ -33,8 +33,8 @@ export const LORMONT_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "À Lormont, nos audits IA ciblent les TPE/PME des centres commerciaux des 4 Pavillons et de Génicart, ainsi que les artisans et logisticiens de la rive droite, pour prioriser 2 à 3 cas d'usage rentables.",
-      en: "À Lormont, nos audits IA ciblent les TPE/PME des centres commerciaux des 4 Pavillons et de Génicart, ainsi que les artisans et logisticiens de la rive droite, pour prioriser 2 à 3 cas d'usage rentables.",
+      fr: "À Lormont, nos audits IA ciblent les TPE/PME des centres commerciaux des 4 Pavillons et de Génicart, ainsi que les artisans et logisticiens de la rive droite, pour examiner leur activité de bout en bout, puis donner la priorité aux cas d'usage les plus rentables.",
+      en: "À Lormont, nos audits IA ciblent les TPE/PME des centres commerciaux des 4 Pavillons et de Génicart, ainsi que les artisans et logisticiens de la rive droite, pour examiner leur activité de bout en bout, puis donner la priorité aux cas d'usage les plus rentables.",
     },
     interventions: {
       fr: "Nos interventions à Lormont automatisent typiquement des tâches répétitives de PME locales : devis BTP, suivi commercial centres 4 Pavillons et Génicart, ou réponses clients commerce et restauration.",

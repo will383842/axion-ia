@@ -30,8 +30,8 @@ export const PONTAULT_COMBAULT_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "À Pontault-Combault, l'audit IA cartographie les flux d'un négoce, d'un prestataire logistique ou d'un artisan, repère les saisies et plannings chronophages sans perdre de vue le reste de la maison, puis engage les automatisations à fort ROI du côté où le gain peut être le plus net.",
-      en: "À Pontault-Combault, l'audit IA cartographie les flux d'un négoce, d'un prestataire logistique ou d'un artisan, repère les saisies et plannings chronophages sans perdre de vue le reste de la maison, puis engage les automatisations à fort ROI du côté où le gain peut être le plus net.",
+      fr: "À Pontault-Combault, l'audit IA cartographie les flux d'un négoce, d'un prestataire logistique ou d'un artisan, repère les saisies et plannings chronophages sans perdre de vue le reste de la maison, puis désigne les automatisations à fort ROI à engager là où le gain peut être le plus net.",
+      en: "À Pontault-Combault, l'audit IA cartographie les flux d'un négoce, d'un prestataire logistique ou d'un artisan, repère les saisies et plannings chronophages sans perdre de vue le reste de la maison, puis désigne les automatisations à fort ROI à engager là où le gain peut être le plus net.",
     },
     interventions: {
       fr: "Nos interventions à Pontault-Combault automatisent devis, relances, planning de tournées et facturation chez les commerces, logisticiens et artisans, directement sur les outils déjà utilisés.",

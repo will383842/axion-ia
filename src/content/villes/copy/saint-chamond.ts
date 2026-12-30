@@ -44,8 +44,8 @@ export const SAINT_CHAMOND_COPY: VilleCopy = {
       en: "Implémentation à Saint-Chamond de briques IA durables : connecteurs entre vos outils (ERP, GMAO, compta), agents internes pour la qualification et le support, pipelines de reporting hebdomadaire. Architecture pensée pour rester maintenable par votre équipe ou un prestataire local.",
     },
     unAUn: {
-      fr: "Sessions un-à-un à Saint-Chamond pour dirigeants de PME industrielles, responsables d'ateliers et chefs d'entreprise du commerce : de l'atelier à la caisse, vos process réels sont passés en revue avant de retenir les usages IA au meilleur potentiel, avec quick wins et pièges no-code identifiés.",
-      en: "Sessions un-à-un à Saint-Chamond pour dirigeants de PME industrielles, responsables d'ateliers et chefs d'entreprise du commerce : de l'atelier à la caisse, vos process réels sont passés en revue avant de retenir les usages IA au meilleur potentiel, avec quick wins et pièges no-code identifiés.",
+      fr: "Sessions un-à-un à Saint-Chamond pour dirigeants de PME industrielles, responsables d'ateliers et chefs d'entreprise du commerce : nous passons en revue vos process réels, de l'atelier à la caisse, avant de retenir les usages IA au meilleur potentiel, avec quick wins et pièges no-code identifiés.",
+      en: "Sessions un-à-un à Saint-Chamond pour dirigeants de PME industrielles, responsables d'ateliers et chefs d'entreprise du commerce : nous passons en revue vos process réels, de l'atelier à la caisse, avant de retenir les usages IA au meilleur potentiel, avec quick wins et pièges no-code identifiés.",
     },
   },
   services: {

@@ -65,7 +65,7 @@ export const SAUTRON_COPY: VilleCopy = {
     },
     {
       q: "L'audit sur place {{price:audit-flash|flat}} est-il adapté aux indépendants ?",
-      a: "Oui, l'audit sur place {{price:audit-flash|flat}} est conçu pour les TPE, indépendants et professions libérales. En 4 heures, nous prenons toute votre activité sautronnaise en compte, puis détaillons les cas IA concrets au plus fort potentiel, avec ROI chiffré et plan d'action priorisé.",
+      a: "Oui, l'audit sur place {{price:audit-flash|flat}} est conçu pour les TPE, indépendants et professions libérales. En 4 heures, nous prenons d'abord une vue d'ensemble de votre activité sautronnaise, puis détaillons les cas IA concrets au plus fort potentiel, avec ROI chiffré et plan d'action priorisé.",
     },
   ],
 };
