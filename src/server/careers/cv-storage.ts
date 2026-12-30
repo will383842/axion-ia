@@ -6,6 +6,7 @@ import { mkdir, writeFile, readFile, unlink } from "node:fs/promises";
 import { join, extname } from "node:path";
 import { randomUUID } from "node:crypto";
 import {
+  analyserFlux,
   analyserOctets,
   type DossierFichier,
   type SourceFichier,
@@ -145,15 +146,40 @@ export async function verifierAuDepot(
   return attendreVerdict(octets, { circuit }, delaiMs);
 }
 
+const DELAI_FLUX_MS = 120_000;
+
+/**
+ * Comme `verifierAuDepot`, pour un fichier déjà posé au stockage et trop gros pour la mémoire :
+ * il est relu en flux. Interrupteur éteint : « ok » sans rien lire.
+ */
+export async function verifierFluxAuDepot(
+  ouvrir: () => Promise<AsyncIterable<Uint8Array>>,
+  circuit: string,
+  delaiMs: number = DELAI_FLUX_MS,
+): Promise<LectureVerifiee["etat"]> {
+  if (!controleOuvertureActif()) return "ok";
+  return borner(
+    ouvrir().then((flux) => analyserFlux(flux, delaiMs, circuit)),
+    delaiMs,
+  );
+}
+
 async function attendreVerdict(
   octets: Buffer,
   source: SourceFichier,
   delaiMs: number,
 ): Promise<LectureVerifiee["etat"]> {
+  return borner(analyserOctets(octets, delaiMs, source), delaiMs);
+}
+
+async function borner(
+  analyse: Promise<VerdictAntivirus>,
+  delaiMs: number,
+): Promise<LectureVerifiee["etat"]> {
   // Le délai du client antivirus est un délai d'INACTIVITÉ ; celui-ci borne l'attente totale.
   let minuteur: NodeJS.Timeout | undefined;
   const verdict = await Promise.race<VerdictAntivirus>([
-    analyserOctets(octets, delaiMs, source),
+    analyse,
     new Promise((resolve) => {
       minuteur = setTimeout(
         () => resolve({ issue: "indisponible", raison: "délai dépassé" }),

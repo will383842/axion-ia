@@ -14,7 +14,15 @@
 
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { getSignedUploadUrlR2, deleteFromR2, isR2Configured } from "@/lib/r2-storage";
+import {
+  getSignedUploadUrlR2,
+  deleteFromR2,
+  isR2Configured,
+  enteteObjetR2,
+  fluxObjetGeneralR2,
+} from "@/lib/r2-storage";
+import { verifierFluxAuDepot } from "@/server/careers/cv-storage";
+import { signalerAccepteSansControle } from "@/server/securite/alertes-fichiers";
 import { logActivity } from "@/server/intervention-documents/activity-log";
 import { buildR2Key } from "@/server/intervention-documents/keys";
 import { notifyNewVersion } from "@/server/intervention-documents/notifications";
@@ -154,10 +162,35 @@ const publishSchema = z.object({
   changeNote: z.string().max(2000).optional(),
 });
 
+const CIRCUIT_ANTIVIRUS = "document d'intervention publié en console";
+
+/** Les fichiers d'un brouillon à l'antivirus (sous interrupteur) ; ne lève jamais. */
+async function controlerFichiers(
+  sourceKey: string | null,
+  pdfKey: string | null,
+): Promise<{ refuses: ("source" | "pdf")[]; muet: boolean }> {
+  const refuses: ("source" | "pdf")[] = [];
+  let muet = false;
+  for (const [kind, key] of [
+    ["source", sourceKey],
+    ["pdf", pdfKey],
+  ] as const) {
+    if (!key) continue;
+    const etat = await verifierFluxAuDepot(async () => {
+      const entete = await enteteObjetR2(key);
+      if (!entete) throw new Error("objet absent");
+      return fluxObjetGeneralR2(key, entete.etag);
+    }, CIRCUIT_ANTIVIRUS);
+    if (etat === "infecte") refuses.push(kind);
+    if (etat === "muet") muet = true;
+  }
+  return { refuses, muet };
+}
+
 /** Étape 5 : publie la version brouillon (devient la version courante). */
 export async function publishVersionAction(
   raw: unknown,
-): Promise<{ ok: boolean; error?: string; version?: number }> {
+): Promise<{ ok: boolean; error?: string; version?: number; avertissement?: string }> {
   const session = await requireAdminPublish();
   const parsed = publishSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, error: "Paramètres invalides." };
@@ -171,6 +204,30 @@ export async function publishVersionAction(
   if (version.statut !== "brouillon") return { ok: false, error: "Version déjà publiée." };
   if (!version.sourceKey && !version.pdfKey) {
     return { ok: false, error: "Aucun fichier déposé sur cette version." };
+  }
+
+  const controle = await controlerFichiers(version.sourceKey, version.pdfKey);
+  if (controle.refuses.length > 0) {
+    // Le fichier refusé est détaché du brouillon, sans être effacé : un nouveau dépôt repart propre.
+    await prisma.interventionDocumentVersion.update({
+      where: { id: versionId },
+      data: {
+        ...(controle.refuses.includes("source") ? { sourceKey: null, sourceFormat: null } : {}),
+        ...(controle.refuses.includes("pdf") ? { pdfKey: null } : {}),
+      },
+    });
+    await logActivity({
+      action: "documents-interventions.version.refus_antivirus",
+      targetType: "InterventionDocumentVersion",
+      targetId: versionId,
+      changes: { documentId: version.documentId, fichiers: controle.refuses },
+      session,
+    });
+    const noms = controle.refuses.map((k) => (k === "pdf" ? "le PDF" : "la source")).join(" et ");
+    return {
+      ok: false,
+      error: `L'antivirus a refusé ${noms} : la version n'est pas publiée. Déposez un autre fichier.`,
+    };
   }
 
   const previousCurrentId = version.document.currentVersionId;
@@ -209,10 +266,27 @@ export async function publishVersionAction(
     session,
   });
 
+  // La marque précède l'e-mail : le fichier part en ayant été signalé comme non contrôlé.
+  if (controle.muet) {
+    await signalerAccepteSansControle(CIRCUIT_ANTIVIRUS, {
+      type: "InterventionDocumentVersion",
+      id: versionId,
+    });
+  }
+
   // Notifie les destinataires e-mail (fail-soft : ne bloque jamais la publication).
   await notifyNewVersion(versionId).catch(() => undefined);
 
-  return { ok: true, version: version.version };
+  return {
+    ok: true,
+    version: version.version,
+    ...(controle.muet
+      ? {
+          avertissement:
+            "Version publiée. Antivirus sans réponse : fichier accepté sans contrôle, c'est signalé à l'équipe.",
+        }
+      : {}),
+  };
 }
 
 const discardSchema = z.object({ versionId: z.string().uuid() });

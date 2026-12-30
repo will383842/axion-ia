@@ -148,9 +148,38 @@ async function signalerRetour(): Promise<void> {
   await envoyer("Antivirus : rétabli", null, {}, "warn");
 }
 
+/**
+ * Contrôle demandé, antivirus sans réponse, fichier accepté quand même : une ligne de journal par
+ * fichier (la marque, à repasser plus tard) et un message interne par circuit et par jour.
+ */
+export async function signalerAccepteSansControle(
+  circuit: string,
+  cible?: { type: string; id: string },
+): Promise<void> {
+  try {
+    await prisma.activityLog.create({
+      data: {
+        adminUserId: null,
+        action: "securite.fichier.non_controle",
+        ...(cible ? { targetType: cible.type, targetId: cible.id } : {}),
+        changes: { origine: circuit },
+      },
+    });
+  } catch {
+    // Le journal n'empêche pas le message.
+  }
+  try {
+    if (actives()) {
+      await signalerNonControle("accepte", "Antivirus : fichier accepté sans contrôle", circuit);
+    }
+  } catch {
+    // Compteurs en panne : déjà signalés par `rate-limit.ts`.
+  }
+}
+
 /** Fichier resté sans contrôle : un message par jour, par motif et par circuit. */
 async function signalerNonControle(
-  motif: "trop-gros" | "coupe",
+  motif: "trop-gros" | "coupe" | "accepte",
   kind: string,
   circuit: string,
 ): Promise<void> {

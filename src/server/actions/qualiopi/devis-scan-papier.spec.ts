@@ -19,10 +19,14 @@ const h = vi.hoisted(() => ({
   horodater: vi.fn(),
   peut: vi.fn(),
   antivirus: vi.fn(),
+  nonControle: vi.fn(),
 }));
 
 vi.mock("@/server/careers/cv-storage", () => ({ verifierAuDepot: h.antivirus }));
 
+vi.mock("@/server/securite/alertes-fichiers", () => ({
+  signalerAccepteSansControle: h.nonControle,
+}));
 vi.mock("@/lib/prisma", () => ({ prisma: h.prisma }));
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 vi.mock("./_guards", () => ({
@@ -141,6 +145,21 @@ describe("antivirus sur le scan", () => {
     expect(r.ok).toBe(true);
     expect(h.signer).toHaveBeenCalledTimes(1);
     expect(h.antivirus).toHaveBeenCalledWith(OCTETS, "scan de devis signé");
+    expect(h.nonControle).toHaveBeenCalledWith(
+      "scan de devis signé",
+      expect.objectContaining({ type: "DocumentSignature" }),
+    );
+    expect(h.log).toHaveBeenCalledWith(
+      expect.objectContaining({
+        changes: expect.objectContaining({ antivirus: "non_controle" }),
+      }),
+    );
+  });
+
+  it("fichier contrôlé sain : aucune marque", async () => {
+    await verserScanDevisSigneAction(formulaire());
+    expect(h.nonControle).not.toHaveBeenCalled();
+    expect(JSON.stringify(h.log.mock.calls)).not.toContain("non_controle");
   });
 });
 
