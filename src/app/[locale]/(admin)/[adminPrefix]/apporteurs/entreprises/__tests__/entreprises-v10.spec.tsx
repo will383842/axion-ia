@@ -6,6 +6,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({ aTraiter: true, ecrit: true }));
 
+// Établissement actif au registre : la carte « à traiter » reste celle de l'instantané.
+vi.mock("@/features/apporteurs-reseau/registre-presentation", () => ({
+  lireRegistres: async (ids: string[]) => new Map(ids.map((id) => [id, { etat: "active" }])),
+}));
 vi.mock("@/features/apporteurs-reseau/completer/actions", () => ({}));
 vi.mock("@/server/auth/garde-page", () => ({
   gardePage: async () => ({ autorise: true, role: "admin", peutEcrire: h.ecrit }),
