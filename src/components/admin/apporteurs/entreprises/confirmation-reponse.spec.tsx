@@ -141,6 +141,30 @@ describe("confirmation d'une réponse à une entreprise présentée", () => {
     expect((await screen.findByRole("alert")).textContent).toBe("Envoi impossible.");
     expect(screen.getByRole("status").textContent).toBe("");
   });
+
+  it("refusée parce que déjà répondue : la carte part, la page dit pourquoi", async () => {
+    const { FournisseurConfirmation, ZoneConfirmation } = await import("./ConfirmationReponse");
+    h.apercu.mockResolvedValue({
+      etat: "apercu",
+      emails: [{ destinataire: "x@exemple.invalid", sujet: "Sujet", apercu: {} }],
+    });
+    h.repondre.mockResolvedValue({ etat: "erreur", message: "Déjà répondue." });
+    const page = (presente: boolean) => (
+      <FournisseurConfirmation onglet="a-traiter">
+        <ZoneConfirmation />
+        {presente ? (
+          <ReponsePresentation id="p1" nomFamilleSuggere="Dupont" entreprise="ACME (essai)" />
+        ) : null}
+      </FournisseurConfirmation>
+    );
+    const { rerender } = render(page(true));
+    fireEvent.click(screen.getByRole("button", { name: "Bien reçu" }));
+    fireEvent.click(screen.getByRole("button", { name: "Voir les e-mails avant envoi" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Envoyer" }));
+    await screen.findByRole("alert");
+    rerender(page(false));
+    expect(screen.getByRole("status").textContent).toContain("ACME (essai) : Déjà répondue.");
+  });
 });
 
 describe("réponse enregistrée mais e-mail non parti", () => {

@@ -34,6 +34,7 @@ describe("estDemandeClient — table de vérité", () => {
       { type: "contact", details: { unifiedType: "simulateur_roi" } },
       true,
     ],
+    ["« On vous rappelle »", { type: "contact", details: { unifiedType: "rappel" } }, true],
     ["support client", { type: "contact", details: { unifiedType: "support_client" } }, true],
     [
       "en corbeille, même une demande d'audit",

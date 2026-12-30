@@ -89,6 +89,8 @@ export interface CommissionLue {
   readonly litigeDepuis: Date | null;
   /** La suspension vient d'un recompte de prime (aucun litige du client). Le motif n'est pas lu ici. */
   readonly geleeParRecompte?: boolean;
+  /** La suspension vient d'un paiement du client annulé par sa banque : aucun litige. */
+  readonly rejetBancaire?: boolean;
   readonly verseeAt: Date | null;
   readonly creeAt: Date;
   readonly majAt: Date;
@@ -218,7 +220,12 @@ export interface ReportIndicatif {
   lignes: Array<{
     entreprise: string | null;
     prestation: string | null;
-    statut: "a_qualifier" | "en_attente_vigilance" | "litige" | "suspendue_recompte";
+    statut:
+      | "a_qualifier"
+      | "en_attente_vigilance"
+      | "litige"
+      | "suspendue_recompte"
+      | "suspendue_paiement";
     montantHtCents: number | null;
   }>;
 }

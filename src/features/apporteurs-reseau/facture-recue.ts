@@ -85,6 +85,7 @@ export interface PrimeAttendue {
   personne: string;
   statut: string;
   montantCents: number;
+  challengeId: string | null;
   challengeTitre: string;
   /** La ligne paie un niveau atteint APRÈS le premier versement : la différence seule. */
   complement: boolean;
@@ -210,6 +211,7 @@ export async function lirePrimesAttendues(
         statut: l.statut,
         montantCents: l.montantCents ?? 0,
         litigeDepuis: l.litigeDepuis,
+        challengeId: prime?.challengeId ?? null,
         challengeTitre: c?.titre ?? "challenge",
         complement,
         nbJournees: prime?.nbJournees ?? 0,
@@ -488,7 +490,7 @@ export async function refuserFacture(e: {
   motif: string;
   adminId: string;
 }): Promise<ResultatFacture> {
-  if (!(e.motifCode in MOTIFS_REFUS_FACTURE)) return echec("Choisissez un motif.");
+  if (!Object.hasOwn(MOTIFS_REFUS_FACTURE, e.motifCode)) return echec("Choisissez un motif.");
   const r = await prisma.apporteurFactureRecue.updateMany({
     where: { id: e.id, statut: "a_controler" },
     data: {

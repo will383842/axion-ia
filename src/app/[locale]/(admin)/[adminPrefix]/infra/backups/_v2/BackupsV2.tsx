@@ -192,7 +192,7 @@ export function BackupsV2({
                 >
                   {o.arretee && o.lastStatus !== "failed"
                     ? "À l’arrêt"
-                    : STATUS_LABELS_FR[o.lastStatus]}
+                    : STATUS_LABELS_FR[o.enEchec ? "failed" : o.lastStatus]}
                 </span>
               ) : (
                 <span className="admin-status-pill admin-severity-info">Jamais vue</span>
@@ -215,7 +215,7 @@ export function BackupsV2({
                   <span
                     key={t.cadence}
                     className={
-                      t.situation === "arretee"
+                      t.situation === "arretee" || t.situation === "en_echec"
                         ? "block font-semibold text-[color:var(--color-admin-destructive)]"
                         : "block"
                     }

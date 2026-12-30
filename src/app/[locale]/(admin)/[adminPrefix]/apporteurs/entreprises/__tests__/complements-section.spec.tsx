@@ -204,18 +204,10 @@ describe("console : compléments proposés", () => {
   it("la phrase sur l'envoi au CRM ne change qu'avec l'envoi allumé", async () => {
     expect(await rendre()).toContain("n&#x27;envoie encore rien au CRM");
     vi.stubEnv("APPORTEUR_COMPLETER_ENVOI_ENABLED", "true");
-    // Envoi allumé mais synchronisation éteinte : rien ne part, la phrase ne change pas.
-    for (const eteint of ["CRM_SYNC_ENABLED", "CRM_SYNC_RESEAU_ENABLED"]) {
-      vi.stubEnv("CRM_SYNC_ENABLED", "true");
-      vi.stubEnv("CRM_SYNC_RESEAU_ENABLED", "true");
-      vi.stubEnv(eteint, "");
-      expect(await rendre()).toContain("n&#x27;envoie encore rien au CRM");
-    }
-    vi.stubEnv("CRM_SYNC_ENABLED", "true");
-    vi.stubEnv("CRM_SYNC_RESEAU_ENABLED", "true");
+    // La synchronisation se règle sur le worker, que le site ne voit pas : la phrase le dit au conditionnel.
     const html = await rendre();
     expect(html).not.toContain("encore rien au CRM");
-    expect(html).toContain("ensuite envoyé au CRM");
+    expect(html).toContain("part ensuite au CRM, si la synchronisation du réseau est allumée");
   });
 
   it("éteint : rien, aucune lecture", async () => {

@@ -25,6 +25,7 @@ import {
 import { gardePage } from "@/server/auth/garde-page";
 import { peutEngager } from "@/server/auth/habilitations";
 import { Lock, Snowflake } from "lucide-react";
+import { lireFichesDesFactures } from "../commissions/fiches-factures";
 
 export const metadata: Metadata = { title: "Versement du mois | Axion-IA.com Admin" };
 
@@ -88,6 +89,14 @@ export default async function VersementPage({
       : [],
   );
   const seules = enExamen.filter((x) => !affiches.has(x.numero));
+  // Encaissement manquant : le lien vers la facture client, lecture seule.
+  const fichesFactures = await lireFichesDesFactures(
+    lu
+      ? [...lu.personnes.flatMap((p) => p.autres), ...lu.aPart.map((x) => x.piece)].flatMap(
+          (v) => v.facturesNonCouvertes ?? [],
+        )
+      : [],
+  );
   const peutPayer = peutEngager(acces.role, "facturer");
 
   return (
@@ -98,6 +107,7 @@ export default async function VersementPage({
       />
       <VersementDuMoisDessin
         lu={lu}
+        fichesFactures={fichesFactures}
         examens={enExamen.length}
         adminPrefix={adminPrefix}
         peutPayer={peutPayer}

@@ -166,3 +166,10 @@ describe("devis-envoi : clé facultative `salutation`", () => {
     expect(r.html).not.toContain("<b>&");
   });
 });
+
+describe("devis-envoi : pas de surtitre (le titre et le récapitulatif suffisent)", () => {
+  it.each(["fr", "en"] as const)("%s", async (locale) => {
+    const r = await renderEmailTemplate("devis-envoi", locale, BASE);
+    expect(r.html).not.toContain('data-bloc="surtitre"');
+  });
+});

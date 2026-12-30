@@ -15,6 +15,7 @@
  * l'apporteur a signé.
  */
 
+import { departDepuisDossier } from "./depart-six-mois";
 import { libelleStatutApporteur } from "./mots-reseau";
 import { consoleV10Active } from "./design-v10/interrupteur-console-v10";
 import "server-only";
@@ -536,6 +537,7 @@ export async function preparerDecision(
             contactName: d.prenom,
             ...dossierUrlSi(urlDossier(d.id, d.versionLien)),
             ...regleRendezVousSi(d.regleAttribution),
+            departSixMois: departDepuisDossier(d),
             ...(await auDixPourEmail(d.id)),
             // Un seul chemin : plus d'invitation au questionnaire, une phrase vers l'espace (drapeau allumé seulement).
             ...(CLAUSE_PAGE_EQUIPE_EN_VIGUEUR && !(await invitationAutoActive())
@@ -999,6 +1001,7 @@ export async function renvoyerContratSigne(
       contactName: d.prenom,
       ...dossierUrlSi(urlDossier(d.id, d.versionLien)),
       ...regleRendezVousSi(d.regleAttribution),
+      departSixMois: departDepuisDossier(d),
       ...(await auDixPourEmail(d.id, maintenant)),
       ...(CLAUSE_PAGE_EQUIPE_EN_VIGUEUR && !(await invitationAutoActive())
         ? { pageEquipeProposee: true }

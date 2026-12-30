@@ -149,6 +149,16 @@ describe("le détail envoyé à la personne", () => {
       regle,
     });
 
+  it("2.13 : ni « votre contrat ne nous permet pas », ni l'avenant refusé", () => {
+    const t = detail("dix_du_mois_suivant");
+    expect(t).toContain("Cette facture est à établir par vous.");
+    expect(t).not.toContain("ne nous permet pas");
+    expect(t).not.toContain("avenant");
+    expect(detail()).toContain("Votre contrat actuel ne nous permet pas de faire cette facture");
+    expect(detail()).toContain("même si vous n'avez pas accepté l'avenant");
+    expect(detail()).not.toContain("Donnez votre accord");
+  });
+
   it("2.13 : le 10 du mois qui suit, et aucun « 30 jours »", () => {
     for (const texte of [
       detail("dix_du_mois_suivant"),

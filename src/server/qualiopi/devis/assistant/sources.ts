@@ -26,6 +26,7 @@ export const NATURES_GARDEES: ReadonlyArray<string> = [
   "devis",
   "simulateur_roi",
   "contact",
+  "rappel",
   "quote_request",
   "intervention",
   "diagnostic",

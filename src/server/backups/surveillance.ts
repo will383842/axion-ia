@@ -3,7 +3,8 @@
  *
  * Appelée toutes les heures par `content-monitoring-worker`. La mémoire des arrêts déjà signalés est une
  * ligne de `settings` (durable : un redémarrage de Redis ne fait pas répéter le message). Elle n'est écrite
- * qu'APRÈS un envoi réussi : un message non parti est retenté au passage suivant.
+ * qu'APRÈS un envoi réussi : un message non parti est retenté au passage suivant. Si elle ne peut pas
+ * s'écrire, la clé anti-doublon de l'envoi évite de répéter le même message à chaque heure.
  */
 
 import { prisma } from "@/lib/prisma";
@@ -19,6 +20,12 @@ export const CLE_ARRETS_SIGNALES = "sauvegardes.arrets_signales";
 export type ArretsSignales = Record<string, { dernierLe: string; signaleLe: string }>;
 
 const cleDe = (t: EtatTache): string => `${t.component}:${t.cadence}`;
+
+const DOUBLON_TTL_SEC = 24 * 60 * 60;
+
+/** Même liste de tâches, mêmes derniers passages : même message. */
+const cleDoublon = (sens: "arret" | "retour", reperes: readonly string[]): string =>
+  `sauvegardes:${sens}:${[...reperes].sort().join("|")}`;
 
 /** Décision PURE : que dire, et quoi oublier sans rien dire. */
 export function deciderSignalements(
@@ -115,6 +122,11 @@ export async function surveillerSauvegardes(now: Date = new Date()): Promise<voi
           "La tâche ne tourne plus, ou son compte rendu n'arrive plus. Détail dans la console, page Sauvegardes.",
       },
       sync: true,
+      dedupKey: cleDoublon(
+        "arret",
+        arrets.map((t) => `${cleDe(t)}@${t.dernier?.startedAt.toISOString()}`),
+      ),
+      dedupTtlSec: DOUBLON_TTL_SEC,
     });
     if (estParti(r)) {
       for (const t of arrets) {
@@ -133,6 +145,12 @@ export async function surveillerSauvegardes(now: Date = new Date()): Promise<voi
       category: "BACKUP_SUCCESS",
       payload: { type: `De retour : ${retours.map(decrire).join(" ; ")}` },
       sync: true,
+      // Le repère est l'arrêt que l'on referme : il ne change pas tant que la mémoire n'est pas écrite.
+      dedupKey: cleDoublon(
+        "retour",
+        retours.map((t) => `${cleDe(t)}@${signales[cleDe(t)]!.dernierLe}`),
+      ),
+      dedupTtlSec: DOUBLON_TTL_SEC,
     });
     if (estParti(r)) {
       for (const t of retours) delete signales[cleDe(t)];

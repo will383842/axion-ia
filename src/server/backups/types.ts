@@ -178,6 +178,8 @@ export interface BackupOverviewRow {
   taches: EtatTache[];
   /** Au moins une tâche planifiée ne tourne plus. */
   arretee: boolean;
+  /** Au moins une tâche planifiée a échoué à son dernier passage. */
+  enEchec: boolean;
   /** ✅ à jour · ⚠️ avertissement · 🔴 échec ou à l'arrêt · ➖ non suivi (assumé) ou jamais vu. */
   tone: "success" | "warning" | "destructive" | "neutral";
   lastDrillAt: Date | null;
