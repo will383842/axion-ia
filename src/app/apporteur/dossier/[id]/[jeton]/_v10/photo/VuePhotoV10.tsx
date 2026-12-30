@@ -35,9 +35,14 @@ export function VuePhotoV10({
       jeton={jeton}
       prenom={dossier.prenom}
       titre={T.titre}
+      titreDansLaVue
     >
-      <div className="mt-5 grid max-w-[640px] gap-4">
-        <Bloc fond="encre" className="items-center text-center">
+      <div className="mt-4 grid max-w-[640px] gap-4">
+        <Bloc fond="encre" className="sb-tete items-center text-center">
+          <h1 className="sb-titre-page font-extrabold">
+            {T.titre.slice(0, T.titre.lastIndexOf(" ") + 1)}
+            <em data-accent="">{T.titre.slice(T.titre.lastIndexOf(" ") + 1)}</em>
+          </h1>
           <PhotoCadre
             nom={dossier.prenom}
             dossier={{ id: dossier.id, jeton }}

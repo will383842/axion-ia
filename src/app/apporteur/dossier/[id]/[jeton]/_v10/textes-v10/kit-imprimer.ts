@@ -12,7 +12,7 @@ interface Moment {
 }
 
 export const TEXTES_KIT = {
-  onglet: "Mon kit",
+  onglet: "Kit à imprimer",
   titre: { debut: "Mon kit", accent: "à imprimer" },
   tete: {
     titre: "Cinq documents, à votre nom",

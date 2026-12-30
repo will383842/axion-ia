@@ -460,7 +460,7 @@ export async function VueAccueilV10({
       {...(contexte.mode === "apporteur" ? { jeton: contexte.jeton } : { contexte })}
       prenom={dossier.prenom}
       titre={premierJour ? T.bienvenue(dossier.prenom) : TEXTES_ESPACE.bonjour(dossier.prenom)}
-      titreDansLaVue={!premierJour}
+      titreDansLaVue
     >
       <div data-accueil-v10="">
         <EncartAvenantAppel etat={encartAvenantAppel} base={base} corps18 />
@@ -478,7 +478,7 @@ export async function VueAccueilV10({
         {/* La tête d'abord (l'argent, puis « Déclarer ») : « Pour démarrer » reste affiché longtemps, il vient après. */}
         {premierJour ? (
           <>
-            <TetePremierJour contexte={contexte} />
+            <TetePremierJour contexte={contexte} titre={T.bienvenue(dossier.prenom)} />
             {/* Sans entreprise, l'argent (parrainage, prime) se montre quand même. */}
             {activiteMontree ? (
               <div className="mt-3.5">
@@ -644,7 +644,7 @@ export async function VueAccueilV10({
                       ? null
                       : stats.verseCentsPeriode === 0 && !stats.reprisesCentsPeriode
                         ? "—"
-                        : montantSigne(stats.verseCentsPeriode, euros)
+                        : `${montantSigne(stats.verseCentsPeriode, euros)} HT`
                   }
                   detail={
                     stats && stats.reprisesCentsPeriode > 0

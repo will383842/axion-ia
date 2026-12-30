@@ -615,7 +615,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
           <TeteBandeau titre={titre} sousTitre={sousTitre} {...p.bandeau} />
         ) : (
           <>
-            <h1 className="text-[min(clamp(2.25rem,1.6rem+2vw,3.5rem),13.5vw)] leading-tight font-extrabold">
+            <h1 className="sb-titre-page font-extrabold">
               <TitreAccentue titre={titre} />
             </h1>
             {sousTitre ? <p className="mt-1 text-[1.125rem] opacity-80">{sousTitre}</p> : null}
