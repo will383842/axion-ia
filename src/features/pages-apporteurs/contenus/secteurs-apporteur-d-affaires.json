@@ -1,13 +1,14 @@
 {
   "slug": "secteurs-apporteur-d-affaires",
   "titre": "Apporteur d'affaires : dans quel secteur démarrer ?",
-  "description": "Industrie, transport, vigne, cabinets : partez du milieu que vous connaissez pour choisir les questions à poser à un dirigeant.",
-  "h1": "Dans quel secteur connaissez-vous des dirigeants ?",
+  "description": "Industrie, transport, hôtellerie, cabinets, associations : partez du milieu que vous connaissez. Une page par métier et une première question à poser.",
+  "h1": "Apporteur d'affaires : dans quel secteur connaissez-vous des dirigeants ?",
   "h1Accent": "secteur",
   "accroche": "Du marché à l'usine, chaque métier a sa bonne rencontre.",
-  "reponse": "Choisissez le milieu où vous avez travaillé, acheté ou rendu service. Chaque page de métier propose des questions à poser et des exemples types à montrer.",
+  "reponse": "Un apporteur d'affaires commence par le milieu où il a travaillé, acheté ou rendu service : on l'y connaît déjà. Axion-IA.com propose une page par métier, avec des questions à poser et des exemples types.",
+  "chapo": "Aucun secteur n'est réservé ni imposé. Repérez le vôtre dans la liste, puis partez d'une question simple.",
   "fil": "Par secteur d'activité",
-  "misAJour": "2026-12-29",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "mosaique",
     "mots": ["Produire", "Transporter", "Rendre service", "Accueillir", "Administrer"],
@@ -120,9 +121,44 @@
       }
     },
     {
+      "id": "premiere-question",
+      "intertitre": "Quelle première question poser, selon le milieu ?",
+      "accent": "première question",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "tableau",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "entetes": ["Milieu", "Une question pour ouvrir", "Qui la connaît bien"],
+        "lignes": [
+          [
+            "Industrie",
+            "Quelles fiches l'atelier remplit-il deux fois ?",
+            "Le responsable de production"
+          ],
+          ["Transport", "Qui reprend les tournées quand un conducteur manque ?", "L'exploitation"],
+          [
+            "Services aux entreprises",
+            "Que coûte en soirées une réponse à un appel d'offres ?",
+            "La direction commerciale"
+          ],
+          ["Hôtellerie", "Comment préparez-vous une offre pour un groupe ?", "La réception"],
+          ["Association", "Où se trouve la liste à jour des adhérents ?", "Le secrétariat"]
+        ]
+      }
+    },
+    {
       "id": "signes",
-      "intertitre": "Quels indices montrent que vous connaissez assez ce milieu ?",
-      "accent": "indices",
+      "intertitre": "Comment savoir si vous connaissez assez ce secteur ?",
+      "accent": "assez",
       "fond": "peche",
       "bloc": {
         "type": "coches",
@@ -218,27 +254,15 @@
   "liens": [
     {
       "type": "page",
+      "slug": "a-quelle-entreprise-proposer-la-journee-ia"
+    },
+    {
+      "type": "page",
+      "slug": "trouver-des-entreprises-a-presenter"
+    },
+    {
+      "type": "page",
       "slug": "qui-peut-devenir-apporteur-d-affaires"
-    },
-    {
-      "type": "page",
-      "slug": "recommander-la-journee-ia-industriel"
-    },
-    {
-      "type": "page",
-      "slug": "recommander-la-journee-ia-transporteur"
-    },
-    {
-      "type": "page",
-      "slug": "recommander-la-journee-ia-viticulteur"
-    },
-    {
-      "type": "page",
-      "slug": "recommander-la-journee-ia-cabinet-dentaire"
-    },
-    {
-      "type": "page",
-      "slug": "recommander-la-journee-ia-cabinet-d-avocats"
     },
     {
       "type": "site",
@@ -269,7 +293,7 @@
     "connaissances": "Chez le coiffeur, au marché, à la salle de sport : où croisez-vous des gens du métier ? Laissez un flyer et demandez leur avis.",
     "visites": "Concentrez-vous sur une seule activité pendant quelques semaines. Vos visites se ressemblent, votre discours s'affine, vos flyers tombent juste."
   },
-  "questionsIntertitre": "Comment choisir le secteur à prospecter ?",
+  "questionsIntertitre": "Comment choisir son premier secteur ?",
   "questions": [
     {
       "question": "Dans quel secteur est-il le plus simple de commencer comme apporteur d'affaires ?",
@@ -293,7 +317,7 @@
     },
     {
       "question": "Peut-on recommander une association ou une mairie à Axion-IA.com ?",
-      "reponse": "Oui, si vous avez rencontré ou joint une personne habilitée qui accepte d'être contactée. Vérifiez les règles de votre propre fonction avant.",
+      "reponse": "Oui, si une personne habilitée, rencontrée ou jointe, accepte qu'Axion-IA.com la contacte. Si vous y exercez une fonction, vérifiez d'abord les règles qui s'y appliquent.",
       "sources": [
         {
           "type": "plan12A",

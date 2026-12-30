@@ -5,10 +5,10 @@
   "h1": "Qui peut devenir apporteur d'affaires chez Axion-IA.com ?",
   "h1Accent": "Qui",
   "accroche": "Votre métier compte moins que les gens que vous connaissez.",
-  "reponse": "Commerçant, chef d'entreprise, société en B2B, consultant ou retraité : avec un SIREN actif, présentez les dirigeants qui acceptent d'être contactés. Une fois par an ou 500 fois, le rythme vous appartient.",
+  "reponse": "Commerçant, chef d'entreprise, consultant ou retraité : avec un SIREN actif, vous pouvez devenir apporteur d'affaires chez Axion-IA.com. Vous présentez les dirigeants qui acceptent d'être contactés, une fois par an ou 500 fois.",
   "fil": "Qui peut le devenir",
   "publieLe": "2026-12-27",
-  "misAJour": "2026-12-29",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "carnet",
     "mots": ["Commerçant", "Chef d'entreprise", "Société en B2B", "Consultant", "Retraité"],
@@ -46,8 +46,8 @@
     },
     {
       "id": "trois-profils",
-      "intertitre": "Commerçant, dirigeant ou société B2B ?",
-      "accent": "dirigeant",
+      "intertitre": "Commerçant, dirigeant ou société B2B : que pouvez-vous apporter ?",
+      "accent": "apporter",
       "fond": "peche",
       "bloc": {
         "type": "cartes",
@@ -163,7 +163,12 @@
           },
           {
             "titre": "Vous entretenez un réseau local",
-            "slugs": ["club-d-affaires-apporteur-d-affaires", "artisan-apporteur-d-affaires"]
+            "slugs": [
+              "club-d-affaires-apporteur-d-affaires",
+              "artisan-apporteur-d-affaires",
+              "commercant-apporteur-d-affaires",
+              "chef-d-entreprise-apporteur-d-affaires"
+            ]
           },
           {
             "titre": "Vous vendez déjà à votre compte",
@@ -171,23 +176,26 @@
               "commercial-independant-apporteur-d-affaires",
               "courtier-assurance-apporteur-d-affaires",
               "courtier-energie-telecoms-apporteur-d-affaires",
-              "mandataire-immobilier-apporteur-d-affaires"
+              "mandataire-immobilier-apporteur-d-affaires",
+              "teleprospecteur-apporteur-d-affaires"
             ]
           },
           {
-            "titre": "Vous avez quitté la vie salariée",
+            "titre": "Vous changez de vie professionnelle",
             "slugs": [
               "retraite-apporteur-d-affaires",
               "ancien-banquier-apporteur-d-affaires",
-              "reconversion-apporteur-d-affaires"
+              "reconversion-apporteur-d-affaires",
+              "travailler-sans-patron-apporteur-d-affaires"
             ]
           },
           {
-            "titre": "Vous avez un emploi, ou vous en cherchez un",
+            "titre": "Vous êtes en poste, en études ou en recherche d'emploi",
             "slugs": [
               "salarie-apporteur-d-affaires",
               "fonctionnaire-apporteur-d-affaires",
-              "demandeur-d-emploi-apporteur-d-affaires"
+              "demandeur-d-emploi-apporteur-d-affaires",
+              "etudiant-apporteur-d-affaires"
             ]
           }
         ]
@@ -264,14 +272,6 @@
     {
       "type": "page",
       "slug": "questions-apporteur-d-affaires"
-    },
-    {
-      "type": "page",
-      "slug": "commercant-apporteur-d-affaires"
-    },
-    {
-      "type": "page",
-      "slug": "travailler-sans-patron-apporteur-d-affaires"
     },
     {
       "type": "site",
@@ -358,7 +358,7 @@
     },
     {
       "question": "Faut-il un diplôme ou une expérience commerciale ?",
-      "reponse": "Ni l'un ni l'autre. Votre atout est la confiance des responsables que vous côtoyez ; la partie technique revient à nos équipes.",
+      "reponse": "Aucun des deux pour être apporteur d'affaires. Votre atout est la confiance des dirigeants que vous côtoyez ; la partie technique revient aux équipes d'Axion-IA.com.",
       "sources": [
         {
           "type": "plan12A",
@@ -371,7 +371,7 @@
       ]
     },
     {
-      "question": "Quel document faut-il pour signer quand on débute ?",
+      "question": "Que faut-il pour signer un contrat d'apporteur d'affaires quand on débute ?",
       "reponse": "Un SIREN actif. Une micro-entreprise convient, et la demande se fait en ligne sur le guichet officiel. Déjà VDI ? Déclarez aussi l'apport d'affaires.",
       "sources": [
         {
@@ -381,7 +381,7 @@
       ]
     },
     {
-      "question": "Peut-on participer depuis n'importe quelle région ?",
+      "question": "Peut-on être apporteur d'affaires depuis n'importe quelle région ?",
       "reponse": "Oui, partout en France métropolitaine. Vous présentez les entreprises que vous connaissez, là où elles se trouvent.",
       "sources": [
         {
