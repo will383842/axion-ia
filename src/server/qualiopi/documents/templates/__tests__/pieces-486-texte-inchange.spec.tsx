@@ -198,7 +198,10 @@ describe("REFONTE-486 — mêmes mots qu'avant", () => {
     const avant = mots(p.avant, p.data, p.identite);
     const apres = mots(p.apres, p.data, p.identite);
     it(`${p.nom} : seul le cadre de page change`, () => {
-      expect(ecart(avant, apres)).toEqual({ ...SLOGAN_AJOUTE, ...ANCIEN_BANDEAU });
+      // Fiche 486, point 5 : le titre « Convention de formation professionnelle » perd son dernier
+      // mot (la tripartite ne le portait pas).
+      const titre = p.avant === BIPARTITE.avant ? { professionnelle: -1 } : {};
+      expect(ecart(avant, apres)).toEqual({ ...SLOGAN_AJOUTE, ...ANCIEN_BANDEAU, ...titre });
     });
   }
 });

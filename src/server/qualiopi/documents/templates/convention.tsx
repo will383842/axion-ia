@@ -335,11 +335,11 @@ export function ConventionPdf({
   return (
     <Document>
       <PageContrat
-        titre="Convention de formation"
-        mot="professionnelle"
+        titre="Convention de"
+        mot="formation"
         sousTitres={[`N° ${data.numero}`]}
         hauteur={58}
-        rappel={["Convention de formation professionnelle", `N° ${data.numero}`]}
+        rappel={["Convention de formation", `N° ${data.numero}`]}
         docNumber={data.numero}
         identite={identite}
         {...(data.estCopie ? { estCopie: true as const } : {})}

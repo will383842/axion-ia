@@ -145,7 +145,7 @@ const EMPREINTES: Readonly<
     // passe à la règle des 10 000 € HT par an ; le SOURCE est inchangé (même empreinte), mais le
     // texte RENDU change : incrément, v12 archivée, archives v9 à v12 figées sur l'ancien paragraphe.
     // v14 — 30/12/2026 : dessin accepté (charte v3, REFONTE-486) ; v13 archivée.
-    sha: "cf5183c47320111abfaeb42c2f2f055f7f81cb1155da90a16d160a615f75a536",
+    sha: "64e1db2c30a5acd6279e82ff0d68fb0e2bc71dd0fe954c545553f92840297fcd",
     version: 14,
   },
   convention_tripartite: {

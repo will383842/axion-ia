@@ -46,7 +46,7 @@ const COPY = {
   fr: {
     title: "Votre convention de formation à signer",
     body: (titre: string, client: string) =>
-      `La convention de formation professionnelle relative à « ${titre} »${client ? `, établie avec ${client},` : ""} est prête à être signée.`,
+      `La convention de formation relative à « ${titre} »${client ? `, établie avec ${client},` : ""} est prête à être signée.`,
     lecture:
       "Le lien ci-dessous ouvre la convention : vous pouvez la lire intégralement avant de signer, puis apposer votre signature en ligne.",
     preview:
