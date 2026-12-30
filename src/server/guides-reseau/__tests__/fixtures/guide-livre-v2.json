@@ -1,5 +1,5 @@
 {
-  "sha256Texte": "391ae4578277a428b63155a487240cc45517826b34151b0128b56074fadfc9e1",
+  "sha256Texte": "966bf03c23bf5eca344ce266b3ecb03f44299c0733f4c0d5b7e67625119df368",
   "contenu": {
     "schema": 2,
     "titre": "Automatiser vos devis avec l'IA",
@@ -45,7 +45,7 @@
     "chapitres": [
       {
         "titre": "Voir où part le temps dans un devis",
-        "intro": "Avant d'automatiser quoi que ce soit, regardez comment un devis naît chez vous, du premier message du client jusqu'à l'envoi.",
+        "intro": "Avant d'automatiser quoi que ce soit, regardez comment un devis naît dans votre entreprise, du premier message du client jusqu'à l'envoi.",
         "paragraphes": [
           "Un devis semble simple vu de l'extérieur. Le client décrit son besoin, vous répondez avec un prix et un délai. En pratique, ce petit document traverse plusieurs mains et plusieurs outils. Il y a le message d'origine, souvent flou. Il y a les questions que vous posez pour préciser. Il y a la recherche des tarifs, le calcul, la mise en page, la relecture et l'envoi. Chaque étape prend quelques minutes, et ces minutes s'additionnent plus vite qu'on ne l'imagine.",
           "Pour savoir où agir, il faut d'abord observer. Prenez les trois derniers devis que vous avez envoyés. Pour chacun, notez ce que vous avez fait, dans l'ordre, et à quel moment vous avez ralenti. Vous verrez presque toujours les mêmes ralentissements : chercher une ancienne version, retaper des lignes déjà écrites, reformuler une phrase de politesse, vérifier un total. Ce sont des tâches répétitives, donc de bonnes candidates.",
