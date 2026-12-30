@@ -77,6 +77,7 @@ describe("e-mail « contrat signé » (D5)", () => {
       contactName: "Claire",
       dossierUrl: URL_DOSSIER,
       regleRendezVous: true,
+      departSixMois: "rendez_vous",
     });
     const t = h
       .replace(/<[^>]+>/g, " ")
@@ -86,11 +87,12 @@ describe("e-mail « contrat signé » (D5)", () => {
     expect(t).toContain(
       "Elle vous est attribuée dès son premier rendez-vous avec nous, s'il a été pris pendant ces 60 jours (même s'il a lieu après ; un rendez-vous annulé par Axion-IA.com compte comme tenu), ou dès qu'elle signe une commande pendant ces 60 jours.",
     );
-    expect(t).toContain("à compter de ce rendez-vous ou de cette commande");
+    expect(t).toContain("qui suivent ce rendez-vous ou cette commande");
     expect(h).not.toContain("comment-ca-marche.pdf");
     const d = texteParDefaut("apporteur-contrat-signe", {
       contactName: "Claire",
       regleRendezVous: true,
+      departSixMois: "rendez_vous",
     })!;
     expect(d).toContain("ou dès qu'elle signe une commande pendant ces 60 jours");
     const ancien = texteParDefaut("apporteur-contrat-signe", { contactName: "Claire" })!;

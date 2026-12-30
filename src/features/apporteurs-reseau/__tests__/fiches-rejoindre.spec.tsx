@@ -70,7 +70,7 @@ describe("textes des fiches", () => {
     expect(T).toContain(`réservée ${RESERVATION_PROVISOIRE_JOURS} jours`);
     expect(T).toContain(`pendant ${PROTECTION_MOIS} mois`);
     expect(T).toContain(
-      `${PARRAINAGE_BPS / 100} % de ses commissions des ${PARRAINAGE_MOIS} premiers mois`,
+      `${PARRAINAGE_BPS / 100} % des commissions nées des commandes signées dans les ${PARRAINAGE_MOIS} mois`,
     );
     expect(T).toContain(euros(SEUIL_VIGILANCE_CENTS));
   });

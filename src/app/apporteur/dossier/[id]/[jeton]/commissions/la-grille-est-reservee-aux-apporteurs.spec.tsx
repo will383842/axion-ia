@@ -69,10 +69,10 @@ describe("accès", () => {
 });
 
 describe("contenu, pour un apporteur", () => {
-  it("l'en-tête A1.7 ; les six tableaux, datés ; aucun parrainage ni Qualiopi ; retour à l'espace", async () => {
+  it("l'en-tête des produits nouveaux ; les six tableaux, datés ; aucun parrainage ni Qualiopi ; retour à l'espace", async () => {
     const t = texte(renderToStaticMarkup(await Page(params())));
     expect(t).toContain("Grille de référence des commissions");
-    expect(t).toContain("Produits créés après la signature de votre contrat : annexe 1, A1.7.");
+    expect(t).toContain("Produits créés après la signature de votre contrat : annexe 1.");
     for (const titre of [
       "Formations collectives",
       "Accompagnement individuel et coaching (1-to-1)",
