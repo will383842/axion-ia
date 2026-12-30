@@ -114,6 +114,7 @@ type Options = {
   attemptsStarted?: number;
   timestamp?: number;
   template?: string;
+  entityType?: string;
 };
 const tache = (o: Options = {}) => ({
   id: o.id ?? "job-1",
@@ -123,6 +124,7 @@ const tache = (o: Options = {}) => ({
     to: "jean@domaine-inexistant.fr",
     locale: "fr",
     payload: {},
+    ...(o.entityType ? { entityType: o.entityType } : {}),
   },
   attemptsMade: o.attemptsMade ?? 0,
   attemptsStarted: o.attemptsStarted ?? 1,
@@ -422,8 +424,56 @@ describe("REFONTE-455 : tâche replanifiée après un envoi réussi (clôture Bu
   });
 });
 
+// Une ligne par famille d'émetteurs : réseau, présentations, candidature, rendez-vous, relevé, avis.
+const APPORTEURS: ReadonlyArray<[string, string | undefined]> = [
+  ["apporteur-contrat-signe", "ApporteurReseau"],
+  ["entreprise-prise-de-contact-apporteur", "PresentationEntreprise"],
+  ["lead-apporteur-recu", "Submission"],
+  ["candidature-commercial-recap", "Submission"],
+  ["apporteur-echange-rappel-j1", undefined],
+  ["apporteur-releve-mensuel", "ApporteurReseau"],
+  ["apporteur-demande-avis", undefined],
+];
+
+describe.each(APPORTEURS)("apporteurs : « %s »", (template, entityType) => {
+  const o: Options = { template, ...(entityType ? { entityType } : {}) };
+
+  it("réessai normal après un refus certain : l'e-mail part", async () => {
+    d.sendEmail.mockRejectedValueOnce(Object.assign(new Error("451"), { responseCode: 451 }));
+    await expect(passer(o)).rejects.toThrow("451");
+    await passer({ ...o, attemptsMade: 1, attemptsStarted: 2 });
+    expect(d.sendEmail).toHaveBeenCalledTimes(2);
+  });
+
+  it("« Renvoyer » voulu : nouvelle demande, ou même tâche après un échec certain", async () => {
+    await passer(o);
+    await passer({ ...o, timestamp: 9_000 });
+    expect(d.sendEmail).toHaveBeenCalledTimes(2);
+    d.sendEmail.mockRejectedValueOnce(Object.assign(new Error("550"), { responseCode: 550 }));
+    await expect(passer({ ...o, id: "job-2", attemptsMade: 4 })).rejects.toThrow("550");
+    await passer({ ...o, id: "job-2", attemptsMade: 5, attemptsStarted: 6 });
+    expect(d.sendEmail).toHaveBeenCalledTimes(4);
+  });
+
+  it("reprise après transmission : aucun second envoi", async () => {
+    await arretApresAccord(o);
+    await passer({ ...o, stalledCounter: 1 });
+    expect(d.sendEmail).toHaveBeenCalledTimes(1);
+    expect(d.cloturer).toHaveBeenCalledWith(expect.objectContaining({ status: "sent" }));
+  });
+
+  it("transmission coupée : issue inconnue, aucun second envoi", async () => {
+    await arretPendantTransmission(o);
+    await expect(passer({ ...o, stalledCounter: 1 })).rejects.toMatchObject({
+      name: "UnrecoverableError",
+    });
+    expect(d.sendEmail).toHaveBeenCalledTimes(1);
+    expect(d.inconnue).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("hors périmètre : comportement inchangé", () => {
-  it.each(["apporteur-contrat-signe", "lead-apporteur-recu", "qualiopi-relance-impayee"])(
+  it.each(["lead-apporteur-relance", "garde-collaborateur-rappel", "qualiopi-relance-impayee"])(
     "« %s » ne pose et ne lit aucune trace",
     async (template) => {
       d.panne = "set";
@@ -433,15 +483,12 @@ describe("hors périmètre : comportement inchangé", () => {
     },
   );
 
-  it("règle « appel réel » et dossiers d'apporteur : aucune trace", () => {
-    const job = (template: string, entityType?: string) => ({
-      id: "j",
-      timestamp: 1,
-      data: { template, entityType },
-    });
+  it("l'identifiant de trace suit le gabarit seul", () => {
+    const job = (template: string) => ({ id: "j", timestamp: 1, data: { template } });
+    // Ces deux-là ont leur propre relecture au départ : jugés ici sur l'identifiant seul.
     expect(idTraceEnvoi(job("demande-appel-offre"))).toBeNull();
-    expect(idTraceEnvoi(job("quelconque", "ApporteurReseau"))).toBeNull();
-    expect(idTraceEnvoi(job("quelconque", "PresentationEntreprise"))).toBeNull();
-    expect(idTraceEnvoi(job("qualiopi-convocation", "Session"))).toBe("j:1");
+    expect(idTraceEnvoi(job("apporteur-invitation-relance"))).toBeNull();
+    expect(idTraceEnvoi(job("apporteur-contrat-signe"))).toBe("j:1");
+    expect(idTraceEnvoi(job("qualiopi-convocation"))).toBe("j:1");
   });
 });

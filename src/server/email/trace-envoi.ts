@@ -15,17 +15,16 @@ import { prisma } from "@/lib/prisma";
 import { redis } from "@/lib/redis";
 import { EmailLogStatus } from "../../../prisma/generated/client";
 
-/** E-mails des apporteurs (dont la règle « appel réel ») et relances : comportement inchangé, aucune trace. */
-const HORS_PERIMETRE = /apporteur|candidature-commercial|demande-appel|garde-collaborateur|relance/;
+/** Demandes d'appel (règle « appel réel »), rappels de garde et relances : aucune trace, inchangé. */
+const HORS_PERIMETRE = /demande-appel|garde-collaborateur|relance/;
 
 /** Identifiant de trace d'une tâche, ou `null` si elle n'est pas concernée. */
 export function idTraceEnvoi(job: {
   id?: string | undefined;
   timestamp: number;
-  data: { template: string; entityType?: string | undefined };
+  data: { template: string };
 }): string | null {
   if (!job.id || HORS_PERIMETRE.test(job.data.template)) return null;
-  if (/apporteur|PresentationEntreprise/i.test(job.data.entityType ?? "")) return null;
   return `${job.id}:${job.timestamp}`;
 }
 
