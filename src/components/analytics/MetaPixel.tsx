@@ -38,7 +38,7 @@
 
 import Script from "next/script";
 import { usePathname } from "next/navigation";
-import { urlPorteUnSecret } from "@/lib/analytics/routes-privees";
+import { pageEstConsoleAdmin, urlPorteUnSecret } from "@/lib/analytics/routes-privees";
 import { isRouteTunnelFacebook } from "@/lib/analytics/tunnel-facebook-routes";
 import { useAnalyticsConsent } from "./CookieConsent";
 
@@ -49,7 +49,7 @@ export function MetaPixel() {
   if (!pixelId) return null;
   if (!isRouteTunnelFacebook(pathname)) return null;
   if (consent !== "accepted") return null;
-  if (urlPorteUnSecret(pathname)) return null;
+  if (urlPorteUnSecret(pathname) || pageEstConsoleAdmin(pathname)) return null;
 
   // L'identifiant est numérique côté Meta ; on ne laisse passer que des
   // chiffres pour qu'aucune valeur d'environnement ne puisse écrire du script.

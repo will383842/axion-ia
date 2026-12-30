@@ -45,7 +45,7 @@
 
 import Script from "next/script";
 import { usePathname } from "next/navigation";
-import { urlPorteUnSecret } from "@/lib/analytics/routes-privees";
+import { pageEstConsoleAdmin, urlPorteUnSecret } from "@/lib/analytics/routes-privees";
 import { useAnalyticsConsent } from "./CookieConsent";
 import { isRouteSansScriptsTiers } from "@/lib/analytics/ad-landing-routes";
 
@@ -56,7 +56,7 @@ export function LinkedInInsight() {
   if (!partnerId) return null;
   if (isRouteSansScriptsTiers(pathname)) return null;
   if (consent !== "accepted") return null;
-  if (urlPorteUnSecret(pathname)) return null;
+  if (urlPorteUnSecret(pathname) || pageEstConsoleAdmin(pathname)) return null;
 
   return (
     <Script

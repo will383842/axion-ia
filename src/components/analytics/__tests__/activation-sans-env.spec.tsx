@@ -52,7 +52,7 @@ describe("Plausible", () => {
     const { Plausible } = await import("../Plausible");
     vi.stubEnv("NEXT_PUBLIC_PLAUSIBLE_DOMAIN", "axion-ia.com");
     expect(renderToString(<Plausible />)).toContain(
-      "https://plausible.axion-ia.com/js/script.file-downloads.outbound-links.tagged-events.js",
+      "https://plausible.axion-ia.com/js/script.manual.js",
     );
     vi.stubEnv("NEXT_PUBLIC_PLAUSIBLE_API_URL", "https://stats.example.org");
     expect(renderToString(<Plausible />)).toContain("https://stats.example.org/js/script");

@@ -40,8 +40,11 @@
 // + liens à jeton de l'équipe : `/equipe/questionnaire/<jeton>` et `/equipe/retrait/<jeton>`. Les pages publiques `/equipe/<slug>` restent mesurées.
 // + espace client entreprise (ADR 0086) : `/espace-client/acces/<jeton>`, et tout l'espace comme le portail.
 // + aperçu d'un contenu à relire : `/apercu-contenu/<job>?t=<jeton>`.
+// + mission et connexion formateur, connexion à l'espace ressources, attestation, document,
+//   dossiers apporteur et formateur, questionnaires client. Complétude vérifiée par
+//   `routes-privees-arbre.spec.ts`, qui parcourt `src/app`.
 const ROUTES_A_SECRET =
-  /^\/(?:[a-z]{2}\/)?(?:apercu-contenu(?:\/|$)|portail(?:\/|$)|espace-client(?:\/|$)|avis\/(?:donner|collaborateur)(?:\/|$)|equipe\/(?:questionnaire|retrait)(?:\/|$))/i;
+  /^\/(?:[a-z]{2}\/)?(?:(?:apercu-contenu|portail|espace-client|avis\/(?:donner|collaborateur)|equipe\/(?:questionnaire|retrait)|(?:apporteur|formateur)\/dossier|questionnaire\/(?:rappels|preaudit))(?:\/|$)|(?:espace-formateur\/(?:mission|connexion)|espace-ressources\/connexion|verifier-attestation|document|questionnaire\/[^/]+)\/[^/])/i;
 
 /**
  * Vrai si l'URL de cette page ne doit être transmise à AUCUN tiers.
@@ -103,7 +106,13 @@ export function urlEstConsoleAdmin(pathname: string | null | undefined): boolean
 export function pageEstConsoleAdmin(pathname: string | null | undefined): boolean {
   if (urlEstConsoleAdmin(pathname)) return true;
   if (typeof document === "undefined") return false;
-  return document.querySelector(".admin-layout-v2, .admin-layout") !== null;
+  // `.cc-app` : la console contenus, qui a sa propre coquille.
+  return document.querySelector(".admin-layout-v2, .admin-layout, .cc-app") !== null;
+}
+
+/** Vrai si AUCUNE mesure ne doit partir de la page affichée : jeton dans l'adresse ou console. */
+export function pagePrivee(pathname: string | null | undefined): boolean {
+  return urlPorteUnSecret(pathname) || pageEstConsoleAdmin(pathname);
 }
 
 /**
