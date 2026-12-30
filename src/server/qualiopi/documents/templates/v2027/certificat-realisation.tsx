@@ -90,6 +90,7 @@ export function CertificatRealisationPdf2027({
 
         {/* Identifiants jamais masqués (pièce d'audit) ; NDA et Qualiopi seulement s'ils existent (F29). */}
         <DeuxColonnes
+          si={[data.entreprise.raisonSociale, data.entreprise.adresse, prenomNom]}
           gauche={
             <Carte cadreEntier dense titre="Organisme de formation">
               <LigneChamp dense label="Raison sociale" value={identite.raisonSociale} required />

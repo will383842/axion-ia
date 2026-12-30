@@ -34,6 +34,9 @@ const G = T.graisses;
 /** Longueur, en lettres courantes, d'une adresse qui tient sur une ligne du bloc de vérification. */
 const LARGEUR_ADRESSE = 64;
 
+/** Longueur au-delà de laquelle une valeur ne tient pas proprement dans une demi-largeur. */
+const VALEUR_COURTE = 40;
+
 const s = StyleSheet.create({
   paragraphe: {
     fontSize: T.corps.taille,
@@ -194,12 +197,23 @@ export function DeuxColonnes({
   gauche,
   droite,
   poids = 1,
+  si,
 }: {
   gauche: React.ReactNode;
   droite: React.ReactNode;
   /** Largeur de la colonne de droite, celle de gauche valant 1. */
   poids?: number;
+  /** Valeurs des deux blocs : une seule trop longue et ils restent l'un sous l'autre. */
+  si?: ReadonlyArray<string | undefined>;
 }): React.ReactElement {
+  if (si?.some((v) => (v ?? "").length > VALEUR_COURTE)) {
+    return (
+      <>
+        {gauche}
+        {droite}
+      </>
+    );
+  }
   return (
     <View style={s.rangee}>
       <View style={s.moitie}>{gauche}</View>
@@ -225,6 +239,13 @@ export function LigneResultat({
   );
 }
 
+/** Une adresse trop longue passe à la ligne après son dernier « / » : rien n'est ajouté ni coupé. */
+function adresseSurDeuxLignes(url: string): string {
+  const barre = url.lastIndexOf("/") + 1;
+  if (url.length <= 80 || barre === 0) return url;
+  return `${url.slice(0, barre)}\n${couperSansTiret(url.slice(barre), LARGEUR_ADRESSE)}`;
+}
+
 /** Bloc de vérification d'authenticité : QR (si fourni), jeton, adresse, phrase d'explication. */
 export function BlocVerification({
   qrDataUrl,
@@ -247,7 +268,7 @@ export function BlocVerification({
         <View style={s.qrTexte}>
           {/* Une adresse ou un jeton plus larges que le bloc passent à la ligne, sans tiret ajouté. */}
           <Text style={s.qrToken}>{`Token : ${couperSansTiret(qrToken, LARGEUR_ADRESSE)}`}</Text>
-          <Text style={s.qrUrl}>{couperSansTiret(url, LARGEUR_ADRESSE)}</Text>
+          <Text style={s.qrUrl}>{adresseSurDeuxLignes(url)}</Text>
           <NoteLegale>{explication}</NoteLegale>
         </View>
       </View>

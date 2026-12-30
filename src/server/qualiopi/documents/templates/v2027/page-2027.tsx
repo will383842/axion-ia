@@ -86,7 +86,11 @@ function textesDe(noeud: unknown, sortie: string[] = []): string[] {
   if (typeof noeud === "string") sortie.push(noeud);
   else if (Array.isArray(noeud)) noeud.forEach((n) => textesDe(n, sortie));
   else if (noeud !== null && typeof noeud === "object") {
-    const valeurs = React.isValidElement(noeud) ? [noeud.props] : Object.values(noeud);
+    const objet = (React.isValidElement(noeud) ? noeud.props : noeud) as Record<string, unknown>;
+    // Les valeurs de style ne sont pas du texte imprimé.
+    const valeurs = Object.entries(objet)
+      .filter(([cle]) => cle !== "style")
+      .map(([, v]) => v);
     valeurs.forEach((n) => textesDe(n, sortie));
   }
   return sortie;
@@ -164,8 +168,9 @@ export function PageCharte({
   const essai = props.docNumber.includes(SEGMENT_ESSAI);
   return PageSocle({
     ...props,
-    docTitle: essai ? props.docTitle : rappel,
-    docNumber: essai ? props.docNumber : "",
+    // (pièce d'essai : retour à la ligne avant « N° », que le socle ajoute, pour le garder au numéro)
+    docTitle: essai ? `${props.docTitle}\n` : rappel,
+    docNumber: essai ? props.docNumber.replace(/^N°\s*/, "") : "",
     children: (
       <>
         {titreEnPage ? (

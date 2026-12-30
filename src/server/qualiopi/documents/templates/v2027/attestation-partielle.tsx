@@ -89,6 +89,7 @@ export function AttestationPartiellePdf2027({
         <Carte cadreEntier dense titre="Bénéficiaire">
           <LigneChamp dense label="Nom / Prénom" value={prenomNom} />
           <DeuxColonnes
+            si={[data.beneficiaire.entreprise, data.beneficiaire.fonction]}
             gauche={
               data.beneficiaire.entreprise ? (
                 <LigneChamp dense label="Entreprise" value={data.beneficiaire.entreprise} />
@@ -120,6 +121,7 @@ export function AttestationPartiellePdf2027({
             droite={<LigneChamp dense label="Au" value={data.formation.dateFin} />}
           />
           <DeuxColonnes
+            si={[data.formation.formateur]}
             gauche={
               <LigneChamp dense label="Modalité" value={libelleModalite(data.formation.modalite)} />
             }
