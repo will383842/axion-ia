@@ -29,6 +29,8 @@ import {
   rallongeBudgetUsd,
 } from "../../queue/budget-article";
 import { signalerBudgetArticle } from "../../queue/budget-article-alerte";
+import { coutToutesPasses } from "../../queue/reprise-et-budget";
+import { coutCumuleJobUsd } from "../../providers/blog-claude-ledger";
 import type { CodeRefus } from "../codes-refus";
 import {
   CLE_REGLAGE_CHAINE,
@@ -385,7 +387,11 @@ export async function terminerJobChaine(
     ...(r.issue === "abandonne" ? { code: r.code } : { detail: r.detail }),
   };
   let ecrit: { count: number };
-  const commun = { completedAt: new Date(), durationMs: Date.now() - debutMs, costUsd: r.coutUsd };
+  const commun = {
+    completedAt: new Date(),
+    durationMs: Date.now() - debutMs,
+    costUsd: await coutToutesPasses(jobId, r.coutUsd, coutCumuleJobUsd),
+  };
   if (r.issue === "reporte") {
     // Le job REPASSE `queued` : le worker le reporte au lendemain matin par BullMQ (DelayedError,
     // aucun essai consommé). Aucune issue écrite dans `outputJsonRaw` : la reprise repart des

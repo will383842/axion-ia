@@ -1,13 +1,13 @@
 {
   "slug": "comparer-les-offres-d-apporteur-d-affaires",
-  "titre": "Comparer deux offres d'apporteur d'affaires",
+  "titre": "Comparer les offres d'apporteur d'affaires : 10 questions",
   "description": "Dix questions à poser à chaque société avant de choisir, avec nos réponses écrites : paiement, contrat, frais, exclusivité, réservation et arrêt.",
   "h1": "Comment comparer deux offres d'apporteur d'affaires ?",
   "h1Accent": "comparer",
   "accroche": "Posez toutes vos questions. Une bonne offre aime la lumière.",
-  "reponse": "Posez les mêmes dix questions aux deux sociétés et notez les réponses côte à côte. Voici la liste, avec ce que nous répondons par écrit.",
-  "fil": "Comparer deux offres",
-  "misAJour": "2026-12-29",
+  "reponse": "Posez les mêmes dix questions aux deux sociétés : montant, paiement, frais, exclusivité, réservation du contact, départ. Notez les réponses côte à côte, avec celles qu'Axion-IA.com écrit pour ses apporteurs d'affaires.",
+  "fil": "Comparer les offres d'apporteur d'affaires",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "journee",
     "mots": ["Dix questions", "Nos réponses"],
@@ -281,7 +281,7 @@
   "questionsIntertitre": "Comment garder et utiliser cette liste ?",
   "questions": [
     {
-      "question": "Puis-je imprimer la grille pour un rendez-vous ?",
+      "question": "Peut-on imprimer la grille de comparaison pour un rendez-vous ?",
       "reponse": "Oui, la fonction d'impression du navigateur suffit. Apportez une feuille par société, puis remplissez la dernière colonne pendant chaque échange.",
       "sources": [
         {
@@ -291,7 +291,7 @@
       ]
     },
     {
-      "question": "Que faire quand les deux offres se valent ?",
+      "question": "Que faire quand deux offres d'apporteur d'affaires se valent ?",
       "reponse": "Choisissez celle dont vous comprenez le mieux la prestation. Une offre claire s'explique en une phrase, sans notes.",
       "sources": [
         {
@@ -302,8 +302,8 @@
       ]
     },
     {
-      "question": "Comment reconnaître une offre d'apporteur d'affaires sérieuse ?",
-      "reponse": "Elle vous remet un contrat écrit avant toute signature, dit quel fait rend la commission due et ne demande aucun frais d'entrée.",
+      "question": "Quelles questions poser à une société avant de devenir son apporteur ?",
+      "reponse": "Demandez quel fait rend la commission due, quand elle est payée, ce qu'il faut payer pour entrer, si une exclusivité s'applique et comment partir. Gardez les réponses écrites.",
       "sources": [
         {
           "type": "plan12A",
@@ -375,7 +375,7 @@
     {
       "type": "site",
       "href": "/fr/apporteur-affaires",
-      "libelle": "Le métier d'apporteur d'affaires"
+      "libelle": "Apporteur d'affaires chez Axion-IA.com : le métier"
     }
   ],
   "appel": {

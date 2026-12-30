@@ -1,14 +1,14 @@
 {
   "slug": "creer-une-micro-entreprise-apporteur-d-affaires",
-  "misAJour": "2026-12-29",
-  "titre": "Apporteur d'affaires : créer sa micro-entreprise",
-  "description": "Les étapes pour obtenir un numéro SIREN avant de signer avec Axion-IA.com : guichet public, ce qu'il faut préparer et liens officiels.",
-  "h1": "Créer une micro-entreprise pour l'apport d'affaires ?",
+  "misAJour": "2026-12-30",
+  "titre": "Micro-entreprise d'apporteur d'affaires : les étapes",
+  "description": "Les étapes pour créer sa micro-entreprise d'apporteur d'affaires : guichet public, pièces à préparer, numéro SIREN, compte bancaire et liens officiels.",
+  "h1": "Comment créer sa micro-entreprise d'apporteur d'affaires ?",
   "h1Accent": "micro-entreprise",
   "accroche": "Votre petite entreprise à vous, et une équipe à vos côtés.",
-  "reponse": "La déclaration se fait en ligne, sur le guichet public des formalités des entreprises. Le numéro SIREN arrive ensuite, et c'est lui qui est demandé pour signer chez Axion-IA.com.",
+  "reponse": "Une micro-entreprise d'apporteur d'affaires se déclare en ligne, sur le guichet public des formalités des entreprises. Le numéro SIREN arrive ensuite, et c'est lui qu'Axion-IA.com demande pour signer le contrat.",
   "chapo": "Cette page suit le chemin de la création. Elle ne dit pas quelle forme choisir pour vous.",
-  "fil": "Créer sa micro-entreprise",
+  "fil": "Créer sa micro-entreprise d'apporteur",
   "illustration": {
     "nom": "trajet",
     "mots": ["Préparer", "Déclarer", "Recevoir le numéro"],
@@ -279,12 +279,12 @@
     "intertitre": "Micro-entreprise créée : qui voir en premier ?",
     "accent": "qui voir",
     "connaissances": "Le traiteur qui a préparé votre dernière fête de famille dirige sa petite maison : passez le remercier et laissez un flyer sur le comptoir.",
-    "visites": "Repérez les PME installées autour de chez vous et passez les saluer. Une nouvelle activité locale se présente très bien de vive voix."
+    "visites": "Repérez les entreprises installées près de votre domicile et passez les saluer. Une nouvelle activité locale se présente très bien de vive voix."
   },
   "questionsIntertitre": "Que demande-t-on souvent avant de créer ?",
   "questions": [
     {
-      "question": "Faut-il créer l'activité avant le premier rendez-vous ?",
+      "question": "Faut-il créer sa micro-entreprise avant de rencontrer Axion-IA.com ?",
       "reponse": "Non, pas pour vous informer lors d'un rendez-vous. Le numéro SIREN actif est demandé seulement au moment de signer le contrat d'apporteur.",
       "sources": [
         {
@@ -295,8 +295,8 @@
       ]
     },
     {
-      "question": "Une activité de salarié empêche-t-elle de créer ?",
-      "reponse": "Cela dépend de votre contrat de travail, à relire avant de déposer le dossier de création. Ceci reste une information générale, pas un conseil.",
+      "question": "Un salarié peut-il créer une micro-entreprise pour apporter des affaires ?",
+      "reponse": "Cela dépend de son contrat de travail, à relire avant de déposer le dossier de création. Ceci reste une information générale, pas un conseil.",
       "sources": [
         {
           "type": "site",
@@ -307,7 +307,7 @@
     },
     {
       "question": "Faut-il une micro-entreprise pour devenir apporteur d'affaires ?",
-      "reponse": "Non, une autre forme convient aussi : le contrat demande un SIREN valide et actif et la capacité de facturer, pas un statut précis.",
+      "reponse": "Non, une autre forme convient aussi : Axion-IA.com demande un SIREN valide et actif et la capacité de facturer, pas un statut précis.",
       "sources": [
         {
           "type": "site",
@@ -342,7 +342,7 @@
       ]
     },
     {
-      "question": "Que gagne une micro-entreprise qui présente une PME à Axion-IA.com ?",
+      "question": "Que gagne une micro-entreprise qui présente une entreprise à Axion-IA.com ?",
       "reponse": "À titre indicatif, selon le contrat : {{commission}} HT par Journée IA payée par le client, et {{taux}} des frais de mise en service payés.",
       "sources": [
         {

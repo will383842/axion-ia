@@ -172,10 +172,17 @@ describe("a_nuancer : le doute reste signalé", () => {
     expect((await verifier(ANODINE, { verdict })).corrections).toHaveLength(1);
   });
 
-  it("confirme sans source reconnue : bloquant", async () => {
-    const r = await verifier(ANODINE, { verdict: "confirme" });
+  it("confirme sans source reconnue, phrase sensible : bloquant", async () => {
+    const r = await verifier("Cette méthode est financée par votre OPCO.", { verdict: "confirme" });
     expect(r.corrections).toHaveLength(1);
     expect(r.tableau).toMatchObject([{ motif: "source_non_reconnue" }]);
+  });
+
+  it("confirme sans source reconnue, phrase sans risque : note, jamais retrait", async () => {
+    const r = await verifier(ANODINE, { verdict: "confirme" });
+    expect(r.corrections).toEqual([]);
+    expect(r.tableau).toMatchObject([{ verdict: "a_nuancer", motif: "source_non_reconnue" }]);
+    expect(doutes(r)).toEqual([]);
   });
 
   it("phrase chiffrée non examinée : doute, jamais bloquante", async () => {

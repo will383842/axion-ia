@@ -25,6 +25,7 @@ interface PoliciesConfig {
   newsAutoPublish: boolean;
   publicationSansRelectureAutorisee?: boolean;
   publicationAutoBlog?: boolean;
+  articlesMaxJourSousRelecture?: number;
 }
 
 interface Props {
@@ -80,6 +81,18 @@ export function PoliciesV2({ cfg, volume, adminPrefix }: Props): React.ReactElem
       if (!r.ok) return { ok: false as const, message: r.message };
       valeurs[nom] = r.valeur;
     }
+    // Champ vide = retour au défaut (3) : la clé n'est pas enregistrée.
+    let sousRelecture = cfg.articlesMaxJourSousRelecture;
+    if (formData.has("articlesMaxJourSousRelecture")) {
+      const n = nombreOuNull(formData.get("articlesMaxJourSousRelecture"));
+      if (n !== null && !(Number.isInteger(n) && n >= 1 && n <= 60)) {
+        return {
+          ok: false as const,
+          message: "Articles par jour sous relecture : un nombre entier de 1 à 60, ou vide.",
+        };
+      }
+      sousRelecture = n ?? undefined;
+    }
     return updatePolicies({
       rssAutoPublishMinScore: valeurs.rssAutoPublishMinScore!,
       plagiarismJaccardInternal: valeurs.plagiarismJaccardInternal!,
@@ -93,6 +106,7 @@ export function PoliciesV2({ cfg, volume, adminPrefix }: Props): React.ReactElem
       newsAutoPublish: formData.get("newsAutoPublish") === "on",
       publicationSansRelectureAutorisee: formData.get("publicationSansRelectureAutorisee") === "on",
       publicationAutoBlog: formData.get("publicationAutoBlog") === "on",
+      ...(sousRelecture === undefined ? {} : { articlesMaxJourSousRelecture: sousRelecture }),
     });
   }
 
@@ -215,8 +229,27 @@ export function PoliciesV2({ cfg, volume, adminPrefix }: Props): React.ReactElem
               Autoriser la publication SANS relecture humaine (retour arrière). Décoché (par défaut)
               = tout contenu généré attend sa validation dans /review-queue, les deux cases
               d’auto-publication ci-dessous n’ont alors aucun effet, et la génération est plafonnée
-              à 3 contenus par jour (actualités RSS comprises).
+              au nombre réglé ci-dessous (3 par jour par défaut).
             </label>
+          </div>
+
+          <div className="admin-field">
+            <label htmlFor="articlesMaxJourSousRelecture" className="admin-label">
+              Articles par jour sous relecture (1 à 60, vide = 3). Ne dépasse jamais « Articles
+              générés par jour ». Les actualités gardent leur propre limite. Sans effet quand la
+              publication sans relecture est autorisée.
+            </label>
+            <input
+              id="articlesMaxJourSousRelecture"
+              name="articlesMaxJourSousRelecture"
+              type="number"
+              min="1"
+              max="60"
+              step="1"
+              defaultValue={cfg.articlesMaxJourSousRelecture ?? ""}
+              placeholder="Habituel : 3"
+              className="admin-input"
+            />
           </div>
 
           <div className="admin-field">

@@ -30,8 +30,8 @@ export const ANTIBES_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit sur place IA à Antibes : un expert senior se déplace sur site (Port Vauban, vieille ville, zones Sophia) pour cartographier vos processus TPE/PME et prioriser 3 à 5 cas d'usage IA à fort ROI, sans engagement long.",
-      en: "Audit sur place IA à Antibes : un expert senior se déplace sur site (Port Vauban, vieille ville, zones Sophia) pour cartographier vos processus TPE/PME et prioriser 3 à 5 cas d'usage IA à fort ROI, sans engagement long.",
+      fr: "Audit sur place IA à Antibes : un expert senior se déplace sur site (Port Vauban, vieille ville, zones Sophia) pour voir d'ensemble comment tourne votre TPE ou PME antiboise, puis prioriser les usages IA à fort ROI là où elle a le plus à gagner, sans engagement long.",
+      en: "Audit sur place IA à Antibes : un expert senior se déplace sur site (Port Vauban, vieille ville, zones Sophia) pour voir d'ensemble comment tourne votre TPE ou PME antiboise, puis prioriser les usages IA à fort ROI là où elle a le plus à gagner, sans engagement long.",
     },
     interventions: {
       fr: "Interventions ponctuelles à Antibes pour débloquer un sujet IA précis : automatisation devis chantier BTP, traitement multilingue des demandes clients yachting, optimisation réservations hôtellerie ou tri des emails commerciaux.",

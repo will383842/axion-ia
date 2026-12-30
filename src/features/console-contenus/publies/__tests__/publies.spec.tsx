@@ -8,10 +8,16 @@ const mocks = vi.hoisted(() => ({
   findMany: vi.fn(),
   jobs: vi.fn(),
   campagne: vi.fn(),
+  mesure: vi.fn(),
 }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
-    article: { count: mocks.count, aggregate: mocks.aggregate, findMany: mocks.findMany },
+    article: {
+      count: mocks.count,
+      aggregate: mocks.aggregate,
+      findMany: mocks.findMany,
+      findFirst: mocks.mesure,
+    },
     contentGenJob: { findMany: mocks.jobs },
     coverageCampaign: { findUnique: mocks.campagne },
   },
@@ -37,6 +43,7 @@ const ART = (id: string, extra: object = {}) => ({
 
 function brancher(articles: object[], total = articles.length) {
   mocks.count.mockResolvedValue(total);
+  mocks.mesure.mockResolvedValue({ id: "a1" });
   mocks.aggregate.mockResolvedValue({ _sum: { viewsCount: 1234 } });
   mocks.jobs.mockResolvedValue([]);
   mocks.findMany.mockResolvedValue(articles);
@@ -89,11 +96,20 @@ describe("page Publiés", () => {
   it("visites jamais mesurées : un tiret et la raison, pas un faux zéro", async () => {
     brancher([ART("a1", { viewsCount: 0 })]);
     mocks.aggregate.mockResolvedValue({ _sum: { viewsCount: 0 } });
+    mocks.mesure.mockResolvedValue(null);
     await rendre();
     expect(screen.getByText("pas encore mesurées", { selector: ".cc-encart *" })).toBeTruthy();
     const table = screen.getByRole("table");
     expect(within(table).getByTitle("Visites pas encore mesurées")).toBeTruthy();
     expect(within(table).queryByText("0")).toBeNull();
+  });
+
+  it("visites comptées ailleurs : un article à 0 est un vrai zéro", async () => {
+    brancher([ART("a1", { viewsCount: 0 })]);
+    mocks.aggregate.mockResolvedValue({ _sum: { viewsCount: 0 } });
+    await rendre();
+    expect(within(screen.getByRole("table")).getByText("0")).toBeTruthy();
+    expect(screen.queryByText("pas encore mesurées")).toBeNull();
   });
 
   it("filtre par famille", async () => {

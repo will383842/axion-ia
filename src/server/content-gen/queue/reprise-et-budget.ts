@@ -232,3 +232,13 @@ export async function coutAEnregistrerPourEchec(
     return undefined;
   }
 }
+
+/** Coût à afficher : le registre du job (toutes les passes), jamais moins que la dernière exécution. */
+export async function coutToutesPasses(
+  jobId: string,
+  executionUsd: number,
+  cumul: (jobId: string) => Promise<number>,
+): Promise<number> {
+  const total = await coutAEnregistrerPourEchec(jobId, cumul);
+  return total === undefined ? executionUsd : Math.max(executionUsd, total);
+}

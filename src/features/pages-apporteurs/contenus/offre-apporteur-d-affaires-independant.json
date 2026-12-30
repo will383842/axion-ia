@@ -1,14 +1,14 @@
 {
   "slug": "offre-apporteur-d-affaires-independant",
   "titre": "Offre d'apporteur d'affaires indépendant, à la commission",
-  "description": "Ce qu'Axion-IA.com propose à un indépendant : présenter des structures à La Journée IA, ce qui est demandé, ce qui ne l'est pas.",
+  "description": "L'offre d'Axion-IA.com aux apporteurs d'affaires indépendants : présenter des entreprises partout en France, ce qui est demandé et ce qui ne l'est pas.",
   "h1": "Quelle offre pour un apporteur d'affaires indépendant ?",
   "h1Accent": "offre",
   "accroche": "Libre comme l'air, avec toute une équipe derrière vous.",
-  "reponse": "Axion-IA.com propose à des indépendants de lui présenter des structures qu'ils connaissent, puis les rémunère à la commission sur les ventes réglées. La mission se mène depuis n'importe quelle région de France, sans lien de salariat.",
-  "fil": "L'offre aux indépendants",
+  "reponse": "Axion-IA.com propose à des apporteurs d'affaires indépendants de lui présenter des entreprises qu'ils connaissent, contre une commission sur les ventes réglées. La mission se mène depuis n'importe quelle région de France, sans lien de salariat.",
+  "fil": "L'offre aux apporteurs indépendants",
   "publieLe": "2026-12-27",
-  "misAJour": "2026-12-29",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "trajet",
     "mots": ["Votre carnet", "Votre présentation", "Notre rendez-vous", "Votre commission"],
@@ -326,7 +326,7 @@
     },
     {
       "question": "L'apport d'affaires indépendant proposé par Axion-IA.com est-il un emploi salarié ?",
-      "reponse": "Non, c'est une activité indépendante : vous organisez vos horaires, vous choisissez qui présenter et vous supportez vos propres frais.",
+      "reponse": "Non, c'est une activité indépendante : l'apporteur organise ses horaires, choisit qui présenter et supporte ses propres frais.",
       "sources": [
         {
           "type": "plan12A",
@@ -351,7 +351,7 @@
     },
     {
       "question": "Quels outils reçoit un apporteur d'affaires indépendant pour démarrer ?",
-      "reponse": "Un accès privé sur le web pour inscrire vos contacts et voir vos commissions, avec des supports de présentation à envoyer sans les modifier.",
+      "reponse": "Axion-IA.com lui ouvre un accès privé sur le web pour inscrire ses contacts et voir ses commissions, avec des supports de présentation à envoyer sans les modifier.",
       "sources": [
         {
           "type": "plan12A",
@@ -365,7 +365,7 @@
     },
     {
       "question": "Comment arrêter la mission d'apporteur d'affaires quand on le souhaite ?",
-      "reponse": "Écrivez un courriel : la collaboration prend fin après 30 jours, sans justification à fournir, puisque le contrat n'a pas de date de fin.",
+      "reponse": "Écrivez un courriel à Axion-IA.com : la collaboration prend fin après 30 jours, sans justification à fournir, puisque le contrat n'a pas de date de fin.",
       "sources": [
         {
           "type": "plan12A",
@@ -374,8 +374,8 @@
       ]
     },
     {
-      "question": "Quelles entreprises recherchent des apporteurs d'affaires en France ?",
-      "reponse": "Des sociétés de services, de logiciels ou de formation, entre autres. Axion-IA.com en fait partie et présente son contrat avant toute signature.",
+      "question": "L'offre d'Axion-IA.com convient-elle à un indépendant qui débute ?",
+      "reponse": "Oui, dès que son numéro SIREN est actif et l'apport d'affaires déclaré. Aucun chiffre d'affaires passé n'est demandé : il suffit de connaître un dirigeant qui accepte d'être présenté.",
       "sources": [
         {
           "type": "plan12A",
@@ -406,14 +406,18 @@
       "slug": "qui-peut-devenir-apporteur-d-affaires"
     },
     {
+      "type": "page",
+      "slug": "devenir-apporteur-d-affaires-dans-l-ia"
+    },
+    {
       "type": "site",
       "href": "/fr/devenir-commercial-ia",
-      "libelle": "Devenir apporteur d'affaires"
+      "libelle": "Devenir apporteur d'affaires, la page complète"
     },
     {
       "type": "site",
       "href": "/fr/apporteur-affaires",
-      "libelle": "Le métier d'apporteur d'affaires"
+      "libelle": "Le métier d'apporteur d'affaires au quotidien"
     }
   ],
   "appel": {

@@ -15,7 +15,7 @@ name: Origine Cloudflare (règle du proxy, manuel)
 #
 # Mode d'emploi : docs/runbooks/R42-origine-cloudflare.md. À lancer hors mise en ligne.
 # Secrets : HETZNER_SSH_KEY, HETZNER_HOST, COOLIFY_URL, COOLIFY_API_TOKEN.
-# Variable facultative : EMPREINTE_HOTE_SSH (« SHA256:… »), empreinte attendue de la clé d'hôte.
+# Variable obligatoire : EMPREINTE_HOTE_SSH (« SHA256:… »), empreinte attendue de la clé d'hôte.
 
 on:
   workflow_dispatch:
