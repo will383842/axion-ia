@@ -237,7 +237,9 @@ describe("terminerCollaboration", () => {
       (a) =>
         a.modele === "documentGenere" &&
         a.methode === "findMany" &&
-        (a.args as { where: { type?: unknown } }).where.type === "contrat_sous_traitance",
+        (a.args as { where: { type?: unknown } }).where.type === "contrat_sous_traitance" &&
+        typeof (a.args as { where: { statutSignature?: unknown } }).where.statutSignature ===
+          "object",
     );
     expect(lecture?.args).toMatchObject({
       where: { statutSignature: { in: ["en_attente", "partielle"] } },
