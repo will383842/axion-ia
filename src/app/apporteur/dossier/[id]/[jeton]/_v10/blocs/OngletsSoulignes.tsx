@@ -7,7 +7,7 @@ export type OngletSouligne = { href: string | null; libelle: string; actif?: boo
  */
 const BASE =
   "inline-flex min-h-[48px] items-center rounded-full border px-[16px] text-[18px] font-bold whitespace-nowrap max-[767px]:px-[13px] max-[239px]:py-2 max-[239px]:whitespace-normal";
-const REPOS = "text-fg-soft border-border-strong bg-paper";
+const REPOS = "text-fg bg-sand border-transparent";
 const OUVERT = "border-mocha bg-mocha text-white";
 
 export function OngletsSoulignes({
@@ -29,7 +29,7 @@ export function OngletsSoulignes({
                 href={o.href}
                 aria-current={o.actif ? "page" : undefined}
                 className={`${BASE} focus-visible:outline-terracotta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid ${
-                  o.actif ? OUVERT : `${REPOS} hover:text-fg`
+                  o.actif ? OUVERT : `${REPOS} hover:bg-sand-deep`
                 }`}
               >
                 {o.libelle}

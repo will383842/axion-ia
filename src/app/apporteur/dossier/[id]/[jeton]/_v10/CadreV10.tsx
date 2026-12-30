@@ -22,6 +22,7 @@ import {
 import { LiensLegaux } from "../_communs/LiensLegaux";
 import { BlocTete, type FondTete } from "./blocs/BlocTete";
 import { BoutonPrincipal } from "./blocs/BoutonPrincipal";
+import { Contrat } from "./blocs/dessins";
 import { OngletsSoulignes, type OngletSouligne } from "./blocs/OngletsSoulignes";
 import { PhotoCadre } from "./photo/PhotoCadre";
 import { Icone, type NomIcone } from "./icones";
@@ -612,10 +613,18 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
         className="mx-auto w-full max-w-5xl px-4 pt-6 pb-[calc(8rem+env(safe-area-inset-bottom))] text-[clamp(1.125rem,1.05rem+0.3vw,1.25rem)] max-[239px]:pb-6 min-[900px]:px-10 min-[900px]:pb-12 [&_#email-titre]:font-sans [&_#email-titre]:text-[22px] [&_#email-titre]:leading-tight [&_#email-titre]:font-extrabold"
       >
         {p.sansTitre || p.titreDansLaVue ? null : p.bandeau ? (
-          <TeteBandeau titre={titre} sousTitre={sousTitre} {...p.bandeau} />
+          <TeteBandeau
+            titre={titre}
+            sousTitre={sousTitre}
+            // Les règlements des challenges : leurs pages servent aussi l'espace actuel, le dessin est posé ici.
+            {...(actif === "challenge"
+              ? { decor: <Contrat className="sb-decor sb-decor-bandeau" /> }
+              : {})}
+            {...p.bandeau}
+          />
         ) : (
           <>
-            <h1 className="text-[min(clamp(2.25rem,1.6rem+2vw,3.5rem),13.5vw)] leading-tight font-extrabold">
+            <h1 className="sb-titre-page font-extrabold">
               <TitreAccentue titre={titre} />
             </h1>
             {sousTitre ? <p className="mt-1 text-[1.125rem] opacity-80">{sousTitre}</p> : null}

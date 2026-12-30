@@ -93,6 +93,7 @@ export default async function RetirerMaPage({ params }: PageProps) {
       jeton={jeton}
       prenom={dossier.prenom}
       titre={R.titre}
+      bandeau={{}}
     >
       <p className="mt-5 text-[17px] leading-relaxed">{texte}</p>
       <form action={retirerMaPageAction} className="mt-6">

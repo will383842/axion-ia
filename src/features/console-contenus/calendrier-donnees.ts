@@ -73,6 +73,39 @@ function familleDuSujet(s: SujetPlan365): Famille {
   return s.modele === "actualite" ? "actualite" : "guide";
 }
 
+/**
+ * Les titres de la liste prioritaire (2027) portent tous le même jour cible : ce n'est pas une date
+ * prévue, seulement « dû dès que le rythme part ». Tant que le rythme est éteint, le calendrier les
+ * montre « sans date ». Une date déplacée à la main (`jourOrigine` posé) reste une vraie date.
+ * AFFICHAGE seulement : le worker, lui, lit toujours `jourCible`.
+ */
+export function estSansDate(s: SujetPlan365, rythmeAllume: boolean): boolean {
+  return !rythmeAllume && s.prioritaire === true && s.jourOrigine === undefined;
+}
+
+/** L'élément du calendrier d'un sujet du plan ; `null` : rien à montrer. */
+function elementDuSujet(s: SujetPlan365, job: JobSujetVue | undefined): ElementCalendrier | null {
+  const famille = familleDuSujet(s);
+  if (!job) return { cle: cleFiche("s", s.id), titre: s.question, famille, etat: "prevu" };
+  if (estARelire({ jobStatus: job.status, reviewStatus: job.reviewStatus })) {
+    return { cle: cleFiche("j", job.id), titre: s.question, famille, etat: "a_relire" };
+  }
+  if (STATUTS_EN_COURS.has(job.status)) {
+    return { cle: cleFiche("s", s.id), titre: s.question, famille, etat: "prevu" };
+  }
+  // published : l'article, lui, est déjà compté au jour de sa publication.
+  // failed / cancelled / quarantined_* : rien au calendrier ; ces fiches vivent dans « À relire ».
+  return null;
+}
+
+/** Le groupe « sans date » : mêmes règles d'état que les jours. */
+export function construireSansDate(
+  sujets: ReadonlyArray<SujetPlan365>,
+  jobsParSujet: ReadonlyMap<string, JobSujetVue>,
+): ReadonlyArray<ElementCalendrier> {
+  return sujets.flatMap((s) => elementDuSujet(s, jobsParSujet.get(s.id)) ?? []);
+}
+
 export function construireCalendrier(e: {
   readonly debut: string;
   readonly fin: string;
@@ -98,17 +131,8 @@ export function construireCalendrier(e: {
   for (const s of e.sujets) {
     const liste = parJour.get(s.jourCible);
     if (!liste) continue;
-    const job = e.jobsParSujet.get(s.id);
-    const famille = familleDuSujet(s);
-    if (!job) {
-      liste.push({ cle: cleFiche("s", s.id), titre: s.question, famille, etat: "prevu" });
-    } else if (estARelire({ jobStatus: job.status, reviewStatus: job.reviewStatus })) {
-      liste.push({ cle: cleFiche("j", job.id), titre: s.question, famille, etat: "a_relire" });
-    } else if (STATUTS_EN_COURS.has(job.status)) {
-      liste.push({ cle: cleFiche("s", s.id), titre: s.question, famille, etat: "prevu" });
-    }
-    // published : l'article, lui, est déjà compté ci-dessus.
-    // failed / cancelled / quarantined_* : rien au calendrier ; ces fiches vivent dans « À relire ».
+    const element = elementDuSujet(s, e.jobsParSujet.get(s.id));
+    if (element) liste.push(element);
   }
 
   return [...parJour.entries()].map(([jour, elements]) => ({ jour, elements }));

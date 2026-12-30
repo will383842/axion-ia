@@ -490,6 +490,11 @@ async function redeposerSecours(
  * strictement identique est confondu : deux phrases au même problème restent deux doutes.
  */
 function cleDeRelecture(c: Correction & { readonly phrase?: string | undefined }): string {
+  // Budget : un seul doute par rôle (ou pour le contenu), même si le montant a bougé d'un passage
+  // à l'autre.
+  const budget =
+    c.probleme === "budget_depasse" ? /(rôle \S+|contenu) à /.exec(c.attendu)?.[1] : undefined;
+  if (budget !== undefined) return JSON.stringify([c.probleme, budget]);
   const phrase = c.phrase ?? c.verification?.affirmation;
   const adresse = c.verification?.url ?? (c.probleme.startsWith("lien_") ? c.attendu : "");
   return JSON.stringify([c.section, c.probleme, phrase ?? c.attendu, adresse]);
@@ -1440,7 +1445,13 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       aCorriger = [];
       reecritures = reprise.reecritures;
       // La vérification n'est pas rejouée : les avis mémorisés avec l'article reviennent.
-      avertissements.push(...(reprise.avis ?? []));
+      // Un dépassement déjà signalé depuis le registre n'est pas ajouté une seconde fois.
+      const connus = new Set(avertissements.map(cleDeRelecture));
+      avertissements.push(
+        ...(reprise.avis ?? []).filter(
+          (a) => a.probleme !== "budget_depasse" || !connus.has(cleDeRelecture(a)),
+        ),
+      );
       nuancesDe.set(article, [...(reprise.avis ?? [])]);
       if (reprise.autreMotif) fondNonCorrige = true;
       auPorte = true;

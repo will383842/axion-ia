@@ -1,4 +1,3 @@
-import { CHAMPS, PAGE_FLYER } from "@/features/apporteurs-reseau/supports/flyers-2027/modele";
 import type {
   DonneesFlyers,
   FlyerPourVue,
@@ -23,7 +22,8 @@ function ApercuVerso({
   flyer: FlyerPourVue;
   personne: NonNullable<DonneesFlyers["personne"]>;
 }): React.JSX.Element {
-  const { fondPerdu, largeur, hauteur } = PAGE_FLYER;
+  const { fondPerdu, largeur, hauteur } = flyer.gabarit.page;
+  const champs = flyer.gabarit.champs;
   const ligne = (
     champ: { x: number; base: number; graisse: number; lettrageEm: number },
     corps: number,
@@ -53,13 +53,13 @@ function ApercuVerso({
       className="border-border block h-auto w-full rounded-xl border"
     >
       <image href={flyer.verso} width={largeur} height={hauteur} />
-      {ligne(CHAMPS.nom, personne.corps.nom, personne.nom)}
-      {ligne(CHAMPS.telephone, personne.corps.telephone, personne.telephone)}
+      {ligne(champs.nom, personne.corps.nom, personne.nom)}
+      {ligne(champs.telephone, personne.corps.telephone, personne.telephone)}
       {personne.qr.map((r) => (
         <rect
           key={`${r.x}-${r.y}`}
-          x={CHAMPS.qr.x + r.x}
-          y={CHAMPS.qr.haut + r.y}
+          x={champs.qr.x + r.x}
+          y={champs.qr.haut + r.y}
           width={r.l}
           height={r.h}
           style={{ fill: "var(--color-fg)" }}
