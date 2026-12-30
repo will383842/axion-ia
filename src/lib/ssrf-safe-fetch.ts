@@ -1,31 +1,22 @@
 /**
- * SSRF-safe fetch — Méta-cert 2026-05-15 AGENT 12 P0 OWASP A10.
+ * Requêtes sortantes vers des adresses fournies par des tiers (OWASP A10).
  *
- * Wrap `fetch()` avec garde-fou anti-Server-Side Request Forgery :
- *  1. Protocole forcé `http:` / `https:` (rejette `file:`, `gopher:`, etc.)
- *  2. Résolution DNS du hostname → refuse toute IP privée RFC 1918 / IANA
- *     reserved (127/8, 10/8, 172.16/12, 192.168/16, 169.254/16 AWS metadata,
- *     ::1, fc00::/7, fe80::/10).
- *  3. `redirect: "manual"` → valide chaque redirect avant de le suivre.
- *  4. Cap profondeur redirects (default 5).
+ * Ce que fait `ssrfSafeFetch` :
+ *  1. Protocole `http:` ou `https:` seulement.
+ *  2. Résout le nom et regarde TOUTES ses adresses (IPv4 et IPv6) : refus si une
+ *     seule est privée, locale ou réservée.
+ *  3. Suit les redirections à la main et recontrôle chaque étape (5 par défaut).
+ *  4. Le `signal` de l'appelant couvre aussi la résolution du nom.
  *
- * Couvre les vecteurs SSRF classiques :
- *  - User-supplied URL pointant vers `http://169.254.169.254/` (AWS metadata)
- *  - DNS rebinding (hostname résout en 127.0.0.1 au moment du fetch)
- *  - Redirect chain `https://attacker.com/` → `http://10.0.0.5/admin`
- *  - URLs de type `http://[::ffff:127.0.0.1]/` (IPv4-mapped IPv6)
+ * Limite : la connexion n'est pas forcée sur l'adresse contrôlée. `fetch` résout
+ * le nom une seconde fois ; une réponse DNS qui change entre les deux n'est pas
+ * couverte (il faudrait un `dispatcher` `undici`, absent des dépendances).
  *
- * Stack : Node 24 `dns/promises`, zéro dépendance externe. Compatible
- *         BullMQ workers + Server Actions. Pas Edge runtime (DNS module
- *         requis — refuser explicitement).
- *
- * Callers à utiliser ce helper plutôt que `fetch()` natif :
- *  - `kb-ingest/url-extractor.ts` (article extraction user-submitted URL)
- *  - `queue/workers/content-rss-fetch-worker.ts` (RSS feed fetcher)
- *  - Tout autre futur fetch externe basé sur input non-trusted.
+ * Node seulement (module DNS), pas le runtime Edge.
  */
 
 import { lookup } from "node:dns/promises";
+import { BlockList, isIP } from "node:net";
 
 const DEFAULT_MAX_REDIRECTS = 5;
 
@@ -45,6 +36,10 @@ const PRIVATE_IPV4_RANGES: ReadonlyArray<readonly [bigint, bigint]> = [
   [ipv4ToInt("172.16.0.0"), ipv4ToInt("172.31.255.255")],
   // 192.0.0.0/24 — IETF protocol assignments
   [ipv4ToInt("192.0.0.0"), ipv4ToInt("192.0.0.255")],
+  // 192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24 — documentation
+  [ipv4ToInt("192.0.2.0"), ipv4ToInt("192.0.2.255")],
+  [ipv4ToInt("198.51.100.0"), ipv4ToInt("198.51.100.255")],
+  [ipv4ToInt("203.0.113.0"), ipv4ToInt("203.0.113.255")],
   // 192.168.0.0/16 — RFC 1918 private
   [ipv4ToInt("192.168.0.0"), ipv4ToInt("192.168.255.255")],
   // 198.18.0.0/15 — benchmarking
@@ -65,6 +60,10 @@ function ipv4ToInt(ip: string): bigint {
   );
 }
 
+function intToIpv4(n: bigint): string {
+  return [24n, 16n, 8n, 0n].map((d) => String((n >> d) & 255n)).join(".");
+}
+
 function isPrivateIPv4(ip: string): boolean {
   const n = ipv4ToInt(ip);
   for (const [lo, hi] of PRIVATE_IPV4_RANGES) {
@@ -73,51 +72,68 @@ function isPrivateIPv4(ip: string): boolean {
   return false;
 }
 
-/**
- * IPv6 — refuse :
- *  - ::1 (loopback)
- *  - ::ffff:0:0/96 (IPv4-mapped — recheck IPv4 portion)
- *  - fc00::/7 (ULA private)
- *  - fe80::/10 (link-local)
- *  - 2001:db8::/32 (documentation)
- */
-function isPrivateIPv6(ip: string): boolean {
-  const lower = ip.toLowerCase();
-  if (lower === "::1" || lower === "::") return true;
-  if (lower.startsWith("fc") || lower.startsWith("fd")) return true; // fc00::/7
-  if (
-    lower.startsWith("fe8") ||
-    lower.startsWith("fe9") ||
-    lower.startsWith("fea") ||
-    lower.startsWith("feb")
-  ) {
-    return true; // fe80::/10
-  }
-  if (lower.startsWith("2001:db8")) return true;
-  // IPv4-mapped IPv6 : ::ffff:A.B.C.D
-  const mappedMatch = lower.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
-  if (mappedMatch && mappedMatch[1]) return isPrivateIPv4(mappedMatch[1]);
-  return false;
+function liste(...reseaux: ReadonlyArray<readonly [string, number]>): BlockList {
+  const bloc = new BlockList();
+  for (const [adresse, prefixe] of reseaux) bloc.addSubnet(adresse, prefixe, "ipv6");
+  return bloc;
+}
+
+/** IPv6 : seule la plage globale est admise, moins ses blocs réservés. */
+const IPV6_GLOBAL = liste(["2000::", 3]);
+/** Protocoles IETF (dont Teredo), documentation, 6to4. */
+const IPV6_RESERVE = liste(["2001::", 23], ["2001:db8::", 32], ["2002::", 16], ["3fff::", 20]);
+/** IPv4 écrite en IPv6 (`::ffff:A.B.C.D`) : jugée sur sa partie IPv4. */
+const IPV4_MAPPEE = liste(["::ffff:0:0", 96]);
+const IPV4_PRIVEE = new BlockList();
+for (const [lo, hi] of PRIVATE_IPV4_RANGES) {
+  IPV4_PRIVEE.addRange(intToIpv4(lo), intToIpv4(hi), "ipv4");
+}
+
+/** Adresse non publique. Illisible = refusée. */
+function estNonPublique(adresse: string): boolean {
+  const famille = isIP(adresse);
+  if (famille === 4) return isPrivateIPv4(adresse);
+  if (famille !== 6 || adresse.includes("%")) return true;
+  // `BlockList` compare les règles IPv4 à la partie IPv4 d'une adresse mappée.
+  if (IPV4_MAPPEE.check(adresse, "ipv6")) return IPV4_PRIVEE.check(adresse, "ipv6");
+  return !IPV6_GLOBAL.check(adresse, "ipv6") || IPV6_RESERVE.check(adresse, "ipv6");
 }
 
 async function assertPublicHost(hostname: string): Promise<void> {
-  // Si hostname est déjà une IP littérale, on la teste directement (pas de DNS).
-  // Sinon on résout via DNS lookup. Family 0 = renvoie IPv4 ou IPv6 selon dispo.
-  let address: string;
-  let family: number;
+  // Une IP littérale passe aussi par `lookup`, qui la rend telle quelle.
+  let adresses: ReadonlyArray<string>;
   try {
-    const result = await lookup(hostname, { family: 0 });
-    address = result.address;
-    family = result.family;
+    adresses = (await lookup(hostname, { all: true })).map((a) => a.address);
   } catch {
+    adresses = [];
+  }
+  if (adresses.length === 0) {
     throw new Error(`ssrf-safe-fetch: DNS lookup failed for hostname "${hostname}"`);
   }
-  const isPrivate = family === 6 ? isPrivateIPv6(address) : isPrivateIPv4(address);
-  if (isPrivate) {
+  const refusee = adresses.find(estNonPublique);
+  if (refusee !== undefined) {
     throw new Error(
-      `ssrf-safe-fetch: hostname "${hostname}" resolves to private/reserved IP "${address}" — refused.`,
+      `ssrf-safe-fetch: hostname "${hostname}" resolves to private/reserved IP "${refusee}" — refused.`,
     );
   }
+}
+
+/** Rend la main dès que le `signal` s'arrête, avec sa raison (la même que `fetch`). */
+function sousSignal(travail: Promise<void>, signal: AbortSignal | null | undefined): Promise<void> {
+  if (!signal) return travail;
+  return new Promise((resolve, reject) => {
+    const arreter = () => reject(signal.reason);
+    signal.addEventListener("abort", arreter, { once: true });
+    if (signal.aborted) arreter();
+    travail.then(resolve, reject).finally(() => signal.removeEventListener("abort", arreter));
+  });
+}
+
+/** En-tête reçu octet par octet : relu en UTF-8, comme le fait le `fetch` natif. */
+function lireLocation(location: string): string {
+  return /[^\x00-\x7f]/.test(location)
+    ? Buffer.from(location, "latin1").toString("utf8")
+    : location;
 }
 
 export interface SsrfSafeFetchOptions extends RequestInit {
@@ -130,7 +146,7 @@ export interface SsrfSafeFetchOptions extends RequestInit {
  *
  * Comportement :
  *  - Protocole http/https obligatoire (throw sinon).
- *  - Hostname résolu → throw si IP privée/réservée.
+ *  - Nom résolu → throw si une de ses adresses est privée/réservée.
  *  - Redirects suivis manuellement → chaque target re-validée.
  *  - `Response` rendue identique au comportement `redirect: "follow"` normal.
  *
@@ -157,7 +173,7 @@ export async function ssrfSafeFetch(
     if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
       throw new Error(`ssrf-safe-fetch: protocol "${parsed.protocol}" not allowed`);
     }
-    await assertPublicHost(parsed.hostname);
+    await sousSignal(assertPublicHost(parsed.hostname), fetchOptions.signal);
 
     const response = await fetch(currentUrl, {
       ...fetchOptions,
@@ -168,12 +184,13 @@ export async function ssrfSafeFetch(
     if (response.status >= 300 && response.status < 400) {
       const location = response.headers.get("location");
       if (!location) return response;
+      await response.body?.cancel().catch(() => undefined);
       if (redirects >= maxRedirects) {
         throw new Error(`ssrf-safe-fetch: max redirects (${maxRedirects}) exceeded`);
       }
       redirects += 1;
       // Resolve relative redirects vs current URL (RFC 7231).
-      currentUrl = new URL(location, currentUrl).toString();
+      currentUrl = new URL(lireLocation(location), currentUrl).toString();
       continue;
     }
     return response;

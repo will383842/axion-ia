@@ -32,7 +32,10 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 // Les adresses sont chiffrées en base ; le déchiffrement a ses propres tests.
-vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: string | null) => v }));
+vi.mock("@/lib/pii-crypto", () => ({
+  PII_DECRYPT_PLACEHOLDER: "[encrypted — key missing]",
+  decryptPii: (v: string | null) => v,
+}));
 
 import { listSubmissions, listerPersonnesApporteurs } from "../reads";
 import { listSubmissionsSchema } from "../query";

@@ -5,7 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 
 // La limite de débit refuse : un 429 prouve que le jeton a été accepté, sans rien lire en base.
-vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: async () => ({ allowed: false }) }));
+const limite = vi.hoisted(() => ({ allowed: false }));
+vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: async () => limite }));
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 vi.mock("@/server/rgpd/ecarter-au-lieu-d-effacer", () => ({
   ecarterPourDemandeEffacement: vi.fn(),
@@ -13,6 +14,7 @@ vi.mock("@/server/rgpd/ecarter-au-lieu-d-effacer", () => ({
 
 import { POST as effacer } from "@/app/api/gdpr-erase/route";
 import { POST as exporter } from "@/app/api/gdpr-export/route";
+import { ecarterPourDemandeEffacement } from "@/server/rgpd/ecarter-au-lieu-d-effacer";
 import { FIN_TRANSITION_SANS_USAGE_MS, signGdprToken, verifyGdprToken } from "@/lib/gdpr-token";
 import { signMagicToken } from "@/lib/magic-token";
 
@@ -42,7 +44,11 @@ async function appeler(route: typeof effacer, token: string) {
   return { statut: reponse.status, corps: (await reponse.json()) as { error?: string } };
 }
 
-beforeEach(() => vi.stubEnv("AUTH_SECRET", "secret-de-test-assez-long-pour-hmac"));
+beforeEach(() => {
+  vi.stubEnv("AUTH_SECRET", "secret-de-test-assez-long-pour-hmac");
+  limite.allowed = false;
+  vi.mocked(ecarterPourDemandeEffacement).mockClear();
+});
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.useRealTimers();
@@ -54,10 +60,13 @@ describe.each([
 ])("%s : usage du jeton", (_nom, route) => {
   it.each(["document_signature", "emargement"] as const)("refuse un jeton %s", async (scope) => {
     const token = await signMagicToken({ scope, resourceId: "r1", email: EMAIL });
+    // Limite ouverte : un jeton accepté par erreur irait jusqu'à l'écartement.
+    limite.allowed = true;
     expect(await appeler(route, token)).toEqual({
       statut: 401,
       corps: { ok: false, error: "scope_mismatch" },
     });
+    expect(ecarterPourDemandeEffacement).not.toHaveBeenCalled();
   });
 
   it("accepte un vrai jeton RGPD", async () => {

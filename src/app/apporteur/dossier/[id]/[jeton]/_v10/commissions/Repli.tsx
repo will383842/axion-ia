@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { Chevron } from "../blocs/Chevron";
+
 /** Un bloc replié (`<details>` natif, sans JavaScript) avec son signe d'ouverture. Serveur. */
 export function Repli({
   titre,
@@ -24,15 +26,15 @@ export function Repli({
   );
 }
 
-/** Le « + » qui tourne en « × » quand le repli est ouvert. Décoratif : l'état est porté par `<details>`. */
+/** Le signe d'ouverture, le même que sur les autres écrans. Décoratif : l'état est porté par `<details>`. */
 export function Signe() {
   return (
     <span
       aria-hidden="true"
       data-signe=""
-      className="text-terracotta inline-block shrink-0 text-[28px] leading-none [[open]>summary>&]:rotate-45"
+      className="text-terracotta-deep inline-flex shrink-0 [[open]>summary>&]:rotate-180"
     >
-      +
+      <Chevron />
     </span>
   );
 }

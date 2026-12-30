@@ -17,6 +17,7 @@ import { lienDocument, type ContexteEspace } from "../_vues/contexte";
 import { LienInerte } from "../_vues/LienInerte";
 import { CadreV10 } from "./CadreV10";
 import { Carte } from "./blocs/Carte";
+import { Pieces } from "./blocs/dessins";
 import { Repli } from "./commissions/Repli";
 import { SousOngletsCommissions } from "./commissions/SousOngletsCommissions";
 import { Icone } from "./icones";
@@ -316,6 +317,7 @@ export function VueGrilleV10({
       prenom={dossier.prenom}
       titre={T.titre}
       contexte={contexte}
+      bandeau={{ decor: <Pieces className="sb-decor sb-decor-bandeau" /> }}
       sousOngletsParLaVue
     >
       {contenu}

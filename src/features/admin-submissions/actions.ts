@@ -31,6 +31,7 @@ import {
 import { getClientIp } from "@/lib/client-ip";
 import { adminPath } from "@/lib/admin-path";
 import { decryptPii } from "@/lib/pii-crypto";
+import { lirePii, VALEUR_ILLISIBLE } from "./pii-tolerante";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { csvEscape } from "@/lib/csv";
 import { creerOuDedup } from "@/server/qualiopi/alertes/alertes-service";
@@ -159,10 +160,10 @@ export async function getSubmissionDetailAction(id: string) {
   // Déchiffre le PII stocké chiffré (enc:v1). No-op sur les valeurs en clair.
   return {
     ...submission,
-    contactName: decryptPii(submission.contactName),
-    contactEmail: decryptPii(submission.contactEmail),
-    contactPhone: decryptPii(submission.contactPhone),
-    address: decryptPii(submission.address),
+    contactName: lirePii(submission.contactName, "fiche"),
+    contactEmail: lirePii(submission.contactEmail, "fiche"),
+    contactPhone: lirePii(submission.contactPhone, "fiche"),
+    address: lirePii(submission.address, "fiche"),
   };
 }
 
@@ -754,16 +755,22 @@ export async function exportSubmissionsCsvAction(
     raw: Prisma.SubmissionGetPayload<{ select: typeof selection }>,
   ): {
     csv: string;
-    recherche: { contactEmail: string; contactName: string; companyName: string };
+    illisibles: number;
+    recherche: {
+      contactEmail: string;
+      contactName: string;
+      companyName: string;
+      contactPhone: string;
+    };
   } => {
     const d = raw.details;
     // Déchiffre le PII (enc:v1) pour un export lisible. No-op sur le clair.
     const r: Record<string, unknown> = {
       ...raw,
-      contactName: decryptPii(raw.contactName),
-      contactEmail: decryptPii(raw.contactEmail),
-      contactPhone: decryptPii(raw.contactPhone),
-      address: decryptPii(raw.address),
+      contactName: lirePii(raw.contactName, "export"),
+      contactEmail: lirePii(raw.contactEmail, "export"),
+      contactPhone: lirePii(raw.contactPhone, "export"),
+      address: lirePii(raw.address, "export"),
       // Les noms de clés viennent de `ROI_DETAILS_KEYS`, partagé avec
       // l'écriture : un renommage côté simulateur casse le typecheck au lieu
       // de vider ces colonnes en silence.
@@ -778,10 +785,14 @@ export async function exportSubmissionsCsvAction(
     };
     return {
       csv: headers.map((h) => escape(r[h])).join(";"),
+      illisibles: [r["contactName"], r["contactEmail"], r["contactPhone"], r["address"]].filter(
+        (v) => v === VALEUR_ILLISIBLE,
+      ).length,
       recherche: {
         contactEmail: String(r["contactEmail"] ?? ""),
         contactName: String(r["contactName"] ?? ""),
         companyName: String(r["companyName"] ?? ""),
+        contactPhone: String(r["contactPhone"] ?? ""),
       },
     };
   };
@@ -795,6 +806,8 @@ export async function exportSubmissionsCsvAction(
   const lines: string[] = [];
   let curseur: string | null = null;
   let tronque = false;
+  let illisibles = 0;
+  let ecarteesSansLecture = 0;
   for (;;) {
     const page: Prisma.SubmissionGetPayload<{ select: typeof selection }>[] =
       await prisma.submission.findMany({
@@ -810,8 +823,13 @@ export async function exportSubmissionsCsvAction(
       // La recherche libre porte sur des champs CHIFFRÉS : elle ne peut pas
       // être une clause SQL, elle s'applique après déchiffrement — ligne à
       // ligne, donc sans le plafond de scan de 2 000 lignes du listing.
-      if (searchQ && !matchSubmissionSearch(l.recherche, searchQ)) continue;
+      if (searchQ && !matchSubmissionSearch(l.recherche, searchQ)) {
+        // Coordonnée illisible : la demande est peut-être celle qu'on cherche.
+        if (Object.values(l.recherche).includes(VALEUR_ILLISIBLE)) ecarteesSansLecture += 1;
+        continue;
+      }
       lines.push(l.csv);
+      illisibles += l.illisibles;
       if (lines.length >= PLAFOND_EXPORT) {
         tronque = true;
         break;
@@ -836,6 +854,23 @@ export async function exportSubmissionsCsvAction(
     Sentry.captureMessage(`[submissions:export] ${avertissement}`, "warning");
   }
 
+  // Une coordonnée non déchiffrée non plus : sans cette ligne, l'export passerait pour complet.
+  if (illisibles > 0) {
+    lines.push(
+      escape(
+        `### ${illisibles} coordonnée(s) n'ont pas pu être lues et portent la mention « ${VALEUR_ILLISIBLE} ».`,
+      ),
+    );
+  }
+
+  if (ecarteesSansLecture > 0) {
+    lines.push(
+      escape(
+        `### Recherche INCOMPLÈTE : ${ecarteesSansLecture} demande(s) absente(s) de ce fichier ont une coordonnée illisible et n'ont pas pu être comparées.`,
+      ),
+    );
+  }
+
   // Journal d'audit RGPD — écrit APRÈS la lecture pour pouvoir consigner ce qui
   // a réellement été rendu (nombre de lignes, troncature éventuelle). Il ne
   // portait que trois filtres sur onze : il ne permettait pas de dire de quel
@@ -845,7 +880,13 @@ export async function exportSubmissionsCsvAction(
       adminUserId: session.userId,
       action: "submission.exported",
       targetType: "submission",
-      changes: { ...exportedScope(parsed), lignes: lignesDonnees, tronque },
+      changes: {
+        ...exportedScope(parsed),
+        lignes: lignesDonnees,
+        tronque,
+        ...(illisibles > 0 ? { illisibles } : {}),
+        ...(ecarteesSansLecture > 0 ? { ecarteesSansLecture } : {}),
+      },
       ipAddress: await getClientIp(),
     },
   });
