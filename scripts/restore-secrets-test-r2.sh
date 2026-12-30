@@ -78,6 +78,7 @@ echo "   $(stat -c%s "${WORK}/archive.enc") octets"
 echo "── 3/4 · déchiffrement AES + extraction ────────────────────────────────"
 mkdir -p "${WORK}/out"
 choisir_phrase_sauvegarde "${WORK}/archive.enc"
+signaler_phrase_precedente
 if ! decrypt_aes < "${WORK}/archive.enc" | gunzip | tar -C "${WORK}/out" -xf -; then
   echo "❌ Déchiffrement ou extraction impossible."
   echo "   Cause la plus probable : BACKUP_ENCRYPTION_PASSPHRASE ne correspond pas"

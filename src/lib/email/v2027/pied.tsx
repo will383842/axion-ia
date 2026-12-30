@@ -56,7 +56,10 @@ export function Pied({
     >
       <tbody>
         <tr>
-          <td style={{ padding: "22px 8px 0 8px" }}>
+          <td
+            className="rule"
+            style={{ padding: "18px 0 0 0", borderTop: `1px solid ${COULEURS.trait}` }}
+          >
             <p className="ax-muted" style={{ ...ligne, margin: "0 0 10px 0", fontWeight: 700 }}>
               {t.followBrand}
             </p>

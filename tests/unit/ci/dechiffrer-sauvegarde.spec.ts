@@ -6,7 +6,16 @@
  * (comme la sauvegarde Postgres), puis on lance les vrais scripts. `aws` et `pg_restore` sont remplacés.
  */
 import { execFileSync, spawnSync } from "node:child_process";
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -26,8 +35,17 @@ const FAUX_AWS = `#!/usr/bin/env bash
 case "$1 $2" in
   "s3 ls") ls "$FAUX_R2/\${3#s3://b/}" | sed 's/^/2026-01-01 00:00:00 1 /' ;;
   "s3 cp") if [ "$4" = "-" ]; then cat "$FAUX_R2/\${3#s3://b/}"; else cp "$FAUX_R2/\${3#s3://b/}" "$4"; fi ;;
+  "s3api list-objects-v2")
+    while [ $# -gt 0 ]; do [ "$1" = "--prefix" ] && p="$2"; shift; done
+    (cd "$FAUX_R2" && ls "$p" | sed "s|^|$p|") |
+      jq -R '[., 1, "e", "2020-01-01T00:00:00+00:00"]' | jq -sc . ;;
   *) exit 99 ;;
 esac
+`;
+
+// Note seulement le texte envoyé à Telegram.
+const FAUX_CURL = `#!/usr/bin/env bash
+for a in "$@"; do case "$a" in text=*) printf '%s\\n' "$a" >>"$FAUX_R2/telegram" ;; esac; done
 `;
 
 let bac: string;
@@ -40,6 +58,8 @@ beforeEach(() => {
   for (const [nom, corps] of [
     ["aws", FAUX_AWS],
     ["pg_restore", "#!/usr/bin/env bash\nseq 1 20\n"],
+    ["psql", "#!/usr/bin/env bash\ncat >/dev/null\n"],
+    ["curl", FAUX_CURL],
   ] as const) {
     writeFileSync(path.join(bac, "bin", nom), corps);
     chmodSync(path.join(bac, "bin", nom), 0o755);
@@ -191,6 +211,147 @@ describe("restauration Postgres (vrai script)", { timeout: DELAI }, () => {
     expect(r.tout).toContain("n'est pas une archive postgres/");
   });
 });
+
+const TELEGRAM = { TELEGRAM_BOT_TOKEN: "x", TELEGRAM_CHAT_ID: "1" };
+const ALERTE = "copie récente encore chiffrée avec la phrase précédente";
+const telegram = () => {
+  const f = path.join(bac, "r2/telegram");
+  return existsSync(f) ? readFileSync(f, "utf8") : "";
+};
+
+describe(
+  "alerte : la dernière copie utilise encore la phrase précédente",
+  { timeout: DELAI },
+  () => {
+    const quotidienne = "postgres/daily/axion-ia-pg-daily-20260101-000000-essai.dump.gz.enc";
+    const lancer = (env: Record<string, string>) => {
+      rmSync(path.join(bac, "r2/telegram"), { force: true });
+      return bash(`bash "${script("restore-postgres-test-r2.sh")}"`, { ...TELEGRAM, ...env });
+    };
+
+    it("dernière copie : avertissement et Telegram, sans échec", () => {
+      archive(quotidienne, "defaut");
+      const r = lancer(ROTATION);
+      expect(r.code).toBe(0);
+      expect(r.journal).toContain(`::warning::${ALERTE}`);
+      expect(telegram()).toContain(ALERTE);
+    });
+
+    it("archive choisie à la main, ou phrase courante : aucun avertissement", () => {
+      archive(quotidienne, "defaut");
+      for (const env of [
+        { ...ROTATION, DRILL_ARCHIVE: quotidienne },
+        { ...COURANTE_A, BACKUP_ENCRYPTION_PASSPHRASE_PRECEDENTE: B },
+        COURANTE_A,
+      ]) {
+        const r = lancer(env);
+        expect(r.code).toBe(0);
+        expect(r.tout).not.toContain(ALERTE);
+        expect(telegram()).toContain("BACKUP-TEST-R2");
+        expect(telegram()).not.toContain(ALERTE);
+      }
+    });
+
+    const flux = (cle: string, env: Record<string, string>, suite = '>"$WORK/clair"') =>
+      bash(
+        `source "${script("backup-lib.sh")}"; source "${script("restore-drill-lib.sh")}"
+       WORK="${bac}"; DERNIERE_CLE="${cle}"; lire_copie ${suite} || copie_illisible`,
+        { ...TELEGRAM, DRILL_RESULTAT: path.join(bac, "resultat"), ...env },
+      );
+
+    it("lecture en flux : l'avertissement ne se mêle pas aux données", () => {
+      archive("flux.enc", "lib");
+      const r = flux("flux.enc", ROTATION, "");
+      expect(r.sortie).toBe(CONTENU);
+      expect(r.journal).toContain(`::warning::${ALERTE}`);
+      expect(telegram()).toContain(ALERTE);
+    });
+
+    it.each([
+      ["ratée", "absente.enc"],
+      ["vide", "vide.enc"],
+    ])("début de copie (lecture %s) : « lecture R2 en échec »", (_, cle) => {
+      writeFileSync(path.join(bac, "r2/vide.enc"), "");
+      for (const suite of ['>"$WORK/clair"', "| cat >/dev/null"]) {
+        const r = flux(cle, ROTATION, suite);
+        expect(r.code).toBe(1);
+        expect(r.sortie).toContain("lecture R2 en échec");
+        expect(r.tout).not.toContain("n'ouvrent cette archive");
+        expect(readFileSync(path.join(bac, "resultat"), "utf8")).toMatch(/motif=r2_illisible\n$/);
+      }
+    });
+
+    it("derniere_copie prend l'archive choisie, même ancienne, et la console ne reçoit rien", () => {
+      archive(quotidienne, "lib");
+      archive("postgres/monthly/axion-ia-pg-monthly-20200101-000000-essai.dump.gz.enc", "lib");
+      const choisie = "postgres/monthly/axion-ia-pg-monthly-20200101-000000-essai.dump.gz.enc";
+      const r = bash(
+        `source "${script("backup-lib.sh")}"; source "${script("restore-drill-lib.sh")}"
+       WORK="${bac}"; derniere_copie postgres/daily/ '^rien$'; echo "$DERNIERE_CLE"
+       report_restore_drill passed 1 1 r2 latest-daily`,
+        {
+          ...TELEGRAM,
+          DRILL_ARCHIVE: choisie,
+          BACKUP_REPORT_URL: "https://console.invalid",
+          BACKUP_INGEST_SECRET: "x",
+        },
+      );
+      expect(r.code).toBe(0);
+      expect(r.sortie).toContain(`${choisie}\n`);
+      expect(r.sortie).toContain("Archive choisie à la main : résultat non envoyé à la console");
+    });
+
+    it("compte rendu : le message dit « archive choisie à la main »", () => {
+      const lancerCompteRendu = (env: Record<string, string>) => {
+        rmSync(path.join(bac, "r2/telegram"), { force: true });
+        bash(`bash "${script("ci/drill-compte-rendu.sh")}" essai ESSAI ref 30 true`, {
+          ...TELEGRAM,
+          ...env,
+        });
+        return telegram();
+      };
+      expect(lancerCompteRendu({ DRILL_ARCHIVE: "postgres/x.enc" })).toContain(
+        "archive choisie à la main",
+      );
+      expect(lancerCompteRendu({})).not.toContain("archive choisie");
+    });
+
+    const AVIS = "la phrase précédente ne sera pas essayée";
+
+    it("backup-postgres-r2.sh --restore sans la bibliothèque du repli : le dit", () => {
+      // Le script et sa bibliothèque commune seulement, comme sur le serveur.
+      const seul = path.join(bac, "seul");
+      mkdirSync(seul);
+      for (const f of ["backup-postgres-r2.sh", "backup-lib.sh"]) {
+        copyFileSync(script(f), path.join(seul, f));
+      }
+      archive("copie.enc", "defaut");
+      const lancerSeul = (env: Record<string, string>) =>
+        bash(`bash "${path.join(seul, "backup-postgres-r2.sh")}" --restore copie.enc`, {
+          ...COURANTE_A,
+          DATABASE_URL: "postgresql://x@localhost/x",
+          DIRECT_URL: "",
+          ...env,
+        });
+      expect(lancerSeul({ BACKUP_ENCRYPTION_PASSPHRASE_PRECEDENTE: B }).journal).toContain(AVIS);
+      expect(lancerSeul({}).journal).not.toContain(AVIS);
+    });
+
+    it("backup-postgres.sh : même avertissement (bloc extrait du script)", () => {
+      // `--restore` s'arrête avant ce bloc (« Type inconnu »), défaut traité à part : on joue le bloc seul.
+      const bloc = readFileSync(script("backup-postgres.sh"), "utf8").match(
+        /^ {2}PHRASE_SAUVEGARDE_VAR=BACKUP_ENCRYPTION_PASSPHRASE\n[\s\S]*?^ {2}fi$/m,
+      )?.[0];
+      expect(bloc).toBeDefined();
+      const jouer = (env: Record<string, string>) => {
+        writeFileSync(path.join(bac, "bloc.sh"), `${bloc}\n`);
+        return bash(`bash "${path.join(bac, "bloc.sh")}"`, env);
+      };
+      expect(jouer(ROTATION).journal).toContain(AVIS);
+      expect(jouer(COURANTE_A).journal).toBe("");
+    });
+  },
+);
 
 describe("workflows", () => {
   it.each([
