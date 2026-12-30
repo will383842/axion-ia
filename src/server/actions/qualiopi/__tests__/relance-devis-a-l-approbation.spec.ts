@@ -6,6 +6,7 @@
  * vraie `approuverEmailAction` et le vrai `motifRelanceDevisSansObjet` tournent ; base, file et
  * jetons sont simulés dans un monde en mémoire (verrou consultatif compris).
  */
+import { limiteValiditeDevis } from "@/server/qualiopi/devis/date-validite";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const ID = "11111111-1111-4111-8111-111111111111";
@@ -441,7 +442,7 @@ describe("approbation d'une relance de devis (vrai module à l'envoi)", () => {
   it("le lien est borné à la date de validité du devis", async () => {
     const id = garerRelance();
     await approuverEmailAction({ id });
-    expect(h.bornes).toEqual([devisVivant()["dateValidite"]]);
+    expect(h.bornes).toEqual([limiteValiditeDevis(devisVivant()["dateValidite"] as Date)]);
   });
 
   it.each([
@@ -543,7 +544,7 @@ describe("renvoi (devis-envoi) : validité dépassée", () => {
   it("un renvoi approuvé après l'échéance ne crée aucun lien (plancher de 48 h évité)", async () => {
     const id = garerRelance();
     Object.assign(lignes()[0]!, { template: "devis-envoi" });
-    devisVivant()["dateValidite"] = new Date(Date.now() - 3_600_000);
+    devisVivant()["dateValidite"] = new Date(Date.now() - 2 * 86_400_000);
     const r = await approuverEmailAction({ id });
     expect("error" in r && r.error).toMatch(/validité du devis est dépassée/);
     expect(h.nbJetons.v).toBe(0);
@@ -556,7 +557,7 @@ describe("renvoi (devis-envoi) : validité dépassée", () => {
         `00000000-0000-4000-8000-0000000000b${Number(avecMarqueur)}`,
         avecMarqueur,
       );
-      devisVivant()["dateValidite"] = new Date(Date.now() - 3_600_000);
+      devisVivant()["dateValidite"] = new Date(Date.now() - 2 * 86_400_000);
       const r = await approuverEmailAction({ id });
       expect("error" in r && r.error).toMatch(/prolongez-la, puis préparez un nouvel e-mail/);
       expect("error" in r && r.error).not.toMatch(/refusez/i);

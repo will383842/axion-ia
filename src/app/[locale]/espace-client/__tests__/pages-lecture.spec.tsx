@@ -48,7 +48,9 @@ vi.mock("@/server/espace-client/lecture/compte", () => ({ lireMonCompte: d.compt
 
 vi.mock("@/server/espace-client/lecture/personnes", () => ({ lirePersonnes: d.personnes }));
 
+import { Entrer2027 } from "../_v2027/Ecrans";
 import { plage } from "../_v2027/Espace";
+import ASavoir from "../a-savoir/page";
 import Compte from "../compte/page";
 import Documents from "../documents/page";
 import Accueil from "../page";
@@ -755,4 +757,74 @@ describe("plage de dates, au jour de Paris", () => {
     // 23 h 30 UTC le 17 : déjà le 18 à Paris.
     ["2027-01-17T23:30Z", "2027-01-18T16:00Z", "18 janvier 2027"],
   ])("%s, %s", (a, b, attendu) => expect(plage(new Date(a), new Date(b))).toBe(attendu));
+});
+
+describe("« À savoir »", () => {
+  const page = ASavoir as unknown as Page;
+
+  it.each(["eteint", "illisible"])("%s, sans cookie de session : introuvable", async (etat) => {
+    d.etat.mockResolvedValue(etat);
+    d.cookie = undefined;
+    await expect(page(args())).rejects.toThrow("404");
+    expect(d.session).not.toHaveBeenCalled();
+  });
+
+  it("sans session : la suite « demander un lien », sans le texte", async () => {
+    d.session.mockResolvedValue(null);
+    await expect(page(args())).rejects.toThrow(SORTIE);
+  });
+
+  it.each([
+    ["responsable", "fermez son accès ou demandez-nous de le faire."],
+    ["facturation", "demandez-nous de fermer son accès."],
+    ["formation_rh", "demandez-nous de fermer son accès."],
+    ["lecteur", "demandez-nous de fermer son accès."],
+  ])("%s : les cinq points, et le point 2 dit ce que ce rôle peut faire", async (role, suite) => {
+    d.session.mockResolvedValue(membre(role));
+    const h = await html(page);
+    const t = texte(h);
+    expect(h.match(/<li class="card"/g)).toHaveLength(5);
+    expect(t).toContain(`Si une personne quitte l’entreprise, ${suite}`);
+    expect(t).toContain("On n’y signe rien et on n’y envoie pas de message.");
+    expect(t).toContain("celui que vous avez reçu ou signé fait foi.");
+    expect(t).toContain(
+      "Le rapport de La Journée IA est envoyé par e-mail à votre entreprise. S’il figure ici, c’est une copie.",
+    );
+    expect(t).toContain("restent inchangés.");
+  });
+
+  it("le bas de l'espace mène à la page et aux conditions générales, avec leur précision", async () => {
+    const h = await html(page);
+    expect(h).toContain('href="/fr/espace-client/a-savoir"');
+    expect(h).toContain('href="/fr/conditions-generales"');
+    expect(texte(h)).toContain(
+      "Conditions générales La version de votre commande est celle que vous avez acceptée.",
+    );
+  });
+});
+
+describe("personne dont le nom n'est pas renseigné", () => {
+  beforeEach(() => {
+    mesPrestations([]);
+    mesPieces([]);
+    d.session.mockResolvedValue({ ...membre(), personne: "" });
+  });
+
+  it("accueil : « Bonjour » seul, et le bouton pour quitter reste là", async () => {
+    const h = await html(Accueil as Page);
+    expect(h).toMatch(/<h1>Bonjour<\/h1>/);
+    expect(texte(h)).toContain("Nom non renseigné");
+    expect(h).toContain("Quitter l’espace");
+    expect(texte(h)).not.toContain("Nom à compléter");
+  });
+
+  it("entrée : la phrase se lit sans nom", () => {
+    const t = texte(
+      renderToStaticMarkup(
+        <Entrer2027 personne="" entreprise="Entreprise Exemple" formulaire={(b) => b} />,
+      ),
+    );
+    expect(t).toContain("Vous entrez dans l’espace client de Entreprise Exemple");
+    expect(t).not.toContain("en tant que");
+  });
 });

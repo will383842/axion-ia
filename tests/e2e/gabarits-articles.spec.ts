@@ -14,7 +14,7 @@
  * `gabarits-telephone.spec.ts`.
  */
 import { test, expect, type Page } from "@playwright/test";
-import { GABARITS_ARTICLE } from "../../src/components/article-v2/types";
+import { GABARITS_ARTICLE } from "../../src/server/content-gen/blog/gabarits";
 
 const LARGEURS = [360, 1280] as const;
 const HAUTEUR: Record<(typeof LARGEURS)[number], number> = { 360: 740, 1280: 800 };
@@ -77,7 +77,7 @@ for (const gabarit of GABARITS_ARTICLE) {
         expect((await titre.innerText()).trim().length).toBeGreaterThan(0);
 
         // (b) corps
-        const corps = page.locator("[data-gabarit] .corps-html").first();
+        const corps = page.locator("[data-gabarit] .a-main").first();
         await expect(corps).toBeVisible();
         expect((await corps.innerText()).trim().length).toBeGreaterThan(100);
 

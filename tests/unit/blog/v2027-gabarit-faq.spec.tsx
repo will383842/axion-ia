@@ -62,7 +62,7 @@ describe("gabarit v2027 FAQ", () => {
     expect(s.jsonLdEnPlus).toEqual([]);
   });
 
-  it("encart « Votre question n’est pas là ? » vers /fr/appel ; pointEncart après la 4e réponse", () => {
+  it("encart « Votre question n’est pas là ? » vers /fr/appel ; pointEncart après toutes les réponses", () => {
     const s = preparerFaq2027(entree(faq(6)));
     const h = rendre(s);
     expect(h).toContain("Votre question n’est pas là ?");
@@ -71,18 +71,18 @@ describe("gabarit v2027 FAQ", () => {
     expect(i).toBeGreaterThan(0);
     const avant = rendre({ ...s, blocs: s.blocs.slice(0, i) });
     const apres = rendre({ ...s, blocs: s.blocs.slice(i) });
-    expect(avant).toContain('id="q-4"');
-    expect(avant).not.toContain('id="q-5"');
-    expect(apres).toContain('id="q-5"');
-    expect(apres).not.toContain('id="q-4"');
+    expect(avant).toContain('id="q-6"');
+    expect(avant.indexOf("Votre question")).toBeGreaterThan(avant.indexOf('id="q-6"'));
+    expect(apres).not.toContain('id="q-');
+    expect(apres).toContain("Texte final.");
   });
 
-  it("moins de 5 questions : pointEncart seulement s'il reste un bloc après", () => {
+  it("peu de questions : l'encart vient après l'encadré, avec ou sans suite", () => {
     const s = preparerFaq2027(entree(faq(3)));
     expect(rendre(s).match(/<details/g)).toHaveLength(3);
     expect(s.blocs[s.pointEncart!]).toMatchObject({ type: "html" });
     const fin = preparerFaq2027(entree(faq(3).replace(/<h2>Pour aller plus loin[\s\S]*$/, "")));
-    expect(fin.pointEncart).toBeUndefined();
+    expect(fin.pointEncart).toBe(fin.blocs.length);
   });
 
   it("aucune FAQPage de plus : faqPageUnique reste seule", () => {

@@ -57,7 +57,7 @@ import { codeAssezRecent, validerDeclaration } from "@/server/qualiopi/devis/sig
 import { peutEngager } from "@/server/auth/habilitations";
 import { resoudreAppartenance, type RoleFormateur } from "@/server/formateur/session-membership";
 import { verrouillerJeton, verrouillerPiece } from "./garde-signature-piece";
-import { devisClassiqueDansSaValidite } from "@/server/qualiopi/devis/date-validite";
+import { devisDansSaValidite } from "@/server/qualiopi/devis/date-validite";
 import {
   calculerSelfHashDocument,
   HASH_VERSION_DOCUMENT,
@@ -1168,7 +1168,7 @@ export async function signerDocument(
     partie === "client" &&
     !aOffre &&
     devisLie?.dateValidite != null &&
-    !devisClassiqueDansSaValidite(devisLie.dateValidite, maintenant)
+    !devisDansSaValidite(devisLie.dateValidite, maintenant)
   ) {
     return refus("devis_expire");
   }

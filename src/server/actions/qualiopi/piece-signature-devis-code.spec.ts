@@ -133,7 +133,8 @@ describe("demanderCodeDevisAction", () => {
               numero: "AXI-DEV-2026-004",
               offre: { v: 1 },
               offreSha256: "a".repeat(64),
-              dateValidite: new Date(Date.now() - 1000),
+              // Un devis reste signable jusqu'à la fin de son dernier jour : deux jours, donc.
+              dateValidite: new Date(Date.now() - 48 * 3600 * 1000),
             },
     );
     expect(await demanderCodeDevisAction({ token: "jeton" })).toMatchObject({

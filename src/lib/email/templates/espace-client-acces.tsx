@@ -8,10 +8,11 @@
 //   adresse (une messagerie la rendrait cliquable).
 // - La durée vient des constantes, jamais de la charge.
 
-import { Text } from "@react-email/components";
+import { Link, Text } from "@react-email/components";
 import { EmailLayout, emailStyles } from "./_layout";
 import { salutation } from "../salutation";
 import { lienEspaceClientValide } from "../lien-espace-client";
+import { SITE_URL } from "@/lib/site-url";
 import { HEURES_VALIDITE_LIEN, JOURS_VALIDITE_INVITATION } from "./espace-client-noms";
 import type { Locale } from "../../../../prisma/generated/client";
 
@@ -27,6 +28,8 @@ interface Props {
   locale: Locale;
   payload: Record<string, unknown>;
 }
+
+const LIEN_CONFIDENTIALITE = `${SITE_URL}/fr/politique-confidentialite`;
 
 const LONGUEUR_PRENOM_MAX = 40;
 const LONGUEUR_ENTREPRISE_MAX = 80;
@@ -94,6 +97,18 @@ export function EspaceClientInvitationEmail({ locale, payload }: Props) {
       <Text style={emailStyles.paragraphStyle}>
         Les responsables de cet espace dans votre entreprise voient qui y a accès et la date de
         dernière connexion de chacun.
+      </Text>
+      <Text style={emailStyles.paragraphStyle}>
+        Votre adresse nous a été donnée par votre entreprise ou par vous-même. Nous gardons la date
+        de vos connexions et les documents que vous ouvrez, pour protéger l&apos;espace. Vos droits
+        :{" "}
+        <Link
+          href={LIEN_CONFIDENTIALITE}
+          style={{ color: emailStyles.COLORS.accent, textDecoration: "underline" }}
+        >
+          axion-ia.com/fr/politique-confidentialite
+        </Link>
+        .
       </Text>
       <Text style={emailStyles.paragraphStyle}>
         Vous n&apos;attendiez pas cette invitation ? N&apos;ouvrez pas le lien et écrivez-nous à

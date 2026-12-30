@@ -139,7 +139,7 @@ describe("branchement dans les gabarits", () => {
   const lire = (nom: string) =>
     readFileSync(`src/components/article-v2/gabarits/Gabarit${nom}.tsx`, "utf8");
 
-  it.each(["Analyse", "Faq", "Chiffres", "Actualite", "GuidePilier"])(
+  it.each(["Actualite", "GuidePilier"])(
     "%s relie le graphe, la FAQ et les articles liés",
     (nom) => {
       expect(lire(nom)).toContain("relierGraphe(");
@@ -148,15 +148,18 @@ describe("branchement dans les gabarits", () => {
     },
   );
 
+  // Les huit gabarits du blog : leurs nœuds propres sont rendus par `_v2027/gabarits/`.
   it.each([
-    ["Guide", "ajouterNoeud(p.jsonLd, howTo)"],
-    ["Comparatif", "ajouterNoeud(p.jsonLd, comparatif)"],
-    ["Selection", "ajouterNoeud(p.jsonLd, classement)"],
-    ["Cas", "contentLocation"],
-    ["Definition", "termesDefinis("],
-    ["Chiffres", "baserSurObservatoire("],
+    ["guide", "howToDesEtapes("],
+    ["comparatif", "listeVisible("],
+    ["selection", "listeVisible("],
+    ["cas", "contentLocation"],
+    ["definition", "termesDefinis("],
+    ["chiffres", "baserSurObservatoire("],
   ])("%s ajoute son nœud", (nom, appel) => {
-    expect(lire(nom)).toContain(appel);
+    expect(readFileSync(`src/app/[locale]/blog/_v2027/gabarits/${nom}.tsx`, "utf8")).toContain(
+      appel,
+    );
   });
 
   it("les pages (donc la V1) n'appellent jamais le module", () => {

@@ -24,6 +24,7 @@
 
 import { Worker } from "bullmq";
 import { pasSigneParLeClient } from "@/server/qualiopi/devis/pas-signe-par-le-client";
+import { seuilExpirationDevis } from "@/server/qualiopi/devis/date-validite";
 import { inscriptionsActives } from "@/server/qualiopi/inscriptions/inscriptions-actives";
 import {
   relancerEtExpirerMissions,
@@ -1865,8 +1866,8 @@ async function handleEnqueteEntrepriseJ30(): Promise<void> {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * Daily 06:45 UTC — passe `envoye → expire` les devis dont `dateValidite` est
- * dépassée.
+ * Daily 06:45 UTC — passe `envoye → expire` les devis dont le dernier jour de
+ * validité (heure de Paris) est terminé.
  *
  * 🔴 Avant ce cron, AUCUN chemin ne posait jamais ce statut à l'échéance : seul
  * `reviseDevisAction` l'écrivait (en expirant l'ancienne version d'un devis
@@ -1905,10 +1906,12 @@ async function handleDevisExpiration(): Promise<void> {
 
   // Les lignes candidates sont verrouillées AVANT l'écriture, par leur instruction : un devis en
   // cours de signature est attendu, puis écarté par le filtre relu.
+  // Un devis reste signable tout son dernier jour : seuls les jours TERMINÉS expirent.
+  const seuil = seuilExpirationDevis(now);
   const res = await prisma.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT id::text AS id FROM devis WHERE statut = 'envoye' AND date_validite < ${now} ORDER BY id FOR NO KEY UPDATE`;
+    await tx.$queryRaw`SELECT id::text AS id FROM devis WHERE statut = 'envoye' AND date_validite < ${seuil} ORDER BY id FOR NO KEY UPDATE`;
     return tx.devis.updateMany({
-      where: { statut: "envoye", dateValidite: { lt: now }, ...pasSigneParLeClient },
+      where: { statut: "envoye", dateValidite: { lt: seuil }, ...pasSigneParLeClient },
       data: { statut: "expire" },
     });
   });

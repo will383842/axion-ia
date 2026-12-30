@@ -56,6 +56,10 @@ vi.mock("@/server/queue/connection", () => ({
   getBullConnection: () => ({}),
   getBullConnectionOrThrow: () => ({}),
 }));
+// Redis factice : la trace d'envoi du worker (`trace-envoi.ts`) n'est pas le sujet ici.
+vi.mock("@/lib/redis", () => ({
+  redis: { get: async () => null, set: async () => "OK", del: async () => 0 },
+}));
 vi.mock("@/lib/email/client", async (vrai) => ({
   ...(await vrai<typeof import("@/lib/email/client")>()),
   sendEmail: d.envoyer,
@@ -205,10 +209,20 @@ describe("tâche bloquée : ce qui ne change pas", () => {
     expect((await bloquer(tache))[0]).toMatchObject({ status: "sent", error: null });
   });
 
-  it("un autre motif d'échec, ou un autre gabarit : ce chemin n'écrit rien", async () => {
+  it("un autre motif d'échec : ce chemin n'écrit rien", async () => {
     const { tache } = await enfiler("espace-client-lien", lien());
     expect((await bloquer(tache, "autre panne"))[0]?.status).toBe("pending");
+  });
+
+  it("un autre gabarit, aucun envoi commencé : la ligne se clôt en échec, sans le motif des accès", async () => {
+    const { tache } = await enfiler("espace-client-lien", lien());
     const autre = { ...tache, data: { ...tache.data, template: "contact-confirmed" } };
-    expect((await bloquer(autre))[0]?.status).toBe("pending");
+    await bloquer(autre);
+    // REFONTE-455 : elle ne reste plus « en attente » à vie.
+    await vi.waitFor(async () => expect((await journalDe(tache.id))[0]?.status).toBe("failed"));
+    const [ligne] = await journalDe(tache.id);
+    expect(ligne?.failedAt).toEqual(expect.any(Date));
+    expect(ligne?.error).not.toMatch(/interrompu deux fois/);
+    expect(d.envoyer).not.toHaveBeenCalled();
   });
 });
