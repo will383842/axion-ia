@@ -44,6 +44,11 @@ vi.mock("@/lib/auth-password", () => ({ hashPassword: async () => "x" }));
 vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: async () => ({ allowed: true }) }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
+// La confirmation d'identité a ses propres essais (compte-propre.spec.ts).
+vi.mock("@/features/admin-auth/verifier-identite", () => ({
+  refusIdentiteAppelant: async () => null,
+}));
+
 import { updateAdminUserAction } from "@/features/admin-users/actions";
 
 const U1 = "11111111-1111-4111-8111-111111111111";
