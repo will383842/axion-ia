@@ -1,7 +1,12 @@
 /** Règles de délai des devis : chaque case du tableau de décision (REFONTE-465). */
 import { describe, expect, it } from "vitest";
 
-import { deciderRetractation, type EffectifConnu, type LieuSignature } from "./decision";
+import {
+  deciderRetractation,
+  type EffectifConnu,
+  type FaitsDecision,
+  type LieuSignature,
+} from "./decision";
 
 const EFFECTIFS: Record<string, EffectifConnu> = {
   zero: { effectif: 0, source: "saisie" },
@@ -62,16 +67,31 @@ describe("deciderRetractation", () => {
   for (const [lieu, cases] of TABLEAU) {
     for (const [nom, attendu] of Object.entries(cases)) {
       it(`${lieu} × ${nom}`, () => {
-        expect(deciderRetractation({ lieu, ...EFFECTIFS[nom]! })).toMatchObject(attendu);
+        expect(
+          deciderRetractation({ lieu, remisEnRendezVous: false, ...EFFECTIFS[nom]! }),
+        ).toMatchObject(attendu);
       });
     }
   }
 
   it("sans réponse sur le lieu : même traitement que « je ne sais pas »", () => {
-    expect(deciderRetractation({ lieu: null, effectif: 2, source: "saisie" })).toMatchObject({
+    expect(
+      deciderRetractation({
+        lieu: null,
+        effectif: 2,
+        source: "saisie",
+        remisEnRendezVous: false,
+      }),
+    ).toMatchObject({
       ...OUI,
       lieu: "inconnu",
     });
+  });
+
+  it("« remis en rendez-vous » est obligatoire : un oubli est une erreur de typage", () => {
+    // @ts-expect-error champ obligatoire
+    const oubli: FaitsDecision = { lieu: "sur_place", effectif: 2, source: "saisie" };
+    expect(oubli.lieu).toBe("sur_place");
   });
 
   it("remis lors d'un rendez-vous : « sur place », quelle que soit la réponse", () => {

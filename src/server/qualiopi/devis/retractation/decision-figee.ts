@@ -7,8 +7,32 @@
 
 import { z } from "zod";
 
-import { deciderRetractation, LIEUX_SIGNATURE, type FaitsDecision } from "./decision";
+import {
+  deciderRetractation,
+  LIEUX_SIGNATURE,
+  type FaitsDecision,
+  type LieuSignature,
+} from "./decision";
 import { VERSION_TEXTE_DROIT_DE_RENONCER } from "./textes";
+
+/** Versions du texte qu'une décision rangée peut porter. On ajoute, on ne retire jamais. */
+export const VERSIONS_TEXTE_CONNUES = ["1"] as const;
+
+/**
+ * Les règles de la version 1, figées, seuils 5 et 9 compris : elles relisent d'anciens faits et ne
+ * suivent pas les règles du jour. Une règle qui change crée une version 2 à côté.
+ */
+function reglesVersion1(
+  lieu: LieuSignature,
+  effectif: number | null,
+  source: "saisie" | "insee" | null,
+): { protege: boolean; aConfirmer: boolean } {
+  if (lieu === "a_distance") return { protege: false, aConfirmer: false };
+  if (effectif === null) return { protege: true, aConfirmer: true };
+  if (effectif <= 5) return { protege: true, aConfirmer: false };
+  if (source === "insee" && effectif <= 9) return { protege: true, aConfirmer: true };
+  return { protege: false, aConfirmer: false };
+}
 
 const schema = z
   .strictObject({
@@ -18,14 +42,10 @@ const schema = z
     effectifSource: z.enum(["saisie", "insee"]).nullable(),
     protege: z.boolean(),
     aConfirmer: z.boolean(),
-    versionTexte: z.literal(VERSION_TEXTE_DROIT_DE_RENONCER).nullable(),
+    versionTexte: z.enum(VERSIONS_TEXTE_CONNUES).nullable(),
   })
   .refine((v) => {
-    const d = deciderRetractation({
-      lieu: v.lieu,
-      effectif: v.effectif,
-      source: v.effectifSource,
-    });
+    const d = reglesVersion1(v.lieu, v.effectif, v.effectifSource);
     return (
       d.protege === v.protege &&
       d.aConfirmer === v.aConfirmer &&

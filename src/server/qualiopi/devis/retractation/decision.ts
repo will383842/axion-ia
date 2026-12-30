@@ -24,7 +24,7 @@ export interface FaitsDecision extends EffectifConnu {
   /** `null` : question sans réponse, traitée comme « je ne sais pas ». */
   lieu: LieuSignature | null;
   /** Devis remis lors d'un rendez-vous : force « sur place ». */
-  remisEnRendezVous?: boolean;
+  remisEnRendezVous: boolean;
 }
 
 export interface Decision {

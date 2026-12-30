@@ -16,6 +16,12 @@ import {
 } from "./textes";
 
 describe("paragraphe « Votre droit de renoncer »", () => {
+  it("est le texte retenu, mot pour mot", () => {
+    expect(TEXTE_DROIT_DE_RENONCER).toBe(
+      "Votre droit de renoncer. Si vous employez cinq salariés au plus et si vous signez ce devis lors d'une rencontre avec nous hors de nos locaux (dans votre entreprise, sur un salon, à un événement), ou à distance juste après que nous vous avons sollicité en personne lors d'une telle rencontre, vous pouvez y renoncer sans donner de raison pendant 14 jours à compter de la signature du devis par les deux parties. Si le dernier jour est un samedi, un dimanche ou un jour férié, vous avez jusqu'au jour ouvrable suivant. Écrivez à contact@axion-ia.com ou renvoyez le formulaire joint. Nous ne vous demandons et ne recevons aucun paiement pendant les 7 premiers jours : un versement prévu « à la signature » n'est dû qu'ensuite. Si vous voulez que nous commencions avant la fin des 14 jours, demandez-le par écrit et reconnaissez que vous perdrez ce droit une fois la prestation entièrement faite. Si vous renoncez après le début, vous payez seulement la part déjà faite, au prorata du prix. Nous remboursons le reste des sommes versées dans les 14 jours suivant la réception de votre renonciation.",
+    );
+  });
+
   it("est versionné et passe la normalisation sans changer", () => {
     expect(VERSION_TEXTE_DROIT_DE_RENONCER).toBe("1");
     expect(TEXTE_DROIT_DE_RENONCER).toMatch(/^Votre droit de renoncer\. Si vous employez/);

@@ -48,6 +48,40 @@ describe("calculerDelais", () => {
     expect(delais(signature).renonciationJusquAu).toBe(attendu);
   });
 
+  it.each([
+    ["samedi", "2027-03-06T10:00:00Z", "2027-03-22T23:00:00.000Z"],
+    ["dimanche", "2027-03-07T10:00:00Z", "2027-03-22T23:00:00.000Z"],
+    ["jour férié (lundi de Pâques)", "2027-03-15T10:00:00Z", "2027-03-30T22:00:00.000Z"],
+  ])("report depuis un %s : la fin du délai suit", (_nom, signature, attendu) => {
+    expect(delais(signature).renonciationFinInstant.toISOString()).toBe(attendu);
+  });
+
+  it.each([
+    ["9999-12-31", "9999-12-31T10:00:00Z"],
+    ["9999-12-20", "9999-12-20T10:00:00Z"],
+    ["Date maximale", new Date(8.64e15)],
+    ["Date minimale", new Date(-8.64e15)],
+    ["1999", "1999-12-31T23:59:59Z"],
+    ["2101", new Date("2101-01-01T00:00:00Z")],
+  ])(
+    "année hors bornes (%s) : date illisible, sans exception",
+    (_nom, valeur) => {
+      const refus = { ok: false, motif: "date_illisible" };
+      expect(calculerDelais(valeur)).toMatchObject(refus);
+      expect(refusPaiementAvantDelai(valeur, new Date("2030-01-01T00:00:00Z"))).toMatchObject(
+        refus,
+      );
+      expect(
+        refusPaiementAvantDelai(new Date("2027-03-02T10:00:00Z"), new Date(valeur)),
+      ).toMatchObject(refus);
+    },
+    5_000,
+  );
+
+  it.each(["2000-01-01T00:00:00Z", "2100-12-31T23:59:59Z"])("borne %s : acceptée", (valeur) => {
+    expect(calculerDelais(valeur)).toMatchObject({ ok: true });
+  });
+
   it("le report ne touche pas la date de paiement", () => {
     expect(delais("2026-12-18T10:00:00Z").argentPossibleLe).toBe("2026-12-26");
   });

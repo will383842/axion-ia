@@ -45,7 +45,10 @@ const ILLISIBLE: DateIllisible = {
 const INSTANT_ISO =
   /^(\d{4}-\d{2}-\d{2})T([01]\d|2[0-3]):[0-5]\d(:[0-5]\d(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
 
-/** Une `Date` valide, ou une chaîne ISO complète avec fuseau ; sinon `null`. */
+const ANNEE_MIN = 2000;
+const ANNEE_MAX = 2100;
+
+/** Une `Date` valide, ou une chaîne ISO complète avec fuseau, de 2000 à 2100 ; sinon `null`. */
 function lireInstant(valeur: unknown): Date | null {
   let d: Date;
   if (valeur instanceof Date) d = valeur;
@@ -54,7 +57,8 @@ function lireInstant(valeur: unknown): Date | null {
     if (!m || !lireJourIso(m[1]!)) return null;
     d = new Date(valeur);
   } else return null;
-  return Number.isNaN(d.getTime()) ? null : d;
+  const annee = d.getUTCFullYear(); // NaN pour une date invalide : refusée ici aussi
+  return annee >= ANNEE_MIN && annee <= ANNEE_MAX ? d : null;
 }
 
 function debutDuJour(jour: string): Date {
