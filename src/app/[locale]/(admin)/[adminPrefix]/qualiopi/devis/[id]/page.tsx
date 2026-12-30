@@ -89,6 +89,7 @@ import {
   formatDateParis,
   validiteBrouillonModifiable,
   devisAEstimationTiersFigee,
+  formatJourValidite,
 } from "@/components/admin/qualiopi/devis-validite";
 import { SiretEtablissementDevis } from "@/components/admin/qualiopi/SiretEtablissementDevis";
 import { lireSiretsDevis } from "@/features/apporteurs-reseau/etablissement-presentation";
@@ -112,6 +113,7 @@ import {
   libelleSignaturePapier,
 } from "@/components/admin/qualiopi/DevisScanPapierEntree";
 import { peutSignerPourOrganisme } from "@/server/qualiopi/documents/signature/garde-engagement";
+import { devisDansSaValidite } from "@/server/qualiopi/devis/date-validite";
 
 export const dynamic = "force-dynamic";
 
@@ -486,7 +488,8 @@ export default async function QualiopiDevisDetailPage({ params, searchParams }: 
   });
 
   const isExpired =
-    (devis.statut === "brouillon" || devis.statut === "envoye") && devis.dateValidite < new Date();
+    (devis.statut === "brouillon" || devis.statut === "envoye") &&
+    !devisDansSaValidite(devis.dateValidite, new Date());
   // Affichage du bloc « Validité » : le statut `expire` porte aussi la mention « (expiré) ».
   const validiteAfficheeExpiree = isExpired || devis.statut === "expire";
   // Date imprimée sur le PDF scellé (chaîne brute de la photo) : si elle diffère de la date en
@@ -558,7 +561,8 @@ export default async function QualiopiDevisDetailPage({ params, searchParams }: 
   }
   // Pour un devis expiré, `isExpired` est faux : la validité dépassée se lit sur la date elle-même.
   const validiteDepasseeScan =
-    (devis.statut === "envoye" || devis.statut === "expire") && devis.dateValidite < new Date();
+    (devis.statut === "envoye" || devis.statut === "expire") &&
+    !devisDansSaValidite(devis.dateValidite, new Date());
   const ligneSignature = (s: (typeof signatures)[number]) => (
     <li
       key={s.id}
@@ -773,7 +777,7 @@ export default async function QualiopiDevisDetailPage({ params, searchParams }: 
                   : infoValueCls
               }
             >
-              {formatDate(devis.dateValidite)}
+              {formatJourValidite(devis.dateValidite)}
               {validiteAfficheeExpiree && (
                 <span className="ml-[var(--space-admin-1)] text-[length:var(--text-admin-xs)]">
                   (expiré)
@@ -1142,7 +1146,7 @@ export default async function QualiopiDevisDetailPage({ params, searchParams }: 
             devisId={devis.id}
             signataireNom={signataireNomFiche}
             organismeNom={identiteOrganisme.raisonSociale}
-            validiteDepassee={validiteDepasseeScan ? formatDate(devis.dateValidite) : null}
+            validiteDepassee={validiteDepasseeScan ? formatJourValidite(devis.dateValidite) : null}
             verserAction={verserScanDevisSigneAction}
           />
         </section>
