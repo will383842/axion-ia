@@ -392,7 +392,10 @@ export async function traiterContactUnifie(
     siret,
     rappelSouhaite,
     membre: equipe?.memberId ?? null,
-    pieces: annonce.pieces.map((p) => [p.nom, p.taille]),
+    // Sans date de modification (navigateur, ancienne page) : nom et taille seuls.
+    pieces: annonce.pieces.map((p) =>
+      p.modifie === undefined ? [p.nom, p.taille] : [p.nom, p.taille, p.modifie],
+    ),
     nombrePieces: annonce.nombre,
   });
   const recue: DemandeRecue = {
@@ -680,9 +683,10 @@ async function enregistrerEtPrevenir(recue: DemandeRecue): Promise<UnifiedContac
         ? await lirePiecesDejaAnnoncees(submission.id).catch(() => ({
             traitees: true,
             nonRecues: annonce.nombre,
+            aRedeposer: false,
           }))
         : null;
-    if (envoisPossibles && !dejaAnnoncees?.traitees) {
+    if (envoisPossibles && (!dejaAnnoncees?.traitees || dejaAnnoncees.aRedeposer)) {
       try {
         envoiPieces = await ouvrirEnvoisPiecesJointes(submission.id, annonce.pieces);
         // Le premier envoi n'avait pas pu ouvrir ses pièces : l'accusé les attend désormais.

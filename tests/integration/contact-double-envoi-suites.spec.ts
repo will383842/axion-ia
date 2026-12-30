@@ -48,6 +48,9 @@ vi.mock("@/server/crm-sync", async (original) => {
 vi.mock("@/lib/r2-storage", async (original) => ({
   ...(await original<typeof import("@/lib/r2-storage")>()),
   isR2Configured: () => true,
+  // Aucun objet n'arrive jamais : la fin d'envoi range les pièces « non reçues ».
+  enteteObjetR2: async () => null,
+  deleteFromR2: async () => undefined,
   signerEnvoiDirectR2: async (cle: string) => {
     h.urls.push(cle);
     return `https://stockage.invalid/${cle}`;
@@ -234,6 +237,46 @@ dbBound("Contact : la même demande envoyée deux fois", () => {
     expect(h.urls).toEqual([]);
     expect(h.emails).toEqual([]);
     expect((await lignes())[0]!.piecesJointes).toHaveLength(2);
+  });
+
+  it("fichier corrigé, même nom et même taille : une autre demande ; inchangé : la même", async () => {
+    const piece = (modifie: number) => ({
+      piecesAnnoncees: JSON.stringify([{ nom: "tarifs.csv", taille: 1200, modifie }]),
+    });
+    const envoyer = await serveur();
+    const a = await envoyer(demande(piece(1_000)));
+    expect(await (await serveur())(demande(piece(1_000)))).toEqual(a);
+    expect(await lignes()).toHaveLength(1);
+    const b = await (await serveur())(demande(piece(2_000)));
+    expect(b.ok && b.envoiPieces?.envois).toHaveLength(1);
+    expect(await lignes()).toHaveLength(2);
+  });
+
+  it("pièce non reçue au premier envoi : le second peut la redéposer, la reçue ne repart pas", async () => {
+    const a = await (await serveur())(demande(PIECES));
+    if (!a.ok || !a.envoiPieces) throw new Error("aucune pièce ouverte");
+    const { finaliserPiecesJointes } = await import("@/server/contact/pieces-jointes");
+    const premier = await finaliserPiecesJointes(a.submissionId, a.envoiPieces.jeton);
+    expect(premier.pieces.map((p) => p.statut)).toEqual(["non_recue", "non_recue"]);
+    const prisma = await db();
+    // La première est arrivée, la seconde non.
+    await prisma.submissionAttachment.update({
+      where: { id: a.envoiPieces.envois[0]!.id },
+      data: { statut: "recue" },
+    });
+    h.urls.length = 0;
+    const b = await (await serveur())(demande(PIECES));
+    if (!b.ok || !b.envoiPieces) throw new Error("rien à redéposer");
+    expect(b.piecesNonRecues).toBeUndefined();
+    expect(b.envoiPieces.jeton).toBe(a.envoiPieces.jeton);
+    expect(b.envoiPieces.envois.map((e) => e.id)).toEqual(a.envoiPieces.envois.map((e) => e.id));
+    expect(b.envoiPieces.envois.map((e) => e.url !== "")).toEqual([false, true]);
+    const [ligne, ...autres] = await lignes();
+    expect(autres).toEqual([]);
+    const parId = new Map(ligne!.piecesJointes.map((p) => [p.id, p]));
+    const rouverte = parId.get(b.envoiPieces.envois[1]!.id)!;
+    expect(rouverte.statut).toBe("attendue");
+    expect(b.envoiPieces.envois[1]!.url).toBe(`https://stockage.invalid/${rouverte.cleStockage}`);
   });
 
   it("premier envoi sans vérification, second vérifié : les pièces passent, un seul accusé", async () => {

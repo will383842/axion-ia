@@ -117,6 +117,8 @@ export interface PieceAnnoncee {
   readonly nom: string;
   readonly taille: number;
   readonly format: FormatPieceJointe;
+  /** Date de modification du fichier (ms), si le navigateur la donne. */
+  readonly modifie?: number;
 }
 
 export interface AnnoncePiecesJointes {
@@ -156,7 +158,13 @@ export function lireAnnoncePiecesJointes(formData: FormData): AnnoncePiecesJoint
     }
     const propre = assainirNomPieceJointe(nom);
     const format = formatDepuisExtension(propre);
-    pieces.push({ nom: propre, taille: taille as number, format: format ?? "txt" });
+    const modifie = (e as { modifie?: unknown }).modifie;
+    pieces.push({
+      nom: propre,
+      taille: taille as number,
+      format: format ?? "txt",
+      ...(Number.isSafeInteger(modifie) ? { modifie: modifie as number } : {}),
+    });
   }
   const refus =
     liste.length > NOMBRE_MAX_PIECES
@@ -224,6 +232,7 @@ export function empreinteJeton(jeton: string): string {
 export interface EnvoiPieceJointe {
   /** Identifiant de la pièce : le navigateur s'en sert pour lire son issue. */
   readonly id: string;
+  /** Vide : fichier déjà traité, rien à envoyer. */
   readonly url: string;
   readonly taille: number;
 }
@@ -258,7 +267,7 @@ function jetonDEnvoi(submissionId: string): string {
  */
 export async function lirePiecesDejaAnnoncees(
   submissionId: string,
-): Promise<{ traitees: boolean; nonRecues: number } | null> {
+): Promise<{ traitees: boolean; nonRecues: number; aRedeposer: boolean } | null> {
   const lignes = await prisma.submissionAttachment.findMany({
     where: { submissionId },
     select: { statut: true },
@@ -267,12 +276,16 @@ export async function lirePiecesDejaAnnoncees(
   return {
     traitees: lignes.every((l) => l.statut !== "attendue"),
     nonRecues: lignes.filter((l) => l.statut === "refusee" || l.statut === "non_recue").length,
+    // Un envoi raté, et aucun contrôle en cours : le second envoi peut redéposer le fichier.
+    aRedeposer:
+      lignes.some((l) => l.statut === "non_recue") && lignes.every((l) => l.statut !== "controle"),
   };
 }
 
 /**
  * Une ligne `attendue` et une URL `PUT` par fichier annoncé. Rappelée pour la même demande : aucune
- * ligne de plus, de nouvelles URL vers les MÊMES objets temporaires. À n'appeler
+ * ligne de plus, de nouvelles URL vers les MÊMES objets temporaires. Une pièce `non_recue` est
+ * rouverte ; une pièce déjà reçue ou refusée revient sans URL. À n'appeler
  * qu'APRÈS les contrôles de l'action et l'écriture de la demande. Lève si la
  * table ou R2 ne répondent pas : l'appelant compte alors les pièces « non
  * reçues », et la demande reste.
@@ -309,18 +322,28 @@ export async function ouvrirEnvoisPiecesJointes(
     skipDuplicates: true,
   });
   if (ecrites && ecrites.count < lignes.length) {
+    // Un envoi précédent a raté : la ligne repart, vers un nouvel objet temporaire.
+    for (const l of lignes) {
+      await prisma.submissionAttachment.updateMany({
+        where: { id: l.id, statut: "non_recue" },
+        data: { statut: "attendue", cleStockage: l.cleStockage, jetonHash },
+      });
+    }
     // Déjà ouvertes par un envoi précédent : ce sont SES objets qui seront contrôlés. Jamais une
     // URL vers un objet déjà rangé : seules les pièces encore `attendue` se signent.
-    const deja = await prisma.submissionAttachment.findMany({
-      where: { submissionId, statut: "attendue", jetonHash },
-      select: { id: true, cleStockage: true, tailleOctets: true },
+    const ouvertes = await prisma.submissionAttachment.findMany({
+      where: { submissionId, jetonHash },
+      select: { id: true, statut: true, cleStockage: true, tailleOctets: true },
     });
-    const parId = new Map(deja.map((l) => [l.id, l]));
+    const parId = new Map(ouvertes.map((l) => [l.id, l]));
+    if (!ouvertes.some((l) => l.statut === "attendue")) {
+      throw new Error("pièces déjà traitées par un autre envoi");
+    }
     urls = await Promise.all(
-      lignes.map((l) => {
+      lignes.map(async (l) => {
         const existante = parId.get(l.id);
         if (!existante) throw new Error("pièces déjà traitées par un autre envoi");
-        return signer(existante);
+        return existante.statut === "attendue" ? signer(existante) : "";
       }),
     );
   }

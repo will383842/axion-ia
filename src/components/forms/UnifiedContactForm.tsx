@@ -654,7 +654,10 @@ function UnifiedContactFormBody({
       if (pieces.length > 0) {
         fd.set(
           CHAMP_PIECES_ANNONCEES,
-          JSON.stringify(pieces.map((f) => ({ nom: f.name, taille: f.size }))),
+          // `modifie` : un fichier corrigé de même nom et même taille est une autre demande.
+          JSON.stringify(
+            pieces.map((f) => ({ nom: f.name, taille: f.size, modifie: f.lastModified })),
+          ),
         );
       }
       if (champsEquipe) {
@@ -711,6 +714,8 @@ function UnifiedContactFormBody({
       envoi.envois.map((e, i) => {
         const f = fichiers[i];
         if (!f || f.size !== e.taille) return null;
+        // Pas d'URL : le serveur a déjà ce fichier (second envoi), rien à redéposer.
+        if (!e.url) return null;
         return envoyerFichier(e.url, f, (pct) =>
           setProgression((p) => p.map((v, j) => (j === i ? pct : v))),
         ).catch(() => null);

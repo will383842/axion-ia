@@ -73,6 +73,29 @@ describe("UnifiedContactForm, réponse perdue", () => {
     await waitFor(() => expect(screen.getByText("Demande reçue.")).toBeTruthy());
   });
 
+  it("fichiers annoncés avec leur date de modification ; sans URL, rien n'est redéposé", async () => {
+    const xhr = vi.fn();
+    vi.stubGlobal("XMLHttpRequest", xhr);
+    envoyer.mockResolvedValueOnce({
+      ok: true,
+      submissionId: "sub_1",
+      envoiPieces: { jeton: "j", envois: [{ id: "p1", url: "", taille: 3 }] },
+    });
+    render(<UnifiedContactForm />);
+    remplir();
+    const fichier = new File(["abc"], "tarifs.csv", { lastModified: 1234 });
+    fireEvent.change(document.querySelector('input[type="file"]') as HTMLElement, {
+      target: { files: [fichier] },
+    });
+    fireEvent.submit(document.querySelector("form") as HTMLFormElement);
+    await waitFor(() => expect(screen.getByText("Demande reçue.")).toBeTruthy());
+    const fd = envoyer.mock.calls[0]![1] as FormData;
+    expect(JSON.parse(String(fd.get("piecesAnnoncees")))).toEqual([
+      { nom: "tarifs.csv", taille: 3, modifie: 1234 },
+    ]);
+    expect(xhr).not.toHaveBeenCalled();
+  });
+
   it("refus du serveur : un seul jeton neuf", async () => {
     envoyer.mockResolvedValueOnce({ ok: false, error: "Trop de tentatives." });
     render(<UnifiedContactForm />);
