@@ -149,7 +149,12 @@ function groupe(
 async function lignesSansEmpreinte(): Promise<ReadonlyArray<Groupe> | null> {
   const [demandes, candidatures, changements] = await Promise.all([
     prisma.submission.findMany({
-      where: { contactEmailHash: null, NOT: { contactEmail: { startsWith: "erased:" } } },
+      // Une demande de rappel n'a pas d'adresse (vide) : elle ne relie rien et ne doit pas user LIGNES_MAX.
+      where: {
+        contactEmailHash: null,
+        contactEmail: { not: "" },
+        NOT: { contactEmail: { startsWith: "erased:" } },
+      },
       select: { id: true, contactEmail: true },
       take: LIGNES_MAX,
     }),

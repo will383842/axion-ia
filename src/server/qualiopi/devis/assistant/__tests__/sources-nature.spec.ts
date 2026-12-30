@@ -39,6 +39,7 @@ describe("natures gardées / exclues (demandes utiles à un devis)", () => {
     "devis",
     "simulateur_roi",
     "contact",
+    "rappel",
     "quote_request",
     "intervention",
     "diagnostic",
