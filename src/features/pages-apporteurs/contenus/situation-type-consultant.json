@@ -194,8 +194,8 @@
     },
     {
       "id": "officiel",
-      "intertitre": "Où contrôler que votre métier de conseil est libre ?",
-      "accent": "libre",
+      "intertitre": "Comment vérifier si votre métier de conseil est réglementé ?",
+      "accent": "réglementé",
       "fond": "ivoire",
       "bloc": {
         "type": "sites-officiels",
