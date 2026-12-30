@@ -289,7 +289,11 @@ describe("publication d'un refresh (F130)", () => {
     expect(articleCreateMock).not.toHaveBeenCalled();
     expect(jobUpdateManyMock).toHaveBeenCalledWith(
       expect.objectContaining({
-        data: { status: "failed", errorMessage: "Article rédigé par un humain" },
+        data: {
+          status: "failed",
+          errorMessage: "Article rédigé par un humain",
+          completedAt: expect.any(Date),
+        },
       }),
     );
     // Fiche approuvée OU promue : les deux reviennent dans la file « À valider ».
