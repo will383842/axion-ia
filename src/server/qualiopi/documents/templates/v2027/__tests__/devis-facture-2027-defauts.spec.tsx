@@ -10,7 +10,7 @@ import { getDocumentProxy } from "unpdf";
 import { describe, expect, it } from "vitest";
 import { renderPdfToBuffer } from "@/server/qualiopi/documents/render";
 import { avecFiligraneApercu } from "@/server/qualiopi/documents/apercu-filigrane";
-import { CHARTE2_ESPACES } from "@/server/qualiopi/documents/charte/v2";
+import { CHARTE3_MESURES, mm } from "@/server/qualiopi/documents/charte/v3";
 import type { PreuveSignature } from "@/server/qualiopi/documents/base-layout";
 import { DevisPdf, type DevisData } from "../../devis";
 import { FacturePdf, type FactureData } from "../../facture";
@@ -84,7 +84,7 @@ const preuve = (extra: Partial<PreuveSignature>): PreuveSignature => ({
 });
 
 /** Bord droit maximal d'un texte posé dans la marge de la page. */
-const BORD_PAGE = 595.28 - CHARTE2_ESPACES.margeCote + 0.5;
+const BORD_PAGE = 595.28 - CHARTE3_MESURES.margeCote + 0.5;
 
 describe("raison sociale vide", () => {
   const sans = { ...IDENTITE, raisonSociale: "" };
@@ -132,7 +132,7 @@ describe("données absentes", () => {
     const t = tout(await fragments(<FacturePdf data={data} />));
     expect(t).toContain("293B");
     expect(t).not.toContain("N°déclarationactivité(NDA)");
-    expect(t).toContain("AdresseNonrenseigné");
+    expect(t).toContain("Adresse:Nonrenseigné");
     expect(t).not.toContain("N°TVAintracommunautaire");
     expect(t).not.toContain("Email");
     const assujettie = tout(
@@ -140,7 +140,7 @@ describe("données absentes", () => {
         <FacturePdf data={{ ...data, regimeTva: "assujetti", identite: data.identite }} />,
       ),
     );
-    expect(assujettie).toContain("N°TVAintracommunautaireNonrenseigné");
+    expect(assujettie).toContain("N°TVAintracommunautaire:Nonrenseigné");
   }, 60_000);
 });
 
@@ -165,14 +165,14 @@ describe("noms, adresses et références longs", () => {
       for (const i of f) expect(i.droite, i.texte).toBeLessThanOrEqual(BORD_PAGE);
       // Carte de gauche : rien ne déborde sur la carte de droite.
       const titre = f.find((i) => i.texte === "Client" || i.texte === "Proposé par")!;
-      const fin = f.find((i) => /^(Détail des prestations|Ce que nous ferons)/.test(i.texte));
+      const fin = f.find((i) => /^(Détail des|Ce que nous ferons)/.test(i.texte));
       const bas = fin?.page === titre.page ? fin.y : 0;
       // Le filigrane « ESSAI » traverse la page : il n'est dans aucune carte.
       const bande = f.filter(
         (i) => i.page === titre.page && i.y <= titre.y && i.y > bas && i.texte !== "ESSAI",
       );
       for (const i of bande.filter((i) => i.x < titre.x - 4)) {
-        expect(i.droite, i.texte).toBeLessThan(titre.x - CHARTE2_ESPACES.carteH);
+        expect(i.droite, i.texte).toBeLessThan(titre.x - mm(5) + 0.5);
       }
     }, 60_000);
   }
@@ -207,8 +207,8 @@ describe("mise en page de la facture", () => {
 
   it("trois taux de TVA : titre, tableau et totaux en page 1", async () => {
     const f = await fragments(<FacturePdf data={{ ...CAS_FACTURE[1]![1], identite: IDENTITE }} />);
-    for (const t of ["Détail des prestations", "Total TTC"]) {
-      expect(f.find((i) => i.texte === t)!.page, t).toBe(1);
+    for (const t of ["Détail des", "Total TTC"]) {
+      expect(f.find((i) => i.texte.trim() === t)!.page, t).toBe(1);
     }
     expect(f.some((i) => i.texte === "prestation de services")).toBe(true);
   }, 60_000);
