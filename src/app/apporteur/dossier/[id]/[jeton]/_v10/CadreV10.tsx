@@ -358,6 +358,9 @@ export function SousOngletsRubrique({
   actif: Onglet;
   contexte: ContexteEspace;
 }) {
+  // Le challenge porte les mêmes onglets que le reste de « Mes commissions ».
+  if (actif === "challenge" && rubriqueDe(actif) === "commissions")
+    return <SousOngletsCommissions contexte={contexte} actif="challenge" />;
   const onglets = ongletsDeRubrique(actif, (o) => lienOnglet(contexte, SUFFIXES[o]));
   return onglets.length > 1 ? (
     <OngletsSoulignes etiquette={SOUS_ONGLETS.titre} onglets={onglets} />
@@ -667,9 +670,8 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
             {sousTitre ? <p className="mt-1 text-[1.125rem] opacity-80">{sousTitre}</p> : null}
           </>
         )}
-        {actif === "challenge" && rubriqueDe(actif) === "commissions" && !p.sousOngletsParLaVue ? (
-          // Mêmes onglets que le reste de « Mes commissions ».
-          <SousOngletsCommissions contexte={contexte} actif="challenge" />
+        {actif === "challenge" && !p.sousOngletsParLaVue ? (
+          <SousOngletsRubrique actif={actif} contexte={contexte} />
         ) : sousOnglets.length > 1 ? (
           <div className="mt-4">
             <OngletsSoulignes etiquette={SOUS_ONGLETS.titre} onglets={sousOnglets} />
