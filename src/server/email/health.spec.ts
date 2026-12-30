@@ -309,10 +309,15 @@ describe("verifierSanteEmails — l'alerte « rejetés sur 24 h » après sa pé
     expect(alertes.get("email_rebond_dur")?.resolue).toBe(false);
   });
 
+  const relais = () =>
+    expect(alerteMock).toHaveBeenCalledWith(
+      expect.objectContaining({ code: "email_rebond_dur", cibleType: "EmailLog" }),
+    );
+
   it.each([
-    ["résolue AVANT ce rebond : elle ne le suit pas", -3, false],
-    ["résolue APRÈS ce rebond : le cas a été traité", -1, true],
-  ])("alerte de rebond %s", async (_nom, heures, fermee) => {
+    ["résolue AVANT ce rebond : une nouvelle alerte le suit", -3, true],
+    ["résolue APRÈS ce rebond : le cas a été traité", -1, false],
+  ])("alerte de rebond %s", async (_nom, heures, relayee) => {
     compteurs(0, 0, 0);
     poser("emails_rebonds");
     poser("email_rebond_dur", cible);
@@ -324,17 +329,33 @@ describe("verifierSanteEmails — l'alerte « rejetés sur 24 h » après sa pé
       { recipient: ADRESSE, bounceType: "hard", bouncedAt: new Date(T.getTime() - 2 * 3600_000) },
     ]);
     await verifierSanteEmails(T);
-    expect(alertes.get("emails_rebonds")?.resolue).toBe(fermee);
+    expect(alertes.get("emails_rebonds")?.resolue).toBe(true);
+    if (relayee) relais();
+    else expect(alerteMock).not.toHaveBeenCalled();
   });
 
-  it.each([
-    ["un rebond temporaire n'a pas d'alerte à lui", [{ recipient: ADRESSE, bounceType: "soft" }]],
-    ["un rebond dur est sans alerte", [{ recipient: "b@exemple.fr", bounceType: "hard" }]],
-  ])("reste ouverte : %s", async (_nom, lignes) => {
+  it("un rebond temporaire ne retient pas le résumé", async () => {
     compteurs(0, 0, 0);
     poser("emails_rebonds");
-    poser("email_rebond_dur", cible);
-    rebonds(lignes);
+    rebonds([{ recipient: ADRESSE, bounceType: "soft" }]);
+    await verifierSanteEmails(T);
+    expect(alertes.get("emails_rebonds")?.resolue).toBe(true);
+  });
+
+  it("un rebond dur sans alerte reçoit la sienne avant que le résumé se ferme", async () => {
+    compteurs(0, 0, 0);
+    poser("emails_rebonds");
+    rebonds([{ recipient: "b@exemple.fr", bounceType: "hard" }]);
+    await verifierSanteEmails(T);
+    expect(alertes.get("emails_rebonds")?.resolue).toBe(true);
+    relais();
+  });
+
+  it("reste ouverte si cette alerte ne peut pas être créée", async () => {
+    compteurs(0, 0, 0);
+    poser("emails_rebonds");
+    rebonds([{ recipient: "b@exemple.fr", bounceType: "hard" }]);
+    alerteMock.mockRejectedValueOnce(new Error("base"));
     await verifierSanteEmails(T);
     expect(alertes.get("emails_rebonds")?.resolue).toBe(false);
   });
