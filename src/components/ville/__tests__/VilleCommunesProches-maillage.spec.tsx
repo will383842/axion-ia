@@ -79,6 +79,12 @@ describe("VilleCommunesProches : maillage de toutes les villes indexées", () =>
     expect(VILLES_INDEXEES_SLUGS.filter((s) => !recus.has(s))).toEqual([]);
   });
 
+  it("la ville du siège n'ouvre jamais le groupe de la région et n'y est jamais seule", () => {
+    const avecSiege = pages.filter((p) => p.autres.some((l) => l.chemin.endsWith("/grenoble")));
+    expect(avecSiege.map((p) => p.slug)).toEqual(expect.arrayContaining(["annecy"]));
+    for (const p of avecSiege) expect(p.autres[0]!.chemin, p.slug).not.toMatch(/\/grenoble$/);
+  });
+
   it("le groupe de la région : villes indexées de la région, sans distance, jamais « proches »", () => {
     for (const p of pages) {
       for (const l of p.proches)

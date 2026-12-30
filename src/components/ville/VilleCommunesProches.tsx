@@ -83,7 +83,8 @@ function villesDeLaRegion(source: Ville, dejaLiees: ReadonlySet<string>, places:
     if (i >= 0) retenues.splice(i, 1, oubliee);
     retenues.sort((a, b) => a.distanceKm - b.distanceKm);
   }
-  return retenues;
+  // Le tri par distance peut ramener le siège en tête (Annecy, Romans-sur-Isère) : la règle se repasse à la fin.
+  return siegeJamaisEnTeteNiSeul(retenues, (n) => n.ville.slug);
 }
 
 /** Style porté une fois par la liste (H7b), pas répété sur chaque lien. */
