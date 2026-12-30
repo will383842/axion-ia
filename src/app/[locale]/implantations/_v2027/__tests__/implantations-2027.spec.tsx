@@ -550,12 +550,20 @@ describe("visuel du premier écran au téléphone (REFONTE-476)", () => {
     expect(img).toContain('loading="eager"');
   });
 
+  it("image en échec : ni texte alternatif ni icône à l'écran, l'alt reste dans le HTML", () => {
+    expect(css).toMatch(/\.im-hero-v > \.im-photo \{[^}]*color: transparent;[^}]*font-size: 0;/);
+    expect(css).toMatch(/\.im-photo::after \{[^}]*content: "";[^}]*position: absolute;/);
+    expect(avecPhoto.html).toContain(`alt="Vue de ${avecPhoto.v.nameFr.replace(/'/g, "&#x27;")}"`);
+  });
+
   it("sous 900 px la feuille ne masque plus le visuel et le place avant le paragraphe", () => {
     expect(css).not.toMatch(/\.im-hero-v[^{}]*\{[^}]*display:\s*none/);
     const telephone = css.slice(css.indexOf("@media (max-width: 899px)"));
-    expect(telephone).toMatch(
-      /\.im-hero-v > \.im-photo \{[^}]*order: 1;[^}]*aspect-ratio: 16 \/ 10/,
-    );
+    const photo = /\.im-hero-v > \.im-photo \{[^}]*order: 1;[^}]*\}/.exec(telephone)![0];
+    // REFONTE-478 : visuel carré montré entier, jamais rogné ; on limite sa largeur.
+    expect(photo).toMatch(/aspect-ratio: 1;/);
+    expect(photo).toContain("max-width: 19rem");
+    expect(photo).not.toMatch(/object-(fit|position)/);
     expect(telephone).toMatch(/\.im-hero-v > \.im-plaque \{[^}]*order: 1;[^}]*min-height: 9rem/);
     expect(telephone).toMatch(/\.im-hero-tx > \.p27-h--1 \{\s*order: 0/);
     expect(telephone).toMatch(/\.im-hero-tx > \* \{\s*order: 2/);

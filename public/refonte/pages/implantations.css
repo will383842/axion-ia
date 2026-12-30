@@ -998,6 +998,18 @@
 }
 /* fond de repli : visible seulement si la photo ne se charge pas (ou pas encore) */
 .p27 .im-loc .im-hero-v > .im-photo {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--color-terracotta-deep), var(--color-terracotta) 70%);
+  /* REFONTE-478 : ni texte alternatif ni icône à l'écran (le texte reste lu par les lecteurs d'écran) */
+  color: transparent;
+  font-size: 0;
+}
+/* sans effet sur une image chargée ; sur une image en échec, recouvre l'icône du navigateur du fond de la charte */
+.p27 .im-loc .im-hero-v > .im-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
   background: linear-gradient(135deg, var(--color-terracotta-deep), var(--color-terracotta) 70%);
 }
 /* téléphone et tablette (REFONTE-476) : le visuel passe sous le titre, avant le paragraphe. L'ordre du HTML ne change
@@ -1032,12 +1044,11 @@
     order: 1;
     width: 100%;
     height: auto;
-    aspect-ratio: 16 / 10;
-    margin-block: 0 var(--s-1);
+    /* les visuels sont carrés et portent un dessin et du texte : montrés entiers, largeur limitée (REFONTE-478) */
+    aspect-ratio: 1;
+    max-width: 19rem;
+    margin: 0 auto var(--s-1);
     border-radius: 32px;
-    object-fit: cover;
-    /* les images carrées portent le nom de la ville en haut : on rogne par le bas, jamais le titre de l'image */
-    object-position: 50% 0;
   }
   .p27 .im-loc .im-hero-v > .im-plaque {
     position: relative;
