@@ -33,22 +33,67 @@ impossible() { dire "contrôle impossible"; exit 2; }
 
 [ "$MODE" = controler ] || [ "$MODE" = proposer ] || impossible
 [ -n "$R" ] || [ "$(id -u)" = 0 ] || impossible
+# Un outil absent viderait une rubrique sans bruit : refus d'emblée.
+for outil in awk cat cut find grep head readlink realpath sed sha256sum sort stat tr; do
+  command -v "$outil" || impossible
+done
 if [ -L "$DOSSIER" ] || ! mkdir -p "$DOSSIER" || ! chmod 700 "$DOSSIER"; then impossible; fi
 
 # ── Relevé ───────────────────────────────────────────────────────────────────
 # Une ligne par élément : « élément<TAB>précision facultative » (la précision ne sert qu'au compte rendu).
 RELEVE=()
-net() { local v="${1//[[:cntrl:]]/?}"; printf '%s' "$v"; }
+# « * » est remplacé aussi : un nom relevé qui en porte un deviendrait un motif dans la référence.
+net() { local v="${1//[[:cntrl:]]/?}"; printf '%s' "${v//\*/?}"; }
 noter() { RELEVE+=("$(net "$1")"$'\t'"$(net "${2:-}")"); }
 illisible() { noter "illisible|$1"; }
 empreinte() { sha256sum | cut -c1-16; }
 suspect_chemin() {
-  case "$1" in /tmp/* | /var/tmp/* | /dev/shm/* | /run/user/* | /memfd:*) return 0 ;; esac
+  case "$1" in /tmp/* | /var/tmp/* | /dev/shm/* | /run/user/* | /run/lock/* | /memfd:*) return 0 ;; esac
   return 1
 }
 
+# Signale un script posé dans un dossier temporaire. Chemin ramené à sa forme simple : « //tmp », « /opt/../tmp ».
+script_suspect() {
+  local a="${1#file://}" cwd="$2" pid="$3"
+  case "$a" in
+    /proc/self/cwd/*) a="$cwd/${a#/proc/self/cwd/}" ;;
+    /*) ;;
+    *) a="$cwd/$a" ;;
+  esac
+  a=$(realpath -ms -- "$a") || a="$1"
+  case "$a" in /var/run/*) a="${a#/var}" ;; /var/lock/*) a="/run${a#/var}" ;; esac
+  if suspect_chemin "$a"; then noter "suspect|script d'un dossier temporaire|$a" "processus $pid"; fi
+}
+
+# Script exécuté par un interpréteur : le premier argument qui n'est ni une option, ni la valeur d'une option.
+interprete() {
+  local genre="$1" cwd="$2" pid="$3" arg valeur=non code valeurs
+  shift 3
+  case "$genre" in
+    sh | bash | dash) code='^-[A-Za-z]*c[A-Za-z]*$' valeurs='^([-+][A-Za-z]*[oO]|--rcfile|--init-file)$' ;;
+    python*) code='^-[A-Za-z]*c$' valeurs='^-[WX]$' ;;
+    node) code='^(-e|-p|-pe|--eval|--print)$' valeurs='^(-r|--require|--import|--loader|--experimental-loader|-C|--conditions)$' ;;
+    php*) code='^-r$' valeurs='^-[cd]$' ;;
+    *) code='^-[A-Za-z]*[eE]$' valeurs='^-[IrC]$' ;;
+  esac
+  for arg in "$@"; do
+    if [ "$valeur" = oui ]; then
+      valeur=non
+      [[ "$arg" != */* ]] || script_suspect "$arg" "$cwd" "$pid"
+      continue
+    fi
+    [[ ! "$arg" =~ $code ]] || return 0
+    if [[ "$arg" =~ $valeurs ]]; then valeur=oui; continue; fi
+    case "$arg" in
+      --require=* | --import=* | --loader=* | --experimental-loader=*) script_suspect "${arg#*=}" "$cwd" "$pid" ;;
+      [-+]*) ;;
+      *) script_suspect "$arg" "$cwd" "$pid"; return 0 ;;
+    esac
+  done
+}
+
 programmes() {
-  local liste moi pid sid exe p vus=0 arg args cmd nom cwd
+  local liste moi pid sid exe p fil apres vus=0 args cmd nom cwd
   liste=$(ps -eo pid=,sid=) || { illisible programmes; return; }
   moi=$(ps -o sid= -p "$$" | tr -d ' ')
   while read -r pid sid; do
@@ -58,9 +103,26 @@ programmes() {
     args=()
     [ -r "$p/cmdline" ] && mapfile -d '' -t args <"$p/cmdline"
     if ! exe=$(readlink "$p/exe"); then
-      # Fils du noyau et zombies : ni programme ni ligne de commande. Disparu depuis le relevé : ignoré.
-      [ "${#args[@]}" -eq 0 ] || [ ! -d "$p" ] || illisible "programme sans fichier lisible"
-      continue
+      # Fil principal terminé, autres fils actifs : le programme ne se lit plus que par eux.
+      exe=""
+      for fil in "$p"/task/*; do
+        exe=$(readlink "$fil/exe") || continue
+        [ -r "$fil/cmdline" ] && mapfile -d '' -t args <"$fil/cmdline"
+        break
+      done
+      if [ -z "$exe" ]; then
+        # Fils du noyau et zombies : ni programme ni ligne de commande. Disparu depuis le relevé : ignoré.
+        [ "${#args[@]}" -eq 0 ] || [ ! -d "$p" ] || grep -q '^State:[[:space:]]*[ZX]' "$p/status" ||
+          illisible "programme sans fichier lisible"
+        continue
+      fi
+    fi
+    if [[ "$exe" == /memfd:runc* ]]; then
+      # runc passe quelques millisecondes par un fichier en mémoire : signalé s'il y reste, sinon on juge la suite.
+      sleep "$PAUSE"
+      apres=$(readlink "$p/exe") || continue
+      exe="$apres"
+      [ -r "$p/cmdline" ] && mapfile -d '' -t args <"$p/cmdline"
     fi
     vus=$((vus + 1))
     nom=$(head -n 1 "$p/comm")
@@ -69,12 +131,6 @@ programmes() {
       noter "suspect|programme de minage|$exe" "processus $pid"
     fi
     case "$exe" in
-      /memfd:runc*)
-        # runc passe quelques millisecondes par un fichier en mémoire : signalé seulement s'il y reste.
-        sleep "$PAUSE"
-        [ "$(readlink "$p/exe")" != "$exe" ] || noter "suspect|fichier en mémoire|$exe" "processus $pid"
-        continue
-        ;;
       *" (deleted)") noter "suspect|fichier effacé|$exe" "processus $pid"; continue ;;
     esac
     if suspect_chemin "$exe"; then
@@ -85,12 +141,7 @@ programmes() {
     case "${exe##*/}" in
       sh | bash | dash | python* | perl* | ruby* | php* | node)
         cwd=$(readlink "$p/cwd") || cwd=""
-        for arg in "${args[@]:1}"; do
-          case "$arg" in -c | -e) break ;; -*) continue ;; esac
-          case "$arg" in /*) ;; *) arg="$cwd/${arg#./}" ;; esac
-          if suspect_chemin "$arg"; then noter "suspect|script d'un dossier temporaire|$arg" "processus $pid"; fi
-          break
-        done
+        interprete "${exe##*/}" "$cwd" "$pid" "${args[@]:1}"
         ;;
     esac
     noter "programme|$exe" "processus $pid, $nom"
@@ -151,7 +202,7 @@ conteneurs() {
   done <<<"$sortie"
 }
 
-foyers() { awk -F: '$6 != "" && $6 != "/" { print $1 ":" $6 }' "$R/etc/passwd" | sort -u; }
+foyers() { awk -F: 'NF > 5 { print $1 ":" ($6 == "" ? "/" : $6) }' "$R/etc/passwd" | sort -u; }
 
 # Lignes actives d'une table de tâches : seule une empreinte est gardée (une ligne peut porter un secret).
 table() {
@@ -185,7 +236,8 @@ taches() {
   done
   while IFS= read -r f; do fichier unite "$f"; done < <(
     for foyer in "$R/etc/systemd/system" "$R/usr/local/lib/systemd/system" "$R/etc/systemd/user"; do
-      [ -d "$foyer" ] && find "$foyer" \( -type f -o -type l \) \( -name '*.service' -o -name '*.timer' -o -name '*.conf' \)
+      [ -d "$foyer" ] && find "$foyer" \( -type f -o -type l \) \( -name '*.service' -o -name '*.timer' -o -name '*.socket' -o \
+        -name '*.path' -o -name '*.conf' \)
     done
     while IFS=: read -r _ foyer; do
       [ -d "$R$foyer/.config/systemd/user" ] && find "$R$foyer/.config/systemd/user" \( -type f -o -type l \)
@@ -194,8 +246,9 @@ taches() {
 }
 
 cles() {
-  local compte foyer f ligne
+  local compte foyer f ligne liste
   [ -r "$R/etc/passwd" ] && [ -r "$R/etc/ssh/sshd_config" ] || { illisible "clés"; return; }
+  liste=$(foyers) && [ -n "$liste" ] || { illisible "clés"; return; }
   while IFS=: read -r compte foyer; do
     for f in "$R$foyer/.ssh/authorized_keys" "$R$foyer/.ssh/authorized_keys2"; do
       [ -e "$f" ] || continue
@@ -205,7 +258,7 @@ cles() {
         noter "cle|$compte|$(empreinte <<<"$ligne")" "fin de ligne : ${ligne##* }"
       done <"$f"
     done
-  done < <(foyers)
+  done <<<"$liste"
   # Un réglage SSH changé peut accepter des clés rangées ailleurs.
   fichier reglage-ssh "$R/etc/ssh/sshd_config"
   for f in "$R"/etc/ssh/sshd_config.d/*; do fichier reglage-ssh "$f"; done
@@ -233,7 +286,9 @@ taches
 cles
 comptes
 
-mapfile -t RELEVE < <(printf '%s\n' "${RELEVE[@]}" | sort -t $'\t' -k1,1 -u)
+# Un tri en échec rendrait un relevé vide, donc « rien à signaler ».
+trie=$(set -o pipefail; printf '%s\n' "${RELEVE[@]}" | sort -t $'\t' -k1,1 -u) && [ -n "$trie" ] || impossible
+mapfile -t RELEVE <<<"$trie"
 
 # ── Proposition de référence (à la main) ─────────────────────────────────────
 if [ "$MODE" = proposer ]; then
@@ -241,7 +296,8 @@ if [ "$MODE" = proposer ]; then
   # Plusieurs passages se cumulent : les programmes de passage finissent par être vus.
   nouvelle=$({
     [ -f "$PROPOSEE" ] && cat "$PROPOSEE"
-    printf '%s\n' "${RELEVE[@]}" | cut -f1 | grep -vE '^(suspect|illisible)\|'
+    # Jamais attendus : laissés en commentaire, pour que la personne qui relit les voie.
+    printf '%s\n' "${RELEVE[@]}" | cut -f1 | sed -E 's/^(suspect|illisible)\|/# À EXAMINER : &/'
   } | sort -u) || impossible
   printf '%s\n' "$nouvelle" >"$PROPOSEE" || impossible
   chmod 600 "$PROPOSEE"
@@ -252,6 +308,7 @@ fi
 # ── Comparaison ──────────────────────────────────────────────────────────────
 ATTENDUS=()
 MOTIFS=()
+IGNORES=()
 declare -A EXACT=()
 presente=non
 # Une référence qu'un autre compte pourrait écrire ne vaut rien.
@@ -262,7 +319,11 @@ if [ -f "$REFERENCE" ] && [ ! -L "$REFERENCE" ] && [ -s "$REFERENCE" ] &&
   for a in "${ATTENDUS[@]}"; do
     [[ "$a" =~ ^[[:space:]]*(#|$) ]] && continue
     EXACT["$a"]=1
-    [[ "$a" != *'*'* ]] || MOTIFS+=("$a")
+    [[ "$a" == *'*'* ]] || continue
+    # Un motif sans rubrique, ou presque sans lettres (« * », « programme|/* »), accepterait tout : ignoré.
+    reste="${a#*|}"
+    reste="${reste//[*?|]/}"
+    if [[ "$a" =~ ^[a-z-]+\| ]] && [ "${#reste}" -ge 4 ]; then MOTIFS+=("$a"); else IGNORES+=("$a"); fi
   done
 fi
 
@@ -304,6 +365,7 @@ RAPPORT="$DOSSIER/compte-rendu-$(date -u +%d).txt"
 {
   echo "contrôle du serveur — $(date -u '+%F %T') UTC — $verdict"
   [ "$presente" = oui ] || echo "référence absente ou non protégée : $REFERENCE"
+  [ "${#IGNORES[@]}" -eq 0 ] || printf 'motif trop large, ignoré : %s\n' "${IGNORES[@]}"
   [ "$n" -eq 0 ] || printf '%s\n' "${ECARTS[@]}"
 } >"$RAPPORT" || impossible
 chmod 600 "$RAPPORT"

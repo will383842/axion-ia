@@ -12,7 +12,7 @@ name: Serveur du site — contrôle quotidien (lecture seule)
 
 on:
   schedule:
-    # Hors des heures de sauvegarde, pour ne pas relever leurs programmes de passage.
+    # Visé hors des sauvegardes de nuit ; GitHub part souvent avec plusieurs heures de retard.
     - cron: "47 10 * * *"
   workflow_dispatch:
 
@@ -63,7 +63,8 @@ jobs:
         run: rm -f ~/.ssh/id_rsa
 
       - name: Alerter (Telegram)
-        if: failure()
+        # `cancelled()` : un délai dépassé annule le job, il ne le met pas en échec.
+        if: failure() || cancelled()
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}

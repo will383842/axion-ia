@@ -30,12 +30,12 @@ const poser = (chemin: string, contenu: string, mode = 0o644) => {
   writeFileSync(p, contenu, { mode });
 };
 
-const processus = (pid: number, exe: string, args: string[] = [exe]) => {
+const processus = (pid: number, exe: string, args: string[] = [exe], cwd = "/") => {
   const p = `proc/${pid}`;
   poser(`${p}/comm`, `${exe.split("/").pop()}\n`);
   poser(`${p}/cmdline`, args.map((a) => `${a}\0`).join(""));
   symlinkSync(exe, join(racine, p, "exe"));
-  symlinkSync("/", join(racine, p, "cwd"));
+  symlinkSync(cwd, join(racine, p, "cwd"));
   writeFileSync(join(racine, "ps.txt"), `${pid} ${pid}\n`, { flag: "a" });
 };
 
@@ -157,7 +157,7 @@ describe("contrôle du serveur du site", () => {
     adopter();
     poser(
       "root/controle-serveur-site/reference.txt",
-      `${readFileSync(join(dossier(), "reference.txt"), "utf8")}suspect|*\n`,
+      `${readFileSync(join(dossier(), "reference.txt"), "utf8")}suspect|*\nsuspect|*temoin*\nsuspect|*minage*\n`,
       0o600,
     );
     const r = jouer();
@@ -184,6 +184,105 @@ describe("contrôle du serveur du site", () => {
     expect(jouer().code).toBe(1);
     expect(compteRendu()).toContain(attendu);
   });
+
+  const ajouterReference = (ligne: string) =>
+    writeFileSync(join(dossier(), "reference.txt"), `${ligne}\n`, { flag: "a" });
+  const casser = (outil: string) => poser(`bin/${outil}`, "#!/bin/sh\nexit 1\n", 0o755);
+
+  it.each([
+    ["option à valeur", "/usr/bin/python3", ["python3", "-W", "ignore", "/tmp/t.py"], "/"],
+    ["bash -e", "/usr/bin/bash", ["bash", "-e", "/tmp/t.sh"], "/"],
+    ["bash +x", "/usr/bin/bash", ["bash", "+x", "/tmp/t.sh"], "/"],
+    ["bash -eo", "/usr/bin/bash", ["bash", "-eo", "pipefail", "/tmp/t.sh"], "/"],
+    ["module préchargé", "/usr/bin/node", ["node", "-r", "/tmp/t.js", "/app/s.js"], "/"],
+    ["double barre", "/usr/bin/python3", ["python3", "//tmp/t.py"], "/"],
+    ["détour", "/usr/bin/python3", ["python3", "/opt/../tmp/t.py"], "/"],
+    ["relatif", "/usr/bin/python3", ["python3", "../tmp/t.py"], "/opt"],
+    ["par /proc/self/cwd", "/usr/bin/python3", ["python3", "/proc/self/cwd/t.py"], "/tmp"],
+    ["par /var/run", "/usr/bin/python3", ["python3", "/var/run/user/0/t.py"], "/"],
+    ["par /var/lock", "/usr/bin/python3", ["python3", "/var/lock/t.py"], "/"],
+  ])("un script temporaire ne se cache pas : %s", (_nom, exe, args, cwd) => {
+    processus(300, exe, args, cwd);
+    adopter();
+    expect(jouer()).toMatchObject({ sortie: "1 écart, détail sur le serveur", code: 1 });
+    expect(compteRendu()).toContain("suspect|script d'un dossier temporaire|");
+  });
+
+  it.each([
+    ["commande en ligne", "/usr/bin/dash", ["sh", "-ec", "node /app/x.js"], "/tmp"],
+    ["donnée passée au script", "/usr/bin/bash", ["bash", "-x", "/opt/a.sh", "/tmp/d"], "/"],
+  ])("pas de fausse alerte : %s", (_nom, exe, args, cwd) => {
+    processus(300, exe, args, cwd);
+    adopter();
+    expect(jouer().sortie).toBe("rien à signaler");
+  });
+
+  it("un programme dont le fil principal est terminé se lit par ses autres fils", () => {
+    adopter();
+    poser("proc/400/cmdline", "");
+    poser("proc/400/status", "State:\tZ (zombie)\n");
+    poser("proc/400/task/401/cmdline", "temoin\0");
+    symlinkSync("/tmp/temoin", join(racine, "proc/400/task/401/exe"));
+    writeFileSync(join(racine, "ps.txt"), "400 400\n", { flag: "a" });
+    expect(jouer().code).toBe(1);
+    expect(compteRendu()).toContain("suspect|lancé d'un dossier temporaire|/tmp/temoin");
+  });
+
+  it.each(["*", "programme|*", "programme|/*", "*programme*"])(
+    "un motif trop large est ignoré, et dit : %s",
+    (motif) => {
+      adopter();
+      ajouterReference(motif);
+      processus(300, "/opt/temoin");
+      expect(jouer().sortie).toBe("1 écart, détail sur le serveur");
+      expect(compteRendu()).toContain(`motif trop large, ignoré : ${motif}`);
+    },
+  );
+
+  it("un motif précis reste permis ; un nom relevé avec « * » n'en devient pas un", () => {
+    processus(300, "/opt/exemple/*");
+    adopter();
+    expect(jouer().sortie).toBe("rien à signaler");
+    processus(301, "/opt/exemple/temoin");
+    expect(jouer().sortie).toBe("1 écart, détail sur le serveur");
+    ajouterReference("programme|/opt/exemple/*");
+    expect(jouer().sortie).toBe("rien à signaler");
+  });
+
+  it("la proposition montre les éléments suspects en commentaire, sans les admettre", () => {
+    processus(300, "/tmp/temoin");
+    adopter();
+    expect(readFileSync(join(dossier(), "reference.txt"), "utf8")).toMatch(
+      /^# À EXAMINER : suspect\|.*\/tmp\/temoin$/m,
+    );
+    expect(jouer().code).toBe(1);
+  });
+
+  it.each(["sort", "awk"])("un outil en échec n'est jamais « rien à signaler » : %s", (outil) => {
+    adopter();
+    casser(outil);
+    const r = jouer();
+    expect(r.code).not.toBe(0);
+    expect(r.sortie).not.toBe("rien à signaler");
+  });
+
+  it("signale une clé posée pour un compte dont le foyer est la racine", () => {
+    poser("etc/passwd", "root:x:0:0:root:/root:/bin/bash\nsvc:x:998:998::/:/usr/sbin/nologin\n");
+    adopter();
+    poser(".ssh/authorized_keys", "ssh-ed25519 AAAAINTRUS x\n");
+    expect(jouer().code).toBe(1);
+    expect(compteRendu()).toContain("cle|svc|");
+  });
+
+  it.each(["temoin.socket", "temoin.path"])(
+    "signale une unité qui en réveille une autre : %s",
+    (u) => {
+      adopter();
+      poser(`etc/systemd/system/${u}`, "[Unit]\n");
+      expect(jouer().code).toBe(1);
+      expect(compteRendu()).toContain(`unite|/etc/systemd/system/${u}|`);
+    },
+  );
 
   it("une commande qui échoue n'est jamais « rien à signaler »", () => {
     adopter();
@@ -217,6 +316,10 @@ describe("contrôle du serveur du site : le script et son workflow", () => {
       "github.event_name == 'workflow_dispatch' || vars.CONTROLE_SERVEUR_ACTIF == 'true'",
     );
     expect(yaml).toContain("github.ref == 'refs/heads/main'");
+  });
+
+  it("un délai dépassé (job annulé) alerte aussi", () => {
+    expect(yaml).toContain("if: failure() || cancelled()");
   });
 
   it("la liste blanche du journal ne laisse passer que les phrases prévues", () => {

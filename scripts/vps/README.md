@@ -262,11 +262,12 @@ le fichier a été effacé (ceux-là ne s'attendent jamais, même inscrits à la
 ```bash
 # 1. Relever l'état actuel (à répéter à quelques heures d'écart : les passages se cumulent).
 ssh root@<serveur> 'bash -s -- proposer' < scripts/vps/controle-serveur-site.sh
-# 2. Relire CHAQUE ligne ; retirer ce qui ne doit pas être là.
+# 2. Relire CHAQUE ligne ; retirer ce qui ne doit pas être là, élucider les lignes « # À EXAMINER ».
 ssh -t root@<serveur> 'nano /root/controle-serveur-site/reference.proposee.txt'
 # 3. L'adopter.
 ssh root@<serveur> 'cd /root/controle-serveur-site && mv reference.proposee.txt reference.txt && chmod 600 reference.txt'
 ```
 
-« * » est permis dans une ligne (ex. `conteneur|*|ghcr.io/coollabsio/coolify-helper`). Puis lancer le workflow à la
+« * » est permis dans une ligne (ex. `conteneur|*|ghcr.io/coollabsio/coolify-helper`) ; un motif trop large
+(« * », `programme|/*`) est ignoré, et le compte rendu le dit. Puis lancer le workflow à la
 main ; le passage quotidien ne s'allume qu'avec la variable de dépôt `CONTROLE_SERVEUR_ACTIF=true`.
