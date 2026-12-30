@@ -303,6 +303,8 @@ const DESABONNEMENT = /\b(?:(?:se|vous) desabonner|desabonnez[- ]vous|unsubscrib
 
 function ressembleAUnePublicite(m: MessageATrier): boolean {
   const objet = normaliser(enClair(m.subject));
+  // Une question posée dans l'objet : c'est peut-être une personne, elle reste visible.
+  if (objet.includes("?")) return false;
   return (
     OBJET_PUBLICITAIRE.test(objet) ||
     DESABONNEMENT.test(`${objet}\n${normaliser(enClair(m.summary))}`)

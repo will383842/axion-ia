@@ -39,6 +39,54 @@ describe("connexion : les saisies restent à l'écran du second code", () => {
   });
 });
 
+describe("connexion : le mot de passe ne s'efface pas et ne reste pas à découvert", () => {
+  const champs = () => ({
+    email: screen.getByLabelText("Email") as HTMLInputElement,
+    mdp: screen.getByLabelText("Mot de passe") as HTMLInputElement,
+  });
+  const envoyer = async (container: HTMLElement) => {
+    await act(async () => {
+      fireEvent.submit(container.querySelector("form")!);
+    });
+  };
+
+  it("une saisie faite sans que React l'ait vue survit à « Afficher »", () => {
+    render(<LoginForm />);
+    const { email, mdp } = champs();
+    // Gestionnaire de mots de passe, ou frappe avant la fin du chargement : aucun événement.
+    email.value = "essai@exemple-fictif.fr";
+    mdp.value = "mot-de-passe-fictif";
+    fireEvent.click(screen.getByRole("button", { name: "Afficher le mot de passe" }));
+    expect(email.value).toBe("essai@exemple-fictif.fr");
+    expect(mdp.value).toBe("mot-de-passe-fictif");
+  });
+
+  it("à l'envoi : masqué de nouveau, jamais écrit dans la page, code refusé vidé", async () => {
+    m.signIn.mockReset();
+    m.signIn.mockResolvedValue({ ok: false, error: "Code 2FA requis.", requires2FA: true });
+    const { container } = render(<LoginForm />);
+    const { email, mdp } = champs();
+    fireEvent.change(email, { target: { value: "essai@exemple-fictif.fr" } });
+    fireEvent.change(mdp, { target: { value: "mot-de-passe-fictif" } });
+    fireEvent.click(screen.getByRole("button", { name: "Afficher le mot de passe" }));
+    await envoyer(container);
+    const code = (await screen.findByLabelText("Code 2FA (6 chiffres)")) as HTMLInputElement;
+    expect(mdp.type).toBe("password");
+    expect(mdp.getAttribute("value")).toBeNull();
+    expect(mdp.value).toBe("mot-de-passe-fictif");
+
+    m.signIn.mockResolvedValue({ ok: false, error: "Code refusé.", requires2FA: true });
+    fireEvent.change(code, { target: { value: "000000" } });
+    await envoyer(container);
+    await screen.findByText("Code refusé.");
+    const envoye = m.signIn.mock.calls.at(-1)![1] as FormData;
+    expect(envoye.get("password")).toBe("mot-de-passe-fictif");
+    expect(envoye.get("totp")).toBe("000000");
+    expect(code.value).toBe("");
+    expect(mdp.value).toBe("mot-de-passe-fictif");
+  });
+});
+
 describe("refus de l'antivirus : une page lisible au téléphone", () => {
   it.each([
     ["infecte", 409, "L'antivirus a refusé ce fichier"],

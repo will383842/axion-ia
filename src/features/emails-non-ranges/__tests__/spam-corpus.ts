@@ -19,6 +19,8 @@ export const PERSONNES: readonly ExempleSpam[] = [
   { subject: "Partenariat local", summary: "Notre fédération souhaite vous rencontrer." },
   { subject: "Demande d'interview", summary: "Journaliste, je prépare un reportage." },
   { subject: "Intervention à notre assemblée", summary: "La presse sera présente." },
+  { subject: "Formation : jusqu'à 80 % pris en charge par l'OPCO ?", summary: "Nous hésitons." },
+  { subject: "Devis, -10 % possible ?", summary: "Pour notre association." },
 ];
 
 /** Des personnes dont le message ne contient aucun mot reconnu : la règle ne peut pas les voir. */
