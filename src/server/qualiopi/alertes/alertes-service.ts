@@ -666,7 +666,8 @@ export async function synchroniserAlertes(): Promise<SyntheseSynchronisation> {
   // journal — plus aucune alerte créée, sans que rien ne le dise. En cas d'échec
   // de la salve, on réessaie ligne à ligne : la fautive est nommée dans le
   // journal, toutes les autres sont créées.
-  if (reglesEnEchec.length === 0) await noterCausesCessees(candidats, codesTronques);
+  // Même avec une règle en panne : dans le doute, l'alerte fermée à la main reviendra.
+  await noterCausesCessees(candidats, codesTronques);
   const aCreer = await sansFermeesALaMain(aInserer);
 
   let crees = 0;

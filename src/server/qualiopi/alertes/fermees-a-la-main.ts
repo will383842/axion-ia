@@ -74,8 +74,9 @@ export async function sansFermeesALaMain<T extends Fait>(candidates: readonly T[
 }
 
 /**
- * Note les fermetures à la main dont la cause n'est plus constatée. À n'appeler qu'après un
- * balayage sans règle en échec : une règle muette ne prouve pas la disparition.
+ * Note les fermetures à la main dont la cause n'est plus constatée, y compris quand une règle est
+ * en échec : on ne sait pas alors si la cause tient, donc l'alerte reviendra. Une panne ne doit
+ * jamais garder fermée une vraie alerte.
  */
 export async function noterCausesCessees(
   candidates: readonly Fait[],

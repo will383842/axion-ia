@@ -120,13 +120,34 @@ describe.skipIf(!jetable)("alertes d'évaluateur fermées à la main", () => {
     expect(await ouvertes(c.cibleId)).toBe(1);
   });
 
-  it("une règle en panne ne fait pas croire à la disparition", async () => {
+  it("cause disparue et revenue pendant une panne : elle revient", async () => {
     const c = fait();
     await creerPuisFermer(c);
-    moteur.candidates = [];
     moteur.enEchec = ["regle"];
+    moteur.candidates = [];
     await service.synchroniserAlertes();
     moteur.candidates = [c];
+    await service.synchroniserAlertes();
+    expect(await ouvertes(c.cibleId)).toBe(1);
+  });
+
+  it("cause disparue pendant une panne, revenue après : elle revient", async () => {
+    const c = fait();
+    await creerPuisFermer(c);
+    moteur.enEchec = ["regle"];
+    moteur.candidates = [];
+    await service.synchroniserAlertes();
+    moteur.enEchec = [];
+    moteur.candidates = [c];
+    await service.synchroniserAlertes();
+    expect(await ouvertes(c.cibleId)).toBe(1);
+  });
+
+  it("panne d'une autre règle, fait toujours constaté : reste fermée", async () => {
+    const c = fait();
+    await creerPuisFermer(c);
+    moteur.enEchec = ["regle"];
+    await service.synchroniserAlertes();
     moteur.enEchec = [];
     await service.synchroniserAlertes();
     expect(await ouvertes(c.cibleId)).toBe(0);
