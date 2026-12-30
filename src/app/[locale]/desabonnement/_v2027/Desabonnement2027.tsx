@@ -30,6 +30,8 @@ export function Desabonnement2027({
   status: string | undefined;
   estOpposition: boolean;
 }) {
+  // Aucun lien valable et aucun résultat à dire : il n'y a rien à confirmer, et le titre ne doit pas le prétendre.
+  const sansLien = !hasToken && status !== "ok" && status !== "fail";
   return (
     <PageDonnees2027 cle="desabonnement">
       <HeroDonnees2027
@@ -42,15 +44,21 @@ export function Desabonnement2027({
             ? { avant: "C’est ", accent: "fait" }
             : status === "fail"
               ? { avant: "Demande ", accent: "non enregistrée" }
-              : {
-                  avant: "Confirmer ",
-                  accent: estOpposition
-                    ? "l’arrêt des sollicitations commerciales"
-                    : "le désabonnement",
-                }
+              : sansLien
+                ? { avant: "Lien de désabonnement ", accent: "introuvable" }
+                : {
+                    avant: "Confirmer ",
+                    accent: estOpposition
+                      ? "l’arrêt des sollicitations commerciales"
+                      : "le désabonnement",
+                  }
         }
-        intro="Conformément au RGPD et à la RFC 8058 (List-Unsubscribe en un clic), vous pouvez retirer votre consentement à tout moment."
-        {...(bandeau
+        intro={
+          sansLien
+            ? "Rien ne peut être confirmé ici sans le lien reçu par e-mail. Écrivez-nous : nous pouvons vous retirer à la main."
+            : "Conformément au RGPD et à la RFC 8058 (List-Unsubscribe en un clic), vous pouvez retirer votre consentement à tout moment."
+        }
+        {...(bandeau || sansLien
           ? {}
           : {
               introTel: "Un clic, et vous ne recevez plus rien.",
@@ -59,6 +67,17 @@ export function Desabonnement2027({
                 { gros: "0", legende: "justification demandée" },
               ],
             })}
+        {...(sansLien
+          ? {
+              actions: (
+                <div className="x-actions">
+                  <a className="p27-btn" href={`mailto:${MAIL}?subject=D%C3%A9sabonnement`}>
+                    Demander mon retrait par e-mail
+                  </a>
+                </div>
+              ),
+            }
+          : {})}
         {...(hasToken && status !== "ok"
           ? {
               actions: (

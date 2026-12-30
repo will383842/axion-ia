@@ -23,10 +23,10 @@ docker run --rm \
   -e TELEGRAM_BOT_TOKEN="$(docker exec $APP_CT printenv TELEGRAM_BOT_TOKEN)" \
   -e TELEGRAM_CHAT_ID="$(docker exec $APP_CT printenv TELEGRAM_CHAT_ID)" \
   -e TELEGRAM_SUCCES=non \
-  -e PLAUSIBLE_PG_CONTAINER=plausible_db-vl41qwmhr6l26bmrjzet9h02 \
+  -e PLAUSIBLE_PG_CONTAINER=plausible-propre-db \
   -e PLAUSIBLE_PG_USER=plausible \
   -e PLAUSIBLE_PG_DB=plausible_db \
-  -e PLAUSIBLE_CH_CONTAINER=plausible_events-vl41qwmhr6l26bmrjzet9h02 \
+  -e PLAUSIBLE_CH_CONTAINER=plausible-propre-events \
   -e PLAUSIBLE_CH_DB=plausible_events_db \
   postgres:16-alpine \
   bash -c '
