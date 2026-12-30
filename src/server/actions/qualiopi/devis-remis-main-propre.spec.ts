@@ -2,7 +2,7 @@
  * « Remis en main propre » : un devis CLASSIQUE passe « envoye » sans jeton ni e-mail.
  * Mocks calqués sur `devis-envoi-rien-ne-part.spec.ts`.
  */
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
   queryRaw: vi.fn(),
@@ -393,6 +393,49 @@ describe("marquerRemisEnMainPropreAction", () => {
       }),
     );
   });
+});
+
+describe("marquerRemisEnMainPropreAction — validité du devis", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  // Validité enregistrée le 15/01/2027 : dernier jour inclus, jusqu'à minuit à Paris.
+  const revision = (dateValidite: string) =>
+    devis({
+      dateValidite: new Date(dateValidite),
+      replacesDevisId: "ancien",
+      replacesDevis: { statut: "envoye", documentGenereId: "doc-0" },
+    });
+
+  it.each(["2027-01-15T00:00:00Z", "2027-01-15T10:00:00Z", "2027-01-15T22:59:59Z"])(
+    "périmé (%s, lendemain à Paris) : refus, ni PDF, ni écriture, ancienne version non close",
+    async (validite) => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date("2027-01-15T23:00:00Z"));
+      h.txDevisFindUnique.mockResolvedValue(revision(validite));
+      expect(erreur(await appel())).toContain("La date de validité de ce devis est passée");
+      expect(h.generateDocument).not.toHaveBeenCalled();
+      rienProduit();
+      expect(h.txDevisUpdate).not.toHaveBeenCalled();
+      expect(h.txClientUpdateMany).not.toHaveBeenCalled();
+      expect(h.txTokenUpdateMany).not.toHaveBeenCalled();
+      expect(h.logActivity).toHaveBeenCalledWith(
+        expect.objectContaining({ changes: { motif: "validite_depassee" } }),
+      );
+    },
+  );
+
+  it.each(["2027-01-15T00:00:00Z", "2027-01-15T10:00:00Z", "2027-01-15T22:59:59Z"])(
+    "dernier jour (%s), une seconde avant minuit à Paris : accepté",
+    async (validite) => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date("2027-01-15T22:59:59Z"));
+      h.txDevisFindUnique.mockResolvedValue(revision(validite));
+      expect(await appel()).toEqual({ data: { id: ID } });
+      expect(h.generateDocument).toHaveBeenCalledOnce();
+    },
+  );
 });
 
 const ANCIEN = { replacesDevisId: "ancien" };
