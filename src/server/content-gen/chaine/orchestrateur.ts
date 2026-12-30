@@ -1484,6 +1484,9 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
     }
     demandeur = "redacteur";
 
+    /** Avis de l'expert, confiés à l'éditeur : la forme n'a pas de réécriture payée. */
+    let avisExpert: ReadonlyArray<Correction> = [];
+
     /** Revient à l'article d'avant la passe SEO seule et continue vers la porte (jamais d'abandon). */
     const reculerSeo = async (motif: string): Promise<void> => {
       const repli = seoRepli!;
@@ -1889,6 +1892,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
               motif: raison,
             });
           }
+          avisExpert = critique.verdict === "reecrire" ? critique.corrections : [];
           // Verdict sévère (abandon, chiffre non crédible, conseil de faire seul) : plus d'abandon.
           // Le texte est gardé, rien n'est réécrit, tout est listé pour la relecture.
           const severe = verdictSevere(critique);
@@ -2011,7 +2015,11 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
 
         // édition de forme
         await aller("edite");
-        const edition = await editerForme({ ...entreeRedaction, article }, ports.appel, compteur);
+        const edition = await editerForme(
+          { ...entreeRedaction, article, avis: avisExpert },
+          ports.appel,
+          compteur,
+        );
         if (edition.verdict === "illisible") {
           // C44 : édition illisible : on garde l'article d'avant l'édition, noté.
           await journal(
