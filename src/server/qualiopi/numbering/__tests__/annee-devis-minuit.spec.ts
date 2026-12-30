@@ -1,4 +1,5 @@
 /** Année du numéro de devis autour de minuit : heure de Paris après `BASCULE`, inchangée avant. */
+import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/prisma", () => ({ prisma: { numeroEmis: { findMany: async () => [] } } }));
@@ -42,5 +43,16 @@ describe("numéro de devis le 1er janvier", () => {
   it("les autres séries gardent l'année de l'appelant", async () => {
     a("2026-12-31T23:30:00Z");
     expect(await nextNumero("facture", 2026, vide)).toBe("AXI-FACT-2026-001");
+  });
+});
+
+describe("année lue par les créations de devis", () => {
+  it.each([
+    ["src/server/actions/qualiopi/devis.ts", 2],
+    ["src/server/actions/qualiopi/devis-formules.ts", 1],
+  ])("%s lit l'année à l'heure des pièces", (fichier, appelants) => {
+    const source = readFileSync(fichier, "utf8");
+    expect(source.match(/const year = anneePiece\(new Date\(\)\);/g)).toHaveLength(appelants);
+    expect(source).not.toMatch(/const year = new Date\(\)/);
   });
 });
