@@ -267,6 +267,10 @@
     "connaissances": "Lors d'un vernissage, une dirigeante que vous n'accompagnez pas parle de son équipe débordée. Dites votre rôle franchement et proposez-lui un flyer.",
     "visites": "Conférences, réseaux, incubateurs : vous croisez des dirigeants que vous n'accompagnez pas. Un flyer leur laisse une trace concrète de l'échange."
   },
+  "flyersMetier": {
+    "choix": ["dirigeants"],
+    "accroche": "Pour un dirigeant que vous n'accompagnez pas, ce flyer présente un temps de travail avec un expert IA."
+  },
   "questionsIntertitre": "Confiance, accord, commission : que demandent les coachs ?",
   "questions": [
     {

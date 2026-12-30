@@ -23,6 +23,7 @@ import { decrireAction } from "@/lib/admin/activity-labels";
 function fmtDate(d: Date | null | undefined): string {
   if (!d) return "—";
   return new Intl.DateTimeFormat("fr-FR", {
+    timeZone: "Europe/Paris",
     day: "2-digit",
     month: "short",
     year: "numeric",

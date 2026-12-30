@@ -106,6 +106,9 @@ export async function retirerPiecesRemplacees<
       where: {
         sessionId: { in: sessionIds },
         statutSignature: "signee",
+        // Une pièce signée puis annulée ou remplacée ne couvre plus rien : la neuve reste due.
+        annuleeAt: null,
+        remplaceeParNumero: null,
         type: { in: [...new Set(pieces.map((p) => p.type))] },
       },
       select: { sessionId: true, type: true },

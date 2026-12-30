@@ -49,7 +49,6 @@ const FICHIERS_A_PRIX: readonly string[] = [
   ...readdirSync(join(RACINE, ARCHIVE, "catalogue-feuilletoir/pages-web")).map(
     (f) => `/catalogue/pages-web/${f}`,
   ),
-  "/imprimes/devenir-apporteur-d-affaires-axion-ia.pdf",
 ];
 
 interface Regle {

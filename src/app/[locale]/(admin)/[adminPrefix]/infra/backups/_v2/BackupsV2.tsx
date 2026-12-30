@@ -98,7 +98,7 @@ export function BackupsV2({
     <AdminPageShell width="wide">
       <AdminPageHeader
         title="Sauvegardes & DR"
-        description="Suivi des sauvegardes (Postgres, PITR, Redis, fichiers, Docuseal, Plausible, secrets, miroir Git) et des tests de restauration. Données issues des scripts cron VPS + drill CI (ADR 0032)."
+        description="Suivi des sauvegardes (Postgres, archive continue, Redis, fichiers, Docuseal, Plausible, secrets, miroir Git) et des tests de restauration. Les comptes rendus viennent des sauvegardes programmées du serveur et des essais de restauration."
         actions={
           <span className="inline-flex items-center gap-[var(--space-admin-4)]">
             <TriggerDrillButton />
@@ -110,7 +110,7 @@ export function BackupsV2({
       />
 
       {/* Bandeau : rouge « action requise » seulement si un vrai backup manque,
-          sinon ambre « à surveiller » (drills à rafraîchir sur des backups qui existent). */}
+          sinon ambre « à surveiller » (essais de restauration à rafraîchir sur des sauvegardes qui existent). */}
       {(banners.missedBackup || banners.staleDrill) && (
         <AdminCard className="admin-infra-card mb-[var(--space-admin-5)]">
           <div className="admin-infra-card-head">
@@ -223,7 +223,7 @@ export function BackupsV2({
                     {libelleTache(t)}
                   </span>
                 ))}
-                Dernier drill&nbsp;: {formatDateFr(o.lastDrillAt)}
+                Dernier essai de restauration&nbsp;: {formatDateFr(o.lastDrillAt)}
                 {o.drillStale && <span className="admin-severity-warning"> · périmé</span>}
               </p>
             )}

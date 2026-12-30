@@ -146,7 +146,8 @@ export function TrainerSousTraitancePanel(props: TrainerSousTraitancePanelProps)
           />
           {props.screenshotDate !== null && (
             <p className="admin-meta">
-              Capture enregistrée le {props.screenshotDate.toLocaleDateString("fr-FR")}.
+              Capture enregistrée le{" "}
+              {props.screenshotDate.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}.
             </p>
           )}
         </div>

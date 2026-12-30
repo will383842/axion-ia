@@ -43,7 +43,9 @@ const h = vi.hoisted(() => {
     sessionFormateur: { findUnique: vi.fn(async () => null) },
     // Forme « tableau » (écritures groupées, correctif #1502) : résolue telle quelle.
     $transaction: vi.fn(async (f: ((tx: unknown) => unknown) | Promise<unknown>[]) =>
-      Array.isArray(f) ? Promise.all(f) : f({ $executeRaw: vi.fn() }),
+      Array.isArray(f)
+        ? Promise.all(f)
+        : f({ $queryRaw: vi.fn(async () => []), $executeRaw: vi.fn() }),
     ),
   };
   return {

@@ -162,6 +162,11 @@ const INDIRECTS: Readonly<Record<string, Indirect>> = {
     appels: 2,
     colonnes: noms("tourDemande", "nom email"),
   },
+  // Bloc donné à `creerOuRetrouver` (double-envoi.ts), qui crée la ligne.
+  "src/features/unified-contact/traiter.ts": {
+    appels: 3,
+    colonnes: noms("submission", "contactName contactEmail contactPhone"),
+  },
   "src/lib/auth-2fa-secret.ts": { appels: 2, colonnes: ["adminUser.twoFactorSecret"] },
   "src/lib/chiffrer-parole.ts": {
     appels: 1,

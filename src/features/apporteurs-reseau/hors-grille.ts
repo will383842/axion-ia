@@ -110,8 +110,8 @@ export async function alerterHorsGrille(maintenant: Date = new Date()): Promise<
     const libelle = libelleAQualifier(l);
     const quand = dateFr(e.echeance);
     const message = e.depassee
-      ? `${libelle} : le délai de soixante jours après l'encaissement est dépassé depuis le ${quand}. À défaut de décision, la commission est due au taux ou au forfait de la grille publiée à la date de la vente, une fois la prestation réalisée et payée (annexe 1, A1.7 ; art. 4.2). Réglez-la dans la console (Commissions apporteurs).`
-      : `${libelle} : décision à prendre avant le ${quand} (soixante jours après l'encaissement, annexe 1, A1.7) — choisir le palier ou classer la ligne, ou, pour un produit hors grille, constater par écrit qu'il n'est pas commissionné, avec son motif.`;
+      ? `${libelle} : le délai de soixante jours après l'encaissement est dépassé depuis le ${quand}. À défaut de décision, la commission est due au taux ou au forfait de la grille publiée à la date de la vente, une fois la prestation réalisée et payée (annexe 1 ; art. 4.2). Réglez-la dans la console (Commissions apporteurs).`
+      : `${libelle} : décision à prendre avant le ${quand} (soixante jours après l'encaissement, annexe 1) — choisir le palier ou classer la ligne, ou, pour un produit hors grille, constater par écrit qu'il n'est pas commissionné, avec son motif.`;
     const r = await enqueueEmail(
       "qualiopi-alerte-interne",
       destinataireAlertesInternes(),
@@ -189,7 +189,7 @@ export async function constaterNonCommissionne(
 ): Promise<{ ok: true } | { ok: false; message: string }> {
   const m = motif.trim().slice(0, 500);
   if (m.length < 10)
-    return { ok: false, message: "Indiquez le motif : il est communiqué à l'apporteur (A1.7)." };
+    return { ok: false, message: "Indiquez le motif : il est communiqué à l'apporteur." };
   const l = await prisma.commissionApporteur.findUnique({
     where: { id },
     select: { apporteurId: true, palier: true, statut: true },
@@ -199,7 +199,7 @@ export async function constaterNonCommissionne(
       ok: false,
       message: "Seul un produit marqué hors grille peut être constaté non commissionné.",
     };
-  const r = await annulerCommission(id, `A1.7 : produit non commissionné — ${m}`, acteurId);
+  const r = await annulerCommission(id, `Produit non commissionné — ${m}`, acteurId);
   if (!r.ok) return r;
   try {
     const a = await prisma.apporteurReseau.findUnique({

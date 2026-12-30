@@ -122,6 +122,8 @@ export const GABARITS_SOLLICITATION_SOUMIS_A_OPPOSITION: ReadonlySet<string> = n
   // le test « tous les gabarits de sollicitation d'avis y figurent » le vérifie.
   "avis-demande-client",
   "apporteur-demande-avis",
+  // Accueil après la contresignature (lot 11-C1) : information facultative, jamais à une personne opposée.
+  "apporteur-accueil",
   // 2026-12-09 (R-03) — l'annonce d'un challenge à tout le réseau : un envoi de masse décidé par
   // Will, sans démarche de la personne. Son pied de page porte déjà le lien d'opposition ; une
   // personne opposée ne la reçoit ni à l'enfilage ni au départ du worker (issue « retenu »).
@@ -145,6 +147,7 @@ export const GABARITS_SOLLICITATION_SOUMIS_A_OPPOSITION: ReadonlySet<string> = n
  */
 export const GABARITS_ANIMATION_RESEAU: ReadonlySet<string> = new Set([
   "apporteur-challenge-annonce",
+  "apporteur-accueil",
 ]);
 
 /** Date de l'opposition « réseau » de l'apporteur qui porte cette adresse, sinon `null`. */

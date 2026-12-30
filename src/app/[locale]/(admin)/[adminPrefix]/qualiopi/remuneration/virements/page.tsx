@@ -77,7 +77,9 @@ const LIBELLE_COULEUR: Record<CouleurVirement, string> = {
 };
 
 function jour(iso: string | null): string {
-  return iso === null ? "—" : new Date(`${iso}T12:00:00Z`).toLocaleDateString("fr-FR");
+  return iso === null
+    ? "—"
+    : new Date(`${iso}T12:00:00Z`).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" });
 }
 
 export default async function VirementsAFairePage({ params, searchParams }: PageProps) {

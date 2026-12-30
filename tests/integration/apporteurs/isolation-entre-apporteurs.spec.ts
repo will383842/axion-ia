@@ -2287,6 +2287,17 @@ const ACTIONS: Action[] = [
     attendu: (i) => expect(i).toBe("LEVE:NEXT_REDIRECT:/apporteur/dossier/retrouver?deconnecte=1"),
     ecrit: true,
   },
+  {
+    // La même coupure, sans redirection : le navigateur sort ensuite par un vrai chargement.
+    nom: "couperLeLienAction",
+    famille: "signe",
+    appel: async (c) => {
+      const { couperLeLienAction } = await import(`${D}/actions-deconnexion`);
+      return couperLeLienAction(formulaire({ id: c.id, jeton: c.jeton }));
+    },
+    attendu: (i) => expect(i).toBe("undefined"),
+    ecrit: true,
+  },
   // ── actions-lien-expire.ts : voir le bloc dédié plus bas (e-mail compté) ──────
   // ── avenant/actions.ts (avenant 2.8 : table `apporteurAvenant`) ────────────
   {
@@ -3024,7 +3035,7 @@ describe("isolation A/B : Server Actions de l'espace", () => {
 
   describe("se déconnecter : la version du lien de B ne bouge pas", () => {
     it("avec l'id de B et le jeton de A, le lien de B reste valide", async () => {
-      const { seDeconnecterAction } = await import(`${D}/actions-deconnexion`);
+      const { couperLeLienAction, seDeconnecterAction } = await import(`${D}/actions-deconnexion`);
       const avant = await prisma.apporteurReseau.findUniqueOrThrow({
         where: { id: B.id },
         select: { versionLien: true },
@@ -3033,6 +3044,10 @@ describe("isolation A/B : Server Actions de l'espace", () => {
         seDeconnecterAction(formulaire({ id: B.id, jeton: A.jeton })),
       );
       expect(attaque).toBe("LEVE:NEXT_REDIRECT:/apporteur/dossier/retrouver?deconnecte=1");
+      // Sans redirection : la même réponse muette, et le lien de B reste valide lui aussi.
+      expect(await issue(() => couperLeLienAction(formulaire({ id: B.id, jeton: A.jeton })))).toBe(
+        "undefined",
+      );
       const apres = await prisma.apporteurReseau.findUniqueOrThrow({
         where: { id: B.id },
         select: { versionLien: true },

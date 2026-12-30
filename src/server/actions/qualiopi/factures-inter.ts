@@ -18,6 +18,7 @@
 
 "use server";
 
+import { anneePiece } from "@/lib/dates-pieces";
 import { numeroEssai } from "@/server/qualiopi/essai/numerotation";
 import { estInscriptionReelle } from "@/server/qualiopi/essai/perimetre";
 import { z } from "zod";
@@ -262,7 +263,9 @@ export async function genererFactureParInscriptionAction(
     };
   }
 
-  const annee = new Date().getFullYear();
+  // Un seul instant pour l'année du numéro et `emiseAt`.
+  const emiseAt = new Date();
+  const annee = anneePiece(emiseAt);
   const lignes = [
     {
       designation: `Formation « ${enrollment.session.titreSession} » — participant ${traineeNom}`,
@@ -299,7 +302,6 @@ export async function genererFactureParInscriptionAction(
   // L'échéance suit le délai du PAYEUR (celui dont l'identité est imprimée sur
   // la facture), avec repli sur les 30 j par défaut. Sans elle, la facture reste
   // hors du circuit de recouvrement quel que soit son statut.
-  const emiseAt = new Date();
   const echeanceAt = calculerEcheanceFacture(emiseAt, payeur?.delaiPaiementJours ?? null);
 
   let created: { id: string; numero: string };
